@@ -7001,6 +7001,21 @@
       "target": "tropoi.representation.visual.viewer_atmosphere._reference"
     },
     {
+      "kind": "instantiate",
+      "source": "tropoi.representation.visual.viewer_atmosphere._single_layer",
+      "target": "tropoi.representation.visual.selection.SelectionError"
+    },
+    {
+      "kind": "call",
+      "source": "tropoi.representation.visual.viewer_atmosphere._single_layer",
+      "target": "tropoi.spatial.transforms.host_synthesis.synthesize_latlon"
+    },
+    {
+      "kind": "call",
+      "source": "tropoi.representation.visual.viewer_atmosphere._single_layer",
+      "target": "tropoi.spatial.transforms.host_synthesis.synthesize_wind_latlon"
+    },
+    {
       "kind": "call",
       "source": "tropoi.representation.visual.viewer_atmosphere._snap",
       "target": "tropoi.representation.visual.viewer_atmosphere._native"
@@ -7009,6 +7024,11 @@
       "kind": "instantiate",
       "source": "tropoi.representation.visual.viewer_atmosphere._surface",
       "target": "tropoi.representation.visual.selection.SelectionError"
+    },
+    {
+      "kind": "call",
+      "source": "tropoi.representation.visual.viewer_atmosphere._surface",
+      "target": "tropoi.representation.visual.viewer_atmosphere._single_layer"
     },
     {
       "kind": "call",
@@ -7022,8 +7042,8 @@
     },
     {
       "kind": "call",
-      "source": "tropoi.representation.visual.viewer_atmosphere._surface",
-      "target": "tropoi.spatial.transforms.host_synthesis.synthesize_wind_latlon"
+      "source": "tropoi.representation.visual.viewer_atmosphere._vertical_plan",
+      "target": "tropoi.representation.visual.selection.time_samples"
     },
     {
       "kind": "call",
@@ -22190,6 +22210,13 @@
       "kind": "function",
       "module": "tropoi.representation.visual.viewer_atmosphere",
       "qualname": "_sigma_axis",
+      "type": "function"
+    },
+    {
+      "id": "tropoi.representation.visual.viewer_atmosphere._single_layer",
+      "kind": "function",
+      "module": "tropoi.representation.visual.viewer_atmosphere",
+      "qualname": "_single_layer",
       "type": "function"
     },
     {
