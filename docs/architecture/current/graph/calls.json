@@ -7133,6 +7133,11 @@
     {
       "kind": "call",
       "source": "tropoi.representation.visual.viewer_atmosphere._wind_finish",
+      "target": "tropoi.representation.visual.selection._plain"
+    },
+    {
+      "kind": "call",
+      "source": "tropoi.representation.visual.viewer_atmosphere._wind_finish",
       "target": "tropoi.representation.visual.viewer_atmosphere.helmholtz"
     },
     {

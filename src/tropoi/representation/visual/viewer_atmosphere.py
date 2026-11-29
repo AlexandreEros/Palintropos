@@ -39,7 +39,7 @@ from tropoi.representation.diagnostics.pe_structure import mass_streamfunction
 from tropoi.representation.diagnostics.pe_surfaces import interpolate_log_sigma, pressure_surface
 from tropoi.representation.diagnostics.spectral import kinetic_energy_modes
 from tropoi.representation.visual.selection import (
-    MAX_STATES, TIME_MEAN, WIND_LAYER, SelectionError, _arrange, axis, latitude_axis, longitude_axis,
+    MAX_STATES, TIME_MEAN, WIND_LAYER, SelectionError, _arrange, _plain, axis, latitude_axis, longitude_axis,
     reductions, time_samples, time_weights)
 from tropoi.spatial.laplacian import invert_laplacian, laplacian_eigenvalues
 from tropoi.spatial.grids.quadrature import gauss_latitude_nodes
@@ -625,14 +625,19 @@ def _wind_finish(provider, sel, plan_, payload):
     cube = psi[None, None]
     if plan_["reverse_latitude"]:
         cube = cube[..., ::-1, :]
-    payload["companions"]["psi"] = dict(label="ψ (rotational)", units="m² s⁻¹", layer="wind",
-                                        values=_arrange(cube, dict(time=0, vertical=1, latitude=2, longitude=3),
-                                                        sel["axes"]["x"], sel["axes"]["y"]))
+    values = np.array(_arrange(cube, dict(time=0, vertical=1, latitude=2, longitude=3),
+                               sel["axes"]["x"], sel["axes"]["y"]), dtype=float)
+    masked = np.isnan(np.array(payload["companions"]["wind_u"]["values"], dtype=float))
+    values[masked] = np.nan                              # ψ is global; it is drawn where the wind is
+    payload["companions"]["psi"] = dict(label="ψ (rotational)", units="m² s⁻¹", layer="wind", values=_plain(values))
     out["psi"] = dict(available=True, convention=PSI_CONVENTION, radius_m=acc["radius"],
                       time_mean=sel["time"]["role"] == "reduce",
                       source="the time-weighted mean of the saved states' coefficients"
                       if sel["time"]["role"] == "reduce" else "the saved state's coefficients")
     out["kinetic_energy"] = dict(energy, rule=KE_SPLIT)
+    if masked.any():
+        out["kinetic_energy"]["coverage"] = ("Kinetic energies and the rotational maximum are of the whole sphere, "
+                                             "masked cells included")
     payload["wind"] = out
 
 

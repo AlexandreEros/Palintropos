@@ -154,3 +154,18 @@ def test_the_wind_layer_is_masked_where_the_shallow_water_layer_is_dry(lake):
     assert dry.any()
     for name in ("wind_u", "wind_v"):
         np.testing.assert_array_equal(np.isnan(np.array(d["companions"][name]["values"], dtype=float)), dry)
+
+
+def test_the_streamfunction_is_masked_where_the_shallow_water_layer_is_dry(lake):
+    """ψ is global; its contours are drawn only where the wind is, and the energy split says what it covers."""
+    provider, manifest = lake
+    base = dict(quantity="layer_depth", longitude=dict(role="x"), latitude=dict(role="y"),
+                vertical=dict(role="none"), options=dict(wind=True))
+    d = run(provider, manifest, **base, time=dict(role="fixed", index=0))
+    dry = np.isnan(np.array(d["values"], dtype=float))
+    assert dry.any()
+    np.testing.assert_array_equal(np.isnan(np.array(d["companions"]["psi"]["values"], dtype=float)), dry)
+    assert "masked" in d["wind"]["kinetic_energy"]["coverage"]
+    wet = run(provider, manifest, **base, time=dict(role="fixed", index=1))
+    assert np.isfinite(np.array(wet["companions"]["psi"]["values"], dtype=float)).all()
+    assert "coverage" not in wet["wind"]["kinetic_energy"]

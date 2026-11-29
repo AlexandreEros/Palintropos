@@ -247,6 +247,7 @@ export function windPlan(plot) {
   } else if (plan.why === "unavailable") {
     plan.key.push({warn: true, text: "ψ contours unavailable: " + (wind.info?.psi?.reason || "no streamfunction for this result")});
   }
+  if (plan.mode && ke.coverage) plan.key.push({text: ke.coverage});
   if (s.arrows) {
     const m = windMesh(plot);
     plan.quiver = quiverStations(m.lat, m.lon, m.u, m.v, s.spacing);
