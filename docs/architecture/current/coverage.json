@@ -271,10 +271,10 @@
   },
   "limits": {
     "call_sites": {
-      "builtin": 4822,
-      "external": 3071,
+      "builtin": 4825,
+      "external": 3072,
       "internal": 3635,
-      "unresolved": 4888
+      "unresolved": 4890
     },
     "dynamic_import_sites": {
       "tropoi.representation.archive.writer": 1

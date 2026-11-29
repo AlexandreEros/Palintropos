@@ -474,7 +474,7 @@ Nothing from #88 was removed or weakened. That includes the equivalence gate, th
   - Not diagnosed. Possible causes include request cancellation on rapid re-selection, or the single-threaded server refusing a connection under load. Neither has been tested.
 - **Phone width in real Chrome:** the maximised window would not resize. Only the 390 px CDP test covers it.
 - **F-1:** found during this review and fixed in `ee745b3`. The browser was not re-checked after the fix; only the Python suites were.
-- **Codex review of `1f3e848` (five findings, all fixed in one commit):** F-2 above; the globe now resolves the selection's saved seconds on its own surface's time axis (airless skin vs profile cadence); saved times travel in seconds across archives; Link level from a comparison globe moves the Explorer's fixed surface; each globe shows a live colour scale. The globe time mapping is an airless-only path and, like the rest of the airless page, has not been exercised in a browser.
+- **Codex review of `1f3e848` (five findings, all fixed in one commit):** F-2 above; the globe now resolves the selection's saved seconds on its own surface's time axis (airless skin vs profile cadence); saved times travel in seconds across archives; Link level from a comparison globe moves the Explorer's fixed surface; each globe shows a live colour scale. `tests/test_viewer_links_browser.py` covers the time mapping (cadences edited into a manifest), the carried times and Link level. The airless page itself has not been exercised in a browser, and nobody has looked at the new colour scale on screen.
 - **Earlier WSL runs:** the WSL worktree had silently stayed at `a2abc33`, because leftover snapshot files blocked its checkout. The Python source at `a2abc33` and `e0c8376` is byte-identical, which the architecture content hashes confirm, so those results stand for `e0c8376`. The run at `ee745b3` was on the correct commit: 112 passed, 5 skipped.
 - **D6b quadrature accuracy for nonlinear quantities:** not measured.
 - **Environment limits:**
@@ -494,7 +494,7 @@ PR #89 against `feature/viewer3-four-coordinate-engine`.
   - six evidence screenshots.
 - No other package, run archive or release file is touched.
 - This register adds one Markdown file. The architecture generator graphs only Python, so the snapshot stays current.
-- #88 (`bb3cf33`) is unchanged, locally and on origin.
+- #88 (`bb3cf33`) was unchanged when this was written. On 2026-11-29 its branch advanced to `09bac14` (its own Codex fixes and a merge of `feature/viewer3-selection`, not made from this branch), and that head was merged here. The slab marker keeps both sides: omitted with a note where a state has no slab, otherwise reduced by the quantity's statistic.
 
 ### 4.5 Remaining verification work (proposed, not started)
 

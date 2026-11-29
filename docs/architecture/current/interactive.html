@@ -31432,7 +31432,7 @@ svg text{font:11px system-ui,sans-serif;fill:var(--text)}svg .nb rect{fill:#1826
 ],
 [
 [
-579,
+585,
 10,
 "_surface_coefficients(provider, sel, index)",
 [
@@ -31524,8 +31524,8 @@ svg text{font:11px system-ui,sans-serif;fill:var(--text)}svg .nb rect{fill:#1826
 ],
 [
 [
-486,
-14,
+487,
+18,
 "pressure_surface(frame, context, lat, lon, (rep, value))",
 [
 [
@@ -31586,7 +31586,7 @@ svg text{font:11px system-ui,sans-serif;fill:var(--text)}svg .nb rect{fill:#1826
 ]
 ],
 [
-492,
+498,
 19,
 "_field(values, key, context.r_dry)",
 [
@@ -31675,7 +31675,7 @@ svg text{font:11px system-ui,sans-serif;fill:var(--text)}svg .nb rect{fill:#1826
 ],
 [
 [
-646,
+652,
 13,
 "reconstruct_levels(provider._read('state', index), provider._context, lat, lon, None, vorticity_divergence=False)",
 [
@@ -32029,7 +32029,7 @@ svg text{font:11px system-ui,sans-serif;fill:var(--text)}svg .nb rect{fill:#1826
 ],
 [
 [
-564,
+570,
 26,
 "interpolate_log_sigma(context.full_levels, {'w': np.eye(k_count)}, np.full(k_count, float(v['value'])))",
 [
@@ -32167,7 +32167,7 @@ svg text{font:11px system-ui,sans-serif;fill:var(--text)}svg .nb rect{fill:#1826
 ],
 [
 [
-628,
+634,
 22,
 "_arrange(cube, dict(time=0, vertical=1, latitude=2, longitude=3), sel['axes']['x'], sel['axes']['y'])",
 [
@@ -32192,7 +32192,7 @@ svg text{font:11px system-ui,sans-serif;fill:var(--text)}svg .nb rect{fill:#1826
 ],
 [
 [
-632,
+638,
 106,
 "_plain(values)",
 [
@@ -32205,7 +32205,7 @@ svg text{font:11px system-ui,sans-serif;fill:var(--text)}svg .nb rect{fill:#1826
 ],
 [
 [
-624,
+630,
 18,
 "helmholtz(zeta, delta, acc['radius'], lat, lon)",
 [
@@ -32321,7 +32321,7 @@ svg text{font:11px system-ui,sans-serif;fill:var(--text)}svg .nb rect{fill:#1826
 ],
 [
 [
-676,
+682,
 29,
 "axis('vertical', rep, REPRESENTATIONS[rep]['label'], REPRESENTATIONS[rep]['units'], positions, scale='log' if rep == 'pressure' else 'linear', downward=rep == 'pressure')",
 [
@@ -32358,7 +32358,7 @@ svg text{font:11px system-ui,sans-serif;fill:var(--text)}svg .nb rect{fill:#1826
 ],
 [
 [
-668,
+674,
 8,
 "_wind_finish(provider, sel, plan_, payload)",
 [
@@ -32383,7 +32383,7 @@ svg text{font:11px system-ui,sans-serif;fill:var(--text)}svg .nb rect{fill:#1826
 ],
 [
 [
-600,
+606,
 23,
 "kinetic_energy_modes(zeta, radius=radius)",
 [
@@ -32398,7 +32398,7 @@ svg text{font:11px system-ui,sans-serif;fill:var(--text)}svg .nb rect{fill:#1826
 ]
 ],
 [
-601,
+607,
 48,
 "kinetic_energy_modes(delta, radius=radius)",
 [
@@ -32415,7 +32415,7 @@ svg text{font:11px system-ui,sans-serif;fill:var(--text)}svg .nb rect{fill:#1826
 ],
 [
 [
-598,
+604,
 13,
 "invert_laplacian(zeta, laplacian_eigenvalues(l_max, radius))",
 [
@@ -32432,7 +32432,7 @@ svg text{font:11px system-ui,sans-serif;fill:var(--text)}svg .nb rect{fill:#1826
 ],
 [
 [
-598,
+604,
 36,
 "laplacian_eigenvalues(l_max, radius)",
 [
@@ -32449,7 +32449,7 @@ svg text{font:11px system-ui,sans-serif;fill:var(--text)}svg .nb rect{fill:#1826
 ],
 [
 [
-599,
+605,
 10,
 "synthesize_latlon(psi_lm, lat, lon)",
 [
@@ -32470,7 +32470,7 @@ svg text{font:11px system-ui,sans-serif;fill:var(--text)}svg .nb rect{fill:#1826
 ],
 [
 [
-604,
+610,
 11,
 "synthesize_wind_latlon(zeta, np.zeros_like(zeta), radius, lat, lon)",
 [
@@ -32639,7 +32639,7 @@ svg text{font:11px system-ui,sans-serif;fill:var(--text)}svg .nb rect{fill:#1826
 ],
 [
 [
-658,
+664,
 10,
 "mass_streamfunction(cube[0, :, :, 0], context.sigma_interfaces, lat, context.radius_m, context.gravity)",
 [
@@ -32668,7 +32668,7 @@ svg text{font:11px system-ui,sans-serif;fill:var(--text)}svg .nb rect{fill:#1826
 ],
 [
 [
-535,
+541,
 17,
 "reconstruct_levels(frame, provider._context, lat, lon, None, vorticity_divergence=key in ('zeta', 'delta'), heights=heights)",
 [
@@ -32705,7 +32705,7 @@ svg text{font:11px system-ui,sans-serif;fill:var(--text)}svg .nb rect{fill:#1826
 ],
 [
 [
-512,
+518,
 8,
 "time_weights([times[i] for i in indices])",
 [
@@ -32718,7 +32718,7 @@ svg text{font:11px system-ui,sans-serif;fill:var(--text)}svg .nb rect{fill:#1826
 ],
 [
 [
-520,
+526,
 12,
 "_accumulate_helmholtz(provider, sel, plan_, index, weights.get(index, 1.0))",
 [
@@ -32747,7 +32747,7 @@ svg text{font:11px system-ui,sans-serif;fill:var(--text)}svg .nb rect{fill:#1826
 ],
 [
 [
-548,
+554,
 33,
 "_field(levels.values, key, provider._context.r_dry)",
 [
@@ -32768,7 +32768,7 @@ svg text{font:11px system-ui,sans-serif;fill:var(--text)}svg .nb rect{fill:#1826
 ],
 [
 [
-530,
+536,
 21,
 "_fixed_surface(provider, frame, key, lat, lon, v['representation'], v['value'], wind=wind)",
 [
@@ -32809,7 +32809,7 @@ svg text{font:11px system-ui,sans-serif;fill:var(--text)}svg .nb rect{fill:#1826
 ],
 [
 [
-516,
+522,
 33,
 "_psi_sample(provider, index, lat, lon, flip)",
 [
@@ -32838,7 +32838,7 @@ svg text{font:11px system-ui,sans-serif;fill:var(--text)}svg .nb rect{fill:#1826
 ],
 [
 [
-526,
+532,
 37,
 "_surface(provider, index, key, lat, lon)",
 [
@@ -32865,7 +32865,7 @@ svg text{font:11px system-ui,sans-serif;fill:var(--text)}svg .nb rect{fill:#1826
 ]
 ],
 [
-545,
+551,
 40,
 "_surface(provider, index, name, lat, lon)",
 [
@@ -32894,7 +32894,7 @@ svg text{font:11px system-ui,sans-serif;fill:var(--text)}svg .nb rect{fill:#1826
 ],
 [
 [
-524,
+530,
 24,
 "_surface_wind(provider, index, lat, lon)",
 [
@@ -85715,10 +85715,11 @@ null,
 39,
 "module",
 [
+"SurfaceUnavailableError",
 "interpolate_log_sigma",
 "pressure_surface"
 ],
-"from tropoi.representation.diagnostics.pe_surfaces import interpolate_log_sigma, pressure_surface"
+"from tropoi.representation.diagnostics.pe_surfaces import SurfaceUnavailableError, interpolate_log_sigma, pressure_surface"
 ]
 ],
 [
@@ -103235,7 +103236,7 @@ null,
 "387":"    \"\"\"ρ = p/(R T): ideal gas, p and T at the same samples, R the run's recorded constant.\"\"\"",
 "388":"    if not gas_constant:",
 "389":"        raise SelectionError(\"Air density needs the gas constant the run records; this run records none\")",
-"39":"from tropoi.representation.diagnostics.pe_surfaces import interpolate_log_sigma, pressure_surface",
+"39":"from tropoi.representation.diagnostics.pe_surfaces import SurfaceUnavailableError, interpolate_log_sigma, pressure_surface",
 "390":"    with np.errstate(divide=\"ignore\", invalid=\"ignore\"):       # masked samples carry no valid T",
 "391":"        return np.asarray(pressure, dtype=float) / (float(gas_constant) * np.asarray(temperature, dtype=float))",
 "394":"def _field(values, key, gas_constant=None):",
@@ -103319,132 +103320,134 @@ null,
 "483":"        return out, dict(wind_u=np.array(values[\"u\"], dtype=float), wind_v=np.array(values[\"v\"], dtype=float))",
 "484":"    if rep != \"sigma\" and key in (\"zeta\", \"delta\"):",
 "485":"        raise SelectionError(\"Vorticity and divergence require a native or sigma surface\")",
-"486":"    surface = pressure_surface(frame, context, lat, lon, (rep, value))",
-"487":"    values = dict(surface.values)",
-"488":"    if rep in (\"geopotential_height\", \"height_above_surface\") and key == \"geopotential\":",
-"490":"    if rep == \"pressure\" and \"pressure\" not in values:",
-"491":"        values[\"pressure\"] = np.full(surface.mask.shape, float(value))      # the surface's own p",
-"492":"    out = np.array(_field(values, key, context.r_dry), dtype=float)",
-"493":"    out[surface.mask != 0] = np.nan",
-"494":"    if not wind:",
-"503":"def samples(provider, sel, plan_, indices):",
-"504":"    \"\"\"Yield ``(seconds, values (nv, nlat, nlon), companions)`` per saved state.\"\"\"",
-"510":"    # The engine's own time weights (selection.time_weights), so the wind's spectral mean is",
-"511":"    # the same mean as the field's.",
-"512":"    w = time_weights([times[i] for i in indices]) if sel[\"time\"][\"role\"] == \"reduce\" else None",
-"513":"    weights = {} if w is None else dict(zip(indices, w))",
-"514":"    for index in indices:",
-"515":"        if key == \"mass_streamfunction\":",
-"516":"            yield times[index], *_psi_sample(provider, index, lat, lon, flip)",
-"517":"            continue",
-"518":"        wind = sel[\"options\"].get(\"wind\", False)",
-"519":"        if wind:",
-"520":"            _accumulate_helmholtz(provider, sel, plan_, index, weights.get(index, 1.0))",
-"521":"        if v[\"role\"] == \"none\":",
-"522":"            companions = {}",
-"523":"            if wind:",
-"524":"                u, v_ = _surface_wind(provider, index, lat, lon)",
-"525":"                companions = dict(wind_u=flip(u[None]), wind_v=flip(v_[None]))",
-"526":"            yield times[index], flip(_surface(provider, index, key, lat, lon)[None]), companions",
-"527":"            continue",
-"528":"        frame = provider._read(\"state\", index)",
-"529":"        if v[\"role\"] == \"fixed\":",
-"530":"            result = _fixed_surface(provider, frame, key, lat, lon, v[\"representation\"], v[\"value\"], wind=wind)",
-"531":"            values, winds = result if wind else (result, {})",
-"532":"            yield times[index], flip(values[None]), {k: flip(a[None]) for k, a in winds.items()}",
+"486":"    try:",
+"487":"        surface = pressure_surface(frame, context, lat, lon, (rep, value))",
+"488":"    except SurfaceUnavailableError:",
+"489":"        out = np.full((len(lat), len(lon)), np.nan)",
+"491":"            return out, dict(wind_u=out.copy(), wind_v=out.copy())",
+"496":"    if rep == \"pressure\" and \"pressure\" not in values:",
+"497":"        values[\"pressure\"] = np.full(surface.mask.shape, float(value))      # the surface's own p",
+"498":"    out = np.array(_field(values, key, context.r_dry), dtype=float)",
+"499":"    out[surface.mask != 0] = np.nan",
+"500":"    if not wind:",
+"509":"def samples(provider, sel, plan_, indices):",
+"510":"    \"\"\"Yield ``(seconds, values (nv, nlat, nlon), companions)`` per saved state.\"\"\"",
+"516":"    # The engine's own time weights (selection.time_weights), so the wind's spectral mean is",
+"517":"    # the same mean as the field's.",
+"518":"    w = time_weights([times[i] for i in indices]) if sel[\"time\"][\"role\"] == \"reduce\" else None",
+"519":"    weights = {} if w is None else dict(zip(indices, w))",
+"520":"    for index in indices:",
+"521":"        if key == \"mass_streamfunction\":",
+"522":"            yield times[index], *_psi_sample(provider, index, lat, lon, flip)",
+"523":"            continue",
+"524":"        wind = sel[\"options\"].get(\"wind\", False)",
+"525":"        if wind:",
+"526":"            _accumulate_helmholtz(provider, sel, plan_, index, weights.get(index, 1.0))",
+"527":"        if v[\"role\"] == \"none\":",
+"528":"            companions = {}",
+"529":"            if wind:",
+"530":"                u, v_ = _surface_wind(provider, index, lat, lon)",
+"531":"                companions = dict(wind_u=flip(u[None]), wind_v=flip(v_[None]))",
+"532":"            yield times[index], flip(_surface(provider, index, key, lat, lon)[None]), companions",
 "533":"            continue",
-"534":"        heights = plan_[\"vertical\"][\"heights\"]",
-"535":"        levels = reconstruct_levels(frame, provider._context, lat, lon, None,",
-"536":"                                    vorticity_divergence=key in (\"zeta\", \"delta\"), heights=heights)",
-"537":"        companions = {}",
-"538":"        for name in plan_[\"companions\"]:",
-"540":"                companions[name] = flip(levels.surface_pressure[None])",
-"543":"                                         else levels.surface_height)[None])",
-"544":"            elif name == \"surface_temperature\":",
-"545":"                companions[name] = flip(_surface(provider, index, name, lat, lon)[None])",
-"546":"            else:",
-"547":"                companions[name] = flip(levels[name])",
-"548":"        yield times[index], flip(_field(levels.values, key, provider._context.r_dry)), companions",
-"549":"",
-"550":"",
-"551":"def _surface_coefficients(provider, sel, index):",
-"552":"    \"\"\"(ζ_lm, δ_lm or None, radius) of the wind on the selection's surface, or a reason string.\"\"\"",
-"553":"    frame = provider._read(\"state\", index)",
-"562":"        # The same weight at every node (pe_surfaces: constant-σ rules), so the surface's ζ and δ are",
-"563":"        # this combination of the levels' coefficients. Weights: the interpolant applied to unit columns.",
-"564":"        values, mask, _ = interpolate_log_sigma(context.full_levels, {\"w\": np.eye(k_count)},",
-"565":"                                                np.full(k_count, float(v[\"value\"])))",
-"566":"        if (mask != 0).any():",
-"567":"            return \"the σ surface lies outside the native full levels\"",
-"574":"def _accumulate_helmholtz(provider, sel, plan_, index, weight):",
-"575":"    \"\"\"Add one state's ζ, δ coefficients (time-weighted) to ``plan_[\"helmholtz\"]``.\"\"\"",
-"576":"    acc = plan_.setdefault(\"helmholtz\", dict(zeta=None, delta=None, total=0.0, reason=None, radius=None))",
-"577":"    if acc[\"reason\"]:",
-"578":"        return",
-"579":"    got = _surface_coefficients(provider, sel, index)",
-"580":"    if isinstance(got, str):",
-"581":"        acc[\"reason\"] = got",
-"592":"def helmholtz(zeta, delta, radius, lat, lon):",
-"593":"    \"\"\"ψ on the mesh, the energy split and the rotational wind's peak speed (module constants).",
-"596":"    zeta = np.asarray(zeta)",
-"597":"    l_max = zeta.shape[0] - 1",
-"598":"    psi_lm = invert_laplacian(zeta, laplacian_eigenvalues(l_max, radius))",
-"599":"    psi = synthesize_latlon(psi_lm, lat, lon)",
-"600":"    rotational = float(kinetic_energy_modes(zeta, radius=radius).sum())",
-"601":"    divergent = 0.0 if delta is None else float(kinetic_energy_modes(delta, radius=radius).sum())",
-"602":"    total, area = rotational + divergent, 4.0 * np.pi * radius ** 2",
-"603":"    rest = bool(np.sqrt(2.0 * total / area) \u003c REST_SPEED_MS)",
-"604":"    u, v = synthesize_wind_latlon(zeta, np.zeros_like(zeta), radius, lat, lon)",
-"605":"    return psi, dict(",
-"606":"        rotational_energy=rotational, divergent_energy=divergent,",
-"610":"        rotational_max_speed=float(np.hypot(u, v).max()), at_rest=rest, non_divergent=delta is None)",
-"613":"def _wind_finish(provider, sel, plan_, payload):",
-"614":"    \"\"\"ψ and the kinetic-energy split of the wind drawn, from the mean coefficients.\"\"\"",
-"615":"    acc = plan_.get(\"helmholtz\") or {}",
-"617":"    if acc.get(\"reason\") or acc.get(\"zeta\") is None:",
-"618":"        out[\"psi\"] = dict(available=False, reason=acc.get(\"reason\") or \"no saved state\")",
-"622":"    zeta = acc[\"zeta\"] / acc[\"total\"]",
-"623":"    delta = None if acc[\"delta\"] is None else acc[\"delta\"] / acc[\"total\"]",
-"624":"    psi, energy = helmholtz(zeta, delta, acc[\"radius\"], lat, lon)",
-"625":"    cube = psi[None, None]",
-"626":"    if plan_[\"reverse_latitude\"]:",
-"627":"        cube = cube[..., ::-1, :]",
-"628":"    values = np.array(_arrange(cube, dict(time=0, vertical=1, latitude=2, longitude=3),",
-"629":"                               sel[\"axes\"][\"x\"], sel[\"axes\"][\"y\"]), dtype=float)",
-"630":"    masked = np.isnan(np.array(payload[\"companions\"][\"wind_u\"][\"values\"], dtype=float))",
-"631":"    values[masked] = np.nan                              # ψ is global; it is drawn where the wind is",
-"632":"    payload[\"companions\"][\"psi\"] = dict(label=\"ψ (rotational)\", units=\"m² s⁻¹\", layer=\"wind\", values=_plain(values))",
-"633":"    out[\"psi\"] = dict(available=True, convention=PSI_CONVENTION, radius_m=acc[\"radius\"],",
-"634":"                      time_mean=sel[\"time\"][\"role\"] == \"reduce\",",
-"644":"def _psi_sample(provider, index, lat, lon, flip):",
-"645":"    \"\"\"[pₛ v] of one state, longitude mean formed on the grid: ``(nlev, nlat, 1)``.\"\"\"",
-"646":"    levels = reconstruct_levels(provider._read(\"state\", index), provider._context, lat, lon, None,",
-"647":"                                vorticity_divergence=False)",
-"648":"    ps_v = (levels.surface_pressure[None] * levels[\"v\"]).mean(axis=2)",
-"649":"    return flip(ps_v[..., None]), {}",
-"652":"def post(provider, sel, plan_, cube):",
-"653":"    \"\"\"ψ from the time-reduced [pₛ v]: ``(1, nlev + 1, nlat, 1)``.\"\"\"",
-"656":"    context = provider._context",
-"657":"    lat = plan_[\"latitude\"][\"points\"][::-1]",
-"658":"    psi = mass_streamfunction(cube[0, :, :, 0], context.sigma_interfaces, lat, context.radius_m, context.gravity)",
-"659":"    r = psi[-1]",
-"660":"    plan_[\"notes\"].append(f\"Bottom (σ = 1) whole-column flux: max |ψ| {float(np.abs(r).max()):.4g} kg s⁻¹, \"",
-"661":"                          f\"against max |ψ| {float(np.abs(psi).max()):.4g} kg s⁻¹ in the section.\")",
-"665":"def finish(provider, sel, plan_, payload):",
-"666":"    \"\"\"Axes whose positions come from the sample, single-column tables and markers.\"\"\"",
-"667":"    if sel[\"options\"].get(\"wind\"):",
-"668":"        _wind_finish(provider, sel, plan_, payload)",
-"669":"    comp = payload.get(\"companions\") or {}",
-"670":"    v = sel[\"vertical\"]",
-"671":"    if v[\"role\"] in (\"x\", \"y\") and plan_[\"axes\"].get(\"vertical\") is None:",
-"674":"        if rep == \"height_above_surface\":",
-"675":"            positions = [z - comp[\"surface_height\"][\"values\"] for z in positions]",
-"676":"        payload[v[\"role\"]] = axis(\"vertical\", rep, REPRESENTATIONS[rep][\"label\"], REPRESENTATIONS[rep][\"units\"],",
-"677":"                                  positions, scale=\"log\" if rep == \"pressure\" else \"linear\",",
-"678":"                                  downward=rep == \"pressure\")",
-"679":"    profile = v[\"role\"] in (\"x\", \"y\") and all(sel[c][\"role\"] in (\"fixed\", \"reduce\")",
-"680":"                                               for c in (\"longitude\", \"latitude\", \"time\"))",
-"687":"        z = comp.get(\"geopotential_height\", {}).get(\"values\")"
+"534":"        frame = provider._read(\"state\", index)",
+"535":"        if v[\"role\"] == \"fixed\":",
+"536":"            result = _fixed_surface(provider, frame, key, lat, lon, v[\"representation\"], v[\"value\"], wind=wind)",
+"537":"            values, winds = result if wind else (result, {})",
+"538":"            yield times[index], flip(values[None]), {k: flip(a[None]) for k, a in winds.items()}",
+"539":"            continue",
+"540":"        heights = plan_[\"vertical\"][\"heights\"]",
+"541":"        levels = reconstruct_levels(frame, provider._context, lat, lon, None,",
+"542":"                                    vorticity_divergence=key in (\"zeta\", \"delta\"), heights=heights)",
+"543":"        companions = {}",
+"544":"        for name in plan_[\"companions\"]:",
+"546":"                companions[name] = flip(levels.surface_pressure[None])",
+"549":"                                         else levels.surface_height)[None])",
+"550":"            elif name == \"surface_temperature\":",
+"551":"                companions[name] = flip(_surface(provider, index, name, lat, lon)[None])",
+"552":"            else:",
+"553":"                companions[name] = flip(levels[name])",
+"554":"        yield times[index], flip(_field(levels.values, key, provider._context.r_dry)), companions",
+"555":"",
+"556":"",
+"557":"def _surface_coefficients(provider, sel, index):",
+"558":"    \"\"\"(ζ_lm, δ_lm or None, radius) of the wind on the selection's surface, or a reason string.\"\"\"",
+"559":"    frame = provider._read(\"state\", index)",
+"568":"        # The same weight at every node (pe_surfaces: constant-σ rules), so the surface's ζ and δ are",
+"569":"        # this combination of the levels' coefficients. Weights: the interpolant applied to unit columns.",
+"570":"        values, mask, _ = interpolate_log_sigma(context.full_levels, {\"w\": np.eye(k_count)},",
+"571":"                                                np.full(k_count, float(v[\"value\"])))",
+"572":"        if (mask != 0).any():",
+"573":"            return \"the σ surface lies outside the native full levels\"",
+"580":"def _accumulate_helmholtz(provider, sel, plan_, index, weight):",
+"581":"    \"\"\"Add one state's ζ, δ coefficients (time-weighted) to ``plan_[\"helmholtz\"]``.\"\"\"",
+"582":"    acc = plan_.setdefault(\"helmholtz\", dict(zeta=None, delta=None, total=0.0, reason=None, radius=None))",
+"583":"    if acc[\"reason\"]:",
+"584":"        return",
+"585":"    got = _surface_coefficients(provider, sel, index)",
+"586":"    if isinstance(got, str):",
+"587":"        acc[\"reason\"] = got",
+"598":"def helmholtz(zeta, delta, radius, lat, lon):",
+"599":"    \"\"\"ψ on the mesh, the energy split and the rotational wind's peak speed (module constants).",
+"602":"    zeta = np.asarray(zeta)",
+"603":"    l_max = zeta.shape[0] - 1",
+"604":"    psi_lm = invert_laplacian(zeta, laplacian_eigenvalues(l_max, radius))",
+"605":"    psi = synthesize_latlon(psi_lm, lat, lon)",
+"606":"    rotational = float(kinetic_energy_modes(zeta, radius=radius).sum())",
+"607":"    divergent = 0.0 if delta is None else float(kinetic_energy_modes(delta, radius=radius).sum())",
+"608":"    total, area = rotational + divergent, 4.0 * np.pi * radius ** 2",
+"609":"    rest = bool(np.sqrt(2.0 * total / area) \u003c REST_SPEED_MS)",
+"610":"    u, v = synthesize_wind_latlon(zeta, np.zeros_like(zeta), radius, lat, lon)",
+"611":"    return psi, dict(",
+"612":"        rotational_energy=rotational, divergent_energy=divergent,",
+"616":"        rotational_max_speed=float(np.hypot(u, v).max()), at_rest=rest, non_divergent=delta is None)",
+"619":"def _wind_finish(provider, sel, plan_, payload):",
+"620":"    \"\"\"ψ and the kinetic-energy split of the wind drawn, from the mean coefficients.\"\"\"",
+"621":"    acc = plan_.get(\"helmholtz\") or {}",
+"623":"    if acc.get(\"reason\") or acc.get(\"zeta\") is None:",
+"624":"        out[\"psi\"] = dict(available=False, reason=acc.get(\"reason\") or \"no saved state\")",
+"628":"    zeta = acc[\"zeta\"] / acc[\"total\"]",
+"629":"    delta = None if acc[\"delta\"] is None else acc[\"delta\"] / acc[\"total\"]",
+"630":"    psi, energy = helmholtz(zeta, delta, acc[\"radius\"], lat, lon)",
+"631":"    cube = psi[None, None]",
+"632":"    if plan_[\"reverse_latitude\"]:",
+"633":"        cube = cube[..., ::-1, :]",
+"634":"    values = np.array(_arrange(cube, dict(time=0, vertical=1, latitude=2, longitude=3),",
+"635":"                               sel[\"axes\"][\"x\"], sel[\"axes\"][\"y\"]), dtype=float)",
+"636":"    masked = np.isnan(np.array(payload[\"companions\"][\"wind_u\"][\"values\"], dtype=float))",
+"637":"    values[masked] = np.nan                              # ψ is global; it is drawn where the wind is",
+"638":"    payload[\"companions\"][\"psi\"] = dict(label=\"ψ (rotational)\", units=\"m² s⁻¹\", layer=\"wind\", values=_plain(values))",
+"639":"    out[\"psi\"] = dict(available=True, convention=PSI_CONVENTION, radius_m=acc[\"radius\"],",
+"640":"                      time_mean=sel[\"time\"][\"role\"] == \"reduce\",",
+"650":"def _psi_sample(provider, index, lat, lon, flip):",
+"651":"    \"\"\"[pₛ v] of one state, longitude mean formed on the grid: ``(nlev, nlat, 1)``.\"\"\"",
+"652":"    levels = reconstruct_levels(provider._read(\"state\", index), provider._context, lat, lon, None,",
+"653":"                                vorticity_divergence=False)",
+"654":"    ps_v = (levels.surface_pressure[None] * levels[\"v\"]).mean(axis=2)",
+"655":"    return flip(ps_v[..., None]), {}",
+"658":"def post(provider, sel, plan_, cube):",
+"659":"    \"\"\"ψ from the time-reduced [pₛ v]: ``(1, nlev + 1, nlat, 1)``.\"\"\"",
+"662":"    context = provider._context",
+"663":"    lat = plan_[\"latitude\"][\"points\"][::-1]",
+"664":"    psi = mass_streamfunction(cube[0, :, :, 0], context.sigma_interfaces, lat, context.radius_m, context.gravity)",
+"665":"    r = psi[-1]",
+"666":"    plan_[\"notes\"].append(f\"Bottom (σ = 1) whole-column flux: max |ψ| {float(np.abs(r).max()):.4g} kg s⁻¹, \"",
+"667":"                          f\"against max |ψ| {float(np.abs(psi).max()):.4g} kg s⁻¹ in the section.\")",
+"671":"def finish(provider, sel, plan_, payload):",
+"672":"    \"\"\"Axes whose positions come from the sample, single-column tables and markers.\"\"\"",
+"673":"    if sel[\"options\"].get(\"wind\"):",
+"674":"        _wind_finish(provider, sel, plan_, payload)",
+"675":"    comp = payload.get(\"companions\") or {}",
+"676":"    v = sel[\"vertical\"]",
+"677":"    if v[\"role\"] in (\"x\", \"y\") and plan_[\"axes\"].get(\"vertical\") is None:",
+"680":"        if rep == \"height_above_surface\":",
+"681":"            positions = [z - comp[\"surface_height\"][\"values\"] for z in positions]",
+"682":"        payload[v[\"role\"]] = axis(\"vertical\", rep, REPRESENTATIONS[rep][\"label\"], REPRESENTATIONS[rep][\"units\"],",
+"683":"                                  positions, scale=\"log\" if rep == \"pressure\" else \"linear\",",
+"684":"                                  downward=rep == \"pressure\")",
+"685":"    profile = v[\"role\"] in (\"x\", \"y\") and all(sel[c][\"role\"] in (\"fixed\", \"reduce\")",
+"686":"                                               for c in (\"longitude\", \"latitude\", \"time\"))",
+"693":"        z = comp.get(\"geopotential_height\", {}).get(\"values\")"
 },
 "tropoi/representation/visual/viewer_columns.py":{
 "100":"        return out",
@@ -113703,7 +113706,7 @@ null,
 }
 },
 "meta":{
-"base_commit":"5a6ba890d4d7edf4c60410b548543f6f606b7cab",
+"base_commit":"6a40f0213e8659a65dffa5514ffb1f9f901e8a87",
 "call_depth":4,
 "command":"python -m tools.architecture.generate",
 "dynamic_import_sites":{
@@ -113747,7 +113750,7 @@ null,
 "max_sites":8,
 "package":"tropoi",
 "source_commit":null,
-"source_sha256":"d3a8c4f434b69ce06f43ded833749488d92b675e3f07d8250c3c3016dbc47521",
+"source_sha256":"8d1a33321afc5442ad1aa2778dc67ba7b069ca61129248b022e666aaed6df5bc",
 "source_status":"dirty",
 "title":"current",
 "tool_version":"2.3.0",
@@ -121903,7 +121906,7 @@ null,
 [
 "function",
 1312,
-574,
+580,
 843
 ],
 [
@@ -121945,7 +121948,7 @@ null,
 [
 "function",
 1312,
-644,
+650,
 843
 ],
 [
@@ -121987,7 +121990,7 @@ null,
 [
 "function",
 1312,
-551,
+557,
 843
 ],
 [
@@ -122023,7 +122026,7 @@ null,
 [
 "function",
 1312,
-613,
+619,
 843
 ],
 [
@@ -122041,13 +122044,13 @@ null,
 [
 "function",
 1312,
-665,
+671,
 843
 ],
 [
 "function",
 1312,
-592,
+598,
 843
 ],
 [
@@ -122059,13 +122062,13 @@ null,
 [
 "function",
 1312,
-652,
+658,
 843
 ],
 [
 "function",
 1312,
-503,
+509,
 843
 ],
 [
@@ -143216,7 +143219,7 @@ null
 null,
 "Add one state's ζ, δ coefficients (time-weighted) to ``plan_[\"helmholtz\"]``.",
 [],
-589
+595
 ],
 "1314":[
 "_excluded",
@@ -143321,7 +143324,7 @@ null,
 null,
 "The quantity on one fixed vertical surface: ``(nlat, nlon)``, NaN where masked.",
 [],
-500
+506
 ],
 "1317":[
 "_horizontal_caps",
@@ -143432,7 +143435,7 @@ null
 null,
 "[pₛ v] of one state, longitude mean formed on the grid: ``(nlev, nlat, 1)``.",
 [],
-649
+655
 ],
 "1321":[
 "_quadrature",
@@ -143633,7 +143636,7 @@ null
 null,
 "(ζ_lm, δ_lm or None, radius) of the wind on the selection's surface, or a reason string.",
 [],
-571
+577
 ],
 "1328":[
 "_surface_wind",
@@ -143815,7 +143818,7 @@ null
 null,
 "ψ and the kinetic-energy split of the wind drawn, from the mean coefficients.",
 [],
-641
+647
 ],
 "1334":[
 "density",
@@ -143890,7 +143893,7 @@ null
 null,
 "Axes whose positions come from the sample, single-column tables and markers.",
 [],
-717
+723
 ],
 "1337":[
 "helmholtz",
@@ -143929,7 +143932,7 @@ null
 null,
 "ψ on the mesh, the energy split and the rotational wind's peak speed (module constants).",
 [],
-610
+616
 ],
 "1338":[
 "plan",
@@ -143983,7 +143986,7 @@ null
 null,
 "ψ from the time-reduced [pₛ v]: ``(1, nlev + 1, nlat, 1)``.",
 [],
-662
+668
 ],
 "134":[
 "gas_constant_report",
@@ -144043,7 +144046,7 @@ null
 null,
 "Yield ``(seconds, values (nv, nlat, nlon), companions)`` per saved state.",
 [],
-548
+554
 ],
 "1342":[
 "ColumnArchiveProvider",
@@ -312256,7 +312259,7 @@ null
 },
 [
 [
-576,
+582,
 "unresolved",
 "plan_.setdefault"
 ]
@@ -312264,15 +312267,25 @@ null
 ],
 "1316":[
 {
-"builtin":5,
-"external":5,
-"unresolved":1
+"builtin":8,
+"external":6,
+"unresolved":3
 },
 [
 [
 479,
 "unresolved",
 "levels.values.items"
+],
+[
+491,
+"unresolved",
+"out.copy"
+],
+[
+491,
+"unresolved",
+"out.copy"
 ]
 ]
 ],
@@ -312306,17 +312319,17 @@ null
 },
 [
 [
-646,
+652,
 "unresolved",
 "provider._read"
 ],
 [
-648,
+654,
 "unresolved",
 "(levels.surface_pressure[None] * levels['v']).mean"
 ],
 [
-649,
+655,
 "unresolved",
 "flip"
 ]
@@ -312430,12 +312443,12 @@ null
 },
 [
 [
-553,
+559,
 "unresolved",
 "provider._read"
 ],
 [
-566,
+572,
 "unresolved",
 "(mask != 0).any"
 ]
@@ -312521,22 +312534,22 @@ null
 },
 [
 [
-615,
+621,
 "unresolved",
 "plan_.get"
 ],
 [
-617,
+623,
 "unresolved",
 "acc.get"
 ],
 [
-617,
+623,
 "unresolved",
 "acc.get"
 ],
 [
-618,
+624,
 "unresolved",
 "acc.get"
 ]
@@ -312584,22 +312597,22 @@ null
 },
 [
 [
-667,
+673,
 "unresolved",
 "sel['options'].get"
 ],
 [
-669,
+675,
 "unresolved",
 "payload.get"
 ],
 [
-671,
+677,
 "unresolved",
 "plan_['axes'].get"
 ],
 [
-687,
+693,
 "unresolved",
 "comp.get('geopotential_height', {}).get"
 ]
@@ -312613,17 +312626,17 @@ null
 },
 [
 [
-600,
+606,
 "unresolved",
 "kinetic_energy_modes(zeta, radius=radius).sum"
 ],
 [
-601,
+607,
 "unresolved",
 "kinetic_energy_modes(delta, radius=radius).sum"
 ],
 [
-610,
+616,
 "unresolved",
 "np.hypot(u, v).max"
 ]
@@ -312666,17 +312679,17 @@ null
 },
 [
 [
-660,
+666,
 "unresolved",
 "plan_['notes'].append"
 ],
 [
-660,
+666,
 "unresolved",
 "np.abs(r).max"
 ],
 [
-661,
+667,
 "unresolved",
 "np.abs(psi).max"
 ]
@@ -312690,22 +312703,22 @@ null
 },
 [
 [
-518,
+524,
 "unresolved",
 "sel['options'].get"
 ],
 [
-528,
+534,
 "unresolved",
 "provider._read"
 ],
 [
-520,
+526,
 "unresolved",
 "weights.get"
 ],
 [
-540,
+546,
 "unresolved",
 "flip"
 ]
