@@ -2,28 +2,23 @@ import {fieldScale} from "./mesh.js";
 import {numberText} from "./map.js";
 
 // The explorer: one quantity, four coordinates, one role each. The server
-// says which role combinations each quantity supports (manifest.explorer)
-// and evaluates them; this view only builds selections and draws results.
+// says what each coordinate of each quantity accepts (manifest.explorer,
+// quantities[q].coordinates) and evaluates any valid assignment; this view
+// builds selections and draws results. The dimensions of a result follow from
+// the roles (two axes: a field; one: a line; none: a value), never from a plot
+// type. Presets (manifest.explorer.presets) only fill in roles.
 // Native levels and cells are drawn as bands between the edges the server
 // sends, so nothing is drawn between levels that the archive does not hold.
+// How a vertical axis is drawn (linear or logarithmic, upward or downward) is
+// a display choice made here: it changes no value and no request.
 
 const INK = "#22343a", GRID = "rgba(34,52,58,.18)", CURSOR = "#ff8c1a", LINE = "#106d6c";
 const COORDINATES = ["longitude", "latitude", "vertical", "time"];
+const ROLE_ORDER = ["x", "y", "fixed", "reduce", "none"];
 const NAMES = {longitude: "Longitude", latitude: "Latitude", vertical: "Vertical", time: "Time"};
 const ROLE_NAMES = {x: "Horizontal axis (X)", y: "Vertical axis (Y)", fixed: "Fixed", reduce: "Mean (reduce)",
   none: "Not a coordinate of this quantity"};
 const DIVERGING = /^(u|v|zeta|delta|phi|mass_streamfunction|conducted_flux)$/;
-// Presets set roles only; the quantity decides whether they are offered.
-const PRESETS = {
-  column: {longitude: "fixed", latitude: "fixed", vertical: "y", time: "fixed"},
-  meridional_section: {longitude: "fixed", latitude: "x", vertical: "y", time: "fixed"},
-  zonal_section: {longitude: "x", latitude: "fixed", vertical: "y", time: "fixed"},
-  zonal_mean: {longitude: "reduce", latitude: "x", vertical: "y", time: "fixed"},
-  time_section: {longitude: "fixed", latitude: "fixed", vertical: "y", time: "x"},
-  time_series: {longitude: "fixed", latitude: "fixed", vertical: "fixed", time: "x"},
-  map: {longitude: "x", latitude: "y", vertical: "fixed", time: "fixed"},
-  recorded_series: {longitude: "none", latitude: "none", vertical: "none", time: "x"},
-};
 
 const degrees = (value, positive, negative) => Math.abs(value).toFixed(2) + "°" + (value < 0 ? negative : positive);
 export const place = c => {
@@ -125,8 +120,12 @@ function tickSet(axis, lo, hi) {
 const axisLabel = a => a.ticks === "time" ? a.label + " (days of 86 400 s)" :
   a.label + (a.units && !a.label.includes("(" + a.units) ? " (" + a.units + ")" : "") + (a.scale === "log" ? ", log" : "");
 
-/** A two-dimensional result: cells between edges, an optional surface strip. */
-function drawField(canvas, plot, width, ratio) {
+/** The element of a one-dimensional companion (no vertical dimension: the skin, pₛ) under a cell. */
+export const surfaceValue = (d, values, hit) => values[d.axes.x === "vertical" ? hit.row : hit.column];
+
+/** A two-dimensional result: cells between edges, an optional surface strip. The strip runs along
+ * the non-vertical axis, beside depth 0: above the cells, or at their left or right (vertical on X). */
+export function drawField(canvas, plot, width, ratio) {
   const ctx = canvas.getContext("2d");
   const {x: ax, y: ay} = plot;
   const rows = plot.values.length, cols = ax.values.length;
@@ -141,9 +140,11 @@ function drawField(canvas, plot, width, ratio) {
   ctx.setTransform(ratio, 0, 0, ratio, 0, 0);
   const top = header(ctx, plot.title, width);
   const right = ay.secondary ? 96 : 24;
-  const box = {x: 74, y: top + 6 + strip, w: width - 74 - right, h: plotHeight};
+  const side = !strip ? null : ax.coordinate !== "vertical" ? "top" : ax.representation === "height_above_surface" ? "right" : "left";
+  const left = side === "left" ? strip : 0;
+  const box = {x: 74 + left, y: top + 6 + strip, w: width - 74 - right - (side === "top" ? 0 : strip), h: plotHeight};
   const xe = edgesOf(ax), ye = edgesOf(ay);
-  if (ye[0] === null) ye[0] = 2 * unit(ay, ay.values[0]) - ye[1];       // a top face at 0 on a log axis
+  for (const [e, a] of [[xe, ax], [ye, ay]]) if (e[0] === null) e[0] = 2 * unit(a, a.values[0]) - e[1];  // a face at 0 on a log axis
   const [x0, x1] = [Math.min(xe[0], xe[cols]), Math.max(xe[0], xe[cols])];
   const [y0, y1] = [Math.min(ye[0], ye[rows]), Math.max(ye[0], ye[rows])];
   const X = v => box.x + box.w * (v - x0) / (x1 - x0);
@@ -160,23 +161,28 @@ function drawField(canvas, plot, width, ratio) {
   }
   if (plot.surface) {
     // The diagnosed skin is its own native level: a strip above the cells.
-    for (let i = 0; i < cols; i++) {
+    for (let i = 0; i < (side === "top" ? cols : rows); i++) {
       const v = plot.surface[i];
       if (!Number.isFinite(v)) continue;
       const [r, g, b] = scale.color(v);
       ctx.fillStyle = `rgb(${r},${g},${b})`;
-      const a = X(xe[i]), c = X(xe[i + 1]);
-      ctx.fillRect(Math.min(a, c), box.y - strip, Math.abs(c - a) + 0.6, strip - 3);
+      const a = side === "top" ? X(xe[i]) : Y(ye[i]), c = side === "top" ? X(xe[i + 1]) : Y(ye[i + 1]);
+      const from = Math.min(a, c), length = Math.abs(c - a) + 0.6;
+      if (side === "top") ctx.fillRect(from, box.y - strip, length, strip - 3);
+      else ctx.fillRect(side === "left" ? box.x - strip : box.x + box.w + 3, from, strip - 3, length);
     }
-    ctx.fillStyle = INK; ctx.font = "10px system-ui"; ctx.textAlign = "right";
-    ctx.fillText("skin", box.x - 6, box.y - 5);
+    ctx.fillStyle = INK; ctx.font = "10px system-ui"; ctx.textAlign = side === "top" ? "right" : "center";
+    ctx.fillText("skin", side === "top" ? box.x - 6 : side === "left" ? box.x - strip / 2 : box.x + box.w + strip / 2, box.y - 5);
   }
   ctx.strokeStyle = GRID; ctx.lineWidth = 1; ctx.font = "11px system-ui"; ctx.fillStyle = INK; ctx.beginPath();
   const yt = tickSet(ay, y0, y1), xt = tickSet(ax, x0, x1);
   for (const t of yt.ticks) {
     ctx.moveTo(box.x, Y(t)); ctx.lineTo(box.x + box.w, Y(t));
-    ctx.textAlign = "right"; ctx.fillText(yt.label(t), box.x - 6, Y(t) + 4);
-    if (ay.secondary) { ctx.textAlign = "left"; ctx.fillText(pressureText(ay.secondary.factor * 10 ** t), box.x + box.w + 6, Y(t) + 4); }
+    ctx.textAlign = "right"; ctx.fillText(yt.label(t), box.x - left - 6, Y(t) + 4);
+    if (ay.secondary) {
+      ctx.textAlign = "left";
+      ctx.fillText(pressureText(ay.secondary.factor * (ay.scale === "log" ? 10 ** t : t)), box.x + box.w + 6, Y(t) + 4);
+    }
   }
   for (const t of xt.ticks) { ctx.moveTo(X(t), box.y); ctx.lineTo(X(t), box.y + box.h); }
   ctx.stroke();
@@ -199,7 +205,7 @@ function drawField(canvas, plot, width, ratio) {
   }
   ctx.strokeStyle = INK; ctx.lineWidth = 1; ctx.strokeRect(box.x, box.y, box.w, box.h);
   colorbar(ctx, scale, {...box, y: box.y}, plot.range ? plot.label + " · fixed colour range; values beyond it take the end colours" : plot.label);
-  return {kind: "field", box, width, height, xe, ye, X, Y, x0, x1, y0, y1, rows, cols, up, strip, range: scale.range};
+  return {kind: "field", box, width, height, xe, ye, X, Y, x0, x1, y0, y1, rows, cols, up, strip, side, range: scale.range};
 }
 
 /** A line: values against one coordinate, horizontal (time) or vertical (profile). */
@@ -297,25 +303,27 @@ function option(value, text, disabled = false) {
 }
 
 export class Explorer {
-  /** links: manifest, runName, timeText(axis, index), getMap() → {quantity, level, time}, showMap(selection),
+  /** links: manifest, runName, timeText(axis, index), getMap() → {quantity, axis, time}, showMap(selection),
    * onCursor(c), onLevel(k), getLevel(). */
   constructor(node, links) {
     this.node = node;
     this.links = links;
     this.c = Object.fromEntries([...node.querySelectorAll("[data-e]")].map(e => [e.dataset.e, e]));
     this.explorer = links.manifest.explorer;
+    this.presets = this.explorer.presets || {};
     this.ranges = new Map();
     this.rows = {};
+    this.display = {scale: "auto", direction: "auto"};
     const c = this.c, quantities = this.explorer.quantities;
-    const keys = Object.keys(quantities).filter(k => Object.keys(quantities[k].products).some(p => p !== "map"));
+    const keys = Object.keys(quantities);
     c.quantity.replaceChildren(...keys.map(k => option(k, this.quantityLabel(k))));
     const linked = links.getMap()?.quantity;
     c.quantity.value = keys.includes(linked) ? linked : keys.includes("temperature") ? "temperature" : keys[0];
     this.buildRows();
-    // A new quantity keeps the roles when it supports them.
+    // A new quantity keeps the roles when it accepts every one of them.
     c.quantity.onchange = () => {
-      const product = this.product();
-      this.applyPreset(product && product in this.quantity.products ? product : this.firstPreset());
+      const kept = this.adapt(this.roles());
+      if (this.valid(kept)) this.applyRoles(kept); else this.applyPreset(this.firstPreset());
       this.update();
     };
     c.preset.onchange = () => { if (c.preset.value) { this.applyPreset(c.preset.value); this.update(); } };
@@ -329,12 +337,13 @@ export class Explorer {
     };
     c["range-min"].onchange = c["range-max"].onchange = () => this.storeRange();
     c.png.onclick = () => this.png();
+    if (c.globe) c.globe.onclick = () => { const {selection} = this.selection(); if (selection) links.showMap(selection); };
     c.plot.addEventListener("pointermove", e => this.hover(e));
     c.plot.addEventListener("pointerleave", () => { c.readout.textContent = ""; });
     c.plot.addEventListener("click", e => this.click(e));
     new ResizeObserver(() => { if (this.data && this.node.clientWidth !== this.width) this.draw(); }).observe(node);
-    const requested = new URLSearchParams(location.search).get("product");
-    this.applyPreset(requested && requested in this.quantity.products ? requested : this.firstPreset());
+    const requested = new URLSearchParams(location.search).get("preset");
+    this.applyPreset(requested && this.valid(this.presetRoles(requested)) ? requested : this.firstPreset());
     node.hidden = false;
   }
 
@@ -345,10 +354,29 @@ export class Explorer {
     return [p.symbol ? p.name + " (" + p.symbol + ")" : p.name, p.units].filter(Boolean).join(" · ");
   }
 
+  /** Roles adapted to the quantity: a coordinate it lacks takes "none" where the roles say "fixed". */
+  adapt(roles) {
+    const caps = this.quantity.coordinates, out = {};
+    for (const c of COORDINATES) {
+      const lacks = caps[c].roles.length === 1 && caps[c].roles[0] === "none";
+      out[c] = lacks && ["fixed", "none"].includes(roles[c]) ? "none" : roles[c];
+    }
+    return out;
+  }
+
+  presetRoles(name) { return this.presets[name] ? this.adapt(this.presets[name].roles) : null; }
+
+  /** Every role accepted by its coordinate and each axis used once: the server's own checks. */
+  valid(roles) {
+    if (!roles) return false;
+    const caps = this.quantity.coordinates;
+    if (!COORDINATES.every(c => caps[c].roles.includes(roles[c]))) return false;
+    return ["x", "y"].every(a => COORDINATES.filter(c => roles[c] === a).length <= 1);
+  }
+
   firstPreset() {
-    const products = this.quantity.products;
-    return ["column", "time_series", "recorded_series", "meridional_section", "zonal_mean", "time_section"]
-      .find(p => p in products) || Object.keys(products)[0];
+    return ["profile", "time_series", "recorded_series", "meridional_section", "zonal_mean", "time_section", "map"]
+      .find(p => this.valid(this.presetRoles(p))) || Object.keys(this.presets).find(p => this.valid(this.presetRoles(p)));
   }
 
   buildRows() {
@@ -371,6 +399,7 @@ export class Explorer {
         parts.value.onchange = () => {
           const lat = this.rows.latitude.value.valueAsNumber, lon = this.rows.longitude.value.valueAsNumber;
           if (Number.isFinite(lat) && Number.isFinite(lon)) this.links.onCursor({lat, lon});
+          else this.update();
         };
         row.append(parts.value);
       } else if (name === "vertical") {
@@ -382,7 +411,21 @@ export class Explorer {
         parts.value.setAttribute("aria-label", "Vertical value");
         parts.representation.onchange = () => { this.syncVertical(); this.update(); };
         parts.level.onchange = parts.value.onchange = () => this.update();
-        row.append(parts.representation, parts.level, parts.value);
+        // How the vertical axis is drawn: display only, no request.
+        parts.display = Object.assign(document.createElement("div"), {className: "pair"});
+        parts.scale = document.createElement("select");
+        parts.scale.setAttribute("aria-label", "Vertical axis scale");
+        parts.scale.append(option("auto", "Scale: default"), option("linear", "Linear"), option("log", "Logarithmic"));
+        parts.direction = document.createElement("select");
+        parts.direction.setAttribute("aria-label", "Vertical axis direction");
+        parts.direction.append(option("auto", "Direction: default"), option("up", "Increasing upward"),
+          option("down", "Increasing downward"));
+        parts.scale.onchange = parts.direction.onchange = () => {
+          this.display = {scale: parts.scale.value, direction: parts.direction.value};
+          if (this.data && !this.pending) this.draw();
+        };
+        parts.display.append(parts.scale, parts.direction);
+        row.append(parts.representation, parts.level, parts.value, parts.display);
       } else {
         parts.follow = Object.assign(document.createElement("label"), {className: "check"});
         parts.followBox = Object.assign(document.createElement("input"), {type: "checkbox", checked: true});
@@ -407,39 +450,36 @@ export class Explorer {
   /** Roles chosen in the rows. */
   roles() { return Object.fromEntries(COORDINATES.map(n => [n, this.rows[n].role.value])); }
 
-  /** The product the roles name (the same table as the server's), or null. */
-  product() {
+  /** The preset whose roles are the current ones, or null. A label only. */
+  matchingPreset() {
     const roles = this.roles();
-    for (const [name, spec] of Object.entries(this.explorer.products)) {
-      if (COORDINATES.every(c => {
-        const want = spec.roles[c] ?? "none";
-        return (Array.isArray(want) ? want : [want]).includes(roles[c]);
-      })) return name;
-    }
-    return null;
+    return Object.keys(this.presets).find(p => {
+      const r = this.presetRoles(p);
+      return this.valid(r) && COORDINATES.every(c => r[c] === roles[c]);
+    }) || null;
   }
 
-  applyPreset(name) {
-    const roles = PRESETS[name] || {};
-    const q = this.quantity;
-    for (const coordinate of COORDINATES) {
-      let role = roles[coordinate] || "fixed";
-      if (coordinate === "vertical" && !q.vertical) role = "none";
-      if ((coordinate === "longitude" || coordinate === "latitude") && q.horizontal === "none") role = "none";
-      if (coordinate === "time" && q.horizontal === "none") role = "x";
-      this.fillRoles(coordinate, role);
-    }
+  applyPreset(name) { this.applyRoles(this.presetRoles(name) || {}); }
+
+  applyRoles(roles) {
+    for (const coordinate of COORDINATES) this.fillRoles(coordinate, roles[coordinate]);
     this.syncRows();
   }
 
+  /** Every role the coordinate accepts; the others listed disabled, with the reason. */
   fillRoles(coordinate, role) {
-    const q = this.quantity, select = this.rows[coordinate].role;
-    let roles = ["x", "y", "fixed"];
-    if (coordinate === "longitude" || coordinate === "time") roles.push("reduce");
-    if ((coordinate === "vertical" && !q.vertical) || ((coordinate === "longitude" || coordinate === "latitude") && q.horizontal === "none"))
-      roles = ["none"];
-    select.replaceChildren(...roles.map(r => option(r, coordinate === "time" && r === "fixed" ? "Fixed (one saved time)" : ROLE_NAMES[r])));
-    select.value = roles.includes(role) ? role : roles[0];
+    const caps = this.quantity.coordinates[coordinate], select = this.rows[coordinate].role;
+    const lacks = caps.roles.length === 1 && caps.roles[0] === "none";
+    const shown = lacks ? ["none"] : ROLE_ORDER.filter(r => r !== "none");
+    select.replaceChildren(...shown.map(r => {
+      const accepted = caps.roles.includes(r);
+      const text = coordinate === "time" && r === "fixed" ? "Fixed (one saved time)" : ROLE_NAMES[r];
+      const o = option(r, accepted ? text : text + " · unavailable", !accepted);
+      if (!accepted) o.title = caps.unavailable?.[r] || "Not offered for this quantity";
+      return o;
+    }));
+    const fallback = ["fixed", "none"].find(r => caps.roles.includes(r)) || caps.roles[0];
+    select.value = caps.roles.includes(role) ? role : fallback;
   }
 
   /** Time axis of the selection: a fixed level's own axis, else the quantity's. */
@@ -463,6 +503,20 @@ export class Explorer {
     return rep === "native" || this.quantity.vertical?.domain === "substrate";
   }
 
+  /** One sample of every coordinate other than the vertical: no axis and no reduction elsewhere. */
+  singleSample() {
+    const roles = this.roles();
+    return COORDINATES.every(c => c === "vertical" || ["fixed", "none"].includes(roles[c]));
+  }
+
+  describe(roles = this.roles()) {
+    const axes = ["x", "y"].map(a => COORDINATES.find(c => roles[c] === a)).filter(Boolean);
+    const head = axes.map((c, i) => i ? c : NAMES[c]).join(" × ") || "Single value";
+    const rest = COORDINATES.filter(c => ["reduce", "fixed"].includes(roles[c]))
+      .map(c => c + (roles[c] === "reduce" ? " mean" : " fixed"));
+    return [head, ...rest].join(" · ");
+  }
+
   syncRows() {
     const q = this.quantity, c = this.c;
     c.classification.textContent = q.presentation.role + " · " + q.presentation.origin;
@@ -480,8 +534,8 @@ export class Explorer {
       if (select.dataset.axis !== this.timeAxis()) {
         select.replaceChildren(...values.map((s, i) => option(i, this.links.timeText(this.timeAxis(), i))));
         select.dataset.axis = this.timeAxis();
-        // Atmospheric histories synthesize a column per saved state: default to the last 60.
-        const span = this.quantity.vertical?.domain === "atmosphere" ? 60 : values.length;
+        // Atmospheric histories synthesize every saved state of the range: default to the last 60.
+        const span = this.explorer.horizontal?.kind === "spectral" ? 60 : values.length;
         select.value = select === t.last ? String(values.length - 1) :
           select === t.first ? String(Math.max(0, values.length - span)) : "0";
       } else select.value = old;
@@ -489,23 +543,30 @@ export class Explorer {
     [t.index, t.first, t.last].forEach(fill);
     t.follow.hidden = role !== "fixed" || !this.links.getMap();
     t.index.hidden = role !== "fixed";
-    t.first.hidden = t.last.hidden = !["x", "reduce"].includes(role) || !values.length;
-    const product = this.product();
-    c.preset.replaceChildren(option("", product ? "Custom roles" : "Choose a preset"),
-      ...Object.entries(this.explorer.products).map(([key, p]) =>
-        option(key, p.label + (key in q.products ? "" : " (not available)"), !(key in q.products))));
-    c.preset.value = product && product in q.products ? product : "";
-    c["snap-wrap"].hidden = !(product && ["column", "time_series", "time_section"].includes(product) &&
-      this.links.manifest.geometry?.grid === "latlon" && q.vertical?.domain === "atmosphere");
+    t.first.hidden = t.last.hidden = !["x", "y", "reduce"].includes(role) || !values.length;
+    const roles = this.roles(), preset = this.matchingPreset();
+    c.preset.replaceChildren(option("", preset ? "Custom roles" : "Custom roles (no preset)"),
+      ...Object.entries(this.presets).map(([key, p]) => {
+        const ok = this.valid(this.presetRoles(key));
+        return option(key, p.label + (ok ? "" : " (not available for this quantity)"), !ok);
+      }));
+    c.preset.value = preset || "";
+    const fixedHorizontal = ["longitude", "latitude"].some(n => roles[n] === "fixed");
+    c["snap-wrap"].hidden = !(fixedHorizontal && this.links.manifest.geometry?.grid === "latlon" &&
+      this.explorer.horizontal?.kind === "spectral");
+    if (c.globe) c.globe.hidden = !(this.links.getMap() && roles.longitude === "x" && roles.latitude === "y" &&
+      roles.time === "fixed" && ["fixed", "none"].includes(roles.vertical));
   }
 
   syncVertical() {
     const q = this.quantity, v = this.rows.vertical, role = v.role.value;
-    const product = this.product(), support = q.products[product];
     const shown = Boolean(q.vertical) && role !== "none";
     v.representation.hidden = !shown;
+    v.display.hidden = !shown || !["x", "y"].includes(role);
     if (!shown) { v.level.hidden = v.value.hidden = true; return; }
-    const reps = support?.vertical || Object.keys(q.vertical.representations);
+    const caps = q.coordinates.vertical;
+    const reps = role === "fixed" ? caps.fixed :
+      ["x", "y"].includes(role) ? [...caps.axis, ...(this.singleSample() ? caps.per_sample || [] : [])] : [];
     const old = v.representation.value;
     v.representation.replaceChildren(...reps.map(r => option(r, q.vertical.representations[r].label)));
     if (reps.includes(old)) v.representation.value = old;
@@ -527,13 +588,14 @@ export class Explorer {
 
   /** The selection the rows describe, or a reason why there is none. */
   selection() {
-    const q = this.quantity, product = this.product();
-    if (!product) return {error: "This combination of roles has no plot. Two plotting axes give a map or section, one a line."};
-    if (!(product in q.products)) {
-      const reason = q.unavailable?.[product] || this.explorer.unavailable?.[product];
-      return {error: this.explorer.products[product].label + " is not available for " + q.presentation.name.toLowerCase() +
-        (reason ? ": " + reason : ".")};
+    const q = this.quantity, roles = this.roles();
+    for (const a of ["x", "y"]) {
+      const along = COORDINATES.filter(c => roles[c] === a);
+      if (along.length > 1) return {error: "Only one coordinate can be the " + ROLE_NAMES[a].toLowerCase() + ": " +
+        along.join(" and ") + "."};
     }
+    if (q.vertical && ["x", "y"].includes(roles.vertical) && !this.rows.vertical.representation.value)
+      return {error: "No vertical representation can be an axis here."};
     // Snapping to a native node is offered only on Gaussian grids; elsewhere the point is exact.
     const sel = {quantity: this.c.quantity.value, options: {snap: !this.c["snap-wrap"].hidden && this.c.snap.checked}};
     for (const name of ["longitude", "latitude"]) {
@@ -547,7 +609,7 @@ export class Explorer {
     }
     const v = this.rows.vertical;
     sel.vertical = {role: v.role.value};
-    if (q.vertical) {
+    if (q.vertical && v.role.value !== "none") {
       const rep = v.representation.value;
       sel.vertical.representation = rep;
       if (v.role.value === "fixed") {
@@ -559,6 +621,7 @@ export class Explorer {
           sel.vertical.value = v.value.valueAsNumber;
         }
       }
+      if (v.role.value === "reduce") sel.vertical.op = "mean";
     }
     const t = this.rows.time, role = t.role.value;
     sel.time = {role};
@@ -576,28 +639,29 @@ export class Explorer {
         t.index.value = String(index);
       }
       sel.time.index = index;
-    } else if (role === "x" || role === "reduce") {
+    } else if (["x", "y", "reduce"].includes(role) && !q.recorded) {
       let first = Number(t.first.value), last = Number(t.last.value);
       if (last < first) [first, last] = [last, first];
       sel.time.first = first; sel.time.last = last;
       if (role === "reduce") sel.time.op = "mean";
     }
-    return {selection: sel, product};
+    return {selection: sel};
   }
 
   setCursor(cursor) {
     this.cursor = cursor;
     this.rows.latitude.value.value = String(Number(cursor.lat.toFixed(4)));
     this.rows.longitude.value.value = String(Number((((cursor.lon % 360) + 360) % 360).toFixed(4)));
-    return this.update(false);
+    return this.update();
   }
 
-  /** Selection A changed: follow it, but never push a map back to it. */
-  follow() { return this.update(false); }
+  /** Selection A changed: follow it. */
+  follow() { return this.update(); }
 
   get rangeKey() {
-    const p = this.data?.product;
-    return p && ["meridional_section", "zonal_section", "zonal_mean", "time_section"].includes(p) ? this.data.quantity : null;
+    const d = this.data;
+    // One colour range per quantity, shared by every two-dimensional result of it.
+    return d && d.axes.x && d.axes.y ? d.quantity : null;
   }
 
   storeRange() {
@@ -631,23 +695,15 @@ export class Explorer {
     return Number.isFinite(lo) && Number.isFinite(hi) && hi > lo ? [lo, hi] : null;
   }
 
-  /** ``push``: a map selection made here is sent to selection A (explorer controls only). */
-  async update(push = true) {
+  async update() {
     this.syncRows();
-    const {selection, product, error} = this.selection();
+    const {selection, error} = this.selection();
     const c = this.c;
-    c.product.textContent = product ? this.explorer.products[product].label : "No plot for these roles";
+    c.product.textContent = this.describe();
     if (error) {
       this.abort?.abort(); this.pending = null; this.data = null; this.loaded = null;
       c.plot.hidden = true; c.table.hidden = true; c.notes.replaceChildren(); c.png.disabled = true;
       this.status(error, true);
-      return;
-    }
-    if (product === "map") {
-      this.status("A longitude × latitude selection is drawn on the globe and map of selection A.");
-      c.plot.hidden = true; c.table.hidden = true; c.notes.replaceChildren(); c.png.disabled = true;
-      this.data = null;
-      if (push) this.links.showMap(selection);
       return;
     }
     const key = JSON.stringify(selection);
@@ -676,7 +732,7 @@ export class Explorer {
     } catch (err) {
       if (abort.signal.aborted || this.abort !== abort) return;
       this.data = null; this.loaded = this.pending = null;
-      c.plot.hidden = true;
+      c.plot.hidden = true; c.table.hidden = true;
       this.status(err.message, true);
     }
   }
@@ -692,45 +748,66 @@ export class Explorer {
   }
 
   timeText() {
-    const d = this.data, t = d.time;
-    if (!t) return "";
-    if ("index" in t) return this.links.timeText(t.axis, t.index) + " · one saved sample";
+    const t = this.data.coordinates?.time;
+    if (!t || t.role === "none") return "";
+    if (t.role === "fixed") return this.links.timeText(t.axis, t.index) + " · one saved sample";
     const values = this.links.manifest.time_axes[t.axis]?.values;
     const span = values ? dayText(values[t.first]) + " to " + dayText(values[t.last]) : "";
-    if (d.sample) return d.sample.count === 1 ? "single saved state" :
-      `equal-weight mean of ${d.sample.count} saved states, ${span} (${d.sample.cadence} cadence)`;
-    return `${t.count} saved samples, ${span}`;
+    if (t.role === "reduce") return t.count === 1 ? "mean of a single saved sample" :
+      `equal-weight mean of ${t.count} saved samples, ${span} (${t.cadence} cadence)`;
+    return [`${t.count} saved samples`, span].filter(Boolean).join(", ");
   }
 
   where() {
-    const l = this.data.location;
-    if (!l) return "";
-    if ("latitude" in l && "longitude" in l) return place({lat: l.latitude, lon: l.longitude}) +
-      (l.column !== undefined ? " (column " + l.column + ")" : "") + " · " + l.sampling;
-    if ("latitude" in l) return "at " + degrees(l.latitude, "N", "S") + (l.sampling ? " · " + l.sampling : "");
-    if ("longitude" in l) return "at " + numberText(l.longitude) + "°E" + (l.sampling ? " · " + l.sampling : "");
-    return "";
+    const k = this.data.coordinates || {}, parts = [];
+    const lat = k.latitude, lon = k.longitude;
+    if (lat?.role === "fixed" && lon?.role === "fixed") {
+      parts.push(place({lat: lat.value, lon: lon.value}) + (lat.column !== undefined ? " (column " + lat.column + ")" : "") +
+        " · " + lat.sampling);
+    } else {
+      if (lat?.role === "fixed") parts.push("at " + degrees(lat.value, "N", "S") + " · " + lat.sampling);
+      if (lon?.role === "fixed") parts.push("at " + numberText(lon.value) + "°E · " + lon.sampling);
+    }
+    for (const [name, part] of [["longitude", lon], ["latitude", lat]]) {
+      if (part?.role === "reduce") parts.push(name + " mean: " + part.rule + " (" + part.nodes + ")");
+    }
+    const v = k.vertical;
+    if (v?.role === "fixed") parts.push((v.level || v.label + " = " + numberText(v.value)) +
+      (v.interpolation ? " (" + v.interpolation + ")" : ""));
+    return parts.join(" · ");
+  }
+
+  /** A vertical axis drawn as the display controls ask; other axes unchanged. */
+  displayAxis(a) {
+    if (!a || a.coordinate !== "vertical") return a;
+    const positive = a.values.every(v => v > 0);
+    this.rows.vertical.scale.options[2].disabled = !positive;
+    const scale = this.display.scale === "auto" || (this.display.scale === "log" && !positive) ? a.scale : this.display.scale;
+    const downward = this.display.direction === "auto" ? a.downward : this.display.direction === "down";
+    return {...a, scale: scale === "log" && !positive ? "linear" : scale, downward};
   }
 
   plotSpec() {
     const d = this.data, p = d.presentation;
     const label = (p.symbol ? p.name + " (" + p.symbol + ")" : p.name) + (p.units ? " · " + p.units : "");
-    const title = [this.links.runName() + " · " + this.explorer.products[d.product].label, this.identity(),
+    const title = [this.links.runName() + " · " + d.description, this.identity(),
       [this.where(), this.timeText()].filter(Boolean).join(" · "), d.sampling];
     const diverging = DIVERGING.test(d.quantity);
-    if (d.product === "column") {
-      return {kind: "line", orientation: "profile", coordinate: d.y, values: d.values, markers: d.markers, title,
-        valueLabel: label, diverging, surfaceLine: this.quantity.vertical?.domain === "substrate", selected: this.links.getLevel?.()};
-    }
-    if (d.product === "time_series" || d.product === "recorded_series") {
-      return {kind: "line", orientation: "series", coordinate: d.x, values: d.values, title: [...title, d.level || ""],
-        valueLabel: label, diverging};
+    const axes = ["x", "y"].filter(a => d.axes[a]);
+    const atmosphere = this.quantity.vertical?.domain === "atmosphere" && d.quantity !== "mass_streamfunction";
+    if (!axes.length) return {kind: "value", title, label, value: d.values};
+    if (axes.length === 1) {
+      const a = axes[0], coordinate = this.displayAxis(d[a]);
+      return {kind: "line", orientation: a === "y" ? "profile" : "series", coordinate, values: d.values,
+        markers: d.markers, title, valueLabel: label, diverging,
+        surfaceLine: coordinate.coordinate === "vertical" && this.quantity.vertical?.domain === "substrate",
+        selected: coordinate.coordinate === "vertical" && atmosphere ? this.links.getLevel?.() : null};
     }
     const cursor = d.x.coordinate === "latitude" ? this.cursor?.lat :
       d.x.coordinate === "longitude" ? ((this.cursor?.lon % 360) + 360) % 360 : NaN;
-    return {kind: "field", x: d.x, y: d.y, values: d.values, surface: d.surface, title, label, diverging, cursor,
-      range: this.fixedRange(), selected: d.y.representation === "sigma" && this.quantity.vertical?.domain === "atmosphere" &&
-        d.quantity !== "mass_streamfunction" ? this.links.getLevel?.() : null};
+    return {kind: "field", x: this.displayAxis(d.x), y: this.displayAxis(d.y), values: d.values, surface: d.surface,
+      title, label, diverging, cursor, range: this.fixedRange(),
+      selected: d.y.coordinate === "vertical" && d.y.representation === "sigma" && atmosphere ? this.links.getLevel?.() : null};
   }
 
   draw() {
@@ -740,6 +817,13 @@ export class Explorer {
     const width = Math.max(320, c.plot.parentElement.clientWidth - 4 || 900);
     this.width = this.node.clientWidth;
     this.spec = this.plotSpec();
+    if (this.spec.kind === "value") {
+      c.plot.hidden = true; this.layout = null;
+      this.status(this.spec.title[0] + ": " + (this.spec.value === null ? "masked" : valueText(this.spec.value)) +
+        " " + (this.data.presentation.units || ""));
+      this.notes();
+      return;
+    }
     c.plot.hidden = false;
     c.plot.style.width = width + "px";
     const ratio = Math.min(devicePixelRatio, 2);
@@ -760,14 +844,20 @@ export class Explorer {
       rows.push("Fixed colour range " + valueText(range[0]) + " to " + valueText(range[1]) + ": " + below + " of " + total +
         " plotted values lie below it and " + above + " above it, drawn at the end colours.");
     }
-    rows.push("Saved samples only: variations between saved samples are not represented.");
+    for (const [name, part] of Object.entries(d.coordinates || {})) {
+      if (part.role === "reduce" && part.rule) rows.push(NAMES[name] + " mean: " + part.rule + ".");
+    }
+    const masked = JSON.stringify(d.values).includes("null");
+    if (masked) rows.push("Blank cells are masked: the surface is below the terrain or outside the sampled levels " +
+      "at that place, or at one of the saved samples of a mean.");
     c.notes.replaceChildren(...rows.map(text => Object.assign(document.createElement("p"), {textContent: text})));
     if (d.table) {
       const head = c.table.tHead.rows[0], body = c.table.tBodies[0];
       head.replaceChildren(...d.table.columns.map(t => Object.assign(document.createElement("th"), {textContent: t})));
       body.replaceChildren(...d.table.rows.map((values, k) => {
         const row = document.createElement("tr");
-        for (const v of values) row.append(Object.assign(document.createElement("td"), {textContent: typeof v === "number" ? numberText(v) : v}));
+        for (const v of values) row.append(Object.assign(document.createElement("td"),
+          {textContent: typeof v === "number" ? numberText(v) : v ?? ""}));
         if (this.quantity.vertical?.domain === "atmosphere") {
           if (k === this.links.getLevel?.()) row.className = "selected";
           row.onclick = () => this.links.onLevel(k);
@@ -783,7 +873,8 @@ export class Explorer {
     if (!L) return null;
     const x = (e.clientX - r.left) * L.width / r.width, y = (e.clientY - r.top) * L.height / r.height;
     const box = L.box;
-    if (x < box.x || x > box.x + box.w || y > box.y + box.h || y < box.y - (L.strip || 0)) return null;
+    const pad = s => L.side === s ? L.strip : 0;
+    if (x < box.x - pad("left") || x > box.x + box.w + pad("right") || y > box.y + box.h || y < box.y - pad("top")) return null;
     if (L.kind === "line") {
       let best = -1, distance = Infinity;
       L.points.forEach((p, k) => { if (!p) return; const dd = L.vertical ? Math.abs(p[1] - y) : Math.abs(p[0] - x); if (dd < distance) { distance = dd; best = k; } });
@@ -799,9 +890,21 @@ export class Explorer {
     const xv = L.x0 + (x - box.x) / box.w * (L.x1 - L.x0);
     const column = find(L.xe, xv);
     if (y < box.y) return column < 0 ? null : {column, surface: true};
+    const beside = x < box.x || x > box.x + box.w;
     const yv = L.up ? L.y1 - (y - box.y) / box.h * (L.y1 - L.y0) : L.y0 + (y - box.y) / box.h * (L.y1 - L.y0);
     const row = find(L.ye, yv);
+    if (beside) return row < 0 ? null : {row, surface: true};
     return column < 0 || row < 0 ? null : {column, row};
+  }
+
+  /** A coordinate value as text: days, degrees or the axis's own units. */
+  coordText(a, k) {
+    const v = a.values[k];
+    if (a.ticks === "time") return dayText(v);
+    if (a.coordinate === "latitude") return degrees(v, "N", "S");
+    if (a.coordinate === "longitude") return numberText(v) + "°E";
+    return (a.rows?.[k]?.label ? a.rows[k].label + " · " : "") + a.label.split(" (")[0] + " " + numberText(v) +
+      (a.units ? " " + a.units : "");
   }
 
   hover(e) {
@@ -809,27 +912,26 @@ export class Explorer {
     const hit = this.locate(e), d = this.data, c = this.c;
     if (!hit) { c.readout.textContent = ""; return; }
     const p = d.presentation, parts = [];
+    const reduced = Object.values(d.roles || {}).includes("reduce");
+    const symbol = reduced ? "[" + (p.symbol || p.name) + "]" : p.symbol || p.name;
     if (this.layout.kind === "line") {
-      const k = hit.index, a = this.spec.coordinate;
-      const coord = a.ticks === "time" ? dayText(a.values[k]) + " (" + numberText(a.values[k]) + " s)" :
-        a.label.split(" (")[0] + " " + numberText(a.values[k]) + (a.units ? " " + a.units : "");
-      parts.push(coord, (p.symbol || p.name) + " " + numberText(d.values[k]) + " " + p.units);
+      const k = hit.index;
+      parts.push(this.coordText(this.spec.coordinate, k), symbol + " " + numberText(d.values[k]) + " " + p.units);
       if (d.table) parts.push(d.table.columns.map((col, i) => col + " " + (typeof d.table.rows[k + (d.table.rows.length - d.values.length)]?.[i] === "number" ?
         numberText(d.table.rows[k + (d.table.rows.length - d.values.length)][i]) : "")).slice(1, 4).join(" · "));
     } else {
-      const xv = d.x.values[hit.column];
-      parts.push(d.x.ticks === "time" ? dayText(xv) : d.x.coordinate === "latitude" ? degrees(xv, "N", "S") : numberText(xv) + "°E");
+      parts.push(hit.column === undefined ? this.coordText(d.y, hit.row) : this.coordText(d.x, hit.column));
       if (hit.surface) {
-        parts.push("diagnosed skin (depth 0)", (p.symbol || p.name) + " " + numberText(d.surface[hit.column]) + " " + p.units);
+        parts.push("diagnosed skin (depth 0)", symbol + " " + numberText(surfaceValue(d, d.surface, hit)) + " " + p.units);
       } else {
-        const k = hit.row, yv = d.y.values[k];
-        parts.push((d.y.rows?.[k]?.label || "row " + (k + 1)) + " · " + d.y.label.split(" (")[0] + " " + numberText(yv));
+        const k = hit.row;
+        parts.push(this.coordText(d.y, k));
         for (const companion of Object.values(d.companions || {})) {
-          const v = companion.values[k]?.[hit.column] ?? companion.values[hit.column];
+          const v = Array.isArray(companion.values[k]) ? companion.values[k][hit.column] : surfaceValue(d, companion.values, hit);
           if (Number.isFinite(v)) parts.push(companion.label + " " + numberText(v) + " " + companion.units);
         }
-        parts.push((d.product === "zonal_mean" ? "[" + (p.symbol || p.name) + "]" : p.symbol || p.name) + " " +
-          valueText(d.values[k][hit.column]) + " " + p.units);
+        const v = d.values[k][hit.column];
+        parts.push(symbol + " " + (v === null ? "masked" : valueText(v)) + " " + p.units);
       }
     }
     c.readout.textContent = parts.filter(Boolean).join(" · ");
@@ -839,28 +941,33 @@ export class Explorer {
     if (this.pending || !this.data) return;
     const hit = this.locate(e);
     if (!hit) return;
-    const d = this.data;
+    const d = this.data, atmosphere = this.quantity.vertical?.domain === "atmosphere" && d.quantity !== "mass_streamfunction";
     if (this.layout.kind === "field") {
-      if (Number.isInteger(hit.row) && this.quantity.vertical?.domain === "atmosphere" && d.quantity !== "mass_streamfunction" &&
-          this.c["link-level"].checked) this.links.onLevel(hit.row);
-      const xv = d.x.values[hit.column];
-      if (d.x.coordinate === "latitude") this.links.onCursor({lat: xv, lon: this.cursor?.lon ?? 0});
-      if (d.x.coordinate === "longitude") this.links.onCursor({lat: this.cursor?.lat ?? 0, lon: xv});
-    } else if (d.product === "column" && this.quantity.vertical?.domain === "atmosphere" && this.c["link-level"].checked) {
+      if (Number.isInteger(hit.row) && d.y.coordinate === "vertical" && atmosphere && this.c["link-level"].checked)
+        this.links.onLevel(hit.row);
+      const at = {};
+      for (const [a, k] of [["x", hit.column], ["y", hit.row]]) {
+        if (!Number.isInteger(k)) continue;
+        if (d[a].coordinate === "latitude") at.lat = d[a].values[k];
+        if (d[a].coordinate === "longitude") at.lon = d[a].values[k];
+      }
+      if ("lat" in at || "lon" in at) this.links.onCursor({lat: at.lat ?? this.cursor?.lat ?? 0, lon: at.lon ?? this.cursor?.lon ?? 0});
+    } else if (this.spec.coordinate.coordinate === "vertical" && atmosphere && this.c["link-level"].checked) {
       this.links.onLevel(hit.index);
     }
   }
 
   png() {
+    if (this.spec.kind === "value") return;
     const canvas = document.createElement("canvas");
     if (this.spec.kind === "field") drawField(canvas, this.spec, 1100, 1.5); else drawLine(canvas, this.spec, 1100, 1.5);
     canvas.toBlob(blob => {
       if (!blob) return;
       const url = URL.createObjectURL(blob), a = document.createElement("a");
-      const t = this.data.time || {};
+      const t = this.data.coordinates?.time || {};
       a.href = url;
-      a.download = (this.links.runName() + "-" + this.data.product + "-" + this.data.quantity + "-" +
-        ("index" in t ? "t" + t.index : "t" + t.first + "-" + t.last) + ".png").replace(/[^a-z0-9._-]/gi, "_");
+      a.download = (this.links.runName() + "-" + this.data.description + "-" + this.data.quantity + "-" +
+        (t.role === "fixed" ? "t" + t.index : "t" + t.first + "-" + t.last) + ".png").replace(/[^a-z0-9._-]/gi, "_");
       a.click();
       setTimeout(() => URL.revokeObjectURL(url), 5000);
     }, "image/png");

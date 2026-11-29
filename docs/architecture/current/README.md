@@ -5,13 +5,13 @@
 
 | | |
 |---|---|
-| Source base commit | `a1aa5d8acb9947e22cf4cbddec577a773e3e20af` (clean working tree) |
+| Source base commit | `496c424e6c08e6ac9e608053d19203bc9463f7a3` (plus uncommitted working-tree changes) |
 | Analysed package | `tropoi` under `src/` |
 | Generator | `tools.architecture` 2.3.0 |
 | Toolchain | Python 3.12, grimp 3.17, networkx 3.7 |
 | Command | `python -m tools.architecture.generate` |
 
-Source working tree: **clean**. Content SHA-256: `6ee519807fa6411cd4ac5cea1784fde8601b51d661a2eb0a932d89a52d80ec7d`. Generator working tree: **clean**. Per-file hashes and scoped Git status are recorded in `metrics.json`. These describe generation time; --check verifies source and generator content hashes before reusing this context across later commits. The base commit alone does not identify uncommitted source.
+Source working tree: **dirty**. Content SHA-256: `03857c5f4cb0401621c77c814c09b51123039fe4b3f267885d5beb87fe10b237`. Generator working tree: **clean**. Per-file hashes and scoped Git status are recorded in `metrics.json`. These describe generation time; --check verifies source and generator content hashes before reusing this context across later commits. The base commit alone does not identify uncommitted source.
 
 ## Reproducing
 
@@ -57,6 +57,7 @@ python -m tools.architecture.generate
 | `interactive.html` | Offline architecture atlas: imports, static calls, possible dispatch, runtime observations and proposed ownership, with source sites (see *Interactive atlas*). |
 | `metrics.json` | All measurements, machine-readable. |
 | `metrics.md` | The same measurements as tables, with definitions. |
+| `modules-cycles.mmd` | Module-level import graph restricted to modules in import cycles (nontrivial SCCs). |
 | `packages.mmd` | Package-level import graph, every edge drawn; boxed by declared layer when a declaration applies (see *Package graph*). |
 | `packages/tropoi.cli.md` | Package page: all of its modules, classes and public functions; imports in and out. |
 | `packages/tropoi.md` | Package page: all of its modules, classes and public functions; imports in and out. |
@@ -160,7 +161,7 @@ The Mermaid tree and the offline atlas each contain every class definition, the 
 
 ### Call graphs (ast)
 
-Each call expression inside a function or method body (nested functions, lambdas, and comprehensions are attributed to the enclosing function) is classified as `internal` (resolved to an analysed definition), `external` (resolved to a name outside the package), `builtin` (an unshadowed builtin), or `unresolved`. Totals: builtin 4708, external 3002, internal 3562, unresolved 4785.
+Each call expression inside a function or method body (nested functions, lambdas, and comprehensions are attributed to the enclosing function) is classified as `internal` (resolved to an analysed definition), `external` (resolved to a name outside the package), `builtin` (an unshadowed builtin), or `unresolved`. Totals: builtin 4774, external 3035, internal 3598, unresolved 4828.
 
 | Edge kind | Syntax | What it claims |
 |---|---|---|
