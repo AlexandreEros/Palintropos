@@ -1,16 +1,16 @@
 {
   "atlas": {
-    "call_edges": 2736,
+    "call_edges": 2740,
     "call_sites_omitted_by_cap": 45,
-    "call_sites_recorded": 3580,
+    "call_sites_recorded": 3584,
     "import_edges": 541,
     "import_sites_omitted_by_cap": 0,
     "import_sites_recorded": 612,
     "max_sites_per_edge": 8,
-    "nodes": 2518,
+    "nodes": 2519,
     "proposal": {
       "call_edges_by_direction": {
-        "downward": 453,
+        "downward": 454,
         "lateral": 6,
         "upward": 4
       },
@@ -20,7 +20,7 @@
           "archive"
         ]
       ],
-      "crossing_call_edges": 483,
+      "crossing_call_edges": 484,
       "crossing_import_edges": 307,
       "exceptions_used": [
         11,
@@ -59,7 +59,7 @@
         ]
       ],
       "members": {
-        "analysis": 790,
+        "analysis": 791,
         "archive": 230,
         "cli": 67,
         "dynamics": 119,
@@ -163,24 +163,24 @@
         "sha256": "1dcfeb9400fd06152e45cd607c8648f54d8fa8f41c02b0fcd8ee9310a03c28a4"
       }
     ],
-    "source_lines_embedded": 21026
+    "source_lines_embedded": 21038
   },
   "call_graph": {
     "call_sites": {
-      "builtin": 4798,
-      "external": 3053,
-      "internal": 3616,
-      "unresolved": 4874
+      "builtin": 4799,
+      "external": 3054,
+      "internal": 3620,
+      "unresolved": 4875
     },
     "edges_by_kind": {
-      "call": 1627,
+      "call": 1630,
       "constructor": 76,
-      "instantiate": 590,
+      "instantiate": 591,
       "override": 6,
       "self": 433,
       "super": 4
     },
-    "nodes": 2318,
+    "nodes": 2319,
     "scoped": {
       "airless-mercury": {
         "edges": 11,
@@ -1309,7 +1309,7 @@
     "package": "tropoi",
     "src": "src",
     "working_tree": {
-      "base_commit": "b38c11db9ca086cb03e774671646846fe0cbda43",
+      "base_commit": "adb2b68afeb6ce89473fa46acf49ef8a0a464d78",
       "generator": {
         "changes": [],
         "files": {
@@ -1340,10 +1340,8 @@
       },
       "source": {
         "changes": [
-          "M  src/tropoi/representation/visual/selection.py",
-          "M  src/tropoi/representation/visual/viewer_assets/app.js",
-          "M  src/tropoi/representation/visual/viewer_assets/explorer.js",
-          "M  src/tropoi/representation/visual/viewer_assets/render.js"
+          "UU src/tropoi/representation/visual/viewer_assets/explorer.js",
+          "UU src/tropoi/representation/visual/viewer_atmosphere.py"
         ],
         "files": {
           "src/tropoi/__init__.py": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
@@ -1435,7 +1433,7 @@
           "src/tropoi/representation/visual/terrain_globe.html": "786cc4074b4d81f0d1aefe78aaa933d36be8d03517a9e2dbd0e9a0d1009a7fbf",
           "src/tropoi/representation/visual/timeline.py": "daf63d0946317b3930cae59770a3c264e43018420d631db55cd82fe6c786d83e",
           "src/tropoi/representation/visual/viewer_assets/index.html": "098e3638bde72416fb74423b691c2dcdcb2613740658dcba729c0e46ee5393d5",
-          "src/tropoi/representation/visual/viewer_atmosphere.py": "535818808195c75131969f094ee8f42f4d181042635a6f70e6b4f02090938341",
+          "src/tropoi/representation/visual/viewer_atmosphere.py": "42a4fb8cb69e6e6b5b68b57eff9ddea132b16556555246c275be3f8893a73f91",
           "src/tropoi/representation/visual/viewer_columns.py": "e6bfca66e3c83a718781c822036158e275897c3a422c3db2929810418c0fe76c",
           "src/tropoi/representation/visual/viewer_fields.py": "f945abc3bfeae6acfe3b9cd6e07a2ce22925f2a17e8c5628fc205d62011244dd",
           "src/tropoi/representation/visual/viewer_server.py": "563468cb745aa0697f9ea1127331c6f64f70de1aaba006f840181dbb5acff1db",
@@ -1553,7 +1551,7 @@
           "src/tropoi/temporal/tendencies/primitive_equations.py": "848c6fe9406a7c1c465c0aa9459760b01c542164c8cc9395797a3c4a60793e52",
           "src/tropoi/temporal/tendencies/shallow_water.py": "7ae521f2378824e89f88bc467fc99321d1ef4224b037c865137e076a601da3c8"
         },
-        "sha256": "bc32f7ffe5a1d7e36b2bb172b9dd40dc79805abbd066511167f085557c302656",
+        "sha256": "0a6ec3c826ed4135614005f39d22cbe2449a2769aed3a6bccc7f0fc780f9d722",
         "status": "dirty"
       }
     }
