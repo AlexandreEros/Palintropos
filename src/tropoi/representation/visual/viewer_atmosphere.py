@@ -401,10 +401,15 @@ def _surface(provider, index, key, lat, lon):
         raise SelectionError(f"{key} has native levels: give the vertical coordinate a role")
     if provider.solver not in ("bve", "swe"):
         raise SelectionError("Run has no evaluator for this selection")
-    if provider.solver == "bve":
-        return _single_layer(provider, frame, key, lat, lon)
-    thickness = provider.physics["mean_depth_m"] + synthesize_latlon(frame[2], lat, lon) / provider.physics["gravity"]
-    return np.where(thickness > 0, _single_layer(provider, frame, key, lat, lon), np.nan)
+    return _wet(provider, frame, lat, lon, _single_layer(provider, frame, key, lat, lon))
+
+
+def _wet(provider, frame, lat, lon, *fields):
+    """Single-layer fields with NaN where a shallow-water layer has no thickness."""
+    if provider.solver == "swe":
+        thickness = provider.physics["mean_depth_m"] + synthesize_latlon(frame[2], lat, lon) / provider.physics["gravity"]
+        fields = tuple(np.where(thickness > 0, f, np.nan) for f in fields)
+    return fields if len(fields) > 1 else fields[0]
 
 
 def _single_layer(provider, frame, key, lat, lon):
@@ -431,12 +436,12 @@ def _single_layer(provider, frame, key, lat, lon):
 
 
 def _surface_wind(provider, index, lat, lon):
-    """(u, v) of a single-layer (BVE, SWE) state, one synthesis: ``(nlat, nlon)`` each."""
+    """(u, v) of a single-layer (BVE, SWE) state, one synthesis: ``(nlat, nlon)`` each, masked like the field."""
     frame = provider._read("state", index)
     swe = provider.solver == "swe"
     zeta = frame[0] if swe else frame
     delta = frame[1] if swe else np.zeros_like(zeta)
-    return synthesize_wind_latlon(zeta, delta, provider.radius, lat, lon)
+    return _wet(provider, frame, lat, lon, *synthesize_wind_latlon(zeta, delta, provider.radius, lat, lon))
 
 
 def _fixed_surface(provider, frame, key, lat, lon, rep, value, wind=False):

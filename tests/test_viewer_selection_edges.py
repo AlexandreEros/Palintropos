@@ -144,3 +144,13 @@ def test_surface_values_index_rows_when_vertical_is_on_x(browser):  # noqa: F811
   return [surfaceValue({axes: {x: 'vertical', y: 'latitude'}}, [10, 20], {row: 1, column: 2}),
           surfaceValue({axes: {x: 'latitude', y: 'vertical'}}, [10, 20, 30], {row: 0, column: 2})];""")
     assert r == [20, 30]
+
+
+def test_the_wind_layer_is_masked_where_the_shallow_water_layer_is_dry(lake):
+    provider, manifest = lake
+    d = run(provider, manifest, quantity="layer_depth", longitude=dict(role="x"), latitude=dict(role="y"),
+            vertical=dict(role="none"), time=dict(role="fixed", index=0), options=dict(wind=True))
+    dry = np.isnan(np.array(d["values"], dtype=float))
+    assert dry.any()
+    for name in ("wind_u", "wind_v"):
+        np.testing.assert_array_equal(np.isnan(np.array(d["companions"][name]["values"], dtype=float)), dry)
