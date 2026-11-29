@@ -40,7 +40,7 @@ from tropoi.representation.diagnostics.pe_surfaces import interpolate_log_sigma,
 from tropoi.representation.diagnostics.spectral import kinetic_energy_modes
 from tropoi.representation.visual.selection import (
     MAX_STATES, TIME_MEAN, WIND_LAYER, SelectionError, _arrange, axis, latitude_axis, longitude_axis,
-    reductions, time_weights)
+    reductions, time_samples, time_weights)
 from tropoi.spatial.laplacian import invert_laplacian, laplacian_eigenvalues
 from tropoi.spatial.grids.quadrature import gauss_latitude_nodes
 from tropoi.spatial.transforms.host_synthesis import synthesize_latlon, synthesize_wind_latlon
@@ -353,8 +353,13 @@ def _vertical_plan(provider, sel, quantity, out):
             # Values of the column, tabulated under the quantity's statistic: they take it (F-1).
             out["companions"].setdefault(name, dict(label=label, units=units, statistic="quantity"))
         if sel["quantity"] == "temperature" and "surface_temperature" in provider.manifest["fields"]:
-            out["companions"]["surface_temperature"] = dict(label="Tₛ (slab)", units="K", surface=True,
-                                                            statistic="quantity")
+            axes = provider.manifest["time_axes"]
+            if all(axes["snapshots"]["values"][i] in axes["slab"]["values"] for i in time_samples(sel)):
+                out["companions"]["surface_temperature"] = dict(label="Tₛ (slab)", units="K", surface=True,
+                                                                statistic="quantity")
+            else:
+                out["notes"].append("The slab temperature is not shown: no slab was saved at " +
+                                    ("every state selected." if sel["time"]["role"] == "reduce" else "this state."))
     out["vertical"] = dict(heights=heights)
 
 
@@ -393,7 +398,10 @@ def _field(values, key, gas_constant=None):
 
 
 def _surface(provider, index, key, lat, lon):
-    """A field without vertical coordinate at saved state ``index``: ``(nlat, nlon)``."""
+    """A field without vertical coordinate at saved state ``index``: ``(nlat, nlon)``.
+
+    Shallow-water samples where the layer has no thickness are NaN for every
+    quantity, the predicate of ``FrameProvider.slice``."""
     times = provider.manifest["time_axes"]["snapshots"]["values"]
     if key == "surface_temperature":
         from tropoi.representation.visual.viewer_fields import _slab_map
@@ -412,6 +420,19 @@ def _surface(provider, index, key, lat, lon):
         raise SelectionError(f"{key} has native levels: give the vertical coordinate a role")
     if provider.solver not in ("bve", "swe"):
         raise SelectionError("Run has no evaluator for this selection")
+    return _wet(provider, frame, lat, lon, _single_layer(provider, frame, key, lat, lon))
+
+
+def _wet(provider, frame, lat, lon, *fields):
+    """Single-layer fields with NaN where a shallow-water layer has no thickness."""
+    if provider.solver == "swe":
+        thickness = provider.physics["mean_depth_m"] + synthesize_latlon(frame[2], lat, lon) / provider.physics["gravity"]
+        fields = tuple(np.where(thickness > 0, f, np.nan) for f in fields)
+    return fields if len(fields) > 1 else fields[0]
+
+
+def _single_layer(provider, frame, key, lat, lon):
+    """A barotropic or shallow-water field of one state, unmasked: ``(nlat, nlon)``."""
     swe = provider.solver == "swe"
     zeta = frame[0] if swe else frame
     delta = frame[1] if swe else np.zeros_like(zeta)
@@ -434,12 +455,12 @@ def _surface(provider, index, key, lat, lon):
 
 
 def _surface_wind(provider, index, lat, lon):
-    """(u, v) of a single-layer (BVE, SWE) state, one synthesis: ``(nlat, nlon)`` each."""
+    """(u, v) of a single-layer (BVE, SWE) state, one synthesis: ``(nlat, nlon)`` each, masked like the field."""
     frame = provider._read("state", index)
     swe = provider.solver == "swe"
     zeta = frame[0] if swe else frame
     delta = frame[1] if swe else np.zeros_like(zeta)
-    return synthesize_wind_latlon(zeta, delta, provider.radius, lat, lon)
+    return _wet(provider, frame, lat, lon, *synthesize_wind_latlon(zeta, delta, provider.radius, lat, lon))
 
 
 def _fixed_surface(provider, frame, key, lat, lon, rep, value, wind=False):

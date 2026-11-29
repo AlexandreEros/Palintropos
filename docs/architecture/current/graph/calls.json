@@ -7051,6 +7051,21 @@
       "target": "tropoi.representation.visual.viewer_atmosphere._reference"
     },
     {
+      "kind": "instantiate",
+      "source": "tropoi.representation.visual.viewer_atmosphere._single_layer",
+      "target": "tropoi.representation.visual.selection.SelectionError"
+    },
+    {
+      "kind": "call",
+      "source": "tropoi.representation.visual.viewer_atmosphere._single_layer",
+      "target": "tropoi.spatial.transforms.host_synthesis.synthesize_latlon"
+    },
+    {
+      "kind": "call",
+      "source": "tropoi.representation.visual.viewer_atmosphere._single_layer",
+      "target": "tropoi.spatial.transforms.host_synthesis.synthesize_wind_latlon"
+    },
+    {
       "kind": "call",
       "source": "tropoi.representation.visual.viewer_atmosphere._snap",
       "target": "tropoi.representation.visual.viewer_atmosphere._native"
@@ -7059,6 +7074,16 @@
       "kind": "instantiate",
       "source": "tropoi.representation.visual.viewer_atmosphere._surface",
       "target": "tropoi.representation.visual.selection.SelectionError"
+    },
+    {
+      "kind": "call",
+      "source": "tropoi.representation.visual.viewer_atmosphere._surface",
+      "target": "tropoi.representation.visual.viewer_atmosphere._single_layer"
+    },
+    {
+      "kind": "call",
+      "source": "tropoi.representation.visual.viewer_atmosphere._surface",
+      "target": "tropoi.representation.visual.viewer_atmosphere._wet"
     },
     {
       "kind": "call",
@@ -7072,13 +7097,13 @@
     },
     {
       "kind": "call",
-      "source": "tropoi.representation.visual.viewer_atmosphere._surface",
-      "target": "tropoi.spatial.transforms.host_synthesis.synthesize_wind_latlon"
+      "source": "tropoi.representation.visual.viewer_atmosphere._surface_coefficients",
+      "target": "tropoi.representation.diagnostics.pe_surfaces.interpolate_log_sigma"
     },
     {
       "kind": "call",
-      "source": "tropoi.representation.visual.viewer_atmosphere._surface_coefficients",
-      "target": "tropoi.representation.diagnostics.pe_surfaces.interpolate_log_sigma"
+      "source": "tropoi.representation.visual.viewer_atmosphere._surface_wind",
+      "target": "tropoi.representation.visual.viewer_atmosphere._wet"
     },
     {
       "kind": "call",
@@ -7088,7 +7113,17 @@
     {
       "kind": "call",
       "source": "tropoi.representation.visual.viewer_atmosphere._vertical_plan",
+      "target": "tropoi.representation.visual.selection.time_samples"
+    },
+    {
+      "kind": "call",
+      "source": "tropoi.representation.visual.viewer_atmosphere._vertical_plan",
       "target": "tropoi.representation.visual.viewer_atmosphere._sigma_axis"
+    },
+    {
+      "kind": "call",
+      "source": "tropoi.representation.visual.viewer_atmosphere._wet",
+      "target": "tropoi.spatial.transforms.host_synthesis.synthesize_latlon"
     },
     {
       "kind": "call",
@@ -22403,6 +22438,13 @@
       "type": "function"
     },
     {
+      "id": "tropoi.representation.visual.viewer_atmosphere._single_layer",
+      "kind": "function",
+      "module": "tropoi.representation.visual.viewer_atmosphere",
+      "qualname": "_single_layer",
+      "type": "function"
+    },
+    {
       "id": "tropoi.representation.visual.viewer_atmosphere._snap",
       "kind": "function",
       "module": "tropoi.representation.visual.viewer_atmosphere",
@@ -22435,6 +22477,13 @@
       "kind": "function",
       "module": "tropoi.representation.visual.viewer_atmosphere",
       "qualname": "_vertical_plan",
+      "type": "function"
+    },
+    {
+      "id": "tropoi.representation.visual.viewer_atmosphere._wet",
+      "kind": "function",
+      "module": "tropoi.representation.visual.viewer_atmosphere",
+      "qualname": "_wet",
       "type": "function"
     },
     {
