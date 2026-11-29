@@ -1,16 +1,16 @@
 {
   "atlas": {
-    "call_edges": 2731,
+    "call_edges": 2735,
     "call_sites_omitted_by_cap": 45,
-    "call_sites_recorded": 3571,
+    "call_sites_recorded": 3575,
     "import_edges": 541,
     "import_sites_omitted_by_cap": 0,
     "import_sites_recorded": 612,
     "max_sites_per_edge": 8,
-    "nodes": 2515,
+    "nodes": 2516,
     "proposal": {
       "call_edges_by_direction": {
-        "downward": 452,
+        "downward": 453,
         "lateral": 6,
         "upward": 4
       },
@@ -20,7 +20,7 @@
           "archive"
         ]
       ],
-      "crossing_call_edges": 482,
+      "crossing_call_edges": 483,
       "crossing_import_edges": 307,
       "exceptions_used": [
         11,
@@ -59,7 +59,7 @@
         ]
       ],
       "members": {
-        "analysis": 787,
+        "analysis": 788,
         "archive": 230,
         "cli": 67,
         "dynamics": 119,
@@ -163,24 +163,24 @@
         "sha256": "1dcfeb9400fd06152e45cd607c8648f54d8fa8f41c02b0fcd8ee9310a03c28a4"
       }
     ],
-    "source_lines_embedded": 20975
+    "source_lines_embedded": 20987
   },
   "call_graph": {
     "call_sites": {
-      "builtin": 4790,
-      "external": 3049,
-      "internal": 3607,
-      "unresolved": 4857
+      "builtin": 4791,
+      "external": 3050,
+      "internal": 3611,
+      "unresolved": 4858
     },
     "edges_by_kind": {
-      "call": 1623,
+      "call": 1626,
       "constructor": 76,
-      "instantiate": 589,
+      "instantiate": 590,
       "override": 6,
       "self": 433,
       "super": 4
     },
-    "nodes": 2315,
+    "nodes": 2316,
     "scoped": {
       "airless-mercury": {
         "edges": 11,
@@ -1309,7 +1309,7 @@
     "package": "tropoi",
     "src": "src",
     "working_tree": {
-      "base_commit": "c48dc2dececd0f206ca4adf172075e30526c3ebd",
+      "base_commit": "aab163e13ef915ad308bacb396f82276e8ef00b8",
       "generator": {
         "changes": [],
         "files": {
@@ -1339,7 +1339,10 @@
         "status": "clean"
       },
       "source": {
-        "changes": [],
+        "changes": [
+          "M  src/tropoi/representation/visual/viewer_assets/explorer.js",
+          "UU src/tropoi/representation/visual/viewer_atmosphere.py"
+        ],
         "files": {
           "src/tropoi/__init__.py": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
           "src/tropoi/cli/__init__.py": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
@@ -1430,7 +1433,7 @@
           "src/tropoi/representation/visual/terrain_globe.html": "786cc4074b4d81f0d1aefe78aaa933d36be8d03517a9e2dbd0e9a0d1009a7fbf",
           "src/tropoi/representation/visual/timeline.py": "daf63d0946317b3930cae59770a3c264e43018420d631db55cd82fe6c786d83e",
           "src/tropoi/representation/visual/viewer_assets/index.html": "e51458bdeca72d0bbd5ace8b5a50d7f5ee03a7918495bda120d38fc63d066c1a",
-          "src/tropoi/representation/visual/viewer_atmosphere.py": "7040e157992374485b5f775ae4d6b40e2b49b66e999e01ebe218a0356b9af011",
+          "src/tropoi/representation/visual/viewer_atmosphere.py": "d298cc304d23a793d657b8c742a53e3a14d5b4aa55376efcc97737a891b194da",
           "src/tropoi/representation/visual/viewer_columns.py": "e6bfca66e3c83a718781c822036158e275897c3a422c3db2929810418c0fe76c",
           "src/tropoi/representation/visual/viewer_fields.py": "f945abc3bfeae6acfe3b9cd6e07a2ce22925f2a17e8c5628fc205d62011244dd",
           "src/tropoi/representation/visual/viewer_server.py": "563468cb745aa0697f9ea1127331c6f64f70de1aaba006f840181dbb5acff1db",
@@ -1548,8 +1551,8 @@
           "src/tropoi/temporal/tendencies/primitive_equations.py": "848c6fe9406a7c1c465c0aa9459760b01c542164c8cc9395797a3c4a60793e52",
           "src/tropoi/temporal/tendencies/shallow_water.py": "7ae521f2378824e89f88bc467fc99321d1ef4224b037c865137e076a601da3c8"
         },
-        "sha256": "3c85dd7b8d1f65d246c56f18c789173b48eb3c92dba1930cb08c04a9d5c53cdd",
-        "status": "clean"
+        "sha256": "126181ed6062d6c04d28a6c9aed6e1fa1534bfb8e40b1ee19dd64835e800fc2f",
+        "status": "dirty"
       }
     }
   },
