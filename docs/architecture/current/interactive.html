@@ -31477,8 +31477,8 @@ svg text{font:11px system-ui,sans-serif;fill:var(--text)}svg .nb rect{fill:#1826
 ],
 [
 [
-467,
-14,
+468,
+18,
 "pressure_surface(frame, context, lat, lon, (rep, value))",
 [
 [
@@ -31539,7 +31539,7 @@ svg text{font:11px system-ui,sans-serif;fill:var(--text)}svg .nb rect{fill:#1826
 ]
 ],
 [
-473,
+479,
 19,
 "_field(values, key, context.r_dry)",
 [
@@ -31628,7 +31628,7 @@ svg text{font:11px system-ui,sans-serif;fill:var(--text)}svg .nb rect{fill:#1826
 ],
 [
 [
-528,
+534,
 13,
 "reconstruct_levels(provider._read('state', index), provider._context, lat, lon, None, vorticity_divergence=False)",
 [
@@ -32186,7 +32186,7 @@ svg text{font:11px system-ui,sans-serif;fill:var(--text)}svg .nb rect{fill:#1826
 ],
 [
 [
-556,
+562,
 29,
 "axis('vertical', rep, REPRESENTATIONS[rep]['label'], REPRESENTATIONS[rep]['units'], positions, scale='log' if rep == 'pressure' else 'linear', downward=rep == 'pressure')",
 [
@@ -32363,7 +32363,7 @@ svg text{font:11px system-ui,sans-serif;fill:var(--text)}svg .nb rect{fill:#1826
 ],
 [
 [
-540,
+546,
 10,
 "mass_streamfunction(cube[0, :, :, 0], context.sigma_interfaces, lat, context.radius_m, context.gravity)",
 [
@@ -32392,7 +32392,7 @@ svg text{font:11px system-ui,sans-serif;fill:var(--text)}svg .nb rect{fill:#1826
 ],
 [
 [
-510,
+516,
 17,
 "reconstruct_levels(frame, provider._context, lat, lon, None, vorticity_divergence=key in ('zeta', 'delta'), heights=heights)",
 [
@@ -32429,7 +32429,7 @@ svg text{font:11px system-ui,sans-serif;fill:var(--text)}svg .nb rect{fill:#1826
 ],
 [
 [
-523,
+529,
 33,
 "_field(levels.values, key, provider._context.r_dry)",
 [
@@ -32450,7 +32450,7 @@ svg text{font:11px system-ui,sans-serif;fill:var(--text)}svg .nb rect{fill:#1826
 ],
 [
 [
-505,
+511,
 21,
 "_fixed_surface(provider, frame, key, lat, lon, v['representation'], v['value'], wind=wind)",
 [
@@ -32491,7 +32491,7 @@ svg text{font:11px system-ui,sans-serif;fill:var(--text)}svg .nb rect{fill:#1826
 ],
 [
 [
-493,
+499,
 33,
 "_psi_sample(provider, index, lat, lon, flip)",
 [
@@ -32520,7 +32520,7 @@ svg text{font:11px system-ui,sans-serif;fill:var(--text)}svg .nb rect{fill:#1826
 ],
 [
 [
-501,
+507,
 37,
 "_surface(provider, index, key, lat, lon)",
 [
@@ -32547,7 +32547,7 @@ svg text{font:11px system-ui,sans-serif;fill:var(--text)}svg .nb rect{fill:#1826
 ]
 ],
 [
-520,
+526,
 40,
 "_surface(provider, index, name, lat, lon)",
 [
@@ -32576,7 +32576,7 @@ svg text{font:11px system-ui,sans-serif;fill:var(--text)}svg .nb rect{fill:#1826
 ],
 [
 [
-499,
+505,
 24,
 "_surface_wind(provider, index, lat, lon)",
 [
@@ -85326,9 +85326,10 @@ null,
 39,
 "module",
 [
+"SurfaceUnavailableError",
 "pressure_surface"
 ],
-"from tropoi.representation.diagnostics.pe_surfaces import pressure_surface"
+"from tropoi.representation.diagnostics.pe_surfaces import SurfaceUnavailableError, pressure_surface"
 ]
 ],
 [
@@ -102820,7 +102821,7 @@ null,
 "387":"    if key == \"surface_temperature\":",
 "388":"        from tropoi.representation.visual.viewer_fields import _slab_map",
 "389":"        slab_times = provider.manifest[\"time_axes\"][\"slab\"][\"values\"]",
-"39":"from tropoi.representation.diagnostics.pe_surfaces import pressure_surface",
+"39":"from tropoi.representation.diagnostics.pe_surfaces import SurfaceUnavailableError, pressure_surface",
 "390":"        if times[index] not in slab_times:",
 "391":"            raise SelectionError(\"No slab snapshot at the saved state \"",
 "392":"                                 f\"{index} (t = {times[index]} s); the slab is saved at its own times\")",
@@ -102888,74 +102889,76 @@ null,
 "464":"        return out, dict(wind_u=np.array(values[\"u\"], dtype=float), wind_v=np.array(values[\"v\"], dtype=float))",
 "465":"    if rep != \"sigma\" and key in (\"zeta\", \"delta\"):",
 "466":"        raise SelectionError(\"Vorticity and divergence require a native or sigma surface\")",
-"467":"    surface = pressure_surface(frame, context, lat, lon, (rep, value))",
-"468":"    values = dict(surface.values)",
-"469":"    if rep in (\"geopotential_height\", \"height_above_surface\") and key == \"geopotential\":",
-"471":"    if rep == \"pressure\" and \"pressure\" not in values:",
-"472":"        values[\"pressure\"] = np.full(surface.mask.shape, float(value))      # the surface's own p",
-"473":"    out = np.array(_field(values, key, context.r_dry), dtype=float)",
-"474":"    out[surface.mask != 0] = np.nan",
-"475":"    if not wind:",
-"484":"def samples(provider, sel, plan_, indices):",
-"485":"    \"\"\"Yield ``(seconds, values (nv, nlat, nlon), companions)`` per saved state.\"\"\"",
-"491":"    for index in indices:",
-"492":"        if key == \"mass_streamfunction\":",
-"493":"            yield times[index], *_psi_sample(provider, index, lat, lon, flip)",
-"494":"            continue",
-"495":"        wind = sel[\"options\"].get(\"wind\", False)",
-"497":"            companions = {}",
-"498":"            if wind:",
-"499":"                u, v_ = _surface_wind(provider, index, lat, lon)",
-"500":"                companions = dict(wind_u=flip(u[None]), wind_v=flip(v_[None]))",
-"501":"            yield times[index], flip(_surface(provider, index, key, lat, lon)[None]), companions",
-"502":"            continue",
-"503":"        frame = provider._read(\"state\", index)",
-"504":"        if v[\"role\"] == \"fixed\":",
-"505":"            result = _fixed_surface(provider, frame, key, lat, lon, v[\"representation\"], v[\"value\"], wind=wind)",
-"506":"            values, winds = result if wind else (result, {})",
-"507":"            yield times[index], flip(values[None]), {k: flip(a[None]) for k, a in winds.items()}",
+"467":"    try:",
+"468":"        surface = pressure_surface(frame, context, lat, lon, (rep, value))",
+"469":"    except SurfaceUnavailableError:",
+"470":"        out = np.full((len(lat), len(lon)), np.nan)",
+"472":"            return out, dict(wind_u=out.copy(), wind_v=out.copy())",
+"477":"    if rep == \"pressure\" and \"pressure\" not in values:",
+"478":"        values[\"pressure\"] = np.full(surface.mask.shape, float(value))      # the surface's own p",
+"479":"    out = np.array(_field(values, key, context.r_dry), dtype=float)",
+"480":"    out[surface.mask != 0] = np.nan",
+"481":"    if not wind:",
+"490":"def samples(provider, sel, plan_, indices):",
+"491":"    \"\"\"Yield ``(seconds, values (nv, nlat, nlon), companions)`` per saved state.\"\"\"",
+"497":"    for index in indices:",
+"498":"        if key == \"mass_streamfunction\":",
+"499":"            yield times[index], *_psi_sample(provider, index, lat, lon, flip)",
+"500":"            continue",
+"501":"        wind = sel[\"options\"].get(\"wind\", False)",
+"503":"            companions = {}",
+"504":"            if wind:",
+"505":"                u, v_ = _surface_wind(provider, index, lat, lon)",
+"506":"                companions = dict(wind_u=flip(u[None]), wind_v=flip(v_[None]))",
+"507":"            yield times[index], flip(_surface(provider, index, key, lat, lon)[None]), companions",
 "508":"            continue",
-"509":"        heights = plan_[\"vertical\"][\"heights\"]",
-"510":"        levels = reconstruct_levels(frame, provider._context, lat, lon, None,",
-"511":"                                    vorticity_divergence=key in (\"zeta\", \"delta\"), heights=heights)",
-"512":"        companions = {}",
-"513":"        for name in plan_[\"companions\"]:",
-"515":"                companions[name] = flip(levels.surface_pressure[None])",
-"518":"                                         else levels.surface_height)[None])",
-"519":"            elif name == \"surface_temperature\":",
-"520":"                companions[name] = flip(_surface(provider, index, name, lat, lon)[None])",
-"521":"            else:",
-"522":"                companions[name] = flip(levels[name])",
-"523":"        yield times[index], flip(_field(levels.values, key, provider._context.r_dry)), companions",
-"524":"",
-"525":"",
-"526":"def _psi_sample(provider, index, lat, lon, flip):",
-"527":"    \"\"\"[pₛ v] of one state, longitude mean formed on the grid: ``(nlev, nlat, 1)``.\"\"\"",
-"528":"    levels = reconstruct_levels(provider._read(\"state\", index), provider._context, lat, lon, None,",
-"529":"                                vorticity_divergence=False)",
-"530":"    ps_v = (levels.surface_pressure[None] * levels[\"v\"]).mean(axis=2)",
-"531":"    return flip(ps_v[..., None]), {}",
-"534":"def post(provider, sel, plan_, cube):",
-"535":"    \"\"\"ψ from the time-reduced [pₛ v]: ``(1, nlev + 1, nlat, 1)``.\"\"\"",
-"538":"    context = provider._context",
-"539":"    lat = plan_[\"latitude\"][\"points\"][::-1]",
-"540":"    psi = mass_streamfunction(cube[0, :, :, 0], context.sigma_interfaces, lat, context.radius_m, context.gravity)",
-"541":"    r = psi[-1]",
-"542":"    plan_[\"notes\"].append(f\"Bottom (σ = 1) whole-column flux: max |ψ| {float(np.abs(r).max()):.4g} kg s⁻¹, \"",
-"543":"                          f\"against max |ψ| {float(np.abs(psi).max()):.4g} kg s⁻¹ in the section.\")",
-"547":"def finish(provider, sel, plan_, payload):",
-"548":"    \"\"\"Axes whose positions come from the sample, single-column tables and markers.\"\"\"",
-"549":"    comp = payload.get(\"companions\") or {}",
-"551":"    if v[\"role\"] in (\"x\", \"y\") and plan_[\"axes\"].get(\"vertical\") is None:",
-"554":"        if rep == \"height_above_surface\":",
-"555":"            positions = [z - comp[\"surface_height\"][\"values\"] for z in positions]",
-"556":"        payload[v[\"role\"]] = axis(\"vertical\", rep, REPRESENTATIONS[rep][\"label\"], REPRESENTATIONS[rep][\"units\"],",
-"557":"                                  positions, scale=\"log\" if rep == \"pressure\" else \"linear\",",
-"558":"                                  downward=rep == \"pressure\")",
-"559":"    profile = v[\"role\"] in (\"x\", \"y\") and all(sel[c][\"role\"] in (\"fixed\", \"reduce\")",
-"560":"                                               for c in (\"longitude\", \"latitude\", \"time\"))",
-"567":"        z = comp.get(\"geopotential_height\", {}).get(\"values\")",
-"568":"        zs = comp.get(\"surface_height\", {}).get(\"values\")",
+"509":"        frame = provider._read(\"state\", index)",
+"510":"        if v[\"role\"] == \"fixed\":",
+"511":"            result = _fixed_surface(provider, frame, key, lat, lon, v[\"representation\"], v[\"value\"], wind=wind)",
+"512":"            values, winds = result if wind else (result, {})",
+"513":"            yield times[index], flip(values[None]), {k: flip(a[None]) for k, a in winds.items()}",
+"514":"            continue",
+"515":"        heights = plan_[\"vertical\"][\"heights\"]",
+"516":"        levels = reconstruct_levels(frame, provider._context, lat, lon, None,",
+"517":"                                    vorticity_divergence=key in (\"zeta\", \"delta\"), heights=heights)",
+"518":"        companions = {}",
+"519":"        for name in plan_[\"companions\"]:",
+"521":"                companions[name] = flip(levels.surface_pressure[None])",
+"524":"                                         else levels.surface_height)[None])",
+"525":"            elif name == \"surface_temperature\":",
+"526":"                companions[name] = flip(_surface(provider, index, name, lat, lon)[None])",
+"527":"            else:",
+"528":"                companions[name] = flip(levels[name])",
+"529":"        yield times[index], flip(_field(levels.values, key, provider._context.r_dry)), companions",
+"530":"",
+"531":"",
+"532":"def _psi_sample(provider, index, lat, lon, flip):",
+"533":"    \"\"\"[pₛ v] of one state, longitude mean formed on the grid: ``(nlev, nlat, 1)``.\"\"\"",
+"534":"    levels = reconstruct_levels(provider._read(\"state\", index), provider._context, lat, lon, None,",
+"535":"                                vorticity_divergence=False)",
+"536":"    ps_v = (levels.surface_pressure[None] * levels[\"v\"]).mean(axis=2)",
+"537":"    return flip(ps_v[..., None]), {}",
+"540":"def post(provider, sel, plan_, cube):",
+"541":"    \"\"\"ψ from the time-reduced [pₛ v]: ``(1, nlev + 1, nlat, 1)``.\"\"\"",
+"544":"    context = provider._context",
+"545":"    lat = plan_[\"latitude\"][\"points\"][::-1]",
+"546":"    psi = mass_streamfunction(cube[0, :, :, 0], context.sigma_interfaces, lat, context.radius_m, context.gravity)",
+"547":"    r = psi[-1]",
+"548":"    plan_[\"notes\"].append(f\"Bottom (σ = 1) whole-column flux: max |ψ| {float(np.abs(r).max()):.4g} kg s⁻¹, \"",
+"549":"                          f\"against max |ψ| {float(np.abs(psi).max()):.4g} kg s⁻¹ in the section.\")",
+"553":"def finish(provider, sel, plan_, payload):",
+"554":"    \"\"\"Axes whose positions come from the sample, single-column tables and markers.\"\"\"",
+"555":"    comp = payload.get(\"companions\") or {}",
+"557":"    if v[\"role\"] in (\"x\", \"y\") and plan_[\"axes\"].get(\"vertical\") is None:",
+"560":"        if rep == \"height_above_surface\":",
+"561":"            positions = [z - comp[\"surface_height\"][\"values\"] for z in positions]",
+"562":"        payload[v[\"role\"]] = axis(\"vertical\", rep, REPRESENTATIONS[rep][\"label\"], REPRESENTATIONS[rep][\"units\"],",
+"563":"                                  positions, scale=\"log\" if rep == \"pressure\" else \"linear\",",
+"564":"                                  downward=rep == \"pressure\")",
+"565":"    profile = v[\"role\"] in (\"x\", \"y\") and all(sel[c][\"role\"] in (\"fixed\", \"reduce\")",
+"566":"                                               for c in (\"longitude\", \"latitude\", \"time\"))",
+"573":"        z = comp.get(\"geopotential_height\", {}).get(\"values\")",
+"574":"        zs = comp.get(\"surface_height\", {}).get(\"values\")",
 "92":"def _wind_capability(manifest, field):",
 "93":"    \"\"\"Whether a longitude × latitude result of a quantity can carry the wind layer, and why not.\"\"\"",
 "94":"    solver, fields = manifest[\"source\"].get(\"solver\"), manifest[\"fields\"]",
@@ -113218,7 +113221,7 @@ null,
 }
 },
 "meta":{
-"base_commit":"e5b3e5f4a19d824ad7c2b053d3e47435e40c685d",
+"base_commit":"e69acb4982e9f3366cdf3e723ae2aa2a59be3aec",
 "call_depth":4,
 "command":"python -m tools.architecture.generate",
 "dynamic_import_sites":{
@@ -113262,7 +113265,7 @@ null,
 "max_sites":8,
 "package":"tropoi",
 "source_commit":null,
-"source_sha256":"f5522d57affca418c12cd4e6d732118f1d7057aba25cec9b88b1db6fed0cfa97",
+"source_sha256":"2a80f770da9f696878dacfef70194c9bf5be1e6135c3acbabce927183477d41a",
 "source_status":"dirty",
 "title":"current",
 "tool_version":"2.3.0",
@@ -121454,7 +121457,7 @@ null,
 [
 "function",
 1312,
-526,
+532,
 843
 ],
 [
@@ -121538,7 +121541,7 @@ null,
 [
 "function",
 1312,
-547,
+553,
 843
 ],
 [
@@ -121550,13 +121553,13 @@ null,
 [
 "function",
 1312,
-534,
+540,
 843
 ],
 [
 "function",
 1312,
-484,
+490,
 843
 ],
 [
@@ -142765,7 +142768,7 @@ null,
 null,
 "The quantity on one fixed vertical surface: ``(nlat, nlon)``, NaN where masked.",
 [],
-481
+487
 ],
 "1316":[
 "_horizontal_caps",
@@ -142861,7 +142864,7 @@ null
 null,
 "[pₛ v] of one state, longitude mean formed on the grid: ``(nlev, nlat, 1)``.",
 [],
-531
+537
 ],
 "132":[
 "_check_names",
@@ -143274,7 +143277,7 @@ null
 null,
 "Axes whose positions come from the sample, single-column tables and markers.",
 [],
-597
+603
 ],
 "1334":[
 "plan",
@@ -143328,7 +143331,7 @@ null
 null,
 "ψ from the time-reduced [pₛ v]: ``(1, nlev + 1, nlat, 1)``.",
 [],
-544
+550
 ],
 "1336":[
 "samples",
@@ -143361,7 +143364,7 @@ null
 null,
 "Yield ``(seconds, values (nv, nlat, nlon), companions)`` per saved state.",
 [],
-523
+529
 ],
 "1338":[
 "ColumnArchiveProvider",
@@ -311595,15 +311598,25 @@ null
 ],
 "1315":[
 {
-"builtin":5,
-"external":5,
-"unresolved":1
+"builtin":8,
+"external":6,
+"unresolved":3
 },
 [
 [
 460,
 "unresolved",
 "levels.values.items"
+],
+[
+472,
+"unresolved",
+"out.copy"
+],
+[
+472,
+"unresolved",
+"out.copy"
 ]
 ]
 ],
@@ -311637,17 +311650,17 @@ null
 },
 [
 [
-528,
+534,
 "unresolved",
 "provider._read"
 ],
 [
-530,
+536,
 "unresolved",
 "(levels.surface_pressure[None] * levels['v']).mean"
 ],
 [
-531,
+537,
 "unresolved",
 "flip"
 ]
@@ -311867,22 +311880,22 @@ null
 },
 [
 [
-549,
+555,
 "unresolved",
 "payload.get"
 ],
 [
-551,
+557,
 "unresolved",
 "plan_['axes'].get"
 ],
 [
-567,
+573,
 "unresolved",
 "comp.get('geopotential_height', {}).get"
 ],
 [
-568,
+574,
 "unresolved",
 "comp.get('surface_height', {}).get"
 ]
@@ -311925,17 +311938,17 @@ null
 },
 [
 [
-542,
+548,
 "unresolved",
 "plan_['notes'].append"
 ],
 [
-542,
+548,
 "unresolved",
 "np.abs(r).max"
 ],
 [
-543,
+549,
 "unresolved",
 "np.abs(psi).max"
 ]
@@ -311949,22 +311962,22 @@ null
 },
 [
 [
-495,
+501,
 "unresolved",
 "sel['options'].get"
 ],
 [
-503,
+509,
 "unresolved",
 "provider._read"
 ],
 [
-515,
+521,
 "unresolved",
 "flip"
 ],
 [
-523,
+529,
 "unresolved",
 "flip"
 ]
