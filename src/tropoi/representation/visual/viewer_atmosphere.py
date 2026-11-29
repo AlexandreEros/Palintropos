@@ -36,7 +36,7 @@ import numpy as np
 from tropoi.representation.diagnostics.held_suarez_sections import state_grid
 from tropoi.representation.diagnostics.pe_levels import LEVEL_FIELDS, reconstruct_levels
 from tropoi.representation.diagnostics.pe_structure import mass_streamfunction
-from tropoi.representation.diagnostics.pe_surfaces import pressure_surface
+from tropoi.representation.diagnostics.pe_surfaces import SurfaceUnavailableError, pressure_surface
 from tropoi.representation.visual.selection import (
     MAX_STATES, TIME_MEAN, SelectionError, axis, latitude_axis, longitude_axis, reductions, time_samples)
 from tropoi.spatial.grids.quadrature import gauss_latitude_nodes
@@ -424,7 +424,10 @@ def _fixed_surface(provider, frame, key, lat, lon, rep, value):
         return _field(values, key, context.r_dry)
     if rep != "sigma" and key in ("zeta", "delta"):
         raise SelectionError("Vorticity and divergence require a native or sigma surface")
-    surface = pressure_surface(frame, context, lat, lon, (rep, value))
+    try:
+        surface = pressure_surface(frame, context, lat, lon, (rep, value))
+    except SurfaceUnavailableError:
+        return np.full((len(lat), len(lon)), np.nan)
     values = dict(surface.values)
     if rep in ("geopotential_height", "height_above_surface") and key == "geopotential":
         values["geopotential"] = values["geopotential_height"] * context.gravity

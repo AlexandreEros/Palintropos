@@ -9,14 +9,48 @@ import numpy as np
 import pytest
 
 from tools.browser_cdp import OfflinePage
+from tropoi.representation.diagnostics.pe_surfaces import SurfaceUnavailableError
+from tropoi.representation.visual import viewer_atmosphere
 from tropoi.representation.visual.selection import evaluate, parse_selection
 from tropoi.representation.visual.viewer_fields import FrameProvider, _cone_coefficients
 from tropoi.representation.visual.viewer_server import ViewerSession, provider_for
 from test_viewer_explorer_browser import A, EXPLORED, browser, serve  # noqa: F401  (fixture)
-from test_viewer_fields import W5
+from test_viewer_fields import MARS, W5
 from test_viewer_local_browser import until
 
 fixed = lambda v: dict(role="fixed", value=v)           # noqa: E731
+
+
+def test_unavailable_surface_sample_preserves_other_times(monkeypatch):
+    session = ViewerSession([MARS])
+    manifest = session.manifests[0]
+    provider = provider_for(session.roots[0], manifest)
+    selection = dict(quantity="temperature", longitude=fixed(30), latitude=fixed(10),
+                     vertical=dict(role="fixed", representation="pressure", value=500))
+    real_surface = viewer_atmosphere.pressure_surface
+
+    def evaluate_range(time):
+        calls = iter(range(2))
+
+        def surface(*args, **kwargs):
+            if next(calls) == 0:
+                raise SurfaceUnavailableError("no valid node")
+            return real_surface(*args, **kwargs)
+
+        monkeypatch.setattr(viewer_atmosphere, "pressure_surface", surface)
+        return run(provider, manifest, **selection, time=dict(role=time, first=0, last=1))["values"]
+
+    valid = run(provider, manifest, **selection, time=dict(role="fixed", index=1))["values"]
+    assert valid is not None
+    assert evaluate_range("x") == [None, pytest.approx(valid)]
+    assert evaluate_range("reduce") is None
+
+    def invalid_geometry(*args, **kwargs):
+        raise ValueError("invalid column geometry")
+
+    monkeypatch.setattr(viewer_atmosphere, "pressure_surface", invalid_geometry)
+    with pytest.raises(ValueError, match="invalid column geometry"):
+        run(provider, manifest, **selection, time=dict(role="fixed", index=0))
 
 
 def run(provider, manifest, **sel):
