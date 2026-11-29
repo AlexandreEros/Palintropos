@@ -120,8 +120,12 @@ function tickSet(axis, lo, hi) {
 const axisLabel = a => a.ticks === "time" ? a.label + " (days of 86 400 s)" :
   a.label + (a.units && !a.label.includes("(" + a.units) ? " (" + a.units + ")" : "") + (a.scale === "log" ? ", log" : "");
 
-/** A two-dimensional result: cells between edges, an optional surface strip. */
-function drawField(canvas, plot, width, ratio) {
+/** The element of a one-dimensional companion (no vertical dimension: the skin, pₛ) under a cell. */
+export const surfaceValue = (d, values, hit) => values[d.axes.x === "vertical" ? hit.row : hit.column];
+
+/** A two-dimensional result: cells between edges, an optional surface strip. The strip runs along
+ * the non-vertical axis, beside depth 0: above the cells, or at their left or right (vertical on X). */
+export function drawField(canvas, plot, width, ratio) {
   const ctx = canvas.getContext("2d");
   const {x: ax, y: ay} = plot;
   const rows = plot.values.length, cols = ax.values.length;
@@ -136,9 +140,11 @@ function drawField(canvas, plot, width, ratio) {
   ctx.setTransform(ratio, 0, 0, ratio, 0, 0);
   const top = header(ctx, plot.title, width);
   const right = ay.secondary ? 96 : 24;
-  const box = {x: 74, y: top + 6 + strip, w: width - 74 - right, h: plotHeight};
+  const side = !strip ? null : ax.coordinate !== "vertical" ? "top" : ax.representation === "height_above_surface" ? "right" : "left";
+  const left = side === "left" ? strip : 0;
+  const box = {x: 74 + left, y: top + 6 + strip, w: width - 74 - right - (side === "top" ? 0 : strip), h: plotHeight};
   const xe = edgesOf(ax), ye = edgesOf(ay);
-  if (ye[0] === null) ye[0] = 2 * unit(ay, ay.values[0]) - ye[1];       // a top face at 0 on a log axis
+  for (const [e, a] of [[xe, ax], [ye, ay]]) if (e[0] === null) e[0] = 2 * unit(a, a.values[0]) - e[1];  // a face at 0 on a log axis
   const [x0, x1] = [Math.min(xe[0], xe[cols]), Math.max(xe[0], xe[cols])];
   const [y0, y1] = [Math.min(ye[0], ye[rows]), Math.max(ye[0], ye[rows])];
   const X = v => box.x + box.w * (v - x0) / (x1 - x0);
@@ -155,22 +161,24 @@ function drawField(canvas, plot, width, ratio) {
   }
   if (plot.surface) {
     // The diagnosed skin is its own native level: a strip above the cells.
-    for (let i = 0; i < cols; i++) {
+    for (let i = 0; i < (side === "top" ? cols : rows); i++) {
       const v = plot.surface[i];
       if (!Number.isFinite(v)) continue;
       const [r, g, b] = scale.color(v);
       ctx.fillStyle = `rgb(${r},${g},${b})`;
-      const a = X(xe[i]), c = X(xe[i + 1]);
-      ctx.fillRect(Math.min(a, c), box.y - strip, Math.abs(c - a) + 0.6, strip - 3);
+      const a = side === "top" ? X(xe[i]) : Y(ye[i]), c = side === "top" ? X(xe[i + 1]) : Y(ye[i + 1]);
+      const from = Math.min(a, c), length = Math.abs(c - a) + 0.6;
+      if (side === "top") ctx.fillRect(from, box.y - strip, length, strip - 3);
+      else ctx.fillRect(side === "left" ? box.x - strip : box.x + box.w + 3, from, strip - 3, length);
     }
-    ctx.fillStyle = INK; ctx.font = "10px system-ui"; ctx.textAlign = "right";
-    ctx.fillText("skin", box.x - 6, box.y - 5);
+    ctx.fillStyle = INK; ctx.font = "10px system-ui"; ctx.textAlign = side === "top" ? "right" : "center";
+    ctx.fillText("skin", side === "top" ? box.x - 6 : side === "left" ? box.x - strip / 2 : box.x + box.w + strip / 2, box.y - 5);
   }
   ctx.strokeStyle = GRID; ctx.lineWidth = 1; ctx.font = "11px system-ui"; ctx.fillStyle = INK; ctx.beginPath();
   const yt = tickSet(ay, y0, y1), xt = tickSet(ax, x0, x1);
   for (const t of yt.ticks) {
     ctx.moveTo(box.x, Y(t)); ctx.lineTo(box.x + box.w, Y(t));
-    ctx.textAlign = "right"; ctx.fillText(yt.label(t), box.x - 6, Y(t) + 4);
+    ctx.textAlign = "right"; ctx.fillText(yt.label(t), box.x - left - 6, Y(t) + 4);
     if (ay.secondary) {
       ctx.textAlign = "left";
       ctx.fillText(pressureText(ay.secondary.factor * (ay.scale === "log" ? 10 ** t : t)), box.x + box.w + 6, Y(t) + 4);
@@ -197,7 +205,7 @@ function drawField(canvas, plot, width, ratio) {
   }
   ctx.strokeStyle = INK; ctx.lineWidth = 1; ctx.strokeRect(box.x, box.y, box.w, box.h);
   colorbar(ctx, scale, {...box, y: box.y}, plot.range ? plot.label + " · fixed colour range; values beyond it take the end colours" : plot.label);
-  return {kind: "field", box, width, height, xe, ye, X, Y, x0, x1, y0, y1, rows, cols, up, strip, range: scale.range};
+  return {kind: "field", box, width, height, xe, ye, X, Y, x0, x1, y0, y1, rows, cols, up, strip, side, range: scale.range};
 }
 
 /** A line: values against one coordinate, horizontal (time) or vertical (profile). */
@@ -865,7 +873,8 @@ export class Explorer {
     if (!L) return null;
     const x = (e.clientX - r.left) * L.width / r.width, y = (e.clientY - r.top) * L.height / r.height;
     const box = L.box;
-    if (x < box.x || x > box.x + box.w || y > box.y + box.h || y < box.y - (L.strip || 0)) return null;
+    const pad = s => L.side === s ? L.strip : 0;
+    if (x < box.x - pad("left") || x > box.x + box.w + pad("right") || y > box.y + box.h || y < box.y - pad("top")) return null;
     if (L.kind === "line") {
       let best = -1, distance = Infinity;
       L.points.forEach((p, k) => { if (!p) return; const dd = L.vertical ? Math.abs(p[1] - y) : Math.abs(p[0] - x); if (dd < distance) { distance = dd; best = k; } });
@@ -881,8 +890,10 @@ export class Explorer {
     const xv = L.x0 + (x - box.x) / box.w * (L.x1 - L.x0);
     const column = find(L.xe, xv);
     if (y < box.y) return column < 0 ? null : {column, surface: true};
+    const beside = x < box.x || x > box.x + box.w;
     const yv = L.up ? L.y1 - (y - box.y) / box.h * (L.y1 - L.y0) : L.y0 + (y - box.y) / box.h * (L.y1 - L.y0);
     const row = find(L.ye, yv);
+    if (beside) return row < 0 ? null : {row, surface: true};
     return column < 0 || row < 0 ? null : {column, row};
   }
 
@@ -909,14 +920,14 @@ export class Explorer {
       if (d.table) parts.push(d.table.columns.map((col, i) => col + " " + (typeof d.table.rows[k + (d.table.rows.length - d.values.length)]?.[i] === "number" ?
         numberText(d.table.rows[k + (d.table.rows.length - d.values.length)][i]) : "")).slice(1, 4).join(" · "));
     } else {
-      parts.push(this.coordText(d.x, hit.column));
+      parts.push(hit.column === undefined ? this.coordText(d.y, hit.row) : this.coordText(d.x, hit.column));
       if (hit.surface) {
-        parts.push("diagnosed skin (depth 0)", symbol + " " + numberText(d.surface[hit.column]) + " " + p.units);
+        parts.push("diagnosed skin (depth 0)", symbol + " " + numberText(surfaceValue(d, d.surface, hit)) + " " + p.units);
       } else {
         const k = hit.row;
         parts.push(this.coordText(d.y, k));
         for (const companion of Object.values(d.companions || {})) {
-          const v = Array.isArray(companion.values[k]) ? companion.values[k][hit.column] : companion.values[hit.column];
+          const v = Array.isArray(companion.values[k]) ? companion.values[k][hit.column] : surfaceValue(d, companion.values, hit);
           if (Number.isFinite(v)) parts.push(companion.label + " " + numberText(v) + " " + companion.units);
         }
         const v = d.values[k][hit.column];

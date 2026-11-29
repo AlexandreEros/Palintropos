@@ -38,7 +38,7 @@ from tropoi.representation.diagnostics.pe_levels import LEVEL_FIELDS, reconstruc
 from tropoi.representation.diagnostics.pe_structure import mass_streamfunction
 from tropoi.representation.diagnostics.pe_surfaces import pressure_surface
 from tropoi.representation.visual.selection import (
-    MAX_STATES, SelectionError, axis, latitude_axis, longitude_axis)
+    MAX_STATES, SelectionError, axis, latitude_axis, longitude_axis, time_samples)
 from tropoi.spatial.grids.quadrature import gauss_latitude_nodes
 from tropoi.spatial.transforms.host_synthesis import synthesize_latlon, synthesize_wind_latlon
 
@@ -302,7 +302,12 @@ def _vertical_plan(provider, sel, quantity, out):
         for name, (label, units) in dict(temperature=("T", "K"), u=("u", "m s⁻¹"), v=("v", "m s⁻¹")).items():
             out["companions"].setdefault(name, dict(label=label, units=units))
         if sel["quantity"] == "temperature" and "surface_temperature" in provider.manifest["fields"]:
-            out["companions"]["surface_temperature"] = dict(label="Tₛ (slab)", units="K", surface=True)
+            axes = provider.manifest["time_axes"]
+            if all(axes["snapshots"]["values"][i] in axes["slab"]["values"] for i in time_samples(sel)):
+                out["companions"]["surface_temperature"] = dict(label="Tₛ (slab)", units="K", surface=True)
+            else:
+                out["notes"].append("The slab temperature is not shown: no slab was saved at " +
+                                    ("every state of the mean." if sel["time"]["role"] == "reduce" else "this state."))
     out["vertical"] = dict(heights=heights)
 
 
@@ -331,7 +336,10 @@ def _field(values, key):
 
 
 def _surface(provider, index, key, lat, lon):
-    """A field without vertical coordinate at saved state ``index``: ``(nlat, nlon)``."""
+    """A field without vertical coordinate at saved state ``index``: ``(nlat, nlon)``.
+
+    Shallow-water samples where the layer has no thickness are NaN for every
+    quantity, the predicate of ``FrameProvider.slice``."""
     times = provider.manifest["time_axes"]["snapshots"]["values"]
     if key == "surface_temperature":
         from tropoi.representation.visual.viewer_fields import _slab_map
@@ -350,6 +358,14 @@ def _surface(provider, index, key, lat, lon):
         raise SelectionError(f"{key} has native levels: give the vertical coordinate a role")
     if provider.solver not in ("bve", "swe"):
         raise SelectionError("Run has no evaluator for this selection")
+    if provider.solver == "bve":
+        return _single_layer(provider, frame, key, lat, lon)
+    thickness = provider.physics["mean_depth_m"] + synthesize_latlon(frame[2], lat, lon) / provider.physics["gravity"]
+    return np.where(thickness > 0, _single_layer(provider, frame, key, lat, lon), np.nan)
+
+
+def _single_layer(provider, frame, key, lat, lon):
+    """A barotropic or shallow-water field of one state, unmasked: ``(nlat, nlon)``."""
     swe = provider.solver == "swe"
     zeta = frame[0] if swe else frame
     delta = frame[1] if swe else np.zeros_like(zeta)
