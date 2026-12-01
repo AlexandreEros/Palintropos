@@ -22,7 +22,8 @@ import math
 
 import numpy as np
 
-__all__ = ["sin_theta_d_theta", "synthesize_latlon", "synthesize_wind_latlon"]
+__all__ = ["sin_theta_d_theta", "synthesize_gradient_latlon", "synthesize_latlon",
+           "synthesize_wind_latlon"]
 
 #: Distance (degrees) from a pole at which the wind's 1/cos(lat) metric
 #: factor is evaluated for nodes ON a pole (see :func:`synthesize_wind_latlon`).
@@ -116,6 +117,22 @@ def _pad(coeffs: np.ndarray, size: int) -> np.ndarray:
     return out
 
 
+def _metric_latitudes(lat_deg):
+    limit = 90.0 - POLE_OFFSET_DEG
+    lat = np.clip(np.asarray(lat_deg, dtype=np.float64).ravel(), -limit, limit)
+    return lat, np.cos(np.radians(lat))[:, None]
+
+
+def synthesize_gradient_latlon(coeffs, radius_m, lat_deg, lon_deg):
+    """East and north derivatives per metre, using the wind's polar convention."""
+    a = np.asarray(coeffs)
+    meridional = sin_theta_d_theta(a)
+    lat, coslat = _metric_latitudes(lat_deg)
+    im = 1j * np.arange(a.shape[0])
+    return (synthesize_latlon(im * a, lat, lon_deg) / (radius_m * coslat),
+            -synthesize_latlon(meridional, lat, lon_deg) / (radius_m * coslat))
+
+
 def synthesize_wind_latlon(zeta_lm, delta_lm, radius_m: float, lat_deg,
                            lon_deg) -> tuple[np.ndarray, np.ndarray]:
     """Horizontal wind (u east, v north; m/s) from vorticity and divergence.
@@ -154,11 +171,7 @@ def synthesize_wind_latlon(zeta_lm, delta_lm, radius_m: float, lat_deg,
     big = size + 1
     u_cos = (sin_theta_d_theta(psi) + _pad(im * chi, big)) / radius
     v_cos = (_pad(im * psi, big) - sin_theta_d_theta(chi)) / radius
-    lat = np.asarray(lat_deg, dtype=np.float64).ravel()
-    lon = np.asarray(lon_deg, dtype=np.float64).ravel()
-    limit = 90.0 - POLE_OFFSET_DEG
-    lat_eval = np.clip(lat, -limit, limit)
-    cos_eval = np.cos(np.radians(lat_eval))[:, None]
-    u = synthesize_latlon(u_cos, lat_eval, lon) / cos_eval
-    v = synthesize_latlon(v_cos, lat_eval, lon) / cos_eval
+    lat_eval, cos_eval = _metric_latitudes(lat_deg)
+    u = synthesize_latlon(u_cos, lat_eval, lon_deg) / cos_eval
+    v = synthesize_latlon(v_cos, lat_eval, lon_deg) / cos_eval
     return u, v

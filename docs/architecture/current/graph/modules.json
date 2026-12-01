@@ -924,6 +924,14 @@
     {
       "kind": "imports",
       "scopes": [
+        "module"
+      ],
+      "source": "tropoi.representation.archive.viewer_manifest",
+      "target": "tropoi.representation.diagnostics.pe_continuity"
+    },
+    {
+      "kind": "imports",
+      "scopes": [
         "function",
         "module"
       ],
@@ -993,6 +1001,38 @@
       ],
       "source": "tropoi.representation.diagnostics.pe",
       "target": "tropoi.temporal.tendencies.primitive_equations"
+    },
+    {
+      "kind": "imports",
+      "scopes": [
+        "module"
+      ],
+      "source": "tropoi.representation.diagnostics.pe_continuity",
+      "target": "tropoi.representation.diagnostics.pe_levels"
+    },
+    {
+      "kind": "imports",
+      "scopes": [
+        "module"
+      ],
+      "source": "tropoi.representation.diagnostics.pe_continuity",
+      "target": "tropoi.representation.diagnostics.pe_surfaces"
+    },
+    {
+      "kind": "imports",
+      "scopes": [
+        "module"
+      ],
+      "source": "tropoi.representation.diagnostics.pe_continuity",
+      "target": "tropoi.spatial.sigma_coordinate"
+    },
+    {
+      "kind": "imports",
+      "scopes": [
+        "module"
+      ],
+      "source": "tropoi.representation.diagnostics.pe_continuity",
+      "target": "tropoi.spatial.transforms.host_synthesis"
     },
     {
       "kind": "imports",
@@ -1819,6 +1859,14 @@
         "module"
       ],
       "source": "tropoi.representation.visual.viewer_atmosphere",
+      "target": "tropoi.representation.diagnostics.pe_continuity"
+    },
+    {
+      "kind": "imports",
+      "scopes": [
+        "module"
+      ],
+      "source": "tropoi.representation.visual.viewer_atmosphere",
       "target": "tropoi.representation.diagnostics.pe_levels"
     },
     {
@@ -1932,6 +1980,14 @@
       ],
       "source": "tropoi.representation.visual.viewer_fields",
       "target": "tropoi.representation.diagnostics.held_suarez_sections"
+    },
+    {
+      "kind": "imports",
+      "scopes": [
+        "module"
+      ],
+      "source": "tropoi.representation.visual.viewer_fields",
+      "target": "tropoi.representation.diagnostics.pe_continuity"
     },
     {
       "kind": "imports",
@@ -5099,6 +5155,19 @@
       "third_party_imports": [
         "cupy",
         "matplotlib",
+        "numpy"
+      ]
+    },
+    {
+      "category": "code",
+      "dynamic_import_calls": 0,
+      "id": "tropoi.representation.diagnostics.pe_continuity",
+      "is_package": false,
+      "path": "tropoi/representation/diagnostics/pe_continuity.py",
+      "stdlib_imports": [
+        "__future__"
+      ],
+      "third_party_imports": [
         "numpy"
       ]
     },

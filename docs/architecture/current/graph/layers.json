@@ -39,7 +39,7 @@
     {
       "direction": "down",
       "kind": "imports",
-      "module_edges": 45,
+      "module_edges": 47,
       "package_edges": 10,
       "source": "representation",
       "target": "spatial",
@@ -137,8 +137,8 @@
     {
       "depth": 2,
       "id": "representation",
-      "internal_package_edges": 4,
-      "modules": 53,
+      "internal_package_edges": 5,
+      "modules": 54,
       "packages": 4
     },
     {

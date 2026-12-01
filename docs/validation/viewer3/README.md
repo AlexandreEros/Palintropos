@@ -6,6 +6,11 @@ series chart with the four-coordinate explorer. These files are the evidence
 that the replacement preserves Viewer 2's results and reads airless archives
 faithfully.
 
+## Sigma velocity and mass continuity
+
+The Explorer reconstructs four instantaneous dry primitive-equation diagnostics
+from archived states. See the [V05 tests and Chrome evidence](sigma-continuity/README.md).
+
 ## Equivalence with Viewer 2 (`selection-equivalence.json`)
 
 `tools/viewer/selection_equivalence.py` evaluates matched selections in two

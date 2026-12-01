@@ -3377,6 +3377,101 @@
     },
     {
       "kind": "call",
+      "source": "tropoi.representation.diagnostics.pe_continuity._interface_surface",
+      "target": "tropoi.representation.diagnostics.pe_continuity._take"
+    },
+    {
+      "kind": "call",
+      "source": "tropoi.representation.diagnostics.pe_continuity._interface_surface",
+      "target": "tropoi.representation.diagnostics.pe_continuity.interface_geometry"
+    },
+    {
+      "kind": "call",
+      "source": "tropoi.representation.diagnostics.pe_continuity._interface_surface",
+      "target": "tropoi.representation.diagnostics.pe_surfaces.parse_surface"
+    },
+    {
+      "kind": "call",
+      "source": "tropoi.representation.diagnostics.pe_continuity.continuity_surface",
+      "target": "tropoi.representation.diagnostics.pe_continuity._interface_surface"
+    },
+    {
+      "kind": "call",
+      "source": "tropoi.representation.diagnostics.pe_continuity.continuity_surface",
+      "target": "tropoi.representation.diagnostics.pe_continuity.interface_geometry"
+    },
+    {
+      "kind": "call",
+      "source": "tropoi.representation.diagnostics.pe_continuity.continuity_surface",
+      "target": "tropoi.representation.diagnostics.pe_continuity.reconstruct_continuity"
+    },
+    {
+      "kind": "call",
+      "source": "tropoi.representation.diagnostics.pe_continuity.continuity_surface",
+      "target": "tropoi.representation.diagnostics.pe_levels.reconstruct_levels"
+    },
+    {
+      "kind": "call",
+      "source": "tropoi.representation.diagnostics.pe_continuity.continuity_surface",
+      "target": "tropoi.representation.diagnostics.pe_surfaces.interpolate_geopotential"
+    },
+    {
+      "kind": "call",
+      "source": "tropoi.representation.diagnostics.pe_continuity.continuity_surface",
+      "target": "tropoi.representation.diagnostics.pe_surfaces.interpolate_log_sigma"
+    },
+    {
+      "kind": "call",
+      "source": "tropoi.representation.diagnostics.pe_continuity.continuity_surface",
+      "target": "tropoi.representation.diagnostics.pe_surfaces.parse_surface"
+    },
+    {
+      "kind": "call",
+      "source": "tropoi.representation.diagnostics.pe_continuity.interface_geometry",
+      "target": "tropoi.representation.diagnostics.pe_levels.reconstruct_levels"
+    },
+    {
+      "kind": "call",
+      "source": "tropoi.representation.diagnostics.pe_continuity.interface_geometry",
+      "target": "tropoi.spatial.sigma_coordinate.hydrostatic_geopotential"
+    },
+    {
+      "kind": "call",
+      "source": "tropoi.representation.diagnostics.pe_continuity.reconstruct_continuity",
+      "target": "tropoi.representation.diagnostics.pe_levels._frame_parts"
+    },
+    {
+      "kind": "call",
+      "source": "tropoi.representation.diagnostics.pe_continuity.reconstruct_continuity",
+      "target": "tropoi.spatial.sigma_coordinate.column_mass_tendency"
+    },
+    {
+      "kind": "call",
+      "source": "tropoi.representation.diagnostics.pe_continuity.reconstruct_continuity",
+      "target": "tropoi.spatial.sigma_coordinate.cumulative_sigma_integral"
+    },
+    {
+      "kind": "call",
+      "source": "tropoi.representation.diagnostics.pe_continuity.reconstruct_continuity",
+      "target": "tropoi.spatial.sigma_coordinate.interface_sigma_dot"
+    },
+    {
+      "kind": "call",
+      "source": "tropoi.representation.diagnostics.pe_continuity.reconstruct_continuity",
+      "target": "tropoi.spatial.transforms.host_synthesis.synthesize_gradient_latlon"
+    },
+    {
+      "kind": "call",
+      "source": "tropoi.representation.diagnostics.pe_continuity.reconstruct_continuity",
+      "target": "tropoi.spatial.transforms.host_synthesis.synthesize_latlon"
+    },
+    {
+      "kind": "call",
+      "source": "tropoi.representation.diagnostics.pe_continuity.reconstruct_continuity",
+      "target": "tropoi.spatial.transforms.host_synthesis.synthesize_wind_latlon"
+    },
+    {
+      "kind": "call",
       "source": "tropoi.representation.diagnostics.pe_levels.level_geopotential_coefficients",
       "target": "tropoi.representation.diagnostics.pe_levels._frame_parts"
     },
@@ -6987,6 +7082,21 @@
     },
     {
       "kind": "call",
+      "source": "tropoi.representation.visual.viewer_atmosphere._continuity_stack",
+      "target": "tropoi.representation.diagnostics.pe_continuity.interface_geometry"
+    },
+    {
+      "kind": "call",
+      "source": "tropoi.representation.visual.viewer_atmosphere._continuity_stack",
+      "target": "tropoi.representation.diagnostics.pe_continuity.reconstruct_continuity"
+    },
+    {
+      "kind": "call",
+      "source": "tropoi.representation.visual.viewer_atmosphere._continuity_stack",
+      "target": "tropoi.representation.diagnostics.pe_levels.reconstruct_levels"
+    },
+    {
+      "kind": "call",
       "source": "tropoi.representation.visual.viewer_atmosphere._field",
       "target": "tropoi.representation.visual.viewer_atmosphere._wind"
     },
@@ -6994,6 +7104,11 @@
       "kind": "call",
       "source": "tropoi.representation.visual.viewer_atmosphere._field",
       "target": "tropoi.representation.visual.viewer_atmosphere.density"
+    },
+    {
+      "kind": "call",
+      "source": "tropoi.representation.visual.viewer_atmosphere._fixed_surface",
+      "target": "tropoi.representation.diagnostics.pe_continuity.continuity_surface"
     },
     {
       "kind": "call",
@@ -7069,6 +7184,11 @@
       "kind": "call",
       "source": "tropoi.representation.visual.viewer_atmosphere._snap",
       "target": "tropoi.representation.visual.viewer_atmosphere._native"
+    },
+    {
+      "kind": "call",
+      "source": "tropoi.representation.visual.viewer_atmosphere._surface",
+      "target": "tropoi.representation.diagnostics.pe_continuity.reconstruct_continuity"
     },
     {
       "kind": "instantiate",
@@ -7254,6 +7374,11 @@
       "kind": "call",
       "source": "tropoi.representation.visual.viewer_atmosphere.samples",
       "target": "tropoi.representation.visual.viewer_atmosphere._accumulate_helmholtz"
+    },
+    {
+      "kind": "call",
+      "source": "tropoi.representation.visual.viewer_atmosphere.samples",
+      "target": "tropoi.representation.visual.viewer_atmosphere._continuity_stack"
     },
     {
       "kind": "call",
@@ -7539,6 +7664,16 @@
       "kind": "self",
       "source": "tropoi.representation.visual.viewer_fields.FrameProvider.section",
       "target": "tropoi.representation.visual.viewer_fields.FrameProvider._structure_context"
+    },
+    {
+      "kind": "call",
+      "source": "tropoi.representation.visual.viewer_fields.FrameProvider.slice",
+      "target": "tropoi.representation.diagnostics.pe_continuity.continuity_surface"
+    },
+    {
+      "kind": "call",
+      "source": "tropoi.representation.visual.viewer_fields.FrameProvider.slice",
+      "target": "tropoi.representation.diagnostics.pe_continuity.reconstruct_continuity"
     },
     {
       "kind": "self",
@@ -11442,6 +11577,11 @@
     },
     {
       "kind": "call",
+      "source": "tropoi.spatial.sigma_coordinate._partial_sigma_integral",
+      "target": "tropoi.spatial.sigma_coordinate._thickness_weighted"
+    },
+    {
+      "kind": "call",
       "source": "tropoi.spatial.sigma_coordinate._thickness_weighted",
       "target": "tropoi.spatial.sigma_coordinate._require_level_stack"
     },
@@ -11464,6 +11604,11 @@
       "kind": "call",
       "source": "tropoi.spatial.sigma_coordinate.column_pressure_work",
       "target": "tropoi.spatial.sigma_coordinate._require_level_stack"
+    },
+    {
+      "kind": "call",
+      "source": "tropoi.spatial.sigma_coordinate.cumulative_sigma_integral",
+      "target": "tropoi.spatial.sigma_coordinate._partial_sigma_integral"
     },
     {
       "kind": "call",
@@ -11493,7 +11638,7 @@
     {
       "kind": "call",
       "source": "tropoi.spatial.sigma_coordinate.interface_sigma_dot",
-      "target": "tropoi.spatial.sigma_coordinate._thickness_weighted"
+      "target": "tropoi.spatial.sigma_coordinate._partial_sigma_integral"
     },
     {
       "kind": "call",
@@ -12317,8 +12462,28 @@
     },
     {
       "kind": "call",
+      "source": "tropoi.spatial.transforms.host_synthesis.synthesize_gradient_latlon",
+      "target": "tropoi.spatial.transforms.host_synthesis._metric_latitudes"
+    },
+    {
+      "kind": "call",
+      "source": "tropoi.spatial.transforms.host_synthesis.synthesize_gradient_latlon",
+      "target": "tropoi.spatial.transforms.host_synthesis.sin_theta_d_theta"
+    },
+    {
+      "kind": "call",
+      "source": "tropoi.spatial.transforms.host_synthesis.synthesize_gradient_latlon",
+      "target": "tropoi.spatial.transforms.host_synthesis.synthesize_latlon"
+    },
+    {
+      "kind": "call",
       "source": "tropoi.spatial.transforms.host_synthesis.synthesize_latlon",
       "target": "tropoi.spatial.transforms.host_synthesis._order_sums"
+    },
+    {
+      "kind": "call",
+      "source": "tropoi.spatial.transforms.host_synthesis.synthesize_wind_latlon",
+      "target": "tropoi.spatial.transforms.host_synthesis._metric_latitudes"
     },
     {
       "kind": "call",
@@ -18775,6 +18940,41 @@
       "type": "function"
     },
     {
+      "id": "tropoi.representation.diagnostics.pe_continuity._interface_surface",
+      "kind": "function",
+      "module": "tropoi.representation.diagnostics.pe_continuity",
+      "qualname": "_interface_surface",
+      "type": "function"
+    },
+    {
+      "id": "tropoi.representation.diagnostics.pe_continuity._take",
+      "kind": "function",
+      "module": "tropoi.representation.diagnostics.pe_continuity",
+      "qualname": "_take",
+      "type": "function"
+    },
+    {
+      "id": "tropoi.representation.diagnostics.pe_continuity.continuity_surface",
+      "kind": "function",
+      "module": "tropoi.representation.diagnostics.pe_continuity",
+      "qualname": "continuity_surface",
+      "type": "function"
+    },
+    {
+      "id": "tropoi.representation.diagnostics.pe_continuity.interface_geometry",
+      "kind": "function",
+      "module": "tropoi.representation.diagnostics.pe_continuity",
+      "qualname": "interface_geometry",
+      "type": "function"
+    },
+    {
+      "id": "tropoi.representation.diagnostics.pe_continuity.reconstruct_continuity",
+      "kind": "function",
+      "module": "tropoi.representation.diagnostics.pe_continuity",
+      "qualname": "reconstruct_continuity",
+      "type": "function"
+    },
+    {
       "id": "tropoi.representation.diagnostics.pe_levels.LevelFields",
       "kind": "class",
       "module": "tropoi.representation.diagnostics.pe_levels",
@@ -22370,6 +22570,13 @@
       "kind": "function",
       "module": "tropoi.representation.visual.viewer_atmosphere",
       "qualname": "_accumulate_helmholtz",
+      "type": "function"
+    },
+    {
+      "id": "tropoi.representation.visual.viewer_atmosphere._continuity_stack",
+      "kind": "function",
+      "module": "tropoi.representation.visual.viewer_atmosphere",
+      "qualname": "_continuity_stack",
       "type": "function"
     },
     {
@@ -26664,6 +26871,13 @@
       "type": "class"
     },
     {
+      "id": "tropoi.spatial.sigma_coordinate._partial_sigma_integral",
+      "kind": "function",
+      "module": "tropoi.spatial.sigma_coordinate",
+      "qualname": "_partial_sigma_integral",
+      "type": "function"
+    },
+    {
       "id": "tropoi.spatial.sigma_coordinate._require_interface_stack",
       "kind": "function",
       "module": "tropoi.spatial.sigma_coordinate",
@@ -26703,6 +26917,13 @@
       "kind": "function",
       "module": "tropoi.spatial.sigma_coordinate",
       "qualname": "column_pressure_work",
+      "type": "function"
+    },
+    {
+      "id": "tropoi.spatial.sigma_coordinate.cumulative_sigma_integral",
+      "kind": "function",
+      "module": "tropoi.spatial.sigma_coordinate",
+      "qualname": "cumulative_sigma_integral",
       "type": "function"
     },
     {
@@ -27945,6 +28166,13 @@
       "type": "function"
     },
     {
+      "id": "tropoi.spatial.transforms.host_synthesis._metric_latitudes",
+      "kind": "function",
+      "module": "tropoi.spatial.transforms.host_synthesis",
+      "qualname": "_metric_latitudes",
+      "type": "function"
+    },
+    {
       "id": "tropoi.spatial.transforms.host_synthesis._order_sums",
       "kind": "function",
       "module": "tropoi.spatial.transforms.host_synthesis",
@@ -27963,6 +28191,13 @@
       "kind": "function",
       "module": "tropoi.spatial.transforms.host_synthesis",
       "qualname": "sin_theta_d_theta",
+      "type": "function"
+    },
+    {
+      "id": "tropoi.spatial.transforms.host_synthesis.synthesize_gradient_latlon",
+      "kind": "function",
+      "module": "tropoi.spatial.transforms.host_synthesis",
+      "qualname": "synthesize_gradient_latlon",
       "type": "function"
     },
     {

@@ -10,6 +10,8 @@ from tropoi.representation.archive.local_resource import resource
 from tropoi.representation.archive.pe_context import PEColumnContext
 from tropoi.representation.archive.prepared_terrain import load_prepared_terrain
 from tropoi.representation.diagnostics.held_suarez_sections import state_grid
+from tropoi.representation.diagnostics.pe_continuity import (
+    STAGGERING, continuity_surface, reconstruct_continuity)
 from tropoi.representation.diagnostics.pe_levels import reconstruct_levels
 from tropoi.representation.diagnostics.pe_structure import (
     ZonalMeanAccumulator, column, mass_streamfunction, vertical_section)
@@ -206,6 +208,13 @@ class FrameProvider:
         if self.solver == "pe":
             if field == "ln_ps":
                 return self._result(np.exp(self._scalar(frame[-1])), self.terrain)
+            if field == "surface_pressure_tendency":
+                values, _ = reconstruct_continuity(frame, self._context, self.lat, self.lon, field)
+                return self._result(values, self.terrain)
+            if field in STAGGERING:
+                values, mask, heights = continuity_surface(
+                    frame, self._context, self.lat, self.lon, field, coordinate, value, geometry=True)
+                return self._result(values, self.terrain if heights is None else heights, mask)
             return self._pe_slice(frame, field, coordinate, value)
         if coordinate != "native" or self.solver not in ("bve", "swe"):
             raise ValueError("Run has no evaluator for this selection")

@@ -51,6 +51,7 @@ flowchart LR
     end
     p_tropoi_ocli["package cli"]
     p_tropoi_orepresentation["package representation"]
+    p_tropoi_orepresentation_odiagnostics["package representation.diagnostics"]
     p_tropoi_orepresentation_ovisual["package representation.visual"]
     p_tropoi_orun["package run"]
     p_tropoi_orun_obve["package run.bve"]
@@ -120,12 +121,14 @@ flowchart LR
     n_tropoi_orepresentation_oarchive_oradiative -->|1| p_tropoi_ospatial
     n_tropoi_orepresentation_oarchive_oschema -->|2| p_tropoi_ospatial
     n_tropoi_orepresentation_oarchive_oviewer__diagnostics -.->|1| p_tropoi_ospatial_ogrids
+    n_tropoi_orepresentation_oarchive_oviewer__manifest -->|1| p_tropoi_orepresentation_odiagnostics
     n_tropoi_orepresentation_oarchive_oviewer__manifest -->|2| p_tropoi_orepresentation_ovisual
     n_tropoi_orepresentation_oarchive_oviewer__manifest -.->|1| p_tropoi_ospatial
     n_tropoi_orepresentation_oarchive_owriter -->|1| p_tropoi_orepresentation
     classDef other fill:none,stroke-dasharray:3 3
     class p_tropoi_ocli other
     class p_tropoi_orepresentation other
+    class p_tropoi_orepresentation_odiagnostics other
     class p_tropoi_orepresentation_ovisual other
     class p_tropoi_orun other
     class p_tropoi_orun_obve other

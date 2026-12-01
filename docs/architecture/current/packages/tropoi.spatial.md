@@ -13,7 +13,7 @@ Index: [all packages](../index.md) · parent [`tropoi`](tropoi.md) · [`tropoi.s
 | `tropoi.spatial.laplacian` | code | – | `invert_laplacian`, `laplacian_eigenvalues` |
 | `tropoi.spatial.modes` | code | `FieldSpec`, `SpectralConventionError`, `SpectralModes`, `SpectralState` | – |
 | `tropoi.spatial.planet` | code | `Planet` | – |
-| `tropoi.spatial.sigma_coordinate` | code | `SigmaGrid`, `SigmaGridError` | `column_energy_conversion`, `column_mass_tendency`, `column_pressure_work`, `energy_exchange`, `hydrostatic_geopotential`, `interface_mean`, `interface_sigma_dot`, `layer_mass_residual`, `omega_over_p`, `vertical_advection`, `vertical_flux_divergence`, `vertical_sbp` |
+| `tropoi.spatial.sigma_coordinate` | code | `SigmaGrid`, `SigmaGridError` | `column_energy_conversion`, `column_mass_tendency`, `column_pressure_work`, `cumulative_sigma_integral`, `energy_exchange`, `hydrostatic_geopotential`, `interface_mean`, `interface_sigma_dot`, `layer_mass_residual`, `omega_over_p`, `vertical_advection`, `vertical_flux_divergence`, `vertical_sbp` |
 | `tropoi.spatial.specification` | code | `DiscretizationSpec`, `FluidLayerSpec`, `PlanetSpec`, `SpecificationError`, `TopographySpec` | – |
 | `tropoi.spatial.spherical_backend` | code | `GeodesicBackend`, `LatLonBackend`, `PointSetBackend`, `ProductSpace`, `SphericalGridBackend` | `make_backend` |
 | `tropoi.spatial.truncation` | code | – | `gauss_grid_for_truncation`, `product_truncation_cut`, `require_scenario_support`, `require_thermal_wave_support` |
@@ -75,7 +75,7 @@ flowchart LR
     p_tropoi_orepresentation_oarchive -->|2| n_tropoi_ospatial_ospecification
     p_tropoi_orepresentation_oarchive -->|1| n_tropoi_ospatial_otruncation
     p_tropoi_orepresentation_odiagnostics -->|1| n_tropoi_ospatial_olaplacian
-    p_tropoi_orepresentation_odiagnostics -->|1| n_tropoi_ospatial_osigma__coordinate
+    p_tropoi_orepresentation_odiagnostics -->|2| n_tropoi_ospatial_osigma__coordinate
     p_tropoi_orepresentation_odiagnostics -->|1| n_tropoi_ospatial_otruncation
     p_tropoi_orepresentation_ovisual -->|1| n_tropoi_ospatial_olaplacian
     p_tropoi_orepresentation_ovisual -->|2| n_tropoi_ospatial_oplanet

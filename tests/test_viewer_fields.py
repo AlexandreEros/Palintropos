@@ -255,12 +255,13 @@ def mars_variant(tmp_path, *, flat=False, geodesic=False):
 
 
 def test_flat_capsule_without_gravity_keeps_native_level_maps(tmp_path):
-    """Native T, wind, ζ, δ and p need no gravity; Z and interpolated surfaces are withheld."""
+    """Native T, wind, ζ, δ and p need no gravity. Sigma velocity can also use σ and p surfaces."""
     flat = mars_variant(tmp_path, flat=True)
     m = viewer_manifest(flat)
     assert m["physics"]["gravity"] is None
     assert {"geopotential", "geopotential_height"}.isdisjoint(m["fields"])
-    assert {"sigma", "pressure", "geopotential_height", "structure"}.isdisjoint(m["operations"])
+    assert {"geopotential_height", "structure"}.isdisjoint(m["operations"])
+    assert m["operations"]["sigma"] == m["operations"]["pressure"] == ["sigma_dot"]
     assert "no gravity" in m["unavailable"]["vertical_surfaces"]
     provider = FrameProvider(flat, m)
     reference = FrameProvider(MARS, viewer_manifest(MARS))

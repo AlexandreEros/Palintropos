@@ -10,7 +10,7 @@ Index: [all packages](../index.md) · parent [`tropoi.spatial`](tropoi.spatial.m
 |---|---|---|---|
 | `tropoi.spatial.transforms` | empty | – | – |
 | `tropoi.spatial.transforms.fast_geodesic_sh` | code | `PointSetSphericalHarmonics` | – |
-| `tropoi.spatial.transforms.host_synthesis` | code | – | `sin_theta_d_theta`, `synthesize_latlon`, `synthesize_wind_latlon` |
+| `tropoi.spatial.transforms.host_synthesis` | code | – | `sin_theta_d_theta`, `synthesize_gradient_latlon`, `synthesize_latlon`, `synthesize_wind_latlon` |
 | `tropoi.spatial.transforms.optimized_geodesic_sh` | code | `GeodesicSphericalHarmonics` | `test_optimized_vs_voronoi` |
 | `tropoi.spatial.transforms.separable_gauss_sh` | code | `SeparableGaussSphericalHarmonics`, `SeparableStructureError` | `separable_is_applicable` |
 | `tropoi.spatial.transforms.spherical_harmonics` | code | `LatLonSphericalHarmonics` | – |
@@ -41,7 +41,7 @@ flowchart LR
     p_tropoi_ospatial_oterrain["package spatial.terrain"]
     p_tropoi_ospatial_otransforms_ocuda["package spatial.transforms.cuda"]
     n_tropoi_ospatial_otransforms_ooptimized__geodesic__sh --> n_tropoi_ospatial_otransforms_ofast__geodesic__sh
-    p_tropoi_orepresentation_odiagnostics -->|2| n_tropoi_ospatial_otransforms_ohost__synthesis
+    p_tropoi_orepresentation_odiagnostics -->|3| n_tropoi_ospatial_otransforms_ohost__synthesis
     p_tropoi_orepresentation_ovisual -.->|1| n_tropoi_ospatial_otransforms_ofast__geodesic__sh
     p_tropoi_orepresentation_ovisual -->|4| n_tropoi_ospatial_otransforms_ohost__synthesis
     p_tropoi_orepresentation_ovisual -.->|1| n_tropoi_ospatial_otransforms_oseparable__gauss__sh

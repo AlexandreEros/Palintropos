@@ -42,6 +42,7 @@ class _Presentation:
     origin: str
     definition: str
     group: str = ""
+    signed: bool = False
 
 
 # Public archive IDs remain usable for requests. These describe the values a
@@ -51,6 +52,14 @@ _VIEWER_FIELDS = {
         "Vertical component of the curl of horizontal velocity, positive for local counterclockwise rotation viewed from above.", "Dynamics"),
     "delta": _Presentation("Horizontal divergence", "δ", "s⁻¹", "prognostic", "stored",
         "Horizontal divergence of velocity. Positive values indicate spreading flow.", "Dynamics"),
+    "sigma_dot": _Presentation("Material sigma velocity", "Dσ/Dt", "s⁻¹", "diagnostic", "derived",
+        "Parcel rate of change of σ at layer interfaces. Positive values point toward increasing σ. Both boundaries are impermeable.", "Velocity and wind", signed=True),
+    "surface_pressure_tendency": _Presentation("Surface-pressure tendency", "∂pₛ/∂t", "Pa s⁻¹", "diagnostic", "derived",
+        "Instantaneous local pressure tendency from column continuity. Positive values indicate increasing surface pressure.", "Surface", signed=True),
+    "mass_flux_divergence": _Presentation("Horizontal mass-flux divergence", "∇σ·(pₛV/g)", "kg m⁻² s⁻¹", "diagnostic", "derived",
+        "Horizontal divergence of mass transport per unit σ at native full levels. Positive values indicate net export from the layer.", "Dynamics", signed=True),
+    "cumulative_mass_flux_divergence": _Presentation("Cumulative horizontal mass-flux divergence", "∫ ∇σ·(pₛV/g) dσ", "kg m⁻² s⁻¹", "diagnostic", "derived",
+        "Horizontal mass-flux divergence weighted by layer thickness and summed downward from the top to each interface. The bottom value is the net export of the whole column.", "Dynamics", signed=True),
     "temperature": _Presentation("Air temperature", "T", "K", "prognostic", "stored",
         "Absolute air temperature on the selected atmospheric level or surface.", "Thermodynamics"),
     "pressure": _Presentation("Air pressure", "p", "Pa", "diagnostic", "derived",
@@ -116,6 +125,8 @@ def viewer_presentation(identifier: str, metadata: dict, *, recorded=False) -> d
         return dict(name=identifier, symbol="", units=metadata.get("units"), role="unspecified",
                     origin="stored", definition=metadata.get("meaning", ""), group="")
     result = asdict(entry)
+    if not result["signed"]:
+        del result["signed"]
     if identifier == "terrain" and "resources.terrain" in metadata.get("inputs", []):
         result["origin"] = "stored"
     if identifier == "ln_ps":
