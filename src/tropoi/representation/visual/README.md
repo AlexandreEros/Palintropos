@@ -219,6 +219,8 @@ increasing upward or downward. Changing it sends no request. Native levels are
 drawn as bands between the model's own σ interfaces (or the archived cell
 faces), whatever the scale.
 
+#### Circulation contours
+
 **Horizontal wind.** A longitude × latitude result can carry the horizontal
 wind v = r̂ × ∇ψ + ∇χ (`options.wind` in the selection; each quantity's
 `layers.wind` says whether it can, and why not). The wind is evaluated with
@@ -295,6 +297,30 @@ single-layer cores. The following are refused, with the reason:
 Evidence: [docs/validation/viewer3/wind-representations](../../../../docs/validation/viewer3/wind-representations/README.md).
 This restores the flat-map streamlines that the globe panel's map drew before
 the Explorer became the only flat plotting surface.
+
+**Meridional mass streamfunction.** The atmospheric quantity registry offers
+the same oriented contours on the latitude × σ interface field through
+`layers.contours`. This layer uses the scalar values already returned for the
+section. The contour checkbox, automatic or manual interval (kg s⁻¹), and line
+density redraw locally. The existing latitude and σ roles may be transposed,
+and the vertical display direction can be changed.
+
+The section streamfunction is the top-down integral of zonally averaged
+`[pₛ v]`. In increasing latitude φ and increasing σ, its northward mass flux
+density is +∂ψ/∂σ and its downward flux density is −∂ψ/∂φ by zonally
+integrated mass continuity. The tangent (∂ψ/∂σ, −∂ψ/∂φ) keeps larger ψ
+on its left in those coordinates. A section can have open contours, including
+where a snapshot has a nonzero whole-column meridional flux.
+
+Both layers pass their canonical axes and orientation to
+`streamfunctionContours` in `explorer.js`. It normalizes sample order,
+traces the shared marching squares in `wind.js`, and orients the paths before
+projecting them. Longitude seam joining and pole-row snapping apply to the
+horizontal geometry. Both geometries draw solid lines and place arrowheads
+along the projected polylines. The mass streamfunction carries mass transport
+units and its contour spacing has no horizontal wind speed scale.
+
+[Chrome evidence for both contour geometries](../../../../docs/validation/viewer3/streamfunction-contours/README.md).
 
 *Provisional decisions (adopted from the 2026-11-28 visualization assessment,
 to be confirmed at review):* D-9, one streamline definition per renderer:

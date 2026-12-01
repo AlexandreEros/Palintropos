@@ -129,8 +129,7 @@ const axisLabel = a => a.ticks === "time" ? a.label + " (days of 86 400 s)" :
   a.label + (a.units && !a.label.includes("(" + a.units) ? " (" + a.units + ")" : "") + (a.scale === "log" ? ", log" : "");
 
 /** The wind companions of a longitude × latitude result on a south → north, west → east
- * mesh: u, v without the closing meridian (the integrator's layout), ψ with it (so contours
- * close across the seam). Masked samples are NaN. */
+ * mesh without the closing meridian (the integrator's layout). Masked samples are NaN. */
 function windMesh(plot) {
   const lonOnX = plot.x.coordinate === "longitude";
   const lonAxis = lonOnX ? plot.x : plot.y, latAxis = lonOnX ? plot.y : plot.x;
@@ -139,18 +138,15 @@ function windMesh(plot) {
   const nlon = closing ? nlonAll - 1 : nlonAll;
   const up = latAxis.values.length < 2 || latAxis.values[1] > latAxis.values[0];
   const lat = up ? latAxis.values.slice() : latAxis.values.slice().reverse(), nlat = lat.length;
-  const grid = (component, n, Kind) => {
-    if (!component) return null;
-    const out = new Kind(nlat * n);
-    for (let j = 0; j < nlat; j++) for (let i = 0; i < n; i++) {
+  const grid = component => {
+    const out = new Float32Array(nlat * nlon);
+    for (let j = 0; j < nlat; j++) for (let i = 0; i < nlon; i++) {
       const jj = up ? j : nlat - 1 - j, value = lonOnX ? component[jj][i] : component[i][jj];
-      out[j * n + i] = value ?? NaN;
+      out[j * nlon + i] = value ?? NaN;
     }
     return out;
   };
-  return {lonOnX, lat, lon: lonAxis.values.slice(0, nlon), lonAll: lonAxis.values.slice(), nlon, nlonAll, closing,
-    u: grid(plot.wind.u, nlon, Float32Array), v: grid(plot.wind.v, nlon, Float32Array),
-    psi: grid(plot.wind.psi, nlonAll, Float64Array)};
+  return {lat, lon: lonAxis.values.slice(0, nlon), u: grid(plot.wind.u), v: grid(plot.wind.v)};
 }
 
 /** Streamlines of the full wind (u, v), [[lat, lon], …] per line: the globe's integrator
@@ -167,21 +163,44 @@ const lerp = (axis, f) => {
   return axis[i] + t * (axis[i + 1] - axis[i]);
 };
 
-/** ψ contours at every multiple of `interval` (m² s⁻¹): {interval, range, sets: [{level, lines:
- * [{closed, points: [[lat, lon], …]}]}]}, each line oriented downstream (larger ψ on its right).
- * `interval` null: the automatic step for about `count` intervals across the range of ψ shown.
- * An interval giving more than MAX_LEVELS levels is coarsened to the nice step that fits;
- * `requested` then keeps the interval asked for, so the key can say so. */
-export function psiContours(plot, interval = null, count = 20) {
-  const m = windMesh(plot), values = poleSnapped(m.psi, m.lat, m.nlonAll);
+const ROTATIONAL_CONTOURS = {x: "longitude", y: "latitude", high_side: "right", period: 360, snap_poles: true};
+
+/** Uniformly spaced contours in canonical coordinate order [y, x]. The geometry
+ * supplies the physical orientation on increasing axes, before any display transform. */
+export function streamfunctionContours(plot, values, geometry, interval = null, count = 20) {
+  const transpose = plot.x.coordinate !== geometry.x;
+  const ax = transpose ? plot.y : plot.x, ay = transpose ? plot.x : plot.y;
+  const x = ax.values, y = ay.values;
+  if (ax.coordinate !== geometry.x || ay.coordinate !== geometry.y || x.length < 2 || y.length < 2)
+    return {interval: null, requested: null, range: [], sets: []};
+  const flipX = x[1] < x[0], flipY = y[1] < y[0];
+  const xs = flipX ? x.slice().reverse() : x, ys = flipY ? y.slice().reverse() : y;
+  const nx = xs.length, ny = ys.length, period = geometry.period;
+  const closing = period && Math.abs(xs[nx - 1] - xs[0] - period) < 1e-9;
+  let grid = new Float64Array(nx * ny);
+  for (let j = 0; j < ny; j++) for (let i = 0; i < nx; i++) {
+    const ii = flipX ? nx - 1 - i : i, jj = flipY ? ny - 1 - j : j;
+    grid[j * nx + i] = (transpose ? values[ii][jj] : values[jj][ii]) ?? NaN;
+  }
+  if (geometry.snap_poles) grid = poleSnapped(grid, ys, nx);
   let lo = Infinity, hi = -Infinity;
-  for (const v of values) if (Number.isFinite(v)) { lo = Math.min(lo, v); hi = Math.max(hi, v); }
+  for (const v of grid) if (Number.isFinite(v)) { lo = Math.min(lo, v); hi = Math.max(hi, v); }
+  if (!(hi > lo)) return {interval: null, requested: null, range: [lo, hi], sets: []};
   let step = interval > 0 ? interval : niceStep((hi - lo) / Math.min(count, MAX_LEVELS));
   const requested = step;
   while (step && Math.floor(hi / step) - Math.ceil(lo / step) + 1 > MAX_LEVELS) step = niceStep(Math.max(step * 1.01, (hi - lo) / MAX_LEVELS));
-  const sets = step ? isolines(values, m.nlonAll, m.lat.length, contourLevels(lo, hi, step), m.closing) : [];
-  return {interval: step, requested: requested !== step ? requested : null, range: [lo, hi], sets: sets.map(({level, lines}) => ({level, lines: lines.map(({points, closed}) =>
-    ({closed, points: points.map(([x, y]) => [lerp(m.lat, y), lerp(m.lonAll, x)])}))}))};
+  const sets = step ? isolines(grid, nx, ny, contourLevels(lo, hi, step), closing) : [];
+  return {interval: step, requested: requested !== step ? requested : null, range: [lo, hi], sets: sets.map(({level, lines}) => ({
+    level, lines: lines.map(({points, closed}) => {
+      const coordinates = points.map(([i, j]) => [lerp(ys, j), lerp(xs, i)]);
+      if (geometry.high_side === "left") coordinates.reverse();
+      return {closed, points: coordinates};
+    })}))};
+}
+
+/** Horizontal rotational ψ from the wind companions. */
+export function psiContours(plot, interval = null, count = 20) {
+  return streamfunctionContours(plot, plot.wind.psi, ROTATIONAL_CONTOURS, interval, count);
 }
 
 /** Which line representation a result draws: {mode: "psi" | "streamlines" | null, why}. */
@@ -212,24 +231,42 @@ const sci = v => {
 const RAMP = [[253, 219, 160], [244, 148, 78], [206, 70, 46], [128, 24, 42]];
 const ARROW_SPACING = 120;
 
+function addContours(plan, contours, units, text) {
+  const {interval, requested, range, sets} = contours;
+  Object.assign(plan, {interval, requested, range, levels: sets.length});
+  for (const set of sets) for (const {points, closed} of set.lines) {
+    plan.lines.push(points);
+    if (closed) plan.closed++;
+  }
+  plan.key.push({glyph: "line", text: interval ?
+    `ψ contours every ${sci(interval)} ${units}: ${text}` : `ψ contours: ${text} · no contour lines`});
+  if (requested) plan.key.push({warn: true, text: `The interval ${sci(requested)} ${units} would trace more than ` +
+    `${MAX_LEVELS} contours across this range of ψ; drawn every ${sci(interval)} ${units} instead`});
+}
+
+function streamfunctionPlan(plot) {
+  const {geometry, settings} = plot.contours;
+  const plan = {mode: "psi", geometry, key: [], lines: [], closed: 0};
+  const contours = streamfunctionContours(plot, plot.values, geometry, settings.interval, Math.round(20 * settings.density));
+  addContours(plan, contours, geometry.units, geometry.description);
+  return plan;
+}
+
 /** Everything the wind layer draws, in geographic coordinates, and its key text (no pixels). */
 export function windPlan(plot) {
   const wind = plot.wind, s = wind.settings, ke = wind.info?.kinetic_energy || {};
   const share = ke.divergent_share, mean = wind.timeMean ? "time-mean " : "";
   const known = share !== null && share !== undefined;
-  const plan = {...resolveWind(wind), key: [], lines: [], closed: 0};
+  const plan = {...resolveWind(wind), geometry: ROTATIONAL_CONTOURS, key: [], lines: [], closed: 0};
   if (plan.mode === "psi") {
     const c = psiContours(plot, s.interval, Math.round(20 * s.density));
-    plan.interval = c.interval; plan.requested = c.requested; plan.range = c.range; plan.levels = c.sets.length;
-    for (const set of c.sets) for (const line of set.lines) { plan.lines.push(line.points); if (line.closed) plan.closed++; }
     const speed = niceSpeed(ke.rotational_max_speed), apart = c.interval / (speed * wind.info.psi.radius_m) / DEG;
     plan.apart = apart; plan.referenceSpeed = speed;
-    plan.key.push({glyph: "line", text: `ψ contours every ${sci(c.interval)} m² s⁻¹: ` + (ke.non_divergent ?
-      `streamlines of the ${mean}wind (non-divergent flow: exact)` : `streamlines of the ${mean}rotational wind only`) +
+    const circulation = ke.non_divergent ?
+      `streamlines of the ${mean}wind (non-divergent flow: exact)` : `streamlines of the ${mean}rotational wind only`;
+    addContours(plan, c, "m² s⁻¹", circulation + (c.interval ?
       ` · closer = faster: ${numberText(Number(apart.toPrecision(2)))}° apart at ${numberText(speed)} m s⁻¹ (max ` +
-      `${numberText(Number(ke.rotational_max_speed.toPrecision(3)))})`});
-    if (c.requested) plan.key.push({warn: true, text: `The interval ${sci(c.requested)} m² s⁻¹ would trace more than ` +
-      `${MAX_LEVELS} contours across this range of ψ; drawn every ${sci(c.interval)} m² s⁻¹ instead`});
+      `${numberText(Number(ke.rotational_max_speed.toPrecision(3)))})` : ""));
     if (!ke.non_divergent && known) {
       const over = share > s.limit / 100;
       plan.key.push({warn: over, text: over ? `Rotational part only: the divergent wind carries ${percent(share)} % of the ` +
@@ -286,30 +323,33 @@ export function quiverDirection(p, lonPx, latPx, lonOnX) {
   return [dx / norm, dy / norm];
 }
 
-/** Draw a wind plan on a field box; returns counts and the quiver's pixel scale. */
-function drawWind(ctx, plot, plan, box, X, Y) {
-  const s = plot.wind.settings, lonOnX = plot.x.coordinate === "longitude";
-  const pixel = (lat, lon) => {
-    const east = ((lon % 360) + 360) % 360;
-    return lonOnX ? [X(unit(plot.x, east)), Y(unit(plot.y, lat)), east] : [X(unit(plot.x, lat)), Y(unit(plot.y, east)), east];
+/** Project both contour geometries through the displayed field axes. */
+function drawCirculation(ctx, plot, plan, box, X, Y) {
+  const {geometry} = plan, period = geometry.period, xFirst = plot.x.coordinate === geometry.x;
+  const pixel = (y, x) => {
+    const canonicalX = period ? ((x % period) + period) % period : x;
+    return [X(unit(plot.x, xFirst ? canonicalX : y)), Y(unit(plot.y, xFirst ? y : canonicalX)), canonicalX];
   };
-  const jump = Math.max(box.w, box.h) / 2, out = {mode: plan.mode, lines: plan.lines.length, closed: plan.closed,
+  const jump = period ? Math.max(box.w, box.h) / 2 : Infinity;
+  const out = {mode: plan.mode, lines: plan.lines.length, closed: plan.closed,
     interval: plan.interval, requested: plan.requested ?? null, arrows: 0, quiver: 0};
   ctx.save(); ctx.beginPath(); ctx.rect(box.x, box.y, box.w, box.h); ctx.clip();
   const heads = [];
   for (const line of plan.lines) {
-    const pts = line.map(([lat, lon]) => pixel(lat, lon));
+    const pts = line.map(([y, x]) => pixel(y, x));
     stroke(ctx, () => {
       ctx.beginPath();
-      pts.forEach(([x, y, east], k) => {
-        if (k === 0 || Math.abs(east - pts[k - 1][2]) > 180) ctx.moveTo(x, y); else ctx.lineTo(x, y);
+      pts.forEach(([x, y, canonicalX], k) => {
+        if (k === 0 || (period && Math.abs(canonicalX - pts[k - 1][2]) > period / 2)) ctx.moveTo(x, y);
+        else ctx.lineTo(x, y);
       });
     }, 1.15);
-    heads.push(...arrowStations(pts.map(([x, y]) => [x, y]), plan.mode === "psi" ? 1.25 * ARROW_SPACING : ARROW_SPACING, jump));
+    heads.push(...arrowStations(pts, plan.mode === "psi" ? 1.25 * ARROW_SPACING : ARROW_SPACING, jump));
   }
   for (const [x, y, dx, dy] of heads) arrowHead(ctx, x, y, dx, dy, plan.mode === "psi" ? 8 : 7);
   out.arrows = heads.length;
   if (plan.quiver) {
+    const s = plot.wind.settings, lonOnX = xFirst;
     // Pixels per degree of longitude and of latitude, with their signs on screen.
     const lonPx = lonOnX ? X(1) - X(0) : Y(1) - Y(0), latPx = lonOnX ? Y(1) - Y(0) : X(1) - X(0);
     const room = s.spacing * Math.min(Math.abs(lonPx), Math.abs(latPx));
@@ -350,7 +390,7 @@ export function quiverReference(vmax, pixelsPerMs) {
 
 /** Wrapped key rows: [{glyph, warn, lines}] and their height. A row whose text depends on the
  * drawn scale (`retext`) reserves one extra line, since its final text is wrapped again. */
-function windKeyLayout(ctx, plan, width) {
+function circulationKeyLayout(ctx, plan, width) {
   const rows = plan.key.map(row => {
     ctx.font = (row.warn ? "600 " : "") + "11px system-ui";
     return {...row, width: width - (row.glyph ? 76 : 0), lines: wrapped(ctx, row.text, width - (row.glyph ? 76 : 0))};
@@ -358,7 +398,7 @@ function windKeyLayout(ctx, plan, width) {
   return {rows, height: rows.reduce((h, r) => h + 15 * (r.lines.length + (r.retext ? 1 : 0)) + 5, 0)};
 }
 
-function drawWindKey(ctx, layout, drawn, box, top) {
+function drawCirculationKey(ctx, layout, drawn, box, top) {
   let y = top;
   for (const row of layout.rows) {
     const x = box.x;
@@ -392,8 +432,8 @@ export function drawField(canvas, plot, width, ratio) {
   const all = plot.surface ? Float32Array.from([...flat, ...plot.surface]) : flat;
   const scale = fieldScale({values: all}, {scale: plot.diverging ? "diverging" : "sequential", range: plot.range});
   const plotHeight = Math.round(Math.min(440, Math.max(220, width * 0.42)));
-  const windPlanned = plot.wind ? windPlan(plot) : null;
-  const keyLayout = windPlanned ? windKeyLayout(ctx, windPlanned, width - 74 - 24) : null;
+  const circulation = plot.contours ? streamfunctionPlan(plot) : plot.wind ? windPlan(plot) : null;
+  const keyLayout = circulation ? circulationKeyLayout(ctx, circulation, width - 74 - 24) : null;
   const height = headerHeight(ctx, plot.title, width) + plotHeight + strip + 132 + (keyLayout ? keyLayout.height : 0);
   canvas.width = Math.round(width * ratio); canvas.height = Math.round(height * ratio);
   ctx.setTransform(ratio, 0, 0, ratio, 0, 0);
@@ -433,7 +473,7 @@ export function drawField(canvas, plot, width, ratio) {
     ctx.fillStyle = INK; ctx.font = "10px system-ui"; ctx.textAlign = side === "top" ? "right" : "center";
     ctx.fillText("skin", side === "top" ? box.x - 6 : side === "left" ? box.x - strip / 2 : box.x + box.w + strip / 2, box.y - 5);
   }
-  const winds = windPlanned ? drawWind(ctx, plot, windPlanned, box, X, Y) : null;
+  const drawn = circulation ? drawCirculation(ctx, plot, circulation, box, X, Y) : null;
   ctx.strokeStyle = GRID; ctx.lineWidth = 1; ctx.font = "11px system-ui"; ctx.fillStyle = INK; ctx.beginPath();
   const yt = tickSet(ay, y0, y1), xt = tickSet(ax, x0, x1);
   for (const t of yt.ticks) {
@@ -466,8 +506,9 @@ export function drawField(canvas, plot, width, ratio) {
   }
   ctx.strokeStyle = INK; ctx.lineWidth = 1; ctx.strokeRect(box.x, box.y, box.w, box.h);
   colorbar(ctx, scale, {...box, y: box.y}, plot.range ? plot.label + " · fixed colour range; values beyond it take the end colours" : plot.label);
-  if (keyLayout) drawWindKey(ctx, keyLayout, winds, box, box.y + box.h + 84);
-  return {kind: "field", box, width, height, xe, ye, X, Y, x0, x1, y0, y1, rows, cols, up, strip, side, range: scale.range, winds};
+  if (keyLayout) drawCirculationKey(ctx, keyLayout, drawn, box, box.y + box.h + 84);
+  return {kind: "field", box, width, height, xe, ye, X, Y, x0, x1, y0, y1, rows, cols, up, strip, side, range: scale.range,
+    winds: plot.wind ? drawn : null, contours: plot.contours ? drawn : null};
 }
 
 /** A line: values against one coordinate, horizontal (time) or vertical (profile). */
@@ -619,7 +660,9 @@ export class Explorer {
     // Typed numbers (limit, interval, spacing) apply when committed, not at each keystroke: a
     // half-typed interval such as "1" would otherwise be traced at once.
     for (const id of ["wind-lines", "wind-limit", "wind-interval", "wind-density", "wind-arrows", "wind-spacing", "wind-length", "wind-colour"]) c[id].onchange = () => this.windChanged();
-    for (const id of ["wind-density"]) c[id].oninput = () => this.windChanged();
+    c["wind-density"].oninput = () => this.windChanged();
+    for (const id of ["contours-enabled", "contours-interval", "contours-density"]) c[id].onchange = () => this.draw();
+    c["contours-density"].oninput = () => this.draw();
     c["range-mode"].onchange = () => {
       if (c["range-mode"].value === "fixed" && this.layout?.range) {
         if (c["range-min"].value === "") c["range-min"].value = String(Number(this.layout.range[0].toPrecision(6)));
@@ -910,6 +953,10 @@ export class Explorer {
     const fixedHorizontal = ["longitude", "latitude"].some(n => roles[n] === "fixed");
     c["snap-wrap"].hidden = !(fixedHorizontal && this.links.manifest.geometry?.grid === "latlon" &&
       this.explorer.horizontal?.kind === "spectral");
+    const contour = this.quantity.layers?.contours;
+    c["contours-fieldset"].hidden = !contour;
+    c["wind-fieldset"].hidden = Boolean(contour);
+    c["contours-units"].textContent = contour?.units || "";
     const reason = this.windUnavailable();
     for (const id of ["wind-lines", "wind-limit", "wind-interval", "wind-density", "wind-arrows", "wind-spacing", "wind-length", "wind-colour"]) c[id].disabled = Boolean(reason);
     c["wind-fieldset"].title = reason || this.quantity.layers.wind.definition;
@@ -917,12 +964,16 @@ export class Explorer {
     c["wind-reason"].hidden = !reason;
   }
 
+  contourSettings(prefix) {
+    const interval = this.c[prefix + "-interval"].valueAsNumber;
+    return {interval: interval > 0 ? interval : null, density: this.c[prefix + "-density"].valueAsNumber};
+  }
+
   /** The wind layer's display settings (no request depends on them). */
   windSettings() {
     const c = this.c, number = (el, fallback) => Number.isFinite(el.valueAsNumber) ? el.valueAsNumber : fallback;
     return {lines: c["wind-lines"].value, limit: Math.max(0, number(c["wind-limit"], 1)),
-      interval: c["wind-interval"].valueAsNumber > 0 ? c["wind-interval"].valueAsNumber : null,
-      density: number(c["wind-density"], 1), arrows: c["wind-arrows"].checked,
+      ...this.contourSettings("wind"), arrows: c["wind-arrows"].checked,
       spacing: Math.min(45, Math.max(2, number(c["wind-spacing"], 10))), length: c["wind-length"].value,
       colour: c["wind-colour"].checked};
   }
@@ -1389,8 +1440,11 @@ export class Explorer {
     const w = d.companions?.wind_u && d.companions?.wind_v && this.windWanted();
     const wind = w ? {u: d.companions.wind_u.values, v: d.companions.wind_v.values, psi: d.companions.psi?.values,
       info: d.wind, timeMean: d.roles.time === "reduce", settings: this.windSettings()} : null;
+    const geometry = this.quantity.layers?.contours;
+    const contours = geometry && this.c["contours-enabled"].checked ?
+      {geometry, settings: this.contourSettings("contours")} : null;
     return {kind: "field", x: this.displayAxis(d.x), y: this.displayAxis(d.y), values: d.values, surface: d.surface,
-      title, label, diverging, cursor: at(d.x), cursorY: at(d.y), range: this.fixedRange(), wind,
+      title, label, diverging, cursor: at(d.x), cursorY: at(d.y), range: this.fixedRange(), wind, contours,
       selected: d.y.coordinate === "vertical" && d.y.representation === "sigma" && atmosphere ? this.selectedLevel() : null};
   }
 

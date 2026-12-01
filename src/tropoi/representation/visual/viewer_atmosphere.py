@@ -189,7 +189,12 @@ def describe(manifest) -> dict:
         only_mean = "ψ is defined from the longitude mean [pₛ v]"
         quantities["mass_streamfunction"] = dict(
             presentation=PSI, sources=["v", "ln_ps"], horizontal="global", time_axis="snapshots",
-            layers=dict(wind=dict(available=False, reason="ψ is a latitude × σ field")),
+            layers=dict(
+                wind=dict(available=False, reason="ψ is a latitude × σ field"),
+                # Top-down integration gives northward flux +∂σψ and downward
+                # flux −∂φψ (continuity), so high ψ lies on the left in (φ, σ).
+                contours=dict(x="latitude", y="vertical", high_side="left", units=PSI["units"],
+                              description="meridional overturning, arrows along the mass circulation")),
             evaluation="native Gaussian grid; [pₛ v] formed per state before the longitude mean",
             vertical=dict(domain="atmosphere", representations={"sigma": REPRESENTATIONS["sigma"]},
                           levels=[dict(index=k, label=f"interface {k} · σ = {float(s):.6g}", sigma=float(s))

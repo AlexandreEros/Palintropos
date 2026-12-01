@@ -373,6 +373,14 @@ the completion status, and `--overwrite` sweeps it. Runs committed on
 purpose live in `docs/runs/<run-id>/` with a `SHA256SUMS` receipt that
 covers the evidence only, never `assets/` ([docs/runs/README.md](runs/README.md)).
 
+The archive Explorer draws circulation from scalar streamfunctions using one
+oriented contour pipeline. For horizontal circulation it uses the streamfunction
+computed by applying the inverse Laplacian to relative vorticity. For meridional
+overturning it uses the mass streamfunction evaluated on latitude and σ
+interfaces. Canonical axes and the diagnostic's sign convention orient the
+paths before the display transform positions the arrowheads.
+[Explorer circulation rendering](../src/tropoi/representation/visual/README.md#circulation-contours).
+
 Physical snapshot frames use backend-neutral panel-group metadata to display
 `Prognostic state` and `Diagnostic fields` headings with a subtle separator;
 the renderer knows only group geometry and styling. BVE places relative

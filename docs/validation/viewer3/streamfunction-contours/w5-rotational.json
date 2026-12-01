@@ -1,0 +1,42 @@
+{
+  "quantity": "free_surface_height",
+  "title": [
+    "20260730T011700Z_williamson5_rot23p93h_r4_l63_dt120h_45406d82_668e6c9a · Longitude × latitude · time fixed",
+    "20260730T011700Z_williamson5_rot23p93h_r4_l63_dt120h_45406d82_668e6c9a",
+    "Day 15 · 1296000 s · one saved sample",
+    "latitude exact band-limited synthesis on the 2° display mesh; longitude exact band-limited synthesis on the 2° display mesh"
+  ],
+  "axes": {
+    "x": "longitude",
+    "y": "latitude"
+  },
+  "coordinates": {
+    "latitude": {
+      "role": "y",
+      "sampling": "exact band-limited synthesis on the 2° display mesh"
+    },
+    "longitude": {
+      "role": "x",
+      "sampling": "exact band-limited synthesis on the 2° display mesh"
+    },
+    "vertical": {
+      "role": "none"
+    },
+    "time": {
+      "role": "fixed",
+      "axis": "snapshots",
+      "index": 3,
+      "seconds": 1296000
+    }
+  },
+  "drawn": {
+    "mode": "psi",
+    "lines": 11,
+    "closed": 11,
+    "interval": 20000000,
+    "requested": null,
+    "arrows": 56,
+    "quiver": 0
+  },
+  "browser": "Chrome/158.0.8127.38"
+}

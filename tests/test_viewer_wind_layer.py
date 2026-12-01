@@ -52,8 +52,13 @@ def test_capability_is_described_per_quantity(hs):
     assert quantities["temperature"]["layers"]["wind"]["styles"] == ["psi_contours", "streamlines", "quiver"]
     assert quantities["temperature"]["layers"]["wind"]["psi_surfaces"] == ["native", "sigma"]
     assert "not trajectories" in quantities["temperature"]["layers"]["wind"]["definition"]
-    psi = quantities["mass_streamfunction"]["layers"]["wind"]
+    mass_layers = quantities["mass_streamfunction"]["layers"]
+    psi = mass_layers["wind"]
     assert psi["available"] is False and "latitude × σ" in psi["reason"]
+    contours = mass_layers["contours"]
+    assert (contours["x"], contours["y"], contours["high_side"]) == ("latitude", "vertical", "left")
+    assert contours["units"] == "kg s⁻¹"
+    assert "period" not in contours
     surface = quantities["ln_ps"]["layers"]["wind"]
     assert surface["available"] is False and "no vertical level" in surface["reason"]
 
