@@ -1308,7 +1308,7 @@
     "package": "tropoi",
     "src": "src",
     "working_tree": {
-      "base_commit": "55e1f1ed04864edbd2048ed92a52506217724aed",
+      "base_commit": "65eeb3e8a8bb2641657b83bd078715bc386ba9c9",
       "generator": {
         "changes": [],
         "files": {
@@ -1338,13 +1338,7 @@
         "status": "clean"
       },
       "source": {
-        "changes": [
-          " M src/tropoi/representation/visual/README.md",
-          " M src/tropoi/representation/visual/viewer_assets/explorer.js",
-          " M src/tropoi/representation/visual/viewer_assets/index.html",
-          " M src/tropoi/representation/visual/viewer_assets/wind.js",
-          " M src/tropoi/representation/visual/viewer_atmosphere.py"
-        ],
+        "changes": [],
         "files": {
           "src/tropoi/__init__.py": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
           "src/tropoi/cli/__init__.py": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
@@ -1554,7 +1548,7 @@
           "src/tropoi/temporal/tendencies/shallow_water.py": "7ae521f2378824e89f88bc467fc99321d1ef4224b037c865137e076a601da3c8"
         },
         "sha256": "153a4c1688df7b3657945c4adeb904964b3ff91747a7c79ebb88c7d315e502c4",
-        "status": "dirty"
+        "status": "clean"
       }
     }
   },
@@ -1563,7 +1557,7 @@
     "grimp": "3.17",
     "name": "tools.architecture",
     "networkx": "3.7",
-    "python": "3.13",
+    "python": "3.12",
     "version": "2.3.0"
   }
 }
