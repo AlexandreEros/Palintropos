@@ -55,6 +55,11 @@
             <p class="hint">ψ contours are drawn at a uniform interval, so their spacing Δn ≈ Δψ/|v_rot|: closer lines
               mean faster rotational flow. Streamlines follow the full wind. Display settings send no request.</p>
           </fieldset>
+          <fieldset data-e="contours-fieldset" hidden><legend>Streamfunction contours</legend>
+            <label class="check"><input data-e="contours-enabled" type="checkbox"> Show contours with direction arrows</label>
+            <label>ψ interval (<span data-e="contours-units"></span>)<input data-e="contours-interval" type="number" min="0" step="any" placeholder="automatic"></label>
+            <label>Line density<input data-e="contours-density" type="range" min="0.5" max="3" step="0.25" value="1"></label>
+          </fieldset>
           <fieldset data-e="range-fieldset"><legend>Colours</legend>
             <label>Colour range<select data-e="range-mode">
               <option value="auto">Automatic (all plotted values)</option>

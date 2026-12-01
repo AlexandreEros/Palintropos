@@ -1,0 +1,47 @@
+{
+  "quantity": "mass_streamfunction",
+  "title": [
+    "hs-T42L20-prod-002 · Latitude × vertical · longitude mean · time fixed",
+    "hs-T42L20-prod-002 · config d1fa645db120",
+    "longitude mean (128 equally spaced native longitudes) · Day 1200 · 103680000 s · one saved sample",
+    "latitude native Gaussian grid nodes: 64 Gauss–Legendre nodes; longitude plain mean over the equally spaced longitudes of the native Gaussian grid"
+  ],
+  "axes": {
+    "x": "latitude",
+    "y": "vertical"
+  },
+  "coordinates": {
+    "latitude": {
+      "role": "x",
+      "sampling": "native Gaussian grid nodes: 64 Gauss–Legendre nodes"
+    },
+    "longitude": {
+      "role": "reduce",
+      "op": "mean",
+      "rule": "plain mean over the equally spaced longitudes of the native Gaussian grid",
+      "nodes": "128 equally spaced native longitudes",
+      "domain": "the full circle"
+    },
+    "vertical": {
+      "role": "y",
+      "representation": "sigma",
+      "sampling": "layer interfaces"
+    },
+    "time": {
+      "role": "fixed",
+      "axis": "snapshots",
+      "index": 119,
+      "seconds": 103680000
+    }
+  },
+  "drawn": {
+    "mode": "psi",
+    "lines": 49,
+    "closed": 43,
+    "interval": 10000000000,
+    "requested": null,
+    "arrows": 151,
+    "quiver": 0
+  },
+  "browser": "Chrome/158.0.8127.38"
+}

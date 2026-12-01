@@ -42,14 +42,14 @@ export function contourLevels(lo, hi, interval, max = MAX_LEVELS) {
 }
 
 // Oriented marching squares. Cell corners a=(i,j), b=(i+1,j), c=(i+1,j+1), d=(i,j+1)
-// with i eastward and j northward; edges 0 (a–b), 1 (b–c), 2 (c–d), 3 (d–a). Each
+// with i and j increasing along the two grid coordinates; edges 0 (a–b), 1 (b–c), 2 (c–d), 3 (d–a). Each
 // segment [from, to] keeps the corners at or above the level on its right.
 const SEGMENTS = {1: [[3, 0]], 2: [[0, 1]], 3: [[3, 1]], 4: [[1, 2]], 6: [[0, 2]], 7: [[3, 2]], 8: [[2, 3]],
   9: [[2, 0]], 11: [[2, 1]], 12: [[1, 3]], 13: [[1, 0]], 14: [[0, 3]]};
 // Saddles: the cell-centre mean decides whether the high corners connect.
 const SADDLE = {5: {high: [[1, 0], [3, 2]], low: [[3, 0], [1, 2]]}, 10: {high: [[0, 3], [2, 1]], low: [[0, 1], [2, 3]]}};
 
-/** Isolines of `values` (rows south → north, columns west → east; NaN = masked) at `levels`.
+/** Isolines of `values` (rows and columns in increasing coordinate order; NaN = masked) at `levels`.
  * Positions are fractional indices [x, y]. `periodic`: the last column repeats the
  * first (the closing meridian), so a line leaving the east edge continues at the west
  * edge and a loop around the planet closes. Returns, per level, polylines
