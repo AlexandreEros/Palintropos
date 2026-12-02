@@ -9,6 +9,7 @@
 // Python path. The per-point values can then be summed by the reference
 // reduction (bitwise mode) or by sum_points below (fused mode).
 #include "radiation_column.h"
+#include "pt/numerics/summation.h"
 
 namespace ptr = pt::radiation;
 
@@ -20,6 +21,42 @@ struct ChunkLayout {
         return (long long)start * (K + 1) * ncol + ((long long)i * ncol + j) * width + (p - start);
     }
 };
+
+// Fused layout: the points of a column are taken in blocks of `chunk`; each
+// block is a segment of `seg` consecutive lanes of a warp (seg a power of two
+// <= 32, >= the block's width), one lane per point. At every interface the
+// lanes add their values in the adjacent pairwise tree of
+// pt::blocked_pairwise_sum (warp shuffles), and lane 0 writes the block sum
+// to block_out (n_blocks, K + 1, ncol). Lanes past the last point compute a
+// duplicate of a valid point and are left out of every addition.
+struct BlockLane {
+    int j, b, lane, width, seg, p;
+    bool active;
+};
+
+__device__ __forceinline__ BlockLane block_lane(long long t, int n_points, int chunk, int seg) {
+    const int n_blocks = (n_points + chunk - 1) / chunk;
+    BlockLane L;
+    L.lane = (int)(t % seg);
+    const long long jb = t / seg;
+    L.b = (int)(jb % n_blocks);
+    L.j = (int)(jb / n_blocks);
+    const int start = L.b * chunk;
+    L.width = (n_points - start) < chunk ? (n_points - start) : chunk;
+    L.active = L.lane < L.width;
+    L.p = start + (L.active ? L.lane : L.width - 1);
+    return L;
+}
+
+// The adjacent pairwise tree over the `width` lanes of a `seg`-lane segment;
+// the full sum is returned on lane 0. Every lane of the warp must call it.
+__device__ __forceinline__ double block_tree(double v, const BlockLane& L) {
+    for (int off = 1; off < L.seg; off *= 2) {
+        const double other = __shfl_down_sync(0xffffffffu, v, off, L.seg);
+        if ((L.lane % (2 * off)) == 0 && L.lane + off < L.width) v = (pt::real(v) + pt::real(other)).v;
+    }
+    return v;
+}
 
 // Host-assembled description of a k-table set: meta = [n_tables, then per
 // table n_p, n_t, offset of ln p, offset of T, offset of ln k] into `tables`.
@@ -106,6 +143,89 @@ __device__ __forceinline__ void stellar_kernel(PT_RAD_COMMON, const double *toa,
     if (p == 0 && out) atomicAdd(outside_count, out);
 }
 
+
+// Fused kernels: the same per-point computation, summed in blocks in the
+// kernel. The grid covers ncol * n_blocks * seg threads (a multiple of 32 is
+// not required: the grid is rounded up and the excess threads take part in
+// the shuffles of their warp with a duplicate point).
+template <int CAP>
+__device__ __forceinline__ void thermal_fused(PT_RAD_COMMON, const int source,
+                                              const int planck_tabulated,
+                                              const double *planck_table, const int closed,
+                                              const double *surface_temperature,
+                                              const double *absorbed_bottom,
+                                              const double *share_total, const int seg) {
+    const long long t = (long long)blockIdx.x * blockDim.x + threadIdx.x;
+    const int n_blocks = (n_points + chunk - 1) / chunk;
+    const bool in_grid = t < (long long)ncol * n_blocks * seg;
+    BlockLane L = block_lane(in_grid ? t : 0, n_points, chunk, seg);
+    L.seg = seg;
+    const ptr::ColumnState c{K, ncol, p_int, temperature};
+    ptr::OpticsInput o;
+    load_optics(o, optics_kind, meta, tables, q, gravity, tau_in, ssa_in, asym_in, n_points);
+    const ptr::PlanckInput pl{planck_tabulated,
+                              ptr::PlanckTableView{n_points, sc[4], sc[5], sc[6], planck_table},
+                              sc[6]};
+    const ptr::ThermalBoundary bd{closed, sc[7], sc[8], surface_temperature, absorbed_bottom,
+                                  share_total};
+    const ptr::TwoStreamConstants tc{sc[0], sc[1], sc[2], sc[3]};
+    const long long plane = (long long)(K + 1) * ncol;
+    const int out = ptr::thermal_point<CAP>(
+        c, o, pl, bd, tc, source, L.j, L.p, [&](int i, pt::real up, pt::real down, pt::real) {
+            const double su = block_tree(up.v, L), sd = block_tree(down.v, L);
+            if (in_grid && L.lane == 0) {
+                const long long idx = (long long)L.b * plane + (long long)i * ncol + L.j;
+                up_out[idx] = su;
+                dn_out[idx] = sd;
+            }
+        });
+    if (in_grid && L.active && L.p == 0 && out) atomicAdd(outside_count, out);
+}
+
+template <int CAP>
+__device__ __forceinline__ void stellar_fused(PT_RAD_COMMON, const double *toa,
+                                              const double *mu0, const double *weights,
+                                              const double *albedo_col, const int closure,
+                                              const int scale, const int diffuse,
+                                              const int seg) {
+    const long long t = (long long)blockIdx.x * blockDim.x + threadIdx.x;
+    const int n_blocks = (n_points + chunk - 1) / chunk;
+    const bool in_grid = t < (long long)ncol * n_blocks * seg;
+    BlockLane L = block_lane(in_grid ? t : 0, n_points, chunk, seg);
+    L.seg = seg;
+    const ptr::ColumnState c{K, ncol, p_int, temperature};
+    ptr::OpticsInput o;
+    load_optics(o, optics_kind, meta, tables, q, gravity, tau_in, ssa_in, asym_in, n_points);
+    const ptr::StellarInput s{toa, mu0, weights, sc[9], albedo_col, closure, scale, diffuse};
+    const ptr::TwoStreamConstants tc{sc[0], sc[1], sc[2], sc[3]};
+    const long long plane = (long long)(K + 1) * ncol;
+    const int out = ptr::stellar_point<CAP>(
+        c, o, s, tc, L.j, L.p, [&](int i, pt::real up, pt::real down, pt::real dir) {
+            const double su = block_tree(up.v, L), sd = block_tree(down.v, L),
+                         sr = block_tree(dir.v, L);
+            if (in_grid && L.lane == 0) {
+                const long long idx = (long long)L.b * plane + (long long)i * ncol + L.j;
+                up_out[idx] = su;
+                dn_out[idx] = sd;
+                dir_out[idx] = sr;
+            }
+        });
+    if (in_grid && L.active && L.p == 0 && out) atomicAdd(outside_count, out);
+}
+
+// Sum of the block sums in block order from 0.0 (the running sum of
+// pt::blocked_pairwise_sum): in (n_arrays, n_blocks, K + 1, ncol), out
+// (n_arrays, K + 1, ncol). One launch per stream.
+extern "C" __global__ void pt_rad_sum_blocks(const long long plane, const int n_blocks,
+                                             const int n_arrays, const double *in, double *out) {
+    const long long t = (long long)blockIdx.x * blockDim.x + threadIdx.x;
+    if (t >= plane * n_arrays) return;
+    const long long a = t / plane, e = t % plane;
+    pt::real acc(0.0);
+    for (int b = 0; b < n_blocks; ++b) acc = acc + pt::real(in[(a * n_blocks + b) * plane + e]);
+    out[t] = acc.v;
+}
+
 #define PT_THERMAL_PARAMS                                                                 \
     PT_RAD_COMMON, const int source, const int planck_tabulated, const double *planck_table, \
         const int closed, const double *surface_temperature, const double *absorbed_bottom,  \
@@ -122,16 +242,16 @@ __device__ __forceinline__ void stellar_kernel(PT_RAD_COMMON, const double *toa,
 #define PT_STELLAR_ARGS                                                                   \
     PT_COMMON_ARGS, toa, mu0, weights, albedo_col, closure, scale, diffuse
 
-// Fused-mode spectral sum: out[i, j] = sum over points, sequentially in point
-// order, of the per-point values (one thread per interface and column). This
-// is NOT the reference's reduction order (see the study's README).
+// Native spectral sum: out[i, j] = the k-term quadrature sum of the
+// per-point values in the canonical order pt::blocked_pairwise_sum (blocks of
+// `chunk`), one thread per interface and column.
 extern "C" __global__ void pt_rad_sum_points(const int K, const int ncol, const int n_points,
                                              const int chunk, const double *a, double *out) {
     const long long t = (long long)blockIdx.x * blockDim.x + threadIdx.x;
     if (t >= (long long)(K + 1) * ncol) return;
     const int i = (int)(t / ncol), j = (int)(t % ncol);
     const ChunkLayout L{K, ncol, n_points, chunk};
-    double s = 0.0;
-    for (int p = 0; p < n_points; ++p) s = s + a[L.index(i, j, p)];
-    out[t] = s;
+    out[t] = pt::blocked_pairwise_sum<64>(n_points, chunk, [&](int p) {
+                 return pt::real(a[L.index(i, j, p)]);
+             }).v;
 }

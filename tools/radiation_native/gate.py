@@ -2,7 +2,7 @@
 captured inputs (``capture_inputs.py``), on one device, in one process.
 
     PYTHONPATH=src:tools/radiation_native python tools/radiation_native/gate.py \
-        CAPTURE.npz [--source linear|layer-linear|isothermal] [--mode bitwise|fused] [--json OUT]
+        CAPTURE.npz [--source linear|layer-linear|isothermal] [--mode per_point|fused] [--json OUT]
 
 Compares (1) every chunk's per-point fluxes, as the reference's two-stream
 calls return them, with the native per-point fluxes, and (2) the complete
@@ -103,7 +103,7 @@ def main(argv=None) -> int:
     ap = argparse.ArgumentParser()
     ap.add_argument("capture")
     ap.add_argument("--source", default=None)
-    ap.add_argument("--mode", default="bitwise", choices=("bitwise", "fused"))
+    ap.add_argument("--mode", default="per_point", choices=("per_point", "fused"))
     ap.add_argument("--json")
     a = ap.parse_args(argv)
     import cupy as cp
@@ -116,14 +116,14 @@ def main(argv=None) -> int:
     res = {"capture": a.capture, "source": rad.source, "mode": a.mode,
            "device": cp.cuda.runtime.getDeviceProperties(0)["name"].decode(),
            "cupy": cp.__version__, "per_point": {}, "fluxes": {}}
-    if nat._sw is not None and rec["stellar"]:
+    if a.mode == "per_point" and nat._sw is not None and rec["stellar"]:
         n = nat._sw["n"]
         names = ("sw_up", "sw_down", "sw_direct")
         for name, pp, idx in zip(names, nat._per_point_sw, range(3)):
             got = chunks(pp, K, ncol, n, rad.chunk)
             res["per_point"][name] = compare(np.concatenate([r[idx].ravel() for r in rec["stellar"]]),
                                              np.concatenate([g.ravel() for g in got]))
-    if nat._lw is not None:
+    if a.mode == "per_point" and nat._lw is not None:
         n = nat._lw["n"]
         for name, pp, idx in zip(("lw_up", "lw_down"), nat._per_point_lw, range(2)):
             got = chunks(pp, K, ncol, n, rad.chunk)
