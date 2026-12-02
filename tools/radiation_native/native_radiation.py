@@ -298,8 +298,7 @@ class NativeRadiation:
                     continue
                 prov = d["prov"]
                 if prov.bounds == "error":
-                    raise ValueError(f"{n_out} layer states lie outside a k-table "
-                                     f"({type(prov).__name__}); bounds='error'")
+                    _raise_outside(prov, column)
                 prov.clamped_layers += n_out * len(range(0, d["n"], chunk))
         net = lw_down - lw_up + sw_down - sw_up
         heating = _scheme.heating_rate(net, column.pressure_interfaces, column.gravity,
@@ -316,3 +315,25 @@ class NativeRadiation:
 def _null():
     """A null device pointer argument (CuPy passes it as 8 bytes)."""
     return np.uint64(0)
+
+
+def _raise_outside(prov, column):
+    """The reference's refusal, with its message (error path only): the first
+    table whose range excludes some layer state, counted as the reference
+    counts it."""
+    import cupy as cp
+    ln_p = cp.log(column.layer_pressure)
+    t = column.temperature
+    for table in prov.tables:
+        ln_pg, tg = np.log(table.pressure), table.temperature
+        outside = ((ln_p < ln_pg[0]) | (ln_p > ln_pg[-1]) | (t < tg[0]) | (t > tg[-1]))
+        n_out = int(outside.sum())
+        if n_out:
+            raise ValueError(
+                f"{n_out} layer states lie outside the k-table of {table.species!r} "
+                f"(valid: p in [{table.pressure[0]:.3g}, {table.pressure[-1]:.3g}] Pa, "
+                f"T in [{table.temperature[0]:.4g}, {table.temperature[-1]:.4g}] K; "
+                f"asked: p in [{float(cp.exp(ln_p.min())):.3g}, "
+                f"{float(cp.exp(ln_p.max())):.3g}] Pa, T in "
+                f"[{float(t.min()):.4g}, {float(t.max()):.4g}] K). "
+                "Extend the table or pass bounds='clamp' to hold the edge value.")

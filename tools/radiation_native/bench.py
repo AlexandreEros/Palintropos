@@ -50,14 +50,46 @@ def _time(cp, fn, repeats):
             "n": repeats}
 
 
-def _pool_after(cp, fn):
-    pool = cp.get_default_memory_pool()
-    _sync(cp)
-    pool.free_all_blocks()
-    base = pool.total_bytes()
-    fn()
-    _sync(cp)
-    return pool.total_bytes() - base
+_MEMORY_CHILD = r"""
+import json, sys
+import cupy as cp
+import gate
+from native_radiation import NativeRadiation
+capture, source, impl = sys.argv[1], (sys.argv[2] or None), sys.argv[3]
+info, cfg, rad, column, boundary, toa, mu0 = gate.load(capture, source)
+fn = (rad.fluxes if impl == "reference" else
+      NativeRadiation(rad, mode=impl).fluxes)
+fn(column, boundary, toa_flux=toa, mu0=mu0)          # warm: prepared tables, kernels
+cp.cuda.Device().synchronize()
+pool = cp.get_default_memory_pool()
+pool.free_all_blocks()
+base = pool.used_bytes()
+
+class Peak(cp.cuda.MemoryHook):
+    name = "peak"
+    peak = 0
+    def malloc_postprocess(self, **kw):
+        self.peak = max(self.peak, pool.used_bytes())
+
+hook = Peak()
+with hook:
+    out = fn(column, boundary, toa_flux=toa, mu0=mu0)
+    cp.cuda.Device().synchronize()
+print(json.dumps({"peak_used_above_baseline_bytes": max(hook.peak - base, 0),
+                  "baseline_used_bytes": base, "pool_total_bytes": pool.total_bytes()}))
+"""
+
+
+def _memory(capture, source, impl):
+    """Peak memory-pool use of one call above the warm baseline, in a fresh
+    process (so no other implementation's live arrays are counted)."""
+    impl_arg = {"reference": "reference", "native_per_point_mode": "per_point",
+                "native_fused_mode": "fused"}[impl]
+    r = subprocess.run([sys.executable, "-c", _MEMORY_CHILD, capture, source or "", impl_arg],
+                       capture_output=True, text=True)
+    if r.returncode:
+        return {"error": r.stderr[-500:]}
+    return json.loads(r.stdout.strip().splitlines()[-1])
 
 
 def cmd_fluxes(a):
@@ -79,7 +111,7 @@ def cmd_fluxes(a):
     calls = {k: v for k, v in calls.items() if k in a.impls.split(",")}
     for name, fn in calls.items():
         res["fluxes_call"][name] = _time(cp, fn, a.repeats)
-        res["memory_pool_bytes"][name] = _pool_after(cp, fn)
+        res["memory_pool_bytes"][name] = _memory(a.capture, a.source, name)
     # isolated kernels: wrap each RawKernel call with events
     import native_radiation as nr
     times: dict = {}
@@ -113,6 +145,8 @@ def cmd_fluxes(a):
     res["kernels_fused_mode"] = {k: {"median_s": statistics.median(v[2 * (len(v) // (a.repeats + 2)):]),
                                      "calls_per_fluxes": len(v) // (a.repeats + 2)}
                                  for k, v in times.items()}
+    import gate
+    res["provenance"] = gate.provenance()
     print(json.dumps(res, indent=1))
     if a.json:
         pathlib.Path(a.json).write_text(json.dumps(res, indent=1))
@@ -120,9 +154,11 @@ def cmd_fluxes(a):
 
 _COMPILE_CHILD = r"""
 import json, sys, time
-t = time.perf_counter()
 import cupy as cp
 import native_radiation as nr
+cp.zeros(1).sum()                       # CUDA context and CuPy's own kernels first
+cp.cuda.Device().synchronize()
+t = time.perf_counter()
 m = nr.module(int(sys.argv[1]))
 for f in ("pt_rad_thermal", "pt_rad_stellar", "pt_rad_sum_points"):
     m.get_function(f)
@@ -138,17 +174,17 @@ def cmd_compile(a):
     env = dict(os.environ)
     with tempfile.TemporaryDirectory() as cache:
         env["CUPY_CACHE_DIR"] = cache
-        base = subprocess.run([sys.executable, "-c", "import cupy, time"], env=env,
-                              capture_output=True, text=True)
         for label in ("cold", "warm", "warm"):
             r = subprocess.run([sys.executable, "-c", _COMPILE_CHILD, str(a.layers)], env=env,
                                capture_output=True, text=True)
             if r.returncode:
                 raise RuntimeError(r.stderr)
             out["runs"].append({label: json.loads(r.stdout.strip().splitlines()[-1])["seconds"]})
-        del base
-    out["note"] = ("seconds from the start of the child (import of cupy and the glue "
-                   "included) to the three kernels being loaded; cold = empty CuPy cache")
+    out["note"] = ("seconds to build the module and load its kernels, after CuPy, the glue "
+                   "and a CUDA context are up; cold = empty CuPy cache (NVRTC compile), "
+                   "warm = CuPy's disk cache")
+    import gate
+    out["provenance"] = gate.provenance()
     print(json.dumps(out, indent=1))
     if a.json:
         pathlib.Path(a.json).write_text(json.dumps(out, indent=1))
@@ -208,6 +244,8 @@ def cmd_step(a):
     res["end_state_bitwise"] = (res["runs"]["reference"]["state_sha256"]
                                 == res["runs"]["native"]["state_sha256"]
                                 and len(res["runs"]["native"]["state_sha256"]) == 1)
+    import gate
+    res["provenance"] = gate.provenance()
     print(json.dumps(res, indent=1))
     if a.json:
         pathlib.Path(a.json).write_text(json.dumps(res, indent=1))

@@ -1,0 +1,40 @@
+{
+ "preset": "earth-gray-dry",
+ "overrides": {
+  "frictional_heating": true
+ },
+ "config_sha256": "748cec4b170c40a170cb14efbd6bac2e59618be54fafe6c7bc4a84ead23dd2be",
+ "device": "Tesla T4",
+ "cupy": "14.0.1",
+ "steps": 72,
+ "warm": 6,
+ "runs": {
+  "reference": {
+   "s_per_step": [
+    0.10153993283333307,
+    0.10375108490277857
+   ],
+   "state_sha256": [
+    "b3250f5a996befaaf9f4c8ab9f53c493fb03e4ea206480e8fb45056343047f92"
+   ],
+   "pool_bytes": [
+    68040192,
+    78308352
+   ]
+  },
+  "native": {
+   "s_per_step": [
+    0.0690289656527783,
+    0.06970062436111214
+   ],
+   "state_sha256": [
+    "b3250f5a996befaaf9f4c8ab9f53c493fb03e4ea206480e8fb45056343047f92"
+   ],
+   "pool_bytes": [
+    62731776,
+    62759936
+   ]
+  }
+ },
+ "end_state_bitwise": true
+}

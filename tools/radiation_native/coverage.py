@@ -198,7 +198,7 @@ def main(argv=None) -> int:
         if not v["bitwise"]:
             print(k, json.dumps(v, indent=1)[:2000])
     if a.json:
-        doc = {"mode": a.mode, "device": cp.cuda.runtime.getDeviceProperties(0)["name"].decode(),
+        doc = {"provenance": gate.provenance(), "mode": a.mode, "device": cp.cuda.runtime.getDeviceProperties(0)["name"].decode(),
                "cupy": cp.__version__, "summary": summary, "cases": results}
         open(a.json, "w").write(json.dumps(doc, indent=1, default=str))
     return 0 if all(summary.values()) else 1

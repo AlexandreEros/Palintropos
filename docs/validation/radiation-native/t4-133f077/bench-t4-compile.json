@@ -1,0 +1,20 @@
+{
+ "device": "Tesla T4",
+ "cupy": "14.0.1",
+ "nvrtc": [
+  13,
+  0
+ ],
+ "runs": [
+  {
+   "cold": 3.449238795000042
+  },
+  {
+   "warm": 2.2619629280000026
+  },
+  {
+   "warm": 1.4870391999999697
+  }
+ ],
+ "note": "seconds from the start of the child (import of cupy and the glue included) to the three kernels being loaded; cold = empty CuPy cache"
+}

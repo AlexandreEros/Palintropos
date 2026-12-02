@@ -1,0 +1,49 @@
+{
+ "capture": "captures/earth-gray-t21l25-s72.npz",
+ "source": "linear",
+ "device": "Tesla T4",
+ "cupy": "14.0.1",
+ "columns": 2048,
+ "layers": 25,
+ "lw_points": 1,
+ "sw_points": 1,
+ "fluxes_call": {
+  "reference": {
+   "median_s": 0.02561433699997906,
+   "min_s": 0.02466077500002939,
+   "max_s": 0.03750523200000089,
+   "n": 9
+  },
+  "native_per_point_mode": {
+   "median_s": 0.008879422999996223,
+   "min_s": 0.008608551000008902,
+   "max_s": 0.008949708999978156,
+   "n": 9
+  },
+  "native_fused_mode": {
+   "median_s": 0.0027228939999872637,
+   "min_s": 0.0026638700000489735,
+   "max_s": 0.0027784509999833062,
+   "n": 9
+  }
+ },
+ "memory_pool_bytes": {
+  "reference": 13287424,
+  "native_per_point_mode": 5079040,
+  "native_fused_mode": 5111808
+ },
+ "kernels_fused_mode": {
+  "pt_rad_stellar_fused": {
+   "median_s": 0.00042771199345588684,
+   "calls_per_fluxes": 1
+  },
+  "pt_rad_sum_blocks": {
+   "median_s": 1.7839999869465828e-05,
+   "calls_per_fluxes": 2
+  },
+  "pt_rad_thermal_fused": {
+   "median_s": 0.0003660160005092621,
+   "calls_per_fluxes": 1
+  }
+ }
+}

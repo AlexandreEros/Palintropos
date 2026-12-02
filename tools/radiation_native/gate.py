@@ -19,6 +19,24 @@ import sys
 import numpy as np
 
 
+def provenance() -> dict:
+    """Commit, dirty flag of the prototype and src, device and library versions."""
+    import pathlib
+    import subprocess
+    root = pathlib.Path(__file__).resolve().parents[2]
+    run = lambda *c: subprocess.run(c, cwd=root, capture_output=True, text=True).stdout.strip()  # noqa
+    out = {"commit": run("git", "rev-parse", "HEAD"),
+           "dirty": bool(run("git", "status", "--porcelain", "--", "src", "tools/radiation_native"))}
+    try:
+        import cupy as cp
+        out.update(device=cp.cuda.runtime.getDeviceProperties(0)["name"].decode(),
+                   cupy=cp.__version__, nvrtc=list(cp.cuda.nvrtc.getVersion()))
+    except Exception as exc:                                    # noqa: BLE001
+        out["device"] = f"none ({type(exc).__name__})"
+    out["numpy"] = np.__version__
+    return out
+
+
 def ulps(a, b):
     a = np.ascontiguousarray(a, dtype=np.float64).view(np.int64)
     b = np.ascontiguousarray(b, dtype=np.float64).view(np.int64)
@@ -133,6 +151,7 @@ def main(argv=None) -> int:
         res["fluxes"][name] = compare(cp.asnumpy(getattr(f_ref, name)),
                                       cp.asnumpy(getattr(f_new, name)), scale_axis=0)
     res["launches_native"] = nat.launches
+    res["provenance"] = provenance()
     print(json.dumps(res, indent=1))
     if a.json:
         open(a.json, "w").write(json.dumps(res, indent=1))

@@ -1,0 +1,41 @@
+{
+ "capture": "captures/earth-gray-t21l25-s72.npz",
+ "source": "linear",
+ "mode": "fused",
+ "device": "Tesla T4",
+ "cupy": "14.0.1",
+ "per_point": {},
+ "fluxes": {
+  "lw_up": {
+   "n": 53248,
+   "bitwise_fraction": 1.0,
+   "bitwise": true
+  },
+  "lw_down": {
+   "n": 53248,
+   "bitwise_fraction": 1.0,
+   "bitwise": true
+  },
+  "sw_up": {
+   "n": 53248,
+   "bitwise_fraction": 1.0,
+   "bitwise": true
+  },
+  "sw_down": {
+   "n": 53248,
+   "bitwise_fraction": 1.0,
+   "bitwise": true
+  },
+  "sw_down_direct": {
+   "n": 53248,
+   "bitwise_fraction": 1.0,
+   "bitwise": true
+  },
+  "heating": {
+   "n": 51200,
+   "bitwise_fraction": 1.0,
+   "bitwise": true
+  }
+ },
+ "launches_native": 4
+}

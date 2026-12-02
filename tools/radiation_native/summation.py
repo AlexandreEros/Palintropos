@@ -93,6 +93,7 @@ def main(argv=None) -> int:
         "reference_minus_exactsum_max": float(np.abs(h_ref - h_ex).max() * day),
         "fused_minus_exactsum_max": float(np.abs(h_f - h_ex).max() * day),
         "fused_minus_reference_max": float(np.abs(h_f - h_ref).max() * day)}
+    out["provenance"] = gate.provenance()
     print(json.dumps(out, indent=1))
     if a.json:
         open(a.json, "w").write(json.dumps(out, indent=1))

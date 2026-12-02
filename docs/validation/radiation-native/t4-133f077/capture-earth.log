@@ -1,0 +1,24 @@
+{
+ "schema": "palintropos.radiation-capture/1",
+ "capture_commit": "133f0778fe02b9f6e4f5fa90300a651fdadaf317",
+ "capture_src_dirty": false,
+ "config": "...",
+ "config_sha256": "748cec4b170c40a170cb14efbd6bac2e59618be54fafe6c7bc4a84ead23dd2be",
+ "boundary": "surface",
+ "gravity": 9.8,
+ "cp": 1004.64,
+ "emissivity": 1.0,
+ "albedo": 0.0,
+ "cupy": "14.0.1",
+ "device": "Tesla T4",
+ "preset": "earth-gray-dry",
+ "overrides": "...",
+ "steps": 72,
+ "t": 86400.0
+}
+pressure_interfaces (26, 2048) 0.0 100038.46888336686
+temperature (25, 2048) 260.0527288515111 273.80964416843875
+latitude (2048,) -1.4968046136951871 1.4968046136951871
+surface_temperature (2048,) 284.11200066431667 286.83341908599346
+toa_flux (2048,) 71.72614168351852 316.135156783121
+mu0 (2048,) 0.5 0.5

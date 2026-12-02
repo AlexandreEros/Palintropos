@@ -1,9 +1,9 @@
 {
- "capture": "/home/user/.cache/rad-captures/thai-ben2-stretched-d30.npz",
+ "capture": "captures/thai-ben2-uniform-d760.npz",
  "source": "layer-linear",
- "mode": "bitwise",
- "device": "NVIDIA GeForce MX110",
- "cupy": "13.4.1",
+ "mode": "per_point",
+ "device": "Tesla T4",
+ "cupy": "14.0.1",
  "per_point": {
   "sw_up": {
    "n": 32915456,

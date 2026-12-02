@@ -1,0 +1,49 @@
+{
+ "capture": "captures/thai-ben2-uniform-d760.npz",
+ "source": "layer-linear",
+ "device": "Tesla T4",
+ "cupy": "14.0.1",
+ "columns": 2048,
+ "layers": 40,
+ "lw_points": 200,
+ "sw_points": 392,
+ "fluxes_call": {
+  "reference": {
+   "median_s": 0.8718196759999728,
+   "min_s": 0.8607140999999956,
+   "max_s": 1.231002019000016,
+   "n": 9
+  },
+  "native_per_point_mode": {
+   "median_s": 0.34286091500001703,
+   "min_s": 0.3415219770000135,
+   "max_s": 0.34333589300001677,
+   "n": 9
+  },
+  "native_fused_mode": {
+   "median_s": 0.21785517500001106,
+   "min_s": 0.21651549800003522,
+   "max_s": 0.21806720399996493,
+   "n": 9
+  }
+ },
+ "memory_pool_bytes": {
+  "reference": 320339968,
+  "native_per_point_mode": 789970944,
+  "native_fused_mode": 0
+ },
+ "kernels_fused_mode": {
+  "pt_rad_stellar_fused": {
+   "median_s": 0.13544248962402344,
+   "calls_per_fluxes": 1
+  },
+  "pt_rad_sum_blocks": {
+   "median_s": 0.00018823999911546707,
+   "calls_per_fluxes": 2
+  },
+  "pt_rad_thermal_fused": {
+   "median_s": 0.08087347412109375,
+   "calls_per_fluxes": 1
+  }
+ }
+}
