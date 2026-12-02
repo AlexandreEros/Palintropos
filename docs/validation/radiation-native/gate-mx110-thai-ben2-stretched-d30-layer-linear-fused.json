@@ -1,0 +1,85 @@
+{
+ "capture": "/home/user/.cache/rad-captures/thai-ben2-stretched-d30.npz",
+ "source": "layer-linear",
+ "mode": "fused",
+ "device": "NVIDIA GeForce MX110",
+ "cupy": "13.4.1",
+ "per_point": {
+  "sw_up": {
+   "n": 32915456,
+   "bitwise_fraction": 1.0,
+   "bitwise": true
+  },
+  "sw_down": {
+   "n": 32915456,
+   "bitwise_fraction": 1.0,
+   "bitwise": true
+  },
+  "sw_direct": {
+   "n": 32915456,
+   "bitwise_fraction": 1.0,
+   "bitwise": true
+  },
+  "lw_up": {
+   "n": 16793600,
+   "bitwise_fraction": 1.0,
+   "bitwise": true
+  },
+  "lw_down": {
+   "n": 16793600,
+   "bitwise_fraction": 1.0,
+   "bitwise": true
+  }
+ },
+ "fluxes": {
+  "lw_up": {
+   "n": 83968,
+   "bitwise_fraction": 0.12496427210365854,
+   "bitwise": false,
+   "max_abs": 1.0231815394945443e-12,
+   "max_rel_column_scale": 2.3072533052078057e-15,
+   "max_ulps": 15
+  },
+  "lw_down": {
+   "n": 83968,
+   "bitwise_fraction": 0.14037490472560976,
+   "bitwise": false,
+   "max_abs": 5.684341886080801e-13,
+   "max_rel_column_scale": 1.8432775609411042e-15,
+   "max_ulps": 15
+  },
+  "sw_up": {
+   "n": 83968,
+   "bitwise_fraction": 0.604468368902439,
+   "bitwise": false,
+   "max_abs": 2.2737367544323206e-13,
+   "max_rel_column_scale": 1.3883098712169774e-15,
+   "max_ulps": 9
+  },
+  "sw_down": {
+   "n": 83968,
+   "bitwise_fraction": 0.5969416920731707,
+   "bitwise": false,
+   "max_abs": 1.1368683772161603e-12,
+   "max_rel_column_scale": 1.6966447565540181e-15,
+   "max_ulps": 12
+  },
+  "sw_down_direct": {
+   "n": 83968,
+   "bitwise_fraction": 0.5969416920731707,
+   "bitwise": false,
+   "max_abs": 1.1368683772161603e-12,
+   "max_rel_column_scale": 1.6966447565540181e-15,
+   "max_ulps": 12
+  },
+  "heating": {
+   "n": 81920,
+   "bitwise_fraction": 0.04698486328125,
+   "bitwise": false,
+   "max_abs": 7.533470375298279e-15,
+   "max_rel_column_scale": 5.408271133986986e-12,
+   "max_ulps": 49721317
+  }
+ },
+ "launches_native": 7
+}
