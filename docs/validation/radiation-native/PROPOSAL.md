@@ -22,7 +22,7 @@ numerics.
 | Two-stream physics | `physics/native/pt/physics/radiation/twostream.h` | thermal and stellar closures, delta scaling, diffuse layer, linear-in-τ thermal sources, direct beam, adding | `physics/radiation/twostream.py` |
 | Correlated-k optics | `physics/native/pt/physics/radiation/kdist.h` | out-of-table test; table weights and evaluation at a point (`layer_k` is their composition); band Planck weights and evaluation; gray `σT⁴` | `physics/radiation/kdist.py` (`_layer_k`, `planck`) |
 | Column composition | `physics/native/drivers/radiation_column.h` | the order of `Radiation._thermal`/`_stellar`, in two stages: point-independent preparation, then per-point transfer | `physics/radiation/scheme.py` |
-| Execution | `physics/native/drivers/radiation_cuda.cu`, `radiation_host.cpp`; glue `physics/radiation/native.py` | CUDA: prepare + fused transfer + block sum, 6 launches per call; host: loops, with the same summation | — |
+| Execution | `physics/native/drivers/radiation_cuda.cu`, `radiation_host.cpp`; glue `physics/radiation/native.py` | CUDA: prepare + fused transfer + block sum, 6 native launches per call; 15 launches in the whole call, CuPy glue included (Nsight); host: loops, with the same summation | — |
 
 **Why the adding method stays in physics.** Adding is reflectance and
 transmittance algebra. It combines layers with physical meaning, and no
@@ -71,13 +71,22 @@ production, and it is retired with the reference in R3.
 **Measured.**
 - **GPU:** the native implementation is bitwise against the production CuPy
   path, so no tolerance is needed there.
-- **CPU:** the native host build differs from the production NumPy path by
-  ≤ 4 ulp in fluxes (≤ 5.5e-16 of column scale) and ≤ 2.7e-14 of column scale
-  in heating. NumPy sums each chunk in its own order (eight-way unrolled
-  pairwise), and the canonical order is the one CuPy follows on the GPU.
-  Transcendental functions also differ.
+- **CPU:** the native host build's difference from the production NumPy
+  path depends on the host. In fluxes and heating, relative to column scale:
+
+  | Host | Fluxes | Heating |
+  | --- | --- | --- |
+  | WSL: Clang 22, NumPy 2.2.6 | ≤ 4 ulp (≤ 5.5e-16) | ≤ 2.7e-14 |
+  | Colab T4 VM: g++ 13, NumPy 2.4.6 | ≤ 3,830 ulp (≤ 6.5e-14) | ≤ 3.5e-14 |
+
+  Part of the cause is measured: NumPy sums each chunk in its own order
+  (eight-way unrolled pairwise), and the canonical order is the one CuPy
+  follows on the GPU. The rest, presumably the transcendental functions, is
+  not isolated. Against the native CUDA build, both host builds agree
+  equally (≤ 719 ulp, 5.6e-15).
 - **For comparison:** the production NumPy and CuPy paths already differ
-  from each other by up to 719 ulp (5.7e-15 of column scale).
+  from each other by up to 719 ulp (5.7e-15 of column scale), measured on
+  WSL only.
 
 | | A1 (recommended) | A2 | A3 |
 | --- | --- | --- | --- |
@@ -147,6 +156,11 @@ digest in R1.
 - Mass-fraction profiles go native as arrays (R2).
 - Analytic stellar providers and gray optical-depth profiles stay in Python
   as their single definitions.
+  - These are not "the Python transfer" that R3 removes. Removing it does not
+    remove them.
+  - The Jupiter and Mars presets pair an analytic stellar provider with a
+    native thermal stream. The prototype already does this, and two coverage
+    cases gate it.
 - Any provider with no native form is refused when the model is built, with
   an explanation, and never falls back silently. Today's prototype raises
   `NotImplementedError` in the glue.

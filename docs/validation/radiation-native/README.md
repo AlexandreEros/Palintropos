@@ -93,7 +93,11 @@ sigma integral for the Explorer (#93).
 
 ## Correctness
 
-**Bitwise.** On the T4 (CuPy 14.0.1, NVRTC 13.0) and the MX110 (CuPy 13.4.1,
+**Bitwise, defined as byte-identical doubles.** The T4 runs and the first
+MX110 runs compared with `==`, which treats +0.0 and -0.0 as equal and
+ignores NaN payloads. Since `0aba630` the gate compares int64 views, and the
+MX110 records in `mx110-0aba630/` use that comparison. The step end states
+are compared by SHA-256 of their bytes in every run. On the T4 (CuPy 14.0.1, NVRTC 13.0) and the MX110 (CuPy 13.4.1,
 NVRTC 11.8), the native implementation is bitwise identical to
 `Radiation.fluxes`:
 - every per-point flux and every output, heating included;
@@ -106,6 +110,15 @@ NVRTC 11.8), the native implementation is bitwise identical to
 The complete step's end state is bitwise identical too: 78 steps of
 `dev-thai-ben2-ck` and of Earth gray, T4. The tables are in the run
 summaries below.
+
+**Analytic stellar providers.** The Jupiter preset (`semi_infinite_scattering`,
+closed bottom) and the Mars presets (`vertical_path`) pair an analytic
+stellar provider with a gray thermal provider. The analytic provider stays
+the single Python definition and is called exactly as `Radiation._stellar`
+calls it; the thermal stream runs natively. Two coverage cases gate this
+pairing: a Jupiter-like case with a closed bottom and a Mars-like case with
+a surface. They are in the MX110 records from `0aba630` and are not yet run
+on the T4.
 
 **Independent tests.** `test_radiation_kdist.py` and
 `test_radiation_twostream.py` pass **23/23** with every `Radiation.fluxes`
@@ -129,10 +142,12 @@ chunked and reduced:
   `sum(axis=-1)` to a running total.
 - On the device, CuPy's CUB reduction sums a chunk in an **adjacent pairwise
   tree**: `(x0 + x1) + (x2 + x3)`, and so on, with a trailing odd value
-  carried up. This held for 100% of random values at widths 16, 10, 8 and 5,
-  on CuPy 13 and 14.
+  carried up. A probe of random signed values at widths 16, 10, 8 and 5
+  (`probes/reduction_order.py`) found this in 100% of values. That probe ran
+  on CuPy 13.4 (MX110). On CuPy 14 (T4), the order is shown by the bitwise
+  gates, which use widths 16 and 8 for THAI and 1 for gray.
 - NumPy uses its own order, an eight-way unrolled pairwise sum, measured at
-  100% on the host.
+  100% by the same probe.
 
 The fused kernel reproduces this as the canonical `numerics` algorithm
 `blocked_pairwise_sum`. The 16 lanes of a warp segment each hold one k-term
@@ -165,19 +180,26 @@ On the THAI uniform state, layer-linear source:
 | native host vs native CUDA (MX110), fluxes | 65-99% | 719 ulp; 5.6e-15 of column scale |
 | **existing:** production NumPy vs production CuPy, fluxes | 56-88% | 719 ulp; 5.7e-15 of column scale |
 
-**Where the differences come from.**
+**Where the differences come from: hypotheses, not established.**
 - **Host against NumPy:** the summation order (NumPy's against the canonical
-  order) and the host math library.
-- **Host against CUDA:** host libm against libdevice transcendentals. This is
-  the phenomenon that already separates NumPy and CuPy in production, of the
-  same size. The native pair agrees on more values because the two now
-  share one summation order.
+  order) and the host math library. The order part is measured (probe); the
+  transcendental part is not isolated.
+- **Host against CUDA:** host libm against libdevice transcendentals. That
+  is suggested by the summation orders being identical, and by the size
+  matching the existing NumPy-against-CuPy difference, which was measured on
+  WSL only (`probes/reference_cpu_vs_gpu.py`). The native pair agrees on
+  more values because the two now share one summation order.
 
 **Speed.** One single-threaded host call takes 7.3 s, against 12.1 s for the
 NumPy path. Before the hoisting pass it took 9.2 s.
 
 These host results are unchanged by the hoisting pass, which moves no
 arithmetic. Proposed ruling: PROPOSAL.md, decision A.
+
+**Limit of the host coverage.** The host build has been exercised by the 23
+independent tests and one THAI state. The synthetic branch cases have not
+been run on the host: closed bottom with tables, diffuse incidence,
+per-column albedo, and scattering arrays.
 
 ## Performance (T4)
 
@@ -214,15 +236,32 @@ re-timed in the same session as the native one.
 - At the step level, radiation went from about 57% of the THAI step to about
   50 ms of the 0.29 s step. That is an estimate: the 150 ms call is held for
   3 steps. The step-level speed-up is measured.
+- Inferred, not measured component by component: the boundary layer (133 ms
+  per step in the baseline) is now the largest component of the THAI step.
+- **Launch counts are not comparable with the baseline.** The baseline
+  reported 41,497 launches per call, from Nsight ranges inside the
+  production run. This study measures 37,256 by differencing isolated calls
+  on a captured state. The protocols and states differ, and the gap is not
+  explained.
+- **A small regression on Earth gray after the hoisting pass:** fused call
+  2.7 → 3.1 ms, step 0.069 → 0.073 s. Its stellar stream has array optics,
+  so its prepare launch does nothing, and the thermal prepare is a separate
+  launch for a single spectral point. Skipping the empty launch would recover
+  part of this. Not done here.
 
 **The kernel is compute-bound: a hypothesis, supported but not proven.**
-Three observations support it:
-- block size does not matter: 64, 128 and 256 threads give 0.151, 0.150 and
-  0.150 s;
-- removing transcendentals cut the thermal kernel in proportion: 80.9 →
-  35.1 ms when the per-point `log`, the two `pow` and the table searches
-  moved to the prepare stage;
-- the T4's FP64 rate is 1/32 of its FP32 rate.
+- Block size does not matter: 64, 128 and 256 threads give 0.151, 0.150 and
+  0.150 s.
+- Removing per-point transcendentals cut the thermal kernel by more than
+  half: 80.9 → 35.1 ms.
+  - Before the pass, a thermal layer evaluated `log`, `exp` (k), `sqrt`,
+    `exp`, `expm1`, and two `pow` (layer-linear: face and centre), plus two
+    binary searches.
+  - After it, a layer evaluates `exp` (k), `sqrt`, `exp`, `expm1`.
+  - The stellar kernel, which lost only `log` and the searches, fell 135 →
+    112 ms.
+- The T4's FP64 rate is a small fraction of its FP32 rate. That is the
+  vendor specification, not a measurement here.
 
 No profiler counters (FP64 pipe use, local-memory traffic) were collected.
 The stellar kernel (112 ms) has no comparable point-independent work left.
@@ -238,9 +277,10 @@ pass moved no arithmetic, and every gate is bitwise in both runs.
 - native host against native CUDA: as on WSL (718 ulp, 5.6e-15 of column
   scale), so the g++ and Clang host builds agree with the device equally;
 - native host against production NumPy: wider than on WSL, 3,830 ulp and
-  6.5e-14 of column scale. This host's NumPy uses its own transcendental
-  implementations. The substrate audit saw the same kind of host-dependent
-  NumPy difference (§14.3).
+  6.5e-14 of column scale. The cause is not established. A plausible
+  hypothesis is NumPy 2.4's own transcendental implementations on this host.
+  The substrate audit recorded a host-dependent NumPy difference of the same
+  kind and left its cause open (§14.3).
 - single-threaded host: 8.2 s against 11.9 s for NumPy.
 
 ### Run `t4-e614997` (after the hoisting pass)
@@ -376,7 +416,7 @@ Compile: cold 3.45 s, warm 2.26 s, warm 1.49 s (seconds from the start of the ch
 | --- | --- |
 | `t4-133f077/` | T4 run at `133f077`, before the hoisting pass: gates, coverage, summation, compile, flux benchmarks, step benchmarks, Nsight API sums. The flux-benchmark memory figure (0 MB fused) and the compile figure (imports included) were measurement defects there, fixed later |
 | `t4-e614997/` | T4 run after the hoisting pass, with the corrected memory and compile measurements, a block-size sweep, the independent tests through the native path on CUDA and on the host (g++ 13), and the host comparison on the T4 VM |
-| `mx110-b6d259c/` | the MX110 gates (including Earth gray), coverage, independent tests on CUDA and host, and the WSL host comparison, at a clean commit after the hoisting pass |
+| `mx110-b6d259c/`, `mx110-0aba630/` | the MX110 gates (including Earth gray), coverage, independent tests on CUDA and host, and the WSL host comparison, at a clean commit after the hoisting pass |
 | `PROPOSAL.md` | ownership, migration stages, decisions A-E |
 
 The captures are not committed (1.4 MB each). They are reproducible with

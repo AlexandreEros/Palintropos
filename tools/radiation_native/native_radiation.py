@@ -110,6 +110,10 @@ class NativeRadiation:
         cp = self.cp
         if prov is None:
             return None
+        if stream == "shortwave" and getattr(prov, "analytic_fluxes", None) is not None:
+            # closed forms of a few array operations: they stay the single
+            # (Python) definition, called exactly as Radiation._stellar does
+            return {"prov": prov, "kind": "analytic"}
         d = {"prov": prov, "n": int(prov.n_points)}
         if isinstance(prov, (CorrelatedKLongwave, CorrelatedKShortwave)):
             parts, meta, q = [], [len(prov.tables)], []
