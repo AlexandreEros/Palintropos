@@ -74,6 +74,10 @@ def module(cap: int):
                   f'{{ thermal_kernel<{cap}>(PT_THERMAL_ARGS); }}\n'
                 + f'extern "C" __global__ void pt_rad_stellar(PT_STELLAR_PARAMS) '
                   f'{{ stellar_kernel<{cap}>(PT_STELLAR_ARGS); }}\n'
+                + f'extern "C" __global__ void pt_rad_thermal_prepare(PT_THERMAL_PARAMS) '
+                  f'{{ thermal_prepare<{cap}>(PT_THERMAL_ARGS); }}\n'
+                + f'extern "C" __global__ void pt_rad_stellar_prepare(PT_STELLAR_PARAMS) '
+                  f'{{ stellar_prepare<{cap}>(PT_STELLAR_ARGS); }}\n'
                 + f'extern "C" __global__ void pt_rad_thermal_fused(PT_THERMAL_PARAMS, '
                   f'const int seg) {{ thermal_fused<{cap}>(PT_THERMAL_ARGS, seg); }}\n'
                 + f'extern "C" __global__ void pt_rad_stellar_fused(PT_STELLAR_PARAMS, '
@@ -182,11 +186,24 @@ class NativeRadiation:
             raise NotImplementedError("prototype: fused mode needs chunk a power of two <= 32")
         return seg
 
-    def _launch(self, name, K, ncol, n, chunk, args):
-        """Launch a transfer kernel; return the per-stream outputs summed."""
+    def _prep(self, d, K, ncol):
+        """Device arrays of the point-independent column data (ColumnPrep)."""
+        cp = self.cp
+        nt = max(d.get("n_tables", 0), 1)
+        return (cp.empty((nt, K, ncol), dtype=cp.int64), cp.empty((nt, 4, K, ncol)),
+                cp.empty((nt, K, ncol)), cp.empty((2 * K + 2, ncol), dtype=cp.int64),
+                cp.empty((2 * K + 2, ncol)), cp.empty((2 * K + 2, ncol)))
+
+    def _launch(self, name, K, ncol, n, chunk, args, prep_args):
+        """Launch the prepare and transfer kernels of a stream; return its
+        outputs summed over the spectral points."""
         cp = self.cp
         m = module(K)
         n_out = 3 if name == "stellar" else 2
+        locs = (2 * K + 2) * ncol if name == "thermal" else K * ncol
+        m.get_function(f"pt_rad_{name}_prepare")(
+            ((locs + 127) // 128,), (128,), prep_args)
+        self.launches += 1
         if self.mode == "per_point":
             size = (K + 1) * ncol * n
             bufs = [cp.empty(size) for _ in range(n_out)]
@@ -233,11 +250,12 @@ class NativeRadiation:
         counts = cp.zeros(2, dtype=cp.int32)
         zeros = cp.zeros_like(p_int)
 
-        def common(d, up, dn, dr, count, sc, tau, ssa, asym):
+        def common(d, prep, up, dn, dr, count, sc, tau, ssa, asym):
             return (np.int32(K), np.int32(ncol), np.int32(d["n"]), np.int32(chunk), p_int, temp,
                     np.int32(d["kind"]), d.get("meta", self._dummy_i()),
                     d.get("tables", self._dummy), d.get("q", self._dummy),
-                    np.float64(d.get("gravity", 0.0)), tau, ssa, asym, sc, up, dn, dr, count)
+                    np.float64(d.get("gravity", 0.0)), tau, ssa, asym, sc, *prep, up, dn, dr,
+                    count)
 
         # stellar ---------------------------------------------------------------
         sw = self._sw
@@ -256,11 +274,12 @@ class NativeRadiation:
                     _null() if scalar_albedo else cp.ascontiguousarray(albedo, dtype=cp.float64),
                     np.int32(CLOSURE[sw["closure"]]), np.int32(bool(sw["scale"])),
                     np.int32(bool(sw["diffuse"])))
-            sw_up, sw_down, sw_dir = self._launch(
-                "stellar", K, ncol, sw["n"], chunk,
-                lambda up, dn, dr: common(sw, up, dn, dr, counts[0:1], sc, tau,
-                                          ssa if has_ssa else _null(),
-                                          asym if has_asym else _null()) + tail)
+            prep = self._prep(sw, K, ncol)
+            mk = lambda up, dn, dr: common(sw, prep, up, dn, dr, counts[0:1], sc, tau,  # noqa
+                                           ssa if has_ssa else _null(),
+                                           asym if has_asym else _null()) + tail
+            sw_up, sw_down, sw_dir = self._launch("stellar", K, ncol, sw["n"], chunk, mk,
+                                                  mk(_null(), _null(), _null()))
         absorbed_bottom = sw_down[-1] - sw_up[-1]
 
         # thermal ---------------------------------------------------------------
@@ -284,11 +303,12 @@ class NativeRadiation:
                     lw.get("planck_table", self._dummy), np.int32(closed), ts,
                     cp.ascontiguousarray(absorbed_bottom) if closed else self._dummy,
                     share_total)
-            lw_up, lw_down = self._launch(
-                "thermal", K, ncol, n, chunk,
-                lambda up, dn, dr: common(lw, up, dn, dr, counts[1:2], sc, tau,
-                                          ssa if has_ssa else _null(),
-                                          asym if has_asym else _null()) + tail)
+            prep = self._prep(lw, K, ncol)
+            mk = lambda up, dn, dr: common(lw, prep, up, dn, dr, counts[1:2], sc, tau,  # noqa
+                                           ssa if has_ssa else _null(),
+                                           asym if has_asym else _null()) + tail
+            lw_up, lw_down = self._launch("thermal", K, ncol, n, chunk, mk,
+                                          mk(_null(), _null(), _null()))
 
         # table bounds: one read-back for both streams ------------------------------
         if (sw is not None and sw["kind"] == 0) or (lw is not None and lw["kind"] == 0):

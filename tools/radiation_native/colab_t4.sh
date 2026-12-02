@@ -41,6 +41,17 @@ for cap in thai-ben2-uniform-d760 earth-gray-t21l25-s72; do
   python tools/radiation_native/bench.py fluxes $CAPTURES/$cap.npz --repeats 9 \
       --json $OUT/bench-t4-fluxes-$cap.json > /dev/null 2>> $OUT/errors.log
 done
+for blk in 64 256; do
+  python tools/radiation_native/bench.py fluxes $CAPTURES/thai-ben2-uniform-d760.npz --repeats 9 \
+      --impls native_fused_mode --block $blk \
+      --json $OUT/bench-t4-fluxes-thai-ben2-uniform-d760-block$blk.json > /dev/null 2>> $OUT/errors.log
+done
+for b in cuda host; do
+  CXX=g++ python -m pytest -q -p native_pytest_plugin --native-backend $b \
+      tests/test_radiation_kdist.py tests/test_radiation_twostream.py > $OUT/pytest-native-$b.txt 2>&1
+done
+CXX=g++ python tools/radiation_native/native_host.py $CAPTURES/thai-ben2-uniform-d760.npz \
+    --json $OUT/host-t4vm-thai-uniform-layer-linear.json > /dev/null 2>> $OUT/errors.log
 python tools/radiation_native/bench.py step dev-thai-ben2-ck --steps 72 --warm 6 \
     --json $OUT/bench-t4-step-thai-ben2-ck.json > /dev/null 2>> $OUT/errors.log
 python tools/radiation_native/bench.py step earth-gray-dry --set '{"frictional_heating": true}' \

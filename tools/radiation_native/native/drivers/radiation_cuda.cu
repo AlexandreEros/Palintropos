@@ -1,13 +1,21 @@
-// CUDA driver of the native radiative transfer: one thread per (column,
-// spectral point), compiled by NVRTC through CuPy with CuPy's default flags.
-// The glue appends an extern "C" entry per specialization (layer capacity), so
-// CuPy caches the module on disk.
+// CUDA driver of the native radiative transfer, compiled by NVRTC through
+// CuPy with CuPy's default flags. The glue appends an extern "C" entry per
+// specialization (layer capacity), so CuPy caches the module on disk.
 //
-// Output layout (per stream): the spectral points are grouped in chunks of
-// `chunk` as Radiation does, and each chunk is a contiguous (K + 1, ncol,
-// width) slab, exactly the array a chunk's two-stream call returns in the
-// Python path. The per-point values can then be summed by the reference
-// reduction (bitwise mode) or by sum_points below (fused mode).
+// Per stream, two stages (radiation_column.h):
+//   prepare: one thread per (layer or interface or surface, column) writes
+//            the point-independent data (ColumnPrep) and counts the layer
+//            states outside the tables;
+//   transfer: one thread per (column, spectral point).
+// Transfer layouts:
+//   per-point (the gate): each chunk of `chunk` points is a contiguous (K + 1,
+//            ncol, width) slab, exactly the array a chunk's two-stream call
+//            returns in the Python path, for the reference's own sums;
+//   fused:   the lanes of a warp segment hold one block of `chunk` points and
+//            add their fluxes at each interface in the adjacent pairwise tree
+//            of pt::blocked_pairwise_sum (warp shuffles); lane 0 writes the
+//            block sum (n_blocks, K + 1, ncol); pt_rad_sum_blocks then adds
+//            the blocks in order.
 #include "radiation_column.h"
 #include "pt/numerics/summation.h"
 
@@ -22,13 +30,6 @@ struct ChunkLayout {
     }
 };
 
-// Fused layout: the points of a column are taken in blocks of `chunk`; each
-// block is a segment of `seg` consecutive lanes of a warp (seg a power of two
-// <= 32, >= the block's width), one lane per point. At every interface the
-// lanes add their values in the adjacent pairwise tree of
-// pt::blocked_pairwise_sum (warp shuffles), and lane 0 writes the block sum
-// to block_out (n_blocks, K + 1, ncol). Lanes past the last point compute a
-// duplicate of a valid point and are left out of every addition.
 struct BlockLane {
     int j, b, lane, width, seg, p;
     bool active;
@@ -37,6 +38,7 @@ struct BlockLane {
 __device__ __forceinline__ BlockLane block_lane(long long t, int n_points, int chunk, int seg) {
     const int n_blocks = (n_points + chunk - 1) / chunk;
     BlockLane L;
+    L.seg = seg;
     L.lane = (int)(t % seg);
     const long long jb = t / seg;
     L.b = (int)(jb % n_blocks);
@@ -49,17 +51,17 @@ __device__ __forceinline__ BlockLane block_lane(long long t, int n_points, int c
 }
 
 // The adjacent pairwise tree over the `width` lanes of a `seg`-lane segment;
-// the full sum is returned on lane 0. Every lane of the warp must call it.
+// the sum is returned on lane 0. Every lane of the warp must call it.
 __device__ __forceinline__ double block_tree(double v, const BlockLane& L) {
     for (int off = 1; off < L.seg; off *= 2) {
         const double other = __shfl_down_sync(0xffffffffu, v, off, L.seg);
-        if ((L.lane % (2 * off)) == 0 && L.lane + off < L.width) v = (pt::real(v) + pt::real(other)).v;
+        if ((L.lane % (2 * off)) == 0 && L.lane + off < L.width)
+            v = (pt::real(v) + pt::real(other)).v;
     }
     return v;
 }
 
-// Host-assembled description of a k-table set: meta = [n_tables, then per
-// table n_p, n_t, offset of ln p, offset of T, offset of ln k] into `tables`.
+// meta = [n_tables, then per table n_p, n_t, offset of ln p, of T, of ln k]
 __device__ __forceinline__ void load_optics(ptr::OpticsInput& o, int kind, const int* meta,
                                             const double* tables, const double* q,
                                             double gravity, const double* tau,
@@ -80,137 +82,153 @@ __device__ __forceinline__ void load_optics(ptr::OpticsInput& o, int kind, const
     }
 }
 
-#define PT_RAD_COMMON                                                                     \
-    const int K, const int ncol, const int n_points, const int chunk, const double *p_int, \
-        const double *temperature, const int optics_kind, const int *meta,                \
-        const double *tables, const double *q, const double gravity, const double *tau_in, \
-        const double *ssa_in, const double *asym_in, const double *sc, double *up_out,     \
-        double *dn_out, double *dir_out, int *outside_count
-
 // sc (host-folded scalars): [d, 0.5 d, r3, 0.5 r3, planck t0, planck x_max,
 // sigma, emissivity, 1 - emissivity, stellar albedo]
-template <int CAP>
-__device__ __forceinline__ void thermal_kernel(PT_RAD_COMMON, const int source,
-                                               const int planck_tabulated,
-                                               const double *planck_table, const int closed,
-                                               const double *surface_temperature,
-                                               const double *absorbed_bottom,
-                                               const double *share_total) {
-    const long long t = (long long)blockIdx.x * blockDim.x + threadIdx.x;
-    if (t >= (long long)ncol * n_points) return;
-    const int j = (int)(t / n_points), p = (int)(t % n_points);
-    const ptr::ColumnState c{K, ncol, p_int, temperature};
-    ptr::OpticsInput o;
-    load_optics(o, optics_kind, meta, tables, q, gravity, tau_in, ssa_in, asym_in, n_points);
-    const ptr::PlanckInput pl{planck_tabulated,
-                              ptr::PlanckTableView{n_points, sc[4], sc[5], sc[6], planck_table},
-                              sc[6]};
-    const ptr::ThermalBoundary b{closed, sc[7], sc[8], surface_temperature, absorbed_bottom,
-                                 share_total};
+#define PT_RAD_COMMON                                                                      \
+    const int K, const int ncol, const int n_points, const int chunk, const double *p_int,  \
+        const double *temperature, const int optics_kind, const int *meta,                 \
+        const double *tables, const double *q, const double gravity, const double *tau_in,  \
+        const double *ssa_in, const double *asym_in, const double *sc, long long *prep_base, \
+        double *prep_c, double *prep_qm, long long *prep_row, double *prep_w,               \
+        double *prep_st4, double *up_out, double *dn_out, double *dir_out,                  \
+        int *outside_count
+#define PT_COMMON_ARGS                                                                     \
+    K, ncol, n_points, chunk, p_int, temperature, optics_kind, meta, tables, q, gravity,   \
+        tau_in, ssa_in, asym_in, sc, prep_base, prep_c, prep_qm, prep_row, prep_w, prep_st4, \
+        up_out, dn_out, dir_out, outside_count
+#define PT_THERMAL_PARAMS                                                                  \
+    PT_RAD_COMMON, const int source, const int planck_tabulated, const double *planck_table, \
+        const int closed, const double *surface_temperature, const double *absorbed_bottom,  \
+        const double *share_total
+#define PT_STELLAR_PARAMS                                                                  \
+    PT_RAD_COMMON, const double *toa, const double *mu0, const double *weights,            \
+        const double *albedo_col, const int closure, const int scale, const int diffuse
+#define PT_THERMAL_ARGS                                                                    \
+    PT_COMMON_ARGS, source, planck_tabulated, planck_table, closed, surface_temperature,   \
+        absorbed_bottom, share_total
+#define PT_STELLAR_ARGS                                                                    \
+    PT_COMMON_ARGS, toa, mu0, weights, albedo_col, closure, scale, diffuse
+
+#define PT_SETUP                                                                           \
+    const ptr::ColumnState c{K, ncol, p_int, temperature};                                 \
+    ptr::OpticsInput o;                                                                    \
+    load_optics(o, optics_kind, meta, tables, q, gravity, tau_in, ssa_in, asym_in, n_points); \
+    ptr::ColumnPrep prep{K, ncol, o.n_tables, prep_base, prep_c, prep_qm, prep_row, prep_w,  \
+                         prep_st4};                                                        \
     const ptr::TwoStreamConstants tc{sc[0], sc[1], sc[2], sc[3]};
-    const ChunkLayout L{K, ncol, n_points, chunk};
-    const int out = ptr::thermal_point<CAP>(
-        c, o, pl, b, tc, source, j, p, [&](int i, pt::real up, pt::real down, pt::real) {
-            const long long idx = L.index(i, j, p);
-            up_out[idx] = up.v;
-            dn_out[idx] = down.v;
-        });
-    // the layer states are the same for every point: count them once (p == 0)
-    if (p == 0 && out) atomicAdd(outside_count, out);
-}
-
-template <int CAP>
-__device__ __forceinline__ void stellar_kernel(PT_RAD_COMMON, const double *toa,
-                                               const double *mu0, const double *weights,
-                                               const double *albedo_col, const int closure,
-                                               const int scale, const int diffuse) {
-    const long long t = (long long)blockIdx.x * blockDim.x + threadIdx.x;
-    if (t >= (long long)ncol * n_points) return;
-    const int j = (int)(t / n_points), p = (int)(t % n_points);
-    const ptr::ColumnState c{K, ncol, p_int, temperature};
-    ptr::OpticsInput o;
-    load_optics(o, optics_kind, meta, tables, q, gravity, tau_in, ssa_in, asym_in, n_points);
-    const ptr::StellarInput s{toa, mu0, weights, sc[9], albedo_col, closure, scale, diffuse};
-    const ptr::TwoStreamConstants tc{sc[0], sc[1], sc[2], sc[3]};
-    const ChunkLayout L{K, ncol, n_points, chunk};
-    const int out = ptr::stellar_point<CAP>(
-        c, o, s, tc, j, p, [&](int i, pt::real up, pt::real down, pt::real dir) {
-            const long long idx = L.index(i, j, p);
-            up_out[idx] = up.v;
-            dn_out[idx] = down.v;
-            if (dir_out) dir_out[idx] = dir.v;
-        });
-    if (p == 0 && out) atomicAdd(outside_count, out);
-}
-
-
-// Fused kernels: the same per-point computation, summed in blocks in the
-// kernel. The grid covers ncol * n_blocks * seg threads (a multiple of 32 is
-// not required: the grid is rounded up and the excess threads take part in
-// the shuffles of their warp with a duplicate point).
-template <int CAP>
-__device__ __forceinline__ void thermal_fused(PT_RAD_COMMON, const int source,
-                                              const int planck_tabulated,
-                                              const double *planck_table, const int closed,
-                                              const double *surface_temperature,
-                                              const double *absorbed_bottom,
-                                              const double *share_total, const int seg) {
-    const long long t = (long long)blockIdx.x * blockDim.x + threadIdx.x;
-    const int n_blocks = (n_points + chunk - 1) / chunk;
-    const bool in_grid = t < (long long)ncol * n_blocks * seg;
-    BlockLane L = block_lane(in_grid ? t : 0, n_points, chunk, seg);
-    L.seg = seg;
-    const ptr::ColumnState c{K, ncol, p_int, temperature};
-    ptr::OpticsInput o;
-    load_optics(o, optics_kind, meta, tables, q, gravity, tau_in, ssa_in, asym_in, n_points);
-    const ptr::PlanckInput pl{planck_tabulated,
-                              ptr::PlanckTableView{n_points, sc[4], sc[5], sc[6], planck_table},
-                              sc[6]};
-    const ptr::ThermalBoundary bd{closed, sc[7], sc[8], surface_temperature, absorbed_bottom,
+#define PT_THERMAL_SETUP                                                                   \
+    const ptr::PlanckInput pl{planck_tabulated,                                            \
+                              ptr::PlanckTableView{n_points, sc[4], sc[5], sc[6], planck_table}, \
+                              sc[6]};                                                      \
+    const ptr::ThermalBoundary bd{closed, sc[7], sc[8], surface_temperature, absorbed_bottom, \
                                   share_total};
-    const ptr::TwoStreamConstants tc{sc[0], sc[1], sc[2], sc[3]};
-    const long long plane = (long long)(K + 1) * ncol;
-    const int out = ptr::thermal_point<CAP>(
-        c, o, pl, bd, tc, source, L.j, L.p, [&](int i, pt::real up, pt::real down, pt::real) {
-            const double su = block_tree(up.v, L), sd = block_tree(down.v, L);
-            if (in_grid && L.lane == 0) {
-                const long long idx = (long long)L.b * plane + (long long)i * ncol + L.j;
-                up_out[idx] = su;
-                dn_out[idx] = sd;
-            }
-        });
-    if (in_grid && L.active && L.p == 0 && out) atomicAdd(outside_count, out);
+
+// -- prepare -------------------------------------------------------------------------------
+template <int CAP>
+__device__ __forceinline__ void thermal_prepare(PT_THERMAL_PARAMS) {
+    const long long t = (long long)blockIdx.x * blockDim.x + threadIdx.x;
+    if (t >= (long long)(2 * K + 2) * ncol) return;
+    const int loc = (int)(t / ncol), j = (int)(t % ncol);
+    PT_SETUP
+    PT_THERMAL_SETUP
+    (void)tc;
+    if (loc < K) {
+        const int n_out = ptr::prepare_layer_tables(o, c, loc, j, prep);
+        if (n_out) atomicAdd(outside_count, n_out);
+    }
+    ptr::prepare_planck_location(c, pl, bd, source, loc, j, prep);
 }
 
 template <int CAP>
-__device__ __forceinline__ void stellar_fused(PT_RAD_COMMON, const double *toa,
-                                              const double *mu0, const double *weights,
-                                              const double *albedo_col, const int closure,
-                                              const int scale, const int diffuse,
-                                              const int seg) {
+__device__ __forceinline__ void stellar_prepare(PT_STELLAR_PARAMS) {
+    const long long t = (long long)blockIdx.x * blockDim.x + threadIdx.x;
+    if (t >= (long long)K * ncol) return;
+    const int k = (int)(t / ncol), j = (int)(t % ncol);
+    PT_SETUP
+    (void)tc;
+    const int n_out = ptr::prepare_layer_tables(o, c, k, j, prep);
+    if (n_out) atomicAdd(outside_count, n_out);
+}
+
+// -- transfer, per-point layout --------------------------------------------------------------
+template <int CAP>
+__device__ __forceinline__ void thermal_kernel(PT_THERMAL_PARAMS) {
+    const long long t = (long long)blockIdx.x * blockDim.x + threadIdx.x;
+    if (t >= (long long)ncol * n_points) return;
+    const int j = (int)(t / n_points), p = (int)(t % n_points);
+    PT_SETUP
+    PT_THERMAL_SETUP
+    const ChunkLayout L{K, ncol, n_points, chunk};
+    ptr::thermal_point<CAP>(c, prep, o, pl, bd, tc, source, j, p,
+                            [&](int i, pt::real up, pt::real down, pt::real) {
+                                const long long idx = L.index(i, j, p);
+                                up_out[idx] = up.v;
+                                dn_out[idx] = down.v;
+                            });
+}
+
+template <int CAP>
+__device__ __forceinline__ void stellar_kernel(PT_STELLAR_PARAMS) {
+    const long long t = (long long)blockIdx.x * blockDim.x + threadIdx.x;
+    if (t >= (long long)ncol * n_points) return;
+    const int j = (int)(t / n_points), p = (int)(t % n_points);
+    PT_SETUP
+    const ptr::StellarInput s{toa, mu0, weights, sc[9], albedo_col, closure, scale, diffuse};
+    const ChunkLayout L{K, ncol, n_points, chunk};
+    ptr::stellar_point<CAP>(c, prep, o, s, tc, j, p,
+                            [&](int i, pt::real up, pt::real down, pt::real dir) {
+                                const long long idx = L.index(i, j, p);
+                                up_out[idx] = up.v;
+                                dn_out[idx] = down.v;
+                                dir_out[idx] = dir.v;
+                            });
+}
+
+// -- transfer, fused ------------------------------------------------------------------------
+// The grid covers ncol * n_blocks * seg threads rounded up to whole blocks; the
+// excess threads take part in their warp's shuffles with a duplicate point.
+template <int CAP>
+__device__ __forceinline__ void thermal_fused(PT_THERMAL_PARAMS, const int seg) {
     const long long t = (long long)blockIdx.x * blockDim.x + threadIdx.x;
     const int n_blocks = (n_points + chunk - 1) / chunk;
     const bool in_grid = t < (long long)ncol * n_blocks * seg;
-    BlockLane L = block_lane(in_grid ? t : 0, n_points, chunk, seg);
-    L.seg = seg;
-    const ptr::ColumnState c{K, ncol, p_int, temperature};
-    ptr::OpticsInput o;
-    load_optics(o, optics_kind, meta, tables, q, gravity, tau_in, ssa_in, asym_in, n_points);
-    const ptr::StellarInput s{toa, mu0, weights, sc[9], albedo_col, closure, scale, diffuse};
-    const ptr::TwoStreamConstants tc{sc[0], sc[1], sc[2], sc[3]};
+    const BlockLane L = block_lane(in_grid ? t : 0, n_points, chunk, seg);
+    PT_SETUP
+    PT_THERMAL_SETUP
     const long long plane = (long long)(K + 1) * ncol;
-    const int out = ptr::stellar_point<CAP>(
-        c, o, s, tc, L.j, L.p, [&](int i, pt::real up, pt::real down, pt::real dir) {
-            const double su = block_tree(up.v, L), sd = block_tree(down.v, L),
-                         sr = block_tree(dir.v, L);
-            if (in_grid && L.lane == 0) {
-                const long long idx = (long long)L.b * plane + (long long)i * ncol + L.j;
-                up_out[idx] = su;
-                dn_out[idx] = sd;
-                dir_out[idx] = sr;
-            }
-        });
-    if (in_grid && L.active && L.p == 0 && out) atomicAdd(outside_count, out);
+    ptr::thermal_point<CAP>(c, prep, o, pl, bd, tc, source, L.j, L.p,
+                            [&](int i, pt::real up, pt::real down, pt::real) {
+                                const double su = block_tree(up.v, L);
+                                const double sd = block_tree(down.v, L);
+                                if (in_grid && L.lane == 0) {
+                                    const long long idx = L.b * plane + (long long)i * ncol + L.j;
+                                    up_out[idx] = su;
+                                    dn_out[idx] = sd;
+                                }
+                            });
+}
+
+template <int CAP>
+__device__ __forceinline__ void stellar_fused(PT_STELLAR_PARAMS, const int seg) {
+    const long long t = (long long)blockIdx.x * blockDim.x + threadIdx.x;
+    const int n_blocks = (n_points + chunk - 1) / chunk;
+    const bool in_grid = t < (long long)ncol * n_blocks * seg;
+    const BlockLane L = block_lane(in_grid ? t : 0, n_points, chunk, seg);
+    PT_SETUP
+    const ptr::StellarInput s{toa, mu0, weights, sc[9], albedo_col, closure, scale, diffuse};
+    const long long plane = (long long)(K + 1) * ncol;
+    ptr::stellar_point<CAP>(c, prep, o, s, tc, L.j, L.p,
+                            [&](int i, pt::real up, pt::real down, pt::real dir) {
+                                const double su = block_tree(up.v, L);
+                                const double sd = block_tree(down.v, L);
+                                const double sr = block_tree(dir.v, L);
+                                if (in_grid && L.lane == 0) {
+                                    const long long idx = L.b * plane + (long long)i * ncol + L.j;
+                                    up_out[idx] = su;
+                                    dn_out[idx] = sd;
+                                    dir_out[idx] = sr;
+                                }
+                            });
 }
 
 // Sum of the block sums in block order from 0.0 (the running sum of
@@ -224,34 +242,4 @@ extern "C" __global__ void pt_rad_sum_blocks(const long long plane, const int n_
     pt::real acc(0.0);
     for (int b = 0; b < n_blocks; ++b) acc = acc + pt::real(in[(a * n_blocks + b) * plane + e]);
     out[t] = acc.v;
-}
-
-#define PT_THERMAL_PARAMS                                                                 \
-    PT_RAD_COMMON, const int source, const int planck_tabulated, const double *planck_table, \
-        const int closed, const double *surface_temperature, const double *absorbed_bottom,  \
-        const double *share_total
-#define PT_STELLAR_PARAMS                                                                 \
-    PT_RAD_COMMON, const double *toa, const double *mu0, const double *weights,           \
-        const double *albedo_col, const int closure, const int scale, const int diffuse
-#define PT_COMMON_ARGS                                                                    \
-    K, ncol, n_points, chunk, p_int, temperature, optics_kind, meta, tables, q, gravity,  \
-        tau_in, ssa_in, asym_in, sc, up_out, dn_out, dir_out, outside_count
-#define PT_THERMAL_ARGS                                                                   \
-    PT_COMMON_ARGS, source, planck_tabulated, planck_table, closed, surface_temperature,  \
-        absorbed_bottom, share_total
-#define PT_STELLAR_ARGS                                                                   \
-    PT_COMMON_ARGS, toa, mu0, weights, albedo_col, closure, scale, diffuse
-
-// Native spectral sum: out[i, j] = the k-term quadrature sum of the
-// per-point values in the canonical order pt::blocked_pairwise_sum (blocks of
-// `chunk`), one thread per interface and column.
-extern "C" __global__ void pt_rad_sum_points(const int K, const int ncol, const int n_points,
-                                             const int chunk, const double *a, double *out) {
-    const long long t = (long long)blockIdx.x * blockDim.x + threadIdx.x;
-    if (t >= (long long)(K + 1) * ncol) return;
-    const int i = (int)(t / ncol), j = (int)(t % ncol);
-    const ChunkLayout L{K, ncol, n_points, chunk};
-    out[t] = pt::blocked_pairwise_sum<64>(n_points, chunk, [&](int p) {
-                 return pt::real(a[L.index(i, j, p)]);
-             }).v;
 }

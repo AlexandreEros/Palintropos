@@ -25,22 +25,43 @@ PT_HD bool outside(const KTableView& t, real ln_p, real temperature) {
         || (temperature < real(t.temp[0])) || (temperature > real(t.temp[t.n_t - 1]));
 }
 
-// _layer_k: k at (ln p, T) for point `point`, bilinear in (ln p, T) on ln k.
-PT_HD real layer_k(const KTableView& t, real ln_p, real temperature, int point) {
+// _layer_k, split into its point-independent part (the cell of the table and
+// the four bilinear weight products, formed before they multiply ln k, as in
+// the Python expression) and its evaluation at one point. layer_k is their
+// composition.
+struct TableWeights {
+    long long base;            // ((ip n_t) + it) n_points
+    real c00, c10, c01, c11;   // (1-wp)(1-wt), wp(1-wt), (1-wp)wt, wp wt
+};
+
+PT_HD TableWeights table_weights(const KTableView& t, real ln_p, real temperature) {
     const real lp = clip(ln_p, real(t.ln_p[0]), real(t.ln_p[t.n_p - 1]));
     const real tt = clip(temperature, real(t.temp[0]), real(t.temp[t.n_t - 1]));
     const int ip = clip_index(searchsorted_left(t.ln_p, t.n_p, lp) - 1, 0, t.n_p - 2);
     const int it = clip_index(searchsorted_left(t.temp, t.n_t, tt) - 1, 0, t.n_t - 2);
     const real wp = interval_weight(t.ln_p, ip, lp);
     const real wt = interval_weight(t.temp, it, tt);
-    const int np = t.n_points;
-    const real s00 = real(t.ln_k[((long long)ip * t.n_t + it) * np + point]);
-    const real s10 = real(t.ln_k[((long long)(ip + 1) * t.n_t + it) * np + point]);
-    const real s01 = real(t.ln_k[((long long)ip * t.n_t + it + 1) * np + point]);
-    const real s11 = real(t.ln_k[((long long)(ip + 1) * t.n_t + it + 1) * np + point]);
-    const real out = (real(1.0) - wp) * (real(1.0) - wt) * s00 + wp * (real(1.0) - wt) * s10
-                     + (real(1.0) - wp) * wt * s01 + wp * wt * s11;
-    return exp(out);
+    TableWeights w;
+    w.base = ((long long)ip * t.n_t + it) * t.n_points;
+    w.c00 = (real(1.0) - wp) * (real(1.0) - wt);
+    w.c10 = wp * (real(1.0) - wt);
+    w.c01 = (real(1.0) - wp) * wt;
+    w.c11 = wp * wt;
+    return w;
+}
+
+PT_HD real layer_k_at(const KTableView& t, const TableWeights& w, int point) {
+    const long long np = t.n_points, row = (long long)t.n_t * np;
+    const real s00 = real(t.ln_k[w.base + point]);
+    const real s10 = real(t.ln_k[w.base + row + point]);
+    const real s01 = real(t.ln_k[w.base + np + point]);
+    const real s11 = real(t.ln_k[w.base + row + np + point]);
+    return exp(w.c00 * s00 + w.c10 * s10 + w.c01 * s01 + w.c11 * s11);
+}
+
+// _layer_k: k at (ln p, T) for point `point`, bilinear in (ln p, T) on ln k.
+PT_HD real layer_k(const KTableView& t, real ln_p, real temperature, int point) {
+    return layer_k_at(t, table_weights(t, ln_p, temperature), point);
 }
 
 // Band Planck source of point `point` at `temperature`: linear interpolation
@@ -52,13 +73,32 @@ struct PlanckTableView {
     const double* fraction;   // (n_grid, n_points)
 };
 
-PT_HD real planck_tabulated(const PlanckTableView& p, real temperature, int point) {
+// The band Planck source split likewise: the grid cell, its weight and
+// sigma T^4 do not depend on the point; planck_tabulated is the composition.
+struct PlanckWeights {
+    long long row;   // i n_points
+    real w;          // x - i
+    real s_t4;       // sigma T^4
+};
+
+PT_HD PlanckWeights planck_weights(const PlanckTableView& p, real temperature) {
     const real x = clip(temperature - real(p.t0), real(0.0), real(p.x_max));
     const long long i = truncate(x);
-    const real w = x - real((double)i);
-    const real frac = (real(1.0) - w) * real(p.fraction[i * p.n_points + point])
-                      + w * real(p.fraction[(i + 1) * p.n_points + point]);
-    return frac * (real(p.sigma) * pow(temperature, 4.0));
+    PlanckWeights pw;
+    pw.row = i * p.n_points;
+    pw.w = x - real((double)i);
+    pw.s_t4 = real(p.sigma) * pow(temperature, 4.0);
+    return pw;
+}
+
+PT_HD real planck_at(const PlanckTableView& p, const PlanckWeights& pw, int point) {
+    const real frac = (real(1.0) - pw.w) * real(p.fraction[pw.row + point])
+                      + pw.w * real(p.fraction[pw.row + p.n_points + point]);
+    return frac * pw.s_t4;
+}
+
+PT_HD real planck_tabulated(const PlanckTableView& p, real temperature, int point) {
+    return planck_at(p, planck_weights(p, temperature), point);
 }
 
 // Gray (one-point) Planck source sigma T^4.

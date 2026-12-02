@@ -32,6 +32,25 @@ ptr::OpticsInput optics(int kind, const int* meta, const double* tables, const d
     return o;
 }
 
+// Owner of the ColumnPrep arrays of a whole batch of columns.
+struct HostPrep {
+    std::vector<long long> base, row;
+    std::vector<double> c, qm, w, st4;
+    ptr::ColumnPrep view;
+    HostPrep(int K, int ncol, int n_tables) {
+        const size_t nt = n_tables > 0 ? n_tables : 1, plane = (size_t)K * ncol,
+                     locs = (size_t)(2 * K + 2) * ncol;
+        base.resize(nt * plane);
+        c.resize(nt * 4 * plane);
+        qm.resize(nt * plane);
+        row.resize(locs);
+        w.resize(locs);
+        st4.resize(locs);
+        view = ptr::ColumnPrep{K, ncol, n_tables, base.data(), c.data(), qm.data(), row.data(),
+                               w.data(), st4.data()};
+    }
+};
+
 // Sum the per-point values of one column in blocks: run(p, put) evaluates
 // point p; out (n_out, K + 1, ncol) receives the block-pairwise sums.
 template <class Run>
@@ -80,11 +99,16 @@ long long pt_rad_thermal_host(int K, int ncol, int n_points, int chunk, const do
                               ptr::PlanckTableView{n_points, sc[4], sc[5], sc[6], planck_table}, sc[6]};
     const ptr::ThermalBoundary b{closed, sc[7], sc[8], surface_temperature, absorbed_bottom, share_total};
     const ptr::TwoStreamConstants tc{sc[0], sc[1], sc[2], sc[3]};
+    HostPrep hp(K, ncol, o.n_tables);
     long long outside = 0;
+    for (int j = 0; j < ncol; ++j) {
+        for (int k = 0; k < K; ++k) outside += ptr::prepare_layer_tables(o, c, k, j, hp.view);
+        for (int loc = 0; loc < 2 * K + 2; ++loc)
+            ptr::prepare_planck_location(c, pl, b, source, loc, j, hp.view);
+    }
     for (int j = 0; j < ncol; ++j)
         column_sum(K, ncol, j, n_points, chunk, 2, [&](int p, auto put) {
-            const int n_out = ptr::thermal_point<HOST_CAP>(c, o, pl, b, tc, source, j, p, put);
-            if (p == 0) outside += n_out;
+            ptr::thermal_point<HOST_CAP>(c, hp.view, o, pl, b, tc, source, j, p, put);
         }, out);
     return outside;
 }
@@ -101,11 +125,13 @@ long long pt_rad_stellar_host(int K, int ncol, int n_points, int chunk, const do
     const ptr::OpticsInput o = optics(optics_kind, meta, tables, q, gravity, tau, ssa, asym, n_points);
     const ptr::StellarInput s{toa, mu0, weights, sc[9], albedo_col, closure, scale, diffuse};
     const ptr::TwoStreamConstants tc{sc[0], sc[1], sc[2], sc[3]};
+    HostPrep hp(K, ncol, o.n_tables);
     long long outside = 0;
     for (int j = 0; j < ncol; ++j)
+        for (int k = 0; k < K; ++k) outside += ptr::prepare_layer_tables(o, c, k, j, hp.view);
+    for (int j = 0; j < ncol; ++j)
         column_sum(K, ncol, j, n_points, chunk, 3, [&](int p, auto put) {
-            const int n_out = ptr::stellar_point<HOST_CAP>(c, o, s, tc, j, p, put);
-            if (p == 0) outside += n_out;
+            ptr::stellar_point<HOST_CAP>(c, hp.view, o, s, tc, j, p, put);
         }, out);
     return outside;
 }

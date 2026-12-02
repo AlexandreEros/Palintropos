@@ -98,11 +98,11 @@ def cmd_fluxes(a):
     from native_radiation import NativeRadiation
     info, cfg, rad, column, boundary, toa, mu0 = gate.load(a.capture, a.source)
     nat_b = NativeRadiation(rad, mode="per_point")
-    nat_f = NativeRadiation(rad, mode="fused")
+    nat_f = NativeRadiation(rad, mode="fused", block=a.block)
     calls = {"reference": lambda: rad.fluxes(column, boundary, toa_flux=toa, mu0=mu0),
              "native_per_point_mode": lambda: nat_b.fluxes(column, boundary, toa_flux=toa, mu0=mu0),
              "native_fused_mode": lambda: nat_f.fluxes(column, boundary, toa_flux=toa, mu0=mu0)}
-    res = {"capture": a.capture, "source": rad.source,
+    res = {"capture": a.capture, "source": rad.source, "block": a.block,
            "device": cp.cuda.runtime.getDeviceProperties(0)["name"].decode(),
            "cupy": cp.__version__, "columns": column.ncol, "layers": column.nlay,
            "lw_points": rad.longwave.n_points if rad.longwave else 0,
@@ -160,7 +160,8 @@ cp.zeros(1).sum()                       # CUDA context and CuPy's own kernels fi
 cp.cuda.Device().synchronize()
 t = time.perf_counter()
 m = nr.module(int(sys.argv[1]))
-for f in ("pt_rad_thermal", "pt_rad_stellar", "pt_rad_sum_points"):
+for f in ("pt_rad_thermal_prepare", "pt_rad_stellar_prepare", "pt_rad_thermal_fused",
+          "pt_rad_stellar_fused", "pt_rad_sum_blocks"):
     m.get_function(f)
 cp.cuda.Device().synchronize()
 print(json.dumps({"seconds": time.perf_counter() - t}))
@@ -276,6 +277,7 @@ def main(argv=None) -> int:
     f.add_argument("--source")
     f.add_argument("--repeats", type=int, default=7)
     f.add_argument("--impls", default="reference,native_per_point_mode,native_fused_mode")
+    f.add_argument("--block", type=int, default=128, help="threads per block (fused mode)")
     f.add_argument("--json")
     c = sub.add_parser("compile")
     c.add_argument("--layers", type=int, default=40)
