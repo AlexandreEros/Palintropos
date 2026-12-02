@@ -154,6 +154,11 @@ class NativeRadiation:
                      closure=prov.closure, scale=prov.delta_scale,
                      diffuse=prov.diffuse_incidence)
             return d
+        if stream == "shortwave" and getattr(prov, "analytic_fluxes", None) is not None:
+            # closed forms of a few array operations: they stay the single
+            # (Python) definition, called exactly as Radiation._stellar does
+            d.update(kind="analytic")
+            return d
         raise NotImplementedError(f"prototype: no native form of {type(prov).__name__}")
 
     # -- evaluation ----------------------------------------------------------------
@@ -261,9 +266,10 @@ class NativeRadiation:
         sw = self._sw
         if sw is None or toa_flux is None:
             sw_up, sw_down, sw_dir = zeros, zeros.copy(), zeros.copy()
+        elif sw["kind"] == "analytic":
+            albedo = 0.0 if boundary.kind == "closed" else boundary.albedo
+            sw_up, sw_down, sw_dir = sw["prov"].analytic_fluxes(column, toa_flux, mu0, albedo)
         else:
-            if getattr(sw["prov"], "analytic_fluxes", None) is not None:
-                raise NotImplementedError("analytic stellar providers stay in Python")
             albedo = 0.0 if boundary.kind == "closed" else boundary.albedo
             scalar_albedo = isinstance(albedo, (int, float))
             tau, ssa, asym, has_ssa, has_asym = self._optics_arrays(sw, column)
@@ -311,7 +317,7 @@ class NativeRadiation:
                                           mk(_null(), _null(), _null()))
 
         # table bounds: one read-back for both streams ------------------------------
-        if (sw is not None and sw["kind"] == 0) or (lw is not None and lw["kind"] == 0):
+        if (sw is not None and sw["kind"] == 0) or (lw is not None and lw["kind"] == 0):  # noqa
             c = counts.get()
             for d, n_out in ((sw, int(c[0])), (lw, int(c[1]))):
                 if d is None or d["kind"] != 0 or not n_out:

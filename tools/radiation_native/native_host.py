@@ -126,6 +126,11 @@ class HostRadiation:
             d.update(kind=1, weights=_c(prov.stellar_fractions()), closure=prov.closure,
                      scale=prov.delta_scale, diffuse=prov.diffuse_incidence)
             return d
+        if stream == "shortwave" and getattr(prov, "analytic_fluxes", None) is not None:
+            # closed forms of a few array operations: they stay the single
+            # (Python) definition, called exactly as Radiation._stellar does
+            d.update(kind="analytic")
+            return d
         raise NotImplementedError(f"prototype: no native form of {type(prov).__name__}")
 
     @staticmethod
@@ -150,9 +155,10 @@ class HostRadiation:
         sw = self._sw
         if sw is None or toa_flux is None:
             sw_up, sw_down, sw_dir = zeros, zeros.copy(), zeros.copy()
+        elif sw["kind"] == "analytic":
+            albedo = 0.0 if boundary.kind == "closed" else boundary.albedo
+            sw_up, sw_down, sw_dir = sw["prov"].analytic_fluxes(column, toa_flux, mu0, albedo)
         else:
-            if getattr(sw["prov"], "analytic_fluxes", None) is not None:
-                raise NotImplementedError("analytic stellar providers stay in Python")
             albedo = 0.0 if boundary.kind == "closed" else boundary.albedo
             scalar = isinstance(albedo, (int, float))
             tau, ssa, asym = self._optics(sw, column)

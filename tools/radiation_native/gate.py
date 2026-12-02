@@ -4,7 +4,8 @@ captured inputs (``capture_inputs.py``), on one device, in one process.
     PYTHONPATH=src:tools/radiation_native python tools/radiation_native/gate.py \
         CAPTURE.npz [--source linear|layer-linear|isothermal] [--mode per_point|fused] [--json OUT]
 
-Compares (1) every chunk's per-point fluxes, as the reference's two-stream
+Bitwise means byte-identical (int64 views of the doubles). Compares (1)
+every chunk's per-point fluxes, as the reference's two-stream
 calls return them, with the native per-point fluxes, and (2) the complete
 RadiativeFluxes. Reports bitwise-equal fractions and, where values differ,
 the largest difference in units in the last place and relative to the
@@ -46,8 +47,10 @@ def ulps(a, b):
 
 
 def compare(ref, new, scale_axis=None):
-    ref, new = np.asarray(ref), np.asarray(new)
-    eq = (ref == new) | (np.isnan(ref) & np.isnan(new))
+    ref = np.ascontiguousarray(ref, dtype=np.float64)
+    new = np.ascontiguousarray(new, dtype=np.float64)
+    # bitwise means the same 64 bits: +0.0 and -0.0 differ, NaN payloads count
+    eq = ref.view(np.int64) == new.view(np.int64)
     out = {"n": int(ref.size), "bitwise_fraction": float(eq.mean()),
            "bitwise": bool(eq.all())}
     if not eq.all():

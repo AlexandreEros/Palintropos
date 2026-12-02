@@ -81,7 +81,7 @@ def main(argv=None) -> int:
             seq = seq + allp[..., i]
         out["fluxes"][name] = {"n_points": n, "reference_order": stats(ulp_error(r, ex)),
                                "native_fused_order": stats(ulp_error(f, ex)),
-                               "fused_equals_reference": bool(np.array_equal(f, r)),
+                               "fused_equals_reference": bool(np.array_equal(f.view(np.int64), r.view(np.int64))),
                                "sequential_order": stats(ulp_error(seq, ex))}
     p = cp.asnumpy(column.pressure_interfaces)
     net_ex = exact["lw_down"] - exact["lw_up"] + exact["sw_down"] - exact["sw_up"]

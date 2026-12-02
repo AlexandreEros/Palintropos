@@ -97,6 +97,17 @@ def cases(cp):
     out.append(("gray-sw-absorbing-kmu1", Radiation(None, sw0), col, surf, toa, mu))
     out.append(("gray-sw-per-column-albedo", Radiation(None, GrayShortwave(prof, ssa=0.5, asym=0.3)),
                 col, surf_col_albedo, toa, mu))
+    from tropoi.physics.radiation.gray import (SemiInfiniteScatteringShortwave,
+                                               VerticalPathShortwave)
+    jup_lw = GrayLongwave(OpticalDepthProfile([(1.0, 2.0)], equator=80.0, reference=3.0e5))
+    out.append(("mixed-jupiter-like-analytic-sw-closed",
+                Radiation(jup_lw, SemiInfiniteScatteringShortwave(
+                    OpticalDepthProfile([(1.0, 1.0)], equator=3.0), ssa=0.9, asym=0.1)),
+                col, closed, toa, None))
+    mars_lw = GrayLongwave(OpticalDepthProfile([(1.0, 1.0)], equator=0.2))
+    out.append(("mixed-mars-like-vertical-path-sw-surface",
+                Radiation(mars_lw, VerticalPathShortwave(
+                    OpticalDepthProfile([(1.0, 4.0)], equator=0.2))), col, surf, toa, mu))
     out.append(("gray-both-closed", Radiation(frierson_longwave(), GrayShortwave(prof, ssa=0.3)),
                 col, closed, toa, mu))
     return out
