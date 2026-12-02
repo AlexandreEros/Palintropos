@@ -1,0 +1,1017 @@
+{
+ "provenance": {
+  "commit": "b6d259cea1669dad7005bc69369646660a3f059d",
+  "dirty": false,
+  "device": "NVIDIA GeForce MX110",
+  "cupy": "13.4.1",
+  "nvrtc": [
+   11,
+   8
+  ],
+  "numpy": "2.2.6"
+ },
+ "mode": "per_point",
+ "device": "NVIDIA GeForce MX110",
+ "cupy": "13.4.1",
+ "summary": {
+  "gray-frierson-linear-surface-eps0.85": true,
+  "gray-frierson-layer-linear-surface-eps0.85": true,
+  "gray-frierson-isothermal-surface-eps0.85": true,
+  "gray-thin-linear-closed": true,
+  "gray-scattering-thermal": true,
+  "gray-sw-eddington-delta0": true,
+  "gray-sw-eddington-delta1": true,
+  "gray-sw-eddington-diffuse": true,
+  "gray-sw-quadrature-delta0": true,
+  "gray-sw-quadrature-delta1": true,
+  "gray-sw-quadrature-diffuse": true,
+  "gray-sw-hemispheric-delta0": true,
+  "gray-sw-hemispheric-delta1": true,
+  "gray-sw-hemispheric-diffuse": true,
+  "gray-sw-absorbing-kmu1": true,
+  "gray-sw-per-column-albedo": true,
+  "gray-both-closed": true,
+  "kdist-closed-bottom": true,
+  "kdist-outside-clamp": true,
+  "kdist-outside-error": true
+ },
+ "cases": {
+  "gray-frierson-linear-surface-eps0.85": {
+   "per_point": {
+    "lw_up": {
+     "n": 7967,
+     "bitwise_fraction": 1.0,
+     "bitwise": true
+    },
+    "lw_down": {
+     "n": 7967,
+     "bitwise_fraction": 1.0,
+     "bitwise": true
+    }
+   },
+   "fluxes": {
+    "lw_up": {
+     "n": 7967,
+     "bitwise_fraction": 1.0,
+     "bitwise": true
+    },
+    "lw_down": {
+     "n": 7967,
+     "bitwise_fraction": 1.0,
+     "bitwise": true
+    },
+    "sw_up": {
+     "n": 7967,
+     "bitwise_fraction": 1.0,
+     "bitwise": true
+    },
+    "sw_down": {
+     "n": 7967,
+     "bitwise_fraction": 1.0,
+     "bitwise": true
+    },
+    "sw_down_direct": {
+     "n": 7967,
+     "bitwise_fraction": 1.0,
+     "bitwise": true
+    },
+    "heating": {
+     "n": 7710,
+     "bitwise_fraction": 1.0,
+     "bitwise": true
+    }
+   },
+   "bitwise": true
+  },
+  "gray-frierson-layer-linear-surface-eps0.85": {
+   "per_point": {
+    "lw_up": {
+     "n": 7967,
+     "bitwise_fraction": 1.0,
+     "bitwise": true
+    },
+    "lw_down": {
+     "n": 7967,
+     "bitwise_fraction": 1.0,
+     "bitwise": true
+    }
+   },
+   "fluxes": {
+    "lw_up": {
+     "n": 7967,
+     "bitwise_fraction": 1.0,
+     "bitwise": true
+    },
+    "lw_down": {
+     "n": 7967,
+     "bitwise_fraction": 1.0,
+     "bitwise": true
+    },
+    "sw_up": {
+     "n": 7967,
+     "bitwise_fraction": 1.0,
+     "bitwise": true
+    },
+    "sw_down": {
+     "n": 7967,
+     "bitwise_fraction": 1.0,
+     "bitwise": true
+    },
+    "sw_down_direct": {
+     "n": 7967,
+     "bitwise_fraction": 1.0,
+     "bitwise": true
+    },
+    "heating": {
+     "n": 7710,
+     "bitwise_fraction": 1.0,
+     "bitwise": true
+    }
+   },
+   "bitwise": true
+  },
+  "gray-frierson-isothermal-surface-eps0.85": {
+   "per_point": {
+    "lw_up": {
+     "n": 7967,
+     "bitwise_fraction": 1.0,
+     "bitwise": true
+    },
+    "lw_down": {
+     "n": 7967,
+     "bitwise_fraction": 1.0,
+     "bitwise": true
+    }
+   },
+   "fluxes": {
+    "lw_up": {
+     "n": 7967,
+     "bitwise_fraction": 1.0,
+     "bitwise": true
+    },
+    "lw_down": {
+     "n": 7967,
+     "bitwise_fraction": 1.0,
+     "bitwise": true
+    },
+    "sw_up": {
+     "n": 7967,
+     "bitwise_fraction": 1.0,
+     "bitwise": true
+    },
+    "sw_down": {
+     "n": 7967,
+     "bitwise_fraction": 1.0,
+     "bitwise": true
+    },
+    "sw_down_direct": {
+     "n": 7967,
+     "bitwise_fraction": 1.0,
+     "bitwise": true
+    },
+    "heating": {
+     "n": 7710,
+     "bitwise_fraction": 1.0,
+     "bitwise": true
+    }
+   },
+   "bitwise": true
+  },
+  "gray-thin-linear-closed": {
+   "per_point": {
+    "lw_up": {
+     "n": 7967,
+     "bitwise_fraction": 1.0,
+     "bitwise": true
+    },
+    "lw_down": {
+     "n": 7967,
+     "bitwise_fraction": 1.0,
+     "bitwise": true
+    }
+   },
+   "fluxes": {
+    "lw_up": {
+     "n": 7967,
+     "bitwise_fraction": 1.0,
+     "bitwise": true
+    },
+    "lw_down": {
+     "n": 7967,
+     "bitwise_fraction": 1.0,
+     "bitwise": true
+    },
+    "sw_up": {
+     "n": 7967,
+     "bitwise_fraction": 1.0,
+     "bitwise": true
+    },
+    "sw_down": {
+     "n": 7967,
+     "bitwise_fraction": 1.0,
+     "bitwise": true
+    },
+    "sw_down_direct": {
+     "n": 7967,
+     "bitwise_fraction": 1.0,
+     "bitwise": true
+    },
+    "heating": {
+     "n": 7710,
+     "bitwise_fraction": 1.0,
+     "bitwise": true
+    }
+   },
+   "bitwise": true
+  },
+  "gray-scattering-thermal": {
+   "per_point": {
+    "lw_up": {
+     "n": 7967,
+     "bitwise_fraction": 1.0,
+     "bitwise": true
+    },
+    "lw_down": {
+     "n": 7967,
+     "bitwise_fraction": 1.0,
+     "bitwise": true
+    }
+   },
+   "fluxes": {
+    "lw_up": {
+     "n": 7967,
+     "bitwise_fraction": 1.0,
+     "bitwise": true
+    },
+    "lw_down": {
+     "n": 7967,
+     "bitwise_fraction": 1.0,
+     "bitwise": true
+    },
+    "sw_up": {
+     "n": 7967,
+     "bitwise_fraction": 1.0,
+     "bitwise": true
+    },
+    "sw_down": {
+     "n": 7967,
+     "bitwise_fraction": 1.0,
+     "bitwise": true
+    },
+    "sw_down_direct": {
+     "n": 7967,
+     "bitwise_fraction": 1.0,
+     "bitwise": true
+    },
+    "heating": {
+     "n": 7710,
+     "bitwise_fraction": 1.0,
+     "bitwise": true
+    }
+   },
+   "bitwise": true
+  },
+  "gray-sw-eddington-delta0": {
+   "per_point": {
+    "sw_up": {
+     "n": 7967,
+     "bitwise_fraction": 1.0,
+     "bitwise": true
+    },
+    "sw_down": {
+     "n": 7967,
+     "bitwise_fraction": 1.0,
+     "bitwise": true
+    },
+    "sw_direct": {
+     "n": 7967,
+     "bitwise_fraction": 1.0,
+     "bitwise": true
+    }
+   },
+   "fluxes": {
+    "lw_up": {
+     "n": 7967,
+     "bitwise_fraction": 1.0,
+     "bitwise": true
+    },
+    "lw_down": {
+     "n": 7967,
+     "bitwise_fraction": 1.0,
+     "bitwise": true
+    },
+    "sw_up": {
+     "n": 7967,
+     "bitwise_fraction": 1.0,
+     "bitwise": true
+    },
+    "sw_down": {
+     "n": 7967,
+     "bitwise_fraction": 1.0,
+     "bitwise": true
+    },
+    "sw_down_direct": {
+     "n": 7967,
+     "bitwise_fraction": 1.0,
+     "bitwise": true
+    },
+    "heating": {
+     "n": 7710,
+     "bitwise_fraction": 1.0,
+     "bitwise": true
+    }
+   },
+   "bitwise": true
+  },
+  "gray-sw-eddington-delta1": {
+   "per_point": {
+    "sw_up": {
+     "n": 7967,
+     "bitwise_fraction": 1.0,
+     "bitwise": true
+    },
+    "sw_down": {
+     "n": 7967,
+     "bitwise_fraction": 1.0,
+     "bitwise": true
+    },
+    "sw_direct": {
+     "n": 7967,
+     "bitwise_fraction": 1.0,
+     "bitwise": true
+    }
+   },
+   "fluxes": {
+    "lw_up": {
+     "n": 7967,
+     "bitwise_fraction": 1.0,
+     "bitwise": true
+    },
+    "lw_down": {
+     "n": 7967,
+     "bitwise_fraction": 1.0,
+     "bitwise": true
+    },
+    "sw_up": {
+     "n": 7967,
+     "bitwise_fraction": 1.0,
+     "bitwise": true
+    },
+    "sw_down": {
+     "n": 7967,
+     "bitwise_fraction": 1.0,
+     "bitwise": true
+    },
+    "sw_down_direct": {
+     "n": 7967,
+     "bitwise_fraction": 1.0,
+     "bitwise": true
+    },
+    "heating": {
+     "n": 7710,
+     "bitwise_fraction": 1.0,
+     "bitwise": true
+    }
+   },
+   "bitwise": true
+  },
+  "gray-sw-eddington-diffuse": {
+   "per_point": {
+    "sw_up": {
+     "n": 7967,
+     "bitwise_fraction": 1.0,
+     "bitwise": true
+    },
+    "sw_down": {
+     "n": 7967,
+     "bitwise_fraction": 1.0,
+     "bitwise": true
+    },
+    "sw_direct": {
+     "n": 7967,
+     "bitwise_fraction": 1.0,
+     "bitwise": true
+    }
+   },
+   "fluxes": {
+    "lw_up": {
+     "n": 7967,
+     "bitwise_fraction": 1.0,
+     "bitwise": true
+    },
+    "lw_down": {
+     "n": 7967,
+     "bitwise_fraction": 1.0,
+     "bitwise": true
+    },
+    "sw_up": {
+     "n": 7967,
+     "bitwise_fraction": 1.0,
+     "bitwise": true
+    },
+    "sw_down": {
+     "n": 7967,
+     "bitwise_fraction": 1.0,
+     "bitwise": true
+    },
+    "sw_down_direct": {
+     "n": 7967,
+     "bitwise_fraction": 1.0,
+     "bitwise": true
+    },
+    "heating": {
+     "n": 7710,
+     "bitwise_fraction": 1.0,
+     "bitwise": true
+    }
+   },
+   "bitwise": true
+  },
+  "gray-sw-quadrature-delta0": {
+   "per_point": {
+    "sw_up": {
+     "n": 7967,
+     "bitwise_fraction": 1.0,
+     "bitwise": true
+    },
+    "sw_down": {
+     "n": 7967,
+     "bitwise_fraction": 1.0,
+     "bitwise": true
+    },
+    "sw_direct": {
+     "n": 7967,
+     "bitwise_fraction": 1.0,
+     "bitwise": true
+    }
+   },
+   "fluxes": {
+    "lw_up": {
+     "n": 7967,
+     "bitwise_fraction": 1.0,
+     "bitwise": true
+    },
+    "lw_down": {
+     "n": 7967,
+     "bitwise_fraction": 1.0,
+     "bitwise": true
+    },
+    "sw_up": {
+     "n": 7967,
+     "bitwise_fraction": 1.0,
+     "bitwise": true
+    },
+    "sw_down": {
+     "n": 7967,
+     "bitwise_fraction": 1.0,
+     "bitwise": true
+    },
+    "sw_down_direct": {
+     "n": 7967,
+     "bitwise_fraction": 1.0,
+     "bitwise": true
+    },
+    "heating": {
+     "n": 7710,
+     "bitwise_fraction": 1.0,
+     "bitwise": true
+    }
+   },
+   "bitwise": true
+  },
+  "gray-sw-quadrature-delta1": {
+   "per_point": {
+    "sw_up": {
+     "n": 7967,
+     "bitwise_fraction": 1.0,
+     "bitwise": true
+    },
+    "sw_down": {
+     "n": 7967,
+     "bitwise_fraction": 1.0,
+     "bitwise": true
+    },
+    "sw_direct": {
+     "n": 7967,
+     "bitwise_fraction": 1.0,
+     "bitwise": true
+    }
+   },
+   "fluxes": {
+    "lw_up": {
+     "n": 7967,
+     "bitwise_fraction": 1.0,
+     "bitwise": true
+    },
+    "lw_down": {
+     "n": 7967,
+     "bitwise_fraction": 1.0,
+     "bitwise": true
+    },
+    "sw_up": {
+     "n": 7967,
+     "bitwise_fraction": 1.0,
+     "bitwise": true
+    },
+    "sw_down": {
+     "n": 7967,
+     "bitwise_fraction": 1.0,
+     "bitwise": true
+    },
+    "sw_down_direct": {
+     "n": 7967,
+     "bitwise_fraction": 1.0,
+     "bitwise": true
+    },
+    "heating": {
+     "n": 7710,
+     "bitwise_fraction": 1.0,
+     "bitwise": true
+    }
+   },
+   "bitwise": true
+  },
+  "gray-sw-quadrature-diffuse": {
+   "per_point": {
+    "sw_up": {
+     "n": 7967,
+     "bitwise_fraction": 1.0,
+     "bitwise": true
+    },
+    "sw_down": {
+     "n": 7967,
+     "bitwise_fraction": 1.0,
+     "bitwise": true
+    },
+    "sw_direct": {
+     "n": 7967,
+     "bitwise_fraction": 1.0,
+     "bitwise": true
+    }
+   },
+   "fluxes": {
+    "lw_up": {
+     "n": 7967,
+     "bitwise_fraction": 1.0,
+     "bitwise": true
+    },
+    "lw_down": {
+     "n": 7967,
+     "bitwise_fraction": 1.0,
+     "bitwise": true
+    },
+    "sw_up": {
+     "n": 7967,
+     "bitwise_fraction": 1.0,
+     "bitwise": true
+    },
+    "sw_down": {
+     "n": 7967,
+     "bitwise_fraction": 1.0,
+     "bitwise": true
+    },
+    "sw_down_direct": {
+     "n": 7967,
+     "bitwise_fraction": 1.0,
+     "bitwise": true
+    },
+    "heating": {
+     "n": 7710,
+     "bitwise_fraction": 1.0,
+     "bitwise": true
+    }
+   },
+   "bitwise": true
+  },
+  "gray-sw-hemispheric-delta0": {
+   "per_point": {
+    "sw_up": {
+     "n": 7967,
+     "bitwise_fraction": 1.0,
+     "bitwise": true
+    },
+    "sw_down": {
+     "n": 7967,
+     "bitwise_fraction": 1.0,
+     "bitwise": true
+    },
+    "sw_direct": {
+     "n": 7967,
+     "bitwise_fraction": 1.0,
+     "bitwise": true
+    }
+   },
+   "fluxes": {
+    "lw_up": {
+     "n": 7967,
+     "bitwise_fraction": 1.0,
+     "bitwise": true
+    },
+    "lw_down": {
+     "n": 7967,
+     "bitwise_fraction": 1.0,
+     "bitwise": true
+    },
+    "sw_up": {
+     "n": 7967,
+     "bitwise_fraction": 1.0,
+     "bitwise": true
+    },
+    "sw_down": {
+     "n": 7967,
+     "bitwise_fraction": 1.0,
+     "bitwise": true
+    },
+    "sw_down_direct": {
+     "n": 7967,
+     "bitwise_fraction": 1.0,
+     "bitwise": true
+    },
+    "heating": {
+     "n": 7710,
+     "bitwise_fraction": 1.0,
+     "bitwise": true
+    }
+   },
+   "bitwise": true
+  },
+  "gray-sw-hemispheric-delta1": {
+   "per_point": {
+    "sw_up": {
+     "n": 7967,
+     "bitwise_fraction": 1.0,
+     "bitwise": true
+    },
+    "sw_down": {
+     "n": 7967,
+     "bitwise_fraction": 1.0,
+     "bitwise": true
+    },
+    "sw_direct": {
+     "n": 7967,
+     "bitwise_fraction": 1.0,
+     "bitwise": true
+    }
+   },
+   "fluxes": {
+    "lw_up": {
+     "n": 7967,
+     "bitwise_fraction": 1.0,
+     "bitwise": true
+    },
+    "lw_down": {
+     "n": 7967,
+     "bitwise_fraction": 1.0,
+     "bitwise": true
+    },
+    "sw_up": {
+     "n": 7967,
+     "bitwise_fraction": 1.0,
+     "bitwise": true
+    },
+    "sw_down": {
+     "n": 7967,
+     "bitwise_fraction": 1.0,
+     "bitwise": true
+    },
+    "sw_down_direct": {
+     "n": 7967,
+     "bitwise_fraction": 1.0,
+     "bitwise": true
+    },
+    "heating": {
+     "n": 7710,
+     "bitwise_fraction": 1.0,
+     "bitwise": true
+    }
+   },
+   "bitwise": true
+  },
+  "gray-sw-hemispheric-diffuse": {
+   "per_point": {
+    "sw_up": {
+     "n": 7967,
+     "bitwise_fraction": 1.0,
+     "bitwise": true
+    },
+    "sw_down": {
+     "n": 7967,
+     "bitwise_fraction": 1.0,
+     "bitwise": true
+    },
+    "sw_direct": {
+     "n": 7967,
+     "bitwise_fraction": 1.0,
+     "bitwise": true
+    }
+   },
+   "fluxes": {
+    "lw_up": {
+     "n": 7967,
+     "bitwise_fraction": 1.0,
+     "bitwise": true
+    },
+    "lw_down": {
+     "n": 7967,
+     "bitwise_fraction": 1.0,
+     "bitwise": true
+    },
+    "sw_up": {
+     "n": 7967,
+     "bitwise_fraction": 1.0,
+     "bitwise": true
+    },
+    "sw_down": {
+     "n": 7967,
+     "bitwise_fraction": 1.0,
+     "bitwise": true
+    },
+    "sw_down_direct": {
+     "n": 7967,
+     "bitwise_fraction": 1.0,
+     "bitwise": true
+    },
+    "heating": {
+     "n": 7710,
+     "bitwise_fraction": 1.0,
+     "bitwise": true
+    }
+   },
+   "bitwise": true
+  },
+  "gray-sw-absorbing-kmu1": {
+   "per_point": {
+    "sw_up": {
+     "n": 7967,
+     "bitwise_fraction": 1.0,
+     "bitwise": true
+    },
+    "sw_down": {
+     "n": 7967,
+     "bitwise_fraction": 1.0,
+     "bitwise": true
+    },
+    "sw_direct": {
+     "n": 7967,
+     "bitwise_fraction": 1.0,
+     "bitwise": true
+    }
+   },
+   "fluxes": {
+    "lw_up": {
+     "n": 7967,
+     "bitwise_fraction": 1.0,
+     "bitwise": true
+    },
+    "lw_down": {
+     "n": 7967,
+     "bitwise_fraction": 1.0,
+     "bitwise": true
+    },
+    "sw_up": {
+     "n": 7967,
+     "bitwise_fraction": 1.0,
+     "bitwise": true
+    },
+    "sw_down": {
+     "n": 7967,
+     "bitwise_fraction": 1.0,
+     "bitwise": true
+    },
+    "sw_down_direct": {
+     "n": 7967,
+     "bitwise_fraction": 1.0,
+     "bitwise": true
+    },
+    "heating": {
+     "n": 7710,
+     "bitwise_fraction": 1.0,
+     "bitwise": true
+    }
+   },
+   "bitwise": true
+  },
+  "gray-sw-per-column-albedo": {
+   "per_point": {
+    "sw_up": {
+     "n": 7967,
+     "bitwise_fraction": 1.0,
+     "bitwise": true
+    },
+    "sw_down": {
+     "n": 7967,
+     "bitwise_fraction": 1.0,
+     "bitwise": true
+    },
+    "sw_direct": {
+     "n": 7967,
+     "bitwise_fraction": 1.0,
+     "bitwise": true
+    }
+   },
+   "fluxes": {
+    "lw_up": {
+     "n": 7967,
+     "bitwise_fraction": 1.0,
+     "bitwise": true
+    },
+    "lw_down": {
+     "n": 7967,
+     "bitwise_fraction": 1.0,
+     "bitwise": true
+    },
+    "sw_up": {
+     "n": 7967,
+     "bitwise_fraction": 1.0,
+     "bitwise": true
+    },
+    "sw_down": {
+     "n": 7967,
+     "bitwise_fraction": 1.0,
+     "bitwise": true
+    },
+    "sw_down_direct": {
+     "n": 7967,
+     "bitwise_fraction": 1.0,
+     "bitwise": true
+    },
+    "heating": {
+     "n": 7710,
+     "bitwise_fraction": 1.0,
+     "bitwise": true
+    }
+   },
+   "bitwise": true
+  },
+  "gray-both-closed": {
+   "per_point": {
+    "sw_up": {
+     "n": 7967,
+     "bitwise_fraction": 1.0,
+     "bitwise": true
+    },
+    "sw_down": {
+     "n": 7967,
+     "bitwise_fraction": 1.0,
+     "bitwise": true
+    },
+    "sw_direct": {
+     "n": 7967,
+     "bitwise_fraction": 1.0,
+     "bitwise": true
+    },
+    "lw_up": {
+     "n": 7967,
+     "bitwise_fraction": 1.0,
+     "bitwise": true
+    },
+    "lw_down": {
+     "n": 7967,
+     "bitwise_fraction": 1.0,
+     "bitwise": true
+    }
+   },
+   "fluxes": {
+    "lw_up": {
+     "n": 7967,
+     "bitwise_fraction": 1.0,
+     "bitwise": true
+    },
+    "lw_down": {
+     "n": 7967,
+     "bitwise_fraction": 1.0,
+     "bitwise": true
+    },
+    "sw_up": {
+     "n": 7967,
+     "bitwise_fraction": 1.0,
+     "bitwise": true
+    },
+    "sw_down": {
+     "n": 7967,
+     "bitwise_fraction": 1.0,
+     "bitwise": true
+    },
+    "sw_down_direct": {
+     "n": 7967,
+     "bitwise_fraction": 1.0,
+     "bitwise": true
+    },
+    "heating": {
+     "n": 7710,
+     "bitwise_fraction": 1.0,
+     "bitwise": true
+    }
+   },
+   "bitwise": true
+  },
+  "kdist-closed-bottom": {
+   "per_point": {
+    "sw_up": {
+     "n": 32915456,
+     "bitwise_fraction": 1.0,
+     "bitwise": true
+    },
+    "sw_down": {
+     "n": 32915456,
+     "bitwise_fraction": 1.0,
+     "bitwise": true
+    },
+    "sw_direct": {
+     "n": 32915456,
+     "bitwise_fraction": 1.0,
+     "bitwise": true
+    },
+    "lw_up": {
+     "n": 16793600,
+     "bitwise_fraction": 1.0,
+     "bitwise": true
+    },
+    "lw_down": {
+     "n": 16793600,
+     "bitwise_fraction": 1.0,
+     "bitwise": true
+    }
+   },
+   "fluxes": {
+    "lw_up": {
+     "n": 83968,
+     "bitwise_fraction": 1.0,
+     "bitwise": true
+    },
+    "lw_down": {
+     "n": 83968,
+     "bitwise_fraction": 1.0,
+     "bitwise": true
+    },
+    "sw_up": {
+     "n": 83968,
+     "bitwise_fraction": 1.0,
+     "bitwise": true
+    },
+    "sw_down": {
+     "n": 83968,
+     "bitwise_fraction": 1.0,
+     "bitwise": true
+    },
+    "sw_down_direct": {
+     "n": 83968,
+     "bitwise_fraction": 1.0,
+     "bitwise": true
+    },
+    "heating": {
+     "n": 81920,
+     "bitwise_fraction": 1.0,
+     "bitwise": true
+    }
+   },
+   "bitwise": true
+  },
+  "kdist-outside-clamp": {
+   "bitwise": true,
+   "fluxes": {
+    "lw_up": {
+     "n": 83968,
+     "bitwise_fraction": 1.0,
+     "bitwise": true
+    },
+    "lw_down": {
+     "n": 83968,
+     "bitwise_fraction": 1.0,
+     "bitwise": true
+    },
+    "sw_up": {
+     "n": 83968,
+     "bitwise_fraction": 1.0,
+     "bitwise": true
+    },
+    "sw_down": {
+     "n": 83968,
+     "bitwise_fraction": 1.0,
+     "bitwise": true
+    },
+    "heating": {
+     "n": 81920,
+     "bitwise_fraction": 1.0,
+     "bitwise": true
+    }
+   },
+   "clamped_layers": {
+    "reference": [
+     1040,
+     2000
+    ],
+    "native": [
+     1040,
+     2000
+    ]
+   }
+  },
+  "kdist-outside-error": {
+   "bitwise": true,
+   "both_refused": true,
+   "reference": "80 layer states lie outside the k-table of 'thai_ben2' (valid: p in [1, 1e+06] Pa, T in [100, 400] K; asked: p in [1.18e",
+   "native": "80 layer states lie outside the k-table of 'thai_ben2' (valid: p in [1, 1e+06] Pa, T in [100, 400] K; asked: p in [1.18e"
+  }
+ }
+}

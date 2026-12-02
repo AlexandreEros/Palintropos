@@ -1,0 +1,128 @@
+{
+ "capture": "captures/thai-ben2-uniform-d760.npz",
+ "source": "layer-linear",
+ "compiler": "g++ (Ubuntu 13.3.0-6ubuntu2~24.04.1) 13.3.0",
+ "flags": [
+  "-O2",
+  "-std=c++14",
+  "-ffp-contract=off",
+  "-fno-fast-math"
+ ],
+ "numpy": "2.4.6",
+ "seconds": {
+  "numpy_reference": 11.876725172000079,
+  "native_host_single_thread": 8.158126005999975
+ },
+ "host_vs_numpy": {
+  "lw_up": {
+   "n": 83968,
+   "bitwise_fraction": 0.10939881859756098,
+   "bitwise": false,
+   "max_abs": 4.604316927725449e-12,
+   "max_rel_column_scale": 4.2279089069776556e-14,
+   "max_ulps": 453
+  },
+  "lw_down": {
+   "n": 83968,
+   "bitwise_fraction": 0.06658488948170732,
+   "bitwise": false,
+   "max_abs": 4.490630090003833e-12,
+   "max_rel_column_scale": 6.498171327290582e-14,
+   "max_ulps": 3830
+  },
+  "sw_up": {
+   "n": 83968,
+   "bitwise_fraction": 0.5206745426829268,
+   "bitwise": false,
+   "max_abs": 1.7053025658242404e-13,
+   "max_rel_column_scale": 1.1725053584338721e-15,
+   "max_ulps": 10
+  },
+  "sw_down": {
+   "n": 83968,
+   "bitwise_fraction": 0.6879287347560976,
+   "bitwise": false,
+   "max_abs": 4.547473508864641e-13,
+   "max_rel_column_scale": 5.44358271086565e-16,
+   "max_ulps": 6
+  },
+  "sw_down_direct": {
+   "n": 83968,
+   "bitwise_fraction": 0.6879287347560976,
+   "bitwise": false,
+   "max_abs": 4.547473508864641e-13,
+   "max_rel_column_scale": 5.44358271086565e-16,
+   "max_ulps": 6
+  },
+  "heating": {
+   "n": 81920,
+   "bitwise_fraction": 0.1422607421875,
+   "bitwise": false,
+   "max_abs": 2.749468946787459e-18,
+   "max_rel_column_scale": 3.536344026131126e-14,
+   "max_ulps": 40502443
+  }
+ },
+ "device": "Tesla T4",
+ "host_vs_cuda": {
+  "lw_up": {
+   "n": 83968,
+   "bitwise_fraction": 0.706078506097561,
+   "bitwise": false,
+   "max_abs": 2.6147972675971687e-12,
+   "max_rel_column_scale": 3.3911684018432466e-15,
+   "max_ulps": 46
+  },
+  "lw_down": {
+   "n": 83968,
+   "bitwise_fraction": 0.654761337652439,
+   "bitwise": false,
+   "max_abs": 2.5579538487363607e-12,
+   "max_rel_column_scale": 5.56453618191151e-15,
+   "max_ulps": 718
+  },
+  "sw_up": {
+   "n": 83968,
+   "bitwise_fraction": 0.9857564786585366,
+   "bitwise": false,
+   "max_abs": 5.684341886080802e-14,
+   "max_rel_column_scale": 4.2900089863104323e-16,
+   "max_ulps": 2
+  },
+  "sw_down": {
+   "n": 83968,
+   "bitwise_fraction": 0.990746474847561,
+   "bitwise": false,
+   "max_abs": 2.2737367544323206e-13,
+   "max_rel_column_scale": 3.3912174694514167e-16,
+   "max_ulps": 2
+  },
+  "sw_down_direct": {
+   "n": 83968,
+   "bitwise_fraction": 0.990746474847561,
+   "bitwise": false,
+   "max_abs": 2.2737367544323206e-13,
+   "max_rel_column_scale": 3.3912174694514167e-16,
+   "max_ulps": 2
+  },
+  "heating": {
+   "n": 81920,
+   "bitwise_fraction": 0.36793212890625,
+   "bitwise": false,
+   "max_abs": 2.1751806085490433e-18,
+   "max_rel_column_scale": 2.513752179767275e-14,
+   "max_ulps": 1915856
+  }
+ },
+ "provenance": {
+  "commit": "e6149971b05f8b785cd32dcb6387650fe402b488",
+  "dirty": true,
+  "device": "Tesla T4",
+  "cupy": "14.0.1",
+  "nvrtc": [
+   13,
+   0
+  ],
+  "numpy": "2.4.6"
+ }
+}

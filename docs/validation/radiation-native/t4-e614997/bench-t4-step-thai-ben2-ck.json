@@ -1,0 +1,49 @@
+{
+ "preset": "dev-thai-ben2-ck",
+ "overrides": {},
+ "config_sha256": "a963e4a71d599972a59e6aaa6449f7be53e0a4cbc570c3fd48983f8547a89a06",
+ "device": "Tesla T4",
+ "cupy": "14.0.1",
+ "steps": 72,
+ "warm": 6,
+ "runs": {
+  "reference": {
+   "s_per_step": [
+    0.5528999959444434,
+    0.5563945093194447
+   ],
+   "state_sha256": [
+    "fa4e581a4d7589efd5cb72f0052167d430a0e67063994e21c3121e381526e929"
+   ],
+   "pool_bytes": [
+    358472192,
+    367001088
+   ]
+  },
+  "native": {
+   "s_per_step": [
+    0.2837067064305548,
+    0.29472541683333336
+   ],
+   "state_sha256": [
+    "fa4e581a4d7589efd5cb72f0052167d430a0e67063994e21c3121e381526e929"
+   ],
+   "pool_bytes": [
+    145536512,
+    153524736
+   ]
+  }
+ },
+ "end_state_bitwise": true,
+ "provenance": {
+  "commit": "e6149971b05f8b785cd32dcb6387650fe402b488",
+  "dirty": true,
+  "device": "Tesla T4",
+  "cupy": "14.0.1",
+  "nvrtc": [
+   13,
+   0
+  ],
+  "numpy": "2.4.6"
+ }
+}

@@ -1,0 +1,31 @@
+{
+ "device": "Tesla T4",
+ "cupy": "14.0.1",
+ "nvrtc": [
+  13,
+  0
+ ],
+ "runs": [
+  {
+   "cold": 1.8722646609999174
+  },
+  {
+   "warm": 0.01966765299994222
+  },
+  {
+   "warm": 0.02035840200005623
+  }
+ ],
+ "note": "seconds to build the module and load its kernels, after CuPy, the glue and a CUDA context are up; cold = empty CuPy cache (NVRTC compile), warm = CuPy's disk cache",
+ "provenance": {
+  "commit": "e6149971b05f8b785cd32dcb6387650fe402b488",
+  "dirty": true,
+  "device": "Tesla T4",
+  "cupy": "14.0.1",
+  "nvrtc": [
+   13,
+   0
+  ],
+  "numpy": "2.4.6"
+ }
+}

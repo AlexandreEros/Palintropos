@@ -1,0 +1,59 @@
+{
+ "capture": "captures/thai-ben2-uniform-d760.npz",
+ "source": "layer-linear",
+ "block": 256,
+ "device": "Tesla T4",
+ "cupy": "14.0.1",
+ "columns": 2048,
+ "layers": 40,
+ "lw_points": 200,
+ "sw_points": 392,
+ "fluxes_call": {
+  "native_fused_mode": {
+   "median_s": 0.14996620700003405,
+   "min_s": 0.14864047500009292,
+   "max_s": 0.15126985100005186,
+   "n": 9
+  }
+ },
+ "memory_pool_bytes": {
+  "native_fused_mode": {
+   "peak_used_above_baseline_bytes": 61031424,
+   "baseline_used_bytes": 9926656,
+   "pool_total_bytes": 71250944
+  }
+ },
+ "kernels_fused_mode": {
+  "pt_rad_stellar_prepare": {
+   "median_s": 0.00012656000256538392,
+   "calls_per_fluxes": 1
+  },
+  "pt_rad_stellar_fused": {
+   "median_s": 0.11157100677490235,
+   "calls_per_fluxes": 1
+  },
+  "pt_rad_sum_blocks": {
+   "median_s": 0.0001847199983894825,
+   "calls_per_fluxes": 2
+  },
+  "pt_rad_thermal_prepare": {
+   "median_s": 0.00028044798970222476,
+   "calls_per_fluxes": 1
+  },
+  "pt_rad_thermal_fused": {
+   "median_s": 0.035108863830566404,
+   "calls_per_fluxes": 1
+  }
+ },
+ "provenance": {
+  "commit": "e6149971b05f8b785cd32dcb6387650fe402b488",
+  "dirty": true,
+  "device": "Tesla T4",
+  "cupy": "14.0.1",
+  "nvrtc": [
+   13,
+   0
+  ],
+  "numpy": "2.4.6"
+ }
+}

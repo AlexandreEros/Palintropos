@@ -188,15 +188,195 @@ See the two run summaries below:
 All timings are on a Colab Tesla T4, driver 580.82.07. The reference path is
 re-timed in the same session as the native one.
 
-<!-- RUN-SUMMARIES -->
+### Headline (T4, after the hoisting pass, `e614997`; medians of 9 calls, step runs of 72 steps, two runs each)
+
+| Measure | Reference (CuPy) | Native (fused) | |
+| --- | --- | --- | --- |
+| THAI `Radiation.fluxes`, T21L40, 200 + 392 k-terms | 0.885 s | **0.150 s** | 5.9x (measured) |
+| of which native kernels | | stellar 112.5 ms, thermal 35.1 ms, prepare 0.45 ms, block sums 0.2 ms | |
+| Kernel launches per call (Nsight, 6 minus 2 calls) | 37,256 | **15** | |
+| Stream synchronizations per call | 38 | **1** (the out-of-table count) | |
+| Device copies per call | 4,169 | 3 | |
+| Peak memory-pool use of one call, above the warm baseline | 277 MB | **61 MB** | per-point mode: 799 MB |
+| Complete step `dev-thai-ben2-ck` (radiation every 3rd step) | 0.553, 0.556 s/step | **0.284, 0.295 s/step** | 1.9x; end state bitwise (`fa4e581a…`) |
+| Earth gray `Radiation.fluxes`, T21L25 | 25.8 ms | **3.1 ms** | |
+| Complete step Earth gray (radiation every step) | 0.102, 0.109 s/step | **0.073, 0.073 s/step** | 1.4x; end state bitwise (`b3250f5a…`) |
+| Cold compile / warm load of the native module | | 1.9 s / 0.02 s | |
+
+**What this establishes.**
+- The launch overhead is eliminated: 37,256 → 15 launches and 38 → 1
+  synchronization per call. This is measured.
+- The remaining cost is the arithmetic of the kernels: 148 of the 150 ms
+  are kernel time.
+- The one-to-two-orders-of-magnitude figure suggested earlier is not borne
+  out for the call. The measured gain is 5.9x for THAI, and 8x for Earth
+  gray.
+- At the step level, radiation went from about 57% of the THAI step to about
+  50 ms of the 0.29 s step. That is an estimate: the 150 ms call is held for
+  3 steps. The step-level speed-up is measured.
+
+**The kernel is compute-bound: a hypothesis, supported but not proven.**
+Three observations support it:
+- block size does not matter: 64, 128 and 256 threads give 0.151, 0.150 and
+  0.150 s;
+- removing transcendentals cut the thermal kernel in proportion: 80.9 →
+  35.1 ms when the per-point `log`, the two `pow` and the table searches
+  moved to the prepare stage;
+- the T4's FP64 rate is 1/32 of its FP32 rate.
+
+No profiler counters (FP64 pipe use, local-memory traffic) were collected.
+The stellar kernel (112 ms) has no comparable point-independent work left.
+Its per-point transcendentals are `exp` for k, `sqrt`, `exp`, `expm1`, then
+`sqrt`, `exp`, `exp` for the direct beam. Any further gain there would mean
+reorganizing arithmetic, which this study does not propose.
+
+**Pre-hoist** (`133f077`): fused call 0.218 s; thermal 80.9 ms, stellar
+135.4 ms; THAI step 0.306-0.310 s/step; 13 launches per call. The hoisting
+pass moved no arithmetic, and every gate is bitwise in both runs.
+
+**CPU on the T4 VM** (g++ 13.3, NumPy 2.4.6):
+- native host against native CUDA: as on WSL (718 ulp, 5.6e-15 of column
+  scale), so the g++ and Clang host builds agree with the device equally;
+- native host against production NumPy: wider than on WSL, 3,830 ulp and
+  6.5e-14 of column scale. This host's NumPy uses its own transcendental
+  implementations. The substrate audit saw the same kind of host-dependent
+  NumPy difference (§14.3).
+- single-threaded host: 8.2 s against 11.9 s for NumPy.
+
+### Run `t4-e614997` (after the hoisting pass)
+
+| Gate | Mode | Bitwise (every per-point value and output) | Native launches (glue count) |
+| --- | --- | --- | --- |
+| earth-gray | fused | True | 6 |
+| earth-gray | per_point | True | 4 |
+| thai-ben2-stretched-d30-isothermal | fused | True | 6 |
+| thai-ben2-stretched-d30-isothermal | per_point | True | 4 |
+| thai-ben2-stretched-d30-layer-linear | fused | True | 6 |
+| thai-ben2-stretched-d30-layer-linear | per_point | True | 4 |
+| thai-ben2-stretched-d30-linear | fused | True | 6 |
+| thai-ben2-stretched-d30-linear | per_point | True | 4 |
+| thai-ben2-uniform-d760-isothermal | fused | True | 6 |
+| thai-ben2-uniform-d760-isothermal | per_point | True | 4 |
+| thai-ben2-uniform-d760-layer-linear | fused | True | 6 |
+| thai-ben2-uniform-d760-layer-linear | per_point | True | 4 |
+| thai-ben2-uniform-d760-linear | fused | True | 6 |
+| thai-ben2-uniform-d760-linear | per_point | True | 4 |
+| coverage (synthetic cases) | fused | 20 / 20 | |
+| coverage (synthetic cases) | per_point | 20 / 20 | |
+
+| Case | Implementation | Block | Median s per call (min-max, n) | Peak pool above warm baseline |
+| --- | --- | --- | --- | --- |
+| earth-gray-t21l25-s72 | reference | 128 | 0.0258 (0.0250-0.0407, 9) | 11 MB |
+| earth-gray-t21l25-s72 | native_per_point_mode | 128 | 0.0132 (0.0131-0.0138, 9) | 12 MB |
+| earth-gray-t21l25-s72 | native_fused_mode | 128 | 0.0031 (0.0029-0.0036, 9) | 12 MB |
+| thai-ben2-uniform-d760-block256 | native_fused_mode | 256 | 0.1500 (0.1486-0.1513, 9) | 61 MB |
+| thai-ben2-uniform-d760-block64 | native_fused_mode | 64 | 0.1514 (0.1495-0.1521, 9) | 61 MB |
+| thai-ben2-uniform-d760 | reference | 128 | 0.8850 (0.8567-0.9055, 9) | 277 MB |
+| thai-ben2-uniform-d760 | native_per_point_mode | 128 | 0.2785 (0.2778-0.2792, 9) | 799 MB |
+| thai-ben2-uniform-d760 | native_fused_mode | 128 | 0.1503 (0.1495-0.1510, 9) | 61 MB |
+
+| Case | Kernel (fused mode) | Median s | Calls per fluxes |
+| --- | --- | --- | --- |
+| earth-gray-t21l25-s72 | pt_rad_stellar_prepare | 0.00004 | 1 |
+| earth-gray-t21l25-s72 | pt_rad_stellar_fused | 0.00087 | 1 |
+| earth-gray-t21l25-s72 | pt_rad_sum_blocks | 0.00002 | 2 |
+| earth-gray-t21l25-s72 | pt_rad_thermal_prepare | 0.00024 | 1 |
+| earth-gray-t21l25-s72 | pt_rad_thermal_fused | 0.00045 | 1 |
+| thai-ben2-uniform-d760-block256 | pt_rad_stellar_prepare | 0.00013 | 1 |
+| thai-ben2-uniform-d760-block256 | pt_rad_stellar_fused | 0.11157 | 1 |
+| thai-ben2-uniform-d760-block256 | pt_rad_sum_blocks | 0.00018 | 2 |
+| thai-ben2-uniform-d760-block256 | pt_rad_thermal_prepare | 0.00028 | 1 |
+| thai-ben2-uniform-d760-block256 | pt_rad_thermal_fused | 0.03511 | 1 |
+| thai-ben2-uniform-d760-block64 | pt_rad_stellar_prepare | 0.00013 | 1 |
+| thai-ben2-uniform-d760-block64 | pt_rad_stellar_fused | 0.11361 | 1 |
+| thai-ben2-uniform-d760-block64 | pt_rad_sum_blocks | 0.00018 | 2 |
+| thai-ben2-uniform-d760-block64 | pt_rad_thermal_prepare | 0.00028 | 1 |
+| thai-ben2-uniform-d760-block64 | pt_rad_thermal_fused | 0.03553 | 1 |
+| thai-ben2-uniform-d760 | pt_rad_stellar_prepare | 0.00015 | 1 |
+| thai-ben2-uniform-d760 | pt_rad_stellar_fused | 0.11254 | 1 |
+| thai-ben2-uniform-d760 | pt_rad_sum_blocks | 0.00020 | 2 |
+| thai-ben2-uniform-d760 | pt_rad_thermal_prepare | 0.00030 | 1 |
+| thai-ben2-uniform-d760 | pt_rad_thermal_fused | 0.03509 | 1 |
+
+| Preset | Implementation | s/step (each run) | Pool (MB, each run) | End-state SHA-256 |
+| --- | --- | --- | --- | --- |
+| earth-gray-dry | reference | 0.1020, 0.1093 | 68, 78 | b3250f5a996b |
+| earth-gray-dry | native | 0.0736, 0.0731 | 69, 69 | b3250f5a996b |
+| earth-gray-dry | end states bitwise | True | | |
+| dev-thai-ben2-ck | reference | 0.5529, 0.5564 | 358, 367 | fa4e581a4d75 |
+| dev-thai-ben2-ck | native | 0.2837, 0.2947 | 146, 154 | fa4e581a4d75 |
+| dev-thai-ben2-ck | end states bitwise | True | | |
+
+| Implementation | Kernel launches per call | Stream synchronizations per call | Device copies per call |
+| --- | --- | --- | --- |
+| reference | 37256 | 38 | 4169 |
+| fused | 15 | 1 | 3 |
+
+Compile: cold 1.87 s, warm 0.02 s, warm 0.02 s (seconds to build the module and load its kernels, after CuPy, the glue and a CUDA context are up; cold = empty CuPy cache (NVRTC compile), warm = CuPy's disk cache)
+
+### Run `t4-133f077` (before the hoisting pass; memory and compile figures defective, see Files)
+
+| Gate | Mode | Bitwise (every per-point value and output) | Native launches (glue count) |
+| --- | --- | --- | --- |
+| earth-gray | fused | True | 4 |
+| earth-gray | per_point | True | 2 |
+| thai-ben2-stretched-d30-isothermal | fused | True | 4 |
+| thai-ben2-stretched-d30-isothermal | per_point | True | 2 |
+| thai-ben2-stretched-d30-layer-linear | fused | True | 4 |
+| thai-ben2-stretched-d30-layer-linear | per_point | True | 2 |
+| thai-ben2-stretched-d30-linear | fused | True | 4 |
+| thai-ben2-stretched-d30-linear | per_point | True | 2 |
+| thai-ben2-uniform-d760-isothermal | fused | True | 4 |
+| thai-ben2-uniform-d760-isothermal | per_point | True | 2 |
+| thai-ben2-uniform-d760-layer-linear | fused | True | 4 |
+| thai-ben2-uniform-d760-layer-linear | per_point | True | 2 |
+| thai-ben2-uniform-d760-linear | fused | True | 4 |
+| thai-ben2-uniform-d760-linear | per_point | True | 2 |
+| coverage (synthetic cases) | fused | 20 / 20 | |
+| coverage (synthetic cases) | per_point | 20 / 20 | |
+
+| Case | Implementation | Block | Median s per call (min-max, n) | Peak pool above warm baseline |
+| --- | --- | --- | --- | --- |
+| earth-gray-t21l25-s72 | reference | 128 | 0.0256 (0.0247-0.0375, 9) | 13 MB |
+| earth-gray-t21l25-s72 | native_per_point_mode | 128 | 0.0089 (0.0086-0.0089, 9) | 5 MB |
+| earth-gray-t21l25-s72 | native_fused_mode | 128 | 0.0027 (0.0027-0.0028, 9) | 5 MB |
+| thai-ben2-uniform-d760 | reference | 128 | 0.8718 (0.8607-1.2310, 9) | 320 MB |
+| thai-ben2-uniform-d760 | native_per_point_mode | 128 | 0.3429 (0.3415-0.3433, 9) | 790 MB |
+| thai-ben2-uniform-d760 | native_fused_mode | 128 | 0.2179 (0.2165-0.2181, 9) | 0 MB |
+
+| Case | Kernel (fused mode) | Median s | Calls per fluxes |
+| --- | --- | --- | --- |
+| earth-gray-t21l25-s72 | pt_rad_stellar_fused | 0.00043 | 1 |
+| earth-gray-t21l25-s72 | pt_rad_sum_blocks | 0.00002 | 2 |
+| earth-gray-t21l25-s72 | pt_rad_thermal_fused | 0.00037 | 1 |
+| thai-ben2-uniform-d760 | pt_rad_stellar_fused | 0.13544 | 1 |
+| thai-ben2-uniform-d760 | pt_rad_sum_blocks | 0.00019 | 2 |
+| thai-ben2-uniform-d760 | pt_rad_thermal_fused | 0.08087 | 1 |
+
+| Preset | Implementation | s/step (each run) | Pool (MB, each run) | End-state SHA-256 |
+| --- | --- | --- | --- | --- |
+| earth-gray-dry | reference | 0.1015, 0.1038 | 68, 78 | b3250f5a996b |
+| earth-gray-dry | native | 0.0690, 0.0697 | 63, 63 | b3250f5a996b |
+| earth-gray-dry | end states bitwise | True | | |
+| dev-thai-ben2-ck | reference | 0.5497, 0.5546 | 358, 366 | fa4e581a4d75 |
+| dev-thai-ben2-ck | native | 0.3056, 0.3095 | 138, 145 | fa4e581a4d75 |
+| dev-thai-ben2-ck | end states bitwise | True | | |
+
+| Implementation | Kernel launches per call | Stream synchronizations per call | Device copies per call |
+| --- | --- | --- | --- |
+| reference | 37256 | 38 | 4169 |
+| fused | 13 | 1 | 3 |
+
+Compile: cold 3.45 s, warm 2.26 s, warm 1.49 s (seconds from the start of the child (import of cupy and the glue included) to the three kernels being loaded; cold = empty CuPy cache)
+
 
 ## Files
 
 | Path | Content |
 | --- | --- |
 | `t4-133f077/` | T4 run at `133f077`, before the hoisting pass: gates, coverage, summation, compile, flux benchmarks, step benchmarks, Nsight API sums. The flux-benchmark memory figure (0 MB fused) and the compile figure (imports included) were measurement defects there, fixed later |
-| `t4-<commit>/` | T4 run after the hoisting pass, with the corrected memory and compile measurements, a block-size sweep, the independent tests through the native path on CUDA and on the host (g++ 13), and the host comparison on the T4 VM |
-| `mx110-hoist/` | the MX110 gates, coverage and host comparison after the hoisting pass |
+| `t4-e614997/` | T4 run after the hoisting pass, with the corrected memory and compile measurements, a block-size sweep, the independent tests through the native path on CUDA and on the host (g++ 13), and the host comparison on the T4 VM |
+| `mx110-b6d259c/` | the MX110 gates (including Earth gray), coverage, independent tests on CUDA and host, and the WSL host comparison, at a clean commit after the hoisting pass |
 | `PROPOSAL.md` | ownership, migration stages, decisions A-E |
 
 The captures are not committed (1.4 MB each). They are reproducible with

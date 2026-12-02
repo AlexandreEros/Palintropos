@@ -1,0 +1,1 @@
+{"python": "3.13.16", "cupy": "14.0.1", "numpy": "2.4.6", "nvrtc": [13, 0], "cuda_runtime": 13000, "accelerators": [1]}

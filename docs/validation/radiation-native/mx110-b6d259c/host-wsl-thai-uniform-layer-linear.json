@@ -1,0 +1,128 @@
+{
+ "capture": "captures/thai-ben2-uniform-d760.npz",
+ "source": "layer-linear",
+ "compiler": "clang version 22.1.8",
+ "flags": [
+  "-O2",
+  "-std=c++14",
+  "-ffp-contract=off",
+  "-fno-fast-math"
+ ],
+ "numpy": "2.2.6",
+ "seconds": {
+  "numpy_reference": 12.456829552999807,
+  "native_host_single_thread": 7.248648789000072
+ },
+ "host_vs_numpy": {
+  "lw_up": {
+   "n": 83968,
+   "bitwise_fraction": 0.7173685213414634,
+   "bitwise": false,
+   "max_abs": 2.2737367544323206e-13,
+   "max_rel_column_scale": 5.182786104597709e-16,
+   "max_ulps": 4
+  },
+  "lw_down": {
+   "n": 83968,
+   "bitwise_fraction": 0.715891768292683,
+   "bitwise": false,
+   "max_abs": 1.7053025658242404e-13,
+   "max_rel_column_scale": 5.454947070541464e-16,
+   "max_ulps": 4
+  },
+  "sw_up": {
+   "n": 83968,
+   "bitwise_fraction": 0.8764529344512195,
+   "bitwise": false,
+   "max_abs": 8.526512829121202e-14,
+   "max_rel_column_scale": 4.657047499025825e-16,
+   "max_ulps": 3
+  },
+  "sw_down": {
+   "n": 83968,
+   "bitwise_fraction": 0.8780249618902439,
+   "bitwise": false,
+   "max_abs": 3.410605131648481e-13,
+   "max_rel_column_scale": 4.317593510926676e-16,
+   "max_ulps": 4
+  },
+  "sw_down_direct": {
+   "n": 83968,
+   "bitwise_fraction": 0.8780249618902439,
+   "bitwise": false,
+   "max_abs": 3.410605131648481e-13,
+   "max_rel_column_scale": 4.317593510926676e-16,
+   "max_ulps": 4
+  },
+  "heating": {
+   "n": 81920,
+   "bitwise_fraction": 0.2824951171875,
+   "bitwise": false,
+   "max_abs": 2.3513634615779377e-18,
+   "max_rel_column_scale": 2.714433407309323e-14,
+   "max_ulps": 10125611
+  }
+ },
+ "device": "NVIDIA GeForce MX110",
+ "host_vs_cuda": {
+  "lw_up": {
+   "n": 83968,
+   "bitwise_fraction": 0.7053639481707317,
+   "bitwise": false,
+   "max_abs": 2.6147972675971687e-12,
+   "max_rel_column_scale": 3.3911684018432466e-15,
+   "max_ulps": 46
+  },
+  "lw_down": {
+   "n": 83968,
+   "bitwise_fraction": 0.6546779725609756,
+   "bitwise": false,
+   "max_abs": 2.5579538487363607e-12,
+   "max_rel_column_scale": 5.56453618191151e-15,
+   "max_ulps": 719
+  },
+  "sw_up": {
+   "n": 83968,
+   "bitwise_fraction": 0.9857564786585366,
+   "bitwise": false,
+   "max_abs": 5.684341886080802e-14,
+   "max_rel_column_scale": 4.2900089863104323e-16,
+   "max_ulps": 2
+  },
+  "sw_down": {
+   "n": 83968,
+   "bitwise_fraction": 0.990746474847561,
+   "bitwise": false,
+   "max_abs": 2.2737367544323206e-13,
+   "max_rel_column_scale": 3.3912174694514167e-16,
+   "max_ulps": 2
+  },
+  "sw_down_direct": {
+   "n": 83968,
+   "bitwise_fraction": 0.990746474847561,
+   "bitwise": false,
+   "max_abs": 2.2737367544323206e-13,
+   "max_rel_column_scale": 3.3912174694514167e-16,
+   "max_ulps": 2
+  },
+  "heating": {
+   "n": 81920,
+   "bitwise_fraction": 0.36746826171875,
+   "bitwise": false,
+   "max_abs": 2.1955093992831465e-18,
+   "max_rel_column_scale": 2.8302513954458614e-14,
+   "max_ulps": 1915856
+  }
+ },
+ "provenance": {
+  "commit": "b6d259cea1669dad7005bc69369646660a3f059d",
+  "dirty": false,
+  "device": "NVIDIA GeForce MX110",
+  "cupy": "13.4.1",
+  "nvrtc": [
+   11,
+   8
+  ],
+  "numpy": "2.2.6"
+ }
+}

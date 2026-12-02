@@ -1,0 +1,1 @@
+094d609ae9415d255abbe12f83cf765d85a5618d1be8bee631e14866ec931dd3  out-e614997.tgz (archive these files came from; .sqlite and .nsys-rep excluded). provenance 'dirty: true' on this VM: colab_t4.sh had its Earth re-capture line commented out (sed) so both T4 runs use the same Earth capture; no other change.

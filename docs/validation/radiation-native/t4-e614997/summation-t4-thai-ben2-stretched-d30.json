@@ -1,0 +1,112 @@
+{
+ "capture": "captures/thai-ben2-stretched-d30.npz",
+ "source": "layer-linear",
+ "device": "Tesla T4",
+ "fluxes": {
+  "lw_up": {
+   "n_points": 200,
+   "reference_order": {
+    "exact_fraction": 0.4313548018292683,
+    "mean_ulp": 0.6646936928353658,
+    "p99_ulp": 2.0,
+    "max_ulp": 4.0
+   },
+   "native_fused_order": {
+    "exact_fraction": 0.4313548018292683,
+    "mean_ulp": 0.6646936928353658,
+    "p99_ulp": 2.0,
+    "max_ulp": 4.0
+   },
+   "fused_equals_reference": true,
+   "sequential_order": {
+    "exact_fraction": 0.12744140625,
+    "mean_ulp": 2.511897389481707,
+    "p99_ulp": 8.0,
+    "max_ulp": 15.0
+   }
+  },
+  "lw_down": {
+   "n_points": 200,
+   "reference_order": {
+    "exact_fraction": 0.41888576600609756,
+    "mean_ulp": 0.698659012957317,
+    "p99_ulp": 2.0,
+    "max_ulp": 4.0
+   },
+   "native_fused_order": {
+    "exact_fraction": 0.41888576600609756,
+    "mean_ulp": 0.698659012957317,
+    "p99_ulp": 2.0,
+    "max_ulp": 4.0
+   },
+   "fused_equals_reference": true,
+   "sequential_order": {
+    "exact_fraction": 0.14332841082317074,
+    "mean_ulp": 2.5066215701219514,
+    "p99_ulp": 8.0,
+    "max_ulp": 14.0
+   }
+  },
+  "sw_up": {
+   "n_points": 392,
+   "reference_order": {
+    "exact_fraction": 0.7862161775914634,
+    "mean_ulp": 0.22439500762195122,
+    "p99_ulp": 2.0,
+    "max_ulp": 3.0
+   },
+   "native_fused_order": {
+    "exact_fraction": 0.7862161775914634,
+    "mean_ulp": 0.22439500762195122,
+    "p99_ulp": 2.0,
+    "max_ulp": 3.0
+   },
+   "fused_equals_reference": true,
+   "sequential_order": {
+    "exact_fraction": 0.6077672446646342,
+    "mean_ulp": 0.7317073170731707,
+    "p99_ulp": 4.0,
+    "max_ulp": 9.0
+   }
+  },
+  "sw_down": {
+   "n_points": 392,
+   "reference_order": {
+    "exact_fraction": 0.7666015625,
+    "mean_ulp": 0.24928544207317074,
+    "p99_ulp": 2.0,
+    "max_ulp": 4.0
+   },
+   "native_fused_order": {
+    "exact_fraction": 0.7666015625,
+    "mean_ulp": 0.24928544207317074,
+    "p99_ulp": 2.0,
+    "max_ulp": 4.0
+   },
+   "fused_equals_reference": true,
+   "sequential_order": {
+    "exact_fraction": 0.5996212842987805,
+    "mean_ulp": 0.8487757240853658,
+    "p99_ulp": 5.0,
+    "max_ulp": 10.0
+   }
+  }
+ },
+ "heating_K_per_day": {
+  "max_abs": 360.2834890340682,
+  "reference_minus_exactsum_max": 1.8926110678663122e-10,
+  "fused_minus_exactsum_max": 1.8926110678663122e-10,
+  "fused_minus_reference_max": 0.0
+ },
+ "provenance": {
+  "commit": "e6149971b05f8b785cd32dcb6387650fe402b488",
+  "dirty": true,
+  "device": "Tesla T4",
+  "cupy": "14.0.1",
+  "nvrtc": [
+   13,
+   0
+  ],
+  "numpy": "2.4.6"
+ }
+}

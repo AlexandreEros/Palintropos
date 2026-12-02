@@ -1,0 +1,78 @@
+{
+ "capture": "captures/thai-ben2-stretched-d30.npz",
+ "source": "linear",
+ "mode": "per_point",
+ "device": "NVIDIA GeForce MX110",
+ "cupy": "13.4.1",
+ "per_point": {
+  "sw_up": {
+   "n": 32915456,
+   "bitwise_fraction": 1.0,
+   "bitwise": true
+  },
+  "sw_down": {
+   "n": 32915456,
+   "bitwise_fraction": 1.0,
+   "bitwise": true
+  },
+  "sw_direct": {
+   "n": 32915456,
+   "bitwise_fraction": 1.0,
+   "bitwise": true
+  },
+  "lw_up": {
+   "n": 16793600,
+   "bitwise_fraction": 1.0,
+   "bitwise": true
+  },
+  "lw_down": {
+   "n": 16793600,
+   "bitwise_fraction": 1.0,
+   "bitwise": true
+  }
+ },
+ "fluxes": {
+  "lw_up": {
+   "n": 83968,
+   "bitwise_fraction": 1.0,
+   "bitwise": true
+  },
+  "lw_down": {
+   "n": 83968,
+   "bitwise_fraction": 1.0,
+   "bitwise": true
+  },
+  "sw_up": {
+   "n": 83968,
+   "bitwise_fraction": 1.0,
+   "bitwise": true
+  },
+  "sw_down": {
+   "n": 83968,
+   "bitwise_fraction": 1.0,
+   "bitwise": true
+  },
+  "sw_down_direct": {
+   "n": 83968,
+   "bitwise_fraction": 1.0,
+   "bitwise": true
+  },
+  "heating": {
+   "n": 81920,
+   "bitwise_fraction": 1.0,
+   "bitwise": true
+  }
+ },
+ "launches_native": 4,
+ "provenance": {
+  "commit": "b6d259cea1669dad7005bc69369646660a3f059d",
+  "dirty": false,
+  "device": "NVIDIA GeForce MX110",
+  "cupy": "13.4.1",
+  "nvrtc": [
+   11,
+   8
+  ],
+  "numpy": "2.2.6"
+ }
+}
