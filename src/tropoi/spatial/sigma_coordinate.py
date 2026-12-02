@@ -294,6 +294,19 @@ def column_mass_tendency(grid: SigmaGrid, g_full):
     return -_thickness_weighted(grid, g_full).sum(axis=0)
 
 
+def _partial_sigma_integral(grid: SigmaGrid, full):
+    weighted = _thickness_weighted(grid, full)
+    return weighted, weighted.cumsum(axis=0)
+
+
+def cumulative_sigma_integral(grid: SigmaGrid, full):
+    """Integrate full-level values downward to interfaces, starting at zero."""
+    weighted, partial = _partial_sigma_integral(grid, full)
+    integral = (weighted[:1] * 0.0).repeat(grid.nlev + 1, axis=0)
+    integral[1:] = partial
+    return integral
+
+
 def interface_sigma_dot(grid: SigmaGrid, g_full):
     """Interface sigma-velocity, shape (nlev+1, ...), top to bottom.
 
@@ -305,9 +318,8 @@ def interface_sigma_dot(grid: SigmaGrid, g_full):
     difference ``total - total`` of the SAME cumulative-sum row — bitwise
     zero, not a small residual (design doc Section 6).
     """
-    weighted = _thickness_weighted(grid, g_full)
-    partial = weighted.cumsum(axis=0)         # partial[k] = sum_{j<=k}
-    total = partial[grid.nlev - 1]
+    weighted, partial = _partial_sigma_integral(grid, g_full)
+    total = partial[-1]
 
     # Allocate (K+1, ...) zeros in the input's array family (``repeat`` is
     # a NumPy-and-CuPy array method; no backend import needed). Row 0 stays

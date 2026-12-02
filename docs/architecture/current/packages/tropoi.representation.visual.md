@@ -210,13 +210,13 @@ flowchart LR
     n_tropoi_orepresentation_ovisual_osnapshot -.->|1| p_tropoi_otemporal
     n_tropoi_orepresentation_ovisual_oswe -.->|1| p_tropoi_otemporal_otendencies
     n_tropoi_orepresentation_ovisual_oterrain -->|1| p_tropoi_ospatial_otransforms
-    n_tropoi_orepresentation_ovisual_oviewer__atmosphere -->|5| p_tropoi_orepresentation_odiagnostics
+    n_tropoi_orepresentation_ovisual_oviewer__atmosphere -->|6| p_tropoi_orepresentation_odiagnostics
     n_tropoi_orepresentation_ovisual_oviewer__atmosphere -->|1| p_tropoi_ospatial
     n_tropoi_orepresentation_ovisual_oviewer__atmosphere -->|1| p_tropoi_ospatial_ogrids
     n_tropoi_orepresentation_ovisual_oviewer__atmosphere -->|1| p_tropoi_ospatial_otransforms
     n_tropoi_orepresentation_ovisual_oviewer__columns -->|1| p_tropoi_orepresentation_oarchive
     n_tropoi_orepresentation_ovisual_oviewer__fields -->|3| p_tropoi_orepresentation_oarchive
-    n_tropoi_orepresentation_ovisual_oviewer__fields -->|4| p_tropoi_orepresentation_odiagnostics
+    n_tropoi_orepresentation_ovisual_oviewer__fields -->|5| p_tropoi_orepresentation_odiagnostics
     n_tropoi_orepresentation_ovisual_oviewer__fields -->|1| p_tropoi_ospatial
     n_tropoi_orepresentation_ovisual_oviewer__fields -.->|1| p_tropoi_ospatial_ogrids
     n_tropoi_orepresentation_ovisual_oviewer__fields -->|2| p_tropoi_ospatial_otransforms

@@ -34,6 +34,8 @@ from __future__ import annotations
 import numpy as np
 
 from tropoi.representation.diagnostics.held_suarez_sections import state_grid
+from tropoi.representation.diagnostics.pe_continuity import (
+    STAGGERING, continuity_surface, interface_geometry, reconstruct_continuity)
 from tropoi.representation.diagnostics.pe_levels import LEVEL_FIELDS, reconstruct_levels
 from tropoi.representation.diagnostics.pe_structure import mass_streamfunction
 from tropoi.representation.diagnostics.pe_surfaces import SurfaceUnavailableError, interpolate_log_sigma, pressure_surface
@@ -86,7 +88,6 @@ MEAN = dict(
     longitude="plain mean over the equally spaced longitudes of the native Gaussian grid",
     latitude="area-weighted mean over the native Gauss–Legendre latitudes (Gauss weights, ∝ cos φ dφ)",
     time=TIME_MEAN)
-NATIVE_LEVELS = "the native full levels of the column"
 #: The wind companions of a result that carries the wind layer.
 WIND_COMPANIONS = dict(wind_u=dict(label="u", units="m s⁻¹", layer="wind"),
                        wind_v=dict(label="v", units="m s⁻¹", layer="wind"))
@@ -157,17 +158,23 @@ def describe(manifest) -> dict:
         if key == "wind":
             continue
         field = fields[key]
+        staggering = field.get("staggering")
+        interface = staggering == "interface"
         q = dict(presentation=field["presentation"], sources=field.get("inputs") or [key],
                  evaluation=("exact band-limited synthesis" if spectral and key != "surface_temperature"
                              else "bilinear between native slab nodes"),
                  horizontal="global", time_axis="snapshots")
+        if staggering:
+            q["evaluation"] = "instantaneous PE continuity from each saved state"
         coordinates = dict(_horizontal_caps(quadrature), time=time)
         if field.get("levels"):
             fixed = ["native"] + [r for r in ("sigma", "pressure", "geopotential_height", "height_above_surface")
                                   if key in ops.get(r, []) and not _excluded(r, key)]
-            on_axis = "structure" in ops and key in AXIS_FIELDS
+            on_axis = bool(staggering) or ("structure" in ops and key in AXIS_FIELDS)
             per_sample = [r for r in ("geopotential_height", "height_above_surface", "pressure")
                           if (r != "height_above_surface" or "height_above_surface" in ops)] if on_axis else []
+            if staggering and "geopotential_height" not in fields:
+                per_sample = ["pressure"]
             # Min/Max over the native levels need no weights; the mean needs an approved rule.
             vertical = dict(roles=["fixed"] + (["x", "y", "reduce"] if on_axis else []), fixed=fixed,
                             axis=["sigma"] if on_axis else [], per_sample=per_sample,
@@ -177,13 +184,25 @@ def describe(manifest) -> dict:
                 reason = no_axis or "not reconstructed on native levels"
                 vertical["unavailable"].update(x=reason, y=reason, reduce=reason)
             coordinates["vertical"] = vertical
-            q["vertical"] = dict(domain="atmosphere", levels=levels,
-                                 representations={r: REPRESENTATIONS[r] for r in REPRESENTATIONS})
+            representations = dict(REPRESENTATIONS)
+            native_levels = levels
+            if interface:
+                representations["native"] = dict(label="Native layer interface", units="")
+                for r in ("sigma", "pressure"):
+                    representations[r] = dict(representations[r], includes_zero=True)
+                native_levels = [dict(index=k, label=f"Interface {k} · σ = {s:.6g}", sigma=s)
+                                 for k, s in enumerate(interfaces)]
+            q["vertical"] = dict(domain="atmosphere", levels=native_levels,
+                                 representations=representations)
+            if staggering:
+                q["vertical"]["staggering"] = staggering
         else:
             coordinates["vertical"] = dict(roles=["none"])
             q["vertical"] = None
         q["coordinates"] = coordinates
-        q["layers"] = dict(wind=_wind_capability(manifest, field))
+        q["layers"] = dict(wind=(
+            dict(available=False, reason="Wind overlays are unavailable for mass-continuity diagnostics")
+            if staggering else _wind_capability(manifest, field)))
         quantities[key] = q
     if "zonal_mean" in structure and quadrature:
         only_mean = "ψ is defined from the longitude mean [pₛ v]"
@@ -294,6 +313,8 @@ def plan(provider, sel):
         _psi_plan(provider, sel, out)
     else:
         _vertical_plan(provider, sel, quantity, out)
+    if key in STAGGERING:
+        out["notes"].append("Continuity is evaluated from each saved state before coordinate reductions.")
     if sel["options"].get("wind"):
         out["companions"].update(WIND_COMPANIONS)
         out["notes"].append("Wind layer: " + WIND_LAYER + ".")
@@ -311,9 +332,11 @@ def _reference(provider):
     return physics.get("reference_pressure") or physics.get("surface_pressure")
 
 
-def _sigma_axis(provider, centres, edges, label):
-    y = axis("vertical", "sigma", label, "", centres, edges=edges, scale="log", downward=True,
-             rows=[dict(kind="level", label=f"level {k + 1}") for k in range(len(centres))])
+def _sigma_axis(provider, centres, edges, label, *, interface=False):
+    rows = [dict(kind="level", label=f"interface {k}" if interface else f"level {k + 1}")
+            for k in range(len(centres))]
+    y = axis("vertical", "sigma", label, "", centres, edges=edges,
+             scale="linear" if interface else "log", downward=True, rows=rows)
     if _reference(provider):
         y["secondary"] = dict(label="nominal p ≈ σ × p_ref", factor=_reference(provider), units="Pa")
     return y
@@ -325,35 +348,51 @@ def _vertical_plan(provider, sel, quantity, out):
         coordinates["vertical"] = dict(role="none")
         return
     rep = v["representation"]
+    metadata = quantity["vertical"]
+    staggering = metadata.get("staggering")
+    interface = staggering == "interface"
+    native_label = "native layer interfaces" if interface else "native full levels"
     if v["role"] == "fixed":
+        interpolation = INTERPOLATION[rep]
+        if interface and rep != "native":
+            interpolation = "linear in σ between layer interfaces"
+            if rep in ("geopotential_height", "height_above_surface"):
+                interpolation += " after hydrostatic inversion"
         coordinates["vertical"] = dict(role="fixed", representation=rep, value=v["value"],
-                                       label=REPRESENTATIONS[rep]["label"], interpolation=INTERPOLATION[rep])
+                                       label=metadata["representations"][rep]["label"], interpolation=interpolation)
+        if interface and v["value"] == 0 and rep in ("native", "sigma", "pressure"):
+            out["notes"].append("The σ = 0 boundary has no finite height. The globe draws it at the highest full level.")
         return
-    context = provider._structure_context()
+    context = provider._context if staggering else provider._structure_context()
+    heights = context.gravity is not None
     if v["role"] == "reduce":
         coordinates["vertical"] = dict(role="reduce", op=v["op"], representation="native",
-                                       nodes=f"{len(context.full_levels)} native full levels",
-                                       domain=NATIVE_LEVELS)
-        out["vertical"] = dict(heights=context.gravity is not None)
+                                       nodes=f"{len(metadata['levels'])} {native_label}",
+                                       domain=f"the {native_label} of the column")
+        out["vertical"] = dict(heights=heights)
         return
-    coordinates["vertical"] = dict(role=v["role"], representation=rep, sampling="native full levels")
-    heights = context.gravity is not None
+    coordinates["vertical"] = dict(role=v["role"], representation=rep, sampling=native_label)
     if rep == "sigma":
-        out["axes"]["vertical"] = _sigma_axis(provider, list(context.full_levels), list(context.sigma_interfaces),
-                                              "Nominal σ, native full levels")
+        centres, edges = context.full_levels, context.sigma_interfaces
+        if interface:
+            centres, edges = edges, (edges[0], *centres, edges[-1])
+        out["axes"]["vertical"] = _sigma_axis(provider, centres, edges, f"Nominal σ, {native_label}",
+                                              interface=interface)
     else:
         # Positions move with the column: filled from the evaluated sample in finish().
         out["axes"]["vertical"] = None
-        coordinates["vertical"]["positions"] = ("this column's p_k = σ_k pₛ" if rep == "pressure" else
-                                                "this column's Z_k" if rep == "geopotential_height" else
-                                                "this column's Z_k − Zₛ")
+        coordinates["vertical"]["positions"] = ("this column's p = σpₛ" if rep == "pressure" else
+                                                "this column's Z" if rep == "geopotential_height" else
+                                                "this column's Z − Zₛ")
+        if interface and rep != "pressure":
+            out["notes"].append("The σ = 0 boundary has no finite geopotential height.")
     out["companions"]["pressure"] = dict(label="p", units="Pa")
-    if heights:
+    if heights and (not interface or rep in ("geopotential_height", "height_above_surface")):
         out["companions"]["geopotential_height"] = dict(label="Z", units="m")
         out["companions"]["surface_height"] = dict(label="Zₛ", units="m", surface=True)
     out["companions"]["surface_pressure"] = dict(label="pₛ", units="Pa", surface=True)
     single_column = sel["longitude"]["role"] in ("fixed", "reduce") and sel["latitude"]["role"] in ("fixed", "reduce")
-    if single_column and sel["time"]["role"] in ("fixed", "reduce"):
+    if not staggering and single_column and sel["time"]["role"] in ("fixed", "reduce"):
         for name, (label, units) in dict(temperature=("T", "K"), u=("u", "m s⁻¹"), v=("v", "m s⁻¹")).items():
             # Values of the column, tabulated under the quantity's statistic: they take it (F-1).
             out["companions"].setdefault(name, dict(label=label, units=units, statistic="quantity"))
@@ -422,6 +461,9 @@ def _surface(provider, index, key, lat, lon):
     if provider.solver == "pe":
         if key == "ln_ps":
             return np.exp(synthesize_latlon(frame[-1], lat, lon))
+        if key in STAGGERING:
+            values, _ = reconstruct_continuity(frame, provider._context, lat, lon, key)
+            return values
         raise SelectionError(f"{key} has native levels: give the vertical coordinate a role")
     if provider.solver not in ("bve", "swe"):
         raise SelectionError("Run has no evaluator for this selection")
@@ -475,6 +517,9 @@ def _fixed_surface(provider, frame, key, lat, lon, rep, value, wind=False):
     the same surface from the same evaluation (the kernels reconstruct them
     in any case), masked where the quantity's surface is masked."""
     context = provider._context
+    if key in STAGGERING:
+        values, mask, _ = continuity_surface(frame, context, lat, lon, key, rep, value)
+        return np.where(mask == 0, values, np.nan)
     if rep == "native":
         if int(value) != value or not 0 <= value < context.nlev:
             raise SelectionError("Native level must be a zero-based full-level index")
@@ -542,6 +587,10 @@ def samples(provider, sel, plan_, indices):
             values, winds = result if wind else (result, {})
             yield times[index], flip(values[None]), {k: flip(a[None]) for k, a in winds.items()}
             continue
+        if key in STAGGERING:
+            values, companions = _continuity_stack(provider, frame, key, lat, lon, v, plan_["companions"])
+            yield times[index], flip(values), {name: flip(arr) for name, arr in companions.items()}
+            continue
         heights = plan_["vertical"]["heights"]
         levels = reconstruct_levels(frame, provider._context, lat, lon, None,
                                     vorticity_divergence=key in ("zeta", "delta"), heights=heights)
@@ -557,6 +606,32 @@ def samples(provider, sel, plan_, indices):
             else:
                 companions[name] = flip(levels[name])
         yield times[index], flip(_field(levels.values, key, provider._context.r_dry)), companions
+
+
+def _continuity_stack(provider, frame, key, lat, lon, vertical, requested):
+    context = provider._context
+    values, ps = reconstruct_continuity(frame, context, lat, lon, key)
+    interface = STAGGERING[key] == "interface"
+    sigma = context.sigma_interfaces if interface else context.full_levels
+    companions = {}
+    if "surface_pressure" in requested:
+        companions["surface_pressure"] = ps[None]
+        companions["pressure"] = np.asarray(sigma)[:, None, None] * ps
+    if "geopotential_height" in requested:
+        if interface:
+            _, below = interface_geometry(frame, context, lat, lon)
+            values = values[1:]                  # the top has no finite height coordinate
+            companions["pressure"] = companions["pressure"][1:]
+            heights = below / context.gravity
+            terrain = heights[-1]
+        else:
+            full = reconstruct_levels(frame, context, lat, lon, winds=False,
+                                      vorticity_divergence=False)
+            heights = full["geopotential_height"]
+            terrain = full.surface_geopotential / context.gravity
+        companions["geopotential_height"] = heights
+        companions["surface_height"] = terrain[None]
+    return values, companions
 
 
 def _surface_coefficients(provider, sel, index):
@@ -685,7 +760,7 @@ def finish(provider, sel, plan_, payload):
         if rep == "height_above_surface":
             positions = [z - comp["surface_height"]["values"] for z in positions]
         payload[v["role"]] = axis("vertical", rep, REPRESENTATIONS[rep]["label"], REPRESENTATIONS[rep]["units"],
-                                  positions, scale="log" if rep == "pressure" else "linear",
+                                  positions, scale="log" if rep == "pressure" and min(positions) > 0 else "linear",
                                   downward=rep == "pressure")
     profile = v["role"] in ("x", "y") and all(sel[c]["role"] in ("fixed", "reduce")
                                                for c in ("longitude", "latitude", "time"))

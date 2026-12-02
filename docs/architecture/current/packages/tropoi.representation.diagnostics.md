@@ -12,6 +12,7 @@ Index: [all packages](../index.md) · parent [`tropoi.representation`](tropoi.re
 | `tropoi.representation.diagnostics.bve` | code | `DiagnosticsRecorder` | `grid_diagnostics`, `plot_diagnostics`, `spectral_diagnostics` |
 | `tropoi.representation.diagnostics.held_suarez_sections` | code | `Bandlimit`, `DailySeries`, `SampleSelection`, `SectionAccumulator`, `SectionError`, `SectionResult` | `daily_series`, `default_window`, `gaussian_latitudes_deg`, `load_state`, `reduce_sections`, `select_samples`, `state_grid` |
 | `tropoi.representation.diagnostics.pe` | code | `PEDiagnosticsRecorder` | `plot_pe_diagnostics` |
+| `tropoi.representation.diagnostics.pe_continuity` | code | – | `continuity_surface`, `interface_geometry`, `reconstruct_continuity` |
 | `tropoi.representation.diagnostics.pe_levels` | code | `LevelFields` | `level_geopotential_coefficients`, `reconstruct_levels` |
 | `tropoi.representation.diagnostics.pe_structure` | code | `ZonalMeanAccumulator` | `column`, `mass_streamfunction`, `vertical_section` |
 | `tropoi.representation.diagnostics.pe_surfaces` | code | `GeopotentialHeightSurface`, `HeightAboveSurface`, `PressureColumns`, `PressureSurface`, `SigmaSurface`, `SurfaceFields`, `SurfaceUnavailableError` | `interpolate_columns`, `interpolate_geopotential`, `interpolate_log_sigma`, `level_sigma_positions`, `parse_surface`, `pressure_columns`, `pressure_surface` |
@@ -33,12 +34,14 @@ flowchart LR
         n_tropoi_orepresentation_odiagnostics_obve["representation.diagnostics.bve"]
         n_tropoi_orepresentation_odiagnostics_oheld__suarez__sections["representation.diagnostics.held#95;suarez#95;sections"]
         n_tropoi_orepresentation_odiagnostics_ope["representation.diagnostics.pe"]
+        n_tropoi_orepresentation_odiagnostics_ope__continuity["representation.diagnostics.pe#95;continuity"]
         n_tropoi_orepresentation_odiagnostics_ope__levels["representation.diagnostics.pe#95;levels"]
         n_tropoi_orepresentation_odiagnostics_ope__structure["representation.diagnostics.pe#95;structure"]
         n_tropoi_orepresentation_odiagnostics_ope__surfaces["representation.diagnostics.pe#95;surfaces"]
         n_tropoi_orepresentation_odiagnostics_ospectral["representation.diagnostics.spectral"]
         n_tropoi_orepresentation_odiagnostics_oswe["representation.diagnostics.swe"]
     end
+    p_tropoi_orepresentation_oarchive["package representation.archive"]
     p_tropoi_orepresentation_ovisual["package representation.visual"]
     p_tropoi_orun_obve["package run.bve"]
     p_tropoi_orun_ope["package run.pe"]
@@ -47,11 +50,15 @@ flowchart LR
     p_tropoi_ospatial_ogrids["package spatial.grids"]
     p_tropoi_ospatial_otransforms["package spatial.transforms"]
     p_tropoi_otemporal_otendencies["package temporal.tendencies"]
+    n_tropoi_orepresentation_odiagnostics_ope__continuity --> n_tropoi_orepresentation_odiagnostics_ope__levels
+    n_tropoi_orepresentation_odiagnostics_ope__continuity --> n_tropoi_orepresentation_odiagnostics_ope__surfaces
     n_tropoi_orepresentation_odiagnostics_ope__structure --> n_tropoi_orepresentation_odiagnostics_oheld__suarez__sections
     n_tropoi_orepresentation_odiagnostics_ope__structure --> n_tropoi_orepresentation_odiagnostics_ope__levels
     n_tropoi_orepresentation_odiagnostics_ope__surfaces --> n_tropoi_orepresentation_odiagnostics_ope__levels
     n_tropoi_orepresentation_odiagnostics_oswe --> n_tropoi_orepresentation_odiagnostics_obve
+    p_tropoi_orepresentation_oarchive -->|1| n_tropoi_orepresentation_odiagnostics_ope__continuity
     p_tropoi_orepresentation_ovisual -->|3| n_tropoi_orepresentation_odiagnostics_oheld__suarez__sections
+    p_tropoi_orepresentation_ovisual -->|2| n_tropoi_orepresentation_odiagnostics_ope__continuity
     p_tropoi_orepresentation_ovisual -->|4| n_tropoi_orepresentation_odiagnostics_ope__levels
     p_tropoi_orepresentation_ovisual -->|2| n_tropoi_orepresentation_odiagnostics_ope__structure
     p_tropoi_orepresentation_ovisual -->|3| n_tropoi_orepresentation_odiagnostics_ope__surfaces
@@ -64,10 +71,13 @@ flowchart LR
     n_tropoi_orepresentation_odiagnostics_oheld__suarez__sections -.->|1| p_tropoi_ospatial_ogrids
     n_tropoi_orepresentation_odiagnostics_oheld__suarez__sections -->|1| p_tropoi_ospatial_otransforms
     n_tropoi_orepresentation_odiagnostics_ope -->|1| p_tropoi_otemporal_otendencies
+    n_tropoi_orepresentation_odiagnostics_ope__continuity -->|1| p_tropoi_ospatial
+    n_tropoi_orepresentation_odiagnostics_ope__continuity -->|1| p_tropoi_ospatial_otransforms
     n_tropoi_orepresentation_odiagnostics_ope__levels -->|1| p_tropoi_ospatial
     n_tropoi_orepresentation_odiagnostics_ope__levels -->|1| p_tropoi_ospatial_otransforms
     n_tropoi_orepresentation_odiagnostics_oswe -->|1| p_tropoi_otemporal_otendencies
     classDef other fill:none,stroke-dasharray:3 3
+    class p_tropoi_orepresentation_oarchive other
     class p_tropoi_orepresentation_ovisual other
     class p_tropoi_orun_obve other
     class p_tropoi_orun_ope other

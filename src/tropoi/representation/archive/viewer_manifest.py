@@ -8,6 +8,7 @@ from tropoi.representation.archive.capsule import open_storage
 from tropoi.representation.archive.local_resource import resource
 from tropoi.representation.archive.radiative import FORMAT, RadiativeStorage
 from tropoi.representation.archive.schema import COEFFICIENT_FILES, TIME_FILES, SchemaError, StateSchema
+from tropoi.representation.diagnostics.pe_continuity import STAGGERING
 from tropoi.representation.archive.viewer_diagnostics import diagnostics
 from tropoi.representation.visual.quantities import viewer_presentation
 
@@ -16,7 +17,7 @@ from tropoi.representation.visual.quantities import viewer_presentation
 DRY_PROGNOSTICS = ("zeta", "delta", "temperature")
 
 
-def _derived_fields(fields, physics, geometry, resources):
+def _derived_fields(fields, physics, geometry, resources, vertical=None):
     """Advertise only recipes whose scientific inputs can be resolved."""
     from tropoi.representation.visual.quantities import quantity
 
@@ -62,6 +63,17 @@ def _derived_fields(fields, physics, geometry, resources):
         if physics.get(gas_constant) and not tracers:
             add_viewer_field("density", ["temperature", "pressure", "physics." + gas_constant], "kg m^-3",
                              levels=True)
+        interfaces = (vertical or {}).get("interfaces") or []
+        if (interfaces and interfaces[0] == 0 and interfaces[-1] == 1
+                and {"zeta", "delta", "wind"} <= fields.keys()):
+            for name, staggering in STAGGERING.items():
+                inputs = ["zeta", "delta", "ln_ps", "axes.vertical", "geometry"]
+                if name in ("mass_flux_divergence", "cumulative_mass_flux_divergence"):
+                    if not physics.get("gravity"):
+                        continue
+                    inputs.append("physics.gravity")
+                add_viewer_field(name, inputs, viewer_presentation(name, {})["units"],
+                                 levels=staggering != "surface", staggering=staggering)
 
 
 def _operations(fields, vertical, physics, diagnostics):
@@ -73,7 +85,7 @@ def _operations(fields, vertical, physics, diagnostics):
         ops["globe"] = sorted(names)
     if "wind" in names:
         ops["wind"] = ["wind"]
-    levels = [k for k, f in fields.items() if f.get("levels")]
+    levels = [k for k, f in fields.items() if f.get("levels") and k not in STAGGERING]
     # Sigma and pressure surfaces interpolate in columns that carry Z = Φ/g,
     # so they need the run's gravity. Native levels do not.
     if vertical and levels and physics.get("gravity"):
@@ -94,6 +106,15 @@ def _operations(fields, vertical, physics, diagnostics):
                         and {"temperature", "zeta", "delta"} <= names):
                     ops["structure"] = ["column", "meridional_section", "zonal_section",
                                         "zonal_mean", "mass_streamfunction"]
+    for name, staggering in STAGGERING.items():
+        if name not in fields or staggering == "surface":
+            continue
+        if staggering == "interface" or len(vertical["interfaces"]) > 2:
+            for rep in ("sigma", "pressure"):
+                ops.setdefault(rep, []).append(name)
+            if "geopotential_height" in names:
+                for rep in ("geopotential_height", "height_above_surface"):
+                    ops.setdefault(rep, []).append(name)
     for kind in ("series", "zonal_section"):
         keys = [key for key, product in diagnostics.items() if product["kind"] == kind]
         if keys:
@@ -237,7 +258,7 @@ def viewer_manifest(directory):
         else:
             output["unavailable"]["terrain"] = "Prepared terrain is missing"
     if len(storage.times):
-        _derived_fields(output["fields"], output["physics"], output["geometry"], output["resources"])
+        _derived_fields(output["fields"], output["physics"], output["geometry"], output["resources"], vertical)
     if "terrain" in output["fields"]:
         for prefix in ("w5_cone", "mountain"):
             lat = output["physics"].get(prefix + "_lat_deg")
@@ -256,8 +277,7 @@ def viewer_manifest(directory):
     if (any(field.get("levels") for field in output["fields"].values())
             and not output["physics"].get("gravity")):
         output["unavailable"]["vertical_surfaces"] = (
-            "The run records no gravity, so geopotential height, sigma and pressure surfaces "
-            "and vertical structure are undefined; native levels remain available")
+            "The run records no gravity. Selections that require geopotential height are unavailable.")
     structure = output["operations"].get("structure")
     if structure and output["geometry"].get("grid") != "latlon":
         # Zonal reductions use Gauss–Legendre latitudes and equally spaced longitudes.

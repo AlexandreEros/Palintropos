@@ -1424,7 +1424,7 @@ export class Explorer {
     const label = (p.symbol ? p.name + " (" + p.symbol + ")" : p.name) + (p.units ? " · " + p.units : "");
     const title = [this.links.runName() + " · " + d.description, this.identity(),
       [this.where(), this.timeText()].filter(Boolean).join(" · "), d.sampling];
-    const diverging = DIVERGING.test(d.quantity);
+    const diverging = Boolean(p.signed) || DIVERGING.test(d.quantity);
     const axes = ["x", "y"].filter(a => d.axes[a]);
     const atmosphere = this.quantity.vertical?.domain === "atmosphere" && d.quantity !== "mass_streamfunction";
     if (!axes.length) return {kind: "value", title, label, value: d.values};

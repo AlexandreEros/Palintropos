@@ -211,7 +211,8 @@ class Panel {
         String(q.vertical.domain === "substrate" ? levels[0].index : levels[levels.length - 1].index);
     }
     const shell = this.shell();
-    c["wind-wrap"].hidden = !manifest.operations.wind || (q.vertical === null && Object.values(quantities).some(x => x.vertical));
+    c["wind-wrap"].hidden = !manifest.operations.wind || q.layers?.wind?.available === false ||
+      (q.vertical === null && Object.values(quantities).some(x => x.vertical));
     c["opacity-wrap"].hidden = !shell;
     c["exaggeration-wrap"].hidden = !shell && !manifest.fields.terrain;
     c["light-wrap"].hidden = !manifest.star?.axes;
@@ -391,8 +392,10 @@ class Panel {
     const coord = this.coordinate;
     if (!this.discrete) {
       const value = c.value.valueAsNumber;
-      if (!c.value.validity.valid || !Number.isFinite(value) || (["sigma", "pressure"].includes(coord) && value <= 0)) {
-        this.status("Enter a valid " + this.quantity.vertical.representations[coord].label + " selection.", true);
+      const rep = this.quantity.vertical.representations[coord];
+      if (!c.value.validity.valid || !Number.isFinite(value) ||
+          (["sigma", "pressure"].includes(coord) && value === 0 && !rep.includes_zero)) {
+        this.status("Enter a valid " + rep.label + " selection.", true);
         return;
       }
     }
@@ -443,7 +446,8 @@ class Panel {
     this.view.draw(this.frame, {
       radius: geo.dynamical_radius_m || geo.reference_radius_m,
       title: runName(), field: this.key, label: p.name + (p.symbol ? " (" + p.symbol + ")" : ""),
-      units: p.units, selection: timeText(this.axis, time) + " · " + this.surfaceLabel() + " · " + p.role + " · " + p.origin +
+      units: p.units, scale: p.signed ? "diverging" : undefined,
+      selection: timeText(this.axis, time) + " · " + this.surfaceLabel() + " · " + p.role + " · " + p.origin +
         (this.fixedRange() ? " · fixed colour range" : ""),
       winds: !c["wind-wrap"].hidden && c.winds.checked, shell: this.shell(),
       opacity: Number(c.opacity.value), exaggeration: Number(c.exaggeration.value),
