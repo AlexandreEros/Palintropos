@@ -1,0 +1,12 @@
+.......................                                                  [100%]
+=========================== native radiation plugin ============================
+Radiation.fluxes calls: native 17, fallback 0
+  tests/test_radiation_kdist.py::test_direct_beam_absorption_matches_line_by_line: {'native': 1}
+  tests/test_radiation_kdist.py::test_states_outside_the_table_are_refused_unless_clamping_is_requested: {'native': 1}
+  tests/test_radiation_kdist.py::test_thermal_fluxes_and_heating_match_line_by_line: {'native': 1}
+  tests/test_radiation_twostream.py::test_layer_centered_longwave_converges_on_a_smooth_column: {'native': 3}
+  tests/test_radiation_twostream.py::test_layer_centered_longwave_cools_each_optically_thin_layer_at_its_own_temperature: {'native': 1}
+  tests/test_radiation_twostream.py::test_layer_centered_longwave_is_no_worse_than_linear_in_optically_thick_layers[50.0]: {'native': 4}
+  tests/test_radiation_twostream.py::test_layer_centered_longwave_is_no_worse_than_linear_in_optically_thick_layers[500.0]: {'native': 4}
+  tests/test_radiation_twostream.py::test_layer_centered_longwave_preserves_the_isothermal_solution: {'native': 2}
+23 passed in 22.40s

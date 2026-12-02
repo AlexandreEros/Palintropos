@@ -1,0 +1,52 @@
+{
+ "capture": "captures/earth-gray-t21l25-s72.npz",
+ "source": "linear",
+ "mode": "fused",
+ "device": "NVIDIA GeForce MX110",
+ "cupy": "13.4.1",
+ "per_point": {},
+ "fluxes": {
+  "lw_up": {
+   "n": 53248,
+   "bitwise_fraction": 1.0,
+   "bitwise": true
+  },
+  "lw_down": {
+   "n": 53248,
+   "bitwise_fraction": 1.0,
+   "bitwise": true
+  },
+  "sw_up": {
+   "n": 53248,
+   "bitwise_fraction": 1.0,
+   "bitwise": true
+  },
+  "sw_down": {
+   "n": 53248,
+   "bitwise_fraction": 1.0,
+   "bitwise": true
+  },
+  "sw_down_direct": {
+   "n": 53248,
+   "bitwise_fraction": 1.0,
+   "bitwise": true
+  },
+  "heating": {
+   "n": 51200,
+   "bitwise_fraction": 1.0,
+   "bitwise": true
+  }
+ },
+ "launches_native": 6,
+ "provenance": {
+  "commit": "0aba630080e81b92fa1f66b442685d376d0852e5",
+  "dirty": false,
+  "device": "NVIDIA GeForce MX110",
+  "cupy": "13.4.1",
+  "nvrtc": [
+   11,
+   8
+  ],
+  "numpy": "2.2.6"
+ }
+}

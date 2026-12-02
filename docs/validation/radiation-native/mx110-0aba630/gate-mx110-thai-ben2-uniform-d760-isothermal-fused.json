@@ -1,0 +1,52 @@
+{
+ "capture": "captures/thai-ben2-uniform-d760.npz",
+ "source": "isothermal",
+ "mode": "fused",
+ "device": "NVIDIA GeForce MX110",
+ "cupy": "13.4.1",
+ "per_point": {},
+ "fluxes": {
+  "lw_up": {
+   "n": 83968,
+   "bitwise_fraction": 1.0,
+   "bitwise": true
+  },
+  "lw_down": {
+   "n": 83968,
+   "bitwise_fraction": 1.0,
+   "bitwise": true
+  },
+  "sw_up": {
+   "n": 83968,
+   "bitwise_fraction": 1.0,
+   "bitwise": true
+  },
+  "sw_down": {
+   "n": 83968,
+   "bitwise_fraction": 1.0,
+   "bitwise": true
+  },
+  "sw_down_direct": {
+   "n": 83968,
+   "bitwise_fraction": 1.0,
+   "bitwise": true
+  },
+  "heating": {
+   "n": 81920,
+   "bitwise_fraction": 1.0,
+   "bitwise": true
+  }
+ },
+ "launches_native": 6,
+ "provenance": {
+  "commit": "0aba630080e81b92fa1f66b442685d376d0852e5",
+  "dirty": false,
+  "device": "NVIDIA GeForce MX110",
+  "cupy": "13.4.1",
+  "nvrtc": [
+   11,
+   8
+  ],
+  "numpy": "2.2.6"
+ }
+}

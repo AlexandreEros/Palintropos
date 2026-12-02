@@ -1,0 +1,1 @@
+Gates, independent tests, host comparison and probes at 0aba630 (clean). Coverage (22 cases, including the two analytic-stellar pairings) at d5ef5da (clean), which fixes the detection of analytic providers that crashed the coverage run at 0aba630; non-analytic paths are unchanged between the two commits. All comparisons byte-exact (int64 views).

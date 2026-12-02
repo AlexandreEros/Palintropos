@@ -1,0 +1,57 @@
+{
+ "numpy": "2.2.6",
+ "cupy": {
+  "16": {
+   "running": 0.4043802400914634,
+   "adjacent_tree": 1.0,
+   "strided_tree": 0.47475228658536583,
+   "numpy_unrolled8": 0.4734541730182927
+  },
+  "10": {
+   "running": 0.5158393673780488,
+   "adjacent_tree": 1.0,
+   "strided_tree": 0.49072265625,
+   "numpy_unrolled8": 0.7458912919207317
+  },
+  "8": {
+   "running": 0.5466010861280488,
+   "adjacent_tree": 1.0,
+   "strided_tree": 0.5296065167682927,
+   "numpy_unrolled8": 1.0
+  },
+  "5": {
+   "running": 0.8089629382621951,
+   "adjacent_tree": 1.0,
+   "strided_tree": 0.5818526105182927,
+   "numpy_unrolled8": 0.8089629382621951
+  }
+ },
+ "numpy_sum": {
+  "16": {
+   "running": 0.3861471036585366,
+   "adjacent_tree": 0.4734541730182927,
+   "strided_tree": 0.5365020007621951,
+   "numpy_unrolled8": 1.0
+  },
+  "10": {
+   "running": 0.636742568597561,
+   "adjacent_tree": 0.7458912919207317,
+   "strided_tree": 0.4701195693597561,
+   "numpy_unrolled8": 1.0
+  },
+  "8": {
+   "running": 0.5466010861280488,
+   "adjacent_tree": 1.0,
+   "strided_tree": 0.5296065167682927,
+   "numpy_unrolled8": 1.0
+  },
+  "5": {
+   "running": 1.0,
+   "adjacent_tree": 0.8089629382621951,
+   "strided_tree": 0.6043016387195121,
+   "numpy_unrolled8": 1.0
+  }
+ },
+ "cupy_version": "13.4.1",
+ "device": "NVIDIA GeForce MX110"
+}

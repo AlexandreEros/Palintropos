@@ -96,7 +96,8 @@ sigma integral for the Explorer (#93).
 **Bitwise, defined as byte-identical doubles.** The T4 runs and the first
 MX110 runs compared with `==`, which treats +0.0 and -0.0 as equal and
 ignores NaN payloads. Since `0aba630` the gate compares int64 views, and the
-MX110 records in `mx110-0aba630/` use that comparison. The step end states
+MX110 records in `mx110-0aba630/` use that comparison: 14 capture gates, 22
+coverage cases in both modes, all byte-identical. The T4 records predate it. The step end states
 are compared by SHA-256 of their bytes in every run. On the T4 (CuPy 14.0.1, NVRTC 13.0) and the MX110 (CuPy 13.4.1,
 NVRTC 11.8), the native implementation is bitwise identical to
 `Radiation.fluxes`:
@@ -104,7 +105,7 @@ NVRTC 11.8), the native implementation is bitwise identical to
 - both THAI states under all three thermal sources (`linear`,
   `layer-linear`, `isothermal`), and Earth gray;
 - both the per-point and the fused mode;
-- all 20 coverage cases;
+- all 20 coverage cases (22 since `d5ef5da`, MX110);
 - before and after the hoisting pass.
 
 The complete step's end state is bitwise identical too: 78 steps of
@@ -117,8 +118,8 @@ stellar provider with a gray thermal provider. The analytic provider stays
 the single Python definition and is called exactly as `Radiation._stellar`
 calls it; the thermal stream runs natively. Two coverage cases gate this
 pairing: a Jupiter-like case with a closed bottom and a Mars-like case with
-a surface. They are in the MX110 records from `0aba630` and are not yet run
-on the T4.
+a surface. They pass in both modes in the MX110 records (`mx110-0aba630/`, coverage at
+`d5ef5da`; see its NOTE). They have not yet been run on the T4.
 
 **Independent tests.** `test_radiation_kdist.py` and
 `test_radiation_twostream.py` pass **23/23** with every `Radiation.fluxes`
