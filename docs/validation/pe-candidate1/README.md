@@ -53,19 +53,29 @@ reported), then each step synchronized separately, then the production loop
 | Earth T21L25 | 68.2, 68.5 | 49.4*, 40.3 | 67.0, 68.1 → 38.6, 38.6 | 70.6, 83.2 | 41.1, 52.9 |
 | THAI T21L40 | 286.3, 289.6 | 245.4, 237.7 | (radiation steps dominate the spread) | 294.5, 281.1 | 238.9, 241.1 |
 
-\* The first candidate process's first repeats were slow (HS 39.6, 33.5,
-26.8; Earth 55.2, 49.4, 39.4) and the second process was steady from its
-first repeat (HS 26.9, 27.0, 26.6; Earth 40.4, 40.3, 39.9). This fits a
-one-time compilation of the new 3-D variants of CuPy's elementwise kernels
-into the kernel cache. That cause is inferred, not measured. The
-production-loop figures vary more than the bare ones in both trees (Earth
-`main` 70.6 and 83.2; HS candidate 27.8 and 35.9). Earth repeats varied by up
-to 30% in the baseline as well.
+\* Both trees show transient slow repeats. In the candidate's first process
+the first two repeats were slow (HS 39.6, 33.5, 26.8; Earth 55.2, 49.4,
+39.4), and its second process was steady (HS 26.9, 27.0, 26.6; Earth 40.4,
+40.3, 39.9). In `main`, Earth had 87.7 and 95.2 against 68.2. The cause was
+not determined. A kernel compilation is unlikely: the candidate tree had
+already run 78 steps of every case in the trajectory phase, and the slow
+repeats span 40-80 steps after a 6-step warm-up. Production-loop figures
+vary more than the bare ones in both trees (Earth `main` 70.6 and 83.2; HS
+candidate 27.8 and 35.9). Earth repeats varied by up to 30% in the baseline
+as well.
 
-**Summary, steady state:** HS T42 about 38.4 → 26.9 ms (−30%); Earth T21
-about 68.2 → 40.3 ms (−41%); THAI about 288 → 242 ms (−16%). The record's
-estimates were about 10 ms (HS) and about 25 ms (Earth). These measured
-figures replace them for candidate 1.
+**Summary, bare step:** the medians of `main`'s two processes against the
+candidate's steady second process.
+- HS T42: 39.4 and 38.4 → 26.9 ms (about −30%).
+- Earth T21: 68.2 and 68.5 → 40.3 ms (about −41%).
+- THAI: 286.3 and 289.6 → 245.4 and 237.7 ms (both candidate processes;
+  about −16%).
+
+The production loop (whole days through the runner) is noisier: HS 40.1
+and 39.6 → 27.8 and 35.9; Earth 70.6 and 83.2 → 41.1 and 52.9; THAI 294.5
+and 281.1 → 238.9 and 241.1. The record's estimates were about 10 ms (HS)
+and about 25 ms (Earth), and they were hypotheses. The measured figures
+above replace them for candidate 1.
 
 **Synchronized attribution** (`PE_PROFILE_FINE=1`, `t4/attribution/`;
 serialized, so attribution only):
@@ -100,10 +110,20 @@ Memory, from the sync attribution and the throughput runs:
   (Earth), 143 MiB (THAI).
 - No steady-state `cudaMalloc` in either tree.
 
-GPU kernel time also fell, by 4.1 ms (HS) and 3.5 ms (Earth). Most of the
-removed kernels are small per-level multiplies and zero-fills (memsets
-207 → 55 on HS), each with a fixed minimum cost. That explanation was not
-tested kernel by kernel.
+GPU kernel time per step, compared kernel by kernel (by name, from the
+`cuda_gpu_kern_sum` files):
+- **Earth:** 3.43 ms of the 3.49 ms difference is in the kernels this change
+  touches. Complex multiplies went from 759 to 177 instances per step
+  (−2.14 ms), complex adds from 547 to 159 (−1.29 ms). Every other kernel is
+  within 0.07 ms.
+- **HS:** the same kernels account for 1.39 ms of the 4.10 ms (multiplies
+  363 → 135, adds 276 → 124). The rest is in kernels this change does not
+  touch, with unchanged instance counts: the scan 0.57 ms, an FFT 0.37 ms,
+  the Legendre synthesis 0.31 ms, the GEMM 0.21 ms. That rest is
+  run-to-run variation between the two profiles, not an effect of this
+  change.
+- The memsets (207 → 55 on HS) are `cudaMemsetAsync` calls, not kernels.
+  They come from the per-level `zeros_like`.
 
 **Registers:** this change writes no kernel. It runs the same CuPy
 elementwise operations on 3-D instead of 2-D arrays. Register use was not
