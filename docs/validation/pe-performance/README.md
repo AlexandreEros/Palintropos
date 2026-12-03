@@ -255,19 +255,67 @@ about 23 ms with candidate 2 alone, and to about 13-15 ms with candidate 1
 as well. Below that, GPU time (about 12 ms) dominates. For Earth T21, about
 72 ms goes to about 30 ms.
 
-**Decisions requested:**
+**Decisions requested** (answered below, 3 December 2026):
 1. Approve candidate 2 with the scope and equivalence requirements above.
 2. Approve candidate 1 as an independent small change (bitwise).
-3. Make the two measured level-axis orders (16-lane strided sum with a
-   halving tree; Brent–Kung inclusive scan) the canonical `numerics`
+3. Make the two measured level-axis orders the canonical `numerics`
    definitions, as decision C did for the radiation's blocked pairwise sum.
-4. Include the optional CPU library in candidate 2 (recommended: it is
-   what lets CI test the arithmetic, and it serves portability), or
-   defer it.
-5. If it is included, accept that it is gated bitwise against the CUDA
-   build and only characterized against the NumPy Python functions, whose
-   level sums use another order. This is the same class of ruling as
-   decision A for the radiation.
+4. Include the optional CPU library in candidate 2, or defer it.
+5. If it is included, gate it bitwise against the CUDA build and only
+   characterize it against the NumPy Python functions.
+
+## Owner decisions (3 December 2026)
+
+**Approved:**
+1. **Candidate 2** (portable C++ sigma-coordinate column operators), with
+   the scope and the bitwise GPU equivalence requirements above.
+2. **Candidate 1** (batched Python spectral derivatives), independently
+   implementable and bitwise equivalent.
+3. **Canonical level-axis arithmetic in `numerics`:** the 16-lane strided
+   reduction with halving tree and the Brent–Kung inclusive scan, as two
+   separate operations. Their distinct evaluation orders are preserved,
+   and so is the documented small-column exception (CuPy's sum differs at
+   40 levels with 31 or fewer columns; the canonical order is defined on its
+   own terms and the guard test covers the production shapes).
+4. **The optional CPU library is included** in candidate 2.
+5. **CPU/CUDA agreement is required bitwise;** differences from NumPy are
+   characterized, not gated.
+
+**Binding implementation requirements (candidate 2):**
+- Preserve the exact operation order and the structural boundary
+  conditions of the existing Python operators.
+- Preserve the special top-level omega/p treatment and the hydrostatic
+  surface boundary.
+- Support complex spectral coefficients in the hydrostatic kernel.
+- Pass the existing `SigmaGrid` coefficients into native code; do not
+  recompute them independently.
+- Reuse the existing portable arithmetic infrastructure (`pt/portable.h`)
+  and the no-FMA contract.
+- Keep the Python implementations unchanged, as public APIs and as
+  numerical references.
+- No change to governing equations, truncation policy or other scientific
+  behaviour.
+
+**Order and independence:** candidates 1 and 2 stay independently
+mergeable, each on its own branch and pull request. Preferred order:
+candidate 1 first, then candidate 2; neither depends on the other.
+
+**Measurement:** the gains above remain hypotheses. Each pull request
+measures the actual end-to-end change on the T4 and investigates any
+unexpected GPU register or memory behaviour.
+
+**This pull request (#97) stays documentation and tools only.** No solver
+implementation is added here. Its own merge was not decided.
+
+Stage H remains deferred indefinitely and is not a prerequisite for this
+work.
+
+**Outstanding implementation work (not yet done):**
+
+| Item | State |
+| --- | --- |
+| Candidate 1: batch `_stack_derivs` over levels; bitwise tests; trajectories; T4 before/after | in progress on its own branch and pull request |
+| Candidate 2: `pt/numerics/level_sums.h`, `pt/spatial/sigma_column.h`, NVRTC driver, CPU library, integration, every equivalence requirement above, T4 before/after | not started |
 
 ## Files
 
