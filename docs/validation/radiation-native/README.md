@@ -1,10 +1,10 @@
 # Native radiative transfer: production migration and evidence
 
 Step 1 of the agreed atmospheric order: the radiative-transfer column solver
-moves to the canonical portable C++ implementation. The study, the prototype
-and the migration proposal are in PR #94 (`study/native-radiation`,
-`docs/validation/radiation-native/` there). The owner approved its decisions
-A–E on 3 December 2026 and authorized this migration. Stage H (the boundary
+moves to the canonical portable C++ implementation. The study and the prototype
+are in PR #94 (`study/native-radiation`). Its migration proposal, as
+approved, is [PROPOSAL.md](PROPOSAL.md). The owner approved decisions A–E on
+3 December 2026 and authorized this migration. Stage H (the boundary
 layer's tridiagonal solve) is a separate task and is not touched here.
 
 Throughout, *measured* means a number recorded in the evidence files named
@@ -27,6 +27,10 @@ below; anything else is labelled.
 | R1 | `feature/radiation-r1-native-build` | build tooling and per-layer libraries; numerics lookup and summation; `sqrt`/`log`. The substrate's arithmetic is unchanged |
 | R2 | `feature/radiation-r2-native-transfer` (on R1) | the physics headers and drivers; `Radiation.fluxes` delegates to them on CuPy and NumPy; the Python transfer kept as the migration reference `tropoi.physics.radiation._reference` |
 | R3 | not started | removal of the Python transfer after review of these gates |
+
+The approved proposal makes each stage its own pull request, so R1 and R2
+are two stacked pull requests. R1 can be reviewed as architecture alone
+(nothing in it changes arithmetic), and R2 as the language migration.
 
 R3 is deliberately a separate change, as stage G was for the substrate: the
 reference is what a reviewer needs to reproduce the bitwise gates.
@@ -66,6 +70,24 @@ version) in `config.json`, as airless runs record `substrate_implementation`.
   built. Overriding a gray provider's `optical_properties` stays allowed: it
   is called.
 - `Radiation(chunk=...)` no longer exists (no configuration set it).
+- A stellar provider with a direct beam and `mu0=None` is now refused with a
+  `ValueError` that names the problem. The reference failed inside
+  `twostream` with a less specific error.
+- **`jupiter-schneider-liu` and any `radiative_convective` start.** The
+  initial profile is a CPU column solve (`run.radiative.model.reference_column`),
+  so it now runs on the CPU library:
+  - A GPU run of such a preset needs the CPU libraries built. A `PYTHONPATH=src`
+    checkout without `setup.py build_ext` refuses it with the rebuild
+    instructions.
+  - Its start follows decision A. On WSL it is bitwise with the former NumPy
+    transfer: temperature, surface temperature, OLR and iteration count are
+    identical, because the case is gray, with one point and no summation.
+  - On a host whose NumPy evaluates `exp`, `log` or `pow` differently from
+    its C library, as the T4 VM's NumPy 2.4 does, the start could differ at
+    the rounding level characterized below. This was not measured on that
+    host.
+  - Every other preset starts isothermal, and its GPU run touches no CPU
+    radiation.
 - Correlated-k mass fractions may be profiles of pressure on both backends
   (the prototype refused them).
 
@@ -109,7 +131,7 @@ output of `Radiation.fluxes`, heating included.
 | THAI stretched d30, same three sources | bitwise ×3 | bitwise ×3 |
 | Earth gray | bitwise | bitwise (2,048 columns) |
 | Coverage: 23 cases | 23 / 23 | 23 / 23 |
-| Full model step, end state after 6 + 72 steps (THAI `dev-thai-ben2-ck`, Earth gray) | bitwise, both | Earth gray: bitwise (2 + 24 steps) |
+| Full model step, end state after 6 + 72 steps (THAI `dev-thai-ben2-ck`, Earth gray) | bitwise, both, and equal to the study's hashes of `main` (`fa4e581a…`, `b3250f5a…`, same configuration hashes) | Earth gray: bitwise (2 + 24 steps) |
 
 † The MX110 under WSL hits the display driver's launch watchdog on a full
 THAI launch, so it gates every 8th column.
@@ -130,7 +152,9 @@ line-by-line spectra, numerical solutions of the two-stream equations,
 closed forms and refinement studies:
 - On the CPU library (NumPy arrays, the CI-like environment): they pass.
 - Routed through CUDA (`cuda_pytest_plugin.py`): 55 passed, 2 skipped, over
-  7,876 `Radiation.fluxes` calls, on the T4 and the MX110.
+  7,876 `Radiation.fluxes` calls, on the T4
+  (`t4-e1081b7/pytest-routed-cuda.txt`) and on the MX110 at `084d8bd`
+  (`mx110-c23753d/pytest-routed-cuda-084d8bd.txt`).
 - On the T4 VM, the radiation and native test files: 127 passed, 2 skipped.
 
 **Full CPU suite, slow tests included** (Python 3.12, the CI pins, Clang via
@@ -182,15 +206,22 @@ WSL).
 | One call | 27.1 ms | **2.1 ms** |
 | Complete model step (two runs) | 0.095, 0.099 s | 0.083, 0.075 s |
 
-Of the 15 launches, the native code accounts for 6: per stream, prepare,
-transfer and block sum. Gray optics skip the stellar prepare. The rest are
-CuPy glue: argument arrays, zeros, the absorbed-bottom difference and heating.
+Of the 15 launches, 6 are the native kernels: per stream, prepare, transfer
+and block sum. Gray optics skip the stellar prepare. The other 9 are
+attributed to CuPy glue, such as zero arrays, the absorbed-bottom
+difference, net flux and heating. That attribution is inferred, not
+counted per call site.
+
+**Launch-count gap, carried over.** The baseline (PR #84) counted 41,497
+launches for one call, and the study's and this Nsight differencing counts
+37,256. The two counts came from different methods; the gap is not
+explained.
 
 | Kernel time, THAI call | |
 | --- | --- |
 | stellar transfer (392 points) | 114.7 ms |
 | thermal transfer (200 points) | 35.9 ms |
-| prepare ×2, block sums ×2 | 0.9 ms |
+| prepare ×2, block sums ×2 | 0.8 ms |
 
 **Compile.** NVRTC compiles cold in 1.89 s, and a warm load from CuPy's disk
 cache takes 0.02 s, once per layer count.
