@@ -315,7 +315,7 @@ work.
 
 | Item | State |
 | --- | --- |
-| Candidate 1: batch `_stack_derivs` over levels; bitwise tests; trajectories; T4 before/after | not merged; implemented on its own branch and pull request (linked when opened) |
+| Candidate 1: batch `_stack_derivs` over levels; bitwise tests; trajectories; T4 before/after | implemented on draft PR #98 (`feature/batched-spectral-derivatives`); awaiting owner review, not merged. Measured on the T4: trajectories bitwise against `main`; HS T42 38.4 → 26.9 ms, Earth T21 68.2 → 40.3 ms, THAI 288 → 242 ms per step (evidence in that PR) |
 | Candidate 2: `pt/numerics/level_sums.h`, `pt/spatial/sigma_column.h`, NVRTC driver, CPU library, integration, every equivalence requirement above, T4 before/after | not started |
 
 ## Files
