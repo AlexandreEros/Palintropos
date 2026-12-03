@@ -1,0 +1,10 @@
+Time (%),Total Time (ns),Instances,Avg (ns),Med (ns),Min (ns),Max (ns),StdDev (ns),Style,Range
+46.7,2249874871,40,56246871.8,51845858.5,49427944,81294279,9008031.5,PushPop,:step
+42.2,2029781957,40,50744548.9,46732080.5,44493077,73314550,8253477.4,PushPop,:dynamics.tendency
+7.2,344427182,40,8610679.6,7906159.5,7574327,14051319,1655070.2,PushPop,:transform.vector_curl_div@dynamics.tendency
+2.0,96164068,40,2404101.7,2214446.0,2077092,3531404,410985.3,PushPop,:dynamics.implicit_solve
+1.1,55150490,40,1378762.3,1294003.0,1118525,1959257,237856.8,PushPop,:term.held_suarez_newtonian
+0.3,12563274,40,314081.8,285402.0,254228,470962,61908.1,PushPop,:transform.synthesis.batch@dynamics.tendency
+0.3,12348395,40,308709.9,291702.0,244339,453195,57149.9,PushPop,:transform.synthesis.batch@term.held_suarez_newtonian
+0.2,7803185,40,195079.6,184321.0,133127,322235,54342.7,PushPop,:transform.analysis.batch@dynamics.tendency
+0.1,6882871,40,172071.8,154579.0,129290,384697,48863.9,PushPop,:transform.analysis.batch@term.held_suarez_newtonian

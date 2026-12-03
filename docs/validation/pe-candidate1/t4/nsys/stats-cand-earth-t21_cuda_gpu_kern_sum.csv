@@ -1,0 +1,58 @@
+Time (%),Total Time (ns),Instances,Avg (ns),Med (ns),Min (ns),Max (ns),StdDev (ns),Name
+11.0,58017241,144,402897.5,402984.0,401016,404535,995.1,cupy_inclusive_batch_scan_kernel
+7.0,37119568,36,1031099.1,1030698.0,1028682,1033515,1118.5,pt_rad_stellar_blocks
+6.9,36339759,9216,3943.1,3136.0,3040,63327,5252.0,cupy_subtract__float64_float64_float64
+5.2,27567366,6372,4326.3,4160.0,3519,7744,682.8,cupy_multiply__complex128_complex128_complex128
+4.7,24599224,3492,7044.5,3552.0,3488,139133,16492.8,cupy_true_divide__float64_float_float64
+4.6,24384589,6804,3583.9,3136.0,3040,8608,1204.9,cupy_multiply__float64_float64_float64
+4.3,22809834,180,126721.3,126493.0,126397,127326,329.0,volta_zgemm_32x32_nn
+4.3,22644165,36,629004.6,629075.0,628499,629491,229.9,"void prime_fft_c2r<(unsigned int)67, EPT<(unsigned int)2>, (unsigned int)8, (unsigned int)7, (unsigned int)1, (padding_t)14, (twiddle_t)0, (loadstore_modifier_t)2, (layout_t)0, unsigned int, double>(kernel_arguments_t<T10>)"
+4.2,21967765,108,203405.2,110557.5,109854,389911,132214.8,"void prime_fft_r2c<(unsigned int)67, EPT<(unsigned int)2>, (unsigned int)8, (unsigned int)7, (unsigned int)1, (padding_t)14, (twiddle_t)0, (loadstore_modifier_t)2, (layout_t)0, unsigned int, double>(kernel_arguments_t<T10>)"
+4.1,21473292,5724,3751.4,3392.0,3295,10944,945.0,cupy_add__complex128_complex128_complex128
+3.9,20432067,972,21020.6,15040.0,3936,260635,47308.2,cupy_true_divide__float64_float64_float64
+3.8,20137504,6444,3125.0,2944.0,2848,6336,603.3,cupy_multiply__float_float64_float64
+3.7,19649696,288,68228.1,15072.0,14783,259386,90882.3,legendre_synthesis
+3.6,18795603,36,522100.1,522053.0,519669,525717,1386.0,pt_rad_thermal_blocks
+3.4,18160390,216,84075.9,113821.5,14079,124862,49680.5,cupy_power__float64_float_float64
+2.5,13346972,3492,3822.2,3168.0,3072,8512,1305.9,cupy_add__float64_float64_float64
+2.1,11171589,252,44331.7,12416.0,12255,218459,71169.5,"void vector_fft_c2r<(unsigned int)64, EPT<(unsigned int)8>, (unsigned int)8, (unsigned int)18, (padding_t)14, (twiddle_t)0, (loadstore_modifier_t)2, (layout_t)0, unsigned int, double>(kernel_arguments_t<T9>)"
+2.1,10941556,1656,6607.2,3552.0,2816,48159,9577.3,cupy_copy__complex128_complex128
+1.9,9962033,1800,5534.5,5536.0,5471,5632,25.0,cupy_true_divide__complex128_complex_complex128
+1.8,9306493,36,258513.7,258522.0,258235,258778,146.5,pt_rad_thermal_prepare
+1.7,9019198,144,62633.3,81886.0,3039,83999,34516.4,cupy_where__bool_float64_float_float64
+1.7,8848128,180,49156.3,36975.0,35039,101438,25910.5,legendre_analysis
+1.5,8053056,2124,3791.5,3392.0,3327,9120,1175.2,cupy_multiply__complex_complex128_complex128
+1.4,7519922,1548,4857.8,4736.0,2751,10464,1042.9,cupy_copy__float64_float64
+1.3,7045412,864,8154.4,8032.0,7808,11168,511.7,cupy_minimum__float64_float64_float64
+1.3,6968935,864,8065.9,7968.0,7744,9824,280.5,cupy_maximum__float64_float64_float64
+1.0,5143701,1332,3861.6,3392.0,3295,6719,886.4,cupy_subtract__complex128_complex128_complex128
+0.7,3677891,684,5377.0,5407.0,3871,9696,1426.0,cupy_multiply__float64_complex128_complex128
+0.5,2730275,36,75841.0,75694.0,74014,78239,1043.2,cupy_concatenate
+0.5,2705811,216,12526.9,12736.0,6175,18911,4988.2,cupy_true_divide__complex128_float64_complex128
+0.4,2198540,72,30535.3,30527.5,30431,30624,46.4,"void vector_fft_r2c<(unsigned int)64, EPT<(unsigned int)8>, (unsigned int)8, (unsigned int)18, (padding_t)14, (twiddle_t)0, (loadstore_modifier_t)2, (layout_t)0, unsigned int, double>(kernel_arguments_t<T9>)"
+0.4,2056365,288,7140.2,7040.0,6816,7680,241.4,"void cub::CUB_300102_SM_750_800_860_890_900_1000_1200::detail::reduce::DeviceReduceSingleTileKernel<cub::CUB_300102_SM_750_800_860_890_900_1000_1200::detail::reduce::policy_hub<double, unsigned int, cuda::std::__4::plus<void>>::Policy1000, double *, double *, unsigned int, cuda::std::__4::plus<void>, double, double, cuda::std::__4::identity>(T2, T3, T4, T5, T6, T8)"
+0.4,1970639,684,2881.1,2880.0,2688,3136,102.0,cupy_fill
+0.3,1782008,396,4500.0,4960.0,2879,6368,1106.8,cupy_multiply__float64_float_float64
+0.2,1261476,72,17520.5,17504.0,17439,17631,42.3,"void gemv2T_kernel_val<int, int, double2, double2, double2, double2, (int)128, (int)16, (int)4, (int)4, (bool)0, (bool)0, cublasGemvParamsEx<int, cublasGemvTensorStridedBatched<const double2>, cublasGemvTensorStridedBatched<const double2>, cublasGemvTensorStridedBatched<double2>, double2>>(T13, T6, T6)"
+0.2,1144386,288,3973.6,3328.0,3039,5952,993.9,cupy_negative__float64_float64
+0.2,1032168,252,4095.9,4800.0,2911,5184,961.8,cupy_add__float_float64_float64
+0.2,825586,252,3276.1,3264.0,2880,3967,254.5,cupy_copy__float64_complex128
+0.1,784624,72,10897.6,10928.0,9152,12703,1607.7,pt_rad_sum_blocks
+0.1,489334,72,6796.3,6816.0,6655,6976,108.4,cupy_log__float64_float64
+0.1,457498,72,6354.1,6336.0,6303,6496,42.3,cupy_sin__float64_float64
+0.1,402428,72,5589.3,5568.0,5472,5888,79.3,cupy_negative__complex128_complex128
+0.1,392889,72,5456.8,5456.0,5312,5600,97.9,cupy_exp__float64_float64
+0.1,381115,72,5293.3,5296.0,5056,5600,117.9,cupy_concatenate_same_size
+0.1,367543,72,5104.8,5088.0,4576,5792,442.5,cupy_multiply__complex128_complex_complex128
+0.1,364474,36,10124.3,10144.0,9952,10304,77.7,cupy_sum
+0.1,333944,108,3092.1,3104.0,3040,3168,27.5,cupy_subtract__float_float64_float64
+0.1,290780,72,4038.6,4032.0,3968,4096,25.8,cupy_true_divide__float_float64_float64
+0.1,286743,72,3982.5,3999.0,3935,4064,29.4,cupy_sqrt__float64_float64
+0.1,284408,36,7900.2,7904.0,7808,7968,34.9,"void cub::CUB_300102_SM_750_800_860_890_900_1000_1200::detail::reduce::DeviceSegmentedReduceKernel<cub::CUB_300102_SM_750_800_860_890_900_1000_1200::detail::reduce::policy_hub<double, int, cuda::std::__4::plus<void>>::Policy1000, double *, double *, thrust::THRUST_300102_SM_750_800_860_890_900_1000_1200_NS::transform_iterator<_arange, thrust::THRUST_300102_SM_750_800_860_890_900_1000_1200_NS::counting_iterator<int, thrust::THRUST_300102_SM_750_800_860_890_900_1000_1200_NS::use_default, thrust::THRUST_300102_SM_750_800_860_890_900_1000_1200_NS::use_default, thrust::THRUST_300102_SM_750_800_860_890_900_1000_1200_NS::use_default, thrust::THRUST_300102_SM_750_800_860_890_900_1000_1200_NS::compile_time_value<(int)1>>, thrust::THRUST_300102_SM_750_800_860_890_900_1000_1200_NS::use_default, thrust::THRUST_300102_SM_750_800_860_890_900_1000_1200_NS::use_default>, thrust::THRUST_300102_SM_750_800_860_890_900_1000_1200_NS::transform_iterator<_arange, thrust::THRUST_300102_SM_750_800_860_890_900_1000_1200_NS::counting_iterator<int, thrust::THRUST_300102_SM_750_800_860_890_900_1000_1200_NS::use_default, thrust::THRUST_300102_SM_750_800_860_890_900_1000_1200_NS::use_default, thrust::THRUST_300102_SM_750_800_860_890_900_1000_1200_NS::use_default, thrust::THRUST_300102_SM_750_800_860_890_900_1000_1200_NS::compile_time_value<(int)1>>, thrust::THRUST_300102_SM_750_800_860_890_900_1000_1200_NS::use_default, thrust::THRUST_300102_SM_750_800_860_890_900_1000_1200_NS::use_default>, int, cuda::std::__4::plus<void>, double, double>(T2, T3, T4, T5, T7, T8)"
+0.0,230875,72,3206.6,3232.0,3040,3455,123.7,cupy_arange__int_int_int64
+0.0,223099,72,3098.6,3104.0,3040,3168,31.7,cupy_add__float64_float_float64
+0.0,131965,36,3665.7,3648.0,3616,3808,31.9,cupy_greater_equal__int64_int64_bool
+0.0,121562,36,3376.7,3360.0,3359,3424,20.9,cupy_add__complex128_float64_complex128
+0.0,117471,36,3263.1,3264.0,3231,3296,26.0,cupy_maximum__float64_float_float64
+0.0,116507,36,3236.3,3232.0,3199,3264,21.9,cupy_clip__float64_float_float_float64
+0.0,112252,36,3118.1,3104.0,3072,3168,25.9,cupy_greater__float64_float_bool

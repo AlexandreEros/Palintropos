@@ -1,0 +1,25 @@
+{
+ "case": "thai-ck-t21",
+ "head": "0c7ff9502ef562e1cadb365023f85e206d156dd0",
+ "dirty": false,
+ "config_sha256": "a963e4a71d599972a59e6aaa6449f7be53e0a4cbc570c3fd48983f8547a89a06",
+ "cupy": "14.0.1",
+ "device": "Tesla T4",
+ "warm": 6,
+ "steps": 72,
+ "after_warm": {
+  "step": 6,
+  "coupling/surface_temperature": "62377201fa470382099e2b5b11400392672a37e62c715b432d94be13ef94dde9",
+  "x_curr": "057842c98271c3f77ec475ed8d70f537dd109c5a075e5308d71ef8be767ee14c",
+  "x_prev": "1041557bbd490cca054454dd575fcc77785fa95b5308869db4bf8c9d299fac57",
+  "all": "a0d31bb8d8cb5d700d56d94cb47954065df75355b67265c739fa20864b7569a0"
+ },
+ "after_steps": {
+  "step": 78,
+  "coupling/surface_temperature": "dc9b5ccb5022bfc9a0051906be716ada5e9907dee5d750c9eb0c254cdd010d36",
+  "x_curr": "f5cd3af34ff4e20641c6d78c8e2cad8aae582a7a3c5771f68ccb742d25240695",
+  "x_prev": "f02b89671c97bb4c9be8d56b17deaf3acda4675a81b7a8000646992aef0d080b",
+  "all": "2985a135e3c4ca71708c4dc2de7ee97d2442f224672c31cc078e85e406a95cc6"
+ },
+ "seconds": 21.314390952999986
+}
