@@ -1331,7 +1331,7 @@
     "package": "tropoi",
     "src": "src",
     "working_tree": {
-      "base_commit": "04380465d8380c3a48a929c25b3c2882c4c8fcf2",
+      "base_commit": "4ba3abd00c502ebd06f90bb2db1a8ab23df2e46b",
       "generator": {
         "changes": [],
         "files": {
@@ -1361,9 +1361,7 @@
         "status": "clean"
       },
       "source": {
-        "changes": [
-          " M src/tropoi/run/radiative/__main__.py"
-        ],
+        "changes": [],
         "files": {
           "src/tropoi/__init__.py": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
           "src/tropoi/cli/__init__.py": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
@@ -1580,7 +1578,7 @@
           "src/tropoi/temporal/tendencies/shallow_water.py": "7ae521f2378824e89f88bc467fc99321d1ef4224b037c865137e076a601da3c8"
         },
         "sha256": "a46121344955ff84b96340581d337be7e78dc6518db69bf2a21c3e3d9a0a65fe",
-        "status": "dirty"
+        "status": "clean"
       }
     }
   },
