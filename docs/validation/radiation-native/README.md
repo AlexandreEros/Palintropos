@@ -77,10 +77,13 @@ version) in `config.json`, as airless runs record `substrate_implementation`.
   initial profile is a CPU column solve (`run.radiative.model.reference_column`),
   so it now runs on the CPU library:
   - A GPU run of such a preset needs the CPU libraries built. A `PYTHONPATH=src`
-    checkout without `setup.py build_ext` stops at initialization, before a
-    run directory is written, with a `NativeLibraryError` traceback carrying
-    the build instructions (exit status 1, not the CLI's refusal status 2;
-    measured on WSL with CuPy, 3 December 2026).
+    checkout without `setup.py build_ext` stops at initialization with a
+    `NativeLibraryError` traceback carrying the build instructions (exit
+    status 1, not the CLI's refusal status 2). The run directory is created
+    and left empty. Measured on WSL with CuPy on 3 December 2026, where, in the
+    same unbuilt checkout, `earth-gray-dry` ran a GPU day and the THAI
+    correlated-k gate (`--columns 256`) was bitwise: only the
+    `radiative_convective` start and the `column` command need the library.
   - The `RadiativeConfig` default is `radiative_convective`, so a hand-built
     configuration that does not set `initial` is affected too.
   - MSVC does not build the CPU libraries, so on native Windows this preset
