@@ -39,7 +39,8 @@ flowchart TD
     end
     subgraph g_physics["layer physics"]
         n_tropoi_ophysics["physics (19 modules)"]
-        n_tropoi_ophysics_oradiation["physics.radiation (5 modules)"]
+        n_tropoi_ophysics_onative["physics.native (1 module)"]
+        n_tropoi_ophysics_oradiation["physics.radiation (7 modules)"]
     end
     subgraph g_numerics["layer numerics"]
         n_tropoi_onumerics_onative["numerics.native (2 modules)"]
@@ -55,6 +56,9 @@ flowchart TD
     n_tropoi_ocli -->|4| n_tropoi_ospatial_oterrain
     n_tropoi_ocli -->|1| n_tropoi_ospatial_otransforms_ocuda
     n_tropoi_ophysics -->|1| n_tropoi_ophysics_oradiation
+    n_tropoi_ophysics_onative -->|1| n_tropoi_onumerics_onative
+    n_tropoi_ophysics_oradiation -->|1| n_tropoi_onumerics_onative
+    n_tropoi_ophysics_oradiation -->|1| n_tropoi_ophysics_onative
     n_tropoi_orepresentation_oarchive -->|1| n_tropoi_orepresentation
     n_tropoi_orepresentation_oarchive -->|1| n_tropoi_orepresentation_odiagnostics
     n_tropoi_orepresentation_oarchive -->|10| n_tropoi_orepresentation_ovisual
@@ -118,6 +122,7 @@ flowchart TD
     n_tropoi_orun_ope -->|1| n_tropoi_ospatial_oinitialization
     n_tropoi_orun_ope -->|4| n_tropoi_otemporal
     n_tropoi_orun_ope -->|1| n_tropoi_otemporal_otendencies
+    n_tropoi_orun_oradiative -->|1| n_tropoi_onumerics_onative
     n_tropoi_orun_oradiative -->|7| n_tropoi_ophysics
     n_tropoi_orun_oradiative -->|4| n_tropoi_ophysics_oradiation
     n_tropoi_orun_oradiative -->|2| n_tropoi_orun_oheld__suarez
@@ -161,5 +166,5 @@ flowchart TD
     n_tropoi_otemporal_otendencies -->|3| n_tropoi_ospatial_ostates
     n_tropoi_otemporal_otendencies -->|1| n_tropoi_ospatial_oterrain
     n_tropoi_otemporal_otendencies -->|2| n_tropoi_otemporal
-    linkStyle 97 stroke:#d62728,stroke-width:2px
+    linkStyle 101 stroke:#d62728,stroke-width:2px
     style legend fill:none,stroke:#999,stroke-dasharray:2 2

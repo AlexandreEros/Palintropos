@@ -1,0 +1,9 @@
+...................................................s...s................ [ 55%]
+.........................................................                [100%]
+=============================== warnings summary ===============================
+tests/test_physics_columns.py::test_implicit_surface_exchange_is_stable_where_the_explicit_one_diverges
+  /content/Palintropos/src/tropoi/physics/surface.py:52: RuntimeWarning: invalid value encountered in log
+    neutral = (VON_KARMAN / xp.log(height / roughness_length)) ** 2
+
+-- Docs: https://docs.pytest.org/en/stable/how-to/capture-warnings.html
+127 passed, 2 skipped, 1 warning in 39.73s

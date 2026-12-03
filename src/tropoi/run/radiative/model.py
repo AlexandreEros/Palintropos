@@ -187,25 +187,34 @@ def build_physics(cfg: RadiativeConfig, *, insolation="configured") -> ColumnPhy
                          radiation_interval=cfg.radiation_interval, sensible=cfg.sensible)
 
 
-def reference_column(cfg: RadiativeConfig, *, tolerance: float = 1e-3) -> dict:
+def reference_column(cfg: RadiativeConfig, *, tolerance: float = 1e-3, xp=np) -> dict:
     """Radiative(-convective) equilibrium of one column under the
-    global-mean insolation (CPU). Returns the profile and its fluxes."""
+    global-mean insolation. Returns the profile and its fluxes (NumPy).
+
+    ``xp`` is the array module the column is solved with: NumPy (the
+    ``column`` command; the native CPU radiation library) or CuPy (the
+    initial state of a GPU ``run``, so that it needs no CPU library)."""
     sigma = build_sigma(cfg)
     physics = build_physics(cfg, insolation=_global_mean_insolation(cfg))
     physics.sensible = None              # no wind in a column at rest
     p = (sigma.interfaces_array() * cfg.reference_pressure)[:, None]
     ts = None
     if physics.surface is not None:
-        ts = np.full(1, float((cfg.surface or {}).get("initial_temperature") or 280.0))
-    col = RadiativeConvectiveColumn(physics, p, np.full((sigma.nlev, 1), 200.0),
-                                    latitude=np.zeros(1), longitude=np.zeros(1),
+        ts = xp.full(1, float((cfg.surface or {}).get("initial_temperature") or 280.0))
+    col = RadiativeConvectiveColumn(physics, xp.asarray(p), xp.full((sigma.nlev, 1), 200.0),
+                                    latitude=xp.zeros(1), longitude=xp.zeros(1),
                                     surface_temperature=ts)
     result = col.equilibrate(tolerance=tolerance)
     out = col.evaluate()
-    return {"temperature": col.temperature[:, 0].copy(),
-            "surface_temperature": None if ts is None else float(col.surface_temperature[0]),
-            "olr": float(out.fluxes.olr[0]),
-            "absorbed_stellar": float(out.fluxes.absorbed_stellar[0]),
+
+    def host(a):
+        return a.get() if hasattr(a, "get") else a
+
+    return {"temperature": np.array(host(col.temperature[:, 0])),
+            "surface_temperature": None if ts is None
+            else float(host(col.surface_temperature)[0]),
+            "olr": float(host(out.fluxes.olr)[0]),
+            "absorbed_stellar": float(host(out.fluxes.absorbed_stellar)[0]),
             "pressure_interfaces": p[:, 0].copy(), **result}
 
 
@@ -335,7 +344,8 @@ def initial_state(cfg: RadiativeConfig):
         if cfg.surface is not None:
             surface_t = float(cfg.surface.get("initial_temperature") or profile[-1])
     elif kind == "radiative_convective":
-        ref = reference_column(cfg)
+        # on the GPU, like the run: the CPU radiation library is not needed
+        ref = reference_column(cfg, xp=cp)
         profile = ref["temperature"]
         surface_t = ref["surface_temperature"]
         info.update({k: ref[k] for k in ("olr", "absorbed_stellar", "iterations",

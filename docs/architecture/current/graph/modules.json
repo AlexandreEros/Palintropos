@@ -398,6 +398,14 @@
       "scopes": [
         "module"
       ],
+      "source": "tropoi.physics.native.library",
+      "target": "tropoi.numerics.native.build"
+    },
+    {
+      "kind": "imports",
+      "scopes": [
+        "module"
+      ],
       "source": "tropoi.physics.orbit",
       "target": "tropoi.physics.constants"
     },
@@ -470,6 +478,22 @@
       "scopes": [
         "module"
       ],
+      "source": "tropoi.physics.radiation._reference",
+      "target": "tropoi.physics.radiation.scheme"
+    },
+    {
+      "kind": "imports",
+      "scopes": [
+        "module"
+      ],
+      "source": "tropoi.physics.radiation._reference",
+      "target": "tropoi.physics.radiation.twostream"
+    },
+    {
+      "kind": "imports",
+      "scopes": [
+        "module"
+      ],
       "source": "tropoi.physics.radiation.gray",
       "target": "tropoi.physics.radiation.scheme"
     },
@@ -486,8 +510,40 @@
       "scopes": [
         "module"
       ],
+      "source": "tropoi.physics.radiation.native",
+      "target": "tropoi.numerics.native.build"
+    },
+    {
+      "kind": "imports",
+      "scopes": [
+        "module"
+      ],
+      "source": "tropoi.physics.radiation.native",
+      "target": "tropoi.physics.native.library"
+    },
+    {
+      "kind": "imports",
+      "scopes": [
+        "function"
+      ],
+      "source": "tropoi.physics.radiation.native",
+      "target": "tropoi.physics.radiation.gray"
+    },
+    {
+      "kind": "imports",
+      "scopes": [
+        "function"
+      ],
+      "source": "tropoi.physics.radiation.native",
+      "target": "tropoi.physics.radiation.kdist"
+    },
+    {
+      "kind": "imports",
+      "scopes": [
+        "function"
+      ],
       "source": "tropoi.physics.radiation.scheme",
-      "target": "tropoi.physics.radiation.twostream"
+      "target": "tropoi.physics.radiation.native"
     },
     {
       "kind": "imports",
@@ -3261,6 +3317,14 @@
         "module"
       ],
       "source": "tropoi.run.radiative.__main__",
+      "target": "tropoi.numerics.native.build"
+    },
+    {
+      "kind": "imports",
+      "scopes": [
+        "module"
+      ],
+      "source": "tropoi.run.radiative.__main__",
       "target": "tropoi.run.radiative.config"
     },
     {
@@ -4711,6 +4775,17 @@
     {
       "category": "code",
       "dynamic_import_calls": 0,
+      "id": "tropoi.physics.native.library",
+      "is_package": false,
+      "path": "tropoi/physics/native/library.py",
+      "stdlib_imports": [
+        "__future__"
+      ],
+      "third_party_imports": []
+    },
+    {
+      "category": "code",
+      "dynamic_import_calls": 0,
       "id": "tropoi.physics.orbit",
       "is_package": false,
       "path": "tropoi/physics/orbit.py",
@@ -4734,6 +4809,17 @@
         "dataclasses",
         "math",
         "typing"
+      ],
+      "third_party_imports": []
+    },
+    {
+      "category": "code",
+      "dynamic_import_calls": 0,
+      "id": "tropoi.physics.radiation._reference",
+      "is_package": false,
+      "path": "tropoi/physics/radiation/_reference.py",
+      "stdlib_imports": [
+        "__future__"
       ],
       "third_party_imports": []
     },
@@ -4766,6 +4852,21 @@
         "json",
         "math",
         "typing"
+      ],
+      "third_party_imports": [
+        "cupy",
+        "numpy"
+      ]
+    },
+    {
+      "category": "code",
+      "dynamic_import_calls": 0,
+      "id": "tropoi.physics.radiation.native",
+      "is_package": false,
+      "path": "tropoi/physics/radiation/native.py",
+      "stdlib_imports": [
+        "__future__",
+        "ctypes"
       ],
       "third_party_imports": [
         "cupy",

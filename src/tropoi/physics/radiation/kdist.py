@@ -246,6 +246,18 @@ def ktable_from_spectrum(species: str, wavenumber, absorption: Callable, pressur
     return KTable(species, pressure, temperature, edges, w, k, provenance)
 
 
+def _outside(table, n_out, ln_p, temperature, xp) -> ValueError:
+    """The bounds="error" refusal of ``n_out`` layer states outside ``table``."""
+    return ValueError(
+        f"{n_out} layer states lie outside the k-table of {table.species!r} "
+        f"(valid: p in [{table.pressure[0]:.3g}, {table.pressure[-1]:.3g}] Pa, "
+        f"T in [{table.temperature[0]:.4g}, {table.temperature[-1]:.4g}] K; "
+        f"asked: p in [{float(xp.exp(ln_p.min())):.3g}, "
+        f"{float(xp.exp(ln_p.max())):.3g}] Pa, T in "
+        f"[{float(temperature.min()):.4g}, {float(temperature.max()):.4g}] K). "
+        "Extend the table or pass bounds='clamp' to hold the edge value.")
+
+
 class _CorrelatedK:
     """Shared table handling for the thermal and stellar providers."""
 
@@ -309,14 +321,7 @@ class _CorrelatedK:
         n_out = int(outside.sum())
         if n_out:
             if self.bounds == "error":
-                raise ValueError(
-                    f"{n_out} layer states lie outside the k-table of {table.species!r} "
-                    f"(valid: p in [{table.pressure[0]:.3g}, {table.pressure[-1]:.3g}] Pa, "
-                    f"T in [{table.temperature[0]:.4g}, {table.temperature[-1]:.4g}] K; "
-                    f"asked: p in [{float(xp.exp(ln_p.min())):.3g}, "
-                    f"{float(xp.exp(ln_p.max())):.3g}] Pa, T in "
-                    f"[{float(temperature.min()):.4g}, {float(temperature.max()):.4g}] K). "
-                    "Extend the table or pass bounds='clamp' to hold the edge value.")
+                raise _outside(table, n_out, ln_p, temperature, xp)
             self.clamped_layers += n_out
         lp = xp.clip(ln_p, ln_pg[0], ln_pg[-1])
         tt = xp.clip(temperature, tg[0], tg[-1])
@@ -329,6 +334,20 @@ class _CorrelatedK:
         out = ((1 - wp) * (1 - wt) * sel[ip, it] + wp * (1 - wt) * sel[ip + 1, it]
                + (1 - wp) * wt * sel[ip, it + 1] + wp * wt * sel[ip + 1, it + 1])
         return xp.exp(out)
+
+    def refuse_outside(self, column):
+        """Raise the bounds="error" refusal for the first table whose range
+        excludes some layer state of ``column`` (the native transfer counts
+        such states; this names them, as _layer_k does)."""
+        xp = _xp(column.temperature)
+        ln_p = xp.log(column.layer_pressure)
+        t = column.temperature
+        for table in self.tables:
+            ln_pg, tg = np.log(table.pressure), table.temperature
+            outside = (ln_p < ln_pg[0]) | (ln_p > ln_pg[-1]) | (t < tg[0]) | (t > tg[-1])
+            n_out = int(outside.sum())
+            if n_out:
+                raise _outside(table, n_out, ln_p, t, xp)
 
     def _tau(self, column, points):
         xp = _xp(column.temperature)

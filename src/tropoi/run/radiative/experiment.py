@@ -117,6 +117,11 @@ class RadiativeRun:
                    # Which packaged physics datasets produced this run
                    # (descriptive provenance; never part of config_sha256).
                    "physics_datasets": dataset_identities()}
+            radiation = getattr(getattr(self.coupling, "physics", None), "radiation", None)
+            if radiation is not None:
+                # which implementation and build solves the radiative transfer
+                # (descriptive provenance; never part of config_sha256)
+                doc["radiation_implementation"] = radiation.describe("cupy")
             atomic_write_bytes(cfg_file, json.dumps(doc, indent=2, sort_keys=True).encode())
             self._event("created", day=0, step=0, environment=environment_identity())
             self._sample(0)

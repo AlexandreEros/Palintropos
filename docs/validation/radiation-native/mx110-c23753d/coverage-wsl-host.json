@@ -1,0 +1,1445 @@
+{
+ "provenance": {
+  "commit": "c23753dd40e4b8ae6cbc4c41a10e8255104a4a08",
+  "dirty": false,
+  "device": "NVIDIA GeForce MX110",
+  "cupy": "13.4.1",
+  "nvrtc": [
+   11,
+   8
+  ],
+  "radiation_native": {
+   "implementation": "native C++ (tropoi pt headers): two-stream adding, correlated-k and Planck lookups, blocked pairwise spectral sum; FP64, no FMA contraction",
+   "source_digest_host": "2e78648dcb6778a098d1530b614a84fdd9c5235af1db7ac81627a0bf6fc87829",
+   "source_digest_device": "2eb263c0ab9d5d513b1f36a5dc5b090b4cdb56e4e20f7d3ea0e8b58ee39224b2",
+   "backend": "cupy",
+   "nvrtc_version": [
+    11,
+    8
+   ]
+  },
+  "numpy": "2.2.6"
+ },
+ "backend": "numpy",
+ "columns": 256,
+ "summary": {
+  "gray-frierson-linear-surface-eps0.85": true,
+  "gray-frierson-layer-linear-surface-eps0.85": true,
+  "gray-frierson-isothermal-surface-eps0.85": true,
+  "gray-thin-linear-closed": true,
+  "gray-scattering-thermal": true,
+  "gray-sw-eddington-delta0": true,
+  "gray-sw-eddington-delta1": true,
+  "gray-sw-eddington-diffuse": true,
+  "gray-sw-quadrature-delta0": true,
+  "gray-sw-quadrature-delta1": true,
+  "gray-sw-quadrature-diffuse": true,
+  "gray-sw-hemispheric-delta0": true,
+  "gray-sw-hemispheric-delta1": true,
+  "gray-sw-hemispheric-diffuse": true,
+  "gray-sw-absorbing-kmu1": true,
+  "gray-sw-per-column-albedo": true,
+  "mixed-jupiter-like-analytic-sw-closed": true,
+  "mixed-mars-like-vertical-path-sw-surface": true,
+  "gray-both-closed": true,
+  "kdist-closed-bottom": true,
+  "kdist-mass-fraction-profile": true,
+  "kdist-outside-clamp": true,
+  "kdist-outside-error": true
+ },
+ "cases": {
+  "gray-frierson-linear-surface-eps0.85": {
+   "host_vs_numpy_reference": {
+    "lw_up": {
+     "bitwise": true,
+     "bitwise_fraction": 1.0
+    },
+    "lw_down": {
+     "bitwise": true,
+     "bitwise_fraction": 1.0
+    },
+    "sw_up": {
+     "bitwise": true,
+     "bitwise_fraction": 1.0
+    },
+    "sw_down": {
+     "bitwise": true,
+     "bitwise_fraction": 1.0
+    },
+    "sw_down_direct": {
+     "bitwise": true,
+     "bitwise_fraction": 1.0
+    },
+    "heating": {
+     "bitwise": true,
+     "bitwise_fraction": 1.0
+    }
+   },
+   "host_vs_cuda_native": {
+    "lw_up": {
+     "bitwise": false,
+     "bitwise_fraction": 0.4398142337140705,
+     "max_ulps": 40,
+     "max_rel_column_scale": 5.515873889750525e-15
+    },
+    "lw_down": {
+     "bitwise": false,
+     "bitwise_fraction": 0.20672775197690474,
+     "max_ulps": 25152,
+     "max_rel_column_scale": 5.291658888870489e-15
+    },
+    "sw_up": {
+     "bitwise": true,
+     "bitwise_fraction": 1.0
+    },
+    "sw_down": {
+     "bitwise": true,
+     "bitwise_fraction": 1.0
+    },
+    "sw_down_direct": {
+     "bitwise": true,
+     "bitwise_fraction": 1.0
+    },
+    "heating": {
+     "bitwise": false,
+     "bitwise_fraction": 0.583916990920882,
+     "max_ulps": 267495,
+     "max_rel_column_scale": 3.854738747763658e-14
+    }
+   },
+   "ok": true
+  },
+  "gray-frierson-layer-linear-surface-eps0.85": {
+   "host_vs_numpy_reference": {
+    "lw_up": {
+     "bitwise": true,
+     "bitwise_fraction": 1.0
+    },
+    "lw_down": {
+     "bitwise": true,
+     "bitwise_fraction": 1.0
+    },
+    "sw_up": {
+     "bitwise": true,
+     "bitwise_fraction": 1.0
+    },
+    "sw_down": {
+     "bitwise": true,
+     "bitwise_fraction": 1.0
+    },
+    "sw_down_direct": {
+     "bitwise": true,
+     "bitwise_fraction": 1.0
+    },
+    "heating": {
+     "bitwise": true,
+     "bitwise_fraction": 1.0
+    }
+   },
+   "host_vs_cuda_native": {
+    "lw_up": {
+     "bitwise": false,
+     "bitwise_fraction": 0.4482239236852015,
+     "max_ulps": 41,
+     "max_rel_column_scale": 5.627284485507931e-15
+    },
+    "lw_down": {
+     "bitwise": false,
+     "bitwise_fraction": 0.2123760512112464,
+     "max_ulps": 25279,
+     "max_rel_column_scale": 5.244088836536838e-15
+    },
+    "sw_up": {
+     "bitwise": true,
+     "bitwise_fraction": 1.0
+    },
+    "sw_down": {
+     "bitwise": true,
+     "bitwise_fraction": 1.0
+    },
+    "sw_down_direct": {
+     "bitwise": true,
+     "bitwise_fraction": 1.0
+    },
+    "heating": {
+     "bitwise": false,
+     "bitwise_fraction": 0.5889753566796369,
+     "max_ulps": 233537,
+     "max_rel_column_scale": 6.952411033344091e-14
+    }
+   },
+   "ok": true
+  },
+  "gray-frierson-isothermal-surface-eps0.85": {
+   "host_vs_numpy_reference": {
+    "lw_up": {
+     "bitwise": true,
+     "bitwise_fraction": 1.0
+    },
+    "lw_down": {
+     "bitwise": true,
+     "bitwise_fraction": 1.0
+    },
+    "sw_up": {
+     "bitwise": true,
+     "bitwise_fraction": 1.0
+    },
+    "sw_down": {
+     "bitwise": true,
+     "bitwise_fraction": 1.0
+    },
+    "sw_down_direct": {
+     "bitwise": true,
+     "bitwise_fraction": 1.0
+    },
+    "heating": {
+     "bitwise": true,
+     "bitwise_fraction": 1.0
+    }
+   },
+   "host_vs_cuda_native": {
+    "lw_up": {
+     "bitwise": false,
+     "bitwise_fraction": 0.709928454876365,
+     "max_ulps": 8,
+     "max_rel_column_scale": 5.986474278404952e-16
+    },
+    "lw_down": {
+     "bitwise": false,
+     "bitwise_fraction": 0.7797163298606753,
+     "max_ulps": 256,
+     "max_rel_column_scale": 6.160901119415068e-16
+    },
+    "sw_up": {
+     "bitwise": true,
+     "bitwise_fraction": 1.0
+    },
+    "sw_down": {
+     "bitwise": true,
+     "bitwise_fraction": 1.0
+    },
+    "sw_down_direct": {
+     "bitwise": true,
+     "bitwise_fraction": 1.0
+    },
+    "heating": {
+     "bitwise": false,
+     "bitwise_fraction": 0.803242542153048,
+     "max_ulps": 52674,
+     "max_rel_column_scale": 7.818474242202631e-14
+    }
+   },
+   "ok": true
+  },
+  "gray-thin-linear-closed": {
+   "host_vs_numpy_reference": {
+    "lw_up": {
+     "bitwise": true,
+     "bitwise_fraction": 1.0
+    },
+    "lw_down": {
+     "bitwise": true,
+     "bitwise_fraction": 1.0
+    },
+    "sw_up": {
+     "bitwise": true,
+     "bitwise_fraction": 1.0
+    },
+    "sw_down": {
+     "bitwise": true,
+     "bitwise_fraction": 1.0
+    },
+    "sw_down_direct": {
+     "bitwise": true,
+     "bitwise_fraction": 1.0
+    },
+    "heating": {
+     "bitwise": true,
+     "bitwise_fraction": 1.0
+    }
+   },
+   "host_vs_cuda_native": {
+    "lw_up": {
+     "bitwise": false,
+     "bitwise_fraction": 0.5463788126019832,
+     "max_ulps": 943,
+     "max_rel_column_scale": 7.766659429238703e-14
+    },
+    "lw_down": {
+     "bitwise": false,
+     "bitwise_fraction": 0.7334002761390737,
+     "max_ulps": 6144,
+     "max_rel_column_scale": 1.5519670956722945e-13
+    },
+    "sw_up": {
+     "bitwise": true,
+     "bitwise_fraction": 1.0
+    },
+    "sw_down": {
+     "bitwise": true,
+     "bitwise_fraction": 1.0
+    },
+    "sw_down_direct": {
+     "bitwise": true,
+     "bitwise_fraction": 1.0
+    },
+    "heating": {
+     "bitwise": false,
+     "bitwise_fraction": 0.9431906614785992,
+     "max_ulps": 692,
+     "max_rel_column_scale": 1.1580550812376123e-15
+    }
+   },
+   "ok": true
+  },
+  "gray-scattering-thermal": {
+   "host_vs_numpy_reference": {
+    "lw_up": {
+     "bitwise": true,
+     "bitwise_fraction": 1.0
+    },
+    "lw_down": {
+     "bitwise": true,
+     "bitwise_fraction": 1.0
+    },
+    "sw_up": {
+     "bitwise": true,
+     "bitwise_fraction": 1.0
+    },
+    "sw_down": {
+     "bitwise": true,
+     "bitwise_fraction": 1.0
+    },
+    "sw_down_direct": {
+     "bitwise": true,
+     "bitwise_fraction": 1.0
+    },
+    "heating": {
+     "bitwise": true,
+     "bitwise_fraction": 1.0
+    }
+   },
+   "host_vs_cuda_native": {
+    "lw_up": {
+     "bitwise": false,
+     "bitwise_fraction": 0.32735032007028997,
+     "max_ulps": 61,
+     "max_rel_column_scale": 4.9167170462178944e-15
+    },
+    "lw_down": {
+     "bitwise": false,
+     "bitwise_fraction": 0.1566461654324087,
+     "max_ulps": 37686,
+     "max_rel_column_scale": 5.813431476789228e-15
+    },
+    "sw_up": {
+     "bitwise": true,
+     "bitwise_fraction": 1.0
+    },
+    "sw_down": {
+     "bitwise": true,
+     "bitwise_fraction": 1.0
+    },
+    "sw_down_direct": {
+     "bitwise": true,
+     "bitwise_fraction": 1.0
+    },
+    "heating": {
+     "bitwise": false,
+     "bitwise_fraction": 0.5071335927367056,
+     "max_ulps": 371603,
+     "max_rel_column_scale": 1.263009348080434e-13
+    }
+   },
+   "ok": true
+  },
+  "gray-sw-eddington-delta0": {
+   "host_vs_numpy_reference": {
+    "lw_up": {
+     "bitwise": true,
+     "bitwise_fraction": 1.0
+    },
+    "lw_down": {
+     "bitwise": true,
+     "bitwise_fraction": 1.0
+    },
+    "sw_up": {
+     "bitwise": true,
+     "bitwise_fraction": 1.0
+    },
+    "sw_down": {
+     "bitwise": true,
+     "bitwise_fraction": 1.0
+    },
+    "sw_down_direct": {
+     "bitwise": true,
+     "bitwise_fraction": 1.0
+    },
+    "heating": {
+     "bitwise": true,
+     "bitwise_fraction": 1.0
+    }
+   },
+   "host_vs_cuda_native": {
+    "lw_up": {
+     "bitwise": true,
+     "bitwise_fraction": 1.0
+    },
+    "lw_down": {
+     "bitwise": true,
+     "bitwise_fraction": 1.0
+    },
+    "sw_up": {
+     "bitwise": false,
+     "bitwise_fraction": 0.5060876113970126,
+     "max_ulps": 11,
+     "max_rel_column_scale": 7.525891545337613e-16
+    },
+    "sw_down": {
+     "bitwise": false,
+     "bitwise_fraction": 0.7485879251914146,
+     "max_ulps": 10,
+     "max_rel_column_scale": 5.809920905656182e-16
+    },
+    "sw_down_direct": {
+     "bitwise": false,
+     "bitwise_fraction": 0.7502196560813356,
+     "max_ulps": 683,
+     "max_rel_column_scale": 3.3141399856379477e-16
+    },
+    "heating": {
+     "bitwise": false,
+     "bitwise_fraction": 0.6727626459143969,
+     "max_ulps": 32135,
+     "max_rel_column_scale": 1.9804530579353675e-13
+    }
+   },
+   "ok": true
+  },
+  "gray-sw-eddington-delta1": {
+   "host_vs_numpy_reference": {
+    "lw_up": {
+     "bitwise": true,
+     "bitwise_fraction": 1.0
+    },
+    "lw_down": {
+     "bitwise": true,
+     "bitwise_fraction": 1.0
+    },
+    "sw_up": {
+     "bitwise": true,
+     "bitwise_fraction": 1.0
+    },
+    "sw_down": {
+     "bitwise": true,
+     "bitwise_fraction": 1.0
+    },
+    "sw_down_direct": {
+     "bitwise": true,
+     "bitwise_fraction": 1.0
+    },
+    "heating": {
+     "bitwise": true,
+     "bitwise_fraction": 1.0
+    }
+   },
+   "host_vs_cuda_native": {
+    "lw_up": {
+     "bitwise": true,
+     "bitwise_fraction": 1.0
+    },
+    "lw_down": {
+     "bitwise": true,
+     "bitwise_fraction": 1.0
+    },
+    "sw_up": {
+     "bitwise": false,
+     "bitwise_fraction": 0.5059620936362496,
+     "max_ulps": 10,
+     "max_rel_column_scale": 1.1025412851151876e-15
+    },
+    "sw_down": {
+     "bitwise": false,
+     "bitwise_fraction": 0.7440692858039413,
+     "max_ulps": 8,
+     "max_rel_column_scale": 6.056568491273661e-16
+    },
+    "sw_down_direct": {
+     "bitwise": false,
+     "bitwise_fraction": 0.8010543491904104,
+     "max_ulps": 523,
+     "max_rel_column_scale": 3.370059108005292e-16
+    },
+    "heating": {
+     "bitwise": false,
+     "bitwise_fraction": 0.6702983138780804,
+     "max_ulps": 17355,
+     "max_rel_column_scale": 2.514427984311249e-13
+    }
+   },
+   "ok": true
+  },
+  "gray-sw-eddington-diffuse": {
+   "host_vs_numpy_reference": {
+    "lw_up": {
+     "bitwise": true,
+     "bitwise_fraction": 1.0
+    },
+    "lw_down": {
+     "bitwise": true,
+     "bitwise_fraction": 1.0
+    },
+    "sw_up": {
+     "bitwise": true,
+     "bitwise_fraction": 1.0
+    },
+    "sw_down": {
+     "bitwise": true,
+     "bitwise_fraction": 1.0
+    },
+    "sw_down_direct": {
+     "bitwise": true,
+     "bitwise_fraction": 1.0
+    },
+    "heating": {
+     "bitwise": true,
+     "bitwise_fraction": 1.0
+    }
+   },
+   "host_vs_cuda_native": {
+    "lw_up": {
+     "bitwise": true,
+     "bitwise_fraction": 1.0
+    },
+    "lw_down": {
+     "bitwise": true,
+     "bitwise_fraction": 1.0
+    },
+    "sw_up": {
+     "bitwise": false,
+     "bitwise_fraction": 0.4405673402786494,
+     "max_ulps": 11,
+     "max_rel_column_scale": 1.164274826941386e-15
+    },
+    "sw_down": {
+     "bitwise": false,
+     "bitwise_fraction": 0.7528555290573616,
+     "max_ulps": 10,
+     "max_rel_column_scale": 5.944409815509334e-16
+    },
+    "sw_down_direct": {
+     "bitwise": true,
+     "bitwise_fraction": 1.0
+    },
+    "heating": {
+     "bitwise": false,
+     "bitwise_fraction": 0.71621271076524,
+     "max_ulps": 15254,
+     "max_rel_column_scale": 1.3215251942978443e-13
+    }
+   },
+   "ok": true
+  },
+  "gray-sw-quadrature-delta0": {
+   "host_vs_numpy_reference": {
+    "lw_up": {
+     "bitwise": true,
+     "bitwise_fraction": 1.0
+    },
+    "lw_down": {
+     "bitwise": true,
+     "bitwise_fraction": 1.0
+    },
+    "sw_up": {
+     "bitwise": true,
+     "bitwise_fraction": 1.0
+    },
+    "sw_down": {
+     "bitwise": true,
+     "bitwise_fraction": 1.0
+    },
+    "sw_down_direct": {
+     "bitwise": true,
+     "bitwise_fraction": 1.0
+    },
+    "heating": {
+     "bitwise": true,
+     "bitwise_fraction": 1.0
+    }
+   },
+   "host_vs_cuda_native": {
+    "lw_up": {
+     "bitwise": true,
+     "bitwise_fraction": 1.0
+    },
+    "lw_down": {
+     "bitwise": true,
+     "bitwise_fraction": 1.0
+    },
+    "sw_up": {
+     "bitwise": false,
+     "bitwise_fraction": 0.47382954688088363,
+     "max_ulps": 10,
+     "max_rel_column_scale": 1.4685343060298881e-15
+    },
+    "sw_down": {
+     "bitwise": false,
+     "bitwise_fraction": 0.7278774946654951,
+     "max_ulps": 8,
+     "max_rel_column_scale": 5.73210946495543e-16
+    },
+    "sw_down_direct": {
+     "bitwise": false,
+     "bitwise_fraction": 0.7502196560813356,
+     "max_ulps": 683,
+     "max_rel_column_scale": 3.3141399856379477e-16
+    },
+    "heating": {
+     "bitwise": false,
+     "bitwise_fraction": 0.6381322957198443,
+     "max_ulps": 34971,
+     "max_rel_column_scale": 2.900971223316639e-13
+    }
+   },
+   "ok": true
+  },
+  "gray-sw-quadrature-delta1": {
+   "host_vs_numpy_reference": {
+    "lw_up": {
+     "bitwise": true,
+     "bitwise_fraction": 1.0
+    },
+    "lw_down": {
+     "bitwise": true,
+     "bitwise_fraction": 1.0
+    },
+    "sw_up": {
+     "bitwise": true,
+     "bitwise_fraction": 1.0
+    },
+    "sw_down": {
+     "bitwise": true,
+     "bitwise_fraction": 1.0
+    },
+    "sw_down_direct": {
+     "bitwise": true,
+     "bitwise_fraction": 1.0
+    },
+    "heating": {
+     "bitwise": true,
+     "bitwise_fraction": 1.0
+    }
+   },
+   "host_vs_cuda_native": {
+    "lw_up": {
+     "bitwise": true,
+     "bitwise_fraction": 1.0
+    },
+    "lw_down": {
+     "bitwise": true,
+     "bitwise_fraction": 1.0
+    },
+    "sw_up": {
+     "bitwise": false,
+     "bitwise_fraction": 0.4695619430149366,
+     "max_ulps": 10,
+     "max_rel_column_scale": 9.519140166578129e-16
+    },
+    "sw_down": {
+     "bitwise": false,
+     "bitwise_fraction": 0.7371658089619681,
+     "max_ulps": 10,
+     "max_rel_column_scale": 7.133291778611202e-16
+    },
+    "sw_down_direct": {
+     "bitwise": false,
+     "bitwise_fraction": 0.8010543491904104,
+     "max_ulps": 523,
+     "max_rel_column_scale": 3.370059108005292e-16
+    },
+    "heating": {
+     "bitwise": false,
+     "bitwise_fraction": 0.6350194552529183,
+     "max_ulps": 28408,
+     "max_rel_column_scale": 2.5320188164436037e-13
+    }
+   },
+   "ok": true
+  },
+  "gray-sw-quadrature-diffuse": {
+   "host_vs_numpy_reference": {
+    "lw_up": {
+     "bitwise": true,
+     "bitwise_fraction": 1.0
+    },
+    "lw_down": {
+     "bitwise": true,
+     "bitwise_fraction": 1.0
+    },
+    "sw_up": {
+     "bitwise": true,
+     "bitwise_fraction": 1.0
+    },
+    "sw_down": {
+     "bitwise": true,
+     "bitwise_fraction": 1.0
+    },
+    "sw_down_direct": {
+     "bitwise": true,
+     "bitwise_fraction": 1.0
+    },
+    "heating": {
+     "bitwise": true,
+     "bitwise_fraction": 1.0
+    }
+   },
+   "host_vs_cuda_native": {
+    "lw_up": {
+     "bitwise": true,
+     "bitwise_fraction": 1.0
+    },
+    "lw_down": {
+     "bitwise": true,
+     "bitwise_fraction": 1.0
+    },
+    "sw_up": {
+     "bitwise": false,
+     "bitwise_fraction": 0.4170955190159408,
+     "max_ulps": 12,
+     "max_rel_column_scale": 1.4243618032269927e-15
+    },
+    "sw_down": {
+     "bitwise": false,
+     "bitwise_fraction": 0.778586670013807,
+     "max_ulps": 11,
+     "max_rel_column_scale": 7.642812619940574e-16
+    },
+    "sw_down_direct": {
+     "bitwise": true,
+     "bitwise_fraction": 1.0
+    },
+    "heating": {
+     "bitwise": false,
+     "bitwise_fraction": 0.6621271076523995,
+     "max_ulps": 17485,
+     "max_rel_column_scale": 1.6749171498749074e-13
+    }
+   },
+   "ok": true
+  },
+  "gray-sw-hemispheric-delta0": {
+   "host_vs_numpy_reference": {
+    "lw_up": {
+     "bitwise": true,
+     "bitwise_fraction": 1.0
+    },
+    "lw_down": {
+     "bitwise": true,
+     "bitwise_fraction": 1.0
+    },
+    "sw_up": {
+     "bitwise": true,
+     "bitwise_fraction": 1.0
+    },
+    "sw_down": {
+     "bitwise": true,
+     "bitwise_fraction": 1.0
+    },
+    "sw_down_direct": {
+     "bitwise": true,
+     "bitwise_fraction": 1.0
+    },
+    "heating": {
+     "bitwise": true,
+     "bitwise_fraction": 1.0
+    }
+   },
+   "host_vs_cuda_native": {
+    "lw_up": {
+     "bitwise": true,
+     "bitwise_fraction": 1.0
+    },
+    "lw_down": {
+     "bitwise": true,
+     "bitwise_fraction": 1.0
+    },
+    "sw_up": {
+     "bitwise": false,
+     "bitwise_fraction": 0.4720722982301996,
+     "max_ulps": 12,
+     "max_rel_column_scale": 1.2910119392019357e-15
+    },
+    "sw_down": {
+     "bitwise": false,
+     "bitwise_fraction": 0.737040291201205,
+     "max_ulps": 12,
+     "max_rel_column_scale": 8.42514777001323e-16
+    },
+    "sw_down_direct": {
+     "bitwise": false,
+     "bitwise_fraction": 0.7502196560813356,
+     "max_ulps": 683,
+     "max_rel_column_scale": 3.3141399856379477e-16
+    },
+    "heating": {
+     "bitwise": false,
+     "bitwise_fraction": 0.6343709468223087,
+     "max_ulps": 17485,
+     "max_rel_column_scale": 1.2607775713868513e-13
+    }
+   },
+   "ok": true
+  },
+  "gray-sw-hemispheric-delta1": {
+   "host_vs_numpy_reference": {
+    "lw_up": {
+     "bitwise": true,
+     "bitwise_fraction": 1.0
+    },
+    "lw_down": {
+     "bitwise": true,
+     "bitwise_fraction": 1.0
+    },
+    "sw_up": {
+     "bitwise": true,
+     "bitwise_fraction": 1.0
+    },
+    "sw_down": {
+     "bitwise": true,
+     "bitwise_fraction": 1.0
+    },
+    "sw_down_direct": {
+     "bitwise": true,
+     "bitwise_fraction": 1.0
+    },
+    "heating": {
+     "bitwise": true,
+     "bitwise_fraction": 1.0
+    }
+   },
+   "host_vs_cuda_native": {
+    "lw_up": {
+     "bitwise": true,
+     "bitwise_fraction": 1.0
+    },
+    "lw_down": {
+     "bitwise": true,
+     "bitwise_fraction": 1.0
+    },
+    "sw_up": {
+     "bitwise": false,
+     "bitwise_fraction": 0.48688339400025105,
+     "max_ulps": 12,
+     "max_rel_column_scale": 1.3299345181439123e-15
+    },
+    "sw_down": {
+     "bitwise": false,
+     "bitwise_fraction": 0.7509727626459144,
+     "max_ulps": 10,
+     "max_rel_column_scale": 1.0110177324015877e-15
+    },
+    "sw_down_direct": {
+     "bitwise": false,
+     "bitwise_fraction": 0.8010543491904104,
+     "max_ulps": 523,
+     "max_rel_column_scale": 3.370059108005292e-16
+    },
+    "heating": {
+     "bitwise": false,
+     "bitwise_fraction": 0.6465629053177692,
+     "max_ulps": 30508,
+     "max_rel_column_scale": 2.1176259011516518e-13
+    }
+   },
+   "ok": true
+  },
+  "gray-sw-hemispheric-diffuse": {
+   "host_vs_numpy_reference": {
+    "lw_up": {
+     "bitwise": true,
+     "bitwise_fraction": 1.0
+    },
+    "lw_down": {
+     "bitwise": true,
+     "bitwise_fraction": 1.0
+    },
+    "sw_up": {
+     "bitwise": true,
+     "bitwise_fraction": 1.0
+    },
+    "sw_down": {
+     "bitwise": true,
+     "bitwise_fraction": 1.0
+    },
+    "sw_down_direct": {
+     "bitwise": true,
+     "bitwise_fraction": 1.0
+    },
+    "heating": {
+     "bitwise": true,
+     "bitwise_fraction": 1.0
+    }
+   },
+   "host_vs_cuda_native": {
+    "lw_up": {
+     "bitwise": true,
+     "bitwise_fraction": 1.0
+    },
+    "lw_down": {
+     "bitwise": true,
+     "bitwise_fraction": 1.0
+    },
+    "sw_up": {
+     "bitwise": false,
+     "bitwise_fraction": 0.41006652441320446,
+     "max_ulps": 10,
+     "max_rel_column_scale": 1.1344559981356054e-15
+    },
+    "sw_down": {
+     "bitwise": false,
+     "bitwise_fraction": 0.7500941383205724,
+     "max_ulps": 10,
+     "max_rel_column_scale": 6.740118216010584e-16
+    },
+    "sw_down_direct": {
+     "bitwise": true,
+     "bitwise_fraction": 1.0
+    },
+    "heating": {
+     "bitwise": false,
+     "bitwise_fraction": 0.6509727626459144,
+     "max_ulps": 15255,
+     "max_rel_column_scale": 1.4955067691715045e-13
+    }
+   },
+   "ok": true
+  },
+  "gray-sw-absorbing-kmu1": {
+   "host_vs_numpy_reference": {
+    "lw_up": {
+     "bitwise": true,
+     "bitwise_fraction": 1.0
+    },
+    "lw_down": {
+     "bitwise": true,
+     "bitwise_fraction": 1.0
+    },
+    "sw_up": {
+     "bitwise": true,
+     "bitwise_fraction": 1.0
+    },
+    "sw_down": {
+     "bitwise": true,
+     "bitwise_fraction": 1.0
+    },
+    "sw_down_direct": {
+     "bitwise": true,
+     "bitwise_fraction": 1.0
+    },
+    "heating": {
+     "bitwise": true,
+     "bitwise_fraction": 1.0
+    }
+   },
+   "host_vs_cuda_native": {
+    "lw_up": {
+     "bitwise": true,
+     "bitwise_fraction": 1.0
+    },
+    "lw_down": {
+     "bitwise": true,
+     "bitwise_fraction": 1.0
+    },
+    "sw_up": {
+     "bitwise": false,
+     "bitwise_fraction": 0.4744571356846994,
+     "max_ulps": 125,
+     "max_rel_column_scale": 1.4264289154496775e-14
+    },
+    "sw_down": {
+     "bitwise": false,
+     "bitwise_fraction": 0.743818250282415,
+     "max_ulps": 683,
+     "max_rel_column_scale": 3.3141399856379477e-16
+    },
+    "sw_down_direct": {
+     "bitwise": false,
+     "bitwise_fraction": 0.743818250282415,
+     "max_ulps": 683,
+     "max_rel_column_scale": 3.3141399856379477e-16
+    },
+    "heating": {
+     "bitwise": false,
+     "bitwise_fraction": 0.8238651102464332,
+     "max_ulps": 1950,
+     "max_rel_column_scale": 7.139562168392452e-14
+    }
+   },
+   "ok": true
+  },
+  "gray-sw-per-column-albedo": {
+   "host_vs_numpy_reference": {
+    "lw_up": {
+     "bitwise": true,
+     "bitwise_fraction": 1.0
+    },
+    "lw_down": {
+     "bitwise": true,
+     "bitwise_fraction": 1.0
+    },
+    "sw_up": {
+     "bitwise": true,
+     "bitwise_fraction": 1.0
+    },
+    "sw_down": {
+     "bitwise": true,
+     "bitwise_fraction": 1.0
+    },
+    "sw_down_direct": {
+     "bitwise": true,
+     "bitwise_fraction": 1.0
+    },
+    "heating": {
+     "bitwise": true,
+     "bitwise_fraction": 1.0
+    }
+   },
+   "host_vs_cuda_native": {
+    "lw_up": {
+     "bitwise": true,
+     "bitwise_fraction": 1.0
+    },
+    "lw_down": {
+     "bitwise": true,
+     "bitwise_fraction": 1.0
+    },
+    "sw_up": {
+     "bitwise": false,
+     "bitwise_fraction": 0.4030375298104682,
+     "max_ulps": 339,
+     "max_rel_column_scale": 4.4045795687151155e-14
+    },
+    "sw_down": {
+     "bitwise": false,
+     "bitwise_fraction": 0.670892431279026,
+     "max_ulps": 233,
+     "max_rel_column_scale": 1.0699937667916803e-14
+    },
+    "sw_down_direct": {
+     "bitwise": false,
+     "bitwise_fraction": 0.7502196560813356,
+     "max_ulps": 683,
+     "max_rel_column_scale": 3.3141399856379477e-16
+    },
+    "heating": {
+     "bitwise": false,
+     "bitwise_fraction": 0.6085603112840466,
+     "max_ulps": 12182,
+     "max_rel_column_scale": 1.263039837427125e-13
+    }
+   },
+   "ok": true
+  },
+  "mixed-jupiter-like-analytic-sw-closed": {
+   "host_vs_numpy_reference": {
+    "lw_up": {
+     "bitwise": true,
+     "bitwise_fraction": 1.0
+    },
+    "lw_down": {
+     "bitwise": true,
+     "bitwise_fraction": 1.0
+    },
+    "sw_up": {
+     "bitwise": true,
+     "bitwise_fraction": 1.0
+    },
+    "sw_down": {
+     "bitwise": true,
+     "bitwise_fraction": 1.0
+    },
+    "sw_down_direct": {
+     "bitwise": true,
+     "bitwise_fraction": 1.0
+    },
+    "heating": {
+     "bitwise": true,
+     "bitwise_fraction": 1.0
+    }
+   },
+   "host_vs_cuda_native": {
+    "lw_up": {
+     "bitwise": false,
+     "bitwise_fraction": 0.4488515124890172,
+     "max_ulps": 41,
+     "max_rel_column_scale": 2.430302748626014e-15
+    },
+    "lw_down": {
+     "bitwise": false,
+     "bitwise_fraction": 0.3665118614283921,
+     "max_ulps": 39425,
+     "max_rel_column_scale": 2.677821741929545e-15
+    },
+    "sw_up": {
+     "bitwise": false,
+     "bitwise_fraction": 0.9056106439061127,
+     "max_ulps": 3,
+     "max_rel_column_scale": 2.583234953588881e-16
+    },
+    "sw_down": {
+     "bitwise": false,
+     "bitwise_fraction": 0.9056106439061127,
+     "max_ulps": 2,
+     "max_rel_column_scale": 2.172576176226762e-16
+    },
+    "sw_down_direct": {
+     "bitwise": true,
+     "bitwise_fraction": 1.0
+    },
+    "heating": {
+     "bitwise": false,
+     "bitwise_fraction": 0.5050583657587548,
+     "max_ulps": 53975,
+     "max_rel_column_scale": 1.8761384895846485e-13
+    }
+   },
+   "ok": true
+  },
+  "mixed-mars-like-vertical-path-sw-surface": {
+   "host_vs_numpy_reference": {
+    "lw_up": {
+     "bitwise": true,
+     "bitwise_fraction": 1.0
+    },
+    "lw_down": {
+     "bitwise": true,
+     "bitwise_fraction": 1.0
+    },
+    "sw_up": {
+     "bitwise": true,
+     "bitwise_fraction": 1.0
+    },
+    "sw_down": {
+     "bitwise": true,
+     "bitwise_fraction": 1.0
+    },
+    "sw_down_direct": {
+     "bitwise": true,
+     "bitwise_fraction": 1.0
+    },
+    "heating": {
+     "bitwise": true,
+     "bitwise_fraction": 1.0
+    }
+   },
+   "host_vs_cuda_native": {
+    "lw_up": {
+     "bitwise": false,
+     "bitwise_fraction": 0.3912388602987323,
+     "max_ulps": 76,
+     "max_rel_column_scale": 9.444517370111368e-15
+    },
+    "lw_down": {
+     "bitwise": false,
+     "bitwise_fraction": 0.10204593950043932,
+     "max_ulps": 2048,
+     "max_rel_column_scale": 3.609375101545006e-14
+    },
+    "sw_up": {
+     "bitwise": true,
+     "bitwise_fraction": 1.0
+    },
+    "sw_down": {
+     "bitwise": false,
+     "bitwise_fraction": 0.9767792142588176,
+     "max_ulps": 1,
+     "max_rel_column_scale": 2.118799538201347e-16
+    },
+    "sw_down_direct": {
+     "bitwise": false,
+     "bitwise_fraction": 0.9767792142588176,
+     "max_ulps": 1,
+     "max_rel_column_scale": 2.118799538201347e-16
+    },
+    "heating": {
+     "bitwise": false,
+     "bitwise_fraction": 0.5509727626459144,
+     "max_ulps": 2433766,
+     "max_rel_column_scale": 1.0830561300986042e-12
+    }
+   },
+   "ok": true
+  },
+  "gray-both-closed": {
+   "host_vs_numpy_reference": {
+    "lw_up": {
+     "bitwise": true,
+     "bitwise_fraction": 1.0
+    },
+    "lw_down": {
+     "bitwise": true,
+     "bitwise_fraction": 1.0
+    },
+    "sw_up": {
+     "bitwise": true,
+     "bitwise_fraction": 1.0
+    },
+    "sw_down": {
+     "bitwise": true,
+     "bitwise_fraction": 1.0
+    },
+    "sw_down_direct": {
+     "bitwise": true,
+     "bitwise_fraction": 1.0
+    },
+    "heating": {
+     "bitwise": true,
+     "bitwise_fraction": 1.0
+    }
+   },
+   "host_vs_cuda_native": {
+    "lw_up": {
+     "bitwise": false,
+     "bitwise_fraction": 0.40454374293962597,
+     "max_ulps": 38,
+     "max_rel_column_scale": 4.312914348531296e-15
+    },
+    "lw_down": {
+     "bitwise": false,
+     "bitwise_fraction": 0.20672775197690474,
+     "max_ulps": 25152,
+     "max_rel_column_scale": 5.291658888870489e-15
+    },
+    "sw_up": {
+     "bitwise": false,
+     "bitwise_fraction": 0.4307769549391239,
+     "max_ulps": 1772,
+     "max_rel_column_scale": 7.223736646577229e-14
+    },
+    "sw_down": {
+     "bitwise": false,
+     "bitwise_fraction": 0.6727751976904732,
+     "max_ulps": 1369,
+     "max_rel_column_scale": 6.573602731366323e-14
+    },
+    "sw_down_direct": {
+     "bitwise": false,
+     "bitwise_fraction": 0.7502196560813356,
+     "max_ulps": 683,
+     "max_rel_column_scale": 3.3141399856379477e-16
+    },
+    "heating": {
+     "bitwise": false,
+     "bitwise_fraction": 0.4125810635538262,
+     "max_ulps": 55890,
+     "max_rel_column_scale": 8.618726060599127e-13
+    }
+   },
+   "ok": true
+  },
+  "kdist-closed-bottom": {
+   "host_vs_numpy_reference": {
+    "lw_up": {
+     "bitwise": false,
+     "bitwise_fraction": 0.7049352134146342,
+     "max_ulps": 4,
+     "max_rel_column_scale": 4.0729256136085146e-16
+    },
+    "lw_down": {
+     "bitwise": false,
+     "bitwise_fraction": 0.7141768292682927,
+     "max_ulps": 3,
+     "max_rel_column_scale": 4.421111823468988e-16
+    },
+    "sw_up": {
+     "bitwise": true,
+     "bitwise_fraction": 1.0
+    },
+    "sw_down": {
+     "bitwise": false,
+     "bitwise_fraction": 0.9060594512195121,
+     "max_ulps": 4,
+     "max_rel_column_scale": 4.028855175324976e-16
+    },
+    "sw_down_direct": {
+     "bitwise": false,
+     "bitwise_fraction": 0.9060594512195121,
+     "max_ulps": 4,
+     "max_rel_column_scale": 4.028855175324976e-16
+    },
+    "heating": {
+     "bitwise": false,
+     "bitwise_fraction": 0.3298828125,
+     "max_ulps": 1295778,
+     "max_rel_column_scale": 1.3577452914520146e-14
+    }
+   },
+   "host_vs_cuda_native": {
+    "lw_up": {
+     "bitwise": false,
+     "bitwise_fraction": 0.6798780487804879,
+     "max_ulps": 18,
+     "max_rel_column_scale": 1.1441881396880942e-15
+    },
+    "lw_down": {
+     "bitwise": false,
+     "bitwise_fraction": 0.6512004573170732,
+     "max_ulps": 39,
+     "max_rel_column_scale": 1.5017602538316845e-15
+    },
+    "sw_up": {
+     "bitwise": true,
+     "bitwise_fraction": 1.0
+    },
+    "sw_down": {
+     "bitwise": false,
+     "bitwise_fraction": 0.9941882621951219,
+     "max_ulps": 2,
+     "max_rel_column_scale": 2.622805672803813e-16
+    },
+    "sw_down_direct": {
+     "bitwise": false,
+     "bitwise_fraction": 0.9941882621951219,
+     "max_ulps": 2,
+     "max_rel_column_scale": 2.622805672803813e-16
+    },
+    "heating": {
+     "bitwise": false,
+     "bitwise_fraction": 0.3583984375,
+     "max_ulps": 1256611,
+     "max_rel_column_scale": 1.5517089045165793e-14
+    }
+   },
+   "ok": true
+  },
+  "kdist-mass-fraction-profile": {
+   "host_vs_numpy_reference": {
+    "lw_up": {
+     "bitwise": false,
+     "bitwise_fraction": 0.7156059451219512,
+     "max_ulps": 3,
+     "max_rel_column_scale": 5.211013685169597e-16
+    },
+    "lw_down": {
+     "bitwise": false,
+     "bitwise_fraction": 0.7127477134146342,
+     "max_ulps": 4,
+     "max_rel_column_scale": 4.4310059459098606e-16
+    },
+    "sw_up": {
+     "bitwise": false,
+     "bitwise_fraction": 0.895579268292683,
+     "max_ulps": 3,
+     "max_rel_column_scale": 4.1524784990872725e-16
+    },
+    "sw_down": {
+     "bitwise": false,
+     "bitwise_fraction": 0.9049161585365854,
+     "max_ulps": 3,
+     "max_rel_column_scale": 3.93420850920572e-16
+    },
+    "sw_down_direct": {
+     "bitwise": false,
+     "bitwise_fraction": 0.9049161585365854,
+     "max_ulps": 3,
+     "max_rel_column_scale": 3.93420850920572e-16
+    },
+    "heating": {
+     "bitwise": false,
+     "bitwise_fraction": 0.31162109375,
+     "max_ulps": 162238,
+     "max_rel_column_scale": 2.80681473665033e-14
+    }
+   },
+   "host_vs_cuda_native": {
+    "lw_up": {
+     "bitwise": false,
+     "bitwise_fraction": 0.6939786585365854,
+     "max_ulps": 10,
+     "max_rel_column_scale": 1.2432153001498364e-15
+    },
+    "lw_down": {
+     "bitwise": false,
+     "bitwise_fraction": 0.6290967987804879,
+     "max_ulps": 50,
+     "max_rel_column_scale": 1.4895230434484593e-15
+    },
+    "sw_up": {
+     "bitwise": false,
+     "bitwise_fraction": 0.9889481707317073,
+     "max_ulps": 2,
+     "max_rel_column_scale": 3.1887953202439177e-16
+    },
+    "sw_down": {
+     "bitwise": false,
+     "bitwise_fraction": 0.9939024390243902,
+     "max_ulps": 2,
+     "max_rel_column_scale": 2.4003724166331293e-16
+    },
+    "sw_down_direct": {
+     "bitwise": false,
+     "bitwise_fraction": 0.9939024390243902,
+     "max_ulps": 2,
+     "max_rel_column_scale": 2.4003724166331293e-16
+    },
+    "heating": {
+     "bitwise": false,
+     "bitwise_fraction": 0.37138671875,
+     "max_ulps": 162335,
+     "max_rel_column_scale": 2.985953615471565e-14
+    }
+   },
+   "ok": true
+  },
+  "kdist-outside-clamp": {
+   "ok": true,
+   "clamped_layers": {
+    "reference": [
+     1105,
+     2125
+    ],
+    "native": [
+     1105,
+     2125
+    ]
+   },
+   "fluxes": {
+    "lw_up": {
+     "bitwise": false,
+     "bitwise_fraction": 0.704173018292683,
+     "max_ulps": 3,
+     "max_rel_column_scale": 5.182786104597709e-16
+    },
+    "lw_down": {
+     "bitwise": false,
+     "bitwise_fraction": 0.7178925304878049,
+     "max_ulps": 3,
+     "max_rel_column_scale": 4.17324899216297e-16
+    },
+    "sw_up": {
+     "bitwise": false,
+     "bitwise_fraction": 0.9002477134146342,
+     "max_ulps": 3,
+     "max_rel_column_scale": 3.787969420823814e-16
+    },
+    "sw_down": {
+     "bitwise": false,
+     "bitwise_fraction": 0.907298018292683,
+     "max_ulps": 3,
+     "max_rel_column_scale": 3.5593238636496796e-16
+    },
+    "heating": {
+     "bitwise": false,
+     "bitwise_fraction": 0.32255859375,
+     "max_ulps": 79908,
+     "max_rel_column_scale": 2.632177587616886e-14
+    }
+   }
+  },
+  "kdist-outside-error": {
+   "ok": true,
+   "both_refused_identically": true,
+   "message": "85 layer states lie outside the k-table of 'thai_ben2' (valid: p in [1, 1e+06] Pa, T in [100, 400] K; asked: p in [1.19e+03, 1.01e+05] Pa, T in [5, 5000] K). Ex"
+  }
+ }
+}

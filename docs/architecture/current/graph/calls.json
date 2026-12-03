@@ -543,7 +543,7 @@
     {
       "kind": "instantiate",
       "source": "tropoi.numerics.native.build.Library.load",
-      "target": "tropoi.numerics.native.build.NativeLibraryError"
+      "target": "tropoi.numerics.native.build.NativeLibraryUnavailable"
     },
     {
       "kind": "call",
@@ -1451,6 +1451,56 @@
       "target": "tropoi.physics.planets.PlanetaryBody"
     },
     {
+      "kind": "call",
+      "source": "tropoi.physics.radiation._reference._stellar",
+      "target": "tropoi.physics.radiation.scheme._points"
+    },
+    {
+      "kind": "call",
+      "source": "tropoi.physics.radiation._reference._stellar",
+      "target": "tropoi.physics.radiation.scheme._xp"
+    },
+    {
+      "kind": "call",
+      "source": "tropoi.physics.radiation._reference._stellar",
+      "target": "tropoi.physics.radiation.twostream.stellar_fluxes"
+    },
+    {
+      "kind": "call",
+      "source": "tropoi.physics.radiation._reference._thermal",
+      "target": "tropoi.physics.radiation.scheme._xp"
+    },
+    {
+      "kind": "call",
+      "source": "tropoi.physics.radiation._reference._thermal",
+      "target": "tropoi.physics.radiation.scheme.interface_temperature"
+    },
+    {
+      "kind": "call",
+      "source": "tropoi.physics.radiation._reference._thermal",
+      "target": "tropoi.physics.radiation.twostream.thermal_fluxes"
+    },
+    {
+      "kind": "call",
+      "source": "tropoi.physics.radiation._reference.reference_fluxes",
+      "target": "tropoi.physics.radiation._reference._stellar"
+    },
+    {
+      "kind": "call",
+      "source": "tropoi.physics.radiation._reference.reference_fluxes",
+      "target": "tropoi.physics.radiation._reference._thermal"
+    },
+    {
+      "kind": "instantiate",
+      "source": "tropoi.physics.radiation._reference.reference_fluxes",
+      "target": "tropoi.physics.radiation.scheme.RadiativeFluxes"
+    },
+    {
+      "kind": "call",
+      "source": "tropoi.physics.radiation._reference.reference_fluxes",
+      "target": "tropoi.physics.radiation.scheme.heating_rate"
+    },
+    {
       "kind": "constructor",
       "source": "tropoi.physics.radiation.gray.GrayLongwave",
       "target": "tropoi.physics.radiation.gray.GrayLongwave.__init__"
@@ -1606,6 +1656,11 @@
       "target": "tropoi.physics.radiation.kdist._CorrelatedK._table_dev"
     },
     {
+      "kind": "call",
+      "source": "tropoi.physics.radiation.kdist._CorrelatedK._layer_k",
+      "target": "tropoi.physics.radiation.kdist._outside"
+    },
+    {
       "kind": "self",
       "source": "tropoi.physics.radiation.kdist._CorrelatedK._tau",
       "target": "tropoi.physics.radiation.kdist._CorrelatedK._layer_k"
@@ -1613,6 +1668,16 @@
     {
       "kind": "call",
       "source": "tropoi.physics.radiation.kdist._CorrelatedK._tau",
+      "target": "tropoi.physics.radiation.kdist._xp"
+    },
+    {
+      "kind": "call",
+      "source": "tropoi.physics.radiation.kdist._CorrelatedK.refuse_outside",
+      "target": "tropoi.physics.radiation.kdist._outside"
+    },
+    {
+      "kind": "call",
+      "source": "tropoi.physics.radiation.kdist._CorrelatedK.refuse_outside",
       "target": "tropoi.physics.radiation.kdist._xp"
     },
     {
@@ -1632,53 +1697,183 @@
     },
     {
       "kind": "constructor",
+      "source": "tropoi.physics.radiation.native.NativeTransfer",
+      "target": "tropoi.physics.radiation.native.NativeTransfer.__init__"
+    },
+    {
+      "kind": "call",
+      "source": "tropoi.physics.radiation.native.NativeTransfer.__init__",
+      "target": "tropoi.physics.radiation.native._describe"
+    },
+    {
+      "kind": "instantiate",
+      "source": "tropoi.physics.radiation.native.NativeTransfer.fluxes",
+      "target": "tropoi.physics.radiation.native._Cuda"
+    },
+    {
+      "kind": "instantiate",
+      "source": "tropoi.physics.radiation.native.NativeTransfer.fluxes",
+      "target": "tropoi.physics.radiation.native._Host"
+    },
+    {
+      "kind": "constructor",
+      "source": "tropoi.physics.radiation.native._Cuda",
+      "target": "tropoi.physics.radiation.native._Cuda.__init__"
+    },
+    {
+      "kind": "call",
+      "source": "tropoi.physics.radiation.native._Cuda.__init__",
+      "target": "tropoi.physics.radiation.native._module"
+    },
+    {
+      "kind": "self",
+      "source": "tropoi.physics.radiation.native._Cuda._arguments",
+      "target": "tropoi.physics.radiation.native._Cuda._counts"
+    },
+    {
+      "kind": "self",
+      "source": "tropoi.physics.radiation.native._Cuda._arguments",
+      "target": "tropoi.physics.radiation.native._Cuda._prep"
+    },
+    {
+      "kind": "call",
+      "source": "tropoi.physics.radiation.native._Cuda._run",
+      "target": "tropoi.physics.radiation.native._segment"
+    },
+    {
+      "kind": "self",
+      "source": "tropoi.physics.radiation.native._Cuda.stellar",
+      "target": "tropoi.physics.radiation.native._Cuda._arguments"
+    },
+    {
+      "kind": "self",
+      "source": "tropoi.physics.radiation.native._Cuda.stellar",
+      "target": "tropoi.physics.radiation.native._Cuda._run"
+    },
+    {
+      "kind": "call",
+      "source": "tropoi.physics.radiation.native._Cuda.stellar",
+      "target": "tropoi.physics.radiation.native._scalars"
+    },
+    {
+      "kind": "self",
+      "source": "tropoi.physics.radiation.native._Cuda.thermal",
+      "target": "tropoi.physics.radiation.native._Cuda._arguments"
+    },
+    {
+      "kind": "self",
+      "source": "tropoi.physics.radiation.native._Cuda.thermal",
+      "target": "tropoi.physics.radiation.native._Cuda._run"
+    },
+    {
+      "kind": "call",
+      "source": "tropoi.physics.radiation.native._Cuda.thermal",
+      "target": "tropoi.physics.radiation.native._scalars"
+    },
+    {
+      "kind": "constructor",
+      "source": "tropoi.physics.radiation.native._Host",
+      "target": "tropoi.physics.radiation.native._Host.__init__"
+    },
+    {
+      "kind": "call",
+      "source": "tropoi.physics.radiation.native._Host.__init__",
+      "target": "tropoi.physics.radiation.native.host_library"
+    },
+    {
+      "kind": "self",
+      "source": "tropoi.physics.radiation.native._Host._common",
+      "target": "tropoi.physics.radiation.native._Host._p"
+    },
+    {
+      "kind": "instantiate",
+      "source": "tropoi.physics.radiation.native._Host._status",
+      "target": "tropoi.numerics.native.build.NativeLibraryError"
+    },
+    {
+      "kind": "self",
+      "source": "tropoi.physics.radiation.native._Host.stellar",
+      "target": "tropoi.physics.radiation.native._Host._common"
+    },
+    {
+      "kind": "self",
+      "source": "tropoi.physics.radiation.native._Host.stellar",
+      "target": "tropoi.physics.radiation.native._Host._p"
+    },
+    {
+      "kind": "self",
+      "source": "tropoi.physics.radiation.native._Host.stellar",
+      "target": "tropoi.physics.radiation.native._Host._status"
+    },
+    {
+      "kind": "call",
+      "source": "tropoi.physics.radiation.native._Host.stellar",
+      "target": "tropoi.physics.radiation.native._scalars"
+    },
+    {
+      "kind": "self",
+      "source": "tropoi.physics.radiation.native._Host.thermal",
+      "target": "tropoi.physics.radiation.native._Host._common"
+    },
+    {
+      "kind": "self",
+      "source": "tropoi.physics.radiation.native._Host.thermal",
+      "target": "tropoi.physics.radiation.native._Host._p"
+    },
+    {
+      "kind": "self",
+      "source": "tropoi.physics.radiation.native._Host.thermal",
+      "target": "tropoi.physics.radiation.native._Host._status"
+    },
+    {
+      "kind": "call",
+      "source": "tropoi.physics.radiation.native._Host.thermal",
+      "target": "tropoi.physics.radiation.native._scalars"
+    },
+    {
+      "kind": "call",
+      "source": "tropoi.physics.radiation.native._describe",
+      "target": "tropoi.physics.radiation.native._overrides"
+    },
+    {
+      "kind": "call",
+      "source": "tropoi.physics.radiation.native._module",
+      "target": "tropoi.physics.radiation.native._digest"
+    },
+    {
+      "kind": "call",
+      "source": "tropoi.physics.radiation.native.describe",
+      "target": "tropoi.physics.radiation.native._digest"
+    },
+    {
+      "kind": "call",
+      "source": "tropoi.physics.radiation.native.describe",
+      "target": "tropoi.physics.radiation.native.host_library"
+    },
+    {
+      "kind": "constructor",
       "source": "tropoi.physics.radiation.scheme.Radiation",
       "target": "tropoi.physics.radiation.scheme.Radiation.__init__"
     },
     {
-      "kind": "call",
-      "source": "tropoi.physics.radiation.scheme.Radiation._stellar",
-      "target": "tropoi.physics.radiation.scheme._points"
+      "kind": "instantiate",
+      "source": "tropoi.physics.radiation.scheme.Radiation.__init__",
+      "target": "tropoi.physics.radiation.native.NativeTransfer"
     },
     {
       "kind": "call",
-      "source": "tropoi.physics.radiation.scheme.Radiation._stellar",
-      "target": "tropoi.physics.radiation.scheme._xp"
-    },
-    {
-      "kind": "call",
-      "source": "tropoi.physics.radiation.scheme.Radiation._stellar",
-      "target": "tropoi.physics.radiation.twostream.stellar_fluxes"
-    },
-    {
-      "kind": "call",
-      "source": "tropoi.physics.radiation.scheme.Radiation._thermal",
-      "target": "tropoi.physics.radiation.scheme._xp"
-    },
-    {
-      "kind": "call",
-      "source": "tropoi.physics.radiation.scheme.Radiation._thermal",
-      "target": "tropoi.physics.radiation.scheme.interface_temperature"
-    },
-    {
-      "kind": "call",
-      "source": "tropoi.physics.radiation.scheme.Radiation._thermal",
-      "target": "tropoi.physics.radiation.twostream.thermal_fluxes"
-    },
-    {
-      "kind": "self",
-      "source": "tropoi.physics.radiation.scheme.Radiation.fluxes",
-      "target": "tropoi.physics.radiation.scheme.Radiation._stellar"
-    },
-    {
-      "kind": "self",
-      "source": "tropoi.physics.radiation.scheme.Radiation.fluxes",
-      "target": "tropoi.physics.radiation.scheme.Radiation._thermal"
+      "source": "tropoi.physics.radiation.scheme.Radiation.describe",
+      "target": "tropoi.physics.radiation.native.describe"
     },
     {
       "kind": "instantiate",
       "source": "tropoi.physics.radiation.scheme.Radiation.fluxes",
       "target": "tropoi.physics.radiation.scheme.RadiativeFluxes"
+    },
+    {
+      "kind": "call",
+      "source": "tropoi.physics.radiation.scheme.Radiation.fluxes",
+      "target": "tropoi.physics.radiation.scheme._xp"
     },
     {
       "kind": "call",
@@ -14493,6 +14688,13 @@
       "type": "class"
     },
     {
+      "id": "tropoi.numerics.native.build.NativeLibraryUnavailable",
+      "kind": "class",
+      "module": "tropoi.numerics.native.build",
+      "qualname": "NativeLibraryUnavailable",
+      "type": "class"
+    },
+    {
       "id": "tropoi.numerics.native.build.includes",
       "kind": "function",
       "module": "tropoi.numerics.native.build",
@@ -16005,6 +16207,27 @@
       "type": "function"
     },
     {
+      "id": "tropoi.physics.radiation._reference._stellar",
+      "kind": "function",
+      "module": "tropoi.physics.radiation._reference",
+      "qualname": "_stellar",
+      "type": "function"
+    },
+    {
+      "id": "tropoi.physics.radiation._reference._thermal",
+      "kind": "function",
+      "module": "tropoi.physics.radiation._reference",
+      "qualname": "_thermal",
+      "type": "function"
+    },
+    {
+      "id": "tropoi.physics.radiation._reference.reference_fluxes",
+      "kind": "function",
+      "module": "tropoi.physics.radiation._reference",
+      "qualname": "reference_fluxes",
+      "type": "function"
+    },
+    {
       "id": "tropoi.physics.radiation.gray.GrayLongwave",
       "kind": "class",
       "module": "tropoi.physics.radiation.gray",
@@ -16376,6 +16599,20 @@
       "type": "function"
     },
     {
+      "id": "tropoi.physics.radiation.kdist._CorrelatedK.refuse_outside",
+      "kind": "method",
+      "module": "tropoi.physics.radiation.kdist",
+      "qualname": "_CorrelatedK.refuse_outside",
+      "type": "function"
+    },
+    {
+      "id": "tropoi.physics.radiation.kdist._outside",
+      "kind": "function",
+      "module": "tropoi.physics.radiation.kdist",
+      "qualname": "_outside",
+      "type": "function"
+    },
+    {
       "id": "tropoi.physics.radiation.kdist._planck_cumulative",
       "kind": "function",
       "module": "tropoi.physics.radiation.kdist",
@@ -16408,6 +16645,223 @@
       "kind": "function",
       "module": "tropoi.physics.radiation.kdist",
       "qualname": "planck_band_fraction",
+      "type": "function"
+    },
+    {
+      "id": "tropoi.physics.radiation.native.NativeTransfer",
+      "kind": "class",
+      "module": "tropoi.physics.radiation.native",
+      "qualname": "NativeTransfer",
+      "type": "class"
+    },
+    {
+      "id": "tropoi.physics.radiation.native.NativeTransfer.__init__",
+      "kind": "method",
+      "module": "tropoi.physics.radiation.native",
+      "qualname": "NativeTransfer.__init__",
+      "type": "function"
+    },
+    {
+      "id": "tropoi.physics.radiation.native.NativeTransfer._check_tables",
+      "kind": "method",
+      "module": "tropoi.physics.radiation.native",
+      "qualname": "NativeTransfer._check_tables",
+      "type": "function"
+    },
+    {
+      "id": "tropoi.physics.radiation.native.NativeTransfer._on",
+      "kind": "method",
+      "module": "tropoi.physics.radiation.native",
+      "qualname": "NativeTransfer._on",
+      "type": "function"
+    },
+    {
+      "id": "tropoi.physics.radiation.native.NativeTransfer._optics",
+      "kind": "method",
+      "module": "tropoi.physics.radiation.native",
+      "qualname": "NativeTransfer._optics",
+      "type": "function"
+    },
+    {
+      "id": "tropoi.physics.radiation.native.NativeTransfer.fluxes",
+      "kind": "method",
+      "module": "tropoi.physics.radiation.native",
+      "qualname": "NativeTransfer.fluxes",
+      "type": "function"
+    },
+    {
+      "id": "tropoi.physics.radiation.native._Cuda",
+      "kind": "class",
+      "module": "tropoi.physics.radiation.native",
+      "qualname": "_Cuda",
+      "type": "class"
+    },
+    {
+      "id": "tropoi.physics.radiation.native._Cuda.__init__",
+      "kind": "method",
+      "module": "tropoi.physics.radiation.native",
+      "qualname": "_Cuda.__init__",
+      "type": "function"
+    },
+    {
+      "id": "tropoi.physics.radiation.native._Cuda._arguments",
+      "kind": "method",
+      "module": "tropoi.physics.radiation.native",
+      "qualname": "_Cuda._arguments",
+      "type": "function"
+    },
+    {
+      "id": "tropoi.physics.radiation.native._Cuda._counts",
+      "kind": "method",
+      "module": "tropoi.physics.radiation.native",
+      "qualname": "_Cuda._counts",
+      "type": "function"
+    },
+    {
+      "id": "tropoi.physics.radiation.native._Cuda._prep",
+      "kind": "method",
+      "module": "tropoi.physics.radiation.native",
+      "qualname": "_Cuda._prep",
+      "type": "function"
+    },
+    {
+      "id": "tropoi.physics.radiation.native._Cuda._run",
+      "kind": "method",
+      "module": "tropoi.physics.radiation.native",
+      "qualname": "_Cuda._run",
+      "type": "function"
+    },
+    {
+      "id": "tropoi.physics.radiation.native._Cuda.check_tables",
+      "kind": "method",
+      "module": "tropoi.physics.radiation.native",
+      "qualname": "_Cuda.check_tables",
+      "type": "function"
+    },
+    {
+      "id": "tropoi.physics.radiation.native._Cuda.stellar",
+      "kind": "method",
+      "module": "tropoi.physics.radiation.native",
+      "qualname": "_Cuda.stellar",
+      "type": "function"
+    },
+    {
+      "id": "tropoi.physics.radiation.native._Cuda.thermal",
+      "kind": "method",
+      "module": "tropoi.physics.radiation.native",
+      "qualname": "_Cuda.thermal",
+      "type": "function"
+    },
+    {
+      "id": "tropoi.physics.radiation.native._Host",
+      "kind": "class",
+      "module": "tropoi.physics.radiation.native",
+      "qualname": "_Host",
+      "type": "class"
+    },
+    {
+      "id": "tropoi.physics.radiation.native._Host.__init__",
+      "kind": "method",
+      "module": "tropoi.physics.radiation.native",
+      "qualname": "_Host.__init__",
+      "type": "function"
+    },
+    {
+      "id": "tropoi.physics.radiation.native._Host._common",
+      "kind": "method",
+      "module": "tropoi.physics.radiation.native",
+      "qualname": "_Host._common",
+      "type": "function"
+    },
+    {
+      "id": "tropoi.physics.radiation.native._Host._p",
+      "kind": "method",
+      "module": "tropoi.physics.radiation.native",
+      "qualname": "_Host._p",
+      "type": "function"
+    },
+    {
+      "id": "tropoi.physics.radiation.native._Host._status",
+      "kind": "method",
+      "module": "tropoi.physics.radiation.native",
+      "qualname": "_Host._status",
+      "type": "function"
+    },
+    {
+      "id": "tropoi.physics.radiation.native._Host.check_tables",
+      "kind": "method",
+      "module": "tropoi.physics.radiation.native",
+      "qualname": "_Host.check_tables",
+      "type": "function"
+    },
+    {
+      "id": "tropoi.physics.radiation.native._Host.stellar",
+      "kind": "method",
+      "module": "tropoi.physics.radiation.native",
+      "qualname": "_Host.stellar",
+      "type": "function"
+    },
+    {
+      "id": "tropoi.physics.radiation.native._Host.thermal",
+      "kind": "method",
+      "module": "tropoi.physics.radiation.native",
+      "qualname": "_Host.thermal",
+      "type": "function"
+    },
+    {
+      "id": "tropoi.physics.radiation.native._describe",
+      "kind": "function",
+      "module": "tropoi.physics.radiation.native",
+      "qualname": "_describe",
+      "type": "function"
+    },
+    {
+      "id": "tropoi.physics.radiation.native._digest",
+      "kind": "function",
+      "module": "tropoi.physics.radiation.native",
+      "qualname": "_digest",
+      "type": "function"
+    },
+    {
+      "id": "tropoi.physics.radiation.native._module",
+      "kind": "function",
+      "module": "tropoi.physics.radiation.native",
+      "qualname": "_module",
+      "type": "function"
+    },
+    {
+      "id": "tropoi.physics.radiation.native._overrides",
+      "kind": "function",
+      "module": "tropoi.physics.radiation.native",
+      "qualname": "_overrides",
+      "type": "function"
+    },
+    {
+      "id": "tropoi.physics.radiation.native._scalars",
+      "kind": "function",
+      "module": "tropoi.physics.radiation.native",
+      "qualname": "_scalars",
+      "type": "function"
+    },
+    {
+      "id": "tropoi.physics.radiation.native._segment",
+      "kind": "function",
+      "module": "tropoi.physics.radiation.native",
+      "qualname": "_segment",
+      "type": "function"
+    },
+    {
+      "id": "tropoi.physics.radiation.native.describe",
+      "kind": "function",
+      "module": "tropoi.physics.radiation.native",
+      "qualname": "describe",
+      "type": "function"
+    },
+    {
+      "id": "tropoi.physics.radiation.native.host_library",
+      "kind": "function",
+      "module": "tropoi.physics.radiation.native",
+      "qualname": "host_library",
       "type": "function"
     },
     {
@@ -16488,17 +16942,10 @@
       "type": "function"
     },
     {
-      "id": "tropoi.physics.radiation.scheme.Radiation._stellar",
+      "id": "tropoi.physics.radiation.scheme.Radiation.describe",
       "kind": "method",
       "module": "tropoi.physics.radiation.scheme",
-      "qualname": "Radiation._stellar",
-      "type": "function"
-    },
-    {
-      "id": "tropoi.physics.radiation.scheme.Radiation._thermal",
-      "kind": "method",
-      "module": "tropoi.physics.radiation.scheme",
-      "qualname": "Radiation._thermal",
+      "qualname": "Radiation.describe",
       "type": "function"
     },
     {

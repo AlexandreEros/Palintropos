@@ -1,0 +1,30 @@
+{
+ "python": "3.13.16",
+ "cupy": "14.0.1",
+ "numpy": "2.4.6",
+ "nvrtc": [
+  13,
+  0
+ ],
+ "cuda_runtime": 13000,
+ "gxx": "g++ (Ubuntu 13.3.0-6ubuntu2~24.04.1) 13.3.0",
+ "cpu": "x86_64",
+ "radiation": {
+  "implementation": "native C++ (tropoi pt headers): two-stream adding, correlated-k and Planck lookups, blocked pairwise spectral sum; FP64, no FMA contraction",
+  "source_digest_host": "2e78648dcb6778a098d1530b614a84fdd9c5235af1db7ac81627a0bf6fc87829",
+  "source_digest_device": "2eb263c0ab9d5d513b1f36a5dc5b090b4cdb56e4e20f7d3ea0e8b58ee39224b2",
+  "backend": "numpy",
+  "host_library": "/content/Palintropos/src/tropoi/physics/_radiation_native.cpython-313-x86_64-linux-gnu.so",
+  "host_build": "x86_64-linux-gnu-gcc (Ubuntu 13.3.0-6ubuntu2~24.04.1) 13.3.0; -O2 -std=c++14 -ffp-contract=off -fno-fast-math",
+  "host_layer_capacity": 256,
+  "device_digest": "2eb263c0ab9d5d513b1f36a5dc5b090b4cdb56e4e20f7d3ea0e8b58ee39224b2"
+ },
+ "numerics_library": {
+  "digest": "06bf29cf1d8b3c1f96b4f3e6e8426b3c1c87cc7147ef9c7967c8f1f40986d150",
+  "flags": "x86_64-linux-gnu-gcc (Ubuntu 13.3.0-6ubuntu2~24.04.1) 13.3.0; -O2 -std=c++14 -ffp-contract=off -fno-fast-math"
+ },
+ "substrate_library": {
+  "digest": "b026483dde609001c1576989ff198f1c54c0e549bb2756ab7daf2897089df4d4",
+  "flags": "x86_64-linux-gnu-gcc (Ubuntu 13.3.0-6ubuntu2~24.04.1) 13.3.0; -O2 -std=c++14 -ffp-contract=off -fno-fast-math"
+ }
+}

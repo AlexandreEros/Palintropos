@@ -534,15 +534,19 @@ python -c "from pathlib import Path; from tropoi.representation.diagnostics.bve 
 
 ### Native code (C++)
 
-The conductive substrate's physics and its numerical algorithms have one
-canonical implementation in portable C++:
+The conductive substrate's step and the column radiative transfer, with the
+numerical algorithms they use, have one canonical implementation in portable
+C++:
 
 * `src/tropoi/numerics/native/pt`: the portability layer, Thomas,
   safeguarded Newton, the table-lookup primitives and the canonical ordered
   summation (`blocked_pairwise_sum`, adjacent pairwise trees over blocks of
   16);
 * `src/tropoi/physics/native/pt`: material laws and the substrate's
-  pointwise terms;
+  pointwise terms; the two-stream layer formulas and adding, and the
+  correlated-k and band-Planck lookups (`pt/physics/radiation`);
+* `src/tropoi/physics/native/drivers`: the radiative transfer's column
+  composition (`radiation_column.h`) and its CUDA and CPU drivers;
 * `src/tropoi/temporal/native`: the backward-Euler composition and the CUDA
   and CPU drivers.
 
@@ -568,7 +572,19 @@ headers re-identifies only the libraries that include them:
 | Library | Owner | Drivers | Content |
 | --- | --- | --- | --- |
 | `tropoi.numerics._native` | numerics | `numerics/native/drivers/host_driver.cpp` | the numerical algorithms on their own, for tests against independent implementations |
+| `tropoi.physics._radiation_native` | physics | `physics/native/drivers/{radiation_host.cpp,radiation_cuda.cu}` | the radiative transfer (`tropoi.physics.radiation.native`) |
 | `tropoi.temporal._substrate_native` | temporal | `temporal/native/drivers/{host_driver.cpp,cuda_driver.cu}` | the substrate step |
+
+`Radiation.fluxes` runs the native transfer on CuPy arrays (CUDA) and on
+NumPy arrays (the CPU library); there is no Python fallback, so CPU radiation
+needs the built library. Per stream, the GPU path is one prepare launch, one
+launch that solves every (column, spectral point) and adds each block of 16
+points with warp shuffles, and one launch that adds the blocks; the
+table-bounds check reads back once per call. Optical-depth profiles of the
+gray providers and the analytic stellar providers stay Python, as their
+single definitions. The Python transfer it replaced is kept, until its
+removal (stage R3), as the migration reference in
+`tropoi/physics/radiation/_reference.py`.
 
 * **GPU.** Nothing needs to be built. The headers ship as package data and
   NVRTC compiles them through CuPy at run time, specialized for each

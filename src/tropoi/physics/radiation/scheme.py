@@ -20,8 +20,12 @@ Spectral structure lives in *optics providers*:
   the stellar flux carried by each point.
 
 A gray scheme is the one-point provider; a correlated-k scheme is a provider
-with (bands x g-points) points. :class:`Radiation` loops over the points in
-chunks (bounded memory on a small GPU) and sums fluxes.
+with (bands x g-points) points. :class:`Radiation` solves every point and
+sums the fluxes over the points with the native implementation
+(``tropoi.physics.radiation.native``: the C++ in ``tropoi/physics/native``,
+on CuPy arrays with CUDA and on NumPy arrays with the CPU library). The sum
+over points is the canonical ``pt::blocked_pairwise_sum`` (adjacent pairwise
+trees over blocks of 16 points, then the blocks in order).
 
 Sign and index conventions are those of ``twostream.py``: index 0 is the
 top, fluxes are positive in their own direction, ``net = down - up``.
@@ -34,8 +38,6 @@ from dataclasses import dataclass, field
 from typing import Any, Optional
 
 import numpy as np
-
-from tropoi.physics.radiation import twostream
 
 __all__ = ["STEFAN_BOLTZMANN", "Column", "LowerBoundary", "RadiativeFluxes",
            "Radiation", "interface_temperature", "heating_rate"]
@@ -195,97 +197,29 @@ class Radiation:
     ``source`` selects the thermal source inside a layer: ``"linear"`` in
     optical depth between interpolated interface temperatures,
     ``"layer-linear"`` with the same slope centered on the layer's own Planck
-    flux, or ``"isothermal"`` layers. ``chunk`` bounds how many spectral
-    points are solved at once.
+    flux, or ``"isothermal"`` layers. A provider with no native form is
+    refused here (``tropoi.physics.radiation.native``).
     """
 
-    def __init__(self, longwave=None, shortwave=None, *, source: str = "linear",
-                 chunk: int = 16):
+    def __init__(self, longwave=None, shortwave=None, *, source: str = "linear"):
         if source not in ("linear", "layer-linear", "isothermal"):
             raise ValueError(f"unknown thermal source {source!r}; expected 'linear', "
                              "'layer-linear' or 'isothermal'")
+        from tropoi.physics.radiation.native import NativeTransfer
         self.longwave = longwave
         self.shortwave = shortwave
         self.source = source
-        self.chunk = int(chunk)
+        self._native = NativeTransfer(longwave, shortwave, source, STEFAN_BOLTZMANN)
 
     def signature(self) -> dict:
         return {"kind": "radiation", "source": self.source,
                 "longwave": None if self.longwave is None else self.longwave.signature(),
                 "shortwave": None if self.shortwave is None else self.shortwave.signature()}
 
-    # ------------------------------------------------------------------
-    def _stellar(self, column, boundary, toa_flux, mu0):
-        xp = _xp(column.temperature)
-        zeros = xp.zeros_like(column.pressure_interfaces)
-        sw = self.shortwave
-        if sw is None or toa_flux is None:
-            return zeros, zeros.copy(), zeros.copy()
-        albedo = 0.0 if boundary.kind == "closed" else boundary.albedo
-        analytic = getattr(sw, "analytic_fluxes", None)
-        if analytic is not None:
-            return analytic(column, toa_flux, mu0, albedo)
-        up, down, direct = zeros.copy(), zeros.copy(), zeros.copy()
-        weights = sw.stellar_fractions()
-        for start in range(0, sw.n_points, self.chunk):
-            pts = slice(start, min(start + self.chunk, sw.n_points))
-            tau, ssa, asym = sw.optical_properties(column, pts)
-            w = xp.asarray(weights[pts])
-            flux = toa_flux[:, None] * w[None, :]
-            mu = None if mu0 is None else mu0[:, None]
-            u, d, dd = twostream.stellar_fluxes(
-                tau, ssa, asym, mu, flux, surface_albedo=_points(albedo, xp),
-                closure=sw.closure, scale=sw.delta_scale,
-                diffuse_incidence=sw.diffuse_incidence)
-            up += u.sum(axis=-1)
-            down += d.sum(axis=-1)
-            direct += dd.sum(axis=-1)
-        return up, down, direct
-
-    def _thermal(self, column, boundary, bottom_absorbed_stellar):
-        xp = _xp(column.temperature)
-        zeros = xp.zeros_like(column.pressure_interfaces)
-        lw = self.longwave
-        if lw is None:
-            return zeros, zeros.copy()
-        up, down = zeros.copy(), zeros.copy()
-        t_lay = column.temperature
-        t_int = None if self.source == "isothermal" else interface_temperature(column)
-        closed = boundary.kind == "closed"
-        if closed:
-            # The absorbed stellar flux is re-emitted with the spectral
-            # shape of the lowest layer's Planck function.
-            ref = lw.planck(t_lay[-1], slice(0, lw.n_points))
-            share_total = ref.sum(axis=-1)
-        for start in range(0, lw.n_points, self.chunk):
-            pts = slice(start, min(start + self.chunk, lw.n_points))
-            tau, ssa, asym = lw.optical_properties(column, pts)
-            if t_int is None:
-                p_top = p_bot = lw.planck(t_lay, pts)
-            else:
-                p_all = lw.planck(t_int, pts)
-                p_top, p_bot = p_all[:-1], p_all[1:]
-                if self.source == "layer-linear":
-                    p_center = lw.planck(t_lay, pts)
-                    # Two interpolated faces can miss the layer's own temperature
-                    # on an alternating profile. Retain the inferred slope while
-                    # tying the optical-depth mean to the layer Planck flux.
-                    # Keep both endpoints nonnegative for large face contrasts.
-                    half_slope = xp.clip(0.5 * (p_bot - p_top), -p_center, p_center)
-                    p_top, p_bot = p_center - half_slope, p_center + half_slope
-            if closed:
-                share = lw.planck(t_lay[-1], pts) / share_total[:, None]
-                source = bottom_absorbed_stellar[:, None] * share
-                albedo = 1.0
-            else:
-                source = boundary.emissivity * lw.planck(boundary.temperature, pts)
-                albedo = 1.0 - boundary.emissivity
-            u, d = twostream.thermal_fluxes(
-                tau, p_top, p_bot, surface_source=source, surface_albedo=albedo,
-                ssa=ssa, asym=asym, diffusivity=lw.diffusivity)
-            up += u.sum(axis=-1)
-            down += d.sum(axis=-1)
-        return up, down
+    def describe(self, backend: str) -> dict:
+        """Provenance of the implementation (``backend``: "cupy" or "numpy")."""
+        from tropoi.physics.radiation.native import describe
+        return describe(backend)
 
     def fluxes(self, column: Column, boundary: LowerBoundary, *,
                toa_flux=None, mu0=None) -> RadiativeFluxes:
@@ -293,9 +227,9 @@ class Radiation:
         through a horizontal surface at the top (W m^-2), ``mu0`` (ncol,) the
         cosine of the stellar zenith angle (None for diffuse or analytic
         stellar schemes)."""
-        sw_up, sw_down, sw_direct = self._stellar(column, boundary, toa_flux, mu0)
-        absorbed_bottom = sw_down[-1] - sw_up[-1]
-        lw_up, lw_down = self._thermal(column, boundary, absorbed_bottom)
+        xp = _xp(column.temperature)
+        sw_up, sw_down, sw_direct, lw_up, lw_down = self._native.fluxes(
+            column, boundary, toa_flux, mu0, xp)
         net = lw_down - lw_up + sw_down - sw_up
         heating = heating_rate(net, column.pressure_interfaces, column.gravity, column.cp)
         return RadiativeFluxes(lw_up=lw_up, lw_down=lw_down, sw_up=sw_up, sw_down=sw_down,

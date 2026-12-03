@@ -32,7 +32,8 @@ flowchart LR
     nP2JJN5FALZZZM["tendencies"]:::packageNode
     nPRZFTMV4K7RMO["build.py"]:::moduleNode
     n6JV3JHRRKLNOM["NativeLibraryError"]:::classNode
-    nPERBMQISI6PUG["Library"]:::classNode
+    nVV6ALZFRKL776["NativeLibraryUnavailable"]:::classNode
+    nR4EY6OAC3Z6WY["Library"]:::classNode
     nLOMBAXVNUISRI["column.py"]:::moduleNode
     nNAY5IRN3Y7AKU["ColumnError"]:::classNode
     nBOZDUXHKLC3OE["AtmosphericColumn"]:::classNode
@@ -75,14 +76,18 @@ flowchart LR
     nQKEENXJGZTG62["VerticalPathShortwave"]:::classNode
     n7T4P6TFFPCETY["kdist.py"]:::moduleNode
     nGGYM2E4Q4CF5U["KTable"]:::classNode
-    nFDRNUSLGTOJFE["#95;CorrelatedK"]:::classNode
-    nQP7R2XU6Q34EC["CorrelatedKLongwave"]:::classNode
-    nWCTZQZ4QBAXAY["CorrelatedKShortwave"]:::classNode
+    nESCJ3ZZULQ2QC["#95;CorrelatedK"]:::classNode
+    nECCBBRD373XI4["CorrelatedKLongwave"]:::classNode
+    nSERUIKC5CYSHI["CorrelatedKShortwave"]:::classNode
+    nDP2FZMHUYNZYG["native.py"]:::moduleNode
+    nONB2WVHUPP7PE["NativeTransfer"]:::classNode
+    n5BKQD7F3IOZSW["#95;Cuda"]:::classNode
+    nACMCMGQSBAR2M["#95;Host"]:::classNode
     nUTFO3UHZ5QSGK["scheme.py"]:::moduleNode
-    nCH4F2HNHUGSAK["Column"]:::classNode
-    nTHJNB4N226J3C["LowerBoundary"]:::classNode
-    nZUKIGTYFUYH3E["RadiativeFluxes"]:::classNode
-    nBTNFQKAKLYONK["Radiation"]:::classNode
+    nJOVXJQRYYIEPA["Column"]:::classNode
+    nRGF6PMT7BW6MO["LowerBoundary"]:::classNode
+    nHPJCTVAVKWVDE["RadiativeFluxes"]:::classNode
+    nXNOJZYVRYBMP4["Radiation"]:::classNode
     nY7NHLQ2OYOSJS["tables.py"]:::moduleNode
     nCJ44HFI257NQK["KTableError"]:::classNode
     nUE7HYYFTQULI6["rayleigh.py"]:::moduleNode
@@ -426,7 +431,8 @@ flowchart LR
     n26OGEY2QQJ23S --> nP2JJN5FALZZZM
     nWVFZIAGDTRE7G --> nPRZFTMV4K7RMO
     nPRZFTMV4K7RMO --> n6JV3JHRRKLNOM
-    nPRZFTMV4K7RMO --> nPERBMQISI6PUG
+    nPRZFTMV4K7RMO --> nVV6ALZFRKL776
+    nPRZFTMV4K7RMO --> nR4EY6OAC3Z6WY
     nUX3XGDIQ6OMYG --> nLOMBAXVNUISRI
     nLOMBAXVNUISRI --> nNAY5IRN3Y7AKU
     nLOMBAXVNUISRI --> nBOZDUXHKLC3OE
@@ -469,14 +475,18 @@ flowchart LR
     nUXAQUP5X7AOV2 --> nQKEENXJGZTG62
     nUPRZB5Y5LKZBK --> n7T4P6TFFPCETY
     n7T4P6TFFPCETY --> nGGYM2E4Q4CF5U
-    n7T4P6TFFPCETY --> nFDRNUSLGTOJFE
-    n7T4P6TFFPCETY --> nQP7R2XU6Q34EC
-    n7T4P6TFFPCETY --> nWCTZQZ4QBAXAY
+    n7T4P6TFFPCETY --> nESCJ3ZZULQ2QC
+    n7T4P6TFFPCETY --> nECCBBRD373XI4
+    n7T4P6TFFPCETY --> nSERUIKC5CYSHI
+    nUPRZB5Y5LKZBK --> nDP2FZMHUYNZYG
+    nDP2FZMHUYNZYG --> nONB2WVHUPP7PE
+    nDP2FZMHUYNZYG --> n5BKQD7F3IOZSW
+    nDP2FZMHUYNZYG --> nACMCMGQSBAR2M
     nUPRZB5Y5LKZBK --> nUTFO3UHZ5QSGK
-    nUTFO3UHZ5QSGK --> nCH4F2HNHUGSAK
-    nUTFO3UHZ5QSGK --> nTHJNB4N226J3C
-    nUTFO3UHZ5QSGK --> nZUKIGTYFUYH3E
-    nUTFO3UHZ5QSGK --> nBTNFQKAKLYONK
+    nUTFO3UHZ5QSGK --> nJOVXJQRYYIEPA
+    nUTFO3UHZ5QSGK --> nRGF6PMT7BW6MO
+    nUTFO3UHZ5QSGK --> nHPJCTVAVKWVDE
+    nUTFO3UHZ5QSGK --> nXNOJZYVRYBMP4
     nUPRZB5Y5LKZBK --> nY7NHLQ2OYOSJS
     nY7NHLQ2OYOSJS --> nCJ44HFI257NQK
     nUX3XGDIQ6OMYG --> nUE7HYYFTQULI6

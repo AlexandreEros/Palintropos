@@ -88,6 +88,7 @@
       "tropoi.physics.monin_obukhov_cuda.clear_cache": "drops the compiled RawKernel so a test can force recompilation; no workflow starts here",
       "tropoi.physics.monin_obukhov_cuda.kernel_available": "capability probe for callers and tests deciding whether the fused path can run; no workflow starts here",
       "tropoi.physics.monin_obukhov_cuda.surface_drag_fused": "reached through the BoundaryLayerDiffusion._drag indirection, chosen at construction by the fused_kernel option (an attribute call static analysis does not follow)",
+      "tropoi.physics.radiation._reference.reference_fluxes": "the Python radiative transfer kept as the migration reference of the native implementation (radiation stage R2); called only by its gate tests and tools, removed in stage R3",
       "tropoi.physics.radiation.gray.isca_mars_longwave": "gray Mars longwave optical-depth profile; no caller in the package; used by tests",
       "tropoi.physics.radiation.gray.isca_mars_shortwave": "gray Mars shortwave optical-depth profile; no caller in the package; used by tests",
       "tropoi.physics.radiation.gray.schneider_liu_longwave": "gray longwave optical-depth profile (Schneider & Liu 2009); no caller in the package; used by tests and tools/radiation/regimes.py",
@@ -112,7 +113,7 @@
     }
   },
   "discovered": {
-    "classes": 252,
+    "classes": 256,
     "cli_handlers": {
       "cli-capsule-command": "tropoi.cli.capsule._command",
       "cli-gen": "tropoi.cli.main._cmd_gen",
@@ -146,6 +147,9 @@
       ],
       "tropoi.physics.monin_obukhov_cuda.surface_drag_fused": [
         "tropoi.physics.monin_obukhov_cuda.surface_drag_fused"
+      ],
+      "tropoi.physics.radiation._reference.reference_fluxes": [
+        "tropoi.physics.radiation._reference.reference_fluxes"
       ],
       "tropoi.physics.radiation.gray.isca_mars_longwave": [
         "tropoi.physics.radiation.gray.isca_mars_longwave"
@@ -265,16 +269,16 @@
         "tropoi.temporal.hooks.rk4_real_axis_limit"
       ]
     },
-    "functions": 2094,
-    "modules": 203,
+    "functions": 2126,
+    "modules": 206,
     "packages": 30
   },
   "limits": {
     "call_sites": {
-      "builtin": 4850,
-      "external": 3115,
-      "internal": 3708,
-      "unresolved": 4921
+      "builtin": 4913,
+      "external": 3165,
+      "internal": 3766,
+      "unresolved": 5056
     },
     "dynamic_import_sites": {
       "tropoi.representation.archive.writer": 1
@@ -662,14 +666,14 @@
         ]
       }
     },
-    "classes": 252,
-    "classes_in_inheritance_overview": 23,
+    "classes": 256,
+    "classes_in_inheritance_overview": 25,
     "containment": {
-      "class": 252,
-      "module": 118,
+      "class": 256,
+      "module": 119,
       "package": 25
     },
-    "modules": 203,
+    "modules": 206,
     "package_pages": 30
   },
   "rules": {
@@ -680,6 +684,6 @@
   },
   "scope_file": {
     "path": "docs/architecture/entry-points.toml",
-    "sha256": "92f01018d13d19361bc9a4d148ac96327b7cebe94a22016f42a68bde95283173"
+    "sha256": "b4a9b3eb7cf60b9ea9cd616d8d5acd6d1b7b8f8361f2bd3cb8a857e7da27bdde"
   }
 }

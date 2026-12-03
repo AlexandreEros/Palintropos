@@ -31,6 +31,7 @@ flowchart LR
         n_tropoi_orun_oradiative_oexperiment["run.radiative.experiment"]
         n_tropoi_orun_oradiative_omodel["run.radiative.model"]
     end
+    p_tropoi_onumerics_onative["package numerics.native"]
     p_tropoi_ophysics["package physics"]
     p_tropoi_ophysics_oradiation["package physics.radiation"]
     p_tropoi_orun_oheld__suarez["package run.held#95;suarez"]
@@ -44,6 +45,7 @@ flowchart LR
     n_tropoi_orun_oradiative_oexperiment --> n_tropoi_orun_oradiative_oconfig
     n_tropoi_orun_oradiative_oexperiment -.-> n_tropoi_orun_oradiative_omodel
     n_tropoi_orun_oradiative_omodel --> n_tropoi_orun_oradiative_oconfig
+    n_tropoi_orun_oradiative_o____main____ -->|1| p_tropoi_onumerics_onative
     n_tropoi_orun_oradiative_o____main____ -.->|1| p_tropoi_ospatial_ostates
     n_tropoi_orun_oradiative_oconfig -.->|2| p_tropoi_ophysics
     n_tropoi_orun_oradiative_oconfig -.->|1| p_tropoi_ospatial
@@ -58,6 +60,7 @@ flowchart LR
     n_tropoi_orun_oradiative_omodel -.->|1| p_tropoi_otemporal
     n_tropoi_orun_oradiative_omodel -.->|4| p_tropoi_otemporal_otendencies
     classDef other fill:none,stroke-dasharray:3 3
+    class p_tropoi_onumerics_onative other
     class p_tropoi_ophysics other
     class p_tropoi_ophysics_oradiation other
     class p_tropoi_orun_oheld__suarez other

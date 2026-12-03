@@ -1,0 +1,7 @@
+# Full CPU suites (WSL, Python 3.12.x, CI pins, Clang 22.1.8 via Zig; slow tests included)
+
+## R1 at dbd604e (clean worktree; the three subprocess tests resolved tropoi through the editable install of the R2 tree)
+2098 passed, 668 skipped, 47 warnings in 589.33s (0:09:49)
+
+## R2 at e1081b7 (coverage.py edit pending, which no test imports)
+2104 passed, 681 skipped, 47 warnings in 594.28s (0:09:54)

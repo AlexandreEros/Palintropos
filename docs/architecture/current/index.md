@@ -11,10 +11,10 @@ Explore dependencies, call sites, possible dispatch, runtime observations and pr
 | [`tropoi`](packages/tropoi.md) | 1 | 0 | 0 | `README.md` |
 | [`tropoi.cli`](packages/tropoi.cli.md) | 6 | 0 | 24 | `README.md` |
 | [`tropoi.numerics`](packages/tropoi.numerics.md) | 1 | 0 | 0 | – |
-| [`tropoi.numerics.native`](packages/tropoi.numerics.native.md) | 3 | 2 | 7 | – |
+| [`tropoi.numerics.native`](packages/tropoi.numerics.native.md) | 3 | 3 | 7 | – |
 | [`tropoi.physics`](packages/tropoi.physics.md) | 20 | 34 | 46 | `README.md` |
-| [`tropoi.physics.native`](packages/tropoi.physics.native.md) | 1 | 0 | 0 | – |
-| [`tropoi.physics.radiation`](packages/tropoi.physics.radiation.md) | 6 | 14 | 23 | `README.md` |
+| [`tropoi.physics.native`](packages/tropoi.physics.native.md) | 2 | 0 | 0 | – |
+| [`tropoi.physics.radiation`](packages/tropoi.physics.radiation.md) | 8 | 17 | 26 | `README.md` |
 | [`tropoi.representation`](packages/tropoi.representation.md) | 2 | 0 | 1 | `README.md` |
 | [`tropoi.representation.archive`](packages/tropoi.representation.archive.md) | 14 | 21 | 31 | `README.md` |
 | [`tropoi.representation.diagnostics`](packages/tropoi.representation.diagnostics.md) | 10 | 20 | 31 | `README.md` |
@@ -73,11 +73,11 @@ Explore dependencies, call sites, possible dispatch, runtime observations and pr
 ## Coverage
 
 * Packages: 30 discovered, 30 with a page.
-* Import module records: 203 discovered (including namespace placeholders), 203 listed on a package page.
-* Classes: 252 discovered, 252 drawn on a package page (23 in [the inheritance overview](class-inheritance.mmd)).
-* Both containment views cover 25 directories, 118 Python files, 252 class definitions, leaving out files and directories that define no class.
+* Import module records: 206 discovered (including namespace placeholders), 206 listed on a package page.
+* Classes: 256 discovered, 256 drawn on a package page (25 in [the inheritance overview](class-inheritance.mmd)).
+* Both containment views cover 25 directories, 119 Python files, 256 class definitions, leaving out files and directories that define no class.
 * CLI handlers: 13 discovered, each with a call graph.
-* Public Python entry-point candidates: 42; 17 are roots of declared paths, 25 excluded with a reason.
+* Public Python entry-point candidates: 43; 17 are roots of declared paths, 26 excluded with a reason.
 
 **Deliberate exclusions**
 
@@ -85,6 +85,7 @@ Explore dependencies, call sites, possible dispatch, runtime observations and pr
 * `tropoi.physics.monin_obukhov_cuda.clear_cache`: drops the compiled RawKernel so a test can force recompilation; no workflow starts here
 * `tropoi.physics.monin_obukhov_cuda.kernel_available`: capability probe for callers and tests deciding whether the fused path can run; no workflow starts here
 * `tropoi.physics.monin_obukhov_cuda.surface_drag_fused`: reached through the BoundaryLayerDiffusion._drag indirection, chosen at construction by the fused_kernel option (an attribute call static analysis does not follow)
+* `tropoi.physics.radiation._reference.reference_fluxes`: the Python radiative transfer kept as the migration reference of the native implementation (radiation stage R2); called only by its gate tests and tools, removed in stage R3
 * `tropoi.physics.radiation.gray.isca_mars_longwave`: gray Mars longwave optical-depth profile; no caller in the package; used by tests
 * `tropoi.physics.radiation.gray.isca_mars_shortwave`: gray Mars shortwave optical-depth profile; no caller in the package; used by tests
 * `tropoi.physics.radiation.gray.schneider_liu_longwave`: gray longwave optical-depth profile (Schneider & Liu 2009); no caller in the package; used by tests and tools/radiation/regimes.py

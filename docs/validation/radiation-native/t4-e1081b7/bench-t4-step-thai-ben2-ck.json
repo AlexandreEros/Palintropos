@@ -1,0 +1,59 @@
+{
+ "preset": "dev-thai-ben2-ck",
+ "overrides": {},
+ "config_sha256": "a963e4a71d599972a59e6aaa6449f7be53e0a4cbc570c3fd48983f8547a89a06",
+ "device": "Tesla T4",
+ "cupy": "14.0.1",
+ "steps": 72,
+ "warm": 6,
+ "runs": {
+  "reference": {
+   "s_per_step": [
+    0.5715960907500014,
+    0.5787861664583337
+   ],
+   "state_sha256": [
+    "fa4e581a4d7589efd5cb72f0052167d430a0e67063994e21c3121e381526e929"
+   ],
+   "pool_bytes": [
+    358472192,
+    365288448
+   ]
+  },
+  "native": {
+   "s_per_step": [
+    0.30343830640277897,
+    0.28892508256944577
+   ],
+   "state_sha256": [
+    "fa4e581a4d7589efd5cb72f0052167d430a0e67063994e21c3121e381526e929"
+   ],
+   "pool_bytes": [
+    155039232,
+    159818752
+   ]
+  }
+ },
+ "end_state_bitwise": true,
+ "provenance": {
+  "commit": "e1081b78c22b449c9f55f1137bf2416e6ac6cb9a",
+  "dirty": true,
+  "device": "Tesla T4",
+  "cupy": "14.0.1",
+  "nvrtc": [
+   13,
+   0
+  ],
+  "radiation_native": {
+   "implementation": "native C++ (tropoi pt headers): two-stream adding, correlated-k and Planck lookups, blocked pairwise spectral sum; FP64, no FMA contraction",
+   "source_digest_host": "2e78648dcb6778a098d1530b614a84fdd9c5235af1db7ac81627a0bf6fc87829",
+   "source_digest_device": "2eb263c0ab9d5d513b1f36a5dc5b090b4cdb56e4e20f7d3ea0e8b58ee39224b2",
+   "backend": "cupy",
+   "nvrtc_version": [
+    13,
+    0
+   ]
+  },
+  "numpy": "2.4.6"
+ }
+}

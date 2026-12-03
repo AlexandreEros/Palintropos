@@ -619,3 +619,43 @@ def test_flat_mars_with_the_implicit_exchange_closes_the_budget(tmp_path):
     assert abs(series["energy_residual"][-1]) < 1e-2 * series["absorbed_stellar"][-1]
     slab_heat = cfg.surface["heat_capacity"] * (series["mean_surface_temperature"][-1] - ts0)
     assert slab_heat == pytest.approx(series["surface_net"][-1] * 86400.0, rel=1e-9)
+
+
+def _without_the_cpu_radiation_library(monkeypatch):
+    """Make the native CPU radiation library look unbuilt (as on a native
+    Windows install, where setup.py builds none)."""
+    import importlib.util
+    from tropoi.numerics.native import build
+    from tropoi.physics.native.library import LIBRARY
+    from tropoi.physics.radiation import native
+    real = importlib.util.find_spec
+    monkeypatch.setattr(build.importlib.util, "find_spec",
+                        lambda name, *a: None if name == LIBRARY.module else real(name, *a))
+    monkeypatch.setattr(native, "_HOST", None)
+
+
+def test_column_without_the_cpu_library_is_a_refusal_with_build_instructions(
+        monkeypatch, capsys):
+    """The CLI's refusal contract (exit 2) covers a missing native library:
+    one line naming it and how to build it, no traceback."""
+    from tropoi.numerics.native.build import REBUILD
+    from tropoi.run.radiative.__main__ import main
+    _without_the_cpu_radiation_library(monkeypatch)
+    assert main(["column", "--preset", "jupiter-schneider-liu"]) == 2
+    out = capsys.readouterr().out
+    assert out.startswith("REFUSED: the native CPU library tropoi.physics._radiation_native "
+                          "is not built")
+    assert REBUILD in out
+
+
+@needs_cuda
+def test_a_gpu_radiative_convective_start_needs_no_cpu_library(monkeypatch):
+    """A GPU run solves its initial column on the GPU, so the Jupiter preset
+    starts where no CPU library is built (native Windows)."""
+    from tropoi.run.radiative.model import initial_state
+    _without_the_cpu_radiation_library(monkeypatch)
+    cfg = PRESETS["jupiter-schneider-liu"]()
+    x0, surface_t, info = initial_state(cfg)
+    assert info["converged"] and surface_t is None
+    assert info["olr"] == pytest.approx(14.05, abs=0.01)     # 14.047 on the CPU library
+    assert len(info["temperature_profile"]) == build_sigma(cfg).nlev

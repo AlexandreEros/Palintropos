@@ -1,0 +1,86 @@
+{
+ "capture": "/home/user/.cache/rad-captures/thai-ben2-uniform-d760.npz",
+ "source": "isothermal",
+ "columns": 256,
+ "per_point": {
+  "sw_up": {
+   "n": 4114432,
+   "bitwise_fraction": 1.0,
+   "bitwise": true
+  },
+  "sw_down": {
+   "n": 4114432,
+   "bitwise_fraction": 1.0,
+   "bitwise": true
+  },
+  "sw_direct": {
+   "n": 4114432,
+   "bitwise_fraction": 1.0,
+   "bitwise": true
+  },
+  "lw_up": {
+   "n": 2099200,
+   "bitwise_fraction": 1.0,
+   "bitwise": true
+  },
+  "lw_down": {
+   "n": 2099200,
+   "bitwise_fraction": 1.0,
+   "bitwise": true
+  }
+ },
+ "fluxes": {
+  "lw_up": {
+   "n": 10496,
+   "bitwise_fraction": 1.0,
+   "bitwise": true
+  },
+  "lw_down": {
+   "n": 10496,
+   "bitwise_fraction": 1.0,
+   "bitwise": true
+  },
+  "sw_up": {
+   "n": 10496,
+   "bitwise_fraction": 1.0,
+   "bitwise": true
+  },
+  "sw_down": {
+   "n": 10496,
+   "bitwise_fraction": 1.0,
+   "bitwise": true
+  },
+  "sw_down_direct": {
+   "n": 10496,
+   "bitwise_fraction": 1.0,
+   "bitwise": true
+  },
+  "heating": {
+   "n": 10240,
+   "bitwise_fraction": 1.0,
+   "bitwise": true
+  }
+ },
+ "bitwise": true,
+ "provenance": {
+  "commit": "c23753dd40e4b8ae6cbc4c41a10e8255104a4a08",
+  "dirty": false,
+  "device": "NVIDIA GeForce MX110",
+  "cupy": "13.4.1",
+  "nvrtc": [
+   11,
+   8
+  ],
+  "radiation_native": {
+   "implementation": "native C++ (tropoi pt headers): two-stream adding, correlated-k and Planck lookups, blocked pairwise spectral sum; FP64, no FMA contraction",
+   "source_digest_host": "2e78648dcb6778a098d1530b614a84fdd9c5235af1db7ac81627a0bf6fc87829",
+   "source_digest_device": "2eb263c0ab9d5d513b1f36a5dc5b090b4cdb56e4e20f7d3ea0e8b58ee39224b2",
+   "backend": "cupy",
+   "nvrtc_version": [
+    11,
+    8
+   ]
+  },
+  "numpy": "2.2.6"
+ }
+}
