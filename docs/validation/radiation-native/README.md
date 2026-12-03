@@ -88,6 +88,13 @@ version) in `config.json`, as airless runs record `substrate_implementation`.
   - The solve takes about 30 s on the MX110 under WSL, warm or cold (about
     9 ms of launches and synchronizations per iteration), against 1.3 s for
     the CPU library and 2.9 s for the NumPy transfer. Not measured on a T4.
+  - Verified on native Windows (3 December 2026): a fresh clone of `552dfe1`, a
+    fresh venv on Python 3.12.12, `pip install -r requirements.txt` and
+    `pip install -e .` from PowerShell on a machine with no C++ compiler (no
+    CPU library built; CuPy 13.4.0, NVRTC 11.8, MX110). `python -m
+    tropoi.run.radiative run --preset jupiter-schneider-liu --until-day 0`
+    exits 0 after initialization (72 s wall) and records 3,248 iterations; its
+    profile is bitwise equal to the WSL GPU start. No step was run there.
   - `python -m tropoi.run.radiative column` stays on the CPU and needs the
     CPU library. Without it, the command, like a `run` whose construction
     meets a missing or stale library, refuses with exit status 2 and the
