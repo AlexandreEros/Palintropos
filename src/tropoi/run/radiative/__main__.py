@@ -16,7 +16,11 @@ flags overrides it. Each choice is a different configuration hash.
 
 ``column`` solves the single-column radiative(-convective) equilibrium of a
 preset on the CPU and prints it; ``--adiabatic`` runs the same dynamical
-configuration with the column physics switched off.
+configuration with the column physics switched off. ``column``, and the
+initial state of a ``run`` whose ``initial`` kind is ``radiative_convective``
+(``jupiter-schneider-liu``), need the native CPU radiation library even when
+the run itself is on the GPU: ``pip install -e .`` or ``python setup.py
+build_ext --inplace`` with GCC or Clang.
 
 Exit codes: 0 ok; 2 refusal (configuration or code mismatch); 4 run aborted.
 """

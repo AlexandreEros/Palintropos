@@ -162,6 +162,16 @@ pip install -e .
 tropoi --help
 ```
 
+`pip install -e .` also builds the native CPU libraries when a GCC or Clang
+compiler is available; without one it warns and installs without them. GPU
+runs need them in one case: a radiative run whose initial state is
+`radiative_convective` (the `jupiter-schneider-liu` preset, and a
+`RadiativeConfig` that does not set `initial`) solves its starting column on
+the CPU, as does `python -m tropoi.run.radiative column`. Such a run stops at
+initialization with the build instructions if the libraries are missing.
+They are not built with MSVC, so on Windows run that preset under WSL or
+Linux ([native code](docs/ARCHITECTURE.md#native-code-c)).
+
 `requirements.txt` pins `cupy-cuda11x==13.4.0`. For a CUDA 12.x installation,
 the corresponding package is `cupy-cuda12x==13.4.0`; install only one CuPy
 package. That exact alternative dependency combination is not established

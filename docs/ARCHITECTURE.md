@@ -600,7 +600,10 @@ removal (stage R3), as the migration reference in
 
   The extensions are optional, so a machine without a C++ compiler still
   installs the package and runs on the GPU. CPU execution then fails, and
-  says how to build the libraries. A library built from other sources or
+  says how to build the libraries. One GPU run needs them too: a radiative
+  run whose initial state is `radiative_convective` (`jupiter-schneider-liu`,
+  and the `RadiativeConfig` default) solves its starting column on the CPU
+  radiation library before the GPU run starts. A library built from other sources or
   flags is refused at load, so rebuild after changing a header. Each
   worktree builds its own copy. CI builds the libraries and asserts that
   they load. Windows/MSVC is not supported for the CPU build yet. Colab has

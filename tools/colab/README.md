@@ -7,7 +7,9 @@ synchronised timings, NVTX ranges, and Python profiling.
 [build_notebook.py](build_notebook.py) builds a timing notebook with the
 script embedded. The preserved [Colab notebook](../../notebooks/radiative_colab_pilot.ipynb)
 also carries the historical batched-heating profiling cells. Run it as
-supplied to use that workflow. The [notebook index](../../notebooks/README.md)
+supplied to use that workflow. At a commit with the native radiative transfer
+(PR #96 onwards), the Jupiter case's initial column needs the CPU libraries:
+`python setup.py build_ext --inplace` in the checkout before the pilot. The [notebook index](../../notebooks/README.md)
 links the resulting evidence.
 
 ## Substrate and atmosphere measurements

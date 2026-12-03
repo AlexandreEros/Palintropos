@@ -47279,7 +47279,7 @@ svg text{font:11px system-ui,sans-serif;fill:var(--text)}svg .nb rect{fill:#1826
 ],
 [
 [
-38,
+42,
 14,
 "RadiativeConfig.from_dict(json.loads(pathlib.Path(args.config).read_text()))",
 [
@@ -47292,7 +47292,7 @@ svg text{font:11px system-ui,sans-serif;fill:var(--text)}svg .nb rect{fill:#1826
 ],
 [
 [
-68,
+72,
 10,
 "_config(args)",
 [
@@ -47305,7 +47305,7 @@ svg text{font:11px system-ui,sans-serif;fill:var(--text)}svg .nb rect{fill:#1826
 ],
 [
 [
-84,
+88,
 14,
 "RadiativeRun(cfg, pathlib.Path(args.run_dir), physics=not args.adiabatic, allow_dirty=args.allow_dirty)",
 [
@@ -47330,7 +47330,7 @@ svg text{font:11px system-ui,sans-serif;fill:var(--text)}svg .nb rect{fill:#1826
 ],
 [
 [
-76,
+80,
 14,
 "reference_column(cfg)",
 [
@@ -90943,7 +90943,7 @@ null,
 ],
 [
 [
-30,
+34,
 "module",
 [
 "PRESETS",
@@ -90954,7 +90954,7 @@ null,
 ],
 [
 [
-81,
+85,
 "function",
 [
 "CheckpointError",
@@ -90966,7 +90966,7 @@ null,
 ],
 [
 [
-75,
+79,
 "function",
 [
 "reference_column"
@@ -90976,7 +90976,7 @@ null,
 ],
 [
 [
-82,
+86,
 "function",
 [
 "PrimitiveEquationsStateError"
@@ -111376,42 +111376,42 @@ null,
 "99":"                             context=f\"in an RK4 stage after step {step}\")"
 },
 "tropoi/run/radiative/__main__.py":{
-"29":"",
-"30":"from tropoi.run.radiative.config import PRESETS, RadiativeConfig",
-"31":"",
-"33":"def _config(args) -\u003e RadiativeConfig:",
-"34":"    heating = getattr(args, \"frictional_heating\", None)",
-"36":"               if getattr(args, k, None) is not None}",
-"37":"    if getattr(args, \"config\", None):",
-"38":"        cfg = RadiativeConfig.from_dict(json.loads(pathlib.Path(args.config).read_text()))",
-"39":"        if heating is not None:",
-"40":"            changes[\"frictional_heating\"] = heating",
-"44":"        cfg = PRESETS[args.preset](**({} if heating is None",
-"46":"    return cfg.with_(**changes) if changes else cfg",
-"49":"def main(argv=None) -\u003e int:",
-"50":"    ap = argparse.ArgumentParser(prog=\"python -m tropoi.run.radiative\")",
-"51":"    sub = ap.add_subparsers(dest=\"cmd\", required=True)",
-"53":"        p = sub.add_parser(name)",
-"54":"        p.add_argument(\"--preset\", choices=sorted(PRESETS), default=\"jupiter-schneider-liu\")",
-"55":"        p.add_argument(\"--config\", help=\"JSON configuration (overrides --preset)\")",
-"66":"            p.add_argument(\"--allow-dirty\", action=\"store_true\")",
-"67":"    args = ap.parse_args(argv)",
-"68":"    cfg = _config(args)",
-"69":"",
-"70":"    if args.cmd == \"show-config\":",
-"74":"    if args.cmd == \"column\":",
-"75":"        from tropoi.run.radiative.model import reference_column",
-"76":"        ref = reference_column(cfg)",
-"77":"        print(json.dumps({k: (v.tolist() if hasattr(v, \"tolist\") else v)",
-"78":"                          for k, v in ref.items()}, indent=2, sort_keys=True))",
-"80":"",
-"81":"    from tropoi.run.radiative.experiment import CheckpointError, RadiativeRun, RunError",
-"82":"    from tropoi.spatial.states.primitive_equations import PrimitiveEquationsStateError",
-"83":"    try:",
-"84":"        run = RadiativeRun(cfg, pathlib.Path(args.run_dir), physics=not args.adiabatic,",
-"85":"                           allow_dirty=args.allow_dirty)",
-"86":"    except (RunError, CheckpointError) as exc:",
-"87":"        print(f\"REFUSED: {exc}\")"
+"33":"",
+"34":"from tropoi.run.radiative.config import PRESETS, RadiativeConfig",
+"35":"",
+"37":"def _config(args) -\u003e RadiativeConfig:",
+"38":"    heating = getattr(args, \"frictional_heating\", None)",
+"40":"               if getattr(args, k, None) is not None}",
+"41":"    if getattr(args, \"config\", None):",
+"42":"        cfg = RadiativeConfig.from_dict(json.loads(pathlib.Path(args.config).read_text()))",
+"43":"        if heating is not None:",
+"44":"            changes[\"frictional_heating\"] = heating",
+"48":"        cfg = PRESETS[args.preset](**({} if heating is None",
+"50":"    return cfg.with_(**changes) if changes else cfg",
+"53":"def main(argv=None) -\u003e int:",
+"54":"    ap = argparse.ArgumentParser(prog=\"python -m tropoi.run.radiative\")",
+"55":"    sub = ap.add_subparsers(dest=\"cmd\", required=True)",
+"57":"        p = sub.add_parser(name)",
+"58":"        p.add_argument(\"--preset\", choices=sorted(PRESETS), default=\"jupiter-schneider-liu\")",
+"59":"        p.add_argument(\"--config\", help=\"JSON configuration (overrides --preset)\")",
+"70":"            p.add_argument(\"--allow-dirty\", action=\"store_true\")",
+"71":"    args = ap.parse_args(argv)",
+"72":"    cfg = _config(args)",
+"73":"",
+"74":"    if args.cmd == \"show-config\":",
+"78":"    if args.cmd == \"column\":",
+"79":"        from tropoi.run.radiative.model import reference_column",
+"80":"        ref = reference_column(cfg)",
+"81":"        print(json.dumps({k: (v.tolist() if hasattr(v, \"tolist\") else v)",
+"82":"                          for k, v in ref.items()}, indent=2, sort_keys=True))",
+"84":"",
+"85":"    from tropoi.run.radiative.experiment import CheckpointError, RadiativeRun, RunError",
+"86":"    from tropoi.spatial.states.primitive_equations import PrimitiveEquationsStateError",
+"87":"    try:",
+"88":"        run = RadiativeRun(cfg, pathlib.Path(args.run_dir), physics=not args.adiabatic,",
+"89":"                           allow_dirty=args.allow_dirty)",
+"90":"    except (RunError, CheckpointError) as exc:",
+"91":"        print(f\"REFUSED: {exc}\")"
 },
 "tropoi/run/radiative/config.py":{
 "100":"    def __post_init__(self):",
@@ -117503,7 +117503,7 @@ null,
 }
 },
 "meta":{
-"base_commit":"bf0a65b4558370432b5db40464fe88d34d7b58ce",
+"base_commit":"04380465d8380c3a48a929c25b3c2882c4c8fcf2",
 "call_depth":4,
 "command":"python -m tools.architecture.generate",
 "dynamic_import_sites":{
@@ -117547,8 +117547,8 @@ null,
 "max_sites":8,
 "package":"tropoi",
 "source_commit":null,
-"source_sha256":"12ecfd1380d14df538bb32758958ffcd3e25560952f4791d899a943127848b2e",
-"source_status":"clean",
+"source_sha256":"a46121344955ff84b96340581d337be7e78dc6518db69bf2a21c3e3d9a0a65fe",
+"source_status":"dirty",
 "title":"current",
 "tool_version":"2.3.0",
 "traversed":[
@@ -128769,13 +128769,13 @@ null,
 [
 "function",
 1800,
-33,
+37,
 1799
 ],
 [
 "function",
 1800,
-49,
+53,
 1799
 ],
 [
@@ -158734,7 +158734,7 @@ null
 "RadiativeConfig",
 "",
 [],
-46
+50
 ],
 "1802":[
 "main",
@@ -158749,7 +158749,7 @@ null,
 "int",
 "",
 [],
-96
+100
 ],
 "1804":[
 "RadiativeConfig",
@@ -324284,17 +324284,17 @@ null,
 },
 [
 [
-44,
+48,
 "unresolved",
 "PRESETS[args.preset]"
 ],
 [
-38,
+42,
 "unresolved",
 "pathlib.Path(args.config).read_text"
 ],
 [
-46,
+50,
 "unresolved",
 "cfg.with_"
 ]
@@ -324308,22 +324308,22 @@ null,
 },
 [
 [
-51,
+55,
 "unresolved",
 "ap.add_subparsers"
 ],
 [
-53,
+57,
 "unresolved",
 "sub.add_parser"
 ],
 [
-54,
+58,
 "unresolved",
 "p.add_argument"
 ],
 [
-55,
+59,
 "unresolved",
 "p.add_argument"
 ]

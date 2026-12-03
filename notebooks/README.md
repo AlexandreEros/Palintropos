@@ -19,6 +19,10 @@ production cell. The default Google Drive location keeps checkpoints across
 Colab sessions. The optional profiling cells use scratch runs. Their
 synchronised timings describe component cost, while the uninstrumented pilot
 measures throughput. See the [pilot tooling](../tools/colab/README.md).
+The notebook is pinned to `d38d2a3`, which needs nothing built. Pinned to a
+commit with the native radiative transfer (PR #96 onwards), the Jupiter case
+also needs the CPU libraries: run `python setup.py build_ext --inplace` in
+`/content/Palintropos` after the checkout (Colab has `g++`).
 
 ## CUDA regression
 
