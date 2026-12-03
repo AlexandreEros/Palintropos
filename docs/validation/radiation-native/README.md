@@ -228,10 +228,11 @@ attributed to CuPy glue, such as zero arrays, the absorbed-bottom
 difference, net flux and heating. That attribution is inferred, not
 counted per call site.
 
-**Launch-count gap, carried over.** The baseline (PR #84) counted 41,497
-launches for one call, and the study's and this Nsight differencing counts
-37,256. The two counts came from different methods; the gap is not
-explained.
+**Historical launch count (not a gate).** The baseline (PR #84) counted
+41,497 launches for one call, and the study's and this Nsight differencing
+count 37,256. The two counts came from different methods and the gap is not
+explained. The owner ruled on 3 December 2026 that it does not block review:
+the before-and-after comparison above uses one method on both sides.
 
 | Kernel time, THAI call | |
 | --- | --- |
@@ -270,6 +271,29 @@ Library digests at `e1081b7`:
 | radiation, device | `2eb263c0…` |
 | numerics | `06bf29cf…` |
 | substrate, host | `b026483d…` |
+
+### Study record (PR #94)
+
+PR #94 is to be closed unmerged after this review. Its commits stay
+reachable through GitHub's `refs/pull/94/head`, which is kept after a pull
+request is closed, so the links below are pinned to commit hashes rather than
+to the branch.
+
+- Final state of the study: [`29ed2c3`](https://github.com/AlexandreEros/Palintropos/tree/29ed2c3d7898d605b1b6872ff094a0f076581b03). Its README (method,
+  correctness, summation, CPU) is
+  [`docs/validation/radiation-native/README.md` at `29ed2c3`](https://github.com/AlexandreEros/Palintropos/blob/29ed2c3d7898d605b1b6872ff094a0f076581b03/docs/validation/radiation-native/README.md).
+- Prototype commits:
+  - [`16c3a0f`](https://github.com/AlexandreEros/Palintropos/commit/16c3a0f3c7dba2d57334710118eb694a0c8fe45d): one launch per stream, bitwise;
+  - [`133f077`](https://github.com/AlexandreEros/Palintropos/commit/133f0778fe02b9f6e4f5fa90300a651fdadaf317): fused warp-tree spectral sum;
+  - [`e614997`](https://github.com/AlexandreEros/Palintropos/commit/e6149971b05f8b785cd32dcb6387650fe402b488): point-independent work hoisted into a prepare stage;
+  - [`0aba630`](https://github.com/AlexandreEros/Palintropos/commit/0aba630080e81b92fa1f66b442685d376d0852e5): byte-exact comparison, Python analytic stellar with native thermal;
+  - [`d5ef5da`](https://github.com/AlexandreEros/Palintropos/commit/d5ef5da1744ac4e561aa46c5a734e80a93b510c3): analytic stellar providers recognized before reading tables.
+- Study evidence, at `29ed2c3`:
+  - [`t4-133f077/`](https://github.com/AlexandreEros/Palintropos/tree/29ed2c3d7898d605b1b6872ff094a0f076581b03/docs/validation/radiation-native/t4-133f077) and [`t4-e614997/`](https://github.com/AlexandreEros/Palintropos/tree/29ed2c3d7898d605b1b6872ff094a0f076581b03/docs/validation/radiation-native/t4-e614997): T4 gates, benchmarks, Nsight summaries, summation probes;
+  - [`mx110-b6d259c/`](https://github.com/AlexandreEros/Palintropos/tree/29ed2c3d7898d605b1b6872ff094a0f076581b03/docs/validation/radiation-native/mx110-b6d259c) and [`mx110-0aba630/`](https://github.com/AlexandreEros/Palintropos/tree/29ed2c3d7898d605b1b6872ff094a0f076581b03/docs/validation/radiation-native/mx110-0aba630): MX110 gates, the CuPy reduction-order probes, the WSL host comparison;
+  - [`CAPTURES-SHA256.txt`](https://github.com/AlexandreEros/Palintropos/blob/29ed2c3d7898d605b1b6872ff094a0f076581b03/docs/validation/radiation-native/CAPTURES-SHA256.txt): the captured inputs, the same as in this directory.
+- The approved proposal is carried here unchanged in substance as
+  [PROPOSAL.md](PROPOSAL.md).
 
 ## Open items carried to R3 (not changed here)
 
