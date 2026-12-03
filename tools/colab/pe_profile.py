@@ -233,6 +233,19 @@ def instrument(run, rec) -> list:
         except AttributeError:
             pass
     rec.patch(stepper, "step", "step")
+    if os.environ.get("PE_PROFILE_FINE"):
+        # finer labels inside the dynamics tendency (and the drag heating,
+        # which shares the spectral derivatives); module functions are
+        # patched where the tendency module looks them up
+        import tropoi.temporal.tendencies.primitive_equations as tpe
+        for name in ("column_mass_tendency", "interface_sigma_dot", "omega_over_p",
+                     "vertical_advection", "hydrostatic_geopotential"):
+            if hasattr(tpe, name):
+                setattr(tpe, name, rec.wrap("sigma." + name, getattr(tpe, name)))
+                done.append("sigma." + name)
+        for name in ("_stack_derivs", "_inv_laplacian"):
+            if rec.patch(model, name, "tendency." + name):
+                done.append("tendency." + name)
     return done
 
 
