@@ -7,6 +7,8 @@ approved, is [PROPOSAL.md](PROPOSAL.md). The owner approved decisions A–E on
 3 December 2026 and authorized this migration. Stage H (the boundary
 layer's tridiagonal solve) is a separate task and is not touched here.
 
+> **Update, 3 December 2026 (owner):** Stage H is deferred indefinitely and is not a prerequisite for any portable C++ work; its specification, evidence and unresolved acceptance criteria are preserved, neither completed nor waived. Priorities now follow measured bottlenecks, with the dynamical core and shared numerical operations first: see [the PE performance record](../pe-performance/README.md).
+
 Throughout, *measured* means a number recorded in the evidence files named
 below; anything else is labelled.
 
@@ -26,7 +28,7 @@ below; anything else is labelled.
 | --- | --- | --- |
 | R1 | `feature/radiation-r1-native-build` | build tooling and per-layer libraries; numerics lookup and summation; `sqrt`/`log`. The substrate's arithmetic is unchanged |
 | R2 | `feature/radiation-r2-native-transfer` (on R1) | the physics headers and drivers; `Radiation.fluxes` delegates to them on CuPy and NumPy; the Python transfer kept as the migration reference `tropoi.physics.radiation._reference` |
-| R3 | not started | removal of the Python transfer after review of these gates |
+| R3 | not started, unscheduled (3 December 2026) | removal of the Python transfer after review of these gates |
 
 The approved proposal makes each stage its own pull request, so R1 and R2
 are two stacked pull requests. R1 can be reviewed as architecture alone

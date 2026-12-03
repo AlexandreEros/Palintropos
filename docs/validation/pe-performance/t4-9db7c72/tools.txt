@@ -1,0 +1,6 @@
+/usr/local/bin/nsys
+NVIDIA Nsight Systems version 2025.3.1.0
+/usr/local/cuda/bin/ncu
+NVIDIA (R) Nsight Compute Command Line Profiler
+Copyright (c) 2018-2025 NVIDIA Corporation
+Version 2025.3.1.0 (build 36398880) (public-release)

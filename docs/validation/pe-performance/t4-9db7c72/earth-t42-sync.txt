@@ -1,0 +1,24 @@
+label                                                      calls/step    incl ms    excl ms
+dynamics.tendency                                                1.00      69.90      53.37
+term.momentum_sink_heating                                       1.00      25.61      22.68
+transform.vector_curl_div@dynamics.tendency                      1.00      11.69      11.69
+physics.convection                                               1.00       6.31       6.31
+physics.radiation.fluxes                                         1.00       5.11       5.11
+transform.synthesis.batch@dynamics.tendency                      1.00       3.71       3.71
+term.column_physics_coupling                                     1.00      18.47       2.92
+transform.synthesis.batch@term.momentum_sink_heating             1.00       2.58       2.58
+dynamics.implicit_solve                                          1.00       2.56       2.56
+physics.radiation_and_boundary                                   1.00       7.11       2.00
+step                                                             1.00     118.48       1.95
+transform.synthesis.scalar@term.column_physics_coupling          5.00       1.40       1.40
+transform.analysis.batch@dynamics.tendency                       1.00       1.13       1.13
+transform.synthesis.batch@term.column_physics_coupling           1.00       0.38       0.38
+transform.analysis.batch@term.momentum_sink_heating              1.00       0.34       0.34
+transform.analysis.batch@term.column_physics_coupling            1.00       0.34       0.34
+
+transforms by caller (ms per step; calls per step in brackets)
+  dynamics.tendency                     16.5   vector_curl_div 11.7 [1.0]; synthesis.batch 3.7 [1.0]; analysis.batch 1.1 [1.0]
+  term.momentum_sink_heating             2.9   synthesis.batch 2.6 [1.0]; analysis.batch 0.3 [1.0]
+  term.column_physics_coupling           2.1   synthesis.scalar 1.4 [5.0]; synthesis.batch 0.4 [1.0]; analysis.batch 0.3 [1.0]
+
+synchronised step: 118.5 ms

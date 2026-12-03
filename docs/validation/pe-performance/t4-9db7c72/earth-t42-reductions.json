@@ -1,0 +1,135 @@
+{
+ "case": "earth-t42",
+ "code": {
+  "git_commit": "9db7c72d5fbea65b9ce3dadecaa354cadd530a13",
+  "git_dirty": false
+ },
+ "config_sha256": "ccc301454af5fbcd624ae73c85f2efd52503f67f76dea92b26f25f71fd1ad8a0",
+ "device": {
+  "cupy": "14.0.1",
+  "name": "Tesla T4",
+  "nvidia_smi": "Tesla T4, 580.82.07, 15360 MiB",
+  "total_memory_gb": 14.56317138671875
+ },
+ "dt": 600.0,
+ "experiment_id": "earth-gray-dry-heated-T21L25-t42",
+ "l_max": 43,
+ "method_reductions_per_step": [
+  {
+   "calls_per_step": 7.0,
+   "first_shape": [
+    8192
+   ],
+   "site": "tropoi/temporal/column_coupling.py:191 .sum"
+  },
+  {
+   "calls_per_step": 6.0,
+   "first_shape": null,
+   "site": "tropoi/temporal/semi_implicit.py:248 .prod"
+  },
+  {
+   "calls_per_step": 6.0,
+   "first_shape": null,
+   "site": "tropoi/temporal/semi_implicit.py:250 .prod"
+  },
+  {
+   "calls_per_step": 6.0,
+   "first_shape": null,
+   "site": "tropoi/temporal/semi_implicit.py:251 .prod"
+  },
+  {
+   "calls_per_step": 6.0,
+   "first_shape": null,
+   "site": "tropoi/temporal/semi_implicit.py:438 .prod"
+  },
+  {
+   "calls_per_step": 6.0,
+   "first_shape": null,
+   "site": "tropoi/temporal/semi_implicit.py:440 .prod"
+  },
+  {
+   "calls_per_step": 6.0,
+   "first_shape": null,
+   "site": "tropoi/temporal/semi_implicit.py:446 .prod"
+  },
+  {
+   "calls_per_step": 6.0,
+   "first_shape": null,
+   "site": "tropoi/temporal/semi_implicit.py:448 .prod"
+  },
+  {
+   "calls_per_step": 2.0,
+   "first_shape": [
+    25,
+    8192
+   ],
+   "site": "tropoi/temporal/tendencies/drag.py:187 .sum"
+  },
+  {
+   "calls_per_step": 1.0,
+   "first_shape": [
+    25,
+    8450
+   ],
+   "site": "tropoi/spatial/sigma_coordinate.py:294 .sum"
+  },
+  {
+   "calls_per_step": 1.0,
+   "first_shape": [
+    25,
+    8450
+   ],
+   "site": "tropoi/spatial/sigma_coordinate.py:299 .cumsum"
+  },
+  {
+   "calls_per_step": 1.0,
+   "first_shape": [
+    25,
+    8450
+   ],
+   "site": "tropoi/spatial/sigma_coordinate.py:472 .cumsum"
+  },
+  {
+   "calls_per_step": 1.0,
+   "first_shape": null,
+   "site": "tropoi/temporal/semi_implicit.py:248 .matmul"
+  },
+  {
+   "calls_per_step": 1.0,
+   "first_shape": null,
+   "site": "tropoi/temporal/semi_implicit.py:250 .matmul"
+  },
+  {
+   "calls_per_step": 1.0,
+   "first_shape": null,
+   "site": "tropoi/temporal/semi_implicit.py:251 .matmul"
+  },
+  {
+   "calls_per_step": 1.0,
+   "first_shape": null,
+   "site": "tropoi/temporal/semi_implicit.py:438 .matmul"
+  },
+  {
+   "calls_per_step": 1.0,
+   "first_shape": null,
+   "site": "tropoi/temporal/semi_implicit.py:440 .matmul"
+  },
+  {
+   "calls_per_step": 1.0,
+   "first_shape": null,
+   "site": "tropoi/temporal/semi_implicit.py:446 .matmul"
+  },
+  {
+   "calls_per_step": 1.0,
+   "first_shape": null,
+   "site": "tropoi/temporal/semi_implicit.py:448 .matmul"
+  }
+ ],
+ "mode": "reductions",
+ "nlat": 64,
+ "nlev": 25,
+ "nlon": 128,
+ "retained": 42,
+ "steps": 36,
+ "steps_per_day": 144
+}

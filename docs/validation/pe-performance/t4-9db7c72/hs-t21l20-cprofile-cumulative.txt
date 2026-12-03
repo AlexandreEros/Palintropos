@@ -1,0 +1,58 @@
+         280645 function calls in 1.693 seconds
+
+   Ordered by: cumulative time
+   List reduced from 147 to 50 due to restriction <50>
+
+   ncalls  tottime  percall  cumtime  percall filename:lineno(function)
+       40    0.000    0.000    1.693    0.042 /content/Palintropos/src/tropoi/temporal/semi_implicit.py:546(step)
+       40    0.009    0.000    1.693    0.042 /content/Palintropos/src/tropoi/temporal/semi_implicit.py:578(_leapfrog)
+       40    0.002    0.000    1.489    0.037 /content/Palintropos/src/tropoi/temporal/tendencies/primitive_equations.py:668(tendency)
+       40    0.045    0.001    1.487    0.037 /content/Palintropos/src/tropoi/temporal/tendencies/primitive_equations.py:710(_tendency_batched)
+      160    0.036    0.000    0.543    0.003 /content/Palintropos/src/tropoi/temporal/tendencies/primitive_equations.py:704(_stack_derivs)
+     3240    0.280    0.000    0.351    0.000 /content/Palintropos/src/tropoi/spatial/operators/spectral_operators.py:139(sin_theta_d_theta_coeffs)
+      120    0.273    0.002    0.286    0.002 /content/Palintropos/src/tropoi/spatial/sigma_coordinate.py:363(vertical_advection)
+       40    0.090    0.002    0.261    0.007 /content/Palintropos/src/tropoi/spatial/operators/spectral_operators.py:354(vector_curl_div_spectral_batch)
+     4840    0.113    0.000    0.120    0.000 /content/Palintropos/src/tropoi/spatial/operators/spectral_operators.py:131(d_lambda_coeffs)
+      400    0.005    0.000    0.103    0.000 /usr/local/lib/python3.13/dist-packages/cupy/_manipulation/join.py:147(stack)
+      280    0.016    0.000    0.101    0.000 /usr/local/lib/python3.13/dist-packages/cupy/linalg/_einsum.py:443(einsum)
+       40    0.065    0.002    0.097    0.002 /content/Palintropos/src/tropoi/spatial/sigma_coordinate.py:456(omega_over_p)
+       40    0.091    0.002    0.094    0.002 /content/Palintropos/src/tropoi/spatial/sigma_coordinate.py:235(hydrostatic_geopotential)
+       40    0.000    0.000    0.094    0.002 /content/Palintropos/src/tropoi/temporal/semi_implicit.py:375(advance)
+       40    0.036    0.001    0.094    0.002 /content/Palintropos/src/tropoi/temporal/semi_implicit.py:415(_advance_centred)
+     1600    0.093    0.000    0.093    0.000 /content/Palintropos/src/tropoi/spatial/operators/spectral_operators.py:373(_adjoint_ext)
+      120    0.079    0.001    0.084    0.001 /content/Palintropos/src/tropoi/spatial/sigma_coordinate.py:283(_thickness_weighted)
+      520    0.001    0.000    0.073    0.000 /usr/local/lib/python3.13/dist-packages/cupy/_manipulation/join.py:39(concatenate)
+     3320    0.026    0.000    0.073    0.000 /usr/local/lib/python3.13/dist-packages/cupy/_creation/basic.py:257(zeros_like)
+       40    0.039    0.001    0.073    0.002 /content/Palintropos/src/tropoi/spatial/sigma_coordinate.py:310(interface_sigma_dot)
+      520    0.071    0.000    0.073    0.000 {built-in method cupy._core._routines_manipulation.concatenate_method}
+    61640    0.041    0.000    0.068    0.000 /usr/local/lib/python3.13/dist-packages/numpy/_core/numeric.py:1975(isscalar)
+       40    0.013    0.000    0.059    0.001 /content/Palintropos/src/tropoi/temporal/semi_implicit.py:235(apply)
+      280    0.004    0.000    0.054    0.000 /usr/local/lib/python3.13/dist-packages/cupy/linalg/_einsum.py:348(reduced_binary_einsum)
+       40    0.003    0.000    0.042    0.001 /content/Palintropos/src/tropoi/temporal/tendencies/held_suarez.py:188(__call__)
+     8000    0.005    0.000    0.041    0.000 /usr/local/lib/python3.13/dist-packages/cupy/_manipulation/dims.py:134(expand_dims)
+     8000    0.018    0.000    0.036    0.000 {built-in method cupy._core._routines_manipulation._expand_dims}
+      280    0.001    0.000    0.034    0.000 /usr/local/lib/python3.13/dist-packages/cupy/_core/_gufuncs.py:611(__call__)
+      280    0.000    0.000    0.033    0.000 /usr/local/lib/python3.13/dist-packages/cupy/linalg/_product.py:17(_try_fastcall_matmul)
+      280    0.031    0.000    0.033    0.000 {built-in method cupy._core._routines_linalg.matmul}
+       40    0.001    0.000    0.032    0.001 /content/Palintropos/src/tropoi/spatial/sigma_coordinate.py:292(column_mass_tendency)
+       40    0.000    0.000    0.031    0.001 /content/Palintropos/src/tropoi/spatial/sigma_coordinate.py:297(_partial_sigma_integral)
+     3360    0.014    0.000    0.028    0.000 /usr/local/lib/python3.13/dist-packages/cupy/_creation/basic.py:37(_new_like_order_and_strides)
+      240    0.002    0.000    0.027    0.000 /usr/local/lib/python3.13/dist-packages/cupy/fft/_fft.py:221(_fft)
+    75920    0.019    0.000    0.027    0.000 {built-in method builtins.isinstance}
+     3400    0.021    0.000    0.021    0.000 {method 'memset_async' of 'cupy.cuda.memory.MemoryPointer' objects}
+       80    0.000    0.000    0.020    0.000 /content/Palintropos/src/tropoi/spatial/grids/latlon_grid.py:299(inv_transform_batch)
+       80    0.002    0.000    0.020    0.000 /content/Palintropos/src/tropoi/spatial/transforms/separable_gauss_sh.py:293(inv_transform_batch)
+      160    0.003    0.000    0.020    0.000 /content/Palintropos/src/tropoi/spatial/transforms/separable_gauss_sh.py:275(transform_batch)
+       40    0.004    0.000    0.019    0.000 /content/Palintropos/src/tropoi/temporal/tendencies/held_suarez.py:130(newtonian_tendency_grid)
+      240    0.005    0.000    0.019    0.000 /usr/local/lib/python3.13/dist-packages/cupy/fft/_fft.py:83(_exec_fft)
+       80    0.000    0.000    0.017    0.000 /usr/local/lib/python3.13/dist-packages/cupy/fft/_fft.py:860(irfft)
+      160    0.001    0.000    0.014    0.000 /usr/local/lib/python3.13/dist-packages/cupy/fft/_fft.py:834(rfft)
+       40    0.002    0.000    0.012    0.000 /content/Palintropos/src/tropoi/temporal/tendencies/held_suarez.py:174(grid_fields)
+       40    0.012    0.000    0.012    0.000 /content/Palintropos/src/tropoi/temporal/tendencies/held_suarez.py:100(equilibrium_temperature)
+       80    0.000    0.000    0.011    0.000 /content/Palintropos/src/tropoi/spatial/grids/latlon_grid.py:295(transform_batch)
+      640    0.011    0.000    0.011    0.000 {method 'astype' of 'cupy._core.core._ndarray_base' objects}
+      320    0.009    0.000    0.009    0.000 {method 'copy' of 'cupy._core.core._ndarray_base' objects}
+      560    0.003    0.000    0.008    0.000 /usr/local/lib/python3.13/dist-packages/cupy/linalg/_einsum.py:280(_flatten_transpose)
+    11360    0.004    0.000    0.008    0.000 <frozen abc>:117(__instancecheck__)
+
+

@@ -1,0 +1,144 @@
+{
+ "allocations": {
+  "dynamics.implicit_solve": {
+   "cuda_mallocs": 0,
+   "pool_allocations_per_step": 48.0,
+   "pool_bytes_per_step": 5188608.0
+  },
+  "dynamics.tendency": {
+   "cuda_mallocs": 0,
+   "pool_allocations_per_step": 1234.0,
+   "pool_bytes_per_step": 64753664.0
+  },
+  "step": {
+   "cuda_mallocs": 0,
+   "pool_allocations_per_step": 30.0,
+   "pool_bytes_per_step": 7101440.0
+  },
+  "term.held_suarez_newtonian": {
+   "cuda_mallocs": 0,
+   "pool_allocations_per_step": 28.0,
+   "pool_bytes_per_step": 7694336.0
+  }
+ },
+ "case": "hs-t21l20",
+ "code": {
+  "git_commit": "9db7c72d5fbea65b9ce3dadecaa354cadd530a13",
+  "git_dirty": false
+ },
+ "config_sha256": "bef6f964be94b6f41ca48b207338a2cc98fc4538d0fb7432f9a6000d75b02fb0",
+ "device": {
+  "cupy": "14.0.1",
+  "name": "Tesla T4",
+  "nvidia_smi": "Tesla T4, 580.82.07, 15360 MiB",
+  "total_memory_gb": 14.56317138671875
+ },
+ "dt": 1200.0,
+ "experiment_id": "hs-profile-l22",
+ "instrumented": [
+  "GaussLatLonSphericalHarmonics.transform",
+  "GaussLatLonSphericalHarmonics.transform_batch",
+  "GaussLatLonSphericalHarmonics.inv_transform",
+  "GaussLatLonSphericalHarmonics.inv_transform_batch",
+  "GaussLatLonSphericalHarmonics.transform",
+  "GaussLatLonSphericalHarmonics.transform_batch",
+  "GaussLatLonSphericalHarmonics.inv_transform",
+  "GaussLatLonSphericalHarmonics.inv_transform_batch",
+  "so.vector_curl_div_spectral_batch"
+ ],
+ "l_max": 22,
+ "labels": {
+  "dynamics.implicit_solve": {
+   "calls_per_step": 1.0,
+   "exclusive_fraction_of_step": 0.04481116992570539,
+   "exclusive_ms_per_step": 2.052628575002302,
+   "inclusive_ms_per_step": 2.052628575002302
+  },
+  "dynamics.tendency": {
+   "calls_per_step": 1.0,
+   "exclusive_fraction_of_step": 0.7146923030480096,
+   "exclusive_ms_per_step": 32.737325224999836,
+   "inclusive_ms_per_step": 41.01121425000542
+  },
+  "step": {
+   "calls_per_step": 1.0,
+   "exclusive_fraction_of_step": 0.032767538279248276,
+   "exclusive_ms_per_step": 1.5009557999931644,
+   "inclusive_ms_per_step": 45.806181325001205
+  },
+  "term.held_suarez_newtonian": {
+   "calls_per_step": 1.0,
+   "exclusive_fraction_of_step": 0.016047187928288516,
+   "exclusive_ms_per_step": 0.7350603999995542,
+   "inclusive_ms_per_step": 1.2413827000003153
+  },
+  "transform.analysis.batch@dynamics.tendency": {
+   "calls_per_step": 1.0,
+   "exclusive_fraction_of_step": 0.009262863389413921,
+   "exclusive_ms_per_step": 0.4242964000042093,
+   "inclusive_ms_per_step": 0.4242964000042093
+  },
+  "transform.analysis.batch@term.held_suarez_newtonian": {
+   "calls_per_step": 1.0,
+   "exclusive_fraction_of_step": 0.0047832594567262824,
+   "exclusive_ms_per_step": 0.21910284999933083,
+   "inclusive_ms_per_step": 0.21910284999933083
+  },
+  "transform.synthesis.batch@dynamics.tendency": {
+   "calls_per_step": 1.0,
+   "exclusive_fraction_of_step": 0.017443515304909472,
+   "exclusive_ms_per_step": 0.7990208250021169,
+   "inclusive_ms_per_step": 0.7990208250021169
+  },
+  "transform.synthesis.batch@term.held_suarez_newtonian": {
+   "calls_per_step": 1.0,
+   "exclusive_fraction_of_step": 0.006270320766613755,
+   "exclusive_ms_per_step": 0.28721945000143023,
+   "inclusive_ms_per_step": 0.28721945000143023
+  },
+  "transform.vector_curl_div@dynamics.tendency": {
+   "calls_per_step": 1.0,
+   "exclusive_fraction_of_step": 0.15392184190108485,
+   "exclusive_ms_per_step": 7.050571799999261,
+   "inclusive_ms_per_step": 7.050571799999261
+  }
+ },
+ "mode": "sync",
+ "nlat": 32,
+ "nlev": 20,
+ "nlon": 64,
+ "retained": 21,
+ "steps": 40,
+ "steps_per_day": 72,
+ "synchronized_seconds_per_step": 0.04580618132500121,
+ "text": "label                                                      calls/step    incl ms    excl ms\ndynamics.tendency                                                1.00      41.01      32.74\ntransform.vector_curl_div@dynamics.tendency                      1.00       7.05       7.05\ndynamics.implicit_solve                                          1.00       2.05       2.05\nstep                                                             1.00      45.81       1.50\ntransform.synthesis.batch@dynamics.tendency                      1.00       0.80       0.80\nterm.held_suarez_newtonian                                       1.00       1.24       0.74\ntransform.analysis.batch@dynamics.tendency                       1.00       0.42       0.42\ntransform.synthesis.batch@term.held_suarez_newtonian             1.00       0.29       0.29\ntransform.analysis.batch@term.held_suarez_newtonian              1.00       0.22       0.22\n\ntransforms by caller (ms per step; calls per step in brackets)\n  dynamics.tendency                      8.3   vector_curl_div 7.1 [1.0]; synthesis.batch 0.8 [1.0]; analysis.batch 0.4 [1.0]\n  term.held_suarez_newtonian             0.5   synthesis.batch 0.3 [1.0]; analysis.batch 0.2 [1.0]\n\nsynchronised step: 45.8 ms",
+ "transforms_by_caller": {
+  "dynamics.tendency": {
+   "analysis.batch": {
+    "calls_per_step": 1.0,
+    "ms_per_step": 0.4242964000042093
+   },
+   "synthesis.batch": {
+    "calls_per_step": 1.0,
+    "ms_per_step": 0.7990208250021169
+   },
+   "total_ms_per_step": 8.273889025005587,
+   "vector_curl_div": {
+    "calls_per_step": 1.0,
+    "ms_per_step": 7.050571799999261
+   }
+  },
+  "term.held_suarez_newtonian": {
+   "analysis.batch": {
+    "calls_per_step": 1.0,
+    "ms_per_step": 0.21910284999933083
+   },
+   "synthesis.batch": {
+    "calls_per_step": 1.0,
+    "ms_per_step": 0.28721945000143023
+   },
+   "total_ms_per_step": 0.5063223000007611
+  }
+ },
+ "wall_seconds": 1.832543285999975
+}

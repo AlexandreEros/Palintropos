@@ -1,0 +1,10 @@
+Range,Style,Total Proj Time (ns),Total Range Time (ns),Range Instances,Proj Avg (ns),Proj Med (ns),Proj Min (ns),Proj Max (ns),Proj StdDev (ns),Total GPU Ops,Avg GPU Ops,Avg Range Lvl,Avg Num Child
+:step,PushPop,3125454428,3130600532,40,78136360.7,72835122.5,57973591,160950304,16735603.4,76280,1907.0,0.0,3.0
+:dynamics.tendency,PushPop,2821893759,2830363020,40,70547344.0,65493088.5,52484839,153049451,15688408.3,71520,1788.0,1.0,3.0
+:transform.vector_curl_div@dynamics.tendency,PushPop,449875526,487415222,40,11246888.2,10248198.5,6945035,22198046,2486774.9,11760,294.0,2.0,0.0
+:transform.synthesis.batch@dynamics.tendency,PushPop,141282769,16559614,40,3532069.2,3702112.5,2760824,3706177,359519.9,280,7.0,2.0,0.0
+:dynamics.implicit_solve,PushPop,129071154,133536110,40,3226778.9,2871094.5,2275877,10923875,1326660.2,2040,51.0,1.0,0.0
+:term.held_suarez_newtonian,PushPop,77660802,72399307,40,1941520.1,1804065.5,1460474,5888391,655491.1,1400,35.0,1.0,2.0
+:transform.analysis.batch@dynamics.tendency,PushPop,41182865,9821283,40,1029571.6,1073428.5,788908,1116259,106305.5,160,4.0,2.0,0.0
+:transform.synthesis.batch@term.held_suarez_newtonian,PushPop,22678101,19459568,40,566952.5,458116.5,362007,4505899,639754.8,280,7.0,2.0,0.0
+:transform.analysis.batch@term.held_suarez_newtonian,PushPop,12074697,7687954,40,301867.4,316056.0,229402,316888,31048.8,160,4.0,2.0,0.0

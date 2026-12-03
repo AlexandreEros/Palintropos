@@ -1,0 +1,162 @@
+{
+ "hs-t42l20": {
+  "tendency._stack_derivs": {
+   "kernels_per_step": 408.0,
+   "gpu_ms_per_step": 1.4331386000000002
+  },
+  "sigma.vertical_advection": {
+   "kernels_per_step": 345.0,
+   "gpu_ms_per_step": 1.233523025
+  },
+  "transform.vector_curl_div@dynamics.tendency": {
+   "kernels_per_step": 252.0,
+   "gpu_ms_per_step": 1.593296675
+  },
+  "sigma.omega_over_p": {
+   "kernels_per_step": 102.0,
+   "gpu_ms_per_step": 1.6262709
+  },
+  "sigma.hydrostatic_geopotential": {
+   "kernels_per_step": 81.0,
+   "gpu_ms_per_step": 0.268257075
+  },
+  "dynamics.tendency": {
+   "kernels_per_step": 80.0,
+   "gpu_ms_per_step": 1.2172185
+  },
+  "sigma.interface_sigma_dot": {
+   "kernels_per_step": 64.0,
+   "gpu_ms_per_step": 1.48445285
+  },
+  "dynamics.implicit_solve": {
+   "kernels_per_step": 47.0,
+   "gpu_ms_per_step": 0.872699875
+  },
+  "step": {
+   "kernels_per_step": 29.0,
+   "gpu_ms_per_step": 0.643486875
+  },
+  "sigma.column_mass_tendency": {
+   "kernels_per_step": 23.0,
+   "gpu_ms_per_step": 0.099230725
+  },
+  "term.held_suarez_newtonian": {
+   "kernels_per_step": 21.0,
+   "gpu_ms_per_step": 0.655730125
+  },
+  "tendency._inv_laplacian": {
+   "kernels_per_step": 6.0,
+   "gpu_ms_per_step": 0.064825875
+  },
+  "transform.synthesis.batch@dynamics.tendency": {
+   "kernels_per_step": 6.0,
+   "gpu_ms_per_step": 3.3369724
+  },
+  "transform.synthesis.batch@term.held_suarez_newtonian": {
+   "kernels_per_step": 6.0,
+   "gpu_ms_per_step": 0.33468077500000004
+  },
+  "transform.analysis.batch@dynamics.tendency": {
+   "kernels_per_step": 4.0,
+   "gpu_ms_per_step": 0.9828134749999999
+  },
+  "transform.analysis.batch@term.held_suarez_newtonian": {
+   "kernels_per_step": 4.0,
+   "gpu_ms_per_step": 0.286842425
+  }
+ },
+ "earth-t21": {
+  "tendency._stack_derivs": {
+   "kernels_per_step": 1012.0,
+   "gpu_ms_per_step": 3.6689404166666666
+  },
+  "sigma.vertical_advection": {
+   "kernels_per_step": 435.0,
+   "gpu_ms_per_step": 1.39879325
+  },
+  "transform.vector_curl_div@dynamics.tendency": {
+   "kernels_per_step": 310.0,
+   "gpu_ms_per_step": 1.58056325
+  },
+  "sigma.omega_over_p": {
+   "kernels_per_step": 127.0,
+   "gpu_ms_per_step": 0.7879348888888889
+  },
+  "sigma.hydrostatic_geopotential": {
+   "kernels_per_step": 101.0,
+   "gpu_ms_per_step": 0.3454408611111111
+  },
+  "physics.convection": {
+   "kernels_per_step": 98.0,
+   "gpu_ms_per_step": 2.151057222222222
+  },
+  "dynamics.tendency": {
+   "kernels_per_step": 80.0,
+   "gpu_ms_per_step": 0.5848403888888889
+  },
+  "sigma.interface_sigma_dot": {
+   "kernels_per_step": 79.0,
+   "gpu_ms_per_step": 0.6434557222222222
+  },
+  "physics.radiation_and_boundary": {
+   "kernels_per_step": 67.0,
+   "gpu_ms_per_step": 0.29235197222222226
+  },
+  "term.column_physics_coupling": {
+   "kernels_per_step": 60.0,
+   "gpu_ms_per_step": 0.2851226666666667
+  },
+  "dynamics.implicit_solve": {
+   "kernels_per_step": 47.0,
+   "gpu_ms_per_step": 0.5839995
+  },
+  "term.momentum_sink_heating": {
+   "kernels_per_step": 38.0,
+   "gpu_ms_per_step": 0.2755106944444444
+  },
+  "physics.radiation.fluxes": {
+   "kernels_per_step": 37.0,
+   "gpu_ms_per_step": 2.3785180833333337
+  },
+  "step": {
+   "kernels_per_step": 30.0,
+   "gpu_ms_per_step": 0.41896394444444446
+  },
+  "sigma.column_mass_tendency": {
+   "kernels_per_step": 28.0,
+   "gpu_ms_per_step": 0.09149002777777777
+  },
+  "transform.synthesis.scalar@term.column_physics_coupling": {
+   "kernels_per_step": 25.0,
+   "gpu_ms_per_step": 0.18667916666666665
+  },
+  "tendency._inv_laplacian": {
+   "kernels_per_step": 16.0,
+   "gpu_ms_per_step": 0.10815027777777778
+  },
+  "transform.synthesis.batch@dynamics.tendency": {
+   "kernels_per_step": 5.0,
+   "gpu_ms_per_step": 1.115758138888889
+  },
+  "transform.synthesis.batch@term.momentum_sink_heating": {
+   "kernels_per_step": 5.0,
+   "gpu_ms_per_step": 0.5505395555555554
+  },
+  "transform.synthesis.batch@term.column_physics_coupling": {
+   "kernels_per_step": 5.0,
+   "gpu_ms_per_step": 0.07953772222222222
+  },
+  "transform.analysis.batch@dynamics.tendency": {
+   "kernels_per_step": 3.0,
+   "gpu_ms_per_step": 0.5007433611111112
+  },
+  "transform.analysis.batch@term.momentum_sink_heating": {
+   "kernels_per_step": 3.0,
+   "gpu_ms_per_step": 0.07077272222222222
+  },
+  "transform.analysis.batch@term.column_physics_coupling": {
+   "kernels_per_step": 3.0,
+   "gpu_ms_per_step": 0.07071780555555557
+  }
+ }
+}
