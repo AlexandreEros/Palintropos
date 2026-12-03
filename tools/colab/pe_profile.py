@@ -113,7 +113,7 @@ def radiation_flag(run):
 
 
 # -------------------------------------------------------------- throughput
-def throughput(run, kind, steps) -> dict:
+def throughput(run, kind, steps, fresh=None) -> dict:
     import cupy as cp
     st = run.stepper
     for _ in range(6):
@@ -146,14 +146,15 @@ def throughput(run, kind, steps) -> dict:
         n = [t for t, f in zip(per_step, with_rad) if not f]
         out["synced_radiation_steps"] = {"count": len(r), "mean_seconds": sum(r) / len(r)}
         out["synced_other_steps"] = {"count": len(n), "mean_seconds": sum(n) / max(len(n), 1)}
-    # production loop: whole days through the runner (samples, checkpoints)
-    spd = run.cfg.steps_per_day
-    day0 = -(-run.step // spd)
-    run.run(until_day=day0)                       # align to a day boundary
+    # production loop: whole days through the runner (samples, checkpoints),
+    # on a fresh run whose first day (through run.run) is the warm-up
+    prod = fresh()
+    spd = prod.cfg.steps_per_day
+    prod.run(until_day=1)
     sync()
     days = 1 if spd >= 60 else 2
     t = time.perf_counter()
-    run.run(until_day=day0 + days)
+    prod.run(until_day=1 + days)
     sync()
     out["production_loop"] = {"days": days, "steps": days * spd,
                               "seconds_per_step": (time.perf_counter() - t) / (days * spd)}
@@ -369,7 +370,10 @@ def main(argv=None):
     run, kind = build(case, out / "scratch" / f"{case}-{mode}-{int(time.time())}")
     steps = int(os.environ.get("PE_PROFILE_STEPS", STEPS[kind]))   # override: smoke tests
     doc = {"mode": mode, **describe(run, case), "steps": steps}
-    doc.update(MODES[mode](run, kind, steps))
+    extra = {}
+    if mode == "throughput":
+        extra["fresh"] = lambda: build(case, out / "scratch" / f"{case}-production-{int(time.time())}")[0]
+    doc.update(MODES[mode](run, kind, steps, **extra))
     (out / f"{case}-{mode}.json").write_text(json.dumps(doc, indent=1, sort_keys=True))
     if "text" in doc:
         (out / f"{case}-{mode}.txt").write_text(doc["text"] + "\n")
