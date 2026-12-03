@@ -34,6 +34,7 @@ rulings, each with a dated note pointing here.
 | P3 launches (substrate runner 40 > 20) | outstanding, as ruled on 27 November | audit §16 |
 | R3 (removing the Python radiative transfer `_reference`) | not started, unscheduled | `radiation-native/README.md` |
 | Audit finding 7 (run helpers in `held_suarez/experiment.py`) | open | audit §16 |
+| Jupiter equilibration, the M-I reproduction, extended gray-radiation validation | excluded from this work by the owner; their status was not re-examined here | their own records |
 
 ## Method
 
@@ -88,8 +89,9 @@ git with the raw output archives.
 - The HS T42 production run 001 took 253 ms per step in September 2026, so
   the dynamical core is now 6.5 times faster. The causes of that change
   are not attributed here.
-- The runner's own work (daily samples, checkpoints) adds 1-6% to bare
-  stepping.
+- The runner's own work (daily samples, checkpoints) adds 2-5% to bare
+  stepping in Held–Suarez. For Earth, the difference between the production
+  loop and bare stepping is within the run-to-run noise.
 - THAI radiation steps take 378 ms and the others 238 ms (synchronized per
   step; radiation every third step, so about 47 ms per step on average).
 - Colab's repeats vary by up to 30% in single runs (Earth). Each case is
@@ -130,7 +132,7 @@ the synchronized step):
 | Weak-form vector curl and divergence | 7.2 | 9.5 | 10.2 | 29.8 (twice) | 252; 310 |
 | Synthesis and analysis transforms (cuFFT + Legendre kernels; the boundary layer's scalar transforms are listed below) | 4.4 | 20.0 | 3.9 | ≈3.6 | 20 |
 | Implicit solve | 2.1 | 2.6 | 2.4 | 2.3 | 47 |
-| Radiative transfer (native) | — | — | 2.9 | 46.0 per call, 1 in 3 steps | 37 |
+| Radiative transfer (native) | — | — | 2.9 | 46.0 (14%; one call of about 140 ms every third step) | 37 |
 | Boundary layer: 162 scalar syntheses, 42 scalar analyses | — | — | — | 41.7 + 6.2 | |
 | Boundary layer: implicit column solves (Stage H's subject) | — | — | — | 39.5 | |
 | Boundary layer: its own elementwise work, `_inv_laplacian` (86 calls) | — | — | — | 43.0, 7.2 | |
@@ -160,20 +162,28 @@ about 25 µs of host time per removed launch, and are to be measured.
 | 6 | Grid-point elementwise stage of the tendency (`u`, `v`, advection products) | 2.5 ms own plus about 80 launches | ~2-3 ms | low, folded into 2 later | `temporal` | yes | low |
 
 Not candidates now: the radiative transfer (migrated; 2.9 ms per Earth
-step), the implicit solve (2 ms), the substrate (migrated), the runner's
+step, and 14% of the THAI step, where R2 measured the call kernel-bound), the implicit solve (2 ms), the substrate (migrated), the runner's
 orchestration (1-6%), and Stage H (deferred).
 
 **Order-of-operations findings that decide verification cost.** The
 column operators' sums along the level axis are CuPy reductions with fixed,
-reproducible orders, measured bitwise on CuPy 13.4.1 (MX110) and 14.0.1
-(T4) for 20, 25 and 40 levels and 2,048 to 33,280 columns:
+reproducible orders. They were measured bitwise on CuPy 13.4.1 (MX110) and
+14.0.1 (T4), three random draws each, at every production shape: 20 levels ×
+2,278, 8,450 and 33,670 columns (HS T21, T42, T85), 25 × 2,278 and 8,450
+(Earth), 40 × 2,278 (THAI). The tool is `tools/colab/level_sum_orders.py`;
+the output is in `level-sum-orders.txt`.
 - `x.sum(axis=0)`: 16 lanes, lane `t` summing levels `t, t+16, ...` from
   zero, then a halving tree over the 16 lanes;
 - `x.cumsum(axis=0)`: a Brent–Kung inclusive scan over the levels padded
   to the next power of two.
 
-So candidate 2 can be gated bitwise, as the radiation was, with no new
-tolerance.
+The scan order also holds at every small shape tried (1-40 levels, 1-33
+columns). The sum order does not at 40 levels with 31 or fewer columns, where
+CuPy uses another lane count; no production grid has so few columns. The
+canonical order is therefore defined in `numerics` on its own terms, as the
+radiation's summation was. It equals CuPy at the production shapes, and the
+guard test checks those shapes only. So candidate 2 can be gated bitwise, as
+the radiation was, with no new tolerance.
 
 ## Proposal for approval
 
@@ -227,8 +237,8 @@ independent of candidate 2: either can land without the other.
   existing SBP and energy-exchange tests.
 - **Ordered sums:**
   - unit tests of the two orders against CuPy;
-  - a guard test that fails if CuPy's order changes, instead of silently
-    diverging.
+  - a guard test, at the production shapes, that fails if CuPy's order
+    changes, instead of silently diverging.
 - **CPU library:** bitwise against the CUDA build (only `+ - * /`, so
   expected); against the NumPy Python functions, characterized, not gated.
   NumPy's level sums use another order.
@@ -248,9 +258,16 @@ as well. Below that, GPU time (about 12 ms) dominates. For Earth T21, about
 **Decisions requested:**
 1. Approve candidate 2 with the scope and equivalence requirements above.
 2. Approve candidate 1 as an independent small change (bitwise).
-3. Include the optional CPU library in candidate 2 (recommended: it is
+3. Make the two measured level-axis orders (16-lane strided sum with a
+   halving tree; Brent–Kung inclusive scan) the canonical `numerics`
+   definitions, as decision C did for the radiation's blocked pairwise sum.
+4. Include the optional CPU library in candidate 2 (recommended: it is
    what lets CI test the arithmetic, and it serves portability), or
    defer it.
+5. If it is included, accept that it is gated bitwise against the CUDA
+   build and only characterized against the NumPy Python functions, whose
+   level sums use another order. This is the same class of ruling as
+   decision A for the radiation.
 
 ## Files
 
@@ -258,4 +275,5 @@ as well. Below that, GPU time (about 12 ms) dominates. For Earth T21, about
 | --- | --- |
 | `t4-dc77c5c-throughput/` | `<case>-throughput.json`: bare repeats, per-step times, production loop, memory pool |
 | `t4-9db7c72/` | `<case>-sync.{txt,json}` (components, allocations), `<case>-cprofile-*.txt`, `<case>-reductions.json`, `stats-<case>_*.csv` (Nsight Systems: API calls, kernels, copies, NVTX projection), `ncu-hs-t42l20.csv` (Nsight Compute, one step), environment files |
+| `level-sum-orders.txt` | CuPy's level-axis sum and scan orders at production and edge shapes, CuPy 13.4.1 (MX110) and 14.0.1 (T4) |
 | `t4-d268f2e-fine/` | `<case>-sync.{txt,json}` with labels inside the tendency; `kernels-by-range.json` (kernels and GPU time per innermost range, HS T42 and Earth T21) |

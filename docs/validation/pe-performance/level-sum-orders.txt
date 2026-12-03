@@ -1,0 +1,4 @@
+MX110 (WSL), CuPy 13.4.1:
+13.4.1 production shapes: [(20, 2278), (20, 8450), (20, 33670), (25, 2278), (25, 8450), (40, 2278)] small shapes: 45 x3 repeats; failures: [(40, 1, False, True), (40, 8, False, True), (40, 31, False, True)]
+Tesla T4 (Colab), CuPy 14.0.1:
+14.0.1 production shapes: [(20, 2278), (20, 8450), (20, 33670), (25, 2278), (25, 8450), (40, 2278)] small shapes: 45 x3 repeats; failures: [(40, 1, False, True), (40, 8, False, True), (40, 31, False, True)]
