@@ -46,6 +46,7 @@ jobs:
       - name: Check the native CPU libraries
         run: |
           python -c "from tropoi.numerics.native.library import host_library as h; l = h(); print(l.origin, l.flags, l.digest)"
+          python -c "from tropoi.physics.radiation.native import host_library as h; l = h(); print(l.origin, l.flags, l.digest)"
           python -c "from tropoi.temporal.substrate_native import host_library as h; l = h(); print(l.origin, l.flags, l.digest)"
 
       - name: Run the CPU test suite
