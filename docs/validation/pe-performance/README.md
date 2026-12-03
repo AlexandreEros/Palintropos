@@ -281,7 +281,8 @@ as well. Below that, GPU time (about 12 ms) dominates. For Earth T21, about
 5. **CPU/CUDA agreement is required bitwise;** differences from NumPy are
    characterized, not gated.
 
-**Binding implementation requirements (candidate 2):**
+**Binding implementation requirements** (stated for the column operators; the first
+and the last two bind every change, candidate 1 included):
 - Preserve the exact operation order and the structural boundary
   conditions of the existing Python operators.
 - Preserve the special top-level omega/p treatment and the hydrostatic
@@ -314,7 +315,7 @@ work.
 
 | Item | State |
 | --- | --- |
-| Candidate 1: batch `_stack_derivs` over levels; bitwise tests; trajectories; T4 before/after | in progress on its own branch and pull request |
+| Candidate 1: batch `_stack_derivs` over levels; bitwise tests; trajectories; T4 before/after | not merged; implemented on its own branch and pull request (linked when opened) |
 | Candidate 2: `pt/numerics/level_sums.h`, `pt/spatial/sigma_column.h`, NVRTC driver, CPU library, integration, every equivalence requirement above, T4 before/after | not started |
 
 ## Files
