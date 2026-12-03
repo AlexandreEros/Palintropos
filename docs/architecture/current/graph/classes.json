@@ -1149,10 +1149,121 @@
         {
           "kind": "method",
           "name": "_tau"
+        },
+        {
+          "kind": "method",
+          "name": "refuse_outside"
         }
       ],
       "module": "tropoi.physics.radiation.kdist",
       "qualname": "_CorrelatedK"
+    },
+    {
+      "decorators": [],
+      "external_bases": [],
+      "id": "tropoi.physics.radiation.native.NativeTransfer",
+      "members": [
+        {
+          "kind": "method",
+          "name": "__init__"
+        },
+        {
+          "kind": "method",
+          "name": "_check_tables"
+        },
+        {
+          "kind": "method",
+          "name": "_on"
+        },
+        {
+          "kind": "method",
+          "name": "_optics"
+        },
+        {
+          "kind": "method",
+          "name": "fluxes"
+        }
+      ],
+      "module": "tropoi.physics.radiation.native",
+      "qualname": "NativeTransfer"
+    },
+    {
+      "decorators": [],
+      "external_bases": [],
+      "id": "tropoi.physics.radiation.native._Cuda",
+      "members": [
+        {
+          "kind": "method",
+          "name": "__init__"
+        },
+        {
+          "kind": "method",
+          "name": "_arguments"
+        },
+        {
+          "kind": "method",
+          "name": "_counts"
+        },
+        {
+          "kind": "method",
+          "name": "_prep"
+        },
+        {
+          "kind": "method",
+          "name": "_run"
+        },
+        {
+          "kind": "method",
+          "name": "check_tables"
+        },
+        {
+          "kind": "method",
+          "name": "stellar"
+        },
+        {
+          "kind": "method",
+          "name": "thermal"
+        }
+      ],
+      "module": "tropoi.physics.radiation.native",
+      "qualname": "_Cuda"
+    },
+    {
+      "decorators": [],
+      "external_bases": [],
+      "id": "tropoi.physics.radiation.native._Host",
+      "members": [
+        {
+          "kind": "method",
+          "name": "__init__"
+        },
+        {
+          "kind": "method",
+          "name": "_common"
+        },
+        {
+          "kind": "method",
+          "name": "_p"
+        },
+        {
+          "kind": "method",
+          "name": "_status"
+        },
+        {
+          "kind": "method",
+          "name": "check_tables"
+        },
+        {
+          "kind": "method",
+          "name": "stellar"
+        },
+        {
+          "kind": "method",
+          "name": "thermal"
+        }
+      ],
+      "module": "tropoi.physics.radiation.native",
+      "qualname": "_Host"
     },
     {
       "decorators": [
@@ -1215,11 +1326,7 @@
         },
         {
           "kind": "method",
-          "name": "_stellar"
-        },
-        {
-          "kind": "method",
-          "name": "_thermal"
+          "name": "describe"
         },
         {
           "kind": "method",

@@ -175,3 +175,7 @@ roots = [
   "tropoi.run.airless.experiment.load_tier2",
 ]
 doc = "docs/architecture/subsystems/airless.md"
+
+[[excluded]]
+function = "tropoi.physics.radiation._reference.reference_fluxes"
+reason = "the Python radiative transfer kept as the migration reference of the native implementation (radiation stage R2); called only by its gate tests and tools, removed in stage R3"

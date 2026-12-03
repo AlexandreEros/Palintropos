@@ -9,6 +9,7 @@ Index: [all packages](../index.md) · parent [`tropoi.physics`](tropoi.physics.m
 | Module | Category | Classes | Public functions |
 |---|---|---|---|
 | `tropoi.physics.native` | empty | – | – |
+| `tropoi.physics.native.library` | code | – | – |
 
 ## Imports
 
@@ -20,8 +21,15 @@ This package's modules and the import edges between them; every other package is
 flowchart LR
     subgraph g_tropoi_ophysics_onative["physics.native"]
         n_tropoi_ophysics_onative["physics.native"]
+        n_tropoi_ophysics_onative_olibrary["physics.native.library"]
     end
+    p_tropoi_onumerics_onative["package numerics.native"]
+    p_tropoi_ophysics_oradiation["package physics.radiation"]
+    p_tropoi_ophysics_oradiation -->|1| n_tropoi_ophysics_onative_olibrary
+    n_tropoi_ophysics_onative_olibrary -->|1| p_tropoi_onumerics_onative
     classDef other fill:none,stroke-dasharray:3 3
+    class p_tropoi_onumerics_onative other
+    class p_tropoi_ophysics_oradiation other
 ```
 
 ## Classes

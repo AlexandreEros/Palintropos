@@ -59,7 +59,7 @@ include = ["tropoi*"]
 # package. The digest of each driver's include closure identifies its build
 # (numerics/native/build.py).
 "tropoi.numerics.native" = ["pt/*.h", "pt/numerics/*.h", "drivers/*.cpp"]
-"tropoi.physics.native" = ["pt/physics/*.h"]
+"tropoi.physics.native" = ["pt/physics/*.h", "pt/physics/radiation/*.h", "drivers/*.h", "drivers/*.cu", "drivers/*.cpp"]
 "tropoi.temporal.native" = ["pt/temporal/*.h", "drivers/*.h", "drivers/*.cu", "drivers/*.cpp"]
 
 [tool.deptry]

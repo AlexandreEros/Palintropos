@@ -37,3 +37,25 @@ documents the experiment settings and interpretation.
   and the adjacent-layer vorticity and divergence correlations (issue #47).
 
 See [docs/radiation/OPACITY.md](../../docs/radiation/OPACITY.md).
+
+## Native radiative transfer (gates and benchmarks)
+
+[native/](native) verifies the native implementation
+(`tropoi.physics.radiation.native`) against its Python migration reference
+(`tropoi.physics.radiation._reference`) and measures it. The evidence is in
+[docs/validation/radiation-native](../../docs/validation/radiation-native/README.md).
+
+- [native/capture_inputs.py](native/capture_inputs.py) records the exact
+  arguments of `Radiation.fluxes` from an archived or stepped state.
+- [native/gate.py](native/gate.py) compares a capture bit for bit on the
+  GPU, per spectral point and in every output.
+- [native/coverage.py](native/coverage.py) drives the branches the captures
+  do not reach: every closure, source, boundary and bounds policy, analytic
+  stellar providers and mass-fraction profiles. With `--backend numpy` it
+  characterizes the CPU build against the NumPy reference and CUDA.
+- [native/cuda_pytest_plugin.py](native/cuda_pytest_plugin.py) runs the
+  independent radiation tests through the CUDA build.
+- [native/bench.py](native/bench.py) times a call, the compile and a complete
+  model step (end states compared bit for bit), and counts launches under
+  Nsight Systems. [native/colab_t4.sh](native/colab_t4.sh) runs everything on
+  a Colab T4, and [native/summarize.py](native/summarize.py) tabulates it.

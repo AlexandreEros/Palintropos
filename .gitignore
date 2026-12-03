@@ -55,5 +55,7 @@ opacity_cache/
 # In-place builds of the native CPU libraries (python setup.py build_ext --inplace)
 src/tropoi/numerics/_native*.so
 src/tropoi/numerics/_native*.pyd
+src/tropoi/physics/_radiation_native*.so
+src/tropoi/physics/_radiation_native*.pyd
 src/tropoi/temporal/_substrate_native*.so
 src/tropoi/temporal/_substrate_native*.pyd

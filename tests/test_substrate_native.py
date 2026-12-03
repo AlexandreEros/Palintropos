@@ -171,15 +171,17 @@ def test_an_older_library_is_refused_before_its_newer_exports_are_resolved(monke
 
 
 def test_native_include_direction_follows_the_layers():
-    """numerics headers include only numerics; physics headers include
-    numerics and physics; nothing includes upward."""
-    allowed = {"numerics": ("pt/portable.h", "thomas.h", "../portable.h"),
-               "physics": ("pt/portable.h", "materials.h")}
-    for layer, ok in allowed.items():
+    """A native source includes only its own layer and the layers below it
+    (numerics < physics < temporal); numerics knows no physics."""
+    layers = ("numerics", "physics", "temporal")
+    for rank, layer in enumerate(layers):
         root = build.TROPOI / layer / "native"
-        for h in root.rglob("*.h"):
-            for inc in re.findall(r'#include\s+"([^"]+)"', h.read_text()):
-                assert inc in ok, (h, inc)
+        for src in [p for p in root.rglob("*") if p.suffix in (".h", ".cu", ".cpp")]:
+            for inc in re.findall(r'#include\s+"([^"]+)"', src.read_text()):
+                target = next(r / inc for r in (src.parent, *build.INCLUDE_DIRS)
+                              if (r / inc).is_file()).resolve()
+                owner = target.relative_to(build.TROPOI).parts[0]
+                assert layers.index(owner) <= rank, (src, inc)
     # the temporal composition includes physics only through its template parameter
     be = (build.TROPOI / "temporal" / "native" / "pt" / "temporal" /
           "backward_euler.h").read_text()

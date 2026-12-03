@@ -81,6 +81,27 @@
       "kind": "imports",
       "module_edges": 1,
       "runtime_module_edges": 1,
+      "source": "tropoi.physics.native",
+      "target": "tropoi.numerics.native"
+    },
+    {
+      "kind": "imports",
+      "module_edges": 1,
+      "runtime_module_edges": 1,
+      "source": "tropoi.physics.radiation",
+      "target": "tropoi.numerics.native"
+    },
+    {
+      "kind": "imports",
+      "module_edges": 1,
+      "runtime_module_edges": 1,
+      "source": "tropoi.physics.radiation",
+      "target": "tropoi.physics.native"
+    },
+    {
+      "kind": "imports",
+      "module_edges": 1,
+      "runtime_module_edges": 1,
       "source": "tropoi.representation.archive",
       "target": "tropoi.representation"
     },
@@ -838,9 +859,14 @@
       "modules": 19
     },
     {
+      "id": "tropoi.physics.native",
+      "internal_edges": 0,
+      "modules": 1
+    },
+    {
       "id": "tropoi.physics.radiation",
-      "internal_edges": 4,
-      "modules": 5
+      "internal_edges": 8,
+      "modules": 7
     },
     {
       "id": "tropoi.representation",

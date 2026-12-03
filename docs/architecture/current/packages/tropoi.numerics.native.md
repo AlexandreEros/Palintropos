@@ -25,12 +25,18 @@ flowchart LR
         n_tropoi_onumerics_onative_obuild["numerics.native.build"]
         n_tropoi_onumerics_onative_olibrary["numerics.native.library"]
     end
+    p_tropoi_ophysics_onative["package physics.native"]
+    p_tropoi_ophysics_oradiation["package physics.radiation"]
     p_tropoi_otemporal["package temporal"]
     p_tropoi_otemporal_onative["package temporal.native"]
     n_tropoi_onumerics_onative_olibrary --> n_tropoi_onumerics_onative_obuild
+    p_tropoi_ophysics_onative -->|1| n_tropoi_onumerics_onative_obuild
+    p_tropoi_ophysics_oradiation -->|1| n_tropoi_onumerics_onative_obuild
     p_tropoi_otemporal -->|1| n_tropoi_onumerics_onative_obuild
     p_tropoi_otemporal_onative -->|1| n_tropoi_onumerics_onative_obuild
     classDef other fill:none,stroke-dasharray:3 3
+    class p_tropoi_ophysics_onative other
+    class p_tropoi_ophysics_oradiation other
     class p_tropoi_otemporal other
     class p_tropoi_otemporal_onative other
 ```

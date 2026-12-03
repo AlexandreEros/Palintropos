@@ -24,7 +24,7 @@ HERE = pathlib.Path(__file__).resolve().parent
 # from the source tree before tropoi is installed.
 sys.path.insert(0, str(HERE / "src"))
 LIBRARIES = [importlib.import_module(f"tropoi.{layer}.native.library").LIBRARY
-             for layer in ("numerics", "temporal")]
+             for layer in ("numerics", "physics", "temporal")]
 HOST_FLAGS = importlib.import_module("tropoi.numerics.native.build").HOST_FLAGS
 del sys.path[0]
 
