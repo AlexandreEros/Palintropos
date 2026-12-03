@@ -162,6 +162,22 @@ Zig):
 - R1: 2,098 passed, 0 failed.
 - R2: 2,104 passed, 0 failed.
 
+**GPU regression suite** (`pytest -m "not slow"`, Tesla T4, in-place
+builds; `t4-gpu-regression-084d8bd/`):
+
+| | Passed | Failed | Skipped |
+| --- | --- | --- | --- |
+| `main` (b7668e0) | 2,415 | 10 | 174 |
+| R2 (084d8bd) | 2,456 | 10 | 174 |
+
+The 10 failures are the same tests on both, so none is new:
+- 5 example and CLI tests that start `tropoi` in a subprocess without an
+  installed package;
+- 4 `test_monin_obukhov` tests;
+- `test_public_views_cannot_regain_write_access[False]`.
+
+R2's 41 additional passes are its new tests.
+
 ## CPU arithmetic (decision A): characterization, not a gate
 
 The CPU build follows the canonical summation order, so it is not required to
