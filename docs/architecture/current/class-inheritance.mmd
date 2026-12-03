@@ -2,6 +2,9 @@
 %% Classes that take part in an inheritance edge between analysed classes, with the functions defined in each class body.
 classDiagram
     direction LR
+    class c_tropoi_onumerics_onative_obuild_oNativeLibraryError["NativeLibraryError (numerics.native.build)"]
+    c_tropoi_onumerics_onative_obuild_oNativeLibraryError : external base RuntimeError
+    class c_tropoi_onumerics_onative_obuild_oNativeLibraryUnavailable["NativeLibraryUnavailable (numerics.native.build)"]
     class c_tropoi_ophysics_oradiation_okdist_oCorrelatedKLongwave["CorrelatedKLongwave (physics.radiation.kdist)"]
     c_tropoi_ophysics_oradiation_okdist_oCorrelatedKLongwave : +#95;#95;init#95;#95;()
     c_tropoi_ophysics_oradiation_okdist_oCorrelatedKLongwave : +optical#95;properties()
@@ -105,6 +108,7 @@ classDiagram
     c_tropoi_ospatial_oterrain_oelevation__import_oElevationImportError : external base ValueError
     class c_tropoi_ospatial_oterrain_oheight__function_oHeightExpressionError["HeightExpressionError (spatial.terrain.height#95;function)"]
     class c_tropoi_ospatial_oterrain_oheight__function_oHeightFunctionError["HeightFunctionError (spatial.terrain.height#95;function)"]
+    c_tropoi_onumerics_onative_obuild_oNativeLibraryError <|-- c_tropoi_onumerics_onative_obuild_oNativeLibraryUnavailable
     c_tropoi_ophysics_oradiation_okdist_o__CorrelatedK <|-- c_tropoi_ophysics_oradiation_okdist_oCorrelatedKLongwave
     c_tropoi_ophysics_oradiation_okdist_o__CorrelatedK <|-- c_tropoi_ophysics_oradiation_okdist_oCorrelatedKShortwave
     c_tropoi_orepresentation_oarchive_ocapsule_oCapsuleError <|-- c_tropoi_orepresentation_oarchive_ocapsule_oCapsuleLayoutError

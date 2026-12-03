@@ -541,6 +541,13 @@
     },
     {
       "kind": "imports",
+      "module_edges": 1,
+      "runtime_module_edges": 1,
+      "source": "tropoi.run.radiative",
+      "target": "tropoi.numerics.native"
+    },
+    {
+      "kind": "imports",
       "module_edges": 7,
       "runtime_module_edges": 7,
       "source": "tropoi.run.radiative",

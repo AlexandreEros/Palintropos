@@ -66,6 +66,15 @@
     {
       "direction": "down",
       "kind": "imports",
+      "module_edges": 1,
+      "package_edges": 1,
+      "source": "run",
+      "target": "numerics",
+      "type_checking_only_package_edges": 0
+    },
+    {
+      "direction": "down",
+      "kind": "imports",
       "module_edges": 15,
       "package_edges": 3,
       "source": "run",

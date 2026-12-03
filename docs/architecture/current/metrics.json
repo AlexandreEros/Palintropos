@@ -3,11 +3,11 @@
     "call_edges": 2843,
     "call_sites_omitted_by_cap": 47,
     "call_sites_recorded": 3728,
-    "import_edges": 560,
+    "import_edges": 561,
     "import_sites_omitted_by_cap": 0,
-    "import_sites_recorded": 632,
+    "import_sites_recorded": 633,
     "max_sites_per_edge": 8,
-    "nodes": 2587,
+    "nodes": 2588,
     "proposal": {
       "call_edges_by_direction": {
         "downward": 466,
@@ -22,7 +22,7 @@
         ]
       ],
       "crossing_call_edges": 499,
-      "crossing_import_edges": 315,
+      "crossing_import_edges": 316,
       "exceptions_used": [
         11,
         6,
@@ -37,7 +37,7 @@
       "import_edges_by_direction": {
         "downward": 288,
         "lateral": 4,
-        "undeclared": 4,
+        "undeclared": 5,
         "upward": 3
       },
       "import_group_cycles": [
@@ -70,7 +70,7 @@
         "run": 152,
         "setup": 292,
         "spectral": 269,
-        "unassigned": 20,
+        "unassigned": 21,
         "world": 161
       },
       "path": "docs/architecture/proposed-packages.json",
@@ -168,14 +168,14 @@
         "sha256": "1dcfeb9400fd06152e45cd607c8648f54d8fa8f41c02b0fcd8ee9310a03c28a4"
       }
     ],
-    "source_lines_embedded": 21617
+    "source_lines_embedded": 21622
   },
   "call_graph": {
     "call_sites": {
-      "builtin": 4911,
-      "external": 3168,
+      "builtin": 4913,
+      "external": 3165,
       "internal": 3766,
-      "unresolved": 5047
+      "unresolved": 5056
     },
     "edges_by_kind": {
       "call": 1710,
@@ -185,7 +185,7 @@
       "self": 448,
       "super": 4
     },
-    "nodes": 2381,
+    "nodes": 2382,
     "scoped": {
       "airless-mercury": {
         "edges": 11,
@@ -394,8 +394,8 @@
     }
   },
   "class_graph": {
-    "classes": 255,
-    "classes_in_inherits_edges": 23,
+    "classes": 256,
+    "classes_in_inherits_edges": 25,
     "external_bases": {
       "ArithmeticError": 1,
       "RuntimeError": 9,
@@ -411,7 +411,7 @@
       "typing.NamedTuple": 2,
       "typing.Protocol": 3
     },
-    "inherits_edges": 15,
+    "inherits_edges": 16,
     "nests_edges": 0
   },
   "inclusion": {
@@ -466,7 +466,7 @@
   },
   "layer_graph": {
     "condensation": {
-      "edges": 11,
+      "edges": 12,
       "longest_path_edges": 5,
       "nodes": 6,
       "sinks": 1,
@@ -517,23 +517,23 @@
       }
     ],
     "declared_by": "DEFAULT_LAYERS in tools/architecture/layers.py",
-    "density": 0.357143,
-    "edges": 15,
+    "density": 0.380952,
+    "edges": 16,
     "in_degree": {
       "histogram": {
         "0": 1,
         "1": 1,
-        "2": 2,
-        "3": 2,
+        "2": 1,
+        "3": 3,
         "4": 1
       },
       "max": 4,
-      "mean": 2.142857,
-      "median": 2.0,
+      "mean": 2.285714,
+      "median": 3.0,
       "min": 0,
       "quartiles": [
         1.5,
-        2.0,
+        3.0,
         3.0
       ],
       "zeros": 1
@@ -561,10 +561,10 @@
         "0": 1,
         "1": 2,
         "3": 3,
-        "4": 1
+        "5": 1
       },
-      "max": 4,
-      "mean": 2.142857,
+      "max": 5,
+      "mean": 2.285714,
       "median": 3.0,
       "min": 0,
       "quartiles": [
@@ -627,7 +627,7 @@
         ]
       ]
     },
-    "reciprocity": 0.133333,
+    "reciprocity": 0.125,
     "self_loops": 0,
     "sinks": 1,
     "sources": 1,
@@ -642,15 +642,15 @@
         },
         {
           "degree": 3,
+          "node": "numerics"
+        },
+        {
+          "degree": 3,
           "node": "physics"
         },
         {
           "degree": 3,
           "node": "temporal"
-        },
-        {
-          "degree": 2,
-          "node": "numerics"
         },
         {
           "degree": 2,
@@ -666,7 +666,7 @@
     "top_fan_out": {
       "nodes": [
         {
-          "degree": 4,
+          "degree": 5,
           "node": "run"
         },
         {
@@ -713,14 +713,14 @@
   "module_graph": {
     "all_imports": {
       "condensation": {
-        "edges": 543,
+        "edges": 544,
         "longest_path_edges": 14,
         "nodes": 174,
         "sinks": 45,
         "sources": 7
       },
-      "density": 0.017774,
-      "edges": 560,
+      "density": 0.017806,
+      "edges": 561,
       "in_degree": {
         "histogram": {
           "0": 7,
@@ -733,14 +733,14 @@
           "2": 43,
           "3": 26,
           "4": 16,
-          "5": 8,
-          "6": 8,
+          "5": 7,
+          "6": 9,
           "7": 6,
           "8": 5,
           "9": 1
         },
         "max": 17,
-        "mean": 3.146067,
+        "mean": 3.151685,
         "median": 2.0,
         "min": 0,
         "quartiles": [
@@ -785,15 +785,15 @@
           "2": 29,
           "24": 1,
           "3": 13,
-          "4": 13,
-          "5": 12,
+          "4": 12,
+          "5": 13,
           "6": 4,
           "7": 7,
           "8": 6,
           "9": 4
         },
         "max": 24,
-        "mean": 3.146067,
+        "mean": 3.151685,
         "median": 2.0,
         "min": 0,
         "quartiles": [
@@ -812,7 +812,7 @@
           ]
         ]
       },
-      "reciprocity": 0.003571,
+      "reciprocity": 0.003565,
       "self_loops": 0,
       "sinks": 45,
       "sources": 7,
@@ -920,19 +920,19 @@
       "function": 204,
       "function+module": 9,
       "function+type_checking": 1,
-      "module": 340,
+      "module": 341,
       "type_checking": 6
     },
     "import_time": {
       "condensation": {
-        "edges": 349,
+        "edges": 350,
         "longest_path_edges": 7,
         "nodes": 178,
         "sinks": 60,
         "sources": 48
       },
-      "density": 0.011077,
-      "edges": 349,
+      "density": 0.011109,
+      "edges": 350,
       "in_degree": {
         "histogram": {
           "0": 48,
@@ -942,13 +942,13 @@
           "2": 27,
           "3": 17,
           "4": 5,
-          "5": 7,
-          "6": 7,
+          "5": 6,
+          "6": 8,
           "7": 3,
           "9": 5
         },
         "max": 14,
-        "mean": 1.960674,
+        "mean": 1.966292,
         "median": 1.0,
         "min": 0,
         "quartiles": [
@@ -971,9 +971,9 @@
       "out_degree": {
         "histogram": {
           "0": 60,
-          "1": 40,
+          "1": 39,
           "10": 2,
-          "2": 27,
+          "2": 28,
           "3": 16,
           "4": 11,
           "5": 8,
@@ -983,7 +983,7 @@
           "9": 3
         },
         "max": 10,
-        "mean": 1.960674,
+        "mean": 1.966292,
         "median": 1.0,
         "min": 0,
         "quartiles": [
@@ -1095,11 +1095,10 @@
         "ties_at_cutoff": 2
       },
       "weakly_connected_components": {
-        "count": 7,
+        "count": 6,
         "sizes": [
-          160,
+          166,
           8,
-          6,
           1,
           1,
           1,
@@ -1110,14 +1109,14 @@
   },
   "package_graph": {
     "condensation": {
-      "edges": 86,
+      "edges": 87,
       "longest_path_edges": 11,
       "nodes": 24,
       "sinks": 4,
       "sources": 2
     },
-    "density": 0.15873,
-    "edges": 120,
+    "density": 0.160053,
+    "edges": 121,
     "in_degree": {
       "histogram": {
         "0": 2,
@@ -1126,14 +1125,14 @@
         "15": 1,
         "2": 5,
         "3": 1,
-        "4": 3,
-        "5": 4,
+        "4": 2,
+        "5": 5,
         "6": 2,
         "7": 1,
         "8": 2
       },
       "max": 15,
-      "mean": 4.285714,
+      "mean": 4.321429,
       "median": 4.0,
       "min": 0,
       "quartiles": [
@@ -1187,17 +1186,18 @@
         "4": 2,
         "5": 2,
         "6": 2,
-        "7": 2,
+        "7": 1,
+        "8": 1,
         "9": 1
       },
       "max": 11,
-      "mean": 4.285714,
+      "mean": 4.321429,
       "median": 3.5,
       "min": 0,
       "quartiles": [
         1.0,
         3.5,
-        7.0
+        7.25
       ],
       "zeros": 4
     },
@@ -1222,7 +1222,7 @@
         ]
       ]
     },
-    "reciprocity": 0.066667,
+    "reciprocity": 0.066116,
     "self_loops": 0,
     "sinks": 4,
     "sources": 2,
@@ -1265,14 +1265,14 @@
         },
         {
           "degree": 5,
-          "node": "tropoi.physics"
+          "node": "tropoi.numerics.native"
         },
         {
           "degree": 5,
-          "node": "tropoi.representation.diagnostics"
+          "node": "tropoi.physics"
         }
       ],
-      "ties_at_cutoff": 4
+      "ties_at_cutoff": 5
     },
     "top_fan_out": {
       "nodes": [
@@ -1301,7 +1301,7 @@
           "node": "tropoi.run.swe"
         },
         {
-          "degree": 7,
+          "degree": 8,
           "node": "tropoi.run.radiative"
         },
         {
@@ -1331,7 +1331,7 @@
     "package": "tropoi",
     "src": "src",
     "working_tree": {
-      "base_commit": "4ba3abd00c502ebd06f90bb2db1a8ab23df2e46b",
+      "base_commit": "8dbd9199b06748f86add962774ace90b05a23a33",
       "generator": {
         "changes": [],
         "files": {
@@ -1372,7 +1372,7 @@
           "src/tropoi/cli/terrain.py": "040ca209c2096d99704976279d9d78e35f39e7f3070d8de7c66b9e2867ee3ae6",
           "src/tropoi/numerics/__init__.py": "5e943d348e1542e0569bc0af956ea6d41f3ac8a5ac1b3ee62086187c852af76b",
           "src/tropoi/numerics/native/__init__.py": "28b03473b7bf4dcce8ad7f1d3aa5977881b57b31c700eb2e8fe2eb9eef51fdd5",
-          "src/tropoi/numerics/native/build.py": "bb997c579f4e189715bb7cc9cc82af8d4e2e1b9badc931dbcf53698ff2a0ea47",
+          "src/tropoi/numerics/native/build.py": "883f26f29b0bf0f5c9e8eca3cb52578238b535896362829ba5d0aa7ac0171f45",
           "src/tropoi/numerics/native/library.py": "1f40c0029f2a6e490a07f360aefabac46718834f5187e69a97ba4364830930c0",
           "src/tropoi/physics/__init__.py": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
           "src/tropoi/physics/boundary_layer.py": "4b4538402e6c864eb8b379f8009784209cb76faef8b92449dd8ce76fe8aa3846",
@@ -1499,10 +1499,10 @@
           "src/tropoi/run/pe/model.py": "e45d376f5b7d48301482162bb0377afa242be39e399b07c6357baeb84920e79f",
           "src/tropoi/run/pe/runner.py": "1f3dc50308832c8d5a9a75fe77c98f0284462cac6e697a78a52b3ea8e0ccab07",
           "src/tropoi/run/radiative/__init__.py": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
-          "src/tropoi/run/radiative/__main__.py": "fab315fbcb651934a5f404cf53129901f3198d6b079ab34a202147564467a636",
+          "src/tropoi/run/radiative/__main__.py": "e4329b55dd59ee838f9ed25fcbe9b067f038e32bb826d1a4b25713815f7b9a9d",
           "src/tropoi/run/radiative/config.py": "3694f9b7a2488a49903a99d54421bf69a7ec01ef024b493f402031604ceba968",
           "src/tropoi/run/radiative/experiment.py": "98d97b0418d1e4c2bb4b8f4172c5af51a9f23f37f7031aeb56edafb7caffea57",
-          "src/tropoi/run/radiative/model.py": "77a3b2952e2f0e0b8d105e4efbdc9f3df42ba25c77319415653eda2f974c8831",
+          "src/tropoi/run/radiative/model.py": "f1d72bc18940743d24ba46afc0ff57d986ecd13c2dddb29fe245e16f138cc5ae",
           "src/tropoi/run/swe/__init__.py": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
           "src/tropoi/run/swe/config.py": "39945549e13f82db90972269b8c1624a121040b83e5e601066fb538ab7a931a2",
           "src/tropoi/run/swe/execution.py": "987607c40667c58fd94192dd3157f8c7d6e58facbc6c96920d71eca5c6afe7b9",
@@ -1577,7 +1577,7 @@
           "src/tropoi/temporal/tendencies/primitive_equations.py": "848c6fe9406a7c1c465c0aa9459760b01c542164c8cc9395797a3c4a60793e52",
           "src/tropoi/temporal/tendencies/shallow_water.py": "7ae521f2378824e89f88bc467fc99321d1ef4224b037c865137e076a601da3c8"
         },
-        "sha256": "a46121344955ff84b96340581d337be7e78dc6518db69bf2a21c3e3d9a0a65fe",
+        "sha256": "5d82cd1083ff28a2fc854f74b97f14002bda331a4e73b9a1b1c216092c043da2",
         "status": "clean"
       }
     }

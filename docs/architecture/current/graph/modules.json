@@ -3317,6 +3317,14 @@
         "module"
       ],
       "source": "tropoi.run.radiative.__main__",
+      "target": "tropoi.numerics.native.build"
+    },
+    {
+      "kind": "imports",
+      "scopes": [
+        "module"
+      ],
+      "source": "tropoi.run.radiative.__main__",
       "target": "tropoi.run.radiative.config"
     },
     {

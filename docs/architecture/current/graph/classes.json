@@ -3,6 +3,12 @@
     {
       "kind": "inherits",
       "position": 0,
+      "source": "tropoi.numerics.native.build.NativeLibraryUnavailable",
+      "target": "tropoi.numerics.native.build.NativeLibraryError"
+    },
+    {
+      "kind": "inherits",
+      "position": 0,
       "source": "tropoi.physics.radiation.kdist.CorrelatedKLongwave",
       "target": "tropoi.physics.radiation.kdist._CorrelatedK"
     },
@@ -133,6 +139,14 @@
       "members": [],
       "module": "tropoi.numerics.native.build",
       "qualname": "NativeLibraryError"
+    },
+    {
+      "decorators": [],
+      "external_bases": [],
+      "id": "tropoi.numerics.native.build.NativeLibraryUnavailable",
+      "members": [],
+      "module": "tropoi.numerics.native.build",
+      "qualname": "NativeLibraryUnavailable"
     },
     {
       "decorators": [

@@ -543,7 +543,7 @@
     {
       "kind": "instantiate",
       "source": "tropoi.numerics.native.build.Library.load",
-      "target": "tropoi.numerics.native.build.NativeLibraryError"
+      "target": "tropoi.numerics.native.build.NativeLibraryUnavailable"
     },
     {
       "kind": "call",
@@ -14685,6 +14685,13 @@
       "kind": "class",
       "module": "tropoi.numerics.native.build",
       "qualname": "NativeLibraryError",
+      "type": "class"
+    },
+    {
+      "id": "tropoi.numerics.native.build.NativeLibraryUnavailable",
+      "kind": "class",
+      "module": "tropoi.numerics.native.build",
+      "qualname": "NativeLibraryUnavailable",
       "type": "class"
     },
     {
