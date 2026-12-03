@@ -1,0 +1,9 @@
+tools/colab/substrate_trajectory.py, 300 steps, run 2026-12-03 on WSL2 (MX110 laptop)
+
+checkout                      backend  interpreter, NumPy, CuPy          trajectory SHA-256
+main b7668e0                  numpy    Python 3.12.16, NumPy 2.2.6       3f6bd29ac0fc6725f7abfbdf7f18ad6a5508e6d6124f2c2a864c8a7f9c697ae8
+R1 300d25b                    numpy    Python 3.12.16, NumPy 2.2.6       3f6bd29ac0fc6725f7abfbdf7f18ad6a5508e6d6124f2c2a864c8a7f9c697ae8
+main b7668e0                  numpy    Python 3.13.18, NumPy 2.2.6       3f6bd29ac0fc6725f7abfbdf7f18ad6a5508e6d6124f2c2a864c8a7f9c697ae8
+R1 300d25b                    numpy    Python 3.13.18, NumPy 2.2.6       3f6bd29ac0fc6725f7abfbdf7f18ad6a5508e6d6124f2c2a864c8a7f9c697ae8
+main b7668e0                  cupy     Python 3.13.18, CuPy 13.4.1, MX110 (driver 522.06)   c9eddd8ea25cf9baf301fea6f81d21182dfb2e311454dd9559f4a7a67195b824
+R1 300d25b                    cupy     Python 3.13.18, CuPy 13.4.1, MX110 (driver 522.06)   c9eddd8ea25cf9baf301fea6f81d21182dfb2e311454dd9559f4a7a67195b824
