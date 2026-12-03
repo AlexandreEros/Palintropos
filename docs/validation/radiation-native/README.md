@@ -184,13 +184,32 @@ builds; `t4-gpu-regression-084d8bd/`):
 | `main` (b7668e0) | 2,415 | 10 | 174 |
 | R2 (084d8bd) | 2,456 | 10 | 174 |
 
-The 10 failures are the same tests on both, so none is new:
-- 5 example and CLI tests that start `tropoi` in a subprocess without an
-  installed package;
-- 4 `test_monin_obukhov` tests;
-- `test_public_views_cannot_regain_write_access[False]`.
+The 10 failures are the same pytest node IDs on both, with the same failing
+exception and line (after removing temporary paths), so none is new:
 
-R2's 41 additional passes are its new tests.
+| Node ID | Failure on `main` and R2 |
+| --- | --- |
+| `tests/test_custom_examples.py::test_bve_example_prepares_saves_and_reloads_on_the_cpu` | `AssertionError` at `test_custom_examples.py:41`: the subprocess raised `ModuleNotFoundError: No module named 'tropoi'` |
+| `tests/test_custom_examples.py::test_examples_run_end_to_end[bve]` | the same, `test_custom_examples.py:41` |
+| `tests/test_custom_examples.py::test_examples_run_end_to_end[swe]` | the same, `test_custom_examples.py:41` |
+| `tests/test_terrain_examples.py::test_mars_quickstart_without_cuda_or_raw_data` | the same, `test_terrain_examples.py:24` |
+| `tests/test_terrain_height_functions.py::test_cli_samples_without_cuda_and_explains_the_cuda_step` | the same, `test_terrain_height_functions.py:628` |
+| `tests/test_monin_obukhov.py::test_a_level_below_its_roughness_length_is_lifted_to_it` | `TypeError: only 0-dimensional arrays can be converted to Python scalars`, `test_monin_obukhov.py:337` |
+| `tests/test_monin_obukhov.py::test_the_monin_obukhov_flux_matches_fhz06_in_the_neutral_limit` | the same `TypeError`, `test_monin_obukhov.py:558` |
+| `tests/test_monin_obukhov.py::test_the_similarity_functions_are_one_at_neutral_and_continuous` | the same `TypeError`, `test_monin_obukhov.py:626` |
+| `tests/test_monin_obukhov.py::test_stable_option_two_joins_continuously_at_the_transition` | the same `TypeError`, `test_monin_obukhov.py:640` |
+| `tests/test_saved_run_review_fixes.py::test_public_views_cannot_regain_write_access[False]` | `Failed: DID NOT RAISE <class 'ValueError'>`, `test_saved_run_review_fixes.py:261` |
+
+That is 5 subprocess tests, 4 `monin_obukhov` tests and 1 saved-run test. None
+reaches a numerical assertion, so the logs hold no residuals to compare.
+
+The difference in passes (41) matches the change in collected tests. Collected
+with `-m "not slow"` at both commits (WSL, CuPy 13.4.1), R2 adds 42 node IDs
+(23 in `tests/test_numerics_native.py`, 19 in `tests/test_radiation_native.py`)
+and removes one (`tests/test_substrate_native.py::test_native_thomas_matches_an_independent_solver`,
+moved to `tests/test_numerics_native.py`). The logs are `-q`: they name only the
+failures, so they do not show individually that each new test passed on the T4
+or that the 174 skipped tests are the same set on both.
 
 ## CPU arithmetic (decision A): characterization, not a gate
 
