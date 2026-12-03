@@ -175,12 +175,84 @@ def test_blocked_pairwise_sum_is_cupys_reduction_of_blocks_of_16(n):
     assert np.array_equal(_bits(library.blocked_pairwise_sum(x)), _bits(cp.asnumpy(acc)))
 
 
+# -- level-axis sum and scan (owner decision 3 of 3 December 2026) --------------------------------
+
+def _level_sum_reference(col):
+    """16 lanes from 0.0 (lane t: levels t, t + 16, ...), then a halving tree."""
+    lanes = []
+    for t in range(16):
+        acc = 0.0
+        for k in range(t, len(col), 16):
+            acc = acc + float(col[k])
+        lanes.append(acc)
+    half = 8
+    while half:
+        for t in range(half):
+            lanes[t] = lanes[t] + lanes[t + half]
+        half //= 2
+    return lanes[0]
+
+
+def _level_scan_reference(col):
+    """Brent-Kung inclusive scan, padded to the next power of two."""
+    n, p = len(col), 1
+    while p < n:
+        p *= 2
+    x = [float(v) for v in col] + [0.0] * (p - n)
+    d = 1
+    while d < p:
+        for k in range(2 * d - 1, p, 2 * d):
+            x[k] = x[k - d] + x[k]
+        d *= 2
+    d = p // 4
+    while d:
+        for k in range(3 * d - 1, p, 2 * d):
+            x[k] = x[k - d] + x[k]
+        d //= 2
+    return x[:n]
+
+
+def _level_columns(rng, n, m):
+    x = rng.lognormal(0.0, 4.0, (n, m)) * rng.choice([-1.0, 1.0], (n, m))
+    x[:, 0] = -0.0
+    x[::3, 1] = -0.0
+    return x
+
+
+@pytest.mark.parametrize("n", [1, 2, 3, 15, 16, 17, 20, 25, 31, 32, 33, 40, 64, 100])
+def test_level_sum_and_scan_follow_the_canonical_orders(n):
+    rng = np.random.default_rng(200 + n)
+    x = _level_columns(rng, n, 7)
+    got_sum, got_scan = library.level_sum(x), library.level_inclusive_scan(x)
+    ref_sum = np.array([_level_sum_reference(x[:, j]) for j in range(7)])
+    ref_scan = np.array([_level_scan_reference(x[:, j]) for j in range(7)]).T
+    assert np.array_equal(_bits(got_sum), _bits(ref_sum))
+    assert np.array_equal(_bits(got_scan), _bits(ref_scan))
+
+
+@pytest.mark.parametrize("n,m", [(20, 2278), (20, 8450), (20, 33670), (25, 2278), (25, 8450),
+                                 (40, 2278)])
+def test_cupy_level_sum_and_scan_are_the_canonical_orders_at_production_shapes(n, m):
+    """Guard: the native column operators reproduce CuPy because CuPy's
+    sum(axis=0) and cumsum(axis=0) of a level-major array follow these
+    orders at the production shapes. If a CuPy release changes that, this
+    fails instead of the model diverging silently. (Not checked at small
+    column counts: at 40 levels with 31 or fewer columns CuPy's sum uses
+    another lane count, the documented small-column exception.)"""
+    cp = _cupy()
+    x = _level_columns(np.random.default_rng(n * m), n, m)
+    d = cp.asarray(x)
+    assert np.array_equal(_bits(cp.asnumpy(d.sum(axis=0))), _bits(library.level_sum(x)))
+    assert np.array_equal(_bits(cp.asnumpy(d.cumsum(axis=0))),
+                          _bits(library.level_inclusive_scan(x)))
+
+
 # -- build identity (owner decision B) ------------------------------------------------------------
 
 def _libraries():
     import importlib
     out = []
-    for layer in ("numerics", "physics", "temporal"):
+    for layer in ("numerics", "physics", "spatial", "temporal"):
         try:
             out.append(importlib.import_module(f"tropoi.{layer}.native.library").LIBRARY)
         except ModuleNotFoundError:

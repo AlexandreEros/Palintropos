@@ -269,16 +269,16 @@
         "tropoi.temporal.hooks.rk4_real_axis_limit"
       ]
     },
-    "functions": 2126,
-    "modules": 206,
-    "packages": 30
+    "functions": 2138,
+    "modules": 209,
+    "packages": 31
   },
   "limits": {
     "call_sites": {
-      "builtin": 4913,
-      "external": 3165,
-      "internal": 3766,
-      "unresolved": 5056
+      "builtin": 4944,
+      "external": 3184,
+      "internal": 3803,
+      "unresolved": 5077
     },
     "dynamic_import_sites": {
       "tropoi.representation.archive.writer": 1
@@ -304,6 +304,7 @@
       "tropoi.spatial",
       "tropoi.spatial.grids",
       "tropoi.spatial.initialization",
+      "tropoi.spatial.native",
       "tropoi.spatial.operators",
       "tropoi.spatial.states",
       "tropoi.spatial.terrain",
@@ -320,8 +321,14 @@
       "tropoi.cli": [
         "README.md"
       ],
+      "tropoi.numerics": [
+        "_native.cpython-312-x86_64-linux-gnu.so",
+        "_native.cpython-313-x86_64-linux-gnu.so"
+      ],
       "tropoi.physics": [
-        "README.md"
+        "README.md",
+        "_radiation_native.cpython-312-x86_64-linux-gnu.so",
+        "_radiation_native.cpython-313-x86_64-linux-gnu.so"
       ],
       "tropoi.physics.radiation": [
         "README.md"
@@ -367,7 +374,9 @@
       ],
       "tropoi.spatial": [
         "CONVENTIONS.md",
-        "README.md"
+        "README.md",
+        "_sigma_native.cpython-312-x86_64-linux-gnu.so",
+        "_sigma_native.cpython-313-x86_64-linux-gnu.so"
       ],
       "tropoi.spatial.grids": [
         "README.md"
@@ -397,7 +406,9 @@
       "tropoi.temporal": [
         "README.md",
         "SAVED_RUNS.md",
-        "SEMI_IMPLICIT.md"
+        "SEMI_IMPLICIT.md",
+        "_substrate_native.cpython-312-x86_64-linux-gnu.so",
+        "_substrate_native.cpython-313-x86_64-linux-gnu.so"
       ],
       "tropoi.temporal.tendencies": [
         "PRIMITIVE_EQUATIONS.md",
@@ -673,8 +684,8 @@
       "module": 119,
       "package": 25
     },
-    "modules": 206,
-    "package_pages": 30
+    "modules": 209,
+    "package_pages": 31
   },
   "rules": {
     "cli_handlers": "every <parser>.set_defaults(<keyword>=<function>) handler gets calls/cli-<name>.mmd",

@@ -73,7 +73,7 @@ flowchart LR
     n_tropoi_otemporal_otendencies_odrag -.->|1| p_tropoi_otemporal
     n_tropoi_otemporal_otendencies_oheld__suarez -->|1| p_tropoi_ospatial
     n_tropoi_otemporal_otendencies_oheld__suarez -->|1| p_tropoi_otemporal
-    n_tropoi_otemporal_otendencies_oprimitive__equations -->|4| p_tropoi_ospatial
+    n_tropoi_otemporal_otendencies_oprimitive__equations -->|5| p_tropoi_ospatial
     n_tropoi_otemporal_otendencies_oprimitive__equations -->|1| p_tropoi_ospatial_ostates
     n_tropoi_otemporal_otendencies_oshallow__water -->|3| p_tropoi_ospatial
     n_tropoi_otemporal_otendencies_oshallow__water -->|1| p_tropoi_ospatial_ostates

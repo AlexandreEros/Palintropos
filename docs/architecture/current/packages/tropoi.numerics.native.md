@@ -10,7 +10,7 @@ Index: [all packages](../index.md) · parent [`tropoi.numerics`](tropoi.numerics
 |---|---|---|---|
 | `tropoi.numerics.native` | empty | – | – |
 | `tropoi.numerics.native.build` | code | `Library`, `NativeLibraryError`, `NativeLibraryUnavailable` | `includes` |
-| `tropoi.numerics.native.library` | code | – | `blocked_pairwise_sum`, `clip_truncate`, `host_library`, `portable_unary`, `searchsorted_left`, `thomas_host` |
+| `tropoi.numerics.native.library` | code | – | `blocked_pairwise_sum`, `clip_truncate`, `host_library`, `level_inclusive_scan`, `level_sum`, `portable_unary`, `searchsorted_left`, `thomas_host` |
 
 ## Imports
 
@@ -28,18 +28,21 @@ flowchart LR
     p_tropoi_ophysics_onative["package physics.native"]
     p_tropoi_ophysics_oradiation["package physics.radiation"]
     p_tropoi_orun_oradiative["package run.radiative"]
+    p_tropoi_ospatial_onative["package spatial.native"]
     p_tropoi_otemporal["package temporal"]
     p_tropoi_otemporal_onative["package temporal.native"]
     n_tropoi_onumerics_onative_olibrary --> n_tropoi_onumerics_onative_obuild
     p_tropoi_ophysics_onative -->|1| n_tropoi_onumerics_onative_obuild
     p_tropoi_ophysics_oradiation -->|1| n_tropoi_onumerics_onative_obuild
     p_tropoi_orun_oradiative -->|1| n_tropoi_onumerics_onative_obuild
+    p_tropoi_ospatial_onative -->|1| n_tropoi_onumerics_onative_obuild
     p_tropoi_otemporal -->|1| n_tropoi_onumerics_onative_obuild
     p_tropoi_otemporal_onative -->|1| n_tropoi_onumerics_onative_obuild
     classDef other fill:none,stroke-dasharray:3 3
     class p_tropoi_ophysics_onative other
     class p_tropoi_ophysics_oradiation other
     class p_tropoi_orun_oradiative other
+    class p_tropoi_ospatial_onative other
     class p_tropoi_otemporal other
     class p_tropoi_otemporal_onative other
 ```

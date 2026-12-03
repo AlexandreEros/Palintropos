@@ -3868,6 +3868,14 @@
       "scopes": [
         "module"
       ],
+      "source": "tropoi.spatial.native.library",
+      "target": "tropoi.numerics.native.build"
+    },
+    {
+      "kind": "imports",
+      "scopes": [
+        "module"
+      ],
       "source": "tropoi.spatial.operators.spectral_operators",
       "target": "tropoi.spatial.grids.geodesic_grid"
     },
@@ -3998,6 +4006,22 @@
       ],
       "source": "tropoi.spatial.planet",
       "target": "tropoi.spatial.truncation"
+    },
+    {
+      "kind": "imports",
+      "scopes": [
+        "module"
+      ],
+      "source": "tropoi.spatial.sigma_native",
+      "target": "tropoi.spatial.native.library"
+    },
+    {
+      "kind": "imports",
+      "scopes": [
+        "module"
+      ],
+      "source": "tropoi.spatial.sigma_native",
+      "target": "tropoi.spatial.sigma_coordinate"
     },
     {
       "kind": "imports",
@@ -4441,6 +4465,14 @@
       ],
       "source": "tropoi.temporal.tendencies.primitive_equations",
       "target": "tropoi.spatial.sigma_coordinate"
+    },
+    {
+      "kind": "imports",
+      "scopes": [
+        "module"
+      ],
+      "source": "tropoi.temporal.tendencies.primitive_equations",
+      "target": "tropoi.spatial.sigma_native"
     },
     {
       "kind": "imports",
@@ -6657,6 +6689,17 @@
     {
       "category": "code",
       "dynamic_import_calls": 0,
+      "id": "tropoi.spatial.native.library",
+      "is_package": false,
+      "path": "tropoi/spatial/native/library.py",
+      "stdlib_imports": [
+        "__future__"
+      ],
+      "third_party_imports": []
+    },
+    {
+      "category": "code",
+      "dynamic_import_calls": 0,
       "id": "tropoi.spatial.operators.spectral_operators",
       "is_package": false,
       "path": "tropoi/spatial/operators/spectral_operators.py",
@@ -6695,6 +6738,22 @@
         "math"
       ],
       "third_party_imports": [
+        "numpy"
+      ]
+    },
+    {
+      "category": "code",
+      "dynamic_import_calls": 0,
+      "id": "tropoi.spatial.sigma_native",
+      "is_package": false,
+      "path": "tropoi/spatial/sigma_native.py",
+      "stdlib_imports": [
+        "__future__",
+        "ctypes",
+        "math"
+      ],
+      "third_party_imports": [
+        "cupy",
         "numpy"
       ]
     },

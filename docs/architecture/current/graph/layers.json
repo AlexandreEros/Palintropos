@@ -109,6 +109,15 @@
       "type_checking_only_package_edges": 0
     },
     {
+      "direction": "down",
+      "kind": "imports",
+      "module_edges": 1,
+      "package_edges": 1,
+      "source": "spatial",
+      "target": "numerics",
+      "type_checking_only_package_edges": 0
+    },
+    {
       "direction": "up",
       "kind": "imports",
       "module_edges": 2,
@@ -138,7 +147,7 @@
     {
       "direction": "down",
       "kind": "imports",
-      "module_edges": 26,
+      "module_edges": 27,
       "package_edges": 6,
       "source": "temporal",
       "target": "spatial",
@@ -185,9 +194,9 @@
     {
       "depth": 4,
       "id": "spatial",
-      "internal_package_edges": 13,
-      "modules": 38,
-      "packages": 8
+      "internal_package_edges": 14,
+      "modules": 40,
+      "packages": 9
     },
     {
       "depth": 3,

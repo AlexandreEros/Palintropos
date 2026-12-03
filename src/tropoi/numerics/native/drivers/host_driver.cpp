@@ -5,6 +5,7 @@
 // Extension tropoi.numerics._native) and called through a plain C ABI with
 // ctypes. Must be compiled with -ffp-contract=off.
 #include <Python.h>
+#include "pt/numerics/level_sums.h"
 #include "pt/numerics/lookup.h"
 #include "pt/numerics/summation.h"
 #include "pt/numerics/thomas.h"
@@ -19,6 +20,8 @@
 namespace {
 //: rows of the largest tridiagonal system pt_numerics_thomas solves
 constexpr int THOMAS_ROWS = 513;
+//: levels of the longest column pt_numerics_level_scan scans
+constexpr int LEVEL_SCAN_ROWS = 512;
 }  // namespace
 
 extern "C" {
@@ -64,6 +67,25 @@ void pt_numerics_blocked_pairwise_sum(long long m, int n, const double* x, doubl
         const double* row = x + r * n;
         out[r] = pt::blocked_pairwise_sum(n, [&](int i) { return pt::real(row[i]); }).v;
     }
+}
+
+// pt::level_sum of each of m columns of a level-major (n, m) array.
+void pt_numerics_level_sum(int n, long long m, const double* x, double* out) {
+    for (long long j = 0; j < m; ++j)
+        out[j] = pt::level_sum(n, [&](int k) { return pt::real(x[(long long)k * m + j]); }).v;
+}
+
+// pt::level_inclusive_scan of each of m columns of a level-major (n, m)
+// array, n <= LEVEL_SCAN_ROWS.
+int pt_numerics_level_scan(int n, long long m, const double* x, double* out) {
+    if (n < 1 || n > LEVEL_SCAN_ROWS) return 1;
+    pt::real col[LEVEL_SCAN_ROWS];
+    for (long long j = 0; j < m; ++j) {
+        for (int k = 0; k < n; ++k) col[k] = pt::real(x[(long long)k * m + j]);
+        pt::level_inclusive_scan(col, n);
+        for (int k = 0; k < n; ++k) out[(long long)k * m + j] = col[k].v;
+    }
+    return 0;
 }
 
 // pt::searchsorted_left of each v[i] in the increasing a (n,).

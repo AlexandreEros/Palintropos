@@ -48,6 +48,7 @@ from tropoi.spatial.states.primitive_equations import (  # noqa: F401  (re-expor
     PROGNOSTICS, PrimitiveEquationsState, PrimitiveEquationsStateError,
     isothermal_rest_state)
 from tropoi.spatial.truncation import product_truncation_cut as _product_truncation_cut
+from tropoi.spatial import sigma_native
 from tropoi.spatial.sigma_coordinate import (SigmaGrid, column_energy_conversion,
                                column_mass_tendency, column_pressure_work,
                                hydrostatic_geopotential,
@@ -749,12 +750,11 @@ class PrimitiveEquationsModel:
         v = (psi_lam - chi_snt) / coslat
         v_grad_lnps = (u * lnps_lam - v * lnps_snt) / coslat
         g_full = delta_g + v_grad_lnps
-        dlnps_dt = column_mass_tendency(self.sigma, g_full)
-        sigma_dot = interface_sigma_dot(self.sigma, g_full)
-        wp = omega_over_p(self.sigma, g_full, v_grad_lnps)
-        sd_u = vertical_advection(self.sigma, sigma_dot, u)
-        sd_v = vertical_advection(self.sigma, sigma_dot, v)
-        sd_t = vertical_advection(self.sigma, sigma_dot, temperature)
+        # column_mass_tendency, interface_sigma_dot, omega_over_p and the
+        # vertical advection of u, v and T in one native pass per column
+        # (bitwise the sigma_coordinate functions; tropoi.spatial.sigma_native)
+        dlnps_dt, _, wp, sd_u, sd_v, sd_t = sigma_native.grid_operators(
+            self.sigma, g_full, v_grad_lnps, u, v, temperature)
         grad_lnps_u = lnps_lam / coslat
         grad_lnps_v = -lnps_snt / coslat
 
@@ -784,7 +784,7 @@ class PrimitiveEquationsModel:
             z_east, z_north, truncate=False)
 
         # Exact spectral hydrostatic Phi from spectral T (linear).
-        phi_full_lm, _ = hydrostatic_geopotential(
+        phi_full_lm, _ = sigma_native.hydrostatic_geopotential(
             self.sigma, temp_c, self.phi_surface_lm, self.r_dry)
 
         cut = self._trunc_cut

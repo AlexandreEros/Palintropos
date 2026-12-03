@@ -670,6 +670,13 @@
       "module_edges": 1,
       "runtime_module_edges": 1,
       "source": "tropoi.spatial",
+      "target": "tropoi.spatial.native"
+    },
+    {
+      "kind": "imports",
+      "module_edges": 1,
+      "runtime_module_edges": 1,
+      "source": "tropoi.spatial",
       "target": "tropoi.spatial.operators"
     },
     {
@@ -713,6 +720,13 @@
       "runtime_module_edges": 0,
       "source": "tropoi.spatial.initialization",
       "target": "tropoi.temporal.tendencies"
+    },
+    {
+      "kind": "imports",
+      "module_edges": 1,
+      "runtime_module_edges": 1,
+      "source": "tropoi.spatial.native",
+      "target": "tropoi.numerics.native"
     },
     {
       "kind": "imports",
@@ -821,8 +835,8 @@
     },
     {
       "kind": "imports",
-      "module_edges": 11,
-      "runtime_module_edges": 11,
+      "module_edges": 12,
+      "runtime_module_edges": 12,
       "source": "tropoi.temporal.tendencies",
       "target": "tropoi.spatial"
     },
@@ -937,8 +951,8 @@
     },
     {
       "id": "tropoi.spatial",
-      "internal_edges": 5,
-      "modules": 10
+      "internal_edges": 6,
+      "modules": 11
     },
     {
       "id": "tropoi.spatial.grids",
@@ -949,6 +963,11 @@
       "id": "tropoi.spatial.initialization",
       "internal_edges": 0,
       "modules": 3
+    },
+    {
+      "id": "tropoi.spatial.native",
+      "internal_edges": 0,
+      "modules": 1
     },
     {
       "id": "tropoi.spatial.operators",
