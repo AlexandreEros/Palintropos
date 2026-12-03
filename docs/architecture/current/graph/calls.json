@@ -521,6 +521,111 @@
       "target": "tropoi.spatial.terrain.raster.working_resolution_deg"
     },
     {
+      "kind": "self",
+      "source": "tropoi.numerics.native.build.Library.digest",
+      "target": "tropoi.numerics.native.build.Library.sources"
+    },
+    {
+      "kind": "self",
+      "source": "tropoi.numerics.native.build.Library.extension",
+      "target": "tropoi.numerics.native.build.Library.digest"
+    },
+    {
+      "kind": "self",
+      "source": "tropoi.numerics.native.build.Library.extension",
+      "target": "tropoi.numerics.native.build.Library.sources"
+    },
+    {
+      "kind": "self",
+      "source": "tropoi.numerics.native.build.Library.load",
+      "target": "tropoi.numerics.native.build.Library.digest"
+    },
+    {
+      "kind": "instantiate",
+      "source": "tropoi.numerics.native.build.Library.load",
+      "target": "tropoi.numerics.native.build.NativeLibraryError"
+    },
+    {
+      "kind": "call",
+      "source": "tropoi.numerics.native.build.Library.sources",
+      "target": "tropoi.numerics.native.build.includes"
+    },
+    {
+      "kind": "call",
+      "source": "tropoi.numerics.native.library.blocked_pairwise_sum",
+      "target": "tropoi.numerics.native.library._f64"
+    },
+    {
+      "kind": "call",
+      "source": "tropoi.numerics.native.library.blocked_pairwise_sum",
+      "target": "tropoi.numerics.native.library._p"
+    },
+    {
+      "kind": "call",
+      "source": "tropoi.numerics.native.library.blocked_pairwise_sum",
+      "target": "tropoi.numerics.native.library.host_library"
+    },
+    {
+      "kind": "call",
+      "source": "tropoi.numerics.native.library.clip_truncate",
+      "target": "tropoi.numerics.native.library._f64"
+    },
+    {
+      "kind": "call",
+      "source": "tropoi.numerics.native.library.clip_truncate",
+      "target": "tropoi.numerics.native.library._p"
+    },
+    {
+      "kind": "call",
+      "source": "tropoi.numerics.native.library.clip_truncate",
+      "target": "tropoi.numerics.native.library.host_library"
+    },
+    {
+      "kind": "call",
+      "source": "tropoi.numerics.native.library.portable_unary",
+      "target": "tropoi.numerics.native.library._f64"
+    },
+    {
+      "kind": "call",
+      "source": "tropoi.numerics.native.library.portable_unary",
+      "target": "tropoi.numerics.native.library._p"
+    },
+    {
+      "kind": "call",
+      "source": "tropoi.numerics.native.library.portable_unary",
+      "target": "tropoi.numerics.native.library.host_library"
+    },
+    {
+      "kind": "call",
+      "source": "tropoi.numerics.native.library.searchsorted_left",
+      "target": "tropoi.numerics.native.library._f64"
+    },
+    {
+      "kind": "call",
+      "source": "tropoi.numerics.native.library.searchsorted_left",
+      "target": "tropoi.numerics.native.library._p"
+    },
+    {
+      "kind": "call",
+      "source": "tropoi.numerics.native.library.searchsorted_left",
+      "target": "tropoi.numerics.native.library.host_library"
+    },
+    {
+      "kind": "call",
+      "source": "tropoi.numerics.native.library.thomas_host",
+      "target": "tropoi.numerics.native.library._f64"
+    },
+    {
+      "kind": "call",
+      "source": "tropoi.numerics.native.library.thomas_host",
+      "target": "tropoi.numerics.native.library._p"
+    },
+    {
+      "kind": "call",
+      "source": "tropoi.numerics.native.library.thomas_host",
+      "target": "tropoi.numerics.native.library.host_library"
+    },
+    {
       "kind": "call",
       "source": "tropoi.physics.boundary_layer.boundary_layer_depth",
       "target": "tropoi.physics.boundary_layer._xp"
@@ -12946,11 +13051,6 @@
       "target": "tropoi.temporal.tendencies.shallow_water.ShallowWaterModel"
     },
     {
-      "kind": "call",
-      "source": "tropoi.temporal.native.build_identity.digest",
-      "target": "tropoi.temporal.native.build_identity.source_files"
-    },
-    {
       "kind": "constructor",
       "source": "tropoi.temporal.semi_implicit.SemiImplicitLeapfrogStepper",
       "target": "tropoi.temporal.semi_implicit.SemiImplicitLeapfrogStepper.__init__"
@@ -13212,11 +13312,6 @@
     },
     {
       "kind": "call",
-      "source": "tropoi.temporal.substrate_native._digest",
-      "target": "tropoi.temporal.native.build_identity.digest"
-    },
-    {
-      "kind": "call",
       "source": "tropoi.temporal.substrate_native._law",
       "target": "tropoi.temporal.substrate_native._law"
     },
@@ -13258,11 +13353,6 @@
     {
       "kind": "call",
       "source": "tropoi.temporal.substrate_native.describe",
-      "target": "tropoi.temporal.native.build_identity.digest"
-    },
-    {
-      "kind": "call",
-      "source": "tropoi.temporal.substrate_native.describe",
       "target": "tropoi.temporal.substrate_native.host_library"
     },
     {
@@ -13273,7 +13363,7 @@
     {
       "kind": "instantiate",
       "source": "tropoi.temporal.substrate_native.evaluate_host",
-      "target": "tropoi.temporal.substrate_native.NativeLibraryError"
+      "target": "tropoi.numerics.native.build.NativeLibraryError"
     },
     {
       "kind": "instantiate",
@@ -13316,16 +13406,6 @@
       "target": "tropoi.temporal.substrate_native.specialization"
     },
     {
-      "kind": "instantiate",
-      "source": "tropoi.temporal.substrate_native.host_library",
-      "target": "tropoi.temporal.substrate_native.NativeLibraryError"
-    },
-    {
-      "kind": "call",
-      "source": "tropoi.temporal.substrate_native.host_library",
-      "target": "tropoi.temporal.substrate_native._digest"
-    },
-    {
       "kind": "call",
       "source": "tropoi.temporal.substrate_native.law_parameters",
       "target": "tropoi.temporal.substrate_native._law"
@@ -13333,7 +13413,7 @@
     {
       "kind": "instantiate",
       "source": "tropoi.temporal.substrate_native.run_step",
-      "target": "tropoi.temporal.substrate_native.NativeLibraryError"
+      "target": "tropoi.numerics.native.build.NativeLibraryError"
     },
     {
       "kind": "instantiate",
@@ -13374,11 +13454,6 @@
       "kind": "call",
       "source": "tropoi.temporal.substrate_native.specialization",
       "target": "tropoi.temporal.substrate_native._law"
-    },
-    {
-      "kind": "call",
-      "source": "tropoi.temporal.substrate_native.thomas_host",
-      "target": "tropoi.temporal.substrate_native.host_library"
     },
     {
       "kind": "constructor",
@@ -14366,6 +14441,118 @@
       "kind": "function",
       "module": "tropoi.cli.terrain",
       "qualname": "run_prepare",
+      "type": "function"
+    },
+    {
+      "id": "tropoi.numerics.native.build.Library",
+      "kind": "class",
+      "module": "tropoi.numerics.native.build",
+      "qualname": "Library",
+      "type": "class"
+    },
+    {
+      "id": "tropoi.numerics.native.build.Library.device_options",
+      "kind": "method",
+      "module": "tropoi.numerics.native.build",
+      "qualname": "Library.device_options",
+      "type": "function"
+    },
+    {
+      "id": "tropoi.numerics.native.build.Library.digest",
+      "kind": "method",
+      "module": "tropoi.numerics.native.build",
+      "qualname": "Library.digest",
+      "type": "function"
+    },
+    {
+      "id": "tropoi.numerics.native.build.Library.extension",
+      "kind": "method",
+      "module": "tropoi.numerics.native.build",
+      "qualname": "Library.extension",
+      "type": "function"
+    },
+    {
+      "id": "tropoi.numerics.native.build.Library.load",
+      "kind": "method",
+      "module": "tropoi.numerics.native.build",
+      "qualname": "Library.load",
+      "type": "function"
+    },
+    {
+      "id": "tropoi.numerics.native.build.Library.sources",
+      "kind": "method",
+      "module": "tropoi.numerics.native.build",
+      "qualname": "Library.sources",
+      "type": "function"
+    },
+    {
+      "id": "tropoi.numerics.native.build.NativeLibraryError",
+      "kind": "class",
+      "module": "tropoi.numerics.native.build",
+      "qualname": "NativeLibraryError",
+      "type": "class"
+    },
+    {
+      "id": "tropoi.numerics.native.build.includes",
+      "kind": "function",
+      "module": "tropoi.numerics.native.build",
+      "qualname": "includes",
+      "type": "function"
+    },
+    {
+      "id": "tropoi.numerics.native.library._f64",
+      "kind": "function",
+      "module": "tropoi.numerics.native.library",
+      "qualname": "_f64",
+      "type": "function"
+    },
+    {
+      "id": "tropoi.numerics.native.library._p",
+      "kind": "function",
+      "module": "tropoi.numerics.native.library",
+      "qualname": "_p",
+      "type": "function"
+    },
+    {
+      "id": "tropoi.numerics.native.library.blocked_pairwise_sum",
+      "kind": "function",
+      "module": "tropoi.numerics.native.library",
+      "qualname": "blocked_pairwise_sum",
+      "type": "function"
+    },
+    {
+      "id": "tropoi.numerics.native.library.clip_truncate",
+      "kind": "function",
+      "module": "tropoi.numerics.native.library",
+      "qualname": "clip_truncate",
+      "type": "function"
+    },
+    {
+      "id": "tropoi.numerics.native.library.host_library",
+      "kind": "function",
+      "module": "tropoi.numerics.native.library",
+      "qualname": "host_library",
+      "type": "function"
+    },
+    {
+      "id": "tropoi.numerics.native.library.portable_unary",
+      "kind": "function",
+      "module": "tropoi.numerics.native.library",
+      "qualname": "portable_unary",
+      "type": "function"
+    },
+    {
+      "id": "tropoi.numerics.native.library.searchsorted_left",
+      "kind": "function",
+      "module": "tropoi.numerics.native.library",
+      "qualname": "searchsorted_left",
+      "type": "function"
+    },
+    {
+      "id": "tropoi.numerics.native.library.thomas_host",
+      "kind": "function",
+      "module": "tropoi.numerics.native.library",
+      "qualname": "thomas_host",
       "type": "function"
     },
     {
@@ -28859,20 +29046,6 @@
       "type": "function"
     },
     {
-      "id": "tropoi.temporal.native.build_identity.digest",
-      "kind": "function",
-      "module": "tropoi.temporal.native.build_identity",
-      "qualname": "digest",
-      "type": "function"
-    },
-    {
-      "id": "tropoi.temporal.native.build_identity.source_files",
-      "kind": "function",
-      "module": "tropoi.temporal.native.build_identity",
-      "qualname": "source_files",
-      "type": "function"
-    },
-    {
       "id": "tropoi.temporal.semi_implicit.SemiImplicitLeapfrogStepper",
       "kind": "class",
       "module": "tropoi.temporal.semi_implicit",
@@ -29601,13 +29774,6 @@
       "type": "function"
     },
     {
-      "id": "tropoi.temporal.substrate_native.NativeLibraryError",
-      "kind": "class",
-      "module": "tropoi.temporal.substrate_native",
-      "qualname": "NativeLibraryError",
-      "type": "class"
-    },
-    {
       "id": "tropoi.temporal.substrate_native._ColumnArrays",
       "kind": "class",
       "module": "tropoi.temporal.substrate_native",
@@ -29738,13 +29904,6 @@
       "kind": "function",
       "module": "tropoi.temporal.substrate_native",
       "qualname": "specialization",
-      "type": "function"
-    },
-    {
-      "id": "tropoi.temporal.substrate_native.thomas_host",
-      "kind": "function",
-      "module": "tropoi.temporal.substrate_native",
-      "qualname": "thomas_host",
       "type": "function"
     },
     {

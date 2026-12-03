@@ -275,6 +275,14 @@
     {
       "kind": "imports",
       "scopes": [
+        "module"
+      ],
+      "source": "tropoi.numerics.native.library",
+      "target": "tropoi.numerics.native.build"
+    },
+    {
+      "kind": "imports",
+      "scopes": [
         "function"
       ],
       "source": "tropoi.physics.boundary_layer",
@@ -4142,6 +4150,14 @@
       "scopes": [
         "module"
       ],
+      "source": "tropoi.temporal.native.library",
+      "target": "tropoi.numerics.native.build"
+    },
+    {
+      "kind": "imports",
+      "scopes": [
+        "module"
+      ],
       "source": "tropoi.temporal.semi_implicit",
       "target": "tropoi.spatial.laplacian"
     },
@@ -4212,6 +4228,14 @@
     {
       "kind": "imports",
       "scopes": [
+        "module"
+      ],
+      "source": "tropoi.temporal.substrate_native",
+      "target": "tropoi.numerics.native.build"
+    },
+    {
+      "kind": "imports",
+      "scopes": [
         "function"
       ],
       "source": "tropoi.temporal.substrate_native",
@@ -4239,7 +4263,7 @@
         "module"
       ],
       "source": "tropoi.temporal.substrate_native",
-      "target": "tropoi.temporal.native.build_identity"
+      "target": "tropoi.temporal.native.library"
     },
     {
       "kind": "imports",
@@ -4500,6 +4524,37 @@
       ],
       "third_party_imports": [
         "matplotlib"
+      ]
+    },
+    {
+      "category": "code",
+      "dynamic_import_calls": 0,
+      "id": "tropoi.numerics.native.build",
+      "is_package": false,
+      "path": "tropoi/numerics/native/build.py",
+      "stdlib_imports": [
+        "__future__",
+        "ctypes",
+        "dataclasses",
+        "hashlib",
+        "importlib",
+        "pathlib",
+        "re"
+      ],
+      "third_party_imports": []
+    },
+    {
+      "category": "code",
+      "dynamic_import_calls": 0,
+      "id": "tropoi.numerics.native.library",
+      "is_package": false,
+      "path": "tropoi/numerics/native/library.py",
+      "stdlib_imports": [
+        "__future__",
+        "ctypes"
+      ],
+      "third_party_imports": [
+        "numpy"
       ]
     },
     {
@@ -6914,13 +6969,11 @@
     {
       "category": "code",
       "dynamic_import_calls": 0,
-      "id": "tropoi.temporal.native.build_identity",
+      "id": "tropoi.temporal.native.library",
       "is_package": false,
-      "path": "tropoi/temporal/native/build_identity.py",
+      "path": "tropoi/temporal/native/library.py",
       "stdlib_imports": [
-        "__future__",
-        "hashlib",
-        "pathlib"
+        "__future__"
       ],
       "third_party_imports": []
     },
@@ -6992,8 +7045,7 @@
       "path": "tropoi/temporal/substrate_native.py",
       "stdlib_imports": [
         "__future__",
-        "ctypes",
-        "importlib"
+        "ctypes"
       ],
       "third_party_imports": [
         "cupy",

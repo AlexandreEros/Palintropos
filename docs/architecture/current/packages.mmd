@@ -41,6 +41,9 @@ flowchart TD
         n_tropoi_ophysics["physics (19 modules)"]
         n_tropoi_ophysics_oradiation["physics.radiation (5 modules)"]
     end
+    subgraph g_numerics["layer numerics"]
+        n_tropoi_onumerics_onative["numerics.native (2 modules)"]
+    end
     n_tropoi_ocli -->|5| n_tropoi_orepresentation_oarchive
     n_tropoi_ocli -->|7| n_tropoi_orepresentation_ovisual
     n_tropoi_ocli -->|1| n_tropoi_orun_oairless
@@ -145,12 +148,14 @@ flowchart TD
     n_tropoi_ospatial_oterrain -.->|"1, type-only"| n_tropoi_ospatial_otransforms
     n_tropoi_ospatial_otransforms -->|2| n_tropoi_ospatial_ogrids
     n_tropoi_ospatial_otransforms -->|3| n_tropoi_ospatial_otransforms_ocuda
+    n_tropoi_otemporal -->|1| n_tropoi_onumerics_onative
     n_tropoi_otemporal -->|4| n_tropoi_ophysics
     n_tropoi_otemporal -->|9| n_tropoi_ospatial
     n_tropoi_otemporal -->|1| n_tropoi_ospatial_ostates
     n_tropoi_otemporal -->|1| n_tropoi_ospatial_oterrain
     n_tropoi_otemporal -->|1| n_tropoi_otemporal_onative
     n_tropoi_otemporal -->|2| n_tropoi_otemporal_otendencies
+    n_tropoi_otemporal_onative -->|1| n_tropoi_onumerics_onative
     n_tropoi_otemporal_otendencies -->|4| n_tropoi_ophysics
     n_tropoi_otemporal_otendencies -->|11| n_tropoi_ospatial
     n_tropoi_otemporal_otendencies -->|3| n_tropoi_ospatial_ostates

@@ -9,7 +9,7 @@ Index: [all packages](../index.md) · parent [`tropoi.temporal`](tropoi.temporal
 | Module | Category | Classes | Public functions |
 |---|---|---|---|
 | `tropoi.temporal.native` | empty | – | – |
-| `tropoi.temporal.native.build_identity` | code | – | `digest`, `source_files` |
+| `tropoi.temporal.native.library` | code | – | – |
 
 ## Imports
 
@@ -21,11 +21,14 @@ This package's modules and the import edges between them; every other package is
 flowchart LR
     subgraph g_tropoi_otemporal_onative["temporal.native"]
         n_tropoi_otemporal_onative["temporal.native"]
-        n_tropoi_otemporal_onative_obuild__identity["temporal.native.build#95;identity"]
+        n_tropoi_otemporal_onative_olibrary["temporal.native.library"]
     end
+    p_tropoi_onumerics_onative["package numerics.native"]
     p_tropoi_otemporal["package temporal"]
-    p_tropoi_otemporal -->|1| n_tropoi_otemporal_onative_obuild__identity
+    p_tropoi_otemporal -->|1| n_tropoi_otemporal_onative_olibrary
+    n_tropoi_otemporal_onative_olibrary -->|1| p_tropoi_onumerics_onative
     classDef other fill:none,stroke-dasharray:3 3
+    class p_tropoi_onumerics_onative other
     class p_tropoi_otemporal other
 ```
 

@@ -532,13 +532,15 @@ python -c "from pathlib import Path; from tropoi.representation.diagnostics.bve 
 5. Run the same transform, Jacobian, velocity, diagnostics, RH4, provenance, and
    end-to-end tests used for both current backends.
 
-### Native substrate code (C++)
+### Native code (C++)
 
 The conductive substrate's physics and its numerical algorithms have one
 canonical implementation in portable C++:
 
-* `src/tropoi/numerics/native/pt`: the portability layer, Thomas and
-  safeguarded Newton;
+* `src/tropoi/numerics/native/pt`: the portability layer, Thomas,
+  safeguarded Newton, the table-lookup primitives and the canonical ordered
+  summation (`blocked_pairwise_sum`, adjacent pairwise trees over blocks of
+  16);
 * `src/tropoi/physics/native/pt`: material laws and the substrate's
   pointwise terms;
 * `src/tropoi/temporal/native`: the backward-Euler composition and the CUDA
@@ -556,26 +558,36 @@ accumulation are each one CuPy kernel, written in the reference's operation
 order with `__dmul_rn` products; tests check them bit for bit against the
 plain-expression forms.
 
+**Libraries and their identity.** Each owning layer declares its native
+library in `tropoi/<layer>/native/library.py`, with the build tooling of
+`tropoi/numerics/native/build.py` (host flags, NVRTC options, digest, and
+the ABI and digest check on load). A library's identity is the
+`#include` closure of its driver with the flags, so a change to one owner's
+headers re-identifies only the libraries that include them:
+
+| Library | Owner | Drivers | Content |
+| --- | --- | --- | --- |
+| `tropoi.numerics._native` | numerics | `numerics/native/drivers/host_driver.cpp` | the numerical algorithms on their own, for tests against independent implementations |
+| `tropoi.temporal._substrate_native` | temporal | `temporal/native/drivers/{host_driver.cpp,cuda_driver.cu}` | the substrate step |
+
 * **GPU.** Nothing needs to be built. The headers ship as package data and
   NVRTC compiles them through CuPy at run time, specialized for each
-  configuration. CuPy caches the result on disk, and a digest of every
-  header is part of the cache key.
-* **CPU.** The library `tropoi.temporal._substrate_native` is built once, by
-  setuptools, with GCC or Clang. Nothing is compiled at run time. Build it
-  in either of these ways:
+  configuration. CuPy caches the result on disk, and the digest of the
+  driver's include closure is part of the cache key.
+* **CPU.** The libraries are built once, by setuptools, with GCC or Clang.
+  Nothing is compiled at run time. Build them in either of these ways:
 
   ```bash
   pip install -e .                      # editable install (also builds it)
   python setup.py build_ext --inplace   # a source tree used with PYTHONPATH=src
   ```
 
-  The extension is optional, so a machine without a C++ compiler still
+  The extensions are optional, so a machine without a C++ compiler still
   installs the package and runs on the GPU. CPU execution then fails, and
-  says how to build the library. A library built from other sources or flags
-  is refused at load, through the digest in
-  `temporal/native/build_identity.py`, so rebuild after changing a header.
-  Each worktree builds its own copy. CI builds the library and asserts that
-  it loads. Windows/MSVC is not supported for the CPU build yet. Colab has
+  says how to build the libraries. A library built from other sources or
+  flags is refused at load, so rebuild after changing a header. Each
+  worktree builds its own copy. CI builds the libraries and asserts that
+  they load. Windows/MSVC is not supported for the CPU build yet. Colab has
   `g++`, so `pip install -e .` there builds it.
 * **Floating point.** FP64. No product is contracted into an FMA: on the
   device every product is `__dmul_rn` and CuPy's default flags are used, and

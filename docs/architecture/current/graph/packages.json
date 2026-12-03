@@ -730,6 +730,13 @@
     },
     {
       "kind": "imports",
+      "module_edges": 1,
+      "runtime_module_edges": 1,
+      "source": "tropoi.temporal",
+      "target": "tropoi.numerics.native"
+    },
+    {
+      "kind": "imports",
       "module_edges": 4,
       "runtime_module_edges": 4,
       "source": "tropoi.temporal",
@@ -769,6 +776,13 @@
       "runtime_module_edges": 2,
       "source": "tropoi.temporal",
       "target": "tropoi.temporal.tendencies"
+    },
+    {
+      "kind": "imports",
+      "module_edges": 1,
+      "runtime_module_edges": 1,
+      "source": "tropoi.temporal.native",
+      "target": "tropoi.numerics.native"
     },
     {
       "kind": "imports",
@@ -812,6 +826,11 @@
       "id": "tropoi.cli",
       "internal_edges": 4,
       "modules": 5
+    },
+    {
+      "id": "tropoi.numerics.native",
+      "internal_edges": 1,
+      "modules": 2
     },
     {
       "id": "tropoi.physics",

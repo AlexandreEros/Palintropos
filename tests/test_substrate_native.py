@@ -3,8 +3,8 @@ library's guards.
 
 The step's equations are verified independently in test_substrate.py and
 test_substrate_nonlinear.py (analytical, manufactured, finite-difference
-Jacobian and conservation tests), and its Thomas elimination here against
-numpy.linalg.solve. Comparisons of the CUDA and the CPU builds of the same
+Jacobian and conservation tests), and its Thomas elimination against
+numpy.linalg.solve in test_numerics_native.py. Comparisons of the CUDA and the CPU builds of the same
 code check consistency across backends, not correctness: they agree
 within the G-GPU criteria (|dT| <= 1e-6 K, identical Newton counts), and bit
 for bit only where the host's math library rounds as libdevice does.
@@ -17,11 +17,12 @@ import re
 import numpy as np
 import pytest
 
+from tropoi.numerics.native import build
 from tropoi.physics.materials import DepthProfile, Stratum, ledlow_1992
 from tropoi.physics.substrate import ConductiveSubstrate
 from tropoi.spatial.vertical import stratified_interfaces
 from tropoi.temporal import substrate_native
-from tropoi.temporal.native import build_identity
+from tropoi.temporal.native.library import LIBRARY
 from tropoi.temporal.substrate import BackwardEulerSubstrate, SubstrateSolveError
 
 #: the existing G-GPU bound (docs/validation/PLANET-ONE-GATES.md, A2)
@@ -101,25 +102,6 @@ def test_cuda_and_cpu_builds_agree_within_the_g_gpu_criteria():
         print(sub.layers, "layers: CUDA and CPU bitwise:", bitwise)
 
 
-def test_native_thomas_matches_an_independent_solver():
-    """pt::thomas against numpy.linalg.solve on diagonally dominant systems
-    of 1 to the full capacity of rows; larger systems are refused."""
-    rng = np.random.default_rng(11)
-    cap = substrate_native.host_library().layer_capacity + 1
-    for n in (1, 2, 3, 17, 52, cap):
-        lower, upper = rng.uniform(-1, 1, n - 1), rng.uniform(-1, 1, n - 1)
-        diag = (np.abs(np.r_[lower, 0.0]) + np.abs(np.r_[0.0, upper])
-                + rng.uniform(0.5, 2.0, n)) * rng.choice([-1.0, 1.0], n)
-        rhs = rng.uniform(-10, 10, n)
-        A = np.diag(diag) + np.diag(lower, -1) + np.diag(upper, 1)
-        x = substrate_native.thomas_host(lower, diag, upper, rhs)
-        np.testing.assert_allclose(x, np.linalg.solve(A, rhs), rtol=1e-12, atol=1e-12)
-        np.testing.assert_allclose(A @ x, rhs, rtol=1e-12, atol=1e-11)
-    with pytest.raises(ValueError, match="rows"):
-        substrate_native.thomas_host(np.ones(cap), np.full(cap + 1, 4.0), np.ones(cap),
-                                     np.ones(cap + 1))
-
-
 @pytest.mark.parametrize("backend", ["numpy", "cupy"])
 def test_convergence_failure_raises_and_names_the_columns(backend):
     xp = np if backend == "numpy" else _cupy()
@@ -157,7 +139,7 @@ def test_a_stale_or_missing_library_is_refused(monkeypatch):
     substrate_native.host_library()                    # the real one loads
     monkeypatch.setattr(substrate_native, "_HOST", None)
     monkeypatch.setattr(substrate_native, "_DIGESTS", {})
-    monkeypatch.setattr(build_identity, "digest", lambda flags=None: "0" * 64)
+    monkeypatch.setattr(build.Library, "digest", lambda self, device=False: "0" * 64)
     with pytest.raises(substrate_native.NativeLibraryError, match="other sources"):
         substrate_native.host_library()
     monkeypatch.undo()
@@ -169,12 +151,12 @@ def test_a_stale_or_missing_library_is_refused(monkeypatch):
 
 
 def test_an_older_library_is_refused_before_its_newer_exports_are_resolved(monkeypatch):
-    """A library of an earlier ABI (without, say, pt_numerics_thomas) is
+    """A library of an earlier ABI (without, say, pt_substrate_evaluate) is
     reported as stale with the rebuild instructions, not as a missing
     symbol; provenance then records it as unavailable."""
     class Older:
         def __init__(self):
-            self.pt_substrate_abi_version = lambda: substrate_native.ABI_VERSION - 1
+            self.pt_substrate_abi_version = lambda: LIBRARY.abi - 1
             self.pt_substrate_build_digest = lambda: b"0" * 64
 
     monkeypatch.setattr(substrate_native, "_HOST", None)
@@ -184,7 +166,7 @@ def test_an_older_library_is_refused_before_its_newer_exports_are_resolved(monke
     d = substrate_native.describe(_three_strata(), "numpy")
     assert d["host_library"].startswith("unavailable")
     monkeypatch.setattr(substrate_native.ctypes, "CDLL", lambda path: object())
-    with pytest.raises(substrate_native.NativeLibraryError, match="not a native"):
+    with pytest.raises(substrate_native.NativeLibraryError, match="not the native CPU library"):
         substrate_native.host_library()
 
 
@@ -194,12 +176,12 @@ def test_native_include_direction_follows_the_layers():
     allowed = {"numerics": ("pt/portable.h", "thomas.h", "../portable.h"),
                "physics": ("pt/portable.h", "materials.h")}
     for layer, ok in allowed.items():
-        root = build_identity.TROPOI / layer / "native"
+        root = build.TROPOI / layer / "native"
         for h in root.rglob("*.h"):
             for inc in re.findall(r'#include\s+"([^"]+)"', h.read_text()):
                 assert inc in ok, (h, inc)
     # the temporal composition includes physics only through its template parameter
-    be = (build_identity.TROPOI / "temporal" / "native" / "pt" / "temporal" /
+    be = (build.TROPOI / "temporal" / "native" / "pt" / "temporal" /
           "backward_euler.h").read_text()
     assert re.findall(r'#include\s+"([^"]+)"', be) == ["pt/portable.h"]
 
@@ -208,7 +190,7 @@ def test_provenance_describes_the_native_build():
     from tropoi.run.airless.config import mercury_vpw99
     from tropoi.run.airless.experiment import build_substrate
     d = BackwardEulerSubstrate(build_substrate(mercury_vpw99())).describe("numpy")
-    assert d["source_digest_host"] == build_identity.digest(build_identity.HOST_FLAGS)
+    assert d["source_digest_host"] == LIBRARY.digest()
     assert "-ffp-contract=off" in d["host_build"]
     assert d["host_layer_capacity"] >= 51
 

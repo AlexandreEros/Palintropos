@@ -102,6 +102,15 @@
     {
       "direction": "down",
       "kind": "imports",
+      "module_edges": 2,
+      "package_edges": 2,
+      "source": "temporal",
+      "target": "numerics",
+      "type_checking_only_package_edges": 0
+    },
+    {
+      "direction": "down",
+      "kind": "imports",
       "module_edges": 8,
       "package_edges": 2,
       "source": "temporal",
@@ -125,6 +134,13 @@
       "id": "cli",
       "internal_package_edges": 0,
       "modules": 5,
+      "packages": 1
+    },
+    {
+      "depth": 6,
+      "id": "numerics",
+      "internal_package_edges": 0,
+      "modules": 2,
       "packages": 1
     },
     {

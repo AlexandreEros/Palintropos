@@ -112,7 +112,7 @@
     }
   },
   "discovered": {
-    "classes": 251,
+    "classes": 252,
     "cli_handlers": {
       "cli-capsule-command": "tropoi.cli.capsule._command",
       "cli-gen": "tropoi.cli.main._cmd_gen",
@@ -265,16 +265,16 @@
         "tropoi.temporal.hooks.rk4_real_axis_limit"
       ]
     },
-    "functions": 2083,
-    "modules": 201,
+    "functions": 2094,
+    "modules": 203,
     "packages": 30
   },
   "limits": {
     "call_sites": {
-      "builtin": 4840,
-      "external": 3100,
-      "internal": 3680,
-      "unresolved": 4910
+      "builtin": 4850,
+      "external": 3115,
+      "internal": 3708,
+      "unresolved": 4921
     },
     "dynamic_import_sites": {
       "tropoi.representation.archive.writer": 1
@@ -315,6 +315,10 @@
       ],
       "tropoi.cli": [
         "README.md"
+      ],
+      "tropoi.numerics": [
+        "_native.cpython-312-x86_64-linux-gnu.so",
+        "_native.cpython-313-x86_64-linux-gnu.so"
       ],
       "tropoi.physics": [
         "README.md"
@@ -393,7 +397,9 @@
       "tropoi.temporal": [
         "README.md",
         "SAVED_RUNS.md",
-        "SEMI_IMPLICIT.md"
+        "SEMI_IMPLICIT.md",
+        "_substrate_native.cpython-312-x86_64-linux-gnu.so",
+        "_substrate_native.cpython-313-x86_64-linux-gnu.so"
       ],
       "tropoi.temporal.tendencies": [
         "PRIMITIVE_EQUATIONS.md",
@@ -662,14 +668,14 @@
         ]
       }
     },
-    "classes": 251,
+    "classes": 252,
     "classes_in_inheritance_overview": 23,
     "containment": {
-      "class": 251,
-      "module": 117,
-      "package": 23
+      "class": 252,
+      "module": 118,
+      "package": 25
     },
-    "modules": 201,
+    "modules": 203,
     "package_pages": 30
   },
   "rules": {

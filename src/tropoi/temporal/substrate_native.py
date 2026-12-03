@@ -14,29 +14,22 @@ launches it:
   installation (``setup.py``) from the same headers, with run-time law
   selection and a fixed layer capacity. It is called through a plain C ABI.
   No CUDA is needed, and nothing is compiled at run time. A library whose
-  build digest does not match the installed sources is refused.
+  build digest does not match the installed sources is refused
+  (``tropoi.numerics.native.build``; the library is declared in
+  ``tropoi.temporal.native.library``).
 
 Nothing here defines physics or numerics; see the headers.
 """
 from __future__ import annotations
 
 import ctypes
-import importlib.util
 
 import numpy as np
 
-from tropoi.temporal.native import build_identity
+from tropoi.numerics.native.build import DEVICE_OPTIONS, NativeLibraryError
+from tropoi.temporal.native.library import LIBRARY
 
 __all__ = ["NativeLibraryError", "describe", "host_library", "law_parameters", "specialization"]
-
-ABI_VERSION = 3
-REBUILD = ("build it with a C++ compiler (GCC or Clang): `pip install -e .` from the "
-           "repository, or `python setup.py build_ext --inplace` for a source tree used "
-           "through PYTHONPATH")
-
-
-class NativeLibraryError(RuntimeError):
-    """The native CPU library is missing, stale or incompatible."""
 
 
 # -- configuration -> specialization and flat data ---------------------------------------
@@ -133,36 +126,10 @@ def host_library():
     global _HOST
     if _HOST is not None:
         return _HOST
-    spec = importlib.util.find_spec("tropoi.temporal._substrate_native")
-    if spec is None or not spec.origin:
-        raise NativeLibraryError("the native CPU substrate library tropoi.temporal."
-                                 f"_substrate_native is not built; {REBUILD}")
-    lib = ctypes.CDLL(spec.origin)
-    # identity first: a library from other sources may lack later exports
-    try:
-        lib.pt_substrate_abi_version.restype = ctypes.c_int
-        lib.pt_substrate_build_digest.restype = ctypes.c_char_p
-        abi = lib.pt_substrate_abi_version()
-        built = lib.pt_substrate_build_digest().decode()
-    except AttributeError as exc:
-        raise NativeLibraryError(f"the library at {spec.origin} is not a native CPU substrate "
-                                 f"library ({exc}); rebuild it: {REBUILD}") from exc
-    expected = _digest(build_identity.HOST_FLAGS)
-    if abi != ABI_VERSION or built != expected:
-        raise NativeLibraryError(
-            f"the native CPU substrate library at {spec.origin} was built from other sources "
-            f"(ABI {abi}, digest {built[:16]}...; these sources: ABI {ABI_VERSION}, "
-            f"{expected[:16]}...); rebuild it: {REBUILD}")
-    for name, res in (("pt_substrate_build_flags", ctypes.c_char_p),
-                      ("pt_substrate_layer_capacity", ctypes.c_int),
-                      ("pt_substrate_max_strata", ctypes.c_int),
-                      ("pt_substrate_step", ctypes.c_int),
-                      ("pt_substrate_evaluate", ctypes.c_int),
-                      ("pt_numerics_thomas", ctypes.c_int)):
-        getattr(lib, name).restype = res
-    lib.origin = spec.origin
-    lib.digest = built
-    lib.flags = lib.pt_substrate_build_flags().decode()
+    lib = LIBRARY.load((("pt_substrate_layer_capacity", ctypes.c_int),
+                        ("pt_substrate_max_strata", ctypes.c_int),
+                        ("pt_substrate_step", ctypes.c_int),
+                        ("pt_substrate_evaluate", ctypes.c_int)))
     lib.layer_capacity = lib.pt_substrate_layer_capacity()
     lib.max_strata = lib.pt_substrate_max_strata()
     _HOST = lib
@@ -192,31 +159,29 @@ ENTRY = "pt_substrate_step"
 _DIGESTS: dict = {}
 
 
-def _digest(flags) -> str:
-    """The source digest, computed once per process (sources do not change
-    under a running process)."""
-    key = tuple(flags)
-    if key not in _DIGESTS:
-        _DIGESTS[key] = build_identity.digest(flags)
-    return _DIGESTS[key]
+def _digest(device: bool) -> str:
+    """The source digest of the host or device driver, computed once per
+    process (sources do not change under a running process)."""
+    if device not in _DIGESTS:
+        _DIGESTS[device] = LIBRARY.digest(device=device)
+    return _DIGESTS[device]
 
 
 def _device_kernel(sub):
     import cupy as cp
     laws, _, _, _, _ = specialization(sub)
     name = f"substrate_step<{sub.layers}, {laws}>"
-    key = (name, _digest(build_identity.DEVICE_OPTIONS))
+    key = (name, _digest(True))
     if key not in _KERNELS:
         # A plain extern "C" entry for the specialization, not a name
         # expression: CuPy does not cache modules compiled with name
         # expressions on disk. The cache key is this source (with the digest
-        # of every header) and the options.
+        # of every header it includes) and the options.
         code = (f"// pt sources {key[1]}\n"
-                + (build_identity.DRIVERS / "cuda_driver.cu").read_text()
+                + LIBRARY.device.read_text()
                 + f'\nextern "C" __global__ void {ENTRY}(PT_STEP_PARAMS) {{\n'
                   f"    {name}(PT_STEP_ARGS);\n}}\n")
-        options = tuple(f"-I{d}" for d in (*build_identity.INCLUDE_DIRS, build_identity.DRIVERS))
-        module = cp.RawModule(code=code, options=options + build_identity.DEVICE_OPTIONS)
+        module = cp.RawModule(code=code, options=LIBRARY.device_options())
         _KERNELS[key] = module.get_function(ENTRY)
     return _KERNELS[key], name
 
@@ -387,29 +352,13 @@ def evaluate_host(sub, th_old, x, dt, absorbed, dflux, fref, bottom, source=None
     return R, lo, di, up
 
 
-def thomas_host(lower, diag, upper, rhs) -> np.ndarray:
-    """Solve one tridiagonal system (diag (n,), lower and upper (n - 1,))
-    with the native pt::thomas of the CPU library: for verifying the
-    numerics against an independent solver."""
-    lib = host_library()
-    f = lambda a: np.ascontiguousarray(a, dtype=np.float64)                    # noqa: E731
-    lower, diag, upper, rhs = f(lower), f(diag), f(upper), f(rhs)
-    n = diag.size
-    x = np.empty(n)
-    p = lambda a: a.ctypes.data_as(ctypes.c_void_p)                            # noqa: E731
-    if lib.pt_numerics_thomas(ctypes.c_int(n), p(lower), p(diag), p(upper), p(rhs), p(x)):
-        raise ValueError(f"the CPU library solves systems of 1 to {lib.layer_capacity + 1} "
-                         f"rows, not {n}")
-    return x
-
-
 def describe(sub, backend: str) -> dict:
     """Provenance of the implementation a run uses, without compiling."""
     laws, _, _, _, _ = specialization(sub)
     out = {"implementation": "native C++ (tropoi pt headers), backward Euler + safeguarded "
                              "Newton + Thomas, FP64, no FMA contraction",
-           "source_digest_host": build_identity.digest(build_identity.HOST_FLAGS),
-           "source_digest_device": build_identity.digest(build_identity.DEVICE_OPTIONS),
+           "source_digest_host": LIBRARY.digest(),
+           "source_digest_device": LIBRARY.digest(device=True),
            "backend": backend}
     if backend == "cupy":
         try:
@@ -418,7 +367,7 @@ def describe(sub, backend: str) -> dict:
         except Exception as exc:                                    # noqa: BLE001
             out["nvrtc_version"] = f"unavailable: {exc!r}"
         out["device_specialization"] = f"substrate_step<{sub.layers}, {laws}>"
-        out["device_options"] = list(build_identity.DEVICE_OPTIONS)
+        out["device_options"] = list(DEVICE_OPTIONS)
     else:
         try:
             lib = host_library()
