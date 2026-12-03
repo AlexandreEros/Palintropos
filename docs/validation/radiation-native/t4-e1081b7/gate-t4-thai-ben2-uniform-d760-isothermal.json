@@ -1,0 +1,86 @@
+{
+ "capture": "/content/captures/thai-ben2-uniform-d760.npz",
+ "source": "isothermal",
+ "columns": 2048,
+ "per_point": {
+  "sw_up": {
+   "n": 32915456,
+   "bitwise_fraction": 1.0,
+   "bitwise": true
+  },
+  "sw_down": {
+   "n": 32915456,
+   "bitwise_fraction": 1.0,
+   "bitwise": true
+  },
+  "sw_direct": {
+   "n": 32915456,
+   "bitwise_fraction": 1.0,
+   "bitwise": true
+  },
+  "lw_up": {
+   "n": 16793600,
+   "bitwise_fraction": 1.0,
+   "bitwise": true
+  },
+  "lw_down": {
+   "n": 16793600,
+   "bitwise_fraction": 1.0,
+   "bitwise": true
+  }
+ },
+ "fluxes": {
+  "lw_up": {
+   "n": 83968,
+   "bitwise_fraction": 1.0,
+   "bitwise": true
+  },
+  "lw_down": {
+   "n": 83968,
+   "bitwise_fraction": 1.0,
+   "bitwise": true
+  },
+  "sw_up": {
+   "n": 83968,
+   "bitwise_fraction": 1.0,
+   "bitwise": true
+  },
+  "sw_down": {
+   "n": 83968,
+   "bitwise_fraction": 1.0,
+   "bitwise": true
+  },
+  "sw_down_direct": {
+   "n": 83968,
+   "bitwise_fraction": 1.0,
+   "bitwise": true
+  },
+  "heating": {
+   "n": 81920,
+   "bitwise_fraction": 1.0,
+   "bitwise": true
+  }
+ },
+ "bitwise": true,
+ "provenance": {
+  "commit": "e1081b78c22b449c9f55f1137bf2416e6ac6cb9a",
+  "dirty": true,
+  "device": "Tesla T4",
+  "cupy": "14.0.1",
+  "nvrtc": [
+   13,
+   0
+  ],
+  "radiation_native": {
+   "implementation": "native C++ (tropoi pt headers): two-stream adding, correlated-k and Planck lookups, blocked pairwise spectral sum; FP64, no FMA contraction",
+   "source_digest_host": "2e78648dcb6778a098d1530b614a84fdd9c5235af1db7ac81627a0bf6fc87829",
+   "source_digest_device": "2eb263c0ab9d5d513b1f36a5dc5b090b4cdb56e4e20f7d3ea0e8b58ee39224b2",
+   "backend": "cupy",
+   "nvrtc_version": [
+    13,
+    0
+   ]
+  },
+  "numpy": "2.4.6"
+ }
+}

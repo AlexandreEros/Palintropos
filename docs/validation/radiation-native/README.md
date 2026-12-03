@@ -1,0 +1,243 @@
+# Native radiative transfer: production migration and evidence
+
+Step 1 of the agreed atmospheric order: the radiative-transfer column solver
+moves to the canonical portable C++ implementation. The study, the prototype
+and the migration proposal are in PR #94 (`study/native-radiation`,
+`docs/validation/radiation-native/` there). The owner approved its decisions
+A–E on 3 December 2026 and authorized this migration. Stage H (the boundary
+layer's tridiagonal solve) is a separate task and is not touched here.
+
+Throughout, *measured* means a number recorded in the evidence files named
+below; anything else is labelled.
+
+## Decisions applied
+
+| | Decision | Where |
+| --- | --- | --- |
+| A | The canonical summation order is the CPU definition too: the CPU results change by the characterized amount and no longer reproduce NumPy's reduction bit for bit | `radiation_host.cpp` (`pt::pairwise_tree` per block, blocks in order) |
+| B | Build tooling in `numerics`; one CPU library per owning layer; physics does not depend on temporal | `numerics/native/build.py`; `<layer>/native/library.py`; `tropoi.numerics._native`, `tropoi.physics._radiation_native`, `tropoi.temporal._substrate_native` |
+| C | Pairwise blocks of 16, independent of memory chunking | `numerics/native/pt/numerics/summation.h` (`PAIRWISE_BLOCK`); `Radiation(chunk=...)` removed |
+| D | `sqrt` and `log` in `portable.h`, with regression tests | `pt/portable.h`; `tests/test_numerics_native.py` |
+| E | Analytic stellar providers stay Python, with the thermal stream native | `tropoi.physics.radiation.native` |
+
+## Stages and pull requests
+
+| Stage | Branch | Content |
+| --- | --- | --- |
+| R1 | `feature/radiation-r1-native-build` | build tooling and per-layer libraries; numerics lookup and summation; `sqrt`/`log`. The substrate's arithmetic is unchanged |
+| R2 | `feature/radiation-r2-native-transfer` (on R1) | the physics headers and drivers; `Radiation.fluxes` delegates to them on CuPy and NumPy; the Python transfer kept as the migration reference `tropoi.physics.radiation._reference` |
+| R3 | not started | removal of the Python transfer after review of these gates |
+
+R3 is deliberately a separate change, as stage G was for the substrate: the
+reference is what a reviewer needs to reproduce the bitwise gates.
+
+## Architecture
+
+| Responsibility | Location |
+| --- | --- |
+| Portability (`real`, `__dmul_rn`, libm/libdevice functions) | `numerics/native/pt/portable.h` |
+| Table lookup: NaN-propagating `clip`, `searchsorted_left` (NaN last, as NumPy and CuPy), index clip, truncation, interval weight | `numerics/native/pt/numerics/lookup.h` |
+| Canonical ordered sum: `pairwise_tree`, `blocked_pairwise_sum` | `numerics/native/pt/numerics/summation.h` |
+| Two-stream physics: closures, delta scaling, diffuse layer, linear-in-τ thermal sources, direct beam, adding | `physics/native/pt/physics/radiation/twostream.h` |
+| Correlated-k optics: out-of-table test; table weights and evaluation at a point; band-Planck weights and evaluation; gray σT⁴ | `physics/native/pt/physics/radiation/kdist.h` |
+| Column composition at one spectral point, in two stages (point-independent preparation, then transfer) | `physics/native/drivers/radiation_column.h` |
+| Execution: CUDA (prepare; transfer with the block tree in warp shuffles; block sum) and CPU (loops, `pairwise_tree`) | `physics/native/drivers/radiation_{cuda.cu,host.cpp}` |
+| Glue: providers to native descriptions, refusal of unsupported providers at construction, launches, provenance | `physics/radiation/native.py` |
+| The contract (`Column`, `LowerBoundary`, `RadiativeFluxes`, heating) | `physics/radiation/scheme.py` |
+
+What stays Python, as single definitions: configuration, table loading and
+hashing; the gray optical-depth profiles (they reach the transfer as arrays);
+the analytic stellar providers (decision E); the bounds policy and its
+refusal message (`_CorrelatedK.refuse_outside`); diagnostics.
+
+**Identity.** Each library's digest covers the `#include` closure of its
+driver plus its flags. A radiation change leaves the substrate's digest and
+CuPy cache alone, and the reverse (`tests/test_numerics_native.py`). Radiative
+runs record `radiation_implementation` (digests, host build or NVRTC
+version) in `config.json`, as airless runs record `substrate_implementation`.
+
+**Behaviour changes for users.**
+- CPU radiation needs the built CPU library (`pip install -e .` or
+  `python setup.py build_ext --inplace`), as the substrate already did; there
+  is no Python fallback and no MSVC build.
+- A provider with no native form, or a subclass overriding a method the
+  native code evaluates (a correlated-k provider's `optical_properties` or
+  `planck`, a gray provider's `planck`), is refused when the `Radiation` is
+  built. Overriding a gray provider's `optical_properties` stays allowed: it
+  is called.
+- `Radiation(chunk=...)` no longer exists (no configuration set it).
+- Correlated-k mass fractions may be profiles of pressure on both backends
+  (the prototype refused them).
+
+## Inputs
+
+The captures are the study's, unchanged (SHA-256 in `CAPTURES-SHA256.txt`):
+
+- THAI Ben 2 correlated-k, uniform σ L40, day 760;
+- THAI Ben 2 correlated-k, stretched σ, day 30;
+- Earth gray dry, 72 steps.
+
+Each is 2,048 columns. The THAI states have 40 layers, 200 thermal and 392
+stellar k-terms. `tools/radiation/native/capture_inputs.py` records them.
+
+## Gates (all measured)
+
+**R1: the substrate's arithmetic is unchanged.**
+
+| Check | Device | Result |
+| --- | --- | --- |
+| 300 backward-Euler steps of Mercury VPW99 columns (12 × 24, varied insolation), SHA-256 of every state, `main` (b7668e0) against R1 | CPU (Clang via Zig, Python 3.12 and 3.13) | identical (`3f6bd29a…`) |
+| same | MX110 | identical (`c9eddd8e…`) |
+| `tools/colab/substrate_gate.py`: the audit's representative state regenerated by the production runner | T4 | identical to the audit's `ef413855…` (`t4-e1081b7/substrate-gate.json`) |
+
+The substrate's digests change, as expected, because `portable.h` changed
+and the digest now covers the include closure:
+
+| | Before | After |
+| --- | --- | --- |
+| Host | `1dd0bb10…` | `b026483d…` |
+| Device | `36285f1b…` | `5ef0bcfd…` |
+
+**R2 on the GPU: bitwise against the reference.** Bitwise means the same
+64 bits (int64 views). The comparisons cover every per-point flux (each
+chunk's two-stream result against the native per-point layout) and every
+output of `Radiation.fluxes`, heating included.
+
+| Gate | T4 (2,048 columns) | MX110 (256-column subsets†) |
+| --- | --- | --- |
+| THAI uniform d760, sources linear, layer-linear, isothermal | bitwise ×3 | bitwise ×3 |
+| THAI stretched d30, same three sources | bitwise ×3 | bitwise ×3 |
+| Earth gray | bitwise | bitwise (2,048 columns) |
+| Coverage: 23 cases | 23 / 23 | 23 / 23 |
+| Full model step, end state after 6 + 72 steps (THAI `dev-thai-ben2-ck`, Earth gray) | bitwise, both | Earth gray: bitwise (2 + 24 steps) |
+
+† The MX110 under WSL hits the display driver's launch watchdog on a full
+THAI launch, so it gates every 8th column.
+
+The 23 coverage cases are:
+- 19 synthetic gray and mixed cases: every closure with and without delta
+  scaling; diffuse incidence; per-column albedo; thin layers; k μ₀ = 1;
+  night and grazing columns; closed bottom; emissivity 0.85; scattering in
+  the thermal stream; analytic stellar providers with the native thermal
+  stream;
+- 4 correlated-k cases on the THAI state: a closed bottom; **a mass-fraction
+  profile** (new, it changes OLR by up to 34 W m⁻²); `clamp` (identical
+  counts, 1,105 and 2,125 on the MX110 subset); `error` (both refuse with the
+  identical message).
+
+**Independent references.** The radiation tests compare against
+line-by-line spectra, numerical solutions of the two-stream equations,
+closed forms and refinement studies:
+- On the CPU library (NumPy arrays, the CI-like environment): they pass.
+- Routed through CUDA (`cuda_pytest_plugin.py`): 55 passed, 2 skipped, over
+  7,876 `Radiation.fluxes` calls, on the T4 and the MX110.
+- On the T4 VM, the radiation and native test files: 127 passed, 2 skipped.
+
+**Full CPU suite, slow tests included** (Python 3.12, the CI pins, Clang via
+Zig):
+- R1: 2,098 passed, 0 failed.
+- R2: 2,104 passed, 0 failed.
+
+## CPU arithmetic (decision A): characterization, not a gate
+
+The CPU build follows the canonical summation order, so it is not required to
+reproduce NumPy's reduction order. Measured on the coverage cases, as the
+largest difference relative to each column's largest magnitude
+(`coverage-*-host.json`):
+
+| Host build against | Cases | WSL: Clang 22, NumPy 2.2.6 | T4 VM: g++ 13.3, NumPy 2.4.6 |
+| --- | --- | --- | --- |
+| NumPy reference | gray and mixed (one spectral point), fluxes | bitwise (19 / 19) | ≤ 1.4e-13 |
+| NumPy reference | gray and mixed, heating | bitwise | ≤ 1.3e-12 |
+| NumPy reference | correlated-k, fluxes | ≤ 4 ulp (≤ 5.2e-16) | ≤ 3,830 ulp (≤ 6.4e-14) |
+| NumPy reference | correlated-k, heating | ≤ 2.8e-14 | ≤ 4.6e-14 |
+| native CUDA | gray and mixed, fluxes / heating | ≤ 1.6e-13 / ≤ 1.1e-12 | the same |
+| native CUDA | correlated-k, fluxes / heating | ≤ 50 ulp (1.5e-15) / ≤ 3.0e-14 | ≤ 60 ulp (3.9e-15) / ≤ 3.6e-14 |
+
+Ulp counts are given only where values are far from zero: near-zero values
+(heating, night columns) make them meaningless.
+
+**What the gray cases establish.** With one spectral point there is no
+summation. So the T4 VM's differences from NumPy in the gray cases (none on
+WSL) come from the elementwise functions: NumPy 2.4's vectorized `exp`,
+`log` and `pow` against the C library the native build calls. Which function
+contributes most was not isolated. The CUDA results differ from both CPU
+builds through libdevice. The production NumPy and CuPy paths already
+differed from each other by up to 719 ulp on correlated-k fluxes (study,
+WSL).
+
+## Performance (T4, measured; `t4-e1081b7/bench-*.json`, `nsys-*`)
+
+| THAI Ben 2 correlated-k, T21L40, 2,048 columns | Reference (the former Python transfer) | Native |
+| --- | --- | --- |
+| One `Radiation.fluxes` call, median of 9 | 0.962 s | **0.152 s** |
+| Kernel launches per call (Nsight Systems) | 37,256 | **15** |
+| Stream synchronizations per call | 38 | **1** |
+| Device copies per call | 4,169 | **3** |
+| Peak memory-pool use above the warm baseline | 277 MB | **61 MB** |
+| Complete model step (72 steps after 6 warm, two runs) | 0.572, 0.579 s | **0.303, 0.289 s** |
+
+| Earth gray dry, T21L25 | Reference | Native |
+| --- | --- | --- |
+| One call | 27.1 ms | **2.1 ms** |
+| Complete model step (two runs) | 0.095, 0.099 s | 0.083, 0.075 s |
+
+Of the 15 launches, the native code accounts for 6: per stream, prepare,
+transfer and block sum. Gray optics skip the stellar prepare. The rest are
+CuPy glue: argument arrays, zeros, the absorbed-bottom difference and heating.
+
+| Kernel time, THAI call | |
+| --- | --- |
+| stellar transfer (392 points) | 114.7 ms |
+| thermal transfer (200 points) | 35.9 ms |
+| prepare ×2, block sums ×2 | 0.9 ms |
+
+**Compile.** NVRTC compiles cold in 1.89 s, and a warm load from CuPy's disk
+cache takes 0.02 s, once per layer count.
+
+**Interpretation.** The call is now kernel-bound: 151 of its 152 ms are in
+the two transfer kernels. That this is FP64-throughput-bound on the T4 is a
+hypothesis consistent with the study's block-size insensitivity; no profiler
+counters were collected.
+
+`dev-thai-ben2-ck` calls radiation every third step (`radiation_interval =
+3`). The call-time difference predicts a saving of (0.962 − 0.152) / 3 ≈ 0.27
+s per step, against 0.28 s measured. So radiation now averages about 0.05 s of
+the 0.30 s step. This is an estimate from call times, not a step breakdown.
+The rest of the step (dynamics, the boundary layer) is what remains to be
+measured when the bottlenecks are reassessed.
+
+## Provenance
+
+- T4: `t4-e1081b7/` (commit `e1081b7`; see its NOTE for the one modified
+  launcher line).
+- MX110 and WSL: `mx110-c23753d/`. The commit `c23753d` differs from
+  `e1081b7` only in the gate tool `coverage.py`, from which a shadowed
+  duplicate function was removed.
+
+Library digests at `e1081b7`:
+
+| Library | Digest |
+| --- | --- |
+| radiation, host | `2e78648d…` |
+| radiation, device | `2eb263c0…` |
+| numerics | `06bf29cf…` |
+| substrate, host | `b026483d…` |
+
+## Open items carried to R3 (not changed here)
+
+- **The closed-bottom normalization** of the re-emitted stellar flux is
+  `lw.planck(T_bottom, all points).sum(axis=-1)`, CuPy's (or NumPy's)
+  reduction of all points, computed by the provider in Python and passed to
+  the native code, so the reference's arithmetic is kept. Making it native in
+  R3 means choosing its summation order. The canonical order would change
+  closed-bottom correlated-k results by rounding. No preset combines a closed
+  bottom with correlated-k today.
+- **The clamp counter** counts a clamped layer state once per block of 16
+  points, as the reference counted it once per chunk. It is a diagnostic
+  that no code reads. R3 may define it per call.
+- **`twostream.py`** and the provider methods `_layer_k`, `optical_properties`
+  and `planck` of the correlated-k providers are used only by the reference
+  (and by the closed-bottom normalization above). They go in R3, and the tests
+  that call the layer functions directly move to host exports of the
+  canonical code.

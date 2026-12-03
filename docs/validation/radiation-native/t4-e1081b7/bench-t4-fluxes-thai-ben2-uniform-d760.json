@@ -1,0 +1,79 @@
+{
+ "capture": "/content/captures/thai-ben2-uniform-d760.npz",
+ "source": "layer-linear",
+ "device": "Tesla T4",
+ "cupy": "14.0.1",
+ "columns": 2048,
+ "layers": 40,
+ "lw_points": 200,
+ "sw_points": 392,
+ "fluxes_call": {
+  "reference": {
+   "median_s": 0.9616200930000218,
+   "min_s": 0.9398626800000329,
+   "max_s": 1.238852221000002,
+   "n": 9
+  },
+  "native": {
+   "median_s": 0.1515462809999235,
+   "min_s": 0.15096013800007313,
+   "max_s": 0.15211002199998802,
+   "n": 9
+  }
+ },
+ "memory_pool_bytes": {
+  "reference": {
+   "peak_used_above_baseline_bytes": 276646400,
+   "baseline_used_bytes": 9921024,
+   "pool_total_bytes": 337982464
+  },
+  "native": {
+   "peak_used_above_baseline_bytes": 61032448,
+   "baseline_used_bytes": 9925632,
+   "pool_total_bytes": 105990144
+  }
+ },
+ "kernels_native": {
+  "pt_rad_stellar_prepare": {
+   "median_s": 0.00012963199615478516,
+   "calls_per_fluxes": 1
+  },
+  "pt_rad_stellar_blocks": {
+   "median_s": 0.11471676635742188,
+   "calls_per_fluxes": 1
+  },
+  "pt_rad_sum_blocks": {
+   "median_s": 0.0002003679946064949,
+   "calls_per_fluxes": 2
+  },
+  "pt_rad_thermal_prepare": {
+   "median_s": 0.00027801600098609924,
+   "calls_per_fluxes": 1
+  },
+  "pt_rad_thermal_blocks": {
+   "median_s": 0.035865825653076173,
+   "calls_per_fluxes": 1
+  }
+ },
+ "provenance": {
+  "commit": "e1081b78c22b449c9f55f1137bf2416e6ac6cb9a",
+  "dirty": true,
+  "device": "Tesla T4",
+  "cupy": "14.0.1",
+  "nvrtc": [
+   13,
+   0
+  ],
+  "radiation_native": {
+   "implementation": "native C++ (tropoi pt headers): two-stream adding, correlated-k and Planck lookups, blocked pairwise spectral sum; FP64, no FMA contraction",
+   "source_digest_host": "2e78648dcb6778a098d1530b614a84fdd9c5235af1db7ac81627a0bf6fc87829",
+   "source_digest_device": "2eb263c0ab9d5d513b1f36a5dc5b090b4cdb56e4e20f7d3ea0e8b58ee39224b2",
+   "backend": "cupy",
+   "nvrtc_version": [
+    13,
+    0
+   ]
+  },
+  "numpy": "2.4.6"
+ }
+}

@@ -1,0 +1,75 @@
+{
+ "capture": "/content/captures/earth-gray-t21l25-s72.npz",
+ "source": "linear",
+ "device": "Tesla T4",
+ "cupy": "14.0.1",
+ "columns": 2048,
+ "layers": 25,
+ "lw_points": 1,
+ "sw_points": 1,
+ "fluxes_call": {
+  "reference": {
+   "median_s": 0.027083705999984886,
+   "min_s": 0.026086557999974502,
+   "max_s": 0.027761770000097385,
+   "n": 9
+  },
+  "native": {
+   "median_s": 0.0021472930000072665,
+   "min_s": 0.0021396270000195727,
+   "max_s": 0.0022547969999777706,
+   "n": 9
+  }
+ },
+ "memory_pool_bytes": {
+  "reference": {
+   "peak_used_above_baseline_bytes": 11176448,
+   "baseline_used_bytes": 901120,
+   "pool_total_bytes": 14188544
+  },
+  "native": {
+   "peak_used_above_baseline_bytes": 9225728,
+   "baseline_used_bytes": 901632,
+   "pool_total_bytes": 11028480
+  }
+ },
+ "kernels_native": {
+  "pt_rad_stellar_blocks": {
+   "median_s": 0.0007311679720878601,
+   "calls_per_fluxes": 1
+  },
+  "pt_rad_sum_blocks": {
+   "median_s": 3.1887999735772616e-05,
+   "calls_per_fluxes": 2
+  },
+  "pt_rad_thermal_prepare": {
+   "median_s": 0.00020710399746894838,
+   "calls_per_fluxes": 1
+  },
+  "pt_rad_thermal_blocks": {
+   "median_s": 0.0003903999924659729,
+   "calls_per_fluxes": 1
+  }
+ },
+ "provenance": {
+  "commit": "e1081b78c22b449c9f55f1137bf2416e6ac6cb9a",
+  "dirty": true,
+  "device": "Tesla T4",
+  "cupy": "14.0.1",
+  "nvrtc": [
+   13,
+   0
+  ],
+  "radiation_native": {
+   "implementation": "native C++ (tropoi pt headers): two-stream adding, correlated-k and Planck lookups, blocked pairwise spectral sum; FP64, no FMA contraction",
+   "source_digest_host": "2e78648dcb6778a098d1530b614a84fdd9c5235af1db7ac81627a0bf6fc87829",
+   "source_digest_device": "2eb263c0ab9d5d513b1f36a5dc5b090b4cdb56e4e20f7d3ea0e8b58ee39224b2",
+   "backend": "cupy",
+   "nvrtc_version": [
+    13,
+    0
+   ]
+  },
+  "numpy": "2.4.6"
+ }
+}

@@ -1,0 +1,61 @@
+{
+ "preset": "earth-gray-dry",
+ "overrides": {
+  "frictional_heating": true
+ },
+ "config_sha256": "748cec4b170c40a170cb14efbd6bac2e59618be54fafe6c7bc4a84ead23dd2be",
+ "device": "Tesla T4",
+ "cupy": "14.0.1",
+ "steps": 72,
+ "warm": 6,
+ "runs": {
+  "reference": {
+   "s_per_step": [
+    0.09528531279166606,
+    0.09931127794444371
+   ],
+   "state_sha256": [
+    "b3250f5a996befaaf9f4c8ab9f53c493fb03e4ea206480e8fb45056343047f92"
+   ],
+   "pool_bytes": [
+    68040192,
+    68040192
+   ]
+  },
+  "native": {
+   "s_per_step": [
+    0.08269816215277753,
+    0.07533493066666747
+   ],
+   "state_sha256": [
+    "b3250f5a996befaaf9f4c8ab9f53c493fb03e4ea206480e8fb45056343047f92"
+   ],
+   "pool_bytes": [
+    66516480,
+    66516480
+   ]
+  }
+ },
+ "end_state_bitwise": true,
+ "provenance": {
+  "commit": "e1081b78c22b449c9f55f1137bf2416e6ac6cb9a",
+  "dirty": true,
+  "device": "Tesla T4",
+  "cupy": "14.0.1",
+  "nvrtc": [
+   13,
+   0
+  ],
+  "radiation_native": {
+   "implementation": "native C++ (tropoi pt headers): two-stream adding, correlated-k and Planck lookups, blocked pairwise spectral sum; FP64, no FMA contraction",
+   "source_digest_host": "2e78648dcb6778a098d1530b614a84fdd9c5235af1db7ac81627a0bf6fc87829",
+   "source_digest_device": "2eb263c0ab9d5d513b1f36a5dc5b090b4cdb56e4e20f7d3ea0e8b58ee39224b2",
+   "backend": "cupy",
+   "nvrtc_version": [
+    13,
+    0
+   ]
+  },
+  "numpy": "2.4.6"
+ }
+}

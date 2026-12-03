@@ -1,0 +1,94 @@
+{
+ "environment": {
+  "gpu": "Tesla T4",
+  "nvidia_smi": "Tesla T4, 580.82.07",
+  "cpu": "Intel(R) Xeon(R) CPU @ 2.00GHz",
+  "vcpus": 2,
+  "python": "3.13.16",
+  "numpy": "2.4.6",
+  "cupy": "14.0.1",
+  "commit": "e1081b78c22b449c9f55f1137bf2416e6ac6cb9a"
+ },
+ "implementation": {
+  "implementation": "native C++ (tropoi pt headers), backward Euler + safeguarded Newton + Thomas, FP64, no FMA contraction",
+  "source_digest_host": "b026483dde609001c1576989ff198f1c54c0e549bb2756ab7daf2897089df4d4",
+  "source_digest_device": "5ef0bcfd5633511833e21181bde9459ced80d460e3d2ccdfd3025f4169131e36",
+  "backend": "cupy",
+  "nvrtc_version": [
+   13,
+   0
+  ],
+  "device_specialization": "substrate_step<51, pt::StaticLaws<pt::Piecewise<pt::Poly<5>, pt::SatExp>, pt::Piecewise<pt::Poly<5>, pt::SatExp>>>",
+  "device_options": [
+   "--std=c++14"
+  ]
+ },
+ "native_kernel_cold_compile_s": 2.892005850000004,
+ "native_kernel": {
+  "registers": 172,
+  "local_bytes": 6160
+ },
+ "state": {
+  "sha256": "ef413855553df37ba5aa1d23121526375bcbe38b1727407de8cb62b814964998",
+  "audit_sha256": "ef413855553df37ba5aa1d23121526375bcbe38b1727407de8cb62b814964998",
+  "identical_to_audit_state": true,
+  "spinup_wall_s": 75.496827078
+ },
+ "trajectory": {
+  "steps": 200,
+  "sha256": "b59102bcac7007e88036a92cfd4102064a2502436351792033be908c79830afc"
+ },
+ "native_kernel_warm_cache_load": {
+  "kernel_load_from_cache_s": 0.03437635800003136,
+  "imports_and_setup_s": 1.4428283330000227,
+  "first_step_s": 0.07240964999999733,
+  "third_step_s": 0.0175532780000367,
+  "first_step_excess_s": 0.05485637199996063
+ },
+ "run_block": {
+  "native": {
+   "median_s": 0.019718090716666362,
+   "min_s": 0.019458044199999826,
+   "max_s": 0.020600024150000232,
+   "n": 5,
+   "newton_iterations_mean": 3.7333333333333334,
+   "memory_pool_total_bytes": 93321728,
+   "column_steps_per_second": 821580.5593341368
+  }
+ },
+ "insolation": {
+  "run_block_with_forcing_replayed": {
+   "median_s": 0.01962186201666706,
+   "min_s": 0.01889718101666631,
+   "max_s": 0.01989857094999934,
+   "n": 5,
+   "newton_iterations_mean": 3.7333333333333334,
+   "memory_pool_total_bytes": 113151488,
+   "column_steps_per_second": 825609.7197217834
+  },
+  "runner_wall_clock_share_s": 9.622869999930186e-05,
+  "incident_alone_synchronized_median_s": 0.0003432489000005035,
+  "replayed_outputs_bitwise": {
+   "compared": 24,
+   "differing": [],
+   "identical": true
+  }
+ },
+ "step": {
+  "native": {
+   "median_s": 0.017127684933333852,
+   "min_s": 0.01708916056666586,
+   "max_s": 0.017171405966666005
+  }
+ },
+ "cpu_against_cuda": {
+  "columns": 438,
+  "steps": 10,
+  "max_abs_difference_K": 1.1368683772161603e-13,
+  "g_gpu_bound_K": 1e-06,
+  "within_bound": true,
+  "newton_counts_identical": true,
+  "bitwise": false,
+  "host_build": "x86_64-linux-gnu-gcc (Ubuntu 13.3.0-6ubuntu2~24.04.1) 13.3.0; -O2 -std=c++14 -ffp-contract=off -fno-fast-math"
+ }
+}

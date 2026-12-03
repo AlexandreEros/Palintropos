@@ -1,0 +1,35 @@
+...................................................s...s.                [100%]
+=============================== warnings summary ===============================
+tests/test_physics_columns.py::test_implicit_surface_exchange_is_stable_where_the_explicit_one_diverges
+  /content/Palintropos/src/tropoi/physics/surface.py:52: RuntimeWarning: invalid value encountered in log
+    neutral = (VON_KARMAN / xp.log(height / roughness_length)) ** 2
+
+-- Docs: https://docs.pytest.org/en/stable/how-to/capture-warnings.html
+============================== radiation on CUDA ===============================
+Radiation.fluxes calls: {'cuda': 7876}
+  tests/test_physics_columns.py::test_closed_bottom_returns_every_watt: {'cuda': 1}
+  tests/test_physics_columns.py::test_gray_radiative_equilibrium_is_reproduced_at_second_order: {'cuda': 3}
+  tests/test_physics_columns.py::test_heating_is_the_flux_divergence_and_closes_the_column_budget: {'cuda': 1}
+  tests/test_physics_columns.py::test_held_fluxes_heat_the_current_layer_masses: {'cuda': 2}
+  tests/test_physics_columns.py::test_implicit_surface_exchange_conserves_energy_on_every_call: {'cuda': 3}
+  tests/test_physics_columns.py::test_implicit_surface_exchange_is_stable_where_the_explicit_one_diverges: {'cuda': 40}
+  tests/test_physics_columns.py::test_radiative_equilibrium_column_converges_to_the_analytic_solution: {'cuda': 322}
+  tests/test_physics_columns.py::test_schneider_liu_column_reproduces_the_published_energy_balance_and_structure: {'cuda': 7472}
+  tests/test_physics_columns.py::test_schneider_liu_solar_flux_is_the_semi_infinite_two_stream_solution: {'cuda': 3}
+  tests/test_physics_columns.py::test_the_implicit_flag_is_off_by_default_and_leaves_the_explicit_flux_unchanged: {'cuda': 2}
+  tests/test_physics_columns.py::test_vertical_path_shortwave_is_iscas_frierson_scheme: {'cuda': 1}
+  tests/test_radiation_kdist.py::test_direct_beam_absorption_matches_line_by_line: {'cuda': 1}
+  tests/test_radiation_kdist.py::test_states_outside_the_table_are_refused_unless_clamping_is_requested: {'cuda': 1}
+  tests/test_radiation_kdist.py::test_thermal_fluxes_and_heating_match_line_by_line: {'cuda': 1}
+  tests/test_radiation_ktable_config.py::test_configuration_reaches_heating_and_closes: {'cuda': 2}
+  tests/test_radiation_ktable_config.py::test_out_of_range_state_is_an_error_by_default: {'cuda': 1}
+  tests/test_radiation_ktable_config.py::test_per_band_padded_quadrature_equals_the_shared_one: {'cuda': 2}
+  tests/test_radiation_ktable_config.py::test_radiation_refresh_holds_and_renews_fluxes: {'cuda': 2}
+  tests/test_radiation_ktable_config.py::test_thai_imported_table_when_present[dev-thai-ben2]: {'cuda': 1}
+  tests/test_radiation_ktable_config.py::test_thai_stellar_absorption_is_one_more_input[ben2]: {'cuda': 1}
+  tests/test_radiation_twostream.py::test_layer_centered_longwave_converges_on_a_smooth_column: {'cuda': 3}
+  tests/test_radiation_twostream.py::test_layer_centered_longwave_cools_each_optically_thin_layer_at_its_own_temperature: {'cuda': 1}
+  tests/test_radiation_twostream.py::test_layer_centered_longwave_is_no_worse_than_linear_in_optically_thick_layers[50.0]: {'cuda': 4}
+  tests/test_radiation_twostream.py::test_layer_centered_longwave_is_no_worse_than_linear_in_optically_thick_layers[500.0]: {'cuda': 4}
+  tests/test_radiation_twostream.py::test_layer_centered_longwave_preserves_the_isothermal_solution: {'cuda': 2}
+55 passed, 2 skipped, 1 warning in 59.36s
