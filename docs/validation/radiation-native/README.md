@@ -74,32 +74,24 @@ version) in `config.json`, as airless runs record `substrate_implementation`.
   `ValueError` that names the problem. The reference failed inside
   `twostream` with a less specific error.
 - **`jupiter-schneider-liu` and any `radiative_convective` start.** The
-  initial profile is a CPU column solve (`run.radiative.model.reference_column`),
-  so it now runs on the CPU library:
-  - A GPU run of such a preset needs the CPU libraries built. A `PYTHONPATH=src`
-    checkout without `setup.py build_ext` stops at initialization with a
-    `NativeLibraryError` traceback carrying the build instructions (exit
-    status 1, not the CLI's refusal status 2). The run directory is created
-    and left empty. Measured on WSL with CuPy on 3 December 2026, where, in the
-    same unbuilt checkout, `earth-gray-dry` ran a GPU day and the THAI
-    correlated-k gate (`--columns 256`) was bitwise: only the
-    `radiative_convective` start and the `column` command need the library.
-  - The `RadiativeConfig` default is `radiative_convective`, so a hand-built
-    configuration that does not set `initial` is affected too.
-  - MSVC does not build the CPU libraries, so on native Windows this preset
-    no longer starts; WSL or Linux is needed.
-  - Where the run instructions now say so: the top-level `README.md` install
-    section, `docs/radiation/README.md` §9, `docs/ARCHITECTURE.md` (native
-    code), the `tropoi.run.radiative` CLI docstring, `notebooks/README.md`
-    and `tools/colab/README.md` (the Colab notebook is pinned to `d38d2a3`,
-    which needs nothing built).
-  - Its start follows decision A. On WSL it is bitwise with the former NumPy
-    transfer: temperature, surface temperature, OLR and iteration count are
-    identical, because the case is gray, with one point and no summation.
-  - On a host whose NumPy evaluates `exp`, `log` or `pow` differently from
-    its C library, as the T4 VM's NumPy 2.4 does, the start could differ at
-    the rounding level characterized below. This was not measured on that
-    host.
+  initial profile is a single-column equilibrium
+  (`run.radiative.model.reference_column`). On `main` a GPU run solved it on
+  the CPU with the NumPy transfer. A GPU run now solves it on the GPU with
+  the native CUDA transfer, so it needs no CPU library and starts on native
+  Windows as before, where `setup.py` builds no CPU library (MSVC).
+  - Measured on the MX110 (WSL, CuPy 13.4.1, 3 December 2026): the same
+    3,248 iterations, and a profile bitwise equal to the former Python
+    transfer run with CuPy arrays. Against `main`'s start (the NumPy
+    transfer, which the CPU library reproduces bitwise on WSL) the profile
+    differs by at most 2.7e-10 K (2.2e-12 relative), the CuPy-against-NumPy
+    difference of the reference itself.
+  - The solve takes about 30 s on the MX110 under WSL, warm or cold (about
+    9 ms of launches and synchronizations per iteration), against 1.3 s for
+    the CPU library and 2.9 s for the NumPy transfer. Not measured on a T4.
+  - `python -m tropoi.run.radiative column` stays on the CPU and needs the
+    CPU library. Without it, the command, like a `run` whose construction
+    meets a missing or stale library, refuses with exit status 2 and the
+    build instructions (`NativeLibraryUnavailable`), not a traceback.
   - Every other preset starts isothermal, and its GPU run touches no CPU
     radiation.
 - Correlated-k mass fractions may be profiles of pressure on both backends
@@ -203,8 +195,10 @@ exception and line (after removing temporary paths), so none is new:
 That is 5 subprocess tests, 4 `monin_obukhov` tests and 1 saved-run test. None
 reaches a numerical assertion, so the logs hold no residuals to compare.
 
-The difference in passes (41) matches the change in collected tests. Collected
-with `-m "not slow"` at both commits (WSL, CuPy 13.4.1), R2 adds 42 node IDs
+The difference in passes (41) is consistent with the change in collected
+tests, which the logs alone do not establish. Collected with `-m "not slow"` at
+both commits on WSL (CuPy 13.4.1; 29 fewer items than the T4 totals on both
+sides, an environment difference), R2 adds 42 node IDs
 (23 in `tests/test_numerics_native.py`, 19 in `tests/test_radiation_native.py`)
 and removes one (`tests/test_substrate_native.py::test_native_thomas_matches_an_independent_solver`,
 moved to `tests/test_numerics_native.py`). The logs are `-q`: they name only the

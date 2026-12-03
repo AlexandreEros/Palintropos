@@ -664,12 +664,12 @@ step and `radiation_interval` already reduces it.
 
 ## 9. Reproduce
 
-The `column` command and the Jupiter preset's initial state solve a column on
-the CPU, with the native CPU radiation library, also before a GPU run. Build
-it once per checkout with GCC or Clang (`pip install -e .`, or
-`python setup.py build_ext --inplace` for a checkout used with
-`PYTHONPATH=src`); without it they stop with these instructions. MSVC does not
-build it, so on Windows use WSL.
+The `column` command solves its column on the CPU, with the native CPU
+radiation library. Build it once per checkout with GCC or Clang
+(`pip install -e .`, or `python setup.py build_ext --inplace` for a checkout
+used with `PYTHONPATH=src`); without it the command refuses (exit status 2)
+with these instructions. A GPU `run` does not need it: the initial column of
+the Jupiter preset is solved on the GPU.
 
 ```bash
 python -m pytest tests/test_radiation_twostream.py tests/test_physics_columns.py tests/test_radiation_kdist.py tests/test_radiative_dynamical.py

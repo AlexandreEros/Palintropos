@@ -30,7 +30,7 @@ import importlib.util
 import pathlib
 import re
 
-__all__ = ["DEVICE_OPTIONS", "HOST_FLAGS", "INCLUDE_DIRS", "Library", "NativeLibraryError",
+__all__ = ["DEVICE_OPTIONS", "HOST_FLAGS", "INCLUDE_DIRS", "Library", "NativeLibraryError", "NativeLibraryUnavailable",
            "REBUILD", "TROPOI", "includes"]
 
 #: Host compile flags. -ffp-contract=off is part of the arithmetic contract
@@ -54,6 +54,12 @@ _INCLUDE = re.compile(r'^\s*#\s*include\s+"([^"]+)"', re.M)
 
 class NativeLibraryError(RuntimeError):
     """A native CPU library is missing, stale or incompatible."""
+
+
+class NativeLibraryUnavailable(NativeLibraryError):
+    """The native CPU library cannot be loaded as built from these sources
+    (missing, stale or another library): rebuilding it is the remedy, and
+    the message says how."""
 
 
 def includes(path: pathlib.Path, include_dirs=INCLUDE_DIRS) -> list:
@@ -131,10 +137,10 @@ class Library:
     def load(self, exports=()) -> ctypes.CDLL:
         """The verified CPU library. ``exports``: (name, restype) pairs to
         declare once identity is established (a library from other sources
-        may lack later exports). Raises NativeLibraryError."""
+        may lack later exports). Raises NativeLibraryUnavailable."""
         spec = importlib.util.find_spec(self.module)
         if spec is None or not spec.origin:
-            raise NativeLibraryError(f"the native CPU library {self.module} is not built; "
+            raise NativeLibraryUnavailable(f"the native CPU library {self.module} is not built; "
                                      f"{REBUILD}")
         lib = ctypes.CDLL(spec.origin)
         try:
@@ -144,12 +150,12 @@ class Library:
             digest_fn.restype = ctypes.c_char_p
             abi, built = abi_fn(), digest_fn().decode()
         except AttributeError as exc:
-            raise NativeLibraryError(f"the library at {spec.origin} is not the native CPU "
+            raise NativeLibraryUnavailable(f"the library at {spec.origin} is not the native CPU "
                                      f"library {self.module} ({exc}); rebuild it: "
                                      f"{REBUILD}") from exc
         expected = self.digest()
         if abi != self.abi or built != expected:
-            raise NativeLibraryError(
+            raise NativeLibraryUnavailable(
                 f"the native CPU library at {spec.origin} was built from other sources "
                 f"(ABI {abi}, digest {built[:16]}...; these sources: ABI {self.abi}, "
                 f"{expected[:16]}...); rebuild it: {REBUILD}")

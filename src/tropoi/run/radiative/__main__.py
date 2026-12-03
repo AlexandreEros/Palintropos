@@ -16,13 +16,15 @@ flags overrides it. Each choice is a different configuration hash.
 
 ``column`` solves the single-column radiative(-convective) equilibrium of a
 preset on the CPU and prints it; ``--adiabatic`` runs the same dynamical
-configuration with the column physics switched off. ``column``, and the
-initial state of a ``run`` whose ``initial`` kind is ``radiative_convective``
-(``jupiter-schneider-liu``), need the native CPU radiation library even when
-the run itself is on the GPU: ``pip install -e .`` or ``python setup.py
-build_ext --inplace`` with GCC or Clang.
+configuration with the column physics switched off. ``column`` needs the
+native CPU radiation library (``pip install -e .`` or ``python setup.py
+build_ext --inplace`` with GCC or Clang). A ``run`` does not: it solves the
+initial column of a ``radiative_convective`` start (``jupiter-schneider-liu``)
+on the GPU, like the run itself.
 
-Exit codes: 0 ok; 2 refusal (configuration or code mismatch); 4 run aborted.
+Exit codes: 0 ok; 2 refusal (configuration or code mismatch, including a
+missing or stale native library: the message says how to build it); 4 run
+aborted.
 """
 from __future__ import annotations
 
@@ -31,6 +33,7 @@ import json
 import pathlib
 import sys
 
+from tropoi.numerics.native.build import NativeLibraryUnavailable
 from tropoi.run.radiative.config import PRESETS, RadiativeConfig
 
 
@@ -77,7 +80,11 @@ def main(argv=None) -> int:
         return 0
     if args.cmd == "column":
         from tropoi.run.radiative.model import reference_column
-        ref = reference_column(cfg)
+        try:
+            ref = reference_column(cfg)
+        except NativeLibraryUnavailable as exc:
+            print(f"REFUSED: {exc}")
+            return 2
         print(json.dumps({k: (v.tolist() if hasattr(v, "tolist") else v)
                           for k, v in ref.items()}, indent=2, sort_keys=True))
         return 0
@@ -87,7 +94,7 @@ def main(argv=None) -> int:
     try:
         run = RadiativeRun(cfg, pathlib.Path(args.run_dir), physics=not args.adiabatic,
                            allow_dirty=args.allow_dirty)
-    except (RunError, CheckpointError) as exc:
+    except (RunError, CheckpointError, NativeLibraryUnavailable) as exc:
         print(f"REFUSED: {exc}")
         return 2
     wall = None if args.max_wall_hours is None else args.max_wall_hours * 3600.0
