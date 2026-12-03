@@ -124,23 +124,6 @@ def cases(cp):
     return out
 
 
-def kdist_cases(cp, capture):
-    """THAI correlated-k on the captured state, with a closed bottom, and with
-    temperatures pushed outside the tables (clamp and error)."""
-    import gate
-    info, cfg, rad, column, boundary, toa, mu0 = gate.load(capture)
-    from tropoi.physics.radiation.scheme import Column, LowerBoundary
-    out = [("kdist-closed-bottom", rad, column, LowerBoundary("closed"), toa, mu0)]
-    t = column.temperature.copy()
-    t[0, :50] = 5.0                                     # far below any table
-    t[-1, 50:80] = 5000.0                               # far above
-    hot = Column(column.pressure_interfaces, t, column.gravity, column.cp,
-                 latitude=column.latitude)
-    out.append(("kdist-outside-clamp", "clamp", hot, boundary, toa, mu0))
-    out.append(("kdist-outside-error", "error", hot, boundary, toa, mu0))
-    return out, cfg
-
-
 def profile_case(xp, capture, columns):
     """THAI correlated-k with the H2O mass fraction given as a profile of
     pressure (scalar fractions for the other absorbers)."""
