@@ -83,8 +83,8 @@ extern "C" __global__ void bl_thomas(const int K, const int n, const int nrhs,
 
 
 def _kernel(cp):
-    from tropoi.temporal.native import build_identity
-    root = build_identity.TROPOI / "numerics" / "native"
+    from tropoi.numerics.native import build
+    root = build.TROPOI / "numerics" / "native"
     mod = cp.RawModule(code=KERNEL, options=(f"-I{root}", "--std=c++14"))
     return mod.get_function("bl_thomas")
 

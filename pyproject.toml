@@ -54,10 +54,11 @@ include = ["tropoi*"]
 # identities and molar masses, thermodynamic records, Rayleigh optical
 # records, mixture presets and the star catalogue.
 "tropoi.physics" = ["data/*.toml"]
-# The canonical native (C++) substrate sources: compiled into the CPU library
+# The canonical native (C++) sources: compiled into the per-layer CPU libraries
 # at installation and by NVRTC at run time for the GPU, so they ship with the
-# package. Their digest identifies the build (temporal/native/build_identity.py).
-"tropoi.numerics.native" = ["pt/*.h", "pt/numerics/*.h"]
+# package. The digest of each driver's include closure identifies its build
+# (numerics/native/build.py).
+"tropoi.numerics.native" = ["pt/*.h", "pt/numerics/*.h", "drivers/*.cpp"]
 "tropoi.physics.native" = ["pt/physics/*.h"]
 "tropoi.temporal.native" = ["pt/temporal/*.h", "drivers/*.h", "drivers/*.cu", "drivers/*.cpp"]
 

@@ -7,8 +7,9 @@
 // * every product is one rounded IEEE multiplication: __dmul_rn on the device
 //   (never contracted into an FMA, whatever the flags), a plain product on the
 //   host, which must be compiled with -ffp-contract=off;
-// * the device is compiled with CuPy's default flags, so libdevice pow, exp and
-//   expm1 round as they do in CuPy's own ufuncs;
+// * the device is compiled with CuPy's default flags, so libdevice pow, exp,
+//   expm1, sqrt and log round as they do in CuPy's own ufuncs (sqrt is
+//   correctly rounded everywhere);
 // * sums, differences and quotients are single IEEE operations either way.
 #pragma once
 
@@ -55,6 +56,8 @@ PT_HD bool is_nan(real a) { return isnan(a.v); }
 PT_HD bool is_finite(real a) { return isfinite(a.v); }
 PT_HD real exp(real a) { return real(::exp(a.v)); }
 PT_HD real expm1(real a) { return real(::expm1(a.v)); }
+PT_HD real sqrt(real a) { return real(::sqrt(a.v)); }
+PT_HD real log(real a) { return real(::log(a.v)); }
 PT_HD real pow(real a, double b) { return real(::pow(a.v, b)); }
 PT_HD real abs(real a) { return real(::fabs(a.v)); }
 // NumPy/CuPy minimum and maximum: NaN propagates.

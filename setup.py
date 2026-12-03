@@ -1,25 +1,32 @@
-"""Build of the native CPU substrate library (the rest of the configuration
-is in pyproject.toml).
+"""Build of the native CPU libraries (the rest of the configuration is in
+pyproject.toml).
 
-The library is an ordinary setuptools extension with a plain C ABI, compiled
-with the flags of tropoi/temporal/native/build_identity.py, which also
-supplies the build digest compiled into it (checked at load time). It is
-optional: without a C++ compiler the package installs and GPU execution works;
-CPU execution then fails with instructions to build it. Linux and macOS
-(GCC or Clang) only for now: MSVC does not accept the flags.
+Each owning layer declares its library in ``tropoi/<layer>/native/
+library.py`` (tropoi.numerics.native.build.Library): an ordinary setuptools
+extension with a plain C ABI, compiled with the host flags of
+tropoi/numerics/native/build.py, which also supplies the build digest
+compiled into it (checked at load time). The libraries are optional: without
+a C++ compiler the package installs and GPU execution works; CPU execution
+then fails with instructions to build them. Linux and macOS (GCC or Clang)
+only for now: MSVC does not accept the flags.
 """
-import importlib.util
+import importlib
 import pathlib
 import subprocess
+import sys
 
 from setuptools import Extension, setup
 from setuptools.command.build_ext import build_ext
 
 HERE = pathlib.Path(__file__).resolve().parent
-spec = importlib.util.spec_from_file_location(
-    "_pt_build_identity", HERE / "src" / "tropoi" / "temporal" / "native" / "build_identity.py")
-identity = importlib.util.module_from_spec(spec)
-spec.loader.exec_module(identity)
+# The declarations import only the standard library and tropoi.numerics.native.
+# build, and the package initializers on the way import nothing, so they load
+# from the source tree before tropoi is installed.
+sys.path.insert(0, str(HERE / "src"))
+LIBRARIES = [importlib.import_module(f"tropoi.{layer}.native.library").LIBRARY
+             for layer in ("numerics", "temporal")]
+HOST_FLAGS = importlib.import_module("tropoi.numerics.native.build").HOST_FLAGS
+del sys.path[0]
 
 
 class BuildNative(build_ext):
@@ -29,7 +36,7 @@ class BuildNative(build_ext):
         if self.compiler.compiler_type == "msvc":
             # MSVC would ignore the GCC/Clang flags (no -ffp-contract=off) while
             # the library would still carry a digest claiming them: skip it.
-            self.warn("the native CPU substrate library needs GCC or Clang; not built "
+            self.warn("the native CPU libraries need GCC or Clang; not built "
                       "(GPU execution is unaffected, CPU execution will report it)")
             self.extensions = []
             return
@@ -41,20 +48,12 @@ class BuildNative(build_ext):
             version = "unknown"
         for ext in self.extensions:
             ext.define_macros.append(
-                ("PT_BUILD_FLAGS", '"%s"' % (f"{version}; " + " ".join(identity.HOST_FLAGS))
+                ("PT_BUILD_FLAGS", '"%s"' % (f"{version}; " + " ".join(HOST_FLAGS))
                  .replace('"', "'")))
         super().build_extensions()
 
 
 setup(
-    ext_modules=[Extension(
-        "tropoi.temporal._substrate_native",
-        sources=["src/tropoi/temporal/native/drivers/host_driver.cpp"],
-        include_dirs=[str(d) for d in identity.INCLUDE_DIRS] + [str(identity.DRIVERS)],
-        depends=[str(p) for p in identity.source_files()],
-        define_macros=[("PT_BUILD_DIGEST", '"%s"' % identity.digest())],
-        extra_compile_args=list(identity.HOST_FLAGS),
-        language="c++",
-        optional=True)],
+    ext_modules=[Extension(**lib.extension(HERE)) for lib in LIBRARIES],
     cmdclass={"build_ext": BuildNative},
 )

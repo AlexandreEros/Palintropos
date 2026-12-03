@@ -14,6 +14,8 @@ links the resulting evidence.
 
 * [substrate_gate.py](substrate_gate.py): the substrate's regression gate on
   the T4 (representative state, timings, P5, CPU against CUDA).
+* [substrate_trajectory.py](substrate_trajectory.py): one hash over a
+  300-step substrate trajectory, CPU or CUDA, for comparing two checkouts.
 * [substrate_nsys.py](substrate_nsys.py): the per-step kernel and
   synchronization census (P3 protocol).
 * [atmosphere_baseline.py](atmosphere_baseline.py): the atmospheric step by

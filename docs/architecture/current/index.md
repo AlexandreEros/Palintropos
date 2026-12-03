@@ -11,7 +11,7 @@ Explore dependencies, call sites, possible dispatch, runtime observations and pr
 | [`tropoi`](packages/tropoi.md) | 1 | 0 | 0 | `README.md` |
 | [`tropoi.cli`](packages/tropoi.cli.md) | 6 | 0 | 24 | `README.md` |
 | [`tropoi.numerics`](packages/tropoi.numerics.md) | 1 | 0 | 0 | – |
-| [`tropoi.numerics.native`](packages/tropoi.numerics.native.md) | 1 | 0 | 0 | – |
+| [`tropoi.numerics.native`](packages/tropoi.numerics.native.md) | 3 | 2 | 7 | – |
 | [`tropoi.physics`](packages/tropoi.physics.md) | 20 | 34 | 46 | `README.md` |
 | [`tropoi.physics.native`](packages/tropoi.physics.native.md) | 1 | 0 | 0 | – |
 | [`tropoi.physics.radiation`](packages/tropoi.physics.radiation.md) | 6 | 14 | 23 | `README.md` |
@@ -35,8 +35,8 @@ Explore dependencies, call sites, possible dispatch, runtime observations and pr
 | [`tropoi.spatial.terrain`](packages/tropoi.spatial.terrain.md) | 8 | 10 | 10 | `IMPORT.md`, `README.md` |
 | [`tropoi.spatial.transforms`](packages/tropoi.spatial.transforms.md) | 6 | 5 | 6 | `README.md` |
 | [`tropoi.spatial.transforms.cuda`](packages/tropoi.spatial.transforms.cuda.md) | 2 | 0 | 2 | `README.md`, `legendre.cu`, `legendre_stages.cu`, `sh_matrix.cu` |
-| [`tropoi.temporal`](packages/tropoi.temporal.md) | 10 | 18 | 28 | `README.md`, `SAVED_RUNS.md`, `SEMI_IMPLICIT.md` |
-| [`tropoi.temporal.native`](packages/tropoi.temporal.native.md) | 2 | 0 | 2 | – |
+| [`tropoi.temporal`](packages/tropoi.temporal.md) | 10 | 17 | 27 | `README.md`, `SAVED_RUNS.md`, `SEMI_IMPLICIT.md` |
+| [`tropoi.temporal.native`](packages/tropoi.temporal.native.md) | 2 | 0 | 0 | – |
 | [`tropoi.temporal.tendencies`](packages/tropoi.temporal.tendencies.md) | 7 | 8 | 9 | `PRIMITIVE_EQUATIONS.md`, `README.md`, `RETAINED_TRUNCATION.md`, `SHALLOW_WATER.md` |
 
 ## Entry paths
@@ -73,9 +73,9 @@ Explore dependencies, call sites, possible dispatch, runtime observations and pr
 ## Coverage
 
 * Packages: 30 discovered, 30 with a page.
-* Import module records: 201 discovered (including namespace placeholders), 201 listed on a package page.
-* Classes: 251 discovered, 251 drawn on a package page (23 in [the inheritance overview](class-inheritance.mmd)).
-* Both containment views cover 23 directories, 117 Python files, 251 class definitions, leaving out files and directories that define no class.
+* Import module records: 203 discovered (including namespace placeholders), 203 listed on a package page.
+* Classes: 252 discovered, 252 drawn on a package page (23 in [the inheritance overview](class-inheritance.mmd)).
+* Both containment views cover 25 directories, 118 Python files, 252 class definitions, leaving out files and directories that define no class.
 * CLI handlers: 13 discovered, each with a call graph.
 * Public Python entry-point candidates: 42; 17 are roots of declared paths, 25 excluded with a reason.
 

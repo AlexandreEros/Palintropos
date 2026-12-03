@@ -95,6 +95,47 @@
   "nodes": [
     {
       "decorators": [
+        "dataclasses.dataclass(frozen=True)"
+      ],
+      "external_bases": [],
+      "id": "tropoi.numerics.native.build.Library",
+      "members": [
+        {
+          "kind": "method",
+          "name": "device_options"
+        },
+        {
+          "kind": "method",
+          "name": "digest"
+        },
+        {
+          "kind": "method",
+          "name": "extension"
+        },
+        {
+          "kind": "method",
+          "name": "load"
+        },
+        {
+          "kind": "method",
+          "name": "sources"
+        }
+      ],
+      "module": "tropoi.numerics.native.build",
+      "qualname": "Library"
+    },
+    {
+      "decorators": [],
+      "external_bases": [
+        "RuntimeError"
+      ],
+      "id": "tropoi.numerics.native.build.NativeLibraryError",
+      "members": [],
+      "module": "tropoi.numerics.native.build",
+      "qualname": "NativeLibraryError"
+    },
+    {
+      "decorators": [
         "dataclass(frozen=True, eq=False)"
       ],
       "external_bases": [],
@@ -6922,16 +6963,6 @@
       "members": [],
       "module": "tropoi.temporal.substrate",
       "qualname": "SubstrateSolveError"
-    },
-    {
-      "decorators": [],
-      "external_bases": [
-        "RuntimeError"
-      ],
-      "id": "tropoi.temporal.substrate_native.NativeLibraryError",
-      "members": [],
-      "module": "tropoi.temporal.substrate_native",
-      "qualname": "NativeLibraryError"
     },
     {
       "decorators": [],
