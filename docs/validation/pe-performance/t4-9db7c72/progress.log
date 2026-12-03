@@ -1,0 +1,32 @@
+16:18:01 hs-t42l20 throughput
+FAIL hs-t42l20 throughput 1
+16:18:27 hs-t42l20 sync
+16:18:33 hs-t42l20 reductions
+16:18:38 hs-t42l20 cprofile
+16:18:43 earth-t21 throughput
+16:19:11 earth-t21 sync
+16:19:18 earth-t21 reductions
+16:19:25 earth-t21 cprofile
+16:19:31 thai-ck-t21 throughput
+16:21:00 thai-ck-t21 sync
+16:21:18 thai-ck-t21 reductions
+16:21:34 thai-ck-t21 cprofile
+16:21:50 earth-t42 throughput
+16:22:28 earth-t42 sync
+16:22:35 earth-t42 reductions
+16:22:41 earth-t42 cprofile
+16:22:48 hs-t21l20 throughput
+FAIL hs-t21l20 throughput 1
+16:23:00 hs-t21l20 sync
+16:23:04 hs-t21l20 reductions
+16:23:09 hs-t21l20 cprofile
+16:23:15 hs-t85l20 throughput
+16:23:40 hs-t85l20 sync
+16:23:46 hs-t85l20 reductions
+16:23:52 hs-t85l20 cprofile
+16:23:56 nsys hs-t42l20
+16:24:11 nsys earth-t21
+16:24:30 nsys thai-ck-t21
+16:25:15 nsys hs-t85l20
+16:25:29 ncu
+16:26:14 DONE

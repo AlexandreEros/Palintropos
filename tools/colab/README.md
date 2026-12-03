@@ -18,6 +18,11 @@ links the resulting evidence.
   300-step substrate trajectory, CPU or CUDA, for comparing two checkouts.
 * [substrate_nsys.py](substrate_nsys.py): the per-step kernel and
   synchronization census (P3 protocol).
+* [pe_profile.py](pe_profile.py): the post-R2 primitive-equation baseline
+  (throughput, component attribution with pool allocations, reduction call
+  sites, NVTX capture of the measured steps for Nsight Systems; Held–Suarez,
+  Earth and THAI cases). Results:
+  [docs/validation/pe-performance](../../docs/validation/pe-performance/README.md).
 * [atmosphere_baseline.py](atmosphere_baseline.py): the atmospheric step by
   component (throughput, synchronized components, cProfile, NVTX for Nsight).
 * [bl_thomas_equivalence.py](bl_thomas_equivalence.py): the D3 study of the

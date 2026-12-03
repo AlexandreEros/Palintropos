@@ -1,0 +1,221 @@
+{
+ "allocations": {
+  "dynamics.implicit_solve": {
+   "cuda_mallocs": 0,
+   "pool_allocations_per_step": 48.0,
+   "pool_bytes_per_step": 6559232.0
+  },
+  "dynamics.tendency": {
+   "cuda_mallocs": 0,
+   "pool_allocations_per_step": 1519.0,
+   "pool_bytes_per_step": 80900096.0
+  },
+  "physics.convection": {
+   "cuda_mallocs": 0,
+   "pool_allocations_per_step": 72.0,
+   "pool_bytes_per_step": 86886400.0
+  },
+  "physics.radiation.fluxes": {
+   "cuda_mallocs": 0,
+   "pool_allocations_per_step": 53.0,
+   "pool_bytes_per_step": 26118144.0
+  },
+  "physics.radiation_and_boundary": {
+   "cuda_mallocs": 0,
+   "pool_allocations_per_step": 67.0,
+   "pool_bytes_per_step": 5507072.0
+  },
+  "step": {
+   "cuda_mallocs": 0,
+   "pool_allocations_per_step": 31.0,
+   "pool_bytes_per_step": 9496064.0
+  },
+  "term.column_physics_coupling": {
+   "cuda_mallocs": 0,
+   "pool_allocations_per_step": 93.0,
+   "pool_bytes_per_step": 11207680.0
+  },
+  "term.momentum_sink_heating": {
+   "cuda_mallocs": 0,
+   "pool_allocations_per_step": 448.0,
+   "pool_bytes_per_step": 35005440.0
+  }
+ },
+ "case": "earth-t21",
+ "code": {
+  "git_commit": "9db7c72d5fbea65b9ce3dadecaa354cadd530a13",
+  "git_dirty": false
+ },
+ "config_sha256": "748cec4b170c40a170cb14efbd6bac2e59618be54fafe6c7bc4a84ead23dd2be",
+ "device": {
+  "cupy": "14.0.1",
+  "name": "Tesla T4",
+  "nvidia_smi": "Tesla T4, 580.82.07, 15360 MiB",
+  "total_memory_gb": 14.56317138671875
+ },
+ "dt": 1200.0,
+ "experiment_id": "earth-gray-dry-heated-T21L25",
+ "instrumented": [
+  "GaussLatLonSphericalHarmonics.transform",
+  "GaussLatLonSphericalHarmonics.transform_batch",
+  "GaussLatLonSphericalHarmonics.inv_transform",
+  "GaussLatLonSphericalHarmonics.inv_transform_batch",
+  "GaussLatLonSphericalHarmonics.transform",
+  "GaussLatLonSphericalHarmonics.transform_batch",
+  "GaussLatLonSphericalHarmonics.inv_transform",
+  "GaussLatLonSphericalHarmonics.inv_transform_batch",
+  "so.vector_curl_div_spectral_batch"
+ ],
+ "l_max": 22,
+ "labels": {
+  "dynamics.implicit_solve": {
+   "calls_per_step": 1.0,
+   "exclusive_fraction_of_step": 0.024514463219126884,
+   "exclusive_ms_per_step": 2.1182824999996797,
+   "inclusive_ms_per_step": 2.1182824999996797
+  },
+  "dynamics.tendency": {
+   "calls_per_step": 1.0,
+   "exclusive_fraction_of_step": 0.484718319547528,
+   "exclusive_ms_per_step": 41.88426744443932,
+   "inclusive_ms_per_step": 52.74322769444476
+  },
+  "physics.convection": {
+   "calls_per_step": 1.0,
+   "exclusive_fraction_of_step": 0.033512688763384896,
+   "exclusive_ms_per_step": 2.89581466666691,
+   "inclusive_ms_per_step": 2.89581466666691
+  },
+  "physics.radiation.fluxes": {
+   "calls_per_step": 1.0,
+   "exclusive_fraction_of_step": 0.030210129423466747,
+   "exclusive_ms_per_step": 2.610442166668589,
+   "inclusive_ms_per_step": 2.610442166668589
+  },
+  "physics.radiation_and_boundary": {
+   "calls_per_step": 1.0,
+   "exclusive_fraction_of_step": 0.017404684555473688,
+   "exclusive_ms_per_step": 1.503930083327671,
+   "inclusive_ms_per_step": 4.1143722499962605
+  },
+  "step": {
+   "calls_per_step": 1.0,
+   "exclusive_fraction_of_step": 0.018798062411848972,
+   "exclusive_ms_per_step": 1.6243311666662583,
+   "inclusive_ms_per_step": 86.40949961110856
+  },
+  "term.column_physics_coupling": {
+   "calls_per_step": 1.0,
+   "exclusive_fraction_of_step": 0.026003172028988487,
+   "exclusive_ms_per_step": 2.2469210833264697,
+   "inclusive_ms_per_step": 10.830894888884124
+  },
+  "term.momentum_sink_heating": {
+   "calls_per_step": 1.0,
+   "exclusive_fraction_of_step": 0.21268341218192746,
+   "exclusive_ms_per_step": 18.377867222223504,
+   "inclusive_ms_per_step": 19.09276336111374
+  },
+  "transform.analysis.batch@dynamics.tendency": {
+   "calls_per_step": 1.0,
+   "exclusive_fraction_of_step": 0.006188063518816238,
+   "exclusive_ms_per_step": 0.5347074722226668,
+   "inclusive_ms_per_step": 0.5347074722226668
+  },
+  "transform.analysis.batch@term.column_physics_coupling": {
+   "calls_per_step": 1.0,
+   "exclusive_fraction_of_step": 0.0019115423351659295,
+   "exclusive_ms_per_step": 0.16517541666713795,
+   "inclusive_ms_per_step": 0.16517541666713795
+  },
+  "transform.analysis.batch@term.momentum_sink_heating": {
+   "calls_per_step": 1.0,
+   "exclusive_fraction_of_step": 0.0018433650318447677,
+   "exclusive_ms_per_step": 0.1592842500023216,
+   "inclusive_ms_per_step": 0.1592842500023216
+  },
+  "transform.synthesis.batch@dynamics.tendency": {
+   "calls_per_step": 1.0,
+   "exclusive_fraction_of_step": 0.012213721411509762,
+   "exclusive_ms_per_step": 1.0553815555580413,
+   "inclusive_ms_per_step": 1.0553815555580413
+  },
+  "transform.synthesis.batch@term.column_physics_coupling": {
+   "calls_per_step": 1.0,
+   "exclusive_fraction_of_step": 0.002742942049990013,
+   "exclusive_ms_per_step": 0.23701625000190538,
+   "inclusive_ms_per_step": 0.23701625000190538
+  },
+  "transform.synthesis.batch@term.momentum_sink_heating": {
+   "calls_per_step": 1.0,
+   "exclusive_fraction_of_step": 0.006429986186570684,
+   "exclusive_ms_per_step": 0.5556118888879129,
+   "inclusive_ms_per_step": 0.5556118888879129
+  },
+  "transform.synthesis.scalar@term.column_physics_coupling": {
+   "calls_per_step": 5.0,
+   "exclusive_fraction_of_step": 0.013558639125307761,
+   "exclusive_ms_per_step": 1.1715952222254424,
+   "inclusive_ms_per_step": 1.1715952222254424
+  },
+  "transform.vector_curl_div@dynamics.tendency": {
+   "calls_per_step": 1.0,
+   "exclusive_fraction_of_step": 0.10726680820904971,
+   "exclusive_ms_per_step": 9.268871222224739,
+   "inclusive_ms_per_step": 9.268871222224739
+  }
+ },
+ "mode": "sync",
+ "nlat": 32,
+ "nlev": 25,
+ "nlon": 64,
+ "retained": 21,
+ "steps": 36,
+ "steps_per_day": 72,
+ "synchronized_seconds_per_step": 0.08640949961110857,
+ "text": "label                                                      calls/step    incl ms    excl ms\ndynamics.tendency                                                1.00      52.74      41.88\nterm.momentum_sink_heating                                       1.00      19.09      18.38\ntransform.vector_curl_div@dynamics.tendency                      1.00       9.27       9.27\nphysics.convection                                               1.00       2.90       2.90\nphysics.radiation.fluxes                                         1.00       2.61       2.61\nterm.column_physics_coupling                                     1.00      10.83       2.25\ndynamics.implicit_solve                                          1.00       2.12       2.12\nstep                                                             1.00      86.41       1.62\nphysics.radiation_and_boundary                                   1.00       4.11       1.50\ntransform.synthesis.scalar@term.column_physics_coupling          5.00       1.17       1.17\ntransform.synthesis.batch@dynamics.tendency                      1.00       1.06       1.06\ntransform.synthesis.batch@term.momentum_sink_heating             1.00       0.56       0.56\ntransform.analysis.batch@dynamics.tendency                       1.00       0.53       0.53\ntransform.synthesis.batch@term.column_physics_coupling           1.00       0.24       0.24\ntransform.analysis.batch@term.column_physics_coupling            1.00       0.17       0.17\ntransform.analysis.batch@term.momentum_sink_heating              1.00       0.16       0.16\n\ntransforms by caller (ms per step; calls per step in brackets)\n  dynamics.tendency                     10.9   vector_curl_div 9.3 [1.0]; synthesis.batch 1.1 [1.0]; analysis.batch 0.5 [1.0]\n  term.column_physics_coupling           1.6   synthesis.scalar 1.2 [5.0]; synthesis.batch 0.2 [1.0]; analysis.batch 0.2 [1.0]\n  term.momentum_sink_heating             0.7   synthesis.batch 0.6 [1.0]; analysis.batch 0.2 [1.0]\n\nsynchronised step: 86.4 ms",
+ "transforms_by_caller": {
+  "dynamics.tendency": {
+   "analysis.batch": {
+    "calls_per_step": 1.0,
+    "ms_per_step": 0.5347074722226668
+   },
+   "synthesis.batch": {
+    "calls_per_step": 1.0,
+    "ms_per_step": 1.0553815555580413
+   },
+   "total_ms_per_step": 10.858960250005447,
+   "vector_curl_div": {
+    "calls_per_step": 1.0,
+    "ms_per_step": 9.268871222224739
+   }
+  },
+  "term.column_physics_coupling": {
+   "analysis.batch": {
+    "calls_per_step": 1.0,
+    "ms_per_step": 0.16517541666713795
+   },
+   "synthesis.batch": {
+    "calls_per_step": 1.0,
+    "ms_per_step": 0.23701625000190538
+   },
+   "synthesis.scalar": {
+    "calls_per_step": 5.0,
+    "ms_per_step": 1.1715952222254424
+   },
+   "total_ms_per_step": 1.5737868888944857
+  },
+  "term.momentum_sink_heating": {
+   "analysis.batch": {
+    "calls_per_step": 1.0,
+    "ms_per_step": 0.1592842500023216
+   },
+   "synthesis.batch": {
+    "calls_per_step": 1.0,
+    "ms_per_step": 0.5556118888879129
+   },
+   "total_ms_per_step": 0.7148961388902345
+  }
+ },
+ "wall_seconds": 3.1110607110000217
+}

@@ -977,6 +977,8 @@ becomes:
 | H | boundary-layer diffusion through `numerics` (D3 equivalence study, P6) | arithmetic change (approved in principle) | documented equivalence before migration |
 
 ## 16. Implementation status (2026-11-27, reconciled with `main`)
+> **Update, 3 December 2026 (owner):** Stage H is deferred indefinitely and is not a prerequisite for any portable C++ work; its specification, evidence and unresolved acceptance criteria are preserved, neither completed nor waived. Priorities now follow measured bottlenecks, with the dynamical core and shared numerical operations first: see [the PE performance record](pe-performance/README.md).
+
 
 | PR | Stage | On `main` | Evidence |
 | --- | --- | --- | --- |
@@ -1018,7 +1020,8 @@ request and squash commit are in `docs/validation/consolidation-evidence/`.
   launches are the report's order-dependent CuPy sums (U3), two segmented
   extent reductions, the per-step area integrals and small runner
   operations.
-* **Stage H (D3, P6), PR #84.** On 30 captured THAI T21L40 systems the
+* **Stage H (D3, P6), PR #84** (deferred indefinitely on 3 December 2026; the
+  record below is unchanged). On 30 captured THAI T21L40 systems the
   canonical `pt::thomas` agrees with the boundary layer's own elimination
   bit for bit on 99.56% of values and within 1.3e-16 of the column scale
   elsewhere, with the same accuracy against extended precision and the
@@ -1045,6 +1048,8 @@ request and squash commit are in `docs/validation/consolidation-evidence/`.
   The audit hash is therefore a T4 regression value only.
 
 ## 17. Owner decisions on integration (2026-11-27)
+> **Update, 3 December 2026 (owner):** Stage H is deferred indefinitely and is not a prerequisite for any portable C++ work; its specification, evidence and unresolved acceptance criteria are preserved, neither completed nor waived. Priorities now follow measured bottlenecks, with the dynamical core and shared numerical operations first: see [the PE performance record](pe-performance/README.md).
+
 
 | Decision | Binding details |
 | --- | --- |

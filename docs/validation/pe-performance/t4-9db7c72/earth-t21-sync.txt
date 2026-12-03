@@ -1,0 +1,24 @@
+label                                                      calls/step    incl ms    excl ms
+dynamics.tendency                                                1.00      52.74      41.88
+term.momentum_sink_heating                                       1.00      19.09      18.38
+transform.vector_curl_div@dynamics.tendency                      1.00       9.27       9.27
+physics.convection                                               1.00       2.90       2.90
+physics.radiation.fluxes                                         1.00       2.61       2.61
+term.column_physics_coupling                                     1.00      10.83       2.25
+dynamics.implicit_solve                                          1.00       2.12       2.12
+step                                                             1.00      86.41       1.62
+physics.radiation_and_boundary                                   1.00       4.11       1.50
+transform.synthesis.scalar@term.column_physics_coupling          5.00       1.17       1.17
+transform.synthesis.batch@dynamics.tendency                      1.00       1.06       1.06
+transform.synthesis.batch@term.momentum_sink_heating             1.00       0.56       0.56
+transform.analysis.batch@dynamics.tendency                       1.00       0.53       0.53
+transform.synthesis.batch@term.column_physics_coupling           1.00       0.24       0.24
+transform.analysis.batch@term.column_physics_coupling            1.00       0.17       0.17
+transform.analysis.batch@term.momentum_sink_heating              1.00       0.16       0.16
+
+transforms by caller (ms per step; calls per step in brackets)
+  dynamics.tendency                     10.9   vector_curl_div 9.3 [1.0]; synthesis.batch 1.1 [1.0]; analysis.batch 0.5 [1.0]
+  term.column_physics_coupling           1.6   synthesis.scalar 1.2 [5.0]; synthesis.batch 0.2 [1.0]; analysis.batch 0.2 [1.0]
+  term.momentum_sink_heating             0.7   synthesis.batch 0.6 [1.0]; analysis.batch 0.2 [1.0]
+
+synchronised step: 86.4 ms

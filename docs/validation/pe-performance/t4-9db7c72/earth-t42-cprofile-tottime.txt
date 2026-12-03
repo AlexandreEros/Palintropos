@@ -1,0 +1,58 @@
+         470561 function calls in 3.516 seconds
+
+   Ordered by: internal time
+   List reduced from 227 to 50 due to restriction <50>
+
+   ncalls  tottime  percall  cumtime  percall filename:lineno(function)
+     7308    0.773    0.000    0.966    0.000 /content/Palintropos/src/tropoi/spatial/operators/spectral_operators.py:139(sin_theta_d_theta_coeffs)
+      108    0.388    0.004    0.406    0.004 /content/Palintropos/src/tropoi/spatial/sigma_coordinate.py:363(vertical_advection)
+     9108    0.250    0.000    0.265    0.000 /content/Palintropos/src/tropoi/spatial/operators/spectral_operators.py:131(d_lambda_coeffs)
+       36    0.196    0.005    0.556    0.015 /content/Palintropos/src/tropoi/temporal/column_coupling.py:159(__call__)
+     1800    0.132    0.000    0.132    0.000 /content/Palintropos/src/tropoi/spatial/operators/spectral_operators.py:373(_adjoint_ext)
+       36    0.128    0.004    0.358    0.010 /content/Palintropos/src/tropoi/spatial/operators/spectral_operators.py:354(vector_curl_div_spectral_batch)
+       36    0.125    0.003    0.131    0.004 /content/Palintropos/src/tropoi/spatial/sigma_coordinate.py:235(hydrostatic_geopotential)
+      792    0.108    0.000    0.110    0.000 {built-in method cupy._core._routines_manipulation.concatenate_method}
+      108    0.107    0.001    0.113    0.001 /content/Palintropos/src/tropoi/spatial/sigma_coordinate.py:283(_thickness_weighted)
+      216    0.097    0.000    1.435    0.007 /content/Palintropos/src/tropoi/temporal/tendencies/primitive_equations.py:704(_stack_derivs)
+       36    0.091    0.003    0.134    0.004 /content/Palintropos/src/tropoi/spatial/sigma_coordinate.py:456(omega_over_p)
+   101916    0.089    0.000    0.152    0.000 /usr/local/lib/python3.13/dist-packages/numpy/_core/numeric.py:1975(isscalar)
+       36    0.087    0.002    0.114    0.003 /content/Palintropos/src/tropoi/physics/convection.py:43(neutral_profile)
+     7524    0.071    0.000    0.201    0.000 /usr/local/lib/python3.13/dist-packages/cupy/_creation/basic.py:257(zeros_like)
+     7884    0.058    0.000    0.058    0.000 {method 'memset_async' of 'cupy.cuda.memory.MemoryPointer' objects}
+       36    0.053    0.001    0.098    0.003 /content/Palintropos/src/tropoi/spatial/sigma_coordinate.py:310(interface_sigma_dot)
+       36    0.050    0.001    2.018    0.056 /content/Palintropos/src/tropoi/temporal/tendencies/primitive_equations.py:710(_tendency_batched)
+    16200    0.046    0.000    0.092    0.000 {built-in method cupy._core._routines_manipulation._expand_dims}
+   129384    0.044    0.000    0.064    0.000 {built-in method builtins.isinstance}
+       36    0.038    0.001    0.098    0.003 /content/Palintropos/src/tropoi/temporal/semi_implicit.py:415(_advance_centred)
+     7596    0.037    0.000    0.077    0.000 /usr/local/lib/python3.13/dist-packages/cupy/_creation/basic.py:37(_new_like_order_and_strides)
+      252    0.032    0.000    0.034    0.000 {built-in method cupy._core._routines_linalg.matmul}
+       36    0.025    0.001    0.763    0.021 /content/Palintropos/src/tropoi/temporal/tendencies/drag.py:162(__call__)
+      684    0.023    0.000    0.023    0.000 {method 'copy' of 'cupy._core.core._ndarray_base' objects}
+      360    0.018    0.000    0.018    0.000 {method 'sum' of 'cupy._core.core._ndarray_base' objects}
+      252    0.017    0.000    0.109    0.000 /usr/local/lib/python3.13/dist-packages/cupy/linalg/_einsum.py:443(einsum)
+       36    0.016    0.000    0.118    0.003 /content/Palintropos/src/tropoi/physics/column_model.py:140(compute)
+      468    0.014    0.000    0.049    0.000 /usr/local/lib/python3.13/dist-packages/cupy/fft/_fft.py:83(_exec_fft)
+       36    0.013    0.000    0.066    0.002 /content/Palintropos/src/tropoi/temporal/semi_implicit.py:235(apply)
+      468    0.013    0.000    0.018    0.000 /usr/local/lib/python3.13/dist-packages/cupy/fft/_fft.py:41(_cook_shape)
+      216    0.013    0.000    0.013    0.000 /content/Palintropos/src/tropoi/physics/radiation/scheme.py:142(net_down)
+      216    0.013    0.000    0.019    0.000 /content/Palintropos/src/tropoi/spatial/laplacian.py:32(invert_laplacian)
+       36    0.013    0.000    3.516    0.098 /content/Palintropos/src/tropoi/temporal/semi_implicit.py:578(_leapfrog)
+      936    0.012    0.000    0.012    0.000 {method 'astype' of 'cupy._core.core._ndarray_base' objects}
+      504    0.012    0.000    0.194    0.000 /usr/local/lib/python3.13/dist-packages/cupy/_manipulation/join.py:147(stack)
+     1584    0.012    0.000    0.012    0.000 /usr/local/lib/python3.13/dist-packages/cupy/_creation/basic.py:15(empty)
+    16200    0.011    0.000    0.103    0.000 /usr/local/lib/python3.13/dist-packages/cupy/_manipulation/dims.py:134(expand_dims)
+       36    0.011    0.000    0.021    0.001 /content/Palintropos/src/tropoi/physics/surface.py:57(sensible_heat_flux)
+    23796    0.010    0.000    0.020    0.000 <frozen abc>:117(__instancecheck__)
+    23796    0.010    0.000    0.010    0.000 {built-in method _abc._abc_instancecheck}
+      144    0.009    0.000    0.010    0.000 {built-in method cupy._core._routines_math.scan_core}
+     1944    0.009    0.000    0.010    0.000 {built-in method cupy._core.core.array}
+       72    0.009    0.000    0.009    0.000 /content/Palintropos/src/tropoi/physics/radiation/scheme.py:165(heating_rate)
+       72    0.008    0.000    0.018    0.000 /content/Palintropos/src/tropoi/physics/radiation/gray.py:73(cumulative)
+       36    0.007    0.000    0.010    0.000 /content/Palintropos/src/tropoi/physics/surface.py:46(drag_coefficient)
+      288    0.007    0.000    0.077    0.000 /content/Palintropos/src/tropoi/spatial/transforms/separable_gauss_sh.py:293(inv_transform_batch)
+      180    0.007    0.000    0.007    0.000 /content/Palintropos/src/tropoi/temporal/tendencies/primitive_equations.py:792(trunc)
+      180    0.007    0.000    0.007    0.000 /content/Palintropos/src/tropoi/physics/radiation/gray.py:79(<genexpr>)
+      144    0.007    0.000    0.007    0.000 /usr/local/lib/python3.13/dist-packages/cupy/_sorting/search.py:175(where)
+      468    0.006    0.000    0.006    0.000 {method 'fft' of 'cupy.cuda.cufft.Plan1d' objects}
+
+

@@ -1,0 +1,143 @@
+NVTX Range,Style,PID,TID,NVTX Inst,Kern Inst,Total Time (ns),Avg (ns),Med (ns),Min (ns),Max (ns),StdDev (ns),Kernel Name
+:dynamics.implicit_solve,PushPop,3259,3259,40,120,28510282,237585.7,230810.5,207515,280953,18952.5,volta_zgemm_32x32_nn
+:dynamics.implicit_solve,PushPop,3259,3259,40,320,5490940,17159.2,23807.0,1760,26111,9563.6,cupy_add__complex128_complex128_complex128
+:dynamics.implicit_solve,PushPop,3259,3259,40,480,5179286,10790.2,10400.0,1952,26047,8212.7,cupy_multiply__float64_complex128_complex128
+:dynamics.implicit_solve,PushPop,3259,3259,40,240,4016545,16735.6,22559.0,1792,28256,10417.2,cupy_subtract__complex128_complex128_complex128
+:dynamics.implicit_solve,PushPop,3259,3259,40,40,2732797,68319.9,67998.5,63518,73086,2245.9,"void gemv2T_kernel_val<int, int, double2, double2, double2, double2, (int)128, (int)16, (int)4, (int)4, (bool)0, (bool)0, cublasGemvParamsEx<int, cublasGemvTensorStridedBatched<const double2>, cublasGemvTensorStridedBatched<const double2>, cublasGemvTensorStridedBatched<double2>, double2>>(T13, T6, T6)"
+:dynamics.implicit_solve,PushPop,3259,3259,40,200,2058865,10294.3,8880.0,2144,26880,8481.5,cupy_multiply__complex_complex128_complex128
+:dynamics.implicit_solve,PushPop,3259,3259,40,200,1554716,7773.6,6384.0,1568,16288,5538.1,cupy_copy__complex128_complex128
+:dynamics.implicit_solve,PushPop,3259,3259,40,160,369050,2306.6,1632.0,1472,4992,1228.4,cupy_copy__float64_complex128
+:dynamics.implicit_solve,PushPop,3259,3259,40,120,248255,2068.8,2032.0,1728,2464,167.5,cupy_multiply__float_float64_float64
+:dynamics.tendency,PushPop,3259,3259,40,40,323696968,8092424.2,8091531.0,8042876,8156633,22029.9,legendre_synthesis
+:dynamics.tendency,PushPop,3259,3259,40,80,169496220,2118702.8,2108748.5,1948976,2243561,54677.1,cupy_inclusive_batch_scan_kernel
+:dynamics.tendency,PushPop,3259,3259,40,120,145296381,1210803.2,544947.0,526643,2582465,952102.9,legendre_analysis
+:dynamics.tendency,PushPop,3259,3259,40,160,97975019,612343.9,326488.5,136732,1696022,599056.5,"void prime_fft_factor<(unsigned int)37, EPT<(unsigned int)2>, (unsigned int)8, (unsigned int)0, (unsigned int)1, (padding_t)14, (twiddle_t)0, (loadstore_modifier_t)2, (layout_t)1, unsigned int, double>(kernel_arguments_t<T10>)"
+:dynamics.tendency,PushPop,3259,3259,40,160,63484046,396775.3,217066.5,95838,1082918,378970.4,"void regular_fft_factor<(unsigned int)7, EPT<(unsigned int)7>, (unsigned int)64, (unsigned int)0, (padding_t)6, (twiddle_t)0, (loadstore_modifier_t)2, (layout_t)1, unsigned int, double, HostConfigPlaceholder>(kernel_arguments_t<T9>)"
+:dynamics.tendency,PushPop,3259,3259,40,5160,46665330,9043.7,2944.0,1888,67870,17958.3,cupy_multiply__float64_float64_float64
+:dynamics.tendency,PushPop,3259,3259,40,320,44209602,138155.0,20767.0,2496,564242,211394.3,cupy_copy__complex128_complex128
+:dynamics.tendency,PushPop,3259,3259,40,2640,43158109,16347.8,4032.0,3647,655248,76034.9,cupy_true_divide__float64_float_float64
+:dynamics.tendency,PushPop,3259,3259,40,14520,35677894,2457.2,2432.0,1792,3936,334.1,cupy_multiply__complex128_complex128_complex128
+:dynamics.tendency,PushPop,3259,3259,40,7120,32272604,4532.7,2847.0,1824,68990,10597.2,cupy_subtract__float64_float64_float64
+:dynamics.tendency,PushPop,3259,3259,40,40,32006321,800158.0,800892.5,785197,807021,5405.2,cupy_concatenate
+:dynamics.tendency,PushPop,3259,3259,40,2520,28426565,11280.4,2176.0,1920,67870,22310.0,cupy_add__float64_float64_float64
+:dynamics.tendency,PushPop,3259,3259,40,40,23683233,592080.8,591969.5,588017,596466,1850.1,"void kernel_wrapper<unsigned int, &unpackC2R_kernel_Odd_impl<unsigned int, double>>(RealComplex_st<T1>)"
+:dynamics.tendency,PushPop,3259,3259,40,440,22501367,51139.5,44894.0,3488,179196,42138.1,cupy_copy__float64_float64
+:dynamics.tendency,PushPop,3259,3259,40,10560,22104083,2093.2,1888.0,1663,31680,2132.3,cupy_add__complex128_complex128_complex128
+:dynamics.tendency,PushPop,3259,3259,40,40,22004523,550113.1,550642.5,546322,554131,1837.1,"void preprocess_kernel<double, unsigned int, (loadstore_modifier_t)2>(real_complex_args_t<T2>)"
+:dynamics.tendency,PushPop,3259,3259,40,4840,19538821,4036.9,3104.0,1664,45438,6532.7,cupy_multiply__float_float64_float64
+:dynamics.tendency,PushPop,3259,3259,40,400,17920564,44801.4,54078.5,4160,57695,19719.4,cupy_true_divide__float64_float64_float64
+:dynamics.tendency,PushPop,3259,3259,40,320,12169554,38029.9,43455.0,3104,45471,13245.1,cupy_multiply__float64_float_float64
+:dynamics.tendency,PushPop,3259,3259,40,120,11448811,95406.8,47519.0,46238,195067,68362.3,"void postprocess_kernel<double, unsigned int, (loadstore_modifier_t)2>(real_complex_args_t<T2>)"
+:dynamics.tendency,PushPop,3259,3259,40,120,11177237,93143.6,47215.0,45951,186972,65590.7,"void kernel_wrapper<unsigned int, &packR2C_kernel_Odd_impl<unsigned int, double>>(RealComplex_st<T1>)"
+:dynamics.tendency,PushPop,3259,3259,40,400,10018046,25045.1,25311.0,21599,29375,1745.3,cupy_concatenate_same_size
+:dynamics.tendency,PushPop,3259,3259,40,1600,5656794,3535.5,3552.0,3296,3744,92.9,cupy_true_divide__complex128_complex_complex128
+:dynamics.tendency,PushPop,3259,3259,40,920,4946058,5376.1,1888.0,1728,31775,9123.7,cupy_subtract__complex128_complex128_complex128
+:dynamics.tendency,PushPop,3259,3259,40,160,3817348,23858.4,23743.5,2592,45343,21030.9,cupy_negative__float64_float64
+:dynamics.tendency,PushPop,3259,3259,40,1560,3430695,2199.2,2272.0,1760,2816,269.3,cupy_multiply__complex_complex128_complex128
+:dynamics.tendency,PushPop,3259,3259,40,80,2992376,37404.7,37375.0,33727,40319,1340.2,cupy_true_divide__complex128_float64_complex128
+:dynamics.tendency,PushPop,3259,3259,40,40,1955340,48883.5,49007.0,46431,51422,1121.9,cupy_sum
+:dynamics.tendency,PushPop,3259,3259,40,80,1684440,21055.5,21359.5,19167,22879,894.5,cupy_multiply__complex128_complex_complex128
+:dynamics.tendency,PushPop,3259,3259,40,520,783217,1506.2,1472.0,1184,2176,191.0,cupy_fill
+:dynamics.tendency,PushPop,3259,3259,40,40,464370,11609.3,11663.5,10784,12544,376.0,cupy_multiply__float64_complex128_complex128
+:step,PushPop,3259,3259,40,80,349987880,4374848.5,4355046.0,645617,8156633,3741064.3,legendre_synthesis
+:step,PushPop,3259,3259,40,80,169496220,2118702.8,2108748.5,1948976,2243561,54677.1,cupy_inclusive_batch_scan_kernel
+:step,PushPop,3259,3259,40,160,167686553,1048041.0,551010.0,526643,2582465,870882.1,legendre_analysis
+:step,PushPop,3259,3259,40,240,109860166,457750.7,150172.5,136732,1696022,535490.3,"void prime_fft_factor<(unsigned int)37, EPT<(unsigned int)2>, (unsigned int)8, (unsigned int)0, (unsigned int)1, (padding_t)14, (twiddle_t)0, (loadstore_modifier_t)2, (layout_t)1, unsigned int, double>(kernel_arguments_t<T10>)"
+:step,PushPop,3259,3259,40,240,71645635,298523.5,103485.5,95838,1082918,339020.7,"void regular_fft_factor<(unsigned int)7, EPT<(unsigned int)7>, (unsigned int)64, (unsigned int)0, (padding_t)6, (twiddle_t)0, (loadstore_modifier_t)2, (layout_t)1, unsigned int, double, HostConfigPlaceholder>(kernel_arguments_t<T9>)"
+:step,PushPop,3259,3259,40,5400,56636413,10488.2,2944.0,1888,67871,19406.7,cupy_multiply__float64_float64_float64
+:step,PushPop,3259,3259,40,800,51989608,64987.0,20432.0,1568,564242,146761.0,cupy_copy__complex128_complex128
+:step,PushPop,3259,3259,40,2720,47565455,17487.3,4032.0,3647,655248,75194.4,cupy_true_divide__float64_float_float64
+:step,PushPop,3259,3259,40,200,46386583,231932.9,225595.0,207419,280953,16796.5,volta_zgemm_32x32_nn
+:step,PushPop,3259,3259,40,11040,39241970,3554.5,1888.0,1663,94622,10114.4,cupy_add__complex128_complex128_complex128
+:step,PushPop,3259,3259,40,7200,36828656,5115.1,2848.0,1824,68990,11933.4,cupy_subtract__float64_float64_float64
+:step,PushPop,3259,3259,40,14520,35677894,2457.2,2432.0,1792,3936,334.1,cupy_multiply__complex128_complex128_complex128
+:step,PushPop,3259,3259,40,40,32006321,800158.0,800892.5,785197,807021,5405.2,cupy_concatenate
+:step,PushPop,3259,3259,40,2520,28426565,11280.4,2176.0,1920,67870,22310.0,cupy_add__float64_float64_float64
+:step,PushPop,3259,3259,40,80,25692210,321152.6,319640.0,49567,596466,272640.8,"void kernel_wrapper<unsigned int, &unpackC2R_kernel_Odd_impl<unsigned int, double>>(RealComplex_st<T1>)"
+:step,PushPop,3259,3259,40,480,24292749,50609.9,44862.5,3488,179196,40378.6,cupy_copy__float64_float64
+:step,PushPop,3259,3259,40,80,23971005,299637.6,298472.5,47774,554131,252059.4,"void preprocess_kernel<double, unsigned int, (loadstore_modifier_t)2>(real_complex_args_t<T2>)"
+:step,PushPop,3259,3259,40,40,23771927,594298.2,596017.5,555026,618865,15797.4,cupy_power__float64_float_float64
+:step,PushPop,3259,3259,40,5040,21759597,4317.4,3104.0,1664,45471,7371.4,cupy_multiply__float_float64_float64
+:step,PushPop,3259,3259,40,1280,20111490,15712.1,1920.0,1728,94526,26764.0,cupy_subtract__complex128_complex128_complex128
+:step,PushPop,3259,3259,40,400,17920564,44801.4,54078.5,4160,57695,19719.4,cupy_true_divide__float64_float64_float64
+:step,PushPop,3259,3259,40,1960,15614053,7966.4,2335.0,1760,65855,16742.2,cupy_multiply__complex_complex128_complex128
+:step,PushPop,3259,3259,40,160,13333440,83334.0,47359.0,46238,195067,62751.4,"void postprocess_kernel<double, unsigned int, (loadstore_modifier_t)2>(real_complex_args_t<T2>)"
+:step,PushPop,3259,3259,40,160,13049607,81560.0,47135.0,45951,186972,60207.6,"void kernel_wrapper<unsigned int, &packR2C_kernel_Odd_impl<unsigned int, double>>(RealComplex_st<T1>)"
+:step,PushPop,3259,3259,40,320,12169554,38029.9,43455.0,3104,45471,13245.1,cupy_multiply__float64_float_float64
+:step,PushPop,3259,3259,40,400,10018046,25045.1,25311.0,21599,29375,1745.3,cupy_concatenate_same_size
+:step,PushPop,3259,3259,40,40,8259352,206483.8,207371.0,193307,214235,5338.1,cupy_log__float64_float64
+:step,PushPop,3259,3259,40,680,7868786,11571.7,10560.0,1952,26047,8809.3,cupy_multiply__float64_complex128_complex128
+:step,PushPop,3259,3259,40,280,5785746,20663.4,2960.0,1856,45759,21088.2,cupy_negative__float64_float64
+:step,PushPop,3259,3259,40,1600,5656794,3535.5,3552.0,3296,3744,92.9,cupy_true_divide__complex128_complex_complex128
+:step,PushPop,3259,3259,40,80,5386782,67334.8,67102.5,61950,73086,2361.0,"void gemv2T_kernel_val<int, int, double2, double2, double2, double2, (int)128, (int)16, (int)4, (int)4, (bool)0, (bool)0, cublasGemvParamsEx<int, cublasGemvTensorStridedBatched<const double2>, cublasGemvTensorStridedBatched<const double2>, cublasGemvTensorStridedBatched<double2>, double2>>(T13, T6, T6)"
+:step,PushPop,3259,3259,40,80,2992376,37404.7,37375.0,33727,40319,1340.2,cupy_true_divide__complex128_float64_complex128
+:step,PushPop,3259,3259,40,40,1955340,48883.5,49007.0,46431,51422,1121.9,cupy_sum
+:step,PushPop,3259,3259,40,40,1801397,45034.9,45070.5,44639,45439,214.6,cupy_maximum__float_float64_float64
+:step,PushPop,3259,3259,40,80,1684440,21055.5,21359.5,19167,22879,894.5,cupy_multiply__complex128_complex_complex128
+:step,PushPop,3259,3259,40,600,927083,1545.1,1536.0,1184,2176,206.8,cupy_fill
+:step,PushPop,3259,3259,40,280,586929,2096.2,1632.0,1472,4992,978.4,cupy_copy__float64_complex128
+:step,PushPop,3259,3259,40,40,413688,10342.2,10303.5,9792,10943,289.7,cupy_sin__float64_float64
+:step,PushPop,3259,3259,40,40,328379,8209.5,8224.0,7744,8640,214.5,cupy_cos__float64_float64
+:step,PushPop,3259,3259,40,40,304123,7603.1,7615.5,7168,7936,188.6,cupy_exp__float64_float64
+:step,PushPop,3259,3259,40,40,78880,1972.0,1984.0,1856,2080,54.6,cupy_subtract__float_float64_float64
+:term.held_suarez_newtonian,PushPop,3259,3259,40,40,26290912,657272.8,657344.0,645617,667216,4961.6,legendre_synthesis
+:term.held_suarez_newtonian,PushPop,3259,3259,40,40,23771927,594298.2,596017.5,555026,618865,15797.4,cupy_power__float64_float_float64
+:term.held_suarez_newtonian,PushPop,3259,3259,40,40,22390172,559754.3,559506.0,540819,572754,6891.6,legendre_analysis
+:term.held_suarez_newtonian,PushPop,3259,3259,40,80,11885147,148564.3,148764.0,136861,156732,4417.7,"void prime_fft_factor<(unsigned int)37, EPT<(unsigned int)2>, (unsigned int)8, (unsigned int)0, (unsigned int)1, (padding_t)14, (twiddle_t)0, (loadstore_modifier_t)2, (layout_t)1, unsigned int, double>(kernel_arguments_t<T10>)"
+:term.held_suarez_newtonian,PushPop,3259,3259,40,240,9971083,41546.2,46559.0,2367,67871,23080.9,cupy_multiply__float64_float64_float64
+:term.held_suarez_newtonian,PushPop,3259,3259,40,40,8259352,206483.8,207371.0,193307,214235,5338.1,cupy_log__float64_float64
+:term.held_suarez_newtonian,PushPop,3259,3259,40,80,8161589,102019.9,102158.0,96381,106973,2473.6,"void regular_fft_factor<(unsigned int)7, EPT<(unsigned int)7>, (unsigned int)64, (unsigned int)0, (padding_t)6, (twiddle_t)0, (loadstore_modifier_t)2, (layout_t)1, unsigned int, double, HostConfigPlaceholder>(kernel_arguments_t<T9>)"
+:term.held_suarez_newtonian,PushPop,3259,3259,40,80,4556052,56950.7,56159.0,46335,68319,10277.4,cupy_subtract__float64_float64_float64
+:term.held_suarez_newtonian,PushPop,3259,3259,40,80,4407346,55091.8,55199.0,50238,58911,2044.9,cupy_true_divide__float64_float_float64
+:term.held_suarez_newtonian,PushPop,3259,3259,40,80,3370992,42137.4,42575.0,33951,50943,7265.4,cupy_copy__complex128_complex128
+:term.held_suarez_newtonian,PushPop,3259,3259,40,40,2008977,50224.4,50191.0,49567,51263,372.7,"void kernel_wrapper<unsigned int, &unpackC2R_kernel_Odd_impl<unsigned int, double>>(RealComplex_st<T1>)"
+:term.held_suarez_newtonian,PushPop,3259,3259,40,80,1972521,24656.5,24543.5,4000,45471,20504.0,cupy_multiply__float_float64_float64
+:term.held_suarez_newtonian,PushPop,3259,3259,40,40,1966482,49162.1,49150.5,47774,50623,575.7,"void preprocess_kernel<double, unsigned int, (loadstore_modifier_t)2>(real_complex_args_t<T2>)"
+:term.held_suarez_newtonian,PushPop,3259,3259,40,40,1884629,47115.7,47055.0,46527,48063,367.1,"void postprocess_kernel<double, unsigned int, (loadstore_modifier_t)2>(real_complex_args_t<T2>)"
+:term.held_suarez_newtonian,PushPop,3259,3259,40,40,1872370,46809.3,46767.0,46175,47711,404.8,"void kernel_wrapper<unsigned int, &packR2C_kernel_Odd_impl<unsigned int, double>>(RealComplex_st<T1>)"
+:term.held_suarez_newtonian,PushPop,3259,3259,40,40,1810100,45252.5,45247.0,44831,45759,218.1,cupy_negative__float64_float64
+:term.held_suarez_newtonian,PushPop,3259,3259,40,40,1801397,45034.9,45070.5,44639,45439,214.6,cupy_maximum__float_float64_float64
+:term.held_suarez_newtonian,PushPop,3259,3259,40,40,1791382,44784.6,44766.5,44415,45407,227.5,cupy_copy__float64_float64
+:term.held_suarez_newtonian,PushPop,3259,3259,40,40,413688,10342.2,10303.5,9792,10943,289.7,cupy_sin__float64_float64
+:term.held_suarez_newtonian,PushPop,3259,3259,40,40,328379,8209.5,8224.0,7744,8640,214.5,cupy_cos__float64_float64
+:term.held_suarez_newtonian,PushPop,3259,3259,40,40,304123,7603.1,7615.5,7168,7936,188.6,cupy_exp__float64_float64
+:term.held_suarez_newtonian,PushPop,3259,3259,40,80,143866,1798.3,1807.5,1632,1984,98.2,cupy_fill
+:term.held_suarez_newtonian,PushPop,3259,3259,40,40,78880,1972.0,1984.0,1856,2080,54.6,cupy_subtract__float_float64_float64
+:transform.analysis.batch@dynamics.tendency,PushPop,3259,3259,40,40,102063809,2551595.2,2551298.0,2519522,2582465,13608.1,legendre_analysis
+:transform.analysis.batch@dynamics.tendency,PushPop,3259,3259,40,40,22154848,553871.2,554018.0,501300,577394,15725.2,"void prime_fft_factor<(unsigned int)37, EPT<(unsigned int)2>, (unsigned int)8, (unsigned int)0, (unsigned int)1, (padding_t)14, (twiddle_t)0, (loadstore_modifier_t)2, (layout_t)1, unsigned int, double>(kernel_arguments_t<T10>)"
+:transform.analysis.batch@dynamics.tendency,PushPop,3259,3259,40,40,14387205,359680.1,360375.0,328152,377047,10254.1,"void regular_fft_factor<(unsigned int)7, EPT<(unsigned int)7>, (unsigned int)64, (unsigned int)0, (padding_t)6, (twiddle_t)0, (loadstore_modifier_t)2, (layout_t)1, unsigned int, double, HostConfigPlaceholder>(kernel_arguments_t<T9>)"
+:transform.analysis.batch@dynamics.tendency,PushPop,3259,3259,40,40,7666953,191673.8,191340.0,189403,195067,1401.7,"void postprocess_kernel<double, unsigned int, (loadstore_modifier_t)2>(real_complex_args_t<T2>)"
+:transform.analysis.batch@dynamics.tendency,PushPop,3259,3259,40,40,7420524,185513.1,185356.0,184284,186972,604.7,"void kernel_wrapper<unsigned int, &packR2C_kernel_Odd_impl<unsigned int, double>>(RealComplex_st<T1>)"
+:transform.analysis.batch@dynamics.tendency,PushPop,3259,3259,40,40,7118641,177966.0,177884.0,177403,179196,428.5,cupy_copy__float64_float64
+:transform.analysis.batch@term.held_suarez_newtonian,PushPop,3259,3259,40,40,22390172,559754.3,559506.0,540819,572754,6891.6,legendre_analysis
+:transform.analysis.batch@term.held_suarez_newtonian,PushPop,3259,3259,40,40,5859889,146497.2,146444.5,136861,154364,4131.3,"void prime_fft_factor<(unsigned int)37, EPT<(unsigned int)2>, (unsigned int)8, (unsigned int)0, (unsigned int)1, (padding_t)14, (twiddle_t)0, (loadstore_modifier_t)2, (layout_t)1, unsigned int, double>(kernel_arguments_t<T10>)"
+:transform.analysis.batch@term.held_suarez_newtonian,PushPop,3259,3259,40,40,4081849,102046.2,102189.5,96381,106973,2629.8,"void regular_fft_factor<(unsigned int)7, EPT<(unsigned int)7>, (unsigned int)64, (unsigned int)0, (padding_t)6, (twiddle_t)0, (loadstore_modifier_t)2, (layout_t)1, unsigned int, double, HostConfigPlaceholder>(kernel_arguments_t<T9>)"
+:transform.analysis.batch@term.held_suarez_newtonian,PushPop,3259,3259,40,40,1884629,47115.7,47055.0,46527,48063,367.1,"void postprocess_kernel<double, unsigned int, (loadstore_modifier_t)2>(real_complex_args_t<T2>)"
+:transform.analysis.batch@term.held_suarez_newtonian,PushPop,3259,3259,40,40,1872370,46809.3,46767.0,46175,47711,404.8,"void kernel_wrapper<unsigned int, &packR2C_kernel_Odd_impl<unsigned int, double>>(RealComplex_st<T1>)"
+:transform.analysis.batch@term.held_suarez_newtonian,PushPop,3259,3259,40,40,1791382,44784.6,44766.5,44415,45407,227.5,cupy_copy__float64_float64
+:transform.synthesis.batch@dynamics.tendency,PushPop,3259,3259,40,40,323696968,8092424.2,8091531.0,8042876,8156633,22029.9,legendre_synthesis
+:transform.synthesis.batch@dynamics.tendency,PushPop,3259,3259,40,40,64192448,1604811.2,1611849.0,1492443,1696022,41159.1,"void prime_fft_factor<(unsigned int)37, EPT<(unsigned int)2>, (unsigned int)8, (unsigned int)0, (unsigned int)1, (padding_t)14, (twiddle_t)0, (loadstore_modifier_t)2, (layout_t)1, unsigned int, double>(kernel_arguments_t<T10>)"
+:transform.synthesis.batch@dynamics.tendency,PushPop,3259,3259,40,40,40983446,1024586.2,1027431.0,951817,1082918,28179.8,"void regular_fft_factor<(unsigned int)7, EPT<(unsigned int)7>, (unsigned int)64, (unsigned int)0, (padding_t)6, (twiddle_t)0, (loadstore_modifier_t)2, (layout_t)1, unsigned int, double, HostConfigPlaceholder>(kernel_arguments_t<T9>)"
+:transform.synthesis.batch@dynamics.tendency,PushPop,3259,3259,40,80,39975272,499690.9,499812.0,434742,564242,61876.5,cupy_copy__complex128_complex128
+:transform.synthesis.batch@dynamics.tendency,PushPop,3259,3259,40,40,24873631,621840.8,622257.0,575954,655248,16360.5,cupy_true_divide__float64_float_float64
+:transform.synthesis.batch@dynamics.tendency,PushPop,3259,3259,40,40,23683233,592080.8,591969.5,588017,596466,1850.1,"void kernel_wrapper<unsigned int, &unpackC2R_kernel_Odd_impl<unsigned int, double>>(RealComplex_st<T1>)"
+:transform.synthesis.batch@dynamics.tendency,PushPop,3259,3259,40,40,22004523,550113.1,550642.5,546322,554131,1837.1,"void preprocess_kernel<double, unsigned int, (loadstore_modifier_t)2>(real_complex_args_t<T2>)"
+:transform.synthesis.batch@term.held_suarez_newtonian,PushPop,3259,3259,40,40,26290912,657272.8,657344.0,645617,667216,4961.6,legendre_synthesis
+:transform.synthesis.batch@term.held_suarez_newtonian,PushPop,3259,3259,40,40,6025258,150631.5,150780.5,141757,156732,3701.4,"void prime_fft_factor<(unsigned int)37, EPT<(unsigned int)2>, (unsigned int)8, (unsigned int)0, (unsigned int)1, (padding_t)14, (twiddle_t)0, (loadstore_modifier_t)2, (layout_t)1, unsigned int, double>(kernel_arguments_t<T10>)"
+:transform.synthesis.batch@term.held_suarez_newtonian,PushPop,3259,3259,40,40,4079740,101993.5,102126.0,96541,106365,2340.2,"void regular_fft_factor<(unsigned int)7, EPT<(unsigned int)7>, (unsigned int)64, (unsigned int)0, (padding_t)6, (twiddle_t)0, (loadstore_modifier_t)2, (layout_t)1, unsigned int, double, HostConfigPlaceholder>(kernel_arguments_t<T9>)"
+:transform.synthesis.batch@term.held_suarez_newtonian,PushPop,3259,3259,40,80,3370992,42137.4,42575.0,33951,50943,7265.4,cupy_copy__complex128_complex128
+:transform.synthesis.batch@term.held_suarez_newtonian,PushPop,3259,3259,40,40,2264134,56603.3,56687.0,53119,58911,1413.5,cupy_true_divide__float64_float_float64
+:transform.synthesis.batch@term.held_suarez_newtonian,PushPop,3259,3259,40,40,2008977,50224.4,50191.0,49567,51263,372.7,"void kernel_wrapper<unsigned int, &unpackC2R_kernel_Odd_impl<unsigned int, double>>(RealComplex_st<T1>)"
+:transform.synthesis.batch@term.held_suarez_newtonian,PushPop,3259,3259,40,40,1966482,49162.1,49150.5,47774,50623,575.7,"void preprocess_kernel<double, unsigned int, (loadstore_modifier_t)2>(real_complex_args_t<T2>)"
+:transform.vector_curl_div@dynamics.tendency,PushPop,3259,3259,40,80,43232572,540407.2,539555.0,526643,556434,6019.0,legendre_analysis
+:transform.vector_curl_div@dynamics.tendency,PushPop,3259,3259,40,4800,11660091,2429.2,2432.0,2080,3776,209.6,cupy_multiply__complex128_complex128_complex128
+:transform.vector_curl_div@dynamics.tendency,PushPop,3259,3259,40,80,11627723,145346.5,145373.0,136732,151677,3681.9,"void prime_fft_factor<(unsigned int)37, EPT<(unsigned int)2>, (unsigned int)8, (unsigned int)0, (unsigned int)1, (padding_t)14, (twiddle_t)0, (loadstore_modifier_t)2, (layout_t)1, unsigned int, double>(kernel_arguments_t<T10>)"
+:transform.vector_curl_div@dynamics.tendency,PushPop,3259,3259,40,80,8113395,101417.4,101597.0,95838,105981,2451.6,"void regular_fft_factor<(unsigned int)7, EPT<(unsigned int)7>, (unsigned int)64, (unsigned int)0, (padding_t)6, (twiddle_t)0, (loadstore_modifier_t)2, (layout_t)1, unsigned int, double, HostConfigPlaceholder>(kernel_arguments_t<T9>)"
+:transform.vector_curl_div@dynamics.tendency,PushPop,3259,3259,40,1600,5656794,3535.5,3552.0,3296,3744,92.9,cupy_true_divide__complex128_complex_complex128
+:transform.vector_curl_div@dynamics.tendency,PushPop,3259,3259,40,2400,4494636,1872.8,1887.0,1728,2304,58.2,cupy_add__complex128_complex128_complex128
+:transform.vector_curl_div@dynamics.tendency,PushPop,3259,3259,40,80,4392249,54903.1,54959.0,51710,57343,1402.7,cupy_true_divide__float64_float64_float64
+:transform.vector_curl_div@dynamics.tendency,PushPop,3259,3259,40,80,3781858,47273.2,47247.0,46238,48415,467.5,"void postprocess_kernel<double, unsigned int, (loadstore_modifier_t)2>(real_complex_args_t<T2>)"
+:transform.vector_curl_div@dynamics.tendency,PushPop,3259,3259,40,80,3756713,46958.9,47007.0,45951,47807,409.0,"void kernel_wrapper<unsigned int, &packR2C_kernel_Odd_impl<unsigned int, double>>(RealComplex_st<T1>)"
+:transform.vector_curl_div@dynamics.tendency,PushPop,3259,3259,40,80,3588648,44858.1,44878.5,44351,45311,225.8,cupy_copy__float64_float64
+:transform.vector_curl_div@dynamics.tendency,PushPop,3259,3259,40,80,2167346,27091.8,26992.0,25408,29375,927.7,cupy_concatenate_same_size
+:transform.vector_curl_div@dynamics.tendency,PushPop,3259,3259,40,800,1497888,1872.4,1856.0,1728,2208,58.0,cupy_subtract__complex128_complex128_complex128
