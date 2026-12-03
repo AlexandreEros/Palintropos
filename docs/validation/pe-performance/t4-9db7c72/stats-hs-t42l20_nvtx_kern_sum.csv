@@ -1,0 +1,124 @@
+NVTX Range,Style,PID,TID,NVTX Inst,Kern Inst,Total Time (ns),Avg (ns),Med (ns),Min (ns),Max (ns),StdDev (ns),Kernel Name
+:dynamics.implicit_solve,PushPop,2578,2578,40,120,24638464,205320.5,186843.0,134908,275129,45688.6,volta_zgemm_32x32_nn
+:dynamics.implicit_solve,PushPop,2578,2578,40,480,3213298,6694.4,7952.0,3136,10431,2469.5,cupy_multiply__float64_complex128_complex128
+:dynamics.implicit_solve,PushPop,2578,2578,40,40,1888238,47205.9,49375.0,35935,50015,4942.8,"void gemv2T_kernel_val<int, int, double2, double2, double2, double2, (int)128, (int)16, (int)4, (int)4, (bool)0, (bool)0, cublasGemvParamsEx<int, cublasGemvTensorStridedBatched<const double2>, cublasGemvTensorStridedBatched<const double2>, cublasGemvTensorStridedBatched<double2>, double2>>(T13, T6, T6)"
+:dynamics.implicit_solve,PushPop,2578,2578,40,320,1878250,5869.5,6368.0,2815,8192,1493.1,cupy_add__complex128_complex128_complex128
+:dynamics.implicit_solve,PushPop,2578,2578,40,240,1335875,5566.1,6176.0,2720,7776,1585.5,cupy_subtract__complex128_complex128_complex128
+:dynamics.implicit_solve,PushPop,2578,2578,40,200,1222980,6114.9,7488.0,2720,9792,2418.9,cupy_multiply__complex_complex128_complex128
+:dynamics.implicit_solve,PushPop,2578,2578,40,200,1070282,5351.4,5376.0,2688,8128,1936.0,cupy_copy__complex128_complex128
+:dynamics.implicit_solve,PushPop,2578,2578,40,160,535155,3344.7,3264.0,2560,4192,421.5,cupy_copy__float64_complex128
+:dynamics.implicit_solve,PushPop,2578,2578,40,120,378161,3151.3,3232.0,2592,3455,219.8,cupy_multiply__float_float64_float64
+:dynamics.tendency,PushPop,2578,2578,40,80,105417906,1317723.8,1387500.0,1002054,1388860,146351.8,cupy_inclusive_batch_scan_kernel
+:dynamics.tendency,PushPop,2578,2578,40,160,60484827,378030.2,194778.5,89822,980742,338077.7,"void vector_fft<(unsigned int)65, EPT<(unsigned int)13>, (unsigned int)16, (unsigned int)0, (padding_t)14, (twiddle_t)0, (loadstore_modifier_t)3, (layout_t)0, unsigned int, double, HostConfigPlaceholder>(kernel_arguments_t<T9>)"
+:dynamics.tendency,PushPop,2578,2578,40,14520,55291624,3808.0,3680.0,2848,5024,409.7,cupy_multiply__complex128_complex128_complex128
+:dynamics.tendency,PushPop,2578,2578,40,40,52487281,1312182.0,1382716.5,992454,1384317,149283.2,legendre_synthesis
+:dynamics.tendency,PushPop,2578,2578,40,10560,35226764,3335.9,3392.0,2656,9888,531.3,cupy_add__complex128_complex128_complex128
+:dynamics.tendency,PushPop,2578,2578,40,2640,31444925,11911.0,4640.0,3551,400790,46391.8,cupy_true_divide__float64_float_float64
+:dynamics.tendency,PushPop,2578,2578,40,120,27927468,232728.9,126156.5,90622,484532,163674.2,legendre_analysis
+:dynamics.tendency,PushPop,2578,2578,40,7120,26713634,3751.9,3520.0,2720,18432,1868.1,cupy_subtract__float64_float64_float64
+:dynamics.tendency,PushPop,2578,2578,40,5160,25571519,4955.7,3584.0,2783,19743,4116.9,cupy_multiply__float64_float64_float64
+:dynamics.tendency,PushPop,2578,2578,40,40,23149737,578743.4,609328.0,440308,609616,64449.6,"void preprocess_kernel<double, unsigned int, (loadstore_modifier_t)2>(real_complex_args_t<T2>)"
+:dynamics.tendency,PushPop,2578,2578,40,4840,16697895,3450.0,3232.0,2559,14112,1397.6,cupy_multiply__float_float64_float64
+:dynamics.tendency,PushPop,2578,2578,40,2520,12474098,4950.0,3520.0,2783,18879,3851.0,cupy_add__float64_float64_float64
+:dynamics.tendency,PushPop,2578,2578,40,400,11727562,29318.9,36799.0,4032,37727,12437.4,cupy_true_divide__float64_float64_float64
+:dynamics.tendency,PushPop,2578,2578,40,320,11121568,34754.9,5392.0,2720,141149,52170.5,cupy_copy__complex128_complex128
+:dynamics.tendency,PushPop,2578,2578,40,120,10804362,90036.4,53855.0,39199,176987,56306.6,"void postprocess_kernel<double, unsigned int, (loadstore_modifier_t)2>(real_complex_args_t<T2>)"
+:dynamics.tendency,PushPop,2578,2578,40,1600,8612193,5382.6,5600.0,4287,5664,479.8,cupy_true_divide__complex128_complex_complex128
+:dynamics.tendency,PushPop,2578,2578,40,40,8259815,206495.4,206570.0,200506,211066,2434.6,cupy_concatenate
+:dynamics.tendency,PushPop,2578,2578,40,440,5813862,13213.3,10336.0,3360,45214,10429.7,cupy_copy__float64_float64
+:dynamics.tendency,PushPop,2578,2578,40,1560,5145264,3298.2,3392.0,2688,3584,251.1,cupy_multiply__complex_complex128_complex128
+:dynamics.tendency,PushPop,2578,2578,40,920,3665570,3984.3,3424.0,2720,10720,1901.6,cupy_subtract__complex128_complex128_complex128
+:dynamics.tendency,PushPop,2578,2578,40,400,3285162,8212.9,8512.0,6528,9152,730.8,cupy_concatenate_same_size
+:dynamics.tendency,PushPop,2578,2578,40,320,3043387,9510.6,9904.0,2656,12640,2815.3,cupy_multiply__float64_float_float64
+:dynamics.tendency,PushPop,2578,2578,40,80,2048228,25602.8,26879.0,19807,27359,2836.1,cupy_true_divide__complex128_float64_complex128
+:dynamics.tendency,PushPop,2578,2578,40,520,1420453,2731.6,2752.0,2144,3296,244.2,cupy_fill
+:dynamics.tendency,PushPop,2578,2578,40,160,1156349,7227.2,5520.0,2688,13920,4234.2,cupy_negative__float64_float64
+:dynamics.tendency,PushPop,2578,2578,40,40,1105473,27636.8,28927.0,21599,29151,2741.3,cupy_sum
+:dynamics.tendency,PushPop,2578,2578,40,80,627955,7849.4,7552.0,5791,9119,896.4,cupy_multiply__complex128_complex_complex128
+:dynamics.tendency,PushPop,2578,2578,40,40,338262,8456.5,8736.0,6720,9247,784.4,cupy_multiply__float64_complex128_complex128
+:step,PushPop,2578,2578,40,80,105417906,1317723.8,1387500.0,1002054,1388860,146351.8,cupy_inclusive_batch_scan_kernel
+:step,PushPop,2578,2578,40,240,69927274,291363.6,124268.5,89310,980742,301958.6,"void vector_fft<(unsigned int)65, EPT<(unsigned int)13>, (unsigned int)16, (unsigned int)0, (padding_t)14, (twiddle_t)0, (loadstore_modifier_t)3, (layout_t)0, unsigned int, double, HostConfigPlaceholder>(kernel_arguments_t<T9>)"
+:step,PushPop,2578,2578,40,80,57271190,715889.9,559409.5,91006,1384317,609223.9,legendre_synthesis
+:step,PushPop,2578,2578,40,14520,55291624,3808.0,3680.0,2848,5024,409.7,cupy_multiply__complex128_complex128_complex128
+:step,PushPop,2578,2578,40,11040,39468732,3575.1,3392.0,2656,18335,1630.5,cupy_add__complex128_complex128_complex128
+:step,PushPop,2578,2578,40,200,38846225,194231.1,186780.0,134876,275129,39821.3,volta_zgemm_32x32_nn
+:step,PushPop,2578,2578,40,2720,34224592,12582.6,4640.0,3551,400790,45871.8,cupy_true_divide__float64_float_float64
+:step,PushPop,2578,2578,40,160,32702866,204392.9,125996.5,90398,484532,150060.9,legendre_analysis
+:step,PushPop,2578,2578,40,5400,28119287,5207.3,3616.0,2783,19743,4252.6,cupy_multiply__float64_float64_float64
+:step,PushPop,2578,2578,40,7200,27914149,3877.0,3520.0,2720,18848,2231.7,cupy_subtract__float64_float64_float64
+:step,PushPop,2578,2578,40,80,25507562,318844.5,251193.5,45086,609616,265468.8,"void preprocess_kernel<double, unsigned int, (loadstore_modifier_t)2>(real_complex_args_t<T2>)"
+:step,PushPop,2578,2578,40,5040,17545131,3481.2,3232.0,2559,14112,1443.0,cupy_multiply__float_float64_float64
+:step,PushPop,2578,2578,40,40,14177939,354448.5,373191.0,269497,373878,39610.8,cupy_power__float64_float_float64
+:step,PushPop,2578,2578,40,800,14071445,17589.3,5760.0,2688,141149,35871.6,cupy_copy__complex128_complex128
+:step,PushPop,2578,2578,40,160,12851282,80320.5,53855.0,39167,176987,51628.1,"void postprocess_kernel<double, unsigned int, (loadstore_modifier_t)2>(real_complex_args_t<T2>)"
+:step,PushPop,2578,2578,40,2520,12474098,4950.0,3520.0,2783,18879,3851.0,cupy_add__float64_float64_float64
+:step,PushPop,2578,2578,40,400,11727562,29318.9,36799.0,4032,37727,12437.4,cupy_true_divide__float64_float64_float64
+:step,PushPop,2578,2578,40,1960,9093552,4639.6,3424.0,2688,18208,3656.2,cupy_multiply__complex_complex128_complex128
+:step,PushPop,2578,2578,40,1600,8612193,5382.6,5600.0,4287,5664,479.8,cupy_true_divide__complex128_complex_complex128
+:step,PushPop,2578,2578,40,40,8259815,206495.4,206570.0,200506,211066,2434.6,cupy_concatenate
+:step,PushPop,2578,2578,40,1280,7287018,5693.0,3424.0,2720,22559,4719.7,cupy_subtract__complex128_complex128_complex128
+:step,PushPop,2578,2578,40,480,6148863,12810.1,9040.0,3360,45214,10075.9,cupy_copy__float64_float64
+:step,PushPop,2578,2578,40,40,4967486,124187.1,130589.0,94493,130973,13769.6,cupy_log__float64_float64
+:step,PushPop,2578,2578,40,680,4630403,6809.4,8031.0,3136,10784,2532.3,cupy_multiply__float64_complex128_complex128
+:step,PushPop,2578,2578,40,80,3753217,46915.2,49102.5,35583,50015,4992.5,"void gemv2T_kernel_val<int, int, double2, double2, double2, double2, (int)128, (int)16, (int)4, (int)4, (bool)0, (bool)0, cublasGemvParamsEx<int, cublasGemvTensorStridedBatched<const double2>, cublasGemvTensorStridedBatched<const double2>, cublasGemvTensorStridedBatched<double2>, double2>>(T13, T6, T6)"
+:step,PushPop,2578,2578,40,400,3285162,8212.9,8512.0,6528,9152,730.8,cupy_concatenate_same_size
+:step,PushPop,2578,2578,40,320,3043387,9510.6,9904.0,2656,12640,2815.3,cupy_multiply__float64_float_float64
+:step,PushPop,2578,2578,40,80,2048228,25602.8,26879.0,19807,27359,2836.1,cupy_true_divide__complex128_float64_complex128
+:step,PushPop,2578,2578,40,280,1943047,6939.5,3503.5,2592,13920,4539.1,cupy_negative__float64_float64
+:step,PushPop,2578,2578,40,600,1648223,2747.0,2752.0,2144,3296,244.0,cupy_fill
+:step,PushPop,2578,2578,40,40,1105473,27636.8,28927.0,21599,29151,2741.3,cupy_sum
+:step,PushPop,2578,2578,40,280,923242,3297.3,3264.0,2560,4192,360.9,cupy_copy__float64_complex128
+:step,PushPop,2578,2578,40,80,627955,7849.4,7552.0,5791,9119,896.4,cupy_multiply__complex128_complex_complex128
+:step,PushPop,2578,2578,40,40,610865,15271.6,16064.0,11679,16159,1664.8,cupy_maximum__float_float64_float64
+:step,PushPop,2578,2578,40,40,309624,7740.6,8032.0,6272,8160,657.1,cupy_sin__float64_float64
+:step,PushPop,2578,2578,40,40,291546,7288.6,7583.5,5888,7648,625.8,cupy_cos__float64_float64
+:step,PushPop,2578,2578,40,40,273046,6826.1,7103.0,5440,7232,621.6,cupy_exp__float64_float64
+:step,PushPop,2578,2578,40,40,130619,3265.5,3360.0,2751,3424,234.3,cupy_subtract__float_float64_float64
+:term.held_suarez_newtonian,PushPop,2578,2578,40,40,14177939,354448.5,373191.0,269497,373878,39610.8,cupy_power__float64_float_float64
+:term.held_suarez_newtonian,PushPop,2578,2578,40,80,9442447,118030.6,124204.5,89310,124669,12981.9,"void vector_fft<(unsigned int)65, EPT<(unsigned int)13>, (unsigned int)16, (unsigned int)0, (padding_t)14, (twiddle_t)0, (loadstore_modifier_t)3, (layout_t)0, unsigned int, double, HostConfigPlaceholder>(kernel_arguments_t<T9>)"
+:term.held_suarez_newtonian,PushPop,2578,2578,40,40,4967486,124187.1,130589.0,94493,130973,13769.6,cupy_log__float64_float64
+:term.held_suarez_newtonian,PushPop,2578,2578,40,40,4783909,119597.7,125772.5,91006,126365,13269.7,legendre_synthesis
+:term.held_suarez_newtonian,PushPop,2578,2578,40,40,4775398,119384.9,125661.0,90398,126237,13472.6,legendre_analysis
+:term.held_suarez_newtonian,PushPop,2578,2578,40,80,2779667,34745.8,35343.0,25663,37919,3955.2,cupy_true_divide__float64_float_float64
+:term.held_suarez_newtonian,PushPop,2578,2578,40,240,2547768,10615.7,11295.5,2944,14239,3454.6,cupy_multiply__float64_float64_float64
+:term.held_suarez_newtonian,PushPop,2578,2578,40,40,2357825,58945.6,62014.0,45086,62079,6464.0,"void preprocess_kernel<double, unsigned int, (loadstore_modifier_t)2>(real_complex_args_t<T2>)"
+:term.held_suarez_newtonian,PushPop,2578,2578,40,40,2046920,51173.0,53822.0,39167,53918,5583.0,"void postprocess_kernel<double, unsigned int, (loadstore_modifier_t)2>(real_complex_args_t<T2>)"
+:term.held_suarez_newtonian,PushPop,2578,2578,40,80,1200515,15006.4,15055.5,9408,18848,3538.7,cupy_subtract__float64_float64_float64
+:term.held_suarez_newtonian,PushPop,2578,2578,40,40,610865,15271.6,16064.0,11679,16159,1664.8,cupy_maximum__float_float64_float64
+:term.held_suarez_newtonian,PushPop,2578,2578,40,80,559696,6996.2,6944.0,5280,7840,741.2,cupy_copy__complex128_complex128
+:term.held_suarez_newtonian,PushPop,2578,2578,40,40,538352,13458.8,13567.5,12608,13855,325.4,cupy_negative__float64_float64
+:term.held_suarez_newtonian,PushPop,2578,2578,40,80,469075,5863.4,5184.0,2720,8896,2670.9,cupy_multiply__float_float64_float64
+:term.held_suarez_newtonian,PushPop,2578,2578,40,40,335001,8375.0,8608.0,6815,8928,680.8,cupy_copy__float64_float64
+:term.held_suarez_newtonian,PushPop,2578,2578,40,40,309624,7740.6,8032.0,6272,8160,657.1,cupy_sin__float64_float64
+:term.held_suarez_newtonian,PushPop,2578,2578,40,40,291546,7288.6,7583.5,5888,7648,625.8,cupy_cos__float64_float64
+:term.held_suarez_newtonian,PushPop,2578,2578,40,40,273046,6826.1,7103.0,5440,7232,621.6,cupy_exp__float64_float64
+:term.held_suarez_newtonian,PushPop,2578,2578,40,80,227770,2847.1,2912.0,2336,3040,219.3,cupy_fill
+:term.held_suarez_newtonian,PushPop,2578,2578,40,40,130619,3265.5,3360.0,2751,3424,234.3,cupy_subtract__float_float64_float64
+:transform.analysis.batch@dynamics.tendency,PushPop,2578,2578,40,40,18353409,458835.2,483379.5,346615,484532,52212.7,legendre_analysis
+:transform.analysis.batch@dynamics.tendency,PushPop,2578,2578,40,40,13820794,345519.8,363159.0,265081,363766,37348.9,"void vector_fft<(unsigned int)65, EPT<(unsigned int)13>, (unsigned int)16, (unsigned int)0, (padding_t)14, (twiddle_t)0, (loadstore_modifier_t)3, (layout_t)0, unsigned int, double, HostConfigPlaceholder>(kernel_arguments_t<T9>)"
+:transform.analysis.batch@dynamics.tendency,PushPop,2578,2578,40,40,6707541,167688.5,176283.0,128252,176987,18292.6,"void postprocess_kernel<double, unsigned int, (loadstore_modifier_t)2>(real_complex_args_t<T2>)"
+:transform.analysis.batch@dynamics.tendency,PushPop,2578,2578,40,40,1792369,44809.2,44863.0,44062,45214,292.1,cupy_copy__float64_float64
+:transform.analysis.batch@term.held_suarez_newtonian,PushPop,2578,2578,40,40,4775398,119384.9,125661.0,90398,126237,13472.6,legendre_analysis
+:transform.analysis.batch@term.held_suarez_newtonian,PushPop,2578,2578,40,40,4712839,117821.0,123933.0,89310,124413,13096.2,"void vector_fft<(unsigned int)65, EPT<(unsigned int)13>, (unsigned int)16, (unsigned int)0, (padding_t)14, (twiddle_t)0, (loadstore_modifier_t)3, (layout_t)0, unsigned int, double, HostConfigPlaceholder>(kernel_arguments_t<T9>)"
+:transform.analysis.batch@term.held_suarez_newtonian,PushPop,2578,2578,40,40,2046920,51173.0,53822.0,39167,53918,5583.0,"void postprocess_kernel<double, unsigned int, (loadstore_modifier_t)2>(real_complex_args_t<T2>)"
+:transform.analysis.batch@term.held_suarez_newtonian,PushPop,2578,2578,40,40,335001,8375.0,8608.0,6815,8928,680.8,cupy_copy__float64_float64
+:transform.synthesis.batch@dynamics.tendency,PushPop,2578,2578,40,40,52487281,1312182.0,1382716.5,992454,1384317,149283.2,legendre_synthesis
+:transform.synthesis.batch@dynamics.tendency,PushPop,2578,2578,40,40,37241177,931029.4,979750.5,710541,980742,102890.5,"void vector_fft<(unsigned int)65, EPT<(unsigned int)13>, (unsigned int)16, (unsigned int)0, (padding_t)14, (twiddle_t)0, (loadstore_modifier_t)3, (layout_t)0, unsigned int, double, HostConfigPlaceholder>(kernel_arguments_t<T9>)"
+:transform.synthesis.batch@dynamics.tendency,PushPop,2578,2578,40,40,23149737,578743.4,609328.0,440308,609616,64449.6,"void preprocess_kernel<double, unsigned int, (loadstore_modifier_t)2>(real_complex_args_t<T2>)"
+:transform.synthesis.batch@dynamics.tendency,PushPop,2578,2578,40,40,15167028,379175.7,399061.5,288504,400790,42149.4,cupy_true_divide__float64_float_float64
+:transform.synthesis.batch@dynamics.tendency,PushPop,2578,2578,40,80,9915548,123944.4,123724.5,106973,141149,15673.8,cupy_copy__complex128_complex128
+:transform.synthesis.batch@term.held_suarez_newtonian,PushPop,2578,2578,40,40,4783909,119597.7,125772.5,91006,126365,13269.7,legendre_synthesis
+:transform.synthesis.batch@term.held_suarez_newtonian,PushPop,2578,2578,40,40,4729608,118240.2,124412.5,90141,124669,13029.9,"void vector_fft<(unsigned int)65, EPT<(unsigned int)13>, (unsigned int)16, (unsigned int)0, (padding_t)14, (twiddle_t)0, (loadstore_modifier_t)3, (layout_t)0, unsigned int, double, HostConfigPlaceholder>(kernel_arguments_t<T9>)"
+:transform.synthesis.batch@term.held_suarez_newtonian,PushPop,2578,2578,40,40,2357825,58945.6,62014.0,45086,62079,6464.0,"void preprocess_kernel<double, unsigned int, (loadstore_modifier_t)2>(real_complex_args_t<T2>)"
+:transform.synthesis.batch@term.held_suarez_newtonian,PushPop,2578,2578,40,40,1437497,35937.4,37791.0,27487,37919,3920.5,cupy_true_divide__float64_float_float64
+:transform.synthesis.batch@term.held_suarez_newtonian,PushPop,2578,2578,40,80,559696,6996.2,6944.0,5280,7840,741.2,cupy_copy__complex128_complex128
+:transform.vector_curl_div@dynamics.tendency,PushPop,2578,2578,40,4800,19487394,4059.9,4160.0,3264,5024,328.8,cupy_multiply__complex128_complex128_complex128
+:transform.vector_curl_div@dynamics.tendency,PushPop,2578,2578,40,80,9574059,119675.7,125932.5,90622,126940,13385.9,legendre_analysis
+:transform.vector_curl_div@dynamics.tendency,PushPop,2578,2578,40,80,9422856,117785.7,123773.0,89822,124476,12876.4,"void vector_fft<(unsigned int)65, EPT<(unsigned int)13>, (unsigned int)16, (unsigned int)0, (padding_t)14, (twiddle_t)0, (loadstore_modifier_t)3, (layout_t)0, unsigned int, double, HostConfigPlaceholder>(kernel_arguments_t<T9>)"
+:transform.vector_curl_div@dynamics.tendency,PushPop,2578,2578,40,1600,8612193,5382.6,5600.0,4287,5664,479.8,cupy_true_divide__complex128_complex_complex128
+:transform.vector_curl_div@dynamics.tendency,PushPop,2578,2578,40,2400,7960692,3317.0,3423.0,2656,3584,252.9,cupy_add__complex128_complex128_complex128
+:transform.vector_curl_div@dynamics.tendency,PushPop,2578,2578,40,80,4096821,51210.3,53855.0,39199,53951,5556.7,"void postprocess_kernel<double, unsigned int, (loadstore_modifier_t)2>(real_complex_args_t<T2>)"
+:transform.vector_curl_div@dynamics.tendency,PushPop,2578,2578,40,80,2835156,35439.4,37007.5,26815,37727,3673.8,cupy_true_divide__float64_float64_float64
+:transform.vector_curl_div@dynamics.tendency,PushPop,2578,2578,40,800,2642713,3303.4,3423.0,2720,3584,252.3,cupy_subtract__complex128_complex128_complex128
+:transform.vector_curl_div@dynamics.tendency,PushPop,2578,2578,40,80,679440,8493.0,8672.0,6784,9088,707.4,cupy_copy__float64_float64
+:transform.vector_curl_div@dynamics.tendency,PushPop,2578,2578,40,80,660943,8261.8,8512.0,6592,9152,708.7,cupy_concatenate_same_size

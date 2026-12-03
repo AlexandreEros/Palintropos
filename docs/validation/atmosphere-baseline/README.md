@@ -133,6 +133,8 @@ magnitude, where 162 units in the last place is still 1.3e-16 of the column
 scale.
 
 ## Proposed priorities for the next native migration (for the owner's decision)
+> **Update, 3 December 2026 (owner):** Stage H is deferred indefinitely and is not a prerequisite for any portable C++ work; its specification, evidence and unresolved acceptance criteria are preserved, neither completed nor waived. Priorities now follow measured bottlenecks, with the dynamical core and shared numerical operations first: see [the PE performance record](../pe-performance/README.md).
+
 
 1. **The radiative-transfer column solver** (two-stream adding,
    per-layer optical properties and k-term sums) as canonical portable C++:
@@ -170,6 +172,8 @@ wall-clock time.
   an acceptance threshold.
 - Neither stage H's production migration nor further atmospheric
   optimization is started on that date.
+
+> **Update, 3 December 2026 (owner):** Stage H is deferred indefinitely and is not a prerequisite for any portable C++ work; its specification, evidence and unresolved acceptance criteria are preserved, neither completed nor waived. Priorities now follow measured bottlenecks, with the dynamical core and shared numerical operations first: see [the PE performance record](../pe-performance/README.md).
 
 **Decisions that were requested before stage H's migration:**
 - whether the measured differences above (≤ 1.3e-16 of column scale, equal
