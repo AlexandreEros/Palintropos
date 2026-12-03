@@ -281,8 +281,7 @@ as well. Below that, GPU time (about 12 ms) dominates. For Earth T21, about
 5. **CPU/CUDA agreement is required bitwise;** differences from NumPy are
    characterized, not gated.
 
-**Binding implementation requirements** (stated for the column operators; the first
-and the last two bind every change, candidate 1 included):
+**Binding implementation requirements:**
 - Preserve the exact operation order and the structural boundary
   conditions of the existing Python operators.
 - Preserve the special top-level omega/p treatment and the hydrostatic
@@ -315,7 +314,7 @@ work.
 
 | Item | State |
 | --- | --- |
-| Candidate 1: batch `_stack_derivs` over levels; bitwise tests; trajectories; T4 before/after | implemented on draft PR #98 (`feature/batched-spectral-derivatives`); awaiting owner review, not merged. Measured on the T4: trajectories bitwise against `main`; HS T42 38.4 → 26.9 ms, Earth T21 68.2 → 40.3 ms, THAI 288 → 242 ms per step (evidence in that PR) |
+| Candidate 1: batch `_stack_derivs` over levels; bitwise tests; trajectories; T4 before/after | implemented on draft PR #98 (`feature/batched-spectral-derivatives`); awaiting owner review, not merged. Measured on the T4: trajectories bitwise against `main`; bare step HS T42 39.4/38.4 → 26.9 ms, Earth T21 68.2/68.5 → 40.3 ms, THAI 286.3/289.6 → 245.4/237.7 ms; production loop noisier (evidence and ranges in that PR) |
 | Candidate 2: `pt/numerics/level_sums.h`, `pt/spatial/sigma_column.h`, NVRTC driver, CPU library, integration, every equivalence requirement above, T4 before/after | not started |
 
 ## Files
