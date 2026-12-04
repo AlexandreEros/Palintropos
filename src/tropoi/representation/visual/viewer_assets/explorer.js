@@ -785,19 +785,30 @@ export class Explorer {
     const box = this.c.coords;
     box.replaceChildren(Object.assign(document.createElement("legend"), {textContent: "Coordinates"}));
     for (const name of COORDINATES) {
-      const row = document.createElement("div");
+      const row = document.createElement("details");
       row.className = "coord";
       row.dataset.coordinate = name;
-      const label = Object.assign(document.createElement("label"), {textContent: NAMES[name]});
+      const heading = document.createElement("summary");
+      const icon = Object.assign(document.createElement("span"), {className: "coord-symbol",
+        textContent: {longitude: "λ", latitude: "φ", vertical: "z", time: "t"}[name]});
+      icon.setAttribute("aria-hidden", "true");
+      const title = Object.assign(document.createElement("span"), {className: "coord-name", textContent: NAMES[name]});
+      const badge = Object.assign(document.createElement("span"), {className: "coord-role"});
+      const brief = Object.assign(document.createElement("span"), {className: "coord-brief"});
+      const caption = Object.assign(document.createElement("span"), {className: "coord-caption"});
+      heading.append(icon, title, badge, brief, caption);
+      const editor = Object.assign(document.createElement("div"), {className: "coord-editor"});
+      row.append(heading, editor);
+      const label = Object.assign(document.createElement("label"), {textContent: "Plotting role"});
       const role = document.createElement("select");
       role.setAttribute("aria-label", NAMES[name] + " role");
       label.append(role);
-      row.append(label);
-      const parts = {row, role};
+      editor.append(label);
+      const parts = {row, role, badge, brief, caption};
       parts.op = document.createElement("select");
       parts.op.setAttribute("aria-label", NAMES[name] + " statistic");
       parts.op.onchange = () => { this.ops[name] = parts.op.value; this.update(); };
-      row.append(parts.op);
+      editor.append(parts.op);
       if (name === "longitude" || name === "latitude") {
         parts.value = Object.assign(document.createElement("input"), {type: "number", step: "any"});
         parts.value.setAttribute("aria-label", NAMES[name] + " (degrees " + (name === "latitude" ? "north" : "east") + ")");
@@ -807,7 +818,15 @@ export class Explorer {
           if (Number.isFinite(lat) && Number.isFinite(lon)) this.links.onCursor({lat, lon});
           else this.update();
         };
-        row.append(parts.value);
+        editor.append(parts.value);
+        const representation = document.createElement("select");
+        representation.setAttribute("aria-label", NAMES[name] + " representation");
+        representation.append(option("native", name === "longitude" ? "Body-fixed longitude" : "Geocentric latitude"));
+        if (name === "longitude") representation.append(option("solar", "Local solar time · not yet available", true));
+        else representation.append(option("geodetic", "Geodetic latitude · not yet available", true));
+        const representationLabel = Object.assign(document.createElement("label"), {textContent: "Representation"});
+        representationLabel.append(representation);
+        editor.append(representationLabel);
       } else if (name === "vertical") {
         parts.representation = document.createElement("select");
         parts.representation.setAttribute("aria-label", "Vertical representation");
@@ -836,7 +855,7 @@ export class Explorer {
           if (this.data && !this.pending) this.draw();
         };
         parts.display.append(parts.scale, parts.direction);
-        row.append(parts.representation, parts.level, parts.value, parts.display);
+        editor.append(parts.representation, parts.level, parts.value, parts.display);
       } else {
         parts.index = document.createElement("select");
         parts.index.setAttribute("aria-label", "Saved time");
@@ -849,7 +868,7 @@ export class Explorer {
           this.update();
         };
         parts.interval = Object.assign(document.createElement("p"), {className: "hint"});
-        row.append(parts.index, parts.first, parts.last, parts.interval);
+        editor.append(parts.index, parts.first, parts.last, parts.interval);
       }
       role.onchange = () => { this.requested[name] = role.value; this.update(); };
       box.append(row);
@@ -943,6 +962,7 @@ export class Explorer {
     for (const name of ["longitude", "latitude"]) this.rows[name].value.hidden = this.requested[name] !== "fixed";
     this.syncVertical();
     this.syncTime();
+    this.syncCardSummaries();
     const roles = this.roles(), preset = this.matchingPreset();
     c.preset.replaceChildren(option("", preset ? "Custom roles" : "Custom roles (no preset)"),
       ...Object.entries(this.presets).map(([key, pr]) => {
@@ -956,12 +976,68 @@ export class Explorer {
     const contour = this.quantity.layers?.contours;
     c["contours-fieldset"].hidden = !contour;
     c["wind-fieldset"].hidden = Boolean(contour);
+    c["contours-fieldset"].closest("details").hidden = !contour;
+    c["wind-fieldset"].closest("details").hidden = Boolean(contour);
     c["contours-units"].textContent = contour?.units || "";
     const reason = this.windUnavailable();
     for (const id of ["wind-lines", "wind-limit", "wind-interval", "wind-density", "wind-arrows", "wind-spacing", "wind-length", "wind-colour"]) c[id].disabled = Boolean(reason);
     c["wind-fieldset"].title = reason || this.quantity.layers.wind.definition;
     c["wind-reason"].textContent = reason ? "The wind layer is unavailable: " + reason : "";
     c["wind-reason"].hidden = !reason;
+  }
+
+  /** Compact descriptions of the selection operator; cursor values appear only for fixed roles.
+   * Evaluated metadata refines the summaries after loading (snapped values, sampling and axis domains). */
+  syncCardSummaries(evaluated = false) {
+    const data = evaluated ? this.data : null;
+    for (const name of COORDINATES) {
+      const r = this.rows[name], role = this.effective(name), part = data?.coordinates?.[name];
+      r.badge.textContent = {x: "X axis", y: "Y axis", fixed: "Fixed", reduce: "Reduce · " + OP_NAMES[this.ops[name]],
+        none: "Absent"}[role];
+      let text = "Not a coordinate of this quantity", caption = "Setting retained for compatible quantities";
+      if (role !== "none") {
+        caption = name === "longitude" ? "Body-fixed longitude · east-positive" : name === "latitude" ?
+          "Geocentric latitude" : name === "time" ? "Saved states only" :
+          this.quantity.vertical?.representations[r.representation.value]?.label || "Native levels";
+        if (name === "time") {
+          const values = this.axisValues();
+          const a = Number(r.first.value), b = Number(r.last.value);
+          const selected = role === "fixed" ? values[Number(r.index.value)] : null;
+          text = role === "fixed" ? (Number.isFinite(selected) ? dayText(selected) : "No saved state") :
+            values.length ? dayText(values[Math.min(a, b)]) + " – " + dayText(values[Math.max(a, b)]) : "Available history";
+          if (part?.count) caption = part.count + " saved samples" + (part.weighting ? " · " + part.weighting : "");
+          else if (role !== "fixed" && values.length) caption = (Math.abs(b - a) + 1) + " saved samples";
+          else if (role === "fixed" && values.length) caption = "Saved state " + (Number(r.index.value) + 1) + " / " + values.length;
+        } else if (role === "fixed") {
+          if (name === "latitude") text = degrees(part?.value ?? r.value.valueAsNumber, " N", " S");
+          else if (name === "longitude") text = numberText(part?.value ?? r.value.valueAsNumber) + "° E";
+          else {
+            const rep = r.representation.value, level = this.level();
+            text = this.discrete(rep) ? r.level.selectedOptions[0]?.textContent || "Native level" :
+              rep === "pressure" ? "p = " + pressureText(r.value.valueAsNumber) :
+              rep === "sigma" ? "σ = " + numberText(r.value.valueAsNumber) :
+              (rep === "height_above_surface" ? "Z − Zs" : "Z") + " = " + numberText(r.value.valueAsNumber) + " m";
+            if (rep === "native" && Number.isFinite(level?.sigma)) text = "σ = " + numberText(level.sigma);
+            caption = part?.interpolation || (this.discrete(rep) ?
+              (rep === "native" && this.quantity.vertical.domain === "atmosphere" ? "Native level " +
+                (this.quantity.vertical.levels.indexOf(level) + 1) + " / " + this.quantity.vertical.levels.length :
+                r.level.selectedOptions[0]?.textContent) : "Interpolated surface");
+          }
+          if (part?.sampling) caption += " · " + part.sampling;
+        } else {
+          const axis = role === "x" || role === "y" ? data?.[role] : null;
+          const values = axis?.values;
+          text = name === "longitude" ? "0° – 360° E" : name === "latitude" ? "90° S – 90° N" : "Available native levels";
+          if (values?.length) text = name === "vertical" ? valueText(values[0]) + " – " +
+            valueText(values[values.length - 1]) + (axis.units ? " " + axis.units : "") :
+            this.coordText(axis, 0) + " – " + this.coordText(axis, values.length - 1);
+          if (role === "reduce") text = "All native " + {longitude: "longitudes", latitude: "latitudes", vertical: "levels"}[name];
+          if (role === "reduce") caption += " · " + OP_NAMES[this.ops[name]].toLowerCase() + (part?.nodes ? " · " + part.nodes : "");
+        }
+      }
+      r.brief.textContent = text;
+      r.caption.textContent = caption || "";
+    }
   }
 
   contourSettings(prefix) {
@@ -1451,10 +1527,12 @@ export class Explorer {
   draw() {
     const c = this.c;
     if (!this.data || this.pending) return;
+    this.syncCardSummaries(true);
     this.loadRange();
     const width = Math.max(320, c.plot.parentElement.clientWidth - 4 || 900);
     this.width = this.node.clientWidth;
     this.spec = this.plotSpec();
+    c.provenance.textContent = [this.identity(), this.where(), this.timeText(), this.data.sampling].filter(Boolean).join(" · ");
     if (this.spec.kind === "value") {
       c.plot.hidden = true; this.layout = null;
       this.status(this.spec.title[0] + ": " + (this.spec.value === null ? "masked" : valueText(this.spec.value)) +
@@ -1465,7 +1543,9 @@ export class Explorer {
     c.plot.hidden = false;
     c.plot.style.width = width + "px";
     const ratio = Math.min(devicePixelRatio, 2);
-    this.layout = this.spec.kind === "field" ? drawField(c.plot, this.spec, width, ratio) : drawLine(c.plot, this.spec, width, ratio);
+    // The DOM supplies the on-screen title and selection cards. Exports keep the complete provenance header.
+    const screen = {...this.spec, title: []};
+    this.layout = this.spec.kind === "field" ? drawField(c.plot, screen, width, ratio) : drawLine(c.plot, screen, width, ratio);
     c.plot.style.height = this.layout.height + "px";
     this.notes();
   }

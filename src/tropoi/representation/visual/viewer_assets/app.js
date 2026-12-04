@@ -113,8 +113,7 @@ class Panel {
     this.node = byId("panel").content.firstElementChild.cloneNode(true);
     byId("views").append(this.node);
     this.linked = linked;
-    this.node.querySelector("h2").textContent = linked ? "Globe · selection A (the Explorer's)" :
-      "Comparison globe · selection " + letter + " (independent)";
+    this.node.querySelector("h2").textContent = linked ? "Planetary view · A" : "Comparison globe · " + letter;
     this.controls = Object.fromEntries([...this.node.querySelectorAll("[data-id]")]
       .map(element => [element.dataset.id, element]));
     const c = this.controls;
