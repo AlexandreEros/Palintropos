@@ -140,7 +140,40 @@ and no new synchronizations.
 | `t4/attribution/` | `{main,cand}-<case>-sync.{txt,json}`: fine labels, pool allocations per label |
 | `t4/nsys/` | Nsight Systems kernel, CUDA API and NVTX summaries (HS T42, Earth T21) |
 | `t4/suite/` | failing node IDs and summary lines, `main` and candidate |
-| `t4/vm_setup.py`, `t4/vm_phase.py` | the Colab drivers |
+| `t4/vm_setup.py`, `t4/vm_phase.py` | the Colab drivers (`vm_phase.py` corrected after the run; see below) |
 
 The Nsight reports and the raw output archive are kept outside git under
 `runs/pe-candidate1-2026-12-03/` in the main checkout.
+
+## Provenance of the T4 evidence: the phase driver
+
+The evidence above was collected with the earlier `t4/vm_phase.py`, the
+version committed in `1e76426`. That driver recorded every command's return
+code in its log but exited successfully whatever they were. A review finding
+on PR #98 pointed this out, and the owner ruled it must be corrected. The
+return codes of that run were inspected by hand at the time:
+
+| Phase | Commands | Return codes |
+| --- | --- | --- |
+| `traj` | 6 trajectory runs | all 0 |
+| `perf` | 12 throughput runs | all 0 |
+| `fine` | 6 sync runs | all 0 |
+| `fine` | 4 `nsys profile` | all 143, nsys ending the application at the end of the capture range (`stop-shutdown`); each `.nsys-rep` was written |
+| `fine` | `nsys stats` | not run by the chained command (`&&` after 143); run separately on the four reports, all 0 |
+| `suite` | `pytest`, `main` and `cand` | both 1 (tests failed), with complete summary lines; the 122 failing node IDs are identical (`t4/suite/`) |
+
+The evidence files are unchanged. The corrected driver behaves as follows,
+and `tests/test_colab_phase_driver.py` tests it:
+- it records every return code in `out/phase-<phase>-outcomes.json`;
+- after a failure it keeps running the remaining commands, and writes the
+  archive before exiting;
+- it exits non-zero when a required command fails;
+- it accepts a non-zero code only where the command itself declares it, and
+  only when that command's artifact exists: nsys's 143 with its report, and
+  pytest's 1 with its summary line;
+- the suite phase additionally requires identical failing node IDs on both
+  trees;
+- it runs `nsys stats` as a command of its own.
+
+These figures were not re-run with the corrected driver.
+
