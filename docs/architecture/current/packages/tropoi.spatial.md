@@ -21,7 +21,7 @@ Index: [all packages](../index.md) · parent [`tropoi`](tropoi.md) · [`tropoi.s
 | `tropoi.spatial.vertical` | code | – | `geometric_interfaces`, `stratified_interfaces` |
 | `tropoi.spatial.williamson5` | code | – | – |
 
-Files shipped in this directory that are **not Python and not analysed** (templates, data): `CONVENTIONS.md`, `README.md`, `_sigma_native.cpython-312-x86_64-linux-gnu.so`, `_sigma_native.cpython-313-x86_64-linux-gnu.so`. Their contents (for example JavaScript in an HTML template) are invisible to every graph here.
+Files shipped in this directory that are **not Python and not analysed** (templates, data): `CONVENTIONS.md`, `README.md`. Their contents (for example JavaScript in an HTML template) are invisible to every graph here.
 
 ## Imports
 

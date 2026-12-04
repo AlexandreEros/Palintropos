@@ -321,14 +321,8 @@
       "tropoi.cli": [
         "README.md"
       ],
-      "tropoi.numerics": [
-        "_native.cpython-312-x86_64-linux-gnu.so",
-        "_native.cpython-313-x86_64-linux-gnu.so"
-      ],
       "tropoi.physics": [
-        "README.md",
-        "_radiation_native.cpython-312-x86_64-linux-gnu.so",
-        "_radiation_native.cpython-313-x86_64-linux-gnu.so"
+        "README.md"
       ],
       "tropoi.physics.radiation": [
         "README.md"
@@ -374,9 +368,7 @@
       ],
       "tropoi.spatial": [
         "CONVENTIONS.md",
-        "README.md",
-        "_sigma_native.cpython-312-x86_64-linux-gnu.so",
-        "_sigma_native.cpython-313-x86_64-linux-gnu.so"
+        "README.md"
       ],
       "tropoi.spatial.grids": [
         "README.md"
@@ -406,9 +398,7 @@
       "tropoi.temporal": [
         "README.md",
         "SAVED_RUNS.md",
-        "SEMI_IMPLICIT.md",
-        "_substrate_native.cpython-312-x86_64-linux-gnu.so",
-        "_substrate_native.cpython-313-x86_64-linux-gnu.so"
+        "SEMI_IMPLICIT.md"
       ],
       "tropoi.temporal.tendencies": [
         "PRIMITIVE_EQUATIONS.md",

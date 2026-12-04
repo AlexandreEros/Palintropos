@@ -10,8 +10,6 @@ Index: [all packages](../index.md) · parent [`tropoi`](tropoi.md) · [`tropoi.n
 |---|---|---|---|
 | `tropoi.numerics` | empty | – | – |
 
-Files shipped in this directory that are **not Python and not analysed** (templates, data): `_native.cpython-312-x86_64-linux-gnu.so`, `_native.cpython-313-x86_64-linux-gnu.so`. Their contents (for example JavaScript in an HTML template) are invisible to every graph here.
-
 ## Imports
 
 This package's modules and the import edges between them; every other package is collapsed to one dashed node (edge label: module edges merged). A dashed arrow is made only of function-scope or `TYPE_CHECKING` imports.
