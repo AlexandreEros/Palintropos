@@ -131,6 +131,10 @@ class SpectralOperators:
     def d_lambda_coeffs(self, coeffs: cp.ndarray) -> cp.ndarray:
         """
         Zonal derivative ∂ψ/∂λ in spectral space.
+
+        ``coeffs`` is one (l, m) coefficient array or a stack of them with
+        leading axes (for example (K, l, m) over levels); the product
+        broadcasts, element by element, exactly as for a single array.
         """
         im_m_over_R = self._im_m_over_R  # (1,m)
         im_m_over_R[0, 0] = 0.0  # zero out m=0 mode to avoid spurious values
@@ -140,14 +144,19 @@ class SpectralOperators:
         """
         Meridional derivative in spectral space, multiplied by sin(θ):
         (g = sinθ ∂ψ/∂θ, where θ is colatitude)
+
+        ``coeffs`` is one (l, m) coefficient array or a stack of them with
+        leading axes (for example (K, l, m) over levels). Each element of
+        a stack gets the same two products and the same two in-place
+        additions, in the same order, as a single array would.
         """
         g = cp.zeros_like(coeffs, dtype=cp.complex128)
 
         # l -> l+1 contribution (C_plus)
-        g[1:, :] += self._C_plus[:-1, :] * coeffs[:-1, :]
+        g[..., 1:, :] += self._C_plus[:-1, :] * coeffs[..., :-1, :]
 
         # l -> l-1 contribution (C_minus)
-        g[:-1, :] += self._C_minus[1:, :] * coeffs[1:, :]
+        g[..., :-1, :] += self._C_minus[1:, :] * coeffs[..., 1:, :]
 
         return g
     

@@ -703,10 +703,14 @@ class PrimitiveEquationsModel:
     # ------------------------------------------------------------------
 
     def _stack_derivs(self, coeffs: cp.ndarray) -> tuple[cp.ndarray, cp.ndarray]:
-        """Per-level spectral (d/dlambda, sin(theta) d/dtheta) of a (K,n,n) stack."""
-        lam = cp.stack([self.so.d_lambda_coeffs(c) for c in coeffs])
-        snt = cp.stack([self.so.sin_theta_d_theta_coeffs(c) for c in coeffs])
-        return lam, snt
+        """Per-level spectral (d/dlambda, sin(theta) d/dtheta) of a (K,n,n) stack.
+
+        One broadcast call of each operator over the whole stack: each
+        level gets exactly the arithmetic of a per-level call (bitwise),
+        in a few kernel launches instead of a few per level.
+        """
+        return (self.so.d_lambda_coeffs(coeffs),
+                self.so.sin_theta_d_theta_coeffs(coeffs))
 
     def _tendency_batched(self, coeffs: cp.ndarray) -> cp.ndarray:
         K = self.nlev

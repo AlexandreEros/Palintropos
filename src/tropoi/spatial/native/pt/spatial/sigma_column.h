@@ -33,14 +33,14 @@
 namespace pt {
 namespace spatial {
 
-// Coefficients of a K-level SigmaGrid, in one array of 6K + 1 doubles:
+// Coefficients of a K-level SigmaGrid, in one array of 7K + 1 doubles:
 //   thickness[K]          Dsigma_k                                (SigmaGrid.thickness)
 //   interfaces[K + 1]     sigma_{k-1/2}, 0.0 .. 1.0               (SigmaGrid.interfaces)
 //   alpha[K]              alpha_k                                 (SigmaGrid.alpha)
 //   beta_over_dsig[K]     interface_log_ratios[k] / thickness[k]  ([0] unused: never read)
 //   two_dsig[K]           2.0 * thickness[k]
 //   r_beta[K]             r_dry * interface_log_ratios[k]         ([0] unused: never read)
-// and r_alpha[K] = r_dry * alpha[k] after them (7K + 1 doubles in all).
+//   r_alpha[K]            r_dry * alpha[k]
 struct SigmaCoefficients {
     int K;
     const double* thickness;

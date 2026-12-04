@@ -173,7 +173,7 @@
   "call_graph": {
     "call_sites": {
       "builtin": 4944,
-      "external": 3184,
+      "external": 3182,
       "internal": 3803,
       "unresolved": 5077
     },
@@ -1334,7 +1334,7 @@
     "package": "tropoi",
     "src": "src",
     "working_tree": {
-      "base_commit": "b01df1e1db2d4275649584b006ee660bbcc7de95",
+      "base_commit": "29a48d11b1f73dd7d90566ee3d9968cb568ec2b7",
       "generator": {
         "changes": [],
         "files": {
@@ -1365,19 +1365,9 @@
       },
       "source": {
         "changes": [
-          " M src/tropoi/numerics/native/build.py",
-          " M src/tropoi/numerics/native/drivers/host_driver.cpp",
-          " M src/tropoi/numerics/native/library.py",
-          " M src/tropoi/temporal/tendencies/primitive_equations.py",
-          "?? src/tropoi/numerics/native/pt/numerics/level_sums.h",
-          "?? src/tropoi/spatial/_sigma_native.cpython-312-x86_64-linux-gnu.so",
-          "?? src/tropoi/spatial/_sigma_native.cpython-313-x86_64-linux-gnu.so",
-          "?? src/tropoi/spatial/native/__init__.py",
-          "?? src/tropoi/spatial/native/drivers/sigma_column_cuda.cu",
-          "?? src/tropoi/spatial/native/drivers/sigma_column_host.cpp",
-          "?? src/tropoi/spatial/native/library.py",
-          "?? src/tropoi/spatial/native/pt/spatial/sigma_column.h",
-          "?? src/tropoi/spatial/sigma_native.py"
+          " M src/tropoi/spatial/native/pt/spatial/sigma_column.h",
+          "M  src/tropoi/spatial/operators/spectral_operators.py",
+          "M  src/tropoi/temporal/tendencies/primitive_equations.py"
         ],
         "files": {
           "src/tropoi/__init__.py": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
@@ -1546,7 +1536,7 @@
           "src/tropoi/spatial/native/drivers/sigma_column_cuda.cu": "a888c80df01660f217112ce5b20bce99de620150ed23f2537ceadc873a6e4ee8",
           "src/tropoi/spatial/native/library.py": "e1540baf5de17a42ce8c4b1739c6e80a0e69058ddd3598eb50d1fc2475768fef",
           "src/tropoi/spatial/operators/__init__.py": "fad4929748754331ba46d35351e6e10fa6eacb135e621e6d7f7955c45bb499cd",
-          "src/tropoi/spatial/operators/spectral_operators.py": "ec3e7c515abfe2288b59212c3169cf61e747966a4d4e80bb6eb16f55d708d5da",
+          "src/tropoi/spatial/operators/spectral_operators.py": "a66e183b0a66547c3d233b9dc14f98e00938f9570dd00ba00953cee48215b02b",
           "src/tropoi/spatial/planet.py": "534d3554f79d80ed1f1a14c42c8f9260ee1b743977102c11d94906bb0ffacd05",
           "src/tropoi/spatial/sigma_coordinate.py": "875b4a98153968588777fc6d5cc4fd03bec8759fec8939a4ae1f1af48a97a7dd",
           "src/tropoi/spatial/sigma_native.py": "087b378a5e47cb0696403ff96bf4cc39c7ada1b4c2fe944193d77932ca605c9b",
@@ -1595,10 +1585,10 @@
           "src/tropoi/temporal/tendencies/boundary_layer.py": "de3b800d4c2ae35d1cc144cf9528b39eb7cd3baf5786664efac0d031b9fb4194",
           "src/tropoi/temporal/tendencies/drag.py": "0f6d5c668ffcbf192c2df4dfb0579847bb0d2296a06f35a708105936582ed744",
           "src/tropoi/temporal/tendencies/held_suarez.py": "87f6fc3ef3d43ba843333cf505f45950ac2b7419d9603abfb37033def959b5d1",
-          "src/tropoi/temporal/tendencies/primitive_equations.py": "f2a86866a17ee578a4aa18f975bfdd3623e84243df382c40d4e5daaf9b03f5de",
+          "src/tropoi/temporal/tendencies/primitive_equations.py": "d9be647815c62660fa92d6d90047503ed447f9c563860a51d34636e9fb18f249",
           "src/tropoi/temporal/tendencies/shallow_water.py": "7ae521f2378824e89f88bc467fc99321d1ef4224b037c865137e076a601da3c8"
         },
-        "sha256": "d91961c32374e74dec173fa840075844427047d0b441f3f72af201e640445a2d",
+        "sha256": "35620ed0cc5168dfcf327d1c69b249d6f06960548ff925caed66df76a3da5ffd",
         "status": "dirty"
       }
     }
