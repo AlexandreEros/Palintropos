@@ -1,0 +1,20 @@
+label                                                      calls/step    incl ms    excl ms
+transform.vector_curl_div@dynamics.tendency                      1.00       7.68       7.68
+dynamics.tendency                                                1.00      14.62       2.65
+transform.synthesis.batch@dynamics.tendency                      1.00       2.26       2.26
+dynamics.implicit_solve                                          1.00       2.15       2.15
+step                                                             1.00      19.84       1.54
+term.held_suarez_newtonian                                       1.00       1.53       0.92
+tendency._stack_derivs                                           4.00       0.74       0.74
+transform.analysis.batch@dynamics.tendency                       1.00       0.69       0.69
+transform.synthesis.batch@term.held_suarez_newtonian             1.00       0.34       0.34
+transform.analysis.batch@term.held_suarez_newtonian              1.00       0.27       0.27
+sigma.native_grid_operators                                      1.00       0.26       0.26
+tendency._inv_laplacian                                          2.00       0.21       0.21
+sigma.native_hydrostatic_geopotential                            1.00       0.12       0.12
+
+transforms by caller (ms per step; calls per step in brackets)
+  dynamics.tendency                     10.6   vector_curl_div 7.7 [1.0]; synthesis.batch 2.3 [1.0]; analysis.batch 0.7 [1.0]
+  term.held_suarez_newtonian             0.6   synthesis.batch 0.3 [1.0]; analysis.batch 0.3 [1.0]
+
+synchronised step: 19.8 ms

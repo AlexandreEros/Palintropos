@@ -1334,7 +1334,7 @@
     "package": "tropoi",
     "src": "src",
     "working_tree": {
-      "base_commit": "29a48d11b1f73dd7d90566ee3d9968cb568ec2b7",
+      "base_commit": "496ca72a792f1a3ee81d47c5e397dd49c5c40c96",
       "generator": {
         "changes": [],
         "files": {
@@ -1364,11 +1364,7 @@
         "status": "clean"
       },
       "source": {
-        "changes": [
-          " M src/tropoi/spatial/native/pt/spatial/sigma_column.h",
-          "M  src/tropoi/spatial/operators/spectral_operators.py",
-          "M  src/tropoi/temporal/tendencies/primitive_equations.py"
-        ],
+        "changes": [],
         "files": {
           "src/tropoi/__init__.py": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
           "src/tropoi/cli/__init__.py": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
@@ -1589,7 +1585,7 @@
           "src/tropoi/temporal/tendencies/shallow_water.py": "7ae521f2378824e89f88bc467fc99321d1ef4224b037c865137e076a601da3c8"
         },
         "sha256": "35620ed0cc5168dfcf327d1c69b249d6f06960548ff925caed66df76a3da5ffd",
-        "status": "dirty"
+        "status": "clean"
       }
     }
   },

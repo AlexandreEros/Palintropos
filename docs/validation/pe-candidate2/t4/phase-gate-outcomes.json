@@ -1,0 +1,145 @@
+{
+ "phase": "gate",
+ "ok": true,
+ "outcomes": [
+  {
+   "tree": "cand",
+   "cmd": "python -m pytest -q -p no:cacheprovider -rfEs tests/test_sigma_column_native.py tests/test_numerics_native.py tests/test_batched_spectral_derivatives.py tests/test_pe_tendency.py tests/test_sigma_coordinate.py tests/test_substrate_native.py",
+   "log": "gate-tests.log",
+   "rc": 0,
+   "ok": true
+  },
+  {
+   "tree": "cand",
+   "cmd": "python tools/colab/sigma_shadow.py /content/w/out/shadow-hs-t42l20.json hs-t42l20 --steps 78",
+   "log": "shadow-hs-t42l20.log",
+   "rc": 0,
+   "ok": true
+  },
+  {
+   "tree": "cand",
+   "cmd": "python tools/colab/sigma_shadow.py /content/w/out/shadow-earth-t21.json earth-t21 --steps 78",
+   "log": "shadow-earth-t21.log",
+   "rc": 0,
+   "ok": true
+  },
+  {
+   "tree": "cand",
+   "cmd": "python tools/colab/sigma_shadow.py /content/w/out/shadow-thai-ck-t21.json thai-ck-t21 --steps 78",
+   "log": "shadow-thai-ck-t21.log",
+   "rc": 0,
+   "ok": true
+  },
+  {
+   "tree": "main",
+   "cmd": "python tools/colab/pe_trajectory.py /content/w/out/traj-main-hs-t42l20.json hs-t42l20 --warm 6 --steps 72",
+   "log": "traj-main-hs-t42l20.log",
+   "rc": 0,
+   "ok": true
+  },
+  {
+   "tree": "cand",
+   "cmd": "python tools/colab/pe_trajectory.py /content/w/out/traj-cand-hs-t42l20.json hs-t42l20 --warm 6 --steps 72",
+   "log": "traj-cand-hs-t42l20.log",
+   "rc": 0,
+   "ok": true
+  },
+  {
+   "tree": "main",
+   "cmd": "python tools/colab/pe_trajectory.py /content/w/out/traj-main-earth-t21.json earth-t21 --warm 6 --steps 72",
+   "log": "traj-main-earth-t21.log",
+   "rc": 0,
+   "ok": true
+  },
+  {
+   "tree": "cand",
+   "cmd": "python tools/colab/pe_trajectory.py /content/w/out/traj-cand-earth-t21.json earth-t21 --warm 6 --steps 72",
+   "log": "traj-cand-earth-t21.log",
+   "rc": 0,
+   "ok": true
+  },
+  {
+   "tree": "main",
+   "cmd": "python tools/colab/pe_trajectory.py /content/w/out/traj-main-thai-ck-t21.json thai-ck-t21 --warm 6 --steps 72",
+   "log": "traj-main-thai-ck-t21.log",
+   "rc": 0,
+   "ok": true
+  },
+  {
+   "tree": "cand",
+   "cmd": "python tools/colab/pe_trajectory.py /content/w/out/traj-cand-thai-ck-t21.json thai-ck-t21 --warm 6 --steps 72",
+   "log": "traj-cand-thai-ck-t21.log",
+   "rc": 0,
+   "ok": true
+  },
+  {
+   "comparison": "shadow gate bitwise (every call, every output)",
+   "ok": true,
+   "detail": {
+    "hs-t42l20": {
+     "grid_calls": 81,
+     "hydrostatic_calls": 81,
+     "mismatched_calls": {
+      "dlnps_dt": 0,
+      "sigma_dot": 0,
+      "omega_over_p": 0,
+      "adv_u": 0,
+      "adv_v": 0,
+      "adv_t": 0,
+      "phi_full": 0,
+      "phi_below": 0
+     }
+    },
+    "earth-t21": {
+     "grid_calls": 81,
+     "hydrostatic_calls": 81,
+     "mismatched_calls": {
+      "dlnps_dt": 0,
+      "sigma_dot": 0,
+      "omega_over_p": 0,
+      "adv_u": 0,
+      "adv_v": 0,
+      "adv_t": 0,
+      "phi_full": 0,
+      "phi_below": 0
+     }
+    },
+    "thai-ck-t21": {
+     "grid_calls": 81,
+     "hydrostatic_calls": 81,
+     "mismatched_calls": {
+      "dlnps_dt": 0,
+      "sigma_dot": 0,
+      "omega_over_p": 0,
+      "adv_u": 0,
+      "adv_v": 0,
+      "adv_t": 0,
+      "phi_full": 0,
+      "phi_below": 0
+     }
+    }
+   }
+  },
+  {
+   "comparison": "trajectories identical to main (6 + 72 steps)",
+   "ok": true,
+   "detail": {
+    "hs-t42l20": {
+     "main": "ba7cd2b0a6996340",
+     "cand": "ba7cd2b0a6996340",
+     "identical": true
+    },
+    "earth-t21": {
+     "main": "1bc31b4543e10bee",
+     "cand": "1bc31b4543e10bee",
+     "identical": true
+    },
+    "thai-ck-t21": {
+     "main": "2985a135e3c4ca71",
+     "cand": "2985a135e3c4ca71",
+     "identical": true
+    }
+   }
+  }
+ ]
+}

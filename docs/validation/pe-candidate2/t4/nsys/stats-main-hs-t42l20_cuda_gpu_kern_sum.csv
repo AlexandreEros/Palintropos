@@ -1,0 +1,39 @@
+Time (%),Total Time (ns),Instances,Avg (ns),Med (ns),Min (ns),Max (ns),StdDev (ns),Name
+16.6,86594582,80,1082432.3,1002863.0,1002094,1289226,114836.0,cupy_inclusive_batch_scan_kernel
+11.1,57548134,240,239783.9,97566.5,89438,911185,248634.5,"void vector_fft<(unsigned int)65, EPT<(unsigned int)13>, (unsigned int)16, (unsigned int)0, (padding_t)14, (twiddle_t)0, (loadstore_modifier_t)3, (layout_t)0, unsigned int, double, HostConfigPlaceholder>(kernel_arguments_t<T9>)"
+9.0,46817283,80,585216.0,554950.5,90879,1281002,497229.6,legendre_synthesis
+6.1,31739451,200,158697.3,140765.5,134942,255548,31777.0,volta_zgemm_32x32_nn
+5.5,28564550,2720,10501.7,3648.0,3552,370778,37648.7,cupy_true_divide__float64_float_float64
+5.1,26720993,160,167006.2,97903.0,90431,450232,122252.5,legendre_analysis
+4.9,25671114,5400,4753.9,3104.0,2784,19455,4136.0,cupy_multiply__float64_float64_float64
+4.8,24967344,7200,3467.7,2976.0,2688,18592,2172.6,cupy_subtract__float64_float64_float64
+4.0,21014057,5400,3891.5,3488.0,2912,9024,1039.1,cupy_multiply__complex128_complex128_complex128
+4.0,20960161,80,262002.0,248972.0,45087,566198,217983.2,"void preprocess_kernel<double, unsigned int, (loadstore_modifier_t)2>(real_complex_args_t<T2>)"
+3.5,18396208,4960,3708.9,2880.0,2688,18080,2379.9,cupy_add__complex128_complex128_complex128
+3.0,15680364,5040,3111.2,2848.0,2559,13728,1391.6,cupy_multiply__float_float64_float64
+2.6,13585141,800,16981.4,5344.0,2688,141534,36033.2,cupy_copy__complex128_complex128
+2.2,11575994,40,289399.8,270075.5,269531,346778,29840.9,cupy_power__float64_float_float64
+2.2,11365474,2520,4510.1,2912.0,2784,18624,3763.8,cupy_add__float64_float64_float64
+2.0,10592906,160,66205.7,42271.0,39199,164573,42594.1,"void postprocess_kernel<double, unsigned int, (loadstore_modifier_t)2>(real_complex_args_t<T2>)"
+1.9,9746351,400,24365.9,27359.5,4063,35071,10189.7,cupy_true_divide__float64_float64_float64
+1.6,8172850,40,204321.3,204828.0,198652,208925,2321.6,cupy_concatenate
+1.5,8020440,1960,4092.1,2848.0,2719,17440,3291.1,cupy_multiply__complex_complex128_complex128
+1.4,7374438,1600,4609.0,4384.0,4288,5344,372.4,cupy_true_divide__complex128_complex_complex128
+1.3,6709610,1280,5241.9,3120.0,2719,22304,4670.6,cupy_subtract__complex128_complex128_complex128
+1.1,5763347,480,12007.0,8096.0,3167,44864,10203.2,cupy_copy__float64_float64
+0.8,4061564,40,101539.1,94862.5,94495,121694,10399.9,cupy_log__float64_float64
+0.8,4027389,680,5922.6,6336.0,3136,9952,2149.8,cupy_multiply__float64_complex128_complex128
+0.6,3072937,80,38411.7,36191.0,35488,46079,3807.4,"void gemv2T_kernel_val<int, int, double2, double2, double2, double2, (int)128, (int)16, (int)4, (int)4, (bool)0, (bool)0, cublasGemvParamsEx<int, cublasGemvTensorStridedBatched<const double2>, cublasGemvTensorStridedBatched<const double2>, cublasGemvTensorStridedBatched<double2>, double2>>(T13, T6, T6)"
+0.5,2782566,320,8695.5,9503.5,2560,12416,2832.2,cupy_multiply__float64_float_float64
+0.3,1784036,280,6371.6,3168.0,2591,13312,4323.6,cupy_negative__float64_float64
+0.3,1718664,80,21483.3,20192.0,19807,25535,2097.7,cupy_true_divide__complex128_float64_complex128
+0.3,1457572,600,2429.3,2368.0,2143,3104,199.0,cupy_fill
+0.2,934865,40,23371.6,22560.0,21503,27168,2148.5,cupy_sum
+0.2,828366,280,2958.4,2832.0,2591,4064,304.9,cupy_copy__float64_complex128
+0.1,570836,80,7135.4,6895.5,6560,8256,517.8,cupy_concatenate_same_size
+0.1,551962,80,6899.5,7071.5,5760,8608,847.6,cupy_multiply__complex128_complex_complex128
+0.1,501842,40,12546.0,11744.0,11680,15007,1266.7,cupy_maximum__float_float64_float64
+0.1,265148,40,6628.7,6351.5,6208,7616,495.9,cupy_sin__float64_float64
+0.0,249724,40,6243.1,5984.0,5919,7168,461.3,cupy_cos__float64_float64
+0.0,231835,40,5795.9,5535.5,5440,6687,457.8,cupy_exp__float64_float64
+0.0,115676,40,2891.9,2815.5,2752,3232,182.7,cupy_subtract__float_float64_float64

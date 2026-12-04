@@ -5,13 +5,13 @@
 
 | | |
 |---|---|
-| Source base commit | `29a48d11b1f73dd7d90566ee3d9968cb568ec2b7` (plus uncommitted working-tree changes) |
+| Source base commit | `496ca72a792f1a3ee81d47c5e397dd49c5c40c96` (clean working tree) |
 | Analysed package | `tropoi` under `src/` |
 | Generator | `tools.architecture` 2.3.0 |
 | Toolchain | Python 3.12, grimp 3.17, networkx 3.7 |
 | Command | `python -m tools.architecture.generate` |
 
-Source working tree: **dirty**. Content SHA-256: `35620ed0cc5168dfcf327d1c69b249d6f06960548ff925caed66df76a3da5ffd`. Generator working tree: **clean**. Per-file hashes and scoped Git status are recorded in `metrics.json`. These describe generation time; --check verifies source and generator content hashes before reusing this context across later commits. The base commit alone does not identify uncommitted source.
+Source working tree: **clean**. Content SHA-256: `35620ed0cc5168dfcf327d1c69b249d6f06960548ff925caed66df76a3da5ffd`. Generator working tree: **clean**. Per-file hashes and scoped Git status are recorded in `metrics.json`. These describe generation time; --check verifies source and generator content hashes before reusing this context across later commits. The base commit alone does not identify uncommitted source.
 
 ## Reproducing
 

@@ -1,0 +1,165 @@
+{
+ "phase": "fine",
+ "ok": true,
+ "outcomes": [
+  {
+   "tree": "base",
+   "cmd": "python ../cand/tools/colab/pe_profile.py /content/w/out/fine-base sync hs-t42l20",
+   "log": "fine-base-hs-t42l20.log",
+   "rc": 0,
+   "ok": true
+  },
+  {
+   "tree": "main",
+   "cmd": "python ../cand/tools/colab/pe_profile.py /content/w/out/fine-main sync hs-t42l20",
+   "log": "fine-main-hs-t42l20.log",
+   "rc": 0,
+   "ok": true
+  },
+  {
+   "tree": "cand",
+   "cmd": "python ../cand/tools/colab/pe_profile.py /content/w/out/fine-cand sync hs-t42l20",
+   "log": "fine-cand-hs-t42l20.log",
+   "rc": 0,
+   "ok": true
+  },
+  {
+   "tree": "base",
+   "cmd": "python ../cand/tools/colab/pe_profile.py /content/w/out/fine-base sync earth-t21",
+   "log": "fine-base-earth-t21.log",
+   "rc": 0,
+   "ok": true
+  },
+  {
+   "tree": "main",
+   "cmd": "python ../cand/tools/colab/pe_profile.py /content/w/out/fine-main sync earth-t21",
+   "log": "fine-main-earth-t21.log",
+   "rc": 0,
+   "ok": true
+  },
+  {
+   "tree": "cand",
+   "cmd": "python ../cand/tools/colab/pe_profile.py /content/w/out/fine-cand sync earth-t21",
+   "log": "fine-cand-earth-t21.log",
+   "rc": 0,
+   "ok": true
+  },
+  {
+   "tree": "base",
+   "cmd": "python ../cand/tools/colab/pe_profile.py /content/w/out/fine-base sync thai-ck-t21",
+   "log": "fine-base-thai-ck-t21.log",
+   "rc": 0,
+   "ok": true
+  },
+  {
+   "tree": "main",
+   "cmd": "python ../cand/tools/colab/pe_profile.py /content/w/out/fine-main sync thai-ck-t21",
+   "log": "fine-main-thai-ck-t21.log",
+   "rc": 0,
+   "ok": true
+  },
+  {
+   "tree": "cand",
+   "cmd": "python ../cand/tools/colab/pe_profile.py /content/w/out/fine-cand sync thai-ck-t21",
+   "log": "fine-cand-thai-ck-t21.log",
+   "rc": 0,
+   "ok": true
+  },
+  {
+   "tree": "main",
+   "cmd": "nsys profile -t cuda,nvtx --capture-range=cudaProfilerApi -o /content/w/out/nsys-main-hs-t42l20 -f true python ../cand/tools/colab/pe_profile.py /content/w/out/nvtx-main nvtx hs-t42l20",
+   "log": "nsys-main-hs-t42l20.log",
+   "rc": 143,
+   "ok": true,
+   "expected": "nsys stop-shutdown at the end of the capture range",
+   "artifact_verified": true
+  },
+  {
+   "tree": "main",
+   "cmd": "nsys stats -q -r cuda_gpu_kern_sum,cuda_api_sum,nvtx_sum -f csv -o /content/w/out/stats-main-hs-t42l20 /content/w/out/nsys-main-hs-t42l20.nsys-rep",
+   "log": "stats-main-hs-t42l20.log",
+   "rc": 0,
+   "ok": true
+  },
+  {
+   "tree": "cand",
+   "cmd": "nsys profile -t cuda,nvtx --capture-range=cudaProfilerApi -o /content/w/out/nsys-cand-hs-t42l20 -f true python ../cand/tools/colab/pe_profile.py /content/w/out/nvtx-cand nvtx hs-t42l20",
+   "log": "nsys-cand-hs-t42l20.log",
+   "rc": 143,
+   "ok": true,
+   "expected": "nsys stop-shutdown at the end of the capture range",
+   "artifact_verified": true
+  },
+  {
+   "tree": "cand",
+   "cmd": "nsys stats -q -r cuda_gpu_kern_sum,cuda_api_sum,nvtx_sum -f csv -o /content/w/out/stats-cand-hs-t42l20 /content/w/out/nsys-cand-hs-t42l20.nsys-rep",
+   "log": "stats-cand-hs-t42l20.log",
+   "rc": 0,
+   "ok": true
+  },
+  {
+   "tree": "main",
+   "cmd": "nsys profile -t cuda,nvtx --capture-range=cudaProfilerApi -o /content/w/out/nsys-main-earth-t21 -f true python ../cand/tools/colab/pe_profile.py /content/w/out/nvtx-main nvtx earth-t21",
+   "log": "nsys-main-earth-t21.log",
+   "rc": 143,
+   "ok": true,
+   "expected": "nsys stop-shutdown at the end of the capture range",
+   "artifact_verified": true
+  },
+  {
+   "tree": "main",
+   "cmd": "nsys stats -q -r cuda_gpu_kern_sum,cuda_api_sum,nvtx_sum -f csv -o /content/w/out/stats-main-earth-t21 /content/w/out/nsys-main-earth-t21.nsys-rep",
+   "log": "stats-main-earth-t21.log",
+   "rc": 0,
+   "ok": true
+  },
+  {
+   "tree": "cand",
+   "cmd": "nsys profile -t cuda,nvtx --capture-range=cudaProfilerApi -o /content/w/out/nsys-cand-earth-t21 -f true python ../cand/tools/colab/pe_profile.py /content/w/out/nvtx-cand nvtx earth-t21",
+   "log": "nsys-cand-earth-t21.log",
+   "rc": 143,
+   "ok": true,
+   "expected": "nsys stop-shutdown at the end of the capture range",
+   "artifact_verified": true
+  },
+  {
+   "tree": "cand",
+   "cmd": "nsys stats -q -r cuda_gpu_kern_sum,cuda_api_sum,nvtx_sum -f csv -o /content/w/out/stats-cand-earth-t21 /content/w/out/nsys-cand-earth-t21.nsys-rep",
+   "log": "stats-cand-earth-t21.log",
+   "rc": 0,
+   "ok": true
+  },
+  {
+   "tree": "main",
+   "cmd": "nsys profile -t cuda,nvtx --capture-range=cudaProfilerApi -o /content/w/out/nsys-main-thai-ck-t21 -f true python ../cand/tools/colab/pe_profile.py /content/w/out/nvtx-main nvtx thai-ck-t21",
+   "log": "nsys-main-thai-ck-t21.log",
+   "rc": 143,
+   "ok": true,
+   "expected": "nsys stop-shutdown at the end of the capture range",
+   "artifact_verified": true
+  },
+  {
+   "tree": "main",
+   "cmd": "nsys stats -q -r cuda_gpu_kern_sum,cuda_api_sum,nvtx_sum -f csv -o /content/w/out/stats-main-thai-ck-t21 /content/w/out/nsys-main-thai-ck-t21.nsys-rep",
+   "log": "stats-main-thai-ck-t21.log",
+   "rc": 0,
+   "ok": true
+  },
+  {
+   "tree": "cand",
+   "cmd": "nsys profile -t cuda,nvtx --capture-range=cudaProfilerApi -o /content/w/out/nsys-cand-thai-ck-t21 -f true python ../cand/tools/colab/pe_profile.py /content/w/out/nvtx-cand nvtx thai-ck-t21",
+   "log": "nsys-cand-thai-ck-t21.log",
+   "rc": 143,
+   "ok": true,
+   "expected": "nsys stop-shutdown at the end of the capture range",
+   "artifact_verified": true
+  },
+  {
+   "tree": "cand",
+   "cmd": "nsys stats -q -r cuda_gpu_kern_sum,cuda_api_sum,nvtx_sum -f csv -o /content/w/out/stats-cand-thai-ck-t21 /content/w/out/nsys-cand-thai-ck-t21.nsys-rep",
+   "log": "stats-cand-thai-ck-t21.log",
+   "rc": 0,
+   "ok": true
+  }
+ ]
+}

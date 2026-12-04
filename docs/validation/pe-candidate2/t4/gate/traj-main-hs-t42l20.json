@@ -1,0 +1,23 @@
+{
+ "case": "hs-t42l20",
+ "head": "b3118042422ebd97ad8b7b97dae9a73c07ef88ca",
+ "dirty": false,
+ "config_sha256": "d1fa645db12038f21725bb40fa1f89e036b115ea4b752401a6e24e33f97d381c",
+ "cupy": "14.0.1",
+ "device": "Tesla T4",
+ "warm": 6,
+ "steps": 72,
+ "after_warm": {
+  "step": 6,
+  "x_curr": "f19d3d8f1b690c3f049b949a696015b43b2b2c82c9d61c3996dd6a9e4755308d",
+  "x_prev": "e6ef326fe7290f3c1d29abba51a3292d0c24c990a61830c78096404f2a3a5e43",
+  "all": "d8b943862a93e021c5b5de3dedd3878012b04ea8d6a07d36d5d1a86db4f674b7"
+ },
+ "after_steps": {
+  "step": 78,
+  "x_curr": "b4b8a7202b917a9102b973b599d915f4e09c2c6d5764069fad19887db1316cde",
+  "x_prev": "1fcdd8271e5bbac754016aa8a0a92c252313ce9f7079e34b6e36820bfff18e7a",
+  "all": "ba7cd2b0a6996340f2d8a27df54887ab94bfa7ad4852151c4bcf75812604229f"
+ },
+ "seconds": 2.4912050430000363
+}
