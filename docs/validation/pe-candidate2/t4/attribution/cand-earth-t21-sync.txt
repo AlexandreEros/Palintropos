@@ -1,0 +1,28 @@
+label                                                      calls/step    incl ms    excl ms
+transform.vector_curl_div@dynamics.tendency                      1.00       9.31       9.31
+physics.convection                                               1.00       2.96       2.96
+dynamics.tendency                                                1.00      14.31       2.48
+term.column_physics_coupling                                     1.00      10.53       2.15
+dynamics.implicit_solve                                          1.00       2.10       2.10
+physics.radiation.fluxes                                         1.00       2.10       2.10
+step                                                             1.00      30.99       1.57
+physics.radiation_and_boundary                                   1.00       3.61       1.51
+term.momentum_sink_heating                                       1.00       2.48       1.29
+transform.synthesis.scalar@term.column_physics_coupling          5.00       1.24       1.24
+tendency._stack_derivs                                           6.00       1.12       1.12
+transform.synthesis.batch@dynamics.tendency                      1.00       0.82       0.82
+tendency._inv_laplacian                                          6.00       0.55       0.55
+transform.synthesis.batch@term.momentum_sink_heating             1.00       0.44       0.44
+transform.analysis.batch@dynamics.tendency                       1.00       0.41       0.41
+transform.synthesis.batch@term.column_physics_coupling           1.00       0.25       0.25
+sigma.native_grid_operators                                      1.00       0.24       0.24
+transform.analysis.batch@term.column_physics_coupling            1.00       0.16       0.16
+transform.analysis.batch@term.momentum_sink_heating              1.00       0.15       0.15
+sigma.native_hydrostatic_geopotential                            1.00       0.14       0.14
+
+transforms by caller (ms per step; calls per step in brackets)
+  dynamics.tendency                     10.5   vector_curl_div 9.3 [1.0]; synthesis.batch 0.8 [1.0]; analysis.batch 0.4 [1.0]
+  term.column_physics_coupling           1.6   synthesis.scalar 1.2 [5.0]; synthesis.batch 0.2 [1.0]; analysis.batch 0.2 [1.0]
+  term.momentum_sink_heating             0.6   synthesis.batch 0.4 [1.0]; analysis.batch 0.1 [1.0]
+
+synchronised step: 31.0 ms

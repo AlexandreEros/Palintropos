@@ -1,0 +1,592 @@
+...........................................................sss.......... [  2%]
+........................................................................ [  5%]
+........................................................................ [  7%]
+........................................................................ [ 10%]
+.........................ss................s............................ [ 13%]
+........................................................................ [ 15%]
+FFF..................................................................... [ 18%]
+........................................................................ [ 21%]
+........................................................................ [ 23%]
+........................................................................ [ 26%]
+........................................................................ [ 29%]
+................................................................F....... [ 31%]
+.........................................................sssss.......sss [ 34%]
+..ssss.................................................................. [ 37%]
+................................................F......F...FF........... [ 39%]
+........................................................................ [ 42%]
+........................................................................ [ 44%]
+...s.................................................................... [ 47%]
+...................................sss.................................. [ 50%]
+........................................................................ [ 52%]
+...ss...........................................s....................... [ 55%]
+........................................................................ [ 58%]
+........................................................................ [ 60%]
+.s...s..............................................s.s................. [ 63%]
+........................................................................ [ 66%]
+...sssss.................ssssFFFssss....s.sssss...............s......... [ 68%]
+.................F...................................................... [ 71%]
+........................................................................ [ 74%]
+............................ss...................................sssssss [ 76%]
+ssss.................................................................... [ 79%]
+........................................................................ [ 82%]
+...............................................................Fs....... [ 84%]
+........................................................................ [ 87%]
+.................................F...........ssss.....s.....ss.ssss.ss.. [ 89%]
+...................................s.ssssss....s..ssssss......sssssssss. [ 92%]
+............sss......sssssssss.ssss....sssss......s..s..........ssssssss [ 95%]
+ss.s..s...............ssssss..ssssssssssssssssssssss...sssssssss...s.... [ 97%]
+.......................................................s.                [100%]
+=================================== FAILURES ===================================
+____________ test_bve_example_prepares_saves_and_reloads_on_the_cpu ____________
+
+tmp_path = PosixPath('/tmp/pytest-of-root/pytest-3/test_bve_example_prepares_save0')
+
+    def test_bve_example_prepares_saves_and_reloads_on_the_cpu(tmp_path):
+>       out = _run(BVE, "prepare", "state", block_cupy=True, cwd=tmp_path)
+              ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+
+tests/test_custom_examples.py:62: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+script = PosixPath('/content/w/cand/examples/custom_bve_planet.py')
+block_cupy = True
+cwd = PosixPath('/tmp/pytest-of-root/pytest-3/test_bve_example_prepares_save0')
+args = ('prepare', 'state')
+code = "import runpy, sys\nsys.modules['cupy'] = None\nsys.argv = ['/content/w/cand/examples/custom_bve_planet.py', *['prepare', 'state']]\nrunpy.run_path('/content/w/cand/examples/custom_bve_planet.py', run_name='__main__')\n"
+
+    def _run(script, *args, block_cupy=False, cwd):
+        if block_cupy:
+            code = ("import runpy, sys\nsys.modules['cupy'] = None\n"
+                    f"sys.argv = [{str(script)!r}, *{list(args)!r}]\n"
+                    f"runpy.run_path({str(script)!r}, run_name='__main__')\n")
+            cmd = [sys.executable, "-c", code]
+        else:
+            cmd = [sys.executable, str(script), *args]
+        result = subprocess.run(cmd, capture_output=True, text=True, cwd=cwd,
+                                timeout=1800)
+>       assert result.returncode == 0, result.stdout + result.stderr
+E       AssertionError: Traceback (most recent call last):
+E           File "<string>", line 4, in <module>
+E             runpy.run_path('/content/w/cand/examples/custom_bve_planet.py', run_name='__main__')
+E             ~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+E           File "<frozen runpy>", line 294, in run_path
+E           File "<frozen runpy>", line 98, in _run_module_code
+E           File "<frozen runpy>", line 88, in _run_code
+E           File "/content/w/cand/examples/custom_bve_planet.py", line 35, in <module>
+E             from tropoi.run.custom import (DiscretizationSpec, PlanetSpec,
+E                                            SpectralCoefficients, load_initial_state,
+E                                            prepare_bve_state)
+E         ModuleNotFoundError: No module named 'tropoi'
+E         
+E       assert 1 == 0
+E        +  where 1 = CompletedProcess(args=['/usr/bin/python3', '-c', "import runpy, sys\nsys.modules['cupy'] = None\nsys.argv = ['/content...tial_state,\n                                   prepare_bve_state)\nModuleNotFoundError: No module named \'tropoi\'\n').returncode
+
+tests/test_custom_examples.py:41: AssertionError
+______________________ test_examples_run_end_to_end[bve] _______________________
+
+tmp_path = PosixPath('/tmp/pytest-of-root/pytest-3/test_examples_run_end_to_end_b0')
+script = PosixPath('/content/w/cand/examples/custom_bve_planet.py')
+
+    @pytest.mark.skipif(not _has_cuda(), reason="needs a CUDA GPU")
+    @pytest.mark.parametrize("script", [BVE, SWE], ids=["bve", "swe"])
+    def test_examples_run_end_to_end(tmp_path, script):
+>       _run(script, "prepare", "state", cwd=tmp_path)
+
+tests/test_custom_examples.py:84: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+script = PosixPath('/content/w/cand/examples/custom_bve_planet.py')
+block_cupy = False
+cwd = PosixPath('/tmp/pytest-of-root/pytest-3/test_examples_run_end_to_end_b0')
+args = ('prepare', 'state')
+
+    def _run(script, *args, block_cupy=False, cwd):
+        if block_cupy:
+            code = ("import runpy, sys\nsys.modules['cupy'] = None\n"
+                    f"sys.argv = [{str(script)!r}, *{list(args)!r}]\n"
+                    f"runpy.run_path({str(script)!r}, run_name='__main__')\n")
+            cmd = [sys.executable, "-c", code]
+        else:
+            cmd = [sys.executable, str(script), *args]
+        result = subprocess.run(cmd, capture_output=True, text=True, cwd=cwd,
+                                timeout=1800)
+>       assert result.returncode == 0, result.stdout + result.stderr
+E       AssertionError: Traceback (most recent call last):
+E           File "/content/w/cand/examples/custom_bve_planet.py", line 35, in <module>
+E             from tropoi.run.custom import (DiscretizationSpec, PlanetSpec,
+E                                            SpectralCoefficients, load_initial_state,
+E                                            prepare_bve_state)
+E         ModuleNotFoundError: No module named 'tropoi'
+E         
+E       assert 1 == 0
+E        +  where 1 = CompletedProcess(args=['/usr/bin/python3', '/content/w/cand/examples/custom_bve_planet.py', 'prepare', 'state'], retur...tial_state,\n                                   prepare_bve_state)\nModuleNotFoundError: No module named \'tropoi\'\n').returncode
+
+tests/test_custom_examples.py:41: AssertionError
+______________________ test_examples_run_end_to_end[swe] _______________________
+
+tmp_path = PosixPath('/tmp/pytest-of-root/pytest-3/test_examples_run_end_to_end_s0')
+script = PosixPath('/content/w/cand/examples/custom_swe_planet.py')
+
+    @pytest.mark.skipif(not _has_cuda(), reason="needs a CUDA GPU")
+    @pytest.mark.parametrize("script", [BVE, SWE], ids=["bve", "swe"])
+    def test_examples_run_end_to_end(tmp_path, script):
+>       _run(script, "prepare", "state", cwd=tmp_path)
+
+tests/test_custom_examples.py:84: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+script = PosixPath('/content/w/cand/examples/custom_swe_planet.py')
+block_cupy = False
+cwd = PosixPath('/tmp/pytest-of-root/pytest-3/test_examples_run_end_to_end_s0')
+args = ('prepare', 'state')
+
+    def _run(script, *args, block_cupy=False, cwd):
+        if block_cupy:
+            code = ("import runpy, sys\nsys.modules['cupy'] = None\n"
+                    f"sys.argv = [{str(script)!r}, *{list(args)!r}]\n"
+                    f"runpy.run_path({str(script)!r}, run_name='__main__')\n")
+            cmd = [sys.executable, "-c", code]
+        else:
+            cmd = [sys.executable, str(script), *args]
+        result = subprocess.run(cmd, capture_output=True, text=True, cwd=cwd,
+                                timeout=1800)
+>       assert result.returncode == 0, result.stdout + result.stderr
+E       AssertionError: Traceback (most recent call last):
+E           File "/content/w/cand/examples/custom_swe_planet.py", line 32, in <module>
+E             from tropoi.run.custom import (DiscretizationSpec, FluidLayerSpec, PlanetSpec,
+E                                            TopographySpec, load_initial_state)
+E         ModuleNotFoundError: No module named 'tropoi'
+E         
+E       assert 1 == 0
+E        +  where 1 = CompletedProcess(args=['/usr/bin/python3', '/content/w/cand/examples/custom_swe_planet.py', 'prepare', 'state'], retur...                               TopographySpec, load_initial_state)\nModuleNotFoundError: No module named \'tropoi\'\n').returncode
+
+tests/test_custom_examples.py:41: AssertionError
+___________________ test_notebook_structure_pin_and_hygiene ____________________
+
+    def test_notebook_structure_pin_and_hygiene():
+        nb, cells = _cells()
+        code = [s for s, c in cells if c["cell_type"] == "code"]
+        text = "\n".join(s for s, _ in cells)
+        assert all(not c.get("outputs") and c.get("execution_count") is None
+                   for _, c in cells if c["cell_type"] == "code"), "notebook must be saved without outputs"
+        m = re.search(r'SOLVER_COMMIT = "([0-9a-f]{40})"', text)
+        assert m, "SOLVER_COMMIT must be pinned to a full 40-hex commit"
+        pin = m.group(1)
+>       subprocess.run(["git", "-C", str(REPO), "cat-file", "-e", f"{pin}^{{commit}}"], check=True)
+
+tests/test_held_suarez_notebook.py:50: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+input = None, capture_output = False, timeout = None, check = True
+popenargs = (['git', '-C', '/content/w/cand', 'cat-file', '-e', 'a52ea20550c1c73bddf3b25c53ee371501f05aa0^{commit}'],)
+kwargs = {}
+process = <Popen: returncode: 128 args: ['git', '-C', '/content/w/cand', 'cat-file', '...>
+stdout = None, stderr = None, retcode = 128
+
+    def run(*popenargs,
+            input=None, capture_output=False, timeout=None, check=False, **kwargs):
+        """Run command with arguments and return a CompletedProcess instance.
+    
+        The returned instance will have attributes args, returncode, stdout and
+        stderr. By default, stdout and stderr are not captured, and those attributes
+        will be None. Pass stdout=PIPE and/or stderr=PIPE in order to capture them,
+        or pass capture_output=True to capture both.
+    
+        If check is True and the exit code was non-zero, it raises a
+        CalledProcessError. The CalledProcessError object will have the return code
+        in the returncode attribute, and output & stderr attributes if those streams
+        were captured.
+    
+        If timeout (seconds) is given and the process takes too long,
+         a TimeoutExpired exception will be raised.
+    
+        There is an optional argument "input", allowing you to
+        pass bytes or a string to the subprocess's stdin.  If you use this argument
+        you may not also use the Popen constructor's "stdin" argument, as
+        it will be used internally.
+    
+        By default, all communication is in bytes, and therefore any "input" should
+        be bytes, and the stdout and stderr will be bytes. If in text mode, any
+        "input" should be a string, and stdout and stderr will be strings decoded
+        according to locale encoding, or by "encoding" if set. Text mode is
+        triggered by setting any of text, encoding, errors or universal_newlines.
+    
+        The other arguments are the same as for the Popen constructor.
+        """
+        if input is not None:
+            if kwargs.get('stdin') is not None:
+                raise ValueError('stdin and input arguments may not both be used.')
+            kwargs['stdin'] = PIPE
+    
+        if capture_output:
+            if kwargs.get('stdout') is not None or kwargs.get('stderr') is not None:
+                raise ValueError('stdout and stderr arguments may not be used '
+                                 'with capture_output.')
+            kwargs['stdout'] = PIPE
+            kwargs['stderr'] = PIPE
+    
+        with Popen(*popenargs, **kwargs) as process:
+            try:
+                stdout, stderr = process.communicate(input, timeout=timeout)
+            except TimeoutExpired as exc:
+                process.kill()
+                if _mswindows:
+                    # Windows accumulates the output in a single blocking
+                    # read() call run on child threads, with the timeout
+                    # being done in a join() on those threads.  communicate()
+                    # _after_ kill() is required to collect that and add it
+                    # to the exception.
+                    exc.stdout, exc.stderr = process.communicate()
+                else:
+                    # POSIX _communicate already populated the output so
+                    # far into the TimeoutExpired exception.
+                    process.wait()
+                raise
+            except:  # Including KeyboardInterrupt, communicate handled that.
+                process.kill()
+                # We don't call process.wait() as .__exit__ does that for us.
+                raise
+            retcode = process.poll()
+            if check and retcode:
+>               raise CalledProcessError(retcode, process.args,
+                                         output=stdout, stderr=stderr)
+E               subprocess.CalledProcessError: Command '['git', '-C', '/content/w/cand', 'cat-file', '-e', 'a52ea20550c1c73bddf3b25c53ee371501f05aa0^{commit}']' returned non-zero exit status 128.
+
+/usr/lib/python3.13/subprocess.py:578: CalledProcessError
+----------------------------- Captured stderr call -----------------------------
+fatal: Not a valid object name a52ea20550c1c73bddf3b25c53ee371501f05aa0^{commit}
+___________ test_a_level_below_its_roughness_length_is_lifted_to_it ____________
+
+    def test_a_level_below_its_roughness_length_is_lifted_to_it():
+        """``zz = max(z, z0, zt, zq)`` stops ``ln(z/z0)`` going *negative*, which
+        would flip the sign of the coefficient. It does not make the level
+        valid: a level at or under the roughness height gives ``ln(zz/z0) = 0``
+        and the logarithmic law is genuinely singular there, in this code and
+        in Isca alike.
+    
+        What is asserted here is the useful half - that the lift happens, so a
+        level just above its roughness height behaves normally and the answer
+        is the one for ``max(z, z0)`` rather than for ``z``.
+        """
+        rough = 0.07
+        just_above = surface_drag(np.array([240.0]), np.array([240.0]),
+                                  np.array([rough * 1.5]), np.array([5.0]),
+                                  gravity=G_MARS, roughness_momentum=rough,
+                                  roughness_heat=rough)
+>       assert float(just_above.drag_m) > 0.0 and np.isfinite(float(just_above.drag_m))
+               ^^^^^^^^^^^^^^^^^^^^^^^^
+E       TypeError: only 0-dimensional arrays can be converted to Python scalars
+
+tests/test_monin_obukhov.py:337: TypeError
+________ test_the_monin_obukhov_flux_matches_fhz06_in_the_neutral_limit ________
+
+    def test_the_monin_obukhov_flux_matches_fhz06_in_the_neutral_limit():
+        """The two schemes drive the flux with different thermodynamic
+        differences - dry static energy against surface-referenced potential
+        temperature. At neutral stratification both reduce to the same
+        logarithmic coefficient, so the fluxes may differ only by that
+        second-order thermodynamic term."""
+        ts = np.array([240.0])
+        z = np.array([10.0])
+        # choose the air temperature so the FHZ06 dry-static-energy difference
+        # vanishes: cp*Ts = cp*Ta + g*z
+        t_air = ts - G_MARS * z / CP_MARS
+        rho = np.array([0.015])
+        speed = np.array([8.0])
+        fhz, c_fhz = sensible_heat_flux(ts, t_air, z, speed, rho, CP_MARS, G_MARS,
+                                        roughness_length=Z0_MARS)
+        mo, exchange = monin_obukhov_sensible_heat_flux(
+            ts, t_air, z, speed, rho, CP_MARS, R_MARS, G_MARS, roughness_length=Z0_MARS)
+        ln = np.log(10.0 / Z0_MARS)
+>       assert float(c_fhz) == pytest.approx((VON_KARMAN / ln) ** 2, rel=1e-12)
+               ^^^^^^^^^^^^
+E       TypeError: only 0-dimensional arrays can be converted to Python scalars
+
+tests/test_monin_obukhov.py:558: TypeError
+_______ test_the_similarity_functions_are_one_at_neutral_and_continuous ________
+
+    def test_the_similarity_functions_are_one_at_neutral_and_continuous():
+        opts = MoninObukhovOptions()
+>       assert float(stability_derivative_m(np.zeros(1), opts)) == 1.0
+               ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+E       TypeError: only 0-dimensional arrays can be converted to Python scalars
+
+tests/test_monin_obukhov.py:626: TypeError
+_________ test_stable_option_two_joins_continuously_at_the_transition __________
+
+    def test_stable_option_two_joins_continuously_at_the_transition():
+        opts = MoninObukhovOptions(stable_option=2, zeta_trans=0.5)
+        zt = opts.zeta_trans
+        for fn in (stability_derivative_m, stability_derivative_t):
+>           low = float(fn(np.array([zt - 1e-10]), opts))
+                  ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+E           TypeError: only 0-dimensional arrays can be converted to Python scalars
+
+tests/test_monin_obukhov.py:640: TypeError
+______ test_default_plot_goes_to_the_runs_assets_and_touches_nothing_else ______
+
+tmp_path = PosixPath('/tmp/pytest-of-root/pytest-3/test_default_plot_goes_to_the_0')
+
+    @cuda
+    def test_default_plot_goes_to_the_runs_assets_and_touches_nothing_else(
+            tmp_path):
+        import shutil
+        run = tmp_path / SMOKE.name
+>       shutil.copytree(SMOKE, run)
+
+tests/test_saved_run_overview.py:495: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+src = PosixPath('/content/w/cand/docs/validation/williamson_5/smoke/smoke/README.md')
+dst = PosixPath('/tmp/pytest-of-root/pytest-3/test_default_plot_goes_to_the_0/README.md')
+symlinks = False, ignore = None
+copy_function = <function copy2 at 0x7a38d106f420>
+ignore_dangling_symlinks = False, dirs_exist_ok = False
+
+    def copytree(src, dst, symlinks=False, ignore=None, copy_function=copy2,
+                 ignore_dangling_symlinks=False, dirs_exist_ok=False):
+        """Recursively copy a directory tree and return the destination directory.
+    
+        If exception(s) occur, an Error is raised with a list of reasons.
+    
+        If the optional symlinks flag is true, symbolic links in the
+        source tree result in symbolic links in the destination tree; if
+        it is false, the contents of the files pointed to by symbolic
+        links are copied. If the file pointed to by the symlink doesn't
+        exist, an exception will be added in the list of errors raised in
+        an Error exception at the end of the copy process.
+    
+        You can set the optional ignore_dangling_symlinks flag to true if you
+        want to silence this exception. Notice that this has no effect on
+        platforms that don't support os.symlink.
+    
+        The optional ignore argument is a callable. If given, it
+        is called with the `src` parameter, which is the directory
+        being visited by copytree(), and `names` which is the list of
+        `src` contents, as returned by os.listdir():
+    
+            callable(src, names) -> ignored_names
+    
+        Since copytree() is called recursively, the callable will be
+        called once for each directory that is copied. It returns a
+        list of names relative to the `src` directory that should
+        not be copied.
+    
+        The optional copy_function argument is a callable that will be used
+        to copy each file. It will be called with the source path and the
+        destination path as arguments. By default, copy2() is used, but any
+        function that supports the same signature (like copy()) can be used.
+    
+        If dirs_exist_ok is false (the default) and `dst` already exists, a
+        `FileExistsError` is raised. If `dirs_exist_ok` is true, the copying
+        operation will continue if it encounters existing directories, and files
+        within the `dst` tree will be overwritten by corresponding files from the
+        `src` tree.
+        """
+        sys.audit("shutil.copytree", src, dst)
+>       with os.scandir(src) as itr:
+             ^^^^^^^^^^^^^^^
+E       NotADirectoryError: [Errno 20] Not a directory: '/content/w/cand/docs/validation/williamson_5/smoke/smoke/README.md'
+
+/usr/lib/python3.13/shutil.py:591: NotADirectoryError
+____ test_psi_contours_of_a_swe_run_share_one_step_and_name_what_they_omit _____
+
+    @cuda
+    def test_psi_contours_of_a_swe_run_share_one_step_and_name_what_they_omit():
+        from tropoi.representation.visual.compose import compose_view
+        from tropoi.representation.visual.evaluate import RunFields
+        from tropoi.representation.visual.specs import (
+            LayeredMapSpec, StreamfunctionLayer, TextPanelSpec)
+        try:
+>           fields = RunFields(open_simulation(SMOKE).storage)
+                               ^^^^^^^^^^^^^^^^^^^^^^
+
+tests/test_saved_run_overview.py:556: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+src/tropoi/representation/archive/capsule.py:475: in open_simulation
+    return Simulation(open_storage(run_path, mmap=mmap))
+                      ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+src/tropoi/representation/archive/capsule.py:486: in open_storage
+    run_dir = resolve_run_directory(run_path)
+              ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+target = PosixPath('/content/w/cand/docs/validation/williamson_5/smoke/smoke/README.md')
+
+    def resolve_run_directory(target) -> pathlib.Path:
+        """Accept a run directory or a base directory holding ``latest_run.txt``."""
+        path = pathlib.Path(target)
+        if not path.is_dir():
+>           raise CapsuleError(f"run path is not a directory: {path}")
+E           tropoi.representation.archive.capsule.CapsuleError: run path is not a directory: /content/w/cand/docs/validation/williamson_5/smoke/smoke/README.md
+
+src/tropoi/representation/archive/capsule.py:61: CapsuleError
+________ test_psi_for_contours_is_synthesized_exactly_on_the_view_grid _________
+
+monkeypatch = <_pytest.monkeypatch.MonkeyPatch object at 0x7a3868589b70>
+
+    @cuda
+    def test_psi_for_contours_is_synthesized_exactly_on_the_view_grid(
+            monkeypatch):
+        # Geodesic runs draw on the 91 x 181 view grid. psi must be evaluated
+        # there from its coefficients, not interpolated from the state samples.
+        import cupy
+        from tropoi.representation.visual.evaluate import RunFields
+        from tropoi.spatial.transforms.fast_geodesic_sh import (
+            PointSetSphericalHarmonics)
+        try:
+>           fields = RunFields(open_simulation(SMOKE).storage)
+                               ^^^^^^^^^^^^^^^^^^^^^^
+
+tests/test_saved_run_overview.py:608: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+src/tropoi/representation/archive/capsule.py:475: in open_simulation
+    return Simulation(open_storage(run_path, mmap=mmap))
+                      ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+src/tropoi/representation/archive/capsule.py:486: in open_storage
+    run_dir = resolve_run_directory(run_path)
+              ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+target = PosixPath('/content/w/cand/docs/validation/williamson_5/smoke/smoke/README.md')
+
+    def resolve_run_directory(target) -> pathlib.Path:
+        """Accept a run directory or a base directory holding ``latest_run.txt``."""
+        path = pathlib.Path(target)
+        if not path.is_dir():
+>           raise CapsuleError(f"run path is not a directory: {path}")
+E           tropoi.representation.archive.capsule.CapsuleError: run path is not a directory: /content/w/cand/docs/validation/williamson_5/smoke/smoke/README.md
+
+src/tropoi/representation/archive/capsule.py:61: CapsuleError
+_____________ test_public_views_cannot_regain_write_access[False] ______________
+
+tmp_path = PosixPath('/tmp/pytest-of-root/pytest-3/test_public_views_cannot_regai0')
+mmap = False
+
+    @pytest.mark.parametrize("mmap", [False, True])
+    def test_public_views_cannot_regain_write_access(tmp_path, mmap):
+        root = _capsule(tmp_path / "swe", "swe")
+        sim = open_simulation(root, mmap=mmap)
+        first, second = sim[0], sim[1]
+        view = first.state["phi"].coeffs
+        original = view.copy()
+        for target in (view, first.packed, sim.storage.coefficients,
+                       sim.storage.frame(0), sim.times):
+>           with pytest.raises(ValueError, match="WRITEABLE"):
+                 ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+E           Failed: DID NOT RAISE <class 'ValueError'>
+
+tests/test_saved_run_review_fixes.py:261: Failed
+________________ test_mars_quickstart_without_cuda_or_raw_data _________________
+
+tmp_path = PosixPath('/tmp/pytest-of-root/pytest-3/test_mars_quickstart_without_c0')
+
+    def test_mars_quickstart_without_cuda_or_raw_data(tmp_path):
+        script = ROOT / "examples/mola_mars.py"
+        # A fresh interpreter blocks CUDA imports; cwd has no raw MOLA files.
+        code = ("import runpy, sys\nsys.modules['cupy'] = None\n"
+                "sys.modules['netCDF4'] = None\n"
+                f"sys.argv = [{str(script)!r}, 'quickstart', '--out', 'mars']\n"
+                f"runpy.run_path({str(script)!r}, run_name='__main__')\n")
+        result = subprocess.run([sys.executable, "-c", code], cwd=tmp_path,
+                                capture_output=True, text=True, timeout=120)
+>       assert result.returncode == 0, result.stdout + result.stderr
+E       AssertionError: Traceback (most recent call last):
+E           File "<string>", line 5, in <module>
+E             runpy.run_path('/content/w/cand/examples/mola_mars.py', run_name='__main__')
+E             ~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+E           File "<frozen runpy>", line 294, in run_path
+E           File "<frozen runpy>", line 98, in _run_module_code
+E           File "<frozen runpy>", line 88, in _run_code
+E           File "/content/w/cand/examples/mola_mars.py", line 380, in <module>
+E             raise SystemExit(main())
+E                              ~~~~^^
+E           File "/content/w/cand/examples/mola_mars.py", line 365, in main
+E             quickstart(args.out, open_browser=args.open)
+E             ~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+E           File "/content/w/cand/examples/mola_mars.py", line 78, in quickstart
+E             from tropoi.run.custom import PreparedPlanet
+E         ModuleNotFoundError: No module named 'tropoi'
+E         
+E       assert 1 == 0
+E        +  where 1 = CompletedProcess(args=['/usr/bin/python3', '-c', "import runpy, sys\nsys.modules['cupy'] = None\nsys.modules['netCDF4'...8, in quickstart\n    from tropoi.run.custom import PreparedPlanet\nModuleNotFoundError: No module named \'tropoi\'\n').returncode
+
+tests/test_terrain_examples.py:24: AssertionError
+___________ test_cli_samples_without_cuda_and_explains_the_cuda_step ___________
+
+terrain_file = PosixPath('/tmp/pytest-of-root/pytest-3/test_cli_samples_without_cuda_0/my terrain dir/my terrain.py')
+tmp_path = PosixPath('/tmp/pytest-of-root/pytest-3/test_cli_samples_without_cuda_0')
+
+    def test_cli_samples_without_cuda_and_explains_the_cuda_step(
+            terrain_file, tmp_path):
+        # A fresh interpreter in which importing CuPy fails.
+        probe = (
+            "import sys\nsys.modules['cupy'] = None\n"
+            "from tropoi.cli.main import main\n"
+            f"spec = {str(terrain_file) + ':height'!r}\n"
+            "rc = main(['terrain', 'prepare', '--function', spec, "
+            "'--resolution-deg', '2', '--solver', 'pe', '--out', 'terrain', "
+            "'--sample-only'])\n"
+            "assert rc == 0, rc\n"
+            "rc = main(['terrain', 'prepare', '--expression', '1000*sin(radians("
+            "lat))', '--solver', 'pe', '--out', 'terrain'])\n"
+            "assert rc == 2, rc\n"
+            "banned = [m for m in ('cupy', 'cupyx', 'matplotlib') "
+            "if sys.modules.get(m) is not None]\n"
+            "assert not banned, banned\n")
+        result = subprocess.run([sys.executable, "-c", probe], cwd=tmp_path,
+                                capture_output=True, text=True, timeout=120)
+>       assert result.returncode == 0, result.stdout + result.stderr
+E       AssertionError: Traceback (most recent call last):
+E           File "<string>", line 3, in <module>
+E             from tropoi.cli.main import main
+E         ModuleNotFoundError: No module named 'tropoi'
+E         
+E       assert 1 == 0
+E        +  where 1 = CompletedProcess(args=['/usr/bin/python3', '-c', "import sys\nsys.modules['cupy'] = None\nfrom tropoi.cli.main import ...tring>", line 3, in <module>\n    from tropoi.cli.main import main\nModuleNotFoundError: No module named \'tropoi\'\n').returncode
+
+tests/test_terrain_height_functions.py:628: AssertionError
+=============================== warnings summary ===============================
+tests/test_boundary_layer.py::test_the_2e_judge_applies_the_scaled_m6_and_m7
+tests/test_boundary_layer.py::test_m7_starts_at_day_11_whatever_the_m2_m4_window
+tests/test_boundary_layer.py::test_m4_counts_the_boundary_layer_sink_exactly_once[added]
+tests/test_boundary_layer.py::test_m4_counts_the_boundary_layer_sink_exactly_once[already_measured]
+tests/test_boundary_layer.py::test_m4_counts_the_boundary_layer_sink_exactly_once[returned_as_heat]
+  /content/w/cand/tools/radiation/judge_mars_pilot.py:83: RuntimeWarning: invalid value encountered in divide
+    slab = cap * np.diff(ts) / (surface_net * 86400.0) - 1.0
+
+tests/test_deprecated_paths.py::test_the_geodesic_grid_warns_that_it_is_deprecated
+  /content/w/cand/src/tropoi/spatial/planet.py:136: UserWarning: Geodesic SH is under-resolved: 42 points for l_max=4 (15 basis functions, 2.8 pts/basis < 6). Analysis/synthesis round trips will leak energy across modes and the solver will lose invariants spuriously. Use l_max <= 2 at this resolution, or a finer grid. See src/tropoi/spatial/CONVENTIONS.md (geodesic sampling).
+    sh = GeodesicSphericalHarmonics(grid, l_max)
+
+tests/test_orthogonality.py::test_basis_orthogonality
+  /usr/local/lib/python3.13/dist-packages/_pytest/python.py:161: PytestReturnNotNoneWarning: Test functions should return None, but tests/test_orthogonality.py::test_basis_orthogonality returned <class 'tuple'>.
+  Did you mean to use `assert` instead of `return`?
+  See https://docs.pytest.org/en/stable/how-to/assert.html#return-not-none for more information.
+    warnings.warn(
+
+tests/test_physics_columns.py::test_implicit_surface_exchange_is_stable_where_the_explicit_one_diverges
+  /content/w/cand/src/tropoi/physics/surface.py:52: RuntimeWarning: invalid value encountered in log
+    neutral = (VON_KARMAN / xp.log(height / roughness_length)) ** 2
+
+tests/test_primitive_equations.py::test_isothermal_hydrostatic_column_geodesic
+  /content/w/cand/src/tropoi/spatial/planet.py:136: UserWarning: Geodesic SH is under-resolved: 642 points for l_max=15 (136 basis functions, 4.7 pts/basis < 6). Analysis/synthesis round trips will leak energy across modes and the solver will lose invariants spuriously. Use l_max <= 13 at this resolution, or a finer grid. See src/tropoi/spatial/CONVENTIONS.md (geodesic sampling).
+    sh = GeodesicSphericalHarmonics(grid, l_max)
+
+-- Docs: https://docs.pytest.org/en/stable/how-to/capture-warnings.html
+=========================== short test summary info ============================
+FAILED tests/test_custom_examples.py::test_bve_example_prepares_saves_and_reloads_on_the_cpu
+FAILED tests/test_custom_examples.py::test_examples_run_end_to_end[bve] - Ass...
+FAILED tests/test_custom_examples.py::test_examples_run_end_to_end[swe] - Ass...
+FAILED tests/test_held_suarez_notebook.py::test_notebook_structure_pin_and_hygiene
+FAILED tests/test_monin_obukhov.py::test_a_level_below_its_roughness_length_is_lifted_to_it
+FAILED tests/test_monin_obukhov.py::test_the_monin_obukhov_flux_matches_fhz06_in_the_neutral_limit
+FAILED tests/test_monin_obukhov.py::test_the_similarity_functions_are_one_at_neutral_and_continuous
+FAILED tests/test_monin_obukhov.py::test_stable_option_two_joins_continuously_at_the_transition
+FAILED tests/test_saved_run_overview.py::test_default_plot_goes_to_the_runs_assets_and_touches_nothing_else
+FAILED tests/test_saved_run_overview.py::test_psi_contours_of_a_swe_run_share_one_step_and_name_what_they_omit
+FAILED tests/test_saved_run_overview.py::test_psi_for_contours_is_synthesized_exactly_on_the_view_grid
+FAILED tests/test_saved_run_review_fixes.py::test_public_views_cannot_regain_write_access[False]
+FAILED tests/test_terrain_examples.py::test_mars_quickstart_without_cuda_or_raw_data
+FAILED tests/test_terrain_height_functions.py::test_cli_samples_without_cuda_and_explains_the_cuda_step
+14 failed, 2534 passed, 174 skipped, 4 deselected, 9 warnings in 967.16s (0:16:07)

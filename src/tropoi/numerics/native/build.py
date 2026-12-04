@@ -44,7 +44,7 @@ TROPOI = pathlib.Path(__file__).resolve().parents[2]
 #: The include roots, in layer order (an include resolves against the
 #: including file's directory first, then these).
 INCLUDE_DIRS = (TROPOI / "numerics" / "native", TROPOI / "physics" / "native",
-                TROPOI / "temporal" / "native")
+                TROPOI / "spatial" / "native", TROPOI / "temporal" / "native")
 REBUILD = ("build it with a C++ compiler (GCC or Clang): `pip install -e .` from the "
            "repository, or `python setup.py build_ext --inplace` for a source tree used "
            "through PYTHONPATH")

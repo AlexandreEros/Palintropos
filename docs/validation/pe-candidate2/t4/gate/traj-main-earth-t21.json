@@ -1,0 +1,25 @@
+{
+ "case": "earth-t21",
+ "head": "b3118042422ebd97ad8b7b97dae9a73c07ef88ca",
+ "dirty": false,
+ "config_sha256": "748cec4b170c40a170cb14efbd6bac2e59618be54fafe6c7bc4a84ead23dd2be",
+ "cupy": "14.0.1",
+ "device": "Tesla T4",
+ "warm": 6,
+ "steps": 72,
+ "after_warm": {
+  "step": 6,
+  "coupling/surface_temperature": "4770533d1887299f1e6033ecbf1f3d8d65ff469ed316b74b9fd9d960b315fa17",
+  "x_curr": "b5f27ccf8cc41aa809928b0ba4a01cf63b94258e158d0ce23f1ff68d5e9366cb",
+  "x_prev": "0849f6c3a751cbf4ffeec4c21fdb1ea3341777b9e53be2b298255d8a04a4d852",
+  "all": "2555552e77eb1df00553e1d2e8f40bcd1ed6cc591d4e4541b77d4d3f7f034bb9"
+ },
+ "after_steps": {
+  "step": 78,
+  "coupling/surface_temperature": "7cceda843b5c2bf7c696002f7996a2ce690edd32d0d1be671d223e51d3a41f9e",
+  "x_curr": "9c4f1c9d9037375847644c1ac641faca5cbfc8ac055e1e8c278e23c32f4ad123",
+  "x_prev": "74fe5e212d89a4198b4999801e7c41e3f3e9fe803da6690cf435bf7b48dccf8b",
+  "all": "1bc31b4543e10bee4a98dab2ade5d2bcb61b12c179849786a6e1aec360099a65"
+ },
+ "seconds": 6.546309282000038
+}

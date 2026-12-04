@@ -243,6 +243,15 @@ def instrument(run, rec) -> list:
             if hasattr(tpe, name):
                 setattr(tpe, name, rec.wrap("sigma." + name, getattr(tpe, name)))
                 done.append("sigma." + name)
+        # the native column operators (candidate 2), looked up on their module
+        try:
+            import tropoi.spatial.sigma_native as native
+        except ImportError:
+            native = None
+        if native is not None:
+            for name in ("grid_operators", "hydrostatic_geopotential"):
+                setattr(native, name, rec.wrap("sigma.native_" + name, getattr(native, name)))
+                done.append("sigma.native_" + name)
         for name in ("_stack_derivs", "_inv_laplacian"):
             if rec.patch(model, name, "tendency." + name):
                 done.append("tendency." + name)

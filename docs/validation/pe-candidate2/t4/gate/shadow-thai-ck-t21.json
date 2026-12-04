@@ -1,0 +1,34 @@
+{
+ "case": "thai-ck-t21",
+ "steps": 78,
+ "grid_calls": 81,
+ "hydrostatic_calls": 81,
+ "mismatched_calls": {
+  "dlnps_dt": 0,
+  "sigma_dot": 0,
+  "omega_over_p": 0,
+  "adv_u": 0,
+  "adv_v": 0,
+  "adv_t": 0,
+  "phi_full": 0,
+  "phi_below": 0
+ },
+ "shapes": [
+  [
+   "grid",
+   [
+    40,
+    2278
+   ]
+  ],
+  [
+   "hydrostatic",
+   [
+    40,
+    23,
+    23
+   ]
+  ]
+ ],
+ "bitwise": true
+}

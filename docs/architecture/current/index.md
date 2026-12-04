@@ -11,7 +11,7 @@ Explore dependencies, call sites, possible dispatch, runtime observations and pr
 | [`tropoi`](packages/tropoi.md) | 1 | 0 | 0 | `README.md` |
 | [`tropoi.cli`](packages/tropoi.cli.md) | 6 | 0 | 24 | `README.md` |
 | [`tropoi.numerics`](packages/tropoi.numerics.md) | 1 | 0 | 0 | – |
-| [`tropoi.numerics.native`](packages/tropoi.numerics.native.md) | 3 | 3 | 7 | – |
+| [`tropoi.numerics.native`](packages/tropoi.numerics.native.md) | 3 | 3 | 9 | – |
 | [`tropoi.physics`](packages/tropoi.physics.md) | 20 | 34 | 46 | `README.md` |
 | [`tropoi.physics.native`](packages/tropoi.physics.native.md) | 2 | 0 | 0 | – |
 | [`tropoi.physics.radiation`](packages/tropoi.physics.radiation.md) | 8 | 17 | 26 | `README.md` |
@@ -27,9 +27,10 @@ Explore dependencies, call sites, possible dispatch, runtime observations and pr
 | [`tropoi.run.pe`](packages/tropoi.run.pe.md) | 5 | 1 | 2 | `GUIDE.md`, `README.md` |
 | [`tropoi.run.radiative`](packages/tropoi.run.radiative.md) | 5 | 2 | 14 | `README.md` |
 | [`tropoi.run.swe`](packages/tropoi.run.swe.md) | 5 | 1 | 2 | `README.md` |
-| [`tropoi.spatial`](packages/tropoi.spatial.md) | 11 | 18 | 22 | `CONVENTIONS.md`, `README.md` |
+| [`tropoi.spatial`](packages/tropoi.spatial.md) | 12 | 18 | 26 | `CONVENTIONS.md`, `README.md` |
 | [`tropoi.spatial.grids`](packages/tropoi.spatial.grids.md) | 9 | 6 | 9 | `README.md` |
 | [`tropoi.spatial.initialization`](packages/tropoi.spatial.initialization.md) | 4 | 0 | 4 | `README.md` |
+| [`tropoi.spatial.native`](packages/tropoi.spatial.native.md) | 2 | 0 | 0 | – |
 | [`tropoi.spatial.operators`](packages/tropoi.spatial.operators.md) | 2 | 1 | 0 | `README.md` |
 | [`tropoi.spatial.states`](packages/tropoi.spatial.states.md) | 4 | 5 | 1 | `README.md` |
 | [`tropoi.spatial.terrain`](packages/tropoi.spatial.terrain.md) | 8 | 10 | 10 | `IMPORT.md`, `README.md` |
@@ -72,8 +73,8 @@ Explore dependencies, call sites, possible dispatch, runtime observations and pr
 
 ## Coverage
 
-* Packages: 30 discovered, 30 with a page.
-* Import module records: 206 discovered (including namespace placeholders), 206 listed on a package page.
+* Packages: 31 discovered, 31 with a page.
+* Import module records: 209 discovered (including namespace placeholders), 209 listed on a package page.
 * Classes: 256 discovered, 256 drawn on a package page (25 in [the inheritance overview](class-inheritance.mmd)).
 * Both containment views cover 25 directories, 119 Python files, 256 class definitions, leaving out files and directories that define no class.
 * CLI handlers: 13 discovered, each with a call graph.

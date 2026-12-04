@@ -1,7 +1,7 @@
 """The native CPU library of tropoi.numerics (``tropoi.numerics._native``).
 
 It exports the canonical numerical algorithms on their own (``pt::thomas``,
-``pt::blocked_pairwise_sum``, the lookup primitives and the portable
+``pt::blocked_pairwise_sum``, ``pt::level_sum``, ``pt::level_inclusive_scan``, the lookup primitives and the portable
 functions of ``pt/portable.h``), so that tests can verify them against
 independent implementations. No model step calls it.
 
@@ -35,7 +35,9 @@ def host_library():
                             ("pt_numerics_portable_unary", ctypes.c_int),
                             ("pt_numerics_blocked_pairwise_sum", None),
                             ("pt_numerics_searchsorted_left", None),
-                            ("pt_numerics_clip_truncate", None)))
+                            ("pt_numerics_clip_truncate", None),
+                            ("pt_numerics_level_sum", None),
+                            ("pt_numerics_level_scan", ctypes.c_int)))
         lib.thomas_rows = lib.pt_numerics_thomas_rows()
         _HOST = lib
     return _HOST
@@ -108,3 +110,25 @@ def clip_truncate(x, lo: float, hi: float):
                                              ctypes.c_double(lo), ctypes.c_double(hi),
                                              _p(clipped), _p(truncated))
     return clipped, truncated
+
+
+def level_sum(x):
+    """pt::level_sum over the first (level) axis of ``x`` (n, ...)."""
+    import numpy as np
+    x = _f64(x)
+    out = np.empty(x.shape[1:])
+    host_library().pt_numerics_level_sum(ctypes.c_int(x.shape[0]), ctypes.c_longlong(out.size),
+                                         _p(x), _p(out))
+    return out
+
+
+def level_inclusive_scan(x):
+    """pt::level_inclusive_scan along the first (level) axis of ``x`` (n, ...)."""
+    import numpy as np
+    x = _f64(x)
+    out = np.empty_like(x)
+    m = x.size // x.shape[0]
+    if host_library().pt_numerics_level_scan(ctypes.c_int(x.shape[0]), ctypes.c_longlong(m),
+                                             _p(x), _p(out)):
+        raise ValueError(f"the CPU library scans 1 to 512 levels, not {x.shape[0]}")
+    return out

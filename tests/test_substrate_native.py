@@ -172,8 +172,8 @@ def test_an_older_library_is_refused_before_its_newer_exports_are_resolved(monke
 
 def test_native_include_direction_follows_the_layers():
     """A native source includes only its own layer and the layers below it
-    (numerics < physics < temporal); numerics knows no physics."""
-    layers = ("numerics", "physics", "temporal")
+    (numerics < physics < spatial < temporal); numerics knows no physics."""
+    layers = ("numerics", "physics", "spatial", "temporal")
     for rank, layer in enumerate(layers):
         root = build.TROPOI / layer / "native"
         for src in [p for p in root.rglob("*") if p.suffix in (".h", ".cu", ".cpp")]:

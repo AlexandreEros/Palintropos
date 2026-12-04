@@ -269,16 +269,16 @@
         "tropoi.temporal.hooks.rk4_real_axis_limit"
       ]
     },
-    "functions": 2126,
-    "modules": 206,
-    "packages": 30
+    "functions": 2138,
+    "modules": 209,
+    "packages": 31
   },
   "limits": {
     "call_sites": {
-      "builtin": 4913,
-      "external": 3163,
-      "internal": 3766,
-      "unresolved": 5056
+      "builtin": 4944,
+      "external": 3182,
+      "internal": 3803,
+      "unresolved": 5077
     },
     "dynamic_import_sites": {
       "tropoi.representation.archive.writer": 1
@@ -304,6 +304,7 @@
       "tropoi.spatial",
       "tropoi.spatial.grids",
       "tropoi.spatial.initialization",
+      "tropoi.spatial.native",
       "tropoi.spatial.operators",
       "tropoi.spatial.states",
       "tropoi.spatial.terrain",
@@ -673,8 +674,8 @@
       "module": 119,
       "package": 25
     },
-    "modules": 206,
-    "package_pages": 30
+    "modules": 209,
+    "package_pages": 31
   },
   "rules": {
     "cli_handlers": "every <parser>.set_defaults(<keyword>=<function>) handler gets calls/cli-<name>.mmd",

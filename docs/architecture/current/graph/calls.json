@@ -582,6 +582,36 @@
     },
     {
       "kind": "call",
+      "source": "tropoi.numerics.native.library.level_inclusive_scan",
+      "target": "tropoi.numerics.native.library._f64"
+    },
+    {
+      "kind": "call",
+      "source": "tropoi.numerics.native.library.level_inclusive_scan",
+      "target": "tropoi.numerics.native.library._p"
+    },
+    {
+      "kind": "call",
+      "source": "tropoi.numerics.native.library.level_inclusive_scan",
+      "target": "tropoi.numerics.native.library.host_library"
+    },
+    {
+      "kind": "call",
+      "source": "tropoi.numerics.native.library.level_sum",
+      "target": "tropoi.numerics.native.library._f64"
+    },
+    {
+      "kind": "call",
+      "source": "tropoi.numerics.native.library.level_sum",
+      "target": "tropoi.numerics.native.library._p"
+    },
+    {
+      "kind": "call",
+      "source": "tropoi.numerics.native.library.level_sum",
+      "target": "tropoi.numerics.native.library.host_library"
+    },
+    {
+      "kind": "call",
       "source": "tropoi.numerics.native.library.portable_unary",
       "target": "tropoi.numerics.native.library._f64"
     },
@@ -12011,6 +12041,96 @@
       "target": "tropoi.spatial.sigma_coordinate.vertical_advection"
     },
     {
+      "kind": "call",
+      "source": "tropoi.spatial.sigma_native._check",
+      "target": "tropoi.spatial.sigma_native._is_cupy"
+    },
+    {
+      "kind": "call",
+      "source": "tropoi.spatial.sigma_native._device_coefficients",
+      "target": "tropoi.spatial.sigma_native.coefficients"
+    },
+    {
+      "kind": "call",
+      "source": "tropoi.spatial.sigma_native.grid_operators",
+      "target": "tropoi.spatial.sigma_native._check"
+    },
+    {
+      "kind": "call",
+      "source": "tropoi.spatial.sigma_native.grid_operators",
+      "target": "tropoi.spatial.sigma_native._device_coefficients"
+    },
+    {
+      "kind": "call",
+      "source": "tropoi.spatial.sigma_native.grid_operators",
+      "target": "tropoi.spatial.sigma_native._is_cupy"
+    },
+    {
+      "kind": "call",
+      "source": "tropoi.spatial.sigma_native.grid_operators",
+      "target": "tropoi.spatial.sigma_native._launch"
+    },
+    {
+      "kind": "call",
+      "source": "tropoi.spatial.sigma_native.grid_operators",
+      "target": "tropoi.spatial.sigma_native._module"
+    },
+    {
+      "kind": "call",
+      "source": "tropoi.spatial.sigma_native.grid_operators",
+      "target": "tropoi.spatial.sigma_native._p"
+    },
+    {
+      "kind": "call",
+      "source": "tropoi.spatial.sigma_native.grid_operators",
+      "target": "tropoi.spatial.sigma_native.coefficients"
+    },
+    {
+      "kind": "call",
+      "source": "tropoi.spatial.sigma_native.grid_operators",
+      "target": "tropoi.spatial.sigma_native.host_library"
+    },
+    {
+      "kind": "call",
+      "source": "tropoi.spatial.sigma_native.hydrostatic_geopotential",
+      "target": "tropoi.spatial.sigma_native._check"
+    },
+    {
+      "kind": "call",
+      "source": "tropoi.spatial.sigma_native.hydrostatic_geopotential",
+      "target": "tropoi.spatial.sigma_native._device_coefficients"
+    },
+    {
+      "kind": "call",
+      "source": "tropoi.spatial.sigma_native.hydrostatic_geopotential",
+      "target": "tropoi.spatial.sigma_native._is_cupy"
+    },
+    {
+      "kind": "call",
+      "source": "tropoi.spatial.sigma_native.hydrostatic_geopotential",
+      "target": "tropoi.spatial.sigma_native._launch"
+    },
+    {
+      "kind": "call",
+      "source": "tropoi.spatial.sigma_native.hydrostatic_geopotential",
+      "target": "tropoi.spatial.sigma_native._module"
+    },
+    {
+      "kind": "call",
+      "source": "tropoi.spatial.sigma_native.hydrostatic_geopotential",
+      "target": "tropoi.spatial.sigma_native._p"
+    },
+    {
+      "kind": "call",
+      "source": "tropoi.spatial.sigma_native.hydrostatic_geopotential",
+      "target": "tropoi.spatial.sigma_native.coefficients"
+    },
+    {
+      "kind": "call",
+      "source": "tropoi.spatial.sigma_native.hydrostatic_geopotential",
+      "target": "tropoi.spatial.sigma_native.host_library"
+    },
+    {
       "kind": "instantiate",
       "source": "tropoi.spatial.specification.DiscretizationSpec.__post_init__",
       "target": "tropoi.spatial.specification.SpecificationError"
@@ -13873,27 +13993,12 @@
     {
       "kind": "call",
       "source": "tropoi.temporal.tendencies.primitive_equations.PrimitiveEquationsModel._tendency_batched",
-      "target": "tropoi.spatial.sigma_coordinate.column_mass_tendency"
+      "target": "tropoi.spatial.sigma_native.grid_operators"
     },
     {
       "kind": "call",
       "source": "tropoi.temporal.tendencies.primitive_equations.PrimitiveEquationsModel._tendency_batched",
-      "target": "tropoi.spatial.sigma_coordinate.hydrostatic_geopotential"
-    },
-    {
-      "kind": "call",
-      "source": "tropoi.temporal.tendencies.primitive_equations.PrimitiveEquationsModel._tendency_batched",
-      "target": "tropoi.spatial.sigma_coordinate.interface_sigma_dot"
-    },
-    {
-      "kind": "call",
-      "source": "tropoi.temporal.tendencies.primitive_equations.PrimitiveEquationsModel._tendency_batched",
-      "target": "tropoi.spatial.sigma_coordinate.omega_over_p"
-    },
-    {
-      "kind": "call",
-      "source": "tropoi.temporal.tendencies.primitive_equations.PrimitiveEquationsModel._tendency_batched",
-      "target": "tropoi.spatial.sigma_coordinate.vertical_advection"
+      "target": "tropoi.spatial.sigma_native.hydrostatic_geopotential"
     },
     {
       "kind": "self",
@@ -14734,6 +14839,20 @@
       "kind": "function",
       "module": "tropoi.numerics.native.library",
       "qualname": "host_library",
+      "type": "function"
+    },
+    {
+      "id": "tropoi.numerics.native.library.level_inclusive_scan",
+      "kind": "function",
+      "module": "tropoi.numerics.native.library",
+      "qualname": "level_inclusive_scan",
+      "type": "function"
+    },
+    {
+      "id": "tropoi.numerics.native.library.level_sum",
+      "kind": "function",
+      "module": "tropoi.numerics.native.library",
+      "qualname": "level_sum",
       "type": "function"
     },
     {
@@ -27621,6 +27740,76 @@
       "kind": "function",
       "module": "tropoi.spatial.sigma_coordinate",
       "qualname": "vertical_sbp",
+      "type": "function"
+    },
+    {
+      "id": "tropoi.spatial.sigma_native._check",
+      "kind": "function",
+      "module": "tropoi.spatial.sigma_native",
+      "qualname": "_check",
+      "type": "function"
+    },
+    {
+      "id": "tropoi.spatial.sigma_native._device_coefficients",
+      "kind": "function",
+      "module": "tropoi.spatial.sigma_native",
+      "qualname": "_device_coefficients",
+      "type": "function"
+    },
+    {
+      "id": "tropoi.spatial.sigma_native._is_cupy",
+      "kind": "function",
+      "module": "tropoi.spatial.sigma_native",
+      "qualname": "_is_cupy",
+      "type": "function"
+    },
+    {
+      "id": "tropoi.spatial.sigma_native._launch",
+      "kind": "function",
+      "module": "tropoi.spatial.sigma_native",
+      "qualname": "_launch",
+      "type": "function"
+    },
+    {
+      "id": "tropoi.spatial.sigma_native._module",
+      "kind": "function",
+      "module": "tropoi.spatial.sigma_native",
+      "qualname": "_module",
+      "type": "function"
+    },
+    {
+      "id": "tropoi.spatial.sigma_native._p",
+      "kind": "function",
+      "module": "tropoi.spatial.sigma_native",
+      "qualname": "_p",
+      "type": "function"
+    },
+    {
+      "id": "tropoi.spatial.sigma_native.coefficients",
+      "kind": "function",
+      "module": "tropoi.spatial.sigma_native",
+      "qualname": "coefficients",
+      "type": "function"
+    },
+    {
+      "id": "tropoi.spatial.sigma_native.grid_operators",
+      "kind": "function",
+      "module": "tropoi.spatial.sigma_native",
+      "qualname": "grid_operators",
+      "type": "function"
+    },
+    {
+      "id": "tropoi.spatial.sigma_native.host_library",
+      "kind": "function",
+      "module": "tropoi.spatial.sigma_native",
+      "qualname": "host_library",
+      "type": "function"
+    },
+    {
+      "id": "tropoi.spatial.sigma_native.hydrostatic_geopotential",
+      "kind": "function",
+      "module": "tropoi.spatial.sigma_native",
+      "qualname": "hydrostatic_geopotential",
       "type": "function"
     },
     {

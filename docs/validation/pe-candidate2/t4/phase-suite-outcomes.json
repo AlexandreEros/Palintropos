@@ -1,0 +1,34 @@
+{
+ "phase": "suite",
+ "ok": true,
+ "outcomes": [
+  {
+   "tree": "main",
+   "cmd": "python -m pytest -q -m 'not slow' -p no:cacheprovider -rfE",
+   "log": "suite-main.log",
+   "rc": 1,
+   "ok": true,
+   "expected": "pytest: tests ran and some failed",
+   "artifact_verified": true
+  },
+  {
+   "tree": "cand",
+   "cmd": "python -m pytest -q -m 'not slow' -p no:cacheprovider -rfE",
+   "log": "suite-cand.log",
+   "rc": 1,
+   "ok": true,
+   "expected": "pytest: tests ran and some failed",
+   "artifact_verified": true
+  },
+  {
+   "comparison": "identical failing node IDs (main, cand)",
+   "ok": true,
+   "detail": {
+    "main": 14,
+    "cand": 14,
+    "only_main": [],
+    "only_cand": []
+   }
+  }
+ ]
+}

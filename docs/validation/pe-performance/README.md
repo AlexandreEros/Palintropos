@@ -310,12 +310,12 @@ implementation is added here. Its own merge was not decided.
 Stage H remains deferred indefinitely and is not a prerequisite for this
 work.
 
-**Outstanding implementation work (not yet done):**
+**Implementation status:**
 
 | Item | State |
 | --- | --- |
-| Candidate 1: batch `_stack_derivs` over levels; bitwise tests; trajectories; T4 before/after | implemented on draft PR #98 (`feature/batched-spectral-derivatives`); awaiting owner review, not merged. Measured on the T4: trajectories bitwise against `main`; bare step HS T42 39.4/38.4 → 26.9 ms, Earth T21 68.2/68.5 → 40.3 ms, THAI 286.3/289.6 → 245.4/237.7 ms; production loop noisier (evidence and ranges in that PR) |
-| Candidate 2: `pt/numerics/level_sums.h`, `pt/spatial/sigma_column.h`, NVRTC driver, CPU library, integration, every equivalence requirement above, T4 before/after | not started |
+| Candidate 1: batch `_stack_derivs` over levels; bitwise tests; trajectories; T4 before/after | **merged** (#98, merge commit `89f9242`). Measured on the T4: trajectories bitwise against the previous `main`; bare step HS T42 39.4/38.4 → 26.9 ms, Earth T21 68.2/68.5 → 40.3 ms, THAI 286.3/289.6 → 245.4/237.7 ms; production loop noisier (`../pe-candidate1/README.md`) |
+| Candidate 2: `pt/numerics/level_sums.h`, `pt/spatial/sigma_column.h`, NVRTC driver, CPU library, integration, every equivalence requirement above, T4 before/after | implemented on draft PR #100 (`feature/native-sigma-column`), on `main` with candidate 1; **awaiting owner review of the T4 evidence, not merged**. T4 gates passed: shadow bitwise on HS T42, Earth T21, THAI T21; trajectories bitwise against `main`; suites with identical failing IDs. Bare step against `main` with candidate 1: HS 27.7 → 13.7 ms, Earth 48.5 → 24.6 ms, THAI 249.7 → 219.0 ms (`../pe-candidate2/README.md`) |
 
 ## Files
 
