@@ -157,6 +157,12 @@ label { font-size: .78rem; line-height: 1.45 }
 .display-controls fieldset { margin-top: .65rem; min-width: 0 }
 .display-controls fieldset legend { font-size: .8rem }
 .display-controls select { width: 100%; min-width: 0; font-size: .78rem }
+.scientific-range > label { display: block; margin-top: .5rem }
+.scientific-range input { min-width: 0; width: 100% }
+.scientific-range .hint { margin-top: .5rem; overflow-wrap: anywhere }
+.coord-editor fieldset { min-width: 0 }
+.coord-editor output { font-size: .74rem; overflow-wrap: anywhere }
+.masthead > span { text-transform: none }
 .scientific-details { margin-top: 1rem; padding-top: .7rem }
 .scientific-details summary { font-size: .75rem; color: #607874 }
 .scientific-details .record { margin-top: .65rem }

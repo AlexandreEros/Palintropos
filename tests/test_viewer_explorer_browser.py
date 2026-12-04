@@ -21,7 +21,8 @@ STEM = "runs/dev-thai-ben2-ck-heated-T21L40-f44c039-layer-linear-dt600-"
 A, B30, BEXT = (ROOT / (STEM + s) for s in ("30d", "spongeB-120d", "spongeB-120d-from-d030"))
 EXPLORED = ('document.querySelector(\'[data-e="png"]\')?.disabled === false && '
             'document.querySelector(\'[data-e="status"]\')?.textContent === ""')
-READY = 'document.querySelector(\'[data-id="png"]\')?.disabled === false && ' + EXPLORED
+READY = ('(document.querySelector(\'[data-id="png"]\')?.disabled === false || '
+         'document.querySelector(".scene-panel")?.dataset.state === "disabled") && ') + EXPLORED
 LOADED = "JSON.parse(viewer.explorer.loaded || 'null')"
 
 
@@ -113,10 +114,10 @@ def test_cold_event_column_section_and_level_link(browser):
             assert page.eval("document.querySelector('[data-id=time-label]').textContent").startswith("Day 85 ")
             row = page.eval("document.querySelector('[data-e=table]').tBodies[0].rows[1].innerText").split("\t")
             assert row[0] == "2" and abs(float(row[5]) - 123.28) < 0.01 and 5 < float(row[2]) < 5.3
-            # Clicking the level in the column makes it the fixed surface: the globe draws it.
+            # Clicking a level keeps its fixed-surface setting; a profile has no spherical field.
             page.eval("document.querySelector('[data-e=table]').tBodies[0].rows[1].click()")
-            until(page, "document.querySelector('[data-id=level]').value === '1' && " + READY)
-            assert page.eval("viewer.panels[0].view.range[0]") > 122.0
+            until(page, "viewer.explorer.vfixed.level === 1 && " + READY)
+            assert page.eval("viewer.panels[0].frame === null && viewer.panels[0].controls.surface.hidden")
             for preset in ("meridional_section", "zonal_section", "zonal_mean"):
                 explore(page, "preset", preset)
                 until(page, f"{LOADED}?.latitude && " + EXPLORED)
@@ -230,14 +231,14 @@ def test_section_fixed_colour_range_persists_by_quantity_and_exports(browser):
             explore(page, "range-mode", "fixed")
             state = section_state(page)
             assert state["inputs"] and [float(state["min"]), float(state["max"])] == [
-                float(f"{auto[0]:.6g}"), float(f"{auto[1]:.6g}")]
+                float(f"{auto[0]:.5g}"), float(f"{auto[1]:.5g}")]
             explore(page, "range-min", 150)
             explore(page, "range-max", 300)
             state = section_state(page)
             assert state["drawn"] == [150, 300] and state["spec"] == [150, 300]
             notes = page.eval("document.querySelector('[data-e=notes]').innerText")
-            assert "Fixed colour range 150 to 300" in notes
-            # The map keeps its own automatic range.
+            assert "Fixed color range 150 to 300" in notes
+            # A section deliberately has no spherical field or independent globe range.
             assert page.eval("document.querySelector('[data-id=range-mode]').value") == "auto"
             assert page.eval("document.querySelector('[data-id=range-wrap]').hidden")
             assert page.eval("viewer.panels[0].view.range") == map_range
@@ -267,7 +268,7 @@ def test_section_fixed_colour_range_persists_by_quantity_and_exports(browser):
             until(page, f"{LOADED}?.quantity === 'mass_streamfunction' && " + EXPLORED)
             assert section_state(page)["spec"] is None
             # ψ has no longitude × latitude field: the globe says so instead of drawing something else.
-            assert "has no longitude × latitude field" in page.eval("viewer.panels[0].controls.status.textContent")
+            assert "Globe unavailable for this view" in page.eval("viewer.panels[0].controls.status.textContent")
             explore(page, "quantity", "temperature")
             until(page, f"{LOADED}?.quantity === 'temperature' && " + READY)
             explore(page, "preset", "profile")
@@ -279,11 +280,8 @@ def test_section_fixed_colour_range_persists_by_quantity_and_exports(browser):
             explore(page, "range-max", 100)
             assert section_state(page)["spec"] is None
             assert not page.eval("document.querySelector('[data-e=range-max]').checkValidity()")
-            # A fixed map range leaves the section unchanged.
-            set_control(page, "range-mode", "fixed")
-            set_control(page, "range-min", 200)
-            set_control(page, "range-max", 210)
-            until(page, "viewer.panels[0].view.range[0] === 200")
+            # A disabled globe cannot be used to display another field alongside the section.
+            assert page.eval("viewer.panels[0].frame === null && viewer.panels[0].controls.png.disabled")
             assert section_state(page)["spec"] is None
             # PNG export uses the section range: [0, 1] K puts every cell at the top colour.
             explore(page, "range-min", 0)
@@ -358,7 +356,7 @@ def test_flat_gravity_free_and_geodesic_capsules_open(browser, tmp_path):
     server, thread = serve([flat, geodesic])
     try:
         with OfflinePage(browser, width=1400, height=1800, loopback_port=server.server_port) as page:
-            page.call("Page.navigate", url=server.url + "?time=8")
+            page.call("Page.navigate", url=server.url + "?time=8&preset=map")
             until(page, 'document.querySelector(\'[data-id="png"]\')?.disabled === false')
             assert page.eval("document.querySelector('[data-id=field]').value") == "temperature"
             # Without gravity there is no native-level column evaluator: the explorer is offered,

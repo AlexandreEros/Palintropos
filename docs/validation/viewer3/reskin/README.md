@@ -1,5 +1,23 @@
 # Viewer aesthetic reskin — 2026-12-04
 
+## Refinement from browser comments
+
+The masthead now says **Palintropos Viewer v0.3.1**. This labels the Viewer UI; it does not change the package version or create a release/tag. The Held–Suarez archive's `palintropos.held_suarez.config/1` identity is exposed by its reader as `physics.scenario = held_suarez`; the heading formats that as Held–Suarez, retaining the run identifier in the metadata line.
+
+“View selection” replaces the ambiguous label, and only X/Y roles receive badges. Fixed values remain explicit; reductions state their statistic in the card caption. The default plotted σ scale is linear, with logarithmic scaling still available where all coordinates are positive.
+
+The Colors disclosure offers variable-default, purple–yellow, blue–red, grayscale and blue–green palettes, stored per quantity. Units use a suitable SI prefix on a positive-power numerator unit. Inverse-only units retain their scientific meaning using an explicit power-of-ten multiplier: vorticity is not relabeled as frequency in Hz. Plot axes, selected quantity labels, scalar/hover readouts and exported legends use the display conversion; raw data and requests remain in base units. Data tables and companion-field readouts retain their explicitly labeled base units.
+
+Manual ranges expose one integer exponent and two signed mantissas, initially displayed to five significant digits. The default exponent is the floor of the mean of the endpoints' base-10 absolute-value logarithms. Zero endpoints are excluded from that calculation; an all-zero range uses exponent zero. Manual limits remain stored as base-unit values. This handles signed ranges without requiring a positive geometric mean.
+
+The **primary globe** now projects the analytical result itself, including time means/extrema and swapped longitude/latitude axes. It shares the plot's palette and range. Existing evaluators provide the selected height geometry; when no compatible geometry exists it explicitly uses a reference sphere. Profiles, sections, scalar results and non-geographic quantities disable the globe and export rather than substituting another field. Temporal controls reside in the Time card, where they operate the same selection. Comparison B remains an explicitly independent comparison selection.
+
+Vertical exaggeration is a slider with an atmospheric default of 100× (150× for shallow-water surfaces). Its upper bound is capped when necessary to preserve positive radii over negative terrain.
+
+The browser tests now assert the stricter globe contract rather than the former instantaneous fallback. New checks compare the globe's samples with the flat plot's reduced and transposed arrays, test palette/unit agreement and signed scientific ranges, and verify the linear σ default.
+
+![Scientific range controls on saved Held–Suarez vorticity](color-controls.png)
+
 ## Design and scope
 
 Implements the teal/ivory reskin direction agreed in the design discussion. The supplied V2 concept is art direction, not application code. Selection cards describe coordinate operations rather than cursor positions: axis domains, fixed values, reduction domains and saved-time intervals.
@@ -13,6 +31,8 @@ Local-solar-time and geodetic representations, and star-relative/inertial camera
 On-screen provenance is accessible under “Quantity & scientific details.” Scientific interpretation and masking notes remain visible. PNG exports retain their full original provenance headers.
 
 ## Verification
+
+After the browser-comment refinements, the complete suite below completed with **23 passed, 1 deselected**. The same generated-airless fixture remains excluded for the native-library limitation described below.
 
 Browser suite (Chrome through the repository's network-isolated CDP harness):
 
