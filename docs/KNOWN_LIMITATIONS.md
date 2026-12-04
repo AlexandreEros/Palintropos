@@ -1,6 +1,6 @@
 # Current scope and limitations
 
-Palintropos's v0.3.0 baseline comprises GPU BVE, single-layer SWE and a dry
+Palintropos's v0.4.0 baseline comprises GPU BVE, single-layer SWE and a dry
 hydrostatic PE core, including completed Held–Suarez validation. The
 [validation overview](VALIDATION.md) identifies tested configurations and
 accepted results. It does not establish a general planetary climate model.
