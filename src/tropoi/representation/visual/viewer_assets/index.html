@@ -3,12 +3,12 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width,initial-scale=1">
-  <title>Palintropos · Archive viewer</title>
+  <title>Palintropos Viewer v0.3.1</title>
   <link rel="stylesheet" href="style.css">
   <script type="module" src="app.js"></script>
 </head>
 <body>
-  <header class="masthead"><strong>Palintropos</strong><span>Archive viewer</span></header>
+  <header class="masthead"><strong>Palintropos Viewer</strong><span>v0.3.1</span></header>
   <main>
     <div class="run-heading">
       <div><h1 id="run-title">Opening archive…</h1><p id="run-facts"></p></div>
@@ -16,23 +16,32 @@
     </div>
     <p id="notice" role="status" hidden></p>
     <section id="explorer" class="panel" hidden>
-      <div class="panel-heading"><h2>Explorer</h2><span class="subtitle">The analytical workspace: one selection,
-        four coordinates. The globe below draws the same quantity, saved time and surface.</span>
-        <button data-e="png" disabled>Save PNG</button></div>
       <div class="panel-layout">
-        <div class="controls">
-          <label>Quantity<input data-e="quantity-search" type="search" placeholder="Search name, symbol, unit or group"
-            aria-label="Search quantities"><select data-e="quantity" aria-label="Quantity"></select></label>
-          <div class="record"><span data-e="classification"></span><p data-e="definition"></p>
-            <p data-e="dependencies" class="dependencies"></p></div>
+        <div class="controls selection-controls">
+          <div><div class="eyebrow">View selection</div><h2>Four coordinates</h2><p class="hint">One view · independent roles</p></div>
           <label>Preset<select data-e="preset"></select></label>
           <fieldset data-e="coords" class="coords"></fieldset>
-          <p class="hint">Give each coordinate a role. Two plotting axes give a field, one a line, none a single value.
+          <details class="selection-help"><summary>How selections work</summary><p class="hint">Give each coordinate a role. Two plotting axes give a field, one a line, none a single value.
             A preset only fills in the roles. Roles a coordinate does not accept are disabled, with the reason.
             Changing the quantity keeps the roles, values, statistics and interval.
-            Click a field, the globe or a plot to move the linked cursor.</p>
-          <p data-e="product" class="product"></p>
+            Click a field, the globe or a plot to move the linked cursor.</p></details>
           <label data-e="snap-wrap" class="check"><input data-e="snap" type="checkbox" checked> Snap to native grid node</label>
+          <label class="check" hidden><input data-e="link-level" type="checkbox" checked> Select a clicked level</label>
+        </div>
+        <div class="visual analytical-view">
+          <div class="eyebrow">Analytical field</div>
+          <div class="quantity-heading">
+            <select data-e="quantity" aria-label="Quantity"></select>
+            <input data-e="quantity-search" type="search" placeholder="Search quantities…" aria-label="Search quantities">
+            <button data-e="png" disabled>Save PNG</button>
+          </div>
+          <p data-e="product" class="product"></p>
+          <p data-e="status" class="status" role="status"></p>
+          <div data-e="incompatible" class="incompatible-box" role="alert" hidden></div>
+          <div class="plot-frame"><canvas data-e="plot" class="structure-plot" aria-label="Explorer plot. Hover for values; click to move the cursor or select a level."></canvas></div>
+          <div data-e="readout" class="surface-readout" aria-live="polite"></div>
+          <div class="display-controls">
+          <details><summary>Wind</summary>
           <fieldset data-e="wind-fieldset"><legend>Horizontal wind</legend>
             <label>Lines<select data-e="wind-lines">
               <option value="none">None</option>
@@ -50,35 +59,48 @@
               <label>Arrow length<select data-e="wind-length"><option value="speed">∝ speed</option>
                 <option value="unit">Equal (direction)</option></select></label>
             </div>
-            <label class="check"><input data-e="wind-colour" type="checkbox"> Colour arrows by speed</label>
+            <label class="check"><input data-e="wind-colour" type="checkbox"> Color arrows by speed</label>
             <p data-e="wind-reason" class="hint" hidden></p>
             <p class="hint">ψ contours are drawn at a uniform interval, so their spacing Δn ≈ Δψ/|v_rot|: closer lines
               mean faster rotational flow. Streamlines follow the full wind. Display settings send no request.</p>
           </fieldset>
-          <fieldset data-e="contours-fieldset" hidden><legend>Streamfunction contours</legend>
+          </details>
+          <details><summary>ψ contours</summary><fieldset data-e="contours-fieldset" hidden><legend>Streamfunction contours</legend>
             <label class="check"><input data-e="contours-enabled" type="checkbox"> Show contours with direction arrows</label>
             <label>ψ interval (<span data-e="contours-units"></span>)<input data-e="contours-interval" type="number" min="0" step="any" placeholder="automatic"></label>
             <label>Line density<input data-e="contours-density" type="range" min="0.5" max="3" step="0.25" value="1"></label>
           </fieldset>
-          <fieldset data-e="range-fieldset"><legend>Colours</legend>
-            <label>Colour range<select data-e="range-mode">
+          </details>
+          <details><summary>Colors</summary>
+            <label>Color map<select data-e="colormap"><option value="auto">Variable default</option>
+              <option value="sequential">Purple–yellow</option><option value="diverging">Blue–red</option>
+              <option value="gray">Grayscale</option><option value="ocean">Blue–green</option></select></label>
+            <label>Units<select data-e="unit-mode"><option value="auto">Automatic SI prefix</option><option value="base">Base units</option></select></label>
+            <p data-e="unit-label" class="hint"></p>
+            <fieldset data-e="range-fieldset"><legend>Range</legend>
+            <label>Color range<select data-e="range-mode">
               <option value="auto">Automatic (all plotted values)</option>
               <option value="fixed">Fixed minimum and maximum</option></select></label>
-            <div data-e="range-wrap" class="pair" hidden>
-              <label>Minimum<input data-e="range-min" type="number" step="any"></label>
-              <label>Maximum<input data-e="range-max" type="number" step="any"></label>
+            <div data-e="range-wrap" class="scientific-range" hidden>
+              <label>Order of magnitude (10ⁿ)<input data-e="range-exponent" type="number" step="1" min="-300" max="300" aria-label="Range order of magnitude"></label>
+              <div class="pair"><label>Minimum mantissa<input data-e="range-low" type="number" step="any"></label>
+              <label>Maximum mantissa<input data-e="range-high" type="number" step="any"></label></div>
+              <input data-e="range-min" type="number" step="any" hidden aria-label="Minimum in base units">
+              <input data-e="range-max" type="number" step="any" hidden aria-label="Maximum in base units">
+              <p data-e="range-description" class="hint"></p>
             </div>
-            <p class="hint">Kept for each quantity across saved times. Independent of the map.</p>
+            <p class="hint">Kept for each quantity across saved times. Shared with its globe.</p>
           </fieldset>
-          <label class="check"><input data-e="link-level" type="checkbox" checked> A clicked level becomes the globe's surface</label>
-        </div>
-        <div class="visual">
-          <p data-e="status" class="status" role="status"></p>
-          <div data-e="incompatible" class="incompatible-box" role="alert" hidden></div>
-          <canvas data-e="plot" class="structure-plot" aria-label="Explorer plot. Hover for values; click to move the cursor or select a level."></canvas>
-          <div data-e="readout" class="surface-readout" aria-live="polite"></div>
+          </details>
+          </div>
+          <details class="scientific-details"><summary>Quantity &amp; scientific details</summary>
+          <div class="record"><span data-e="classification"></span><p data-e="definition"></p>
+            <p data-e="dependencies" class="dependencies"></p><p data-e="provenance"></p></div>
+          </details>
           <div data-e="notes" class="notes"></div>
+          <div class="table-scroll">
           <table data-e="table" class="levels" hidden><thead><tr></tr></thead><tbody></tbody></table>
+          </div>
         </div>
       </div>
     </section>
@@ -87,14 +109,14 @@
       <div id="links" class="toggles" hidden>
         <label><input id="link-time" type="checkbox" checked> Link saved time</label>
         <label id="link-level-label"><input id="link-level" type="checkbox"> Link level</label>
-        <label><input id="link-color" type="checkbox" checked> Share compatible colour scales</label>
+        <label><input id="link-color" type="checkbox" checked> Share compatible color scales</label>
       </div>
     </div>
     <div id="views"></div>
   </main>
   <template id="panel">
-    <section class="panel">
-      <div class="panel-heading"><h2></h2><button data-id="png" disabled>Save PNG</button></div>
+    <section class="panel scene-panel">
+      <div class="panel-heading"><div><div class="eyebrow">Spatial scene</div><h2></h2></div><button data-id="png" disabled>Save PNG</button></div>
       <p data-id="link" class="link-note" hidden></p>
       <div class="panel-layout">
         <div class="controls">
@@ -122,14 +144,18 @@
             <label data-id="value-wrap"><span data-id="value-label"></span>
               <input data-id="value" type="number" step="any" required></label>
           </fieldset>
-          <details open><summary>Display</summary>
+          <details><summary>Camera reference</summary>
+            <label>Orientation<select aria-label="Camera reference"><option>Body-fixed</option>
+              <option disabled>Star-relative · not yet available</option><option disabled>Inertial · not yet available</option></select></label>
+          </details>
+          <details><summary>Display</summary>
             <label data-id="wind-wrap" class="check"><input data-id="winds" type="checkbox"> Wind streamlines</label>
             <label data-id="light-wrap">Illumination<select data-id="light">
               <option value="neutral">Neutral display</option>
               <option value="star">Geometric day and night</option></select></label>
-            <label data-id="exaggeration-wrap">Vertical exaggeration
-              <input data-id="exaggeration" type="number" min="0" max="10000" step="any" value="1"></label>
-            <label>Colour range<select data-id="range-mode">
+            <label data-id="exaggeration-wrap">Vertical exaggeration <output data-id="exaggeration-label"></output>
+              <input data-id="exaggeration" type="range" min="0" max="1000" step="1" value="50"></label>
+            <label>Color range<select data-id="range-mode">
               <option value="auto">Automatic (all valid samples)</option>
               <option value="fixed">Fixed minimum and maximum</option></select></label>
             <div data-id="range-wrap" class="pair" hidden>
