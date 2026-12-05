@@ -6937,11 +6937,11 @@ svg text{font:11px system-ui,sans-serif;fill:var(--text)}svg .nb rect{fill:#1826
 [
 969,
 15,
-"_error(f'unknown field {field_name!r} for solver {sim.solver!r}; this run stores: {', '.join(state)}')",
+"_error(f\"unknown field {field_name!r} for solver {sim.solver!r}; this run stores: {', '.join(state)}\")",
 [
 [
 "message",
-"f'unknown field {field_name!r} for solver {sim.solver!r}; this run stores: {', '.join(state)}'"
+"f\"unknown field {field_name!r} for solver {sim.solver!r}; this run stores: {', '.join(state)}\""
 ]
 ]
 ]
@@ -12646,7 +12646,7 @@ svg text{font:11px system-ui,sans-serif;fill:var(--text)}svg .nb rect{fill:#1826
 [
 77,
 14,
-"KTableError(f'{path}: content hash {found} is not the configured {spec['sha256']}; the table was rebuilt from different inputs')",
+"KTableError(f\"{path}: content hash {found} is not the configured {spec['sha256']}; the table was rebuilt from different inputs\")",
 []
 ]
 ],
@@ -14992,13 +14992,13 @@ svg text{font:11px system-ui,sans-serif;fill:var(--text)}svg .nb rect{fill:#1826
 [
 153,
 14,
-"CapsuleLayoutError(f'{path.name} must have shape (time, {', '.join((str(d) for d in expected))}) for solver {schema.solver!r}, got {array.shape}')",
+"CapsuleLayoutError(f\"{path.name} must have shape (time, {', '.join((str(d) for d in expected))}) for solver {schema.solver!r}, got {array.shape}\")",
 []
 ],
 [
 157,
 14,
-"CapsuleLayoutError(f'{path.name} frames have shape {tuple(array.shape[1:])} but the {('manifest' if not schema.inferred else 'inferred')} schema expects {expected} (l_max={schema.l_max}' + (f', nlev={schema.nlev}' if schema.nlev is not Non…",
+"CapsuleLayoutError(f\"{path.name} frames have shape {tuple(array.shape[1:])} but the {('manifest' if not schema.inferred else 'inferred')} schema expects {expected} (l_max={schema.l_max}\" + (f', nlev={schema.nlev}' if schema.nlev is not Non…",
 []
 ],
 [
@@ -15306,7 +15306,7 @@ svg text{font:11px system-ui,sans-serif;fill:var(--text)}svg .nb rect{fill:#1826
 [
 139,
 18,
-"SchemaError(f'unexpected Held–Suarez grid {cfg['grid']!r}')",
+"SchemaError(f\"unexpected Held–Suarez grid {cfg['grid']!r}\")",
 []
 ]
 ],
@@ -15907,13 +15907,13 @@ svg text{font:11px system-ui,sans-serif;fill:var(--text)}svg .nb rect{fill:#1826
 [
 586,
 14,
-"InitialStateError(f'{label} coefficients must be little-endian complex128, got {getattr(array, 'dtype', type(array).__name__)}')",
+"InitialStateError(f\"{label} coefficients must be little-endian complex128, got {getattr(array, 'dtype', type(array).__name__)}\")",
 []
 ],
 [
 590,
 14,
-"InitialStateError(f'{label} coefficients have shape {list(array.shape)}, the document records {block['shape']}')",
+"InitialStateError(f\"{label} coefficients have shape {list(array.shape)}, the document records {block['shape']}\")",
 []
 ],
 [
@@ -15989,13 +15989,13 @@ svg text{font:11px system-ui,sans-serif;fill:var(--text)}svg .nb rect{fill:#1826
 [
 639,
 14,
-"InitialStateError(f'{meta} declares format {document.get('format')!r}, expected {INITIAL_STATE_FORMAT!r}')",
+"InitialStateError(f\"{meta} declares format {document.get('format')!r}, expected {INITIAL_STATE_FORMAT!r}\")",
 []
 ],
 [
 643,
 14,
-"InitialStateError(f'{meta} has format version {document.get('version')!r}; this reader supports version {INITIAL_STATE_FORMAT_VERSION}')",
+"InitialStateError(f\"{meta} has format version {document.get('version')!r}; this reader supports version {INITIAL_STATE_FORMAT_VERSION}\")",
 []
 ],
 [
@@ -16393,7 +16393,7 @@ svg text{font:11px system-ui,sans-serif;fill:var(--text)}svg .nb rect{fill:#1826
 [
 135,
 22,
-"PEContextError(f'this run records gravity = {self.gravity:g} m s^-2 ({self.provenance.get('gravity', 'saved')}); a different value ({gravity:g}) would contradict its geopotential')",
+"PEContextError(f\"this run records gravity = {self.gravity:g} m s^-2 ({self.provenance.get('gravity', 'saved')}); a different value ({gravity:g}) would contradict its geopotential\")",
 []
 ]
 ],
@@ -16727,13 +16727,13 @@ svg text{font:11px system-ui,sans-serif;fill:var(--text)}svg .nb rect{fill:#1826
 [
 216,
 14,
-"PreparedTerrainError(f'{meta} declares format {document.get('format')!r}, expected {PREPARED_TERRAIN_FORMAT!r}')",
+"PreparedTerrainError(f\"{meta} declares format {document.get('format')!r}, expected {PREPARED_TERRAIN_FORMAT!r}\")",
 []
 ],
 [
 220,
 14,
-"PreparedTerrainError(f'{meta} has format version {document.get('version')!r}; this reader implements {PREPARED_TERRAIN_FORMAT_VERSION}')",
+"PreparedTerrainError(f\"{meta} has format version {document.get('version')!r}; this reader implements {PREPARED_TERRAIN_FORMAT_VERSION}\")",
 []
 ],
 [
@@ -16751,7 +16751,7 @@ svg text{font:11px system-ui,sans-serif;fill:var(--text)}svg .nb rect{fill:#1826
 [
 247,
 14,
-"PreparedTerrainError(f'{meta}: the recorded digest {document.get('digest')!r} does not match the content ({terrain.digest})')",
+"PreparedTerrainError(f\"{meta}: the recorded digest {document.get('digest')!r} does not match the content ({terrain.digest})\")",
 []
 ]
 ],
@@ -17102,7 +17102,7 @@ svg text{font:11px system-ui,sans-serif;fill:var(--text)}svg .nb rect{fill:#1826
 [
 221,
 22,
-"SchemaError(f'field {name!r} must map to rows {rows} ({('levelled' if levels else 'level-free')}) for solver {self.solver!r}, but the schema declares rows {declared[name][0]} ({('levelled' if declared[name][1] else 'level-free')})')",
+"SchemaError(f\"field {name!r} must map to rows {rows} ({('levelled' if levels else 'level-free')}) for solver {self.solver!r}, but the schema declares rows {declared[name][0]} ({('levelled' if declared[name][1] else 'level-free')})\")",
 []
 ]
 ],
@@ -17217,7 +17217,7 @@ svg text{font:11px system-ui,sans-serif;fill:var(--text)}svg .nb rect{fill:#1826
 [
 318,
 18,
-"SchemaError(f'state_schema support declares product_truncation_cut={support['product_truncation_cut']} but l_max={l_max} implies {expected_cut}')",
+"SchemaError(f\"state_schema support declares product_truncation_cut={support['product_truncation_cut']} but l_max={l_max} implies {expected_cut}\")",
 []
 ]
 ],
@@ -18043,13 +18043,13 @@ svg text{font:11px system-ui,sans-serif;fill:var(--text)}svg .nb rect{fill:#1826
 [
 313,
 18,
-"RunProvenanceError(f'cannot publish latest pointer: run {self.run_id} has manifest status {manifest.get('status')!r}, expected {RUN_STATUS_COMPLETED!r}')",
+"RunProvenanceError(f\"cannot publish latest pointer: run {self.run_id} has manifest status {manifest.get('status')!r}, expected {RUN_STATUS_COMPLETED!r}\")",
 []
 ],
 [
 318,
 18,
-"RunProvenanceError(f'cannot publish latest pointer: manifest run_id {manifest.get('run_id')!r} does not match {self.run_id!r}')",
+"RunProvenanceError(f\"cannot publish latest pointer: manifest run_id {manifest.get('run_id')!r} does not match {self.run_id!r}\")",
 []
 ]
 ],
@@ -24259,7 +24259,7 @@ svg text{font:11px system-ui,sans-serif;fill:var(--text)}svg .nb rect{fill:#1826
 [
 445,
 24,
-"ContourLayer(fields.scalar_field(contour.quantity, c_index, c_level), tuple(contour.levels), color=contour.color, line_width=contour.line_width, line_style=contour.line_style, label=f'{entry.long_name} at {', '.join((f'{v:g}' for v in cont…",
+"ContourLayer(fields.scalar_field(contour.quantity, c_index, c_level), tuple(contour.levels), color=contour.color, line_width=contour.line_width, line_style=contour.line_style, label=f\"{entry.long_name} at {', '.join((f'{v:g}' for v in cont…",
 []
 ]
 ],
@@ -25867,7 +25867,7 @@ svg text{font:11px system-ui,sans-serif;fill:var(--text)}svg .nb rect{fill:#1826
 [
 542,
 18,
-"QuantityUnavailableError(f'diagnostics/timeseries.csv has no column {column!r}; columns: {', '.join(table.dtype.names)}')",
+"QuantityUnavailableError(f\"diagnostics/timeseries.csv has no column {column!r}; columns: {', '.join(table.dtype.names)}\")",
 []
 ]
 ],
@@ -29661,7 +29661,7 @@ svg text{font:11px system-ui,sans-serif;fill:var(--text)}svg .nb rect{fill:#1826
 [
 167,
 14,
-"QuantityUnavailableError(f'{self.id!r} is not available for {solver.upper()} runs' + (f': {reason}' if reason else f'; it is defined for {', '.join(self.solvers)}'))",
+"QuantityUnavailableError(f'{self.id!r} is not available for {solver.upper()} runs' + (f': {reason}' if reason else f\"; it is defined for {', '.join(self.solvers)}\"))",
 []
 ]
 ],
@@ -29669,7 +29669,7 @@ svg text{font:11px system-ui,sans-serif;fill:var(--text)}svg .nb rect{fill:#1826
 [
 244,
 14,
-"QuantityUnavailableError(f'unknown quantity {identifier!r}; known quantities: {', '.join(sorted(QUANTITIES))}')",
+"QuantityUnavailableError(f\"unknown quantity {identifier!r}; known quantities: {', '.join(sorted(QUANTITIES))}\")",
 []
 ]
 ],
@@ -29869,7 +29869,7 @@ svg text{font:11px system-ui,sans-serif;fill:var(--text)}svg .nb rect{fill:#1826
 [
 185,
 14,
-"SelectionError(f'Streamlines are drawn of one saved wind or of the time-mean wind; a time {time['op']}imum has no wind')",
+"SelectionError(f\"Streamlines are drawn of one saved wind or of the time-mean wind; a time {time['op']}imum has no wind\")",
 []
 ]
 ],
@@ -30246,7 +30246,7 @@ svg text{font:11px system-ui,sans-serif;fill:var(--text)}svg .nb rect{fill:#1826
 [
 249,
 18,
-"SelectionError(f'Give the {c} coordinate one of the roles {', '.join(ROLES)}')",
+"SelectionError(f\"Give the {c} coordinate one of the roles {', '.join(ROLES)}\")",
 []
 ],
 [
@@ -43025,7 +43025,7 @@ svg text{font:11px system-ui,sans-serif;fill:var(--text)}svg .nb rect{fill:#1826
 [
 128,
 14,
-"CheckpointError(f'{path}: checkpoint schema {meta.get('schema')!r} is not {CHECKPOINT_SCHEMA!r}')",
+"CheckpointError(f\"{path}: checkpoint schema {meta.get('schema')!r} is not {CHECKPOINT_SCHEMA!r}\")",
 []
 ],
 [
@@ -43505,7 +43505,7 @@ svg text{font:11px system-ui,sans-serif;fill:var(--text)}svg .nb rect{fill:#1826
 [
 259,
 22,
-"RunError(f'{rd} holds experiment {stored.get('config', {}).get('experiment_id')!r} with config_sha256 {stored.get('config_sha256')}; this configuration hashes to {self.config_sha256}. Refusing to mix configurations.')",
+"RunError(f\"{rd} holds experiment {stored.get('config', {}).get('experiment_id')!r} with config_sha256 {stored.get('config_sha256')}; this configuration hashes to {self.config_sha256}. Refusing to mix configurations.\")",
 []
 ],
 [
@@ -43704,25 +43704,25 @@ svg text{font:11px system-ui,sans-serif;fill:var(--text)}svg .nb rect{fill:#1826
 [
 298,
 18,
-"RunError(f'{path}: checkpoint config_sha256 {meta.get('config_sha256')} != {self.config_sha256}')",
+"RunError(f\"{path}: checkpoint config_sha256 {meta.get('config_sha256')} != {self.config_sha256}\")",
 []
 ],
 [
 301,
 18,
-"RunError(f'{path}: checkpoint was written by commit {meta['code'].get('git_commit')}, this code is {self.code.get('git_commit')}; a production experiment may not change code mid-run (plan §2 B5). Start a new experiment instead.')",
+"RunError(f\"{path}: checkpoint was written by commit {meta['code'].get('git_commit')}, this code is {self.code.get('git_commit')}; a production experiment may not change code mid-run (plan §2 B5). Start a new experiment instead.\")",
 []
 ],
 [
 308,
 18,
-"RunError(f'{path}: written with transform {stored_transform}, this run resolves {transform}. The two evaluators of the basis agree only to round-off, so resuming across them would mix numerics mid-experiment (plan §2 B5). Start a new exper…",
+"RunError(f\"{path}: written with transform {stored_transform}, this run resolves {transform}. The two evaluators of the basis agree only to round-off, so resuming across them would mix numerics mid-experiment (plan §2 B5). Start a new exper…",
 []
 ],
 [
 315,
 18,
-"RunError(f'{path}: PROTOCOL.md changed since this experiment started ({meta.get('protocol_sha256')} -\u003e {protocol_sha256()}); the protocol is frozen for a running experiment (plan §5)')",
+"RunError(f\"{path}: PROTOCOL.md changed since this experiment started ({meta.get('protocol_sha256')} -\u003e {protocol_sha256()}); the protocol is frozen for a running experiment (plan §5)\")",
 []
 ],
 [
@@ -47839,7 +47839,7 @@ svg text{font:11px system-ui,sans-serif;fill:var(--text)}svg .nb rect{fill:#1826
 [
 79,
 22,
-"RunError(f'{rd} holds a different experiment ({stored.get('config_sha256')}); refusing to mix')",
+"RunError(f\"{rd} holds a different experiment ({stored.get('config_sha256')}); refusing to mix\")",
 []
 ]
 ],
@@ -48079,13 +48079,13 @@ svg text{font:11px system-ui,sans-serif;fill:var(--text)}svg .nb rect{fill:#1826
 [
 242,
 18,
-"RunError(f'{path}: written by commit {meta['code'].get('git_commit')}, this code is {self.code.get('git_commit')}; start a new experiment')",
+"RunError(f\"{path}: written by commit {meta['code'].get('git_commit')}, this code is {self.code.get('git_commit')}; start a new experiment\")",
 []
 ],
 [
 247,
 18,
-"RunError(f'{path}: written with transform {stored_transform}, this run resolves {transform}. The two evaluators of the basis agree only to round-off, so resuming across them would mix numerics mid-experiment. Start a new experiment, or set…",
+"RunError(f\"{path}: written with transform {stored_transform}, this run resolves {transform}. The two evaluators of the basis agree only to round-off, so resuming across them would mix numerics mid-experiment. Start a new experiment, or set…",
 []
 ],
 [
@@ -55002,13 +55002,13 @@ svg text{font:11px system-ui,sans-serif;fill:var(--text)}svg .nb rect{fill:#1826
 [
 395,
 18,
-"HeightExpressionError(f'unknown function {func.id!r}{_where(func)}; available: {', '.join(EXPRESSION_FUNCTIONS)}')",
+"HeightExpressionError(f\"unknown function {func.id!r}{_where(func)}; available: {', '.join(EXPRESSION_FUNCTIONS)}\")",
 []
 ],
 [
 404,
 18,
-"HeightExpressionError(f'{func.id}(){_where(node)} takes {arity} argument{('s' if arity != 1 else '')}, got {len(node.args)}')",
+"HeightExpressionError(f\"{func.id}(){_where(node)} takes {arity} argument{('s' if arity != 1 else '')}, got {len(node.args)}\")",
 []
 ],
 [
@@ -55131,7 +55131,7 @@ svg text{font:11px system-ui,sans-serif;fill:var(--text)}svg .nb rect{fill:#1826
 [
 370,
 18,
-"_reject(node, f'{_SYMBOL.get(type(node.op), 'the operator')!r} (use ~ to negate a condition)')",
+"_reject(node, f\"{_SYMBOL.get(type(node.op), 'the operator')!r} (use ~ to negate a condition)\")",
 [
 [
 "node",
@@ -55139,7 +55139,7 @@ svg text{font:11px system-ui,sans-serif;fill:var(--text)}svg .nb rect{fill:#1826
 ],
 [
 "what",
-"f'{_SYMBOL.get(type(node.op), 'the operator')!r} (use ~ to negate a condition)'"
+"f\"{_SYMBOL.get(type(node.op), 'the operator')!r} (use ~ to negate a condition)\""
 ]
 ]
 ],
@@ -55499,7 +55499,7 @@ svg text{font:11px system-ui,sans-serif;fill:var(--text)}svg .nb rect{fill:#1826
 [
 596,
 18,
-"HeightFunctionError(f'{path.name} defines no {name!r}' + (f'; callables defined there: {', '.join(available)}' if available else ''))",
+"HeightFunctionError(f'{path.name} defines no {name!r}' + (f\"; callables defined there: {', '.join(available)}\" if available else ''))",
 []
 ],
 [
@@ -56388,7 +56388,7 @@ svg text{font:11px system-ui,sans-serif;fill:var(--text)}svg .nb rect{fill:#1826
 [
 585,
 18,
-"ElevationImportError(f'{path.name}: {', '.join(ignored)} do(es) not apply to NetCDF: they describe images without coordinates (the grey range and the west edge of column 0). NetCDF longitudes come from its coordinate variable and values fr…",
+"ElevationImportError(f\"{path.name}: {', '.join(ignored)} do(es) not apply to NetCDF: they describe images without coordinates (the grey range and the west edge of column 0). NetCDF longitudes come from its coordinate variable and values fr…",
 []
 ],
 [
@@ -59385,7 +59385,7 @@ svg text{font:11px system-ui,sans-serif;fill:var(--text)}svg .nb rect{fill:#1826
 [
 181,
 18,
-"SubstrateSolveError(f'Newton did not converge in {it} iterations for {bad.size} columns (first {bad[:8].tolist()}); worst residual/tolerance {float(xp.max(out['ratio'])):.3e}')",
+"SubstrateSolveError(f\"Newton did not converge in {it} iterations for {bad.size} columns (first {bad[:8].tolist()}); worst residual/tolerance {float(xp.max(out['ratio'])):.3e}\")",
 []
 ]
 ],
@@ -118457,7 +118457,7 @@ null,
 }
 },
 "meta":{
-"base_commit":"9efcc321eb4edbd7d2a7bc0200cdf7fda3547152",
+"base_commit":"d34d25a833822adb3dd809b472d8573b0d43e107",
 "call_depth":4,
 "command":"python -m tools.architecture.generate",
 "dynamic_import_sites":{
