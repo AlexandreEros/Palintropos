@@ -23,8 +23,11 @@ HERE = pathlib.Path(__file__).resolve().parent
 # build, and the package initializers on the way import nothing, so they load
 # from the source tree before tropoi is installed.
 sys.path.insert(0, str(HERE / "src"))
-LIBRARIES = [importlib.import_module(f"tropoi.{layer}.native.library").LIBRARY
-             for layer in ("numerics", "physics", "spatial", "temporal")]
+# A layer that owns several libraries lists them as LIBRARIES.
+_DECLARATIONS = [importlib.import_module(f"tropoi.{layer}.native.library")
+                 for layer in ("numerics", "physics", "spatial", "temporal")]
+LIBRARIES = [lib for mod in _DECLARATIONS
+             for lib in getattr(mod, "LIBRARIES", (mod.LIBRARY,))]
 HOST_FLAGS = importlib.import_module("tropoi.numerics.native.build").HOST_FLAGS
 del sys.path[0]
 

@@ -254,7 +254,8 @@ def _libraries():
     out = []
     for layer in ("numerics", "physics", "spatial", "temporal"):
         try:
-            out.append(importlib.import_module(f"tropoi.{layer}.native.library").LIBRARY)
+            mod = importlib.import_module(f"tropoi.{layer}.native.library")
+            out.extend(getattr(mod, "LIBRARIES", (mod.LIBRARY,)))
         except ModuleNotFoundError:
             continue
     return out

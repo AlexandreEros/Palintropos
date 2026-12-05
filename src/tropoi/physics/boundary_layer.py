@@ -26,17 +26,19 @@ Pieces, all column-wise over (nlev, npts) arrays ordered top to bottom:
   Isca's stability functions, returning distinct K_m and K_h; it reduces
   exactly to the previous function in the neutral limit.
 * :func:`implicit_column_diffusion` - one backward-Euler tridiagonal
-  solve per column (Thomas algorithm), unconditionally stable, exactly
+  solve per column (the canonical native ``pt::thomas``, through
+  :mod:`tropoi.physics.column_diffusion`), unconditionally stable, exactly
   conservative under zero-flux boundaries; an optional bottom
   conductance is the implicit bulk surface stress (the diffused quantity
   relaxes toward a zero surface value through it).
 
-Import-light: NumPy only; arrays may be NumPy or CuPy.
+NumPy only at import; arrays may be NumPy or CuPy.
 """
 from __future__ import annotations
 
 import numpy as np
 
+from tropoi.physics.column_diffusion import solve as _solve_native
 from tropoi.physics.surface import VON_KARMAN, drag_coefficient
 
 __all__ = ["exchange_coefficient", "boundary_layer_depth", "diffusivity_profile",
@@ -207,35 +209,14 @@ def implicit_column_diffusion(q, layer_mass, conductance, window: float, *,
         m_k (q'_k - q_k) = w [ g_{k-1} (q'_{k-1} - q'_k)
                              + g_k (q'_{k+1} - q'_k) ]  (- w g_b q'_bot)
 
-    is symmetric positive definite and is solved by the Thomas
-    algorithm, one vectorized sweep over levels. With zero-flux
+    is a symmetric, strictly diagonally dominant M-matrix system. It is
+    solved by the canonical native elimination
+    (:mod:`tropoi.physics.column_diffusion`: ``pt::thomas`` on the GPU for
+    CuPy inputs, the CPU library for NumPy inputs). With zero-flux
     boundaries the mass-weighted column integral of q is conserved to
     round-off; every solution is free of over- and undershoots.
+
+    ``q`` may also be (R, nlev, npts): R right-hand sides sharing one
+    matrix (u and v share their conductances), assembled once.
     Returns the new ``q'``."""
-    xp = _xp(q, layer_mass)
-    K = q.shape[0]
-    w = float(window)
-    g_above = [None] * K          # conductance to the layer above
-    g_below = [None] * K          # conductance to the layer below
-    zero = xp.zeros_like(q[0])
-    for k in range(K):
-        g_above[k] = conductance[k - 1] if k > 0 else zero
-        g_below[k] = conductance[k] if k < K - 1 else (
-            bottom_conductance if bottom_conductance is not None else zero)
-    # Thomas: diag b_k = m_k + w (g_above + g_below), sub a_k = -w g_above,
-    # super c_k = -w g_below (interior), rhs d_k = m_k q_k.
-    b_prime = [None] * K
-    d_prime = [None] * K
-    b_prime[0] = layer_mass[0] + w * (g_above[0] + g_below[0])
-    d_prime[0] = layer_mass[0] * q[0]
-    for k in range(1, K):
-        c_prev = -w * conductance[k - 1]              # super-diagonal of row k-1
-        a_k = -w * conductance[k - 1]                 # sub-diagonal of row k
-        m = a_k / b_prime[k - 1]
-        b_prime[k] = layer_mass[k] + w * (g_above[k] + g_below[k]) - m * c_prev
-        d_prime[k] = layer_mass[k] * q[k] - m * d_prime[k - 1]
-    out = xp.empty_like(q)
-    out[K - 1] = d_prime[K - 1] / b_prime[K - 1]
-    for k in range(K - 2, -1, -1):
-        out[k] = (d_prime[k] + w * conductance[k] * out[k + 1]) / b_prime[k]
-    return out
+    return _solve_native(q, layer_mass, conductance, window, bottom_conductance)

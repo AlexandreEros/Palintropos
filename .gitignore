@@ -56,6 +56,8 @@ opacity_cache/
 src/tropoi/numerics/_native*.so
 src/tropoi/numerics/_native*.pyd
 src/tropoi/physics/_radiation_native*.so
+src/tropoi/physics/_column_diffusion_native*.so
+src/tropoi/physics/_column_diffusion_native*.pyd
 src/tropoi/physics/_radiation_native*.pyd
 src/tropoi/spatial/_sigma_native*.so
 src/tropoi/spatial/_sigma_native*.pyd
