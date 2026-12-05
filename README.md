@@ -479,6 +479,8 @@ explains each layer and leads to concise directory READMEs and subsystem guides:
 - [Validation](docs/VALIDATION.md), [Held–Suarez](docs/held_suarez/README.md)
   and [measurement records](docs/validation/README.md): accepted results,
   frozen criteria, scientific limits and reproducibility assets.
+- [Changelog](CHANGELOG.md) and [release procedure](docs/RELEASING.md): what
+  each version contains, what changed numerically and how releases are cut.
 - [Examples](examples/README.md), [notebooks](notebooks/README.md) and
   [figure recipes](docs/figures/README.md): reproducible workflows.
 
