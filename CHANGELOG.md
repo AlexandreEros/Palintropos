@@ -90,9 +90,10 @@ remain outstanding (see [Limitations](#limitations)).
   2019) ([#35], [#36], [#37], [#38]): presets `dev-mars-gray-flat`,
   `-sponge`, `-sponge-implicit`, `-bl` and `-bl-most`; a vertical-path
   shortwave (`VerticalPathShortwave`); an explicit-σ (`interfaces`) grid
-  kind; tide and verdict tools in `tools/radiation/`. Plan and requirements:
-  [MARS_MI_PLAN.md](docs/radiation/MARS_MI_PLAN.md),
-  [MARS_MI_REQUIREMENTS_AUDIT.md](docs/radiation/MARS_MI_REQUIREMENTS_AUDIT.md).
+  kind; tide and verdict tools in `tools/radiation/`. Plan:
+  [MARS_MI_PLAN.md](docs/radiation/MARS_MI_PLAN.md); what its criteria
+  rest on: [MARS_MI_REQUIREMENTS_AUDIT.md](docs/radiation/MARS_MI_REQUIREMENTS_AUDIT.md)
+  (see [Validation](#validation)).
 - **opt-in** — Numerical and physical components developed for that work,
   each off unless configured:
   - an energy-conserving Rayleigh top sponge, `RadiativeConfig.sponge`
@@ -129,8 +130,9 @@ remain outstanding (see [Limitations](#limitations)).
   [status](docs/validation/PLANET-ONE-STATUS.md)).
 - **development** — An idealized Ceres equatorial-column fixture,
   `tests/fixtures/airless/ceres-equatorial-column.airless.json` ([#72]). It
-  demonstrates the configuration launcher and a reproducible two-sol
-  transient; it is **not a Ceres simulation** (see
+  demonstrates the configuration launcher with a reproducible two-sol
+  transient simulation from an idealized start; it does **not** establish
+  an equilibrated or validated Ceres climate (see
   [Limitations](#limitations)).
 
 #### Native portable C++
@@ -156,8 +158,12 @@ remain outstanding (see [Limitations](#limitations)).
 - **migration (in progress)** — PE dynamical core, following measured
   bottlenecks ([#97]): spectral derivatives batched over levels ([#98], in
   Python) and the sigma-coordinate column operators in C++ ([#100]). Stage
-  H, the boundary-layer solve through `numerics`, is **deferred
-  indefinitely** ([record](docs/validation/pe-performance/README.md)).
+  H, the boundary-layer solve through `numerics`, is not in this release:
+  its study found the canonical Thomas solve as accurate and conservative
+  as the production one (largest difference about 1.3e-16 of column
+  scale) and about 46× faster per solve on the T4, and its integration
+  follows this release ([record](docs/validation/pe-performance/README.md),
+  [study](docs/validation/atmosphere-baseline/README.md)).
 
 #### Visualization
 
@@ -355,8 +361,14 @@ record. They are not guarantees for other hardware.
 
 ### Validation
 
-What this release's evidence establishes, and how far it reaches. The
-v0.3.0 Held–Suarez acceptance results are unchanged and were not re-run.
+What this release's evidence establishes, and how far it reaches. Three
+distinctions run through it: a capability can exist without comprehensive
+scientific validation; a numerical implementation can be verified without
+validating a planetary climate; and a published comparison that no
+comparable experiment has attempted is **not evaluated**, not failed. A
+historical verdict is reported as what it was, alongside what the evidence
+behind it establishes. The v0.3.0 Held–Suarez acceptance results are
+unchanged and were not re-run.
 
 - **Gray radiative–dynamical energy accounting** ([#29], [#34]). The energy
   criteria A1–A4 are applied by tests to the committed evidence. The
@@ -366,18 +378,47 @@ v0.3.0 Held–Suarez acceptance results are unchanged and were not re-run.
   only; no published 3-D radiative benchmark was reproduced
   ([radiation status](docs/radiation/README.md),
   [test results](docs/radiation/TEST_RESULTS.md)).
-- **Flat-Mars development runs** ([#35]–[#38]). Criteria M1–M7 were
-  pre-registered; their verdicts, failures included, are frozen and were
-  reclassified as historical development criteria in [#38], with no
-  threshold or verdict moved. The Monin–Obukhov kernels reproduce Isca's
-  published checksums at 0 ulp and its per-column literals to the
-  literals' precision ([#42]). In a 60-day comparison with FHZ06 (one run
-  per configuration), Monin–Obukhov moved only the boundary-layer kinetic
-  sink and depth beyond the day-to-day spread ([#38]).
+- **Flat-Mars development runs** ([#35]–[#38]). Engineering experiments
+  toward Isca M-I (Thomson & Vallis 2019), **not an M-I reproduction**. The
+  paper's quantitative M-I result is a seasonal zonal-mean wind (its
+  Fig. 4b, L_s 225°–315°), compared *qualitatively* with MACDA; the runs
+  are T21, flat, at most 60 sols, and cover L_s 0°–29°. The published
+  comparison is therefore **not evaluated** by any Palintropos experiment.
+  - *What the evidence establishes.* The integrations stay finite, within
+    plausible temperatures, and close their atmospheric and whole-system
+    energy budgets to about 10⁻⁴ of the forcing. The energy-conserving
+    sponge removed the pilot's undamped top levels, as predicted. The
+    boundary-layer stress lowered the lowest-level winds by about a
+    quarter (63 → 47 m s⁻¹). A southern westerly jet (zonal mean about
+    90–99 m s⁻¹) strengthens toward southern autumn, the expected
+    seasonal response; M-I's own Fig. 4b jet exceeds 140 m s⁻¹. The
+    surface-temperature peak at 17.0 h matches the linearised expectation
+    for M-I's 2 m slab (about 18 h). The ln-p_s core's mean-p_s drift grows
+    with the flow (−2.6 × 10⁻⁵ over 60 sols, about 1.4 × 10⁻⁶ of the
+    forcing in energy): negligible for these budgets, relevant to
+    year-long runs.
+  - *What the historical verdicts do and do not establish.* Criteria
+    M1–M7 and N1 were pre-registered, and M1 (winds), M5, M6 and M7 were
+    recorded as not met. The [requirements audit](docs/radiation/MARS_MI_REQUIREMENTS_AUDIT.md)
+    found that none of them comes from the paper. M2–M4 and M6 reuse
+    thresholds calibrated after the fact on dry gray Earth; the others have
+    no recorded basis. M2 and M6 judge quantities that Isca's M-I removes
+    by construction with its mass and energy fixers. M5's 11–16 h window
+    conflicts with M-I's slab, and M7 was judged on wind speed rather than
+    the registered |u|. These "not met" verdicts are therefore failed
+    project predictions and thresholds, not evidence of a model defect.
+    The criteria, measurements and verdict files stay on record unchanged.
+  - The Monin–Obukhov kernels reproduce Isca's published checksums at
+    0 ulp and its per-column literals to the literals' precision ([#42]).
+    In a 60-day comparison with FHZ06 (one run per configuration),
+    Monin–Obukhov moved only the boundary-layer kinetic sink and depth
+    beyond the day-to-day spread ([#38]).
 - **THAI development evidence** ([#53], [#56], [#57]). Imported tables
   reproduce their pinned content hashes; 5-day runs close their energy
   budgets; the layer-linear source reduced the upper-level temperature
-  alternation about tenfold in a matched replay. No THAI comparison passes.
+  alternation about tenfold in a matched replay. No comparison with the
+  published THAI results has been made with a comparable experiment, so
+  that comparison is not evaluated.
 - **Airless solver** ([#61], [#67]): gates G1–G5 against analytical
   solutions; Planet One gates G-B (orders 1.99–2.00 in space, 0.95–1.00 in
   time), G-R, G-P (with the recorded amendments A1 and E1), G-GPU (CPU/GPU
@@ -387,9 +428,9 @@ v0.3.0 Held–Suarez acceptance results are unchanged and were not re-run.
   10 K investigation threshold. Level L4 is **not evaluated**
   ([gates](docs/validation/PLANET-ONE-GATES.md),
   [status](docs/validation/PLANET-ONE-STATUS.md)).
-- **Ceres transient** ([#72]): numerical reproduction of one finite
-  transient through the public command, bitwise against an independent
-  driver. Nothing more.
+- **Ceres transient** ([#72]): a finite transient simulation through the
+  public command, reproduced bitwise by an independent driver. It does not
+  establish an equilibrated or observationally validated Ceres climate.
 - **Native migrations** met the bitwise contracts approved for them,
   against the code they replace (these contracts are not a general
   requirement; see [RELEASING.md](docs/RELEASING.md#evidence-identity-and-numerical-acceptance)).
@@ -421,27 +462,32 @@ v0.3.0 Held–Suarez acceptance results are unchanged and were not re-run.
 - **The sky page is a visual prototype**, not validated sky-colour physics:
   single scattering only; no aerosols, clouds, gas absorption, refraction
   or polarization; the star is placed by hand.
-- **The Mars M-I work is not an M-I reproduction.** Runs are T21, flat,
-  60 days at most, with no Mars year, topography, dust or CO₂ condensation.
-  M1 (winds) and M6 (mass) were not met in the 60-day runs, and the
-  surface–diffusion coupling is not jointly implicit as in Isca.
+- **The published M-I comparison is not evaluated.** The flat-Mars runs
+  are T21, flat, 60 sols at most, with no Mars year, topography, dust or
+  CO₂ condensation, a 600 s step against Isca's 110 s, and a surface–
+  diffusion coupling that is not jointly implicit as in Isca. A comparable
+  experiment needs a seasonal integration through L_s 225°–315°. The
+  core's mean-p_s drift, which grows with the flow, matters for runs of
+  that length.
 - **Correlated-k development does not establish a validated planetary
   radiation model.** The THAI presets are development presets; no THAI
   comparison passes; Ben 2's upper-level wind decoherence and its
   Δt = 1200 s instability are open (issue #47); the correlated-k shortwave
   signature records a default stellar temperature (issue #59); k-tables
   must be imported locally.
-- **The Ceres fixture is not a Ceres simulation.** It runs two mean solar
-  days from a 160 K isothermal start, does not reach periodic equilibrium,
+- **The Ceres fixture is an idealized transient, not a Ceres climate.**
+  It simulates two mean solar days from a 160 K isothermal start, does not
+  reach periodic equilibrium,
   uses a vertical grid not refined for the 1.57 mm diurnal skin depth, and
   includes assumed material inputs.
 - **Mercury**: level L4 is not evaluated, and at the production time step
   the surface temperature carries about 1 K of error in the first hours
   after sunrise.
-- **Unfinished migration work**: Stage H is deferred indefinitely with its
-  criteria unresolved; the substrate runner's launch criterion P3 is
-  outstanding (40 > 20 launches per step); radiation stage R3 is not
-  started; audit finding 7 is open
+- **Unfinished migration work**: Stage H is not integrated in this
+  release (its integration follows); radiation stage R3 is not started;
+  audit finding 7 is open; and the substrate runner's launch target P3
+  (20 launches per step; 40 measured) is unmet. P3 is an engineering
+  target for performance, not a correctness criterion
   ([deferred work](docs/validation/pe-performance/README.md#deferred-work-recorded)).
 - **Atmospheric physics**: moisture, clouds and aerosols are absent;
   general planetary-climate validation is outstanding; heat capacity and
@@ -451,8 +497,9 @@ v0.3.0 Held–Suarez acceptance results are unchanged and were not re-run.
 - **Benchmarks not yet re-run**: the Held–Suarez, Williamson 5 and RH4
   results were measured with earlier implementations (at the commits their
   records name) and have not been re-run with the v0.4.0 defaults. They
-  document those implementations; evidence for the current one needs fresh
-  runs against the same acceptance criteria.
+  document those implementations. Not re-run does not mean failed: the
+  current implementation has no fresh verdict either way, and needs one
+  for each benchmark whose capability it changed.
 - **Platform**: the native CPU libraries need GCC or Clang (no MSVC), so
   CPU execution and CPU verification are unavailable on native Windows.
 - **Licensing**: the repository has no `LICENSE` file, while the

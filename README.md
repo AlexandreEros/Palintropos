@@ -493,8 +493,8 @@ environment boundaries. Historical suite counts are not current coverage.
   layer diffusion is opt-in and used only by development presets. BVE and
   SWE are unforced. The terrain from `Planet.generate` is decorative only.
 - Airless worlds are conduction-only, with no atmosphere. The Mercury
-  evaluation is incomplete, and the Ceres fixture is a short demonstration,
-  not a Ceres simulation.
+  evaluation is incomplete, and the Ceres fixture is a short idealized
+  transient, not an equilibrated or validated Ceres climate.
 - BVE and SWE are single-layer.
 - The semi-implicit stepper exists for PE and was used for the Held–Suarez
   runs; BVE and SWE are explicit RK4 only. There is no stability control for
