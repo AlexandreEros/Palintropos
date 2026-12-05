@@ -1,23 +1,50 @@
 # Palintropos
 
-**A GPU spectral laboratory for idealized flow on a rotating sphere.**
+**A planetary physics laboratory: make a world, change its rules, and watch
+the physics respond.**
 
-Put a thin layer of fluid on a spinning sphere and it does not stay smooth.
-Rotation, curvature, and the variation of the Coriolis parameter with latitude
-organize it into jets, long-lived vortices, and planetary-scale waves.
-Palintropos is research software for watching that organization come out of
-the equations themselves: idealized dynamical cores written in spherical
-harmonics, with conservation diagnostics and run provenance, so each claim can
-be traced back to a recorded run.
+What happens to an atmosphere if the planet spins faster, if its gas is
+replaced, if a continent-sized mountain range is raised, or if it starts from
+a temperature field nobody would choose on purpose? Palintropos exists to try
+such experiments and let the consequences come out of real mathematical and
+physical models: spherical-harmonic dynamics on the GPU, physical
+parameterizations, and diagnostics that show what the system actually did.
 
-It is **not** a climate or weather model. Its solvers are idealized: no
-moisture, and the only forcings are the analytic Held–Suarez benchmark and
-an idealized gray radiative transfer coupled to the primitive-equation core
-([radiation status](docs/radiation/README.md)) — prescribed optical depths,
-no real gas opacities. Terrain can be analytic or read from
-an elevation file (for example Mars from MOLA), but it is fixed bottom
-topography only; running over real terrain does not make a run a model of
-that planet's atmosphere.
+What it can do today:
+
+- **Fluid dynamics on a rotating sphere.** Barotropic vorticity, rotating
+  shallow water and a dry hydrostatic primitive-equation (PE) atmosphere,
+  with conservation diagnostics. The PE core reproduced the Held–Suarez
+  benchmark climate and shallow water agreed with an external model on
+  Williamson test case 5, both measured at earlier commits
+  ([validation](#validation-measured-not-guaranteed)).
+- **Atmospheric physics for the PE core.** Two-stream gray radiation, dry
+  convective adjustment, a slab surface with sensible-heat exchange, and
+  frictional heating, plus optional boundary-layer diffusion, a
+  Monin–Obukhov surface layer and a top sponge. Real-gas (correlated-k)
+  optics exist at development level.
+- **Worlds.** Orbits, rotation and illumination from one geometry
+  (eccentric, oblique, tidally locked, resonant or retrograde); gas
+  compositions, thermodynamics and stars; terrain from a formula, your own
+  Python function or elevation data such as Mars MOLA.
+- **Airless worlds.** Heat conduction through layered, temperature-dependent
+  regolith under a radiative surface and a geothermal flux, for bodies such
+  as Mercury, run from a preset or a configuration file.
+- **Exploration.** An offline browser viewer (`tropoi view`) with maps,
+  sections, profiles, time series, reductions, streamlines and
+  streamfunctions, and saved runs that reopen from Python or the shell with
+  their configuration and provenance.
+
+**Where it stands (v0.4.0).** Palintropos is research software in active
+development. Experiments are currently set up from presets, configuration
+files or Python; making the whole experiment lifecycle usable without
+writing code is the main direction of the project. The physics is dry: there
+is no moisture, cloud or aerosol model, and terrain is fixed. Held–Suarez and
+Williamson 5 are validated results; gray radiation is tested in a restricted
+regime; the Mars, THAI and correlated-k work is development. Running over a
+real planet's terrain or with its parameters does not make a run a model of
+that planet's climate. Details: [limitations](#limitations),
+[changelog](CHANGELOG.md).
 
 ![Williamson test case 5 at T63: static terrain; free-surface perturbation with streamfunction contours at days 0, 5, 10 and 15 on one colour scale; conservation drift and kinetic-energy spectral complexity](docs/runs/20260730T011700Z_williamson5_rot23p93h_r4_l63_dt120h_45406d82_668e6c9a/assets/overview.png)
 
@@ -80,30 +107,31 @@ See [src/tropoi/spatial/terrain/IMPORT.md](src/tropoi/spatial/terrain/IMPORT.md#
 ## What you can study with it today
 
 - **How rotating flow organizes itself.** Vortex interaction, Rossby–Haurwitz
-  waves, and mountain-forced wave trains, all measured against the
+  waves, mountain-forced wave trains and forced jets, measured against the
   invariants the continuous equations conserve.
-- **How energy moves between scales.** Saved states and per-step diagnostics
-  show spectral redistribution and measured invariant drift. Small drift in
-  a documented benchmark is not a guarantee for every flow.
-- **How much the grid itself affects the result.** The same model can run on
-  two grids that share one spectral layout, which exposes quadrature and
-  grid-orientation error that a single grid would hide.
+- **How a planet's parameters shape its circulation.** Rotation, radius,
+  gravity, composition, orbit, obliquity and stellar forcing are inputs, and
+  a dry atmosphere can be forced by Held–Suarez relaxation or by gray
+  radiation with a surface and boundary layer.
+- **How energy moves between scales and between components.** Saved states,
+  per-step diagnostics and energy-budget series show spectral redistribution,
+  conservation drift and where radiative energy goes.
+- **How the surface of an airless world heats and cools.** Diurnal and
+  seasonal temperature cycles through layered regolith under any orbit and
+  rotation.
+- **How much the numerics affect the result.** The same model can run on two
+  grids that share one spectral layout, exposing quadrature and orientation
+  error.
 
-The dry PE core also supports controlled studies of forced circulation and
-eddy heat transport: its 1200-day Held–Suarez baseline passed the declared
-comparison with Dinosaur. That establishes a dry benchmark under stated
-parameters, not predictive climates for arbitrary planets. Radiative
-transfer exists in two deliberately distinct forms that share one
-description of composition, molecular properties and stellar illumination
-([shared physics](docs/radiation/SHARED_PHYSICS.md)): idealized gray
-two-stream radiation coupled to the PE core
-([radiation status](docs/radiation/README.md)), and the standalone
-single-scattering sky page ([sky view](docs/SKY_VIEW.md)), a visual
-prototype, not a validated sky colour. Correlated-k (real-gas) opacity
-exists only in development presets ([opacity](docs/radiation/OPACITY.md)),
-and moist physics and general planetary-climate validation remain future
-work. A separate, conduction-only branch simulates airless worlds such as
-Mercury ([Planet One status](docs/validation/PLANET-ONE-STATUS.md)).
+These are experiments with idealized models. The Held–Suarez baseline passed
+the declared comparison with Dinosaur under stated parameters; that is a dry
+benchmark, not a predictive climate for arbitrary planets. The radiative
+path shares one description of composition, molecular properties and stellar
+illumination ([shared physics](docs/radiation/SHARED_PHYSICS.md)) with the
+standalone single-scattering sky page ([sky view](docs/SKY_VIEW.md)), which is
+a visual prototype, not a validated sky colour. What each radiative and
+boundary-layer component has and has not established is in the
+[radiation status](docs/radiation/README.md).
 
 ## Model cores
 
@@ -116,6 +144,13 @@ the long forced runs ([SEMI_IMPLICIT.md](src/tropoi/temporal/SEMI_IMPLICIT.md)).
 | **Barotropic vorticity (BVE)** | `tropoi run bve` | relative vorticity | RH4 traveling wave on both grids; conservation and rotation-equivalence tests | Single layer, non-divergent. Optional Laplacian viscosity has no stability control of its own |
 | **Rotating shallow water (SWE)** | `tropoi run swe` | vorticity, divergence, perturbation thickness geopotential | Linear gravity-wave dispersion, Williamson 2, exact lake at rest over terrain, Williamson 5 compared with an external model | Inviscid, single layer. Terrain is an analytic Gaussian mountain, the benchmark cone, or imported from an elevation file through a saved initial state ([TERRAIN_IMPORT.md](src/tropoi/spatial/terrain/IMPORT.md)) |
 | **Dry hydrostatic primitive equations (PE)** | `tropoi run pe` (RK4); `python -m tropoi.run.held_suarez` (HS experiment) | per-level vorticity, divergence, temperature; ln surface pressure | Exact rest; smooth short evolution; analytic orographic balance (to roundoff on the Gauss grid); **Held–Suarez forced climate, 1200 days at T42L20, all three acceptance tiers passed** ([STATUS.md](docs/held_suarez/STATUS.md)) | Fixed user-chosen step, no CFL controller, no energy-conservation claim. Forcing is Held–Suarez only (Newtonian relaxation + Rayleigh friction, ∇⁸ hyperdiffusion); no moisture; radiation only through the radiative experiment driver |
+
+Two further drivers build on these cores and on the shared physics:
+
+| Driver | Command | What it runs | Status |
+|---|---|---|---|
+| **Radiative–dynamical** | `python -m tropoi.run.radiative run --preset … --run-dir DIR` | The PE core with radiation, convection, surface and optional boundary-layer physics | Gray Earth and Jupiter presets tested at T21 ([radiation status](docs/radiation/README.md)); Mars and THAI presets are development |
+| **Airless worlds** | `python -m tropoi.run.airless run --preset … \| --config FILE` | Conduction through stratified regolith under orbital illumination | Verified against analytical solutions and an independent code ([Planet One status](docs/validation/PLANET-ONE-STATUS.md)) |
 
 BVE and SWE recompute their timestep ceiling after every accepted state;
 SWE includes the gravity-wave speed. The PE command uses a fixed RK4 step;
@@ -143,8 +178,9 @@ with `--backend`:
 ## Install
 
 You need Python 3.12, Git, and an NVIDIA GPU with a working CUDA driver and
-toolkit. **There is no production CPU solver.** Without CUDA you can still
-open, inspect, and read saved runs, but you cannot run a model.
+toolkit. Simulations run on the GPU; without CUDA you can still open,
+inspect, view and read saved runs, and airless runs can execute on the CPU
+for verification.
 
 The local numerical-test environment is Windows, Python 3.12.12, CuPy 13.4.0,
 CUDA 11.8 and an NVIDIA GeForce MX110. The completed Held–Suarez runs also
@@ -213,6 +249,9 @@ tropoi run swe                       # one-day Williamson 2 (steady zonal flow)
 tropoi run pe                        # tiny dry primitive-equation thermal-wave demo
 tropoi list presets
 tropoi list scenarios
+tropoi view runs/<run-directory>   # explore a saved run in the browser
+python -m tropoi.run.radiative run --preset earth-gray-dry --days 10 --run-dir runs/earth-gray
+python -m tropoi.run.airless run --config tests/fixtures/airless/ceres-equatorial-column.airless.json --steps 8640 --out runs/ceres
 ```
 
 `tropoi run <bve|swe|pe> --help` lists every option. Flags you pass explicitly
@@ -415,6 +454,11 @@ are truncated.
 | RH4, 5 days, matched timestep | relative energy drift: geodesic **−4.46 × 10⁻⁴**, Gauss **−1.34 × 10⁻¹⁰** | `feat/latlon-grid` review, 2026-07-12; MX110 |
 | Held–Suarez forced climate, 1200 days, T42L20, semi-implicit, criteria fixed in advance (run `hs-T42L20-prod-002`) | **A PASS, B PASS, C PASS** | solver `a52ea20`, 2026-10-03/04; Colab Tesla T4; 1200 days in 9.9 h wall |
 | Held–Suarez, the earlier run `hs-T42L20-prod-001` (lagged damping, Δt 900 s) | A PASS, **B FAIL** (B2 only; cause measured), C PASS | solver `206ef25`, 2026-09-30/10-01. Kept in the record: verdicts as reported, never edited |
+
+Each result was measured with the implementation at the commit shown. Later
+changes, such as v0.4.0's default transform and grid, have not yet been
+re-evaluated against these benchmarks; that needs fresh runs against the same
+acceptance criteria, not the old runs' checksums.
 
 **Williamson 5 is a comparison between two numerical models.** Williamson 5
 has no exact solution: the reference is another model's high-resolution

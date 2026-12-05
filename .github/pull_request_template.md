@@ -17,9 +17,10 @@ CHANGELOG.md. See docs/RELEASING.md#the-changelog-convention.
 ## Compatibility
 
 <!--
-Defaults, recorded hashes or ids, saved formats, resume behaviour, options
-or APIs that change, and whether results are bitwise unchanged. "None" is a
-valid answer.
+Defaults, configuration hashes or run ids, saved formats, resume behaviour,
+options or APIs that change, and results that change beyond what their
+requirements allow. A change in floating-point bits alone is not a
+compatibility change. "None" is a valid answer.
 -->
 
 ## Verification

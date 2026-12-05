@@ -12,7 +12,7 @@ software, never a planetary result:
 
 | Label | Meaning |
 | --- | --- |
-| **production** | A supported path, used by default or by a documented command, and tested against independent references or bitwise gates. It does not by itself validate any planet's climate. |
+| **production** | A supported path, used by default or by a documented command, and verified against requirements derived from its mathematics and physics: analytical, manufactured or independent reference solutions, convergence, conservation. Agreement with a previous implementation is not on its own such verification. Production does not by itself validate any planet's climate. |
 | **opt-in** | Implemented and tested, but off unless a configuration or option selects it. Defaults and recorded identities are unchanged by its presence. |
 | **development** | Experiment configurations, presets and evidence toward a validation target. Results are measurements, not a reproduction or a validation. |
 | **prototype** | Demonstrative; not validated physics. |
@@ -201,17 +201,18 @@ remain outstanding (see [Limitations](#limitations)).
 
 ### Changed
 
-Compatibility notes come first. Recorded runs and capsules are never
-renamed, rewritten or re-hashed; a run that must be reproduced bit for bit
-is reproduced from the commit its manifest records.
+Compatibility notes come first. Recorded runs and capsules keep their
+bytes, names and configuration hashes; a run that must be reproduced byte
+for byte is reproduced from the commit its manifest records
+([evidence and identity](docs/RELEASING.md#evidence-identity-and-numerical-acceptance)).
 
 #### Defaults and numerical results
 
 - **The default spectral transform is the separable FFT + Legendre
   evaluator** on Gauss grids ([#43]). It agrees with the previous dense
   evaluator to 1e-16–1e-14 relative (full PE tendency 7.5e-15 at T21,
-  1.8e-14 at T42) but is **not bitwise**, so default runs no longer
-  reproduce hashes pinned on dense arithmetic. The dense evaluator and the
+  1.8e-14 at T42), that is, to round-off; results differ from dense runs
+  only in their last digits. The dense evaluator and the
   geodesic grid remain selectable, are deprecated, and warn
   (`DEPRECATED:`); `TROPOI_SH_BACKEND=dense|separable` selects the
   evaluator without code changes. Manifests record `transform_backend` and
@@ -389,7 +390,12 @@ v0.3.0 Held–Suarez acceptance results are unchanged and were not re-run.
 - **Ceres transient** ([#72]): numerical reproduction of one finite
   transient through the public command, bitwise against an independent
   driver. Nothing more.
-- **Native migrations** are bitwise against the code they replace: the
+- **Native migrations** met the bitwise contracts approved for them,
+  against the code they replace (these contracts are not a general
+  requirement; see [RELEASING.md](docs/RELEASING.md#evidence-identity-and-numerical-acceptance)).
+  Their independent verification is the analytical, manufactured,
+  conservation and finite-difference tests that do not use the replaced
+  code as their expectation ([#83]). The contracts covered the
   substrate on the T4 across production, terminator, Ceres and gate cases
   before removal of its reference ([#79], [#80], [#81], [#83]); radiative transfer on the
   GPU across THAI, Earth and 23 coverage cases, with the CPU library
@@ -442,9 +448,11 @@ v0.3.0 Held–Suarez acceptance results are unchanged and were not re-run.
   gravity are constant and the equations shallow-atmosphere. The gray
   Jupiter runs developed no jets. ∇⁸ temperature diffusion along σ is an
   enthalpy sink that frictional heating compensates but does not fix.
-- **Reproducibility across this release**: results pinned on the dense
-  evaluator, the geodesic default or the pre-[#66] insolation are reproduced
-  only from their recorded commits.
+- **Benchmarks not yet re-run**: the Held–Suarez, Williamson 5 and RH4
+  results were measured with earlier implementations (at the commits their
+  records name) and have not been re-run with the v0.4.0 defaults. They
+  document those implementations; evidence for the current one needs fresh
+  runs against the same acceptance criteria.
 - **Platform**: the native CPU libraries need GCC or Clang (no MSVC), so
   CPU execution and CPU verification are unavailable on native Windows.
 - **Licensing**: the repository has no `LICENSE` file, while the
