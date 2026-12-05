@@ -114,6 +114,8 @@ def solve(q, layer_mass, conductance, window: float, bottom_conductance=None):
               else xp.ascontiguousarray(bottom_conductance, dtype=xp.float64))
     N = int(np.prod(trailing, dtype=np.int64))
     out = xp.empty_like(qq)
+    if N == 0:                              # no columns: nothing to solve (and no
+        return out                          # zero-sized launch, which CUDA refuses)
     if gpu:
         _kernel(K)(((N + _BLOCK - 1) // _BLOCK,), (_BLOCK,),
                    (np.int32(K), np.int64(N), np.int32(nrhs), qq, mass, cond,

@@ -162,6 +162,19 @@ def test_a_single_level_relaxes_only_through_the_bottom():
     assert out[0, 1] == 20.0
 
 
+def test_no_columns_give_an_empty_result():
+    out = implicit_column_diffusion(np.zeros((5, 0)), np.ones((5, 0)), np.zeros((4, 0)), 60.0,
+                                    bottom_conductance=np.zeros(0))
+    assert out.shape == (5, 0)
+
+
+@needs_cuda
+def test_no_columns_give_an_empty_result_on_the_gpu():
+    import cupy as cp
+    out = implicit_column_diffusion(cp.zeros((2, 5, 0)), cp.ones((5, 0)), cp.zeros((4, 0)), 60.0)
+    assert out.shape == (2, 5, 0)
+
+
 def test_malformed_input_is_refused():
     rng = np.random.default_rng(1)
     q, mass, cond, g_b = _system(rng, 5, 4)
