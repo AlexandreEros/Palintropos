@@ -283,6 +283,14 @@
     {
       "kind": "imports",
       "scopes": [
+        "module"
+      ],
+      "source": "tropoi.physics.boundary_layer",
+      "target": "tropoi.physics.column_diffusion"
+    },
+    {
+      "kind": "imports",
+      "scopes": [
         "function"
       ],
       "source": "tropoi.physics.boundary_layer",
@@ -303,6 +311,14 @@
       ],
       "source": "tropoi.physics.column",
       "target": "tropoi.physics.constants"
+    },
+    {
+      "kind": "imports",
+      "scopes": [
+        "module"
+      ],
+      "source": "tropoi.physics.column_diffusion",
+      "target": "tropoi.physics.native.library"
     },
     {
       "kind": "imports",
@@ -4679,6 +4695,21 @@
         "math"
       ],
       "third_party_imports": [
+        "numpy"
+      ]
+    },
+    {
+      "category": "code",
+      "dynamic_import_calls": 0,
+      "id": "tropoi.physics.column_diffusion",
+      "is_package": false,
+      "path": "tropoi/physics/column_diffusion.py",
+      "stdlib_imports": [
+        "__future__",
+        "ctypes"
+      ],
+      "third_party_imports": [
+        "cupy",
         "numpy"
       ]
     },
