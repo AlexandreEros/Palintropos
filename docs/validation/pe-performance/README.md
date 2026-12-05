@@ -6,6 +6,20 @@ and the stage sequence in `docs/validation/CONSOLIDATION-AUDIT.md` §15-17 as
 the guide to what comes next. Those documents keep their evidence and
 rulings, each with a dated note pointing here.
 
+## Update (5 December 2026): Stage H is implemented
+
+The owner lifted the deferral below and accepted the D3 evidence as
+sufficient: largest difference about 1.3e-16 of column scale, equal
+accuracy against an extended-precision solution, equal conservation, and
+one solve falling from 9.14 to 0.20 ms on the T4 (the u/v pair from 18.2
+to 0.29 ms). Bitwise equality with the replaced elimination is not
+required. The boundary layer's implicit solve now runs through
+`pt/physics/column_diffusion.h` and the canonical `pt::thomas`
+(`tropoi.physics.column_diffusion`), with u and v sharing one assembly and
+one launch. Its own tests derive their tolerances from the system's
+conditioning. End-to-end THAI timing on the T4 is still to be measured.
+The 3 December text below is kept as the record of that date.
+
 ## Owner priorities (3 December 2026)
 
 - **Stage H is deferred indefinitely.** It is not a prerequisite for any
@@ -30,7 +44,7 @@ rulings, each with a dated note pointing here.
 
 | Item | State | Where |
 | --- | --- | --- |
-| Stage H (boundary-layer solve through `numerics`, P6 ≤ 1.0 ms) | deferred indefinitely; criteria unresolved; P6 "not migrated" | `atmosphere-baseline/README.md`, audit §16 |
+| Stage H (boundary-layer solve through `numerics`, P6 ≤ 1.0 ms) | implemented 5 December 2026 on the D3 evidence (see the update above); end-to-end T4 timing pending | `atmosphere-baseline/README.md`, audit §16 |
 | P3 launches (substrate runner 40 > 20) | outstanding, as ruled on 27 November | audit §16 |
 | R3 (removing the Python radiative transfer `_reference`) | not started, unscheduled | `radiation-native/README.md` |
 | Audit finding 7 (run helpers in `held_suarez/experiment.py`) | open | audit §16 |

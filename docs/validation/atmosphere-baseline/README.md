@@ -77,6 +77,8 @@ yet been identified.
 
 ## D3 equivalence study of the boundary-layer solve (stage H)
 
+> **Update, 5 December 2026:** the owner accepted this study as sufficient evidence and Stage H is implemented (`tropoi.physics.column_diffusion`); see [the PE performance record](../pe-performance/README.md#update-5-december-2026-stage-h-is-implemented). The study's script, `tools/colab/bl_thomas_equivalence.py`, now compares the production solve with its own copy of the same canonical elimination.
+
 `tools/colab/bl_thomas_equivalence.py` captured 30 of the boundary layer's
 implicit diffusion systems from the THAI case after 216 steps (u, v and dry
 static energy; 20 momentum and 10 energy systems; 40 levels and 2,278
