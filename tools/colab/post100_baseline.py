@@ -287,6 +287,7 @@ def _load(run, state: dict, t: float, n: int) -> None:
 
 
 def _compare(a: dict, b: dict) -> dict:
+    """Field by field, value by value: never through an aggregate."""
     import cupy as cp
     out = {}
     for k in a:
@@ -300,31 +301,79 @@ def _compare(a: dict, b: dict) -> dict:
     return out
 
 
+# Python-side state of the physics coupling and the lagged terms. A replayed
+# graph re-runs device work only, so any of this that an eager step changes is
+# state a graph does not reproduce.
+def _physics_objects(run) -> dict:
+    objs = {}
+    c = getattr(run, "coupling", None)
+    if c is not None:
+        objs["coupling"] = c
+    for i, term in enumerate(getattr(run.stepper, "lagged_terms", ()) or ()):
+        if term is not c:
+            objs[f"lagged_terms[{i}]:{type(term).__name__}"] = term
+    return objs
+
+
+def _snapshot_objects(run) -> dict:
+    import cupy as cp
+    import numpy as np
+    snap = {}
+    for name, obj in _physics_objects(run).items():
+        d = {}
+        for attr, v in vars(obj).items():
+            if isinstance(v, (cp.ndarray, np.ndarray)):
+                d[attr] = v.copy()
+            elif isinstance(v, (bool, int, float)) or v is None:
+                d[attr] = v
+        snap[name] = d
+    return snap
+
+
+def _restore_objects(run, snap: dict) -> None:
+    for name, obj in _physics_objects(run).items():
+        for attr, v in snap.get(name, {}).items():
+            setattr(obj, attr, v.copy() if hasattr(v, "copy") else v)
+
+
+def _equal(x, y) -> bool:
+    import cupy as cp
+    if hasattr(x, "shape") or hasattr(y, "shape"):
+        try:
+            return x.shape == y.shape and bool(cp.array_equal(cp.asarray(x), cp.asarray(y)))
+        except Exception:                                   # noqa: BLE001
+            return False
+    return x == y
+
+
+def _changed(a: dict, b: dict) -> list:
+    return sorted(f"{name}.{attr}" for name in a for attr in a[name]
+                  if attr in b.get(name, {}) and not _equal(a[name][attr], b[name][attr]))
+
+
 def graph_probe(out, case, steps) -> dict:
-    """Can one leapfrog step be captured as a CUDA graph and replayed so that
-    the *simulation* advances correctly?
+    """What CUDA-graph capture of one leapfrog step does and does not give.
 
-    1. A sync census of three eager steps (``sync_census``).
-    2. Capture of one step on a non-blocking stream, inside a private memory
-       pool that was pre-filled by one eager step under the same pool, so the
-       capture should need no ``cudaMalloc``. The step's two state buffers are
-       rebound to static input buffers before capture, and the capture ends
-       with copies of the step's outputs back into those buffers, so that each
-       replay reads the previous replay's result (ping-pong by copy). A failed
-       capture records the exception and the ``src/`` frame where it arose.
-    3. Equivalence: from one recorded state, ``steps`` eager steps against
-       ``steps`` replays, every evolving array compared (bitwise and as a
-       relative difference), plus a check that every replay changed the state
-       (a replay that rewrote the same input would not). The host clock
-       (``t``, step count) is advanced by the tool after each replay; a step
-       that reads ``t`` on the device side has it frozen at capture time, so a
-       time-dependent input shows up here as a difference.
-    4. Timing: the same steps eager and replayed, synchronized at the ends.
+    Four questions, answered separately in ``verdicts``:
 
-    Restrictions recorded, not resolved: physics state the tool does not
-    know of (held fluxes, schedule counters, budget accumulators), schedules
-    with an interval > 1 (one graph per phase would be needed) and host-side
-    diagnostics inside a step.
+    * ``capture_feasible``: one ``stepper.step()`` captures on a non-blocking
+      stream with no allocation during capture (a private pool is pre-filled
+      by one eager step). A failed capture records the exception and the
+      ``src/`` frames where it arose.
+    * ``stepper_advances``: every replay changes the prognostic state. The
+      step rebinds its state arrays in Python, so the capture ends with copies
+      into static buffers (ping-pong by copy), and the tool advances the host
+      clock (``t``, ``n``) itself: a replay does not.
+    * ``prognostic_state_equivalence``: after every step, the full prognostic
+      state of the replays against eager steps from the same start, value by
+      value (bitwise, count of differing values, largest difference). No
+      tolerance is applied: the numbers are reported.
+    * ``coupled_experiment_equivalence``: not established by this probe. It
+      lists the Python-side attributes of the coupling and lagged terms that
+      eager steps change and replays do not (held fluxes, counters, budget
+      accumulators, rebound arrays), the radiation interval (an interval
+      above 1 needs one graph per phase) and the host synchronizations a
+      step contains. A coupled run is equivalent only once each is handled.
     """
     import cupy as cp
     run, kind = build(case, scratch(out, case, "graph"))
@@ -334,32 +383,42 @@ def graph_probe(out, case, steps) -> dict:
         st.step()
     sync()
     doc["census"] = sync_census(run)
-    coupling = getattr(run, "coupling", None)
     doc["restrictions"] = {
-        "lagged_terms": [type(t).__name__ for t in getattr(st, "lagged_terms", ())],
+        "lagged_terms": [type(t).__name__ for t in getattr(st, "lagged_terms", ()) or ()],
         "radiation_interval": getattr(run.cfg, "radiation_interval", None),
-        "coupling_state_known_to_probe": ["surface_temperature"] if coupling is not None else [],
-        "coupling_attributes": sorted(k for k in vars(coupling)) if coupling is not None else []}
+        "physics_objects": sorted(_physics_objects(run))}
 
     start, t0, n0 = _state(run), st._t, st._n
-    # eager timing, then the eager reference (per-step checks), from one state
+    sync()
+    start_objs = _snapshot_objects(run)
+
+    def reset():
+        _load(run, start, t0, n0)
+        _restore_objects(run, start_objs)
+
+    # eager timing, then the eager reference with the full state after each step
     sync()
     t = time.perf_counter()
     for _ in range(steps):
         st.step()
     sync()
     eager_seconds = time.perf_counter() - t
-    _load(run, start, t0, n0)
-    seq_eager = []
+    reset()
+    eager_states = []
     for _ in range(steps):
         st.step()
-        seq_eager.append(float(cp.abs(st._x_curr).sum()))
+        eager_states.append(_state(run))
     sync()
-    eager_end, eager_t = _state(run), st._t
-    doc["eager"] = {"seconds_per_step": eager_seconds / steps, "t_end": eager_t}
+    eager_t, eager_n = st._t, st._n
+    eager_objs = _snapshot_objects(run)
+    doc["eager"] = {"seconds_per_step": eager_seconds / steps, "t_end": eager_t, "n_end": eager_n}
+    verdicts = {"capture_feasible": False, "stepper_advances": None,
+                "prognostic_state_equivalence": None,
+                "coupled_experiment_equivalence": "not established by this probe"}
+    doc["verdicts"] = verdicts
 
     # capture
-    _load(run, start, t0, n0)
+    reset()
     pool = cp.cuda.MemoryPool()
     stream = cp.cuda.Stream(non_blocking=True)
     cap = {"captured": False}
@@ -375,7 +434,7 @@ def graph_probe(out, case, steps) -> dict:
             P, C = st._x_prev, st._x_curr                 # static inputs (fresh copies)
             st.step()                                     # pre-fill the private pool, eager
             stream.synchronize()
-            _load(run, start, t0, n0)
+            reset()
             cp.copyto(P, start["x_prev"])
             cp.copyto(C, start["x_curr"])
             st._x_prev, st._x_curr = P, C
@@ -396,40 +455,67 @@ def graph_probe(out, case, steps) -> dict:
                   for f in tb if f.filename.startswith(root)]
         cap.update(error=repr(exc), src_frames=frames[-6:])
         doc["capture"] = cap
+        verdicts["capture_feasible"] = False
         return doc
     doc["capture"] = cap
+    verdicts["capture_feasible"] = cap["malloc_during_capture"] == 0
 
-    # replay from the same start
-    _load(run, start, t0, n0)
+    # replay from the same start, the full state compared after every step
+    reset()
     cp.copyto(P, start["x_prev"])
     cp.copyto(C, start["x_curr"])
-    if "surface_temperature" in start:
-        run.coupling.surface_temperature = start["surface_temperature"].copy()
     st._x_prev, st._x_curr = P, C
-    unchanged, seq_graph = 0, []
+    unchanged, per_step = 0, []
     stream.synchronize()
     with stream:
-        for _ in range(steps):
+        for i in range(steps):
             before = C.copy()
             graph.launch(stream)
-            st._t += st.dt
+            st._t += st.dt                                # the tool, not the graph
             st._n += 1
             if bool(cp.array_equal(before, C)):
                 unchanged += 1
-            seq_graph.append(float(cp.abs(C).sum()))
+            cmp = _compare({k: eager_states[i][k] for k in ("x_prev", "x_curr")},
+                           {"x_prev": P, "x_curr": C})
+            per_step.append({k: (v["bitwise_equal"], v["max_abs_difference_over_max_abs"])
+                             for k, v in cmp.items()})
     stream.synchronize()
     graph_end = {"x_prev": P.copy(), "x_curr": C.copy()}
-    if "surface_temperature" in start:
+    graph_objs = _snapshot_objects(run)
+    if "surface_temperature" in eager_states[-1]:
         graph_end["surface_temperature"] = run.coupling.surface_temperature.copy()
+    first_diff = next((i for i, d in enumerate(per_step)
+                       if not all(eq for eq, _ in d.values())), None)
+    largest = max((r for d in per_step for _, r in d.values()), default=0.0)
+    end = _compare(eager_states[-1], graph_end)
+    eager_changed = _changed(start_objs, eager_objs)
+    not_reproduced = [k for k in eager_changed
+                      if k in _changed(eager_objs, graph_objs)]
     doc["equivalence"] = {
-        "steps": steps, "replays_that_left_the_state_unchanged": unchanged,
-        "per_step_abs_sum_equal": [a == b for a, b in zip(seq_eager, seq_graph)].count(True),
-        "first_differing_step": next((i for i, (a, b) in enumerate(zip(seq_eager, seq_graph))
-                                      if a != b), None),
-        "end_state": _compare(eager_end, graph_end), "t_end": st._t,
-        "t_matches_eager": st._t == eager_t,
-        "note": "surface_temperature is rebound by the coupling outside the captured "
-                "buffers; a graph that advances it would need it in a static buffer too"}
+        "steps": steps,
+        "replays_that_left_the_state_unchanged": unchanged,
+        "prognostic_first_differing_step": first_diff,
+        "prognostic_largest_difference_over_max_abs": largest,
+        "end_state": end,
+        "host_clock": {"t_end": st._t, "eager_t_end": eager_t,
+                       "advanced_by": "this tool, after each replay",
+                       "device_side_time": "frozen at capture: a time-dependent input "
+                                           "computed inside the step shows up as a difference"},
+        "python_side_state_changed_by_eager_steps": eager_changed,
+        "python_side_state_not_reproduced_by_replay": not_reproduced}
+    verdicts["stepper_advances"] = unchanged == 0
+    verdicts["prognostic_state_equivalence"] = (
+        "bitwise" if first_diff is None else
+        f"differs from step {first_diff}; largest difference {largest:.3e} of max |value|")
+    blockers = []
+    if not_reproduced:
+        blockers.append(f"{len(not_reproduced)} Python-side attributes not reproduced")
+    if (doc["restrictions"]["radiation_interval"] or 1) > 1:
+        blockers.append("radiation interval > 1 needs one graph per phase")
+    if any(s["calls_per_step"] for s in doc["census"]["candidate_sites"]):
+        blockers.append("host synchronizations inside the step")
+    if blockers:
+        verdicts["coupled_experiment_equivalence"] = "not established: " + "; ".join(blockers)
 
     # timing (no per-replay checks)
     stream.synchronize()
@@ -478,7 +564,7 @@ def main(argv=None):
             (out / f"{case}-{mode}-{key}.txt").write_text(doc[key])
     print(json.dumps({k: v for k, v in doc.items()
                       if k in ("case", "mode", "bare_seconds_per_step", "uninstrumented",
-                               "capture", "equivalence", "replay", "speedup_eager_over_replay",
+                               "capture", "verdicts", "replay", "speedup_eager_over_replay",
                                "synchronized_seconds_per_step")}, indent=1, default=str))
     return 0
 
