@@ -8709,7 +8709,7 @@ svg text{font:11px system-ui,sans-serif;fill:var(--text)}svg .nb rect{fill:#1826
 ],
 [
 [
-118,
+120,
 8,
 "_kernel(K)",
 [
@@ -8722,7 +8722,7 @@ svg text{font:11px system-ui,sans-serif;fill:var(--text)}svg .nb rect{fill:#1826
 ],
 [
 [
-123,
+125,
 14,
 "host_library()",
 []
@@ -97479,16 +97479,16 @@ null,
 "111":"    qq = xp.ascontiguousarray(qq, dtype=xp.float64)",
 "112":"    cond = xp.ascontiguousarray(conductance, dtype=xp.float64)",
 "114":"              else xp.ascontiguousarray(bottom_conductance, dtype=xp.float64))",
-"116":"    out = xp.empty_like(qq)",
-"117":"    if gpu:",
-"118":"        _kernel(K)(((N + _BLOCK - 1) // _BLOCK,), (_BLOCK,),",
-"119":"                   (np.int32(K), np.int64(N), np.int32(nrhs), qq, mass, cond,",
-"120":"                    np.int32(bottom is not None), mass if bottom is None else bottom,",
-"121":"                    np.float64(window), out))",
-"122":"    else:",
-"123":"        lib = host_library()",
-"124":"        if K \u003e lib.level_capacity:",
-"125":"            raise ValueError(f\"the CPU library handles 1 to {lib.level_capacity} levels, \"",
+"118":"        return out                          # zero-sized launch, which CUDA refuses)",
+"119":"    if gpu:",
+"120":"        _kernel(K)(((N + _BLOCK - 1) // _BLOCK,), (_BLOCK,),",
+"121":"                   (np.int32(K), np.int64(N), np.int32(nrhs), qq, mass, cond,",
+"122":"                    np.int32(bottom is not None), mass if bottom is None else bottom,",
+"123":"                    np.float64(window), out))",
+"124":"    else:",
+"125":"        lib = host_library()",
+"126":"        if K \u003e lib.level_capacity:",
+"127":"            raise ValueError(f\"the CPU library handles 1 to {lib.level_capacity} levels, \"",
 "25":"",
 "26":"from tropoi.physics.native.library import DIFFUSION",
 "27":"",
@@ -118457,7 +118457,7 @@ null,
 }
 },
 "meta":{
-"base_commit":"d34d25a833822adb3dd809b472d8573b0d43e107",
+"base_commit":"8ebfcd2a18453fcb4143acd1a3b393af31aab721",
 "call_depth":4,
 "command":"python -m tools.architecture.generate",
 "dynamic_import_sites":{
@@ -118501,7 +118501,7 @@ null,
 "max_sites":8,
 "package":"tropoi",
 "source_commit":null,
-"source_sha256":"73df6ba178d8c569335acdfc2a093fc8a0753a17e48aa658b56fe639e6fa7500",
+"source_sha256":"7efeb8eb63a46c33de3fd5d7dc23c2b0aa63e16a87f763c8fcc02fd0ed753a6f",
 "source_status":"clean",
 "title":"current",
 "tool_version":"2.3.0",
@@ -146611,7 +146611,7 @@ null,
 null,
 "Backward-Euler diffusion of ``q`` over ``window`` seconds.",
 [],
-134
+136
 ],
 "1220":[
 "longitude_axis",
