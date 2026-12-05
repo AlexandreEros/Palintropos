@@ -408,7 +408,8 @@ def test_airless_archive_in_the_same_application(browser, tmp_path):
             until(page, READY)
             assert page.eval("viewer.panels[0].key") == "temperature"
             assert "diagnosed skin" in page.eval("document.querySelector('[data-id=level]').selectedOptions[0].text")
-            assert "Native cells" in page.eval("document.querySelector('[data-id=status]').textContent")
+            assert page.eval("viewer.panels[0].frame === null && viewer.panels[0].controls.surface.hidden")
+            assert page.eval("viewer.panels[0].controls.png.disabled")
             data = page.eval("viewer.explorer.data")
             assert data["axes"] == dict(x=None, y="vertical")
             assert data["y"]["representation"] in ("depth", "height_above_surface")
@@ -417,28 +418,39 @@ def test_airless_archive_in_the_same_application(browser, tmp_path):
             until(page, f"{LOADED}?.time.role === 'x' && " + EXPLORED)
             assert page.eval("viewer.explorer.spec.kind") == "field"
             assert page.eval("viewer.explorer.layout.strip") > 0           # the skin strip, apart from the cells
+            assert page.eval("viewer.panels[0].frame === null")
             # Longitude × latitude is an ordinary two-dimensional result of the explorer; the page
             # settles after its requests (the field, and the globe's frame of the same selection).
             page.eval("""(() => {const f0 = window.fetch; window.selects = 0;
                 window.fetch = (u, o) => { if (String(u).includes("select")) selects++; return f0(u, o); };})()""")
             explore(page, "preset", "map")
-            until(page, f"{LOADED}?.longitude.role === 'x' && {LOADED}?.latitude.role === 'y' && " + EXPLORED)
+            until(page, f"{LOADED}?.longitude.role === 'x' && {LOADED}?.latitude.role === 'y' && " + READY +
+                  " && viewer.panels[0].resultKey === viewer.explorer.loaded")
             assert page.eval("viewer.explorer.spec.kind") == "field"
+            assert page.eval("viewer.panels[0].frame.cells")
+            assert page.eval("""(() => {const d=viewer.explorer.data,f=viewer.panels[0].frame,n=f.lon.length;
+                return f.values.every((v,k)=>{
+                    const j=d.y.values.indexOf(f.lat[Math.floor(k/n)]),i=d.x.values.indexOf(f.lon[k%n]);
+                    const expected=d.values[j][i];
+                    return expected===null ? Number.isNaN(v) : v===Math.fround(expected);
+                });})()""")
             page.eval("new Promise(resolve => setTimeout(resolve, 1500))")
             assert page.eval("selects") <= 3
             # The same roles with a time mean: the mean map, in the same view.
             explore(page, "preset", "time_mean_map")
-            until(page, f"{LOADED}?.time.role === 'reduce' && " + EXPLORED)
+            until(page, f"{LOADED}?.time.role === 'reduce' && " + READY +
+                  " && viewer.panels[0].resultKey === viewer.explorer.loaded")
             assert page.eval("viewer.explorer.data.description").endswith("time mean")
             # A level chosen in the Explorer stays chosen, and the globe draws it.
             explorer_level(page, 3)
-            until(page, READY.split(" && ")[0])
-            page.eval("new Promise(resolve => setTimeout(resolve, 800))")
+            until(page, f"{LOADED}?.vertical.value === 3 && " + READY +
+                  " && viewer.panels[0].resultKey === viewer.explorer.loaded")
             assert page.eval("document.querySelector('[data-id=level]').value") == "3"
             # The archive records column area weights: longitude means are offered as for any field.
             explore(page, "preset", "zonal_mean")
             until(page, f"{LOADED}?.longitude.role === 'reduce' && " + EXPLORED)
             assert page.eval("viewer.explorer.spec.kind") == "field"
+            assert page.eval("viewer.panels[0].frame === null && viewer.panels[0].controls.png.disabled")
             # A vertical mean is not defined: the role is disabled and says why.
             reason = page.eval("""[...document.querySelector('[aria-label="Vertical role"]').options]
                 .find(o => o.value === 'reduce').title""")
