@@ -1,0 +1,575 @@
+# Changelog
+
+What each version of Palintropos contains, what changed numerically, what has
+been validated, and what users should expect. The format follows
+[Keep a Changelog](https://keepachangelog.com/en/1.1.0/); versions follow
+[Semantic Versioning](https://semver.org/) in its 0.y form, where a minor
+version may change defaults and identities. How entries are written and
+reviewed, and how a release is cut, is in [RELEASING.md](docs/RELEASING.md).
+
+Each entry under **Added** carries one maturity label. A label describes the
+software, never a planetary result:
+
+| Label | Meaning |
+| --- | --- |
+| **production** | A supported path, used by default or by a documented command, and verified against requirements derived from its mathematics and physics: analytical, manufactured or independent reference solutions, convergence, conservation. Agreement with a previous implementation is not on its own such verification. Production does not by itself validate any planet's climate. |
+| **opt-in** | Implemented and tested, but off unless a configuration or option selects it. Defaults and recorded identities are unchanged by its presence. |
+| **development** | Experiment configurations, presets and evidence toward a validation target. Results are measurements, not a reproduction or a validation. |
+| **prototype** | Demonstrative; not validated physics. |
+| **migration** | Part of a staged reimplementation. The stages still outstanding are named. |
+| **tooling** | Developer, provenance or documentation tooling; no model capability. |
+
+## [Unreleased]
+
+Nothing yet. Add entries here as pull requests merge; see
+[RELEASING.md](docs/RELEASING.md#the-changelog-convention).
+
+## [0.4.0] — not yet tagged
+
+This entry covers the 54 pull requests merged after the v0.3.0 baseline,
+up to and including [#100]; the version bump itself is [#101]. There is no
+`v0.3.0` tag: the baseline is commit `0c6883f` (9 November 2026, "set version to 0.3.0 for
+dry-dynamics milestone"), the dry hydrostatic primitive-equation core with
+completed Held–Suarez validation. Two pull requests merged into a stacked
+branch rather than `main` and arrived with their parent: [#42] (with [#38])
+and [#45] (with [#44]).
+
+**Read this first.** v0.4.0 adds a radiative–dynamical path, a new airless
+(conductive-regolith) simulation branch, native C++ implementations, and a
+new viewer. It also changes the **default spectral transform** on Gauss
+grids, the **default grid** of the BVE, SWE and PE cores, the **run-id
+format**, and several radiative preset **identities** (see
+[Changed](#changed)). Most of the new atmospheric physics is opt-in or
+development work: moisture, clouds and general planetary-climate validation
+remain outstanding (see [Limitations](#limitations)).
+
+### Added
+
+#### Radiative–dynamical physics
+
+- **opt-in** — Radiative heating for the dry hydrostatic PE core ([#29]):
+  absorbing/scattering two-stream thermal and stellar transfer with gray
+  optical depths, an enthalpy-conserving dry convective adjustment, a slab
+  surface and bulk sensible exchange, coupled through lagged terms in the
+  semi-implicit stepper (the zero-term path is bitwise the unforced
+  trajectory). Runner and CLI `python -m tropoi.run.radiative`, hashed
+  configurations, checkpoints with exact resume, and energy-budget series.
+  Supported regime: gray radiation at T21 with the `earth-gray-dry` and
+  `jupiter-schneider-liu` numerics, with frictional heating on for any run
+  whose budget is interpreted ([radiation status](docs/radiation/README.md)).
+- **opt-in** — Frictional heating, which returns as heat the kinetic energy
+  removed by drag and hyperdiffusion ([#29]); on by default in the radiative
+  presets since [#34] (see [Changed](#changed)).
+- **production** — A shared physical description, `tropoi.physics` ([#30]):
+  species and compositions (CIAAW 2021 molar masses, strict fractions),
+  RRHO thermodynamics, sourced Rayleigh optics with validity ranges, stars,
+  Kepler orbits and rotation. Packaged TOML datasets are identified by
+  SHA-256 and recorded in new run configurations as `physics_datasets`
+  ([shared physics](docs/radiation/SHARED_PHYSICS.md)).
+- **production** — Illumination derived from one orbit/rotation geometry
+  ([#66]): `OrbitalInsolation`, `StellarIllumination` and `LightSource`
+  cover tidal locking, eccentricity, spin–orbit resonance, retrograde spin,
+  obliquity and several sources with one calculation; inverse-square flux;
+  equation of time. Acceptance register frozen before results:
+  [PLANET-ONE-GATES.md](docs/validation/PLANET-ONE-GATES.md).
+- **development** — Correlated-k opacity ([#29], [#53], [#56]): a
+  `correlated_k` longwave configuration kind reading content-hashed k-table
+  archives (`TROPOI_OPACITY_PATH` or `opacity_cache/tables`); a SOCRATES
+  spectral-file importer (`tools/radiation/opacity`); correlated-k stellar
+  absorption from pinned ROCKE-3D TRAPPIST-1 tables. The tables are
+  imported locally and **not shipped** in the repository or the package
+  ([opacity records](docs/radiation/OPACITY.md)).
+- **development** — THAI dry development presets `dev-thai-ben1`,
+  `dev-thai-ben2`, `dev-thai-ben1-ck`, `dev-thai-ben2-ck` and
+  `dev-thai-ben2-ck-layer-linear` ([#53], [#56], [#57]), with column and
+  vertical-coherence diagnostics (`tools/radiation/thai_*.py`). They are
+  not a THAI validation.
+- **opt-in** — A layer-linear longwave thermal source,
+  `Radiation(source="layer-linear")` ([#54]). The default remains `linear`.
+- **development** — Flat-Mars development toward Isca M-I (Thomson & Vallis
+  2019) ([#35], [#36], [#37], [#38]): presets `dev-mars-gray-flat`,
+  `-sponge`, `-sponge-implicit`, `-bl` and `-bl-most`; a vertical-path
+  shortwave (`VerticalPathShortwave`); an explicit-σ (`interfaces`) grid
+  kind; tide and verdict tools in `tools/radiation/`. Plan:
+  [MARS_MI_PLAN.md](docs/radiation/MARS_MI_PLAN.md); what its criteria
+  rest on: [MARS_MI_REQUIREMENTS_AUDIT.md](docs/radiation/MARS_MI_REQUIREMENTS_AUDIT.md)
+  (see [Validation](#validation)).
+- **opt-in** — Numerical and physical components developed for that work,
+  each off unless configured:
+  - an energy-conserving Rayleigh top sponge, `RadiativeConfig.sponge`
+    ([#36]);
+  - backward-Euler bulk sensible exchange, `"implicit": true` ([#37]);
+  - boundary-layer diffusion (FHZ06 stress and implicit vertical
+    diffusion, `BoundaryLayerDiffusion`) ([#38]);
+  - a Monin–Obukhov surface layer and stability-dependent diffusivity
+    following Isca's grey-Mars formulation, with an optional fused CUDA
+    Newton kernel (`"fused_kernel": true`) ([#42];
+    [MONIN_OBUKHOV.md](docs/radiation/MONIN_OBUKHOV.md)).
+
+#### Airless worlds (conductive regolith)
+
+- **production** — A stratified, nonlinear conduction solver ([#61],
+  [#67]): material strata independent of the mesh, k(T, z), ρ(z), general
+  heat-capacity laws with analytic enthalpy differences, conservative
+  backward-Euler with Newton iteration, a nonlinear radiative surface, a
+  Kirchhoff-exact diagnosed skin and a geothermal bottom flux
+  (`physics.materials`, `physics.substrate`). Since [#79] the step is the
+  canonical portable C++ (see [migrations](#native-portable-c)).
+- **production** — The airless experiment driver and CLI
+  `python -m tropoi.run.airless` ([#67]), with global latitude–longitude or
+  Gauss column sets and diagnostic point collections ([#75], [#76]).
+- **production** — Configuration-defined runs ([#72]): `--config FILE`
+  runs a saved configuration document exactly as saved (a stated
+  `config_sha256` must match), and `--steps N` / `--duration SECONDS` run a
+  finite transient ending in status `COMPLETED_TRANSIENT`, whose `claims`
+  block states what the run does not establish. Stricter configuration
+  validation followed in [#73].
+- **development** — Mercury presets after Vasavada, Paige & Wood (1999)
+  (`mercury-vpw99`, TWO/TOP/BOT, any geothermal flux) and a Hayne (2017)
+  lunar-analogue preset kept for testing ([#67];
+  [status](docs/validation/PLANET-ONE-STATUS.md)).
+- **development** — An idealized Ceres equatorial-column fixture,
+  `tests/fixtures/airless/ceres-equatorial-column.airless.json` ([#72]). It
+  demonstrates the configuration launcher with a reproducible two-sol
+  transient simulation from an idealized start; it does **not** establish
+  an equilibrated or validated Ceres climate (see
+  [Limitations](#limitations)).
+
+#### Native portable C++
+
+- **production** — A `tropoi.numerics` bottom layer ([#78]), and native
+  build tooling with one optional CPU library per owning layer ([#95]):
+  identities are the `#include` closure of each driver plus its flags,
+  checked at load against a compiled-in digest and ABI version. Canonical
+  numerical primitives: Thomas, safeguarded Newton, `pt::sqrt`/`pt::log`,
+  table lookups, the blocked pairwise sum ([#95]), and two canonical
+  level-axis operations ([#100]).
+- **migration (complete)** — The airless substrate step: one C++
+  implementation compiled by NVRTC for CUDA and built as a CPU library
+  ([#79]); Newton residuals evaluated once ([#80]); validation, forcing,
+  report and accumulation fused into one synchronization per step ([#81]);
+  GPU-first execution ([#82]). It was bitwise against the former Python
+  step on the T4 before that reference was removed in [#83].
+- **migration (in progress)** — Radiative transfer ([#95], [#96]):
+  `Radiation.fluxes` runs the native two-stream adding, correlated-k optics
+  and spectral sum on CUDA and the CPU. Stage R3, removing the Python
+  reference `tropoi.physics.radiation._reference`, is **not started**
+  ([record](docs/validation/radiation-native/README.md)).
+- **migration (in progress)** — PE dynamical core, following measured
+  bottlenecks ([#97]): spectral derivatives batched over levels ([#98], in
+  Python) and the sigma-coordinate column operators in C++ ([#100]). Stage
+  H, the boundary-layer solve through `numerics`, is not in this release:
+  its study found the canonical Thomas solve as accurate and conservative
+  as the production one (largest difference about 1.3e-16 of column
+  scale) and about 46× faster per solve on the T4, and its integration
+  follows this release ([record](docs/validation/pe-performance/README.md),
+  [study](docs/validation/atmosphere-baseline/README.md)).
+
+#### Visualization
+
+- **production** — `tropoi view CAPSULE …`, an offline browser viewer for
+  saved BVE, SWE, PE and radiative archives ([#58]): globe and map, playback,
+  streamlines, linked column profiles, meridional and zonal sections, zonal
+  means and the meridional mass streamfunction, with provenance on every
+  plot.
+- **production** — Viewer 3, one four-coordinate selection model for
+  atmospheric and airless archives ([#86], [#88]): longitude, latitude,
+  vertical and time each take a role (axis, fixed, reduced or none);
+  geopotential height above the surface; point histories; native-level
+  airless profiles. Then Mean/Min/Max reductions and density ([#89]);
+  flat-map wind streamlines as a layer ([#90]); ψ contours, full-wind
+  streamlines and arrows with the kinetic-energy split ([#91]); contours of
+  the mass streamfunction ([#92]); σ velocity and mass-continuity
+  diagnostics ([#93]).
+  Several reduction conventions are **provisional** and await owner review
+  ([decision register](docs/validation/viewer3/workspace-consolidation/DECISION_REGISTER.md)).
+- **prototype** — A standalone sky page, `docs/sky.html` ([#22], [#30]):
+  Rayleigh single scattering of a blackbody star by an explicit gas mixture,
+  labelled on the sky as a visual prototype ([SKY_VIEW.md](docs/SKY_VIEW.md)).
+
+#### Provenance, architecture and verification
+
+- **tooling** — `tropoi capsule fetch` and `tropoi capsule verify` ([#31]):
+  25 evidence capsules and two analysis bundles preserved with SHA-256
+  receipts covering every file, Drive file-ID indexes, and verified
+  retrieval ([run index](docs/runs/README.md),
+  [inventory](docs/validation/run_archive_2026-11-12/README.md)).
+- **tooling** — Architecture documentation that covers every package,
+  class and discovered entry path, enforced in CI ([#23]); an exhaustive
+  class tree and offline class atlas ([#32]); an interactive architecture
+  atlas with runtime traces, dispatch analysis, and a lifecycle migration
+  proposal in which no production code moves ([#33];
+  [architecture](docs/architecture/README.md)).
+- **tooling** — Decision and evidence records for the substrate
+  consolidation ([#74]), the atmospheric T4 baseline ([#84]), commit-level
+  evidence maps after squash merges ([#83], [#85]), and profiling and gate
+  tools under `tools/colab/` and `tools/radiation/`.
+
+### Changed
+
+Compatibility notes come first. Recorded runs and capsules keep their
+bytes, names and configuration hashes; a run that must be reproduced byte
+for byte is reproduced from the commit its manifest records
+([evidence and identity](docs/RELEASING.md#evidence-identity-and-numerical-acceptance)).
+
+#### Defaults and numerical results
+
+- **The default spectral transform is the separable FFT + Legendre
+  evaluator** on Gauss grids ([#43]). It agrees with the previous dense
+  evaluator to 1e-16–1e-14 relative (full PE tendency 7.5e-15 at T21,
+  1.8e-14 at T42), that is, to round-off; results differ from dense runs
+  only in their last digits. The dense evaluator and the
+  geodesic grid remain selectable, are deprecated, and warn
+  (`DEPRECATED:`); `TROPOI_SH_BACKEND=dense|separable` selects the
+  evaluator without code changes. Manifests record `transform_backend` and
+  `transform_evaluator`, checkpoints record the evaluator, and a resume
+  that would change it is refused.
+- **The default grid is Gauss latitude–longitude** for BVE, SWE, PE and
+  `Planet.generate`, sized from the truncation by
+  `gauss_grid_for_truncation(l_max)` (the 3/2 rule, even `nlat`,
+  `nlon = 2·nlat`; T21 → 32×64, T42 → 64×128) ([#44]). Explicit dimensions
+  still win. The geodesic grid must now be requested explicitly. Because
+  the right-sized grid enlarges the CFL length scale, lat–lon runs that
+  previously inherited 128×256 take about 3.95× fewer steps.
+  Held–Suarez and the radiative core set their own grids and are unaffected.
+- **Preset identities moved with the grid** ([#44]): `rh4` (now lat–lon
+  32×64), `two-vortices-quick` (lat–lon 14×28; its 12×24 dimensions were
+  removed), `swe-default`, `swe-williamson5`, `pe-thermal-wave` and
+  `pe-orographic-rest` have new configuration hashes. `tropoi run bve
+  --preset rh4` no longer runs the geodesic configuration that
+  [VALIDATION.md](docs/VALIDATION.md#rh4-benchmark) records.
+- **Saved-run replays use the current evaluator** ([#44]): diagnostics
+  re-derived from an older capsule move only in their last digits.
+  Configurations without a `"grid"` key are still read as geodesic
+  (`LEGACY_GRID_TYPE`), which the five grid-less BVE capsules require.
+- **The radiative presets turn frictional heating on** ([#34]).
+  `earth_gray_dry()` and `jupiter_schneider_liu()` default to
+  `frictional_heating=True`, their default experiment ids follow the flag,
+  and the CLI gains `--no-frictional-heating`. The `RadiativeConfig` field
+  default remains `False`, so older configuration files still load as the
+  unheated experiment.
+- **Radiative preset hashes changed with the illumination geometry**
+  ([#66]). The `jupiter-schneider-liu`, `dev-thai-*` and
+  `dev-mars-gray-flat*` presets now state their forcing as an orbit
+  (forcing equal to the archived formulas to ≤ 1e-12; the Mars hour angle
+  gains the equation of time) and have new `config_sha256` values;
+  `earth-gray-dry` keeps `748cec4b…`. The configuration kinds
+  `instantaneous` and `tidally_locked`, and `InstantaneousInsolation` /
+  `TidallyLockedInsolation`, are removed; the builder rejects them and
+  points to tag `substrate-cpu-verified-v1`. The THAI Ben 2 requirement G8
+  (bitwise rerun at a new commit) no longer holds, because the zenith
+  cosine changes at round-off level; the requirement and its evidence are
+  unaltered ([shared physics](docs/radiation/SHARED_PHYSICS.md)).
+- Canonical CIAAW molar masses shift the presets' gas constants by
+  ≤ 5e-5 relative ([#30]); configuration hashes were unchanged by that
+  change.
+
+#### Run identifiers, archives and configuration
+
+- **Run ids name their grid** ([#45]): the grid token is
+  `gl{nlat}x{nlon}` for Gauss lat–lon (for example `…_rh4_rot24h_gl32x64_l21_dt6h`)
+  and `r{resolution}` for geodesic, as before. Ids stay eight
+  underscore-separated tokens, and configuration hashes did not move.
+  Four committed capsules carry an `r…` token for a lat–lon grid;
+  `config.json` is authoritative ([reading a run id](docs/runs/README.md)).
+- **Airless point collections publish per-point diagnostics** ([#75]):
+  `points` runs store no area weights and write `per_point_<quantity>_W_m2`
+  series and per-point cycle entries instead of `mean_*`/`global_*` keys.
+  `column_kind` is recorded in `config.json`, `grid.npz` and each cycle
+  entry. Global lat–lon runs are numerically unchanged.
+- Airless `grid.npz` stores `lat_rad`, `lon_rad` and `layout`, and replays
+  use them ([#76]); `state.npz` records each cycle's `dt`, `first_step` and
+  cadence ([#72]).
+- New provenance in `config.json`: `physics_datasets` ([#30]),
+  `substrate_implementation` ([#79]), `radiation_implementation` ([#96]),
+  and the execution environment from `execution_identity` ([#82]).
+- The viewer's HTTP routes `structure` and `diagnostic` are replaced by one
+  validated `select` route; `frame` remains for the globe's binary format
+  ([#86], [#88]). The legacy flat map is replaced by the Explorer, and the
+  globe follows the Explorer's selection ([#89]).
+
+#### Execution and installation
+
+- **Airless runs are GPU-first with no CPU fallback** ([#82]). The CUDA
+  backend is the default; the CPU is used only on explicit request
+  (`--device cpu`, `backend="numpy"`, or
+  `TROPOI_EXECUTION=cpu-verification`), and an unusable CUDA fails before a
+  run directory is created. The airless command's `--backend {numpy,cupy}`
+  option (default NumPy) is replaced by the hidden `--device {cuda,cpu}`.
+  CPU runs no longer import CuPy. Held–Suarez and the radiative runners are
+  unchanged and remain GPU-only.
+- `pip install -e .` builds the optional native CPU libraries when GCC or
+  Clang is available ([#79], [#95]); without them the package installs and
+  GPU execution works, and CPU execution fails with build instructions.
+  MSVC is not supported. GPU kernels compile at run time through NVRTC and
+  are cached on disk.
+- Airless runs with one worker start no process pool, and several workers
+  use `spawn` where `fork` is unavailable, fixing every airless run on
+  Windows ([#72]).
+
+#### Python API
+
+- Removed: `tropoi.spatial.optics` (moved into `tropoi.physics`) and
+  `GasMixture` ([#30]); the `transform_backend=` parameter of
+  `build_planet`, `build_swe_model` and `build_pe_model` ([#44]); the
+  `chunk` argument of `Radiation.fluxes` ([#96]); the layer-mean skin mode
+  of `ConductiveSubstrate` ([#67]); `materials.conductivity_derivative` and
+  the Python Thomas solver ([#83]).
+- Moved: the substrate time step to
+  `tropoi.temporal.substrate.BackwardEulerSubstrate`, with the Thomas solve
+  in `tropoi.numerics` ([#78]).
+- Now required: `ConductiveSubstrate` albedo, emissivity, geothermal flux
+  and initial temperature; `ConductiveSubstrate.constant` heat capacity
+  plus one of k or I; `Stratum.radiative_reference_temperature` when its
+  radiative coefficient is non-zero; `SlabSurface` albedo and emissivity
+  ([#77]); explicit `ConductiveSubstrate` interfaces, from
+  `tropoi.spatial.vertical` ([#76]).
+- Compositions without optical data are refused by the consumer that needs
+  them, by name ([#30]); unsupported radiation providers are refused when a
+  `Radiation` is built ([#96]).
+- `tropoi gen`: `--grid-resolution` selects geodesic explicitly (and
+  warns), `--nlat`/`--nlon` are added, and asking for both grid families is
+  refused ([#44]).
+
+#### Documentation and fixes
+
+- The reference hierarchy was aligned with the v0.3.0 dry dynamics ([#27]):
+  subsystem guides moved beside their code, superseded audits and completed
+  plans were removed (recoverable from Git history), and status claims were
+  corrected.
+- Security: data-derived values in the architecture atlas are escaped, and
+  runtime traces are type-checked when loaded (CodeQL
+  `js/xss-through-dom`,
+  [issue #62](https://github.com/AlexandreEros/Palintropos/issues/62))
+  ([#63], [#64]).
+- A browser test's fixed sleep was replaced by polling ([#28]).
+
+### Performance
+
+Measurements are on the hardware named, with the method in the linked
+record. They are not guarantees for other hardware.
+
+| Change | Measurement | Record |
+| --- | --- | --- |
+| Separable transform ([#43]) | Full PE step 10.76 → 0.67 s at T42 (16.1×), 0.864 → 0.372 s at T21 (2.32×); CuPy pool at T42 422 → 75 MB (GeForce MX110) | [#43] |
+| Right-sized default grid ([#44]) | about 3.95× fewer steps for lat–lon runs that inherited 128×256 | [#44] |
+| Fused Monin–Obukhov kernel, opt-in ([#42]) | 34.5 → 1.35 ms at 2,048 columns (25×) (MX110) | [MONIN_OBUKHOV.md](docs/radiation/MONIN_OBUKHOV.md) |
+| Native substrate step ([#79], [#80], [#81], [#83]) | Complete airless runner at 90×180×51: about 106 ms/step (Python/CuPy reference) → 29.6 ([#79]) → 21.0 ([#80]) → 19.4 ([#81]) → 19.5 ms ([#83]); memory pool 375 → 93 MB; warm kernel load 0.037 s (Tesla T4) | [consolidation evidence](docs/validation/consolidation-evidence/) |
+| Native radiative transfer ([#96]) | One THAI `Radiation.fluxes` call 0.962 → 0.152 s; Earth gray call 27.1 → 2.1 ms (T4) | [radiation-native](docs/validation/radiation-native/README.md) |
+| Batched spectral derivatives ([#98]) | Held–Suarez T42 38.4 → 26.9 ms/step; Earth gray T21 68.2 → 40.3; THAI 288 → 242 (T4) | [pe-candidate1](docs/validation/pe-candidate1/) |
+| Native σ-column operators ([#100]) | Held–Suarez T42L20 27.7 → 13.7 ms; Earth T21L25 48.5 → 24.6; THAI T21L40 249.7 → 219.0. Cumulative since the post-R2 baseline: −66 %, −66 %, −27 % (T4, medians) | [pe-candidate2](docs/validation/pe-candidate2/README.md) |
+
+### Validation
+
+What this release's evidence establishes, and how far it reaches. Three
+distinctions run through it: a capability can exist without comprehensive
+scientific validation; a numerical implementation can be verified without
+validating a planetary climate; and a published comparison that no
+comparable experiment has attempted is **not evaluated**, not failed. A
+historical verdict is reported as what it was, alongside what the evidence
+behind it establishes. The v0.3.0 Held–Suarez acceptance results are
+unchanged and were not re-run.
+
+- **Gray radiative–dynamical energy accounting** ([#29], [#34]). The energy
+  criteria A1–A4 are applied by tests to the committed evidence. The
+  pre-registered controlled comparison C1–C4 (300-day dry gray Earth,
+  heated and unheated, T21L25, NVIDIA L4) met all four criteria; the heated
+  residual was −0.0016 W m⁻². Established for the tested configurations
+  only; no published 3-D radiative benchmark was reproduced
+  ([radiation status](docs/radiation/README.md),
+  [test results](docs/radiation/TEST_RESULTS.md)).
+- **Flat-Mars development runs** ([#35]–[#38]). Engineering experiments
+  toward Isca M-I (Thomson & Vallis 2019), **not an M-I reproduction**. The
+  paper's quantitative M-I result is a seasonal zonal-mean wind (its
+  Fig. 4b, L_s 225°–315°), compared *qualitatively* with MACDA; the runs
+  are T21, flat, at most 60 sols, and cover L_s 0°–29°. The published
+  comparison is therefore **not evaluated** by any Palintropos experiment.
+  - *What the evidence establishes.* The integrations stay finite, within
+    plausible temperatures, and close their atmospheric and whole-system
+    energy budgets to about 10⁻⁴ of the forcing. The energy-conserving
+    sponge removed the pilot's undamped top levels, as predicted. The
+    boundary-layer stress lowered the lowest-level winds by about a
+    quarter (63 → 47 m s⁻¹). A southern westerly jet (zonal mean about
+    90–99 m s⁻¹) strengthens toward southern autumn, the expected
+    seasonal response; M-I's own Fig. 4b jet exceeds 140 m s⁻¹. The
+    surface-temperature peak at 17.0 h matches the linearised expectation
+    for M-I's 2 m slab (about 18 h). The ln-p_s core's mean-p_s drift grows
+    with the flow (−2.6 × 10⁻⁵ over 60 sols, about 1.4 × 10⁻⁶ of the
+    forcing in energy): negligible for these budgets, relevant to
+    year-long runs.
+  - *What the historical verdicts do and do not establish.* Criteria
+    M1–M7 and N1 were pre-registered, and M1 (winds), M5, M6 and M7 were
+    recorded as not met. The [requirements audit](docs/radiation/MARS_MI_REQUIREMENTS_AUDIT.md)
+    found that none of them comes from the paper. M2–M4 and M6 reuse
+    thresholds calibrated after the fact on dry gray Earth; the others have
+    no recorded basis. M2 and M6 judge quantities that Isca's M-I removes
+    by construction with its mass and energy fixers. M5's 11–16 h window
+    conflicts with M-I's slab, and M7 was judged on wind speed rather than
+    the registered |u|. These "not met" verdicts are therefore failed
+    project predictions and thresholds, not evidence of a model defect.
+    The criteria, measurements and verdict files stay on record unchanged.
+  - The Monin–Obukhov kernels reproduce Isca's published checksums at
+    0 ulp and its per-column literals to the literals' precision ([#42]).
+    In a 60-day comparison with FHZ06 (one run per configuration),
+    Monin–Obukhov moved only the boundary-layer kinetic sink and depth
+    beyond the day-to-day spread ([#38]).
+- **THAI development evidence** ([#53], [#56], [#57]). Imported tables
+  reproduce their pinned content hashes; 5-day runs close their energy
+  budgets; the layer-linear source reduced the upper-level temperature
+  alternation about tenfold in a matched replay. No comparison with the
+  published THAI results has been made with a comparable experiment, so
+  that comparison is not evaluated.
+- **Airless solver** ([#61], [#67]): gates G1–G5 against analytical
+  solutions; Planet One gates G-B (orders 1.99–2.00 in space, 0.95–1.00 in
+  time), G-R, G-P (with the recorded amendments A1 and E1), G-GPU (CPU/GPU
+  ≤ 1.9e-11 K) and G-G; G-I against the independent `heat1d` code on the
+  owner-approved four-level evidence (R2; the strict three-level evaluation
+  R1 failed and remains on record). VPW99 deep temperatures fall within the
+  10 K investigation threshold. Level L4 is **not evaluated**
+  ([gates](docs/validation/PLANET-ONE-GATES.md),
+  [status](docs/validation/PLANET-ONE-STATUS.md)).
+- **Ceres transient** ([#72]): a finite transient simulation through the
+  public command, reproduced bitwise by an independent driver. It does not
+  establish an equilibrated or observationally validated Ceres climate.
+- **Native migrations** met the bitwise contracts approved for them,
+  against the code they replace (these contracts are not a general
+  requirement; see [RELEASING.md](docs/RELEASING.md#evidence-identity-and-numerical-acceptance)).
+  Their independent verification is the analytical, manufactured,
+  conservation and finite-difference tests that do not use the replaced
+  code as their expectation ([#83]). The contracts covered the
+  substrate on the T4 across production, terminator, Ceres and gate cases
+  before removal of its reference ([#79], [#80], [#81], [#83]); radiative transfer on the
+  GPU across THAI, Earth and 23 coverage cases, with the CPU library
+  characterized (≤ 6.4e-14 relative) rather than gated ([#96]); the PE
+  candidates as 6 + 72-step trajectories on Held–Suarez, Earth and THAI
+  ([#98], [#100]).
+- **Viewers**: Viewer 3 against Viewer 2 on four atmospheric archives,
+  with byte-identical maps and exactly equal columns, sections and zonal
+  means ([#86]); the four-coordinate engine against [#86]'s, 924
+  comparisons with no failure ([#88]); zonal means against run accumulators
+  to 2e-9 ([#58]); the W5 divergent share bitwise against the recorded
+  figure ([#91]) ([viewer3](docs/validation/viewer3/README.md)). These are
+  equivalence checks, not approval of the provisional reduction rules.
+- **Evidence preservation** ([#31]): 768 files (887,956,683 bytes) re-downloaded
+  and verified against their originals. These are transport checks, not
+  scientific reruns.
+- **Sky page** ([#22]): JavaScript/NumPy parity to 1e-9 relative, and the
+  dry-air cross section against Bodhaine et al. (1999) to 0.094 %. This is
+  agreement between two implementations, not validation of sky colour.
+
+### Limitations
+
+- **The sky page is a visual prototype**, not validated sky-colour physics:
+  single scattering only; no aerosols, clouds, gas absorption, refraction
+  or polarization; the star is placed by hand.
+- **The published M-I comparison is not evaluated.** The flat-Mars runs
+  are T21, flat, 60 sols at most, with no Mars year, topography, dust or
+  CO₂ condensation, a 600 s step against Isca's 110 s, and a surface–
+  diffusion coupling that is not jointly implicit as in Isca. A comparable
+  experiment needs a seasonal integration through L_s 225°–315°. The
+  core's mean-p_s drift, which grows with the flow, matters for runs of
+  that length.
+- **Correlated-k development does not establish a validated planetary
+  radiation model.** The THAI presets are development presets; no THAI
+  comparison passes; Ben 2's upper-level wind decoherence and its
+  Δt = 1200 s instability are open (issue #47); the correlated-k shortwave
+  signature records a default stellar temperature (issue #59); k-tables
+  must be imported locally.
+- **The Ceres fixture is an idealized transient, not a Ceres climate.**
+  It simulates two mean solar days from a 160 K isothermal start, does not
+  reach periodic equilibrium,
+  uses a vertical grid not refined for the 1.57 mm diurnal skin depth, and
+  includes assumed material inputs.
+- **Mercury**: level L4 is not evaluated, and at the production time step
+  the surface temperature carries about 1 K of error in the first hours
+  after sunrise.
+- **Unfinished migration work**: Stage H is not integrated in this
+  release (its integration follows); radiation stage R3 is not started;
+  audit finding 7 is open; and the substrate runner's launch target P3
+  (20 launches per step; 40 measured) is unmet. P3 is an engineering
+  target for performance, not a correctness criterion
+  ([deferred work](docs/validation/pe-performance/README.md#deferred-work-recorded)).
+- **Atmospheric physics**: moisture, clouds and aerosols are absent;
+  general planetary-climate validation is outstanding; heat capacity and
+  gravity are constant and the equations shallow-atmosphere. The gray
+  Jupiter runs developed no jets. ∇⁸ temperature diffusion along σ is an
+  enthalpy sink that frictional heating compensates but does not fix.
+- **Benchmarks not yet re-run**: the Held–Suarez, Williamson 5 and RH4
+  results were measured with earlier implementations (at the commits their
+  records name) and have not been re-run with the v0.4.0 defaults. They
+  document those implementations. Not re-run does not mean failed: the
+  current implementation has no fresh verdict either way, and needs one
+  for each benchmark whose capability it changed.
+- **Platform**: the native CPU libraries need GCC or Clang (no MSVC), so
+  CPU execution and CPU verification are unavailable on native Windows.
+- **Licensing**: the repository has no `LICENSE` file, while the
+  Monin–Obukhov formulation follows GPL-3.0 Isca. The question was flagged
+  in [#38] and [#42] and is undecided.
+
+The full register of present limitations is
+[docs/KNOWN_LIMITATIONS.md](docs/KNOWN_LIMITATIONS.md).
+
+## [0.2.0] — 2026-07-16
+
+Tagged as `v0.2.0`; no changelog was kept before v0.4.0. Versions before
+0.4.0 are described by their tags, Git history, and the records in
+[docs/](docs/README.md).
+
+[Unreleased]: https://github.com/AlexandreEros/Palintropos/compare/v0.4.0...HEAD
+[0.4.0]: https://github.com/AlexandreEros/Palintropos/compare/0c6883f...v0.4.0
+[0.2.0]: https://github.com/AlexandreEros/Palintropos/releases/tag/v0.2.0
+[#22]: https://github.com/AlexandreEros/Palintropos/pull/22
+[#23]: https://github.com/AlexandreEros/Palintropos/pull/23
+[#27]: https://github.com/AlexandreEros/Palintropos/pull/27
+[#28]: https://github.com/AlexandreEros/Palintropos/pull/28
+[#29]: https://github.com/AlexandreEros/Palintropos/pull/29
+[#30]: https://github.com/AlexandreEros/Palintropos/pull/30
+[#31]: https://github.com/AlexandreEros/Palintropos/pull/31
+[#32]: https://github.com/AlexandreEros/Palintropos/pull/32
+[#33]: https://github.com/AlexandreEros/Palintropos/pull/33
+[#34]: https://github.com/AlexandreEros/Palintropos/pull/34
+[#35]: https://github.com/AlexandreEros/Palintropos/pull/35
+[#36]: https://github.com/AlexandreEros/Palintropos/pull/36
+[#37]: https://github.com/AlexandreEros/Palintropos/pull/37
+[#38]: https://github.com/AlexandreEros/Palintropos/pull/38
+[#42]: https://github.com/AlexandreEros/Palintropos/pull/42
+[#43]: https://github.com/AlexandreEros/Palintropos/pull/43
+[#44]: https://github.com/AlexandreEros/Palintropos/pull/44
+[#45]: https://github.com/AlexandreEros/Palintropos/pull/45
+[#53]: https://github.com/AlexandreEros/Palintropos/pull/53
+[#54]: https://github.com/AlexandreEros/Palintropos/pull/54
+[#56]: https://github.com/AlexandreEros/Palintropos/pull/56
+[#57]: https://github.com/AlexandreEros/Palintropos/pull/57
+[#58]: https://github.com/AlexandreEros/Palintropos/pull/58
+[#61]: https://github.com/AlexandreEros/Palintropos/pull/61
+[#63]: https://github.com/AlexandreEros/Palintropos/pull/63
+[#64]: https://github.com/AlexandreEros/Palintropos/pull/64
+[#66]: https://github.com/AlexandreEros/Palintropos/pull/66
+[#67]: https://github.com/AlexandreEros/Palintropos/pull/67
+[#72]: https://github.com/AlexandreEros/Palintropos/pull/72
+[#73]: https://github.com/AlexandreEros/Palintropos/pull/73
+[#74]: https://github.com/AlexandreEros/Palintropos/pull/74
+[#75]: https://github.com/AlexandreEros/Palintropos/pull/75
+[#76]: https://github.com/AlexandreEros/Palintropos/pull/76
+[#77]: https://github.com/AlexandreEros/Palintropos/pull/77
+[#78]: https://github.com/AlexandreEros/Palintropos/pull/78
+[#79]: https://github.com/AlexandreEros/Palintropos/pull/79
+[#80]: https://github.com/AlexandreEros/Palintropos/pull/80
+[#81]: https://github.com/AlexandreEros/Palintropos/pull/81
+[#82]: https://github.com/AlexandreEros/Palintropos/pull/82
+[#83]: https://github.com/AlexandreEros/Palintropos/pull/83
+[#84]: https://github.com/AlexandreEros/Palintropos/pull/84
+[#85]: https://github.com/AlexandreEros/Palintropos/pull/85
+[#86]: https://github.com/AlexandreEros/Palintropos/pull/86
+[#88]: https://github.com/AlexandreEros/Palintropos/pull/88
+[#89]: https://github.com/AlexandreEros/Palintropos/pull/89
+[#90]: https://github.com/AlexandreEros/Palintropos/pull/90
+[#91]: https://github.com/AlexandreEros/Palintropos/pull/91
+[#92]: https://github.com/AlexandreEros/Palintropos/pull/92
+[#93]: https://github.com/AlexandreEros/Palintropos/pull/93
+[#95]: https://github.com/AlexandreEros/Palintropos/pull/95
+[#96]: https://github.com/AlexandreEros/Palintropos/pull/96
+[#97]: https://github.com/AlexandreEros/Palintropos/pull/97
+[#98]: https://github.com/AlexandreEros/Palintropos/pull/98
+[#100]: https://github.com/AlexandreEros/Palintropos/pull/100
+[#101]: https://github.com/AlexandreEros/Palintropos/pull/101
