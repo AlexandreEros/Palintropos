@@ -39,7 +39,7 @@ flowchart TD
         n_tropoi_ospatial_otransforms_ocuda["spatial.transforms.cuda (1 module)"]
     end
     subgraph g_physics["layer physics"]
-        n_tropoi_ophysics["physics (19 modules)"]
+        n_tropoi_ophysics["physics (20 modules)"]
         n_tropoi_ophysics_onative["physics.native (1 module)"]
         n_tropoi_ophysics_oradiation["physics.radiation (7 modules)"]
     end
@@ -56,6 +56,7 @@ flowchart TD
     n_tropoi_ocli -->|3| n_tropoi_ospatial
     n_tropoi_ocli -->|4| n_tropoi_ospatial_oterrain
     n_tropoi_ocli -->|1| n_tropoi_ospatial_otransforms_ocuda
+    n_tropoi_ophysics -->|1| n_tropoi_ophysics_onative
     n_tropoi_ophysics -->|1| n_tropoi_ophysics_oradiation
     n_tropoi_ophysics_onative -->|1| n_tropoi_onumerics_onative
     n_tropoi_ophysics_oradiation -->|1| n_tropoi_onumerics_onative
@@ -169,5 +170,5 @@ flowchart TD
     n_tropoi_otemporal_otendencies -->|3| n_tropoi_ospatial_ostates
     n_tropoi_otemporal_otendencies -->|1| n_tropoi_ospatial_oterrain
     n_tropoi_otemporal_otendencies -->|2| n_tropoi_otemporal
-    linkStyle 102 stroke:#d62728,stroke-width:2px
+    linkStyle 103 stroke:#d62728,stroke-width:2px
     style legend fill:none,stroke:#999,stroke-dasharray:2 2

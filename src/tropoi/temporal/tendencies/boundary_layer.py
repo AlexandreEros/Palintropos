@@ -228,10 +228,9 @@ class BoundaryLayerDiffusion:
             stress_conductance = rho1 * coefficient * speed1
 
         # The implicit solves and the changes they imply.
-        u_new = implicit_column_diffusion(u, mass, conductance_m, w,
-                                          bottom_conductance=stress_conductance)
-        v_new = implicit_column_diffusion(v, mass, conductance_m, w,
-                                          bottom_conductance=stress_conductance)
+        # u and v share the momentum matrix: one assembly, one launch.
+        u_new, v_new = implicit_column_diffusion(xp.stack((u, v)), mass, conductance_m, w,
+                                                 bottom_conductance=stress_conductance)
         s_new = implicit_column_diffusion(dse, mass, conductance_h, w)
         du = u_new - u
         dv = v_new - v

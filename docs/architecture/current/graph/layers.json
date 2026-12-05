@@ -173,8 +173,8 @@
     {
       "depth": 5,
       "id": "physics",
-      "internal_package_edges": 2,
-      "modules": 27,
+      "internal_package_edges": 3,
+      "modules": 28,
       "packages": 3
     },
     {
