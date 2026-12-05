@@ -99,11 +99,11 @@ description of composition, molecular properties and stellar illumination
 two-stream radiation coupled to the PE core
 ([radiation status](docs/radiation/README.md)), and the standalone
 single-scattering sky page ([sky view](docs/SKY_VIEW.md)), a visual
-prototype, not a validated sky colour. Moist physics, real gas opacities
-and general planetary-climate validation remain future work
-([radiative-transfer milestone](https://github.com/AlexandreEros/Palintropos/issues/26)).
-Expanded architecture coverage remains in
-[open PR #23](https://github.com/AlexandreEros/Palintropos/pull/23).
+prototype, not a validated sky colour. Correlated-k (real-gas) opacity
+exists only in development presets ([opacity](docs/radiation/OPACITY.md)),
+and moist physics and general planetary-climate validation remain future
+work. A separate, conduction-only branch simulates airless worlds such as
+Mercury ([Planet One status](docs/validation/PLANET-ONE-STATUS.md)).
 
 ## Model cores
 
@@ -440,23 +440,32 @@ environment boundaries. Historical suite counts are not current coverage.
 
 - No moisture or time-varying terrain in any solver. Radiation is the
   idealized gray scheme of the radiative–dynamical experiments (prescribed
-  optical depths; no real gas opacities) plus the standalone
-  single-scattering sky page; neither validates a planetary climate or a
-  sky colour. Real terrain can be imported (SWE initial states,
+  optical depths), correlated-k optics in development presets only (tables
+  imported locally, not shipped), and the standalone single-scattering sky
+  page, a visual prototype. None validates a planetary climate or a sky
+  colour. Real terrain can be imported (SWE initial states,
   `tropoi run pe --terrain`), but only as fixed band-limited bottom
-  topography. PE forcing is Held–Suarez or the gray radiation; BVE and SWE
-  are unforced. The terrain from `Planet.generate` is decorative only.
+  topography. PE forcing is Held–Suarez or the radiative driver; boundary-
+  layer diffusion is opt-in and used only by development presets. BVE and
+  SWE are unforced. The terrain from `Planet.generate` is decorative only.
+- Airless worlds are conduction-only, with no atmosphere. The Mercury
+  evaluation is incomplete, and the Ceres fixture is a short demonstration,
+  not a Ceres simulation.
 - BVE and SWE are single-layer.
 - The semi-implicit stepper exists for PE and was used for the Held–Suarez
   runs; BVE and SWE are explicit RK4 only. There is no stability control for
   explicit viscosity. The PE core has no CFL control.
 - The geodesic grid's quadrature is approximate and depends on how the grid is
   oriented. The Gauss grid is the reference.
-- Numerical integration requires CUDA/CuPy; saved-run reading, host
+- Atmospheric integration requires CUDA/CuPy; saved-run reading, host
   synthesis, many views and CPU CI work without it. There is no independent
-  CPU dynamical core to cross-check the GPU solver.
-- The default dense transforms limit resolution on small GPUs. Windows display
-  GPUs can hit driver timeouts (TDR) on large kernels.
+  CPU dynamical core to cross-check the GPU solver. Airless runs use CUDA by
+  default and the CPU only for explicit verification, which needs the native
+  libraries (GCC or Clang; not MSVC).
+- The separable transform needs a Gauss grid it can factorize; other grids,
+  including the geodesic grid, fall back to the dense evaluator, whose memory
+  limits resolution on small GPUs. Windows display GPUs can hit driver
+  timeouts (TDR) on large kernels.
 
 Details: [current limitations](docs/KNOWN_LIMITATIONS.md).
 
@@ -479,6 +488,8 @@ explains each layer and leads to concise directory READMEs and subsystem guides:
 - [Validation](docs/VALIDATION.md), [Held–Suarez](docs/held_suarez/README.md)
   and [measurement records](docs/validation/README.md): accepted results,
   frozen criteria, scientific limits and reproducibility assets.
+- [Changelog](CHANGELOG.md) and [release procedure](docs/RELEASING.md): what
+  each version contains, what changed numerically and how releases are cut.
 - [Examples](examples/README.md), [notebooks](notebooks/README.md) and
   [figure recipes](docs/figures/README.md): reproducible workflows.
 
