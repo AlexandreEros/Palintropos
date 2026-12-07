@@ -1,0 +1,39 @@
++ cd /content
++ git clone -q https://github.com/AlexandreEros/Palintropos.git repo
++ cd repo
++ git fetch -q origin claude/c4-bl-wind-synthesis
++ git worktree add -q --detach /content/main ab5726c87aceac530c7620de37494d703b12b074
++ git worktree add -q --detach /content/branch bd368c09f778bdd795b6525d91f3dee9f1572442
++ git -C /content/main rev-parse HEAD
+ab5726c87aceac530c7620de37494d703b12b074
++ git -C /content/branch rev-parse HEAD
+bd368c09f778bdd795b6525d91f3dee9f1572442
++ cd /content/branch
++ pip install -q --no-deps -e .
++ tail -5
++ python -c 'import tropoi; print(tropoi.__file__)'
+/content/branch/src/tropoi/__init__.py
++ python -I tools/radiation/opacity/fetch_socrates.py --set core
+sp_lw_dsa_mars/sp_lw_17_dsa_mars                                 39293  e1197e49351953c3  fetched
+sp_lw_dsa_mars/sp_lw_17_dsa_mars_k                             5222825  57e679a713d2ffb1  fetched
+sp_lw_dsa_ar10bar/sp_lw_15_dsa_ar10bar                           49157  7bfb63eb1c0ca2fd  fetched
+sp_lw_dsa_ar10bar/sp_lw_15_dsa_ar10bar_k                       4414929  da6393d5646fe5ba  fetched
++ python -I tools/radiation/opacity/fetch_socrates.py --set shortwave
+sp_sw_dsa_mars/sp_sw_42_dsa_mars_trappist1                       88479  f2730774ae08ad72  fetched
+sp_sw_dsa_mars/sp_sw_42_dsa_mars_trappist1_k                  10410696  222801f3faf244ed  fetched
+sp_sw_dsa_ar10bar/sp_sw_43_dsa_ar10bar_trappist1                116554  704f9776a1fd16f3  fetched
+sp_sw_dsa_ar10bar/sp_sw_43_dsa_ar10bar_trappist1_k            11400655  977f2cdd90f73412  fetched
++ mkdir -p /content/opacity_rec
++ python -I tools/radiation/opacity/import_socrates.py --case thai_ben2 --record-dir /content/opacity_rec
++ tail -1
+{"file": "thai-ben2-sp-lw-17-dsa-mars.npz", "sha256": "9d4c18a6822690aa12051598695ca4d6946324bb36f8752a35d57b9963087e18"}
++ python -I tools/radiation/opacity/import_socrates.py --case thai_ben2_shortwave --record-dir /content/opacity_rec
++ tail -1
+{"file": "thai-ben2-sp-sw-42-dsa-mars-trappist1.npz", "sha256": "c2e873d40e3da41dd52a9b3187fd47cf65631481b03a152363f6bfc6300e8386"}
++ ls /content/branch/opacity_cache/tables
+thai-ben2-sp-lw-17-dsa-mars.json
+thai-ben2-sp-lw-17-dsa-mars.npz
+thai-ben2-sp-sw-42-dsa-mars-trappist1.json
+thai-ben2-sp-sw-42-dsa-mars-trappist1.npz
++ echo SETUP_DONE
+SETUP_DONE

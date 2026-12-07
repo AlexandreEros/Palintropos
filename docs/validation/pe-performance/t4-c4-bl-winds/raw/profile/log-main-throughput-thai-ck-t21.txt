@@ -1,0 +1,45 @@
+{
+ "bare_seconds_per_step": 0.17732882538888994,
+ "bare_seconds_per_step_repeats": [
+  0.17303226305555577,
+  0.19486126077777677,
+  0.17732882538888994
+ ],
+ "case": "thai-ck-t21",
+ "code": {
+  "git_commit": "ab5726c87aceac530c7620de37494d703b12b074",
+  "git_dirty": false
+ },
+ "config_sha256": "a963e4a71d599972a59e6aaa6449f7be53e0a4cbc570c3fd48983f8547a89a06",
+ "device": {
+  "cupy": "14.0.1",
+  "name": "Tesla T4",
+  "nvidia_smi": "Tesla T4, 580.82.07, 15360 MiB",
+  "total_memory_gb": 14.56317138671875
+ },
+ "dt": 1200.0,
+ "experiment_id": "dev-thai-ben2-ck-heated-T21L40",
+ "l_max": 22,
+ "memory_pool_total_bytes": 146879488,
+ "memory_pool_used_bytes": 17118720,
+ "mode": "throughput",
+ "nlat": 32,
+ "nlev": 40,
+ "nlon": 64,
+ "production_loop": {
+  "days": 1,
+  "seconds_per_step": 0.18679157973611243,
+  "steps": 72
+ },
+ "retained": 21,
+ "steps": 36,
+ "steps_per_day": 72,
+ "synced_other_steps": {
+  "count": 24,
+  "mean_seconds": 0.15362231120832348
+ },
+ "synced_radiation_steps": {
+  "count": 12,
+  "mean_seconds": 0.28232047099997243
+ }
+}
