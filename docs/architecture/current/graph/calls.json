@@ -678,7 +678,7 @@
     {
       "kind": "call",
       "source": "tropoi.physics.boundary_layer.implicit_column_diffusion",
-      "target": "tropoi.physics.boundary_layer._xp"
+      "target": "tropoi.physics.column_diffusion.solve"
     },
     {
       "kind": "call",
@@ -764,6 +764,26 @@
       "kind": "instantiate",
       "source": "tropoi.physics.column._finite_positive",
       "target": "tropoi.physics.column.ColumnError"
+    },
+    {
+      "kind": "call",
+      "source": "tropoi.physics.column_diffusion._kernel",
+      "target": "tropoi.physics.column_diffusion._capacity"
+    },
+    {
+      "kind": "call",
+      "source": "tropoi.physics.column_diffusion.solve",
+      "target": "tropoi.physics.column_diffusion._is_cupy"
+    },
+    {
+      "kind": "call",
+      "source": "tropoi.physics.column_diffusion.solve",
+      "target": "tropoi.physics.column_diffusion._kernel"
+    },
+    {
+      "kind": "call",
+      "source": "tropoi.physics.column_diffusion.solve",
+      "target": "tropoi.physics.column_diffusion.host_library"
     },
     {
       "kind": "constructor",
@@ -15042,6 +15062,41 @@
       "kind": "function",
       "module": "tropoi.physics.column",
       "qualname": "thin_atmosphere_surface_pressure_pa",
+      "type": "function"
+    },
+    {
+      "id": "tropoi.physics.column_diffusion._capacity",
+      "kind": "function",
+      "module": "tropoi.physics.column_diffusion",
+      "qualname": "_capacity",
+      "type": "function"
+    },
+    {
+      "id": "tropoi.physics.column_diffusion._is_cupy",
+      "kind": "function",
+      "module": "tropoi.physics.column_diffusion",
+      "qualname": "_is_cupy",
+      "type": "function"
+    },
+    {
+      "id": "tropoi.physics.column_diffusion._kernel",
+      "kind": "function",
+      "module": "tropoi.physics.column_diffusion",
+      "qualname": "_kernel",
+      "type": "function"
+    },
+    {
+      "id": "tropoi.physics.column_diffusion.host_library",
+      "kind": "function",
+      "module": "tropoi.physics.column_diffusion",
+      "qualname": "host_library",
+      "type": "function"
+    },
+    {
+      "id": "tropoi.physics.column_diffusion.solve",
+      "kind": "function",
+      "module": "tropoi.physics.column_diffusion",
+      "qualname": "solve",
       "type": "function"
     },
     {

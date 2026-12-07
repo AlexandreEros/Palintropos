@@ -75,6 +75,13 @@
       "module_edges": 1,
       "runtime_module_edges": 1,
       "source": "tropoi.physics",
+      "target": "tropoi.physics.native"
+    },
+    {
+      "kind": "imports",
+      "module_edges": 1,
+      "runtime_module_edges": 1,
+      "source": "tropoi.physics",
       "target": "tropoi.physics.radiation"
     },
     {
@@ -876,8 +883,8 @@
     },
     {
       "id": "tropoi.physics",
-      "internal_edges": 32,
-      "modules": 19
+      "internal_edges": 33,
+      "modules": 20
     },
     {
       "id": "tropoi.physics.native",

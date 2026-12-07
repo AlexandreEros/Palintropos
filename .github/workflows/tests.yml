@@ -48,6 +48,7 @@ jobs:
           python -c "from tropoi.numerics.native.library import host_library as h; l = h(); print(l.origin, l.flags, l.digest)"
           python -c "from tropoi.physics.radiation.native import host_library as h; l = h(); print(l.origin, l.flags, l.digest)"
           python -c "from tropoi.temporal.substrate_native import host_library as h; l = h(); print(l.origin, l.flags, l.digest)"
+          python -c "from tropoi.physics.column_diffusion import host_library as h; l = h(); print(l.origin, l.flags, l.digest)"
 
       - name: Run the CPU test suite
         run: python -m pytest -q

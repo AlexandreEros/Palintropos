@@ -6,6 +6,41 @@ and the stage sequence in `docs/validation/CONSOLIDATION-AUDIT.md` §15-17 as
 the guide to what comes next. Those documents keep their evidence and
 rulings, each with a dated note pointing here.
 
+## Update (5 December 2026): Stage H is implemented
+
+The owner lifted the deferral below and accepted the D3 evidence as
+sufficient: largest difference about 1.3e-16 of column scale, equal
+accuracy against an extended-precision solution, equal conservation, and
+one solve falling from 9.14 to 0.20 ms on the T4 (the u/v pair from 18.2
+to 0.29 ms). Bitwise equality with the replaced elimination is not
+required. The boundary layer's implicit solve now runs through
+`pt/physics/column_diffusion.h` and the canonical `pt::thomas`
+(`tropoi.physics.column_diffusion`), with u and v sharing one assembly and
+one launch. Its own tests derive their tolerances from the system's
+conditioning. End-to-end THAI timing on the T4 is still to be measured.
+The 3 December text below is kept as the record of that date.
+
+### Work held back only by arithmetic equivalence (5 December 2026)
+
+Items in this record and the radiation and consolidation records whose
+only recorded obstacle was that they would not reproduce the existing
+arithmetic bit for bit. Under the acceptance policy in `docs/RELEASING.md`
+each is judged on the evidence its own mathematics calls for.
+
+| Item | Recorded obstacle | What acceptance should rest on | Expected benefit |
+| --- | --- | --- | --- |
+| Candidate 4: batch the boundary layer's 162 scalar syntheses and 42 analyses into stacked transforms; fuse its elementwise work | "a different GEMM: probably not bitwise, so a tolerance decision" | The transforms are linear: the stacked synthesis must equal the per-level one to the GEMM's rounding (a few eps times the coefficient norm per output, by the dot-product error bound). Then a short THAI run whose energy budget and column conservation hold as before | Most of the roughly 140 ms of non-solve boundary-layer time per THAI step |
+| Candidate 5: Legendre and FFT work at T85 (batched FFT plans; a native FFT) | "cuFFT no (a native FFT is a tolerance decision)" | Transform round trips and spectral error by wavenumber against the current path, within the FFT's O(eps log N) error. Batched cuFFT plans perform the same transforms | 24% of the step at T85 |
+| R3: the closed-bottom normalization sum of the re-emitted stellar flux | "the canonical order would change closed-bottom correlated-k results by rounding" | A sum of positive terms: the canonical blocked pairwise sum is at least as accurate (error O(eps log n)). No preset combines a closed bottom with correlated-k | Removes the last Python reduction from the native radiation path, so the reference can be retired |
+| R3: the Python reference (`_reference.py`, `twostream.py`, provider `_layer_k`, `optical_properties`, `planck`) | Kept "to reproduce the bitwise gates" | The analytic tests (`test_radiation_twostream`, `test_radiation_kdist`: BVP solutions, closed forms, line-by-line) move to host exports of the canonical native layer functions, so they verify production code. Then the reference is removed | One radiation implementation; tests that exercise what runs |
+| The level sums of #100 (`pt/numerics/level_sums.h`) reproduce CuPy's internal reduction orders | Chosen so candidate 2 could be gated bitwise | Either order is a correctly rounded sum of the same terms; the canonical blocked pairwise sum has the smaller error bound. Consolidation, not speed | One summation order in `numerics` instead of two copies of CuPy's |
+| The transforms' frozen-arithmetic rule (dense `PointSetSphericalHarmonics`) | A comment freezing the dense evaluator's arithmetic for historical checksums | Transform accuracy against analytic harmonics and quadrature identities | Lets the dense path be reduced to the roles that need arbitrary points |
+
+Not held back by arithmetic, and so not on this list: the substrate's launch
+target P3 (an engineering target), and audit finding 7 (architecture).
+Precision studies (FP32 intermediates) are a separate track: they change
+accuracy on purpose and need the studies the precision plan describes.
+
 ## Owner priorities (3 December 2026)
 
 - **Stage H is deferred indefinitely.** It is not a prerequisite for any
@@ -30,7 +65,7 @@ rulings, each with a dated note pointing here.
 
 | Item | State | Where |
 | --- | --- | --- |
-| Stage H (boundary-layer solve through `numerics`, P6 ≤ 1.0 ms) | deferred indefinitely; criteria unresolved; P6 "not migrated" | `atmosphere-baseline/README.md`, audit §16 |
+| Stage H (boundary-layer solve through `numerics`, P6 ≤ 1.0 ms) | implemented 5 December 2026 on the D3 evidence (see the update above); end-to-end T4 timing pending | `atmosphere-baseline/README.md`, audit §16 |
 | P3 launches (substrate runner 40 > 20) | outstanding, as ruled on 27 November | audit §16 |
 | R3 (removing the Python radiative transfer `_reference`) | not started, unscheduled | `radiation-native/README.md` |
 | Audit finding 7 (run helpers in `held_suarez/experiment.py`) | open | audit §16 |

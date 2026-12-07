@@ -11,6 +11,7 @@ Index: [all packages](../index.md) · parent [`tropoi`](tropoi.md) · [`tropoi.p
 | `tropoi.physics` | empty | – | – |
 | `tropoi.physics.boundary_layer` | code | – | `boundary_layer_depth`, `diffusivity_profile`, `exchange_coefficient`, `implicit_column_diffusion`, `monin_obukhov_diffusivity_profile` |
 | `tropoi.physics.column` | code | `AtmosphericColumn`, `ColumnError` | `thin_atmosphere_mass_kg`, `thin_atmosphere_surface_pressure_pa` |
+| `tropoi.physics.column_diffusion` | code | – | `host_library`, `solve` |
 | `tropoi.physics.column_model` | code | `ColumnPhysics`, `PhysicsOutput`, `RadiativeConvectiveColumn` | – |
 | `tropoi.physics.composition` | code | `Composition`, `CompositionError` | `gas_constant_report` |
 | `tropoi.physics.constants` | code | – | – |
@@ -43,6 +44,7 @@ flowchart LR
         n_tropoi_ophysics["physics"]
         n_tropoi_ophysics_oboundary__layer["physics.boundary#95;layer"]
         n_tropoi_ophysics_ocolumn["physics.column"]
+        n_tropoi_ophysics_ocolumn__diffusion["physics.column#95;diffusion"]
         n_tropoi_ophysics_ocolumn__model["physics.column#95;model"]
         n_tropoi_ophysics_ocomposition["physics.composition"]
         n_tropoi_ophysics_oconstants["physics.constants"]
@@ -61,12 +63,14 @@ flowchart LR
         n_tropoi_ophysics_osurface["physics.surface"]
         n_tropoi_ophysics_othermodynamics["physics.thermodynamics"]
     end
+    p_tropoi_ophysics_onative["package physics.native"]
     p_tropoi_ophysics_oradiation["package physics.radiation"]
     p_tropoi_orepresentation_ovisual["package representation.visual"]
     p_tropoi_orun_oairless["package run.airless"]
     p_tropoi_orun_oradiative["package run.radiative"]
     p_tropoi_otemporal["package temporal"]
     p_tropoi_otemporal_otendencies["package temporal.tendencies"]
+    n_tropoi_ophysics_oboundary__layer --> n_tropoi_ophysics_ocolumn__diffusion
     n_tropoi_ophysics_oboundary__layer -.-> n_tropoi_ophysics_omonin__obukhov
     n_tropoi_ophysics_oboundary__layer --> n_tropoi_ophysics_osurface
     n_tropoi_ophysics_ocolumn --> n_tropoi_ophysics_oconstants
@@ -124,8 +128,10 @@ flowchart LR
     p_tropoi_otemporal_otendencies -->|1| n_tropoi_ophysics_omonin__obukhov
     p_tropoi_otemporal_otendencies -.->|1| n_tropoi_ophysics_omonin__obukhov__cuda
     p_tropoi_otemporal_otendencies -->|1| n_tropoi_ophysics_osurface
+    n_tropoi_ophysics_ocolumn__diffusion -->|1| p_tropoi_ophysics_onative
     n_tropoi_ophysics_ocolumn__model -->|1| p_tropoi_ophysics_oradiation
     classDef other fill:none,stroke-dasharray:3 3
+    class p_tropoi_ophysics_onative other
     class p_tropoi_ophysics_oradiation other
     class p_tropoi_orepresentation_ovisual other
     class p_tropoi_orun_oairless other

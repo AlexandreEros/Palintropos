@@ -21,8 +21,30 @@ software, never a planetary result:
 
 ## [Unreleased]
 
-Nothing yet. Add entries here as pull requests merge; see
-[RELEASING.md](docs/RELEASING.md#the-changelog-convention).
+### Changed
+
+- **The boundary layer's implicit vertical diffusion runs in native code**
+  (Stage H of the PE migration, [#104]).
+  `tropoi.physics.boundary_layer.implicit_column_diffusion` keeps its
+  signature; `pt/physics/column_diffusion.h` assembles each column's
+  symmetric, strictly diagonally dominant matrix once and eliminates it
+  with the canonical `pt::thomas`, on the GPU through NVRTC and on the CPU
+  through a new library, `tropoi.physics._column_diffusion_native`. The
+  wind's u and v share one assembly and one launch. The CuPy elimination
+  it replaces is removed.
+  *Numerical change*: results differ from 0.4.0 at round-off, in the last
+  bits of the boundary-layer winds and, through them, of everything
+  downstream; the D3 study measured the largest difference at about
+  1.3e-16 of a column's scale, with equal accuracy against an
+  extended-precision solution and equal conservation. The CPU and CUDA
+  builds perform the same correctly rounded operations in the same order,
+  so they agree bitwise. *Verification*: accuracy against an
+  extended-precision solution within the conditioning bound
+  `8 K eps cond(A) max|x|`, conservation within the backward-error bound,
+  the maximum principle, and bitwise CPU/CUDA equality, which needs a GPU
+  (`tests/test_column_diffusion_native.py`). *Performance*: the study
+  measured 9.14 → 0.20 ms per solve and 18.2 → 0.29 ms for the u/v pair on
+  a T4; the end-to-end effect on a run is to be measured.
 
 ## [0.4.0] — not yet tagged
 
@@ -573,3 +595,4 @@ Tagged as `v0.2.0`; no changelog was kept before v0.4.0. Versions before
 [#98]: https://github.com/AlexandreEros/Palintropos/pull/98
 [#100]: https://github.com/AlexandreEros/Palintropos/pull/100
 [#101]: https://github.com/AlexandreEros/Palintropos/pull/101
+[#104]: https://github.com/AlexandreEros/Palintropos/pull/104
