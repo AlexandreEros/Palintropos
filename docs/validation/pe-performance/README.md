@@ -6,6 +6,117 @@ and the stage sequence in `docs/validation/CONSOLIDATION-AUDIT.md` §15-17 as
 the guide to what comes next. Those documents keep their evidence and
 rulings, each with a dated note pointing here.
 
+## Update (7 December 2026): Stage H measured end to end on the T4
+
+Exploratory characterization of production performance after Stage H. It is
+not an acceptance requirement and sets no criterion; Stage H was accepted
+and merged (#104, merge commit `ab5726c`) before it was run.
+
+**Method.** One Colab Tesla T4 runtime (driver 580.82.07, CUDA 13.0,
+Python 3.13.16, CuPy 14.0.1 `cupy-cuda13x`, NumPy 2.4.6), two worktrees:
+`472b000` (main immediately before Stage H) and `ab5726c` (the merge),
+neither with local changes. `tools/colab/pe_profile.py`, unchanged by
+Stage H, ran one process per (revision, mode, case):
+
+* `throughput`: 6 warm-up steps; bare `stepper.step()` over 3 repeats of 36
+  steps, synchronized at the ends; the same 36 steps synchronized one by
+  one; then the production loop (`run.run`) over one whole day after a
+  first warm-up day, on a fresh run.
+* `sync`: component attribution, every labelled call bracketed by device
+  synchronizations, over 36 steps after 6 warm-up steps. It serializes the
+  stream and is attribution only, never a throughput.
+
+Each case ran `throughput` four times in the order before, after, after,
+before, so that drift on the runtime falls on both revisions, then `sync`
+once per revision. The THAI k-tables were fetched and imported with
+`tools/radiation/opacity` (`--set core`, `--set shortwave`) and loaded
+against the preset's pinned content hashes. The tool has no Mars case; a
+scratch wrapper outside the checkout loaded `pe_profile.py` and added one,
+in the way `atmosphere_baseline.py` adds THAI to `radiative_pilot.py`:
+
+```python
+cfg = PRESETS["dev-mars-gray-flat-bl"]()            # mars-bl-t21
+cfg = cfg.with_(experiment_id=f"{cfg.experiment_id}-t42",
+                **rp.RESOLUTIONS["t42"])            # mars-bl-t42
+run = RadiativeRun(cfg, run_dir, allow_dirty=True, log=lambda s: None)
+# STEPS["mars"] = 36
+```
+
+**Throughput** (ms per step; "best" is the minimum of the six bare repeats
+of each revision, "per run" the median of each run's three repeats):
+
+| Case | Grid | Bare, best | Bare per run, before → after | Production loop, before → after | Production speedup |
+| --- | --- | --- | --- | --- | --- |
+| Mars `dev-mars-gray-flat-bl` T21L25 (`946e625e…`) | 32×64×25, 144 steps/sol | 108.7 → 90.2 (1.21×) | 109.0, 121.6 → 101.6, 90.4 | 118.5, 119.2 → 99.0, 99.1 | 1.20× |
+| Mars `dev-mars-gray-flat-bl` T42L25 | 64×128×25, 144 steps/sol | 110.2 → 89.6 (1.23×) | 112.9, 115.0 → 91.7, 95.3 | 119.6, 122.2 → 98.9, 97.1 | 1.23× |
+| THAI `dev-thai-ben2-ck` T21L40 (`a963e4a7…`) | 32×64×40, 72 steps/day | 200.4 → 169.9 (1.18×) | 212.2, 220.4 → 193.7, 173.3 | 222.4, 226.7 → 187.6, 188.6 | 1.19× |
+| Earth `earth-gray-dry-heated-T21L25` (control, no boundary layer) | 32×64×25, 72 steps/day | 24.7 → 23.3 | 24.9, 35.2 → 24.0, 24.2 | 30.6, 26.1 → 26.2, 25.8 | none (noise) |
+
+THAI steps synchronized one by one: radiation steps 325, 318 → 273, 299 ms;
+other steps 174, 172 → 125, 141 ms.
+
+**Earth control variability.** Earth has no boundary layer and its
+component attribution is the same before and after (synchronized step
+32.5 → 32.7 ms; every label within 0.1 ms). Its apparent 1.06× (bare,
+best) to 1.09× (production) "speedup" is therefore run-to-run variability
+on the runtime: one bare run before Stage H gave 35.2 ms against 24.9 ms
+for the other, and the production loop 30.6 against 26.1 ms. Differences
+below about 10% in these short measurements are not distinguishable from
+noise; the 18-23% gains of the boundary-layer cases are well above it.
+
+**Components** (`sync` mode, ms per step, exclusive unless marked):
+
+| Label | Mars T21 before → after | Mars T42 before → after | THAI before → after |
+| --- | --- | --- | --- |
+| synchronized step (inclusive) | 153.0 → 120.8 | 143.5 → 127.4 | 240.4 → 199.7 |
+| `bl.implicit_column_diffusion` (3 → 2 calls) | 29.2 → 0.64 | 24.5 → 1.07 | 38.2 → 0.60 |
+| boundary-layer term (inclusive, after) | 87.4 | 86.9 | 116.8 |
+| of which: per-level scalar syntheses (after) | 28.0 (102 calls) | 28.0 (102 calls) | 39.4 (162 calls) |
+| of which: the term's own elementwise work (after) | 34.2 | 33.5 | 46.4 |
+| of which: `vector_curl_div` (after) | 11.1 | 10.8 | 13.9 |
+| of which: `bl.boundary_layer_depth` (after) | 7.5 | 6.9 | 9.5 |
+| of which: per-level scalar analyses (after) | 4.7 (27 calls) | 5.2 (27 calls) | 5.9 (42 calls) |
+| `physics.radiation.fluxes` (after) | 2.0 | 3.2 | 51.0 (0.33 calls per step) |
+| dynamics `vector_curl_div` (after) | 10.7 | 10.6 | 14.7 |
+
+**Reading.**
+
+* The implicit solve fell from 25-38 ms to 0.6-1.1 ms per step. Its old
+  cost hardly depended on resolution (a Python loop over levels, bound by
+  launches); the production steps gained 18-35 ms, less than the
+  synchronized saving because the synchronized attribution inflates
+  launch-bound code.
+* The boundary layer outside its solve is now the largest cost: 72% of the
+  synchronized Mars step and 58% of the THAI step. The measured target of
+  candidate 4 is about 116 ms per THAI step (the inclusive term less its
+  solve), not the 140 ms estimated in the table below: per-level transforms
+  (about 45 ms with the analyses) and the term's own elementwise work
+  (about 46 ms) in roughly equal parts, then its wind derivatives and depth.
+* Correlated-k radiation costs about 150 ms per call on THAI (every third
+  step).
+* Mars T42 costs the same per step as T21 (production 98 against 99 ms): at
+  these sizes the T4 is bound by launches and host orchestration, not by
+  arithmetic, so batching and fusion are the levers.
+
+**Raw outputs not preserved.** The per-run JSON files that
+`pe_profile.py` wrote (`*-throughput.json`, `*-sync.json`) stayed on the
+Colab runtime and were lost when it was released. The figures above were
+transcribed from them during the session; they are the only record.
+Future profiling runs copy the raw outputs into the repository (as the
+`t4-*` directories here) before the runtime is released.
+
+**THAI configuration hash.** These runs, and every earlier THAI profile in
+this directory and in `atmosphere-baseline/`, carry `config_sha256`
+`a963e4a7…`, whereas `docs/radiation/OPACITY.md` §2 says `dev-thai-ben2-ck`
+keeps its recorded hash `fdbcf1cf…`. The recorded 809ffdd configuration
+(`docs/radiation/evidence/dev-thai-ben2-ck-heated-T21L40-809ffdd/config.json`)
+differs from the current preset only in `insolation` (`tidally_locked`
+there, the orbital form of the Planet One migration now), which
+`tests/test_radiation_ktable_config.py` already allows for ("apart from
+insolation"). `a963e4a7…` is the preset's current hash; the statement in
+`OPACITY.md` predates the migration and is out of date. Nothing in this
+comparison depends on it: both revisions ran the same configuration.
+
 ## Update (5 December 2026): Stage H is implemented
 
 The owner lifted the deferral below and accepted the D3 evidence as
@@ -17,7 +128,8 @@ required. The boundary layer's implicit solve now runs through
 `pt/physics/column_diffusion.h` and the canonical `pt::thomas`
 (`tropoi.physics.column_diffusion`), with u and v sharing one assembly and
 one launch. Its own tests derive their tolerances from the system's
-conditioning. End-to-end THAI timing on the T4 is still to be measured.
+conditioning. End-to-end THAI timing on the T4 is still to be measured
+(measured on 7 December; see the update above).
 The 3 December text below is kept as the record of that date.
 
 ### Work held back only by arithmetic equivalence (5 December 2026)
@@ -65,7 +177,7 @@ accuracy on purpose and need the studies the precision plan describes.
 
 | Item | State | Where |
 | --- | --- | --- |
-| Stage H (boundary-layer solve through `numerics`, P6 ≤ 1.0 ms) | implemented 5 December 2026 on the D3 evidence (see the update above); end-to-end T4 timing pending | `atmosphere-baseline/README.md`, audit §16 |
+| Stage H (boundary-layer solve through `numerics`, P6 ≤ 1.0 ms) | complete: implemented 5 December 2026 on the D3 evidence; end-to-end T4 timing measured 7 December 2026 (1.19-1.23× in production with the boundary layer; see the updates above) | `atmosphere-baseline/README.md`, audit §16 |
 | P3 launches (substrate runner 40 > 20) | outstanding, as ruled on 27 November | audit §16 |
 | R3 (removing the Python radiative transfer `_reference`) | not started, unscheduled | `radiation-native/README.md` |
 | Audit finding 7 (run helpers in `held_suarez/experiment.py`) | open | audit §16 |
