@@ -112,6 +112,8 @@ classDiagram
     c_tropoi_otemporal_otendencies_oboundary__layer_oBoundaryLayerDiffusion : +#95;#95;call#95;#95;()
     c_tropoi_otemporal_otendencies_oboundary__layer_oBoundaryLayerDiffusion : +#95;#95;init#95;#95;()
     c_tropoi_otemporal_otendencies_oboundary__layer_oBoundaryLayerDiffusion : +#95;synthesize()
+    c_tropoi_otemporal_otendencies_oboundary__layer_oBoundaryLayerDiffusion : +#95;winds()
+    c_tropoi_otemporal_otendencies_oboundary__layer_oBoundaryLayerDiffusion : +#95;winds#95;reference()
     c_tropoi_otemporal_otendencies_oboundary__layer_oBoundaryLayerDiffusion : +budget#95;means()
     c_tropoi_otemporal_otendencies_oboundary__layer_oBoundaryLayerDiffusion : +load#95;state#95;dict()
     c_tropoi_otemporal_otendencies_oboundary__layer_oBoundaryLayerDiffusion : +signature()
