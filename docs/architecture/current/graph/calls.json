@@ -13851,9 +13851,19 @@
       "target": "tropoi.temporal.tendencies.boundary_layer.BoundaryLayerDiffusion._synthesize"
     },
     {
+      "kind": "self",
+      "source": "tropoi.temporal.tendencies.boundary_layer.BoundaryLayerDiffusion.__call__",
+      "target": "tropoi.temporal.tendencies.boundary_layer.BoundaryLayerDiffusion._winds"
+    },
+    {
       "kind": "instantiate",
       "source": "tropoi.temporal.tendencies.boundary_layer.BoundaryLayerDiffusion.__init__",
       "target": "tropoi.physics.monin_obukhov.MoninObukhovOptions"
+    },
+    {
+      "kind": "self",
+      "source": "tropoi.temporal.tendencies.boundary_layer.BoundaryLayerDiffusion._winds",
+      "target": "tropoi.temporal.tendencies.boundary_layer.BoundaryLayerDiffusion._synthesize"
     },
     {
       "kind": "constructor",
@@ -30651,6 +30661,20 @@
       "kind": "method",
       "module": "tropoi.temporal.tendencies.boundary_layer",
       "qualname": "BoundaryLayerDiffusion._synthesize",
+      "type": "function"
+    },
+    {
+      "id": "tropoi.temporal.tendencies.boundary_layer.BoundaryLayerDiffusion._winds",
+      "kind": "method",
+      "module": "tropoi.temporal.tendencies.boundary_layer",
+      "qualname": "BoundaryLayerDiffusion._winds",
+      "type": "function"
+    },
+    {
+      "id": "tropoi.temporal.tendencies.boundary_layer.BoundaryLayerDiffusion._winds_reference",
+      "kind": "method",
+      "module": "tropoi.temporal.tendencies.boundary_layer",
+      "qualname": "BoundaryLayerDiffusion._winds_reference",
       "type": "function"
     },
     {

@@ -216,9 +216,9 @@ Module-level import edges involved: 2.
 
 ## Call graph
 
-* Nodes (functions, methods, classes): 2399
-* Edges by kind: `call` 1735, `constructor` 79, `instantiate` 596, `override` 6, `self` 448, `super` 4
-* Call sites by resolution outcome: builtin 4959, external 3194, internal 3807, unresolved 5095
+* Nodes (functions, methods, classes): 2401
+* Edges by kind: `call` 1735, `constructor` 79, `instantiate` 596, `override` 6, `self` 450, `super` 4
+* Call sites by resolution outcome: builtin 4960, external 3195, internal 3809, unresolved 5102
 
 | Scoped graph | Roots | Depth | Nodes | Edges | Truncated nodes | Reachable (unbounded) |
 |---|---|---|---|---|---|---|

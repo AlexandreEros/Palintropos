@@ -1,0 +1,45 @@
+{
+ "bare_seconds_per_step": 0.05259198383333165,
+ "bare_seconds_per_step_repeats": [
+  0.05202925780555587,
+  0.05259198383333165,
+  0.05745875711111302
+ ],
+ "case": "mars-bl-t21",
+ "code": {
+  "git_commit": "bd368c09f778bdd795b6525d91f3dee9f1572442",
+  "git_dirty": false
+ },
+ "config_sha256": "946e625eee51ee6368a7ec444e4eb8a0ac0347b3ed30af4f865e5dcf34deb2aa",
+ "device": {
+  "cupy": "14.0.1",
+  "name": "Tesla T4",
+  "nvidia_smi": "Tesla T4, 580.82.07, 15360 MiB",
+  "total_memory_gb": 14.56317138671875
+ },
+ "dt": 600.0,
+ "experiment_id": "dev-mars-gray-flat-bl-heated-T21L25",
+ "l_max": 22,
+ "memory_pool_total_bytes": 48450048,
+ "memory_pool_used_bytes": 5900800,
+ "mode": "throughput",
+ "nlat": 32,
+ "nlev": 25,
+ "nlon": 64,
+ "production_loop": {
+  "days": 1,
+  "seconds_per_step": 0.059904133097222236,
+  "steps": 144
+ },
+ "retained": 21,
+ "steps": 36,
+ "steps_per_day": 144,
+ "synced_other_steps": {
+  "count": 0,
+  "mean_seconds": 0.0
+ },
+ "synced_radiation_steps": {
+  "count": 36,
+  "mean_seconds": 0.07372170091667524
+ }
+}

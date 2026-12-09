@@ -1,0 +1,84 @@
+bd368c09f778bdd795b6525d91f3dee9f1572442
+.............................F......F...FF.............................. [ 69%]
+................................                                         [100%]
+=================================== FAILURES ===================================
+___________ test_a_level_below_its_roughness_length_is_lifted_to_it ____________
+
+    def test_a_level_below_its_roughness_length_is_lifted_to_it():
+        """``zz = max(z, z0, zt, zq)`` stops ``ln(z/z0)`` going *negative*, which
+        would flip the sign of the coefficient. It does not make the level
+        valid: a level at or under the roughness height gives ``ln(zz/z0) = 0``
+        and the logarithmic law is genuinely singular there, in this code and
+        in Isca alike.
+    
+        What is asserted here is the useful half - that the lift happens, so a
+        level just above its roughness height behaves normally and the answer
+        is the one for ``max(z, z0)`` rather than for ``z``.
+        """
+        rough = 0.07
+        just_above = surface_drag(np.array([240.0]), np.array([240.0]),
+                                  np.array([rough * 1.5]), np.array([5.0]),
+                                  gravity=G_MARS, roughness_momentum=rough,
+                                  roughness_heat=rough)
+>       assert float(just_above.drag_m) > 0.0 and np.isfinite(float(just_above.drag_m))
+               ^^^^^^^^^^^^^^^^^^^^^^^^
+E       TypeError: only 0-dimensional arrays can be converted to Python scalars
+
+tests/test_monin_obukhov.py:337: TypeError
+________ test_the_monin_obukhov_flux_matches_fhz06_in_the_neutral_limit ________
+
+    def test_the_monin_obukhov_flux_matches_fhz06_in_the_neutral_limit():
+        """The two schemes drive the flux with different thermodynamic
+        differences - dry static energy against surface-referenced potential
+        temperature. At neutral stratification both reduce to the same
+        logarithmic coefficient, so the fluxes may differ only by that
+        second-order thermodynamic term."""
+        ts = np.array([240.0])
+        z = np.array([10.0])
+        # choose the air temperature so the FHZ06 dry-static-energy difference
+        # vanishes: cp*Ts = cp*Ta + g*z
+        t_air = ts - G_MARS * z / CP_MARS
+        rho = np.array([0.015])
+        speed = np.array([8.0])
+        fhz, c_fhz = sensible_heat_flux(ts, t_air, z, speed, rho, CP_MARS, G_MARS,
+                                        roughness_length=Z0_MARS)
+        mo, exchange = monin_obukhov_sensible_heat_flux(
+            ts, t_air, z, speed, rho, CP_MARS, R_MARS, G_MARS, roughness_length=Z0_MARS)
+        ln = np.log(10.0 / Z0_MARS)
+>       assert float(c_fhz) == pytest.approx((VON_KARMAN / ln) ** 2, rel=1e-12)
+               ^^^^^^^^^^^^
+E       TypeError: only 0-dimensional arrays can be converted to Python scalars
+
+tests/test_monin_obukhov.py:558: TypeError
+_______ test_the_similarity_functions_are_one_at_neutral_and_continuous ________
+
+    def test_the_similarity_functions_are_one_at_neutral_and_continuous():
+        opts = MoninObukhovOptions()
+>       assert float(stability_derivative_m(np.zeros(1), opts)) == 1.0
+               ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+E       TypeError: only 0-dimensional arrays can be converted to Python scalars
+
+tests/test_monin_obukhov.py:626: TypeError
+_________ test_stable_option_two_joins_continuously_at_the_transition __________
+
+    def test_stable_option_two_joins_continuously_at_the_transition():
+        opts = MoninObukhovOptions(stable_option=2, zeta_trans=0.5)
+        zt = opts.zeta_trans
+        for fn in (stability_derivative_m, stability_derivative_t):
+>           low = float(fn(np.array([zt - 1e-10]), opts))
+                  ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+E           TypeError: only 0-dimensional arrays can be converted to Python scalars
+
+tests/test_monin_obukhov.py:640: TypeError
+=============================== warnings summary ===============================
+tests/test_boundary_layer.py::test_the_2e_judge_applies_the_scaled_m6_and_m7
+tests/test_boundary_layer.py::test_m7_starts_at_day_11_whatever_the_m2_m4_window
+tests/test_boundary_layer.py::test_m4_counts_the_boundary_layer_sink_exactly_once[added]
+tests/test_boundary_layer.py::test_m4_counts_the_boundary_layer_sink_exactly_once[already_measured]
+tests/test_boundary_layer.py::test_m4_counts_the_boundary_layer_sink_exactly_once[returned_as_heat]
+  /content/branch/tools/radiation/judge_mars_pilot.py:83: RuntimeWarning: invalid value encountered in divide
+    slab = cap * np.diff(ts) / (surface_net * 86400.0) - 1.0
+
+-- Docs: https://docs.pytest.org/en/stable/how-to/capture-warnings.html
+4 failed, 100 passed, 5 warnings in 205.32s (0:03:25)
+TESTS_RC=1

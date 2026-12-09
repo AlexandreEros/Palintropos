@@ -1,0 +1,49 @@
+=== 14:24:56 main throughput mars-bl-t21 
+rc=0
+=== 14:25:42 branch throughput mars-bl-t21 
+rc=0
+=== 14:26:10 branch throughput mars-bl-t21 -r2
+rc=0
+=== 14:26:38 main throughput mars-bl-t21 -r2
+rc=0
+=== 14:27:26 main sync mars-bl-t21 
+rc=0
+=== 14:27:33 branch sync mars-bl-t21 
+rc=0
+=== 14:27:39 main throughput earth-t21 
+rc=0
+=== 14:27:53 branch throughput earth-t21 
+rc=0
+=== 14:28:04 branch throughput earth-t21 -r2
+rc=0
+=== 14:28:15 main throughput earth-t21 -r2
+rc=0
+=== 14:28:26 main sync earth-t21 
+rc=0
+=== 14:28:31 branch sync earth-t21 
+rc=0
+=== 14:28:35 main throughput mars-bl-t42 
+rc=0
+=== 14:29:24 branch throughput mars-bl-t42 
+rc=0
+=== 14:29:53 branch throughput mars-bl-t42 -r2
+rc=0
+=== 14:30:22 main throughput mars-bl-t42 -r2
+rc=0
+=== 14:31:11 main sync mars-bl-t42 
+rc=0
+=== 14:31:19 branch sync mars-bl-t42 
+rc=0
+=== 14:31:26 main throughput thai-ck-t21 
+rc=0
+=== 14:32:29 branch throughput thai-ck-t21 
+rc=0
+=== 14:33:09 branch throughput thai-ck-t21 -r2
+rc=0
+=== 14:33:49 main throughput thai-ck-t21 -r2
+rc=0
+=== 14:34:47 main sync thai-ck-t21 
+rc=0
+=== 14:34:59 branch sync thai-ck-t21 
+rc=0
+CAMPAIGN_DONE

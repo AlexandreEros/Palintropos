@@ -155,6 +155,50 @@ class BoundaryLayerDiffusion:
             return batch(coeffs)
         return cp_mod.stack([sh.inv_transform(c).real for c in coeffs])
 
+    def _winds(self, coeffs):
+        """(u, v) of every level on the product grid, each (K, n_points).
+
+        The dynamics' level-batched machinery (``_inv_laplacian`` and
+        ``_stack_derivs`` over the whole stack, as in
+        ``PrimitiveEquations._tendency_batched`` and the momentum-sink
+        heating): the 4K wind derivatives are synthesized together, then
+        combined with exactly the elementwise operations of
+        ``PrimitiveEquations._wind_from``. The inverse Laplacian and the
+        derivative operators are elementwise, so the coefficients
+        synthesized are bitwise the per-level ones; only the synthesis is
+        batched. :meth:`_winds_reference` is the per-level evaluation this
+        replaces and stays the numerical reference
+        (``tests/test_boundary_layer_winds.py`` bounds the difference).
+        """
+        import cupy as xp
+        m = self.model
+        K = m.nlev
+        ps = m._ps
+        psi_lam, psi_snt = m._stack_derivs(m._inv_laplacian(coeffs[0:K]))
+        chi_lam, chi_snt = m._stack_derivs(m._inv_laplacian(coeffs[K:2 * K]))
+        g = self._synthesize(ps.sh, xp.concatenate([psi_lam, psi_snt, chi_lam, chi_snt]))
+        g = g.real.reshape((4 * K,) + tuple(ps.coslat.shape))
+        psi_lam, psi_snt = g[0:K], g[K:2 * K] / m.R
+        chi_lam, chi_snt = g[2 * K:3 * K], g[3 * K:4 * K] / m.R
+        u = (psi_snt + chi_lam) / ps.coslat
+        v = (psi_lam - chi_snt) / ps.coslat
+        return u.reshape(K, -1), v.reshape(K, -1)
+
+    def _winds_reference(self, coeffs):
+        """The per-level evaluation of :meth:`_winds` (one synthesis per
+        derivative and level): the numerical reference."""
+        import cupy as xp
+        m = self.model
+        K = m.nlev
+        ps = m._ps
+        us, vs = [], []
+        for k in range(K):
+            u, v = m._wind_from(ps.sh, ps.coslat, m._inv_laplacian(coeffs[k]),
+                                m._inv_laplacian(coeffs[K + k]))
+            us.append(u.ravel())
+            vs.append(v.ravel())
+        return xp.stack(us), xp.stack(vs)
+
     def __call__(self, coeffs, t: float, window: float):
         import cupy as xp
         from tropoi.spatial.sigma_coordinate import hydrostatic_geopotential
@@ -169,14 +213,7 @@ class BoundaryLayerDiffusion:
         temperature = self._synthesize(sh_p, coeffs[2 * K:3 * K]).real.reshape(K, -1)
         surf_p = xp.exp(sh_p.inv_transform(coeffs[3 * K]).real).ravel()
         p_int = self._sigma_int * surf_p[None, :]
-        us, vs = [], []
-        for k in range(K):
-            u, v = m._wind_from(sh_p, ps.coslat, m._inv_laplacian(coeffs[k]),
-                                m._inv_laplacian(coeffs[K + k]))
-            us.append(u.ravel())
-            vs.append(v.ravel())
-        u = xp.stack(us)
-        v = xp.stack(vs)
+        u, v = self._winds(coeffs)
         phi_full, phi_below = hydrostatic_geopotential(m.sigma, temperature, self._phi_s, r)
         z_full = (phi_full - self._phi_s) / g
         z_interface = (phi_below[:K - 1] - self._phi_s) / g      # interior interfaces
