@@ -813,6 +813,14 @@ def resolve_document(document: Document, extra=()) -> Resolved:
     if model not in _RESOLVERS:
         raise DocumentError(f"unknown model {model!r} (known: {', '.join(MODELS)})")
     document, offered = expand(document, extra)
+    surface = document.content.get("surface")
+    if model != "airless" and isinstance(surface, dict) and "strata" in surface:
+        named = surface.get("definition")
+        raise DocumentError(
+            f"{'surface ' + repr(named) if named else 'surface.strata'} describes a conductive "
+            f"substrate, which the {model} model does not have"
+            + (" (its surface is a slab: surface.heat_capacity_j_m2_k)" if model == "radiative"
+               else "") + "; this combination is not supported")
     reader = Reader(document.content, model, offered)
     try:
         resolved = _RESOLVERS[model](document, reader)

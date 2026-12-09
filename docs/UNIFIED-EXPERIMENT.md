@@ -127,7 +127,9 @@ them.
       the definitions checked to give the factories' six VPW99
       configurations exactly.
   - Open in W1: atmospheres as definitions; planets' default orbits feeding
-    experiments (with W2).
+    experiments (with W2); `physics.planets.PLANETS` onto the definitions.
+  - W2 note: Earth's J2000 inclination is slightly negative (-1.5e-5 deg);
+    normalise it (i >= 0, node + 180) where orbits are composed.
 - Sources read for the data, 2026-12-09:
   - JPL SSD "Approximate Positions of the Planets" (Table 1);
   - JPL SSD "Planetary Satellite Mean Elements" and "Physical Parameters";

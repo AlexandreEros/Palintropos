@@ -161,7 +161,7 @@ def test_a_name_defined_in_two_roots_is_refused(tmp_path):
 def _tropoi(*argv, env=None):
     code = ("import sys\nfrom tropoi.cli.main import main\nrc = main(sys.argv[1:])\n"
             "assert 'cupy' not in sys.modules, 'CuPy was imported'\nsys.exit(rc)\n")
-    return subprocess.run([sys.executable, "-c", code, *argv], capture_output=True, text=True,
+    return subprocess.run([sys.executable, "-c", code, *argv], capture_output=True, text=True, encoding="utf-8",
                           cwd=ROOT, env={"PYTHONPATH": str(ROOT / "src"), "PATH": "/usr/bin",
                                          **(env or {})})
 
@@ -190,3 +190,57 @@ def test_vpw99_surfaces_state_the_ledlow_1992_law(surface):
     for stratum in content["strata"]:
         assert heat_capacity_from_dict(stratum["heat_capacity"]).to_dict() == \
             ledlow_1992().to_dict()
+
+
+def test_a_conductive_substrate_under_an_atmosphere_is_reported_unsupported():
+    """thai-sand is a conductive substrate; the radiative model has a slab.
+    The combination is refused by name, never collapsed into a slab."""
+    with pytest.raises(DocumentError, match="'thai-sand' describes a conductive substrate, "
+                                            "which the radiative model does not have"):
+        resolve("dev-thai-ben2", ['surface.definition="thai-sand"'])
+
+
+def test_a_planet_definition_in_an_atmospheric_experiment(tmp_path):
+    """Component references are not airless-specific. Held-Suarez on the
+    'earth' definition takes radius, gravity and rotation from it, unless the
+    document states the protocol's own values (which then win)."""
+    document, protocol = resolve("held-suarez-smoke", ['planet.definition="earth"'])
+    assert protocol.config_dict() == resolve("held-suarez-smoke")[1].config_dict()
+    content = json.loads(json.dumps(resolve("held-suarez-smoke")[0].content))
+    content["planet"] = {"definition": "earth"}
+    path = tmp_path / "hs-earth.json"
+    path.write_text(json.dumps(content))
+    _, resolved = resolve(str(path))
+    earth = derived("planets", "earth")
+    cfg = resolved.config
+    assert cfg.radius == earth["radius_m"]
+    assert cfg.gravity == earth["gravity_m_s2"]
+    assert cfg.omega == earth["angular_velocity_rad_s"]
+
+
+_FACTORIES = json.loads((ROOT / "tests" / "data" / "airless_factory_configs.json").read_text())
+
+
+@pytest.mark.parametrize("key", sorted(_FACTORIES["configs"]))
+def test_mercury_definitions_state_the_retired_factories(key):
+    """The retired Mercury factories' configurations (recorded at main
+    2537a5a), stated by the experiment and its planet, star and surface
+    definitions: equal quantity by quantity, apart from the experiment id
+    and the TOP/BOT material provenance text, which was corrected."""
+    from test_experiments import semantic_differences
+    reference = _FACTORIES["configs"][key]
+    if key == "hayne2017-analogue":
+        cfg = configure("mercury-hayne2017-analogue")
+    else:
+        _, model, flux = key.split("-")
+        surface = {"TWO": "vpw99", "TOP": "vpw99-top", "BOT": "vpw99-bot"}[model]
+        cfg = configure("mercury-vpw99", f'surface.definition="{surface}"',
+                        f"surface.geothermal_flux_w_m2={float(flux[1:])!r}",
+                        f'provenance.geothermal_flux="{reference["provenance"]["geothermal_flux"]}"')
+    ours = cfg.to_dict()
+    ignored = {"experiment_id"}
+    if "TOP" in key or "BOT" in key:
+        ignored.add("provenance.material")
+    differences = [d for d in semantic_differences(ours, reference)
+                   if d.split(":")[0].split(" ")[0] not in ignored]
+    assert differences == []

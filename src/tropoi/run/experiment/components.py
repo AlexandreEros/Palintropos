@@ -212,7 +212,10 @@ def derived(collection: str, name: str, extra: Iterable = ()) -> dict:
             orbit = {"system": system, "primary": primary, "frame": entry["frame"],
                      "semimajor_axis_m": a_m, "eccentricity": entry["eccentricity"]}
             if gm:
-                orbit["period_h"] = 2.0 * math.pi * math.sqrt(a_m ** 3 / gm) / 3600.0
+                # two-body period: the body's own GM counts (0.6 % for the Moon)
+                own = content.get("gravity", {}).get("gm_km3_s2")
+                total = gm + (float(own) * _G_KM3 if own is not None else 0.0)
+                orbit["period_h"] = 2.0 * math.pi * math.sqrt(a_m ** 3 / total) / 3600.0
             if primary in inputs.entries("stars", extra):
                 lum = star_values(*inputs.load("stars", primary, extra))["luminosity_w"]
                 orbit["irradiance_at_semimajor_axis_w_m2"] = lum / (4.0 * math.pi * a_m * a_m)
