@@ -47,6 +47,13 @@
       "module_edges": 2,
       "runtime_module_edges": 2,
       "source": "tropoi.cli",
+      "target": "tropoi.run.held_suarez"
+    },
+    {
+      "kind": "imports",
+      "module_edges": 2,
+      "runtime_module_edges": 2,
+      "source": "tropoi.cli",
       "target": "tropoi.run.pe"
     },
     {

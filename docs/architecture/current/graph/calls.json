@@ -9868,6 +9868,11 @@
     {
       "kind": "call",
       "source": "tropoi.run.experiment.document.apply_overrides",
+      "target": "tropoi.run.experiment.document._mergeable"
+    },
+    {
+      "kind": "call",
+      "source": "tropoi.run.experiment.document.apply_overrides",
       "target": "tropoi.run.experiment.document.merge"
     },
     {
@@ -9879,6 +9884,11 @@
       "kind": "call",
       "source": "tropoi.run.experiment.document.apply_overrides",
       "target": "tropoi.run.experiment.document.restate"
+    },
+    {
+      "kind": "call",
+      "source": "tropoi.run.experiment.document.merge",
+      "target": "tropoi.run.experiment.document._mergeable"
     },
     {
       "kind": "call",
@@ -9948,6 +9958,11 @@
     {
       "kind": "call",
       "source": "tropoi.run.experiment.models._airless",
+      "target": "tropoi.run.experiment.models._columns"
+    },
+    {
+      "kind": "call",
+      "source": "tropoi.run.experiment.models._airless",
       "target": "tropoi.run.experiment.models._identity"
     },
     {
@@ -9974,6 +9989,16 @@
       "kind": "call",
       "source": "tropoi.run.experiment.models._airless",
       "target": "tropoi.run.experiment.models._wall"
+    },
+    {
+      "kind": "instantiate",
+      "source": "tropoi.run.experiment.models._columns",
+      "target": "tropoi.run.experiment.document.DocumentError"
+    },
+    {
+      "kind": "call",
+      "source": "tropoi.run.experiment.models._columns",
+      "target": "tropoi.run.experiment.models._count"
     },
     {
       "kind": "instantiate",
@@ -26139,13 +26164,6 @@
       "type": "function"
     },
     {
-      "id": "tropoi.run.experiment.document.Document.science_sha256",
-      "kind": "method",
-      "module": "tropoi.run.experiment.document",
-      "qualname": "Document.science_sha256",
-      "type": "function"
-    },
-    {
       "id": "tropoi.run.experiment.document.Document.sha256",
       "kind": "method",
       "module": "tropoi.run.experiment.document",
@@ -26220,6 +26238,13 @@
       "kind": "function",
       "module": "tropoi.run.experiment.document",
       "qualname": "_drop",
+      "type": "function"
+    },
+    {
+      "id": "tropoi.run.experiment.document._mergeable",
+      "kind": "function",
+      "module": "tropoi.run.experiment.document",
+      "qualname": "_mergeable",
       "type": "function"
     },
     {
@@ -26332,6 +26357,13 @@
       "kind": "function",
       "module": "tropoi.run.experiment.models",
       "qualname": "_checkpointed_summary",
+      "type": "function"
+    },
+    {
+      "id": "tropoi.run.experiment.models._columns",
+      "kind": "function",
+      "module": "tropoi.run.experiment.models",
+      "qualname": "_columns",
       "type": "function"
     },
     {

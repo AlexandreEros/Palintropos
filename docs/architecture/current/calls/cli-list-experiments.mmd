@@ -21,6 +21,7 @@ flowchart LR
         n_tropoi_orun_oexperiment_odocument_oDocument{{"Document"}}
         n_tropoi_orun_oexperiment_odocument_oDocumentError{{"DocumentError"}}
         n_tropoi_orun_oexperiment_odocument_oReader{{"Reader"}}
+        n_tropoi_orun_oexperiment_odocument_o__mergeable["#95;mergeable()"]
         n_tropoi_orun_oexperiment_odocument_oapply__overrides["apply#95;overrides()"]
         n_tropoi_orun_oexperiment_odocument_omerge["merge()"]
         n_tropoi_orun_oexperiment_odocument_oparse__override["parse#95;override()"]
@@ -53,9 +54,11 @@ flowchart LR
     n_tropoi_orun_oexperiment_ocatalog_oresolve --> n_tropoi_orun_oexperiment_omodels_oresolve__document
     n_tropoi_orun_oexperiment_ocatalog_osearch__directories --> n_tropoi_orun_oexperiment_ocatalog_obuiltin__directory
     n_tropoi_orun_oexperiment_odocument_oapply__overrides -->|instantiate| n_tropoi_orun_oexperiment_odocument_oDocumentError
+    n_tropoi_orun_oexperiment_odocument_oapply__overrides --> n_tropoi_orun_oexperiment_odocument_o__mergeable
     n_tropoi_orun_oexperiment_odocument_oapply__overrides --> n_tropoi_orun_oexperiment_odocument_omerge
     n_tropoi_orun_oexperiment_odocument_oapply__overrides --> n_tropoi_orun_oexperiment_odocument_oparse__override
     n_tropoi_orun_oexperiment_odocument_oapply__overrides --> n_tropoi_orun_oexperiment_odocument_orestate
+    n_tropoi_orun_oexperiment_odocument_omerge --> n_tropoi_orun_oexperiment_odocument_o__mergeable
     n_tropoi_orun_oexperiment_odocument_omerge --> n_tropoi_orun_oexperiment_odocument_omerge
     n_tropoi_orun_oexperiment_odocument_omerge --> n_tropoi_orun_oexperiment_odocument_orestate
     n_tropoi_orun_oexperiment_odocument_oparse__override -->|instantiate| n_tropoi_orun_oexperiment_odocument_oDocumentError

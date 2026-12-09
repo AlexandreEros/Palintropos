@@ -12,8 +12,8 @@
     {
       "direction": "down",
       "kind": "imports",
-      "module_edges": 14,
-      "package_edges": 6,
+      "module_edges": 16,
+      "package_edges": 7,
       "source": "cli",
       "target": "run",
       "type_checking_only_package_edges": 0
