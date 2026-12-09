@@ -65,7 +65,7 @@ figures. An empty schedule still writes arrays with a zero-length time
 axis. Saved runs reopen through the [Simulation API](../../temporal/SAVED_RUNS.md).
 
 ```bash
-tropoi run bve --preset rh4
+tropoi run rh4
 tropoi run bve --backend gauss-latlon --nlat 12 --nlon 24 --l-max 8 --days 0.02
 ```
 

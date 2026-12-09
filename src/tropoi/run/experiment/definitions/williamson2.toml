@@ -1,0 +1,9 @@
+schema = "palintropos.experiment/1"
+model = "swe"
+description = "Williamson et al. (1992) case 2: steady zonal geostrophic flow, one day (the tropoi run swe default)."
+
+[initial]
+scenario = "williamson2"
+
+[time]
+duration = "1 d"

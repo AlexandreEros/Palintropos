@@ -117,7 +117,6 @@ def test_defaults_match_the_ordinary_run_commands(tmp_path, stub_integration):
 
 @pytest.mark.parametrize("solver,extra,match", [
     ("bve", ["--scenario", "rh4"], "--scenario cannot be combined"),
-    ("bve", ["--preset", "rh4"], "--preset cannot be combined"),
     ("bve", ["--day-hours", "24"], "--day-hours"),
     ("bve", ["--radius-earth-units", "2"], "--radius-earth-units"),
     ("swe", ["--gravity", "9.8"], "--gravity cannot be combined"),

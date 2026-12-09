@@ -1,0 +1,12 @@
+schema = "palintropos.experiment/1"
+model = "pe"
+description = "Unforced dry primitive equations: a resting isothermal atmosphere with a (2, 2) temperature wave, 30 minutes (the tropoi run pe default)."
+
+[initial]
+scenario = "thermal_wave"
+
+[integration]
+step = "300 s"
+
+[time]
+duration = "30 min"

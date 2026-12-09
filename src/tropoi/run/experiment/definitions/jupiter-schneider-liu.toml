@@ -1,0 +1,39 @@
+schema = "palintropos.experiment/1"
+model = "radiative"
+id = "jupiter-sl09-heated-T21L30"
+description = "The physics of Schneider & Liu (2009), appendix B and Table 1, at T21."
+
+[planet]
+radius_m = 69860000.0
+angular_velocity_rad_s = 0.00017587
+gravity_m_s2 = 26.0
+
+[atmosphere]
+gas_constant_j_kg_k = 3605.38
+cp_j_kg_k = 12619.0
+reference_pressure_pa = 300000.0
+
+[initial]
+kind = "radiative_convective"
+
+[physics]
+insolation = {kind = "diurnal_mean", stellar_constant = 50.7, period = 374336251.20000005}
+longwave = {kind = "power_law", tau0 = 80.0, p0 = 300000.0, exponent = 2.0}
+shortwave = {kind = "semi_infinite_scattering", tau0 = 3.0, p0 = 300000.0, ssa = 0.8, asym = 0.204}
+convection = {timescale = 21600.0}
+drag = {kind = "schneider_liu", k0_per_day = 0.05, sigma_b = 0.8, cutoff_deg = 16.3, decay_deg = 2.0}
+internal_heat_flux_w_m2 = 5.7
+frictional_heating = true
+
+[discretization]
+l_max = 22
+retained_truncation = 21
+nlat = 32
+nlon = 64
+vertical = {kind = "uniform", nlev = 30}
+
+[integration]
+step = "1200 s"
+
+[time]
+duration = "200 d"

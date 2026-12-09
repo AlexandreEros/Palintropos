@@ -1,0 +1,6 @@
+extends = "dev-mars-gray-flat"
+id = "dev-mars-gray-flat-sponge-heated-T21L25"
+description = "dev-mars-gray-flat with M-I's top sponge: 1 / 0.125 day ((0.5 Pa - p) / 0.5 Pa)^2 above 0.5 Pa (Isca damping_driver)."
+
+[physics]
+sponge = {bottom_pressure = 0.5, efold_days = 0.125}

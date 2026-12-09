@@ -9,8 +9,15 @@ planet view and `clear_cache.py` manages compiled CUDA cache files.
 `tropoi capsule verify`. The [published-run catalogue](../../../docs/runs/README.md)
 owns archive locations, full checksums, core file lists and retrieval examples.
 
-Run `tropoi --help`, `tropoi run --help`, `tropoi list presets` and
-`tropoi inspect RUN_PATH` for discovery. Help, configuration validation and
+`experiment.py` implements `tropoi run EXPERIMENT`, `tropoi list
+experiments|models` and `tropoi inspect EXPERIMENT` over the
+[experiment catalogue](../run/experiment/README.md): listing, inspection and
+execution resolve names through the same code, so what is listed is what
+runs. `main.py` sends `tropoi run X` there unless X is one of the
+flag-configured solvers (`bve`, `swe`, `pe`, `airless`).
+
+Run `tropoi --help`, `tropoi run --help`, `tropoi list experiments` and
+`tropoi inspect EXPERIMENT|RUN_PATH` for discovery. Help, configuration validation and
 inspection work without CUDA. Numerical runs and terrain projection require
 CUDA; the [architecture](../../../docs/ARCHITECTURE.md#cpu-and-gpu-requirements)
 defines the boundary. Detailed examples live with their

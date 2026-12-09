@@ -54,7 +54,10 @@ src/tropoi/
 │                            terrain previews (terrain.py: static figure and self-contained HTML globe),
 │                            the 3-D atmosphere page (atmosphere.py, sphere_streamlines.py; same globe template),
 │                            the standalone sky page (sky.py + sky_view.html; its own template, no globe)
+├── run/experiment/      experiment documents (TOML), the built-in definitions and the catalogue
+│                        behind `tropoi run|inspect|list experiments`; resolves into each model's config
 ├── run/{bve,swe,pe}/    orchestration: resolved run configuration and the runners
+├── run/{held_suarez,radiative,airless}/  checkpointed and periodic experiment runners
 ├── run/custom/          custom planets/initial states: preparation, configuration, execution, preset export,
 │                        prepared planets with terrain previews (planet.py)
 └── cli/                 tropoi (main.py), the single command-line entry point
@@ -178,6 +181,9 @@ the pinned pre-rename Williamson-5 workflow.
   and host coefficient views, `spatial.truncation`,
   `spatial.environment`, `spatial.williamson5`, `spatial.modes`,
   `spatial.specification`, `temporal.integration`, `temporal.simulation`,
+  experiment documents and their resolution (`run.experiment`:
+  `tropoi list experiments`, `tropoi inspect EXPERIMENT`,
+  `tropoi run EXPERIMENT --show-config`),
   saved initial states (`representation.archive.initial_state`: build,
   validate, save, load, inspect) and the custom-run configuration
   (`run.custom`), and coefficient-space (`"spectral"`) BVE/SWE snapshot

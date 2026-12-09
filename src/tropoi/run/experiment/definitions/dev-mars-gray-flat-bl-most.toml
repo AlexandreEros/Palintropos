@@ -1,0 +1,58 @@
+schema = "palintropos.experiment/1"
+model = "radiative"
+id = "dev-mars-gray-flat-bl-most-heated-T21L25"
+description = "DEVELOPMENT EXPERIMENT, not a reproduction of Thomson & Vallis (2019) M-I (docs/radiation/MARS_MI_PLAN.md)."
+
+[planet]
+radius_m = 3396000.0
+rotation_period = "88308 s"
+gravity_m_s2 = 3.71
+mean_solar_day = "88440 s"
+subsolar_longitude_at_epoch_deg = 0.0
+
+[orbit]
+stellar_constant_w_m2 = 589.0
+period = "59166360 s"
+eccentricity = 0.0935
+obliquity_deg = 25.19
+perihelion_longitude_deg = 250.85
+epoch = "northern_spring_equinox"
+
+[atmosphere]
+gas_constant_j_kg_k = 192.0
+kappa = 0.22727
+reference_pressure_pa = 610.0
+
+[surface]
+heat_capacity = 8257737.05256127
+albedo = 0.3
+emissivity = 1.0
+initial_temperature = 285.0
+
+[initial]
+kind = "isothermal"
+temperature = 264.0
+
+[physics]
+longwave = {kind = "power_law", tau0 = 0.2, exponent = 1.0, p0 = 610.0}
+shortwave = {kind = "vertical_path", tau0 = 0.2, exponent = 4.0, p0 = 610.0}
+sensible = {roughness_length = 3.21e-05, gustiness = 0.0, scheme = "monin_obukhov", monin_obukhov = {}, implicit = true}
+boundary_layer = {roughness_length = 3.21e-05, rich_crit_pbl = 1.0, frac_inner = 0.1, gustiness = 0.0, scheme = "monin_obukhov", monin_obukhov = {}}
+sponge = {bottom_pressure = 0.5, efold_days = 0.125}
+frictional_heating = true
+
+[discretization]
+l_max = 22
+retained_truncation = 21
+nlat = 32
+nlon = 64
+vertical = {kind = "interfaces", sigma = [0.0, 0.000153008955, 0.0004637908, 0.0011097764, 0.0023704415, 0.004744792, 0.009122453, 0.017067705, 0.03125161, 0.05599395, 0.0976165, 0.1637549, 0.26031515, 0.38597425, 0.5280848, 0.6659566, 0.781088, 0.86540005, 0.92110925, 0.9553435, 0.97541695, 0.9868568, 0.9932693, 0.9968302, 0.99879915, 1.0]}
+
+[integration]
+step = "600 s"
+
+[time]
+duration = "60 d"
+
+[output]
+state_interval = "1 d"

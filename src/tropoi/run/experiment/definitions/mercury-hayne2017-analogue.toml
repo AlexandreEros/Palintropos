@@ -1,0 +1,70 @@
+schema = "palintropos.experiment/1"
+model = "airless"
+id = "mercury-hayne2017-analogue"
+description = "Mercury with the Hayne et al. (2017) **lunar** regolith as an analogue, kept for numerical testing (L1/L2 evidence only, never L3)."
+
+[planet]
+radius_m = 2440500.0
+spins_per_orbit = [3, 2]
+subsolar_longitude_at_epoch_deg = 0.0
+
+[star]
+luminosity_w = 3.828e+26
+gm_m3_s2 = 1.3271244e+20
+
+[orbit]
+semimajor_axis_au = 0.38709927
+eccentricity = 0.20563593
+obliquity_deg = 0.0
+perihelion_longitude_deg = 0.0
+epoch = "perihelion"
+
+[surface]
+albedo = 0.068
+emissivity = 0.95
+geothermal_flux_w_m2 = 0.02
+
+[[surface.strata]]
+name = "lunar regolith (Hayne et al. 2017)"
+bottom = 2.0
+density = {profile = "exponential", surface = 1100.0, deep = 1800.0, scale = 0.06}
+contact_conductivity = {profile = "exponential", surface = 0.00074, deep = 0.0034, scale = 0.06}
+radiative_coefficient = 2.7
+radiative_reference_temperature = 350.0
+heat_capacity = {law = "polynomial", coefficients = [-3.6125, 2.7431, 0.0023616, -1.234e-05, 8.9093e-09], center = 0.0, scale = 1.0, factor = 1.0}
+heat_capacity_range = {min = 90.0, max = 400.0}
+source = "Hayne et al. 2017 Table A1 (arXiv:1711.00977, Appendix A)"
+
+[initial]
+temperature_k = 300.0
+
+[discretization]
+columns = {kind = "latlon", nlat = 90, nlon = 180}
+top_thickness_m = 0.001
+max_stretch = 1.1
+
+[integration]
+steps_per_cycle = 4320
+spinup_steps_per_cycle = 720
+
+[time]
+cycle_orbits = 2.0
+
+[termination]
+periodicity = {surface_K = 0.5, subsurface_K = 0.2, bottom_drift_K = 0.01, energy_W_m2 = 0.001, production_cycles_required = 2, max_spinup_cycles = 200, max_production_cycles = 12, spinup_acceleration = true}
+
+[output]
+surface_samples = 720
+profile_samples = 180
+every_step_profiles = false
+
+[provenance]
+orbit = "a, e: JPL SSD approximate elements Table 1 (fixed, rates ignored); period from Kepler III with the IAU 2015 B3 nominal GM_sun (1.3271244e+20 m^3 s^-2); epoch t = 0 at perihelion"
+irradiance = "IAU 2015 B3 nominal solar luminosity 3.828e26 W; point source (no finite solar disk or limb darkening)"
+spin = "exact 3:2 resonance (spin rate 3n/2 from the orbit's own period); obliquity 0 (idealized; NSSDC lists 0.034 deg); longitude 0 subsolar at perihelion"
+geography = "smooth sphere, uniform material, no topography or shadowing"
+longitude = "east-positive; VPW99 quote west longitudes (0 W = 0 E, 90 W = 270 E)"
+albedo = "Bond albedo 0.068, NASA NSSDC Mercury fact sheet (2024-01-11); constant"
+emissivity = "0.95, Hayne et al. 2017 Table A1 (lunar regolith)"
+material = "Hayne et al. 2017 Table A1 lunar regolith: LUNAR ANALOGUE, not a Mercury-specific material; c_p polynomial stated valid from <90 K to >400 K, so Mercury daytime values are EXTRAPOLATED"
+geothermal_flux = "0.02 W m^-2 (VPW99's Mercury value)"
