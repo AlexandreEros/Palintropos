@@ -67,6 +67,24 @@ Ask the owner only when progress depends on changing a governing model, an
 approved criterion, the architecture's policy, or the product's scope.
 Otherwise decide, record why in the PR, and keep going.
 
+## Reporting state
+
+- Before reporting the state of anything that lives outside the
+  conversation (a PR's reviews, CI, a branch, a run, a file), read it from
+  its source in that turn, and say what you read and for which commit.
+  Memory, handoffs and summaries tell you where to look; they are not the
+  state.
+- An empty result means "none found by this query, now". It does not mean
+  "none exist" or "none will arrive". If something may still be pending,
+  report it as pending.
+- Do not write a claim you have not checked into a handoff, memory or
+  documentation: the next session will take it as fact.
+- PRs here get automated reviews (currently Codex and Graphify). They
+  arrive minutes after a push or after a draft is marked ready, as
+  submitted reviews and inline threads, not as CI checks or
+  `reviewDecision`. Read both for the exact head before calling a PR
+  reviewed, clean or ready.
+
 ## Working in this repository
 
 - Stage files by explicit path. The owner keeps untracked work under
