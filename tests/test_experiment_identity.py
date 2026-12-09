@@ -232,7 +232,18 @@ def test_a_flag_capsule_keeps_the_record_outside_its_run_config(tmp_path):
     assert set(plain) == set(seen["run_config"]) and differs <= {"out", "run_id"}
 
 
-def test_an_overwritten_flag_capsule_does_not_keep_a_stale_record(tmp_path):
+def test_an_overwritten_flag_capsule_does_not_keep_a_stale_record(tmp_path, monkeypatch):
+    # The run id carries the start second. Both lifecycles start in one
+    # pinned second, so reuse does not depend on how long the first takes
+    # (a cold CuPy import inside it can cross a second boundary).
+    import datetime as _dt
+    import tropoi.representation.archive.writer as writer
+
+    class _Pinned(_dt.datetime):
+        @classmethod
+        def now(cls, tz=None):
+            return _dt.datetime(2026, 1, 1, 12, 0, 0, tzinfo=tz or _dt.timezone.utc)
+    monkeypatch.setattr(writer, "datetime", _Pinned)
     capsule = _lifecycle(_capsule_config(tmp_path), {"experiment.json": {"name": "fake"},
                                                      "invocations.jsonl": [{}]})["dir"]
     again = _lifecycle(_capsule_config(tmp_path, overwrite=True), None)["dir"]
