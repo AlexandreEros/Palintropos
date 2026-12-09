@@ -12,7 +12,7 @@
     {
       "direction": "down",
       "kind": "imports",
-      "module_edges": 16,
+      "module_edges": 17,
       "package_edges": 7,
       "source": "cli",
       "target": "run",

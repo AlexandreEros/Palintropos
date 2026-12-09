@@ -6638,7 +6638,7 @@ svg text{font:11px system-ui,sans-serif;fill:var(--text)}svg .nb rect{fill:#1826
 ],
 [
 [
-175,
+179,
 29,
 "_resolve(target, args)",
 [
@@ -6655,7 +6655,7 @@ svg text{font:11px system-ui,sans-serif;fill:var(--text)}svg .nb rect{fill:#1826
 ],
 [
 [
-180,
+184,
 25,
 "describe(document, resolved)",
 [
@@ -6672,7 +6672,7 @@ svg text{font:11px system-ui,sans-serif;fill:var(--text)}svg .nb rect{fill:#1826
 ],
 [
 [
-138,
+142,
 16,
 "definitions(getattr(args, 'definitions', []) or [])",
 [
@@ -6685,7 +6685,7 @@ svg text{font:11px system-ui,sans-serif;fill:var(--text)}svg .nb rect{fill:#1826
 ],
 [
 [
-148,
+152,
 33,
 "resolve(name, extra=getattr(args, 'definitions', []) or [])",
 [
@@ -43978,7 +43978,7 @@ svg text{font:11px system-ui,sans-serif;fill:var(--text)}svg .nb rect{fill:#1826
 ],
 [
 [
-729,
+730,
 22,
 "resolve_backend()",
 []
@@ -43998,7 +43998,7 @@ svg text{font:11px system-ui,sans-serif;fill:var(--text)}svg .nb rect{fill:#1826
 []
 ],
 [
-726,
+724,
 18,
 "DocumentError('--until does not apply to airless runs: a transient stops at time.duration, a periodic run when it is periodic')",
 []
@@ -44070,7 +44070,7 @@ svg text{font:11px system-ui,sans-serif;fill:var(--text)}svg .nb rect{fill:#1826
 ],
 [
 [
-733,
+726,
 18,
 "_prepare(resolved, control)",
 [
@@ -44598,7 +44598,7 @@ svg text{font:11px system-ui,sans-serif;fill:var(--text)}svg .nb rect{fill:#1826
 ],
 [
 [
-493,
+490,
 18,
 "_prepare(resolved, control)",
 [
@@ -44919,7 +44919,7 @@ svg text{font:11px system-ui,sans-serif;fill:var(--text)}svg .nb rect{fill:#1826
 ],
 [
 [
-634,
+631,
 18,
 "_prepare(resolved, control)",
 [
@@ -90728,6 +90728,7 @@ null,
 0,
 0,
 0,
+0,
 0
 ],
 "import_sites":[
@@ -90751,7 +90752,7 @@ null,
 "from tropoi.run.experiment.catalog import resolve"
 ],
 [
-135,
+139,
 "function",
 [
 "definitions",
@@ -90770,7 +90771,7 @@ null,
 "from tropoi.run.experiment.document import DocumentError"
 ],
 [
-136,
+140,
 "function",
 [
 "DocumentError"
@@ -90778,7 +90779,7 @@ null,
 "from tropoi.run.experiment.document import DocumentError"
 ],
 [
-173,
+177,
 "function",
 [
 "DocumentError"
@@ -90796,7 +90797,7 @@ null,
 "from tropoi.run.experiment.models import RunControl"
 ],
 [
-164,
+168,
 "function",
 [
 "MODELS"
@@ -90806,7 +90807,17 @@ null,
 ],
 [
 [
-126,
+117,
+"function",
+[
+"RunDirectoryError"
+],
+"from tropoi.run.experiment.record import RunDirectoryError"
+]
+],
+[
+[
+130,
 "function",
 [
 "CheckpointError"
@@ -90816,7 +90827,7 @@ null,
 ],
 [
 [
-127,
+131,
 "function",
 [
 "RunError"
@@ -95448,7 +95459,7 @@ null,
 ],
 [
 [
-631,
+632,
 "function",
 [
 "NativeLibraryUnavailable"
@@ -95506,7 +95517,7 @@ null,
 "from tropoi.run.airless.experiment import transient_steps"
 ],
 [
-723,
+727,
 "function",
 [
 "AirlessRun"
@@ -95526,7 +95537,7 @@ null,
 ],
 [
 [
-724,
+728,
 "function",
 [
 "ExecutionError",
@@ -95578,7 +95589,7 @@ null,
 ],
 [
 [
-490,
+491,
 "function",
 [
 "CheckpointError"
@@ -95606,7 +95617,7 @@ null,
 "from tropoi.run.held_suarez.experiment import code_identity"
 ],
 [
-491,
+492,
 "function",
 [
 "HeldSuarezRun",
@@ -95645,7 +95656,7 @@ null,
 ],
 [
 [
-632,
+633,
 "function",
 [
 "CheckpointError",
@@ -95667,7 +95678,7 @@ null,
 ],
 [
 [
-492,
+493,
 "function",
 [
 "PrimitiveEquationsStateError"
@@ -95675,7 +95686,7 @@ null,
 "from tropoi.spatial.states.primitive_equations import PrimitiveEquationsStateError"
 ],
 [
-633,
+634,
 "function",
 [
 "PrimitiveEquationsStateError"
@@ -98076,6 +98087,11 @@ null,
 [
 23,
 1719,
+"function"
+],
+[
+23,
+1756,
 "function"
 ],
 [
@@ -101344,46 +101360,46 @@ null,
 "114":"        print(line)",
 "115":"    control = RunControl(out=args.out, until=args.until, max_wall_hours=args.max_wall_hours,",
 "116":"                         allow_dirty=args.allow_dirty, workers=args.workers)",
-"117":"    try:",
-"118":"        return int(resolved.execute(control) or 0)",
-"125":"        # imported by the run.",
-"126":"        from tropoi.run.held_suarez.checkpoint import CheckpointError",
-"127":"        from tropoi.run.held_suarez.experiment import RunError",
-"128":"        if not isinstance(exc, (RunError, CheckpointError)):",
-"134":"def list_experiments(args) -\u003e int:",
-"135":"    from tropoi.run.experiment.catalog import definitions, resolve",
-"136":"    from tropoi.run.experiment.document import DocumentError",
-"137":"    try:",
-"138":"        known = definitions(getattr(args, \"definitions\", []) or [])",
-"139":"    except DocumentError as exc:",
-"140":"        print(f\"error: {exc}\", file=sys.stderr)",
-"146":"        origin = \"\" if entry.builtin else f\"  [{entry.path}]\"",
-"147":"        try:",
-"148":"            document, resolved = resolve(name, extra=getattr(args, \"definitions\", []) or [])",
-"149":"        except DocumentError as exc:",
-"150":"            print(f\"{name:\u003c{width}}  INVALID: {exc}{origin}\")",
-"156":"        description = document.content.get(\"description\", \"\")",
-"158":"            description = description[:97].rstrip() + \"...\"",
-"163":"def list_models(args) -\u003e int:",
-"164":"    from tropoi.run.experiment.models import MODELS",
-"165":"    width = max(len(n) for n in MODELS)",
-"166":"    for name, text in MODELS.items():",
-"171":"def inspect_experiment(target: str, args) -\u003e int:",
-"172":"    \"\"\"``tropoi inspect EXPERIMENT``: the resolved experiment, never CUDA.\"\"\"",
-"173":"    from tropoi.run.experiment.document import DocumentError",
-"174":"    try:",
-"175":"        document, resolved = _resolve(target, args)",
-"176":"    except DocumentError as exc:",
-"177":"        print(f\"error: {exc}\", file=sys.stderr)",
-"178":"        return 2",
-"179":"    if getattr(args, \"json\", False):",
-"180":"        print(json.dumps(describe(document, resolved), indent=2, sort_keys=True, default=str))",
-"181":"        return 0",
-"182":"    print(f\"experiment: {document.name}\")",
-"184":"    if document.content.get(\"description\"):",
-"191":"    for line in resolved.summary_lines():",
-"193":"    for key, value in resolved.plan.items():",
-"196":"    print(json.dumps(resolved.config_dict(), indent=2, sort_keys=True, default=str))",
+"117":"    from tropoi.run.experiment.record import RunDirectoryError",
+"118":"    try:",
+"129":"        # imported by the run.",
+"130":"        from tropoi.run.held_suarez.checkpoint import CheckpointError",
+"131":"        from tropoi.run.held_suarez.experiment import RunError",
+"132":"        if not isinstance(exc, (RunError, CheckpointError)):",
+"138":"def list_experiments(args) -\u003e int:",
+"139":"    from tropoi.run.experiment.catalog import definitions, resolve",
+"140":"    from tropoi.run.experiment.document import DocumentError",
+"141":"    try:",
+"142":"        known = definitions(getattr(args, \"definitions\", []) or [])",
+"143":"    except DocumentError as exc:",
+"144":"        print(f\"error: {exc}\", file=sys.stderr)",
+"150":"        origin = \"\" if entry.builtin else f\"  [{entry.path}]\"",
+"151":"        try:",
+"152":"            document, resolved = resolve(name, extra=getattr(args, \"definitions\", []) or [])",
+"153":"        except DocumentError as exc:",
+"154":"            print(f\"{name:\u003c{width}}  INVALID: {exc}{origin}\")",
+"160":"        description = document.content.get(\"description\", \"\")",
+"162":"            description = description[:97].rstrip() + \"...\"",
+"167":"def list_models(args) -\u003e int:",
+"168":"    from tropoi.run.experiment.models import MODELS",
+"169":"    width = max(len(n) for n in MODELS)",
+"170":"    for name, text in MODELS.items():",
+"175":"def inspect_experiment(target: str, args) -\u003e int:",
+"176":"    \"\"\"``tropoi inspect EXPERIMENT``: the resolved experiment, never CUDA.\"\"\"",
+"177":"    from tropoi.run.experiment.document import DocumentError",
+"178":"    try:",
+"179":"        document, resolved = _resolve(target, args)",
+"180":"    except DocumentError as exc:",
+"181":"        print(f\"error: {exc}\", file=sys.stderr)",
+"182":"        return 2",
+"183":"    if getattr(args, \"json\", False):",
+"184":"        print(json.dumps(describe(document, resolved), indent=2, sort_keys=True, default=str))",
+"185":"        return 0",
+"186":"    print(f\"experiment: {document.name}\")",
+"188":"    if document.content.get(\"description\"):",
+"195":"    for line in resolved.summary_lines():",
+"197":"    for key, value in resolved.plan.items():",
+"200":"    print(json.dumps(resolved.config_dict(), indent=2, sort_keys=True, default=str))",
 "33":"def add_source_arguments(parser: argparse.ArgumentParser) -\u003e None:",
 "34":"    parser.add_argument(",
 "39":"    parser.add_argument(",
@@ -116174,10 +116190,10 @@ null,
 "487":"    cfg = HeldSuarezConfig(**kw)",
 "488":"",
 "489":"    def execute(resolved: Resolved, control: RunControl) -\u003e int:",
-"490":"        from tropoi.run.held_suarez.checkpoint import CheckpointError",
-"491":"        from tropoi.run.held_suarez.experiment import HeldSuarezRun, RunError",
-"492":"        from tropoi.spatial.states.primitive_equations import PrimitiveEquationsStateError",
-"493":"        run_dir = _prepare(resolved, control)",
+"490":"        run_dir = _prepare(resolved, control)     # before the solver is imported",
+"491":"        from tropoi.run.held_suarez.checkpoint import CheckpointError",
+"492":"        from tropoi.run.held_suarez.experiment import HeldSuarezRun, RunError",
+"493":"        from tropoi.spatial.states.primitive_equations import PrimitiveEquationsStateError",
 "494":"        try:",
 "495":"            run = HeldSuarezRun(resolved.config, run_dir, allow_dirty=control.allow_dirty)",
 "496":"        except (RunError, CheckpointError) as exc:",
@@ -116284,10 +116300,10 @@ null,
 "629":"",
 "63":"    workers: int = 1                    # airless: CPU worker processes",
 "630":"    def execute(resolved: Resolved, control: RunControl) -\u003e int:",
-"631":"        from tropoi.numerics.native.build import NativeLibraryUnavailable",
-"632":"        from tropoi.run.radiative.experiment import CheckpointError, RadiativeRun, RunError",
-"633":"        from tropoi.spatial.states.primitive_equations import PrimitiveEquationsStateError",
-"634":"        run_dir = _prepare(resolved, control)",
+"631":"        run_dir = _prepare(resolved, control)     # before the solver is imported",
+"632":"        from tropoi.numerics.native.build import NativeLibraryUnavailable",
+"633":"        from tropoi.run.radiative.experiment import CheckpointError, RadiativeRun, RunError",
+"634":"        from tropoi.spatial.states.primitive_equations import PrimitiveEquationsStateError",
 "635":"        try:",
 "636":"            run = RadiativeRun(resolved.config, run_dir, allow_dirty=control.allow_dirty)",
 "637":"        except (RunError, CheckpointError, NativeLibraryUnavailable) as exc:",
@@ -116351,17 +116367,17 @@ null,
 "718":"    plan: dict = {**execution, \"dt_s\": cfg.dt}",
 "72":"class Resolved:",
 "722":"    def execute(resolved: Resolved, control: RunControl) -\u003e int:",
-"723":"        from tropoi.run.airless.experiment import AirlessRun",
-"724":"        from tropoi.run.execution import ExecutionError, resolve_backend",
-"725":"        if control.until is not None:",
-"726":"            raise DocumentError(\"--until does not apply to airless runs: a transient stops \"",
-"727":"                                \"at time.duration, a periodic run when it is periodic\")",
-"728":"        try:",
-"729":"            backend = resolve_backend()",
-"730":"        except ExecutionError as exc:",
-"731":"            print(f\"error: {exc}\")",
-"732":"            return 2",
-"733":"        run_dir = _prepare(resolved, control)",
+"723":"        if control.until is not None:",
+"724":"            raise DocumentError(\"--until does not apply to airless runs: a transient stops \"",
+"725":"                                \"at time.duration, a periodic run when it is periodic\")",
+"726":"        run_dir = _prepare(resolved, control)     # before the solver is imported",
+"727":"        from tropoi.run.airless.experiment import AirlessRun",
+"728":"        from tropoi.run.execution import ExecutionError, resolve_backend",
+"729":"        try:",
+"730":"            backend = resolve_backend()",
+"731":"        except ExecutionError as exc:",
+"732":"            print(f\"error: {exc}\")",
+"733":"            return 2",
 "734":"        run = AirlessRun(resolved.config, run_dir, workers=control.workers, backend=backend,",
 "735":"                         allow_dirty=control.allow_dirty)",
 "736":"        _record(run_dir, resolved, control, run)",
@@ -124285,7 +124301,7 @@ null,
 }
 },
 "meta":{
-"base_commit":"b9eba0a5fee92f3499cb024193b17fb81ca45f4a",
+"base_commit":"cd970d986f10c6f456249e45eac94ead718c0b79",
 "call_depth":4,
 "command":"python -m tools.architecture.generate",
 "dynamic_import_sites":{
@@ -124329,7 +124345,7 @@ null,
 "max_sites":8,
 "package":"tropoi",
 "source_commit":null,
-"source_sha256":"a7fca599a63435bbd1eac48c9842a10f1a3511efa4e32e42dd2fbb8ffcd307ca",
+"source_sha256":"9092dea09184cae9632460356c14ba7750075fc4f3566dba444959fcf48682c5",
 "source_status":"clean",
 "title":"current",
 "tool_version":"2.3.0",
@@ -124535,19 +124551,19 @@ null,
 [
 "function",
 23,
-171,
+175,
 1
 ],
 [
 "function",
 23,
-134,
+138,
 1
 ],
 [
 "function",
 23,
-163,
+167,
 1
 ],
 [
@@ -141584,7 +141600,7 @@ null,
 ],
 "imports":{
 "by_direction":{
-"downward":310,
+"downward":311,
 "lateral":5,
 "undeclared":7,
 "upward":4
@@ -141664,9 +141680,9 @@ null,
 },
 "cli|run":{
 "direction":"downward",
-"edges":12,
+"edges":13,
 "excepted":0,
-"runtime_edges":12
+"runtime_edges":13
 },
 "cli|setup":{
 "direction":"downward",
@@ -141873,7 +141889,7 @@ null,
 "runtime_edges":2
 }
 },
-"crossing_edges":342,
+"crossing_edges":343,
 "group_cycles":[
 [
 "analysis",
@@ -187180,7 +187196,7 @@ null
 "int",
 "``tropoi inspect EXPERIMENT``: the resolved experiment, never CUDA.",
 [],
-197
+201
 ],
 "293":[
 "KeplerOrbit",
@@ -187381,7 +187397,7 @@ null
 "int",
 "",
 [],
-160
+164
 ],
 "300":[
 "from_period",
@@ -187612,7 +187628,7 @@ null
 "int",
 "",
 [],
-168
+172
 ],
 "310":[
 "to_dict",
@@ -187843,7 +187859,7 @@ null
 "int",
 "",
 [],
-131
+135
 ],
 "321":[
 "PlanetaryBody",
@@ -314940,22 +314956,22 @@ null
 },
 [
 [
-184,
+188,
 "unresolved",
 "document.content.get"
 ],
 [
-191,
+195,
 "unresolved",
 "resolved.summary_lines"
 ],
 [
-193,
+197,
 "unresolved",
 "resolved.plan.items"
 ],
 [
-196,
+200,
 "unresolved",
 "resolved.config_dict"
 ]
@@ -314968,12 +314984,12 @@ null
 },
 [
 [
-156,
+160,
 "unresolved",
 "document.content.get"
 ],
 [
-158,
+162,
 "unresolved",
 "description[:97].rstrip"
 ]
@@ -314986,7 +315002,7 @@ null
 },
 [
 [
-166,
+170,
 "unresolved",
 "MODELS.items"
 ]
@@ -314994,7 +315010,7 @@ null
 ],
 "32":[
 {
-"builtin":8,
+"builtin":9,
 "external":1,
 "unresolved":6
 },

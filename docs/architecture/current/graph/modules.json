@@ -38,6 +38,14 @@
         "function"
       ],
       "source": "tropoi.cli.experiment",
+      "target": "tropoi.run.experiment.record"
+    },
+    {
+      "kind": "imports",
+      "scopes": [
+        "function"
+      ],
+      "source": "tropoi.cli.experiment",
       "target": "tropoi.run.held_suarez.checkpoint"
     },
     {
