@@ -11,9 +11,9 @@ Explore dependencies, call sites, possible dispatch, runtime observations and pr
 | [`tropoi`](packages/tropoi.md) | 1 | 0 | 0 | `README.md` |
 | [`tropoi.cli`](packages/tropoi.cli.md) | 7 | 0 | 34 | `README.md` |
 | [`tropoi.inputs`](packages/tropoi.inputs.md) | 1 | 2 | 8 | `README.md` |
-| [`tropoi.numerics`](packages/tropoi.numerics.md) | 1 | 0 | 0 | `_native.cpython-312-x86_64-linux-gnu.so`, `_native.cpython-313-x86_64-linux-gnu.so` |
+| [`tropoi.numerics`](packages/tropoi.numerics.md) | 1 | 0 | 0 | – |
 | [`tropoi.numerics.native`](packages/tropoi.numerics.native.md) | 3 | 3 | 9 | – |
-| [`tropoi.physics`](packages/tropoi.physics.md) | 22 | 34 | 55 | `README.md`, `_radiation_native.cpython-312-x86_64-linux-gnu.so`, `_radiation_native.cpython-313-x86_64-linux-gnu.so` |
+| [`tropoi.physics`](packages/tropoi.physics.md) | 22 | 34 | 55 | `README.md` |
 | [`tropoi.physics.native`](packages/tropoi.physics.native.md) | 2 | 0 | 0 | – |
 | [`tropoi.physics.radiation`](packages/tropoi.physics.radiation.md) | 8 | 17 | 26 | `README.md` |
 | [`tropoi.representation`](packages/tropoi.representation.md) | 2 | 0 | 1 | `README.md` |
@@ -38,7 +38,7 @@ Explore dependencies, call sites, possible dispatch, runtime observations and pr
 | [`tropoi.spatial.terrain`](packages/tropoi.spatial.terrain.md) | 8 | 10 | 10 | `IMPORT.md`, `README.md` |
 | [`tropoi.spatial.transforms`](packages/tropoi.spatial.transforms.md) | 6 | 5 | 6 | `README.md` |
 | [`tropoi.spatial.transforms.cuda`](packages/tropoi.spatial.transforms.cuda.md) | 2 | 0 | 2 | `README.md`, `legendre.cu`, `legendre_stages.cu`, `sh_matrix.cu` |
-| [`tropoi.temporal`](packages/tropoi.temporal.md) | 11 | 17 | 33 | `README.md`, `SAVED_RUNS.md`, `SEMI_IMPLICIT.md`, `_substrate_native.cpython-312-x86_64-linux-gnu.so`, `_substrate_native.cpython-313-x86_64-linux-gnu.so` |
+| [`tropoi.temporal`](packages/tropoi.temporal.md) | 11 | 17 | 33 | `README.md`, `SAVED_RUNS.md`, `SEMI_IMPLICIT.md` |
 | [`tropoi.temporal.native`](packages/tropoi.temporal.native.md) | 2 | 0 | 0 | – |
 | [`tropoi.temporal.tendencies`](packages/tropoi.temporal.tendencies.md) | 7 | 8 | 9 | `PRIMITIVE_EQUATIONS.md`, `README.md`, `RETAINED_TRUNCATION.md`, `SHALLOW_WATER.md` |
 

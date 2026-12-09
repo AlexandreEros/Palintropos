@@ -31,7 +31,7 @@ Index: [all packages](../index.md) · parent [`tropoi`](tropoi.md) · [`tropoi.p
 | `tropoi.physics.surface` | code | `SlabSurface` | `drag_coefficient`, `monin_obukhov_sensible_heat_flux`, `sensible_heat_flux` |
 | `tropoi.physics.thermodynamics` | code | `ThermoRecord` | `cp_molar`, `heat_capacity`, `heat_capacity_range`, `hydrogen_rotational_cv`, `kappa` |
 
-Files shipped in this directory that are **not Python and not analysed** (templates, data): `README.md`, `_radiation_native.cpython-312-x86_64-linux-gnu.so`, `_radiation_native.cpython-313-x86_64-linux-gnu.so`. Their contents (for example JavaScript in an HTML template) are invisible to every graph here.
+Files shipped in this directory that are **not Python and not analysed** (templates, data): `README.md`. Their contents (for example JavaScript in an HTML template) are invisible to every graph here.
 
 ## Imports
 

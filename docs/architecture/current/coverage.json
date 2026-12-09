@@ -283,10 +283,10 @@
   },
   "limits": {
     "call_sites": {
-      "builtin": 5164,
+      "builtin": 5167,
       "external": 3305,
-      "internal": 4074,
-      "unresolved": 5439
+      "internal": 4075,
+      "unresolved": 5443
     },
     "dynamic_import_sites": {
       "tropoi.representation.archive.writer": 1
@@ -332,14 +332,8 @@
       "tropoi.inputs": [
         "README.md"
       ],
-      "tropoi.numerics": [
-        "_native.cpython-312-x86_64-linux-gnu.so",
-        "_native.cpython-313-x86_64-linux-gnu.so"
-      ],
       "tropoi.physics": [
-        "README.md",
-        "_radiation_native.cpython-312-x86_64-linux-gnu.so",
-        "_radiation_native.cpython-313-x86_64-linux-gnu.so"
+        "README.md"
       ],
       "tropoi.physics.radiation": [
         "README.md"
@@ -418,9 +412,7 @@
       "tropoi.temporal": [
         "README.md",
         "SAVED_RUNS.md",
-        "SEMI_IMPLICIT.md",
-        "_substrate_native.cpython-312-x86_64-linux-gnu.so",
-        "_substrate_native.cpython-313-x86_64-linux-gnu.so"
+        "SEMI_IMPLICIT.md"
       ],
       "tropoi.temporal.tendencies": [
         "PRIMITIVE_EQUATIONS.md",

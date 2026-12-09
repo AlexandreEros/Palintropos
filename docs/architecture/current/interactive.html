@@ -5263,7 +5263,7 @@ svg text{font:11px system-ui,sans-serif;fill:var(--text)}svg .nb rect{fill:#1826
 1,
 1,
 1,
-2,
+3,
 1,
 3,
 1,
@@ -43975,7 +43975,7 @@ svg text{font:11px system-ui,sans-serif;fill:var(--text)}svg .nb rect{fill:#1826
 ],
 [
 [
-216,
+219,
 26,
 "inputs.entries('stars', extra)",
 [
@@ -44011,7 +44011,7 @@ svg text{font:11px system-ui,sans-serif;fill:var(--text)}svg .nb rect{fill:#1826
 ]
 ],
 [
-217,
+220,
 35,
 "inputs.load('stars', primary, extra)",
 [
@@ -44032,7 +44032,7 @@ svg text{font:11px system-ui,sans-serif;fill:var(--text)}svg .nb rect{fill:#1826
 ],
 [
 [
-223,
+226,
 33,
 "axis_in_orbit_frame(axis, entry['inclination_deg'], entry['ascending_node_deg'], entry['perihelion_longitude_deg'])",
 [
@@ -44057,7 +44057,7 @@ svg text{font:11px system-ui,sans-serif;fill:var(--text)}svg .nb rect{fill:#1826
 ],
 [
 [
-221,
+224,
 27,
 "spin_axis(rotation['pole_ra_deg'], rotation['pole_dec_deg'], float(rotation['prime_meridian_rate_deg_per_day']))",
 [
@@ -44078,7 +44078,7 @@ svg text{font:11px system-ui,sans-serif;fill:var(--text)}svg .nb rect{fill:#1826
 ],
 [
 [
-229,
+232,
 15,
 "star_from_definition(name, content)",
 [
@@ -44150,7 +44150,7 @@ svg text{font:11px system-ui,sans-serif;fill:var(--text)}svg .nb rect{fill:#1826
 ],
 [
 [
-217,
+220,
 22,
 "star_values(*inputs.load('stars', primary, extra))",
 [
@@ -44163,7 +44163,7 @@ svg text{font:11px system-ui,sans-serif;fill:var(--text)}svg .nb rect{fill:#1826
 ],
 [
 [
-234,
+237,
 20,
 "surface_values(content, source)",
 [
@@ -46189,7 +46189,7 @@ svg text{font:11px system-ui,sans-serif;fill:var(--text)}svg .nb rect{fill:#1826
 ],
 [
 [
-830,
+838,
 19,
 "Document(document.name, content, document.sources, document.overrides)",
 []
@@ -46203,7 +46203,13 @@ svg text{font:11px system-ui,sans-serif;fill:var(--text)}svg .nb rect{fill:#1826
 []
 ],
 [
-822,
+819,
+14,
+"DocumentError(f\"{('surface ' + repr(named) if named else 'surface.strata')} describes a conductive substrate, which the {model} model does not have\" + (' (its surface is a slab: surface.heat_capacity_j_m2_k)' if model == 'radiative' else '…",
+[]
+],
+[
+830,
 14,
 "DocumentError(f'{document.name}: {exc}')",
 []
@@ -46211,7 +46217,7 @@ svg text{font:11px system-ui,sans-serif;fill:var(--text)}svg .nb rect{fill:#1826
 ],
 [
 [
-816,
+824,
 13,
 "Reader(document.content, model, offered)",
 [
@@ -96884,7 +96890,7 @@ null,
 ],
 [
 [
-220,
+223,
 "function",
 [
 "axis_in_orbit_frame",
@@ -96903,7 +96909,7 @@ null,
 "from tropoi.physics.star import star_from_definition"
 ],
 [
-228,
+231,
 "function",
 [
 "star_from_definition"
@@ -117431,29 +117437,29 @@ null,
 "209":"            gm = _primary_gm(primary, extra)",
 "210":"            a_m = (float(entry[\"semimajor_axis_au\"]) * AU_M if \"semimajor_axis_au\" in entry",
 "211":"                   else float(entry[\"semimajor_axis_km\"]) * 1000.0)",
-"214":"            if gm:",
-"215":"                orbit[\"period_h\"] = 2.0 * math.pi * math.sqrt(a_m ** 3 / gm) / 3600.0",
-"216":"            if primary in inputs.entries(\"stars\", extra):",
-"217":"                lum = star_values(*inputs.load(\"stars\", primary, extra))[\"luminosity_w\"]",
-"218":"                orbit[\"irradiance_at_semimajor_axis_w_m2\"] = lum / (4.0 * math.pi * a_m * a_m)",
-"219":"                if rotation.get(\"frame\") == \"ICRF\" and entry[\"frame\"] == \"ecliptic-j2000\":",
-"220":"                    from tropoi.physics.orientation import axis_in_orbit_frame, spin_axis",
-"221":"                    axis = spin_axis(rotation[\"pole_ra_deg\"], rotation[\"pole_dec_deg\"],",
-"222":"                                     float(rotation[\"prime_meridian_rate_deg_per_day\"]))",
-"223":"                    orbit.update(axis_in_orbit_frame(",
-"224":"                        axis, entry[\"inclination_deg\"], entry[\"ascending_node_deg\"],",
-"225":"                        entry[\"perihelion_longitude_deg\"]))",
-"226":"            out[\"orbit\"] = orbit",
-"227":"    elif collection == \"stars\":",
-"228":"        from tropoi.physics.star import star_from_definition",
-"229":"        star = star_from_definition(name, content)",
-"230":"        out = {\"temperature_k\": star.temperature_k, \"radius_m\": star.radius_m,",
-"231":"               \"luminosity_w\": star.luminosity_w, \"mass_kg\": star.mass_kg,",
-"232":"               \"gm_m3_s2\": star.gravitational_parameter}",
-"233":"    elif collection == \"surfaces\":",
-"234":"        values, _ = surface_values(content, source)",
-"235":"        layers = []",
-"236":"        for s in values.get(\"strata\", []):",
+"217":"                total = gm + (float(own) * _G_KM3 if own is not None else 0.0)",
+"218":"                orbit[\"period_h\"] = 2.0 * math.pi * math.sqrt(a_m ** 3 / total) / 3600.0",
+"219":"            if primary in inputs.entries(\"stars\", extra):",
+"220":"                lum = star_values(*inputs.load(\"stars\", primary, extra))[\"luminosity_w\"]",
+"221":"                orbit[\"irradiance_at_semimajor_axis_w_m2\"] = lum / (4.0 * math.pi * a_m * a_m)",
+"222":"                if rotation.get(\"frame\") == \"ICRF\" and entry[\"frame\"] == \"ecliptic-j2000\":",
+"223":"                    from tropoi.physics.orientation import axis_in_orbit_frame, spin_axis",
+"224":"                    axis = spin_axis(rotation[\"pole_ra_deg\"], rotation[\"pole_dec_deg\"],",
+"225":"                                     float(rotation[\"prime_meridian_rate_deg_per_day\"]))",
+"226":"                    orbit.update(axis_in_orbit_frame(",
+"227":"                        axis, entry[\"inclination_deg\"], entry[\"ascending_node_deg\"],",
+"228":"                        entry[\"perihelion_longitude_deg\"]))",
+"229":"            out[\"orbit\"] = orbit",
+"230":"    elif collection == \"stars\":",
+"231":"        from tropoi.physics.star import star_from_definition",
+"232":"        star = star_from_definition(name, content)",
+"233":"        out = {\"temperature_k\": star.temperature_k, \"radius_m\": star.radius_m,",
+"234":"               \"luminosity_w\": star.luminosity_w, \"mass_kg\": star.mass_kg,",
+"235":"               \"gm_m3_s2\": star.gravitational_parameter}",
+"236":"    elif collection == \"surfaces\":",
+"237":"        values, _ = surface_values(content, source)",
+"238":"        layers = []",
+"239":"        for s in values.get(\"strata\", []):",
 "34":"",
 "35":"from tropoi import inputs",
 "36":"from tropoi.run.experiment.document import Document, DocumentError, merge",
@@ -118147,19 +118153,27 @@ null,
 "813":"    if model not in _RESOLVERS:",
 "814":"        raise DocumentError(f\"unknown model {model!r} (known: {', '.join(MODELS)})\")",
 "815":"    document, offered = expand(document, extra)",
-"816":"    reader = Reader(document.content, model, offered)",
-"817":"    try:",
-"818":"        resolved = _RESOLVERS[model](document, reader)",
-"820":"        raise",
-"821":"    except ValueError as exc:   # the configuration classes' own validation",
-"822":"        raise DocumentError(f\"{document.name}: {exc}\") from None",
-"823":"    unread = {p for p in reader.offered",
-"824":"              if p not in reader.used and p.split(\".\", 1)[0] not in reader.used}",
-"828":"            section, key = path.split(\".\", 1)",
-"829":"            content[section].pop(key, None)",
-"830":"        document = Document(document.name, content, document.sources, document.overrides)",
-"831":"    resolved.document = document",
-"832":"    if resolved.output_base is not None:",
+"816":"    surface = document.content.get(\"surface\")",
+"817":"    if model != \"airless\" and isinstance(surface, dict) and \"strata\" in surface:",
+"818":"        named = surface.get(\"definition\")",
+"819":"        raise DocumentError(",
+"820":"            f\"{'surface ' + repr(named) if named else 'surface.strata'} describes a conductive \"",
+"821":"            f\"substrate, which the {model} model does not have\"",
+"822":"            + (\" (its surface is a slab: surface.heat_capacity_j_m2_k)\" if model == \"radiative\"",
+"823":"               else \"\") + \"; this combination is not supported\")",
+"824":"    reader = Reader(document.content, model, offered)",
+"825":"    try:",
+"826":"        resolved = _RESOLVERS[model](document, reader)",
+"828":"        raise",
+"829":"    except ValueError as exc:   # the configuration classes' own validation",
+"830":"        raise DocumentError(f\"{document.name}: {exc}\") from None",
+"831":"    unread = {p for p in reader.offered",
+"832":"              if p not in reader.used and p.split(\".\", 1)[0] not in reader.used}",
+"836":"            section, key = path.split(\".\", 1)",
+"837":"            content[section].pop(key, None)",
+"838":"        document = Document(document.name, content, document.sources, document.overrides)",
+"839":"    resolved.document = document",
+"840":"    if resolved.output_base is not None:",
 "95":"    def execution_fingerprint(self) -\u003e str:",
 "96":"        \"\"\"SHA-256 of the model, the configuration without its name and",
 "97":"        location, and :attr:`execution` (see :mod:`~tropoi.run.experiment.record`).\"\"\"",
@@ -126048,7 +126062,7 @@ null,
 }
 },
 "meta":{
-"base_commit":"be411b9052df5ab0aefbfeb0ebef06404ebc1a85",
+"base_commit":"46ef7ddf31ccc25d8599083811caaf99238dd89f",
 "call_depth":4,
 "command":"python -m tools.architecture.generate",
 "dynamic_import_sites":{
@@ -126092,7 +126106,7 @@ null,
 "max_sites":8,
 "package":"tropoi",
 "source_commit":null,
-"source_sha256":"3e9bc93b323078fc372ffa6a6c56935daf084ebdd95e048f3852aec19369b322",
+"source_sha256":"183450c48ea2a570e0f650e68dc77f93cc52671bc293cb7b226fedfb3e8ba790",
 "source_status":"clean",
 "title":"current",
 "tool_version":"2.3.0",
@@ -167035,7 +167049,7 @@ null
 "dict",
 "Quantities a definition implies (for ``tropoi inspect``): derived, never stored, and computed with the same functions experiments use.",
 [],
-250
+253
 ],
 "1718":[
 "expand",
@@ -168383,7 +168397,7 @@ null,
 "Resolved",
 "The model's resolved experiment for a merged document (CPU only). Component references (``\u003csection\u003e.definition``) are expanded first, from the definition roots ``extra`` and the usual search path.",
 [],
-834
+842
 ],
 "1784":[
 "RunDirectoryError",
@@ -335543,9 +335557,9 @@ null
 ],
 "1717":[
 {
-"builtin":7,
+"builtin":8,
 "external":2,
-"unresolved":16
+"unresolved":18
 },
 [
 [
@@ -336475,9 +336489,9 @@ null
 ],
 "1782":[
 {
-"builtin":1,
+"builtin":3,
 "external":1,
-"unresolved":7
+"unresolved":9
 },
 [
 [
@@ -336491,14 +336505,14 @@ null
 "', '.join"
 ],
 [
-818,
+816,
 "unresolved",
-"_RESOLVERS[model]"
+"document.content.get"
 ],
 [
-824,
+818,
 "unresolved",
-"p.split"
+"surface.get"
 ]
 ]
 ],
