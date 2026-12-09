@@ -1,5 +1,4 @@
 extends = "dev-mars-gray-flat-sponge"
-id = "dev-mars-gray-flat-sponge-implicit-heated-T21L25"
 description = "dev-mars-gray-flat-sponge with the bulk sensible exchange solved backward-Euler between bottom layer and slab (MARS_MI_PLAN.md 2c-2d), for 60 days."
 
 [physics.sensible]

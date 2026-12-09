@@ -1,6 +1,5 @@
 schema = "palintropos.experiment/1"
 model = "radiative"
-id = "earth-gray-dry-heated-T21L25"
 description = "A dry Earth with the gray radiation, slab surface and bulk sensible exchange of Frierson, Held & Zurita-Gotor (2006), Table 1."
 
 [planet]

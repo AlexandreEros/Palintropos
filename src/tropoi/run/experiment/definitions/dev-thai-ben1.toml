@@ -1,6 +1,5 @@
 schema = "palintropos.experiment/1"
 model = "radiative"
-id = "dev-thai-ben1-lwck-heated-T21L40"
 description = "DEVELOPMENT EXPERIMENT with a THAI dry composition and real-gas longwave absorption; not a THAI reproduction (docs/radiation/OPACITY.md, docs/radiation/THAI_BEN_PLAN.md)."
 
 [planet]

@@ -1,6 +1,5 @@
 schema = "palintropos.experiment/1"
 model = "held_suarez"
-id = "hs-T21L10-dev"
 description = "Local development resolution on 32x64: l_max 21 with the 2/3 cut (evolves T14), the S4/S4b evidence; statistics blocks scaled to the run so the pipeline is exercised end to end."
 
 [planet]

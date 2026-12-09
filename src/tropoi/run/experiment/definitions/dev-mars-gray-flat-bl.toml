@@ -1,5 +1,4 @@
 extends = "dev-mars-gray-flat-sponge-implicit"
-id = "dev-mars-gray-flat-bl-heated-T21L25"
 description = "dev-mars-gray-flat-sponge-implicit with the dry boundary layer of MARS_MI_PLAN.md 2e (bulk surface stress plus implicit K-profile diffusion of momentum and dry static energy) in place of both substitutes: no Held-Suarez drag and no convective adjustment, as M-I has none."
 
 [physics]

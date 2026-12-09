@@ -1,5 +1,4 @@
 extends = "dev-thai-ben2"
-id = "dev-thai-ben2-ck-heated-T21L40"
 description = "dev-thai-ben2 with real-gas stellar absorption (500-50000 cm^-1, the TRAPPIST-1 SOCRATES shortwave table and its band fluxes); absorption only, no Rayleigh scattering."
 
 [physics]

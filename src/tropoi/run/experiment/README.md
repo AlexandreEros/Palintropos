@@ -40,7 +40,7 @@ not silently ignored.
 
 | Section | Holds | Keys (by model) |
 | --- | --- | --- |
-| top level | identity | `model` (`tropoi list models`), `description`, `id` (run directory and experiment id; default: the name), `extends` |
+| top level | identity | `model` (`tropoi list models`), `description`, `id` (the experiment id, which prefixes the run directory; default: the name), `extends` |
 | `[planet]` | geometry, gravity, rotation | `radius_m`, `gravity_m_s2`, `rotation_period` (a duration; `inf` = not rotating) or `angular_velocity_rad_s`, `geometry` (BVE/SWE/PE: `oblate_volumetric_mean`, from an equatorial radius); for illumination: `spins_per_orbit` or `mean_solar_day`, `subsolar_longitude_at_epoch_deg` |
 | `[orbit]`, `[star]` | orbital geometry, stellar irradiance | `semimajor_axis_au`, `eccentricity`, `obliquity_deg`, `perihelion_longitude_deg`, `epoch` (`perihelion` or `northern_spring_equinox`: where t = 0 is); `star.luminosity_w` (or `orbit.stellar_constant_w_m2`), `star.gm_m3_s2` (or `orbit.period`) |
 | `[atmosphere]` | composition, thermodynamics | `composition` (a mixture of `tropoi.physics.composition`) with `cp_temperature_k`, or `gas_constant_j_kg_k`; `cp_j_kg_k` or `kappa`; `reference_pressure_pa`; SWE: `mean_depth_m` |
@@ -69,13 +69,34 @@ days, so they refuse any other value (issue #99).
 
 ## What resolution guarantees
 
-Each model resolves the document into its solver's existing configuration
-(`BVERunConfig`, `SWERunConfig`, `PERunConfig`, `HeldSuarezConfig`,
-`RadiativeConfig`, `AirlessConfig`; [models.py](models.py)). Those classes,
-their validation and their canonical JSON are unchanged. Every definition
-that states a recorded experiment resolves to that experiment's
-configuration hash, checked in `tests/test_experiments.py`, so its
-checkpoints resume and its records keep their identity.
+**Evidence is preserved; machinery is not.** Recorded runs keep their own
+`config.json`, identities and provenance, and nothing here rewrites them.
+The document schema, its derivations and the solvers' configuration layout
+are free to change. Historical configuration hashes are not a constraint.
+
+**Migrated definitions state the same science.** `tests/test_experiments.py`
+compares each definition with every recorded radiative run in
+`docs/radiation/evidence`: quantity by quantity, with the recorded duration
+and heating applied as overrides. Floats must agree to 1e-12 relative,
+which is the rounding of re-deriving an input, not a scientific acceptance
+criterion. Recorded insolation kinds that #66 replaced are read through the
+correspondence `docs/radiation/SHARED_PHYSICS.md` records. The comparison
+does not cover the model changes recorded there, such as the equation of
+time in the Mars hour angle. The definitions are compared the same way
+with the Python factories they replace, until those are retired.
+
+**Adapters are temporary.** Each model's resolver ([models.py](models.py))
+still hands the document to the configuration class its solver consumes:
+`BVERunConfig`, `SWERunConfig`, `PERunConfig`, `HeldSuarezConfig`,
+`RadiativeConfig` or `AirlessConfig`. These are migration adapters, not a
+façade to keep. Each is retired when its solver reads the resolved
+experiment directly.
+
+**Run directories.** A run is written to
+`<out>/<experiment>-<8 hex digits>`. The hex digits are a hash of the
+resolved document, without its prose. Rerunning the same document resumes
+its run. An override or an edited definition starts a new directory, and is
+never mislabelled as another experiment.
 
 The models keep the differences their mathematics calls for. BVE and SWE
 take an adaptive CFL step. PE takes a fixed RK4 step. Held–Suarez and

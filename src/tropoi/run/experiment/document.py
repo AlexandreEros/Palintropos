@@ -189,6 +189,16 @@ class Document:
     def sha256(self) -> str:
         return hashlib.sha256(self.canonical_json().encode("utf-8")).hexdigest()
 
+    def science_sha256(self) -> str:
+        """The hash of what the document states, without its prose
+        (``description``, ``reference``) and its ``output`` placement."""
+        body = {k: v for k, v in self.content.items()
+                if k not in ("description", "reference", "extends")}
+        if isinstance(body.get("output"), dict):
+            body["output"] = {k: v for k, v in body["output"].items() if k != "directory"}
+        text = json.dumps(body, sort_keys=True, separators=(",", ":"))
+        return hashlib.sha256(text.encode("utf-8")).hexdigest()
+
 
 _MISSING = object()
 

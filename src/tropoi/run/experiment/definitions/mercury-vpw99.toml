@@ -1,6 +1,5 @@
 schema = "palintropos.experiment/1"
 model = "airless"
-id = "mercury-vpw99-two-G0.02"
 description = "Mercury with the Vasavada, Paige & Wood (1999) regolith (primary Planet One experiment)."
 
 [planet]

@@ -1,6 +1,5 @@
 schema = "palintropos.experiment/1"
 model = "held_suarez"
-id = "hs-T42L20-legacy"
 description = "The pre-audit layout: l_max 42 with the 2/3 product cut (evolves T28)."
 
 [planet]

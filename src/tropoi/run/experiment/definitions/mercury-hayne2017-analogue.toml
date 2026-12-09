@@ -1,6 +1,5 @@
 schema = "palintropos.experiment/1"
 model = "airless"
-id = "mercury-hayne2017-analogue"
 description = "Mercury with the Hayne et al. (2017) **lunar** regolith as an analogue, kept for numerical testing (L1/L2 evidence only, never L3)."
 
 [planet]

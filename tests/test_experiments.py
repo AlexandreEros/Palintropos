@@ -3,6 +3,7 @@ from __future__ import annotations
 
 import json
 import math
+import pathlib
 import shutil
 
 import pytest
@@ -13,14 +14,136 @@ from tropoi.run.experiment.document import DocumentError, apply_overrides, parse
 from tropoi.temporal.schedule import duration_in, duration_seconds, parse_duration
 
 
-# -- the recorded configurations ---------------------------------------------------------
+# -- migrated experiments state the same science ------------------------------------------
 #
-# The equivalence contract of this migration: a definition that states a
-# recorded experiment resolves to the configuration its Python factory
-# built, hash for hash, so checkpoints resume and recorded runs keep their
-# identity.
+# Recorded runs keep their own config.json and provenance; nothing here
+# rewrites or re-identifies them. What is checked is that a migrated
+# definition states the same experiment: the same quantities with the same
+# values. It is not a hash requirement, and the document schema, its
+# derivations and the solvers' configuration layout are free to change.
+# Floats are equal up to the rounding of re-deriving an input (c_p from
+# kappa, omega from a period: a few ulps), so a relative 1e-12 separates
+# "the same input" from "a different input"; it is not a scientific
+# acceptance criterion. The experiment id is an identity, not science.
+
+_REL = 1e-12
+
+
+def semantic_differences(resolved: dict, reference: dict, defaults: dict = None,
+                         path: str = "") -> list:
+    """Where two configuration mappings state different science. A key the
+    reference omits means its default (``defaults``) - an older document
+    written before the option existed."""
+    out = []
+    for key in sorted(set(resolved) | set(reference)):
+        if key in ("experiment_id", "schema") and not path:
+            continue
+        here = f"{path}{key}"
+        if key in reference:
+            ref = reference[key]
+        elif defaults is not None and key in defaults:
+            ref = defaults[key]
+        else:
+            out.append(f"{here}: only in the {'resolved' if key in resolved else 'reference'}")
+            continue
+        if key not in resolved:
+            out.append(f"{here}: missing from the resolved configuration")
+            continue
+        out += _differ(resolved[key], ref, here)
+    return out
+
+
+def _differ(a, b, here) -> list:
+    if isinstance(a, dict) and isinstance(b, dict):
+        return semantic_differences(a, b, None, here + ".")
+    if isinstance(a, (list, tuple)) and isinstance(b, (list, tuple)):
+        if len(a) != len(b):
+            return [f"{here}: lengths {len(a)} != {len(b)}"]
+        return [d for i, (x, y) in enumerate(zip(a, b)) for d in _differ(x, y, f"{here}[{i}]")]
+    if isinstance(a, float) or isinstance(b, float):
+        if isinstance(a, bool) or isinstance(b, bool) or a is None or b is None:
+            return [] if a == b else [f"{here}: {a!r} != {b!r}"]
+        return [] if math.isclose(a, b, rel_tol=_REL, abs_tol=0.0) else [f"{here}: {a!r} != {b!r}"]
+    return [] if a == b else [f"{here}: {a!r} != {b!r}"]
+
+
+def _radiative_defaults() -> dict:
+    import dataclasses
+    from tropoi.run.radiative.config import RadiativeConfig
+    out = {}
+    for f in dataclasses.fields(RadiativeConfig):
+        if f.default is not dataclasses.MISSING:
+            out[f.name] = f.default
+        elif f.default_factory is not dataclasses.MISSING:
+            out[f.name] = f.default_factory()
+    return out
+
+
+_EVIDENCE = pathlib.Path(__file__).resolve().parents[1] / "docs" / "radiation" / "evidence"
+
+
+def _recorded_radiative_runs():
+    return sorted(p.parent.name for p in _EVIDENCE.glob("*/config.json"))
+
+
+def _definition_for(recorded: dict) -> tuple:
+    """The definition and overrides that state a recorded radiative run."""
+    rid = recorded["experiment_id"]
+    name = rid.replace("-heated", "")
+    name = name.rsplit("-T21L", 1)[0].replace("-lwck", "")
+    name = {"jupiter-sl09": "jupiter-schneider-liu"}.get(name, name)
+    if recorded.get("thermal_source", "linear") != "linear":
+        name += "-" + recorded["thermal_source"]
+    overrides = [f'time.duration="{recorded["days"]} d"',
+                 f"physics.frictional_heating={str(bool(recorded.get('frictional_heating', False))).lower()}"]
+    return name, overrides
+
+
+def _read_recorded_insolation(recorded: dict) -> dict:
+    """A recorded configuration in today's terms, by the correspondence
+    docs/radiation/SHARED_PHYSICS.md records for the illumination change of
+    2026-11-24 (#66): ``tidally_locked`` is a circular synchronous orbit at
+    the rotation period; ``instantaneous`` with ``solar_day`` is ``orbital``
+    with that mean solar day (the hour angle has since gained the equation
+    of time: a documented model change, not an equivalence); a
+    ``diurnal_mean`` period, absent before, has no effect at zero obliquity
+    and is not compared."""
+    recorded = dict(recorded)
+    ins = dict(recorded.get("insolation") or {})
+    kind = ins.get("kind")
+    if kind == "tidally_locked":
+        ins = {"kind": "orbital", "stellar_constant": ins["stellar_constant"],
+               "period": 2.0 * math.pi / recorded["omega"], "eccentricity": 0.0,
+               "spin": {"spins_per_orbit": 1, "subsolar_longitude_at_epoch_deg": 0.0}}
+    elif kind == "instantaneous":
+        ins = {**{k: v for k, v in ins.items() if k != "solar_day"}, "kind": "orbital",
+               "spin": {"mean_solar_day": ins["solar_day"],
+                        "subsolar_longitude_at_epoch_deg": 0.0}}
+    recorded["insolation"] = ins
+    return recorded
+
+
+_NOT_COMPARED = {"diurnal_mean": ("period",)}
+
+
+@pytest.mark.parametrize("run", _recorded_radiative_runs())
+def test_definition_states_the_recorded_radiative_experiment(run):
+    """Every recorded radiative run (docs/radiation/evidence) is its
+    definition, with the run's duration and heating stated as overrides."""
+    recorded = json.loads((_EVIDENCE / run / "config.json").read_text(encoding="utf-8"))["config"]
+    name, overrides = _definition_for(recorded)
+    _, resolved = resolve(name, overrides)
+    current = resolved.config_dict()
+    recorded = _read_recorded_insolation(recorded)
+    for key in _NOT_COMPARED.get(recorded["insolation"].get("kind"), ()):
+        if key not in recorded["insolation"]:
+            current["insolation"] = {k: v for k, v in current["insolation"].items() if k != key}
+    assert semantic_differences(current, recorded, _radiative_defaults()) == []
+
 
 def _factories():
+    """Temporary: the Python factories the definitions replaced, until they
+    are retired. Compared by meaning, as above."""
     from tropoi.run.airless.config import PRESETS as AIRLESS
     from tropoi.run.held_suarez.config import PRESETS as HELD_SUAREZ
     from tropoi.run.radiative.config import PRESETS as RADIATIVE
@@ -34,10 +157,19 @@ def _factories():
 
 @pytest.mark.parametrize("name,factory", _factories(), ids=lambda v: v if isinstance(v, str)
                          else "")
-def test_definition_reproduces_the_recorded_configuration(name, factory):
+def test_definition_states_the_factory_experiment(name, factory):
     _, resolved = resolve(name)
-    assert resolved.config.to_dict() == factory().to_dict()
-    assert resolved.config_sha256() == factory().sha256()
+    assert semantic_differences(resolved.config_dict(), factory().to_dict()) == []
+
+
+def test_semantic_comparison_sees_a_changed_input():
+    _, resolved = resolve("earth-gray-dry")
+    reference = resolved.config_dict()
+    changed = dict(reference, gravity=reference["gravity"] * (1 + 1e-9))
+    assert semantic_differences(resolved.config_dict(), changed) == [
+        f"gravity: {reference['gravity']!r} != {changed['gravity']!r}"]
+    rounded = dict(reference, cp=reference["cp"] * (1 + 4e-16))
+    assert semantic_differences(resolved.config_dict(), rounded) == []
 
 
 #: The two retired ``run.bve.presets`` bundles, as they were.
@@ -68,26 +200,12 @@ def test_flag_core_definitions_resolve_as_the_flag_interface():
          "duration_days": 15.0, "n_snapshots": 4})
 
 
-def test_the_recorded_unheated_earth_run_is_reachable_by_overrides():
-    """The recorded unheated 300-day run (docs/radiation/evidence) is the
-    earth-gray-dry definition with heating off and its own id."""
-    evidence = (builtin_directory().parents[4] / "docs" / "radiation" / "evidence"
-                / "earth-gray-dry-T21L25-300d" / "config.json")
-    recorded = json.loads(evidence.read_text(encoding="utf-8"))
-    _, resolved = resolve("earth-gray-dry", ["physics.frictional_heating=false",
-                                             'id="earth-gray-dry-T21L25"'])
-    assert resolved.config_sha256() == recorded["config_sha256"]
-
-
-@pytest.mark.parametrize("name,factory_name", [("earth-gray-dry", "earth-gray-dry"),
-                                               ("jupiter-schneider-liu",
-                                                "jupiter-schneider-liu")])
-def test_unheated_factory_configurations_are_reachable_by_overrides(name, factory_name):
+def test_unheated_factory_configurations_are_reachable_by_overrides():
     from tropoi.run.radiative.config import PRESETS
-    unheated = PRESETS[factory_name](frictional_heating=False)
-    _, resolved = resolve(name, ["physics.frictional_heating=false",
-                                 f'id="{unheated.experiment_id}"'])
-    assert resolved.config_sha256() == unheated.sha256()
+    for name in ("earth-gray-dry", "jupiter-schneider-liu"):
+        unheated = PRESETS[name](frictional_heating=False)
+        _, resolved = resolve(name, ["physics.frictional_heating=false"])
+        assert semantic_differences(resolved.config_dict(), unheated.to_dict()) == []
 
 
 def test_a_process_can_be_switched_off():
@@ -120,7 +238,8 @@ def test_a_copied_definition_resolves_identically(name, tmp_path):
         path.write_text(text.replace('extends = "', 'extends = "copy-'))
     _, builtin = resolve(name)
     _, user = resolve(f"copy-{name}", extra=[tmp_path])
-    assert user.config_dict() == builtin.config_dict()
+    assert user.experiment_id == f"copy-{name}"
+    assert semantic_differences(user.config_dict(), builtin.config_dict()) == []
 
 
 def test_user_directory_from_the_environment(tmp_path, monkeypatch):

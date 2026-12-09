@@ -1,6 +1,5 @@
 schema = "palintropos.experiment/1"
 model = "radiative"
-id = "jupiter-sl09-heated-T21L30"
 description = "The physics of Schneider & Liu (2009), appendix B and Table 1, at T21."
 
 [planet]

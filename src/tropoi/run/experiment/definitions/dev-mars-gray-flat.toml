@@ -1,6 +1,5 @@
 schema = "palintropos.experiment/1"
 model = "radiative"
-id = "dev-mars-gray-flat-heated-T21L25"
 description = "DEVELOPMENT EXPERIMENT, not a reproduction of Thomson & Vallis (2019) M-I (docs/radiation/MARS_MI_PLAN.md)."
 
 [planet]

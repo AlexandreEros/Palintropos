@@ -1,12 +1,17 @@
 """From an experiment document to a model's resolved configuration, and its run.
 
 Each model reads the document's shared sections in the same terms (planet,
-orbit, star, atmosphere, time, output, ...) and resolves them into the
-configuration its solver already validates and hashes
+orbit, star, atmosphere, time, output, ...).
+
+The per-model resolvers below are temporary migration adapters. They hand
+the document to the configuration class each solver still consumes
 (``BVERunConfig``, ``SWERunConfig``, ``PERunConfig``, ``HeldSuarezConfig``,
-``RadiativeConfig``, ``AirlessConfig``). Those classes and their canonical
-JSON are unchanged, so a document that states a recorded experiment
-resolves to the recorded configuration hash and resumes its checkpoints.
+``RadiativeConfig``, ``AirlessConfig``). Those classes are superseded
+machinery, not a contract: they are retired as each solver comes to read
+the resolved experiment itself, and nothing here preserves their hashes.
+Recorded runs keep their own ``config.json`` and provenance; a migrated
+definition is checked to state the same science (tests/test_experiments.py),
+not to reproduce a historical hash.
 
 What stays model-specific is what the mathematics makes specific: the BVE
 and SWE cores take an adaptive CFL step, the PE cores a fixed one; the
@@ -232,6 +237,13 @@ def _identity(document: Document, r: Reader) -> str:
     return document.content.get("id") or document.name
 
 
+def _run_directory(base, document: Document, experiment_id: str) -> pathlib.Path:
+    """``<base>/<id>-<8 hex digits of the resolved document>``: rerunning the
+    same document resumes its run, and a changed document (an override, an
+    edited definition) never writes into another one's directory."""
+    return pathlib.Path(base) / f"{experiment_id}-{document.science_sha256()[:8]}"
+
+
 # -- BVE / SWE / PE: the flag-configured cores ------------------------------------------
 
 def _earth_unit_planet(r: Reader, explicit: dict, model: str) -> None:
@@ -420,7 +432,7 @@ def _held_suarez(document: Document, r: Reader) -> Resolved:
         from tropoi.run.held_suarez.checkpoint import CheckpointError
         from tropoi.run.held_suarez.experiment import HeldSuarezRun, RunError
         from tropoi.spatial.states.primitive_equations import PrimitiveEquationsStateError
-        run_dir = pathlib.Path(control.out or out) / resolved.experiment_id
+        run_dir = _run_directory(control.out or out, document, resolved.experiment_id)
         try:
             run = HeldSuarezRun(resolved.config, run_dir, allow_dirty=control.allow_dirty)
         except (RunError, CheckpointError) as exc:
@@ -440,7 +452,7 @@ def _held_suarez(document: Document, r: Reader) -> Resolved:
     return Resolved("held_suarez", cfg.experiment_id, cfg,
                     plan={"total_steps": cfg.total_steps, "duration_s": cfg.days * 86400.0,
                           "effective_truncation": cfg.retained_cut,
-                          "run_directory": str(pathlib.Path(out) / cfg.experiment_id)},
+                          "run_directory": str(_run_directory(out, document, cfg.experiment_id))},
                     _summary=lambda: _checkpointed_summary(cfg), _execute=execute)
 
 
@@ -549,7 +561,7 @@ def _radiative(document: Document, r: Reader) -> Resolved:
         from tropoi.numerics.native.build import NativeLibraryUnavailable
         from tropoi.run.radiative.experiment import CheckpointError, RadiativeRun, RunError
         from tropoi.spatial.states.primitive_equations import PrimitiveEquationsStateError
-        run_dir = pathlib.Path(control.out or out) / resolved.experiment_id
+        run_dir = _run_directory(control.out or out, document, resolved.experiment_id)
         try:
             run = RadiativeRun(resolved.config, run_dir, allow_dirty=control.allow_dirty)
         except (RunError, CheckpointError, NativeLibraryUnavailable) as exc:
@@ -565,7 +577,7 @@ def _radiative(document: Document, r: Reader) -> Resolved:
 
     return Resolved("radiative", cfg.experiment_id, cfg,
                     plan={"total_steps": cfg.total_steps, "duration_s": cfg.days * 86400.0,
-                          "run_directory": str(pathlib.Path(out) / cfg.experiment_id)},
+                          "run_directory": str(_run_directory(out, document, cfg.experiment_id))},
                     _summary=lambda: _checkpointed_summary(cfg), _execute=execute)
 
 
@@ -621,7 +633,7 @@ def _airless(document: Document, r: Reader) -> Resolved:
     except TypeError as exc:
         raise DocumentError(f"airless: {exc}") from None
     plan: dict = {"mode": "periodic", "dt_s": cfg.dt,
-                  "run_directory": str(pathlib.Path(out) / cfg.experiment_id)}
+                  "run_directory": str(_run_directory(out, document, cfg.experiment_id))}
     if transient is not None:
         from tropoi.run.airless.experiment import transient_steps
         steps, request = transient_steps(cfg, duration_s=transient)
@@ -638,7 +650,7 @@ def _airless(document: Document, r: Reader) -> Resolved:
         except ExecutionError as exc:
             print(f"error: {exc}")
             return 2
-        run_dir = pathlib.Path(control.out or out) / resolved.experiment_id
+        run_dir = _run_directory(control.out or out, document, resolved.experiment_id)
         run = AirlessRun(resolved.config, run_dir, workers=control.workers, backend=backend,
                          allow_dirty=control.allow_dirty)
         if resolved.plan["mode"] == "transient":

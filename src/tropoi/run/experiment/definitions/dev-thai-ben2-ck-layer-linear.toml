@@ -1,5 +1,4 @@
 extends = "dev-thai-ben2-ck"
-id = "dev-thai-ben2-ck-layer-linear-heated-T21L40"
 description = "dev-thai-ben2-ck with the longwave source in each layer centred on its Planck flux (thermal_source layer-linear; docs/radiation/OPACITY.md section 6, issue #47)."
 
 [physics]

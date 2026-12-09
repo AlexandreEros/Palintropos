@@ -1,6 +1,5 @@
 schema = "palintropos.experiment/1"
 model = "held_suarez"
-id = "hs-T42L20-prod-001"
 description = "The protocol configuration (PROTOCOL.md §2): evolved T42 (store l_max 43, retain 42 — Dinosaur's spectral layout), L20, 64x128 state grid, 1200 days, dt 900 s. The fine product grid for l_max 43 is 65x130 while Dinosaur samples 64x128: the match is the retained spectral resolution and the checked reference parameters, not identical product sampling."
 
 [planet]
