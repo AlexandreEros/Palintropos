@@ -10,28 +10,59 @@ the 8 planets and 8 moons, all equal. The Laplace poles and the mean
 radii (planets/phys_par.html, sats/phys_par/) were also compared that day
 and are equal.
 """
-import re, json, html, sys
-D=sys.argv[1]
-def text(f):
-    t=open(f"{D}/{f}",encoding="utf-8",errors="replace").read()
-    t=re.sub(r"<[^>]+>"," ",t); return html.unescape(t)
-j=json.load(open(sys.argv[2]))["bodies"]
-t=text("approx.html")
-names={"mercury":"Mercury","venus":"Venus","earth":"EM Bary","mars":"Mars","jupiter":"Jupiter","saturn":"Saturn","uranus":"Uranus","neptune":"Neptune"}
-seg=t[t.index("Table 1"):]
-bad=0
-for k,n in names.items():
-    m=re.search(re.escape(n)+r"\s+([-\d.]+)\s+([-\d.]+)\s+([-\d.]+)\s+([-\d.]+)\s+([-\d.]+)\s+([-\d.]+)",seg)
-    vals=[float(x) for x in m.groups()]
-    b=j[k]; ours=[b["semimajor_axis_au"],b["eccentricity"],b["inclination_deg"],b["mean_longitude_deg"],b["perihelion_longitude_deg"],b["ascending_node_deg"]]
-    if vals!=ours: bad+=1; print("MISMATCH",k,vals,ours)
-print("planets: mismatches", bad)
-t=text("selem.html")
-moons={"moon":"Moon","io":"Io","europa":"Europa","ganymede":"Ganymede","callisto":"Callisto","titan":"Titan","titania":"Titania","triton":"Triton"}
-for k,n in moons.items():
-    b=j[k]
-    m=re.search(r"\b"+n+r"\s+\d+\s+(\S+)\s+(\S+)\s+2000-01-01\.5\s+([-\d.]+)\s+([-\d.]+)\s+([-\d.]+)\s+([-\d.]+)\s+([-\d.]+)\s+([-\d.]+)\s+([-\d.]+)",t)
-    if not m: print("no row",n); continue
-    eph=m.group(1); vals=[float(x) for x in m.groups()[2:]]
-    ours=[b["semimajor_axis_km"],b["eccentricity"],b["periapsis_argument_deg"],b["mean_anomaly_deg"],b["inclination_deg"],b["ascending_node_deg"],b["sidereal_period_days"]]
-    print(k, "OK" if vals==ours and eph==b["ephemeris"] else ("MISMATCH",vals,ours,eph))
+
+import html
+import json
+import re
+import sys
+from pathlib import Path
+
+PLANETS = {"mercury": "Mercury", "venus": "Venus", "earth": "EM Bary", "mars": "Mars",
+           "jupiter": "Jupiter", "saturn": "Saturn", "uranus": "Uranus", "neptune": "Neptune"}
+PLANET_FIELDS = ("semimajor_axis_au", "eccentricity", "inclination_deg", "mean_longitude_deg",
+                 "perihelion_longitude_deg", "ascending_node_deg")
+MOONS = {"moon": "Moon", "io": "Io", "europa": "Europa", "ganymede": "Ganymede",
+         "callisto": "Callisto", "titan": "Titan", "titania": "Titania", "triton": "Triton"}
+MOON_FIELDS = ("semimajor_axis_km", "eccentricity", "periapsis_argument_deg", "mean_anomaly_deg",
+               "inclination_deg", "ascending_node_deg", "sidereal_period_days")
+NUMBER = r"\s+([-\d.]+)"
+
+
+def page_text(path: Path) -> str:
+    raw = path.read_text(encoding="utf-8", errors="replace")
+    return html.unescape(re.sub(r"<[^>]+>", " ", raw))
+
+
+def compare(name: str, fields, published, catalogue) -> list[str]:
+    return [f"{name}.{field}" for field, value in zip(fields, published)
+            if value != catalogue[field]]
+
+
+def main(pages: Path, catalogue_path: Path) -> int:
+    bodies = json.loads(catalogue_path.read_text())["bodies"]
+    problems: list[str] = []
+    table = page_text(pages / "approx.html")
+    table = table[table.index("Table 1"):]
+    for key, row in PLANETS.items():
+        match = re.search(re.escape(row) + NUMBER * len(PLANET_FIELDS), table)
+        if match is None:
+            problems.append(f"{key}: no row")
+            continue
+        problems += compare(key, PLANET_FIELDS, [float(x) for x in match.groups()], bodies[key])
+    table = page_text(pages / "selem.html")
+    for key, row in MOONS.items():
+        match = re.search(r"\b" + row + r"\s+\d+\s+(\S+)\s+\S+\s+2000-01-01\.5"
+                          + NUMBER * len(MOON_FIELDS), table)
+        if match is None:
+            problems.append(f"{key}: no row")
+            continue
+        if match.group(1) != bodies[key]["ephemeris"]:
+            problems.append(f"{key}.ephemeris")
+        problems += compare(key, MOON_FIELDS, [float(x) for x in match.groups()[1:]], bodies[key])
+    checked = len(PLANETS) + len(MOONS)
+    print(f"{checked} bodies checked; differing fields: {', '.join(problems) or 'none'}")
+    return 1 if problems else 0
+
+
+if __name__ == "__main__":
+    sys.exit(main(Path(sys.argv[1]), Path(sys.argv[2])))
