@@ -1334,7 +1334,7 @@
     "package": "tropoi",
     "src": "src",
     "working_tree": {
-      "base_commit": "bd368c09f778bdd795b6525d91f3dee9f1572442",
+      "base_commit": "876c7c6e2dca4b957c1b5e750ef36630d45bcd33",
       "generator": {
         "changes": [],
         "files": {
@@ -1557,7 +1557,7 @@
           "src/tropoi/spatial/transforms/cuda/legendre.cu": "02f1bc1b89be07612680582cbd134692df5a6c2125c009079d57e35bb767acaf",
           "src/tropoi/spatial/transforms/cuda/legendre_stages.cu": "a419fff5f930fac46b348285786ff4a9defc0f6f186a778b84408f0613454aac",
           "src/tropoi/spatial/transforms/cuda/sh_matrix.cu": "37e4a5b20b21d23888c5f4e7c457c493c86f8915e6437e6a38356f810c6aee5d",
-          "src/tropoi/spatial/transforms/fast_geodesic_sh.py": "420077d43dedaa327448462d94a31cf7ca29fe4d9cab82364eb490486f9874f1",
+          "src/tropoi/spatial/transforms/fast_geodesic_sh.py": "85238067a9b1a9acb7562eb96b1825f2a92f2efcc0e68091a0c01b07830facb0",
           "src/tropoi/spatial/transforms/host_synthesis.py": "44599aaaa805089642f5d21b03a87efae9b86e1df9b161e16d0b3908099f0d95",
           "src/tropoi/spatial/transforms/optimized_geodesic_sh.py": "0d21fa2ed05faf7bfb664e094bb6b16698c31f72a0f3cc33014c064460b25866",
           "src/tropoi/spatial/transforms/separable_gauss_sh.py": "2b6f37e73356f04cf93a5275dbfd91c7f4a5052a22f18e343214abbec6c0fbd3",
@@ -1586,7 +1586,7 @@
           "src/tropoi/temporal/tendencies/primitive_equations.py": "d9be647815c62660fa92d6d90047503ed447f9c563860a51d34636e9fb18f249",
           "src/tropoi/temporal/tendencies/shallow_water.py": "7ae521f2378824e89f88bc467fc99321d1ef4224b037c865137e076a601da3c8"
         },
-        "sha256": "d57de94af64ded6cf0245b46b6b78822e0a3a35001aa8a288fd8cf66874785d0",
+        "sha256": "2a7122388733e5a722bbc7816f883c49d653659b1d18b4072203a44418d4feaf",
         "status": "clean"
       }
     }
