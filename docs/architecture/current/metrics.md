@@ -9,40 +9,40 @@ Nodes are analysed modules; a directed edge A -> B means A has at least one stat
 * **all imports**: every static import statement, wherever it appears;
 * **import-time**: only edges with at least one import statement at module scope (executed when the importing module is imported). Edges made only of function-scope or `if TYPE_CHECKING:` imports are dropped.
 
-Edge counts by scope set: `function`: 204, `function+module`: 9, `function+type_checking`: 1, `module`: 347, `type_checking`: 6.
+Edge counts by scope set: `function`: 206, `function+module`: 9, `function+type_checking`: 1, `module`: 348, `type_checking`: 6.
 
 | Metric | all imports | import-time |
 |---|---|---|
-| Nodes \|V\| | 181 | 181 |
-| Directed edges \|E\| | 567 | 356 |
-| Density | 0.017403 | 0.010927 |
+| Nodes \|V\| | 182 | 182 |
+| Directed edges \|E\| | 570 | 357 |
+| Density | 0.017303 | 0.010837 |
 | Weakly connected components | 1 | 6 |
-| WCC sizes | 181 | 169, 8, 1, 1, 1, 1 |
-| Strongly connected components | 177 | 181 |
+| WCC sizes | 182 | 170, 8, 1, 1, 1, 1 |
+| Strongly connected components | 178 | 182 |
 | Nontrivial SCCs | 2 | 0 |
 | Nontrivial SCC sizes | 4, 2 | - |
 | Nodes in cycles | 6 | 0 |
-| Fraction of nodes in cycles | 0.033149 | 0 |
+| Fraction of nodes in cycles | 0.032967 | 0 |
 | Sources (in-degree 0) | 7 | 48 |
-| Sinks (out-degree 0) | 45 | 60 |
+| Sinks (out-degree 0) | 46 | 61 |
 | Reciprocal pairs | 1 | 0 |
-| Reciprocity | 0.003527 | 0 |
+| Reciprocity | 0.003509 | 0 |
 | In-degree min / median / max | 0 / 2 / 17 | 0 / 1 / 14 |
-| In-degree mean | 3.132597 | 1.966851 |
-| In-degree quartiles | 1, 2, 4 | 0, 1, 3 |
+| In-degree mean | 3.131868 | 1.961538 |
+| In-degree quartiles | 1, 2, 4 | 0, 1, 2.75 |
 | In-degree zeros | 7 | 48 |
 | Out-degree min / median / max | 0 / 2 / 24 | 0 / 1 / 10 |
-| Out-degree mean | 3.132597 | 1.966851 |
-| Out-degree quartiles | 1, 2, 5 | 0, 1, 3 |
-| Out-degree zeros | 45 | 60 |
-| Condensation nodes | 177 | 181 |
-| Condensation edges | 550 | 356 |
-| Condensation sources / sinks | 7 / 45 | 48 / 60 |
+| Out-degree mean | 3.131868 | 1.961538 |
+| Out-degree quartiles | 0.25, 2, 5 | 0, 1, 3 |
+| Out-degree zeros | 46 | 61 |
+| Condensation nodes | 178 | 182 |
+| Condensation edges | 553 | 357 |
+| Condensation sources / sinks | 7 / 46 | 48 / 61 |
 | Condensation longest path (edges) | 14 | 7 |
 
-In-degree histogram (all imports) {degree: modules}: 0: 7, 1: 51, 2: 44, 3: 26, 4: 16, 5: 7, 6: 8, 7: 7, 8: 5, 9: 1, 10: 4, 11: 2, 12: 1, 14: 1, 17: 1
+In-degree histogram (all imports) {degree: modules}: 0: 7, 1: 51, 2: 44, 3: 27, 4: 16, 5: 7, 6: 8, 7: 7, 8: 5, 9: 1, 10: 4, 11: 2, 12: 1, 14: 1, 17: 1
 
-Out-degree histogram (all imports) {degree: modules}: 0: 45, 1: 34, 2: 29, 3: 14, 4: 12, 5: 12, 6: 5, 7: 7, 8: 6, 9: 4, 10: 6, 11: 3, 13: 2, 19: 1, 24: 1
+Out-degree histogram (all imports) {degree: modules}: 0: 46, 1: 34, 2: 29, 3: 13, 4: 12, 5: 13, 6: 5, 7: 6, 8: 7, 9: 4, 10: 6, 11: 3, 13: 2, 19: 1, 24: 1
 
 **Top 10 fan-in (all imports)** (ties at cutoff: 1)
 
@@ -216,26 +216,26 @@ Module-level import edges involved: 2.
 
 ## Call graph
 
-* Nodes (functions, methods, classes): 2407
-* Edges by kind: `call` 1736, `constructor` 79, `instantiate` 597, `override` 6, `self` 454, `super` 4
-* Call sites by resolution outcome: builtin 4965, external 3196, internal 3817, unresolved 5118
+* Nodes (functions, methods, classes): 2410
+* Edges by kind: `call` 1741, `constructor` 79, `instantiate` 597, `override` 6, `self` 454, `super` 4
+* Call sites by resolution outcome: builtin 4969, external 3199, internal 3822, unresolved 5118
 
 | Scoped graph | Roots | Depth | Nodes | Edges | Truncated nodes | Reachable (unbounded) |
 |---|---|---|---|---|---|---|
 | `calls/airless-mercury.mmd` | `tropoi.run.airless.config.mercury_vpw99`, `tropoi.run.airless.config.mercury_hayne_analogue`, `tropoi.run.airless.experiment.load_tier2` | 4 | 12 | 11 | 0 | 12 |
 | `calls/cli-capsule-command.mmd` | `tropoi.cli.capsule._command` | 4 | 14 | 21 | 0 | 14 |
 | `calls/cli-gen.mmd` | `tropoi.cli.main._cmd_gen` | 4 | 28 | 29 | 7 | 56 |
-| `calls/cli-inspect.mmd` | `tropoi.cli.main._cmd_inspect` | 4 | 53 | 72 | 5 | 73 |
+| `calls/cli-inspect.mmd` | `tropoi.cli.main._cmd_inspect` | 4 | 53 | 72 | 5 | 75 |
 | `calls/cli-list-presets.mmd` | `tropoi.cli.main._cmd_list_presets` | 4 | 1 | 0 | 0 | 1 |
 | `calls/cli-list-scenarios.mmd` | `tropoi.cli.main._cmd_list_scenarios` | 4 | 1 | 0 | 0 | 1 |
-| `calls/cli-plot.mmd` | `tropoi.cli.main._cmd_plot` | 4 | 50 | 59 | 3 | 80 |
+| `calls/cli-plot.mmd` | `tropoi.cli.main._cmd_plot` | 4 | 50 | 59 | 3 | 82 |
 | `calls/cli-recompile.mmd` | `tropoi.cli.main._cmd_recompile` | 4 | 6 | 5 | 0 | 6 |
 | `calls/cli-run-airless.mmd` | `tropoi.cli.main._cmd_run_airless` | 4 | 21 | 24 | 4 | 42 |
 | `calls/cli-run-bve.mmd` | `tropoi.cli.main._cmd_run_bve` | 4 | 45 | 60 | 13 | 221 |
 | `calls/cli-run-pe.mmd` | `tropoi.cli.main._cmd_run_pe` | 4 | 57 | 66 | 19 | 183 |
 | `calls/cli-run-swe.mmd` | `tropoi.cli.main._cmd_run_swe` | 4 | 83 | 120 | 15 | 223 |
 | `calls/cli-terrain-run-prepare.mmd` | `tropoi.cli.terrain.run_prepare` | 4 | 46 | 63 | 4 | 101 |
-| `calls/cli-view.mmd` | `tropoi.cli.main._cmd_view` | 4 | 10 | 9 | 3 | 88 |
+| `calls/cli-view.mmd` | `tropoi.cli.main._cmd_view` | 4 | 10 | 9 | 3 | 90 |
 | `calls/custom-initial-states.mmd` | `tropoi.run.custom.execute.run_initial_state`, `tropoi.run.custom.presets.initial_state_from_preset`, `tropoi.run.custom.prepare.prepare_bve_state`, `tropoi.run.custom.prepare.prepare_swe_state` | 4 | 135 | 212 | 12 | 257 |
 | `calls/sky-hypothetical.mmd` | `tropoi.representation.visual.sky.write_sky_page`, `tropoi.representation.visual.sky.standalone_page` | 4 | 15 | 17 | 1 | 16 |
 | `calls/sky-numpy-reference.mmd` | `tropoi.representation.visual.sky.radiance_table`, `tropoi.representation.visual.sky.star_path_column`, `tropoi.representation.visual.sky.optical_depth_diagnostic`, `tropoi.physics.column.thin_atmosphere_mass_kg`, `tropoi.physics.column.thin_atmosphere_surface_pressure_pa`, `tropoi.physics.rayleigh.composition_cross_section` | 4 | 11 | 8 | 0 | 11 |

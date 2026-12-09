@@ -3142,6 +3142,11 @@
     },
     {
       "kind": "call",
+      "source": "tropoi.representation.archive.radiative.RadiativeStorage.__init__",
+      "target": "tropoi.temporal.schedule.report_time"
+    },
+    {
+      "kind": "call",
       "source": "tropoi.representation.archive.radiative.RadiativeStorage._index",
       "target": "tropoi.representation.archive.local_resource.resource"
     },
@@ -10641,6 +10646,11 @@
       "target": "tropoi.run.radiative.config.RadiativeConfig.canonical_json"
     },
     {
+      "kind": "call",
+      "source": "tropoi.run.radiative.config.RadiativeConfig.step_at",
+      "target": "tropoi.temporal.schedule.step_at"
+    },
+    {
       "kind": "self",
       "source": "tropoi.run.radiative.config.RadiativeConfig.steps_per_day",
       "target": "tropoi.run.radiative.config.RadiativeConfig.step_at"
@@ -10814,6 +10824,11 @@
       "kind": "instantiate",
       "source": "tropoi.run.radiative.experiment.RadiativeRun.__init__",
       "target": "tropoi.temporal.column_coupling.ColumnPhysicsCoupling"
+    },
+    {
+      "kind": "call",
+      "source": "tropoi.run.radiative.experiment.RadiativeRun._days_reached",
+      "target": "tropoi.temporal.schedule.last_report"
     },
     {
       "kind": "call",
@@ -13414,6 +13429,16 @@
       "kind": "instantiate",
       "source": "tropoi.temporal.models.build_swe_model",
       "target": "tropoi.temporal.tendencies.shallow_water.ShallowWaterModel"
+    },
+    {
+      "kind": "call",
+      "source": "tropoi.temporal.schedule.last_report",
+      "target": "tropoi.temporal.schedule.step_at"
+    },
+    {
+      "kind": "call",
+      "source": "tropoi.temporal.schedule.report_time",
+      "target": "tropoi.temporal.schedule.step_at"
     },
     {
       "kind": "constructor",
@@ -29816,6 +29841,27 @@
       "kind": "function",
       "module": "tropoi.temporal.models",
       "qualname": "build_swe_model",
+      "type": "function"
+    },
+    {
+      "id": "tropoi.temporal.schedule.last_report",
+      "kind": "function",
+      "module": "tropoi.temporal.schedule",
+      "qualname": "last_report",
+      "type": "function"
+    },
+    {
+      "id": "tropoi.temporal.schedule.report_time",
+      "kind": "function",
+      "module": "tropoi.temporal.schedule",
+      "qualname": "report_time",
+      "type": "function"
+    },
+    {
+      "id": "tropoi.temporal.schedule.step_at",
+      "kind": "function",
+      "module": "tropoi.temporal.schedule",
+      "qualname": "step_at",
       "type": "function"
     },
     {
