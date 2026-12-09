@@ -1,13 +1,13 @@
 {
   "atlas": {
-    "call_edges": 2881,
+    "call_edges": 2882,
     "call_sites_omitted_by_cap": 51,
-    "call_sites_recorded": 3780,
+    "call_sites_recorded": 3782,
     "import_edges": 570,
     "import_sites_omitted_by_cap": 0,
     "import_sites_recorded": 642,
     "max_sites_per_edge": 8,
-    "nodes": 2621,
+    "nodes": 2622,
     "proposal": {
       "call_edges_by_direction": {
         "downward": 465,
@@ -65,7 +65,7 @@
         "archive": 230,
         "cli": 67,
         "dynamics": 121,
-        "integration": 131,
+        "integration": 132,
         "physics": 356,
         "run": 154,
         "setup": 293,
@@ -168,24 +168,24 @@
         "sha256": "1dcfeb9400fd06152e45cd607c8648f54d8fa8f41c02b0fcd8ee9310a03c28a4"
       }
     ],
-    "source_lines_embedded": 21858
+    "source_lines_embedded": 21867
   },
   "call_graph": {
     "call_sites": {
-      "builtin": 4969,
-      "external": 3200,
-      "internal": 3822,
+      "builtin": 4967,
+      "external": 3201,
+      "internal": 3824,
       "unresolved": 5119
     },
     "edges_by_kind": {
-      "call": 1741,
+      "call": 1742,
       "constructor": 79,
       "instantiate": 597,
       "override": 6,
       "self": 454,
       "super": 4
     },
-    "nodes": 2410,
+    "nodes": 2411,
     "scoped": {
       "airless-mercury": {
         "edges": 11,
@@ -223,7 +223,7 @@
         "edges": 72,
         "max_depth": 4,
         "nodes": 53,
-        "reachable_nodes_unbounded": 75,
+        "reachable_nodes_unbounded": 76,
         "roots": [
           "tropoi.cli.main._cmd_inspect"
         ],
@@ -253,7 +253,7 @@
         "edges": 59,
         "max_depth": 4,
         "nodes": 50,
-        "reachable_nodes_unbounded": 82,
+        "reachable_nodes_unbounded": 83,
         "roots": [
           "tropoi.cli.main._cmd_plot"
         ],
@@ -323,7 +323,7 @@
         "edges": 9,
         "max_depth": 4,
         "nodes": 10,
-        "reachable_nodes_unbounded": 90,
+        "reachable_nodes_unbounded": 91,
         "roots": [
           "tropoi.cli.main._cmd_view"
         ],
@@ -1334,7 +1334,7 @@
     "package": "tropoi",
     "src": "src",
     "working_tree": {
-      "base_commit": "55baf62a6445b23944c5533349f5069e49ab0f9b",
+      "base_commit": "f8d108b21a4aff67d15f87888d159645a6f41fbd",
       "generator": {
         "changes": [],
         "files": {
@@ -1573,7 +1573,7 @@
           "src/tropoi/temporal/native/__init__.py": "ff1680674fd07353371ec76b66201e846c678c58562dc1d67449633a020b4842",
           "src/tropoi/temporal/native/drivers/cuda_driver.cu": "ae64635117f32af9ca5d2b40170e5cead363451b89b646fcd276d13f8c65d6dc",
           "src/tropoi/temporal/native/library.py": "ccbc535bf9dc29929f1cd4c7fb0878733722c18a5c1b66bf2f9828172dfdc8f8",
-          "src/tropoi/temporal/schedule.py": "01760a72356de29dcc469a2054d425f423d811c5d29a10dcaf16a7737d7d18ee",
+          "src/tropoi/temporal/schedule.py": "05f576be725d6ecc7e5ef13ac22927bb93e7051818800ffd7eff88b5bf8e215c",
           "src/tropoi/temporal/semi_implicit.py": "c49e36947a4f13bac655f93eb374e70196f946669a55177316686070a22eb6bd",
           "src/tropoi/temporal/simulation.py": "8da9cae224660d0c16c057466939cb78be277b085cbd8027437d37cf36e54b3b",
           "src/tropoi/temporal/steppers.py": "d318a44ce7277cac5e43cd54d9c0f090fc8d55f4f3ea67735cfa1df6f8ad10c4",
@@ -1587,7 +1587,7 @@
           "src/tropoi/temporal/tendencies/primitive_equations.py": "d9be647815c62660fa92d6d90047503ed447f9c563860a51d34636e9fb18f249",
           "src/tropoi/temporal/tendencies/shallow_water.py": "7ae521f2378824e89f88bc467fc99321d1ef4224b037c865137e076a601da3c8"
         },
-        "sha256": "a49e6c1415ca15789ff8815f2d48ddd7422c415811ce3002faa0b02ea613791b",
+        "sha256": "b4f3a2de13b017e6d1e111df6514c0e5b924f1f0910ebdd1d6cb7cfb7ffd7cec",
         "status": "clean"
       }
     }

@@ -13441,6 +13441,11 @@
       "target": "tropoi.temporal.schedule.step_at"
     },
     {
+      "kind": "call",
+      "source": "tropoi.temporal.schedule.step_at",
+      "target": "tropoi.temporal.schedule._reaches"
+    },
+    {
       "kind": "constructor",
       "source": "tropoi.temporal.semi_implicit.SemiImplicitLeapfrogStepper",
       "target": "tropoi.temporal.semi_implicit.SemiImplicitLeapfrogStepper.__init__"
@@ -29841,6 +29846,13 @@
       "kind": "function",
       "module": "tropoi.temporal.models",
       "qualname": "build_swe_model",
+      "type": "function"
+    },
+    {
+      "id": "tropoi.temporal.schedule._reaches",
+      "kind": "function",
+      "module": "tropoi.temporal.schedule",
+      "qualname": "_reaches",
       "type": "function"
     },
     {
