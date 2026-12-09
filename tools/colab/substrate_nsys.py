@@ -49,7 +49,7 @@ def child(args) -> None:
     import tropoi.physics.substrate as physics_substrate
     import tropoi.temporal.substrate as temporal_substrate
     import tropoi.temporal.substrate_native as native
-    from tropoi.run.airless.config import mercury_vpw99
+    from tools.planet_one.configs import mercury_vpw99
     from tropoi.run.airless.experiment import build_columns, build_substrate, run_block
 
     def ranged(owner, name, label):

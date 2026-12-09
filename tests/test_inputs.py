@@ -244,3 +244,80 @@ def test_mercury_definitions_state_the_retired_factories(key):
     differences = [d for d in semantic_differences(ours, reference)
                    if d.split(":")[0].split(" ")[0] not in ignored]
     assert differences == []
+
+
+# -- review of #119: regressions ------------------------------------------------------------
+
+@pytest.mark.parametrize("experiment", ["held-suarez-smoke", "mercury-vpw99"])
+@pytest.mark.parametrize("section", ["atmosphere", "initial", "orbit"])
+def test_a_definition_in_a_section_without_definitions_is_refused(experiment, section):
+    """Only planet, star and surface name definitions. Elsewhere a
+    ``definition`` is refused: never accepted unread, which would run another
+    experiment than the one asked for."""
+    with pytest.raises(DocumentError, match=rf"{section}\.definition: only the planet, "
+                                            r"star, surface sections name definitions"):
+        resolve(experiment, [f'{section}.definition="nonexistent"'])
+
+
+def test_explicit_strata_over_a_surface_definition_without_strata(tmp_path):
+    """A boundary-only surface (albedo, emissivity, basal flux) combines with
+    the document's own layers."""
+    (tmp_path / "surfaces").mkdir()
+    (tmp_path / "surfaces" / "boundary.toml").write_text(
+        'schema = "palintropos.surface/1"\nalbedo = 0.25\nemissivity = 0.9\n'
+        "geothermal_flux_w_m2 = 0.0\n")
+    layer = ('surface.strata=[{name = "sand", volumetric_heat_capacity_j_m3_k = 2e6, '
+             'thermal_inertia_si = 2000.0, bottom = 2.0}]')
+    _, resolved = resolve("mercury-vpw99", ['surface.definition="boundary"', layer],
+                          extra=[tmp_path])
+    cfg = resolved.config
+    assert (cfg.albedo, cfg.emissivity) == (0.25, 0.9)
+    assert [s["name"] for s in cfg.strata] == ["sand"]
+
+
+@pytest.mark.parametrize("collection, name", [("planets", "mars"), ("planets", "moon"),
+                                              ("stars", "sun"), ("surfaces", "thai-sand")])
+def test_a_definition_inspected_by_path_is_the_named_one(collection, name):
+    path = str(ROOT / "src" / "tropoi" / "inputs" / collection / f"{name}.toml")
+    assert derived(collection, path) == derived(collection, name)
+
+
+def test_inspect_by_path_from_the_cli(tmp_path):
+    path = str(ROOT / "src" / "tropoi" / "inputs" / "planets" / "mars.toml")
+    r = _tropoi("inspect", "planet", path, env={"XDG_DATA_HOME": str(tmp_path)})
+    assert r.returncode == 0, r.stderr
+    assert "obliquity_deg" in r.stdout
+
+
+def test_an_unreadable_definition_is_an_input_error(tmp_path):
+    """A file that cannot be read (here a directory with a definition's
+    name) is an InputError: listed as invalid, refused by inspect and by a
+    document naming it, never a traceback."""
+    (tmp_path / "surfaces" / "broken.toml").mkdir(parents=True)
+    with pytest.raises(inputs.InputError, match="cannot be read"):
+        inputs.load("surfaces", "broken", [tmp_path])
+    with pytest.raises(DocumentError, match="cannot be read"):
+        resolve("mercury-vpw99", ['surface.definition="broken"'], extra=[tmp_path])
+    env = {"XDG_DATA_HOME": str(tmp_path / "none"), inputs.PATH_VARIABLE: str(tmp_path)}
+    listed = _tropoi("list", "surfaces", env=env)
+    assert listed.returncode == 1 and "broken" in listed.stdout and "INVALID" in listed.stdout
+    assert "Traceback" not in listed.stderr
+    inspected = _tropoi("inspect", "surface", "broken", env=env)
+    assert inspected.returncode == 2 and "cannot be read" in inspected.stderr
+    assert "Traceback" not in inspected.stderr
+
+
+def test_an_unreadable_experiment_document_is_a_document_error(tmp_path, monkeypatch):
+    """The experiment document path has the same contract (a read failure,
+    e.g. permission denied, is a DocumentError)."""
+    path = tmp_path / "experiment.toml"
+    path.write_text('model = "airless"\n')
+    real = pathlib.Path.read_bytes
+
+    def denied(self):
+        if self == path:
+            raise PermissionError(13, "Permission denied", str(self))
+        return real(self)
+    monkeypatch.setattr(pathlib.Path, "read_bytes", denied)
+    with pytest.raises(DocumentError, match="cannot be read .Permission denied."):
+        resolve(str(path))

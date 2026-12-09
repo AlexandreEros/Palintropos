@@ -70,7 +70,7 @@ needs the owner's approval.
 
 | # | Item | Issue | Status |
 |---|---|---|---|
-| W1 | **Component definitions.** Planets, stars, atmospheres, surfaces and orbital systems become data files read by one loader, with built-in and user definitions on one search path. Includes `tropoi list <collection>` and `tropoi inspect <kind> <name>`. Physical constants move out of Python factories (`physics/planets.py` `PLANETS`, the airless Mercury constants, the VPW99 and Hayne 2017 strata). Adds the `thai-sand` surface and the J2000 orbital initial-condition catalogue. | #110 | first slice in draft PR #119; remainder open |
+| W1 | **Component definitions.** Planets, stars, atmospheres, surfaces and orbital systems become data files read by one loader, with built-in and user definitions on one search path. Includes `tropoi list <collection>` and `tropoi inspect <kind> <name>`. Physical constants move out of Python factories (`physics/planets.py` `PLANETS`, the airless Mercury constants, the VPW99 and Hayne 2017 strata). Adds the `thai-sand` surface and the J2000 orbital initial-condition catalogue. | #110 | first slice: PR #119; remainder open |
 | W2 | **Composition from the CLI.** `tropoi run` gains `--planet/--star/--orbit/--atmosphere/--surface/... NAME k=v...`, uses the same resolver as documents, selects the model and numerical method automatically with expert overrides, and offers `--show-config`. Includes the orbit forms `a=`, `period=`, `a=locked` and spin-orbit resonance, and the units `s/min/h/rot/orbit`. | #111 | planned |
 | W3 | **Adapter retirement.** Each solver reads the resolved experiment directly: airless first, then BVE/SWE/PE, Held–Suarez and radiative. This removes the seven configuration classes and the runners they hold up. | #112 | planned |
 | W4 | **Common temporal semantics (#99).** One physical clock. Durations in `s/min/h/rot/orbit`. Snapshot intervals or counts. Independent schedules for diagnostics, coupling and checkpoints. Spin-up and sampling windows. Equilibrium and periodic termination with stated criteria. Recorded observation times. No calendar assumptions. | #99 | planned |
@@ -98,63 +98,64 @@ them.
 - New integrators or numerical cores.
 - A solar-day time unit.
 
-## Known limitations found while planning
+## Known limitations
 
 - **thai-sand in the atmospheric model.** The coupled radiative model has a
   slab surface (a heat capacity per unit area), not a conductive substrate.
   A `thai-sand` definition (volumetric heat capacity 2×10⁶ J m⁻³ K⁻¹,
   thermal inertia 2×10³ J m⁻² K⁻¹ s⁻½, so k = I²/(ρc) = 2 W m⁻¹ K⁻¹, depth
-  3 m) can be used by the airless columns. Under an atmosphere it will be
-  reported as unsupported until the substrate is coupled. It is not
-  silently collapsed into a slab.
+  3 m) is used by the airless columns. Under an atmosphere it is refused
+  as unsupported until the substrate is coupled. It is never collapsed
+  into a slab.
 - **Hardcoded days.** About 90 references to day-based bookkeeping
   (`DAY_SECONDS`, `_whole_days`, `_until_day`, `DAY`) remain in the runners.
   W4 removes them, and until then definitions are respelled in `h` or `s`.
 
-## Status log
+## Current status
 
-- 2026-12-09: milestone recorded; branch `feature/unified-experiment` from
-  `main` (2537a5a); W1 started.
-- 2026-12-09, W1 first slice (PR from `feature/unified-experiment`):
-  - Done:
-    - `tropoi.inputs` with planets (8 planets, 8 moons, TRAPPIST-1e as THAI),
-      stars, surfaces (VPW99 TWO/TOP/BOT, Hayne 2017, thai-sand) and the
-      J2000 system catalogue;
-    - one search path for built-in and user definitions;
-    - `tropoi list <collection>` and `tropoi inspect <kind> <name>`;
-    - component references in documents (`definition = "..."`);
-    - obliquity and the solar longitude of perihelion derived from the IAU
-      pole and the J2000 orbit;
-    - the Mercury factories and `tropoi run airless --preset` removed, with
-      the definitions checked to give the factories' six VPW99
-      configurations exactly.
-  - Open in W1: atmospheres as definitions; planets' default orbits feeding
-    experiments (with W2); `physics.planets.PLANETS` onto the definitions.
-  - W2 note: Earth's J2000 inclination is slightly negative (-1.5e-5 deg);
-    normalise it (i >= 0, node + 180) where orbits are composed.
-- 2026-12-09: W11 (#120) and W12 (#121) added to the milestone at the
-  owner's request (twelve work items).
-- 2026-12-09, end of session. Draft PR #119 is open for review; do not merge
-  without the owner's approval. Head ef2fde8, after the checker rewrite that
-  answered CodeQL; CI on that head was pending at hand-off. On 3e9491f, cpu
-  and current-snapshot passed and CodeQL failed with one false positive in
-  `tools/inputs/check_jpl_tables.py` (printed public orbital elements).
-  Verified:
-  - semantic equality with the seven retired factory configurations
-    (fixture test);
-  - the data checked against NAIF and JPL;
-  - the CPU suite compared with `main`;
-  - the MX110 GPU tests (328 passed; the 1 failure, a test-decoding
-    issue, is fixed);
-  - three MX110 Mercury runs;
-  - an installed wheel.
-  Evidence kinds stay distinct:
-  - existing scientific evidence (recorded runs) is unchanged;
-  - the definitions are checked for configuration equivalence only;
-  - the preset-free end-to-end evidence through the installed `tropoi`
-    (W9) does not exist yet.
-- Sources read for the data, 2026-12-09:
-  - JPL SSD "Approximate Positions of the Planets" (Table 1);
-  - JPL SSD "Planetary Satellite Mean Elements" and "Physical Parameters";
-  - NAIF `pck00011.tpc` (sha256 3dff7b1d…) and `gm_de440.tpc`
-    (sha256 924ddf4f…).
+**W1, component definitions** (first slice, PR #119):
+
+- Implemented:
+  - `tropoi.inputs` holds planets (the 8 planets, the 8 most massive moons,
+    and TRAPPIST-1e as THAI states it), stars, surfaces (VPW99 TWO/TOP/BOT,
+    Hayne 2017, `thai-sand`) and the `j2000` system catalogue;
+  - one search path for built-in and user definitions;
+  - `tropoi list <collection>` and `tropoi inspect <kind> <name|path>`;
+  - component references in the planet, star and surface sections of
+    documents; a reference anywhere else is refused;
+  - obliquity and the solar longitude of perihelion, derived from the IAU
+    pole and the J2000 orbit;
+  - the airless Mercury factories and `tropoi run airless --preset` are
+    removed. The research tools build their configurations from the
+    definitions (`tools/planet_one/configs.py`).
+- Open:
+  - atmospheres as definitions;
+  - planets' default orbits feeding experiments (with W2);
+  - `tropoi.physics.planets.PLANETS` onto the definitions;
+  - a TRAPPIST-1 star definition from sourced values.
+- For W2: Earth's J2000 inclination is slightly negative (-1.5e-5°).
+  Normalise it (i ≥ 0, node + 180°) where orbits are composed.
+
+**Evidence, by kind:**
+
+- The recorded scientific runs (`docs/radiation/evidence`, `docs/runs`,
+  Planet One) are unchanged.
+- Configuration equivalence only, not scientific validation:
+  - the Mercury definitions state the seven retired factory
+    configurations, recorded at `main` 2537a5a in
+    `tests/data/airless_factory_configs.json`;
+  - the radiative and Held–Suarez definitions state their recorded runs.
+- Preset-free end-to-end evidence through the installed `tropoi` command
+  is W9 and does not exist yet.
+
+**Data sources:**
+
+- Planets: `tools/inputs/planets_from_naif.py` reproduces the planet
+  definitions from NAIF `pck00011.tpc` and `gm_de440.tpc`; the kernels'
+  URLs and SHA-256 are in its header.
+- The J2000 catalogue: Standish & Williams (1992) Table 1 (JPL SSD
+  "Approximate Positions of the Planets") for the planets, and the JPL SSD
+  "Planetary Satellite Mean Elements" for the moons.
+- Mean radii: the JPL SSD "Physical Parameters" pages.
+- `tools/inputs/check_jpl_tables.py` compares the catalogue with those
+  pages.

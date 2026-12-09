@@ -150,7 +150,7 @@ Two further drivers build on these cores and on the shared physics:
 | Driver | Command | What it runs | Status |
 |---|---|---|---|
 | **Radiative–dynamical** | `python -m tropoi.run.radiative run --preset … --run-dir DIR` | The PE core with radiation, convection, surface and optional boundary-layer physics | Gray Earth and Jupiter presets tested at T21 ([radiation status](docs/radiation/README.md)); Mars and THAI presets are development |
-| **Airless worlds** | `python -m tropoi.run.airless run --preset … \| --config FILE` | Conduction through stratified regolith under orbital illumination | Verified against analytical solutions and an independent code ([Planet One status](docs/validation/PLANET-ONE-STATUS.md)) |
+| **Airless worlds** | `tropoi run mercury-vpw99 [--set …]`; a saved configuration: `python -m tropoi.run.airless run --config FILE` | Conduction through stratified regolith under orbital illumination | Verified against analytical solutions and an independent code ([Planet One status](docs/validation/PLANET-ONE-STATUS.md)) |
 
 BVE and SWE recompute their timestep ceiling after every accepted state;
 SWE includes the gravity-wave speed. The PE command uses a fixed RK4 step;

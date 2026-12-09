@@ -16,7 +16,7 @@ two-stream gray/correlated-k schemes for the climate).
 | Heat capacities (RRHO) | `physics.thermodynamics` | `data/thermodynamics.toml` |
 | Rayleigh optical records | `physics.rayleigh` | `data/rayleigh.toml` |
 | 1-D hydrostatic optics column | `physics.column` | — |
-| Stars (intrinsic) and apparent stars | `physics.star` | `data/stars.toml` |
+| Stars (intrinsic) and apparent stars | `physics.star` | `tropoi/inputs/stars/` |
 | Kepler orbits | `physics.orbit` | — |
 | Planetary rotation | `physics.rotation` | — |
 | Illumination (star + orbit + rotation) | `physics.insolation` | — |

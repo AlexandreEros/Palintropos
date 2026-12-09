@@ -2,7 +2,7 @@
 
 `tropoi run held-suarez` (and `held-suarez-smoke`, `-development`,
 `-legacy`; `tropoi list experiments --model held_suarez`) runs the
-experiment from its [definition](../experiment/definitions/held-suarez.toml),
+experiment from its [definition](../../inputs/experiments/held-suarez.toml),
 resuming from the checkpoints in `runs/<id>/` when rerun.
 `python -m tropoi.run.held_suarez --help` still holds the `benchmark`,
 `report` and `verify` steps of the workflow, which have no `tropoi` command

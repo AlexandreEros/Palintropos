@@ -241,8 +241,7 @@ def inspect_component(kind: str, name: str, args) -> int:
     extra = getattr(args, "definitions", []) or []
     try:
         content, source = inputs.load(collection, name, extra)
-        implied = derived(collection, source["name"] if not inputs.is_path(name) else name,
-                          extra)
+        implied = derived(collection, name, extra)
     except (inputs.InputError, DocumentError, KeyError, ValueError) as exc:
         print(f"error: {exc}", file=sys.stderr)
         return 2

@@ -34,7 +34,7 @@ from tools.planet_one.convergence import _reconstruction
 from tropoi.temporal.substrate import BackwardEulerSubstrate
 from tropoi.physics.insolation import insolation_from_spec
 from tropoi.physics.substrate import SubstrateState
-from tropoi.run.airless.config import mercury_vpw99
+from tools.planet_one.configs import mercury_vpw99
 from tropoi.run.airless.experiment import build_substrate, load_tier2
 
 WINDOW = 2 * 86400.0

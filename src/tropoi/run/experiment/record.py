@@ -85,8 +85,9 @@ def standalone_document(resolved) -> dict:
     SHA-256, in the record's ``sources``), and the run's name as its ``id``.
     Resolving it by path gives the same name and execution fingerprint,
     with or without the definitions it was built from."""
+    from tropoi.run.experiment.components import REFERENCES
     content = {k: ({kk: vv for kk, vv in v.items() if kk != "definition"}
-                   if isinstance(v, dict) else v)
+                   if isinstance(v, dict) and k in REFERENCES else v)
                for k, v in resolved.document.content.items() if k != "extends"}
     content["id"] = resolved.experiment_id
     return content

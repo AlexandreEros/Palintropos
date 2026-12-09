@@ -107,7 +107,11 @@ def entries(collection: str, extra: Iterable = ()) -> dict[str, Entry]:
         directory = root / collection
         if not directory.is_dir():
             continue
-        for path in sorted(directory.iterdir()):
+        try:
+            listing = sorted(directory.iterdir())
+        except OSError as exc:
+            raise InputError(f"{directory}: cannot be listed ({exc.strerror or exc})") from None
+        for path in listing:
             if path.suffix not in SUFFIXES or path.name.startswith((".", "_")):
                 continue
             name = path.stem
@@ -140,7 +144,10 @@ def find(collection: str, target: str, extra: Iterable = ()) -> Entry:
 
 def read(path: pathlib.Path) -> tuple[dict, bytes]:
     """``(content, raw bytes)`` of a TOML or JSON file."""
-    raw = pathlib.Path(path).read_bytes()
+    try:
+        raw = pathlib.Path(path).read_bytes()
+    except OSError as exc:
+        raise InputError(f"{path}: cannot be read ({exc.strerror or exc})") from None
     try:
         if str(path).endswith(".json"):
             content = json.loads(raw.decode("utf-8"))

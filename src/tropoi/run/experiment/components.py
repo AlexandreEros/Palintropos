@@ -121,6 +121,12 @@ def expand(document: Document, extra: Iterable = ()) -> tuple[Document, set]:
     ``offered`` holds the paths a model may leave unread; a key the document
     states itself is never in it."""
     content = document.content
+    unsupported = sorted(s for s, t in content.items()
+                         if isinstance(t, dict) and "definition" in t and s not in REFERENCES)
+    if unsupported:
+        raise DocumentError(
+            f"{unsupported[0]}.definition: only the {', '.join(REFERENCES)} sections name "
+            f"definitions ('tropoi list planets|stars|surfaces')")
     offered_tree: dict = {}
     sources = []
     for section, collection in REFERENCES.items():
@@ -145,8 +151,8 @@ def expand(document: Document, extra: Iterable = ()) -> tuple[Document, set]:
             offered_tree.setdefault("star", {}).update(star_values(body, source))
         else:
             values, provenance = surface_values(body, source)
-            if "strata" in table:
-                values.pop("strata")
+            if "strata" in table:      # explicit layers replace the definition's, if any
+                values.pop("strata", None)
                 values.pop("depth_m", None)
             offered_tree.setdefault("surface", {}).update(values)
             if provenance:
@@ -189,7 +195,9 @@ def _primary_gm(primary: str, extra) -> float | None:
 
 def derived(collection: str, name: str, extra: Iterable = ()) -> dict:
     """Quantities a definition implies (for ``tropoi inspect``): derived,
-    never stored, and computed with the same functions experiments use."""
+    never stored, and computed with the same functions experiments use.
+    ``name`` is a name or a path; the definition's own name (its file stem)
+    is what systems and catalogues know it by."""
     from tropoi.physics.constants import AU_M
     content, source = inputs.load(collection, name, extra)
     out: dict = {}
@@ -204,7 +212,7 @@ def derived(collection: str, name: str, extra: Iterable = ()) -> dict:
             out["retrograde"] = float(rotation["prime_meridian_rate_deg_per_day"]) < 0
         system = content.get("defaults", {}).get("system")
         if system:
-            entry, _ = _system_entry(name, system, extra)
+            entry, _ = _system_entry(source["name"], system, extra)
             primary = entry["primary"]
             gm = _primary_gm(primary, extra)
             a_m = (float(entry["semimajor_axis_au"]) * AU_M if "semimajor_axis_au" in entry
@@ -229,7 +237,7 @@ def derived(collection: str, name: str, extra: Iterable = ()) -> dict:
             out["orbit"] = orbit
     elif collection == "stars":
         from tropoi.physics.star import star_from_definition
-        star = star_from_definition(name, content)
+        star = star_from_definition(source["name"], content)
         out = {"temperature_k": star.temperature_k, "radius_m": star.radius_m,
                "luminosity_w": star.luminosity_w, "mass_kg": star.mass_kg,
                "gm_m3_s2": star.gravitational_parameter}

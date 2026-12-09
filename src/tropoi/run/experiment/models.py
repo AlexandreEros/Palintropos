@@ -808,7 +808,7 @@ def resolve_document(document: Document, extra=()) -> Resolved:
     """The model's resolved experiment for a merged document (CPU only).
     Component references (``<section>.definition``) are expanded first, from
     the definition roots ``extra`` and the usual search path."""
-    from tropoi.run.experiment.components import expand
+    from tropoi.run.experiment.components import REFERENCES, expand
     model = document.content.get("model")
     if model not in _RESOLVERS:
         raise DocumentError(f"unknown model {model!r} (known: {', '.join(MODELS)})")
@@ -821,7 +821,9 @@ def resolve_document(document: Document, extra=()) -> Resolved:
             f"substrate, which the {model} model does not have"
             + (" (its surface is a slab: surface.heat_capacity_j_m2_k)" if model == "radiative"
                else "") + "; this combination is not supported")
-    reader = Reader(document.content, model, offered)
+    references = [s for s in REFERENCES
+                  if isinstance(document.content.get(s), dict) and "definition" in document.content[s]]
+    reader = Reader(document.content, model, offered, references)
     try:
         resolved = _RESOLVERS[model](document, reader)
     except DocumentError:

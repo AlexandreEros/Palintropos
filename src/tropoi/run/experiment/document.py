@@ -36,7 +36,7 @@ import json
 import pathlib
 import tomllib
 from dataclasses import dataclass, field
-from typing import Any, Callable, Optional
+from typing import Any, Callable, Iterable, Optional
 
 __all__ = ["DOCUMENT_SCHEMA", "SECTIONS", "DocumentError", "Document", "Reader",
            "read_document", "merge", "parse_override", "apply_overrides"]
@@ -74,7 +74,10 @@ class DocumentError(ValueError):
 def read_document(path) -> tuple[dict, bytes]:
     """The parsed document and its raw bytes."""
     p = pathlib.Path(path)
-    raw = p.read_bytes()
+    try:
+        raw = p.read_bytes()
+    except OSError as exc:
+        raise DocumentError(f"{p}: cannot be read ({exc.strerror or exc})") from None
     try:
         if p.suffix == ".json":
             doc = json.loads(raw)
@@ -205,16 +208,16 @@ class Reader:
     """Reads a document's keys and remembers which were read, so that
     :meth:`finish` can refuse every key no model consumed."""
 
-    def __init__(self, content: dict, model: str, offered: Optional[set] = None):
+    def __init__(self, content: dict, model: str, offered: Optional[set] = None,
+                 references: Iterable[str] = ()):
         self.content = content
         self.model = model
-        self.used: set = set()
+        #: ``<section>.definition`` of each component reference that was
+        #: expanded (run.experiment.components); any other one stays unread
+        self.used: set = {f"{section}.definition" for section in references}
         #: paths a component definition supplied without the document stating
         #: them: a model may leave them unread (run.experiment.components)
         self.offered: set = set(offered or ())
-        for section, table in content.items():
-            if isinstance(table, dict) and "definition" in table:
-                self.used.add(f"{section}.definition")
 
     def _lookup(self, path: str):
         node: Any = self.content
