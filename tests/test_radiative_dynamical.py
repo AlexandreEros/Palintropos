@@ -185,6 +185,36 @@ def test_the_report_schedule_shared_by_the_runner_and_the_readers():
     assert last_report(4, 1.5 * day, day, start=4) == 6       # start only shortens the search
 
 
+def test_step_at_is_never_materially_early_at_large_step_indices():
+    """The rounding slack is a few ulps of T, not a multiple of the step
+    index: checked against exact rational arithmetic up to 1e12 steps."""
+    import math
+    import random
+    from fractions import Fraction
+    from tropoi.temporal.schedule import step_at
+    # a ratio 1e-6 above an integer at 1e9 steps (1.1e-4 s past a step):
+    # a tolerance scaled by the index (1e-9 * 1e9 = one step) rounded it down
+    n, dt = 10 ** 9, 110.0
+    assert step_at(n * dt + 1e-6 * dt, dt) == n + 1
+    assert step_at(n * dt + 0.5 * dt, dt) == n + 1
+    assert step_at(n * dt, dt) == n and step_at(n * dt - 1e-3 * dt, dt) == n
+    assert step_at(10 ** 6 * 86400.0, 110.0) == 785454546          # 1e6 days
+    rng = random.Random(99)
+    for _ in range(20000):
+        dt = rng.choice([110.0, 600.0, 900.0, 86400.0 / 7.0, rng.uniform(1.0, 2000.0)])
+        k = rng.choice([rng.randrange(10 ** 3), rng.randrange(10 ** 9), rng.randrange(10 ** 12)])
+        days = rng.randrange(10 ** 7)                           # <= 8.7e11 steps at dt >= 1 s
+        seconds = rng.choice([k * dt, (k + rng.random()) * dt, days * 86400.0])
+        got = step_at(seconds, dt)
+        exact = math.ceil(Fraction(seconds) / Fraction(dt))     # first n with n*dt >= T
+        assert got in (exact, exact - 1), (seconds, dt, got, exact)
+        if got == exact - 1:
+            # early only by rounding: the slack plus the product's own
+            # rounding, below 1e-15 * T (the documented bound)
+            deficit = Fraction(seconds) - Fraction(got) * Fraction(dt)
+            assert deficit <= Fraction(1, 10 ** 15) * Fraction(seconds), (seconds, dt)
+
+
 @pytest.mark.parametrize("seconds", [[0.0, float("nan"), 172810.0],
                                      [0.0, 86460.0, float("inf")],
                                      [0.0, 86460.0, 86460.0], [0.0, 86460.0]])
