@@ -464,6 +464,30 @@ def _checkpointed_summary(cfg) -> list:
 _RADIATIVE_PROCESSES = ("longwave", "shortwave", "convection", "sensible", "drag", "sponge",
                         "boundary_layer")
 
+#: Document names of the slab surface and initial-state keys, and the
+#: radiative configuration's names for them.
+_SLAB_KEYS = {"heat_capacity_j_m2_k": "heat_capacity", "albedo": "albedo",
+              "emissivity": "emissivity", "initial_temperature_k": "initial_temperature"}
+_INITIAL_KEYS = {"kind": "kind", "temperature_k": "temperature"}
+
+
+def _renamed(table: dict, names: dict, section: str) -> dict:
+    unknown = sorted(set(table) - set(names))
+    if unknown:
+        raise DocumentError(f"{section}: unknown keys {unknown} (known: {sorted(names)})")
+    return {names[k]: v for k, v in table.items()}
+
+
+def _process(r: Reader, path: str):
+    """A process table, or None when the document switches it off
+    (``physics.drag = false``) or leaves it out."""
+    value = r.get(path)
+    if value is False:
+        return None
+    if value is not None and not isinstance(value, dict):
+        raise DocumentError(f"{path}: a table of the process's parameters, or false")
+    return value
+
 
 def _radiative(document: Document, r: Reader) -> Resolved:
     from tropoi.run.radiative.config import RadiativeConfig
@@ -486,20 +510,21 @@ def _radiative(document: Document, r: Reader) -> Resolved:
     r.put(kw, "integration.hyperdiffusion_efold", "hyperdiffusion_efold_days",
           lambda v: duration_in(v, "d"))
     for name in _RADIATIVE_PROCESSES:
-        r.put(kw, f"physics.{name}", name)
+        if r.has(f"physics.{name}"):
+            kw[name] = _process(r, f"physics.{name}")
     if r.has("orbit"):
         if r.has("physics.insolation"):
             raise DocumentError("physics.insolation: the [orbit] section already states the "
                                 "illumination; give one or the other")
         kw["insolation"] = _orbital_illumination(r)
-    else:
-        r.put(kw, "physics.insolation", "insolation")
+    elif r.has("physics.insolation"):
+        kw["insolation"] = _process(r, "physics.insolation")
     r.put(kw, "physics.internal_heat_flux_w_m2", "internal_heat_flux", _number)
     r.put(kw, "physics.frictional_heating", "frictional_heating", bool)
     r.put(kw, "physics.radiation_interval_steps", "radiation_interval", _count)
     r.put(kw, "physics.thermal_source", "thermal_source")
     if r.has("surface"):
-        kw["surface"] = r.get("surface")
+        kw["surface"] = _renamed(r.get("surface"), _SLAB_KEYS, "surface")
     initial = dict(r.get("initial", {}))
     for doc_key, name, conv in (("perturbation_wind_m_s", "perturbation_wind", _number),
                                 ("perturbation_lmax", "perturbation_lmax", _count),
@@ -507,7 +532,7 @@ def _radiative(document: Document, r: Reader) -> Resolved:
         if doc_key in initial:
             kw[name] = conv(initial.pop(doc_key))
     if initial:
-        kw["initial"] = initial
+        kw["initial"] = _renamed(initial, _INITIAL_KEYS, "initial")
     r.put(kw, "time.duration", "days", _whole_days)
     r.put(kw, "output.checkpoint_interval", "checkpoint_every_days", _whole_days)
     r.put(kw, "output.state_interval", "state_every_days", _whole_days)

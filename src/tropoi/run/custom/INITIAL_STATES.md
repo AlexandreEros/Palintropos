@@ -278,7 +278,7 @@ With `--initial-state`:
   override the state's recorded grid. `--l-max` is accepted but must equal
   the state's truncation. BVE `--viscosity` is accepted.
 - **Refused:** options the state already prescribes. For the BVE these are
-  `--preset`, `--scenario`, `--day-hours` and `--radius-earth-units`. The
+  `--scenario`, `--day-hours` and `--radius-earth-units`. The
   SWE refuses the same planet options plus `--gravity`, `--mean-depth`,
   `--topography` and `--mountain-*`.
 - **Errors:** a state of the other solver, or a file that fails
@@ -312,8 +312,10 @@ runners and cores as `tropoi run bve|swe`. A custom run adds the following:
 ### Preset states and equivalence
 
 `initial_state_from_preset(solver, settings, preset=None)` (CUDA) builds a
-preset run's state with the run's own builders and initial-condition
-factories, and returns it as an `InitialState`:
+run's state with the run's own builders and initial-condition factories, and
+returns it as an `InitialState`. `settings` uses the flag names of
+`tropoi run bve|swe`; `preset` instead names a BVE or SWE experiment from
+`tropoi list experiments` (with no `settings`):
 
 ```python
 from tropoi.run.custom import initial_state_from_preset, run_initial_state

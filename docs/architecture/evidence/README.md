@@ -88,8 +88,9 @@ python -m tools.architecture.generate
 Unobserved is not unused. These workflows have no trace yet; the commands are
 the smallest known runs (not executed for this capture set):
 
-* BVE preset through the CLI, e.g. `--module tropoi.cli.main -- run bve
-  --preset rh4 --lmax 10 --days 0.25 --n-snapshots 2 --no-plots --out <scratch>`
+* A BVE experiment through the CLI, e.g. `--module tropoi.cli.main -- run rh4
+  --set discretization.l_max=10 --duration "0.25 d" --set output.snapshots=2
+  --out <scratch>`
   (check `tropoi run bve --help` for the flags of the checkout).
 * PE preset with prepared terrain: `tropoi terrain …` to prepare, then
   `run pe --scenario orographic_thermal_wave --terrain <dir> --lmax 10

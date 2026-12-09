@@ -68,6 +68,35 @@ def test_flag_core_definitions_resolve_as_the_flag_interface():
          "duration_days": 15.0, "n_snapshots": 4})
 
 
+def test_the_recorded_unheated_earth_run_is_reachable_by_overrides():
+    """The recorded unheated 300-day run (docs/radiation/evidence) is the
+    earth-gray-dry definition with heating off and its own id."""
+    evidence = (builtin_directory().parents[4] / "docs" / "radiation" / "evidence"
+                / "earth-gray-dry-T21L25-300d" / "config.json")
+    recorded = json.loads(evidence.read_text(encoding="utf-8"))
+    _, resolved = resolve("earth-gray-dry", ["physics.frictional_heating=false",
+                                             'id="earth-gray-dry-T21L25"'])
+    assert resolved.config_sha256() == recorded["config_sha256"]
+
+
+@pytest.mark.parametrize("name,factory_name", [("earth-gray-dry", "earth-gray-dry"),
+                                               ("jupiter-schneider-liu",
+                                                "jupiter-schneider-liu")])
+def test_unheated_factory_configurations_are_reachable_by_overrides(name, factory_name):
+    from tropoi.run.radiative.config import PRESETS
+    unheated = PRESETS[factory_name](frictional_heating=False)
+    _, resolved = resolve(name, ["physics.frictional_heating=false",
+                                 f'id="{unheated.experiment_id}"'])
+    assert resolved.config_sha256() == unheated.sha256()
+
+
+def test_a_process_can_be_switched_off():
+    _, resolved = resolve("earth-gray-dry", ["physics.drag=false"])
+    assert resolved.config.drag is None
+    with pytest.raises(DocumentError, match="or false"):
+        resolve("earth-gray-dry", ["physics.drag=true"])
+
+
 @pytest.mark.parametrize("name", sorted(definitions()))
 def test_every_definition_resolves_and_describes_itself(name):
     document, resolved = resolve(name)

@@ -21,14 +21,14 @@ cp_temperature_k = 250.0
 reference_pressure_pa = 100000.0
 
 [surface]
-heat_capacity = 2000000.0
+heat_capacity_j_m2_k = 2000000.0
 albedo = 0.3
 emissivity = 1.0
-initial_temperature = 300.0
+initial_temperature_k = 300.0
 
 [initial]
 kind = "isothermal"
-temperature = 300.0
+temperature_k = 300.0
 
 [physics]
 longwave = {kind = "correlated_k", tables = [{file = "thai-ben1-sp-lw-15-dsa-ar10bar.npz", sha256 = "699c00492b5e5d5b9e6642da054a8daeee3f3269670a351ef689356c350e9038"}], mass_fractions = {thai_ben1 = 1.0}, bounds = "error"}

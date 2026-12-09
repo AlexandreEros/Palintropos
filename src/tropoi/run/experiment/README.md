@@ -44,8 +44,8 @@ not silently ignored.
 | `[planet]` | geometry, gravity, rotation | `radius_m`, `gravity_m_s2`, `rotation_period` (a duration; `inf` = not rotating) or `angular_velocity_rad_s`, `geometry` (BVE/SWE/PE: `oblate_volumetric_mean`, from an equatorial radius); for illumination: `spins_per_orbit` or `mean_solar_day`, `subsolar_longitude_at_epoch_deg` |
 | `[orbit]`, `[star]` | orbital geometry, stellar irradiance | `semimajor_axis_au`, `eccentricity`, `obliquity_deg`, `perihelion_longitude_deg`, `epoch` (`perihelion` or `northern_spring_equinox`: where t = 0 is); `star.luminosity_w` (or `orbit.stellar_constant_w_m2`), `star.gm_m3_s2` (or `orbit.period`) |
 | `[atmosphere]` | composition, thermodynamics | `composition` (a mixture of `tropoi.physics.composition`) with `cp_temperature_k`, or `gas_constant_j_kg_k`; `cp_j_kg_k` or `kappa`; `reference_pressure_pa`; SWE: `mean_depth_m` |
-| `[surface]`, `[terrain]` | materials, structure, topography | radiative: the slab (`heat_capacity`, `albedo`, `emissivity`, `initial_temperature`); airless: `albedo`, `emissivity`, `geothermal_flux_w_m2`, `[[surface.strata]]`; SWE/PE: `terrain.kind` = `flat`, `mountain` (`height_m`, `lat_deg`, `lon_deg`, `width_deg`) or `prepared` (`path`) |
-| `[initial]` | the initial condition | `scenario` (BVE/SWE/PE, `tropoi list scenarios`), `temperature_k`, `surface_pressure_pa`, ...; radiative: `kind` with its parameters, `perturbation_wind_m_s`, `seed` |
+| `[surface]`, `[terrain]` | materials, structure, topography | radiative: the slab (`heat_capacity_j_m2_k`, `albedo`, `emissivity`, `initial_temperature_k`); airless: `albedo`, `emissivity`, `geothermal_flux_w_m2`, `[[surface.strata]]`; SWE/PE: `terrain.kind` = `flat`, `mountain` (`height_m`, `lat_deg`, `lon_deg`, `width_deg`) or `prepared` (`path`) |
+| `[initial]` | the initial condition | `scenario` (BVE/SWE/PE, `tropoi list scenarios`), `temperature_k`, `surface_pressure_pa`, ...; radiative: `kind` (`isothermal` with `temperature_k`, or `radiative_convective`), `perturbation_wind_m_s`, `perturbation_lmax`, `seed` |
 | `[physics]` | enabled processes and their parameters | BVE: `viscosity_m2_s`; Held–Suarez: `friction_time`, `radiative_time_free`, `radiative_time_surface`, `sigma_b`, `delta_t_y_k`, ...; radiative: `longwave`, `shortwave`, `insolation` (when there is no `[orbit]`), `convection`, `sensible`, `boundary_layer`, `drag`, `sponge`, `internal_heat_flux_w_m2`, `frictional_heating`, `radiation_interval_steps`, `thermal_source` |
 | `[discretization]` | spatial resolution | `l_max`, `nlat`, `nlon`, `grid`, `retained_truncation`, `levels` or `sigma_interfaces` or `vertical`; airless: `columns`, `top_thickness_m`, `max_stretch` |
 | `[integration]` | time step, dissipation | `step` (BVE/SWE: `adaptive` only, the CFL controller; others: a duration), semi-implicit `t_ref`, `raw_nu`, `raw_alpha`, `damping_scheme`, `hyperdiffusion_order`, `hyperdiffusion_efold`; airless: `steps_per_cycle`, `spinup_steps_per_cycle` |
@@ -53,6 +53,14 @@ not silently ignored.
 | `[termination]` | stopping other than duration | airless: `periodicity` |
 | `[output]` | what is kept and where | `directory` (base, default `runs`), BVE/SWE/PE `snapshots` or `snapshot_interval`, `plots`, `group`; checkpointed models `state_interval`, `checkpoint_interval`, `keep_checkpoints`, `statistics_block`/`statistics_window` |
 | `[provenance]` | sources of the numbers | free text, recorded with the configuration (airless) |
+
+The temporal keys (`[integration] step`, `[time]`, and the `[output]`
+cadences) are provisional. They state what each runner accepts today, and
+will follow the consolidated temporal design of issue #99. Process tables in
+`[physics]` (radiative `longwave`, `drag`, `sponge`, ...) keep the names and
+units of the process that consumes them, `drag.k_f_per_day` for example. The
+shared sections use unit-suffixed names (`temperature_k`, `radius_m`).
+`physics.<process> = false` switches a process off.
 
 Durations are a number of seconds or `"<number> <unit>"` with `s`, `min`,
 `h` or `d` (86 400 s, a unit and not a planet's day). The Held–Suarez and
