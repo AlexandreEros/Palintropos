@@ -105,8 +105,8 @@ class PointSetSphericalHarmonics:
         return result
 
     # ------------------------------------------------------------------
-    # Level-batched transforms (opt-in; the scalar paths above are frozen
-    # because pinned run hashes depend on their exact arithmetic)
+    # Level-batched transforms for the dense evaluator: one GEMM for a
+    # stack of K fields instead of K scalar calls
     # ------------------------------------------------------------------
 
     def transform_batch(self, values: cp.ndarray) -> cp.ndarray:
