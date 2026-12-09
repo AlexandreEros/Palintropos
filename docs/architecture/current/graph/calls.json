@@ -10137,6 +10137,11 @@
     },
     {
       "kind": "instantiate",
+      "source": "tropoi.run.experiment.models._process",
+      "target": "tropoi.run.experiment.document.DocumentError"
+    },
+    {
+      "kind": "instantiate",
       "source": "tropoi.run.experiment.models._radiative",
       "target": "tropoi.run.experiment.document.DocumentError"
     },
@@ -10178,6 +10183,16 @@
     {
       "kind": "call",
       "source": "tropoi.run.experiment.models._radiative",
+      "target": "tropoi.run.experiment.models._process"
+    },
+    {
+      "kind": "call",
+      "source": "tropoi.run.experiment.models._radiative",
+      "target": "tropoi.run.experiment.models._renamed"
+    },
+    {
+      "kind": "call",
+      "source": "tropoi.run.experiment.models._radiative",
       "target": "tropoi.run.experiment.models._until_day"
     },
     {
@@ -10199,6 +10214,11 @@
       "kind": "call",
       "source": "tropoi.run.experiment.models._radiative",
       "target": "tropoi.temporal.schedule.duration_in"
+    },
+    {
+      "kind": "instantiate",
+      "source": "tropoi.run.experiment.models._renamed",
+      "target": "tropoi.run.experiment.document.DocumentError"
     },
     {
       "kind": "call",
@@ -26363,10 +26383,24 @@
       "type": "function"
     },
     {
+      "id": "tropoi.run.experiment.models._process",
+      "kind": "function",
+      "module": "tropoi.run.experiment.models",
+      "qualname": "_process",
+      "type": "function"
+    },
+    {
       "id": "tropoi.run.experiment.models._radiative",
       "kind": "function",
       "module": "tropoi.run.experiment.models",
       "qualname": "_radiative",
+      "type": "function"
+    },
+    {
+      "id": "tropoi.run.experiment.models._renamed",
+      "kind": "function",
+      "module": "tropoi.run.experiment.models",
+      "qualname": "_renamed",
       "type": "function"
     },
     {
