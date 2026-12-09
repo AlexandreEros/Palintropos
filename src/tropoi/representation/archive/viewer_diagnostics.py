@@ -41,7 +41,8 @@ def diagnostics(root, vertical, cfg):
             # each sample's model time, recorded by runs whose step need
             # not divide a day (tropoi.temporal.schedule)
             seconds = np.asarray(series["seconds"], dtype=float)
-            if seconds.shape != days.shape or np.any(np.diff(seconds) <= 0):
+            if (seconds.shape != days.shape or not np.isfinite(seconds).all()
+                    or np.any(np.diff(seconds) <= 0)):
                 raise ValueError("Invalid daily diagnostic axis")
             axes["daily"] = dict(values=seconds.tolist(), units="s", source="series.json:seconds")
         else:

@@ -185,6 +185,19 @@ def test_the_report_schedule_shared_by_the_runner_and_the_readers():
     assert last_report(4, 1.5 * day, day, start=4) == 6       # start only shortens the search
 
 
+@pytest.mark.parametrize("seconds", [[0.0, float("nan"), 172810.0],
+                                     [0.0, 86460.0, float("inf")],
+                                     [0.0, 86460.0, 86460.0], [0.0, 86460.0]])
+def test_the_viewer_refuses_an_invalid_recorded_time_axis(tmp_path, seconds):
+    """series.json "seconds" must be finite, strictly increasing and one per
+    day; an edited or damaged archive is refused rather than plotted."""
+    from tropoi.representation.archive.viewer_diagnostics import diagnostics
+    (tmp_path / "series.json").write_text(json.dumps(
+        {"day": [0, 1, 2], "seconds": seconds, "global_mean_T": [1.0, 2.0, 3.0]}))
+    with pytest.raises(ValueError, match="Invalid daily diagnostic axis"):
+        diagnostics(tmp_path, None, None)
+
+
 # ---------------------------------------------------------------- host only
 def test_presets_are_valid_hashable_and_round_trip():
     seen = set()
