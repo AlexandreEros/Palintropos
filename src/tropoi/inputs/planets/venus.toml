@@ -1,0 +1,25 @@
+schema = "palintropos.planet/1"
+name = "Venus"
+primary = "sun"
+naif_id = 299
+
+[figure]
+mean_radius_km = 6051.8
+radii_km = [6051.8, 6051.8, 6051.8]
+source = "mean radius (volume-equivalent sphere): JPL SSD physical parameters (planets), from Archinal et al. 2018; triaxial radii: NAIF pck00011.tpc BODY299_RADII"
+
+[gravity]
+gm_km3_s2 = 324858.592
+source = "NAIF gm_de440.tpc, BODY299_GM (DE440; the body alone, not its system)"
+
+[rotation]
+frame = "ICRF"
+epoch = "J2000 TDB"
+pole_ra_deg = 272.76
+pole_dec_deg = 67.16
+prime_meridian_deg = 160.2
+prime_meridian_rate_deg_per_day = -1.4813688
+source = "NAIF pck00011.tpc, BODY299_POLE_RA/DEC and BODY299_PM: the IAU WGCCRE 2015 report (Archinal et al. 2018, CMDA 130:22). Epoch J2000 TDB (JD 2451545.0), frame ICRF; the rate is per day of 86 400 s TDB, as in the source."
+
+[defaults]
+system = "j2000"

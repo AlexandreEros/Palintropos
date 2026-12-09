@@ -233,7 +233,7 @@ solver, so the radiation schemes and the sky consume the same data.
 - **Star.** A uniform blackbody disk (Planck radiance × solid angle), placed by hand. A star of radius `R` seen from distance `d` has `sin α = R/d`, luminosity `L = 4πR²σT⁴` and irradiance `S = σT⁴ sin²α`, with the IAU 2015 B3 nominal Sun (T = 5772 K, R☉ = 695 700 km, L☉ = 3.828e26 W, 1361 W m⁻²) and the IAU 2012 au; σ comes from the exact SI constants.
   - What you give stays put: with the size as a luminosity, a new temperature keeps `L` (the radius follows); with the distance as an irradiance, a new temperature or size keeps `S` (the distance follows).
   - The disk is drawn at full screen resolution with 4×4 samples per pixel, behind the ground below the horizon. A disk under half a pixel in radius is drawn at half a pixel and marked enlarged.
-- **Stars** (`tropoi.physics.star.STARS`, from the packaged catalogue `tropoi/physics/data/stars.toml`), as blackbodies. Where one paper gives both radius and luminosity, `T` follows from them:
+- **Stars** (`tropoi.physics.star.STARS`, from the built-in star definitions `tropoi/inputs/stars/`), as blackbodies. Where one paper gives both radius and luminosity, `T` follows from them:
 
   | star | T (K) | R (R☉) | source |
   | --- | --- | --- | --- |

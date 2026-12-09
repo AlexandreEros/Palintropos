@@ -1,0 +1,23 @@
+schema = "palintropos.surface/1"
+name = "VPW99 regolith, Model TOP"
+description = "VPW99 top-layer material throughout (their Model TOP)."
+albedo = 0.1
+emissivity = 0.95
+geothermal_flux_w_m2 = 0.02
+depth_m = 1.0
+
+[[strata]]
+name = "VPW99 top-layer material (Model TOP)"
+density = 1300.0
+contact_conductivity = 0.000922
+radiative_coefficient = 1.48
+radiative_reference_temperature = 350.0
+heat_capacity = {law = "piecewise", breakpoint = 350.0, low = {law = "polynomial", coefficients = [0.1812, 0.1191, 0.0176, 0.2721, 0.1869], center = 300.0, scale = 300.0, factor = 4184.0}, high = {law = "saturating_exponential", a = 0.2029, b = 0.0383, t_ref = 350.0, scale = 100.0, factor = 4184.0}}
+heat_capacity_range = {min = 10.13}
+source = "Vasavada, Paige & Wood 1999, sec. II.A p. 181; c_p: Ledlow et al. 1992 eqs. (6)-(7)"
+
+[provenance]
+material = "VPW99 Model TOP (sec. II.A-B, p. 181-182): top-layer material throughout, k = kc [1 + chi (T/350)^3]; c_p Ledlow et al. 1992 eqs. (6)-(7), cal g^-1 K^-1 x 4184 (thermochemical calorie)"
+albedo = "0.10 (VPW99 p. 181), constant"
+emissivity = "0.95 (VPW99 p. 181)"
+geothermal_flux = "0.02 W m^-2; VPW99 assume 0.020 for Mercury (Schubert et al. 1988) but neglect it in their flat-surface results"

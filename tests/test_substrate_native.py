@@ -81,7 +81,7 @@ def test_cuda_and_cpu_builds_agree_within_the_g_gpu_criteria():
     both backends, from the same state: the G-GPU criteria every step, and
     the energy identity on each."""
     cp = _cupy()
-    from tropoi.run.airless.config import mercury_vpw99
+    from airless_cases import mercury_vpw99
     from tropoi.run.airless.experiment import build_substrate
     for sub in (_three_strata(), build_substrate(mercury_vpw99())):
         rng = np.random.default_rng(5)
@@ -189,7 +189,7 @@ def test_native_include_direction_follows_the_layers():
 
 
 def test_provenance_describes_the_native_build():
-    from tropoi.run.airless.config import mercury_vpw99
+    from airless_cases import mercury_vpw99
     from tropoi.run.airless.experiment import build_substrate
     d = BackwardEulerSubstrate(build_substrate(mercury_vpw99())).describe("numpy")
     assert d["source_digest_host"] == LIBRARY.digest()

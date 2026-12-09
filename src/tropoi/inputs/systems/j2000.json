@@ -1,0 +1,231 @@
+{
+ "schema": "palintropos.system/1",
+ "name": "Solar System at J2000",
+ "description": "Keplerian initial conditions at J2000 for the eight planets (heliocentric) and the eight most massive moons (planetocentric). An orbital initial-condition dataset: not a long-term ephemeris, and no rates are kept.",
+ "epoch": {
+  "name": "J2000.0",
+  "julian_date_tdb": 2451545.0,
+  "time_scale": "TDB"
+ },
+ "frames": {
+  "ecliptic-j2000": "mean ecliptic and equinox of J2000; x toward the equinox",
+  "laplace": "the moon's local Laplace plane, whose pole (laplace_pole) is given in ICRF; the node is measured from the node of the Laplace plane on the ICRF equator (JPL SSD)",
+  "primary-equator": "the primary's mean equator; the node is measured from the node of that plane on the ICRF equator (JPL SSD)"
+ },
+ "sources": {
+  "planets": "E. M. Standish & J. G. Williams (1992), Orbital Ephemerides of the Sun, Moon and Planets; JPL SSD 'Approximate Positions of the Planets', Table 1: elements with respect to the mean ecliptic and equinox of J2000, valid 1800 AD - 2050 AD (https://ssd.jpl.nasa.gov/planets/approx_pos.html, read 2026-12-09). The elements are a best fit over that interval, not mean elements; the rates per century are not kept.",
+  "moons": "JPL SSD 'Planetary Satellite Mean Elements' (https://ssd.jpl.nasa.gov/sats/elem/, read 2026-12-09): the elements of a precessing ellipse fitted to the numerically integrated orbit, epoch 2000-01-01.5 TDB, 'not intended for ephemeris computation'. The apsidal and nodal precession periods are not kept."
+ },
+ "bodies": {
+  "mercury": {
+   "primary": "sun",
+   "frame": "ecliptic-j2000",
+   "semimajor_axis_au": 0.38709927,
+   "eccentricity": 0.20563593,
+   "inclination_deg": 7.00497902,
+   "mean_longitude_deg": 252.2503235,
+   "perihelion_longitude_deg": 77.45779628,
+   "ascending_node_deg": 48.33076593
+  },
+  "venus": {
+   "primary": "sun",
+   "frame": "ecliptic-j2000",
+   "semimajor_axis_au": 0.72333566,
+   "eccentricity": 0.00677672,
+   "inclination_deg": 3.39467605,
+   "mean_longitude_deg": 181.9790995,
+   "perihelion_longitude_deg": 131.60246718,
+   "ascending_node_deg": 76.67984255
+  },
+  "earth": {
+   "primary": "sun",
+   "frame": "ecliptic-j2000",
+   "semimajor_axis_au": 1.00000261,
+   "eccentricity": 0.01671123,
+   "inclination_deg": -1.531e-05,
+   "mean_longitude_deg": 100.46457166,
+   "perihelion_longitude_deg": 102.93768193,
+   "ascending_node_deg": 0.0,
+   "note": "elements of the Earth-Moon barycentre (EM Bary)"
+  },
+  "mars": {
+   "primary": "sun",
+   "frame": "ecliptic-j2000",
+   "semimajor_axis_au": 1.52371034,
+   "eccentricity": 0.0933941,
+   "inclination_deg": 1.84969142,
+   "mean_longitude_deg": -4.55343205,
+   "perihelion_longitude_deg": -23.94362959,
+   "ascending_node_deg": 49.55953891
+  },
+  "jupiter": {
+   "primary": "sun",
+   "frame": "ecliptic-j2000",
+   "semimajor_axis_au": 5.202887,
+   "eccentricity": 0.04838624,
+   "inclination_deg": 1.30439695,
+   "mean_longitude_deg": 34.39644051,
+   "perihelion_longitude_deg": 14.72847983,
+   "ascending_node_deg": 100.47390909
+  },
+  "saturn": {
+   "primary": "sun",
+   "frame": "ecliptic-j2000",
+   "semimajor_axis_au": 9.53667594,
+   "eccentricity": 0.05386179,
+   "inclination_deg": 2.48599187,
+   "mean_longitude_deg": 49.95424423,
+   "perihelion_longitude_deg": 92.59887831,
+   "ascending_node_deg": 113.66242448
+  },
+  "uranus": {
+   "primary": "sun",
+   "frame": "ecliptic-j2000",
+   "semimajor_axis_au": 19.18916464,
+   "eccentricity": 0.04725744,
+   "inclination_deg": 0.77263783,
+   "mean_longitude_deg": 313.23810451,
+   "perihelion_longitude_deg": 170.9542763,
+   "ascending_node_deg": 74.01692503
+  },
+  "neptune": {
+   "primary": "sun",
+   "frame": "ecliptic-j2000",
+   "semimajor_axis_au": 30.06992276,
+   "eccentricity": 0.00859048,
+   "inclination_deg": 1.77004347,
+   "mean_longitude_deg": -55.12002969,
+   "perihelion_longitude_deg": 44.96476227,
+   "ascending_node_deg": 131.78422574
+  },
+  "moon": {
+   "primary": "earth",
+   "frame": "ecliptic-j2000",
+   "semimajor_axis_km": 384400.0,
+   "eccentricity": 0.0554,
+   "inclination_deg": 5.16,
+   "ascending_node_deg": 125.08,
+   "periapsis_argument_deg": 318.15,
+   "mean_anomaly_deg": 135.27,
+   "sidereal_period_days": 27.322,
+   "ephemeris": "DE405/LE405",
+   "reference": "n/a"
+  },
+  "io": {
+   "primary": "jupiter",
+   "frame": "laplace",
+   "semimajor_axis_km": 421800.0,
+   "eccentricity": 0.004,
+   "inclination_deg": 0.0,
+   "ascending_node_deg": 0.0,
+   "periapsis_argument_deg": 49.1,
+   "mean_anomaly_deg": 330.9,
+   "sidereal_period_days": 1.762732,
+   "ephemeris": "JUP365",
+   "reference": "Jacobson (2021), personal communication to Horizons/NAIF",
+   "laplace_pole": {
+    "ra_deg": 268.1,
+    "dec_deg": 64.5,
+    "frame": "ICRF"
+   }
+  },
+  "europa": {
+   "primary": "jupiter",
+   "frame": "laplace",
+   "semimajor_axis_km": 671100.0,
+   "eccentricity": 0.009,
+   "inclination_deg": 0.5,
+   "ascending_node_deg": 184.0,
+   "periapsis_argument_deg": 45.0,
+   "mean_anomaly_deg": 345.4,
+   "sidereal_period_days": 3.525463,
+   "ephemeris": "JUP365",
+   "reference": "Jacobson (2021), personal communication to Horizons/NAIF",
+   "laplace_pole": {
+    "ra_deg": 268.1,
+    "dec_deg": 64.5,
+    "frame": "ICRF"
+   }
+  },
+  "ganymede": {
+   "primary": "jupiter",
+   "frame": "laplace",
+   "semimajor_axis_km": 1070400.0,
+   "eccentricity": 0.001,
+   "inclination_deg": 0.2,
+   "ascending_node_deg": 58.5,
+   "periapsis_argument_deg": 198.3,
+   "mean_anomaly_deg": 324.8,
+   "sidereal_period_days": 7.155588,
+   "ephemeris": "JUP365",
+   "reference": "Jacobson (2021), personal communication to Horizons/NAIF",
+   "laplace_pole": {
+    "ra_deg": 268.2,
+    "dec_deg": 64.6,
+    "frame": "ICRF"
+   }
+  },
+  "callisto": {
+   "primary": "jupiter",
+   "frame": "laplace",
+   "semimajor_axis_km": 1882700.0,
+   "eccentricity": 0.007,
+   "inclination_deg": 0.3,
+   "ascending_node_deg": 309.1,
+   "periapsis_argument_deg": 43.8,
+   "mean_anomaly_deg": 87.4,
+   "sidereal_period_days": 16.69044,
+   "ephemeris": "JUP365",
+   "reference": "Jacobson (2021), personal communication to Horizons/NAIF",
+   "laplace_pole": {
+    "ra_deg": 268.7,
+    "dec_deg": 64.8,
+    "frame": "ICRF"
+   }
+  },
+  "titan": {
+   "primary": "saturn",
+   "frame": "laplace",
+   "semimajor_axis_km": 1221900.0,
+   "eccentricity": 0.029,
+   "inclination_deg": 0.3,
+   "ascending_node_deg": 78.6,
+   "periapsis_argument_deg": 78.3,
+   "mean_anomaly_deg": 11.7,
+   "sidereal_period_days": 15.945448,
+   "ephemeris": "SAT441",
+   "reference": "Jacobson (2022), AJ 164:199-217",
+   "laplace_pole": {
+    "ra_deg": 36.4,
+    "dec_deg": 84.0,
+    "frame": "ICRF"
+   }
+  },
+  "titania": {
+   "primary": "uranus",
+   "frame": "primary-equator",
+   "semimajor_axis_km": 436298.0,
+   "eccentricity": 0.002,
+   "inclination_deg": 0.1,
+   "ascending_node_deg": 29.5,
+   "periapsis_argument_deg": 184.0,
+   "mean_anomaly_deg": 68.1,
+   "sidereal_period_days": 8.705869,
+   "ephemeris": "URA182",
+   "reference": "Jacobson & Park (2025), AJ 169:65-82"
+  },
+  "triton": {
+   "primary": "neptune",
+   "frame": "primary-equator",
+   "semimajor_axis_km": 354800.0,
+   "eccentricity": 0.0,
+   "inclination_deg": 157.3,
+   "ascending_node_deg": 177.7,
+   "periapsis_argument_deg": 0.0,
+   "mean_anomaly_deg": 63.0,
+   "sidereal_period_days": 5.8792,
+   "ephemeris": "NEP098",
+   "reference": "Brozovic & Jacobson (2026), personal communication to Horizons/NAIF"
+  }
+ }
+}

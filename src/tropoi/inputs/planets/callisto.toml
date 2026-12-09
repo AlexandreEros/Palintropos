@@ -1,0 +1,25 @@
+schema = "palintropos.planet/1"
+name = "Callisto"
+primary = "jupiter"
+naif_id = 504
+
+[figure]
+mean_radius_km = 2410.3
+radii_km = [2410.3, 2410.3, 2410.3]
+source = "mean radius (volume-equivalent sphere): JPL SSD physical parameters (satellites), from Archinal et al. 2018; triaxial radii: NAIF pck00011.tpc BODY504_RADII"
+
+[gravity]
+gm_km3_s2 = 7179.283402579837
+source = "NAIF gm_de440.tpc, BODY504_GM (DE440; the body alone, not its system)"
+
+[rotation]
+frame = "ICRF"
+epoch = "J2000 TDB"
+pole_ra_deg = 268.219592373
+pole_dec_deg = 64.682095279
+prime_meridian_deg = 259.961721077
+prime_meridian_rate_deg_per_day = 21.5710715
+source = "NAIF pck00011.tpc, BODY504_POLE_RA/DEC and BODY504_PM: the IAU WGCCRE 2015 report (Archinal et al. 2018, CMDA 130:22). Epoch J2000 TDB (JD 2451545.0), frame ICRF; the rate is per day of 86 400 s TDB, as in the source. Not represented: the secular drift of the pole (deg per century); the time variation of the periodic nutation/precession terms (they are evaluated at the epoch and included in the values above)."
+
+[defaults]
+system = "j2000"

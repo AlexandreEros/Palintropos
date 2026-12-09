@@ -107,7 +107,7 @@ def test_gauss_columns_are_the_spectral_grid_bit_for_bit():
 
 def test_airless_run_on_gauss_columns_and_its_replay(tmp_path):
     from tools.planet_one.global_check import main as gg
-    from tropoi.run.airless.config import mercury_vpw99
+    from airless_cases import mercury_vpw99
     from tropoi.run.airless.experiment import AirlessRun, build_columns
     cfg = mercury_vpw99(columns={"kind": "gauss", "nlat": 4, "nlon": 8})
     cfg = cfg.with_(cycle_steps=24, spinup_cycle_steps=None,

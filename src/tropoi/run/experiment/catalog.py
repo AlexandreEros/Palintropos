@@ -1,35 +1,31 @@
-"""Where experiment definitions are found, and how a name becomes an experiment.
+"""How a name becomes an experiment.
 
-Built-in definitions ship in ``tropoi/run/experiment/definitions``. A user
-adds their own by putting documents in a directory and naming it in
-``TROPOI_EXPERIMENT_PATH`` (directories separated by ``os.pathsep``) or
-with ``--definitions DIR``. Built-in and user definitions are read by the
-same code: a definition is a file whose stem is its name. A name defined in
-two places is an error (there is no silent shadowing); a path to a document
-always works and is never looked up by name.
+Experiment definitions form the ``experiments`` collection of
+:mod:`tropoi.inputs`: built-in ones ship in ``tropoi/inputs/experiments``,
+and user ones are found by the same code in the ``experiments``
+subdirectory of each definition root (``--definitions DIR``,
+``TROPOI_PATH``, the user data directory). A path to a document always
+works and is never looked up by name.
 
-``tropoi list experiments``, ``tropoi inspect NAME`` and ``tropoi run NAME``
-all go through :func:`resolve`, so what is listed is what runs.
+``tropoi list experiments``, ``tropoi inspect experiment NAME`` and
+``tropoi run NAME`` all go through :func:`resolve`, so what is listed is
+what runs.
 
 Import-light: stdlib (and the CPU-only configuration modules the models
 resolve into).
 """
 from __future__ import annotations
 
-import os
 import pathlib
 from dataclasses import dataclass
-from importlib import resources
 from typing import Iterable, Optional, Sequence
 
+from tropoi import inputs
 from tropoi.run.experiment.document import (DOCUMENT_SCHEMA, SUFFIXES, Document,
                                             DocumentError, apply_overrides, merge,
                                             read_document)
 
-__all__ = ["PATH_VARIABLE", "Definition", "builtin_directory", "search_directories",
-           "definitions", "find", "load", "resolve"]
-
-PATH_VARIABLE = "TROPOI_EXPERIMENT_PATH"
+__all__ = ["Definition", "definitions", "find", "load", "resolve"]
 
 
 @dataclass(frozen=True)
@@ -39,58 +35,27 @@ class Definition:
     builtin: bool
 
 
-def builtin_directory() -> pathlib.Path:
-    return pathlib.Path(str(resources.files("tropoi.run.experiment") / "definitions"))
-
-
-def search_directories(extra: Iterable = ()) -> list[tuple[pathlib.Path, bool]]:
-    """``(directory, builtin)`` in search order: ``extra``, then
-    ``TROPOI_EXPERIMENT_PATH``, then the built-in definitions."""
-    dirs = [pathlib.Path(d) for d in extra]
-    dirs += [pathlib.Path(d) for d in os.environ.get(PATH_VARIABLE, "").split(os.pathsep) if d]
-    out = [(d, False) for d in dirs]
-    out.append((builtin_directory(), True))
-    return out
-
-
 def definitions(extra: Iterable = ()) -> dict[str, Definition]:
-    """Every named definition on the search path. A name found twice is an
-    error that names both files."""
-    found: dict[str, Definition] = {}
-    for directory, builtin in search_directories(extra):
-        if not directory.is_dir():
-            if not builtin:
-                raise DocumentError(f"definition directory {directory} does not exist")
-            continue
-        for path in sorted(directory.iterdir()):
-            if path.suffix not in SUFFIXES or path.name.startswith((".", "_")):
-                continue
-            name = path.stem
-            if name in found and found[name].path.resolve() != path.resolve():
-                raise DocumentError(f"experiment {name!r} is defined twice: "
-                                    f"{found[name].path} and {path}")
-            found.setdefault(name, Definition(name, path, builtin))
-    return found
+    """Every named experiment on the search path."""
+    try:
+        found = inputs.entries("experiments", extra)
+    except inputs.InputError as exc:
+        raise DocumentError(str(exc)) from None
+    return {k: Definition(e.name, e.path, e.builtin) for k, e in found.items()}
 
 
 def _is_path(target: str) -> bool:
-    return target.endswith(SUFFIXES) or os.sep in target or "/" in target
+    return inputs.is_path(target)
 
 
 def find(target: str, extra: Iterable = ()) -> Definition:
     """The definition a command-line target names: a document path, or a
     name on the search path."""
-    if _is_path(target):
-        path = pathlib.Path(target)
-        if not path.is_file():
-            raise DocumentError(f"no experiment document at {path}")
-        return Definition(path.stem, path, False)
-    known = definitions(extra)
-    if target not in known:
-        names = ", ".join(sorted(known)) or "none"
-        raise DocumentError(f"unknown experiment {target!r} (known: {names}; "
-                            "'tropoi list experiments' describes them)")
-    return known[target]
+    try:
+        e = inputs.find("experiments", target, extra)
+    except inputs.InputError as exc:
+        raise DocumentError(str(exc)) from None
+    return Definition(e.name, e.path, e.builtin)
 
 
 def load(target: str, extra: Iterable = (), _seen: Optional[list] = None) -> Document:
@@ -134,4 +99,5 @@ def resolve(target: str, overrides: Sequence[str] = (), extra: Iterable = ()):
     if overrides:
         document = Document(document.name, apply_overrides(document.content, overrides),
                             document.sources, tuple(overrides))
-    return document, resolve_document(document)
+    resolved = resolve_document(document, extra)
+    return resolved.document, resolved

@@ -1,0 +1,18 @@
+schema = "palintropos.surface/1"
+name = "THAI sand"
+description = "A homogeneous conductive substrate with the THAI surface properties: volumetric heat capacity 2e6 J m^-3 K^-1 and thermal inertia 2000 J m^-2 K^-1 s^-1/2, hence conductivity k = I^2 / (rho c) = 2 W m^-1 K^-1, to 3 m. The atmospheric (radiative) model has a slab surface, not a conductive substrate: there this surface is reported as unsupported, not converted into a slab."
+albedo = 0.3
+emissivity = 1.0
+geothermal_flux_w_m2 = 0.0
+depth_m = 3.0
+
+[[strata]]
+name = "THAI sand"
+volumetric_heat_capacity_j_m3_k = 2.0e6
+thermal_inertia_si = 2000.0
+source = "THAI protocol surface (Fauchez et al. 2020): volumetric heat capacity and thermal inertia as specified by the Palintropos owner (2026-12-09); conductivity derived"
+
+[provenance]
+albedo = "0.3, THAI protocol (Fauchez et al. 2020), as stated in the dev-thai-* experiment definitions"
+emissivity = "1.0, THAI protocol (Fauchez et al. 2020), as stated in the dev-thai-* experiment definitions"
+geothermal_flux = "none stated; zero (insulating base)"

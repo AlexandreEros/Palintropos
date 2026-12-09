@@ -113,3 +113,23 @@ them.
 
 - 2026-12-09: milestone recorded; branch `feature/unified-experiment` from
   `main` (2537a5a); W1 started.
+- 2026-12-09, W1 first slice (PR from `feature/unified-experiment`):
+  - Done:
+    - `tropoi.inputs` with planets (8 planets, 8 moons, TRAPPIST-1e as THAI),
+      stars, surfaces (VPW99 TWO/TOP/BOT, Hayne 2017, thai-sand) and the
+      J2000 system catalogue;
+    - one search path for built-in and user definitions;
+    - `tropoi list <collection>` and `tropoi inspect <kind> <name>`;
+    - component references in documents (`definition = "..."`);
+    - obliquity and the solar longitude of perihelion derived from the IAU
+      pole and the J2000 orbit;
+    - the Mercury factories and `tropoi run airless --preset` removed, with
+      the definitions checked to give the factories' six VPW99
+      configurations exactly.
+  - Open in W1: atmospheres as definitions; planets' default orbits feeding
+    experiments (with W2).
+- Sources read for the data, 2026-12-09:
+  - JPL SSD "Approximate Positions of the Planets" (Table 1);
+  - JPL SSD "Planetary Satellite Mean Elements" and "Physical Parameters";
+  - NAIF `pck00011.tpc` (sha256 3dff7b1d…) and `gm_de440.tpc`
+    (sha256 924ddf4f…).

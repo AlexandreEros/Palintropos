@@ -8,7 +8,8 @@ import shutil
 
 import pytest
 
-from tropoi.run.experiment.catalog import (PATH_VARIABLE, builtin_directory, definitions,
+from tropoi.inputs import PATH_VARIABLE, builtin_root
+from tropoi.run.experiment.catalog import (definitions,
                                            load, resolve)
 from tropoi.run.experiment.document import DocumentError, apply_overrides, parse_override
 from tropoi.temporal.schedule import duration_in, duration_seconds, parse_duration
@@ -135,14 +136,12 @@ def test_definition_states_the_recorded_held_suarez_runs(run):
 def _factories():
     """Temporary: the Python factories the definitions replaced, until they
     are retired. Compared by meaning, as above."""
-    from tropoi.run.airless.config import PRESETS as AIRLESS
     from tropoi.run.held_suarez.config import PRESETS as HELD_SUAREZ
     from tropoi.run.radiative.config import PRESETS as RADIATIVE
     held_suarez = {"production": "held-suarez", "legacy-production": "held-suarez-legacy",
                    "development": "held-suarez-development", "smoke": "held-suarez-smoke"}
     pairs = [(name, factory) for name, factory in RADIATIVE.items()]
     pairs += [(held_suarez[name], factory) for name, factory in HELD_SUAREZ.items()]
-    pairs += list(AIRLESS.items())
     return pairs
 
 
@@ -246,9 +245,11 @@ def test_a_copied_definition_resolves_identically(name, tmp_path):
     """Nothing a built-in definition does is unavailable to a user's own
     document: a copy (with its extends chain) outside the package resolves
     to the same configuration."""
+    root = tmp_path / "experiments"
+    root.mkdir()
     for source in load(name).sources:
-        shutil.copy(source["path"], tmp_path / ("copy-" + source["path"].split("/")[-1]))
-    for path in tmp_path.iterdir():
+        shutil.copy(source["path"], root / ("copy-" + source["path"].split("/")[-1]))
+    for path in root.iterdir():
         text = path.read_text()
         path.write_text(text.replace('extends = "', 'extends = "copy-'))
     _, builtin = resolve(name)
@@ -258,7 +259,8 @@ def test_a_copied_definition_resolves_identically(name, tmp_path):
 
 
 def test_user_directory_from_the_environment(tmp_path, monkeypatch):
-    (tmp_path / "slow-earth.toml").write_text(
+    (tmp_path / "experiments").mkdir()
+    (tmp_path / "experiments" / "slow-earth.toml").write_text(
         'extends = "rh4"\ndescription = "RH4 on a slowly rotating Earth"\n'
         '[planet]\nrotation_period = "10 d"\n')
     monkeypatch.setenv(PATH_VARIABLE, str(tmp_path))
@@ -270,7 +272,8 @@ def test_user_directory_from_the_environment(tmp_path, monkeypatch):
 
 
 def test_a_name_defined_twice_is_refused(tmp_path):
-    (tmp_path / "rh4.toml").write_text('model = "bve"\n')
+    (tmp_path / "experiments").mkdir()
+    (tmp_path / "experiments" / "rh4.toml").write_text('model = "bve"\n')
     with pytest.raises(DocumentError, match="defined twice"):
         definitions([tmp_path])
 
@@ -283,8 +286,9 @@ def test_a_document_path_is_never_looked_up_by_name(tmp_path):
 
 
 def test_extends_cycle_is_refused(tmp_path):
-    (tmp_path / "a.toml").write_text('extends = "b"\nmodel = "bve"\n')
-    (tmp_path / "b.toml").write_text('extends = "a"\nmodel = "bve"\n')
+    (tmp_path / "experiments").mkdir()
+    (tmp_path / "experiments" / "a.toml").write_text('extends = "b"\nmodel = "bve"\n')
+    (tmp_path / "experiments" / "b.toml").write_text('extends = "a"\nmodel = "bve"\n')
     with pytest.raises(DocumentError, match="cycle"):
         resolve("a", extra=[tmp_path])
 
@@ -389,4 +393,4 @@ def test_duration_keeps_the_stated_unit():
 
 
 def test_builtin_definitions_ship_with_the_package():
-    assert (builtin_directory() / "held-suarez.toml").is_file()
+    assert (builtin_root() / "experiments" / "held-suarez.toml").is_file()

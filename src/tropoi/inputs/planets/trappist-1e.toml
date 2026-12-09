@@ -1,0 +1,17 @@
+schema = "palintropos.planet/1"
+name = "TRAPPIST-1e (THAI)"
+description = "TRAPPIST-1e with the idealized values of the THAI protocol (Fauchez et al. 2020), as the THAI development experiments state them. Stated gravity, not a measured GM. No pole or prime-meridian data: the rotation is given in its own orbit frame."
+
+[figure]
+mean_radius_km = 5798.0
+source = "THAI protocol (Fauchez et al. 2020), as stated in the dev-thai-* experiment definitions"
+
+[gravity]
+surface_gravity_m_s2 = 9.12
+source = "THAI protocol (Fauchez et al. 2020), as stated in the dev-thai-* experiment definitions"
+
+[rotation]
+frame = "orbit"
+sidereal_period_h = 146.4
+obliquity_deg = 0.0
+source = "THAI protocol (Fauchez et al. 2020): synchronous rotation with the 6.1-day orbit (146.4 h); zero obliquity"

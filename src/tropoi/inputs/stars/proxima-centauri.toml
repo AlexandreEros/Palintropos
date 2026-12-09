@@ -1,0 +1,7 @@
+schema = "palintropos.star/1"
+name = "Proxima Centauri"
+kind = "M5.5 V red dwarf"
+temperature_k = 2833.0
+radius_rsun = 0.162
+source = "Wikipedia infobox, fetched 2026-11-07, citing Anugu, Gallenne, Kervella & Rains (2026), arXiv:2610.33373 (preprint): T_eff 2833 ± 49 K, R 0.162 ± 0.004 R_sun"
+spectral_model = "blackbody"

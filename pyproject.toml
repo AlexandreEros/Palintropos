@@ -52,9 +52,9 @@ include = ["tropoi*"]
 "tropoi.representation.visual" = ["*.html", "data/*.csv", "viewer_assets/*.html", "viewer_assets/*.css", "viewer_assets/*.js"]
 # The packaged scientific datasets of the shared physics layer: species
 # identities and molar masses, thermodynamic records, Rayleigh optical
-# records, mixture presets and the star catalogue.
+# records and mixture presets.
 "tropoi.physics" = ["data/*.toml"]
-"tropoi.run.experiment" = ["definitions/*.toml", "definitions/*.json"]
+"tropoi.inputs" = ["*/*.toml", "*/*.json"]
 # The canonical native (C++) sources: compiled into the per-layer CPU libraries
 # at installation and by NVRTC at run time for the GPU, so they ship with the
 # package. The digest of each driver's include closure identifies its build

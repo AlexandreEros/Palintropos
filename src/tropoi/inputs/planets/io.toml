@@ -1,0 +1,25 @@
+schema = "palintropos.planet/1"
+name = "Io"
+primary = "jupiter"
+naif_id = 501
+
+[figure]
+mean_radius_km = 1821.49
+radii_km = [1829.4, 1819.4, 1815.7]
+source = "mean radius (volume-equivalent sphere): JPL SSD physical parameters (satellites), from Archinal et al. 2018; triaxial radii: NAIF pck00011.tpc BODY501_RADII"
+
+[gravity]
+gm_km3_s2 = 5959.915466180539
+source = "NAIF gm_de440.tpc, BODY501_GM (DE440; the body alone, not its system)"
+
+[rotation]
+frame = "ICRF"
+epoch = "J2000 TDB"
+pole_ra_deg = 267.956994934
+pole_dec_deg = 64.520579581
+prime_meridian_deg = 200.474122141
+prime_meridian_rate_deg_per_day = 203.4889538
+source = "NAIF pck00011.tpc, BODY501_POLE_RA/DEC and BODY501_PM: the IAU WGCCRE 2015 report (Archinal et al. 2018, CMDA 130:22). Epoch J2000 TDB (JD 2451545.0), frame ICRF; the rate is per day of 86 400 s TDB, as in the source. Not represented: the secular drift of the pole (deg per century); the time variation of the periodic nutation/precession terms (they are evaluated at the epoch and included in the values above)."
+
+[defaults]
+system = "j2000"

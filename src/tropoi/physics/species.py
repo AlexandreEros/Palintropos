@@ -28,7 +28,7 @@ __all__ = ["ATOMIC_WEIGHTS", "ATOMIC_WEIGHT_SOURCE", "DATASETS", "SPECIES",
 
 #: The packaged datasets this module knows how to enumerate.
 DATASETS = ("species.toml", "thermodynamics.toml", "rayleigh.toml",
-            "mixtures.toml", "stars.toml")
+            "mixtures.toml")
 
 _CACHE: dict[str, dict] = {}
 _IDENTITY: dict[str, dict] = {}

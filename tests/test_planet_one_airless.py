@@ -3,7 +3,7 @@ import json
 import numpy as np
 import pytest
 
-from tropoi.run.airless.config import mercury_vpw99
+from airless_cases import mercury_vpw99
 from tropoi.run.airless.experiment import build_columns, build_substrate, load_tier2, run_block
 
 

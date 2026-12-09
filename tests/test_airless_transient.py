@@ -6,8 +6,9 @@ import numpy as np
 import pytest
 
 from tropoi.run.airless.__main__ import main
+from airless_cases import mercury_vpw99
 from tropoi.run.airless.config import (AirlessConfig, config_from_document,
-                                       load_config_document, mercury_vpw99)
+                                       load_config_document)
 from tropoi.run.airless.experiment import (AirlessRun, build_columns, build_substrate,
                                            run_block, transient_steps)
 
@@ -137,27 +138,30 @@ def test_cli_runs_a_saved_envelope_as_a_transient(tmp_path):
     assert (out / "SHA256SUMS").exists()
 
 
-@pytest.mark.parametrize("extra", [["--points", "0,0"], ["--no-spinup"],
-                                   ["--steps", "2", "--max-wall-s", "1"],
+@pytest.mark.parametrize("extra", [["--steps", "2", "--max-wall-s", "1"],
                                    ["--steps", "2", "--duration", "10"]])
 def test_cli_refuses_conflicting_options(tmp_path, extra):
     with pytest.raises(SystemExit):
         main(["show-config", "--config", str(CERES), *extra])
 
 
-def test_cli_preset_periodic_run_with_one_worker(tmp_path):
-    """The periodic preset path runs with one worker on every platform (no
-    fork context is requested), and keeps its TRANSIENT label when stopped
-    by the wall-clock limit."""
-    out = tmp_path / "run"
-    assert main(["run", "--preset", "mercury-vpw99", "--points", "0,90", "--cycle-steps", "720",
-                 "--spinup-cycle-steps", "72", "--max-wall-s", "0", "--out", str(out),
-                 "--allow-dirty", "--device", "cpu"]) == 0
+def test_cli_periodic_run_with_one_worker(tmp_path, monkeypatch):
+    """A periodic run through 'tropoi run' with one worker on every platform
+    (no fork context is requested). Stopped by the wall-clock limit, it keeps
+    its TRANSIENT label."""
+    from tropoi.cli.main import main as tropoi
+    from tropoi.run.execution import ENVIRONMENT_VARIABLE
+    monkeypatch.setenv(ENVIRONMENT_VARIABLE, "cpu-verification")
+    assert tropoi(["run", "mercury-vpw99", "--set",
+                   'discretization.columns={kind = "points", lat_deg = [0.0], lon_deg = [90.0]}',
+                   "--set", "output.every_step_profiles=true",
+                   "--set", "integration.steps_per_cycle=720",
+                   "--set", "integration.spinup_steps_per_cycle=72",
+                   "--max-wall-hours", "0", "--out", str(tmp_path), "--allow-dirty"]) == 0
+    (out,) = [p for p in tmp_path.iterdir() if p.is_dir()]
     status = json.loads((out / "retained" / "status.json").read_text())
     assert status["status"] == "TRANSIENT"
     assert status["label"].startswith("TRANSIENT (cycle 1; G-P2 not met)")
-    meta = json.loads((out / "config.json").read_text())
-    assert meta["config_source"] is None
     cycles = json.loads((out / "cycles.json").read_text())
     assert [c["stage"] for c in cycles] == ["spinup", "production"]
     assert all(c["periodic"] is False for c in cycles)

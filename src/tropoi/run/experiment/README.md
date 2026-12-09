@@ -15,14 +15,30 @@ tropoi run my_planet.toml
 
 ## Where definitions come from
 
-- Built-in definitions: [definitions/](definitions/), one file per experiment;
-  the file stem is the name.
-- Your own: any directory given with `--definitions DIR` or listed in
-  `TROPOI_EXPERIMENT_PATH` (separated by `:` on Linux and macOS, `;` on Windows).
-  The same loader reads both kinds, so a user document can do anything a
-  built-in one does. A name found in two places is an error.
+Experiments are one collection of the reusable definitions in
+[`tropoi/inputs`](../../inputs/README.md), alongside planets, stars,
+surfaces and orbital systems.
+
+- Built-in experiments: [`tropoi/inputs/experiments/`](../../inputs/experiments/),
+  one file per experiment; the file stem is the name.
+- Your own: the `experiments/` subdirectory of a definition root, which is a
+  directory given with `--definitions DIR`, listed in `TROPOI_PATH` (separated by
+  `:` on Linux and macOS, `;` on Windows), or the user data directory
+  (`~/.local/share/tropoi`, `%APPDATA%\tropoi`). The same loader reads both
+  kinds, so a user document can do anything a built-in one does. A name found
+  in two places is an error.
 - A path (`./my_planet.toml`, anything ending in `.toml` or `.json`) is read
   as given and never looked up by name.
+
+A section may name a reusable definition: `[planet] definition = "mercury"`,
+`[star] definition = "sun"`, `[surface] definition = "vpw99"`. The definition's
+values are written into the document under what the document states, so an
+explicit key, including a `--set` override, always wins
+(`--set surface.depth_m=4`). A model may leave unread what a definition offers
+but it does not use, such as a planet's gravity in an airless run. A key the
+document states itself must still be used. The run's saved
+`experiment.json` holds the expanded document, which stands alone, and names
+each definition file with its SHA-256.
 
 A document may start from another: `extends = "earth-gray-dry"` (a name, or a
 path relative to the document). Its tables are merged key by key over the
@@ -44,7 +60,7 @@ not silently ignored.
 | `[planet]` | geometry, gravity, rotation | `radius_m`, `gravity_m_s2`, `rotation_period` (a duration; `inf` = not rotating) or `angular_velocity_rad_s`, `geometry` (BVE/SWE/PE: `oblate_volumetric_mean`, from an equatorial radius); for illumination: `spins_per_orbit` or `mean_solar_day`, `subsolar_longitude_at_epoch_deg` |
 | `[orbit]`, `[star]` | orbital geometry, stellar irradiance | `semimajor_axis_au`, `eccentricity`, `obliquity_deg`, `perihelion_longitude_deg`, `epoch` (`perihelion` or `northern_spring_equinox`: where t = 0 is); `star.luminosity_w` (or `orbit.stellar_constant_w_m2`), `star.gm_m3_s2` (or `orbit.period`) |
 | `[atmosphere]` | composition, thermodynamics | `composition` (a mixture of `tropoi.physics.composition`) with `cp_temperature_k`, or `gas_constant_j_kg_k`; `cp_j_kg_k` or `kappa`; `reference_pressure_pa`; SWE: `mean_depth_m` |
-| `[surface]`, `[terrain]` | materials, structure, topography | radiative: the slab (`heat_capacity_j_m2_k`, `albedo`, `emissivity`, `initial_temperature_k`); airless: `albedo`, `emissivity`, `geothermal_flux_w_m2`, `[[surface.strata]]`; SWE/PE: `terrain.kind` = `flat`, `mountain` (`height_m`, `lat_deg`, `lon_deg`, `width_deg`) or `prepared` (`path`) |
+| `[surface]`, `[terrain]` | materials, structure, topography | radiative: the slab (`heat_capacity_j_m2_k`, `albedo`, `emissivity`, `initial_temperature_k`); airless: `albedo`, `emissivity`, `geothermal_flux_w_m2`, `depth_m` (where the last stratum ends), `[[surface.strata]]` (a stratum may be stated by `volumetric_heat_capacity_j_m3_k` with `thermal_inertia_si` or `conductivity_w_m_k`); SWE/PE: `terrain.kind` = `flat`, `mountain` (`height_m`, `lat_deg`, `lon_deg`, `width_deg`) or `prepared` (`path`) |
 | `[initial]` | the initial condition | `scenario` (BVE/SWE/PE, `tropoi list scenarios`), `temperature_k`, `surface_pressure_pa`, ...; radiative: `kind` (`isothermal` with `temperature_k`, or `radiative_convective`), `perturbation_wind_m_s`, `perturbation_lmax`, `seed` |
 | `[physics]` | enabled processes and their parameters | BVE: `viscosity_m2_s`; Held–Suarez: `friction_time`, `radiative_time_free`, `radiative_time_surface`, `sigma_b`, `delta_t_y_k`, ...; radiative: `longwave`, `shortwave`, `insolation` (when there is no `[orbit]`), `convection`, `sensible`, `boundary_layer`, `drag`, `sponge`, `internal_heat_flux_w_m2`, `frictional_heating`, `radiation_interval_steps`, `thermal_source` |
 | `[discretization]` | spatial resolution | `l_max`, `nlat`, `nlon`, `grid`, `retained_truncation`, `levels` or `sigma_interfaces` or `vertical`; airless: `columns`, `top_thickness_m`, `max_stretch` |

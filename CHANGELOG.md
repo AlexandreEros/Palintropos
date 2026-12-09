@@ -47,11 +47,41 @@ software, never a planetary result:
   are written to `<out>/<name>-<8 hex of the execution fingerprint>`, and
   a directory is reused only when its record holds the same full
   fingerprint.
-  Outstanding stages: shared planet, star, orbit and material data named
-  from documents; reporting intervals in physical time (#99); opacity and
-  terrain assets by identity; the remaining `python -m` commands.
+  Outstanding stages: the v0.4.0 milestone ([docs/UNIFIED-EXPERIMENT.md](docs/UNIFIED-EXPERIMENT.md)).
+- **Reusable input definitions** (`tropoi/inputs`, #110): planets, stars,
+  surfaces and orbital systems as data files, read by the same loader as
+  experiments. Built-in and user definitions share one search path:
+  `--definitions DIR`, `TROPOI_PATH`, then `~/.local/share/tropoi`.
+  `tropoi list planets|stars|surfaces|systems` and
+  `tropoi inspect planet|star|surface|system|experiment NAME` show each
+  definition, its source and the quantities it implies, without CUDA.
+  - Planets: the eight planets and the eight most massive moons, with
+    radii, GM and the IAU pole and prime meridian at J2000 (NAIF pck00011
+    and gm_de440, JPL SSD).
+  - The J2000 orbital initial-condition catalogue
+    (`systems/j2000.json`): Standish & Williams Table 1 for the planets,
+    JPL SSD mean elements for the moons, with epoch, frames and primaries.
+  - Surfaces: VPW99 (Models TWO, TOP, BOT), Hayne et al. 2017, and
+    `thai-sand` (volumetric heat capacity 2e6 J m^-3 K^-1, thermal inertia
+    2000, so k = 2 W m^-1 K^-1, to 3 m).
+  - A document section names a definition (`[surface] definition = "vpw99"`)
+    and explicit keys override it. The Mercury experiments are built this way
+    and state the same configurations as before, exactly.
+  - Obliquity and the solar longitude of perihelion are derived from the
+    IAU pole and the J2000 orbit (`tropoi.physics.orientation`).
 
 ### Removed
+
+- The airless Mercury factories (`mercury_vpw99`, `mercury_hayne_analogue`,
+  `vpw99_strata`, `PRESETS`, the constants `VPW99`, `HAYNE_2017`,
+  `MERCURY_*`, `GM_SUN`) and `tropoi run airless --preset` with its
+  preset-adjusting flags. Use `tropoi run mercury-vpw99 --set ...` or
+  `--set surface.definition="vpw99-top"`. `tropoi run airless --config FILE`
+  still replays a saved configuration. `TROPOI_EXPERIMENT_PATH` is replaced
+  by `TROPOI_PATH`, whose roots hold an `experiments/` subdirectory.
+  `physics/data/stars.toml` became `tropoi/inputs/stars/`, and star keys are
+  hyphenated (`sirius-a`). The Sun states its nominal luminosity
+  (3.828e26 W) as well as its temperature and radius.
 
 - `tropoi run bve --preset`, `tropoi list presets` and `tropoi.run.bve.presets`.
   The two bundles are the experiments `rh4` and `two-vortices-quick`

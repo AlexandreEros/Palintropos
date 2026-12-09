@@ -431,7 +431,8 @@ def test_stratified_grid_accepts_exact_uniform_fit():
 
 
 def test_radiative_reference_temperature_is_required_only_with_a_radiative_term():
-    from tropoi.run.airless.config import VPW99, strata_from_dicts, vpw99_strata
+    from airless_cases import mercury_vpw99
+    from tropoi.run.airless.config import strata_from_dicts
     with pytest.raises(ValueError, match="reference temperature"):
         Stratum(0.5, 1500.0, 1e-3, (700.0,), radiative_coefficient=1.0)
     with pytest.raises(ValueError, match="reference temperature"):
@@ -444,8 +445,8 @@ def test_radiative_reference_temperature_is_required_only_with_a_radiative_term(
         Stratum(0.5, 1500.0, 1e-3, (700.0,), radiative_coefficient=1.0,
                 radiative_reference_temperature=0.0)
     # a saved radiative stratum without T_r is rejected, never filled in
-    d = vpw99_strata("TWO", 1.0)[0].to_dict()
-    assert d["radiative_reference_temperature"] == VPW99["T_r"] == 350.0
+    d = dict(mercury_vpw99().strata[0])
+    assert d["radiative_reference_temperature"] == 350.0
     del d["radiative_reference_temperature"]
     with pytest.raises(ValueError, match="reference temperature"):
         strata_from_dicts([d])

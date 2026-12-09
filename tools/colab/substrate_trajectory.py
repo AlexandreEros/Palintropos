@@ -7,8 +7,8 @@ Prints one SHA-256 over the bytes of every state of the trajectory (each
 array of each step, in order). Run it from two checkouts with the same
 interpreter and compare the hashes:
 
-    PYTHONPATH=src python tools/colab/substrate_trajectory.py numpy 300
-    PYTHONPATH=src python tools/colab/substrate_trajectory.py cupy 300
+    PYTHONPATH=src:. python tools/colab/substrate_trajectory.py numpy 300
+    PYTHONPATH=src:. python tools/colab/substrate_trajectory.py cupy 300
 
 The CPU run needs the native CPU substrate library of that checkout
 (``python setup.py build_ext --inplace``).
@@ -22,7 +22,7 @@ import numpy as np
 def main(backend: str, nsteps: int) -> str:
     xp = np if backend == "numpy" else __import__("cupy")
     from tropoi.physics.substrate import SubstrateState
-    from tropoi.run.airless.config import mercury_vpw99
+    from tools.planet_one.configs import mercury_vpw99
     from tropoi.run.airless.experiment import build_substrate
     from tropoi.temporal.substrate import BackwardEulerSubstrate
     sub = build_substrate(mercury_vpw99(columns={"kind": "latlon", "nlat": 12, "nlon": 24}))

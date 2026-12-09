@@ -18,7 +18,7 @@ fits, validation and loading stay in Python. See
 | `thermodynamics.py` | `c_p(T)` of a composition (rigid rotor / harmonic oscillator; explicit ortho/para H2) from `data/thermodynamics.toml` |
 | `rayleigh.py` | Rayleigh cross sections from sourced optical records (`data/rayleigh.toml`) |
 | `column.py` | `AtmosphericColumn`: a 1-D hydrostatic (z, ln p, T) column for optics |
-| `star.py` | `Star` (intrinsic: mass, radius, luminosity, T_eff; blackbody consistency) and `ApparentStar` (viewing geometry); catalogue from `data/stars.toml` |
+| `star.py` | `Star` (intrinsic: mass, radius, luminosity, T_eff; blackbody consistency) and `ApparentStar` (viewing geometry); catalogue from the star definitions in `tropoi/inputs/stars/` |
 | `orbit.py` | `KeplerOrbit`: six elements, SI, explicit frame/epoch conventions, propagation with an explicit gravitational parameter |
 | `rotation.py` | `Rotation`: non-negative sidereal angular speed about body north, axis orientation relative to the orbit plane (obliquity 0–180°, equinox node), prime-meridian phase; `R_BO(t)` |
 | `planets.py` | Bulk presets with their star/orbit/rotation and stretched vertical grids (idealized configurations, not validated planets) |

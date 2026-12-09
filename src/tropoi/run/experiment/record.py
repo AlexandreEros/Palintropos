@@ -79,10 +79,15 @@ def _check(run_dir: pathlib.Path, fingerprint: str) -> None:
 
 
 def standalone_document(resolved) -> dict:
-    """The merged document, overrides applied, as a document of its own:
-    no ``extends``, and the run's name as its ``id``. Resolving it by path
-    gives the same name and execution fingerprint."""
-    content = {k: v for k, v in resolved.document.content.items() if k != "extends"}
+    """The merged document, overrides applied and component definitions
+    expanded, as a document of its own: no ``extends``, no
+    ``<section>.definition`` (the definitions' files are named, with their
+    SHA-256, in the record's ``sources``), and the run's name as its ``id``.
+    Resolving it by path gives the same name and execution fingerprint,
+    with or without the definitions it was built from."""
+    content = {k: ({kk: vv for kk, vv in v.items() if kk != "definition"}
+                   if isinstance(v, dict) else v)
+               for k, v in resolved.document.content.items() if k != "extends"}
     content["id"] = resolved.experiment_id
     return content
 

@@ -17,14 +17,14 @@ from tropoi.temporal.substrate import BackwardEulerSubstrate
 from tropoi.physics.insolation import insolation_from_spec
 from tropoi.physics.surface import SlabSurface
 from tropoi.physics.substrate import ConductiveSubstrate
-from tropoi.run.airless.config import mercury_vpw99
+from airless_cases import mercury_vpw99
 from tropoi.run.airless.experiment import build_substrate
 
 COLS = ([0.0, 0.0, 0.0, 0.0, 45.0, 85.0], [0.0, 90.0, 180.0, 270.0, 0.0, 0.0])
 
 
 def _mercury_cycle(xp, steps=4320, cycles=1):
-    cfg = mercury_vpw99(model="TWO", geothermal_flux=0.02,
+    cfg = mercury_vpw99(geothermal_flux=0.02,
                         columns={"kind": "points", "lat_deg": COLS[0], "lon_deg": COLS[1]})
     sub = build_substrate(cfg)
     ins = insolation_from_spec(cfg.illumination)
@@ -53,7 +53,7 @@ def test_mercury_columns_one_cycle_parity():
 
 def test_energy_closure_on_the_gpu():
     rng = np.random.default_rng(5)
-    cfg = mercury_vpw99(model="TWO")
+    cfg = mercury_vpw99()
     sub = build_substrate(cfg)
     st = sub.initial_state(3, xp=cp)
     E0 = sub.energy(st).copy()

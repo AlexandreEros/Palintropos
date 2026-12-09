@@ -19,7 +19,7 @@ mass or distance is ever invented for it).
 Nominal values: IAU 2015 Resolution B3 (solar T_eff, radius, luminosity,
 total solar irradiance) and the IAU 2012 Resolution B2 astronomical unit.
 ``STARS`` lists real stars from the packaged catalogue
-(``tropoi/physics/data/stars.toml``), each with the source of its numbers.
+(``tropoi/inputs/stars/``), each with the source of its numbers.
 """
 from __future__ import annotations
 
@@ -31,7 +31,6 @@ import numpy as np
 from tropoi.physics.constants import (AU_M, C, G, H, K_B, L_SUN_W,
                                       NOMINAL_SOLAR_SOURCE, R_SUN_M,
                                       SIGMA_SB, SOLAR_CONSTANT, T_SUN_K)
-from tropoi.physics.species import load_dataset
 
 __all__ = ["AU_KM", "ApparentStar", "BLACKBODY_TOLERANCE", "L_SUN_W",
            "R_SUN_KM", "SIGMA_SB", "SOLAR_CONSTANT", "STARS", "Star",
@@ -129,8 +128,8 @@ class Star:
 
     @classmethod
     def sun(cls) -> "Star":
-        """The IAU nominal Sun (T_eff and radius nominal; luminosity derived
-        from them, 0.013 % below the separately nominal 3.828e26 W)."""
+        """The IAU 2015 B3 nominal Sun: T_eff, radius and luminosity all
+        nominal (they agree with L = 4 pi R^2 sigma T^4 to 1.3e-4)."""
         return STARS["sun"]
 
     # -- intrinsic properties ---------------------------------------------------
@@ -327,18 +326,36 @@ class ApparentStar:
                                 else float(self.distance_au))}
 
 
+#: Keys a star definition may hold (``tropoi/inputs/stars/*.toml``).
+STAR_KEYS = ("schema", "name", "kind", "temperature_k", "radius_rsun", "luminosity_lsun",
+             "mass_kg", "gm_m3_s2", "spectral_model", "source")
+
+
+def star_from_definition(key: str, rec: dict) -> Star:
+    """A :class:`Star` from a star definition (two or three of T_eff,
+    radius and luminosity; three must agree, see :meth:`Star.blackbody`)."""
+    unknown = sorted(set(rec) - set(STAR_KEYS))
+    if unknown:
+        raise ValueError(f"star {key!r}: unknown keys {unknown}")
+    if rec.get("spectral_model", "blackbody") != "blackbody":
+        raise ValueError(f"star {key!r}: only the blackbody spectral model is packaged")
+    return Star.blackbody(
+        rec["name"], temperature_k=rec.get("temperature_k"),
+        radius_rsun=rec.get("radius_rsun"), luminosity_lsun=rec.get("luminosity_lsun"),
+        mass_kg=rec.get("mass_kg"), gm_m3_s2=rec.get("gm_m3_s2"),
+        kind=rec.get("kind", ""), key=key, source=rec["source"])
+
+
 def _load_catalogue() -> dict[str, Star]:
-    doc = load_dataset("stars.toml")
-    out: dict[str, Star] = {}
-    for key, rec in doc["stars"].items():
-        out[key] = Star.blackbody(
-            rec["name"], temperature_k=rec.get("temperature_k"),
-            radius_rsun=rec.get("radius_rsun"),
-            luminosity_lsun=rec.get("luminosity_lsun"),
-            mass_kg=rec.get("mass_kg"), gm_m3_s2=rec.get("gm_m3_s2"),
-            kind=rec.get("kind", ""), key=key, source=rec["source"])
-    return out
+    import tomllib
+    from importlib import resources
+    directory = resources.files("tropoi.inputs").joinpath("stars")
+    stars = [star_from_definition(f.name[:-5], tomllib.loads(f.read_text("utf-8")))
+             for f in directory.iterdir() if f.name.endswith(".toml")]
+    return {s.key: s for s in sorted(stars, key=lambda s: s.temperature_k)}
 
 
-#: Real stars as blackbodies, from the packaged catalogue, coolest first.
+#: The built-in stars (``tropoi/inputs/stars``) as blackbodies, coolest
+#: first. Experiments find stars, built-in or the user's, through
+#: :mod:`tropoi.inputs`.
 STARS: dict[str, Star] = _load_catalogue()

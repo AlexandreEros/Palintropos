@@ -23,6 +23,7 @@ Resolution is CPU-only. :meth:`Resolved.execute` imports the solver.
 """
 from __future__ import annotations
 
+import copy
 import hashlib
 import json
 import math
@@ -654,11 +655,35 @@ def _radiative(document: Document, r: Reader) -> Resolved:
 
 # -- Airless -----------------------------------------------------------------------------
 
+_VOLUMETRIC_KEYS = ("volumetric_heat_capacity_j_m3_k", "thermal_inertia_si",
+                   "conductivity_w_m_k")
+
+
 def _stratum(d: dict) -> dict:
     """A ``[[surface.strata]]`` entry in ``Stratum.to_dict`` form. TOML has
     no null, so an open heat-capacity validity bound is written
-    ``heat_capacity_range = {min = ...}``."""
+    ``heat_capacity_range = {min = ...}``.
+
+    A homogeneous constant-property layer may instead be stated by its
+    volumetric heat capacity C (J m^-3 K^-1) and one of its thermal inertia
+    I (J m^-2 K^-1 s^-1/2) or conductivity k: for a homogeneous conductor
+    I^2 = k C, so k = I^2 / C is derived, never stated twice."""
     d = dict(d)
+    if "volumetric_heat_capacity_j_m3_k" in d:
+        from tropoi.physics.materials import Stratum
+        unknown = set(d) - set(_VOLUMETRIC_KEYS) - {"name", "bottom", "source"}
+        if unknown:
+            raise DocumentError(f"a stratum stated by its volumetric heat capacity takes "
+                                f"thermal_inertia_si or conductivity_w_m_k, not {sorted(unknown)}")
+        c = _number(d["volumetric_heat_capacity_j_m3_k"])
+        given = [k for k in ("thermal_inertia_si", "conductivity_w_m_k") if k in d]
+        if len(given) != 1:
+            raise DocumentError("a stratum stated by its volumetric heat capacity needs exactly "
+                                "one of thermal_inertia_si and conductivity_w_m_k (I^2 = k C)")
+        k = (_number(d["conductivity_w_m_k"]) if given[0] == "conductivity_w_m_k"
+             else _number(d["thermal_inertia_si"]) ** 2 / c)
+        return Stratum.volumetric(_number(d["bottom"]), c, k, name=d.get("name", "constant"),
+                                  source=d.get("source", "")).to_dict()
     rng = d.get("heat_capacity_range")
     if isinstance(rng, dict):
         unknown = set(rng) - {"min", "max"}
@@ -668,12 +693,31 @@ def _stratum(d: dict) -> dict:
     return d
 
 
+def _strata(r: Reader) -> tuple:
+    """``surface.strata``; with ``surface.depth_m`` the last stratum extends
+    to that depth and does not state its own bottom."""
+    strata = [dict(s) for s in r.get("surface.strata", [])]
+    depth = r.get("surface.depth_m", convert=_number)
+    if depth is not None:
+        if not strata:
+            raise DocumentError("surface.depth_m needs surface.strata")
+        if "bottom" in strata[-1]:
+            raise DocumentError("surface.depth_m is where the last stratum ends: do not also "
+                                "state that stratum's bottom")
+        strata[-1]["bottom"] = depth
+    missing = [i for i, s in enumerate(strata) if "bottom" not in s]
+    if missing:
+        raise DocumentError(f"surface.strata[{missing[0]}] has no bottom (only the last stratum "
+                            "may leave it to surface.depth_m)")
+    return tuple(_stratum(s) for s in strata)
+
+
 def _airless(document: Document, r: Reader) -> Resolved:
     from tropoi.run.airless.config import AirlessConfig
     kw: dict = {"experiment_id": _identity(document, r)}
     r.put(kw, "planet.radius_m", "radius_m", _number)
     kw["illumination"] = _orbital_illumination(r)
-    kw["strata"] = tuple(_stratum(s) for s in r.get("surface.strata", []))
+    kw["strata"] = _strata(r)
     r.put(kw, "surface.albedo", "albedo", _number)
     r.put(kw, "surface.emissivity", "emissivity", _number)
     r.put(kw, "surface.geothermal_flux_w_m2", "geothermal_flux", _number)
@@ -690,7 +734,9 @@ def _airless(document: Document, r: Reader) -> Resolved:
                             "recurrence period of the geometry for a periodic run)")
     kw["cycle_s"] = orbits * kw["illumination"]["period"]
     r.put(kw, "integration.steps_per_cycle", "cycle_steps", _count)
-    kw["spinup_cycle_steps"] = r.get("integration.spinup_steps_per_cycle", convert=_count)
+    # false: no coarse spin-up (the cycles start at the production step)
+    kw["spinup_cycle_steps"] = r.get("integration.spinup_steps_per_cycle",
+                                     convert=lambda v: None if v is False else _count(v))
     kw["periodicity"] = dict(r.get("termination.periodicity", {}))
     output: dict = {}
     for name in ("surface_samples", "profile_samples", "every_step_profiles"):
@@ -758,18 +804,30 @@ _RESOLVERS = {"bve": lambda d, r: _flag_core("bve", d, r),
               "held_suarez": _held_suarez, "radiative": _radiative, "airless": _airless}
 
 
-def resolve_document(document: Document) -> Resolved:
-    """The model's resolved experiment for a merged document (CPU only)."""
+def resolve_document(document: Document, extra=()) -> Resolved:
+    """The model's resolved experiment for a merged document (CPU only).
+    Component references (``<section>.definition``) are expanded first, from
+    the definition roots ``extra`` and the usual search path."""
+    from tropoi.run.experiment.components import expand
     model = document.content.get("model")
     if model not in _RESOLVERS:
         raise DocumentError(f"unknown model {model!r} (known: {', '.join(MODELS)})")
-    reader = Reader(document.content, model)
+    document, offered = expand(document, extra)
+    reader = Reader(document.content, model, offered)
     try:
         resolved = _RESOLVERS[model](document, reader)
     except DocumentError:
         raise
     except ValueError as exc:   # the configuration classes' own validation
         raise DocumentError(f"{document.name}: {exc}") from None
+    unread = {p for p in reader.offered
+              if p not in reader.used and p.split(".", 1)[0] not in reader.used}
+    if unread:     # what a definition offered and this model did not use is not part of it
+        content = copy.deepcopy(document.content)
+        for path in unread:
+            section, key = path.split(".", 1)
+            content[section].pop(key, None)
+        document = Document(document.name, content, document.sources, document.overrides)
     resolved.document = document
     if resolved.output_base is not None:
         resolved.plan["run_directory"] = str(resolved.run_directory())

@@ -670,6 +670,11 @@ def _cmd_list_models(args: argparse.Namespace) -> int:
     return experiment_cli.list_models(args)
 
 
+def _cmd_list_collection(args: argparse.Namespace) -> int:
+    from tropoi.cli import experiment as experiment_cli
+    return experiment_cli.list_collection(args.collection, args)
+
+
 def _cmd_list_scenarios(args: argparse.Namespace) -> int:
     from tropoi.run.swe.config import SWE_SCENARIOS  # import-light
     from tropoi.run.pe.config import PE_SCENARIOS  # import-light
@@ -771,8 +776,22 @@ def _names_experiment(target: str, args) -> bool:
         return True     # the experiment inspector reports the catalogue error
 
 
+_DEFINITION_KINDS = ("planet", "star", "surface", "system", "experiment")
+
+
 def _cmd_inspect(args: argparse.Namespace) -> int:
     import json
+
+    words = list(args.run_path)
+    if len(words) == 2 and words[0] in _DEFINITION_KINDS:
+        from tropoi.cli import experiment as experiment_cli
+        if words[0] == "experiment":
+            return experiment_cli.inspect_experiment(words[1], args)
+        return experiment_cli.inspect_component(words[0], words[1], args)
+    if len(words) != 1:
+        return _error("inspect takes one TARGET, or KIND NAME with KIND one of "
+                      + ", ".join(_DEFINITION_KINDS))
+    args.run_path = words[0]
 
     if getattr(args, "viewer_manifest", False):
         from tropoi.representation.archive.viewer_manifest import viewer_manifest
@@ -1406,6 +1425,18 @@ def build_parser() -> argparse.ArgumentParser:
     scenarios_parser = topics.add_parser(
         "scenarios", help="Initial-condition scenarios for 'tropoi run bve --scenario'.")
     scenarios_parser.set_defaults(_handler=_cmd_list_scenarios)
+    for collection, help_text in (
+            ("planets", "Planets and moons: figure, gravity, rotation and pole."),
+            ("stars", "Stars: radiation sources and gravitational primaries."),
+            ("surfaces", "Surface substrates: strata, albedo, emissivity."),
+            ("systems", "Orbital initial conditions of bodies at an epoch.")):
+        collection_parser = topics.add_parser(collection, help=help_text)
+        collection_parser.add_argument("--long", action="store_true",
+                                       help="Full descriptions.")
+        collection_parser.add_argument(
+            "--definitions", action="append", default=[], metavar="DIR",
+            help="Also a definition root DIR (as 'tropoi run --definitions').")
+        collection_parser.set_defaults(_handler=_cmd_list_collection, collection=collection)
 
     view_parser = commands.add_parser("view", help="Explore local simulation capsules in a browser.")
     view_parser.add_argument("capsules", nargs="+", metavar="CAPSULE", help="Allowed capsule directories")
@@ -1423,9 +1454,10 @@ def build_parser() -> argparse.ArgumentParser:
                     "overrides), or a summary of a finished run from its "
                     "manifest.json / config.json. Never initializes CUDA.")
     inspect_parser.add_argument(
-        "run_path", metavar="TARGET",
-        help="An experiment name or document; or a run directory, an experiment "
-             "output directory, or a base directory containing latest_run.txt "
+        "run_path", metavar="TARGET", nargs="+",
+        help="An experiment name or document; KIND NAME for a definition (planet, star, "
+             "surface, system or experiment, e.g. 'planet mars'); or a run directory, an "
+             "experiment output directory, or a base directory containing latest_run.txt "
              "(e.g. 'runs').")
     from tropoi.cli.experiment import add_source_arguments
     add_source_arguments(inspect_parser)

@@ -52,7 +52,7 @@ WARM_LOAD = """
 import json, time
 t0 = time.perf_counter()
 import cupy as cp
-from tropoi.run.airless.config import mercury_vpw99
+from tools.planet_one.configs import mercury_vpw99
 from tropoi.run.airless.experiment import build_substrate
 from tropoi.temporal import substrate_native
 from tropoi.temporal.substrate import BackwardEulerSubstrate
@@ -106,7 +106,7 @@ def main(argv=None) -> int:
     import cupy as cp
     from tropoi.physics.insolation import insolation_from_spec
     from tropoi.physics.substrate import SubstrateState
-    from tropoi.run.airless.config import mercury_vpw99
+    from tools.planet_one.configs import mercury_vpw99
     from tropoi.run.airless.experiment import build_columns, build_substrate, run_block
     from tropoi.temporal import substrate_native
     from tropoi.temporal.substrate import BackwardEulerSubstrate

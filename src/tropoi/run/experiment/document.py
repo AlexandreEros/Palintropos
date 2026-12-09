@@ -205,10 +205,16 @@ class Reader:
     """Reads a document's keys and remembers which were read, so that
     :meth:`finish` can refuse every key no model consumed."""
 
-    def __init__(self, content: dict, model: str):
+    def __init__(self, content: dict, model: str, offered: Optional[set] = None):
         self.content = content
         self.model = model
         self.used: set = set()
+        #: paths a component definition supplied without the document stating
+        #: them: a model may leave them unread (run.experiment.components)
+        self.offered: set = set(offered or ())
+        for section, table in content.items():
+            if isinstance(table, dict) and "definition" in table:
+                self.used.add(f"{section}.definition")
 
     def _lookup(self, path: str):
         node: Any = self.content
@@ -257,7 +263,7 @@ class Reader:
         def walk(node, prefix):
             for key, value in node.items():
                 path = f"{prefix}{key}"
-                if path in self.used:
+                if path in self.used or path in self.offered:
                     continue
                 if isinstance(value, dict) and value:
                     walk(value, path + ".")

@@ -26,7 +26,8 @@ examples:
   tropoi run mercury-vpw99 --set time.duration="10 d" --show-config
 
 A document can start from another one:  extends = "earth-gray-dry"
-User definitions are found in --definitions DIR and in $TROPOI_EXPERIMENT_PATH.
+User definitions live in the experiments/ (planets/, stars/, ...) subdirectory of
+a definition root: --definitions DIR, $TROPOI_PATH, or the user data directory.
 """
 
 
@@ -38,8 +39,9 @@ def add_source_arguments(parser: argparse.ArgumentParser) -> None:
              "applied after the document and its 'extends' chain.")
     parser.add_argument(
         "--definitions", action="append", default=[], metavar="DIR",
-        help="A directory of experiment documents searched before the built-in ones "
-             "(also: $TROPOI_EXPERIMENT_PATH). A name defined twice is an error.")
+        help="A definition root (holding experiments/, planets/, stars/, surfaces/, "
+             "systems/) searched before $TROPOI_PATH, the user data directory and the "
+             "built-in definitions. A name defined twice is an error.")
 
 
 def add_run_arguments(parser: argparse.ArgumentParser) -> None:
@@ -198,4 +200,65 @@ def inspect_experiment(target: str, args) -> int:
         print(f"plan.{key}: {value}")
     print("configuration:")
     print(json.dumps(resolved.config_dict(), indent=2, sort_keys=True, default=str))
+    return 0
+
+
+def list_collection(collection: str, args) -> int:
+    """``tropoi list planets|stars|surfaces|systems``: the definitions the
+    experiment resolver finds, built-in and the user's."""
+    from tropoi import inputs
+    try:
+        known = inputs.entries(collection, getattr(args, "definitions", []) or [])
+    except inputs.InputError as exc:
+        print(f"error: {exc}", file=sys.stderr)
+        return 2
+    width = max((len(n) for n in known), default=0)
+    status = 0
+    for name in sorted(known):
+        entry = known[name]
+        origin = "" if entry.builtin else f"  [{entry.path}]"
+        try:
+            content, _ = inputs.read(entry.path)
+        except inputs.InputError as exc:
+            print(f"{name:<{width}}  INVALID: {exc}{origin}")
+            status = 1
+            continue
+        text = content.get("name", "")
+        description = content.get("description", "")
+        if description and not getattr(args, "long", False) and len(description) > 80:
+            description = description[:77].rstrip() + "..."
+        print(f"{name:<{width}}  {text}" + (f": {description}" if description else "") + origin)
+    return status
+
+
+def inspect_component(kind: str, name: str, args) -> int:
+    """``tropoi inspect planet|star|surface|system NAME``: the definition,
+    where it comes from, and the quantities it implies. Never CUDA."""
+    from tropoi import inputs
+    from tropoi.run.experiment.components import derived
+    from tropoi.run.experiment.document import DocumentError
+    collection = {v: k for k, v in inputs.COLLECTIONS.items()}[kind]
+    extra = getattr(args, "definitions", []) or []
+    try:
+        content, source = inputs.load(collection, name, extra)
+        implied = derived(collection, source["name"] if not inputs.is_path(name) else name,
+                          extra)
+    except (inputs.InputError, DocumentError, KeyError, ValueError) as exc:
+        print(f"error: {exc}", file=sys.stderr)
+        return 2
+    record = {"kind": kind, "name": source["name"], "source": source, "definition": content,
+              "derived": implied}
+    if getattr(args, "json", False):
+        print(json.dumps(record, indent=2, sort_keys=True, default=str))
+        return 0
+    origin = "built-in" if source["builtin"] else "user"
+    print(f"{kind}: {source['name']} ({content.get('name', '')})")
+    print(f"source: {source['path']} ({origin}, sha256 {source['sha256'][:12]})")
+    if content.get("description"):
+        print(f"description: {content['description']}")
+    print("definition:")
+    print(json.dumps({k: v for k, v in content.items() if k not in ("description",)},
+                     indent=2, default=str))
+    print("derived:")
+    print(json.dumps(implied, indent=2, default=str))
     return 0

@@ -10,7 +10,7 @@ import math
 import numpy as np
 import pytest
 
-from tropoi.run.airless.config import mercury_vpw99
+from airless_cases import mercury_vpw99
 from tropoi.run.airless.experiment import AirlessRun, build_columns, load_tier2
 
 EPS = np.finfo(float).eps

@@ -1,0 +1,25 @@
+schema = "palintropos.planet/1"
+name = "the Moon"
+primary = "earth"
+naif_id = 301
+
+[figure]
+mean_radius_km = 1737.4
+radii_km = [1737.4, 1737.4, 1737.4]
+source = "mean radius (volume-equivalent sphere): JPL SSD physical parameters (satellites), from Archinal et al. 2018; triaxial radii: NAIF pck00011.tpc BODY301_RADII"
+
+[gravity]
+gm_km3_s2 = 4902.80011845755
+source = "NAIF gm_de440.tpc, BODY301_GM (DE440; the body alone, not its system)"
+
+[rotation]
+frame = "ICRF"
+epoch = "J2000 TDB"
+pole_ra_deg = 266.857733445
+pole_dec_deg = 65.641102748
+prime_meridian_deg = 41.195263981
+prime_meridian_rate_deg_per_day = 13.17635815
+source = "NAIF pck00011.tpc, BODY301_POLE_RA/DEC and BODY301_PM: the IAU WGCCRE 2009 report (Archinal et al. 2011), which pck00011 keeps for this body because the 2015 report no longer gives it. Epoch J2000 TDB (JD 2451545.0), frame ICRF; the rate is per day of 86 400 s TDB, as in the source. Not represented: the secular drift of the pole (deg per century); the time variation of the periodic nutation/precession terms (they are evaluated at the epoch and included in the values above); the quadratic prime-meridian term."
+
+[defaults]
+system = "j2000"

@@ -1,0 +1,18 @@
+schema = "palintropos.surface/1"
+name = "lunar regolith (Hayne et al. 2017)"
+description = "The Hayne et al. (2017) lunar regolith: density and contact conductivity rise exponentially with depth (H = 6 cm). No albedo is given here: Hayne et al. use an incidence-dependent lunar albedo, which this surface model does not represent, so an experiment states its own. The c_p polynomial is stated valid from <90 K to >400 K."
+emissivity = 0.95
+depth_m = 2.0
+
+[[strata]]
+name = "lunar regolith (Hayne et al. 2017)"
+density = {profile = "exponential", surface = 1100.0, deep = 1800.0, scale = 0.06}
+contact_conductivity = {profile = "exponential", surface = 0.00074, deep = 0.0034, scale = 0.06}
+radiative_coefficient = 2.7
+radiative_reference_temperature = 350.0
+heat_capacity = {law = "polynomial", coefficients = [-3.6125, 2.7431, 0.0023616, -1.234e-05, 8.9093e-09], center = 0.0, scale = 1.0, factor = 1.0}
+heat_capacity_range = {min = 90.0, max = 400.0}
+source = "Hayne et al. 2017 Table A1 (arXiv:1711.00977, Appendix A)"
+
+[provenance]
+emissivity = "0.95, Hayne et al. 2017 Table A1 (lunar regolith)"

@@ -1,0 +1,7 @@
+schema = "palintropos.star/1"
+name = "Procyon A"
+kind = "F5 IV–V subgiant"
+radius_rsun = 2.043
+luminosity_lsun = 7.049
+source = "Wikipedia infobox, fetched 2026-11-07, citing Soubiran et al. (2024), A&A 682, A145: R 2.043 ± 0.009 R_sun, L 7.049 ± 0.064 L_sun; T_eff from L = 4πR²σT⁴"
+spectral_model = "blackbody"

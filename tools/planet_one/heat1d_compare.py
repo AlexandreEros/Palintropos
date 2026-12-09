@@ -55,7 +55,11 @@ import numpy as np
 
 from tropoi.physics.insolation import insolation_from_spec
 from tropoi.physics.materials import ledlow_1992
-from tropoi.run.airless.config import VPW99, mercury_vpw99
+if __package__:
+    from .configs import mercury_vpw99
+else:
+    from configs import mercury_vpw99
+from tropoi.inputs import load as load_definition
 from tropoi.run.airless.experiment import AirlessRun, load_tier2
 
 # (our top thickness, stretch), steps per cycle, heat1d (m, n): m nodes per skin
@@ -75,9 +79,14 @@ def heat1d_profile(model, depth, mn, emissivity):
     from heat1d.layers import DepthLayer
 
     m, n = mn
-    t, b = VPW99["top"], VPW99["bottom"]
+    vpw99 = load_definition("surfaces", "vpw99")[0]
+    top, bottom = vpw99["strata"]
+    t = {"bottom": top["bottom"], "rho": top["density"], "kc": top["contact_conductivity"],
+         "chi": top["radiative_coefficient"]}
+    b = {"rho": bottom["density"], "kc": bottom["contact_conductivity"],
+         "chi": bottom["radiative_coefficient"]}
     planet = types.SimpleNamespace(
-        name="Mercury (VPW99 layers)", emissivity=emissivity, albedo=VPW99["albedo"],
+        name="Mercury (VPW99 layers)", emissivity=emissivity, albedo=vpw99["albedo"],
         ks=t["kc"], kd=b["kc"], rhos=t["rho"], rhod=b["rho"], H=0.0, cp0=600.0,
         cpCoeff=[0.0], day=175.94 * 86400.0, S=9083.0, Qb=0.0, cp_fixed=None)
     cfg = Configurator(solver="implicit", m=m, n=n, b=40, DTSURF=1e-9,

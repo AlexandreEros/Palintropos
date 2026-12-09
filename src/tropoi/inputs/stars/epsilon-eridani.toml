@@ -1,0 +1,7 @@
+schema = "palintropos.star/1"
+name = "ε Eridani"
+kind = "K2 V dwarf"
+radius_rsun = 0.742
+luminosity_lsun = 0.326
+source = "Wikipedia infobox, fetched 2026-11-07, citing Soubiran et al. (2024), A&A 682, A145: R 0.742 ± 0.004 R_sun, L 0.326 ± 0.007 L_sun; T_eff from L = 4πR²σT⁴"
+spectral_model = "blackbody"

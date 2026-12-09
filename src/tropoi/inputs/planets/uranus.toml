@@ -1,0 +1,25 @@
+schema = "palintropos.planet/1"
+name = "Uranus"
+primary = "sun"
+naif_id = 799
+
+[figure]
+mean_radius_km = 25362.0
+radii_km = [25559.0, 25559.0, 24973.0]
+source = "mean radius (volume-equivalent sphere): JPL SSD physical parameters (planets), from Archinal et al. 2018; triaxial radii: NAIF pck00011.tpc BODY799_RADII"
+
+[gravity]
+gm_km3_s2 = 5793951.256527211
+source = "NAIF gm_de440.tpc, BODY799_GM (DE440; the body alone, not its system)"
+
+[rotation]
+frame = "ICRF"
+epoch = "J2000 TDB"
+pole_ra_deg = 257.311
+pole_dec_deg = -15.175
+prime_meridian_deg = 203.81
+prime_meridian_rate_deg_per_day = -501.1600928
+source = "NAIF pck00011.tpc, BODY799_POLE_RA/DEC and BODY799_PM: the IAU WGCCRE 2015 report (Archinal et al. 2018, CMDA 130:22). Epoch J2000 TDB (JD 2451545.0), frame ICRF; the rate is per day of 86 400 s TDB, as in the source."
+
+[defaults]
+system = "j2000"

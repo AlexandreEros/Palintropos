@@ -175,10 +175,8 @@ reason = "drops the compiled RawKernel so a test can force recompilation; no wor
 
 [[entry_path]]
 name = "airless-mercury"
-title = "Airless-body thermal experiment: presets and tier-2 output reader (Planet One)"
+title = "Airless-body thermal experiment: tier-2 output reader (Planet One); experiments come from definitions (experiment-from-python)"
 roots = [
-  "tropoi.run.airless.config.mercury_vpw99",
-  "tropoi.run.airless.config.mercury_hayne_analogue",
   "tropoi.run.airless.experiment.load_tier2",
 ]
 doc = "docs/architecture/subsystems/airless.md"
@@ -186,3 +184,7 @@ doc = "docs/architecture/subsystems/airless.md"
 [[excluded]]
 function = "tropoi.physics.radiation._reference.reference_fluxes"
 reason = "the Python radiative transfer kept as the migration reference of the native implementation (radiation stage R2); called only by its gate tests and tools, removed in stage R3"
+
+[[excluded]]
+function = "tropoi.physics.materials.ledlow_1992"
+reason = "the Ledlow et al. (1992) c_p law in code, verified by its tests; the VPW99 surface definitions state the same law as data (tests/test_inputs.py checks they agree) and the Planet One heat1d comparison injects it"

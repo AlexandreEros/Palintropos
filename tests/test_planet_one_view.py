@@ -9,7 +9,7 @@ import pytest
 
 from tools.browser_cdp import OfflinePage, find_browser
 from tools.planet_one.build_view import build
-from tropoi.run.airless.config import mercury_vpw99
+from airless_cases import mercury_vpw99
 from tropoi.run.airless.experiment import build_columns, build_substrate
 
 

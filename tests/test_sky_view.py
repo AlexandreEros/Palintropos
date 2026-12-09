@@ -616,8 +616,8 @@ def test_star_of_radius_and_distance():
 
 def test_star_catalogue_is_sourced_and_self_consistent():
     from tropoi.physics.star import STARS, Star
-    assert list(STARS) == ["proxima_centauri", "epsilon_eridani", "sun",
-                           "procyon_a", "sirius_a"]
+    assert list(STARS) == ["proxima-centauri", "epsilon-eridani", "sun",
+                           "procyon-a", "sirius-a"]
     temps = [b.temperature_k for b in STARS.values()]
     assert temps == sorted(temps)                    # coolest first
     for b in STARS.values():
@@ -625,17 +625,17 @@ def test_star_catalogue_is_sourced_and_self_consistent():
         assert b.at(1.0).label.startswith(b.name)
     # where the radius and luminosity come from one paper, T follows from
     # them, and lands near the temperature that paper's neighbours quote
-    for key, r, lum in (("epsilon_eridani", 0.742, 0.326),
-                        ("procyon_a", 2.043, 7.049),
-                        ("sirius_a", 1.7144, 24.74)):
+    for key, r, lum in (("epsilon-eridani", 0.742, 0.326),
+                        ("procyon-a", 2.043, 7.049),
+                        ("sirius-a", 1.7144, 24.74)):
         b = STARS[key]
         assert b.at(1.0).luminosity_lsun == pytest.approx(lum, rel=1e-12)
         assert b.radius_rsun == r
-    assert STARS["procyon_a"].temperature_k == pytest.approx(6582.0, abs=10)
-    assert STARS["sirius_a"].temperature_k == pytest.approx(9845.0, abs=30)
-    assert STARS["epsilon_eridani"].temperature_k == pytest.approx(5085.0,
+    assert STARS["procyon-a"].temperature_k == pytest.approx(6582.0, abs=10)
+    assert STARS["sirius-a"].temperature_k == pytest.approx(9845.0, abs=30)
+    assert STARS["epsilon-eridani"].temperature_k == pytest.approx(5085.0,
                                                                    abs=30)
-    assert "preprint" in STARS["proxima_centauri"].source
+    assert "preprint" in STARS["proxima-centauri"].source
     assert isinstance(STARS["sun"], Star)
 
 

@@ -9,8 +9,8 @@ From Python, the same resolution the command line uses::
 
 See README.md in this directory for the document format. CPU only.
 """
-from tropoi.run.experiment.catalog import (PATH_VARIABLE, definitions, find, load,
-                                           resolve)
+from tropoi.inputs import PATH_VARIABLE
+from tropoi.run.experiment.catalog import definitions, find, load, resolve
 from tropoi.run.experiment.document import Document, DocumentError
 from tropoi.run.experiment.models import MODELS, Resolved, RunControl
 

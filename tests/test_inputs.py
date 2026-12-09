@@ -1,0 +1,192 @@
+"""Reusable input definitions (tropoi/inputs): discovery, derived quantities,
+use in experiments, and user definitions. CPU only."""
+from __future__ import annotations
+
+import json
+import subprocess
+import sys
+import pathlib
+
+import pytest
+
+from tropoi import inputs
+from tropoi.physics.planets import PLANETS
+from tropoi.run.experiment import configure, resolve
+from tropoi.run.experiment.components import derived
+from tropoi.run.experiment.document import DocumentError
+
+ROOT = pathlib.Path(__file__).resolve().parents[1]
+
+
+@pytest.mark.parametrize("collection", ["planets", "stars", "surfaces", "systems"])
+def test_every_builtin_definition_reads_and_derives(collection):
+    known = inputs.entries(collection)
+    assert known and all(e.builtin for e in known.values())
+    for name in known:
+        derived(collection, name)
+
+
+def test_the_j2000_catalogue_covers_the_planets_and_eight_largest_moons():
+    content, _ = inputs.load("systems", "j2000")
+    bodies = content["bodies"]
+    planets = {"mercury", "venus", "earth", "mars", "jupiter", "saturn", "uranus", "neptune"}
+    moons = {"moon", "io", "europa", "ganymede", "callisto", "titan", "titania", "triton"}
+    assert set(bodies) == planets | moons
+    assert all(bodies[p]["primary"] == "sun" for p in planets)
+    assert content["epoch"]["julian_date_tdb"] == 2451545.0
+    for name in planets | moons:           # every catalogued body has a planet definition
+        assert name in inputs.entries("planets")
+
+
+@pytest.mark.parametrize("body", ["earth", "mars", "jupiter", "saturn", "venus"])
+def test_obliquity_from_the_iau_pole_and_j2000_orbit_matches_the_fact_sheets(body):
+    """The ICRF pole and the J2000 ecliptic orbit give the obliquity that
+    physics/planets.py states (rounded fact-sheet values)."""
+    orbit = derived("planets", body)["orbit"]
+    assert orbit["obliquity_deg"] == pytest.approx(PLANETS[body].rotation.obliquity_deg,
+                                                   abs=0.015)
+
+
+@pytest.mark.parametrize("body,ls", [("earth", 282.9), ("mars", 251.0)])
+def test_solar_longitude_of_perihelion(body, ls):
+    assert derived("planets", body)["orbit"]["perihelion_ls_deg"] == pytest.approx(ls, abs=0.05)
+
+
+def test_retrograde_rotators_have_obliquity_above_ninety_degrees():
+    venus = derived("planets", "venus")
+    assert venus["retrograde"] and venus["orbit"]["obliquity_deg"] > 90.0
+    assert derived("planets", "uranus")["orbit"]["obliquity_deg"] > 90.0
+
+
+def test_derived_orbit_period_and_irradiance():
+    mars = derived("planets", "mars")["orbit"]
+    assert mars["period_h"] / 24.0 == pytest.approx(686.98, abs=0.05)
+    assert mars["irradiance_at_semimajor_axis_w_m2"] == pytest.approx(586.2, abs=0.2)
+    earth = derived("planets", "earth")
+    assert earth["sidereal_rotation_period_h"] == pytest.approx(23.9345, abs=1e-4)
+
+
+def test_thai_sand_derives_its_conductivity():
+    assert derived("surfaces", "thai-sand")["strata"][0]["conductivity_w_m_k"] == 2.0
+    cfg = configure("mercury-vpw99", 'surface.definition="thai-sand"')
+    (stratum,) = cfg.strata
+    assert stratum["contact_conductivity"] == 2.0
+    assert stratum["density"] == 1.0
+    assert stratum["heat_capacity"]["coefficients"] == [2.0e6]
+    assert stratum["bottom"] == 3.0
+    assert (cfg.albedo, cfg.emissivity, cfg.geothermal_flux) == (0.3, 1.0, 0.0)
+
+
+def test_a_stratum_states_thermal_inertia_or_conductivity_not_both(tmp_path):
+    (tmp_path / "surfaces").mkdir()
+    (tmp_path / "surfaces" / "over.toml").write_text(
+        'schema = "palintropos.surface/1"\nalbedo = 0.1\nemissivity = 1.0\n'
+        'geothermal_flux_w_m2 = 0.0\ndepth_m = 1.0\n'
+        '[[strata]]\nvolumetric_heat_capacity_j_m3_k = 1e6\nthermal_inertia_si = 1000.0\n'
+        'conductivity_w_m_k = 1.0\n')
+    with pytest.raises(DocumentError, match="exactly one"):
+        resolve("mercury-vpw99", ['surface.definition="over"'], extra=[tmp_path])
+
+
+def test_explicit_values_override_a_definition():
+    cfg = configure("mercury-vpw99", "surface.depth_m=4.0", "surface.albedo=0.2")
+    assert cfg.strata[-1]["bottom"] == 4.0 and cfg.albedo == 0.2
+    assert cfg.radius_m == 2440500.0            # the experiment's own radius, not the IAU mean
+    _, resolved = resolve("mercury-vpw99", ['planet.radius_m=2439400.0'])
+    assert resolved.config.radius_m == 2439400.0
+
+
+def test_a_definition_and_the_same_values_inline_are_one_execution(tmp_path):
+    """Naming a surface definition or writing its values into the document
+    is the same experiment (same execution fingerprint)."""
+    surface, _ = inputs.load("surfaces", "vpw99")
+    document, by_name = resolve("mercury-vpw99")
+    content = json.loads(json.dumps(document.content))
+    content["surface"] = {k: surface[k] for k in ("albedo", "emissivity",
+                                                  "geothermal_flux_w_m2", "depth_m", "strata")}
+    content["planet"].pop("definition")
+    content["planet"]["radius_m"] = by_name.config.radius_m
+    content["star"] = {"luminosity_w": 3.828e26, "gm_m3_s2": 1.3271244e20}
+    content["provenance"].update(surface["provenance"])
+    path = tmp_path / "inline.json"
+    path.write_text(json.dumps(content))
+    _, inline = resolve(str(path))
+    assert inline.execution_fingerprint() == by_name.execution_fingerprint()
+
+
+def test_a_value_the_document_states_must_be_used():
+    """Values a definition offers may go unused; the same value stated in
+    the document may not (the airless model has no use for gravity)."""
+    resolve("mercury-vpw99")                    # the mercury definition offers gravity
+    with pytest.raises(DocumentError, match="planet.gravity_m_s2"):
+        resolve("mercury-vpw99", ["planet.gravity_m_s2=3.7"])
+
+
+def test_unknown_definition_names_the_listing_command():
+    with pytest.raises(DocumentError, match="tropoi list surfaces"):
+        resolve("mercury-vpw99", ['surface.definition="basalt"'])
+
+
+def test_user_definitions_are_found_by_the_same_machinery(tmp_path, monkeypatch):
+    (tmp_path / "surfaces").mkdir()
+    (tmp_path / "surfaces" / "dense-sand.toml").write_text(
+        'schema = "palintropos.surface/1"\nname = "dense sand"\nalbedo = 0.25\n'
+        'emissivity = 0.9\ngeothermal_flux_w_m2 = 0.0\ndepth_m = 2.0\n'
+        '[[strata]]\nname = "sand"\nvolumetric_heat_capacity_j_m3_k = 2.5e6\n'
+        'conductivity_w_m_k = 1.5\n')
+    monkeypatch.setenv(inputs.PATH_VARIABLE, str(tmp_path))
+    assert not inputs.entries("surfaces")["dense-sand"].builtin
+    document, resolved = resolve("mercury-vpw99", ['surface.definition="dense-sand"'])
+    assert resolved.config.albedo == 0.25
+    assert resolved.config.strata[0]["contact_conductivity"] == 1.5
+    assert any(s.get("collection") == "surfaces" and not s["builtin"] for s in document.sources)
+
+
+def test_the_user_data_directory_is_a_definition_root(tmp_path, monkeypatch):
+    monkeypatch.setenv("XDG_DATA_HOME", str(tmp_path))
+    (tmp_path / "tropoi" / "stars").mkdir(parents=True)
+    (tmp_path / "tropoi" / "stars" / "red.toml").write_text(
+        'schema = "palintropos.star/1"\nname = "a red dwarf"\ntemperature_k = 3000.0\n'
+        'radius_rsun = 0.2\nsource = "test"\n')
+    assert "red" in inputs.entries("stars")
+
+
+def test_a_name_defined_in_two_roots_is_refused(tmp_path):
+    (tmp_path / "planets").mkdir()
+    (tmp_path / "planets" / "mars.toml").write_text('schema = "palintropos.planet/1"\n')
+    with pytest.raises(inputs.InputError, match="defined twice"):
+        inputs.entries("planets", [tmp_path])
+
+
+def _tropoi(*argv, env=None):
+    code = ("import sys\nfrom tropoi.cli.main import main\nrc = main(sys.argv[1:])\n"
+            "assert 'cupy' not in sys.modules, 'CuPy was imported'\nsys.exit(rc)\n")
+    return subprocess.run([sys.executable, "-c", code, *argv], capture_output=True, text=True,
+                          cwd=ROOT, env={"PYTHONPATH": str(ROOT / "src"), "PATH": "/usr/bin",
+                                         **(env or {})})
+
+
+@pytest.mark.parametrize("argv", [("list", "planets"), ("list", "stars"), ("list", "surfaces"),
+                                  ("list", "systems"), ("inspect", "planet", "mars"),
+                                  ("inspect", "star", "sun"), ("inspect", "surface", "vpw99"),
+                                  ("inspect", "system", "j2000"),
+                                  ("inspect", "experiment", "mercury-vpw99")])
+def test_discovery_and_inspection_never_import_cupy(argv, tmp_path):
+    r = _tropoi(*argv, env={"XDG_DATA_HOME": str(tmp_path)})
+    assert r.returncode == 0, r.stderr
+    assert r.stdout.strip()
+
+
+def test_inspect_reports_an_unknown_definition(tmp_path):
+    r = _tropoi("inspect", "planet", "vulcan", env={"XDG_DATA_HOME": str(tmp_path)})
+    assert r.returncode == 2 and "unknown planet 'vulcan'" in r.stderr
+
+
+@pytest.mark.parametrize("surface", ["vpw99", "vpw99-top", "vpw99-bot"])
+def test_vpw99_surfaces_state_the_ledlow_1992_law(surface):
+    """The law is written once as data; it must be the law the code verifies."""
+    from tropoi.physics.materials import heat_capacity_from_dict, ledlow_1992
+    content, _ = inputs.load("surfaces", surface)
+    for stratum in content["strata"]:
+        assert heat_capacity_from_dict(stratum["heat_capacity"]).to_dict() == \
+            ledlow_1992().to_dict()

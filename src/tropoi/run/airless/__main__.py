@@ -1,5 +1,9 @@
-"""``python -m tropoi.run.airless {show-config,run} (--preset NAME [...] | --config FILE)
-[--steps N | --duration SECONDS]``, also ``tropoi run airless [--show-config] ...``.
+"""``python -m tropoi.run.airless {show-config,run} --config FILE [--steps N | --duration
+SECONDS]``, also ``tropoi run airless [--show-config] ...``: replay a saved airless
+configuration (a run's config.json) exactly as saved.
+
+New airless experiments are built from definitions: ``tropoi run mercury-vpw99``
+(``--set`` to change any value), or a document of one's own.
 
 Runs execute on CUDA (CuPy); there is no CPU fallback. CPU execution is for
 verification: the hidden ``--device cpu`` or
@@ -15,58 +19,16 @@ import argparse
 import json
 import sys
 
-from tropoi.run.airless.config import PRESETS, load_config_document
-
-#: options that build or adjust a preset; a saved document is used as saved
-_PRESET_OPTIONS = ("points", "grid", "model", "geothermal_flux", "depth", "top_thickness",
-                   "max_stretch", "cycle_steps", "spinup_cycle_steps", "experiment_id")
-
-
-def _config(args):
-    kw = {}
-    if args.points:
-        lat, lon = zip(*(tuple(float(x) for x in p.split(",")) for p in args.points))
-        kw["columns"] = {"kind": "points", "lat_deg": list(lat), "lon_deg": list(lon)}
-    elif args.grid:
-        nlat, nlon = (int(x) for x in args.grid.split("x"))
-        kw["columns"] = {"kind": "latlon", "nlat": nlat, "nlon": nlon}
-    for name in ("depth", "top_thickness", "max_stretch", "cycle_steps"):
-        value = getattr(args, name)
-        if value is not None:
-            kw[name] = value
-    if args.no_spinup:
-        kw["spinup_cycle_steps"] = None
-    elif args.spinup_cycle_steps is not None:
-        kw["spinup_cycle_steps"] = args.spinup_cycle_steps
-    if args.model:
-        kw["model"] = args.model
-    if args.geothermal_flux is not None:
-        kw["geothermal_flux"] = args.geothermal_flux
-    if args.experiment_id:
-        kw["experiment_id"] = args.experiment_id
-    return PRESETS[args.preset](**kw)
+from tropoi.run.airless.config import load_config_document
 
 
 def add_arguments(ap):
     """The options shared by ``python -m tropoi.run.airless`` and ``tropoi run airless``."""
-    source = ap.add_mutually_exclusive_group(required=True)
-    source.add_argument("--preset", choices=sorted(PRESETS))
-    source.add_argument("--config", metavar="FILE",
-                        help="saved configuration JSON: the configuration itself or an "
-                             "envelope holding it under \"config\" (e.g. a run's config.json); "
-                             "used exactly as saved")
+    ap.add_argument("--config", metavar="FILE", required=True,
+                    help="saved configuration JSON: the configuration itself or an "
+                         "envelope holding it under \"config\" (e.g. a run's config.json); "
+                         "used exactly as saved")
     ap.add_argument("--out")
-    ap.add_argument("--experiment-id")
-    ap.add_argument("--points", nargs="*", help="LAT,LON pairs in degrees")
-    ap.add_argument("--grid", help="NLATxNLON regular cell-centred grid")
-    ap.add_argument("--model", choices=("TWO", "TOP", "BOT"), help="VPW99 regolith model")
-    ap.add_argument("--geothermal-flux", type=float)
-    ap.add_argument("--depth", type=float)
-    ap.add_argument("--top-thickness", type=float)
-    ap.add_argument("--max-stretch", type=float)
-    ap.add_argument("--cycle-steps", type=int)
-    ap.add_argument("--spinup-cycle-steps", type=int)
-    ap.add_argument("--no-spinup", action="store_true")
     stop = ap.add_mutually_exclusive_group()
     stop.add_argument("--steps", type=int,
                       help="finite transient: this many steps at dt = cycle_s/cycle_steps "
@@ -92,22 +54,12 @@ def main(argv=None) -> int:
 
 def execute(args, ap) -> int:
     """Show or run the configured experiment (``args.command``)."""
-    source_info = None
-    if args.config is not None:
-        if not args.config.strip():
-            ap.error("--config needs a file path")
-        given = [n for n in _PRESET_OPTIONS if getattr(args, n) not in (None, [])]
-        if args.no_spinup:
-            given.append("no_spinup")
-        if given:
-            ap.error("--config runs the saved configuration as saved; these options only "
-                     "adjust presets: " + ", ".join("--" + g.replace("_", "-") for g in given))
-        try:
-            cfg, source_info = load_config_document(args.config)
-        except (OSError, ValueError) as exc:
-            ap.error(f"--config {args.config}: {exc}")
-    else:
-        cfg = _config(args)
+    if not args.config.strip():
+        ap.error("--config needs a file path")
+    try:
+        cfg, source_info = load_config_document(args.config)
+    except (OSError, ValueError) as exc:
+        ap.error(f"--config {args.config}: {exc}")
     transient = args.steps is not None or args.duration is not None
     if transient and args.max_wall_s is not None:
         ap.error("a transient stops at --steps/--duration; --max-wall-s applies to periodic runs")

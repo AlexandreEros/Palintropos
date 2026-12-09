@@ -18,7 +18,7 @@ from tropoi.physics.insolation import insolation_from_spec
 from tropoi.representation.archive.airless import AirlessArchive
 from tropoi.representation.visual.selection import SelectionError
 from tropoi.representation.visual.viewer_server import ViewerSession
-from tropoi.run.airless.config import mercury_vpw99
+from airless_cases import mercury_vpw99
 from tropoi.run.airless.experiment import AirlessRun, load_tier2
 
 ROOT = pathlib.Path(__file__).resolve().parents[1]

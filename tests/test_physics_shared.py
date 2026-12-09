@@ -274,7 +274,7 @@ def test_sun_mass_comes_from_the_nominal_gm():
     sun = STARS["sun"]
     assert sun.gravitational_parameter == pytest.approx(1.3271244e20, rel=1e-14)
     assert sun.mass_kg == pytest.approx(1.3271244e20 / G, rel=1e-14)
-    assert STARS["sirius_a"].gravitational_parameter is None
+    assert STARS["sirius-a"].gravitational_parameter is None
 
 
 def test_a_supplied_spectrum_overrides_the_blackbody():
@@ -329,7 +329,7 @@ def test_illumination_from_components_matches_the_planet_centric_form():
     assert combined.period_s == pytest.approx(365.25 * 86400.0, rel=1e-3)
     assert combined.as_dict()["star"]["key"] == "sun"
     with pytest.raises(ValueError, match="gravitational parameter"):
-        StellarIllumination.from_components(STARS["sirius_a"], orbit, rotation)
+        StellarIllumination.from_components(STARS["sirius-a"], orbit, rotation)
 
 
 def test_illumination_honours_the_orbits_epoch():

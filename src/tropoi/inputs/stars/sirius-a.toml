@@ -1,0 +1,7 @@
+schema = "palintropos.star/1"
+name = "Sirius A"
+kind = "A0–A1 V star"
+radius_rsun = 1.7144
+luminosity_lsun = 24.74
+source = "Wikipedia infobox, fetched 2026-11-07, citing its reference 'bond-11': R 1.7144 ± 0.0090 R_sun, L 24.74 ± 0.70 L_sun; T_eff from L = 4πR²σT⁴"
+spectral_model = "blackbody"

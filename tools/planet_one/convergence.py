@@ -21,7 +21,10 @@ import sys
 import numpy as np
 
 from tropoi.physics.constants import SIGMA_SB
-from tropoi.run.airless.config import PRESETS
+if __package__:
+    from .configs import mercury_vpw99
+else:
+    from configs import mercury_vpw99
 from tropoi.run.airless.experiment import AirlessRun, load_tier2
 
 POINTS = {"lat_deg": [0.0, 0.0, 0.0, 0.0, 45.0, 85.0],
@@ -39,12 +42,12 @@ BASE = {"cycle_steps": 4320, "grid": (1e-3, 1.0488), "depth": 1.0}
 
 
 def _cfg(preset, model, g, cycle_steps, grid, depth, tag):
-    kw = dict(columns={"kind": "points", **POINTS}, cycle_steps=cycle_steps,
-              top_thickness=grid[0], max_stretch=grid[1], depth=depth,
-              spinup_cycle_steps=360, geothermal_flux=g)
-    if model is not None:
-        kw["model"] = model
-    cfg = PRESETS[preset](**kw)
+    if preset != "mercury-vpw99":
+        raise SystemExit("only mercury-vpw99 is supported (the Hayne analogue is "
+                         "'tropoi run mercury-hayne2017-analogue')")
+    cfg = mercury_vpw99(columns={"kind": "points", **POINTS}, cycle_steps=cycle_steps,
+                        top_thickness=grid[0], max_stretch=grid[1], depth=depth,
+                        spinup_cycle_steps=360, geothermal_flux=g, model=model or "TWO")
     return cfg.with_(experiment_id=f"{cfg.experiment_id}-gp-{tag}")
 
 
