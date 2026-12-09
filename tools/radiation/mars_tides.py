@@ -47,6 +47,7 @@ def _restore(run_dir: pathlib.Path, checkpoint_index: int = -1,
     import cupy as cp
     from tropoi.run.held_suarez.checkpoint import list_checkpoints, read_checkpoint
     from tropoi.run.radiative.config import RadiativeConfig
+    from tropoi.run.radiative.experiment import coupling_state
     from tropoi.run.radiative.model import (build_boundary_layer, build_model, build_physics,
                                             build_stepper)
     from tropoi.temporal.column_coupling import ColumnPhysicsCoupling
@@ -71,9 +72,7 @@ def _restore(run_dir: pathlib.Path, checkpoint_index: int = -1,
         _check_hooks_ignoring_rate_rounding(sd.get("hooks", []), stepper._hook_signatures())
         sd["hooks"] = stepper._hook_signatures()
     stepper.load_state_dict(sd)
-    c = dict(meta["coupling"] or {})
-    c["surface_temperature"] = arrays["surface_temperature"]
-    coupling.load_state_dict(c)
+    coupling.load_state_dict(coupling_state(meta, arrays))
     if boundary_layer is not None:
         boundary_layer.load_state_dict(meta.get("boundary_layer") or {})
     return cfg, model, coupling, stepper, physics, path.name
@@ -130,6 +129,8 @@ def _local_hour(h):
 
 def main() -> None:
     import cupy as cp
+    from tropoi.run.radiative.config import DAY_SECONDS
+    from tropoi.temporal.schedule import last_report
     ap = argparse.ArgumentParser()
     ap.add_argument("run", type=pathlib.Path)
     ap.add_argument("--name", required=True)
@@ -164,23 +165,29 @@ def main() -> None:
         total = sample
     t_start = stepper.t
     times, ps, ts, ta, replay = [], [], [], [], {}
+    # the runner's daily schedule: day d is the state after step_at(d * 86400 s)
+    reached = last_report(stepper.step_count, cfg.dt, DAY_SECONDS)
     for n in range(total):
         stepper.step()
         x = stepper.state
         _require_finite("model state", cp.asnumpy(x),
                         f"at step {n + 1} after {ckpt} (t = {stepper.t:.0f} s)")
-        if last and stepper.step_count % cfg.steps_per_day == 0:
-            day = stepper.step_count // cfg.steps_per_day
+        day = last_report(stepper.step_count, cfg.dt, DAY_SECONDS, reached)
+        if last and day > reached:
             saved = args.run / "states" / f"state-d{day:05d}.npy"
             if saved.exists():
                 ref = np.load(saved)
                 replay[day] = float(np.abs(cp.asnumpy(x) - ref).max() / np.abs(ref).max())
+        reached = day
         if n >= total - sample:
             times.append(stepper.t)
             ps.append(cp.asnumpy(cp.exp(model.sh.inv_transform(x[3 * K]).real).ravel()))
             ts.append(cp.asnumpy(coupling.surface_temperature).ravel())
             ta.append(cp.asnumpy(model.sh.inv_transform(x[3 * K - 1]).real.ravel()))
     if last:
+        if not replay:
+            raise SystemExit("no saved daily state falls inside the replayed interval, so "
+                             "the replay cannot be checked against the run")
         worst = max(replay.values())
         if worst > args.replay_tolerance:
             raise SystemExit(f"replay departs from the saved states by {worst:.3g} "

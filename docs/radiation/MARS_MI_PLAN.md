@@ -744,7 +744,7 @@ quantitative tolerances.
 | item | M-I (Table 1 / Isca `d1321ac3`) | the §2e runs | bearing |
 | --- | --- | --- | --- |
 | resolution | T42 | T21 (`l_max` 22, retained 21) | IR-9; CV-1 needs T42 |
-| time step | `dt_atmos` **110 s** | 600 s | IR-10. Not listed in §1. The stiffness numbers of §2c and §2e (k w/C_a, stress and diffusion stiffness) scale with the step |
+| time step | `dt_atmos` **110 s** | 600 s | IR-10. Not listed in §1. 110 s is admissible since #99 (a step need not divide 86 400 s); the preset keeps 600 s. The stiffness numbers of §2c and §2e (k w/C_a, stress and diffusion stiffness) scale with the step |
 | time filter | Robert–Asselin 0.04, RAW off (`raw_filter_coeff` 1.0) | RAW ν 0.1, α 0.53 | IR-10 |
 | hyperdiffusion | ∇⁴ (`damping_order` 2), coefficient 1.157 × 10⁻⁴ s⁻¹, `resolution_dependent` (scaling not read, §4.10) | ∇⁸, e-folding 0.1 day at the cut | IR-10; changes the sinks DM-6 reports |
 | global fixers | mass and energy corrections every step; the energy correction also returns the ∇⁴ loss as uniform heat | none; residual and drift measured | IR-11. M-I's drift and dynamical residual are zero by construction, so NI-7 and DM-5 have no M-I counterpart |

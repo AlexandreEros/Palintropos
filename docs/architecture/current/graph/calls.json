@@ -831,6 +831,11 @@
       "target": "tropoi.physics.surface.sensible_heat_flux"
     },
     {
+      "kind": "instantiate",
+      "source": "tropoi.physics.column_model.ColumnPhysics.load_held_state",
+      "target": "tropoi.physics.radiation.scheme.RadiativeFluxes"
+    },
+    {
       "kind": "constructor",
       "source": "tropoi.physics.column_model.RadiativeConvectiveColumn",
       "target": "tropoi.physics.column_model.RadiativeConvectiveColumn.__init__"
@@ -3134,6 +3139,11 @@
       "kind": "call",
       "source": "tropoi.representation.archive.radiative.RadiativeStorage.__init__",
       "target": "tropoi.representation.archive.schema.state_schema_for"
+    },
+    {
+      "kind": "call",
+      "source": "tropoi.representation.archive.radiative.RadiativeStorage.__init__",
+      "target": "tropoi.temporal.schedule.report_time"
     },
     {
       "kind": "call",
@@ -10636,6 +10646,21 @@
       "target": "tropoi.run.radiative.config.RadiativeConfig.canonical_json"
     },
     {
+      "kind": "call",
+      "source": "tropoi.run.radiative.config.RadiativeConfig.step_at",
+      "target": "tropoi.temporal.schedule.step_at"
+    },
+    {
+      "kind": "self",
+      "source": "tropoi.run.radiative.config.RadiativeConfig.steps_per_day",
+      "target": "tropoi.run.radiative.config.RadiativeConfig.step_at"
+    },
+    {
+      "kind": "self",
+      "source": "tropoi.run.radiative.config.RadiativeConfig.total_steps",
+      "target": "tropoi.run.radiative.config.RadiativeConfig.step_at"
+    },
+    {
       "kind": "instantiate",
       "source": "tropoi.run.radiative.config.earth_gray_dry",
       "target": "tropoi.run.radiative.config.RadiativeConfig"
@@ -10802,6 +10827,11 @@
     },
     {
       "kind": "call",
+      "source": "tropoi.run.radiative.experiment.RadiativeRun._days_reached",
+      "target": "tropoi.temporal.schedule.last_report"
+    },
+    {
+      "kind": "call",
       "source": "tropoi.run.radiative.experiment.RadiativeRun._event",
       "target": "tropoi.run.held_suarez.experiment._now"
     },
@@ -10829,6 +10859,11 @@
       "kind": "self",
       "source": "tropoi.run.radiative.experiment.RadiativeRun._resume",
       "target": "tropoi.run.radiative.experiment.RadiativeRun._event"
+    },
+    {
+      "kind": "call",
+      "source": "tropoi.run.radiative.experiment.RadiativeRun._resume",
+      "target": "tropoi.run.radiative.experiment.coupling_state"
     },
     {
       "kind": "call",
@@ -10894,6 +10929,11 @@
       "kind": "call",
       "source": "tropoi.run.radiative.experiment.RadiativeRun.run",
       "target": "tropoi.run.held_suarez.checkpoint.atomic_write_bytes"
+    },
+    {
+      "kind": "self",
+      "source": "tropoi.run.radiative.experiment.RadiativeRun.run",
+      "target": "tropoi.run.radiative.experiment.RadiativeRun._days_reached"
     },
     {
       "kind": "self",
@@ -13156,6 +13196,11 @@
       "target": "tropoi.temporal.column_coupling._synthesize"
     },
     {
+      "kind": "self",
+      "source": "tropoi.temporal.column_coupling.ColumnPhysicsCoupling.state_dict",
+      "target": "tropoi.temporal.column_coupling.ColumnPhysicsCoupling._host"
+    },
+    {
       "kind": "call",
       "source": "tropoi.temporal.column_coupling._analyze",
       "target": "tropoi.temporal.column_coupling._xp"
@@ -13384,6 +13429,21 @@
       "kind": "instantiate",
       "source": "tropoi.temporal.models.build_swe_model",
       "target": "tropoi.temporal.tendencies.shallow_water.ShallowWaterModel"
+    },
+    {
+      "kind": "call",
+      "source": "tropoi.temporal.schedule.last_report",
+      "target": "tropoi.temporal.schedule.step_at"
+    },
+    {
+      "kind": "call",
+      "source": "tropoi.temporal.schedule.report_time",
+      "target": "tropoi.temporal.schedule.step_at"
+    },
+    {
+      "kind": "call",
+      "source": "tropoi.temporal.schedule.step_at",
+      "target": "tropoi.temporal.schedule._reaches"
     },
     {
       "kind": "constructor",
@@ -15135,6 +15195,20 @@
       "kind": "method",
       "module": "tropoi.physics.column_model",
       "qualname": "ColumnPhysics.compute",
+      "type": "function"
+    },
+    {
+      "id": "tropoi.physics.column_model.ColumnPhysics.held_state",
+      "kind": "method",
+      "module": "tropoi.physics.column_model",
+      "qualname": "ColumnPhysics.held_state",
+      "type": "function"
+    },
+    {
+      "id": "tropoi.physics.column_model.ColumnPhysics.load_held_state",
+      "kind": "method",
+      "module": "tropoi.physics.column_model",
+      "qualname": "ColumnPhysics.load_held_state",
       "type": "function"
     },
     {
@@ -26156,6 +26230,13 @@
       "type": "function"
     },
     {
+      "id": "tropoi.run.radiative.config.RadiativeConfig.step_at",
+      "kind": "method",
+      "module": "tropoi.run.radiative.config",
+      "qualname": "RadiativeConfig.step_at",
+      "type": "function"
+    },
+    {
       "id": "tropoi.run.radiative.config.RadiativeConfig.steps_per_day",
       "kind": "property",
       "module": "tropoi.run.radiative.config",
@@ -26254,6 +26335,13 @@
       "type": "function"
     },
     {
+      "id": "tropoi.run.radiative.experiment.RadiativeRun._days_reached",
+      "kind": "method",
+      "module": "tropoi.run.radiative.experiment",
+      "qualname": "RadiativeRun._days_reached",
+      "type": "function"
+    },
+    {
       "id": "tropoi.run.radiative.experiment.RadiativeRun._event",
       "kind": "method",
       "module": "tropoi.run.radiative.experiment",
@@ -26314,6 +26402,13 @@
       "kind": "property",
       "module": "tropoi.run.radiative.experiment",
       "qualname": "RadiativeRun.step",
+      "type": "function"
+    },
+    {
+      "id": "tropoi.run.radiative.experiment.coupling_state",
+      "kind": "function",
+      "module": "tropoi.run.radiative.experiment",
+      "qualname": "coupling_state",
       "type": "function"
     },
     {
@@ -29425,6 +29520,13 @@
       "type": "function"
     },
     {
+      "id": "tropoi.temporal.column_coupling.ColumnPhysicsCoupling._host",
+      "kind": "method",
+      "module": "tropoi.temporal.column_coupling",
+      "qualname": "ColumnPhysicsCoupling._host",
+      "type": "function"
+    },
+    {
       "id": "tropoi.temporal.column_coupling.ColumnPhysicsCoupling._lowest_wind_speed",
       "kind": "method",
       "module": "tropoi.temporal.column_coupling",
@@ -29744,6 +29846,34 @@
       "kind": "function",
       "module": "tropoi.temporal.models",
       "qualname": "build_swe_model",
+      "type": "function"
+    },
+    {
+      "id": "tropoi.temporal.schedule._reaches",
+      "kind": "function",
+      "module": "tropoi.temporal.schedule",
+      "qualname": "_reaches",
+      "type": "function"
+    },
+    {
+      "id": "tropoi.temporal.schedule.last_report",
+      "kind": "function",
+      "module": "tropoi.temporal.schedule",
+      "qualname": "last_report",
+      "type": "function"
+    },
+    {
+      "id": "tropoi.temporal.schedule.report_time",
+      "kind": "function",
+      "module": "tropoi.temporal.schedule",
+      "qualname": "report_time",
+      "type": "function"
+    },
+    {
+      "id": "tropoi.temporal.schedule.step_at",
+      "kind": "function",
+      "module": "tropoi.temporal.schedule",
+      "qualname": "step_at",
       "type": "function"
     },
     {

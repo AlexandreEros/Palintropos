@@ -142,8 +142,8 @@
     },
     {
       "kind": "imports",
-      "module_edges": 1,
-      "runtime_module_edges": 1,
+      "module_edges": 2,
+      "runtime_module_edges": 2,
       "source": "tropoi.representation.archive",
       "target": "tropoi.temporal"
     },
@@ -590,8 +590,8 @@
     },
     {
       "kind": "imports",
-      "module_edges": 2,
-      "runtime_module_edges": 2,
+      "module_edges": 4,
+      "runtime_module_edges": 4,
       "source": "tropoi.run.radiative",
       "target": "tropoi.temporal"
     },
@@ -1004,7 +1004,7 @@
     {
       "id": "tropoi.temporal",
       "internal_edges": 4,
-      "modules": 9
+      "modules": 10
     },
     {
       "id": "tropoi.temporal.native",

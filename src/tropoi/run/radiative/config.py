@@ -25,8 +25,15 @@ DAY_SECONDS = 86400.0
 
 @dataclass(frozen=True)
 class RadiativeConfig:
-    """One experiment. SI units; times in seconds unless named *_days
-    (a "day" is always 86400 s, whatever the planet's rotation)."""
+    """One experiment. SI units; times in seconds unless named *_days.
+
+    A "day" here is a unit of duration, 86400 s whatever the planet's
+    rotation, used for the run length and the reporting cadence. It places
+    no condition on ``dt``: an event due at time T (a daily sample, a state
+    file, a checkpoint, the end of the run) happens after the first step
+    whose time reaches it (:meth:`step_at`, which allows only floating-point
+    rounding), and its records carry that step's model time. When ``dt`` divides 86400 s every
+    event falls exactly on its time."""
 
     experiment_id: str
     # planet and gas
@@ -111,18 +118,8 @@ class RadiativeConfig:
         rt = self.retained_truncation
         if rt is not None and not (1 <= int(rt) <= self.l_max - 1):
             raise ValueError("retained_truncation must be in [1, l_max - 1]")
-        spd = DAY_SECONDS / self.dt
-        if abs(spd - round(spd)) > 1e-9:
-            raise ValueError(f"dt = {self.dt} s must divide 86400 s")
         if self.days < 1 or self.radiation_interval < 1:
             raise ValueError("days and radiation_interval must be >= 1")
-        if round(spd) % self.radiation_interval:
-            # Held radiative fluxes are not checkpointed. Runs stop and resume
-            # at whole days, so a day must be a whole number of radiation
-            # intervals for a resumed run to recompute them exactly where an
-            # uninterrupted one does.
-            raise ValueError(f"radiation_interval = {self.radiation_interval} must divide the "
-                             f"{round(spd)} steps of a day")
         if self.damping_scheme not in ("lagged", "centred"):
             raise ValueError("damping_scheme must be 'lagged' or 'centred'")
         if "kind" not in self.vertical or "kind" not in self.longwave:
@@ -178,13 +175,21 @@ class RadiativeConfig:
     def kappa(self) -> float:
         return self.gas_constant / self.cp
 
+    def step_at(self, seconds: float) -> int:
+        """The step after which an event due at model time ``seconds``
+        happens (:func:`tropoi.temporal.schedule.step_at`)."""
+        from tropoi.temporal.schedule import step_at
+        return step_at(seconds, self.dt)
+
     @property
     def steps_per_day(self) -> int:
-        return int(round(DAY_SECONDS / self.dt))
+        """The step of the first daily report (exactly 86400 s / dt when
+        ``dt`` divides a day)."""
+        return self.step_at(DAY_SECONDS)
 
     @property
     def total_steps(self) -> int:
-        return self.days * self.steps_per_day
+        return self.step_at(self.days * DAY_SECONDS)
 
     @property
     def retained_cut(self) -> int:

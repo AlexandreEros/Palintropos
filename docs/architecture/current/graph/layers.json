@@ -57,7 +57,7 @@
     {
       "direction": "down",
       "kind": "imports",
-      "module_edges": 6,
+      "module_edges": 7,
       "package_edges": 4,
       "source": "representation",
       "target": "temporal",
@@ -102,7 +102,7 @@
     {
       "direction": "down",
       "kind": "imports",
-      "module_edges": 26,
+      "module_edges": 28,
       "package_edges": 13,
       "source": "run",
       "target": "temporal",
@@ -202,7 +202,7 @@
       "depth": 3,
       "id": "temporal",
       "internal_package_edges": 3,
-      "modules": 16,
+      "modules": 17,
       "packages": 3
     }
   ]

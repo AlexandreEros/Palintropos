@@ -37,9 +37,19 @@ def diagnostics(root, vertical, cfg):
         days = np.asarray(series["day"], dtype=float)
         if days.ndim != 1 or not np.isfinite(days).all() or np.any(np.diff(days) <= 0):
             raise ValueError("Invalid daily diagnostic axis")
-        axes["daily"] = dict(values=(days * 86400).tolist(), units="s", source="series.json:day")
+        if "seconds" in series:
+            # each sample's model time, recorded by runs whose step need
+            # not divide a day (tropoi.temporal.schedule)
+            seconds = np.asarray(series["seconds"], dtype=float)
+            if (seconds.shape != days.shape or not np.isfinite(seconds).all()
+                    or np.any(np.diff(seconds) <= 0)):
+                raise ValueError("Invalid daily diagnostic axis")
+            axes["daily"] = dict(values=seconds.tolist(), units="s", source="series.json:seconds")
+        else:
+            axes["daily"] = dict(values=(days * 86400).tolist(), units="s",
+                                 source="series.json:day")
         for key, values in series.items():
-            if key == "day":
+            if key in ("day", "seconds"):
                 continue
             # Energy changes require a preceding sample and start on day one.
             offset = len(days) - len(values)

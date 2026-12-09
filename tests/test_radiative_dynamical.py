@@ -152,14 +152,80 @@ def test_the_command_line_resolves_the_heating_flags(capsys, tmp_path, preset, h
     assert digest("--config", str(files[heated]), "--no-frictional-heating") != heated_digest
 
 
-def test_radiation_interval_must_divide_a_day_so_that_resume_is_exact():
-    """Held radiative fluxes are not checkpointed; runs stop at whole days.
-    72 steps a day with an interval of 5 would resume off the schedule."""
-    cfg = PRESETS["earth-gray-dry"]()
-    assert cfg.steps_per_day == 72
-    assert cfg.with_(radiation_interval=4).radiation_interval == 4
-    with pytest.raises(ValueError, match="must divide"):
-        cfg.with_(radiation_interval=5)
+def test_the_terrestrial_day_places_no_condition_on_dt_or_the_radiation_interval():
+    """Issue #99. A day of 86400 s is a reporting unit: Isca's 110 s Mars step
+    and a radiation interval that does not divide a day's steps are
+    admissible, and each daily event falls on the first step that reaches
+    it. Where dt divides a day the schedule is the exact one it always was."""
+    earth = PRESETS["earth-gray-dry"]()
+    assert earth.steps_per_day == 72 and earth.total_steps == 72 * earth.days
+    assert earth.with_(radiation_interval=5).radiation_interval == 5
+    mars = PRESETS["dev-mars-gray-flat-bl"]().with_(dt=110.0, days=2)
+    assert mars.steps_per_day == 786                        # 785.45... steps
+    assert mars.total_steps == 1571                         # 1570.9... steps
+    assert mars.step_at(0.0) == 0
+    assert mars.step_at(110.0) == 1 and mars.step_at(110.5) == 2
+    # a ratio that is an integer up to rounding is not pushed a step late
+    seventh = earth.with_(dt=86400.0 / 7.0)
+    assert seventh.steps_per_day == 7 and seventh.total_steps == 7 * earth.days
+
+
+def test_the_report_schedule_shared_by_the_runner_and_the_readers():
+    """tropoi.temporal.schedule: report k is the state after the first step
+    reaching k * period, at that step's time. A step longer than the period
+    completes several reports at once and is counted as the last of them."""
+    from tropoi.temporal.schedule import last_report, report_time, step_at
+    day = 86400.0
+    assert [step_at(k * day, 110.0) for k in range(3)] == [0, 786, 1571]
+    assert [report_time(k, 110.0, day) for k in range(3)] == [0.0, 86460.0, 172810.0]
+    assert report_time(5, 600.0, day) == 5 * day         # dt divides a day: exact
+    assert last_report(785, 110.0, day) == 0 and last_report(786, 110.0, day) == 1
+    # 1.5-day steps: step 1 completes day 1, step 2 days 2 and 3, step 3 none
+    assert [last_report(n, 1.5 * day, day) for n in range(5)] == [0, 1, 3, 4, 6]
+    assert last_report(4, 1.5 * day, day, start=4) == 6       # start only shortens the search
+
+
+def test_step_at_is_never_materially_early_at_large_step_indices():
+    """The rounding slack is a few ulps of T, not a multiple of the step
+    index: checked against exact rational arithmetic up to 1e12 steps."""
+    import math
+    import random
+    from fractions import Fraction
+    from tropoi.temporal.schedule import step_at
+    # a ratio 1e-6 above an integer at 1e9 steps (1.1e-4 s past a step):
+    # a tolerance scaled by the index (1e-9 * 1e9 = one step) rounded it down
+    n, dt = 10 ** 9, 110.0
+    assert step_at(n * dt + 1e-6 * dt, dt) == n + 1
+    assert step_at(n * dt + 0.5 * dt, dt) == n + 1
+    assert step_at(n * dt, dt) == n and step_at(n * dt - 1e-3 * dt, dt) == n
+    assert step_at(10 ** 6 * 86400.0, 110.0) == 785454546          # 1e6 days
+    rng = random.Random(99)
+    for _ in range(20000):
+        dt = rng.choice([110.0, 600.0, 900.0, 86400.0 / 7.0, rng.uniform(1.0, 2000.0)])
+        k = rng.choice([rng.randrange(10 ** 3), rng.randrange(10 ** 9), rng.randrange(10 ** 12)])
+        days = rng.randrange(10 ** 7)                           # <= 8.7e11 steps at dt >= 1 s
+        seconds = rng.choice([k * dt, (k + rng.random()) * dt, days * 86400.0])
+        got = step_at(seconds, dt)
+        exact = math.ceil(Fraction(seconds) / Fraction(dt))     # first n with n*dt >= T
+        assert got in (exact, exact - 1), (seconds, dt, got, exact)
+        if got == exact - 1:
+            # early only by rounding: the slack plus the product's own
+            # rounding, below 1e-15 * T (the documented bound)
+            deficit = Fraction(seconds) - Fraction(got) * Fraction(dt)
+            assert deficit <= Fraction(1, 10 ** 15) * Fraction(seconds), (seconds, dt)
+
+
+@pytest.mark.parametrize("seconds", [[0.0, float("nan"), 172810.0],
+                                     [0.0, 86460.0, float("inf")],
+                                     [0.0, 86460.0, 86460.0], [0.0, 86460.0]])
+def test_the_viewer_refuses_an_invalid_recorded_time_axis(tmp_path, seconds):
+    """series.json "seconds" must be finite, strictly increasing and one per
+    day; an edited or damaged archive is refused rather than plotted."""
+    from tropoi.representation.archive.viewer_diagnostics import diagnostics
+    (tmp_path / "series.json").write_text(json.dumps(
+        {"day": [0, 1, 2], "seconds": seconds, "global_mean_T": [1.0, 2.0, 3.0]}))
+    with pytest.raises(ValueError, match="Invalid daily diagnostic axis"):
+        diagnostics(tmp_path, None, None)
 
 
 # ---------------------------------------------------------------- host only
@@ -174,8 +240,9 @@ def test_presets_are_valid_hashable_and_round_trip():
         expected = cfg.vertical.get("nlev", len(cfg.vertical.get("sigma", ())) - 1)
         assert build_sigma(cfg).nlev == expected
     assert len(seen) == len(PRESETS)
-    with pytest.raises(ValueError):
-        PRESETS["earth-gray-dry"]().with_(dt=7.0)
+    assert PRESETS["earth-gray-dry"]().with_(dt=7.0).dt == 7.0       # issue #99
+    with pytest.raises(ValueError, match="dt must be finite and > 0"):
+        PRESETS["earth-gray-dry"]().with_(dt=0.0)
     misspelt = PRESETS["earth-gray-dry"]().with_(longwave={"kind": "frierson",
                                                              "tau_equatr": 6.0})
     with pytest.raises(ValueError, match="unknown keys"):
@@ -433,24 +500,103 @@ def test_with_frictional_heating_the_coupled_budget_closes_with_hyperdiffusion_o
 
 
 @needs_cuda
-def test_a_resumed_run_with_held_radiation_is_identical(tmp_path):
-    """radiation_interval = 4 (fluxes held for three of every four steps),
-    stopped after day 1 and resumed: same bits as the uninterrupted run."""
+@pytest.mark.parametrize("dt, interval", [
+    (1200.0, 4),    # a day of 72 steps is 18 intervals: resumes on a refresh
+    (1200.0, 5),    # day 1 ends two calls into an interval: held fluxes resume
+    (1100.0, 3),    # dt does not divide a day: day 1 ends at step 79, 86900 s
+])
+def test_a_resumed_run_with_held_radiation_is_identical(tmp_path, dt, interval):
+    """Fluxes held between radiation calls, the run stopped after day 1 and
+    resumed: the same bits as the uninterrupted run, whatever dt and the
+    interval are, because the checkpoint carries the held fluxes and the
+    schedule's phase (issue #99)."""
     from tropoi.run.radiative.experiment import RadiativeRun
     cfg = _tiny(PRESETS["earth-gray-dry"](days=2), experiment_id="earth-held",
                 vertical={"kind": "frierson", "nlev": 10}, checkpoint_every_days=1,
-                state_every_days=1, radiation_interval=4, frictional_heating=False)
+                state_every_days=1, radiation_interval=interval, frictional_heating=False,
+                dt=dt)
     RadiativeRun(cfg, tmp_path / "full", allow_dirty=True, log=lambda s: None).run()
-    RadiativeRun(cfg, tmp_path / "split", allow_dirty=True, log=lambda s: None).run(until_day=1)
+    part = RadiativeRun(cfg, tmp_path / "split", allow_dirty=True, log=lambda s: None)
+    part.run(until_day=1)
+    assert part.step == cfg.steps_per_day
+    held = part.coupling.state_dict()["radiation"]
+    assert held["calls"] == cfg.steps_per_day and held["fluxes"] is not None
     resumed = RadiativeRun(cfg, tmp_path / "split", allow_dirty=True, log=lambda s: None)
     assert resumed.run()["status"] == "completed"
+    assert resumed.step == cfg.total_steps
     for name in ("state", "surface"):
         a = np.load(tmp_path / "full" / "states" / f"{name}-d00002.npy")
         b = np.load(tmp_path / "split" / "states" / f"{name}-d00002.npy")
         assert np.array_equal(a, b)
     series = json.loads((tmp_path / "full" / "series.json").read_text())
+    assert series == json.loads((tmp_path / "split" / "series.json").read_text())
+    assert series["day"] == [0, 1, 2]
+    assert series["seconds"] == [0.0, cfg.steps_per_day * dt, cfg.total_steps * dt]
+    # the readers place the saved states and the series at those times
+    from tropoi.representation.archive.capsule import open_storage
+    from tropoi.representation.archive.viewer_diagnostics import diagnostics
+    assert open_storage(tmp_path / "full").times.tolist() == series["seconds"][1:]
+    run_cfg = json.loads((tmp_path / "full" / "config.json").read_text())["config"]
+    axes = diagnostics(tmp_path / "full", None, run_cfg)[1]
+    assert axes["daily"]["values"] == series["seconds"]
     assert abs(series["energy_residual"][-1]) < 0.02 * abs(series["column_energy_tendency"][-1])
+    if (dt, interval) == (1200.0, 4):
+        _resume_a_checkpoint_from_before_the_schedule_was_saved(cfg, tmp_path, series)
 
+
+def _resume_a_checkpoint_from_before_the_schedule_was_saved(cfg, tmp_path, series):
+    """The day-1 checkpoint rewritten as an earlier version wrote it (no
+    held radiation, no sample step, no "seconds"; dt divides a day and the
+    interval divides its steps, as that version required): resumed now, the
+    run restarts the radiation schedule and backfills each earlier sample's
+    time, so its series and the viewer's axis are complete."""
+    import shutil
+    from tropoi.representation.archive.viewer_diagnostics import diagnostics
+    from tropoi.run.held_suarez.checkpoint import read_checkpoint, write_checkpoint
+    from tropoi.run.radiative.experiment import RadiativeRun
+    legacy = tmp_path / "legacy"
+    shutil.copytree(tmp_path / "split", legacy)
+    shutil.rmtree(legacy / "checkpoints")
+    shutil.copytree(tmp_path / "full" / "checkpoints", legacy / "checkpoints")
+    ckpts = sorted((legacy / "checkpoints").glob("*.npz"))
+    for extra in ckpts[1:]:
+        extra.unlink()                                  # keep only day 1's
+    arrays, meta = read_checkpoint(ckpts[0])
+    assert meta["stepper"]["step"] == cfg.steps_per_day
+    arrays = {k: v for k, v in arrays.items() if not k.startswith("radiation_")}
+    meta["coupling"] = {k: meta["coupling"][k] for k in ("budget_time", "budget")}
+    meta.pop("sample_step")
+    meta["series"].pop("seconds")
+    ckpts[0].unlink()
+    write_checkpoint(legacy / "checkpoints", cfg.steps_per_day, arrays, meta)
+    resumed = RadiativeRun(cfg, legacy, allow_dirty=True, log=lambda s: None)
+    assert resumed.run()["status"] == "completed"
+    got = json.loads((legacy / "series.json").read_text())
+    assert got["day"] == series["day"] and got["seconds"] == series["seconds"]
+    run_cfg = json.loads((legacy / "config.json").read_text())["config"]
+    assert diagnostics(legacy, None, run_cfg)[1]["daily"]["values"] == series["seconds"]
+
+
+
+@needs_cuda
+def test_a_step_longer_than_a_day_is_recorded_once_as_the_last_day_it_completes(tmp_path):
+    """dt = 1.5 days (adiabatic, so only the schedule is under test): step 1
+    ends day 1, step 2 ends days 2 and 3 at one model time, so the run
+    records day 3 once, and every record's time is step_at(d) * dt."""
+    from tropoi.representation.archive.capsule import open_storage
+    from tropoi.run.radiative.experiment import RadiativeRun
+    cfg = _tiny(PRESETS["earth-gray-dry"](days=3), experiment_id="earth-long-step",
+                vertical={"kind": "frierson", "nlev": 10}, checkpoint_every_days=2,
+                state_every_days=2, frictional_heating=False, dt=1.5 * 86400.0)
+    run = RadiativeRun(cfg, tmp_path / "run", physics=False, allow_dirty=True,
+                       log=lambda s: None)
+    assert run.run()["status"] == "completed" and run.step == cfg.total_steps == 2
+    series = json.loads((tmp_path / "run" / "series.json").read_text())
+    assert series["day"] == [0, 1, 3]
+    assert series["seconds"] == [0.0, 129600.0, 259200.0]
+    # day 2 is scheduled and was completed by step 2, recorded as day 3
+    assert sorted(p.name for p in (tmp_path / "run" / "states").iterdir()) == ["state-d00003.npy"]
+    assert open_storage(tmp_path / "run").times.tolist() == [259200.0]
 
 
 ISCA_GREY_MARS_BK = [  # Isca exp/test_cases/grey_mars, commit d1321ac3

@@ -9,6 +9,9 @@ from tropoi.representation.archive.local_resource import resource
 from tropoi.representation.archive.pe_context import PEColumnContext
 from tropoi.representation.archive.schema import state_schema_for
 from tropoi.spatial.sigma_coordinate import SigmaGrid
+from tropoi.temporal.schedule import report_time
+
+_DAY = 86400.0
 
 FORMAT = "palintropos.radiative.config/1"
 
@@ -57,7 +60,9 @@ class RadiativeStorage:
         if self.surfaces.keys() - self.states.keys():
             raise ValueError("Slab snapshot without a matching atmospheric day")
         self.days = tuple(sorted(self.states))
-        self.times = np.array(self.days, dtype=float) * 86400
+        # day d is the state after the first step reaching d * 86400 s
+        self.times = np.array([report_time(d, float(c["dt"]), _DAY) for d in self.days],
+                              dtype=float)
         self.times.flags.writeable = False
         self.metadata = dict(run_id=c["experiment_id"], format=FORMAT, solver="pe",
                              git=document.get("code"), run_config=c,
@@ -66,7 +71,8 @@ class RadiativeStorage:
                              physics_datasets=document.get("physics_datasets"),
                              schema=self.schema.to_manifest_dict(), snapshot_count=len(self.days),
                              provenance={"time_axis": {"source": "state filenames",
-                                                       "rule": "day * 86400 s"}})
+                                                       "rule": "step_at(day * 86400 s) * dt "
+                                                               "(tropoi.temporal.schedule)"}})
 
     def _index(self, prefix, shape, dtype_kind):
         result = {}

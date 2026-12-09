@@ -13,6 +13,7 @@ Index: [all packages](../index.md) · parent [`tropoi`](tropoi.md) · [`tropoi.t
 | `tropoi.temporal.hooks` | code | `DiagonalDamping` | `complete_tendency`, `hook_signatures`, `rk4_real_axis_limit` |
 | `tropoi.temporal.integration` | code | `IntegrationScheduler` | `advective_cfl_timestep`, `count_snapshot_times`, `integrate`, `integration_plan`, `interval_snapshot_times`, `rk4_step_array`, `scheduler_tolerance`, `validate_snapshot_schedule` |
 | `tropoi.temporal.models` | code | – | `build_pe_model`, `build_planet`, `build_swe_model` |
+| `tropoi.temporal.schedule` | code | – | `last_report`, `report_time`, `step_at` |
 | `tropoi.temporal.semi_implicit` | code | `SemiImplicitLeapfrogStepper`, `SemiImplicitOperator`, `SemiImplicitSolver` | `rk4_gain`, `rk4_imaginary_axis_gain` |
 | `tropoi.temporal.simulation` | code | `Simulation`, `Snapshot`, `SnapshotStorage` | – |
 | `tropoi.temporal.steppers` | code | `RK4Stepper`, `TimeStepper` | – |
@@ -35,6 +36,7 @@ flowchart LR
         n_tropoi_otemporal_ohooks["temporal.hooks"]
         n_tropoi_otemporal_ointegration["temporal.integration"]
         n_tropoi_otemporal_omodels["temporal.models"]
+        n_tropoi_otemporal_oschedule["temporal.schedule"]
         n_tropoi_otemporal_osemi__implicit["temporal.semi#95;implicit"]
         n_tropoi_otemporal_osimulation["temporal.simulation"]
         n_tropoi_otemporal_osteppers["temporal.steppers"]
@@ -61,6 +63,7 @@ flowchart LR
     n_tropoi_otemporal_osemi__implicit --> n_tropoi_otemporal_ointegration
     n_tropoi_otemporal_osteppers --> n_tropoi_otemporal_ointegration
     n_tropoi_otemporal_osubstrate -.-> n_tropoi_otemporal_osubstrate__native
+    p_tropoi_orepresentation_oarchive -->|1| n_tropoi_otemporal_oschedule
     p_tropoi_orepresentation_oarchive -->|1| n_tropoi_otemporal_osimulation
     p_tropoi_orepresentation_ovisual -.->|1| n_tropoi_otemporal_omodels
     p_tropoi_orun_oairless -->|1| n_tropoi_otemporal_osubstrate
@@ -72,6 +75,7 @@ flowchart LR
     p_tropoi_orun_ope -->|1| n_tropoi_otemporal_omodels
     p_tropoi_orun_ope -->|1| n_tropoi_otemporal_osteppers
     p_tropoi_orun_oradiative -.->|1| n_tropoi_otemporal_ocolumn__coupling
+    p_tropoi_orun_oradiative -.->|2| n_tropoi_otemporal_oschedule
     p_tropoi_orun_oradiative -.->|1| n_tropoi_otemporal_osemi__implicit
     p_tropoi_orun_oswe -->|2| n_tropoi_otemporal_ointegration
     p_tropoi_orun_oswe -->|1| n_tropoi_otemporal_omodels
@@ -117,6 +121,7 @@ classDiagram
     class c_tropoi_otemporal_ocolumn__coupling_oColumnPhysicsCoupling["ColumnPhysicsCoupling (temporal.column#95;coupling)"]
     c_tropoi_otemporal_ocolumn__coupling_oColumnPhysicsCoupling : +#95;#95;call#95;#95;()
     c_tropoi_otemporal_ocolumn__coupling_oColumnPhysicsCoupling : +#95;#95;init#95;#95;()
+    c_tropoi_otemporal_ocolumn__coupling_oColumnPhysicsCoupling : +#95;host()
     c_tropoi_otemporal_ocolumn__coupling_oColumnPhysicsCoupling : +#95;lowest#95;wind#95;speed()
     c_tropoi_otemporal_ocolumn__coupling_oColumnPhysicsCoupling : +budget#95;means()
     c_tropoi_otemporal_ocolumn__coupling_oColumnPhysicsCoupling : +columns()

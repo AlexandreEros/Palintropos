@@ -169,6 +169,8 @@ classDiagram
     c_tropoi_ophysics_ocolumn__model_oColumnPhysics : +#95;#95;init#95;#95;()
     c_tropoi_ophysics_ocolumn__model_oColumnPhysics : +adjust()
     c_tropoi_ophysics_ocolumn__model_oColumnPhysics : +compute()
+    c_tropoi_ophysics_ocolumn__model_oColumnPhysics : +held#95;state()
+    c_tropoi_ophysics_ocolumn__model_oColumnPhysics : +load#95;held#95;state()
     c_tropoi_ophysics_ocolumn__model_oColumnPhysics : +reset()
     c_tropoi_ophysics_ocolumn__model_oColumnPhysics : +signature()
     class c_tropoi_ophysics_ocolumn__model_oPhysicsOutput["PhysicsOutput (physics.column#95;model)"]

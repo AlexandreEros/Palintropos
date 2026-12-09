@@ -119,6 +119,7 @@ flowchart LR
     n_tropoi_orepresentation_oarchive_ope__context -->|2| p_tropoi_ospatial
     n_tropoi_orepresentation_oarchive_oprepared__terrain -->|2| p_tropoi_ospatial
     n_tropoi_orepresentation_oarchive_oradiative -->|1| p_tropoi_ospatial
+    n_tropoi_orepresentation_oarchive_oradiative -->|1| p_tropoi_otemporal
     n_tropoi_orepresentation_oarchive_oschema -->|2| p_tropoi_ospatial
     n_tropoi_orepresentation_oarchive_oviewer__diagnostics -.->|1| p_tropoi_ospatial_ogrids
     n_tropoi_orepresentation_oarchive_oviewer__manifest -->|1| p_tropoi_orepresentation_odiagnostics

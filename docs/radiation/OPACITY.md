@@ -366,9 +366,9 @@ days 3, 4, 5, completed. Against the uninterrupted control
 (`same_configuration_and_commit: true`):
 the state and surface arrays of days 1, 2 and 3 are **bit-identical**
 (6 arrays, largest difference 0), and so is every
-daily series over the 3 common days. The day of the resume is a
-radiation-refresh step, as the configuration requires (`radiation_interval`
-divides the steps of a day), so the held fluxes need not be checkpointed.
+daily series over the 3 common days. The day of the resume was a
+radiation-refresh step; checkpoints now also carry the held fluxes and
+their schedule, so a resume needs no such alignment.
 
 What these five days show, and what they do not:
 

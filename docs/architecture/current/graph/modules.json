@@ -926,6 +926,14 @@
       "scopes": [
         "module"
       ],
+      "source": "tropoi.representation.archive.radiative",
+      "target": "tropoi.temporal.schedule"
+    },
+    {
+      "kind": "imports",
+      "scopes": [
+        "module"
+      ],
       "source": "tropoi.representation.archive.schema",
       "target": "tropoi.spatial.modes"
     },
@@ -3396,6 +3404,14 @@
       "scopes": [
         "function"
       ],
+      "source": "tropoi.run.radiative.config",
+      "target": "tropoi.temporal.schedule"
+    },
+    {
+      "kind": "imports",
+      "scopes": [
+        "function"
+      ],
       "source": "tropoi.run.radiative.experiment",
       "target": "tropoi.physics.species"
     },
@@ -3446,6 +3462,14 @@
       ],
       "source": "tropoi.run.radiative.experiment",
       "target": "tropoi.temporal.column_coupling"
+    },
+    {
+      "kind": "imports",
+      "scopes": [
+        "function"
+      ],
+      "source": "tropoi.run.radiative.experiment",
+      "target": "tropoi.temporal.schedule"
     },
     {
       "kind": "imports",
@@ -7165,6 +7189,18 @@
       "path": "tropoi/temporal/native/library.py",
       "stdlib_imports": [
         "__future__"
+      ],
+      "third_party_imports": []
+    },
+    {
+      "category": "code",
+      "dynamic_import_calls": 0,
+      "id": "tropoi.temporal.schedule",
+      "is_package": false,
+      "path": "tropoi/temporal/schedule.py",
+      "stdlib_imports": [
+        "__future__",
+        "math"
       ],
       "third_party_imports": []
     },

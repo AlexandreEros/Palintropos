@@ -11,7 +11,7 @@ Index: [all packages](../index.md) · parent [`tropoi.run`](tropoi.run.md)
 | `tropoi.run.radiative` | empty | – | – |
 | `tropoi.run.radiative.__main__` | code | – | `main` |
 | `tropoi.run.radiative.config` | code | `RadiativeConfig` | `earth_gray_dry`, `jupiter_schneider_liu`, `mars_gray_flat_dev`, `thai_dry_dev` |
-| `tropoi.run.radiative.experiment` | code | `RadiativeRun` | – |
+| `tropoi.run.radiative.experiment` | code | `RadiativeRun` | `coupling_state` |
 | `tropoi.run.radiative.model` | code | – | `build_boundary_layer`, `build_insolation`, `build_model`, `build_physics`, `build_radiation`, `build_sigma`, `build_stepper`, `initial_state`, `reference_column` |
 
 Files shipped in this directory that are **not Python and not analysed** (templates, data): `README.md`. Their contents (for example JavaScript in an HTML template) are invisible to every graph here.
@@ -49,10 +49,11 @@ flowchart LR
     n_tropoi_orun_oradiative_o____main____ -.->|1| p_tropoi_ospatial_ostates
     n_tropoi_orun_oradiative_oconfig -.->|2| p_tropoi_ophysics
     n_tropoi_orun_oradiative_oconfig -.->|1| p_tropoi_ospatial
+    n_tropoi_orun_oradiative_oconfig -.->|1| p_tropoi_otemporal
     n_tropoi_orun_oradiative_oexperiment -.->|1| p_tropoi_ophysics
     n_tropoi_orun_oradiative_oexperiment -->|2| p_tropoi_orun_oheld__suarez
     n_tropoi_orun_oradiative_oexperiment -.->|1| p_tropoi_ospatial_ostates
-    n_tropoi_orun_oradiative_oexperiment -.->|1| p_tropoi_otemporal
+    n_tropoi_orun_oradiative_oexperiment -.->|2| p_tropoi_otemporal
     n_tropoi_orun_oradiative_omodel -->|4| p_tropoi_ophysics
     n_tropoi_orun_oradiative_omodel -->|4| p_tropoi_ophysics_oradiation
     n_tropoi_orun_oradiative_omodel -->|4| p_tropoi_ospatial
@@ -87,6 +88,7 @@ classDiagram
     c_tropoi_orun_oradiative_oconfig_oRadiativeConfig : +kappa
     c_tropoi_orun_oradiative_oconfig_oRadiativeConfig : +retained#95;cut
     c_tropoi_orun_oradiative_oconfig_oRadiativeConfig : +sha256()
+    c_tropoi_orun_oradiative_oconfig_oRadiativeConfig : +step#95;at()
     c_tropoi_orun_oradiative_oconfig_oRadiativeConfig : +steps#95;per#95;day
     c_tropoi_orun_oradiative_oconfig_oRadiativeConfig : +to#95;dict()
     c_tropoi_orun_oradiative_oconfig_oRadiativeConfig : +total#95;steps
@@ -94,6 +96,7 @@ classDiagram
     class c_tropoi_orun_oradiative_oexperiment_oRadiativeRun["RadiativeRun (run.radiative.experiment)"]
     c_tropoi_orun_oradiative_oexperiment_oRadiativeRun : +#95;#95;init#95;#95;()
     c_tropoi_orun_oradiative_oexperiment_oRadiativeRun : +#95;arrays()
+    c_tropoi_orun_oradiative_oexperiment_oRadiativeRun : +#95;days#95;reached()
     c_tropoi_orun_oradiative_oexperiment_oRadiativeRun : +#95;event()
     c_tropoi_orun_oradiative_oexperiment_oRadiativeRun : +#95;mean#95;window#95;start()
     c_tropoi_orun_oradiative_oexperiment_oRadiativeRun : +#95;resume()
