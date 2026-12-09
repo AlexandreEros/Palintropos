@@ -152,14 +152,22 @@ def test_the_command_line_resolves_the_heating_flags(capsys, tmp_path, preset, h
     assert digest("--config", str(files[heated]), "--no-frictional-heating") != heated_digest
 
 
-def test_radiation_interval_must_divide_a_day_so_that_resume_is_exact():
-    """Held radiative fluxes are not checkpointed; runs stop at whole days.
-    72 steps a day with an interval of 5 would resume off the schedule."""
-    cfg = PRESETS["earth-gray-dry"]()
-    assert cfg.steps_per_day == 72
-    assert cfg.with_(radiation_interval=4).radiation_interval == 4
-    with pytest.raises(ValueError, match="must divide"):
-        cfg.with_(radiation_interval=5)
+def test_the_terrestrial_day_places_no_condition_on_dt_or_the_radiation_interval():
+    """Issue #99. A day of 86400 s is a reporting unit: Isca's 110 s Mars step
+    and a radiation interval that does not divide a day's steps are
+    admissible, and each daily event falls on the first step that reaches
+    it. Where dt divides a day the schedule is the exact one it always was."""
+    earth = PRESETS["earth-gray-dry"]()
+    assert earth.steps_per_day == 72 and earth.total_steps == 72 * earth.days
+    assert earth.with_(radiation_interval=5).radiation_interval == 5
+    mars = PRESETS["dev-mars-gray-flat-bl"]().with_(dt=110.0, days=2)
+    assert mars.steps_per_day == 786                        # 785.45... steps
+    assert mars.total_steps == 1571                         # 1570.9... steps
+    assert mars.step_at(0.0) == 0
+    assert mars.step_at(110.0) == 1 and mars.step_at(110.5) == 2
+    # a ratio that is an integer up to rounding is not pushed a step late
+    seventh = earth.with_(dt=86400.0 / 7.0)
+    assert seventh.steps_per_day == 7 and seventh.total_steps == 7 * earth.days
 
 
 # ---------------------------------------------------------------- host only
@@ -174,8 +182,9 @@ def test_presets_are_valid_hashable_and_round_trip():
         expected = cfg.vertical.get("nlev", len(cfg.vertical.get("sigma", ())) - 1)
         assert build_sigma(cfg).nlev == expected
     assert len(seen) == len(PRESETS)
-    with pytest.raises(ValueError):
-        PRESETS["earth-gray-dry"]().with_(dt=7.0)
+    assert PRESETS["earth-gray-dry"]().with_(dt=7.0).dt == 7.0       # issue #99
+    with pytest.raises(ValueError, match="dt must be finite and > 0"):
+        PRESETS["earth-gray-dry"]().with_(dt=0.0)
     misspelt = PRESETS["earth-gray-dry"]().with_(longwave={"kind": "frierson",
                                                              "tau_equatr": 6.0})
     with pytest.raises(ValueError, match="unknown keys"):
@@ -433,22 +442,38 @@ def test_with_frictional_heating_the_coupled_budget_closes_with_hyperdiffusion_o
 
 
 @needs_cuda
-def test_a_resumed_run_with_held_radiation_is_identical(tmp_path):
-    """radiation_interval = 4 (fluxes held for three of every four steps),
-    stopped after day 1 and resumed: same bits as the uninterrupted run."""
+@pytest.mark.parametrize("dt, interval", [
+    (1200.0, 4),    # a day of 72 steps is 18 intervals: resumes on a refresh
+    (1200.0, 5),    # day 1 ends two calls into an interval: held fluxes resume
+    (1100.0, 3),    # dt does not divide a day: day 1 ends at step 79, 86900 s
+])
+def test_a_resumed_run_with_held_radiation_is_identical(tmp_path, dt, interval):
+    """Fluxes held between radiation calls, the run stopped after day 1 and
+    resumed: the same bits as the uninterrupted run, whatever dt and the
+    interval are, because the checkpoint carries the held fluxes and the
+    schedule's phase (issue #99)."""
     from tropoi.run.radiative.experiment import RadiativeRun
     cfg = _tiny(PRESETS["earth-gray-dry"](days=2), experiment_id="earth-held",
                 vertical={"kind": "frierson", "nlev": 10}, checkpoint_every_days=1,
-                state_every_days=1, radiation_interval=4, frictional_heating=False)
+                state_every_days=1, radiation_interval=interval, frictional_heating=False,
+                dt=dt)
     RadiativeRun(cfg, tmp_path / "full", allow_dirty=True, log=lambda s: None).run()
-    RadiativeRun(cfg, tmp_path / "split", allow_dirty=True, log=lambda s: None).run(until_day=1)
+    part = RadiativeRun(cfg, tmp_path / "split", allow_dirty=True, log=lambda s: None)
+    part.run(until_day=1)
+    assert part.step == cfg.steps_per_day
+    held = part.coupling.state_dict()["radiation"]
+    assert held["calls"] == cfg.steps_per_day and held["fluxes"] is not None
     resumed = RadiativeRun(cfg, tmp_path / "split", allow_dirty=True, log=lambda s: None)
     assert resumed.run()["status"] == "completed"
+    assert resumed.step == cfg.total_steps
     for name in ("state", "surface"):
         a = np.load(tmp_path / "full" / "states" / f"{name}-d00002.npy")
         b = np.load(tmp_path / "split" / "states" / f"{name}-d00002.npy")
         assert np.array_equal(a, b)
     series = json.loads((tmp_path / "full" / "series.json").read_text())
+    assert series == json.loads((tmp_path / "split" / "series.json").read_text())
+    assert series["day"] == [0, 1, 2]
+    assert series["seconds"] == [0.0, cfg.steps_per_day * dt, cfg.total_steps * dt]
     assert abs(series["energy_residual"][-1]) < 0.02 * abs(series["column_energy_tendency"][-1])
 
 

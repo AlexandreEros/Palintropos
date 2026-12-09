@@ -71,9 +71,12 @@ class ColumnPhysics:
     ``surface=None`` is a closed bottom (no surface). ``radiation_interval``
     recomputes the radiative fluxes every that many calls and holds the
     interface fluxes in between (the heating is re-derived from them on
-    every call). The held fluxes are not part of a checkpoint: a host that
-    resumes must do so on a call where they are recomputed. ``sensible`` is None or a dict of :func:`~tropoi.physics.surface.
-    sensible_heat_flux` keyword options (bulk exchange is then active).
+    every call). The held fluxes and the call count that schedules them are
+    state: :meth:`held_state` and :meth:`load_held_state` let a host
+    checkpoint them, so a run can resume at any call and recompute where
+    an uninterrupted one does. ``sensible`` is None or a dict of
+    :func:`~tropoi.physics.surface.sensible_heat_flux` keyword options
+    (bulk exchange is then active).
     """
 
     def __init__(self, radiation: Radiation, *, gravity: float, cp: float,
@@ -135,6 +138,29 @@ class ColumnPhysics:
         """Forget the held radiative fluxes (after a restart or a state jump)."""
         self._cached = None
         self._calls = 0
+
+    #: the array fields of :class:`RadiativeFluxes` that :meth:`held_state` carries
+    HELD_FIELDS = ("lw_up", "lw_down", "sw_up", "sw_down", "heating", "sw_down_direct")
+
+    def held_state(self) -> dict:
+        """The radiation schedule's state: ``{"calls": n, "fluxes": {...}}``,
+        with ``fluxes`` None before the first call and otherwise the held
+        arrays by name (absent optional ones as None), on the device that
+        computed them."""
+        fluxes = None
+        if self._cached is not None:
+            if self._cached.extras:
+                raise ValueError("held fluxes with extras cannot be checkpointed")
+            fluxes = {name: getattr(self._cached, name) for name in self.HELD_FIELDS}
+        return {"calls": self._calls, "fluxes": fluxes}
+
+    def load_held_state(self, state: dict) -> None:
+        """Restore what :meth:`held_state` returned (arrays already on this
+        physics' device)."""
+        fluxes = state.get("fluxes")
+        self._cached = None if fluxes is None else RadiativeFluxes(
+            **{name: fluxes.get(name) for name in self.HELD_FIELDS})
+        self._calls = int(state["calls"])
 
     # ------------------------------------------------------------------
     def compute(self, pressure_interfaces, temperature, t: float, *, latitude=None,

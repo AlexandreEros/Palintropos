@@ -206,13 +206,22 @@ class ColumnPhysicsCoupling:
             self.budget = {k: 0.0 for k in _BUDGET_KEYS}
         return out
 
+    def _host(self, a):
+        if a is None:
+            return None
+        return np.array(self._xp.asnumpy(a) if self._xp is not np else a)
+
     def state_dict(self) -> dict:
-        xp = self._xp
-        ts = self.surface_temperature
-        if ts is not None and xp is not np:
-            ts = xp.asnumpy(ts)
-        return {"surface_temperature": None if ts is None else np.array(ts),
-                "budget_time": self.budget_time, "budget": dict(self.budget)}
+        """Host copies of everything a resumed run needs: the surface, the
+        budget accumulators and the radiation schedule (held fluxes and the
+        call count that decides when they are recomputed)."""
+        held = self.physics.held_state()
+        fluxes = held["fluxes"]
+        if fluxes is not None:
+            fluxes = {k: self._host(v) for k, v in fluxes.items()}
+        return {"surface_temperature": self._host(self.surface_temperature),
+                "budget_time": self.budget_time, "budget": dict(self.budget),
+                "radiation": {"calls": held["calls"], "fluxes": fluxes}}
 
     def load_state_dict(self, d: dict) -> None:
         ts = d.get("surface_temperature")
@@ -222,4 +231,15 @@ class ColumnPhysicsCoupling:
             self.surface_temperature = self._xp.asarray(ts, dtype=np.float64)
         self.budget_time = float(d.get("budget_time", 0.0))
         self.budget = {k: float(d.get("budget", {}).get(k, 0.0)) for k in _BUDGET_KEYS}
-        self.physics.reset()
+        held = d.get("radiation")
+        if held is None:
+            # a state saved before the schedule was checkpointed: those were
+            # written only where the fluxes are recomputed next, so starting
+            # the schedule afresh continues it exactly
+            self.physics.reset()
+            return
+        fluxes = held.get("fluxes")
+        if fluxes is not None:
+            fluxes = {k: None if v is None else self._xp.asarray(v, dtype=np.float64)
+                      for k, v in fluxes.items()}
+        self.physics.load_held_state({"calls": held["calls"], "fluxes": fluxes})

@@ -6,10 +6,18 @@ Run directory layout::
     config.json        frozen configuration (+ config_sha256), code identity,
                        the initial-state record
     events.jsonl       created / resumed / checkpoint / completed / aborted
-    checkpoints/       stepper levels + surface temperature + accumulators
+    checkpoints/       stepper levels + surface temperature + held radiative
+                       fluxes and their schedule + accumulators
     states/            state-d<day>.npy (and surface-d<day>.npy)
     series.json        daily scalars: energy, budget, fluxes, extrema
     means.npz          time-mean zonal means over the averaging window
+
+Day d's records belong to step ``cfg.step_at(d * 86400 s)``, the first step
+that reaches the end of the day; ``series.json`` carries each sample's model
+time as ``seconds``, which exceeds d * 86400 s by less than one step when
+``dt`` does not divide a day. Checkpoints hold everything the step needs,
+the radiation schedule included, so a resumed run continues the
+uninterrupted one exactly whatever ``dt`` and ``radiation_interval`` are.
 
 The daily energy record is what makes the coupling checkable. For each day
 
@@ -40,11 +48,26 @@ from tropoi.run.held_suarez.experiment import (RunError, _now, code_identity,
                                                daily_sample, environment_identity)
 from tropoi.run.radiative.config import DAY_SECONDS, RadiativeConfig
 
-__all__ = ["RadiativeRun", "RunError", "CheckpointError"]
+__all__ = ["RadiativeRun", "RunError", "CheckpointError", "coupling_state"]
 
 _MEAN_FIELDS = ("u", "v", "T", "usvs", "vsTs")
 _BUDGET_FIELDS = ("toa_net_down", "olr", "absorbed_stellar", "bottom_net_down", "sensible",
                   "interior", "column_energy_tendency", "surface_net")
+
+
+def coupling_state(meta: dict, arrays: dict) -> dict:
+    """The ``ColumnPhysicsCoupling.load_state_dict`` argument stored in a
+    checkpoint's metadata and arrays. A checkpoint written before the
+    radiation schedule was saved yields none, and the coupling restarts
+    the schedule as it always did."""
+    c = dict(meta["coupling"] or {})
+    c["surface_temperature"] = arrays.get("surface_temperature")
+    if "radiation_calls" in c:
+        held = c.pop("radiation_held")
+        c["radiation"] = {"calls": c.pop("radiation_calls"),
+                          "fluxes": None if held is None else
+                          {name: arrays.get(f"radiation_{name}") for name in held}}
+    return c
 
 
 class RadiativeRun:
@@ -106,6 +129,7 @@ class RadiativeRun:
         self._sums = None
         self._count = 0
         self._energy_prev: Optional[dict] = None
+        self._sample_step = 0                   # step of the previous sample
         if cfg_file.exists() and found:
             self._resume(found[-1][1])
         else:
@@ -138,7 +162,16 @@ class RadiativeRun:
 
     @property
     def day(self) -> float:
-        return self.step / self.cfg.steps_per_day
+        """Model time in days of 86400 s."""
+        return self.step * self.cfg.dt / DAY_SECONDS
+
+    def _days_reached(self, step: int, start: int = 0) -> int:
+        """The last day whose report is due by ``step`` (searching up from
+        ``start``, a day already known to be reached)."""
+        day = start
+        while self.cfg.step_at((day + 1) * DAY_SECONDS) <= step:
+            day += 1
+        return day
 
     def _mean_window_start(self) -> int:
         last = self.cfg.mean_last_days
@@ -149,7 +182,8 @@ class RadiativeRun:
         cfg = self.cfg
         s = daily_sample(self.model, self.stepper.state, self.stepper.x_prev)
         energy = global_energy(self.model, self.stepper.state, cfg.gravity)
-        row: dict[str, Any] = {"day": day, "max_abs_u": s["max_abs_u"], "t_min": s["t_min"],
+        row: dict[str, Any] = {"day": day, "seconds": self.step * cfg.dt,
+                               "max_abs_u": s["max_abs_u"], "t_min": s["t_min"],
                                "t_max": s["t_max"], "mean_ps": s["mean_ps"],
                                "comp_mode": s["comp_mode"],
                                **{f"energy_{k}": v for k, v in energy.items()}}
@@ -170,10 +204,12 @@ class RadiativeRun:
             row["bl_kinetic_sink"] = bl["kinetic_sink"]
             row["bl_max_depth"] = bl["max_depth"]
         if self._energy_prev is not None:
-            rate = (energy["total"] - self._energy_prev["total"]) / DAY_SECONDS
+            elapsed = (self.step - self._sample_step) * cfg.dt
+            rate = (energy["total"] - self._energy_prev["total"]) / elapsed
             row["energy_rate"] = rate
             row["energy_residual"] = rate - (budget["column_energy_tendency"] if budget else 0.0)
         self._energy_prev = energy
+        self._sample_step = self.step
         for k, v in row.items():
             self.series.setdefault(k, []).append(v)
         if day > self._mean_window_start():
@@ -190,9 +226,12 @@ class RadiativeRun:
         if sd["x_prev"] is not None:
             arrays["x_prev"] = cp.asnumpy(sd["x_prev"])
         if self.coupling is not None:
-            ts = self.coupling.state_dict()["surface_temperature"]
-            if ts is not None:
-                arrays["surface_temperature"] = ts
+            c = self.coupling.state_dict()
+            if c["surface_temperature"] is not None:
+                arrays["surface_temperature"] = c["surface_temperature"]
+            for name, v in (c["radiation"]["fluxes"] or {}).items():
+                if v is not None:
+                    arrays[f"radiation_{name}"] = v
         if self._sums is not None:
             for k, v in self._sums.items():
                 arrays[f"sum_{k}"] = v
@@ -205,9 +244,13 @@ class RadiativeRun:
         coupling = None
         if self.coupling is not None:
             c = self.coupling.state_dict()
-            coupling = {"budget_time": c["budget_time"], "budget": c["budget"]}
+            fluxes = c["radiation"]["fluxes"]
+            coupling = {"budget_time": c["budget_time"], "budget": c["budget"],
+                        "radiation_calls": c["radiation"]["calls"],
+                        "radiation_held": None if fluxes is None else sorted(fluxes)}
         bl_state = None if self.boundary_layer is None else self.boundary_layer.state_dict()
         meta = {"day": self.day, "stepper": sd, "coupling": coupling,
+                "sample_step": self._sample_step,
                 "boundary_layer": bl_state, "count": self._count,
                 "series": self.series, "energy_prev": self._energy_prev,
                 "config_sha256": self.config_sha256, "code": self.code,
@@ -258,14 +301,14 @@ class RadiativeRun:
         except ValueError as exc:
             raise RunError(f"{path}: incompatible stepper state: {exc}") from exc
         if self.coupling is not None:
-            c = dict(meta["coupling"] or {})
-            c["surface_temperature"] = arrays.get("surface_temperature")
-            self.coupling.load_state_dict(c)
+            self.coupling.load_state_dict(coupling_state(meta, arrays))
         if self.boundary_layer is not None:
             self.boundary_layer.load_state_dict(meta.get("boundary_layer") or {})
         self.series = {k: list(v) for k, v in meta["series"].items()}
         self._energy_prev = meta["energy_prev"]
         self._count = int(meta["count"])
+        # checkpoints before "sample_step" were written only at samples
+        self._sample_step = int(meta.get("sample_step", sd["step"]))
         sums = {k[4:]: v for k, v in arrays.items() if k.startswith("sum_")}
         self._sums = sums or None
         self._event("resumed", day=meta["day"], step=sd["step"], checkpoint=path.name)
@@ -279,22 +322,27 @@ class RadiativeRun:
                                                                PrimitiveEquationsStateError)
         cfg = self.cfg
         target = cfg.days if until_day is None else min(int(until_day), cfg.days)
-        spd = cfg.steps_per_day
-        end_step = target * spd
+        end_step = cfg.step_at(target * DAY_SECONDS)
         t_start = time.perf_counter()
         first = last_ckpt = self.step
+        reached = self._days_reached(self.step)
         status = "reached"
         try:
             while self.step < end_step:
                 self.stepper.step()
-                if self.step % spd == 0:
-                    day = self.step // spd
+                day = self._days_reached(self.step, reached)
+                if day > reached:
+                    # a step longer than a day can complete several; the
+                    # reports of all of them describe this one state
+                    passed = range(reached + 1, day + 1)
+                    reached = day
                     if not bool(cp.isfinite(self.stepper.state).all()):
                         raise PrimitiveEquationsStateError(f"non-finite state at day {day}")
                     self.model.validate_state(PrimitiveEquationsState(self.stepper.state),
                                               context=f"(day {day})")
                     self._sample(day)
-                    if day % cfg.state_every_days == 0 or self.step == cfg.total_steps:
+                    if any(d % cfg.state_every_days == 0 for d in passed) \
+                            or self.step == cfg.total_steps:
                         sdir = self.run_dir / "states"
                         sdir.mkdir(exist_ok=True)
                         for name, arr in (("state", self.stepper.state),
@@ -304,7 +352,8 @@ class RadiativeRun:
                                 b = io.BytesIO()
                                 np.save(b, cp.asnumpy(arr))
                                 atomic_write_bytes(sdir / f"{name}-d{day:05d}.npy", b.getvalue())
-                    if day % cfg.checkpoint_every_days == 0 or self.step == end_step:
+                    if any(d % cfg.checkpoint_every_days == 0 for d in passed) \
+                            or self.step == end_step:
                         self._write_checkpoint()
                         last_ckpt = self.step
                         rate = (time.perf_counter() - t_start) / max(self.step - first, 1)

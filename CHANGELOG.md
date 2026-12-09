@@ -23,6 +23,24 @@ software, never a planetary result:
 
 ### Changed
 
+- **A radiative–dynamical time step no longer has to divide 86 400 s**
+  ([#99]). `RadiativeConfig` accepts any positive `dt` and any
+  `radiation_interval`; Isca's 110 s Mars step is admissible. A "day" is
+  now only the reporting unit: day d's sample, state files and checkpoint
+  belong to the first step that reaches d × 86 400 s
+  (`RadiativeConfig.step_at`), and `series.json` gains `seconds`, each
+  sample's model time. Checkpoints carry the held radiative fluxes and the
+  call count that schedules them, so a run resumed at any step, mid
+  radiation interval included, continues the uninterrupted run exactly.
+  *Compatibility*: configuration hashes are unchanged, and a `dt` that
+  divides a day reports on exactly the steps it did. The energy rate is
+  divided by the elapsed model time rather than by 86 400 s, the same
+  number whenever `dt` divides a day. A checkpoint written before this
+  change still resumes by restarting the radiation schedule, as it did.
+  *Verification*: `tests/test_radiative_dynamical.py`, a split run
+  bit-identical to the uninterrupted one at 1200 s with intervals 4 and 5
+  and at 1100 s (needs a GPU), and the schedule on the host.
+
 - **The boundary layer's implicit vertical diffusion runs in native code**
   (Stage H of the PE migration, [#104]).
   `tropoi.physics.boundary_layer.implicit_column_diffusion` keeps its
@@ -611,6 +629,7 @@ Tagged as `v0.2.0`; no changelog was kept before v0.4.0. Versions before
 [#96]: https://github.com/AlexandreEros/Palintropos/pull/96
 [#97]: https://github.com/AlexandreEros/Palintropos/pull/97
 [#98]: https://github.com/AlexandreEros/Palintropos/pull/98
+[#99]: https://github.com/AlexandreEros/Palintropos/issues/99
 [#100]: https://github.com/AlexandreEros/Palintropos/pull/100
 [#101]: https://github.com/AlexandreEros/Palintropos/pull/101
 [#104]: https://github.com/AlexandreEros/Palintropos/pull/104

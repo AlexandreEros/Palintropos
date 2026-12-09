@@ -47,6 +47,7 @@ def _restore(run_dir: pathlib.Path, checkpoint_index: int = -1,
     import cupy as cp
     from tropoi.run.held_suarez.checkpoint import list_checkpoints, read_checkpoint
     from tropoi.run.radiative.config import RadiativeConfig
+    from tropoi.run.radiative.experiment import coupling_state
     from tropoi.run.radiative.model import (build_boundary_layer, build_model, build_physics,
                                             build_stepper)
     from tropoi.temporal.column_coupling import ColumnPhysicsCoupling
@@ -71,9 +72,7 @@ def _restore(run_dir: pathlib.Path, checkpoint_index: int = -1,
         _check_hooks_ignoring_rate_rounding(sd.get("hooks", []), stepper._hook_signatures())
         sd["hooks"] = stepper._hook_signatures()
     stepper.load_state_dict(sd)
-    c = dict(meta["coupling"] or {})
-    c["surface_temperature"] = arrays["surface_temperature"]
-    coupling.load_state_dict(c)
+    coupling.load_state_dict(coupling_state(meta, arrays))
     if boundary_layer is not None:
         boundary_layer.load_state_dict(meta.get("boundary_layer") or {})
     return cfg, model, coupling, stepper, physics, path.name
