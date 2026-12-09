@@ -97,11 +97,28 @@ still hands the document to the configuration class its solver consumes:
 façade to keep. Each is retired when its solver reads the resolved
 experiment directly.
 
-**Run directories.** A run is written to
-`<out>/<experiment>-<8 hex digits>`. The hex digits hash the resolved
-configuration without its id. Rerunning the same science resumes its run,
-however the document spells it. An override that changes the science
-starts a new directory, and never writes into another experiment's run.
+**Identity and provenance of a run.** Four things are kept apart
+([record.py](record.py)):
+
+| | What it is | Where it appears |
+| --- | --- | --- |
+| name | the document's `id`, or the definition's name; a label | run-directory prefix, `experiment_id` |
+| document fingerprint | SHA-256 of the merged document as written, overrides included; follows the spelling | `experiment.json`, each invocation |
+| execution fingerprint | SHA-256 of the model, the resolved configuration without its name and location, and the execution specification held outside it (an airless run's mode and step count) | `experiment.json`; its first 8 hex digits end the directory name |
+| run provenance | the standalone document, its sources and overrides, and per invocation the time, code and run controls | `experiment.json` (written once), `invocations.jsonl` (one line per invocation) |
+
+Checkpointed and airless runs are written to
+`<output.directory>/<name>-<8 hex digits>`. The same execution resumes the
+same directory however it is spelled (`"20 min"` or `"1200 s"`). A
+different execution never shares a directory, and that includes a periodic
+or transient airless run, or a transient of another step count.
+Stopping controls (`--until`, `--max-wall-hours`) and `--workers` are not
+part of the execution: they are recorded per invocation. An existing
+directory is reused only if its `experiment.json` records the same full
+fingerprint, and a non-empty directory without one is refused. BVE, SWE and
+PE capsules keep their timestamped run ids, and the record is written
+beside their `config.json`, outside it. Existing run capsules are never
+modified.
 
 The models keep the differences their mathematics calls for. BVE and SWE
 take an adaptive CFL step. PE takes a fixed RK4 step. Held–Suarez and

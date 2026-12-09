@@ -42,8 +42,11 @@ software, never a planetary result:
   configuration hashes are not reproduced and not required. Recorded runs
   keep their own documents and provenance
   ([src/tropoi/run/experiment/README.md](src/tropoi/run/experiment/README.md)).
-  Runs are written to `<out>/<experiment>-<document hash>`, so overrides
-  never reuse another experiment's directory.
+  Each new run keeps the resolved document and how it was resolved
+  (`experiment.json`, `invocations.jsonl`). Checkpointed and airless runs
+  are written to `<out>/<name>-<8 hex of the execution fingerprint>`, and
+  a directory is reused only when its record holds the same full
+  fingerprint.
   Outstanding stages: shared planet, star, orbit and material data named
   from documents; reporting intervals in physical time (#99); opacity and
   terrain assets by identity; the remaining `python -m` commands.

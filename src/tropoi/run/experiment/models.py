@@ -63,9 +63,17 @@ class RunControl:
     workers: int = 1                    # airless: CPU worker processes
 
 
+#: Configuration keys that name or place a run rather than state what it
+#: computes; they are not part of the execution fingerprint.
+_NOT_EXECUTION = ("experiment_id", "experiment", "out", "overwrite")
+
+
 @dataclass
 class Resolved:
-    """A resolved experiment: the configuration its solver runs."""
+    """A resolved experiment: the configuration its solver runs, the
+    execution specification held outside that configuration, and the
+    document it came from. Identity is described in
+    :mod:`tropoi.run.experiment.record`."""
 
     model: str
     experiment_id: str
@@ -74,6 +82,33 @@ class Resolved:
     _summary: Callable[[], list] = field(default=lambda: [], repr=False)
     _execute: Optional[Callable[["Resolved", RunControl], int]] = field(default=None,
                                                                        repr=False)
+    #: What the run computes beyond its configuration (an airless run's mode
+    #: and step count); empty when the configuration says it all. Part of
+    #: the execution fingerprint. Stopping controls are never here.
+    execution: dict = field(default_factory=dict)
+    #: Base directory of checkpointed and airless runs (``output.directory``);
+    #: None for models whose capsules the run lifecycle names.
+    output_base: Optional[str] = None
+    document: Optional[Document] = field(default=None, repr=False)
+
+    def execution_fingerprint(self) -> str:
+        """SHA-256 of the model, the configuration without its name and
+        location, and :attr:`execution` (see :mod:`~tropoi.run.experiment.record`)."""
+        configuration = {k: v for k, v in self.config_dict().items()
+                         if k not in _NOT_EXECUTION}
+        text = json.dumps({"model": self.model, "configuration": configuration,
+                           "execution": self.execution},
+                          sort_keys=True, separators=(",", ":"))
+        return hashlib.sha256(text.encode("utf-8")).hexdigest()
+
+    def document_fingerprint(self) -> str:
+        """SHA-256 of the merged document as written, overrides included."""
+        return self.document.sha256()
+
+    def run_directory(self, base=None) -> pathlib.Path:
+        """``<base>/<name>-<first 8 hex digits of the execution fingerprint>``."""
+        base = base if base is not None else (self.output_base or "runs")
+        return pathlib.Path(base) / f"{self.experiment_id}-{self.execution_fingerprint()[:8]}"
 
     def config_dict(self) -> dict:
         cfg = self.config
@@ -262,16 +297,6 @@ def _columns(value) -> dict:
     return {"kind": kind, "nlat": _count(value["nlat"]), "nlon": _count(value["nlon"])}
 
 
-def _run_directory(base, config) -> pathlib.Path:
-    """``<base>/<id>-<8 hex digits>``. The digits hash the resolved
-    configuration without its id, so the same science (however the
-    document spells it) resumes the same run, and different science never
-    writes into another run's directory."""
-    body = {k: v for k, v in config.to_dict().items() if k != "experiment_id"}
-    text = json.dumps(body, sort_keys=True, separators=(",", ":"), default=str)
-    return pathlib.Path(base) / f"{config.experiment_id}-{hashlib.sha256(text.encode()).hexdigest()[:8]}"
-
-
 # -- BVE / SWE / PE: the flag-configured cores ------------------------------------------
 
 def _earth_unit_planet(r: Reader, explicit: dict, model: str) -> None:
@@ -392,7 +417,12 @@ def _flag_core(model: str, document: Document, r: Reader) -> Resolved:
         if control.until is not None or control.max_wall_hours is not None:
             raise DocumentError(f"--until and --max-wall-hours apply to checkpointed models; "
                                 f"shorten a {model} run with time.duration")
-        return importlib.import_module(module).execute_run(c)
+        from tropoi.run.experiment.record import (INVOCATIONS, RECORD, experiment_record,
+                                                  invocation_record)
+        from tropoi.run.held_suarez.experiment import code_identity
+        record = {RECORD: experiment_record(resolved),
+                  INVOCATIONS: [invocation_record(resolved, control, code_identity())]}
+        return importlib.import_module(module).execute_run(c, experiment_record=record)
 
     return Resolved(model, _identity(document, r), cfg,
                     plan={"duration_s": cfg.duration_days * 86400.0},
@@ -460,12 +490,13 @@ def _held_suarez(document: Document, r: Reader) -> Resolved:
         from tropoi.run.held_suarez.checkpoint import CheckpointError
         from tropoi.run.held_suarez.experiment import HeldSuarezRun, RunError
         from tropoi.spatial.states.primitive_equations import PrimitiveEquationsStateError
-        run_dir = _run_directory(control.out or out, resolved.config)
+        run_dir = _prepare(resolved, control)
         try:
             run = HeldSuarezRun(resolved.config, run_dir, allow_dirty=control.allow_dirty)
         except (RunError, CheckpointError) as exc:
             print(f"REFUSED: {exc}")
             return 2
+        _record(run_dir, resolved, control, run)
         try:
             res = run.run(_until_day(control), max_wall_seconds=_wall(control))
         except PrimitiveEquationsStateError as exc:
@@ -479,9 +510,20 @@ def _held_suarez(document: Document, r: Reader) -> Resolved:
 
     return Resolved("held_suarez", cfg.experiment_id, cfg,
                     plan={"total_steps": cfg.total_steps, "duration_s": cfg.days * 86400.0,
-                          "effective_truncation": cfg.retained_cut,
-                          "run_directory": str(_run_directory(out, cfg))},
-                    _summary=lambda: _checkpointed_summary(cfg), _execute=execute)
+                          "effective_truncation": cfg.retained_cut},
+                    _summary=lambda: _checkpointed_summary(cfg), _execute=execute,
+                    output_base=out)
+
+
+def _prepare(resolved: Resolved, control: RunControl):
+    """The run directory, checked against the record it holds (CPU only)."""
+    from tropoi.run.experiment.record import prepare_run_directory
+    return prepare_run_directory(resolved, resolved.output_base, control)[0]
+
+
+def _record(run_dir, resolved: Resolved, control: RunControl, run) -> None:
+    from tropoi.run.experiment.record import write_record
+    write_record(run_dir, resolved, control, code=getattr(run, "code", None))
 
 
 def _until_day(control: RunControl) -> Optional[int]:
@@ -589,12 +631,13 @@ def _radiative(document: Document, r: Reader) -> Resolved:
         from tropoi.numerics.native.build import NativeLibraryUnavailable
         from tropoi.run.radiative.experiment import CheckpointError, RadiativeRun, RunError
         from tropoi.spatial.states.primitive_equations import PrimitiveEquationsStateError
-        run_dir = _run_directory(control.out or out, resolved.config)
+        run_dir = _prepare(resolved, control)
         try:
             run = RadiativeRun(resolved.config, run_dir, allow_dirty=control.allow_dirty)
         except (RunError, CheckpointError, NativeLibraryUnavailable) as exc:
             print(f"REFUSED: {exc}")
             return 2
+        _record(run_dir, resolved, control, run)
         try:
             res = run.run(_until_day(control), max_wall_seconds=_wall(control))
         except PrimitiveEquationsStateError as exc:
@@ -604,9 +647,9 @@ def _radiative(document: Document, r: Reader) -> Resolved:
         return 0
 
     return Resolved("radiative", cfg.experiment_id, cfg,
-                    plan={"total_steps": cfg.total_steps, "duration_s": cfg.days * 86400.0,
-                          "run_directory": str(_run_directory(out, cfg))},
-                    _summary=lambda: _checkpointed_summary(cfg), _execute=execute)
+                    plan={"total_steps": cfg.total_steps, "duration_s": cfg.days * 86400.0},
+                    _summary=lambda: _checkpointed_summary(cfg), _execute=execute,
+                    output_base=out)
 
 
 # -- Airless -----------------------------------------------------------------------------
@@ -661,12 +704,20 @@ def _airless(document: Document, r: Reader) -> Resolved:
         cfg = AirlessConfig(**kw)
     except TypeError as exc:
         raise DocumentError(f"airless: {exc}") from None
-    plan: dict = {"mode": "periodic", "dt_s": cfg.dt,
-                  "run_directory": str(_run_directory(out, cfg))}
+    # The execution specification: periodic, or a transient of a whole number
+    # of steps. A requested duration is met by the first step reaching it
+    # (transient_steps), so durations that give the same step count are the
+    # same execution; what was asked for is provenance (the record, and the
+    # transient's own events), not identity.
+    execution: dict = {"mode": "periodic"}
+    request = None
     if transient is not None:
         from tropoi.run.airless.experiment import transient_steps
         steps, request = transient_steps(cfg, duration_s=transient)
-        plan.update({"mode": "transient", "steps": steps, **request})
+        execution = {"mode": "transient", "steps": steps}
+    plan: dict = {**execution, "dt_s": cfg.dt}
+    if request is not None:
+        plan["transient_request"] = request
 
     def execute(resolved: Resolved, control: RunControl) -> int:
         from tropoi.run.airless.experiment import AirlessRun
@@ -679,24 +730,25 @@ def _airless(document: Document, r: Reader) -> Resolved:
         except ExecutionError as exc:
             print(f"error: {exc}")
             return 2
-        run_dir = _run_directory(control.out or out, resolved.config)
+        run_dir = _prepare(resolved, control)
         run = AirlessRun(resolved.config, run_dir, workers=control.workers, backend=backend,
                          allow_dirty=control.allow_dirty)
-        if resolved.plan["mode"] == "transient":
-            request = {k: v for k, v in resolved.plan.items()
-                       if k not in ("mode", "steps", "dt_s", "run_directory")}
-            result = run.run_transient(resolved.plan["steps"], request=request)
+        _record(run_dir, resolved, control, run)
+        if resolved.execution["mode"] == "transient":
+            result = run.run_transient(resolved.execution["steps"], request=request)
         else:
             result = run.run(max_wall_s=_wall(control))
         print(json.dumps(result, indent=1))
         return 0
 
-    return Resolved("airless", cfg.experiment_id, cfg, plan=plan,
+    return Resolved("airless", cfg.experiment_id, cfg, plan=plan, execution=execution,
+                    output_base=out,
                     _summary=lambda: [f"experiment: {cfg.experiment_id}",
                                       f"config sha256: {cfg.sha256()}",
                                       f"cycle: {cfg.cycle_s:.6g} s in {cfg.cycle_steps} steps "
                                       f"(dt = {cfg.dt:.6g} s)",
-                                      f"run: {plan['mode']}"],
+                                      f"run: {plan['mode']}"
+                                      + (f", {plan['steps']} steps" if "steps" in plan else "")],
                     _execute=execute)
 
 
@@ -713,8 +765,12 @@ def resolve_document(document: Document) -> Resolved:
         raise DocumentError(f"unknown model {model!r} (known: {', '.join(MODELS)})")
     reader = Reader(document.content, model)
     try:
-        return _RESOLVERS[model](document, reader)
+        resolved = _RESOLVERS[model](document, reader)
     except DocumentError:
         raise
     except ValueError as exc:   # the configuration classes' own validation
         raise DocumentError(f"{document.name}: {exc}") from None
+    resolved.document = document
+    if resolved.output_base is not None:
+        resolved.plan["run_directory"] = str(resolved.run_directory())
+    return resolved

@@ -7,7 +7,7 @@ from __future__ import annotations
 import pathlib
 import re
 import shutil
-from typing import TYPE_CHECKING, Mapping
+from typing import TYPE_CHECKING, Mapping, Optional
 
 from tropoi.run.bve.model import build_planet
 from tropoi.run.lifecycle import (execute_with_provenance,
@@ -153,7 +153,7 @@ def _execute_solver(cfg: "BVERunConfig", run_dir, run_config: dict) -> None:
             snapshot_mode=cfg.snapshot_mode)
 
 
-def execute_run(cfg: "BVERunConfig") -> int:
+def execute_run(cfg: "BVERunConfig", experiment_record: Optional[dict] = None) -> int:
     """Execute one resolved BVE run: run dir, provenance, then the solver.
 
     The (carefully ordered) lifecycle lives in
@@ -168,4 +168,4 @@ def execute_run(cfg: "BVERunConfig") -> int:
             c, run_dir, run_config),
         clean_artifacts=lambda out_dir: _clean_overwrite_artifacts(out_dir),
         resolve_base_dir=lambda out: _resolve_writable_base_dir(out),
-        solver_name="bve")
+        solver_name="bve", experiment_record=experiment_record)
