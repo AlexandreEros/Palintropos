@@ -17658,7 +17658,7 @@ svg text{font:11px system-ui,sans-serif;fill:var(--text)}svg .nb rect{fill:#1826
 ]
 ],
 [
-60,
+61,
 15,
 "resource(root, name)",
 [
@@ -17675,7 +17675,7 @@ svg text{font:11px system-ui,sans-serif;fill:var(--text)}svg .nb rect{fill:#1826
 ],
 [
 [
-76,
+77,
 42,
 "gauss_latitudes(cfg['nlat'])",
 [
@@ -88363,7 +88363,7 @@ null,
 ],
 [
 [
-75,
+76,
 "function",
 [
 "gauss_latitudes"
@@ -102124,19 +102124,19 @@ null,
 "34":"    path = resource(root, \"series.json\")",
 "35":"    if path.is_file():",
 "36":"        series = json.loads(path.read_text(encoding=\"utf-8\"))",
-"50":"        for key, values in series.items():",
-"58":"                                 time_axis=\"daily\", start_index=offset, units=_UNITS.get(key))",
-"59":"    for name in (\"means.npz\", \"statistics.npz\"):",
+"51":"        for key, values in series.items():",
+"59":"                                 time_axis=\"daily\", start_index=offset, units=_UNITS.get(key))",
 "6":"",
-"60":"        path = resource(root, name)",
-"61":"        if not path.is_file():",
-"62":"            continue",
+"60":"    for name in (\"means.npz\", \"statistics.npz\"):",
+"61":"        path = resource(root, name)",
+"62":"        if not path.is_file():",
+"63":"            continue",
 "7":"from tropoi.representation.archive.local_resource import resource",
-"74":"                lat = archive[\"lat\"]",
-"75":"                from tropoi.spatial.grids.quadrature import gauss_latitudes",
-"76":"                expected_lat = np.rad2deg(gauss_latitudes(cfg[\"nlat\"]))",
-"77":"                if lat.shape != expected_lat.shape or not np.allclose(lat, expected_lat, atol=1e-8):",
-"78":"                    raise ValueError(f\"{name}:lat disagrees with configured Gaussian grid\")",
+"75":"                lat = archive[\"lat\"]",
+"76":"                from tropoi.spatial.grids.quadrature import gauss_latitudes",
+"77":"                expected_lat = np.rad2deg(gauss_latitudes(cfg[\"nlat\"]))",
+"78":"                if lat.shape != expected_lat.shape or not np.allclose(lat, expected_lat, atol=1e-8):",
+"79":"                    raise ValueError(f\"{name}:lat disagrees with configured Gaussian grid\")",
 "8":""
 },
 "tropoi/representation/archive/viewer_manifest.py":{
@@ -118923,7 +118923,7 @@ null,
 }
 },
 "meta":{
-"base_commit":"cf1f469aef584e579001556b05d18d2441798d6a",
+"base_commit":"55baf62a6445b23944c5533349f5069e49ab0f9b",
 "call_depth":4,
 "command":"python -m tools.architecture.generate",
 "dynamic_import_sites":{
@@ -118967,7 +118967,7 @@ null,
 "max_sites":8,
 "package":"tropoi",
 "source_commit":null,
-"source_sha256":"9fbbff644f75c9ac3d4deca71980711c19e5947b5e986357aa2052044842d9ba",
+"source_sha256":"a49e6c1415ca15789ff8815f2d48ddd7422c415811ce3002faa0b02ea613791b",
 "source_status":"clean",
 "title":"current",
 "tool_version":"2.3.0",
@@ -189233,7 +189233,7 @@ null
 null,
 "",
 [],
-95
+96
 ],
 "752":[
 "_columns_manifest",
@@ -314177,8 +314177,8 @@ null
 "750":[
 {
 "builtin":19,
-"external":13,
-"unresolved":14
+"external":14,
+"unresolved":15
 },
 [
 [
@@ -314197,7 +314197,7 @@ null
 "path.is_file"
 ],
 [
-50,
+51,
 "unresolved",
 "series.items"
 ]

@@ -173,9 +173,9 @@
   "call_graph": {
     "call_sites": {
       "builtin": 4969,
-      "external": 3199,
+      "external": 3200,
       "internal": 3822,
-      "unresolved": 5118
+      "unresolved": 5119
     },
     "edges_by_kind": {
       "call": 1741,
@@ -1334,7 +1334,7 @@
     "package": "tropoi",
     "src": "src",
     "working_tree": {
-      "base_commit": "cf1f469aef584e579001556b05d18d2441798d6a",
+      "base_commit": "55baf62a6445b23944c5533349f5069e49ab0f9b",
       "generator": {
         "changes": [],
         "files": {
@@ -1422,7 +1422,7 @@
           "src/tropoi/representation/archive/prepared_terrain.py": "915687438a9b03f0881e1182c6635f1dec8c6ee9d0e8816bce3cfd1ba4fc8b83",
           "src/tropoi/representation/archive/radiative.py": "4b3c4d184eb09c1e3667bfee10c90b0833c024cf4d1b798c6b5c14c3b0e21334",
           "src/tropoi/representation/archive/schema.py": "db53f5138caeee6d969508f0bd3f64e98bde23a86494a6c0cb7dcdc240ba6487",
-          "src/tropoi/representation/archive/viewer_diagnostics.py": "49740655a73bdbb6973f1f42ef6901edc96fdc30c78b8ba1dce9eaa691a5cc82",
+          "src/tropoi/representation/archive/viewer_diagnostics.py": "94b1e6fbe2de1f6da076bbe0cacc64227a2ade1bcfea38f31c07dd35c4958de7",
           "src/tropoi/representation/archive/viewer_manifest.py": "b0865a67b903cc47b12cf3eaddc7826d9b4a3afb10360950be783f849e3b5af2",
           "src/tropoi/representation/archive/writer.py": "db10a0f4c144ffadb9642099832f726e9b5d53b586eaa59c20b99cbd541d793a",
           "src/tropoi/representation/diagnostics/__init__.py": "29950032dc1573f806bc05c980b6ee2c0fa5677cab03425dee607454b82e44b8",
@@ -1587,7 +1587,7 @@
           "src/tropoi/temporal/tendencies/primitive_equations.py": "d9be647815c62660fa92d6d90047503ed447f9c563860a51d34636e9fb18f249",
           "src/tropoi/temporal/tendencies/shallow_water.py": "7ae521f2378824e89f88bc467fc99321d1ef4224b037c865137e076a601da3c8"
         },
-        "sha256": "9fbbff644f75c9ac3d4deca71980711c19e5947b5e986357aa2052044842d9ba",
+        "sha256": "a49e6c1415ca15789ff8815f2d48ddd7422c415811ce3002faa0b02ea613791b",
         "status": "clean"
       }
     }
