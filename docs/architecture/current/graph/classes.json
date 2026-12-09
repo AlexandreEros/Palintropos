@@ -7155,6 +7155,14 @@
         },
         {
           "kind": "method",
+          "name": "_winds"
+        },
+        {
+          "kind": "method",
+          "name": "_winds_reference"
+        },
+        {
+          "kind": "method",
           "name": "budget_means"
         },
         {

@@ -1,0 +1,34 @@
+label                                                      calls/step    incl ms    excl ms
+term.boundary_layer_diffusion                                    1.00      88.60      34.31
+transform.synthesis.scalar@term.boundary_layer_diffusion       102.00      28.71      28.71
+transform.vector_curl_div@term.boundary_layer_diffusion          1.00      10.90      10.90
+transform.vector_curl_div@dynamics.tendency                      1.00      10.77      10.77
+bl.boundary_layer_depth                                          1.00       7.25       7.25
+transform.analysis.scalar@term.boundary_layer_diffusion         27.00       4.96       4.96
+dynamics.tendency                                                1.00      19.81       4.32
+transform.synthesis.batch@dynamics.tendency                      1.00       3.62       3.62
+physics.radiation.fluxes                                         1.00       2.97       2.97
+term.column_physics_coupling                                     1.00      10.38       2.73
+physics.radiation_and_boundary                                   1.00       5.59       2.62
+transform.synthesis.batch@term.momentum_sink_heating             1.00       2.53       2.53
+dynamics.implicit_solve                                          1.00       2.50       2.50
+term.momentum_sink_heating                                       1.00       5.07       2.21
+step                                                             1.00     128.41       2.05
+transform.synthesis.scalar@term.column_physics_coupling          5.00       1.35       1.35
+transform.analysis.batch@dynamics.tendency                       1.00       1.10       1.10
+bl.implicit_column_diffusion                                     2.00       1.00       1.00
+bl.exchange_coefficient                                          1.00       0.61       0.61
+transform.synthesis.batch@term.boundary_layer_diffusion          1.00       0.43       0.43
+bl.diffusivity_profile                                           1.00       0.42       0.42
+transform.synthesis.batch@term.column_physics_coupling           1.00       0.38       0.38
+transform.analysis.batch@term.momentum_sink_heating              1.00       0.34       0.34
+transform.analysis.batch@term.column_physics_coupling            1.00       0.34       0.34
+physics.convection                                               1.00       0.00       0.00
+
+transforms by caller (ms per step; calls per step in brackets)
+  term.boundary_layer_diffusion         45.0   synthesis.scalar 28.7 [102.0]; vector_curl_div 10.9 [1.0]; analysis.scalar 5.0 [27.0]; synthesis.batch 0.4 [1.0]
+  dynamics.tendency                     15.5   vector_curl_div 10.8 [1.0]; synthesis.batch 3.6 [1.0]; analysis.batch 1.1 [1.0]
+  term.momentum_sink_heating             2.9   synthesis.batch 2.5 [1.0]; analysis.batch 0.3 [1.0]
+  term.column_physics_coupling           2.1   synthesis.scalar 1.3 [5.0]; synthesis.batch 0.4 [1.0]; analysis.batch 0.3 [1.0]
+
+synchronised step: 128.4 ms

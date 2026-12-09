@@ -46,6 +46,24 @@ software, never a planetary result:
   measured 9.14 → 0.20 ms per solve and 18.2 → 0.29 ms for the u/v pair on
   a T4; the end-to-end effect on a run is to be measured.
 
+### Performance
+
+- **The boundary layer synthesizes the winds of all levels in one batch**
+  ([#106]). The 4K per-level scalar syntheses become one batched synthesis
+  through the dynamics' `_inv_laplacian`, `_stack_derivs` and
+  `_synthesize`. The per-level path is kept as
+  `BoundaryLayerDiffusion._winds_reference`.
+  *Numerical change*: none measured on the separable evaluator, the
+  default. There the winds and the term's tendency were bitwise equal to
+  the reference in every state tested. On the dense evaluator the GEMM's
+  summation order changes the last bits, within the dot-product
+  forward-error bound that `tests/test_boundary_layer_winds.py` derives
+  and asserts (CUDA).
+  *Performance* (T4, production loop, ms per step): Mars T21L25 with the
+  boundary layer 100.6 → 59.9 (1.68×), Mars T42L25 102.4 → 61.6 (1.66×),
+  THAI T21L40 185.0 → 130.4 (1.42×). Method and raw outputs are in
+  [t4-c4-bl-winds](docs/validation/pe-performance/t4-c4-bl-winds/README.md).
+
 ## [0.4.0] — not yet tagged
 
 This entry covers the 54 pull requests merged after the v0.3.0 baseline,
@@ -596,3 +614,4 @@ Tagged as `v0.2.0`; no changelog was kept before v0.4.0. Versions before
 [#100]: https://github.com/AlexandreEros/Palintropos/pull/100
 [#101]: https://github.com/AlexandreEros/Palintropos/pull/101
 [#104]: https://github.com/AlexandreEros/Palintropos/pull/104
+[#106]: https://github.com/AlexandreEros/Palintropos/pull/106

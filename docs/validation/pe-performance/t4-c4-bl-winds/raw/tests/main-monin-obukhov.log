@@ -1,0 +1,10 @@
+ab5726c87aceac530c7620de37494d703b12b074
+numpy 2.4.6
+
+tests/test_monin_obukhov.py:640: TypeError
+=========================== short test summary info ============================
+FAILED tests/test_monin_obukhov.py::test_a_level_below_its_roughness_length_is_lifted_to_it
+FAILED tests/test_monin_obukhov.py::test_the_monin_obukhov_flux_matches_fhz06_in_the_neutral_limit
+FAILED tests/test_monin_obukhov.py::test_the_similarity_functions_are_one_at_neutral_and_continuous
+FAILED tests/test_monin_obukhov.py::test_stable_option_two_joins_continuously_at_the_transition
+4 failed, 40 passed in 194.48s (0:03:14)

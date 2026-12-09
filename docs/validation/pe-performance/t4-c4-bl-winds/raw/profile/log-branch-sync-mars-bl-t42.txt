@@ -1,0 +1,37 @@
+{
+ "case": "mars-bl-t42",
+ "code": {
+  "git_commit": "bd368c09f778bdd795b6525d91f3dee9f1572442",
+  "git_dirty": false
+ },
+ "config_sha256": "aa12132f29171c5506676e5b0509e8f762e4fd3d573136d3277bc7d84e996840",
+ "device": {
+  "cupy": "14.0.1",
+  "name": "Tesla T4",
+  "nvidia_smi": "Tesla T4, 580.82.07, 15360 MiB",
+  "total_memory_gb": 14.56317138671875
+ },
+ "dt": 600.0,
+ "experiment_id": "dev-mars-gray-flat-bl-heated-T21L25-t42",
+ "instrumented": [
+  "GaussLatLonSphericalHarmonics.transform",
+  "GaussLatLonSphericalHarmonics.transform_batch",
+  "GaussLatLonSphericalHarmonics.inv_transform",
+  "GaussLatLonSphericalHarmonics.inv_transform_batch",
+  "GaussLatLonSphericalHarmonics.transform",
+  "GaussLatLonSphericalHarmonics.transform_batch",
+  "GaussLatLonSphericalHarmonics.inv_transform",
+  "GaussLatLonSphericalHarmonics.inv_transform_batch",
+  "so.vector_curl_div_spectral_batch"
+ ],
+ "l_max": 43,
+ "mode": "sync",
+ "nlat": 64,
+ "nlev": 25,
+ "nlon": 128,
+ "retained": 42,
+ "steps": 36,
+ "steps_per_day": 144,
+ "synchronized_seconds_per_step": 0.07442219238889594,
+ "wall_seconds": 2.679540751999866
+}

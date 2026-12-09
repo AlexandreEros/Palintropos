@@ -1,0 +1,45 @@
+{
+ "bare_seconds_per_step": 0.023913633388884945,
+ "bare_seconds_per_step_repeats": [
+  0.023827586222220514,
+  0.023913633388884945,
+  0.02419648291666792
+ ],
+ "case": "earth-t21",
+ "code": {
+  "git_commit": "bd368c09f778bdd795b6525d91f3dee9f1572442",
+  "git_dirty": false
+ },
+ "config_sha256": "748cec4b170c40a170cb14efbd6bac2e59618be54fafe6c7bc4a84ead23dd2be",
+ "device": {
+  "cupy": "14.0.1",
+  "name": "Tesla T4",
+  "nvidia_smi": "Tesla T4, 580.82.07, 15360 MiB",
+  "total_memory_gb": 14.56317138671875
+ },
+ "dt": 1200.0,
+ "experiment_id": "earth-gray-dry-heated-T21L25",
+ "l_max": 22,
+ "memory_pool_total_bytes": 66516480,
+ "memory_pool_used_bytes": 5882368,
+ "mode": "throughput",
+ "nlat": 32,
+ "nlev": 25,
+ "nlon": 64,
+ "production_loop": {
+  "days": 1,
+  "seconds_per_step": 0.027752669277778825,
+  "steps": 72
+ },
+ "retained": 21,
+ "steps": 36,
+ "steps_per_day": 72,
+ "synced_other_steps": {
+  "count": 0,
+  "mean_seconds": 0.0
+ },
+ "synced_radiation_steps": {
+  "count": 36,
+  "mean_seconds": 0.024226017916684366
+ }
+}

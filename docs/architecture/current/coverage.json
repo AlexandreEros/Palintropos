@@ -269,16 +269,16 @@
         "tropoi.temporal.hooks.rk4_real_axis_limit"
       ]
     },
-    "functions": 2143,
+    "functions": 2145,
     "modules": 210,
     "packages": 31
   },
   "limits": {
     "call_sites": {
-      "builtin": 4959,
-      "external": 3194,
-      "internal": 3807,
-      "unresolved": 5095
+      "builtin": 4960,
+      "external": 3195,
+      "internal": 3809,
+      "unresolved": 5102
     },
     "dynamic_import_sites": {
       "tropoi.representation.archive.writer": 1
