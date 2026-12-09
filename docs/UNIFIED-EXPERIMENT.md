@@ -1,0 +1,115 @@
+# Milestone: Unified Experiment Interface (v0.4.0)
+
+This milestone brings Palintropos's existing scientific capabilities together
+behind one data-driven experiment interface. It removes the fragmentation left
+by seven separate run-configuration systems. The owner approved it on
+2026-12-09 with clarifications, which are summarised below. The work builds
+on PR #109, which introduced experiment documents, the catalogue and
+experiment identity.
+
+This file is both the milestone record and its status document. Each work
+item is a GitHub issue under the milestone "v0.4.0 — Unified experiment
+interface". Each item lands as one or more PRs, and every merge to `main`
+needs the owner's approval.
+
+## Owner clarifications (2026-12-09)
+
+- **Experiment documents.** The TOML/JSON documents from #109 stay. A
+  document and a CLI invocation must resolve to the same experiment. Every
+  experiment a document can express must also be constructible through
+  public CLI flags, using reusable component definitions. Presets are
+  conveniences only.
+- **Orbit and rotation are separate.**
+  - Orbits come from one of three places: a system definition (`j2000`, with
+    sourced Keplerian initial conditions, an explicit epoch, frame and
+    primary), N-body propagation (designed-for, deferred), or elements given
+    directly. Given directly, only `a` or `period` is required and every
+    other element has a documented default.
+  - Rotation comes from the planet definition: angular speed, obliquity and
+    pole azimuth, plus a prime meridian at an epoch that an experiment may
+    override. The existing `Rotation` representation is kept.
+  - If the angular speed cannot be resolved, that is an error; there is no
+    Earth default. Zero is a valid value.
+- **Time units.**
+  - The public units are `s`, `min`, `h`, `rot` (one sidereal rotation of
+    the simulated body) and `orbit` (one orbital period). There is no `d` and
+    no solar day.
+  - A period unit is rejected when its period is undefined.
+  - No part of the integration, scheduling, coupling, checkpointing or
+    execution machinery gives 86 400 s any special meaning.
+  - `--orbit a=locked` means `period=1rot`. It implies nothing about
+    eccentricity, obliquity or substellar position.
+- **Terrain.** The shipped Mars asset should be practical while keeping
+  enough resolution for foreseeable use. There is no permanent truncation
+  cap, and the preparation resolution is configurable. Mercury, Moon and
+  Earth terrain are desirable, limited to the Mars degree, and must not
+  block the milestone. Historical run outputs are never modified.
+- **Criteria.** Published benchmarks use their published convergence
+  criteria. Routine engineering defaults, tolerances and termination
+  policies are chosen by the implementer, justified in the change, and made
+  inspectable and configurable.
+- **Benchmarks.** The benchmark directory covers the experiments behind the
+  current advertised validation claims, recovered from existing evidence
+  without inventing missing parameters. Historical evidence, reconstructed
+  definitions and newly verified public execution are kept distinct.
+  Rerunning benchmarks is not required, but the option is evaluated
+  separately.
+- **End-to-end evidence** comes only from the installed `tropoi` command,
+  with no complete preset or experiment document. Component definitions are
+  allowed. Preset loading and document loading are tested separately.
+- **GPU.**
+  - The MX110 is used for development, smoke tests and bounded regressions.
+  - Colab is used for large runs, spectral preparation and performance
+    work.
+  - CPU CI verifies everything it meaningfully can.
+  - Local and CI hardware limits are not product limits.
+
+## Work items
+
+### Required
+
+| # | Item | Issue | Status |
+|---|---|---|---|
+| W1 | **Component definitions.** Planets, stars, atmospheres, surfaces and orbital systems become data files read by one loader, with built-in and user definitions on one search path. Includes `tropoi list <collection>` and `tropoi inspect <kind> <name>`. Physical constants move out of Python factories (`physics/planets.py` `PLANETS`, the airless Mercury constants, the VPW99 and Hayne 2017 strata). Adds the `thai-sand` surface and the J2000 orbital initial-condition catalogue. | #110 | in progress |
+| W2 | **Composition from the CLI.** `tropoi run` gains `--planet/--star/--orbit/--atmosphere/--surface/... NAME k=v...`, uses the same resolver as documents, selects the model and numerical method automatically with expert overrides, and offers `--show-config`. Includes the orbit forms `a=`, `period=`, `a=locked` and spin-orbit resonance, and the units `s/min/h/rot/orbit`. | #111 | planned |
+| W3 | **Adapter retirement.** Each solver reads the resolved experiment directly: airless first, then BVE/SWE/PE, Held–Suarez and radiative. This removes the seven configuration classes and the runners they hold up. | #112 | planned |
+| W4 | **Common temporal semantics (#99).** One physical clock. Durations in `s/min/h/rot/orbit`. Snapshot intervals or counts. Independent schedules for diagnostics, coupling and checkpoints. Spin-up and sampling windows. Equilibrium and periodic termination with stated criteria. Recorded observation times. No calendar assumptions. | #99 | planned |
+| W5 | **Terrain datasets.** A discoverable MOLA Mars asset with provenance and a reproducible preparation pathway inside the package (moved out of `examples/mola_mars.py`), at configurable resolution. | #113 | planned |
+| W6 | **Opacity datasets.** Metadata for the existing tables, selection from the resolved atmosphere and radiation, explicit overrides, a supported acquisition and import interface, and clear errors for missing data. | #114 | planned |
+| W7 | **Initial states.** Reusable analytic generators, kept distinct from persisted numerical states, with the existing compatibility checks preserved. | #115 | planned |
+| W8 | **Benchmark directory.** Definitions for the experiments behind the advertised validation claims, recovered from evidence and labelled as reconstructed. | #116 | planned |
+| W9 | **End-to-end tests** through the installed `tropoi` command, without presets: BVE, SWE, PE, radiative and airless experiments; a user-created definition; overrides; rejections; persistence, reload and inspection. CPU CI runs everything it can, and GPU evidence comes from the MX110 or Colab with the commands recorded. | #117 | planned |
+| W10 | **Documentation, examples and release claims.** Examples consume public capabilities. Documentation distinguishes implemented, publicly accessible and scientifically validated. | #118 | planned |
+
+### Designed for, deferred
+
+These are not required for v0.4.0. The architecture must be able to take
+them on without another reorganisation, and no placeholders are added for
+them.
+
+- N-body propagation of system definitions from their epoch.
+- Catalogues beyond the J2000 planets and the eight most massive moons.
+- Mercury, Moon and Earth terrain assets (desirable; same machinery, at or
+  below the Mars degree).
+- General gravitational fields.
+- New atmospheric physics: clouds, chemistry, new subgrid schemes.
+- New integrators or numerical cores.
+- A solar-day time unit.
+
+## Known limitations found while planning
+
+- **thai-sand in the atmospheric model.** The coupled radiative model has a
+  slab surface (a heat capacity per unit area), not a conductive substrate.
+  A `thai-sand` definition (volumetric heat capacity 2×10⁶ J m⁻³ K⁻¹,
+  thermal inertia 2×10³ J m⁻² K⁻¹ s⁻½, so k = I²/(ρc) = 2 W m⁻¹ K⁻¹, depth
+  3 m) can be used by the airless columns. Under an atmosphere it will be
+  reported as unsupported until the substrate is coupled. It is not
+  silently collapsed into a slab.
+- **Hardcoded days.** About 90 references to day-based bookkeeping
+  (`DAY_SECONDS`, `_whole_days`, `_until_day`, `DAY`) remain in the runners.
+  W4 removes them, and until then definitions are respelled in `h` or `s`.
+
+## Status log
+
+- 2026-12-09: milestone recorded; branch `feature/unified-experiment` from
+  `main` (2537a5a); W1 started.
