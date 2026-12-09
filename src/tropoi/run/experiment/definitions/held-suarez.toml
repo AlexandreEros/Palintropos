@@ -1,0 +1,47 @@
+schema = "palintropos.experiment/1"
+model = "held_suarez"
+description = "The protocol configuration (PROTOCOL.md §2): evolved T42 (store l_max 43, retain 42 — Dinosaur's spectral layout), L20, 64x128 state grid, 1200 days, dt 900 s. The fine product grid for l_max 43 is 65x130 while Dinosaur samples 64x128: the match is the retained spectral resolution and the checked reference parameters, not identical product sampling."
+
+[planet]
+radius_m = 6371000.0
+angular_velocity_rad_s = 7.292e-05
+gravity_m_s2 = 9.8
+
+[atmosphere]
+cp_j_kg_k = 1004.0
+kappa = 0.2857142857142857
+reference_pressure_pa = 100000.0
+
+[physics]
+friction_time = "1 d"
+radiative_time_free = "40 d"
+radiative_time_surface = "4 d"
+sigma_b = 0.7
+delta_t_y_k = 60.0
+delta_theta_z_k = 10.0
+t_max_k = 315.0
+t_min_k = 200.0
+
+[initial]
+temperature_k = 300.0
+surface_pressure_pa = 100000.0
+
+[discretization]
+l_max = 43
+retained_truncation = 42
+nlat = 64
+nlon = 128
+levels = 20
+
+[integration]
+step = "900 s"
+damping_scheme = "lagged"
+
+[time]
+duration = "1200 d"
+spinup = "200 d"
+
+[output]
+statistics_block = "200 d"
+checkpoint_interval = "10 d"
+state_interval = "10 d"

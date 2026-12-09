@@ -4746,6 +4746,145 @@
       "qualname": "ExecutionError"
     },
     {
+      "decorators": [
+        "dataclass(frozen=True)"
+      ],
+      "external_bases": [],
+      "id": "tropoi.run.experiment.catalog.Definition",
+      "members": [],
+      "module": "tropoi.run.experiment.catalog",
+      "qualname": "Definition"
+    },
+    {
+      "decorators": [
+        "dataclass"
+      ],
+      "external_bases": [],
+      "id": "tropoi.run.experiment.document.Document",
+      "members": [
+        {
+          "kind": "method",
+          "name": "canonical_json"
+        },
+        {
+          "kind": "property",
+          "name": "model"
+        },
+        {
+          "kind": "method",
+          "name": "sha256"
+        }
+      ],
+      "module": "tropoi.run.experiment.document",
+      "qualname": "Document"
+    },
+    {
+      "decorators": [],
+      "external_bases": [
+        "ValueError"
+      ],
+      "id": "tropoi.run.experiment.document.DocumentError",
+      "members": [],
+      "module": "tropoi.run.experiment.document",
+      "qualname": "DocumentError"
+    },
+    {
+      "decorators": [],
+      "external_bases": [],
+      "id": "tropoi.run.experiment.document.Reader",
+      "members": [
+        {
+          "kind": "method",
+          "name": "__init__"
+        },
+        {
+          "kind": "method",
+          "name": "_lookup"
+        },
+        {
+          "kind": "method",
+          "name": "finish"
+        },
+        {
+          "kind": "method",
+          "name": "get"
+        },
+        {
+          "kind": "method",
+          "name": "has"
+        },
+        {
+          "kind": "method",
+          "name": "one_of"
+        },
+        {
+          "kind": "method",
+          "name": "put"
+        }
+      ],
+      "module": "tropoi.run.experiment.document",
+      "qualname": "Reader"
+    },
+    {
+      "decorators": [
+        "dataclass"
+      ],
+      "external_bases": [],
+      "id": "tropoi.run.experiment.models.Resolved",
+      "members": [
+        {
+          "kind": "method",
+          "name": "config_dict"
+        },
+        {
+          "kind": "method",
+          "name": "config_sha256"
+        },
+        {
+          "kind": "method",
+          "name": "document_fingerprint"
+        },
+        {
+          "kind": "method",
+          "name": "execute"
+        },
+        {
+          "kind": "method",
+          "name": "execution_fingerprint"
+        },
+        {
+          "kind": "method",
+          "name": "run_directory"
+        },
+        {
+          "kind": "method",
+          "name": "summary_lines"
+        }
+      ],
+      "module": "tropoi.run.experiment.models",
+      "qualname": "Resolved"
+    },
+    {
+      "decorators": [
+        "dataclass"
+      ],
+      "external_bases": [],
+      "id": "tropoi.run.experiment.models.RunControl",
+      "members": [],
+      "module": "tropoi.run.experiment.models",
+      "qualname": "RunControl"
+    },
+    {
+      "decorators": [],
+      "external_bases": [
+        "RuntimeError"
+      ],
+      "id": "tropoi.run.experiment.record.RunDirectoryError",
+      "members": [],
+      "module": "tropoi.run.experiment.record",
+      "qualname": "RunDirectoryError"
+    },
+    {
       "decorators": [],
       "external_bases": [
         "RuntimeError"

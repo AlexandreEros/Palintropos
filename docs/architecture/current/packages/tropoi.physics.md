@@ -67,6 +67,7 @@ flowchart LR
     p_tropoi_ophysics_oradiation["package physics.radiation"]
     p_tropoi_orepresentation_ovisual["package representation.visual"]
     p_tropoi_orun_oairless["package run.airless"]
+    p_tropoi_orun_oexperiment["package run.experiment"]
     p_tropoi_orun_oradiative["package run.radiative"]
     p_tropoi_otemporal["package temporal"]
     p_tropoi_otemporal_otendencies["package temporal.tendencies"]
@@ -114,6 +115,9 @@ flowchart LR
     p_tropoi_orun_oairless -->|1| n_tropoi_ophysics_oinsolation
     p_tropoi_orun_oairless -->|1| n_tropoi_ophysics_omaterials
     p_tropoi_orun_oairless -->|1| n_tropoi_ophysics_osubstrate
+    p_tropoi_orun_oexperiment -.->|1| n_tropoi_ophysics_ocomposition
+    p_tropoi_orun_oexperiment -.->|1| n_tropoi_ophysics_oconstants
+    p_tropoi_orun_oexperiment -.->|1| n_tropoi_ophysics_othermodynamics
     p_tropoi_orun_oradiative -->|1| n_tropoi_ophysics_ocolumn__model
     p_tropoi_orun_oradiative -.->|1| n_tropoi_ophysics_ocomposition
     p_tropoi_orun_oradiative -->|1| n_tropoi_ophysics_oconvection
@@ -135,6 +139,7 @@ flowchart LR
     class p_tropoi_ophysics_oradiation other
     class p_tropoi_orepresentation_ovisual other
     class p_tropoi_orun_oairless other
+    class p_tropoi_orun_oexperiment other
     class p_tropoi_orun_oradiative other
     class p_tropoi_otemporal other
     class p_tropoi_otemporal_otendencies other

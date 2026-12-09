@@ -78,7 +78,8 @@ def execute_with_provenance(cfg, *,
                             clean_artifacts: Callable[[pathlib.Path], None],
                             resolve_base_dir: Callable,
                             notes: Optional[dict] = None,
-                            solver_name: Optional[str] = None) -> int:
+                            solver_name: Optional[str] = None,
+                            experiment_record: Optional[dict] = None) -> int:
     """Execute one resolved run inside the full provenance lifecycle.
 
     ``cfg`` must expose ``out``, ``experiment``, ``overwrite``, and
@@ -88,7 +89,14 @@ def execute_with_provenance(cfg, *,
     / ``diagnostic_definitions`` manifest blocks derived from the resolved
     run configuration; None writes a manifest without them (legacy
     callers). The blocks never touch ``run_config`` or the run id.
+
+    ``experiment_record`` (from ``tropoi run EXPERIMENT``) maps
+    ``experiment.json`` to the experiment record and ``invocations.jsonl``
+    to its invocation lines (:mod:`tropoi.run.experiment.record`). They are
+    written beside ``config.json`` and never enter ``run_config`` or the run
+    id. A capsule reused via ``--overwrite`` loses any earlier record.
     """
+    from tropoi.run.experiment.record import INVOCATIONS, RECORD
     from tropoi.representation.archive.writer import (
         RUN_STATUS_COMPLETED, RUN_STATUS_FAILED, RUN_STATUS_RUNNING,
         RunProvenanceError, atomic_write_text, create_run_dir, failure_record,
@@ -142,6 +150,14 @@ def execute_with_provenance(cfg, *,
     # Write initial provenance so an interrupted or failing run leaves a
     # traceable capsule marked 'running' / 'failed', not a silent hole.
     atomic_write_text(out_dir / "config.json", json.dumps(run_config, indent=2))
+    for name in (RECORD, INVOCATIONS):
+        (out_dir / name).unlink(missing_ok=True)
+    if experiment_record is not None:
+        atomic_write_text(out_dir / RECORD,
+                          json.dumps(experiment_record[RECORD], indent=1, sort_keys=True))
+        atomic_write_text(out_dir / INVOCATIONS,
+                          "".join(json.dumps(line, sort_keys=True) + "\n"
+                                  for line in experiment_record[INVOCATIONS]))
     blocks = (provenance_blocks(solver_name, run_config)
               if solver_name is not None else {})
     write_run_manifest(out_dir, run_config,

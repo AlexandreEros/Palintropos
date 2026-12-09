@@ -1,0 +1,45 @@
+schema = "palintropos.experiment/1"
+model = "radiative"
+description = "A dry Earth with the gray radiation, slab surface and bulk sensible exchange of Frierson, Held & Zurita-Gotor (2006), Table 1."
+
+[planet]
+radius_m = 6376000.0
+angular_velocity_rad_s = 7.292e-05
+gravity_m_s2 = 9.8
+
+[atmosphere]
+gas_constant_j_kg_k = 287.04
+cp_j_kg_k = 1004.64
+reference_pressure_pa = 100000.0
+
+[surface]
+heat_capacity_j_m2_k = 10000000.0
+albedo = 0.0
+emissivity = 1.0
+initial_temperature_k = 285.0
+
+[initial]
+kind = "isothermal"
+temperature_k = 264.0
+
+[physics]
+insolation = {kind = "frierson", net_solar_constant = 938.4, delta_s = 1.4}
+longwave = {kind = "frierson", tau_equator = 6.0, tau_pole = 1.5, linear_fraction = 0.1}
+shortwave = {kind = "transparent"}
+convection = {timescale = 0.0}
+sensible = {roughness_length = 3.21e-05, critical_richardson = 1.0, gustiness = 1.0}
+drag = {kind = "held_suarez", k_f_per_day = 1.0, sigma_b = 0.7}
+frictional_heating = true
+
+[discretization]
+l_max = 22
+retained_truncation = 21
+nlat = 32
+nlon = 64
+vertical = {kind = "frierson", nlev = 25}
+
+[integration]
+step = "1200 s"
+
+[time]
+duration = "300 d"

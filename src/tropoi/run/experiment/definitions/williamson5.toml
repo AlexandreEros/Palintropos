@@ -1,0 +1,18 @@
+schema = "palintropos.experiment/1"
+model = "swe"
+description = "Williamson et al. (1992) case 5, zonal flow over an isolated conical mountain on the benchmark's ideal sphere: the T42 configuration of the comparison in docs/validation/williamson5_mri_2026-07-30.md."
+
+[initial]
+scenario = "williamson5"
+
+[discretization]
+grid = "latlon"
+l_max = 42
+nlat = 64
+nlon = 128
+
+[time]
+duration = "15 d"
+
+[output]
+snapshots = 4

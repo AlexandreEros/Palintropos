@@ -11,6 +11,7 @@ Index: [all packages](../index.md) · parent [`tropoi`](tropoi.md)
 | `tropoi.cli` | empty | – | – |
 | `tropoi.cli.capsule` | code | – | `add_arguments`, `fetch_capsule`, `read_archive`, `read_receipt`, `verify_capsule` |
 | `tropoi.cli.clear_cache` | code | – | `add_arguments`, `clear_cupy_cache`, `run`, `verify_kernel_source` |
+| `tropoi.cli.experiment` | code | – | `add_run_arguments`, `add_source_arguments`, `build_run_parser`, `describe`, `inspect_experiment`, `list_experiments`, `list_models`, `run_command` |
 | `tropoi.cli.generate_planet` | code | – | `add_arguments`, `resolve_output_path`, `run` |
 | `tropoi.cli.main` | code | – | `add_bve_arguments`, `add_pe_arguments`, `add_swe_arguments`, `build_parser`, `main`, `run_bve_command`, `run_initial_state_command` |
 | `tropoi.cli.terrain` | code | – | `add_arguments`, `add_prepare_arguments`, `build_raster`, `default_gauss_grid`, `run_prepare` |
@@ -29,6 +30,7 @@ flowchart LR
         n_tropoi_ocli["cli"]
         n_tropoi_ocli_ocapsule["cli.capsule"]
         n_tropoi_ocli_oclear__cache["cli.clear#95;cache"]
+        n_tropoi_ocli_oexperiment["cli.experiment"]
         n_tropoi_ocli_ogenerate__planet["cli.generate#95;planet"]
         n_tropoi_ocli_omain["cli.main"]
         n_tropoi_ocli_oterrain["cli.terrain"]
@@ -38,6 +40,8 @@ flowchart LR
     p_tropoi_orun_oairless["package run.airless"]
     p_tropoi_orun_obve["package run.bve"]
     p_tropoi_orun_ocustom["package run.custom"]
+    p_tropoi_orun_oexperiment["package run.experiment"]
+    p_tropoi_orun_oheld__suarez["package run.held#95;suarez"]
     p_tropoi_orun_ope["package run.pe"]
     p_tropoi_orun_oswe["package run.swe"]
     p_tropoi_ospatial["package spatial"]
@@ -45,17 +49,21 @@ flowchart LR
     p_tropoi_ospatial_otransforms_ocuda["package spatial.transforms.cuda"]
     n_tropoi_ocli_omain --> n_tropoi_ocli_ocapsule
     n_tropoi_ocli_omain --> n_tropoi_ocli_oclear__cache
+    n_tropoi_ocli_omain -.-> n_tropoi_ocli_oexperiment
     n_tropoi_ocli_omain --> n_tropoi_ocli_ogenerate__planet
     n_tropoi_ocli_omain --> n_tropoi_ocli_oterrain
     n_tropoi_ocli_oclear__cache -.->|1| p_tropoi_ospatial_otransforms_ocuda
+    n_tropoi_ocli_oexperiment -.->|4| p_tropoi_orun_oexperiment
+    n_tropoi_ocli_oexperiment -.->|2| p_tropoi_orun_oheld__suarez
     n_tropoi_ocli_ogenerate__planet -.->|1| p_tropoi_orepresentation_ovisual
     n_tropoi_ocli_ogenerate__planet -.->|2| p_tropoi_ospatial
     n_tropoi_ocli_ogenerate__planet -.->|2| p_tropoi_ospatial_oterrain
     n_tropoi_ocli_omain -.->|4| p_tropoi_orepresentation_oarchive
     n_tropoi_ocli_omain -.->|6| p_tropoi_orepresentation_ovisual
     n_tropoi_ocli_omain -.->|1| p_tropoi_orun_oairless
-    n_tropoi_ocli_omain -->|3| p_tropoi_orun_obve
+    n_tropoi_ocli_omain -->|2| p_tropoi_orun_obve
     n_tropoi_ocli_omain -.->|1| p_tropoi_orun_ocustom
+    n_tropoi_ocli_omain -.->|2| p_tropoi_orun_oexperiment
     n_tropoi_ocli_omain -.->|2| p_tropoi_orun_ope
     n_tropoi_ocli_omain -.->|2| p_tropoi_orun_oswe
     n_tropoi_ocli_omain -.->|1| p_tropoi_ospatial
@@ -68,6 +76,8 @@ flowchart LR
     class p_tropoi_orun_oairless other
     class p_tropoi_orun_obve other
     class p_tropoi_orun_ocustom other
+    class p_tropoi_orun_oexperiment other
+    class p_tropoi_orun_oheld__suarez other
     class p_tropoi_orun_ope other
     class p_tropoi_orun_oswe other
     class p_tropoi_ospatial other
@@ -84,7 +94,8 @@ No classes.
 * [`calls/cli-capsule-command.mmd`](../calls/cli-capsule-command.mmd)
 * [`calls/cli-gen.mmd`](../calls/cli-gen.mmd)
 * [`calls/cli-inspect.mmd`](../calls/cli-inspect.mmd)
-* [`calls/cli-list-presets.mmd`](../calls/cli-list-presets.mmd)
+* [`calls/cli-list-experiments.mmd`](../calls/cli-list-experiments.mmd)
+* [`calls/cli-list-models.mmd`](../calls/cli-list-models.mmd)
 * [`calls/cli-list-scenarios.mmd`](../calls/cli-list-scenarios.mmd)
 * [`calls/cli-plot.mmd`](../calls/cli-plot.mmd)
 * [`calls/cli-recompile.mmd`](../calls/cli-recompile.mmd)

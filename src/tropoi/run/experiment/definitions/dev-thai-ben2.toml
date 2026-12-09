@@ -1,0 +1,55 @@
+schema = "palintropos.experiment/1"
+model = "radiative"
+description = "DEVELOPMENT EXPERIMENT with a THAI dry composition and real-gas longwave absorption; not a THAI reproduction (docs/radiation/OPACITY.md, docs/radiation/THAI_BEN_PLAN.md)."
+
+[planet]
+radius_m = 5798000.0
+rotation_period = "6.1 d"
+gravity_m_s2 = 9.12
+spins_per_orbit = 1
+subsolar_longitude_at_epoch_deg = 0.0
+
+[orbit]
+stellar_constant_w_m2 = 900.0
+period = "6.1 d"
+eccentricity = 0.0
+
+[atmosphere]
+composition = "thai_ben2"
+cp_temperature_k = 250.0
+reference_pressure_pa = 100000.0
+
+[surface]
+heat_capacity_j_m2_k = 2000000.0
+albedo = 0.3
+emissivity = 1.0
+initial_temperature_k = 300.0
+
+[initial]
+kind = "isothermal"
+temperature_k = 300.0
+
+[physics]
+longwave = {kind = "correlated_k", tables = [{file = "thai-ben2-sp-lw-17-dsa-mars.npz", sha256 = "9d4c18a6822690aa12051598695ca4d6946324bb36f8752a35d57b9963087e18"}], mass_fractions = {thai_ben2 = 1.0}, bounds = "error"}
+shortwave = {kind = "transparent"}
+sensible = {roughness_length = 0.01, critical_richardson = 1.0, gustiness = 0.0, implicit = true}
+boundary_layer = {roughness_length = 0.01, critical_richardson = 1.0, rich_crit_pbl = 1.0, frac_inner = 0.1, gustiness = 0.0}
+frictional_heating = true
+radiation_interval_steps = 3
+
+[discretization]
+l_max = 22
+retained_truncation = 21
+nlat = 32
+nlon = 64
+vertical = {kind = "stretched", nlev = 40, sigma_top = 4e-05, linear_scale = 0.15}
+
+[integration]
+step = "1200 s"
+
+[time]
+duration = "5 d"
+
+[output]
+checkpoint_interval = "1 d"
+state_interval = "1 d"

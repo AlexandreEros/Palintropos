@@ -141,29 +141,30 @@ def initial_state_from_preset(solver: str, settings: Optional[Mapping] = None,
     ``settings`` are the explicit run settings, with the CLI's destination
     names (for example ``{"scenario": "rh4", "lmax": 21}`` or
     ``{"scenario": "williamson5", "grid": "latlon", "nlat": 64, "nlon":
-    128, "lmax": 42}``); ``preset`` names a ``tropoi run bve --preset``
-    bundle. Configuration errors are raised before CUDA is touched.
+    128, "lmax": 42}``). ``preset`` instead names an experiment definition
+    of that model (``tropoi list experiments``; overrides belong in the
+    definition or in ``--set``, so it takes no ``settings``). Configuration
+    errors are raised before CUDA is touched.
     """
     from tropoi.run.bve.config import BVERunConfig
     from tropoi.run.swe.config import SWERunConfig
 
-    settings = dict(settings or {})
-    if solver == "bve":
-        preset_settings = None
-        if preset is not None:
-            from tropoi.run.bve.presets import PRESETS
-            if preset not in PRESETS:
-                raise ValueError(
-                    f"unknown BVE preset {preset!r}; choose from "
-                    f"{sorted(PRESETS)}")
-            preset_settings = PRESETS[preset]["settings"]
-        cfg = BVERunConfig.resolve(settings, preset_settings)
-    elif solver == "swe":
-        if preset is not None:
-            raise ValueError("the SWE has no named presets; pass settings")
-        cfg = SWERunConfig.resolve(settings)
-    else:
+    if solver not in ("bve", "swe"):
         raise ValueError(
             f"solver must be 'bve' or 'swe' (PE is not supported), got "
             f"{solver!r}")
+    settings = dict(settings or {})
+    if preset is not None:
+        if settings:
+            raise ValueError("give an experiment name or settings, not both")
+        from tropoi.run.experiment.catalog import resolve
+        _, resolved = resolve(preset)
+        if resolved.model != solver:
+            raise ValueError(f"experiment {preset!r} is a {resolved.model} experiment, "
+                             f"not {solver}")
+        cfg = resolved.config
+    elif solver == "bve":
+        cfg = BVERunConfig.resolve(settings)
+    else:
+        cfg = SWERunConfig.resolve(settings)
     return initial_state_from_config(cfg, label=label, preset=preset)

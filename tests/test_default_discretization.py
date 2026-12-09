@@ -195,11 +195,13 @@ def test_the_cli_supplies_no_grid_of_its_own():
         assert args.nlat is None and args.nlon is None
 
 
-def test_every_bve_preset_lands_on_the_default_grid():
-    from tropoi.run.bve.config import BVERunConfig
-    from tropoi.run.bve.presets import PRESETS
-    for name, preset in PRESETS.items():
-        cfg = BVERunConfig.resolve({}, preset["settings"])
+def test_every_bve_experiment_lands_on_the_default_grid():
+    from tropoi.run.experiment.catalog import definitions, resolve
+    for name in definitions():
+        _, resolved = resolve(name)
+        if resolved.model != "bve":
+            continue
+        cfg = resolved.config
         assert cfg.grid == "latlon", name
         assert (cfg.nlat, cfg.nlon) == gauss_grid_for_truncation(cfg.lmax), name
 

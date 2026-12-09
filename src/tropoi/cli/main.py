@@ -2,11 +2,15 @@
 
 Command tree::
 
-    tropoi run bve [...]        run the barotropic vorticity solver
-    tropoi run swe [...]        run the rotating shallow-water solver
-    tropoi run pe  [...]        run the dry primitive-equation solver
-    tropoi list presets         named run configurations
+    tropoi run EXPERIMENT       run an experiment: a definition name or a document
+    tropoi run bve [...]        the barotropic vorticity solver, configured by flags
+    tropoi run swe [...]        the rotating shallow-water solver, configured by flags
+    tropoi run pe  [...]        the dry primitive-equation solver, configured by flags
+    tropoi run airless [...]    airless conductive columns, configured by flags
+    tropoi list experiments     the experiments 'tropoi run' resolves, built-in and user
+    tropoi list models          the equations an experiment document can name
     tropoi list scenarios       initial-condition scenarios
+    tropoi inspect EXPERIMENT   the resolved experiment, before running it
     tropoi inspect RUN_PATH     summarize a finished run from its manifest
     tropoi plot RUN_PATH        draw a saved run (maps, overlays, diagnostics)
     tropoi gen [...]            demo planet + summary plot
@@ -14,7 +18,8 @@ Command tree::
 
 ``tropoi validate`` and ``tropoi list planets`` are reserved: there is no
 automated validation scorer and no planet catalog yet, so they are neither
-implemented nor advertised.
+implemented nor advertised. Experiments (``tropoi run EXPERIMENT``) are
+resolved by ``tropoi.run.experiment`` and dispatched by ``cli.experiment``.
 
 Design rules for this module:
 
@@ -25,11 +30,11 @@ Design rules for this module:
 - Every run-bve option parses with a ``None`` default so that explicit
   values are distinguishable from defaults; the documented defaults live in
   ``run.bve.config.BASE_DEFAULTS`` and are applied during resolution, which
-  enforces the precedence: explicit flag > preset value > ordinary default.
+  enforces the precedence: explicit flag > ordinary default.
 - Resolution, cross-field validation, snapshot schedules, and plot
   selection live in ``tropoi.run.bve.config`` (BVERunConfig);
   this module owns parsing, option aliases, and command dispatch.
-  Named preset bundles live in run.bve.presets.
+  Named configurations are experiment definitions (tropoi.run.experiment).
 """
 from __future__ import annotations
 
@@ -38,7 +43,6 @@ import sys
 from typing import Optional, Sequence
 
 from tropoi.cli import clear_cache, generate_planet
-from tropoi.run.bve.presets import PRESETS
 from tropoi.cli import terrain as terrain_cli
 from tropoi.cli import capsule as capsule_cli
 from tropoi.run.bve.config import (  # import-light (stdlib only)
@@ -72,7 +76,7 @@ BACKEND_CHOICES = ("geodesic", "latlon", "gauss-latlon")
 _BVE_EXAMPLES = """\
 examples:
   tropoi run bve                          Gauss lat-lon 32x64, two_vortices, 1 day, 5 snapshots
-  tropoi run bve --preset rh4             documented RH4 validation configuration
+  tropoi run rh4                          documented RH4 validation experiment
   tropoi run bve --days 1 --n-snapshots 9
   tropoi run bve --n-snapshots 20 --no-plots
   tropoi run bve --n-snapshots 1 --plot summary
@@ -100,10 +104,6 @@ def _add_initial_state_argument(parser: argparse.ArgumentParser,
 def add_bve_arguments(parser: argparse.ArgumentParser) -> None:
     """All `run bve` options. Every default is None (see module docstring)."""
     _add_initial_state_argument(parser, "bve")
-    parser.add_argument(
-        "--preset", choices=sorted(PRESETS), default=None,
-        help="Named bundle of settings (see 'tropoi list presets'). "
-             "Explicit options override the preset.")
     parser.add_argument(
         "--backend", "--grid", dest="grid", choices=list(BACKEND_CHOICES),
         default=None,
@@ -210,15 +210,12 @@ def run_bve_command(args: argparse.Namespace,
     """Resolve, print the resolved configuration, and dispatch the run."""
     if getattr(args, "initial_state", None) is not None:
         return run_initial_state_command("bve", args, parser)
-    preset_name = getattr(args, "preset", None)
     explicit = {k: getattr(args, k, None) for k in _EXPLICIT_KEYS}
     try:
-        cfg = BVERunConfig.resolve(
-            explicit=explicit,
-            preset=PRESETS[preset_name]["settings"] if preset_name else None)
+        cfg = BVERunConfig.resolve(explicit=explicit)
     except ValueError as err:
         parser.error(str(err))
-    print("\n".join(cfg.summary_lines(preset=preset_name)))
+    print("\n".join(cfg.summary_lines()))
     # Heavy imports (CuPy, matplotlib) happen inside execute_run.
     from tropoi.run.bve import execution as bve_module
     return bve_module.execute_run(cfg)
@@ -227,7 +224,7 @@ def run_bve_command(args: argparse.Namespace,
 #: Options a saved initial state makes meaningless: it already prescribes
 #: them. ``dest -> flag`` per solver.
 _INITIAL_STATE_CONFLICTS = {
-    "bve": {"preset": "--preset", "scenario": "--scenario",
+    "bve": {"scenario": "--scenario",
             "day_hours": "--day-hours",
             "radius_earth_units": "--radius-earth-units"},
     "swe": {"scenario": "--scenario", "day_hours": "--day-hours",
@@ -663,14 +660,14 @@ def _cmd_run_pe(args: argparse.Namespace) -> int:
 # list
 # ---------------------------------------------------------------------------
 
-def _cmd_list_presets(args: argparse.Namespace) -> int:
-    for name in sorted(PRESETS):
-        entry = PRESETS[name]
-        print(f"{name}")
-        print(f"    {entry['description']}")
-        settings = ", ".join(f"{k}={v}" for k, v in entry["settings"].items())
-        print(f"    sets: {settings}")
-    return 0
+def _cmd_list_experiments(args: argparse.Namespace) -> int:
+    from tropoi.cli import experiment as experiment_cli
+    return experiment_cli.list_experiments(args)
+
+
+def _cmd_list_models(args: argparse.Namespace) -> int:
+    from tropoi.cli import experiment as experiment_cli
+    return experiment_cli.list_models(args)
 
 
 def _cmd_list_scenarios(args: argparse.Namespace) -> int:
@@ -758,6 +755,22 @@ def _describe_state_fields(manifest: dict, run_config: dict):
     return ", ".join(parts) + f"; l_max={schema.l_max}" + source
 
 
+def _names_experiment(target: str, args) -> bool:
+    """Whether TARGET is an experiment name or document rather than a run."""
+    import pathlib
+    path = pathlib.Path(target)
+    if path.is_file():
+        return path.suffix in (".toml", ".json")
+    if path.exists():
+        return False
+    from tropoi.run.experiment.catalog import definitions
+    from tropoi.run.experiment.document import DocumentError
+    try:
+        return target in definitions(getattr(args, "definitions", []) or [])
+    except DocumentError:
+        return True     # the experiment inspector reports the catalogue error
+
+
 def _cmd_inspect(args: argparse.Namespace) -> int:
     import json
 
@@ -775,6 +788,11 @@ def _cmd_inspect(args: argparse.Namespace) -> int:
         return _error("--field requires --snapshot INDEX")
     run_dir, note = _resolve_inspect_target(args.run_path)
     if run_dir is None:
+        if _names_experiment(args.run_path, args):
+            from tropoi.cli import experiment as experiment_cli
+            if args.snapshot is not None:
+                return _error("--snapshot and --field describe a finished run")
+            return experiment_cli.inspect_experiment(args.run_path, args)
         return _error(
             f"no run found under: {args.run_path} (expected a run directory, "
             "an experiment directory, or a base directory with latest_run.txt)")
@@ -1279,10 +1297,11 @@ def _cmd_recompile(args: argparse.Namespace) -> int:
 
 _TOP_EXAMPLES = """\
 examples:
-  tropoi run bve --preset rh4
+  tropoi list experiments
+  tropoi inspect held-suarez-smoke
+  tropoi run rh4
+  tropoi run rh4 --set planet.rotation_period="12 h" --duration "2 d"
   tropoi run bve --backend gauss-latlon --scenario two_vortices --days 10
-  tropoi run bve --days 1 --n-snapshots 9
-  tropoi list presets
   tropoi inspect runs
   tropoi terrain prepare --expression "1000*cos(radians(lat))**2" --solver pe --out terrain/hills
 """
@@ -1294,11 +1313,16 @@ def _cmd_run_airless(args) -> int:
     return execute(args, args._parser)
 
 
+#: The flag-configured solver subcommands of ``tropoi run``; any other first
+#: word names an experiment.
+_SOLVERS = ("bve", "swe", "pe", "airless")
+
+
 def build_parser() -> argparse.ArgumentParser:
     parser = argparse.ArgumentParser(
         prog="tropoi",
-        description="Palintropos - spectral dynamical cores on the sphere "
-                    "(barotropic vorticity and rotating shallow water).",
+        description="Palintropos - a planetary physics laboratory: run, inspect and "
+                    "compose experiments ('tropoi list experiments').",
         epilog=_TOP_EXAMPLES,
         formatter_class=argparse.RawDescriptionHelpFormatter)
     commands = parser.add_subparsers(dest="command", metavar="COMMAND")
@@ -1307,10 +1331,15 @@ def build_parser() -> argparse.ArgumentParser:
 
     # tropoi run <solver>
     run_parser = commands.add_parser(
-        "run", help="Run a solver.",
-        description="Run a solver: the barotropic vorticity equation (bve), "
-                    "the rotating shallow-water equations (swe), the dry primitive "
-                    "equations (pe) or airless conductive columns (airless).")
+        "run", help="Run an experiment (or a solver configured by flags).",
+        usage="tropoi run EXPERIMENT [--set SECTION.KEY=VALUE ...] [options]\n"
+              "       tropoi run {bve,swe,pe,airless} [flags]",
+        description="Run an experiment: 'tropoi run EXPERIMENT' with a name from "
+                    "'tropoi list experiments' or a document path "
+                    "('tropoi run EXPERIMENT --help'). The solver subcommands below "
+                    "configure the barotropic vorticity equation (bve), the rotating "
+                    "shallow-water equations (swe), the dry primitive equations (pe) "
+                    "or airless conductive columns (airless) by flags.")
     solvers = run_parser.add_subparsers(dest="solver", metavar="SOLVER",
                                         required=True)
     bve_parser = solvers.add_parser(
@@ -1357,13 +1386,23 @@ def build_parser() -> argparse.ArgumentParser:
 
     # tropoi list <topic>
     list_parser = commands.add_parser(
-        "list", help="List presets or scenarios.",
-        description="List available presets or initial-condition scenarios.")
+        "list", help="List experiments, models or scenarios.",
+        description="List what 'tropoi run' can resolve.")
     topics = list_parser.add_subparsers(dest="topic", metavar="TOPIC",
                                         required=True)
-    presets_parser = topics.add_parser(
-        "presets", help="Named run configurations for 'tropoi run bve --preset'.")
-    presets_parser.set_defaults(_handler=_cmd_list_presets)
+    experiments_parser = topics.add_parser(
+        "experiments", help="Experiments for 'tropoi run EXPERIMENT', built-in and user.")
+    experiments_parser.add_argument("--model", default=None,
+                                    help="Only experiments of this model.")
+    experiments_parser.add_argument("--long", action="store_true",
+                                    help="Full descriptions.")
+    experiments_parser.add_argument(
+        "--definitions", action="append", default=[], metavar="DIR",
+        help="Also list the documents in DIR (as 'tropoi run --definitions').")
+    experiments_parser.set_defaults(_handler=_cmd_list_experiments)
+    models_parser = topics.add_parser(
+        "models", help="The equations an experiment document can name.")
+    models_parser.set_defaults(_handler=_cmd_list_models)
     scenarios_parser = topics.add_parser(
         "scenarios", help="Initial-condition scenarios for 'tropoi run bve --scenario'.")
     scenarios_parser.set_defaults(_handler=_cmd_list_scenarios)
@@ -1378,13 +1417,21 @@ def build_parser() -> argparse.ArgumentParser:
 
     # tropoi inspect RUN_PATH
     inspect_parser = commands.add_parser(
-        "inspect", help="Summarize a run directory from its manifest.",
-        description="Print a summary of a finished run from its manifest.json"
-                    " / config.json. Never initializes CUDA.")
+        "inspect", help="Summarize an experiment before it runs, or a finished run.",
+        description="Print the resolved configuration of an experiment (a name from "
+                    "'tropoi list experiments' or a document path, with any --set "
+                    "overrides), or a summary of a finished run from its "
+                    "manifest.json / config.json. Never initializes CUDA.")
     inspect_parser.add_argument(
-        "run_path",
-        help="A run directory, an experiment directory, or a base directory "
-             "containing latest_run.txt (e.g. 'runs').")
+        "run_path", metavar="TARGET",
+        help="An experiment name or document; or a run directory, an experiment "
+             "output directory, or a base directory containing latest_run.txt "
+             "(e.g. 'runs').")
+    from tropoi.cli.experiment import add_source_arguments
+    add_source_arguments(inspect_parser)
+    inspect_parser.add_argument("--json", action="store_true",
+                                help="Experiments: the resolved document and "
+                                     "configuration as JSON.")
     inspect_parser.add_argument(
         "--snapshot", type=int, default=None, metavar="INDEX",
         help="Also describe one stored snapshot by saved output index "
@@ -1529,6 +1576,11 @@ def main(argv: Optional[Sequence[str]] = None) -> int:
     # people running them. "default" prints each distinct one once.
     import warnings
     warnings.simplefilter("default", DeprecationWarning)
+    argv = list(sys.argv[1:] if argv is None else argv)
+    if len(argv) >= 2 and argv[0] == "run" and argv[1] not in _SOLVERS \
+            and not argv[1].startswith("-"):
+        from tropoi.cli import experiment as experiment_cli
+        return experiment_cli.run_command(argv[1:])
     parser = build_parser()
     args = parser.parse_args(argv)
     handler = getattr(args, "_handler", None)

@@ -21,6 +21,43 @@ software, never a planetary result:
 
 ## [Unreleased]
 
+### Added
+
+- **Experiment documents and one catalogue behind `tropoi run`, `list` and
+  `inspect`** (migration). An experiment is one TOML or JSON document in
+  sections shared by every model (planet, orbit, star, atmosphere, surface,
+  terrain, initial, physics, discretization, integration, time, output).
+  `tropoi run EXPERIMENT` runs a built-in definition, a user definition
+  (`--definitions DIR`, `TROPOI_EXPERIMENT_PATH`) or a document path, with
+  `--set section.key=value` overrides and `extends` between documents.
+  `tropoi list experiments` lists exactly what `run` resolves.
+  `tropoi inspect EXPERIMENT` and `run --show-config` show the resolved
+  configuration without CUDA. Held–Suarez and radiative experiments are
+  reachable from `tropoi run` for the first time, and rerunning the same
+  command resumes them from their checkpoints. Every former Held–Suarez,
+  radiative and airless preset is a definition. Each recorded radiative and
+  Held–Suarez run (`docs/radiation/evidence`, `docs/runs`) is checked to be
+  its definition with the run's recorded duration, heating, step and
+  damping, quantity by quantity and exactly. Historical
+  configuration hashes are not reproduced and not required. Recorded runs
+  keep their own documents and provenance
+  ([src/tropoi/run/experiment/README.md](src/tropoi/run/experiment/README.md)).
+  Each new run keeps the resolved document and how it was resolved
+  (`experiment.json`, `invocations.jsonl`). Checkpointed and airless runs
+  are written to `<out>/<name>-<8 hex of the execution fingerprint>`, and
+  a directory is reused only when its record holds the same full
+  fingerprint.
+  Outstanding stages: shared planet, star, orbit and material data named
+  from documents; reporting intervals in physical time (#99); opacity and
+  terrain assets by identity; the remaining `python -m` commands.
+
+### Removed
+
+- `tropoi run bve --preset`, `tropoi list presets` and `tropoi.run.bve.presets`.
+  The two bundles are the experiments `rh4` and `two-vortices-quick`
+  (`tropoi run rh4`), which resolve to the same configurations.
+  `initial_state_from_preset(preset=...)` names an experiment.
+
 ### Changed
 
 - **A radiative–dynamical time step no longer has to divide 86 400 s**

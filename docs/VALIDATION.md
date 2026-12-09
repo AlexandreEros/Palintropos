@@ -22,7 +22,7 @@ numerical risks that remain open.
 > default to the Gauss lat–lon grid with the separable FFT+Legendre
 > evaluator, and the `rh4` preset no longer selects geodesic. So the
 > geodesic rows are **historical records, not reproducible by today's
-> defaults** — `tropoi run bve --preset rh4` now runs the lat–lon
+> defaults** — `tropoi run rh4` now runs the lat–lon
 > configuration. Reproducing a geodesic row means checking out the commit it
 > names, or passing `--backend geodesic --resolution 4` explicitly (which
 > warns, being deprecated). The figures have not been superseded by new

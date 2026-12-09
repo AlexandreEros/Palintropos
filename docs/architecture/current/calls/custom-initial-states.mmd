@@ -90,6 +90,31 @@ flowchart LR
         n_tropoi_orun_ocustom_oresources_ocheck__specs["check#95;specs()"]
         n_tropoi_orun_ocustom_oresources_oresolve__topography["resolve#95;topography()"]
     end
+    subgraph g_tropoi_orun_oexperiment_ocatalog["run.experiment.catalog"]
+        n_tropoi_orun_oexperiment_ocatalog_oDefinition{{"Definition"}}
+        n_tropoi_orun_oexperiment_ocatalog_o__is__path["#95;is#95;path()"]
+        n_tropoi_orun_oexperiment_ocatalog_odefinitions["definitions()"]
+        n_tropoi_orun_oexperiment_ocatalog_ofind["find()"]
+        n_tropoi_orun_oexperiment_ocatalog_oload["load()"]
+        n_tropoi_orun_oexperiment_ocatalog_oresolve["resolve()"]
+    end
+    subgraph g_tropoi_orun_oexperiment_odocument["run.experiment.document"]
+        n_tropoi_orun_oexperiment_odocument_oDocument{{"Document"}}
+        n_tropoi_orun_oexperiment_odocument_oDocumentError{{"DocumentError"}}
+        n_tropoi_orun_oexperiment_odocument_oReader{{"Reader"}}
+        n_tropoi_orun_oexperiment_odocument_oReader_o____init____["Reader.#95;#95;init#95;#95;()"]
+        n_tropoi_orun_oexperiment_odocument_o__drop["#95;drop()"]
+        n_tropoi_orun_oexperiment_odocument_o__mergeable["#95;mergeable()"]
+        n_tropoi_orun_oexperiment_odocument_o__paths["#95;paths()"]
+        n_tropoi_orun_oexperiment_odocument_oapply__overrides["apply#95;overrides()"]
+        n_tropoi_orun_oexperiment_odocument_omerge["merge()"]
+        n_tropoi_orun_oexperiment_odocument_oparse__override["parse#95;override()"]
+        n_tropoi_orun_oexperiment_odocument_oread__document["read#95;document()"]
+        n_tropoi_orun_oexperiment_odocument_orestate["restate()"]
+    end
+    subgraph g_tropoi_orun_oexperiment_omodels["run.experiment.models"]
+        n_tropoi_orun_oexperiment_omodels_oresolve__document["resolve#95;document()"]
+    end
     subgraph g_tropoi_orun_olifecycle["run.lifecycle"]
         n_tropoi_orun_olifecycle_oexecute__with__provenance["execute#95;with#95;provenance()"]
     end
@@ -331,6 +356,7 @@ flowchart LR
     n_tropoi_orun_ocustom_opresets_oinitial__state__from__config --> n_tropoi_otemporal_omodels_obuild__swe__model
     n_tropoi_orun_ocustom_opresets_oinitial__state__from__preset --> n_tropoi_orun_obve_oconfig_oBVERunConfig_oresolve
     n_tropoi_orun_ocustom_opresets_oinitial__state__from__preset --> n_tropoi_orun_ocustom_opresets_oinitial__state__from__config
+    n_tropoi_orun_ocustom_opresets_oinitial__state__from__preset --> n_tropoi_orun_oexperiment_ocatalog_oresolve
     n_tropoi_orun_ocustom_opresets_oinitial__state__from__preset --> n_tropoi_orun_oswe_oconfig_oSWERunConfig_oresolve
     n_tropoi_orun_ocustom_opresets_oplanet__spec__for__run__config --> n_tropoi_ospatial_ospecification_oPlanetSpec_oearth__like
     n_tropoi_orun_ocustom_opresets_oplanet__spec__for__run__config --> n_tropoi_ospatial_ospecification_oPlanetSpec_ofrom__dict
@@ -344,6 +370,39 @@ flowchart LR
     n_tropoi_orun_ocustom_oresources_oresolve__topography -->|instantiate| n_tropoi_orun_ocustom_oresources_oPreparationError
     n_tropoi_orun_ocustom_oresources_oresolve__topography --> n_tropoi_ospatial_oterrain_otopography_oTopography_omountain
     n_tropoi_orun_ocustom_oresources_oresolve__topography --> n_tropoi_ospatial_oterrain_otopography_oTopography_owilliamson5__cone
+    n_tropoi_orun_oexperiment_ocatalog_odefinitions -->|instantiate| n_tropoi_orun_oexperiment_ocatalog_oDefinition
+    n_tropoi_orun_oexperiment_ocatalog_odefinitions -->|instantiate| n_tropoi_orun_oexperiment_odocument_oDocumentError
+    n_tropoi_orun_oexperiment_ocatalog_ofind -->|instantiate| n_tropoi_orun_oexperiment_ocatalog_oDefinition
+    n_tropoi_orun_oexperiment_ocatalog_ofind --> n_tropoi_orun_oexperiment_ocatalog_o__is__path
+    n_tropoi_orun_oexperiment_ocatalog_ofind --> n_tropoi_orun_oexperiment_ocatalog_odefinitions
+    n_tropoi_orun_oexperiment_ocatalog_ofind -->|instantiate| n_tropoi_orun_oexperiment_odocument_oDocumentError
+    n_tropoi_orun_oexperiment_ocatalog_oload --> n_tropoi_orun_oexperiment_ocatalog_o__is__path
+    n_tropoi_orun_oexperiment_ocatalog_oload --> n_tropoi_orun_oexperiment_ocatalog_ofind
+    n_tropoi_orun_oexperiment_ocatalog_oload --> n_tropoi_orun_oexperiment_ocatalog_oload
+    n_tropoi_orun_oexperiment_ocatalog_oload -->|instantiate| n_tropoi_orun_oexperiment_odocument_oDocument
+    n_tropoi_orun_oexperiment_ocatalog_oload -->|instantiate| n_tropoi_orun_oexperiment_odocument_oDocumentError
+    n_tropoi_orun_oexperiment_ocatalog_oload --> n_tropoi_orun_oexperiment_odocument_omerge
+    n_tropoi_orun_oexperiment_ocatalog_oload --> n_tropoi_orun_oexperiment_odocument_oread__document
+    n_tropoi_orun_oexperiment_ocatalog_oresolve --> n_tropoi_orun_oexperiment_ocatalog_oload
+    n_tropoi_orun_oexperiment_ocatalog_oresolve -->|instantiate| n_tropoi_orun_oexperiment_odocument_oDocument
+    n_tropoi_orun_oexperiment_ocatalog_oresolve --> n_tropoi_orun_oexperiment_odocument_oapply__overrides
+    n_tropoi_orun_oexperiment_ocatalog_oresolve --> n_tropoi_orun_oexperiment_omodels_oresolve__document
+    n_tropoi_orun_oexperiment_odocument_oReader -->|#95;#95;init#95;#95;| n_tropoi_orun_oexperiment_odocument_oReader_o____init____
+    n_tropoi_orun_oexperiment_odocument_o__paths --> n_tropoi_orun_oexperiment_odocument_o__paths
+    n_tropoi_orun_oexperiment_odocument_oapply__overrides -->|instantiate| n_tropoi_orun_oexperiment_odocument_oDocumentError
+    n_tropoi_orun_oexperiment_odocument_oapply__overrides --> n_tropoi_orun_oexperiment_odocument_o__mergeable
+    n_tropoi_orun_oexperiment_odocument_oapply__overrides --> n_tropoi_orun_oexperiment_odocument_omerge
+    n_tropoi_orun_oexperiment_odocument_oapply__overrides --> n_tropoi_orun_oexperiment_odocument_oparse__override
+    n_tropoi_orun_oexperiment_odocument_oapply__overrides --> n_tropoi_orun_oexperiment_odocument_orestate
+    n_tropoi_orun_oexperiment_odocument_omerge --> n_tropoi_orun_oexperiment_odocument_o__mergeable
+    n_tropoi_orun_oexperiment_odocument_omerge --> n_tropoi_orun_oexperiment_odocument_o__paths
+    n_tropoi_orun_oexperiment_odocument_omerge --> n_tropoi_orun_oexperiment_odocument_omerge
+    n_tropoi_orun_oexperiment_odocument_omerge --> n_tropoi_orun_oexperiment_odocument_orestate
+    n_tropoi_orun_oexperiment_odocument_oparse__override -->|instantiate| n_tropoi_orun_oexperiment_odocument_oDocumentError
+    n_tropoi_orun_oexperiment_odocument_oread__document -->|instantiate| n_tropoi_orun_oexperiment_odocument_oDocumentError
+    n_tropoi_orun_oexperiment_odocument_orestate --> n_tropoi_orun_oexperiment_odocument_o__drop
+    n_tropoi_orun_oexperiment_omodels_oresolve__document -->|instantiate| n_tropoi_orun_oexperiment_odocument_oDocumentError
+    n_tropoi_orun_oexperiment_omodels_oresolve__document -->|instantiate| n_tropoi_orun_oexperiment_odocument_oReader
     n_tropoi_orun_olifecycle_oexecute__with__provenance --> n_tropoi_orepresentation_oarchive_oschema_oprovenance__blocks
     n_tropoi_orun_olifecycle_oexecute__with__provenance --> n_tropoi_orepresentation_oarchive_owriter_oatomic__write__text
     n_tropoi_orun_olifecycle_oexecute__with__provenance --> n_tropoi_orepresentation_oarchive_owriter_ocreate__run__dir
@@ -428,6 +487,7 @@ flowchart LR
     class n_tropoi_orepresentation_oarchive_oschema_ostate__schema__for truncated
     class n_tropoi_orepresentation_oarchive_owriter_omake__run__id truncated
     class n_tropoi_orun_obve_orunner_orun__bve truncated
+    class n_tropoi_orun_oexperiment_ocatalog_odefinitions truncated
     class n_tropoi_orun_oswe_orunner_orun__swe truncated
     class n_tropoi_ospatial_ogrids_ogeodesic__grid_oGeodesicGridGeometry truncated
     class n_tropoi_ospatial_ogrids_olatlon__grid_oGaussLatLonGridGeometry truncated

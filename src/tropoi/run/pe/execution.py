@@ -10,7 +10,7 @@ from __future__ import annotations
 
 import pathlib
 import shutil
-from typing import TYPE_CHECKING, Mapping
+from typing import TYPE_CHECKING, Mapping, Optional
 
 from tropoi.run.pe.model import build_pe_model
 from tropoi.run.lifecycle import (execute_with_provenance,
@@ -188,7 +188,7 @@ def _execute_solver(cfg: "PERunConfig", run_dir, run_config: dict) -> None:
            scenario=cfg.scenario)
 
 
-def execute_run(cfg: "PERunConfig") -> int:
+def execute_run(cfg: "PERunConfig", experiment_record: Optional[dict] = None) -> int:
     """Execute one resolved primitive-equation run inside the shared lifecycle."""
     return execute_with_provenance(
         cfg,
@@ -197,4 +197,4 @@ def execute_run(cfg: "PERunConfig") -> int:
         clean_artifacts=lambda out_dir: _clean_overwrite_artifacts(out_dir),
         resolve_base_dir=lambda out: _resolve_writable_base_dir(out),
         notes=PE_MANIFEST_NOTES,
-        solver_name="pe")
+        solver_name="pe", experiment_record=experiment_record)

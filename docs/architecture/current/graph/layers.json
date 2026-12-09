@@ -12,8 +12,8 @@
     {
       "direction": "down",
       "kind": "imports",
-      "module_edges": 10,
-      "package_edges": 5,
+      "module_edges": 17,
+      "package_edges": 7,
       "source": "cli",
       "target": "run",
       "type_checking_only_package_edges": 0
@@ -66,8 +66,8 @@
     {
       "direction": "down",
       "kind": "imports",
-      "module_edges": 1,
-      "package_edges": 1,
+      "module_edges": 2,
+      "package_edges": 2,
       "source": "run",
       "target": "numerics",
       "type_checking_only_package_edges": 0
@@ -75,8 +75,8 @@
     {
       "direction": "down",
       "kind": "imports",
-      "module_edges": 15,
-      "package_edges": 3,
+      "module_edges": 18,
+      "package_edges": 4,
       "source": "run",
       "target": "physics",
       "type_checking_only_package_edges": 0
@@ -84,8 +84,8 @@
     {
       "direction": "down",
       "kind": "imports",
-      "module_edges": 30,
-      "package_edges": 13,
+      "module_edges": 31,
+      "package_edges": 14,
       "source": "run",
       "target": "representation",
       "type_checking_only_package_edges": 0
@@ -93,8 +93,8 @@
     {
       "direction": "down",
       "kind": "imports",
-      "module_edges": 50,
-      "package_edges": 18,
+      "module_edges": 51,
+      "package_edges": 19,
       "source": "run",
       "target": "spatial",
       "type_checking_only_package_edges": 0
@@ -102,8 +102,8 @@
     {
       "direction": "down",
       "kind": "imports",
-      "module_edges": 28,
-      "package_edges": 13,
+      "module_edges": 30,
+      "package_edges": 15,
       "source": "run",
       "target": "temporal",
       "type_checking_only_package_edges": 0
@@ -160,7 +160,7 @@
       "depth": 0,
       "id": "cli",
       "internal_package_edges": 0,
-      "modules": 5,
+      "modules": 6,
       "packages": 1
     },
     {
@@ -187,9 +187,9 @@
     {
       "depth": 1,
       "id": "run",
-      "internal_package_edges": 12,
-      "modules": 36,
-      "packages": 8
+      "internal_package_edges": 21,
+      "modules": 40,
+      "packages": 9
     },
     {
       "depth": 4,

@@ -27,6 +27,7 @@ flowchart LR
     end
     p_tropoi_ophysics_onative["package physics.native"]
     p_tropoi_ophysics_oradiation["package physics.radiation"]
+    p_tropoi_orun_oexperiment["package run.experiment"]
     p_tropoi_orun_oradiative["package run.radiative"]
     p_tropoi_ospatial_onative["package spatial.native"]
     p_tropoi_otemporal["package temporal"]
@@ -34,6 +35,7 @@ flowchart LR
     n_tropoi_onumerics_onative_olibrary --> n_tropoi_onumerics_onative_obuild
     p_tropoi_ophysics_onative -->|1| n_tropoi_onumerics_onative_obuild
     p_tropoi_ophysics_oradiation -->|1| n_tropoi_onumerics_onative_obuild
+    p_tropoi_orun_oexperiment -.->|1| n_tropoi_onumerics_onative_obuild
     p_tropoi_orun_oradiative -->|1| n_tropoi_onumerics_onative_obuild
     p_tropoi_ospatial_onative -->|1| n_tropoi_onumerics_onative_obuild
     p_tropoi_otemporal -->|1| n_tropoi_onumerics_onative_obuild
@@ -41,6 +43,7 @@ flowchart LR
     classDef other fill:none,stroke-dasharray:3 3
     class p_tropoi_ophysics_onative other
     class p_tropoi_ophysics_oradiation other
+    class p_tropoi_orun_oexperiment other
     class p_tropoi_orun_oradiative other
     class p_tropoi_ospatial_onative other
     class p_tropoi_otemporal other

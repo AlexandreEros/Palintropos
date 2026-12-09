@@ -1,0 +1,17 @@
+schema = "palintropos.experiment/1"
+model = "bve"
+description = "Small, fast two-vortex smoke run (the README quickstart configuration)."
+
+[initial]
+scenario = "two_vortices"
+
+[discretization]
+l_max = 8
+resolution = 3
+
+[time]
+duration = "0.02 d"
+
+[output]
+snapshot_interval = "864 s"
+group = "quickstart"

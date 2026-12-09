@@ -1,0 +1,25 @@
+schema = "palintropos.experiment/1"
+model = "bve"
+description = "One-day Rossby-Haurwitz wavenumber-4 validation run (the docs/VALIDATION.md configuration)."
+
+[planet]
+radius_m = 6.371e6
+rotation_period = "24 h"
+
+[initial]
+scenario = "rh4"
+
+[physics]
+viscosity_m2_s = 0.0
+
+[discretization]
+l_max = 21
+resolution = 4
+product_quadrature = "fine"
+
+[time]
+duration = "1 d"
+
+[output]
+snapshot_interval = "6 h"
+group = "validation-rh4"

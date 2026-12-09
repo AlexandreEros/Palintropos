@@ -54,6 +54,7 @@ include = ["tropoi*"]
 # identities and molar masses, thermodynamic records, Rayleigh optical
 # records, mixture presets and the star catalogue.
 "tropoi.physics" = ["data/*.toml"]
+"tropoi.run.experiment" = ["definitions/*.toml", "definitions/*.json"]
 # The canonical native (C++) sources: compiled into the per-layer CPU libraries
 # at installation and by NVRTC at run time for the GPU, so they ship with the
 # package. The digest of each driver's include closure identifies its build

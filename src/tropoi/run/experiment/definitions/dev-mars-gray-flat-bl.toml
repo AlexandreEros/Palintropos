@@ -1,0 +1,7 @@
+extends = "dev-mars-gray-flat-sponge-implicit"
+description = "dev-mars-gray-flat-sponge-implicit with the dry boundary layer of MARS_MI_PLAN.md 2e (bulk surface stress plus implicit K-profile diffusion of momentum and dry static energy) in place of both substitutes: no Held-Suarez drag and no convective adjustment, as M-I has none."
+
+[physics]
+convection = false
+drag = false
+boundary_layer = {roughness_length = 3.21e-05, critical_richardson = 1.0, rich_crit_pbl = 1.0, frac_inner = 0.1, gustiness = 0.0}

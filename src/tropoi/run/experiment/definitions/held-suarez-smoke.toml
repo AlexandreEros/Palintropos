@@ -1,0 +1,12 @@
+extends = "held-suarez-development"
+description = "Plan tier A3: T21 L10 in the production layout (store 22, retain 21), 2 days, checkpoint every day; one 2-day statistics block (so the accumulators sum more than one sample)."
+
+[discretization]
+l_max = 22
+retained_truncation = 21
+
+[time]
+duration = "2 d"
+
+[output]
+statistics_block = "2 d"

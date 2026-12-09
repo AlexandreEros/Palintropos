@@ -233,29 +233,38 @@ This runs a short two-vortex BVE smoke test: `l_max = 8`, about half an hour of
 simulated time.
 
 ```powershell
-tropoi run bve --preset two-vortices-quick
+tropoi run two-vortices-quick
 ```
 
 On an MX110 the whole run took about 30 s (measured 2026-09-23). The command
 prints the absolute path of the run it wrote under `runs/` and updates
 `runs/latest_run.txt`.
 
-Other ready-made runs:
+Every experiment is a named definition, a document of your own, or one that
+extends another:
 
 ```powershell
-tropoi run bve --preset two-vortices-quick --backend gauss-latlon   # same run, reference grid
-tropoi run bve --preset rh4          # one-day Rossby–Haurwitz wave-4 validation configuration
-tropoi run swe                       # one-day Williamson 2 (steady zonal flow)
-tropoi run pe                        # tiny dry primitive-equation thermal-wave demo
-tropoi list presets
-tropoi list scenarios
-tropoi view runs/<run-directory>   # explore a saved run in the browser
-python -m tropoi.run.radiative run --preset earth-gray-dry --days 10 --run-dir runs/earth-gray
-python -m tropoi.run.airless run --config tests/fixtures/airless/ceres-equatorial-column.airless.json --steps 8640 --out runs/ceres
+tropoi list experiments              # what can be run: BVE, SWE, PE, Held–Suarez, radiative, airless
+tropoi inspect earth-gray-dry        # the resolved configuration, before anything runs (no CUDA)
+tropoi run rh4                       # one-day Rossby–Haurwitz wave-4 validation configuration
+tropoi run williamson5               # Williamson 5 at T42
+tropoi run earth-gray-dry --duration "10 d"              # gray-radiation dry Earth, checkpointed
+tropoi run rh4 --set planet.rotation_period="12 h"       # change one physical input
+tropoi run my_planet.toml            # a document of your own (extends = "earth-gray-dry", ...)
+tropoi view runs/<run-directory>     # explore a saved run in the browser
 ```
 
-`tropoi run <bve|swe|pe> --help` lists every option. Flags you pass explicitly
-override the preset's values.
+A document is TOML in sections that mean the same thing for every model
+(planet, orbit, star, atmosphere, surface, terrain, initial, physics,
+discretization, integration, time, output): see the
+[experiment documents](src/tropoi/run/experiment/README.md).
+`tropoi run <bve|swe|pe|airless> --help` lists the older per-model flags,
+which remain available for those four models:
+
+```powershell
+tropoi run bve --backend gauss-latlon --scenario two_vortices --days 10
+tropoi run airless --config tests/fixtures/airless/ceres-equatorial-column.airless.json --steps 8640 --out runs/ceres
+```
 
 ## Outputs and saved runs
 

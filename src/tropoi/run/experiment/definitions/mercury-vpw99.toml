@@ -1,0 +1,81 @@
+schema = "palintropos.experiment/1"
+model = "airless"
+description = "Mercury with the Vasavada, Paige & Wood (1999) regolith (primary Planet One experiment)."
+
+[planet]
+radius_m = 2440500.0
+spins_per_orbit = [3, 2]
+subsolar_longitude_at_epoch_deg = 0.0
+
+[star]
+luminosity_w = 3.828e+26
+gm_m3_s2 = 1.3271244e+20
+
+[orbit]
+semimajor_axis_au = 0.38709927
+eccentricity = 0.20563593
+obliquity_deg = 0.0
+perihelion_longitude_deg = 0.0
+epoch = "perihelion"
+
+[surface]
+albedo = 0.1
+emissivity = 0.95
+geothermal_flux_w_m2 = 0.02
+
+[[surface.strata]]
+name = "VPW99 top layer"
+bottom = 0.02
+density = 1300.0
+contact_conductivity = 0.000922
+radiative_coefficient = 1.48
+radiative_reference_temperature = 350.0
+heat_capacity = {law = "piecewise", breakpoint = 350.0, low = {law = "polynomial", coefficients = [0.1812, 0.1191, 0.0176, 0.2721, 0.1869], center = 300.0, scale = 300.0, factor = 4184.0}, high = {law = "saturating_exponential", a = 0.2029, b = 0.0383, t_ref = 350.0, scale = 100.0, factor = 4184.0}}
+heat_capacity_range = {min = 10.13}
+source = "Vasavada, Paige & Wood 1999, sec. II.A p. 181; c_p: Ledlow et al. 1992 eqs. (6)-(7)"
+
+[[surface.strata]]
+name = "VPW99 bottom layer"
+bottom = 1.0
+density = 1800.0
+contact_conductivity = 0.0093
+radiative_coefficient = 0.073
+radiative_reference_temperature = 350.0
+heat_capacity = {law = "piecewise", breakpoint = 350.0, low = {law = "polynomial", coefficients = [0.1812, 0.1191, 0.0176, 0.2721, 0.1869], center = 300.0, scale = 300.0, factor = 4184.0}, high = {law = "saturating_exponential", a = 0.2029, b = 0.0383, t_ref = 350.0, scale = 100.0, factor = 4184.0}}
+heat_capacity_range = {min = 10.13}
+source = "Vasavada, Paige & Wood 1999, sec. II.A p. 181; c_p: Ledlow et al. 1992 eqs. (6)-(7)"
+
+[initial]
+temperature_k = 350.0
+
+[discretization]
+columns = {kind = "latlon", nlat = 90, nlon = 180}
+top_thickness_m = 0.001
+max_stretch = 1.1
+
+[integration]
+steps_per_cycle = 4320
+spinup_steps_per_cycle = 720
+
+[time]
+cycle_orbits = 2.0
+
+[termination]
+periodicity = {surface_K = 0.5, subsurface_K = 0.2, bottom_drift_K = 0.01, energy_W_m2 = 0.001, production_cycles_required = 2, max_spinup_cycles = 200, max_production_cycles = 12, spinup_acceleration = true}
+
+[output]
+surface_samples = 720
+profile_samples = 180
+every_step_profiles = false
+
+[provenance]
+orbit = "a, e: JPL SSD approximate elements Table 1 (fixed, rates ignored); period from Kepler III with the IAU 2015 B3 nominal GM_sun (1.3271244e+20 m^3 s^-2); epoch t = 0 at perihelion"
+irradiance = "IAU 2015 B3 nominal solar luminosity 3.828e26 W; point source (no finite solar disk or limb darkening)"
+spin = "exact 3:2 resonance (spin rate 3n/2 from the orbit's own period); obliquity 0 (idealized; NSSDC lists 0.034 deg); longitude 0 subsolar at perihelion"
+geography = "smooth sphere, uniform material, no topography or shadowing"
+longitude = "east-positive; VPW99 quote west longitudes (0 W = 0 E, 90 W = 270 E)"
+material = "VPW99 Model TWO (sec. II.A-B, p. 181-182): two-layer regolith, k = kc [1 + chi (T/350)^3]; c_p Ledlow et al. 1992 eqs. (6)-(7), cal g^-1 K^-1 x 4184 (thermochemical calorie)"
+albedo = "0.10 (VPW99 p. 181), constant"
+emissivity = "0.95 (VPW99 p. 181)"
+geothermal_flux = "0.02 W m^-2; VPW99 assume 0.020 for Mercury (Schubert et al. 1988) but neglect it in their flat-surface results"
+differences_from_VPW99 = "point-source Sun (VPW99: finite disk with limb darkening, Allen 1973); diagnosed Kirchhoff skin (VPW99: second-order extrapolation from the top three layers); idealized fixed-element orbit and exact 3:2 rotation (VPW99: orbit updated each step); our grid, timestep and depth chosen by convergence tests"

@@ -59,6 +59,13 @@ roots = [
 ]
 
 [[entry_path]]
+name = "experiment-from-python"
+title = "An experiment's resolved solver configuration from Python (src/tropoi/run/experiment/README.md)"
+roots = [
+  "tropoi.run.experiment.configure",
+]
+
+[[entry_path]]
 name = "terrain-raster"
 title = "Terrain rasters from Python: read an elevation file, write 16-bit grey (src/tropoi/spatial/terrain/IMPORT.md)"
 roots = [
