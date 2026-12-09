@@ -278,7 +278,7 @@
       "builtin": 4967,
       "external": 3201,
       "internal": 3824,
-      "unresolved": 5119
+      "unresolved": 5118
     },
     "dynamic_import_sites": {
       "tropoi.representation.archive.writer": 1
