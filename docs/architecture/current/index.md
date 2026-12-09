@@ -9,7 +9,7 @@ Explore dependencies, call sites, possible dispatch, runtime observations and pr
 | Package | Modules | Classes | Public functions | Not analysed (non-Python files) |
 |---|---|---|---|---|
 | [`tropoi`](packages/tropoi.md) | 1 | 0 | 0 | `README.md` |
-| [`tropoi.cli`](packages/tropoi.cli.md) | 6 | 0 | 24 | `README.md` |
+| [`tropoi.cli`](packages/tropoi.cli.md) | 7 | 0 | 32 | `README.md` |
 | [`tropoi.numerics`](packages/tropoi.numerics.md) | 1 | 0 | 0 | – |
 | [`tropoi.numerics.native`](packages/tropoi.numerics.native.md) | 3 | 3 | 9 | – |
 | [`tropoi.physics`](packages/tropoi.physics.md) | 21 | 34 | 48 | `README.md` |
@@ -21,8 +21,9 @@ Explore dependencies, call sites, possible dispatch, runtime observations and pr
 | [`tropoi.representation.visual`](packages/tropoi.representation.visual.md) | 31 | 65 | 111 | `ATMOSPHERE_VIEW.md`, `HELD_SUAREZ_CLIMATE.md`, `README.md`, `sky_view.html`, `terrain_globe.html` |
 | [`tropoi.run`](packages/tropoi.run.md) | 3 | 1 | 5 | `README.md` |
 | [`tropoi.run.airless`](packages/tropoi.run.airless.md) | 4 | 2 | 17 | – |
-| [`tropoi.run.bve`](packages/tropoi.run.bve.md) | 6 | 2 | 3 | `README.md` |
+| [`tropoi.run.bve`](packages/tropoi.run.bve.md) | 5 | 2 | 3 | `README.md` |
 | [`tropoi.run.custom`](packages/tropoi.run.custom.md) | 7 | 12 | 15 | `INITIAL_STATES.md`, `README.md` |
+| [`tropoi.run.experiment`](packages/tropoi.run.experiment.md) | 4 | 6 | 13 | `README.md` |
 | [`tropoi.run.held_suarez`](packages/tropoi.run.held_suarez.md) | 8 | 5 | 37 | `README.md` |
 | [`tropoi.run.pe`](packages/tropoi.run.pe.md) | 5 | 1 | 2 | `GUIDE.md`, `README.md` |
 | [`tropoi.run.radiative`](packages/tropoi.run.radiative.md) | 5 | 2 | 15 | `README.md` |
@@ -36,7 +37,7 @@ Explore dependencies, call sites, possible dispatch, runtime observations and pr
 | [`tropoi.spatial.terrain`](packages/tropoi.spatial.terrain.md) | 8 | 10 | 10 | `IMPORT.md`, `README.md` |
 | [`tropoi.spatial.transforms`](packages/tropoi.spatial.transforms.md) | 6 | 5 | 6 | `README.md` |
 | [`tropoi.spatial.transforms.cuda`](packages/tropoi.spatial.transforms.cuda.md) | 2 | 0 | 2 | `README.md`, `legendre.cu`, `legendre_stages.cu`, `sh_matrix.cu` |
-| [`tropoi.temporal`](packages/tropoi.temporal.md) | 11 | 17 | 30 | `README.md`, `SAVED_RUNS.md`, `SEMI_IMPLICIT.md` |
+| [`tropoi.temporal`](packages/tropoi.temporal.md) | 11 | 17 | 33 | `README.md`, `SAVED_RUNS.md`, `SEMI_IMPLICIT.md` |
 | [`tropoi.temporal.native`](packages/tropoi.temporal.native.md) | 2 | 0 | 0 | – |
 | [`tropoi.temporal.tendencies`](packages/tropoi.temporal.tendencies.md) | 7 | 8 | 9 | `PRIMITIVE_EQUATIONS.md`, `README.md`, `RETAINED_TRUNCATION.md`, `SHALLOW_WATER.md` |
 
@@ -49,7 +50,8 @@ Explore dependencies, call sites, possible dispatch, runtime observations and pr
 | [`calls/cli-capsule-command.mmd`](calls/cli-capsule-command.mmd) | `tropoi.cli.capsule._command` |
 | [`calls/cli-gen.mmd`](calls/cli-gen.mmd) | `tropoi.cli.main._cmd_gen` |
 | [`calls/cli-inspect.mmd`](calls/cli-inspect.mmd) | `tropoi.cli.main._cmd_inspect` |
-| [`calls/cli-list-presets.mmd`](calls/cli-list-presets.mmd) | `tropoi.cli.main._cmd_list_presets` |
+| [`calls/cli-list-experiments.mmd`](calls/cli-list-experiments.mmd) | `tropoi.cli.main._cmd_list_experiments` |
+| [`calls/cli-list-models.mmd`](calls/cli-list-models.mmd) | `tropoi.cli.main._cmd_list_models` |
 | [`calls/cli-list-scenarios.mmd`](calls/cli-list-scenarios.mmd) | `tropoi.cli.main._cmd_list_scenarios` |
 | [`calls/cli-plot.mmd`](calls/cli-plot.mmd) | `tropoi.cli.main._cmd_plot` |
 | [`calls/cli-recompile.mmd`](calls/cli-recompile.mmd) | `tropoi.cli.main._cmd_recompile` |
@@ -68,17 +70,18 @@ Explore dependencies, call sites, possible dispatch, runtime observations and pr
 | [`calls/sky-saved-column.mmd`](calls/sky-saved-column.mmd) | Sky page above one column of a saved primitive-equation run | `tropoi.temporal.simulation.Simulation.sky`, `tropoi.representation.archive.capsule.CapsuleStorage.sky`, `tropoi.representation.archive.held_suarez.HeldSuarezStorage.sky` | [docs/architecture/subsystems/sky.md](../../../docs/architecture/subsystems/sky.md) |
 | [`calls/sky-numpy-reference.mmd`](calls/sky-numpy-reference.mmd) | NumPy reference of the sky page's arithmetic (parity tests; the page never calls it) | `tropoi.representation.visual.sky.radiance_table`, `tropoi.representation.visual.sky.star_path_column`, `tropoi.representation.visual.sky.optical_depth_diagnostic`, `tropoi.physics.column.thin_atmosphere_mass_kg`, `tropoi.physics.column.thin_atmosphere_surface_pressure_pa`, `tropoi.physics.rayleigh.composition_cross_section` | [docs/architecture/subsystems/sky.md](../../../docs/architecture/subsystems/sky.md) |
 | [`calls/custom-initial-states.mmd`](calls/custom-initial-states.mmd) | Custom initial states from Python (src/tropoi/run/custom/INITIAL_STATES.md) | `tropoi.run.custom.execute.run_initial_state`, `tropoi.run.custom.presets.initial_state_from_preset`, `tropoi.run.custom.prepare.prepare_bve_state`, `tropoi.run.custom.prepare.prepare_swe_state` | – |
+| [`calls/experiment-from-python.mmd`](calls/experiment-from-python.mmd) | An experiment's resolved solver configuration from Python (src/tropoi/run/experiment/README.md) | `tropoi.run.experiment.configure` | – |
 | [`calls/terrain-raster.mmd`](calls/terrain-raster.mmd) | Terrain rasters from Python: read an elevation file, write 16-bit grey (src/tropoi/spatial/terrain/IMPORT.md) | `tropoi.spatial.terrain.raster.read_elevation`, `tropoi.spatial.terrain.raster.encode_grey16` | – |
 | [`calls/airless-mercury.mmd`](calls/airless-mercury.mmd) | Airless-body thermal experiment: presets and tier-2 output reader (Planet One) | `tropoi.run.airless.config.mercury_vpw99`, `tropoi.run.airless.config.mercury_hayne_analogue`, `tropoi.run.airless.experiment.load_tier2` | [docs/architecture/subsystems/airless.md](../../../docs/architecture/subsystems/airless.md) |
 
 ## Coverage
 
-* Packages: 31 discovered, 31 with a page.
-* Import module records: 211 discovered (including namespace placeholders), 211 listed on a package page.
-* Classes: 256 discovered, 256 drawn on a package page (25 in [the inheritance overview](class-inheritance.mmd)).
-* Both containment views cover 25 directories, 119 Python files, 256 class definitions, leaving out files and directories that define no class.
-* CLI handlers: 13 discovered, each with a call graph.
-* Public Python entry-point candidates: 43; 17 are roots of declared paths, 26 excluded with a reason.
+* Packages: 32 discovered, 32 with a page.
+* Import module records: 215 discovered (including namespace placeholders), 215 listed on a package page.
+* Classes: 262 discovered, 262 drawn on a package page (25 in [the inheritance overview](class-inheritance.mmd)).
+* Both containment views cover 26 directories, 122 Python files, 262 class definitions, leaving out files and directories that define no class.
+* CLI handlers: 14 discovered, each with a call graph.
+* Public Python entry-point candidates: 44; 18 are roots of declared paths, 26 excluded with a reason.
 
 **Deliberate exclusions**
 

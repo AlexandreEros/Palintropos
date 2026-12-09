@@ -18,6 +18,7 @@ flowchart LR
     nTA54JF5K7CEVU["airless"]:::packageNode
     nXZT3ULTGZ5NLS["bve"]:::packageNode
     nVWQX53PEWGYTI["custom"]:::packageNode
+    nCTWF5KPXFPPTM["experiment"]:::packageNode
     n4NUUNHB43M3Q4["held#95;suarez"]:::packageNode
     nSYGG5C2XTVWAS["pe"]:::packageNode
     nURGMVQU755XIK["radiative"]:::packageNode
@@ -278,6 +279,15 @@ flowchart LR
     nSVGPBSAOMHESM["PreparationError"]:::classNode
     nDNADIUQSNNSNE["execution.py"]:::moduleNode
     nTOU5R5O5WRFZE["ExecutionError"]:::classNode
+    nMKWBNROXITKJO["catalog.py"]:::moduleNode
+    nXBZZCMTR76HFI["Definition"]:::classNode
+    n5PDJ2LSOOZVZA["document.py"]:::moduleNode
+    nWNENF6UU4ZRRO["DocumentError"]:::classNode
+    n5VCIUTFLJ6I3S["Document"]:::classNode
+    nHJISAVWF3C5QC["Reader"]:::classNode
+    nV7VSHRAKIO7D6["models.py"]:::moduleNode
+    nEX4XBYE2U37KK["RunControl"]:::classNode
+    nYFJEDTTRONLYC["Resolved"]:::classNode
     nT2JKTMTDGGKTG["checkpoint.py"]:::moduleNode
     nMOAKNMBAU2634["CheckpointError"]:::classNode
     nFYCO4SNW4PYMA["config.py"]:::moduleNode
@@ -417,6 +427,7 @@ flowchart LR
     nRZVKMVHZQ5ZUK --> nTA54JF5K7CEVU
     nRZVKMVHZQ5ZUK --> nXZT3ULTGZ5NLS
     nRZVKMVHZQ5ZUK --> nVWQX53PEWGYTI
+    nRZVKMVHZQ5ZUK --> nCTWF5KPXFPPTM
     nRZVKMVHZQ5ZUK --> n4NUUNHB43M3Q4
     nRZVKMVHZQ5ZUK --> nSYGG5C2XTVWAS
     nRZVKMVHZQ5ZUK --> nURGMVQU755XIK
@@ -677,6 +688,15 @@ flowchart LR
     nH2NRFUCETC2A4 --> nSVGPBSAOMHESM
     nRZVKMVHZQ5ZUK --> nDNADIUQSNNSNE
     nDNADIUQSNNSNE --> nTOU5R5O5WRFZE
+    nCTWF5KPXFPPTM --> nMKWBNROXITKJO
+    nMKWBNROXITKJO --> nXBZZCMTR76HFI
+    nCTWF5KPXFPPTM --> n5PDJ2LSOOZVZA
+    n5PDJ2LSOOZVZA --> nWNENF6UU4ZRRO
+    n5PDJ2LSOOZVZA --> n5VCIUTFLJ6I3S
+    n5PDJ2LSOOZVZA --> nHJISAVWF3C5QC
+    nCTWF5KPXFPPTM --> nV7VSHRAKIO7D6
+    nV7VSHRAKIO7D6 --> nEX4XBYE2U37KK
+    nV7VSHRAKIO7D6 --> nYFJEDTTRONLYC
     n4NUUNHB43M3Q4 --> nT2JKTMTDGGKTG
     nT2JKTMTDGGKTG --> nMOAKNMBAU2634
     n4NUUNHB43M3Q4 --> nFYCO4SNW4PYMA

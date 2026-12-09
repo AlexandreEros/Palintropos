@@ -12,7 +12,6 @@ Index: [all packages](../index.md) · parent [`tropoi.run`](tropoi.run.md)
 | `tropoi.run.bve.config` | code | `BVERunConfig` | – |
 | `tropoi.run.bve.execution` | code | `OverwriteCleanupError` | `execute_run` |
 | `tropoi.run.bve.model` | reexport | – | – |
-| `tropoi.run.bve.presets` | code | – | – |
 | `tropoi.run.bve.runner` | code | – | `rk4_step`, `run_bve` |
 
 Files shipped in this directory that are **not Python and not analysed** (templates, data): `README.md`. Their contents (for example JavaScript in an HTML template) are invisible to every graph here.
@@ -30,7 +29,6 @@ flowchart LR
         n_tropoi_orun_obve_oconfig["run.bve.config"]
         n_tropoi_orun_obve_oexecution["run.bve.execution"]
         n_tropoi_orun_obve_omodel["run.bve.model"]
-        n_tropoi_orun_obve_opresets["run.bve.presets"]
         n_tropoi_orun_obve_orunner["run.bve.runner"]
     end
     p_tropoi_ocli["package cli"]
@@ -40,6 +38,7 @@ flowchart LR
     p_tropoi_orepresentation_ovisual["package representation.visual"]
     p_tropoi_orun["package run"]
     p_tropoi_orun_ocustom["package run.custom"]
+    p_tropoi_orun_oexperiment["package run.experiment"]
     p_tropoi_orun_ope["package run.pe"]
     p_tropoi_orun_oswe["package run.swe"]
     p_tropoi_ospatial["package spatial"]
@@ -53,12 +52,11 @@ flowchart LR
     n_tropoi_orun_obve_orunner --> n_tropoi_orun_obve_oconfig
     p_tropoi_ocli -->|1| n_tropoi_orun_obve_oconfig
     p_tropoi_ocli -.->|1| n_tropoi_orun_obve_oexecution
-    p_tropoi_ocli -->|1| n_tropoi_orun_obve_opresets
     p_tropoi_orun_ocustom -->|2| n_tropoi_orun_obve_oconfig
     p_tropoi_orun_ocustom -.->|1| n_tropoi_orun_obve_oexecution
     p_tropoi_orun_ocustom -.->|3| n_tropoi_orun_obve_omodel
-    p_tropoi_orun_ocustom -.->|1| n_tropoi_orun_obve_opresets
     p_tropoi_orun_ocustom -.->|1| n_tropoi_orun_obve_orunner
+    p_tropoi_orun_oexperiment -.->|1| n_tropoi_orun_obve_oconfig
     p_tropoi_orun_ope -->|1| n_tropoi_orun_obve_oconfig
     p_tropoi_orun_ope -.->|1| n_tropoi_orun_obve_oexecution
     p_tropoi_orun_oswe -->|1| n_tropoi_orun_obve_oconfig
@@ -84,6 +82,7 @@ flowchart LR
     class p_tropoi_orepresentation_ovisual other
     class p_tropoi_orun other
     class p_tropoi_orun_ocustom other
+    class p_tropoi_orun_oexperiment other
     class p_tropoi_orun_ope other
     class p_tropoi_orun_oswe other
     class p_tropoi_ospatial other

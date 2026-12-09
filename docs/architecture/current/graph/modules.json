@@ -13,6 +13,30 @@
       "scopes": [
         "function"
       ],
+      "source": "tropoi.cli.experiment",
+      "target": "tropoi.run.experiment.catalog"
+    },
+    {
+      "kind": "imports",
+      "scopes": [
+        "function"
+      ],
+      "source": "tropoi.cli.experiment",
+      "target": "tropoi.run.experiment.document"
+    },
+    {
+      "kind": "imports",
+      "scopes": [
+        "function"
+      ],
+      "source": "tropoi.cli.experiment",
+      "target": "tropoi.run.experiment.models"
+    },
+    {
+      "kind": "imports",
+      "scopes": [
+        "function"
+      ],
       "source": "tropoi.cli.generate_planet",
       "target": "tropoi.representation.visual.planet_viewer"
     },
@@ -63,6 +87,14 @@
       ],
       "source": "tropoi.cli.main",
       "target": "tropoi.cli.clear_cache"
+    },
+    {
+      "kind": "imports",
+      "scopes": [
+        "function"
+      ],
+      "source": "tropoi.cli.main",
+      "target": "tropoi.cli.experiment"
     },
     {
       "kind": "imports",
@@ -187,10 +219,10 @@
     {
       "kind": "imports",
       "scopes": [
-        "module"
+        "function"
       ],
       "source": "tropoi.cli.main",
-      "target": "tropoi.run.bve.presets"
+      "target": "tropoi.run.custom"
     },
     {
       "kind": "imports",
@@ -198,7 +230,15 @@
         "function"
       ],
       "source": "tropoi.cli.main",
-      "target": "tropoi.run.custom"
+      "target": "tropoi.run.experiment.catalog"
+    },
+    {
+      "kind": "imports",
+      "scopes": [
+        "function"
+      ],
+      "source": "tropoi.cli.main",
+      "target": "tropoi.run.experiment.document"
     },
     {
       "kind": "imports",
@@ -2893,7 +2933,7 @@
         "function"
       ],
       "source": "tropoi.run.custom.presets",
-      "target": "tropoi.run.bve.presets"
+      "target": "tropoi.run.experiment.catalog"
     },
     {
       "kind": "imports",
@@ -2966,6 +3006,198 @@
       ],
       "source": "tropoi.run.custom.resources",
       "target": "tropoi.spatial.terrain.topography"
+    },
+    {
+      "kind": "imports",
+      "scopes": [
+        "module"
+      ],
+      "source": "tropoi.run.experiment",
+      "target": "tropoi.run.experiment.catalog"
+    },
+    {
+      "kind": "imports",
+      "scopes": [
+        "module"
+      ],
+      "source": "tropoi.run.experiment",
+      "target": "tropoi.run.experiment.document"
+    },
+    {
+      "kind": "imports",
+      "scopes": [
+        "module"
+      ],
+      "source": "tropoi.run.experiment",
+      "target": "tropoi.run.experiment.models"
+    },
+    {
+      "kind": "imports",
+      "scopes": [
+        "module"
+      ],
+      "source": "tropoi.run.experiment.catalog",
+      "target": "tropoi.run.experiment.document"
+    },
+    {
+      "kind": "imports",
+      "scopes": [
+        "function"
+      ],
+      "source": "tropoi.run.experiment.catalog",
+      "target": "tropoi.run.experiment.models"
+    },
+    {
+      "kind": "imports",
+      "scopes": [
+        "function"
+      ],
+      "source": "tropoi.run.experiment.models",
+      "target": "tropoi.numerics.native.build"
+    },
+    {
+      "kind": "imports",
+      "scopes": [
+        "function"
+      ],
+      "source": "tropoi.run.experiment.models",
+      "target": "tropoi.physics.composition"
+    },
+    {
+      "kind": "imports",
+      "scopes": [
+        "function"
+      ],
+      "source": "tropoi.run.experiment.models",
+      "target": "tropoi.physics.constants"
+    },
+    {
+      "kind": "imports",
+      "scopes": [
+        "function"
+      ],
+      "source": "tropoi.run.experiment.models",
+      "target": "tropoi.physics.thermodynamics"
+    },
+    {
+      "kind": "imports",
+      "scopes": [
+        "function"
+      ],
+      "source": "tropoi.run.experiment.models",
+      "target": "tropoi.run.airless.config"
+    },
+    {
+      "kind": "imports",
+      "scopes": [
+        "function"
+      ],
+      "source": "tropoi.run.experiment.models",
+      "target": "tropoi.run.airless.experiment"
+    },
+    {
+      "kind": "imports",
+      "scopes": [
+        "function"
+      ],
+      "source": "tropoi.run.experiment.models",
+      "target": "tropoi.run.bve.config"
+    },
+    {
+      "kind": "imports",
+      "scopes": [
+        "function"
+      ],
+      "source": "tropoi.run.experiment.models",
+      "target": "tropoi.run.execution"
+    },
+    {
+      "kind": "imports",
+      "scopes": [
+        "module"
+      ],
+      "source": "tropoi.run.experiment.models",
+      "target": "tropoi.run.experiment.document"
+    },
+    {
+      "kind": "imports",
+      "scopes": [
+        "function"
+      ],
+      "source": "tropoi.run.experiment.models",
+      "target": "tropoi.run.held_suarez.checkpoint"
+    },
+    {
+      "kind": "imports",
+      "scopes": [
+        "function"
+      ],
+      "source": "tropoi.run.experiment.models",
+      "target": "tropoi.run.held_suarez.config"
+    },
+    {
+      "kind": "imports",
+      "scopes": [
+        "function"
+      ],
+      "source": "tropoi.run.experiment.models",
+      "target": "tropoi.run.held_suarez.experiment"
+    },
+    {
+      "kind": "imports",
+      "scopes": [
+        "function"
+      ],
+      "source": "tropoi.run.experiment.models",
+      "target": "tropoi.run.pe.config"
+    },
+    {
+      "kind": "imports",
+      "scopes": [
+        "function"
+      ],
+      "source": "tropoi.run.experiment.models",
+      "target": "tropoi.run.radiative.config"
+    },
+    {
+      "kind": "imports",
+      "scopes": [
+        "function"
+      ],
+      "source": "tropoi.run.experiment.models",
+      "target": "tropoi.run.radiative.experiment"
+    },
+    {
+      "kind": "imports",
+      "scopes": [
+        "function"
+      ],
+      "source": "tropoi.run.experiment.models",
+      "target": "tropoi.run.swe.config"
+    },
+    {
+      "kind": "imports",
+      "scopes": [
+        "function"
+      ],
+      "source": "tropoi.run.experiment.models",
+      "target": "tropoi.spatial.states.primitive_equations"
+    },
+    {
+      "kind": "imports",
+      "scopes": [
+        "module"
+      ],
+      "source": "tropoi.run.experiment.models",
+      "target": "tropoi.temporal.schedule"
+    },
+    {
+      "kind": "imports",
+      "scopes": [
+        "function"
+      ],
+      "source": "tropoi.run.experiment.models",
+      "target": "tropoi.temporal.tendencies.held_suarez"
     },
     {
       "kind": "imports",
@@ -4614,6 +4846,20 @@
     {
       "category": "code",
       "dynamic_import_calls": 0,
+      "id": "tropoi.cli.experiment",
+      "is_package": false,
+      "path": "tropoi/cli/experiment.py",
+      "stdlib_imports": [
+        "__future__",
+        "argparse",
+        "json",
+        "sys"
+      ],
+      "third_party_imports": []
+    },
+    {
+      "category": "code",
+      "dynamic_import_calls": 0,
       "id": "tropoi.cli.generate_planet",
       "is_package": false,
       "path": "tropoi/cli/generate_planet.py",
@@ -6085,15 +6331,6 @@
     {
       "category": "code",
       "dynamic_import_calls": 0,
-      "id": "tropoi.run.bve.presets",
-      "is_package": false,
-      "path": "tropoi/run/bve/presets.py",
-      "stdlib_imports": [],
-      "third_party_imports": []
-    },
-    {
-      "category": "code",
-      "dynamic_import_calls": 0,
       "id": "tropoi.run.bve.runner",
       "is_package": false,
       "path": "tropoi/run/bve/runner.py",
@@ -6227,6 +6464,67 @@
         "cupy",
         "numpy"
       ]
+    },
+    {
+      "category": "code",
+      "dynamic_import_calls": 0,
+      "id": "tropoi.run.experiment",
+      "is_package": true,
+      "path": "tropoi/run/experiment/__init__.py",
+      "stdlib_imports": [],
+      "third_party_imports": []
+    },
+    {
+      "category": "code",
+      "dynamic_import_calls": 0,
+      "id": "tropoi.run.experiment.catalog",
+      "is_package": false,
+      "path": "tropoi/run/experiment/catalog.py",
+      "stdlib_imports": [
+        "__future__",
+        "dataclasses",
+        "hashlib",
+        "importlib",
+        "os",
+        "pathlib",
+        "typing"
+      ],
+      "third_party_imports": []
+    },
+    {
+      "category": "code",
+      "dynamic_import_calls": 0,
+      "id": "tropoi.run.experiment.document",
+      "is_package": false,
+      "path": "tropoi/run/experiment/document.py",
+      "stdlib_imports": [
+        "__future__",
+        "copy",
+        "dataclasses",
+        "hashlib",
+        "json",
+        "pathlib",
+        "tomllib",
+        "typing"
+      ],
+      "third_party_imports": []
+    },
+    {
+      "category": "code",
+      "dynamic_import_calls": 0,
+      "id": "tropoi.run.experiment.models",
+      "is_package": false,
+      "path": "tropoi/run/experiment/models.py",
+      "stdlib_imports": [
+        "__future__",
+        "dataclasses",
+        "importlib",
+        "json",
+        "math",
+        "pathlib",
+        "typing"
+      ],
+      "third_party_imports": []
     },
     {
       "category": "code",

@@ -34,6 +34,7 @@ flowchart LR
     p_tropoi_onumerics_onative["package numerics.native"]
     p_tropoi_ophysics["package physics"]
     p_tropoi_ophysics_oradiation["package physics.radiation"]
+    p_tropoi_orun_oexperiment["package run.experiment"]
     p_tropoi_orun_oheld__suarez["package run.held#95;suarez"]
     p_tropoi_ospatial["package spatial"]
     p_tropoi_ospatial_ostates["package spatial.states"]
@@ -45,6 +46,8 @@ flowchart LR
     n_tropoi_orun_oradiative_oexperiment --> n_tropoi_orun_oradiative_oconfig
     n_tropoi_orun_oradiative_oexperiment -.-> n_tropoi_orun_oradiative_omodel
     n_tropoi_orun_oradiative_omodel --> n_tropoi_orun_oradiative_oconfig
+    p_tropoi_orun_oexperiment -.->|1| n_tropoi_orun_oradiative_oconfig
+    p_tropoi_orun_oexperiment -.->|1| n_tropoi_orun_oradiative_oexperiment
     n_tropoi_orun_oradiative_o____main____ -->|1| p_tropoi_onumerics_onative
     n_tropoi_orun_oradiative_o____main____ -.->|1| p_tropoi_ospatial_ostates
     n_tropoi_orun_oradiative_oconfig -.->|2| p_tropoi_ophysics
@@ -64,6 +67,7 @@ flowchart LR
     class p_tropoi_onumerics_onative other
     class p_tropoi_ophysics other
     class p_tropoi_ophysics_oradiation other
+    class p_tropoi_orun_oexperiment other
     class p_tropoi_orun_oheld__suarez other
     class p_tropoi_ospatial other
     class p_tropoi_ospatial_ostates other

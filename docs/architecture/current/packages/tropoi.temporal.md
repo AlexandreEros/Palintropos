@@ -13,7 +13,7 @@ Index: [all packages](../index.md) · parent [`tropoi`](tropoi.md) · [`tropoi.t
 | `tropoi.temporal.hooks` | code | `DiagonalDamping` | `complete_tendency`, `hook_signatures`, `rk4_real_axis_limit` |
 | `tropoi.temporal.integration` | code | `IntegrationScheduler` | `advective_cfl_timestep`, `count_snapshot_times`, `integrate`, `integration_plan`, `interval_snapshot_times`, `rk4_step_array`, `scheduler_tolerance`, `validate_snapshot_schedule` |
 | `tropoi.temporal.models` | code | – | `build_pe_model`, `build_planet`, `build_swe_model` |
-| `tropoi.temporal.schedule` | code | – | `last_report`, `report_time`, `step_at` |
+| `tropoi.temporal.schedule` | code | – | `duration_in`, `duration_seconds`, `last_report`, `parse_duration`, `report_time`, `step_at` |
 | `tropoi.temporal.semi_implicit` | code | `SemiImplicitLeapfrogStepper`, `SemiImplicitOperator`, `SemiImplicitSolver` | `rk4_gain`, `rk4_imaginary_axis_gain` |
 | `tropoi.temporal.simulation` | code | `Simulation`, `Snapshot`, `SnapshotStorage` | – |
 | `tropoi.temporal.steppers` | code | `RK4Stepper`, `TimeStepper` | – |
@@ -50,6 +50,7 @@ flowchart LR
     p_tropoi_orun_oairless["package run.airless"]
     p_tropoi_orun_obve["package run.bve"]
     p_tropoi_orun_ocustom["package run.custom"]
+    p_tropoi_orun_oexperiment["package run.experiment"]
     p_tropoi_orun_oheld__suarez["package run.held#95;suarez"]
     p_tropoi_orun_ope["package run.pe"]
     p_tropoi_orun_oradiative["package run.radiative"]
@@ -70,6 +71,7 @@ flowchart LR
     p_tropoi_orun_obve -->|2| n_tropoi_otemporal_ointegration
     p_tropoi_orun_obve -->|1| n_tropoi_otemporal_omodels
     p_tropoi_orun_ocustom -->|1| n_tropoi_otemporal_ointegration
+    p_tropoi_orun_oexperiment -->|1| n_tropoi_otemporal_oschedule
     p_tropoi_orun_oheld__suarez -.->|1| n_tropoi_otemporal_osemi__implicit
     p_tropoi_orun_ope -->|2| n_tropoi_otemporal_ointegration
     p_tropoi_orun_ope -->|1| n_tropoi_otemporal_omodels
@@ -98,6 +100,7 @@ flowchart LR
     class p_tropoi_orun_oairless other
     class p_tropoi_orun_obve other
     class p_tropoi_orun_ocustom other
+    class p_tropoi_orun_oexperiment other
     class p_tropoi_orun_oheld__suarez other
     class p_tropoi_orun_ope other
     class p_tropoi_orun_oradiative other

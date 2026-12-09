@@ -30,6 +30,7 @@ flowchart LR
     p_tropoi_ocli["package cli"]
     p_tropoi_ophysics["package physics"]
     p_tropoi_orun["package run"]
+    p_tropoi_orun_oexperiment["package run.experiment"]
     p_tropoi_orun_oheld__suarez["package run.held#95;suarez"]
     p_tropoi_ospatial["package spatial"]
     p_tropoi_ospatial_ogrids["package spatial.grids"]
@@ -38,6 +39,8 @@ flowchart LR
     n_tropoi_orun_oairless_o____main____ -.-> n_tropoi_orun_oairless_oexperiment
     n_tropoi_orun_oairless_oexperiment --> n_tropoi_orun_oairless_oconfig
     p_tropoi_ocli -.->|1| n_tropoi_orun_oairless_o____main____
+    p_tropoi_orun_oexperiment -.->|1| n_tropoi_orun_oairless_oconfig
+    p_tropoi_orun_oexperiment -.->|1| n_tropoi_orun_oairless_oexperiment
     n_tropoi_orun_oairless_o____main____ -.->|1| p_tropoi_orun
     n_tropoi_orun_oairless_oconfig -->|2| p_tropoi_ophysics
     n_tropoi_orun_oairless_oexperiment -->|2| p_tropoi_ophysics
@@ -50,6 +53,7 @@ flowchart LR
     class p_tropoi_ocli other
     class p_tropoi_ophysics other
     class p_tropoi_orun other
+    class p_tropoi_orun_oexperiment other
     class p_tropoi_orun_oheld__suarez other
     class p_tropoi_ospatial other
     class p_tropoi_ospatial_ogrids other

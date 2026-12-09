@@ -122,6 +122,61 @@
     },
     {
       "kind": "call",
+      "source": "tropoi.cli.experiment._resolve",
+      "target": "tropoi.run.experiment.catalog.resolve"
+    },
+    {
+      "kind": "call",
+      "source": "tropoi.cli.experiment.add_run_arguments",
+      "target": "tropoi.cli.experiment.add_source_arguments"
+    },
+    {
+      "kind": "call",
+      "source": "tropoi.cli.experiment.build_run_parser",
+      "target": "tropoi.cli.experiment.add_run_arguments"
+    },
+    {
+      "kind": "call",
+      "source": "tropoi.cli.experiment.inspect_experiment",
+      "target": "tropoi.cli.experiment._resolve"
+    },
+    {
+      "kind": "call",
+      "source": "tropoi.cli.experiment.inspect_experiment",
+      "target": "tropoi.cli.experiment.describe"
+    },
+    {
+      "kind": "call",
+      "source": "tropoi.cli.experiment.list_experiments",
+      "target": "tropoi.run.experiment.catalog.definitions"
+    },
+    {
+      "kind": "call",
+      "source": "tropoi.cli.experiment.list_experiments",
+      "target": "tropoi.run.experiment.catalog.resolve"
+    },
+    {
+      "kind": "call",
+      "source": "tropoi.cli.experiment.run_command",
+      "target": "tropoi.cli.experiment._resolve"
+    },
+    {
+      "kind": "call",
+      "source": "tropoi.cli.experiment.run_command",
+      "target": "tropoi.cli.experiment.build_run_parser"
+    },
+    {
+      "kind": "call",
+      "source": "tropoi.cli.experiment.run_command",
+      "target": "tropoi.cli.experiment.describe"
+    },
+    {
+      "kind": "instantiate",
+      "source": "tropoi.cli.experiment.run_command",
+      "target": "tropoi.run.experiment.models.RunControl"
+    },
+    {
+      "kind": "call",
       "source": "tropoi.cli.generate_planet.run",
       "target": "tropoi.cli.generate_planet.resolve_output_path"
     },
@@ -158,6 +213,11 @@
     {
       "kind": "call",
       "source": "tropoi.cli.main._cmd_inspect",
+      "target": "tropoi.cli.experiment.inspect_experiment"
+    },
+    {
+      "kind": "call",
+      "source": "tropoi.cli.main._cmd_inspect",
       "target": "tropoi.cli.main._describe_state_fields"
     },
     {
@@ -173,12 +233,27 @@
     {
       "kind": "call",
       "source": "tropoi.cli.main._cmd_inspect",
+      "target": "tropoi.cli.main._names_experiment"
+    },
+    {
+      "kind": "call",
+      "source": "tropoi.cli.main._cmd_inspect",
       "target": "tropoi.cli.main._resolve_inspect_target"
     },
     {
       "kind": "call",
       "source": "tropoi.cli.main._cmd_inspect",
       "target": "tropoi.representation.archive.viewer_manifest.viewer_manifest"
+    },
+    {
+      "kind": "call",
+      "source": "tropoi.cli.main._cmd_list_experiments",
+      "target": "tropoi.cli.experiment.list_experiments"
+    },
+    {
+      "kind": "call",
+      "source": "tropoi.cli.main._cmd_list_models",
+      "target": "tropoi.cli.experiment.list_models"
     },
     {
       "kind": "call",
@@ -306,6 +381,11 @@
       "target": "tropoi.representation.archive.capsule.open_simulation"
     },
     {
+      "kind": "call",
+      "source": "tropoi.cli.main._names_experiment",
+      "target": "tropoi.run.experiment.catalog.definitions"
+    },
+    {
       "kind": "instantiate",
       "source": "tropoi.cli.main._parse_contours",
       "target": "tropoi.representation.visual.views.Contours"
@@ -388,6 +468,11 @@
     {
       "kind": "call",
       "source": "tropoi.cli.main.build_parser",
+      "target": "tropoi.cli.experiment.add_source_arguments"
+    },
+    {
+      "kind": "call",
+      "source": "tropoi.cli.main.build_parser",
       "target": "tropoi.cli.generate_planet.add_arguments"
     },
     {
@@ -414,6 +499,11 @@
       "kind": "call",
       "source": "tropoi.cli.main.build_parser",
       "target": "tropoi.run.airless.__main__.add_arguments"
+    },
+    {
+      "kind": "call",
+      "source": "tropoi.cli.main.main",
+      "target": "tropoi.cli.experiment.run_command"
     },
     {
       "kind": "call",
@@ -9503,6 +9593,11 @@
     {
       "kind": "call",
       "source": "tropoi.run.custom.presets.initial_state_from_preset",
+      "target": "tropoi.run.experiment.catalog.resolve"
+    },
+    {
+      "kind": "call",
+      "source": "tropoi.run.custom.presets.initial_state_from_preset",
       "target": "tropoi.run.swe.config.SWERunConfig.resolve"
     },
     {
@@ -9609,6 +9704,531 @@
       "kind": "call",
       "source": "tropoi.run.execution.resolve_backend",
       "target": "tropoi.run.execution.require_cuda"
+    },
+    {
+      "kind": "instantiate",
+      "source": "tropoi.run.experiment.catalog.definitions",
+      "target": "tropoi.run.experiment.catalog.Definition"
+    },
+    {
+      "kind": "call",
+      "source": "tropoi.run.experiment.catalog.definitions",
+      "target": "tropoi.run.experiment.catalog.search_directories"
+    },
+    {
+      "kind": "instantiate",
+      "source": "tropoi.run.experiment.catalog.definitions",
+      "target": "tropoi.run.experiment.document.DocumentError"
+    },
+    {
+      "kind": "instantiate",
+      "source": "tropoi.run.experiment.catalog.find",
+      "target": "tropoi.run.experiment.catalog.Definition"
+    },
+    {
+      "kind": "call",
+      "source": "tropoi.run.experiment.catalog.find",
+      "target": "tropoi.run.experiment.catalog._is_path"
+    },
+    {
+      "kind": "call",
+      "source": "tropoi.run.experiment.catalog.find",
+      "target": "tropoi.run.experiment.catalog.definitions"
+    },
+    {
+      "kind": "instantiate",
+      "source": "tropoi.run.experiment.catalog.find",
+      "target": "tropoi.run.experiment.document.DocumentError"
+    },
+    {
+      "kind": "call",
+      "source": "tropoi.run.experiment.catalog.load",
+      "target": "tropoi.run.experiment.catalog._is_path"
+    },
+    {
+      "kind": "call",
+      "source": "tropoi.run.experiment.catalog.load",
+      "target": "tropoi.run.experiment.catalog.find"
+    },
+    {
+      "kind": "call",
+      "source": "tropoi.run.experiment.catalog.load",
+      "target": "tropoi.run.experiment.catalog.load"
+    },
+    {
+      "kind": "instantiate",
+      "source": "tropoi.run.experiment.catalog.load",
+      "target": "tropoi.run.experiment.document.Document"
+    },
+    {
+      "kind": "instantiate",
+      "source": "tropoi.run.experiment.catalog.load",
+      "target": "tropoi.run.experiment.document.DocumentError"
+    },
+    {
+      "kind": "call",
+      "source": "tropoi.run.experiment.catalog.load",
+      "target": "tropoi.run.experiment.document.merge"
+    },
+    {
+      "kind": "call",
+      "source": "tropoi.run.experiment.catalog.load",
+      "target": "tropoi.run.experiment.document.read_document"
+    },
+    {
+      "kind": "call",
+      "source": "tropoi.run.experiment.catalog.resolve",
+      "target": "tropoi.run.experiment.catalog.load"
+    },
+    {
+      "kind": "instantiate",
+      "source": "tropoi.run.experiment.catalog.resolve",
+      "target": "tropoi.run.experiment.document.Document"
+    },
+    {
+      "kind": "call",
+      "source": "tropoi.run.experiment.catalog.resolve",
+      "target": "tropoi.run.experiment.document.apply_overrides"
+    },
+    {
+      "kind": "call",
+      "source": "tropoi.run.experiment.catalog.resolve",
+      "target": "tropoi.run.experiment.models.resolve_document"
+    },
+    {
+      "kind": "call",
+      "source": "tropoi.run.experiment.catalog.search_directories",
+      "target": "tropoi.run.experiment.catalog.builtin_directory"
+    },
+    {
+      "kind": "call",
+      "source": "tropoi.run.experiment.configure",
+      "target": "tropoi.run.experiment.catalog.resolve"
+    },
+    {
+      "kind": "self",
+      "source": "tropoi.run.experiment.document.Document.sha256",
+      "target": "tropoi.run.experiment.document.Document.canonical_json"
+    },
+    {
+      "kind": "constructor",
+      "source": "tropoi.run.experiment.document.Reader",
+      "target": "tropoi.run.experiment.document.Reader.__init__"
+    },
+    {
+      "kind": "instantiate",
+      "source": "tropoi.run.experiment.document.Reader.finish",
+      "target": "tropoi.run.experiment.document.DocumentError"
+    },
+    {
+      "kind": "instantiate",
+      "source": "tropoi.run.experiment.document.Reader.get",
+      "target": "tropoi.run.experiment.document.DocumentError"
+    },
+    {
+      "kind": "self",
+      "source": "tropoi.run.experiment.document.Reader.get",
+      "target": "tropoi.run.experiment.document.Reader._lookup"
+    },
+    {
+      "kind": "self",
+      "source": "tropoi.run.experiment.document.Reader.has",
+      "target": "tropoi.run.experiment.document.Reader._lookup"
+    },
+    {
+      "kind": "instantiate",
+      "source": "tropoi.run.experiment.document.Reader.one_of",
+      "target": "tropoi.run.experiment.document.DocumentError"
+    },
+    {
+      "kind": "self",
+      "source": "tropoi.run.experiment.document.Reader.one_of",
+      "target": "tropoi.run.experiment.document.Reader.has"
+    },
+    {
+      "kind": "self",
+      "source": "tropoi.run.experiment.document.Reader.put",
+      "target": "tropoi.run.experiment.document.Reader.get"
+    },
+    {
+      "kind": "self",
+      "source": "tropoi.run.experiment.document.Reader.put",
+      "target": "tropoi.run.experiment.document.Reader.has"
+    },
+    {
+      "kind": "call",
+      "source": "tropoi.run.experiment.document._paths",
+      "target": "tropoi.run.experiment.document._paths"
+    },
+    {
+      "kind": "instantiate",
+      "source": "tropoi.run.experiment.document.apply_overrides",
+      "target": "tropoi.run.experiment.document.DocumentError"
+    },
+    {
+      "kind": "call",
+      "source": "tropoi.run.experiment.document.apply_overrides",
+      "target": "tropoi.run.experiment.document.merge"
+    },
+    {
+      "kind": "call",
+      "source": "tropoi.run.experiment.document.apply_overrides",
+      "target": "tropoi.run.experiment.document.parse_override"
+    },
+    {
+      "kind": "call",
+      "source": "tropoi.run.experiment.document.apply_overrides",
+      "target": "tropoi.run.experiment.document.restate"
+    },
+    {
+      "kind": "call",
+      "source": "tropoi.run.experiment.document.merge",
+      "target": "tropoi.run.experiment.document._paths"
+    },
+    {
+      "kind": "call",
+      "source": "tropoi.run.experiment.document.merge",
+      "target": "tropoi.run.experiment.document.merge"
+    },
+    {
+      "kind": "call",
+      "source": "tropoi.run.experiment.document.merge",
+      "target": "tropoi.run.experiment.document.restate"
+    },
+    {
+      "kind": "instantiate",
+      "source": "tropoi.run.experiment.document.parse_override",
+      "target": "tropoi.run.experiment.document.DocumentError"
+    },
+    {
+      "kind": "instantiate",
+      "source": "tropoi.run.experiment.document.read_document",
+      "target": "tropoi.run.experiment.document.DocumentError"
+    },
+    {
+      "kind": "call",
+      "source": "tropoi.run.experiment.document.restate",
+      "target": "tropoi.run.experiment.document._drop"
+    },
+    {
+      "kind": "instantiate",
+      "source": "tropoi.run.experiment.models._adaptive_step",
+      "target": "tropoi.run.experiment.document.DocumentError"
+    },
+    {
+      "kind": "instantiate",
+      "source": "tropoi.run.experiment.models._airless",
+      "target": "tropoi.run.airless.config.AirlessConfig"
+    },
+    {
+      "kind": "instantiate",
+      "source": "tropoi.run.experiment.models._airless",
+      "target": "tropoi.run.airless.experiment.AirlessRun"
+    },
+    {
+      "kind": "call",
+      "source": "tropoi.run.experiment.models._airless",
+      "target": "tropoi.run.airless.experiment.transient_steps"
+    },
+    {
+      "kind": "call",
+      "source": "tropoi.run.experiment.models._airless",
+      "target": "tropoi.run.execution.resolve_backend"
+    },
+    {
+      "kind": "instantiate",
+      "source": "tropoi.run.experiment.models._airless",
+      "target": "tropoi.run.experiment.document.DocumentError"
+    },
+    {
+      "kind": "instantiate",
+      "source": "tropoi.run.experiment.models._airless",
+      "target": "tropoi.run.experiment.models.Resolved"
+    },
+    {
+      "kind": "call",
+      "source": "tropoi.run.experiment.models._airless",
+      "target": "tropoi.run.experiment.models._identity"
+    },
+    {
+      "kind": "call",
+      "source": "tropoi.run.experiment.models._airless",
+      "target": "tropoi.run.experiment.models._orbital_illumination"
+    },
+    {
+      "kind": "call",
+      "source": "tropoi.run.experiment.models._airless",
+      "target": "tropoi.run.experiment.models._output_directory"
+    },
+    {
+      "kind": "call",
+      "source": "tropoi.run.experiment.models._airless",
+      "target": "tropoi.run.experiment.models._stratum"
+    },
+    {
+      "kind": "call",
+      "source": "tropoi.run.experiment.models._airless",
+      "target": "tropoi.run.experiment.models._wall"
+    },
+    {
+      "kind": "instantiate",
+      "source": "tropoi.run.experiment.models._earth_unit_planet",
+      "target": "tropoi.run.experiment.document.DocumentError"
+    },
+    {
+      "kind": "call",
+      "source": "tropoi.run.experiment.models._earth_unit_planet",
+      "target": "tropoi.run.experiment.models._number"
+    },
+    {
+      "kind": "call",
+      "source": "tropoi.run.experiment.models._earth_unit_planet",
+      "target": "tropoi.temporal.schedule.duration_in"
+    },
+    {
+      "kind": "call",
+      "source": "tropoi.run.experiment.models._flag_core",
+      "target": "tropoi.run.bve.config.BVERunConfig.resolve"
+    },
+    {
+      "kind": "instantiate",
+      "source": "tropoi.run.experiment.models._flag_core",
+      "target": "tropoi.run.experiment.document.DocumentError"
+    },
+    {
+      "kind": "instantiate",
+      "source": "tropoi.run.experiment.models._flag_core",
+      "target": "tropoi.run.experiment.models.Resolved"
+    },
+    {
+      "kind": "call",
+      "source": "tropoi.run.experiment.models._flag_core",
+      "target": "tropoi.run.experiment.models._adaptive_step"
+    },
+    {
+      "kind": "call",
+      "source": "tropoi.run.experiment.models._flag_core",
+      "target": "tropoi.run.experiment.models._earth_unit_planet"
+    },
+    {
+      "kind": "call",
+      "source": "tropoi.run.experiment.models._flag_core",
+      "target": "tropoi.run.experiment.models._gas"
+    },
+    {
+      "kind": "call",
+      "source": "tropoi.run.experiment.models._flag_core",
+      "target": "tropoi.run.experiment.models._identity"
+    },
+    {
+      "kind": "call",
+      "source": "tropoi.run.experiment.models._flag_core",
+      "target": "tropoi.run.experiment.models._mountain"
+    },
+    {
+      "kind": "call",
+      "source": "tropoi.run.experiment.models._flag_core",
+      "target": "tropoi.run.experiment.models._snapshots"
+    },
+    {
+      "kind": "call",
+      "source": "tropoi.run.experiment.models._flag_core",
+      "target": "tropoi.run.experiment.models._spectral"
+    },
+    {
+      "kind": "call",
+      "source": "tropoi.run.experiment.models._flag_core",
+      "target": "tropoi.run.pe.config.PERunConfig.resolve"
+    },
+    {
+      "kind": "call",
+      "source": "tropoi.run.experiment.models._flag_core",
+      "target": "tropoi.run.swe.config.SWERunConfig.resolve"
+    },
+    {
+      "kind": "call",
+      "source": "tropoi.run.experiment.models._flag_core",
+      "target": "tropoi.temporal.schedule.duration_in"
+    },
+    {
+      "kind": "call",
+      "source": "tropoi.run.experiment.models._gas",
+      "target": "tropoi.physics.thermodynamics.heat_capacity"
+    },
+    {
+      "kind": "instantiate",
+      "source": "tropoi.run.experiment.models._gas",
+      "target": "tropoi.run.experiment.document.DocumentError"
+    },
+    {
+      "kind": "instantiate",
+      "source": "tropoi.run.experiment.models._held_suarez",
+      "target": "tropoi.run.experiment.document.DocumentError"
+    },
+    {
+      "kind": "instantiate",
+      "source": "tropoi.run.experiment.models._held_suarez",
+      "target": "tropoi.run.experiment.models.Resolved"
+    },
+    {
+      "kind": "call",
+      "source": "tropoi.run.experiment.models._held_suarez",
+      "target": "tropoi.run.experiment.models._angular_velocity"
+    },
+    {
+      "kind": "call",
+      "source": "tropoi.run.experiment.models._held_suarez",
+      "target": "tropoi.run.experiment.models._checkpointed_summary"
+    },
+    {
+      "kind": "call",
+      "source": "tropoi.run.experiment.models._held_suarez",
+      "target": "tropoi.run.experiment.models._identity"
+    },
+    {
+      "kind": "call",
+      "source": "tropoi.run.experiment.models._held_suarez",
+      "target": "tropoi.run.experiment.models._output_directory"
+    },
+    {
+      "kind": "call",
+      "source": "tropoi.run.experiment.models._held_suarez",
+      "target": "tropoi.run.experiment.models._until_day"
+    },
+    {
+      "kind": "call",
+      "source": "tropoi.run.experiment.models._held_suarez",
+      "target": "tropoi.run.experiment.models._wall"
+    },
+    {
+      "kind": "instantiate",
+      "source": "tropoi.run.experiment.models._held_suarez",
+      "target": "tropoi.run.held_suarez.config.HeldSuarezConfig"
+    },
+    {
+      "kind": "instantiate",
+      "source": "tropoi.run.experiment.models._held_suarez",
+      "target": "tropoi.run.held_suarez.experiment.HeldSuarezRun"
+    },
+    {
+      "kind": "call",
+      "source": "tropoi.run.experiment.models._held_suarez",
+      "target": "tropoi.temporal.schedule.duration_in"
+    },
+    {
+      "kind": "call",
+      "source": "tropoi.run.experiment.models._held_suarez",
+      "target": "tropoi.temporal.schedule.duration_seconds"
+    },
+    {
+      "kind": "instantiate",
+      "source": "tropoi.run.experiment.models._held_suarez",
+      "target": "tropoi.temporal.tendencies.held_suarez.HeldSuarezParameters"
+    },
+    {
+      "kind": "instantiate",
+      "source": "tropoi.run.experiment.models._orbital_illumination",
+      "target": "tropoi.run.experiment.document.DocumentError"
+    },
+    {
+      "kind": "call",
+      "source": "tropoi.run.experiment.models._orbital_illumination",
+      "target": "tropoi.run.radiative.config._time_of_perihelion_for_equinox_start"
+    },
+    {
+      "kind": "instantiate",
+      "source": "tropoi.run.experiment.models._radiative",
+      "target": "tropoi.run.experiment.document.DocumentError"
+    },
+    {
+      "kind": "instantiate",
+      "source": "tropoi.run.experiment.models._radiative",
+      "target": "tropoi.run.experiment.models.Resolved"
+    },
+    {
+      "kind": "call",
+      "source": "tropoi.run.experiment.models._radiative",
+      "target": "tropoi.run.experiment.models._angular_velocity"
+    },
+    {
+      "kind": "call",
+      "source": "tropoi.run.experiment.models._radiative",
+      "target": "tropoi.run.experiment.models._checkpointed_summary"
+    },
+    {
+      "kind": "call",
+      "source": "tropoi.run.experiment.models._radiative",
+      "target": "tropoi.run.experiment.models._gas"
+    },
+    {
+      "kind": "call",
+      "source": "tropoi.run.experiment.models._radiative",
+      "target": "tropoi.run.experiment.models._identity"
+    },
+    {
+      "kind": "call",
+      "source": "tropoi.run.experiment.models._radiative",
+      "target": "tropoi.run.experiment.models._orbital_illumination"
+    },
+    {
+      "kind": "call",
+      "source": "tropoi.run.experiment.models._radiative",
+      "target": "tropoi.run.experiment.models._output_directory"
+    },
+    {
+      "kind": "call",
+      "source": "tropoi.run.experiment.models._radiative",
+      "target": "tropoi.run.experiment.models._until_day"
+    },
+    {
+      "kind": "call",
+      "source": "tropoi.run.experiment.models._radiative",
+      "target": "tropoi.run.experiment.models._wall"
+    },
+    {
+      "kind": "instantiate",
+      "source": "tropoi.run.experiment.models._radiative",
+      "target": "tropoi.run.radiative.config.RadiativeConfig"
+    },
+    {
+      "kind": "instantiate",
+      "source": "tropoi.run.experiment.models._radiative",
+      "target": "tropoi.run.radiative.experiment.RadiativeRun"
+    },
+    {
+      "kind": "call",
+      "source": "tropoi.run.experiment.models._radiative",
+      "target": "tropoi.temporal.schedule.duration_in"
+    },
+    {
+      "kind": "call",
+      "source": "tropoi.run.experiment.models._snapshots",
+      "target": "tropoi.run.experiment.models._output_directory"
+    },
+    {
+      "kind": "instantiate",
+      "source": "tropoi.run.experiment.models._stratum",
+      "target": "tropoi.run.experiment.document.DocumentError"
+    },
+    {
+      "kind": "call",
+      "source": "tropoi.run.experiment.models._until_day",
+      "target": "tropoi.run.experiment.models._whole_days"
+    },
+    {
+      "kind": "call",
+      "source": "tropoi.run.experiment.models._whole_days",
+      "target": "tropoi.temporal.schedule.duration_in"
+    },
+    {
+      "kind": "instantiate",
+      "source": "tropoi.run.experiment.models.resolve_document",
+      "target": "tropoi.run.experiment.document.DocumentError"
+    },
+    {
+      "kind": "instantiate",
+      "source": "tropoi.run.experiment.models.resolve_document",
+      "target": "tropoi.run.experiment.document.Reader"
     },
     {
       "kind": "call",
@@ -13432,6 +14052,16 @@
     },
     {
       "kind": "call",
+      "source": "tropoi.temporal.schedule.duration_in",
+      "target": "tropoi.temporal.schedule.parse_duration"
+    },
+    {
+      "kind": "call",
+      "source": "tropoi.temporal.schedule.duration_seconds",
+      "target": "tropoi.temporal.schedule.parse_duration"
+    },
+    {
+      "kind": "call",
       "source": "tropoi.temporal.schedule.last_report",
       "target": "tropoi.temporal.schedule.step_at"
     },
@@ -14547,6 +15177,69 @@
       "type": "function"
     },
     {
+      "id": "tropoi.cli.experiment._resolve",
+      "kind": "function",
+      "module": "tropoi.cli.experiment",
+      "qualname": "_resolve",
+      "type": "function"
+    },
+    {
+      "id": "tropoi.cli.experiment.add_run_arguments",
+      "kind": "function",
+      "module": "tropoi.cli.experiment",
+      "qualname": "add_run_arguments",
+      "type": "function"
+    },
+    {
+      "id": "tropoi.cli.experiment.add_source_arguments",
+      "kind": "function",
+      "module": "tropoi.cli.experiment",
+      "qualname": "add_source_arguments",
+      "type": "function"
+    },
+    {
+      "id": "tropoi.cli.experiment.build_run_parser",
+      "kind": "function",
+      "module": "tropoi.cli.experiment",
+      "qualname": "build_run_parser",
+      "type": "function"
+    },
+    {
+      "id": "tropoi.cli.experiment.describe",
+      "kind": "function",
+      "module": "tropoi.cli.experiment",
+      "qualname": "describe",
+      "type": "function"
+    },
+    {
+      "id": "tropoi.cli.experiment.inspect_experiment",
+      "kind": "function",
+      "module": "tropoi.cli.experiment",
+      "qualname": "inspect_experiment",
+      "type": "function"
+    },
+    {
+      "id": "tropoi.cli.experiment.list_experiments",
+      "kind": "function",
+      "module": "tropoi.cli.experiment",
+      "qualname": "list_experiments",
+      "type": "function"
+    },
+    {
+      "id": "tropoi.cli.experiment.list_models",
+      "kind": "function",
+      "module": "tropoi.cli.experiment",
+      "qualname": "list_models",
+      "type": "function"
+    },
+    {
+      "id": "tropoi.cli.experiment.run_command",
+      "kind": "function",
+      "module": "tropoi.cli.experiment",
+      "qualname": "run_command",
+      "type": "function"
+    },
+    {
       "id": "tropoi.cli.generate_planet.add_arguments",
       "kind": "function",
       "module": "tropoi.cli.generate_planet",
@@ -14603,10 +15296,17 @@
       "type": "function"
     },
     {
-      "id": "tropoi.cli.main._cmd_list_presets",
+      "id": "tropoi.cli.main._cmd_list_experiments",
       "kind": "function",
       "module": "tropoi.cli.main",
-      "qualname": "_cmd_list_presets",
+      "qualname": "_cmd_list_experiments",
+      "type": "function"
+    },
+    {
+      "id": "tropoi.cli.main._cmd_list_models",
+      "kind": "function",
+      "module": "tropoi.cli.main",
+      "qualname": "_cmd_list_models",
       "type": "function"
     },
     {
@@ -14684,6 +15384,13 @@
       "kind": "function",
       "module": "tropoi.cli.main",
       "qualname": "_inspect_snapshot",
+      "type": "function"
+    },
+    {
+      "id": "tropoi.cli.main._names_experiment",
+      "kind": "function",
+      "module": "tropoi.cli.main",
+      "qualname": "_names_experiment",
       "type": "function"
     },
     {
@@ -25313,6 +26020,405 @@
       "type": "function"
     },
     {
+      "id": "tropoi.run.experiment.catalog.Definition",
+      "kind": "class",
+      "module": "tropoi.run.experiment.catalog",
+      "qualname": "Definition",
+      "type": "class"
+    },
+    {
+      "id": "tropoi.run.experiment.catalog._is_path",
+      "kind": "function",
+      "module": "tropoi.run.experiment.catalog",
+      "qualname": "_is_path",
+      "type": "function"
+    },
+    {
+      "id": "tropoi.run.experiment.catalog.builtin_directory",
+      "kind": "function",
+      "module": "tropoi.run.experiment.catalog",
+      "qualname": "builtin_directory",
+      "type": "function"
+    },
+    {
+      "id": "tropoi.run.experiment.catalog.definitions",
+      "kind": "function",
+      "module": "tropoi.run.experiment.catalog",
+      "qualname": "definitions",
+      "type": "function"
+    },
+    {
+      "id": "tropoi.run.experiment.catalog.find",
+      "kind": "function",
+      "module": "tropoi.run.experiment.catalog",
+      "qualname": "find",
+      "type": "function"
+    },
+    {
+      "id": "tropoi.run.experiment.catalog.load",
+      "kind": "function",
+      "module": "tropoi.run.experiment.catalog",
+      "qualname": "load",
+      "type": "function"
+    },
+    {
+      "id": "tropoi.run.experiment.catalog.resolve",
+      "kind": "function",
+      "module": "tropoi.run.experiment.catalog",
+      "qualname": "resolve",
+      "type": "function"
+    },
+    {
+      "id": "tropoi.run.experiment.catalog.search_directories",
+      "kind": "function",
+      "module": "tropoi.run.experiment.catalog",
+      "qualname": "search_directories",
+      "type": "function"
+    },
+    {
+      "id": "tropoi.run.experiment.configure",
+      "kind": "function",
+      "module": "tropoi.run.experiment",
+      "qualname": "configure",
+      "type": "function"
+    },
+    {
+      "id": "tropoi.run.experiment.document.Document",
+      "kind": "class",
+      "module": "tropoi.run.experiment.document",
+      "qualname": "Document",
+      "type": "class"
+    },
+    {
+      "id": "tropoi.run.experiment.document.Document.canonical_json",
+      "kind": "method",
+      "module": "tropoi.run.experiment.document",
+      "qualname": "Document.canonical_json",
+      "type": "function"
+    },
+    {
+      "id": "tropoi.run.experiment.document.Document.model",
+      "kind": "property",
+      "module": "tropoi.run.experiment.document",
+      "qualname": "Document.model",
+      "type": "function"
+    },
+    {
+      "id": "tropoi.run.experiment.document.Document.sha256",
+      "kind": "method",
+      "module": "tropoi.run.experiment.document",
+      "qualname": "Document.sha256",
+      "type": "function"
+    },
+    {
+      "id": "tropoi.run.experiment.document.DocumentError",
+      "kind": "class",
+      "module": "tropoi.run.experiment.document",
+      "qualname": "DocumentError",
+      "type": "class"
+    },
+    {
+      "id": "tropoi.run.experiment.document.Reader",
+      "kind": "class",
+      "module": "tropoi.run.experiment.document",
+      "qualname": "Reader",
+      "type": "class"
+    },
+    {
+      "id": "tropoi.run.experiment.document.Reader.__init__",
+      "kind": "method",
+      "module": "tropoi.run.experiment.document",
+      "qualname": "Reader.__init__",
+      "type": "function"
+    },
+    {
+      "id": "tropoi.run.experiment.document.Reader._lookup",
+      "kind": "method",
+      "module": "tropoi.run.experiment.document",
+      "qualname": "Reader._lookup",
+      "type": "function"
+    },
+    {
+      "id": "tropoi.run.experiment.document.Reader.finish",
+      "kind": "method",
+      "module": "tropoi.run.experiment.document",
+      "qualname": "Reader.finish",
+      "type": "function"
+    },
+    {
+      "id": "tropoi.run.experiment.document.Reader.get",
+      "kind": "method",
+      "module": "tropoi.run.experiment.document",
+      "qualname": "Reader.get",
+      "type": "function"
+    },
+    {
+      "id": "tropoi.run.experiment.document.Reader.has",
+      "kind": "method",
+      "module": "tropoi.run.experiment.document",
+      "qualname": "Reader.has",
+      "type": "function"
+    },
+    {
+      "id": "tropoi.run.experiment.document.Reader.one_of",
+      "kind": "method",
+      "module": "tropoi.run.experiment.document",
+      "qualname": "Reader.one_of",
+      "type": "function"
+    },
+    {
+      "id": "tropoi.run.experiment.document.Reader.put",
+      "kind": "method",
+      "module": "tropoi.run.experiment.document",
+      "qualname": "Reader.put",
+      "type": "function"
+    },
+    {
+      "id": "tropoi.run.experiment.document._drop",
+      "kind": "function",
+      "module": "tropoi.run.experiment.document",
+      "qualname": "_drop",
+      "type": "function"
+    },
+    {
+      "id": "tropoi.run.experiment.document._paths",
+      "kind": "function",
+      "module": "tropoi.run.experiment.document",
+      "qualname": "_paths",
+      "type": "function"
+    },
+    {
+      "id": "tropoi.run.experiment.document.apply_overrides",
+      "kind": "function",
+      "module": "tropoi.run.experiment.document",
+      "qualname": "apply_overrides",
+      "type": "function"
+    },
+    {
+      "id": "tropoi.run.experiment.document.merge",
+      "kind": "function",
+      "module": "tropoi.run.experiment.document",
+      "qualname": "merge",
+      "type": "function"
+    },
+    {
+      "id": "tropoi.run.experiment.document.parse_override",
+      "kind": "function",
+      "module": "tropoi.run.experiment.document",
+      "qualname": "parse_override",
+      "type": "function"
+    },
+    {
+      "id": "tropoi.run.experiment.document.read_document",
+      "kind": "function",
+      "module": "tropoi.run.experiment.document",
+      "qualname": "read_document",
+      "type": "function"
+    },
+    {
+      "id": "tropoi.run.experiment.document.restate",
+      "kind": "function",
+      "module": "tropoi.run.experiment.document",
+      "qualname": "restate",
+      "type": "function"
+    },
+    {
+      "id": "tropoi.run.experiment.models.Resolved",
+      "kind": "class",
+      "module": "tropoi.run.experiment.models",
+      "qualname": "Resolved",
+      "type": "class"
+    },
+    {
+      "id": "tropoi.run.experiment.models.Resolved.config_dict",
+      "kind": "method",
+      "module": "tropoi.run.experiment.models",
+      "qualname": "Resolved.config_dict",
+      "type": "function"
+    },
+    {
+      "id": "tropoi.run.experiment.models.Resolved.config_sha256",
+      "kind": "method",
+      "module": "tropoi.run.experiment.models",
+      "qualname": "Resolved.config_sha256",
+      "type": "function"
+    },
+    {
+      "id": "tropoi.run.experiment.models.Resolved.execute",
+      "kind": "method",
+      "module": "tropoi.run.experiment.models",
+      "qualname": "Resolved.execute",
+      "type": "function"
+    },
+    {
+      "id": "tropoi.run.experiment.models.Resolved.summary_lines",
+      "kind": "method",
+      "module": "tropoi.run.experiment.models",
+      "qualname": "Resolved.summary_lines",
+      "type": "function"
+    },
+    {
+      "id": "tropoi.run.experiment.models.RunControl",
+      "kind": "class",
+      "module": "tropoi.run.experiment.models",
+      "qualname": "RunControl",
+      "type": "class"
+    },
+    {
+      "id": "tropoi.run.experiment.models._adaptive_step",
+      "kind": "function",
+      "module": "tropoi.run.experiment.models",
+      "qualname": "_adaptive_step",
+      "type": "function"
+    },
+    {
+      "id": "tropoi.run.experiment.models._airless",
+      "kind": "function",
+      "module": "tropoi.run.experiment.models",
+      "qualname": "_airless",
+      "type": "function"
+    },
+    {
+      "id": "tropoi.run.experiment.models._angular_velocity",
+      "kind": "function",
+      "module": "tropoi.run.experiment.models",
+      "qualname": "_angular_velocity",
+      "type": "function"
+    },
+    {
+      "id": "tropoi.run.experiment.models._checkpointed_summary",
+      "kind": "function",
+      "module": "tropoi.run.experiment.models",
+      "qualname": "_checkpointed_summary",
+      "type": "function"
+    },
+    {
+      "id": "tropoi.run.experiment.models._count",
+      "kind": "function",
+      "module": "tropoi.run.experiment.models",
+      "qualname": "_count",
+      "type": "function"
+    },
+    {
+      "id": "tropoi.run.experiment.models._earth_unit_planet",
+      "kind": "function",
+      "module": "tropoi.run.experiment.models",
+      "qualname": "_earth_unit_planet",
+      "type": "function"
+    },
+    {
+      "id": "tropoi.run.experiment.models._flag_core",
+      "kind": "function",
+      "module": "tropoi.run.experiment.models",
+      "qualname": "_flag_core",
+      "type": "function"
+    },
+    {
+      "id": "tropoi.run.experiment.models._gas",
+      "kind": "function",
+      "module": "tropoi.run.experiment.models",
+      "qualname": "_gas",
+      "type": "function"
+    },
+    {
+      "id": "tropoi.run.experiment.models._held_suarez",
+      "kind": "function",
+      "module": "tropoi.run.experiment.models",
+      "qualname": "_held_suarez",
+      "type": "function"
+    },
+    {
+      "id": "tropoi.run.experiment.models._identity",
+      "kind": "function",
+      "module": "tropoi.run.experiment.models",
+      "qualname": "_identity",
+      "type": "function"
+    },
+    {
+      "id": "tropoi.run.experiment.models._mountain",
+      "kind": "function",
+      "module": "tropoi.run.experiment.models",
+      "qualname": "_mountain",
+      "type": "function"
+    },
+    {
+      "id": "tropoi.run.experiment.models._number",
+      "kind": "function",
+      "module": "tropoi.run.experiment.models",
+      "qualname": "_number",
+      "type": "function"
+    },
+    {
+      "id": "tropoi.run.experiment.models._orbital_illumination",
+      "kind": "function",
+      "module": "tropoi.run.experiment.models",
+      "qualname": "_orbital_illumination",
+      "type": "function"
+    },
+    {
+      "id": "tropoi.run.experiment.models._output_directory",
+      "kind": "function",
+      "module": "tropoi.run.experiment.models",
+      "qualname": "_output_directory",
+      "type": "function"
+    },
+    {
+      "id": "tropoi.run.experiment.models._radiative",
+      "kind": "function",
+      "module": "tropoi.run.experiment.models",
+      "qualname": "_radiative",
+      "type": "function"
+    },
+    {
+      "id": "tropoi.run.experiment.models._snapshots",
+      "kind": "function",
+      "module": "tropoi.run.experiment.models",
+      "qualname": "_snapshots",
+      "type": "function"
+    },
+    {
+      "id": "tropoi.run.experiment.models._spectral",
+      "kind": "function",
+      "module": "tropoi.run.experiment.models",
+      "qualname": "_spectral",
+      "type": "function"
+    },
+    {
+      "id": "tropoi.run.experiment.models._stratum",
+      "kind": "function",
+      "module": "tropoi.run.experiment.models",
+      "qualname": "_stratum",
+      "type": "function"
+    },
+    {
+      "id": "tropoi.run.experiment.models._until_day",
+      "kind": "function",
+      "module": "tropoi.run.experiment.models",
+      "qualname": "_until_day",
+      "type": "function"
+    },
+    {
+      "id": "tropoi.run.experiment.models._wall",
+      "kind": "function",
+      "module": "tropoi.run.experiment.models",
+      "qualname": "_wall",
+      "type": "function"
+    },
+    {
+      "id": "tropoi.run.experiment.models._whole_days",
+      "kind": "function",
+      "module": "tropoi.run.experiment.models",
+      "qualname": "_whole_days",
+      "type": "function"
+    },
+    {
+      "id": "tropoi.run.experiment.models.resolve_document",
+      "kind": "function",
+      "module": "tropoi.run.experiment.models",
+      "qualname": "resolve_document",
+      "type": "function"
+    },
+    {
       "id": "tropoi.run.held_suarez.__main__._add_cfg",
       "kind": "function",
       "module": "tropoi.run.held_suarez.__main__",
@@ -29856,10 +30962,31 @@
       "type": "function"
     },
     {
+      "id": "tropoi.temporal.schedule.duration_in",
+      "kind": "function",
+      "module": "tropoi.temporal.schedule",
+      "qualname": "duration_in",
+      "type": "function"
+    },
+    {
+      "id": "tropoi.temporal.schedule.duration_seconds",
+      "kind": "function",
+      "module": "tropoi.temporal.schedule",
+      "qualname": "duration_seconds",
+      "type": "function"
+    },
+    {
       "id": "tropoi.temporal.schedule.last_report",
       "kind": "function",
       "module": "tropoi.temporal.schedule",
       "qualname": "last_report",
+      "type": "function"
+    },
+    {
+      "id": "tropoi.temporal.schedule.parse_duration",
+      "kind": "function",
+      "module": "tropoi.temporal.schedule",
+      "qualname": "parse_duration",
       "type": "function"
     },
     {
