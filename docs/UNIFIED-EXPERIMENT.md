@@ -70,7 +70,7 @@ needs the owner's approval.
 
 | # | Item | Issue | Status |
 |---|---|---|---|
-| W1 | **Component definitions.** Planets, stars, atmospheres, surfaces and orbital systems become data files read by one loader, with built-in and user definitions on one search path. Includes `tropoi list <collection>` and `tropoi inspect <kind> <name>`. Physical constants move out of Python factories (`physics/planets.py` `PLANETS`, the airless Mercury constants, the VPW99 and Hayne 2017 strata). Adds the `thai-sand` surface and the J2000 orbital initial-condition catalogue. | #110 | in progress |
+| W1 | **Component definitions.** Planets, stars, atmospheres, surfaces and orbital systems become data files read by one loader, with built-in and user definitions on one search path. Includes `tropoi list <collection>` and `tropoi inspect <kind> <name>`. Physical constants move out of Python factories (`physics/planets.py` `PLANETS`, the airless Mercury constants, the VPW99 and Hayne 2017 strata). Adds the `thai-sand` surface and the J2000 orbital initial-condition catalogue. | #110 | first slice in draft PR #119; remainder open |
 | W2 | **Composition from the CLI.** `tropoi run` gains `--planet/--star/--orbit/--atmosphere/--surface/... NAME k=v...`, uses the same resolver as documents, selects the model and numerical method automatically with expert overrides, and offers `--show-config`. Includes the orbit forms `a=`, `period=`, `a=locked` and spin-orbit resonance, and the units `s/min/h/rot/orbit`. | #111 | planned |
 | W3 | **Adapter retirement.** Each solver reads the resolved experiment directly: airless first, then BVE/SWE/PE, Held–Suarez and radiative. This removes the seven configuration classes and the runners they hold up. | #112 | planned |
 | W4 | **Common temporal semantics (#99).** One physical clock. Durations in `s/min/h/rot/orbit`. Snapshot intervals or counts. Independent schedules for diagnostics, coupling and checkpoints. Spin-up and sampling windows. Equilibrium and periodic termination with stated criteria. Recorded observation times. No calendar assumptions. | #99 | planned |
@@ -80,6 +80,8 @@ needs the owner's approval.
 | W8 | **Benchmark directory.** Definitions for the experiments behind the advertised validation claims, recovered from evidence and labelled as reconstructed. | #116 | planned |
 | W9 | **End-to-end tests** through the installed `tropoi` command, without presets: BVE, SWE, PE, radiative and airless experiments; a user-created definition; overrides; rejections; persistence, reload and inspection. CPU CI runs everything it can, and GPU evidence comes from the MX110 or Colab with the commands recorded. | #117 | planned |
 | W10 | **Documentation, examples and release claims.** Examples consume public capabilities. Documentation distinguishes implemented, publicly accessible and scientifically validated. | #118 | planned |
+| W11 | **Usable scientific visualization and CLI analysis parity.** Review and integrate the applicable work of Viewer v0.3.1 (#103) on the existing four-coordinate selection machinery and the direction of #70/#71. Make the supported prognostic fields and derived diagnostics discoverable and usable, including material sigma velocity, pressure velocity and geometric vertical velocity wherever they can be recovered from saved states, without duplicating existing diagnostics. Offer the same analysis operations through the viewer and the public CLI on shared field, selection and evaluation machinery: coordinate transforms, axis assignments, fixed-coordinate selections, spatial and temporal reductions, maps, sections, profiles, time series, scalar diagnostics, and numerical and graphical exports. Where practical, the viewer shows a reproducible CLI form of its query. Profile and fix significant viewer performance problems, with usability verified in a real browser. Unified-interface runs are viewable without adapters or bespoke scripts. Not a rewrite. Deferred: celestial rendering, spectral goggles, new cameras, substantial new diagnostics. | #120 | planned |
+| W12 | **Repository licensing and third-party compliance.** BSD-3-Clause as the preferred candidate, subject to compatibility and the owner's final approval. Review the provenance and licensing of incorporated code, translated implementations, dependencies and redistributed datasets: Isca / Monin–Obukhov (unresolved), the transforms inspired by torch-harmonics, SOCRATES opacity data, CIE colour matching, and the planetary datasets (NAIF, JPL SSD, MOLA). Separate independent implementations of published methods from adaptations of copyrighted code. After approval: root license, package metadata, distribution notices. A release prerequisite that does not block other work; no compliance framework. | #121 | planned |
 
 ### Designed for, deferred
 
@@ -130,6 +132,27 @@ them.
     experiments (with W2); `physics.planets.PLANETS` onto the definitions.
   - W2 note: Earth's J2000 inclination is slightly negative (-1.5e-5 deg);
     normalise it (i >= 0, node + 180) where orbits are composed.
+- 2026-12-09: W11 (#120) and W12 (#121) added to the milestone at the
+  owner's request (twelve work items).
+- 2026-12-09, end of session. Draft PR #119 is open for review; do not merge
+  without the owner's approval. Head ef2fde8, after the checker rewrite that
+  answered CodeQL; CI on that head was pending at hand-off. On 3e9491f, cpu
+  and current-snapshot passed and CodeQL failed with one false positive in
+  `tools/inputs/check_jpl_tables.py` (printed public orbital elements).
+  Verified:
+  - semantic equality with the seven retired factory configurations
+    (fixture test);
+  - the data checked against NAIF and JPL;
+  - the CPU suite compared with `main`;
+  - the MX110 GPU tests (328 passed; the 1 failure, a test-decoding
+    issue, is fixed);
+  - three MX110 Mercury runs;
+  - an installed wheel.
+  Evidence kinds stay distinct:
+  - existing scientific evidence (recorded runs) is unchanged;
+  - the definitions are checked for configuration equivalence only;
+  - the preset-free end-to-end evidence through the installed `tropoi`
+    (W9) does not exist yet.
 - Sources read for the data, 2026-12-09:
   - JPL SSD "Approximate Positions of the Planets" (Table 1);
   - JPL SSD "Planetary Satellite Mean Elements" and "Physical Parameters";
