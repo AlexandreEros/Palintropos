@@ -71,8 +71,10 @@ Otherwise decide, record why in the PR, and keep going.
 
 - Stage files by explicit path. The owner keeps untracked work under
   `docs/`, `plans/` and elsewhere; never `git add docs` or `git add -A`.
-- CI regenerates and checks the architecture snapshot with Python 3.12.13;
-  regenerate it from a clean worktree with that version.
+- CI checks the architecture snapshot with Python 3.12, the version set in
+  [`.github/workflows/architecture.yml`](.github/workflows/architecture.yml).
+  Regenerate it with that version, from a clean worktree after committing
+  the source change.
 - CI has no GPU. GPU checks run on the owner's MX110 or a Colab T4; commit
   raw profiling outputs before releasing a Colab runtime.
 - Layer rules: [docs/ARCHITECTURE.md](docs/ARCHITECTURE.md#dependency-direction).
