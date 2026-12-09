@@ -96,10 +96,14 @@ and the fallback for grids that cannot factorize.
 
 ## Contracts worth knowing
 
-- **Frozen arithmetic.** The scalar `transform` / `inv_transform` paths are
-  kept bit-stable because pinned run hashes depend on them. Use the
-  `*_batch` methods for new level-stacked work instead of changing the
-  scalar code.
+- **Historical runs replay from their revision.** The scalar `transform` /
+  `inv_transform` arithmetic is not frozen. A change to it is judged by
+  transform accuracy (analytic harmonics, round trips, quadrature
+  identities), and an archived run is reproduced from its recorded commit.
+  Exact comparison still applies where something depends on it, such as
+  continuing one run from a checkpoint under the same evaluator. See
+  [RELEASING.md](../../../../docs/RELEASING.md#evidence-identity-and-numerical-acceptance).
+  The `*_batch` methods are the efficient path for level-stacked work.
 - **Synthesis discards `Im(a_l0)`.** A real field has real `m = 0`
   coefficients. Diagnostics count only `Re(a_l0)` for the same reason.
 - **Exactness depends on the grid.** Gauss analysis of a band-limited
