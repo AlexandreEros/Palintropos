@@ -58,6 +58,7 @@ flowchart LR
     n_tropoi_orun_oexperiment_omodels -.-> n_tropoi_orun_oexperiment_ocomponents
     n_tropoi_orun_oexperiment_omodels --> n_tropoi_orun_oexperiment_odocument
     n_tropoi_orun_oexperiment_omodels -.-> n_tropoi_orun_oexperiment_orecord
+    n_tropoi_orun_oexperiment_orecord -.-> n_tropoi_orun_oexperiment_ocomponents
     p_tropoi_ocli -.->|2| n_tropoi_orun_oexperiment_ocatalog
     p_tropoi_ocli -.->|1| n_tropoi_orun_oexperiment_ocomponents
     p_tropoi_ocli -.->|2| n_tropoi_orun_oexperiment_odocument

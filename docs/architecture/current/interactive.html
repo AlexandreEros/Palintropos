@@ -97,7 +97,6 @@ svg text{font:11px system-ui,sans-serif;fill:var(--text)}svg .nb rect{fill:#1826
 0,
 0,
 0,
-0,
 4,
 0,
 0,
@@ -3189,7 +3188,6 @@ svg text{font:11px system-ui,sans-serif;fill:var(--text)}svg .nb rect{fill:#1826
 1,
 1,
 1,
-1,
 2,
 1,
 12,
@@ -3273,7 +3271,7 @@ svg text{font:11px system-ui,sans-serif;fill:var(--text)}svg .nb rect{fill:#1826
 1,
 1,
 1,
-1,
+2,
 1,
 1,
 1,
@@ -3283,7 +3281,7 @@ svg text{font:11px system-ui,sans-serif;fill:var(--text)}svg .nb rect{fill:#1826
 1,
 1,
 1,
-2,
+3,
 1,
 1,
 1,
@@ -5140,7 +5138,7 @@ svg text{font:11px system-ui,sans-serif;fill:var(--text)}svg .nb rect{fill:#1826
 1,
 1,
 1,
-2,
+3,
 1,
 1,
 1,
@@ -5172,7 +5170,7 @@ svg text{font:11px system-ui,sans-serif;fill:var(--text)}svg .nb rect{fill:#1826
 1,
 1,
 2,
-2,
+3,
 1,
 1,
 1,
@@ -6748,19 +6746,6 @@ svg text{font:11px system-ui,sans-serif;fill:var(--text)}svg .nb rect{fill:#1826
 ],
 [
 [
-244,
-60,
-"inputs.is_path(name)",
-[
-[
-"target",
-"name"
-]
-]
-]
-],
-[
-[
 243,
 26,
 "inputs.load(collection, name, extra)",
@@ -6784,7 +6769,7 @@ svg text{font:11px system-ui,sans-serif;fill:var(--text)}svg .nb rect{fill:#1826
 [
 244,
 18,
-"derived(collection, source['name'] if not inputs.is_path(name) else name, extra)",
+"derived(collection, name, extra)",
 [
 [
 "collection",
@@ -6792,7 +6777,7 @@ svg text{font:11px system-ui,sans-serif;fill:var(--text)}svg .nb rect{fill:#1826
 ],
 [
 "name",
-"source['name'] if not inputs.is_path(name) else name"
+"name"
 ],
 [
 "extra",
@@ -8528,7 +8513,7 @@ svg text{font:11px system-ui,sans-serif;fill:var(--text)}svg .nb rect{fill:#1826
 ],
 [
 [
-117,
+121,
 35,
 "Entry(collection, name, path, builtin)",
 []
@@ -8536,7 +8521,13 @@ svg text{font:11px system-ui,sans-serif;fill:var(--text)}svg .nb rect{fill:#1826
 ],
 [
 [
-115,
+113,
+18,
+"InputError(f'{directory}: cannot be listed ({exc.strerror or exc})')",
+[]
+],
+[
+119,
 22,
 "InputError(f'{COLLECTIONS[collection]} {name!r} is defined twice: {found[name].path} and {path}')",
 []
@@ -8570,7 +8561,7 @@ svg text{font:11px system-ui,sans-serif;fill:var(--text)}svg .nb rect{fill:#1826
 ],
 [
 [
-132,
+136,
 15,
 "Entry(collection, path.stem, path, False)",
 []
@@ -8578,13 +8569,13 @@ svg text{font:11px system-ui,sans-serif;fill:var(--text)}svg .nb rect{fill:#1826
 ],
 [
 [
-131,
+135,
 18,
 "InputError(f'no {COLLECTIONS[_collection(collection)]} definition at {path}')",
 []
 ],
 [
-136,
+140,
 14,
 "InputError(f\"unknown {COLLECTIONS[collection]} {target!r} (known: {names}; 'tropoi list {collection}' describes them)\")",
 []
@@ -8592,7 +8583,7 @@ svg text{font:11px system-ui,sans-serif;fill:var(--text)}svg .nb rect{fill:#1826
 ],
 [
 [
-131,
+135,
 47,
 "_collection(collection)",
 [
@@ -8605,7 +8596,7 @@ svg text{font:11px system-ui,sans-serif;fill:var(--text)}svg .nb rect{fill:#1826
 ],
 [
 [
-133,
+137,
 12,
 "entries(collection, extra)",
 [
@@ -8622,7 +8613,7 @@ svg text{font:11px system-ui,sans-serif;fill:var(--text)}svg .nb rect{fill:#1826
 ],
 [
 [
-128,
+132,
 7,
 "is_path(target)",
 [
@@ -8635,7 +8626,7 @@ svg text{font:11px system-ui,sans-serif;fill:var(--text)}svg .nb rect{fill:#1826
 ],
 [
 [
-159,
+166,
 12,
 "find(collection, target, extra)",
 [
@@ -8656,7 +8647,7 @@ svg text{font:11px system-ui,sans-serif;fill:var(--text)}svg .nb rect{fill:#1826
 ],
 [
 [
-160,
+167,
 19,
 "read(entry.path)",
 [
@@ -8671,11 +8662,17 @@ svg text{font:11px system-ui,sans-serif;fill:var(--text)}svg .nb rect{fill:#1826
 [
 150,
 14,
+"InputError(f'{path}: cannot be read ({exc.strerror or exc})')",
+[]
+],
+[
+157,
+14,
 "InputError(f'{path}: {exc}')",
 []
 ],
 [
-152,
+159,
 14,
 "InputError(f'{path}: a definition is a table')",
 []
@@ -43900,7 +43897,7 @@ svg text{font:11px system-ui,sans-serif;fill:var(--text)}svg .nb rect{fill:#1826
 ],
 [
 [
-180,
+186,
 30,
 "inputs.load(collection, primary, extra)",
 [
@@ -43921,7 +43918,7 @@ svg text{font:11px system-ui,sans-serif;fill:var(--text)}svg .nb rect{fill:#1826
 ],
 [
 [
-184,
+190,
 19,
 "star_values(content, source)",
 [
@@ -43946,7 +43943,7 @@ svg text{font:11px system-ui,sans-serif;fill:var(--text)}svg .nb rect{fill:#1826
 ],
 [
 [
-169,
+175,
 22,
 "inputs.load('systems', system, extra)",
 [
@@ -43967,7 +43964,7 @@ svg text{font:11px system-ui,sans-serif;fill:var(--text)}svg .nb rect{fill:#1826
 ],
 [
 [
-172,
+178,
 14,
 "DocumentError(f'system {system!r} has no body {body!r}')",
 []
@@ -43975,7 +43972,7 @@ svg text{font:11px system-ui,sans-serif;fill:var(--text)}svg .nb rect{fill:#1826
 ],
 [
 [
-219,
+227,
 26,
 "inputs.entries('stars', extra)",
 [
@@ -43992,7 +43989,7 @@ svg text{font:11px system-ui,sans-serif;fill:var(--text)}svg .nb rect{fill:#1826
 ],
 [
 [
-194,
+202,
 22,
 "inputs.load(collection, name, extra)",
 [
@@ -44011,7 +44008,7 @@ svg text{font:11px system-ui,sans-serif;fill:var(--text)}svg .nb rect{fill:#1826
 ]
 ],
 [
-220,
+228,
 35,
 "inputs.load('stars', primary, extra)",
 [
@@ -44032,7 +44029,7 @@ svg text{font:11px system-ui,sans-serif;fill:var(--text)}svg .nb rect{fill:#1826
 ],
 [
 [
-226,
+234,
 33,
 "axis_in_orbit_frame(axis, entry['inclination_deg'], entry['ascending_node_deg'], entry['perihelion_longitude_deg'])",
 [
@@ -44057,7 +44054,7 @@ svg text{font:11px system-ui,sans-serif;fill:var(--text)}svg .nb rect{fill:#1826
 ],
 [
 [
-224,
+232,
 27,
 "spin_axis(rotation['pole_ra_deg'], rotation['pole_dec_deg'], float(rotation['prime_meridian_rate_deg_per_day']))",
 [
@@ -44078,13 +44075,13 @@ svg text{font:11px system-ui,sans-serif;fill:var(--text)}svg .nb rect{fill:#1826
 ],
 [
 [
-232,
+240,
 15,
-"star_from_definition(name, content)",
+"star_from_definition(source['name'], content)",
 [
 [
 "key",
-"name"
+"source['name']"
 ],
 [
 "rec",
@@ -44095,7 +44092,7 @@ svg text{font:11px system-ui,sans-serif;fill:var(--text)}svg .nb rect{fill:#1826
 ],
 [
 [
-209,
+217,
 17,
 "_primary_gm(primary, extra)",
 [
@@ -44112,13 +44109,13 @@ svg text{font:11px system-ui,sans-serif;fill:var(--text)}svg .nb rect{fill:#1826
 ],
 [
 [
-207,
+215,
 23,
-"_system_entry(name, system, extra)",
+"_system_entry(source['name'], system, extra)",
 [
 [
 "body",
-"name"
+"source['name']"
 ],
 [
 "system",
@@ -44133,7 +44130,7 @@ svg text{font:11px system-ui,sans-serif;fill:var(--text)}svg .nb rect{fill:#1826
 ],
 [
 [
-197,
+205,
 17,
 "planet_values(content, source)",
 [
@@ -44150,7 +44147,7 @@ svg text{font:11px system-ui,sans-serif;fill:var(--text)}svg .nb rect{fill:#1826
 ],
 [
 [
-220,
+228,
 22,
 "star_values(*inputs.load('stars', primary, extra))",
 [
@@ -44163,7 +44160,7 @@ svg text{font:11px system-ui,sans-serif;fill:var(--text)}svg .nb rect{fill:#1826
 ],
 [
 [
-237,
+245,
 20,
 "surface_values(content, source)",
 [
@@ -44180,7 +44177,7 @@ svg text{font:11px system-ui,sans-serif;fill:var(--text)}svg .nb rect{fill:#1826
 ],
 [
 [
-134,
+140,
 27,
 "inputs.load(collection, name, extra)",
 [
@@ -44201,7 +44198,7 @@ svg text{font:11px system-ui,sans-serif;fill:var(--text)}svg .nb rect{fill:#1826
 ],
 [
 [
-139,
+145,
 21,
 "planet_values(body, source)",
 [
@@ -44218,7 +44215,7 @@ svg text{font:11px system-ui,sans-serif;fill:var(--text)}svg .nb rect{fill:#1826
 ],
 [
 [
-145,
+151,
 55,
 "star_values(body, source)",
 [
@@ -44235,7 +44232,7 @@ svg text{font:11px system-ui,sans-serif;fill:var(--text)}svg .nb rect{fill:#1826
 ],
 [
 [
-147,
+153,
 33,
 "surface_values(body, source)",
 [
@@ -44252,7 +44249,7 @@ svg text{font:11px system-ui,sans-serif;fill:var(--text)}svg .nb rect{fill:#1826
 ],
 [
 [
-159,
+165,
 12,
 "Document(document.name, expanded, list(document.sources) + sources, document.overrides)",
 []
@@ -44260,13 +44257,19 @@ svg text{font:11px system-ui,sans-serif;fill:var(--text)}svg .nb rect{fill:#1826
 ],
 [
 [
-132,
+127,
+14,
+"DocumentError(f\"{unsupported[0]}.definition: only the {', '.join(REFERENCES)} sections name definitions ('tropoi list planets|stars|surfaces')\")",
+[]
+],
+[
+138,
 18,
 "DocumentError(f'{section}.definition names one {inputs.COLLECTIONS[collection]}')",
 []
 ],
 [
-136,
+142,
 18,
 "DocumentError(f'{section}.definition: {exc}')",
 []
@@ -44274,7 +44277,7 @@ svg text{font:11px system-ui,sans-serif;fill:var(--text)}svg .nb rect{fill:#1826
 ],
 [
 [
-158,
+164,
 15,
 "merge(offered_tree, content)",
 [
@@ -44450,7 +44453,7 @@ svg text{font:11px system-ui,sans-serif;fill:var(--text)}svg .nb rect{fill:#1826
 ],
 [
 [
-198,
+201,
 30,
 "self.canonical_json()",
 []
@@ -44459,7 +44462,7 @@ svg text{font:11px system-ui,sans-serif;fill:var(--text)}svg .nb rect{fill:#1826
 [],
 [
 [
-282,
+285,
 18,
 "DocumentError(f\"the {self.model} model does not use: {', '.join(sorted(unread))}\")",
 []
@@ -44467,7 +44470,7 @@ svg text{font:11px system-ui,sans-serif;fill:var(--text)}svg .nb rect{fill:#1826
 ],
 [
 [
-244,
+247,
 18,
 "DocumentError(f'{path}: {exc}')",
 []
@@ -44475,7 +44478,7 @@ svg text{font:11px system-ui,sans-serif;fill:var(--text)}svg .nb rect{fill:#1826
 ],
 [
 [
-235,
+238,
 16,
 "self._lookup(path)",
 [
@@ -44488,7 +44491,7 @@ svg text{font:11px system-ui,sans-serif;fill:var(--text)}svg .nb rect{fill:#1826
 ],
 [
 [
-228,
+231,
 15,
 "self._lookup(path)",
 [
@@ -44501,7 +44504,7 @@ svg text{font:11px system-ui,sans-serif;fill:var(--text)}svg .nb rect{fill:#1826
 ],
 [
 [
-256,
+259,
 18,
 "DocumentError(f\"give one of {', '.join(given)}, not several: they state the same quantity\")",
 []
@@ -44509,7 +44512,7 @@ svg text{font:11px system-ui,sans-serif;fill:var(--text)}svg .nb rect{fill:#1826
 ],
 [
 [
-254,
+257,
 37,
 "self.has(p)",
 [
@@ -44522,7 +44525,7 @@ svg text{font:11px system-ui,sans-serif;fill:var(--text)}svg .nb rect{fill:#1826
 ],
 [
 [
-250,
+253,
 27,
 "self.get(path, convert=convert)",
 [
@@ -44539,7 +44542,7 @@ svg text{font:11px system-ui,sans-serif;fill:var(--text)}svg .nb rect{fill:#1826
 ],
 [
 [
-249,
+252,
 11,
 "self.has(path)",
 [
@@ -44552,7 +44555,7 @@ svg text{font:11px system-ui,sans-serif;fill:var(--text)}svg .nb rect{fill:#1826
 ],
 [
 [
-96,
+99,
 19,
 "_paths(value, prefix + key + '.')",
 [
@@ -44569,7 +44572,7 @@ svg text{font:11px system-ui,sans-serif;fill:var(--text)}svg .nb rect{fill:#1826
 ],
 [
 [
-172,
+175,
 22,
 "DocumentError(f'--set {text!r}: {key!r} is not a table')",
 []
@@ -44577,7 +44580,7 @@ svg text{font:11px system-ui,sans-serif;fill:var(--text)}svg .nb rect{fill:#1826
 ],
 [
 [
-174,
+177,
 11,
 "_mergeable(node.get(keys[-1]), value)",
 [
@@ -44594,7 +44597,7 @@ svg text{font:11px system-ui,sans-serif;fill:var(--text)}svg .nb rect{fill:#1826
 ],
 [
 [
-175,
+178,
 29,
 "merge(node[keys[-1]], value)",
 [
@@ -44611,7 +44614,7 @@ svg text{font:11px system-ui,sans-serif;fill:var(--text)}svg .nb rect{fill:#1826
 ],
 [
 [
-166,
+169,
 22,
 "parse_override(text)",
 [
@@ -44624,7 +44627,7 @@ svg text{font:11px system-ui,sans-serif;fill:var(--text)}svg .nb rect{fill:#1826
 ],
 [
 [
-167,
+170,
 14,
 "restate(out, ['.'.join(keys)])",
 [
@@ -44641,7 +44644,7 @@ svg text{font:11px system-ui,sans-serif;fill:var(--text)}svg .nb rect{fill:#1826
 ],
 [
 [
-136,
+139,
 11,
 "_mergeable(out.get(key), value)",
 [
@@ -44658,7 +44661,7 @@ svg text{font:11px system-ui,sans-serif;fill:var(--text)}svg .nb rect{fill:#1826
 ],
 [
 [
-134,
+137,
 24,
 "_paths(over)",
 [
@@ -44671,7 +44674,7 @@ svg text{font:11px system-ui,sans-serif;fill:var(--text)}svg .nb rect{fill:#1826
 ],
 [
 [
-137,
+140,
 23,
 "merge(out[key], value)",
 [
@@ -44688,7 +44691,7 @@ svg text{font:11px system-ui,sans-serif;fill:var(--text)}svg .nb rect{fill:#1826
 ],
 [
 [
-134,
+137,
 10,
 "restate(base, _paths(over))",
 [
@@ -44705,13 +44708,13 @@ svg text{font:11px system-ui,sans-serif;fill:var(--text)}svg .nb rect{fill:#1826
 ],
 [
 [
-149,
+152,
 14,
 "DocumentError(f'--set {text!r}: expected section.key=value')",
 []
 ],
 [
-153,
+156,
 14,
 "DocumentError(f'--set {text!r}: empty key')",
 []
@@ -44719,13 +44722,19 @@ svg text{font:11px system-ui,sans-serif;fill:var(--text)}svg .nb rect{fill:#1826
 ],
 [
 [
-84,
+80,
+14,
+"DocumentError(f'{p}: cannot be read ({exc.strerror or exc})')",
+[]
+],
+[
+87,
 14,
 "DocumentError(f'{p}: {exc}')",
 []
 ],
 [
-86,
+89,
 14,
 "DocumentError(f'{p}: an experiment document is a table, not {type(doc).__name__}')",
 []
@@ -44733,7 +44742,7 @@ svg text{font:11px system-ui,sans-serif;fill:var(--text)}svg .nb rect{fill:#1826
 ],
 [
 [
-118,
+121,
 16,
 "_drop(out, path)",
 [
@@ -46189,7 +46198,7 @@ svg text{font:11px system-ui,sans-serif;fill:var(--text)}svg .nb rect{fill:#1826
 ],
 [
 [
-838,
+840,
 19,
 "Document(document.name, content, document.sources, document.overrides)",
 []
@@ -46209,7 +46218,7 @@ svg text{font:11px system-ui,sans-serif;fill:var(--text)}svg .nb rect{fill:#1826
 []
 ],
 [
-830,
+832,
 14,
 "DocumentError(f'{document.name}: {exc}')",
 []
@@ -46217,9 +46226,9 @@ svg text{font:11px system-ui,sans-serif;fill:var(--text)}svg .nb rect{fill:#1826
 ],
 [
 [
-824,
+826,
 13,
-"Reader(document.content, model, offered)",
+"Reader(document.content, model, offered, references)",
 [
 [
 "content",
@@ -46232,6 +46241,10 @@ svg text{font:11px system-ui,sans-serif;fill:var(--text)}svg .nb rect{fill:#1826
 [
 "offered",
 "offered"
+],
+[
+"references",
+"references"
 ]
 ]
 ]
@@ -46258,7 +46271,7 @@ svg text{font:11px system-ui,sans-serif;fill:var(--text)}svg .nb rect{fill:#1826
 ],
 [
 [
-102,
+103,
 24,
 "standalone_document(resolved)",
 [
@@ -46288,7 +46301,7 @@ svg text{font:11px system-ui,sans-serif;fill:var(--text)}svg .nb rect{fill:#1826
 ],
 [
 [
-130,
+131,
 8,
 "atomic_write_text(run_dir / RECORD, json.dumps(experiment_record(resolved), indent=1, sort_keys=True))",
 [
@@ -46305,7 +46318,7 @@ svg text{font:11px system-ui,sans-serif;fill:var(--text)}svg .nb rect{fill:#1826
 ],
 [
 [
-128,
+129,
 8,
 "_check(run_dir, resolved.execution_fingerprint())",
 [
@@ -46322,7 +46335,7 @@ svg text{font:11px system-ui,sans-serif;fill:var(--text)}svg .nb rect{fill:#1826
 ],
 [
 [
-131,
+132,
 37,
 "experiment_record(resolved)",
 [
@@ -46335,7 +46348,7 @@ svg text{font:11px system-ui,sans-serif;fill:var(--text)}svg .nb rect{fill:#1826
 ],
 [
 [
-133,
+134,
 28,
 "invocation_record(resolved, control, code)",
 [
@@ -66296,11 +66309,6 @@ svg text{font:11px system-ui,sans-serif;fill:var(--text)}svg .nb rect{fill:#1826
 ],
 [
 29,
-89,
-"call"
-],
-[
-29,
 90,
 "call"
 ],
@@ -81662,7 +81670,7 @@ svg text{font:11px system-ui,sans-serif;fill:var(--text)}svg .nb rect{fill:#1826
 },
 "cli-inspect":{
 "doc":null,
-"edges":138,
+"edges":137,
 "kind":"cli",
 "max_depth":4,
 "nodes":91,
@@ -84977,28 +84985,28 @@ null,
 "str",
 null,
 null,
-185
+188
 ],
 [
 "content",
 "dict",
 null,
 null,
-186
+189
 ],
 [
 "sources",
 "list",
 "field(default_factory=list)",
 "[{\"path\", \"sha256\"}], base first",
-187
+190
 ],
 [
 "overrides",
 "tuple",
 "()",
 null,
-188
+191
 ]
 ],
 "1746":[
@@ -92099,6 +92107,7 @@ null,
 0,
 0,
 0,
+0,
 0
 ],
 "import_sites":[
@@ -96880,7 +96889,7 @@ null,
 ],
 [
 [
-193,
+201,
 "function",
 [
 "AU_M"
@@ -96890,7 +96899,7 @@ null,
 ],
 [
 [
-223,
+231,
 "function",
 [
 "axis_in_orbit_frame",
@@ -96909,7 +96918,7 @@ null,
 "from tropoi.physics.star import star_from_definition"
 ],
 [
-231,
+239,
 "function",
 [
 "star_from_definition"
@@ -97033,9 +97042,10 @@ null,
 811,
 "function",
 [
+"REFERENCES",
 "expand"
 ],
-"from tropoi.run.experiment.components import expand"
+"from tropoi.run.experiment.components import REFERENCES, expand"
 ]
 ],
 [
@@ -97209,12 +97219,22 @@ null,
 ],
 [
 [
-125,
+126,
 "function",
 [
 "atomic_write_text"
 ],
 "from tropoi.representation.archive.writer import atomic_write_text"
+]
+],
+[
+[
+88,
+"function",
+[
+"REFERENCES"
+],
+"from tropoi.run.experiment.components import REFERENCES"
 ]
 ],
 [
@@ -101627,6 +101647,11 @@ null,
 "function"
 ],
 [
+1783,
+1712,
+"function"
+],
+[
 1792,
 1796,
 "function"
@@ -102965,13 +102990,12 @@ null,
 "241":"    extra = getattr(args, \"definitions\", []) or []",
 "242":"    try:",
 "243":"        content, source = inputs.load(collection, name, extra)",
-"244":"        implied = derived(collection, source[\"name\"] if not inputs.is_path(name) else name,",
-"245":"                          extra)",
-"246":"    except (inputs.InputError, DocumentError, KeyError, ValueError) as exc:",
-"247":"        print(f\"error: {exc}\", file=sys.stderr)",
-"255":"    print(f\"{kind}: {source['name']} ({content.get('name', '')})\")",
-"257":"    if content.get(\"description\"):",
-"260":"    print(json.dumps({k: v for k, v in content.items() if k not in (\"description\",)},",
+"244":"        implied = derived(collection, name, extra)",
+"245":"    except (inputs.InputError, DocumentError, KeyError, ValueError) as exc:",
+"246":"        print(f\"error: {exc}\", file=sys.stderr)",
+"254":"    print(f\"{kind}: {source['name']} ({content.get('name', '')})\")",
+"256":"    if content.get(\"description\"):",
+"259":"    print(json.dumps({k: v for k, v in content.items() if k not in (\"description\",)},",
 "34":"def add_source_arguments(parser: argparse.ArgumentParser) -\u003e None:",
 "35":"    parser.add_argument(",
 "40":"    parser.add_argument(",
@@ -103633,51 +103657,57 @@ null,
 "106":"    for root, builtin in roots(extra):",
 "107":"        directory = root / collection",
 "108":"        if not directory.is_dir():",
-"110":"        for path in sorted(directory.iterdir()):",
-"111":"            if path.suffix not in SUFFIXES or path.name.startswith((\".\", \"_\")):",
-"113":"            name = path.stem",
-"114":"            if name in found and found[name].path.resolve() != path.resolve():",
-"115":"                raise InputError(f\"{COLLECTIONS[collection]} {name!r} is defined twice: \"",
-"116":"                                 f\"{found[name].path} and {path}\")",
-"117":"            found.setdefault(name, Entry(collection, name, path, builtin))",
-"118":"    return found",
-"119":"",
-"121":"def is_path(target: str) -\u003e bool:",
-"122":"    return target.endswith(SUFFIXES) or os.sep in target or \"/\" in target",
-"125":"def find(collection: str, target: str, extra: Iterable = ()) -\u003e Entry:",
-"126":"    \"\"\"The definition ``target`` names: a file path, or a name on the",
-"127":"    search path.\"\"\"",
-"128":"    if is_path(target):",
-"129":"        path = pathlib.Path(target)",
-"130":"        if not path.is_file():",
-"131":"            raise InputError(f\"no {COLLECTIONS[_collection(collection)]} definition at {path}\")",
-"132":"        return Entry(collection, path.stem, path, False)",
-"133":"    known = entries(collection, extra)",
-"134":"    if target not in known:",
-"135":"        names = \", \".join(sorted(known)) or \"none\"",
-"136":"        raise InputError(f\"unknown {COLLECTIONS[collection]} {target!r} (known: {names}; \"",
-"137":"                         f\"'tropoi list {collection}' describes them)\")",
-"138":"    return known[target]",
-"139":"",
-"141":"def read(path: pathlib.Path) -\u003e tuple[dict, bytes]:",
-"142":"    \"\"\"``(content, raw bytes)`` of a TOML or JSON file.\"\"\"",
-"143":"    raw = pathlib.Path(path).read_bytes()",
-"145":"        if str(path).endswith(\".json\"):",
-"146":"            content = json.loads(raw.decode(\"utf-8\"))",
-"148":"            content = tomllib.loads(raw.decode(\"utf-8\"))",
-"149":"    except (ValueError, UnicodeDecodeError) as exc:",
-"150":"        raise InputError(f\"{path}: {exc}\") from None",
-"151":"    if not isinstance(content, dict):",
-"152":"        raise InputError(f\"{path}: a definition is a table\")",
-"153":"    return content, raw",
-"154":"",
-"156":"def load(collection: str, target: str, extra: Iterable = ()) -\u003e tuple[dict, dict]:",
-"157":"    \"\"\"``(content, source)`` of a definition; ``source`` records its",
-"158":"    collection, name, path, SHA-256 and whether it is built in.\"\"\"",
-"159":"    entry = find(collection, target, extra)",
-"160":"    content, raw = read(entry.path)",
-"161":"    return content, {\"collection\": collection, \"name\": entry.name, \"path\": str(entry.path),",
-"162":"                     \"sha256\": hashlib.sha256(raw).hexdigest(), \"builtin\": entry.builtin}",
+"111":"            listing = sorted(directory.iterdir())",
+"112":"        except OSError as exc:",
+"113":"            raise InputError(f\"{directory}: cannot be listed ({exc.strerror or exc})\") from None",
+"114":"        for path in listing:",
+"115":"            if path.suffix not in SUFFIXES or path.name.startswith((\".\", \"_\")):",
+"117":"            name = path.stem",
+"118":"            if name in found and found[name].path.resolve() != path.resolve():",
+"119":"                raise InputError(f\"{COLLECTIONS[collection]} {name!r} is defined twice: \"",
+"120":"                                 f\"{found[name].path} and {path}\")",
+"121":"            found.setdefault(name, Entry(collection, name, path, builtin))",
+"122":"    return found",
+"123":"",
+"125":"def is_path(target: str) -\u003e bool:",
+"126":"    return target.endswith(SUFFIXES) or os.sep in target or \"/\" in target",
+"129":"def find(collection: str, target: str, extra: Iterable = ()) -\u003e Entry:",
+"130":"    \"\"\"The definition ``target`` names: a file path, or a name on the",
+"131":"    search path.\"\"\"",
+"132":"    if is_path(target):",
+"133":"        path = pathlib.Path(target)",
+"134":"        if not path.is_file():",
+"135":"            raise InputError(f\"no {COLLECTIONS[_collection(collection)]} definition at {path}\")",
+"136":"        return Entry(collection, path.stem, path, False)",
+"137":"    known = entries(collection, extra)",
+"138":"    if target not in known:",
+"139":"        names = \", \".join(sorted(known)) or \"none\"",
+"140":"        raise InputError(f\"unknown {COLLECTIONS[collection]} {target!r} (known: {names}; \"",
+"141":"                         f\"'tropoi list {collection}' describes them)\")",
+"142":"    return known[target]",
+"143":"",
+"145":"def read(path: pathlib.Path) -\u003e tuple[dict, bytes]:",
+"146":"    \"\"\"``(content, raw bytes)`` of a TOML or JSON file.\"\"\"",
+"148":"        raw = pathlib.Path(path).read_bytes()",
+"149":"    except OSError as exc:",
+"150":"        raise InputError(f\"{path}: cannot be read ({exc.strerror or exc})\") from None",
+"151":"    try:",
+"152":"        if str(path).endswith(\".json\"):",
+"153":"            content = json.loads(raw.decode(\"utf-8\"))",
+"155":"            content = tomllib.loads(raw.decode(\"utf-8\"))",
+"156":"    except (ValueError, UnicodeDecodeError) as exc:",
+"157":"        raise InputError(f\"{path}: {exc}\") from None",
+"158":"    if not isinstance(content, dict):",
+"159":"        raise InputError(f\"{path}: a definition is a table\")",
+"160":"    return content, raw",
+"161":"",
+"163":"def load(collection: str, target: str, extra: Iterable = ()) -\u003e tuple[dict, dict]:",
+"164":"    \"\"\"``(content, source)`` of a definition; ``source`` records its",
+"165":"    collection, name, path, SHA-256 and whether it is built in.\"\"\"",
+"166":"    entry = find(collection, target, extra)",
+"167":"    content, raw = read(entry.path)",
+"168":"    return content, {\"collection\": collection, \"name\": entry.name, \"path\": str(entry.path),",
+"169":"                     \"sha256\": hashlib.sha256(raw).hexdigest(), \"builtin\": entry.builtin}",
 "56":"class InputError(ValueError):",
 "60":"@dataclass(frozen=True)",
 "61":"class Entry:",
@@ -117372,94 +117402,102 @@ null,
 "115":"    return values, dict(content.get(\"provenance\", {}))",
 "118":"def expand(document: Document, extra: Iterable = ()) -\u003e tuple[Document, set]:",
 "119":"    \"\"\"``(expanded document, offered paths)``: every ``\u003csection\u003e.definition``",
-"126":"    for section, collection in REFERENCES.items():",
-"127":"        table = content.get(section)",
-"130":"        name = table[\"definition\"]",
-"131":"        if not isinstance(name, str):",
-"132":"            raise DocumentError(f\"{section}.definition names one {inputs.COLLECTIONS[collection]}\")",
-"133":"        try:",
-"134":"            body, source = inputs.load(collection, name, extra)",
-"135":"        except inputs.InputError as exc:",
-"136":"            raise DocumentError(f\"{section}.definition: {exc}\") from None",
-"137":"        sources.append(source)",
-"138":"        if section == \"planet\":",
-"139":"            values = planet_values(body, source)",
-"140":"            if any(k in table for k in _SPIN_KEYS):",
-"141":"                values.pop(\"angular_velocity_rad_s\", None)",
-"143":"            offered_tree.setdefault(\"planet\", {}).update(values)",
-"144":"        elif section == \"star\":",
-"145":"            offered_tree.setdefault(\"star\", {}).update(star_values(body, source))",
-"146":"        else:",
-"147":"            values, provenance = surface_values(body, source)",
-"148":"            if \"strata\" in table:",
-"149":"                values.pop(\"strata\")",
-"156":"    offered = {f\"{s}.{k}\" for s, t in offered_tree.items() for k in t",
-"157":"               if not (isinstance(content.get(s), dict) and k in content[s])}",
-"158":"    expanded = merge(offered_tree, content)",
-"159":"    return (Document(document.name, expanded, list(document.sources) + sources,",
-"160":"                     document.overrides), offered)",
-"161":"",
-"162":"",
+"124":"    unsupported = sorted(s for s, t in content.items()",
+"125":"                         if isinstance(t, dict) and \"definition\" in t and s not in REFERENCES)",
+"126":"    if unsupported:",
+"127":"        raise DocumentError(",
+"128":"            f\"{unsupported[0]}.definition: only the {', '.join(REFERENCES)} sections name \"",
+"129":"            f\"definitions ('tropoi list planets|stars|surfaces')\")",
+"130":"    offered_tree: dict = {}",
+"131":"    sources = []",
+"132":"    for section, collection in REFERENCES.items():",
+"133":"        table = content.get(section)",
+"136":"        name = table[\"definition\"]",
+"137":"        if not isinstance(name, str):",
+"138":"            raise DocumentError(f\"{section}.definition names one {inputs.COLLECTIONS[collection]}\")",
+"139":"        try:",
+"140":"            body, source = inputs.load(collection, name, extra)",
+"141":"        except inputs.InputError as exc:",
+"142":"            raise DocumentError(f\"{section}.definition: {exc}\") from None",
+"143":"        sources.append(source)",
+"144":"        if section == \"planet\":",
+"145":"            values = planet_values(body, source)",
+"146":"            if any(k in table for k in _SPIN_KEYS):",
+"147":"                values.pop(\"angular_velocity_rad_s\", None)",
+"149":"            offered_tree.setdefault(\"planet\", {}).update(values)",
+"150":"        elif section == \"star\":",
+"151":"            offered_tree.setdefault(\"star\", {}).update(star_values(body, source))",
+"152":"        else:",
+"153":"            values, provenance = surface_values(body, source)",
+"154":"            if \"strata\" in table:      # explicit layers replace the definition's, if any",
+"155":"                values.pop(\"strata\", None)",
+"162":"    offered = {f\"{s}.{k}\" for s, t in offered_tree.items() for k in t",
+"163":"               if not (isinstance(content.get(s), dict) and k in content[s])}",
+"164":"    expanded = merge(offered_tree, content)",
+"165":"    return (Document(document.name, expanded, list(document.sources) + sources,",
+"166":"                     document.overrides), offered)",
 "167":"",
-"168":"def _system_entry(body: str, system: str, extra) -\u003e tuple[dict, dict]:",
-"169":"    content, source = inputs.load(\"systems\", system, extra)",
-"170":"    entry = content.get(\"bodies\", {}).get(body)",
-"171":"    if entry is None:",
-"172":"        raise DocumentError(f\"system {system!r} has no body {body!r}\")",
-"173":"    return entry, content",
-"174":"",
-"176":"def _primary_gm(primary: str, extra) -\u003e float | None:",
-"177":"    \"\"\"GM (m^3 s^-2) of a primary named by a star or planet definition.\"\"\"",
-"178":"    for collection in (\"stars\", \"planets\"):",
-"179":"        try:",
-"180":"            content, source = inputs.load(collection, primary, extra)",
-"181":"        except inputs.InputError:",
-"182":"            continue",
-"183":"        if collection == \"stars\":",
-"184":"            return star_values(content, source).get(\"gm_m3_s2\")",
-"185":"        gm = content.get(\"gravity\", {}).get(\"gm_km3_s2\")",
-"186":"        return None if gm is None else float(gm) * _G_KM3",
-"190":"def derived(collection: str, name: str, extra: Iterable = ()) -\u003e dict:",
-"191":"    \"\"\"Quantities a definition implies (for ``tropoi inspect``): derived,",
-"192":"    never stored, and computed with the same functions experiments use.\"\"\"",
-"193":"    from tropoi.physics.constants import AU_M",
-"194":"    content, source = inputs.load(collection, name, extra)",
-"195":"    out: dict = {}",
-"196":"    if collection == \"planets\":",
-"197":"        values = planet_values(content, source)",
-"198":"        out.update(values)",
-"199":"        rotation = content.get(\"rotation\", {})",
-"203":"        if rotation.get(\"frame\") == \"ICRF\":",
-"205":"        system = content.get(\"defaults\", {}).get(\"system\")",
-"206":"        if system:",
-"207":"            entry, _ = _system_entry(name, system, extra)",
-"208":"            primary = entry[\"primary\"]",
-"209":"            gm = _primary_gm(primary, extra)",
-"210":"            a_m = (float(entry[\"semimajor_axis_au\"]) * AU_M if \"semimajor_axis_au\" in entry",
-"211":"                   else float(entry[\"semimajor_axis_km\"]) * 1000.0)",
-"217":"                total = gm + (float(own) * _G_KM3 if own is not None else 0.0)",
-"218":"                orbit[\"period_h\"] = 2.0 * math.pi * math.sqrt(a_m ** 3 / total) / 3600.0",
-"219":"            if primary in inputs.entries(\"stars\", extra):",
-"220":"                lum = star_values(*inputs.load(\"stars\", primary, extra))[\"luminosity_w\"]",
-"221":"                orbit[\"irradiance_at_semimajor_axis_w_m2\"] = lum / (4.0 * math.pi * a_m * a_m)",
-"222":"                if rotation.get(\"frame\") == \"ICRF\" and entry[\"frame\"] == \"ecliptic-j2000\":",
-"223":"                    from tropoi.physics.orientation import axis_in_orbit_frame, spin_axis",
-"224":"                    axis = spin_axis(rotation[\"pole_ra_deg\"], rotation[\"pole_dec_deg\"],",
-"225":"                                     float(rotation[\"prime_meridian_rate_deg_per_day\"]))",
-"226":"                    orbit.update(axis_in_orbit_frame(",
-"227":"                        axis, entry[\"inclination_deg\"], entry[\"ascending_node_deg\"],",
-"228":"                        entry[\"perihelion_longitude_deg\"]))",
-"229":"            out[\"orbit\"] = orbit",
-"230":"    elif collection == \"stars\":",
-"231":"        from tropoi.physics.star import star_from_definition",
-"232":"        star = star_from_definition(name, content)",
-"233":"        out = {\"temperature_k\": star.temperature_k, \"radius_m\": star.radius_m,",
-"234":"               \"luminosity_w\": star.luminosity_w, \"mass_kg\": star.mass_kg,",
-"235":"               \"gm_m3_s2\": star.gravitational_parameter}",
-"236":"    elif collection == \"surfaces\":",
-"237":"        values, _ = surface_values(content, source)",
-"238":"        layers = []",
-"239":"        for s in values.get(\"strata\", []):",
+"168":"",
+"173":"",
+"174":"def _system_entry(body: str, system: str, extra) -\u003e tuple[dict, dict]:",
+"175":"    content, source = inputs.load(\"systems\", system, extra)",
+"176":"    entry = content.get(\"bodies\", {}).get(body)",
+"177":"    if entry is None:",
+"178":"        raise DocumentError(f\"system {system!r} has no body {body!r}\")",
+"179":"    return entry, content",
+"180":"",
+"182":"def _primary_gm(primary: str, extra) -\u003e float | None:",
+"183":"    \"\"\"GM (m^3 s^-2) of a primary named by a star or planet definition.\"\"\"",
+"184":"    for collection in (\"stars\", \"planets\"):",
+"185":"        try:",
+"186":"            content, source = inputs.load(collection, primary, extra)",
+"187":"        except inputs.InputError:",
+"188":"            continue",
+"189":"        if collection == \"stars\":",
+"190":"            return star_values(content, source).get(\"gm_m3_s2\")",
+"191":"        gm = content.get(\"gravity\", {}).get(\"gm_km3_s2\")",
+"192":"        return None if gm is None else float(gm) * _G_KM3",
+"196":"def derived(collection: str, name: str, extra: Iterable = ()) -\u003e dict:",
+"197":"    \"\"\"Quantities a definition implies (for ``tropoi inspect``): derived,",
+"200":"    is what systems and catalogues know it by.\"\"\"",
+"201":"    from tropoi.physics.constants import AU_M",
+"202":"    content, source = inputs.load(collection, name, extra)",
+"203":"    out: dict = {}",
+"204":"    if collection == \"planets\":",
+"205":"        values = planet_values(content, source)",
+"206":"        out.update(values)",
+"207":"        rotation = content.get(\"rotation\", {})",
+"211":"        if rotation.get(\"frame\") == \"ICRF\":",
+"213":"        system = content.get(\"defaults\", {}).get(\"system\")",
+"214":"        if system:",
+"215":"            entry, _ = _system_entry(source[\"name\"], system, extra)",
+"216":"            primary = entry[\"primary\"]",
+"217":"            gm = _primary_gm(primary, extra)",
+"218":"            a_m = (float(entry[\"semimajor_axis_au\"]) * AU_M if \"semimajor_axis_au\" in entry",
+"219":"                   else float(entry[\"semimajor_axis_km\"]) * 1000.0)",
+"225":"                total = gm + (float(own) * _G_KM3 if own is not None else 0.0)",
+"226":"                orbit[\"period_h\"] = 2.0 * math.pi * math.sqrt(a_m ** 3 / total) / 3600.0",
+"227":"            if primary in inputs.entries(\"stars\", extra):",
+"228":"                lum = star_values(*inputs.load(\"stars\", primary, extra))[\"luminosity_w\"]",
+"229":"                orbit[\"irradiance_at_semimajor_axis_w_m2\"] = lum / (4.0 * math.pi * a_m * a_m)",
+"230":"                if rotation.get(\"frame\") == \"ICRF\" and entry[\"frame\"] == \"ecliptic-j2000\":",
+"231":"                    from tropoi.physics.orientation import axis_in_orbit_frame, spin_axis",
+"232":"                    axis = spin_axis(rotation[\"pole_ra_deg\"], rotation[\"pole_dec_deg\"],",
+"233":"                                     float(rotation[\"prime_meridian_rate_deg_per_day\"]))",
+"234":"                    orbit.update(axis_in_orbit_frame(",
+"235":"                        axis, entry[\"inclination_deg\"], entry[\"ascending_node_deg\"],",
+"236":"                        entry[\"perihelion_longitude_deg\"]))",
+"237":"            out[\"orbit\"] = orbit",
+"238":"    elif collection == \"stars\":",
+"239":"        from tropoi.physics.star import star_from_definition",
+"240":"        star = star_from_definition(source[\"name\"], content)",
+"241":"        out = {\"temperature_k\": star.temperature_k, \"radius_m\": star.radius_m,",
+"242":"               \"luminosity_w\": star.luminosity_w, \"mass_kg\": star.mass_kg,",
+"243":"               \"gm_m3_s2\": star.gravitational_parameter}",
+"244":"    elif collection == \"surfaces\":",
+"245":"        values, _ = surface_values(content, source)",
+"246":"        layers = []",
+"247":"        for s in values.get(\"strata\", []):",
 "34":"",
 "35":"from tropoi import inputs",
 "36":"from tropoi.run.experiment.document import Document, DocumentError, merge",
@@ -117503,140 +117541,143 @@ null,
 "99":"    except (KeyError, ValueError) as exc:"
 },
 "tropoi/run/experiment/document.py":{
-"100":"def _drop(node: dict, path: str) -\u003e None:",
-"101":"    *parents, last = path.split(\".\")",
-"103":"        node = node.get(key)",
-"106":"    node.pop(last, None)",
-"109":"def restate(base: dict, stated) -\u003e dict:",
-"110":"    \"\"\"A copy of ``base`` without the alternative spellings of every",
-"115":"        given = stated.intersection(group)",
-"116":"        for path in group:",
-"117":"            if given and path not in given:",
-"118":"                _drop(out, path)",
-"119":"    return out",
-"120":"",
-"122":"def _mergeable(base, over) -\u003e bool:",
-"123":"    \"\"\"Two tables merge key by key, unless they are of different kinds",
-"127":"            and (\"kind\" not in over or over.get(\"kind\") == base.get(\"kind\")))",
-"130":"def merge(base: dict, over: dict) -\u003e dict:",
-"131":"    \"\"\"``over`` merged into a copy of ``base``: tables key by key (unless",
-"132":"    their ``kind`` differs), every other value replaced, and a quantity",
-"133":"    ``over`` restates in another spelling replaced too (:func:`restate`).\"\"\"",
-"134":"    out = restate(base, _paths(over))",
-"135":"    for key, value in over.items():",
-"136":"        if _mergeable(out.get(key), value):",
-"137":"            out[key] = merge(out[key], value)",
-"138":"        else:",
-"139":"            out[key] = copy.deepcopy(value)",
-"143":"def parse_override(text: str) -\u003e tuple[list[str], Any]:",
-"144":"    \"\"\"``section.key=value`` as a key path and a value. The value is read",
-"147":"    time.duration=10 d`` needs no quotes.\"\"\"",
-"148":"    if \"=\" not in text:",
-"149":"        raise DocumentError(f\"--set {text!r}: expected section.key=value\")",
-"150":"    path, raw = text.split(\"=\", 1)",
-"151":"    keys = [k.strip() for k in path.strip().split(\".\")]",
-"152":"    if not all(keys):",
-"153":"        raise DocumentError(f\"--set {text!r}: empty key\")",
-"154":"    raw = raw.strip()",
-"155":"    try:",
-"162":"def apply_overrides(doc: dict, overrides) -\u003e dict:",
-"163":"    \"\"\"The document with every ``section.key=value`` override applied.\"\"\"",
-"164":"    out = copy.deepcopy(doc)",
-"165":"    for text in overrides or ():",
-"166":"        keys, value = parse_override(text)",
-"167":"        out = restate(out, [\".\".join(keys)])",
-"168":"        node = out",
-"169":"        for key in keys[:-1]:",
-"170":"            child = node.setdefault(key, {})",
-"171":"            if not isinstance(child, dict):",
-"172":"                raise DocumentError(f\"--set {text!r}: {key!r} is not a table\")",
-"173":"            node = child",
-"174":"        if _mergeable(node.get(keys[-1]), value):",
-"175":"            node[keys[-1]] = merge(node[keys[-1]], value)",
-"176":"        else:",
-"177":"            node[keys[-1]] = value",
-"181":"@dataclass",
-"182":"class Document:",
-"187":"    sources: list = field(default_factory=list)   # [{\"path\", \"sha256\"}], base first",
-"190":"    @property",
-"191":"    def model(self) -\u003e str:",
-"192":"        return self.content[\"model\"]",
-"194":"    def canonical_json(self) -\u003e str:",
-"195":"        return json.dumps(self.content, sort_keys=True, separators=(\",\", \":\"))",
-"196":"",
-"197":"    def sha256(self) -\u003e str:",
-"198":"        return hashlib.sha256(self.canonical_json().encode(\"utf-8\")).hexdigest()",
+"100":"    return out",
+"101":"",
+"103":"def _drop(node: dict, path: str) -\u003e None:",
+"104":"    *parents, last = path.split(\".\")",
+"106":"        node = node.get(key)",
+"109":"    node.pop(last, None)",
+"112":"def restate(base: dict, stated) -\u003e dict:",
+"113":"    \"\"\"A copy of ``base`` without the alternative spellings of every",
+"118":"        given = stated.intersection(group)",
+"119":"        for path in group:",
+"120":"            if given and path not in given:",
+"121":"                _drop(out, path)",
+"122":"    return out",
+"123":"",
+"125":"def _mergeable(base, over) -\u003e bool:",
+"126":"    \"\"\"Two tables merge key by key, unless they are of different kinds",
+"130":"            and (\"kind\" not in over or over.get(\"kind\") == base.get(\"kind\")))",
+"133":"def merge(base: dict, over: dict) -\u003e dict:",
+"134":"    \"\"\"``over`` merged into a copy of ``base``: tables key by key (unless",
+"135":"    their ``kind`` differs), every other value replaced, and a quantity",
+"136":"    ``over`` restates in another spelling replaced too (:func:`restate`).\"\"\"",
+"137":"    out = restate(base, _paths(over))",
+"138":"    for key, value in over.items():",
+"139":"        if _mergeable(out.get(key), value):",
+"140":"            out[key] = merge(out[key], value)",
+"141":"        else:",
+"142":"            out[key] = copy.deepcopy(value)",
+"146":"def parse_override(text: str) -\u003e tuple[list[str], Any]:",
+"147":"    \"\"\"``section.key=value`` as a key path and a value. The value is read",
+"150":"    time.duration=10 d`` needs no quotes.\"\"\"",
+"151":"    if \"=\" not in text:",
+"152":"        raise DocumentError(f\"--set {text!r}: expected section.key=value\")",
+"153":"    path, raw = text.split(\"=\", 1)",
+"154":"    keys = [k.strip() for k in path.strip().split(\".\")]",
+"155":"    if not all(keys):",
+"156":"        raise DocumentError(f\"--set {text!r}: empty key\")",
+"157":"    raw = raw.strip()",
+"158":"    try:",
+"165":"def apply_overrides(doc: dict, overrides) -\u003e dict:",
+"166":"    \"\"\"The document with every ``section.key=value`` override applied.\"\"\"",
+"167":"    out = copy.deepcopy(doc)",
+"168":"    for text in overrides or ():",
+"169":"        keys, value = parse_override(text)",
+"170":"        out = restate(out, [\".\".join(keys)])",
+"171":"        node = out",
+"172":"        for key in keys[:-1]:",
+"173":"            child = node.setdefault(key, {})",
+"174":"            if not isinstance(child, dict):",
+"175":"                raise DocumentError(f\"--set {text!r}: {key!r} is not a table\")",
+"176":"            node = child",
+"177":"        if _mergeable(node.get(keys[-1]), value):",
+"178":"            node[keys[-1]] = merge(node[keys[-1]], value)",
+"179":"        else:",
+"180":"            node[keys[-1]] = value",
+"184":"@dataclass",
+"185":"class Document:",
+"190":"    sources: list = field(default_factory=list)   # [{\"path\", \"sha256\"}], base first",
+"193":"    @property",
+"194":"    def model(self) -\u003e str:",
+"195":"        return self.content[\"model\"]",
+"197":"    def canonical_json(self) -\u003e str:",
+"198":"        return json.dumps(self.content, sort_keys=True, separators=(\",\", \":\"))",
 "199":"",
-"200":"",
-"204":"class Reader:",
-"208":"    def __init__(self, content: dict, model: str, offered: Optional[set] = None):",
-"209":"        self.content = content",
-"215":"        for section, table in content.items():",
-"217":"                self.used.add(f\"{section}.definition\")",
-"219":"    def _lookup(self, path: str):",
-"220":"        node: Any = self.content",
-"221":"        for key in path.split(\".\"):",
-"226":"",
-"227":"    def has(self, path: str) -\u003e bool:",
-"228":"        return self._lookup(path) is not _MISSING",
+"200":"    def sha256(self) -\u003e str:",
+"201":"        return hashlib.sha256(self.canonical_json().encode(\"utf-8\")).hexdigest()",
+"202":"",
+"203":"",
+"207":"class Reader:",
+"211":"    def __init__(self, content: dict, model: str, offered: Optional[set] = None,",
+"212":"                 references: Iterable[str] = ()):",
+"213":"        self.content = content",
+"222":"    def _lookup(self, path: str):",
+"223":"        node: Any = self.content",
+"224":"        for key in path.split(\".\"):",
 "229":"",
-"230":"    def get(self, path: str, default: Any = None,",
-"231":"            convert: Optional[Callable[[Any], Any]] = None) -\u003e Any:",
-"232":"        \"\"\"The value at ``section.key`` (``default`` when absent), marked as",
-"233":"        read; ``convert`` is applied to a present value and its errors name",
-"234":"        the key.\"\"\"",
-"235":"        value = self._lookup(path)",
-"236":"        if value is _MISSING:",
-"237":"            return default",
-"238":"        self.used.add(path)",
-"242":"            return convert(value)",
-"243":"        except (TypeError, ValueError) as exc:",
-"244":"            raise DocumentError(f\"{path}: {exc}\") from None",
-"245":"",
-"246":"    def put(self, target: dict, path: str, name: str,",
-"247":"            convert: Optional[Callable[[Any], Any]] = None) -\u003e None:",
-"248":"        \"\"\"Set ``target[name]`` from ``section.key`` when the document has it.\"\"\"",
-"249":"        if self.has(path):",
-"250":"            target[name] = self.get(path, convert=convert)",
-"251":"",
-"252":"    def one_of(self, *paths: str) -\u003e Optional[str]:",
-"253":"        \"\"\"The one of ``paths`` the document states, or None; refuses two.\"\"\"",
-"254":"        given = [p for p in paths if self.has(p)]",
-"255":"        if len(given) \u003e 1:",
-"256":"            raise DocumentError(f\"give one of {', '.join(given)}, not several: they state \"",
-"257":"                                \"the same quantity\")",
-"258":"        return given[0] if given else None",
-"259":"",
-"260":"    def finish(self) -\u003e None:",
-"261":"        unread = []",
-"264":"            for key, value in node.items():",
-"269":"                    walk(value, path + \".\")",
-"271":"                    unread.append(path)",
-"272":"        for key, value in self.content.items():",
-"280":"                unread.append(key)",
-"281":"        if unread:",
-"282":"            raise DocumentError(",
-"283":"                f\"the {self.model} model does not use: {', '.join(sorted(unread))}\")",
+"230":"    def has(self, path: str) -\u003e bool:",
+"231":"        return self._lookup(path) is not _MISSING",
+"232":"",
+"233":"    def get(self, path: str, default: Any = None,",
+"234":"            convert: Optional[Callable[[Any], Any]] = None) -\u003e Any:",
+"235":"        \"\"\"The value at ``section.key`` (``default`` when absent), marked as",
+"236":"        read; ``convert`` is applied to a present value and its errors name",
+"237":"        the key.\"\"\"",
+"238":"        value = self._lookup(path)",
+"239":"        if value is _MISSING:",
+"240":"            return default",
+"241":"        self.used.add(path)",
+"245":"            return convert(value)",
+"246":"        except (TypeError, ValueError) as exc:",
+"247":"            raise DocumentError(f\"{path}: {exc}\") from None",
+"248":"",
+"249":"    def put(self, target: dict, path: str, name: str,",
+"250":"            convert: Optional[Callable[[Any], Any]] = None) -\u003e None:",
+"251":"        \"\"\"Set ``target[name]`` from ``section.key`` when the document has it.\"\"\"",
+"252":"        if self.has(path):",
+"253":"            target[name] = self.get(path, convert=convert)",
+"254":"",
+"255":"    def one_of(self, *paths: str) -\u003e Optional[str]:",
+"256":"        \"\"\"The one of ``paths`` the document states, or None; refuses two.\"\"\"",
+"257":"        given = [p for p in paths if self.has(p)]",
+"258":"        if len(given) \u003e 1:",
+"259":"            raise DocumentError(f\"give one of {', '.join(given)}, not several: they state \"",
+"260":"                                \"the same quantity\")",
+"261":"        return given[0] if given else None",
+"262":"",
+"263":"    def finish(self) -\u003e None:",
+"264":"        unread = []",
+"267":"            for key, value in node.items():",
+"272":"                    walk(value, path + \".\")",
+"274":"                    unread.append(path)",
+"275":"        for key, value in self.content.items():",
+"283":"                unread.append(key)",
+"284":"        if unread:",
+"285":"            raise DocumentError(",
+"286":"                f\"the {self.model} model does not use: {', '.join(sorted(unread))}\")",
 "70":"class DocumentError(ValueError):",
 "74":"def read_document(path) -\u003e tuple[dict, bytes]:",
 "75":"    \"\"\"The parsed document and its raw bytes.\"\"\"",
-"77":"    raw = p.read_bytes()",
-"82":"            doc = tomllib.loads(raw.decode(\"utf-8\"))",
-"83":"    except (ValueError, UnicodeDecodeError) as exc:",
-"84":"        raise DocumentError(f\"{p}: {exc}\") from None",
-"85":"    if not isinstance(doc, dict):",
-"86":"        raise DocumentError(f\"{p}: an experiment document is a table, not \"",
-"87":"                            f\"{type(doc).__name__}\")",
-"88":"    return doc, raw",
-"89":"",
-"91":"def _paths(node: dict, prefix: str = \"\") -\u003e set:",
-"92":"    out = set()",
-"93":"    for key, value in node.items():",
-"94":"        out.add(prefix + key)",
-"95":"        if isinstance(value, dict):",
-"96":"            out |= _paths(value, prefix + key + \".\")",
-"97":"    return out",
-"98":""
+"78":"        raw = p.read_bytes()",
+"79":"    except OSError as exc:",
+"80":"        raise DocumentError(f\"{p}: cannot be read ({exc.strerror or exc})\") from None",
+"81":"    try:",
+"82":"        if p.suffix == \".json\":",
+"85":"            doc = tomllib.loads(raw.decode(\"utf-8\"))",
+"86":"    except (ValueError, UnicodeDecodeError) as exc:",
+"87":"        raise DocumentError(f\"{p}: {exc}\") from None",
+"88":"    if not isinstance(doc, dict):",
+"89":"        raise DocumentError(f\"{p}: an experiment document is a table, not \"",
+"90":"                            f\"{type(doc).__name__}\")",
+"91":"    return doc, raw",
+"92":"",
+"94":"def _paths(node: dict, prefix: str = \"\") -\u003e set:",
+"95":"    out = set()",
+"96":"    for key, value in node.items():",
+"97":"        out.add(prefix + key)",
+"98":"        if isinstance(value, dict):",
+"99":"            out |= _paths(value, prefix + key + \".\")"
 },
 "tropoi/run/experiment/models.py":{
 "100":"        text = json.dumps({\"model\": self.model, \"configuration\": configuration,",
@@ -118148,7 +118189,7 @@ null,
 "807":"def resolve_document(document: Document, extra=()) -\u003e Resolved:",
 "808":"    \"\"\"The model's resolved experiment for a merged document (CPU only).",
 "810":"    the definition roots ``extra`` and the usual search path.\"\"\"",
-"811":"    from tropoi.run.experiment.components import expand",
+"811":"    from tropoi.run.experiment.components import REFERENCES, expand",
 "812":"    model = document.content.get(\"model\")",
 "813":"    if model not in _RESOLVERS:",
 "814":"        raise DocumentError(f\"unknown model {model!r} (known: {', '.join(MODELS)})\")",
@@ -118161,19 +118202,21 @@ null,
 "821":"            f\"substrate, which the {model} model does not have\"",
 "822":"            + (\" (its surface is a slab: surface.heat_capacity_j_m2_k)\" if model == \"radiative\"",
 "823":"               else \"\") + \"; this combination is not supported\")",
-"824":"    reader = Reader(document.content, model, offered)",
-"825":"    try:",
-"826":"        resolved = _RESOLVERS[model](document, reader)",
-"828":"        raise",
-"829":"    except ValueError as exc:   # the configuration classes' own validation",
-"830":"        raise DocumentError(f\"{document.name}: {exc}\") from None",
-"831":"    unread = {p for p in reader.offered",
-"832":"              if p not in reader.used and p.split(\".\", 1)[0] not in reader.used}",
-"836":"            section, key = path.split(\".\", 1)",
-"837":"            content[section].pop(key, None)",
-"838":"        document = Document(document.name, content, document.sources, document.overrides)",
-"839":"    resolved.document = document",
-"840":"    if resolved.output_base is not None:",
+"824":"    references = [s for s in REFERENCES",
+"825":"                  if isinstance(document.content.get(s), dict) and \"definition\" in document.content[s]]",
+"826":"    reader = Reader(document.content, model, offered, references)",
+"827":"    try:",
+"828":"        resolved = _RESOLVERS[model](document, reader)",
+"830":"        raise",
+"831":"    except ValueError as exc:   # the configuration classes' own validation",
+"832":"        raise DocumentError(f\"{document.name}: {exc}\") from None",
+"833":"    unread = {p for p in reader.offered",
+"834":"              if p not in reader.used and p.split(\".\", 1)[0] not in reader.used}",
+"838":"            section, key = path.split(\".\", 1)",
+"839":"            content[section].pop(key, None)",
+"840":"        document = Document(document.name, content, document.sources, document.overrides)",
+"841":"    resolved.document = document",
+"842":"    if resolved.output_base is not None:",
 "95":"    def execution_fingerprint(self) -\u003e str:",
 "96":"        \"\"\"SHA-256 of the model, the configuration without its name and",
 "97":"        location, and :attr:`execution` (see :mod:`~tropoi.run.experiment.record`).\"\"\"",
@@ -118181,27 +118224,28 @@ null,
 "99":"                         if k not in _NOT_EXECUTION}"
 },
 "tropoi/run/experiment/record.py":{
-"100":"            \"execution\": resolved.execution,",
-"101":"            \"document_sha256\": resolved.document_fingerprint(),",
-"102":"            \"document\": standalone_document(resolved),",
-"103":"            \"definition\": document.name,",
-"104":"            \"sources\": list(document.sources),",
-"108":"def invocation_record(resolved, control, code: Optional[dict]) -\u003e dict:",
-"109":"    document = resolved.document",
-"110":"    return {\"time\": _dt.datetime.now(_dt.timezone.utc).strftime(\"%Y-%m-%dT%H:%M:%SZ\"),",
-"112":"            \"document_sha256\": resolved.document_fingerprint(),",
-"121":"def write_record(run_dir, resolved, control, code: Optional[dict]) -\u003e None:",
-"122":"    \"\"\"Record one invocation in ``run_dir``: write ``experiment.json`` if the",
-"124":"    append to ``invocations.jsonl``.\"\"\"",
-"125":"    from tropoi.representation.archive.writer import atomic_write_text",
-"126":"    run_dir = pathlib.Path(run_dir)",
-"127":"    if (run_dir / RECORD).exists():",
-"128":"        _check(run_dir, resolved.execution_fingerprint())",
-"129":"    else:",
-"130":"        atomic_write_text(run_dir / RECORD,",
-"131":"                          json.dumps(experiment_record(resolved), indent=1, sort_keys=True))",
-"132":"    with open(run_dir / INVOCATIONS, \"a\", encoding=\"utf-8\") as fh:",
-"133":"        fh.write(json.dumps(invocation_record(resolved, control, code), sort_keys=True) + \"\\n\")",
+"100":"            \"execution_sha256\": resolved.execution_fingerprint(),",
+"101":"            \"execution\": resolved.execution,",
+"102":"            \"document_sha256\": resolved.document_fingerprint(),",
+"103":"            \"document\": standalone_document(resolved),",
+"104":"            \"definition\": document.name,",
+"105":"            \"sources\": list(document.sources),",
+"109":"def invocation_record(resolved, control, code: Optional[dict]) -\u003e dict:",
+"110":"    document = resolved.document",
+"111":"    return {\"time\": _dt.datetime.now(_dt.timezone.utc).strftime(\"%Y-%m-%dT%H:%M:%SZ\"),",
+"113":"            \"document_sha256\": resolved.document_fingerprint(),",
+"122":"def write_record(run_dir, resolved, control, code: Optional[dict]) -\u003e None:",
+"123":"    \"\"\"Record one invocation in ``run_dir``: write ``experiment.json`` if the",
+"125":"    append to ``invocations.jsonl``.\"\"\"",
+"126":"    from tropoi.representation.archive.writer import atomic_write_text",
+"127":"    run_dir = pathlib.Path(run_dir)",
+"128":"    if (run_dir / RECORD).exists():",
+"129":"        _check(run_dir, resolved.execution_fingerprint())",
+"130":"    else:",
+"131":"        atomic_write_text(run_dir / RECORD,",
+"132":"                          json.dumps(experiment_record(resolved), indent=1, sort_keys=True))",
+"133":"    with open(run_dir / INVOCATIONS, \"a\", encoding=\"utf-8\") as fh:",
+"134":"        fh.write(json.dumps(invocation_record(resolved, control, code), sort_keys=True) + \"\\n\")",
 "48":"class RunDirectoryError(RuntimeError):",
 "53":"def prepare_run_directory(resolved, base, control) -\u003e tuple[pathlib.Path, str]:",
 "54":"    \"\"\"``(run_dir, \"new\" | \"resume\")`` for ``resolved`` under ``base``",
@@ -118229,11 +118273,12 @@ null,
 "80":"",
 "81":"def standalone_document(resolved) -\u003e dict:",
 "82":"    \"\"\"The merged document, overrides applied and component definitions",
-"88":"    content = {k: ({kk: vv for kk, vv in v.items() if kk != \"definition\"}",
-"90":"               for k, v in resolved.document.content.items() if k != \"extends\"}",
-"95":"def experiment_record(resolved) -\u003e dict:",
-"96":"    document = resolved.document",
-"99":"            \"execution_sha256\": resolved.execution_fingerprint(),"
+"87":"    with or without the definitions it was built from.\"\"\"",
+"88":"    from tropoi.run.experiment.components import REFERENCES",
+"89":"    content = {k: ({kk: vv for kk, vv in v.items() if kk != \"definition\"}",
+"91":"               for k, v in resolved.document.content.items() if k != \"extends\"}",
+"96":"def experiment_record(resolved) -\u003e dict:",
+"97":"    document = resolved.document"
 },
 "tropoi/run/held_suarez/__main__.py":{
 "100":"                           reference_config=pathlib.Path(args.reference_config),",
@@ -126062,7 +126107,7 @@ null,
 }
 },
 "meta":{
-"base_commit":"46ef7ddf31ccc25d8599083811caaf99238dd89f",
+"base_commit":"2969555197b9dd07c392198275c1a2ae508410f5",
 "call_depth":4,
 "command":"python -m tools.architecture.generate",
 "dynamic_import_sites":{
@@ -126106,7 +126151,7 @@ null,
 "max_sites":8,
 "package":"tropoi",
 "source_commit":null,
-"source_sha256":"183450c48ea2a570e0f650e68dc77f93cc52671bc293cb7b226fedfb3e8ba790",
+"source_sha256":"b42dd279ec75c3637d017ae6d19e114dda209925de2844eb33d05aa27d512bf3",
 "source_status":"clean",
 "title":"current",
 "tool_version":"2.3.0",
@@ -126678,25 +126723,25 @@ null,
 [
 "function",
 82,
+129,
+82
+],
+[
+"function",
+82,
 125,
 82
 ],
 [
 "function",
 82,
-121,
+163,
 82
 ],
 [
 "function",
 82,
-156,
-82
-],
-[
-"function",
-82,
-141,
+145,
 82
 ],
 [
@@ -136776,7 +136821,7 @@ null,
 [
 "function",
 1712,
-176,
+182,
 1704
 ],
 [
@@ -136788,13 +136833,13 @@ null,
 [
 "function",
 1712,
-168,
+174,
 1704
 ],
 [
 "function",
 1712,
-190,
+196,
 1704
 ],
 [
@@ -136839,25 +136884,25 @@ null,
 [
 "class",
 1723,
-182,
-1704
-],
-[
-"method",
-1723,
-194,
-1704
-],
-[
-"property",
-1723,
-191,
+185,
 1704
 ],
 [
 "method",
 1723,
 197,
+1704
+],
+[
+"property",
+1723,
+194,
+1704
+],
+[
+"method",
+1723,
+200,
 1704
 ],
 [
@@ -136869,25 +136914,31 @@ null,
 [
 "class",
 1723,
-204,
+207,
 1704
 ],
 [
 "method",
 1723,
-208,
+211,
 1704
 ],
 [
 "method",
 1723,
-219,
+222,
 1704
 ],
 [
 "method",
 1723,
-260,
+263,
+1704
+],
+[
+"method",
+1723,
+233,
 1704
 ],
 [
@@ -136899,55 +136950,49 @@ null,
 [
 "method",
 1723,
-227,
+255,
 1704
 ],
 [
 "method",
 1723,
-252,
-1704
-],
-[
-"method",
-1723,
-246,
+249,
 1704
 ],
 [
 "function",
 1723,
-100,
+103,
 1704
 ],
 [
 "function",
 1723,
-122,
+125,
 1704
 ],
 [
 "function",
 1723,
-91,
+94,
 1704
 ],
 [
 "function",
 1723,
-162,
+165,
 1704
 ],
 [
 "function",
 1723,
-130,
+133,
 1704
 ],
 [
 "function",
 1723,
-143,
+146,
 1704
 ],
 [
@@ -136959,7 +137004,7 @@ null,
 [
 "function",
 1723,
-109,
+112,
 1704
 ],
 [
@@ -137217,13 +137262,13 @@ null,
 [
 "function",
 1783,
-95,
+96,
 1704
 ],
 [
 "function",
 1783,
-108,
+109,
 1704
 ],
 [
@@ -137241,7 +137286,7 @@ null,
 [
 "function",
 1783,
-121,
+122,
 1704
 ],
 [
@@ -143230,7 +143275,7 @@ null,
 "by_direction":{
 "downward":487,
 "lateral":7,
-"undeclared":15,
+"undeclared":14,
 "upward":5
 },
 "cells":{
@@ -143326,9 +143371,9 @@ null,
 },
 "cli|unassigned":{
 "direction":"undeclared",
-"edges":4,
+"edges":3,
 "excepted":0,
-"runtime_edges":4
+"runtime_edges":3
 },
 "cli|world":{
 "direction":"downward",
@@ -143505,7 +143550,7 @@ null,
 "runtime_edges":3
 }
 },
-"crossing_edges":534,
+"crossing_edges":533,
 "group_cycles":[
 [
 "analysis",
@@ -166968,7 +167013,7 @@ null
 "float | None",
 "GM (m^3 s^-2) of a primary named by a star or planet definition.",
 [],
-187
+193
 ],
 "1715":[
 "_schema",
@@ -167022,7 +167067,7 @@ null
 "tuple[dict, dict]",
 "",
 [],
-173
+179
 ],
 "1717":[
 "derived",
@@ -167047,9 +167092,9 @@ null
 ]
 ],
 "dict",
-"Quantities a definition implies (for ``tropoi inspect``): derived, never stored, and computed with the same functions experiments use.",
+"Quantities a definition implies (for ``tropoi inspect``): derived, never stored, and computed with the same functions experiments use. ``name`` is a name or a path; the definition's own name (its file stem) is what systems and catalogues know it by.",
 [],
-253
+261
 ],
 "1718":[
 "expand",
@@ -167070,7 +167115,7 @@ null
 "tuple[Document, set]",
 "``(expanded document, offered paths)``: every ``\u003csection\u003e.definition`` replaced by the values it names, under what the document states. ``offered`` holds the paths a model may leave unread; a key the document states itself is never in it.",
 [],
-160
+166
 ],
 "1719":[
 "planet_values",
@@ -167205,7 +167250,7 @@ null,
 [
 "dataclass"
 ],
-198,
+201,
 []
 ],
 "1725":[
@@ -167221,7 +167266,7 @@ null
 "str",
 "",
 [],
-195
+198
 ],
 "1726":[
 "model",
@@ -167238,7 +167283,7 @@ null
 [
 "property"
 ],
-192
+195
 ],
 "1727":[
 "sha256",
@@ -167253,7 +167298,7 @@ null
 "str",
 "",
 [],
-198
+201
 ],
 "1728":[
 "DocumentError",
@@ -167272,7 +167317,7 @@ null,
 null,
 "Reads a document's keys and remembers which were read, so that :meth:`finish` can refuse every key no model consumed.",
 [],
-283,
+286,
 []
 ],
 "173":[
@@ -167318,12 +167363,18 @@ null
 "offered",
 "Optional[set]",
 "None"
+],
+[
+"pos",
+"references",
+"Iterable[str]",
+"()"
 ]
 ],
 null,
 "",
 [],
-217
+220
 ],
 "1731":[
 "_lookup",
@@ -167344,7 +167395,7 @@ null
 null,
 "",
 [],
-225
+228
 ],
 "1732":[
 "finish",
@@ -167359,7 +167410,7 @@ null
 "None",
 "",
 [],
-283
+286
 ],
 "1733":[
 "get",
@@ -167392,7 +167443,7 @@ null
 "Any",
 "The value at ``section.key`` (``default`` when absent), marked as read; ``convert`` is applied to a present value and its errors name the key.",
 [],
-244
+247
 ],
 "1734":[
 "has",
@@ -167413,7 +167464,7 @@ null
 "bool",
 "",
 [],
-228
+231
 ],
 "1735":[
 "one_of",
@@ -167434,7 +167485,7 @@ null
 "Optional[str]",
 "The one of ``paths`` the document states, or None; refuses two.",
 [],
-258
+261
 ],
 "1736":[
 "put",
@@ -167473,7 +167524,7 @@ null
 "None",
 "Set ``target[name]`` from ``section.key`` when the document has it.",
 [],
-250
+253
 ],
 "1737":[
 "_drop",
@@ -167494,7 +167545,7 @@ null
 "None",
 "",
 [],
-106
+109
 ],
 "1738":[
 "_mergeable",
@@ -167515,7 +167566,7 @@ null
 "bool",
 "Two tables merge key by key, unless they are of different kinds (``kind = \"latlon\"`` over ``kind = \"points\"``): a table of another kind replaces the old one whole.",
 [],
-127
+130
 ],
 "1739":[
 "_paths",
@@ -167536,7 +167587,7 @@ null
 "set",
 "",
 [],
-97
+100
 ],
 "174":[
 "mass_fraction",
@@ -167578,7 +167629,7 @@ null
 "dict",
 "The document with every ``section.key=value`` override applied.",
 [],
-178
+181
 ],
 "1741":[
 "merge",
@@ -167599,7 +167650,7 @@ null
 "dict",
 "``over`` merged into a copy of ``base``: tables key by key (unless their ``kind`` differs), every other value replaced, and a quantity ``over`` restates in another spelling replaced too (:func:`restate`).",
 [],
-140
+143
 ],
 "1742":[
 "parse_override",
@@ -167614,7 +167665,7 @@ null
 "tuple[list[str], Any]",
 "``section.key=value`` as a key path and a value. The value is read as TOML (``3.4e6``, ``true``, ``\"10 d\"``, ``[1, 2]``, ``{kind = \"x\"}``); anything that is not valid TOML is taken as a string, so ``--set time.duration=10 d`` needs no quotes.",
 [],
-159
+162
 ],
 "1743":[
 "read_document",
@@ -167629,7 +167680,7 @@ null
 "tuple[dict, bytes]",
 "The parsed document and its raw bytes.",
 [],
-88
+91
 ],
 "1744":[
 "restate",
@@ -167650,7 +167701,7 @@ null
 "dict",
 "A copy of ``base`` without the alternative spellings of every quantity in ``stated`` (key paths) (:data:`ALTERNATIVES`).",
 [],
-119
+122
 ],
 "1746":[
 "Resolved",
@@ -168397,7 +168448,7 @@ null,
 "Resolved",
 "The model's resolved experiment for a merged document (CPU only). Component references (``\u003csection\u003e.definition``) are expanded first, from the definition roots ``extra`` and the usual search path.",
 [],
-842
+844
 ],
 "1784":[
 "RunDirectoryError",
@@ -168444,7 +168495,7 @@ null
 "dict",
 "",
 [],
-105
+106
 ],
 "1787":[
 "invocation_record",
@@ -168471,7 +168522,7 @@ null
 "dict",
 "",
 [],
-118
+119
 ],
 "1788":[
 "prepare_run_directory",
@@ -168513,7 +168564,7 @@ null
 "dict",
 "The merged document, overrides applied and component definitions expanded, as a document of its own: no ``extends``, no ``\u003csection\u003e.definition`` (the definitions' files are named, with their SHA-256, in the record's ``sources``), and the run's name as its ``id``. Resolving it by path gives the same name and execution fingerprint, with or without the definitions it was built from.",
 [],
-92
+93
 ],
 "179":[
 "mole_fraction",
@@ -168567,7 +168618,7 @@ null
 "None",
 "Record one invocation in ``run_dir``: write ``experiment.json`` if the run is new (atomically), refuse if it records another execution, and append to ``invocations.jsonl``.",
 [],
-133
+134
 ],
 "1793":[
 "_add_cfg",
@@ -189559,7 +189610,7 @@ null
 "int",
 "``tropoi inspect planet|star|surface|system NAME``: the definition, where it comes from, and the quantities it implies. Never CUDA.",
 [],
-264
+263
 ],
 "290":[
 "_split",
@@ -202342,7 +202393,7 @@ null
 "dict[str, Entry]",
 "Every named definition of ``collection`` on the search path.",
 [],
-118
+122
 ],
 "871":[
 "_interface_surface",
@@ -202659,7 +202710,7 @@ null
 "Entry",
 "The definition ``target`` names: a file path, or a name on the search path.",
 [],
-138
+142
 ],
 "880":[
 "_levels",
@@ -202889,7 +202940,7 @@ null
 "bool",
 "",
 [],
-122
+126
 ],
 "890":[
 "column",
@@ -203132,7 +203183,7 @@ null
 "tuple[dict, dict]",
 "``(content, source)`` of a definition; ``source`` records its collection, name, path, SHA-256 and whether it is built in.",
 [],
-162
+169
 ],
 "900":[
 "PressureColumns",
@@ -203295,7 +203346,7 @@ null
 "tuple[dict, bytes]",
 "``(content, raw bytes)`` of a TOML or JSON file.",
 [],
-153
+160
 ],
 "910":[
 "value",
@@ -208078,7 +208129,7 @@ null
 "static":[
 [
 "call",
-75
+74
 ]
 ],
 "t":1988,
@@ -208152,7 +208203,7 @@ null
 "static":[
 [
 "call",
-76
+75
 ]
 ],
 "t":1999,
@@ -208180,7 +208231,7 @@ null
 "static":[
 [
 "call",
-96
+95
 ]
 ],
 "t":40,
@@ -208254,7 +208305,7 @@ null
 "static":[
 [
 "call",
-97
+96
 ]
 ],
 "t":40,
@@ -208328,7 +208379,7 @@ null
 "static":[
 [
 "call",
-98
+97
 ]
 ],
 "t":13,
@@ -208356,7 +208407,7 @@ null
 "static":[
 [
 "call",
-99
+98
 ]
 ],
 "t":19,
@@ -208384,7 +208435,7 @@ null
 "static":[
 [
 "call",
-101
+100
 ]
 ],
 "t":36,
@@ -208412,7 +208463,7 @@ null
 "static":[
 [
 "call",
-102
+101
 ]
 ],
 "t":67,
@@ -208440,7 +208491,7 @@ null
 "static":[
 [
 "call",
-103
+102
 ]
 ],
 "t":68,
@@ -208468,7 +208519,7 @@ null
 "static":[
 [
 "call",
-104
+103
 ]
 ],
 "t":69,
@@ -208496,7 +208547,7 @@ null
 "static":[
 [
 "call",
-105
+104
 ]
 ],
 "t":77,
@@ -208547,7 +208598,7 @@ null
 "static":[
 [
 "call",
-108
+107
 ]
 ],
 "t":70,
@@ -208575,7 +208626,7 @@ null
 "static":[
 [
 "call",
-115
+114
 ]
 ],
 "t":78,
@@ -208902,7 +208953,7 @@ null
 "static":[
 [
 "self",
-682
+681
 ]
 ],
 "t":762,
@@ -208930,7 +208981,7 @@ null
 "static":[
 [
 "call",
-685
+684
 ]
 ],
 "t":777,
@@ -208958,7 +209009,7 @@ null
 "static":[
 [
 "self",
-687
+686
 ]
 ],
 "t":761,
@@ -209009,7 +209060,7 @@ null
 "static":[
 [
 "call",
-693
+692
 ]
 ],
 "t":2452,
@@ -209160,7 +209211,7 @@ null
 "static":[
 [
 "call",
-703
+702
 ]
 ],
 "t":778,
@@ -209188,7 +209239,7 @@ null
 "static":[
 [
 "call",
-704
+703
 ]
 ],
 "t":783,
@@ -209239,7 +209290,7 @@ null
 "static":[
 [
 "call",
-708
+707
 ]
 ],
 "t":773,
@@ -209267,7 +209318,7 @@ null
 "static":[
 [
 "call",
-709
+708
 ]
 ],
 "t":774,
@@ -209295,7 +209346,7 @@ null
 "static":[
 [
 "call",
-711
+710
 ]
 ],
 "t":776,
@@ -209415,7 +209466,7 @@ null
 "static":[
 [
 "self",
-732
+731
 ]
 ],
 "t":793,
@@ -209443,7 +209494,7 @@ null
 "static":[
 [
 "self",
-733
+732
 ]
 ],
 "t":794,
@@ -209471,7 +209522,7 @@ null
 "static":[
 [
 "self",
-734
+733
 ]
 ],
 "t":795,
@@ -209499,7 +209550,7 @@ null
 "static":[
 [
 "call",
-736
+735
 ]
 ],
 "t":808,
@@ -209527,7 +209578,7 @@ null
 "static":[
 [
 "call",
-737
+736
 ]
 ],
 "t":950,
@@ -209578,7 +209629,7 @@ null
 "static":[
 [
 "call",
-738
+737
 ]
 ],
 "t":802,
@@ -209606,7 +209657,7 @@ null
 "static":[
 [
 "call",
-739
+738
 ]
 ],
 "t":801,
@@ -209657,7 +209708,7 @@ null
 "static":[
 [
 "call",
-742
+741
 ]
 ],
 "t":806,
@@ -209685,7 +209736,7 @@ null
 "static":[
 [
 "call",
-743
+742
 ]
 ],
 "t":811,
@@ -209713,7 +209764,7 @@ null
 "static":[
 [
 "call",
-744
+743
 ]
 ],
 "t":800,
@@ -209741,7 +209792,7 @@ null
 "static":[
 [
 "call",
-746
+745
 ]
 ],
 "t":804,
@@ -209773,7 +209824,7 @@ null
 "static":[
 [
 "call",
-747
+746
 ]
 ],
 "t":805,
@@ -209801,7 +209852,7 @@ null
 "static":[
 [
 "call",
-748
+747
 ]
 ],
 "t":807,
@@ -209829,7 +209880,7 @@ null
 "static":[
 [
 "call",
-750
+749
 ]
 ],
 "t":808,
@@ -209865,7 +209916,7 @@ null
 "static":[
 [
 "call",
-751
+750
 ]
 ],
 "t":802,
@@ -209893,7 +209944,7 @@ null
 "static":[
 [
 "call",
-752
+751
 ]
 ],
 "t":808,
@@ -210044,7 +210095,7 @@ null
 "static":[
 [
 "call",
-859
+858
 ]
 ],
 "t":946,
@@ -210095,7 +210146,7 @@ null
 "static":[
 [
 "call",
-860
+859
 ]
 ],
 "t":822,
@@ -211252,7 +211303,7 @@ null
 "static":[
 [
 "call",
-2276
+2275
 ]
 ],
 "t":782,
@@ -211326,7 +211377,7 @@ null
 "static":[
 [
 "call",
-2277
+2276
 ]
 ],
 "t":808,
@@ -211354,7 +211405,7 @@ null
 "static":[
 [
 "call",
-2278
+2277
 ]
 ],
 "t":809,
@@ -211382,7 +211433,7 @@ null
 "static":[
 [
 "call",
-2280
+2279
 ]
 ],
 "t":812,
@@ -211410,7 +211461,7 @@ null
 "static":[
 [
 "call",
-2281
+2280
 ]
 ],
 "t":813,
@@ -211741,7 +211792,7 @@ null
 "static":[
 [
 "call",
-2461
+2460
 ]
 ],
 "t":2453,
@@ -211781,7 +211832,7 @@ null
 "static":[
 [
 "call",
-2463
+2462
 ]
 ],
 "t":2502,
@@ -211809,7 +211860,7 @@ null
 "static":[
 [
 "self",
-2464
+2463
 ]
 ],
 "t":1987,
@@ -211860,7 +211911,7 @@ null
 "static":[
 [
 "call",
-2465
+2464
 ]
 ],
 "t":2502,
@@ -211888,7 +211939,7 @@ null
 "static":[
 [
 "call",
-2468
+2467
 ]
 ],
 "t":2504,
@@ -211916,7 +211967,7 @@ null
 "static":[
 [
 "self",
-2470
+2469
 ]
 ],
 "t":1990,
@@ -211944,7 +211995,7 @@ null
 "static":[
 [
 "self",
-2472
+2471
 ]
 ],
 "t":1990,
@@ -212041,7 +212092,7 @@ null
 "static":[
 [
 "call",
-2475
+2474
 ]
 ],
 "t":782,
@@ -212092,7 +212143,7 @@ null
 "static":[
 [
 "call",
-2476
+2475
 ]
 ],
 "t":813,
@@ -212143,7 +212194,7 @@ null
 "static":[
 [
 "call",
-2477
+2476
 ]
 ],
 "t":1997,
@@ -212194,7 +212245,7 @@ null
 "static":[
 [
 "call",
-2478
+2477
 ]
 ],
 "t":2002,
@@ -212268,7 +212319,7 @@ null
 "static":[
 [
 "call",
-2479
+2478
 ]
 ],
 "t":2114,
@@ -212319,7 +212370,7 @@ null
 "static":[
 [
 "call",
-2480
+2479
 ]
 ],
 "t":2516,
@@ -212347,7 +212398,7 @@ null
 "static":[
 [
 "call",
-2481
+2480
 ]
 ],
 "t":1901,
@@ -212375,7 +212426,7 @@ null
 "static":[
 [
 "call",
-2482
+2481
 ]
 ],
 "t":1900,
@@ -212403,7 +212454,7 @@ null
 "static":[
 [
 "call",
-2485
+2484
 ]
 ],
 "t":1997,
@@ -212431,7 +212482,7 @@ null
 "static":[
 [
 "call",
-2484
+2483
 ]
 ],
 "t":1996,
@@ -212459,7 +212510,7 @@ null
 "static":[
 [
 "call",
-2486
+2485
 ]
 ],
 "t":1998,
@@ -212648,7 +212699,7 @@ null
 "static":[
 [
 "instantiate+constructor",
-2487
+2486
 ]
 ],
 "t":943,
@@ -212768,7 +212819,7 @@ null
 "static":[
 [
 "instantiate+constructor",
-2492
+2491
 ]
 ],
 "t":2495,
@@ -212796,7 +212847,7 @@ null
 "static":[
 [
 "call",
-2493
+2492
 ]
 ],
 "t":2503,
@@ -212824,7 +212875,7 @@ null
 "static":[
 [
 "call",
-2494
+2493
 ]
 ],
 "t":2505,
@@ -212852,7 +212903,7 @@ null
 "static":[
 [
 "call",
-2496
+2495
 ]
 ],
 "t":2510,
@@ -212949,7 +213000,7 @@ null
 "static":[
 [
 "call",
-2495
+2494
 ]
 ],
 "t":2508,
@@ -213115,7 +213166,7 @@ null
 "static":[
 [
 "self",
-2497
+2496
 ]
 ],
 "t":2007,
@@ -213258,7 +213309,7 @@ null
 "static":[
 [
 "call",
-2499
+2498
 ]
 ],
 "t":2013,
@@ -213286,7 +213337,7 @@ null
 "static":[
 [
 "self",
-2500
+2499
 ]
 ],
 "t":2019,
@@ -213314,7 +213365,7 @@ null
 "static":[
 [
 "self",
-2501
+2500
 ]
 ],
 "t":2022,
@@ -213492,7 +213543,7 @@ null
 "static":[
 [
 "self",
-2502
+2501
 ]
 ],
 "t":2017,
@@ -213528,7 +213579,7 @@ null
 "static":[
 [
 "self",
-2503
+2502
 ]
 ],
 "t":2018,
@@ -213694,7 +213745,7 @@ null
 "static":[
 [
 "call",
-2547
+2546
 ]
 ],
 "t":2305,
@@ -213768,7 +213819,7 @@ null
 "static":[
 [
 "call",
-2549
+2548
 ]
 ],
 "t":2453,
@@ -214126,7 +214177,7 @@ null
 "static":[
 [
 "call",
-2562
+2561
 ]
 ],
 "t":2117,
@@ -214154,7 +214205,7 @@ null
 "static":[
 [
 "self",
-2563
+2562
 ]
 ],
 "t":2155,
@@ -214393,7 +214444,7 @@ null
 "static":[
 [
 "instantiate+constructor",
-2583
+2582
 ]
 ],
 "t":2016,
@@ -214421,7 +214472,7 @@ null
 "static":[
 [
 "instantiate+constructor",
-2586
+2585
 ]
 ],
 "t":2154,
@@ -214472,7 +214523,7 @@ null
 "static":[
 [
 "self",
-2587
+2586
 ]
 ],
 "t":2171,
@@ -214500,7 +214551,7 @@ null
 "static":[
 [
 "self",
-2588
+2587
 ]
 ],
 "t":2172,
@@ -214551,7 +214602,7 @@ null
 "static":[
 [
 "instantiate+constructor",
-2589
+2588
 ]
 ],
 "t":2266,
@@ -214648,7 +214699,7 @@ null
 "static":[
 [
 "call",
-2594
+2593
 ]
 ],
 "t":2370,
@@ -214676,7 +214727,7 @@ null
 "static":[
 [
 "instantiate+constructor",
-2595
+2594
 ]
 ],
 "t":2416,
@@ -215003,7 +215054,7 @@ null
 "static":[
 [
 "super",
-2682
+2681
 ]
 ],
 "t":2278,
@@ -215031,7 +215082,7 @@ null
 "static":[
 [
 "instantiate+constructor",
-2683
+2682
 ]
 ],
 "t":2016,
@@ -215059,7 +215110,7 @@ null
 "static":[
 [
 "self",
-2685
+2684
 ]
 ],
 "t":2280,
@@ -215114,7 +215165,7 @@ null
 "static":[
 [
 "instantiate+constructor",
-2686
+2685
 ]
 ],
 "t":2416,
@@ -215146,7 +215197,7 @@ null
 "static":[
 [
 "self",
-2697
+2696
 ]
 ],
 "t":2282,
@@ -215174,7 +215225,7 @@ null
 "static":[
 [
 "override",
-2698
+2697
 ]
 ],
 "t":2267,
@@ -215202,7 +215253,7 @@ null
 "static":[
 [
 "override",
-2699
+2698
 ]
 ],
 "t":2268,
@@ -215644,7 +215695,7 @@ null
 "static":[
 [
 "call",
-2793
+2792
 ]
 ],
 "t":2396,
@@ -215718,7 +215769,7 @@ null
 "static":[
 [
 "call",
-2795
+2794
 ]
 ],
 "t":2397,
@@ -215884,7 +215935,7 @@ null
 "static":[
 [
 "instantiate+constructor",
-2805
+2804
 ]
 ],
 "t":2400,
@@ -215912,7 +215963,7 @@ null
 "static":[
 [
 "call",
-2809
+2808
 ]
 ],
 "t":2423,
@@ -215986,7 +216037,7 @@ null
 "static":[
 [
 "call",
-2835
+2834
 ]
 ],
 "t":2452,
@@ -216060,7 +216111,7 @@ null
 "static":[
 [
 "call",
-2864
+2863
 ]
 ],
 "t":2497,
@@ -216111,7 +216162,7 @@ null
 "static":[
 [
 "call",
-2866
+2865
 ]
 ],
 "t":2498,
@@ -216139,7 +216190,7 @@ null
 "static":[
 [
 "call",
-2867
+2866
 ]
 ],
 "t":2501,
@@ -216167,7 +216218,7 @@ null
 "static":[
 [
 "call",
-2868
+2867
 ]
 ],
 "t":2501,
@@ -216199,7 +216250,7 @@ null
 "static":[
 [
 "call",
-2869
+2868
 ]
 ],
 "t":2500,
@@ -216296,7 +216347,7 @@ null
 "static":[
 [
 "call",
-2870
+2869
 ]
 ],
 "t":2503,
@@ -216413,7 +216464,7 @@ null
 "static":[
 [
 "call",
-2885
+2884
 ]
 ],
 "t":2008,
@@ -216441,7 +216492,7 @@ null
 "static":[
 [
 "call",
-2886
+2885
 ]
 ],
 "t":2173,
@@ -216469,7 +216520,7 @@ null
 "static":[
 [
 "instantiate+constructor",
-2893
+2892
 ]
 ],
 "t":2727,
@@ -216658,7 +216709,7 @@ null
 "static":[
 [
 "call",
-3073
+3072
 ]
 ],
 "t":2117,
@@ -216709,7 +216760,7 @@ null
 "static":[
 [
 "call",
-3074
+3073
 ]
 ],
 "t":2377,
@@ -216783,7 +216834,7 @@ null
 "static":[
 [
 "call",
-3075
+3074
 ]
 ],
 "t":2452,
@@ -216884,7 +216935,7 @@ null
 "static":[
 [
 "call",
-3076
+3075
 ]
 ],
 "t":2116,
@@ -216916,7 +216967,7 @@ null
 "static":[
 [
 "self",
-3077
+3076
 ]
 ],
 "t":2728,
@@ -216967,7 +217018,7 @@ null
 "static":[
 [
 "self",
-3078
+3077
 ]
 ],
 "t":2738,
@@ -216995,7 +217046,7 @@ null
 "static":[
 [
 "self",
-3079
+3078
 ]
 ],
 "t":2740,
@@ -217027,7 +217078,7 @@ null
 "static":[
 [
 "self",
-3080
+3079
 ]
 ],
 "t":2729,
@@ -217129,7 +217180,7 @@ null
 "static":[
 [
 "self",
-3082
+3081
 ]
 ],
 "t":2728,
@@ -217161,7 +217212,7 @@ null
 "static":[
 [
 "self",
-3083
+3082
 ]
 ],
 "t":2729,
@@ -217201,7 +217252,7 @@ null
 "static":[
 [
 "self",
-3084
+3083
 ]
 ],
 "t":2730,
@@ -217229,7 +217280,7 @@ null
 "static":[
 [
 "self",
-3085
+3084
 ]
 ],
 "t":2731,
@@ -217280,7 +217331,7 @@ null
 "static":[
 [
 "self",
-3089
+3088
 ]
 ],
 "t":2738,
@@ -217308,7 +217359,7 @@ null
 "static":[
 [
 "self",
-3090
+3089
 ]
 ],
 "t":2731,
@@ -217336,7 +217387,7 @@ null
 "static":[
 [
 "self",
-3091
+3090
 ]
 ],
 "t":2733,
@@ -225926,7 +225977,7 @@ null
 "static":[
 [
 "self",
-538
+537
 ]
 ],
 "t":636,
@@ -225954,7 +226005,7 @@ null
 "static":[
 [
 "call",
-539
+538
 ]
 ],
 "t":656,
@@ -225982,7 +226033,7 @@ null
 "static":[
 [
 "call",
-540
+539
 ]
 ],
 "t":658,
@@ -226010,7 +226061,7 @@ null
 "static":[
 [
 "call",
-541
+540
 ]
 ],
 "t":662,
@@ -226038,7 +226089,7 @@ null
 "static":[
 [
 "call",
-543
+542
 ]
 ],
 "t":765,
@@ -226066,7 +226117,7 @@ null
 "static":[
 [
 "call",
-544
+543
 ]
 ],
 "t":780,
@@ -226094,7 +226145,7 @@ null
 "static":[
 [
 "call",
-548
+547
 ]
 ],
 "t":656,
@@ -226122,7 +226173,7 @@ null
 "static":[
 [
 "call",
-549
+548
 ]
 ],
 "t":659,
@@ -226242,7 +226293,7 @@ null
 "static":[
 [
 "instantiate+constructor",
-565
+564
 ]
 ],
 "t":2568,
@@ -226270,7 +226321,7 @@ null
 "static":[
 [
 "call",
-575
+574
 ]
 ],
 "t":657,
@@ -226298,7 +226349,7 @@ null
 "static":[
 [
 "call",
-591
+590
 ]
 ],
 "t":686,
@@ -226326,7 +226377,7 @@ null
 "static":[
 [
 "call",
-592
+591
 ]
 ],
 "t":687,
@@ -226356,7 +226407,7 @@ null
 "static":[
 [
 "self",
-593
+592
 ]
 ],
 "t":704,
@@ -226386,7 +226437,7 @@ null
 "static":[
 [
 "call",
-595
+594
 ]
 ],
 "t":706,
@@ -226420,7 +226471,7 @@ null
 "static":[
 [
 "call",
-596
+595
 ]
 ],
 "t":708,
@@ -226476,7 +226527,7 @@ null
 "static":[
 [
 "self",
-598
+597
 ]
 ],
 "t":694,
@@ -226507,7 +226558,7 @@ null
 "static":[
 [
 "call",
-599
+598
 ]
 ],
 "t":706,
@@ -226542,7 +226593,7 @@ null
 "static":[
 [
 "call",
-600
+599
 ]
 ],
 "t":715,
@@ -226677,7 +226728,7 @@ null
 "static":[
 [
 "call",
-602
+601
 ]
 ],
 "t":715,
@@ -226810,7 +226861,7 @@ null
 "static":[
 [
 "call",
-603
+602
 ]
 ],
 "t":717,
@@ -226841,7 +226892,7 @@ null
 "static":[
 [
 "self",
-604
+603
 ]
 ],
 "t":697,
@@ -226872,7 +226923,7 @@ null
 "static":[
 [
 "call",
-605
+604
 ]
 ],
 "t":783,
@@ -226953,7 +227004,7 @@ null
 "static":[
 [
 "call",
-607
+606
 ]
 ],
 "t":715,
@@ -227206,7 +227257,7 @@ null
 "static":[
 [
 "instantiate+constructor",
-611
+610
 ]
 ],
 "t":2142,
@@ -227310,7 +227361,7 @@ null
 "static":[
 [
 "call",
-617
+616
 ]
 ],
 "t":715,
@@ -227341,7 +227392,7 @@ null
 "static":[
 [
 "call",
-620
+619
 ]
 ],
 "t":706,
@@ -227446,7 +227497,7 @@ null
 "static":[
 [
 "call",
-623
+622
 ]
 ],
 "t":706,
@@ -227479,7 +227530,7 @@ null
 "static":[
 [
 "call",
-624
+623
 ]
 ],
 "t":707,
@@ -227512,7 +227563,7 @@ null
 "static":[
 [
 "call",
-625
+624
 ]
 ],
 "t":710,
@@ -227553,7 +227604,7 @@ null
 "static":[
 [
 "call",
-626
+625
 ]
 ],
 "t":712,
@@ -227582,7 +227633,7 @@ null
 "static":[
 [
 "call",
-627
+626
 ]
 ],
 "t":765,
@@ -227659,7 +227710,7 @@ null
 "static":[
 [
 "call",
-628
+627
 ]
 ],
 "t":2223,
@@ -227688,7 +227739,7 @@ null
 "static":[
 [
 "call",
-629
+628
 ]
 ],
 "t":2230,
@@ -227717,7 +227768,7 @@ null
 "static":[
 [
 "call",
-630
+629
 ]
 ],
 "t":2241,
@@ -227746,7 +227797,7 @@ null
 "static":[
 [
 "call",
-631
+630
 ]
 ],
 "t":2251,
@@ -227799,7 +227850,7 @@ null
 "static":[
 [
 "call",
-633
+632
 ]
 ],
 "t":709,
@@ -227828,7 +227879,7 @@ null
 "static":[
 [
 "call",
-634
+633
 ]
 ],
 "t":713,
@@ -227861,7 +227912,7 @@ null
 "static":[
 [
 "call",
-635
+634
 ]
 ],
 "t":714,
@@ -227893,7 +227944,7 @@ null
 "static":[
 [
 "self",
-682
+681
 ]
 ],
 "t":762,
@@ -227925,7 +227976,7 @@ null
 "static":[
 [
 "call",
-685
+684
 ]
 ],
 "t":777,
@@ -227957,7 +228008,7 @@ null
 "static":[
 [
 "self",
-687
+686
 ]
 ],
 "t":761,
@@ -228064,7 +228115,7 @@ null
 "static":[
 [
 "call",
-692
+691
 ]
 ],
 "t":2452,
@@ -228094,7 +228145,7 @@ null
 "static":[
 [
 "call",
-691
+690
 ]
 ],
 "t":2122,
@@ -228124,7 +228175,7 @@ null
 "static":[
 [
 "call",
-693
+692
 ]
 ],
 "t":2452,
@@ -228286,7 +228337,7 @@ null
 "static":[
 [
 "call",
-703
+702
 ]
 ],
 "t":778,
@@ -228314,7 +228365,7 @@ null
 "static":[
 [
 "call",
-704
+703
 ]
 ],
 "t":783,
@@ -228371,7 +228422,7 @@ null
 "static":[
 [
 "call",
-708
+707
 ]
 ],
 "t":773,
@@ -228402,7 +228453,7 @@ null
 "static":[
 [
 "call",
-709
+708
 ]
 ],
 "t":774,
@@ -228433,7 +228484,7 @@ null
 "static":[
 [
 "call",
-711
+710
 ]
 ],
 "t":776,
@@ -228461,7 +228512,7 @@ null
 "static":[
 [
 "self",
-732
+731
 ]
 ],
 "t":793,
@@ -228489,7 +228540,7 @@ null
 "static":[
 [
 "self",
-733
+732
 ]
 ],
 "t":794,
@@ -228517,7 +228568,7 @@ null
 "static":[
 [
 "self",
-734
+733
 ]
 ],
 "t":795,
@@ -228545,7 +228596,7 @@ null
 "static":[
 [
 "call",
-736
+735
 ]
 ],
 "t":808,
@@ -228573,7 +228624,7 @@ null
 "static":[
 [
 "call",
-737
+736
 ]
 ],
 "t":950,
@@ -228624,7 +228675,7 @@ null
 "static":[
 [
 "call",
-738
+737
 ]
 ],
 "t":802,
@@ -228652,7 +228703,7 @@ null
 "static":[
 [
 "call",
-739
+738
 ]
 ],
 "t":801,
@@ -228703,7 +228754,7 @@ null
 "static":[
 [
 "call",
-741
+740
 ]
 ],
 "t":805,
@@ -228731,7 +228782,7 @@ null
 "static":[
 [
 "call",
-742
+741
 ]
 ],
 "t":806,
@@ -228759,7 +228810,7 @@ null
 "static":[
 [
 "call",
-743
+742
 ]
 ],
 "t":811,
@@ -228787,7 +228838,7 @@ null
 "static":[
 [
 "call",
-744
+743
 ]
 ],
 "t":800,
@@ -228815,7 +228866,7 @@ null
 "static":[
 [
 "call",
-746
+745
 ]
 ],
 "t":804,
@@ -228847,7 +228898,7 @@ null
 "static":[
 [
 "call",
-747
+746
 ]
 ],
 "t":805,
@@ -228875,7 +228926,7 @@ null
 "static":[
 [
 "call",
-748
+747
 ]
 ],
 "t":807,
@@ -228903,7 +228954,7 @@ null
 "static":[
 [
 "call",
-750
+749
 ]
 ],
 "t":808,
@@ -228939,7 +228990,7 @@ null
 "static":[
 [
 "call",
-751
+750
 ]
 ],
 "t":802,
@@ -228967,7 +229018,7 @@ null
 "static":[
 [
 "call",
-752
+751
 ]
 ],
 "t":808,
@@ -229049,7 +229100,7 @@ null
 "static":[
 [
 "call",
-859
+858
 ]
 ],
 "t":946,
@@ -229100,7 +229151,7 @@ null
 "static":[
 [
 "call",
-860
+859
 ]
 ],
 "t":822,
@@ -229174,7 +229225,7 @@ null
 "static":[
 [
 "call",
-1803
+1802
 ]
 ],
 "t":1591,
@@ -229225,7 +229276,7 @@ null
 "static":[
 [
 "call",
-1804
+1803
 ]
 ],
 "t":2500,
@@ -229253,7 +229304,7 @@ null
 "static":[
 [
 "call",
-1805
+1804
 ]
 ],
 "t":2502,
@@ -229281,7 +229332,7 @@ null
 "static":[
 [
 "call",
-1806
+1805
 ]
 ],
 "t":2504,
@@ -229309,7 +229360,7 @@ null
 "static":[
 [
 "call",
-1810
+1809
 ]
 ],
 "t":2504,
@@ -229360,7 +229411,7 @@ null
 "static":[
 [
 "self",
-1812
+1811
 ]
 ],
 "t":1617,
@@ -229434,7 +229485,7 @@ null
 "static":[
 [
 "call",
-1814
+1813
 ]
 ],
 "t":1624,
@@ -229462,7 +229513,7 @@ null
 "static":[
 [
 "call",
-1815
+1814
 ]
 ],
 "t":1626,
@@ -229490,7 +229541,7 @@ null
 "static":[
 [
 "call",
-1816
+1815
 ]
 ],
 "t":782,
@@ -229541,7 +229592,7 @@ null
 "static":[
 [
 "call",
-1817
+1816
 ]
 ],
 "t":813,
@@ -229638,7 +229689,7 @@ null
 "static":[
 [
 "call",
-1819
+1818
 ]
 ],
 "t":1625,
@@ -229666,7 +229717,7 @@ null
 "static":[
 [
 "call",
-1820
+1819
 ]
 ],
 "t":2002,
@@ -229740,7 +229791,7 @@ null
 "static":[
 [
 "call",
-1823
+1822
 ]
 ],
 "t":2516,
@@ -229860,7 +229911,7 @@ null
 "static":[
 [
 "call",
-1824
+1823
 ]
 ],
 "t":716,
@@ -229957,7 +230008,7 @@ null
 "static":[
 [
 "call",
-1827
+1826
 ]
 ],
 "t":1625,
@@ -229985,7 +230036,7 @@ null
 "static":[
 [
 "call",
-1829
+1828
 ]
 ],
 "t":1900,
@@ -230013,7 +230064,7 @@ null
 "static":[
 [
 "call",
-1828
+1827
 ]
 ],
 "t":1627,
@@ -230041,7 +230092,7 @@ null
 "static":[
 [
 "call",
-1826
+1825
 ]
 ],
 "t":1623,
@@ -230069,7 +230120,7 @@ null
 "static":[
 [
 "call",
-1831
+1830
 ]
 ],
 "t":1614,
@@ -230097,7 +230148,7 @@ null
 "static":[
 [
 "call",
-1832
+1831
 ]
 ],
 "t":1628,
@@ -230171,7 +230222,7 @@ null
 "static":[
 [
 "call",
-1852
+1851
 ]
 ],
 "t":1694,
@@ -230199,7 +230250,7 @@ null
 "static":[
 [
 "call",
-1853
+1852
 ]
 ],
 "t":1695,
@@ -230227,7 +230278,7 @@ null
 "static":[
 [
 "call",
-1856
+1855
 ]
 ],
 "t":2252,
@@ -230278,7 +230329,7 @@ null
 "static":[
 [
 "call",
-1857
+1856
 ]
 ],
 "t":2378,
@@ -230375,7 +230426,7 @@ null
 "static":[
 [
 "call",
-1861
+1860
 ]
 ],
 "t":2452,
@@ -230403,7 +230454,7 @@ null
 "static":[
 [
 "call",
-1863
+1862
 ]
 ],
 "t":1677,
@@ -230431,7 +230482,7 @@ null
 "static":[
 [
 "call",
-1869
+1868
 ]
 ],
 "t":1694,
@@ -230482,7 +230533,7 @@ null
 "static":[
 [
 "call",
-1870
+1869
 ]
 ],
 "t":1679,
@@ -230652,7 +230703,7 @@ null
 "static":[
 [
 "call",
-1876
+1875
 ]
 ],
 "t":2452,
@@ -230726,7 +230777,7 @@ null
 "static":[
 [
 "call",
-1879
+1878
 ]
 ],
 "t":2117,
@@ -230877,7 +230928,7 @@ null
 "static":[
 [
 "call",
-1883
+1882
 ]
 ],
 "t":1670,
@@ -230905,7 +230956,7 @@ null
 "static":[
 [
 "call",
-1884
+1883
 ]
 ],
 "t":1671,
@@ -230933,7 +230984,7 @@ null
 "static":[
 [
 "call",
-1885
+1884
 ]
 ],
 "t":1676,
@@ -230961,7 +231012,7 @@ null
 "static":[
 [
 "call",
-1886
+1885
 ]
 ],
 "t":1677,
@@ -231020,7 +231071,7 @@ null
 "static":[
 [
 "call",
-1889
+1888
 ]
 ],
 "t":1674,
@@ -231140,7 +231191,7 @@ null
 "static":[
 [
 "instantiate+constructor",
-1909
+1908
 ]
 ],
 "t":1666,
@@ -231222,7 +231273,7 @@ null
 "static":[
 [
 "call",
-1910
+1909
 ]
 ],
 "t":1669,
@@ -231258,7 +231309,7 @@ null
 "static":[
 [
 "call",
-1911
+1910
 ]
 ],
 "t":1672,
@@ -231286,7 +231337,7 @@ null
 "static":[
 [
 "call",
-1912
+1911
 ]
 ],
 "t":1673,
@@ -231314,7 +231365,7 @@ null
 "static":[
 [
 "call",
-1913
+1912
 ]
 ],
 "t":1675,
@@ -231342,7 +231393,7 @@ null
 "static":[
 [
 "call",
-1914
+1913
 ]
 ],
 "t":1678,
@@ -231370,7 +231421,7 @@ null
 "static":[
 [
 "call",
-1916
+1915
 ]
 ],
 "t":1695,
@@ -231471,7 +231522,7 @@ null
 "static":[
 [
 "instantiate+constructor",
-1920
+1919
 ]
 ],
 "t":2373,
@@ -231545,7 +231596,7 @@ null
 "static":[
 [
 "instantiate+constructor",
-1921
+1920
 ]
 ],
 "t":2727,
@@ -231715,7 +231766,7 @@ null
 "static":[
 [
 "call",
-1946
+1945
 ]
 ],
 "t":1693,
@@ -231744,7 +231795,7 @@ null
 "static":[
 [
 "call",
-1947
+1946
 ]
 ],
 "t":2515,
@@ -231772,7 +231823,7 @@ null
 "static":[
 [
 "call",
-2276
+2275
 ]
 ],
 "t":782,
@@ -231823,7 +231874,7 @@ null
 "static":[
 [
 "call",
-2277
+2276
 ]
 ],
 "t":808,
@@ -231851,7 +231902,7 @@ null
 "static":[
 [
 "call",
-2278
+2277
 ]
 ],
 "t":809,
@@ -231879,7 +231930,7 @@ null
 "static":[
 [
 "call",
-2280
+2279
 ]
 ],
 "t":812,
@@ -231907,7 +231958,7 @@ null
 "static":[
 [
 "call",
-2281
+2280
 ]
 ],
 "t":813,
@@ -232027,7 +232078,7 @@ null
 "static":[
 [
 "call",
-2481
+2480
 ]
 ],
 "t":1901,
@@ -232055,7 +232106,7 @@ null
 "static":[
 [
 "instantiate+constructor",
-2487
+2486
 ]
 ],
 "t":943,
@@ -232175,7 +232226,7 @@ null
 "static":[
 [
 "instantiate+constructor",
-2492
+2491
 ]
 ],
 "t":2495,
@@ -232203,7 +232254,7 @@ null
 "static":[
 [
 "call",
-2493
+2492
 ]
 ],
 "t":2503,
@@ -232231,7 +232282,7 @@ null
 "static":[
 [
 "call",
-2494
+2493
 ]
 ],
 "t":2505,
@@ -232259,7 +232310,7 @@ null
 "static":[
 [
 "call",
-2496
+2495
 ]
 ],
 "t":2510,
@@ -232356,7 +232407,7 @@ null
 "static":[
 [
 "call",
-2495
+2494
 ]
 ],
 "t":2508,
@@ -232458,7 +232509,7 @@ null
 "static":[
 [
 "self",
-2497
+2496
 ]
 ],
 "t":2007,
@@ -232594,7 +232645,7 @@ null
 "static":[
 [
 "instantiate+constructor",
-2512
+2511
 ]
 ],
 "t":2400,
@@ -232724,7 +232775,7 @@ null
 "static":[
 [
 "call",
-2552
+2551
 ]
 ],
 "t":2148,
@@ -232854,7 +232905,7 @@ null
 "static":[
 [
 "call",
-2560
+2559
 ]
 ],
 "t":2148,
@@ -232936,7 +232987,7 @@ null
 "static":[
 [
 "call",
-2562
+2561
 ]
 ],
 "t":2117,
@@ -232966,7 +233017,7 @@ null
 "static":[
 [
 "self",
-2563
+2562
 ]
 ],
 "t":2155,
@@ -233050,7 +233101,7 @@ null
 "static":[
 [
 "instantiate+constructor",
-2584
+2583
 ]
 ],
 "t":2060,
@@ -233080,7 +233131,7 @@ null
 "static":[
 [
 "instantiate+constructor",
-2585
+2584
 ]
 ],
 "t":2071,
@@ -233135,7 +233186,7 @@ null
 "static":[
 [
 "instantiate+constructor",
-2586
+2585
 ]
 ],
 "t":2154,
@@ -233190,7 +233241,7 @@ null
 "static":[
 [
 "self",
-2587
+2586
 ]
 ],
 "t":2171,
@@ -233220,7 +233271,7 @@ null
 "static":[
 [
 "self",
-2588
+2587
 ]
 ],
 "t":2172,
@@ -233250,7 +233301,7 @@ null
 "static":[
 [
 "instantiate+constructor",
-2590
+2589
 ]
 ],
 "t":2270,
@@ -233355,7 +233406,7 @@ null
 "static":[
 [
 "call",
-2594
+2593
 ]
 ],
 "t":2370,
@@ -233397,7 +233448,7 @@ null
 "static":[
 [
 "call",
-2647
+2646
 ]
 ],
 "t":2261,
@@ -233450,7 +233501,7 @@ null
 "static":[
 [
 "call",
-2649
+2648
 ]
 ],
 "t":2258,
@@ -233503,7 +233554,7 @@ null
 "static":[
 [
 "self",
-2650
+2649
 ]
 ],
 "t":2226,
@@ -233537,7 +233588,7 @@ null
 "static":[
 [
 "call",
-2651
+2650
 ]
 ],
 "t":2263,
@@ -233590,7 +233641,7 @@ null
 "static":[
 [
 "call",
-2653
+2652
 ]
 ],
 "t":2258,
@@ -233619,7 +233670,7 @@ null
 "static":[
 [
 "call",
-2654
+2653
 ]
 ],
 "t":2259,
@@ -233659,7 +233710,7 @@ null
 "static":[
 [
 "call",
-2656
+2655
 ]
 ],
 "t":2263,
@@ -233692,7 +233743,7 @@ null
 "static":[
 [
 "self",
-2658
+2657
 ]
 ],
 "t":2246,
@@ -233720,7 +233771,7 @@ null
 "static":[
 [
 "self",
-2660
+2659
 ]
 ],
 "t":2237,
@@ -233803,7 +233854,7 @@ null
 "static":[
 [
 "call",
-2663
+2662
 ]
 ],
 "t":2258,
@@ -233834,7 +233885,7 @@ null
 "static":[
 [
 "call",
-2664
+2663
 ]
 ],
 "t":2259,
@@ -233885,7 +233936,7 @@ null
 "static":[
 [
 "call",
-2665
+2664
 ]
 ],
 "t":2260,
@@ -233918,7 +233969,7 @@ null
 "static":[
 [
 "self",
-2667
+2666
 ]
 ],
 "t":2237,
@@ -233951,7 +234002,7 @@ null
 "static":[
 [
 "call",
-2669
+2668
 ]
 ],
 "t":2010,
@@ -234004,7 +234055,7 @@ null
 "static":[
 [
 "call",
-2674
+2673
 ]
 ],
 "t":2258,
@@ -234161,7 +234212,7 @@ null
 "static":[
 [
 "call",
-2680
+2679
 ]
 ],
 "t":2262,
@@ -234191,7 +234242,7 @@ null
 "static":[
 [
 "super",
-2688
+2687
 ]
 ],
 "t":2278,
@@ -234221,7 +234272,7 @@ null
 "static":[
 [
 "instantiate+constructor",
-2689
+2688
 ]
 ],
 "t":2060,
@@ -234251,7 +234302,7 @@ null
 "static":[
 [
 "instantiate+constructor",
-2690
+2689
 ]
 ],
 "t":2071,
@@ -234279,7 +234330,7 @@ null
 "static":[
 [
 "self",
-2692
+2691
 ]
 ],
 "t":2280,
@@ -234340,7 +234391,7 @@ null
 "static":[
 [
 "self",
-2697
+2696
 ]
 ],
 "t":2282,
@@ -234370,7 +234421,7 @@ null
 "static":[
 [
 "override",
-2700
+2699
 ]
 ],
 "t":2271,
@@ -234400,7 +234451,7 @@ null
 "static":[
 [
 "override",
-2701
+2700
 ]
 ],
 "t":2272,
@@ -234428,7 +234479,7 @@ null
 "static":[
 [
 "call",
-2728
+2727
 ]
 ],
 "t":2324,
@@ -234456,7 +234507,7 @@ null
 "static":[
 [
 "call",
-2729
+2728
 ]
 ],
 "t":2332,
@@ -234489,7 +234540,7 @@ null
 "static":[
 [
 "call",
-2732
+2731
 ]
 ],
 "t":2361,
@@ -234563,7 +234614,7 @@ null
 "static":[
 [
 "call",
-2735
+2734
 ]
 ],
 "t":2348,
@@ -234614,7 +234665,7 @@ null
 "static":[
 [
 "call",
-2736
+2735
 ]
 ],
 "t":2356,
@@ -234642,7 +234693,7 @@ null
 "static":[
 [
 "call",
-2739
+2738
 ]
 ],
 "t":2331,
@@ -234670,7 +234721,7 @@ null
 "static":[
 [
 "self",
-2740
+2739
 ]
 ],
 "t":2339,
@@ -234698,7 +234749,7 @@ null
 "static":[
 [
 "self",
-2741
+2740
 ]
 ],
 "t":2337,
@@ -234823,7 +234874,7 @@ null
 "static":[
 [
 "call",
-2749
+2748
 ]
 ],
 "t":2361,
@@ -235065,7 +235116,7 @@ null
 "static":[
 [
 "call",
-2778
+2777
 ]
 ],
 "t":2365,
@@ -235116,7 +235167,7 @@ null
 "static":[
 [
 "call",
-2780
+2779
 ]
 ],
 "t":2388,
@@ -235144,7 +235195,7 @@ null
 "static":[
 [
 "call",
-2781
+2780
 ]
 ],
 "t":2389,
@@ -235172,7 +235223,7 @@ null
 "static":[
 [
 "call",
-2782
+2781
 ]
 ],
 "t":2391,
@@ -235201,7 +235252,7 @@ null
 "static":[
 [
 "call",
-2786
+2785
 ]
 ],
 "t":2389,
@@ -235277,7 +235328,7 @@ null
 "static":[
 [
 "call",
-2793
+2792
 ]
 ],
 "t":2396,
@@ -235307,7 +235358,7 @@ null
 "static":[
 [
 "call",
-2795
+2794
 ]
 ],
 "t":2397,
@@ -235335,7 +235386,7 @@ null
 "static":[
 [
 "call",
-2864
+2863
 ]
 ],
 "t":2497,
@@ -235386,7 +235437,7 @@ null
 "static":[
 [
 "call",
-2866
+2865
 ]
 ],
 "t":2498,
@@ -235414,7 +235465,7 @@ null
 "static":[
 [
 "call",
-2867
+2866
 ]
 ],
 "t":2501,
@@ -235442,7 +235493,7 @@ null
 "static":[
 [
 "call",
-2868
+2867
 ]
 ],
 "t":2501,
@@ -235474,7 +235525,7 @@ null
 "static":[
 [
 "call",
-2869
+2868
 ]
 ],
 "t":2500,
@@ -235571,7 +235622,7 @@ null
 "static":[
 [
 "call",
-2870
+2869
 ]
 ],
 "t":2503,
@@ -235689,7 +235740,7 @@ null
 "static":[
 [
 "call",
-2882
+2881
 ]
 ],
 "t":2173,
@@ -235718,7 +235769,7 @@ null
 "static":[
 [
 "call",
-2883
+2882
 ]
 ],
 "t":2241,
@@ -235770,7 +235821,7 @@ null
 "static":[
 [
 "call",
-2886
+2885
 ]
 ],
 "t":2173,
@@ -235798,7 +235849,7 @@ null
 "static":[
 [
 "call",
-2887
+2886
 ]
 ],
 "t":2241,
@@ -235849,7 +235900,7 @@ null
 "static":[
 [
 "instantiate+constructor",
-2888
+2887
 ]
 ],
 "t":2373,
@@ -235877,7 +235928,7 @@ null
 "static":[
 [
 "instantiate+constructor",
-2893
+2892
 ]
 ],
 "t":2727,
@@ -235953,7 +236004,7 @@ null
 "static":[
 [
 "call",
-3073
+3072
 ]
 ],
 "t":2117,
@@ -236102,7 +236153,7 @@ null
 "static":[
 [
 "call",
-3075
+3074
 ]
 ],
 "t":2452,
@@ -236203,7 +236254,7 @@ null
 "static":[
 [
 "call",
-3076
+3075
 ]
 ],
 "t":2116,
@@ -236235,7 +236286,7 @@ null
 "static":[
 [
 "self",
-3077
+3076
 ]
 ],
 "t":2728,
@@ -236286,7 +236337,7 @@ null
 "static":[
 [
 "self",
-3078
+3077
 ]
 ],
 "t":2738,
@@ -236314,7 +236365,7 @@ null
 "static":[
 [
 "self",
-3079
+3078
 ]
 ],
 "t":2740,
@@ -236346,7 +236397,7 @@ null
 "static":[
 [
 "self",
-3080
+3079
 ]
 ],
 "t":2729,
@@ -236448,7 +236499,7 @@ null
 "static":[
 [
 "self",
-3082
+3081
 ]
 ],
 "t":2728,
@@ -236480,7 +236531,7 @@ null
 "static":[
 [
 "self",
-3083
+3082
 ]
 ],
 "t":2729,
@@ -236520,7 +236571,7 @@ null
 "static":[
 [
 "self",
-3084
+3083
 ]
 ],
 "t":2730,
@@ -236548,7 +236599,7 @@ null
 "static":[
 [
 "self",
-3085
+3084
 ]
 ],
 "t":2731,
@@ -236601,7 +236652,7 @@ null
 "static":[
 [
 "self",
-3089
+3088
 ]
 ],
 "t":2738,
@@ -236629,7 +236680,7 @@ null
 "static":[
 [
 "self",
-3090
+3089
 ]
 ],
 "t":2731,
@@ -236657,7 +236708,7 @@ null
 "static":[
 [
 "self",
-3091
+3090
 ]
 ],
 "t":2733,
@@ -253935,7 +253986,7 @@ null
 "static":[
 [
 "call",
-201
+200
 ]
 ],
 "t":167,
@@ -254100,7 +254151,7 @@ null
 "static":[
 [
 "call",
-204
+203
 ]
 ],
 "t":476,
@@ -254131,7 +254182,7 @@ null
 "static":[
 [
 "call",
-206
+205
 ]
 ],
 "t":587,
@@ -254318,7 +254369,7 @@ null
 "static":[
 [
 "call",
-230
+229
 ]
 ],
 "t":198,
@@ -254349,7 +254400,7 @@ null
 "static":[
 [
 "call",
-231
+230
 ]
 ],
 "t":197,
@@ -254404,7 +254455,7 @@ null
 "static":[
 [
 "instantiate+constructor",
-256
+255
 ]
 ],
 "t":215,
@@ -254435,7 +254486,7 @@ null
 "static":[
 [
 "call",
-257
+256
 ]
 ],
 "t":239,
@@ -254624,7 +254675,7 @@ null
 "static":[
 [
 "call",
-359
+358
 ]
 ],
 "t":383,
@@ -254655,7 +254706,7 @@ null
 "static":[
 [
 "self",
-360
+359
 ]
 ],
 "t":372,
@@ -254684,7 +254735,7 @@ null
 "static":[
 [
 "instantiate+constructor",
-365
+364
 ]
 ],
 "t":361,
@@ -254713,7 +254764,7 @@ null
 "static":[
 [
 "instantiate+constructor",
-366
+365
 ]
 ],
 "t":371,
@@ -255086,7 +255137,7 @@ null
 "static":[
 [
 "call",
-431
+430
 ]
 ],
 "t":476,
@@ -255299,7 +255350,7 @@ null
 "static":[
 [
 "call",
-432
+431
 ]
 ],
 "t":475,
@@ -255330,7 +255381,7 @@ null
 "static":[
 [
 "call",
-440
+439
 ]
 ],
 "t":486,
@@ -255361,7 +255412,7 @@ null
 "static":[
 [
 "call",
-441
+440
 ]
 ],
 "t":486,
@@ -255392,7 +255443,7 @@ null
 "static":[
 [
 "call",
-442
+441
 ]
 ],
 "t":486,
@@ -255423,7 +255474,7 @@ null
 "static":[
 [
 "call",
-443
+442
 ]
 ],
 "t":486,
@@ -255454,7 +255505,7 @@ null
 "static":[
 [
 "call",
-444
+443
 ]
 ],
 "t":487,
@@ -255485,7 +255536,7 @@ null
 "static":[
 [
 "call",
-446
+445
 ]
 ],
 "t":489,
@@ -255516,7 +255567,7 @@ null
 "static":[
 [
 "call",
-447
+446
 ]
 ],
 "t":490,
@@ -255547,7 +255598,7 @@ null
 "static":[
 [
 "call",
-448
+447
 ]
 ],
 "t":491,
@@ -255578,7 +255629,7 @@ null
 "static":[
 [
 "call",
-449
+448
 ]
 ],
 "t":486,
@@ -255609,7 +255660,7 @@ null
 "static":[
 [
 "call",
-450
+449
 ]
 ],
 "t":487,
@@ -255640,7 +255691,7 @@ null
 "static":[
 [
 "call",
-451
+450
 ]
 ],
 "t":489,
@@ -255671,7 +255722,7 @@ null
 "static":[
 [
 "call",
-452
+451
 ]
 ],
 "t":493,
@@ -255702,7 +255753,7 @@ null
 "static":[
 [
 "call",
-453
+452
 ]
 ],
 "t":495,
@@ -255733,7 +255784,7 @@ null
 "static":[
 [
 "call",
-454
+453
 ]
 ],
 "t":486,
@@ -255761,7 +255812,7 @@ null
 "static":[
 [
 "call",
-470
+469
 ]
 ],
 "t":529,
@@ -255792,7 +255843,7 @@ null
 "static":[
 [
 "call",
-496
+495
 ]
 ],
 "t":584,
@@ -255823,7 +255874,7 @@ null
 "static":[
 [
 "call",
-499
+498
 ]
 ],
 "t":584,
@@ -255854,7 +255905,7 @@ null
 "static":[
 [
 "call",
-500
+499
 ]
 ],
 "t":585,
@@ -255883,7 +255934,7 @@ null
 "static":[
 [
 "call",
-2141
+2140
 ]
 ],
 "t":1798,
@@ -255912,7 +255963,7 @@ null
 "static":[
 [
 "call",
-2142
+2141
 ]
 ],
 "t":1800,
@@ -255941,7 +255992,7 @@ null
 "static":[
 [
 "call",
-2146
+2145
 ]
 ],
 "t":1806,
@@ -255969,7 +256020,7 @@ null
 "static":[
 [
 "call",
-2148
+2147
 ]
 ],
 "t":1799,
@@ -255997,7 +256048,7 @@ null
 "static":[
 [
 "call",
-2149
+2148
 ]
 ],
 "t":1801,
@@ -256026,7 +256077,7 @@ null
 "static":[
 [
 "call",
-2150
+2149
 ]
 ],
 "t":1799,
@@ -256055,7 +256106,7 @@ null
 "static":[
 [
 "call",
-2151
+2150
 ]
 ],
 "t":1801,
@@ -256084,7 +256135,7 @@ null
 "static":[
 [
 "call",
-2152
+2151
 ]
 ],
 "t":1803,
@@ -256113,7 +256164,7 @@ null
 "static":[
 [
 "call",
-2153
+2152
 ]
 ],
 "t":1805,
@@ -256374,7 +256425,7 @@ null
 "static":[
 [
 "self",
-2334
+2333
 ]
 ],
 "t":1941,
@@ -256404,7 +256455,7 @@ null
 "static":[
 [
 "self",
-2336
+2335
 ]
 ],
 "t":1934,
@@ -256524,7 +256575,7 @@ null
 "static":[
 [
 "call",
-2342
+2341
 ]
 ],
 "t":1945,
@@ -256552,7 +256603,7 @@ null
 "static":[
 [
 "call",
-2355
+2354
 ]
 ],
 "t":528,
@@ -256580,7 +256631,7 @@ null
 "static":[
 [
 "call",
-2356
+2355
 ]
 ],
 "t":1803,
@@ -256609,7 +256660,7 @@ null
 "static":[
 [
 "call",
-2357
+2356
 ]
 ],
 "t":1806,
@@ -256637,7 +256688,7 @@ null
 "static":[
 [
 "call",
-2359
+2358
 ]
 ],
 "t":1846,
@@ -256666,7 +256717,7 @@ null
 "static":[
 [
 "call",
-2360
+2359
 ]
 ],
 "t":1848,
@@ -256694,7 +256745,7 @@ null
 "static":[
 [
 "call",
-2361
+2360
 ]
 ],
 "t":1850,
@@ -256769,7 +256820,7 @@ null
 "static":[
 [
 "self",
-2362
+2361
 ]
 ],
 "t":1956,
@@ -256797,7 +256848,7 @@ null
 "static":[
 [
 "self",
-2363
+2362
 ]
 ],
 "t":1958,
@@ -256825,7 +256876,7 @@ null
 "static":[
 [
 "self",
-2364
+2363
 ]
 ],
 "t":1959,
@@ -256853,7 +256904,7 @@ null
 "static":[
 [
 "self",
-2365
+2364
 ]
 ],
 "t":1960,
@@ -256882,7 +256933,7 @@ null
 "static":[
 [
 "call",
-2367
+2366
 ]
 ],
 "t":1976,
@@ -256911,7 +256962,7 @@ null
 "static":[
 [
 "call",
-2368
+2367
 ]
 ],
 "t":1977,
@@ -256940,7 +256991,7 @@ null
 "static":[
 [
 "call",
-2369
+2368
 ]
 ],
 "t":1980,
@@ -256968,7 +257019,7 @@ null
 "static":[
 [
 "call",
-2370
+2369
 ]
 ],
 "t":1981,
@@ -257021,7 +257072,7 @@ null
 "static":[
 [
 "instantiate+constructor",
-2372
+2371
 ]
 ],
 "t":2466,
@@ -257168,7 +257219,7 @@ null
 "static":[
 [
 "call",
-2374
+2373
 ]
 ],
 "t":1846,
@@ -257196,7 +257247,7 @@ null
 "static":[
 [
 "call",
-2375
+2374
 ]
 ],
 "t":1808,
@@ -257224,7 +257275,7 @@ null
 "static":[
 [
 "self",
-2379
+2378
 ]
 ],
 "t":1956,
@@ -257299,7 +257350,7 @@ null
 "static":[
 [
 "call",
-2381
+2380
 ]
 ],
 "t":1849,
@@ -257328,7 +257379,7 @@ null
 "static":[
 [
 "self",
-2382
+2381
 ]
 ],
 "t":1957,
@@ -257381,7 +257432,7 @@ null
 "static":[
 [
 "call",
-2383
+2382
 ]
 ],
 "t":2478,
@@ -257462,7 +257513,7 @@ null
 "static":[
 [
 "call",
-2384
+2383
 ]
 ],
 "t":1803,
@@ -257491,7 +257542,7 @@ null
 "static":[
 [
 "call",
-2385
+2384
 ]
 ],
 "t":1807,
@@ -257520,7 +257571,7 @@ null
 "static":[
 [
 "call",
-2386
+2385
 ]
 ],
 "t":1809,
@@ -257549,7 +257600,7 @@ null
 "static":[
 [
 "call",
-2387
+2386
 ]
 ],
 "t":1850,
@@ -257578,7 +257629,7 @@ null
 "static":[
 [
 "self",
-2389
+2388
 ]
 ],
 "t":1954,
@@ -257607,7 +257658,7 @@ null
 "static":[
 [
 "self",
-2390
+2389
 ]
 ],
 "t":1956,
@@ -257636,7 +257687,7 @@ null
 "static":[
 [
 "self",
-2391
+2390
 ]
 ],
 "t":1961,
@@ -257769,7 +257820,7 @@ null
 "static":[
 [
 "call",
-2392
+2391
 ]
 ],
 "t":1803,
@@ -257945,7 +257996,7 @@ null
 "static":[
 [
 "self",
-2396
+2395
 ]
 ],
 "t":1959,
@@ -257973,7 +258024,7 @@ null
 "static":[
 [
 "self",
-2397
+2396
 ]
 ],
 "t":1960,
@@ -258205,7 +258256,7 @@ null
 "static":[
 [
 "call",
-2405
+2404
 ]
 ],
 "t":1972,
@@ -258282,7 +258333,7 @@ null
 "static":[
 [
 "call",
-2409
+2408
 ]
 ],
 "t":2699,
@@ -258311,7 +258362,7 @@ null
 "static":[
 [
 "instantiate+constructor",
-2410
+2409
 ]
 ],
 "t":2679,
@@ -258340,7 +258391,7 @@ null
 "static":[
 [
 "call",
-2415
+2414
 ]
 ],
 "t":384,
@@ -258369,7 +258420,7 @@ null
 "static":[
 [
 "call",
-2417
+2416
 ]
 ],
 "t":1972,
@@ -258398,7 +258449,7 @@ null
 "static":[
 [
 "instantiate+constructor",
-2418
+2417
 ]
 ],
 "t":366,
@@ -258427,7 +258478,7 @@ null
 "static":[
 [
 "instantiate+constructor",
-2419
+2418
 ]
 ],
 "t":371,
@@ -258456,7 +258507,7 @@ null
 "static":[
 [
 "call",
-2423
+2422
 ]
 ],
 "t":1972,
@@ -258533,7 +258584,7 @@ null
 "static":[
 [
 "call",
-2427
+2426
 ]
 ],
 "t":1979,
@@ -258562,7 +258613,7 @@ null
 "static":[
 [
 "call",
-2428
+2427
 ]
 ],
 "t":2010,
@@ -258591,7 +258642,7 @@ null
 "static":[
 [
 "call",
-2429
+2428
 ]
 ],
 "t":2173,
@@ -258620,7 +258671,7 @@ null
 "static":[
 [
 "instantiate+constructor",
-2430
+2429
 ]
 ],
 "t":2703,
@@ -258649,7 +258700,7 @@ null
 "static":[
 [
 "instantiate+constructor",
-2431
+2430
 ]
 ],
 "t":152,
@@ -258678,7 +258729,7 @@ null
 "static":[
 [
 "instantiate+constructor",
-2432
+2431
 ]
 ],
 "t":194,
@@ -258707,7 +258758,7 @@ null
 "static":[
 [
 "instantiate+constructor",
-2433
+2432
 ]
 ],
 "t":581,
@@ -258764,7 +258815,7 @@ null
 "static":[
 [
 "call",
-2434
+2433
 ]
 ],
 "t":1972,
@@ -258793,7 +258844,7 @@ null
 "static":[
 [
 "call",
-2435
+2434
 ]
 ],
 "t":1975,
@@ -258822,7 +258873,7 @@ null
 "static":[
 [
 "call",
-2436
+2435
 ]
 ],
 "t":1978,
@@ -258851,7 +258902,7 @@ null
 "static":[
 [
 "instantiate+constructor",
-2437
+2436
 ]
 ],
 "t":464,
@@ -258880,7 +258931,7 @@ null
 "static":[
 [
 "call",
-2438
+2437
 ]
 ],
 "t":1971,
@@ -258909,7 +258960,7 @@ null
 "static":[
 [
 "call",
-2439
+2438
 ]
 ],
 "t":1973,
@@ -258938,7 +258989,7 @@ null
 "static":[
 [
 "call",
-2440
+2439
 ]
 ],
 "t":1972,
@@ -258967,7 +259018,7 @@ null
 "static":[
 [
 "call",
-2442
+2441
 ]
 ],
 "t":2179,
@@ -259020,7 +259071,7 @@ null
 "static":[
 [
 "call",
-2445
+2444
 ]
 ],
 "t":1968,
@@ -259049,7 +259100,7 @@ null
 "static":[
 [
 "call",
-2446
+2445
 ]
 ],
 "t":1969,
@@ -259078,7 +259129,7 @@ null
 "static":[
 [
 "instantiate+constructor",
-2448
+2447
 ]
 ],
 "t":2529,
@@ -259107,7 +259158,7 @@ null
 "static":[
 [
 "call",
-2449
+2448
 ]
 ],
 "t":2548,
@@ -259136,7 +259187,7 @@ null
 "static":[
 [
 "call",
-2451
+2450
 ]
 ],
 "t":2696,
@@ -259164,7 +259215,7 @@ null
 "static":[
 [
 "call",
-2452
+2451
 ]
 ],
 "t":1979,
@@ -259192,7 +259243,7 @@ null
 "static":[
 [
 "call",
-2454
+2453
 ]
 ],
 "t":2117,
@@ -259243,7 +259294,7 @@ null
 "static":[
 [
 "call",
-2455
+2454
 ]
 ],
 "t":2299,
@@ -259272,7 +259323,7 @@ null
 "static":[
 [
 "self",
-2497
+2496
 ]
 ],
 "t":2007,
@@ -259397,7 +259448,7 @@ null
 "static":[
 [
 "instantiate+constructor",
-2512
+2511
 ]
 ],
 "t":2400,
@@ -259510,7 +259561,7 @@ null
 "static":[
 [
 "call",
-2562
+2561
 ]
 ],
 "t":2117,
@@ -259539,7 +259590,7 @@ null
 "static":[
 [
 "self",
-2563
+2562
 ]
 ],
 "t":2155,
@@ -259616,7 +259667,7 @@ null
 "static":[
 [
 "instantiate+constructor",
-2566
+2565
 ]
 ],
 "t":2400,
@@ -259647,7 +259698,7 @@ null
 "static":[
 [
 "self",
-2578
+2577
 ]
 ],
 "t":2157,
@@ -259682,7 +259733,7 @@ null
 "static":[
 [
 "self",
-2579
+2578
 ]
 ],
 "t":2159,
@@ -259799,7 +259850,7 @@ null
 "static":[
 [
 "instantiate+constructor",
-2584
+2583
 ]
 ],
 "t":2060,
@@ -259828,7 +259879,7 @@ null
 "static":[
 [
 "instantiate+constructor",
-2585
+2584
 ]
 ],
 "t":2071,
@@ -259881,7 +259932,7 @@ null
 "static":[
 [
 "instantiate+constructor",
-2586
+2585
 ]
 ],
 "t":2154,
@@ -259934,7 +259985,7 @@ null
 "static":[
 [
 "self",
-2587
+2586
 ]
 ],
 "t":2171,
@@ -259963,7 +260014,7 @@ null
 "static":[
 [
 "self",
-2588
+2587
 ]
 ],
 "t":2172,
@@ -259992,7 +260043,7 @@ null
 "static":[
 [
 "instantiate+constructor",
-2590
+2589
 ]
 ],
 "t":2270,
@@ -260093,7 +260144,7 @@ null
 "static":[
 [
 "call",
-2594
+2593
 ]
 ],
 "t":2370,
@@ -260472,7 +260523,7 @@ null
 "static":[
 [
 "call",
-2602
+2601
 ]
 ],
 "t":2193,
@@ -260503,7 +260554,7 @@ null
 "static":[
 [
 "call",
-2605
+2604
 ]
 ],
 "t":2194,
@@ -260612,7 +260663,7 @@ null
 "static":[
 [
 "call",
-2611
+2610
 ]
 ],
 "t":2193,
@@ -260737,7 +260788,7 @@ null
 "static":[
 [
 "call",
-2617
+2616
 ]
 ],
 "t":2193,
@@ -260770,7 +260821,7 @@ null
 "static":[
 [
 "call",
-2618
+2617
 ]
 ],
 "t":2194,
@@ -260827,7 +260878,7 @@ null
 "static":[
 [
 "call",
-2619
+2618
 ]
 ],
 "t":2192,
@@ -260858,7 +260909,7 @@ null
 "static":[
 [
 "call",
-2620
+2619
 ]
 ],
 "t":2193,
@@ -260887,7 +260938,7 @@ null
 "static":[
 [
 "super",
-2688
+2687
 ]
 ],
 "t":2278,
@@ -260916,7 +260967,7 @@ null
 "static":[
 [
 "instantiate+constructor",
-2689
+2688
 ]
 ],
 "t":2060,
@@ -260945,7 +260996,7 @@ null
 "static":[
 [
 "instantiate+constructor",
-2690
+2689
 ]
 ],
 "t":2071,
@@ -260998,7 +261049,7 @@ null
 "static":[
 [
 "override",
-2700
+2699
 ]
 ],
 "t":2271,
@@ -261027,7 +261078,7 @@ null
 "static":[
 [
 "override",
-2701
+2700
 ]
 ],
 "t":2272,
@@ -261254,7 +261305,7 @@ null
 "static":[
 [
 "call",
-2710
+2709
 ]
 ],
 "t":2296,
@@ -261309,7 +261360,7 @@ null
 "static":[
 [
 "call",
-2793
+2792
 ]
 ],
 "t":2396,
@@ -261340,7 +261391,7 @@ null
 "static":[
 [
 "call",
-2795
+2794
 ]
 ],
 "t":2397,
@@ -261579,7 +261630,7 @@ null
 "static":[
 [
 "self",
-2841
+2840
 ]
 ],
 "t":2468,
@@ -261610,7 +261661,7 @@ null
 "static":[
 [
 "self",
-2842
+2841
 ]
 ],
 "t":2470,
@@ -261641,7 +261692,7 @@ null
 "static":[
 [
 "call",
-2843
+2842
 ]
 ],
 "t":2474,
@@ -261746,7 +261797,7 @@ null
 "static":[
 [
 "call",
-2844
+2843
 ]
 ],
 "t":2475,
@@ -261775,7 +261826,7 @@ null
 "static":[
 [
 "call",
-2845
+2844
 ]
 ],
 "t":2477,
@@ -261888,7 +261939,7 @@ null
 "static":[
 [
 "call",
-2846
+2845
 ]
 ],
 "t":2476,
@@ -262043,7 +262094,7 @@ null
 "static":[
 [
 "call",
-2849
+2848
 ]
 ],
 "t":2477,
@@ -262176,7 +262227,7 @@ null
 "static":[
 [
 "call",
-2852
+2851
 ]
 ],
 "t":2475,
@@ -262205,7 +262256,7 @@ null
 "static":[
 [
 "call",
-2853
+2852
 ]
 ],
 "t":2476,
@@ -262234,7 +262285,7 @@ null
 "static":[
 [
 "call",
-2854
+2853
 ]
 ],
 "t":2477,
@@ -262289,7 +262340,7 @@ null
 "static":[
 [
 "self",
-2860
+2859
 ]
 ],
 "t":2482,
@@ -262320,7 +262371,7 @@ null
 "static":[
 [
 "self",
-2861
+2860
 ]
 ],
 "t":2483,
@@ -262351,7 +262402,7 @@ null
 "static":[
 [
 "call",
-2862
+2861
 ]
 ],
 "t":2489,
@@ -262590,7 +262641,7 @@ null
 "static":[
 [
 "call",
-2900
+2899
 ]
 ],
 "t":2490,
@@ -262619,7 +262670,7 @@ null
 "static":[
 [
 "self",
-2901
+2900
 ]
 ],
 "t":2532,
@@ -262648,7 +262699,7 @@ null
 "static":[
 [
 "instantiate+constructor",
-2902
+2901
 ]
 ],
 "t":2553,
@@ -262705,7 +262756,7 @@ null
 "static":[
 [
 "call",
-2903
+2902
 ]
 ],
 "t":2491,
@@ -262935,7 +262986,7 @@ null
 "static":[
 [
 "call",
-2905
+2904
 ]
 ],
 "t":2564,
@@ -262964,7 +263015,7 @@ null
 "static":[
 [
 "call",
-2904
+2903
 ]
 ],
 "t":2563,
@@ -263015,7 +263066,7 @@ null
 "static":[
 [
 "call",
-2906
+2905
 ]
 ],
 "t":2508,
@@ -263066,7 +263117,7 @@ null
 "static":[
 [
 "self",
-2907
+2906
 ]
 ],
 "t":2530,
@@ -263119,7 +263170,7 @@ null
 "static":[
 [
 "self",
-2908
+2907
 ]
 ],
 "t":2530,
@@ -263174,7 +263225,7 @@ null
 "static":[
 [
 "self",
-2909
+2908
 ]
 ],
 "t":2531,
@@ -263202,7 +263253,7 @@ null
 "static":[
 [
 "self",
-2910
+2909
 ]
 ],
 "t":2533,
@@ -263231,7 +263282,7 @@ null
 "static":[
 [
 "call",
-2912
+2911
 ]
 ],
 "t":2117,
@@ -263308,7 +263359,7 @@ null
 "static":[
 [
 "call",
-2913
+2912
 ]
 ],
 "t":2200,
@@ -263337,7 +263388,7 @@ null
 "static":[
 [
 "call",
-2914
+2913
 ]
 ],
 "t":2204,
@@ -263366,7 +263417,7 @@ null
 "static":[
 [
 "self",
-2916
+2915
 ]
 ],
 "t":2549,
@@ -263396,7 +263447,7 @@ null
 "static":[
 [
 "self",
-2917
+2916
 ]
 ],
 "t":2544,
@@ -263426,7 +263477,7 @@ null
 "static":[
 [
 "call",
-2918
+2917
 ]
 ],
 "t":2562,
@@ -263455,7 +263506,7 @@ null
 "static":[
 [
 "self",
-2919
+2918
 ]
 ],
 "t":2549,
@@ -263532,7 +263583,7 @@ null
 "static":[
 [
 "self",
-2920
+2919
 ]
 ],
 "t":2547,
@@ -263562,7 +263613,7 @@ null
 "static":[
 [
 "self",
-2922
+2921
 ]
 ],
 "t":2555,
@@ -263617,7 +263668,7 @@ null
 "static":[
 [
 "self",
-2923
+2922
 ]
 ],
 "t":2554,
@@ -263647,7 +263698,7 @@ null
 "static":[
 [
 "self",
-2924
+2923
 ]
 ],
 "t":2556,
@@ -263677,7 +263728,7 @@ null
 "static":[
 [
 "call",
-2925
+2924
 ]
 ],
 "t":2562,
@@ -263898,7 +263949,7 @@ null
 "static":[
 [
 "call",
-3006
+3005
 ]
 ],
 "t":2117,
@@ -263927,7 +263978,7 @@ null
 "static":[
 [
 "call",
-3007
+3006
 ]
 ],
 "t":2117,
@@ -263956,7 +264007,7 @@ null
 "static":[
 [
 "instantiate+constructor",
-3008
+3007
 ]
 ],
 "t":2481,
@@ -263985,7 +264036,7 @@ null
 "static":[
 [
 "call",
-3009
+3008
 ]
 ],
 "t":2695,
@@ -264014,7 +264065,7 @@ null
 "static":[
 [
 "instantiate+constructor",
-3015
+3014
 ]
 ],
 "t":2481,
@@ -264043,7 +264094,7 @@ null
 "static":[
 [
 "call",
-3016
+3015
 ]
 ],
 "t":2700,
@@ -264072,7 +264123,7 @@ null
 "static":[
 [
 "call",
-3017
+3016
 ]
 ],
 "t":2692,
@@ -264101,7 +264152,7 @@ null
 "static":[
 [
 "call",
-3018
+3017
 ]
 ],
 "t":2693,
@@ -264130,7 +264181,7 @@ null
 "static":[
 [
 "call",
-3020
+3019
 ]
 ],
 "t":2117,
@@ -264299,7 +264350,7 @@ null
 "static":[
 [
 "call",
-3022
+3021
 ]
 ],
 "t":2116,
@@ -264654,7 +264705,7 @@ null
 "static":[
 [
 "self",
-3028
+3027
 ]
 ],
 "t":2705,
@@ -264697,7 +264748,7 @@ null
 "static":[
 [
 "self",
-3029
+3028
 ]
 ],
 "t":2707,
@@ -264810,7 +264861,7 @@ null
 "static":[
 [
 "self",
-3040
+3039
 ]
 ],
 "t":2704,
@@ -264985,7 +265036,7 @@ null
 "static":[
 [
 "self",
-3057
+3056
 ]
 ],
 "t":2708,
@@ -265062,7 +265113,7 @@ null
 "static":[
 [
 "self",
-3063
+3062
 ]
 ],
 "t":2717,
@@ -265091,7 +265142,7 @@ null
 "static":[
 [
 "self",
-3064
+3063
 ]
 ],
 "t":2718,
@@ -265172,7 +265223,7 @@ null
 "static":[
 [
 "self",
-3070
+3069
 ]
 ],
 "t":2705,
@@ -265201,7 +265252,7 @@ null
 "static":[
 [
 "self",
-3071
+3070
 ]
 ],
 "t":2712,
@@ -272407,7 +272458,7 @@ null
 "static":[
 [
 "self",
-538
+537
 ]
 ],
 "t":636,
@@ -272435,7 +272486,7 @@ null
 "static":[
 [
 "call",
-539
+538
 ]
 ],
 "t":656,
@@ -272463,7 +272514,7 @@ null
 "static":[
 [
 "call",
-540
+539
 ]
 ],
 "t":658,
@@ -272491,7 +272542,7 @@ null
 "static":[
 [
 "call",
-541
+540
 ]
 ],
 "t":662,
@@ -272519,7 +272570,7 @@ null
 "static":[
 [
 "call",
-544
+543
 ]
 ],
 "t":780,
@@ -272547,7 +272598,7 @@ null
 "static":[
 [
 "call",
-545
+544
 ]
 ],
 "t":781,
@@ -272575,7 +272626,7 @@ null
 "static":[
 [
 "self",
-547
+546
 ]
 ],
 "t":635,
@@ -272603,7 +272654,7 @@ null
 "static":[
 [
 "call",
-549
+548
 ]
 ],
 "t":659,
@@ -272792,7 +272843,7 @@ null
 "static":[
 [
 "call",
-550
+549
 ]
 ],
 "t":778,
@@ -272866,7 +272917,7 @@ null
 "static":[
 [
 "call",
-553
+552
 ]
 ],
 "t":1304,
@@ -273038,7 +273089,7 @@ null
 "static":[
 [
 "instantiate+constructor",
-565
+564
 ]
 ],
 "t":2568,
@@ -273066,7 +273117,7 @@ null
 "static":[
 [
 "call",
-575
+574
 ]
 ],
 "t":657,
@@ -273209,7 +273260,7 @@ null
 "static":[
 [
 "self",
-578
+577
 ]
 ],
 "t":669,
@@ -273237,7 +273288,7 @@ null
 "static":[
 [
 "call",
-579
+578
 ]
 ],
 "t":686,
@@ -273265,7 +273316,7 @@ null
 "static":[
 [
 "call",
-580
+579
 ]
 ],
 "t":687,
@@ -273316,7 +273367,7 @@ null
 "static":[
 [
 "call",
-582
+581
 ]
 ],
 "t":783,
@@ -273415,7 +273466,7 @@ null
 "static":[
 [
 "call",
-587
+586
 ]
 ],
 "t":1133,
@@ -273444,7 +273495,7 @@ null
 "static":[
 [
 "call",
-591
+590
 ]
 ],
 "t":686,
@@ -273473,7 +273524,7 @@ null
 "static":[
 [
 "call",
-592
+591
 ]
 ],
 "t":687,
@@ -273898,7 +273949,7 @@ null
 "static":[
 [
 "self",
-682
+681
 ]
 ],
 "t":762,
@@ -273927,7 +273978,7 @@ null
 "static":[
 [
 "call",
-685
+684
 ]
 ],
 "t":777,
@@ -273956,7 +274007,7 @@ null
 "static":[
 [
 "self",
-687
+686
 ]
 ],
 "t":761,
@@ -274042,7 +274093,7 @@ null
 "static":[
 [
 "call",
-693
+692
 ]
 ],
 "t":2452,
@@ -274198,7 +274249,7 @@ null
 "static":[
 [
 "call",
-699
+698
 ]
 ],
 "t":779,
@@ -274226,7 +274277,7 @@ null
 "static":[
 [
 "call",
-700
+699
 ]
 ],
 "t":2452,
@@ -274277,7 +274328,7 @@ null
 "static":[
 [
 "call",
-702
+701
 ]
 ],
 "t":783,
@@ -274329,7 +274380,7 @@ null
 "static":[
 [
 "call",
-707
+706
 ]
 ],
 "t":772,
@@ -274358,7 +274409,7 @@ null
 "static":[
 [
 "call",
-708
+707
 ]
 ],
 "t":773,
@@ -274387,7 +274438,7 @@ null
 "static":[
 [
 "call",
-709
+708
 ]
 ],
 "t":774,
@@ -274415,7 +274466,7 @@ null
 "static":[
 [
 "call",
-710
+709
 ]
 ],
 "t":775,
@@ -274812,7 +274863,7 @@ null
 "static":[
 [
 "self",
-761
+760
 ]
 ],
 "t":832,
@@ -274909,7 +274960,7 @@ null
 "static":[
 [
 "self",
-763
+762
 ]
 ],
 "t":837,
@@ -274960,7 +275011,7 @@ null
 "static":[
 [
 "call",
-764
+763
 ]
 ],
 "t":853,
@@ -274988,7 +275039,7 @@ null
 "static":[
 [
 "self",
-765
+764
 ]
 ],
 "t":837,
@@ -275062,7 +275113,7 @@ null
 "static":[
 [
 "self",
-766
+765
 ]
 ],
 "t":840,
@@ -275115,7 +275166,7 @@ null
 "static":[
 [
 "call",
-771
+770
 ]
 ],
 "t":2411,
@@ -275144,7 +275195,7 @@ null
 "static":[
 [
 "call",
-772
+771
 ]
 ],
 "t":2412,
@@ -275319,7 +275370,7 @@ null
 "static":[
 [
 "instantiate+constructor",
-779
+778
 ]
 ],
 "t":845,
@@ -275424,7 +275475,7 @@ null
 "static":[
 [
 "call",
-782
+781
 ]
 ],
 "t":854,
@@ -275501,7 +275552,7 @@ null
 "static":[
 [
 "call",
-787
+786
 ]
 ],
 "t":856,
@@ -275566,7 +275617,7 @@ null
 "static":[
 [
 "call",
-789
+788
 ]
 ],
 "t":857,
@@ -275713,7 +275764,7 @@ null
 "static":[
 [
 "call",
-934
+933
 ]
 ],
 "t":985,
@@ -275810,7 +275861,7 @@ null
 "static":[
 [
 "call",
-936
+935
 ]
 ],
 "t":1179,
@@ -275888,7 +275939,7 @@ null
 "static":[
 [
 "call",
-957
+956
 ]
 ],
 "t":1003,
@@ -275916,7 +275967,7 @@ null
 "static":[
 [
 "call",
-958
+957
 ]
 ],
 "t":1004,
@@ -275944,7 +275995,7 @@ null
 "static":[
 [
 "call",
-959
+958
 ]
 ],
 "t":1000,
@@ -275972,7 +276023,7 @@ null
 "static":[
 [
 "call",
-960
+959
 ]
 ],
 "t":1001,
@@ -276100,7 +276151,7 @@ null
 "static":[
 [
 "call",
-1175
+1174
 ]
 ],
 "t":1104,
@@ -276128,7 +276179,7 @@ null
 "static":[
 [
 "call",
-1176
+1175
 ]
 ],
 "t":1106,
@@ -276179,7 +276230,7 @@ null
 "static":[
 [
 "call",
-1177
+1176
 ]
 ],
 "t":1105,
@@ -276257,7 +276308,7 @@ null
 "static":[
 [
 "call",
-1181
+1180
 ]
 ],
 "t":1104,
@@ -276574,7 +276625,7 @@ null
 "static":[
 [
 "call",
-1185
+1184
 ]
 ],
 "t":1125,
@@ -276671,7 +276722,7 @@ null
 "static":[
 [
 "call",
-1187
+1186
 ]
 ],
 "t":1117,
@@ -276722,7 +276773,7 @@ null
 "static":[
 [
 "call",
-1188
+1187
 ]
 ],
 "t":1130,
@@ -276777,7 +276828,7 @@ null
 "static":[
 [
 "call",
-1189
+1188
 ]
 ],
 "t":802,
@@ -276878,7 +276929,7 @@ null
 "static":[
 [
 "call",
-1191
+1190
 ]
 ],
 "t":1127,
@@ -276960,7 +277011,7 @@ null
 "static":[
 [
 "call",
-1192
+1191
 ]
 ],
 "t":1120,
@@ -277034,7 +277085,7 @@ null
 "static":[
 [
 "call",
-1193
+1192
 ]
 ],
 "t":1118,
@@ -277062,7 +277113,7 @@ null
 "static":[
 [
 "call",
-1194
+1193
 ]
 ],
 "t":1119,
@@ -277090,7 +277141,7 @@ null
 "static":[
 [
 "call",
-1195
+1194
 ]
 ],
 "t":1121,
@@ -277118,7 +277169,7 @@ null
 "static":[
 [
 "call",
-1196
+1195
 ]
 ],
 "t":1123,
@@ -277146,7 +277197,7 @@ null
 "static":[
 [
 "call",
-1197
+1196
 ]
 ],
 "t":1124,
@@ -277209,7 +277260,7 @@ null
 "static":[
 [
 "call",
-1198
+1197
 ]
 ],
 "t":1156,
@@ -277260,7 +277311,7 @@ null
 "static":[
 [
 "call",
-1200
+1199
 ]
 ],
 "t":855,
@@ -277385,7 +277436,7 @@ null
 "static":[
 [
 "call",
-1204
+1203
 ]
 ],
 "t":859,
@@ -277414,7 +277465,7 @@ null
 "static":[
 [
 "call",
-1205
+1204
 ]
 ],
 "t":860,
@@ -277443,7 +277494,7 @@ null
 "static":[
 [
 "call",
-1206
+1205
 ]
 ],
 "t":861,
@@ -277472,7 +277523,7 @@ null
 "static":[
 [
 "call",
-1207
+1206
 ]
 ],
 "t":1120,
@@ -277501,7 +277552,7 @@ null
 "static":[
 [
 "call",
-1208
+1207
 ]
 ],
 "t":1126,
@@ -277554,7 +277605,7 @@ null
 "static":[
 [
 "call",
-1203
+1202
 ]
 ],
 "t":858,
@@ -277678,7 +277729,7 @@ null
 "static":[
 [
 "call",
-1210
+1209
 ]
 ],
 "t":1116,
@@ -277706,7 +277757,7 @@ null
 "static":[
 [
 "call",
-1211
+1210
 ]
 ],
 "t":1122,
@@ -277734,7 +277785,7 @@ null
 "static":[
 [
 "call",
-1212
+1211
 ]
 ],
 "t":1123,
@@ -277762,7 +277813,7 @@ null
 "static":[
 [
 "call",
-1213
+1212
 ]
 ],
 "t":1128,
@@ -277790,7 +277841,7 @@ null
 "static":[
 [
 "call",
-1214
+1213
 ]
 ],
 "t":1129,
@@ -277818,7 +277869,7 @@ null
 "static":[
 [
 "call",
-1215
+1214
 ]
 ],
 "t":1131,
@@ -277846,7 +277897,7 @@ null
 "static":[
 [
 "call",
-1216
+1215
 ]
 ],
 "t":1132,
@@ -277947,7 +277998,7 @@ null
 "static":[
 [
 "self",
-1238
+1237
 ]
 ],
 "t":1149,
@@ -277975,7 +278026,7 @@ null
 "static":[
 [
 "self",
-1239
+1238
 ]
 ],
 "t":1150,
@@ -278003,7 +278054,7 @@ null
 "static":[
 [
 "self",
-1240
+1239
 ]
 ],
 "t":1151,
@@ -278031,7 +278082,7 @@ null
 "static":[
 [
 "self",
-1241
+1240
 ]
 ],
 "t":1156,
@@ -278059,7 +278110,7 @@ null
 "static":[
 [
 "self",
-1252
+1251
 ]
 ],
 "t":1153,
@@ -278110,7 +278161,7 @@ null
 "static":[
 [
 "call",
-1257
+1256
 ]
 ],
 "t":1002,
@@ -278211,7 +278262,7 @@ null
 "static":[
 [
 "self",
-1259
+1258
 ]
 ],
 "t":1143,
@@ -278239,7 +278290,7 @@ null
 "static":[
 [
 "self",
-1262
+1261
 ]
 ],
 "t":1146,
@@ -278267,7 +278318,7 @@ null
 "static":[
 [
 "call",
-1263
+1262
 ]
 ],
 "t":1165,
@@ -278510,7 +278561,7 @@ null
 "static":[
 [
 "call",
-1277
+1276
 ]
 ],
 "t":1185,
@@ -278653,7 +278704,7 @@ null
 "static":[
 [
 "instantiate+constructor",
-1332
+1331
 ]
 ],
 "t":1136,
@@ -278888,7 +278939,7 @@ null
 "static":[
 [
 "call",
-1416
+1415
 ]
 ],
 "t":991,
@@ -278966,7 +279017,7 @@ null
 "static":[
 [
 "call",
-1420
+1419
 ]
 ],
 "t":1232,
@@ -278994,7 +279045,7 @@ null
 "static":[
 [
 "call",
-1421
+1420
 ]
 ],
 "t":1300,
@@ -279022,7 +279073,7 @@ null
 "static":[
 [
 "call",
-1422
+1421
 ]
 ],
 "t":1303,
@@ -279703,7 +279754,7 @@ null
 "static":[
 [
 "self",
-1513
+1512
 ]
 ],
 "t":1401,
@@ -279777,7 +279828,7 @@ null
 "static":[
 [
 "call",
-1518
+1517
 ]
 ],
 "t":1413,
@@ -279943,7 +279994,7 @@ null
 "static":[
 [
 "call",
-1523
+1522
 ]
 ],
 "t":1410,
@@ -279971,7 +280022,7 @@ null
 "static":[
 [
 "call",
-1524
+1523
 ]
 ],
 "t":1178,
@@ -280045,7 +280096,7 @@ null
 "static":[
 [
 "call",
-1525
+1524
 ]
 ],
 "t":1411,
@@ -280073,7 +280124,7 @@ null
 "static":[
 [
 "call",
-1526
+1525
 ]
 ],
 "t":1414,
@@ -280293,7 +280344,7 @@ null
 "static":[
 [
 "call",
-2560
+2559
 ]
 ],
 "t":2148,
@@ -280534,7 +280585,7 @@ null
 "static":[
 [
 "call",
-2799
+2798
 ]
 ],
 "t":2407,
@@ -280567,7 +280618,7 @@ null
 "static":[
 [
 "call",
-2801
+2800
 ]
 ],
 "t":2408,
@@ -280600,7 +280651,7 @@ null
 "static":[
 [
 "call",
-2802
+2801
 ]
 ],
 "t":2409,
@@ -280633,7 +280684,7 @@ null
 "static":[
 [
 "call",
-2803
+2802
 ]
 ],
 "t":2411,
@@ -280753,7 +280804,7 @@ null
 "static":[
 [
 "instantiate+constructor",
-2928
+2927
 ]
 ],
 "t":2583,
@@ -280781,7 +280832,7 @@ null
 "static":[
 [
 "call",
-2929
+2928
 ]
 ],
 "t":2603,
@@ -281039,7 +281090,7 @@ null
 "static":[
 [
 "instantiate+constructor",
-2933
+2932
 ]
 ],
 "t":2142,
@@ -295889,7 +295940,7 @@ null
 "static":[
 [
 "self",
-538
+537
 ]
 ],
 "t":636,
@@ -295917,7 +295968,7 @@ null
 "static":[
 [
 "call",
-539
+538
 ]
 ],
 "t":656,
@@ -295945,7 +295996,7 @@ null
 "static":[
 [
 "call",
-540
+539
 ]
 ],
 "t":658,
@@ -295973,7 +296024,7 @@ null
 "static":[
 [
 "call",
-541
+540
 ]
 ],
 "t":662,
@@ -296001,7 +296052,7 @@ null
 "static":[
 [
 "call",
-543
+542
 ]
 ],
 "t":765,
@@ -296029,7 +296080,7 @@ null
 "static":[
 [
 "call",
-544
+543
 ]
 ],
 "t":780,
@@ -296057,7 +296108,7 @@ null
 "static":[
 [
 "call",
-548
+547
 ]
 ],
 "t":656,
@@ -296085,7 +296136,7 @@ null
 "static":[
 [
 "call",
-549
+548
 ]
 ],
 "t":659,
@@ -296207,7 +296258,7 @@ null
 "static":[
 [
 "call",
-551
+550
 ]
 ],
 "t":735,
@@ -296258,7 +296309,7 @@ null
 "static":[
 [
 "call",
-553
+552
 ]
 ],
 "t":1304,
@@ -296286,7 +296337,7 @@ null
 "static":[
 [
 "call",
-555
+554
 ]
 ],
 "t":1302,
@@ -296360,7 +296411,7 @@ null
 "static":[
 [
 "call",
-559
+558
 ]
 ],
 "t":982,
@@ -296503,7 +296554,7 @@ null
 "static":[
 [
 "instantiate+constructor",
-565
+564
 ]
 ],
 "t":2568,
@@ -296531,7 +296582,7 @@ null
 "static":[
 [
 "call",
-575
+574
 ]
 ],
 "t":657,
@@ -296651,7 +296702,7 @@ null
 "static":[
 [
 "call",
-591
+590
 ]
 ],
 "t":686,
@@ -296679,7 +296730,7 @@ null
 "static":[
 [
 "call",
-592
+591
 ]
 ],
 "t":687,
@@ -296846,7 +296897,7 @@ null
 "static":[
 [
 "call",
-617
+616
 ]
 ],
 "t":715,
@@ -296875,7 +296926,7 @@ null
 "static":[
 [
 "call",
-620
+619
 ]
 ],
 "t":706,
@@ -297156,7 +297207,7 @@ null
 "static":[
 [
 "call",
-642
+641
 ]
 ],
 "t":2008,
@@ -297234,7 +297285,7 @@ null
 "static":[
 [
 "call",
-644
+643
 ]
 ],
 "t":743,
@@ -297308,7 +297359,7 @@ null
 "static":[
 [
 "call",
-647
+646
 ]
 ],
 "t":732,
@@ -297336,7 +297387,7 @@ null
 "static":[
 [
 "call",
-649
+648
 ]
 ],
 "t":734,
@@ -297575,7 +297626,7 @@ null
 "static":[
 [
 "call",
-652
+651
 ]
 ],
 "t":706,
@@ -297604,7 +297655,7 @@ null
 "static":[
 [
 "call",
-653
+652
 ]
 ],
 "t":715,
@@ -297733,7 +297784,7 @@ null
 "static":[
 [
 "call",
-655
+654
 ]
 ],
 "t":707,
@@ -297762,7 +297813,7 @@ null
 "static":[
 [
 "call",
-656
+655
 ]
 ],
 "t":710,
@@ -297799,7 +297850,7 @@ null
 "static":[
 [
 "call",
-657
+656
 ]
 ],
 "t":712,
@@ -297876,7 +297927,7 @@ null
 "static":[
 [
 "call",
-660
+659
 ]
 ],
 "t":2223,
@@ -297905,7 +297956,7 @@ null
 "static":[
 [
 "call",
-661
+660
 ]
 ],
 "t":2241,
@@ -297934,7 +297985,7 @@ null
 "static":[
 [
 "call",
-662
+661
 ]
 ],
 "t":2251,
@@ -298123,7 +298174,7 @@ null
 "static":[
 [
 "self",
-682
+681
 ]
 ],
 "t":762,
@@ -298151,7 +298202,7 @@ null
 "static":[
 [
 "call",
-685
+684
 ]
 ],
 "t":777,
@@ -298179,7 +298230,7 @@ null
 "static":[
 [
 "self",
-687
+686
 ]
 ],
 "t":761,
@@ -298311,7 +298362,7 @@ null
 "static":[
 [
 "call",
-692
+691
 ]
 ],
 "t":2452,
@@ -298339,7 +298390,7 @@ null
 "static":[
 [
 "call",
-691
+690
 ]
 ],
 "t":2122,
@@ -298367,7 +298418,7 @@ null
 "static":[
 [
 "call",
-693
+692
 ]
 ],
 "t":2452,
@@ -298648,7 +298699,7 @@ null
 "static":[
 [
 "call",
-811
+810
 ]
 ],
 "t":879,
@@ -298676,7 +298727,7 @@ null
 "static":[
 [
 "call",
-812
+811
 ]
 ],
 "t":2200,
@@ -298823,7 +298874,7 @@ null
 "static":[
 [
 "call",
-814
+813
 ]
 ],
 "t":879,
@@ -298851,7 +298902,7 @@ null
 "static":[
 [
 "call",
-815
+814
 ]
 ],
 "t":880,
@@ -298879,7 +298930,7 @@ null
 "static":[
 [
 "call",
-816
+815
 ]
 ],
 "t":881,
@@ -298942,7 +298993,7 @@ null
 "static":[
 [
 "call",
-817
+816
 ]
 ],
 "t":2411,
@@ -298970,7 +299021,7 @@ null
 "static":[
 [
 "call",
-818
+817
 ]
 ],
 "t":2412,
@@ -299367,7 +299418,7 @@ null
 "static":[
 [
 "call",
-874
+873
 ]
 ],
 "t":1384,
@@ -299422,7 +299473,7 @@ null
 "static":[
 [
 "call",
-876
+875
 ]
 ],
 "t":955,
@@ -299450,7 +299501,7 @@ null
 "static":[
 [
 "call",
-881
+880
 ]
 ],
 "t":1391,
@@ -299478,7 +299529,7 @@ null
 "static":[
 [
 "call",
-882
+881
 ]
 ],
 "t":963,
@@ -299529,7 +299580,7 @@ null
 "static":[
 [
 "call",
-883
+882
 ]
 ],
 "t":1389,
@@ -299557,7 +299608,7 @@ null
 "static":[
 [
 "call",
-884
+883
 ]
 ],
 "t":1392,
@@ -299793,7 +299844,7 @@ null
 "static":[
 [
 "call",
-887
+886
 ]
 ],
 "t":882,
@@ -299825,7 +299876,7 @@ null
 "static":[
 [
 "call",
-890
+889
 ]
 ],
 "t":955,
@@ -299853,7 +299904,7 @@ null
 "static":[
 [
 "call",
-892
+891
 ]
 ],
 "t":960,
@@ -299881,7 +299932,7 @@ null
 "static":[
 [
 "call",
-893
+892
 ]
 ],
 "t":961,
@@ -299909,7 +299960,7 @@ null
 "static":[
 [
 "call",
-894
+893
 ]
 ],
 "t":962,
@@ -299937,7 +299988,7 @@ null
 "static":[
 [
 "call",
-895
+894
 ]
 ],
 "t":964,
@@ -299965,7 +300016,7 @@ null
 "static":[
 [
 "call",
-896
+895
 ]
 ],
 "t":966,
@@ -299993,7 +300044,7 @@ null
 "static":[
 [
 "call",
-897
+896
 ]
 ],
 "t":968,
@@ -300021,7 +300072,7 @@ null
 "static":[
 [
 "call",
-899
+898
 ]
 ],
 "t":970,
@@ -300049,7 +300100,7 @@ null
 "static":[
 [
 "call",
-900
+899
 ]
 ],
 "t":971,
@@ -300077,7 +300128,7 @@ null
 "static":[
 [
 "call",
-901
+900
 ]
 ],
 "t":972,
@@ -300136,7 +300187,7 @@ null
 "static":[
 [
 "call",
-904
+903
 ]
 ],
 "t":978,
@@ -300164,7 +300215,7 @@ null
 "static":[
 [
 "call",
-906
+905
 ]
 ],
 "t":1355,
@@ -300215,7 +300266,7 @@ null
 "static":[
 [
 "call",
-910
+909
 ]
 ],
 "t":956,
@@ -300243,7 +300294,7 @@ null
 "static":[
 [
 "call",
-912
+911
 ]
 ],
 "t":973,
@@ -300271,7 +300322,7 @@ null
 "static":[
 [
 "call",
-913
+912
 ]
 ],
 "t":1395,
@@ -300430,7 +300481,7 @@ null
 "static":[
 [
 "call",
-1169
+1168
 ]
 ],
 "t":1104,
@@ -300458,7 +300509,7 @@ null
 "static":[
 [
 "call",
-1170
+1169
 ]
 ],
 "t":1106,
@@ -300509,7 +300560,7 @@ null
 "static":[
 [
 "call",
-1174
+1173
 ]
 ],
 "t":1105,
@@ -300560,7 +300611,7 @@ null
 "static":[
 [
 "call",
-1182
+1181
 ]
 ],
 "t":1108,
@@ -300611,7 +300662,7 @@ null
 "static":[
 [
 "call",
-1183
+1182
 ]
 ],
 "t":2033,
@@ -300666,7 +300717,7 @@ null
 "static":[
 [
 "call",
-1184
+1183
 ]
 ],
 "t":2054,
@@ -300813,7 +300864,7 @@ null
 "static":[
 [
 "self",
-1238
+1237
 ]
 ],
 "t":1149,
@@ -300841,7 +300892,7 @@ null
 "static":[
 [
 "self",
-1239
+1238
 ]
 ],
 "t":1150,
@@ -300869,7 +300920,7 @@ null
 "static":[
 [
 "self",
-1241
+1240
 ]
 ],
 "t":1156,
@@ -300897,7 +300948,7 @@ null
 "static":[
 [
 "self",
-1251
+1250
 ]
 ],
 "t":1152,
@@ -300948,7 +300999,7 @@ null
 "static":[
 [
 "self",
-1255
+1254
 ]
 ],
 "t":1137,
@@ -300976,7 +301027,7 @@ null
 "static":[
 [
 "self",
-1256
+1255
 ]
 ],
 "t":1144,
@@ -301027,7 +301078,7 @@ null
 "static":[
 [
 "self",
-1262
+1261
 ]
 ],
 "t":1146,
@@ -301055,7 +301106,7 @@ null
 "static":[
 [
 "call",
-1263
+1262
 ]
 ],
 "t":1165,
@@ -301394,7 +301445,7 @@ null
 "static":[
 [
 "call",
-1279
+1278
 ]
 ],
 "t":1187,
@@ -301449,7 +301500,7 @@ null
 "static":[
 [
 "call",
-1280
+1279
 ]
 ],
 "t":1187,
@@ -301500,7 +301551,7 @@ null
 "static":[
 [
 "call",
-1282
+1281
 ]
 ],
 "t":1109,
@@ -301532,7 +301583,7 @@ null
 "static":[
 [
 "call",
-1283
+1282
 ]
 ],
 "t":1187,
@@ -301706,7 +301757,7 @@ null
 "static":[
 [
 "call",
-1293
+1292
 ]
 ],
 "t":1199,
@@ -301734,7 +301785,7 @@ null
 "static":[
 [
 "call",
-1294
+1293
 ]
 ],
 "t":1201,
@@ -301762,7 +301813,7 @@ null
 "static":[
 [
 "call",
-1295
+1294
 ]
 ],
 "t":1189,
@@ -301790,7 +301841,7 @@ null
 "static":[
 [
 "call",
-1296
+1295
 ]
 ],
 "t":1197,
@@ -301841,7 +301892,7 @@ null
 "static":[
 [
 "call",
-1297
+1296
 ]
 ],
 "t":1181,
@@ -301869,7 +301920,7 @@ null
 "static":[
 [
 "call",
-1298
+1297
 ]
 ],
 "t":1191,
@@ -301897,7 +301948,7 @@ null
 "static":[
 [
 "call",
-1299
+1298
 ]
 ],
 "t":1202,
@@ -301983,7 +302034,7 @@ null
 "static":[
 [
 "call",
-1306
+1305
 ]
 ],
 "t":1190,
@@ -302011,7 +302062,7 @@ null
 "static":[
 [
 "call",
-1307
+1306
 ]
 ],
 "t":1198,
@@ -302039,7 +302090,7 @@ null
 "static":[
 [
 "call",
-1308
+1307
 ]
 ],
 "t":1204,
@@ -302067,7 +302118,7 @@ null
 "static":[
 [
 "call",
-1309
+1308
 ]
 ],
 "t":1205,
@@ -302095,7 +302146,7 @@ null
 "static":[
 [
 "call",
-1310
+1309
 ]
 ],
 "t":1208,
@@ -302123,7 +302174,7 @@ null
 "static":[
 [
 "call",
-1311
+1310
 ]
 ],
 "t":1210,
@@ -302213,7 +302264,7 @@ null
 "static":[
 [
 "call",
-1314
+1313
 ]
 ],
 "t":1189,
@@ -302264,7 +302315,7 @@ null
 "static":[
 [
 "call",
-1316
+1315
 ]
 ],
 "t":1203,
@@ -302365,7 +302416,7 @@ null
 "static":[
 [
 "call",
-1321
+1320
 ]
 ],
 "t":1200,
@@ -302416,7 +302467,7 @@ null
 "static":[
 [
 "instantiate+constructor",
-1332
+1331
 ]
 ],
 "t":1136,
@@ -302605,7 +302656,7 @@ null
 "static":[
 [
 "call",
-1405
+1404
 ]
 ],
 "t":743,
@@ -302656,7 +302707,7 @@ null
 "static":[
 [
 "call",
-1411
+1410
 ]
 ],
 "t":1301,
@@ -302707,7 +302758,7 @@ null
 "static":[
 [
 "call",
-1412
+1411
 ]
 ],
 "t":2514,
@@ -302850,7 +302901,7 @@ null
 "static":[
 [
 "call",
-1417
+1416
 ]
 ],
 "t":1207,
@@ -302928,7 +302979,7 @@ null
 "static":[
 [
 "call",
-1420
+1419
 ]
 ],
 "t":1232,
@@ -302956,7 +303007,7 @@ null
 "static":[
 [
 "call",
-1421
+1420
 ]
 ],
 "t":1300,
@@ -302984,7 +303035,7 @@ null
 "static":[
 [
 "call",
-1422
+1421
 ]
 ],
 "t":1303,
@@ -303611,7 +303662,7 @@ null
 "static":[
 [
 "call",
-1433
+1432
 ]
 ],
 "t":1353,
@@ -303758,7 +303809,7 @@ null
 "static":[
 [
 "call",
-1498
+1497
 ]
 ],
 "t":1137,
@@ -303832,7 +303883,7 @@ null
 "static":[
 [
 "call",
-1502
+1501
 ]
 ],
 "t":1391,
@@ -303860,7 +303911,7 @@ null
 "static":[
 [
 "call",
-1503
+1502
 ]
 ],
 "t":2411,
@@ -303934,7 +303985,7 @@ null
 "static":[
 [
 "call",
-1504
+1503
 ]
 ],
 "t":1383,
@@ -303962,7 +304013,7 @@ null
 "static":[
 [
 "call",
-1505
+1504
 ]
 ],
 "t":1384,
@@ -303990,7 +304041,7 @@ null
 "static":[
 [
 "call",
-1506
+1505
 ]
 ],
 "t":1385,
@@ -304118,7 +304169,7 @@ null
 "static":[
 [
 "self",
-1513
+1512
 ]
 ],
 "t":1401,
@@ -304192,7 +304243,7 @@ null
 "static":[
 [
 "call",
-1518
+1517
 ]
 ],
 "t":1413,
@@ -304335,7 +304386,7 @@ null
 "static":[
 [
 "call",
-1523
+1522
 ]
 ],
 "t":1410,
@@ -304363,7 +304414,7 @@ null
 "static":[
 [
 "call",
-1524
+1523
 ]
 ],
 "t":1178,
@@ -304437,7 +304488,7 @@ null
 "static":[
 [
 "call",
-1525
+1524
 ]
 ],
 "t":1411,
@@ -304465,7 +304516,7 @@ null
 "static":[
 [
 "call",
-1526
+1525
 ]
 ],
 "t":1414,
@@ -304586,7 +304637,7 @@ null
 "static":[
 [
 "self",
-2497
+2496
 ]
 ],
 "t":2007,
@@ -304846,7 +304897,7 @@ null
 "static":[
 [
 "call",
-2505
+2504
 ]
 ],
 "t":2053,
@@ -305035,7 +305086,7 @@ null
 "static":[
 [
 "instantiate+constructor",
-2512
+2511
 ]
 ],
 "t":2400,
@@ -305279,7 +305330,7 @@ null
 "static":[
 [
 "call",
-2552
+2551
 ]
 ],
 "t":2148,
@@ -305518,7 +305569,7 @@ null
 "static":[
 [
 "call",
-2562
+2561
 ]
 ],
 "t":2117,
@@ -305546,7 +305597,7 @@ null
 "static":[
 [
 "self",
-2563
+2562
 ]
 ],
 "t":2155,
@@ -305785,7 +305836,7 @@ null
 "static":[
 [
 "instantiate+constructor",
-2584
+2583
 ]
 ],
 "t":2060,
@@ -305813,7 +305864,7 @@ null
 "static":[
 [
 "instantiate+constructor",
-2585
+2584
 ]
 ],
 "t":2071,
@@ -305864,7 +305915,7 @@ null
 "static":[
 [
 "instantiate+constructor",
-2586
+2585
 ]
 ],
 "t":2154,
@@ -305915,7 +305966,7 @@ null
 "static":[
 [
 "self",
-2587
+2586
 ]
 ],
 "t":2171,
@@ -305943,7 +305994,7 @@ null
 "static":[
 [
 "self",
-2588
+2587
 ]
 ],
 "t":2172,
@@ -305994,7 +306045,7 @@ null
 "static":[
 [
 "instantiate+constructor",
-2590
+2589
 ]
 ],
 "t":2270,
@@ -306091,7 +306142,7 @@ null
 "static":[
 [
 "call",
-2594
+2593
 ]
 ],
 "t":2370,
@@ -306514,7 +306565,7 @@ null
 "static":[
 [
 "call",
-2611
+2610
 ]
 ],
 "t":2193,
@@ -306763,7 +306814,7 @@ null
 "static":[
 [
 "call",
-2647
+2646
 ]
 ],
 "t":2261,
@@ -306816,7 +306867,7 @@ null
 "static":[
 [
 "call",
-2649
+2648
 ]
 ],
 "t":2258,
@@ -306845,7 +306896,7 @@ null
 "static":[
 [
 "self",
-2650
+2649
 ]
 ],
 "t":2226,
@@ -306882,7 +306933,7 @@ null
 "static":[
 [
 "call",
-2656
+2655
 ]
 ],
 "t":2263,
@@ -306911,7 +306962,7 @@ null
 "static":[
 [
 "self",
-2658
+2657
 ]
 ],
 "t":2246,
@@ -306988,7 +307039,7 @@ null
 "static":[
 [
 "call",
-2663
+2662
 ]
 ],
 "t":2258,
@@ -307017,7 +307068,7 @@ null
 "static":[
 [
 "call",
-2664
+2663
 ]
 ],
 "t":2259,
@@ -307046,7 +307097,7 @@ null
 "static":[
 [
 "self",
-2667
+2666
 ]
 ],
 "t":2237,
@@ -307123,7 +307174,7 @@ null
 "static":[
 [
 "call",
-2674
+2673
 ]
 ],
 "t":2258,
@@ -307224,7 +307275,7 @@ null
 "static":[
 [
 "call",
-2680
+2679
 ]
 ],
 "t":2262,
@@ -307436,7 +307487,7 @@ null
 "static":[
 [
 "super",
-2688
+2687
 ]
 ],
 "t":2278,
@@ -307464,7 +307515,7 @@ null
 "static":[
 [
 "instantiate+constructor",
-2689
+2688
 ]
 ],
 "t":2060,
@@ -307492,7 +307543,7 @@ null
 "static":[
 [
 "instantiate+constructor",
-2690
+2689
 ]
 ],
 "t":2071,
@@ -307543,7 +307594,7 @@ null
 "static":[
 [
 "override",
-2700
+2699
 ]
 ],
 "t":2271,
@@ -307571,7 +307622,7 @@ null
 "static":[
 [
 "override",
-2701
+2700
 ]
 ],
 "t":2272,
@@ -307967,7 +308018,7 @@ null
 "static":[
 [
 "call",
-2793
+2792
 ]
 ],
 "t":2396,
@@ -308041,7 +308092,7 @@ null
 "static":[
 [
 "call",
-2795
+2794
 ]
 ],
 "t":2397,
@@ -308069,7 +308120,7 @@ null
 "static":[
 [
 "call",
-2799
+2798
 ]
 ],
 "t":2407,
@@ -308101,7 +308152,7 @@ null
 "static":[
 [
 "call",
-2801
+2800
 ]
 ],
 "t":2408,
@@ -308133,7 +308184,7 @@ null
 "static":[
 [
 "call",
-2802
+2801
 ]
 ],
 "t":2409,
@@ -308165,7 +308216,7 @@ null
 "static":[
 [
 "call",
-2803
+2802
 ]
 ],
 "t":2411,
@@ -308262,7 +308313,7 @@ null
 "static":[
 [
 "call",
-2873
+2872
 ]
 ],
 "t":2008,
@@ -308313,7 +308364,7 @@ null
 "static":[
 [
 "call",
-2874
+2873
 ]
 ],
 "t":2173,
@@ -308456,7 +308507,7 @@ null
 "static":[
 [
 "instantiate+constructor",
-2880
+2879
 ]
 ],
 "t":2703,
@@ -308576,7 +308627,7 @@ null
 "static":[
 [
 "instantiate+constructor",
-2928
+2927
 ]
 ],
 "t":2583,
@@ -308604,7 +308655,7 @@ null
 "static":[
 [
 "call",
-2929
+2928
 ]
 ],
 "t":2603,
@@ -308655,7 +308706,7 @@ null
 "static":[
 [
 "call",
-2931
+2930
 ]
 ],
 "t":2604,
@@ -308844,7 +308895,7 @@ null
 "static":[
 [
 "call",
-3020
+3019
 ]
 ],
 "t":2117,
@@ -308918,7 +308969,7 @@ null
 "static":[
 [
 "call",
-3021
+3020
 ]
 ],
 "t":2452,
@@ -314307,7 +314358,7 @@ null
 "static":[
 [
 "instantiate+constructor",
-256
+255
 ]
 ],
 "t":215,
@@ -314335,7 +314386,7 @@ null
 "static":[
 [
 "call",
-342
+341
 ]
 ],
 "t":594,
@@ -314559,7 +314610,7 @@ null
 "static":[
 [
 "call",
-343
+342
 ]
 ],
 "t":595,
@@ -314637,7 +314688,7 @@ null
 "static":[
 [
 "instantiate+constructor",
-365
+364
 ]
 ],
 "t":361,
@@ -314665,7 +314716,7 @@ null
 "static":[
 [
 "instantiate+constructor",
-366
+365
 ]
 ],
 "t":371,
@@ -314693,7 +314744,7 @@ null
 "static":[
 [
 "call",
-501
+500
 ]
 ],
 "t":592,
@@ -314790,7 +314841,7 @@ null
 "static":[
 [
 "call",
-505
+504
 ]
 ],
 "t":594,
@@ -314843,7 +314894,7 @@ null
 "static":[
 [
 "self",
-2334
+2333
 ]
 ],
 "t":1941,
@@ -314895,7 +314946,7 @@ null
 "static":[
 [
 "self",
-2336
+2335
 ]
 ],
 "t":1934,
@@ -314994,7 +315045,7 @@ null
 "static":[
 [
 "call",
-2342
+2341
 ]
 ],
 "t":1945,
@@ -315022,7 +315073,7 @@ null
 "static":[
 [
 "call",
-2415
+2414
 ]
 ],
 "t":384,
@@ -315050,7 +315101,7 @@ null
 "static":[
 [
 "call",
-2417
+2416
 ]
 ],
 "t":1972,
@@ -315078,7 +315129,7 @@ null
 "static":[
 [
 "instantiate+constructor",
-2418
+2417
 ]
 ],
 "t":366,
@@ -315106,7 +315157,7 @@ null
 "static":[
 [
 "instantiate+constructor",
-2419
+2418
 ]
 ],
 "t":371,
@@ -315134,7 +315185,7 @@ null
 "static":[
 [
 "call",
-2423
+2422
 ]
 ],
 "t":1972,
@@ -315208,7 +315259,7 @@ null
 "static":[
 [
 "instantiate+constructor",
-2431
+2430
 ]
 ],
 "t":152,
@@ -315236,7 +315287,7 @@ null
 "static":[
 [
 "instantiate+constructor",
-2432
+2431
 ]
 ],
 "t":194,
@@ -315264,7 +315315,7 @@ null
 "static":[
 [
 "instantiate+constructor",
-2433
+2432
 ]
 ],
 "t":581,
@@ -315319,7 +315370,7 @@ null
 "static":[
 [
 "call",
-2434
+2433
 ]
 ],
 "t":1972,
@@ -315347,7 +315398,7 @@ null
 "static":[
 [
 "call",
-2435
+2434
 ]
 ],
 "t":1975,
@@ -315375,7 +315426,7 @@ null
 "static":[
 [
 "call",
-2436
+2435
 ]
 ],
 "t":1978,
@@ -315403,7 +315454,7 @@ null
 "static":[
 [
 "instantiate+constructor",
-2437
+2436
 ]
 ],
 "t":464,
@@ -315431,7 +315482,7 @@ null
 "static":[
 [
 "call",
-2438
+2437
 ]
 ],
 "t":1971,
@@ -315459,7 +315510,7 @@ null
 "static":[
 [
 "call",
-2439
+2438
 ]
 ],
 "t":1973,
@@ -315487,7 +315538,7 @@ null
 "static":[
 [
 "call",
-2440
+2439
 ]
 ],
 "t":1972,
@@ -315515,7 +315566,7 @@ null
 "static":[
 [
 "call",
-2442
+2441
 ]
 ],
 "t":2179,
@@ -315543,7 +315594,7 @@ null
 "static":[
 [
 "self",
-2497
+2496
 ]
 ],
 "t":2007,
@@ -315694,7 +315745,7 @@ null
 "static":[
 [
 "call",
-2656
+2655
 ]
 ],
 "t":2263,
@@ -315722,7 +315773,7 @@ null
 "static":[
 [
 "self",
-2658
+2657
 ]
 ],
 "t":2246,
@@ -315750,7 +315801,7 @@ null
 "static":[
 [
 "self",
-2661
+2660
 ]
 ],
 "t":2243,
@@ -315824,7 +315875,7 @@ null
 "static":[
 [
 "call",
-2663
+2662
 ]
 ],
 "t":2258,
@@ -315852,7 +315903,7 @@ null
 "static":[
 [
 "call",
-2664
+2663
 ]
 ],
 "t":2259,
@@ -315903,7 +315954,7 @@ null
 "static":[
 [
 "call",
-2665
+2664
 ]
 ],
 "t":2260,
@@ -315954,7 +316005,7 @@ null
 "static":[
 [
 "call",
-2666
+2665
 ]
 ],
 "t":2260,
@@ -315982,7 +316033,7 @@ null
 "static":[
 [
 "self",
-2667
+2666
 ]
 ],
 "t":2237,
@@ -316010,7 +316061,7 @@ null
 "static":[
 [
 "call",
-2669
+2668
 ]
 ],
 "t":2010,
@@ -316084,7 +316135,7 @@ null
 "static":[
 [
 "call",
-2680
+2679
 ]
 ],
 "t":2262,
@@ -316112,7 +316163,7 @@ null
 "static":[
 [
 "call",
-2728
+2727
 ]
 ],
 "t":2324,
@@ -316140,7 +316191,7 @@ null
 "static":[
 [
 "call",
-2729
+2728
 ]
 ],
 "t":2332,
@@ -316172,7 +316223,7 @@ null
 "static":[
 [
 "call",
-2732
+2731
 ]
 ],
 "t":2361,
@@ -316223,7 +316274,7 @@ null
 "static":[
 [
 "call",
-2736
+2735
 ]
 ],
 "t":2356,
@@ -316251,7 +316302,7 @@ null
 "static":[
 [
 "call",
-2739
+2738
 ]
 ],
 "t":2331,
@@ -316279,7 +316330,7 @@ null
 "static":[
 [
 "self",
-2740
+2739
 ]
 ],
 "t":2339,
@@ -316330,7 +316381,7 @@ null
 "static":[
 [
 "call",
-2749
+2748
 ]
 ],
 "t":2361,
@@ -317335,17 +317386,17 @@ null
 "inputs.COLLECTIONS.items"
 ],
 [
-255,
+254,
 "unresolved",
 "content.get"
 ],
 [
-257,
+256,
 "unresolved",
 "content.get"
 ],
 [
-260,
+259,
 "unresolved",
 "content.items"
 ]
@@ -318268,17 +318319,17 @@ null
 "directory.is_dir"
 ],
 [
-110,
-"unresolved",
-"directory.iterdir"
-],
-[
-117,
+121,
 "unresolved",
 "found.setdefault"
 ],
 [
 111,
+"unresolved",
+"directory.iterdir"
+],
+[
+115,
 "unresolved",
 "path.name.startswith"
 ]
@@ -318292,12 +318343,12 @@ null
 },
 [
 [
-130,
+134,
 "unresolved",
 "path.is_file"
 ],
 [
-135,
+139,
 "unresolved",
 "', '.join"
 ]
@@ -318309,7 +318360,7 @@ null
 },
 [
 [
-122,
+126,
 "unresolved",
 "target.endswith"
 ]
@@ -318323,7 +318374,7 @@ null
 },
 [
 [
-162,
+169,
 "unresolved",
 "hashlib.sha256(raw).hexdigest"
 ]
@@ -318337,22 +318388,22 @@ null
 },
 [
 [
-143,
+148,
 "unresolved",
 "pathlib.Path(path).read_bytes"
 ],
 [
-145,
+152,
 "unresolved",
 "str(path).endswith"
 ],
 [
-146,
+153,
 "unresolved",
 "raw.decode"
 ],
 [
-148,
+155,
 "unresolved",
 "raw.decode"
 ]
@@ -335505,17 +335556,17 @@ null
 },
 [
 [
-185,
+191,
 "unresolved",
 "content.get('gravity', {}).get"
 ],
 [
-184,
+190,
 "unresolved",
 "star_values(content, source).get"
 ],
 [
-185,
+191,
 "unresolved",
 "content.get"
 ]
@@ -335544,12 +335595,12 @@ null
 },
 [
 [
-170,
+176,
 "unresolved",
 "content.get('bodies', {}).get"
 ],
 [
-170,
+176,
 "unresolved",
 "content.get"
 ]
@@ -335563,22 +335614,22 @@ null
 },
 [
 [
-198,
+206,
 "unresolved",
 "out.update"
 ],
 [
-199,
+207,
 "unresolved",
 "content.get"
 ],
 [
-205,
+213,
 "unresolved",
 "content.get('defaults', {}).get"
 ],
 [
-203,
+211,
 "unresolved",
 "rotation.get"
 ]
@@ -335586,29 +335637,29 @@ null
 ],
 "1718":[
 {
-"builtin":6,
-"unresolved":17
+"builtin":8,
+"unresolved":19
 },
 [
 [
-126,
+124,
+"unresolved",
+"content.items"
+],
+[
+128,
+"unresolved",
+"', '.join"
+],
+[
+132,
 "unresolved",
 "REFERENCES.items"
 ],
 [
-127,
+133,
 "unresolved",
 "content.get"
-],
-[
-137,
-"unresolved",
-"sources.append"
-],
-[
-143,
-"unresolved",
-"offered_tree.setdefault('planet', {}).update"
 ]
 ]
 ],
@@ -335679,12 +335730,12 @@ null
 },
 [
 [
-198,
+201,
 "unresolved",
 "hashlib.sha256(self.canonical_json().encode('utf-8')).hexdigest"
 ],
 [
-198,
+201,
 "unresolved",
 "self.canonical_json().encode"
 ]
@@ -335692,21 +335743,9 @@ null
 ],
 "1730":[
 {
-"builtin":3,
-"unresolved":2
+"builtin":1
 },
-[
-[
-215,
-"unresolved",
-"content.items"
-],
-[
-217,
-"unresolved",
-"self.used.add"
-]
-]
+[]
 ],
 "1731":[
 {
@@ -335715,7 +335754,7 @@ null
 },
 [
 [
-221,
+224,
 "unresolved",
 "path.split"
 ]
@@ -335728,22 +335767,22 @@ null
 },
 [
 [
-264,
+267,
 "unresolved",
 "node.items"
 ],
 [
-269,
+272,
 "unresolved",
 "walk"
 ],
 [
-271,
+274,
 "unresolved",
 "unread.append"
 ],
 [
-272,
+275,
 "unresolved",
 "self.content.items"
 ]
@@ -335755,12 +335794,12 @@ null
 },
 [
 [
-238,
+241,
 "unresolved",
 "self.used.add"
 ],
 [
-242,
+245,
 "unresolved",
 "convert"
 ]
@@ -335773,7 +335812,7 @@ null
 },
 [
 [
-256,
+259,
 "unresolved",
 "', '.join"
 ]
@@ -335786,17 +335825,17 @@ null
 },
 [
 [
-101,
+104,
 "unresolved",
 "path.split"
 ],
 [
-103,
+106,
 "unresolved",
 "node.get"
 ],
 [
-106,
+109,
 "unresolved",
 "node.pop"
 ]
@@ -335809,12 +335848,12 @@ null
 },
 [
 [
-127,
+130,
 "unresolved",
 "over.get"
 ],
 [
-127,
+130,
 "unresolved",
 "base.get"
 ]
@@ -335827,12 +335866,12 @@ null
 },
 [
 [
-93,
+96,
 "unresolved",
 "node.items"
 ],
 [
-94,
+97,
 "unresolved",
 "out.add"
 ]
@@ -335846,17 +335885,17 @@ null
 },
 [
 [
-170,
+173,
 "unresolved",
 "node.setdefault"
 ],
 [
-174,
+177,
 "unresolved",
 "node.get"
 ],
 [
-167,
+170,
 "unresolved",
 "'.'.join"
 ]
@@ -335869,12 +335908,12 @@ null
 },
 [
 [
-135,
+138,
 "unresolved",
 "over.items"
 ],
 [
-136,
+139,
 "unresolved",
 "out.get"
 ]
@@ -335888,22 +335927,22 @@ null
 },
 [
 [
-150,
+153,
 "unresolved",
 "text.split"
 ],
 [
-151,
+154,
 "unresolved",
 "k.strip"
 ],
 [
-151,
+154,
 "unresolved",
 "path.strip().split"
 ],
 [
-151,
+154,
 "unresolved",
 "path.strip"
 ]
@@ -335917,12 +335956,12 @@ null
 },
 [
 [
-77,
+78,
 "unresolved",
 "p.read_bytes"
 ],
 [
-82,
+85,
 "unresolved",
 "raw.decode"
 ]
@@ -335936,7 +335975,7 @@ null
 },
 [
 [
-115,
+118,
 "unresolved",
 "stated.intersection"
 ]
@@ -336489,9 +336528,9 @@ null
 ],
 "1782":[
 {
-"builtin":3,
+"builtin":4,
 "external":1,
-"unresolved":9
+"unresolved":10
 },
 [
 [
@@ -336546,12 +336585,12 @@ null
 },
 [
 [
-99,
+100,
 "unresolved",
 "resolved.execution_fingerprint"
 ],
 [
-101,
+102,
 "unresolved",
 "resolved.document_fingerprint"
 ]
@@ -336565,12 +336604,12 @@ null
 },
 [
 [
-110,
+111,
 "unresolved",
 "_dt.datetime.now(_dt.timezone.utc).strftime"
 ],
 [
-112,
+113,
 "unresolved",
 "resolved.document_fingerprint"
 ]
@@ -336611,12 +336650,12 @@ null
 },
 [
 [
-90,
+91,
 "unresolved",
 "resolved.document.content.items"
 ],
 [
-88,
+89,
 "unresolved",
 "v.items"
 ]
@@ -336630,17 +336669,17 @@ null
 },
 [
 [
-127,
+128,
 "unresolved",
 "(run_dir / RECORD).exists"
 ],
 [
-128,
+129,
 "unresolved",
 "resolved.execution_fingerprint"
 ],
 [
-133,
+134,
 "unresolved",
 "fh.write"
 ]

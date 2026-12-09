@@ -138,11 +138,6 @@
     {
       "kind": "call",
       "source": "tropoi.cli.experiment.inspect_component",
-      "target": "tropoi.inputs.is_path"
-    },
-    {
-      "kind": "call",
-      "source": "tropoi.cli.experiment.inspect_component",
       "target": "tropoi.inputs.load"
     },
     {

@@ -1076,7 +1076,7 @@
     },
     {
       "id": "tropoi.run.experiment",
-      "internal_edges": 9,
+      "internal_edges": 10,
       "modules": 6
     },
     {
