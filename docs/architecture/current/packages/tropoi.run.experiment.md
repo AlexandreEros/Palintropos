@@ -9,7 +9,8 @@ Index: [all packages](../index.md) · parent [`tropoi.run`](tropoi.run.md)
 | Module | Category | Classes | Public functions |
 |---|---|---|---|
 | `tropoi.run.experiment` | code | – | `configure` |
-| `tropoi.run.experiment.catalog` | code | `Definition` | `builtin_directory`, `definitions`, `find`, `load`, `resolve`, `search_directories` |
+| `tropoi.run.experiment.catalog` | code | `Definition` | `definitions`, `find`, `load`, `resolve` |
+| `tropoi.run.experiment.components` | code | – | `derived`, `expand`, `planet_values`, `star_values`, `surface_values` |
 | `tropoi.run.experiment.document` | code | `Document`, `DocumentError`, `Reader` | `apply_overrides`, `merge`, `parse_override`, `read_document`, `restate` |
 | `tropoi.run.experiment.models` | code | `Resolved`, `RunControl` | `resolve_document` |
 | `tropoi.run.experiment.record` | code | `RunDirectoryError` | `experiment_record`, `invocation_record`, `prepare_run_directory`, `standalone_document`, `write_record` |
@@ -27,11 +28,13 @@ flowchart LR
     subgraph g_tropoi_orun_oexperiment["run.experiment"]
         n_tropoi_orun_oexperiment["run.experiment"]
         n_tropoi_orun_oexperiment_ocatalog["run.experiment.catalog"]
+        n_tropoi_orun_oexperiment_ocomponents["run.experiment.components"]
         n_tropoi_orun_oexperiment_odocument["run.experiment.document"]
         n_tropoi_orun_oexperiment_omodels["run.experiment.models"]
         n_tropoi_orun_oexperiment_orecord["run.experiment.record"]
     end
     p_tropoi_ocli["package cli"]
+    p_tropoi_oinputs["package inputs"]
     p_tropoi_onumerics_onative["package numerics.native"]
     p_tropoi_ophysics["package physics"]
     p_tropoi_orepresentation_oarchive["package representation.archive"]
@@ -51,16 +54,23 @@ flowchart LR
     n_tropoi_orun_oexperiment --> n_tropoi_orun_oexperiment_omodels
     n_tropoi_orun_oexperiment_ocatalog --> n_tropoi_orun_oexperiment_odocument
     n_tropoi_orun_oexperiment_ocatalog -.-> n_tropoi_orun_oexperiment_omodels
+    n_tropoi_orun_oexperiment_ocomponents --> n_tropoi_orun_oexperiment_odocument
+    n_tropoi_orun_oexperiment_omodels -.-> n_tropoi_orun_oexperiment_ocomponents
     n_tropoi_orun_oexperiment_omodels --> n_tropoi_orun_oexperiment_odocument
     n_tropoi_orun_oexperiment_omodels -.-> n_tropoi_orun_oexperiment_orecord
     p_tropoi_ocli -.->|2| n_tropoi_orun_oexperiment_ocatalog
+    p_tropoi_ocli -.->|1| n_tropoi_orun_oexperiment_ocomponents
     p_tropoi_ocli -.->|2| n_tropoi_orun_oexperiment_odocument
     p_tropoi_ocli -.->|1| n_tropoi_orun_oexperiment_omodels
     p_tropoi_ocli -.->|1| n_tropoi_orun_oexperiment_orecord
     p_tropoi_orun -.->|1| n_tropoi_orun_oexperiment_orecord
     p_tropoi_orun_ocustom -.->|1| n_tropoi_orun_oexperiment_ocatalog
+    n_tropoi_orun_oexperiment -->|1| p_tropoi_oinputs
+    n_tropoi_orun_oexperiment_ocatalog -->|1| p_tropoi_oinputs
+    n_tropoi_orun_oexperiment_ocomponents -->|1| p_tropoi_oinputs
+    n_tropoi_orun_oexperiment_ocomponents -.->|3| p_tropoi_ophysics
     n_tropoi_orun_oexperiment_omodels -.->|1| p_tropoi_onumerics_onative
-    n_tropoi_orun_oexperiment_omodels -.->|3| p_tropoi_ophysics
+    n_tropoi_orun_oexperiment_omodels -.->|4| p_tropoi_ophysics
     n_tropoi_orun_oexperiment_omodels -.->|1| p_tropoi_orun
     n_tropoi_orun_oexperiment_omodels -.->|2| p_tropoi_orun_oairless
     n_tropoi_orun_oexperiment_omodels -.->|1| p_tropoi_orun_obve
@@ -74,6 +84,7 @@ flowchart LR
     n_tropoi_orun_oexperiment_orecord -.->|1| p_tropoi_orepresentation_oarchive
     classDef other fill:none,stroke-dasharray:3 3
     class p_tropoi_ocli other
+    class p_tropoi_oinputs other
     class p_tropoi_onumerics_onative other
     class p_tropoi_ophysics other
     class p_tropoi_orepresentation_oarchive other

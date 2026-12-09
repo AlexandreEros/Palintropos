@@ -137,6 +137,21 @@
     },
     {
       "kind": "call",
+      "source": "tropoi.cli.experiment.inspect_component",
+      "target": "tropoi.inputs.is_path"
+    },
+    {
+      "kind": "call",
+      "source": "tropoi.cli.experiment.inspect_component",
+      "target": "tropoi.inputs.load"
+    },
+    {
+      "kind": "call",
+      "source": "tropoi.cli.experiment.inspect_component",
+      "target": "tropoi.run.experiment.components.derived"
+    },
+    {
+      "kind": "call",
       "source": "tropoi.cli.experiment.inspect_experiment",
       "target": "tropoi.cli.experiment._resolve"
     },
@@ -144,6 +159,16 @@
       "kind": "call",
       "source": "tropoi.cli.experiment.inspect_experiment",
       "target": "tropoi.cli.experiment.describe"
+    },
+    {
+      "kind": "call",
+      "source": "tropoi.cli.experiment.list_collection",
+      "target": "tropoi.inputs.entries"
+    },
+    {
+      "kind": "call",
+      "source": "tropoi.cli.experiment.list_collection",
+      "target": "tropoi.inputs.read"
     },
     {
       "kind": "call",
@@ -213,6 +238,11 @@
     {
       "kind": "call",
       "source": "tropoi.cli.main._cmd_inspect",
+      "target": "tropoi.cli.experiment.inspect_component"
+    },
+    {
+      "kind": "call",
+      "source": "tropoi.cli.main._cmd_inspect",
       "target": "tropoi.cli.experiment.inspect_experiment"
     },
     {
@@ -244,6 +274,11 @@
       "kind": "call",
       "source": "tropoi.cli.main._cmd_inspect",
       "target": "tropoi.representation.archive.viewer_manifest.viewer_manifest"
+    },
+    {
+      "kind": "call",
+      "source": "tropoi.cli.main._cmd_list_collection",
+      "target": "tropoi.cli.experiment.list_collection"
     },
     {
       "kind": "call",
@@ -609,6 +644,86 @@
       "kind": "call",
       "source": "tropoi.cli.terrain.run_prepare",
       "target": "tropoi.spatial.terrain.raster.working_resolution_deg"
+    },
+    {
+      "kind": "instantiate",
+      "source": "tropoi.inputs._collection",
+      "target": "tropoi.inputs.InputError"
+    },
+    {
+      "kind": "instantiate",
+      "source": "tropoi.inputs.entries",
+      "target": "tropoi.inputs.Entry"
+    },
+    {
+      "kind": "instantiate",
+      "source": "tropoi.inputs.entries",
+      "target": "tropoi.inputs.InputError"
+    },
+    {
+      "kind": "call",
+      "source": "tropoi.inputs.entries",
+      "target": "tropoi.inputs._collection"
+    },
+    {
+      "kind": "call",
+      "source": "tropoi.inputs.entries",
+      "target": "tropoi.inputs.roots"
+    },
+    {
+      "kind": "instantiate",
+      "source": "tropoi.inputs.find",
+      "target": "tropoi.inputs.Entry"
+    },
+    {
+      "kind": "instantiate",
+      "source": "tropoi.inputs.find",
+      "target": "tropoi.inputs.InputError"
+    },
+    {
+      "kind": "call",
+      "source": "tropoi.inputs.find",
+      "target": "tropoi.inputs._collection"
+    },
+    {
+      "kind": "call",
+      "source": "tropoi.inputs.find",
+      "target": "tropoi.inputs.entries"
+    },
+    {
+      "kind": "call",
+      "source": "tropoi.inputs.find",
+      "target": "tropoi.inputs.is_path"
+    },
+    {
+      "kind": "call",
+      "source": "tropoi.inputs.load",
+      "target": "tropoi.inputs.find"
+    },
+    {
+      "kind": "call",
+      "source": "tropoi.inputs.load",
+      "target": "tropoi.inputs.read"
+    },
+    {
+      "kind": "instantiate",
+      "source": "tropoi.inputs.read",
+      "target": "tropoi.inputs.InputError"
+    },
+    {
+      "kind": "instantiate",
+      "source": "tropoi.inputs.roots",
+      "target": "tropoi.inputs.InputError"
+    },
+    {
+      "kind": "call",
+      "source": "tropoi.inputs.roots",
+      "target": "tropoi.inputs.builtin_root"
+    },
+    {
+      "kind": "call",
+      "source": "tropoi.inputs.roots",
+      "target": "tropoi.inputs.user_root"
     },
     {
       "kind": "self",
@@ -1577,6 +1692,26 @@
     },
     {
       "kind": "call",
+      "source": "tropoi.physics.orientation.axis_in_orbit_frame",
+      "target": "tropoi.physics.orientation.orbit_normal"
+    },
+    {
+      "kind": "call",
+      "source": "tropoi.physics.orientation.axis_in_orbit_frame",
+      "target": "tropoi.physics.orientation.periapsis_direction"
+    },
+    {
+      "kind": "call",
+      "source": "tropoi.physics.orientation.spin_axis",
+      "target": "tropoi.physics.orientation.equatorial_to_ecliptic"
+    },
+    {
+      "kind": "call",
+      "source": "tropoi.physics.orientation.spin_axis",
+      "target": "tropoi.physics.orientation.unit_vector"
+    },
+    {
+      "kind": "call",
       "source": "tropoi.physics.planets.PlanetaryBody.cp",
       "target": "tropoi.physics.thermodynamics.heat_capacity"
     },
@@ -2273,11 +2408,11 @@
     {
       "kind": "call",
       "source": "tropoi.physics.star._load_catalogue",
-      "target": "tropoi.physics.species.load_dataset"
+      "target": "tropoi.physics.star.star_from_definition"
     },
     {
       "kind": "call",
-      "source": "tropoi.physics.star._load_catalogue",
+      "source": "tropoi.physics.star.star_from_definition",
       "target": "tropoi.physics.star.Star.blackbody"
     },
     {
@@ -8343,11 +8478,6 @@
     {
       "kind": "call",
       "source": "tropoi.run.airless.__main__.execute",
-      "target": "tropoi.run.airless.__main__._config"
-    },
-    {
-      "kind": "call",
-      "source": "tropoi.run.airless.__main__.execute",
       "target": "tropoi.run.airless.config.load_config_document"
     },
     {
@@ -8397,11 +8527,6 @@
     },
     {
       "kind": "instantiate",
-      "source": "tropoi.run.airless.config._mercury",
-      "target": "tropoi.run.airless.config.AirlessConfig"
-    },
-    {
-      "kind": "instantiate",
       "source": "tropoi.run.airless.config._value",
       "target": "tropoi.physics.materials.DepthProfile"
     },
@@ -8417,31 +8542,6 @@
     },
     {
       "kind": "instantiate",
-      "source": "tropoi.run.airless.config.mercury_hayne_analogue",
-      "target": "tropoi.physics.materials.DepthProfile"
-    },
-    {
-      "kind": "instantiate",
-      "source": "tropoi.run.airless.config.mercury_hayne_analogue",
-      "target": "tropoi.physics.materials.Stratum"
-    },
-    {
-      "kind": "call",
-      "source": "tropoi.run.airless.config.mercury_hayne_analogue",
-      "target": "tropoi.run.airless.config._mercury"
-    },
-    {
-      "kind": "call",
-      "source": "tropoi.run.airless.config.mercury_vpw99",
-      "target": "tropoi.run.airless.config._mercury"
-    },
-    {
-      "kind": "call",
-      "source": "tropoi.run.airless.config.mercury_vpw99",
-      "target": "tropoi.run.airless.config.vpw99_strata"
-    },
-    {
-      "kind": "instantiate",
       "source": "tropoi.run.airless.config.strata_from_dicts",
       "target": "tropoi.physics.materials.Stratum"
     },
@@ -8449,16 +8549,6 @@
       "kind": "call",
       "source": "tropoi.run.airless.config.strata_from_dicts",
       "target": "tropoi.run.airless.config._value"
-    },
-    {
-      "kind": "instantiate",
-      "source": "tropoi.run.airless.config.vpw99_strata",
-      "target": "tropoi.physics.materials.Stratum"
-    },
-    {
-      "kind": "call",
-      "source": "tropoi.run.airless.config.vpw99_strata",
-      "target": "tropoi.physics.materials.ledlow_1992"
     },
     {
       "kind": "constructor",
@@ -9706,14 +9796,19 @@
       "target": "tropoi.run.execution.require_cuda"
     },
     {
-      "kind": "instantiate",
-      "source": "tropoi.run.experiment.catalog.definitions",
-      "target": "tropoi.run.experiment.catalog.Definition"
+      "kind": "call",
+      "source": "tropoi.run.experiment.catalog._is_path",
+      "target": "tropoi.inputs.is_path"
     },
     {
       "kind": "call",
       "source": "tropoi.run.experiment.catalog.definitions",
-      "target": "tropoi.run.experiment.catalog.search_directories"
+      "target": "tropoi.inputs.entries"
+    },
+    {
+      "kind": "instantiate",
+      "source": "tropoi.run.experiment.catalog.definitions",
+      "target": "tropoi.run.experiment.catalog.Definition"
     },
     {
       "kind": "instantiate",
@@ -9721,19 +9816,14 @@
       "target": "tropoi.run.experiment.document.DocumentError"
     },
     {
+      "kind": "call",
+      "source": "tropoi.run.experiment.catalog.find",
+      "target": "tropoi.inputs.find"
+    },
+    {
       "kind": "instantiate",
       "source": "tropoi.run.experiment.catalog.find",
       "target": "tropoi.run.experiment.catalog.Definition"
-    },
-    {
-      "kind": "call",
-      "source": "tropoi.run.experiment.catalog.find",
-      "target": "tropoi.run.experiment.catalog._is_path"
-    },
-    {
-      "kind": "call",
-      "source": "tropoi.run.experiment.catalog.find",
-      "target": "tropoi.run.experiment.catalog.definitions"
     },
     {
       "kind": "instantiate",
@@ -9796,9 +9886,159 @@
       "target": "tropoi.run.experiment.models.resolve_document"
     },
     {
+      "kind": "instantiate",
+      "source": "tropoi.run.experiment.components._check",
+      "target": "tropoi.run.experiment.document.DocumentError"
+    },
+    {
       "kind": "call",
-      "source": "tropoi.run.experiment.catalog.search_directories",
-      "target": "tropoi.run.experiment.catalog.builtin_directory"
+      "source": "tropoi.run.experiment.components._primary_gm",
+      "target": "tropoi.inputs.load"
+    },
+    {
+      "kind": "call",
+      "source": "tropoi.run.experiment.components._primary_gm",
+      "target": "tropoi.run.experiment.components.star_values"
+    },
+    {
+      "kind": "instantiate",
+      "source": "tropoi.run.experiment.components._schema",
+      "target": "tropoi.run.experiment.document.DocumentError"
+    },
+    {
+      "kind": "call",
+      "source": "tropoi.run.experiment.components._system_entry",
+      "target": "tropoi.inputs.load"
+    },
+    {
+      "kind": "instantiate",
+      "source": "tropoi.run.experiment.components._system_entry",
+      "target": "tropoi.run.experiment.document.DocumentError"
+    },
+    {
+      "kind": "call",
+      "source": "tropoi.run.experiment.components.derived",
+      "target": "tropoi.inputs.entries"
+    },
+    {
+      "kind": "call",
+      "source": "tropoi.run.experiment.components.derived",
+      "target": "tropoi.inputs.load"
+    },
+    {
+      "kind": "call",
+      "source": "tropoi.run.experiment.components.derived",
+      "target": "tropoi.physics.orientation.axis_in_orbit_frame"
+    },
+    {
+      "kind": "call",
+      "source": "tropoi.run.experiment.components.derived",
+      "target": "tropoi.physics.orientation.spin_axis"
+    },
+    {
+      "kind": "call",
+      "source": "tropoi.run.experiment.components.derived",
+      "target": "tropoi.physics.star.star_from_definition"
+    },
+    {
+      "kind": "call",
+      "source": "tropoi.run.experiment.components.derived",
+      "target": "tropoi.run.experiment.components._primary_gm"
+    },
+    {
+      "kind": "call",
+      "source": "tropoi.run.experiment.components.derived",
+      "target": "tropoi.run.experiment.components._system_entry"
+    },
+    {
+      "kind": "call",
+      "source": "tropoi.run.experiment.components.derived",
+      "target": "tropoi.run.experiment.components.planet_values"
+    },
+    {
+      "kind": "call",
+      "source": "tropoi.run.experiment.components.derived",
+      "target": "tropoi.run.experiment.components.star_values"
+    },
+    {
+      "kind": "call",
+      "source": "tropoi.run.experiment.components.derived",
+      "target": "tropoi.run.experiment.components.surface_values"
+    },
+    {
+      "kind": "call",
+      "source": "tropoi.run.experiment.components.expand",
+      "target": "tropoi.inputs.load"
+    },
+    {
+      "kind": "call",
+      "source": "tropoi.run.experiment.components.expand",
+      "target": "tropoi.run.experiment.components.planet_values"
+    },
+    {
+      "kind": "call",
+      "source": "tropoi.run.experiment.components.expand",
+      "target": "tropoi.run.experiment.components.star_values"
+    },
+    {
+      "kind": "call",
+      "source": "tropoi.run.experiment.components.expand",
+      "target": "tropoi.run.experiment.components.surface_values"
+    },
+    {
+      "kind": "instantiate",
+      "source": "tropoi.run.experiment.components.expand",
+      "target": "tropoi.run.experiment.document.Document"
+    },
+    {
+      "kind": "instantiate",
+      "source": "tropoi.run.experiment.components.expand",
+      "target": "tropoi.run.experiment.document.DocumentError"
+    },
+    {
+      "kind": "call",
+      "source": "tropoi.run.experiment.components.expand",
+      "target": "tropoi.run.experiment.document.merge"
+    },
+    {
+      "kind": "call",
+      "source": "tropoi.run.experiment.components.planet_values",
+      "target": "tropoi.run.experiment.components._check"
+    },
+    {
+      "kind": "call",
+      "source": "tropoi.run.experiment.components.planet_values",
+      "target": "tropoi.run.experiment.components._schema"
+    },
+    {
+      "kind": "instantiate",
+      "source": "tropoi.run.experiment.components.planet_values",
+      "target": "tropoi.run.experiment.document.DocumentError"
+    },
+    {
+      "kind": "call",
+      "source": "tropoi.run.experiment.components.star_values",
+      "target": "tropoi.physics.star.star_from_definition"
+    },
+    {
+      "kind": "call",
+      "source": "tropoi.run.experiment.components.star_values",
+      "target": "tropoi.run.experiment.components._schema"
+    },
+    {
+      "kind": "instantiate",
+      "source": "tropoi.run.experiment.components.star_values",
+      "target": "tropoi.run.experiment.document.DocumentError"
+    },
+    {
+      "kind": "call",
+      "source": "tropoi.run.experiment.components.surface_values",
+      "target": "tropoi.run.experiment.components._check"
+    },
+    {
+      "kind": "call",
+      "source": "tropoi.run.experiment.components.surface_values",
+      "target": "tropoi.run.experiment.components._schema"
     },
     {
       "kind": "call",
@@ -9973,6 +10213,11 @@
     {
       "kind": "call",
       "source": "tropoi.run.experiment.models._airless",
+      "target": "tropoi.run.experiment.models._count"
+    },
+    {
+      "kind": "call",
+      "source": "tropoi.run.experiment.models._airless",
       "target": "tropoi.run.experiment.models._identity"
     },
     {
@@ -9998,7 +10243,7 @@
     {
       "kind": "call",
       "source": "tropoi.run.experiment.models._airless",
-      "target": "tropoi.run.experiment.models._stratum"
+      "target": "tropoi.run.experiment.models._strata"
     },
     {
       "kind": "call",
@@ -10317,8 +10562,28 @@
     },
     {
       "kind": "instantiate",
+      "source": "tropoi.run.experiment.models._strata",
+      "target": "tropoi.run.experiment.document.DocumentError"
+    },
+    {
+      "kind": "call",
+      "source": "tropoi.run.experiment.models._strata",
+      "target": "tropoi.run.experiment.models._stratum"
+    },
+    {
+      "kind": "call",
+      "source": "tropoi.run.experiment.models._stratum",
+      "target": "tropoi.physics.materials.Stratum.volumetric"
+    },
+    {
+      "kind": "instantiate",
       "source": "tropoi.run.experiment.models._stratum",
       "target": "tropoi.run.experiment.document.DocumentError"
+    },
+    {
+      "kind": "call",
+      "source": "tropoi.run.experiment.models._stratum",
+      "target": "tropoi.run.experiment.models._number"
     },
     {
       "kind": "call",
@@ -10329,6 +10594,16 @@
       "kind": "call",
       "source": "tropoi.run.experiment.models._whole_days",
       "target": "tropoi.temporal.schedule.duration_in"
+    },
+    {
+      "kind": "call",
+      "source": "tropoi.run.experiment.models.resolve_document",
+      "target": "tropoi.run.experiment.components.expand"
+    },
+    {
+      "kind": "instantiate",
+      "source": "tropoi.run.experiment.models.resolve_document",
+      "target": "tropoi.run.experiment.document.Document"
     },
     {
       "kind": "instantiate",
@@ -15357,10 +15632,24 @@
       "type": "function"
     },
     {
+      "id": "tropoi.cli.experiment.inspect_component",
+      "kind": "function",
+      "module": "tropoi.cli.experiment",
+      "qualname": "inspect_component",
+      "type": "function"
+    },
+    {
       "id": "tropoi.cli.experiment.inspect_experiment",
       "kind": "function",
       "module": "tropoi.cli.experiment",
       "qualname": "inspect_experiment",
+      "type": "function"
+    },
+    {
+      "id": "tropoi.cli.experiment.list_collection",
+      "kind": "function",
+      "module": "tropoi.cli.experiment",
+      "qualname": "list_collection",
       "type": "function"
     },
     {
@@ -15438,6 +15727,13 @@
       "kind": "function",
       "module": "tropoi.cli.main",
       "qualname": "_cmd_inspect",
+      "type": "function"
+    },
+    {
+      "id": "tropoi.cli.main._cmd_list_collection",
+      "kind": "function",
+      "module": "tropoi.cli.main",
+      "qualname": "_cmd_list_collection",
       "type": "function"
     },
     {
@@ -15683,6 +15979,83 @@
       "kind": "function",
       "module": "tropoi.cli.terrain",
       "qualname": "run_prepare",
+      "type": "function"
+    },
+    {
+      "id": "tropoi.inputs.Entry",
+      "kind": "class",
+      "module": "tropoi.inputs",
+      "qualname": "Entry",
+      "type": "class"
+    },
+    {
+      "id": "tropoi.inputs.InputError",
+      "kind": "class",
+      "module": "tropoi.inputs",
+      "qualname": "InputError",
+      "type": "class"
+    },
+    {
+      "id": "tropoi.inputs._collection",
+      "kind": "function",
+      "module": "tropoi.inputs",
+      "qualname": "_collection",
+      "type": "function"
+    },
+    {
+      "id": "tropoi.inputs.builtin_root",
+      "kind": "function",
+      "module": "tropoi.inputs",
+      "qualname": "builtin_root",
+      "type": "function"
+    },
+    {
+      "id": "tropoi.inputs.entries",
+      "kind": "function",
+      "module": "tropoi.inputs",
+      "qualname": "entries",
+      "type": "function"
+    },
+    {
+      "id": "tropoi.inputs.find",
+      "kind": "function",
+      "module": "tropoi.inputs",
+      "qualname": "find",
+      "type": "function"
+    },
+    {
+      "id": "tropoi.inputs.is_path",
+      "kind": "function",
+      "module": "tropoi.inputs",
+      "qualname": "is_path",
+      "type": "function"
+    },
+    {
+      "id": "tropoi.inputs.load",
+      "kind": "function",
+      "module": "tropoi.inputs",
+      "qualname": "load",
+      "type": "function"
+    },
+    {
+      "id": "tropoi.inputs.read",
+      "kind": "function",
+      "module": "tropoi.inputs",
+      "qualname": "read",
+      "type": "function"
+    },
+    {
+      "id": "tropoi.inputs.roots",
+      "kind": "function",
+      "module": "tropoi.inputs",
+      "qualname": "roots",
+      "type": "function"
+    },
+    {
+      "id": "tropoi.inputs.user_root",
+      "kind": "function",
+      "module": "tropoi.inputs",
+      "qualname": "user_root",
       "type": "function"
     },
     {
@@ -17240,6 +17613,48 @@
       "type": "function"
     },
     {
+      "id": "tropoi.physics.orientation.axis_in_orbit_frame",
+      "kind": "function",
+      "module": "tropoi.physics.orientation",
+      "qualname": "axis_in_orbit_frame",
+      "type": "function"
+    },
+    {
+      "id": "tropoi.physics.orientation.equatorial_to_ecliptic",
+      "kind": "function",
+      "module": "tropoi.physics.orientation",
+      "qualname": "equatorial_to_ecliptic",
+      "type": "function"
+    },
+    {
+      "id": "tropoi.physics.orientation.orbit_normal",
+      "kind": "function",
+      "module": "tropoi.physics.orientation",
+      "qualname": "orbit_normal",
+      "type": "function"
+    },
+    {
+      "id": "tropoi.physics.orientation.periapsis_direction",
+      "kind": "function",
+      "module": "tropoi.physics.orientation",
+      "qualname": "periapsis_direction",
+      "type": "function"
+    },
+    {
+      "id": "tropoi.physics.orientation.spin_axis",
+      "kind": "function",
+      "module": "tropoi.physics.orientation",
+      "qualname": "spin_axis",
+      "type": "function"
+    },
+    {
+      "id": "tropoi.physics.orientation.unit_vector",
+      "kind": "function",
+      "module": "tropoi.physics.orientation",
+      "qualname": "unit_vector",
+      "type": "function"
+    },
+    {
       "id": "tropoi.physics.planets.PlanetaryBody",
       "kind": "class",
       "module": "tropoi.physics.planets",
@@ -18672,6 +19087,13 @@
       "kind": "function",
       "module": "tropoi.physics.star",
       "qualname": "planck_radiance",
+      "type": "function"
+    },
+    {
+      "id": "tropoi.physics.star.star_from_definition",
+      "kind": "function",
+      "module": "tropoi.physics.star",
+      "qualname": "star_from_definition",
       "type": "function"
     },
     {
@@ -25094,13 +25516,6 @@
       "type": "function"
     },
     {
-      "id": "tropoi.run.airless.__main__._config",
-      "kind": "function",
-      "module": "tropoi.run.airless.__main__",
-      "qualname": "_config",
-      "type": "function"
-    },
-    {
       "id": "tropoi.run.airless.__main__.add_arguments",
       "kind": "function",
       "module": "tropoi.run.airless.__main__",
@@ -25192,13 +25607,6 @@
       "type": "function"
     },
     {
-      "id": "tropoi.run.airless.config._mercury",
-      "kind": "function",
-      "module": "tropoi.run.airless.config",
-      "qualname": "_mercury",
-      "type": "function"
-    },
-    {
       "id": "tropoi.run.airless.config._value",
       "kind": "function",
       "module": "tropoi.run.airless.config",
@@ -25220,31 +25628,10 @@
       "type": "function"
     },
     {
-      "id": "tropoi.run.airless.config.mercury_hayne_analogue",
-      "kind": "function",
-      "module": "tropoi.run.airless.config",
-      "qualname": "mercury_hayne_analogue",
-      "type": "function"
-    },
-    {
-      "id": "tropoi.run.airless.config.mercury_vpw99",
-      "kind": "function",
-      "module": "tropoi.run.airless.config",
-      "qualname": "mercury_vpw99",
-      "type": "function"
-    },
-    {
       "id": "tropoi.run.airless.config.strata_from_dicts",
       "kind": "function",
       "module": "tropoi.run.airless.config",
       "qualname": "strata_from_dicts",
-      "type": "function"
-    },
-    {
-      "id": "tropoi.run.airless.config.vpw99_strata",
-      "kind": "function",
-      "module": "tropoi.run.airless.config",
-      "qualname": "vpw99_strata",
       "type": "function"
     },
     {
@@ -26179,13 +26566,6 @@
       "type": "function"
     },
     {
-      "id": "tropoi.run.experiment.catalog.builtin_directory",
-      "kind": "function",
-      "module": "tropoi.run.experiment.catalog",
-      "qualname": "builtin_directory",
-      "type": "function"
-    },
-    {
       "id": "tropoi.run.experiment.catalog.definitions",
       "kind": "function",
       "module": "tropoi.run.experiment.catalog",
@@ -26214,10 +26594,66 @@
       "type": "function"
     },
     {
-      "id": "tropoi.run.experiment.catalog.search_directories",
+      "id": "tropoi.run.experiment.components._check",
       "kind": "function",
-      "module": "tropoi.run.experiment.catalog",
-      "qualname": "search_directories",
+      "module": "tropoi.run.experiment.components",
+      "qualname": "_check",
+      "type": "function"
+    },
+    {
+      "id": "tropoi.run.experiment.components._primary_gm",
+      "kind": "function",
+      "module": "tropoi.run.experiment.components",
+      "qualname": "_primary_gm",
+      "type": "function"
+    },
+    {
+      "id": "tropoi.run.experiment.components._schema",
+      "kind": "function",
+      "module": "tropoi.run.experiment.components",
+      "qualname": "_schema",
+      "type": "function"
+    },
+    {
+      "id": "tropoi.run.experiment.components._system_entry",
+      "kind": "function",
+      "module": "tropoi.run.experiment.components",
+      "qualname": "_system_entry",
+      "type": "function"
+    },
+    {
+      "id": "tropoi.run.experiment.components.derived",
+      "kind": "function",
+      "module": "tropoi.run.experiment.components",
+      "qualname": "derived",
+      "type": "function"
+    },
+    {
+      "id": "tropoi.run.experiment.components.expand",
+      "kind": "function",
+      "module": "tropoi.run.experiment.components",
+      "qualname": "expand",
+      "type": "function"
+    },
+    {
+      "id": "tropoi.run.experiment.components.planet_values",
+      "kind": "function",
+      "module": "tropoi.run.experiment.components",
+      "qualname": "planet_values",
+      "type": "function"
+    },
+    {
+      "id": "tropoi.run.experiment.components.star_values",
+      "kind": "function",
+      "module": "tropoi.run.experiment.components",
+      "qualname": "star_values",
+      "type": "function"
+    },
+    {
+      "id": "tropoi.run.experiment.components.surface_values",
+      "kind": "function",
+      "module": "tropoi.run.experiment.components",
+      "qualname": "surface_values",
       "type": "function"
     },
     {
@@ -26589,6 +27025,13 @@
       "kind": "function",
       "module": "tropoi.run.experiment.models",
       "qualname": "_spectral",
+      "type": "function"
+    },
+    {
+      "id": "tropoi.run.experiment.models._strata",
+      "kind": "function",
+      "module": "tropoi.run.experiment.models",
+      "qualname": "_strata",
       "type": "function"
     },
     {

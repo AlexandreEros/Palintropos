@@ -14,7 +14,23 @@
         "function"
       ],
       "source": "tropoi.cli.experiment",
+      "target": "tropoi.inputs"
+    },
+    {
+      "kind": "imports",
+      "scopes": [
+        "function"
+      ],
+      "source": "tropoi.cli.experiment",
       "target": "tropoi.run.experiment.catalog"
+    },
+    {
+      "kind": "imports",
+      "scopes": [
+        "function"
+      ],
+      "source": "tropoi.cli.experiment",
+      "target": "tropoi.run.experiment.components"
     },
     {
       "kind": "imports",
@@ -664,14 +680,6 @@
       ],
       "source": "tropoi.physics.star",
       "target": "tropoi.physics.constants"
-    },
-    {
-      "kind": "imports",
-      "scopes": [
-        "module"
-      ],
-      "source": "tropoi.physics.star",
-      "target": "tropoi.physics.species"
     },
     {
       "kind": "imports",
@@ -2339,15 +2347,6 @@
         "module"
       ],
       "source": "tropoi.run.airless.config",
-      "target": "tropoi.physics.constants"
-    },
-    {
-      "kind": "imports",
-      "scopes": [
-        "function",
-        "module"
-      ],
-      "source": "tropoi.run.airless.config",
       "target": "tropoi.physics.materials"
     },
     {
@@ -3037,6 +3036,14 @@
         "module"
       ],
       "source": "tropoi.run.experiment",
+      "target": "tropoi.inputs"
+    },
+    {
+      "kind": "imports",
+      "scopes": [
+        "module"
+      ],
+      "source": "tropoi.run.experiment",
       "target": "tropoi.run.experiment.catalog"
     },
     {
@@ -3061,6 +3068,14 @@
         "module"
       ],
       "source": "tropoi.run.experiment.catalog",
+      "target": "tropoi.inputs"
+    },
+    {
+      "kind": "imports",
+      "scopes": [
+        "module"
+      ],
+      "source": "tropoi.run.experiment.catalog",
       "target": "tropoi.run.experiment.document"
     },
     {
@@ -3070,6 +3085,46 @@
       ],
       "source": "tropoi.run.experiment.catalog",
       "target": "tropoi.run.experiment.models"
+    },
+    {
+      "kind": "imports",
+      "scopes": [
+        "module"
+      ],
+      "source": "tropoi.run.experiment.components",
+      "target": "tropoi.inputs"
+    },
+    {
+      "kind": "imports",
+      "scopes": [
+        "function"
+      ],
+      "source": "tropoi.run.experiment.components",
+      "target": "tropoi.physics.constants"
+    },
+    {
+      "kind": "imports",
+      "scopes": [
+        "function"
+      ],
+      "source": "tropoi.run.experiment.components",
+      "target": "tropoi.physics.orientation"
+    },
+    {
+      "kind": "imports",
+      "scopes": [
+        "function"
+      ],
+      "source": "tropoi.run.experiment.components",
+      "target": "tropoi.physics.star"
+    },
+    {
+      "kind": "imports",
+      "scopes": [
+        "module"
+      ],
+      "source": "tropoi.run.experiment.components",
+      "target": "tropoi.run.experiment.document"
     },
     {
       "kind": "imports",
@@ -3094,6 +3149,14 @@
       ],
       "source": "tropoi.run.experiment.models",
       "target": "tropoi.physics.constants"
+    },
+    {
+      "kind": "imports",
+      "scopes": [
+        "function"
+      ],
+      "source": "tropoi.run.experiment.models",
+      "target": "tropoi.physics.materials"
     },
     {
       "kind": "imports",
@@ -3134,6 +3197,14 @@
       ],
       "source": "tropoi.run.experiment.models",
       "target": "tropoi.run.execution"
+    },
+    {
+      "kind": "imports",
+      "scopes": [
+        "function"
+      ],
+      "source": "tropoi.run.experiment.models",
+      "target": "tropoi.run.experiment.components"
     },
     {
       "kind": "imports",
@@ -4959,6 +5030,26 @@
     {
       "category": "code",
       "dynamic_import_calls": 0,
+      "id": "tropoi.inputs",
+      "is_package": true,
+      "path": "tropoi/inputs/__init__.py",
+      "stdlib_imports": [
+        "__future__",
+        "dataclasses",
+        "hashlib",
+        "importlib",
+        "json",
+        "os",
+        "pathlib",
+        "sys",
+        "tomllib",
+        "typing"
+      ],
+      "third_party_imports": []
+    },
+    {
+      "category": "code",
+      "dynamic_import_calls": 0,
       "id": "tropoi.numerics.native.build",
       "is_package": false,
       "path": "tropoi/numerics/native/build.py",
@@ -5182,6 +5273,20 @@
     {
       "category": "code",
       "dynamic_import_calls": 0,
+      "id": "tropoi.physics.orientation",
+      "is_package": false,
+      "path": "tropoi/physics/orientation.py",
+      "stdlib_imports": [
+        "__future__",
+        "math"
+      ],
+      "third_party_imports": [
+        "numpy"
+      ]
+    },
+    {
+      "category": "code",
+      "dynamic_import_calls": 0,
       "id": "tropoi.physics.planets",
       "is_package": false,
       "path": "tropoi/physics/planets.py",
@@ -5353,7 +5458,9 @@
       "stdlib_imports": [
         "__future__",
         "dataclasses",
-        "math"
+        "importlib",
+        "math",
+        "tomllib"
       ],
       "third_party_imports": [
         "numpy"
@@ -6532,9 +6639,20 @@
         "__future__",
         "dataclasses",
         "hashlib",
-        "importlib",
-        "os",
         "pathlib",
+        "typing"
+      ],
+      "third_party_imports": []
+    },
+    {
+      "category": "code",
+      "dynamic_import_calls": 0,
+      "id": "tropoi.run.experiment.components",
+      "is_package": false,
+      "path": "tropoi/run/experiment/components.py",
+      "stdlib_imports": [
+        "__future__",
+        "math",
         "typing"
       ],
       "third_party_imports": []
@@ -6565,6 +6683,7 @@
       "path": "tropoi/run/experiment/models.py",
       "stdlib_imports": [
         "__future__",
+        "copy",
         "dataclasses",
         "hashlib",
         "importlib",

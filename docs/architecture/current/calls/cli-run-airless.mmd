@@ -5,7 +5,6 @@ flowchart LR
         n_tropoi_ocli_omain_o__cmd__run__airless["#95;cmd#95;run#95;airless()"]
     end
     subgraph g_tropoi_orun_oairless_o____main____["run.airless.#95;#95;main#95;#95;"]
-        n_tropoi_orun_oairless_o____main_____o__config["#95;config()"]
         n_tropoi_orun_oairless_o____main_____oexecute["execute()"]
     end
     subgraph g_tropoi_orun_oairless_oconfig["run.airless.config"]
@@ -37,7 +36,6 @@ flowchart LR
         n_tropoi_otemporal_osubstrate_oBackwardEulerSubstrate{{"BackwardEulerSubstrate"}}
     end
     n_tropoi_ocli_omain_o__cmd__run__airless --> n_tropoi_orun_oairless_o____main_____oexecute
-    n_tropoi_orun_oairless_o____main_____oexecute --> n_tropoi_orun_oairless_o____main_____o__config
     n_tropoi_orun_oairless_o____main_____oexecute --> n_tropoi_orun_oairless_oconfig_oload__config__document
     n_tropoi_orun_oairless_o____main_____oexecute -->|instantiate| n_tropoi_orun_oairless_oexperiment_oAirlessRun
     n_tropoi_orun_oairless_o____main_____oexecute --> n_tropoi_orun_oairless_oexperiment_otransient__steps

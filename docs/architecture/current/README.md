@@ -5,13 +5,13 @@
 
 | | |
 |---|---|
-| Source base commit | `cd970d986f10c6f456249e45eac94ead718c0b79` (clean working tree) |
+| Source base commit | `be411b9052df5ab0aefbfeb0ebef06404ebc1a85` (clean working tree) |
 | Analysed package | `tropoi` under `src/` |
 | Generator | `tools.architecture` 2.3.0 |
 | Toolchain | Python 3.12, grimp 3.17, networkx 3.7 |
 | Command | `python -m tools.architecture.generate` |
 
-Source working tree: **clean**. Content SHA-256: `9092dea09184cae9632460356c14ba7750075fc4f3566dba444959fcf48682c5`. Generator working tree: **clean**. Per-file hashes and scoped Git status are recorded in `metrics.json`. These describe generation time; --check verifies source and generator content hashes before reusing this context across later commits. The base commit alone does not identify uncommitted source.
+Source working tree: **clean**. Content SHA-256: `3e9bc93b323078fc372ffa6a6c56935daf084ebdd95e048f3852aec19369b322`. Generator working tree: **clean**. Per-file hashes and scoped Git status are recorded in `metrics.json`. These describe generation time; --check verifies source and generator content hashes before reusing this context across later commits. The base commit alone does not identify uncommitted source.
 
 ## Reproducing
 
@@ -30,6 +30,7 @@ python -m tools.architecture.generate
 | `calls/cli-capsule-command.mmd` | Scoped static call graph (roots and depth: see *Call graphs* below). |
 | `calls/cli-gen.mmd` | Scoped static call graph (roots and depth: see *Call graphs* below). |
 | `calls/cli-inspect.mmd` | Scoped static call graph (roots and depth: see *Call graphs* below). |
+| `calls/cli-list-collection.mmd` | Scoped static call graph (roots and depth: see *Call graphs* below). |
 | `calls/cli-list-experiments.mmd` | Scoped static call graph (roots and depth: see *Call graphs* below). |
 | `calls/cli-list-models.mmd` | Scoped static call graph (roots and depth: see *Call graphs* below). |
 | `calls/cli-list-scenarios.mmd` | Scoped static call graph (roots and depth: see *Call graphs* below). |
@@ -62,6 +63,7 @@ python -m tools.architecture.generate
 | `modules-cycles.mmd` | Module-level import graph restricted to modules in import cycles (nontrivial SCCs). |
 | `packages.mmd` | Package-level import graph, every edge drawn; boxed by declared layer when a declaration applies (see *Package graph*). |
 | `packages/tropoi.cli.md` | Package page: all of its modules, classes and public functions; imports in and out. |
+| `packages/tropoi.inputs.md` | Package page: all of its modules, classes and public functions; imports in and out. |
 | `packages/tropoi.md` | Package page: all of its modules, classes and public functions; imports in and out. |
 | `packages/tropoi.numerics.md` | Package page: all of its modules, classes and public functions; imports in and out. |
 | `packages/tropoi.numerics.native.md` | Package page: all of its modules, classes and public functions; imports in and out. |
@@ -101,11 +103,11 @@ Generated files contain no timestamps, absolute paths, or source line numbers, s
 
 Three generic rules decide what must be documented (`tools/architecture/coverage.py`):
 
-1. **Packages:** every analysed package gets packages/<package>.md with all of its modules, classes and public module-level functions. 32 packages, 32 pages; 216 of 216 modules and 263 of 263 classes rendered (generation fails if any is missing).
-2. **CLI handlers:** every <parser>.set_defaults(<keyword>=<function>) handler gets calls/cli-<name>.mmd. 14 discovered.
-3. **Public Python entry points:** module-level functions exported through some __all__ (re-exports followed) that no analysed function calls; each must be declared as an entry path root or excluded with a reason. 44 candidates: 18 are roots of declared entry paths, 26 excluded with a reason.
+1. **Packages:** every analysed package gets packages/<package>.md with all of its modules, classes and public module-level functions. 33 packages, 33 pages; 219 of 219 modules and 265 of 265 classes rendered (generation fails if any is missing).
+2. **CLI handlers:** every <parser>.set_defaults(<keyword>=<function>) handler gets calls/cli-<name>.mmd. 15 discovered.
+3. **Public Python entry points:** module-level functions exported through some __all__ (re-exports followed) that no analysed function calls; each must be declared as an entry path root or excluded with a reason. 43 candidates: 16 are roots of declared entry paths, 27 excluded with a reason.
 
-The declarations are read from `docs/architecture/entry-points.toml` (SHA-256 `51cdc427140c76f271904021710074a74e72247acf2763a7ea47f6ca52e46726`). Like the layer declaration, they state expectations; unlike it, a gap fails generation: an undeclared candidate, a declared root or exclusion that no longer exists, or a declared narrative page that is missing or does not link its diagram. `--check` therefore fails on any of these too.
+The declarations are read from `docs/architecture/entry-points.toml` (SHA-256 `b988922eaad68a549740f4cca2bdff989cfe8934a48072bb65b49e6d8a124689`). Like the layer declaration, they state expectations; unlike it, a gap fails generation: an undeclared candidate, a declared root or exclusion that no longer exists, or a declared narrative page that is missing or does not link its diagram. `--check` therefore fails on any of these too.
 
 What CI establishes: the committed outputs equal what these rules produce from the committed source, and the rules found no undeclared entry point. It does not establish that a diagram is easy to read or that a narrative page is still accurate prose.
 
@@ -119,7 +121,7 @@ The rules are generic path and syntax rules; none names a particular subpackage.
 4. Each module gets a syntactic category: `namespace` (a namespace package directory), `empty` (no statement besides a docstring), `reexport` (only imports, `__all__` assignments, and alias assignments `A = B`), or `code`. Categories are attributes, not filters, with one exception: a `namespace` or `empty` module that no analysed module imports is dropped from the module graph, because it has no code and no edges.
 5. Imports of modules outside the package are not graph edges; they are listed per module (`stdlib_imports`, `third_party_imports` in `graph/modules.json`).
 
-Modules discovered: 216; in the module graph: 187. Categories: code 182, empty 28, namespace 1, reexport 5.
+Modules discovered: 219; in the module graph: 190. Categories: code 185, empty 28, namespace 1, reexport 5.
 
 Excluded by rule 4: `tropoi`, `tropoi.cli`, `tropoi.numerics`, `tropoi.numerics.native`, `tropoi.physics`, `tropoi.physics.native`, `tropoi.physics.radiation`, `tropoi.representation`, `tropoi.representation.diagnostics`, `tropoi.representation.visual`, `tropoi.run`, `tropoi.run.airless`, `tropoi.run.bve`, `tropoi.run.held_suarez`, `tropoi.run.pe`, `tropoi.run.radiative`, `tropoi.run.swe`, `tropoi.spatial`, `tropoi.spatial.grids`, `tropoi.spatial.initialization`, `tropoi.spatial.native`, `tropoi.spatial.operators`, `tropoi.spatial.states`, `tropoi.spatial.terrain`, `tropoi.spatial.transforms`, `tropoi.spatial.transforms.cuda`, `tropoi.temporal`, `tropoi.temporal.native`, `tropoi.temporal.tendencies`.
 
@@ -165,7 +167,7 @@ The Mermaid tree and the offline atlas each contain every class definition, the 
 
 ### Call graphs (ast)
 
-Each call expression inside a function or method body (nested functions, lambdas, and comprehensions are attributed to the enclosing function) is classified as `internal` (resolved to an analysed definition), `external` (resolved to a name outside the package), `builtin` (an unshadowed builtin), or `unresolved`. Totals: builtin 5103, external 3243, internal 4009, unresolved 5384.
+Each call expression inside a function or method body (nested functions, lambdas, and comprehensions are attributed to the enclosing function) is classified as `internal` (resolved to an analysed definition), `external` (resolved to a name outside the package), `builtin` (an unshadowed builtin), or `unresolved`. Totals: builtin 5164, external 3305, internal 4074, unresolved 5439.
 
 | Edge kind | Syntax | What it claims |
 |---|---|---|
@@ -184,10 +186,11 @@ Scoped graphs follow edges of kinds `call`, `instantiate`, `constructor`, `self`
 
 | Graph | Roots | Depth |
 |---|---|---|
-| `calls/airless-mercury.mmd` | `tropoi.run.airless.config.mercury_vpw99`, `tropoi.run.airless.config.mercury_hayne_analogue`, `tropoi.run.airless.experiment.load_tier2` | 4 |
+| `calls/airless-mercury.mmd` | `tropoi.run.airless.experiment.load_tier2` | 4 |
 | `calls/cli-capsule-command.mmd` | `tropoi.cli.capsule._command` | 4 |
 | `calls/cli-gen.mmd` | `tropoi.cli.main._cmd_gen` | 4 |
 | `calls/cli-inspect.mmd` | `tropoi.cli.main._cmd_inspect` | 4 |
+| `calls/cli-list-collection.mmd` | `tropoi.cli.main._cmd_list_collection` | 4 |
 | `calls/cli-list-experiments.mmd` | `tropoi.cli.main._cmd_list_experiments` | 4 |
 | `calls/cli-list-models.mmd` | `tropoi.cli.main._cmd_list_models` | 4 |
 | `calls/cli-list-scenarios.mmd` | `tropoi.cli.main._cmd_list_scenarios` | 4 |

@@ -21,16 +21,17 @@ Index: [all packages](../index.md) · parent [`tropoi`](tropoi.md) · [`tropoi.p
 | `tropoi.physics.monin_obukhov` | code | `MoninObukhovConvergenceError`, `MoninObukhovOptions`, `SurfaceExchange` | `diffusivities`, `solve_zeta`, `stability_derivative_m`, `stability_derivative_t`, `stability_integral_m`, `stability_integral_t`, `stable_mix`, `surface_drag` |
 | `tropoi.physics.monin_obukhov_cuda` | code | – | `clear_cache`, `kernel_available`, `surface_drag_fused` |
 | `tropoi.physics.orbit` | code | `KeplerOrbit` | `eccentric_from_mean`, `eccentric_from_true`, `mean_from_true`, `true_from_eccentric`, `true_from_mean` |
+| `tropoi.physics.orientation` | code | – | `axis_in_orbit_frame`, `equatorial_to_ecliptic`, `orbit_normal`, `periapsis_direction`, `spin_axis`, `unit_vector` |
 | `tropoi.physics.planets` | code | `PlanetaryBody`, `VerticalGridSpec` | – |
 | `tropoi.physics.rayleigh` | code | `OpticalRecord` | `composition_cross_section`, `optical_records`, `rayleigh_cross_section` |
 | `tropoi.physics.rotation` | code | `Rotation` | `rotation_x`, `rotation_z` |
 | `tropoi.physics.species` | code | `Species` | `dataset_identities`, `load_dataset` |
-| `tropoi.physics.star` | code | `ApparentStar`, `Star` | `planck_radiance` |
+| `tropoi.physics.star` | code | `ApparentStar`, `Star` | `planck_radiance`, `star_from_definition` |
 | `tropoi.physics.substrate` | code | `ConductiveSubstrate`, `SubstrateState` | – |
 | `tropoi.physics.surface` | code | `SlabSurface` | `drag_coefficient`, `monin_obukhov_sensible_heat_flux`, `sensible_heat_flux` |
 | `tropoi.physics.thermodynamics` | code | `ThermoRecord` | `cp_molar`, `heat_capacity`, `heat_capacity_range`, `hydrogen_rotational_cv`, `kappa` |
 
-Files shipped in this directory that are **not Python and not analysed** (templates, data): `README.md`. Their contents (for example JavaScript in an HTML template) are invisible to every graph here.
+Files shipped in this directory that are **not Python and not analysed** (templates, data): `README.md`, `_radiation_native.cpython-312-x86_64-linux-gnu.so`, `_radiation_native.cpython-313-x86_64-linux-gnu.so`. Their contents (for example JavaScript in an HTML template) are invisible to every graph here.
 
 ## Imports
 
@@ -54,6 +55,7 @@ flowchart LR
         n_tropoi_ophysics_omonin__obukhov["physics.monin#95;obukhov"]
         n_tropoi_ophysics_omonin__obukhov__cuda["physics.monin#95;obukhov#95;cuda"]
         n_tropoi_ophysics_oorbit["physics.orbit"]
+        n_tropoi_ophysics_oorientation["physics.orientation"]
         n_tropoi_ophysics_oplanets["physics.planets"]
         n_tropoi_ophysics_orayleigh["physics.rayleigh"]
         n_tropoi_ophysics_orotation["physics.rotation"]
@@ -98,7 +100,6 @@ flowchart LR
     n_tropoi_ophysics_orayleigh --> n_tropoi_ophysics_oconstants
     n_tropoi_ophysics_orayleigh --> n_tropoi_ophysics_ospecies
     n_tropoi_ophysics_ostar --> n_tropoi_ophysics_oconstants
-    n_tropoi_ophysics_ostar --> n_tropoi_ophysics_ospecies
     n_tropoi_ophysics_osubstrate --> n_tropoi_ophysics_omaterials
     n_tropoi_ophysics_osurface -.-> n_tropoi_ophysics_omonin__obukhov
     n_tropoi_ophysics_othermodynamics --> n_tropoi_ophysics_ocomposition
@@ -111,12 +112,14 @@ flowchart LR
     p_tropoi_orepresentation_ovisual -->|1| n_tropoi_ophysics_orayleigh
     p_tropoi_orepresentation_ovisual -->|1| n_tropoi_ophysics_ospecies
     p_tropoi_orepresentation_ovisual -->|1| n_tropoi_ophysics_ostar
-    p_tropoi_orun_oairless -->|1| n_tropoi_ophysics_oconstants
     p_tropoi_orun_oairless -->|1| n_tropoi_ophysics_oinsolation
     p_tropoi_orun_oairless -->|1| n_tropoi_ophysics_omaterials
     p_tropoi_orun_oairless -->|1| n_tropoi_ophysics_osubstrate
     p_tropoi_orun_oexperiment -.->|1| n_tropoi_ophysics_ocomposition
-    p_tropoi_orun_oexperiment -.->|1| n_tropoi_ophysics_oconstants
+    p_tropoi_orun_oexperiment -.->|2| n_tropoi_ophysics_oconstants
+    p_tropoi_orun_oexperiment -.->|1| n_tropoi_ophysics_omaterials
+    p_tropoi_orun_oexperiment -.->|1| n_tropoi_ophysics_oorientation
+    p_tropoi_orun_oexperiment -.->|1| n_tropoi_ophysics_ostar
     p_tropoi_orun_oexperiment -.->|1| n_tropoi_ophysics_othermodynamics
     p_tropoi_orun_oradiative -->|1| n_tropoi_ophysics_ocolumn__model
     p_tropoi_orun_oradiative -.->|1| n_tropoi_ophysics_ocomposition
@@ -389,7 +392,7 @@ classDiagram
 
 ## Entry paths through this package
 
-* [`calls/airless-mercury.mmd`](../calls/airless-mercury.mmd)
+* [`calls/cli-inspect.mmd`](../calls/cli-inspect.mmd)
 * [`calls/sky-hypothetical.mmd`](../calls/sky-hypothetical.mmd)
 * [`calls/sky-numpy-reference.mmd`](../calls/sky-numpy-reference.mmd)
 * [`calls/sky-saved-column.mmd`](../calls/sky-saved-column.mmd)

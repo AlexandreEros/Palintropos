@@ -10,7 +10,7 @@ Index: [all packages](../index.md) · parent [`tropoi.run`](tropoi.run.md)
 |---|---|---|---|
 | `tropoi.run.airless` | empty | – | – |
 | `tropoi.run.airless.__main__` | code | – | `add_arguments`, `execute`, `main` |
-| `tropoi.run.airless.config` | code | `AirlessConfig` | `config_from_document`, `load_config_document`, `mercury_hayne_analogue`, `mercury_vpw99`, `strata_from_dicts`, `vpw99_strata` |
+| `tropoi.run.airless.config` | code | `AirlessConfig` | `config_from_document`, `load_config_document`, `strata_from_dicts` |
 | `tropoi.run.airless.experiment` | code | `AirlessRun` | `accumulate`, `accumulate_reference`, `aitken`, `build_columns`, `build_substrate`, `load_tier2`, `run_block`, `transient_steps` |
 
 ## Imports
@@ -42,7 +42,7 @@ flowchart LR
     p_tropoi_orun_oexperiment -.->|1| n_tropoi_orun_oairless_oconfig
     p_tropoi_orun_oexperiment -.->|1| n_tropoi_orun_oairless_oexperiment
     n_tropoi_orun_oairless_o____main____ -.->|1| p_tropoi_orun
-    n_tropoi_orun_oairless_oconfig -->|2| p_tropoi_ophysics
+    n_tropoi_orun_oairless_oconfig -->|1| p_tropoi_ophysics
     n_tropoi_orun_oairless_oexperiment -->|2| p_tropoi_ophysics
     n_tropoi_orun_oairless_oexperiment -->|1| p_tropoi_orun
     n_tropoi_orun_oairless_oexperiment -->|1| p_tropoi_orun_oheld__suarez

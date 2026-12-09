@@ -2,6 +2,13 @@
   "edges": [
     {
       "kind": "imports",
+      "module_edges": 1,
+      "runtime_module_edges": 1,
+      "source": "tropoi.cli",
+      "target": "tropoi.inputs"
+    },
+    {
+      "kind": "imports",
       "module_edges": 5,
       "runtime_module_edges": 5,
       "source": "tropoi.cli",
@@ -37,8 +44,8 @@
     },
     {
       "kind": "imports",
-      "module_edges": 6,
-      "runtime_module_edges": 6,
+      "module_edges": 7,
+      "runtime_module_edges": 7,
       "source": "tropoi.cli",
       "target": "tropoi.run.experiment"
     },
@@ -275,8 +282,8 @@
     },
     {
       "kind": "imports",
-      "module_edges": 4,
-      "runtime_module_edges": 4,
+      "module_edges": 3,
+      "runtime_module_edges": 3,
       "source": "tropoi.run.airless",
       "target": "tropoi.physics"
     },
@@ -471,6 +478,13 @@
     },
     {
       "kind": "imports",
+      "module_edges": 3,
+      "runtime_module_edges": 3,
+      "source": "tropoi.run.experiment",
+      "target": "tropoi.inputs"
+    },
+    {
+      "kind": "imports",
       "module_edges": 1,
       "runtime_module_edges": 1,
       "source": "tropoi.run.experiment",
@@ -478,8 +492,8 @@
     },
     {
       "kind": "imports",
-      "module_edges": 3,
-      "runtime_module_edges": 3,
+      "module_edges": 7,
+      "runtime_module_edges": 7,
       "source": "tropoi.run.experiment",
       "target": "tropoi.physics"
     },
@@ -996,14 +1010,19 @@
       "modules": 6
     },
     {
+      "id": "tropoi.inputs",
+      "internal_edges": 0,
+      "modules": 1
+    },
+    {
       "id": "tropoi.numerics.native",
       "internal_edges": 1,
       "modules": 2
     },
     {
       "id": "tropoi.physics",
-      "internal_edges": 33,
-      "modules": 20
+      "internal_edges": 32,
+      "modules": 21
     },
     {
       "id": "tropoi.physics.native",
@@ -1057,8 +1076,8 @@
     },
     {
       "id": "tropoi.run.experiment",
-      "internal_edges": 7,
-      "modules": 5
+      "internal_edges": 9,
+      "modules": 6
     },
     {
       "id": "tropoi.run.held_suarez",

@@ -101,6 +101,26 @@
   "nodes": [
     {
       "decorators": [
+        "dataclass(frozen=True)"
+      ],
+      "external_bases": [],
+      "id": "tropoi.inputs.Entry",
+      "members": [],
+      "module": "tropoi.inputs",
+      "qualname": "Entry"
+    },
+    {
+      "decorators": [],
+      "external_bases": [
+        "ValueError"
+      ],
+      "id": "tropoi.inputs.InputError",
+      "members": [],
+      "module": "tropoi.inputs",
+      "qualname": "InputError"
+    },
+    {
+      "decorators": [
         "dataclasses.dataclass(frozen=True)"
       ],
       "external_bases": [],

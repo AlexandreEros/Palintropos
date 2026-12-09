@@ -9,10 +9,11 @@ Explore dependencies, call sites, possible dispatch, runtime observations and pr
 | Package | Modules | Classes | Public functions | Not analysed (non-Python files) |
 |---|---|---|---|---|
 | [`tropoi`](packages/tropoi.md) | 1 | 0 | 0 | `README.md` |
-| [`tropoi.cli`](packages/tropoi.cli.md) | 7 | 0 | 32 | `README.md` |
-| [`tropoi.numerics`](packages/tropoi.numerics.md) | 1 | 0 | 0 | – |
+| [`tropoi.cli`](packages/tropoi.cli.md) | 7 | 0 | 34 | `README.md` |
+| [`tropoi.inputs`](packages/tropoi.inputs.md) | 1 | 2 | 8 | `README.md` |
+| [`tropoi.numerics`](packages/tropoi.numerics.md) | 1 | 0 | 0 | `_native.cpython-312-x86_64-linux-gnu.so`, `_native.cpython-313-x86_64-linux-gnu.so` |
 | [`tropoi.numerics.native`](packages/tropoi.numerics.native.md) | 3 | 3 | 9 | – |
-| [`tropoi.physics`](packages/tropoi.physics.md) | 21 | 34 | 48 | `README.md` |
+| [`tropoi.physics`](packages/tropoi.physics.md) | 22 | 34 | 55 | `README.md`, `_radiation_native.cpython-312-x86_64-linux-gnu.so`, `_radiation_native.cpython-313-x86_64-linux-gnu.so` |
 | [`tropoi.physics.native`](packages/tropoi.physics.native.md) | 2 | 0 | 0 | – |
 | [`tropoi.physics.radiation`](packages/tropoi.physics.radiation.md) | 8 | 17 | 26 | `README.md` |
 | [`tropoi.representation`](packages/tropoi.representation.md) | 2 | 0 | 1 | `README.md` |
@@ -20,10 +21,10 @@ Explore dependencies, call sites, possible dispatch, runtime observations and pr
 | [`tropoi.representation.diagnostics`](packages/tropoi.representation.diagnostics.md) | 10 | 20 | 31 | `README.md` |
 | [`tropoi.representation.visual`](packages/tropoi.representation.visual.md) | 31 | 65 | 111 | `ATMOSPHERE_VIEW.md`, `HELD_SUAREZ_CLIMATE.md`, `README.md`, `sky_view.html`, `terrain_globe.html` |
 | [`tropoi.run`](packages/tropoi.run.md) | 3 | 1 | 5 | `README.md` |
-| [`tropoi.run.airless`](packages/tropoi.run.airless.md) | 4 | 2 | 17 | – |
+| [`tropoi.run.airless`](packages/tropoi.run.airless.md) | 4 | 2 | 14 | – |
 | [`tropoi.run.bve`](packages/tropoi.run.bve.md) | 5 | 2 | 3 | `README.md` |
 | [`tropoi.run.custom`](packages/tropoi.run.custom.md) | 7 | 12 | 15 | `INITIAL_STATES.md`, `README.md` |
-| [`tropoi.run.experiment`](packages/tropoi.run.experiment.md) | 5 | 7 | 18 | `README.md` |
+| [`tropoi.run.experiment`](packages/tropoi.run.experiment.md) | 6 | 7 | 21 | `README.md` |
 | [`tropoi.run.held_suarez`](packages/tropoi.run.held_suarez.md) | 8 | 5 | 37 | `README.md` |
 | [`tropoi.run.pe`](packages/tropoi.run.pe.md) | 5 | 1 | 2 | `GUIDE.md`, `README.md` |
 | [`tropoi.run.radiative`](packages/tropoi.run.radiative.md) | 5 | 2 | 15 | `README.md` |
@@ -37,7 +38,7 @@ Explore dependencies, call sites, possible dispatch, runtime observations and pr
 | [`tropoi.spatial.terrain`](packages/tropoi.spatial.terrain.md) | 8 | 10 | 10 | `IMPORT.md`, `README.md` |
 | [`tropoi.spatial.transforms`](packages/tropoi.spatial.transforms.md) | 6 | 5 | 6 | `README.md` |
 | [`tropoi.spatial.transforms.cuda`](packages/tropoi.spatial.transforms.cuda.md) | 2 | 0 | 2 | `README.md`, `legendre.cu`, `legendre_stages.cu`, `sh_matrix.cu` |
-| [`tropoi.temporal`](packages/tropoi.temporal.md) | 11 | 17 | 33 | `README.md`, `SAVED_RUNS.md`, `SEMI_IMPLICIT.md` |
+| [`tropoi.temporal`](packages/tropoi.temporal.md) | 11 | 17 | 33 | `README.md`, `SAVED_RUNS.md`, `SEMI_IMPLICIT.md`, `_substrate_native.cpython-312-x86_64-linux-gnu.so`, `_substrate_native.cpython-313-x86_64-linux-gnu.so` |
 | [`tropoi.temporal.native`](packages/tropoi.temporal.native.md) | 2 | 0 | 0 | – |
 | [`tropoi.temporal.tendencies`](packages/tropoi.temporal.tendencies.md) | 7 | 8 | 9 | `PRIMITIVE_EQUATIONS.md`, `README.md`, `RETAINED_TRUNCATION.md`, `SHALLOW_WATER.md` |
 
@@ -50,6 +51,7 @@ Explore dependencies, call sites, possible dispatch, runtime observations and pr
 | [`calls/cli-capsule-command.mmd`](calls/cli-capsule-command.mmd) | `tropoi.cli.capsule._command` |
 | [`calls/cli-gen.mmd`](calls/cli-gen.mmd) | `tropoi.cli.main._cmd_gen` |
 | [`calls/cli-inspect.mmd`](calls/cli-inspect.mmd) | `tropoi.cli.main._cmd_inspect` |
+| [`calls/cli-list-collection.mmd`](calls/cli-list-collection.mmd) | `tropoi.cli.main._cmd_list_collection` |
 | [`calls/cli-list-experiments.mmd`](calls/cli-list-experiments.mmd) | `tropoi.cli.main._cmd_list_experiments` |
 | [`calls/cli-list-models.mmd`](calls/cli-list-models.mmd) | `tropoi.cli.main._cmd_list_models` |
 | [`calls/cli-list-scenarios.mmd`](calls/cli-list-scenarios.mmd) | `tropoi.cli.main._cmd_list_scenarios` |
@@ -72,19 +74,20 @@ Explore dependencies, call sites, possible dispatch, runtime observations and pr
 | [`calls/custom-initial-states.mmd`](calls/custom-initial-states.mmd) | Custom initial states from Python (src/tropoi/run/custom/INITIAL_STATES.md) | `tropoi.run.custom.execute.run_initial_state`, `tropoi.run.custom.presets.initial_state_from_preset`, `tropoi.run.custom.prepare.prepare_bve_state`, `tropoi.run.custom.prepare.prepare_swe_state` | – |
 | [`calls/experiment-from-python.mmd`](calls/experiment-from-python.mmd) | An experiment's resolved solver configuration from Python (src/tropoi/run/experiment/README.md) | `tropoi.run.experiment.configure` | – |
 | [`calls/terrain-raster.mmd`](calls/terrain-raster.mmd) | Terrain rasters from Python: read an elevation file, write 16-bit grey (src/tropoi/spatial/terrain/IMPORT.md) | `tropoi.spatial.terrain.raster.read_elevation`, `tropoi.spatial.terrain.raster.encode_grey16` | – |
-| [`calls/airless-mercury.mmd`](calls/airless-mercury.mmd) | Airless-body thermal experiment: presets and tier-2 output reader (Planet One) | `tropoi.run.airless.config.mercury_vpw99`, `tropoi.run.airless.config.mercury_hayne_analogue`, `tropoi.run.airless.experiment.load_tier2` | [docs/architecture/subsystems/airless.md](../../../docs/architecture/subsystems/airless.md) |
+| [`calls/airless-mercury.mmd`](calls/airless-mercury.mmd) | Airless-body thermal experiment: tier-2 output reader (Planet One); experiments come from definitions (experiment-from-python) | `tropoi.run.airless.experiment.load_tier2` | [docs/architecture/subsystems/airless.md](../../../docs/architecture/subsystems/airless.md) |
 
 ## Coverage
 
-* Packages: 32 discovered, 32 with a page.
-* Import module records: 216 discovered (including namespace placeholders), 216 listed on a package page.
-* Classes: 263 discovered, 263 drawn on a package page (25 in [the inheritance overview](class-inheritance.mmd)).
-* Both containment views cover 26 directories, 123 Python files, 263 class definitions, leaving out files and directories that define no class.
-* CLI handlers: 14 discovered, each with a call graph.
-* Public Python entry-point candidates: 44; 18 are roots of declared paths, 26 excluded with a reason.
+* Packages: 33 discovered, 33 with a page.
+* Import module records: 219 discovered (including namespace placeholders), 219 listed on a package page.
+* Classes: 265 discovered, 265 drawn on a package page (25 in [the inheritance overview](class-inheritance.mmd)).
+* Both containment views cover 27 directories, 124 Python files, 265 class definitions, leaving out files and directories that define no class.
+* CLI handlers: 15 discovered, each with a call graph.
+* Public Python entry-point candidates: 43; 16 are roots of declared paths, 27 excluded with a reason.
 
 **Deliberate exclusions**
 
+* `tropoi.physics.materials.ledlow_1992`: the Ledlow et al. (1992) c_p law in code, verified by its tests; the VPW99 surface definitions state the same law as data (tests/test_inputs.py checks they agree) and the Planet One heat1d comparison injects it
 * `tropoi.physics.monin_obukhov.stable_mix`: Isca's free-atmosphere stable mixing factor; grey-Mars leaves free_atm_diff off so nothing calls it, but it is part of the referenced formulation and its published checksum is the exact test of the stable branch
 * `tropoi.physics.monin_obukhov_cuda.clear_cache`: drops the compiled RawKernel so a test can force recompilation; no workflow starts here
 * `tropoi.physics.monin_obukhov_cuda.kernel_available`: capability probe for callers and tests deciding whether the fused path can run; no workflow starts here

@@ -4,6 +4,7 @@ flowchart LR
     subgraph g_tropoi_ocli_oexperiment["cli.experiment"]
         n_tropoi_ocli_oexperiment_o__resolve["#95;resolve()"]
         n_tropoi_ocli_oexperiment_odescribe["describe()"]
+        n_tropoi_ocli_oexperiment_oinspect__component["inspect#95;component()"]
         n_tropoi_ocli_oexperiment_oinspect__experiment["inspect#95;experiment()"]
     end
     subgraph g_tropoi_ocli_omain["cli.main"]
@@ -13,6 +14,29 @@ flowchart LR
         n_tropoi_ocli_omain_o__inspect__snapshot["#95;inspect#95;snapshot()"]
         n_tropoi_ocli_omain_o__names__experiment["#95;names#95;experiment()"]
         n_tropoi_ocli_omain_o__resolve__inspect__target["#95;resolve#95;inspect#95;target()"]
+    end
+    subgraph g_tropoi_oinputs["inputs"]
+        n_tropoi_oinputs_oEntry{{"Entry"}}
+        n_tropoi_oinputs_oInputError{{"InputError"}}
+        n_tropoi_oinputs_o__collection["#95;collection()"]
+        n_tropoi_oinputs_oentries["entries()"]
+        n_tropoi_oinputs_ofind["find()"]
+        n_tropoi_oinputs_ois__path["is#95;path()"]
+        n_tropoi_oinputs_oload["load()"]
+        n_tropoi_oinputs_oread["read()"]
+        n_tropoi_oinputs_oroots["roots()"]
+    end
+    subgraph g_tropoi_ophysics_oorientation["physics.orientation"]
+        n_tropoi_ophysics_oorientation_oaxis__in__orbit__frame["axis#95;in#95;orbit#95;frame()"]
+        n_tropoi_ophysics_oorientation_oequatorial__to__ecliptic["equatorial#95;to#95;ecliptic()"]
+        n_tropoi_ophysics_oorientation_oorbit__normal["orbit#95;normal()"]
+        n_tropoi_ophysics_oorientation_operiapsis__direction["periapsis#95;direction()"]
+        n_tropoi_ophysics_oorientation_ospin__axis["spin#95;axis()"]
+        n_tropoi_ophysics_oorientation_ounit__vector["unit#95;vector()"]
+    end
+    subgraph g_tropoi_ophysics_ostar["physics.star"]
+        n_tropoi_ophysics_ostar_oStar_oblackbody["Star.blackbody()"]
+        n_tropoi_ophysics_ostar_ostar__from__definition["star#95;from#95;definition()"]
     end
     subgraph g_tropoi_orepresentation_oarchive_oairless["representation.archive.airless"]
         n_tropoi_orepresentation_oarchive_oairless_oAirlessArchive{{"AirlessArchive"}}
@@ -80,11 +104,19 @@ flowchart LR
     end
     subgraph g_tropoi_orun_oexperiment_ocatalog["run.experiment.catalog"]
         n_tropoi_orun_oexperiment_ocatalog_oDefinition{{"Definition"}}
-        n_tropoi_orun_oexperiment_ocatalog_obuiltin__directory["builtin#95;directory()"]
         n_tropoi_orun_oexperiment_ocatalog_odefinitions["definitions()"]
         n_tropoi_orun_oexperiment_ocatalog_oload["load()"]
         n_tropoi_orun_oexperiment_ocatalog_oresolve["resolve()"]
-        n_tropoi_orun_oexperiment_ocatalog_osearch__directories["search#95;directories()"]
+    end
+    subgraph g_tropoi_orun_oexperiment_ocomponents["run.experiment.components"]
+        n_tropoi_orun_oexperiment_ocomponents_o__check["#95;check()"]
+        n_tropoi_orun_oexperiment_ocomponents_o__primary__gm["#95;primary#95;gm()"]
+        n_tropoi_orun_oexperiment_ocomponents_o__schema["#95;schema()"]
+        n_tropoi_orun_oexperiment_ocomponents_o__system__entry["#95;system#95;entry()"]
+        n_tropoi_orun_oexperiment_ocomponents_oderived["derived()"]
+        n_tropoi_orun_oexperiment_ocomponents_oplanet__values["planet#95;values()"]
+        n_tropoi_orun_oexperiment_ocomponents_ostar__values["star#95;values()"]
+        n_tropoi_orun_oexperiment_ocomponents_osurface__values["surface#95;values()"]
     end
     subgraph g_tropoi_orun_oexperiment_odocument["run.experiment.document"]
         n_tropoi_orun_oexperiment_odocument_oDocument{{"Document"}}
@@ -113,8 +145,12 @@ flowchart LR
         n_tropoi_otemporal_osimulation_oSimulation_o____init____["Simulation.#95;#95;init#95;#95;()"]
     end
     n_tropoi_ocli_oexperiment_o__resolve --> n_tropoi_orun_oexperiment_ocatalog_oresolve
+    n_tropoi_ocli_oexperiment_oinspect__component --> n_tropoi_oinputs_ois__path
+    n_tropoi_ocli_oexperiment_oinspect__component --> n_tropoi_oinputs_oload
+    n_tropoi_ocli_oexperiment_oinspect__component --> n_tropoi_orun_oexperiment_ocomponents_oderived
     n_tropoi_ocli_oexperiment_oinspect__experiment --> n_tropoi_ocli_oexperiment_o__resolve
     n_tropoi_ocli_oexperiment_oinspect__experiment --> n_tropoi_ocli_oexperiment_odescribe
+    n_tropoi_ocli_omain_o__cmd__inspect --> n_tropoi_ocli_oexperiment_oinspect__component
     n_tropoi_ocli_omain_o__cmd__inspect --> n_tropoi_ocli_oexperiment_oinspect__experiment
     n_tropoi_ocli_omain_o__cmd__inspect --> n_tropoi_ocli_omain_o__describe__state__fields
     n_tropoi_ocli_omain_o__cmd__inspect --> n_tropoi_ocli_omain_o__error
@@ -127,6 +163,25 @@ flowchart LR
     n_tropoi_ocli_omain_o__inspect__snapshot --> n_tropoi_ocli_omain_o__error
     n_tropoi_ocli_omain_o__inspect__snapshot --> n_tropoi_orepresentation_oarchive_ocapsule_oopen__simulation
     n_tropoi_ocli_omain_o__names__experiment --> n_tropoi_orun_oexperiment_ocatalog_odefinitions
+    n_tropoi_oinputs_o__collection -->|instantiate| n_tropoi_oinputs_oInputError
+    n_tropoi_oinputs_oentries -->|instantiate| n_tropoi_oinputs_oEntry
+    n_tropoi_oinputs_oentries -->|instantiate| n_tropoi_oinputs_oInputError
+    n_tropoi_oinputs_oentries --> n_tropoi_oinputs_o__collection
+    n_tropoi_oinputs_oentries --> n_tropoi_oinputs_oroots
+    n_tropoi_oinputs_ofind -->|instantiate| n_tropoi_oinputs_oEntry
+    n_tropoi_oinputs_ofind -->|instantiate| n_tropoi_oinputs_oInputError
+    n_tropoi_oinputs_ofind --> n_tropoi_oinputs_o__collection
+    n_tropoi_oinputs_ofind --> n_tropoi_oinputs_oentries
+    n_tropoi_oinputs_ofind --> n_tropoi_oinputs_ois__path
+    n_tropoi_oinputs_oload --> n_tropoi_oinputs_ofind
+    n_tropoi_oinputs_oload --> n_tropoi_oinputs_oread
+    n_tropoi_oinputs_oread -->|instantiate| n_tropoi_oinputs_oInputError
+    n_tropoi_oinputs_oroots -->|instantiate| n_tropoi_oinputs_oInputError
+    n_tropoi_ophysics_oorientation_oaxis__in__orbit__frame --> n_tropoi_ophysics_oorientation_oorbit__normal
+    n_tropoi_ophysics_oorientation_oaxis__in__orbit__frame --> n_tropoi_ophysics_oorientation_operiapsis__direction
+    n_tropoi_ophysics_oorientation_ospin__axis --> n_tropoi_ophysics_oorientation_oequatorial__to__ecliptic
+    n_tropoi_ophysics_oorientation_ospin__axis --> n_tropoi_ophysics_oorientation_ounit__vector
+    n_tropoi_ophysics_ostar_ostar__from__definition --> n_tropoi_ophysics_ostar_oStar_oblackbody
     n_tropoi_orepresentation_oarchive_oairless_oAirlessArchive -->|#95;#95;init#95;#95;| n_tropoi_orepresentation_oarchive_oairless_oAirlessArchive_o____init____
     n_tropoi_orepresentation_oarchive_oairless_oAirlessArchive_o____init____ --> n_tropoi_orepresentation_oarchive_olocal__resource_oresource
     n_tropoi_orepresentation_oarchive_oairless_ois__airless__archive --> n_tropoi_orepresentation_oarchive_olocal__resource_oresource
@@ -188,8 +243,8 @@ flowchart LR
     n_tropoi_orepresentation_oarchive_oviewer__manifest_oviewer__manifest --> n_tropoi_ospatial_oenvironment_oPlanetaryParameters_ofrom__earth__like
     n_tropoi_orepresentation_ovisual_oquantities_oquantity -->|instantiate| n_tropoi_orepresentation_ovisual_oquantities_oQuantityUnavailableError
     n_tropoi_orepresentation_ovisual_oviewer__columns_odescribe --> n_tropoi_orepresentation_ovisual_oselection_oreductions
+    n_tropoi_orun_oexperiment_ocatalog_odefinitions --> n_tropoi_oinputs_oentries
     n_tropoi_orun_oexperiment_ocatalog_odefinitions -->|instantiate| n_tropoi_orun_oexperiment_ocatalog_oDefinition
-    n_tropoi_orun_oexperiment_ocatalog_odefinitions --> n_tropoi_orun_oexperiment_ocatalog_osearch__directories
     n_tropoi_orun_oexperiment_ocatalog_odefinitions -->|instantiate| n_tropoi_orun_oexperiment_odocument_oDocumentError
     n_tropoi_orun_oexperiment_ocatalog_oload --> n_tropoi_orun_oexperiment_ocatalog_oload
     n_tropoi_orun_oexperiment_ocatalog_oload -->|instantiate| n_tropoi_orun_oexperiment_odocument_oDocument
@@ -198,14 +253,40 @@ flowchart LR
     n_tropoi_orun_oexperiment_ocatalog_oresolve -->|instantiate| n_tropoi_orun_oexperiment_odocument_oDocument
     n_tropoi_orun_oexperiment_ocatalog_oresolve --> n_tropoi_orun_oexperiment_odocument_oapply__overrides
     n_tropoi_orun_oexperiment_ocatalog_oresolve --> n_tropoi_orun_oexperiment_omodels_oresolve__document
-    n_tropoi_orun_oexperiment_ocatalog_osearch__directories --> n_tropoi_orun_oexperiment_ocatalog_obuiltin__directory
+    n_tropoi_orun_oexperiment_ocomponents_o__check -->|instantiate| n_tropoi_orun_oexperiment_odocument_oDocumentError
+    n_tropoi_orun_oexperiment_ocomponents_o__primary__gm --> n_tropoi_oinputs_oload
+    n_tropoi_orun_oexperiment_ocomponents_o__primary__gm --> n_tropoi_orun_oexperiment_ocomponents_ostar__values
+    n_tropoi_orun_oexperiment_ocomponents_o__schema -->|instantiate| n_tropoi_orun_oexperiment_odocument_oDocumentError
+    n_tropoi_orun_oexperiment_ocomponents_o__system__entry --> n_tropoi_oinputs_oload
+    n_tropoi_orun_oexperiment_ocomponents_o__system__entry -->|instantiate| n_tropoi_orun_oexperiment_odocument_oDocumentError
+    n_tropoi_orun_oexperiment_ocomponents_oderived --> n_tropoi_oinputs_oentries
+    n_tropoi_orun_oexperiment_ocomponents_oderived --> n_tropoi_oinputs_oload
+    n_tropoi_orun_oexperiment_ocomponents_oderived --> n_tropoi_ophysics_oorientation_oaxis__in__orbit__frame
+    n_tropoi_orun_oexperiment_ocomponents_oderived --> n_tropoi_ophysics_oorientation_ospin__axis
+    n_tropoi_orun_oexperiment_ocomponents_oderived --> n_tropoi_ophysics_ostar_ostar__from__definition
+    n_tropoi_orun_oexperiment_ocomponents_oderived --> n_tropoi_orun_oexperiment_ocomponents_o__primary__gm
+    n_tropoi_orun_oexperiment_ocomponents_oderived --> n_tropoi_orun_oexperiment_ocomponents_o__system__entry
+    n_tropoi_orun_oexperiment_ocomponents_oderived --> n_tropoi_orun_oexperiment_ocomponents_oplanet__values
+    n_tropoi_orun_oexperiment_ocomponents_oderived --> n_tropoi_orun_oexperiment_ocomponents_ostar__values
+    n_tropoi_orun_oexperiment_ocomponents_oderived --> n_tropoi_orun_oexperiment_ocomponents_osurface__values
+    n_tropoi_orun_oexperiment_ocomponents_oplanet__values --> n_tropoi_orun_oexperiment_ocomponents_o__check
+    n_tropoi_orun_oexperiment_ocomponents_oplanet__values --> n_tropoi_orun_oexperiment_ocomponents_o__schema
+    n_tropoi_orun_oexperiment_ocomponents_oplanet__values -->|instantiate| n_tropoi_orun_oexperiment_odocument_oDocumentError
+    n_tropoi_orun_oexperiment_ocomponents_ostar__values --> n_tropoi_ophysics_ostar_ostar__from__definition
+    n_tropoi_orun_oexperiment_ocomponents_ostar__values --> n_tropoi_orun_oexperiment_ocomponents_o__schema
+    n_tropoi_orun_oexperiment_ocomponents_ostar__values -->|instantiate| n_tropoi_orun_oexperiment_odocument_oDocumentError
+    n_tropoi_orun_oexperiment_ocomponents_osurface__values --> n_tropoi_orun_oexperiment_ocomponents_o__check
+    n_tropoi_orun_oexperiment_ocomponents_osurface__values --> n_tropoi_orun_oexperiment_ocomponents_o__schema
     n_tropoi_orun_oexperiment_odocument_oapply__overrides -->|instantiate| n_tropoi_orun_oexperiment_odocument_oDocumentError
+    n_tropoi_orun_oexperiment_omodels_oresolve__document -->|instantiate| n_tropoi_orun_oexperiment_odocument_oDocument
     n_tropoi_orun_oexperiment_omodels_oresolve__document -->|instantiate| n_tropoi_orun_oexperiment_odocument_oDocumentError
     n_tropoi_ospatial_ogrids_oquadrature_ogauss__latitudes --> n_tropoi_ospatial_ogrids_oquadrature_ogauss__latitude__nodes
     n_tropoi_otemporal_osimulation_oSimulation -->|#95;#95;init#95;#95;| n_tropoi_otemporal_osimulation_oSimulation_o____init____
     classDef root stroke-width:3px
     classDef truncated stroke-dasharray:4 3
     class n_tropoi_ocli_omain_o__cmd__inspect root
+    class n_tropoi_oinputs_oroots truncated
+    class n_tropoi_ophysics_ostar_oStar_oblackbody truncated
     class n_tropoi_orepresentation_oarchive_oairless_oAirlessArchive_o____init____ truncated
     class n_tropoi_orepresentation_oarchive_ocapsule_oCapsuleStorage_o____init____ truncated
     class n_tropoi_orepresentation_oarchive_oheld__suarez_oHeldSuarezStorage_o____init____ truncated

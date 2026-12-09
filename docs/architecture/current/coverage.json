@@ -9,8 +9,6 @@
       "tropoi.representation.visual.sky.standalone_page",
       "tropoi.representation.visual.sky.star_path_column",
       "tropoi.representation.visual.sky.write_sky_page",
-      "tropoi.run.airless.config.mercury_hayne_analogue",
-      "tropoi.run.airless.config.mercury_vpw99",
       "tropoi.run.airless.experiment.load_tier2",
       "tropoi.run.custom.execute.run_initial_state",
       "tropoi.run.custom.prepare.prepare_bve_state",
@@ -85,14 +83,13 @@
         "doc": "docs/architecture/subsystems/airless.md",
         "name": "airless-mercury",
         "roots": [
-          "tropoi.run.airless.config.mercury_vpw99",
-          "tropoi.run.airless.config.mercury_hayne_analogue",
           "tropoi.run.airless.experiment.load_tier2"
         ],
-        "title": "Airless-body thermal experiment: presets and tier-2 output reader (Planet One)"
+        "title": "Airless-body thermal experiment: tier-2 output reader (Planet One); experiments come from definitions (experiment-from-python)"
       }
     ],
     "excluded": {
+      "tropoi.physics.materials.ledlow_1992": "the Ledlow et al. (1992) c_p law in code, verified by its tests; the VPW99 surface definitions state the same law as data (tests/test_inputs.py checks they agree) and the Planet One heat1d comparison injects it",
       "tropoi.physics.monin_obukhov.stable_mix": "Isca's free-atmosphere stable mixing factor; grey-Mars leaves free_atm_diff off so nothing calls it, but it is part of the referenced formulation and its published checksum is the exact test of the stable branch",
       "tropoi.physics.monin_obukhov_cuda.clear_cache": "drops the compiled RawKernel so a test can force recompilation; no workflow starts here",
       "tropoi.physics.monin_obukhov_cuda.kernel_available": "capability probe for callers and tests deciding whether the fused path can run; no workflow starts here",
@@ -122,11 +119,12 @@
     }
   },
   "discovered": {
-    "classes": 263,
+    "classes": 265,
     "cli_handlers": {
       "cli-capsule-command": "tropoi.cli.capsule._command",
       "cli-gen": "tropoi.cli.main._cmd_gen",
       "cli-inspect": "tropoi.cli.main._cmd_inspect",
+      "cli-list-collection": "tropoi.cli.main._cmd_list_collection",
       "cli-list-experiments": "tropoi.cli.main._cmd_list_experiments",
       "cli-list-models": "tropoi.cli.main._cmd_list_models",
       "cli-list-scenarios": "tropoi.cli.main._cmd_list_scenarios",
@@ -145,6 +143,9 @@
       ],
       "tropoi.physics.column.thin_atmosphere_surface_pressure_pa": [
         "tropoi.physics.column.thin_atmosphere_surface_pressure_pa"
+      ],
+      "tropoi.physics.materials.ledlow_1992": [
+        "tropoi.physics.materials.ledlow_1992"
       ],
       "tropoi.physics.monin_obukhov.stable_mix": [
         "tropoi.physics.monin_obukhov.stable_mix"
@@ -213,12 +214,6 @@
       "tropoi.representation.visual.timeline.build_timeline_overview": [
         "tropoi.representation.visual.timeline.build_timeline_overview"
       ],
-      "tropoi.run.airless.config.mercury_hayne_analogue": [
-        "tropoi.run.airless.config.mercury_hayne_analogue"
-      ],
-      "tropoi.run.airless.config.mercury_vpw99": [
-        "tropoi.run.airless.config.mercury_vpw99"
-      ],
       "tropoi.run.airless.experiment.load_tier2": [
         "tropoi.run.airless.experiment.load_tier2"
       ],
@@ -282,16 +277,16 @@
         "tropoi.temporal.hooks.rk4_real_axis_limit"
       ]
     },
-    "functions": 2235,
-    "modules": 216,
-    "packages": 32
+    "functions": 2257,
+    "modules": 219,
+    "packages": 33
   },
   "limits": {
     "call_sites": {
-      "builtin": 5103,
-      "external": 3243,
-      "internal": 4009,
-      "unresolved": 5384
+      "builtin": 5164,
+      "external": 3305,
+      "internal": 4074,
+      "unresolved": 5439
     },
     "dynamic_import_sites": {
       "tropoi.representation.archive.writer": 1
@@ -334,8 +329,17 @@
       "tropoi.cli": [
         "README.md"
       ],
-      "tropoi.physics": [
+      "tropoi.inputs": [
         "README.md"
+      ],
+      "tropoi.numerics": [
+        "_native.cpython-312-x86_64-linux-gnu.so",
+        "_native.cpython-313-x86_64-linux-gnu.so"
+      ],
+      "tropoi.physics": [
+        "README.md",
+        "_radiation_native.cpython-312-x86_64-linux-gnu.so",
+        "_radiation_native.cpython-313-x86_64-linux-gnu.so"
       ],
       "tropoi.physics.radiation": [
         "README.md"
@@ -414,7 +418,9 @@
       "tropoi.temporal": [
         "README.md",
         "SAVED_RUNS.md",
-        "SEMI_IMPLICIT.md"
+        "SEMI_IMPLICIT.md",
+        "_substrate_native.cpython-312-x86_64-linux-gnu.so",
+        "_substrate_native.cpython-313-x86_64-linux-gnu.so"
       ],
       "tropoi.temporal.tendencies": [
         "PRIMITIVE_EQUATIONS.md",
@@ -437,12 +443,9 @@
     "call_graphs": {
       "airless-mercury": {
         "packages": [
-          "tropoi.physics",
           "tropoi.run.airless"
         ],
         "roots": [
-          "tropoi.run.airless.config.mercury_vpw99",
-          "tropoi.run.airless.config.mercury_hayne_analogue",
           "tropoi.run.airless.experiment.load_tier2"
         ]
       },
@@ -471,6 +474,8 @@
       "cli-inspect": {
         "packages": [
           "tropoi.cli",
+          "tropoi.inputs",
+          "tropoi.physics",
           "tropoi.representation.archive",
           "tropoi.representation.visual",
           "tropoi.run.experiment",
@@ -482,9 +487,19 @@
           "tropoi.cli.main._cmd_inspect"
         ]
       },
+      "cli-list-collection": {
+        "packages": [
+          "tropoi.cli",
+          "tropoi.inputs"
+        ],
+        "roots": [
+          "tropoi.cli.main._cmd_list_collection"
+        ]
+      },
       "cli-list-experiments": {
         "packages": [
           "tropoi.cli",
+          "tropoi.inputs",
           "tropoi.run.experiment"
         ],
         "roots": [
@@ -621,6 +636,7 @@
       },
       "custom-initial-states": {
         "packages": [
+          "tropoi.inputs",
           "tropoi.representation.archive",
           "tropoi.run",
           "tropoi.run.bve",
@@ -646,6 +662,7 @@
       },
       "experiment-from-python": {
         "packages": [
+          "tropoi.inputs",
           "tropoi.run.experiment"
         ],
         "roots": [
@@ -702,15 +719,15 @@
         ]
       }
     },
-    "classes": 263,
+    "classes": 265,
     "classes_in_inheritance_overview": 25,
     "containment": {
-      "class": 263,
-      "module": 123,
-      "package": 26
+      "class": 265,
+      "module": 124,
+      "package": 27
     },
-    "modules": 216,
-    "package_pages": 32
+    "modules": 219,
+    "package_pages": 33
   },
   "rules": {
     "cli_handlers": "every <parser>.set_defaults(<keyword>=<function>) handler gets calls/cli-<name>.mmd",
@@ -720,6 +737,6 @@
   },
   "scope_file": {
     "path": "docs/architecture/entry-points.toml",
-    "sha256": "51cdc427140c76f271904021710074a74e72247acf2763a7ea47f6ca52e46726"
+    "sha256": "b988922eaad68a549740f4cca2bdff989cfe8934a48072bb65b49e6d8a124689"
   }
 }
