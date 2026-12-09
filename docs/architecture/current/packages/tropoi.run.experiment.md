@@ -95,6 +95,7 @@ classDiagram
     class c_tropoi_orun_oexperiment_odocument_oDocument["Document (run.experiment.document)"]
     c_tropoi_orun_oexperiment_odocument_oDocument : +canonical#95;json()
     c_tropoi_orun_oexperiment_odocument_oDocument : +model
+    c_tropoi_orun_oexperiment_odocument_oDocument : +science#95;sha256()
     c_tropoi_orun_oexperiment_odocument_oDocument : +sha256()
     class c_tropoi_orun_oexperiment_odocument_oDocumentError["DocumentError (run.experiment.document)"]
     c_tropoi_orun_oexperiment_odocument_oDocumentError : external base ValueError

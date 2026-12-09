@@ -4772,6 +4772,10 @@
         },
         {
           "kind": "method",
+          "name": "science_sha256"
+        },
+        {
+          "kind": "method",
           "name": "sha256"
         }
       ],

@@ -9963,6 +9963,11 @@
     {
       "kind": "call",
       "source": "tropoi.run.experiment.models._airless",
+      "target": "tropoi.run.experiment.models._run_directory"
+    },
+    {
+      "kind": "call",
+      "source": "tropoi.run.experiment.models._airless",
       "target": "tropoi.run.experiment.models._stratum"
     },
     {
@@ -10093,6 +10098,11 @@
     {
       "kind": "call",
       "source": "tropoi.run.experiment.models._held_suarez",
+      "target": "tropoi.run.experiment.models._run_directory"
+    },
+    {
+      "kind": "call",
+      "source": "tropoi.run.experiment.models._held_suarez",
       "target": "tropoi.run.experiment.models._until_day"
     },
     {
@@ -10189,6 +10199,11 @@
       "kind": "call",
       "source": "tropoi.run.experiment.models._radiative",
       "target": "tropoi.run.experiment.models._renamed"
+    },
+    {
+      "kind": "call",
+      "source": "tropoi.run.experiment.models._radiative",
+      "target": "tropoi.run.experiment.models._run_directory"
     },
     {
       "kind": "call",
@@ -26124,6 +26139,13 @@
       "type": "function"
     },
     {
+      "id": "tropoi.run.experiment.document.Document.science_sha256",
+      "kind": "method",
+      "module": "tropoi.run.experiment.document",
+      "qualname": "Document.science_sha256",
+      "type": "function"
+    },
+    {
       "id": "tropoi.run.experiment.document.Document.sha256",
       "kind": "method",
       "module": "tropoi.run.experiment.document",
@@ -26401,6 +26423,13 @@
       "kind": "function",
       "module": "tropoi.run.experiment.models",
       "qualname": "_renamed",
+      "type": "function"
+    },
+    {
+      "id": "tropoi.run.experiment.models._run_directory",
+      "kind": "function",
+      "module": "tropoi.run.experiment.models",
+      "qualname": "_run_directory",
       "type": "function"
     },
     {
