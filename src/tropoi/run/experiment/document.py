@@ -119,13 +119,21 @@ def restate(base: dict, stated) -> dict:
     return out
 
 
+def _mergeable(base, over) -> bool:
+    """Two tables merge key by key, unless they are of different kinds
+    (``kind = "latlon"`` over ``kind = "points"``): a table of another kind
+    replaces the old one whole."""
+    return (isinstance(over, dict) and isinstance(base, dict)
+            and ("kind" not in over or over.get("kind") == base.get("kind")))
+
+
 def merge(base: dict, over: dict) -> dict:
-    """``over`` merged into a copy of ``base``: tables key by key, every
-    other value replaced, and a quantity ``over`` restates in another
-    spelling replaced too (:func:`restate`)."""
+    """``over`` merged into a copy of ``base``: tables key by key (unless
+    their ``kind`` differs), every other value replaced, and a quantity
+    ``over`` restates in another spelling replaced too (:func:`restate`)."""
     out = restate(base, _paths(over))
     for key, value in over.items():
-        if isinstance(value, dict) and isinstance(out.get(key), dict):
+        if _mergeable(out.get(key), value):
             out[key] = merge(out[key], value)
         else:
             out[key] = copy.deepcopy(value)
@@ -163,7 +171,7 @@ def apply_overrides(doc: dict, overrides) -> dict:
             if not isinstance(child, dict):
                 raise DocumentError(f"--set {text!r}: {key!r} is not a table")
             node = child
-        if isinstance(value, dict) and isinstance(node.get(keys[-1]), dict):
+        if _mergeable(node.get(keys[-1]), value):
             node[keys[-1]] = merge(node[keys[-1]], value)
         else:
             node[keys[-1]] = value

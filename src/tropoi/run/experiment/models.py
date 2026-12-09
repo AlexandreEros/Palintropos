@@ -238,6 +238,30 @@ def _identity(document: Document, r: Reader) -> str:
     return document.content.get("id") or document.name
 
 
+_COLUMN_KEYS = {"latlon": ("nlat", "nlon"), "gauss": ("nlat", "nlon"),
+                "points": ("lat_deg", "lon_deg")}
+
+
+def _columns(value) -> dict:
+    """An airless column set: ``{kind = "latlon"|"gauss", nlat, nlon}`` or
+    ``{kind = "points", lat_deg = [...], lon_deg = [...]}``."""
+    kind = value.get("kind") if isinstance(value, dict) else None
+    if kind not in _COLUMN_KEYS:
+        raise DocumentError(f"discretization.columns: a table with kind = one of "
+                            f"{sorted(_COLUMN_KEYS)}, not {value!r}")
+    need = _COLUMN_KEYS[kind]
+    if set(value) != {"kind", *need}:
+        raise DocumentError(f"discretization.columns: kind = {kind!r} takes exactly "
+                            f"{list(need)}, not {sorted(set(value) - {'kind'})}")
+    if kind == "points":
+        if not (isinstance(value["lat_deg"], list) and isinstance(value["lon_deg"], list)
+                and len(value["lat_deg"]) == len(value["lon_deg"]) > 0):
+            raise DocumentError("discretization.columns: lat_deg and lon_deg are lists "
+                                "of the same, non-zero length")
+        return dict(value)
+    return {"kind": kind, "nlat": _count(value["nlat"]), "nlon": _count(value["nlon"])}
+
+
 def _run_directory(base, config) -> pathlib.Path:
     """``<base>/<id>-<8 hex digits>``. The digits hash the resolved
     configuration without its id, so the same science (however the
@@ -611,7 +635,8 @@ def _airless(document: Document, r: Reader) -> Resolved:
     r.put(kw, "surface.emissivity", "emissivity", _number)
     r.put(kw, "surface.geothermal_flux_w_m2", "geothermal_flux", _number)
     r.put(kw, "initial.temperature_k", "initial_temperature", _number)
-    r.put(kw, "discretization.columns", "columns")
+    if r.has("discretization.columns"):
+        kw["columns"] = _columns(r.get("discretization.columns"))
     vertical: dict = {}
     r.put(vertical, "discretization.top_thickness_m", "top_thickness", _number)
     r.put(vertical, "discretization.max_stretch", "max_stretch", _number)

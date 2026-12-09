@@ -208,6 +208,21 @@ def test_the_run_directory_follows_the_science_not_its_spelling():
     assert directory().split("/")[-1].startswith("held-suarez-smoke-")
 
 
+@pytest.mark.parametrize("value", ["2", '{kind="gauss", nlat=4}', '{kind="hex", n=3}',
+                                   '{kind="points", lat_deg=[0.0], lon_deg=[]}'])
+def test_malformed_airless_columns_are_refused_when_resolved(value):
+    with pytest.raises(DocumentError, match="discretization.columns"):
+        resolve("mercury-vpw99", [f"discretization.columns={value}"])
+
+
+def test_a_table_of_another_kind_replaces_the_old_one():
+    points = 'discretization.columns={kind="points", lat_deg=[0.0], lon_deg=[90.0]}'
+    _, resolved = resolve("mercury-vpw99", [points])
+    assert resolved.config.columns == {"kind": "points", "lat_deg": [0.0], "lon_deg": [90.0]}
+    _, resolved = resolve("mercury-vpw99", ["discretization.columns={nlat=45}"])
+    assert resolved.config.columns == {"kind": "latlon", "nlat": 45, "nlon": 180}
+
+
 def test_a_process_can_be_switched_off():
     _, resolved = resolve("earth-gray-dry", ["physics.drag=false"])
     assert resolved.config.drag is None

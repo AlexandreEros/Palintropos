@@ -118,6 +118,17 @@ def run_command(argv) -> int:
         return int(resolved.execute(control) or 0)
     except DocumentError as exc:
         parser.error(str(exc))
+    except RuntimeError as exc:
+        # The checkpointed runners' refusals (a modified source tree, a run
+        # directory holding another experiment, a damaged checkpoint) are
+        # reported as errors, not tracebacks. Their modules are already
+        # imported by the run.
+        from tropoi.run.held_suarez.checkpoint import CheckpointError
+        from tropoi.run.held_suarez.experiment import RunError
+        if not isinstance(exc, (RunError, CheckpointError)):
+            raise
+        print(f"tropoi run: {exc}", file=sys.stderr)
+        return 2
 
 
 def list_experiments(args) -> int:
