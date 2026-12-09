@@ -23,7 +23,7 @@ Explore dependencies, call sites, possible dispatch, runtime observations and pr
 | [`tropoi.run.airless`](packages/tropoi.run.airless.md) | 4 | 2 | 17 | – |
 | [`tropoi.run.bve`](packages/tropoi.run.bve.md) | 5 | 2 | 3 | `README.md` |
 | [`tropoi.run.custom`](packages/tropoi.run.custom.md) | 7 | 12 | 15 | `INITIAL_STATES.md`, `README.md` |
-| [`tropoi.run.experiment`](packages/tropoi.run.experiment.md) | 4 | 6 | 13 | `README.md` |
+| [`tropoi.run.experiment`](packages/tropoi.run.experiment.md) | 5 | 7 | 18 | `README.md` |
 | [`tropoi.run.held_suarez`](packages/tropoi.run.held_suarez.md) | 8 | 5 | 37 | `README.md` |
 | [`tropoi.run.pe`](packages/tropoi.run.pe.md) | 5 | 1 | 2 | `GUIDE.md`, `README.md` |
 | [`tropoi.run.radiative`](packages/tropoi.run.radiative.md) | 5 | 2 | 15 | `README.md` |
@@ -77,9 +77,9 @@ Explore dependencies, call sites, possible dispatch, runtime observations and pr
 ## Coverage
 
 * Packages: 32 discovered, 32 with a page.
-* Import module records: 215 discovered (including namespace placeholders), 215 listed on a package page.
-* Classes: 262 discovered, 262 drawn on a package page (25 in [the inheritance overview](class-inheritance.mmd)).
-* Both containment views cover 26 directories, 122 Python files, 262 class definitions, leaving out files and directories that define no class.
+* Import module records: 216 discovered (including namespace placeholders), 216 listed on a package page.
+* Classes: 263 discovered, 263 drawn on a package page (25 in [the inheritance overview](class-inheritance.mmd)).
+* Both containment views cover 26 directories, 123 Python files, 263 class definitions, leaving out files and directories that define no class.
 * CLI handlers: 14 discovered, each with a call graph.
 * Public Python entry-point candidates: 44; 18 are roots of declared paths, 26 excluded with a reason.
 

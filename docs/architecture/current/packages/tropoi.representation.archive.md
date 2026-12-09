@@ -56,6 +56,7 @@ flowchart LR
     p_tropoi_orun["package run"]
     p_tropoi_orun_obve["package run.bve"]
     p_tropoi_orun_ocustom["package run.custom"]
+    p_tropoi_orun_oexperiment["package run.experiment"]
     p_tropoi_orun_ope["package run.pe"]
     p_tropoi_orun_oswe["package run.swe"]
     p_tropoi_ospatial["package spatial"]
@@ -105,6 +106,7 @@ flowchart LR
     p_tropoi_orun_ocustom -.->|1| n_tropoi_orepresentation_oarchive_oprepared__terrain
     p_tropoi_orun_ocustom -.->|1| n_tropoi_orepresentation_oarchive_oschema
     p_tropoi_orun_ocustom -.->|1| n_tropoi_orepresentation_oarchive_owriter
+    p_tropoi_orun_oexperiment -.->|1| n_tropoi_orepresentation_oarchive_owriter
     p_tropoi_orun_ope -.->|2| n_tropoi_orepresentation_oarchive_oprepared__terrain
     p_tropoi_orun_ope -.->|1| n_tropoi_orepresentation_oarchive_oschema
     p_tropoi_orun_ope -.->|1| n_tropoi_orepresentation_oarchive_owriter
@@ -134,6 +136,7 @@ flowchart LR
     class p_tropoi_orun other
     class p_tropoi_orun_obve other
     class p_tropoi_orun_ocustom other
+    class p_tropoi_orun_oexperiment other
     class p_tropoi_orun_ope other
     class p_tropoi_orun_oswe other
     class p_tropoi_ospatial other

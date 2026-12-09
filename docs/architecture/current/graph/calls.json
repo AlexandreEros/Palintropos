@@ -9921,6 +9921,16 @@
       "target": "tropoi.run.experiment.document._drop"
     },
     {
+      "kind": "self",
+      "source": "tropoi.run.experiment.models.Resolved.execution_fingerprint",
+      "target": "tropoi.run.experiment.models.Resolved.config_dict"
+    },
+    {
+      "kind": "self",
+      "source": "tropoi.run.experiment.models.Resolved.run_directory",
+      "target": "tropoi.run.experiment.models.Resolved.execution_fingerprint"
+    },
+    {
       "kind": "instantiate",
       "source": "tropoi.run.experiment.models._adaptive_step",
       "target": "tropoi.run.experiment.document.DocumentError"
@@ -9978,7 +9988,12 @@
     {
       "kind": "call",
       "source": "tropoi.run.experiment.models._airless",
-      "target": "tropoi.run.experiment.models._run_directory"
+      "target": "tropoi.run.experiment.models._prepare"
+    },
+    {
+      "kind": "call",
+      "source": "tropoi.run.experiment.models._airless",
+      "target": "tropoi.run.experiment.models._record"
     },
     {
       "kind": "call",
@@ -10068,6 +10083,21 @@
     {
       "kind": "call",
       "source": "tropoi.run.experiment.models._flag_core",
+      "target": "tropoi.run.experiment.record.experiment_record"
+    },
+    {
+      "kind": "call",
+      "source": "tropoi.run.experiment.models._flag_core",
+      "target": "tropoi.run.experiment.record.invocation_record"
+    },
+    {
+      "kind": "call",
+      "source": "tropoi.run.experiment.models._flag_core",
+      "target": "tropoi.run.held_suarez.experiment.code_identity"
+    },
+    {
+      "kind": "call",
+      "source": "tropoi.run.experiment.models._flag_core",
       "target": "tropoi.run.pe.config.PERunConfig.resolve"
     },
     {
@@ -10123,7 +10153,12 @@
     {
       "kind": "call",
       "source": "tropoi.run.experiment.models._held_suarez",
-      "target": "tropoi.run.experiment.models._run_directory"
+      "target": "tropoi.run.experiment.models._prepare"
+    },
+    {
+      "kind": "call",
+      "source": "tropoi.run.experiment.models._held_suarez",
+      "target": "tropoi.run.experiment.models._record"
     },
     {
       "kind": "call",
@@ -10169,6 +10204,11 @@
       "kind": "call",
       "source": "tropoi.run.experiment.models._orbital_illumination",
       "target": "tropoi.run.radiative.config._time_of_perihelion_for_equinox_start"
+    },
+    {
+      "kind": "call",
+      "source": "tropoi.run.experiment.models._prepare",
+      "target": "tropoi.run.experiment.record.prepare_run_directory"
     },
     {
       "kind": "instantiate",
@@ -10218,17 +10258,22 @@
     {
       "kind": "call",
       "source": "tropoi.run.experiment.models._radiative",
+      "target": "tropoi.run.experiment.models._prepare"
+    },
+    {
+      "kind": "call",
+      "source": "tropoi.run.experiment.models._radiative",
       "target": "tropoi.run.experiment.models._process"
     },
     {
       "kind": "call",
       "source": "tropoi.run.experiment.models._radiative",
-      "target": "tropoi.run.experiment.models._renamed"
+      "target": "tropoi.run.experiment.models._record"
     },
     {
       "kind": "call",
       "source": "tropoi.run.experiment.models._radiative",
-      "target": "tropoi.run.experiment.models._run_directory"
+      "target": "tropoi.run.experiment.models._renamed"
     },
     {
       "kind": "call",
@@ -10254,6 +10299,11 @@
       "kind": "call",
       "source": "tropoi.run.experiment.models._radiative",
       "target": "tropoi.temporal.schedule.duration_in"
+    },
+    {
+      "kind": "call",
+      "source": "tropoi.run.experiment.models._record",
+      "target": "tropoi.run.experiment.record.write_record"
     },
     {
       "kind": "instantiate",
@@ -10289,6 +10339,41 @@
       "kind": "instantiate",
       "source": "tropoi.run.experiment.models.resolve_document",
       "target": "tropoi.run.experiment.document.Reader"
+    },
+    {
+      "kind": "instantiate",
+      "source": "tropoi.run.experiment.record._check",
+      "target": "tropoi.run.experiment.record.RunDirectoryError"
+    },
+    {
+      "kind": "call",
+      "source": "tropoi.run.experiment.record.experiment_record",
+      "target": "tropoi.run.experiment.record.standalone_document"
+    },
+    {
+      "kind": "call",
+      "source": "tropoi.run.experiment.record.prepare_run_directory",
+      "target": "tropoi.run.experiment.record._check"
+    },
+    {
+      "kind": "call",
+      "source": "tropoi.run.experiment.record.write_record",
+      "target": "tropoi.representation.archive.writer.atomic_write_text"
+    },
+    {
+      "kind": "call",
+      "source": "tropoi.run.experiment.record.write_record",
+      "target": "tropoi.run.experiment.record._check"
+    },
+    {
+      "kind": "call",
+      "source": "tropoi.run.experiment.record.write_record",
+      "target": "tropoi.run.experiment.record.experiment_record"
+    },
+    {
+      "kind": "call",
+      "source": "tropoi.run.experiment.record.write_record",
+      "target": "tropoi.run.experiment.record.invocation_record"
     },
     {
       "kind": "call",
@@ -26311,10 +26396,31 @@
       "type": "function"
     },
     {
+      "id": "tropoi.run.experiment.models.Resolved.document_fingerprint",
+      "kind": "method",
+      "module": "tropoi.run.experiment.models",
+      "qualname": "Resolved.document_fingerprint",
+      "type": "function"
+    },
+    {
       "id": "tropoi.run.experiment.models.Resolved.execute",
       "kind": "method",
       "module": "tropoi.run.experiment.models",
       "qualname": "Resolved.execute",
+      "type": "function"
+    },
+    {
+      "id": "tropoi.run.experiment.models.Resolved.execution_fingerprint",
+      "kind": "method",
+      "module": "tropoi.run.experiment.models",
+      "qualname": "Resolved.execution_fingerprint",
+      "type": "function"
+    },
+    {
+      "id": "tropoi.run.experiment.models.Resolved.run_directory",
+      "kind": "method",
+      "module": "tropoi.run.experiment.models",
+      "qualname": "Resolved.run_directory",
       "type": "function"
     },
     {
@@ -26437,6 +26543,13 @@
       "type": "function"
     },
     {
+      "id": "tropoi.run.experiment.models._prepare",
+      "kind": "function",
+      "module": "tropoi.run.experiment.models",
+      "qualname": "_prepare",
+      "type": "function"
+    },
+    {
       "id": "tropoi.run.experiment.models._process",
       "kind": "function",
       "module": "tropoi.run.experiment.models",
@@ -26451,17 +26564,17 @@
       "type": "function"
     },
     {
+      "id": "tropoi.run.experiment.models._record",
+      "kind": "function",
+      "module": "tropoi.run.experiment.models",
+      "qualname": "_record",
+      "type": "function"
+    },
+    {
       "id": "tropoi.run.experiment.models._renamed",
       "kind": "function",
       "module": "tropoi.run.experiment.models",
       "qualname": "_renamed",
-      "type": "function"
-    },
-    {
-      "id": "tropoi.run.experiment.models._run_directory",
-      "kind": "function",
-      "module": "tropoi.run.experiment.models",
-      "qualname": "_run_directory",
       "type": "function"
     },
     {
@@ -26511,6 +26624,55 @@
       "kind": "function",
       "module": "tropoi.run.experiment.models",
       "qualname": "resolve_document",
+      "type": "function"
+    },
+    {
+      "id": "tropoi.run.experiment.record.RunDirectoryError",
+      "kind": "class",
+      "module": "tropoi.run.experiment.record",
+      "qualname": "RunDirectoryError",
+      "type": "class"
+    },
+    {
+      "id": "tropoi.run.experiment.record._check",
+      "kind": "function",
+      "module": "tropoi.run.experiment.record",
+      "qualname": "_check",
+      "type": "function"
+    },
+    {
+      "id": "tropoi.run.experiment.record.experiment_record",
+      "kind": "function",
+      "module": "tropoi.run.experiment.record",
+      "qualname": "experiment_record",
+      "type": "function"
+    },
+    {
+      "id": "tropoi.run.experiment.record.invocation_record",
+      "kind": "function",
+      "module": "tropoi.run.experiment.record",
+      "qualname": "invocation_record",
+      "type": "function"
+    },
+    {
+      "id": "tropoi.run.experiment.record.prepare_run_directory",
+      "kind": "function",
+      "module": "tropoi.run.experiment.record",
+      "qualname": "prepare_run_directory",
+      "type": "function"
+    },
+    {
+      "id": "tropoi.run.experiment.record.standalone_document",
+      "kind": "function",
+      "module": "tropoi.run.experiment.record",
+      "qualname": "standalone_document",
+      "type": "function"
+    },
+    {
+      "id": "tropoi.run.experiment.record.write_record",
+      "kind": "function",
+      "module": "tropoi.run.experiment.record",
+      "qualname": "write_record",
       "type": "function"
     },
     {

@@ -3141,6 +3141,14 @@
         "function"
       ],
       "source": "tropoi.run.experiment.models",
+      "target": "tropoi.run.experiment.record"
+    },
+    {
+      "kind": "imports",
+      "scopes": [
+        "function"
+      ],
+      "source": "tropoi.run.experiment.models",
       "target": "tropoi.run.held_suarez.checkpoint"
     },
     {
@@ -3214,6 +3222,14 @@
       ],
       "source": "tropoi.run.experiment.models",
       "target": "tropoi.temporal.tendencies.held_suarez"
+    },
+    {
+      "kind": "imports",
+      "scopes": [
+        "function"
+      ],
+      "source": "tropoi.run.experiment.record",
+      "target": "tropoi.representation.archive.writer"
     },
     {
       "kind": "imports",
@@ -3398,6 +3414,14 @@
       ],
       "source": "tropoi.run.lifecycle",
       "target": "tropoi.representation.archive.writer"
+    },
+    {
+      "kind": "imports",
+      "scopes": [
+        "function"
+      ],
+      "source": "tropoi.run.lifecycle",
+      "target": "tropoi.run.experiment.record"
     },
     {
       "kind": "imports",
@@ -6538,6 +6562,21 @@
         "importlib",
         "json",
         "math",
+        "pathlib",
+        "typing"
+      ],
+      "third_party_imports": []
+    },
+    {
+      "category": "code",
+      "dynamic_import_calls": 0,
+      "id": "tropoi.run.experiment.record",
+      "is_package": false,
+      "path": "tropoi/run/experiment/record.py",
+      "stdlib_imports": [
+        "__future__",
+        "datetime",
+        "json",
         "pathlib",
         "typing"
       ],

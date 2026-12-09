@@ -4842,7 +4842,19 @@
         },
         {
           "kind": "method",
+          "name": "document_fingerprint"
+        },
+        {
+          "kind": "method",
           "name": "execute"
+        },
+        {
+          "kind": "method",
+          "name": "execution_fingerprint"
+        },
+        {
+          "kind": "method",
+          "name": "run_directory"
         },
         {
           "kind": "method",
@@ -4861,6 +4873,16 @@
       "members": [],
       "module": "tropoi.run.experiment.models",
       "qualname": "RunControl"
+    },
+    {
+      "decorators": [],
+      "external_bases": [
+        "RuntimeError"
+      ],
+      "id": "tropoi.run.experiment.record.RunDirectoryError",
+      "members": [],
+      "module": "tropoi.run.experiment.record",
+      "qualname": "RunDirectoryError"
     },
     {
       "decorators": [],

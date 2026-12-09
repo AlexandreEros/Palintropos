@@ -41,6 +41,7 @@ flowchart LR
     p_tropoi_orun_ope -->|1| n_tropoi_orun_olifecycle
     p_tropoi_orun_oswe -->|1| n_tropoi_orun_olifecycle
     n_tropoi_orun_olifecycle -.->|2| p_tropoi_orepresentation_oarchive
+    n_tropoi_orun_olifecycle -.->|1| p_tropoi_orun_oexperiment
     classDef other fill:none,stroke-dasharray:3 3
     class p_tropoi_orepresentation_oarchive other
     class p_tropoi_orun_oairless other
