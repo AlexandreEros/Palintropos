@@ -51,21 +51,21 @@ def run(name: str = "earth", **changes) -> dict:
     total = [global_energy(model, x0, cfg.gravity)["total"]]
     ke0 = global_energy(model, x0, cfg.gravity)["kinetic"]
     t0 = time.perf_counter()
-    for _ in range(cfg.steps_per_day * DAYS):
+    for _ in range(cfg.step_at(DAYS * 86400.0)):
         stepper.step()
         total.append(global_energy(model, stepper.state, cfg.gravity)["total"])
     wall = time.perf_counter() - t0
     e = (np.array(total) - total[0]) / ke0
-    spd = cfg.steps_per_day
+    ends = [cfg.step_at(d * 86400.0) for d in range(DAYS + 1)]   # day d ends after step ends[d]
     hour = int(round(3600.0 / cfg.dt))
     return {"dt": cfg.dt, "raw_nu": cfg.raw_nu, "raw_alpha": cfg.raw_alpha,
             "damping_scheme": cfg.damping_scheme, "initial_kinetic_j_m2": ke0,
             "daily_total_change_over_initial_kinetic":
-                [float(e[(d + 1) * spd] - e[d * spd]) for d in range(DAYS)],
+                [float(e[ends[d + 1]] - e[ends[d]]) for d in range(DAYS)],
             "startup_step_over_initial_kinetic": float(e[1]),
             "after_hours_over_initial_kinetic": {str(h): float(e[h * hour])
                                                  for h in (1, 2, 3, 4, 6, 12, 24)},
-            "seconds_per_step_with_energy_every_step": wall / (spd * DAYS)}
+            "seconds_per_step_with_energy_every_step": wall / ends[-1]}
 
 
 def main() -> None:

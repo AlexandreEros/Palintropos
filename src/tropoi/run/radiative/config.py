@@ -31,8 +31,8 @@ class RadiativeConfig:
     rotation, used for the run length and the reporting cadence. It places
     no condition on ``dt``: an event due at time T (a daily sample, a state
     file, a checkpoint, the end of the run) happens after the first step
-    that reaches it, step ``ceil(T / dt)`` (:meth:`step_at`), and its
-    records carry that step's model time. When ``dt`` divides 86400 s every
+    whose time reaches it (:meth:`step_at`, which allows only floating-point
+    rounding), and its records carry that step's model time. When ``dt`` divides 86400 s every
     event falls exactly on its time."""
 
     experiment_id: str

@@ -219,14 +219,14 @@ class RadiativeRun:
                 self._sums[k] += s[k]
             self._count += 1
 
-    def _arrays(self) -> dict[str, np.ndarray]:
+    def _arrays(self, c: Optional[dict]) -> dict[str, np.ndarray]:
+        """``c``: the coupling's ``state_dict()``, None without a coupling."""
         import cupy as cp
         sd = self.stepper.state_dict()
         arrays = {"x_curr": cp.asnumpy(sd["x_curr"])}
         if sd["x_prev"] is not None:
             arrays["x_prev"] = cp.asnumpy(sd["x_prev"])
-        if self.coupling is not None:
-            c = self.coupling.state_dict()
+        if c is not None:
             if c["surface_temperature"] is not None:
                 arrays["surface_temperature"] = c["surface_temperature"]
             for name, v in (c["radiation"]["fluxes"] or {}).items():
@@ -242,8 +242,8 @@ class RadiativeRun:
         sd.pop("x_curr")
         sd.pop("x_prev")
         coupling = None
-        if self.coupling is not None:
-            c = self.coupling.state_dict()
+        c = None if self.coupling is None else self.coupling.state_dict()
+        if c is not None:
             fluxes = c["radiation"]["fluxes"]
             coupling = {"budget_time": c["budget_time"], "budget": c["budget"],
                         "radiation_calls": c["radiation"]["calls"],
@@ -256,7 +256,7 @@ class RadiativeRun:
                 "config_sha256": self.config_sha256, "code": self.code,
                 "environment": environment_identity(),
                 "transform": transform_identity(self.model)}
-        path = write_checkpoint(self.run_dir / "checkpoints", self.step, self._arrays(), meta)
+        path = write_checkpoint(self.run_dir / "checkpoints", self.step, self._arrays(c), meta)
         prune_checkpoints(self.run_dir / "checkpoints", self.cfg.keep_checkpoints)
         atomic_write_bytes(self.run_dir / "series.json",
                            json.dumps(self.series, sort_keys=True).encode())
@@ -305,6 +305,10 @@ class RadiativeRun:
         if self.boundary_layer is not None:
             self.boundary_layer.load_state_dict(meta.get("boundary_layer") or {})
         self.series = {k: list(v) for k, v in meta["series"].items()}
+        if "day" in self.series and "seconds" not in self.series:
+            # begun before samples recorded their time: its dt divided a
+            # day, so each sample was taken at exactly day * 86400 s
+            self.series["seconds"] = [d * DAY_SECONDS for d in self.series["day"]]
         self._energy_prev = meta["energy_prev"]
         self._count = int(meta["count"])
         # checkpoints before "sample_step" were written only at samples

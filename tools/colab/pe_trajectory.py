@@ -84,7 +84,11 @@ def digest(run) -> dict:
         a = a.get() if hasattr(a, "get") else np.asarray(a)
         h = hashlib.sha256(np.ascontiguousarray(a).tobytes()).hexdigest()
         out[name] = h
-        total.update(name.encode() + h.encode())
+        # The held radiative fluxes entered the coupling state with #99.
+        # They get their own entries but stay out of "all", so "all" keeps
+        # one meaning across trees from before and after that change.
+        if not name.startswith("coupling/radiation/"):
+            total.update(name.encode() + h.encode())
     out["all"] = total.hexdigest()
     return out
 

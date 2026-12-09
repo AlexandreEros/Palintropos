@@ -540,6 +540,41 @@ def test_a_resumed_run_with_held_radiation_is_identical(tmp_path, dt, interval):
     axes = diagnostics(tmp_path / "full", None, run_cfg)[1]
     assert axes["daily"]["values"] == series["seconds"]
     assert abs(series["energy_residual"][-1]) < 0.02 * abs(series["column_energy_tendency"][-1])
+    if (dt, interval) == (1200.0, 4):
+        _resume_a_checkpoint_from_before_the_schedule_was_saved(cfg, tmp_path, series)
+
+
+def _resume_a_checkpoint_from_before_the_schedule_was_saved(cfg, tmp_path, series):
+    """The day-1 checkpoint rewritten as an earlier version wrote it (no
+    held radiation, no sample step, no "seconds"; dt divides a day and the
+    interval divides its steps, as that version required): resumed now, the
+    run restarts the radiation schedule and backfills each earlier sample's
+    time, so its series and the viewer's axis are complete."""
+    import shutil
+    from tropoi.representation.archive.viewer_diagnostics import diagnostics
+    from tropoi.run.held_suarez.checkpoint import read_checkpoint, write_checkpoint
+    from tropoi.run.radiative.experiment import RadiativeRun
+    legacy = tmp_path / "legacy"
+    shutil.copytree(tmp_path / "split", legacy)
+    shutil.rmtree(legacy / "checkpoints")
+    shutil.copytree(tmp_path / "full" / "checkpoints", legacy / "checkpoints")
+    ckpts = sorted((legacy / "checkpoints").glob("*.npz"))
+    for extra in ckpts[1:]:
+        extra.unlink()                                  # keep only day 1's
+    arrays, meta = read_checkpoint(ckpts[0])
+    assert meta["stepper"]["step"] == cfg.steps_per_day
+    arrays = {k: v for k, v in arrays.items() if not k.startswith("radiation_")}
+    meta["coupling"] = {k: meta["coupling"][k] for k in ("budget_time", "budget")}
+    meta.pop("sample_step")
+    meta["series"].pop("seconds")
+    ckpts[0].unlink()
+    write_checkpoint(legacy / "checkpoints", cfg.steps_per_day, arrays, meta)
+    resumed = RadiativeRun(cfg, legacy, allow_dirty=True, log=lambda s: None)
+    assert resumed.run()["status"] == "completed"
+    got = json.loads((legacy / "series.json").read_text())
+    assert got["day"] == series["day"] and got["seconds"] == series["seconds"]
+    run_cfg = json.loads((legacy / "config.json").read_text())["config"]
+    assert diagnostics(legacy, None, run_cfg)[1]["daily"]["values"] == series["seconds"]
 
 
 
