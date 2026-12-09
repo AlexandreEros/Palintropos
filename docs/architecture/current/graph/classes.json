@@ -240,6 +240,14 @@
         },
         {
           "kind": "method",
+          "name": "held_state"
+        },
+        {
+          "kind": "method",
+          "name": "load_held_state"
+        },
+        {
+          "kind": "method",
           "name": "reset"
         },
         {
@@ -5025,6 +5033,10 @@
           "name": "sha256"
         },
         {
+          "kind": "method",
+          "name": "step_at"
+        },
+        {
           "kind": "property",
           "name": "steps_per_day"
         },
@@ -5056,6 +5068,10 @@
         {
           "kind": "method",
           "name": "_arrays"
+        },
+        {
+          "kind": "method",
+          "name": "_days_reached"
         },
         {
           "kind": "method",
@@ -6549,6 +6565,10 @@
         {
           "kind": "method",
           "name": "__init__"
+        },
+        {
+          "kind": "method",
+          "name": "_host"
         },
         {
           "kind": "method",

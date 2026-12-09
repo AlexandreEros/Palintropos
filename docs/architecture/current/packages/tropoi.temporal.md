@@ -117,6 +117,7 @@ classDiagram
     class c_tropoi_otemporal_ocolumn__coupling_oColumnPhysicsCoupling["ColumnPhysicsCoupling (temporal.column#95;coupling)"]
     c_tropoi_otemporal_ocolumn__coupling_oColumnPhysicsCoupling : +#95;#95;call#95;#95;()
     c_tropoi_otemporal_ocolumn__coupling_oColumnPhysicsCoupling : +#95;#95;init#95;#95;()
+    c_tropoi_otemporal_ocolumn__coupling_oColumnPhysicsCoupling : +#95;host()
     c_tropoi_otemporal_ocolumn__coupling_oColumnPhysicsCoupling : +#95;lowest#95;wind#95;speed()
     c_tropoi_otemporal_ocolumn__coupling_oColumnPhysicsCoupling : +budget#95;means()
     c_tropoi_otemporal_ocolumn__coupling_oColumnPhysicsCoupling : +columns()
