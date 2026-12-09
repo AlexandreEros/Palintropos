@@ -13,9 +13,11 @@ Run directory layout::
     means.npz          time-mean zonal means over the averaging window
 
 Day d's records belong to step ``cfg.step_at(d * 86400 s)``, the first step
-that reaches the end of the day; ``series.json`` carries each sample's model
-time as ``seconds``, which exceeds d * 86400 s by less than one step when
-``dt`` does not divide a day. Checkpoints hold everything the step needs,
+that reaches the end of the day, at model time ``step_at(d * 86400 s) * dt``
+(:mod:`tropoi.temporal.schedule`); ``series.json`` carries it as
+``seconds``. It exceeds d * 86400 s by less than one step when ``dt`` does
+not divide a day. A step longer than a day is recorded once, as the last
+day it completes, so the recorded days need not be consecutive. Checkpoints hold everything the step needs,
 the radiation schedule included, so a resumed run continues the
 uninterrupted one exactly whatever ``dt`` and ``radiation_interval`` are.
 
@@ -168,10 +170,8 @@ class RadiativeRun:
     def _days_reached(self, step: int, start: int = 0) -> int:
         """The last day whose report is due by ``step`` (searching up from
         ``start``, a day already known to be reached)."""
-        day = start
-        while self.cfg.step_at((day + 1) * DAY_SECONDS) <= step:
-            day += 1
-        return day
+        from tropoi.temporal.schedule import last_report
+        return last_report(step, self.cfg.dt, DAY_SECONDS, start)
 
     def _mean_window_start(self) -> int:
         last = self.cfg.mean_last_days
@@ -332,8 +332,11 @@ class RadiativeRun:
                 self.stepper.step()
                 day = self._days_reached(self.step, reached)
                 if day > reached:
-                    # a step longer than a day can complete several; the
-                    # reports of all of them describe this one state
+                    # A step longer than a day can complete several days.
+                    # They describe one state at one model time, so the step
+                    # is recorded once, as the last of them (sample, state
+                    # file, checkpoint; tropoi.temporal.schedule); it is
+                    # written if any of those days is scheduled.
                     passed = range(reached + 1, day + 1)
                     reached = day
                     if not bool(cp.isfinite(self.stepper.state).all()):

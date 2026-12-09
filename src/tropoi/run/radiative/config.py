@@ -177,12 +177,9 @@ class RadiativeConfig:
 
     def step_at(self, seconds: float) -> int:
         """The step after which an event due at model time ``seconds``
-        happens: the first n with n dt >= seconds. A ratio within 1e-9 of
-        an integer counts as that integer, so an exact schedule is not
-        pushed a step late by rounding."""
-        ratio = seconds / self.dt
-        nearest = round(ratio)
-        return int(nearest) if abs(ratio - nearest) <= 1e-9 * max(1.0, ratio)             else int(math.ceil(ratio))
+        happens (:func:`tropoi.temporal.schedule.step_at`)."""
+        from tropoi.temporal.schedule import step_at
+        return step_at(seconds, self.dt)
 
     @property
     def steps_per_day(self) -> int:
