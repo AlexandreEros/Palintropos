@@ -248,3 +248,28 @@ def test_every_definition_has_an_execution_fingerprint():
     from tropoi.run.experiment import definitions
     fingerprints = {name: resolve(name)[1].execution_fingerprint() for name in definitions()}
     assert len(set(fingerprints.values())) == len(fingerprints)
+
+
+# -- refusals through the public command, before any solver is imported ----------------------
+
+@pytest.mark.parametrize("name", ["held-suarez-smoke", "earth-gray-dry", "mercury-vpw99"])
+@pytest.mark.parametrize("record", [None, "forged"])
+def test_tropoi_run_refuses_a_foreign_directory_without_cuda(name, record, tmp_path, capsys):
+    import sys
+    from tropoi.cli.main import main
+    resolved = resolve(name)[1]
+    run_dir = resolved.run_directory(tmp_path)
+    run_dir.mkdir(parents=True)
+    if record is None:
+        (run_dir / "stray.txt").write_text("x")
+    else:
+        (run_dir / "experiment.json").write_text(json.dumps(
+            {"execution_sha256": resolved.execution_fingerprint()[:8] + "0" * 56}))
+    before = set(sys.modules)
+    assert main(["run", name, "--out", str(tmp_path)]) == 2
+    err = capsys.readouterr().err
+    assert ("holds no experiment.json" if record is None else "holds another experiment") in err
+    assert sorted(m for m in set(sys.modules) - before
+                  if m.split(".")[0] in ("cupy", "matplotlib")) == []
+    assert sorted(p.name for p in run_dir.iterdir()) == \
+        (["stray.txt"] if record is None else ["experiment.json"])

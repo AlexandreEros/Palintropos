@@ -487,10 +487,10 @@ def _held_suarez(document: Document, r: Reader) -> Resolved:
     cfg = HeldSuarezConfig(**kw)
 
     def execute(resolved: Resolved, control: RunControl) -> int:
+        run_dir = _prepare(resolved, control)     # before the solver is imported
         from tropoi.run.held_suarez.checkpoint import CheckpointError
         from tropoi.run.held_suarez.experiment import HeldSuarezRun, RunError
         from tropoi.spatial.states.primitive_equations import PrimitiveEquationsStateError
-        run_dir = _prepare(resolved, control)
         try:
             run = HeldSuarezRun(resolved.config, run_dir, allow_dirty=control.allow_dirty)
         except (RunError, CheckpointError) as exc:
@@ -628,10 +628,10 @@ def _radiative(document: Document, r: Reader) -> Resolved:
         raise DocumentError(f"radiative: {exc}") from None
 
     def execute(resolved: Resolved, control: RunControl) -> int:
+        run_dir = _prepare(resolved, control)     # before the solver is imported
         from tropoi.numerics.native.build import NativeLibraryUnavailable
         from tropoi.run.radiative.experiment import CheckpointError, RadiativeRun, RunError
         from tropoi.spatial.states.primitive_equations import PrimitiveEquationsStateError
-        run_dir = _prepare(resolved, control)
         try:
             run = RadiativeRun(resolved.config, run_dir, allow_dirty=control.allow_dirty)
         except (RunError, CheckpointError, NativeLibraryUnavailable) as exc:
@@ -720,17 +720,17 @@ def _airless(document: Document, r: Reader) -> Resolved:
         plan["transient_request"] = request
 
     def execute(resolved: Resolved, control: RunControl) -> int:
-        from tropoi.run.airless.experiment import AirlessRun
-        from tropoi.run.execution import ExecutionError, resolve_backend
         if control.until is not None:
             raise DocumentError("--until does not apply to airless runs: a transient stops "
                                 "at time.duration, a periodic run when it is periodic")
+        run_dir = _prepare(resolved, control)     # before the solver is imported
+        from tropoi.run.airless.experiment import AirlessRun
+        from tropoi.run.execution import ExecutionError, resolve_backend
         try:
             backend = resolve_backend()
         except ExecutionError as exc:
             print(f"error: {exc}")
             return 2
-        run_dir = _prepare(resolved, control)
         run = AirlessRun(resolved.config, run_dir, workers=control.workers, backend=backend,
                          allow_dirty=control.allow_dirty)
         _record(run_dir, resolved, control, run)

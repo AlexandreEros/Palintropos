@@ -114,10 +114,14 @@ def run_command(argv) -> int:
         print(line)
     control = RunControl(out=args.out, until=args.until, max_wall_hours=args.max_wall_hours,
                          allow_dirty=args.allow_dirty, workers=args.workers)
+    from tropoi.run.experiment.record import RunDirectoryError
     try:
         return int(resolved.execute(control) or 0)
     except DocumentError as exc:
         parser.error(str(exc))
+    except RunDirectoryError as exc:
+        print(f"tropoi run: {exc}", file=sys.stderr)
+        return 2
     except RuntimeError as exc:
         # The checkpointed runners' refusals (a modified source tree, a run
         # directory holding another experiment, a damaged checkpoint) are
