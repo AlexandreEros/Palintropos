@@ -35,9 +35,10 @@ software, never a planetary result:
   configuration without CUDA. Held–Suarez and radiative experiments are
   reachable from `tropoi run` for the first time, and rerunning the same
   command resumes them from their checkpoints. Every former Held–Suarez,
-  radiative and airless preset is a definition. Each recorded radiative run
-  in `docs/radiation/evidence` is checked to be its definition with the
-  run's duration and heating, quantity by quantity. Historical
+  radiative and airless preset is a definition. Each recorded radiative and
+  Held–Suarez run (`docs/radiation/evidence`, `docs/runs`) is checked to be
+  its definition with the run's recorded duration, heating, step and
+  damping, quantity by quantity and exactly. Historical
   configuration hashes are not reproduced and not required. Recorded runs
   keep their own documents and provenance
   ([src/tropoi/run/experiment/README.md](src/tropoi/run/experiment/README.md)).

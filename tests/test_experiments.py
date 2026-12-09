@@ -19,71 +19,47 @@ from tropoi.temporal.schedule import duration_in, duration_seconds, parse_durati
 # Recorded runs keep their own config.json and provenance; nothing here
 # rewrites or re-identifies them. What is checked is that a migrated
 # definition states the same experiment: the same quantities with the same
-# values. It is not a hash requirement, and the document schema, its
-# derivations and the solvers' configuration layout are free to change.
-# Floats are equal up to the rounding of re-deriving an input (c_p from
-# kappa, omega from a period: a few ulps), so a relative 1e-12 separates
-# "the same input" from "a different input"; it is not a scientific
-# acceptance criterion. The experiment id is an identity, not science.
-
-_REL = 1e-12
+# values, compared exactly and key by key (a key on one side only is a
+# difference). It is not a hash requirement: the document schema, its
+# derivations and the solvers' configuration layout are free to change. The
+# experiment id is an identity, not science, and is not compared.
 
 
-def semantic_differences(resolved: dict, reference: dict, defaults: dict = None,
-                         path: str = "") -> list:
-    """Where two configuration mappings state different science. A key the
-    reference omits means its default (``defaults``) - an older document
-    written before the option existed."""
+def semantic_differences(resolved: dict, reference: dict, path: str = "") -> list:
+    """Where two configuration mappings state different values."""
     out = []
     for key in sorted(set(resolved) | set(reference)):
         if key in ("experiment_id", "schema") and not path:
             continue
         here = f"{path}{key}"
-        if key in reference:
-            ref = reference[key]
-        elif defaults is not None and key in defaults:
-            ref = defaults[key]
-        else:
+        if key not in reference or key not in resolved:
             out.append(f"{here}: only in the {'resolved' if key in resolved else 'reference'}")
             continue
-        if key not in resolved:
-            out.append(f"{here}: missing from the resolved configuration")
-            continue
-        out += _differ(resolved[key], ref, here)
+        out += _differ(resolved[key], reference[key], here)
     return out
 
 
 def _differ(a, b, here) -> list:
     if isinstance(a, dict) and isinstance(b, dict):
-        return semantic_differences(a, b, None, here + ".")
+        return semantic_differences(a, b, here + ".")
     if isinstance(a, (list, tuple)) and isinstance(b, (list, tuple)):
         if len(a) != len(b):
             return [f"{here}: lengths {len(a)} != {len(b)}"]
         return [d for i, (x, y) in enumerate(zip(a, b)) for d in _differ(x, y, f"{here}[{i}]")]
-    if isinstance(a, float) or isinstance(b, float):
-        if isinstance(a, bool) or isinstance(b, bool) or a is None or b is None:
-            return [] if a == b else [f"{here}: {a!r} != {b!r}"]
-        return [] if math.isclose(a, b, rel_tol=_REL, abs_tol=0.0) else [f"{here}: {a!r} != {b!r}"]
+    if type(a) is not type(b) and not {type(a), type(b)} <= {int, float}:
+        return [f"{here}: {a!r} != {b!r}"]
     return [] if a == b else [f"{here}: {a!r} != {b!r}"]
 
 
-def _radiative_defaults() -> dict:
-    import dataclasses
-    from tropoi.run.radiative.config import RadiativeConfig
-    out = {}
-    for f in dataclasses.fields(RadiativeConfig):
-        if f.default is not dataclasses.MISSING:
-            out[f.name] = f.default
-        elif f.default_factory is not dataclasses.MISSING:
-            out[f.name] = f.default_factory()
-    return out
-
-
-_EVIDENCE = pathlib.Path(__file__).resolve().parents[1] / "docs" / "radiation" / "evidence"
+_DOCS = pathlib.Path(__file__).resolve().parents[1] / "docs"
 
 
 def _recorded_radiative_runs():
-    return sorted(p.parent.name for p in _EVIDENCE.glob("*/config.json"))
+    """Every recorded radiative run: the evidence sets and the published runs."""
+    found = list((_DOCS / "radiation" / "evidence").glob("*/config.json"))
+    found += [p for p in (_DOCS / "runs").glob("*/config.json")
+              if "insolation" in json.loads(p.read_text(encoding="utf-8")).get("config", {})]
+    return sorted(str(p.parent.relative_to(_DOCS)) for p in found)
 
 
 def _definition_for(recorded: dict) -> tuple:
@@ -130,7 +106,7 @@ _NOT_COMPARED = {"diurnal_mean": ("period",)}
 def test_definition_states_the_recorded_radiative_experiment(run):
     """Every recorded radiative run (docs/radiation/evidence) is its
     definition, with the run's duration and heating stated as overrides."""
-    recorded = json.loads((_EVIDENCE / run / "config.json").read_text(encoding="utf-8"))["config"]
+    recorded = json.loads((_DOCS / run / "config.json").read_text(encoding="utf-8"))["config"]
     name, overrides = _definition_for(recorded)
     _, resolved = resolve(name, overrides)
     current = resolved.config_dict()
@@ -138,7 +114,22 @@ def test_definition_states_the_recorded_radiative_experiment(run):
     for key in _NOT_COMPARED.get(recorded["insolation"].get("kind"), ()):
         if key not in recorded["insolation"]:
             current["insolation"] = {k: v for k, v in current["insolation"].items() if k != key}
-    assert semantic_differences(current, recorded, _radiative_defaults()) == []
+    assert semantic_differences(current, recorded) == []
+
+
+#: The Held-Suarez production runs (docs/held_suarez/STATUS.md): run 002 is
+#: the production definition at the step and damping its provenance states.
+_HELD_SUAREZ_RUNS = {
+    "hs-T42L20-prod-001": [],
+    "hs-T42L20-prod-002": ['integration.step="720 s"', 'integration.damping_scheme="centred"'],
+}
+
+
+@pytest.mark.parametrize("run", sorted(_HELD_SUAREZ_RUNS))
+def test_definition_states_the_recorded_held_suarez_runs(run):
+    recorded = json.loads((_DOCS / "runs" / run / "config.json").read_text(encoding="utf-8"))
+    _, resolved = resolve("held-suarez", _HELD_SUAREZ_RUNS[run])
+    assert semantic_differences(resolved.config_dict(), recorded["config"]) == []
 
 
 def _factories():
@@ -168,8 +159,8 @@ def test_semantic_comparison_sees_a_changed_input():
     changed = dict(reference, gravity=reference["gravity"] * (1 + 1e-9))
     assert semantic_differences(resolved.config_dict(), changed) == [
         f"gravity: {reference['gravity']!r} != {changed['gravity']!r}"]
-    rounded = dict(reference, cp=reference["cp"] * (1 + 4e-16))
-    assert semantic_differences(resolved.config_dict(), rounded) == []
+    assert semantic_differences(resolved.config_dict(), dict(reference, extra=1)) == [
+        "extra: only in the reference"]
 
 
 #: The two retired ``run.bve.presets`` bundles, as they were.
@@ -206,6 +197,15 @@ def test_unheated_factory_configurations_are_reachable_by_overrides():
         unheated = PRESETS[name](frictional_heating=False)
         _, resolved = resolve(name, ["physics.frictional_heating=false"])
         assert semantic_differences(resolved.config_dict(), unheated.to_dict()) == []
+
+
+def test_the_run_directory_follows_the_science_not_its_spelling():
+    def directory(*overrides):
+        return resolve("held-suarez-smoke", list(overrides))[1].plan["run_directory"]
+    assert directory() == directory('integration.step="20 min"') == \
+        directory('integration.step="1200 s"')
+    assert directory('integration.step="900 s"') != directory()
+    assert directory().split("/")[-1].startswith("held-suarez-smoke-")
 
 
 def test_a_process_can_be_switched_off():

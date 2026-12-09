@@ -75,15 +75,20 @@ The document schema, its derivations and the solvers' configuration layout
 are free to change. Historical configuration hashes are not a constraint.
 
 **Migrated definitions state the same science.** `tests/test_experiments.py`
-compares each definition with every recorded radiative run in
-`docs/radiation/evidence`: quantity by quantity, with the recorded duration
-and heating applied as overrides. Floats must agree to 1e-12 relative,
-which is the rounding of re-deriving an input, not a scientific acceptance
-criterion. Recorded insolation kinds that #66 replaced are read through the
-correspondence `docs/radiation/SHARED_PHYSICS.md` records. The comparison
-does not cover the model changes recorded there, such as the equation of
-time in the Mars hour angle. The definitions are compared the same way
-with the Python factories they replace, until those are retired.
+compares definitions with the recorded runs, quantity by quantity and
+exactly, applying each run's recorded duration, heating, step and damping
+as overrides. It covers the 40 recorded radiative runs
+(`docs/radiation/evidence`, `docs/runs`) and the two Held–Suarez
+production runs. Recorded insolation kinds that #66 replaced are read
+through the correspondence `docs/radiation/SHARED_PHYSICS.md` records. The
+model changes recorded there, such as the equation of time in the Mars
+hour angle, are not claimed equivalent.
+
+The airless definitions have no recorded run configuration in the
+repository. The BVE, SWE and PE records in `docs/runs` predate today's
+flags and defaults (`docs/VALIDATION.md`). These definitions are compared
+only with the presets, factories and flag defaults they replace, until
+those are retired.
 
 **Adapters are temporary.** Each model's resolver ([models.py](models.py))
 still hands the document to the configuration class its solver consumes:
@@ -93,10 +98,10 @@ façade to keep. Each is retired when its solver reads the resolved
 experiment directly.
 
 **Run directories.** A run is written to
-`<out>/<experiment>-<8 hex digits>`. The hex digits are a hash of the
-resolved document, without its prose. Rerunning the same document resumes
-its run. An override or an edited definition starts a new directory, and is
-never mislabelled as another experiment.
+`<out>/<experiment>-<8 hex digits>`. The hex digits hash the resolved
+configuration without its id. Rerunning the same science resumes its run,
+however the document spells it. An override that changes the science
+starts a new directory, and never writes into another experiment's run.
 
 The models keep the differences their mathematics calls for. BVE and SWE
 take an adaptive CFL step. PE takes a fixed RK4 step. Held–Suarez and
