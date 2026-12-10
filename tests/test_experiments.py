@@ -415,8 +415,9 @@ def test_the_planet_rotation_reaches_the_airless_illumination():
 
 
 def test_an_explicit_zero_rotation_is_a_planet_that_does_not_rotate():
-    ill = _rotation(_rotating_mercury("planet.rotation_period=inf"))
-    assert ill.rotation.angular_speed == 0.0
+    _, resolved = resolve("mercury-vpw99", ["planet.rotation_period=inf"])
+    assert _rotation(resolved).rotation.angular_speed == 0.0
+    json.dumps(resolved.config_dict(), allow_nan=False)     # records stay strict JSON
 
 
 def test_a_retrograde_rotation_keeps_its_axis():

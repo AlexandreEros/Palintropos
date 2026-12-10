@@ -292,8 +292,10 @@ def _orbital_illumination(r: Reader, omega: Optional[float]) -> dict:
         spin["spins_per_orbit"] = r.get(key)
     elif key == "planet.mean_solar_day":
         spin["mean_solar_day"] = r.get(key, convert=duration_seconds)
+    elif omega == 0.0:
+        spin["spins_per_orbit"] = 0      # no rotation, in finite (strict JSON) form
     elif omega is not None:
-        spin["sidereal_period"] = math.inf if omega == 0.0 else 2.0 * math.pi / omega
+        spin["sidereal_period"] = 2.0 * math.pi / omega
     r.put(spin, "planet.subsolar_longitude_at_epoch_deg", "subsolar_longitude_at_epoch_deg",
           _number)
     if spin:
