@@ -1,0 +1,7 @@
+50d95dde1cf3fcf05630dde921f606b9d41fe1fe5b74750d7b83eafd49374a89  runs/hs-public-dense/dense-evidence.tar.gz
+d32b2104e7772a601545a031f128278c4464ff127e16111dc34c0b5d76086743  runs/hs-public-dense/hs-T42L20-public-001/checkpoints/checkpoint-s000006000.npz
+3286abeffa713bc9b6c7228cdd2fe6383d7020c363de023426e7c2ca9d217903  runs/hs-public-dense/hs-T42L20-public-001/states/state-d00010.npy
+d02f43f07bc8afbe316605ac7f566564371f6f5a51529d4e1c2c6b5ba8e88e21  runs/hs-public-dense/hs-T42L20-public-001/states/state-d00020.npy
+3bdcc55c64a8f4260b87a61396fad307d0e2ccbe934052def4027ee50f15f239  runs/hs-public-dense/hs-T42L20-public-001/states/state-d00030.npy
+5223bdf7b091d4325005ad49affd4224209e913a092f66ff75ea2be39d92d147  runs/hs-public-dense/hs-T42L20-public-001/states/state-d00040.npy
+8f165f4d98b9bf17de0a29c659fbd19f40af94aa533a1a7aaf747666f58204cf  runs/hs-public-dense/hs-T42L20-public-001/states/state-d00050.npy

@@ -1,0 +1,343 @@
+{
+  "config_sha256": "c8f4a12daf5fb5f82cbaecb83b54a1bda3fafe21c9c4b15e4d459a754a4cb88f",
+  "effective_truncation": 42,
+  "experiment_id": "hs-T42L20-separable-001",
+  "git_commit": "83efdd8a01ff3c0588c6fa78f2fd83cdc9cbdbf8",
+  "reference_tier_b": {
+    "failed": [],
+    "notes": [
+      "B4 not checkable (no KE spectrum stored)",
+      "B5 by construction (single unmodified run, meta.json script_sha256)",
+      "B2 at endpoints only: rel. change 3.226e-04"
+    ],
+    "verdict": "PASS"
+  },
+  "thresholds": {
+    "B2_rel_ps": 0.001,
+    "B3_T_K": 0.5,
+    "B3_ke_frac": 0.1,
+    "C1_corr": 0.98,
+    "C1_rmse_ms": 2.0,
+    "C2_lat_deg": 4.0,
+    "C2_level": 1,
+    "C2_mag_frac": 0.1,
+    "C3_rmse_K": 1.5,
+    "C4_corr": 0.9,
+    "C4_lat_deg": 5.0,
+    "C4_mag_frac": 0.2,
+    "C5_frac": 0.1,
+    "C5_sigmas": 3.0,
+    "noise_sigmas": 2.0
+  },
+  "tiers": [
+    {
+      "criteria": [
+        {
+          "detail": "no full-suite result / tests diff evidence",
+          "id": "A1",
+          "values": {},
+          "verdict": "INCOMPLETE"
+        },
+        {
+          "detail": "no new-test results",
+          "id": "A2",
+          "values": {},
+          "verdict": "INCOMPLETE"
+        },
+        {
+          "detail": "T21 L10 2-day SI smoke, forced stop + resume at day 1, bit-identical",
+          "id": "A3",
+          "values": {
+            "bit_identical": null
+          },
+          "verdict": "INCOMPLETE"
+        },
+        {
+          "detail": "branch pushed; notebook SOLVER_COMMIT is a pushed ancestor of HEAD",
+          "id": "A4",
+          "values": {
+            "pushed_ancestor": null,
+            "solver_commit": null
+          },
+          "verdict": "INCOMPLETE"
+        }
+      ],
+      "tier": "A",
+      "verdict": "INCOMPLETE"
+    },
+    {
+      "criteria": [
+        {
+          "detail": "reaches day 1200 without abort/NaN; every resume hash-verified",
+          "id": "B1",
+          "values": {
+            "aborted": 0,
+            "days_completed": 1200,
+            "days_total": 1200,
+            "resumes": 0,
+            "unverified_resumes": 0
+          },
+          "verdict": "PASS"
+        },
+        {
+          "detail": "max_d |<p_s>(d) - <p_s>(0)| / <p_s>(0) <= 1e-3 (Gaussian-weighted mean of exp(ln p_s))",
+          "id": "B2",
+          "values": {
+            "final_rel_change": 2.0797846349887584e-06,
+            "max_rel_change": 2.0797846349887584e-06,
+            "threshold": 0.001
+          },
+          "verdict": "PASS"
+        },
+        {
+          "detail": "linear trend across block means: KE <= 10 % of mean, <T> <= 0.5 K",
+          "id": "B3",
+          "values": {
+            "T_block_means": [
+              246.2940704404187,
+              246.24350743741715,
+              246.24119096936425,
+              246.23444494929515,
+              246.199354917174
+            ],
+            "T_trend_K": 0.0992467673057007,
+            "ke_block_means": [
+              128.6010007191739,
+              130.57763236123392,
+              130.21866430122466,
+              129.59260128583378,
+              131.70603228766555
+            ],
+            "ke_trend": 2.612516030791582,
+            "ke_trend_frac": 0.02007478383149537
+          },
+          "verdict": "PASS"
+        },
+        {
+          "detail": "log-log KE slope over (28, 42] < 0 and KE(42) < KE(28); L = retained (effective) truncation",
+          "id": "B4",
+          "values": {
+            "L": 42,
+            "ke_L": 0.003059284021087885,
+            "ke_l0": 0.18278152643466225,
+            "l0": 28,
+            "slope": -10.448517876631032
+          },
+          "verdict": "PASS"
+        },
+        {
+          "detail": "one configuration hash and one clean commit across every resume",
+          "id": "B5",
+          "values": {
+            "config_sha256": [
+              "c8f4a12daf5fb5f82cbaecb83b54a1bda3fafe21c9c4b15e4d459a754a4cb88f"
+            ],
+            "event_log": true,
+            "git_commits": [
+              "83efdd8a01ff3c0588c6fa78f2fd83cdc9cbdbf8"
+            ],
+            "git_dirty": false
+          },
+          "verdict": "PASS"
+        }
+      ],
+      "tier": "B",
+      "verdict": "PASS"
+    },
+    {
+      "criteria": [
+        {
+          "detail": "zonal-mean u: pattern corr >= 0.98, mass-weighted RMSE <= 2.0 m/s",
+          "id": "C1",
+          "values": {
+            "corr": 0.9925204049412706,
+            "corr_verdict": "PASS",
+            "rmse": 1.1677775022683428,
+            "rmse_verdict": "PASS",
+            "sampling_rms": 1.1295313537014366
+          },
+          "verdict": "PASS"
+        },
+        {
+          "detail": "jet max: magnitude +-10 %, latitude +-4 deg, level +-1 (per hemisphere)",
+          "id": "C2",
+          "values": {
+            "NH": {
+              "noise": [
+                0.9855002108982951,
+                2.495931564048985,
+                0.0
+              ],
+              "ours": [
+                33.15458416257169,
+                43.25419466535093,
+                4
+              ],
+              "reference": [
+                32.823398545823316,
+                46.04472663110168,
+                4
+              ],
+              "verdicts": [
+                "PASS",
+                "PASS",
+                "PASS"
+              ]
+            },
+            "SH": {
+              "noise": [
+                0.5820596367152141,
+                2.3678606248132086,
+                0.0
+              ],
+              "ours": [
+                33.20435154727228,
+                43.25419466535093,
+                4
+              ],
+              "reference": [
+                32.63193684446325,
+                40.46364817811504,
+                4
+              ],
+              "verdicts": [
+                "PASS",
+                "PASS",
+                "PASS"
+              ]
+            }
+          },
+          "verdict": "PASS"
+        },
+        {
+          "detail": "zonal-mean T mass-weighted RMSE <= 1.5 K",
+          "id": "C3",
+          "values": {
+            "rmse": 0.3397750922067434,
+            "sampling_rms": 0.2757370547834248
+          },
+          "verdict": "PASS"
+        },
+        {
+          "detail": "[T'^2], [v'T']: peak +-20 %, peak lat +-5 deg, pattern corr >= 0.9",
+          "id": "C4",
+          "values": {
+            "TsTs": {
+              "NH": {
+                "ours": [
+                  40.72870024569459,
+                  40.46364817811504
+                ],
+                "reference": [
+                  41.82644073540222,
+                  40.46364817811504
+                ],
+                "verdicts": [
+                  "PASS",
+                  "PASS"
+                ]
+              },
+              "SH": {
+                "ours": [
+                  42.82872764369181,
+                  40.46364817811504
+                ],
+                "reference": [
+                  40.23238379268746,
+                  37.673089629045336
+                ],
+                "verdicts": [
+                  "PASS",
+                  "PASS"
+                ]
+              },
+              "corr": 0.9919555848242497,
+              "corr_verdict": "PASS"
+            },
+            "vsTs": {
+              "NH": {
+                "ours": [
+                  21.40988776096193,
+                  37.673089629045336
+                ],
+                "reference": [
+                  21.461683363702164,
+                  37.673089629045336
+                ],
+                "verdicts": [
+                  "PASS",
+                  "PASS"
+                ]
+              },
+              "SH": {
+                "ours": [
+                  21.49926439942671,
+                  37.673089629045336
+                ],
+                "reference": [
+                  21.43974253009994,
+                  34.882520993773454
+                ],
+                "verdicts": [
+                  "PASS",
+                  "PASS"
+                ]
+              },
+              "corr": 0.9984689260761824,
+              "corr_verdict": "PASS"
+            }
+          },
+          "verdict": "PASS"
+        },
+        {
+          "detail": "|NH - SH| jet: FAIL only if > 10 % and > 3 sigma_block",
+          "id": "C5",
+          "values": {
+            "latitude": {
+              "mean": 1.1162127863003009,
+              "per_block": [
+                2.790531965750752,
+                2.7905464872358934,
+                2.790531965750752,
+                0.0,
+                -2.7905464872358934
+              ],
+              "sigma_block": 2.4959357852868167,
+              "verdict": "PASS"
+            },
+            "magnitude": {
+              "mean": 0.778073838084498,
+              "per_block": [
+                1.1543082583818816,
+                0.22532838906001018,
+                0.10726294725929364,
+                0.13087887989183855,
+                2.272590715829466
+              ],
+              "sigma_block": 0.9420070505917221,
+              "verdict": "PASS"
+            }
+          },
+          "verdict": "PASS"
+        },
+        {
+          "detail": "paper figures 1-3 (no verdict weight)",
+          "id": "C6",
+          "values": {
+            "jet_consistent": true,
+            "jet_lat": 43.25419466535093,
+            "jet_ms": 33.15458416257169,
+            "jet_sigma": 0.225,
+            "surface_easterlies": true,
+            "tropical_surface_u_mean": -5.631474535745538,
+            "vT_peak_lat": 37.673089629045336,
+            "vT_peak_sigma": 0.875
+          },
+          "verdict": "INFO"
+        }
+      ],
+      "tier": "C",
+      "verdict": "PASS"
+    }
+  ]
+}
