@@ -11,6 +11,13 @@ benchmark-specific Held–Suarez driver, so under the
 driver and do not validate the general PE simulator
 ([audit](../validation/REPRODUCIBILITY-AUDIT.md)).
 
+The experiment is now run through the public command line, as an ordinary
+composition of the dry primitive equations on the semi-implicit PE driver:
+`tropoi run --equations primitive-dry ...` with every input stated (see
+[held-suarez-public](../validation/held-suarez-public/)). Runs 001 and 002
+were made by a separate Held–Suarez driver, retired after commit `07f94c2`;
+their directories remain readable.
+
 | Read | Role |
 | --- | --- |
 | [STATUS.md](STATUS.md) | Completed results, provenance, measured mass leak/correction and stability interpretation |
@@ -18,7 +25,8 @@ driver and do not validate the general PE simulator
 | [PROTOCOL.md](PROTOCOL.md) | Frozen source specification, experiment choices and amendment 1 |
 | [REFERENCE_CONFIG.json](REFERENCE_CONFIG.json), [REFERENCE_B2.json](REFERENCE_B2.json) | Machine-checked reference parameters and endpoint-only reference mass evidence |
 | [DEVLOG.md](DEVLOG.md) | Dated measured development evidence, including time-order, damping, reference corrections and performance |
-| [Driver](../../src/tropoi/run/held_suarez/README.md) | Implementation, CLI, checkpoints and statistics |
+| [Public composition](../validation/held-suarez-public/) | Run 002's inputs, the reconstructed canonical invocation and the evidence of the public runs |
+| [Acceptance report](../../src/tropoi/run/held_suarez/README.md) | `python -m tropoi.run.held_suarez report`: the tiers applied to a run directory |
 | [Semi-implicit scheme](../../src/tropoi/temporal/SEMI_IMPLICIT.md), [retained truncation](../../src/tropoi/temporal/tendencies/RETAINED_TRUNCATION.md) | Numerical derivations and bounds |
 | [Climate figure](../../src/tropoi/representation/visual/HELD_SUAREZ_CLIMATE.md) | Saved-state sampling, definitions and reproducible rendering |
 

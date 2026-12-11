@@ -691,10 +691,11 @@ streamlines, and the page says so.
   inside it is refused, except under `assets/`, the repository's place for
   derived products.
 - **Held–Suarez experiments** open through `open_simulation` as PE
-  simulations (`representation.archive.held_suarez`). Older configurations read
-  the way `HeldSuarezConfig.from_dict` reads them: a missing `schema` key means
-  version 1, and missing constants take the dataclass defaults. The page lists
-  which keys were defaulted.
+  simulations (`representation.archive.held_suarez`); these directories were
+  written by the retired Held–Suarez driver. Older configurations read the
+  way that driver read them: a missing `schema` key means version 1, and
+  missing constants take its defaults. The page lists which keys were
+  defaulted.
 - **Accumulated statistics are not snapshots.** An experiment with
   `statistics.npz`/`series.json` but no `states/`, or a reference run with only
   `series.npz` (such as the Dinosaur reference), opens with zero snapshots or is

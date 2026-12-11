@@ -217,7 +217,7 @@ def test_a_resume_may_not_change_the_transform_evaluator(tmp_path, monkeypatch):
     TROPOI_SH_BACKEND picks between them without touching config_sha256 or
     the commit. A restart that would swap them has to be refused, or one
     experiment ends up holding two numerics."""
-    from tropoi.run.held_suarez.experiment import RunError
+    from tropoi.run.provenance import RunError
     from tropoi.run.radiative.experiment import RadiativeRun
     cfg = _tiny_bl(2, "mars-bl-evaluator")
     # Pin both ends rather than inheriting the ambient default, so the test
@@ -236,7 +236,7 @@ def test_a_resume_may_not_change_the_transform_evaluator(tmp_path, monkeypatch):
     # but it is not unknown: dense was then the only evaluator, so it is
     # inferred rather than waived. Otherwise moving the default would
     # continue every old experiment on different numerics in silence.
-    from tropoi.run.held_suarez.checkpoint import (list_checkpoints,
+    from tropoi.run.checkpoint import (list_checkpoints,
                                                    read_checkpoint,
                                                    write_checkpoint)
     ckpt_dir = tmp_path / "r" / "checkpoints"
@@ -380,7 +380,7 @@ def test_the_tides_tool_restores_and_replays_a_boundary_layer_checkpoint(
     the last checkpoint interval onto the run's own saved state exactly."""
     import importlib
     import sys
-    from tropoi.run.held_suarez.checkpoint import list_checkpoints, read_checkpoint
+    from tropoi.run.checkpoint import list_checkpoints, read_checkpoint
     from tropoi.run.radiative.experiment import RadiativeRun
     sys.path.insert(0, str(pathlib.Path(__file__).resolve().parents[1] / "tools" / "radiation"))
     tides = importlib.import_module("mars_tides")

@@ -149,8 +149,8 @@ def _stored_latitudes(run_dir: pathlib.Path):
 
 
 def _nominal_truncation(config: Mapping[str, Any]) -> int:
-    """The evolved truncation the config declares (cf. HeldSuarezConfig
-    .retained_cut): ``retained_truncation`` or the 2/3 product cut."""
+    """The evolved truncation the config declares: ``retained_truncation``
+    or the 2/3 product cut."""
     retained = config.get("retained_truncation")
     if retained is not None:
         return int(retained)
@@ -412,7 +412,7 @@ def _footer_lines(result: SectionResult, run: dict, plotter: str | None,
     ]
 
 
-#: How the run's daily KE and T series are weighted (experiment.daily_sample):
+#: How the run's daily KE and T series are weighted (run.zonal_statistics.daily_sample):
 #: Gaussian area weights times sigma-layer thicknesses, no local p_s factor.
 _WEIGHTING = "area- and σ-weighted (not mass-weighted)\n"
 

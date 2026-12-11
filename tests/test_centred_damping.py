@@ -414,23 +414,6 @@ def test_lagged_default_is_bitwise_the_sequential_factor_path():
     assert st.state.tobytes() == (x_next - (1.0 - ALPHA) * dd).tobytes()
 
 
-def test_config_has_damping_scheme_field_defaulting_to_lagged():
-    from tropoi.run.held_suarez.config import HeldSuarezConfig, production_config
-    a = production_config()
-    assert a.damping_scheme == "lagged"
-    assert a.to_dict()["damping_scheme"] == "lagged"
-    c = a.with_(damping_scheme="centred")
-    assert c.sha256() != a.sha256()
-    assert HeldSuarezConfig.from_dict(c.to_dict()).damping_scheme == "centred"
-    with pytest.raises(ValueError, match="damping_scheme"):
-        a.with_(damping_scheme="exp")
-    # a config document written before the field existed still loads
-    d = a.to_dict()
-    del d["damping_scheme"]
-    assert HeldSuarezConfig.from_dict(d).damping_scheme == "lagged"
-    print(f"\nproduction config sha256 (lagged) {a.sha256()}\n  centred {c.sha256()}")
-
-
 # ---------------------------------------------------------------------------
 # 3. GPU: rest, T21 L10 convergence
 # ---------------------------------------------------------------------------
@@ -442,7 +425,7 @@ def test_centred_isothermal_rest_is_preserved_bitwise(hs):
     from tropoi.temporal.tendencies.held_suarez import NewtonianRelaxation
     cfg, model, terms, dampers, op, _ = hs
     no_relax = (NewtonianRelaxation(model, HeldSuarezParameters(k_a=0.0, k_s=0.0)),)
-    x0 = isothermal_rest_state(model.l_max, cfg.nlev, temperature=300.0,
+    x0 = isothermal_rest_state(model.l_max, model.nlev, temperature=300.0,
                                surface_pressure=1e5).coeffs
     st = SemiImplicitLeapfrogStepper(model.tendency, op, DT_PROD, explicit_terms=no_relax,
                                      dampers=dampers, damping_scheme="centred")
@@ -456,7 +439,7 @@ def test_centred_isothermal_rest_is_preserved_bitwise(hs):
 def _convergence_centred(hs, raw_nu, raw_alpha, ref):
     import time
     cfg, model, terms, dampers, op, x0 = hs
-    B = _blocks(cfg.nlev)
+    B = _blocks(model.nlev)
     import cupy as cp
     errs = {}
     for dt in CONV_DTS:

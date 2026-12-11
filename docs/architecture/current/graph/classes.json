@@ -101,6 +101,36 @@
   "nodes": [
     {
       "decorators": [
+        "dataclass"
+      ],
+      "external_bases": [],
+      "id": "tropoi.cli.compose.Composition",
+      "members": [],
+      "module": "tropoi.cli.compose",
+      "qualname": "Composition"
+    },
+    {
+      "decorators": [],
+      "external_bases": [
+        "ValueError"
+      ],
+      "id": "tropoi.cli.compose.CompositionError",
+      "members": [],
+      "module": "tropoi.cli.compose",
+      "qualname": "CompositionError"
+    },
+    {
+      "decorators": [
+        "dataclass(frozen=True)"
+      ],
+      "external_bases": [],
+      "id": "tropoi.cli.compose.Option",
+      "members": [],
+      "module": "tropoi.cli.compose",
+      "qualname": "Option"
+    },
+    {
+      "decorators": [
         "dataclasses.dataclass(frozen=True)"
       ],
       "external_bases": [],
@@ -4479,6 +4509,16 @@
       "qualname": "OverwriteCleanupError"
     },
     {
+      "decorators": [],
+      "external_bases": [
+        "RuntimeError"
+      ],
+      "id": "tropoi.run.checkpoint.CheckpointError",
+      "members": [],
+      "module": "tropoi.run.checkpoint",
+      "qualname": "CheckpointError"
+    },
+    {
       "decorators": [
         "dataclass(frozen=True, eq=False)"
       ],
@@ -4887,199 +4927,22 @@
     {
       "decorators": [],
       "external_bases": [
-        "RuntimeError"
+        "ValueError"
       ],
-      "id": "tropoi.run.held_suarez.checkpoint.CheckpointError",
+      "id": "tropoi.run.held_suarez.report.ReportError",
       "members": [],
-      "module": "tropoi.run.held_suarez.checkpoint",
-      "qualname": "CheckpointError"
-    },
-    {
-      "decorators": [
-        "dataclass(frozen=True)"
-      ],
-      "external_bases": [],
-      "id": "tropoi.run.held_suarez.config.HeldSuarezConfig",
-      "members": [
-        {
-          "kind": "method",
-          "name": "__post_init__"
-        },
-        {
-          "kind": "method",
-          "name": "canonical_json"
-        },
-        {
-          "kind": "classmethod",
-          "name": "from_dict"
-        },
-        {
-          "kind": "property",
-          "name": "hyperdiffusion_degree"
-        },
-        {
-          "kind": "property",
-          "name": "n_blocks"
-        },
-        {
-          "kind": "property",
-          "name": "product_cut"
-        },
-        {
-          "kind": "property",
-          "name": "r_dry"
-        },
-        {
-          "kind": "property",
-          "name": "retained_cut"
-        },
-        {
-          "kind": "method",
-          "name": "sha256"
-        },
-        {
-          "kind": "property",
-          "name": "steps_per_day"
-        },
-        {
-          "kind": "method",
-          "name": "to_dict"
-        },
-        {
-          "kind": "property",
-          "name": "total_steps"
-        },
-        {
-          "kind": "method",
-          "name": "with_"
-        }
-      ],
-      "module": "tropoi.run.held_suarez.config",
-      "qualname": "HeldSuarezConfig"
-    },
-    {
-      "decorators": [],
-      "external_bases": [],
-      "id": "tropoi.run.held_suarez.experiment.HeldSuarezRun",
-      "members": [
-        {
-          "kind": "method",
-          "name": "__init__"
-        },
-        {
-          "kind": "method",
-          "name": "_backup"
-        },
-        {
-          "kind": "method",
-          "name": "_check_backup_dir"
-        },
-        {
-          "kind": "method",
-          "name": "_event"
-        },
-        {
-          "kind": "method",
-          "name": "_export"
-        },
-        {
-          "kind": "method",
-          "name": "_open"
-        },
-        {
-          "kind": "method",
-          "name": "_progress"
-        },
-        {
-          "kind": "method",
-          "name": "_resume"
-        },
-        {
-          "kind": "method",
-          "name": "_sample"
-        },
-        {
-          "kind": "method",
-          "name": "_write_checkpoint"
-        },
-        {
-          "kind": "property",
-          "name": "day"
-        },
-        {
-          "kind": "method",
-          "name": "events"
-        },
-        {
-          "kind": "method",
-          "name": "run"
-        },
-        {
-          "kind": "property",
-          "name": "step"
-        }
-      ],
-      "module": "tropoi.run.held_suarez.experiment",
-      "qualname": "HeldSuarezRun"
+      "module": "tropoi.run.held_suarez.report",
+      "qualname": "ReportError"
     },
     {
       "decorators": [],
       "external_bases": [
         "RuntimeError"
       ],
-      "id": "tropoi.run.held_suarez.experiment.RunError",
+      "id": "tropoi.run.invocation.InvocationError",
       "members": [],
-      "module": "tropoi.run.held_suarez.experiment",
-      "qualname": "RunError"
-    },
-    {
-      "decorators": [],
-      "external_bases": [],
-      "id": "tropoi.run.held_suarez.statistics.OnlineStatistics",
-      "members": [
-        {
-          "kind": "method",
-          "name": "__init__"
-        },
-        {
-          "kind": "method",
-          "name": "add"
-        },
-        {
-          "kind": "method",
-          "name": "block_means"
-        },
-        {
-          "kind": "method",
-          "name": "block_of"
-        },
-        {
-          "kind": "classmethod",
-          "name": "for_config"
-        },
-        {
-          "kind": "classmethod",
-          "name": "from_arrays"
-        },
-        {
-          "kind": "property",
-          "name": "last_day"
-        },
-        {
-          "kind": "method",
-          "name": "meta"
-        },
-        {
-          "kind": "method",
-          "name": "series_arrays"
-        },
-        {
-          "kind": "method",
-          "name": "to_arrays"
-        }
-      ],
-      "module": "tropoi.run.held_suarez.statistics",
-      "qualname": "OnlineStatistics"
+      "module": "tropoi.run.invocation",
+      "qualname": "InvocationError"
     },
     {
       "decorators": [
@@ -5137,6 +5000,16 @@
       "qualname": "PERunConfig"
     },
     {
+      "decorators": [],
+      "external_bases": [
+        "RuntimeError"
+      ],
+      "id": "tropoi.run.provenance.RunError",
+      "members": [],
+      "module": "tropoi.run.provenance",
+      "qualname": "RunError"
+    },
+    {
       "decorators": [
         "dataclass(frozen=True)"
       ],
@@ -5149,11 +5022,19 @@
         },
         {
           "kind": "method",
+          "name": "_check_processes"
+        },
+        {
+          "kind": "method",
           "name": "_check_surface_layer_scheme"
         },
         {
           "kind": "method",
           "name": "canonical_json"
+        },
+        {
+          "kind": "property",
+          "name": "column_physics"
         },
         {
           "kind": "classmethod",
@@ -5210,6 +5091,14 @@
         },
         {
           "kind": "method",
+          "name": "_backup"
+        },
+        {
+          "kind": "method",
+          "name": "_check_backup_dir"
+        },
+        {
+          "kind": "method",
           "name": "_days_reached"
         },
         {
@@ -5235,6 +5124,10 @@
         {
           "kind": "method",
           "name": "_write_means"
+        },
+        {
+          "kind": "method",
+          "name": "_write_statistics"
         },
         {
           "kind": "property",
@@ -5294,6 +5187,51 @@
       ],
       "module": "tropoi.run.swe.config",
       "qualname": "SWERunConfig"
+    },
+    {
+      "decorators": [],
+      "external_bases": [],
+      "id": "tropoi.run.zonal_statistics.OnlineStatistics",
+      "members": [
+        {
+          "kind": "method",
+          "name": "__init__"
+        },
+        {
+          "kind": "method",
+          "name": "add"
+        },
+        {
+          "kind": "method",
+          "name": "block_means"
+        },
+        {
+          "kind": "method",
+          "name": "block_of"
+        },
+        {
+          "kind": "classmethod",
+          "name": "from_arrays"
+        },
+        {
+          "kind": "property",
+          "name": "last_day"
+        },
+        {
+          "kind": "method",
+          "name": "meta"
+        },
+        {
+          "kind": "method",
+          "name": "series_arrays"
+        },
+        {
+          "kind": "method",
+          "name": "to_arrays"
+        }
+      ],
+      "module": "tropoi.run.zonal_statistics",
+      "qualname": "OnlineStatistics"
     },
     {
       "decorators": [

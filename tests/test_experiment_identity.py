@@ -63,16 +63,16 @@ def test_the_execution_specification_has_one_home():
 # -- names, fingerprints and what they ignore ----------------------------------------------
 
 def test_the_name_is_not_part_of_the_execution_fingerprint():
-    a = resolve("held-suarez-smoke")[1]
-    b = resolve("held-suarez-smoke", ['id="my-smoke"'])[1]
+    a = resolve("earth-gray-dry")[1]
+    b = resolve("earth-gray-dry", ['id="my-gray"'])[1]
     assert a.experiment_id != b.experiment_id
     assert a.execution_fingerprint() == b.execution_fingerprint()
-    assert pathlib.Path(b.plan["run_directory"]).name.startswith("my-smoke-")
+    assert pathlib.Path(b.plan["run_directory"]).name.startswith("my-gray-")
 
 
 def test_spelling_changes_the_document_fingerprint_only():
-    a = resolve("held-suarez-smoke", ['integration.step="20 min"'])[1]
-    b = resolve("held-suarez-smoke", ['integration.step="1200 s"'])[1]
+    a = resolve("earth-gray-dry", ['integration.step="20 min"'])[1]
+    b = resolve("earth-gray-dry", ['integration.step="1200 s"'])[1]
     assert a.execution_fingerprint() == b.execution_fingerprint()
     assert a.document_fingerprint() != b.document_fingerprint()
 
@@ -83,7 +83,7 @@ def test_the_output_location_is_not_part_of_the_execution_fingerprint():
     assert a.execution_fingerprint() == b.execution_fingerprint()
 
 
-@pytest.mark.parametrize("name", ["held-suarez-smoke", "earth-gray-dry", "mercury-vpw99",
+@pytest.mark.parametrize("name", ["earth-gray-dry", "mercury-vpw99",
                                   "rh4", "williamson2", "pe-thermal-wave"])
 def test_every_model_has_full_fingerprints(name):
     resolved = resolve(name)[1]
@@ -102,7 +102,7 @@ def _prepare(resolved, base, control=None):
 def test_stopping_controls_do_not_change_the_run_directory(tmp_path):
     from tropoi.run.experiment.models import RunControl
     from tropoi.run.experiment.record import write_record
-    resolved = resolve("held-suarez-smoke")[1]
+    resolved = resolve("earth-gray-dry")[1]
     run_dir, state = _prepare(resolved, tmp_path, RunControl(until="1 d"))
     assert state == "new"
     run_dir.mkdir(parents=True)
@@ -115,11 +115,11 @@ def test_stopping_controls_do_not_change_the_run_directory(tmp_path):
 def test_a_differently_spelled_document_resumes_the_same_run(tmp_path):
     from tropoi.run.experiment.models import RunControl
     from tropoi.run.experiment.record import write_record
-    first = resolve("held-suarez-smoke", ['integration.step="20 min"'])[1]
+    first = resolve("earth-gray-dry", ['integration.step="20 min"'])[1]
     run_dir, _ = _prepare(first, tmp_path)
     run_dir.mkdir(parents=True)
     write_record(run_dir, first, RunControl(), code={})
-    second = resolve("held-suarez-smoke", ['integration.step="1200 s"'])[1]
+    second = resolve("earth-gray-dry", ['integration.step="1200 s"'])[1]
     assert _prepare(second, tmp_path) == (run_dir, "resume")
     write_record(run_dir, second, RunControl(until="2 d"), code={})
     lines = (run_dir / "invocations.jsonl").read_text().splitlines()
@@ -133,7 +133,7 @@ def test_a_differently_spelled_document_resumes_the_same_run(tmp_path):
 def test_a_directory_with_another_full_fingerprint_is_refused(tmp_path):
     """The directory name carries 8 hex digits; reuse needs all 64."""
     from tropoi.run.experiment.record import RunDirectoryError
-    resolved = resolve("held-suarez-smoke")[1]
+    resolved = resolve("earth-gray-dry")[1]
     run_dir = resolved.run_directory(tmp_path)
     run_dir.mkdir(parents=True)
     fingerprint = resolved.execution_fingerprint()
@@ -145,7 +145,7 @@ def test_a_directory_with_another_full_fingerprint_is_refused(tmp_path):
 
 def test_a_non_empty_directory_without_a_record_is_refused(tmp_path):
     from tropoi.run.experiment.record import RunDirectoryError
-    resolved = resolve("held-suarez-smoke")[1]
+    resolved = resolve("earth-gray-dry")[1]
     run_dir = resolved.run_directory(tmp_path)
     run_dir.mkdir(parents=True)
     (run_dir / "config.json").write_text("{}")
@@ -154,7 +154,7 @@ def test_a_non_empty_directory_without_a_record_is_refused(tmp_path):
 
 
 def test_an_empty_directory_is_new(tmp_path):
-    resolved = resolve("held-suarez-smoke")[1]
+    resolved = resolve("earth-gray-dry")[1]
     resolved.run_directory(tmp_path).mkdir(parents=True)
     assert _prepare(resolved, tmp_path)[1] == "new"
 
@@ -162,8 +162,8 @@ def test_an_empty_directory_is_new(tmp_path):
 def test_the_record_is_never_written_over_another_experiment(tmp_path):
     from tropoi.run.experiment.models import RunControl
     from tropoi.run.experiment.record import RunDirectoryError, write_record
-    a = resolve("held-suarez-smoke")[1]
-    b = resolve("held-suarez-smoke", ['integration.step="900 s"'])[1]
+    a = resolve("earth-gray-dry")[1]
+    b = resolve("earth-gray-dry", ['integration.step="900 s"'])[1]
     write_record(tmp_path, a, RunControl(), code={})
     with pytest.raises(RunDirectoryError):
         write_record(tmp_path, b, RunControl(), code={})
@@ -174,7 +174,7 @@ def test_the_record_is_never_written_over_another_experiment(tmp_path):
 @pytest.mark.parametrize("name,overrides", [
     ("dev-mars-gray-flat-bl", ['physics.frictional_heating=true']),     # an extends chain
     ("mercury-vpw99", ['time.duration="1 d"']),
-    ("held-suarez-smoke", ['id="renamed"', 'integration.step="20 min"']),
+    ("earth-gray-dry", ['id="renamed"', 'integration.step="20 min"']),
     ("rh4", [])])
 def test_the_saved_document_resolves_to_the_same_execution(name, overrides, tmp_path):
     from tropoi.run.experiment.models import RunControl
@@ -252,7 +252,7 @@ def test_every_definition_has_an_execution_fingerprint():
 
 # -- refusals through the public command, before any solver is imported ----------------------
 
-@pytest.mark.parametrize("name", ["held-suarez-smoke", "earth-gray-dry", "mercury-vpw99"])
+@pytest.mark.parametrize("name", ["earth-gray-dry", "mercury-vpw99"])
 @pytest.mark.parametrize("record", [None, "forged"])
 def test_tropoi_run_refuses_a_foreign_directory_without_cuda(name, record, tmp_path, capsys):
     import sys

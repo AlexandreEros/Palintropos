@@ -65,18 +65,17 @@ def test_semi_implicit_operator_follows_the_model_retained_cut():
         product_truncation_cut(S)
 
 
-def test_held_suarez_layouts():
-    from tropoi.run.held_suarez.config import (development_config, legacy_production_config,
-                                               production_config, smoke_config)
-    p = production_config()
-    assert (p.l_max, p.retained_cut, p.hyperdiffusion_degree, p.nlat, p.nlon) == (43, 42, 42, 64, 128)
-    lg = legacy_production_config()
-    assert (lg.l_max, lg.retained_cut, lg.hyperdiffusion_degree) == (42, 28, 42)
-    assert (smoke_config().l_max, smoke_config().retained_cut) == (22, 21)
-    assert (development_config().l_max, development_config().retained_cut) == (21, 14)
+def test_layouts_of_the_composed_driver():
+    """Run 002's layout (store 43, retain 42) and the product-cut layout."""
+    import dataclasses
+    from pe_composition_helpers import hs_config
+    p = hs_config(l_max=43, retained=42, nlat=64, nlon=128)
+    assert (p.l_max, p.retained_cut, p.hyperdiffusion_reference_degree) == (43, 42, 42)
+    assert hs_config(l_max=42, retained=None, nlat=64, nlon=128).retained_cut == 28
+    assert hs_config(l_max=21, retained=None).retained_cut == 14
     for bad in (43, 44, 0):
         with pytest.raises(ValueError):
-            p.with_(retained_truncation=bad)
+            dataclasses.replace(p, retained_truncation=bad)
 
 
 # ---------------------------------------------------------------------------

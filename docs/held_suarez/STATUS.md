@@ -47,7 +47,7 @@ in [`run/held_suarez`](../../src/tropoi/run/held_suarez/README.md).
   every day of 200–1200 negative; 1e−3 crossed on day 790), the spatial discretisation's own mass
   tendency is ≤ 3e−10/day, and the lag term predicts −1.32e−6 ± 0.05e−6/day from 11 saved states
   (Rayleigh drag 99.5 %, ∇⁸ 0.5 %). Two-day restarts from the day-1200 checkpoint
-  (`tools/held_suarez/mass_budget.py`): lagged 900 s −2.616e−6 (predicted −2.636e−6), lagged
+  (`tools/held_suarez/mass_budget.py` at commit `07f94c2`): lagged 900 s −2.616e−6 (predicted −2.636e−6), lagged
   720 s −2.104e−6 (0.804 × the 900 s leak: first order in Δt), **centred 720 s −2.36e−9**. The
   centred placement (6a447d8, opt-in) solves the damped system, so ln p_s sees the same
   D^{n+1}. This is the mass-budget face of the S4b first-order lag term; climate impact on tier C:

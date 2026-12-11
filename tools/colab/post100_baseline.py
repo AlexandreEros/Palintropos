@@ -100,13 +100,8 @@ def config(case: str, **cadence):
 
 def build(case: str, run_dir: pathlib.Path, **cadence):
     kind, cfg = config(case, **cadence)
-    if kind == "hs":
-        from tropoi.run.held_suarez.experiment import HeldSuarezRun
-        run = HeldSuarezRun(cfg, run_dir, allow_dirty=True, log=lambda s: None)
-        run.coupling = None
-    else:
-        from tropoi.run.radiative.experiment import RadiativeRun
-        run = RadiativeRun(cfg, run_dir, allow_dirty=True, log=lambda s: None)
+    from tropoi.run.radiative.experiment import RadiativeRun
+    run = RadiativeRun(cfg, run_dir, allow_dirty=True, log=lambda s: None)
     return run, kind
 
 

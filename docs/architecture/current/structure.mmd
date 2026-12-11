@@ -6,6 +6,7 @@ flowchart LR
     classDef moduleNode fill:#e5f2ff,color:#28567c,stroke:#a5c9e8
     classDef classNode fill:#e3f5ea,color:#1f6441,stroke:#a3d3b5
     nLOJSI3B2CXFHQ["tropoi"]:::packageNode
+    nT3M5BXXQ7ZD6M["cli"]:::packageNode
     nETFI3MAWIQ6JG["numerics"]:::packageNode
     nWVFZIAGDTRE7G["native"]:::packageNode
     nUX3XGDIQ6OMYG["physics"]:::packageNode
@@ -31,6 +32,10 @@ flowchart LR
     nDZNKIG56YF4Q2["transforms"]:::packageNode
     n26OGEY2QQJ23S["temporal"]:::packageNode
     nP2JJN5FALZZZM["tendencies"]:::packageNode
+    n2KCZ3LV6TT6ZS["compose.py"]:::moduleNode
+    nGLG2AGFG33ARG["CompositionError"]:::classNode
+    nJNE4NNRWY5FXK["Option"]:::classNode
+    nKVWZTLSECQQFO["Composition"]:::classNode
     nPRZFTMV4K7RMO["build.py"]:::moduleNode
     n6JV3JHRRKLNOM["NativeLibraryError"]:::classNode
     nVV6ALZFRKL776["NativeLibraryUnavailable"]:::classNode
@@ -117,8 +122,8 @@ flowchart LR
     nVBEWOKCSUO43O["CapsuleLayoutError"]:::classNode
     nNZ3EEWIGIRPR2["CapsuleStorage"]:::classNode
     nIXCVDTPM4EYTS["held#95;suarez.py"]:::moduleNode
-    nWT32YH2ZZBDPU["HeldSuarezPlotError"]:::classNode
-    nMBEKGV7TPQAWK["HeldSuarezStorage"]:::classNode
+    nI2OSHYV43635U["HeldSuarezPlotError"]:::classNode
+    nWEAB3EMGI4MWU["HeldSuarezStorage"]:::classNode
     n4BWIM5LRBJS46["initial#95;state.py"]:::moduleNode
     nYLU6EHVAAPZ2O["InitialStateError"]:::classNode
     nDRBVYFK3654KC["InitialState"]:::classNode
@@ -261,6 +266,8 @@ flowchart LR
     n3TEN7E7URFTP2["BVERunConfig"]:::classNode
     nJMF35MMXQTSSG["execution.py"]:::moduleNode
     nUYRPTXUWUYAXU["OverwriteCleanupError"]:::classNode
+    nIX7VAVI6ATTHK["checkpoint.py"]:::moduleNode
+    nJIXLUX734CRAY["CheckpointError"]:::classNode
     nC7TC3BSDIFOEO["config.py"]:::moduleNode
     nEDAOCYZ3V7GJW["CustomRunConfig"]:::classNode
     nYBDAEDQOAJ3KY["planet.py"]:::moduleNode
@@ -286,27 +293,26 @@ flowchart LR
     nHB64CMGVSONTW["Document"]:::classNode
     nXEZ7OG3MYMNZI["Reader"]:::classNode
     nV7VSHRAKIO7D6["models.py"]:::moduleNode
-    nCYUGWWV4UV5PC["RunControl"]:::classNode
-    nFC66UR3NVBA62["Resolved"]:::classNode
+    nPTWGD6Y7TQVEW["RunControl"]:::classNode
+    nPZG6YJA4FD3BG["Resolved"]:::classNode
     nNV3PA5KHSNUEI["record.py"]:::moduleNode
     nJVWOKSMFYMBEK["RunDirectoryError"]:::classNode
-    nT2JKTMTDGGKTG["checkpoint.py"]:::moduleNode
-    nMOAKNMBAU2634["CheckpointError"]:::classNode
-    nFYCO4SNW4PYMA["config.py"]:::moduleNode
-    nTCPSYSHUOAHTE["HeldSuarezConfig"]:::classNode
-    nA3LRHGKNLO6PS["experiment.py"]:::moduleNode
-    nBLOTE6XRW3F6K["RunError"]:::classNode
-    nRPHDNEN7SSILA["HeldSuarezRun"]:::classNode
-    nDJUPDVGDBAUMY["statistics.py"]:::moduleNode
-    nQ2G6O5PPXJN5C["OnlineStatistics"]:::classNode
+    nY5ZVNLFGWZUOW["report.py"]:::moduleNode
+    n4ODEDMKK3F6KY["ReportError"]:::classNode
+    nXQTJEOJB7JT6I["invocation.py"]:::moduleNode
+    nYECDOXXKATUHM["InvocationError"]:::classNode
     nFY4EKY6ZIKM4G["config.py"]:::moduleNode
     nGT7Q3ZVTI7LEQ["PERunConfig"]:::classNode
+    nR7D5ASRKFBMVY["provenance.py"]:::moduleNode
+    nWNBSUNT653PYQ["RunError"]:::classNode
     nA2OUFHWLYJ24O["config.py"]:::moduleNode
     nQFFPRSOKK7FNM["RadiativeConfig"]:::classNode
     n5PAYCWTZPDESA["experiment.py"]:::moduleNode
     n4M6P7GFNR54XI["RadiativeRun"]:::classNode
     nYAN4FO4KE3KOM["config.py"]:::moduleNode
     n4M6QRBCHW5PIK["SWERunConfig"]:::classNode
+    nZUR3WRU4KMQPM["zonal#95;statistics.py"]:::moduleNode
+    nMPJ235ET3YI6K["OnlineStatistics"]:::classNode
     nLKK2JKVZ7DQB6["environment.py"]:::moduleNode
     n464I4KVSAELVI["PlanetaryParameters"]:::classNode
     nIJ6R26QBTAX4G["geodesic#95;grid.py"]:::moduleNode
@@ -417,6 +423,7 @@ flowchart LR
     nUUNSQUGUG4UFA["PrimitiveEquationsModel"]:::classNode
     nGMPCMGB2M4LNE["shallow#95;water.py"]:::moduleNode
     nONBKIEQVPZ5OE["ShallowWaterModel"]:::classNode
+    nLOJSI3B2CXFHQ --> nT3M5BXXQ7ZD6M
     nLOJSI3B2CXFHQ --> nETFI3MAWIQ6JG
     nETFI3MAWIQ6JG --> nWVFZIAGDTRE7G
     nLOJSI3B2CXFHQ --> nUX3XGDIQ6OMYG
@@ -442,6 +449,10 @@ flowchart LR
     nCKVWON7JUNULM --> nDZNKIG56YF4Q2
     nLOJSI3B2CXFHQ --> n26OGEY2QQJ23S
     n26OGEY2QQJ23S --> nP2JJN5FALZZZM
+    nT3M5BXXQ7ZD6M --> n2KCZ3LV6TT6ZS
+    n2KCZ3LV6TT6ZS --> nGLG2AGFG33ARG
+    n2KCZ3LV6TT6ZS --> nJNE4NNRWY5FXK
+    n2KCZ3LV6TT6ZS --> nKVWZTLSECQQFO
     nWVFZIAGDTRE7G --> nPRZFTMV4K7RMO
     nPRZFTMV4K7RMO --> n6JV3JHRRKLNOM
     nPRZFTMV4K7RMO --> nVV6ALZFRKL776
@@ -528,8 +539,8 @@ flowchart LR
     nURO43GMLQZNMQ --> nVBEWOKCSUO43O
     nURO43GMLQZNMQ --> nNZ3EEWIGIRPR2
     nDKNJBTA36EPYM --> nIXCVDTPM4EYTS
-    nIXCVDTPM4EYTS --> nWT32YH2ZZBDPU
-    nIXCVDTPM4EYTS --> nMBEKGV7TPQAWK
+    nIXCVDTPM4EYTS --> nI2OSHYV43635U
+    nIXCVDTPM4EYTS --> nWEAB3EMGI4MWU
     nDKNJBTA36EPYM --> n4BWIM5LRBJS46
     n4BWIM5LRBJS46 --> nYLU6EHVAAPZ2O
     n4BWIM5LRBJS46 --> nDRBVYFK3654KC
@@ -672,6 +683,8 @@ flowchart LR
     nYAKL7IXDC2TGG --> n3TEN7E7URFTP2
     nXZT3ULTGZ5NLS --> nJMF35MMXQTSSG
     nJMF35MMXQTSSG --> nUYRPTXUWUYAXU
+    nRZVKMVHZQ5ZUK --> nIX7VAVI6ATTHK
+    nIX7VAVI6ATTHK --> nJIXLUX734CRAY
     nVWQX53PEWGYTI --> nC7TC3BSDIFOEO
     nC7TC3BSDIFOEO --> nEDAOCYZ3V7GJW
     nVWQX53PEWGYTI --> nYBDAEDQOAJ3KY
@@ -697,27 +710,26 @@ flowchart LR
     n5PDJ2LSOOZVZA --> nHB64CMGVSONTW
     n5PDJ2LSOOZVZA --> nXEZ7OG3MYMNZI
     nCTWF5KPXFPPTM --> nV7VSHRAKIO7D6
-    nV7VSHRAKIO7D6 --> nCYUGWWV4UV5PC
-    nV7VSHRAKIO7D6 --> nFC66UR3NVBA62
+    nV7VSHRAKIO7D6 --> nPTWGD6Y7TQVEW
+    nV7VSHRAKIO7D6 --> nPZG6YJA4FD3BG
     nCTWF5KPXFPPTM --> nNV3PA5KHSNUEI
     nNV3PA5KHSNUEI --> nJVWOKSMFYMBEK
-    n4NUUNHB43M3Q4 --> nT2JKTMTDGGKTG
-    nT2JKTMTDGGKTG --> nMOAKNMBAU2634
-    n4NUUNHB43M3Q4 --> nFYCO4SNW4PYMA
-    nFYCO4SNW4PYMA --> nTCPSYSHUOAHTE
-    n4NUUNHB43M3Q4 --> nA3LRHGKNLO6PS
-    nA3LRHGKNLO6PS --> nBLOTE6XRW3F6K
-    nA3LRHGKNLO6PS --> nRPHDNEN7SSILA
-    n4NUUNHB43M3Q4 --> nDJUPDVGDBAUMY
-    nDJUPDVGDBAUMY --> nQ2G6O5PPXJN5C
+    n4NUUNHB43M3Q4 --> nY5ZVNLFGWZUOW
+    nY5ZVNLFGWZUOW --> n4ODEDMKK3F6KY
+    nRZVKMVHZQ5ZUK --> nXQTJEOJB7JT6I
+    nXQTJEOJB7JT6I --> nYECDOXXKATUHM
     nSYGG5C2XTVWAS --> nFY4EKY6ZIKM4G
     nFY4EKY6ZIKM4G --> nGT7Q3ZVTI7LEQ
+    nRZVKMVHZQ5ZUK --> nR7D5ASRKFBMVY
+    nR7D5ASRKFBMVY --> nWNBSUNT653PYQ
     nURGMVQU755XIK --> nA2OUFHWLYJ24O
     nA2OUFHWLYJ24O --> nQFFPRSOKK7FNM
     nURGMVQU755XIK --> n5PAYCWTZPDESA
     n5PAYCWTZPDESA --> n4M6P7GFNR54XI
     nA2NP4SSXGJYPS --> nYAN4FO4KE3KOM
     nYAN4FO4KE3KOM --> n4M6QRBCHW5PIK
+    nRZVKMVHZQ5ZUK --> nZUR3WRU4KMQPM
+    nZUR3WRU4KMQPM --> nMPJ235ET3YI6K
     nCKVWON7JUNULM --> nLKK2JKVZ7DQB6
     nLKK2JKVZ7DQB6 --> n464I4KVSAELVI
     nXNSPLEKTMFRB4 --> nIJ6R26QBTAX4G

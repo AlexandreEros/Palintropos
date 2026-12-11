@@ -23,6 +23,19 @@ software, never a planetary result:
 
 ### Added
 
+- **`tropoi run --equations primitive-dry`: an experiment composed from
+  arguments** (#124, #127). Every scientific and numerical input of the dry
+  primitive equations on the semi-implicit driver is one required argument,
+  with no defaults: planet, gas, grid and transform evaluator, σ levels,
+  integrator, hyperdiffusion, Newtonian relaxation, σ-ramp drag, each
+  disabled process, the initial state and perturbation, duration,
+  statistics, time means, checkpoints and states. The canonical form is
+  archived in `invocation.json` as executed; a different invocation is
+  refused in the same directory. Held–Suarez is one such composition: the
+  separate Held–Suarez driver, its definitions (`held-suarez*`), the
+  `held_suarez` model key and the Colab launcher are removed.
+  `python -m tropoi.run.held_suarez` keeps only `report` and `verify`.
+
 - **Experiment documents and one catalogue behind `tropoi run`, `list` and
   `inspect`** (migration). An experiment is one TOML or JSON document in
   sections shared by every model (planet, orbit, star, atmosphere, surface,

@@ -234,7 +234,7 @@ Manufactured degree-1 spectral states with closed-form statistics check:
 `tests/fixtures/hs-T21L10-dev4` is a real run of exactly
 `development_config(days=4, retained=True)`. That is the production retained
 layout, T21 stored in `l_max` 22, not the legacy `retained=False` default. It
-was made by the production `HeldSuarezRun` on a GPU from the clean commit
+was made by `HeldSuarezRun`, the retired Held–Suarez driver (last present at `07f94c2`), on a GPU from the clean commit
 `8ac1ca1a` by `python -m tools.held_suarez.climate_fixture --repeat 2`; see
 the fixture's `README.md`. Two independent runs, and an earlier trial, were bit
 identical. The fixture is 1.2 MB. Its `statistics.npz` and per-day

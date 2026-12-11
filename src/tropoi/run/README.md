@@ -11,7 +11,7 @@ are owned by `temporal.models`, re-exported through `run.*.model`.
 | [bve](bve/README.md) | Explicit RK4 BVE, state-adaptive advective ceiling |
 | [swe](swe/README.md) | Explicit RK4 SWE with characteristic-speed ceiling; [formulation/CLI](../temporal/tendencies/SHALLOW_WATER.md) |
 | [pe](pe/README.md) | Fixed-step dry PE demonstrations, terrain and saved capsules |
-| [held_suarez](held_suarez/README.md) | Semi-implicit forced dry benchmark, checkpoints, statistics and acceptance report |
+| [held_suarez](held_suarez/README.md) | Held–Suarez acceptance report and checkpoint verification (runs nothing) |
 | [radiative](radiative/README.md) | Semi-implicit PE with column physics (gray radiation, convection, surface), energy budget, checkpoints |
 | [airless](airless/config.py) | Independent conductive columns under orbital illumination, periodic or transient |
 | [custom](custom/README.md) | User planets, resolved BVE/SWE initial states and prepared terrain |

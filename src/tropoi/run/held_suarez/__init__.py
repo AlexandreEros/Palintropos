@@ -1,7 +1,9 @@
-"""Held–Suarez (1994) experiment: configuration, driver, checkpoints,
-online statistics, and the deterministic tier A/B/C report.
+"""Held–Suarez (1994) acceptance evaluation: the deterministic tier A/B/C
+report and checkpoint verification. CPU-only (stdlib / NumPy).
 
-``config`` and ``report`` are CPU-only (stdlib / NumPy); ``model`` and
-``experiment`` build the GPU model. Command line:
+This package runs nothing. The experiment is composed and run through the
+public command line, ``tropoi run --equations primitive-dry ...`` (see
+docs/validation/held-suarez-public/); the report reads that run's directory,
+or a historical one written by the retired Held–Suarez driver. Command line:
 ``python -m tropoi.run.held_suarez --help``.
 """

@@ -5,8 +5,8 @@ orbit, star, atmosphere, time, output, ...).
 
 The per-model resolvers below are temporary migration adapters. They hand
 the document to the configuration class each solver still consumes
-(``BVERunConfig``, ``SWERunConfig``, ``PERunConfig``, ``HeldSuarezConfig``,
-``RadiativeConfig``, ``AirlessConfig``). Those classes are superseded
+(``BVERunConfig``, ``SWERunConfig``, ``PERunConfig``, ``RadiativeConfig``,
+``AirlessConfig``). Those classes are superseded
 machinery, not a contract: they are retired as each solver comes to read
 the resolved experiment itself, and nothing here preserves their hashes.
 Recorded runs keep their own ``config.json`` and provenance; a migrated
@@ -40,8 +40,6 @@ MODELS = {
     "bve": "barotropic vorticity equation (adaptive CFL step, RK4)",
     "swe": "rotating shallow-water equations (adaptive CFL step, RK4)",
     "pe": "dry hydrostatic primitive equations, unforced (fixed step, RK4)",
-    "held_suarez": "dry primitive equations with Held-Suarez (1994) forcing "
-                   "(semi-implicit leapfrog, checkpointed)",
     "radiative": "dry primitive equations with column radiation, convection and "
                  "surface physics (semi-implicit leapfrog, checkpointed)",
     "airless": "independent conductive substrate columns under orbital illumination",
@@ -419,7 +417,7 @@ def _flag_core(model: str, document: Document, r: Reader) -> Resolved:
                                 f"shorten a {model} run with time.duration")
         from tropoi.run.experiment.record import (INVOCATIONS, RECORD, experiment_record,
                                                   invocation_record)
-        from tropoi.run.held_suarez.experiment import code_identity
+        from tropoi.run.provenance import code_identity
         record = {RECORD: experiment_record(resolved),
                   INVOCATIONS: [invocation_record(resolved, control, code_identity())]}
         return importlib.import_module(module).execute_run(c, experiment_record=record)
@@ -427,92 +425,6 @@ def _flag_core(model: str, document: Document, r: Reader) -> Resolved:
     return Resolved(model, _identity(document, r), cfg,
                     plan={"duration_s": cfg.duration_days * 86400.0},
                     _summary=cfg.summary_lines, _execute=execute)
-
-
-# -- Held-Suarez -------------------------------------------------------------------------
-
-def _held_suarez(document: Document, r: Reader) -> Resolved:
-    from tropoi.run.held_suarez.config import HeldSuarezConfig
-    from tropoi.temporal.tendencies.held_suarez import HeldSuarezParameters
-    kw: dict = {"experiment_id": _identity(document, r)}
-    r.put(kw, "planet.radius_m", "radius", _number)
-    omega = _angular_velocity(r)
-    if omega is not None:
-        kw["omega"] = omega
-    r.put(kw, "planet.gravity_m_s2", "gravity", _number)
-    # The Held-Suarez core has no gas constant: c_p and kappa are both inputs,
-    # and the forcing's potential temperature uses the same kappa.
-    r.put(kw, "atmosphere.cp_j_kg_k", "cp_dry", _number)
-    forcing: dict = {}
-    if r.has("atmosphere.kappa"):
-        kw["kappa"] = forcing["kappa"] = r.get("atmosphere.kappa", convert=_number)
-    r.put(forcing, "atmosphere.reference_pressure_pa", "p0", _number)
-    for doc_key, name in (("friction_time", "k_f"), ("radiative_time_free", "k_a"),
-                          ("radiative_time_surface", "k_s")):
-        r.put(forcing, f"physics.{doc_key}", name, lambda v: 1.0 / duration_seconds(v))
-    for doc_key, name in (("sigma_b", "sigma_b"), ("delta_t_y_k", "delta_t_y"),
-                          ("delta_theta_z_k", "delta_theta_z"), ("t_max_k", "t_max"),
-                          ("t_min_k", "t_min")):
-        r.put(forcing, f"physics.{doc_key}", name, _number)
-    kw["forcing"] = HeldSuarezParameters(**forcing)
-    for doc_key, name in (("l_max", "l_max"), ("retained_truncation", "retained_truncation"),
-                          ("nlat", "nlat"), ("nlon", "nlon"), ("levels", "nlev"),
-                          ("grid", "grid"), ("product_quadrature", "product_quadrature"),
-                          ("batched_transforms", "batched_transforms")):
-        r.put(kw, f"discretization.{doc_key}", name)
-    r.put(kw, "integration.step", "dt", duration_seconds)
-    for name in ("t_ref", "raw_nu", "raw_alpha", "damping_scheme", "startup_substeps",
-                 "hyperdiffusion_order", "hyperdiffusion_reference_degree"):
-        r.put(kw, f"integration.{name}", name)
-    r.put(kw, "integration.hyperdiffusion_efold", "hyperdiffusion_efold_days",
-          lambda v: duration_in(v, "d"))
-    for doc_key, name in (("temperature_k", "t_init"), ("surface_pressure_pa", "ps_init"),
-                          ("perturbation_amplitude", "perturbation_amplitude")):
-        r.put(kw, f"initial.{doc_key}", name, _number)
-    for name in ("seed", "perturbation_lmin", "perturbation_lmax"):
-        r.put(kw, f"initial.{name}", name, _count)
-    r.put(kw, "time.duration", "days", _whole_days)
-    r.put(kw, "time.spinup", "spinup_days", _whole_days)
-    r.put(kw, "output.statistics_block", "block_days", _whole_days)
-    r.put(kw, "output.checkpoint_interval", "checkpoint_every_days", _whole_days)
-    r.put(kw, "output.state_interval", "state_every_days", _whole_days)
-    r.put(kw, "output.keep_checkpoints", "keep_checkpoints", _count)
-    out = _output_directory(r)
-    r.finish()
-    for required in ("l_max", "nlat", "nlon", "nlev", "dt", "days"):
-        if required not in kw:
-            raise DocumentError(f"the held_suarez model needs {required} "
-                                "(discretization.l_max/nlat/nlon/levels, integration.step, "
-                                "time.duration)")
-    cfg = HeldSuarezConfig(**kw)
-
-    def execute(resolved: Resolved, control: RunControl) -> int:
-        run_dir = _prepare(resolved, control)     # before the solver is imported
-        from tropoi.run.held_suarez.checkpoint import CheckpointError
-        from tropoi.run.held_suarez.experiment import HeldSuarezRun, RunError
-        from tropoi.spatial.states.primitive_equations import PrimitiveEquationsStateError
-        try:
-            run = HeldSuarezRun(resolved.config, run_dir, allow_dirty=control.allow_dirty)
-        except (RunError, CheckpointError) as exc:
-            print(f"REFUSED: {exc}")
-            return 2
-        _record(run_dir, resolved, control, run)
-        try:
-            res = run.run(_until_day(control), max_wall_seconds=_wall(control))
-        except PrimitiveEquationsStateError as exc:
-            print(f"ABORTED (validation) at day {run.day:.3f}: {exc!r}")
-            return 4
-        except RunError as exc:
-            print(f"REFUSED: {exc}")
-            return 2
-        print(json.dumps(res, sort_keys=True))
-        return 0
-
-    return Resolved("held_suarez", cfg.experiment_id, cfg,
-                    plan={"total_steps": cfg.total_steps, "duration_s": cfg.days * 86400.0,
-                          "effective_truncation": cfg.retained_cut},
-                    _summary=lambda: _checkpointed_summary(cfg), _execute=execute,
-                    output_base=out)
 
 
 def _prepare(resolved: Resolved, control: RunControl):
@@ -755,7 +667,7 @@ def _airless(document: Document, r: Reader) -> Resolved:
 _RESOLVERS = {"bve": lambda d, r: _flag_core("bve", d, r),
               "swe": lambda d, r: _flag_core("swe", d, r),
               "pe": lambda d, r: _flag_core("pe", d, r),
-              "held_suarez": _held_suarez, "radiative": _radiative, "airless": _airless}
+              "radiative": _radiative, "airless": _airless}
 
 
 def resolve_document(document: Document) -> Resolved:

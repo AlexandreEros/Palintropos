@@ -18,11 +18,11 @@ __all__ = ["add_run_arguments", "add_source_arguments", "run_command", "list_exp
 _RUN_EXAMPLES = """\
 examples:
   tropoi list experiments                     what can be run, and what each one is
-  tropoi inspect held-suarez                  the resolved configuration (no CUDA)
+  tropoi inspect earth-gray-dry               the resolved configuration (no CUDA)
   tropoi run rh4                              a built-in experiment
   tropoi run rh4 --set planet.rotation_period="12 h" --duration "2 d"
   tropoi run my_planet.toml                   a document of your own
-  tropoi run held-suarez-smoke --out runs     checkpointed: rerun the same command to resume
+  tropoi run earth-gray-dry --out runs        checkpointed: rerun the same command to resume
   tropoi run mercury-vpw99 --set time.duration="10 d" --show-config
 
 A document can start from another one:  extends = "earth-gray-dry"
@@ -127,8 +127,8 @@ def run_command(argv) -> int:
         # directory holding another experiment, a damaged checkpoint) are
         # reported as errors, not tracebacks. Their modules are already
         # imported by the run.
-        from tropoi.run.held_suarez.checkpoint import CheckpointError
-        from tropoi.run.held_suarez.experiment import RunError
+        from tropoi.run.checkpoint import CheckpointError
+        from tropoi.run.provenance import RunError
         if not isinstance(exc, (RunError, CheckpointError)):
             raise
         print(f"tropoi run: {exc}", file=sys.stderr)

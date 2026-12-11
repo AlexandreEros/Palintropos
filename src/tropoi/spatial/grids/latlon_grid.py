@@ -79,7 +79,7 @@ def default_transform_backend() -> str:
     can be pointed at either evaluator without editing call sites;
     whichever is chosen is recorded in the run manifest by
     :meth:`SphericalGridBackend.describe` and in every checkpoint by
-    ``run.held_suarez.experiment.transform_identity``, so a run never
+    ``run.provenance.transform_identity``, so a run never
     silently loses track of which numerics produced it.
 
     This default changed with the separable evaluator: runs made before it

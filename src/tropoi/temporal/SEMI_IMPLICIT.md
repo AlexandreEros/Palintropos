@@ -278,7 +278,7 @@ the placement — identical counts), the RAW recurrence, the spectral mask, the 
 state, the operator/hook signature validation. `state_dict()` gains `damping_scheme`; a dict
 without the key (written before the option existed) loads as `"lagged"`; a mismatch refuses.
 Isothermal rest is preserved bitwise (every factor is exactly 1.0 and every subtracted term
-exactly 0.0 on the rest rows). Config: `HeldSuarezConfig.damping_scheme` (default `"lagged"`; the
-canonical JSON, hence `config_sha256`, changes for every preset by the added field).
+exactly 0.0 on the rest rows). Config: `RadiativeConfig.damping_scheme`, stated on the command
+line as `--integrator semi-implicit-leapfrog ... damping=lagged|centred`.
 
 The measured stability bound and the T21 L10 convergence of the option are in [DEVLOG](../../../docs/held_suarez/DEVLOG.md) (2026-09-28).

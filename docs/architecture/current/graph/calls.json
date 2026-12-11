@@ -122,6 +122,151 @@
     },
     {
       "kind": "call",
+      "source": "tropoi.cli.compose._auto_or_count",
+      "target": "tropoi.cli.compose._count"
+    },
+    {
+      "kind": "instantiate",
+      "source": "tropoi.cli.compose._choice",
+      "target": "tropoi.cli.compose.CompositionError"
+    },
+    {
+      "kind": "instantiate",
+      "source": "tropoi.cli.compose._count",
+      "target": "tropoi.cli.compose.CompositionError"
+    },
+    {
+      "kind": "instantiate",
+      "source": "tropoi.cli.compose._duration",
+      "target": "tropoi.cli.compose.CompositionError"
+    },
+    {
+      "kind": "call",
+      "source": "tropoi.cli.compose._duration",
+      "target": "tropoi.cli.compose._real"
+    },
+    {
+      "kind": "instantiate",
+      "source": "tropoi.cli.compose._flag",
+      "target": "tropoi.cli.compose.CompositionError"
+    },
+    {
+      "kind": "call",
+      "source": "tropoi.cli.compose._fmt_value",
+      "target": "tropoi.cli.compose._fmt_duration"
+    },
+    {
+      "kind": "call",
+      "source": "tropoi.cli.compose._fmt_value",
+      "target": "tropoi.cli.compose._fmt_real"
+    },
+    {
+      "kind": "instantiate",
+      "source": "tropoi.cli.compose._real",
+      "target": "tropoi.cli.compose.CompositionError"
+    },
+    {
+      "kind": "instantiate",
+      "source": "tropoi.cli.compose._whole_days",
+      "target": "tropoi.cli.compose.CompositionError"
+    },
+    {
+      "kind": "call",
+      "source": "tropoi.cli.compose.canonical_argv",
+      "target": "tropoi.cli.compose._fmt_value"
+    },
+    {
+      "kind": "instantiate",
+      "source": "tropoi.cli.compose.expand",
+      "target": "tropoi.cli.compose.CompositionError"
+    },
+    {
+      "kind": "call",
+      "source": "tropoi.cli.compose.expand",
+      "target": "tropoi.cli.compose.canonical_argv"
+    },
+    {
+      "kind": "call",
+      "source": "tropoi.cli.compose.expand",
+      "target": "tropoi.cli.compose.parse"
+    },
+    {
+      "kind": "instantiate",
+      "source": "tropoi.cli.compose.parse",
+      "target": "tropoi.cli.compose.Composition"
+    },
+    {
+      "kind": "instantiate",
+      "source": "tropoi.cli.compose.parse",
+      "target": "tropoi.cli.compose.CompositionError"
+    },
+    {
+      "kind": "call",
+      "source": "tropoi.cli.compose.run_command",
+      "target": "tropoi.cli.compose._duration"
+    },
+    {
+      "kind": "call",
+      "source": "tropoi.cli.compose.run_command",
+      "target": "tropoi.cli.compose._help"
+    },
+    {
+      "kind": "call",
+      "source": "tropoi.cli.compose.run_command",
+      "target": "tropoi.cli.compose._whole_days"
+    },
+    {
+      "kind": "call",
+      "source": "tropoi.cli.compose.run_command",
+      "target": "tropoi.cli.compose.expand"
+    },
+    {
+      "kind": "call",
+      "source": "tropoi.cli.compose.run_command",
+      "target": "tropoi.cli.compose.to_config"
+    },
+    {
+      "kind": "call",
+      "source": "tropoi.cli.compose.run_command",
+      "target": "tropoi.run.invocation.check_invocation"
+    },
+    {
+      "kind": "call",
+      "source": "tropoi.cli.compose.run_command",
+      "target": "tropoi.run.invocation.command_line"
+    },
+    {
+      "kind": "call",
+      "source": "tropoi.cli.compose.run_command",
+      "target": "tropoi.run.invocation.record_invocation"
+    },
+    {
+      "kind": "instantiate",
+      "source": "tropoi.cli.compose.run_command",
+      "target": "tropoi.run.radiative.experiment.RadiativeRun"
+    },
+    {
+      "kind": "instantiate",
+      "source": "tropoi.cli.compose.to_config",
+      "target": "tropoi.cli.compose.CompositionError"
+    },
+    {
+      "kind": "call",
+      "source": "tropoi.cli.compose.to_config",
+      "target": "tropoi.cli.compose._whole_days"
+    },
+    {
+      "kind": "call",
+      "source": "tropoi.cli.compose.to_config",
+      "target": "tropoi.cli.compose.run_name"
+    },
+    {
+      "kind": "instantiate",
+      "source": "tropoi.cli.compose.to_config",
+      "target": "tropoi.run.radiative.config.RadiativeConfig"
+    },
+    {
+      "kind": "call",
       "source": "tropoi.cli.experiment._resolve",
       "target": "tropoi.run.experiment.catalog.resolve"
     },
@@ -499,6 +644,16 @@
       "kind": "call",
       "source": "tropoi.cli.main.build_parser",
       "target": "tropoi.run.airless.__main__.add_arguments"
+    },
+    {
+      "kind": "call",
+      "source": "tropoi.cli.main.main",
+      "target": "tropoi.cli.compose.is_composed"
+    },
+    {
+      "kind": "call",
+      "source": "tropoi.cli.main.main",
+      "target": "tropoi.cli.compose.run_command"
     },
     {
       "kind": "call",
@@ -8498,12 +8653,12 @@
     {
       "kind": "instantiate",
       "source": "tropoi.run.airless.experiment.AirlessRun.__init__",
-      "target": "tropoi.run.held_suarez.experiment.RunError"
+      "target": "tropoi.run.provenance.RunError"
     },
     {
       "kind": "call",
       "source": "tropoi.run.airless.experiment.AirlessRun.__init__",
-      "target": "tropoi.run.held_suarez.experiment.code_identity"
+      "target": "tropoi.run.provenance.code_identity"
     },
     {
       "kind": "instantiate",
@@ -8528,7 +8683,7 @@
     {
       "kind": "instantiate",
       "source": "tropoi.run.airless.experiment.AirlessRun._cycle",
-      "target": "tropoi.run.held_suarez.experiment.RunError"
+      "target": "tropoi.run.provenance.RunError"
     },
     {
       "kind": "self",
@@ -8924,6 +9079,81 @@
       "kind": "instantiate",
       "source": "tropoi.run.bve.runner.run_bve",
       "target": "tropoi.temporal.tendencies.barotropic.BarotropicVorticity"
+    },
+    {
+      "kind": "call",
+      "source": "tropoi.run.checkpoint.atomic_copy",
+      "target": "tropoi.run.checkpoint._fsync_dir"
+    },
+    {
+      "kind": "call",
+      "source": "tropoi.run.checkpoint.atomic_copy",
+      "target": "tropoi.run.checkpoint._tmp_name"
+    },
+    {
+      "kind": "call",
+      "source": "tropoi.run.checkpoint.atomic_write_bytes",
+      "target": "tropoi.run.checkpoint._fsync_dir"
+    },
+    {
+      "kind": "call",
+      "source": "tropoi.run.checkpoint.atomic_write_bytes",
+      "target": "tropoi.run.checkpoint._tmp_name"
+    },
+    {
+      "kind": "call",
+      "source": "tropoi.run.checkpoint.backup_files",
+      "target": "tropoi.run.checkpoint.atomic_copy"
+    },
+    {
+      "kind": "call",
+      "source": "tropoi.run.checkpoint.backup_files",
+      "target": "tropoi.run.checkpoint.prune_checkpoints"
+    },
+    {
+      "kind": "call",
+      "source": "tropoi.run.checkpoint.backup_files",
+      "target": "tropoi.run.checkpoint.read_checkpoint"
+    },
+    {
+      "kind": "call",
+      "source": "tropoi.run.checkpoint.prune_checkpoints",
+      "target": "tropoi.run.checkpoint.list_checkpoints"
+    },
+    {
+      "kind": "instantiate",
+      "source": "tropoi.run.checkpoint.read_checkpoint",
+      "target": "tropoi.run.checkpoint.CheckpointError"
+    },
+    {
+      "kind": "call",
+      "source": "tropoi.run.checkpoint.read_checkpoint",
+      "target": "tropoi.run.checkpoint._meta_digest"
+    },
+    {
+      "kind": "call",
+      "source": "tropoi.run.checkpoint.read_checkpoint",
+      "target": "tropoi.run.checkpoint.array_sha256"
+    },
+    {
+      "kind": "call",
+      "source": "tropoi.run.checkpoint.write_checkpoint",
+      "target": "tropoi.run.checkpoint._meta_digest"
+    },
+    {
+      "kind": "call",
+      "source": "tropoi.run.checkpoint.write_checkpoint",
+      "target": "tropoi.run.checkpoint.array_sha256"
+    },
+    {
+      "kind": "call",
+      "source": "tropoi.run.checkpoint.write_checkpoint",
+      "target": "tropoi.run.checkpoint.atomic_write_bytes"
+    },
+    {
+      "kind": "call",
+      "source": "tropoi.run.checkpoint.write_checkpoint",
+      "target": "tropoi.run.checkpoint.checkpoint_name"
     },
     {
       "kind": "call",
@@ -10093,12 +10323,12 @@
     {
       "kind": "call",
       "source": "tropoi.run.experiment.models._flag_core",
-      "target": "tropoi.run.held_suarez.experiment.code_identity"
+      "target": "tropoi.run.pe.config.PERunConfig.resolve"
     },
     {
       "kind": "call",
       "source": "tropoi.run.experiment.models._flag_core",
-      "target": "tropoi.run.pe.config.PERunConfig.resolve"
+      "target": "tropoi.run.provenance.code_identity"
     },
     {
       "kind": "call",
@@ -10119,81 +10349,6 @@
       "kind": "instantiate",
       "source": "tropoi.run.experiment.models._gas",
       "target": "tropoi.run.experiment.document.DocumentError"
-    },
-    {
-      "kind": "instantiate",
-      "source": "tropoi.run.experiment.models._held_suarez",
-      "target": "tropoi.run.experiment.document.DocumentError"
-    },
-    {
-      "kind": "instantiate",
-      "source": "tropoi.run.experiment.models._held_suarez",
-      "target": "tropoi.run.experiment.models.Resolved"
-    },
-    {
-      "kind": "call",
-      "source": "tropoi.run.experiment.models._held_suarez",
-      "target": "tropoi.run.experiment.models._angular_velocity"
-    },
-    {
-      "kind": "call",
-      "source": "tropoi.run.experiment.models._held_suarez",
-      "target": "tropoi.run.experiment.models._checkpointed_summary"
-    },
-    {
-      "kind": "call",
-      "source": "tropoi.run.experiment.models._held_suarez",
-      "target": "tropoi.run.experiment.models._identity"
-    },
-    {
-      "kind": "call",
-      "source": "tropoi.run.experiment.models._held_suarez",
-      "target": "tropoi.run.experiment.models._output_directory"
-    },
-    {
-      "kind": "call",
-      "source": "tropoi.run.experiment.models._held_suarez",
-      "target": "tropoi.run.experiment.models._prepare"
-    },
-    {
-      "kind": "call",
-      "source": "tropoi.run.experiment.models._held_suarez",
-      "target": "tropoi.run.experiment.models._record"
-    },
-    {
-      "kind": "call",
-      "source": "tropoi.run.experiment.models._held_suarez",
-      "target": "tropoi.run.experiment.models._until_day"
-    },
-    {
-      "kind": "call",
-      "source": "tropoi.run.experiment.models._held_suarez",
-      "target": "tropoi.run.experiment.models._wall"
-    },
-    {
-      "kind": "instantiate",
-      "source": "tropoi.run.experiment.models._held_suarez",
-      "target": "tropoi.run.held_suarez.config.HeldSuarezConfig"
-    },
-    {
-      "kind": "instantiate",
-      "source": "tropoi.run.experiment.models._held_suarez",
-      "target": "tropoi.run.held_suarez.experiment.HeldSuarezRun"
-    },
-    {
-      "kind": "call",
-      "source": "tropoi.run.experiment.models._held_suarez",
-      "target": "tropoi.temporal.schedule.duration_in"
-    },
-    {
-      "kind": "call",
-      "source": "tropoi.run.experiment.models._held_suarez",
-      "target": "tropoi.temporal.schedule.duration_seconds"
-    },
-    {
-      "kind": "instantiate",
-      "source": "tropoi.run.experiment.models._held_suarez",
-      "target": "tropoi.temporal.tendencies.held_suarez.HeldSuarezParameters"
     },
     {
       "kind": "instantiate",
@@ -10377,38 +10532,13 @@
     },
     {
       "kind": "call",
-      "source": "tropoi.run.held_suarez.__main__._config",
-      "target": "tropoi.run.held_suarez.config.HeldSuarezConfig.from_dict"
+      "source": "tropoi.run.held_suarez.__main__.main",
+      "target": "tropoi.run.checkpoint.list_checkpoints"
     },
     {
       "kind": "call",
       "source": "tropoi.run.held_suarez.__main__.main",
-      "target": "tropoi.run.held_suarez.__main__._add_cfg"
-    },
-    {
-      "kind": "call",
-      "source": "tropoi.run.held_suarez.__main__.main",
-      "target": "tropoi.run.held_suarez.__main__._config"
-    },
-    {
-      "kind": "call",
-      "source": "tropoi.run.held_suarez.__main__.main",
-      "target": "tropoi.run.held_suarez.checkpoint.list_checkpoints"
-    },
-    {
-      "kind": "call",
-      "source": "tropoi.run.held_suarez.__main__.main",
-      "target": "tropoi.run.held_suarez.checkpoint.read_checkpoint"
-    },
-    {
-      "kind": "instantiate",
-      "source": "tropoi.run.held_suarez.__main__.main",
-      "target": "tropoi.run.held_suarez.experiment.HeldSuarezRun"
-    },
-    {
-      "kind": "call",
-      "source": "tropoi.run.held_suarez.__main__.main",
-      "target": "tropoi.run.held_suarez.experiment.benchmark"
+      "target": "tropoi.run.checkpoint.read_checkpoint"
     },
     {
       "kind": "call",
@@ -10422,493 +10552,13 @@
     },
     {
       "kind": "call",
-      "source": "tropoi.run.held_suarez.checkpoint.atomic_copy",
-      "target": "tropoi.run.held_suarez.checkpoint._fsync_dir"
-    },
-    {
-      "kind": "call",
-      "source": "tropoi.run.held_suarez.checkpoint.atomic_copy",
-      "target": "tropoi.run.held_suarez.checkpoint._tmp_name"
-    },
-    {
-      "kind": "call",
-      "source": "tropoi.run.held_suarez.checkpoint.atomic_write_bytes",
-      "target": "tropoi.run.held_suarez.checkpoint._fsync_dir"
-    },
-    {
-      "kind": "call",
-      "source": "tropoi.run.held_suarez.checkpoint.atomic_write_bytes",
-      "target": "tropoi.run.held_suarez.checkpoint._tmp_name"
-    },
-    {
-      "kind": "call",
-      "source": "tropoi.run.held_suarez.checkpoint.backup_files",
-      "target": "tropoi.run.held_suarez.checkpoint.atomic_copy"
-    },
-    {
-      "kind": "call",
-      "source": "tropoi.run.held_suarez.checkpoint.backup_files",
-      "target": "tropoi.run.held_suarez.checkpoint.prune_checkpoints"
-    },
-    {
-      "kind": "call",
-      "source": "tropoi.run.held_suarez.checkpoint.backup_files",
-      "target": "tropoi.run.held_suarez.checkpoint.read_checkpoint"
-    },
-    {
-      "kind": "call",
-      "source": "tropoi.run.held_suarez.checkpoint.prune_checkpoints",
-      "target": "tropoi.run.held_suarez.checkpoint.list_checkpoints"
-    },
-    {
-      "kind": "instantiate",
-      "source": "tropoi.run.held_suarez.checkpoint.read_checkpoint",
-      "target": "tropoi.run.held_suarez.checkpoint.CheckpointError"
-    },
-    {
-      "kind": "call",
-      "source": "tropoi.run.held_suarez.checkpoint.read_checkpoint",
-      "target": "tropoi.run.held_suarez.checkpoint._meta_digest"
-    },
-    {
-      "kind": "call",
-      "source": "tropoi.run.held_suarez.checkpoint.read_checkpoint",
-      "target": "tropoi.run.held_suarez.checkpoint.array_sha256"
-    },
-    {
-      "kind": "call",
-      "source": "tropoi.run.held_suarez.checkpoint.write_checkpoint",
-      "target": "tropoi.run.held_suarez.checkpoint._meta_digest"
-    },
-    {
-      "kind": "call",
-      "source": "tropoi.run.held_suarez.checkpoint.write_checkpoint",
-      "target": "tropoi.run.held_suarez.checkpoint.array_sha256"
-    },
-    {
-      "kind": "call",
-      "source": "tropoi.run.held_suarez.checkpoint.write_checkpoint",
-      "target": "tropoi.run.held_suarez.checkpoint.atomic_write_bytes"
-    },
-    {
-      "kind": "call",
-      "source": "tropoi.run.held_suarez.checkpoint.write_checkpoint",
-      "target": "tropoi.run.held_suarez.checkpoint.checkpoint_name"
-    },
-    {
-      "kind": "instantiate",
-      "source": "tropoi.run.held_suarez.config.HeldSuarezConfig.__post_init__",
-      "target": "tropoi.temporal.tendencies.held_suarez.HeldSuarezParameters"
-    },
-    {
-      "kind": "self",
-      "source": "tropoi.run.held_suarez.config.HeldSuarezConfig.canonical_json",
-      "target": "tropoi.run.held_suarez.config.HeldSuarezConfig.to_dict"
-    },
-    {
-      "kind": "instantiate",
-      "source": "tropoi.run.held_suarez.config.HeldSuarezConfig.from_dict",
-      "target": "tropoi.temporal.tendencies.held_suarez.HeldSuarezParameters"
-    },
-    {
-      "kind": "call",
-      "source": "tropoi.run.held_suarez.config.HeldSuarezConfig.retained_cut",
-      "target": "tropoi.spatial.truncation.product_truncation_cut"
-    },
-    {
-      "kind": "self",
-      "source": "tropoi.run.held_suarez.config.HeldSuarezConfig.sha256",
-      "target": "tropoi.run.held_suarez.config.HeldSuarezConfig.canonical_json"
-    },
-    {
-      "kind": "instantiate",
-      "source": "tropoi.run.held_suarez.config.development_config",
-      "target": "tropoi.run.held_suarez.config.HeldSuarezConfig"
-    },
-    {
-      "kind": "instantiate",
-      "source": "tropoi.run.held_suarez.config.legacy_production_config",
-      "target": "tropoi.run.held_suarez.config.HeldSuarezConfig"
-    },
-    {
-      "kind": "instantiate",
-      "source": "tropoi.run.held_suarez.config.production_config",
-      "target": "tropoi.run.held_suarez.config.HeldSuarezConfig"
-    },
-    {
-      "kind": "call",
-      "source": "tropoi.run.held_suarez.config.smoke_config",
-      "target": "tropoi.run.held_suarez.config.development_config"
-    },
-    {
-      "kind": "constructor",
-      "source": "tropoi.run.held_suarez.experiment.HeldSuarezRun",
-      "target": "tropoi.run.held_suarez.experiment.HeldSuarezRun.__init__"
-    },
-    {
-      "kind": "self",
-      "source": "tropoi.run.held_suarez.experiment.HeldSuarezRun.__init__",
-      "target": "tropoi.run.held_suarez.experiment.HeldSuarezRun._check_backup_dir"
-    },
-    {
-      "kind": "self",
-      "source": "tropoi.run.held_suarez.experiment.HeldSuarezRun.__init__",
-      "target": "tropoi.run.held_suarez.experiment.HeldSuarezRun._open"
-    },
-    {
-      "kind": "instantiate",
-      "source": "tropoi.run.held_suarez.experiment.HeldSuarezRun.__init__",
-      "target": "tropoi.run.held_suarez.experiment.RunError"
-    },
-    {
-      "kind": "call",
-      "source": "tropoi.run.held_suarez.experiment.HeldSuarezRun.__init__",
-      "target": "tropoi.run.held_suarez.experiment.code_identity"
-    },
-    {
-      "kind": "call",
-      "source": "tropoi.run.held_suarez.experiment.HeldSuarezRun._backup",
-      "target": "tropoi.run.held_suarez.checkpoint.atomic_copy"
-    },
-    {
-      "kind": "call",
-      "source": "tropoi.run.held_suarez.experiment.HeldSuarezRun._backup",
-      "target": "tropoi.run.held_suarez.checkpoint.backup_files"
-    },
-    {
-      "kind": "self",
-      "source": "tropoi.run.held_suarez.experiment.HeldSuarezRun._backup",
-      "target": "tropoi.run.held_suarez.experiment.HeldSuarezRun._check_backup_dir"
-    },
-    {
-      "kind": "self",
-      "source": "tropoi.run.held_suarez.experiment.HeldSuarezRun._backup",
-      "target": "tropoi.run.held_suarez.experiment.HeldSuarezRun._event"
-    },
-    {
-      "kind": "instantiate",
-      "source": "tropoi.run.held_suarez.experiment.HeldSuarezRun._check_backup_dir",
-      "target": "tropoi.run.held_suarez.experiment.RunError"
-    },
-    {
-      "kind": "call",
-      "source": "tropoi.run.held_suarez.experiment.HeldSuarezRun._event",
-      "target": "tropoi.run.held_suarez.experiment._now"
-    },
-    {
-      "kind": "call",
-      "source": "tropoi.run.held_suarez.experiment.HeldSuarezRun._export",
-      "target": "tropoi.run.held_suarez.checkpoint.atomic_write_bytes"
-    },
-    {
-      "kind": "call",
-      "source": "tropoi.run.held_suarez.experiment.HeldSuarezRun._open",
-      "target": "tropoi.run.held_suarez.checkpoint.array_sha256"
-    },
-    {
-      "kind": "call",
-      "source": "tropoi.run.held_suarez.experiment.HeldSuarezRun._open",
-      "target": "tropoi.run.held_suarez.checkpoint.atomic_write_bytes"
-    },
-    {
-      "kind": "call",
-      "source": "tropoi.run.held_suarez.experiment.HeldSuarezRun._open",
-      "target": "tropoi.run.held_suarez.checkpoint.list_checkpoints"
-    },
-    {
-      "kind": "self",
-      "source": "tropoi.run.held_suarez.experiment.HeldSuarezRun._open",
-      "target": "tropoi.run.held_suarez.experiment.HeldSuarezRun._event"
-    },
-    {
-      "kind": "self",
-      "source": "tropoi.run.held_suarez.experiment.HeldSuarezRun._open",
-      "target": "tropoi.run.held_suarez.experiment.HeldSuarezRun._resume"
-    },
-    {
-      "kind": "self",
-      "source": "tropoi.run.held_suarez.experiment.HeldSuarezRun._open",
-      "target": "tropoi.run.held_suarez.experiment.HeldSuarezRun._sample"
-    },
-    {
-      "kind": "self",
-      "source": "tropoi.run.held_suarez.experiment.HeldSuarezRun._open",
-      "target": "tropoi.run.held_suarez.experiment.HeldSuarezRun._write_checkpoint"
-    },
-    {
-      "kind": "self",
-      "source": "tropoi.run.held_suarez.experiment.HeldSuarezRun._open",
-      "target": "tropoi.run.held_suarez.experiment.HeldSuarezRun.events"
-    },
-    {
-      "kind": "instantiate",
-      "source": "tropoi.run.held_suarez.experiment.HeldSuarezRun._open",
-      "target": "tropoi.run.held_suarez.experiment.RunError"
-    },
-    {
-      "kind": "call",
-      "source": "tropoi.run.held_suarez.experiment.HeldSuarezRun._open",
-      "target": "tropoi.run.held_suarez.experiment._now"
-    },
-    {
-      "kind": "call",
-      "source": "tropoi.run.held_suarez.experiment.HeldSuarezRun._open",
-      "target": "tropoi.run.held_suarez.experiment.environment_identity"
-    },
-    {
-      "kind": "call",
-      "source": "tropoi.run.held_suarez.experiment.HeldSuarezRun._open",
-      "target": "tropoi.run.held_suarez.experiment.protocol_sha256"
-    },
-    {
-      "kind": "call",
-      "source": "tropoi.run.held_suarez.experiment.HeldSuarezRun._open",
-      "target": "tropoi.run.held_suarez.model.build_model"
-    },
-    {
-      "kind": "call",
-      "source": "tropoi.run.held_suarez.experiment.HeldSuarezRun._open",
-      "target": "tropoi.run.held_suarez.model.build_stepper"
-    },
-    {
-      "kind": "call",
-      "source": "tropoi.run.held_suarez.experiment.HeldSuarezRun._open",
-      "target": "tropoi.run.held_suarez.model.initial_state"
-    },
-    {
-      "kind": "call",
-      "source": "tropoi.run.held_suarez.experiment.HeldSuarezRun._open",
-      "target": "tropoi.run.held_suarez.statistics.OnlineStatistics.for_config"
-    },
-    {
-      "kind": "instantiate",
-      "source": "tropoi.run.held_suarez.experiment.HeldSuarezRun._open",
-      "target": "tropoi.spatial.states.primitive_equations.PrimitiveEquationsState"
-    },
-    {
-      "kind": "call",
-      "source": "tropoi.run.held_suarez.experiment.HeldSuarezRun._progress",
-      "target": "tropoi.run.held_suarez.checkpoint.atomic_write_bytes"
-    },
-    {
-      "kind": "call",
-      "source": "tropoi.run.held_suarez.experiment.HeldSuarezRun._progress",
-      "target": "tropoi.run.held_suarez.experiment._now"
-    },
-    {
-      "kind": "call",
-      "source": "tropoi.run.held_suarez.experiment.HeldSuarezRun._resume",
-      "target": "tropoi.run.held_suarez.checkpoint.read_checkpoint"
-    },
-    {
-      "kind": "self",
-      "source": "tropoi.run.held_suarez.experiment.HeldSuarezRun._resume",
-      "target": "tropoi.run.held_suarez.experiment.HeldSuarezRun._event"
-    },
-    {
-      "kind": "instantiate",
-      "source": "tropoi.run.held_suarez.experiment.HeldSuarezRun._resume",
-      "target": "tropoi.run.held_suarez.experiment.RunError"
-    },
-    {
-      "kind": "call",
-      "source": "tropoi.run.held_suarez.experiment.HeldSuarezRun._resume",
-      "target": "tropoi.run.held_suarez.experiment.environment_identity"
-    },
-    {
-      "kind": "call",
-      "source": "tropoi.run.held_suarez.experiment.HeldSuarezRun._resume",
-      "target": "tropoi.run.held_suarez.experiment.protocol_sha256"
-    },
-    {
-      "kind": "call",
-      "source": "tropoi.run.held_suarez.experiment.HeldSuarezRun._resume",
-      "target": "tropoi.run.held_suarez.experiment.stored_transform_identity"
-    },
-    {
-      "kind": "call",
-      "source": "tropoi.run.held_suarez.experiment.HeldSuarezRun._resume",
-      "target": "tropoi.run.held_suarez.experiment.transform_identity"
-    },
-    {
-      "kind": "call",
-      "source": "tropoi.run.held_suarez.experiment.HeldSuarezRun._resume",
-      "target": "tropoi.run.held_suarez.statistics.OnlineStatistics.from_arrays"
-    },
-    {
-      "kind": "call",
-      "source": "tropoi.run.held_suarez.experiment.HeldSuarezRun._sample",
-      "target": "tropoi.run.held_suarez.experiment.daily_sample"
-    },
-    {
-      "kind": "call",
-      "source": "tropoi.run.held_suarez.experiment.HeldSuarezRun._write_checkpoint",
-      "target": "tropoi.run.held_suarez.checkpoint.array_sha256"
-    },
-    {
-      "kind": "call",
-      "source": "tropoi.run.held_suarez.experiment.HeldSuarezRun._write_checkpoint",
-      "target": "tropoi.run.held_suarez.checkpoint.prune_checkpoints"
-    },
-    {
-      "kind": "call",
-      "source": "tropoi.run.held_suarez.experiment.HeldSuarezRun._write_checkpoint",
-      "target": "tropoi.run.held_suarez.checkpoint.write_checkpoint"
-    },
-    {
-      "kind": "self",
-      "source": "tropoi.run.held_suarez.experiment.HeldSuarezRun._write_checkpoint",
-      "target": "tropoi.run.held_suarez.experiment.HeldSuarezRun._event"
-    },
-    {
-      "kind": "self",
-      "source": "tropoi.run.held_suarez.experiment.HeldSuarezRun._write_checkpoint",
-      "target": "tropoi.run.held_suarez.experiment.HeldSuarezRun._export"
-    },
-    {
-      "kind": "call",
-      "source": "tropoi.run.held_suarez.experiment.HeldSuarezRun._write_checkpoint",
-      "target": "tropoi.run.held_suarez.experiment.environment_identity"
-    },
-    {
-      "kind": "call",
-      "source": "tropoi.run.held_suarez.experiment.HeldSuarezRun._write_checkpoint",
-      "target": "tropoi.run.held_suarez.experiment.protocol_sha256"
-    },
-    {
-      "kind": "call",
-      "source": "tropoi.run.held_suarez.experiment.HeldSuarezRun._write_checkpoint",
-      "target": "tropoi.run.held_suarez.experiment.transform_identity"
-    },
-    {
-      "kind": "call",
-      "source": "tropoi.run.held_suarez.experiment.HeldSuarezRun.run",
-      "target": "tropoi.run.held_suarez.checkpoint.atomic_write_bytes"
-    },
-    {
-      "kind": "self",
-      "source": "tropoi.run.held_suarez.experiment.HeldSuarezRun.run",
-      "target": "tropoi.run.held_suarez.experiment.HeldSuarezRun._backup"
-    },
-    {
-      "kind": "self",
-      "source": "tropoi.run.held_suarez.experiment.HeldSuarezRun.run",
-      "target": "tropoi.run.held_suarez.experiment.HeldSuarezRun._event"
-    },
-    {
-      "kind": "self",
-      "source": "tropoi.run.held_suarez.experiment.HeldSuarezRun.run",
-      "target": "tropoi.run.held_suarez.experiment.HeldSuarezRun._progress"
-    },
-    {
-      "kind": "self",
-      "source": "tropoi.run.held_suarez.experiment.HeldSuarezRun.run",
-      "target": "tropoi.run.held_suarez.experiment.HeldSuarezRun._sample"
-    },
-    {
-      "kind": "self",
-      "source": "tropoi.run.held_suarez.experiment.HeldSuarezRun.run",
-      "target": "tropoi.run.held_suarez.experiment.HeldSuarezRun._write_checkpoint"
-    },
-    {
-      "kind": "instantiate",
-      "source": "tropoi.run.held_suarez.experiment.HeldSuarezRun.run",
-      "target": "tropoi.spatial.states.primitive_equations.PrimitiveEquationsState"
-    },
-    {
-      "kind": "instantiate",
-      "source": "tropoi.run.held_suarez.experiment.HeldSuarezRun.run",
-      "target": "tropoi.spatial.states.primitive_equations.PrimitiveEquationsStateError"
-    },
-    {
-      "kind": "call",
-      "source": "tropoi.run.held_suarez.experiment.benchmark",
-      "target": "tropoi.run.held_suarez.checkpoint.atomic_write_bytes"
-    },
-    {
-      "kind": "instantiate",
-      "source": "tropoi.run.held_suarez.experiment.benchmark",
-      "target": "tropoi.run.held_suarez.experiment.HeldSuarezRun"
-    },
-    {
-      "kind": "call",
-      "source": "tropoi.run.held_suarez.experiment.benchmark",
-      "target": "tropoi.run.held_suarez.experiment.daily_sample"
-    },
-    {
-      "kind": "call",
-      "source": "tropoi.run.held_suarez.experiment.benchmark",
-      "target": "tropoi.run.held_suarez.experiment.environment_identity"
-    },
-    {
-      "kind": "instantiate",
-      "source": "tropoi.run.held_suarez.experiment.daily_sample",
-      "target": "tropoi.spatial.states.primitive_equations.PrimitiveEquationsState"
-    },
-    {
-      "kind": "call",
-      "source": "tropoi.run.held_suarez.model.build_model",
-      "target": "tropoi.spatial.environment.PlanetaryParameters.ideal_sphere"
-    },
-    {
-      "kind": "call",
-      "source": "tropoi.run.held_suarez.model.build_model",
-      "target": "tropoi.spatial.planet.Planet.generate"
-    },
-    {
-      "kind": "call",
-      "source": "tropoi.run.held_suarez.model.build_model",
-      "target": "tropoi.spatial.sigma_coordinate.SigmaGrid.uniform"
-    },
-    {
-      "kind": "instantiate",
-      "source": "tropoi.run.held_suarez.model.build_model",
-      "target": "tropoi.temporal.tendencies.primitive_equations.PrimitiveEquationsModel"
-    },
-    {
-      "kind": "instantiate",
-      "source": "tropoi.run.held_suarez.model.build_physics",
-      "target": "tropoi.temporal.tendencies.held_suarez.NewtonianRelaxation"
-    },
-    {
-      "kind": "call",
-      "source": "tropoi.run.held_suarez.model.build_physics",
-      "target": "tropoi.temporal.tendencies.held_suarez.hyperdiffusion_damping"
-    },
-    {
-      "kind": "call",
-      "source": "tropoi.run.held_suarez.model.build_physics",
-      "target": "tropoi.temporal.tendencies.held_suarez.rayleigh_drag_damping"
-    },
-    {
-      "kind": "call",
-      "source": "tropoi.run.held_suarez.model.build_stepper",
-      "target": "tropoi.run.held_suarez.model.build_physics"
-    },
-    {
-      "kind": "instantiate",
-      "source": "tropoi.run.held_suarez.model.build_stepper",
-      "target": "tropoi.temporal.semi_implicit.SemiImplicitLeapfrogStepper"
-    },
-    {
-      "kind": "call",
-      "source": "tropoi.run.held_suarez.model.build_stepper",
-      "target": "tropoi.temporal.semi_implicit.SemiImplicitOperator.from_model"
-    },
-    {
-      "kind": "call",
-      "source": "tropoi.run.held_suarez.model.initial_state",
-      "target": "tropoi.run.held_suarez.model.perturbation_coefficients"
-    },
-    {
-      "kind": "call",
-      "source": "tropoi.run.held_suarez.model.initial_state",
-      "target": "tropoi.spatial.states.primitive_equations.isothermal_rest_state"
-    },
-    {
-      "kind": "call",
       "source": "tropoi.run.held_suarez.report._clean",
       "target": "tropoi.run.held_suarez.report._clean"
+    },
+    {
+      "kind": "call",
+      "source": "tropoi.run.held_suarez.report._composed_reference_degree",
+      "target": "tropoi.spatial.truncation.product_truncation_cut"
     },
     {
       "kind": "call",
@@ -10966,6 +10616,16 @@
       "target": "tropoi.run.held_suarez.report.tier_c"
     },
     {
+      "kind": "instantiate",
+      "source": "tropoi.run.held_suarez.report.composed_config",
+      "target": "tropoi.run.held_suarez.report.ReportError"
+    },
+    {
+      "kind": "call",
+      "source": "tropoi.run.held_suarez.report.composed_config",
+      "target": "tropoi.run.held_suarez.report._composed_reference_degree"
+    },
+    {
       "kind": "call",
       "source": "tropoi.run.held_suarez.report.config_mismatches",
       "target": "tropoi.run.held_suarez.report._effective_truncation"
@@ -10974,6 +10634,11 @@
       "kind": "call",
       "source": "tropoi.run.held_suarez.report.config_mismatches",
       "target": "tropoi.run.held_suarez.report._hyperdiffusion_degree"
+    },
+    {
+      "kind": "call",
+      "source": "tropoi.run.held_suarez.report.load_run",
+      "target": "tropoi.run.held_suarez.report.composed_config"
     },
     {
       "kind": "call",
@@ -11091,19 +10756,44 @@
       "target": "tropoi.run.held_suarez.report.render_markdown"
     },
     {
-      "kind": "constructor",
-      "source": "tropoi.run.held_suarez.statistics.OnlineStatistics",
-      "target": "tropoi.run.held_suarez.statistics.OnlineStatistics.__init__"
+      "kind": "instantiate",
+      "source": "tropoi.run.invocation.check_invocation",
+      "target": "tropoi.run.invocation.InvocationError"
     },
     {
-      "kind": "self",
-      "source": "tropoi.run.held_suarez.statistics.OnlineStatistics.add",
-      "target": "tropoi.run.held_suarez.statistics.OnlineStatistics.block_of"
+      "kind": "call",
+      "source": "tropoi.run.invocation.check_invocation",
+      "target": "tropoi.run.invocation.command_line"
     },
     {
-      "kind": "self",
-      "source": "tropoi.run.held_suarez.statistics.OnlineStatistics.to_arrays",
-      "target": "tropoi.run.held_suarez.statistics.OnlineStatistics.series_arrays"
+      "kind": "call",
+      "source": "tropoi.run.invocation.record_invocation",
+      "target": "tropoi.representation.archive.writer.atomic_write_text"
+    },
+    {
+      "kind": "call",
+      "source": "tropoi.run.invocation.record_invocation",
+      "target": "tropoi.run.invocation.command_line"
+    },
+    {
+      "kind": "call",
+      "source": "tropoi.run.invocation.record_invocation",
+      "target": "tropoi.run.provenance.code_identity"
+    },
+    {
+      "kind": "call",
+      "source": "tropoi.run.invocation.record_invocation",
+      "target": "tropoi.run.provenance.environment_identity"
+    },
+    {
+      "kind": "call",
+      "source": "tropoi.run.invocation.record_invocation",
+      "target": "tropoi.run.provenance.now"
+    },
+    {
+      "kind": "call",
+      "source": "tropoi.run.invocation.record_invocation",
+      "target": "tropoi.run.provenance.source_identity"
     },
     {
       "kind": "call",
@@ -11393,6 +11083,11 @@
     {
       "kind": "self",
       "source": "tropoi.run.radiative.config.RadiativeConfig.__post_init__",
+      "target": "tropoi.run.radiative.config.RadiativeConfig._check_processes"
+    },
+    {
+      "kind": "self",
+      "source": "tropoi.run.radiative.config.RadiativeConfig.__post_init__",
       "target": "tropoi.run.radiative.config.RadiativeConfig._check_surface_layer_scheme"
     },
     {
@@ -11508,32 +11203,37 @@
     {
       "kind": "call",
       "source": "tropoi.run.radiative.experiment.RadiativeRun.__init__",
-      "target": "tropoi.run.held_suarez.checkpoint.atomic_write_bytes"
+      "target": "tropoi.run.checkpoint.atomic_write_bytes"
     },
     {
       "kind": "call",
       "source": "tropoi.run.radiative.experiment.RadiativeRun.__init__",
-      "target": "tropoi.run.held_suarez.checkpoint.list_checkpoints"
+      "target": "tropoi.run.checkpoint.list_checkpoints"
     },
     {
       "kind": "instantiate",
       "source": "tropoi.run.radiative.experiment.RadiativeRun.__init__",
-      "target": "tropoi.run.held_suarez.experiment.RunError"
+      "target": "tropoi.run.provenance.RunError"
     },
     {
       "kind": "call",
       "source": "tropoi.run.radiative.experiment.RadiativeRun.__init__",
-      "target": "tropoi.run.held_suarez.experiment._now"
+      "target": "tropoi.run.provenance.code_identity"
     },
     {
       "kind": "call",
       "source": "tropoi.run.radiative.experiment.RadiativeRun.__init__",
-      "target": "tropoi.run.held_suarez.experiment.code_identity"
+      "target": "tropoi.run.provenance.environment_identity"
     },
     {
       "kind": "call",
       "source": "tropoi.run.radiative.experiment.RadiativeRun.__init__",
-      "target": "tropoi.run.held_suarez.experiment.environment_identity"
+      "target": "tropoi.run.provenance.now"
+    },
+    {
+      "kind": "self",
+      "source": "tropoi.run.radiative.experiment.RadiativeRun.__init__",
+      "target": "tropoi.run.radiative.experiment.RadiativeRun._check_backup_dir"
     },
     {
       "kind": "self",
@@ -11583,6 +11283,11 @@
     {
       "kind": "instantiate",
       "source": "tropoi.run.radiative.experiment.RadiativeRun.__init__",
+      "target": "tropoi.run.zonal_statistics.OnlineStatistics"
+    },
+    {
+      "kind": "instantiate",
+      "source": "tropoi.run.radiative.experiment.RadiativeRun.__init__",
       "target": "tropoi.spatial.states.primitive_equations.PrimitiveEquationsState"
     },
     {
@@ -11592,33 +11297,63 @@
     },
     {
       "kind": "call",
+      "source": "tropoi.run.radiative.experiment.RadiativeRun._backup",
+      "target": "tropoi.run.checkpoint.atomic_copy"
+    },
+    {
+      "kind": "call",
+      "source": "tropoi.run.radiative.experiment.RadiativeRun._backup",
+      "target": "tropoi.run.checkpoint.backup_files"
+    },
+    {
+      "kind": "self",
+      "source": "tropoi.run.radiative.experiment.RadiativeRun._backup",
+      "target": "tropoi.run.radiative.experiment.RadiativeRun._check_backup_dir"
+    },
+    {
+      "kind": "self",
+      "source": "tropoi.run.radiative.experiment.RadiativeRun._backup",
+      "target": "tropoi.run.radiative.experiment.RadiativeRun._event"
+    },
+    {
+      "kind": "instantiate",
+      "source": "tropoi.run.radiative.experiment.RadiativeRun._check_backup_dir",
+      "target": "tropoi.run.provenance.RunError"
+    },
+    {
+      "kind": "call",
       "source": "tropoi.run.radiative.experiment.RadiativeRun._days_reached",
       "target": "tropoi.temporal.schedule.last_report"
     },
     {
       "kind": "call",
       "source": "tropoi.run.radiative.experiment.RadiativeRun._event",
-      "target": "tropoi.run.held_suarez.experiment._now"
+      "target": "tropoi.run.provenance.now"
     },
     {
       "kind": "call",
       "source": "tropoi.run.radiative.experiment.RadiativeRun._resume",
-      "target": "tropoi.run.held_suarez.checkpoint.read_checkpoint"
+      "target": "tropoi.run.checkpoint.read_checkpoint"
     },
     {
       "kind": "instantiate",
       "source": "tropoi.run.radiative.experiment.RadiativeRun._resume",
-      "target": "tropoi.run.held_suarez.experiment.RunError"
+      "target": "tropoi.run.provenance.RunError"
     },
     {
       "kind": "call",
       "source": "tropoi.run.radiative.experiment.RadiativeRun._resume",
-      "target": "tropoi.run.held_suarez.experiment.stored_transform_identity"
+      "target": "tropoi.run.provenance.environment_identity"
     },
     {
       "kind": "call",
       "source": "tropoi.run.radiative.experiment.RadiativeRun._resume",
-      "target": "tropoi.run.held_suarez.experiment.transform_identity"
+      "target": "tropoi.run.provenance.stored_transform_identity"
+    },
+    {
+      "kind": "call",
+      "source": "tropoi.run.radiative.experiment.RadiativeRun._resume",
+      "target": "tropoi.run.provenance.transform_identity"
     },
     {
       "kind": "self",
@@ -11632,8 +11367,8 @@
     },
     {
       "kind": "call",
-      "source": "tropoi.run.radiative.experiment.RadiativeRun._sample",
-      "target": "tropoi.run.held_suarez.experiment.daily_sample"
+      "source": "tropoi.run.radiative.experiment.RadiativeRun._resume",
+      "target": "tropoi.run.zonal_statistics.OnlineStatistics.from_arrays"
     },
     {
       "kind": "self",
@@ -11643,37 +11378,47 @@
     {
       "kind": "call",
       "source": "tropoi.run.radiative.experiment.RadiativeRun._sample",
+      "target": "tropoi.run.zonal_statistics.daily_sample"
+    },
+    {
+      "kind": "call",
+      "source": "tropoi.run.radiative.experiment.RadiativeRun._sample",
       "target": "tropoi.temporal.column_coupling.global_energy"
     },
     {
       "kind": "call",
       "source": "tropoi.run.radiative.experiment.RadiativeRun._write_checkpoint",
-      "target": "tropoi.run.held_suarez.checkpoint.atomic_write_bytes"
+      "target": "tropoi.run.checkpoint.atomic_write_bytes"
     },
     {
       "kind": "call",
       "source": "tropoi.run.radiative.experiment.RadiativeRun._write_checkpoint",
-      "target": "tropoi.run.held_suarez.checkpoint.prune_checkpoints"
+      "target": "tropoi.run.checkpoint.prune_checkpoints"
     },
     {
       "kind": "call",
       "source": "tropoi.run.radiative.experiment.RadiativeRun._write_checkpoint",
-      "target": "tropoi.run.held_suarez.checkpoint.write_checkpoint"
+      "target": "tropoi.run.checkpoint.write_checkpoint"
     },
     {
       "kind": "call",
       "source": "tropoi.run.radiative.experiment.RadiativeRun._write_checkpoint",
-      "target": "tropoi.run.held_suarez.experiment.environment_identity"
+      "target": "tropoi.run.provenance.environment_identity"
     },
     {
       "kind": "call",
       "source": "tropoi.run.radiative.experiment.RadiativeRun._write_checkpoint",
-      "target": "tropoi.run.held_suarez.experiment.transform_identity"
+      "target": "tropoi.run.provenance.transform_identity"
     },
     {
       "kind": "self",
       "source": "tropoi.run.radiative.experiment.RadiativeRun._write_checkpoint",
       "target": "tropoi.run.radiative.experiment.RadiativeRun._arrays"
+    },
+    {
+      "kind": "self",
+      "source": "tropoi.run.radiative.experiment.RadiativeRun._write_checkpoint",
+      "target": "tropoi.run.radiative.experiment.RadiativeRun._backup"
     },
     {
       "kind": "self",
@@ -11686,14 +11431,24 @@
       "target": "tropoi.run.radiative.experiment.RadiativeRun._write_means"
     },
     {
+      "kind": "self",
+      "source": "tropoi.run.radiative.experiment.RadiativeRun._write_checkpoint",
+      "target": "tropoi.run.radiative.experiment.RadiativeRun._write_statistics"
+    },
+    {
       "kind": "call",
       "source": "tropoi.run.radiative.experiment.RadiativeRun._write_means",
-      "target": "tropoi.run.held_suarez.checkpoint.atomic_write_bytes"
+      "target": "tropoi.run.checkpoint.atomic_write_bytes"
+    },
+    {
+      "kind": "call",
+      "source": "tropoi.run.radiative.experiment.RadiativeRun._write_statistics",
+      "target": "tropoi.run.checkpoint.atomic_write_bytes"
     },
     {
       "kind": "call",
       "source": "tropoi.run.radiative.experiment.RadiativeRun.run",
-      "target": "tropoi.run.held_suarez.checkpoint.atomic_write_bytes"
+      "target": "tropoi.run.checkpoint.atomic_write_bytes"
     },
     {
       "kind": "self",
@@ -11911,6 +11666,36 @@
       "target": "tropoi.run.radiative.model.build_radiation"
     },
     {
+      "kind": "call",
+      "source": "tropoi.run.radiative.model.build_processes",
+      "target": "tropoi.run.radiative.model._drag"
+    },
+    {
+      "kind": "call",
+      "source": "tropoi.run.radiative.model.build_processes",
+      "target": "tropoi.run.radiative.model._frictional_heating"
+    },
+    {
+      "kind": "call",
+      "source": "tropoi.run.radiative.model.build_processes",
+      "target": "tropoi.run.radiative.model._options"
+    },
+    {
+      "kind": "call",
+      "source": "tropoi.run.radiative.model.build_processes",
+      "target": "tropoi.run.radiative.model.build_relaxation"
+    },
+    {
+      "kind": "call",
+      "source": "tropoi.run.radiative.model.build_processes",
+      "target": "tropoi.temporal.tendencies.drag.rayleigh_sponge_damping"
+    },
+    {
+      "kind": "call",
+      "source": "tropoi.run.radiative.model.build_processes",
+      "target": "tropoi.temporal.tendencies.held_suarez.hyperdiffusion_damping"
+    },
+    {
       "kind": "instantiate",
       "source": "tropoi.run.radiative.model.build_radiation",
       "target": "tropoi.physics.radiation.scheme.Radiation"
@@ -11924,6 +11709,16 @@
       "kind": "call",
       "source": "tropoi.run.radiative.model.build_radiation",
       "target": "tropoi.run.radiative.model._shortwave"
+    },
+    {
+      "kind": "instantiate",
+      "source": "tropoi.run.radiative.model.build_relaxation",
+      "target": "tropoi.temporal.tendencies.held_suarez.HeldSuarezParameters"
+    },
+    {
+      "kind": "instantiate",
+      "source": "tropoi.run.radiative.model.build_relaxation",
+      "target": "tropoi.temporal.tendencies.held_suarez.NewtonianRelaxation"
     },
     {
       "kind": "call",
@@ -11953,17 +11748,7 @@
     {
       "kind": "call",
       "source": "tropoi.run.radiative.model.build_stepper",
-      "target": "tropoi.run.radiative.model._drag"
-    },
-    {
-      "kind": "call",
-      "source": "tropoi.run.radiative.model.build_stepper",
-      "target": "tropoi.run.radiative.model._frictional_heating"
-    },
-    {
-      "kind": "call",
-      "source": "tropoi.run.radiative.model.build_stepper",
-      "target": "tropoi.run.radiative.model._options"
+      "target": "tropoi.run.radiative.model.build_processes"
     },
     {
       "kind": "instantiate",
@@ -11977,16 +11762,6 @@
     },
     {
       "kind": "call",
-      "source": "tropoi.run.radiative.model.build_stepper",
-      "target": "tropoi.temporal.tendencies.drag.rayleigh_sponge_damping"
-    },
-    {
-      "kind": "call",
-      "source": "tropoi.run.radiative.model.build_stepper",
-      "target": "tropoi.temporal.tendencies.held_suarez.hyperdiffusion_damping"
-    },
-    {
-      "kind": "call",
       "source": "tropoi.run.radiative.model.initial_state",
       "target": "tropoi.run.radiative.model.build_sigma"
     },
@@ -11994,6 +11769,11 @@
       "kind": "call",
       "source": "tropoi.run.radiative.model.initial_state",
       "target": "tropoi.run.radiative.model.reference_column"
+    },
+    {
+      "kind": "call",
+      "source": "tropoi.run.radiative.model.initial_state",
+      "target": "tropoi.run.radiative.model.vorticity_per_level"
     },
     {
       "kind": "call",
@@ -12209,6 +11989,26 @@
       "kind": "call",
       "source": "tropoi.run.swe.runner.run_swe",
       "target": "tropoi.temporal.integration.validate_snapshot_schedule"
+    },
+    {
+      "kind": "constructor",
+      "source": "tropoi.run.zonal_statistics.OnlineStatistics",
+      "target": "tropoi.run.zonal_statistics.OnlineStatistics.__init__"
+    },
+    {
+      "kind": "self",
+      "source": "tropoi.run.zonal_statistics.OnlineStatistics.add",
+      "target": "tropoi.run.zonal_statistics.OnlineStatistics.block_of"
+    },
+    {
+      "kind": "self",
+      "source": "tropoi.run.zonal_statistics.OnlineStatistics.to_arrays",
+      "target": "tropoi.run.zonal_statistics.OnlineStatistics.series_arrays"
+    },
+    {
+      "kind": "instantiate",
+      "source": "tropoi.run.zonal_statistics.daily_sample",
+      "target": "tropoi.spatial.states.primitive_equations.PrimitiveEquationsState"
     },
     {
       "kind": "self",
@@ -15319,6 +15119,153 @@
       "kind": "function",
       "module": "tropoi.cli.clear_cache",
       "qualname": "verify_kernel_source",
+      "type": "function"
+    },
+    {
+      "id": "tropoi.cli.compose.Composition",
+      "kind": "class",
+      "module": "tropoi.cli.compose",
+      "qualname": "Composition",
+      "type": "class"
+    },
+    {
+      "id": "tropoi.cli.compose.CompositionError",
+      "kind": "class",
+      "module": "tropoi.cli.compose",
+      "qualname": "CompositionError",
+      "type": "class"
+    },
+    {
+      "id": "tropoi.cli.compose.Option",
+      "kind": "class",
+      "module": "tropoi.cli.compose",
+      "qualname": "Option",
+      "type": "class"
+    },
+    {
+      "id": "tropoi.cli.compose._auto_or_count",
+      "kind": "function",
+      "module": "tropoi.cli.compose",
+      "qualname": "_auto_or_count",
+      "type": "function"
+    },
+    {
+      "id": "tropoi.cli.compose._choice",
+      "kind": "function",
+      "module": "tropoi.cli.compose",
+      "qualname": "_choice",
+      "type": "function"
+    },
+    {
+      "id": "tropoi.cli.compose._count",
+      "kind": "function",
+      "module": "tropoi.cli.compose",
+      "qualname": "_count",
+      "type": "function"
+    },
+    {
+      "id": "tropoi.cli.compose._duration",
+      "kind": "function",
+      "module": "tropoi.cli.compose",
+      "qualname": "_duration",
+      "type": "function"
+    },
+    {
+      "id": "tropoi.cli.compose._flag",
+      "kind": "function",
+      "module": "tropoi.cli.compose",
+      "qualname": "_flag",
+      "type": "function"
+    },
+    {
+      "id": "tropoi.cli.compose._fmt_duration",
+      "kind": "function",
+      "module": "tropoi.cli.compose",
+      "qualname": "_fmt_duration",
+      "type": "function"
+    },
+    {
+      "id": "tropoi.cli.compose._fmt_real",
+      "kind": "function",
+      "module": "tropoi.cli.compose",
+      "qualname": "_fmt_real",
+      "type": "function"
+    },
+    {
+      "id": "tropoi.cli.compose._fmt_value",
+      "kind": "function",
+      "module": "tropoi.cli.compose",
+      "qualname": "_fmt_value",
+      "type": "function"
+    },
+    {
+      "id": "tropoi.cli.compose._help",
+      "kind": "function",
+      "module": "tropoi.cli.compose",
+      "qualname": "_help",
+      "type": "function"
+    },
+    {
+      "id": "tropoi.cli.compose._real",
+      "kind": "function",
+      "module": "tropoi.cli.compose",
+      "qualname": "_real",
+      "type": "function"
+    },
+    {
+      "id": "tropoi.cli.compose._whole_days",
+      "kind": "function",
+      "module": "tropoi.cli.compose",
+      "qualname": "_whole_days",
+      "type": "function"
+    },
+    {
+      "id": "tropoi.cli.compose.canonical_argv",
+      "kind": "function",
+      "module": "tropoi.cli.compose",
+      "qualname": "canonical_argv",
+      "type": "function"
+    },
+    {
+      "id": "tropoi.cli.compose.expand",
+      "kind": "function",
+      "module": "tropoi.cli.compose",
+      "qualname": "expand",
+      "type": "function"
+    },
+    {
+      "id": "tropoi.cli.compose.is_composed",
+      "kind": "function",
+      "module": "tropoi.cli.compose",
+      "qualname": "is_composed",
+      "type": "function"
+    },
+    {
+      "id": "tropoi.cli.compose.parse",
+      "kind": "function",
+      "module": "tropoi.cli.compose",
+      "qualname": "parse",
+      "type": "function"
+    },
+    {
+      "id": "tropoi.cli.compose.run_command",
+      "kind": "function",
+      "module": "tropoi.cli.compose",
+      "qualname": "run_command",
+      "type": "function"
+    },
+    {
+      "id": "tropoi.cli.compose.run_name",
+      "kind": "function",
+      "module": "tropoi.cli.compose",
+      "qualname": "run_name",
+      "type": "function"
+    },
+    {
+      "id": "tropoi.cli.compose.to_config",
+      "kind": "function",
+      "module": "tropoi.cli.compose",
+      "qualname": "to_config",
       "type": "function"
     },
     {
@@ -25570,6 +25517,97 @@
       "type": "function"
     },
     {
+      "id": "tropoi.run.checkpoint.CheckpointError",
+      "kind": "class",
+      "module": "tropoi.run.checkpoint",
+      "qualname": "CheckpointError",
+      "type": "class"
+    },
+    {
+      "id": "tropoi.run.checkpoint._fsync_dir",
+      "kind": "function",
+      "module": "tropoi.run.checkpoint",
+      "qualname": "_fsync_dir",
+      "type": "function"
+    },
+    {
+      "id": "tropoi.run.checkpoint._meta_digest",
+      "kind": "function",
+      "module": "tropoi.run.checkpoint",
+      "qualname": "_meta_digest",
+      "type": "function"
+    },
+    {
+      "id": "tropoi.run.checkpoint._tmp_name",
+      "kind": "function",
+      "module": "tropoi.run.checkpoint",
+      "qualname": "_tmp_name",
+      "type": "function"
+    },
+    {
+      "id": "tropoi.run.checkpoint.array_sha256",
+      "kind": "function",
+      "module": "tropoi.run.checkpoint",
+      "qualname": "array_sha256",
+      "type": "function"
+    },
+    {
+      "id": "tropoi.run.checkpoint.atomic_copy",
+      "kind": "function",
+      "module": "tropoi.run.checkpoint",
+      "qualname": "atomic_copy",
+      "type": "function"
+    },
+    {
+      "id": "tropoi.run.checkpoint.atomic_write_bytes",
+      "kind": "function",
+      "module": "tropoi.run.checkpoint",
+      "qualname": "atomic_write_bytes",
+      "type": "function"
+    },
+    {
+      "id": "tropoi.run.checkpoint.backup_files",
+      "kind": "function",
+      "module": "tropoi.run.checkpoint",
+      "qualname": "backup_files",
+      "type": "function"
+    },
+    {
+      "id": "tropoi.run.checkpoint.checkpoint_name",
+      "kind": "function",
+      "module": "tropoi.run.checkpoint",
+      "qualname": "checkpoint_name",
+      "type": "function"
+    },
+    {
+      "id": "tropoi.run.checkpoint.list_checkpoints",
+      "kind": "function",
+      "module": "tropoi.run.checkpoint",
+      "qualname": "list_checkpoints",
+      "type": "function"
+    },
+    {
+      "id": "tropoi.run.checkpoint.prune_checkpoints",
+      "kind": "function",
+      "module": "tropoi.run.checkpoint",
+      "qualname": "prune_checkpoints",
+      "type": "function"
+    },
+    {
+      "id": "tropoi.run.checkpoint.read_checkpoint",
+      "kind": "function",
+      "module": "tropoi.run.checkpoint",
+      "qualname": "read_checkpoint",
+      "type": "function"
+    },
+    {
+      "id": "tropoi.run.checkpoint.write_checkpoint",
+      "kind": "function",
+      "module": "tropoi.run.checkpoint",
+      "qualname": "write_checkpoint",
+      "type": "function"
+    },
+    {
       "id": "tropoi.run.custom.config.CustomRunConfig",
       "kind": "class",
       "module": "tropoi.run.custom.config",
@@ -26501,13 +26539,6 @@
       "type": "function"
     },
     {
-      "id": "tropoi.run.experiment.models._held_suarez",
-      "kind": "function",
-      "module": "tropoi.run.experiment.models",
-      "qualname": "_held_suarez",
-      "type": "function"
-    },
-    {
       "id": "tropoi.run.experiment.models._identity",
       "kind": "function",
       "module": "tropoi.run.experiment.models",
@@ -26676,20 +26707,6 @@
       "type": "function"
     },
     {
-      "id": "tropoi.run.held_suarez.__main__._add_cfg",
-      "kind": "function",
-      "module": "tropoi.run.held_suarez.__main__",
-      "qualname": "_add_cfg",
-      "type": "function"
-    },
-    {
-      "id": "tropoi.run.held_suarez.__main__._config",
-      "kind": "function",
-      "module": "tropoi.run.held_suarez.__main__",
-      "qualname": "_config",
-      "type": "function"
-    },
-    {
       "id": "tropoi.run.held_suarez.__main__.main",
       "kind": "function",
       "module": "tropoi.run.held_suarez.__main__",
@@ -26697,430 +26714,24 @@
       "type": "function"
     },
     {
-      "id": "tropoi.run.held_suarez.checkpoint.CheckpointError",
+      "id": "tropoi.run.held_suarez.report.ReportError",
       "kind": "class",
-      "module": "tropoi.run.held_suarez.checkpoint",
-      "qualname": "CheckpointError",
+      "module": "tropoi.run.held_suarez.report",
+      "qualname": "ReportError",
       "type": "class"
-    },
-    {
-      "id": "tropoi.run.held_suarez.checkpoint._fsync_dir",
-      "kind": "function",
-      "module": "tropoi.run.held_suarez.checkpoint",
-      "qualname": "_fsync_dir",
-      "type": "function"
-    },
-    {
-      "id": "tropoi.run.held_suarez.checkpoint._meta_digest",
-      "kind": "function",
-      "module": "tropoi.run.held_suarez.checkpoint",
-      "qualname": "_meta_digest",
-      "type": "function"
-    },
-    {
-      "id": "tropoi.run.held_suarez.checkpoint._tmp_name",
-      "kind": "function",
-      "module": "tropoi.run.held_suarez.checkpoint",
-      "qualname": "_tmp_name",
-      "type": "function"
-    },
-    {
-      "id": "tropoi.run.held_suarez.checkpoint.array_sha256",
-      "kind": "function",
-      "module": "tropoi.run.held_suarez.checkpoint",
-      "qualname": "array_sha256",
-      "type": "function"
-    },
-    {
-      "id": "tropoi.run.held_suarez.checkpoint.atomic_copy",
-      "kind": "function",
-      "module": "tropoi.run.held_suarez.checkpoint",
-      "qualname": "atomic_copy",
-      "type": "function"
-    },
-    {
-      "id": "tropoi.run.held_suarez.checkpoint.atomic_write_bytes",
-      "kind": "function",
-      "module": "tropoi.run.held_suarez.checkpoint",
-      "qualname": "atomic_write_bytes",
-      "type": "function"
-    },
-    {
-      "id": "tropoi.run.held_suarez.checkpoint.backup_files",
-      "kind": "function",
-      "module": "tropoi.run.held_suarez.checkpoint",
-      "qualname": "backup_files",
-      "type": "function"
-    },
-    {
-      "id": "tropoi.run.held_suarez.checkpoint.checkpoint_name",
-      "kind": "function",
-      "module": "tropoi.run.held_suarez.checkpoint",
-      "qualname": "checkpoint_name",
-      "type": "function"
-    },
-    {
-      "id": "tropoi.run.held_suarez.checkpoint.list_checkpoints",
-      "kind": "function",
-      "module": "tropoi.run.held_suarez.checkpoint",
-      "qualname": "list_checkpoints",
-      "type": "function"
-    },
-    {
-      "id": "tropoi.run.held_suarez.checkpoint.prune_checkpoints",
-      "kind": "function",
-      "module": "tropoi.run.held_suarez.checkpoint",
-      "qualname": "prune_checkpoints",
-      "type": "function"
-    },
-    {
-      "id": "tropoi.run.held_suarez.checkpoint.read_checkpoint",
-      "kind": "function",
-      "module": "tropoi.run.held_suarez.checkpoint",
-      "qualname": "read_checkpoint",
-      "type": "function"
-    },
-    {
-      "id": "tropoi.run.held_suarez.checkpoint.write_checkpoint",
-      "kind": "function",
-      "module": "tropoi.run.held_suarez.checkpoint",
-      "qualname": "write_checkpoint",
-      "type": "function"
-    },
-    {
-      "id": "tropoi.run.held_suarez.config.HeldSuarezConfig",
-      "kind": "class",
-      "module": "tropoi.run.held_suarez.config",
-      "qualname": "HeldSuarezConfig",
-      "type": "class"
-    },
-    {
-      "id": "tropoi.run.held_suarez.config.HeldSuarezConfig.__post_init__",
-      "kind": "method",
-      "module": "tropoi.run.held_suarez.config",
-      "qualname": "HeldSuarezConfig.__post_init__",
-      "type": "function"
-    },
-    {
-      "id": "tropoi.run.held_suarez.config.HeldSuarezConfig.canonical_json",
-      "kind": "method",
-      "module": "tropoi.run.held_suarez.config",
-      "qualname": "HeldSuarezConfig.canonical_json",
-      "type": "function"
-    },
-    {
-      "id": "tropoi.run.held_suarez.config.HeldSuarezConfig.from_dict",
-      "kind": "classmethod",
-      "module": "tropoi.run.held_suarez.config",
-      "qualname": "HeldSuarezConfig.from_dict",
-      "type": "function"
-    },
-    {
-      "id": "tropoi.run.held_suarez.config.HeldSuarezConfig.hyperdiffusion_degree",
-      "kind": "property",
-      "module": "tropoi.run.held_suarez.config",
-      "qualname": "HeldSuarezConfig.hyperdiffusion_degree",
-      "type": "function"
-    },
-    {
-      "id": "tropoi.run.held_suarez.config.HeldSuarezConfig.n_blocks",
-      "kind": "property",
-      "module": "tropoi.run.held_suarez.config",
-      "qualname": "HeldSuarezConfig.n_blocks",
-      "type": "function"
-    },
-    {
-      "id": "tropoi.run.held_suarez.config.HeldSuarezConfig.product_cut",
-      "kind": "property",
-      "module": "tropoi.run.held_suarez.config",
-      "qualname": "HeldSuarezConfig.product_cut",
-      "type": "function"
-    },
-    {
-      "id": "tropoi.run.held_suarez.config.HeldSuarezConfig.r_dry",
-      "kind": "property",
-      "module": "tropoi.run.held_suarez.config",
-      "qualname": "HeldSuarezConfig.r_dry",
-      "type": "function"
-    },
-    {
-      "id": "tropoi.run.held_suarez.config.HeldSuarezConfig.retained_cut",
-      "kind": "property",
-      "module": "tropoi.run.held_suarez.config",
-      "qualname": "HeldSuarezConfig.retained_cut",
-      "type": "function"
-    },
-    {
-      "id": "tropoi.run.held_suarez.config.HeldSuarezConfig.sha256",
-      "kind": "method",
-      "module": "tropoi.run.held_suarez.config",
-      "qualname": "HeldSuarezConfig.sha256",
-      "type": "function"
-    },
-    {
-      "id": "tropoi.run.held_suarez.config.HeldSuarezConfig.steps_per_day",
-      "kind": "property",
-      "module": "tropoi.run.held_suarez.config",
-      "qualname": "HeldSuarezConfig.steps_per_day",
-      "type": "function"
-    },
-    {
-      "id": "tropoi.run.held_suarez.config.HeldSuarezConfig.to_dict",
-      "kind": "method",
-      "module": "tropoi.run.held_suarez.config",
-      "qualname": "HeldSuarezConfig.to_dict",
-      "type": "function"
-    },
-    {
-      "id": "tropoi.run.held_suarez.config.HeldSuarezConfig.total_steps",
-      "kind": "property",
-      "module": "tropoi.run.held_suarez.config",
-      "qualname": "HeldSuarezConfig.total_steps",
-      "type": "function"
-    },
-    {
-      "id": "tropoi.run.held_suarez.config.HeldSuarezConfig.with_",
-      "kind": "method",
-      "module": "tropoi.run.held_suarez.config",
-      "qualname": "HeldSuarezConfig.with_",
-      "type": "function"
-    },
-    {
-      "id": "tropoi.run.held_suarez.config.development_config",
-      "kind": "function",
-      "module": "tropoi.run.held_suarez.config",
-      "qualname": "development_config",
-      "type": "function"
-    },
-    {
-      "id": "tropoi.run.held_suarez.config.legacy_production_config",
-      "kind": "function",
-      "module": "tropoi.run.held_suarez.config",
-      "qualname": "legacy_production_config",
-      "type": "function"
-    },
-    {
-      "id": "tropoi.run.held_suarez.config.production_config",
-      "kind": "function",
-      "module": "tropoi.run.held_suarez.config",
-      "qualname": "production_config",
-      "type": "function"
-    },
-    {
-      "id": "tropoi.run.held_suarez.config.smoke_config",
-      "kind": "function",
-      "module": "tropoi.run.held_suarez.config",
-      "qualname": "smoke_config",
-      "type": "function"
-    },
-    {
-      "id": "tropoi.run.held_suarez.experiment.HeldSuarezRun",
-      "kind": "class",
-      "module": "tropoi.run.held_suarez.experiment",
-      "qualname": "HeldSuarezRun",
-      "type": "class"
-    },
-    {
-      "id": "tropoi.run.held_suarez.experiment.HeldSuarezRun.__init__",
-      "kind": "method",
-      "module": "tropoi.run.held_suarez.experiment",
-      "qualname": "HeldSuarezRun.__init__",
-      "type": "function"
-    },
-    {
-      "id": "tropoi.run.held_suarez.experiment.HeldSuarezRun._backup",
-      "kind": "method",
-      "module": "tropoi.run.held_suarez.experiment",
-      "qualname": "HeldSuarezRun._backup",
-      "type": "function"
-    },
-    {
-      "id": "tropoi.run.held_suarez.experiment.HeldSuarezRun._check_backup_dir",
-      "kind": "method",
-      "module": "tropoi.run.held_suarez.experiment",
-      "qualname": "HeldSuarezRun._check_backup_dir",
-      "type": "function"
-    },
-    {
-      "id": "tropoi.run.held_suarez.experiment.HeldSuarezRun._event",
-      "kind": "method",
-      "module": "tropoi.run.held_suarez.experiment",
-      "qualname": "HeldSuarezRun._event",
-      "type": "function"
-    },
-    {
-      "id": "tropoi.run.held_suarez.experiment.HeldSuarezRun._export",
-      "kind": "method",
-      "module": "tropoi.run.held_suarez.experiment",
-      "qualname": "HeldSuarezRun._export",
-      "type": "function"
-    },
-    {
-      "id": "tropoi.run.held_suarez.experiment.HeldSuarezRun._open",
-      "kind": "method",
-      "module": "tropoi.run.held_suarez.experiment",
-      "qualname": "HeldSuarezRun._open",
-      "type": "function"
-    },
-    {
-      "id": "tropoi.run.held_suarez.experiment.HeldSuarezRun._progress",
-      "kind": "method",
-      "module": "tropoi.run.held_suarez.experiment",
-      "qualname": "HeldSuarezRun._progress",
-      "type": "function"
-    },
-    {
-      "id": "tropoi.run.held_suarez.experiment.HeldSuarezRun._resume",
-      "kind": "method",
-      "module": "tropoi.run.held_suarez.experiment",
-      "qualname": "HeldSuarezRun._resume",
-      "type": "function"
-    },
-    {
-      "id": "tropoi.run.held_suarez.experiment.HeldSuarezRun._sample",
-      "kind": "method",
-      "module": "tropoi.run.held_suarez.experiment",
-      "qualname": "HeldSuarezRun._sample",
-      "type": "function"
-    },
-    {
-      "id": "tropoi.run.held_suarez.experiment.HeldSuarezRun._write_checkpoint",
-      "kind": "method",
-      "module": "tropoi.run.held_suarez.experiment",
-      "qualname": "HeldSuarezRun._write_checkpoint",
-      "type": "function"
-    },
-    {
-      "id": "tropoi.run.held_suarez.experiment.HeldSuarezRun.day",
-      "kind": "property",
-      "module": "tropoi.run.held_suarez.experiment",
-      "qualname": "HeldSuarezRun.day",
-      "type": "function"
-    },
-    {
-      "id": "tropoi.run.held_suarez.experiment.HeldSuarezRun.events",
-      "kind": "method",
-      "module": "tropoi.run.held_suarez.experiment",
-      "qualname": "HeldSuarezRun.events",
-      "type": "function"
-    },
-    {
-      "id": "tropoi.run.held_suarez.experiment.HeldSuarezRun.run",
-      "kind": "method",
-      "module": "tropoi.run.held_suarez.experiment",
-      "qualname": "HeldSuarezRun.run",
-      "type": "function"
-    },
-    {
-      "id": "tropoi.run.held_suarez.experiment.HeldSuarezRun.step",
-      "kind": "property",
-      "module": "tropoi.run.held_suarez.experiment",
-      "qualname": "HeldSuarezRun.step",
-      "type": "function"
-    },
-    {
-      "id": "tropoi.run.held_suarez.experiment.RunError",
-      "kind": "class",
-      "module": "tropoi.run.held_suarez.experiment",
-      "qualname": "RunError",
-      "type": "class"
-    },
-    {
-      "id": "tropoi.run.held_suarez.experiment._now",
-      "kind": "function",
-      "module": "tropoi.run.held_suarez.experiment",
-      "qualname": "_now",
-      "type": "function"
-    },
-    {
-      "id": "tropoi.run.held_suarez.experiment.benchmark",
-      "kind": "function",
-      "module": "tropoi.run.held_suarez.experiment",
-      "qualname": "benchmark",
-      "type": "function"
-    },
-    {
-      "id": "tropoi.run.held_suarez.experiment.code_identity",
-      "kind": "function",
-      "module": "tropoi.run.held_suarez.experiment",
-      "qualname": "code_identity",
-      "type": "function"
-    },
-    {
-      "id": "tropoi.run.held_suarez.experiment.daily_sample",
-      "kind": "function",
-      "module": "tropoi.run.held_suarez.experiment",
-      "qualname": "daily_sample",
-      "type": "function"
-    },
-    {
-      "id": "tropoi.run.held_suarez.experiment.environment_identity",
-      "kind": "function",
-      "module": "tropoi.run.held_suarez.experiment",
-      "qualname": "environment_identity",
-      "type": "function"
-    },
-    {
-      "id": "tropoi.run.held_suarez.experiment.protocol_sha256",
-      "kind": "function",
-      "module": "tropoi.run.held_suarez.experiment",
-      "qualname": "protocol_sha256",
-      "type": "function"
-    },
-    {
-      "id": "tropoi.run.held_suarez.experiment.stored_transform_identity",
-      "kind": "function",
-      "module": "tropoi.run.held_suarez.experiment",
-      "qualname": "stored_transform_identity",
-      "type": "function"
-    },
-    {
-      "id": "tropoi.run.held_suarez.experiment.transform_identity",
-      "kind": "function",
-      "module": "tropoi.run.held_suarez.experiment",
-      "qualname": "transform_identity",
-      "type": "function"
-    },
-    {
-      "id": "tropoi.run.held_suarez.model.build_model",
-      "kind": "function",
-      "module": "tropoi.run.held_suarez.model",
-      "qualname": "build_model",
-      "type": "function"
-    },
-    {
-      "id": "tropoi.run.held_suarez.model.build_physics",
-      "kind": "function",
-      "module": "tropoi.run.held_suarez.model",
-      "qualname": "build_physics",
-      "type": "function"
-    },
-    {
-      "id": "tropoi.run.held_suarez.model.build_stepper",
-      "kind": "function",
-      "module": "tropoi.run.held_suarez.model",
-      "qualname": "build_stepper",
-      "type": "function"
-    },
-    {
-      "id": "tropoi.run.held_suarez.model.initial_state",
-      "kind": "function",
-      "module": "tropoi.run.held_suarez.model",
-      "qualname": "initial_state",
-      "type": "function"
-    },
-    {
-      "id": "tropoi.run.held_suarez.model.perturbation_coefficients",
-      "kind": "function",
-      "module": "tropoi.run.held_suarez.model",
-      "qualname": "perturbation_coefficients",
-      "type": "function"
     },
     {
       "id": "tropoi.run.held_suarez.report._clean",
       "kind": "function",
       "module": "tropoi.run.held_suarez.report",
       "qualname": "_clean",
+      "type": "function"
+    },
+    {
+      "id": "tropoi.run.held_suarez.report._composed_reference_degree",
+      "kind": "function",
+      "module": "tropoi.run.held_suarez.report",
+      "qualname": "_composed_reference_degree",
       "type": "function"
     },
     {
@@ -27229,6 +26840,13 @@
       "type": "function"
     },
     {
+      "id": "tropoi.run.held_suarez.report.composed_config",
+      "kind": "function",
+      "module": "tropoi.run.held_suarez.report",
+      "qualname": "composed_config",
+      "type": "function"
+    },
+    {
       "id": "tropoi.run.held_suarez.report.config_mismatches",
       "kind": "function",
       "module": "tropoi.run.held_suarez.report",
@@ -27299,80 +26917,31 @@
       "type": "function"
     },
     {
-      "id": "tropoi.run.held_suarez.statistics.OnlineStatistics",
+      "id": "tropoi.run.invocation.InvocationError",
       "kind": "class",
-      "module": "tropoi.run.held_suarez.statistics",
-      "qualname": "OnlineStatistics",
+      "module": "tropoi.run.invocation",
+      "qualname": "InvocationError",
       "type": "class"
     },
     {
-      "id": "tropoi.run.held_suarez.statistics.OnlineStatistics.__init__",
-      "kind": "method",
-      "module": "tropoi.run.held_suarez.statistics",
-      "qualname": "OnlineStatistics.__init__",
+      "id": "tropoi.run.invocation.check_invocation",
+      "kind": "function",
+      "module": "tropoi.run.invocation",
+      "qualname": "check_invocation",
       "type": "function"
     },
     {
-      "id": "tropoi.run.held_suarez.statistics.OnlineStatistics.add",
-      "kind": "method",
-      "module": "tropoi.run.held_suarez.statistics",
-      "qualname": "OnlineStatistics.add",
+      "id": "tropoi.run.invocation.command_line",
+      "kind": "function",
+      "module": "tropoi.run.invocation",
+      "qualname": "command_line",
       "type": "function"
     },
     {
-      "id": "tropoi.run.held_suarez.statistics.OnlineStatistics.block_means",
-      "kind": "method",
-      "module": "tropoi.run.held_suarez.statistics",
-      "qualname": "OnlineStatistics.block_means",
-      "type": "function"
-    },
-    {
-      "id": "tropoi.run.held_suarez.statistics.OnlineStatistics.block_of",
-      "kind": "method",
-      "module": "tropoi.run.held_suarez.statistics",
-      "qualname": "OnlineStatistics.block_of",
-      "type": "function"
-    },
-    {
-      "id": "tropoi.run.held_suarez.statistics.OnlineStatistics.for_config",
-      "kind": "classmethod",
-      "module": "tropoi.run.held_suarez.statistics",
-      "qualname": "OnlineStatistics.for_config",
-      "type": "function"
-    },
-    {
-      "id": "tropoi.run.held_suarez.statistics.OnlineStatistics.from_arrays",
-      "kind": "classmethod",
-      "module": "tropoi.run.held_suarez.statistics",
-      "qualname": "OnlineStatistics.from_arrays",
-      "type": "function"
-    },
-    {
-      "id": "tropoi.run.held_suarez.statistics.OnlineStatistics.last_day",
-      "kind": "property",
-      "module": "tropoi.run.held_suarez.statistics",
-      "qualname": "OnlineStatistics.last_day",
-      "type": "function"
-    },
-    {
-      "id": "tropoi.run.held_suarez.statistics.OnlineStatistics.meta",
-      "kind": "method",
-      "module": "tropoi.run.held_suarez.statistics",
-      "qualname": "OnlineStatistics.meta",
-      "type": "function"
-    },
-    {
-      "id": "tropoi.run.held_suarez.statistics.OnlineStatistics.series_arrays",
-      "kind": "method",
-      "module": "tropoi.run.held_suarez.statistics",
-      "qualname": "OnlineStatistics.series_arrays",
-      "type": "function"
-    },
-    {
-      "id": "tropoi.run.held_suarez.statistics.OnlineStatistics.to_arrays",
-      "kind": "method",
-      "module": "tropoi.run.held_suarez.statistics",
-      "qualname": "OnlineStatistics.to_arrays",
+      "id": "tropoi.run.invocation.record_invocation",
+      "kind": "function",
+      "module": "tropoi.run.invocation",
+      "qualname": "record_invocation",
       "type": "function"
     },
     {
@@ -27523,6 +27092,55 @@
       "type": "function"
     },
     {
+      "id": "tropoi.run.provenance.RunError",
+      "kind": "class",
+      "module": "tropoi.run.provenance",
+      "qualname": "RunError",
+      "type": "class"
+    },
+    {
+      "id": "tropoi.run.provenance.code_identity",
+      "kind": "function",
+      "module": "tropoi.run.provenance",
+      "qualname": "code_identity",
+      "type": "function"
+    },
+    {
+      "id": "tropoi.run.provenance.environment_identity",
+      "kind": "function",
+      "module": "tropoi.run.provenance",
+      "qualname": "environment_identity",
+      "type": "function"
+    },
+    {
+      "id": "tropoi.run.provenance.now",
+      "kind": "function",
+      "module": "tropoi.run.provenance",
+      "qualname": "now",
+      "type": "function"
+    },
+    {
+      "id": "tropoi.run.provenance.source_identity",
+      "kind": "function",
+      "module": "tropoi.run.provenance",
+      "qualname": "source_identity",
+      "type": "function"
+    },
+    {
+      "id": "tropoi.run.provenance.stored_transform_identity",
+      "kind": "function",
+      "module": "tropoi.run.provenance",
+      "qualname": "stored_transform_identity",
+      "type": "function"
+    },
+    {
+      "id": "tropoi.run.provenance.transform_identity",
+      "kind": "function",
+      "module": "tropoi.run.provenance",
+      "qualname": "transform_identity",
+      "type": "function"
+    },
+    {
       "id": "tropoi.run.radiative.__main__._config",
       "kind": "function",
       "module": "tropoi.run.radiative.__main__",
@@ -27551,6 +27169,13 @@
       "type": "function"
     },
     {
+      "id": "tropoi.run.radiative.config.RadiativeConfig._check_processes",
+      "kind": "method",
+      "module": "tropoi.run.radiative.config",
+      "qualname": "RadiativeConfig._check_processes",
+      "type": "function"
+    },
+    {
       "id": "tropoi.run.radiative.config.RadiativeConfig._check_surface_layer_scheme",
       "kind": "method",
       "module": "tropoi.run.radiative.config",
@@ -27562,6 +27187,13 @@
       "kind": "method",
       "module": "tropoi.run.radiative.config",
       "qualname": "RadiativeConfig.canonical_json",
+      "type": "function"
+    },
+    {
+      "id": "tropoi.run.radiative.config.RadiativeConfig.column_physics",
+      "kind": "property",
+      "module": "tropoi.run.radiative.config",
+      "qualname": "RadiativeConfig.column_physics",
       "type": "function"
     },
     {
@@ -27698,6 +27330,20 @@
       "type": "function"
     },
     {
+      "id": "tropoi.run.radiative.experiment.RadiativeRun._backup",
+      "kind": "method",
+      "module": "tropoi.run.radiative.experiment",
+      "qualname": "RadiativeRun._backup",
+      "type": "function"
+    },
+    {
+      "id": "tropoi.run.radiative.experiment.RadiativeRun._check_backup_dir",
+      "kind": "method",
+      "module": "tropoi.run.radiative.experiment",
+      "qualname": "RadiativeRun._check_backup_dir",
+      "type": "function"
+    },
+    {
       "id": "tropoi.run.radiative.experiment.RadiativeRun._days_reached",
       "kind": "method",
       "module": "tropoi.run.radiative.experiment",
@@ -27744,6 +27390,13 @@
       "kind": "method",
       "module": "tropoi.run.radiative.experiment",
       "qualname": "RadiativeRun._write_means",
+      "type": "function"
+    },
+    {
+      "id": "tropoi.run.radiative.experiment.RadiativeRun._write_statistics",
+      "kind": "method",
+      "module": "tropoi.run.radiative.experiment",
+      "qualname": "RadiativeRun._write_statistics",
       "type": "function"
     },
     {
@@ -27852,10 +27505,24 @@
       "type": "function"
     },
     {
+      "id": "tropoi.run.radiative.model.build_processes",
+      "kind": "function",
+      "module": "tropoi.run.radiative.model",
+      "qualname": "build_processes",
+      "type": "function"
+    },
+    {
       "id": "tropoi.run.radiative.model.build_radiation",
       "kind": "function",
       "module": "tropoi.run.radiative.model",
       "qualname": "build_radiation",
+      "type": "function"
+    },
+    {
+      "id": "tropoi.run.radiative.model.build_relaxation",
+      "kind": "function",
+      "module": "tropoi.run.radiative.model",
+      "qualname": "build_relaxation",
       "type": "function"
     },
     {
@@ -27884,6 +27551,13 @@
       "kind": "function",
       "module": "tropoi.run.radiative.model",
       "qualname": "reference_column",
+      "type": "function"
+    },
+    {
+      "id": "tropoi.run.radiative.model.vorticity_per_level",
+      "kind": "function",
+      "module": "tropoi.run.radiative.model",
+      "qualname": "vorticity_per_level",
       "type": "function"
     },
     {
@@ -27989,6 +27663,83 @@
       "kind": "function",
       "module": "tropoi.run.swe.runner",
       "qualname": "run_swe",
+      "type": "function"
+    },
+    {
+      "id": "tropoi.run.zonal_statistics.OnlineStatistics",
+      "kind": "class",
+      "module": "tropoi.run.zonal_statistics",
+      "qualname": "OnlineStatistics",
+      "type": "class"
+    },
+    {
+      "id": "tropoi.run.zonal_statistics.OnlineStatistics.__init__",
+      "kind": "method",
+      "module": "tropoi.run.zonal_statistics",
+      "qualname": "OnlineStatistics.__init__",
+      "type": "function"
+    },
+    {
+      "id": "tropoi.run.zonal_statistics.OnlineStatistics.add",
+      "kind": "method",
+      "module": "tropoi.run.zonal_statistics",
+      "qualname": "OnlineStatistics.add",
+      "type": "function"
+    },
+    {
+      "id": "tropoi.run.zonal_statistics.OnlineStatistics.block_means",
+      "kind": "method",
+      "module": "tropoi.run.zonal_statistics",
+      "qualname": "OnlineStatistics.block_means",
+      "type": "function"
+    },
+    {
+      "id": "tropoi.run.zonal_statistics.OnlineStatistics.block_of",
+      "kind": "method",
+      "module": "tropoi.run.zonal_statistics",
+      "qualname": "OnlineStatistics.block_of",
+      "type": "function"
+    },
+    {
+      "id": "tropoi.run.zonal_statistics.OnlineStatistics.from_arrays",
+      "kind": "classmethod",
+      "module": "tropoi.run.zonal_statistics",
+      "qualname": "OnlineStatistics.from_arrays",
+      "type": "function"
+    },
+    {
+      "id": "tropoi.run.zonal_statistics.OnlineStatistics.last_day",
+      "kind": "property",
+      "module": "tropoi.run.zonal_statistics",
+      "qualname": "OnlineStatistics.last_day",
+      "type": "function"
+    },
+    {
+      "id": "tropoi.run.zonal_statistics.OnlineStatistics.meta",
+      "kind": "method",
+      "module": "tropoi.run.zonal_statistics",
+      "qualname": "OnlineStatistics.meta",
+      "type": "function"
+    },
+    {
+      "id": "tropoi.run.zonal_statistics.OnlineStatistics.series_arrays",
+      "kind": "method",
+      "module": "tropoi.run.zonal_statistics",
+      "qualname": "OnlineStatistics.series_arrays",
+      "type": "function"
+    },
+    {
+      "id": "tropoi.run.zonal_statistics.OnlineStatistics.to_arrays",
+      "kind": "method",
+      "module": "tropoi.run.zonal_statistics",
+      "qualname": "OnlineStatistics.to_arrays",
+      "type": "function"
+    },
+    {
+      "id": "tropoi.run.zonal_statistics.daily_sample",
+      "kind": "function",
+      "module": "tropoi.run.zonal_statistics",
+      "qualname": "daily_sample",
       "type": "function"
     },
     {

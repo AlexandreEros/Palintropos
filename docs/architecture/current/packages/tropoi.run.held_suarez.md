@@ -10,12 +10,7 @@ Index: [all packages](../index.md) · parent [`tropoi.run`](tropoi.run.md)
 |---|---|---|---|
 | `tropoi.run.held_suarez` | empty | – | – |
 | `tropoi.run.held_suarez.__main__` | code | – | `main` |
-| `tropoi.run.held_suarez.checkpoint` | code | `CheckpointError` | `array_sha256`, `atomic_copy`, `atomic_write_bytes`, `backup_files`, `checkpoint_name`, `list_checkpoints`, `prune_checkpoints`, `read_checkpoint`, `write_checkpoint` |
-| `tropoi.run.held_suarez.config` | code | `HeldSuarezConfig` | `development_config`, `legacy_production_config`, `production_config`, `smoke_config` |
-| `tropoi.run.held_suarez.experiment` | code | `HeldSuarezRun`, `RunError` | `benchmark`, `code_identity`, `daily_sample`, `environment_identity`, `protocol_sha256`, `stored_transform_identity`, `transform_identity` |
-| `tropoi.run.held_suarez.model` | code | – | `build_model`, `build_physics`, `build_stepper`, `initial_state`, `perturbation_coefficients` |
-| `tropoi.run.held_suarez.report` | code | – | `build_report`, `config_mismatches`, `load_run`, `reference_summary`, `reference_tier_b`, `render_markdown`, `tier_a`, `tier_b`, `tier_c`, `worst`, `write_report` |
-| `tropoi.run.held_suarez.statistics` | code | `OnlineStatistics` | – |
+| `tropoi.run.held_suarez.report` | code | `ReportError` | `build_report`, `composed_config`, `config_mismatches`, `load_run`, `reference_summary`, `reference_tier_b`, `render_markdown`, `tier_a`, `tier_b`, `tier_c`, `worst`, `write_report` |
 
 Files shipped in this directory that are **not Python and not analysed** (templates, data): `README.md`. Their contents (for example JavaScript in an HTML template) are invisible to every graph here.
 
@@ -30,115 +25,34 @@ flowchart LR
     subgraph g_tropoi_orun_oheld__suarez["run.held#95;suarez"]
         n_tropoi_orun_oheld__suarez["run.held#95;suarez"]
         n_tropoi_orun_oheld__suarez_o____main____["run.held#95;suarez.#95;#95;main#95;#95;"]
-        n_tropoi_orun_oheld__suarez_ocheckpoint["run.held#95;suarez.checkpoint"]
-        n_tropoi_orun_oheld__suarez_oconfig["run.held#95;suarez.config"]
-        n_tropoi_orun_oheld__suarez_oexperiment["run.held#95;suarez.experiment"]
-        n_tropoi_orun_oheld__suarez_omodel["run.held#95;suarez.model"]
         n_tropoi_orun_oheld__suarez_oreport["run.held#95;suarez.report"]
-        n_tropoi_orun_oheld__suarez_ostatistics["run.held#95;suarez.statistics"]
     end
-    p_tropoi_ocli["package cli"]
-    p_tropoi_orun_oairless["package run.airless"]
-    p_tropoi_orun_oexperiment["package run.experiment"]
-    p_tropoi_orun_oradiative["package run.radiative"]
+    p_tropoi_orun["package run"]
     p_tropoi_ospatial["package spatial"]
     p_tropoi_ospatial_ogrids["package spatial.grids"]
-    p_tropoi_ospatial_ostates["package spatial.states"]
-    p_tropoi_otemporal["package temporal"]
-    p_tropoi_otemporal_otendencies["package temporal.tendencies"]
-    n_tropoi_orun_oheld__suarez_o____main____ -.-> n_tropoi_orun_oheld__suarez_ocheckpoint
-    n_tropoi_orun_oheld__suarez_o____main____ --> n_tropoi_orun_oheld__suarez_oconfig
-    n_tropoi_orun_oheld__suarez_o____main____ -.-> n_tropoi_orun_oheld__suarez_oexperiment
     n_tropoi_orun_oheld__suarez_o____main____ -.-> n_tropoi_orun_oheld__suarez_oreport
-    n_tropoi_orun_oheld__suarez_oexperiment --> n_tropoi_orun_oheld__suarez_ocheckpoint
-    n_tropoi_orun_oheld__suarez_oexperiment --> n_tropoi_orun_oheld__suarez_oconfig
-    n_tropoi_orun_oheld__suarez_oexperiment -.-> n_tropoi_orun_oheld__suarez_omodel
-    n_tropoi_orun_oheld__suarez_oexperiment --> n_tropoi_orun_oheld__suarez_ostatistics
-    n_tropoi_orun_oheld__suarez_omodel --> n_tropoi_orun_oheld__suarez_oconfig
-    p_tropoi_ocli -.->|1| n_tropoi_orun_oheld__suarez_ocheckpoint
-    p_tropoi_ocli -.->|1| n_tropoi_orun_oheld__suarez_oexperiment
-    p_tropoi_orun_oairless -->|1| n_tropoi_orun_oheld__suarez_oexperiment
-    p_tropoi_orun_oexperiment -.->|1| n_tropoi_orun_oheld__suarez_ocheckpoint
-    p_tropoi_orun_oexperiment -.->|1| n_tropoi_orun_oheld__suarez_oconfig
-    p_tropoi_orun_oexperiment -.->|1| n_tropoi_orun_oheld__suarez_oexperiment
-    p_tropoi_orun_oradiative -->|1| n_tropoi_orun_oheld__suarez_ocheckpoint
-    p_tropoi_orun_oradiative -->|1| n_tropoi_orun_oheld__suarez_oexperiment
-    n_tropoi_orun_oheld__suarez_o____main____ -.->|1| p_tropoi_ospatial_ostates
-    n_tropoi_orun_oheld__suarez_oconfig -->|1| p_tropoi_ospatial
-    n_tropoi_orun_oheld__suarez_oconfig -->|1| p_tropoi_otemporal_otendencies
-    n_tropoi_orun_oheld__suarez_oexperiment -.->|1| p_tropoi_ospatial_ostates
-    n_tropoi_orun_oheld__suarez_omodel -.->|3| p_tropoi_ospatial
-    n_tropoi_orun_oheld__suarez_omodel -.->|1| p_tropoi_ospatial_ostates
-    n_tropoi_orun_oheld__suarez_omodel -.->|1| p_tropoi_otemporal
-    n_tropoi_orun_oheld__suarez_omodel -->|2| p_tropoi_otemporal_otendencies
+    n_tropoi_orun_oheld__suarez_o____main____ -.->|1| p_tropoi_orun
+    n_tropoi_orun_oheld__suarez_oreport -.->|1| p_tropoi_ospatial
     n_tropoi_orun_oheld__suarez_oreport -.->|1| p_tropoi_ospatial_ogrids
     classDef other fill:none,stroke-dasharray:3 3
-    class p_tropoi_ocli other
-    class p_tropoi_orun_oairless other
-    class p_tropoi_orun_oexperiment other
-    class p_tropoi_orun_oradiative other
+    class p_tropoi_orun other
     class p_tropoi_ospatial other
     class p_tropoi_ospatial_ogrids other
-    class p_tropoi_ospatial_ostates other
-    class p_tropoi_otemporal other
-    class p_tropoi_otemporal_otendencies other
 ```
 
 ## Classes
 
-5 classes, each with the functions defined in its body (`$`: class/static method; no parentheses: property). Edges: inheritance (`<|--`) and nesting (`*--`) only.
+1 class, each with the functions defined in its body (`$`: class/static method; no parentheses: property). Edges: inheritance (`<|--`) and nesting (`*--`) only.
 
 ```mermaid
 %% Generated by tools.architecture 2.3.0. Do not edit by hand.
 %% Classes of tropoi.run.held_suarez
 classDiagram
     direction LR
-    class c_tropoi_orun_oheld__suarez_ocheckpoint_oCheckpointError["CheckpointError (run.held#95;suarez.checkpoint)"]
-    c_tropoi_orun_oheld__suarez_ocheckpoint_oCheckpointError : external base RuntimeError
-    class c_tropoi_orun_oheld__suarez_oconfig_oHeldSuarezConfig["HeldSuarezConfig (run.held#95;suarez.config)"]
-    c_tropoi_orun_oheld__suarez_oconfig_oHeldSuarezConfig : +#95;#95;post#95;init#95;#95;()
-    c_tropoi_orun_oheld__suarez_oconfig_oHeldSuarezConfig : +canonical#95;json()
-    c_tropoi_orun_oheld__suarez_oconfig_oHeldSuarezConfig : +from#95;dict()$
-    c_tropoi_orun_oheld__suarez_oconfig_oHeldSuarezConfig : +hyperdiffusion#95;degree
-    c_tropoi_orun_oheld__suarez_oconfig_oHeldSuarezConfig : +n#95;blocks
-    c_tropoi_orun_oheld__suarez_oconfig_oHeldSuarezConfig : +product#95;cut
-    c_tropoi_orun_oheld__suarez_oconfig_oHeldSuarezConfig : +r#95;dry
-    c_tropoi_orun_oheld__suarez_oconfig_oHeldSuarezConfig : +retained#95;cut
-    c_tropoi_orun_oheld__suarez_oconfig_oHeldSuarezConfig : +sha256()
-    c_tropoi_orun_oheld__suarez_oconfig_oHeldSuarezConfig : +steps#95;per#95;day
-    c_tropoi_orun_oheld__suarez_oconfig_oHeldSuarezConfig : +to#95;dict()
-    c_tropoi_orun_oheld__suarez_oconfig_oHeldSuarezConfig : +total#95;steps
-    c_tropoi_orun_oheld__suarez_oconfig_oHeldSuarezConfig : +with#95;()
-    class c_tropoi_orun_oheld__suarez_oexperiment_oHeldSuarezRun["HeldSuarezRun (run.held#95;suarez.experiment)"]
-    c_tropoi_orun_oheld__suarez_oexperiment_oHeldSuarezRun : +#95;#95;init#95;#95;()
-    c_tropoi_orun_oheld__suarez_oexperiment_oHeldSuarezRun : +#95;backup()
-    c_tropoi_orun_oheld__suarez_oexperiment_oHeldSuarezRun : +#95;check#95;backup#95;dir()
-    c_tropoi_orun_oheld__suarez_oexperiment_oHeldSuarezRun : +#95;event()
-    c_tropoi_orun_oheld__suarez_oexperiment_oHeldSuarezRun : +#95;export()
-    c_tropoi_orun_oheld__suarez_oexperiment_oHeldSuarezRun : +#95;open()
-    c_tropoi_orun_oheld__suarez_oexperiment_oHeldSuarezRun : +#95;progress()
-    c_tropoi_orun_oheld__suarez_oexperiment_oHeldSuarezRun : +#95;resume()
-    c_tropoi_orun_oheld__suarez_oexperiment_oHeldSuarezRun : +#95;sample()
-    c_tropoi_orun_oheld__suarez_oexperiment_oHeldSuarezRun : +#95;write#95;checkpoint()
-    c_tropoi_orun_oheld__suarez_oexperiment_oHeldSuarezRun : +day
-    c_tropoi_orun_oheld__suarez_oexperiment_oHeldSuarezRun : +events()
-    c_tropoi_orun_oheld__suarez_oexperiment_oHeldSuarezRun : +run()
-    c_tropoi_orun_oheld__suarez_oexperiment_oHeldSuarezRun : +step
-    class c_tropoi_orun_oheld__suarez_oexperiment_oRunError["RunError (run.held#95;suarez.experiment)"]
-    c_tropoi_orun_oheld__suarez_oexperiment_oRunError : external base RuntimeError
-    class c_tropoi_orun_oheld__suarez_ostatistics_oOnlineStatistics["OnlineStatistics (run.held#95;suarez.statistics)"]
-    c_tropoi_orun_oheld__suarez_ostatistics_oOnlineStatistics : +#95;#95;init#95;#95;()
-    c_tropoi_orun_oheld__suarez_ostatistics_oOnlineStatistics : +add()
-    c_tropoi_orun_oheld__suarez_ostatistics_oOnlineStatistics : +block#95;means()
-    c_tropoi_orun_oheld__suarez_ostatistics_oOnlineStatistics : +block#95;of()
-    c_tropoi_orun_oheld__suarez_ostatistics_oOnlineStatistics : +for#95;config()$
-    c_tropoi_orun_oheld__suarez_ostatistics_oOnlineStatistics : +from#95;arrays()$
-    c_tropoi_orun_oheld__suarez_ostatistics_oOnlineStatistics : +last#95;day
-    c_tropoi_orun_oheld__suarez_ostatistics_oOnlineStatistics : +meta()
-    c_tropoi_orun_oheld__suarez_ostatistics_oOnlineStatistics : +series#95;arrays()
-    c_tropoi_orun_oheld__suarez_ostatistics_oOnlineStatistics : +to#95;arrays()
+    class c_tropoi_orun_oheld__suarez_oreport_oReportError["ReportError (run.held#95;suarez.report)"]
+    c_tropoi_orun_oheld__suarez_oreport_oReportError : external base ValueError
 ```
 
 ## Entry paths through this package
 
-* [`calls/cli-run-airless.mmd`](../calls/cli-run-airless.mmd)
+None of the scoped call graphs reaches this package.

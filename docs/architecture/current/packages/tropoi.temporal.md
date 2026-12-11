@@ -51,7 +51,6 @@ flowchart LR
     p_tropoi_orun_obve["package run.bve"]
     p_tropoi_orun_ocustom["package run.custom"]
     p_tropoi_orun_oexperiment["package run.experiment"]
-    p_tropoi_orun_oheld__suarez["package run.held#95;suarez"]
     p_tropoi_orun_ope["package run.pe"]
     p_tropoi_orun_oradiative["package run.radiative"]
     p_tropoi_orun_oswe["package run.swe"]
@@ -72,7 +71,6 @@ flowchart LR
     p_tropoi_orun_obve -->|1| n_tropoi_otemporal_omodels
     p_tropoi_orun_ocustom -->|1| n_tropoi_otemporal_ointegration
     p_tropoi_orun_oexperiment -->|1| n_tropoi_otemporal_oschedule
-    p_tropoi_orun_oheld__suarez -.->|1| n_tropoi_otemporal_osemi__implicit
     p_tropoi_orun_ope -->|2| n_tropoi_otemporal_ointegration
     p_tropoi_orun_ope -->|1| n_tropoi_otemporal_omodels
     p_tropoi_orun_ope -->|1| n_tropoi_otemporal_osteppers
@@ -101,7 +99,6 @@ flowchart LR
     class p_tropoi_orun_obve other
     class p_tropoi_orun_ocustom other
     class p_tropoi_orun_oexperiment other
-    class p_tropoi_orun_oheld__suarez other
     class p_tropoi_orun_ope other
     class p_tropoi_orun_oradiative other
     class p_tropoi_orun_oswe other

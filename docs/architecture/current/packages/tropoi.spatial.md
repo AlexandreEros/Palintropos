@@ -94,10 +94,7 @@ flowchart LR
     p_tropoi_orun_ocustom -->|7| n_tropoi_ospatial_ospecification
     p_tropoi_orun_ocustom -->|2| n_tropoi_ospatial_otruncation
     p_tropoi_orun_ocustom -->|1| n_tropoi_ospatial_owilliamson5
-    p_tropoi_orun_oheld__suarez -.->|1| n_tropoi_ospatial_oenvironment
-    p_tropoi_orun_oheld__suarez -.->|1| n_tropoi_ospatial_oplanet
-    p_tropoi_orun_oheld__suarez -.->|1| n_tropoi_ospatial_osigma__coordinate
-    p_tropoi_orun_oheld__suarez -->|1| n_tropoi_ospatial_otruncation
+    p_tropoi_orun_oheld__suarez -.->|1| n_tropoi_ospatial_otruncation
     p_tropoi_orun_ope -->|1| n_tropoi_ospatial_osigma__coordinate
     p_tropoi_orun_ope -->|1| n_tropoi_ospatial_otruncation
     p_tropoi_orun_oradiative -.->|1| n_tropoi_ospatial_oenvironment

@@ -40,8 +40,6 @@ flowchart LR
     p_tropoi_orepresentation_ovisual["package representation.visual"]
     p_tropoi_orun_obve["package run.bve"]
     p_tropoi_orun_ocustom["package run.custom"]
-    p_tropoi_orun_oexperiment["package run.experiment"]
-    p_tropoi_orun_oheld__suarez["package run.held#95;suarez"]
     p_tropoi_orun_ope["package run.pe"]
     p_tropoi_orun_oradiative["package run.radiative"]
     p_tropoi_orun_oswe["package run.swe"]
@@ -55,9 +53,6 @@ flowchart LR
     p_tropoi_orepresentation_ovisual -.->|2| n_tropoi_otemporal_otendencies_oshallow__water
     p_tropoi_orun_obve -->|1| n_tropoi_otemporal_otendencies_obarotropic
     p_tropoi_orun_ocustom -.->|1| n_tropoi_otemporal_otendencies_oshallow__water
-    p_tropoi_orun_oexperiment -.->|1| n_tropoi_otemporal_otendencies_oheld__suarez
-    p_tropoi_orun_oheld__suarez -->|2| n_tropoi_otemporal_otendencies_oheld__suarez
-    p_tropoi_orun_oheld__suarez -.->|1| n_tropoi_otemporal_otendencies_oprimitive__equations
     p_tropoi_orun_ope -->|1| n_tropoi_otemporal_otendencies_oprimitive__equations
     p_tropoi_orun_oradiative -.->|1| n_tropoi_otemporal_otendencies_oboundary__layer
     p_tropoi_orun_oradiative -.->|1| n_tropoi_otemporal_otendencies_odrag
@@ -86,8 +81,6 @@ flowchart LR
     class p_tropoi_orepresentation_ovisual other
     class p_tropoi_orun_obve other
     class p_tropoi_orun_ocustom other
-    class p_tropoi_orun_oexperiment other
-    class p_tropoi_orun_oheld__suarez other
     class p_tropoi_orun_ope other
     class p_tropoi_orun_oradiative other
     class p_tropoi_orun_oswe other

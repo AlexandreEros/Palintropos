@@ -59,7 +59,7 @@ and the fallback for grids that cannot factorize.
   Either way the choice is recorded in run manifests by
   `SphericalGridBackend.describe` (`transform_backend`,
   `transform_evaluator`) and in every checkpoint by
-  `run.held_suarez.experiment.transform_identity`, which refuses a resume
+  `run.provenance.transform_identity`, which refuses a resume
   that would change it.
 - **Replaying a saved run** re-derives its diagnostics on the *current*
   default evaluator, not the one its manifest records. The two agree to

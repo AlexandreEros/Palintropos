@@ -16,7 +16,6 @@ import pathlib
 import numpy as np
 import pytest
 
-from tropoi.run.held_suarez.config import HeldSuarezConfig
 from tropoi.run.held_suarez.report import (FAIL, INCOMPLETE, INCONCLUSIVE, PASS,
                                            build_report, render_markdown, worst,
                                            write_report)
@@ -28,11 +27,20 @@ LAT_ASC = np.degrees(np.arcsin(X))
 SIGMA = (np.arange(K) + 0.5) / K
 
 
-def _cfg(days=DAYS) -> HeldSuarezConfig:
-    return HeldSuarezConfig(experiment_id="hs-synthetic", l_max=LMAX, nlat=NLAT, nlon=16,
-                            nlev=K, dt=1200.0, days=days, spinup_days=SPIN,
-                            block_days=BLOCK, perturbation_lmax=4,
-                            hyperdiffusion_reference_degree=(2 * LMAX) // 3)
+_RUN_002 = pathlib.Path(__file__).resolve().parents[1] / "docs" / "validation" / \
+    "held-suarez-public" / "evidence" / "run-002-config.json"
+_CFG_SHA = "c" * 64
+
+
+def _cfg(days=DAYS) -> dict:
+    """A configuration in the historical Held-Suarez schema (run 002's
+    config.json) at the synthetic resolution."""
+    cfg = json.loads(_RUN_002.read_text())["config"]
+    cfg.update(experiment_id="hs-synthetic", l_max=LMAX, retained_truncation=None,
+               nlat=NLAT, nlon=16, nlev=K, dt=1200.0, days=days, spinup_days=SPIN,
+               block_days=BLOCK, perturbation_lmax=4,
+               hyperdiffusion_reference_degree=(2 * LMAX) // 3)
+    return cfg
 
 
 def _ref_config(**over) -> dict:
@@ -74,12 +82,12 @@ def make_run(tmp: pathlib.Path, *, days_done=DAYS, jet=30.0, jet_lat=45.0, noise
     cfg = _cfg()
     commit = "a" * 40
     (rd / "config.json").write_text(json.dumps(
-        {"config": cfg.to_dict(), "config_sha256": cfg.sha256(),
+        {"config": cfg, "config_sha256": _CFG_SHA,
          "code": {"git_commit": commit, "git_dirty": False}}))
     events = [{"event": "created", "day": 0}]
     events.append({"event": "resumed", "day": min(400, days_done), "checkpoint": "x.npz",
                    "verified_arrays": {} if unverified_resume else {"x_curr": "0" * 64},
-                   "verified_meta_sha256": "1" * 64, "config_sha256": cfg.sha256(),
+                   "verified_meta_sha256": "1" * 64, "config_sha256": _CFG_SHA,
                    "git_commit": resume_commit or commit, "git_dirty": False})
     if aborted:
         events.append({"event": "aborted", "day": days_done, "error": "NaN"})
@@ -282,23 +290,24 @@ def test_report_is_byte_deterministic(tmp_path):
     assert b"PASS" in outs[0][1]
 
 
-def test_production_configuration_against_the_real_reference_config():
-    """The frozen reference list vs the production preset (store 43, retain 42):
-    no mismatch. The legacy layout (l_max 42, 2/3 cut) keeps exactly the
-    effective-truncation findings (DEVLOG S4), nothing else."""
-    from tropoi.run.held_suarez.config import legacy_production_config, production_config
+def test_run_002_and_its_layouts_against_the_real_reference_config():
+    """The frozen reference list vs run 002's archived configuration (store
+    43, retain 42): no mismatch. The legacy layout (l_max 42, 2/3 cut) keeps
+    exactly the effective-truncation findings (DEVLOG S4), nothing else."""
     from tropoi.run.held_suarez.report import config_mismatches
     ref = json.loads((pathlib.Path(__file__).resolve().parents[1] / "docs" / "held_suarez"
                       / "REFERENCE_CONFIG.json").read_text())
-    assert config_mismatches(production_config().to_dict(), ref) == []
-    mm = config_mismatches(legacy_production_config(dt=900.0).to_dict(), ref)
+    run = json.loads(_RUN_002.read_text())["config"]
+    assert config_mismatches(run, ref) == []
+    legacy = dict(run, l_max=42, retained_truncation=None, dt=900.0)
+    mm = config_mismatches(legacy, ref)
     print("\n" + "\n".join(mm))
     assert mm == ["truncation (effective, retained degrees): ours 28 vs reference 42",
                   "hyperdiffusion reference degree = our effective truncation (smallest evolving "
                   "wave): ours 42 vs reference 28"]
     # the Dinosaur-matching alternative (l_max = 63, cut 42, del^8 at l = 42) matches
-    alt = production_config(dt=900.0).with_(l_max=63, hyperdiffusion_reference_degree=42)
-    assert config_mismatches(alt.to_dict(), ref) == []
+    alt = dict(run, l_max=63, retained_truncation=None, hyperdiffusion_reference_degree=42)
+    assert config_mismatches(alt, ref) == []
 
 
 @pytest.mark.parametrize("case,crit", [("ke_trend", "B3"), ("t_offset", "C3"),

@@ -117,31 +117,12 @@ def test_definition_states_the_recorded_radiative_experiment(run):
     assert semantic_differences(current, recorded) == []
 
 
-#: The Held-Suarez production runs (docs/held_suarez/STATUS.md): run 002 is
-#: the production definition at the step and damping its provenance states.
-_HELD_SUAREZ_RUNS = {
-    "hs-T42L20-prod-001": [],
-    "hs-T42L20-prod-002": ['integration.step="720 s"', 'integration.damping_scheme="centred"'],
-}
-
-
-@pytest.mark.parametrize("run", sorted(_HELD_SUAREZ_RUNS))
-def test_definition_states_the_recorded_held_suarez_runs(run):
-    recorded = json.loads((_DOCS / "runs" / run / "config.json").read_text(encoding="utf-8"))
-    _, resolved = resolve("held-suarez", _HELD_SUAREZ_RUNS[run])
-    assert semantic_differences(resolved.config_dict(), recorded["config"]) == []
-
-
 def _factories():
     """Temporary: the Python factories the definitions replaced, until they
     are retired. Compared by meaning, as above."""
     from tropoi.run.airless.config import PRESETS as AIRLESS
-    from tropoi.run.held_suarez.config import PRESETS as HELD_SUAREZ
     from tropoi.run.radiative.config import PRESETS as RADIATIVE
-    held_suarez = {"production": "held-suarez", "legacy-production": "held-suarez-legacy",
-                   "development": "held-suarez-development", "smoke": "held-suarez-smoke"}
     pairs = [(name, factory) for name, factory in RADIATIVE.items()]
-    pairs += [(held_suarez[name], factory) for name, factory in HELD_SUAREZ.items()]
     pairs += list(AIRLESS.items())
     return pairs
 
@@ -201,11 +182,11 @@ def test_unheated_factory_configurations_are_reachable_by_overrides():
 
 def test_the_run_directory_follows_the_science_not_its_spelling():
     def directory(*overrides):
-        return resolve("held-suarez-smoke", list(overrides))[1].plan["run_directory"]
+        return resolve("earth-gray-dry", list(overrides))[1].plan["run_directory"]
     assert directory() == directory('integration.step="20 min"') == \
         directory('integration.step="1200 s"')
     assert directory('integration.step="900 s"') != directory()
-    assert directory().split("/")[-1].startswith("held-suarez-smoke-")
+    assert directory().split("/")[-1].startswith("earth-gray-dry-")
 
 
 @pytest.mark.parametrize("value", ["2", '{kind="gauss", nlat=4}', '{kind="hex", n=3}',
@@ -240,7 +221,7 @@ def test_every_definition_resolves_and_describes_itself(name):
 
 # -- user definitions use the same machinery ---------------------------------------------
 
-@pytest.mark.parametrize("name", ["held-suarez-smoke", "mercury-vpw99", "dev-thai-ben2-ck",
+@pytest.mark.parametrize("name", ["earth-gray-dry", "mercury-vpw99", "dev-thai-ben2-ck",
                                   "dev-mars-gray-flat-bl-most", "rh4"])
 def test_a_copied_definition_resolves_identically(name, tmp_path):
     """Nothing a built-in definition does is unavailable to a user's own
@@ -294,16 +275,15 @@ def test_extends_cycle_is_refused(tmp_path):
 @pytest.mark.parametrize("override,message", [
     ("planet.colour=blue", "does not use: planet.colour"),
     ('time.duration="1.5 d"', "whole number of days"),
-    ('atmosphere.composition="thai_ben1"', "does not use"),
 ])
-def test_held_suarez_refuses(override, message):
+def test_unused_or_inconsistent_input_is_refused(override, message):
     with pytest.raises(DocumentError, match=message):
-        resolve("held-suarez-smoke", [override])
+        resolve("earth-gray-dry", [override])
 
 
 def test_two_spellings_of_one_quantity_in_one_document_are_refused(tmp_path):
     path = tmp_path / "spun.toml"
-    path.write_text('extends = "held-suarez-smoke"\n[planet]\nrotation_period = "1 d"\n'
+    path.write_text('extends = "earth-gray-dry"\n[planet]\nrotation_period = "1 d"\n'
                     'angular_velocity_rad_s = 7e-5\n')
     with pytest.raises(DocumentError, match="not several"):
         resolve(str(path))
@@ -311,7 +291,7 @@ def test_two_spellings_of_one_quantity_in_one_document_are_refused(tmp_path):
 
 def test_restating_a_quantity_replaces_its_other_spelling(tmp_path):
     path = tmp_path / "spun.toml"
-    path.write_text('extends = "held-suarez-smoke"\n[planet]\nrotation_period = "2 d"\n')
+    path.write_text('extends = "earth-gray-dry"\n[planet]\nrotation_period = "2 d"\n')
     document, resolved = resolve(str(path))
     assert "angular_velocity_rad_s" not in document.content["planet"]
     assert resolved.config.omega == 2.0 * math.pi / (2.0 * 86400.0)
@@ -340,7 +320,7 @@ def test_overrides_are_recorded_and_change_the_hash():
 
 
 def test_a_planet_property_is_one_override():
-    _, resolved = resolve("held-suarez-smoke", ["planet.rotation_period=inf"])
+    _, resolved = resolve("earth-gray-dry", ["planet.rotation_period=inf"])
     assert resolved.config.omega == 0.0
     _, resolved = resolve("dev-mars-gray-flat", ['planet.rotation_period="24 h"'])
     assert resolved.config.omega == 2.0 * math.pi / 86400.0
@@ -389,4 +369,4 @@ def test_duration_keeps_the_stated_unit():
 
 
 def test_builtin_definitions_ship_with_the_package():
-    assert (builtin_directory() / "held-suarez.toml").is_file()
+    assert (builtin_directory() / "earth-gray-dry.toml").is_file()

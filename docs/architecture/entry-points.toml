@@ -74,16 +74,8 @@ roots = [
 ]
 
 [[excluded]]
-function = "tropoi.run.held_suarez.config.production_config"
-reason = "reached by name through the held_suarez.config.PRESETS registry (a dict lookup static analysis does not follow)"
-
-[[excluded]]
-function = "tropoi.run.held_suarez.config.legacy_production_config"
-reason = "reached by name through the held_suarez.config.PRESETS registry (a dict lookup static analysis does not follow)"
-
-[[excluded]]
-function = "tropoi.run.held_suarez.config.smoke_config"
-reason = "reached by name through the held_suarez.config.PRESETS registry (a dict lookup static analysis does not follow)"
+function = "tropoi.temporal.schedule.duration_seconds"
+reason = "passed as a value (convert=duration_seconds) to the experiment-document reader in run/experiment/models.py; static analysis does not follow function values"
 
 [[excluded]]
 function = "tropoi.run.custom.prepare.pad_coefficients"

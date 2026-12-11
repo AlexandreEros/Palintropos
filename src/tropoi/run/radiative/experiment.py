@@ -41,13 +41,13 @@ from typing import Any, Callable, Optional
 
 import numpy as np
 
-from tropoi.run.held_suarez.checkpoint import (CheckpointError, atomic_write_bytes,
-                                               list_checkpoints, prune_checkpoints,
-                                               read_checkpoint, write_checkpoint)
-from tropoi.run.held_suarez.experiment import (RunError, _now, code_identity,
-                                               transform_identity,
-                                               stored_transform_identity,
-                                               daily_sample, environment_identity)
+from tropoi.run.checkpoint import (CheckpointError, atomic_copy, atomic_write_bytes,
+                                   backup_files, list_checkpoints, prune_checkpoints,
+                                   read_checkpoint, write_checkpoint)
+from tropoi.run.provenance import (RunError, code_identity, environment_identity,
+                                   now as _now, stored_transform_identity,
+                                   transform_identity)
+from tropoi.run.zonal_statistics import daily_sample
 from tropoi.run.radiative.config import DAY_SECONDS, RadiativeConfig
 
 __all__ = ["RadiativeRun", "RunError", "CheckpointError", "coupling_state"]
@@ -78,7 +78,8 @@ class RadiativeRun:
     control that measures the dynamical core's own energy error)."""
 
     def __init__(self, cfg: RadiativeConfig, run_dir, *, physics: bool = True,
-                 allow_dirty: bool = False, log: Callable[[str], None] = print):
+                 allow_dirty: bool = False, log: Callable[[str], None] = print,
+                 backup_dir=None):
         import cupy as cp
         from tropoi.run.radiative.model import (build_boundary_layer, build_model,
                                                 build_physics, build_stepper, initial_state)
@@ -88,7 +89,12 @@ class RadiativeRun:
         self.cfg = cfg
         self.run_dir = pathlib.Path(run_dir)
         self.log = log
-        self.with_physics = bool(physics)
+        # a copy of every checkpoint and the run files, e.g. on a drive that
+        # outlives the machine; where it lives does not change the experiment
+        self.backup_dir = None if backup_dir is None else pathlib.Path(backup_dir)
+        # column physics runs when the configuration has it and the caller
+        # did not ask for the adiabatic control
+        self.with_physics = bool(physics) and cfg.column_physics
         self.code = code_identity()
         self.config_sha256 = cfg.sha256()
         if not allow_dirty and (self.code.get("git_commit") is None or self.code.get("git_dirty")):
@@ -110,7 +116,11 @@ class RadiativeRun:
         def validator(y):
             model.validate_state(PrimitiveEquationsState(y), context="(RK4 startup stage)")
 
+        self._check_backup_dir()
         found = list_checkpoints(rd / "checkpoints")
+        if found and not cfg_file.exists():
+            raise RunError(f"{rd}: checkpoints exist but config.json is missing; refusing to "
+                           "start over an experiment that cannot be identified")
         x0, surface_t, info = (None, None, None)
         if not (cfg_file.exists() and found):
             x0, surface_t, info = initial_state(cfg)
@@ -127,6 +137,15 @@ class RadiativeRun:
         self.stepper = build_stepper(cfg, model, self.coupling,
                                      boundary_layer=self.boundary_layer,
                                      stage_validator=validator)
+        self.stats = None
+        if cfg.statistics is not None:
+            from tropoi.run.zonal_statistics import OnlineStatistics
+            spinup = int(cfg.statistics["spinup_days"])
+            block = int(cfg.statistics["block_days"])
+            self.stats = OnlineStatistics(
+                nlat=cfg.nlat, nlev=model.nlev, n_degrees=cfg.l_max + 1,
+                spinup_days=spinup, block_days=block,
+                n_blocks=max(0, (cfg.days - spinup) // block))
         self.series: dict[str, list] = {}
         self._sums = None
         self._count = 0
@@ -185,7 +204,8 @@ class RadiativeRun:
         row: dict[str, Any] = {"day": day, "seconds": self.step * cfg.dt,
                                "max_abs_u": s["max_abs_u"], "t_min": s["t_min"],
                                "t_max": s["t_max"], "mean_ps": s["mean_ps"],
-                               "comp_mode": s["comp_mode"],
+                               "mean_lnps": s["mean_lnps"], "mean_T": s["mean_T"],
+                               "ke": s["ke"], "comp_mode": s["comp_mode"],
                                **{f"energy_{k}": v for k, v in energy.items()}}
         budget = None
         if self.coupling is not None:
@@ -212,7 +232,9 @@ class RadiativeRun:
         self._sample_step = self.step
         for k, v in row.items():
             self.series.setdefault(k, []).append(v)
-        if day > self._mean_window_start():
+        if self.stats is not None:
+            self.stats.add(day, s)
+        if self.cfg.mean_last_days is not None and day > self._mean_window_start():
             if self._sums is None:
                 self._sums = {k: np.zeros_like(s[k]) for k in _MEAN_FIELDS}
             for k in _MEAN_FIELDS:
@@ -235,6 +257,8 @@ class RadiativeRun:
         if self._sums is not None:
             for k, v in self._sums.items():
                 arrays[f"sum_{k}"] = v
+        if self.stats is not None:
+            arrays.update(self.stats.to_arrays())
         return arrays
 
     def _write_checkpoint(self) -> pathlib.Path:
@@ -253,6 +277,7 @@ class RadiativeRun:
                 "sample_step": self._sample_step,
                 "boundary_layer": bl_state, "count": self._count,
                 "series": self.series, "energy_prev": self._energy_prev,
+                "statistics": None if self.stats is None else self.stats.meta(),
                 "config_sha256": self.config_sha256, "code": self.code,
                 "environment": environment_identity(),
                 "transform": transform_identity(self.model)}
@@ -261,10 +286,48 @@ class RadiativeRun:
         atomic_write_bytes(self.run_dir / "series.json",
                            json.dumps(self.series, sort_keys=True).encode())
         self._write_means()
+        self._write_statistics()
         self._event("checkpoint", day=self.day, step=self.step, file=path.name)
+        self._backup(path)
         return path
 
+    def _check_backup_dir(self) -> None:
+        if self.backup_dir is None:
+            return
+        other = self.backup_dir / "config.json"
+        if other.exists():
+            sha = json.loads(other.read_text(encoding="utf-8")).get("config_sha256")
+            if sha != self.config_sha256:
+                raise RunError(f"backup directory {self.backup_dir} belongs to another "
+                               f"configuration ({sha}); refusing to overwrite it")
+
+    def _backup(self, path: pathlib.Path) -> None:
+        """Copy the checkpoint and the run files to the backup directory. A
+        failed copy (network drive, quota) is logged; the run continues."""
+        if self.backup_dir is None:
+            return
+        rd = self.run_dir
+        try:
+            self._check_backup_dir()             # RunError (another experiment) propagates
+            dst = backup_files(path, [rd / name for name in (
+                "config.json", "events.jsonl", "series.json", "statistics.npz", "means.npz",
+                "invocation.json", "invocations.jsonl")], self.backup_dir,
+                self.cfg.keep_checkpoints)
+            sdir = rd / "states"
+            if sdir.is_dir():
+                for f in sorted(sdir.glob("*.npy")):
+                    target = self.backup_dir / "states" / f.name
+                    if not target.exists():
+                        atomic_copy(f, target)
+        except (OSError, CheckpointError) as exc:
+            self._event("backup_failed", day=self.day, step=self.step, error=repr(exc))
+            self.log(f"WARNING: backup of {path.name} failed ({exc!r}); the run continues")
+            return
+        self.log(f"backed up {path.name} -> {dst}")
+
     def _write_means(self) -> None:
+        if self.cfg.mean_last_days is None:
+            return
         grid, sigma = self.model.grid, self.model.sigma
         doc = {"lat": np.degrees(np.asarray(grid._latitudes_np)),
                "sigma": sigma.full_levels_array(), "sigma_interfaces": sigma.interfaces_array(),
@@ -275,6 +338,22 @@ class RadiativeRun:
         buf = io.BytesIO()
         np.savez(buf, **doc)
         atomic_write_bytes(self.run_dir / "means.npz", buf.getvalue())
+
+    def _write_statistics(self) -> None:
+        """statistics.npz: the zonal block means and the daily scalar series
+        of :class:`~tropoi.run.zonal_statistics.OnlineStatistics`."""
+        if self.stats is None:
+            return
+        ser = self.stats.series_arrays()
+        bm = self.stats.block_means()
+        buf = io.BytesIO()
+        np.savez(buf, counts=self.stats.counts, **{f"block_{k}": v for k, v in bm.items()},
+                 **{f"series_{k}": v for k, v in ser.items()},
+                 lat=np.degrees(np.asarray(self.model.grid._latitudes_np)),
+                 sigma=self.model.sigma.full_levels_array(),
+                 dsigma=self.model.sigma.thickness_array(),
+                 gauss_weights=np.asarray(self.model.grid._gl_weights) / 2.0)
+        atomic_write_bytes(self.run_dir / "statistics.npz", buf.getvalue())
 
     def _resume(self, path: pathlib.Path) -> None:
         import cupy as cp
@@ -313,9 +392,25 @@ class RadiativeRun:
         self._count = int(meta["count"])
         # checkpoints before "sample_step" were written only at samples
         self._sample_step = int(meta.get("sample_step", sd["step"]))
+        if self.stats is not None:
+            from tropoi.run.zonal_statistics import OnlineStatistics
+            if meta.get("statistics") != self.stats.meta():
+                raise RunError(f"{path}: its statistics windows differ from this run's")
+            self.stats = OnlineStatistics.from_arrays(meta["statistics"], arrays)
         sums = {k[4:]: v for k, v in arrays.items() if k.startswith("sum_")}
         self._sums = sums or None
-        self._event("resumed", day=meta["day"], step=sd["step"], checkpoint=path.name)
+        env_now = environment_identity()
+        if meta.get("environment") != env_now:
+            self.log(f"WARNING: resuming on a different software/hardware environment "
+                     f"({meta.get('environment')} -> {env_now}); the continuation is valid "
+                     "but not bit-identical to an uninterrupted run on the original one")
+        # read_checkpoint has verified every array and the metadata against
+        # their SHA-256; the event records what was verified
+        self._event("resumed", day=meta["day"], step=sd["step"], checkpoint=path.name,
+                    verified_arrays={k: v["sha256"] for k, v in meta["arrays"].items()},
+                    verified_meta_sha256=meta["meta_sha256"],
+                    config_sha256=meta["config_sha256"], git_commit=meta["code"]["git_commit"],
+                    git_dirty=self.code.get("git_dirty"), environment=env_now)
         self.log(f"resumed {self.cfg.experiment_id} at day {meta['day']} from {path.name}")
 
     # -- the loop -------------------------------------------------------

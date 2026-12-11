@@ -1,8 +1,7 @@
 """Online Held–Suarez statistics (CPU-only, NumPy float64).
 
 Once per simulated day the driver hands :meth:`OnlineStatistics.add` one
-*daily sample* (host arrays, see :func:`tropoi.run.held_suarez.experiment.
-daily_sample`):
+*daily sample* (host arrays, see :func:`tropoi.run.zonal_statistics.daily_sample`):
 
 * zonal means on the state grid, shape (nlat, nlev), latitude north->south:
   ``u, v, T`` and the eddy (deviation from the instantaneous zonal mean)
@@ -35,11 +34,12 @@ interrupted and resumed run are bit-identical to an uninterrupted one.
 """
 from __future__ import annotations
 
+import math
 from typing import Any
 
 import numpy as np
 
-__all__ = ["ZONAL_KEYS", "SQUARE_KEYS", "SCALAR_KEYS", "OnlineStatistics"]
+__all__ = ["ZONAL_KEYS", "SQUARE_KEYS", "SCALAR_KEYS", "OnlineStatistics", "daily_sample"]
 
 ZONAL_KEYS = ("u", "v", "T", "TsTs", "usus", "vsTs", "usvs")
 SQUARE_KEYS = ("u", "T")
@@ -62,12 +62,6 @@ class OnlineStatistics:
         self.spectrum = np.zeros((nb, self.n_degrees))
         self.counts = np.zeros(nb, dtype=np.int64)
         self.series = {k: [] for k in SCALAR_KEYS}
-
-    @classmethod
-    def for_config(cls, cfg) -> "OnlineStatistics":
-        return cls(nlat=cfg.nlat, nlev=cfg.nlev, n_degrees=cfg.l_max + 1,
-                   spinup_days=cfg.spinup_days, block_days=cfg.block_days,
-                   n_blocks=cfg.n_blocks)
 
     # ------------------------------------------------------------------
     def block_of(self, day: int) -> int | None:
@@ -143,3 +137,63 @@ class OnlineStatistics:
         st.counts = np.array(arrays["stats_counts"], dtype=np.int64)
         st.series = {k: [float(x) for x in arrays[f"series_{k}"]] for k in SCALAR_KEYS}
         return st
+
+
+def daily_sample(model, coeffs, x_prev=None) -> dict[str, Any]:
+    """Zonal means, eddy products, KE spectrum and global scalars of one
+    state on the model's state grid (see :mod:`.statistics`)."""
+    import cupy as cp
+    from tropoi.spatial.states.primitive_equations import PrimitiveEquationsState
+    state = PrimitiveEquationsState(coeffs)
+    grid = model.grid
+    nlat, nlon = grid.nlat, grid.nlon
+    K = model.nlev
+    u, v = model.wind_on_state_grid(state)
+    T = model.temperature_on_state_grid(state)
+    lnps = model.sh.inv_transform(state.ln_ps).real
+    u = cp.asnumpy(u).reshape(K, nlat, nlon)
+    v = cp.asnumpy(v).reshape(K, nlat, nlon)
+    T = cp.asnumpy(T).reshape(K, nlat, nlon)
+    lnps = cp.asnumpy(lnps).reshape(nlat, nlon)
+    ps = np.exp(lnps)
+    w = np.asarray(grid._gl_weights, dtype=np.float64) / 2.0      # sums to 1
+    dsig = model.sigma.thickness_array()
+
+    def area(f2d):                                              # (nlat, nlon)
+        return float((f2d.mean(axis=1) * w).sum())
+
+    out: dict[str, Any] = {}
+    zm = {"u": u.mean(axis=2), "v": v.mean(axis=2), "T": T.mean(axis=2)}
+    us = u - zm["u"][:, :, None]
+    vs = v - zm["v"][:, :, None]
+    Ts = T - zm["T"][:, :, None]
+    zm["TsTs"] = (Ts * Ts).mean(axis=2)
+    zm["usus"] = (us * us).mean(axis=2)
+    zm["vsTs"] = (vs * Ts).mean(axis=2)
+    zm["usvs"] = (us * vs).mean(axis=2)
+    for k, a in zm.items():
+        out[k] = np.ascontiguousarray(a.T)                        # (nlat, K)
+    out["mean_ps"] = area(ps)
+    out["mean_lnps"] = area(lnps)
+    out["mean_T"] = area((T * dsig[:, None, None]).sum(axis=0))
+    out["ke"] = area(0.5 * ((u * u + v * v) * dsig[:, None, None]).sum(axis=0))
+    out["max_abs_u"] = float(np.abs(u).max())
+    out["t_min"] = float(T.min())
+    out["t_max"] = float(T.max())
+    # KE per degree: mean of |V|^2/2 = sum a^2 / (2 l(l+1)) (|zeta|^2 + |delta|^2) / (4 pi)
+    zd = cp.asnumpy(coeffs[0:2 * K]).reshape(2, K, model.l_max + 1, model.l_max + 1)
+    p = np.abs(zd) ** 2
+    per_lm = p[..., 0].sum(axis=0) + 2.0 * p[..., 1:].sum(axis=(0, 3))  # (K, l)
+    l = np.arange(model.l_max + 1, dtype=np.float64)
+    with np.errstate(divide="ignore", invalid="ignore"):
+        fac = np.where(l > 0, model.R ** 2 / (2.0 * l * (l + 1.0)), 0.0) / (4.0 * math.pi)
+    out["ke_spectrum"] = (dsig[:, None] * per_lm * fac[None, :]).sum(axis=0)
+    # |X^n - X^{n-1}_f| / |X^n| over zeta and delta (the T/ln p_s means would swamp it)
+    if x_prev is None:
+        out["comp_mode"] = 0.0
+    else:
+        dyn = slice(0, 2 * K)
+        den = float(cp.linalg.norm(coeffs[dyn]))
+        out["comp_mode"] = (float(cp.linalg.norm(coeffs[dyn] - x_prev[dyn])) / den
+                            if den > 0 else 0.0)
+    return out

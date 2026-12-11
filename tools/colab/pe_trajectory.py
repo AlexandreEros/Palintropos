@@ -39,13 +39,12 @@ def _pilot():
 
 def build(case: str, run_dir: pathlib.Path):
     if case == "hs-t42l20":
-        from tropoi.run.held_suarez.config import production_config
-        from tropoi.run.held_suarez.experiment import HeldSuarezRun
-        cfg = dataclasses.replace(production_config("hs-T42L20-prod-002", dt=720.0),
-                                  damping_scheme="centred")
-        run = HeldSuarezRun(cfg, run_dir, allow_dirty=True, log=lambda s: None)
-        run.coupling = None
-        return run
+        from tropoi.run.radiative.experiment import RadiativeRun
+        spec = importlib.util.spec_from_file_location("pp", "tools/colab/pe_profile.py")
+        pp = importlib.util.module_from_spec(spec)
+        spec.loader.exec_module(pp)
+        return RadiativeRun(pp._hs(43, 64, 128, 720.0), run_dir, allow_dirty=True,
+                            log=lambda s: None)
     from tropoi.run.radiative.experiment import RadiativeRun
     from tropoi.run.radiative.config import PRESETS
     if case == "earth-t21":

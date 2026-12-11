@@ -24,8 +24,9 @@ from tropoi.run.radiative.config import DAY_SECONDS, RadiativeConfig
 from tropoi.spatial.sigma_coordinate import SigmaGrid
 
 __all__ = ["build_sigma", "build_radiation", "build_insolation", "build_physics",
-           "build_model", "build_boundary_layer", "build_stepper", "reference_column",
-           "initial_state"]
+           "build_model", "build_relaxation", "build_boundary_layer", "build_processes",
+           "build_stepper",
+           "reference_column", "initial_state", "vorticity_per_level"]
 
 
 def _options(spec: dict, *required, **defaults) -> dict:
@@ -231,10 +232,26 @@ def build_model(cfg: RadiativeConfig):
     params = PlanetaryParameters.ideal_sphere(cfg.radius, period)
     params.angular_velocity = float(cfg.omega)
     planet = Planet.generate(params=params, grid_type="latlon", nlat=cfg.nlat, nlon=cfg.nlon,
-                             l_max=cfg.l_max, product_quadrature="fine")
+                             l_max=cfg.l_max, product_quadrature=cfg.product_quadrature,
+                             transform_backend=cfg.transform_backend)
     return PrimitiveEquationsModel(planet, build_sigma(cfg), r_dry=cfg.gas_constant,
-                                   cp_dry=cfg.cp, batched_transforms=True,
+                                   cp_dry=cfg.cp, batched_transforms=cfg.batched_transforms,
                                    retained_truncation=cfg.retained_truncation)
+
+
+def build_relaxation(cfg: RadiativeConfig, model):
+    """The Newtonian relaxation term, or None."""
+    if cfg.relaxation is None:
+        return None
+    from tropoi.temporal.tendencies.held_suarez import (HeldSuarezParameters,
+                                                        NewtonianRelaxation)
+    o = cfg.relaxation
+    params = HeldSuarezParameters(
+        k_f=0.0, k_a=1.0 / float(o["free_timescale"]), k_s=1.0 / float(o["surface_timescale"]),
+        sigma_b=float(o["sigma_b"]), delta_t_y=float(o["delta_t_y"]),
+        delta_theta_z=float(o["delta_theta_z"]), t_max=float(o["t_max"]),
+        t_min=float(o["t_min"]), p0=float(o["p0"]), kappa=float(o["kappa"]))
+    return NewtonianRelaxation(model, params)
 
 
 def _drag(cfg: RadiativeConfig, model):
@@ -291,19 +308,18 @@ def build_boundary_layer(cfg: RadiativeConfig, model, coupling):
                                   heating=cfg.frictional_heating, **o)
 
 
-def build_stepper(cfg: RadiativeConfig, model, coupling, *,
-                  boundary_layer=None, stage_validator: Optional[Callable] = None):
-    """Semi-implicit leapfrog with del^(2n) hyperdiffusion, the configured
-    drag, the optional boundary layer and the column physics as lagged
-    terms (``coupling=None`` gives the adiabatic model with the same
-    numerics)."""
-    from tropoi.temporal.semi_implicit import (SemiImplicitLeapfrogStepper,
-                                               SemiImplicitOperator)
+def build_processes(cfg: RadiativeConfig, model, coupling=None, *, boundary_layer=None):
+    """The configured processes as the semi-implicit stepper takes them:
+    ``(explicit_terms, dampers, lagged_terms)``. Explicit: Newtonian
+    relaxation, frictional heating. Dampers: drag, sponge, then
+    del^(2n) hyperdiffusion. Lagged: lagged drag, the boundary layer, the
+    column physics (``coupling=None``: the adiabatic model, same numerics)."""
     from tropoi.temporal.tendencies.held_suarez import hyperdiffusion_damping
-    op = SemiImplicitOperator.from_model(model, t_ref=cfg.t_ref)
+    degree = (cfg.retained_cut if cfg.hyperdiffusion_reference_degree is None
+              else int(cfg.hyperdiffusion_reference_degree))
     hyper = hyperdiffusion_damping(model.nlev, cfg.l_max, cfg.radius,
                                    cfg.hyperdiffusion_efold_days * DAY_SECONDS,
-                                   cfg.retained_cut, order=cfg.hyperdiffusion_order)
+                                   degree, order=cfg.hyperdiffusion_order)
     dampers, lagged = _drag(cfg, model)
     if cfg.sponge is not None:
         from tropoi.temporal.tendencies.drag import rayleigh_sponge_damping
@@ -313,16 +329,31 @@ def build_stepper(cfg: RadiativeConfig, model, coupling, *,
             reference_pressure=cfg.reference_pressure, bottom_pressure=o["bottom_pressure"],
             efold_days=o["efold_days"]),)
     explicit = ()
+    relaxation = build_relaxation(cfg, model)
+    if relaxation is not None:
+        explicit = (relaxation,)
     if cfg.frictional_heating:
-        explicit = (_frictional_heating(cfg, model, dampers + (hyper,), lagged),)
+        explicit = explicit + (_frictional_heating(cfg, model, dampers + (hyper,), lagged),)
     if boundary_layer is not None:
         # before the coupling, so both see the same slab temperature
         lagged = lagged + (boundary_layer,)
     if coupling is not None:
         lagged = lagged + (coupling,)
+    return explicit, dampers + (hyper,), lagged
+
+
+def build_stepper(cfg: RadiativeConfig, model, coupling, *,
+                  boundary_layer=None, stage_validator: Optional[Callable] = None):
+    """Semi-implicit leapfrog advancing ``model`` with :func:`build_processes`."""
+    from tropoi.temporal.semi_implicit import (SemiImplicitLeapfrogStepper,
+                                               SemiImplicitOperator)
+    op = SemiImplicitOperator.from_model(model, t_ref=cfg.t_ref)
+    explicit, dampers, lagged = build_processes(cfg, model, coupling,
+                                                boundary_layer=boundary_layer)
     return SemiImplicitLeapfrogStepper(
         model.tendency, op, cfg.dt, raw_nu=cfg.raw_nu, raw_alpha=cfg.raw_alpha,
-        stage_validator=stage_validator, explicit_terms=explicit, dampers=dampers + (hyper,),
+        startup_substeps=cfg.startup_substeps,
+        stage_validator=stage_validator, explicit_terms=explicit, dampers=dampers,
         damping_scheme=cfg.damping_scheme, lagged_terms=lagged)
 
 
@@ -352,9 +383,16 @@ def initial_state(cfg: RadiativeConfig):
                                          "imbalance", "converged")})
     else:
         raise ValueError(f"unknown initial kind {kind!r}")
+    surface_pressure = float(cfg.initial.get("surface_pressure", cfg.reference_pressure))
     x0 = isothermal_rest_state(cfg.l_max, K, temperature=float(profile[0]),
-                               surface_pressure=cfg.reference_pressure).coeffs
+                               surface_pressure=surface_pressure).coeffs
     x0[2 * K:3 * K, 0, 0] = cp.asarray(profile) * math.sqrt(4.0 * math.pi)
+    info["temperature_profile"] = [float(t) for t in profile]
+    if cfg.perturbation is not None:
+        pert, rng_state = vorticity_per_level(cfg.perturbation, K, cfg.l_max)
+        x0[0:K] += cp.asarray(pert)
+        info["perturbation_rng_state"] = rng_state
+        return x0, surface_t, info
     from tropoi.spatial.laplacian import laplacian_eigenvalues
     c_l = -laplacian_eigenvalues(cfg.l_max, cfg.radius)        # l (l+1) / a^2
     rng = np.random.Generator(np.random.PCG64(cfg.seed))
@@ -370,5 +408,28 @@ def initial_state(cfg: RadiativeConfig):
     mean_v2 = (power[:, 0].sum() + 2.0 * power[:, 1:].sum()) / (4.0 * math.pi)
     zeta *= cfg.perturbation_wind / math.sqrt(mean_v2)
     x0[0:K] += cp.asarray(zeta)[None]
-    info["temperature_profile"] = [float(t) for t in profile]
     return x0, surface_t, info
+
+
+def vorticity_per_level(spec: dict, nlev: int, l_max: int):
+    """Seeded vorticity perturbation, (nlev, l_max+1, l_max+1) complex.
+
+    Generator ``numpy.random.Generator(PCG64(spec["seed"]))``; for each level
+    k = 0..K-1 (top to bottom), degree l = lmin..lmax, order m = 0..l, in that
+    order, draw two standard normals (re, im); m = 0 keeps only re. Each
+    level is then scaled so the grid RMS of its vorticity over the sphere is
+    ``spec["rms"]`` (orthonormal Y, m > 0 counted twice):
+    RMS^2 = (sum_l |a_l0|^2 + 2 sum_{m>0} |a_lm|^2) / (4 pi). The global
+    mean is untouched; divergence is not seeded. Returns the coefficients
+    and the generator's final state."""
+    rng = np.random.Generator(np.random.PCG64(int(spec["seed"])))
+    n = int(l_max) + 1
+    out = np.zeros((int(nlev), n, n), dtype=np.complex128)
+    for k in range(int(nlev)):
+        for l in range(int(spec["lmin"]), int(spec["lmax"]) + 1):
+            for m in range(l + 1):
+                re, im = rng.standard_normal(2)
+                out[k, l, m] = complex(re, im if m > 0 else 0.0)
+        power = (np.abs(out[k, :, 0]) ** 2).sum() + 2.0 * (np.abs(out[k, :, 1:]) ** 2).sum()
+        out[k] *= float(spec["rms"]) / math.sqrt(power / (4.0 * math.pi))
+    return out, rng.bit_generator.state

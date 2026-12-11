@@ -59,6 +59,23 @@ class RadiativeConfig:
     damping_scheme: str = "centred"
     hyperdiffusion_order: int = 4
     hyperdiffusion_efold_days: float = 0.1
+    # degree whose e-folding time is hyperdiffusion_efold_days; None = the
+    # retained cut. Left out of the canonical form when unset.
+    hyperdiffusion_reference_degree: Optional[int] = None
+    # RK4 start-up substeps; None = the stepper's stability rule
+    startup_substeps: Optional[int] = None
+    # transforms: product sampling, batched evaluation and the evaluator of
+    # the Gauss basis ("dense" or "separable"; None = the grid's default).
+    # Left out of the canonical form at their historical values.
+    product_quadrature: str = "fine"
+    batched_transforms: bool = True
+    transform_backend: Optional[str] = None
+    # Newtonian relaxation toward a zonally symmetric equilibrium
+    # temperature, an explicit term: {"kind": "hs94", "free_timescale": s,
+    # "surface_timescale": s, "sigma_b", "t_max", "t_min", "delta_t_y",
+    # "delta_theta_z", "p0", "kappa"} (Held & Suarez 1994, eqs. 3-4).
+    # Thermal forcing by relaxation and by column physics are exclusive.
+    relaxation: Optional[dict] = None
     # physics (see model.py for the kinds)
     longwave: dict = field(default_factory=dict)
     shortwave: Optional[dict] = None
@@ -93,16 +110,26 @@ class RadiativeConfig:
     radiation_interval: int = 1
     thermal_source: str = "linear"
     # initial state: {"kind": "radiative_convective"} or {"kind": "isothermal",
-    # "temperature": T}; a seeded vorticity perturbation is added
+    # "temperature": T[, "surface_pressure": Pa (default reference_pressure)]};
+    # a seeded vorticity perturbation is added: by default vertically
+    # uniform, of grid RMS wind perturbation_wind up to perturbation_lmax
+    # (seed); or ``perturbation`` = {"kind": "vorticity_per_level", "rms":
+    # s^-1, "lmin", "lmax", "seed"}: independent draws per level, each level
+    # scaled to that grid RMS vorticity. With ``perturbation`` set the three
+    # default-family fields are unused and must stay at their defaults.
     initial: dict = field(default_factory=lambda: {"kind": "radiative_convective"})
     perturbation_wind: float = 0.1          # m/s, grid RMS wind scale of the seed
     perturbation_lmax: int = 8
     seed: int = 20261110
+    perturbation: Optional[dict] = None
+    # zonal block statistics of the daily samples (run/zonal_statistics.py):
+    # {"spinup_days": n, "block_days": n}; blocks fill days spinup+1..days
+    statistics: Optional[dict] = None
     # output
     checkpoint_every_days: int = 10
     keep_checkpoints: int = 2
     state_every_days: int = 10
-    mean_last_days: int = 0                 # 0 = second half of the run
+    mean_last_days: Optional[int] = 0       # 0 = second half of the run; None = no means.npz
 
     def __post_init__(self):
         if not self.experiment_id or any(c in self.experiment_id for c in "/\\ "):
@@ -120,6 +147,11 @@ class RadiativeConfig:
             raise ValueError("retained_truncation must be in [1, l_max - 1]")
         if self.days < 1 or self.radiation_interval < 1:
             raise ValueError("days and radiation_interval must be >= 1")
+        # The run loop divides by both intervals, and keep=0 would prune the
+        # checkpoint just written, leaving the run unresumable.
+        for name in ("checkpoint_every_days", "state_every_days", "keep_checkpoints"):
+            if int(getattr(self, name)) < 1:
+                raise ValueError(f"{name} must be >= 1, got {getattr(self, name)}")
         if self.damping_scheme not in ("lagged", "centred"):
             raise ValueError("damping_scheme must be 'lagged' or 'centred'")
         if "kind" not in self.vertical or "kind" not in self.longwave:
@@ -129,8 +161,84 @@ class RadiativeConfig:
         if self.boundary_layer is not None and self.surface is None:
             raise ValueError("the boundary layer needs a surface")
         self._check_surface_layer_scheme()
-        if self.surface is None and self.shortwave is None and self.internal_heat_flux <= 0:
+        self._check_processes()
+        if self.column_physics and self.surface is None and self.shortwave is None \
+                and self.internal_heat_flux <= 0:
             raise ValueError("a surface-less column needs a stellar or interior heat source")
+
+    @property
+    def column_physics(self) -> bool:
+        """Whether the column physics (radiation, convection, surface) runs:
+        ``longwave = {"kind": "none"}`` switches it off as a whole."""
+        return self.longwave.get("kind") != "none"
+
+    def _check_processes(self) -> None:
+        """The relaxation, perturbation, statistics and transform options."""
+        if not self.column_physics:
+            given = [n for n in ("shortwave", "insolation", "convection", "surface",
+                                 "sensible", "boundary_layer") if getattr(self, n) is not None]
+            if self.radiation_interval != 1:
+                given.append("radiation_interval")
+            if self.thermal_source != "linear":
+                given.append("thermal_source")
+            if given or self.internal_heat_flux != 0.0 or len(self.longwave) != 1:
+                raise ValueError(f"without column physics (longwave kind 'none') there is "
+                                 f"no {', '.join(given) or 'interior heat or longwave option'}")
+        if self.transform_backend not in (None, "dense", "separable"):
+            raise ValueError(f"transform_backend must be 'dense' or 'separable', "
+                             f"got {self.transform_backend!r}")
+        ref = self.hyperdiffusion_reference_degree
+        if ref is not None and not (1 <= int(ref) <= self.l_max):
+            raise ValueError("hyperdiffusion_reference_degree must be in [1, l_max]")
+        if self.mean_last_days is not None and int(self.mean_last_days) < 0:
+            raise ValueError("mean_last_days must be >= 0 (0: the second half of the run), "
+                             "or None for no time mean")
+        if self.startup_substeps is not None and int(self.startup_substeps) < 1:
+            raise ValueError("startup_substeps must be >= 1")
+        if self.relaxation is not None:
+            if self.column_physics:
+                raise ValueError("Newtonian relaxation and column physics are both thermal "
+                                 "forcing; choose one (longwave kind 'none' with relaxation)")
+            keys = {"kind", "free_timescale", "surface_timescale", "sigma_b", "t_max",
+                    "t_min", "delta_t_y", "delta_theta_z", "p0", "kappa"}
+            if set(self.relaxation) != keys or self.relaxation["kind"] != "hs94":
+                raise ValueError(f"relaxation must be {{'kind': 'hs94'}} with exactly the "
+                                 f"keys {sorted(keys - {'kind'})}")
+            for k in ("free_timescale", "surface_timescale"):
+                v = float(self.relaxation[k])
+                if not (math.isfinite(v) and v > 0):
+                    raise ValueError(f"relaxation {k} must be finite and > 0 s")
+        if self.perturbation is not None:
+            keys = {"kind", "rms", "lmin", "lmax", "seed"}
+            if set(self.perturbation) != keys \
+                    or self.perturbation["kind"] != "vorticity_per_level":
+                raise ValueError(f"perturbation must be {{'kind': 'vorticity_per_level'}} "
+                                 f"with exactly the keys {sorted(keys - {'kind'})}")
+            fields = type(self).__dataclass_fields__
+            for name in ("perturbation_wind", "perturbation_lmax", "seed"):
+                if getattr(self, name) != fields[name].default:
+                    raise ValueError(f"{name} belongs to the default perturbation; with "
+                                     f"'perturbation' set it must stay unset")
+            lmin, lmax = int(self.perturbation["lmin"]), int(self.perturbation["lmax"])
+            if not (1 <= lmin <= lmax <= self.retained_cut):
+                raise ValueError(f"perturbation degrees [{lmin}, {lmax}] must lie in "
+                                 f"[1, retained cut {self.retained_cut}]")
+        if self.statistics is not None:
+            # A step longer than the sampling interval cannot supply one sample
+            # per interval, so the stated interval would misdescribe the run.
+            # The interval itself is fixed at 86400 s by this driver (#99).
+            if self.dt > DAY_SECONDS:
+                raise ValueError("statistics sample every 86400 s in this driver (issue #99); "
+                                 "dt must not exceed the sampling interval")
+            if set(self.statistics) != {"spinup_days", "block_days"}:
+                raise ValueError("statistics needs exactly spinup_days and block_days")
+            if int(self.statistics["spinup_days"]) < 0 or int(self.statistics["block_days"]) < 1:
+                raise ValueError("statistics: spinup_days >= 0 and block_days >= 1")
+        ini = self.initial
+        if "surface_pressure" in ini and (ini.get("kind") != "isothermal"
+                                          or not float(ini["surface_pressure"]) > 0):
+            raise ValueError("initial surface_pressure is an option of the isothermal "
+                             "state and must be > 0")
 
     def _check_surface_layer_scheme(self) -> None:
         """The surface exchange and the vertical diffusion must agree on the
@@ -204,6 +312,16 @@ class RadiativeConfig:
             del d["sponge"]
         if d["boundary_layer"] is None:
             del d["boundary_layer"]
+        for name, default in (("hyperdiffusion_reference_degree", None),
+                              ("startup_substeps", None), ("product_quadrature", "fine"),
+                              ("batched_transforms", True), ("transform_backend", None),
+                              ("relaxation", None), ("perturbation", None),
+                              ("statistics", None)):
+            if d[name] == default:
+                del d[name]
+        if "perturbation" in d:
+            for name in ("perturbation_wind", "perturbation_lmax", "seed"):
+                del d[name]
         if not d["frictional_heating"]:
             # written only when set, so configurations that predate the
             # option keep their hash

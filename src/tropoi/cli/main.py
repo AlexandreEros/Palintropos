@@ -1298,7 +1298,8 @@ def _cmd_recompile(args: argparse.Namespace) -> int:
 _TOP_EXAMPLES = """\
 examples:
   tropoi list experiments
-  tropoi inspect held-suarez-smoke
+  tropoi inspect earth-gray-dry
+  tropoi run --equations primitive-dry --help
   tropoi run rh4
   tropoi run rh4 --set planet.rotation_period="12 h" --duration "2 d"
   tropoi run bve --backend gauss-latlon --scenario two_vortices --days 10
@@ -1332,7 +1333,9 @@ def build_parser() -> argparse.ArgumentParser:
     # tropoi run <solver>
     run_parser = commands.add_parser(
         "run", help="Run an experiment (or a solver configured by flags).",
-        usage="tropoi run EXPERIMENT [--set SECTION.KEY=VALUE ...] [options]\n"
+        usage="tropoi run --equations primitive-dry OPTION KIND key=value ... "
+              "(every input stated; 'tropoi run --equations primitive-dry --help')\n"
+              "       tropoi run EXPERIMENT [--set SECTION.KEY=VALUE ...] [options]\n"
               "       tropoi run {bve,swe,pe,airless} [flags]",
         description="Run an experiment: 'tropoi run EXPERIMENT' with a name from "
                     "'tropoi list experiments' or a document path "
@@ -1577,6 +1580,10 @@ def main(argv: Optional[Sequence[str]] = None) -> int:
     import warnings
     warnings.simplefilter("default", DeprecationWarning)
     argv = list(sys.argv[1:] if argv is None else argv)
+    if argv and argv[0] == "run":
+        from tropoi.cli import compose
+        if compose.is_composed(argv[1:]):
+            return compose.run_command(argv[1:])
     if len(argv) >= 2 and argv[0] == "run" and argv[1] not in _SOLVERS \
             and not argv[1].startswith("-"):
         from tropoi.cli import experiment as experiment_cli
