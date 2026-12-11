@@ -45,7 +45,9 @@ None of the advertised benchmarks currently meets the policy:
     PE program, instead of adding a process to one framework (§6).
   - The owner's test (11 Dec 2026): different governing equations may use
     different solvers, state representations, time-step algorithms and
-    modules. What §6 requires is that the user selects the equations and
+    modules. That permission concerns numerical algorithms. It does not
+    make the existing runners, configuration systems or the boundaries
+    between them worth keeping. What §6 requires is that the user selects the equations and
     composes the supported physics, initial conditions and numerical
     methods through the ordinary public framework, and that no experiment
     identity selects an independent orchestration path. A path is assessed
@@ -71,7 +73,7 @@ out for the benchmark.
 | **Williamson 5 vs MRI-JMA** ([report](williamson5_mri_2026-07-30.md)) | `aeolus run swe --scenario williamson5 --backend gauss-latlon --nlat 64 --nlon 128 --l-max 42 --days 15 ...` (T42; T63 likewise), recorded verbatim in the manifests, and driven by the pinned Colab notebooks. The `aeolus` command is retired. | `tropoi run williamson5`, or `tropoi run swe` with flags | A historical invocation, not fully expanded: `u0`, `h0`, the mountain geometry and the planet are implied by `--scenario williamson5`. The report says the equivalent command today is `tropoi run swe` with identical flags; that has not been checked by running it. The §8 procedure has not been carried out. |
 | **Two-vortex orientation and rotation runs** ([VALIDATION](../VALIDATION.md#orientation-and-rotation-equivalence-tests)) | Manifest `argv` is `rotation-runs --out ...`, a private script. | The `--scenario` choices fix each vortex pair's position, amplitude and width in code (`spatial/initialization/bve.py`). `polar_vortices` and `equatorial_vortices` (±90°E) exist; the 0°E equatorial placement does not, and no flag sets a position. | Fails §3 (private launcher). Vortex position, amplitude and width are not public inputs (§2, §6), so the three-way comparison cannot be composed. |
 | **Held–Suarez T42L20, run 002, tiers A/B/C** ([STATUS](../held_suarez/STATUS.md), README model table) | The benchmark-specific driver `python -m tropoi.run.held_suarez`, on a notebook-launched GPU runtime | `tropoi run held-suarez` resolves to the protocol settings of the failed run 001 (900 s, lagged damping), not run 002 (720 s, centred). The model `held_suarez` is its own program (`run/held_suarez/`). | Fails §1 and §6: reproduction requires a benchmark-specific implementation (the policy names `tropoi run hs-T42L20-prod-002` as its example). Run 002's verdicts are historical evidence about that driver, not validation of the general PE simulator. |
-| **Radiative–dynamical: gray Earth, Jupiter (Schneider–Liu), Mars and THAI development runs** ([radiation status](../radiation/README.md), `docs/radiation/evidence/`) | `python -m tropoi.run.radiative run --preset NAME [--days N] --run-dir DIR`; `config.json` recorded, no argument list | `tropoi run NAME` (named experiments) | Fails §3 (named presets, private launcher) and §6 (selecting radiation runs the separate `radiative` program). `tests/test_experiments.py` shows that the definitions state the recorded configurations. That is configuration equivalence, not reproducibility (§1). |
+| **Radiative–dynamical: gray Earth, Jupiter (Schneider–Liu), Mars and THAI development runs** ([radiation status](../radiation/README.md), `docs/radiation/evidence/`) | `python -m tropoi.run.radiative run --preset NAME [--days N] --run-dir DIR`; `config.json` recorded, no argument list | `tropoi run NAME` (named experiments) | Fails §3 (named presets, private launcher) and §6 (selecting radiation runs the separate `radiative` program). `tests/test_experiments.py` shows that the definitions, with each run's duration and frictional heating given as overrides, state the 38 recorded configurations. The 16 runs recorded with the older `instantaneous` insolation are compared through a documented correspondence, and their hour angle has since gained the equation of time, a model change. That is configuration equivalence, not reproducibility (§1). |
 | **Airless Mercury (Planet One), VPW99 models TWO/TOP/BOT** ([PLANET-ONE-STATUS](PLANET-ONE-STATUS.md)) | `python -m tropoi.run.airless run --preset mercury-vpw99 ...` or `--config FILE`; the L3 metric comes from `tools/planet_one/` | `tropoi run mercury-vpw99`, `tropoi run airless --config FILE` | Fails §3 (presets, configuration documents, named material strata). Selecting a substrate without an atmosphere runs the separate `airless` program. Its §6 standing under the owner's test has not been traced yet. The built-in definition's grid (`max_stretch` 1.1) is not the production grid (stretch 1.0488, [L3 evidence](planet-one-evidence/l3-vpw99.json)). |
 | **Mars MOLA terrain records** ([validation records](README.md)) | `examples/mola_mars.py`, a private Python launcher | `tropoi terrain prepare` takes a height expression or a Python height function (a file it executes). Nothing prepares MOLA from the CLI. | Advertised as terrain and visualization evidence, not as climate validation. Execution fails §3: a private launcher, and an executable height file. The terrain dataset itself is a permitted §4 category, once it is identified by checksum, format and source. |
 
@@ -87,9 +89,15 @@ v0.4.0 milestone, "Unified experiment interface" (issues #111, #112, #116,
   before execution, and the expansion is what gets archived (§5, §7).
 - **Public flags for every independent input.** Defaults are expanded into
   the recorded invocation, and disabled processes are named as disabled (§2).
-- **One simulation framework.** Held–Suarez forcing, radiation, convection,
-  surface physics and substrate conduction become processes that are
-  selected and parameterized inside it. The per-model runners are retired as
+- **One simulation framework.** Distinct governing equations may keep
+  distinct solvers, state representations and time-step algorithms, but not
+  independent execution systems. Held–Suarez forcing, radiation,
+  convection, surface physics and substrate conduction become processes
+  that are selected and parameterized inside the ordinary framework.
+  Substrate conduction is a reusable physical component, meant for
+  atmospheric simulations such as THAI Ben 2; the Mercury runs validate
+  that component, and the airless program does not own it. The independent
+  model-specific runners and their configuration systems are retired as
   their replacements are verified, not kept beside them (§6, §8).
 - **Benchmark acceptance under §8.** For each benchmark: run its explicit
   invocation with every definition and preset absent, apply its scientific
