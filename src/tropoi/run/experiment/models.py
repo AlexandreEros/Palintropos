@@ -204,14 +204,48 @@ def _gas(r: Reader) -> dict:
     return out
 
 
-def _orbital_illumination(r: Reader) -> dict:
+#: Relative agreement required between two statements of one rotation (the
+#: planet's sidereal rate, and a spin stated as a ratio to the orbit or as a
+#: mean solar day). Converting between them costs a few ulp (1.9e-16 for
+#: dev-mars-gray-flat); 1e-9 of a Martian sol is 0.09 ms. Anything larger is
+#: a second, different rotation.
+_ROTATION_AGREEMENT = 1e-9
+
+
+def _one_rotation(spec: dict, omega: float, key: str) -> None:
+    """Refuse a spin stated for the illumination (``key``) that is not the
+    planet's sidereal rotation ``omega``: the dynamics and the sky would
+    turn at different rates."""
+    from tropoi.physics.insolation import illumination_from_spec
+    try:
+        rate = illumination_from_spec(spec).rotation.angular_speed
+    except ValueError as exc:
+        raise DocumentError(f"{key}: {exc}") from None
+    if abs(rate - omega) <= _ROTATION_AGREEMENT * max(abs(rate), abs(omega)):
+        return
+    period = lambda w: "no rotation" if w == 0.0 else f"{2.0 * math.pi / w!r} s"
+    raise DocumentError(
+        f"{key} gives the illumination a sidereal rotation of {period(rate)}, but the planet "
+        f"rotates with {period(omega)} (planet.rotation_period / angular_velocity_rad_s): a "
+        f"planet has one rotation. State the rotation once (restating "
+        f"planet.rotation_period replaces {key}), or make the two agree.")
+
+
+def _orbital_illumination(r: Reader, omega: Optional[float]) -> dict:
     """The ``orbital`` insolation spec (:func:`tropoi.physics.insolation.
     insolation_from_spec`) from ``[orbit]``, ``[star]`` and the planet's spin.
 
     Independent inputs are preferred: the stellar constant at the
     semimajor axis follows from ``star.luminosity_w``, and the period from
     ``star.gm_m3_s2``; either may instead be stated
-    (``orbit.stellar_constant_w_m2``, ``orbit.period``)."""
+    (``orbit.stellar_constant_w_m2``, ``orbit.period``).
+
+    The spin is the planet's sidereal rotation ``omega`` (from
+    ``planet.rotation_period`` or ``planet.angular_velocity_rad_s``; zero is
+    a planet that does not rotate). It may instead be stated as
+    ``planet.spins_per_orbit`` (an exact resonance) or
+    ``planet.mean_solar_day``; when the document states both, they must be
+    the same rotation."""
     from tropoi.physics.constants import AU_M
     spec: dict = {"kind": "orbital"}
     a_m = None
@@ -258,10 +292,16 @@ def _orbital_illumination(r: Reader) -> dict:
         spin["spins_per_orbit"] = r.get(key)
     elif key == "planet.mean_solar_day":
         spin["mean_solar_day"] = r.get(key, convert=duration_seconds)
+    elif omega == 0.0:
+        spin["spins_per_orbit"] = 0      # no rotation, in finite (strict JSON) form
+    elif omega is not None:
+        spin["sidereal_period"] = 2.0 * math.pi / omega
     r.put(spin, "planet.subsolar_longitude_at_epoch_deg", "subsolar_longitude_at_epoch_deg",
           _number)
     if spin:
         spec["spin"] = spin
+    if key is not None and omega is not None:
+        _one_rotation(spec, omega, key)
     return spec
 
 
@@ -598,7 +638,7 @@ def _radiative(document: Document, r: Reader) -> Resolved:
         if r.has("physics.insolation"):
             raise DocumentError("physics.insolation: the [orbit] section already states the "
                                 "illumination; give one or the other")
-        kw["insolation"] = _orbital_illumination(r)
+        kw["insolation"] = _orbital_illumination(r, omega)
     elif r.has("physics.insolation"):
         kw["insolation"] = _process(r, "physics.insolation")
     r.put(kw, "physics.internal_heat_flux_w_m2", "internal_heat_flux", _number)
@@ -672,7 +712,7 @@ def _airless(document: Document, r: Reader) -> Resolved:
     from tropoi.run.airless.config import AirlessConfig
     kw: dict = {"experiment_id": _identity(document, r)}
     r.put(kw, "planet.radius_m", "radius_m", _number)
-    kw["illumination"] = _orbital_illumination(r)
+    kw["illumination"] = _orbital_illumination(r, _angular_velocity(r))
     kw["strata"] = tuple(_stratum(s) for s in r.get("surface.strata", []))
     r.put(kw, "surface.albedo", "albedo", _number)
     r.put(kw, "surface.emissivity", "emissivity", _number)

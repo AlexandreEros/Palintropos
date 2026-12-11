@@ -478,8 +478,8 @@
     },
     {
       "kind": "imports",
-      "module_edges": 3,
-      "runtime_module_edges": 3,
+      "module_edges": 4,
+      "runtime_module_edges": 4,
       "source": "tropoi.run.experiment",
       "target": "tropoi.physics"
     },

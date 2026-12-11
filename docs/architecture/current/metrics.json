@@ -1,16 +1,16 @@
 {
   "atlas": {
-    "call_edges": 3037,
+    "call_edges": 3041,
     "call_sites_omitted_by_cap": 52,
-    "call_sites_recorded": 3966,
-    "import_edges": 605,
+    "call_sites_recorded": 3972,
+    "import_edges": 606,
     "import_sites_omitted_by_cap": 0,
-    "import_sites_recorded": 691,
+    "import_sites_recorded": 692,
     "max_sites_per_edge": 8,
-    "nodes": 2714,
+    "nodes": 2715,
     "proposal": {
       "call_edges_by_direction": {
-        "downward": 485,
+        "downward": 486,
         "lateral": 7,
         "undeclared": 3,
         "upward": 5
@@ -25,8 +25,8 @@
           "setup"
         ]
       ],
-      "crossing_call_edges": 520,
-      "crossing_import_edges": 343,
+      "crossing_call_edges": 521,
+      "crossing_import_edges": 344,
       "exceptions_used": [
         11,
         6,
@@ -39,7 +39,7 @@
         3
       ],
       "import_edges_by_direction": {
-        "downward": 311,
+        "downward": 312,
         "lateral": 5,
         "undeclared": 7,
         "upward": 4
@@ -76,7 +76,7 @@
         "dynamics": 121,
         "integration": 135,
         "physics": 356,
-        "run": 232,
+        "run": 233,
         "setup": 292,
         "spectral": 282,
         "unassigned": 23,
@@ -179,24 +179,24 @@
         "sha256": "1dcfeb9400fd06152e45cd607c8648f54d8fa8f41c02b0fcd8ee9310a03c28a4"
       }
     ],
-    "source_lines_embedded": 22765
+    "source_lines_embedded": 22792
   },
   "call_graph": {
     "call_sites": {
-      "builtin": 5103,
+      "builtin": 5107,
       "external": 3243,
-      "internal": 4009,
-      "unresolved": 5384
+      "internal": 4015,
+      "unresolved": 5388
     },
     "edges_by_kind": {
-      "call": 1848,
+      "call": 1851,
       "constructor": 80,
-      "instantiate": 637,
+      "instantiate": 638,
       "override": 6,
       "self": 462,
       "super": 4
     },
-    "nodes": 2498,
+    "nodes": 2499,
     "scoped": {
       "airless-mercury": {
         "edges": 11,
@@ -748,14 +748,14 @@
   "module_graph": {
     "all_imports": {
       "condensation": {
-        "edges": 588,
+        "edges": 589,
         "longest_path_edges": 15,
         "nodes": 183,
         "sinks": 46,
         "sources": 8
       },
-      "density": 0.017394,
-      "edges": 605,
+      "density": 0.017423,
+      "edges": 606,
       "in_degree": {
         "histogram": {
           "0": 8,
@@ -767,15 +767,15 @@
           "17": 1,
           "2": 42,
           "3": 25,
-          "4": 22,
-          "5": 8,
+          "4": 21,
+          "5": 9,
           "6": 9,
           "7": 6,
           "8": 7,
           "9": 1
         },
         "max": 17,
-        "mean": 3.235294,
+        "mean": 3.240642,
         "median": 2.0,
         "min": 0,
         "quartiles": [
@@ -818,7 +818,7 @@
           "13": 2,
           "19": 1,
           "2": 29,
-          "20": 1,
+          "21": 1,
           "26": 1,
           "3": 15,
           "4": 12,
@@ -829,7 +829,7 @@
           "9": 4
         },
         "max": 26,
-        "mean": 3.235294,
+        "mean": 3.240642,
         "median": 2.0,
         "min": 0,
         "quartiles": [
@@ -848,7 +848,7 @@
           ]
         ]
       },
-      "reciprocity": 0.003306,
+      "reciprocity": 0.0033,
       "self_loops": 0,
       "sinks": 46,
       "sources": 8,
@@ -907,7 +907,7 @@
             "node": "tropoi.cli.main"
           },
           {
-            "degree": 20,
+            "degree": 21,
             "node": "tropoi.run.experiment.models"
           },
           {
@@ -953,7 +953,7 @@
       }
     },
     "edge_scopes": {
-      "function": 236,
+      "function": 237,
       "function+module": 9,
       "function+type_checking": 1,
       "module": 353,
@@ -1384,7 +1384,7 @@
     "package": "tropoi",
     "src": "src",
     "working_tree": {
-      "base_commit": "cd970d986f10c6f456249e45eac94ead718c0b79",
+      "base_commit": "ac37a9d7700b20e3a24de2cb2ca0b9623c6f6f5f",
       "generator": {
         "changes": [],
         "files": {
@@ -1541,8 +1541,8 @@
           "src/tropoi/run/execution.py": "70842cc0413d16401deeec21fccc6c48e9552bb85ffe048676af98d02cbb8519",
           "src/tropoi/run/experiment/__init__.py": "35e2f6a8e8d84c149660cc0aa40f8c1f0eaf6136faa2af8a6b097c35cff46d88",
           "src/tropoi/run/experiment/catalog.py": "6ea45c21250e74d099ffc5b556abadee312ba36798214de4e73aceb9b5eba3b5",
-          "src/tropoi/run/experiment/document.py": "7c1206156f0fb176d2ec5d92cf097d63b7e3b3765653862f1fce7997822708d2",
-          "src/tropoi/run/experiment/models.py": "9bd93267f0c7490542b7372943139efb15c28c9203938685fd7ebcc0873a0969",
+          "src/tropoi/run/experiment/document.py": "a403fb6b78339d71019738d2ebf8ed29d5971b6d7cfbabe5e7c6232f78c680ff",
+          "src/tropoi/run/experiment/models.py": "897f9a3395b9048d4782c084fd63b847ed0ec30272481b1fa0fa6daa210c966b",
           "src/tropoi/run/experiment/record.py": "8b152bd5f811e81549c3f87d11ebc7d1420d072d802b3987a7285361eeb74838",
           "src/tropoi/run/held_suarez/__init__.py": "90e964df6996aa5976524c7d34a8692bc7126b848bb2272188651570218cf211",
           "src/tropoi/run/held_suarez/__main__.py": "0de0dfde61e9ed18c0d9da9197d29e9bac7abda227f8f19aa304272c08156226",
@@ -1642,7 +1642,7 @@
           "src/tropoi/temporal/tendencies/primitive_equations.py": "d9be647815c62660fa92d6d90047503ed447f9c563860a51d34636e9fb18f249",
           "src/tropoi/temporal/tendencies/shallow_water.py": "7ae521f2378824e89f88bc467fc99321d1ef4224b037c865137e076a601da3c8"
         },
-        "sha256": "9092dea09184cae9632460356c14ba7750075fc4f3566dba444959fcf48682c5",
+        "sha256": "9e2e1ded7c7d86de6ccffe20acf0463d551ee6673adc74302bcec1b03ea22edf",
         "status": "clean"
       }
     }

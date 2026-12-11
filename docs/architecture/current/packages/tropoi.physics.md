@@ -117,6 +117,7 @@ flowchart LR
     p_tropoi_orun_oairless -->|1| n_tropoi_ophysics_osubstrate
     p_tropoi_orun_oexperiment -.->|1| n_tropoi_ophysics_ocomposition
     p_tropoi_orun_oexperiment -.->|1| n_tropoi_ophysics_oconstants
+    p_tropoi_orun_oexperiment -.->|1| n_tropoi_ophysics_oinsolation
     p_tropoi_orun_oexperiment -.->|1| n_tropoi_ophysics_othermodynamics
     p_tropoi_orun_oradiative -->|1| n_tropoi_ophysics_ocolumn__model
     p_tropoi_orun_oradiative -.->|1| n_tropoi_ophysics_ocomposition

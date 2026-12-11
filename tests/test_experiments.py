@@ -390,3 +390,74 @@ def test_duration_keeps_the_stated_unit():
 
 def test_builtin_definitions_ship_with_the_package():
     assert (builtin_directory() / "held-suarez.toml").is_file()
+
+
+# -- one rotation: the planet's sidereal rotation reaches the illumination ----------------
+
+def _rotation(resolved):
+    from tropoi.physics.insolation import insolation_from_spec
+    spec = resolved.config.illumination if resolved.model == "airless" \
+        else resolved.config.insolation
+    return insolation_from_spec(spec).illumination
+
+
+def _rotating_mercury(*overrides):
+    """mercury-vpw99 with its 3:2 resonance restated as the sidereal rotation."""
+    return resolve("mercury-vpw99", ['planet.rotation_period="58.6462 d"', *overrides])[1]
+
+
+def test_the_planet_rotation_reaches_the_airless_illumination():
+    ill = _rotation(_rotating_mercury())
+    assert ill.rotation.angular_speed == 2.0 * math.pi / (58.6462 * 86400.0)
+    # the mean solar day follows from the sidereal and orbital frequencies
+    expected = 1.0 / (1.0 / (58.6462 * 86400.0) - 1.0 / ill.period_s)
+    assert ill.mean_solar_day == pytest.approx(expected, rel=1e-12)
+
+
+def test_an_explicit_zero_rotation_is_a_planet_that_does_not_rotate():
+    _, resolved = resolve("mercury-vpw99", ["planet.rotation_period=inf"])
+    assert _rotation(resolved).rotation.angular_speed == 0.0
+    json.dumps(resolved.config_dict(), allow_nan=False)     # records stay strict JSON
+
+
+def test_a_retrograde_rotation_keeps_its_axis():
+    """Venus: the sidereal rate with the axis flipped (obliquity above 90
+    deg) gives the 116.75 d solar day; the same rate with the axis dropped
+    would give about 3000 d."""
+    _, resolved = resolve("mercury-vpw99", [
+        'planet.rotation_period="243.0226 d"', "orbit.obliquity_deg=177.36",
+        "orbit.semimajor_axis_au=0.72333566", "orbit.eccentricity=0.00677672"])
+    ill = _rotation(resolved)
+    assert ill.rotation.is_retrograde
+    n, w = 2.0 * math.pi / ill.period_s, 2.0 * math.pi / (243.0226 * 86400.0)
+    assert ill.mean_solar_day == pytest.approx(2.0 * math.pi / (w + n), rel=1e-12)
+    assert 116.0 < ill.mean_solar_day / 86400.0 < 117.5
+
+
+def test_a_body_locked_to_its_planet_is_not_locked_to_its_star():
+    """The Moon, to first order: a heliocentric orbit and the sidereal
+    rotation that keeps it facing Earth. The Sun crosses every longitude in
+    a synodic month; nothing stays permanently dark."""
+    sidereal, year = 27.321661 * 86400.0, 365.256363 * 86400.0
+    _, resolved = resolve("mercury-vpw99", [
+        f'planet.rotation_period="{sidereal!r} s"', "orbit.semimajor_axis_au=1.0",
+        f'orbit.period="{year!r} s"', "orbit.eccentricity=0.0"])
+    ill = _rotation(resolved)
+    synodic = 1.0 / (1.0 / sidereal - 1.0 / year)
+    assert ill.mean_solar_day == pytest.approx(synodic, rel=1e-12)
+    longitudes = sorted(ill.subsolar_point(k * synodic / 12)[1] % (2.0 * math.pi)
+                        for k in range(12))
+    gaps = [b - a for a, b in zip(longitudes, longitudes[1:])]
+    gaps.append(2.0 * math.pi - longitudes[-1] + longitudes[0])
+    assert max(gaps) < math.radians(31.0)      # twelve even steps round the globe
+
+
+def test_one_rotation_drives_the_atmosphere_and_the_sky():
+    _, resolved = resolve("dev-mars-gray-flat", ['planet.rotation_period="24 h"'])
+    assert resolved.config.omega == 2.0 * math.pi / 86400.0
+    assert _rotation(resolved).rotation.angular_speed == resolved.config.omega
+
+
+def test_two_different_rotations_are_refused():
+    with pytest.raises(DocumentError, match="one rotation"):
+        resolve("dev-mars-gray-flat", ['planet.mean_solar_day="24 h"'])
