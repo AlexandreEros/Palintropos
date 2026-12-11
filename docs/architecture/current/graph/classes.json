@@ -5055,6 +5055,16 @@
     {
       "decorators": [],
       "external_bases": [
+        "ValueError"
+      ],
+      "id": "tropoi.run.held_suarez.report.ReportError",
+      "members": [],
+      "module": "tropoi.run.held_suarez.report",
+      "qualname": "ReportError"
+    },
+    {
+      "decorators": [],
+      "external_bases": [
         "RuntimeError"
       ],
       "id": "tropoi.run.invocation.InvocationError",

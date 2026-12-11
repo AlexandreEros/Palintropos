@@ -209,17 +209,17 @@ Module-level import edges involved: 2.
 
 ## Class graph
 
-* Classes: 267
-* Classes in at least one `inherits` edge (drawn in `class-inheritance.mmd`): 25; with neither an analysed base nor an analysed subclass: 242
+* Classes: 268
+* Classes in at least one `inherits` edge (drawn in `class-inheritance.mmd`): 25; with neither an analysed base nor an analysed subclass: 243
 * `inherits` edges between analysed classes: 16
 * `nests` edges (class defined in a class body): 0
-* Bases outside the analysed package: `ArithmeticError` x1, `RuntimeError` x11, `UserWarning` x1, `ValueError` x25, `abc.ABC` x2, `collections.abc.Mapping` x1, `ctypes.Structure` x3, `enum.Enum` x2, `http.server.BaseHTTPRequestHandler` x1, `http.server.ThreadingHTTPServer` x1, `str` x2, `typing.NamedTuple` x2, `typing.Protocol` x3
+* Bases outside the analysed package: `ArithmeticError` x1, `RuntimeError` x11, `UserWarning` x1, `ValueError` x26, `abc.ABC` x2, `collections.abc.Mapping` x1, `ctypes.Structure` x3, `enum.Enum` x2, `http.server.BaseHTTPRequestHandler` x1, `http.server.ThreadingHTTPServer` x1, `str` x2, `typing.NamedTuple` x2, `typing.Protocol` x3
 
 ## Call graph
 
-* Nodes (functions, methods, classes): 2528
-* Edges by kind: `call` 1877, `constructor` 80, `instantiate` 653, `override` 6, `self` 464, `super` 4
-* Call sites by resolution outcome: builtin 5190, external 3269, internal 4084, unresolved 5463
+* Nodes (functions, methods, classes): 2531
+* Edges by kind: `call` 1880, `constructor` 80, `instantiate` 654, `override` 6, `self` 464, `super` 4
+* Call sites by resolution outcome: builtin 5193, external 3270, internal 4092, unresolved 5491
 
 | Scoped graph | Roots | Depth | Nodes | Edges | Truncated nodes | Reachable (unbounded) |
 |---|---|---|---|---|---|---|

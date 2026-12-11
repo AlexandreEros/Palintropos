@@ -228,6 +228,11 @@
     {
       "kind": "call",
       "source": "tropoi.cli.compose.run_command",
+      "target": "tropoi.run.invocation.check_invocation"
+    },
+    {
+      "kind": "call",
+      "source": "tropoi.cli.compose.run_command",
       "target": "tropoi.run.invocation.command_line"
     },
     {
@@ -11111,6 +11116,11 @@
       "target": "tropoi.run.held_suarez.report.tier_c"
     },
     {
+      "kind": "instantiate",
+      "source": "tropoi.run.held_suarez.report.composed_config",
+      "target": "tropoi.run.held_suarez.report.ReportError"
+    },
+    {
       "kind": "call",
       "source": "tropoi.run.held_suarez.report.config_mismatches",
       "target": "tropoi.run.held_suarez.report._effective_truncation"
@@ -11119,6 +11129,11 @@
       "kind": "call",
       "source": "tropoi.run.held_suarez.report.config_mismatches",
       "target": "tropoi.run.held_suarez.report._hyperdiffusion_degree"
+    },
+    {
+      "kind": "call",
+      "source": "tropoi.run.held_suarez.report.load_run",
+      "target": "tropoi.run.held_suarez.report.composed_config"
     },
     {
       "kind": "call",
@@ -11236,14 +11251,19 @@
       "target": "tropoi.run.held_suarez.report.render_markdown"
     },
     {
+      "kind": "instantiate",
+      "source": "tropoi.run.invocation.check_invocation",
+      "target": "tropoi.run.invocation.InvocationError"
+    },
+    {
+      "kind": "call",
+      "source": "tropoi.run.invocation.check_invocation",
+      "target": "tropoi.run.invocation.command_line"
+    },
+    {
       "kind": "call",
       "source": "tropoi.run.invocation.record_invocation",
       "target": "tropoi.representation.archive.writer.atomic_write_text"
-    },
-    {
-      "kind": "instantiate",
-      "source": "tropoi.run.invocation.record_invocation",
-      "target": "tropoi.run.invocation.InvocationError"
     },
     {
       "kind": "call",
@@ -27450,6 +27470,13 @@
       "type": "function"
     },
     {
+      "id": "tropoi.run.held_suarez.report.ReportError",
+      "kind": "class",
+      "module": "tropoi.run.held_suarez.report",
+      "qualname": "ReportError",
+      "type": "class"
+    },
+    {
       "id": "tropoi.run.held_suarez.report._clean",
       "kind": "function",
       "module": "tropoi.run.held_suarez.report",
@@ -27562,6 +27589,13 @@
       "type": "function"
     },
     {
+      "id": "tropoi.run.held_suarez.report.composed_config",
+      "kind": "function",
+      "module": "tropoi.run.held_suarez.report",
+      "qualname": "composed_config",
+      "type": "function"
+    },
+    {
       "id": "tropoi.run.held_suarez.report.config_mismatches",
       "kind": "function",
       "module": "tropoi.run.held_suarez.report",
@@ -27637,6 +27671,13 @@
       "module": "tropoi.run.invocation",
       "qualname": "InvocationError",
       "type": "class"
+    },
+    {
+      "id": "tropoi.run.invocation.check_invocation",
+      "kind": "function",
+      "module": "tropoi.run.invocation",
+      "qualname": "check_invocation",
+      "type": "function"
     },
     {
       "id": "tropoi.run.invocation.command_line",

@@ -11,7 +11,7 @@ Index: [all packages](../index.md) · parent [`tropoi`](tropoi.md) · [`tropoi.r
 | `tropoi.run` | empty | – | – |
 | `tropoi.run.checkpoint` | code | `CheckpointError` | `array_sha256`, `atomic_copy`, `atomic_write_bytes`, `backup_files`, `checkpoint_name`, `list_checkpoints`, `prune_checkpoints`, `read_checkpoint`, `write_checkpoint` |
 | `tropoi.run.execution` | code | `ExecutionError` | `execution_identity`, `require_cuda`, `resolve_backend` |
-| `tropoi.run.invocation` | code | `InvocationError` | `command_line`, `record_invocation` |
+| `tropoi.run.invocation` | code | `InvocationError` | `check_invocation`, `command_line`, `record_invocation` |
 | `tropoi.run.lifecycle` | code | – | `execute_with_provenance`, `resolve_writable_base_dir` |
 | `tropoi.run.provenance` | code | `RunError` | `code_identity`, `environment_identity`, `now`, `source_identity`, `stored_transform_identity`, `transform_identity` |
 | `tropoi.run.zonal_statistics` | code | `OnlineStatistics` | `daily_sample` |

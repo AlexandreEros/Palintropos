@@ -1,16 +1,16 @@
 {
   "atlas": {
-    "call_edges": 3084,
+    "call_edges": 3088,
     "call_sites_omitted_by_cap": 58,
-    "call_sites_recorded": 4035,
+    "call_sites_recorded": 4043,
     "import_edges": 617,
     "import_sites_omitted_by_cap": 0,
     "import_sites_recorded": 706,
     "max_sites_per_edge": 8,
-    "nodes": 2747,
+    "nodes": 2750,
     "proposal": {
       "call_edges_by_direction": {
-        "downward": 467,
+        "downward": 468,
         "lateral": 7,
         "undeclared": 3,
         "upward": 5
@@ -25,7 +25,7 @@
           "setup"
         ]
       ],
-      "crossing_call_edges": 502,
+      "crossing_call_edges": 503,
       "crossing_import_edges": 345,
       "exceptions_used": [
         11,
@@ -70,13 +70,13 @@
         ]
       ],
       "members": {
-        "analysis": 791,
+        "analysis": 793,
         "archive": 216,
         "cli": 101,
         "dynamics": 121,
         "integration": 135,
         "physics": 356,
-        "run": 265,
+        "run": 266,
         "setup": 296,
         "spectral": 282,
         "unassigned": 23,
@@ -181,24 +181,24 @@
         "sha256": "1dcfeb9400fd06152e45cd607c8648f54d8fa8f41c02b0fcd8ee9310a03c28a4"
       }
     ],
-    "source_lines_embedded": 23113
+    "source_lines_embedded": 23165
   },
   "call_graph": {
     "call_sites": {
-      "builtin": 5190,
-      "external": 3269,
-      "internal": 4084,
-      "unresolved": 5463
+      "builtin": 5193,
+      "external": 3270,
+      "internal": 4092,
+      "unresolved": 5491
     },
     "edges_by_kind": {
-      "call": 1877,
+      "call": 1880,
       "constructor": 80,
-      "instantiate": 653,
+      "instantiate": 654,
       "override": 6,
       "self": 464,
       "super": 4
     },
-    "nodes": 2528,
+    "nodes": 2531,
     "scoped": {
       "airless-mercury": {
         "edges": 11,
@@ -427,13 +427,13 @@
     }
   },
   "class_graph": {
-    "classes": 267,
+    "classes": 268,
     "classes_in_inherits_edges": 25,
     "external_bases": {
       "ArithmeticError": 1,
       "RuntimeError": 11,
       "UserWarning": 1,
-      "ValueError": 25,
+      "ValueError": 26,
       "abc.ABC": 2,
       "collections.abc.Mapping": 1,
       "ctypes.Structure": 3,
@@ -1390,7 +1390,7 @@
     "package": "tropoi",
     "src": "src",
     "working_tree": {
-      "base_commit": "9be64eb91ca8b70e6b77f99c7abcc8ba54953f46",
+      "base_commit": "3fd721a7567e35556ff96c4d00bf553452eb77c2",
       "generator": {
         "changes": [],
         "files": {
@@ -1426,7 +1426,7 @@
           "src/tropoi/cli/__init__.py": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
           "src/tropoi/cli/capsule.py": "36e1b58a146bfee85d3471e08b90358cd9ee026341f696ac506e2677dbedfc21",
           "src/tropoi/cli/clear_cache.py": "9f214cd2654208e4478b65ee537d4bc7c7ccbb2b3ed3f87bc897d1ead0bbbbc4",
-          "src/tropoi/cli/compose.py": "c385e1733de5b438fd66349020b6ce65de6a84d99fe1d4f589f5f8dca35417cf",
+          "src/tropoi/cli/compose.py": "2ad43cc20ea7f745dcda088448641148fb788b419d7ded2facb564d1d721c186",
           "src/tropoi/cli/experiment.py": "693f24a5b6490efb146c616a298fdc9d17bd7d134e8b500edd2027499bc34972",
           "src/tropoi/cli/generate_planet.py": "42e574c43ee331603bc9289b1422173b341139482c9261f300963f3d66444e9a",
           "src/tropoi/cli/main.py": "680fff89ca711df9a264235739574f9e3bb6e811d0c07d07ca945ca1f667fe7f",
@@ -1557,8 +1557,8 @@
           "src/tropoi/run/held_suarez/config.py": "576b8f80e976f868f9aaea0ec25cd820b068b0846bd1764b5bfb9c67f01eb4c1",
           "src/tropoi/run/held_suarez/experiment.py": "03dc6c4b829245e27bd96292c05a7d888f5d08f9494ae4d111b22651365ec4c4",
           "src/tropoi/run/held_suarez/model.py": "9d8839d19594be64fbd43ede04ac2f754c93cf1f9a354eb3f767653a033690eb",
-          "src/tropoi/run/held_suarez/report.py": "6bca1e960c782abc0456620f18b2d3c742fdc403336b098dcbfe169c45c9e2c1",
-          "src/tropoi/run/invocation.py": "be11313d1828b3a0f344b17861b50a984a0e30b782777c97a0f65b493ba464db",
+          "src/tropoi/run/held_suarez/report.py": "0960d5bfd1d5a5712c4b07f36fddb922f29ea2ed5ff4d14105d1e7c04b152a12",
+          "src/tropoi/run/invocation.py": "f1e95703eb6c96ac73acc09e8b97431e3e6f64bba7cd30969d4f5104d08b3f1a",
           "src/tropoi/run/lifecycle.py": "62a30ded72325f0b242d0027a2a50c69b0193da303626878cfb1c0296bb8f0e9",
           "src/tropoi/run/pe/__init__.py": "0e9e348b801a601540acb14c70bbf9eecefa650bfb8855b98b9899acda85ba59",
           "src/tropoi/run/pe/config.py": "c36f90d3f6041b7e76fa4e25baab9117b8520a290baa6c9b5cad05999e043cb1",
@@ -1568,8 +1568,8 @@
           "src/tropoi/run/provenance.py": "0bb4f4746abab827e7d6342ab2ee3be7d0f6bedb4d6352ee61fd2e29c175caf8",
           "src/tropoi/run/radiative/__init__.py": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
           "src/tropoi/run/radiative/__main__.py": "e4329b55dd59ee838f9ed25fcbe9b067f038e32bb826d1a4b25713815f7b9a9d",
-          "src/tropoi/run/radiative/config.py": "a5b716dc0f1ab35ae8ebb65029dcbcb00860df8542d06163720926dc68df5479",
-          "src/tropoi/run/radiative/experiment.py": "0d4e26bffc98581eb4cc929ebd248fbb4fa15fd0df245a18d6b6403b8e3fd824",
+          "src/tropoi/run/radiative/config.py": "5151f6e3508ded5ee9fd4af270ff7f671698cf41bfe165af392f84550a4447c4",
+          "src/tropoi/run/radiative/experiment.py": "a5043ff31b5c3f96818976f9a755f97b30b2af93ab706e14b5f19ae45db672b7",
           "src/tropoi/run/radiative/model.py": "c087ded6bb5d329bafe34ae860edd5460c01e875f192f75130377cdf955b2a99",
           "src/tropoi/run/swe/__init__.py": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
           "src/tropoi/run/swe/config.py": "39945549e13f82db90972269b8c1624a121040b83e5e601066fb538ab7a931a2",
@@ -1651,7 +1651,7 @@
           "src/tropoi/temporal/tendencies/primitive_equations.py": "d9be647815c62660fa92d6d90047503ed447f9c563860a51d34636e9fb18f249",
           "src/tropoi/temporal/tendencies/shallow_water.py": "7ae521f2378824e89f88bc467fc99321d1ef4224b037c865137e076a601da3c8"
         },
-        "sha256": "ddeae76535248d9fb27d5a8efd84b3c62ff26b2ee84ae1544e8672f724850b58",
+        "sha256": "3ecb929ea2a934b756af4c7d55437a280148df26438e479e62e4736b045ad3c0",
         "status": "clean"
       }
     }
