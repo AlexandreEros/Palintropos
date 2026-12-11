@@ -129,7 +129,7 @@ class RadiativeConfig:
     checkpoint_every_days: int = 10
     keep_checkpoints: int = 2
     state_every_days: int = 10
-    mean_last_days: int = 0                 # 0 = second half of the run
+    mean_last_days: Optional[int] = 0       # 0 = second half of the run; None = no means.npz
 
     def __post_init__(self):
         if not self.experiment_id or any(c in self.experiment_id for c in "/\\ "):
@@ -172,6 +172,10 @@ class RadiativeConfig:
         if not self.column_physics:
             given = [n for n in ("shortwave", "insolation", "convection", "surface",
                                  "sensible", "boundary_layer") if getattr(self, n) is not None]
+            if self.radiation_interval != 1:
+                given.append("radiation_interval")
+            if self.thermal_source != "linear":
+                given.append("thermal_source")
             if given or self.internal_heat_flux != 0.0 or len(self.longwave) != 1:
                 raise ValueError(f"without column physics (longwave kind 'none') there is "
                                  f"no {', '.join(given) or 'interior heat or longwave option'}")
@@ -181,6 +185,9 @@ class RadiativeConfig:
         ref = self.hyperdiffusion_reference_degree
         if ref is not None and not (1 <= int(ref) <= self.l_max):
             raise ValueError("hyperdiffusion_reference_degree must be in [1, l_max]")
+        if self.mean_last_days is not None and int(self.mean_last_days) < 0:
+            raise ValueError("mean_last_days must be >= 0 (0: the second half of the run), "
+                             "or None for no time mean")
         if self.startup_substeps is not None and int(self.startup_substeps) < 1:
             raise ValueError("startup_substeps must be >= 1")
         if self.relaxation is not None:
@@ -202,7 +209,7 @@ class RadiativeConfig:
                     or self.perturbation["kind"] != "vorticity_per_level":
                 raise ValueError(f"perturbation must be {{'kind': 'vorticity_per_level'}} "
                                  f"with exactly the keys {sorted(keys - {'kind'})}")
-            fields = RadiativeConfig.__dataclass_fields__
+            fields = type(self).__dataclass_fields__
             for name in ("perturbation_wind", "perturbation_lmax", "seed"):
                 if getattr(self, name) != fields[name].default:
                     raise ValueError(f"{name} belongs to the default perturbation; with "

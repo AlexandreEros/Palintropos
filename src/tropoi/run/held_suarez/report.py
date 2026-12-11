@@ -153,8 +153,68 @@ def load_run(run_dir: pathlib.Path) -> dict:
         events = [json.loads(x) for x in ev.read_text(encoding="utf-8").splitlines() if x]
     with np.load(run_dir / "statistics.npz", allow_pickle=False) as z:
         stats = {k: np.array(z[k]) for k in z.files}
-    return {"config": doc["config"], "config_sha256": doc["config_sha256"],
+    cfg = doc["config"]
+    if "forcing" not in cfg:
+        cfg = composed_config(cfg)
+    return {"config": cfg, "config_sha256": doc["config_sha256"],
             "code": doc.get("code", {}), "events": events, "stats": stats}
+
+
+class ReportError(ValueError):
+    """The run cannot be read as an experiment these criteria apply to."""
+
+
+_DAY = 86400.0
+
+
+def composed_config(c: dict) -> dict:
+    """Read a run of the general semi-implicit PE driver (``tropoi run
+    --equations primitive-dry``) into the fields the criteria use.
+
+    Only the reader changes: the criteria and thresholds are the same for
+    both schemas. Processes outside the Held-Suarez composition (column
+    physics, a sponge, frictional heating, terrain) are listed in
+    ``extra_processes``; the reference match reports each as a mismatch.
+    Relaxation and drag each carry a sigma_b; when they differ, the
+    reference's single sigma_b cannot match and ``sigma_b`` is None.
+    """
+    relax, drag, stats = c.get("relaxation"), c.get("drag"), c.get("statistics")
+    if not relax or relax.get("kind") != "hs94":
+        raise ReportError("the run has no hs94 Newtonian relaxation")
+    if stats is None:
+        raise ReportError("the run kept no zonal block statistics")
+    vertical = c.get("vertical") or {}
+    if vertical.get("kind") != "uniform":
+        raise ReportError(f"sigma levels {vertical.get('kind')!r}: the criteria use "
+                          "equidistant levels")
+    extra = []
+    if (c.get("longwave") or {}).get("kind", "none") != "none":
+        extra.append("column physics")
+    if c.get("sponge"):
+        extra.append("sponge")
+    if c.get("frictional_heating"):
+        extra.append("frictional heating")
+    if (c.get("terrain") or {}).get("kind", "flat") != "flat":
+        extra.append("terrain")
+    if drag and drag.get("kind") != "held_suarez":
+        extra.append(f"drag {drag.get('kind')}")
+    k_f = drag["k_f_per_day"] / _DAY if drag and drag.get("kind") == "held_suarez" else 0.0
+    drag_sigma_b = drag.get("sigma_b", relax["sigma_b"]) if drag else relax["sigma_b"]
+    forcing = {"sigma_b": relax["sigma_b"] if drag_sigma_b == relax["sigma_b"] else None,
+               "k_f": k_f, "k_a": 1.0 / relax["free_timescale"],
+               "k_s": 1.0 / relax["surface_timescale"],
+               **{k: relax[k] for k in ("delta_t_y", "delta_theta_z", "t_max", "t_min",
+                                        "p0", "kappa")}}
+    return {"experiment_id": c["experiment_id"], "days": c["days"],
+            "spinup_days": stats["spinup_days"], "block_days": stats["block_days"],
+            "l_max": c["l_max"], "retained_truncation": c.get("retained_truncation"),
+            "nlat": c["nlat"], "nlon": c["nlon"], "nlev": vertical["nlev"],
+            "radius": c["radius"], "omega": c["omega"], "gravity": c["gravity"],
+            "cp_dry": c["cp"], "kappa": c["gas_constant"] / c["cp"],
+            "hyperdiffusion_order": c["hyperdiffusion_order"],
+            "hyperdiffusion_efold_days": c["hyperdiffusion_efold_days"],
+            "hyperdiffusion_reference_degree": c.get("hyperdiffusion_reference_degree"),
+            "forcing": forcing, "extra_processes": extra}
 
 
 def _effective_truncation(cfg: dict) -> int:
@@ -416,6 +476,7 @@ def config_mismatches(cfg: dict, ref_cfg: dict) -> list[str]:
     chk("block days", cfg["block_days"], ref_cfg["block_days"])
     if not ref_cfg.get("float64", False):
         mm.append("reference not float64")
+    mm += [f"process not in the reference: {x}" for x in cfg.get("extra_processes", ())]
     return mm
 
 

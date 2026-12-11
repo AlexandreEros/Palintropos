@@ -181,6 +181,8 @@ _SPEC: tuple[Option, ...] = (
            kinds={"none": {},
                   "zonal-blocks": {"sample_interval": _duration, "spinup": _duration,
                                    "block": _duration}}),
+    Option("time-mean", "time-mean zonal means (means.npz) over the last interval",
+           kinds={"none": {}, "last": {"interval": _duration}}),
     Option("checkpoints", "resumable checkpoints",
            kinds={"every": {"interval": _duration, "keep": _count}}),
     Option("states", "saved full states", kinds={"every": {"interval": _duration}}),
@@ -333,6 +335,13 @@ def to_config(comp: Composition, canon: list[str]):
     _, initial = o["initial"]
     _, pert = o["perturbation"]
     skind, stats = o["statistics"]
+    tkind, tmean = o["time-mean"]
+    mean_last_days = None
+    if tkind == "last":
+        mean_last_days = _whole_days(tmean["interval"], "--time-mean interval")
+        if mean_last_days < 1:
+            raise CompositionError("--time-mean last: the interval must be at least one "
+                                   "reporting day (86400 s)")
     _, ckpt = o["checkpoints"]
     _, states = o["states"]
     duration = o["duration"]
@@ -374,7 +383,15 @@ def to_config(comp: Composition, canon: list[str]):
             longwave={"kind": "none"}, relaxation=relaxation, drag=drag_spec,
             initial={"kind": "isothermal", **initial},
             perturbation={"kind": "vorticity_per_level", **pert},
-            statistics=statistics,
+            statistics=statistics, mean_last_days=mean_last_days,
+            sponge=None, frictional_heating=False,
+            # column physics 'none': RadiativeConfig refuses any other value of
+            # these without it, so they are stated here and inert
+            shortwave=None, insolation=None, convection=None, surface=None, sensible=None,
+            boundary_layer=None, internal_heat_flux=0.0, radiation_interval=1,
+            thermal_source="linear",
+            # the default perturbation family: refused alongside `perturbation`
+            perturbation_wind=0.1, perturbation_lmax=8, seed=20261110,
             checkpoint_every_days=_whole_days(ckpt["interval"], "--checkpoints interval"),
             keep_checkpoints=ckpt["keep"],
             state_every_days=_whole_days(states["interval"], "--states interval"))
@@ -434,7 +451,8 @@ def run_command(argv: list[str]) -> int:
         print(command_line(canon))
         print(json.dumps(cfg.to_dict(), indent=1, sort_keys=True))
         return 0
-    from tropoi.run.invocation import InvocationError, record_invocation
+    from tropoi.run.invocation import (InvocationError, check_invocation,
+                                       record_invocation)
     from tropoi.run.provenance import RunError
     from tropoi.run.checkpoint import CheckpointError
     run_dir = pathlib.Path(controls.get("out", "runs")) / cfg.experiment_id
@@ -448,9 +466,10 @@ def run_command(argv: list[str]) -> int:
             return 2
     max_wall = controls.get("max-wall-hours")
     try:
-        record_invocation(run_dir, canon, comp.given, controls)
+        new = check_invocation(run_dir, canon)
         from tropoi.run.radiative.experiment import RadiativeRun
         run = RadiativeRun(cfg, run_dir, allow_dirty=bool(controls.get("allow-dirty")))
+        record_invocation(run_dir, canon, comp.given, controls, new=new)
         result = run.run(until_day, max_wall_seconds=None if max_wall is None
                          else float(max_wall) * 3600.0)
     except (InvocationError, RunError, CheckpointError) as exc:

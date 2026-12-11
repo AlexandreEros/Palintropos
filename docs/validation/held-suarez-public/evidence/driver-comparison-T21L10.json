@@ -17,5 +17,6 @@
   "before": "ca19ae5",
   "config_sha256": "e6387fee50531aba5ab345ee236610fc69ac4d14ef14a2902d00f6a629b99d31",
   "final_state_bitwise_equal": true
- }
+ },
+ "transform_backend": "separable (default; TROPOI_SH_BACKEND unset; neither configuration named one)"
 }

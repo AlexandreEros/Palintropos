@@ -113,6 +113,9 @@ class RadiativeRun:
             model.validate_state(PrimitiveEquationsState(y), context="(RK4 startup stage)")
 
         found = list_checkpoints(rd / "checkpoints")
+        if found and not cfg_file.exists():
+            raise RunError(f"{rd}: checkpoints exist but config.json is missing; refusing to "
+                           "start over an experiment that cannot be identified")
         x0, surface_t, info = (None, None, None)
         if not (cfg_file.exists() and found):
             x0, surface_t, info = initial_state(cfg)
@@ -226,7 +229,7 @@ class RadiativeRun:
             self.series.setdefault(k, []).append(v)
         if self.stats is not None:
             self.stats.add(day, s)
-        if day > self._mean_window_start():
+        if self.cfg.mean_last_days is not None and day > self._mean_window_start():
             if self._sums is None:
                 self._sums = {k: np.zeros_like(s[k]) for k in _MEAN_FIELDS}
             for k in _MEAN_FIELDS:
@@ -283,6 +286,8 @@ class RadiativeRun:
         return path
 
     def _write_means(self) -> None:
+        if self.cfg.mean_last_days is None:
+            return
         grid, sigma = self.model.grid, self.model.sigma
         doc = {"lat": np.degrees(np.asarray(grid._latitudes_np)),
                "sigma": sigma.full_levels_array(), "sigma_interfaces": sigma.interfaces_array(),

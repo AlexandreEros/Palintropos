@@ -6,7 +6,8 @@ import pathlib
 import pytest
 
 from tropoi.cli.compose import CompositionError, expand, parse, canonical_argv, to_config
-from tropoi.run.invocation import INVOCATION, INVOCATIONS, InvocationError, record_invocation
+from tropoi.run.invocation import (INVOCATION, INVOCATIONS, InvocationError,
+                                   check_invocation, record_invocation)
 
 DOCS = pathlib.Path(__file__).resolve().parents[1] / "docs" / "validation" / "held-suarez-public"
 RECON = json.loads((DOCS / "RECONSTRUCTED-INVOCATION.json").read_text(encoding="utf-8"))
@@ -105,26 +106,96 @@ def test_a_changed_drag_timescale_reaches_the_configuration():
 
 def test_the_record_is_written_once_and_refuses_another_experiment(tmp_path):
     rd = tmp_path / "run"
-    record_invocation(rd, ARGV, ARGV, {"out": str(tmp_path)})
+    assert check_invocation(rd, ARGV) is True
+    record_invocation(rd, ARGV, ARGV, {"out": str(tmp_path)}, new=True)
     doc = json.loads((rd / INVOCATION).read_text())
     assert doc["argv"] == ARGV and doc["command"].startswith("tropoi run --equations")
     assert doc["source"]["package_sha256"]
-    record_invocation(rd, ARGV, ARGV, {"until": "3600s"})
-    lines = (rd / INVOCATIONS).read_text().splitlines()
-    assert len(lines) == 2 and json.loads(lines[1])["controls"] == {"until": "3600s"}
+    assert check_invocation(rd, ARGV) is False
+    record_invocation(rd, ARGV, ARGV, {"until": "3600s"}, new=False)
+    lines = [json.loads(x) for x in (rd / INVOCATIONS).read_text().splitlines()]
+    assert len(lines) == 2 and lines[1]["controls"] == {"until": "3600s"}
+    assert lines[1]["source"]["package_sha256"] == doc["source"]["package_sha256"]
     i = ARGV.index("--drag")
     other = ARGV[:i + 2] + ["timescale=172800.0s"] + ARGV[i + 3:]
     with pytest.raises(InvocationError, match="another invocation"):
-        record_invocation(rd, other, other, {})
+        check_invocation(rd, other)
     assert json.loads((rd / INVOCATION).read_text()) == doc
 
 
 def test_a_non_empty_directory_without_a_record_is_refused(tmp_path):
     (tmp_path / "x").write_text("")
     with pytest.raises(InvocationError, match="not empty"):
-        record_invocation(tmp_path, ARGV, ARGV, {})
+        check_invocation(tmp_path, ARGV)
+
+
+def test_a_refused_run_leaves_no_record(tmp_path, monkeypatch, capsys):
+    """The driver refuses (here: a modified source tree) before the record."""
+    from tropoi.cli import compose
+    import tropoi.run.provenance as prov
+    pytest.importorskip("cupy", reason="the driver imports CuPy")
+    monkeypatch.setattr(prov, "code_identity", lambda: {"git_commit": "x", "git_dirty": True})
+    import tropoi.run.radiative.experiment as ex
+    monkeypatch.setattr(ex, "code_identity", lambda: {"git_commit": "x", "git_dirty": True})
+    assert compose.run_command(ARGV + ["--out", str(tmp_path), "--name", "r"]) == 2
+    assert "modified source tree" in capsys.readouterr().err
+    assert not (tmp_path / "r" / INVOCATION).exists()
 
 
 def test_the_command_line_parses_back_to_the_argument_list():
     import shlex
     assert shlex.split(RECON["command"])[2:] == ARGV
+
+
+def test_every_configuration_field_comes_from_the_invocation(monkeypatch):
+    """No driver input is left to a dataclass default: to_config passes every
+    field, and a field added later fails here until the grammar states it."""
+    import dataclasses
+    import tropoi.run.radiative.config as rc
+    passed = {}
+    real = rc.RadiativeConfig
+
+    def capture(**kw):
+        passed.update(kw)
+        return real(**kw)
+    monkeypatch.setattr(rc, "RadiativeConfig", capture)
+    comp, canon = expand(ARGV)
+    to_config(comp, canon)
+    assert set(passed) == {f.name for f in dataclasses.fields(real)}
+
+
+@pytest.mark.parametrize("field,value", [("radiation_interval", 2), ("thermal_source", "x"),
+                                         ("internal_heat_flux", 1.0), ("convection", {})])
+def test_column_only_fields_are_refused_without_column_physics(field, value):
+    import dataclasses
+    comp, canon = expand(ARGV)
+    cfg = to_config(comp, canon)
+    with pytest.raises(ValueError, match="without column physics"):
+        dataclasses.replace(cfg, **{field: value})
+
+
+def test_time_mean_is_stated():
+    i = ARGV.index("--time-mean")
+    assert ARGV[i + 1] == "none"
+    assert to_config(*expand(ARGV)).mean_last_days is None
+    last = ARGV[:i + 1] + ["last", "interval=8640000s"] + ARGV[i + 2:]
+    assert to_config(*expand(last)).mean_last_days == 100
+
+
+def test_the_stated_transform_evaluator_wins_over_the_environment(monkeypatch):
+    """The invocation names the evaluator; TROPOI_SH_BACKEND cannot change it."""
+    pytest.importorskip("cupy", reason="the PE model builds on the GPU")
+    from tropoi.run.radiative.model import build_model
+    i = ARGV.index("--grid")
+    small = ARGV[:i + 2] + ["nlat=16", "nlon=32", "l_max=11", "retained_truncation=10",
+                            "product_quadrature=fine", "transform=dense", "batched=true"] \
+        + ARGV[i + 9:]
+    j = small.index("--hyperdiffusion")
+    small[j + 4] = "reference_degree=10"
+    k = small.index("--vertical")
+    small[k + 2] = "nlev=3"
+    cfg = to_config(*expand(small))
+    monkeypatch.setenv("TROPOI_SH_BACKEND", "separable")
+    model = build_model(cfg)
+    from tropoi.run.provenance import transform_identity
+    assert transform_identity(model)["transform_backend"] == "dense"

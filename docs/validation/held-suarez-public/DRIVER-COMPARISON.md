@@ -7,7 +7,9 @@ where both drivers still exist, before the Held–Suarez orchestration was
 removed.
 
 **Configuration.** T21L10 (`l_max` 22, retained 21, 32 × 64), 720 s,
-centred damping, two days (240 steps), on the MX110 GPU. The physics,
+centred damping, two days (240 steps), on the MX110 GPU. Neither configuration
+named a transform evaluator and `TROPOI_SH_BACKEND` was unset, so both
+drivers used the default, `separable`. The physics,
 perturbation and hyperdiffusion rule are run 002's. The general driver was
 given the same composition as independent processes:
 
