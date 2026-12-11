@@ -3182,14 +3182,6 @@
         "function"
       ],
       "source": "tropoi.run.experiment.models",
-      "target": "tropoi.run.checkpoint"
-    },
-    {
-      "kind": "imports",
-      "scopes": [
-        "function"
-      ],
-      "source": "tropoi.run.experiment.models",
       "target": "tropoi.run.execution"
     },
     {
@@ -3207,22 +3199,6 @@
       ],
       "source": "tropoi.run.experiment.models",
       "target": "tropoi.run.experiment.record"
-    },
-    {
-      "kind": "imports",
-      "scopes": [
-        "function"
-      ],
-      "source": "tropoi.run.experiment.models",
-      "target": "tropoi.run.held_suarez.config"
-    },
-    {
-      "kind": "imports",
-      "scopes": [
-        "function"
-      ],
-      "source": "tropoi.run.experiment.models",
-      "target": "tropoi.run.held_suarez.experiment"
     },
     {
       "kind": "imports",
@@ -3285,14 +3261,6 @@
       "scopes": [
         "function"
       ],
-      "source": "tropoi.run.experiment.models",
-      "target": "tropoi.temporal.tendencies.held_suarez"
-    },
-    {
-      "kind": "imports",
-      "scopes": [
-        "function"
-      ],
       "source": "tropoi.run.experiment.record",
       "target": "tropoi.representation.archive.writer"
     },
@@ -3307,162 +3275,10 @@
     {
       "kind": "imports",
       "scopes": [
-        "module"
-      ],
-      "source": "tropoi.run.held_suarez.__main__",
-      "target": "tropoi.run.held_suarez.config"
-    },
-    {
-      "kind": "imports",
-      "scopes": [
-        "function"
-      ],
-      "source": "tropoi.run.held_suarez.__main__",
-      "target": "tropoi.run.held_suarez.experiment"
-    },
-    {
-      "kind": "imports",
-      "scopes": [
         "function"
       ],
       "source": "tropoi.run.held_suarez.__main__",
       "target": "tropoi.run.held_suarez.report"
-    },
-    {
-      "kind": "imports",
-      "scopes": [
-        "function"
-      ],
-      "source": "tropoi.run.held_suarez.__main__",
-      "target": "tropoi.spatial.states.primitive_equations"
-    },
-    {
-      "kind": "imports",
-      "scopes": [
-        "module"
-      ],
-      "source": "tropoi.run.held_suarez.config",
-      "target": "tropoi.spatial.truncation"
-    },
-    {
-      "kind": "imports",
-      "scopes": [
-        "module"
-      ],
-      "source": "tropoi.run.held_suarez.config",
-      "target": "tropoi.temporal.tendencies.held_suarez"
-    },
-    {
-      "kind": "imports",
-      "scopes": [
-        "module"
-      ],
-      "source": "tropoi.run.held_suarez.experiment",
-      "target": "tropoi.run.checkpoint"
-    },
-    {
-      "kind": "imports",
-      "scopes": [
-        "module"
-      ],
-      "source": "tropoi.run.held_suarez.experiment",
-      "target": "tropoi.run.held_suarez.config"
-    },
-    {
-      "kind": "imports",
-      "scopes": [
-        "function"
-      ],
-      "source": "tropoi.run.held_suarez.experiment",
-      "target": "tropoi.run.held_suarez.model"
-    },
-    {
-      "kind": "imports",
-      "scopes": [
-        "module"
-      ],
-      "source": "tropoi.run.held_suarez.experiment",
-      "target": "tropoi.run.provenance"
-    },
-    {
-      "kind": "imports",
-      "scopes": [
-        "module"
-      ],
-      "source": "tropoi.run.held_suarez.experiment",
-      "target": "tropoi.run.zonal_statistics"
-    },
-    {
-      "kind": "imports",
-      "scopes": [
-        "function"
-      ],
-      "source": "tropoi.run.held_suarez.experiment",
-      "target": "tropoi.spatial.states.primitive_equations"
-    },
-    {
-      "kind": "imports",
-      "scopes": [
-        "module"
-      ],
-      "source": "tropoi.run.held_suarez.model",
-      "target": "tropoi.run.held_suarez.config"
-    },
-    {
-      "kind": "imports",
-      "scopes": [
-        "function"
-      ],
-      "source": "tropoi.run.held_suarez.model",
-      "target": "tropoi.spatial.environment"
-    },
-    {
-      "kind": "imports",
-      "scopes": [
-        "function"
-      ],
-      "source": "tropoi.run.held_suarez.model",
-      "target": "tropoi.spatial.planet"
-    },
-    {
-      "kind": "imports",
-      "scopes": [
-        "function"
-      ],
-      "source": "tropoi.run.held_suarez.model",
-      "target": "tropoi.spatial.sigma_coordinate"
-    },
-    {
-      "kind": "imports",
-      "scopes": [
-        "function"
-      ],
-      "source": "tropoi.run.held_suarez.model",
-      "target": "tropoi.spatial.states.primitive_equations"
-    },
-    {
-      "kind": "imports",
-      "scopes": [
-        "function"
-      ],
-      "source": "tropoi.run.held_suarez.model",
-      "target": "tropoi.temporal.semi_implicit"
-    },
-    {
-      "kind": "imports",
-      "scopes": [
-        "module"
-      ],
-      "source": "tropoi.run.held_suarez.model",
-      "target": "tropoi.temporal.tendencies.held_suarez"
-    },
-    {
-      "kind": "imports",
-      "scopes": [
-        "function"
-      ],
-      "source": "tropoi.run.held_suarez.model",
-      "target": "tropoi.temporal.tendencies.primitive_equations"
     },
     {
       "kind": "imports",
@@ -6736,70 +6552,10 @@
       "stdlib_imports": [
         "__future__",
         "argparse",
-        "json",
         "pathlib",
         "sys"
       ],
       "third_party_imports": []
-    },
-    {
-      "category": "code",
-      "dynamic_import_calls": 0,
-      "id": "tropoi.run.held_suarez.config",
-      "is_package": false,
-      "path": "tropoi/run/held_suarez/config.py",
-      "stdlib_imports": [
-        "__future__",
-        "dataclasses",
-        "hashlib",
-        "json",
-        "math",
-        "typing"
-      ],
-      "third_party_imports": []
-    },
-    {
-      "category": "code",
-      "dynamic_import_calls": 0,
-      "id": "tropoi.run.held_suarez.experiment",
-      "is_package": false,
-      "path": "tropoi/run/held_suarez/experiment.py",
-      "stdlib_imports": [
-        "__future__",
-        "datetime",
-        "hashlib",
-        "io",
-        "json",
-        "math",
-        "os",
-        "pathlib",
-        "platform",
-        "shutil",
-        "subprocess",
-        "sys",
-        "time",
-        "typing"
-      ],
-      "third_party_imports": [
-        "cupy",
-        "numpy"
-      ]
-    },
-    {
-      "category": "code",
-      "dynamic_import_calls": 0,
-      "id": "tropoi.run.held_suarez.model",
-      "is_package": false,
-      "path": "tropoi/run/held_suarez/model.py",
-      "stdlib_imports": [
-        "__future__",
-        "math",
-        "typing"
-      ],
-      "third_party_imports": [
-        "cupy",
-        "numpy"
-      ]
     },
     {
       "category": "code",

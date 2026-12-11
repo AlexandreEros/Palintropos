@@ -54,12 +54,9 @@ flowchart LR
     p_tropoi_orun_oairless -->|1| n_tropoi_orun_oprovenance
     p_tropoi_orun_obve -->|1| n_tropoi_orun_olifecycle
     p_tropoi_orun_ocustom -.->|1| n_tropoi_orun_olifecycle
-    p_tropoi_orun_oexperiment -.->|1| n_tropoi_orun_ocheckpoint
     p_tropoi_orun_oexperiment -.->|1| n_tropoi_orun_oexecution
     p_tropoi_orun_oexperiment -.->|1| n_tropoi_orun_oprovenance
-    p_tropoi_orun_oheld__suarez -->|2| n_tropoi_orun_ocheckpoint
-    p_tropoi_orun_oheld__suarez -->|1| n_tropoi_orun_oprovenance
-    p_tropoi_orun_oheld__suarez -->|1| n_tropoi_orun_ozonal__statistics
+    p_tropoi_orun_oheld__suarez -.->|1| n_tropoi_orun_ocheckpoint
     p_tropoi_orun_ope -->|1| n_tropoi_orun_olifecycle
     p_tropoi_orun_oradiative -->|1| n_tropoi_orun_ocheckpoint
     p_tropoi_orun_oradiative -->|1| n_tropoi_orun_oprovenance
@@ -105,7 +102,6 @@ classDiagram
     c_tropoi_orun_ozonal__statistics_oOnlineStatistics : +add()
     c_tropoi_orun_ozonal__statistics_oOnlineStatistics : +block#95;means()
     c_tropoi_orun_ozonal__statistics_oOnlineStatistics : +block#95;of()
-    c_tropoi_orun_ozonal__statistics_oOnlineStatistics : +for#95;config()$
     c_tropoi_orun_ozonal__statistics_oOnlineStatistics : +from#95;arrays()$
     c_tropoi_orun_ozonal__statistics_oOnlineStatistics : +last#95;day
     c_tropoi_orun_ozonal__statistics_oOnlineStatistics : +meta()

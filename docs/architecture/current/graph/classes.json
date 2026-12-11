@@ -4925,134 +4925,6 @@
       "qualname": "RunDirectoryError"
     },
     {
-      "decorators": [
-        "dataclass(frozen=True)"
-      ],
-      "external_bases": [],
-      "id": "tropoi.run.held_suarez.config.HeldSuarezConfig",
-      "members": [
-        {
-          "kind": "method",
-          "name": "__post_init__"
-        },
-        {
-          "kind": "method",
-          "name": "canonical_json"
-        },
-        {
-          "kind": "classmethod",
-          "name": "from_dict"
-        },
-        {
-          "kind": "property",
-          "name": "hyperdiffusion_degree"
-        },
-        {
-          "kind": "property",
-          "name": "n_blocks"
-        },
-        {
-          "kind": "property",
-          "name": "product_cut"
-        },
-        {
-          "kind": "property",
-          "name": "r_dry"
-        },
-        {
-          "kind": "property",
-          "name": "retained_cut"
-        },
-        {
-          "kind": "method",
-          "name": "sha256"
-        },
-        {
-          "kind": "property",
-          "name": "steps_per_day"
-        },
-        {
-          "kind": "method",
-          "name": "to_dict"
-        },
-        {
-          "kind": "property",
-          "name": "total_steps"
-        },
-        {
-          "kind": "method",
-          "name": "with_"
-        }
-      ],
-      "module": "tropoi.run.held_suarez.config",
-      "qualname": "HeldSuarezConfig"
-    },
-    {
-      "decorators": [],
-      "external_bases": [],
-      "id": "tropoi.run.held_suarez.experiment.HeldSuarezRun",
-      "members": [
-        {
-          "kind": "method",
-          "name": "__init__"
-        },
-        {
-          "kind": "method",
-          "name": "_backup"
-        },
-        {
-          "kind": "method",
-          "name": "_check_backup_dir"
-        },
-        {
-          "kind": "method",
-          "name": "_event"
-        },
-        {
-          "kind": "method",
-          "name": "_export"
-        },
-        {
-          "kind": "method",
-          "name": "_open"
-        },
-        {
-          "kind": "method",
-          "name": "_progress"
-        },
-        {
-          "kind": "method",
-          "name": "_resume"
-        },
-        {
-          "kind": "method",
-          "name": "_sample"
-        },
-        {
-          "kind": "method",
-          "name": "_write_checkpoint"
-        },
-        {
-          "kind": "property",
-          "name": "day"
-        },
-        {
-          "kind": "method",
-          "name": "events"
-        },
-        {
-          "kind": "method",
-          "name": "run"
-        },
-        {
-          "kind": "property",
-          "name": "step"
-        }
-      ],
-      "module": "tropoi.run.held_suarez.experiment",
-      "qualname": "HeldSuarezRun"
-    },
-    {
       "decorators": [],
       "external_bases": [
         "ValueError"
@@ -5219,6 +5091,14 @@
         },
         {
           "kind": "method",
+          "name": "_backup"
+        },
+        {
+          "kind": "method",
+          "name": "_check_backup_dir"
+        },
+        {
+          "kind": "method",
           "name": "_days_reached"
         },
         {
@@ -5328,10 +5208,6 @@
         {
           "kind": "method",
           "name": "block_of"
-        },
-        {
-          "kind": "classmethod",
-          "name": "for_config"
         },
         {
           "kind": "classmethod",

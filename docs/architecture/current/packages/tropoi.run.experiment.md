@@ -39,13 +39,11 @@ flowchart LR
     p_tropoi_orun_oairless["package run.airless"]
     p_tropoi_orun_obve["package run.bve"]
     p_tropoi_orun_ocustom["package run.custom"]
-    p_tropoi_orun_oheld__suarez["package run.held#95;suarez"]
     p_tropoi_orun_ope["package run.pe"]
     p_tropoi_orun_oradiative["package run.radiative"]
     p_tropoi_orun_oswe["package run.swe"]
     p_tropoi_ospatial_ostates["package spatial.states"]
     p_tropoi_otemporal["package temporal"]
-    p_tropoi_otemporal_otendencies["package temporal.tendencies"]
     n_tropoi_orun_oexperiment --> n_tropoi_orun_oexperiment_ocatalog
     n_tropoi_orun_oexperiment --> n_tropoi_orun_oexperiment_odocument
     n_tropoi_orun_oexperiment --> n_tropoi_orun_oexperiment_omodels
@@ -61,16 +59,14 @@ flowchart LR
     p_tropoi_orun_ocustom -.->|1| n_tropoi_orun_oexperiment_ocatalog
     n_tropoi_orun_oexperiment_omodels -.->|1| p_tropoi_onumerics_onative
     n_tropoi_orun_oexperiment_omodels -.->|3| p_tropoi_ophysics
-    n_tropoi_orun_oexperiment_omodels -.->|3| p_tropoi_orun
+    n_tropoi_orun_oexperiment_omodels -.->|2| p_tropoi_orun
     n_tropoi_orun_oexperiment_omodels -.->|2| p_tropoi_orun_oairless
     n_tropoi_orun_oexperiment_omodels -.->|1| p_tropoi_orun_obve
-    n_tropoi_orun_oexperiment_omodels -.->|2| p_tropoi_orun_oheld__suarez
     n_tropoi_orun_oexperiment_omodels -.->|1| p_tropoi_orun_ope
     n_tropoi_orun_oexperiment_omodels -.->|2| p_tropoi_orun_oradiative
     n_tropoi_orun_oexperiment_omodels -.->|1| p_tropoi_orun_oswe
     n_tropoi_orun_oexperiment_omodels -.->|1| p_tropoi_ospatial_ostates
     n_tropoi_orun_oexperiment_omodels -->|1| p_tropoi_otemporal
-    n_tropoi_orun_oexperiment_omodels -.->|1| p_tropoi_otemporal_otendencies
     n_tropoi_orun_oexperiment_orecord -.->|1| p_tropoi_orepresentation_oarchive
     classDef other fill:none,stroke-dasharray:3 3
     class p_tropoi_ocli other
@@ -81,13 +77,11 @@ flowchart LR
     class p_tropoi_orun_oairless other
     class p_tropoi_orun_obve other
     class p_tropoi_orun_ocustom other
-    class p_tropoi_orun_oheld__suarez other
     class p_tropoi_orun_ope other
     class p_tropoi_orun_oradiative other
     class p_tropoi_orun_oswe other
     class p_tropoi_ospatial_ostates other
     class p_tropoi_otemporal other
-    class p_tropoi_otemporal_otendencies other
 ```
 
 ## Classes

@@ -52,7 +52,6 @@ flowchart LR
     p_tropoi_orun_oairless["package run.airless"]
     p_tropoi_orun_obve["package run.bve"]
     p_tropoi_orun_ocustom["package run.custom"]
-    p_tropoi_orun_oheld__suarez["package run.held#95;suarez"]
     p_tropoi_orun_ope["package run.pe"]
     p_tropoi_orun_oradiative["package run.radiative"]
     p_tropoi_orun_oswe["package run.swe"]
@@ -94,10 +93,6 @@ flowchart LR
     p_tropoi_orun_ocustom -->|7| n_tropoi_ospatial_ospecification
     p_tropoi_orun_ocustom -->|2| n_tropoi_ospatial_otruncation
     p_tropoi_orun_ocustom -->|1| n_tropoi_ospatial_owilliamson5
-    p_tropoi_orun_oheld__suarez -.->|1| n_tropoi_ospatial_oenvironment
-    p_tropoi_orun_oheld__suarez -.->|1| n_tropoi_ospatial_oplanet
-    p_tropoi_orun_oheld__suarez -.->|1| n_tropoi_ospatial_osigma__coordinate
-    p_tropoi_orun_oheld__suarez -->|1| n_tropoi_ospatial_otruncation
     p_tropoi_orun_ope -->|1| n_tropoi_ospatial_osigma__coordinate
     p_tropoi_orun_ope -->|1| n_tropoi_ospatial_otruncation
     p_tropoi_orun_oradiative -.->|1| n_tropoi_ospatial_oenvironment
@@ -141,7 +136,6 @@ flowchart LR
     class p_tropoi_orun_oairless other
     class p_tropoi_orun_obve other
     class p_tropoi_orun_ocustom other
-    class p_tropoi_orun_oheld__suarez other
     class p_tropoi_orun_ope other
     class p_tropoi_orun_oradiative other
     class p_tropoi_orun_oswe other

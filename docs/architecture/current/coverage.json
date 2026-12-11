@@ -111,18 +111,16 @@
       "tropoi.representation.visual.timeline.build_timeline_overview": "exported but used nowhere in src or tests; kept as API surface",
       "tropoi.run.custom.prepare.pad_coefficients": "helper that a user calls before prepare_*_state to zero-pad coefficients; no workflow starts here",
       "tropoi.run.custom.prepare.state_sampling": "helper returning the grid coordinates a prepared state is sampled on; no workflow starts here",
-      "tropoi.run.held_suarez.config.legacy_production_config": "reached by name through the held_suarez.config.PRESETS registry (a dict lookup static analysis does not follow)",
-      "tropoi.run.held_suarez.config.production_config": "reached by name through the held_suarez.config.PRESETS registry (a dict lookup static analysis does not follow)",
-      "tropoi.run.held_suarez.config.smoke_config": "reached by name through the held_suarez.config.PRESETS registry (a dict lookup static analysis does not follow)",
       "tropoi.run.radiative.config.earth_gray_dry": "reached by name through the run.radiative.config.PRESETS registry (a dict lookup static analysis does not follow)",
       "tropoi.run.radiative.config.jupiter_schneider_liu": "reached by name through the run.radiative.config.PRESETS registry (a dict lookup static analysis does not follow)",
       "tropoi.run.radiative.config.mars_gray_flat_dev": "reached by name through the run.radiative.config.PRESETS registry (a dict lookup static analysis does not follow)",
       "tropoi.run.radiative.config.thai_dry_dev": "reached by name through the run.radiative.config.PRESETS registry (a dict lookup static analysis does not follow)",
-      "tropoi.temporal.hooks.rk4_real_axis_limit": "numerical helper (RK4 stability limit on the real axis) used by a stability test; no workflow starts here"
+      "tropoi.temporal.hooks.rk4_real_axis_limit": "numerical helper (RK4 stability limit on the real axis) used by a stability test; no workflow starts here",
+      "tropoi.temporal.schedule.duration_seconds": "passed as a value (convert=duration_seconds) to the experiment-document reader in run/experiment/models.py; static analysis does not follow function values"
     }
   },
   "discovered": {
-    "classes": 268,
+    "classes": 266,
     "cli_handlers": {
       "cli-capsule-command": "tropoi.cli.capsule._command",
       "cli-gen": "tropoi.cli.main._cmd_gen",
@@ -249,15 +247,6 @@
       "tropoi.run.experiment.configure": [
         "tropoi.run.experiment.configure"
       ],
-      "tropoi.run.held_suarez.config.legacy_production_config": [
-        "tropoi.run.held_suarez.config.legacy_production_config"
-      ],
-      "tropoi.run.held_suarez.config.production_config": [
-        "tropoi.run.held_suarez.config.production_config"
-      ],
-      "tropoi.run.held_suarez.config.smoke_config": [
-        "tropoi.run.held_suarez.config.smoke_config"
-      ],
       "tropoi.run.radiative.config.earth_gray_dry": [
         "tropoi.run.radiative.config.earth_gray_dry"
       ],
@@ -280,18 +269,21 @@
       ],
       "tropoi.temporal.hooks.rk4_real_axis_limit": [
         "tropoi.temporal.hooks.rk4_real_axis_limit"
+      ],
+      "tropoi.temporal.schedule.duration_seconds": [
+        "tropoi.temporal.schedule.duration_seconds"
       ]
     },
-    "functions": 2263,
-    "modules": 219,
+    "functions": 2224,
+    "modules": 216,
     "packages": 32
   },
   "limits": {
     "call_sites": {
-      "builtin": 5193,
-      "external": 3270,
-      "internal": 4092,
-      "unresolved": 5491
+      "builtin": 5129,
+      "external": 3194,
+      "internal": 3983,
+      "unresolved": 5349
     },
     "dynamic_import_sites": {
       "tropoi.representation.archive.writer": 1
@@ -701,14 +693,14 @@
         ]
       }
     },
-    "classes": 268,
+    "classes": 266,
     "classes_in_inheritance_overview": 25,
     "containment": {
-      "class": 268,
-      "module": 127,
+      "class": 266,
+      "module": 125,
       "package": 27
     },
-    "modules": 219,
+    "modules": 216,
     "package_pages": 32
   },
   "rules": {
@@ -719,6 +711,6 @@
   },
   "scope_file": {
     "path": "docs/architecture/entry-points.toml",
-    "sha256": "51cdc427140c76f271904021710074a74e72247acf2763a7ea47f6ca52e46726"
+    "sha256": "c92585cafc9fe99d8d2134ea069d5301583c49bf21ce4798e6475f926b74cf3c"
   }
 }

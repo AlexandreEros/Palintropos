@@ -12,7 +12,7 @@ flowchart TD
         n_tropoi_orun_obve["run.bve (4 modules)"]
         n_tropoi_orun_ocustom["run.custom (7 modules)"]
         n_tropoi_orun_oexperiment["run.experiment (5 modules)"]
-        n_tropoi_orun_oheld__suarez["run.held#95;suarez (5 modules)"]
+        n_tropoi_orun_oheld__suarez["run.held#95;suarez (2 modules)"]
         n_tropoi_orun_ope["run.pe (4 modules)"]
         n_tropoi_orun_oradiative["run.radiative (4 modules)"]
         n_tropoi_orun_oswe["run.swe (4 modules)"]
@@ -118,22 +118,16 @@ flowchart TD
     n_tropoi_orun_oexperiment -->|1| n_tropoi_onumerics_onative
     n_tropoi_orun_oexperiment -->|3| n_tropoi_ophysics
     n_tropoi_orun_oexperiment -->|1| n_tropoi_orepresentation_oarchive
-    n_tropoi_orun_oexperiment -->|3| n_tropoi_orun
+    n_tropoi_orun_oexperiment -->|2| n_tropoi_orun
     n_tropoi_orun_oexperiment -->|2| n_tropoi_orun_oairless
     n_tropoi_orun_oexperiment -->|1| n_tropoi_orun_obve
-    n_tropoi_orun_oexperiment -->|2| n_tropoi_orun_oheld__suarez
     n_tropoi_orun_oexperiment -->|1| n_tropoi_orun_ope
     n_tropoi_orun_oexperiment -->|2| n_tropoi_orun_oradiative
     n_tropoi_orun_oexperiment -->|1| n_tropoi_orun_oswe
     n_tropoi_orun_oexperiment -->|1| n_tropoi_ospatial_ostates
     n_tropoi_orun_oexperiment -->|1| n_tropoi_otemporal
-    n_tropoi_orun_oexperiment -->|1| n_tropoi_otemporal_otendencies
-    n_tropoi_orun_oheld__suarez -->|4| n_tropoi_orun
-    n_tropoi_orun_oheld__suarez -->|4| n_tropoi_ospatial
+    n_tropoi_orun_oheld__suarez -->|1| n_tropoi_orun
     n_tropoi_orun_oheld__suarez -->|1| n_tropoi_ospatial_ogrids
-    n_tropoi_orun_oheld__suarez -->|3| n_tropoi_ospatial_ostates
-    n_tropoi_orun_oheld__suarez -->|1| n_tropoi_otemporal
-    n_tropoi_orun_oheld__suarez -->|3| n_tropoi_otemporal_otendencies
     n_tropoi_orun_ope -->|4| n_tropoi_orepresentation_oarchive
     n_tropoi_orun_ope -->|1| n_tropoi_orepresentation_odiagnostics
     n_tropoi_orun_ope -->|2| n_tropoi_orepresentation_ovisual
@@ -190,5 +184,5 @@ flowchart TD
     n_tropoi_otemporal_otendencies -->|3| n_tropoi_ospatial_ostates
     n_tropoi_otemporal_otendencies -->|1| n_tropoi_ospatial_oterrain
     n_tropoi_otemporal_otendencies -->|2| n_tropoi_otemporal
-    linkStyle 122 stroke:#d62728,stroke-width:2px
+    linkStyle 116 stroke:#d62728,stroke-width:2px
     style legend fill:none,stroke:#999,stroke-dasharray:2 2

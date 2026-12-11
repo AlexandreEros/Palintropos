@@ -24,9 +24,9 @@ Explore dependencies, call sites, possible dispatch, runtime observations and pr
 | [`tropoi.run.bve`](packages/tropoi.run.bve.md) | 5 | 2 | 3 | `README.md` |
 | [`tropoi.run.custom`](packages/tropoi.run.custom.md) | 7 | 12 | 15 | `INITIAL_STATES.md`, `README.md` |
 | [`tropoi.run.experiment`](packages/tropoi.run.experiment.md) | 5 | 7 | 18 | `README.md` |
-| [`tropoi.run.held_suarez`](packages/tropoi.run.held_suarez.md) | 6 | 3 | 24 | `README.md` |
+| [`tropoi.run.held_suarez`](packages/tropoi.run.held_suarez.md) | 3 | 1 | 13 | `README.md` |
 | [`tropoi.run.pe`](packages/tropoi.run.pe.md) | 5 | 1 | 2 | `GUIDE.md`, `README.md` |
-| [`tropoi.run.radiative`](packages/tropoi.run.radiative.md) | 5 | 2 | 17 | `README.md` |
+| [`tropoi.run.radiative`](packages/tropoi.run.radiative.md) | 5 | 2 | 18 | `README.md` |
 | [`tropoi.run.swe`](packages/tropoi.run.swe.md) | 5 | 1 | 2 | `README.md` |
 | [`tropoi.spatial`](packages/tropoi.spatial.md) | 12 | 18 | 26 | `CONVENTIONS.md`, `README.md` |
 | [`tropoi.spatial.grids`](packages/tropoi.spatial.grids.md) | 9 | 6 | 9 | `README.md` |
@@ -77,11 +77,11 @@ Explore dependencies, call sites, possible dispatch, runtime observations and pr
 ## Coverage
 
 * Packages: 32 discovered, 32 with a page.
-* Import module records: 219 discovered (including namespace placeholders), 219 listed on a package page.
-* Classes: 268 discovered, 268 drawn on a package page (25 in [the inheritance overview](class-inheritance.mmd)).
-* Both containment views cover 27 directories, 127 Python files, 268 class definitions, leaving out files and directories that define no class.
+* Import module records: 216 discovered (including namespace placeholders), 216 listed on a package page.
+* Classes: 266 discovered, 266 drawn on a package page (25 in [the inheritance overview](class-inheritance.mmd)).
+* Both containment views cover 27 directories, 125 Python files, 266 class definitions, leaving out files and directories that define no class.
 * CLI handlers: 14 discovered, each with a call graph.
-* Public Python entry-point candidates: 44; 18 are roots of declared paths, 26 excluded with a reason.
+* Public Python entry-point candidates: 42; 18 are roots of declared paths, 24 excluded with a reason.
 
 **Deliberate exclusions**
 
@@ -103,13 +103,11 @@ Explore dependencies, call sites, possible dispatch, runtime observations and pr
 * `tropoi.representation.visual.timeline.build_timeline_overview`: exported but used nowhere in src or tests; kept as API surface
 * `tropoi.run.custom.prepare.pad_coefficients`: helper that a user calls before prepare_*_state to zero-pad coefficients; no workflow starts here
 * `tropoi.run.custom.prepare.state_sampling`: helper returning the grid coordinates a prepared state is sampled on; no workflow starts here
-* `tropoi.run.held_suarez.config.legacy_production_config`: reached by name through the held_suarez.config.PRESETS registry (a dict lookup static analysis does not follow)
-* `tropoi.run.held_suarez.config.production_config`: reached by name through the held_suarez.config.PRESETS registry (a dict lookup static analysis does not follow)
-* `tropoi.run.held_suarez.config.smoke_config`: reached by name through the held_suarez.config.PRESETS registry (a dict lookup static analysis does not follow)
 * `tropoi.run.radiative.config.earth_gray_dry`: reached by name through the run.radiative.config.PRESETS registry (a dict lookup static analysis does not follow)
 * `tropoi.run.radiative.config.jupiter_schneider_liu`: reached by name through the run.radiative.config.PRESETS registry (a dict lookup static analysis does not follow)
 * `tropoi.run.radiative.config.mars_gray_flat_dev`: reached by name through the run.radiative.config.PRESETS registry (a dict lookup static analysis does not follow)
 * `tropoi.run.radiative.config.thai_dry_dev`: reached by name through the run.radiative.config.PRESETS registry (a dict lookup static analysis does not follow)
 * `tropoi.temporal.hooks.rk4_real_axis_limit`: numerical helper (RK4 stability limit on the real axis) used by a stability test; no workflow starts here
+* `tropoi.temporal.schedule.duration_seconds`: passed as a value (convert=duration_seconds) to the experiment-document reader in run/experiment/models.py; static analysis does not follow function values
 
 **Static-analysis limits** (counts in `coverage.json`): calls through objects, `getattr`, callbacks and decorators are not edges; dynamic imports are counted, not followed; function-local classes are recorded only in the containment views; non-Python files are listed, never read. A missing edge does not mean "never called".
