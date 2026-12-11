@@ -1,0 +1,96 @@
+$ rm -rf /content/clean-A && git clone -q https://github.com/AlexandreEros/Palintropos /content/clean-A && git -C /content/clean-A checkout -q 83efdd8a01ff3c0588c6fa78f2fd83cdc9cbdbf8
+[exit 0]
+$ rm -rf /content/clean-B && git clone -q https://github.com/AlexandreEros/Palintropos /content/clean-B && git -C /content/clean-B checkout -q 83efdd8a01ff3c0588c6fa78f2fd83cdc9cbdbf8
+[exit 0]
+$ pip install -q --no-deps -e /content/clean-A
+[exit 0]
+$ python -m venv --system-site-packages /content/venvB && /content/venvB/bin/pip install -q --no-deps -e /content/clean-B
+Error: Command '['/content/venvB/bin/python3', '-m', 'ensurepip', '--upgrade', '--default-pip']' returned non-zero exit status 1.
+[exit 1]
+$ git -C /content/clean-A rev-parse HEAD; git -C /content/clean-A status --porcelain --untracked-files=normal -- src
+83efdd8a01ff3c0588c6fa78f2fd83cdc9cbdbf8
+[exit 0]
+$ python -c 'import tropoi; print(tropoi.__file__)'
+/content/clean-A/src/tropoi/__init__.py
+[exit 0]
+$ python -c 'import tropoi.run.held_suarez.experiment'
+Traceback (most recent call last):
+  File "<string>", line 1, in <module>
+    import tropoi.run.held_suarez.experiment
+ModuleNotFoundError: No module named 'tropoi.run.held_suarez.experiment'
+[exit 1]
+$ python -c 'import tropoi.run.held_suarez.config'
+Traceback (most recent call last):
+  File "<string>", line 1, in <module>
+    import tropoi.run.held_suarez.config
+ModuleNotFoundError: No module named 'tropoi.run.held_suarez.config'
+[exit 1]
+$ ls /content/clean-A/src/tropoi/run/experiment/definitions | grep -i held; ls /content/clean-A/notebooks | grep -i held
+[exit 1]
+$ tropoi run held-suarez --show-config
+usage: tropoi run [-h] [--set SECTION.KEY=VALUE] [--definitions DIR]
+                  [--duration DURATION] [--out DIR] [--show-config]
+                  [--until DURATION] [--max-wall-hours H] [--allow-dirty]
+                  [--workers WORKERS]
+                  EXPERIMENT
+tropoi run: error: unknown experiment 'held-suarez' (known: dev-mars-gray-flat, dev-mars-gray-flat-bl, dev-mars-gray-flat-bl-most, dev-mars-gray-flat-sponge, dev-mars-gray-flat-sponge-implicit, dev-thai-ben1, dev-thai-ben1-ck, dev-thai-ben2, dev-thai-ben2-ck, dev-thai-ben2-ck-layer-linear, earth-gray-dry, jupiter-schneider-liu, mercury-hayne2017-analogue, mercury-vpw99, pe-thermal-wave, rh4, two-vortices-quick, williamson2, williamson5; 'tropoi list experiments' describes them)
+[exit 2]
+$ tropoi list experiments --model held_suarez
+[exit 0]
+$ git -C /content/clean-B rev-parse HEAD; git -C /content/clean-B status --porcelain --untracked-files=normal -- src
+83efdd8a01ff3c0588c6fa78f2fd83cdc9cbdbf8
+[exit 0]
+$ /content/venvB/bin/python -c 'import tropoi; print(tropoi.__file__)'
+Traceback (most recent call last):
+  File "<string>", line 1, in <module>
+    import tropoi; print(tropoi.__file__)
+    ^^^^^^^^^^^^^
+ModuleNotFoundError: No module named 'tropoi'
+[exit 1]
+$ /content/venvB/bin/python -c 'import tropoi.run.held_suarez.experiment'
+Traceback (most recent call last):
+  File "<string>", line 1, in <module>
+    import tropoi.run.held_suarez.experiment
+ModuleNotFoundError: No module named 'tropoi'
+[exit 1]
+$ /content/venvB/bin/python -c 'import tropoi.run.held_suarez.config'
+Traceback (most recent call last):
+  File "<string>", line 1, in <module>
+    import tropoi.run.held_suarez.config
+ModuleNotFoundError: No module named 'tropoi'
+[exit 1]
+$ ls /content/clean-B/src/tropoi/run/experiment/definitions | grep -i held; ls /content/clean-B/notebooks | grep -i held
+[exit 1]
+$ /content/venvB/bin/tropoi run held-suarez --show-config
+/bin/sh: 1: /content/venvB/bin/tropoi: not found
+[exit 127]
+$ /content/venvB/bin/tropoi list experiments --model held_suarez
+/bin/sh: 1: /content/venvB/bin/tropoi: not found
+[exit 127]
+$ nvidia-smi --query-gpu=name,driver_version --format=csv; python -c 'import cupy; print(cupy.__version__, cupy.cuda.runtime.runtimeGetVersion())'
+name, driver_version
+Tesla T4, 580.82.07
+14.0.1 13000
+[exit 0]
+$ rm -rf /content/venvB && python -m venv --without-pip --system-site-packages /content/venvB && pip --python /content/venvB/bin/python install -q --no-deps -e /content/clean-B
+[exit 0]
+$ /content/venvB/bin/python -c 'import tropoi; print(tropoi.__file__)'; python -c 'import tropoi; print(tropoi.__file__)'
+/content/clean-B/src/tropoi/__init__.py
+/content/clean-A/src/tropoi/__init__.py
+[exit 0]
+$ /content/venvB/bin/python -c 'import tropoi.run.held_suarez.experiment'
+Traceback (most recent call last):
+  File "<string>", line 1, in <module>
+    import tropoi.run.held_suarez.experiment
+ModuleNotFoundError: No module named 'tropoi.run.held_suarez.experiment'
+[exit 1]
+$ /content/venvB/bin/tropoi run held-suarez --show-config
+usage: tropoi run [-h] [--set SECTION.KEY=VALUE] [--definitions DIR]
+                  [--duration DURATION] [--out DIR] [--show-config]
+                  [--until DURATION] [--max-wall-hours H] [--allow-dirty]
+                  [--workers WORKERS]
+                  EXPERIMENT
+tropoi run: error: unknown experiment 'held-suarez' (known: dev-mars-gray-flat, dev-mars-gray-flat-bl, dev-mars-gray-flat-bl-most, dev-mars-gray-flat-sponge, dev-mars-gray-flat-sponge-implicit, dev-thai-ben1, dev-thai-ben1-ck, dev-thai-ben2, dev-thai-ben2-ck, dev-thai-ben2-ck-layer-linear, earth-gray-dry, jupiter-schneider-liu, mercury-hayne2017-analogue, mercury-vpw99, pe-thermal-wave, rh4, two-vortices-quick, williamson2, williamson5; 'tropoi list experiments' describes them)
+[exit 2]
+$ git -C /content/clean-B status --porcelain --untracked-files=normal -- src; git -C /content/clean-A status --porcelain --untracked-files=normal -- src
+[exit 0]
