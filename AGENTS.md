@@ -33,8 +33,13 @@ audits and earlier agent conventions that say otherwise.
   records the complete, fully expanded CLI invocation that produced it; no
   presets, named components, documents or launchers stand in for it. The
   policy is normative as written: [docs/REPRODUCIBILITY.md](docs/REPRODUCIBILITY.md).
-  It supersedes earlier rulings that accepted semantic equivalence or
-  component definitions in place of an archived invocation.
+  It supersedes the 9 Dec rulings wherever they let a component definition
+  or experiment document count as end-to-end evidence on its own; a
+  document may remain a convenience (§5). Different equations may use
+  different solvers and time-step algorithms; what is required is that the
+  user composes equations, physics, initial conditions and methods through
+  the ordinary public framework, and that no experiment identity selects an
+  independent orchestration path. Assess a path by tracing what executes.
 - **Agents do not invent pass/fail criteria** (5 Dec 2026). Act with
   autonomy on engineering: branches, PRs, refactors, measurements. But a
   verdict of PASS or FAIL on a scientific claim must rest on a criterion
