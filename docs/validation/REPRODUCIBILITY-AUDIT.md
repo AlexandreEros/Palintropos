@@ -10,29 +10,49 @@ archived capsule, manifest or evidence directory was changed (§7, §9). Every
 measured number stays in the documents linked here, as historical evidence
 about the implementation that produced it.
 
+## Scope
+
+This page covers:
+
+- the benchmark claims in [VALIDATION.md](../VALIDATION.md);
+- the evidence column of the README model and driver tables;
+- the Planet One and radiation status pages.
+
+Test-suite checks, such as Williamson 2, gravity-wave dispersion, the lake at
+rest and transform round trips, are pytest evidence and not run capsules.
+They are not classified here.
+
 ## Summary
 
 None of the advertised benchmarks currently meets the policy:
 
-- **No canonical invocation is recorded.** No capsule holds a complete,
-  fully expanded canonical invocation (§2, §7). The current run record
-  (`run/experiment/record.py`) stores the experiment's name, its document,
-  its sources and its overrides. It does not store the ordered argument
-  sequence passed to the CLI. The older BVE/SWE manifests do record `argv`,
-  but those arguments name a scenario and leave defaults unexpanded.
-- **Experiment identity selects the program.** The document's `model` key
-  selects the program that runs (`run/experiment/models.py`: `bve`, `swe`,
-  `pe`, `held_suarez`, `radiative`, `airless`). Each value hands off to its
-  own configuration class and its own orchestration package under
-  `src/tropoi/run/`. Selecting Held–Suarez forcing or radiation therefore
-  replaces the PE simulation framework instead of adding a process to it
-  (§6). A single `tropoi run` entry point does not change that (§6, last
-  sentence).
-- **Most capabilities need a name or a private launcher.** Most of them are
-  reachable only through a named experiment, a named preset, a saved
-  configuration document or a `python -m tropoi.run.*` launcher (§3).
+- **No capsule records a complete, fully expanded canonical invocation**
+  (§2, §7).
+  - The BVE, SWE and PE runners write `sys.argv` into their manifests
+    (`representation/archive/writer.py`). That records what was typed:
+    often a named experiment or scenario, with defaults left unexpanded.
+  - The experiment record (`run/experiment/record.py`) stores the
+    experiment's name, its document, its sources and its overrides. It does
+    not store an ordered argument list.
+  - The Held–Suarez, radiative and airless runs record a `config.json` and
+    no argument list.
+- **The document's `model` key selects the program that runs**
+  (`run/experiment/models.py`).
+  - Each of `bve`, `swe`, `pe`, `held_suarez`, `radiative` and `airless`
+    hands the document to its own configuration class and its own package
+    under `src/tropoi/run/`.
+  - Selecting Held–Suarez forcing or radiation therefore runs a different
+    PE program, instead of adding a process to one framework (§6).
+  - Whether separate model-family programs for distinct governing
+    equations (BVE, SWE, PE) satisfy §6 is a question for the owner. This
+    page does not decide it.
+  - A single `tropoi run` entry point does not by itself establish a common
+    framework (§6).
+- **Most experiments are reachable only through a shortcut.** That means a
+  named experiment, a named preset, a saved configuration document or a
+  `python -m tropoi.run.*` launcher (§3).
 
-**The current general framework is not evaluated against any of these
+**The current general framework has not been evaluated against any of these
 benchmarks.** That status changes only when the §8 procedure has been carried
 out for the benchmark.
 
@@ -40,17 +60,20 @@ out for the benchmark.
 
 | Claim (where advertised) | How it was executed (recorded) | How a user reaches it today | Standing under the policy |
 | --- | --- | --- | --- |
-| **RH4 traveling wave**, geodesic and Gauss lat–lon ([VALIDATION](../VALIDATION.md#rh4-benchmark)) | The manifest `argv` records the public CLI of its time (`psx-bve --grid geodesic --resolution 4 --lmax 21 --scenario rh4 ...`, July 2026). That command no longer exists. | `tropoi run rh4` (a named experiment), or `tropoi run bve` with flags | The recorded `argv` is a real historical invocation, but it is not fully expanded: the initial-condition parameters hide behind `--scenario rh4`, and the planet behind `--day-hours`. BVE is a model-family runner, not a benchmark-specific one. The §8 procedure has not been carried out. |
-| **Williamson 5 vs MRI-JMA** ([report](williamson5_mri_2026-07-30.md)) | `aeolus run swe --scenario williamson5 --backend gauss-latlon --nlat 64 --nlon 128 --l-max 42 --days 15 ...` (T42; T63 likewise), recorded verbatim in the manifests. The `aeolus` command is retired. | `tropoi run williamson5`, or `tropoi run swe` with flags | Historical invocation, not fully expanded: `u0`, `h0`, the mountain geometry and the planet are implied by `--scenario williamson5`. The report says the equivalent command today is `tropoi run swe` with identical flags; that has not been verified by running it. The §8 procedure has not been carried out. |
-| **Held–Suarez T42L20, run 002, tiers A/B/C** ([STATUS](../held_suarez/STATUS.md), README model table) | The benchmark-specific driver `python -m tropoi.run.held_suarez`, on a notebook-launched GPU runtime | `tropoi run held-suarez` (which resolves to run 001's settings, not run 002's), or a lab document; the model `held_suarez` is its own program (`run/held_suarez/`) | Fails §1 and §6: reproduction requires a benchmark-specific implementation. Under the policy, run 002's verdicts are historical evidence about that driver, not validation of the general PE simulator. |
-| **Radiative–dynamical: gray Earth, Jupiter (Schneider–Liu), Mars and THAI development runs** ([radiation status](../radiation/README.md), evidence under `docs/radiation/evidence/`) | `python -m tropoi.run.radiative run --preset NAME [--days N] --run-dir DIR`; `config.json` is recorded, no argv | `tropoi run NAME` (named experiments) | Fails §3 (named presets, private launcher) and §6 (selecting radiation replaces the PE framework with the `radiative` program). The 38 recorded configurations that match their definitions show configuration equivalence, not reproducibility (§1). |
-| **Airless Mercury (Planet One), VPW99 models TWO/TOP/BOT** ([PLANET-ONE-STATUS](PLANET-ONE-STATUS.md)) | `python -m tropoi.run.airless run --preset mercury-vpw99 ...` or `--config FILE`; the L3 metric comes from `tools/planet_one/` | `tropoi run mercury-vpw99`, `tropoi run airless --config FILE` | Fails §3 (presets, configuration documents, named material strata) and §6 (selecting a substrate without an atmosphere selects the separate `airless` program). The built-in definition's grid (`max_stretch` 1.1) is not the production grid (stretch 1.0488, [L3 evidence](planet-one-evidence/l3-vpw99.json)). |
-| **Mars MOLA terrain records** ([validation records](README.md)) | `examples/mola_mars.py` (a private Python launcher) | No public CLI path for MOLA preparation | Advertised as visualization and terrain evidence, not as climate validation. Execution fails §3 (private launcher). The terrain dataset itself is a permitted §4 category, once it is identified by checksum, format and source. |
+| **RH4, one-day geodesic/lat–lon figure runs** ([VALIDATION](../VALIDATION.md#rh4-benchmark)) | Manifest `argv` holds the public CLI of its time: `psx-bve --grid geodesic --resolution 4 --lmax 21 --scenario rh4 --day-hours 24 ...` (July 2026). That command no longer exists. | `tropoi run rh4` (a named experiment), or `tropoi run bve` with flags | A real historical invocation, but not fully expanded: the initial-condition parameters are implied by `--scenario rh4`. The §8 procedure has not been carried out. |
+| **RH4 five-day drifts and the matched-timestep row** ([VALIDATION](../VALIDATION.md#measured-benchmark-results), [lat–lon review](latlon_backend_review.md)) | Measurement scripts kept in a session scratchpad (`review_runs.py`, `verify_quadrature_cfl.py`), not committed. The geodesic energy drift is locked by a pytest harness. | The native-CFL five-day runs can be expressed through `tropoi run bve`. The matched-timestep row cannot, because the BVE command always chooses its own step. | The original commands are not recoverable (§1, §9). The matched-timestep configuration has no public interface (§6). |
+| **Williamson 5 vs MRI-JMA** ([report](williamson5_mri_2026-07-30.md)) | `aeolus run swe --scenario williamson5 --backend gauss-latlon --nlat 64 --nlon 128 --l-max 42 --days 15 ...` (T42; T63 likewise), recorded verbatim in the manifests. The `aeolus` command is retired. | `tropoi run williamson5`, or `tropoi run swe` with flags | A historical invocation, not fully expanded: `u0`, `h0`, the mountain geometry and the planet are implied by `--scenario williamson5`. The report says the equivalent command today is `tropoi run swe` with identical flags; that has not been checked by running it. The §8 procedure has not been carried out. |
+| **Two-vortex orientation and rotation runs** ([VALIDATION](../VALIDATION.md#orientation-and-rotation-equivalence-tests)) | Manifest `argv` is `rotation-runs --out ...`, a private script. | `tropoi run two-vortices-quick` covers one placement. No scenario places the pair at 0°N 0°E. | Fails §3 (private launcher). Some of the placements have no public interface (§6). |
+| **Held–Suarez T42L20, run 002, tiers A/B/C** ([STATUS](../held_suarez/STATUS.md), README model table) | The benchmark-specific driver `python -m tropoi.run.held_suarez`, on a notebook-launched GPU runtime | `tropoi run held-suarez` resolves to the protocol settings of the failed run 001 (900 s, lagged damping), not run 002 (720 s, centred). The model `held_suarez` is its own program (`run/held_suarez/`). | Fails §1 and §6: reproduction requires a benchmark-specific implementation. Run 002's verdicts are historical evidence about that driver, not validation of the general PE simulator. |
+| **Radiative–dynamical: gray Earth, Jupiter (Schneider–Liu), Mars and THAI development runs** ([radiation status](../radiation/README.md), `docs/radiation/evidence/`) | `python -m tropoi.run.radiative run --preset NAME [--days N] --run-dir DIR`; `config.json` recorded, no argument list | `tropoi run NAME` (named experiments) | Fails §3 (named presets, private launcher) and §6 (selecting radiation runs the separate `radiative` program). `tests/test_experiments.py` shows that the definitions state the recorded configurations. That is configuration equivalence, not reproducibility (§1). |
+| **Airless Mercury (Planet One), VPW99 models TWO/TOP/BOT** ([PLANET-ONE-STATUS](PLANET-ONE-STATUS.md)) | `python -m tropoi.run.airless run --preset mercury-vpw99 ...` or `--config FILE`; the L3 metric comes from `tools/planet_one/` | `tropoi run mercury-vpw99`, `tropoi run airless --config FILE` | Fails §3 (presets, configuration documents, named material strata) and §6 (selecting a substrate without an atmosphere runs the separate `airless` program). The built-in definition's grid (`max_stretch` 1.1) is not the production grid (stretch 1.0488, [L3 evidence](planet-one-evidence/l3-vpw99.json)). |
+| **Mars MOLA terrain records** ([validation records](README.md)) | `examples/mola_mars.py`, a private Python launcher | `tropoi terrain prepare` takes a height expression or a Python height function (a file it executes). Nothing prepares MOLA from the CLI. | Advertised as terrain and visualization evidence, not as climate validation. Execution fails §3: a private launcher, and an executable height file. The terrain dataset itself is a permitted §4 category, once it is identified by checksum, format and source. |
 
 ## What closes the gap
 
-These are engineering consequences of the policy, recorded in the v0.4.0
-milestone (`docs/UNIFIED-EXPERIMENT.md` on `feature/unified-experiment`):
+These are engineering consequences of the policy. They are tracked under the
+v0.4.0 milestone, "Unified experiment interface" (issues #111, #112, #116,
+#117 and #124):
 
 - **Capsule invocation records.** Every new run writes, at run time, the
   exact argument sequence passed to `tropoi run`: once as an executable

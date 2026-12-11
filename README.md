@@ -17,7 +17,10 @@ What it can do today:
   with conservation diagnostics. The PE core reproduced the Held–Suarez
   benchmark climate and shallow water agreed with an external model on
   Williamson test case 5, both measured at earlier commits
-  ([validation](#validation-measured-not-guaranteed)).
+  ([validation](#validation-measured-not-guaranteed)). Under the
+  [reproducibility policy](docs/REPRODUCIBILITY.md), neither result yet
+  validates the current general simulator
+  ([audit](docs/validation/REPRODUCIBILITY-AUDIT.md)).
 - **Atmospheric physics for the PE core.** Two-stream gray radiation, dry
   convective adjustment, a slab surface with sensible-heat exchange, and
   frictional heating, plus optional boundary-layer diffusion, a
@@ -40,7 +43,10 @@ development. Experiments are currently set up from presets, configuration
 files or Python; making the whole experiment lifecycle usable without
 writing code is the main direction of the project. The physics is dry: there
 is no moisture, cloud or aerosol model, and terrain is fixed. Held–Suarez and
-Williamson 5 are validated results; gray radiation is tested in a restricted
+Williamson 5 passed their acceptance criteria at earlier commits, Held–Suarez
+through a benchmark-specific driver; neither has yet been evaluated through
+the general framework as the [reproducibility policy](docs/REPRODUCIBILITY.md)
+requires; gray radiation is tested in a restricted
 regime; the Mars, THAI and correlated-k work is development. Running over a
 real planet's terrain or with its parameters does not make a run a model of
 that planet's climate. Details: [limitations](#limitations),
@@ -151,6 +157,12 @@ Two further drivers build on these cores and on the shared physics:
 |---|---|---|---|
 | **Radiative–dynamical** | `python -m tropoi.run.radiative run --preset … --run-dir DIR` | The PE core with radiation, convection, surface and optional boundary-layer physics | Gray Earth and Jupiter presets tested at T21 ([radiation status](docs/radiation/README.md)); Mars and THAI presets are development |
 | **Airless worlds** | `python -m tropoi.run.airless run --preset … \| --config FILE` | Conduction through stratified regolith under orbital illumination | Verified against analytical solutions and an independent code ([Planet One status](docs/validation/PLANET-ONE-STATUS.md)) |
+
+Both drivers, and the Held–Suarez experiment, are separate programs selected
+by the experiment's model, reached through presets or launchers. Their
+results are historical evidence about those programs; the
+[reproducibility audit](docs/validation/REPRODUCIBILITY-AUDIT.md) records
+what the [policy](docs/REPRODUCIBILITY.md) still requires.
 
 BVE and SWE recompute their timestep ceiling after every accepted state;
 SWE includes the gravity-wave speed. The PE command uses a fixed RK4 step;
@@ -454,6 +466,11 @@ The numbers below are measurements of the discrete solvers in specific
 configurations. They are not analytic guarantees. Conservation is measured, not
 proven: the saved state keeps modes above the cut at which nonlinear tendencies
 are truncated.
+
+They are historical evidence about the implementation and execution path that
+produced them. None yet validates the current general simulator in the sense of
+the [reproducibility policy](docs/REPRODUCIBILITY.md): see the
+[audit](docs/validation/REPRODUCIBILITY-AUDIT.md).
 
 | Evidence | Result | When and where |
 |---|---|---|

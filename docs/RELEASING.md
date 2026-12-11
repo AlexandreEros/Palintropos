@@ -14,7 +14,7 @@ Three questions are kept apart, because each has its own kind of answer:
 | Question | What answers it | Example |
 | --- | --- | --- |
 | **Artifact identity**: has an archived artifact kept its original bytes? | Checksums and receipts (`SHA256SUMS`, `tropoi capsule verify`) | A Held–Suarez capsule's states are the bytes that run wrote |
-| **Experiment identity**: which physical and numerical experiment was run? | The canonical CLI invocation archived in the capsule, fully expanded, with the source revision, environment and dataset checksums ([reproducibility policy](REPRODUCIBILITY.md)). A configuration hash is a diagnostic, not the identity | A `tropoi run` command line that states every planetary, orbital, physical and numerical input, at a stated commit |
+| **Experiment identity**: which physical and numerical experiment was run? | The canonical CLI invocation archived in the capsule, fully expanded, with the source revision, environment and dataset checksums ([reproducibility policy](REPRODUCIBILITY.md)). Required, and not yet recorded by any run (#124). A configuration hash is a diagnostic, not the identity | A `tropoi run` command line that states every planetary, orbital, physical and numerical input, at a stated commit |
 | **Numerical equivalence**: does an implementation meet the mathematical and physical requirements of what it computes? | Requirements derived from the mathematics and physics (below) | A new transform agrees with exact spherical-harmonic analysis to round-off |
 
 From this follow four rules.
