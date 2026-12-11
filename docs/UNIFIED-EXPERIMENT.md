@@ -12,32 +12,58 @@ item is a GitHub issue under the milestone "v0.4.0 — Unified experiment
 interface". Each item lands as one or more PRs, and every merge to `main`
 needs the owner's approval.
 
-## Owner rulings
+## Owner rulings, 2026-12-11: reproducibility policy
 
-The milestone was approved on 2026-12-09. The owner's
-[reproducibility policy](REPRODUCIBILITY.md) of 2026-12-11 governs it: a
-benchmark validates Palintropos only when an ordinary user can compose and
-run it through the documented public CLI and the ordinary simulation
-framework. The audit of the current benchmarks is
+The owner's [reproducibility policy](REPRODUCIBILITY.md) governs this
+milestone: a benchmark validates Palintropos only when an ordinary user can
+compose and run it through the documented public CLI and the ordinary
+simulation framework. The audit of the current benchmarks is in
 [validation/REPRODUCIBILITY-AUDIT.md](validation/REPRODUCIBILITY-AUDIT.md).
+The owner answered the audit's three questions:
 
-- **The canonical invocation.** Every run archives, at run time, the exact,
-  fully expanded argument list passed to `tropoi run`, as an executable
-  command line and as a lossless ordered list. It states every independent
-  scientific and numerical input, with defaults expanded and disabled
-  processes named as disabled (policy §2, §7).
-- **Experiment documents and component definitions.** The TOML/JSON
-  documents from #109 and the component definitions (planets, stars,
-  surfaces, systems) are conveniences only. Each one is strictly shorthand
-  for public CLI arguments, expands to the canonical invocation before
-  execution, and adds no capability, default or execution path that the
-  flags lack (§5). A canonical invocation never names a planet, star,
-  material or experiment preset (§3). Every experiment stays runnable after
-  all definitions are deleted.
-- **One simulation framework.** No experiment identity or model key
-  selects its own program. Selecting a physical process, a numerical
-  method, a material law or an initial-condition family configures the
-  ordinary framework (§6).
+- **Supersession.** The policy supersedes the 2026-12-09 rulings wherever
+  they allowed a component definition or an experiment document to count as
+  end-to-end evidence on its own. A document may remain a convenience
+  interface under §5. To claim benchmark validation, execute the fully
+  expanded public invocation through the ordinary simulator and evaluate the
+  results under §8. The affected parts of the 2026-12-09 rulings below are
+  marked as superseded and kept for the chronology.
+- **One framework, not one loop.** BVE, SWE, PE and airless conduction may
+  use different solvers, state representations, timestep algorithms and
+  modules. The requirement is that the user selects the governing equations
+  and composes the supported physics, initial conditions and numerical
+  methods through the ordinary public framework; an experiment identity
+  never selects an independent orchestration path. For Held–Suarez, the
+  user selects the PE solver and the forcing and damping formulations,
+  supplies their parameters and runs it without the simulator knowing the
+  combination's name. Each existing path is assessed by tracing what
+  actually executes; a separate module or a shared executable name is not
+  evidence either way.
+- **#119 before W2.** #119 may precede W2 if it delivers shared
+  implementation that the public CLI will exercise directly. Component
+  definitions whose public arguments do not exist yet are preparatory work:
+  they establish no CLI equivalence, satisfy no end-to-end acceptance and
+  are never a second source of execution semantics. (A sequencing answer,
+  not approval to merge.)
+- **First case: Held–Suarez run 002.** #124 and W2 are designed around one
+  complete experiment: a fresh run of run 002 through the ordinary PE
+  simulator from archived expanded arguments, replayed in a clean
+  environment without the benchmark definitions or launcher, evaluated
+  against the existing acceptance criteria, then repeated with one changed
+  scientific input (such as the drag timescale) whose use by the solver is
+  demonstrated.
+
+## Owner clarifications (2026-12-09)
+
+- **Experiment documents.** The TOML/JSON documents from #109 stay. A
+  document and a CLI invocation must resolve to the same experiment. Every
+  experiment a document can express must also be constructible through
+  public CLI flags, using reusable component definitions. Presets are
+  conveniences only.
+  *Superseded in part on 2026-12-11:* semantic equivalence between a
+  document and a CLI invocation does not establish reproducibility or
+  validation. A document remains a convenience (policy §5); the run archives
+  the fully expanded invocation that executed.
 - **Orbit and rotation are separate.**
   - Orbits come from one of three places: a system definition (`j2000`, with
     sourced Keplerian initial conditions, an explicit epoch, frame and
@@ -67,19 +93,22 @@ framework. The audit of the current benchmarks is
   criteria. Routine engineering defaults, tolerances and termination
   policies are chosen by the implementer, justified in the change, and made
   inspectable and configurable.
-- **Benchmarks.** The benchmark directory holds a canonical invocation for
-  each experiment behind a current advertised validation claim, recovered
-  from existing evidence without inventing missing parameters and labelled
-  as reconstructed (§9). Historical evidence, reconstructed invocations and
-  newly verified public execution are kept distinct. Rerunning is not
-  required to finish this milestone, but no benchmark validates the current
-  simulator until the §8 procedure has been run for it.
-- **End-to-end evidence** comes only from the installed `tropoi` command
-  running a canonical invocation, with no preset, experiment document or
-  component definition present. Acceptance follows §8: run the invocation,
-  then change one independent input and verify that the run used the new
-  value. Expansion of presets, documents and definitions is tested
+- **Benchmarks.** The benchmark directory covers the experiments behind the
+  current advertised validation claims, recovered from existing evidence
+  without inventing missing parameters. Historical evidence, reconstructed
+  definitions and newly verified public execution are kept distinct.
+  Rerunning benchmarks is not required, but the option is evaluated
   separately.
+  *Superseded in part on 2026-12-11:* the directory holds reconstructed
+  canonical invocations, not definitions, and no benchmark validates the
+  current simulator until the policy's §8 procedure has been run for it.
+- **End-to-end evidence** comes only from the installed `tropoi` command,
+  with no complete preset or experiment document. Component definitions are
+  allowed. Preset loading and document loading are tested separately.
+  *Superseded on 2026-12-11:* a component definition or document can no
+  longer count as end-to-end evidence on its own. Benchmark validation runs
+  the fully expanded public invocation through the ordinary simulator and
+  evaluates it under §8.
 - **GPU.**
   - The MX110 is used for development, smoke tests and bounded regressions.
   - Colab is used for large runs, spectral preparation and performance
