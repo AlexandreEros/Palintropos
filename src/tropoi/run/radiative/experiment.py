@@ -88,7 +88,9 @@ class RadiativeRun:
         self.cfg = cfg
         self.run_dir = pathlib.Path(run_dir)
         self.log = log
-        self.with_physics = bool(physics)
+        # column physics runs when the configuration has it and the caller
+        # did not ask for the adiabatic control
+        self.with_physics = bool(physics) and cfg.column_physics
         self.code = code_identity()
         self.config_sha256 = cfg.sha256()
         if not allow_dirty and (self.code.get("git_commit") is None or self.code.get("git_dirty")):
@@ -127,6 +129,15 @@ class RadiativeRun:
         self.stepper = build_stepper(cfg, model, self.coupling,
                                      boundary_layer=self.boundary_layer,
                                      stage_validator=validator)
+        self.stats = None
+        if cfg.statistics is not None:
+            from tropoi.run.zonal_statistics import OnlineStatistics
+            spinup = int(cfg.statistics["spinup_days"])
+            block = int(cfg.statistics["block_days"])
+            self.stats = OnlineStatistics(
+                nlat=cfg.nlat, nlev=model.nlev, n_degrees=cfg.l_max + 1,
+                spinup_days=spinup, block_days=block,
+                n_blocks=max(0, (cfg.days - spinup) // block))
         self.series: dict[str, list] = {}
         self._sums = None
         self._count = 0
@@ -185,7 +196,8 @@ class RadiativeRun:
         row: dict[str, Any] = {"day": day, "seconds": self.step * cfg.dt,
                                "max_abs_u": s["max_abs_u"], "t_min": s["t_min"],
                                "t_max": s["t_max"], "mean_ps": s["mean_ps"],
-                               "comp_mode": s["comp_mode"],
+                               "mean_lnps": s["mean_lnps"], "mean_T": s["mean_T"],
+                               "ke": s["ke"], "comp_mode": s["comp_mode"],
                                **{f"energy_{k}": v for k, v in energy.items()}}
         budget = None
         if self.coupling is not None:
@@ -212,6 +224,8 @@ class RadiativeRun:
         self._sample_step = self.step
         for k, v in row.items():
             self.series.setdefault(k, []).append(v)
+        if self.stats is not None:
+            self.stats.add(day, s)
         if day > self._mean_window_start():
             if self._sums is None:
                 self._sums = {k: np.zeros_like(s[k]) for k in _MEAN_FIELDS}
@@ -235,6 +249,8 @@ class RadiativeRun:
         if self._sums is not None:
             for k, v in self._sums.items():
                 arrays[f"sum_{k}"] = v
+        if self.stats is not None:
+            arrays.update(self.stats.to_arrays())
         return arrays
 
     def _write_checkpoint(self) -> pathlib.Path:
@@ -253,6 +269,7 @@ class RadiativeRun:
                 "sample_step": self._sample_step,
                 "boundary_layer": bl_state, "count": self._count,
                 "series": self.series, "energy_prev": self._energy_prev,
+                "statistics": None if self.stats is None else self.stats.meta(),
                 "config_sha256": self.config_sha256, "code": self.code,
                 "environment": environment_identity(),
                 "transform": transform_identity(self.model)}
@@ -261,6 +278,7 @@ class RadiativeRun:
         atomic_write_bytes(self.run_dir / "series.json",
                            json.dumps(self.series, sort_keys=True).encode())
         self._write_means()
+        self._write_statistics()
         self._event("checkpoint", day=self.day, step=self.step, file=path.name)
         return path
 
@@ -275,6 +293,22 @@ class RadiativeRun:
         buf = io.BytesIO()
         np.savez(buf, **doc)
         atomic_write_bytes(self.run_dir / "means.npz", buf.getvalue())
+
+    def _write_statistics(self) -> None:
+        """statistics.npz: the zonal block means and the daily scalar series
+        of :class:`~tropoi.run.zonal_statistics.OnlineStatistics`."""
+        if self.stats is None:
+            return
+        ser = self.stats.series_arrays()
+        bm = self.stats.block_means()
+        buf = io.BytesIO()
+        np.savez(buf, counts=self.stats.counts, **{f"block_{k}": v for k, v in bm.items()},
+                 **{f"series_{k}": v for k, v in ser.items()},
+                 lat=np.degrees(np.asarray(self.model.grid._latitudes_np)),
+                 sigma=self.model.sigma.full_levels_array(),
+                 dsigma=self.model.sigma.thickness_array(),
+                 gauss_weights=np.asarray(self.model.grid._gl_weights) / 2.0)
+        atomic_write_bytes(self.run_dir / "statistics.npz", buf.getvalue())
 
     def _resume(self, path: pathlib.Path) -> None:
         import cupy as cp
@@ -313,9 +347,25 @@ class RadiativeRun:
         self._count = int(meta["count"])
         # checkpoints before "sample_step" were written only at samples
         self._sample_step = int(meta.get("sample_step", sd["step"]))
+        if self.stats is not None:
+            from tropoi.run.zonal_statistics import OnlineStatistics
+            if meta.get("statistics") != self.stats.meta():
+                raise RunError(f"{path}: its statistics windows differ from this run's")
+            self.stats = OnlineStatistics.from_arrays(meta["statistics"], arrays)
         sums = {k[4:]: v for k, v in arrays.items() if k.startswith("sum_")}
         self._sums = sums or None
-        self._event("resumed", day=meta["day"], step=sd["step"], checkpoint=path.name)
+        env_now = environment_identity()
+        if meta.get("environment") != env_now:
+            self.log(f"WARNING: resuming on a different software/hardware environment "
+                     f"({meta.get('environment')} -> {env_now}); the continuation is valid "
+                     "but not bit-identical to an uninterrupted run on the original one")
+        # read_checkpoint has verified every array and the metadata against
+        # their SHA-256; the event records what was verified
+        self._event("resumed", day=meta["day"], step=sd["step"], checkpoint=path.name,
+                    verified_arrays={k: v["sha256"] for k, v in meta["arrays"].items()},
+                    verified_meta_sha256=meta["meta_sha256"],
+                    config_sha256=meta["config_sha256"], git_commit=meta["code"]["git_commit"],
+                    git_dirty=self.code.get("git_dirty"), environment=env_now)
         self.log(f"resumed {self.cfg.experiment_id} at day {meta['day']} from {path.name}")
 
     # -- the loop -------------------------------------------------------
