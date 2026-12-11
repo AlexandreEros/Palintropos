@@ -1,0 +1,65 @@
+# Held-Suarez T42L20, production run 002 (the passing run; docs/runs/hs-T42L20-prod-002).
+# Every value recorded in that capsule's config.json is stated here explicitly,
+# instead of relying on the built-in `held-suarez` definition or on code defaults.
+# (The built-in `held-suarez` definition resolves to the FAILED run 001: dt 900 s, lagged damping.)
+schema = "palintropos.experiment/1"
+model = "held_suarez"
+id = "hs-T42L20-prod-002-repro"
+description = "Held-Suarez T42L20 as recorded by hs-T42L20-prod-002 (commit a52ea20): dt 720 s, centred (Crank-Nicolson) damping inside the semi-implicit solve, 1200 d with 200 d spinup."
+
+[planet]                      # Earth-like constants of the Held-Suarez (1994) protocol
+radius_m = 6371000.0
+angular_velocity_rad_s = 7.292e-5
+gravity_m_s2 = 9.8
+
+[atmosphere]                  # dry ideal gas: c_p and kappa (R = kappa c_p), reference pressure
+cp_j_kg_k = 1004.0
+kappa = 0.2857142857142857
+reference_pressure_pa = 100000.0
+
+[physics]                     # Held-Suarez forcing: Newtonian relaxation + Rayleigh friction
+friction_time = "1 d"         # k_f = 1/(1 d) at the surface, linear to zero at sigma_b
+radiative_time_free = "40 d"  # k_a
+radiative_time_surface = "4 d" # k_s
+sigma_b = 0.7                 # shared by the friction and the thermal relaxation profiles
+delta_t_y_k = 60.0
+delta_theta_z_k = 10.0
+t_max_k = 315.0
+t_min_k = 200.0
+
+[initial]                     # isothermal rest + small seeded spectral perturbation of VORTICITY (degrees lmin..lmax)
+temperature_k = 300.0
+surface_pressure_pa = 100000.0
+perturbation_amplitude = 1e-6
+perturbation_lmin = 1
+perturbation_lmax = 8
+seed = 20260927
+
+[discretization]
+l_max = 43                    # stored degree
+retained_truncation = 42      # evolved/retained truncation (T42)
+nlat = 64
+nlon = 128
+levels = 20                   # uniform sigma levels (SigmaGrid.uniform); spacing is not selectable
+grid = "latlon"
+product_quadrature = "fine"
+batched_transforms = true
+
+[integration]                 # semi-implicit leapfrog
+step = "720 s"
+damping_scheme = "centred"       # Crank-Nicolson damping inside the SI solve (run 001 used "lagged")
+t_ref = 300.0
+raw_nu = 0.1                  # RAW time filter (Williams 2009)
+raw_alpha = 0.53
+hyperdiffusion_order = 4
+hyperdiffusion_efold = "0.1 d"
+
+[time]
+duration = "1200 d"
+spinup = "200 d"
+
+[output]
+statistics_block = "200 d"
+checkpoint_interval = "10 d"
+state_interval = "10 d"
+keep_checkpoints = 3

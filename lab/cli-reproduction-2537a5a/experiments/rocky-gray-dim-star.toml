@@ -1,0 +1,6 @@
+# ONE change from rocky-gray: a star 20 % dimmer.
+extends = "rocky-gray.toml"
+description = "rocky-gray with 0.72 L_sun."
+
+[star]
+luminosity_w = 2.75616e26

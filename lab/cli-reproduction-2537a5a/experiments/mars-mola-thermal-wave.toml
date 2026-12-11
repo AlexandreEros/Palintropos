@@ -1,0 +1,41 @@
+# Dry primitive equations over prepared MOLA terrain: the configuration recorded by
+# docs/runs/20261027T175327Z_orographic-thermal-wave_..._71c5441a (commit 71c5441a, dirty, launched by
+# examples/mola_mars_evolving.py). The terrain is the capsule's own prepared terrain (band limit 14).
+schema = "palintropos.experiment/1"
+model = "pe"
+description = "Mars-like dry PE over MOLA terrain: balanced isothermal rest + 1 K (2,2) temperature coefficient, 1 rotation."
+
+[planet]
+radius_m = 3396188.97     # 0.53307 Earth radii x 6.371e6 m (the PE core takes Earth-radius units)
+rotation_period = "24.6229 h"
+gravity_m_s2 = 3.71
+
+[atmosphere]              # dry CO2-like ideal gas
+gas_constant_j_kg_k = 191.8
+cp_j_kg_k = 735.0
+
+[terrain]
+kind = "prepared"
+path = "/home/user/Projects/Palintropos-main-2537a5a/docs/runs/20261027T175327Z_orographic-thermal-wave_rot24p62h_r3_l21_dt11080p3s_3a46f966_71c5441a/terrain"
+
+[initial]
+scenario = "orographic_thermal_wave"
+temperature_k = 210.0
+surface_pressure_pa = 610.0
+thermal_amplitude_k = 1.0
+
+[discretization]
+grid = "latlon"
+l_max = 21
+nlat = 34
+nlon = 68
+sigma_interfaces = [0.0, 0.25, 0.5, 0.75, 1.0]
+
+[integration]
+step = "60 s"             # fixed RK4 step
+
+[time]
+duration = "88642.44 s"   # one rotation period
+
+[output]
+snapshots = 9

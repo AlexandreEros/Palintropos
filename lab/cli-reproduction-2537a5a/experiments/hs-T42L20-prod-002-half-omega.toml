@@ -1,0 +1,8 @@
+# ONE change from hs-T42L20-prod-002: half Earth's angular velocity.
+# Durations, forcing time scales and output cadences stay in fixed 86 400 s days on main.
+extends = "hs-T42L20-prod-002.toml"
+id = "hs-T42L20-half-omega"
+description = "hs-T42L20-prod-002 with Omega = 3.646e-5 rad/s."
+
+[planet]
+angular_velocity_rad_s = 3.646e-5

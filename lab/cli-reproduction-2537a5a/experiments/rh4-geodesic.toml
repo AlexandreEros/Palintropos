@@ -1,0 +1,12 @@
+# RH4 on the (deprecated) geodesic backend: the configuration of the tracked one-day geodesic
+# capsules (20260713T022542Z_..._4a840226, 20260717T*_bb87c06a, 20260923T225840Z_..._9e5d0eb1).
+# The built-in `rh4` resolves to the Gauss lat-lon 32x64 grid instead (the 4a840226 lat-lon companion run).
+extends = "rh4"
+description = "RH4, geodesic subdivision 4 with the fine (resolution-5) product grid; otherwise the rh4 definition."
+
+[discretization]
+grid = "geodesic"
+resolution = 4
+product_quadrature = "fine"
+nlat = 128          # recorded by the geodesic capsules; NOT used by the geodesic grid (it uses 'resolution')
+nlon = 256

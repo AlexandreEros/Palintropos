@@ -1,0 +1,28 @@
+# Orientation experiment (north-pole, rot24h): docs/VALIDATION.md "Orientation and rotation-equivalence tests",
+# capsule *_two-vortices-north-pole_rot24h_r4_l21_*_4a840226. The current scenario 'polar_vortices' places the
+# antipodal +/-5e-5 s^-1, 10 deg Gaussian pair as recorded (see the guide for the exact centres).
+schema = "palintropos.experiment/1"
+model = "bve"
+description = "Antipodal vortex pair (north-pole), rot24h, geodesic res 4, fine product grid, l_max 21."
+
+[planet]
+radius_m = 6.371e6
+rotation_period = "24 h"
+
+[initial]
+scenario = "polar_vortices"
+
+[physics]
+viscosity_m2_s = 0.0
+
+[discretization]
+grid = "geodesic"
+resolution = 4
+l_max = 21
+product_quadrature = "fine"
+
+[time]
+duration = "5 d"
+
+[output]
+snapshot_interval = "24 h"

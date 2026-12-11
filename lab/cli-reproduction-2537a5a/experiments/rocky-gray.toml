@@ -1,0 +1,66 @@
+# A user-defined rocky planet with a dry gray-radiation atmosphere over a slab surface,
+# illuminated by its own star and orbit. Illustrative numbers, not a real body.
+# Model: radiative. NOTE: on main, the dynamics' rotation (planet.rotation_period) and the
+# illumination's spin (planet.mean_solar_day or spins_per_orbit) are separate inputs; keep
+# them consistent yourself. Here mean_solar_day = 1 / (1/P_sid - 1/P_orb) for P_sid = 30 h
+# and the Kepler-III period at 1.1 AU (36 408 366.74 s).
+schema = "palintropos.experiment/1"
+model = "radiative"
+description = "Illustrative rocky planet: gray atmosphere, 1 bar, slab surface, 30 h rotation, a = 1.1 AU, e = 0.02."
+
+[planet]
+radius_m = 5.5e6
+gravity_m_s2 = 8.5
+rotation_period = "30 h"                 # dynamics (Coriolis)
+mean_solar_day = "108321.31906775056 s"  # illumination (consistent with 30 h sidereal)
+subsolar_longitude_at_epoch_deg = 0.0
+
+[star]
+luminosity_w = 3.4452e26                 # 0.9 L_sun
+gm_m3_s2 = 1.3271244e20
+
+[orbit]
+semimajor_axis_au = 1.1
+eccentricity = 0.02
+obliquity_deg = 15.0
+perihelion_longitude_deg = 0.0
+epoch = "perihelion"
+
+[atmosphere]
+gas_constant_j_kg_k = 287.04
+cp_j_kg_k = 1004.64
+reference_pressure_pa = 100000.0
+
+[surface]                                # mixed-layer slab
+heat_capacity_j_m2_k = 1.0e7
+albedo = 0.3
+emissivity = 1.0
+initial_temperature_k = 280.0
+
+[initial]
+kind = "isothermal"
+temperature_k = 260.0
+
+[physics]
+longwave = {kind = "power_law", tau0 = 2.0, exponent = 2.0, p0 = 100000.0}
+shortwave = {kind = "transparent"}
+convection = {timescale = 0.0}
+sensible = {roughness_length = 3.21e-05, critical_richardson = 1.0, gustiness = 1.0}
+drag = {kind = "held_suarez", k_f_per_day = 1.0, sigma_b = 0.7}
+frictional_heating = true
+
+[discretization]
+l_max = 22
+retained_truncation = 21
+nlat = 32
+nlon = 64
+vertical = {kind = "frierson", nlev = 25}
+
+[integration]
+step = "1200 s"
+
+[time]
+duration = "100 d"
+
+[output]
+state_interval = "1 d"

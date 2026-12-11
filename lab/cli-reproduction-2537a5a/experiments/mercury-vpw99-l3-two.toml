@@ -1,0 +1,12 @@
+# Planet One G-M L3 (docs/validation/planet-one-evidence/l3-vpw99.json): VPW99 Model TWO, production
+# settings, G = 0, the 0N 0E column. VPW99 quote 427 K at depth; the recorded Palintropos value is
+# 425.78 K (cycle-mean T at 1 m from the FV reconstruction, computed by tools/planet_one, not tropoi).
+extends = "mercury-vpw99-production.toml"
+id = "mercury-vpw99-l3-two"
+description = "VPW99 Model TWO, G = 0, column 0N 0E, production grid (Planet One L3)."
+
+[surface]
+geothermal_flux_w_m2 = 0.0
+
+[discretization]
+columns = {kind = "points", lat_deg = [0.0], lon_deg = [0.0]}

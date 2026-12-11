@@ -1,0 +1,404 @@
+checkout: 2537a5a35a87245ab83a30a31b0fd4d08770eae0; compiled native libraries: 0
+
+===== Held-Suarez
+
+### built-in held-suarez vs prod-001 (failed B2)
+$ tropoi inspect held-suarez --json   vs   runs/hs-T42L20-prod-001/config.json
+experiment_id: resolved 'held-suarez' != recorded 'hs-T42L20-prod-001'
+1 difference(s)
+
+### built-in held-suarez vs prod-002 (passed)
+$ tropoi inspect held-suarez --json   vs   runs/hs-T42L20-prod-002/config.json
+damping_scheme: resolved 'lagged' != recorded 'centred'
+dt: resolved 900.0 != recorded 720.0
+experiment_id: resolved 'held-suarez' != recorded 'hs-T42L20-prod-002'
+3 difference(s)
+
+### held-suarez + 720 s + centred vs prod-002
+$ tropoi inspect held-suarez --set integration.step="720 s" --set integration.damping_scheme="centred" --json   vs   runs/hs-T42L20-prod-002/config.json
+experiment_id: resolved 'held-suarez' != recorded 'hs-T42L20-prod-002'
+1 difference(s)
+
+### lab hs-T42L20-prod-002 vs prod-002
+$ tropoi inspect hs-T42L20-prod-002 --json   vs   runs/hs-T42L20-prod-002/config.json
+experiment_id: resolved 'hs-T42L20-prod-002-repro' != recorded 'hs-T42L20-prod-002'
+1 difference(s)
+
+===== BVE
+
+### built-in rh4 vs 4a840226 lat-lon
+$ tropoi inspect rh4 --json   vs   runs/20260713T022748Z_rh4_rot24h_r4_l21_dt6h_4a840226/config.json
+n_snapshots: only resolved = None
+snapshot_mode: only resolved = 'interval'
+2 difference(s) (ignored: ['experiment', 'out', 'overwrite', 'plots', 'run_id', 'snapshot_times'])
+
+### built-in rh4 vs 4a840226 geodesic
+$ tropoi inspect rh4 --json   vs   runs/20260713T022542Z_rh4_rot24h_r4_l21_dt6h_4a840226/config.json
+grid: resolved 'latlon' != recorded 'geodesic'
+n_snapshots: only resolved = None
+nlat: resolved 32 != recorded 128
+nlon: resolved 64 != recorded 256
+snapshot_mode: only resolved = 'interval'
+5 difference(s) (ignored: ['experiment', 'out', 'overwrite', 'plots', 'run_id', 'snapshot_times'])
+
+### lab rh4-geodesic vs 4a840226 geodesic
+$ tropoi inspect rh4-geodesic --json   vs   runs/20260713T022542Z_rh4_rot24h_r4_l21_dt6h_4a840226/config.json
+n_snapshots: only resolved = None
+snapshot_mode: only resolved = 'interval'
+2 difference(s) (ignored: ['experiment', 'out', 'overwrite', 'plots', 'run_id', 'snapshot_times'])
+
+### lab rh4-geodesic vs 9e5d0eb1
+$ tropoi inspect rh4-geodesic --json   vs   runs/20260923T225840Z_rh4_rot24h_r4_l21_dt6h_9e5d0eb1/config.json
+0 difference(s) (ignored: ['experiment', 'out', 'overwrite', 'plots', 'run_id', 'snapshot_times'])
+
+### lab rh4-geodesic vs bb87c06a (004524Z)
+$ tropoi inspect rh4-geodesic --json   vs   runs/20260717T004524Z_rh4_rot24h_r4_l21_dt6h_bb87c06a/config.json
+0 difference(s) (ignored: ['experiment', 'out', 'overwrite', 'plots', 'run_id', 'snapshot_times'])
+
+### lab rh4-geodesic vs bb87c06a (004614Z)
+$ tropoi inspect rh4-geodesic --json   vs   runs/20260717T004614Z_rh4_rot24h_r4_l21_dt6h_bb87c06a/config.json
+0 difference(s) (ignored: ['experiment', 'out', 'overwrite', 'plots', 'run_id', 'snapshot_times'])
+
+### lab rh4-geodesic vs 0678ac18 (no grid recorded)
+$ tropoi inspect rh4-geodesic --json   vs   runs/20260712T080551Z_rh4_rot24h_r4_l21_dt6h_0678ac18/config.json
+grid: only resolved = 'geodesic'
+n_snapshots: only resolved = None
+product_quadrature: only resolved = 'fine'
+snapshot_mode: only resolved = 'interval'
+4 difference(s) (ignored: ['experiment', 'out', 'overwrite', 'plots', 'run_id', 'snapshot_times'])
+
+### lab bve-two-vortices-readme vs 50ae9e93
+$ tropoi inspect bve-two-vortices-readme --json   vs   runs/20260926T051829Z_two-vortices_rot24h_r4_l21_dt120h_e5dfc047_50ae9e93/config.json
+0 difference(s) (ignored: ['experiment', 'out', 'overwrite', 'plots', 'run_id', 'snapshot_times'])
+
+### lab bve-orientation-north-pole-norot
+$ tropoi inspect bve-orientation-north-pole-norot --json   vs   runs/20260713T024849Z_two-vortices-north-pole_norot_r4_l21_dt12h_4a840226/config.json
+custom_initial_condition: only recorded = {'kind': 'antipodal_gaussian_vortex_pair', 'positive_center_lat_deg': 89.999999, 'positive_center_lon_deg': 0.0, 'negative_center': 'antipode', 'amplitude_s-1': 5e-05, 'sigma_deg': 10.0}
+n_snapshots: only resolved = None
+scenario: resolved 'polar_vortices' != recorded 'two-vortices-north-pole'
+snapshot_mode: only resolved = 'interval'
+4 difference(s) (ignored: ['experiment', 'nlat', 'nlon', 'out', 'overwrite', 'plots', 'run_id', 'snapshot_times'])
+
+### lab bve-orientation-north-pole-rot24h
+$ tropoi inspect bve-orientation-north-pole-rot24h --json   vs   runs/20260713T044006Z_two-vortices-north-pole_rot24h_r4_l21_dt24h_4a840226/config.json
+custom_initial_condition: only recorded = {'kind': 'antipodal_gaussian_vortex_pair', 'positive_center_lat_deg': 89.999999, 'positive_center_lon_deg': 0.0, 'negative_center': 'antipode', 'amplitude_s-1': 5e-05, 'sigma_deg': 10.0}
+n_snapshots: only resolved = None
+scenario: resolved 'polar_vortices' != recorded 'two-vortices-north-pole'
+snapshot_mode: only resolved = 'interval'
+4 difference(s) (ignored: ['experiment', 'nlat', 'nlon', 'out', 'overwrite', 'plots', 'run_id', 'snapshot_times'])
+
+### lab bve-orientation-equator-90e-norot
+$ tropoi inspect bve-orientation-equator-90e-norot --json   vs   runs/20260713T024914Z_two-vortices-equator-90e_norot_r4_l21_dt12h_4a840226/config.json
+custom_initial_condition: only recorded = {'kind': 'antipodal_gaussian_vortex_pair', 'positive_center_lat_deg': 0.0, 'positive_center_lon_deg': 90.0, 'negative_center': 'antipode', 'amplitude_s-1': 5e-05, 'sigma_deg': 10.0}
+n_snapshots: only resolved = None
+scenario: resolved 'equatorial_vortices' != recorded 'two-vortices-equator-90e'
+snapshot_mode: only resolved = 'interval'
+4 difference(s) (ignored: ['experiment', 'nlat', 'nlon', 'out', 'overwrite', 'plots', 'run_id', 'snapshot_times'])
+
+### lab bve-orientation-equator-90e-rot24h
+$ tropoi inspect bve-orientation-equator-90e-rot24h --json   vs   runs/20260713T044053Z_two-vortices-equator-90e_rot24h_r4_l21_dt24h_4a840226/config.json
+custom_initial_condition: only recorded = {'kind': 'antipodal_gaussian_vortex_pair', 'positive_center_lat_deg': 0.0, 'positive_center_lon_deg': 90.0, 'negative_center': 'antipode', 'amplitude_s-1': 5e-05, 'sigma_deg': 10.0}
+n_snapshots: only resolved = None
+scenario: resolved 'equatorial_vortices' != recorded 'two-vortices-equator-90e'
+snapshot_mode: only resolved = 'interval'
+4 difference(s) (ignored: ['experiment', 'nlat', 'nlon', 'out', 'overwrite', 'plots', 'run_id', 'snapshot_times'])
+
+### 0N 0E orientation capsules (20260713T024900Z, 20260713T044027Z): no current scenario places the pair there
+
+===== SWE
+
+### lab williamson5-T63 vs 668e6c9a
+$ tropoi inspect williamson5-T63 --json   vs   runs/20260730T011700Z_williamson5_rot23p93h_r4_l63_dt120h_45406d82_668e6c9a/config.json
+product_quadrature: only recorded = 'fine'
+solver: only recorded = 'swe'
+w5_canonical: only recorded = True
+w5_cone_height_m: only recorded = 2000.0
+w5_cone_lat_deg: only recorded = 30.0
+w5_cone_lon_deg: only recorded = -90.0
+w5_cone_radius_rad: only recorded = 0.3490658503988659
+w5_projection: only recorded = 'state-grid-analysis-full-truncation'
+w5_u0_ms: only recorded = 20.0
+9 difference(s) (ignored: ['experiment', 'mountain_height_m', 'mountain_lat_deg', 'mountain_lon_deg', 'mountain_width_deg', 'out', 'overwrite', 'plots', 'run_id', 'snapshot_times'])
+
+### williamson5 with flat terrain
+error: williamson5: scenario 'williamson5' owns its terrain (the canonical conical mountain); remove ['topography']
+
+===== PE (MOLA)
+
+### lab mars-mola-thermal-wave vs 71c5441a
+$ tropoi inspect mars-mola-thermal-wave --json   vs   runs/20261027T175327Z_orographic-thermal-wave_rot24p62h_r3_l21_dt11080p3s_3a46f966_71c5441a/config.json
+initial_perturbation: only recorded = {'base_state': 'orographic_isothermal_rest', 'field': 'temperature', 'degree': 2, 'order': 2, 'coefficient_real_K': 1.0, 'coefficient_imag_K': 0.0, 'normalization': 'orthonormal complex Y_lm; real field = a_l0 Y_l0 + 2 Re sum_{m>0} a_lm Y_lm', 'pointwise_peak_K': 0.7725484040463791, 'vertical_profile': 'uniform', 'vertical_weights': [1.0, 1.0, 1.0, 1.0]}
+product_quadrature: only recorded = 'fine'
+solver: only recorded = 'pe'
+terrain: only resolved = '/home/user/Projects/Palintropos-main-2537a5a/docs/runs/20261027T175327Z_orographic-thermal-wave_rot24p62h_r3_l21_dt11080p3s_3a46f966_71c5441a/terrain'
+4 difference(s) (ignored: ['experiment', 'mountain_height_m', 'mountain_lat_deg', 'mountain_lon_deg', 'mountain_width_deg', 'out', 'overwrite', 'plots', 'run_id', 'snapshot_times', 'topography_parameters'])
+
+===== radiative: every recorded config.json with an insolation
+
+### radiation/evidence/dev-mars-gray-flat-T21L25-30d-b3aaef8-l4/config.json
+$ tropoi inspect dev-mars-gray-flat --set time.duration="30 d" --set physics.frictional_heating=false --json   vs   radiation/evidence/dev-mars-gray-flat-T21L25-30d-b3aaef8-l4/config.json
+0 difference(s) (ignored: ['experiment_id', 'insolation'])
+  insolation differences:
+    insolation.kind: resolved 'orbital' != recorded 'instantaneous'
+    insolation.solar_day: only recorded = 88440.0
+    insolation.spin: only resolved = {'mean_solar_day': 88440.0, 'subsolar_longitude_at_epoch_deg': 0.0}
+
+### radiation/evidence/dev-mars-gray-flat-bl-T21L25-60d-06f5356-l4/config.json
+$ tropoi inspect dev-mars-gray-flat-bl --set time.duration="60 d" --set physics.frictional_heating=false --json   vs   radiation/evidence/dev-mars-gray-flat-bl-T21L25-60d-06f5356-l4/config.json
+0 difference(s) (ignored: ['experiment_id', 'insolation'])
+  insolation differences:
+    insolation.kind: resolved 'orbital' != recorded 'instantaneous'
+    insolation.solar_day: only recorded = 88440.0
+    insolation.spin: only resolved = {'mean_solar_day': 88440.0, 'subsolar_longitude_at_epoch_deg': 0.0}
+
+### radiation/evidence/dev-mars-gray-flat-bl-heated-T21L25-60d-06f5356-l4/config.json
+$ tropoi inspect dev-mars-gray-flat-bl --set time.duration="60 d" --set physics.frictional_heating=true --json   vs   radiation/evidence/dev-mars-gray-flat-bl-heated-T21L25-60d-06f5356-l4/config.json
+0 difference(s) (ignored: ['experiment_id', 'insolation'])
+  insolation differences:
+    insolation.kind: resolved 'orbital' != recorded 'instantaneous'
+    insolation.solar_day: only recorded = 88440.0
+    insolation.spin: only resolved = {'mean_solar_day': 88440.0, 'subsolar_longitude_at_epoch_deg': 0.0}
+
+### radiation/evidence/dev-mars-gray-flat-bl-most-T21L25-60d-8e98d7b-t4/config.json
+$ tropoi inspect dev-mars-gray-flat-bl-most --set time.duration="60 d" --set physics.frictional_heating=false --json   vs   radiation/evidence/dev-mars-gray-flat-bl-most-T21L25-60d-8e98d7b-t4/config.json
+0 difference(s) (ignored: ['experiment_id', 'insolation'])
+  insolation differences:
+    insolation.kind: resolved 'orbital' != recorded 'instantaneous'
+    insolation.solar_day: only recorded = 88440.0
+    insolation.spin: only resolved = {'mean_solar_day': 88440.0, 'subsolar_longitude_at_epoch_deg': 0.0}
+
+### radiation/evidence/dev-mars-gray-flat-bl-most-heated-T21L25-60d-8e98d7b-t4/config.json
+$ tropoi inspect dev-mars-gray-flat-bl-most --set time.duration="60 d" --set physics.frictional_heating=true --json   vs   radiation/evidence/dev-mars-gray-flat-bl-most-heated-T21L25-60d-8e98d7b-t4/config.json
+0 difference(s) (ignored: ['experiment_id', 'insolation'])
+  insolation differences:
+    insolation.kind: resolved 'orbital' != recorded 'instantaneous'
+    insolation.solar_day: only recorded = 88440.0
+    insolation.spin: only resolved = {'mean_solar_day': 88440.0, 'subsolar_longitude_at_epoch_deg': 0.0}
+
+### radiation/evidence/dev-mars-gray-flat-heated-T21L25-30d-b3aaef8-l4/config.json
+$ tropoi inspect dev-mars-gray-flat --set time.duration="30 d" --set physics.frictional_heating=true --json   vs   radiation/evidence/dev-mars-gray-flat-heated-T21L25-30d-b3aaef8-l4/config.json
+0 difference(s) (ignored: ['experiment_id', 'insolation'])
+  insolation differences:
+    insolation.kind: resolved 'orbital' != recorded 'instantaneous'
+    insolation.solar_day: only recorded = 88440.0
+    insolation.spin: only resolved = {'mean_solar_day': 88440.0, 'subsolar_longitude_at_epoch_deg': 0.0}
+
+### radiation/evidence/dev-mars-gray-flat-sponge-T21L25-30d-e38890e-l4/config.json
+$ tropoi inspect dev-mars-gray-flat-sponge --set time.duration="30 d" --set physics.frictional_heating=false --json   vs   radiation/evidence/dev-mars-gray-flat-sponge-T21L25-30d-e38890e-l4/config.json
+0 difference(s) (ignored: ['experiment_id', 'insolation'])
+  insolation differences:
+    insolation.kind: resolved 'orbital' != recorded 'instantaneous'
+    insolation.solar_day: only recorded = 88440.0
+    insolation.spin: only resolved = {'mean_solar_day': 88440.0, 'subsolar_longitude_at_epoch_deg': 0.0}
+
+### radiation/evidence/dev-mars-gray-flat-sponge-heated-T21L25-30d-e38890e-l4/config.json
+$ tropoi inspect dev-mars-gray-flat-sponge --set time.duration="30 d" --set physics.frictional_heating=true --json   vs   radiation/evidence/dev-mars-gray-flat-sponge-heated-T21L25-30d-e38890e-l4/config.json
+0 difference(s) (ignored: ['experiment_id', 'insolation'])
+  insolation differences:
+    insolation.kind: resolved 'orbital' != recorded 'instantaneous'
+    insolation.solar_day: only recorded = 88440.0
+    insolation.spin: only resolved = {'mean_solar_day': 88440.0, 'subsolar_longitude_at_epoch_deg': 0.0}
+
+### radiation/evidence/dev-mars-gray-flat-sponge-implicit-T21L25-60d-63d05a2-t4/config.json
+$ tropoi inspect dev-mars-gray-flat-sponge-implicit --set time.duration="60 d" --set physics.frictional_heating=false --json   vs   radiation/evidence/dev-mars-gray-flat-sponge-implicit-T21L25-60d-63d05a2-t4/config.json
+0 difference(s) (ignored: ['experiment_id', 'insolation'])
+  insolation differences:
+    insolation.kind: resolved 'orbital' != recorded 'instantaneous'
+    insolation.solar_day: only recorded = 88440.0
+    insolation.spin: only resolved = {'mean_solar_day': 88440.0, 'subsolar_longitude_at_epoch_deg': 0.0}
+
+### radiation/evidence/dev-mars-gray-flat-sponge-implicit-heated-T21L25-60d-63d05a2-t4/config.json
+$ tropoi inspect dev-mars-gray-flat-sponge-implicit --set time.duration="60 d" --set physics.frictional_heating=true --json   vs   radiation/evidence/dev-mars-gray-flat-sponge-implicit-heated-T21L25-60d-63d05a2-t4/config.json
+0 difference(s) (ignored: ['experiment_id', 'insolation'])
+  insolation differences:
+    insolation.kind: resolved 'orbital' != recorded 'instantaneous'
+    insolation.solar_day: only recorded = 88440.0
+    insolation.spin: only resolved = {'mean_solar_day': 88440.0, 'subsolar_longitude_at_epoch_deg': 0.0}
+
+### radiation/evidence/dev-thai-ben1-ck-heated-T21L40-809ffdd/config.json
+$ tropoi inspect dev-thai-ben1-ck --set time.duration="5 d" --set physics.frictional_heating=true --json   vs   radiation/evidence/dev-thai-ben1-ck-heated-T21L40-809ffdd/config.json
+0 difference(s) (ignored: ['experiment_id', 'insolation'])
+  insolation differences:
+    insolation.eccentricity: only resolved = 0.0
+    insolation.kind: resolved 'orbital' != recorded 'tidally_locked'
+    insolation.period: only resolved = 527040.0
+    insolation.spin: only resolved = {'spins_per_orbit': 1, 'subsolar_longitude_at_epoch_deg': 0.0}
+
+### radiation/evidence/dev-thai-ben1-lwck-heated-T21L40-9f8c776/config.json
+$ tropoi inspect dev-thai-ben1 --set time.duration="5 d" --set physics.frictional_heating=true --json   vs   radiation/evidence/dev-thai-ben1-lwck-heated-T21L40-9f8c776/config.json
+0 difference(s) (ignored: ['experiment_id', 'insolation'])
+  insolation differences:
+    insolation.eccentricity: only resolved = 0.0
+    insolation.kind: resolved 'orbital' != recorded 'tidally_locked'
+    insolation.period: only resolved = 527040.0
+    insolation.spin: only resolved = {'spins_per_orbit': 1, 'subsolar_longitude_at_epoch_deg': 0.0}
+
+### radiation/evidence/dev-thai-ben2-ck-heated-T21L40-809ffdd/config.json
+$ tropoi inspect dev-thai-ben2-ck --set time.duration="5 d" --set physics.frictional_heating=true --json   vs   radiation/evidence/dev-thai-ben2-ck-heated-T21L40-809ffdd/config.json
+0 difference(s) (ignored: ['experiment_id', 'insolation'])
+  insolation differences:
+    insolation.eccentricity: only resolved = 0.0
+    insolation.kind: resolved 'orbital' != recorded 'tidally_locked'
+    insolation.period: only resolved = 527040.0
+    insolation.spin: only resolved = {'spins_per_orbit': 1, 'subsolar_longitude_at_epoch_deg': 0.0}
+
+### radiation/evidence/dev-thai-ben2-ck-heated-T21L40-9b2060c-layer-linear/config.json
+$ tropoi inspect dev-thai-ben2-ck-layer-linear --set time.duration="5 d" --set physics.frictional_heating=true --json   vs   radiation/evidence/dev-thai-ben2-ck-heated-T21L40-9b2060c-layer-linear/config.json
+0 difference(s) (ignored: ['experiment_id', 'insolation'])
+  insolation differences:
+    insolation.eccentricity: only resolved = 0.0
+    insolation.kind: resolved 'orbital' != recorded 'tidally_locked'
+    insolation.period: only resolved = 527040.0
+    insolation.spin: only resolved = {'spins_per_orbit': 1, 'subsolar_longitude_at_epoch_deg': 0.0}
+
+### radiation/evidence/dev-thai-ben2-ck-heated-T21L40-9b2060c-linear/config.json
+$ tropoi inspect dev-thai-ben2-ck --set time.duration="5 d" --set physics.frictional_heating=true --json   vs   radiation/evidence/dev-thai-ben2-ck-heated-T21L40-9b2060c-linear/config.json
+0 difference(s) (ignored: ['experiment_id', 'insolation'])
+  insolation differences:
+    insolation.eccentricity: only resolved = 0.0
+    insolation.kind: resolved 'orbital' != recorded 'tidally_locked'
+    insolation.period: only resolved = 527040.0
+    insolation.spin: only resolved = {'spins_per_orbit': 1, 'subsolar_longitude_at_epoch_deg': 0.0}
+
+### radiation/evidence/dev-thai-ben2-lwck-heated-T21L40-9f8c776/config.json
+$ tropoi inspect dev-thai-ben2 --set time.duration="5 d" --set physics.frictional_heating=true --json   vs   radiation/evidence/dev-thai-ben2-lwck-heated-T21L40-9f8c776/config.json
+0 difference(s) (ignored: ['experiment_id', 'insolation'])
+  insolation differences:
+    insolation.eccentricity: only resolved = 0.0
+    insolation.kind: resolved 'orbital' != recorded 'tidally_locked'
+    insolation.period: only resolved = 527040.0
+    insolation.spin: only resolved = {'spins_per_orbit': 1, 'subsolar_longitude_at_epoch_deg': 0.0}
+
+### radiation/evidence/earth-gray-dry-T21L25-300d-d376c67-l4/config.json
+$ tropoi inspect earth-gray-dry --set time.duration="300 d" --set physics.frictional_heating=false --json   vs   radiation/evidence/earth-gray-dry-T21L25-300d-d376c67-l4/config.json
+0 difference(s) (ignored: ['experiment_id', 'insolation'])
+  insolation differences:
+
+### radiation/evidence/earth-gray-dry-T21L25-300d/config.json
+$ tropoi inspect earth-gray-dry --set time.duration="300 d" --set physics.frictional_heating=false --json   vs   radiation/evidence/earth-gray-dry-T21L25-300d/config.json
+0 difference(s) (ignored: ['experiment_id', 'insolation'])
+  insolation differences:
+
+### radiation/evidence/earth-gray-dry-T21L25-partial/config.json
+$ tropoi inspect earth-gray-dry --set time.duration="300 d" --set physics.frictional_heating=false --json   vs   radiation/evidence/earth-gray-dry-T21L25-partial/config.json
+0 difference(s) (ignored: ['experiment_id', 'insolation'])
+  insolation differences:
+
+### radiation/evidence/earth-gray-dry-heated-T21L25-300d-colab/config.json
+$ tropoi inspect earth-gray-dry --set time.duration="300 d" --set physics.frictional_heating=true --json   vs   radiation/evidence/earth-gray-dry-heated-T21L25-300d-colab/config.json
+0 difference(s) (ignored: ['experiment_id', 'insolation'])
+  insolation differences:
+
+### radiation/evidence/earth-gray-dry-heated-T21L25-300d-d376c67-l4/config.json
+$ tropoi inspect earth-gray-dry --set time.duration="300 d" --set physics.frictional_heating=true --json   vs   radiation/evidence/earth-gray-dry-heated-T21L25-300d-d376c67-l4/config.json
+0 difference(s) (ignored: ['experiment_id', 'insolation'])
+  insolation differences:
+
+### radiation/evidence/earth-gray-dry-heated-T21L25-300d/config.json
+$ tropoi inspect earth-gray-dry --set time.duration="300 d" --set physics.frictional_heating=true --json   vs   radiation/evidence/earth-gray-dry-heated-T21L25-300d/config.json
+0 difference(s) (ignored: ['experiment_id', 'insolation'])
+  insolation differences:
+
+### radiation/evidence/jupiter-sl09-T21L30-200d/config.json
+$ tropoi inspect jupiter-schneider-liu --set time.duration="200 d" --set physics.frictional_heating=false --json   vs   radiation/evidence/jupiter-sl09-T21L30-200d/config.json
+0 difference(s) (ignored: ['experiment_id', 'insolation'])
+  insolation differences:
+    insolation.period: only resolved = 374336251.20000005
+
+### radiation/evidence/jupiter-sl09-heated-T21L30-200d-colab/config.json
+$ tropoi inspect jupiter-schneider-liu --set time.duration="200 d" --set physics.frictional_heating=true --json   vs   radiation/evidence/jupiter-sl09-heated-T21L30-200d-colab/config.json
+0 difference(s) (ignored: ['experiment_id', 'insolation'])
+  insolation differences:
+    insolation.period: only resolved = 374336251.20000005
+
+### runs/dev-mars-gray-flat-T21L25-b3aaef8/config.json
+$ tropoi inspect dev-mars-gray-flat --set time.duration="30 d" --set physics.frictional_heating=false --json   vs   runs/dev-mars-gray-flat-T21L25-b3aaef8/config.json
+0 difference(s) (ignored: ['experiment_id', 'insolation'])
+  insolation differences:
+    insolation.kind: resolved 'orbital' != recorded 'instantaneous'
+    insolation.solar_day: only recorded = 88440.0
+    insolation.spin: only resolved = {'mean_solar_day': 88440.0, 'subsolar_longitude_at_epoch_deg': 0.0}
+
+### runs/dev-mars-gray-flat-heated-T21L25-b3aaef8/config.json
+$ tropoi inspect dev-mars-gray-flat --set time.duration="30 d" --set physics.frictional_heating=true --json   vs   runs/dev-mars-gray-flat-heated-T21L25-b3aaef8/config.json
+0 difference(s) (ignored: ['experiment_id', 'insolation'])
+  insolation differences:
+    insolation.kind: resolved 'orbital' != recorded 'instantaneous'
+    insolation.solar_day: only recorded = 88440.0
+    insolation.spin: only resolved = {'mean_solar_day': 88440.0, 'subsolar_longitude_at_epoch_deg': 0.0}
+
+### runs/dev-mars-gray-flat-sponge-T21L25-e38890e/config.json
+$ tropoi inspect dev-mars-gray-flat-sponge --set time.duration="30 d" --set physics.frictional_heating=false --json   vs   runs/dev-mars-gray-flat-sponge-T21L25-e38890e/config.json
+0 difference(s) (ignored: ['experiment_id', 'insolation'])
+  insolation differences:
+    insolation.kind: resolved 'orbital' != recorded 'instantaneous'
+    insolation.solar_day: only recorded = 88440.0
+    insolation.spin: only resolved = {'mean_solar_day': 88440.0, 'subsolar_longitude_at_epoch_deg': 0.0}
+
+### runs/dev-mars-gray-flat-sponge-heated-T21L25-e38890e/config.json
+$ tropoi inspect dev-mars-gray-flat-sponge --set time.duration="30 d" --set physics.frictional_heating=true --json   vs   runs/dev-mars-gray-flat-sponge-heated-T21L25-e38890e/config.json
+0 difference(s) (ignored: ['experiment_id', 'insolation'])
+  insolation differences:
+    insolation.kind: resolved 'orbital' != recorded 'instantaneous'
+    insolation.solar_day: only recorded = 88440.0
+    insolation.spin: only resolved = {'mean_solar_day': 88440.0, 'subsolar_longitude_at_epoch_deg': 0.0}
+
+### runs/dev-mars-gray-flat-sponge-implicit-T21L25-63d05a2/config.json
+$ tropoi inspect dev-mars-gray-flat-sponge-implicit --set time.duration="60 d" --set physics.frictional_heating=false --json   vs   runs/dev-mars-gray-flat-sponge-implicit-T21L25-63d05a2/config.json
+0 difference(s) (ignored: ['experiment_id', 'insolation'])
+  insolation differences:
+    insolation.kind: resolved 'orbital' != recorded 'instantaneous'
+    insolation.solar_day: only recorded = 88440.0
+    insolation.spin: only resolved = {'mean_solar_day': 88440.0, 'subsolar_longitude_at_epoch_deg': 0.0}
+
+### runs/dev-mars-gray-flat-sponge-implicit-heated-T21L25-63d05a2/config.json
+$ tropoi inspect dev-mars-gray-flat-sponge-implicit --set time.duration="60 d" --set physics.frictional_heating=true --json   vs   runs/dev-mars-gray-flat-sponge-implicit-heated-T21L25-63d05a2/config.json
+0 difference(s) (ignored: ['experiment_id', 'insolation'])
+  insolation differences:
+    insolation.kind: resolved 'orbital' != recorded 'instantaneous'
+    insolation.solar_day: only recorded = 88440.0
+    insolation.spin: only resolved = {'mean_solar_day': 88440.0, 'subsolar_longitude_at_epoch_deg': 0.0}
+
+### runs/earth-gray-dry-T21L25-b2b8ea2/config.json
+$ tropoi inspect earth-gray-dry --set time.duration="300 d" --set physics.frictional_heating=false --json   vs   runs/earth-gray-dry-T21L25-b2b8ea2/config.json
+0 difference(s) (ignored: ['experiment_id', 'insolation'])
+  insolation differences:
+
+### runs/earth-gray-dry-T21L25-d376c67/config.json
+$ tropoi inspect earth-gray-dry --set time.duration="300 d" --set physics.frictional_heating=false --json   vs   runs/earth-gray-dry-T21L25-d376c67/config.json
+0 difference(s) (ignored: ['experiment_id', 'insolation'])
+  insolation differences:
+
+### runs/earth-gray-dry-T21L25/config.json
+$ tropoi inspect earth-gray-dry --set time.duration="300 d" --set physics.frictional_heating=false --json   vs   runs/earth-gray-dry-T21L25/config.json
+0 difference(s) (ignored: ['experiment_id', 'insolation'])
+  insolation differences:
+
+### runs/earth-gray-dry-heated-T21L25-d376c67/config.json
+$ tropoi inspect earth-gray-dry --set time.duration="300 d" --set physics.frictional_heating=true --json   vs   runs/earth-gray-dry-heated-T21L25-d376c67/config.json
+0 difference(s) (ignored: ['experiment_id', 'insolation'])
+  insolation differences:
+
+### runs/earth-gray-dry-heated-T21L25-d38d2a3-colab/config.json
+$ tropoi inspect earth-gray-dry --set time.duration="300 d" --set physics.frictional_heating=true --json   vs   runs/earth-gray-dry-heated-T21L25-d38d2a3-colab/config.json
+0 difference(s) (ignored: ['experiment_id', 'insolation'])
+  insolation differences:
+
+### runs/earth-gray-dry-heated-T21L25-d38d2a3/config.json
+$ tropoi inspect earth-gray-dry --set time.duration="300 d" --set physics.frictional_heating=true --json   vs   runs/earth-gray-dry-heated-T21L25-d38d2a3/config.json
+0 difference(s) (ignored: ['experiment_id', 'insolation'])
+  insolation differences:
+
+### runs/jupiter-sl09-T21L30-b2b8ea2/config.json
+$ tropoi inspect jupiter-schneider-liu --set time.duration="200 d" --set physics.frictional_heating=false --json   vs   runs/jupiter-sl09-T21L30-b2b8ea2/config.json
+0 difference(s) (ignored: ['experiment_id', 'insolation'])
+  insolation differences:
+    insolation.period: only resolved = 374336251.20000005
+
+### runs/jupiter-sl09-heated-T21L30-d38d2a3-colab/config.json
+$ tropoi inspect jupiter-schneider-liu --set time.duration="200 d" --set physics.frictional_heating=true --json   vs   runs/jupiter-sl09-heated-T21L30-d38d2a3-colab/config.json
+0 difference(s) (ignored: ['experiment_id', 'insolation'])
+  insolation differences:
+    insolation.period: only resolved = 374336251.20000005
+
+radiative records compared: 38

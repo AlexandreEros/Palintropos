@@ -1,0 +1,28 @@
+# The README's BVE example: 20260926T051829Z_two-vortices_rot24h_r4_l21_dt120h_e5dfc047_50ae9e93
+# (Gauss lat-lon 128x256 despite the 'r4' token in its id).
+schema = "palintropos.experiment/1"
+model = "bve"
+description = "Two opposite-signed Gaussian vortices at +/-33 deg, 24 h rotation, l_max 21 on Gauss lat-lon 128x256, 25 days, 6 states."
+
+[planet]
+radius_m = 6.371e6
+rotation_period = "24 h"
+
+[initial]
+scenario = "two_vortices"
+
+[physics]
+viscosity_m2_s = 0.0
+
+[discretization]
+grid = "latlon"
+l_max = 21
+nlat = 128
+nlon = 256
+product_quadrature = "fine"
+
+[time]
+duration = "25 d"
+
+[output]
+snapshots = 6

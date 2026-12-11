@@ -1,0 +1,6 @@
+# ONE change from rocky-airless: a circular orbit. Everything else is inherited.
+extends = "rocky-airless.toml"
+description = "rocky-airless with eccentricity 0."
+
+[orbit]
+eccentricity = 0.0

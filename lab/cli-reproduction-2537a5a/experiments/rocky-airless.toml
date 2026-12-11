@@ -1,0 +1,61 @@
+# A user-defined airless rocky planet: uniform constant-property regolith under an
+# eccentric orbit around a Sun-like star. Every number is illustrative, not a real body.
+# Model: airless (independent conductive columns). Gravity and atmosphere are not inputs
+# of this model; rotation enters only through the illumination (spins_per_orbit or
+# mean_solar_day), and the illumination cycle must be an exact recurrence of the geometry.
+schema = "palintropos.experiment/1"
+model = "airless"
+description = "Illustrative airless rocky planet: uniform regolith, a = 0.8 AU, e = 0.05, 20 sidereal spins per orbit."
+
+[planet]
+radius_m = 5.0e6
+spins_per_orbit = 20            # sidereal rotations per orbit (an integer or [p, q])
+subsolar_longitude_at_epoch_deg = 0.0
+
+[star]
+luminosity_w = 3.0e26           # -> stellar constant at a, by L / (4 pi a^2)
+gm_m3_s2 = 1.3271244e20         # -> orbital period, by Kepler III
+
+[orbit]
+semimajor_axis_au = 0.8
+eccentricity = 0.05
+obliquity_deg = 0.0
+perihelion_longitude_deg = 0.0
+epoch = "perihelion"
+
+[surface]
+albedo = 0.12
+emissivity = 0.95
+geothermal_flux_w_m2 = 0.02
+
+[[surface.strata]]              # ONE material layer, 1 m thick (the column depth is the last 'bottom')
+name = "uniform regolith"
+bottom = 1.0
+density = 1500.0
+contact_conductivity = 0.005     # W m^-1 K^-1; radiative_coefficient 0 = constant k
+radiative_coefficient = 0.0
+heat_capacity = {law = "polynomial", coefficients = [800.0]}   # constant c_p = 800 J kg^-1 K^-1
+source = "illustrative"
+
+[initial]
+temperature_k = 250.0
+
+[discretization]                 # NUMERICAL cells: independent of the material layers above
+columns = {kind = "latlon", nlat = 18, nlon = 36}
+top_thickness_m = 0.001          # first cell thickness
+max_stretch = 1.1                # geometric growth factor of cell thickness with depth
+
+[integration]
+steps_per_cycle = 8640           # fixed backward-Euler steps per illumination cycle
+spinup_steps_per_cycle = 1440
+
+[time]
+cycle_orbits = 1.0               # with an integer spin ratio and zero obliquity, one orbit recurs exactly
+
+[termination]
+periodicity = {surface_K = 0.5, subsurface_K = 0.2, bottom_drift_K = 0.01, energy_W_m2 = 0.001, production_cycles_required = 2, max_spinup_cycles = 200, max_production_cycles = 12, spinup_acceleration = true}
+
+[output]
+surface_samples = 720
+profile_samples = 180
+every_step_profiles = false

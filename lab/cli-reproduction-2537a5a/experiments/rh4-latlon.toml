@@ -1,0 +1,8 @@
+# RH4 on the Gauss lat-lon backend, stated explicitly (the built-in rh4 already resolves to this).
+extends = "rh4"
+description = "RH4, Gauss lat-lon 32x64; otherwise the rh4 definition."
+
+[discretization]
+grid = "latlon"
+nlat = 32
+nlon = 64

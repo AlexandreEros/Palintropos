@@ -1,0 +1,48 @@
+$ tropoi run mercury-vpw99-l3-two --out runs --max-wall-hours 0.75
+experiment mercury-vpw99-l3-two (airless): VPW99 Model TWO, G = 0, column 0N 0E, production grid (Planet One L3).
+experiment: mercury-vpw99-l3-two
+config sha256: 4d2573fd11d1c5a4ec522e9c35139a5ef7540b8eaac0674ecc94ebc6778eca8b
+cycle: 1.52011e+07 s in 4320 steps (dt = 3518.78 s)
+run: periodic
+cycle 0 [spinup] False dTs=None dT=None dE/P=4.58 (7 s)
+cycle 1 [spinup] False dTs=2.871338407863334 dT=226.31946333545272 dE/P=1.15 (6 s)
+cycle 2 [spinup] False dTs=0.7779741719814979 dT=14.55113771616709 dE/P=0.855 (6 s)
+cycle 3 [spinup] False dTs=None dT=None dE/P=0.68 (6 s)
+cycle 4 [spinup] False dTs=0.38772060705679223 dT=9.470204792550078 dE/P=0.55 (6 s)
+cycle 5 [spinup] False dTs=0.3078526875044929 dT=7.6727120148422046 dE/P=0.445 (6 s)
+cycle 6 [spinup] False dTs=None dT=None dE/P=0.32 (7 s)
+cycle 7 [spinup] False dTs=0.18241135745407178 dT=5.060071708993121 dE/P=0.289 (6 s)
+cycle 8 [spinup] False dTs=0.15709530713721165 dT=4.057473931823949 dE/P=0.235 (7 s)
+cycle 9 [spinup] False dTs=None dT=None dE/P=0.105 (6 s)
+cycle 10 [spinup] False dTs=0.05809623527366625 dT=4.74102218099614 dE/P=0.139 (6 s)
+cycle 11 [spinup] False dTs=0.07016170238125596 dT=2.2318820725814703 dE/P=0.117 (6 s)
+cycle 12 [spinup] False dTs=None dT=None dE/P=0.0435 (6 s)
+cycle 13 [spinup] False dTs=0.025158920711817245 dT=7.6203204376076314 dE/P=0.0282 (6 s)
+cycle 14 [spinup] False dTs=0.009912294345753025 dT=0.7320309816755639 dE/P=0.0266 (6 s)
+cycle 15 [spinup] False dTs=None dT=None dE/P=0.0191 (6 s)
+cycle 16 [spinup] False dTs=0.015586274558927471 dT=0.8317381178667347 dE/P=0.0122 (6 s)
+cycle 17 [spinup] False dTs=0.007148186529462919 dT=0.13735732989675853 dE/P=0.00942 (6 s)
+cycle 18 [spinup] False dTs=None dT=None dE/P=0.00109 (6 s)
+cycle 19 [spinup] False dTs=0.018391068592222837 dT=2.3742030248874926 dE/P=0.00604 (6 s)
+cycle 20 [spinup] False dTs=0.0014090065160985432 dT=0.22674051852027333 dE/P=0.00652 (6 s)
+cycle 21 [spinup] False dTs=None dT=None dE/P=0.00485 (6 s)
+cycle 22 [spinup] False dTs=0.0035519503777834416 dT=0.25052921497814395 dE/P=0.00325 (8 s)
+cycle 23 [spinup] False dTs=0.0018515032180346225 dT=0.037011554485616216 dE/P=0.00255 (6 s)
+cycle 24 [spinup] False dTs=None dT=None dE/P=0.000571 (6 s)
+cycle 25 [spinup] False dTs=0.0020767232900311683 dT=0.1297652229520736 dE/P=0.000309 (6 s)
+cycle 26 [spinup] True dTs=0.00021224788008566975 dT=0.017736606534413113 dE/P=0.000404 (6 s)
+cycle 27 [production] False dTs=None dT=None dE/P=0.00375 (34 s)
+cycle 28 [production] False dTs=0.006168562817151724 dT=0.22739826258651874 dE/P=0.00147 (35 s)
+cycle 29 [production] True dTs=0.0011920255507504862 dT=0.02737566760720256 dE/P=0.000901 (33 s)
+cycle 30 [production] True dTs=0.0005381591374487016 dT=0.010345165046942384 dE/P=0.000689 (33 s)
+{
+ "status": "PERIODIC",
+ "cycle": 30,
+ "stage": "production",
+ "consecutive_periodic_production_cycles": 2,
+ "label": "PERIODIC (G-P2 met in 2 consecutive production cycles)"
+}
+
+real	5m9.112s
+user	5m5.074s
+sys	0m4.696s

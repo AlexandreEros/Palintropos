@@ -1,0 +1,9 @@
+# Williamson 5 at T63: the configuration of the published capsule
+# 20260730T011700Z_williamson5_rot23p93h_r4_l63_dt120h_45406d82_668e6c9a (compared with MRI-JMA).
+extends = "williamson5"
+description = "Williamson 5, T63 on Gauss lat-lon 96x192, 15 days, 4 states."
+
+[discretization]
+l_max = 63
+nlat = 96
+nlon = 192

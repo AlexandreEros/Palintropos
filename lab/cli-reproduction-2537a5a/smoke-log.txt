@@ -1,0 +1,222 @@
+=== provenance
+tropoi: /home/user/.venvs/palintropos-main/bin/tropoi
+checkout: /home/user/Projects/Palintropos-main-2537a5a at 2537a5a35a87245ab83a30a31b0fd4d08770eae0
+tracked changes under src/: 0
+compiled native CPU libraries present: 0
+GPU 0: NVIDIA GeForce MX110 (UUID: GPU-d458d984-4156-246f-317a-8f1e7c17f80b)
+
+=== Held-Suarez (CUDA only)
+
+### HS prod-002 explicit document, first day (checkpointed; resumable)
+$ tropoi run hs-T42L20-prod-002 --out runs --until 1 d
+{"day": 1.0, "status": "reached", "step": 120, "wall_seconds": 10.09847075200014}
+{"day": 1.0, "status": "reached", "step": 120, "wall_seconds": 10.09847075200014}
+exit 0, 16 s
+
+### HS prod-002 resumed to day 2 (same command, later --until)
+$ tropoi run hs-T42L20-prod-002 --out runs --until 2 d
+{"day": 2.0, "status": "reached", "step": 240, "wall_seconds": 8.970784339000602}
+{"day": 2.0, "status": "reached", "step": 240, "wall_seconds": 8.970784339000602}
+exit 0, 11 s
+
+### HS prod-002 resumed to day 10 (first saved state)
+$ tropoi run hs-T42L20-prod-002 --out runs --until 10 d
+{"day": 10.0, "status": "reached", "step": 1200, "wall_seconds": 66.44038189999992}
+{"day": 10.0, "status": "reached", "step": 1200, "wall_seconds": 66.44038189999992}
+exit 0, 68 s
+
+### HS built-in held-suarez (= run 001 configuration), 1 day
+$ tropoi run held-suarez --out runs/smoke --until 1 d
+{"day": 1.0, "status": "reached", "step": 96, "wall_seconds": 7.764805188000537}
+{"day": 1.0, "status": "reached", "step": 96, "wall_seconds": 7.764805188000537}
+exit 0, 10 s
+
+### HS built-in held-suarez-legacy, 1 day
+$ tropoi run held-suarez-legacy --out runs/smoke --until 1 d
+{"day": 1.0, "status": "reached", "step": 96, "wall_seconds": 6.651696463000917}
+{"day": 1.0, "status": "reached", "step": 96, "wall_seconds": 6.651696463000917}
+exit 0, 8 s
+
+### HS built-in held-suarez-smoke, complete (2 d)
+$ tropoi run held-suarez-smoke --out runs/smoke
+{"day": 2.0, "status": "completed", "step": 144, "wall_seconds": 3.373992756000007}
+{"day": 2.0, "status": "completed", "step": 144, "wall_seconds": 3.373992756000007}
+exit 0, 5 s
+
+### HS half Omega document, 1 day
+$ tropoi run hs-T42L20-prod-002-half-omega --out runs/smoke --until 1 d
+{"day": 1.0, "status": "reached", "step": 120, "wall_seconds": 9.453452064000885}
+{"day": 1.0, "status": "reached", "step": 120, "wall_seconds": 9.453452064000885}
+exit 0, 12 s
+
+=== BVE
+
+### rh4 built-in (Gauss lat-lon 32x64), 1 h
+$ tropoi run rh4 --out runs/smoke --duration 1 h
+Run directory: /home/user/palintropos-lab/runs/smoke/validation-rh4/20261211T032508Z_rh4_rot24h_gl32x64_l21_dt6h_2537a5a3
+exit 0, 3 s
+
+### rh4 geodesic document, 1 h
+$ tropoi run rh4-geodesic --out runs/smoke --duration 1 h
+Run directory: /home/user/palintropos-lab/runs/smoke/validation-rh4/20261211T032511Z_rh4_rot24h_r4_l21_dt6h_2537a5a3
+exit 0, 5 s
+
+### README two-vortex document (lat-lon 128x256), 1 h
+$ tropoi run bve-two-vortices-readme --out runs/smoke --duration 1 h
+Run directory: /home/user/palintropos-lab/runs/smoke/20261211T032516Z_two-vortices_rot24h_gl128x256_l21_dt12m_75bec9a5_2537a5a3
+exit 0, 2 s
+
+### orientation north pole, non-rotating, 1 h
+$ tropoi run bve-orientation-north-pole-norot --out runs/smoke --duration 1 h
+Run directory: /home/user/palintropos-lab/runs/smoke/20261211T032519Z_polar-vortices_norot_r4_l21_dt12h_2537a5a3
+exit 0, 5 s
+
+### orientation 0N 90E, rotating, 1 h
+$ tropoi run bve-orientation-equator-90e-rot24h --out runs/smoke --duration 1 h
+Run directory: /home/user/palintropos-lab/runs/smoke/20261211T032523Z_equatorial-vortices_rot24h_r4_l21_dt24h_2537a5a3
+exit 0, 4 s
+
+### two-vortices-quick built-in (complete)
+$ tropoi run two-vortices-quick --out runs/smoke
+Run directory: /home/user/palintropos-lab/runs/smoke/quickstart/20261211T032527Z_two-vortices_norot_gl14x28_l8_dt864s_2537a5a3
+exit 0, 2 s
+
+=== SWE
+
+### williamson2 built-in, 1 h
+$ tropoi run williamson2 --out runs/smoke --duration 1 h
+Run directory: /home/user/palintropos-lab/runs/smoke/20261211T032529Z_williamson2_rot23p93h_gl32x64_l21_dt15m_c45ecd85_2537a5a3
+exit 0, 2 s
+
+### williamson5 built-in (T42), 1 h
+$ tropoi run williamson5 --out runs/smoke --duration 1 h --set output.snapshots=2
+Run directory: /home/user/palintropos-lab/runs/smoke/20261211T032532Z_williamson5_rot23p93h_gl64x128_l42_dt1h_0f4c7e63_2537a5a3
+exit 0, 3 s
+
+### williamson5 T63 document, 1 h
+$ tropoi run williamson5-T63 --out runs/smoke --duration 1 h --set output.snapshots=2
+Run directory: /home/user/palintropos-lab/runs/smoke/20261211T032534Z_williamson5_rot23p93h_gl96x192_l63_dt1h_91589f68_2537a5a3
+exit 0, 2 s
+
+=== PE
+
+### pe-thermal-wave built-in (complete, 30 min)
+$ tropoi run pe-thermal-wave --out runs/smoke
+Run directory: /home/user/palintropos-lab/runs/smoke/20261211T032536Z_thermal-wave_rot24h_gl16x32_l10_dt15m_071daf45_2537a5a3
+exit 0, 5 s
+
+### Mars PE over the capsule's prepared MOLA terrain, 600 s
+$ tropoi run mars-mola-thermal-wave --out runs/smoke --duration 600 s --set output.snapshots=2
+Run directory: /home/user/palintropos-lab/runs/smoke/20261211T032541Z_orographic-thermal-wave_rot24p62h_gl34x68_l21_dt10m_8324b8a7_2537a5a3
+exit 0, 5 s
+
+### Mars PE flat control, 600 s
+$ tropoi run mars-flat-thermal-wave --out runs/smoke --duration 600 s --set output.snapshots=2
+Run directory: /home/user/palintropos-lab/runs/smoke/20261211T032546Z_orographic-thermal-wave_rot24p62h_gl34x68_l21_dt10m_0e411440_2537a5a3
+exit 0, 5 s
+
+=== radiative (checkpointed), 1 day each
+
+### earth-gray-dry
+$ tropoi run earth-gray-dry --out runs/smoke --until 1 d
+{"day": 1.0, "seconds_per_step": 0.08825845134720112, "status": "reached", "step": 72, "wall_seconds": 6.35460849699848}
+{"day": 1.0, "seconds_per_step": 0.08825845134720112, "status": "reached", "step": 72, "wall_seconds": 6.35460849699848}
+exit 0, 9 s
+
+### jupiter-schneider-liu
+$ tropoi run jupiter-schneider-liu --out runs/smoke --until 1 d
+{"day": 1.0, "seconds_per_step": 0.21308118490277492, "status": "reached", "step": 72, "wall_seconds": 15.341845312999794}
+{"day": 1.0, "seconds_per_step": 0.21308118490277492, "status": "reached", "step": 72, "wall_seconds": 15.341845312999794}
+exit 0, 42 s
+
+### dev-mars-gray-flat
+$ tropoi run dev-mars-gray-flat --out runs/smoke --until 1 d
+{"day": 1.0, "seconds_per_step": 0.064729264513883, "status": "reached", "step": 144, "wall_seconds": 9.321014089999153}
+{"day": 1.0, "seconds_per_step": 0.064729264513883, "status": "reached", "step": 144, "wall_seconds": 9.321014089999153}
+exit 0, 11 s
+
+### dev-thai-ben1 (correlated-k longwave)
+$ tropoi run dev-thai-ben1 --out runs/smoke --until 1 d
+{"day": 1.0, "seconds_per_step": 0.3474599767638817, "status": "reached", "step": 72, "wall_seconds": 25.01711832699948}
+{"day": 1.0, "seconds_per_step": 0.3474599767638817, "status": "reached", "step": 72, "wall_seconds": 25.01711832699948}
+exit 0, 28 s
+
+### dev-thai-ben2-ck (correlated-k longwave + stellar)
+$ tropoi run dev-thai-ben2-ck --out runs/smoke --until 1 d
+{"day": 1.0, "seconds_per_step": 0.7597974649305697, "status": "reached", "step": 72, "wall_seconds": 54.70541747500101}
+{"day": 1.0, "seconds_per_step": 0.7597974649305697, "status": "reached", "step": 72, "wall_seconds": 54.70541747500101}
+exit 0, 57 s
+
+### rocky-gray (user planet with an orbit)
+$ tropoi run rocky-gray --out runs/smoke --until 1 d
+{"day": 1.0, "seconds_per_step": 0.08497621470832604, "status": "reached", "step": 72, "wall_seconds": 6.118287458999475}
+{"day": 1.0, "seconds_per_step": 0.08497621470832604, "status": "reached", "step": 72, "wall_seconds": 6.118287458999475}
+exit 0, 8 s
+
+### rocky-gray-dim-star (one change: luminosity)
+$ tropoi run rocky-gray-dim-star --out runs/smoke --until 1 d
+{"day": 1.0, "seconds_per_step": 0.08651486388890185, "status": "reached", "step": 72, "wall_seconds": 6.229070200000933}
+{"day": 1.0, "seconds_per_step": 0.08651486388890185, "status": "reached", "step": 72, "wall_seconds": 6.229070200000933}
+exit 0, 9 s
+
+=== airless
+
+### mercury-vpw99 transient, 3 columns, 2 d
+$ tropoi run mercury-vpw99 --out runs/smoke --set discretization.columns={kind="points", lat_deg=[0.0, 0.0, 60.0], lon_deg=[0.0, 90.0, 0.0]} --set time.duration="2 d"
+ "status": "COMPLETED_TRANSIENT",
+ "label": "COMPLETED_TRANSIENT (50 steps of 3518.77864 s, t = 175938.932 s; periodicity not evaluated)",
+exit 0, 2 s
+
+### mercury-hayne2017-analogue transient, 3 columns, 2 d
+$ tropoi run mercury-hayne2017-analogue --out runs/smoke --set discretization.columns={kind="points", lat_deg=[0.0, 0.0, 60.0], lon_deg=[0.0, 90.0, 0.0]} --set time.duration="2 d"
+ "status": "COMPLETED_TRANSIENT",
+ "label": "COMPLETED_TRANSIENT (50 steps of 3518.77864 s, t = 175938.932 s; periodicity not evaluated)",
+exit 0, 1 s
+
+### rocky-airless transient, 2 columns, 3 d
+$ tropoi run rocky-airless --out runs/smoke --set discretization.columns={kind="points", lat_deg=[0.0, 45.0], lon_deg=[0.0, 0.0]} --set time.duration="3 d"
+ "status": "COMPLETED_TRANSIENT",
+ "label": "COMPLETED_TRANSIENT (100 steps of 2613.56561 s, t = 261356.561 s; periodicity not evaluated)",
+exit 0, 3 s
+
+### rocky-airless PERIODIC to convergence, 2 columns (several minutes)
+$ tropoi run rocky-airless --out runs/smoke --set discretization.columns={kind="points", lat_deg=[0.0, 45.0], lon_deg=[0.0, 0.0]} --max-wall-hours 0.25
+ "status": "PERIODIC",
+ "label": "PERIODIC (G-P2 met in 2 consecutive production cycles)"
+exit 0, 385 s
+
+=== reading results
+
+### inspect a Held-Suarez run directory
+$ tropoi inspect runs/hs-T42L20-prod-002-repro-c53640c2
+Run directory: runs/hs-T42L20-prod-002-repro-c53640c2
+exit 0, 0 s
+
+### inspect a Williamson-5 run directory
+$ tropoi inspect runs/smoke/20261211T032532Z_williamson5_rot23p93h_gl64x128_l42_dt1h_0f4c7e63_2537a5a3
+Run directory: runs/smoke/20261211T032532Z_williamson5_rot23p93h_gl64x128_l42_dt1h_0f4c7e63_2537a5a3
+exit 0, 0 s
+
+### plot a Williamson-5 run (default overview)
+$ tropoi plot runs/smoke/20261211T032532Z_williamson5_rot23p93h_gl64x128_l42_dt1h_0f4c7e63_2537a5a3 --no-open
+exit 0, 5 s
+
+### plot a Held-Suarez run (expected to fail on main)
+$ tropoi plot runs/hs-T42L20-prod-002-repro-c53640c2 --no-open
+Traceback (most recent call last):
+    raise HeldSuarezPlotError(
+tropoi.representation.archive.held_suarez.HeldSuarezPlotError: Held–Suarez experiments offer only their default climate figure (Simulation.plot() with no view); explicit views and per-snapshot figures are not available for them. Use Simulation.view() for the 3-D atmosphere
+exit 1, 0 s
+
+### plot an airless run (expected to fail on main)
+$ tropoi plot runs/smoke/mercury-vpw99-d78f431c --no-open
+error: cannot open runs/smoke/mercury-vpw99-d78f431c: cannot determine the solver: run_config has no 'solver' key and the capsule does not match the known legacy BVE layout (files present: ['SHA256SUMS', 'config.json', 'cycles.json', 'events.jsonl', 'experiment.json', 'grid.npz', 'invocations.jsonl'])
+exit 2, 0 s
+
+### viewer manifest of an airless run
+$ tropoi inspect runs/smoke/mercury-vpw99-d78f431c --viewer-manifest
+    "status": "COMPLETED_TRANSIENT",
+      "label": "surface sample",
+exit 0, 1 s
+
+=== done

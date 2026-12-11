@@ -1,0 +1,9 @@
+# mercury-vpw99 at the Planet One PRODUCTION grid (tools/planet_one/convergence.py BASE:
+# cycle_steps 4320, (top_thickness, max_stretch) = (1e-3, 1.0488), depth 1 m). The built-in
+# definition resolves max_stretch = 1.1 instead (51 cells vs 86 at 0.02/1 m strata).
+extends = "mercury-vpw99"
+description = "mercury-vpw99 with the Planet One production substrate grid (max_stretch 1.0488)."
+
+[discretization]
+top_thickness_m = 0.001
+max_stretch = 1.0488
