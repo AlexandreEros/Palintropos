@@ -101,6 +101,36 @@
   "nodes": [
     {
       "decorators": [
+        "dataclass"
+      ],
+      "external_bases": [],
+      "id": "tropoi.cli.compose.Composition",
+      "members": [],
+      "module": "tropoi.cli.compose",
+      "qualname": "Composition"
+    },
+    {
+      "decorators": [],
+      "external_bases": [
+        "ValueError"
+      ],
+      "id": "tropoi.cli.compose.CompositionError",
+      "members": [],
+      "module": "tropoi.cli.compose",
+      "qualname": "CompositionError"
+    },
+    {
+      "decorators": [
+        "dataclass(frozen=True)"
+      ],
+      "external_bases": [],
+      "id": "tropoi.cli.compose.Option",
+      "members": [],
+      "module": "tropoi.cli.compose",
+      "qualname": "Option"
+    },
+    {
+      "decorators": [
         "dataclasses.dataclass(frozen=True)"
       ],
       "external_bases": [],
@@ -5021,6 +5051,16 @@
       ],
       "module": "tropoi.run.held_suarez.experiment",
       "qualname": "HeldSuarezRun"
+    },
+    {
+      "decorators": [],
+      "external_bases": [
+        "RuntimeError"
+      ],
+      "id": "tropoi.run.invocation.InvocationError",
+      "members": [],
+      "module": "tropoi.run.invocation",
+      "qualname": "InvocationError"
     },
     {
       "decorators": [

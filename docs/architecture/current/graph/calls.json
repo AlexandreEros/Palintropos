@@ -122,6 +122,146 @@
     },
     {
       "kind": "call",
+      "source": "tropoi.cli.compose._auto_or_count",
+      "target": "tropoi.cli.compose._count"
+    },
+    {
+      "kind": "instantiate",
+      "source": "tropoi.cli.compose._choice",
+      "target": "tropoi.cli.compose.CompositionError"
+    },
+    {
+      "kind": "instantiate",
+      "source": "tropoi.cli.compose._count",
+      "target": "tropoi.cli.compose.CompositionError"
+    },
+    {
+      "kind": "instantiate",
+      "source": "tropoi.cli.compose._duration",
+      "target": "tropoi.cli.compose.CompositionError"
+    },
+    {
+      "kind": "call",
+      "source": "tropoi.cli.compose._duration",
+      "target": "tropoi.cli.compose._real"
+    },
+    {
+      "kind": "instantiate",
+      "source": "tropoi.cli.compose._flag",
+      "target": "tropoi.cli.compose.CompositionError"
+    },
+    {
+      "kind": "call",
+      "source": "tropoi.cli.compose._fmt_value",
+      "target": "tropoi.cli.compose._fmt_duration"
+    },
+    {
+      "kind": "call",
+      "source": "tropoi.cli.compose._fmt_value",
+      "target": "tropoi.cli.compose._fmt_real"
+    },
+    {
+      "kind": "instantiate",
+      "source": "tropoi.cli.compose._real",
+      "target": "tropoi.cli.compose.CompositionError"
+    },
+    {
+      "kind": "instantiate",
+      "source": "tropoi.cli.compose._whole_days",
+      "target": "tropoi.cli.compose.CompositionError"
+    },
+    {
+      "kind": "call",
+      "source": "tropoi.cli.compose.canonical_argv",
+      "target": "tropoi.cli.compose._fmt_value"
+    },
+    {
+      "kind": "instantiate",
+      "source": "tropoi.cli.compose.expand",
+      "target": "tropoi.cli.compose.CompositionError"
+    },
+    {
+      "kind": "call",
+      "source": "tropoi.cli.compose.expand",
+      "target": "tropoi.cli.compose.canonical_argv"
+    },
+    {
+      "kind": "call",
+      "source": "tropoi.cli.compose.expand",
+      "target": "tropoi.cli.compose.parse"
+    },
+    {
+      "kind": "instantiate",
+      "source": "tropoi.cli.compose.parse",
+      "target": "tropoi.cli.compose.Composition"
+    },
+    {
+      "kind": "instantiate",
+      "source": "tropoi.cli.compose.parse",
+      "target": "tropoi.cli.compose.CompositionError"
+    },
+    {
+      "kind": "call",
+      "source": "tropoi.cli.compose.run_command",
+      "target": "tropoi.cli.compose._duration"
+    },
+    {
+      "kind": "call",
+      "source": "tropoi.cli.compose.run_command",
+      "target": "tropoi.cli.compose._help"
+    },
+    {
+      "kind": "call",
+      "source": "tropoi.cli.compose.run_command",
+      "target": "tropoi.cli.compose._whole_days"
+    },
+    {
+      "kind": "call",
+      "source": "tropoi.cli.compose.run_command",
+      "target": "tropoi.cli.compose.expand"
+    },
+    {
+      "kind": "call",
+      "source": "tropoi.cli.compose.run_command",
+      "target": "tropoi.cli.compose.to_config"
+    },
+    {
+      "kind": "call",
+      "source": "tropoi.cli.compose.run_command",
+      "target": "tropoi.run.invocation.command_line"
+    },
+    {
+      "kind": "call",
+      "source": "tropoi.cli.compose.run_command",
+      "target": "tropoi.run.invocation.record_invocation"
+    },
+    {
+      "kind": "instantiate",
+      "source": "tropoi.cli.compose.run_command",
+      "target": "tropoi.run.radiative.experiment.RadiativeRun"
+    },
+    {
+      "kind": "instantiate",
+      "source": "tropoi.cli.compose.to_config",
+      "target": "tropoi.cli.compose.CompositionError"
+    },
+    {
+      "kind": "call",
+      "source": "tropoi.cli.compose.to_config",
+      "target": "tropoi.cli.compose._whole_days"
+    },
+    {
+      "kind": "call",
+      "source": "tropoi.cli.compose.to_config",
+      "target": "tropoi.cli.compose.run_name"
+    },
+    {
+      "kind": "instantiate",
+      "source": "tropoi.cli.compose.to_config",
+      "target": "tropoi.run.radiative.config.RadiativeConfig"
+    },
+    {
+      "kind": "call",
       "source": "tropoi.cli.experiment._resolve",
       "target": "tropoi.run.experiment.catalog.resolve"
     },
@@ -499,6 +639,16 @@
       "kind": "call",
       "source": "tropoi.cli.main.build_parser",
       "target": "tropoi.run.airless.__main__.add_arguments"
+    },
+    {
+      "kind": "call",
+      "source": "tropoi.cli.main.main",
+      "target": "tropoi.cli.compose.is_composed"
+    },
+    {
+      "kind": "call",
+      "source": "tropoi.cli.main.main",
+      "target": "tropoi.cli.compose.run_command"
     },
     {
       "kind": "call",
@@ -11087,6 +11237,41 @@
     },
     {
       "kind": "call",
+      "source": "tropoi.run.invocation.record_invocation",
+      "target": "tropoi.representation.archive.writer.atomic_write_text"
+    },
+    {
+      "kind": "instantiate",
+      "source": "tropoi.run.invocation.record_invocation",
+      "target": "tropoi.run.invocation.InvocationError"
+    },
+    {
+      "kind": "call",
+      "source": "tropoi.run.invocation.record_invocation",
+      "target": "tropoi.run.invocation.command_line"
+    },
+    {
+      "kind": "call",
+      "source": "tropoi.run.invocation.record_invocation",
+      "target": "tropoi.run.provenance.code_identity"
+    },
+    {
+      "kind": "call",
+      "source": "tropoi.run.invocation.record_invocation",
+      "target": "tropoi.run.provenance.environment_identity"
+    },
+    {
+      "kind": "call",
+      "source": "tropoi.run.invocation.record_invocation",
+      "target": "tropoi.run.provenance.now"
+    },
+    {
+      "kind": "call",
+      "source": "tropoi.run.invocation.record_invocation",
+      "target": "tropoi.run.provenance.source_identity"
+    },
+    {
+      "kind": "call",
       "source": "tropoi.run.lifecycle.execute_with_provenance",
       "target": "tropoi.representation.archive.schema.provenance_blocks"
     },
@@ -15369,6 +15554,153 @@
       "kind": "function",
       "module": "tropoi.cli.clear_cache",
       "qualname": "verify_kernel_source",
+      "type": "function"
+    },
+    {
+      "id": "tropoi.cli.compose.Composition",
+      "kind": "class",
+      "module": "tropoi.cli.compose",
+      "qualname": "Composition",
+      "type": "class"
+    },
+    {
+      "id": "tropoi.cli.compose.CompositionError",
+      "kind": "class",
+      "module": "tropoi.cli.compose",
+      "qualname": "CompositionError",
+      "type": "class"
+    },
+    {
+      "id": "tropoi.cli.compose.Option",
+      "kind": "class",
+      "module": "tropoi.cli.compose",
+      "qualname": "Option",
+      "type": "class"
+    },
+    {
+      "id": "tropoi.cli.compose._auto_or_count",
+      "kind": "function",
+      "module": "tropoi.cli.compose",
+      "qualname": "_auto_or_count",
+      "type": "function"
+    },
+    {
+      "id": "tropoi.cli.compose._choice",
+      "kind": "function",
+      "module": "tropoi.cli.compose",
+      "qualname": "_choice",
+      "type": "function"
+    },
+    {
+      "id": "tropoi.cli.compose._count",
+      "kind": "function",
+      "module": "tropoi.cli.compose",
+      "qualname": "_count",
+      "type": "function"
+    },
+    {
+      "id": "tropoi.cli.compose._duration",
+      "kind": "function",
+      "module": "tropoi.cli.compose",
+      "qualname": "_duration",
+      "type": "function"
+    },
+    {
+      "id": "tropoi.cli.compose._flag",
+      "kind": "function",
+      "module": "tropoi.cli.compose",
+      "qualname": "_flag",
+      "type": "function"
+    },
+    {
+      "id": "tropoi.cli.compose._fmt_duration",
+      "kind": "function",
+      "module": "tropoi.cli.compose",
+      "qualname": "_fmt_duration",
+      "type": "function"
+    },
+    {
+      "id": "tropoi.cli.compose._fmt_real",
+      "kind": "function",
+      "module": "tropoi.cli.compose",
+      "qualname": "_fmt_real",
+      "type": "function"
+    },
+    {
+      "id": "tropoi.cli.compose._fmt_value",
+      "kind": "function",
+      "module": "tropoi.cli.compose",
+      "qualname": "_fmt_value",
+      "type": "function"
+    },
+    {
+      "id": "tropoi.cli.compose._help",
+      "kind": "function",
+      "module": "tropoi.cli.compose",
+      "qualname": "_help",
+      "type": "function"
+    },
+    {
+      "id": "tropoi.cli.compose._real",
+      "kind": "function",
+      "module": "tropoi.cli.compose",
+      "qualname": "_real",
+      "type": "function"
+    },
+    {
+      "id": "tropoi.cli.compose._whole_days",
+      "kind": "function",
+      "module": "tropoi.cli.compose",
+      "qualname": "_whole_days",
+      "type": "function"
+    },
+    {
+      "id": "tropoi.cli.compose.canonical_argv",
+      "kind": "function",
+      "module": "tropoi.cli.compose",
+      "qualname": "canonical_argv",
+      "type": "function"
+    },
+    {
+      "id": "tropoi.cli.compose.expand",
+      "kind": "function",
+      "module": "tropoi.cli.compose",
+      "qualname": "expand",
+      "type": "function"
+    },
+    {
+      "id": "tropoi.cli.compose.is_composed",
+      "kind": "function",
+      "module": "tropoi.cli.compose",
+      "qualname": "is_composed",
+      "type": "function"
+    },
+    {
+      "id": "tropoi.cli.compose.parse",
+      "kind": "function",
+      "module": "tropoi.cli.compose",
+      "qualname": "parse",
+      "type": "function"
+    },
+    {
+      "id": "tropoi.cli.compose.run_command",
+      "kind": "function",
+      "module": "tropoi.cli.compose",
+      "qualname": "run_command",
+      "type": "function"
+    },
+    {
+      "id": "tropoi.cli.compose.run_name",
+      "kind": "function",
+      "module": "tropoi.cli.compose",
+      "qualname": "run_name",
+      "type": "function"
+    },
+    {
+      "id": "tropoi.cli.compose.to_config",
+      "kind": "function",
+      "module": "tropoi.cli.compose",
+      "qualname": "to_config",
       "type": "function"
     },
     {
@@ -27300,6 +27632,27 @@
       "type": "function"
     },
     {
+      "id": "tropoi.run.invocation.InvocationError",
+      "kind": "class",
+      "module": "tropoi.run.invocation",
+      "qualname": "InvocationError",
+      "type": "class"
+    },
+    {
+      "id": "tropoi.run.invocation.command_line",
+      "kind": "function",
+      "module": "tropoi.run.invocation",
+      "qualname": "command_line",
+      "type": "function"
+    },
+    {
+      "id": "tropoi.run.invocation.record_invocation",
+      "kind": "function",
+      "module": "tropoi.run.invocation",
+      "qualname": "record_invocation",
+      "type": "function"
+    },
+    {
       "id": "tropoi.run.lifecycle.execute_with_provenance",
       "kind": "function",
       "module": "tropoi.run.lifecycle",
@@ -27472,6 +27825,13 @@
       "kind": "function",
       "module": "tropoi.run.provenance",
       "qualname": "now",
+      "type": "function"
+    },
+    {
+      "id": "tropoi.run.provenance.source_identity",
+      "kind": "function",
+      "module": "tropoi.run.provenance",
+      "qualname": "source_identity",
       "type": "function"
     },
     {

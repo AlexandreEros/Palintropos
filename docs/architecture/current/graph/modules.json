@@ -13,6 +13,47 @@
       "scopes": [
         "function"
       ],
+      "source": "tropoi.cli.compose",
+      "target": "tropoi.run.checkpoint"
+    },
+    {
+      "kind": "imports",
+      "scopes": [
+        "function",
+        "module"
+      ],
+      "source": "tropoi.cli.compose",
+      "target": "tropoi.run.invocation"
+    },
+    {
+      "kind": "imports",
+      "scopes": [
+        "function"
+      ],
+      "source": "tropoi.cli.compose",
+      "target": "tropoi.run.provenance"
+    },
+    {
+      "kind": "imports",
+      "scopes": [
+        "function"
+      ],
+      "source": "tropoi.cli.compose",
+      "target": "tropoi.run.radiative.config"
+    },
+    {
+      "kind": "imports",
+      "scopes": [
+        "function"
+      ],
+      "source": "tropoi.cli.compose",
+      "target": "tropoi.run.radiative.experiment"
+    },
+    {
+      "kind": "imports",
+      "scopes": [
+        "function"
+      ],
       "source": "tropoi.cli.experiment",
       "target": "tropoi.run.checkpoint"
     },
@@ -111,6 +152,14 @@
       ],
       "source": "tropoi.cli.main",
       "target": "tropoi.cli.clear_cache"
+    },
+    {
+      "kind": "imports",
+      "scopes": [
+        "function"
+      ],
+      "source": "tropoi.cli.main",
+      "target": "tropoi.cli.compose"
     },
     {
       "kind": "imports",
@@ -3428,6 +3477,22 @@
       "scopes": [
         "function"
       ],
+      "source": "tropoi.run.invocation",
+      "target": "tropoi.representation.archive.writer"
+    },
+    {
+      "kind": "imports",
+      "scopes": [
+        "function"
+      ],
+      "source": "tropoi.run.invocation",
+      "target": "tropoi.run.provenance"
+    },
+    {
+      "kind": "imports",
+      "scopes": [
+        "function"
+      ],
       "source": "tropoi.run.lifecycle",
       "target": "tropoi.representation.archive.schema"
     },
@@ -4923,6 +4988,24 @@
       "third_party_imports": [
         "cupy"
       ]
+    },
+    {
+      "category": "code",
+      "dynamic_import_calls": 0,
+      "id": "tropoi.cli.compose",
+      "is_package": false,
+      "path": "tropoi/cli/compose.py",
+      "stdlib_imports": [
+        "__future__",
+        "dataclasses",
+        "hashlib",
+        "json",
+        "math",
+        "pathlib",
+        "sys",
+        "typing"
+      ],
+      "third_party_imports": []
     },
     {
       "category": "code",
@@ -6739,6 +6822,21 @@
     {
       "category": "code",
       "dynamic_import_calls": 0,
+      "id": "tropoi.run.invocation",
+      "is_package": false,
+      "path": "tropoi/run/invocation.py",
+      "stdlib_imports": [
+        "__future__",
+        "json",
+        "pathlib",
+        "shlex",
+        "typing"
+      ],
+      "third_party_imports": []
+    },
+    {
+      "category": "code",
+      "dynamic_import_calls": 0,
       "id": "tropoi.run.lifecycle",
       "is_package": false,
       "path": "tropoi/run/lifecycle.py",
@@ -6817,6 +6915,7 @@
       "stdlib_imports": [
         "__future__",
         "datetime",
+        "hashlib",
         "pathlib",
         "platform",
         "subprocess",
