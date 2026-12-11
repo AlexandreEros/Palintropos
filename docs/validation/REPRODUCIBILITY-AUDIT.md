@@ -26,8 +26,9 @@ They are not classified here.
 
 ## Summary
 
-Only Held–Suarez has been carried through the §8 procedure (below). None of
-the other advertised benchmarks currently meets the policy:
+The §8 procedure has been carried out only for Held–Suarez; its outcome,
+including an open criterion, is in its row below. None of the other
+advertised benchmarks currently meets the policy:
 
 - **No capsule records a complete, fully expanded canonical invocation**
   (§2, §7).
