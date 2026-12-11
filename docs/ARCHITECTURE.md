@@ -513,7 +513,10 @@ are descriptive only — never part of `run_config` or the scientific hash —
 and `open_simulation` reads them, inferring the known historical layouts for
 older capsules and saying so ([SAVED_RUNS.md](../src/tropoi/temporal/SAVED_RUNS.md)).
 
-A capsule is reproducible only to the extent recorded by its manifest. Runs from
+A capsule is reproducible when it archives the fully expanded canonical CLI
+invocation that produced it ([reproducibility policy](REPRODUCIBILITY.md));
+no capsule does so yet (issue #124). Beyond that, a capsule is reproducible
+only to the extent recorded by its manifest. Runs from
 a dirty tree require the uncommitted patch as well as the commit, and the
 current `random_low_l` scenario does not record an RNG seed. Treat those as
 explicit exceptions, not bitwise-reproducible experiments.

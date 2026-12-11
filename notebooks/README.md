@@ -116,7 +116,9 @@ difference identically. See § 6 of the validation report.
 2. Open Notebook B on a **GPU runtime**, upload the ZIP when prompted, set
    `MODE = "verify"`, run all cells, and read the day-zero verdict. `verify`
    never starts a 15-day integration.
-3. To reproduce the accepted result: set `MODE = "run_both"` (the mode these
+3. To rerun the accepted result with the pinned historical workflow (a
+   notebook launcher, not a canonical invocation in the sense of the
+   [reproducibility policy](../docs/REPRODUCIBILITY.md)): set `MODE = "run_both"` (the mode these
    notebooks were last executed with); results and comparisons land in
    `w5-validation/`. `MODE = "postprocess"` re-renders comparisons without ever
    re-integrating; `FORCE_RERUN = False` reuses valid completed outputs.
