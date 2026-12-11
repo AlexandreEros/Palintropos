@@ -274,16 +274,16 @@
         "tropoi.temporal.schedule.duration_seconds"
       ]
     },
-    "functions": 2224,
+    "functions": 2225,
     "modules": 216,
     "packages": 32
   },
   "limits": {
     "call_sites": {
-      "builtin": 5129,
+      "builtin": 5136,
       "external": 3194,
-      "internal": 3983,
-      "unresolved": 5349
+      "internal": 3985,
+      "unresolved": 5350
     },
     "dynamic_import_sites": {
       "tropoi.representation.archive.writer": 1

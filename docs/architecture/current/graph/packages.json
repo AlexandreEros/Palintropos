@@ -565,6 +565,13 @@
       "module_edges": 1,
       "runtime_module_edges": 1,
       "source": "tropoi.run.held_suarez",
+      "target": "tropoi.spatial"
+    },
+    {
+      "kind": "imports",
+      "module_edges": 1,
+      "runtime_module_edges": 1,
+      "source": "tropoi.run.held_suarez",
       "target": "tropoi.spatial.grids"
     },
     {

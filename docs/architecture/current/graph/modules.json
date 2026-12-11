@@ -3293,6 +3293,14 @@
       "scopes": [
         "function"
       ],
+      "source": "tropoi.run.held_suarez.report",
+      "target": "tropoi.spatial.truncation"
+    },
+    {
+      "kind": "imports",
+      "scopes": [
+        "function"
+      ],
       "source": "tropoi.run.invocation",
       "target": "tropoi.representation.archive.writer"
     },

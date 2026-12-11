@@ -10557,6 +10557,11 @@
     },
     {
       "kind": "call",
+      "source": "tropoi.run.held_suarez.report._composed_reference_degree",
+      "target": "tropoi.spatial.truncation.product_truncation_cut"
+    },
+    {
+      "kind": "call",
       "source": "tropoi.run.held_suarez.report._crit",
       "target": "tropoi.run.held_suarez.report._clean"
     },
@@ -10614,6 +10619,11 @@
       "kind": "instantiate",
       "source": "tropoi.run.held_suarez.report.composed_config",
       "target": "tropoi.run.held_suarez.report.ReportError"
+    },
+    {
+      "kind": "call",
+      "source": "tropoi.run.held_suarez.report.composed_config",
+      "target": "tropoi.run.held_suarez.report._composed_reference_degree"
     },
     {
       "kind": "call",
@@ -26715,6 +26725,13 @@
       "kind": "function",
       "module": "tropoi.run.held_suarez.report",
       "qualname": "_clean",
+      "type": "function"
+    },
+    {
+      "id": "tropoi.run.held_suarez.report._composed_reference_degree",
+      "kind": "function",
+      "module": "tropoi.run.held_suarez.report",
+      "qualname": "_composed_reference_degree",
       "type": "function"
     },
     {
