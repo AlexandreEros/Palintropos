@@ -98,7 +98,9 @@ façade to keep. Each is retired when its solver reads the resolved
 experiment directly.
 
 **Identity and provenance of a run.** Four things are kept apart
-([record.py](record.py)):
+([record.py](record.py)). None of them is the canonical CLI invocation that
+the [reproducibility policy](../../../../docs/REPRODUCIBILITY.md) makes a run's
+experiment identity. Archiving that invocation is issue #124.
 
 | | What it is | Where it appears |
 | --- | --- | --- |

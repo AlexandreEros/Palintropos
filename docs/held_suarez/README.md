@@ -5,7 +5,11 @@ with a pinned T42L20 Dinosaur reference under Held–Suarez relaxation and
 drag. Production run 002 (centred damping, 720 s) completed 1200 days and
 passed implementation, execution and climate tiers. Run 001 (lagged, 900 s)
 passed A/C but failed mass-drift criterion B2. This is a controlled dry
-benchmark, not a general planetary-climate validation.
+benchmark, not a general planetary-climate validation. Both runs used the
+benchmark-specific Held–Suarez driver, so under the
+[reproducibility policy](../REPRODUCIBILITY.md) the verdicts document that
+driver and do not validate the general PE simulator
+([audit](../validation/REPRODUCIBILITY-AUDIT.md)).
 
 | Read | Role |
 | --- | --- |

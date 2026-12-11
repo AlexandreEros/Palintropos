@@ -5,6 +5,12 @@ Updated 2026-11-25. The acceptance register is
 file records what exists, what is verified, what is outstanding and how to
 resume. It never changes a criterion.
 
+The runs below went through the airless driver with presets or saved
+configuration documents. Under the
+[reproducibility policy](../REPRODUCIBILITY.md) they are evidence about that
+driver, not validation of the general framework
+([audit](REPRODUCIBILITY-AUDIT.md)).
+
 ## Branches and PRs
 
 - [PR #66](https://github.com/AlexandreEros/Palintropos/pull/66)
