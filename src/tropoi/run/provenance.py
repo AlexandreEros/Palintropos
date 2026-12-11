@@ -12,8 +12,8 @@ from typing import Any, Mapping, Optional
 
 import numpy as np
 
-__all__ = ["RunError", "code_identity", "environment_identity", "transform_identity",
-           "stored_transform_identity", "now"]
+__all__ = ["RunError", "code_identity", "source_identity", "environment_identity",
+           "transform_identity", "stored_transform_identity", "now"]
 
 REPO = pathlib.Path(__file__).resolve().parents[3]
 
@@ -34,6 +34,29 @@ def code_identity() -> dict[str, Any]:
     except Exception:
         commit, dirty = None, None
     return {"git_commit": commit, "git_dirty": dirty}
+
+
+#: What a source-tree digest covers: the package's own source and data,
+#: never compiled or cached files.
+_SOURCE_SUFFIXES = (".py", ".cu", ".cuh", ".cpp", ".h", ".hpp", ".json", ".toml", ".txt",
+                    ".csv", ".npz", ".npy")
+
+
+def source_identity() -> dict[str, Any]:
+    """SHA-256 over the installed ``tropoi`` package's source files (sorted
+    relative path, NUL, file SHA-256, newline), so an install without a git
+    checkout is still identified."""
+    import hashlib
+    root = pathlib.Path(__file__).resolve().parents[1]
+    h = hashlib.sha256()
+    count = 0
+    for path in sorted(p for p in root.rglob("*") if p.is_file()
+                       and p.suffix in _SOURCE_SUFFIXES and "__pycache__" not in p.parts):
+        rel = path.relative_to(root).as_posix()
+        h.update(rel.encode() + b"\0" + hashlib.sha256(path.read_bytes()).hexdigest().encode()
+                 + b"\n")
+        count += 1
+    return {"package_sha256": h.hexdigest(), "package_files": count}
 
 
 def environment_identity() -> dict[str, Any]:

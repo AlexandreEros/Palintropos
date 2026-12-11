@@ -1,5 +1,21 @@
-{"commit": "this commit's parent tree plus the general-driver changes (see DRIVER-COMPARISON.md)",
- "gpu": "NVIDIA GeForce MX110", "configuration": "development_config(days=2, dt=720 s, retained T21, L10), centred damping, run 002's forcing, perturbation and hyperdiffusion rule",
- "steps": [240, 240], "startup_substeps": [1, 1], "bitwise_equal": true, "max_abs_diff": 0.0,
+{
+ "commit": "e72e8c9 (both drivers present)",
+ "gpu": "NVIDIA GeForce MX110",
+ "configuration": "development_config(days=2, dt=720 s, retained T21, L10), centred damping, run 002's forcing, perturbation and hyperdiffusion rule",
+ "steps": [
+  240,
+  240
+ ],
+ "startup_substeps": [
+  1,
+  1
+ ],
+ "bitwise_equal": true,
+ "max_abs_diff": 0.0,
  "statistics_npz_all_fields_equal": true,
- "gray_earth_one_day_before_after": {"before": "ca19ae5", "config_sha256": "e6387fee50531aba5ab345ee236610fc69ac4d14ef14a2902d00f6a629b99d31", "final_state_bitwise_equal": true}}
+ "gray_earth_one_day_before_after": {
+  "before": "ca19ae5",
+  "config_sha256": "e6387fee50531aba5ab345ee236610fc69ac4d14ef14a2902d00f6a629b99d31",
+  "final_state_bitwise_equal": true
+ }
+}
