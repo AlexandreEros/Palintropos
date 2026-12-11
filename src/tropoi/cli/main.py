@@ -1579,9 +1579,10 @@ def main(argv: Optional[Sequence[str]] = None) -> int:
     import warnings
     warnings.simplefilter("default", DeprecationWarning)
     argv = list(sys.argv[1:] if argv is None else argv)
-    if len(argv) >= 2 and argv[0] == "run" and argv[1] == "--equations":
+    if argv and argv[0] == "run":
         from tropoi.cli import compose
-        return compose.run_command(argv[1:])
+        if compose.is_composed(argv[1:]):
+            return compose.run_command(argv[1:])
     if len(argv) >= 2 and argv[0] == "run" and argv[1] not in _SOLVERS \
             and not argv[1].startswith("-"):
         from tropoi.cli import experiment as experiment_cli
