@@ -484,7 +484,8 @@ the [reproducibility policy](docs/REPRODUCIBILITY.md): see the
 Each result was measured with the implementation at the commit shown. Later
 changes, such as v0.4.0's default transform and grid, have not yet been
 re-evaluated against these benchmarks; that needs fresh runs against the same
-acceptance criteria, not the old runs' checksums.
+acceptance criteria, not the old runs' checksums, composed through the public
+CLI and the general framework ([policy §8](docs/REPRODUCIBILITY.md#8-acceptance-criteria)).
 
 **Williamson 5 is a comparison between two numerical models.** Williamson 5
 has no exact solution: the reference is another model's high-resolution
@@ -496,7 +497,7 @@ order (two resolutions cannot measure one).
 The day-zero field contract checks that the MRI reference and solver use
 the same free surface, fluid depth and mountain before comparing evolved
 states. The source-cited [field semantics](notebooks/W5_MRI_SEMANTIC_AUDIT.md)
-and [pinned notebooks](notebooks/README.md) preserve that reproducible contract.
+and [pinned notebooks](notebooks/README.md) preserve that contract.
 
 **Tests.** [CPU CI](.github/workflows/tests.yml) runs configuration, storage,
 host reconstruction, visualization and architecture checks without CuPy;

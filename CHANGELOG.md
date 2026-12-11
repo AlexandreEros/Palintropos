@@ -119,6 +119,21 @@ software, never a planetary result:
   THAI T21L40 185.0 → 130.4 (1.42×). Method and raw outputs are in
   [t4-c4-bl-winds](docs/validation/pe-performance/t4-c4-bl-winds/README.md).
 
+### Validation
+
+- **Reproducibility policy; no advertised benchmark validates the current
+  general simulator yet** ([#125](https://github.com/AlexandreEros/Palintropos/pull/125)).
+  The owner's [reproducibility policy](docs/REPRODUCIBILITY.md) counts a
+  benchmark as validation only when an ordinary user can compose and run it
+  through the documented public CLI and the ordinary simulation framework,
+  and requires every capsule to archive its fully expanded CLI invocation.
+  The [audit](docs/validation/REPRODUCIBILITY-AUDIT.md) finds that no capsule
+  records such an invocation. Held–Suarez run 002 used the benchmark-specific
+  driver, and the radiative and airless runs went through model-specific
+  programs. Their recorded verdicts and numbers are unchanged and remain
+  historical evidence about those implementations. The current framework has
+  not been evaluated against them.
+
 ## [0.4.0] — not yet tagged
 
 This entry covers the 54 pull requests merged after the v0.3.0 baseline,
