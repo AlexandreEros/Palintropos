@@ -9,7 +9,7 @@ Nodes are analysed modules; a directed edge A -> B means A has at least one stat
 * **all imports**: every static import statement, wherever it appears;
 * **import-time**: only edges with at least one import statement at module scope (executed when the importing module is imported). Edges made only of function-scope or `if TYPE_CHECKING:` imports are dropped.
 
-Edge counts by scope set: `function`: 238, `function+module`: 9, `function+type_checking`: 1, `module`: 355, `type_checking`: 6.
+Edge counts by scope set: `function`: 238, `function+module`: 10, `function+type_checking`: 1, `module`: 354, `type_checking`: 6.
 
 | Metric | all imports | import-time |
 |---|---|---|
@@ -217,9 +217,9 @@ Module-level import edges involved: 2.
 
 ## Call graph
 
-* Nodes (functions, methods, classes): 2498
-* Edges by kind: `call` 1848, `constructor` 80, `instantiate` 637, `override` 6, `self` 462, `super` 4
-* Call sites by resolution outcome: builtin 5103, external 3243, internal 4009, unresolved 5384
+* Nodes (functions, methods, classes): 2503
+* Edges by kind: `call` 1853, `constructor` 80, `instantiate` 640, `override` 6, `self` 464, `super` 4
+* Call sites by resolution outcome: builtin 5158, external 3256, internal 4020, unresolved 5409
 
 | Scoped graph | Roots | Depth | Nodes | Edges | Truncated nodes | Reachable (unbounded) |
 |---|---|---|---|---|---|---|

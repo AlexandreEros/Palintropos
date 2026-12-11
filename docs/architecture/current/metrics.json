@@ -1,16 +1,16 @@
 {
   "atlas": {
-    "call_edges": 3037,
+    "call_edges": 3047,
     "call_sites_omitted_by_cap": 52,
-    "call_sites_recorded": 3966,
+    "call_sites_recorded": 3977,
     "import_edges": 609,
     "import_sites_omitted_by_cap": 0,
-    "import_sites_recorded": 694,
+    "import_sites_recorded": 697,
     "max_sites_per_edge": 8,
-    "nodes": 2715,
+    "nodes": 2720,
     "proposal": {
       "call_edges_by_direction": {
-        "downward": 460,
+        "downward": 462,
         "lateral": 7,
         "undeclared": 3,
         "upward": 5
@@ -25,7 +25,7 @@
           "setup"
         ]
       ],
-      "crossing_call_edges": 495,
+      "crossing_call_edges": 497,
       "crossing_import_edges": 339,
       "exceptions_used": [
         11,
@@ -76,8 +76,8 @@
         "dynamics": 121,
         "integration": 135,
         "physics": 356,
-        "run": 259,
-        "setup": 292,
+        "run": 260,
+        "setup": 296,
         "spectral": 282,
         "unassigned": 23,
         "world": 161
@@ -181,24 +181,24 @@
         "sha256": "1dcfeb9400fd06152e45cd607c8648f54d8fa8f41c02b0fcd8ee9310a03c28a4"
       }
     ],
-    "source_lines_embedded": 22770
+    "source_lines_embedded": 22843
   },
   "call_graph": {
     "call_sites": {
-      "builtin": 5103,
-      "external": 3243,
-      "internal": 4009,
-      "unresolved": 5384
+      "builtin": 5158,
+      "external": 3256,
+      "internal": 4020,
+      "unresolved": 5409
     },
     "edges_by_kind": {
-      "call": 1848,
+      "call": 1853,
       "constructor": 80,
-      "instantiate": 637,
+      "instantiate": 640,
       "override": 6,
-      "self": 462,
+      "self": 464,
       "super": 4
     },
-    "nodes": 2498,
+    "nodes": 2503,
     "scoped": {
       "airless-mercury": {
         "edges": 11,
@@ -956,9 +956,9 @@
     },
     "edge_scopes": {
       "function": 238,
-      "function+module": 9,
+      "function+module": 10,
       "function+type_checking": 1,
-      "module": 355,
+      "module": 354,
       "type_checking": 6
     },
     "import_time": {
@@ -1389,7 +1389,7 @@
     "package": "tropoi",
     "src": "src",
     "working_tree": {
-      "base_commit": "f5a4bfc16bc6671a0402b08ce7e9eacf3a4653be",
+      "base_commit": "e72e8c9715f3858ba49ae49ed111969011be9691",
       "generator": {
         "changes": [],
         "files": {
@@ -1565,9 +1565,9 @@
           "src/tropoi/run/provenance.py": "fecd33758cf66cde1f1dda64f8af9b58ed19147f35d51a4992b5c98475c4bbcb",
           "src/tropoi/run/radiative/__init__.py": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
           "src/tropoi/run/radiative/__main__.py": "e4329b55dd59ee838f9ed25fcbe9b067f038e32bb826d1a4b25713815f7b9a9d",
-          "src/tropoi/run/radiative/config.py": "311ad8e67bdc09a793801b98dd9b01c5533ab563f48f85a477936c5cda6fad2c",
-          "src/tropoi/run/radiative/experiment.py": "2a3ae0a061828d03df28073b5caa608fc13c408f5f251179dac047a9b2f18ec9",
-          "src/tropoi/run/radiative/model.py": "f1d72bc18940743d24ba46afc0ff57d986ecd13c2dddb29fe245e16f138cc5ae",
+          "src/tropoi/run/radiative/config.py": "a5b716dc0f1ab35ae8ebb65029dcbcb00860df8542d06163720926dc68df5479",
+          "src/tropoi/run/radiative/experiment.py": "0d4e26bffc98581eb4cc929ebd248fbb4fa15fd0df245a18d6b6403b8e3fd824",
+          "src/tropoi/run/radiative/model.py": "c087ded6bb5d329bafe34ae860edd5460c01e875f192f75130377cdf955b2a99",
           "src/tropoi/run/swe/__init__.py": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
           "src/tropoi/run/swe/config.py": "39945549e13f82db90972269b8c1624a121040b83e5e601066fb538ab7a931a2",
           "src/tropoi/run/swe/execution.py": "b362ce6968ea23f0ab6b476a573c7c56596c9048de05e6b6998611f909f40e37",
@@ -1648,7 +1648,7 @@
           "src/tropoi/temporal/tendencies/primitive_equations.py": "d9be647815c62660fa92d6d90047503ed447f9c563860a51d34636e9fb18f249",
           "src/tropoi/temporal/tendencies/shallow_water.py": "7ae521f2378824e89f88bc467fc99321d1ef4224b037c865137e076a601da3c8"
         },
-        "sha256": "ef0fc0ddc525fa3b5b5b213ddeaa41ba1245aa4de1ac9bb0647d355a351e0a2c",
+        "sha256": "eda0f1bf86efddab20333c64eca8e6146b2a06a1950baea73e7a1f26603d9f5b",
         "status": "clean"
       }
     }

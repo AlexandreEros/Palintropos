@@ -5100,11 +5100,19 @@
         },
         {
           "kind": "method",
+          "name": "_check_processes"
+        },
+        {
+          "kind": "method",
           "name": "_check_surface_layer_scheme"
         },
         {
           "kind": "method",
           "name": "canonical_json"
+        },
+        {
+          "kind": "property",
+          "name": "column_physics"
         },
         {
           "kind": "classmethod",
@@ -5186,6 +5194,10 @@
         {
           "kind": "method",
           "name": "_write_means"
+        },
+        {
+          "kind": "method",
+          "name": "_write_statistics"
         },
         {
           "kind": "property",

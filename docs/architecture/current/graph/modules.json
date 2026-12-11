@@ -3746,6 +3746,7 @@
     {
       "kind": "imports",
       "scopes": [
+        "function",
         "module"
       ],
       "source": "tropoi.run.radiative.experiment",

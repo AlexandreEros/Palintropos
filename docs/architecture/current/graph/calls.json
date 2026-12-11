@@ -11373,6 +11373,11 @@
     {
       "kind": "self",
       "source": "tropoi.run.radiative.config.RadiativeConfig.__post_init__",
+      "target": "tropoi.run.radiative.config.RadiativeConfig._check_processes"
+    },
+    {
+      "kind": "self",
+      "source": "tropoi.run.radiative.config.RadiativeConfig.__post_init__",
       "target": "tropoi.run.radiative.config.RadiativeConfig._check_surface_layer_scheme"
     },
     {
@@ -11563,6 +11568,11 @@
     {
       "kind": "instantiate",
       "source": "tropoi.run.radiative.experiment.RadiativeRun.__init__",
+      "target": "tropoi.run.zonal_statistics.OnlineStatistics"
+    },
+    {
+      "kind": "instantiate",
+      "source": "tropoi.run.radiative.experiment.RadiativeRun.__init__",
       "target": "tropoi.spatial.states.primitive_equations.PrimitiveEquationsState"
     },
     {
@@ -11593,6 +11603,11 @@
     {
       "kind": "call",
       "source": "tropoi.run.radiative.experiment.RadiativeRun._resume",
+      "target": "tropoi.run.provenance.environment_identity"
+    },
+    {
+      "kind": "call",
+      "source": "tropoi.run.radiative.experiment.RadiativeRun._resume",
       "target": "tropoi.run.provenance.stored_transform_identity"
     },
     {
@@ -11609,6 +11624,11 @@
       "kind": "call",
       "source": "tropoi.run.radiative.experiment.RadiativeRun._resume",
       "target": "tropoi.run.radiative.experiment.coupling_state"
+    },
+    {
+      "kind": "call",
+      "source": "tropoi.run.radiative.experiment.RadiativeRun._resume",
+      "target": "tropoi.run.zonal_statistics.OnlineStatistics.from_arrays"
     },
     {
       "kind": "self",
@@ -11666,8 +11686,18 @@
       "target": "tropoi.run.radiative.experiment.RadiativeRun._write_means"
     },
     {
+      "kind": "self",
+      "source": "tropoi.run.radiative.experiment.RadiativeRun._write_checkpoint",
+      "target": "tropoi.run.radiative.experiment.RadiativeRun._write_statistics"
+    },
+    {
       "kind": "call",
       "source": "tropoi.run.radiative.experiment.RadiativeRun._write_means",
+      "target": "tropoi.run.checkpoint.atomic_write_bytes"
+    },
+    {
+      "kind": "call",
+      "source": "tropoi.run.radiative.experiment.RadiativeRun._write_statistics",
       "target": "tropoi.run.checkpoint.atomic_write_bytes"
     },
     {
@@ -11906,6 +11936,16 @@
       "target": "tropoi.run.radiative.model._shortwave"
     },
     {
+      "kind": "instantiate",
+      "source": "tropoi.run.radiative.model.build_relaxation",
+      "target": "tropoi.temporal.tendencies.held_suarez.HeldSuarezParameters"
+    },
+    {
+      "kind": "instantiate",
+      "source": "tropoi.run.radiative.model.build_relaxation",
+      "target": "tropoi.temporal.tendencies.held_suarez.NewtonianRelaxation"
+    },
+    {
       "kind": "call",
       "source": "tropoi.run.radiative.model.build_sigma",
       "target": "tropoi.run.radiative.model._options"
@@ -11946,6 +11986,11 @@
       "target": "tropoi.run.radiative.model._options"
     },
     {
+      "kind": "call",
+      "source": "tropoi.run.radiative.model.build_stepper",
+      "target": "tropoi.run.radiative.model.build_relaxation"
+    },
+    {
       "kind": "instantiate",
       "source": "tropoi.run.radiative.model.build_stepper",
       "target": "tropoi.temporal.semi_implicit.SemiImplicitLeapfrogStepper"
@@ -11974,6 +12019,11 @@
       "kind": "call",
       "source": "tropoi.run.radiative.model.initial_state",
       "target": "tropoi.run.radiative.model.reference_column"
+    },
+    {
+      "kind": "call",
+      "source": "tropoi.run.radiative.model.initial_state",
+      "target": "tropoi.run.radiative.model.vorticity_per_level"
     },
     {
       "kind": "call",
@@ -27467,6 +27517,13 @@
       "type": "function"
     },
     {
+      "id": "tropoi.run.radiative.config.RadiativeConfig._check_processes",
+      "kind": "method",
+      "module": "tropoi.run.radiative.config",
+      "qualname": "RadiativeConfig._check_processes",
+      "type": "function"
+    },
+    {
       "id": "tropoi.run.radiative.config.RadiativeConfig._check_surface_layer_scheme",
       "kind": "method",
       "module": "tropoi.run.radiative.config",
@@ -27478,6 +27535,13 @@
       "kind": "method",
       "module": "tropoi.run.radiative.config",
       "qualname": "RadiativeConfig.canonical_json",
+      "type": "function"
+    },
+    {
+      "id": "tropoi.run.radiative.config.RadiativeConfig.column_physics",
+      "kind": "property",
+      "module": "tropoi.run.radiative.config",
+      "qualname": "RadiativeConfig.column_physics",
       "type": "function"
     },
     {
@@ -27663,6 +27727,13 @@
       "type": "function"
     },
     {
+      "id": "tropoi.run.radiative.experiment.RadiativeRun._write_statistics",
+      "kind": "method",
+      "module": "tropoi.run.radiative.experiment",
+      "qualname": "RadiativeRun._write_statistics",
+      "type": "function"
+    },
+    {
       "id": "tropoi.run.radiative.experiment.RadiativeRun.day",
       "kind": "property",
       "module": "tropoi.run.radiative.experiment",
@@ -27775,6 +27846,13 @@
       "type": "function"
     },
     {
+      "id": "tropoi.run.radiative.model.build_relaxation",
+      "kind": "function",
+      "module": "tropoi.run.radiative.model",
+      "qualname": "build_relaxation",
+      "type": "function"
+    },
+    {
       "id": "tropoi.run.radiative.model.build_sigma",
       "kind": "function",
       "module": "tropoi.run.radiative.model",
@@ -27800,6 +27878,13 @@
       "kind": "function",
       "module": "tropoi.run.radiative.model",
       "qualname": "reference_column",
+      "type": "function"
+    },
+    {
+      "id": "tropoi.run.radiative.model.vorticity_per_level",
+      "kind": "function",
+      "module": "tropoi.run.radiative.model",
+      "qualname": "vorticity_per_level",
       "type": "function"
     },
     {
