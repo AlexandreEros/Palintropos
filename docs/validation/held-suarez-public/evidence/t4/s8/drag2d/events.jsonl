@@ -1,0 +1,3 @@
+{"day": 0, "environment": {"cuda_driver": 13000, "cuda_runtime": 13000, "cupy": "14.0.1", "device": "Tesla T4", "numpy": "2.4.6", "platform": "Linux-6.6.159+-x86_64-with-glibc2.39", "python": "3.13.18"}, "event": "created", "step": 0, "time": "2026-12-11T15:04:56Z"}
+{"day": 0.0, "event": "checkpoint", "file": "checkpoint-s000000000.npz", "step": 0, "time": "2026-12-11T15:04:57Z"}
+{"day": 10.0, "event": "checkpoint", "file": "checkpoint-s000001200.npz", "step": 1200, "time": "2026-12-11T15:05:21Z"}

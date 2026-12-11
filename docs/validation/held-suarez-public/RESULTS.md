@@ -64,6 +64,47 @@ SHA-256 begins `baa7cffd`, matching the archived checksum. Full output:
 | C6 paper figures | INFO | jet 33.2 m/s at 43.3°, surface easterlies in the tropics |
 | A1–A4 | **not evaluated** | Tier A is worded about the historical branch, its test suite and its notebook. The report has no evidence for it here, so it shows INCOMPLETE. The implementation tests of this PR are reported in the PR, not as tier A. |
 
+## Policy §8 for `hs-T42L20-separable-001`
+
+Evidence: [evidence/t4/s8](evidence/t4/s8). Colab Tesla T4, a fresh clone at
+the recorded revision `83efdd8`, installed with `pip install --no-deps -e`.
+
+- **Absent.** Every experiment definition (`src/tropoi/run/experiment/definitions`),
+  every notebook and every example were deleted with `git rm` before the
+  install: 36 deletions, the only change to the tree. `tropoi list experiments`
+  lists none, and `tropoi run held-suarez` is an unknown experiment
+  ([setup.txt](evidence/t4/s8/setup.txt)).
+- **Replay.** The `command` of the archived
+  [invocation.json](evidence/t4/separable-001/invocation.json), executed
+  verbatim through the installed `tropoi`, with only the run controls `--out`,
+  `--name` and `--allow-dirty` added
+  ([replay-command.txt](evidence/t4/s8/replay-command.txt)). It ran days
+  0–1200, 144 000 steps, no resume, no abort, at 0.0156 s/step.
+- **Criteria** (the unchanged `report`,
+  [REPORT.md](evidence/t4/s8/replay/REPORT.md)):
+  - B1–B4 and C1–C5 PASS, with the same measured values as the original
+    run; C6 INFO.
+  - **B5 FAIL.** B5 requires one clean commit, and the replay's tree is
+    `83efdd8` with the 36 deletions above, so it records `git_dirty=True`.
+    The deletions are what §8 asks for. Whether B5 applies to a §8 replay is
+    the owner's decision.
+  - Tier A not evaluated (see above).
+- **Changed physics.** The drag timescale was changed from 1 day to 2 days
+  (argv token 50; [drag2d-argv-diff.json](evidence/t4/s8/drag2d-argv-diff.json)),
+  with `transform=separable`, for 10 days in the same clone
+  ([drag2d-day10.json](evidence/t4/s8/drag2d-day10.json)).
+  - The configuration's `k_f_per_day` goes from 1.0 to 0.5.
+  - The drag rates the solver builds (`build_processes`) are exactly 0.5× on
+    vorticity and divergence at the 6 levels below σ_b = 0.7, and zero above
+    it in both runs.
+  - At day 10 the evolved vorticity and divergence differ from the replay by
+    15.2 % and 23.6 % (relative L2). KE is 2.385 against 2.491.
+- **Diagnostic, not a criterion.** The replay's canonical argv, configuration
+  hash, daily series, block statistics and all 120 saved states are bitwise
+  equal to the original run's
+  ([replay-vs-original.json](evidence/t4/s8/replay-vs-original.json)). Its
+  package digest differs, by the deleted files.
+
 ## The dense run, `hs-T42L20-public-001` (stopped)
 
 This was the same invocation with `transform=dense`. It was stopped at day
@@ -91,7 +132,5 @@ not acceptance thresholds.
 
 ## Not covered
 
-- The drag perturbation and the replay were run with `dense`, for 10 days.
-  They were not repeated with `separable`.
 - The unforced RK4 `tropoi run pe` remains a second PE orchestration (W3).
 - Durations are whole 86 400 s reporting days in the driver (#99).
