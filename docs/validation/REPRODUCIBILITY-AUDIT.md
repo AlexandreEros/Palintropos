@@ -43,10 +43,15 @@ None of the advertised benchmarks currently meets the policy:
     under `src/tropoi/run/`.
   - Selecting Held–Suarez forcing or radiation therefore runs a different
     PE program, instead of adding a process to one framework (§6).
-  - Whether separate model-family programs for distinct governing
-    equations (BVE, SWE, PE, airless conduction) satisfy §6 is a question
-    for the owner. This
-    page does not decide it.
+  - The owner's test (11 Dec 2026): different governing equations may use
+    different solvers, state representations, time-step algorithms and
+    modules. What §6 requires is that the user selects the equations and
+    composes the supported physics, initial conditions and numerical
+    methods through the ordinary public framework, and that no experiment
+    identity selects an independent orchestration path. A path is assessed
+    by tracing what executes. That trace has been done for Held–Suarez (an
+    independent orchestration, below). For BVE, SWE and airless it has not
+    been done yet.
   - A single `tropoi run` entry point does not by itself establish a common
     framework (§6).
 - **Most experiments are reachable only through a shortcut.** That means a
@@ -67,7 +72,7 @@ out for the benchmark.
 | **Two-vortex orientation and rotation runs** ([VALIDATION](../VALIDATION.md#orientation-and-rotation-equivalence-tests)) | Manifest `argv` is `rotation-runs --out ...`, a private script. | The `--scenario` choices fix each vortex pair's position, amplitude and width in code (`spatial/initialization/bve.py`). `polar_vortices` and `equatorial_vortices` (±90°E) exist; the 0°E equatorial placement does not, and no flag sets a position. | Fails §3 (private launcher). Vortex position, amplitude and width are not public inputs (§2, §6), so the three-way comparison cannot be composed. |
 | **Held–Suarez T42L20, run 002, tiers A/B/C** ([STATUS](../held_suarez/STATUS.md), README model table) | The benchmark-specific driver `python -m tropoi.run.held_suarez`, on a notebook-launched GPU runtime | `tropoi run held-suarez` resolves to the protocol settings of the failed run 001 (900 s, lagged damping), not run 002 (720 s, centred). The model `held_suarez` is its own program (`run/held_suarez/`). | Fails §1 and §6: reproduction requires a benchmark-specific implementation (the policy names `tropoi run hs-T42L20-prod-002` as its example). Run 002's verdicts are historical evidence about that driver, not validation of the general PE simulator. |
 | **Radiative–dynamical: gray Earth, Jupiter (Schneider–Liu), Mars and THAI development runs** ([radiation status](../radiation/README.md), `docs/radiation/evidence/`) | `python -m tropoi.run.radiative run --preset NAME [--days N] --run-dir DIR`; `config.json` recorded, no argument list | `tropoi run NAME` (named experiments) | Fails §3 (named presets, private launcher) and §6 (selecting radiation runs the separate `radiative` program). `tests/test_experiments.py` shows that the definitions state the recorded configurations. That is configuration equivalence, not reproducibility (§1). |
-| **Airless Mercury (Planet One), VPW99 models TWO/TOP/BOT** ([PLANET-ONE-STATUS](PLANET-ONE-STATUS.md)) | `python -m tropoi.run.airless run --preset mercury-vpw99 ...` or `--config FILE`; the L3 metric comes from `tools/planet_one/` | `tropoi run mercury-vpw99`, `tropoi run airless --config FILE` | Fails §3 (presets, configuration documents, named material strata). Selecting a substrate without an atmosphere runs the separate `airless` program; whether that satisfies §6, given that its governing equations differ from the atmospheric models', is the same open question as for BVE/SWE/PE. The built-in definition's grid (`max_stretch` 1.1) is not the production grid (stretch 1.0488, [L3 evidence](planet-one-evidence/l3-vpw99.json)). |
+| **Airless Mercury (Planet One), VPW99 models TWO/TOP/BOT** ([PLANET-ONE-STATUS](PLANET-ONE-STATUS.md)) | `python -m tropoi.run.airless run --preset mercury-vpw99 ...` or `--config FILE`; the L3 metric comes from `tools/planet_one/` | `tropoi run mercury-vpw99`, `tropoi run airless --config FILE` | Fails §3 (presets, configuration documents, named material strata). Selecting a substrate without an atmosphere runs the separate `airless` program. Its §6 standing under the owner's test has not been traced yet. The built-in definition's grid (`max_stretch` 1.1) is not the production grid (stretch 1.0488, [L3 evidence](planet-one-evidence/l3-vpw99.json)). |
 | **Mars MOLA terrain records** ([validation records](README.md)) | `examples/mola_mars.py`, a private Python launcher | `tropoi terrain prepare` takes a height expression or a Python height function (a file it executes). Nothing prepares MOLA from the CLI. | Advertised as terrain and visualization evidence, not as climate validation. Execution fails §3: a private launcher, and an executable height file. The terrain dataset itself is a permitted §4 category, once it is identified by checksum, format and source. |
 
 ## What closes the gap
