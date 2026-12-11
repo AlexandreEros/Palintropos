@@ -12,13 +12,32 @@ item is a GitHub issue under the milestone "v0.4.0 — Unified experiment
 interface". Each item lands as one or more PRs, and every merge to `main`
 needs the owner's approval.
 
-## Owner clarifications (2026-12-09)
+## Owner rulings
 
-- **Experiment documents.** The TOML/JSON documents from #109 stay. A
-  document and a CLI invocation must resolve to the same experiment. Every
-  experiment a document can express must also be constructible through
-  public CLI flags, using reusable component definitions. Presets are
-  conveniences only.
+The milestone was approved on 2026-12-09. The owner's
+[reproducibility policy](REPRODUCIBILITY.md) of 2026-12-11 governs it: a
+benchmark validates Palintropos only when an ordinary user can compose and
+run it through the documented public CLI and the ordinary simulation
+framework. The audit of the current benchmarks is
+[validation/REPRODUCIBILITY-AUDIT.md](validation/REPRODUCIBILITY-AUDIT.md).
+
+- **The canonical invocation.** Every run archives, at run time, the exact,
+  fully expanded argument list passed to `tropoi run`, as an executable
+  command line and as a lossless ordered list. It states every independent
+  scientific and numerical input, with defaults expanded and disabled
+  processes named as disabled (policy §2, §7).
+- **Experiment documents and component definitions.** The TOML/JSON
+  documents from #109 and the component definitions (planets, stars,
+  surfaces, systems) are conveniences only. Each one is strictly shorthand
+  for public CLI arguments, expands to the canonical invocation before
+  execution, and adds no capability, default or execution path that the
+  flags lack (§5). A canonical invocation never names a planet, star,
+  material or experiment preset (§3). Every experiment stays runnable after
+  all definitions are deleted.
+- **One simulation framework.** No experiment identity or model key
+  selects its own program. Selecting a physical process, a numerical
+  method, a material law or an initial-condition family configures the
+  ordinary framework (§6).
 - **Orbit and rotation are separate.**
   - Orbits come from one of three places: a system definition (`j2000`, with
     sourced Keplerian initial conditions, an explicit epoch, frame and
@@ -48,15 +67,19 @@ needs the owner's approval.
   criteria. Routine engineering defaults, tolerances and termination
   policies are chosen by the implementer, justified in the change, and made
   inspectable and configurable.
-- **Benchmarks.** The benchmark directory covers the experiments behind the
-  current advertised validation claims, recovered from existing evidence
-  without inventing missing parameters. Historical evidence, reconstructed
-  definitions and newly verified public execution are kept distinct.
-  Rerunning benchmarks is not required, but the option is evaluated
+- **Benchmarks.** The benchmark directory holds a canonical invocation for
+  each experiment behind a current advertised validation claim, recovered
+  from existing evidence without inventing missing parameters and labelled
+  as reconstructed (§9). Historical evidence, reconstructed invocations and
+  newly verified public execution are kept distinct. Rerunning is not
+  required to finish this milestone, but no benchmark validates the current
+  simulator until the §8 procedure has been run for it.
+- **End-to-end evidence** comes only from the installed `tropoi` command
+  running a canonical invocation, with no preset, experiment document or
+  component definition present. Acceptance follows §8: run the invocation,
+  then change one independent input and verify that the run used the new
+  value. Expansion of presets, documents and definitions is tested
   separately.
-- **End-to-end evidence** comes only from the installed `tropoi` command,
-  with no complete preset or experiment document. Component definitions are
-  allowed. Preset loading and document loading are tested separately.
 - **GPU.**
   - The MX110 is used for development, smoke tests and bounded regressions.
   - Colab is used for large runs, spectral preparation and performance
@@ -70,18 +93,19 @@ needs the owner's approval.
 
 | # | Item | Issue | Status |
 |---|---|---|---|
-| W1 | **Component definitions.** Planets, stars, atmospheres, surfaces and orbital systems become data files read by one loader, with built-in and user definitions on one search path. Includes `tropoi list <collection>` and `tropoi inspect <kind> <name>`. Physical constants move out of Python factories (`physics/planets.py` `PLANETS`, the airless Mercury constants, the VPW99 and Hayne 2017 strata). Adds the `thai-sand` surface and the J2000 orbital initial-condition catalogue. | #110 | first slice: PR #119; remainder open |
-| W2 | **Composition from the CLI.** `tropoi run` gains `--planet/--star/--orbit/--atmosphere/--surface/... NAME k=v...`, uses the same resolver as documents, selects the model and numerical method automatically with expert overrides, and offers `--show-config`. Includes the orbit forms `a=`, `period=`, `a=locked` and spin-orbit resonance, and the units `s/min/h/rot/orbit`. | #111 | planned |
-| W3 | **Adapter retirement.** Each solver reads the resolved experiment directly: airless first, then BVE/SWE/PE, Held–Suarez and radiative. This removes the seven configuration classes and the runners they hold up. | #112 | planned |
+| W1 | **Component definitions.** Planets, stars, atmospheres, surfaces and orbital systems become data files read by one loader, as shorthand that expands to explicit CLI arguments (policy §5), with built-in and user definitions on one search path. Includes `tropoi list <collection>` and `tropoi inspect <kind> <name>`. Physical constants move out of Python factories (`physics/planets.py` `PLANETS`, the airless Mercury constants, the VPW99 and Hayne 2017 strata). Adds the `thai-sand` surface and the J2000 orbital initial-condition catalogue. | #110 | first slice: PR #119; remainder open |
+| W2 | **Composition from the CLI.** A public flag for every independent input listed in the policy's §2. Named components, documents and presets expand to the full argument list before execution, and `--show-config` shows that expansion. `tropoi run` gains `--planet/--star/--orbit/--atmosphere/--surface/... NAME k=v...`, uses the same resolver as documents, selects the model and numerical method automatically with expert overrides, and offers `--show-config`. Includes the orbit forms `a=`, `period=`, `a=locked` and spin-orbit resonance, and the units `s/min/h/rot/orbit`. | #111 | planned |
+| W3 | **One simulation framework (policy §6).** Held–Suarez forcing, radiation, convection, surface physics and substrate conduction become processes selected and parameterized inside one framework; no model key selects its own program. Each solver reads the resolved experiment directly: airless first, then BVE/SWE/PE, Held–Suarez and radiative. This removes the seven configuration classes and the runners they hold up. | #112 | planned |
 | W4 | **Common temporal semantics (#99).** One physical clock. Durations in `s/min/h/rot/orbit`. Snapshot intervals or counts. Independent schedules for diagnostics, coupling and checkpoints. Spin-up and sampling windows. Equilibrium and periodic termination with stated criteria. Recorded observation times. No calendar assumptions. | #99 | planned |
 | W5 | **Terrain datasets.** A discoverable MOLA Mars asset with provenance and a reproducible preparation pathway inside the package (moved out of `examples/mola_mars.py`), at configurable resolution. | #113 | planned |
 | W6 | **Opacity datasets.** Metadata for the existing tables, selection from the resolved atmosphere and radiation, explicit overrides, a supported acquisition and import interface, and clear errors for missing data. | #114 | planned |
 | W7 | **Initial states.** Reusable analytic generators, kept distinct from persisted numerical states, with the existing compatibility checks preserved. | #115 | planned |
-| W8 | **Benchmark directory.** Definitions for the experiments behind the advertised validation claims, recovered from evidence and labelled as reconstructed. | #116 | planned |
-| W9 | **End-to-end tests** through the installed `tropoi` command, without presets: BVE, SWE, PE, radiative and airless experiments; a user-created definition; overrides; rejections; persistence, reload and inspection. CPU CI runs everything it can, and GPU evidence comes from the MX110 or Colab with the commands recorded. | #117 | planned |
+| W8 | **Benchmark directory.** A canonical invocation for each experiment behind an advertised validation claim, recovered from evidence, labelled as reconstructed and kept apart from the runs' own records (policy §9). | #116 | planned |
+| W9 | **End-to-end tests** through the installed `tropoi` command, without presets, documents or component definitions, following the policy's §8 (canonical run, then a one-input perturbation whose effect is verified): BVE, SWE, PE, radiative and airless experiments; a user-created definition; overrides; rejections; persistence, reload and inspection. CPU CI runs everything it can, and GPU evidence comes from the MX110 or Colab with the commands recorded. | #117 | planned |
 | W10 | **Documentation, examples and release claims.** Examples consume public capabilities. Documentation distinguishes implemented, publicly accessible and scientifically validated. | #118 | planned |
 | W11 | **Usable scientific visualization and CLI analysis parity.** Review and integrate the applicable work of Viewer v0.3.1 (#103) on the existing four-coordinate selection machinery and the direction of #70/#71. Make the supported prognostic fields and derived diagnostics discoverable and usable, including material sigma velocity, pressure velocity and geometric vertical velocity wherever they can be recovered from saved states, without duplicating existing diagnostics. Offer the same analysis operations through the viewer and the public CLI on shared field, selection and evaluation machinery: coordinate transforms, axis assignments, fixed-coordinate selections, spatial and temporal reductions, maps, sections, profiles, time series, scalar diagnostics, and numerical and graphical exports. Where practical, the viewer shows a reproducible CLI form of its query. Profile and fix significant viewer performance problems, with usability verified in a real browser. Unified-interface runs are viewable without adapters or bespoke scripts. Not a rewrite. Deferred: celestial rendering, spectral goggles, new cameras, substantial new diagnostics. | #120 | planned |
 | W12 | **Repository licensing and third-party compliance.** BSD-3-Clause as the preferred candidate, subject to compatibility and the owner's final approval. Review the provenance and licensing of incorporated code, translated implementations, dependencies and redistributed datasets: Isca / Monin–Obukhov (unresolved), the transforms inspired by torch-harmonics, SOCRATES opacity data, CIE colour matching, and the planetary datasets (NAIF, JPL SSD, MOLA). Separate independent implementations of published methods from adaptations of copyrighted code. After approval: root license, package metadata, distribution notices. A release prerequisite that does not block other work; no compliance framework. | #121 | planned |
+| W13 | **Capsule invocation records (policy §7).** Each run writes the ordered argument list it was given, after expansion, as JSON and as an executable command line. The record also carries the revision, the source-tree identity, the backend identities and the dataset checksums. It is written once and never regenerated. It is added alongside the execution fingerprint and the directory-reuse rules approved on 2026-12-09; how the two relate is for the owner to decide. | #124 | planned |
 
 ### Designed for, deferred
 
@@ -147,6 +171,8 @@ them.
   - the radiative and Held–Suarez definitions state their recorded runs.
 - Preset-free end-to-end evidence through the installed `tropoi` command
   is W9 and does not exist yet.
+- No run records a canonical invocation yet (W13). None of the advertised
+  benchmarks validates the current simulator under the policy.
 
 **Data sources:**
 
