@@ -26,6 +26,15 @@ audits and earlier agent conventions that say otherwise.
   or an equivalence contract the owner approved for a named migration. Old
   run hashes are reproduced from their recorded revision, not by freezing
   today's code. See [docs/RELEASING.md](docs/RELEASING.md#evidence-identity-and-numerical-acceptance).
+- **A benchmark validates Palintropos only when an ordinary user can
+  compose and execute it through the documented public CLI and the ordinary
+  simulation framework** (11 Dec 2026). A public command that dispatches to
+  a private benchmark runner still fails this requirement. Every capsule
+  records the complete, fully expanded CLI invocation that produced it; no
+  presets, named components, documents or launchers stand in for it. The
+  policy is normative as written: [docs/REPRODUCIBILITY.md](docs/REPRODUCIBILITY.md).
+  It supersedes earlier rulings that accepted semantic equivalence or
+  component definitions in place of an archived invocation.
 - **Agents do not invent pass/fail criteria** (5 Dec 2026). Act with
   autonomy on engineering: branches, PRs, refactors, measurements. But a
   verdict of PASS or FAIL on a scientific claim must rest on a criterion
