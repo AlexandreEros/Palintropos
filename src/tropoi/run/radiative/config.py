@@ -147,6 +147,11 @@ class RadiativeConfig:
             raise ValueError("retained_truncation must be in [1, l_max - 1]")
         if self.days < 1 or self.radiation_interval < 1:
             raise ValueError("days and radiation_interval must be >= 1")
+        # The run loop divides by both intervals, and keep=0 would prune the
+        # checkpoint just written, leaving the run unresumable.
+        for name in ("checkpoint_every_days", "state_every_days", "keep_checkpoints"):
+            if int(getattr(self, name)) < 1:
+                raise ValueError(f"{name} must be >= 1, got {getattr(self, name)}")
         if self.damping_scheme not in ("lagged", "centred"):
             raise ValueError("damping_scheme must be 'lagged' or 'centred'")
         if "kind" not in self.vertical or "kind" not in self.longwave:
@@ -219,9 +224,12 @@ class RadiativeConfig:
                 raise ValueError(f"perturbation degrees [{lmin}, {lmax}] must lie in "
                                  f"[1, retained cut {self.retained_cut}]")
         if self.statistics is not None:
+            # A step longer than the sampling interval cannot supply one sample
+            # per interval, so the stated interval would misdescribe the run.
+            # The interval itself is fixed at 86400 s by this driver (#99).
             if self.dt > DAY_SECONDS:
-                raise ValueError("statistics take one sample per day: dt must not exceed one "
-                                 "day (86400 s)")
+                raise ValueError("statistics sample every 86400 s in this driver (issue #99); "
+                                 "dt must not exceed the sampling interval")
             if set(self.statistics) != {"spinup_days", "block_days"}:
                 raise ValueError("statistics needs exactly spinup_days and block_days")
             if int(self.statistics["spinup_days"]) < 0 or int(self.statistics["block_days"]) < 1:

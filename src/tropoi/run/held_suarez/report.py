@@ -213,8 +213,21 @@ def composed_config(c: dict) -> dict:
             "cp_dry": c["cp"], "kappa": c["gas_constant"] / c["cp"],
             "hyperdiffusion_order": c["hyperdiffusion_order"],
             "hyperdiffusion_efold_days": c["hyperdiffusion_efold_days"],
-            "hyperdiffusion_reference_degree": c.get("hyperdiffusion_reference_degree"),
+            "hyperdiffusion_reference_degree": _composed_reference_degree(c),
             "forcing": forcing, "extra_processes": extra}
+
+
+def _composed_reference_degree(c: dict) -> int:
+    """The degree at which the general driver applies the diffusion e-folding
+    time (``radiative.model.build_processes``): the stated degree, else the
+    retained cut, which is the 2/3-rule cut when no retained truncation is
+    stated. Resolved here because the historical schema's fallback is l_max."""
+    if c.get("hyperdiffusion_reference_degree") is not None:
+        return int(c["hyperdiffusion_reference_degree"])
+    if c.get("retained_truncation") is not None:
+        return int(c["retained_truncation"])
+    from tropoi.spatial.truncation import product_truncation_cut
+    return product_truncation_cut(int(c["l_max"]))
 
 
 def _effective_truncation(cfg: dict) -> int:

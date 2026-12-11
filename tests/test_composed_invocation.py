@@ -14,6 +14,14 @@ RECON = json.loads((DOCS / "RECONSTRUCTED-INVOCATION.json").read_text(encoding="
 ARGV = RECON["argv"]
 
 
+def _has_cuda():
+    try:
+        import cupy as cp
+        return cp.is_available()
+    except Exception:
+        return False
+
+
 def _options(argv):
     """[(start, end)] of each option's tokens."""
     starts = [i for i, t in enumerate(argv) if t.startswith("--")] + [len(argv)]
@@ -174,6 +182,21 @@ def test_column_only_fields_are_refused_without_column_physics(field, value):
         dataclasses.replace(cfg, **{field: value})
 
 
+@pytest.mark.parametrize("option,token", [("--checkpoints", "interval=0s"),
+                                          ("--checkpoints", "keep=0"),
+                                          ("--states", "interval=0s")])
+def test_zero_output_intervals_and_retention_are_refused(option, token):
+    """A zero interval would divide by zero in the run loop; keep=0 would
+    delete the checkpoint just written."""
+    argv = list(ARGV)
+    i = argv.index(option)
+    key = token.split("=")[0]
+    j = next(k for k in range(i + 1, len(argv)) if argv[k].startswith(key + "="))
+    argv[j] = token
+    with pytest.raises(CompositionError, match="must be >= 1"):
+        to_config(*expand(argv))
+
+
 def test_time_mean_is_stated():
     i = ARGV.index("--time-mean")
     assert ARGV[i + 1] == "none"
@@ -184,7 +207,8 @@ def test_time_mean_is_stated():
 
 def test_the_stated_transform_evaluator_wins_over_the_environment(monkeypatch):
     """The invocation names the evaluator; TROPOI_SH_BACKEND cannot change it."""
-    pytest.importorskip("cupy", reason="the PE model builds on the GPU")
+    if not _has_cuda():
+        pytest.skip("the PE model builds on the GPU: CUDA/CuPy not available")
     from tropoi.run.radiative.model import build_model
     i = ARGV.index("--grid")
     small = ARGV[:i + 2] + ["nlat=16", "nlon=32", "l_max=11", "retained_truncation=10",

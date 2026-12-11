@@ -42,3 +42,16 @@ def test_separate_sigma_b_values_cannot_match_the_single_reference_value():
     changed = ARGV[:i + 3] + ["sigma_b=0.8"] + ARGV[i + 4:]
     assert _mapped(changed)["forcing"]["sigma_b"] is None
     assert any(m.startswith("sigma_b") for m in config_mismatches(_mapped(changed), REF))
+
+
+def test_the_reference_degree_is_the_one_the_driver_applies():
+    """With neither a reference degree nor a retained truncation stated, the
+    driver applies the e-folding time at the 2/3-rule cut, not at l_max."""
+    import dataclasses
+    from tropoi.run.radiative.config import RadiativeConfig
+    cfg = to_config(*expand(ARGV))
+    assert _mapped(ARGV)["hyperdiffusion_reference_degree"] == 42
+    bare = dataclasses.replace(cfg, l_max=63, nlat=96, nlon=192, retained_truncation=None,
+                               hyperdiffusion_reference_degree=None)
+    assert isinstance(bare, RadiativeConfig) and bare.retained_cut == 42
+    assert composed_config(bare.to_dict())["hyperdiffusion_reference_degree"] == 42
