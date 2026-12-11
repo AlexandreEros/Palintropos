@@ -30,6 +30,7 @@ flowchart LR
         n_tropoi_ospatial_ostates_oshallow__water["spatial.states.shallow#95;water"]
     end
     p_tropoi_orepresentation_ovisual["package representation.visual"]
+    p_tropoi_orun["package run"]
     p_tropoi_orun_obve["package run.bve"]
     p_tropoi_orun_ocustom["package run.custom"]
     p_tropoi_orun_oexperiment["package run.experiment"]
@@ -39,6 +40,7 @@ flowchart LR
     p_tropoi_otemporal["package temporal"]
     p_tropoi_otemporal_otendencies["package temporal.tendencies"]
     p_tropoi_orepresentation_ovisual -.->|1| n_tropoi_ospatial_ostates_oprimitive__equations
+    p_tropoi_orun -.->|1| n_tropoi_ospatial_ostates_oprimitive__equations
     p_tropoi_orun_obve -->|1| n_tropoi_ospatial_ostates_obarotropic
     p_tropoi_orun_ocustom -.->|2| n_tropoi_ospatial_ostates_oshallow__water
     p_tropoi_orun_oexperiment -.->|1| n_tropoi_ospatial_ostates_oprimitive__equations
@@ -52,6 +54,7 @@ flowchart LR
     p_tropoi_otemporal_otendencies -->|1| n_tropoi_ospatial_ostates_oshallow__water
     classDef other fill:none,stroke-dasharray:3 3
     class p_tropoi_orepresentation_ovisual other
+    class p_tropoi_orun other
     class p_tropoi_orun_obve other
     class p_tropoi_orun_ocustom other
     class p_tropoi_orun_oexperiment other

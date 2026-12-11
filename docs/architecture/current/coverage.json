@@ -283,7 +283,7 @@
       ]
     },
     "functions": 2235,
-    "modules": 216,
+    "modules": 217,
     "packages": 32
   },
   "limits": {
@@ -533,7 +533,6 @@
           "tropoi.cli",
           "tropoi.run",
           "tropoi.run.airless",
-          "tropoi.run.held_suarez",
           "tropoi.temporal"
         ],
         "roots": [
@@ -706,10 +705,10 @@
     "classes_in_inheritance_overview": 25,
     "containment": {
       "class": 263,
-      "module": 123,
+      "module": 124,
       "package": 26
     },
-    "modules": 216,
+    "modules": 217,
     "package_pages": 32
   },
   "rules": {

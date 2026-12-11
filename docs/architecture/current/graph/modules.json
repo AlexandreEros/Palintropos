@@ -14,6 +14,14 @@
         "function"
       ],
       "source": "tropoi.cli.experiment",
+      "target": "tropoi.run.checkpoint"
+    },
+    {
+      "kind": "imports",
+      "scopes": [
+        "function"
+      ],
+      "source": "tropoi.cli.experiment",
       "target": "tropoi.run.experiment.catalog"
     },
     {
@@ -46,15 +54,7 @@
         "function"
       ],
       "source": "tropoi.cli.experiment",
-      "target": "tropoi.run.held_suarez.checkpoint"
-    },
-    {
-      "kind": "imports",
-      "scopes": [
-        "function"
-      ],
-      "source": "tropoi.cli.experiment",
-      "target": "tropoi.run.held_suarez.experiment"
+      "target": "tropoi.run.provenance"
     },
     {
       "kind": "imports",
@@ -2389,7 +2389,7 @@
         "module"
       ],
       "source": "tropoi.run.airless.experiment",
-      "target": "tropoi.run.held_suarez.experiment"
+      "target": "tropoi.run.provenance"
     },
     {
       "kind": "imports",
@@ -3133,6 +3133,14 @@
         "function"
       ],
       "source": "tropoi.run.experiment.models",
+      "target": "tropoi.run.checkpoint"
+    },
+    {
+      "kind": "imports",
+      "scopes": [
+        "function"
+      ],
+      "source": "tropoi.run.experiment.models",
       "target": "tropoi.run.execution"
     },
     {
@@ -3157,14 +3165,6 @@
         "function"
       ],
       "source": "tropoi.run.experiment.models",
-      "target": "tropoi.run.held_suarez.checkpoint"
-    },
-    {
-      "kind": "imports",
-      "scopes": [
-        "function"
-      ],
-      "source": "tropoi.run.experiment.models",
       "target": "tropoi.run.held_suarez.config"
     },
     {
@@ -3182,6 +3182,14 @@
       ],
       "source": "tropoi.run.experiment.models",
       "target": "tropoi.run.pe.config"
+    },
+    {
+      "kind": "imports",
+      "scopes": [
+        "function"
+      ],
+      "source": "tropoi.run.experiment.models",
+      "target": "tropoi.run.provenance"
     },
     {
       "kind": "imports",
@@ -3245,7 +3253,7 @@
         "function"
       ],
       "source": "tropoi.run.held_suarez.__main__",
-      "target": "tropoi.run.held_suarez.checkpoint"
+      "target": "tropoi.run.checkpoint"
     },
     {
       "kind": "imports",
@@ -3301,7 +3309,7 @@
         "module"
       ],
       "source": "tropoi.run.held_suarez.experiment",
-      "target": "tropoi.run.held_suarez.checkpoint"
+      "target": "tropoi.run.checkpoint"
     },
     {
       "kind": "imports",
@@ -3325,7 +3333,15 @@
         "module"
       ],
       "source": "tropoi.run.held_suarez.experiment",
-      "target": "tropoi.run.held_suarez.statistics"
+      "target": "tropoi.run.provenance"
+    },
+    {
+      "kind": "imports",
+      "scopes": [
+        "module"
+      ],
+      "source": "tropoi.run.held_suarez.experiment",
+      "target": "tropoi.run.zonal_statistics"
     },
     {
       "kind": "imports",
@@ -3701,7 +3717,7 @@
         "module"
       ],
       "source": "tropoi.run.radiative.experiment",
-      "target": "tropoi.run.held_suarez.checkpoint"
+      "target": "tropoi.run.checkpoint"
     },
     {
       "kind": "imports",
@@ -3709,7 +3725,7 @@
         "module"
       ],
       "source": "tropoi.run.radiative.experiment",
-      "target": "tropoi.run.held_suarez.experiment"
+      "target": "tropoi.run.provenance"
     },
     {
       "kind": "imports",
@@ -3726,6 +3742,14 @@
       ],
       "source": "tropoi.run.radiative.experiment",
       "target": "tropoi.run.radiative.model"
+    },
+    {
+      "kind": "imports",
+      "scopes": [
+        "module"
+      ],
+      "source": "tropoi.run.radiative.experiment",
+      "target": "tropoi.run.zonal_statistics"
     },
     {
       "kind": "imports",
@@ -4046,6 +4070,14 @@
       ],
       "source": "tropoi.run.swe.runner",
       "target": "tropoi.temporal.tendencies.shallow_water"
+    },
+    {
+      "kind": "imports",
+      "scopes": [
+        "function"
+      ],
+      "source": "tropoi.run.zonal_statistics",
+      "target": "tropoi.spatial.states.primitive_equations"
     },
     {
       "kind": "imports",
@@ -6393,6 +6425,27 @@
       ]
     },
     {
+      "category": "code",
+      "dynamic_import_calls": 0,
+      "id": "tropoi.run.checkpoint",
+      "is_package": false,
+      "path": "tropoi/run/checkpoint.py",
+      "stdlib_imports": [
+        "__future__",
+        "hashlib",
+        "io",
+        "json",
+        "os",
+        "pathlib",
+        "re",
+        "shutil",
+        "typing"
+      ],
+      "third_party_imports": [
+        "numpy"
+      ]
+    },
+    {
       "category": "reexport",
       "dynamic_import_calls": 0,
       "id": "tropoi.run.custom",
@@ -6608,27 +6661,6 @@
     {
       "category": "code",
       "dynamic_import_calls": 0,
-      "id": "tropoi.run.held_suarez.checkpoint",
-      "is_package": false,
-      "path": "tropoi/run/held_suarez/checkpoint.py",
-      "stdlib_imports": [
-        "__future__",
-        "hashlib",
-        "io",
-        "json",
-        "os",
-        "pathlib",
-        "re",
-        "shutil",
-        "typing"
-      ],
-      "third_party_imports": [
-        "numpy"
-      ]
-    },
-    {
-      "category": "code",
-      "dynamic_import_calls": 0,
       "id": "tropoi.run.held_suarez.config",
       "is_package": false,
       "path": "tropoi/run/held_suarez/config.py",
@@ -6706,20 +6738,6 @@
     {
       "category": "code",
       "dynamic_import_calls": 0,
-      "id": "tropoi.run.held_suarez.statistics",
-      "is_package": false,
-      "path": "tropoi/run/held_suarez/statistics.py",
-      "stdlib_imports": [
-        "__future__",
-        "typing"
-      ],
-      "third_party_imports": [
-        "numpy"
-      ]
-    },
-    {
-      "category": "code",
-      "dynamic_import_calls": 0,
       "id": "tropoi.run.lifecycle",
       "is_package": false,
       "path": "tropoi/run/lifecycle.py",
@@ -6782,6 +6800,25 @@
         "__future__",
         "math",
         "pathlib",
+        "typing"
+      ],
+      "third_party_imports": [
+        "cupy",
+        "numpy"
+      ]
+    },
+    {
+      "category": "code",
+      "dynamic_import_calls": 0,
+      "id": "tropoi.run.provenance",
+      "is_package": false,
+      "path": "tropoi/run/provenance.py",
+      "stdlib_imports": [
+        "__future__",
+        "datetime",
+        "pathlib",
+        "platform",
+        "subprocess",
         "typing"
       ],
       "third_party_imports": [
@@ -6905,6 +6942,22 @@
       "stdlib_imports": [
         "__future__",
         "pathlib",
+        "typing"
+      ],
+      "third_party_imports": [
+        "cupy",
+        "numpy"
+      ]
+    },
+    {
+      "category": "code",
+      "dynamic_import_calls": 0,
+      "id": "tropoi.run.zonal_statistics",
+      "is_package": false,
+      "path": "tropoi/run/zonal_statistics.py",
+      "stdlib_imports": [
+        "__future__",
+        "math",
         "typing"
       ],
       "third_party_imports": [

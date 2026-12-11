@@ -19,12 +19,12 @@ Explore dependencies, call sites, possible dispatch, runtime observations and pr
 | [`tropoi.representation.archive`](packages/tropoi.representation.archive.md) | 14 | 21 | 31 | `README.md` |
 | [`tropoi.representation.diagnostics`](packages/tropoi.representation.diagnostics.md) | 10 | 20 | 31 | `README.md` |
 | [`tropoi.representation.visual`](packages/tropoi.representation.visual.md) | 31 | 65 | 111 | `ATMOSPHERE_VIEW.md`, `HELD_SUAREZ_CLIMATE.md`, `README.md`, `sky_view.html`, `terrain_globe.html` |
-| [`tropoi.run`](packages/tropoi.run.md) | 3 | 1 | 5 | `README.md` |
+| [`tropoi.run`](packages/tropoi.run.md) | 6 | 4 | 20 | `README.md` |
 | [`tropoi.run.airless`](packages/tropoi.run.airless.md) | 4 | 2 | 17 | – |
 | [`tropoi.run.bve`](packages/tropoi.run.bve.md) | 5 | 2 | 3 | `README.md` |
 | [`tropoi.run.custom`](packages/tropoi.run.custom.md) | 7 | 12 | 15 | `INITIAL_STATES.md`, `README.md` |
 | [`tropoi.run.experiment`](packages/tropoi.run.experiment.md) | 5 | 7 | 18 | `README.md` |
-| [`tropoi.run.held_suarez`](packages/tropoi.run.held_suarez.md) | 8 | 5 | 37 | `README.md` |
+| [`tropoi.run.held_suarez`](packages/tropoi.run.held_suarez.md) | 6 | 2 | 23 | `README.md` |
 | [`tropoi.run.pe`](packages/tropoi.run.pe.md) | 5 | 1 | 2 | `GUIDE.md`, `README.md` |
 | [`tropoi.run.radiative`](packages/tropoi.run.radiative.md) | 5 | 2 | 15 | `README.md` |
 | [`tropoi.run.swe`](packages/tropoi.run.swe.md) | 5 | 1 | 2 | `README.md` |
@@ -77,9 +77,9 @@ Explore dependencies, call sites, possible dispatch, runtime observations and pr
 ## Coverage
 
 * Packages: 32 discovered, 32 with a page.
-* Import module records: 216 discovered (including namespace placeholders), 216 listed on a package page.
+* Import module records: 217 discovered (including namespace placeholders), 217 listed on a package page.
 * Classes: 263 discovered, 263 drawn on a package page (25 in [the inheritance overview](class-inheritance.mmd)).
-* Both containment views cover 26 directories, 123 Python files, 263 class definitions, leaving out files and directories that define no class.
+* Both containment views cover 26 directories, 124 Python files, 263 class definitions, leaving out files and directories that define no class.
 * CLI handlers: 14 discovered, each with a call graph.
 * Public Python entry-point candidates: 44; 18 are roots of declared paths, 26 excluded with a reason.
 

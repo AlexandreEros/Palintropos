@@ -261,6 +261,8 @@ flowchart LR
     n3TEN7E7URFTP2["BVERunConfig"]:::classNode
     nJMF35MMXQTSSG["execution.py"]:::moduleNode
     nUYRPTXUWUYAXU["OverwriteCleanupError"]:::classNode
+    nIX7VAVI6ATTHK["checkpoint.py"]:::moduleNode
+    nJIXLUX734CRAY["CheckpointError"]:::classNode
     nC7TC3BSDIFOEO["config.py"]:::moduleNode
     nEDAOCYZ3V7GJW["CustomRunConfig"]:::classNode
     nYBDAEDQOAJ3KY["planet.py"]:::moduleNode
@@ -290,23 +292,22 @@ flowchart LR
     nFC66UR3NVBA62["Resolved"]:::classNode
     nNV3PA5KHSNUEI["record.py"]:::moduleNode
     nJVWOKSMFYMBEK["RunDirectoryError"]:::classNode
-    nT2JKTMTDGGKTG["checkpoint.py"]:::moduleNode
-    nMOAKNMBAU2634["CheckpointError"]:::classNode
     nFYCO4SNW4PYMA["config.py"]:::moduleNode
     nTCPSYSHUOAHTE["HeldSuarezConfig"]:::classNode
     nA3LRHGKNLO6PS["experiment.py"]:::moduleNode
-    nBLOTE6XRW3F6K["RunError"]:::classNode
-    nRPHDNEN7SSILA["HeldSuarezRun"]:::classNode
-    nDJUPDVGDBAUMY["statistics.py"]:::moduleNode
-    nQ2G6O5PPXJN5C["OnlineStatistics"]:::classNode
+    n6U62LCTOFO5VW["HeldSuarezRun"]:::classNode
     nFY4EKY6ZIKM4G["config.py"]:::moduleNode
     nGT7Q3ZVTI7LEQ["PERunConfig"]:::classNode
+    nR7D5ASRKFBMVY["provenance.py"]:::moduleNode
+    nWNBSUNT653PYQ["RunError"]:::classNode
     nA2OUFHWLYJ24O["config.py"]:::moduleNode
     nQFFPRSOKK7FNM["RadiativeConfig"]:::classNode
     n5PAYCWTZPDESA["experiment.py"]:::moduleNode
     n4M6P7GFNR54XI["RadiativeRun"]:::classNode
     nYAN4FO4KE3KOM["config.py"]:::moduleNode
     n4M6QRBCHW5PIK["SWERunConfig"]:::classNode
+    nZUR3WRU4KMQPM["zonal#95;statistics.py"]:::moduleNode
+    nMPJ235ET3YI6K["OnlineStatistics"]:::classNode
     nLKK2JKVZ7DQB6["environment.py"]:::moduleNode
     n464I4KVSAELVI["PlanetaryParameters"]:::classNode
     nIJ6R26QBTAX4G["geodesic#95;grid.py"]:::moduleNode
@@ -672,6 +673,8 @@ flowchart LR
     nYAKL7IXDC2TGG --> n3TEN7E7URFTP2
     nXZT3ULTGZ5NLS --> nJMF35MMXQTSSG
     nJMF35MMXQTSSG --> nUYRPTXUWUYAXU
+    nRZVKMVHZQ5ZUK --> nIX7VAVI6ATTHK
+    nIX7VAVI6ATTHK --> nJIXLUX734CRAY
     nVWQX53PEWGYTI --> nC7TC3BSDIFOEO
     nC7TC3BSDIFOEO --> nEDAOCYZ3V7GJW
     nVWQX53PEWGYTI --> nYBDAEDQOAJ3KY
@@ -701,23 +704,22 @@ flowchart LR
     nV7VSHRAKIO7D6 --> nFC66UR3NVBA62
     nCTWF5KPXFPPTM --> nNV3PA5KHSNUEI
     nNV3PA5KHSNUEI --> nJVWOKSMFYMBEK
-    n4NUUNHB43M3Q4 --> nT2JKTMTDGGKTG
-    nT2JKTMTDGGKTG --> nMOAKNMBAU2634
     n4NUUNHB43M3Q4 --> nFYCO4SNW4PYMA
     nFYCO4SNW4PYMA --> nTCPSYSHUOAHTE
     n4NUUNHB43M3Q4 --> nA3LRHGKNLO6PS
-    nA3LRHGKNLO6PS --> nBLOTE6XRW3F6K
-    nA3LRHGKNLO6PS --> nRPHDNEN7SSILA
-    n4NUUNHB43M3Q4 --> nDJUPDVGDBAUMY
-    nDJUPDVGDBAUMY --> nQ2G6O5PPXJN5C
+    nA3LRHGKNLO6PS --> n6U62LCTOFO5VW
     nSYGG5C2XTVWAS --> nFY4EKY6ZIKM4G
     nFY4EKY6ZIKM4G --> nGT7Q3ZVTI7LEQ
+    nRZVKMVHZQ5ZUK --> nR7D5ASRKFBMVY
+    nR7D5ASRKFBMVY --> nWNBSUNT653PYQ
     nURGMVQU755XIK --> nA2OUFHWLYJ24O
     nA2OUFHWLYJ24O --> nQFFPRSOKK7FNM
     nURGMVQU755XIK --> n5PAYCWTZPDESA
     n5PAYCWTZPDESA --> n4M6P7GFNR54XI
     nA2NP4SSXGJYPS --> nYAN4FO4KE3KOM
     nYAN4FO4KE3KOM --> n4M6QRBCHW5PIK
+    nRZVKMVHZQ5ZUK --> nZUR3WRU4KMQPM
+    nZUR3WRU4KMQPM --> nMPJ235ET3YI6K
     nCKVWON7JUNULM --> nLKK2JKVZ7DQB6
     nLKK2JKVZ7DQB6 --> n464I4KVSAELVI
     nXNSPLEKTMFRB4 --> nIJ6R26QBTAX4G
