@@ -1,8 +1,9 @@
 """The climate-figure reduction against a real GPU production run (CPU only).
 
-``tests/fixtures/hs-T21L10-dev4`` is a production run of exactly
-``development_config(days=4, retained=True)`` made on a GPU by
-``tools/held_suarez/climate_fixture.py`` (see the fixture's README.md). Its
+``tests/fixtures/hs-T21L10-dev4`` is a run of the retired Held–Suarez
+driver's ``development_config(days=4, retained=True)`` made on a GPU by
+``tools/held_suarez/climate_fixture.py`` (both last at commit 07f94c2; see
+the fixture's README.md). Its
 ``statistics.npz`` and ``gpu_daily_samples.npz`` come from the production
 ``daily_sample`` (GPU synthesis, ``model.wind_on_state_grid`` /
 ``temperature_on_state_grid``) -> ``OnlineStatistics`` path; the saved states
@@ -92,13 +93,18 @@ def bounds(storage):
     return out
 
 
-def test_the_fixture_is_exactly_the_production_development_config(storage):
-    from tropoi.run.held_suarez.config import (HeldSuarezConfig,
-                                               development_config)
+def test_the_fixture_is_the_development_layout_of_run_002s_physics(storage):
+    """The fixture's physics is run 002's (the retired driver's
+    development_config(days=4, retained=True) at the fixture's commit)."""
     doc = json.loads((FIXTURE / "config.json").read_text(encoding="utf-8"))
-    expected = development_config(days=4, retained=True)
-    assert HeldSuarezConfig.from_dict(doc["config"]) == expected
-    assert doc["config_sha256"] == expected.sha256()
+    run = json.loads((pathlib.Path(__file__).resolve().parents[1] / "docs" / "validation"
+                      / "held-suarez-public" / "evidence" / "run-002-config.json"
+                      ).read_text())["config"]
+    for key in ("forcing", "radius", "omega", "gravity", "cp_dry", "kappa",
+                "hyperdiffusion_order", "hyperdiffusion_efold_days", "t_ref", "raw_nu",
+                "raw_alpha", "t_init", "ps_init", "perturbation_amplitude",
+                "perturbation_lmax", "seed"):
+        assert doc["config"][key] == run[key], key
     # the production retained layout, not the legacy retained=False default
     cfg = storage.experiment_config
     assert (cfg["l_max"], cfg["retained_truncation"]) == (22, 21)

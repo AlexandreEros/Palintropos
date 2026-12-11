@@ -92,8 +92,8 @@ those are retired.
 
 **Adapters are temporary.** Each model's resolver ([models.py](models.py))
 still hands the document to the configuration class its solver consumes:
-`BVERunConfig`, `SWERunConfig`, `PERunConfig`, `HeldSuarezConfig`,
-`RadiativeConfig` or `AirlessConfig`. These are migration adapters, not a
+`BVERunConfig`, `SWERunConfig`, `PERunConfig`, `RadiativeConfig` or
+`AirlessConfig`. These are migration adapters, not a
 façade to keep. Each is retired when its solver reads the resolved
 experiment directly.
 

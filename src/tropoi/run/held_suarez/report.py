@@ -52,8 +52,8 @@ from typing import Any, Optional
 
 import numpy as np
 
-__all__ = ["PASS", "FAIL", "INCONCLUSIVE", "INCOMPLETE", "worst", "build_report",
-           "write_report", "reference_summary"]
+__all__ = ["PASS", "FAIL", "INCONCLUSIVE", "INCOMPLETE", "ReportError", "worst",
+           "build_report", "write_report", "reference_summary", "composed_config"]
 
 PASS, FAIL, INCONCLUSIVE, INCOMPLETE = "PASS", "FAIL", "INCONCLUSIVE", "INCOMPLETE"
 INFO = "INFO"

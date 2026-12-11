@@ -63,12 +63,6 @@ class OnlineStatistics:
         self.counts = np.zeros(nb, dtype=np.int64)
         self.series = {k: [] for k in SCALAR_KEYS}
 
-    @classmethod
-    def for_config(cls, cfg) -> "OnlineStatistics":
-        return cls(nlat=cfg.nlat, nlev=cfg.nlev, n_degrees=cfg.l_max + 1,
-                   spinup_days=cfg.spinup_days, block_days=cfg.block_days,
-                   n_blocks=cfg.n_blocks)
-
     # ------------------------------------------------------------------
     def block_of(self, day: int) -> int | None:
         """Block index of a sample taken at the end of ``day`` (None outside)."""

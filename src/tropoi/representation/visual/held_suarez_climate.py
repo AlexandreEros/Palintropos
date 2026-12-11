@@ -149,8 +149,8 @@ def _stored_latitudes(run_dir: pathlib.Path):
 
 
 def _nominal_truncation(config: Mapping[str, Any]) -> int:
-    """The evolved truncation the config declares (cf. HeldSuarezConfig
-    .retained_cut): ``retained_truncation`` or the 2/3 product cut."""
+    """The evolved truncation the config declares: ``retained_truncation``
+    or the 2/3 product cut."""
     retained = config.get("retained_truncation")
     if retained is not None:
         return int(retained)

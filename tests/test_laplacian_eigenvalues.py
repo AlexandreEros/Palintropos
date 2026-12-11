@@ -74,7 +74,7 @@ def test_no_second_definition_of_the_eigenvalue_in_src():
     root = pathlib.Path(__file__).resolve().parents[1] / "src" / "tropoi"
     # "x * (x + 1)" for any name x: the way l(l+1) is spelled when copied.
     pattern = re.compile(r"\b(\w+)\s*\*\s*\(\s*\1\s*\+\s*1(\.0*)?\s*\)")
-    allowed = {("spatial", "laplacian.py"), ("run", "held_suarez", "experiment.py"),
+    allowed = {("spatial", "laplacian.py"), ("run", "zonal_statistics.py"),
                ("spatial", "terrain", "topography.py"),
                ("physics", "thermodynamics.py")}
     found = set()

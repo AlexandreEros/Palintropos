@@ -1298,7 +1298,8 @@ def _cmd_recompile(args: argparse.Namespace) -> int:
 _TOP_EXAMPLES = """\
 examples:
   tropoi list experiments
-  tropoi inspect held-suarez-smoke
+  tropoi inspect earth-gray-dry
+  tropoi run --equations primitive-dry --help
   tropoi run rh4
   tropoi run rh4 --set planet.rotation_period="12 h" --duration "2 d"
   tropoi run bve --backend gauss-latlon --scenario two_vortices --days 10

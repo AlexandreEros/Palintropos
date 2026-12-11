@@ -327,9 +327,9 @@ def test_startup_substeps_account_for_damping_rates():
 
 @pytest.fixture(scope="module")
 def hs_model():
-    from tropoi.run.held_suarez.config import development_config
-    from tropoi.run.held_suarez.model import build_model
-    return build_model(development_config())
+    from pe_composition_helpers import hs_config
+    from tropoi.run.radiative.model import build_model
+    return build_model(hs_config(l_max=21, retained=None))
 
 
 @gpu
@@ -488,22 +488,24 @@ def test_newtonian_hook_matches_an_independent_product_grid_calculation(hs_model
     assert rel < 1e-12
 
 
-def test_build_physics_wiring_matches_the_protocol():
-    """Default del^8: order 4, tau = 0.1 d at the retained truncation (l = 42
-    for the store-43 production layout; l = l_max for the legacy layout);
-    drag then del^8; the hyperdiffusion reference degree is validated."""
-    from tropoi.run.held_suarez.config import (development_config,
-                                               legacy_production_config, production_config)
-    assert legacy_production_config().hyperdiffusion_degree == 42 == \
-        legacy_production_config().l_max
-    cfg = production_config()
-    assert cfg.hyperdiffusion_degree == cfg.retained_cut == 42 and cfg.l_max == 43
+def test_the_public_composition_wires_the_protocol():
+    """Run 002's composition through the public grammar: del^8, order 4,
+    tau = 0.1 d at the retained truncation l = 42 of the store-43 layout;
+    R = kappa c_p; the hyperdiffusion reference degree is validated."""
+    import dataclasses
+    import json
+    import pathlib
+    from tropoi.cli.compose import expand, to_config
+    doc = pathlib.Path(__file__).resolve().parents[1] / "docs" / "validation" / \
+        "held-suarez-public" / "RECONSTRUCTED-INVOCATION.json"
+    cfg = to_config(*expand(json.loads(doc.read_text())["argv"]))
+    assert cfg.hyperdiffusion_reference_degree == cfg.retained_cut == 42 and cfg.l_max == 43
     assert cfg.hyperdiffusion_order == 4 and cfg.hyperdiffusion_efold_days == 0.1
-    assert cfg.r_dry == pytest.approx(286.857142857142857, rel=1e-15)
-    hyper = hyperdiffusion_damping(cfg.nlev, cfg.l_max, cfg.radius, 0.1 * DAY_SECONDS,
-                                   cfg.hyperdiffusion_degree)
+    assert cfg.gas_constant == pytest.approx(286.857142857142857, rel=1e-15)
+    hyper = hyperdiffusion_damping(20, cfg.l_max, cfg.radius, 0.1 * DAY_SECONDS,
+                                   cfg.hyperdiffusion_reference_degree)
     assert hyper.rates[0, 42] * 0.1 * DAY_SECONDS == pytest.approx(1.0, rel=1e-14)
     with pytest.raises(ValueError):
         hyperdiffusion_damping(10, 21, 6.371e6, 8640.0, reference_degree=22)
     with pytest.raises(ValueError):
-        development_config().with_(hyperdiffusion_reference_degree=22)
+        dataclasses.replace(cfg, hyperdiffusion_reference_degree=44)

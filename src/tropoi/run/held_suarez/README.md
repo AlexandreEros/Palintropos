@@ -1,25 +1,32 @@
-# Held–Suarez experiment driver
+# Held–Suarez acceptance evaluation
 
-`tropoi run held-suarez` (and `held-suarez-smoke`, `-development`,
-`-legacy`; `tropoi list experiments --model held_suarez`) runs the
-experiment from its [definition](../experiment/definitions/held-suarez.toml),
-resuming from the checkpoints in `runs/<id>/` when rerun.
-`python -m tropoi.run.held_suarez --help` still holds the `benchmark`,
-`report` and `verify` steps of the workflow, which have no `tropoi` command
-yet. `config.py` defines frozen numerical parameters and hashes; `model.py`
-builds the dry PE model/hooks; `experiment.py` runs fixed-step semi-implicit
-integration; `checkpoint.py` saves/verifies both leapfrog levels and restart
-metadata; `statistics.py` accumulates block statistics; `report.py`
-applies the declared verdict tiers on CPU.
+This package runs nothing. The Held–Suarez (1994) experiment is an ordinary
+composition of the dry primitive equations: Newtonian relaxation, σ-ramp
+Rayleigh drag and ∇⁸ hyperdiffusion on the semi-implicit PE driver
+([`run/radiative`](../radiative/)). It is composed and run through the public
+command line, `tropoi run --equations primitive-dry ...`. Run 002's
+composition, labelled as reconstructed, is in
+[docs/validation/held-suarez-public](../../../../docs/validation/held-suarez-public/).
 
-The cross-cutting [experiment record](../../../../docs/held_suarez/README.md)
-holds the protocol, reference configuration, criteria and completed results.
-[Semi-implicit algebra](../../temporal/SEMI_IMPLICIT.md) and
+`report.py` applies the frozen tier A/B/C criteria on CPU to a run
+directory:
+
+```
+python -m tropoi.run.held_suarez report --run-dir DIR --out DIR --reference series.npz
+python -m tropoi.run.held_suarez verify --run-dir DIR
+```
+
+It reads both a run of the general driver (through `composed_config`, which
+maps that schema onto the fields the criteria use) and a historical
+directory written by the retired Held–Suarez driver (run 001, run 002). The
+criteria and thresholds are the same for both schemas.
+
+The [experiment record](../../../../docs/held_suarez/README.md) holds the
+protocol, the reference configuration, the criteria and the completed
+results. [Semi-implicit algebra](../../temporal/SEMI_IMPLICIT.md) and
 [retained truncation](../../temporal/tendencies/RETAINED_TRUNCATION.md)
 document the scheme. [Climate figures](../../representation/visual/HELD_SUAREZ_CLIMATE.md)
 read saved states without rerunning the experiment.
 
-Run 002 completed 1200 days and passed A/B/C under its frozen configuration;
-run 001's B2 failure remains in the record. This dry relaxation benchmark
-does not establish moist, radiative or general planetary-climate capability.
-Checkpoint resume is separate from the read-only Simulation API.
+This dry relaxation benchmark does not establish moist, radiative or
+general planetary-climate capability.

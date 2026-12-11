@@ -10,7 +10,7 @@ A production Held–Suarez run of exactly
 `tests/test_held_suarez_climate_fixture.py` reduces its saved days 1–4 on the
 CPU and compares them with the production statistics. CI needs no GPU.
 
-It was made by `HeldSuarezRun` on an NVIDIA GeForce MX110 (CuPy 13.4.0, CUDA
+It was made by `HeldSuarezRun`, the retired Held–Suarez driver (last present at `07f94c2`), on an NVIDIA GeForce MX110 (CuPy 13.4.0, CUDA
 11.8), Windows, on 2026-11-04. The source was the clean commit `8ac1ca1a`
 (`config.json` → `code`). The exact command was:
 
@@ -47,7 +47,8 @@ Measured on these four states:
 The test's tolerances are derived from a stated synthesis budget (1e-12 of
 max |field|). They are not fitted. See the test's docstring.
 
-Regenerating needs CUDA and replaces the fixture:
+Regenerating needs CUDA, replaces the fixture, and runs from commit
+`07f94c2`, the last that has the driver and the tool:
 
 ```bash
 python -m tools.held_suarez.climate_fixture --repeat 2 --force

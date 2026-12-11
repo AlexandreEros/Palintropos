@@ -57,7 +57,8 @@ src/tropoi/
 ├── run/experiment/      experiment documents (TOML), the built-in definitions and the catalogue
 │                        behind `tropoi run|inspect|list experiments`; resolves into each model's config
 ├── run/{bve,swe,pe}/    orchestration: resolved run configuration and the runners
-├── run/{held_suarez,radiative,airless}/  checkpointed and periodic experiment runners
+├── run/{radiative,airless}/  checkpointed and periodic experiment runners
+├── run/held_suarez/         Held–Suarez acceptance report (evaluation only)
 ├── run/custom/          custom planets/initial states: preparation, configuration, execution, preset export,
 │                        prepared planets with terrain previews (planet.py)
 └── cli/                 tropoi (main.py), the single command-line entry point

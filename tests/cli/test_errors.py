@@ -13,7 +13,7 @@ from tropoi.cli.main import main
     ["run", "bve", "--preset", "rh4"],
     ["run", "nonexistent-experiment"],
     ["run", "rh4", "--set", "planet.colour=blue"],
-    ["run", "held-suarez", "--duration", "36 h", "--show-config"],
+    ["run", "earth-gray-dry", "--duration", "36 h", "--show-config"],
     ["run", "bve", "--n-snapshots", "5", "--snapshot-interval-seconds", "60"],
     ["run", "bve", "--n-snapshots", "5", "--dt-snapshots", "60"],
     ["run", "bve", "--n-snapshots", "-1"],

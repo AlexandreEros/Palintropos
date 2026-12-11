@@ -139,3 +139,36 @@ source tree and the native libraries.
     and the forcing (`git diff --stat a52ea20 2537a5a`).
   - A fresh run is therefore a new measurement, not a bitwise replay.
   - Any agreement with run 002 is reported as a diagnostic.
+
+## Where each input is stated now
+
+After this pull request, every input above is one argument of
+`tropoi run --equations primitive-dry`. Run 002's values, labelled as a
+reconstruction, are in
+[RECONSTRUCTED-INVOCATION.json](RECONSTRUCTED-INVOCATION.json).
+
+| Input | Argument |
+| --- | --- |
+| Governing equations | `--equations primitive-dry` |
+| Radius, rotation rate, gravity | `--planet sphere radius= rotation_rate= gravity=` |
+| R, c_p, reference pressure | `--atmosphere ideal-gas gas_constant= cp= reference_pressure=` |
+| Truncation, Gauss grid, product quadrature, transform evaluator, batching | `--grid gauss-latlon nlat= nlon= l_max= retained_truncation= product_quadrature= transform= batched=` |
+| σ levels | `--vertical uniform nlev=` |
+| Integrator, step, SI reference temperature, RAW ν and α, damping scheme, start-up substeps | `--integrator semi-implicit-leapfrog dt= t_ref= raw_nu= raw_alpha= damping= startup_substeps=` (`auto`: the stepper's rule) |
+| Hyperdiffusion | `--hyperdiffusion del2n order= efold= reference_degree=` |
+| Relaxation: equilibrium, rates, its own σ_b | `--relaxation hs94 free_timescale= surface_timescale= sigma_b= t_max= t_min= delta_t_y= delta_theta_z= p0= kappa=` |
+| Drag: rate, its own σ_b | `--drag sigma-ramp timescale= sigma_b=` |
+| Disabled processes | `--sponge none --frictional-heating off --radiation none --convection none --surface none --boundary-layer none --terrain flat` |
+| Initial state | `--initial isothermal temperature= surface_pressure=` |
+| Perturbation | `--perturbation vorticity-per-level rms= lmin= lmax= seed=` |
+| Duration | `--duration` |
+| Statistics: sampling interval, spin-up, block | `--statistics zonal-blocks sample_interval= spinup= block=` |
+| Time means (`means.npz`; not written by run 002) | `--time-mean none` |
+| Checkpoints, saved states | `--checkpoints every interval= keep=`, `--states every interval=` |
+
+Every option and every key is required; nothing has a default. Durations
+take s, min or h. The planet's mass is still not an input: the dynamics do
+not use it. The semi-implicit driver still counts the duration, the
+statistics windows, the sampling interval, checkpoints and states in whole
+reporting days of 86 400 s (issue #99); the grammar states them in seconds
+and refuses values that are not whole multiples.

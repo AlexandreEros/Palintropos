@@ -487,19 +487,6 @@ def test_legacy_held_suarez_config_takes_the_documented_defaults(tmp_path):
     assert "default" in ctx.provenance["gravity"]
 
 
-def test_reader_defaults_match_the_experiment_configuration():
-    pytest.importorskip("cupy", reason="run.held_suarez imports the forcing "
-                                       "hooks, which need CuPy")
-    import dataclasses
-
-    from tropoi.representation.archive.held_suarez import CONFIG_DEFAULTS
-    from tropoi.run.held_suarez.config import HeldSuarezConfig
-
-    defaults = {f.name: f.default for f in dataclasses.fields(HeldSuarezConfig)}
-    for key, value in CONFIG_DEFAULTS.items():
-        assert defaults[key] == value, key
-
-
 def test_statistics_only_experiments_are_explained_not_invented(tmp_path):
     from tropoi.representation.archive import CapsuleError, open_simulation
     from tropoi.representation.archive.held_suarez import NoSnapshotsError

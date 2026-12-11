@@ -7,8 +7,9 @@ a checkpoint resume bitwise; the RK4 start-up runs once per experiment; the
 online block statistics equal an offline recomputation from the daily
 samples; a resume refuses another configuration, another commit, a modified
 tree and a corrupt checkpoint; checkpoints without a configuration are not
-started over. Not ported: the mid-day stop (this driver stops only at
-reporting days) and the copy to a backup directory (this driver has none).
+started over; a backup directory receives the checkpoints and states,
+refuses another experiment, and a failing copy does not stop the run. Not
+ported: the mid-day stop (this driver stops only at reporting days).
 """
 from __future__ import annotations
 
@@ -62,10 +63,10 @@ def _cfg(**changes):
     return dataclasses.replace(cfg, experiment_id="t", **changes)
 
 
-def _driver(cfg, rd, monkeypatch, code=CODE):
+def _driver(cfg, rd, monkeypatch, code=CODE, **kw):
     import tropoi.run.radiative.experiment as ex
     monkeypatch.setattr(ex, "code_identity", lambda: dict(code))
-    return ex.RadiativeRun(cfg, rd, log=lambda s: None)
+    return ex.RadiativeRun(cfg, rd, log=lambda s: None, **kw)
 
 
 def _final(rd):
@@ -174,3 +175,28 @@ def test_orphaned_checkpoints_are_not_started_over(uninterrupted, tmp_path, monk
     (rd / "config.json").unlink()
     with pytest.raises(RunError, match="config.json is missing"):
         _driver(_cfg(), rd, monkeypatch)
+
+
+def test_backup_directory(uninterrupted, tmp_path, monkeypatch):
+    """Checkpoints and states reach the backup; a backup of another
+    experiment is refused; a failing copy (a dropped drive mount) is logged
+    and the run completes."""
+    import tropoi.run.radiative.experiment as ex
+    from tropoi.run.provenance import RunError
+    good = tmp_path / "drive"
+    run = _driver(_cfg(), tmp_path / "ok", monkeypatch, backup_dir=good)
+    run.run(until_day=1)
+    assert (good / "states" / "state-d00001.npy").exists()
+    assert [s for s, _ in list_checkpoints(good / "checkpoints")] == [0, 120]
+    assert json.loads((good / "config.json").read_text())["config_sha256"] == _cfg().sha256()
+    with pytest.raises(RunError, match="another configuration"):
+        _driver(_cfg(dt=900.0), tmp_path / "other", monkeypatch, backup_dir=good)
+
+    def broken(*a, **k):
+        raise OSError(107, "Transport endpoint is not connected")
+    monkeypatch.setattr(ex, "backup_files", broken)
+    run2 = _driver(_cfg(), tmp_path / "bad", monkeypatch, backup_dir=tmp_path / "drive2")
+    assert run2.run()["status"] == "completed"
+    events = [json.loads(x)["event"] for x in
+              (tmp_path / "bad" / "events.jsonl").read_text().splitlines()]
+    assert "backup_failed" in events and "aborted" not in events

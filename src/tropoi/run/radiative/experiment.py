@@ -41,9 +41,9 @@ from typing import Any, Callable, Optional
 
 import numpy as np
 
-from tropoi.run.checkpoint import (CheckpointError, atomic_write_bytes,
-                                               list_checkpoints, prune_checkpoints,
-                                               read_checkpoint, write_checkpoint)
+from tropoi.run.checkpoint import (CheckpointError, atomic_copy, atomic_write_bytes,
+                                   backup_files, list_checkpoints, prune_checkpoints,
+                                   read_checkpoint, write_checkpoint)
 from tropoi.run.provenance import (RunError, code_identity, environment_identity,
                                    now as _now, stored_transform_identity,
                                    transform_identity)
@@ -78,7 +78,8 @@ class RadiativeRun:
     control that measures the dynamical core's own energy error)."""
 
     def __init__(self, cfg: RadiativeConfig, run_dir, *, physics: bool = True,
-                 allow_dirty: bool = False, log: Callable[[str], None] = print):
+                 allow_dirty: bool = False, log: Callable[[str], None] = print,
+                 backup_dir=None):
         import cupy as cp
         from tropoi.run.radiative.model import (build_boundary_layer, build_model,
                                                 build_physics, build_stepper, initial_state)
@@ -88,6 +89,9 @@ class RadiativeRun:
         self.cfg = cfg
         self.run_dir = pathlib.Path(run_dir)
         self.log = log
+        # a copy of every checkpoint and the run files, e.g. on a drive that
+        # outlives the machine; where it lives does not change the experiment
+        self.backup_dir = None if backup_dir is None else pathlib.Path(backup_dir)
         # column physics runs when the configuration has it and the caller
         # did not ask for the adiabatic control
         self.with_physics = bool(physics) and cfg.column_physics
@@ -112,6 +116,7 @@ class RadiativeRun:
         def validator(y):
             model.validate_state(PrimitiveEquationsState(y), context="(RK4 startup stage)")
 
+        self._check_backup_dir()
         found = list_checkpoints(rd / "checkpoints")
         if found and not cfg_file.exists():
             raise RunError(f"{rd}: checkpoints exist but config.json is missing; refusing to "
@@ -283,7 +288,42 @@ class RadiativeRun:
         self._write_means()
         self._write_statistics()
         self._event("checkpoint", day=self.day, step=self.step, file=path.name)
+        self._backup(path)
         return path
+
+    def _check_backup_dir(self) -> None:
+        if self.backup_dir is None:
+            return
+        other = self.backup_dir / "config.json"
+        if other.exists():
+            sha = json.loads(other.read_text(encoding="utf-8")).get("config_sha256")
+            if sha != self.config_sha256:
+                raise RunError(f"backup directory {self.backup_dir} belongs to another "
+                               f"configuration ({sha}); refusing to overwrite it")
+
+    def _backup(self, path: pathlib.Path) -> None:
+        """Copy the checkpoint and the run files to the backup directory. A
+        failed copy (network drive, quota) is logged; the run continues."""
+        if self.backup_dir is None:
+            return
+        rd = self.run_dir
+        try:
+            self._check_backup_dir()             # RunError (another experiment) propagates
+            dst = backup_files(path, [rd / name for name in (
+                "config.json", "events.jsonl", "series.json", "statistics.npz", "means.npz",
+                "invocation.json", "invocations.jsonl")], self.backup_dir,
+                self.cfg.keep_checkpoints)
+            sdir = rd / "states"
+            if sdir.is_dir():
+                for f in sorted(sdir.glob("*.npy")):
+                    target = self.backup_dir / "states" / f.name
+                    if not target.exists():
+                        atomic_copy(f, target)
+        except (OSError, CheckpointError) as exc:
+            self._event("backup_failed", day=self.day, step=self.step, error=repr(exc))
+            self.log(f"WARNING: backup of {path.name} failed ({exc!r}); the run continues")
+            return
+        self.log(f"backed up {path.name} -> {dst}")
 
     def _write_means(self) -> None:
         if self.cfg.mean_last_days is None:

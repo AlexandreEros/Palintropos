@@ -17,9 +17,9 @@ def test_list_experiments_shows_what_run_resolves(capsys):
 
 
 def test_list_experiments_by_model(capsys):
-    assert main(["list", "experiments", "--model", "held_suarez"]) == 0
+    assert main(["list", "experiments", "--model", "airless"]) == 0
     names = {line.split()[0] for line in capsys.readouterr().out.splitlines()}
-    assert names == {n for n in definitions() if resolve(n)[1].model == "held_suarez"}
+    assert names == {n for n in definitions() if resolve(n)[1].model == "airless"}
 
 
 def test_list_scenarios_output(capsys):

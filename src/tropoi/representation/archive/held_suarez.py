@@ -1,9 +1,10 @@
 """Read a Held–Suarez experiment directory as a read-only Simulation (CPU).
 
-``tropoi.run.held_suarez`` writes experiments, not run capsules
-(``run/held_suarez/experiment.py``)::
+The retired Held–Suarez driver (``run/held_suarez/experiment.py``, last
+present at commit 07f94c2) wrote experiments, not run capsules; runs 001
+and 002 are such directories::
 
-    config.json      {"config": HeldSuarezConfig.to_dict(), "config_sha256",
+    config.json      {"config": <the driver's configuration>, "config_sha256",
                       "code", "created", "protocol_sha256"}
     states/          state-d<day>.npy: the full PE state X^n at the end of day
                      <day> (every state_every_days), complex (3K+1, L+1, L+1)
@@ -22,11 +23,9 @@ says what it holds instead; no time series is ever made from averages.
 latitude–sigma climate figure from the saved states
 (``representation/visual/held_suarez_climate.py``).
 
-Compatibility: the configuration is read as ``HeldSuarezConfig.from_dict``
-reads it, a missing ``schema`` key means version 1 and missing constants
-take the dataclass defaults (duplicated in :data:`CONFIG_DEFAULTS`, kept in
-sync with ``run/held_suarez/config.py`` by a test, so this reader never
-imports the run layer). The lower boundary is flat: the protocol has no
+Compatibility: the configuration is read as that driver read it, a missing
+``schema`` key means version 1 and missing constants take its defaults
+(:data:`CONFIG_DEFAULTS`, frozen with the driver's retirement). The lower boundary is flat: the protocol has no
 topography and the experiment builds its model without terrain.
 
 Nothing here writes to the experiment. NumPy + stdlib only.
@@ -61,9 +60,9 @@ HELD_SUAREZ_CONFIG_SCHEMA = "palintropos.held_suarez.config/1"
 DAY_SECONDS = 86400.0
 STATE_PATTERN = re.compile(r"^state-d(\d+)\.npy$")
 
-#: Defaults of the HeldSuarezConfig fields this reader uses (PROTOCOL §2);
-#: a key missing from an older config.json takes this value, exactly as
-#: ``HeldSuarezConfig.from_dict`` would give it.
+#: Defaults of the retired driver's configuration fields this reader uses
+#: (PROTOCOL §2); a key missing from an older config.json takes this value,
+#: exactly as that driver's ``HeldSuarezConfig.from_dict`` gave it.
 CONFIG_DEFAULTS = {
     "radius": 6.371e6,
     "omega": 7.292e-5,
@@ -280,7 +279,7 @@ class HeldSuarezStorage:
         nlev = self.nlev
         provenance = {}
         for key in ("radius", "gravity", "cp_dry", "kappa"):
-            provenance[key] = ("HeldSuarezConfig default (absent from "
+            provenance[key] = ("Held-Suarez driver default (absent from "
                                "config.json)" if key in self.defaulted
                                else "config.json")
         return PEColumnContext(

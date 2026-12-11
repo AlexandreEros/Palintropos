@@ -14,9 +14,9 @@ canonical list is what the run archives (``invocation.json``), so the record
 is exactly what executed.
 
 Options that place or control a run without changing what it computes (the
-output directory, the run's name, stopping early, the wall-clock limit,
---allow-dirty, --show-config) are *run controls*: optional, recorded per
-invocation, and not part of the canonical invocation.
+output directory, the run's name, stopping early, the wall-clock limit, a
+backup directory, --allow-dirty, --show-config) are *run controls*: optional,
+recorded per invocation, and not part of the canonical invocation.
 
 Supported today: the dry hydrostatic primitive equations on the semi-implicit
 driver (``run/radiative``), with Newtonian relaxation, sigma-ramp Rayleigh
@@ -191,7 +191,7 @@ _BY_NAME = {o.name: o for o in _SPEC}
 
 #: Run controls: (name, takes a value)
 _CONTROLS = {"out": True, "name": True, "until": True, "max-wall-hours": True,
-             "allow-dirty": False, "show-config": False}
+             "backup-dir": True, "allow-dirty": False, "show-config": False}
 
 
 @dataclass
@@ -415,6 +415,7 @@ run controls (not part of the experiment; recorded per invocation):
   --name NAME           run directory name [pe-<hash of the canonical invocation>]
   --until DURATION      stop at this model time, resumable
   --max-wall-hours H    stop after this wall time, resumable
+  --backup-dir DIR      copy every checkpoint and the run files here as well
   --allow-dirty         run from a modified source tree (development)
   --show-config         print the canonical invocation and configuration; run nothing
 """
@@ -468,7 +469,8 @@ def run_command(argv: list[str]) -> int:
     try:
         new = check_invocation(run_dir, canon)
         from tropoi.run.radiative.experiment import RadiativeRun
-        run = RadiativeRun(cfg, run_dir, allow_dirty=bool(controls.get("allow-dirty")))
+        run = RadiativeRun(cfg, run_dir, allow_dirty=bool(controls.get("allow-dirty")),
+                           backup_dir=controls.get("backup-dir"))
         record_invocation(run_dir, canon, comp.given, controls, new=new)
         result = run.run(until_day, max_wall_seconds=None if max_wall is None
                          else float(max_wall) * 3600.0)

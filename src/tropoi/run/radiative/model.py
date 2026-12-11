@@ -24,7 +24,8 @@ from tropoi.run.radiative.config import DAY_SECONDS, RadiativeConfig
 from tropoi.spatial.sigma_coordinate import SigmaGrid
 
 __all__ = ["build_sigma", "build_radiation", "build_insolation", "build_physics",
-           "build_model", "build_relaxation", "build_boundary_layer", "build_stepper",
+           "build_model", "build_relaxation", "build_boundary_layer", "build_processes",
+           "build_stepper",
            "reference_column", "initial_state", "vorticity_per_level"]
 
 
@@ -307,16 +308,13 @@ def build_boundary_layer(cfg: RadiativeConfig, model, coupling):
                                   heating=cfg.frictional_heating, **o)
 
 
-def build_stepper(cfg: RadiativeConfig, model, coupling, *,
-                  boundary_layer=None, stage_validator: Optional[Callable] = None):
-    """Semi-implicit leapfrog with del^(2n) hyperdiffusion, the configured
-    drag, the optional boundary layer and the column physics as lagged
-    terms (``coupling=None`` gives the adiabatic model with the same
-    numerics)."""
-    from tropoi.temporal.semi_implicit import (SemiImplicitLeapfrogStepper,
-                                               SemiImplicitOperator)
+def build_processes(cfg: RadiativeConfig, model, coupling=None, *, boundary_layer=None):
+    """The configured processes as the semi-implicit stepper takes them:
+    ``(explicit_terms, dampers, lagged_terms)``. Explicit: Newtonian
+    relaxation, frictional heating. Dampers: drag, sponge, then
+    del^(2n) hyperdiffusion. Lagged: lagged drag, the boundary layer, the
+    column physics (``coupling=None``: the adiabatic model, same numerics)."""
     from tropoi.temporal.tendencies.held_suarez import hyperdiffusion_damping
-    op = SemiImplicitOperator.from_model(model, t_ref=cfg.t_ref)
     degree = (cfg.retained_cut if cfg.hyperdiffusion_reference_degree is None
               else int(cfg.hyperdiffusion_reference_degree))
     hyper = hyperdiffusion_damping(model.nlev, cfg.l_max, cfg.radius,
@@ -341,10 +339,21 @@ def build_stepper(cfg: RadiativeConfig, model, coupling, *,
         lagged = lagged + (boundary_layer,)
     if coupling is not None:
         lagged = lagged + (coupling,)
+    return explicit, dampers + (hyper,), lagged
+
+
+def build_stepper(cfg: RadiativeConfig, model, coupling, *,
+                  boundary_layer=None, stage_validator: Optional[Callable] = None):
+    """Semi-implicit leapfrog advancing ``model`` with :func:`build_processes`."""
+    from tropoi.temporal.semi_implicit import (SemiImplicitLeapfrogStepper,
+                                               SemiImplicitOperator)
+    op = SemiImplicitOperator.from_model(model, t_ref=cfg.t_ref)
+    explicit, dampers, lagged = build_processes(cfg, model, coupling,
+                                                boundary_layer=boundary_layer)
     return SemiImplicitLeapfrogStepper(
         model.tendency, op, cfg.dt, raw_nu=cfg.raw_nu, raw_alpha=cfg.raw_alpha,
         startup_substeps=cfg.startup_substeps,
-        stage_validator=stage_validator, explicit_terms=explicit, dampers=dampers + (hyper,),
+        stage_validator=stage_validator, explicit_terms=explicit, dampers=dampers,
         damping_scheme=cfg.damping_scheme, lagged_terms=lagged)
 
 

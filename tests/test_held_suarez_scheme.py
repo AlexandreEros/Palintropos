@@ -389,14 +389,10 @@ def test_raw_filter_with_alpha_above_one_half_is_first_order():
 def hs():
     if not _has_cuda():
         pytest.skip("CUDA/CuPy not available")
-    from tropoi.run.held_suarez.config import development_config
-    from tropoi.run.held_suarez.model import build_model, build_physics, initial_state
-    from tropoi.temporal.semi_implicit import SemiImplicitOperator
-    cfg = development_config(days=5)
-    model = build_model(cfg)
-    terms, dampers = build_physics(cfg, model)
-    op = SemiImplicitOperator.from_model(model, t_ref=cfg.t_ref)
-    x0, _ = initial_state(cfg)
+    from pe_composition_helpers import hs_config, hs_parts
+    # the S4 development layout: l_max 21, product cut (T14), del^8 at l = 21
+    cfg = hs_config(l_max=21, retained=None, days=5)
+    model, terms, dampers, op, x0 = hs_parts(cfg)
     return cfg, model, terms, dampers, op, x0
 
 
@@ -425,7 +421,7 @@ def test_five_day_stability_with_the_computational_mode_monitored(hs, dt):
     from tropoi.spatial.states.primitive_equations import PrimitiveEquationsState
     from tropoi.temporal.semi_implicit import SemiImplicitLeapfrogStepper
     cfg, model, terms, dampers, op, x0 = hs
-    K = cfg.nlev
+    K = model.nlev
     B = _blocks(K)
     st = SemiImplicitLeapfrogStepper(model.tendency, op, dt, explicit_terms=terms, dampers=dampers)
     st.initialize(x0)
@@ -471,7 +467,7 @@ def test_rk4_startup_of_the_complete_tendency_at_the_si_dt(hs):
     from tropoi.temporal.integration import rk4_step_array
     from tropoi.temporal.semi_implicit import SemiImplicitLeapfrogStepper
     cfg, model, terms, dampers, op, x0 = hs
-    K = cfg.nlev
+    K = model.nlev
     B = _blocks(K)
     dt = DT_SELECTED
     st = SemiImplicitLeapfrogStepper(model.tendency, op, dt, explicit_terms=terms, dampers=dampers)
@@ -531,7 +527,7 @@ def _convergence(hs, with_dampers: bool, raw_nu: float = NU):
     from tropoi.temporal.steppers import RK4Stepper
     cfg, model, terms, dampers, op, x0 = hs
     ds = dampers if with_dampers else ()
-    B = _blocks(cfg.nlev)
+    B = _blocks(model.nlev)
     t_end = 2 * DAY_SECONDS
     t0 = time.perf_counter()
     rk = RK4Stepper(complete_tendency(model.tendency, terms, ds), CONV_REF_DT)

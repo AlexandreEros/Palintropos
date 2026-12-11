@@ -53,25 +53,29 @@ STEPS = {"hs": 40, "earth": 36, "thai": 36}
 
 
 def _hs(l_max, nlat, nlon, dt):
-    from tropoi.run.held_suarez.config import production_config
-    cfg = production_config("hs-T42L20-prod-002", dt=720.0)
-    cfg = dataclasses.replace(cfg, damping_scheme="centred")
+    """Run 002's composition (docs/validation/held-suarez-public/
+    RECONSTRUCTED-INVOCATION.json) on the general PE driver, with the
+    current default transform evaluator, at a profiling resolution."""
+    from tropoi.cli.compose import expand, to_config
+    doc = json.loads(pathlib.Path("docs/validation/held-suarez-public/"
+                                  "RECONSTRUCTED-INVOCATION.json").read_text())
+    cfg = dataclasses.replace(to_config(*expand(doc["argv"])),
+                              experiment_id="hs-T42L20-prod-002", transform_backend="separable")
     if l_max != 43:
         cfg = dataclasses.replace(cfg, experiment_id=f"hs-profile-l{l_max}", l_max=l_max,
-                                  retained_truncation=l_max - 1, nlat=nlat, nlon=nlon, dt=dt)
+                                  retained_truncation=l_max - 1, nlat=nlat, nlon=nlon, dt=dt,
+                                  hyperdiffusion_reference_degree=l_max - 1)
     return cfg
 
 
 def build(case: str, run_dir: pathlib.Path):
     """(run, kind) for a case, on a scratch run directory."""
     if case.startswith("hs-"):
-        from tropoi.run.held_suarez.experiment import HeldSuarezRun
+        from tropoi.run.radiative.experiment import RadiativeRun
         cfg = {"hs-t42l20": lambda: _hs(43, 64, 128, 720.0),
                "hs-t21l20": lambda: _hs(22, 32, 64, 1200.0),
                "hs-t85l20": lambda: _hs(86, 128, 256, 360.0)}[case]()
-        run = HeldSuarezRun(cfg, run_dir, allow_dirty=True, log=lambda s: None)
-        run.coupling = None
-        return run, "hs"
+        return RadiativeRun(cfg, run_dir, allow_dirty=True, log=lambda s: None), "hs"
     from tropoi.run.radiative.experiment import RadiativeRun
     from tropoi.run.radiative.config import PRESETS
     if case.startswith("earth-"):
