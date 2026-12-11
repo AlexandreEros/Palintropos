@@ -412,7 +412,7 @@ def _footer_lines(result: SectionResult, run: dict, plotter: str | None,
     ]
 
 
-#: How the run's daily KE and T series are weighted (experiment.daily_sample):
+#: How the run's daily KE and T series are weighted (run.zonal_statistics.daily_sample):
 #: Gaussian area weights times sigma-layer thicknesses, no local p_s factor.
 _WEIGHTING = "area- and σ-weighted (not mass-weighted)\n"
 

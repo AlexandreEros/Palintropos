@@ -552,7 +552,7 @@ def _resume_a_checkpoint_from_before_the_schedule_was_saved(cfg, tmp_path, serie
     time, so its series and the viewer's axis are complete."""
     import shutil
     from tropoi.representation.archive.viewer_diagnostics import diagnostics
-    from tropoi.run.held_suarez.checkpoint import read_checkpoint, write_checkpoint
+    from tropoi.run.checkpoint import read_checkpoint, write_checkpoint
     from tropoi.run.radiative.experiment import RadiativeRun
     legacy = tmp_path / "legacy"
     shutil.copytree(tmp_path / "split", legacy)

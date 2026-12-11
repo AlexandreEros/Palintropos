@@ -444,7 +444,7 @@ SCENARIOS: dict[str, Scenario] = {s.name: s for s in (
               "tropoi.temporal.semi_implicit.SemiImplicitLeapfrogStepper.state_dict",
               "tropoi.physics.column_model.ColumnPhysics.compute",
               "tropoi.spatial.planet.Planet.generate",
-              "tropoi.run.held_suarez.checkpoint.*"),
+              "tropoi.run.checkpoint.*"),
              _radiative_lifecycle),
     Scenario("saved-run-cpu",
              "Saved-run analysis on a CPU: open a published BVE capsule, inspect a snapshot, "

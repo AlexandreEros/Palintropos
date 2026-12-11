@@ -20,7 +20,7 @@ import pathlib
 import numpy as np
 import pytest
 
-from tropoi.run.held_suarez.checkpoint import (CHECKPOINT_SCHEMA, CheckpointError,
+from tropoi.run.checkpoint import (CHECKPOINT_SCHEMA, CheckpointError,
                                                backup_files, list_checkpoints,
                                                prune_checkpoints, read_checkpoint,
                                                write_checkpoint)
@@ -154,7 +154,7 @@ def test_checkpoint_tampering_and_truncation_are_detected(tmp_path):
 
 
 def test_checkpoint_schema_is_enforced(tmp_path, monkeypatch):
-    import tropoi.run.held_suarez.checkpoint as ck
+    import tropoi.run.checkpoint as ck
     monkeypatch.setattr(ck, "CHECKPOINT_SCHEMA", "palintropos.held_suarez.checkpoint/0")
     p = ck.write_checkpoint(tmp_path, 5, _arrays(), {"day": 0.0})
     monkeypatch.undo()
@@ -237,7 +237,7 @@ def test_smoke_forced_stop_and_resume_is_bit_identical(uninterrupted, tmp_path):
 
 @gpu
 def test_online_statistics_equal_offline_recomputation(uninterrupted):
-    from tropoi.run.held_suarez.statistics import SQUARE_KEYS, ZONAL_KEYS
+    from tropoi.run.zonal_statistics import SQUARE_KEYS, ZONAL_KEYS
     rd, _, samples, run = uninterrupted
     cfg = smoke_config()
     assert sorted(samples) == [0, 1, 2]

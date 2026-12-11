@@ -45,7 +45,7 @@ EVIDENCE = pathlib.Path(__file__).resolve().parents[2] / "docs" / "radiation" / 
 def _restore(run_dir: pathlib.Path, checkpoint_index: int = -1,
              accept_platform_rounding: bool = False):
     import cupy as cp
-    from tropoi.run.held_suarez.checkpoint import list_checkpoints, read_checkpoint
+    from tropoi.run.checkpoint import list_checkpoints, read_checkpoint
     from tropoi.run.radiative.config import RadiativeConfig
     from tropoi.run.radiative.experiment import coupling_state
     from tropoi.run.radiative.model import (build_boundary_layer, build_model, build_physics,

@@ -35,111 +35,26 @@ from typing import Any, Callable, Mapping, Optional
 
 import numpy as np
 
-from tropoi.run.held_suarez.checkpoint import (CheckpointError, array_sha256, atomic_copy,
+from tropoi.run.checkpoint import (CheckpointError, array_sha256, atomic_copy,
                                                atomic_write_bytes, backup_files,
                                                list_checkpoints, prune_checkpoints,
                                                read_checkpoint, write_checkpoint)
 from tropoi.run.held_suarez.config import HeldSuarezConfig
-from tropoi.run.held_suarez.statistics import OnlineStatistics
+from tropoi.run.zonal_statistics import OnlineStatistics, daily_sample
+from tropoi.run.provenance import (RunError, code_identity, environment_identity,
+                                   now as _now, stored_transform_identity,
+                                   transform_identity)
 
 __all__ = ["RunError", "code_identity", "environment_identity", "protocol_sha256",
            "daily_sample", "HeldSuarezRun", "benchmark"]
 
-REPO = pathlib.Path(__file__).resolve().parents[4]
+from tropoi.run.provenance import REPO
 PROTOCOL = REPO / "docs" / "held_suarez" / "PROTOCOL.md"
-
-
-class RunError(RuntimeError):
-    """The run cannot start, resume, or continue (details in the message)."""
 
 
 # ---------------------------------------------------------------------------
 # identities
 # ---------------------------------------------------------------------------
-
-def code_identity() -> dict[str, Any]:
-    """git commit of the source tree this module runs from, and dirtiness."""
-    def git(*args):
-        return subprocess.check_output(["git", "-C", str(REPO), *args], text=True,
-                                       stderr=subprocess.DEVNULL).strip()
-    try:
-        commit = git("rev-parse", "HEAD")
-        # tracked or untracked changes to the solver or to the frozen protocol
-        dirty = bool(git("status", "--porcelain", "--untracked-files=normal", "--", "src",
-                         "docs/held_suarez/PROTOCOL.md"))
-    except Exception:
-        commit, dirty = None, None
-    return {"git_commit": commit, "git_dirty": dirty}
-
-
-def environment_identity() -> dict[str, Any]:
-    env = {"python": platform.python_version(), "numpy": np.__version__,
-           "platform": platform.platform()}
-    try:
-        import cupy as cp
-        env["cupy"] = cp.__version__
-        env["cuda_runtime"] = int(cp.cuda.runtime.runtimeGetVersion())
-        env["cuda_driver"] = int(cp.cuda.runtime.driverGetVersion())
-        props = cp.cuda.runtime.getDeviceProperties(cp.cuda.Device().id)
-        name = props["name"]
-        env["device"] = name.decode() if isinstance(name, bytes) else str(name)
-    except Exception as exc:                           # pragma: no cover (CPU-only)
-        env["cupy"] = None
-        env["cupy_error"] = str(exc)
-    return env
-
-
-def transform_identity(model: Any) -> dict[str, Any]:
-    """Which evaluator of the spherical-harmonic basis a run's arithmetic
-    comes from.
-
-    The Gauss lat-lon transform has two interchangeable evaluators of the
-    *same* basis -- the dense basis matrix and the separable FFT+Legendre
-    path -- chosen per run or by ``TROPOI_SH_BACKEND``. They agree only to
-    round-off (~1e-14), so swapping evaluator part-way through an
-    experiment mixes two numerics in one run exactly as swapping commit
-    would. Recorded in every checkpoint and compared on resume.
-
-    Checkpoints written before this was recorded carry no such key, but
-    they are not unknown: see :func:`stored_transform_identity`.
-    """
-    sh = getattr(model, "sh", None)
-    inner = getattr(sh, "sh", sh)
-    return {"transform_backend": getattr(sh, "transform_backend", None),
-            "transform_evaluator": None if inner is None else type(inner).__name__}
-
-
-#: What a checkpoint written before the evaluator was recorded must have
-#: used: the dense basis matrix was the only evaluator, and the default.
-_LEGACY_TRANSFORM = {"transform_backend": "dense",
-                     "transform_evaluator": "PointSetSphericalHarmonics"}
-
-
-def stored_transform_identity(meta: Mapping[str, Any],
-                              resolved: dict[str, Any]) -> Optional[dict]:
-    """The evaluator a checkpoint was written with, inferring the legacy one.
-
-    A checkpoint from before ``transform_identity`` existed carries no
-    ``"transform"`` key, but it is not unknown: the dense basis matrix was
-    then the only evaluator of a Gauss lat-lon basis and the default, so
-    that is what it used. Inferring it rather than waiving the check is
-    what keeps the default moving to the separable evaluator from quietly
-    continuing an old experiment on different numerics -- the same
-    legacy-inference rule as the missing ``grid`` key in
-    :mod:`tropoi.temporal.models`.
-
-    ``resolved`` is this process's :func:`transform_identity`. On a grid
-    with no selectable evaluator (geodesic, whose ``transform_backend`` is
-    None) there is nothing to infer and nothing to mix, so the check is
-    waived as before.
-    """
-    stored = meta.get("transform")
-    if stored is not None:
-        return dict(stored)
-    if resolved.get("transform_backend") is None:
-        return None
-    return dict(_LEGACY_TRANSFORM)
-
 
 def protocol_sha256() -> Optional[str]:
     try:
@@ -152,73 +67,9 @@ def protocol_sha256() -> Optional[str]:
 # daily diagnostics (GPU -> host)
 # ---------------------------------------------------------------------------
 
-def daily_sample(model, coeffs, x_prev=None) -> dict[str, Any]:
-    """Zonal means, eddy products, KE spectrum and global scalars of one
-    state on the model's state grid (see :mod:`.statistics`)."""
-    import cupy as cp
-    from tropoi.spatial.states.primitive_equations import PrimitiveEquationsState
-    state = PrimitiveEquationsState(coeffs)
-    grid = model.grid
-    nlat, nlon = grid.nlat, grid.nlon
-    K = model.nlev
-    u, v = model.wind_on_state_grid(state)
-    T = model.temperature_on_state_grid(state)
-    lnps = model.sh.inv_transform(state.ln_ps).real
-    u = cp.asnumpy(u).reshape(K, nlat, nlon)
-    v = cp.asnumpy(v).reshape(K, nlat, nlon)
-    T = cp.asnumpy(T).reshape(K, nlat, nlon)
-    lnps = cp.asnumpy(lnps).reshape(nlat, nlon)
-    ps = np.exp(lnps)
-    w = np.asarray(grid._gl_weights, dtype=np.float64) / 2.0      # sums to 1
-    dsig = model.sigma.thickness_array()
-
-    def area(f2d):                                              # (nlat, nlon)
-        return float((f2d.mean(axis=1) * w).sum())
-
-    out: dict[str, Any] = {}
-    zm = {"u": u.mean(axis=2), "v": v.mean(axis=2), "T": T.mean(axis=2)}
-    us = u - zm["u"][:, :, None]
-    vs = v - zm["v"][:, :, None]
-    Ts = T - zm["T"][:, :, None]
-    zm["TsTs"] = (Ts * Ts).mean(axis=2)
-    zm["usus"] = (us * us).mean(axis=2)
-    zm["vsTs"] = (vs * Ts).mean(axis=2)
-    zm["usvs"] = (us * vs).mean(axis=2)
-    for k, a in zm.items():
-        out[k] = np.ascontiguousarray(a.T)                        # (nlat, K)
-    out["mean_ps"] = area(ps)
-    out["mean_lnps"] = area(lnps)
-    out["mean_T"] = area((T * dsig[:, None, None]).sum(axis=0))
-    out["ke"] = area(0.5 * ((u * u + v * v) * dsig[:, None, None]).sum(axis=0))
-    out["max_abs_u"] = float(np.abs(u).max())
-    out["t_min"] = float(T.min())
-    out["t_max"] = float(T.max())
-    # KE per degree: mean of |V|^2/2 = sum a^2 / (2 l(l+1)) (|zeta|^2 + |delta|^2) / (4 pi)
-    zd = cp.asnumpy(coeffs[0:2 * K]).reshape(2, K, model.l_max + 1, model.l_max + 1)
-    p = np.abs(zd) ** 2
-    per_lm = p[..., 0].sum(axis=0) + 2.0 * p[..., 1:].sum(axis=(0, 3))  # (K, l)
-    l = np.arange(model.l_max + 1, dtype=np.float64)
-    with np.errstate(divide="ignore", invalid="ignore"):
-        fac = np.where(l > 0, model.R ** 2 / (2.0 * l * (l + 1.0)), 0.0) / (4.0 * math.pi)
-    out["ke_spectrum"] = (dsig[:, None] * per_lm * fac[None, :]).sum(axis=0)
-    # |X^n - X^{n-1}_f| / |X^n| over zeta and delta (the T/ln p_s means would swamp it)
-    if x_prev is None:
-        out["comp_mode"] = 0.0
-    else:
-        dyn = slice(0, 2 * K)
-        den = float(cp.linalg.norm(coeffs[dyn]))
-        out["comp_mode"] = (float(cp.linalg.norm(coeffs[dyn] - x_prev[dyn])) / den
-                            if den > 0 else 0.0)
-    return out
-
-
 # ---------------------------------------------------------------------------
 # the run
 # ---------------------------------------------------------------------------
-
-def _now() -> str:
-    return _dt.datetime.now(_dt.timezone.utc).strftime("%Y-%m-%dT%H:%M:%SZ")
-
 
 class HeldSuarezRun:
     """One experiment directory. ``open`` creates or resumes; ``run`` advances."""

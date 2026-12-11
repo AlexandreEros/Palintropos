@@ -54,7 +54,7 @@ def main(argv=None) -> int:
     from tropoi.physics.radiation.scheme import LowerBoundary
     from tropoi.run.radiative.config import PRESETS, RadiativeConfig
     from tropoi.run.radiative.experiment import RadiativeRun
-    from tropoi.run.held_suarez.checkpoint import read_checkpoint as rc
+    from tropoi.run.checkpoint import read_checkpoint as rc
 
     meta_src = {}
     if a.config:

@@ -419,7 +419,7 @@ def _flag_core(model: str, document: Document, r: Reader) -> Resolved:
                                 f"shorten a {model} run with time.duration")
         from tropoi.run.experiment.record import (INVOCATIONS, RECORD, experiment_record,
                                                   invocation_record)
-        from tropoi.run.held_suarez.experiment import code_identity
+        from tropoi.run.provenance import code_identity
         record = {RECORD: experiment_record(resolved),
                   INVOCATIONS: [invocation_record(resolved, control, code_identity())]}
         return importlib.import_module(module).execute_run(c, experiment_record=record)
@@ -488,7 +488,7 @@ def _held_suarez(document: Document, r: Reader) -> Resolved:
 
     def execute(resolved: Resolved, control: RunControl) -> int:
         run_dir = _prepare(resolved, control)     # before the solver is imported
-        from tropoi.run.held_suarez.checkpoint import CheckpointError
+        from tropoi.run.checkpoint import CheckpointError
         from tropoi.run.held_suarez.experiment import HeldSuarezRun, RunError
         from tropoi.spatial.states.primitive_equations import PrimitiveEquationsStateError
         try:

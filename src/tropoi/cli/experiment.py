@@ -127,8 +127,8 @@ def run_command(argv) -> int:
         # directory holding another experiment, a damaged checkpoint) are
         # reported as errors, not tracebacks. Their modules are already
         # imported by the run.
-        from tropoi.run.held_suarez.checkpoint import CheckpointError
-        from tropoi.run.held_suarez.experiment import RunError
+        from tropoi.run.checkpoint import CheckpointError
+        from tropoi.run.provenance import RunError
         if not isinstance(exc, (RunError, CheckpointError)):
             raise
         print(f"tropoi run: {exc}", file=sys.stderr)

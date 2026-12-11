@@ -38,7 +38,7 @@ import time
 import cupy as cp
 import numpy as np
 
-from tropoi.run.held_suarez.checkpoint import list_checkpoints, read_checkpoint
+from tropoi.run.checkpoint import list_checkpoints, read_checkpoint
 from tropoi.run.held_suarez.config import HeldSuarezConfig
 from tropoi.run.held_suarez.model import build_model, build_physics, build_stepper
 from tropoi.spatial.states.primitive_equations import PrimitiveEquationsState

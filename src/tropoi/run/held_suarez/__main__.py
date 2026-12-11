@@ -106,7 +106,7 @@ def main(argv=None) -> int:
         return 0
 
     if args.cmd == "verify":
-        from tropoi.run.held_suarez.checkpoint import (CheckpointError, list_checkpoints,
+        from tropoi.run.checkpoint import (CheckpointError, list_checkpoints,
                                                        read_checkpoint)
         found = list_checkpoints(pathlib.Path(args.run_dir) / "checkpoints")
         if not found:
@@ -138,7 +138,7 @@ def main(argv=None) -> int:
             return 3
         return 0
 
-    from tropoi.run.held_suarez.checkpoint import CheckpointError
+    from tropoi.run.checkpoint import CheckpointError
     try:
         run = HeldSuarezRun(cfg, pathlib.Path(args.run_dir), allow_dirty=args.allow_dirty,
                             backup_dir=args.backup_dir and pathlib.Path(args.backup_dir))

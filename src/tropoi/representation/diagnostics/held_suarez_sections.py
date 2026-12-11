@@ -19,7 +19,7 @@ key                statistic                                  units
 longitudes at one latitude and one native full sigma level, and ``*`` the
 departure from that INSTANTANEOUS longitude mean of the same state. Eddy
 products are formed for each state before the time mean, exactly as the
-run-side accumulator (``run/held_suarez/experiment.py: daily_sample``)
+run-side accumulator (``run/zonal_statistics.py: daily_sample``)
 forms ``[u*v*]``, ``[v*T*]``, ``[T*^2]``; ``eke`` also needs ``[v*^2]``,
 which the accumulator lacks, so it is only available from saved states. The
 time mean is the equal-weight arithmetic mean of the selected states (the
