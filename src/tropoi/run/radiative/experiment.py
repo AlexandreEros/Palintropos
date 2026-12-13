@@ -357,6 +357,25 @@ class RadiativeRun:
         self._event("resumed", day=meta["day"], step=sd["step"], checkpoint=path.name)
         self.log(f"resumed {self.cfg.experiment_id} at day {meta['day']} from {path.name}")
 
+    def _write_states(self, tag: str) -> None:
+        """The full state, the skin and the substrate as
+        states/<name>-<tag>.npy (tag d<day> or s<step>)."""
+        import cupy as cp
+        sdir = self.run_dir / "states"
+        sdir.mkdir(exist_ok=True)
+        substrate = None
+        if self.coupling is not None and self.coupling.substrate_state is not None:
+            substrate = self.coupling.physics.surface.substrate.temperature(
+                self.coupling.substrate_state)
+        for name, arr in (("state", self.stepper.state),
+                          ("surface", None if self.coupling is None
+                           else self.coupling.surface_temperature),
+                          ("substrate", substrate)):
+            if arr is not None:
+                b = io.BytesIO()
+                np.save(b, cp.asnumpy(arr))
+                atomic_write_bytes(sdir / f"{name}-{tag}.npy", b.getvalue())
+
     # -- the loop -------------------------------------------------------
     def run(self, until_day: Optional[int] = None, *,
             max_wall_seconds: Optional[float] = None) -> dict[str, Any]:
@@ -373,6 +392,8 @@ class RadiativeRun:
         try:
             while self.step < end_step:
                 self.stepper.step()
+                if cfg.state_every_steps and self.step % cfg.state_every_steps == 0:
+                    self._write_states(f"s{self.step:07d}")
                 day = self._days_reached(self.step, reached)
                 if day > reached:
                     # A step longer than a day can complete several days.
@@ -389,21 +410,7 @@ class RadiativeRun:
                     self._sample(day)
                     if any(d % cfg.state_every_days == 0 for d in passed) \
                             or self.step == cfg.total_steps:
-                        sdir = self.run_dir / "states"
-                        sdir.mkdir(exist_ok=True)
-                        substrate = None
-                        if self.coupling is not None and \
-                                self.coupling.substrate_state is not None:
-                            substrate = self.coupling.physics.surface.substrate.temperature(
-                                self.coupling.substrate_state)
-                        for name, arr in (("state", self.stepper.state),
-                                          ("surface", None if self.coupling is None
-                                           else self.coupling.surface_temperature),
-                                          ("substrate", substrate)):
-                            if arr is not None:
-                                b = io.BytesIO()
-                                np.save(b, cp.asnumpy(arr))
-                                atomic_write_bytes(sdir / f"{name}-d{day:05d}.npy", b.getvalue())
+                        self._write_states(f"d{day:05d}")
                     if any(d % cfg.checkpoint_every_days == 0 for d in passed) \
                             or self.step == end_step:
                         self._write_checkpoint()

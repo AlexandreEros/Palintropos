@@ -869,3 +869,15 @@ def test_a_gpu_radiative_convective_start_needs_no_cpu_library(monkeypatch):
     assert info["converged"] and surface_t is None
     assert info["olr"] == pytest.approx(14.05, abs=0.01)     # 14.047 on the CPU library
     assert len(info["temperature_profile"]) == build_sigma(cfg).nlev
+
+
+def test_state_every_steps_is_off_by_default_keeps_old_hashes_and_round_trips():
+    base = next(iter(PRESETS.values()))()
+    assert base.state_every_steps == 0
+    assert "state_every_steps" not in base.to_dict()
+    snap = base.with_(state_every_steps=122)
+    assert snap.to_dict()["state_every_steps"] == 122
+    assert snap.sha256() != base.sha256()
+    assert RadiativeConfig.from_dict(snap.to_dict()) == snap
+    with pytest.raises(ValueError, match="state_every_steps"):
+        base.with_(state_every_steps=-1)

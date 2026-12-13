@@ -102,6 +102,10 @@ class RadiativeConfig:
     checkpoint_every_days: int = 10
     keep_checkpoints: int = 2
     state_every_days: int = 10
+    # 0 = off. Otherwise full states are also written every this many
+    # steps, named by step (states/state-s<step>.npy), for snapshots at a
+    # cadence that is not a whole number of days (issue #99).
+    state_every_steps: int = 0
     mean_last_days: int = 0                 # 0 = second half of the run
 
     def __post_init__(self):
@@ -120,6 +124,8 @@ class RadiativeConfig:
             raise ValueError("retained_truncation must be in [1, l_max - 1]")
         if self.days < 1 or self.radiation_interval < 1:
             raise ValueError("days and radiation_interval must be >= 1")
+        if self.state_every_steps < 0:
+            raise ValueError("state_every_steps must be >= 0 (0 = off)")
         if self.damping_scheme not in ("lagged", "centred"):
             raise ValueError("damping_scheme must be 'lagged' or 'centred'")
         if "kind" not in self.vertical or "kind" not in self.longwave:
@@ -204,6 +210,10 @@ class RadiativeConfig:
             del d["sponge"]
         if d["boundary_layer"] is None:
             del d["boundary_layer"]
+        if not d["state_every_steps"]:
+            # written only when set, so configurations that predate the
+            # option keep their hash
+            del d["state_every_steps"]
         if not d["frictional_heating"]:
             # written only when set, so configurations that predate the
             # option keep their hash

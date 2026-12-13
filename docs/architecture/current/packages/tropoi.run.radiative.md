@@ -110,6 +110,7 @@ classDiagram
     c_tropoi_orun_oradiative_oexperiment_oRadiativeRun : +#95;sample()
     c_tropoi_orun_oradiative_oexperiment_oRadiativeRun : +#95;write#95;checkpoint()
     c_tropoi_orun_oradiative_oexperiment_oRadiativeRun : +#95;write#95;means()
+    c_tropoi_orun_oradiative_oexperiment_oRadiativeRun : +#95;write#95;states()
     c_tropoi_orun_oradiative_oexperiment_oRadiativeRun : +day
     c_tropoi_orun_oradiative_oexperiment_oRadiativeRun : +run()
     c_tropoi_orun_oradiative_oexperiment_oRadiativeRun : +step

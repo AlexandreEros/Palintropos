@@ -23,6 +23,11 @@ software, never a planetary result:
 
 ### Added
 
+- **Snapshots every N steps for the radiative model** (opt-in).
+  `output.state_interval_steps = N` also writes the full state, skin and
+  substrate every N steps as `states/<name>-s<step>.npy`, for cadences that
+  are not whole days (for example six per orbit). Unset, it changes nothing,
+  and existing configuration hashes are unchanged.
 - **A conductive ground under the radiative atmosphere** (opt-in).
   `[surface]` with `kind = "conductive"` (strata and mesh as for the airless
   model) replaces the slab with the backward-Euler substrate. The radiation

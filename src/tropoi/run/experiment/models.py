@@ -664,6 +664,7 @@ def _radiative(document: Document, r: Reader) -> Resolved:
     r.put(kw, "output.checkpoint_interval", "checkpoint_every_days", _whole_days)
     r.put(kw, "output.state_interval", "state_every_days", _whole_days)
     r.put(kw, "output.statistics_window", "mean_last_days", _whole_days)
+    r.put(kw, "output.state_interval_steps", "state_every_steps", _count)
     r.put(kw, "output.keep_checkpoints", "keep_checkpoints", _count)
     out = _output_directory(r)
     r.finish()

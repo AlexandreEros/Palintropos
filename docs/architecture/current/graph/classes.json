@@ -5254,6 +5254,10 @@
           "name": "_write_means"
         },
         {
+          "kind": "method",
+          "name": "_write_states"
+        },
+        {
           "kind": "property",
           "name": "day"
         },
