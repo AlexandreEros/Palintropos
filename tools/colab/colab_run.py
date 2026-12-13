@@ -9,7 +9,7 @@ separate command that can be repeated after a lost connection.
 
     python tools/colab/colab_run.py STATE_DIR create [--accelerator T4]
     python tools/colab/colab_run.py STATE_DIR launch TAG --commit SHA \\
-        [--opacity CASE ...] -- run EXPERIMENT [tropoi run arguments ...]
+        [--opacity CASE ...] [--module pytest] -- run EXPERIMENT [arguments ...]
     python tools/colab/colab_run.py STATE_DIR poll TAG
     python tools/colab/colab_run.py STATE_DIR fetch REMOTE_DIR LOCAL_DIR
     python tools/colab/colab_run.py STATE_DIR exec 'print(1)'
@@ -19,7 +19,7 @@ separate command that can be repeated after a lost connection.
 full commit ``SHA`` into /content/Palintropos (once), (ii) for each
 ``--opacity CASE`` fetches the pinned SOCRATES spectral files and imports
 that case's k-table (tools/radiation/opacity), (iii) runs
-``python -m tropoi.cli.main ARGS`` from the checkout with ``PYTHONPATH=src``
+``python -m tropoi.cli.main ARGS`` (or ``--module``, e.g. pytest) from the checkout with ``PYTHONPATH=src``
 and ``TROPOI_OPACITY_PATH`` set, and reports each stage in its
 ``status.json``. The packages are Colab's own (NumPy, SciPy, CuPy); the
 versions are printed at the start of the job's log.
@@ -112,7 +112,8 @@ for fetch_set, case in spec["opacity"]:
 env = dict(os.environ, PYTHONPATH=os.path.join(repo, "src"), TROPOI_OPACITY_PATH=tables)
 stage("run", argv=spec["argv"])
 t0 = time.time()
-rc = subprocess.run([sys.executable, "-u", "-m", "tropoi.cli.main"] + spec["argv"],
+rc = subprocess.run([sys.executable, "-u", "-m", spec.get("module", "tropoi.cli.main")]
+                    + spec["argv"],
                     cwd=repo, env=env).returncode
 stage("done", returncode=rc, run_seconds=time.time() - t0)
 sys.exit(rc)
@@ -186,11 +187,13 @@ class Driver:
         return res
 
     def launch(self, tag: str, commit: str, argv: list, opacity: list, *,
-               repository: str = REPOSITORY, checkout: str = "/content/Palintropos") -> dict:
+               repository: str = REPOSITORY, checkout: str = "/content/Palintropos",
+               module: str = "tropoi.cli.main") -> dict:
         if len(commit) != 40:
             raise SystemExit("--commit must be a full 40-hex commit")
         spec = {"repository": repository, "checkout": checkout, "commit": commit,
-                "opacity": [list(OPACITY[c]) for c in opacity], "argv": list(argv)}
+                "opacity": [list(OPACITY[c]) for c in opacity], "argv": list(argv),
+                "module": module}
         res = self.execute(colab_jobs.launch_code(tag, JOB, [json.dumps(spec)],
                                                   workdir=self.workdir), session="launcher")
         if res.failed:
@@ -292,6 +295,8 @@ def main(argv=None) -> int:
     la.add_argument("tag")
     la.add_argument("--commit", required=True)
     la.add_argument("--opacity", action="append", default=[], choices=sorted(OPACITY))
+    la.add_argument("--module", default="tropoi.cli.main",
+                    help="the module run with ARGS (default tropoi.cli.main; pytest for tests)")
     la.add_argument("argv", nargs=argparse.REMAINDER)
     p = sub.add_parser("poll")
     p.add_argument("tag")
@@ -308,7 +313,7 @@ def main(argv=None) -> int:
         print(json.dumps(d.create(a.accelerator, a.shape), indent=1))
     elif a.cmd == "launch":
         args = a.argv[1:] if a.argv[:1] == ["--"] else a.argv
-        print(json.dumps(d.launch(a.tag, a.commit, args, a.opacity), indent=1))
+        print(json.dumps(d.launch(a.tag, a.commit, args, a.opacity, module=a.module), indent=1))
     elif a.cmd == "poll":
         out = d.poll(a.tag)
         print(json.dumps({"verdict": out["verdict"], **(out["poll"] or {})}, indent=1))
