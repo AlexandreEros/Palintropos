@@ -107,7 +107,9 @@ for fetch_set, case in spec["opacity"]:
     stage("opacity:" + case)
     run([sys.executable, "-I", "tools/radiation/opacity/fetch_socrates.py", "--set", fetch_set],
         cwd=repo)
-    run([sys.executable, "-I", "tools/radiation/opacity/import_socrates.py", "--case", case],
+    # not -I: the importer needs tropoi from the checkout (PYTHONPATH); the
+    # spectral files it reads are data in their own directory
+    run([sys.executable, "tools/radiation/opacity/import_socrates.py", "--case", case],
         cwd=repo, env=dict(os.environ, PYTHONPATH=os.path.join(repo, "src")))
 env = dict(os.environ, PYTHONPATH=os.path.join(repo, "src"), TROPOI_OPACITY_PATH=tables)
 stage("run", argv=spec["argv"])
