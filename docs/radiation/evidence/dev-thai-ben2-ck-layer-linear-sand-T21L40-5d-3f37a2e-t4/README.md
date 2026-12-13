@@ -170,6 +170,17 @@ The rise of `comp_mode` is the same in both runs. It belongs to the open
 issue #47, not to the ground. Five days say nothing about stability over
 hundreds.
 
+> **Update, 13 December 2026 (the matched 30-day runs,
+> [`../dev-thai-ben2-ck-layer-linear-sand-T21L40-30d-dt-016cb37-t4/`](../dev-thai-ben2-ck-layer-linear-sand-T21L40-30d-dt-016cb37-t4/README.md)).**
+> `comp_mode` is the relative difference between successive leapfrog
+> levels, so for a smooth solution it is proportional to the step.
+> Multiplied by 1200 s / dt, the stable 600 s run rises from 0.062 on day 1
+> to 0.11–0.14 on days 4–6 as well. Most of the five-day rise above is the
+> circulation spinning up, not the instability. The 1200 s run departs from
+> the 600 and 900 s runs on day 5 (0.135 against 0.109–0.111) and failed at
+> step 490 (day 6.81), as in issue #47. The sentence above attributed the
+> whole rise to issue #47; that was not right.
+
 **Ground and air.**
 
 | Quantity | Sand | Slab |

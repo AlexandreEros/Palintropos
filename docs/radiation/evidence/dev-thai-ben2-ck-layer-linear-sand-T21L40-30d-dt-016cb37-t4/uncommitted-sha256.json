@@ -1,0 +1,65 @@
+{
+ "note": "Brought back from the runtime and checked by SHA-256, but not committed (size). Rerunning at commit 016cb37 on a T4 should regenerate them; bitwise regeneration on a new runtime has not been tested (the probes replayed their runs bitwise from checkpoints on the same runtime). The run directories' own files are listed in <run>/files-sha256.json.",
+ "files": [
+  {
+   "path": "compare/compare.npz",
+   "size": 4545771,
+   "sha256": "aeaa2b4af034de6433e5844f7eb2781acbad3241ba8732fea4bf5d2bcaa0e624"
+  },
+  {
+   "path": "dt1200/states/state-d00006.npy",
+   "size": 1024272,
+   "sha256": "1b220212385e22f333d11c75ba640f0527b320bbabe9b9d19f951b7915ae70ee"
+  },
+  {
+   "path": "dt1200/states/substrate-d00006.npy",
+   "size": 311424,
+   "sha256": "f7071cdcdaeb7784c28ea30f682f73814038d5e9d0a6a764c88b11e6111e9fcd"
+  },
+  {
+   "path": "dt1200/states/surface-d00006.npy",
+   "size": 16512,
+   "sha256": "06ff5a38c659ed87d8177120286fee02010a49e76c53b0cd1b9486a96ef043b0"
+  },
+  {
+   "path": "dt600/probe/skin.npz",
+   "size": 4312079,
+   "sha256": "b4979ce1db943fbb492ccc765f0bf4082e14214e20d6c3f79343c5de3a3cdd03"
+  },
+  {
+   "path": "dt600/states/state-d00030.npy",
+   "size": 1024272,
+   "sha256": "970104328a0a495b92c8f8a2effd6d7a46f8bee5ea18772479690e2980ec618c"
+  },
+  {
+   "path": "dt600/states/substrate-d00030.npy",
+   "size": 311424,
+   "sha256": "16aca59795183d7fcb39c0a2f697e8ccd9c59337d83fc1cb69a2084a1786251e"
+  },
+  {
+   "path": "dt600/states/surface-d00030.npy",
+   "size": 16512,
+   "sha256": "c62a96223b936d26116cb4656fec7330c14f652b3707df1be402ee2ac8221504"
+  },
+  {
+   "path": "dt900/probe/skin.npz",
+   "size": 2885341,
+   "sha256": "c7295aeba3d6f47d342e144cf9a4f8b401e1ec1a7b9d0c67c5c7b3b8ace32e78"
+  },
+  {
+   "path": "dt900/states/state-d00030.npy",
+   "size": 1024272,
+   "sha256": "7cc1b7d0acd8db923529967a1af9d5d2d3c5a64898117558af020a4055de2c69"
+  },
+  {
+   "path": "dt900/states/substrate-d00030.npy",
+   "size": 311424,
+   "sha256": "1e2ace893edcb95d4b1c1c4f1583ffa7a1eb40f51b322c1c4e9ec56f08fcfdbf"
+  },
+  {
+   "path": "dt900/states/surface-d00030.npy",
+   "size": 16512,
+   "sha256": "4ebc5615efd7bc0ce02920860eb5b4d76b261e8efbd9bc409fdd32c093da64c5"
+  }
+ ]
+}

@@ -1,0 +1,322 @@
+{
+ "created": 1797176041.8632932,
+ "cu_per_hour_assumed": 1.32,
+ "estimated_cu": 0.684658892997106,
+ "fetched": [
+  {
+   "bytes": 16178280,
+   "files": 47,
+   "local": "/tmp/claude-0/s/034520397421/scratchpad/ts30/collect30",
+   "remote": "/content/collect30",
+   "t": 1797177899.125657
+  }
+ ],
+ "jobs": {
+  "gpu-tests": {
+   "last_poll": {
+    "exit": {
+     "ended": 1797176277.048919,
+     "returncode": 0,
+     "started": 1797176051.6116457
+    },
+    "status": {
+     "stage": "done",
+     "stages": [
+      {
+       "stage": "checkout",
+       "t": 1797176051.6858034
+      },
+      {
+       "cuda_runtime": 13000,
+       "cupy": "14.0.1",
+       "gpu": "Tesla T4, 580.82.07, 15360 MiB",
+       "numpy": "2.4.6",
+       "python": "3.13.18",
+       "scipy": "1.16.3",
+       "stage": "versions",
+       "t": 1797176065.503289
+      },
+      {
+       "stage": "build_native",
+       "t": 1797176065.5035896
+      },
+      {
+       "stage": "opacity:thai_ben2",
+       "t": 1797176070.1303382
+      },
+      {
+       "stage": "opacity:thai_ben2_shortwave",
+       "t": 1797176072.3543715
+      },
+      {
+       "argv": [
+        "-q",
+        "-rs",
+        "-p",
+        "no:cacheprovider",
+        "tests/test_conductive_surface.py",
+        "tests/test_radiative_dynamical.py",
+        "tests/test_substrate_gpu.py"
+       ],
+       "stage": "run",
+       "t": 1797176075.275277
+      },
+      {
+       "returncode": 0,
+       "run_seconds": 201.69944739341736,
+       "stage": "done",
+       "t": 1797176276.9751894
+      }
+     ],
+     "started": 1797176051.6858006
+    },
+    "t": 1797176290.2235527,
+    "verdict": "exited"
+   },
+   "launched": 1797176051.5627842,
+   "spec": {
+    "argv": [
+     "-q",
+     "-rs",
+     "-p",
+     "no:cacheprovider",
+     "tests/test_conductive_surface.py",
+     "tests/test_radiative_dynamical.py",
+     "tests/test_substrate_gpu.py"
+    ],
+    "build_native": true,
+    "checkout": "/content/Palintropos",
+    "commit": "016cb37886d3d9f5ca7344837ba14c15d03b3fd7",
+    "module": "pytest",
+    "opacity": [
+     [
+      "core",
+      "thai_ben2"
+     ],
+     [
+      "shortwave",
+      "thai_ben2_shortwave"
+     ]
+    ],
+    "repository": "https://github.com/AlexandreEros/Palintropos.git"
+   }
+  },
+  "replay1200": {
+   "args": [
+    "/content/runs30/dt1200/dev-thai-ben2-ck-layer-linear-sand-e7a95d8d"
+   ],
+   "custom_job": "fail_replay.py"
+  },
+  "replay1200b": {
+   "args": [
+    "/content/runs30/dt1200/dev-thai-ben2-ck-layer-linear-sand-e7a95d8d"
+   ],
+   "custom_job": "fail_replay.py",
+   "last_poll": {
+    "exit": {
+     "ended": 1797177321.7469604,
+     "returncode": 0,
+     "started": 1797177307.0258029
+    },
+    "status": null,
+    "t": 1797177327.7003093,
+    "verdict": "exited"
+   }
+  },
+  "ts30": {
+   "args": {
+    "compare_out": "/content/compare30",
+    "definition": "dev-thai-ben2-ck-layer-linear-sand",
+    "limits": {
+     "comp_mode": 0.5,
+     "max_abs_u": 500.0
+    },
+    "out_base": "/content/runs30",
+    "probe_base": "/content/probe30",
+    "probe_day": 29,
+    "repo": "/content/Palintropos",
+    "runs": [
+     {
+      "name": "dt1200",
+      "set": [
+       "integration.step=\"1200 s\"",
+       "physics.radiation_interval_steps=3",
+       "time.duration=\"30 d\""
+      ]
+     },
+     {
+      "name": "dt900",
+      "set": [
+       "integration.step=\"900 s\"",
+       "physics.radiation_interval_steps=4",
+       "time.duration=\"30 d\""
+      ]
+     },
+     {
+      "name": "dt600",
+      "set": [
+       "integration.step=\"600 s\"",
+       "physics.radiation_interval_steps=6",
+       "time.duration=\"30 d\""
+      ]
+     }
+    ]
+   },
+   "custom_job": "chain_job.py",
+   "last_poll": {
+    "exit": {
+     "ended": 1797176296.7540712,
+     "returncode": 1,
+     "started": 1797176296.6785948
+    },
+    "status": null,
+    "t": 1797176346.807922,
+    "verdict": "exited"
+   }
+  },
+  "ts30b": {
+   "args": [
+    "{\"repo\": \"/content/Palintropos\", \"definition\": \"dev-thai-ben2-ck-layer-linear-sand\", \"runs\": [{\"name\": \"dt1200\", \"set\": [\"integration.step=\\\"1200 s\\\"\", \"physics.radiation_interval_steps=3\", \"time.duration=\\\"30 d\\\"\"]}, {\"name\": \"dt900\", \"set\": [\"integration.step=\\\"900 s\\\"\", \"physics.radiation_interval_steps=4\", \"time.duration=\\\"30 d\\\"\"]}, {\"name\": \"dt600\", \"set\": [\"integration.step=\\\"600 s\\\"\", \"physics.radiation_interval_steps=6\", \"time.duration=\\\"30 d\\\"\"]}], \"out_base\": \"/content/runs30\", \"limits\": {\"max_abs_u\": 500.0, \"comp_mode\": 0.5}, \"probe_base\": \"/content/probe30\", \"probe_day\": 29, \"compare_out\": \"/content/compare30\"}"
+   ],
+   "custom_job": "chain_job.py",
+   "last_poll": {
+    "exit": {
+     "ended": 1797177232.3947947,
+     "returncode": 0,
+     "started": 1797176358.5841303
+    },
+    "status": {
+     "compare_returncode": 0,
+     "ended": 1797177232.3828092,
+     "runs": {
+      "dt1200": {
+       "argv": [
+        "tropoi.cli.main",
+        "run",
+        "dev-thai-ben2-ck-layer-linear-sand",
+        "--set",
+        "integration.step=\"1200 s\"",
+        "--set",
+        "physics.radiation_interval_steps=3",
+        "--set",
+        "time.duration=\"30 d\"",
+        "--out",
+        "/content/runs30/dt1200"
+       ],
+       "day": 6,
+       "ended": 1797176428.6581783,
+       "last": {
+        "comp_mode": 0.310538243418329,
+        "max_abs_u": 281.4043021234595,
+        "system_energy_residual": 0.05624518344850671,
+        "t_max": 334.8431666053754,
+        "t_min": 138.4017869397027
+       },
+       "returncode": 1,
+       "run_dir": "/content/runs30/dt1200/dev-thai-ben2-ck-layer-linear-sand-e7a95d8d",
+       "started": 1797176358.6380634,
+       "state": "failed",
+       "wall_seconds": 70.02011513710022
+      },
+      "dt600": {
+       "argv": [
+        "tropoi.cli.main",
+        "run",
+        "dev-thai-ben2-ck-layer-linear-sand",
+        "--set",
+        "integration.step=\"600 s\"",
+        "--set",
+        "physics.radiation_interval_steps=6",
+        "--set",
+        "time.duration=\"30 d\"",
+        "--out",
+        "/content/runs30/dt600"
+       ],
+       "day": 30,
+       "ended": 1797177188.9984114,
+       "last": {
+        "comp_mode": 0.051325563023899755,
+        "max_abs_u": 217.84144826689854,
+        "system_energy_residual": -0.020091190154705174,
+        "t_max": 337.52625890431625,
+        "t_min": 126.23315676319707
+       },
+       "probe_returncode": 0,
+       "returncode": 0,
+       "run_dir": "/content/runs30/dt600/dev-thai-ben2-ck-layer-linear-sand-965ac589",
+       "started": 1797176753.794665,
+       "state": "completed",
+       "wall_seconds": 435.2037470340729
+      },
+      "dt900": {
+       "argv": [
+        "tropoi.cli.main",
+        "run",
+        "dev-thai-ben2-ck-layer-linear-sand",
+        "--set",
+        "integration.step=\"900 s\"",
+        "--set",
+        "physics.radiation_interval_steps=4",
+        "--set",
+        "time.duration=\"30 d\"",
+        "--out",
+        "/content/runs30/dt900"
+       ],
+       "day": 30,
+       "ended": 1797176753.7936456,
+       "last": {
+        "comp_mode": 0.07056891288222666,
+        "max_abs_u": 215.51563680967246,
+        "system_energy_residual": -0.03087742210568578,
+        "t_max": 337.6804179618184,
+        "t_min": 142.19090874853072
+       },
+       "probe_returncode": 0,
+       "returncode": 0,
+       "run_dir": "/content/runs30/dt900/dev-thai-ben2-ck-layer-linear-sand-00822e03",
+       "started": 1797176428.658775,
+       "state": "completed",
+       "wall_seconds": 325.13487100601196
+      }
+     },
+     "stage": "done",
+     "started": 1797176358.6380541
+    },
+    "t": 1797177270.7871516,
+    "verdict": "exited"
+   }
+  }
+ },
+ "lifetime_hours": 0.5186809795432621,
+ "release": {
+  "attempts": [
+   {
+    "content_type": "application/json; charset=UTF-8",
+    "elapsed_s": 0.27,
+    "error": null,
+    "execution_error": null,
+    "http_status": 200,
+    "is_error": false,
+    "notifications": 0,
+    "reply_received": true,
+    "sse_event_times": [],
+    "sse_events": null,
+    "tool": "delete_runtime",
+    "transport_error": null
+   }
+  ],
+  "deleted_at": 1797177909.1148195,
+  "list_error": null,
+  "listed": false,
+  "name": "runtimes/r-22b13232-ccde-43e2-aad4-9592d44bd2c1",
+  "released": true,
+  "runtimes_left": []
+ },
+ "released": 1797177909.1148195,
+ "runtime": "runtimes/r-22b13232-ccde-43e2-aad4-9592d44bd2c1",
+ "spec": {
+  "accelerator": "T4",
+  "shape": "SHAPE_STANDARD",
+  "variant": "VARIANT_GPU"
+ }
+}

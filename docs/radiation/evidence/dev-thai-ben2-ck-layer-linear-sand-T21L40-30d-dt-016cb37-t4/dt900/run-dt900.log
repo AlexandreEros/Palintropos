@@ -1,0 +1,36 @@
+experiment dev-thai-ben2-ck-layer-linear-sand (radiative): dev-thai-ben2-ck-layer-linear over the THAI sand: a conductive substrate (C = 2e6 J m^-3 K^-1, thermal inertia 2000 J m^-2 K^-1 s^-1/2, so k = 2 W m^-1 K^-1, 3 m deep, insulating base) in place of the 2e6 J m^-2 K^-1 slab. Still a development experiment, not a THAI reproduction (T21L40, no Rayleigh scattering, FHZ06 boundary layer).
+experiment: dev-thai-ben2-ck-layer-linear-sand
+config sha256: e678c17ecc4ccff71fd51e98955b96809c0f10c734d4f63113d3d58d91573f72
+duration: 30 d at dt = 900 s (2880 steps)
+resolution: l_max 22, 32x64
+day 1/30  0.111 s/step  max|u| 159.8 m/s
+day 2/30  0.112 s/step  max|u| 237.2 m/s
+day 3/30  0.112 s/step  max|u| 255.9 m/s
+day 4/30  0.113 s/step  max|u| 287.6 m/s
+day 5/30  0.112 s/step  max|u| 231.7 m/s
+day 6/30  0.112 s/step  max|u| 259.5 m/s
+day 7/30  0.111 s/step  max|u| 222.9 m/s
+day 8/30  0.111 s/step  max|u| 205.7 m/s
+day 9/30  0.111 s/step  max|u| 219.0 m/s
+day 10/30  0.112 s/step  max|u| 203.7 m/s
+day 11/30  0.112 s/step  max|u| 207.8 m/s
+day 12/30  0.111 s/step  max|u| 203.9 m/s
+day 13/30  0.111 s/step  max|u| 206.4 m/s
+day 14/30  0.111 s/step  max|u| 208.0 m/s
+day 15/30  0.112 s/step  max|u| 218.9 m/s
+day 16/30  0.111 s/step  max|u| 204.9 m/s
+day 17/30  0.111 s/step  max|u| 214.9 m/s
+day 18/30  0.111 s/step  max|u| 208.2 m/s
+day 19/30  0.111 s/step  max|u| 208.8 m/s
+day 20/30  0.111 s/step  max|u| 206.2 m/s
+day 21/30  0.111 s/step  max|u| 205.8 m/s
+day 22/30  0.111 s/step  max|u| 220.2 m/s
+day 23/30  0.111 s/step  max|u| 227.6 m/s
+day 24/30  0.111 s/step  max|u| 221.1 m/s
+day 25/30  0.111 s/step  max|u| 213.1 m/s
+day 26/30  0.111 s/step  max|u| 218.1 m/s
+day 27/30  0.112 s/step  max|u| 209.8 m/s
+day 28/30  0.112 s/step  max|u| 211.5 m/s
+day 29/30  0.111 s/step  max|u| 242.2 m/s
+day 30/30  0.112 s/step  max|u| 215.5 m/s
+{"day": 30.0, "seconds_per_step": 0.11156984989687505, "status": "completed", "step": 2880, "wall_seconds": 321.3211677030001}
