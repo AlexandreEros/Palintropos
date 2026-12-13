@@ -1,6 +1,7 @@
 # THAI Ben 2 over the THAI sand: 976 days at 720 s (T4, commit d85f607). Running
 
 **Status: launched 13 December 2026 at about 17:15 UTC as a detached Colab job.
+Day 1 completed at 0.184 s/step (including warm-up), and the first snapshots were written.
 No results are recorded here yet.** This file holds what is needed to
 reconnect, follow the run and bring its results back. Replace it with the
 results once they are in.
@@ -52,7 +53,7 @@ the second launch, with `--opacity thai_ben2 --opacity thai_ben2_shortwave`.
 | Run job | `/content/jobs/ben2-976d-r2/`: `status.json`, `out.log` (the runner's log: a line per day with s/step and max\|u\|), `exit.json` once it ends |
 | Run directory | `/content/runs976b/<experiment>-<hash>/`: `series.json`, `events.jsonl`, `states/`, `checkpoints/` |
 | Reducer job | `/content/jobs/reduce-976d-r2/` (`scripts/reduce_job.py`): it waits for the run job's `exit.json`, then runs `scripts/reduce.py` |
-| Reduced results | `/content/reduce976/`: `snapshots.npz` (per snapshot: zonal means of u, v, T and eddy terms, the KE spectrum, the skin map, the substrate's mean profile, extrema; float32) and copies of the run's records. Its size is not yet measured; the estimate is 10–20 MB |
+| Reduced results | `/content/reduce976/`: `snapshots.npz` (per snapshot: zonal means of u, v, T and eddy terms, the KE spectrum, the skin map, the substrate's mean profile, extrema; float32), the smaller `snapshots-light.npz` (zonal-mean u and T, KE spectra, scalars, the skin's zonal mean, the skin map once per orbit), and copies of the run's records. Measured on the first 4 snapshots: about 40 KB and 10 KB per snapshot, so about 39 MB and 10 MB for the 961 snapshots (an extrapolation) |
 
 The run was launched with:
 
@@ -88,8 +89,11 @@ Then, from a checkout with `tools/colab` (#132):
     /opt/colab-cli/bin/python -I tools/colab/colab_run.py /tmp/s976 exec \
       'import glob; print(open(glob.glob("/content/runs976b/*/series.json")[0]).read())'
 
-    # once reduce-976d-r2 reports stage "done": bring the reduction back
-    /opt/colab-cli/bin/python -I tools/colab/colab_run.py /tmp/s976 fetch /content/reduce976 <local dir>
+    # once reduce-976d-r2 reports stage "done": bring the light reduction back
+    # (about 10 MB, about 6 min); fetch copies a whole directory, so stage it first
+    /opt/colab-cli/bin/python -I tools/colab/colab_run.py /tmp/s976 exec \
+      'import shutil, os; os.makedirs("/content/bring976", exist_ok=True); [shutil.copy2("/content/reduce976/" + f, "/content/bring976/") for f in ("snapshots-light.npz", "series.json", "events.jsonl", "config.json", "invocations.jsonl", "experiment.json")]'
+    /opt/colab-cli/bin/python -I tools/colab/colab_run.py /tmp/s976 fetch /content/bring976 <local dir>
 
     # then release the runtime (it bills while it lives)
     /opt/colab-cli/bin/python -I tools/colab/colab_run.py /tmp/s976 release

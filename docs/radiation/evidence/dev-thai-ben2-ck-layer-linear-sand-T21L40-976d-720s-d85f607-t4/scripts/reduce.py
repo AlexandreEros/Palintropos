@@ -7,7 +7,7 @@ files): the runner's own diagnostics (tropoi.run.held_suarez.experiment.
 daily_sample: zonal means of u, v, T, eddy covariances, kinetic-energy
 spectrum, extrema), the skin temperature map, and the substrate's
 area-mean temperature profile. Arrays are float32. Writes
-OUT_DIR/snapshots.npz and copies the run's small records (series.json,
+OUT_DIR/snapshots.npz, a smaller OUT_DIR/snapshots-light.npz, and copies the run's small records (series.json,
 events.jsonl, config.json, invocations.jsonl, experiment.json) to OUT_DIR.
 Re-running it skips nothing and overwrites OUT_DIR's files.
 """
@@ -60,8 +60,20 @@ arrays["lat"] = np.degrees(np.asarray(grid._latitudes_np))
 arrays["sigma"] = model.sigma.full_levels_array()
 arrays["gauss_weights"] = w
 np.savez_compressed(out / "snapshots.npz", **arrays)
+# the light file: zonal-mean u and T, KE spectra, scalars, the skin's zonal
+# mean, and the skin map once per orbit (every 6th snapshot)
+light = {k: arrays[k] for k in ("u", "T", "ke_spectrum", "mean_ps", "mean_T", "ke",
+                                "max_abs_u", "t_min", "t_max", "skin_area_mean", "step",
+                                "seconds", "lat", "sigma", "gauss_weights")}
+if "substrate_area_mean" in arrays:
+    light["substrate_area_mean"] = arrays["substrate_area_mean"]
+light["skin_zonal"] = arrays["skin"].mean(axis=2)
+light["skin_map_every6"] = arrays["skin"][5::6]
+light["skin_map_every6_step"] = arrays["step"][5::6]
+np.savez_compressed(out / "snapshots-light.npz", **light)
 for name in ("series.json", "events.jsonl", "config.json", "invocations.jsonl",
              "experiment.json"):
     if (rd / name).exists():
         shutil.copy2(rd / name, out / name)
-print("reduced", len(steps), "snapshots;", (out / "snapshots.npz").stat().st_size, "bytes")
+print("reduced", len(steps), "snapshots;", (out / "snapshots.npz").stat().st_size, "and",
+      (out / "snapshots-light.npz").stat().st_size, "bytes")
