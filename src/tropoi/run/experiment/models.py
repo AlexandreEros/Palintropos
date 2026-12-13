@@ -553,6 +553,47 @@ _SLAB_KEYS = {"heat_capacity_j_m2_k": "heat_capacity", "albedo": "albedo",
 _INITIAL_KEYS = {"kind": "kind", "temperature_k": "temperature"}
 
 
+#: Document names of a conductive surface's keys (``[surface]`` with
+#: ``kind = "conductive"``) and the radiative configuration's names for them.
+_CONDUCTIVE_KEYS = {"kind": "kind", "albedo": "albedo", "emissivity": "emissivity",
+                    "geothermal_flux_w_m2": "geothermal_flux",
+                    "initial_temperature_k": "initial_temperature", "mesh": "mesh",
+                    "strata": "strata", "newton_max_iterations": "max_iterations"}
+_MESH_KEYS = {"stratified": {"kind": "kind", "top_thickness_m": "top_thickness",
+                             "max_stretch": "max_stretch"},
+              "interfaces": {"kind": "kind", "interfaces_m": "interfaces"}}
+
+
+def _conductive_surface(table: dict) -> dict:
+    """A conductive substrate under the atmosphere: ``[surface]`` with
+    ``kind = "conductive"``, its ``[[surface.strata]]`` (top to bottom, as
+    for the airless model) and its cell faces ``surface.mesh``. Every key
+    is required except ``newton_max_iterations`` (the substrate's Newton
+    iteration limit, 50 unless given); nothing physical has a default."""
+    out = _renamed(table, _CONDUCTIVE_KEYS, "surface")
+    missing = sorted(set(_CONDUCTIVE_KEYS.values()) - set(out) - {"max_iterations"})
+    if missing:
+        names = {v: k for k, v in _CONDUCTIVE_KEYS.items()}
+        raise DocumentError(f"surface (conductive): missing {[names[m] for m in missing]}")
+    mesh = out["mesh"]
+    if not isinstance(mesh, dict) or mesh.get("kind") not in _MESH_KEYS:
+        raise DocumentError(f"surface.mesh: a table with kind one of {sorted(_MESH_KEYS)}")
+    out["mesh"] = _renamed(mesh, _MESH_KEYS[mesh["kind"]], "surface.mesh")
+    strata = out["strata"]
+    if not isinstance(strata, list) or not strata:
+        raise DocumentError("surface.strata: at least one [[surface.strata]] table")
+    out["strata"] = [_stratum(d) for d in strata]
+    for key in ("albedo", "emissivity", "geothermal_flux"):
+        out[key] = _number(out[key])
+    t0 = out["initial_temperature"]
+    out["initial_temperature"] = ([_number(x) for x in t0] if isinstance(t0, list)
+                                  else _number(t0))
+    # numerical, not physical: stated in the configuration so that the
+    # record shows it
+    out["max_iterations"] = _count(out.get("max_iterations", 50))
+    return out
+
+
 def _renamed(table: dict, names: dict, section: str) -> dict:
     unknown = sorted(set(table) - set(names))
     if unknown:
@@ -606,7 +647,11 @@ def _radiative(document: Document, r: Reader) -> Resolved:
     r.put(kw, "physics.radiation_interval_steps", "radiation_interval", _count)
     r.put(kw, "physics.thermal_source", "thermal_source")
     if r.has("surface"):
-        kw["surface"] = _renamed(r.get("surface"), _SLAB_KEYS, "surface")
+        surface = r.get("surface")
+        if isinstance(surface, dict) and surface.get("kind") == "conductive":
+            kw["surface"] = _conductive_surface(surface)
+        else:
+            kw["surface"] = _renamed(surface, _SLAB_KEYS, "surface")
     initial = dict(r.get("initial", {}))
     for doc_key, name, conv in (("perturbation_wind_m_s", "perturbation_wind", _number),
                                 ("perturbation_lmax", "perturbation_lmax", _count),
@@ -654,11 +699,43 @@ def _radiative(document: Document, r: Reader) -> Resolved:
 
 # -- Airless -----------------------------------------------------------------------------
 
+#: A constant-property stratum stated by its volumetric heat capacity and
+#: either its thermal inertia or its conductivity (``Stratum.volumetric``).
+_VOLUMETRIC_KEYS = {"name", "bottom", "volumetric_heat_capacity_j_m3_k",
+                    "thermal_inertia_si", "conductivity_w_m_k", "source"}
+
+
 def _stratum(d: dict) -> dict:
     """A ``[[surface.strata]]`` entry in ``Stratum.to_dict`` form. TOML has
     no null, so an open heat-capacity validity bound is written
-    ``heat_capacity_range = {min = ...}``."""
+    ``heat_capacity_range = {min = ...}``.
+
+    A constant-property stratum may instead be stated as a material table
+    states it: ``volumetric_heat_capacity_j_m3_k`` C and one of
+    ``thermal_inertia_si`` I (J m^-2 K^-1 s^-1/2) or ``conductivity_w_m_k``
+    k, with k = I^2 / C derived from the inertia (only rho c_p = C enters
+    conduction; ``Stratum.volumetric``)."""
     d = dict(d)
+    if "volumetric_heat_capacity_j_m3_k" in d:
+        from tropoi.physics.materials import Stratum
+        unknown = sorted(set(d) - _VOLUMETRIC_KEYS)
+        if unknown:
+            raise DocumentError(f"surface.strata: unknown keys {unknown} for a stratum given "
+                                f"by its volumetric heat capacity (known: "
+                                f"{sorted(_VOLUMETRIC_KEYS)})")
+        given = [k for k in ("thermal_inertia_si", "conductivity_w_m_k") if k in d]
+        if len(given) != 1 or "bottom" not in d:
+            raise DocumentError("surface.strata: give bottom and exactly one of "
+                                "thermal_inertia_si or conductivity_w_m_k")
+        cap = _number(d["volumetric_heat_capacity_j_m3_k"])
+        k = (_number(d["thermal_inertia_si"]) ** 2 / cap if given[0] == "thermal_inertia_si"
+             else _number(d["conductivity_w_m_k"]))
+        try:
+            return Stratum.volumetric(_number(d["bottom"]), cap, k,
+                                      name=d.get("name", "constant"),
+                                      source=d.get("source", "")).to_dict()
+        except ValueError as exc:
+            raise DocumentError(f"surface.strata: {exc}") from None
     rng = d.get("heat_capacity_range")
     if isinstance(rng, dict):
         unknown = set(rng) - {"min", "max"}

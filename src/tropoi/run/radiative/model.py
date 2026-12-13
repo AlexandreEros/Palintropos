@@ -19,11 +19,12 @@ from tropoi.physics.radiation.gray import (GrayLongwave, GrayShortwave, OpticalD
                                            SemiInfiniteScatteringShortwave, VerticalPathShortwave,
                                            frierson_longwave)
 from tropoi.physics.radiation.scheme import Radiation
-from tropoi.physics.surface import SlabSurface
+from tropoi.physics.surface import ConductiveSurface, SlabSurface
 from tropoi.run.radiative.config import DAY_SECONDS, RadiativeConfig
 from tropoi.spatial.sigma_coordinate import SigmaGrid
 
 __all__ = ["build_sigma", "build_radiation", "build_insolation", "build_physics",
+           "build_surface", "substrate_interfaces",
            "build_model", "build_boundary_layer", "build_stepper", "reference_column",
            "initial_state"]
 
@@ -173,18 +174,58 @@ def build_physics(cfg: RadiativeConfig, *, insolation="configured") -> ColumnPhy
                      lapse_fraction=1.0)
         convection = DryConvectiveAdjustment(cfg.kappa, timescale=o["timescale"],
                                              lapse_fraction=o["lapse_fraction"])
-    surface = None
-    if cfg.surface is not None:
-        o = _options({"kind": "surface", **cfg.surface}, "heat_capacity", albedo=0.0,
-                     emissivity=1.0, initial_temperature=None)
-        surface = SlabSurface(o["heat_capacity"], albedo=o["albedo"],
-                              emissivity=o["emissivity"])
+    surface = build_surface(cfg.surface)
     ins = build_insolation(cfg.insolation) if isinstance(insolation, str) else insolation
     return ColumnPhysics(build_radiation(cfg), gravity=cfg.gravity, cp=cfg.cp,
                          gas_constant=cfg.gas_constant, insolation=ins,
                          convection=convection, surface=surface,
                          internal_heat_flux=cfg.internal_heat_flux,
                          radiation_interval=cfg.radiation_interval, sensible=cfg.sensible)
+
+
+def substrate_interfaces(strata, mesh: dict) -> tuple:
+    """Cell faces of a conductive surface's substrate from its ``mesh``:
+    ``{"kind": "stratified", "top_thickness": m, "max_stretch": r}`` (cells
+    growing geometrically from the surface, a face at every stratum
+    boundary; :func:`tropoi.spatial.vertical.stratified_interfaces`) or
+    ``{"kind": "interfaces", "interfaces": [0, ..., depth]}``."""
+    from tropoi.spatial.vertical import stratified_interfaces
+    kind = mesh.get("kind")
+    if kind == "stratified":
+        o = _options(mesh, "top_thickness", "max_stretch")
+        return stratified_interfaces([s.bottom for s in strata], float(o["top_thickness"]),
+                                     float(o["max_stretch"]))
+    if kind == "interfaces":
+        return tuple(float(z) for z in _options(mesh, "interfaces")["interfaces"])
+    raise ValueError(f"unknown substrate mesh kind {kind!r}")
+
+
+def build_surface(spec: Optional[dict]):
+    """The lower boundary of ``spec`` (a configuration's ``surface``):
+
+    * no ``kind`` (the recorded form): a slab, ``{"heat_capacity": J m^-2
+      K^-1, "albedo", "emissivity", "initial_temperature"}``;
+    * ``{"kind": "conductive", "strata": [Stratum.to_dict() ...], "mesh":
+      {...}, "albedo", "emissivity", "geothermal_flux": W m^-2,
+      "initial_temperature": K}``: a conductive substrate
+      (:class:`~tropoi.physics.surface.ConductiveSurface`). Every entry is
+      required: none of them has a physical default.
+    """
+    if spec is None:
+        return None
+    if spec.get("kind") == "conductive":
+        from tropoi.run.airless.config import strata_from_dicts
+        o = _options(spec, "strata", "mesh", "albedo", "emissivity", "geothermal_flux",
+                     "initial_temperature", max_iterations=50)
+        strata = strata_from_dicts(o["strata"])
+        return ConductiveSurface(strata, interfaces=substrate_interfaces(strata, o["mesh"]),
+                                 albedo=float(o["albedo"]), emissivity=float(o["emissivity"]),
+                                 bottom_heat_flux=float(o["geothermal_flux"]),
+                                 initial_temperature=o["initial_temperature"],
+                                 max_iterations=int(o["max_iterations"]))
+    o = _options({"kind": "surface", **spec}, "heat_capacity", albedo=0.0,
+                 emissivity=1.0, initial_temperature=None)
+    return SlabSurface(o["heat_capacity"], albedo=o["albedo"], emissivity=o["emissivity"])
 
 
 def reference_column(cfg: RadiativeConfig, *, tolerance: float = 1e-3, xp=np) -> dict:
@@ -194,6 +235,9 @@ def reference_column(cfg: RadiativeConfig, *, tolerance: float = 1e-3, xp=np) ->
     ``xp`` is the array module the column is solved with: NumPy (the
     ``column`` command; the native CPU radiation library) or CuPy (the
     initial state of a GPU ``run``, so that it needs no CPU library)."""
+    if (cfg.surface or {}).get("kind") == "conductive":
+        raise ValueError("the reference column steps a slab surface only; start a run over "
+                         "a conductive surface from an isothermal state")
     sigma = build_sigma(cfg)
     physics = build_physics(cfg, insolation=_global_mean_insolation(cfg))
     physics.sensible = None              # no wind in a column at rest
@@ -341,7 +385,9 @@ def initial_state(cfg: RadiativeConfig):
     surface_t = None
     if kind == "isothermal":
         profile = np.full(K, float(cfg.initial["temperature"]))
-        if cfg.surface is not None:
+        if cfg.surface is not None and cfg.surface.get("kind") == "conductive":
+            surface_t = None             # the substrate starts from its own state
+        elif cfg.surface is not None:
             surface_t = float(cfg.surface.get("initial_temperature") or profile[-1])
     elif kind == "radiative_convective":
         # on the GPU, like the run: the CPU radiation library is not needed
