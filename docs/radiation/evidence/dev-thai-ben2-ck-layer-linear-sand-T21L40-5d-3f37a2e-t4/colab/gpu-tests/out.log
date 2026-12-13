@@ -1,0 +1,28 @@
+$ git clone -q https://github.com/AlexandreEros/Palintropos.git /content/Palintropos
+$ git -C /content/Palintropos fetch -q origin 18856bfd19a25aedfee9d8726cfcaed36a805a29
+$ git -C /content/Palintropos checkout -q --detach 18856bfd19a25aedfee9d8726cfcaed36a805a29
+VERSIONS {"cupy": "14.0.1", "cuda_runtime": 13000, "python": "3.13.18", "numpy": "2.4.6", "scipy": "1.16.3", "gpu": "Tesla T4, 580.82.07, 15360 MiB"}
+$ /usr/bin/python3 -I tools/radiation/opacity/fetch_socrates.py --set core
+sp_lw_dsa_mars/sp_lw_17_dsa_mars                                 39293  e1197e49351953c3  fetched
+sp_lw_dsa_mars/sp_lw_17_dsa_mars_k                             5222825  57e679a713d2ffb1  fetched
+sp_lw_dsa_ar10bar/sp_lw_15_dsa_ar10bar                           49157  7bfb63eb1c0ca2fd  fetched
+sp_lw_dsa_ar10bar/sp_lw_15_dsa_ar10bar_k                       4414929  da6393d5646fe5ba  fetched
+$ /usr/bin/python3 -I tools/radiation/opacity/import_socrates.py --case thai_ben2
+Traceback (most recent call last):
+  File "/content/Palintropos/tools/radiation/opacity/import_socrates.py", line 53, in <module>
+    from tropoi.physics.composition import COMPOSITIONS, Composition  # noqa: E402
+    ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+ModuleNotFoundError: No module named 'tropoi'
+Traceback (most recent call last):
+  File "/content/jobs/gpu-tests/job.py", line 42, in <module>
+    run([sys.executable, "-I", "tools/radiation/opacity/import_socrates.py", "--case", case],
+    ~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+        cwd=repo, env=dict(os.environ, PYTHONPATH=os.path.join(repo, "src")))
+        ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/content/jobs/gpu-tests/job.py", line 13, in run
+    subprocess.run(cmd, check=True, **kw)
+    ~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^
+  File "/usr/lib/python3.13/subprocess.py", line 578, in run
+    raise CalledProcessError(retcode, process.args,
+                             output=stdout, stderr=stderr)
+subprocess.CalledProcessError: Command '['/usr/bin/python3', '-I', 'tools/radiation/opacity/import_socrates.py', '--case', 'thai_ben2']' returned non-zero exit status 1.
