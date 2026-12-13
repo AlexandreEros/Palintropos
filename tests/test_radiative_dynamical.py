@@ -801,16 +801,19 @@ def test_a_conductive_ground_closes_both_budgets_and_resumes_identically(tmp_pat
     assert full.coupling.exchange is not None
     assert full.run()["status"] == "completed"
     series = json.loads((tmp_path / "full" / "series.json").read_text())
-    for day in (1, 2):
+    # the samples are days 0, 1, 2; a residual needs the previous sample, so
+    # its list starts at day 1
+    assert series["day"] == [0, 1, 2]
+    assert len(series["substrate_energy_residual"]) == 2
+    for i, day in enumerate((1, 2)):
+        tendency = abs(series["column_energy_tendency"][day])
         # the identity dE/dt = absorbed + sum(Newton residuals), exactly;
         # the residuals are tiny because the ground's own law is linear here
-        assert abs(series["substrate_energy_residual"][day]
+        assert abs(series["substrate_energy_residual"][i]
                    - series["substrate_newton_residual"][day]) < 1e-9
         assert abs(series["substrate_newton_residual"][day]) < 1e-6
-        assert abs(series["energy_residual"][day]) < 0.02 * abs(
-            series["column_energy_tendency"][day])
-        assert abs(series["system_energy_residual"][day]) < 0.02 * abs(
-            series["column_energy_tendency"][day])
+        assert abs(series["energy_residual"][i]) < 0.02 * tendency
+        assert abs(series["system_energy_residual"][i]) < 0.02 * tendency
         assert series["substrate_max_iterations"][day] >= 1
         assert series["substrate_max_residual_ratio"][day] <= 1.0
     assert series["substrate_energy"][2] != series["substrate_energy"][0]

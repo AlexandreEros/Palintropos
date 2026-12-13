@@ -102,6 +102,11 @@ versions.update(python=sys.version.split()[0], numpy=numpy.__version__, scipy=sc
                 gpu=gpu)
 print("VERSIONS " + json.dumps(versions), flush=True)
 stage("versions", **versions)
+if spec.get("build_native"):
+    # the CPU libraries a source tree used through PYTHONPATH needs
+    # (tropoi.numerics.native.build); the .so files are ignored by git
+    stage("build_native")
+    run([sys.executable, "setup.py", "build_ext", "--inplace"], cwd=repo)
 tables = os.path.join(repo, "opacity_cache", "tables")
 for fetch_set, case in spec["opacity"]:
     stage("opacity:" + case)
@@ -190,12 +195,12 @@ class Driver:
 
     def launch(self, tag: str, commit: str, argv: list, opacity: list, *,
                repository: str = REPOSITORY, checkout: str = "/content/Palintropos",
-               module: str = "tropoi.cli.main") -> dict:
+               module: str = "tropoi.cli.main", build_native: bool = False) -> dict:
         if len(commit) != 40:
             raise SystemExit("--commit must be a full 40-hex commit")
         spec = {"repository": repository, "checkout": checkout, "commit": commit,
                 "opacity": [list(OPACITY[c]) for c in opacity], "argv": list(argv),
-                "module": module}
+                "module": module, "build_native": bool(build_native)}
         res = self.execute(colab_jobs.launch_code(tag, JOB, [json.dumps(spec)],
                                                   workdir=self.workdir), session="launcher")
         if res.failed:
@@ -297,6 +302,8 @@ def main(argv=None) -> int:
     la.add_argument("tag")
     la.add_argument("--commit", required=True)
     la.add_argument("--opacity", action="append", default=[], choices=sorted(OPACITY))
+    la.add_argument("--build-native", action="store_true",
+                    help="build the native CPU libraries in place first (setup.py build_ext)")
     la.add_argument("--module", default="tropoi.cli.main",
                     help="the module run with ARGS (default tropoi.cli.main; pytest for tests)")
     la.add_argument("argv", nargs=argparse.REMAINDER)
@@ -315,7 +322,8 @@ def main(argv=None) -> int:
         print(json.dumps(d.create(a.accelerator, a.shape), indent=1))
     elif a.cmd == "launch":
         args = a.argv[1:] if a.argv[:1] == ["--"] else a.argv
-        print(json.dumps(d.launch(a.tag, a.commit, args, a.opacity, module=a.module), indent=1))
+        print(json.dumps(d.launch(a.tag, a.commit, args, a.opacity, module=a.module,
+                                  build_native=a.build_native), indent=1))
     elif a.cmd == "poll":
         out = d.poll(a.tag)
         print(json.dumps({"verdict": out["verdict"], **(out["poll"] or {})}, indent=1))
