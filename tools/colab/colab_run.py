@@ -64,7 +64,9 @@ OPACITY = {
     "thai_ben1": ("core", "thai_ben1"),
     "thai_ben1_shortwave": ("shortwave", "thai_ben1_shortwave"),
 }
-CHUNK = 768 * 1024          # bytes of file per execute_code call (1 MiB of base64)
+CHUNK = 3 * 1024 * 1024     # bytes of file per execute_code call (4 MiB of base64)
+ATTEMPTS = 8                # per chunk: corrupted output, or the per-minute call quota
+QUOTA_WAIT_S = 20.0         # after an HTTP 429 'Execute Code requests per minute per user'
 
 JOB = r'''
 import json, os, subprocess, sys, time
@@ -188,9 +190,15 @@ class Driver:
         return self.state
 
     def execute(self, code: str, session: str = "driver"):
-        res = self.client.call("execute_code", {
-            "session": f"{self.runtime}/sessions/{session}",
-            "executionId": str(uuid.uuid4()), "code": code}, timeout=280)
+        """One ``execute_code`` call; a refusal for the per-minute call quota
+        (HTTP 429) is waited out and the call repeated, up to ATTEMPTS times."""
+        for attempt in range(ATTEMPTS):
+            res = self.client.call("execute_code", {
+                "session": f"{self.runtime}/sessions/{session}",
+                "executionId": str(uuid.uuid4()), "code": code}, timeout=280)
+            if "Quota exceeded" not in (getattr(res, "error_text", "") or ""):
+                break
+            time.sleep(QUOTA_WAIT_S)
         return res
 
     def launch(self, tag: str, commit: str, argv: list, opacity: list, *,
@@ -222,8 +230,11 @@ class Driver:
         self.save()
         return {"verdict": verdict, "poll": poll, "call": res.summary()}
 
-    def fetch(self, remote: str, local: str) -> list:
-        res = self.execute(MANIFEST.format(root=remote), session="fetch")
+    def fetch(self, remote: str, local: str, session: str = "fetch") -> list:
+        """``session``: the kernel session the reads run in; a fresh name
+        starts a fresh kernel (one that has stopped answering, as one did
+        on 2026-12-13 after some 20 MB of output, can be left behind)."""
+        res = self.execute(MANIFEST.format(root=remote), session=session)
         if res.failed:
             print(json.dumps(res.summary(), indent=1), file=sys.stderr)
             raise SystemExit(3 if res.execution_error else 1)
@@ -241,8 +252,8 @@ class Driver:
                 for offset in range(0, max(f["size"], 1), CHUNK):
                     code = CHUNK_CODE.format(path=f"{remote}/{f['path']}", offset=offset,
                                              size=CHUNK)
-                    for attempt in range(3):
-                        r = self.execute(code, session="fetch")
+                    for attempt in range(ATTEMPTS):
+                        r = self.execute(code, session=session)
                         line = next((x for x in (r.structured.get("stdout") or "").splitlines()
                                      if x.startswith("CHUNK ")), None)
                         if line:
@@ -250,9 +261,10 @@ class Driver:
                             b = base64.b64decode(data)
                             if hashlib.sha256(b).hexdigest() == digest:
                                 break
-                        if attempt == 2:
+                        if attempt == ATTEMPTS - 1:
                             raise SystemExit(f"chunk {offset} of {f['path']} failed: "
                                              f"{json.dumps(r.summary())[:500]}")
+
                     w.write(b)
                     h.update(b)
             if h.hexdigest() != f["sha256"]:
@@ -312,6 +324,7 @@ def main(argv=None) -> int:
     f = sub.add_parser("fetch")
     f.add_argument("remote")
     f.add_argument("local")
+    f.add_argument("--session", default="fetch")
     e = sub.add_parser("exec")
     e.add_argument("code")
     r = sub.add_parser("release")
@@ -329,7 +342,7 @@ def main(argv=None) -> int:
         print(json.dumps({"verdict": out["verdict"], **(out["poll"] or {})}, indent=1))
         return 0 if out["poll"] else 1
     elif a.cmd == "fetch":
-        files = d.fetch(a.remote, a.local)
+        files = d.fetch(a.remote, a.local, a.session)
         print(f"{len(files)} files, {sum(x['size'] for x in files)} bytes, SHA-256 checked")
     elif a.cmd == "exec":
         res = d.execute(a.code)
