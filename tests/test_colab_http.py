@@ -497,6 +497,7 @@ def _repository(tmp_path):
 
 def test_run_driver_launches_polls_fetches_and_releases(run_driver, ch, tmp_path, monkeypatch):
     monkeypatch.setattr(run_driver, "CHUNK", 64 * 1024)
+    monkeypatch.setattr(run_driver, "QUOTA_WAIT_S", 0.0)
     d, runtime = _driver(run_driver, ch, tmp_path, chunk_faults=2)
     d.create()
     repo, commit = _repository(tmp_path)
