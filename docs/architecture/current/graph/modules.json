@@ -692,6 +692,14 @@
     {
       "kind": "imports",
       "scopes": [
+        "function"
+      ],
+      "source": "tropoi.physics.surface",
+      "target": "tropoi.physics.substrate"
+    },
+    {
+      "kind": "imports",
+      "scopes": [
         "module"
       ],
       "source": "tropoi.physics.thermodynamics",
@@ -3101,6 +3109,14 @@
         "function"
       ],
       "source": "tropoi.run.experiment.models",
+      "target": "tropoi.physics.materials"
+    },
+    {
+      "kind": "imports",
+      "scopes": [
+        "function"
+      ],
+      "source": "tropoi.run.experiment.models",
       "target": "tropoi.physics.thermodynamics"
     },
     {
@@ -3698,6 +3714,14 @@
     {
       "kind": "imports",
       "scopes": [
+        "function"
+      ],
+      "source": "tropoi.run.radiative.experiment",
+      "target": "tropoi.physics.surface"
+    },
+    {
+      "kind": "imports",
+      "scopes": [
         "module"
       ],
       "source": "tropoi.run.radiative.experiment",
@@ -3818,6 +3842,14 @@
     {
       "kind": "imports",
       "scopes": [
+        "function"
+      ],
+      "source": "tropoi.run.radiative.model",
+      "target": "tropoi.run.airless.config"
+    },
+    {
+      "kind": "imports",
+      "scopes": [
         "module"
       ],
       "source": "tropoi.run.radiative.model",
@@ -3862,6 +3894,14 @@
       ],
       "source": "tropoi.run.radiative.model",
       "target": "tropoi.spatial.states.primitive_equations"
+    },
+    {
+      "kind": "imports",
+      "scopes": [
+        "function"
+      ],
+      "source": "tropoi.run.radiative.model",
+      "target": "tropoi.spatial.vertical"
     },
     {
       "kind": "imports",
@@ -4487,7 +4527,31 @@
         "function"
       ],
       "source": "tropoi.temporal.column_coupling",
+      "target": "tropoi.physics.substrate"
+    },
+    {
+      "kind": "imports",
+      "scopes": [
+        "function"
+      ],
+      "source": "tropoi.temporal.column_coupling",
+      "target": "tropoi.physics.surface"
+    },
+    {
+      "kind": "imports",
+      "scopes": [
+        "function"
+      ],
+      "source": "tropoi.temporal.column_coupling",
       "target": "tropoi.spatial.states.primitive_equations"
+    },
+    {
+      "kind": "imports",
+      "scopes": [
+        "function"
+      ],
+      "source": "tropoi.temporal.column_coupling",
+      "target": "tropoi.temporal.substrate"
     },
     {
       "kind": "imports",
@@ -7492,6 +7556,7 @@
       "path": "tropoi/temporal/column_coupling.py",
       "stdlib_imports": [
         "__future__",
+        "dataclasses",
         "typing"
       ],
       "third_party_imports": [
