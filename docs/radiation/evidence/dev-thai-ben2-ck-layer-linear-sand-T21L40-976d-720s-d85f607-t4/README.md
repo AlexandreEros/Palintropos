@@ -1,7 +1,9 @@
 # THAI Ben 2 over the THAI sand: 976 days at 720 s (T4, commit d85f607). Running
 
-**Status: launched 13 December 2026 at about 17:15 UTC as a detached Colab job.
-Day 1 completed at 0.184 s/step (including warm-up), and the first snapshots were written.
+**Status: launched 13 December 2026 at about 17:10 UTC as a detached Colab job.
+At 17:12 UTC it had reached day 5. Day 5 alone took about 0.108 s/step
+(from the runner's cumulative 0.123 at day 4 and 0.120 at day 5), and the
+first snapshots were written.
 No results are recorded here yet.** This file holds what is needed to
 reconnect, follow the run and bring its results back. Replace it with the
 results once they are in.
@@ -36,7 +38,7 @@ Convenient command:
 
 **Expected duration (an estimate).** The 30-day study's cost fit
 (0.077 s per step plus 0.140 s per radiation call) gives 0.105 s per step,
-or about 3.4 h for 117 120 steps. That should end at about 20:40 UTC.
+or about 3.4 h for 117 120 steps. At the measured 0.108 s/step, it should end at about 20:45 UTC.
 
 ## Where things are on the runtime
 
