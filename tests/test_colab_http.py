@@ -433,6 +433,9 @@ class LocalRuntime:
         self.calls.append(tool)
         structured, failed = {}, False
         if tool == "create_runtime":
+            # the endpoint's shape (it refuses a top-level runtimeSpec)
+            assert set(arguments) == {"requestId", "runtime"}
+            assert arguments["runtime"]["runtimeSpec"]["variant"] == "VARIANT_GPU"
             structured = {"name": "runtimes/local-1"}
             self.live.append("runtimes/local-1")
         elif tool == "execute_code":
