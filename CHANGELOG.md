@@ -23,6 +23,19 @@ software, never a planetary result:
 
 ### Added
 
+- **A conductive ground under the radiative atmosphere.** `[surface]` with
+  `kind = "conductive"` (strata and mesh as for the airless model) replaces
+  the slab with the backward-Euler substrate. The radiation scheme owns the
+  surface's albedo, emissivity and emission; the sensible flux is
+  linearized into the ground's solve and the air receives what the ground
+  took. New series entries `substrate_energy`, `substrate_energy_residual`,
+  `system_energy_residual` and the substrate's Newton statistics;
+  `states/substrate-d<day>.npy`. New definition
+  `dev-thai-ben2-ck-layer-linear-sand` (THAI Ben 2 over the THAI sand).
+- **`tools/colab/colab_run.py`**: a `tropoi run` on a Colab GPU from a cloud
+  session in short steps (create, launch, poll, fetch with SHA-256 checks,
+  release with a confirmed deletion).
+
 - **Experiment documents and one catalogue behind `tropoi run`, `list` and
   `inspect`** (migration). An experiment is one TOML or JSON document in
   sections shared by every model (planet, orbit, star, atmosphere, surface,
