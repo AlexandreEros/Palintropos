@@ -68,3 +68,17 @@ Not established:
   without polling for hours, nor a Claude session surviving that long, nor
   credentials persisting across cloud sessions (the ADC file lives in the
   container) has been tried.
+
+## Later fixes to the scripts (not re-run on a GPU)
+
+The two runs above used the scripts whose SHA-256 is in their `summary.json`.
+Afterwards four defects found in review were fixed, with tests in
+`tests/test_colab_http.py`: code that raised (`executionError`) now fails
+the CLI (exit status 3); a response stream that ends before its reply is an
+error instead of taking the last progress notification as the reply; the
+detached job falls back to PyTorch like the GPU check, and its poller stops
+when the job's supervisor reports an exit instead of polling to the
+deadline; and a runtime is reported deleted only when `list_runtimes`
+confirms it (otherwise exit status 4, naming the runtime). The recorded
+results are unaffected: run2's held-call outcome was read from its
+transcript, and both runtimes were confirmed absent by `list_runtimes`.
