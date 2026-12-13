@@ -1,0 +1,22 @@
+extends = "dev-thai-ben2-ck-layer-linear"
+description = "dev-thai-ben2-ck-layer-linear over the THAI sand: a conductive substrate (C = 2e6 J m^-3 K^-1, thermal inertia 2000 J m^-2 K^-1 s^-1/2, so k = 2 W m^-1 K^-1, 3 m deep, insulating base) in place of the 2e6 J m^-2 K^-1 slab. Still a development experiment, not a THAI reproduction (T21L40, no Rayleigh scattering, FHZ06 boundary layer)."
+
+# The surface THAI prescribes for Ben 1 and Ben 2 (Fauchez et al. 2020,
+# Table 2), as the owner recorded it on 2026-12-09: volumetric heat capacity
+# and thermal inertia, a ground deeper than 3 m, albedo 0.3, emissivity 1.
+# No geothermal flux is stated; the base is insulating. kind = "conductive"
+# replaces the base document's slab table whole.
+[surface]
+kind = "conductive"
+albedo = 0.3
+emissivity = 1.0
+geothermal_flux_w_m2 = 0.0
+initial_temperature_k = 300.0
+mesh = {kind = "stratified", top_thickness_m = 0.02, max_stretch = 1.2}
+
+[[surface.strata]]
+name = "THAI sand"
+bottom = 3.0
+volumetric_heat_capacity_j_m3_k = 2.0e6
+thermal_inertia_si = 2000.0
+source = "THAI protocol surface (Fauchez et al. 2020, Table 2) as recorded by the owner on 2026-12-09: C = 2e6 J m^-3 K^-1, I = 2000 J m^-2 K^-1 s^-1/2; k = I^2 / C derived"

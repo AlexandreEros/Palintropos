@@ -8,7 +8,9 @@ Run directory layout::
     events.jsonl       created / resumed / checkpoint / completed / aborted
     checkpoints/       stepper levels + surface temperature + held radiative
                        fluxes and their schedule + accumulators
-    states/            state-d<day>.npy (and surface-d<day>.npy)
+    states/            state-d<day>.npy (and surface-d<day>.npy; with a
+                       conductive surface also substrate-d<day>.npy, the
+                       (L, npts) cell temperatures in K)
     series.json        daily scalars: energy, budget, fluxes, extrema
     means.npz          time-mean zonal means over the averaging window
 
@@ -30,6 +32,14 @@ global_energy` over the day and the second the time-mean flux-implied
 tendency accumulated by the coupling. The residual is the energy the
 numerics add or remove (hyperdiffusion, drag, time filter, spectral
 truncation of the heating); it is reported, never corrected.
+
+With a conductive surface the substrate is checked the same way, every
+day: ``substrate_energy_residual`` is the change of its stored enthalpy
+over the day minus the time-mean flux it absorbed (``surface_net``), and
+``system_energy_residual`` that of atmosphere plus substrate minus what
+crossed the top of the atmosphere and the interior flux
+(``column_energy_tendency + surface_net``). The substrate's Newton
+statistics and temperature extremes over the day are recorded beside them.
 """
 from __future__ import annotations
 
@@ -64,6 +74,9 @@ def coupling_state(meta: dict, arrays: dict) -> dict:
     the schedule as it always did."""
     c = dict(meta["coupling"] or {})
     c["surface_temperature"] = arrays.get("surface_temperature")
+    for name in ("substrate_anomaly", "substrate_surface_anomaly"):
+        if name in arrays:
+            c[name] = arrays[name]
     if "radiation_calls" in c:
         held = c.pop("radiation_held")
         c["radiation"] = {"calls": c.pop("radiation_calls"),
@@ -118,7 +131,9 @@ class RadiativeRun:
         if self.with_physics:
             physics_obj = build_physics(cfg)
             ts0 = None
-            if physics_obj.surface is not None:
+            from tropoi.physics.surface import ConductiveSurface
+            if physics_obj.surface is not None and not isinstance(physics_obj.surface,
+                                                                  ConductiveSurface):
                 npts = int(model.grid.n_points)
                 ts0 = cp.full(npts, 280.0 if surface_t is None else float(surface_t))
             self.coupling = ColumnPhysicsCoupling(model, physics_obj, cfg.dt,
@@ -131,6 +146,7 @@ class RadiativeRun:
         self._sums = None
         self._count = 0
         self._energy_prev: Optional[dict] = None
+        self._substrate_prev: Optional[float] = None
         self._sample_step = 0                   # step of the previous sample
         if cfg_file.exists() and found:
             self._resume(found[-1][1])
@@ -195,6 +211,13 @@ class RadiativeRun:
             ts = self.coupling.surface_temperature
             if ts is not None:
                 row["mean_surface_temperature"] = float((self.coupling.weights * ts).sum())
+            if self.coupling.substrate_state is not None:
+                e_sub = self.coupling.substrate_energy()
+                row["substrate_energy"] = e_sub
+                row.update({f"substrate_{k}": v for k, v in
+                            self.coupling.substrate_extremes_since_reset(reset=True).items()})
+                row["substrate_energy_tendency"] = budget["substrate_energy_tendency"]
+                row["substrate_newton_residual"] = budget["substrate_residual"]
             # lowest-full-level wind speed (plan §2e, M7); an upper bound on
             # |u| there, so the criterion can be judged from the series alone
             row["max_wind_bottom"] = float(
@@ -208,7 +231,16 @@ class RadiativeRun:
             rate = (energy["total"] - self._energy_prev["total"]) / elapsed
             row["energy_rate"] = rate
             row["energy_residual"] = rate - (budget["column_energy_tendency"] if budget else 0.0)
+            if "substrate_energy" in row and self._substrate_prev is not None:
+                sub_rate = (row["substrate_energy"] - self._substrate_prev) / elapsed
+                row["substrate_energy_rate"] = sub_rate
+                row["substrate_energy_residual"] = sub_rate - budget["surface_net"]
+                row["system_energy_residual"] = (rate + sub_rate
+                                                 - budget["column_energy_tendency"]
+                                                 - budget["surface_net"])
         self._energy_prev = energy
+        if "substrate_energy" in row:
+            self._substrate_prev = row["substrate_energy"]
         self._sample_step = self.step
         for k, v in row.items():
             self.series.setdefault(k, []).append(v)
@@ -229,6 +261,9 @@ class RadiativeRun:
         if c is not None:
             if c["surface_temperature"] is not None:
                 arrays["surface_temperature"] = c["surface_temperature"]
+            for name in ("substrate_anomaly", "substrate_surface_anomaly"):
+                if c.get(name) is not None:
+                    arrays[name] = c[name]
             for name, v in (c["radiation"]["fluxes"] or {}).items():
                 if v is not None:
                     arrays[f"radiation_{name}"] = v
@@ -248,11 +283,14 @@ class RadiativeRun:
             coupling = {"budget_time": c["budget_time"], "budget": c["budget"],
                         "radiation_calls": c["radiation"]["calls"],
                         "radiation_held": None if fluxes is None else sorted(fluxes)}
+            if "substrate_extremes" in c:
+                coupling["substrate_extremes"] = c["substrate_extremes"]
         bl_state = None if self.boundary_layer is None else self.boundary_layer.state_dict()
         meta = {"day": self.day, "stepper": sd, "coupling": coupling,
                 "sample_step": self._sample_step,
                 "boundary_layer": bl_state, "count": self._count,
                 "series": self.series, "energy_prev": self._energy_prev,
+                "substrate_prev": self._substrate_prev,
                 "config_sha256": self.config_sha256, "code": self.code,
                 "environment": environment_identity(),
                 "transform": transform_identity(self.model)}
@@ -310,6 +348,7 @@ class RadiativeRun:
             # day, so each sample was taken at exactly day * 86400 s
             self.series["seconds"] = [d * DAY_SECONDS for d in self.series["day"]]
         self._energy_prev = meta["energy_prev"]
+        self._substrate_prev = meta.get("substrate_prev")
         self._count = int(meta["count"])
         # checkpoints before "sample_step" were written only at samples
         self._sample_step = int(meta.get("sample_step", sd["step"]))
@@ -352,9 +391,15 @@ class RadiativeRun:
                             or self.step == cfg.total_steps:
                         sdir = self.run_dir / "states"
                         sdir.mkdir(exist_ok=True)
+                        substrate = None
+                        if self.coupling is not None and \
+                                self.coupling.substrate_state is not None:
+                            substrate = self.coupling.physics.surface.substrate.temperature(
+                                self.coupling.substrate_state)
                         for name, arr in (("state", self.stepper.state),
                                           ("surface", None if self.coupling is None
-                                           else self.coupling.surface_temperature)):
+                                           else self.coupling.surface_temperature),
+                                          ("substrate", substrate)):
                             if arr is not None:
                                 b = io.BytesIO()
                                 np.save(b, cp.asnumpy(arr))
@@ -373,6 +418,11 @@ class RadiativeRun:
         except PrimitiveEquationsStateError as exc:
             self._event("aborted", day=self.day, step=self.step, error=repr(exc))
             raise
+        except ArithmeticError as exc:
+            # the substrate's Newton solve did not converge
+            # (SubstrateSolveError): recorded, then raised like a state error
+            self._event("aborted", day=self.day, step=self.step, error=repr(exc))
+            raise PrimitiveEquationsStateError(f"aborted: {exc!r}") from exc
         if self.step != last_ckpt:
             self._write_checkpoint()
         wall = time.perf_counter() - t_start

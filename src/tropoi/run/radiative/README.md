@@ -13,6 +13,22 @@ state; `experiment.py` runs with checkpoints, exact resume and a daily
 energy record (`series.json`: `energy_rate`, `column_energy_tendency`,
 `energy_residual`).
 
+The lower boundary is a slab (`[surface]` with a heat capacity) or, with
+`kind = "conductive"`, a ground resolved in depth: `[[surface.strata]]` and
+`surface.mesh` as for the airless model, stepped by the same backward-Euler
+substrate (`tropoi.temporal.substrate`). The radiation scheme owns the
+surface's albedo, emissivity and emission; the ground receives the net
+radiative flux plus the sensible flux linearized about its old skin
+temperature, and the air then receives the flux the ground actually took
+(`tropoi.temporal.column_coupling`). With a conductive ground the series
+adds `substrate_energy`, `substrate_energy_residual` (its enthalpy change
+minus the flux it took), `system_energy_residual` (atmosphere plus ground
+minus what crossed the top), the Newton statistics and the ground's
+temperature extremes, and `states/substrate-d<day>.npy` holds its cell
+temperatures. `dev-thai-ben2-ck-layer-linear-sand` is THAI Ben 2 over the
+THAI sand (`tests/test_conductive_surface.py` checks it against the exact
+solution of the heat equation).
+
 Both presets use gray radiation and state in their docstrings what is and is
 not matched to the paper they follow. Neither has been run to equilibrium;
 see the [status page](../../../../docs/radiation/README.md).
