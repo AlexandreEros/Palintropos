@@ -52,3 +52,13 @@ links the resulting evidence.
   From Claude's cloud container a held call's response stream ends at 300 s
   and the interrupted call's code is stopped, so long jobs run detached and
   are polled.
+* [colab_run.py](colab_run.py): a `tropoi run` on a Colab GPU in separate
+  short steps (`create`, `launch`, `poll`, `fetch`, `exec`, `release`), with
+  the runtime's name and lifetime kept in `STATE_DIR/runtime.json`. `launch`
+  clones the repository at a full commit, imports the k-tables it is asked
+  for from the pinned SOCRATES files, and runs `python -m tropoi.cli.main`
+  as a detached job; `fetch` brings a run directory back through
+  `execute_code` output in base64 chunks, each and every file checked by
+  SHA-256; `release` confirms the runtime is gone and estimates the compute
+  units from its lifetime. Tested against a local stand-in runtime in
+  `tests/test_colab_http.py`.
