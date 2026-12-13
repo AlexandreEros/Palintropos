@@ -1708,6 +1708,23 @@
     {
       "decorators": [],
       "external_bases": [],
+      "id": "tropoi.physics.surface.ConductiveSurface",
+      "members": [
+        {
+          "kind": "method",
+          "name": "__init__"
+        },
+        {
+          "kind": "method",
+          "name": "signature"
+        }
+      ],
+      "module": "tropoi.physics.surface",
+      "qualname": "ConductiveSurface"
+    },
+    {
+      "decorators": [],
+      "external_bases": [],
       "id": "tropoi.physics.surface.SlabSurface",
       "members": [
         {
@@ -6732,10 +6749,51 @@
         {
           "kind": "method",
           "name": "state_dict"
+        },
+        {
+          "kind": "method",
+          "name": "substrate_energy"
+        },
+        {
+          "kind": "method",
+          "name": "substrate_extremes_since_reset"
+        },
+        {
+          "kind": "property",
+          "name": "substrate_state"
         }
       ],
       "module": "tropoi.temporal.column_coupling",
       "qualname": "ColumnPhysicsCoupling"
+    },
+    {
+      "decorators": [],
+      "external_bases": [],
+      "id": "tropoi.temporal.column_coupling.ConductiveSurfaceExchange",
+      "members": [
+        {
+          "kind": "method",
+          "name": "__init__"
+        },
+        {
+          "kind": "method",
+          "name": "energy"
+        },
+        {
+          "kind": "method",
+          "name": "load"
+        },
+        {
+          "kind": "method",
+          "name": "step"
+        },
+        {
+          "kind": "property",
+          "name": "surface_temperature"
+        }
+      ],
+      "module": "tropoi.temporal.column_coupling",
+      "qualname": "ConductiveSurfaceExchange"
     },
     {
       "decorators": [],

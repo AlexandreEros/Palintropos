@@ -60,7 +60,7 @@ flowchart LR
     p_tropoi_orun -.->|1| n_tropoi_orun_oexperiment_orecord
     p_tropoi_orun_ocustom -.->|1| n_tropoi_orun_oexperiment_ocatalog
     n_tropoi_orun_oexperiment_omodels -.->|1| p_tropoi_onumerics_onative
-    n_tropoi_orun_oexperiment_omodels -.->|3| p_tropoi_ophysics
+    n_tropoi_orun_oexperiment_omodels -.->|4| p_tropoi_ophysics
     n_tropoi_orun_oexperiment_omodels -.->|1| p_tropoi_orun
     n_tropoi_orun_oexperiment_omodels -.->|2| p_tropoi_orun_oairless
     n_tropoi_orun_oexperiment_omodels -.->|1| p_tropoi_orun_obve
