@@ -14,7 +14,9 @@ Provisions the smallest eligible NVIDIA GPU runtime (T4 preferred), then:
       call, then polled with short calls until it writes its result;
    each job appends to a marker file on start and on end, so launches can be
    counted afterwards;
-3. deletes the runtime, always: in a ``finally`` block, also on SIGTERM.
+3. deletes the runtime, always: in a ``finally`` block, also on SIGTERM, and
+   confirms with ``list_runtimes`` that it is gone. If it cannot confirm
+   that, it says so, names the runtime and exits with status 4.
 
     python tools/colab/colab_http_gpu_validation.py OUT_DIR \
         --quota-project PROJECT [--long-seconds 660]
@@ -43,6 +45,7 @@ import uuid
 
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 from colab_http import ColabHttp, _redact  # noqa: E402
+import colab_jobs  # noqa: E402
 
 PREFERENCE = [("T4", "SHAPE_STANDARD"), ("T4", "SHAPE_HIGHMEM"),
               ("L4", "SHAPE_STANDARD"), ("G4", "SHAPE_STANDARD")]
@@ -117,56 +120,54 @@ print("HELD_DONE", round(time.time() - t0, 1), flush=True)
 
 BG_JOB = r'''
 import json, os, time
-import numpy as np, cupy as cp
+import numpy as np
 TAG = "{tag}"
-MARK, STATUS = f"/content/launches_bg_{{TAG}}.log", f"/content/bg_{{TAG}}.status.json"
-def status(**kw):
-    with open(STATUS + ".tmp", "w") as f:
+MARK = f"{markdir}/launches_bg_{{TAG}}.log"
+def status(**kw):                       # status.json in the job's directory
+    with open("status.json.tmp", "w") as f:
         json.dump(kw, f)
-    os.replace(STATUS + ".tmp", STATUS)
+    os.replace("status.json.tmp", "status.json")
 with open(MARK, "a") as f:
     f.write(f"start {{time.time():.3f}} pid={{os.getpid()}}\n")
+# the same CuPy-else-PyTorch choice as the GPU check
+try:
+    import cupy as cp
+    backend = "cupy"
+    def randn(seed, n):
+        return cp.random.default_rng(seed).standard_normal((n, n), dtype=cp.float32)
+    norm, sync, host = cp.linalg.norm, cp.cuda.Device().synchronize, cp.asnumpy
+except ImportError:
+    import torch
+    backend = "torch"
+    torch.backends.cuda.matmul.allow_tf32 = False
+    def randn(seed, n):
+        g = torch.Generator(device="cuda").manual_seed(seed)
+        return torch.randn((n, n), generator=g, device="cuda", dtype=torch.float32)
+    norm, sync, host = torch.linalg.norm, torch.cuda.synchronize, lambda a: a.cpu().numpy()
+status(state="starting", backend=backend)
 t0 = time.time(); n = 2048; it = 0; last = t0
-x = cp.random.default_rng(7).standard_normal((n, n), dtype=cp.float32)
-y = x / cp.linalg.norm(x)
+x = randn(7, n)
+y = x / norm(x)
 while time.time() - t0 < {seconds}:
     y = x @ y
-    y /= cp.linalg.norm(y)                      # power iteration on the GPU
+    y /= norm(y)                                # power iteration on the GPU
     it += 1
     if it % 50 == 0:
-        cp.cuda.Device().synchronize()
+        sync()
         if time.time() - last >= 60:
             last = time.time()
-            status(state="running", seconds=last - t0, iterations=it)
-cp.cuda.Device().synchronize()
+            status(state="running", backend=backend, seconds=last - t0, iterations=it)
+sync()
 gpu_seconds = time.time() - t0
 # check the device arithmetic once more at the end, against float64 on the CPU
-m = 1024
-A = cp.random.default_rng(11).standard_normal((m, m), dtype=cp.float32)
-B = cp.random.default_rng(12).standard_normal((m, m), dtype=cp.float32)
-C = cp.asnumpy(A @ B); cp.cuda.Device().synchronize()
-R = cp.asnumpy(A).astype(np.float64) @ cp.asnumpy(B).astype(np.float64)
+A, B = randn(11, 1024), randn(12, 1024)
+C = host(A @ B); sync()
+R = host(A).astype(np.float64) @ host(B).astype(np.float64)
 rel = float(np.linalg.norm(C - R) / np.linalg.norm(R))
 with open(MARK, "a") as f:
     f.write(f"end {{time.time():.3f}} iterations={{it}}\n")
-status(state="done", seconds=gpu_seconds, iterations=it,
-       growth_factor_last_step=float(cp.linalg.norm(x @ y)), final_check_rel_error=rel)
-'''
-
-LAUNCH = r'''
-import subprocess, sys
-path = "/content/bg_{tag}.py"
-open(path, "w").write({code!r})
-p = subprocess.Popen([sys.executable, path], start_new_session=True,
-                     stdout=open("/content/bg_{tag}.out", "w"), stderr=subprocess.STDOUT)
-print("LAUNCHED pid", p.pid)
-'''
-
-POLL = r'''
-import json, os
-st = "/content/bg_{tag}.status.json"
-print("POLL " + (open(st).read() if os.path.exists(st) else "{{}}"))
-print("OUT_TAIL " + open("/content/bg_{tag}.out").read()[-500:].replace("\n", " | "))
+status(state="done", backend=backend, seconds=gpu_seconds, iterations=it,
+       growth_factor_last_step=float(norm(x @ y)), final_check_rel_error=rel)
 '''
 
 VERIFY = r'''
@@ -202,6 +203,13 @@ def sha256(path: str) -> str:
 
 
 def main() -> int:
+    """Exit status: 0 done, 1 exception, 2 no GPU runtime, 4 runtime not released."""
+    outcome: dict = {}
+    rc = _main(outcome)
+    return 4 if outcome.get("unreleased") else rc
+
+
+def _main(outcome: dict) -> int:
     ap = argparse.ArgumentParser(description=__doc__.split("\n\n")[0])
     ap.add_argument("out")
     ap.add_argument("--quota-project")
@@ -213,7 +221,8 @@ def main() -> int:
     S: dict = {"started_utc": time.strftime("%Y-%m-%dT%H:%M:%SZ", time.gmtime()),
                "endpoint": "https://colaboratory.googleapis.com/mcp",
                "scripts_sha256": {f: sha256(os.path.join(here, f)) for f in
-                                  ("colab_http.py", "colab_http_gpu_validation.py")},
+                                  ("colab_http.py", "colab_jobs.py",
+                                   "colab_http_gpu_validation.py")},
                "args": {"long_seconds": a.long_seconds}, "usage": {"before": colab_usage()}}
 
     def note(msg):
@@ -269,7 +278,7 @@ def main() -> int:
         open(os.path.join(a.out, "gpu_check_stdout.txt"), "w").write(out)
         open(os.path.join(a.out, "nvidia-smi.txt"), "w").write(out.split("RESULT_JSON")[0])
         S["gpu_check"] = {"call": res.summary(),
-                          "executionError": res.structured.get("executionError"),
+                          "executionError": res.execution_error,
                           "stderr": res.structured.get("stderr")}
         for line in out.splitlines():
             if line.startswith("RESULT_JSON "):
@@ -294,11 +303,10 @@ def main() -> int:
                 sc = res.structured
                 held["attempts"].append({"attempt": i, "ended": time.time(), **res.summary(),
                                          "executionCount": sc.get("executionCount"),
-                                         "executionError": (sc.get("executionError") or {}).get("name"),
                                          "stdout_tail": (sc.get("stdout") or "")[-300:]})
                 note(f"held attempt {i}: {json.dumps(held['attempts'][-1])[:400]}")
-                if sc.get("executionError") or "HELD_DONE" in (sc.get("stdout") or ""):
-                    held["outcome"] = "error" if sc.get("executionError") else "done"
+                if res.execution_error or "HELD_DONE" in (sc.get("stdout") or ""):
+                    held["outcome"] = "error" if res.execution_error else "done"
                     return
                 i += 1
                 if res.transport_error is None:
@@ -312,30 +320,36 @@ def main() -> int:
         bg = S["background_job"] = {"tag": tag, "polls": []}
         res = client.call("execute_code", {"session": f"{runtime}/sessions/launcher",
                                            "executionId": str(uuid.uuid4()),
-                                           "code": LAUNCH.format(tag=tag, code=BG_JOB.format(
-                                               tag=tag, seconds=a.long_seconds))})
+                                           "code": colab_jobs.launch_code(tag, BG_JOB.format(
+                                               tag=tag, seconds=a.long_seconds,
+                                               markdir="/content"))})
         bg["launch"] = {**res.summary(), "stdout": res.structured.get("stdout")}
         bg["launched"] = time.time()
         note(f"background launch: {json.dumps(bg['launch'])[:300]}")
+        if res.failed:
+            bg["outcome"] = "launch_failed"
         bg_deadline = time.time() + a.long_seconds + 300
-        while time.time() < bg_deadline:
+        while "outcome" not in bg and time.time() < bg_deadline:
             time.sleep(60)
             res = client.call("execute_code", {"session": f"{runtime}/sessions/poll",
                                                "executionId": str(uuid.uuid4()),
-                                               "code": POLL.format(tag=tag)})
-            out = res.structured.get("stdout") or ""
-            stat = {}
-            for line in out.splitlines():
-                if line.startswith("POLL "):
-                    stat = json.loads(line[5:])
+                                               "code": colab_jobs.poll_code(tag, tail_chars=500)})
+            poll = colab_jobs.parse_poll(res.structured.get("stdout") or "")
+            verdict = colab_jobs.poll_verdict(poll)   # a failed poll call is "unknown": retried
             bg["polls"].append({"t": time.time(), "elapsed_s": round(res.elapsed, 2),
-                                "is_error": res.is_error, "error": res.error_text[:300] or None,
-                                "status": stat})
+                                "failed": res.failed,
+                                "error": (res.error_text or res.execution_error_text)[:300] or None,
+                                "verdict": verdict, "status": (poll or {}).get("status"),
+                                "exit": (poll or {}).get("exit")})
             save()
             note(f"poll: {json.dumps(bg['polls'][-1])[:300]}")
-            if stat.get("state") == "done":
-                bg["result"] = stat
-                break
+            if verdict in ("exited", "vanished"):
+                # the job ended, however it ended: stop paying for polls
+                bg["outcome"] = verdict
+                bg["log_tail"] = poll.get("log_tail")
+                if (poll.get("status") or {}).get("state") == "done":
+                    bg["result"] = poll["status"]
+        bg.setdefault("outcome", "deadline")
         bg["completed"] = bg.get("result") is not None
         th.join(timeout=max(0, deadline - time.time()) + 60)
 
@@ -352,23 +366,26 @@ def main() -> int:
         return 1
     finally:
         if runtime:
-            for _ in range(3):
-                res = client.call("delete_runtime", {"name": runtime, "allowMissing": True})
-                if not res.is_error:
-                    break
-            S["runtime"]["deleted"] = time.time()
-            S["runtime"]["delete_call"] = res.summary()
-            S["runtime"]["lifetime_s"] = S["runtime"]["deleted"] - S["runtime"]["create_started"]
-            left = client.call("list_runtimes").structured.get("runtimes", [])
-            S["runtimes_left_after_delete"] = [r.get("name") for r in left]
-            rate = S["usage"].get("assigned", {}).get("rate_cu_per_h")
-            if rate is not None:
-                S["estimated_cu"] = rate * S["runtime"]["lifetime_s"] / 3600
-            note(f"deleted {runtime}; lifetime {S['runtime']['lifetime_s']:.0f}s; "
-                 f"left: {S['runtimes_left_after_delete']}; est. CU {S.get('estimated_cu')}")
+            rel = S["runtime"]["release"] = client.release_runtime(runtime)
+            S["runtimes_left_after_delete"] = rel.get("runtimes_left")
+            if rel["released"]:
+                S["runtime"]["deleted"] = rel["deleted_at"]
+                S["runtime"]["lifetime_s"] = rel["deleted_at"] - S["runtime"]["create_started"]
+                rate = S["usage"].get("assigned", {}).get("rate_cu_per_h")
+                if rate is not None:
+                    S["estimated_cu"] = rate * S["runtime"]["lifetime_s"] / 3600
+                note(f"deleted {runtime}; lifetime {S['runtime']['lifetime_s']:.0f}s; "
+                     f"left: {S['runtimes_left_after_delete']}; est. CU {S.get('estimated_cu')}")
+            else:
+                last = rel["attempts"][-1] if rel["attempts"] else {}
+                note(f"RUNTIME NOT RELEASED: {runtime} may still be assigned and billing; "
+                     f"delete it by hand (delete_runtime). still listed: {rel['listed']}; "
+                     f"list error: {rel['list_error']}; last delete error: {last.get('error')}")
         S["usage"]["after"] = colab_usage()
         S["finished_utc"] = time.strftime("%Y-%m-%dT%H:%M:%SZ", time.gmtime())
         save()
+        if runtime and not S["runtime"]["release"]["released"]:
+            outcome["unreleased"] = runtime  # a GPU may still be billing
 
 
 if __name__ == "__main__":

@@ -24,6 +24,13 @@ work, but every tool call answers HTTP 403.
 A transcript of every request and response can be appended to a JSONL file
 (``--log``). Runtime proxy tokens and the quota project's ID are redacted
 from it; nothing else is.
+
+Exit status of ``call``: 0 when the tool returned its reply and, for
+``execute_code``, the code ran without raising; 1 when the call itself
+failed (transport, HTTP, JSON-RPC or tool error, or a response stream that
+ended before this request's reply arrived); 3 when ``execute_code`` was
+delivered but the code raised (``structuredContent.executionError``, e.g.
+``KeyboardInterrupt``). Details go to stderr as JSON.
 """
 
 from __future__ import annotations
@@ -67,20 +74,49 @@ def _redact(obj: Any, secrets: tuple[str, ...]) -> Any:
     return obj
 
 
-class ToolResult:
-    """Outcome of one ``tools/call``: the HTTP exchange and what it carried."""
+def _is_reply_to(message: Any, request_id: Optional[str]) -> bool:
+    """A JSON-RPC response to ``request_id``: same id, or an error with no id
+    (a server that could not parse the request, or an HTTP error body)."""
+    if not isinstance(message, dict) or "method" in message:
+        return False
+    if request_id is not None and message.get("id") == request_id:
+        return True
+    return message.get("id") is None and "error" in message
 
-    def __init__(self, tool, http_status, content_type, elapsed, sse_events,
-                 message, transport_error=None):
+
+class ToolResult:
+    """Outcome of one ``tools/call``: the HTTP exchange and what it carried.
+
+    ``message`` is the JSON-RPC reply to this request and nothing else: it is
+    empty when the response ended (or failed) before the reply arrived, even
+    if notifications such as ``notifications/progress`` came first; those
+    are kept in ``notifications``.
+
+    Three levels of failure are kept apart:
+
+    * ``is_error``: the call did not deliver a successful tool result:
+      transport failure before the reply, HTTP status >= 400, a JSON-RPC
+      error, or a tool result marked ``isError``;
+    * ``execution_error``: for ``execute_code``, the call succeeded but the
+      code raised (``structuredContent.executionError``);
+    * ``failed``: either of the two.
+
+    A transport error *after* a complete reply (the stream breaking on its
+    way out) does not make the call an error; it stays in ``transport_error``.
+    """
+
+    def __init__(self, tool, http_status, content_type, elapsed, events,
+                 message, transport_error=None, notifications=None):
         self.tool = tool
         self.http_status = http_status
         self.content_type = content_type
         self.elapsed = elapsed
-        self.sse_events = sse_events
+        self.events = events
+        self.sse_events = None if events is None else len(events)
+        self.event_times = [e["t"] for e in events or []]
         self.message = message or {}
+        self.notifications = list(notifications or [])
         self.transport_error = transport_error
-
-    event_times: list = []
 
     @property
     def result(self) -> dict:
@@ -91,33 +127,70 @@ class ToolResult:
         return self.result.get("structuredContent") or {}
 
     @property
+    def has_reply(self) -> bool:
+        return bool(self.message)
+
+    @property
     def is_error(self) -> bool:
-        return bool((self.transport_error and not self.message) or "error" in self.message
+        return bool(not self.has_reply or "error" in self.message
                     or self.result.get("isError")
                     or (self.http_status or 0) >= 400)
 
     @property
+    def execution_error(self) -> Optional[dict]:
+        err = self.structured.get("executionError")
+        return err or None
+
+    @property
+    def failed(self) -> bool:
+        return self.is_error or self.execution_error is not None
+
+    @property
     def error_text(self) -> str:
-        if self.transport_error:
-            return self.transport_error
+        if not self.has_reply:
+            return self.transport_error or "no reply received"
         if "error" in self.message:
             return json.dumps(self.message["error"])
-        texts = [c.get("text", "") for c in self.result.get("content", [])]
-        return "\n".join(texts) if self.is_error else ""
+        if self.is_error:
+            texts = [c.get("text", "") for c in self.result.get("content", [])]
+            return "\n".join(texts) or f"HTTP {self.http_status}"
+        return ""
+
+    @property
+    def execution_error_text(self) -> str:
+        err = self.execution_error
+        if not err:
+            return ""
+        tb = err.get("traceback") or []
+        last = tb[-1] if tb else ""
+        return f"{err.get('name', '?')}: {err.get('value', '')}".rstrip(": ") + (
+            f"\n{last}" if last else "")
 
     def summary(self) -> dict:
         return {"tool": self.tool, "http_status": self.http_status,
                 "content_type": self.content_type,
                 "elapsed_s": round(self.elapsed, 2),
                 "sse_events": self.sse_events, "sse_event_times": self.event_times,
+                "notifications": len(self.notifications),
+                "reply_received": self.has_reply,
+                "transport_error": self.transport_error,
                 "is_error": self.is_error,
-                "error": self.error_text[:2000] or None}
+                "error": self.error_text[:2000] or None,
+                "execution_error": (self.execution_error_text[:2000] or None)}
 
 
 class ColabHttp:
     def __init__(self, quota_project: Optional[str] = None,
                  credentials_file: Optional[str] = None,
-                 log_path: Optional[str] = None):
+                 log_path: Optional[str] = None, session: Any = None):
+        """``session``: an already authorized ``requests``-like session
+        (tests pass a fake); otherwise one is built from Google credentials."""
+        self.quota_project = quota_project or os.environ.get("COLAB_QUOTA_PROJECT")
+        self.log_path = log_path
+        self._initialized = False
+        if session is not None:
+            self.session = session
+            return
         import google.auth
         from google.auth.transport.requests import AuthorizedSession
 
@@ -128,12 +201,9 @@ class ColabHttp:
         with warnings.catch_warnings():  # "no quota project" is set below
             warnings.simplefilter("ignore")
             creds, _ = google.auth.default(scopes=SCOPES)
-        self.quota_project = quota_project or os.environ.get("COLAB_QUOTA_PROJECT")
         if self.quota_project:
             creds = creds.with_quota_project(self.quota_project)
         self.session = AuthorizedSession(creds)
-        self.log_path = log_path
-        self._initialized = False
 
     # -- transport ---------------------------------------------------------
 
@@ -147,11 +217,12 @@ class ColabHttp:
             notify: bool = False, timeout: float = 900.0) -> dict:
         """POST one JSON-RPC message and read the reply as it streams.
 
-        Returns a dict: ``status``, ``content_type``, ``message`` (the reply
-        with this request's id, else the last message), ``events`` (each SSE
-        message with its arrival time in seconds after the POST), and
-        ``transport_error`` when the connection failed or ended early; what
-        arrived before the failure is kept.
+        Returns a dict: ``status``, ``content_type``, ``message`` (the
+        JSON-RPC reply to this request, or ``None`` if none arrived),
+        ``notifications`` (every other streamed message), ``events`` (each
+        SSE message with its arrival time in seconds after the POST) and
+        ``transport_error`` when the connection failed or the response ended
+        without a reply; what arrived before a failure is kept.
         """
         body: dict = {"jsonrpc": "2.0", "method": method}
         if params is not None:
@@ -164,7 +235,8 @@ class ColabHttp:
         t0 = time.time()
         self._log({"t": t0, "dir": "request", "body": body})
         out: dict = {"status": None, "content_type": None, "message": None,
-                     "events": None, "transport_error": None}
+                     "notifications": [], "events": None, "transport_error": None}
+        received: list = []
         try:
             r = self.session.post(ENDPOINT, json=body, headers=headers,
                                   timeout=timeout, stream=True)
@@ -174,21 +246,27 @@ class ColabHttp:
                 out["events"] = events = []
                 for line in r.iter_lines(decode_unicode=True):
                     if line and line.startswith("data:") and line[5:].strip():
-                        events.append({"t": round(time.time() - t0, 3),
-                                       "message": json.loads(line[5:])})
+                        m = json.loads(line[5:])
+                        events.append({"t": round(time.time() - t0, 3), "message": m})
+                        received.append(m)
             else:
                 text = r.text
                 if text.strip():
                     try:
-                        out["message"] = json.loads(text)
+                        received.append(json.loads(text))
                     except ValueError:
-                        out["message"] = {"error": {"non_json_body": text[:2000]}}
+                        received.append({"error": {"non_json_body": text[:2000]}})
         except Exception as exc:  # connection reset, read timeout, ...
             out["transport_error"] = f"{type(exc).__name__}: {exc}"
-        if out["events"]:
-            msgs = [e["message"] for e in out["events"]]
-            replies = [m for m in msgs if m.get("id") == body.get("id")]
-            out["message"] = (replies or msgs)[-1]
+        for m in received:
+            if _is_reply_to(m, body.get("id")):
+                out["message"] = m
+            else:
+                out["notifications"].append(m)
+        if not notify and out["message"] is None and out["transport_error"] is None:
+            out["transport_error"] = (
+                "IncompleteResponse: the response ended without a reply to this "
+                f"request ({len(out['notifications'])} other message(s) received)")
         self._log({"t": time.time(), "dir": "response", "elapsed_s": time.time() - t0,
                    "http_status": out["status"], "content_type": out["content_type"],
                    "transport_error": out["transport_error"],
@@ -226,11 +304,42 @@ class ColabHttp:
             params["_meta"] = {"progressToken": progress_token}
         t0 = time.time()
         o = self.rpc("tools/call", params, timeout=timeout)
-        res = ToolResult(tool, o["status"], o["content_type"], time.time() - t0,
-                         None if o["events"] is None else len(o["events"]),
-                         o["message"], o["transport_error"])
-        res.event_times = [e["t"] for e in o["events"] or []]
-        return res
+        return ToolResult(tool, o["status"], o["content_type"], time.time() - t0,
+                          o["events"], o["message"], o["transport_error"],
+                          o["notifications"])
+
+    def release_runtime(self, name: str, attempts: int = 3,
+                        wait_s: float = 5.0) -> dict:
+        """Delete runtime ``name`` and confirm it is no longer listed.
+
+        Returns ``{"name", "released", "deleted_at", "attempts", "listed",
+        "list_error"}``. ``released`` is true only when a ``delete_runtime``
+        call succeeded *and* a following ``list_runtimes`` call succeeded and
+        no longer lists the runtime; ``deleted_at`` is set only then. Any
+        other outcome means the runtime may still be assigned and billing.
+        """
+        out: dict = {"name": name, "released": False, "deleted_at": None,
+                     "attempts": [], "listed": None, "list_error": None}
+        deleted = False
+        for i in range(attempts):
+            res = self.call("delete_runtime", {"name": name, "allowMissing": True})
+            out["attempts"].append(res.summary())
+            if not res.is_error:
+                deleted = True
+                break
+            if i + 1 < attempts:
+                time.sleep(wait_s)
+        lst = self.call("list_runtimes")
+        if lst.is_error:
+            out["list_error"] = lst.error_text[:2000]
+        else:
+            names = [r.get("name") for r in lst.structured.get("runtimes", [])]
+            out["listed"] = name in names
+            out["runtimes_left"] = names
+        if deleted and out["listed"] is False:
+            out["released"] = True
+            out["deleted_at"] = time.time()
+        return out
 
 
 def main(argv=None) -> int:
@@ -254,9 +363,17 @@ def main(argv=None) -> int:
     res = client.call(a.tool, json.loads(a.arguments), timeout=a.timeout)
     out = res.structured or res.result or res.message
     print(json.dumps(_redact(out, (client.quota_project or "",)), indent=1))
+    if res.failed:
+        print(json.dumps(_redact(res.summary(), (client.quota_project or "",))),
+              file=sys.stderr)
+    return exit_status(res)
+
+
+def exit_status(res: ToolResult) -> int:
+    """0 success; 1 the call failed; 3 the code it executed raised."""
     if res.is_error:
-        print(json.dumps(res.summary()), file=sys.stderr)
-    return 1 if res.is_error else 0
+        return 1
+    return 3 if res.execution_error is not None else 0
 
 
 if __name__ == "__main__":
