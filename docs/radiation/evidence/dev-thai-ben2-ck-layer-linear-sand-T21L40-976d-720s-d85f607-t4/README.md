@@ -1,0 +1,121 @@
+# THAI Ben 2 over the THAI sand: 976 days at 720 s (T4, commit d85f607). Running
+
+**Status: launched 13 December 2026 at about 17:15 UTC as a detached Colab job.
+No results are recorded here yet.** This file holds what is needed to
+reconnect, follow the run and bring its results back. Replace it with the
+results once they are in.
+
+## What runs
+
+`dev-thai-ben2-ck-layer-linear-sand` at commit `d85f607` (branch
+`claude/ben2-sand-976d`). It has the same physics, resolution, initial
+state, filter and diffusion as the 30-day time-step study
+(`../dev-thai-ben2-ck-layer-linear-sand-T21L40-30d-dt-016cb37-t4/`).
+
+| Setting | Value |
+| --- | --- |
+| Step | 720 s: 732 steps per orbit of 6.1 days (527 040 s) |
+| Radiation | every 5 steps, so hourly as in the 30-day study |
+| Duration | 976 days = 160 orbits = 117 120 steps |
+| Snapshots | full state, skin and substrate every 122 steps, six per orbit: `states/*-s<step>.npy` (new option `output.state_interval_steps`, this commit) |
+| Day-numbered states | off (`output.state_interval = "976 d"`); only the final day is written |
+| Daily series | as before (`series.json`); checkpoints every day, the last 2 kept |
+
+The resolved `config_sha256` is `7b659ecbad55a48b017b7ffcfd5437eef920cdcdb6715d7bda09b790660f1d82`,
+locally and on the runtime.
+
+Convenient command:
+
+    tropoi run dev-thai-ben2-ck-layer-linear-sand \
+      --set 'integration.step="720 s"' \
+      --set physics.radiation_interval_steps=5 \
+      --set 'time.duration="976 d"' \
+      --set output.state_interval_steps=122 \
+      --set 'output.state_interval="976 d"'
+
+**Expected duration (an estimate).** The 30-day study's cost fit
+(0.077 s per step plus 0.140 s per radiation call) gives 0.105 s per step,
+or about 3.4 h for 117 120 steps. That should end at about 20:40 UTC.
+
+## Where things are on the runtime
+
+The first launch (job `ben2-976d`, output `/content/runs976`) stopped
+before its first step: only the longwave k-table had been imported, and
+the run also needs `thai-ben2-sp-sw-42-dsa-mars-trappist1.npz`. Its reducer
+(`reduce-976d`) then failed for want of a run directory. The run below is
+the second launch, with `--opacity thai_ben2 --opacity thai_ben2_shortwave`.
+
+| What | Where |
+| --- | --- |
+| Runtime | `runtimes/r-1ae42c17-7a62-4f00-802a-0584635a2fc7`: T4 standard, created 17:08:34 UTC, about 1.32 CU/h while it lives |
+| Checkout | `/content/Palintropos` at `d85f607`, native libraries built, Ben 2 k-tables imported |
+| Run job | `/content/jobs/ben2-976d-r2/`: `status.json`, `out.log` (the runner's log: a line per day with s/step and max\|u\|), `exit.json` once it ends |
+| Run directory | `/content/runs976b/<experiment>-<hash>/`: `series.json`, `events.jsonl`, `states/`, `checkpoints/` |
+| Reducer job | `/content/jobs/reduce-976d-r2/` (`scripts/reduce_job.py`): it waits for the run job's `exit.json`, then runs `scripts/reduce.py` |
+| Reduced results | `/content/reduce976/`: `snapshots.npz` (per snapshot: zonal means of u, v, T and eddy terms, the KE spectrum, the skin map, the substrate's mean profile, extrema; float32) and copies of the run's records. Its size is not yet measured; the estimate is 10–20 MB |
+
+The run was launched with:
+
+    /opt/colab-cli/bin/python -I tools/colab/colab_run.py STATE launch \
+      --commit d85f607f9c3f9e929f31313a0a3351d1e4b49f7c \
+      --opacity thai_ben2 --opacity thai_ben2_shortwave --build-native ben2-976d-r2 -- \
+      run dev-thai-ben2-ck-layer-linear-sand --set 'integration.step="720 s"' \
+      --set physics.radiation_interval_steps=5 --set 'time.duration="976 d"' \
+      --set output.state_interval_steps=122 --set 'output.state_interval="976 d"' \
+      --out /content/runs976b
+
+`colab/runtime-at-launch.json` is the local driver's state as launched (no
+credentials in it).
+
+## Reconnecting from a new cloud session
+
+The credential (`~/.config/colab-cli/adc.json`) lived only in the launching
+session's container. A new session needs:
+1. the Colab CLI sign-in again (the phone code);
+2. `COLAB_QUOTA_PROJECT` set in the environment, to the owner's project (not
+   recorded here);
+3. a state directory holding this `runtime.json`:
+
+        mkdir -p /tmp/s976 && cp colab/runtime-at-launch.json /tmp/s976/runtime.json
+
+Then, from a checkout with `tools/colab` (#132):
+
+    # progress: stage, job alive, last lines of the runner's log
+    /opt/colab-cli/bin/python -I tools/colab/colab_run.py /tmp/s976 poll ben2-976d-r2
+    /opt/colab-cli/bin/python -I tools/colab/colab_run.py /tmp/s976 poll reduce-976d-r2
+
+    # the daily series alone (small)
+    /opt/colab-cli/bin/python -I tools/colab/colab_run.py /tmp/s976 exec \
+      'import glob; print(open(glob.glob("/content/runs976b/*/series.json")[0]).read())'
+
+    # once reduce-976d-r2 reports stage "done": bring the reduction back
+    /opt/colab-cli/bin/python -I tools/colab/colab_run.py /tmp/s976 fetch /content/reduce976 <local dir>
+
+    # then release the runtime (it bills while it lives)
+    /opt/colab-cli/bin/python -I tools/colab/colab_run.py /tmp/s976 release
+
+`fetch` checks every file's SHA-256 and moves about 1.8 MB a minute. Leave
+the snapshots and checkpoints (about 1 MB a snapshot, about 1 GB in all) on
+the runtime, unless something specific is needed from them.
+
+`scripts/drv.py` (from the 30-day study; state directory in
+`$COLAB_STATE_DIR`) launched the reducer:
+
+    COLAB_STATE_DIR=/tmp/s976 /opt/colab-cli/bin/python -I scripts/drv.py job reduce-976d-r2 \
+      scripts/reduce_job.py '{"repo": "/content/Palintropos", "run_job_dir": "/content/jobs/ben2-976d-r2",
+      "run_out": "/content/runs976b", "reduce_py": "/content/tools976/reduce.py", "out": "/content/reduce976"}' \
+      scripts/reduce.py=/content/tools976/reduce.py
+
+## What is not known
+
+- **No runtime has run this long unattended from a cloud session.** The
+  longest before this one lived 31 minutes. Colab may reclaim a runtime that
+  no browser is attached to. If it does, everything on it is lost: Drive is
+  not reachable (`../dev-thai-ben2-ck-layer-linear-sand-T21L40-30d-dt-016cb37-t4/colab/drive-tests.md`),
+  and the checkpoints live only there.
+- **Nothing releases the runtime by itself when the run ends.** It bills
+  until it is released or Colab reclaims it.
+- **The 900 s margin found for issue #47 says nothing certain about 976 days
+  at 720 s.** 720 s is below both tested steps. The jets may strengthen as
+  the atmosphere equilibrates, and the run stops itself on a non-finite or
+  out-of-table state.
