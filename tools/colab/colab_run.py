@@ -171,7 +171,7 @@ class Driver:
             raise SystemExit(f"{self.state['runtime']} is already live; release it first")
         spec = {"variant": "VARIANT_GPU", "accelerator": accelerator, "shape": shape}
         res = self.client.call("create_runtime", {"requestId": str(uuid.uuid4()),
-                                                  "runtimeSpec": spec})
+                                                  "runtime": {"runtimeSpec": spec}})
         if res.failed or not res.structured.get("name"):
             print(json.dumps(res.summary(), indent=1), file=sys.stderr)
             raise SystemExit(1)
