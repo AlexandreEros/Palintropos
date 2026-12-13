@@ -27,3 +27,19 @@ links the resulting evidence.
   component (throughput, synchronized components, cProfile, NVTX for Nsight).
 * [bl_thomas_equivalence.py](bl_thomas_equivalence.py): the D3 study of the
   boundary layer's tridiagonal solve against the canonical `pt::thomas`.
+
+## Colab from a cloud session, over HTTPS only
+
+* [colab_http.py](colab_http.py): a direct client for Google's Colab MCP
+  endpoint (`https://colaboratory.googleapis.com/mcp`): runtimes, sessions
+  and `execute_code` over plain HTTPS, with Google OAuth credentials and a
+  quota project (a Cloud project with the Colab API enabled). It needs no
+  Claude connector and no connection to the runtime itself.
+* [colab_http_gpu_validation.py](colab_http_gpu_validation.py): T4
+  provisioning, `nvidia-smi`, a CuPy matmul verified against float64, and a
+  job longer than 600 s run both as a held call and as a detached, polled
+  process; the runtime is always deleted.
+  Results: [evidence/colab-http-gpu-2026-12-13](evidence/colab-http-gpu-2026-12-13/README.md).
+  From Claude's cloud container a held call's response stream ends at 300 s
+  and the interrupted call's code is stopped, so long jobs run detached and
+  are polled.
