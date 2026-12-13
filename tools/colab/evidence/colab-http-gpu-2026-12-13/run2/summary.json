@@ -1,0 +1,328 @@
+{
+ "started_utc": "2026-12-13T04:46:45Z",
+ "endpoint": "https://colaboratory.googleapis.com/mcp",
+ "scripts_sha256": {
+  "colab_http.py": "254e6c200d8495aa238f70192d8d01475cad9b5b485a0ecec83b176cf8b9fa7c",
+  "colab_http_gpu_validation.py": "349f4a6d7c6dd219751e9899f2594c660e0bd209b418adc5bc3a16e0090e07d6"
+ },
+ "args": {
+  "long_seconds": 660
+ },
+ "usage": {
+  "before": {
+   "balance_cu": 899.37,
+   "rate_cu_per_h": 0.0,
+   "active_assignments": 0,
+   "t": 1797137207.1137688
+  },
+  "assigned": {
+   "balance_cu": 899.37,
+   "rate_cu_per_h": 1.32,
+   "active_assignments": 1,
+   "t": 1797137212.8489802
+  },
+  "after": {
+   "balance_cu": 899.22,
+   "rate_cu_per_h": 0.0,
+   "active_assignments": 0,
+   "t": 1797137894.9292955
+  }
+ },
+ "server": {
+  "name": "StatelessServer",
+  "version": "ESF"
+ },
+ "eligible_gpu_specs": [
+  "A100/SHAPE_HIGHMEM",
+  "A100/SHAPE_STANDARD",
+  "G4/SHAPE_STANDARD",
+  "L4/SHAPE_STANDARD",
+  "T4/SHAPE_HIGHMEM",
+  "T4/SHAPE_STANDARD",
+  "V5E1/SHAPE_STANDARD",
+  "V6E1/SHAPE_STANDARD"
+ ],
+ "create_attempts": [
+  {
+   "spec": "T4/SHAPE_STANDARD",
+   "t": 1797137208.0274096,
+   "tool": "create_runtime",
+   "http_status": 200,
+   "content_type": "application/json; charset=UTF-8",
+   "elapsed_s": 3.58,
+   "sse_events": null,
+   "sse_event_times": [],
+   "is_error": false,
+   "error": null
+  }
+ ],
+ "runtime": {
+  "name": "runtimes/r-c983760c-b2cd-400a-bec8-15bc15ed211b",
+  "spec": "T4/SHAPE_STANDARD",
+  "version": null,
+  "create_started": 1797137208.0274096,
+  "ready": 1797137211.604404,
+  "deleted": 1797137893.3978162,
+  "delete_call": {
+   "tool": "delete_runtime",
+   "http_status": 200,
+   "content_type": "application/json; charset=UTF-8",
+   "elapsed_s": 0.27,
+   "sse_events": null,
+   "sse_event_times": [],
+   "is_error": false,
+   "error": null
+  },
+  "lifetime_s": 685.370406627655
+ },
+ "gpu_check": {
+  "call": {
+   "tool": "execute_code",
+   "http_status": 200,
+   "content_type": "text/event-stream",
+   "elapsed_s": 8.92,
+   "sse_events": 3,
+   "sse_event_times": [
+    2.79,
+    8.915,
+    8.915
+   ],
+   "is_error": false,
+   "error": null
+  },
+  "executionError": null,
+  "stderr": null,
+  "result": {
+   "python": "3.13.18",
+   "numpy": "2.4.6",
+   "gpu_query": "Tesla T4, 580.82.07, 15360 MiB, 7.5",
+   "framework": "cupy",
+   "cupy": "14.0.1",
+   "cuda_runtime": 13000,
+   "cuda_driver": 13000,
+   "device": "Tesla T4",
+   "wall_ms_synchronized": 32.08770599985655,
+   "cpu_float64_reference_s": 2.931291194000096,
+   "op": "float32 matmul 4096x4096 @ 4096x4096",
+   "gpu_ms_cuda_events": [
+    30.895904541015625,
+    31.08131217956543,
+    32.93961715698242,
+    32.16854476928711,
+    32.069950103759766
+   ],
+   "gpu_ms_median": 32.069950103759766,
+   "tflops_median": 4.285599230037067,
+   "rel_frobenius_error": 1.1450259678944015e-06,
+   "max_abs_error": 0.0009611566408693761,
+   "max_abs_reference": 345.11778365337386,
+   "finite": true
+  }
+ },
+ "held_call": {
+  "executionId": "cc58ed4a-e2c9-4a9f-9bfc-947b4d8b594a",
+  "attempts": [
+   {
+    "attempt": 0,
+    "ended": 1797137522.5008843,
+    "tool": "execute_code",
+    "http_status": 200,
+    "content_type": "text/event-stream",
+    "elapsed_s": 300.03,
+    "sse_events": 9,
+    "sse_event_times": [
+     32.214,
+     62.22,
+     92.214,
+     122.216,
+     152.221,
+     182.218,
+     212.221,
+     242.227,
+     272.223
+    ],
+    "is_error": false,
+    "error": "ChunkedEncodingError: Response ended prematurely",
+    "executionCount": null,
+    "executionError": null,
+    "stdout_tail": ""
+   },
+   {
+    "attempt": 1,
+    "ended": 1797137524.860008,
+    "tool": "execute_code",
+    "http_status": 200,
+    "content_type": "text/event-stream",
+    "elapsed_s": 2.36,
+    "sse_events": 3,
+    "sse_event_times": [
+     0.702,
+     2.193,
+     2.359
+    ],
+    "is_error": false,
+    "error": null,
+    "executionCount": 1,
+    "executionError": "KeyboardInterrupt",
+    "stdout_tail": "held 30s\nheld 60s\nheld 90s\nheld 120s\nheld 150s\nheld 180s\nheld 210s\nheld 240s\nheld 270s\nheld 300s\n"
+   }
+  ],
+  "submitted": 1797137221.7656238,
+  "outcome": "error"
+ },
+ "background_job": {
+  "tag": "f0a98002676b",
+  "polls": [
+   {
+    "t": 1797137286.6860428,
+    "elapsed_s": 2.73,
+    "is_error": false,
+    "error": null,
+    "status": {
+     "state": "running",
+     "seconds": 60.13738489151001,
+     "iterations": 12600
+    }
+   },
+   {
+    "t": 1797137347.2097082,
+    "elapsed_s": 0.52,
+    "is_error": false,
+    "error": null,
+    "status": {
+     "state": "running",
+     "seconds": 120.38002347946167,
+     "iterations": 23600
+    }
+   },
+   {
+    "t": 1797137407.7040436,
+    "elapsed_s": 0.49,
+    "is_error": false,
+    "error": null,
+    "status": {
+     "state": "running",
+     "seconds": 180.51186633110046,
+     "iterations": 33400
+    }
+   },
+   {
+    "t": 1797137468.3268645,
+    "elapsed_s": 0.62,
+    "is_error": false,
+    "error": null,
+    "status": {
+     "state": "running",
+     "seconds": 240.6877737045288,
+     "iterations": 43350
+    }
+   },
+   {
+    "t": 1797137528.9550242,
+    "elapsed_s": 0.63,
+    "is_error": false,
+    "error": null,
+    "status": {
+     "state": "running",
+     "seconds": 300.81741309165955,
+     "iterations": 53200
+    }
+   },
+   {
+    "t": 1797137589.6421046,
+    "elapsed_s": 0.69,
+    "is_error": false,
+    "error": null,
+    "status": {
+     "state": "running",
+     "seconds": 360.8349025249481,
+     "iterations": 63000
+    }
+   },
+   {
+    "t": 1797137650.1495442,
+    "elapsed_s": 0.51,
+    "is_error": false,
+    "error": null,
+    "status": {
+     "state": "running",
+     "seconds": 421.10942363739014,
+     "iterations": 72850
+    }
+   },
+   {
+    "t": 1797137710.6470451,
+    "elapsed_s": 0.5,
+    "is_error": false,
+    "error": null,
+    "status": {
+     "state": "running",
+     "seconds": 481.1885435581207,
+     "iterations": 82750
+    }
+   },
+   {
+    "t": 1797137771.175357,
+    "elapsed_s": 0.53,
+    "is_error": false,
+    "error": null,
+    "status": {
+     "state": "running",
+     "seconds": 541.2378494739532,
+     "iterations": 92700
+    }
+   },
+   {
+    "t": 1797137831.8973644,
+    "elapsed_s": 0.72,
+    "is_error": false,
+    "error": null,
+    "status": {
+     "state": "running",
+     "seconds": 601.2789523601532,
+     "iterations": 102550
+    }
+   },
+   {
+    "t": 1797137892.5134525,
+    "elapsed_s": 0.62,
+    "is_error": false,
+    "error": null,
+    "status": {
+     "state": "done",
+     "seconds": 660.0135300159454,
+     "iterations": 112150,
+     "growth_factor_last_step": 46.2327766418457,
+     "final_check_rel_error": 2.6023708352388296e-07
+    }
+   }
+  ],
+  "launch": {
+   "tool": "execute_code",
+   "http_status": 200,
+   "content_type": "text/event-stream",
+   "elapsed_s": 2.19,
+   "sse_events": 2,
+   "sse_event_times": [
+    2.193,
+    2.193
+   ],
+   "is_error": false,
+   "error": null,
+   "stdout": "LAUNCHED pid 11389\n"
+  },
+  "launched": 1797137223.9591293,
+  "result": {
+   "state": "done",
+   "seconds": 660.0135300159454,
+   "iterations": 112150,
+   "growth_factor_last_step": 46.2327766418457,
+   "final_check_rel_error": 2.6023708352388296e-07
+  },
+  "completed": true
+ },
+ "launch_markers": "/content/launches_bg_f0a98002676b.log starts=1 ends=1\nstart 1797137225.284 pid=11389\nend 1797137885.361 iterations=112150\n/content/launches_held_cc58ed4a-e2c9-4a9f-9bfc-947b4d8b594a.log starts=1 ends=0\nstart 1797137224.591 pid=11362\n",
+ "runtimes_left_after_delete": [],
+ "estimated_cu": 0.2513024824301402,
+ "finished_utc": "2026-12-13T04:58:14Z"
+}
