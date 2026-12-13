@@ -10,9 +10,9 @@ Explore dependencies, call sites, possible dispatch, runtime observations and pr
 |---|---|---|---|---|
 | [`tropoi`](packages/tropoi.md) | 1 | 0 | 0 | `README.md` |
 | [`tropoi.cli`](packages/tropoi.cli.md) | 7 | 0 | 32 | `README.md` |
-| [`tropoi.numerics`](packages/tropoi.numerics.md) | 1 | 0 | 0 | `_native.cpython-313-x86_64-linux-gnu.so` |
+| [`tropoi.numerics`](packages/tropoi.numerics.md) | 1 | 0 | 0 | – |
 | [`tropoi.numerics.native`](packages/tropoi.numerics.native.md) | 3 | 3 | 9 | – |
-| [`tropoi.physics`](packages/tropoi.physics.md) | 21 | 35 | 48 | `README.md`, `_column_diffusion_native.cpython-313-x86_64-linux-gnu.so`, `_radiation_native.cpython-313-x86_64-linux-gnu.so` |
+| [`tropoi.physics`](packages/tropoi.physics.md) | 21 | 35 | 48 | `README.md` |
 | [`tropoi.physics.native`](packages/tropoi.physics.native.md) | 2 | 0 | 0 | – |
 | [`tropoi.physics.radiation`](packages/tropoi.physics.radiation.md) | 8 | 17 | 26 | `README.md` |
 | [`tropoi.representation`](packages/tropoi.representation.md) | 2 | 0 | 1 | `README.md` |
@@ -28,7 +28,7 @@ Explore dependencies, call sites, possible dispatch, runtime observations and pr
 | [`tropoi.run.pe`](packages/tropoi.run.pe.md) | 5 | 1 | 2 | `GUIDE.md`, `README.md` |
 | [`tropoi.run.radiative`](packages/tropoi.run.radiative.md) | 5 | 2 | 17 | `README.md` |
 | [`tropoi.run.swe`](packages/tropoi.run.swe.md) | 5 | 1 | 2 | `README.md` |
-| [`tropoi.spatial`](packages/tropoi.spatial.md) | 12 | 18 | 26 | `CONVENTIONS.md`, `README.md`, `_sigma_native.cpython-313-x86_64-linux-gnu.so` |
+| [`tropoi.spatial`](packages/tropoi.spatial.md) | 12 | 18 | 26 | `CONVENTIONS.md`, `README.md` |
 | [`tropoi.spatial.grids`](packages/tropoi.spatial.grids.md) | 9 | 6 | 9 | `README.md` |
 | [`tropoi.spatial.initialization`](packages/tropoi.spatial.initialization.md) | 4 | 0 | 4 | `README.md` |
 | [`tropoi.spatial.native`](packages/tropoi.spatial.native.md) | 2 | 0 | 0 | – |
@@ -37,7 +37,7 @@ Explore dependencies, call sites, possible dispatch, runtime observations and pr
 | [`tropoi.spatial.terrain`](packages/tropoi.spatial.terrain.md) | 8 | 10 | 10 | `IMPORT.md`, `README.md` |
 | [`tropoi.spatial.transforms`](packages/tropoi.spatial.transforms.md) | 6 | 5 | 6 | `README.md` |
 | [`tropoi.spatial.transforms.cuda`](packages/tropoi.spatial.transforms.cuda.md) | 2 | 0 | 2 | `README.md`, `legendre.cu`, `legendre_stages.cu`, `sh_matrix.cu` |
-| [`tropoi.temporal`](packages/tropoi.temporal.md) | 11 | 18 | 33 | `README.md`, `SAVED_RUNS.md`, `SEMI_IMPLICIT.md`, `_substrate_native.cpython-313-x86_64-linux-gnu.so` |
+| [`tropoi.temporal`](packages/tropoi.temporal.md) | 11 | 18 | 33 | `README.md`, `SAVED_RUNS.md`, `SEMI_IMPLICIT.md` |
 | [`tropoi.temporal.native`](packages/tropoi.temporal.native.md) | 2 | 0 | 0 | – |
 | [`tropoi.temporal.tendencies`](packages/tropoi.temporal.tendencies.md) | 7 | 8 | 9 | `PRIMITIVE_EQUATIONS.md`, `README.md`, `RETAINED_TRUNCATION.md`, `SHALLOW_WATER.md` |
 
