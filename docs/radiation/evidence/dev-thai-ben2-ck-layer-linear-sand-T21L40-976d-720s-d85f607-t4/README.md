@@ -1,12 +1,22 @@
 # THAI Ben 2 over the THAI sand: 976 days at 720 s (T4, commit d85f607). Running
 
-**Status: launched 13 December 2026 at about 17:10 UTC as a detached Colab job.
-At 17:12 UTC it had reached day 5. Day 5 alone took about 0.108 s/step
-(from the runner's cumulative 0.123 at day 4 and 0.120 at day 5), and the
-first snapshots were written.
-No results are recorded here yet.** This file holds what is needed to
-reconnect, follow the run and bring its results back. Replace it with the
-results once they are in.
+**Status: lost. Colab reclaimed the runtime before the run could end, and
+no results survive.**
+- 17:10 UTC: launched as a detached Colab job.
+- 17:12 UTC: the last confirmed contact. The run had reached day 5; day 5
+  alone took about 0.108 s/step (from the runner's cumulative 0.123 at day
+  4 and 0.120 at day 5), and the first snapshots had been written.
+- 18:25 UTC: `get_runtime` answered "Requested entity was not found",
+  `list_runtimes` was empty, and `colab usage` showed 0 active assignments
+  and a usage rate of 0.00/h.
+
+When between those two times the runtime went is not known, nor why. Nobody
+released it from this session. The likely cause, unverified, is Colab
+reclaiming a runtime that has no browser attached. The run's state lived only
+on the runtime, so nothing can be fetched or resumed.
+
+The rest of this file is kept as written at launch, as the record of what
+was attempted.
 
 ## What runs
 
