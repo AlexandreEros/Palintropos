@@ -7,13 +7,17 @@ import numpy as np
 from tropoi.representation.archive.local_resource import resource
 
 
+# These rates and residuals belong to the interval ending at each sample.
+_INTERVAL_FIELDS = ("energy_rate", "energy_residual", "substrate_energy_rate",
+                    "substrate_energy_residual", "system_energy_residual")
+
 _UNITS = {
     **dict.fromkeys(("mean_T", "t_min", "t_max", "mean_surface_temperature", "T"), "K"),
     **dict.fromkeys(("max_abs_u", "max_wind_bottom", "u", "v"), "m s^-1"),
     **dict.fromkeys(("mean_ps", "energy_mean_surface_pressure"), "Pa"),
     **dict.fromkeys(("toa_net_down", "olr", "absorbed_stellar", "bottom_net_down", "sensible",
-                     "interior", "column_energy_tendency", "surface_net", "energy_rate",
-                     "energy_residual"), "W m^-2"),
+                     "interior", "column_energy_tendency", "surface_net", "substrate_energy_tendency",
+                     *_INTERVAL_FIELDS), "W m^-2"),
     **dict.fromkeys(("energy_total", "energy_surface_potential", "energy_kinetic",
                      "energy_enthalpy"), "J m^-2"),
     **dict.fromkeys(("ke", "usus", "usvs", "u_sq"), "m^2 s^-2"),
@@ -53,7 +57,7 @@ def diagnostics(root, vertical, cfg):
                 continue
             # Energy changes require a preceding sample and start on day one.
             offset = len(days) - len(values)
-            if offset and not (offset == 1 and key in ("energy_rate", "energy_residual")):
+            if offset and not (offset == 1 and key in _INTERVAL_FIELDS):
                 raise ValueError(f"Ambiguous diagnostic time axis for {key}")
             products[key] = dict(kind="series", path="series.json", member=key,
                                  time_axis="daily", start_index=offset, units=_UNITS.get(key))

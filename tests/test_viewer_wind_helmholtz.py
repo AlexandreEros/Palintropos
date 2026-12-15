@@ -67,7 +67,7 @@ def test_psi_on_a_native_level_is_the_inverse_laplacian_of_its_vorticity(hs):
     context = provider._context
     zeta = provider._read("state", 7)[12]
     psi = synthesize_latlon(invert_laplacian(zeta, laplacian_eigenvalues(zeta.shape[0] - 1, context.radius_m)),
-                            provider.lat, np.append(provider.lon, 360.0) % 360.0)
+                            provider.lat, np.linspace(-180, 180, provider.lon.size + 1) % 360.0)
     np.testing.assert_array_equal(array(d["companions"]["psi"]["values"]), psi)
     assert d["wind"]["psi"]["available"] and "l = 0" in d["wind"]["psi"]["convention"]
     assert "area-weighted" in d["wind"]["kinetic_energy"]["rule"]
@@ -88,6 +88,8 @@ def test_no_psi_on_a_pressure_surface_and_the_reason(hs):
     d = evaluate(session, quantity="temperature", **LONLAT,
                  vertical=dict(role="fixed", representation="pressure", value=50000.0), time=dict(role="fixed", index=7))
     assert "psi" not in d["companions"] and d["wind"]["psi"]["available"] is False
+    assert not d["wind"]["divergent"]["available"]
+    assert "wind_divergent_u" not in d["companions"]
     assert "interpolation weight varies" in d["wind"]["psi"]["reason"]
     assert {"wind_u", "wind_v"} <= set(d["companions"])          # streamlines and arrows stay available
 
@@ -133,6 +135,8 @@ def test_solid_body_rotation_psi_is_minus_u_a_sin_latitude(tmp_path):
     ke = d["wind"]["kinetic_energy"]
     assert ke["non_divergent"] is True and ke["divergent_share"] == 0.0
     assert ke["rotational_max_speed"] == pytest.approx(speed, rel=1e-9)
+    for component in ("u", "v"):
+        assert np.nanmax(np.abs(array(d["companions"][f"wind_divergent_{component}"]["values"]))) == 0
 
 
 def test_purely_divergent_flow_has_no_rotational_part(tmp_path):
@@ -148,6 +152,10 @@ def test_purely_divergent_flow_has_no_rotational_part(tmp_path):
     assert np.abs(array(d["companions"]["psi"]["values"])).max() == 0.0
     ke = d["wind"]["kinetic_energy"]
     assert ke["divergent_share"] == 1.0 and ke["rotational_max_speed"] == 0.0 and ke["non_divergent"] is False
+    assert d["wind"]["divergent"]["available"]
+    for component in ("u", "v"):
+        np.testing.assert_array_equal(array(d["companions"][f"wind_divergent_{component}"]["values"]),
+                                      array(d["companions"][f"wind_{component}"]["values"]))
     assert np.nanmax(np.hypot(array(d["companions"]["wind_u"]["values"]), array(d["companions"]["wind_v"]["values"]))) > 0
 
 

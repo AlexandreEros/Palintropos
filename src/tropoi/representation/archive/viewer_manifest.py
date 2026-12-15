@@ -233,10 +233,23 @@ def viewer_manifest(directory):
                 days = sorted(storage.surfaces)
                 output["resources"]["slab"] = dict(dtype=storage.dtypes["surface"], paths=[storage.surfaces[d] for d in days],
                                                    frame_shape=[storage.run_config["nlat"] * storage.run_config["nlon"]])
-                output["time_axes"]["slab"] = dict(values=[d*86400 for d in days], units="s",
+                output["time_axes"]["slab"] = dict(values=[storage.seconds[d] for d in days], units="s",
                                                    source="surface filenames")
                 output["fields"]["surface_temperature"] = dict(resource="slab", units="K",
-                    dimensions=["latitude", "longitude"], time_axis="slab", description="slab surface temperature")
+                    dimensions=["latitude", "longitude"], time_axis="slab", description="Surface temperature")
+            if storage.ground:
+                days = sorted(storage.ground)
+                faces = storage.depth_interfaces
+                output["axes"]["substrate"] = dict(domain="substrate", interfaces=list(faces),
+                    centres=[(top + bottom) / 2 for top, bottom in zip(faces, faces[1:])], units="m")
+                output["resources"]["ground"] = dict(dtype=storage.dtypes["substrate"],
+                    paths=[storage.ground[d] for d in days],
+                    frame_shape=[len(faces) - 1, storage.run_config["nlat"] * storage.run_config["nlon"]])
+                output["time_axes"]["ground"] = dict(values=[storage.seconds[d] for d in days],
+                                                     units="s", source="substrate filenames")
+                output["fields"]["ground_temperature"] = dict(resource="ground", units="K",
+                    dimensions=["depth", "latitude", "longitude"], time_axis="ground",
+                    description="Ground temperature at the centres of the archived substrate layers")
         elif hasattr(storage, "state_path"):
             index["paths"] = [storage.state_path(i).relative_to(root).as_posix() for i in range(len(storage.times))]
         else:
@@ -278,6 +291,8 @@ def viewer_manifest(directory):
             and not output["physics"].get("gravity")):
         output["unavailable"]["vertical_surfaces"] = (
             "The run records no gravity. Selections that require geopotential height are unavailable.")
+    if "ground_temperature" in output["fields"]:
+        output["operations"]["depth"] = ["ground_temperature"]
     structure = output["operations"].get("structure")
     if structure and output["geometry"].get("grid") != "latlon":
         # Zonal reductions use Gauss–Legendre latitudes and equally spaced longitudes.

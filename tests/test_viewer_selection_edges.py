@@ -101,8 +101,12 @@ def test_dry_shallow_water_cells_are_masked_like_the_globe(lake, key):
             vertical=dict(role="none"), time=dict(role="fixed", index=0))
     values = np.array(d["values"], dtype=float)
     mask = provider.slice(0, key)["mask"] != 0
-    if mask.shape[1] == values.shape[1] - 1:             # the Explorer repeats the closing meridian
-        mask = np.concatenate([mask, mask[:, :1]], axis=1)
+    # Align the globe's east-positive nodes with the Explorer's signed,
+    # closed longitude axis before comparing the physical cells.
+    lon = np.asarray(d["x"]["values"]) % 360
+    columns = np.searchsorted(provider.lon, lon)
+    np.testing.assert_array_equal(provider.lon[columns], lon)
+    mask = mask[:, columns]
     if d["y"]["values"][0] != provider.lat[0]:
         mask = mask[::-1]
     assert mask.any() and not mask.all()

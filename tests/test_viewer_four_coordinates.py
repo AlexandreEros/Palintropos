@@ -58,7 +58,7 @@ def test_longitude_latitude_is_an_ordinary_assignment(hs):
     d = evaluate(session, **sel)
     assert d["axes"] == dict(x="longitude", y="latitude")
     assert d["description"] == "Longitude × latitude · vertical fixed · time fixed"
-    lat, lon = provider.lat, np.append(provider.lon, 360.0)
+    lat, lon = provider.lat, np.linspace(-180, 180, provider.lon.size + 1)
     expected = reconstruct_levels(provider._read("state", 7), provider._context, lat, lon % 360.0, [12],
                                   vorticity_divergence=False)["temperature"][0]
     np.testing.assert_array_equal(array(d["values"]), expected)
