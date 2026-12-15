@@ -218,26 +218,26 @@ Module-level import edges involved: 2.
 ## Call graph
 
 * Nodes (functions, methods, classes): 2498
-* Edges by kind: `call` 1848, `constructor` 80, `instantiate` 637, `override` 6, `self` 462, `super` 4
-* Call sites by resolution outcome: builtin 5103, external 3243, internal 4009, unresolved 5384
+* Edges by kind: `call` 1848, `constructor` 80, `instantiate` 637, `override` 6, `self` 463, `super` 4
+* Call sites by resolution outcome: builtin 5103, external 3244, internal 4010, unresolved 5384
 
 | Scoped graph | Roots | Depth | Nodes | Edges | Truncated nodes | Reachable (unbounded) |
 |---|---|---|---|---|---|---|
 | `calls/airless-mercury.mmd` | `tropoi.run.airless.config.mercury_vpw99`, `tropoi.run.airless.config.mercury_hayne_analogue`, `tropoi.run.airless.experiment.load_tier2` | 4 | 12 | 11 | 0 | 12 |
 | `calls/cli-capsule-command.mmd` | `tropoi.cli.capsule._command` | 4 | 14 | 21 | 0 | 14 |
 | `calls/cli-gen.mmd` | `tropoi.cli.main._cmd_gen` | 4 | 28 | 29 | 7 | 56 |
-| `calls/cli-inspect.mmd` | `tropoi.cli.main._cmd_inspect` | 4 | 67 | 91 | 8 | 101 |
+| `calls/cli-inspect.mmd` | `tropoi.cli.main._cmd_inspect` | 4 | 67 | 91 | 8 | 102 |
 | `calls/cli-list-experiments.mmd` | `tropoi.cli.main._cmd_list_experiments` | 4 | 20 | 34 | 3 | 23 |
 | `calls/cli-list-models.mmd` | `tropoi.cli.main._cmd_list_models` | 4 | 2 | 1 | 0 | 2 |
 | `calls/cli-list-scenarios.mmd` | `tropoi.cli.main._cmd_list_scenarios` | 4 | 1 | 0 | 0 | 1 |
-| `calls/cli-plot.mmd` | `tropoi.cli.main._cmd_plot` | 4 | 50 | 59 | 3 | 83 |
+| `calls/cli-plot.mmd` | `tropoi.cli.main._cmd_plot` | 4 | 50 | 59 | 3 | 84 |
 | `calls/cli-recompile.mmd` | `tropoi.cli.main._cmd_recompile` | 4 | 6 | 5 | 0 | 6 |
 | `calls/cli-run-airless.mmd` | `tropoi.cli.main._cmd_run_airless` | 4 | 21 | 24 | 4 | 42 |
 | `calls/cli-run-bve.mmd` | `tropoi.cli.main._cmd_run_bve` | 4 | 45 | 60 | 13 | 221 |
 | `calls/cli-run-pe.mmd` | `tropoi.cli.main._cmd_run_pe` | 4 | 57 | 66 | 19 | 183 |
 | `calls/cli-run-swe.mmd` | `tropoi.cli.main._cmd_run_swe` | 4 | 83 | 120 | 15 | 223 |
 | `calls/cli-terrain-run-prepare.mmd` | `tropoi.cli.terrain.run_prepare` | 4 | 46 | 63 | 4 | 101 |
-| `calls/cli-view.mmd` | `tropoi.cli.main._cmd_view` | 4 | 10 | 9 | 3 | 91 |
+| `calls/cli-view.mmd` | `tropoi.cli.main._cmd_view` | 4 | 10 | 9 | 3 | 92 |
 | `calls/custom-initial-states.mmd` | `tropoi.run.custom.execute.run_initial_state`, `tropoi.run.custom.presets.initial_state_from_preset`, `tropoi.run.custom.prepare.prepare_bve_state`, `tropoi.run.custom.prepare.prepare_swe_state` | 4 | 154 | 246 | 13 | 278 |
 | `calls/experiment-from-python.mmd` | `tropoi.run.experiment.configure` | 4 | 20 | 34 | 1 | 22 |
 | `calls/sky-hypothetical.mmd` | `tropoi.representation.visual.sky.write_sky_page`, `tropoi.representation.visual.sky.standalone_page` | 4 | 15 | 17 | 1 | 16 |

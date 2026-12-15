@@ -289,8 +289,8 @@
   "limits": {
     "call_sites": {
       "builtin": 5103,
-      "external": 3243,
-      "internal": 4009,
+      "external": 3244,
+      "internal": 4010,
       "unresolved": 5384
     },
     "dynamic_import_sites": {

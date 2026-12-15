@@ -3232,13 +3232,18 @@
     },
     {
       "kind": "call",
-      "source": "tropoi.representation.archive.radiative.RadiativeStorage.__init__",
-      "target": "tropoi.temporal.schedule.report_time"
+      "source": "tropoi.representation.archive.radiative.RadiativeStorage._index",
+      "target": "tropoi.representation.archive.local_resource.resource"
+    },
+    {
+      "kind": "self",
+      "source": "tropoi.representation.archive.radiative.RadiativeStorage._index",
+      "target": "tropoi.representation.archive.radiative.RadiativeStorage._read"
     },
     {
       "kind": "call",
       "source": "tropoi.representation.archive.radiative.RadiativeStorage._index",
-      "target": "tropoi.representation.archive.local_resource.resource"
+      "target": "tropoi.temporal.schedule.report_time"
     },
     {
       "kind": "call",
