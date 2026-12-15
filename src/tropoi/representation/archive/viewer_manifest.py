@@ -233,7 +233,7 @@ def viewer_manifest(directory):
                 days = sorted(storage.surfaces)
                 output["resources"]["slab"] = dict(dtype=storage.dtypes["surface"], paths=[storage.surfaces[d] for d in days],
                                                    frame_shape=[storage.run_config["nlat"] * storage.run_config["nlon"]])
-                output["time_axes"]["slab"] = dict(values=[d*86400 for d in days], units="s",
+                output["time_axes"]["slab"] = dict(values=[storage.seconds[d] for d in days], units="s",
                                                    source="surface filenames")
                 output["fields"]["surface_temperature"] = dict(resource="slab", units="K",
                     dimensions=["latitude", "longitude"], time_axis="slab", description="slab surface temperature")

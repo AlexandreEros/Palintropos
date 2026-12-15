@@ -1,4 +1,4 @@
-"""Read daily PE and slab snapshots in radiative experiment format 1."""
+"""Read day- and step-indexed PE and surface snapshots in radiative experiment format 1."""
 from dataclasses import replace
 from pathlib import Path
 import re
@@ -51,17 +51,18 @@ class RadiativeStorage:
                                   sigma_interfaces=sigma.interfaces),
                                   provenance={"source": FORMAT})
         self.schema = replace(schema, geometry=geometry, environment=dict(c),
-                              coefficient_file="states/state-d*.npy", time_file=None)
+                              coefficient_file="states/state-[ds]*.npy", time_file=None)
         self.field_specs = self.schema.fields
         self.level_values = self.schema.level_values
         self.dtypes = {}
+        self.seconds = {}
         self.states = self._index("state", self.schema.frame_shape, "c")
         self.surfaces = self._index("surface", (c["nlat"] * c["nlon"],), "f")
         if self.surfaces.keys() - self.states.keys():
             raise ValueError("Slab snapshot without a matching atmospheric day")
         self.days = tuple(sorted(self.states))
         # day d is the state after the first step reaching d * 86400 s
-        self.times = np.array([report_time(d, float(c["dt"]), _DAY) for d in self.days],
+        self.times = np.array([self.seconds[d] for d in self.days],
                               dtype=float)
         self.times.flags.writeable = False
         self.metadata = dict(run_id=c["experiment_id"], format=FORMAT, solver="pe",
@@ -71,19 +72,28 @@ class RadiativeStorage:
                              physics_datasets=document.get("physics_datasets"),
                              schema=self.schema.to_manifest_dict(), snapshot_count=len(self.days),
                              provenance={"time_axis": {"source": "state filenames",
-                                                       "rule": "step_at(day * 86400 s) * dt "
+                                                       "rule": "step * dt or step_at(day * 86400 s) * dt "
                                                                "(tropoi.temporal.schedule)"}})
 
     def _index(self, prefix, shape, dtype_kind):
         result = {}
         folder = resource(self.run_dir, "states")
-        for entry in sorted(folder.glob(f"{prefix}-d*.npy")):
-            match = re.fullmatch(fr"{prefix}-d([0-9]+)\.npy", entry.name)
+        for entry in sorted(folder.glob(f"{prefix}-[ds]*.npy")):
+            match = re.fullmatch(fr"{prefix}-([ds])([0-9]+)\.npy", entry.name)
             if not match:
                 raise ValueError(f"Invalid saved day in {entry.name}")
-            day = int(match[1])
+            value = int(match[2])
+            dt = float(self.run_config["dt"])
+            seconds = value * dt if match[1] == "s" else report_time(value, dt, _DAY)
+            day = seconds / _DAY
+            self.seconds[day] = seconds
             name = f"states/{entry.name}"
             array = np.load(resource(self.run_dir, name), mmap_mode="r", allow_pickle=False)
+            if day in result and "-d" in result[day] and match[1] == "s":
+                # The final step can also be a daily output. Check before merging.
+                other = self._read(result[day])
+                if other.dtype == array.dtype and np.array_equal(other, array, equal_nan=True):
+                    continue
             if day in result or array.shape != shape or array.dtype.kind != dtype_kind:
                 raise ValueError(f"Invalid or duplicate snapshot {name}: {array.shape}, {array.dtype}")
             dtype = self.dtypes.setdefault(prefix, str(array.dtype))

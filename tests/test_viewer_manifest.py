@@ -156,3 +156,33 @@ def test_orphan_slab_is_reported(tmp_path):
     np.save(states / "surface-d00001.npy", np.zeros(2048))
     with pytest.raises(ValueError, match="matching atmospheric day"):
         viewer_manifest(tmp_path)
+
+
+def test_step_snapshots_and_conductive_budget(tmp_path):
+    config = dict(schema="palintropos.radiative.config/1", experiment_id="sand",
+                  vertical=dict(kind="uniform", nlev=2), nlat=4, nlon=8, l_max=2,
+                  radius=6e6, gravity=9., cp=800., gas_constant=190., dt=720.,
+                  surface=dict(kind="conductive"), days=2, state_every_steps=120)
+    (tmp_path / "config.json").write_text(json.dumps(dict(config=config)))
+    folder = tmp_path / "states"
+    folder.mkdir()
+    for label in ("s0000122", "s0000240", "d00002"):
+        np.save(folder / f"state-{label}.npy", np.zeros((7, 3, 3), complex))
+        np.save(folder / f"surface-{label}.npy", np.ones(32))
+    keys = ("substrate_energy_rate", "substrate_energy_residual", "system_energy_residual")
+    series = dict(day=[0, 1, 2], **dict.fromkeys(keys, [1., 2.]))
+    path = tmp_path / "series.json"
+    path.write_text(json.dumps(series))
+    m = viewer_manifest(tmp_path)
+    for axis in ("snapshots", "slab"):
+        assert m["time_axes"][axis]["values"] == [122 * 720, 2 * 86400]
+    for key in keys:
+        assert m["diagnostics"][key]["start_index"] == 1
+        assert m["diagnostics"][key]["units"] == "W m^-2"
+    path.write_text(json.dumps(dict(series, unknown=[1., 2.])))
+    with pytest.raises(ValueError, match="Ambiguous diagnostic"):
+        viewer_manifest(tmp_path)
+    path.write_text(json.dumps(series))
+    np.save(folder / "surface-d00002.npy", np.zeros(32))
+    with pytest.raises(ValueError, match="duplicate snapshot"):
+        viewer_manifest(tmp_path)
