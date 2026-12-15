@@ -7726,6 +7726,11 @@
       "target": "tropoi.representation.visual.viewer_atmosphere.helmholtz"
     },
     {
+      "kind": "call",
+      "source": "tropoi.representation.visual.viewer_atmosphere._wind_finish",
+      "target": "tropoi.spatial.transforms.host_synthesis.synthesize_wind_latlon"
+    },
+    {
       "kind": "instantiate",
       "source": "tropoi.representation.visual.viewer_atmosphere.density",
       "target": "tropoi.representation.visual.selection.SelectionError"
