@@ -1,4 +1,4 @@
-import {loadFrame} from "./data.js";
+import {loadFrame, loadSelection, projectResult} from "./data.js";
 import {SurfaceView} from "./render.js";
 import {Explorer, dayText, onGlobe} from "./explorer.js";
 
@@ -6,8 +6,8 @@ import {Explorer, dayText, onGlobe} from "./explorer.js";
 // what each of their coordinates accepts, native levels and time axes. The
 // Explorer is the analytical workspace and owns the selection; it draws every
 // role assignment, longitude × latitude included, on the one flat plotting
-// surface. The globe (selection A) draws the Explorer's quantity at its saved
-// time on its fixed surface. A comparison globe (selection B) is independent
+// surface. The primary globe projects that same evaluated geographic field,
+// including reductions, and is disabled for other selections. A comparison globe (selection B) is independent
 // by design.
 
 const byId = id => document.getElementById(id);
@@ -50,6 +50,10 @@ function quantityLabel(q) {
 
 function runName() {
   return manifest.source.run_id || manifest.source.directory;
+}
+
+function benchmarkName() {
+  return {held_suarez: "Held–Suarez"}[manifest.physics?.scenario] || "";
 }
 
 const axisValues = axis => manifest.time_axes[axis]?.values || [];
@@ -98,7 +102,8 @@ function scaleTogether() {
   let range;
   if (a && b && a.frame && b.frame && a.key === b.key && byId("link-color").checked) {
     const ranges = [a.extent, b.extent];
-    if (ranges.every(Boolean)) range = [Math.min(...ranges.map(r => r[0])), Math.max(...ranges.map(r => r[1]))];
+    if (ranges.every(Boolean)) range = a.linked ? a.view.range :
+      [Math.min(...ranges.map(r => r[0])), Math.max(...ranges.map(r => r[1]))];
   }
   for (const panel of panels) if (panel.frame) panel.draw(range);
 }
@@ -107,20 +112,24 @@ function scaleTogether() {
 const mapKeys = () => Object.keys(quantities).filter(k => onGlobe(quantities[k]));
 
 class Panel {
-  /** ``linked``: the globe of the Explorer's selection (its quantity, time and surface are the
-   * Explorer's; its own selectors are hidden). Otherwise an independent comparison globe. */
+  /** ``linked``: a projection of the evaluated Explorer field. Its time controls live in
+   * the Time coordinate card. Otherwise an explicit independent comparison globe. */
   constructor(letter, initial, linked = false) {
     this.node = byId("panel").content.firstElementChild.cloneNode(true);
     byId("views").append(this.node);
     this.linked = linked;
-    this.node.querySelector("h2").textContent = linked ? "Globe · selection A (the Explorer's)" :
-      "Comparison globe · selection " + letter + " (independent)";
+    this.node.querySelector("h2").textContent = linked ? "Planetary view · A" : "Comparison globe · " + letter;
     this.controls = Object.fromEntries([...this.node.querySelectorAll("[data-id]")]
       .map(element => [element.dataset.id, element]));
     const c = this.controls;
     if (linked) {
       c.field.closest("label").hidden = true;
       c.vertical.hidden = true;
+      explorer.rows.time.row.querySelector(".coord-editor").append(c.timeline);
+      explorer.rows.time.transport = c.timeline;
+      c.timeline.hidden = explorer.roles().time !== "fixed";
+      c["range-mode"].closest("label").hidden = true;
+      c["range-wrap"].hidden = true;
       c.link.hidden = false;
     }
     this.view = new SurfaceView(c.surface);
@@ -133,7 +142,7 @@ class Panel {
       ["temperature", "free_surface_height", "zeta"].find(key => keys.includes(key)) || keys[0];
     const atmosphere = Object.values(quantities).some(q => q.vertical?.domain === "atmosphere");
     c.exaggeration.value = initial?.controls.exaggeration.value ||
-      String(manifest.fields.free_surface_height ? 75 : atmosphere ? 8 : 1);
+      String(manifest.fields.free_surface_height ? 150 : atmosphere ? 100 : 50);
     c.opacity.value = initial?.controls.opacity.value || (manifest.fields.free_surface_height ? "0.45" : "0.9");
     this.updateField(initial);
     const requested = new URLSearchParams(location.search).get("time");
@@ -149,6 +158,13 @@ class Panel {
     c.value.onchange = c.level.onchange = () => this.changeLevel(this.shownSeconds);
     c.play.onclick = () => this.playing ? this.stop() : this.play();
     c["range-mode"].onchange = () => {
+      if (this.linked) {
+        explorer.c["range-mode"].value = c["range-mode"].value;
+        explorer.c["range-mode"].onchange();
+        c["range-min"].value = explorer.c["range-min"].value;
+        c["range-max"].value = explorer.c["range-max"].value;
+        return;
+      }
       const fixed = c["range-mode"].value === "fixed";
       c["range-wrap"].hidden = !fixed;
       if (fixed && this.view.range) {
@@ -157,9 +173,19 @@ class Panel {
       }
       scaleTogether();
     };
-    c["range-min"].onchange = c["range-max"].onchange = () => scaleTogether();
+    c["range-min"].onchange = c["range-max"].onchange = () => {
+      if (this.linked) {
+        explorer.c["range-min"].value = c["range-min"].value;
+        explorer.c["range-max"].value = c["range-max"].value;
+        explorer.storeRange();
+      } else scaleTogether();
+    };
     for (const id of ["opacity", "exaggeration", "light", "winds"]) {
-      c[id].oninput = () => { if (c.exaggeration.validity.valid) scaleTogether(); };
+      c[id].oninput = () => { c["exaggeration-label"].textContent = c.exaggeration.value + "×";
+        if (this.linked && id === "winds" && c.winds.checked && !this.frame?.u) {
+          explorer.c["wind-lines"].value = "streamlines"; explorer.windChanged(); return;
+        }
+        if (c.exaggeration.validity.valid) scaleTogether(); };
     }
     c.png.onclick = async () => {
       const selection = this.key + "-t" + this.seconds + "-" + this.surfaceLabel();
@@ -179,6 +205,7 @@ class Panel {
   }
   /** The time axis of the selection: a native level's own, else the quantity's. */
   get axis() {
+    if (this.linked) return explorer.timeAxis();
     return (this.discrete && this.level?.time_axis) || this.quantity.time_axis;
   }
   get seconds() { return axisValues(this.axis)[Number(this.controls.time.value)]; }
@@ -279,11 +306,13 @@ class Panel {
   /** Draw the Explorer's selection (``Explorer.globeSelection``) when it changed. */
   applyLinked(link) {
     const c = this.controls;
+    if (explorer.roles().time !== "fixed") this.stop();
     if (link.error) {
       this.request?.abort();
-      this.linkKey = null; this.frame = this.extent = null;
+      this.linkKey = null; this.resultPending = null; this.resultKey = null; this.frame = this.extent = null;
       c.surface.hidden = true; c.png.disabled = true;
       c.link.textContent = "Linked to the Explorer.";
+      this.node.dataset.state = "disabled";
       this.status(link.error);
       return this.loading = Promise.resolve();
     }
@@ -293,7 +322,71 @@ class Panel {
       link.notes.join(" ");
     if (key === this.linkKey) return this.loading;
     this.linkKey = key;
+    this.request?.abort(); this.frame = this.extent = null; this.resultKey = null; this.resultPending = null;
+    c.surface.hidden = true; c.png.disabled = true;
+    this.node.dataset.state = "loading";
     return this.loading = this.show(link.selection);
+  }
+
+  /** Use exactly the evaluated field, including reductions. Geometry is obtained through
+   * existing selections, never from an unrelated instantaneous frame. */
+  async applyResult(data, key) {
+    if (!this.linked || explorer.globeSelection().error || key !== explorer.loaded) return;
+    if (this.resultKey === key && this.frame) { this.draw(); return; }
+    if (this.resultPending === key) return this.loading;
+    this.resultPending = key;
+    this.request?.abort();
+    const request = new AbortController(); this.request = request;
+    const selection = JSON.parse(key);
+    this.loading = (async () => {
+      try {
+        const frame = projectResult(data, manifest.source.format === "airless-columns");
+        let geometryNote = "Reference sphere";
+        const heightKey = ["geopotential_height", "free_surface_height"].find(k => quantities[k]);
+        if (heightKey && quantities[heightKey].coordinates.vertical.roles.includes(selection.vertical.role)) {
+          try {
+            const geometry = await loadSelection({...selection, quantity:heightKey, options:{snap:true}}, request.signal);
+            const height = projectResult(geometry);
+            if (height.values.length !== frame.values.length || !height.lat.every((v,i)=>v===frame.lat[i]) ||
+                !height.lon.every((v,i)=>v===frame.lon[i])) throw new Error("Geometry mesh differs");
+            frame.height = height.values;
+            frame.terrain = new Float32Array(frame.values.length);
+            if (quantities.terrain) {
+              const terrain = await loadSelection({...selection,quantity:"terrain",vertical:{role:"none"},options:{snap:true}}, request.signal);
+              frame.terrain = projectResult(terrain).values;
+            }
+            if (!frame.values.every((v,i) => !Number.isFinite(v) || (Number.isFinite(frame.height[i]) &&
+                Number.isFinite(frame.terrain[i]) && frame.height[i] >= frame.terrain[i])))
+              throw new Error("A selected surface has no finite geometric height");
+            geometryNote = selection.time.role === "reduce" ?
+              ({mean:"Time-mean",min:"Time-minimum",max:"Time-maximum"}[selection.time.op] + " surface geometry") : "Selected surface geometry";
+          } catch (error) {
+            if (request.signal.aborted) return;
+            delete frame.height; delete frame.terrain;
+            geometryNote = "Reference sphere · displacement geometry unavailable for this selection";
+          }
+        }
+        if (this.request !== request || request.signal.aborted || key !== explorer.loaded) return;
+        this.frame = frame; this.resultKey = key;
+        this.resultPending = null;
+        this.controls.surface.hidden = false;
+        this.controls["exaggeration-wrap"].hidden = !frame.height;
+        // Preserve a positive radius even when exaggerating negative heights.
+        const radius = manifest.geometry.dynamical_radius_m || manifest.geometry.reference_radius_m;
+        let minimum = 0;
+        for (const heights of [frame.height,frame.terrain]) if (heights) for (const h of heights) minimum=Math.min(minimum,h);
+        this.controls.exaggeration.max = String(minimum<0 ? Math.min(1000,-.95*radius/minimum) : 1000);
+        this.controls.exaggeration.value = String(Math.min(Number(this.controls.exaggeration.value),Number(this.controls.exaggeration.max)));
+        this.draw(); this.extent = this.view.range?.slice();
+        this.status(geometryNote);
+        this.controls.png.disabled = false; this.node.dataset.state = "ready";
+      } catch (error) {
+        if (this.request !== request || request.signal.aborted) return;
+        this.resultPending = null; this.frame = null; this.controls.surface.hidden = true;
+        this.controls.png.disabled = true; this.node.dataset.state = "disabled"; this.status(error.message,true);
+      }
+    })();
+    return this.loading;
   }
 
   async play() {
@@ -363,7 +456,13 @@ class Panel {
     }
     this.updateAxis();
     if (Number.isInteger(selection.time.index)) c.time.value = String(selection.time.index);
-    return this.load();
+    if (this.linked) {
+      const index = Number(c.time.value), count = axisValues(this.axis).length;
+      c["time-label"].textContent = timeText(this.axis,index) + " · " + (index+1) + "/" + count;
+      c.previous.disabled = index === 0; c.next.disabled = index === count-1;
+      c.play.disabled = c.time.disabled = count <= 1;
+    }
+    return this.linked ? Promise.resolve() : this.load();
   }
 
   status(message, error = false) {
@@ -438,21 +537,28 @@ class Panel {
   }
 
   draw(range) {
+    if (!this.frame) return;
     const c = this.controls;
-    range = this.fixedRange() || range;
+    range = this.linked ? explorer.layout?.range : this.fixedRange() || range;
     const time = Number(c.time.value);
     const geo = manifest.geometry;
     const p = this.quantity.presentation;
+    c["exaggeration-label"].textContent = c.exaggeration.value + "×";
+    const shared = this.linked || (explorer && this.key === explorer.data?.quantity && byId("link-color").checked);
+    const display = shared ? explorer.unit : undefined;
     this.view.draw(this.frame, {
       radius: geo.dynamical_radius_m || geo.reference_radius_m,
       title: runName(), field: this.key, label: p.name + (p.symbol ? " (" + p.symbol + ")" : ""),
-      units: p.units, scale: p.signed ? "diverging" : undefined,
-      selection: timeText(this.axis, time) + " · " + this.surfaceLabel() + " · " + p.role + " · " + p.origin +
-        (this.fixedRange() ? " · fixed colour range" : ""),
-      winds: !c["wind-wrap"].hidden && c.winds.checked, shell: this.shell(),
+      units: display?.units || p.units, displayUnit: display, colormap: shared ? explorer.spec?.colormap : "auto",
+      scale: this.linked ? (explorer.spec?.diverging ? "diverging" : "sequential") : p.signed ? "diverging" : undefined,
+      selection: (this.linked ? [explorer.describe(),explorer.where(),explorer.timeText()].join(" · ") : timeText(this.axis, time) + " · " + this.surfaceLabel()) + " · " + p.role + " · " + p.origin +
+        (this.fixedRange() ? " · fixed color range" : ""),
+      winds: Boolean(this.frame.u && this.frame.v) && !c["wind-wrap"].hidden && c.winds.checked,
+      shell: this.linked ? Boolean(this.frame.height && this.frame.terrain) : this.shell(),
       opacity: Number(c.opacity.value), exaggeration: Number(c.exaggeration.value),
-      star: c.light.value === "star" ? manifest.star?.axes?.[this.axis]?.[time] : null, center: geo.initial_center,
-      maskLabels: {1: manifest.fields.free_surface_height ? "Nonpositive fluid thickness" : "Below terrain",
+      star: (!this.linked || explorer.data?.roles.time === "fixed") && c.light.value === "star" ?
+        manifest.star?.axes?.[this.axis]?.[time] : null, center: geo.initial_center,
+      maskLabels: {1: this.linked ? "Masked in the analytical field" : manifest.fields.free_surface_height ? "Nonpositive fluid thickness" : "Below terrain",
         2: "Above highest sampled full level", 3: "Below lowest sampled full level"},
       range
     });
@@ -502,8 +608,8 @@ async function openArchive() {
   const [inventory, metadata] = await Promise.all([json("runs"), json("manifest")]);
   manifest = metadata;
   quantities = manifest.explorer.quantities;
-  byId("run-title").textContent = runName();
-  document.title = runName() + " · Palintropos";
+  byId("run-title").textContent = benchmarkName() || runName();
+  document.title = (benchmarkName() || runName()) + " · Palintropos Viewer v0.3.1";
   if (inventory.runs.length > 1) {
     byId("run-picker").hidden = false;
     const select = byId("runs");
@@ -519,7 +625,7 @@ async function openArchive() {
       location.assign(run.url + "?" + new URLSearchParams(keep));
     };
   }
-  byId("run-facts").textContent = facts();
+  byId("run-facts").textContent = [benchmarkName() ? runName() : "", facts()].filter(Boolean).join(" · ");
   const query = new URLSearchParams(location.search);
   const points = manifest.explorer.horizontal?.points;
   const star = manifest.star?.axes && Object.values(manifest.star.axes)[0]?.[0];
@@ -533,6 +639,7 @@ async function openArchive() {
     explorer = new Explorer(byId("explorer"), {
       manifest, runName, timeText, onCursor: setCursor,
       onSelection: () => first?.applyLinked(explorer.globeSelection()),
+      onResult: (data,key) => first?.applyResult(data,key),
     });
     const requested = new URLSearchParams(location.search).get("time");
     const values = explorer.axisValues();

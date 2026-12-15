@@ -15,6 +15,8 @@ export function direction(lat, lon) {
 const signed = [[46,72,147],[84,147,196],[182,218,224],[244,240,223],[231,176,134],[192,92,74],[136,42,65]];
 const sequential = [[50,35,81],[65,72,129],[59,112,147],[46,150,145],[106,181,122],[187,205,98],[247,224,97]];
 const relief = [[66,88,95],[102,121,119],[145,148,130],[190,174,144],[229,220,191]];
+const palettes = {sequential, diverging: signed, gray: [[25,25,25],[245,245,245]],
+  ocean: [[24,45,85],[36,110,137],[70,174,152],[213,236,168]]};
 
 export function palette(stops, t) {
   const p = clamp(t, 0, 1) * (stops.length-1);
@@ -42,7 +44,7 @@ export function fieldScale(frame, options) {
     lo = -hi;
   }
   const range = Number.isFinite(lo) && Number.isFinite(hi) && hi >= lo ? [lo, hi] : null;
-  const stops = diverging ? signed : sequential;
+  const stops = palettes[options.colormap] || (diverging ? signed : sequential);
   const lut = Array.from({length:256}, (_, i) => palette(stops, i/255));
   const color = v => lut[hi > lo ? Math.round(255 * clamp((v-lo)/(hi-lo), 0, 1)) : 128];
   return {range, lut, color};

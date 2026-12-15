@@ -17,3 +17,32 @@ export async function loadFrame(selection, signal) {
   frame.cells = Boolean(frame.cells?.[0]);
   return frame;
 }
+
+export async function loadSelection(selection, signal) {
+  const response = await fetch("select?" + new URLSearchParams({q: JSON.stringify(selection)}), {signal});
+  const data = await response.json();
+  if (!response.ok) throw new Error(data.error || response.statusText);
+  return data;
+}
+
+/** Reorder an evaluated geographic field for the globe without evaluating any new values.
+ * Both axis orders and latitude directions are supported; remove the periodic closing meridian. */
+export function projectResult(data, cells = false) {
+  const latOnY = data.axes.y === "latitude";
+  const la = data[latOnY ? "y" : "x"], lo = data[latOnY ? "x" : "y"];
+  if (la?.coordinate !== "latitude" || lo?.coordinate !== "longitude") throw new Error("Not a spherical field");
+  const latOrder = la.values.map((v,i) => i).sort((a,b) => la.values[a]-la.values[b]);
+  let lonOrder = lo.values.map((v,i) => i);
+  if (Math.abs(lo.values.at(-1)-lo.values[0]-360) < 1e-6) lonOrder.pop();
+  lonOrder.sort((a,b) => lo.values[a]-lo.values[b]);
+  const plane = values => Float32Array.from(latOrder.flatMap(j => lonOrder.map(i =>
+    (latOnY ? values[j][i] : values[i][j]) ?? NaN)));
+  const values = plane(data.values);
+  const frame = {lat: Float64Array.from(latOrder.map(j => la.values[j])),
+    lon: Float64Array.from(lonOrder.map(i => lo.values[i])), values, cells,
+    mask: Uint8Array.from(values,v => Number.isFinite(v) ? 0 : 1)};
+  if (data.companions?.wind_u && data.companions?.wind_v) {
+    frame.u = plane(data.companions.wind_u.values); frame.v = plane(data.companions.wind_v.values);
+  }
+  return frame;
+}
