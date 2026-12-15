@@ -761,20 +761,32 @@ def _wind_finish(provider, sel, plan_, payload):
     out = dict(definition=WIND_LAYER, components=["wind_u", "wind_v"])
     if acc.get("reason") or acc.get("zeta") is None:
         out["psi"] = dict(available=False, reason=acc.get("reason") or "no saved state")
+        out["divergent"] = dict(available=False, reason=(
+            "the selected surface has no spectral wind split; use a native level or a σ surface"))
         payload["wind"] = out
         return
     lat, lon = plan_["latitude"]["points"], plan_["longitude"]["points"] % 360
     zeta = acc["zeta"] / acc["total"]
     delta = None if acc["delta"] is None else acc["delta"] / acc["total"]
     psi, energy = helmholtz(zeta, delta, acc["radius"], lat, lon)
-    cube = psi[None, None]
-    if plan_["reverse_latitude"]:
-        cube = cube[..., ::-1, :]
-    values = np.array(_arrange(cube, dict(time=0, vertical=1, latitude=2, longitude=3),
-                               sel["axes"]["x"], sel["axes"]["y"]), dtype=float)
     masked = np.isnan(np.array(payload["companions"]["wind_u"]["values"], dtype=float))
-    values[masked] = np.nan                              # ψ is global; it is drawn where the wind is
-    payload["companions"]["psi"] = dict(label="ψ (rotational)", units="m² s⁻¹", layer="wind", values=_plain(values))
+
+    def companion(field, label, units):
+        if plan_["reverse_latitude"]:
+            field = field[::-1]
+        values = np.array(_arrange(field[None, None], dict(time=0, vertical=1, latitude=2, longitude=3),
+                                   sel["axes"]["x"], sel["axes"]["y"]), dtype=float)
+        values[masked] = np.nan
+        return dict(label=label, units=units, layer="wind", values=_plain(values))
+
+    payload["companions"]["psi"] = companion(psi, "ψ (rotational)", "m² s⁻¹")
+    if delta is None:
+        u_div = v_div = np.zeros_like(psi)
+    else:
+        u_div, v_div = synthesize_wind_latlon(np.zeros_like(zeta), delta, acc["radius"], lat, lon)
+    payload["companions"]["wind_divergent_u"] = companion(u_div, "Divergent u", "m s⁻¹")
+    payload["companions"]["wind_divergent_v"] = companion(v_div, "Divergent v", "m s⁻¹")
+    out["divergent"] = dict(available=True)
     out["psi"] = dict(available=True, convention=PSI_CONVENTION, radius_m=acc["radius"],
                       time_mean=sel["time"]["role"] == "reduce",
                       source="the time-weighted mean of the saved states' coefficients"

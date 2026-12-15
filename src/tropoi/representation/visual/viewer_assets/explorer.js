@@ -217,6 +217,8 @@ export function resolveWind(wind) {
   const psiOk = Boolean(info.psi?.available && wind.psi), share = ke.divergent_share;
   if (s.lines === "psi") return psiOk ? {mode: "psi", why: "chosen"} : {mode: null, why: "unavailable"};
   if (s.lines === "streamlines") return {mode: "streamlines", why: "chosen"};
+  if (s.lines === "divergent") return info.divergent?.available && wind.divergent ?
+    {mode: "divergent", why: "chosen"} : {mode: null, why: "unavailable"};
   if (s.lines !== "auto") return {mode: null, why: "none"};
   if (!psiOk) return {mode: "streamlines", why: "no-psi"};
   if (ke.non_divergent) return {mode: "psi", why: "non-divergent"};
@@ -266,6 +268,8 @@ export function windPlan(plot) {
   const share = ke.divergent_share, mean = wind.timeMean ? "time-mean " : "";
   const known = share !== null && share !== undefined;
   const plan = {...resolveWind(wind), geometry: ROTATIONAL_CONTOURS, key: [], lines: [], closed: 0};
+  const divergent = s.lines === "divergent";
+  const vectorPlot = divergent ? {...plot, wind: {...wind, ...wind.divergent}} : plot;
   if (plan.mode === "psi") {
     const c = psiContours(plot, s.interval, Math.round(20 * s.density));
     const speed = niceSpeed(ke.rotational_max_speed), apart = c.interval / (speed * wind.info.psi.radius_m) / DEG;
@@ -282,26 +286,32 @@ export function windPlan(plot) {
         `Divergent wind not drawn: ${percent(share)} % of kinetic energy (${plan.why === "below" ? "automatic " : ""}limit ` +
         `${percent(s.limit / 100)} %)`});
     }
-  } else if (plan.mode === "streamlines") {
-    plan.lines = windLines(plot, {seeds: Math.round(900 * s.density), maxArc: 70, maxSteps: 400, separation: 5 / s.density});
+  } else if (plan.mode === "divergent" || plan.mode === "streamlines") {
+    plan.lines = windLines(vectorPlot, {seeds: Math.round(900 * s.density), maxArc: 70, maxSteps: 400, separation: 5 / s.density});
     const why = plan.why === "above" ? `; automatic: the divergent part exceeds the ${percent(s.limit / 100)} % limit` :
       plan.why === "no-psi" ? "; ψ contours unavailable here: " + wind.info?.psi?.reason : "";
-    plan.key.push({glyph: "line", text: `Streamlines of the ${mean}full wind (rotational + divergent` +
+    if (divergent) plan.key.push({glyph: "line", text: plan.lines.length ?
+      "Streamlines of the " + mean + "divergent wind only" +
+        (known ? " · " + percent(share) + " % of kinetic energy" : "") : "No divergent streamlines on this surface"});
+    else plan.key.push({glyph: "line", text: `Streamlines of the ${mean}full wind (rotational + divergent` +
       (known ? `; divergent part ${percent(share)} % of kinetic energy` : "") +
       `), arrows downstream; not trajectories, and their spacing does not encode speed${why}`});
   } else if (plan.why === "unavailable") {
-    plan.key.push({warn: true, text: "ψ contours unavailable: " + (wind.info?.psi?.reason || "no streamfunction for this result")});
+    plan.key.push({warn: true, text: divergent ?
+      "Divergent wind unavailable: " + (wind.info?.divergent?.reason || "no divergent component for this result") :
+      "ψ contours unavailable: " + (wind.info?.psi?.reason || "no streamfunction for this result")});
   }
   if (plan.mode && ke.coverage) plan.key.push({text: ke.coverage});
-  if (s.arrows) {
-    const m = windMesh(plot);
+  if (s.arrows && (!divergent || plan.mode === "divergent")) {
+    const m = windMesh(vectorPlot);
+    const component = divergent ? "divergent wind" : "wind";
     plan.quiver = quiverStations(m.lat, m.lon, m.u, m.v, s.spacing);
     plan.vmax = plan.quiver.reduce((a, p) => Math.max(a, Math.hypot(p.u, p.v)), 0);
     plan.referenceArrow = niceSpeed(plan.vmax);
     const vmax = numberText(Number(plan.vmax.toPrecision(3)));
     // The key arrow's speed is final only once drawWind knows the pixel scale (quiverReference).
-    const text = reference => (s.length === "unit" ? `Red arrows: direction of the ${mean}wind, equal length (max ${vmax} m s⁻¹)` :
-      `Red arrows: ${mean}wind, length ∝ speed; the key arrow is ${numberText(reference)} m s⁻¹`) +
+    const text = reference => (s.length === "unit" ? `Red arrows: direction of the ${mean}${component}, equal length (max ${vmax} m s⁻¹)` :
+      `Red arrows: ${mean}${component}, length ∝ speed; the key arrow is ${numberText(reference)} m s⁻¹`) +
       ` · native mesh nodes about ${numberText(s.spacing)}° apart, poles omitted` +
       (s.colour ? ` · color: speed from 0 (pale) to ${vmax} m s⁻¹ (dark)` : "");
     plan.key.push({glyph: "quiver", text: text(plan.referenceArrow), retext: s.length === "unit" ? null : text});
@@ -334,8 +344,10 @@ export function quiverDirection(p, lonPx, latPx, lonOnX) {
 /** Project both contour geometries through the displayed field axes. */
 function drawCirculation(ctx, plot, plan, box, X, Y) {
   const {geometry} = plan, period = geometry.period, xFirst = plot.x.coordinate === geometry.x;
+  const axis = xFirst ? plot.x : plot.y;
+  const start = axis.limits?.[0] ?? axis.values[0];
   const pixel = (y, x) => {
-    const canonicalX = period ? ((x % period) + period) % period : x;
+    const canonicalX = period ? start + wrap(x - start, period) : x;
     return [X(unit(plot.x, xFirst ? canonicalX : y)), Y(unit(plot.y, xFirst ? y : canonicalX)), canonicalX];
   };
   const jump = period ? Math.max(box.w, box.h) / 2 : Infinity;
@@ -1581,6 +1593,8 @@ export class Explorer {
       (a.limits?.[0] < 0 ? signedLongitude(this.cursor?.lon) : wrap(this.cursor?.lon, 360));
     const w = d.companions?.wind_u && d.companions?.wind_v && this.windWanted();
     const wind = w ? {u: d.companions.wind_u.values, v: d.companions.wind_v.values, psi: d.companions.psi?.values,
+      divergent: d.companions.wind_divergent_u && d.companions.wind_divergent_v ?
+        {u: d.companions.wind_divergent_u.values, v: d.companions.wind_divergent_v.values} : null,
       info: d.wind, timeMean: d.roles.time === "reduce", settings: this.windSettings()} : null;
     const geometry = this.quantity.layers?.contours;
     const contours = geometry && this.c["contours-enabled"].checked ?
