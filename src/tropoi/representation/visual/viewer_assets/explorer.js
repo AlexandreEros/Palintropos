@@ -1,5 +1,6 @@
 import {DEG, fieldScale} from "./mesh.js";
 import {numberText} from "./map.js";
+import {displayUnit, displayNumber, extent, magnitude} from "./presentation.js";
 import {streamlines} from "./overlays.js";
 import {arrowStations, contourLevels, isolines, MAX_LEVELS, niceSpeed, niceStep, poleSnapped, quiverStations} from "./wind.js";
 
@@ -29,11 +30,14 @@ const OP_NAMES = {mean: "Mean", min: "Minimum", max: "Maximum"};
 const DIVERGING = /^(u|v|zeta|delta|phi|mass_streamfunction|conducted_flux)$/;
 
 const degrees = (value, positive, negative) => Math.abs(value).toFixed(2) + "°" + (value < 0 ? negative : positive);
-export const place = c => {
-  const east = ((c.lon % 360) + 360) % 360, signed = ((c.lon + 540) % 360) - 180;
-  return degrees(c.lat, "N", "S") + ", " + numberText(Number(east.toFixed(4))) + "°E" +
-    (signed < 0 ? " (" + degrees(signed, "E", "W") + ")" : "");
+const wrap = (value, period) => ((value % period) + period) % period;
+const signedLongitude = value => wrap(value + 180, 360) - 180;
+const longitudeText = value => value ? numberText(Math.abs(value)) + (value < 0 ? "°W" : "°E") : "0°";
+const solarText = value => {
+  const minutes = Math.round(value * 60);
+  return String(Math.floor(minutes / 60)).padStart(2, "0") + ":" + String(minutes % 60).padStart(2, "0");
 };
+export const place = c => degrees(c.lat, "N", "S") + ", " + longitudeText(signedLongitude(c.lon));
 const valueText = v => Number.isFinite(v) && v !== 0 && (Math.abs(v) >= 1e6 || Math.abs(v) < 1e-3) ?
   v.toExponential(3).replace("e+", "e") : numberText(v);
 const pressureText = p => p >= 100 ? numberText(p / 100) + " hPa" : numberText(p) + " Pa";
@@ -88,8 +92,8 @@ function colorbar(ctx, scale, box, label) {
     ctx.fillStyle = `rgb(${r},${g},${b})`; ctx.fillRect(box.x + x, y, 1.1, 9);
   }
   ctx.font = "11px system-ui"; ctx.fillStyle = INK;
-  ctx.fillText(valueText(scale.range[0]), box.x, y + 23);
-  ctx.textAlign = "right"; ctx.fillText(valueText(scale.range[1]), box.x + box.w, y + 23);
+  ctx.fillText(displayNumber(scale.range[0], scale.unit), box.x, y + 23);
+  ctx.textAlign = "right"; ctx.fillText(displayNumber(scale.range[1], scale.unit), box.x + box.w, y + 23);
 }
 
 /** Axis transform in drawing units: log10 for log axes. */
@@ -109,8 +113,12 @@ function edgesOf(axis) {
 function tickSet(axis, lo, hi) {
   if (axis.ticks === "latitude") return {ticks: [-90, -60, -30, 0, 30, 60, 90].filter(t => t >= lo - 1e-9 && t <= hi + 1e-9),
     label: t => t ? Math.abs(t) + "°" + (t < 0 ? "S" : "N") : "0°"};
-  if (axis.ticks === "longitude") return {ticks: [0, 60, 120, 180, 240, 300, 360].filter(t => t >= lo - 1e-9 && t <= hi + 1e-9),
-    label: t => t + "°E"};
+  if (axis.ticks === "longitude" || axis.ticks === "solar") {
+    const ticks = axis.ticks === "solar" ? [0, 4, 8, 12, 16, 20, 24] :
+      [-180, -120, -60, 0, 60, 120, 180, 240, 300, 360];
+    return {ticks: ticks.filter(t => t >= lo - 1e-9 && t <= hi + 1e-9),
+      label: axis.ticks === "solar" ? solarText : longitudeText};
+  }
   if (axis.ticks === "time") {
     const days = niceTicks(lo / 86400, hi / 86400);
     return {ticks: days.map(d => d * 86400), label: t => numberText(Number((t / 86400).toPrecision(8)))};
@@ -209,6 +217,8 @@ export function resolveWind(wind) {
   const psiOk = Boolean(info.psi?.available && wind.psi), share = ke.divergent_share;
   if (s.lines === "psi") return psiOk ? {mode: "psi", why: "chosen"} : {mode: null, why: "unavailable"};
   if (s.lines === "streamlines") return {mode: "streamlines", why: "chosen"};
+  if (s.lines === "divergent") return info.divergent?.available && wind.divergent ?
+    {mode: "divergent", why: "chosen"} : {mode: null, why: "unavailable"};
   if (s.lines !== "auto") return {mode: null, why: "none"};
   if (!psiOk) return {mode: "streamlines", why: "no-psi"};
   if (ke.non_divergent) return {mode: "psi", why: "non-divergent"};
@@ -258,6 +268,8 @@ export function windPlan(plot) {
   const share = ke.divergent_share, mean = wind.timeMean ? "time-mean " : "";
   const known = share !== null && share !== undefined;
   const plan = {...resolveWind(wind), geometry: ROTATIONAL_CONTOURS, key: [], lines: [], closed: 0};
+  const divergent = s.lines === "divergent";
+  const vectorPlot = divergent ? {...plot, wind: {...wind, ...wind.divergent}} : plot;
   if (plan.mode === "psi") {
     const c = psiContours(plot, s.interval, Math.round(20 * s.density));
     const speed = niceSpeed(ke.rotational_max_speed), apart = c.interval / (speed * wind.info.psi.radius_m) / DEG;
@@ -274,28 +286,34 @@ export function windPlan(plot) {
         `Divergent wind not drawn: ${percent(share)} % of kinetic energy (${plan.why === "below" ? "automatic " : ""}limit ` +
         `${percent(s.limit / 100)} %)`});
     }
-  } else if (plan.mode === "streamlines") {
-    plan.lines = windLines(plot, {seeds: Math.round(900 * s.density), maxArc: 70, maxSteps: 400, separation: 5 / s.density});
+  } else if (plan.mode === "divergent" || plan.mode === "streamlines") {
+    plan.lines = windLines(vectorPlot, {seeds: Math.round(900 * s.density), maxArc: 70, maxSteps: 400, separation: 5 / s.density});
     const why = plan.why === "above" ? `; automatic: the divergent part exceeds the ${percent(s.limit / 100)} % limit` :
       plan.why === "no-psi" ? "; ψ contours unavailable here: " + wind.info?.psi?.reason : "";
-    plan.key.push({glyph: "line", text: `Streamlines of the ${mean}full wind (rotational + divergent` +
+    if (divergent) plan.key.push({glyph: "line", text: plan.lines.length ?
+      "Streamlines of the " + mean + "divergent wind only" +
+        (known ? " · " + percent(share) + " % of kinetic energy" : "") : "No divergent streamlines on this surface"});
+    else plan.key.push({glyph: "line", text: `Streamlines of the ${mean}full wind (rotational + divergent` +
       (known ? `; divergent part ${percent(share)} % of kinetic energy` : "") +
       `), arrows downstream; not trajectories, and their spacing does not encode speed${why}`});
   } else if (plan.why === "unavailable") {
-    plan.key.push({warn: true, text: "ψ contours unavailable: " + (wind.info?.psi?.reason || "no streamfunction for this result")});
+    plan.key.push({warn: true, text: divergent ?
+      "Divergent wind unavailable: " + (wind.info?.divergent?.reason || "no divergent component for this result") :
+      "ψ contours unavailable: " + (wind.info?.psi?.reason || "no streamfunction for this result")});
   }
   if (plan.mode && ke.coverage) plan.key.push({text: ke.coverage});
-  if (s.arrows) {
-    const m = windMesh(plot);
+  if (s.arrows && (!divergent || plan.mode === "divergent")) {
+    const m = windMesh(vectorPlot);
+    const component = divergent ? "divergent wind" : "wind";
     plan.quiver = quiverStations(m.lat, m.lon, m.u, m.v, s.spacing);
     plan.vmax = plan.quiver.reduce((a, p) => Math.max(a, Math.hypot(p.u, p.v)), 0);
     plan.referenceArrow = niceSpeed(plan.vmax);
     const vmax = numberText(Number(plan.vmax.toPrecision(3)));
     // The key arrow's speed is final only once drawWind knows the pixel scale (quiverReference).
-    const text = reference => (s.length === "unit" ? `Red arrows: direction of the ${mean}wind, equal length (max ${vmax} m s⁻¹)` :
-      `Red arrows: ${mean}wind, length ∝ speed; the key arrow is ${numberText(reference)} m s⁻¹`) +
+    const text = reference => (s.length === "unit" ? `Red arrows: direction of the ${mean}${component}, equal length (max ${vmax} m s⁻¹)` :
+      `Red arrows: ${mean}${component}, length ∝ speed; the key arrow is ${numberText(reference)} m s⁻¹`) +
       ` · native mesh nodes about ${numberText(s.spacing)}° apart, poles omitted` +
-      (s.colour ? ` · colour: speed from 0 (pale) to ${vmax} m s⁻¹ (dark)` : "");
+      (s.colour ? ` · color: speed from 0 (pale) to ${vmax} m s⁻¹ (dark)` : "");
     plan.key.push({glyph: "quiver", text: text(plan.referenceArrow), retext: s.length === "unit" ? null : text});
   }
   return plan;
@@ -326,8 +344,10 @@ export function quiverDirection(p, lonPx, latPx, lonOnX) {
 /** Project both contour geometries through the displayed field axes. */
 function drawCirculation(ctx, plot, plan, box, X, Y) {
   const {geometry} = plan, period = geometry.period, xFirst = plot.x.coordinate === geometry.x;
+  const axis = xFirst ? plot.x : plot.y;
+  const start = axis.limits?.[0] ?? axis.values[0];
   const pixel = (y, x) => {
-    const canonicalX = period ? ((x % period) + period) % period : x;
+    const canonicalX = period ? start + wrap(x - start, period) : x;
     return [X(unit(plot.x, xFirst ? canonicalX : y)), Y(unit(plot.y, xFirst ? y : canonicalX)), canonicalX];
   };
   const jump = period ? Math.max(box.w, box.h) / 2 : Infinity;
@@ -430,7 +450,8 @@ export function drawField(canvas, plot, width, ratio) {
   plot.values.forEach((row, k) => flat.set(row.map(v => v ?? NaN), k * cols));
   const strip = plot.surface ? 14 : 0;
   const all = plot.surface ? Float32Array.from([...flat, ...plot.surface]) : flat;
-  const scale = fieldScale({values: all}, {scale: plot.diverging ? "diverging" : "sequential", range: plot.range});
+  const scale = fieldScale({values: all}, {scale: plot.diverging ? "diverging" : "sequential", range: plot.range, colormap: plot.colormap});
+  scale.unit = plot.displayUnit;
   const plotHeight = Math.round(Math.min(440, Math.max(220, width * 0.42)));
   const circulation = plot.contours ? streamfunctionPlan(plot) : plot.wind ? windPlan(plot) : null;
   const keyLayout = circulation ? circulationKeyLayout(ctx, circulation, width - 74 - 24) : null;
@@ -505,7 +526,7 @@ export function drawField(canvas, plot, width, ratio) {
     ctx.strokeRect(box.x, Math.min(p, q), box.w, Math.abs(q - p));
   }
   ctx.strokeStyle = INK; ctx.lineWidth = 1; ctx.strokeRect(box.x, box.y, box.w, box.h);
-  colorbar(ctx, scale, {...box, y: box.y}, plot.range ? plot.label + " · fixed colour range; values beyond it take the end colours" : plot.label);
+  colorbar(ctx, scale, {...box, y: box.y}, plot.range ? plot.label + " · fixed color range; values beyond it take the end colors" : plot.label);
   if (keyLayout) drawCirculationKey(ctx, keyLayout, drawn, box, box.y + box.h + 84);
   return {kind: "field", box, width, height, xe, ye, X, Y, x0, x1, y0, y1, rows, cols, up, strip, side, range: scale.range,
     winds: plot.wind ? drawn : null, contours: plot.contours ? drawn : null};
@@ -558,8 +579,8 @@ function drawLine(canvas, plot, width, ratio) {
   }
   for (const t of vt) {
     const [px, py] = P(clo, t);
-    if (vertical) { ctx.moveTo(px, box.y); ctx.lineTo(px, box.y + box.h); ctx.textAlign = "center"; ctx.fillText(valueText(t), px, box.y + box.h + 14); }
-    else { ctx.moveTo(box.x, py); ctx.lineTo(box.x + box.w, py); ctx.textAlign = "right"; ctx.fillText(valueText(t), box.x - 6, py + 4); }
+    if (vertical) { ctx.moveTo(px, box.y); ctx.lineTo(px, box.y + box.h); ctx.textAlign = "center"; ctx.fillText(displayNumber(t, plot.displayUnit), px, box.y + box.h + 14); }
+    else { ctx.moveTo(box.x, py); ctx.lineTo(box.x + box.w, py); ctx.textAlign = "right"; ctx.fillText(displayNumber(t, plot.displayUnit), box.x - 6, py + 4); }
   }
   ctx.stroke();
   const valueLabel = plot.valueLabel, coordinateLabel = axisLabel(ca);
@@ -640,6 +661,7 @@ export class Explorer {
     this.explorer = links.manifest.explorer;
     this.presets = this.explorer.presets || {};
     this.ranges = new Map();
+    this.appearances = new Map();
     this.rows = {};
     this.display = {scale: "auto", direction: "auto"};
     this.requested = {longitude: "none", latitude: "none", vertical: "none", time: "none"};
@@ -648,9 +670,10 @@ export class Explorer {
       values: {sigma: "0.5", pressure: "50000", geopotential_height: "1000", height_above_surface: "1000"}};
     this.vaxis = "sigma";
     this.times = {index: null, first: null, last: null};
-    const c = this.c, keys = Object.keys(this.explorer.quantities);
+    const c = this.c, keys = Object.keys(this.explorer.quantities).filter(k => !this.explorer.quantities[k].legacy);
     this.fillQuantities("");
-    c.quantity.value = keys.includes("temperature") ? "temperature" : keys[0];
+    c.quantity.value = keys.includes("temperature") ? "temperature" :
+      keys.includes("ground_temperature") ? "ground_temperature" : keys[0];
     this.buildRows();
     c.quantity.onchange = () => { this.update(); };
     c["quantity-search"].oninput = () => this.fillQuantities(c["quantity-search"].value);
@@ -665,12 +688,25 @@ export class Explorer {
     c["contours-density"].oninput = () => this.draw();
     c["range-mode"].onchange = () => {
       if (c["range-mode"].value === "fixed" && this.layout?.range) {
-        if (c["range-min"].value === "") c["range-min"].value = String(Number(this.layout.range[0].toPrecision(6)));
-        if (c["range-max"].value === "") c["range-max"].value = String(Number(this.layout.range[1].toPrecision(6)));
+        if (c["range-min"].value === "") c["range-min"].value = String(Number(this.layout.range[0].toPrecision(5)));
+        if (c["range-max"].value === "") c["range-max"].value = String(Number(this.layout.range[1].toPrecision(5)));
       }
       this.storeRange();
     };
     c["range-min"].onchange = c["range-max"].onchange = () => this.storeRange();
+    for (const key of ["range-low", "range-high", "range-exponent"]) c[key].onchange = () => {
+      const exponent = c["range-exponent"].valueAsNumber;
+      const low = c["range-low"].valueAsNumber, high = c["range-high"].valueAsNumber;
+      if (!Number.isInteger(exponent) || Math.abs(exponent) > 300 || !Number.isFinite(low) || !Number.isFinite(high)) return;
+      this.rangeExponent = exponent;
+      c["range-min"].value = String(low * 10 ** exponent);
+      c["range-max"].value = String(high * 10 ** exponent);
+      this.storeRange();
+    };
+    for (const key of ["colormap", "unit-mode"]) c[key].onchange = () => {
+      this.appearances.set(c.quantity.value, {colormap: c.colormap.value, units: c["unit-mode"].value});
+      this.draw();
+    };
     c.png.onclick = () => this.png();
     c.plot.addEventListener("pointermove", e => this.hover(e));
     c.plot.addEventListener("pointerleave", () => { c.readout.textContent = ""; });
@@ -727,6 +763,7 @@ export class Explorer {
     const words = filter.trim().toLowerCase().split(/\s+/).filter(Boolean);
     const groups = new Map();
     for (const key of Object.keys(quantities)) {
+      if (quantities[key].legacy) continue;
       const p = quantities[key].presentation;
       const text = [key, p.name, p.symbol, p.units, p.group].join(" ").toLowerCase();
       if (words.length && !words.every(w => text.includes(w)) && key !== keep) continue;
@@ -785,29 +822,67 @@ export class Explorer {
     const box = this.c.coords;
     box.replaceChildren(Object.assign(document.createElement("legend"), {textContent: "Coordinates"}));
     for (const name of COORDINATES) {
-      const row = document.createElement("div");
+      const row = document.createElement("details");
       row.className = "coord";
       row.dataset.coordinate = name;
-      const label = Object.assign(document.createElement("label"), {textContent: NAMES[name]});
+      const heading = document.createElement("summary");
+      const icon = Object.assign(document.createElement("span"), {className: "coord-symbol",
+        textContent: {longitude: "λ", latitude: "φ", vertical: "z", time: "t"}[name]});
+      icon.setAttribute("aria-hidden", "true");
+      const title = Object.assign(document.createElement("span"), {className: "coord-name", textContent: NAMES[name]});
+      const badge = Object.assign(document.createElement("span"), {className: "coord-role"});
+      const brief = Object.assign(document.createElement("span"), {className: "coord-brief"});
+      const caption = Object.assign(document.createElement("span"), {className: "coord-caption"});
+      heading.append(icon, title, badge, brief, caption);
+      const editor = Object.assign(document.createElement("div"), {className: "coord-editor"});
+      row.append(heading, editor);
+      const label = Object.assign(document.createElement("label"), {textContent: "Plotting role"});
       const role = document.createElement("select");
       role.setAttribute("aria-label", NAMES[name] + " role");
       label.append(role);
-      row.append(label);
-      const parts = {row, role};
+      editor.append(label);
+      const parts = {row, role, badge, brief, caption};
       parts.op = document.createElement("select");
       parts.op.setAttribute("aria-label", NAMES[name] + " statistic");
       parts.op.onchange = () => { this.ops[name] = parts.op.value; this.update(); };
-      row.append(parts.op);
+      editor.append(parts.op);
       if (name === "longitude" || name === "latitude") {
         parts.value = Object.assign(document.createElement("input"), {type: "number", step: "any"});
         parts.value.setAttribute("aria-label", NAMES[name] + " (degrees " + (name === "latitude" ? "north" : "east") + ")");
         if (name === "latitude") { parts.value.min = "-90"; parts.value.max = "90"; }
         parts.value.onchange = () => {
-          const lat = this.rows.latitude.value.valueAsNumber, lon = this.rows.longitude.value.valueAsNumber;
+          const lat = this.rows.latitude.value.valueAsNumber;
+          const value = this.rows.longitude.value.valueAsNumber;
+          const lon = this.solarLongitude() ? this.solarDegrees(value) : value;
+          if (this.solarLongitude() && name === "longitude" && parts.value.validity.valid) {
+            this.links.onCursor({lat: Number.isFinite(lat) ? lat : this.cursor?.lat ?? 0, lon});
+            return;
+          }
           if (Number.isFinite(lat) && Number.isFinite(lon)) this.links.onCursor({lat, lon});
           else this.update();
         };
-        row.append(parts.value);
+        editor.append(parts.value);
+        const representation = document.createElement("select");
+        representation.setAttribute("aria-label", NAMES[name] + " representation");
+        representation.append(option("native", name === "longitude" ? "Body-fixed longitude" : "Geocentric latitude"));
+        if (name === "longitude") {
+          parts.representation = representation;
+          const supported = !!this.links.manifest.star && this.links.manifest.source.format !== "airless-columns";
+          representation.append(option("solar", "Local solar hour", !supported));
+          representation.onchange = () => {
+            const solar = this.solarLongitude();
+            parts.value.min = solar ? "0" : "-180";
+            parts.value.max = solar ? "24" : "180";
+            parts.value.setAttribute("aria-label", solar ? "Local solar hour (0 to 24)" : "Longitude (degrees east)");
+            this.setCursor(this.cursor || {lat: 0, lon: 0});
+          };
+          parts.value.min = "-180";
+          parts.value.max = "180";
+        }
+        else representation.append(option("geodetic", "Geodetic latitude · not yet available", true));
+        const representationLabel = Object.assign(document.createElement("label"), {textContent: "Representation"});
+        representationLabel.append(representation);
+        editor.append(representationLabel);
       } else if (name === "vertical") {
         parts.representation = document.createElement("select");
         parts.representation.setAttribute("aria-label", "Vertical representation");
@@ -836,7 +911,7 @@ export class Explorer {
           if (this.data && !this.pending) this.draw();
         };
         parts.display.append(parts.scale, parts.direction);
-        row.append(parts.representation, parts.level, parts.value, parts.display);
+        editor.append(parts.representation, parts.level, parts.value, parts.display);
       } else {
         parts.index = document.createElement("select");
         parts.index.setAttribute("aria-label", "Saved time");
@@ -849,7 +924,7 @@ export class Explorer {
           this.update();
         };
         parts.interval = Object.assign(document.createElement("p"), {className: "hint"});
-        row.append(parts.index, parts.first, parts.last, parts.interval);
+        editor.append(parts.index, parts.first, parts.last, parts.interval);
       }
       role.onchange = () => { this.requested[name] = role.value; this.update(); };
       box.append(row);
@@ -922,7 +997,7 @@ export class Explorer {
     c.definition.textContent = p.definition + (q.evaluation ? " Evaluation: " + q.evaluation + "." : "");
     c.dependencies.textContent = "Coordinates: " + COORDINATES.filter(n => !lacks(q.coordinates[n])).map(n =>
       n === "vertical" && q.vertical ? "vertical (" + q.vertical.levels.length + " native " +
-        (q.vertical.domain === "substrate" ? "levels incl. the skin" : "levels") + ")" :
+        (q.vertical.levels.some(l => l.kind === "surface") ? "levels incl. the skin" : "levels") + ")" :
       n === "time" ? "time (" + this.axisValues().length + " " + (this.links.manifest.time_axes[q.time_axis]?.label || "saved") +
         " samples)" : n).join(", ") + ".";
     for (const name of COORDINATES) {
@@ -943,6 +1018,7 @@ export class Explorer {
     for (const name of ["longitude", "latitude"]) this.rows[name].value.hidden = this.requested[name] !== "fixed";
     this.syncVertical();
     this.syncTime();
+    this.syncCardSummaries();
     const roles = this.roles(), preset = this.matchingPreset();
     c.preset.replaceChildren(option("", preset ? "Custom roles" : "Custom roles (no preset)"),
       ...Object.entries(this.presets).map(([key, pr]) => {
@@ -956,12 +1032,70 @@ export class Explorer {
     const contour = this.quantity.layers?.contours;
     c["contours-fieldset"].hidden = !contour;
     c["wind-fieldset"].hidden = Boolean(contour);
+    c["contours-fieldset"].closest("details").hidden = !contour;
+    c["wind-fieldset"].closest("details").hidden = Boolean(contour);
     c["contours-units"].textContent = contour?.units || "";
     const reason = this.windUnavailable();
     for (const id of ["wind-lines", "wind-limit", "wind-interval", "wind-density", "wind-arrows", "wind-spacing", "wind-length", "wind-colour"]) c[id].disabled = Boolean(reason);
     c["wind-fieldset"].title = reason || this.quantity.layers.wind.definition;
     c["wind-reason"].textContent = reason ? "The wind layer is unavailable: " + reason : "";
     c["wind-reason"].hidden = !reason;
+  }
+
+  /** Compact descriptions of the selection operator; cursor values appear only for fixed roles.
+   * Evaluated metadata refines the summaries after loading (snapped values, sampling and axis domains). */
+  syncCardSummaries(evaluated = false) {
+    const data = evaluated ? this.data : null;
+    for (const name of COORDINATES) {
+      const r = this.rows[name], role = this.effective(name), part = data?.coordinates?.[name];
+      r.badge.textContent = {x: "X axis", y: "Y axis", fixed: "Fixed", reduce: "Reduce · " + OP_NAMES[this.ops[name]],
+        none: "Absent"}[role];
+      r.badge.hidden = !["x", "y"].includes(role);
+      let text = "Not a coordinate of this quantity", caption = "Setting retained for compatible quantities";
+      if (role !== "none") {
+        caption = name === "longitude" ? (this.solarLongitude() ? "Local solar hour · noon under the star" : "Geocentric longitude") : name === "latitude" ?
+          "Geocentric latitude" : name === "time" ? "Saved states only" :
+          this.quantity.vertical?.representations[r.representation.value]?.label || "Native levels";
+        if (name === "time") {
+          const values = this.axisValues();
+          const a = Number(r.first.value), b = Number(r.last.value);
+          const selected = role === "fixed" ? values[Number(r.index.value)] : null;
+          text = role === "fixed" ? (Number.isFinite(selected) ? dayText(selected) : "No saved state") :
+            values.length ? dayText(values[Math.min(a, b)]) + " – " + dayText(values[Math.max(a, b)]) : "Available history";
+          if (part?.count) caption = (role === "reduce" ? OP_NAMES[this.ops.time] + " · " : "") + part.count + " saved samples" + (part.weighting ? " · " + part.weighting : "");
+          else if (role !== "fixed" && values.length) caption = (Math.abs(b - a) + 1) + " saved samples";
+          else if (role === "fixed" && values.length) caption = "Saved state " + (Number(r.index.value) + 1) + " / " + values.length;
+        } else if (role === "fixed") {
+          if (name === "latitude") text = degrees(part?.value ?? r.value.valueAsNumber, " N", " S");
+          else if (name === "longitude") text = this.solarLongitude() ? solarText(part?.value ?? r.value.valueAsNumber) :
+            longitudeText(part?.value ?? r.value.valueAsNumber);
+          else {
+            const rep = r.representation.value, level = this.level();
+            text = this.discrete(rep) ? r.level.selectedOptions[0]?.textContent || "Native level" :
+              rep === "pressure" ? "p = " + pressureText(r.value.valueAsNumber) :
+              rep === "sigma" ? "σ = " + numberText(r.value.valueAsNumber) :
+              (rep === "height_above_surface" ? "Z − Zs" : "Z") + " = " + numberText(r.value.valueAsNumber) + " m";
+            if (rep === "native" && Number.isFinite(level?.sigma)) text = "σ = " + numberText(level.sigma);
+            caption = part?.interpolation || (this.discrete(rep) ?
+              (rep === "native" && this.quantity.vertical.domain === "atmosphere" ? "Native level " +
+                (this.quantity.vertical.levels.indexOf(level) + 1) + " / " + this.quantity.vertical.levels.length :
+                r.level.selectedOptions[0]?.textContent) : "Interpolated surface");
+          }
+          if (part?.sampling) caption += " · " + part.sampling;
+        } else {
+          const axis = role === "x" || role === "y" ? data?.[role] : null;
+          const values = axis?.values;
+          text = name === "longitude" ? (this.solarLongitude() ? "00:00 – 24:00" : "180°W – 180°E") : name === "latitude" ? "90° S – 90° N" : "Available native levels";
+          if (values?.length) text = name === "vertical" ? valueText(values[0]) + " – " +
+            valueText(values[values.length - 1]) + (axis.units ? " " + axis.units : "") :
+            this.coordText(axis, 0) + " – " + this.coordText(axis, values.length - 1);
+          if (role === "reduce") text = "All native " + {longitude: "longitudes", latitude: "latitudes", vertical: "levels"}[name];
+          if (role === "reduce") caption += " · " + OP_NAMES[this.ops[name]].toLowerCase() + (part?.nodes ? " · " + part.nodes : "");
+        }
+      }
+      r.brief.textContent = text;
+      r.caption.textContent = caption || "";
+    }
   }
 
   contourSettings(prefix) {
@@ -991,6 +1125,7 @@ export class Explorer {
 
   /** Why the current roles cannot carry the wind layer, or "" (the server applies the same rule). */
   windUnavailable() {
+    if (this.solarLongitude()) return "switch to geocentric longitude for wind overlays.";
     const layer = this.quantity.layers?.wind, roles = this.roles();
     if (!layer?.available) return (layer?.reason || "this archive has no horizontal wind") + ".";
     if (!(["x", "y"].includes(roles.longitude) && ["x", "y"].includes(roles.latitude)))
@@ -1026,6 +1161,15 @@ export class Explorer {
       if (values.length) select.value = String(this.times[k] == null ? fallback : atOrBefore(values, this.times[k]));
     }
     t.index.hidden = role !== "fixed";
+    if (t.transport) {
+      t.transport.hidden = role !== "fixed";
+      const get = key => t.transport.querySelector('[data-id="' + key + '"]');
+      const index = Number(t.index.value);
+      get("time").max = String(Math.max(0,values.length-1)); get("time").value = String(index);
+      get("time-label").textContent = values.length ? this.links.timeText(axis,index) + " · " + (index+1) + "/" + values.length : "No saved states";
+      get("previous").disabled = index <= 0; get("next").disabled = index >= values.length-1;
+      get("play").disabled = get("time").disabled = values.length <= 1;
+    }
     t.first.hidden = t.last.hidden = !["x", "y", "reduce"].includes(role) || !values.length || this.quantity.recorded;
     const [a, b] = [Number(t.first.value), Number(t.last.value)].sort((m, n) => m - n);
     t.interval.hidden = t.first.hidden;
@@ -1049,7 +1193,10 @@ export class Explorer {
     v.representation.replaceChildren(...reps.map(r => option(r, q.vertical.representations[r].label +
       (allowed.includes(r) ? "" : " · unavailable here"), !allowed.includes(r))));
     v.representation.value = reps.includes(want) ? want : (allowed[0] ?? "");
-    if (!fixed && !reps.includes(want) && allowed.length) this.vaxis = allowed[0];   // a name this quantity lacks
+    if (!reps.includes(want) && allowed.length) {
+      if (fixed) this.vfixed.representation = allowed[0];
+      else this.vaxis = allowed[0];
+    }
     const rep = v.representation.value, discrete = this.discrete(rep);
     v.level.hidden = !fixed || !discrete;
     v.value.hidden = !fixed || discrete;
@@ -1123,6 +1270,8 @@ export class Explorer {
     for (const name of ["longitude", "latitude"]) {
       const r = this.rows[name], role = roles[name];
       sel[name] = {role};
+      if (name === "longitude" && role !== "none" && this.solarLongitude())
+        sel[name].representation = "solar";
       if (role === "fixed") {
         if (!r.value.validity.valid || r.value.value === "") return {error: "Enter a valid " + name + "."};
         sel[name].value = r.value.valueAsNumber;
@@ -1165,38 +1314,13 @@ export class Explorer {
 
   /** ``{selection, notes}`` for the globe, or ``{error}``. */
   globeSelection() {
-    const q = this.quantity, key = this.c.quantity.value, name = q.presentation.name, notes = [];
-    if (!onGlobe(q)) return {error: `${name} has no longitude × latitude field at one saved time: the globe shows ` +
-      "one saved state on one surface. The Explorer shows it."};
-    // The selection's saved time in seconds, resolved on the globe surface's own time axis (an airless
-    // skin may be sampled on another cadence than the profiles the Explorer plots).
-    const values = this.axisValues(), surface = this.links.manifest.time_axes[this.globeAxis()]?.values || [];
-    const seconds = this.times.index ?? values[Number(this.rows.time.index.value)];
-    const index = surface.length && Number.isFinite(seconds) ? atOrBefore(surface, seconds) : 0;
-    const sel = {quantity: key, longitude: {role: "x"}, latitude: {role: "y"}, time: {role: "fixed", index},
-      vertical: {role: "none"}};
-    if (surface.length && Number.isFinite(seconds) && surface[index] !== seconds)
-      notes.push(`Time: the globe's surface is saved on its own cadence; it shows ${surface[index]} s, the sample ` +
-        `at or before the selection's ${seconds} s.`);
-    if (q.vertical) {
-      const caps = q.coordinates.vertical, rep = this.vfixed.representation;
-      if (!caps.fixed.includes(rep)) return {error: `The globe's surface (${q.vertical.representations[rep]?.label || rep}) ` +
-        `is not available for ${name}.`};
-      let value;
-      if (this.discrete(rep)) {
-        const level = this.level();
-        value = rep === "native" ? level?.index : level?.[rep];
-      } else value = Number(this.vfixed.values[rep]);
-      if (!Number.isFinite(value)) return {error: "Enter a valid vertical value for the globe's surface."};
-      sel.vertical = {role: "fixed", representation: rep, value};
-      if (this.effective("vertical") !== "fixed") notes.push("Surface: the Explorer's fixed-surface setting (the " +
-        "Explorer itself " + (this.effective("vertical") === "reduce" ? "reduces the vertical coordinate" :
-          "plots the vertical coordinate along an axis; click a level in its plot to move the globe") + ").");
-    }
-    const role = this.effective("time");
-    if (role !== "fixed") notes.push("Time: the globe shows one saved state; the Explorer " +
-      (role === "reduce" ? "reduces time over its interval" : "plots time along an axis") + ".");
-    return {selection: sel, notes};
+    const roles = this.roles();
+    if (!(["x", "y"].includes(roles.longitude) && ["x", "y"].includes(roles.latitude) &&
+          roles.longitude !== roles.latitude && ["fixed", "none"].includes(roles.vertical) &&
+          ["fixed", "reduce"].includes(roles.time)))
+      return {error: "Globe unavailable for this view. Choose longitude and latitude as the two axes on a fixed surface."};
+    const {selection, error} = this.selection();
+    return error ? {error} : {selection, notes: ["Same field, surface and time selection as the analytical plot."]};
   }
 
   /** Time axis of the globe's surface: a native (or substrate) level's own, else the quantity's. */
@@ -1248,23 +1372,41 @@ export class Explorer {
     return this.quantity.vertical?.domain === "atmosphere" && this.vfixed.representation === "native" ? this.vfixed.level : null;
   }
 
+  solarLongitude() {
+    return this.rows.longitude?.representation?.value === "solar";
+  }
+
+  substellarLongitude() {
+    const row = this.rows.time;
+    const t = this.roles().time === "fixed" ? row.index.value : row.last.value;
+    return this.links.manifest.star?.axes?.[this.globeAxis()]?.[Number(t)]?.longitude ?? 0;
+  }
+
+  solarDegrees(hour, star = this.substellarLongitude()) {
+    return signedLongitude(star + 15 * (hour - 12));
+  }
+
+  solarHour(lon, star = this.substellarLongitude()) {
+    return wrap(12 + (lon - star) / 15, 24);
+  }
+
   setCursor(cursor) {
     this.cursor = cursor;
     this.rows.latitude.value.value = String(Number(cursor.lat.toFixed(4)));
-    this.rows.longitude.value.value = String(Number((((cursor.lon % 360) + 360) % 360).toFixed(4)));
+    this.rows.longitude.value.value = String(Number((this.solarLongitude() ? this.solarHour(cursor.lon) : signedLongitude(cursor.lon)).toFixed(4)));
     return this.update();
   }
 
   get rangeKey() {
     const d = this.data;
-    // One colour range per quantity, shared by every two-dimensional result of it.
+    // One color range per quantity, shared by every two-dimensional result of it.
     return d && d.axes.x && d.axes.y ? d.quantity : null;
   }
 
   storeRange() {
     const c = this.c, key = this.rangeKey;
     if (!key) return;
-    this.ranges.set(key, {mode: c["range-mode"].value, min: c["range-min"].value, max: c["range-max"].value});
+    this.ranges.set(key, {mode: c["range-mode"].value, min: c["range-min"].value, max: c["range-max"].value, exponent: this.rangeExponent});
     this.showRange();
     this.draw();
   }
@@ -1275,6 +1417,7 @@ export class Explorer {
     if (!key || key === this.rangeShown) return;
     this.rangeShown = key;
     const stored = this.ranges.get(key) ?? {mode: "auto", min: "", max: ""};
+    this.rangeExponent = stored.exponent;
     c["range-mode"].value = stored.mode; c["range-min"].value = stored.min; c["range-max"].value = stored.max;
     this.showRange();
   }
@@ -1283,6 +1426,14 @@ export class Explorer {
     const c = this.c, fixed = c["range-mode"].value === "fixed";
     c["range-wrap"].hidden = !fixed;
     c["range-max"].setCustomValidity(fixed && !this.fixedRange() ? "The maximum must exceed the minimum" : "");
+    c["range-high"].setCustomValidity(fixed && !this.fixedRange() ? "The maximum must exceed the minimum" : "");
+    const range = [c["range-min"].valueAsNumber,c["range-max"].valueAsNumber];
+    const exponent = this.rangeExponent ?? magnitude(range);
+    c["range-exponent"].value = String(exponent);
+    for (const [i,key] of ["range-low","range-high"].entries()) c[key].value =
+      Number.isFinite(range[i]) ? String(Number((range[i]/10**exponent).toPrecision(5))) : "";
+    c["range-description"].textContent = `Limits = mantissas × 10^${exponent} ${this.quantity.presentation.units || "(dimensionless)"}.` +
+      (fixed && !this.fixedRange() ? " Maximum must exceed minimum; showing the automatic range." : "");
   }
 
   fixedRange() {
@@ -1407,7 +1558,8 @@ export class Explorer {
     if (!a || a.coordinate !== "vertical") return a;
     const positive = a.values.every(v => v > 0);
     this.rows.vertical.scale.options[2].disabled = !positive;
-    const scale = this.display.scale === "auto" || (this.display.scale === "log" && !positive) ? a.scale : this.display.scale;
+    const defaultScale = a.representation === "sigma" ? "linear" : a.scale;
+    const scale = this.display.scale === "auto" || (this.display.scale === "log" && !positive) ? defaultScale : this.display.scale;
     const downward = this.display.direction === "auto" ? a.downward : this.display.direction === "down";
     return {...a, scale: scale === "log" && !positive ? "linear" : scale, downward};
   }
@@ -1421,53 +1573,72 @@ export class Explorer {
 
   plotSpec() {
     const d = this.data, p = d.presentation;
-    const label = (p.symbol ? p.name + " (" + p.symbol + ")" : p.name) + (p.units ? " · " + p.units : "");
+    const appearance = this.appearances.get(d.quantity) || {colormap: "auto", units: "auto"};
+    const unit = displayUnit(p.units, extent(d.values), appearance.units);
+    this.unit = unit;
+    const label = (p.symbol ? p.name + " (" + p.symbol + ")" : p.name) + (unit.units ? " · " + unit.units : "");
     const title = [this.links.runName() + " · " + d.description, this.identity(),
       [this.where(), this.timeText()].filter(Boolean).join(" · "), d.sampling];
     const diverging = Boolean(p.signed) || DIVERGING.test(d.quantity);
     const axes = ["x", "y"].filter(a => d.axes[a]);
     const atmosphere = this.quantity.vertical?.domain === "atmosphere" && d.quantity !== "mass_streamfunction";
-    if (!axes.length) return {kind: "value", title, label, value: d.values};
+    const display = {displayUnit: unit, colormap: appearance.colormap};
+    if (!axes.length) return {kind: "value", title, label, value: d.values, ...display};
     if (axes.length === 1) {
       const a = axes[0], coordinate = this.displayAxis(d[a]);
       return {kind: "line", orientation: a === "y" ? "profile" : "series", coordinate, values: d.values,
         markers: d.markers, title, valueLabel: label, diverging,
         surfaceLine: coordinate.coordinate === "vertical" && this.quantity.vertical?.domain === "substrate",
-        selected: coordinate.coordinate === "vertical" && atmosphere ? this.selectedLevel() : null};
+        selected: coordinate.coordinate === "vertical" && atmosphere ? this.selectedLevel() : null, ...display};
     }
-    const lon = ((this.cursor?.lon % 360) + 360) % 360;
-    const at = a => a.coordinate === "latitude" ? this.cursor?.lat : a.coordinate === "longitude" ? lon : NaN;
+    const at = a => a.coordinate === "latitude" ? this.cursor?.lat : a.coordinate !== "longitude" ? NaN :
+      a.representation === "solar" ? this.solarHour(this.cursor?.lon, a.substellar_longitude) :
+      (a.limits?.[0] < 0 ? signedLongitude(this.cursor?.lon) : wrap(this.cursor?.lon, 360));
     const w = d.companions?.wind_u && d.companions?.wind_v && this.windWanted();
     const wind = w ? {u: d.companions.wind_u.values, v: d.companions.wind_v.values, psi: d.companions.psi?.values,
+      divergent: d.companions.wind_divergent_u && d.companions.wind_divergent_v ?
+        {u: d.companions.wind_divergent_u.values, v: d.companions.wind_divergent_v.values} : null,
       info: d.wind, timeMean: d.roles.time === "reduce", settings: this.windSettings()} : null;
     const geometry = this.quantity.layers?.contours;
     const contours = geometry && this.c["contours-enabled"].checked ?
       {geometry, settings: this.contourSettings("contours")} : null;
     return {kind: "field", x: this.displayAxis(d.x), y: this.displayAxis(d.y), values: d.values, surface: d.surface,
       title, label, diverging, cursor: at(d.x), cursorY: at(d.y), range: this.fixedRange(), wind, contours,
-      selected: d.y.coordinate === "vertical" && d.y.representation === "sigma" && atmosphere ? this.selectedLevel() : null};
+      selected: d.y.coordinate === "vertical" && d.y.representation === "sigma" && atmosphere ? this.selectedLevel() : null, ...display};
   }
 
   draw() {
     const c = this.c;
     if (!this.data || this.pending) return;
+    this.syncCardSummaries(true);
     this.loadRange();
     const width = Math.max(320, c.plot.parentElement.clientWidth - 4 || 900);
     this.width = this.node.clientWidth;
     this.spec = this.plotSpec();
+    const appearance = this.appearances.get(this.data.quantity) || {colormap:"auto", units:"auto"};
+    c.colormap.value = appearance.colormap; c["unit-mode"].value = appearance.units;
+    c.colormap.disabled = this.spec.kind !== "field";
+    c.colormap.title = c.colormap.disabled ? "Color maps apply to two-dimensional fields" : "";
+    c["unit-label"].textContent = "Display unit: " + (this.unit.units || "dimensionless") +
+      (this.unit.factor !== 1 ? " · base unit: " + this.data.presentation.units : "");
+    if (c.quantity.selectedOptions[0]) c.quantity.selectedOptions[0].textContent = this.spec.label || this.spec.valueLabel;
+    c.provenance.textContent = [this.identity(), this.where(), this.timeText(), this.data.sampling].filter(Boolean).join(" · ");
     if (this.spec.kind === "value") {
       c.plot.hidden = true; this.layout = null;
-      this.status(this.spec.title[0] + ": " + (this.spec.value === null ? "masked" : valueText(this.spec.value)) +
-        " " + (this.data.presentation.units || ""));
+      this.status(this.spec.title[0] + ": " + (this.spec.value === null ? "masked" : displayNumber(this.spec.value, this.unit)) +
+        " " + this.unit.units);
       this.notes();
       return;
     }
     c.plot.hidden = false;
     c.plot.style.width = width + "px";
     const ratio = Math.min(devicePixelRatio, 2);
-    this.layout = this.spec.kind === "field" ? drawField(c.plot, this.spec, width, ratio) : drawLine(c.plot, this.spec, width, ratio);
+    // The DOM supplies the on-screen title and selection cards. Exports keep the complete provenance header.
+    const screen = {...this.spec, title: []};
+    this.layout = this.spec.kind === "field" ? drawField(c.plot, screen, width, ratio) : drawLine(c.plot, screen, width, ratio);
     c.plot.style.height = this.layout.height + "px";
     this.notes();
+    this.links.onResult?.(this.data, this.loaded);
   }
 
   notes() {
@@ -1479,8 +1650,8 @@ export class Explorer {
         if (!Number.isFinite(v)) continue;
         total++; if (v < range[0]) below++; else if (v > range[1]) above++;
       }
-      rows.push("Fixed colour range " + valueText(range[0]) + " to " + valueText(range[1]) + ": " + below + " of " + total +
-        " plotted values lie below it and " + above + " above it, drawn at the end colours.");
+      rows.push("Fixed color range " + valueText(range[0]) + " to " + valueText(range[1]) + ": " + below + " of " + total +
+        " plotted values lie below it and " + above + " above it, drawn at the end colors.");
     }
     for (const [name, part] of Object.entries(d.coordinates || {})) {
       if (part.role === "reduce" && part.rule) rows.push(NAMES[name] + " " + OP_NAMES[part.op || "mean"].toLowerCase() + ": " +
@@ -1541,7 +1712,7 @@ export class Explorer {
     const v = a.values[k];
     if (a.ticks === "time") return dayText(v);
     if (a.coordinate === "latitude") return degrees(v, "N", "S");
-    if (a.coordinate === "longitude") return numberText(v) + "°E";
+    if (a.coordinate === "longitude") return a.representation === "solar" ? solarText(v) : longitudeText(v);
     return (a.rows?.[k]?.label ? a.rows[k].label + " · " : "") + a.label.split(" (")[0] + " " + numberText(v) +
       (a.units ? " " + a.units : "");
   }
@@ -1553,13 +1724,13 @@ export class Explorer {
     const p = d.presentation, parts = [], symbol = this.symbol();
     if (this.layout.kind === "line") {
       const k = hit.index;
-      parts.push(this.coordText(this.spec.coordinate, k), symbol + " " + numberText(d.values[k]) + " " + p.units);
+      parts.push(this.coordText(this.spec.coordinate, k), symbol + " " + displayNumber(d.values[k], this.unit) + " " + this.unit.units);
       if (d.table) parts.push(d.table.columns.map((col, i) => col + " " + (typeof d.table.rows[k + (d.table.rows.length - d.values.length)]?.[i] === "number" ?
         numberText(d.table.rows[k + (d.table.rows.length - d.values.length)][i]) : "")).slice(1, 4).join(" · "));
     } else {
       parts.push(hit.column === undefined ? this.coordText(d.y, hit.row) : this.coordText(d.x, hit.column));
       if (hit.surface) {
-        parts.push("diagnosed skin (depth 0)", symbol + " " + numberText(surfaceValue(d, d.surface, hit)) + " " + p.units);
+        parts.push("diagnosed skin (depth 0)", symbol + " " + displayNumber(surfaceValue(d, d.surface, hit), this.unit) + " " + this.unit.units);
       } else {
         const k = hit.row;
         parts.push(this.coordText(d.y, k));
@@ -1568,7 +1739,7 @@ export class Explorer {
           if (Number.isFinite(v)) parts.push(companion.label + " " + numberText(v) + " " + companion.units);
         }
         const v = d.values[k][hit.column];
-        parts.push(symbol + " " + (v === null ? "masked" : valueText(v)) + " " + p.units);
+        parts.push(symbol + " " + (v === null ? "masked" : displayNumber(v, this.unit)) + " " + this.unit.units);
       }
     }
     c.readout.textContent = parts.filter(Boolean).join(" · ");
@@ -1586,7 +1757,13 @@ export class Explorer {
       for (const [a, k] of [["x", hit.column], ["y", hit.row]]) {
         if (!Number.isInteger(k)) continue;
         if (d[a].coordinate === "latitude") at.lat = d[a].values[k];
-        if (d[a].coordinate === "longitude") at.lon = d[a].values[k];
+        if (d[a].coordinate === "longitude") {
+          const axis = d[a], other = d[a === "x" ? "y" : "x"];
+          const t = a === "x" ? hit.row : hit.column;
+          const star = other.coordinate === "time" && Number.isInteger(t) ?
+            axis.substellar_longitudes?.[t] : axis.substellar_longitude;
+          at.lon = axis.representation === "solar" ? this.solarDegrees(axis.values[k], star) : axis.values[k];
+        }
       }
       if ("lat" in at || "lon" in at) this.links.onCursor({lat: at.lat ?? this.cursor?.lat ?? 0, lon: at.lon ?? this.cursor?.lon ?? 0});
     } else if (this.spec.coordinate.coordinate === "vertical" && atmosphere && this.c["link-level"].checked) {

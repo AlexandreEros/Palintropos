@@ -6,6 +6,16 @@ external reference model, conservation diagnostics, the geodesic-vs-Gauss
 quadrature discussion, orientation/rotation-equivalence tests, and the known
 numerical risks that remain open.
 
+> **Standing under the reproducibility policy.** Every result on this page
+> is historical evidence about the implementation and execution path that
+> produced it. Under the [reproducibility policy](REPRODUCIBILITY.md) of
+> 11 December 2026, none of these results yet validates the current general
+> simulator. No capsule records a fully expanded canonical invocation, and
+> Held–Suarez, radiative and airless runs went through model-specific
+> programs. The [audit](validation/REPRODUCIBILITY-AUDIT.md) classifies each
+> claim. The current framework has not been evaluated against these
+> benchmarks.
+
 > **Reading guide.** The **Gauss latitude–longitude backend is the stronger
 > quadrature reference**: tensor-product Gauss–Legendre × periodic longitude
 > gives floating-point-exact analysis for band-limited fields and exact
@@ -135,7 +145,10 @@ leaked mass. [Completed results](held_suarez/STATUS.md),
 [criteria](held_suarez/ACCEPTANCE.md), [protocol](held_suarez/PROTOCOL.md)
 and [reference configuration](held_suarez/REFERENCE_CONFIG.json) define
 the claim. This is a dry forced benchmark, not general planetary-climate
-validation or evidence of implemented radiative heating.
+validation or evidence of implemented radiative heating. Run 002 was
+executed by the benchmark-specific Held–Suarez driver, so under the
+[reproducibility policy](REPRODUCIBILITY.md) its verdicts document that
+driver and do not validate the general PE simulator.
 
 ## Terrain and saved-state visualization
 

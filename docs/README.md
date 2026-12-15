@@ -8,6 +8,7 @@ when the repository is imported into a wiki.
 | Reference | Purpose |
 | --- | --- |
 | [Architecture](ARCHITECTURE.md) | Layer contracts, CPU/GPU boundaries, configuration, provenance and tests |
+| [Reproducibility policy](REPRODUCIBILITY.md) | What validates Palintropos and what a capsule must record (owner policy, normative); [audit of current benchmarks](validation/REPRODUCIBILITY-AUDIT.md) |
 | [Validation](VALIDATION.md) | Accepted results and their scientific limits |
 | [Current limitations](KNOWN_LIMITATIONS.md) | Unresolved restrictions with source/evidence links |
 | [Changelog](../CHANGELOG.md), [releases](RELEASING.md) | What each version contains and validates, and when a change needs an entry; the release procedure |

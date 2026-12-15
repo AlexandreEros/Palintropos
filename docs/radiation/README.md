@@ -664,6 +664,11 @@ step and `radiation_interval` already reduces it.
 
 ## 9. Reproduce
 
+These commands use presets and the model-specific radiative launcher. They
+regenerate the runs below, but they are not canonical invocations in the
+sense of the [reproducibility policy](../REPRODUCIBILITY.md)
+([audit](../validation/REPRODUCIBILITY-AUDIT.md)).
+
 The `column` command solves its column on the CPU, with the native CPU
 radiation library. Build it once per checkout with GCC or Clang
 (`pip install -e .`, or `python setup.py build_ext --inplace` for a checkout

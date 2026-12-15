@@ -17,7 +17,10 @@ What it can do today:
   with conservation diagnostics. The PE core reproduced the Held–Suarez
   benchmark climate and shallow water agreed with an external model on
   Williamson test case 5, both measured at earlier commits
-  ([validation](#validation-measured-not-guaranteed)).
+  ([validation](#validation-measured-not-guaranteed)). Under the
+  [reproducibility policy](docs/REPRODUCIBILITY.md), neither result yet
+  validates the current general simulator
+  ([audit](docs/validation/REPRODUCIBILITY-AUDIT.md)).
 - **Atmospheric physics for the PE core.** Two-stream gray radiation, dry
   convective adjustment, a slab surface with sensible-heat exchange, and
   frictional heating, plus optional boundary-layer diffusion, a
@@ -40,7 +43,10 @@ development. Experiments are currently set up from presets, configuration
 files or Python; making the whole experiment lifecycle usable without
 writing code is the main direction of the project. The physics is dry: there
 is no moisture, cloud or aerosol model, and terrain is fixed. Held–Suarez and
-Williamson 5 are validated results; gray radiation is tested in a restricted
+Williamson 5 passed their acceptance criteria at earlier commits, Held–Suarez
+through a benchmark-specific driver; neither has yet been evaluated through
+the general framework as the [reproducibility policy](docs/REPRODUCIBILITY.md)
+requires; gray radiation is tested in a restricted
 regime; the Mars, THAI and correlated-k work is development. Running over a
 real planet's terrain or with its parameters does not make a run a model of
 that planet's climate. Details: [limitations](#limitations),
@@ -143,7 +149,7 @@ the long forced runs ([SEMI_IMPLICIT.md](src/tropoi/temporal/SEMI_IMPLICIT.md)).
 |---|---|---|---|---|
 | **Barotropic vorticity (BVE)** | `tropoi run bve` | relative vorticity | RH4 traveling wave on both grids; conservation and rotation-equivalence tests | Single layer, non-divergent. Optional Laplacian viscosity has no stability control of its own |
 | **Rotating shallow water (SWE)** | `tropoi run swe` | vorticity, divergence, perturbation thickness geopotential | Linear gravity-wave dispersion, Williamson 2, exact lake at rest over terrain, Williamson 5 compared with an external model | Inviscid, single layer. Terrain is an analytic Gaussian mountain, the benchmark cone, or imported from an elevation file through a saved initial state ([TERRAIN_IMPORT.md](src/tropoi/spatial/terrain/IMPORT.md)) |
-| **Dry hydrostatic primitive equations (PE)** | `tropoi run pe` (RK4); `python -m tropoi.run.held_suarez` (HS experiment) | per-level vorticity, divergence, temperature; ln surface pressure | Exact rest; smooth short evolution; analytic orographic balance (to roundoff on the Gauss grid); **Held–Suarez forced climate, 1200 days at T42L20, all three acceptance tiers passed** ([STATUS.md](docs/held_suarez/STATUS.md)) | Fixed user-chosen step, no CFL controller, no energy-conservation claim. Forcing is Held–Suarez only (Newtonian relaxation + Rayleigh friction, ∇⁸ hyperdiffusion); no moisture; radiation only through the radiative experiment driver |
+| **Dry hydrostatic primitive equations (PE)** | `tropoi run pe` (RK4); `python -m tropoi.run.held_suarez` (HS experiment) | per-level vorticity, divergence, temperature; ln surface pressure | Exact rest; smooth short evolution; analytic orographic balance (to roundoff on the Gauss grid); Held–Suarez forced climate, 1200 days at T42L20: all three acceptance tiers passed with the benchmark-specific driver ([STATUS.md](docs/held_suarez/STATUS.md)); not yet evaluated through the general framework ([reproducibility audit](docs/validation/REPRODUCIBILITY-AUDIT.md)) | Fixed user-chosen step, no CFL controller, no energy-conservation claim. Forcing is Held–Suarez only (Newtonian relaxation + Rayleigh friction, ∇⁸ hyperdiffusion); no moisture; radiation only through the radiative experiment driver |
 
 Two further drivers build on these cores and on the shared physics:
 
@@ -151,6 +157,12 @@ Two further drivers build on these cores and on the shared physics:
 |---|---|---|---|
 | **Radiative–dynamical** | `python -m tropoi.run.radiative run --preset … --run-dir DIR` | The PE core with radiation, convection, surface and optional boundary-layer physics | Gray Earth and Jupiter presets tested at T21 ([radiation status](docs/radiation/README.md)); Mars and THAI presets are development |
 | **Airless worlds** | `python -m tropoi.run.airless run --preset … \| --config FILE` | Conduction through stratified regolith under orbital illumination | Verified against analytical solutions and an independent code ([Planet One status](docs/validation/PLANET-ONE-STATUS.md)) |
+
+Both drivers, and the Held–Suarez experiment, are separate programs selected
+by the experiment's model, reached through presets or launchers. Their
+results are historical evidence about those programs; the
+[reproducibility audit](docs/validation/REPRODUCIBILITY-AUDIT.md) records
+what the [policy](docs/REPRODUCIBILITY.md) still requires.
 
 BVE and SWE recompute their timestep ceiling after every accepted state;
 SWE includes the gravity-wave speed. The PE command uses a fixed RK4 step;
@@ -455,6 +467,11 @@ configurations. They are not analytic guarantees. Conservation is measured, not
 proven: the saved state keeps modes above the cut at which nonlinear tendencies
 are truncated.
 
+They are historical evidence about the implementation and execution path that
+produced them. None yet validates the current general simulator in the sense of
+the [reproducibility policy](docs/REPRODUCIBILITY.md): see the
+[audit](docs/validation/REPRODUCIBILITY-AUDIT.md).
+
 | Evidence | Result | When and where |
 |---|---|---|
 | Williamson 5 vs the MRI-JMA reference model, day-0 check with tolerances fixed in advance (T42, T63) | **passed** by 3–4 orders of magnitude | commit `668e6c9a`, 2026-07-30; Gauss grid; NVIDIA RTX PRO 6000 Blackwell on Google Colab |
@@ -467,7 +484,8 @@ are truncated.
 Each result was measured with the implementation at the commit shown. Later
 changes, such as v0.4.0's default transform and grid, have not yet been
 re-evaluated against these benchmarks; that needs fresh runs against the same
-acceptance criteria, not the old runs' checksums.
+acceptance criteria, not the old runs' checksums, composed through the public
+CLI and the general framework ([policy §8](docs/REPRODUCIBILITY.md#8-acceptance-criteria)).
 
 **Williamson 5 is a comparison between two numerical models.** Williamson 5
 has no exact solution: the reference is another model's high-resolution
@@ -479,7 +497,7 @@ order (two resolutions cannot measure one).
 The day-zero field contract checks that the MRI reference and solver use
 the same free surface, fluid depth and mountain before comparing evolved
 states. The source-cited [field semantics](notebooks/W5_MRI_SEMANTIC_AUDIT.md)
-and [pinned notebooks](notebooks/README.md) preserve that reproducible contract.
+and [pinned notebooks](notebooks/README.md) preserve that contract.
 
 **Tests.** [CPU CI](.github/workflows/tests.yml) runs configuration, storage,
 host reconstruction, visualization and architecture checks without CuPy;

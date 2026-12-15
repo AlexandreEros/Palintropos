@@ -14,7 +14,7 @@ Three questions are kept apart, because each has its own kind of answer:
 | Question | What answers it | Example |
 | --- | --- | --- |
 | **Artifact identity**: has an archived artifact kept its original bytes? | Checksums and receipts (`SHA256SUMS`, `tropoi capsule verify`) | A Held–Suarez capsule's states are the bytes that run wrote |
-| **Experiment identity**: which physical and numerical experiment was run? | The resolved configuration, its `config_sha256`, the commit and environment in its manifest | `earth-gray-dry` at T21L25 with frictional heating, from a stated commit |
+| **Experiment identity**: which physical and numerical experiment was run? | The canonical CLI invocation archived in the capsule, fully expanded, with the source revision, environment and dataset checksums ([reproducibility policy](REPRODUCIBILITY.md)). Required, and not yet recorded by any run (#124). A configuration hash is a diagnostic, not the identity | A `tropoi run` command line that states every planetary, orbital, physical and numerical input, at a stated commit |
 | **Numerical equivalence**: does an implementation meet the mathematical and physical requirements of what it computes? | Requirements derived from the mathematics and physics (below) | A new transform agrees with exact spherical-harmonic analysis to round-off |
 
 From this follow four rules.
@@ -40,12 +40,19 @@ From this follow four rules.
    code. Archived runs keep their bytes, their configuration and the commit
    that produced them; reproducing one byte for byte means checking out that
    commit, not freezing `main`.
-3. **Benchmarks are re-run, not inherited.** A run made with an earlier
-   implementation documents that implementation. Evidence about the current
-   implementation comes from running the benchmark again against an
-   acceptance specification that exists independently of earlier runs'
-   checksums. Until that has been done, say that the current implementation
-   has not been evaluated against the benchmark.
+3. **Benchmarks are re-run, not inherited, and only through the public
+   interface.** A run made with an earlier implementation documents that
+   implementation. Evidence about the current implementation comes from
+   running the benchmark again against an acceptance specification that
+   exists independently of earlier runs' checksums, by the procedure of
+   [the reproducibility policy, §8](REPRODUCIBILITY.md#8-acceptance-criteria):
+   the explicitly composed invocation through the documented `tropoi` CLI
+   and the ordinary simulation framework, with no preset, experiment
+   definition or benchmark-specific runner present, followed by a
+   one-input perturbation. A benchmark that needs a benchmark-specific
+   implementation does not validate the general simulator. Until the
+   procedure has been carried out, say that the current implementation has
+   not been evaluated against the benchmark.
 4. **A change in floating-point bits is not by itself a compatibility
    event.** Users are affected when results change beyond what the
    requirements of the quantity allow, when defaults, configurations,

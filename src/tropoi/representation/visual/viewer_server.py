@@ -87,7 +87,7 @@ def _star(manifest):
     return dict(axes=axes, source="configured insolation geometry")
 
 
-_MAP_AXES = ("snapshots", "surface_samples", "profile_samples", "every_step")
+_MAP_AXES = ("snapshots", "ground", "slab", "surface_samples", "profile_samples", "every_step")
 
 
 class ViewerSession:

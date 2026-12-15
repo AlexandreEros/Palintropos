@@ -123,7 +123,7 @@ def test_structure_selections_on_ben2_and_statistics_core(live):
                                      vertical=dict(role="y", representation="geopotential_height"),
                                      time=dict(role="fixed", index=last))))
     where = column["coordinates"]["longitude"]
-    assert where["sampling"] == "native Gaussian grid node" and where["value"] == 281.25
+    assert where["sampling"] == "native Gaussian grid node" and where["value"] == -78.75
     assert len(column["values"]) == len(column["y"]["values"]) == 40
     # Slab Tₛ and the lowest-level air temperature are separate quantities.
     surface_t = [m for m in column["markers"] if m["kind"] == "surface"][0]

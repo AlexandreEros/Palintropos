@@ -78,6 +78,7 @@ flowchart LR
     p_tropoi_orepresentation_oarchive -->|2| n_tropoi_ospatial_osigma__coordinate
     p_tropoi_orepresentation_oarchive -->|2| n_tropoi_ospatial_ospecification
     p_tropoi_orepresentation_oarchive -->|1| n_tropoi_ospatial_otruncation
+    p_tropoi_orepresentation_oarchive -.->|1| n_tropoi_ospatial_overtical
     p_tropoi_orepresentation_odiagnostics -->|1| n_tropoi_ospatial_olaplacian
     p_tropoi_orepresentation_odiagnostics -->|2| n_tropoi_ospatial_osigma__coordinate
     p_tropoi_orepresentation_odiagnostics -->|1| n_tropoi_ospatial_otruncation
