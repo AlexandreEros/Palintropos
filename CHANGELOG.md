@@ -23,6 +23,16 @@ software, never a planetary result:
 
 ### Added
 
+- **Colab GPU runs from a cloud session over HTTPS** (tooling).
+  `tools/colab/colab_http.py` talks JSON-RPC to Colab's MCP endpoint with
+  Google credentials and a quota project, independently of any Claude
+  connector, and reports execution, stream and cleanup failures as such;
+  `colab_jobs.py` runs long work as a detached job polled with short calls
+  (a held call is cut off at 300 s from the cloud container);
+  `colab_run.py` runs a `tropoi run` (or pytest) at a pinned commit in
+  short, repeatable steps: create, launch, poll, fetch with SHA-256 checks,
+  release with a confirmed deletion. T4 validation evidence in
+  `tools/colab/evidence/colab-http-gpu-2026-12-13/`.
 - **Experiment documents and one catalogue behind `tropoi run`, `list` and
   `inspect`** (migration). An experiment is one TOML or JSON document in
   sections shared by every model (planet, orbit, star, atmosphere, surface,
