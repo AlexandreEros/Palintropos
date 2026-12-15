@@ -14,7 +14,7 @@ def test_cards_describe_selection_and_disclosures_do_not_evaluate(browser):
             def brief(name):
                 return page.eval(f"viewer.explorer.rows.{name}.brief.textContent")
             domains = [brief("longitude"), brief("latitude")]
-            assert "360" in domains[0] and "90" in domains[1]
+            assert "180°W" in domains[0] and "180°E" in domains[0] and "90" in domains[1]
             click_field(page, 20, 120)
             until(page, READY + " && Math.abs(viewer.cursor.lon - 120) < 3")
             assert [brief("longitude"), brief("latitude")] == domains

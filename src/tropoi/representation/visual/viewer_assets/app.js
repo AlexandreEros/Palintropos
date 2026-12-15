@@ -109,7 +109,7 @@ function scaleTogether() {
 }
 
 // The globe draws one saved state on one surface (``onGlobe``).
-const mapKeys = () => Object.keys(quantities).filter(k => onGlobe(quantities[k]));
+const mapKeys = () => Object.keys(quantities).filter(k => !quantities[k].legacy && onGlobe(quantities[k]));
 
 class Panel {
   /** ``linked``: a projection of the evaluated Explorer field. Its time controls live in

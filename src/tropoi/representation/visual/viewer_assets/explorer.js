@@ -30,11 +30,14 @@ const OP_NAMES = {mean: "Mean", min: "Minimum", max: "Maximum"};
 const DIVERGING = /^(u|v|zeta|delta|phi|mass_streamfunction|conducted_flux)$/;
 
 const degrees = (value, positive, negative) => Math.abs(value).toFixed(2) + "°" + (value < 0 ? negative : positive);
-export const place = c => {
-  const east = ((c.lon % 360) + 360) % 360, signed = ((c.lon + 540) % 360) - 180;
-  return degrees(c.lat, "N", "S") + ", " + numberText(Number(east.toFixed(4))) + "°E" +
-    (signed < 0 ? " (" + degrees(signed, "E", "W") + ")" : "");
+const wrap = (value, period) => ((value % period) + period) % period;
+const signedLongitude = value => wrap(value + 180, 360) - 180;
+const longitudeText = value => value ? numberText(Math.abs(value)) + (value < 0 ? "°W" : "°E") : "0°";
+const solarText = value => {
+  const minutes = Math.round(value * 60);
+  return String(Math.floor(minutes / 60)).padStart(2, "0") + ":" + String(minutes % 60).padStart(2, "0");
 };
+export const place = c => degrees(c.lat, "N", "S") + ", " + longitudeText(signedLongitude(c.lon));
 const valueText = v => Number.isFinite(v) && v !== 0 && (Math.abs(v) >= 1e6 || Math.abs(v) < 1e-3) ?
   v.toExponential(3).replace("e+", "e") : numberText(v);
 const pressureText = p => p >= 100 ? numberText(p / 100) + " hPa" : numberText(p) + " Pa";
@@ -110,8 +113,12 @@ function edgesOf(axis) {
 function tickSet(axis, lo, hi) {
   if (axis.ticks === "latitude") return {ticks: [-90, -60, -30, 0, 30, 60, 90].filter(t => t >= lo - 1e-9 && t <= hi + 1e-9),
     label: t => t ? Math.abs(t) + "°" + (t < 0 ? "S" : "N") : "0°"};
-  if (axis.ticks === "longitude") return {ticks: [0, 60, 120, 180, 240, 300, 360].filter(t => t >= lo - 1e-9 && t <= hi + 1e-9),
-    label: t => t + "°E"};
+  if (axis.ticks === "longitude" || axis.ticks === "solar") {
+    const ticks = axis.ticks === "solar" ? [0, 4, 8, 12, 16, 20, 24] :
+      [-180, -120, -60, 0, 60, 120, 180, 240, 300, 360];
+    return {ticks: ticks.filter(t => t >= lo - 1e-9 && t <= hi + 1e-9),
+      label: axis.ticks === "solar" ? solarText : longitudeText};
+  }
   if (axis.ticks === "time") {
     const days = niceTicks(lo / 86400, hi / 86400);
     return {ticks: days.map(d => d * 86400), label: t => numberText(Number((t / 86400).toPrecision(8)))};
@@ -651,9 +658,10 @@ export class Explorer {
       values: {sigma: "0.5", pressure: "50000", geopotential_height: "1000", height_above_surface: "1000"}};
     this.vaxis = "sigma";
     this.times = {index: null, first: null, last: null};
-    const c = this.c, keys = Object.keys(this.explorer.quantities);
+    const c = this.c, keys = Object.keys(this.explorer.quantities).filter(k => !this.explorer.quantities[k].legacy);
     this.fillQuantities("");
-    c.quantity.value = keys.includes("temperature") ? "temperature" : keys[0];
+    c.quantity.value = keys.includes("temperature") ? "temperature" :
+      keys.includes("ground_temperature") ? "ground_temperature" : keys[0];
     this.buildRows();
     c.quantity.onchange = () => { this.update(); };
     c["quantity-search"].oninput = () => this.fillQuantities(c["quantity-search"].value);
@@ -743,6 +751,7 @@ export class Explorer {
     const words = filter.trim().toLowerCase().split(/\s+/).filter(Boolean);
     const groups = new Map();
     for (const key of Object.keys(quantities)) {
+      if (quantities[key].legacy) continue;
       const p = quantities[key].presentation;
       const text = [key, p.name, p.symbol, p.units, p.group].join(" ").toLowerCase();
       if (words.length && !words.every(w => text.includes(w)) && key !== keep) continue;
@@ -830,7 +839,13 @@ export class Explorer {
         parts.value.setAttribute("aria-label", NAMES[name] + " (degrees " + (name === "latitude" ? "north" : "east") + ")");
         if (name === "latitude") { parts.value.min = "-90"; parts.value.max = "90"; }
         parts.value.onchange = () => {
-          const lat = this.rows.latitude.value.valueAsNumber, lon = this.rows.longitude.value.valueAsNumber;
+          const lat = this.rows.latitude.value.valueAsNumber;
+          const value = this.rows.longitude.value.valueAsNumber;
+          const lon = this.solarLongitude() ? this.solarDegrees(value) : value;
+          if (this.solarLongitude() && name === "longitude" && parts.value.validity.valid) {
+            this.links.onCursor({lat: Number.isFinite(lat) ? lat : this.cursor?.lat ?? 0, lon});
+            return;
+          }
           if (Number.isFinite(lat) && Number.isFinite(lon)) this.links.onCursor({lat, lon});
           else this.update();
         };
@@ -838,7 +853,20 @@ export class Explorer {
         const representation = document.createElement("select");
         representation.setAttribute("aria-label", NAMES[name] + " representation");
         representation.append(option("native", name === "longitude" ? "Body-fixed longitude" : "Geocentric latitude"));
-        if (name === "longitude") representation.append(option("solar", "Local solar time · not yet available", true));
+        if (name === "longitude") {
+          parts.representation = representation;
+          const supported = !!this.links.manifest.star && this.links.manifest.source.format !== "airless-columns";
+          representation.append(option("solar", "Local solar hour", !supported));
+          representation.onchange = () => {
+            const solar = this.solarLongitude();
+            parts.value.min = solar ? "0" : "-180";
+            parts.value.max = solar ? "24" : "180";
+            parts.value.setAttribute("aria-label", solar ? "Local solar hour (0 to 24)" : "Longitude (degrees east)");
+            this.setCursor(this.cursor || {lat: 0, lon: 0});
+          };
+          parts.value.min = "-180";
+          parts.value.max = "180";
+        }
         else representation.append(option("geodetic", "Geodetic latitude · not yet available", true));
         const representationLabel = Object.assign(document.createElement("label"), {textContent: "Representation"});
         representationLabel.append(representation);
@@ -957,7 +985,7 @@ export class Explorer {
     c.definition.textContent = p.definition + (q.evaluation ? " Evaluation: " + q.evaluation + "." : "");
     c.dependencies.textContent = "Coordinates: " + COORDINATES.filter(n => !lacks(q.coordinates[n])).map(n =>
       n === "vertical" && q.vertical ? "vertical (" + q.vertical.levels.length + " native " +
-        (q.vertical.domain === "substrate" ? "levels incl. the skin" : "levels") + ")" :
+        (q.vertical.levels.some(l => l.kind === "surface") ? "levels incl. the skin" : "levels") + ")" :
       n === "time" ? "time (" + this.axisValues().length + " " + (this.links.manifest.time_axes[q.time_axis]?.label || "saved") +
         " samples)" : n).join(", ") + ".";
     for (const name of COORDINATES) {
@@ -1013,7 +1041,7 @@ export class Explorer {
       r.badge.hidden = !["x", "y"].includes(role);
       let text = "Not a coordinate of this quantity", caption = "Setting retained for compatible quantities";
       if (role !== "none") {
-        caption = name === "longitude" ? "Body-fixed longitude · east-positive" : name === "latitude" ?
+        caption = name === "longitude" ? (this.solarLongitude() ? "Local solar hour · noon under the star" : "Geocentric longitude") : name === "latitude" ?
           "Geocentric latitude" : name === "time" ? "Saved states only" :
           this.quantity.vertical?.representations[r.representation.value]?.label || "Native levels";
         if (name === "time") {
@@ -1027,7 +1055,8 @@ export class Explorer {
           else if (role === "fixed" && values.length) caption = "Saved state " + (Number(r.index.value) + 1) + " / " + values.length;
         } else if (role === "fixed") {
           if (name === "latitude") text = degrees(part?.value ?? r.value.valueAsNumber, " N", " S");
-          else if (name === "longitude") text = numberText(part?.value ?? r.value.valueAsNumber) + "° E";
+          else if (name === "longitude") text = this.solarLongitude() ? solarText(part?.value ?? r.value.valueAsNumber) :
+            longitudeText(part?.value ?? r.value.valueAsNumber);
           else {
             const rep = r.representation.value, level = this.level();
             text = this.discrete(rep) ? r.level.selectedOptions[0]?.textContent || "Native level" :
@@ -1044,7 +1073,7 @@ export class Explorer {
         } else {
           const axis = role === "x" || role === "y" ? data?.[role] : null;
           const values = axis?.values;
-          text = name === "longitude" ? "0° – 360° E" : name === "latitude" ? "90° S – 90° N" : "Available native levels";
+          text = name === "longitude" ? (this.solarLongitude() ? "00:00 – 24:00" : "180°W – 180°E") : name === "latitude" ? "90° S – 90° N" : "Available native levels";
           if (values?.length) text = name === "vertical" ? valueText(values[0]) + " – " +
             valueText(values[values.length - 1]) + (axis.units ? " " + axis.units : "") :
             this.coordText(axis, 0) + " – " + this.coordText(axis, values.length - 1);
@@ -1084,6 +1113,7 @@ export class Explorer {
 
   /** Why the current roles cannot carry the wind layer, or "" (the server applies the same rule). */
   windUnavailable() {
+    if (this.solarLongitude()) return "switch to geocentric longitude for wind overlays.";
     const layer = this.quantity.layers?.wind, roles = this.roles();
     if (!layer?.available) return (layer?.reason || "this archive has no horizontal wind") + ".";
     if (!(["x", "y"].includes(roles.longitude) && ["x", "y"].includes(roles.latitude)))
@@ -1225,6 +1255,8 @@ export class Explorer {
     for (const name of ["longitude", "latitude"]) {
       const r = this.rows[name], role = roles[name];
       sel[name] = {role};
+      if (name === "longitude" && role !== "none" && this.solarLongitude())
+        sel[name].representation = "solar";
       if (role === "fixed") {
         if (!r.value.validity.valid || r.value.value === "") return {error: "Enter a valid " + name + "."};
         sel[name].value = r.value.valueAsNumber;
@@ -1325,10 +1357,28 @@ export class Explorer {
     return this.quantity.vertical?.domain === "atmosphere" && this.vfixed.representation === "native" ? this.vfixed.level : null;
   }
 
+  solarLongitude() {
+    return this.rows.longitude?.representation?.value === "solar";
+  }
+
+  substellarLongitude() {
+    const row = this.rows.time;
+    const t = this.roles().time === "fixed" ? row.index.value : row.last.value;
+    return this.links.manifest.star?.axes?.[this.globeAxis()]?.[Number(t)]?.longitude ?? 0;
+  }
+
+  solarDegrees(hour, star = this.substellarLongitude()) {
+    return signedLongitude(star + 15 * (hour - 12));
+  }
+
+  solarHour(lon, star = this.substellarLongitude()) {
+    return wrap(12 + (lon - star) / 15, 24);
+  }
+
   setCursor(cursor) {
     this.cursor = cursor;
     this.rows.latitude.value.value = String(Number(cursor.lat.toFixed(4)));
-    this.rows.longitude.value.value = String(Number((((cursor.lon % 360) + 360) % 360).toFixed(4)));
+    this.rows.longitude.value.value = String(Number((this.solarLongitude() ? this.solarHour(cursor.lon) : signedLongitude(cursor.lon)).toFixed(4)));
     return this.update();
   }
 
@@ -1526,8 +1576,9 @@ export class Explorer {
         surfaceLine: coordinate.coordinate === "vertical" && this.quantity.vertical?.domain === "substrate",
         selected: coordinate.coordinate === "vertical" && atmosphere ? this.selectedLevel() : null, ...display};
     }
-    const lon = ((this.cursor?.lon % 360) + 360) % 360;
-    const at = a => a.coordinate === "latitude" ? this.cursor?.lat : a.coordinate === "longitude" ? lon : NaN;
+    const at = a => a.coordinate === "latitude" ? this.cursor?.lat : a.coordinate !== "longitude" ? NaN :
+      a.representation === "solar" ? this.solarHour(this.cursor?.lon, a.substellar_longitude) :
+      (a.limits?.[0] < 0 ? signedLongitude(this.cursor?.lon) : wrap(this.cursor?.lon, 360));
     const w = d.companions?.wind_u && d.companions?.wind_v && this.windWanted();
     const wind = w ? {u: d.companions.wind_u.values, v: d.companions.wind_v.values, psi: d.companions.psi?.values,
       info: d.wind, timeMean: d.roles.time === "reduce", settings: this.windSettings()} : null;
@@ -1644,7 +1695,7 @@ export class Explorer {
     const v = a.values[k];
     if (a.ticks === "time") return dayText(v);
     if (a.coordinate === "latitude") return degrees(v, "N", "S");
-    if (a.coordinate === "longitude") return numberText(v) + "°E";
+    if (a.coordinate === "longitude") return a.representation === "solar" ? solarText(v) : longitudeText(v);
     return (a.rows?.[k]?.label ? a.rows[k].label + " · " : "") + a.label.split(" (")[0] + " " + numberText(v) +
       (a.units ? " " + a.units : "");
   }
@@ -1689,7 +1740,13 @@ export class Explorer {
       for (const [a, k] of [["x", hit.column], ["y", hit.row]]) {
         if (!Number.isInteger(k)) continue;
         if (d[a].coordinate === "latitude") at.lat = d[a].values[k];
-        if (d[a].coordinate === "longitude") at.lon = d[a].values[k];
+        if (d[a].coordinate === "longitude") {
+          const axis = d[a], other = d[a === "x" ? "y" : "x"];
+          const t = a === "x" ? hit.row : hit.column;
+          const star = other.coordinate === "time" && Number.isInteger(t) ?
+            axis.substellar_longitudes?.[t] : axis.substellar_longitude;
+          at.lon = axis.representation === "solar" ? this.solarDegrees(axis.values[k], star) : axis.values[k];
+        }
       }
       if ("lat" in at || "lon" in at) this.links.onCursor({lat: at.lat ?? this.cursor?.lat ?? 0, lon: at.lon ?? this.cursor?.lon ?? 0});
     } else if (this.spec.coordinate.coordinate === "vertical" && atmosphere && this.c["link-level"].checked) {

@@ -60,6 +60,29 @@ class RadiativeStorage:
         self.surfaces = self._index("surface", (c["nlat"] * c["nlon"],), "f")
         if self.surfaces.keys() - self.states.keys():
             raise ValueError("Slab snapshot without a matching atmospheric day")
+        self.ground = {}
+        self.depth_interfaces = ()
+        surface = c.get("surface") or {}
+        if surface.get("kind") == "conductive" and any(
+                resource(self.run_dir, "states").glob("substrate-[ds]*.npy")):
+            from tropoi.spatial.vertical import stratified_interfaces
+            mesh = surface["mesh"]
+            if mesh["kind"] == "interfaces":
+                self.depth_interfaces = tuple(map(float, mesh["interfaces"]))
+            elif mesh["kind"] == "stratified":
+                self.depth_interfaces = stratified_interfaces(
+                    [s["bottom"] for s in surface["strata"]],
+                    mesh["top_thickness"], mesh["max_stretch"])
+            else:
+                raise ValueError("Unknown archived substrate mesh")
+            if (len(self.depth_interfaces) < 2 or self.depth_interfaces[0] != 0
+                    or not np.isfinite(self.depth_interfaces).all()
+                    or not np.all(np.diff(self.depth_interfaces) > 0)):
+                raise ValueError("Invalid archived substrate depths")
+            self.ground = self._index("substrate", (len(self.depth_interfaces) - 1,
+                                                     c["nlat"] * c["nlon"]), "f")
+            if self.ground.keys() - self.states.keys():
+                raise ValueError("Ground snapshot without a matching atmospheric snapshot")
         self.days = tuple(sorted(self.states))
         # day d is the state after the first step reaching d * 86400 s
         self.times = np.array([self.seconds[d] for d in self.days],

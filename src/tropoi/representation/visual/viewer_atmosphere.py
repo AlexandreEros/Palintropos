@@ -10,11 +10,11 @@ with the kernels that already defined the viewer's numbers, unchanged:
   diagnostics.pe_surfaces.pressure_surface` (linear in ln σ between the
   bracketing native levels; masked, never extrapolated);
 * surface fields: exact synthesis of ln pₛ, the terrain or a BVE/SWE state;
-  the slab temperature bilinear between native slab nodes.
+  surface and ground temperatures bilinear between native horizontal nodes.
 
 Horizontal sample sets, by role:
 
-* ``x``/``y``: the 2° display mesh (latitudes −90…90; longitudes 0…360 with
+* ``x``/``y``: the 2° display mesh (latitudes −90…90; longitudes −180…180 with
   the closing meridian), as the sections always used;
 * ``fixed``: the requested point, or the nearest native Gaussian node when
   snapping is requested on a Gaussian grid;
@@ -77,7 +77,7 @@ CONVENTIONS = dict(
                          "hydrostatic level position σʰ_k (m above the model datum)"),
     wind="u eastward, v northward (m s⁻¹)")
 LOWEST_AIR = "Air temperature at the lowest full level, not a surface temperature"
-SLAB = "Slab surface temperature Tₛ, a stored grid-point prognostic"
+SLAB = "Saved surface temperature Tₛ"
 #: Quantities a native-level reconstruction provides along a vertical axis.
 AXIS_FIELDS = (*LEVEL_FIELDS, "wind_speed", "density")
 NO_VERTICAL_MEAN = ("a vertical mean needs a mass (Δp) weighting rule, which this release does not "
@@ -167,7 +167,16 @@ def describe(manifest) -> dict:
         if staggering:
             q["evaluation"] = "instantaneous PE continuity from each saved state"
         coordinates = dict(_horizontal_caps(quadrature), time=time)
-        if field.get("levels"):
+        if key == "ground_temperature":
+            centres = manifest["axes"]["substrate"]["centres"]
+            q.update(time_axis="ground", evaluation="bilinear horizontally at native substrate depths",
+                     vertical=dict(domain="substrate",
+                         representations=dict(depth=dict(label="Depth", units="m")),
+                         levels=[dict(index=k, depth=d, label=f"{d:.6g} m", time_axis="ground")
+                                 for k, d in enumerate(centres)]))
+            coordinates["vertical"] = dict(roles=["fixed", "x", "y"], fixed=["depth"],
+                                           axis=["depth"], per_sample=[], unavailable={})
+        elif field.get("levels"):
             fixed = ["native"] + [r for r in ("sigma", "pressure", "geopotential_height", "height_above_surface")
                                   if key in ops.get(r, []) and not _excluded(r, key)]
             on_axis = bool(staggering) or ("structure" in ops and key in AXIS_FIELDS)
@@ -275,17 +284,28 @@ def plan(provider, sel):
     lat_n, lon_n, weights = _native(provider) if native else (None, None, None)
     out = dict(presentation=quantity["presentation"], coordinates=coordinates, axes=axes,
                max_samples=MAX_STATES, companions={}, notes=[], reverse_latitude=False)
+    solar = sel["longitude"].get("representation") == "solar"
+    if solar:
+        out["notes"].append("Local solar noon is 12 h at the substellar meridian of each saved sample.")
+        out["solar"] = sel["longitude"]["role"] != "reduce"
     for c in ("latitude", "longitude"):
         part = sel[c]
         if part["role"] == "fixed":
-            value = part["value"] % 360.0 if c == "longitude" else part["value"]
-            value, snapped = _snap(provider, c, value, sel)
+            value = part["value"]
+            if solar and c == "longitude":
+                value, snapped = value % 24, False
+            else:
+                value, snapped = _snap(provider, c, value, sel)
+                if c == "longitude":
+                    value = (value + 180) % 360 - 180
             out[c] = dict(role="fixed", points=np.array([value]))
             coordinates[c] = dict(role="fixed", value=value, requested=part["value"],
                                   sampling="native Gaussian grid node" if snapped else
                                   "exact band-limited synthesis at the requested point")
         elif native:
             points = lat_n if c == "latitude" else lon_n
+            if c == "longitude" and part["role"] != "reduce":
+                points = np.sort((points + 180) % 360 - 180)
             out[c] = dict(role=part["role"], points=points,
                           weights=weights if (c == "latitude" and part["role"] == "reduce") else None)
             label = (f"{points.size} Gauss–Legendre nodes" if c == "latitude" else
@@ -302,15 +322,31 @@ def plan(provider, sel):
             elif part["role"] != "reduce":
                 width = 360.0 / points.size
                 axes[c] = longitude_axis(points, edges=list(points - width / 2) + [points[-1] + width / 2])
-                axes[c]["limits"] = [-width / 2, 360 - width / 2]
+                axes[c]["limits"] = [-180, 180]
         else:
-            points = provider.lat if c == "latitude" else np.append(provider.lon, 360.0)
-            # The closing meridian is shown at 360° and evaluated at 0°, as the sections always did.
-            out[c] = dict(role=part["role"], points=points if c == "latitude" else points % 360.0)
+            points = provider.lat if c == "latitude" else np.linspace(-180, 180, provider.lon.size + 1)
+            out[c] = dict(role=part["role"], points=points)
             coordinates[c] = dict(role=part["role"], sampling="exact band-limited synthesis on the 2° display mesh")
             axes[c] = latitude_axis(points) if c == "latitude" else longitude_axis(points)
+        if solar and c == "longitude" and part["role"] in ("x", "y"):
+            old_axis = axes[c]
+            hours = old_axis["values"] if "values" in old_axis else out[c]["points"]
+            hours = np.asarray(hours) / 15 + 12
+            axes[c] = axis("longitude", "solar", "Local solar hour", "h", hours,
+                           ticks="solar", limits=[0, 24],
+                           edges=(np.asarray(old_axis["edges"]) / 15 + 12) if old_axis.get("edges") else None)
+            out[c]["points"] = hours
     if key == "mass_streamfunction":
         _psi_plan(provider, sel, out)
+    elif key == "ground_temperature":
+        v = sel["vertical"]
+        depth = provider.manifest["axes"]["substrate"]
+        out["coordinates"]["vertical"] = dict(v, sampling="native substrate cell centres")
+        if v["role"] == "fixed":
+            out["ground_row"] = ground_row(depth["centres"], v["value"])
+        else:
+            axes["vertical"] = axis("vertical", "depth", "Depth", "m", depth["centres"],
+                                    edges=depth["interfaces"], downward=True)
     else:
         _vertical_plan(provider, sel, quantity, out)
     if key in STAGGERING:
@@ -320,8 +356,8 @@ def plan(provider, sel):
         out["notes"].append("Wind layer: " + WIND_LAYER + ".")
     t = sel["time"]
     if t["role"] == "fixed":
-        coordinates["time"] = dict(role="fixed", axis="snapshots", index=t["index"],
-                                   seconds=provider.manifest["time_axes"]["snapshots"]["values"][t["index"]])
+        coordinates["time"] = dict(role="fixed", axis=t["axis"], index=t["index"],
+                                   seconds=provider.manifest["time_axes"][t["axis"]]["values"][t["index"]])
     out["sampling"] = "; ".join(f"{c} {d.get('sampling') or d.get('rule')}" for c, d in coordinates.items()
                                 if c in ("longitude", "latitude"))
     return out
@@ -451,8 +487,8 @@ def _surface(provider, index, key, lat, lon):
         from tropoi.representation.visual.viewer_fields import _slab_map
         slab_times = provider.manifest["time_axes"]["slab"]["values"]
         if times[index] not in slab_times:
-            raise SelectionError("No slab snapshot at the saved state "
-                                 f"{index} (t = {times[index]} s); the slab is saved at its own times")
+            raise SelectionError("No surface snapshot at the saved state "
+                                 f"{index} (t = {times[index]} s); surface temperatures are saved at their own times")
         return _slab_map(provider._read("slab", slab_times.index(times[index])), provider.geometry, lat, lon)
     if provider.solver == "pe" and key == "terrain":
         lm = provider._terrain_lm
@@ -556,11 +592,18 @@ def _fixed_surface(provider, frame, key, lat, lon, rep, value, wind=False):
     return out, winds
 
 
+def ground_row(centres, depth):
+    for row, centre in enumerate(centres):
+        if np.isclose(depth, centre, rtol=1e-9, atol=1e-12):
+            return row
+    raise SelectionError("Choose an archived ground depth")
+
+
 def samples(provider, sel, plan_, indices):
     """Yield ``(seconds, values (nv, nlat, nlon), companions)`` per saved state."""
     key = sel["quantity"]
-    lat, lon = plan_["latitude"]["points"], plan_["longitude"]["points"]
-    times = provider.manifest["time_axes"]["snapshots"]["values"]
+    lat, base_lon = plan_["latitude"]["points"], plan_["longitude"]["points"]
+    times = provider.manifest["time_axes"][sel["time"]["axis"]]["values"]
     v = sel["vertical"]
     flip = (lambda a: a[..., ::-1, :]) if plan_["reverse_latitude"] else (lambda a: a)
     # The engine's own time weights (selection.time_weights), so the wind's spectral mean is
@@ -568,6 +611,22 @@ def samples(provider, sel, plan_, indices):
     w = time_weights([times[i] for i in indices]) if sel["time"]["role"] == "reduce" else None
     weights = {} if w is None else dict(zip(indices, w))
     for index in indices:
+        lon = base_lon
+        if plan_.get("solar"):
+            star = provider.manifest["star"]["axes"][sel["time"]["axis"]][index]
+            lon = (star["longitude"] + 15 * (base_lon - 12)) % 360
+            if sel["longitude"]["role"] == "fixed":
+                fixed, _ = _snap(provider, "longitude", lon[0], sel)
+                lon = np.array([fixed])
+        lon = lon % 360
+        if key == "ground_temperature":
+            from tropoi.representation.visual.viewer_fields import _slab_map
+            values = provider._read("ground", index)
+            if "ground_row" in plan_:
+                values = values[[plan_["ground_row"]]]
+            yield times[index], flip(np.stack([
+                _slab_map(row, provider.geometry, lat, lon) for row in values])), {}
+            continue
         if key == "mass_streamfunction":
             yield times[index], *_psi_sample(provider, index, lat, lon, flip)
             continue
@@ -704,7 +763,7 @@ def _wind_finish(provider, sel, plan_, payload):
         out["psi"] = dict(available=False, reason=acc.get("reason") or "no saved state")
         payload["wind"] = out
         return
-    lat, lon = plan_["latitude"]["points"], plan_["longitude"]["points"]
+    lat, lon = plan_["latitude"]["points"], plan_["longitude"]["points"] % 360
     zeta = acc["zeta"] / acc["total"]
     delta = None if acc["delta"] is None else acc["delta"] / acc["total"]
     psi, energy = helmholtz(zeta, delta, acc["radius"], lat, lon)
@@ -753,6 +812,14 @@ def finish(provider, sel, plan_, payload):
     if sel["options"].get("wind"):
         _wind_finish(provider, sel, plan_, payload)
     comp = payload.get("companions") or {}
+    if plan_.get("solar") and payload.get("roles", {}).get("longitude") in ("x", "y"):
+        t = sel["time"]
+        index = t["index"] if t["role"] == "fixed" else t["last"]
+        shown = payload[payload["roles"]["longitude"]]
+        stars = provider.manifest["star"]["axes"][t["axis"]]
+        shown["substellar_longitude"] = stars[index]["longitude"]
+        if t["role"] in ("x", "y"):
+            shown["substellar_longitudes"] = [star["longitude"] for star in stars[t["first"]:t["last"] + 1]]
     v = sel["vertical"]
     if v["role"] in ("x", "y") and plan_["axes"].get("vertical") is None:
         rep = v["representation"]
@@ -794,7 +861,7 @@ def finish(provider, sel, plan_, payload):
                 rep = v["representation"]
                 surface = (comp["surface_pressure"]["values"] if rep == "pressure" else 1.0 if rep == "sigma"
                            else comp["surface_height"]["values"] if rep == "geopotential_height" else 0.0)
-                markers.append(dict(label=f"Slab surface Tₛ{mean} = {slab['values']:.6g} K", value=slab["values"],
+                markers.append(dict(label=f"Surface Tₛ{mean} = {slab['values']:.6g} K", value=slab["values"],
                                     position=surface, kind="surface"))
                 payload["notes"].append(SLAB + "; bilinear between native slab nodes (periodic in longitude), "
                                                "exactly the node value at a native node.")

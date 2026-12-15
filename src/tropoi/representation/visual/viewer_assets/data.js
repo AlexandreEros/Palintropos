@@ -33,13 +33,15 @@ export function projectResult(data, cells = false) {
   if (la?.coordinate !== "latitude" || lo?.coordinate !== "longitude") throw new Error("Not a spherical field");
   const latOrder = la.values.map((v,i) => i).sort((a,b) => la.values[a]-la.values[b]);
   let lonOrder = lo.values.map((v,i) => i);
-  if (Math.abs(lo.values.at(-1)-lo.values[0]-360) < 1e-6) lonOrder.pop();
-  lonOrder.sort((a,b) => lo.values[a]-lo.values[b]);
+  const solar = lo.representation === "solar";
+  const longitude = solar ? lo.values.map(h => lo.substellar_longitude + 15 * (h - 12)) : lo.values;
+  if (Math.abs(longitude.at(-1)-longitude[0]-360) < 1e-6) lonOrder.pop();
+  lonOrder.sort((a,b) => longitude[a]-longitude[b]);
   const plane = values => Float32Array.from(latOrder.flatMap(j => lonOrder.map(i =>
     (latOnY ? values[j][i] : values[i][j]) ?? NaN)));
   const values = plane(data.values);
   const frame = {lat: Float64Array.from(latOrder.map(j => la.values[j])),
-    lon: Float64Array.from(lonOrder.map(i => lo.values[i])), values, cells,
+    lon: Float64Array.from(lonOrder.map(i => longitude[i])), values, cells,
     mask: Uint8Array.from(values,v => Number.isFinite(v) ? 0 : 1)};
   if (data.companions?.wind_u && data.companions?.wind_v) {
     frame.u = plane(data.companions.wind_u.values); frame.v = plane(data.companions.wind_v.values);

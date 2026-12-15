@@ -67,7 +67,7 @@ def test_psi_on_a_native_level_is_the_inverse_laplacian_of_its_vorticity(hs):
     context = provider._context
     zeta = provider._read("state", 7)[12]
     psi = synthesize_latlon(invert_laplacian(zeta, laplacian_eigenvalues(zeta.shape[0] - 1, context.radius_m)),
-                            provider.lat, np.append(provider.lon, 360.0) % 360.0)
+                            provider.lat, np.linspace(-180, 180, provider.lon.size + 1) % 360.0)
     np.testing.assert_array_equal(array(d["companions"]["psi"]["values"]), psi)
     assert d["wind"]["psi"]["available"] and "l = 0" in d["wind"]["psi"]["convention"]
     assert "area-weighted" in d["wind"]["kinetic_energy"]["rule"]
