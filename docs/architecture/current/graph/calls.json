@@ -3211,6 +3211,11 @@
       "target": "tropoi.representation.archive.radiative.RadiativeStorage.__init__"
     },
     {
+      "kind": "call",
+      "source": "tropoi.representation.archive.radiative.RadiativeStorage.__init__",
+      "target": "tropoi.representation.archive.local_resource.resource"
+    },
+    {
       "kind": "instantiate",
       "source": "tropoi.representation.archive.radiative.RadiativeStorage.__init__",
       "target": "tropoi.representation.archive.pe_context.PEColumnContext"
@@ -3229,6 +3234,11 @@
       "kind": "call",
       "source": "tropoi.representation.archive.radiative.RadiativeStorage.__init__",
       "target": "tropoi.representation.archive.schema.state_schema_for"
+    },
+    {
+      "kind": "call",
+      "source": "tropoi.representation.archive.radiative.RadiativeStorage.__init__",
+      "target": "tropoi.spatial.vertical.stratified_interfaces"
     },
     {
       "kind": "call",
@@ -7756,6 +7766,11 @@
       "target": "tropoi.representation.visual.viewer_atmosphere._wind_finish"
     },
     {
+      "kind": "instantiate",
+      "source": "tropoi.representation.visual.viewer_atmosphere.ground_row",
+      "target": "tropoi.representation.visual.selection.SelectionError"
+    },
+    {
       "kind": "call",
       "source": "tropoi.representation.visual.viewer_atmosphere.helmholtz",
       "target": "tropoi.representation.diagnostics.spectral.kinetic_energy_modes"
@@ -7779,6 +7794,11 @@
       "kind": "call",
       "source": "tropoi.representation.visual.viewer_atmosphere.helmholtz",
       "target": "tropoi.spatial.transforms.host_synthesis.synthesize_wind_latlon"
+    },
+    {
+      "kind": "call",
+      "source": "tropoi.representation.visual.viewer_atmosphere.plan",
+      "target": "tropoi.representation.visual.selection.axis"
     },
     {
       "kind": "call",
@@ -7809,6 +7829,11 @@
       "kind": "call",
       "source": "tropoi.representation.visual.viewer_atmosphere.plan",
       "target": "tropoi.representation.visual.viewer_atmosphere._vertical_plan"
+    },
+    {
+      "kind": "call",
+      "source": "tropoi.representation.visual.viewer_atmosphere.plan",
+      "target": "tropoi.representation.visual.viewer_atmosphere.ground_row"
     },
     {
       "kind": "call",
@@ -7853,12 +7878,22 @@
     {
       "kind": "call",
       "source": "tropoi.representation.visual.viewer_atmosphere.samples",
+      "target": "tropoi.representation.visual.viewer_atmosphere._snap"
+    },
+    {
+      "kind": "call",
+      "source": "tropoi.representation.visual.viewer_atmosphere.samples",
       "target": "tropoi.representation.visual.viewer_atmosphere._surface"
     },
     {
       "kind": "call",
       "source": "tropoi.representation.visual.viewer_atmosphere.samples",
       "target": "tropoi.representation.visual.viewer_atmosphere._surface_wind"
+    },
+    {
+      "kind": "call",
+      "source": "tropoi.representation.visual.viewer_atmosphere.samples",
+      "target": "tropoi.representation.visual.viewer_fields._slab_map"
     },
     {
       "kind": "constructor",
@@ -8129,6 +8164,11 @@
       "kind": "call",
       "source": "tropoi.representation.visual.viewer_fields.FrameProvider.slice",
       "target": "tropoi.representation.diagnostics.pe_continuity.reconstruct_continuity"
+    },
+    {
+      "kind": "call",
+      "source": "tropoi.representation.visual.viewer_fields.FrameProvider.slice",
+      "target": "tropoi.representation.visual.viewer_atmosphere.ground_row"
     },
     {
       "kind": "self",
@@ -24487,6 +24527,13 @@
       "kind": "function",
       "module": "tropoi.representation.visual.viewer_atmosphere",
       "qualname": "finish",
+      "type": "function"
+    },
+    {
+      "id": "tropoi.representation.visual.viewer_atmosphere.ground_row",
+      "kind": "function",
+      "module": "tropoi.representation.visual.viewer_atmosphere",
+      "qualname": "ground_row",
       "type": "function"
     },
     {
