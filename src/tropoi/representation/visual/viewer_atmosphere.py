@@ -396,6 +396,9 @@ def _vertical_plan(provider, sel, quantity, out):
                 interpolation += " after hydrostatic inversion"
         coordinates["vertical"] = dict(role="fixed", representation=rep, value=v["value"],
                                        label=metadata["representations"][rep]["label"], interpolation=interpolation)
+        if (interface and provider._context.gravity is not None
+                and {sel["longitude"]["role"], sel["latitude"]["role"]} == {"x", "y"}):
+            out["companions"]["interface_height"] = dict(label="Interface height", units="m")
         if interface and v["value"] == 0 and rep in ("native", "sigma", "pressure"):
             out["notes"].append("The σ = 0 boundary has no finite height. The globe draws it at the highest full level.")
         return
@@ -642,6 +645,12 @@ def samples(provider, sel, plan_, indices):
             continue
         frame = provider._read("state", index)
         if v["role"] == "fixed":
+            if "interface_height" in plan_["companions"]:
+                values, mask, height = continuity_surface(
+                    frame, provider._context, lat, lon, key, v["representation"], v["value"], geometry=True)
+                yield times[index], flip(np.where(mask == 0, values, np.nan)[None]), {
+                    "interface_height": flip(np.where(mask == 0, height, np.nan)[None])}
+                continue
             result = _fixed_surface(provider, frame, key, lat, lon, v["representation"], v["value"], wind=wind)
             values, winds = result if wind else (result, {})
             yield times[index], flip(values[None]), {k: flip(a[None]) for k, a in winds.items()}

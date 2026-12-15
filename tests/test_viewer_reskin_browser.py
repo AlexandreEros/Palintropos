@@ -112,11 +112,16 @@ def test_color_map_si_units_and_signed_scientific_range(browser):
             until(page,"viewer.explorer.data.quantity === 'pressure' && viewer.panels[0].resultKey === viewer.explorer.loaded")
             assert page.eval("viewer.explorer.unit.units") == "kPa"
             assert page.eval("viewer.panels[0].view.scene.options.units") == "kPa"
+            page.eval('document.getElementById("link-color").checked = true')
+            page.eval('document.getElementById("compare").click()')
+            until(page, "viewer.panels[1]?.frame && viewer.panels[1].key === 'pressure'")
             explore(page,"colormap","gray")
+            assert page.eval("viewer.panels[1].view.scene.options.colormap === 'gray'")
             assert page.eval("viewer.panels[0].view.scene.scale.lut.every(c=>c[0]===c[1] && c[1]===c[2])")
             explore(page,"range-mode","fixed")
             page.eval("""(() => {const c=viewer.explorer.c; c['range-low'].value='-1.2345'; c['range-high'].value='2.3456';
                 c['range-exponent'].value='-12'; c['range-exponent'].dispatchEvent(new Event('change'));})()""")
+            assert page.eval("JSON.stringify(viewer.panels[1].view.range) === JSON.stringify(viewer.explorer.layout.range)")
             actual=page.eval("viewer.explorer.fixedRange()")
             assert abs(actual[0] + 1.2345e-12) < 1e-25 and abs(actual[1] - 2.3456e-12) < 1e-25
             assert page.eval("JSON.stringify(viewer.panels[0].view.range) === JSON.stringify(viewer.explorer.layout.range)")

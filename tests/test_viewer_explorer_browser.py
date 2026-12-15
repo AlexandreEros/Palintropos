@@ -406,13 +406,13 @@ def test_airless_archive_in_the_same_application(browser, tmp_path):
         with OfflinePage(browser, width=1400, height=1800, loopback_port=server.server_port) as page:
             page.call("Page.navigate", url=server.url + "?lat=10&lon=40")
             until(page, READY)
-            assert page.eval("viewer.panels[0].key") == "temperature"
-            assert "diagnosed skin" in page.eval("document.querySelector('[data-id=level]').selectedOptions[0].text")
+            assert page.eval("viewer.panels[0].key") == "ground_temperature"
+            assert "m" in page.eval("document.querySelector('[data-id=level]').selectedOptions[0].text")
             assert page.eval("viewer.panels[0].frame === null && viewer.panels[0].controls.surface.hidden")
             assert page.eval("viewer.panels[0].controls.png.disabled")
             data = page.eval("viewer.explorer.data")
             assert data["axes"] == dict(x=None, y="vertical")
-            assert data["y"]["representation"] in ("depth", "height_above_surface")
+            assert data["y"]["representation"] == "depth"
             assert [m["kind"] for m in data["markers"]] == ["surface"]
             explore(page, "preset", "time_section")
             until(page, f"{LOADED}?.time.role === 'x' && " + EXPLORED)
@@ -442,8 +442,9 @@ def test_airless_archive_in_the_same_application(browser, tmp_path):
                   " && viewer.panels[0].resultKey === viewer.explorer.loaded")
             assert page.eval("viewer.explorer.data.description").endswith("time mean")
             # A level chosen in the Explorer stays chosen, and the globe draws it.
+            depth = page.eval("viewer.explorer.quantity.vertical.levels.find(l => l.index === 3).depth")
             explorer_level(page, 3)
-            until(page, f"{LOADED}?.vertical.value === 3 && " + READY +
+            until(page, f"{LOADED}?.vertical.value === {depth} && " + READY +
                   " && viewer.panels[0].resultKey === viewer.explorer.loaded")
             assert page.eval("document.querySelector('[data-id=level]').value") == "3"
             # The archive records column area weights: longitude means are offered as for any field.

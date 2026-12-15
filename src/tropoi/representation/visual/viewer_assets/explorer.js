@@ -1193,7 +1193,10 @@ export class Explorer {
     v.representation.replaceChildren(...reps.map(r => option(r, q.vertical.representations[r].label +
       (allowed.includes(r) ? "" : " · unavailable here"), !allowed.includes(r))));
     v.representation.value = reps.includes(want) ? want : (allowed[0] ?? "");
-    if (!fixed && !reps.includes(want) && allowed.length) this.vaxis = allowed[0];   // a name this quantity lacks
+    if (!reps.includes(want) && allowed.length) {
+      if (fixed) this.vfixed.representation = allowed[0];
+      else this.vaxis = allowed[0];
+    }
     const rep = v.representation.value, discrete = this.discrete(rep);
     v.level.hidden = !fixed || !discrete;
     v.value.hidden = !fixed || discrete;

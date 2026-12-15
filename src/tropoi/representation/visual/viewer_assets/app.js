@@ -330,9 +330,18 @@ class Panel {
 
   /** Use exactly the evaluated field, including reductions. Geometry is obtained through
    * existing selections, never from an unrelated instantaneous frame. */
+  drawLinkedResult() {
+    this.draw();
+    this.extent = this.view.range?.slice();
+    const comparison = panels[1];
+    if (comparison?.frame && byId("link-color").checked) {
+      comparison.draw(comparison.key === this.key ? this.extent : undefined);
+    }
+  }
+
   async applyResult(data, key) {
     if (!this.linked || explorer.globeSelection().error || key !== explorer.loaded) return;
-    if (this.resultKey === key && this.frame) { this.draw(); return; }
+    if (this.resultKey === key && this.frame) { this.drawLinkedResult(); return; }
     if (this.resultPending === key) return this.loading;
     this.resultPending = key;
     this.request?.abort();
@@ -343,9 +352,12 @@ class Panel {
         const frame = projectResult(data, manifest.source.format === "airless-columns");
         let geometryNote = "Reference sphere";
         const heightKey = ["geopotential_height", "free_surface_height"].find(k => quantities[k]);
-        if (heightKey && quantities[heightKey].coordinates.vertical.roles.includes(selection.vertical.role)) {
+        const onInterface = quantities[selection.quantity].vertical?.staggering === "interface";
+        if (onInterface ? data.companions?.interface_height :
+            heightKey && quantities[heightKey].coordinates.vertical.roles.includes(selection.vertical.role)) {
           try {
-            const geometry = await loadSelection({...selection, quantity:heightKey, options:{snap:true}}, request.signal);
+            const geometry = onInterface ? {...data, values: data.companions.interface_height.values} :
+              await loadSelection({...selection, quantity:heightKey, options:{snap:true}}, request.signal);
             const height = projectResult(geometry);
             if (height.values.length !== frame.values.length || !height.lat.every((v,i)=>v===frame.lat[i]) ||
                 !height.lon.every((v,i)=>v===frame.lon[i])) throw new Error("Geometry mesh differs");
@@ -358,7 +370,8 @@ class Panel {
             if (!frame.values.every((v,i) => !Number.isFinite(v) || (Number.isFinite(frame.height[i]) &&
                 Number.isFinite(frame.terrain[i]) && frame.height[i] >= frame.terrain[i])))
               throw new Error("A selected surface has no finite geometric height");
-            geometryNote = selection.time.role === "reduce" ?
+            geometryNote = onInterface && selection.time.role === "reduce" ? "Time-mean interface geometry" :
+              selection.time.role === "reduce" ?
               ({mean:"Time-mean",min:"Time-minimum",max:"Time-maximum"}[selection.time.op] + " surface geometry") : "Selected surface geometry";
           } catch (error) {
             if (request.signal.aborted) return;
@@ -377,7 +390,7 @@ class Panel {
         for (const heights of [frame.height,frame.terrain]) if (heights) for (const h of heights) minimum=Math.min(minimum,h);
         this.controls.exaggeration.max = String(minimum<0 ? Math.min(1000,-.95*radius/minimum) : 1000);
         this.controls.exaggeration.value = String(Math.min(Number(this.controls.exaggeration.value),Number(this.controls.exaggeration.max)));
-        this.draw(); this.extent = this.view.range?.slice();
+        this.drawLinkedResult();
         this.status(geometryNote);
         this.controls.png.disabled = false; this.node.dataset.state = "ready";
       } catch (error) {
