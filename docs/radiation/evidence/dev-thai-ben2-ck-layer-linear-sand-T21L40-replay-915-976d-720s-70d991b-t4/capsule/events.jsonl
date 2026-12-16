@@ -1,0 +1,16 @@
+{"basis": "verified-replay", "checkpoint": "/content/parent/dev-thai-ben2-ck-layer-linear-sand-9899fb49/checkpoints/checkpoint-s000109800.npz", "day": 915.0, "environment": {"cuda_driver": 13000, "cuda_runtime": 13000, "cupy": "14.0.1", "device": "Tesla T4", "numpy": "2.4.6", "platform": "Linux-6.6.159+-x86_64-with-glibc2.39", "python": "3.13.18"}, "event": "continued", "step": 109800, "time": "2026-12-16T20:45:57Z"}
+{"day": 915.0, "event": "checkpoint", "file": "checkpoint-s000109800.npz", "step": 109800, "time": "2026-12-16T20:45:57Z"}
+{"day": 920.0, "event": "checkpoint", "file": "checkpoint-s000110400.npz", "step": 110400, "time": "2026-12-16T20:47:16Z"}
+{"day": 925.0, "event": "checkpoint", "file": "checkpoint-s000111000.npz", "step": 111000, "time": "2026-12-16T20:48:24Z"}
+{"day": 930.0, "event": "checkpoint", "file": "checkpoint-s000111600.npz", "step": 111600, "time": "2026-12-16T20:49:33Z"}
+{"day": 935.0, "event": "checkpoint", "file": "checkpoint-s000112200.npz", "step": 112200, "time": "2026-12-16T20:50:42Z"}
+{"day": 940.0, "event": "checkpoint", "file": "checkpoint-s000112800.npz", "step": 112800, "time": "2026-12-16T20:51:51Z"}
+{"day": 945.0, "event": "checkpoint", "file": "checkpoint-s000113400.npz", "step": 113400, "time": "2026-12-16T20:52:59Z"}
+{"day": 950.0, "event": "checkpoint", "file": "checkpoint-s000114000.npz", "step": 114000, "time": "2026-12-16T20:54:08Z"}
+{"day": 955.0, "event": "checkpoint", "file": "checkpoint-s000114600.npz", "step": 114600, "time": "2026-12-16T20:55:19Z"}
+{"day": 960.0, "event": "checkpoint", "file": "checkpoint-s000115200.npz", "step": 115200, "time": "2026-12-16T20:56:28Z"}
+{"day": 965.0, "event": "checkpoint", "file": "checkpoint-s000115800.npz", "step": 115800, "time": "2026-12-16T20:57:38Z"}
+{"day": 970.0, "event": "checkpoint", "file": "checkpoint-s000116400.npz", "step": 116400, "time": "2026-12-16T20:58:47Z"}
+{"day": 975.0, "event": "checkpoint", "file": "checkpoint-s000117000.npz", "step": 117000, "time": "2026-12-16T20:59:56Z"}
+{"day": 976.0, "event": "checkpoint", "file": "checkpoint-s000117120.npz", "step": 117120, "time": "2026-12-16T21:00:10Z"}
+{"day": 976.0, "event": "completed", "step": 117120, "time": "2026-12-16T21:00:10Z"}
