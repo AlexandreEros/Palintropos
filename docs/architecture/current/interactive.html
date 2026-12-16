@@ -4941,7 +4941,7 @@ svg text{font:11px system-ui,sans-serif;fill:var(--text)}svg .nb rect{fill:#1826
 1,
 1,
 1,
-1,
+2,
 0,
 1,
 1,
@@ -40565,57 +40565,57 @@ svg text{font:11px system-ui,sans-serif;fill:var(--text)}svg .nb rect{fill:#1826
 [],
 [
 [
-113,
+116,
 18,
 "ContinuationError(f'{path}: no such checkpoint')",
 []
 ],
 [
-117,
+120,
 18,
 "ContinuationError(str(exc))",
 []
 ],
 [
-121,
+124,
 18,
 "ContinuationError(f'{self.path} is not inside a run directory (\u003crun\u003e/checkpoints/checkpoint-s*.npz next to \u003crun\u003e/config.json)')",
 []
 ],
 [
-128,
+131,
 18,
 "ContinuationError(f'{cfg_file}: its configuration does not hash to its recorded config_sha256 {self.config_sha256}')",
 []
 ],
 [
-131,
+134,
 18,
 "ContinuationError(f\"{self.path}: checkpoint belongs to configuration {self.meta.get('config_sha256')}, its run directory records {self.config_sha256}\")",
 []
 ],
 [
-135,
+138,
 18,
 "ContinuationError(f\"{self.run_dir}: physics={doc.get('physics')}, this run physics={physics}\")",
 []
 ],
 [
-139,
+142,
 18,
 "ContinuationError('the parent run is a different numerical experiment; these fields differ: ' + ', '.join((f'{k} ({self.config.get(k)!r} -\u003e {config.get(k)!r})' for k in differ)))",
 []
 ],
 [
-147,
+151,
 18,
-"ContinuationError(f'{self.path} was written from a modified source tree')",
+"ContinuationError(f'{self.path} was written from a modified source tree (pass allow_dirty for development runs)')",
 []
 ]
 ],
 [
 [
-163,
+172,
 29,
 "self._listing()",
 []
@@ -40623,7 +40623,7 @@ svg text{font:11px system-ui,sans-serif;fill:var(--text)}svg .nb rect{fill:#1826
 ],
 [
 [
-127,
+130,
 11,
 "_canonical_sha256(self.config)",
 [
@@ -40636,7 +40636,7 @@ svg text{font:11px system-ui,sans-serif;fill:var(--text)}svg .nb rect{fill:#1826
 ],
 [
 [
-137,
+140,
 17,
 "numerical_difference(config, self.config)",
 [
@@ -40653,7 +40653,7 @@ svg text{font:11px system-ui,sans-serif;fill:var(--text)}svg .nb rect{fill:#1826
 ],
 [
 [
-115,
+118,
 37,
 "read_checkpoint(self.path)",
 [
@@ -40666,7 +40666,7 @@ svg text{font:11px system-ui,sans-serif;fill:var(--text)}svg .nb rect{fill:#1826
 ],
 [
 [
-168,
+177,
 15,
 "list_checkpoints(self.run_dir / 'checkpoints')",
 [
@@ -40679,7 +40679,18 @@ svg text{font:11px system-ui,sans-serif;fill:var(--text)}svg .nb rect{fill:#1826
 ],
 [
 [
-172,
+186,
+43,
+"_file_sha256(rec)",
+[
+[
+"path",
+"rec"
+]
+]
+],
+[
+189,
 67,
 "_file_sha256(self.path)",
 [
@@ -40693,7 +40704,7 @@ svg text{font:11px system-ui,sans-serif;fill:var(--text)}svg .nb rect{fill:#1826
 [],
 [
 [
-242,
+259,
 14,
 "ContinuationError(f'diverged from the parent run at {what}: {detail}')",
 []
@@ -40701,7 +40712,7 @@ svg text{font:11px system-ui,sans-serif;fill:var(--text)}svg .nb rect{fill:#1826
 ],
 [
 [
-241,
+258,
 8,
 "self._save('mismatch', {'what': what, 'detail': detail})",
 [
@@ -40718,7 +40729,7 @@ svg text{font:11px system-ui,sans-serif;fill:var(--text)}svg .nb rect{fill:#1826
 ],
 [
 [
-237,
+254,
 8,
 "atomic_write_bytes(self.run_dir / VERIFICATION_RECORD, json.dumps(doc, indent=1, sort_keys=True).encode('utf-8'))",
 [
@@ -40735,7 +40746,7 @@ svg text{font:11px system-ui,sans-serif;fill:var(--text)}svg .nb rect{fill:#1826
 ],
 [
 [
-247,
+264,
 18,
 "ContinuationError(f\"a replay across commits must stay within its parent's trajectory; this run would reach step {end_step}, the parent's last checkpoint is step {self.last}. Stop earlier with --until.\")",
 []
@@ -40743,7 +40754,7 @@ svg text{font:11px system-ui,sans-serif;fill:var(--text)}svg .nb rect{fill:#1826
 ],
 [
 [
-272,
+289,
 16,
 "self._fail(ref.name, f'arrays {sorted(arrays)} vs parent {sorted(ref_arrays)}')",
 [
@@ -40758,7 +40769,7 @@ svg text{font:11px system-ui,sans-serif;fill:var(--text)}svg .nb rect{fill:#1826
 ]
 ],
 [
-276,
+293,
 20,
 "self._fail(f'{ref.name}:{name}', problem)",
 [
@@ -40773,7 +40784,7 @@ svg text{font:11px system-ui,sans-serif;fill:var(--text)}svg .nb rect{fill:#1826
 ]
 ],
 [
-280,
+297,
 20,
 "self._fail(f'{ref.name}:{key}', 'metadata differs')",
 [
@@ -40788,7 +40799,7 @@ svg text{font:11px system-ui,sans-serif;fill:var(--text)}svg .nb rect{fill:#1826
 ]
 ],
 [
-288,
+305,
 16,
 "self._fail(f'step {step}', f'parent checkpoints {missed} were not compared: a replay across commits must write a checkpoint at each of them')",
 [
@@ -40805,7 +40816,7 @@ svg text{font:11px system-ui,sans-serif;fill:var(--text)}svg .nb rect{fill:#1826
 ],
 [
 [
-291,
+308,
 8,
 "self._save('ok')",
 [
@@ -40818,7 +40829,7 @@ svg text{font:11px system-ui,sans-serif;fill:var(--text)}svg .nb rect{fill:#1826
 ],
 [
 [
-274,
+291,
 26,
 "_same_array(np.asarray(arrays[name]), ref_arrays[name])",
 [
@@ -40835,7 +40846,7 @@ svg text{font:11px system-ui,sans-serif;fill:var(--text)}svg .nb rect{fill:#1826
 ],
 [
 [
-268,
+285,
 48,
 "checkpoint_name(step)",
 [
@@ -40848,7 +40859,7 @@ svg text{font:11px system-ui,sans-serif;fill:var(--text)}svg .nb rect{fill:#1826
 ],
 [
 [
-285,
+302,
 36,
 "list_checkpoints(self.parent_dir / 'checkpoints')",
 [
@@ -40861,7 +40872,7 @@ svg text{font:11px system-ui,sans-serif;fill:var(--text)}svg .nb rect{fill:#1826
 ],
 [
 [
-270,
+287,
 35,
 "read_checkpoint(ref)",
 [
@@ -40874,7 +40885,7 @@ svg text{font:11px system-ui,sans-serif;fill:var(--text)}svg .nb rect{fill:#1826
 ],
 [
 [
-261,
+278,
 12,
 "self._fail(relative, problem)",
 [
@@ -40891,7 +40902,7 @@ svg text{font:11px system-ui,sans-serif;fill:var(--text)}svg .nb rect{fill:#1826
 ],
 [
 [
-259,
+276,
 18,
 "_same_array(np.asarray(array), np.load(ref, allow_pickle=False))",
 [
@@ -40908,7 +40919,7 @@ svg text{font:11px system-ui,sans-serif;fill:var(--text)}svg .nb rect{fill:#1826
 ],
 [
 [
-312,
+329,
 12,
 "self._fail(name, 'contents differ')",
 [
@@ -40923,7 +40934,7 @@ svg text{font:11px system-ui,sans-serif;fill:var(--text)}svg .nb rect{fill:#1826
 ]
 ],
 [
-304,
+321,
 20,
 "self._fail(name, f'members {sorted(a.files)} vs {sorted(b.files)}')",
 [
@@ -40938,7 +40949,7 @@ svg text{font:11px system-ui,sans-serif;fill:var(--text)}svg .nb rect{fill:#1826
 ]
 ],
 [
-308,
+325,
 24,
 "self._fail(f'{name}:{k}', problem)",
 [
@@ -40955,7 +40966,7 @@ svg text{font:11px system-ui,sans-serif;fill:var(--text)}svg .nb rect{fill:#1826
 ],
 [
 [
-315,
+332,
 8,
 "self._save('ok')",
 [
@@ -40968,7 +40979,7 @@ svg text{font:11px system-ui,sans-serif;fill:var(--text)}svg .nb rect{fill:#1826
 ],
 [
 [
-306,
+323,
 30,
 "_same_array(a[k], b[k])",
 [
@@ -40985,7 +40996,7 @@ svg text{font:11px system-ui,sans-serif;fill:var(--text)}svg .nb rect{fill:#1826
 ],
 [
 [
-223,
+240,
 18,
 "ContinuationError(f\"{ver}: this continuation already diverged from its parent ({state.get('first_mismatch')}); it cannot be resumed\")",
 []
@@ -40993,7 +41004,7 @@ svg text{font:11px system-ui,sans-serif;fill:var(--text)}svg .nb rect{fill:#1826
 ],
 [
 [
-93,
+96,
 14,
 "ContinuationError(f'no observation fields are declared for {schema!r}; continuation is not supported for this model')",
 []
@@ -51360,7 +51371,7 @@ svg text{font:11px system-ui,sans-serif;fill:var(--text)}svg .nb rect{fill:#1826
 [
 149,
 34,
-"ParentCheckpoint(given, cfg.to_dict(), physics=self.with_physics, code=self.code, environment=environment_identity())",
+"ParentCheckpoint(given, cfg.to_dict(), physics=self.with_physics, code=self.code, environment=environment_identity(), allow_dirty=allow_dirty)",
 [
 [
 "path",
@@ -51381,13 +51392,17 @@ svg text{font:11px system-ui,sans-serif;fill:var(--text)}svg .nb rect{fill:#1826
 [
 "environment",
 "environment_identity()"
+],
+[
+"allow_dirty",
+"allow_dirty"
 ]
 ]
 ]
 ],
 [
 [
-189,
+190,
 29,
 "ReferenceComparison(rd, record, required=self.parent.basis == 'verified-replay')",
 [
@@ -51421,7 +51436,7 @@ svg text{font:11px system-ui,sans-serif;fill:var(--text)}svg .nb rect{fill:#1826
 ],
 [
 [
-186,
+187,
 12,
 "atomic_write_bytes(rd / PARENT_RECORD, json.dumps(record, indent=1, sort_keys=True).encode())",
 [
@@ -51463,7 +51478,7 @@ svg text{font:11px system-ui,sans-serif;fill:var(--text)}svg .nb rect{fill:#1826
 []
 ],
 [
-157,
+158,
 18,
 "RunError(str(exc))",
 []
@@ -51475,7 +51490,7 @@ svg text{font:11px system-ui,sans-serif;fill:var(--text)}svg .nb rect{fill:#1826
 []
 ],
 [
-153,
+154,
 30,
 "RunError('a run cannot continue from its own checkpoint into its own directory; rerun without --continue-from to resume it, or choose another --out')",
 []
@@ -51497,7 +51512,7 @@ svg text{font:11px system-ui,sans-serif;fill:var(--text)}svg .nb rect{fill:#1826
 []
 ],
 [
-198,
+199,
 62,
 "environment_identity()",
 []
@@ -51505,7 +51520,7 @@ svg text{font:11px system-ui,sans-serif;fill:var(--text)}svg .nb rect{fill:#1826
 ],
 [
 [
-198,
+199,
 12,
 "self._event('created', day=0, step=0, environment=environment_identity())",
 [
@@ -51530,7 +51545,7 @@ svg text{font:11px system-ui,sans-serif;fill:var(--text)}svg .nb rect{fill:#1826
 ],
 [
 [
-183,
+184,
 12,
 "self._resume(found[-1][1])",
 [
@@ -51541,7 +51556,7 @@ svg text{font:11px system-ui,sans-serif;fill:var(--text)}svg .nb rect{fill:#1826
 ]
 ],
 [
-191,
+192,
 12,
 "self._resume(self.parent.path, parent=self.parent)",
 [
@@ -51558,7 +51573,7 @@ svg text{font:11px system-ui,sans-serif;fill:var(--text)}svg .nb rect{fill:#1826
 ],
 [
 [
-199,
+200,
 12,
 "self._sample(0)",
 [
@@ -51571,13 +51586,13 @@ svg text{font:11px system-ui,sans-serif;fill:var(--text)}svg .nb rect{fill:#1826
 ],
 [
 [
-194,
+195,
 12,
 "self._write_checkpoint()",
 []
 ],
 [
-200,
+201,
 12,
 "self._write_checkpoint()",
 []
@@ -51585,7 +51600,7 @@ svg text{font:11px system-ui,sans-serif;fill:var(--text)}svg .nb rect{fill:#1826
 ],
 [
 [
-188,
+189,
 12,
 "self._write_config(cfg_file, {'kind': 'continued', 'parent': record})",
 [
@@ -51600,7 +51615,7 @@ svg text{font:11px system-ui,sans-serif;fill:var(--text)}svg .nb rect{fill:#1826
 ]
 ],
 [
-197,
+198,
 12,
 "self._write_config(cfg_file, info)",
 [
@@ -51617,7 +51632,7 @@ svg text{font:11px system-ui,sans-serif;fill:var(--text)}svg .nb rect{fill:#1826
 ],
 [
 [
-172,
+173,
 30,
 "build_boundary_layer(cfg, model, self.coupling)",
 [
@@ -51651,7 +51666,7 @@ svg text{font:11px system-ui,sans-serif;fill:var(--text)}svg .nb rect{fill:#1826
 ],
 [
 [
-163,
+164,
 26,
 "build_physics(cfg)",
 [
@@ -51664,7 +51679,7 @@ svg text{font:11px system-ui,sans-serif;fill:var(--text)}svg .nb rect{fill:#1826
 ],
 [
 [
-173,
+174,
 23,
 "build_stepper(cfg, model, self.coupling, boundary_layer=self.boundary_layer, stage_validator=validator)",
 [
@@ -51693,7 +51708,7 @@ svg text{font:11px system-ui,sans-serif;fill:var(--text)}svg .nb rect{fill:#1826
 ],
 [
 [
-160,
+161,
 34,
 "initial_state(cfg)",
 [
@@ -51714,7 +51729,7 @@ svg text{font:11px system-ui,sans-serif;fill:var(--text)}svg .nb rect{fill:#1826
 ],
 [
 [
-170,
+171,
 28,
 "ColumnPhysicsCoupling(model, physics_obj, cfg.dt, surface_temperature=ts0)",
 [
@@ -51739,7 +51754,7 @@ svg text{font:11px system-ui,sans-serif;fill:var(--text)}svg .nb rect{fill:#1826
 ],
 [
 [
-235,
+236,
 15,
 "last_report(step, self.cfg.dt, DAY_SECONDS, start)",
 [
@@ -51764,7 +51779,7 @@ svg text{font:11px system-ui,sans-serif;fill:var(--text)}svg .nb rect{fill:#1826
 ],
 [
 [
-220,
+221,
 57,
 "_now()",
 []
@@ -51772,7 +51787,7 @@ svg text{font:11px system-ui,sans-serif;fill:var(--text)}svg .nb rect{fill:#1826
 ],
 [
 [
-377,
+378,
 27,
 "read_checkpoint(path)",
 [
@@ -51785,25 +51800,25 @@ svg text{font:11px system-ui,sans-serif;fill:var(--text)}svg .nb rect{fill:#1826
 ],
 [
 [
-379,
+380,
 22,
 "RunError(f'{path}: checkpoint belongs to another configuration')",
 []
 ],
 [
-381,
+382,
 22,
 "RunError(f\"{path}: written by commit {meta['code'].get('git_commit')}, this code is {self.code.get('git_commit')}; start a new experiment\")",
 []
 ],
 [
-387,
+388,
 18,
 "RunError(f\"{path}: written with transform {stored_transform}, this run resolves {transform}. The two evaluators of the basis agree only to round-off, so resuming across them would mix numerics mid-experiment. Start a new experiment, or set…",
 []
 ],
 [
-399,
+400,
 18,
 "RunError(f'{path}: incompatible stepper state: {exc}')",
 []
@@ -51811,7 +51826,7 @@ svg text{font:11px system-ui,sans-serif;fill:var(--text)}svg .nb rect{fill:#1826
 ],
 [
 [
-418,
+419,
 56,
 "environment_identity()",
 []
@@ -51819,7 +51834,7 @@ svg text{font:11px system-ui,sans-serif;fill:var(--text)}svg .nb rect{fill:#1826
 ],
 [
 [
-385,
+386,
 27,
 "stored_transform_identity(meta, transform)",
 [
@@ -51836,7 +51851,7 @@ svg text{font:11px system-ui,sans-serif;fill:var(--text)}svg .nb rect{fill:#1826
 ],
 [
 [
-384,
+385,
 20,
 "transform_identity(self.model)",
 [
@@ -51849,7 +51864,7 @@ svg text{font:11px system-ui,sans-serif;fill:var(--text)}svg .nb rect{fill:#1826
 ],
 [
 [
-417,
+418,
 12,
 "self._event('continued', day=meta['day'], step=sd['step'], checkpoint=str(path), basis=parent.basis, environment=environment_identity())",
 [
@@ -51880,7 +51895,7 @@ svg text{font:11px system-ui,sans-serif;fill:var(--text)}svg .nb rect{fill:#1826
 ]
 ],
 [
-422,
+423,
 12,
 "self._event('resumed', day=meta['day'], step=sd['step'], checkpoint=path.name)",
 [
@@ -51905,7 +51920,7 @@ svg text{font:11px system-ui,sans-serif;fill:var(--text)}svg .nb rect{fill:#1826
 ],
 [
 [
-401,
+402,
 42,
 "coupling_state(meta, arrays)",
 [
@@ -51922,7 +51937,7 @@ svg text{font:11px system-ui,sans-serif;fill:var(--text)}svg .nb rect{fill:#1826
 ],
 [
 [
-244,
+245,
 12,
 "daily_sample(self.model, self.stepper.state, self.stepper.x_prev)",
 [
@@ -51943,7 +51958,7 @@ svg text{font:11px system-ui,sans-serif;fill:var(--text)}svg .nb rect{fill:#1826
 ],
 [
 [
-292,
+293,
 17,
 "self._mean_window_start()",
 []
@@ -51951,7 +51966,7 @@ svg text{font:11px system-ui,sans-serif;fill:var(--text)}svg .nb rect{fill:#1826
 ],
 [
 [
-245,
+246,
 17,
 "global_energy(self.model, self.stepper.state, cfg.gravity)",
 [
@@ -51972,7 +51987,7 @@ svg text{font:11px system-ui,sans-serif;fill:var(--text)}svg .nb rect{fill:#1826
 ],
 [
 [
-346,
+347,
 8,
 "atomic_write_bytes(self.run_dir / 'series.json', series)",
 [
@@ -51989,7 +52004,7 @@ svg text{font:11px system-ui,sans-serif;fill:var(--text)}svg .nb rect{fill:#1826
 ],
 [
 [
-344,
+345,
 8,
 "prune_checkpoints(self.run_dir / 'checkpoints', self.cfg.keep_checkpoints)",
 [
@@ -52006,7 +52021,7 @@ svg text{font:11px system-ui,sans-serif;fill:var(--text)}svg .nb rect{fill:#1826
 ],
 [
 [
-343,
+344,
 15,
 "write_checkpoint(self.run_dir / 'checkpoints', self.step, arrays, meta)",
 [
@@ -52031,7 +52046,7 @@ svg text{font:11px system-ui,sans-serif;fill:var(--text)}svg .nb rect{fill:#1826
 ],
 [
 [
-340,
+341,
 31,
 "environment_identity()",
 []
@@ -52039,7 +52054,7 @@ svg text{font:11px system-ui,sans-serif;fill:var(--text)}svg .nb rect{fill:#1826
 ],
 [
 [
-341,
+342,
 29,
 "transform_identity(self.model)",
 [
@@ -52052,7 +52067,7 @@ svg text{font:11px system-ui,sans-serif;fill:var(--text)}svg .nb rect{fill:#1826
 ],
 [
 [
-342,
+343,
 17,
 "self._arrays(c)",
 [
@@ -52065,7 +52080,7 @@ svg text{font:11px system-ui,sans-serif;fill:var(--text)}svg .nb rect{fill:#1826
 ],
 [
 [
-348,
+349,
 8,
 "self._event('checkpoint', day=self.day, step=self.step, file=path.name)",
 [
@@ -52090,7 +52105,7 @@ svg text{font:11px system-ui,sans-serif;fill:var(--text)}svg .nb rect{fill:#1826
 ],
 [
 [
-347,
+348,
 16,
 "self._write_means()",
 []
@@ -52098,7 +52113,7 @@ svg text{font:11px system-ui,sans-serif;fill:var(--text)}svg .nb rect{fill:#1826
 ],
 [
 [
-209,
+210,
 35,
 "dataset_identities()",
 []
@@ -52106,7 +52121,7 @@ svg text{font:11px system-ui,sans-serif;fill:var(--text)}svg .nb rect{fill:#1826
 ],
 [
 [
-215,
+216,
 8,
 "atomic_write_bytes(cfg_file, json.dumps(doc, indent=2, sort_keys=True).encode())",
 [
@@ -52123,7 +52138,7 @@ svg text{font:11px system-ui,sans-serif;fill:var(--text)}svg .nb rect{fill:#1826
 ],
 [
 [
-205,
+206,
 75,
 "_now()",
 []
@@ -52131,7 +52146,7 @@ svg text{font:11px system-ui,sans-serif;fill:var(--text)}svg .nb rect{fill:#1826
 ],
 [
 [
-366,
+367,
 8,
 "atomic_write_bytes(self.run_dir / 'means.npz', buf.getvalue())",
 [
@@ -52148,7 +52163,7 @@ svg text{font:11px system-ui,sans-serif;fill:var(--text)}svg .nb rect{fill:#1826
 ],
 [
 [
-443,
+444,
 16,
 "atomic_write_bytes(sdir / f'{name}-{tag}.npy', b.getvalue())",
 [
@@ -52165,7 +52180,7 @@ svg text{font:11px system-ui,sans-serif;fill:var(--text)}svg .nb rect{fill:#1826
 ],
 [
 [
-460,
+461,
 22,
 "RunError(str(exc))",
 []
@@ -52173,7 +52188,7 @@ svg text{font:11px system-ui,sans-serif;fill:var(--text)}svg .nb rect{fill:#1826
 ],
 [
 [
-463,
+464,
 18,
 "self._days_reached(self.step)",
 [
@@ -52184,7 +52199,7 @@ svg text{font:11px system-ui,sans-serif;fill:var(--text)}svg .nb rect{fill:#1826
 ]
 ],
 [
-470,
+471,
 22,
 "self._days_reached(self.step, reached)",
 [
@@ -52201,7 +52216,7 @@ svg text{font:11px system-ui,sans-serif;fill:var(--text)}svg .nb rect{fill:#1826
 ],
 [
 [
-499,
+500,
 12,
 "self._event('aborted', day=self.day, step=self.step, error=repr(exc))",
 [
@@ -52224,7 +52239,7 @@ svg text{font:11px system-ui,sans-serif;fill:var(--text)}svg .nb rect{fill:#1826
 ]
 ],
 [
-502,
+503,
 12,
 "self._event('diverged', day=self.day, step=self.step, error=str(exc))",
 [
@@ -52247,7 +52262,7 @@ svg text{font:11px system-ui,sans-serif;fill:var(--text)}svg .nb rect{fill:#1826
 ]
 ],
 [
-507,
+508,
 12,
 "self._event('aborted', day=self.day, step=self.step, error=repr(exc))",
 [
@@ -52270,7 +52285,7 @@ svg text{font:11px system-ui,sans-serif;fill:var(--text)}svg .nb rect{fill:#1826
 ]
 ],
 [
-513,
+514,
 12,
 "self._event('completed', day=self.day, step=self.step)",
 [
@@ -52291,7 +52306,7 @@ svg text{font:11px system-ui,sans-serif;fill:var(--text)}svg .nb rect{fill:#1826
 ],
 [
 [
-483,
+484,
 20,
 "self._sample(day)",
 [
@@ -52304,13 +52319,13 @@ svg text{font:11px system-ui,sans-serif;fill:var(--text)}svg .nb rect{fill:#1826
 ],
 [
 [
-489,
+490,
 24,
 "self._write_checkpoint()",
 []
 ],
 [
-510,
+511,
 12,
 "self._write_checkpoint()",
 []
@@ -52318,7 +52333,7 @@ svg text{font:11px system-ui,sans-serif;fill:var(--text)}svg .nb rect{fill:#1826
 ],
 [
 [
-469,
+470,
 20,
 "self._write_states(f's{self.step:07d}')",
 [
@@ -52329,7 +52344,7 @@ svg text{font:11px system-ui,sans-serif;fill:var(--text)}svg .nb rect{fill:#1826
 ]
 ],
 [
-486,
+487,
 24,
 "self._write_states(f'd{day:05d}')",
 [
@@ -52342,7 +52357,7 @@ svg text{font:11px system-ui,sans-serif;fill:var(--text)}svg .nb rect{fill:#1826
 ],
 [
 [
-481,
+482,
 46,
 "PrimitiveEquationsState(self.stepper.state)",
 []
@@ -52350,13 +52365,13 @@ svg text{font:11px system-ui,sans-serif;fill:var(--text)}svg .nb rect{fill:#1826
 ],
 [
 [
-508,
+509,
 18,
 "PrimitiveEquationsStateError(f'aborted: {exc!r}')",
 []
 ],
 [
-480,
+481,
 30,
 "PrimitiveEquationsStateError(f'non-finite state at day {day}')",
 []
@@ -96435,7 +96450,7 @@ null,
 ],
 [
 [
-110,
+113,
 "function",
 [
 "CheckpointError",
@@ -96444,7 +96459,7 @@ null,
 "from tropoi.run.held_suarez.checkpoint import CheckpointError, read_checkpoint"
 ],
 [
-167,
+176,
 "function",
 [
 "list_checkpoints"
@@ -96452,7 +96467,7 @@ null,
 "from tropoi.run.held_suarez.checkpoint import list_checkpoints"
 ],
 [
-231,
+248,
 "function",
 [
 "atomic_write_bytes"
@@ -96460,7 +96475,7 @@ null,
 "from tropoi.run.held_suarez.checkpoint import atomic_write_bytes"
 ],
 [
-267,
+284,
 "function",
 [
 "checkpoint_name",
@@ -96469,7 +96484,7 @@ null,
 "from tropoi.run.held_suarez.checkpoint import checkpoint_name, read_checkpoint"
 ],
 [
-284,
+301,
 "function",
 [
 "list_checkpoints"
@@ -98210,7 +98225,7 @@ null,
 ],
 [
 [
-203,
+204,
 "function",
 [
 "dataset_identities"
@@ -98220,7 +98235,7 @@ null,
 ],
 [
 [
-165,
+166,
 "function",
 [
 "ConductiveSurface"
@@ -98307,7 +98322,7 @@ null,
 "from tropoi.spatial.states.primitive_equations import PrimitiveEquationsState"
 ],
 [
-451,
+452,
 "function",
 [
 "PrimitiveEquationsState",
@@ -98326,7 +98341,7 @@ null,
 "from tropoi.temporal.column_coupling import ColumnPhysicsCoupling"
 ],
 [
-242,
+243,
 "function",
 [
 "global_energy"
@@ -98336,7 +98351,7 @@ null,
 ],
 [
 [
-234,
+235,
 "function",
 [
 "last_report"
@@ -116607,163 +116622,172 @@ null,
 "99":"    # Independent of the snapshot schedule and of plot selection."
 },
 "tropoi/run/continuation.py":{
-"101":"class ParentCheckpoint:",
-"108":"    def __init__(self, path, config: dict, *, physics: bool, code: dict,",
-"109":"                 environment: dict) -\u003e None:",
-"110":"        from tropoi.run.held_suarez.checkpoint import CheckpointError, read_checkpoint",
-"111":"        self.path = pathlib.Path(path).resolve()",
-"112":"        if not self.path.is_file():",
-"113":"            raise ContinuationError(f\"{path}: no such checkpoint\")",
-"114":"        try:",
-"115":"            self.arrays, self.meta = read_checkpoint(self.path)",
-"116":"        except CheckpointError as exc:",
-"117":"            raise ContinuationError(str(exc)) from None",
-"118":"        self.run_dir = self.path.parent.parent",
-"119":"        cfg_file = self.run_dir / \"config.json\"",
-"120":"        if self.path.parent.name != \"checkpoints\" or not cfg_file.is_file():",
-"121":"            raise ContinuationError(",
-"122":"                f\"{self.path} is not inside a run directory \"",
-"123":"                \"(\u003crun\u003e/checkpoints/checkpoint-s*.npz next to \u003crun\u003e/config.json)\")",
-"124":"        doc = json.loads(cfg_file.read_text(encoding=\"utf-8\"))",
-"125":"        self.config = doc[\"config\"]",
-"126":"        self.config_sha256 = doc[\"config_sha256\"]",
-"127":"        if _canonical_sha256(self.config) != self.config_sha256:",
-"128":"            raise ContinuationError(f\"{cfg_file}: its configuration does not hash to its \"",
-"129":"                                    f\"recorded config_sha256 {self.config_sha256}\")",
-"130":"        if self.meta.get(\"config_sha256\") != self.config_sha256:",
-"131":"            raise ContinuationError(f\"{self.path}: checkpoint belongs to configuration \"",
-"132":"                                    f\"{self.meta.get('config_sha256')}, its run directory \"",
-"133":"                                    f\"records {self.config_sha256}\")",
-"134":"        if doc.get(\"physics\") != physics:",
-"135":"            raise ContinuationError(f\"{self.run_dir}: physics={doc.get('physics')}, \"",
-"136":"                                    f\"this run physics={physics}\")",
-"137":"        differ = numerical_difference(config, self.config)",
-"138":"        if differ:",
-"139":"            raise ContinuationError(",
-"140":"                \"the parent run is a different numerical experiment; these fields differ: \"",
-"141":"                + \", \".join(f\"{k} ({self.config.get(k)!r} -\u003e {config.get(k)!r})\"",
-"142":"                            for k in differ))",
-"143":"        self.step = int(self.meta[\"stepper\"][\"step\"])",
-"144":"        self.parent_code = dict(self.meta.get(\"code\") or {})",
-"145":"        self.parent_environment = dict(self.meta.get(\"environment\") or {})",
-"146":"        if self.parent_code.get(\"git_dirty\"):",
-"147":"            raise ContinuationError(f\"{self.path} was written from a modified source tree\")",
-"148":"        if self.parent_code.get(\"git_commit\") == code.get(\"git_commit\"):",
-"149":"            self.basis = \"same-commit\"",
-"161":"                                f\"{environment.get(k)!r})\" for k in env_diff))",
-"162":"            self.basis = \"verified-replay\"",
-"163":"        own = [s for s, _ in self._listing()]",
-"164":"        self.last_step = max(own) if own else self.step",
-"165":"",
-"166":"    def _listing(self):",
-"167":"        from tropoi.run.held_suarez.checkpoint import list_checkpoints",
-"168":"        return list_checkpoints(self.run_dir / \"checkpoints\")",
-"169":"",
-"170":"    def record(self) -\u003e dict:",
-"171":"        return {\"schema\": PARENT_SCHEMA, \"run_dir\": str(self.run_dir),",
-"172":"                \"checkpoint\": str(self.path), \"checkpoint_sha256\": _file_sha256(self.path),",
-"173":"                \"meta_sha256\": self.meta[\"meta_sha256\"], \"step\": self.step,",
-"174":"                \"day\": self.meta.get(\"day\"), \"config_sha256\": self.config_sha256,",
-"179":"def _same_array(a: np.ndarray, b: np.ndarray) -\u003e Optional[str]:",
-"180":"    if a.dtype != b.dtype or a.shape != b.shape:",
-"182":"    if np.ascontiguousarray(a).tobytes() == np.ascontiguousarray(b).tobytes():",
-"185":"        d = np.abs(a.astype(np.complex128) - b.astype(np.complex128))",
-"190":"class ReferenceComparison:",
-"198":"    def __init__(self, run_dir, parent: dict, *, required: bool,",
-"199":"                 state: Optional[dict] = None) -\u003e None:",
-"200":"        self.run_dir = pathlib.Path(run_dir)",
-"206":"        self.checkpoints: list[int] = list(state.get(\"checkpoints\", []))",
-"207":"        self.files: list[str] = list(state.get(\"files\", []))",
-"208":"        self.finals: list[str] = list(state.get(\"finals\", []))",
-"211":"    @classmethod",
-"212":"    def load(cls, run_dir) -\u003e Optional[\"ReferenceComparison\"]:",
-"213":"        \"\"\"The comparison of a continuation directory, or None for an",
-"217":"        if not rec.is_file():",
-"219":"        parent = json.loads(rec.read_text(encoding=\"utf-8\"))",
-"221":"        state = json.loads(ver.read_text(encoding=\"utf-8\")) if ver.is_file() else {}",
-"222":"        if state.get(\"status\") == \"mismatch\":",
-"223":"            raise ContinuationError(f\"{ver}: this continuation already diverged from its \"",
-"224":"                                    f\"parent ({state.get('first_mismatch')}); it cannot \"",
-"225":"                                    \"be resumed\")",
-"226":"        return cls(run_dir, parent, required=parent[\"basis\"] == \"verified-replay\",",
-"227":"                   state=state)",
-"230":"    def _save(self, status: str, mismatch: Optional[dict] = None) -\u003e None:",
-"231":"        from tropoi.run.held_suarez.checkpoint import atomic_write_bytes",
-"232":"        doc = {\"basis\": self.parent[\"basis\"], \"parent_checkpoint\": self.parent[\"checkpoint\"],",
-"235":"        if mismatch is not None:",
-"236":"            doc[\"first_mismatch\"] = mismatch",
-"237":"        atomic_write_bytes(self.run_dir / VERIFICATION_RECORD,",
-"238":"                           json.dumps(doc, indent=1, sort_keys=True).encode(\"utf-8\"))",
-"239":"",
-"240":"    def _fail(self, what: str, detail: str) -\u003e None:",
-"241":"        self._save(\"mismatch\", {\"what\": what, \"detail\": detail})",
-"242":"        raise ContinuationError(f\"diverged from the parent run at {what}: {detail}\")",
-"243":"",
-"244":"    def check_end(self, end_step: int) -\u003e None:",
-"245":"        \"\"\"A verified replay may not run past the parent's last checkpoint.\"\"\"",
-"246":"        if self.required and end_step \u003e self.last:",
-"247":"            raise ContinuationError(",
-"248":"                f\"a replay across commits must stay within its parent's trajectory; this \"",
-"249":"                f\"run would reach step {end_step}, the parent's last checkpoint is step \"",
-"250":"                f\"{self.last}. Stop earlier with --until.\")",
-"251":"",
-"252":"    # -- comparisons ---------------------------------------------------",
-"253":"    def file(self, relative: str, array: np.ndarray) -\u003e None:",
-"254":"        \"\"\"Compare one written array file (e.g. ``states/state-s0111630.npy``)",
-"257":"        if not ref.is_file():",
-"258":"            return",
-"259":"        problem = _same_array(np.asarray(array), np.load(ref, allow_pickle=False))",
-"260":"        if problem:",
-"261":"            self._fail(relative, problem)",
-"262":"        self.files.append(relative)",
-"263":"",
-"264":"    def checkpoint(self, step: int, arrays: dict, meta: dict) -\u003e None:",
-"265":"        \"\"\"Compare a checkpoint about to be written with the parent's at the",
-"266":"        same step, then check that no parent checkpoint was skipped.\"\"\"",
-"267":"        from tropoi.run.held_suarez.checkpoint import checkpoint_name, read_checkpoint",
-"268":"        ref = self.parent_dir / \"checkpoints\" / checkpoint_name(step)",
-"269":"        if ref.is_file():",
-"270":"            ref_arrays, ref_meta = read_checkpoint(ref)",
-"271":"            if set(ref_arrays) != set(arrays):",
-"272":"                self._fail(ref.name, f\"arrays {sorted(arrays)} vs parent {sorted(ref_arrays)}\")",
-"273":"            for name in sorted(arrays):",
-"274":"                problem = _same_array(np.asarray(arrays[name]), ref_arrays[name])",
-"275":"                if problem:",
-"276":"                    self._fail(f\"{ref.name}:{name}\", problem)",
-"277":"            for key in _TRAJECTORY_META:",
-"278":"                a, b = meta.get(key), ref_meta.get(key)",
-"279":"                if json.dumps(a, sort_keys=True) != json.dumps(b, sort_keys=True):",
-"280":"                    self._fail(f\"{ref.name}:{key}\", \"metadata differs\")",
-"281":"            if step not in self.checkpoints:",
-"282":"                self.checkpoints.append(step)",
-"283":"        if self.required:",
-"284":"            from tropoi.run.held_suarez.checkpoint import list_checkpoints",
-"285":"            missed = [s for s, _ in list_checkpoints(self.parent_dir / \"checkpoints\")",
-"286":"                      if self.start \u003c s \u003c= step and s not in self.checkpoints]",
-"287":"            if missed:",
-"288":"                self._fail(f\"step {step}\",",
-"289":"                           f\"parent checkpoints {missed} were not compared: a replay \"",
-"290":"                           \"across commits must write a checkpoint at each of them\")",
-"291":"        self._save(\"ok\")",
-"292":"",
-"293":"    def final(self, name: str, data: bytes) -\u003e None:",
-"294":"        \"\"\"Compare a whole-run file (``series.json``, ``means.npz``) with the",
-"297":"        if not ref.is_file():",
-"299":"        if name.endswith(\".npz\"):",
-"302":"                    np.load(ref, allow_pickle=False) as b:",
-"303":"                if set(a.files) != set(b.files):",
-"304":"                    self._fail(name, f\"members {sorted(a.files)} vs {sorted(b.files)}\")",
-"305":"                for k in sorted(a.files):",
-"306":"                    problem = _same_array(a[k], b[k])",
-"307":"                    if problem:",
-"308":"                        self._fail(f\"{name}:{k}\", problem)",
-"309":"        elif data != ref.read_bytes():",
-"310":"            # both written by json.dumps(sort_keys=True): equal values are",
-"311":"            # equal bytes, and NaN compares equal to itself here",
-"312":"            self._fail(name, \"contents differ\")",
-"313":"        if name not in self.finals:",
-"314":"            self.finals.append(name)",
-"315":"        self._save(\"ok\")",
+"100":"    return sorted(k for k in keys if mine.get(k, None) != parent.get(k, None)",
+"104":"class ParentCheckpoint:",
+"111":"    def __init__(self, path, config: dict, *, physics: bool, code: dict,",
+"112":"                 environment: dict, allow_dirty: bool = False) -\u003e None:",
+"113":"        from tropoi.run.held_suarez.checkpoint import CheckpointError, read_checkpoint",
+"114":"        self.path = pathlib.Path(path).resolve()",
+"115":"        if not self.path.is_file():",
+"116":"            raise ContinuationError(f\"{path}: no such checkpoint\")",
+"117":"        try:",
+"118":"            self.arrays, self.meta = read_checkpoint(self.path)",
+"119":"        except CheckpointError as exc:",
+"120":"            raise ContinuationError(str(exc)) from None",
+"121":"        self.run_dir = self.path.parent.parent",
+"122":"        cfg_file = self.run_dir / \"config.json\"",
+"123":"        if self.path.parent.name != \"checkpoints\" or not cfg_file.is_file():",
+"124":"            raise ContinuationError(",
+"125":"                f\"{self.path} is not inside a run directory \"",
+"126":"                \"(\u003crun\u003e/checkpoints/checkpoint-s*.npz next to \u003crun\u003e/config.json)\")",
+"127":"        doc = json.loads(cfg_file.read_text(encoding=\"utf-8\"))",
+"128":"        self.config = doc[\"config\"]",
+"129":"        self.config_sha256 = doc[\"config_sha256\"]",
+"130":"        if _canonical_sha256(self.config) != self.config_sha256:",
+"131":"            raise ContinuationError(f\"{cfg_file}: its configuration does not hash to its \"",
+"132":"                                    f\"recorded config_sha256 {self.config_sha256}\")",
+"133":"        if self.meta.get(\"config_sha256\") != self.config_sha256:",
+"134":"            raise ContinuationError(f\"{self.path}: checkpoint belongs to configuration \"",
+"135":"                                    f\"{self.meta.get('config_sha256')}, its run directory \"",
+"136":"                                    f\"records {self.config_sha256}\")",
+"137":"        if doc.get(\"physics\") != physics:",
+"138":"            raise ContinuationError(f\"{self.run_dir}: physics={doc.get('physics')}, \"",
+"139":"                                    f\"this run physics={physics}\")",
+"140":"        differ = numerical_difference(config, self.config)",
+"141":"        if differ:",
+"142":"            raise ContinuationError(",
+"143":"                \"the parent run is a different numerical experiment; these fields differ: \"",
+"144":"                + \", \".join(f\"{k} ({self.config.get(k)!r} -\u003e {config.get(k)!r})\"",
+"145":"                            for k in differ))",
+"146":"        self.step = int(self.meta[\"stepper\"][\"step\"])",
+"147":"        self.parent_code = dict(self.meta.get(\"code\") or {})",
+"149":"        dirty = bool(self.parent_code.get(\"git_dirty\") or code.get(\"git_dirty\"))",
+"150":"        if self.parent_code.get(\"git_dirty\") and not allow_dirty:",
+"151":"            raise ContinuationError(f\"{self.path} was written from a modified source tree \"",
+"152":"                                    \"(pass allow_dirty for development runs)\")",
+"153":"        # A modified tree is not identified by its commit, so it is held to",
+"154":"        # the replay conditions even on the same commit.",
+"170":"                                f\"{environment.get(k)!r})\" for k in env_diff))",
+"171":"            self.basis = \"verified-replay\"",
+"172":"        own = [s for s, _ in self._listing()]",
+"173":"        self.last_step = max(own) if own else self.step",
+"174":"",
+"175":"    def _listing(self):",
+"176":"        from tropoi.run.held_suarez.checkpoint import list_checkpoints",
+"177":"        return list_checkpoints(self.run_dir / \"checkpoints\")",
+"178":"",
+"179":"    def record(self) -\u003e dict:",
+"180":"        experiment = {}",
+"182":"        if rec.is_file():",
+"183":"            doc = json.loads(rec.read_text(encoding=\"utf-8\"))",
+"184":"            experiment = {\"name\": doc.get(\"name\"),",
+"185":"                          \"execution_sha256\": doc.get(\"execution_sha256\"),",
+"186":"                          \"record_sha256\": _file_sha256(rec)}",
+"187":"        return {\"schema\": PARENT_SCHEMA, \"run_dir\": str(self.run_dir),",
+"188":"                \"run_name\": self.run_dir.name, \"experiment\": experiment,",
+"189":"                \"checkpoint\": str(self.path), \"checkpoint_sha256\": _file_sha256(self.path),",
+"190":"                \"meta_sha256\": self.meta[\"meta_sha256\"], \"step\": self.step,",
+"191":"                \"day\": self.meta.get(\"day\"), \"config_sha256\": self.config_sha256,",
+"196":"def _same_array(a: np.ndarray, b: np.ndarray) -\u003e Optional[str]:",
+"197":"    if a.dtype != b.dtype or a.shape != b.shape:",
+"199":"    if np.ascontiguousarray(a).tobytes() == np.ascontiguousarray(b).tobytes():",
+"202":"        d = np.abs(a.astype(np.complex128) - b.astype(np.complex128))",
+"207":"class ReferenceComparison:",
+"215":"    def __init__(self, run_dir, parent: dict, *, required: bool,",
+"216":"                 state: Optional[dict] = None) -\u003e None:",
+"217":"        self.run_dir = pathlib.Path(run_dir)",
+"223":"        self.checkpoints: list[int] = list(state.get(\"checkpoints\", []))",
+"224":"        self.files: list[str] = list(state.get(\"files\", []))",
+"225":"        self.finals: list[str] = list(state.get(\"finals\", []))",
+"228":"    @classmethod",
+"229":"    def load(cls, run_dir) -\u003e Optional[\"ReferenceComparison\"]:",
+"230":"        \"\"\"The comparison of a continuation directory, or None for an",
+"234":"        if not rec.is_file():",
+"236":"        parent = json.loads(rec.read_text(encoding=\"utf-8\"))",
+"238":"        state = json.loads(ver.read_text(encoding=\"utf-8\")) if ver.is_file() else {}",
+"239":"        if state.get(\"status\") == \"mismatch\":",
+"240":"            raise ContinuationError(f\"{ver}: this continuation already diverged from its \"",
+"241":"                                    f\"parent ({state.get('first_mismatch')}); it cannot \"",
+"242":"                                    \"be resumed\")",
+"243":"        return cls(run_dir, parent, required=parent[\"basis\"] == \"verified-replay\",",
+"244":"                   state=state)",
+"247":"    def _save(self, status: str, mismatch: Optional[dict] = None) -\u003e None:",
+"248":"        from tropoi.run.held_suarez.checkpoint import atomic_write_bytes",
+"249":"        doc = {\"basis\": self.parent[\"basis\"], \"parent_checkpoint\": self.parent[\"checkpoint\"],",
+"252":"        if mismatch is not None:",
+"253":"            doc[\"first_mismatch\"] = mismatch",
+"254":"        atomic_write_bytes(self.run_dir / VERIFICATION_RECORD,",
+"255":"                           json.dumps(doc, indent=1, sort_keys=True).encode(\"utf-8\"))",
+"256":"",
+"257":"    def _fail(self, what: str, detail: str) -\u003e None:",
+"258":"        self._save(\"mismatch\", {\"what\": what, \"detail\": detail})",
+"259":"        raise ContinuationError(f\"diverged from the parent run at {what}: {detail}\")",
+"260":"",
+"261":"    def check_end(self, end_step: int) -\u003e None:",
+"262":"        \"\"\"A verified replay may not run past the parent's last checkpoint.\"\"\"",
+"263":"        if self.required and end_step \u003e self.last:",
+"264":"            raise ContinuationError(",
+"265":"                f\"a replay across commits must stay within its parent's trajectory; this \"",
+"266":"                f\"run would reach step {end_step}, the parent's last checkpoint is step \"",
+"267":"                f\"{self.last}. Stop earlier with --until.\")",
+"268":"",
+"269":"    # -- comparisons ---------------------------------------------------",
+"270":"    def file(self, relative: str, array: np.ndarray) -\u003e None:",
+"271":"        \"\"\"Compare one written array file (e.g. ``states/state-s0111630.npy``)",
+"274":"        if not ref.is_file():",
+"275":"            return",
+"276":"        problem = _same_array(np.asarray(array), np.load(ref, allow_pickle=False))",
+"277":"        if problem:",
+"278":"            self._fail(relative, problem)",
+"279":"        self.files.append(relative)",
+"280":"",
+"281":"    def checkpoint(self, step: int, arrays: dict, meta: dict) -\u003e None:",
+"282":"        \"\"\"Compare a checkpoint about to be written with the parent's at the",
+"283":"        same step, then check that no parent checkpoint was skipped.\"\"\"",
+"284":"        from tropoi.run.held_suarez.checkpoint import checkpoint_name, read_checkpoint",
+"285":"        ref = self.parent_dir / \"checkpoints\" / checkpoint_name(step)",
+"286":"        if ref.is_file():",
+"287":"            ref_arrays, ref_meta = read_checkpoint(ref)",
+"288":"            if set(ref_arrays) != set(arrays):",
+"289":"                self._fail(ref.name, f\"arrays {sorted(arrays)} vs parent {sorted(ref_arrays)}\")",
+"290":"            for name in sorted(arrays):",
+"291":"                problem = _same_array(np.asarray(arrays[name]), ref_arrays[name])",
+"292":"                if problem:",
+"293":"                    self._fail(f\"{ref.name}:{name}\", problem)",
+"294":"            for key in _TRAJECTORY_META:",
+"295":"                a, b = meta.get(key), ref_meta.get(key)",
+"296":"                if json.dumps(a, sort_keys=True) != json.dumps(b, sort_keys=True):",
+"297":"                    self._fail(f\"{ref.name}:{key}\", \"metadata differs\")",
+"298":"            if step not in self.checkpoints:",
+"299":"                self.checkpoints.append(step)",
+"300":"        if self.required:",
+"301":"            from tropoi.run.held_suarez.checkpoint import list_checkpoints",
+"302":"            missed = [s for s, _ in list_checkpoints(self.parent_dir / \"checkpoints\")",
+"303":"                      if self.start \u003c s \u003c= step and s not in self.checkpoints]",
+"304":"            if missed:",
+"305":"                self._fail(f\"step {step}\",",
+"306":"                           f\"parent checkpoints {missed} were not compared: a replay \"",
+"307":"                           \"across commits must write a checkpoint at each of them\")",
+"308":"        self._save(\"ok\")",
+"309":"",
+"310":"    def final(self, name: str, data: bytes) -\u003e None:",
+"311":"        \"\"\"Compare a whole-run file (``series.json``, ``means.npz``) with the",
+"314":"        if not ref.is_file():",
+"316":"        if name.endswith(\".npz\"):",
+"319":"                    np.load(ref, allow_pickle=False) as b:",
+"320":"                if set(a.files) != set(b.files):",
+"321":"                    self._fail(name, f\"members {sorted(a.files)} vs {sorted(b.files)}\")",
+"322":"                for k in sorted(a.files):",
+"323":"                    problem = _same_array(a[k], b[k])",
+"324":"                    if problem:",
+"325":"                        self._fail(f\"{name}:{k}\", problem)",
+"326":"        elif data != ref.read_bytes():",
+"327":"            # both written by json.dumps(sort_keys=True): equal values are",
+"328":"            # equal bytes, and NaN compares equal to itself here",
+"329":"            self._fail(name, \"contents differ\")",
+"330":"        if name not in self.finals:",
+"331":"            self.finals.append(name)",
+"332":"        self._save(\"ok\")",
 "69":"class ContinuationError(RuntimeError):",
 "73":"def _canonical_sha256(config: dict) -\u003e str:",
 "74":"    text = json.dumps(config, sort_keys=True, separators=(\",\", \":\"))",
@@ -116775,15 +116799,14 @@ null,
 "83":"    return h.hexdigest()",
 "86":"def numerical_difference(mine: dict, parent: dict) -\u003e list[str]:",
 "87":"    \"\"\"The fields, other than observation fields and the name, whose values",
-"89":"    schema = mine.get(\"schema\")",
-"90":"    if schema != parent.get(\"schema\"):",
-"91":"        return [\"schema\"]",
-"92":"    if schema not in OBSERVATION_FIELDS:",
-"93":"        raise ContinuationError(f\"no observation fields are declared for {schema!r}; \"",
-"94":"                                \"continuation is not supported for this model\")",
-"95":"    skip = OBSERVATION_FIELDS[schema] | _NAME_FIELDS",
-"96":"    keys = (set(mine) | set(parent)) - skip",
-"97":"    return sorted(k for k in keys if mine.get(k, None) != parent.get(k, None)"
+"92":"    schema = mine.get(\"schema\")",
+"93":"    if schema != parent.get(\"schema\"):",
+"94":"        return [\"schema\"]",
+"95":"    if schema not in OBSERVATION_FIELDS:",
+"96":"        raise ContinuationError(f\"no observation fields are declared for {schema!r}; \"",
+"97":"                                \"continuation is not supported for this model\")",
+"98":"    skip = OBSERVATION_FIELDS[schema] | _NAME_FIELDS",
+"99":"    keys = (set(mine) | set(parent)) - skip"
 },
 "tropoi/run/custom/__init__.py":{
 "25":"\"\"\"",
@@ -120484,236 +120507,237 @@ null,
 "148":"                else:",
 "149":"                    self.parent = ParentCheckpoint(given, cfg.to_dict(),",
 "150":"                                                   physics=self.with_physics, code=self.code,",
-"151":"                                                   environment=environment_identity())",
-"152":"                    if self.parent.run_dir == rd.resolve():",
-"153":"                        raise RunError(\"a run cannot continue from its own checkpoint into \"",
-"154":"                                       \"its own directory; rerun without --continue-from \"",
-"155":"                                       \"to resume it, or choose another --out\")",
-"156":"        except ContinuationError as exc:",
-"157":"            raise RunError(str(exc)) from None",
-"158":"        x0, surface_t, info = (None, None, None)",
-"159":"        if not (cfg_file.exists() and found) and self.parent is None:",
-"160":"            x0, surface_t, info = initial_state(cfg)",
-"161":"        self.coupling = None",
-"162":"        if self.with_physics:",
-"163":"            physics_obj = build_physics(cfg)",
-"164":"            ts0 = None",
-"165":"            from tropoi.physics.surface import ConductiveSurface",
-"166":"            if physics_obj.surface is not None and not isinstance(physics_obj.surface,",
-"168":"                npts = int(model.grid.n_points)",
-"169":"                ts0 = cp.full(npts, 280.0 if surface_t is None else float(surface_t))",
-"170":"            self.coupling = ColumnPhysicsCoupling(model, physics_obj, cfg.dt,",
-"171":"                                                  surface_temperature=ts0)",
-"172":"        self.boundary_layer = build_boundary_layer(cfg, model, self.coupling)",
-"173":"        self.stepper = build_stepper(cfg, model, self.coupling,",
-"174":"                                     boundary_layer=self.boundary_layer,",
-"175":"                                     stage_validator=validator)",
-"176":"        self.series: dict[str, list] = {}",
-"177":"        self._sums = None",
-"181":"        self._sample_step = 0                   # step of the previous sample",
-"182":"        if cfg_file.exists() and found:",
-"183":"            self._resume(found[-1][1])",
-"184":"        elif self.parent is not None:",
-"185":"            record = self.parent.record()",
-"186":"            atomic_write_bytes(rd / PARENT_RECORD,",
-"187":"                               json.dumps(record, indent=1, sort_keys=True).encode())",
-"188":"            self._write_config(cfg_file, {\"kind\": \"continued\", \"parent\": record})",
-"189":"            self.reference = ReferenceComparison(",
-"190":"                rd, record, required=self.parent.basis == \"verified-replay\")",
-"191":"            self._resume(self.parent.path, parent=self.parent)",
-"192":"            # the run's own first checkpoint: the parent's, rewritten under",
-"193":"            # this configuration and code, and compared with it",
-"194":"            self._write_checkpoint()",
-"195":"        else:",
-"196":"            self.stepper.initialize(x0, 0.0)",
-"197":"            self._write_config(cfg_file, info)",
-"198":"            self._event(\"created\", day=0, step=0, environment=environment_identity())",
-"199":"            self._sample(0)",
-"200":"            self._write_checkpoint()",
-"201":"",
-"202":"    def _write_config(self, cfg_file: pathlib.Path, initial: Any) -\u003e None:",
-"203":"        from tropoi.physics.species import dataset_identities",
-"204":"        doc = {\"config\": self.cfg.to_dict(), \"config_sha256\": self.config_sha256,",
-"205":"               \"physics\": self.with_physics, \"code\": self.code, \"created\": _now(),",
-"206":"               \"initial_state\": initial,",
-"207":"               # Which packaged physics datasets produced this run",
-"208":"               # (descriptive provenance; never part of config_sha256).",
-"209":"               \"physics_datasets\": dataset_identities()}",
-"210":"        radiation = getattr(getattr(self.coupling, \"physics\", None), \"radiation\", None)",
-"211":"        if radiation is not None:",
-"213":"            # (descriptive provenance; never part of config_sha256)",
-"214":"            doc[\"radiation_implementation\"] = radiation.describe(\"cupy\")",
-"215":"        atomic_write_bytes(cfg_file, json.dumps(doc, indent=2, sort_keys=True).encode())",
-"216":"",
-"217":"    # -- bookkeeping ----------------------------------------------------",
-"218":"    def _event(self, event: str, **fields) -\u003e None:",
-"219":"        with open(self.run_dir / \"events.jsonl\", \"a\", encoding=\"utf-8\") as fh:",
-"220":"            fh.write(json.dumps({\"event\": event, \"time\": _now(), **fields}, sort_keys=True) + \"\\n\")",
-"221":"",
-"222":"    @property",
-"223":"    def step(self) -\u003e int:",
-"224":"        return self.stepper.step_count",
-"226":"    @property",
-"227":"    def day(self) -\u003e float:",
-"228":"        \"\"\"Model time in days of 86400 s.\"\"\"",
-"231":"    def _days_reached(self, step: int, start: int = 0) -\u003e int:",
-"232":"        \"\"\"The last day whose report is due by ``step`` (searching up from",
-"233":"        ``start``, a day already known to be reached).\"\"\"",
-"234":"        from tropoi.temporal.schedule import last_report",
-"235":"        return last_report(step, self.cfg.dt, DAY_SECONDS, start)",
-"236":"",
-"237":"    def _mean_window_start(self) -\u003e int:",
-"238":"        last = self.cfg.mean_last_days",
-"241":"    def _sample(self, day: int) -\u003e None:",
-"242":"        from tropoi.temporal.column_coupling import global_energy",
-"243":"        cfg = self.cfg",
-"244":"        s = daily_sample(self.model, self.stepper.state, self.stepper.x_prev)",
-"245":"        energy = global_energy(self.model, self.stepper.state, cfg.gravity)",
-"246":"        row: dict[str, Any] = {\"day\": day, \"seconds\": self.step * cfg.dt,",
-"247":"                               \"max_abs_u\": s[\"max_abs_u\"], \"t_min\": s[\"t_min\"],",
-"250":"                               **{f\"energy_{k}\": v for k, v in energy.items()}}",
-"253":"            budget = self.coupling.budget_means(reset=True)",
-"260":"                e_sub = self.coupling.substrate_energy()",
-"262":"                row.update({f\"substrate_{k}\": v for k, v in",
-"290":"        for k, v in row.items():",
-"291":"            self.series.setdefault(k, []).append(v)",
-"292":"        if day \u003e self._mean_window_start():",
-"293":"            if self._sums is None:",
-"294":"                self._sums = {k: np.zeros_like(s[k]) for k in _MEAN_FIELDS}",
-"299":"    def _arrays(self, c: Optional[dict]) -\u003e dict[str, np.ndarray]:",
-"300":"        \"\"\"``c``: the coupling's ``state_dict()``, None without a coupling.\"\"\"",
-"302":"        sd = self.stepper.state_dict()",
-"310":"                if c.get(name) is not None:",
-"312":"            for name, v in (c[\"radiation\"][\"fluxes\"] or {}).items():",
-"316":"            for k, v in self._sums.items():",
-"320":"    def _write_checkpoint(self) -\u003e pathlib.Path:",
-"321":"        sd = self.stepper.state_dict()",
-"322":"        sd.pop(\"x_curr\")",
-"323":"        sd.pop(\"x_prev\")",
-"325":"        c = None if self.coupling is None else self.coupling.state_dict()",
-"338":"                \"substrate_prev\": self._substrate_prev,",
-"339":"                \"config_sha256\": self.config_sha256, \"code\": self.code,",
-"340":"                \"environment\": environment_identity(),",
-"341":"                \"transform\": transform_identity(self.model)}",
-"342":"        arrays = self._arrays(c)",
-"343":"        path = write_checkpoint(self.run_dir / \"checkpoints\", self.step, arrays, meta)",
-"344":"        prune_checkpoints(self.run_dir / \"checkpoints\", self.cfg.keep_checkpoints)",
-"345":"        series = json.dumps(self.series, sort_keys=True).encode()",
-"346":"        atomic_write_bytes(self.run_dir / \"series.json\", series)",
-"347":"        means = self._write_means()",
-"348":"        self._event(\"checkpoint\", day=self.day, step=self.step, file=path.name)",
-"349":"        if self.reference is not None:",
-"350":"            self.reference.checkpoint(self.step, arrays, meta)",
-"356":"    def _write_means(self) -\u003e bytes:",
-"357":"        grid, sigma = self.model.grid, self.model.sigma",
-"359":"               \"sigma\": sigma.full_levels_array(), \"sigma_interfaces\": sigma.interfaces_array(),",
-"363":"            doc.update({k: v / self._count for k, v in self._sums.items()})",
-"364":"        buf = io.BytesIO()",
-"365":"        np.savez(buf, **doc)",
-"366":"        atomic_write_bytes(self.run_dir / \"means.npz\", buf.getvalue())",
-"367":"        return buf.getvalue()",
-"368":"",
-"369":"    def _resume(self, path: pathlib.Path, *, parent: Optional[ParentCheckpoint] = None) -\u003e None:",
-"370":"        \"\"\"Load a checkpoint: this run's own, or with ``parent`` the verified",
-"375":"            arrays, meta = parent.arrays, parent.meta",
-"376":"        else:",
-"377":"            arrays, meta = read_checkpoint(path)",
-"378":"            if meta.get(\"config_sha256\") != self.config_sha256:",
-"379":"                raise RunError(f\"{path}: checkpoint belongs to another configuration\")",
-"380":"            if meta[\"code\"].get(\"git_commit\") != self.code.get(\"git_commit\"):",
-"381":"                raise RunError(f\"{path}: written by commit {meta['code'].get('git_commit')}, \"",
-"382":"                               f\"this code is {self.code.get('git_commit')}; start a new \"",
-"383":"                               \"experiment\")",
-"384":"        transform = transform_identity(self.model)",
-"385":"        stored_transform = stored_transform_identity(meta, transform)",
-"386":"        if stored_transform is not None and stored_transform != transform:",
-"387":"            raise RunError(",
-"388":"                f\"{path}: written with transform {stored_transform}, this run resolves \"",
-"389":"                f\"{transform}. The two evaluators of the basis agree only to round-off, so \"",
-"390":"                \"resuming across them would mix numerics mid-experiment. Start a new \"",
-"391":"                \"experiment, or set TROPOI_SH_BACKEND back to \"",
-"392":"                f\"{stored_transform.get('transform_backend')!r}.\")",
-"393":"        sd = dict(meta[\"stepper\"])",
-"394":"        sd[\"x_curr\"] = cp.asarray(arrays[\"x_curr\"])",
-"397":"            self.stepper.load_state_dict(sd)",
-"398":"        except ValueError as exc:",
-"399":"            raise RunError(f\"{path}: incompatible stepper state: {exc}\") from exc",
-"400":"        if self.coupling is not None:",
-"401":"            self.coupling.load_state_dict(coupling_state(meta, arrays))",
-"402":"        if self.boundary_layer is not None:",
-"403":"            self.boundary_layer.load_state_dict(meta.get(\"boundary_layer\") or {})",
-"415":"        self._sums = sums or None",
-"416":"        if parent is not None:",
-"417":"            self._event(\"continued\", day=meta[\"day\"], step=sd[\"step\"], checkpoint=str(path),",
-"418":"                        basis=parent.basis, environment=environment_identity())",
-"419":"            self.log(f\"continued {self.cfg.experiment_id} at day {meta['day']} from {path} \"",
-"420":"                     f\"({parent.basis})\")",
-"421":"        else:",
-"422":"            self._event(\"resumed\", day=meta[\"day\"], step=sd[\"step\"], checkpoint=path.name)",
-"423":"            self.log(f\"resumed {self.cfg.experiment_id} at day {meta['day']} from {path.name}\")",
-"424":"",
-"425":"    def _write_states(self, tag: str) -\u003e None:",
-"426":"        \"\"\"The full state, the skin and the substrate as",
-"430":"        sdir.mkdir(exist_ok=True)",
-"433":"            substrate = self.coupling.physics.surface.substrate.temperature(",
-"441":"                b = io.BytesIO()",
-"442":"                np.save(b, host)",
-"443":"                atomic_write_bytes(sdir / f\"{name}-{tag}.npy\", b.getvalue())",
-"444":"                if self.reference is not None:",
-"445":"                    self.reference.file(f\"states/{name}-{tag}.npy\", host)",
-"448":"    def run(self, until_day: Optional[int] = None, *,",
-"449":"            max_wall_seconds: Optional[float] = None) -\u003e dict[str, Any]:",
-"450":"        import cupy as cp",
-"451":"        from tropoi.spatial.states.primitive_equations import (PrimitiveEquationsState,",
-"452":"                                                               PrimitiveEquationsStateError)",
-"455":"        end_step = cfg.step_at(target * DAY_SECONDS)",
-"458":"                self.reference.check_end(end_step)",
-"459":"            except ContinuationError as exc:",
-"460":"                raise RunError(str(exc)) from None",
-"461":"        t_start = time.perf_counter()",
-"462":"        first = last_ckpt = self.step",
-"463":"        reached = self._days_reached(self.step)",
-"464":"        status = \"reached\"",
-"465":"        try:",
-"467":"                self.stepper.step()",
-"468":"                if cfg.state_every_steps and self.step % cfg.state_every_steps == 0:",
-"469":"                    self._write_states(f\"s{self.step:07d}\")",
-"470":"                day = self._days_reached(self.step, reached)",
-"471":"                if day \u003e reached:",
-"472":"                    # A step longer than a day can complete several days.",
-"478":"                    reached = day",
-"479":"                    if not bool(cp.isfinite(self.stepper.state).all()):",
-"480":"                        raise PrimitiveEquationsStateError(f\"non-finite state at day {day}\")",
-"481":"                    self.model.validate_state(PrimitiveEquationsState(self.stepper.state),",
-"482":"                                              context=f\"(day {day})\")",
-"483":"                    self._sample(day)",
-"484":"                    if any(d % cfg.state_every_days == 0 for d in passed) \\",
-"485":"                            or self.step == cfg.total_steps:",
-"486":"                        self._write_states(f\"d{day:05d}\")",
-"487":"                    if any(d % cfg.checkpoint_every_days == 0 for d in passed) \\",
-"488":"                            or self.step == end_step:",
-"489":"                        self._write_checkpoint()",
-"490":"                        last_ckpt = self.step",
-"491":"                        rate = (time.perf_counter() - t_start) / max(self.step - first, 1)",
-"497":"                        break",
-"498":"        except PrimitiveEquationsStateError as exc:",
-"499":"            self._event(\"aborted\", day=self.day, step=self.step, error=repr(exc))",
-"500":"            raise",
-"501":"        except ContinuationError as exc:",
-"502":"            self._event(\"diverged\", day=self.day, step=self.step, error=str(exc))",
-"503":"            raise",
-"504":"        except ArithmeticError as exc:",
-"505":"            # the substrate's Newton solve did not converge",
-"506":"            # (SubstrateSolveError): recorded, then raised like a state error",
-"507":"            self._event(\"aborted\", day=self.day, step=self.step, error=repr(exc))",
-"508":"            raise PrimitiveEquationsStateError(f\"aborted: {exc!r}\") from exc",
-"509":"        if self.step != last_ckpt:",
-"510":"            self._write_checkpoint()",
-"511":"        wall = time.perf_counter() - t_start",
-"512":"        if self.step \u003e= cfg.total_steps:",
-"513":"            self._event(\"completed\", day=self.day, step=self.step)",
-"514":"            status = \"completed\"",
-"515":"        return {\"status\": status, \"day\": self.day, \"step\": self.step, \"wall_seconds\": wall,",
+"151":"                                                   environment=environment_identity(),",
+"152":"                                                   allow_dirty=allow_dirty)",
+"153":"                    if self.parent.run_dir == rd.resolve():",
+"154":"                        raise RunError(\"a run cannot continue from its own checkpoint into \"",
+"155":"                                       \"its own directory; rerun without --continue-from \"",
+"156":"                                       \"to resume it, or choose another --out\")",
+"157":"        except ContinuationError as exc:",
+"158":"            raise RunError(str(exc)) from None",
+"159":"        x0, surface_t, info = (None, None, None)",
+"160":"        if not (cfg_file.exists() and found) and self.parent is None:",
+"161":"            x0, surface_t, info = initial_state(cfg)",
+"162":"        self.coupling = None",
+"163":"        if self.with_physics:",
+"164":"            physics_obj = build_physics(cfg)",
+"165":"            ts0 = None",
+"166":"            from tropoi.physics.surface import ConductiveSurface",
+"167":"            if physics_obj.surface is not None and not isinstance(physics_obj.surface,",
+"169":"                npts = int(model.grid.n_points)",
+"170":"                ts0 = cp.full(npts, 280.0 if surface_t is None else float(surface_t))",
+"171":"            self.coupling = ColumnPhysicsCoupling(model, physics_obj, cfg.dt,",
+"172":"                                                  surface_temperature=ts0)",
+"173":"        self.boundary_layer = build_boundary_layer(cfg, model, self.coupling)",
+"174":"        self.stepper = build_stepper(cfg, model, self.coupling,",
+"175":"                                     boundary_layer=self.boundary_layer,",
+"176":"                                     stage_validator=validator)",
+"177":"        self.series: dict[str, list] = {}",
+"178":"        self._sums = None",
+"182":"        self._sample_step = 0                   # step of the previous sample",
+"183":"        if cfg_file.exists() and found:",
+"184":"            self._resume(found[-1][1])",
+"185":"        elif self.parent is not None:",
+"186":"            record = self.parent.record()",
+"187":"            atomic_write_bytes(rd / PARENT_RECORD,",
+"188":"                               json.dumps(record, indent=1, sort_keys=True).encode())",
+"189":"            self._write_config(cfg_file, {\"kind\": \"continued\", \"parent\": record})",
+"190":"            self.reference = ReferenceComparison(",
+"191":"                rd, record, required=self.parent.basis == \"verified-replay\")",
+"192":"            self._resume(self.parent.path, parent=self.parent)",
+"193":"            # the run's own first checkpoint: the parent's, rewritten under",
+"194":"            # this configuration and code, and compared with it",
+"195":"            self._write_checkpoint()",
+"196":"        else:",
+"197":"            self.stepper.initialize(x0, 0.0)",
+"198":"            self._write_config(cfg_file, info)",
+"199":"            self._event(\"created\", day=0, step=0, environment=environment_identity())",
+"200":"            self._sample(0)",
+"201":"            self._write_checkpoint()",
+"202":"",
+"203":"    def _write_config(self, cfg_file: pathlib.Path, initial: Any) -\u003e None:",
+"204":"        from tropoi.physics.species import dataset_identities",
+"205":"        doc = {\"config\": self.cfg.to_dict(), \"config_sha256\": self.config_sha256,",
+"206":"               \"physics\": self.with_physics, \"code\": self.code, \"created\": _now(),",
+"207":"               \"initial_state\": initial,",
+"208":"               # Which packaged physics datasets produced this run",
+"209":"               # (descriptive provenance; never part of config_sha256).",
+"210":"               \"physics_datasets\": dataset_identities()}",
+"211":"        radiation = getattr(getattr(self.coupling, \"physics\", None), \"radiation\", None)",
+"212":"        if radiation is not None:",
+"214":"            # (descriptive provenance; never part of config_sha256)",
+"215":"            doc[\"radiation_implementation\"] = radiation.describe(\"cupy\")",
+"216":"        atomic_write_bytes(cfg_file, json.dumps(doc, indent=2, sort_keys=True).encode())",
+"217":"",
+"218":"    # -- bookkeeping ----------------------------------------------------",
+"219":"    def _event(self, event: str, **fields) -\u003e None:",
+"220":"        with open(self.run_dir / \"events.jsonl\", \"a\", encoding=\"utf-8\") as fh:",
+"221":"            fh.write(json.dumps({\"event\": event, \"time\": _now(), **fields}, sort_keys=True) + \"\\n\")",
+"222":"",
+"223":"    @property",
+"224":"    def step(self) -\u003e int:",
+"225":"        return self.stepper.step_count",
+"227":"    @property",
+"228":"    def day(self) -\u003e float:",
+"229":"        \"\"\"Model time in days of 86400 s.\"\"\"",
+"232":"    def _days_reached(self, step: int, start: int = 0) -\u003e int:",
+"233":"        \"\"\"The last day whose report is due by ``step`` (searching up from",
+"234":"        ``start``, a day already known to be reached).\"\"\"",
+"235":"        from tropoi.temporal.schedule import last_report",
+"236":"        return last_report(step, self.cfg.dt, DAY_SECONDS, start)",
+"237":"",
+"238":"    def _mean_window_start(self) -\u003e int:",
+"239":"        last = self.cfg.mean_last_days",
+"242":"    def _sample(self, day: int) -\u003e None:",
+"243":"        from tropoi.temporal.column_coupling import global_energy",
+"244":"        cfg = self.cfg",
+"245":"        s = daily_sample(self.model, self.stepper.state, self.stepper.x_prev)",
+"246":"        energy = global_energy(self.model, self.stepper.state, cfg.gravity)",
+"247":"        row: dict[str, Any] = {\"day\": day, \"seconds\": self.step * cfg.dt,",
+"248":"                               \"max_abs_u\": s[\"max_abs_u\"], \"t_min\": s[\"t_min\"],",
+"251":"                               **{f\"energy_{k}\": v for k, v in energy.items()}}",
+"254":"            budget = self.coupling.budget_means(reset=True)",
+"261":"                e_sub = self.coupling.substrate_energy()",
+"263":"                row.update({f\"substrate_{k}\": v for k, v in",
+"291":"        for k, v in row.items():",
+"292":"            self.series.setdefault(k, []).append(v)",
+"293":"        if day \u003e self._mean_window_start():",
+"294":"            if self._sums is None:",
+"295":"                self._sums = {k: np.zeros_like(s[k]) for k in _MEAN_FIELDS}",
+"300":"    def _arrays(self, c: Optional[dict]) -\u003e dict[str, np.ndarray]:",
+"301":"        \"\"\"``c``: the coupling's ``state_dict()``, None without a coupling.\"\"\"",
+"303":"        sd = self.stepper.state_dict()",
+"311":"                if c.get(name) is not None:",
+"313":"            for name, v in (c[\"radiation\"][\"fluxes\"] or {}).items():",
+"317":"            for k, v in self._sums.items():",
+"321":"    def _write_checkpoint(self) -\u003e pathlib.Path:",
+"322":"        sd = self.stepper.state_dict()",
+"323":"        sd.pop(\"x_curr\")",
+"324":"        sd.pop(\"x_prev\")",
+"326":"        c = None if self.coupling is None else self.coupling.state_dict()",
+"339":"                \"substrate_prev\": self._substrate_prev,",
+"340":"                \"config_sha256\": self.config_sha256, \"code\": self.code,",
+"341":"                \"environment\": environment_identity(),",
+"342":"                \"transform\": transform_identity(self.model)}",
+"343":"        arrays = self._arrays(c)",
+"344":"        path = write_checkpoint(self.run_dir / \"checkpoints\", self.step, arrays, meta)",
+"345":"        prune_checkpoints(self.run_dir / \"checkpoints\", self.cfg.keep_checkpoints)",
+"346":"        series = json.dumps(self.series, sort_keys=True).encode()",
+"347":"        atomic_write_bytes(self.run_dir / \"series.json\", series)",
+"348":"        means = self._write_means()",
+"349":"        self._event(\"checkpoint\", day=self.day, step=self.step, file=path.name)",
+"350":"        if self.reference is not None:",
+"351":"            self.reference.checkpoint(self.step, arrays, meta)",
+"357":"    def _write_means(self) -\u003e bytes:",
+"358":"        grid, sigma = self.model.grid, self.model.sigma",
+"360":"               \"sigma\": sigma.full_levels_array(), \"sigma_interfaces\": sigma.interfaces_array(),",
+"364":"            doc.update({k: v / self._count for k, v in self._sums.items()})",
+"365":"        buf = io.BytesIO()",
+"366":"        np.savez(buf, **doc)",
+"367":"        atomic_write_bytes(self.run_dir / \"means.npz\", buf.getvalue())",
+"368":"        return buf.getvalue()",
+"369":"",
+"370":"    def _resume(self, path: pathlib.Path, *, parent: Optional[ParentCheckpoint] = None) -\u003e None:",
+"371":"        \"\"\"Load a checkpoint: this run's own, or with ``parent`` the verified",
+"376":"            arrays, meta = parent.arrays, parent.meta",
+"377":"        else:",
+"378":"            arrays, meta = read_checkpoint(path)",
+"379":"            if meta.get(\"config_sha256\") != self.config_sha256:",
+"380":"                raise RunError(f\"{path}: checkpoint belongs to another configuration\")",
+"381":"            if meta[\"code\"].get(\"git_commit\") != self.code.get(\"git_commit\"):",
+"382":"                raise RunError(f\"{path}: written by commit {meta['code'].get('git_commit')}, \"",
+"383":"                               f\"this code is {self.code.get('git_commit')}; start a new \"",
+"384":"                               \"experiment\")",
+"385":"        transform = transform_identity(self.model)",
+"386":"        stored_transform = stored_transform_identity(meta, transform)",
+"387":"        if stored_transform is not None and stored_transform != transform:",
+"388":"            raise RunError(",
+"389":"                f\"{path}: written with transform {stored_transform}, this run resolves \"",
+"390":"                f\"{transform}. The two evaluators of the basis agree only to round-off, so \"",
+"391":"                \"resuming across them would mix numerics mid-experiment. Start a new \"",
+"392":"                \"experiment, or set TROPOI_SH_BACKEND back to \"",
+"393":"                f\"{stored_transform.get('transform_backend')!r}.\")",
+"394":"        sd = dict(meta[\"stepper\"])",
+"395":"        sd[\"x_curr\"] = cp.asarray(arrays[\"x_curr\"])",
+"398":"            self.stepper.load_state_dict(sd)",
+"399":"        except ValueError as exc:",
+"400":"            raise RunError(f\"{path}: incompatible stepper state: {exc}\") from exc",
+"401":"        if self.coupling is not None:",
+"402":"            self.coupling.load_state_dict(coupling_state(meta, arrays))",
+"403":"        if self.boundary_layer is not None:",
+"404":"            self.boundary_layer.load_state_dict(meta.get(\"boundary_layer\") or {})",
+"416":"        self._sums = sums or None",
+"417":"        if parent is not None:",
+"418":"            self._event(\"continued\", day=meta[\"day\"], step=sd[\"step\"], checkpoint=str(path),",
+"419":"                        basis=parent.basis, environment=environment_identity())",
+"420":"            self.log(f\"continued {self.cfg.experiment_id} at day {meta['day']} from {path} \"",
+"421":"                     f\"({parent.basis})\")",
+"422":"        else:",
+"423":"            self._event(\"resumed\", day=meta[\"day\"], step=sd[\"step\"], checkpoint=path.name)",
+"424":"            self.log(f\"resumed {self.cfg.experiment_id} at day {meta['day']} from {path.name}\")",
+"425":"",
+"426":"    def _write_states(self, tag: str) -\u003e None:",
+"427":"        \"\"\"The full state, the skin and the substrate as",
+"431":"        sdir.mkdir(exist_ok=True)",
+"434":"            substrate = self.coupling.physics.surface.substrate.temperature(",
+"442":"                b = io.BytesIO()",
+"443":"                np.save(b, host)",
+"444":"                atomic_write_bytes(sdir / f\"{name}-{tag}.npy\", b.getvalue())",
+"445":"                if self.reference is not None:",
+"446":"                    self.reference.file(f\"states/{name}-{tag}.npy\", host)",
+"449":"    def run(self, until_day: Optional[int] = None, *,",
+"450":"            max_wall_seconds: Optional[float] = None) -\u003e dict[str, Any]:",
+"451":"        import cupy as cp",
+"452":"        from tropoi.spatial.states.primitive_equations import (PrimitiveEquationsState,",
+"453":"                                                               PrimitiveEquationsStateError)",
+"456":"        end_step = cfg.step_at(target * DAY_SECONDS)",
+"459":"                self.reference.check_end(end_step)",
+"460":"            except ContinuationError as exc:",
+"461":"                raise RunError(str(exc)) from None",
+"462":"        t_start = time.perf_counter()",
+"463":"        first = last_ckpt = self.step",
+"464":"        reached = self._days_reached(self.step)",
+"465":"        status = \"reached\"",
+"466":"        try:",
+"468":"                self.stepper.step()",
+"469":"                if cfg.state_every_steps and self.step % cfg.state_every_steps == 0:",
+"470":"                    self._write_states(f\"s{self.step:07d}\")",
+"471":"                day = self._days_reached(self.step, reached)",
+"472":"                if day \u003e reached:",
+"473":"                    # A step longer than a day can complete several days.",
+"479":"                    reached = day",
+"480":"                    if not bool(cp.isfinite(self.stepper.state).all()):",
+"481":"                        raise PrimitiveEquationsStateError(f\"non-finite state at day {day}\")",
+"482":"                    self.model.validate_state(PrimitiveEquationsState(self.stepper.state),",
+"483":"                                              context=f\"(day {day})\")",
+"484":"                    self._sample(day)",
+"485":"                    if any(d % cfg.state_every_days == 0 for d in passed) \\",
+"486":"                            or self.step == cfg.total_steps:",
+"487":"                        self._write_states(f\"d{day:05d}\")",
+"488":"                    if any(d % cfg.checkpoint_every_days == 0 for d in passed) \\",
+"489":"                            or self.step == end_step:",
+"490":"                        self._write_checkpoint()",
+"491":"                        last_ckpt = self.step",
+"492":"                        rate = (time.perf_counter() - t_start) / max(self.step - first, 1)",
+"498":"                        break",
+"499":"        except PrimitiveEquationsStateError as exc:",
+"500":"            self._event(\"aborted\", day=self.day, step=self.step, error=repr(exc))",
+"501":"            raise",
+"502":"        except ContinuationError as exc:",
+"503":"            self._event(\"diverged\", day=self.day, step=self.step, error=str(exc))",
+"504":"            raise",
+"505":"        except ArithmeticError as exc:",
+"506":"            # the substrate's Newton solve did not converge",
+"507":"            # (SubstrateSolveError): recorded, then raised like a state error",
+"508":"            self._event(\"aborted\", day=self.day, step=self.step, error=repr(exc))",
+"509":"            raise PrimitiveEquationsStateError(f\"aborted: {exc!r}\") from exc",
+"510":"        if self.step != last_ckpt:",
+"511":"            self._write_checkpoint()",
+"512":"        wall = time.perf_counter() - t_start",
+"513":"        if self.step \u003e= cfg.total_steps:",
+"514":"            self._event(\"completed\", day=self.day, step=self.step)",
+"515":"            status = \"completed\"",
+"516":"        return {\"status\": status, \"day\": self.day, \"step\": self.step, \"wall_seconds\": wall,",
 "58":"",
 "59":"from tropoi.run.held_suarez.checkpoint import (CheckpointError, atomic_write_bytes,",
 "60":"                                               list_checkpoints, prune_checkpoints,",
@@ -126685,7 +126709,7 @@ null,
 }
 },
 "meta":{
-"base_commit":"7cc7c22760a9ebe930d9ffa63ac4c91095ccd54b",
+"base_commit":"5aab1ea40a60a7dc017a3da36845988fd965745b",
 "call_depth":4,
 "command":"python -m tools.architecture.generate",
 "dynamic_import_sites":{
@@ -126729,7 +126753,7 @@ null,
 "max_sites":8,
 "package":"tropoi",
 "source_commit":null,
-"source_sha256":"2ce98daf3eb3614308bef3da019aab19751637666103fcd6f238072691ee81c5",
+"source_sha256":"4d0055d746c652f019361a8c42e854f8520521a061573014daac113a7cc44909",
 "source_status":"clean",
 "title":"current",
 "tool_version":"2.3.0",
@@ -136667,79 +136691,79 @@ null,
 [
 "class",
 1596,
-101,
+104,
 1518
 ],
 [
 "method",
 1596,
-108,
+111,
 1518
 ],
 [
 "method",
 1596,
-166,
+175,
 1518
 ],
 [
 "method",
 1596,
-170,
+179,
 1518
 ],
 [
 "class",
 1596,
-190,
+207,
 1518
 ],
 [
 "method",
 1596,
-198,
+215,
 1518
 ],
 [
 "method",
 1596,
-240,
+257,
 1518
 ],
 [
 "method",
 1596,
-230,
+247,
 1518
 ],
 [
 "method",
 1596,
-244,
+261,
 1518
 ],
 [
 "method",
 1596,
-264,
+281,
 1518
 ],
 [
 "method",
 1596,
-253,
+270,
 1518
 ],
 [
 "method",
 1596,
-293,
+310,
 1518
 ],
 [
 "classmethod",
 1596,
-212,
+229,
 1518
 ],
 [
@@ -136757,7 +136781,7 @@ null,
 [
 "function",
 1596,
-179,
+196,
 1518
 ],
 [
@@ -138872,79 +138896,79 @@ null,
 [
 "method",
 1947,
-299,
+300,
 1922
 ],
 [
 "method",
 1947,
-231,
+232,
 1922
 ],
 [
 "method",
 1947,
-218,
+219,
 1922
 ],
 [
 "method",
 1947,
-237,
+238,
 1922
 ],
 [
 "method",
 1947,
-369,
+370,
 1922
 ],
 [
 "method",
 1947,
-241,
+242,
 1922
 ],
 [
 "method",
 1947,
-320,
+321,
 1922
 ],
 [
 "method",
 1947,
-202,
+203,
 1922
 ],
 [
 "method",
 1947,
-356,
+357,
 1922
 ],
 [
 "method",
 1947,
-425,
+426,
 1922
 ],
 [
 "property",
 1947,
-227,
+228,
 1922
 ],
 [
 "method",
 1947,
-448,
+449,
 1922
 ],
 [
 "property",
 1947,
-223,
+224,
 1922
 ],
 [
@@ -165190,7 +165214,7 @@ null,
 null,
 "A verified parent checkpoint and the basis on which it may be continued.",
 [],
-176,
+193,
 []
 ],
 "1599":[
@@ -165231,12 +165255,18 @@ null
 "environment",
 "dict",
 null
+],
+[
+"kw",
+"allow_dirty",
+"bool",
+"False"
 ]
 ],
 "None",
 "",
 [],
-164
+173
 ],
 "16":[
 "read_receipt",
@@ -165283,7 +165313,7 @@ null
 null,
 "",
 [],
-168
+177
 ],
 "1601":[
 "record",
@@ -165298,7 +165328,7 @@ null
 "dict",
 "",
 [],
-176
+193
 ],
 "1602":[
 "ReferenceComparison",
@@ -165306,7 +165336,7 @@ null
 null,
 "Compares a continuation's outputs with its parent's, bit for bit.",
 [],
-315,
+332,
 []
 ],
 "1603":[
@@ -165346,7 +165376,7 @@ null
 "None",
 "",
 [],
-209
+226
 ],
 "1604":[
 "_fail",
@@ -165373,7 +165403,7 @@ null
 "None",
 "",
 [],
-242
+259
 ],
 "1605":[
 "_save",
@@ -165400,7 +165430,7 @@ null
 "None",
 "",
 [],
-238
+255
 ],
 "1606":[
 "check_end",
@@ -165421,7 +165451,7 @@ null
 "None",
 "A verified replay may not run past the parent's last checkpoint.",
 [],
-250
+267
 ],
 "1607":[
 "checkpoint",
@@ -165454,7 +165484,7 @@ null
 "None",
 "Compare a checkpoint about to be written with the parent's at the same step, then check that no parent checkpoint was skipped.",
 [],
-291
+308
 ],
 "1608":[
 "file",
@@ -165481,7 +165511,7 @@ null
 "None",
 "Compare one written array file (e.g. ``states/state-s0111630.npy``) with the parent's, when the parent has it.",
 [],
-262
+279
 ],
 "1609":[
 "final",
@@ -165508,7 +165538,7 @@ null
 "None",
 "Compare a whole-run file (``series.json``, ``means.npz``) with the parent's; called only when this run stands at the parent's last step.",
 [],
-315
+332
 ],
 "161":[
 "molar_mass",
@@ -165548,7 +165578,7 @@ null
 [
 "classmethod"
 ],
-227
+244
 ],
 "1611":[
 "_canonical_sha256",
@@ -165599,7 +165629,7 @@ null
 "Optional[str]",
 "",
 [],
-187
+204
 ],
 "1614":[
 "numerical_difference",
@@ -165618,9 +165648,9 @@ null
 ]
 ],
 "list[str]",
-"The fields, other than observation fields and the name, whose values differ between two configuration dictionaries (sorted).",
+"The fields, other than observation fields and the name, whose values differ between two configuration dictionaries (sorted). Both are compared as JSON values, as the parent's was stored (a tuple equals the list it is written as).",
 [],
-98
+101
 ],
 "1617":[
 "CustomRunConfig",
@@ -172525,7 +172555,7 @@ null
 null,
 "One experiment directory. Construction creates or resumes; ``run`` advances. ``physics=False`` runs the same numerics adiabatically (the control that measures the dynamical core's own energy error).",
 [],
-516,
+517,
 []
 ],
 "1949":[
@@ -172577,7 +172607,7 @@ null,
 null,
 "",
 [],
-200
+201
 ],
 "195":[
 "__init__",
@@ -172619,7 +172649,7 @@ null
 "dict[str, np.ndarray]",
 "``c``: the coupling's ``state_dict()``, None without a coupling.",
 [],
-318
+319
 ],
 "1951":[
 "_days_reached",
@@ -172646,7 +172676,7 @@ null
 "int",
 "The last day whose report is due by ``step`` (searching up from ``start``, a day already known to be reached).",
 [],
-235
+236
 ],
 "1952":[
 "_event",
@@ -172673,7 +172703,7 @@ null
 "None",
 "",
 [],
-220
+221
 ],
 "1953":[
 "_mean_window_start",
@@ -172688,7 +172718,7 @@ null
 "int",
 "",
 [],
-239
+240
 ],
 "1954":[
 "_resume",
@@ -172715,7 +172745,7 @@ null
 "None",
 "Load a checkpoint: this run's own, or with ``parent`` the verified checkpoint of the run being continued (its configuration and code were checked by :class:`ParentCheckpoint`).",
 [],
-423
+424
 ],
 "1955":[
 "_sample",
@@ -172736,7 +172766,7 @@ null
 "None",
 "",
 [],
-297
+298
 ],
 "1956":[
 "_write_checkpoint",
@@ -172751,7 +172781,7 @@ null
 "pathlib.Path",
 "",
 [],
-354
+355
 ],
 "1957":[
 "_write_config",
@@ -172778,7 +172808,7 @@ null
 "None",
 "",
 [],
-215
+216
 ],
 "1958":[
 "_write_means",
@@ -172793,7 +172823,7 @@ null
 "bytes",
 "",
 [],
-367
+368
 ],
 "1959":[
 "_write_states",
@@ -172814,7 +172844,7 @@ null
 "None",
 "The full state, the skin and the substrate as states/\u003cname\u003e-\u003ctag\u003e.npy (tag d\u003cday\u003e or s\u003cstep\u003e).",
 [],
-445
+446
 ],
 "196":[
 "incident",
@@ -172870,7 +172900,7 @@ null
 [
 "property"
 ],
-229
+230
 ],
 "1961":[
 "run",
@@ -172897,7 +172927,7 @@ null
 "dict[str, Any]",
 "",
 [],
-516
+517
 ],
 "1962":[
 "step",
@@ -172914,7 +172944,7 @@ null
 [
 "property"
 ],
-224
+225
 ],
 "1963":[
 "coupling_state",
@@ -335472,28 +335502,28 @@ null
 ],
 "1599":[
 {
-"builtin":8,
+"builtin":9,
 "external":2,
-"unresolved":23
+"unresolved":27
 },
 [
 [
-111,
+114,
 "unresolved",
 "pathlib.Path(path).resolve"
 ],
 [
-112,
+115,
 "unresolved",
 "self.path.is_file"
 ],
 [
-120,
+123,
 "unresolved",
 "cfg_file.is_file"
 ],
 [
-124,
+127,
 "unresolved",
 "cfg_file.read_text"
 ]
@@ -335502,13 +335532,29 @@ null
 "1601":[
 {
 "builtin":2,
-"unresolved":1
+"external":1,
+"unresolved":5
 },
 [
 [
-174,
+182,
 "unresolved",
-"self.meta.get"
+"rec.is_file"
+],
+[
+183,
+"unresolved",
+"rec.read_text"
+],
+[
+184,
+"unresolved",
+"doc.get"
+],
+[
+185,
+"unresolved",
+"doc.get"
 ]
 ]
 ],
@@ -335520,17 +335566,17 @@ null
 },
 [
 [
-206,
+223,
 "unresolved",
 "state.get"
 ],
 [
-207,
+224,
 "unresolved",
 "state.get"
 ],
 [
-208,
+225,
 "unresolved",
 "state.get"
 ]
@@ -335543,7 +335589,7 @@ null
 },
 [
 [
-238,
+255,
 "unresolved",
 "json.dumps(doc, indent=1, sort_keys=True).encode"
 ]
@@ -335557,22 +335603,22 @@ null
 },
 [
 [
-269,
+286,
 "unresolved",
 "ref.is_file"
 ],
 [
-282,
+299,
 "unresolved",
 "self.checkpoints.append"
 ],
 [
-278,
+295,
 "unresolved",
 "meta.get"
 ],
 [
-278,
+295,
 "unresolved",
 "ref_meta.get"
 ]
@@ -335585,12 +335631,12 @@ null
 },
 [
 [
-257,
+274,
 "unresolved",
 "ref.is_file"
 ],
 [
-262,
+279,
 "unresolved",
 "self.files.append"
 ]
@@ -335604,22 +335650,22 @@ null
 },
 [
 [
-297,
+314,
 "unresolved",
 "ref.is_file"
 ],
 [
-299,
+316,
 "unresolved",
 "name.endswith"
 ],
 [
-309,
+326,
 "unresolved",
 "ref.read_bytes"
 ],
 [
-314,
+331,
 "unresolved",
 "self.finals.append"
 ]
@@ -335632,22 +335678,22 @@ null
 },
 [
 [
-217,
+234,
 "unresolved",
 "rec.is_file"
 ],
 [
-219,
+236,
 "unresolved",
 "rec.read_text"
 ],
 [
-221,
+238,
 "unresolved",
 "ver.is_file"
 ],
 [
-221,
+238,
 "unresolved",
 "ver.read_text"
 ]
@@ -335703,22 +335749,22 @@ null
 },
 [
 [
-182,
+199,
 "unresolved",
 "np.ascontiguousarray(a).tobytes"
 ],
 [
-182,
+199,
 "unresolved",
 "np.ascontiguousarray(b).tobytes"
 ],
 [
-185,
+202,
 "unresolved",
 "a.astype"
 ],
 [
-185,
+202,
 "unresolved",
 "b.astype"
 ]
@@ -335727,26 +335773,27 @@ null
 "1614":[
 {
 "builtin":3,
+"external":4,
 "unresolved":4
 },
 [
 [
-89,
+92,
 "unresolved",
 "mine.get"
 ],
 [
-90,
+93,
 "unresolved",
 "parent.get"
 ],
 [
-97,
+100,
 "unresolved",
 "mine.get"
 ],
 [
-97,
+100,
 "unresolved",
 "parent.get"
 ]
@@ -339810,22 +339857,22 @@ null
 },
 [
 [
-302,
+303,
 "unresolved",
 "self.stepper.state_dict"
 ],
 [
-312,
+313,
 "unresolved",
 "(c['radiation']['fluxes'] or {}).items"
 ],
 [
-310,
+311,
 "unresolved",
 "c.get"
 ],
 [
-316,
+317,
 "unresolved",
 "self._sums.items"
 ]
@@ -339839,7 +339886,7 @@ null
 },
 [
 [
-220,
+221,
 "unresolved",
 "fh.write"
 ]
@@ -339853,22 +339900,22 @@ null
 },
 [
 [
-378,
+379,
 "unresolved",
 "meta.get"
 ],
 [
-380,
+381,
 "unresolved",
 "meta['code'].get"
 ],
 [
-380,
+381,
 "unresolved",
 "self.code.get"
 ],
 [
-381,
+382,
 "unresolved",
 "meta['code'].get"
 ]
@@ -339882,22 +339929,22 @@ null
 },
 [
 [
-250,
+251,
 "unresolved",
 "energy.items"
 ],
 [
-253,
+254,
 "unresolved",
 "self.coupling.budget_means"
 ],
 [
-260,
+261,
 "unresolved",
 "self.coupling.substrate_energy"
 ],
 [
-262,
+263,
 "unresolved",
 "row.update"
 ]
@@ -339911,14 +339958,9 @@ null
 },
 [
 [
-321,
-"unresolved",
-"self.stepper.state_dict"
-],
-[
 322,
 "unresolved",
-"sd.pop"
+"self.stepper.state_dict"
 ],
 [
 323,
@@ -339926,7 +339968,12 @@ null
 "sd.pop"
 ],
 [
-325,
+324,
+"unresolved",
+"sd.pop"
+],
+[
+326,
 "unresolved",
 "self.coupling.state_dict"
 ]
@@ -339940,17 +339987,17 @@ null
 },
 [
 [
-204,
+205,
 "unresolved",
 "self.cfg.to_dict"
 ],
 [
-214,
+215,
 "unresolved",
 "radiation.describe"
 ],
 [
-215,
+216,
 "unresolved",
 "json.dumps(doc, indent=2, sort_keys=True).encode"
 ]
@@ -339963,22 +340010,22 @@ null
 },
 [
 [
-359,
+360,
 "unresolved",
 "sigma.full_levels_array"
 ],
 [
-359,
+360,
 "unresolved",
 "sigma.interfaces_array"
 ],
 [
-363,
+364,
 "unresolved",
 "doc.update"
 ],
 [
-363,
+364,
 "unresolved",
 "self._sums.items"
 ]
@@ -339991,22 +340038,22 @@ null
 },
 [
 [
-430,
+431,
 "unresolved",
 "sdir.mkdir"
 ],
 [
-433,
+434,
 "unresolved",
 "self.coupling.physics.surface.substrate.temperature"
 ],
 [
-443,
+444,
 "unresolved",
 "b.getvalue"
 ],
 [
-445,
+446,
 "unresolved",
 "self.reference.file"
 ]
@@ -340020,22 +340067,22 @@ null
 },
 [
 [
-455,
+456,
 "unresolved",
 "cfg.step_at"
 ],
 [
-458,
+459,
 "unresolved",
 "self.reference.check_end"
 ],
 [
-467,
+468,
 "unresolved",
 "self.stepper.step"
 ],
 [
-481,
+482,
 "unresolved",
 "self.model.validate_state"
 ]
