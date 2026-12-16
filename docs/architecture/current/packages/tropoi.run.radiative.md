@@ -34,6 +34,7 @@ flowchart LR
     p_tropoi_onumerics_onative["package numerics.native"]
     p_tropoi_ophysics["package physics"]
     p_tropoi_ophysics_oradiation["package physics.radiation"]
+    p_tropoi_orun["package run"]
     p_tropoi_orun_oairless["package run.airless"]
     p_tropoi_orun_oexperiment["package run.experiment"]
     p_tropoi_orun_oheld__suarez["package run.held#95;suarez"]
@@ -55,6 +56,7 @@ flowchart LR
     n_tropoi_orun_oradiative_oconfig -.->|1| p_tropoi_ospatial
     n_tropoi_orun_oradiative_oconfig -.->|1| p_tropoi_otemporal
     n_tropoi_orun_oradiative_oexperiment -.->|2| p_tropoi_ophysics
+    n_tropoi_orun_oradiative_oexperiment -->|1| p_tropoi_orun
     n_tropoi_orun_oradiative_oexperiment -->|2| p_tropoi_orun_oheld__suarez
     n_tropoi_orun_oradiative_oexperiment -.->|1| p_tropoi_ospatial_ostates
     n_tropoi_orun_oradiative_oexperiment -.->|2| p_tropoi_otemporal
@@ -69,6 +71,7 @@ flowchart LR
     class p_tropoi_onumerics_onative other
     class p_tropoi_ophysics other
     class p_tropoi_ophysics_oradiation other
+    class p_tropoi_orun other
     class p_tropoi_orun_oairless other
     class p_tropoi_orun_oexperiment other
     class p_tropoi_orun_oheld__suarez other
@@ -109,6 +112,7 @@ classDiagram
     c_tropoi_orun_oradiative_oexperiment_oRadiativeRun : +#95;resume()
     c_tropoi_orun_oradiative_oexperiment_oRadiativeRun : +#95;sample()
     c_tropoi_orun_oradiative_oexperiment_oRadiativeRun : +#95;write#95;checkpoint()
+    c_tropoi_orun_oradiative_oexperiment_oRadiativeRun : +#95;write#95;config()
     c_tropoi_orun_oradiative_oexperiment_oRadiativeRun : +#95;write#95;means()
     c_tropoi_orun_oradiative_oexperiment_oRadiativeRun : +#95;write#95;states()
     c_tropoi_orun_oradiative_oexperiment_oRadiativeRun : +day

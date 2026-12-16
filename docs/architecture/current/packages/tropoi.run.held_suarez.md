@@ -38,6 +38,7 @@ flowchart LR
         n_tropoi_orun_oheld__suarez_ostatistics["run.held#95;suarez.statistics"]
     end
     p_tropoi_ocli["package cli"]
+    p_tropoi_orun["package run"]
     p_tropoi_orun_oairless["package run.airless"]
     p_tropoi_orun_oexperiment["package run.experiment"]
     p_tropoi_orun_oradiative["package run.radiative"]
@@ -57,6 +58,7 @@ flowchart LR
     n_tropoi_orun_oheld__suarez_omodel --> n_tropoi_orun_oheld__suarez_oconfig
     p_tropoi_ocli -.->|1| n_tropoi_orun_oheld__suarez_ocheckpoint
     p_tropoi_ocli -.->|1| n_tropoi_orun_oheld__suarez_oexperiment
+    p_tropoi_orun -.->|1| n_tropoi_orun_oheld__suarez_ocheckpoint
     p_tropoi_orun_oairless -->|1| n_tropoi_orun_oheld__suarez_oexperiment
     p_tropoi_orun_oexperiment -.->|1| n_tropoi_orun_oheld__suarez_ocheckpoint
     p_tropoi_orun_oexperiment -.->|1| n_tropoi_orun_oheld__suarez_oconfig
@@ -74,6 +76,7 @@ flowchart LR
     n_tropoi_orun_oheld__suarez_oreport -.->|1| p_tropoi_ospatial_ogrids
     classDef other fill:none,stroke-dasharray:3 3
     class p_tropoi_ocli other
+    class p_tropoi_orun other
     class p_tropoi_orun_oairless other
     class p_tropoi_orun_oexperiment other
     class p_tropoi_orun_oradiative other
