@@ -47,7 +47,7 @@ This establishes that commit `70d991b` reproduces run C's trajectory over this i
 
 ## The six-hourly record
 
-There are 244 snapshots, at days 915.25–976.00, each a state, skin and substrate triple. That is the ten-orbit, six-hourly sampling of the THAI protocol ([Fauchez et al. 2020](https://doi.org/10.5194/gmd-13-707-2020)).
+There are 244 snapshots, at days 915.25–976.00, each a state, skin and substrate triple. That is the ten-orbit, six-hourly sampling of the THAI protocol ([Fauchez et al. 2020](https://doi.org/10.5194/gmd-13-707-2020)). ExoCAM's THAI time-mean file likewise records 244 time samples.
 
 Means over days 916–976, from `series.json`, which is identical to run C's:
 
@@ -86,14 +86,35 @@ All three compare time means over the 244 snapshots with the four THAI GCMs' tim
 - **Zonal-mean zonal wind:** on pressure levels, with the colour scale capped at ±100 m s⁻¹. LMD-G and ExoCAM exceed that near their model tops.
 - **Temperature profiles:** the global mean, and the substellar and antistellar columns.
 - **Method:** each model is interpolated in log p from its own time-mean pressure, with no extrapolation.
-- **Reproduction:** `runs/ben2-976/thai_figs.py` makes the figures, from `fields.py` and `analyze.py` in the same directory.
+- **Reproduction:** the scripts and their inputs are in [`analysis/`](analysis/):
+  - `fields.py` turns each snapshot into grid fields (CuPy);
+  - `analyze.py` computes the window means and the metrics, using `gcm.py`;
+  - `thai_figs.py` draws the figures;
+  - `window-replay30-915-976.npz` holds the window means the figures were drawn from;
+  - `gcm-metrics.json` holds the GCM metrics.
+
+  The scripts expect the layout of `runs/ben2-976/`, with the THAI time-mean files under `thai/`. Those files are public (CC-BY) at `https://ckan-files.emac.gsfc.nasa.gov/thai/Ben2_time_mean_{LMDG,ExoCAM,UM,ROCKE3D}.nc` and are identified by SHA-256 in `analysis/thai-time-mean-SHA256SUMS`. `gcm.load` also opens the 760-day archive under `runs/diagnostics/`; the figures do not use it.
 
 ### What differs
 
 These are descriptions, not judgements:
 - **Nightside:** the nightside is the coldest of the five models (mean 201.5 K).
 - **Surface minimum:** Palintropos's 185.5 K, in the mid-latitude nightside gyres, is the second lowest; ExoCAM's 183.0 K is lower.
-- **Upper atmosphere:** above about 1 hPa Palintropos has weak easterlies. LMD-G and ExoCAM superrotate at over 100 m s⁻¹, while ROCKE-3D and the UM are easterly. That is the region of run C's sponge, whose angular-momentum behaviour is an open item of #134.
+- **Upper atmosphere:** above about 1 hPa Palintropos's zonal-mean wind is weak, under 10 m s⁻¹: easterly over the equator and westerly poleward of about 45°. In the same region:
+  - LMD-G and ExoCAM superrotate at more than 100 m s⁻¹;
+  - ROCKE-3D has weak mid-latitude easterlies;
+  - the UM has easterlies of up to 90 m s⁻¹ near its top.
+
+  This is the region of run C's sponge, whose angular-momentum behaviour is an open item of #134.
+
+## Not produced, not evaluated, and open
+
+- **Radiative flux maps** (OLR, absorbed stellar) were not produced. The snapshots hold the state, skin and sand, so the fluxes can be recomputed from them; this run did not do it.
+- **Temporal standard deviations** over the window were not computed.
+- **Open items from #134** are unchanged by this replay, because the trajectory is run C's:
+  - the sponge's angular-momentum behaviour;
+  - the energy residuals.
+- **The canonical invocation** still starts from the named definition `dev-thai-ben2-ck-layer-linear-sand`. REPRODUCIBILITY.md §3 forbids that, and it is an open gap for every run of this experiment, not for this replay alone.
 
 ## The full capsule
 
