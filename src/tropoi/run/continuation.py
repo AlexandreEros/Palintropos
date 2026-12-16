@@ -50,8 +50,8 @@ PARENT_SCHEMA = "palintropos.run-parent/1"
 #: configuration schema. Audited for the radiative runner at the commit
 #: that introduced this module: ``model.py`` and ``column_coupling.py``
 #: read none of them, and ``experiment.py`` reads them only to schedule
-#: writes and to prune. ``tests/test_continuation.py`` keeps the list
-#: honest by continuing with each of them changed.
+#: writes and to prune. ``tests/test_continuation.py`` continues a run
+#: with all four changed at once and requires the parent's bits.
 OBSERVATION_FIELDS: dict[str, frozenset] = {
     "palintropos.radiative.config/1": frozenset(
         {"state_every_days", "state_every_steps", "checkpoint_every_days",
@@ -85,7 +85,10 @@ def _file_sha256(path: pathlib.Path) -> str:
 
 def numerical_difference(mine: dict, parent: dict) -> list[str]:
     """The fields, other than observation fields and the name, whose values
-    differ between two configuration dictionaries (sorted)."""
+    differ between two configuration dictionaries (sorted). Both are
+    compared as JSON values, as the parent's was stored (a tuple equals the
+    list it is written as)."""
+    mine, parent = json.loads(json.dumps(mine)), json.loads(json.dumps(parent))
     schema = mine.get("schema")
     if schema != parent.get("schema"):
         return ["schema"]
@@ -106,7 +109,7 @@ class ParentCheckpoint:
     Nothing is written."""
 
     def __init__(self, path, config: dict, *, physics: bool, code: dict,
-                 environment: dict) -> None:
+                 environment: dict, allow_dirty: bool = False) -> None:
         from tropoi.run.held_suarez.checkpoint import CheckpointError, read_checkpoint
         self.path = pathlib.Path(path).resolve()
         if not self.path.is_file():
@@ -143,9 +146,13 @@ class ParentCheckpoint:
         self.step = int(self.meta["stepper"]["step"])
         self.parent_code = dict(self.meta.get("code") or {})
         self.parent_environment = dict(self.meta.get("environment") or {})
-        if self.parent_code.get("git_dirty"):
-            raise ContinuationError(f"{self.path} was written from a modified source tree")
-        if self.parent_code.get("git_commit") == code.get("git_commit"):
+        dirty = bool(self.parent_code.get("git_dirty") or code.get("git_dirty"))
+        if self.parent_code.get("git_dirty") and not allow_dirty:
+            raise ContinuationError(f"{self.path} was written from a modified source tree "
+                                    "(pass allow_dirty for development runs)")
+        # A modified tree is not identified by its commit, so it is held to
+        # the replay conditions even on the same commit.
+        if self.parent_code.get("git_commit") == code.get("git_commit") and not dirty:
             self.basis = "same-commit"
         else:
             keys = sorted(set(self.parent_environment) | set(environment))
@@ -153,10 +160,12 @@ class ParentCheckpoint:
                         if self.parent_environment.get(k) != environment.get(k)]
             if env_diff:
                 raise ContinuationError(
-                    f"{self.path} was written by commit {self.parent_code.get('git_commit')}; "
-                    f"this code is {code.get('git_commit')}. A replay across commits is "
-                    "admitted only in the computational environment that wrote the "
-                    "checkpoint, and these differ: "
+                    f"{self.path} was written by commit {self.parent_code.get('git_commit')}"
+                    f"{' (modified)' if self.parent_code.get('git_dirty') else ''}; this code "
+                    f"is {code.get('git_commit')}{' (modified)' if code.get('git_dirty') else ''}"
+                    ". A replay across commits or from a modified tree is admitted only in "
+                    "the computational environment that wrote the checkpoint, and these "
+                    "differ: "
                     + ", ".join(f"{k} ({self.parent_environment.get(k)!r} -> "
                                 f"{environment.get(k)!r})" for k in env_diff))
             self.basis = "verified-replay"
@@ -168,7 +177,15 @@ class ParentCheckpoint:
         return list_checkpoints(self.run_dir / "checkpoints")
 
     def record(self) -> dict:
+        experiment = {}
+        rec = self.run_dir / "experiment.json"
+        if rec.is_file():
+            doc = json.loads(rec.read_text(encoding="utf-8"))
+            experiment = {"name": doc.get("name"),
+                          "execution_sha256": doc.get("execution_sha256"),
+                          "record_sha256": _file_sha256(rec)}
         return {"schema": PARENT_SCHEMA, "run_dir": str(self.run_dir),
+                "run_name": self.run_dir.name, "experiment": experiment,
                 "checkpoint": str(self.path), "checkpoint_sha256": _file_sha256(self.path),
                 "meta_sha256": self.meta["meta_sha256"], "step": self.step,
                 "day": self.meta.get("day"), "config_sha256": self.config_sha256,

@@ -100,6 +100,20 @@ def test_a_tampered_parent_is_refused(tmp_path):
         ParentCheckpoint(path, _cfg().to_dict(), physics=True, code=CODE, environment=ENV)
 
 
+def test_a_modified_tree_is_a_development_replay(tmp_path):
+    dirty = dict(CODE, git_dirty=True)
+    rd = _parent(tmp_path, _cfg(), code=dirty)
+    path = rd / "checkpoints" / "checkpoint-s000000010.npz"
+    with pytest.raises(ContinuationError, match="modified source tree"):
+        ParentCheckpoint(path, _cfg().to_dict(), physics=True, code=dirty, environment=ENV)
+    p = ParentCheckpoint(path, _cfg().to_dict(), physics=True, code=dirty, environment=ENV,
+                         allow_dirty=True)
+    assert p.basis == "verified-replay"
+    with pytest.raises(ContinuationError, match="environment"):
+        ParentCheckpoint(path, _cfg().to_dict(), physics=True, code=dirty, environment={},
+                         allow_dirty=True)
+
+
 def test_another_commit_needs_the_recorded_environment(tmp_path):
     rd = _parent(tmp_path, _cfg())
     path = rd / "checkpoints" / "checkpoint-s000000010.npz"
@@ -170,10 +184,11 @@ def test_a_replay_across_commits_may_not_outrun_its_parent(tmp_path):
 def _tiny_run_config(**changes) -> RadiativeConfig:
     from test_radiative_dynamical import _sand_surface, _tiny
     base = PRESETS["earth-gray-dry"](days=2)
-    return _tiny(base, experiment_id="continuation-test",
-                 vertical={"kind": "frierson", "nlev": 10}, checkpoint_every_days=1,
-                 state_every_days=1, keep_checkpoints=10, radiation_interval=3,
-                 surface=_sand_surface(), **changes)
+    settings = dict(experiment_id="continuation-test",
+                    vertical={"kind": "frierson", "nlev": 10}, checkpoint_every_days=1,
+                    state_every_days=1, keep_checkpoints=10, radiation_interval=3,
+                    surface=_sand_surface())
+    return _tiny(base, **dict(settings, **changes))
 
 
 @needs_cuda
@@ -192,7 +207,12 @@ def test_a_continuation_with_another_cadence_reproduces_its_parent(tmp_path, mon
     assert parent.run()["status"] == "completed"
     ckpt = sorted((tmp_path / "parent" / "checkpoints").glob("checkpoint-*.npz"))[1]
 
-    child_cfg = _tiny_run_config(state_every_steps=6)
+    # every observation field changed at once
+    child_cfg = _tiny_run_config(state_every_steps=6, state_every_days=2,
+                                 checkpoint_every_days=2, keep_checkpoints=3)
+    assert set(numerical_difference(child_cfg.to_dict(), parent.cfg.to_dict())) == set()
+    assert {k for k, v in child_cfg.to_dict().items()
+            if parent.cfg.to_dict().get(k) != v} == OBSERVATION_FIELDS[CONFIG_SCHEMA]
     child = rx.RadiativeRun(child_cfg, tmp_path / "child", continue_from=ckpt, **quiet)
     assert child.parent.basis == "same-commit"
     assert child.run()["status"] == "completed"

@@ -148,7 +148,8 @@ class RadiativeRun:
                 else:
                     self.parent = ParentCheckpoint(given, cfg.to_dict(),
                                                    physics=self.with_physics, code=self.code,
-                                                   environment=environment_identity())
+                                                   environment=environment_identity(),
+                                                   allow_dirty=allow_dirty)
                     if self.parent.run_dir == rd.resolve():
                         raise RunError("a run cannot continue from its own checkpoint into "
                                        "its own directory; rerun without --continue-from "
