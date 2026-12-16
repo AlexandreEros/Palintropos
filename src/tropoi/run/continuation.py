@@ -1,0 +1,315 @@
+"""Continuing a checkpointed run from another run's checkpoint.
+
+``tropoi run EXPERIMENT ... --continue-from PARENT/checkpoints/checkpoint-sN.npz``
+starts a new run directory from a checkpoint of another run and continues
+it exactly. The parent's configuration and checkpoint are never modified.
+
+What has to agree, and why
+--------------------------
+* **Integrity.** The checkpoint is read with
+  :func:`~tropoi.run.held_suarez.checkpoint.read_checkpoint`, which verifies
+  its schema, the SHA-256 of every array and ``meta_sha256``. The parent's
+  ``config.json`` must hash to its recorded ``config_sha256``, which must be
+  the checkpoint's.
+* **Numerics.** The new configuration must equal the parent's once the
+  observation fields (:data:`OBSERVATION_FIELDS`) and the name are left
+  out. Observation fields decide what is written and when; the step never
+  reads them. Any field not listed counts as numerical, so a missing
+  entry can only cause a refusal. ``config_sha256`` itself is unchanged and
+  is recorded as provenance.
+* **Code.** The same commit continues as a resume would. A different commit
+  is admitted only as a *verified replay* (owner ruling, 16 Dec 2026). The
+  checkpoint's recorded computational environment must equal the current
+  one. The run must not go past the parent's last checkpoint. Every array
+  the two runs both write, every parent checkpoint in the interval
+  included, must be identical bit for bit. The first difference stops the
+  run. Such a replay establishes equivalence for that trajectory and
+  interval only, not between the two commits in general.
+
+Whatever the basis, every coincident output is compared with the parent's
+(:class:`ReferenceComparison`), and the evidence is kept in
+``verification.json`` next to ``parent.json``.
+"""
+from __future__ import annotations
+
+import hashlib
+import json
+import pathlib
+from typing import Any, Optional
+
+import numpy as np
+
+__all__ = ["OBSERVATION_FIELDS", "ContinuationError", "ParentCheckpoint", "numerical_difference",
+           "ReferenceComparison", "PARENT_RECORD", "VERIFICATION_RECORD"]
+
+PARENT_RECORD = "parent.json"
+VERIFICATION_RECORD = "verification.json"
+PARENT_SCHEMA = "palintropos.run-parent/1"
+
+#: Configuration fields that only choose what is written and when, per
+#: configuration schema. Audited for the radiative runner at the commit
+#: that introduced this module: ``model.py`` and ``column_coupling.py``
+#: read none of them, and ``experiment.py`` reads them only to schedule
+#: writes and to prune. ``tests/test_continuation.py`` keeps the list
+#: honest by continuing with each of them changed.
+OBSERVATION_FIELDS: dict[str, frozenset] = {
+    "palintropos.radiative.config/1": frozenset(
+        {"state_every_days", "state_every_steps", "checkpoint_every_days",
+         "keep_checkpoints"}),
+}
+_NAME_FIELDS = frozenset({"experiment_id"})
+
+#: Checkpoint metadata that describes the trajectory and must therefore be
+#: identical in a replay. The rest (configuration hash, code, environment,
+#: the array manifest and its digest) legitimately differ.
+_TRAJECTORY_META = ("day", "stepper", "coupling", "sample_step", "boundary_layer", "count",
+                    "series", "energy_prev", "substrate_prev", "transform", "rng_state")
+
+
+class ContinuationError(RuntimeError):
+    """A continuation that cannot be admitted, or a replay that diverged."""
+
+
+def _canonical_sha256(config: dict) -> str:
+    text = json.dumps(config, sort_keys=True, separators=(",", ":"))
+    return hashlib.sha256(text.encode("utf-8")).hexdigest()
+
+
+def _file_sha256(path: pathlib.Path) -> str:
+    h = hashlib.sha256()
+    with open(path, "rb") as fh:
+        for block in iter(lambda: fh.read(1 << 20), b""):
+            h.update(block)
+    return h.hexdigest()
+
+
+def numerical_difference(mine: dict, parent: dict) -> list[str]:
+    """The fields, other than observation fields and the name, whose values
+    differ between two configuration dictionaries (sorted)."""
+    schema = mine.get("schema")
+    if schema != parent.get("schema"):
+        return ["schema"]
+    if schema not in OBSERVATION_FIELDS:
+        raise ContinuationError(f"no observation fields are declared for {schema!r}; "
+                                "continuation is not supported for this model")
+    skip = OBSERVATION_FIELDS[schema] | _NAME_FIELDS
+    keys = (set(mine) | set(parent)) - skip
+    return sorted(k for k in keys if mine.get(k, None) != parent.get(k, None)
+                  or (k in mine) != (k in parent))
+
+
+class ParentCheckpoint:
+    """A verified parent checkpoint and the basis on which it may be continued.
+
+    Construction checks integrity, the parent's configuration and the
+    numerics; :attr:`basis` is ``"same-commit"`` or ``"verified-replay"``.
+    Nothing is written."""
+
+    def __init__(self, path, config: dict, *, physics: bool, code: dict,
+                 environment: dict) -> None:
+        from tropoi.run.held_suarez.checkpoint import CheckpointError, read_checkpoint
+        self.path = pathlib.Path(path).resolve()
+        if not self.path.is_file():
+            raise ContinuationError(f"{path}: no such checkpoint")
+        try:
+            self.arrays, self.meta = read_checkpoint(self.path)
+        except CheckpointError as exc:
+            raise ContinuationError(str(exc)) from None
+        self.run_dir = self.path.parent.parent
+        cfg_file = self.run_dir / "config.json"
+        if self.path.parent.name != "checkpoints" or not cfg_file.is_file():
+            raise ContinuationError(
+                f"{self.path} is not inside a run directory "
+                "(<run>/checkpoints/checkpoint-s*.npz next to <run>/config.json)")
+        doc = json.loads(cfg_file.read_text(encoding="utf-8"))
+        self.config = doc["config"]
+        self.config_sha256 = doc["config_sha256"]
+        if _canonical_sha256(self.config) != self.config_sha256:
+            raise ContinuationError(f"{cfg_file}: its configuration does not hash to its "
+                                    f"recorded config_sha256 {self.config_sha256}")
+        if self.meta.get("config_sha256") != self.config_sha256:
+            raise ContinuationError(f"{self.path}: checkpoint belongs to configuration "
+                                    f"{self.meta.get('config_sha256')}, its run directory "
+                                    f"records {self.config_sha256}")
+        if doc.get("physics") != physics:
+            raise ContinuationError(f"{self.run_dir}: physics={doc.get('physics')}, "
+                                    f"this run physics={physics}")
+        differ = numerical_difference(config, self.config)
+        if differ:
+            raise ContinuationError(
+                "the parent run is a different numerical experiment; these fields differ: "
+                + ", ".join(f"{k} ({self.config.get(k)!r} -> {config.get(k)!r})"
+                            for k in differ))
+        self.step = int(self.meta["stepper"]["step"])
+        self.parent_code = dict(self.meta.get("code") or {})
+        self.parent_environment = dict(self.meta.get("environment") or {})
+        if self.parent_code.get("git_dirty"):
+            raise ContinuationError(f"{self.path} was written from a modified source tree")
+        if self.parent_code.get("git_commit") == code.get("git_commit"):
+            self.basis = "same-commit"
+        else:
+            keys = sorted(set(self.parent_environment) | set(environment))
+            env_diff = [k for k in keys
+                        if self.parent_environment.get(k) != environment.get(k)]
+            if env_diff:
+                raise ContinuationError(
+                    f"{self.path} was written by commit {self.parent_code.get('git_commit')}; "
+                    f"this code is {code.get('git_commit')}. A replay across commits is "
+                    "admitted only in the computational environment that wrote the "
+                    "checkpoint, and these differ: "
+                    + ", ".join(f"{k} ({self.parent_environment.get(k)!r} -> "
+                                f"{environment.get(k)!r})" for k in env_diff))
+            self.basis = "verified-replay"
+        own = [s for s, _ in self._listing()]
+        self.last_step = max(own) if own else self.step
+
+    def _listing(self):
+        from tropoi.run.held_suarez.checkpoint import list_checkpoints
+        return list_checkpoints(self.run_dir / "checkpoints")
+
+    def record(self) -> dict:
+        return {"schema": PARENT_SCHEMA, "run_dir": str(self.run_dir),
+                "checkpoint": str(self.path), "checkpoint_sha256": _file_sha256(self.path),
+                "meta_sha256": self.meta["meta_sha256"], "step": self.step,
+                "day": self.meta.get("day"), "config_sha256": self.config_sha256,
+                "code": self.parent_code, "environment": self.parent_environment,
+                "basis": self.basis, "last_checkpoint_step": self.last_step}
+
+
+def _same_array(a: np.ndarray, b: np.ndarray) -> Optional[str]:
+    if a.dtype != b.dtype or a.shape != b.shape:
+        return f"dtype/shape {a.dtype}{a.shape} vs parent {b.dtype}{b.shape}"
+    if np.ascontiguousarray(a).tobytes() == np.ascontiguousarray(b).tobytes():
+        return None
+    with np.errstate(all="ignore"):
+        d = np.abs(a.astype(np.complex128) - b.astype(np.complex128))
+    return (f"{int(np.count_nonzero(a != b))} of {a.size} values differ, "
+            f"max |difference| {float(np.nanmax(d)):.3e}")
+
+
+class ReferenceComparison:
+    """Compares a continuation's outputs with its parent's, bit for bit.
+
+    ``required``: refuse unless every parent checkpoint after the start, up
+    to the last step reached, has been compared (a verified replay). Every
+    method raises :class:`ContinuationError` at the first difference, after
+    writing it to ``verification.json``."""
+
+    def __init__(self, run_dir, parent: dict, *, required: bool,
+                 state: Optional[dict] = None) -> None:
+        self.run_dir = pathlib.Path(run_dir)
+        self.parent_dir = pathlib.Path(parent["run_dir"])
+        self.start = int(parent["step"])
+        self.last = int(parent["last_checkpoint_step"])
+        self.required = required
+        state = state or {}
+        self.checkpoints: list[int] = list(state.get("checkpoints", []))
+        self.files: list[str] = list(state.get("files", []))
+        self.finals: list[str] = list(state.get("finals", []))
+        self.parent = parent
+
+    @classmethod
+    def load(cls, run_dir) -> Optional["ReferenceComparison"]:
+        """The comparison of a continuation directory, or None for an
+        ordinary run (no ``parent.json``)."""
+        run_dir = pathlib.Path(run_dir)
+        rec = run_dir / PARENT_RECORD
+        if not rec.is_file():
+            return None
+        parent = json.loads(rec.read_text(encoding="utf-8"))
+        ver = run_dir / VERIFICATION_RECORD
+        state = json.loads(ver.read_text(encoding="utf-8")) if ver.is_file() else {}
+        if state.get("status") == "mismatch":
+            raise ContinuationError(f"{ver}: this continuation already diverged from its "
+                                    f"parent ({state.get('first_mismatch')}); it cannot "
+                                    "be resumed")
+        return cls(run_dir, parent, required=parent["basis"] == "verified-replay",
+                   state=state)
+
+    # -- bookkeeping ---------------------------------------------------
+    def _save(self, status: str, mismatch: Optional[dict] = None) -> None:
+        from tropoi.run.held_suarez.checkpoint import atomic_write_bytes
+        doc = {"basis": self.parent["basis"], "parent_checkpoint": self.parent["checkpoint"],
+               "start_step": self.start, "status": status, "checkpoints": self.checkpoints,
+               "files": self.files, "finals": self.finals}
+        if mismatch is not None:
+            doc["first_mismatch"] = mismatch
+        atomic_write_bytes(self.run_dir / VERIFICATION_RECORD,
+                           json.dumps(doc, indent=1, sort_keys=True).encode("utf-8"))
+
+    def _fail(self, what: str, detail: str) -> None:
+        self._save("mismatch", {"what": what, "detail": detail})
+        raise ContinuationError(f"diverged from the parent run at {what}: {detail}")
+
+    def check_end(self, end_step: int) -> None:
+        """A verified replay may not run past the parent's last checkpoint."""
+        if self.required and end_step > self.last:
+            raise ContinuationError(
+                f"a replay across commits must stay within its parent's trajectory; this "
+                f"run would reach step {end_step}, the parent's last checkpoint is step "
+                f"{self.last}. Stop earlier with --until.")
+
+    # -- comparisons ---------------------------------------------------
+    def file(self, relative: str, array: np.ndarray) -> None:
+        """Compare one written array file (e.g. ``states/state-s0111630.npy``)
+        with the parent's, when the parent has it."""
+        ref = self.parent_dir / relative
+        if not ref.is_file():
+            return
+        problem = _same_array(np.asarray(array), np.load(ref, allow_pickle=False))
+        if problem:
+            self._fail(relative, problem)
+        self.files.append(relative)
+
+    def checkpoint(self, step: int, arrays: dict, meta: dict) -> None:
+        """Compare a checkpoint about to be written with the parent's at the
+        same step, then check that no parent checkpoint was skipped."""
+        from tropoi.run.held_suarez.checkpoint import checkpoint_name, read_checkpoint
+        ref = self.parent_dir / "checkpoints" / checkpoint_name(step)
+        if ref.is_file():
+            ref_arrays, ref_meta = read_checkpoint(ref)
+            if set(ref_arrays) != set(arrays):
+                self._fail(ref.name, f"arrays {sorted(arrays)} vs parent {sorted(ref_arrays)}")
+            for name in sorted(arrays):
+                problem = _same_array(np.asarray(arrays[name]), ref_arrays[name])
+                if problem:
+                    self._fail(f"{ref.name}:{name}", problem)
+            for key in _TRAJECTORY_META:
+                a, b = meta.get(key), ref_meta.get(key)
+                if json.dumps(a, sort_keys=True) != json.dumps(b, sort_keys=True):
+                    self._fail(f"{ref.name}:{key}", "metadata differs")
+            if step not in self.checkpoints:
+                self.checkpoints.append(step)
+        if self.required:
+            from tropoi.run.held_suarez.checkpoint import list_checkpoints
+            missed = [s for s, _ in list_checkpoints(self.parent_dir / "checkpoints")
+                      if self.start < s <= step and s not in self.checkpoints]
+            if missed:
+                self._fail(f"step {step}",
+                           f"parent checkpoints {missed} were not compared: a replay "
+                           "across commits must write a checkpoint at each of them")
+        self._save("ok")
+
+    def final(self, name: str, data: bytes) -> None:
+        """Compare a whole-run file (``series.json``, ``means.npz``) with the
+        parent's; called only when this run stands at the parent's last step."""
+        ref = self.parent_dir / name
+        if not ref.is_file():
+            return
+        if name.endswith(".npz"):
+            import io
+            with np.load(io.BytesIO(data), allow_pickle=False) as a, \
+                    np.load(ref, allow_pickle=False) as b:
+                if set(a.files) != set(b.files):
+                    self._fail(name, f"members {sorted(a.files)} vs {sorted(b.files)}")
+                for k in sorted(a.files):
+                    problem = _same_array(a[k], b[k])
+                    if problem:
+                        self._fail(f"{name}:{k}", problem)
+        elif data != ref.read_bytes():
+            # both written by json.dumps(sort_keys=True): equal values are
+            # equal bytes, and NaN compares equal to itself here
+            self._fail(name, "contents differ")
+        if name not in self.finals:
+            self.finals.append(name)
+        self._save("ok")
