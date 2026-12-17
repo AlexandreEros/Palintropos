@@ -1,0 +1,229 @@
+{
+ "schema": "palintropos.drive-archive/1",
+ "capsule": "dev-thai-ben2-ck-layer-linear-sand-2e34f06a",
+ "archive": {
+  "name": "dev-thai-ben2-ck-layer-linear-sand-2e34f06a.tar.xz",
+  "bytes": 218331988,
+  "sha256": "c88cfe8c64f01531a80b531af9df8331ade8143d21784505d9f58e3eb6e06ce6",
+  "made_with": "tar --sort=name --owner=0 --group=0 --numeric-owner --mtime='2026-12-16 21:00Z' -cf - DIR | xz -9e -T0",
+  "contents": "the whole run directory, 757 files, identified in capsule-sha256.json"
+ },
+ "drive": {
+  "path": "Ben 2/ben2-976/mirror/out-replay30/",
+  "beside": "Ben 2/ben2-976/mirror/out-spongeC/ (run C)",
+  "folder_id": "1SD5o699hw-qcgFzMCzJ4kN0EtuB2kyre",
+  "folder_url": "https://drive.google.com/drive/folders/1SD5o699hw-qcgFzMCzJ4kN0EtuB2kyre",
+  "why_parts": "the upload route used accepts about 7 MB per file; split -b 6500000 -d -a 2"
+ },
+ "parts": [
+  {
+   "name": "dev-thai-ben2-ck-layer-linear-sand-2e34f06a.tar.xz.part00",
+   "bytes": 6500000,
+   "sha256": "0a7abc59b06479385b40bae864b7fb36d60c68cf915dae4eabba39a5eee40231",
+   "drive_id": "1YNG6ChcThm53lIyu3vQkPZJQKXFyZ2NI"
+  },
+  {
+   "name": "dev-thai-ben2-ck-layer-linear-sand-2e34f06a.tar.xz.part01",
+   "bytes": 6500000,
+   "sha256": "0c5799e86216b9ecc2221a94bc014b51287923bb04f57587259e17dbddafe564",
+   "drive_id": "1SdKzey8jF7_gLTPEp9HNeWtJGYugrAo3"
+  },
+  {
+   "name": "dev-thai-ben2-ck-layer-linear-sand-2e34f06a.tar.xz.part02",
+   "bytes": 6500000,
+   "sha256": "bda605ef40f7c51177d5094eccf64499cf1b497c4340ececfc92eb61993f5dae",
+   "drive_id": "1hYYlXoG_QDx3XdSjwPkm9ejKZmG_X5gU"
+  },
+  {
+   "name": "dev-thai-ben2-ck-layer-linear-sand-2e34f06a.tar.xz.part03",
+   "bytes": 6500000,
+   "sha256": "9c910b786c5d8d798b129b0ae16e9e25cd1c980a91e8aa8d787a8770118002c1",
+   "drive_id": "1RKi3TRsveOOIf-mCMFCS3lFn7MyzHWYx"
+  },
+  {
+   "name": "dev-thai-ben2-ck-layer-linear-sand-2e34f06a.tar.xz.part04",
+   "bytes": 6500000,
+   "sha256": "d81ef05bab2029e9e8bdd2ca651728fadb86643360ee18516a55276793df5ef8",
+   "drive_id": "1AjJdEPXSqwf7pHKgSwsh0_uD92VjbXVo"
+  },
+  {
+   "name": "dev-thai-ben2-ck-layer-linear-sand-2e34f06a.tar.xz.part05",
+   "bytes": 6500000,
+   "sha256": "b8283b164250b9ea754974ecb76e942d79802f5c20c8578f7564837b3856c9d1",
+   "drive_id": "1czINTqozlYDeg225qZxan0Q8gRPca8uJ"
+  },
+  {
+   "name": "dev-thai-ben2-ck-layer-linear-sand-2e34f06a.tar.xz.part06",
+   "bytes": 6500000,
+   "sha256": "93a4dbce47087ed3361e965bb5b10fe4565371af7b08001bf317e013dd269256",
+   "drive_id": "1NCFdtJSEFz7_iHvKOXf1oPqdT2FWHMVO"
+  },
+  {
+   "name": "dev-thai-ben2-ck-layer-linear-sand-2e34f06a.tar.xz.part07",
+   "bytes": 6500000,
+   "sha256": "7b42d9c119edc399adf5e3db332a4afaa26f14c31af2a5a4f28e34d071e6c2dc",
+   "drive_id": "13KaBPYUZdBvtZy48Gx8C5YHigYbW2RFF"
+  },
+  {
+   "name": "dev-thai-ben2-ck-layer-linear-sand-2e34f06a.tar.xz.part08",
+   "bytes": 6500000,
+   "sha256": "63016576a2185a3a860c0fcef8fd1fe8bba20a5ff99bca9c3a71545365f9be81",
+   "drive_id": "10mW45WCV60HK3-Rq7uTOLegWaW17QgJJ"
+  },
+  {
+   "name": "dev-thai-ben2-ck-layer-linear-sand-2e34f06a.tar.xz.part09",
+   "bytes": 6500000,
+   "sha256": "65ed8e6abf3d1da94c801ef5833a6e34029edb9e0d36371c2584d6695e1a9e50",
+   "drive_id": "1XqlybgJFuRXmAMq2HDGWXf06Db7F6IwV"
+  },
+  {
+   "name": "dev-thai-ben2-ck-layer-linear-sand-2e34f06a.tar.xz.part10",
+   "bytes": 6500000,
+   "sha256": "11ff9a32d8b3b297f9ce4914d068711e295094eb93d3da7ea18078fa9b119323",
+   "drive_id": "1iOd03xFfWFLsdca1uunMSgab8mC3J5Ba"
+  },
+  {
+   "name": "dev-thai-ben2-ck-layer-linear-sand-2e34f06a.tar.xz.part11",
+   "bytes": 6500000,
+   "sha256": "f677389b3587fe43cf4ad2f18d112f8f25701dea8feca4928e6a84988afc3f2c",
+   "drive_id": "1EB-qcwFqzaZxuMB6CXR2I2kjvjrIpcj_"
+  },
+  {
+   "name": "dev-thai-ben2-ck-layer-linear-sand-2e34f06a.tar.xz.part12",
+   "bytes": 6500000,
+   "sha256": "855c2895071f186d2bc374bf380492b1546c2a187fd89985578d9e01f040fbaa",
+   "drive_id": "1w9Bmba55Ggcs3v3CGDuAUvCWoPcgGijc"
+  },
+  {
+   "name": "dev-thai-ben2-ck-layer-linear-sand-2e34f06a.tar.xz.part13",
+   "bytes": 6500000,
+   "sha256": "f29f4ecf60bfa7ae9a3780a81c387fa57ce321a3b29c54c931a099c9b96ea33e",
+   "drive_id": "1Cx0iWMYY9tZGFXEsj2eKvVWNCI6FBpPu"
+  },
+  {
+   "name": "dev-thai-ben2-ck-layer-linear-sand-2e34f06a.tar.xz.part14",
+   "bytes": 6500000,
+   "sha256": "c5839c0f05b5e023a936e5ca0d879e3e3ecad5508af549c6239ba88be6c3c4f6",
+   "drive_id": "1AFy3sPwK85oVlLZhuPTqGpimcw2CI0Fm"
+  },
+  {
+   "name": "dev-thai-ben2-ck-layer-linear-sand-2e34f06a.tar.xz.part15",
+   "bytes": 6500000,
+   "sha256": "add072207e09da0107d5aa742fd455ecc7ec9fa72847be5691c32d49d5740671",
+   "drive_id": "1ps2L3rCFYpswRP0eK2IBaBOIpYwdkUc6"
+  },
+  {
+   "name": "dev-thai-ben2-ck-layer-linear-sand-2e34f06a.tar.xz.part16",
+   "bytes": 6500000,
+   "sha256": "bc89934779b5385a9303083c049051a99c456cc5ba5ed6eba9267a849d1d4e7c",
+   "drive_id": "1OzXC3xOVdobevifSDpNWlhhDDK_z405d"
+  },
+  {
+   "name": "dev-thai-ben2-ck-layer-linear-sand-2e34f06a.tar.xz.part17",
+   "bytes": 6500000,
+   "sha256": "db95fb15913f77a70519b276652e2194fe001d50db1c20e38974748a50b4f434",
+   "drive_id": "1Azbpnx1ljptyStSxdzu7IKq-D5XEAlVN"
+  },
+  {
+   "name": "dev-thai-ben2-ck-layer-linear-sand-2e34f06a.tar.xz.part18",
+   "bytes": 6500000,
+   "sha256": "4c032165795050855bd4279db420101ead19b92e687f35a99b12b81f44a1944a",
+   "drive_id": "1w5lhDWUQOHdcIl3ZlYxmSzosiySyEY4k"
+  },
+  {
+   "name": "dev-thai-ben2-ck-layer-linear-sand-2e34f06a.tar.xz.part19",
+   "bytes": 6500000,
+   "sha256": "8b3953106946147486a5caf73156ab80d2b31f2fcb2d92bd31f58f94dd76b707",
+   "drive_id": "1bZTxdUFhqKRSxSa7jLJzq5V4FQP5N46D"
+  },
+  {
+   "name": "dev-thai-ben2-ck-layer-linear-sand-2e34f06a.tar.xz.part20",
+   "bytes": 6500000,
+   "sha256": "7f0bb48bd87a424330f97437912218fa926df98490031355fc7ed599a82525f6",
+   "drive_id": "1MvdaOvoDS5MWhbHhp_P64sB2asDOsYg-"
+  },
+  {
+   "name": "dev-thai-ben2-ck-layer-linear-sand-2e34f06a.tar.xz.part21",
+   "bytes": 6500000,
+   "sha256": "219774d8699ca3c1fd69c7f66e5a127f74103c32a0c9bdd7cc4c8531a5b30ba2",
+   "drive_id": "1IbxC2ug0AvdUkqIVfHsbM5GRI-pi6a5Q"
+  },
+  {
+   "name": "dev-thai-ben2-ck-layer-linear-sand-2e34f06a.tar.xz.part22",
+   "bytes": 6500000,
+   "sha256": "ab359eba4ca1a69df09075026f805f4d656a962e0a5cfb03a35aa25168a59edb",
+   "drive_id": "1VssjVD56VYiChVPiHCTj-a-E-KRNiT8R"
+  },
+  {
+   "name": "dev-thai-ben2-ck-layer-linear-sand-2e34f06a.tar.xz.part23",
+   "bytes": 6500000,
+   "sha256": "4e4005a721f413d5ee5ef8375518d55feb4bc9be81e5208bf7f826fad2a17d45",
+   "drive_id": "1xD0DWQHNsK662a4XrLWaahQnt-u-uhtp"
+  },
+  {
+   "name": "dev-thai-ben2-ck-layer-linear-sand-2e34f06a.tar.xz.part24",
+   "bytes": 6500000,
+   "sha256": "e4a160d4737bef4543e775818793c63871364aba0ee7c9d9c803a47f2365d43a",
+   "drive_id": "1dCKcU0JWMiQndFPJwCV1shyYI-x_Es1J"
+  },
+  {
+   "name": "dev-thai-ben2-ck-layer-linear-sand-2e34f06a.tar.xz.part25",
+   "bytes": 6500000,
+   "sha256": "561d40965682d6b9a0dc2ce39270ba7b4abd2206d7a9d72e59bb5926d4bd7f52",
+   "drive_id": "1ZNaFSxGL_r7FPO68sCUad5UstR3jwuXT"
+  },
+  {
+   "name": "dev-thai-ben2-ck-layer-linear-sand-2e34f06a.tar.xz.part26",
+   "bytes": 6500000,
+   "sha256": "bc6feaaf1838993a3224a32afa9c5dcecab272331bcfb6264077a8d4f864fa0d",
+   "drive_id": "1QYPDkOBJ_Vm3JiOm5kLnmNIf_TDerSKq"
+  },
+  {
+   "name": "dev-thai-ben2-ck-layer-linear-sand-2e34f06a.tar.xz.part27",
+   "bytes": 6500000,
+   "sha256": "b1601e3ed8347925029a5aa850781a85a093036576a6e76f710c281b0f77736e",
+   "drive_id": "1GEUsiqwSQMitbV4R5UkfPcr63Q8Clcv6"
+  },
+  {
+   "name": "dev-thai-ben2-ck-layer-linear-sand-2e34f06a.tar.xz.part28",
+   "bytes": 6500000,
+   "sha256": "6ff743f0891722053ceba60d519554061125fac434a7cd171dbf1d9e57212e95",
+   "drive_id": "1ikWJY4jd28fvWMyeGvte1_pkCG1AwGkj"
+  },
+  {
+   "name": "dev-thai-ben2-ck-layer-linear-sand-2e34f06a.tar.xz.part29",
+   "bytes": 6500000,
+   "sha256": "11a4a2225ac78e939d879a08d443caac22528517d208641d4b7b699678695b39",
+   "drive_id": "1WWxyAZcWsqheywmD4Q0Dm7IDsV37PwqT"
+  },
+  {
+   "name": "dev-thai-ben2-ck-layer-linear-sand-2e34f06a.tar.xz.part30",
+   "bytes": 6500000,
+   "sha256": "fab85b9bc7b3def36428c561de681d4374d79d85fefab056d508fe5641792b1d",
+   "drive_id": "1DqPiLJZyZ51WLVHpCOUXFYKAi4h_I8d0"
+  },
+  {
+   "name": "dev-thai-ben2-ck-layer-linear-sand-2e34f06a.tar.xz.part31",
+   "bytes": 6500000,
+   "sha256": "b5a38fcee9d7086d41d5e9f14336d13949e18d42d6f7f3db0b3eb62c1cfae918",
+   "drive_id": "1Pnex0pYXFdx9r6ML-759qRKAV4xd4L7b"
+  },
+  {
+   "name": "dev-thai-ben2-ck-layer-linear-sand-2e34f06a.tar.xz.part32",
+   "bytes": 6500000,
+   "sha256": "10e1eb6d4e411e181367136836c0d9d0c33ccedd87f6e35971324451f4cc6d3a",
+   "drive_id": "1x1bpihzKWaCMUaBe0W3z5QCP-n1Hd4vl"
+  },
+  {
+   "name": "dev-thai-ben2-ck-layer-linear-sand-2e34f06a.tar.xz.part33",
+   "bytes": 3831988,
+   "sha256": "272e2c353bd2941313ee06143c30d29f2efb3fc5b48e589e90aef481f59ea097",
+   "drive_id": "1j7qCE7ns06luDwC08PFXlK70lqmtCfGs"
+  }
+ ],
+ "reassemble": "cat dev-thai-ben2-ck-layer-linear-sand-2e34f06a.tar.xz.part?? > dev-thai-ben2-ck-layer-linear-sand-2e34f06a.tar.xz && sha256sum dev-thai-ben2-ck-layer-linear-sand-2e34f06a.tar.xz && tar -xJf dev-thai-ben2-ck-layer-linear-sand-2e34f06a.tar.xz",
+ "verified": {
+  "date": "2026-12-16",
+  "how": "every part downloaded back from Drive and its SHA-256 compared; the downloaded parts concatenated to the archive's SHA-256; the archive extracted and all 757 files compared with capsule-sha256.json: all equal"
+ }
+}

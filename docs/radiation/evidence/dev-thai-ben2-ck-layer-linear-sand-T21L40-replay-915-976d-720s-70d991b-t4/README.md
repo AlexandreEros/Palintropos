@@ -6,11 +6,13 @@ This is a continuation of run C, the 976-day run of #134 (`dev-thai-ben2-ck-laye
 
 ## Invocation
 
-Run on 16 Dec 2026 at commit `70d991b` (#136) on a Colab Tesla T4, through the public CLI. The VM ran `python -m tropoi.cli.main` with the arguments in [`argv.json`](argv.json), followed by `--out /content/out-replay30`. In short:
+### As executed
+
+Run on 16 Dec 2026 at commit `70d991b` (#136) on a Colab Tesla T4, through the public CLI. The VM ran `python -m tropoi.cli.main` with the arguments in [`invocation/argv-executed.json`](invocation/argv-executed.json), followed by `--out /content/out-replay30`. That file is the executed invocation, kept unchanged; the run's own record of it is [`capsule/invocations.jsonl`](capsule/invocations.jsonl). In short:
 
 ```bash
 tropoi run dev-thai-ben2-ck-layer-linear-sand \
-  --set ...                                   # run C's fully expanded settings (argv.json)
+  --set ...                                   # run C's fully expanded settings (invocation/argv-executed.json)
   --set output.state_interval_steps=30 \       # the only change: 122 -> 30
   --continue-from /content/parent/dev-thai-ben2-ck-layer-linear-sand-9899fb49/checkpoints/checkpoint-s000109800.npz \
   --out /content/out-replay30
@@ -25,6 +27,16 @@ These run-produced inputs are permitted under REPRODUCIBILITY.md §4 (owner ruli
 
 - **Run directory:** `dev-thai-ben2-ck-layer-linear-sand-2e34f06a`.
 - **`config_sha256`:** `f6993bf3f30d12b91669f19030b56bdb2e02a1e695cc45e401b9543c58ba590c`.
+
+### An explicit equivalent, without the named definition
+
+The executed invocation names the definition `dev-thai-ben2-ck-layer-linear-sand`, which REPRODUCIBILITY.md §3 does not allow in a canonical invocation. An equivalent invocation without it can be built, with one limitation.
+
+- **What the definition contributes.** With all 70 overrides of the executed invocation applied, the definition's chain (`dev-thai-ben2` → `-ck` → `-layer-linear` → `-sand`) contributes only its `description` and `model = "radiative"`. Every other value of the merged document comes from an override.
+- **The remaining preset.** One override, `atmosphere.composition="thai_ben2"` with `atmosphere.cp_temperature_k=250.0`, names a gas mixture (pure CO₂ in `tropoi/physics/data/mixtures.toml`) from which the gas constant and c_p are derived. The explicit invocation states the values it resolves to instead: `atmosphere.gas_constant_j_kg_k=188.926415463956` and `atmosphere.cp_j_kg_k=791.4851590100508`.
+- **The limitation.** `tropoi run` always needs a document: a definition name or a document path, which must name the model. There is no other way to select the model on the command line. The explicit invocation therefore uses [`invocation/radiative.toml`](invocation/radiative.toml), two lines holding only the schema and `model = "radiative"`, with no scientific or numerical value. Whether that is acceptable under §3, or the CLI should select the model without a document, is open (follow-up 7).
+- **The command.** [`invocation/command-explicit.txt`](invocation/command-explicit.txt) gives it in full: `tropoi run radiative.toml` followed by the 70 overrides of [`invocation/sets-explicit.json`](invocation/sets-explicit.json). Add `--continue-from <run C's day-915 checkpoint>` to repeat this continuation, or nothing to repeat run C from day 0.
+- **The check.** [`invocation/check.py`](invocation/check.py), CPU only, resolves both invocations. The resolved configuration, the `config_sha256` (`f6993bf3…`) and the execution fingerprint are identical, so the explicit one also names the run directory `…-2e34f06a`. Running it through the real command-line parser with `--show-config` gives the same `config_sha256`. The explicit command was not itself executed: it resolves to the same configuration, and no new integration was wanted.
 
 ## Verified replay
 
@@ -58,7 +70,7 @@ Means over days 916–976, from `series.json`, which is identical to run C's:
 | Bond albedo | 0.191 | 0.18–0.22 |
 | TOA net downward (W m⁻²) | +0.10 | |
 
-The albedo is 1 − absorbed / 225 W m⁻², i.e. the global-mean incident flux for S = 900 W m⁻².
+The albedo is 1 − absorbed / 225 W m⁻², i.e. against the nominal global-mean incident flux S/4 for S = 900 W m⁻². The model's own incident flux, its Gauss quadrature of the configured illumination on this grid, averages 224.82 W m⁻²; against that the albedo is 0.190.
 
 Time-mean fields over the 244 snapshots ([`thai-metrics-915-976.json`](thai-metrics-915-976.json)), set beside the THAI archive's time means (`runs/ben2-976/gcm-metrics.json`):
 
@@ -89,9 +101,14 @@ All three compare time means over the 244 snapshots with the four THAI GCMs' tim
 - **Reproduction:** the scripts and their inputs are in [`analysis/`](analysis/):
   - `fields.py` turns each snapshot into grid fields (CuPy);
   - `analyze.py` computes the window means and the metrics, using `gcm.py`;
-  - `thai_figs.py` draws the figures;
-  - `window-replay30-915-976.npz` holds the window means the figures were drawn from;
-  - `gcm-metrics.json` holds the GCM metrics.
+  - `thai_figs.py` draws the three figures above;
+  - `radflux.py` recomputes the fluxes (CuPy, with the k-tables on `TROPOI_OPACITY_PATH`);
+  - `thai_flux_figs.py` draws the flux, provenance and variability figures, and writes `flux-variability-summary.json`;
+  - `window-replay30-915-976.npz` holds the window means;
+  - `gcm-metrics.json` holds the GCM metrics;
+  - `fluxes-replay30-summary.npz` holds the per-snapshot global means, the time-mean and standard-deviation maps, and the complete held and reconstructed checkpoint fields.
+
+  `radflux.py`'s full output (all 244 maps, 31 MB, SHA-256 `49357965ac68e36853e3752034e773d7e82aebb7e6bc11ac21da3becc00d232a`) is not committed; it is regenerated from the capsule.
 
   The scripts expect the layout of `runs/ben2-976/`, with the THAI time-mean files under `thai/`. Those files are public (CC-BY) at `https://ckan-files.emac.gsfc.nasa.gov/thai/Ben2_time_mean_{LMDG,ExoCAM,UM,ROCKE3D}.nc` and are identified by SHA-256 in `analysis/thai-time-mean-SHA256SUMS`. `gcm.load` also opens the 760-day archive under `runs/diagnostics/`; the figures do not use it.
 
@@ -107,17 +124,83 @@ These are descriptions, not judgements:
 
   This is the region of run C's sponge, whose angular-momentum behaviour is an open item of #134.
 
-## Not produced, not evaluated, and open
+## Top-of-atmosphere fluxes: recomputed, and what the integration used
 
-- **Radiative flux maps** (OLR, absorbed stellar) were not produced. The snapshots hold the state, skin and sand, so the fluxes can be recomputed from them; this run did not do it.
-- **Temporal standard deviations** over the window were not computed.
-- **Open items from #134** are unchanged by this replay, because the trajectory is run C's:
-  - the sponge's angular-momentum behaviour;
-  - the energy residuals.
-- **The canonical invocation** still starts from the named definition `dev-thai-ben2-ck-layer-linear-sand`. REPRODUCIBILITY.md §3 forbids that, and it is an open gap for every run of this experiment, not for this replay alone.
+The snapshots hold the state, skin and sand but no fluxes. Three flux records exist, and they are kept apart:
+
+| Record | What it is | Where |
+|---|---|---|
+| **Used by the integration** | Radiation is refreshed every 5 steps from the RAW-filtered previous time level and held in between. Its daily global means are in `series.json`; its full fields only in the 14 checkpoints (`radiation_*` arrays), as held at each. | `capsule/` (series), the checkpoints in the capsule archive |
+| **Recomputed from each snapshot** | The same code path (`ColumnPhysics.compute` with run C's configuration and k-tables, their content hashes checked on load) applied after the fact to each snapshot: state X^S, skin T_s^S, model time S Δt. The integration never evaluated radiation on exactly these inputs. | `analysis/radflux.py` |
+| **Reconstructed next refresh** | The same code applied to each checkpoint's continuation inputs (filtered X^(S−1), skin T_s^S, time (S−1) Δt). These are exactly the inputs of the integration's next refresh, so this reconstructs the flux it used for steps S+1 to S+5. It was computed again on another GPU (the owner's MX110), so it is not guaranteed bitwise equal to the integration's. | `analysis/radflux.py` |
+
+The flux held at checkpoint S was computed at call S−5, from filtered X^(S−6), the skin after step S−5, and time (S−6) Δt.
+
+How far apart the records are:
+- **Global means.** Over the window, recomputed and used agree: OLR 182.021 W m⁻² both, absorbed stellar 182.123 W m⁻² both. Daily means of the recomputed snapshots differ from the integration's daily means by at most 0.022 W m⁻² (OLR) and 0.0006 W m⁻² (absorbed stellar).
+- **Maps, at the 13 checkpoints that coincide with a snapshot.**
+
+  | Field (W m⁻²) | Held − recomputed | Reconstructed next − recomputed |
+  |---|---|---|
+  | OLR | RMS 0.07, max 1.0 | RMS 0.004, max 0.03 |
+  | Absorbed stellar | max 0.02 | max below 0.005 |
+  | Net flux into the surface | RMS 0.12, max 3.4 | RMS 0.03, max 0.26 |
+
+  The held fields are six steps (72 min) older than the snapshot, which accounts for most of the difference. The reconstructed next refresh differs from the snapshot only by the RAW filter and one step.
+
+![provenance](figures/ben2-flux-provenance.png)
+
+![outgoing longwave](figures/ben2-olr.png)
+
+![absorbed stellar](figures/ben2-absorbed-stellar.png)
+
+The maps are time means over the 244 snapshots, Palintropos recomputed. The GCM fields come from the THAI time-mean files:
+- **LMD-G:** `OLR` and `ASR`.
+- **ExoCAM:** `FLNT` and `FSNT`.
+- **UM:** `02i205`, and `01i207` − `01i205`.
+- **ROCKE-3D:** `olrcs` + `lwcrf_toa`, and `incsw_toa` − `swup_toa_clrsky`. Its `srnf_toa` (net solar at the top) averages 288 W m⁻², more than its incident 225 W m⁻², so it is not used; incident minus upward gives 183.6 W m⁻², which balances its OLR of 183.7 W m⁻².
+
+The panel means are cos-latitude-weighted means on each model's grid. On this measure, OLR is 182.0 (Palintropos), 174.6 (LMD-G), 179.8 (ExoCAM), 183.7 (ROCKE-3D) and 182.2 (UM) W m⁻².
+
+## Temporal variability
+
+These are sample standard deviations over the 244 snapshots, for Palintropos only: the THAI files hold time means. Successive snapshots are correlated, so these describe variability, not uncertainty. Winds and temperatures come from `fields.py`'s float32 grid fields; the skin is the saved float64 field.
+
+![variability](figures/ben2-variability.png)
+
+From [`flux-variability-summary.json`](flux-variability-summary.json):
+
+| Quantity | Area mean | Maximum |
+|---|---:|---:|
+| Skin temperature (K) | 1.31 (dayside 1.51, nightside 1.24) | 5.7 |
+| OLR, recomputed (W m⁻²) | 1.86 | 7.3 |
+
+- **Global-mean series:** OLR varies by 0.11 W m⁻², absorbed stellar by 0.005 W m⁻², and skin temperature by 0.08 K.
+- **Zonal-mean zonal wind:** at most 5.0 m s⁻¹, near 640 hPa and 75° S.
+- **Temperature:** the zonal mean of the local standard deviation is at most 5.0 K, near the surface at high latitudes.
+
+## Follow-up investigations
+
+None of these is a prerequisite for completing this experiment. They are questions it leaves, recorded so they can be taken up separately:
+
+1. **The sponge and angular momentum (#134).** The trajectory is run C's, so the sponge's angular-momentum behaviour is unchanged. Above about 1 hPa Palintropos's winds are weak, where LMD-G and ExoCAM superrotate at more than 100 m s⁻¹.
+2. **The atmospheric energy residual.** Over days 916–976 the daily residual, d(total energy)/dt minus the flux-implied tendency, averages −0.080 W m⁻², with daily values between −0.065 and −0.104 W m⁻². The substrate's residual is zero to the printed precision. The residual has not been attributed among hyperdiffusion, drag, the time filter and the truncation of the heating.
+3. **The cold nightside.** The nightside mean, 201.5 K, is the lowest of the five models (205.6–216.5 K), and the gyre minimum, 185.5 K, is the second lowest.
+4. **Structure at the eastern terminator.** Near longitude +90° there is grid-scale structure in the time-mean skin temperature, and a narrow meridional line in the standard deviations of skin temperature and OLR. Not investigated.
+5. **The radiation interval.** Fluxes held for 5 steps differ locally from instantaneous ones by up to 1 W m⁻² (OLR) and 3.4 W m⁻² (net surface flux). How the climate responds to `radiation_interval` has not been evaluated.
+6. **The ROCKE-3D archive.** Its `srnf_toa` exceeds its incident flux. To be raised with the THAI data or checked against the paper before it is used.
+7. **A canonical invocation.** The explicit invocation still needs the two-line model document. Open: whether the CLI should select the model without a document, and whether named compositions should be expanded to R and c_p in recorded invocations.
 
 ## The full capsule
 
-The full run directory is 416 MB: 244 snapshot triples, 14 checkpoints and the run records. It is too large for Git. It is kept outside the repository, at `runs/ben2-976/mirror/out-replay30/dev-thai-ben2-ck-layer-linear-sand-2e34f06a/` in the owner's working tree.
+The full run directory is 416 MB: 244 snapshot triples, 14 checkpoints and the run records. It is too large for Git.
+
+- **Archive on Google Drive.** A lossless `tar.xz` of the whole directory is in the owner's Drive at `Ben 2/ben2-976/mirror/out-replay30/`, beside run C's `out-spongeC/`.
+  - Folder: https://drive.google.com/drive/folders/1SD5o699hw-qcgFzMCzJ4kN0EtuB2kyre
+  - Archive: `dev-thai-ben2-ck-layer-linear-sand-2e34f06a.tar.xz`, 218,331,988 bytes, SHA-256 `c88cfe8c64f01531a80b531af9df8331ade8143d21784505d9f58e3eb6e06ce6`.
+  - It is stored as 34 parts of 6.5 MB, because the upload route accepts about 7 MB per file, with a `README.txt` that says how to reassemble them.
+  - [`drive-archive.json`](drive-archive.json) records each part's SHA-256 and Drive ID, and how the archive was made.
+- **Verified after upload (16 Dec 2026).** Every part was downloaded back from Drive and matched its SHA-256. The downloaded parts concatenate to the archive's SHA-256. Extracted, all 757 files match [`capsule-sha256.json`](capsule-sha256.json).
+- **Local copies, kept.** The run directory at `runs/ben2-976/mirror/out-replay30/dev-thai-ben2-ck-layer-linear-sand-2e34f06a/`, and the archive at `runs/ben2-976/archives/`, in the owner's working tree.
 
 Each of its 757 files is identified by SHA-256 in [`capsule-sha256.json`](capsule-sha256.json). Its small records are copied in [`capsule/`](capsule/): the configuration, the experiment record, the invocation, events, the parent record and the verification record.
