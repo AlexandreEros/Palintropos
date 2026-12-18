@@ -1,0 +1,43 @@
+{
+ "basis": "verified-replay",
+ "checkpoints": [
+  109800,
+  110400,
+  111000,
+  111600,
+  112200,
+  112800,
+  113400,
+  114000,
+  114600,
+  115200,
+  115800,
+  116400,
+  117000,
+  117120
+ ],
+ "files": [
+  "states/state-s0111630.npy",
+  "states/surface-s0111630.npy",
+  "states/substrate-s0111630.npy",
+  "states/state-s0113460.npy",
+  "states/surface-s0113460.npy",
+  "states/substrate-s0113460.npy",
+  "states/state-s0115290.npy",
+  "states/surface-s0115290.npy",
+  "states/substrate-s0115290.npy",
+  "states/state-s0117120.npy",
+  "states/surface-s0117120.npy",
+  "states/substrate-s0117120.npy",
+  "states/state-d00976.npy",
+  "states/surface-d00976.npy",
+  "states/substrate-d00976.npy"
+ ],
+ "finals": [
+  "series.json",
+  "means.npz"
+ ],
+ "parent_checkpoint": "/content/parent/dev-thai-ben2-ck-layer-linear-sand-9899fb49/checkpoints/checkpoint-s000109800.npz",
+ "start_step": 109800,
+ "status": "ok"
+}

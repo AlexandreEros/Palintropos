@@ -4496,6 +4496,98 @@
       "qualname": "OverwriteCleanupError"
     },
     {
+      "decorators": [],
+      "external_bases": [
+        "RuntimeError"
+      ],
+      "id": "tropoi.run.continuation.ContinuationError",
+      "members": [],
+      "module": "tropoi.run.continuation",
+      "qualname": "ContinuationError"
+    },
+    {
+      "decorators": [],
+      "external_bases": [],
+      "id": "tropoi.run.continuation.ParentCheckpoint",
+      "members": [
+        {
+          "kind": "method",
+          "name": "__init__"
+        },
+        {
+          "kind": "method",
+          "name": "_listing"
+        },
+        {
+          "kind": "method",
+          "name": "inventory"
+        },
+        {
+          "kind": "method",
+          "name": "record"
+        }
+      ],
+      "module": "tropoi.run.continuation",
+      "qualname": "ParentCheckpoint"
+    },
+    {
+      "decorators": [],
+      "external_bases": [],
+      "id": "tropoi.run.continuation.ReferenceComparison",
+      "members": [
+        {
+          "kind": "method",
+          "name": "__init__"
+        },
+        {
+          "kind": "method",
+          "name": "_fail"
+        },
+        {
+          "kind": "method",
+          "name": "_missing"
+        },
+        {
+          "kind": "method",
+          "name": "_save"
+        },
+        {
+          "kind": "method",
+          "name": "check_code"
+        },
+        {
+          "kind": "method",
+          "name": "check_end"
+        },
+        {
+          "kind": "method",
+          "name": "check_environment"
+        },
+        {
+          "kind": "method",
+          "name": "checkpoint"
+        },
+        {
+          "kind": "method",
+          "name": "file"
+        },
+        {
+          "kind": "method",
+          "name": "final"
+        },
+        {
+          "kind": "classmethod",
+          "name": "load"
+        },
+        {
+          "kind": "method",
+          "name": "requires_checkpoint"
+        }
+      ],
+      "module": "tropoi.run.continuation",
+      "qualname": "ReferenceComparison"
+    },
+    {
       "decorators": [
         "dataclass(frozen=True, eq=False)"
       ],
@@ -5251,7 +5343,15 @@
         },
         {
           "kind": "method",
+          "name": "_write_config"
+        },
+        {
+          "kind": "method",
           "name": "_write_means"
+        },
+        {
+          "kind": "method",
+          "name": "_write_states"
         },
         {
           "kind": "property",

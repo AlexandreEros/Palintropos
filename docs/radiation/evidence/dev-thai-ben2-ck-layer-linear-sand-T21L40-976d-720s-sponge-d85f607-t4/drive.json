@@ -1,0 +1,27 @@
+{
+ "schema": "palintropos.drive-location/1",
+ "path": "Ben 2/ben2-976/mirror/out-spongeC/dev-thai-ben2-ck-layer-linear-sand-9899fb49/",
+ "folders": {
+  "Ben 2": "14LuHcprret9nKQd65bsKDOjR837p6gEk",
+  "ben2-976": "1Hd1ENQ9fEvG6adUP0sURAYWjhm-U-qYr",
+  "mirror": "1cx2E_XkQdr0vEwALdDrDldqM0aIC5lq4",
+  "out-spongeC": "1r9y3bCBSvx7o6dnloCku_RvNczxVKj1i",
+  "dev-thai-ben2-ck-layer-linear-sand-9899fb49": "1uAQ30WhzkIc__q2XkAWyPZ-jyWmxq6PH",
+  "states": "1GJ8rEpGb_h7SKnOHNkeEvacrwklnl081",
+  "checkpoints": "1OfCodoV0oUMWF63dlMepazH4eqT7aMLC"
+ },
+ "form": "the raw run directory (no archive)",
+ "verified_2026_12_18": {
+  "method": "downloaded through the Drive connector, SHA-256 compared with capsule-sha256.json",
+  "files": {
+   "config.json": "1kGAcDwYZTSYHWYd8zBSHADPJIJrdhfpj",
+   "experiment.json": "1U1xpxilOxJCIHbPu_YFEph6H2qIwi0vw",
+   "invocations.jsonl": "1fL6q7o5GTi-wCOTr6X304OzqxJGDK1hV",
+   "events.jsonl": "1QYLspZPAYL14rl4P596gAYLGvWF3jiiu",
+   "series.json": "1u06-GqjRyCneQuRdaJmvltnLFmK5tNui",
+   "means.npz": "1xugQHq2hQRAxlc-rDKIpMiq8RpywSg3W"
+  },
+  "result": "all six match"
+ },
+ "not_verified": "the files under states/ and checkpoints/ on Drive; their verified copy is the owner's local mirror (runs/ben2-976/mirror/out-spongeC/), which matches every checksum"
+}

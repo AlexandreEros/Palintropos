@@ -1,0 +1,104 @@
+{
+ "created": 1797181714.1309092,
+ "fetched": [],
+ "jobs": {
+  "ben2-976d": {
+   "last_poll": {
+    "exit": null,
+    "status": {
+     "stage": "run",
+     "stages": [
+      {
+       "stage": "checkout",
+       "t": 1797181725.8049614
+      },
+      {
+       "cuda_runtime": 13000,
+       "cupy": "14.0.1",
+       "gpu": "Tesla T4, 580.82.07, 15360 MiB",
+       "numpy": "2.4.6",
+       "python": "3.13.18",
+       "scipy": "1.16.3",
+       "stage": "versions",
+       "t": 1797181740.0893643
+      },
+      {
+       "stage": "build_native",
+       "t": 1797181740.0896726
+      },
+      {
+       "stage": "opacity:thai_ben2",
+       "t": 1797181744.9857829
+      },
+      {
+       "argv": [
+        "run",
+        "dev-thai-ben2-ck-layer-linear-sand",
+        "--set",
+        "integration.step=\"720 s\"",
+        "--set",
+        "physics.radiation_interval_steps=5",
+        "--set",
+        "time.duration=\"976 d\"",
+        "--set",
+        "output.state_interval_steps=122",
+        "--set",
+        "output.state_interval=\"976 d\"",
+        "--out",
+        "/content/runs976"
+       ],
+       "stage": "run",
+       "t": 1797181770.6814325
+      }
+     ],
+     "started": 1797181725.8049595
+    },
+    "t": 1797181777.2757196,
+    "verdict": "running"
+   },
+   "launched": 1797181725.785665,
+   "spec": {
+    "argv": [
+     "run",
+     "dev-thai-ben2-ck-layer-linear-sand",
+     "--set",
+     "integration.step=\"720 s\"",
+     "--set",
+     "physics.radiation_interval_steps=5",
+     "--set",
+     "time.duration=\"976 d\"",
+     "--set",
+     "output.state_interval_steps=122",
+     "--set",
+     "output.state_interval=\"976 d\"",
+     "--out",
+     "/content/runs976"
+    ],
+    "build_native": true,
+    "checkout": "/content/Palintropos",
+    "commit": "d85f607f9c3f9e929f31313a0a3351d1e4b49f7c",
+    "module": "tropoi.cli.main",
+    "opacity": [
+     [
+      "core",
+      "thai_ben2"
+     ]
+    ],
+    "repository": "https://github.com/AlexandreEros/Palintropos.git"
+   }
+  },
+  "reduce-976d": {
+   "args": [
+    "{\"repo\": \"/content/Palintropos\", \"run_job_dir\": \"/content/jobs/ben2-976d\", \"run_out\": \"/content/runs976\", \"reduce_py\": \"/content/tools976/reduce.py\", \"out\": \"/content/reduce976\"}"
+   ],
+   "custom_job": "reduce_job.py"
+  }
+ },
+ "released": null,
+ "runtime": "runtimes/r-1ae42c17-7a62-4f00-802a-0584635a2fc7",
+ "spec": {
+  "accelerator": "T4",
+  "shape": "SHAPE_STANDARD",
+  "variant": "VARIANT_GPU"
+ }
+}

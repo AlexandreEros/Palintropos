@@ -1,0 +1,57 @@
+{
+ "window": "days 915.25-976.00, 244 snapshots",
+ "global_mean": {
+  "Palintropos": {
+   "olr": 182.01,
+   "absorbed-stellar": 182.08
+  },
+  "LMD-G": {
+   "olr": 174.64,
+   "absorbed-stellar": 176.97
+  },
+  "ExoCAM": {
+   "olr": 179.76,
+   "absorbed-stellar": 180.11
+  },
+  "ROCKE-3D": {
+   "olr": 183.67,
+   "absorbed-stellar": 183.61
+  },
+  "UM": {
+   "olr": 182.21,
+   "absorbed-stellar": 182.14
+  }
+ },
+ "derived_gcm_fields": {
+  "ROCKE-3D": {
+   "olr": "derived: olrcs - lwcrf_toa (clear-sky OLR minus LW cloud forcing; lwcrf_toa is 0 everywhere in the file, so this equals olrcs)",
+   "absorbed-stellar": "derived: incsw_toa - swup_toa_clrsky (incident minus CLEAR-SKY outgoing shortwave; the file has no all-sky outgoing shortwave). Not the supplied srnf_toa ('NET SOLAR RADIATION, TOA'), whose cos-latitude mean is 288 W m-2, above the incident 225 W m-2; the two are not equivalent and srnf_toa is not used"
+  }
+ },
+ "variability": {
+  "estimator": "sample standard deviation (ddof=1) over the 244 six-hourly snapshots; successive snapshots are correlated, so this describes variability, not an uncertainty",
+  "skin_temperature_K": {
+   "area_mean": 1.312,
+   "max": 5.7,
+   "dayside_area_mean": 1.508,
+   "nightside_area_mean": 1.241
+  },
+  "olr_recomputed_W_m2": {
+   "area_mean": 1.861,
+   "max": 7.26
+  },
+  "global_mean_series_std": {
+   "olr_recomputed_W_m2": 0.106,
+   "absorbed_stellar_recomputed_W_m2": 0.0046,
+   "skin_temperature_K": 0.0836
+  },
+  "zonal_mean_u_m_s": {
+   "max": 5.02,
+   "at_hPa": 640.15,
+   "at_lat": -74.7
+  },
+  "temperature_K": {
+   "max_zonal_mean_of_local_std": 5.0
+  }
+ }
+}

@@ -5,7 +5,8 @@ Run directory layout::
 
     config.json        frozen configuration (+ config_sha256), code identity,
                        the initial-state record
-    events.jsonl       created / resumed / checkpoint / completed / aborted
+    events.jsonl       created / resumed / continued / checkpoint / completed /
+                       aborted / diverged
     checkpoints/       stepper levels + surface temperature + held radiative
                        fluxes and their schedule + accumulators
     states/            state-d<day>.npy (and surface-d<day>.npy; with a
@@ -13,6 +14,10 @@ Run directory layout::
                        (L, npts) cell temperatures in K)
     series.json        daily scalars: energy, budget, fluxes, extrema
     means.npz          time-mean zonal means over the averaging window
+    parent.json        a continuation only: the parent checkpoint and the
+                       basis on which it was admitted (tropoi.run.continuation)
+    verification.json  a continuation only: which of the parent's outputs
+                       were reproduced bit for bit, or the first difference
 
 Day d's records belong to step ``cfg.step_at(d * 86400 s)``, the first step
 that reaches the end of the day, at model time ``step_at(d * 86400 s) * dt``
@@ -61,6 +66,8 @@ from tropoi.run.held_suarez.experiment import (RunError, _now, code_identity,
                                                stored_transform_identity,
                                                daily_sample, environment_identity)
 from tropoi.run.radiative.config import DAY_SECONDS, RadiativeConfig
+from tropoi.run.continuation import (PARENT_RECORD, ContinuationError, ParentCheckpoint,
+                                     ReferenceComparison)
 
 __all__ = ["RadiativeRun", "RunError", "CheckpointError", "coupling_state",
            "ground_energy_residuals"]
@@ -112,7 +119,8 @@ class RadiativeRun:
     control that measures the dynamical core's own energy error)."""
 
     def __init__(self, cfg: RadiativeConfig, run_dir, *, physics: bool = True,
-                 allow_dirty: bool = False, log: Callable[[str], None] = print):
+                 allow_dirty: bool = False, log: Callable[[str], None] = print,
+                 continue_from=None):
         import cupy as cp
         from tropoi.run.radiative.model import (build_boundary_layer, build_model,
                                                 build_physics, build_stepper, initial_state)
@@ -145,8 +153,38 @@ class RadiativeRun:
             model.validate_state(PrimitiveEquationsState(y), context="(RK4 startup stage)")
 
         found = list_checkpoints(rd / "checkpoints")
+        # A continuation (tropoi.run.continuation): a new directory that
+        # starts from another run's checkpoint and compares what it writes
+        # with that run's outputs.
+        self.parent: Optional[ParentCheckpoint] = None
+        try:
+            self.reference = ReferenceComparison.load(rd)
+            if self.reference is not None and cfg_file.exists() and found:
+                # resuming a continuation: a verified replay is held to its
+                # parent's environment again, not only when it was admitted,
+                # and a same-commit one to that commit and a clean tree
+                self.reference.check_environment(environment_identity())
+                self.reference.check_code(self.code)
+            if continue_from is not None:
+                given = pathlib.Path(continue_from).resolve()
+                if cfg_file.exists() and found:
+                    if self.reference is None or \
+                            pathlib.Path(self.reference.parent["checkpoint"]) != given:
+                        raise RunError(f"{rd} already holds a run that was not continued "
+                                       f"from {continue_from}; choose another --out")
+                else:
+                    self.parent = ParentCheckpoint(given, cfg.to_dict(),
+                                                   physics=self.with_physics, code=self.code,
+                                                   environment=environment_identity(),
+                                                   allow_dirty=allow_dirty)
+                    if self.parent.run_dir == rd.resolve():
+                        raise RunError("a run cannot continue from its own checkpoint into "
+                                       "its own directory; rerun without --continue-from "
+                                       "to resume it, or choose another --out")
+        except ContinuationError as exc:
+            raise RunError(str(exc)) from None
         x0, surface_t, info = (None, None, None)
-        if not (cfg_file.exists() and found):
+        if not (cfg_file.exists() and found) and self.parent is None:
             x0, surface_t, info = initial_state(cfg)
         self.coupling = None
         if self.with_physics:
@@ -171,24 +209,38 @@ class RadiativeRun:
         self._sample_step = 0                   # step of the previous sample
         if cfg_file.exists() and found:
             self._resume(found[-1][1])
+        elif self.parent is not None:
+            record = self.parent.record()
+            atomic_write_bytes(rd / PARENT_RECORD,
+                               json.dumps(record, indent=1, sort_keys=True).encode())
+            self._write_config(cfg_file, {"kind": "continued", "parent": record})
+            self.reference = ReferenceComparison(
+                rd, record, required=self.parent.basis == "verified-replay")
+            self._resume(self.parent.path, parent=self.parent)
+            # the run's own first checkpoint: the parent's, rewritten under
+            # this configuration and code, and compared with it
+            self._write_checkpoint()
         else:
             self.stepper.initialize(x0, 0.0)
-            from tropoi.physics.species import dataset_identities
-            doc = {"config": cfg.to_dict(), "config_sha256": self.config_sha256,
-                   "physics": self.with_physics, "code": self.code, "created": _now(),
-                   "initial_state": info,
-                   # Which packaged physics datasets produced this run
-                   # (descriptive provenance; never part of config_sha256).
-                   "physics_datasets": dataset_identities()}
-            radiation = getattr(getattr(self.coupling, "physics", None), "radiation", None)
-            if radiation is not None:
-                # which implementation and build solves the radiative transfer
-                # (descriptive provenance; never part of config_sha256)
-                doc["radiation_implementation"] = radiation.describe("cupy")
-            atomic_write_bytes(cfg_file, json.dumps(doc, indent=2, sort_keys=True).encode())
+            self._write_config(cfg_file, info)
             self._event("created", day=0, step=0, environment=environment_identity())
             self._sample(0)
             self._write_checkpoint()
+
+    def _write_config(self, cfg_file: pathlib.Path, initial: Any) -> None:
+        from tropoi.physics.species import dataset_identities
+        doc = {"config": self.cfg.to_dict(), "config_sha256": self.config_sha256,
+               "physics": self.with_physics, "code": self.code, "created": _now(),
+               "initial_state": initial,
+               # Which packaged physics datasets produced this run
+               # (descriptive provenance; never part of config_sha256).
+               "physics_datasets": dataset_identities()}
+        radiation = getattr(getattr(self.coupling, "physics", None), "radiation", None)
+        if radiation is not None:
+            # which implementation and build solves the radiative transfer
+            # (descriptive provenance; never part of config_sha256)
+            doc["radiation_implementation"] = radiation.describe("cupy")
+        atomic_write_bytes(cfg_file, json.dumps(doc, indent=2, sort_keys=True).encode())
 
     # -- bookkeeping ----------------------------------------------------
     def _event(self, event: str, **fields) -> None:
@@ -314,15 +366,21 @@ class RadiativeRun:
                 "config_sha256": self.config_sha256, "code": self.code,
                 "environment": environment_identity(),
                 "transform": transform_identity(self.model)}
-        path = write_checkpoint(self.run_dir / "checkpoints", self.step, self._arrays(c), meta)
+        arrays = self._arrays(c)
+        path = write_checkpoint(self.run_dir / "checkpoints", self.step, arrays, meta)
         prune_checkpoints(self.run_dir / "checkpoints", self.cfg.keep_checkpoints)
-        atomic_write_bytes(self.run_dir / "series.json",
-                           json.dumps(self.series, sort_keys=True).encode())
-        self._write_means()
+        series = json.dumps(self.series, sort_keys=True).encode()
+        atomic_write_bytes(self.run_dir / "series.json", series)
+        means = self._write_means()
         self._event("checkpoint", day=self.day, step=self.step, file=path.name)
+        if self.reference is not None:
+            self.reference.checkpoint(self.step, arrays, meta)
+            if self.step == self.reference.last:
+                self.reference.final("series.json", series)
+                self.reference.final("means.npz", means)
         return path
 
-    def _write_means(self) -> None:
+    def _write_means(self) -> bytes:
         grid, sigma = self.model.grid, self.model.sigma
         doc = {"lat": np.degrees(np.asarray(grid._latitudes_np)),
                "sigma": sigma.full_levels_array(), "sigma_interfaces": sigma.interfaces_array(),
@@ -333,15 +391,23 @@ class RadiativeRun:
         buf = io.BytesIO()
         np.savez(buf, **doc)
         atomic_write_bytes(self.run_dir / "means.npz", buf.getvalue())
+        return buf.getvalue()
 
-    def _resume(self, path: pathlib.Path) -> None:
+    def _resume(self, path: pathlib.Path, *, parent: Optional[ParentCheckpoint] = None) -> None:
+        """Load a checkpoint: this run's own, or with ``parent`` the verified
+        checkpoint of the run being continued (its configuration and code
+        were checked by :class:`ParentCheckpoint`)."""
         import cupy as cp
-        arrays, meta = read_checkpoint(path)
-        if meta.get("config_sha256") != self.config_sha256:
-            raise RunError(f"{path}: checkpoint belongs to another configuration")
-        if meta["code"].get("git_commit") != self.code.get("git_commit"):
-            raise RunError(f"{path}: written by commit {meta['code'].get('git_commit')}, this "
-                           f"code is {self.code.get('git_commit')}; start a new experiment")
+        if parent is not None:
+            arrays, meta = parent.arrays, parent.meta
+        else:
+            arrays, meta = read_checkpoint(path)
+            if meta.get("config_sha256") != self.config_sha256:
+                raise RunError(f"{path}: checkpoint belongs to another configuration")
+            if meta["code"].get("git_commit") != self.code.get("git_commit"):
+                raise RunError(f"{path}: written by commit {meta['code'].get('git_commit')}, "
+                               f"this code is {self.code.get('git_commit')}; start a new "
+                               "experiment")
         transform = transform_identity(self.model)
         stored_transform = stored_transform_identity(meta, transform)
         if stored_transform is not None and stored_transform != transform:
@@ -374,8 +440,36 @@ class RadiativeRun:
         self._sample_step = int(meta.get("sample_step", sd["step"]))
         sums = {k[4:]: v for k, v in arrays.items() if k.startswith("sum_")}
         self._sums = sums or None
-        self._event("resumed", day=meta["day"], step=sd["step"], checkpoint=path.name)
-        self.log(f"resumed {self.cfg.experiment_id} at day {meta['day']} from {path.name}")
+        if parent is not None:
+            self._event("continued", day=meta["day"], step=sd["step"], checkpoint=str(path),
+                        basis=parent.basis, environment=environment_identity())
+            self.log(f"continued {self.cfg.experiment_id} at day {meta['day']} from {path} "
+                     f"({parent.basis})")
+        else:
+            self._event("resumed", day=meta["day"], step=sd["step"], checkpoint=path.name)
+            self.log(f"resumed {self.cfg.experiment_id} at day {meta['day']} from {path.name}")
+
+    def _write_states(self, tag: str) -> None:
+        """The full state, the skin and the substrate as
+        states/<name>-<tag>.npy (tag d<day> or s<step>)."""
+        import cupy as cp
+        sdir = self.run_dir / "states"
+        sdir.mkdir(exist_ok=True)
+        substrate = None
+        if self.coupling is not None and self.coupling.substrate_state is not None:
+            substrate = self.coupling.physics.surface.substrate.temperature(
+                self.coupling.substrate_state)
+        for name, arr in (("state", self.stepper.state),
+                          ("surface", None if self.coupling is None
+                           else self.coupling.surface_temperature),
+                          ("substrate", substrate)):
+            if arr is not None:
+                host = cp.asnumpy(arr)
+                b = io.BytesIO()
+                np.save(b, host)
+                atomic_write_bytes(sdir / f"{name}-{tag}.npy", b.getvalue())
+                if self.reference is not None:
+                    self.reference.file(f"states/{name}-{tag}.npy", host)
 
     # -- the loop -------------------------------------------------------
     def run(self, until_day: Optional[int] = None, *,
@@ -386,6 +480,11 @@ class RadiativeRun:
         cfg = self.cfg
         target = cfg.days if until_day is None else min(int(until_day), cfg.days)
         end_step = cfg.step_at(target * DAY_SECONDS)
+        if self.reference is not None:
+            try:
+                self.reference.check_end(end_step)
+            except ContinuationError as exc:
+                raise RunError(str(exc)) from None
         t_start = time.perf_counter()
         first = last_ckpt = self.step
         reached = self._days_reached(self.step)
@@ -393,6 +492,8 @@ class RadiativeRun:
         try:
             while self.step < end_step:
                 self.stepper.step()
+                if cfg.state_every_steps and self.step % cfg.state_every_steps == 0:
+                    self._write_states(f"s{self.step:07d}")
                 day = self._days_reached(self.step, reached)
                 if day > reached:
                     # A step longer than a day can complete several days.
@@ -409,23 +510,13 @@ class RadiativeRun:
                     self._sample(day)
                     if any(d % cfg.state_every_days == 0 for d in passed) \
                             or self.step == cfg.total_steps:
-                        sdir = self.run_dir / "states"
-                        sdir.mkdir(exist_ok=True)
-                        substrate = None
-                        if self.coupling is not None and \
-                                self.coupling.substrate_state is not None:
-                            substrate = self.coupling.physics.surface.substrate.temperature(
-                                self.coupling.substrate_state)
-                        for name, arr in (("state", self.stepper.state),
-                                          ("surface", None if self.coupling is None
-                                           else self.coupling.surface_temperature),
-                                          ("substrate", substrate)):
-                            if arr is not None:
-                                b = io.BytesIO()
-                                np.save(b, cp.asnumpy(arr))
-                                atomic_write_bytes(sdir / f"{name}-d{day:05d}.npy", b.getvalue())
+                        self._write_states(f"d{day:05d}")
+                    # a verified replay also writes each checkpoint its
+                    # parent wrote, to compare it (tropoi.run.continuation)
                     if any(d % cfg.checkpoint_every_days == 0 for d in passed) \
-                            or self.step == end_step:
+                            or self.step == end_step \
+                            or (self.reference is not None
+                                and self.reference.requires_checkpoint(self.step)):
                         self._write_checkpoint()
                         last_ckpt = self.step
                         rate = (time.perf_counter() - t_start) / max(self.step - first, 1)
@@ -437,6 +528,9 @@ class RadiativeRun:
                         break
         except PrimitiveEquationsStateError as exc:
             self._event("aborted", day=self.day, step=self.step, error=repr(exc))
+            raise
+        except ContinuationError as exc:
+            self._event("diverged", day=self.day, step=self.step, error=str(exc))
             raise
         except ArithmeticError as exc:
             # the substrate's Newton solve did not converge

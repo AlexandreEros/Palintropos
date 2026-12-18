@@ -61,6 +61,7 @@ class RunControl:
     max_wall_hours: Optional[float] = None
     allow_dirty: bool = False
     workers: int = 1                    # airless: CPU worker processes
+    continue_from: Optional[str] = None  # radiative: a parent run's checkpoint to continue
 
 
 #: Configuration keys that name or place a run rather than state what it
@@ -664,6 +665,7 @@ def _radiative(document: Document, r: Reader) -> Resolved:
     r.put(kw, "output.checkpoint_interval", "checkpoint_every_days", _whole_days)
     r.put(kw, "output.state_interval", "state_every_days", _whole_days)
     r.put(kw, "output.statistics_window", "mean_last_days", _whole_days)
+    r.put(kw, "output.state_interval_steps", "state_every_steps", _count)
     r.put(kw, "output.keep_checkpoints", "keep_checkpoints", _count)
     out = _output_directory(r)
     r.finish()
@@ -678,13 +680,21 @@ def _radiative(document: Document, r: Reader) -> Resolved:
         from tropoi.run.radiative.experiment import CheckpointError, RadiativeRun, RunError
         from tropoi.spatial.states.primitive_equations import PrimitiveEquationsStateError
         try:
-            run = RadiativeRun(resolved.config, run_dir, allow_dirty=control.allow_dirty)
+            run = RadiativeRun(resolved.config, run_dir, allow_dirty=control.allow_dirty,
+                               continue_from=control.continue_from)
         except (RunError, CheckpointError, NativeLibraryUnavailable) as exc:
             print(f"REFUSED: {exc}")
             return 2
         _record(run_dir, resolved, control, run)
+        from tropoi.run.continuation import ContinuationError
         try:
             res = run.run(_until_day(control), max_wall_seconds=_wall(control))
+        except RunError as exc:
+            print(f"REFUSED: {exc}")
+            return 2
+        except ContinuationError as exc:
+            print(f"DIVERGED at day {run.day:.3f}: {exc}")
+            return 5
         except PrimitiveEquationsStateError as exc:
             print(f"ABORTED (validation) at day {run.day:.3f}: {exc!r}")
             return 4

@@ -80,6 +80,7 @@ The initially permitted categories are:
 - High-resolution terrain and geographic datasets.
 - Tabulated stellar spectra.
 - Correlated-k opacity coefficient tables.
+- Saved states and checkpoints written by Palintropos runs, and states derived from them through explicitly documented transformations (owner approval, 16 December 2026). Such a file may start a new experiment as its initial condition or, when it carries the continuation data, continue its parent run exactly. Bitwise agreement with the parent is a requirement of exact continuation only, never of using a state as an initial condition. The parent run and step, the file's SHA-256 and any transformation are recorded with the run that consumes it.
 
 Every such asset must be identified by an immutable content checksum, documented format and recoverable source. A filename or mutable URL alone is insufficient.
 
