@@ -35,6 +35,9 @@ software, never a planetary result:
   the THAI sand (C = 2e6 J m^-3 K^-1, I = 2000 SI, 3 m, insulating base).
   Five days on a T4 in
   `docs/radiation/evidence/dev-thai-ben2-ck-layer-linear-sand-T21L40-5d-3f37a2e-t4/`.
+  Known limitation: at its default 1200 s step it failed at day 6.81 in a
+  30-day study (issue #47, open). It is not shown to be suitable for longer
+  integrations at its defaults.
 - **Experiment documents and one catalogue behind `tropoi run`, `list` and
   `inspect`** (migration). An experiment is one TOML or JSON document in
   sections shared by every model (planet, orbit, star, atmosphere, surface,

@@ -27,7 +27,10 @@ minus what crossed the top), the Newton statistics and the ground's
 temperature extremes, and `states/substrate-d<day>.npy` holds its cell
 temperatures. `dev-thai-ben2-ck-layer-linear-sand` is THAI Ben 2 over the
 THAI sand (`tests/test_conductive_surface.py` checks it against the exact
-solution of the heat equation).
+solution of the heat equation). It is a five-day development experiment, not
+shown to be suitable for longer integrations at its defaults. In the 30-day
+step study its 1200 s step failed at day 6.81, with the issue-#47 signature,
+while 900 s and 600 s completed 30 days. #47 remains open.
 
 Both presets use gray radiation and state in their docstrings what is and is
 not matched to the paper they follow. Neither has been run to equilibrium;
