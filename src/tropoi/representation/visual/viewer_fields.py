@@ -133,7 +133,7 @@ class FrameProvider:
         name = spec["paths"][index] if "paths" in spec else spec["path"]
         data = np.load(resource(self.root, name), mmap_mode="r", allow_pickle=False)
         frame = data if "paths" in spec else data[index]
-        expected_kind = "f" if kind == "slab" else "c"
+        expected_kind = "f" if kind in ("slab", "ground") else "c"
         if tuple(spec["frame_shape"]) != frame.shape or frame.dtype.kind != expected_kind:
             raise ValueError(f"Invalid {kind} snapshot shape or dtype in {name}")
         return frame
@@ -187,7 +187,8 @@ class FrameProvider:
         return result
 
     def slice(self, time: int, field: str, coordinate: str = "native", value: float = 0):
-        times = self.manifest["time_axes"].get("snapshots", {}).get("values", [])
+        axis = "ground" if field == "ground_temperature" else "snapshots"
+        times = self.manifest["time_axes"].get(axis, {}).get("values", [])
         if isinstance(time, bool) or not isinstance(time, (int, np.integer)) or not 0 <= time < len(times):
             raise ValueError("Saved time index is out of range")
         if field not in self.manifest["fields"]:
@@ -196,6 +197,11 @@ class FrameProvider:
             raise ValueError("Coordinate value must be finite")
         if coordinate != "native" and field not in self.manifest["operations"].get(coordinate, []):
             raise ValueError(f"Unavailable coordinate {coordinate!r} for {field}")
+        if field == "ground_temperature":
+            from tropoi.representation.visual.viewer_atmosphere import ground_row
+            row = ground_row(self.manifest["axes"]["substrate"]["centres"], value)
+            values = self._read("ground", time)[row]
+            return self._result(_slab_map(values, self.geometry, self.lat, self.lon), self.terrain)
         if field == "surface_temperature":
             slab_times = self.manifest["time_axes"]["slab"]["values"]
             if times[time] not in slab_times:
@@ -317,7 +323,7 @@ class FrameProvider:
             value = float(_slab_map(values, self.geometry, np.array([lat]), np.array([lon]))[0, 0])
             sampling = "bilinear between native slab nodes (periodic in longitude)"
         return dict(value=value, units="K", sampling=sampling,
-                    definition="Slab surface temperature Tₛ, a stored grid-point prognostic")
+                    definition="Saved surface temperature Tₛ")
 
     def column(self, time, lat, lon, snap=True):
         """Native-level profile at one geographic point and saved time."""

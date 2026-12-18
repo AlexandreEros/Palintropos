@@ -33,7 +33,7 @@ Index: [all packages](../index.md) · parent [`tropoi.representation`](tropoi.re
 | `tropoi.representation.visual.swe` | code | – | `build_swe_snapshot_timeline`, `build_swe_snapshot_timelines`, `build_swe_snapshot_timelines_from_data`, `build_swe_summary_spec`, `render_swe_snapshots`, `render_swe_summary` |
 | `tropoi.representation.visual.terrain` | code | `TerrainPreview` | `build_terrain_preview`, `default_exaggeration`, `display_resolution_deg`, `globe_payload`, `plot_terrain`, `write_globe_html`, `write_globe_page` |
 | `tropoi.representation.visual.timeline` | code | `FigureFrame`, `FigureTimeline` | `build_timeline_overview`, `render_figure_timeline`, `render_snapshot_product`, `resolve_figure_normalizations`, `select_representative_frame_indices` |
-| `tropoi.representation.visual.viewer_atmosphere` | code | – | `density`, `describe`, `finish`, `helmholtz`, `plan`, `post`, `samples` |
+| `tropoi.representation.visual.viewer_atmosphere` | code | – | `density`, `describe`, `finish`, `ground_row`, `helmholtz`, `plan`, `post`, `samples` |
 | `tropoi.representation.visual.viewer_columns` | code | `ColumnArchiveProvider` | `describe` |
 | `tropoi.representation.visual.viewer_fields` | code | `FrameProvider` | – |
 | `tropoi.representation.visual.viewer_server` | code | `ViewerServer`, `ViewerSession`, `_Handler` | `encode_frame`, `provider_for`, `serve` |

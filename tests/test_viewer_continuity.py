@@ -186,3 +186,17 @@ def test_gravity_free_runs_keep_sigma_velocity_and_pressure_tendency(tmp_path):
     values, _ = reconstruct_continuity(frames[0], p._context, [40], [0], "sigma_dot")
     with_gravity, _ = reconstruct_continuity(frames[0], replace(p._context, gravity=9.81), [40], [0], "sigma_dot")
     np.testing.assert_array_equal(values, with_gravity)
+
+
+@pytest.mark.parametrize("field", ["sigma_dot", "cumulative_mass_flux_divergence"])
+def test_interface_map_uses_interface_geometry(capsule, field):
+    session = ViewerSession([capsule])
+    provider = provider_for(session.roots[0], session.manifests[0])
+    for level in (0, 1, len(SIGMA) - 1):
+        result = evaluate(session, quantity=field, longitude=axis("x"), latitude=axis("y"),
+                          vertical=dict(role="fixed", representation="native", value=level),
+                          time=dict(role="fixed", index=1))
+        globe = provider.slice(1, field, "native", level)
+        columns = np.searchsorted(provider.lon, np.asarray(result["x"]["values"]) % 360)
+        np.testing.assert_allclose(result["companions"]["interface_height"]["values"],
+                                   globe["height"][:, columns], atol=1e-8)

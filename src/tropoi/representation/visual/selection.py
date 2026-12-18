@@ -275,6 +275,15 @@ def parse_selection(manifest: dict, text: str) -> dict:
             entry["value"] = _number(part.get("value"), c.capitalize())
             if c == "latitude" and not -90 <= entry["value"] <= 90:
                 raise SelectionError("Latitude must lie in [-90, 90]")
+        if c == "longitude" and part.get("representation", "geocentric") != "geocentric":
+            if (part["representation"] != "solar" or not manifest.get("star")
+                    or manifest["source"].get("format") == "airless-columns"):
+                raise SelectionError("Local solar hour requires an archived illumination geometry")
+            if part["role"] == "fixed" and not 0 <= entry["value"] <= 24:
+                raise SelectionError("Local solar hour must be between 0 and 24")
+            entry["representation"] = "solar"
+            if out["options"]["wind"]:
+                raise SelectionError("Switch to geocentric longitude for the wind overlay")
         if part["role"] == "reduce":
             entry["op"] = _reduction(quantity, c, part)
         out[c] = entry
@@ -641,7 +650,7 @@ def latitude_axis(values, edges=None, label="Latitude"):
 
 def longitude_axis(values, edges=None, label="Longitude (east)"):
     return axis("longitude", "geocentric", label, "°E", values, edges=edges, ticks="longitude",
-                limits=[0, 360])
+                limits=[-180, 180] if min(values) < 0 else [0, 360])
 
 
 def time_axis(values, label="Saved time"):

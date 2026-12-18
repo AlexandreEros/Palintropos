@@ -48,7 +48,7 @@
     {
       "direction": "down",
       "kind": "imports",
-      "module_edges": 47,
+      "module_edges": 48,
       "package_edges": 10,
       "source": "representation",
       "target": "spatial",

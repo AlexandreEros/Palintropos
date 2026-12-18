@@ -2,6 +2,7 @@ import {Globe,homeCamera} from "./globe.js";
 import {DEG,clamp,fieldScale,interpolate,surfaceLayers,usable} from "./mesh.js";
 import {globeLines,streamlines} from "./overlays.js";
 import {numberText} from "./map.js";
+import {displayNumber} from "./presentation.js";
 
 function make(tag,className,text) {
   const element=document.createElement(tag);
@@ -28,10 +29,10 @@ function checkFrame(frame,options) {
   if (!(options.radius>0) || !Number.isFinite(options.radius)) throw new Error("Planet radius must be positive.");
 }
 
-/** The globe: one saved state on one surface. All lengths are in metres;
+/** A spherical field, either a saved frame or a projected analytical result. All lengths are in metres;
  * latitude and longitude are degrees. Mask zero denotes valid data. draw()
  * accepts options.range [min,max] for comparable panels. png() returns a Blob
- * of the globe as drawn, with its title, selection and colour scale, which is
+ * of the globe as drawn, with its title, selection and color scale, which is
  * also shown live beneath the globe (drawLegend). The flat
  * longitude × latitude projection is the Explorer's: there is no second map.
  */
@@ -50,7 +51,7 @@ export class SurfaceView {
     toolbar.append(reset,this.description);
     this.readout=make("div","surface-readout");
     this.readout.style.minHeight="1.5em";
-    // The live colour scale of the field as drawn: its quantity, units and numerical endpoints.
+    // The live color scale of the field as drawn: its quantity, units and numerical endpoints.
     this.legend=make("div","surface-legend");
     this.legend.style.cssText="display:grid;grid-template-columns:auto 1fr auto;gap:0.2em 0.5em;align-items:center;font-size:0.85em;margin:0.3em 0";
     this.legendLabel=make("span","surface-legend-label");
@@ -97,7 +98,7 @@ export class SurfaceView {
     this.globe.setScene(this.scene);
     this.root.dataset.backend=this.globe.backend;
     this.description.textContent=options.star ?
-      "Geometric day/night shading darkens the globe only; colours, map and readouts keep model values" :
+      "Geometric day/night shading darkens the globe only; colors, map and readouts keep model values" :
       "Neutral display lighting";
     this.readout.textContent="";
     this.drawLegend();
@@ -112,8 +113,8 @@ export class SurfaceView {
       const stops=Array.from({length:33},(_,i)=>{ const [r,g,b]=scale.lut[Math.round(255*i/32)];
         return "rgb("+r+","+g+","+b+") "+(100*i/32).toFixed(2)+"%"; });
       this.legendBar.style.background="linear-gradient(to right,"+stops.join(",")+")";
-      this.legendMin.textContent=numberText(scale.range[0]);
-      this.legendMax.textContent=numberText(scale.range[1]);
+      this.legendMin.textContent=displayNumber(scale.range[0],options.displayUnit);
+      this.legendMax.textContent=displayNumber(scale.range[1],options.displayUnit);
       this.legend.setAttribute("aria-label","Colour scale "+this.legendLabel.textContent+" from "+
         this.legendMin.textContent+" to "+this.legendMax.textContent);
     }
@@ -184,9 +185,9 @@ export class SurfaceView {
         parts.push(options.maskLabels?.[code] || (code ? "Masked (code "+code+")" : "No valid sample"));
       } else if (!hit.terrain && frame.cells) {
         const k=nearestNode(frame,lat,lon);
-        parts.push((options.label || options.field || "Field")+" "+numberText(frame.values[k])+" "+(options.units||"")+
+        parts.push((options.label || options.field || "Field")+" "+displayNumber(frame.values[k],options.displayUnit)+" "+(options.units||"")+
           " · archived cell at "+numberText(frame.lat[Math.floor(k/frame.lon.length)])+"°, "+numberText(frame.lon[k%frame.lon.length])+"°E");
-      } else if (!hit.terrain) parts.push((options.label || options.field || "Field")+" "+numberText(interpolate(frame.values,t))+" "+(options.units||""));
+      } else if (!hit.terrain) parts.push((options.label || options.field || "Field")+" "+displayNumber(interpolate(frame.values,t),options.displayUnit)+" "+(options.units||""));
       if (options.shell) {
         parts.push("terrain "+numberText(interpolate(frame.terrain,t))+" m");
         if (!invalid.length && !hit.terrain) parts.push("layer height "+numberText(interpolate(frame.height,t))+" m");
@@ -215,7 +216,7 @@ export class SurfaceView {
         ctx.fillStyle="rgb("+r+","+g+","+b+")"; ctx.fillRect(x0+x,y,1.1,10);
       }
       ctx.fillStyle="#263437"; ctx.font="12px system-ui";
-      ctx.fillText(numberText(scale.range[0]),x0,y+26); ctx.textAlign="right"; ctx.fillText(numberText(scale.range[1]),x0+bw,y+26);
+      ctx.fillText(displayNumber(scale.range[0],options.displayUnit),x0,y+26); ctx.textAlign="right"; ctx.fillText(displayNumber(scale.range[1],options.displayUnit),x0+bw,y+26);
     }
     return new Promise((resolve,reject)=>canvas.toBlob(blob=>blob ? resolve(blob) : reject(new Error("PNG encoding failed.")),"image/png"));
   }
