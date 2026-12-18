@@ -1,0 +1,80 @@
+{
+ "capsule": "unsponged-relaunch-fc408e2f",
+ "checked_at": {
+  "git_commit": "d85f607f9c3f9e929f31313a0a3351d1e4b49f7c",
+  "python": "3.12.16"
+ },
+ "recorded": {
+  "definition": "dev-thai-ben2-ck-layer-linear-sand",
+  "overrides": [
+   "integration.step=\"720 s\"",
+   "physics.radiation_interval_steps=5",
+   "time.duration=\"976 d\"",
+   "output.state_interval_steps=122",
+   "output.state_interval=\"976 d\"",
+   "output.checkpoint_interval=\"5 d\"",
+   "output.keep_checkpoints=40"
+  ],
+  "config_sha256": "fc408e2f66f7376222c49c51f1aba9d550c690c37bc8c64d533da1f58e35ba84",
+  "execution_sha256": "cde3ce3aef63c5b7e2fbf386bfa686728e7eab2a7b5fe95759306ac717825501"
+ },
+ "executed": {
+  "config_sha256": "fc408e2f66f7376222c49c51f1aba9d550c690c37bc8c64d533da1f58e35ba84",
+  "execution_fingerprint": "cde3ce3aef63c5b7e2fbf386bfa686728e7eab2a7b5fe95759306ac717825501",
+  "run_directory": "dev-thai-ben2-ck-layer-linear-sand-cde3ce3a",
+  "code_defaults": [
+   "t_ref",
+   "raw_nu",
+   "raw_alpha",
+   "damping_scheme",
+   "hyperdiffusion_order",
+   "hyperdiffusion_efold_days",
+   "convection",
+   "drag",
+   "sponge",
+   "internal_heat_flux",
+   "perturbation_wind",
+   "perturbation_lmax",
+   "seed",
+   "mean_last_days"
+  ]
+ },
+ "explicit": {
+  "document": "radiative.toml",
+  "overrides": 73,
+  "config_sha256": "fc408e2f66f7376222c49c51f1aba9d550c690c37bc8c64d533da1f58e35ba84",
+  "execution_fingerprint": "cde3ce3aef63c5b7e2fbf386bfa686728e7eab2a7b5fe95759306ac717825501",
+  "run_directory": "dev-thai-ben2-ck-layer-linear-sand-cde3ce3a",
+  "code_defaults": [],
+  "replaced_preset": {
+   "atmosphere.composition": "thai_ben2",
+   "atmosphere.cp_temperature_k": 250.0
+  },
+  "stated_defaults": {
+   "t_ref": "integration.t_ref=300.0",
+   "raw_nu": "integration.raw_nu=0.1",
+   "raw_alpha": "integration.raw_alpha=0.53",
+   "damping_scheme": "integration.damping_scheme=\"centred\"",
+   "hyperdiffusion_order": "integration.hyperdiffusion_order=4",
+   "hyperdiffusion_efold_days": "integration.hyperdiffusion_efold=\"0.1 d\"",
+   "convection": "physics.convection=false",
+   "drag": "physics.drag=false",
+   "sponge": "physics.sponge=false",
+   "internal_heat_flux": "physics.internal_heat_flux_w_m2=0.0",
+   "perturbation_wind": "initial.perturbation_wind_m_s=0.1",
+   "perturbation_lmax": "initial.perturbation_lmax=8",
+   "seed": "initial.seed=20261110",
+   "mean_last_days": "output.statistics_window=\"0 d\"",
+   "surface.max_iterations": "surface.newton_max_iterations=50"
+  },
+  "defaults_not_expressible": []
+ },
+ "identical": {
+  "config": true,
+  "config_sha256": true,
+  "execution_fingerprint": true,
+  "executed_matches_capsule": true,
+  "no_code_default_left": true
+ },
+ "differing_fields": []
+}

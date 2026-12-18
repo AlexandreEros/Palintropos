@@ -1,0 +1,50 @@
+{
+ "window": {
+  "days": [
+   916,
+   976
+  ],
+  "entries": 61,
+  "source": "series.json daily global means: the fluxes the integration used"
+ },
+ "palintropos_run_c": {
+  "surface_temperature_k": 238.99438576969683,
+  "olr_w_m2": 182.02143021134725,
+  "absorbed_stellar_w_m2": 182.122987293159,
+  "toa_net_down_w_m2": 0.10155708181174172,
+  "bond_albedo_nominal_incident": 0.19056450091929322,
+  "bond_albedo_quadrature_incident": 0.189927243684325,
+  "system_energy_residual_w_m2": {
+   "mean": -0.08031189625779116,
+   "min": -0.10429274495201382,
+   "max": -0.06498075074051662
+  }
+ },
+ "incident_w_m2": {
+  "nominal": 225.0,
+  "quadrature": 224.823
+ },
+ "thai_table4_ben2": {
+  "ExoCAM": {
+   "surface_temperature_k": 245,
+   "olr_w_m2": 179,
+   "albedo": 0.21
+  },
+  "LMD-G": {
+   "surface_temperature_k": 242,
+   "olr_w_m2": 174,
+   "albedo": 0.22
+  },
+  "ROCKE-3D": {
+   "surface_temperature_k": 242,
+   "olr_w_m2": 184,
+   "albedo": 0.18
+  },
+  "UM": {
+   "surface_temperature_k": 239,
+   "olr_w_m2": 182,
+   "albedo": 0.19
+  }
+ },
+ "thai_reference": "Turbet et al. (2022), Planet. Sci. J. 3, 211, Table 4; doi:10.3847/PSJ/ac6cf0; arXiv:2109.11457"
+}

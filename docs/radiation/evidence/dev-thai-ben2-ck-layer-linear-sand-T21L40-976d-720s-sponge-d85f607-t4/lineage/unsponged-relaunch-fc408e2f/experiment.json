@@ -1,0 +1,200 @@
+{
+ "definition": "dev-thai-ben2-ck-layer-linear-sand",
+ "document": {
+  "atmosphere": {
+   "composition": "thai_ben2",
+   "cp_temperature_k": 250.0,
+   "reference_pressure_pa": 100000.0
+  },
+  "description": "dev-thai-ben2-ck-layer-linear over the THAI sand: a conductive substrate (C = 2e6 J m^-3 K^-1, thermal inertia 2000 J m^-2 K^-1 s^-1/2, so k = 2 W m^-1 K^-1, 3 m deep, insulating base) in place of the 2e6 J m^-2 K^-1 slab. Still a development experiment, not a THAI reproduction (T21L40, no Rayleigh scattering, FHZ06 boundary layer).",
+  "discretization": {
+   "l_max": 22,
+   "nlat": 32,
+   "nlon": 64,
+   "retained_truncation": 21,
+   "vertical": {
+    "kind": "stretched",
+    "linear_scale": 0.15,
+    "nlev": 40,
+    "sigma_top": 4e-05
+   }
+  },
+  "id": "dev-thai-ben2-ck-layer-linear-sand",
+  "initial": {
+   "kind": "isothermal",
+   "temperature_k": 300.0
+  },
+  "integration": {
+   "step": "720 s"
+  },
+  "model": "radiative",
+  "orbit": {
+   "eccentricity": 0.0,
+   "period": "6.1 d",
+   "stellar_constant_w_m2": 900.0
+  },
+  "output": {
+   "checkpoint_interval": "5 d",
+   "keep_checkpoints": 40,
+   "state_interval": "976 d",
+   "state_interval_steps": 122
+  },
+  "physics": {
+   "boundary_layer": {
+    "critical_richardson": 1.0,
+    "frac_inner": 0.1,
+    "gustiness": 0.0,
+    "rich_crit_pbl": 1.0,
+    "roughness_length": 0.01
+   },
+   "frictional_heating": true,
+   "longwave": {
+    "bounds": "error",
+    "kind": "correlated_k",
+    "mass_fractions": {
+     "thai_ben2": 1.0
+    },
+    "tables": [
+     {
+      "file": "thai-ben2-sp-lw-17-dsa-mars.npz",
+      "sha256": "9d4c18a6822690aa12051598695ca4d6946324bb36f8752a35d57b9963087e18"
+     }
+    ]
+   },
+   "radiation_interval_steps": 5,
+   "sensible": {
+    "critical_richardson": 1.0,
+    "gustiness": 0.0,
+    "implicit": true,
+    "roughness_length": 0.01
+   },
+   "shortwave": {
+    "band_fractions": [
+     0.007258484028,
+     0.006780315862,
+     0.002870869908,
+     0.009652540429,
+     0.0395083342,
+     0.02363320203,
+     0.01990910171,
+     0.02146444856,
+     0.02269817405,
+     0.01096201485,
+     0.01248332998,
+     0.02849879125,
+     0.02621123844,
+     0.06775044413,
+     0.0348666271,
+     0.03048862789,
+     0.03289022826,
+     0.09284954726,
+     0.01518227359,
+     0.01474203956,
+     0.01975398087,
+     0.04499964863,
+     0.04929574556,
+     0.03437250387,
+     0.03599036771,
+     0.0508297636,
+     0.05216377736,
+     0.04110577227,
+     0.09996624428,
+     0.003882973633,
+     0.02612883711,
+     0.004724752917,
+     0.01099017399,
+     0.002530298546,
+     0.00102034457,
+     0.0007771275866,
+     0.0005825989255,
+     0.0001044206189,
+     5.747656744e-05,
+     1.116784097e-05,
+     1.136564469e-05,
+     2.481091694e-08
+    ],
+    "bounds": "error",
+    "kind": "correlated_k",
+    "mass_fractions": {
+     "thai_ben2": 1.0
+    },
+    "tables": [
+     {
+      "file": "thai-ben2-sp-sw-42-dsa-mars-trappist1.npz",
+      "sha256": "c2e873d40e3da41dd52a9b3187fd47cf65631481b03a152363f6bfc6300e8386"
+     }
+    ]
+   },
+   "thermal_source": "layer-linear"
+  },
+  "planet": {
+   "gravity_m_s2": 9.12,
+   "radius_m": 5798000.0,
+   "rotation_period": "6.1 d",
+   "spins_per_orbit": 1,
+   "subsolar_longitude_at_epoch_deg": 0.0
+  },
+  "schema": "palintropos.experiment/1",
+  "surface": {
+   "albedo": 0.3,
+   "emissivity": 1.0,
+   "geothermal_flux_w_m2": 0.0,
+   "initial_temperature_k": 300.0,
+   "kind": "conductive",
+   "mesh": {
+    "kind": "stratified",
+    "max_stretch": 1.2,
+    "top_thickness_m": 0.02
+   },
+   "strata": [
+    {
+     "bottom": 3.0,
+     "name": "THAI sand",
+     "source": "THAI protocol surface (Fauchez et al. 2020, Table 2) as recorded by the owner on 2026-12-09: C = 2e6 J m^-3 K^-1, I = 2000 J m^-2 K^-1 s^-1/2; k = I^2 / C derived",
+     "thermal_inertia_si": 2000.0,
+     "volumetric_heat_capacity_j_m3_k": 2000000.0
+    }
+   ]
+  },
+  "time": {
+   "duration": "976 d"
+  }
+ },
+ "document_sha256": "c63d05fac26b02a71cb471e2d026377a15c4c46990e484d602eaa6d325a0e1d8",
+ "execution": {},
+ "execution_sha256": "cde3ce3aef63c5b7e2fbf386bfa686728e7eab2a7b5fe95759306ac717825501",
+ "model": "radiative",
+ "name": "dev-thai-ben2-ck-layer-linear-sand",
+ "overrides": [
+  "integration.step=\"720 s\"",
+  "physics.radiation_interval_steps=5",
+  "time.duration=\"976 d\"",
+  "output.state_interval_steps=122",
+  "output.state_interval=\"976 d\"",
+  "output.checkpoint_interval=\"5 d\"",
+  "output.keep_checkpoints=40"
+ ],
+ "schema": "palintropos.run-experiment/1",
+ "sources": [
+  {
+   "builtin": true,
+   "path": "/content/Palintropos/src/tropoi/run/experiment/definitions/dev-thai-ben2.toml",
+   "sha256": "4572b3c0224d5f63bdee0bcdf9dd9a052c87002d02f9c4d69d7493961404a9e9"
+  },
+  {
+   "builtin": true,
+   "path": "/content/Palintropos/src/tropoi/run/experiment/definitions/dev-thai-ben2-ck.toml",
+   "sha256": "ea28c63fda990c7ed4aeb17bb5c2abc11174ad6d7a413dc4ec86ee594305a0d5"
+  },
+  {
+   "builtin": true,
+   "path": "/content/Palintropos/src/tropoi/run/experiment/definitions/dev-thai-ben2-ck-layer-linear.toml",
+   "sha256": "73a90f2bcfe640c3617f7abc9d24ce0ea95510db4356d8bf16d1678863009f2f"
+  },
+  {
+   "builtin": true,
+   "path": "/content/Palintropos/src/tropoi/run/experiment/definitions/dev-thai-ben2-ck-layer-linear-sand.toml",
+   "sha256": "39fe4683c9361473a62363d3447ad067ff137ec263ccb3a0759a4312f2df005a"
+  }
+ ]
+}
