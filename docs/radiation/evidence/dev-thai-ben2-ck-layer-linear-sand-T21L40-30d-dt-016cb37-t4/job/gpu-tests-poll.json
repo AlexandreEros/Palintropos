@@ -1,0 +1,73 @@
+{
+ "exists": true,
+ "launch": {
+  "tag": "gpu-tests",
+  "dir": "/content/jobs/gpu-tests",
+  "supervisor_pid": 2217
+ },
+ "pid": {
+  "job_pid": 2218,
+  "supervisor_pid": 2217,
+  "started": 1797176051.6116457
+ },
+ "supervisor_alive": false,
+ "job_alive": false,
+ "exit": {
+  "returncode": 0,
+  "started": 1797176051.6116457,
+  "ended": 1797176277.048919
+ },
+ "status": {
+  "stage": "done",
+  "started": 1797176051.6858006,
+  "stages": [
+   {
+    "stage": "checkout",
+    "t": 1797176051.6858034
+   },
+   {
+    "stage": "versions",
+    "t": 1797176065.503289,
+    "cupy": "14.0.1",
+    "cuda_runtime": 13000,
+    "python": "3.13.18",
+    "numpy": "2.4.6",
+    "scipy": "1.16.3",
+    "gpu": "Tesla T4, 580.82.07, 15360 MiB"
+   },
+   {
+    "stage": "build_native",
+    "t": 1797176065.5035896
+   },
+   {
+    "stage": "opacity:thai_ben2",
+    "t": 1797176070.1303382
+   },
+   {
+    "stage": "opacity:thai_ben2_shortwave",
+    "t": 1797176072.3543715
+   },
+   {
+    "stage": "run",
+    "t": 1797176075.275277,
+    "argv": [
+     "-q",
+     "-rs",
+     "-p",
+     "no:cacheprovider",
+     "tests/test_conductive_surface.py",
+     "tests/test_radiative_dynamical.py",
+     "tests/test_substrate_gpu.py"
+    ]
+   },
+   {
+    "stage": "done",
+    "t": 1797176276.9751894,
+    "returncode": 0,
+    "run_seconds": 201.69944739341736
+   }
+  ]
+ },
+ "supervisor_err": "",
+ "log_tail": "  11400655  977f2cdd90f73412  fetched\n$ /usr/bin/python3 tools/radiation/opacity/import_socrates.py --case thai_ben2_shortwave\nband  42    500.0-  1111.1  points   22  CO2:22\nband  41   1111.1-  1428.6  points   84  CO2:12 x CO2-CO2:7   [random overlap]\nband  40   1428.6-  1538.5  points    6  CO2:2 x CO2-CO2:3   [random overlap]\nband  39   1538.5-  1818.2  points    4  CO2:2 x CO2-CO2:2   [random overlap]\nband  38   1818.2-  2564.1  points   24  CO2:24\nband  37   2564.1-  2857.1  points   12  CO2:12\nband  36   2857.1-  3125.0  points    5  CO2:5\nband  35   3125.0-  3448.3  points   12  CO2:12\nband  34   3448.3-  3773.6  points   16  CO2:16\nband  33   3773.6-  3921.6  points    9  CO2:9\nband  32   3921.6-  4081.6  points    8  CO2:8\nband  31   4081.6-  4347.8  points    1  CO2:1\nband  30   4347.8-  4545.5  points    8  CO2:8\nband  29   4545.5-  5154.6  points   20  CO2:20\nband  28   5154.6-  5494.5  points   14  CO2:14\nband  27   5494.5-  5747.1  points    6  CO2:6\nband  26   5747.1-  5952.4  points    6  CO2:6\nband  25   5952.4-  6578.9  points   15  CO2:15\nband  24   6578.9-  6711.4  points   10  CO2:10\nband  23   6711.4-  6849.3  points   12  CO2:12\nband  22   6849.3-  7042.3  points   15  CO2:15\nband  21   7042.3-  7462.7  points   10  CO2:10\nband  20   7462.7-  7812.5  points   13  CO2:13\nband  19   7812.5-  8064.5  points    7  CO2:7\nband  18   8064.5-  8333.3  points   12  CO2:12\nband  17   8333.3-  8771.9  points    3  CO2:3\nband  16   8771.9-  9259.3  points    5  CO2:5\nband  15   9259.3-  9708.7  points   11  CO2:11\nband  14   9708.7- 11363.6  points    1  CO2:1\nband  13  11363.6- 11494.3  points    6  CO2:6\nband  12  11494.3- 12500.0  points    1  CO2:1\nband  11  12500.0- 12820.5  points    4  CO2:4\nband  10  12820.5- 14492.8  points    1  transparent\nband   9  14492.8- 16393.4  points    1  transparent\nband   8  16393.4- 18181.8  points    1  transparent\nband   7  18181.8- 20000.0  points    1  transparent\nband   6  20000.0- 22222.2  points    1  transparent\nband   5  22222.2- 23809.5  points    1  transparent\nband   4  23809.5- 25974.0  points    1  transparent\nband   3  25974.0- 28985.5  points    1  transparent\nband   2  28985.5- 33333.3  points    1  transparent\nband   1  33333.3- 50000.0  points    1  transparent\nopacity_cache/tables/thai-ben2-sp-sw-42-dsa-mars-trappist1.npz  points 392  k shape (61, 13, 42, 84)\n{\"file\": \"thai-ben2-sp-sw-42-dsa-mars-trappist1.npz\", \"sha256\": \"c2e873d40e3da41dd52a9b3187fd47cf65631481b03a152363f6bfc6300e8386\"}\n..........................s.s.........................................   [100%]\n=========================== short test summary info ============================\nSKIPPED [2] tests/test_radiative_dynamical.py:258: k-table 'thai-ben1-sp-lw-15-dsa-ar10bar.npz' not found in ['/content/Palintropos/opacity_cache/tables', '/content/Palintropos/opacity_cache/tables']. Build or fetch it (docs/radiation/OPACITY.md) or point TROPOI_OPACITY_PATH at its directory.\n68 passed, 2 skipped in 198.25s (0:03:18)\n"
+}

@@ -11,8 +11,8 @@ Index: [all packages](../index.md) · parent [`tropoi.run`](tropoi.run.md)
 | `tropoi.run.radiative` | empty | – | – |
 | `tropoi.run.radiative.__main__` | code | – | `main` |
 | `tropoi.run.radiative.config` | code | `RadiativeConfig` | `earth_gray_dry`, `jupiter_schneider_liu`, `mars_gray_flat_dev`, `thai_dry_dev` |
-| `tropoi.run.radiative.experiment` | code | `RadiativeRun` | `coupling_state` |
-| `tropoi.run.radiative.model` | code | – | `build_boundary_layer`, `build_insolation`, `build_model`, `build_physics`, `build_radiation`, `build_sigma`, `build_stepper`, `initial_state`, `reference_column` |
+| `tropoi.run.radiative.experiment` | code | `RadiativeRun` | `coupling_state`, `ground_energy_residuals` |
+| `tropoi.run.radiative.model` | code | – | `build_boundary_layer`, `build_insolation`, `build_model`, `build_physics`, `build_radiation`, `build_sigma`, `build_stepper`, `build_surface`, `initial_state`, `reference_column`, `substrate_interfaces` |
 
 Files shipped in this directory that are **not Python and not analysed** (templates, data): `README.md`. Their contents (for example JavaScript in an HTML template) are invisible to every graph here.
 
@@ -34,6 +34,7 @@ flowchart LR
     p_tropoi_onumerics_onative["package numerics.native"]
     p_tropoi_ophysics["package physics"]
     p_tropoi_ophysics_oradiation["package physics.radiation"]
+    p_tropoi_orun_oairless["package run.airless"]
     p_tropoi_orun_oexperiment["package run.experiment"]
     p_tropoi_orun_oheld__suarez["package run.held#95;suarez"]
     p_tropoi_ospatial["package spatial"]
@@ -53,13 +54,14 @@ flowchart LR
     n_tropoi_orun_oradiative_oconfig -.->|2| p_tropoi_ophysics
     n_tropoi_orun_oradiative_oconfig -.->|1| p_tropoi_ospatial
     n_tropoi_orun_oradiative_oconfig -.->|1| p_tropoi_otemporal
-    n_tropoi_orun_oradiative_oexperiment -.->|1| p_tropoi_ophysics
+    n_tropoi_orun_oradiative_oexperiment -.->|2| p_tropoi_ophysics
     n_tropoi_orun_oradiative_oexperiment -->|2| p_tropoi_orun_oheld__suarez
     n_tropoi_orun_oradiative_oexperiment -.->|1| p_tropoi_ospatial_ostates
     n_tropoi_orun_oradiative_oexperiment -.->|2| p_tropoi_otemporal
     n_tropoi_orun_oradiative_omodel -->|4| p_tropoi_ophysics
     n_tropoi_orun_oradiative_omodel -->|4| p_tropoi_ophysics_oradiation
-    n_tropoi_orun_oradiative_omodel -->|4| p_tropoi_ospatial
+    n_tropoi_orun_oradiative_omodel -.->|1| p_tropoi_orun_oairless
+    n_tropoi_orun_oradiative_omodel -->|5| p_tropoi_ospatial
     n_tropoi_orun_oradiative_omodel -.->|1| p_tropoi_ospatial_ostates
     n_tropoi_orun_oradiative_omodel -.->|1| p_tropoi_otemporal
     n_tropoi_orun_oradiative_omodel -.->|4| p_tropoi_otemporal_otendencies
@@ -67,6 +69,7 @@ flowchart LR
     class p_tropoi_onumerics_onative other
     class p_tropoi_ophysics other
     class p_tropoi_ophysics_oradiation other
+    class p_tropoi_orun_oairless other
     class p_tropoi_orun_oexperiment other
     class p_tropoi_orun_oheld__suarez other
     class p_tropoi_ospatial other

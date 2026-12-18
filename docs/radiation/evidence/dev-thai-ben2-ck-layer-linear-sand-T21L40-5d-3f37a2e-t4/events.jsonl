@@ -1,0 +1,8 @@
+{"day": 0, "environment": {"cuda_driver": 13000, "cuda_runtime": 13000, "cupy": "14.0.1", "device": "Tesla T4", "numpy": "2.4.6", "platform": "Linux-6.6.159+-x86_64-with-glibc2.39", "python": "3.13.18"}, "event": "created", "step": 0, "time": "2026-12-13T14:22:18Z"}
+{"day": 0.0, "event": "checkpoint", "file": "checkpoint-s000000000.npz", "step": 0, "time": "2026-12-13T14:22:18Z"}
+{"day": 1.0, "event": "checkpoint", "file": "checkpoint-s000000072.npz", "step": 72, "time": "2026-12-13T14:22:31Z"}
+{"day": 2.0, "event": "checkpoint", "file": "checkpoint-s000000144.npz", "step": 144, "time": "2026-12-13T14:22:40Z"}
+{"day": 3.0, "event": "checkpoint", "file": "checkpoint-s000000216.npz", "step": 216, "time": "2026-12-13T14:22:48Z"}
+{"day": 4.0, "event": "checkpoint", "file": "checkpoint-s000000288.npz", "step": 288, "time": "2026-12-13T14:22:58Z"}
+{"day": 5.0, "event": "checkpoint", "file": "checkpoint-s000000360.npz", "step": 360, "time": "2026-12-13T14:23:06Z"}
+{"day": 5.0, "event": "completed", "step": 360, "time": "2026-12-13T14:23:06Z"}

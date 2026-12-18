@@ -1,0 +1,33 @@
+{"day": 0, "environment": {"cuda_driver": 13000, "cuda_runtime": 13000, "cupy": "14.0.1", "device": "Tesla T4", "numpy": "2.4.6", "platform": "Linux-6.6.159+-x86_64-with-glibc2.39", "python": "3.13.18"}, "event": "created", "step": 0, "time": "2026-12-13T15:45:56Z"}
+{"day": 0.0, "event": "checkpoint", "file": "checkpoint-s000000000.npz", "step": 0, "time": "2026-12-13T15:45:56Z"}
+{"day": 1.0, "event": "checkpoint", "file": "checkpoint-s000000144.npz", "step": 144, "time": "2026-12-13T15:46:11Z"}
+{"day": 2.0, "event": "checkpoint", "file": "checkpoint-s000000288.npz", "step": 288, "time": "2026-12-13T15:46:26Z"}
+{"day": 3.0, "event": "checkpoint", "file": "checkpoint-s000000432.npz", "step": 432, "time": "2026-12-13T15:46:40Z"}
+{"day": 4.0, "event": "checkpoint", "file": "checkpoint-s000000576.npz", "step": 576, "time": "2026-12-13T15:46:54Z"}
+{"day": 5.0, "event": "checkpoint", "file": "checkpoint-s000000720.npz", "step": 720, "time": "2026-12-13T15:47:09Z"}
+{"day": 6.0, "event": "checkpoint", "file": "checkpoint-s000000864.npz", "step": 864, "time": "2026-12-13T15:47:23Z"}
+{"day": 7.0, "event": "checkpoint", "file": "checkpoint-s000001008.npz", "step": 1008, "time": "2026-12-13T15:47:37Z"}
+{"day": 8.0, "event": "checkpoint", "file": "checkpoint-s000001152.npz", "step": 1152, "time": "2026-12-13T15:47:51Z"}
+{"day": 9.0, "event": "checkpoint", "file": "checkpoint-s000001296.npz", "step": 1296, "time": "2026-12-13T15:48:06Z"}
+{"day": 10.0, "event": "checkpoint", "file": "checkpoint-s000001440.npz", "step": 1440, "time": "2026-12-13T15:48:20Z"}
+{"day": 11.0, "event": "checkpoint", "file": "checkpoint-s000001584.npz", "step": 1584, "time": "2026-12-13T15:48:35Z"}
+{"day": 12.0, "event": "checkpoint", "file": "checkpoint-s000001728.npz", "step": 1728, "time": "2026-12-13T15:48:49Z"}
+{"day": 13.0, "event": "checkpoint", "file": "checkpoint-s000001872.npz", "step": 1872, "time": "2026-12-13T15:49:03Z"}
+{"day": 14.0, "event": "checkpoint", "file": "checkpoint-s000002016.npz", "step": 2016, "time": "2026-12-13T15:49:17Z"}
+{"day": 15.0, "event": "checkpoint", "file": "checkpoint-s000002160.npz", "step": 2160, "time": "2026-12-13T15:49:31Z"}
+{"day": 16.0, "event": "checkpoint", "file": "checkpoint-s000002304.npz", "step": 2304, "time": "2026-12-13T15:49:46Z"}
+{"day": 17.0, "event": "checkpoint", "file": "checkpoint-s000002448.npz", "step": 2448, "time": "2026-12-13T15:50:00Z"}
+{"day": 18.0, "event": "checkpoint", "file": "checkpoint-s000002592.npz", "step": 2592, "time": "2026-12-13T15:50:14Z"}
+{"day": 19.0, "event": "checkpoint", "file": "checkpoint-s000002736.npz", "step": 2736, "time": "2026-12-13T15:50:28Z"}
+{"day": 20.0, "event": "checkpoint", "file": "checkpoint-s000002880.npz", "step": 2880, "time": "2026-12-13T15:50:43Z"}
+{"day": 21.0, "event": "checkpoint", "file": "checkpoint-s000003024.npz", "step": 3024, "time": "2026-12-13T15:50:58Z"}
+{"day": 22.0, "event": "checkpoint", "file": "checkpoint-s000003168.npz", "step": 3168, "time": "2026-12-13T15:51:12Z"}
+{"day": 23.0, "event": "checkpoint", "file": "checkpoint-s000003312.npz", "step": 3312, "time": "2026-12-13T15:51:27Z"}
+{"day": 24.0, "event": "checkpoint", "file": "checkpoint-s000003456.npz", "step": 3456, "time": "2026-12-13T15:51:41Z"}
+{"day": 25.0, "event": "checkpoint", "file": "checkpoint-s000003600.npz", "step": 3600, "time": "2026-12-13T15:51:55Z"}
+{"day": 26.0, "event": "checkpoint", "file": "checkpoint-s000003744.npz", "step": 3744, "time": "2026-12-13T15:52:10Z"}
+{"day": 27.0, "event": "checkpoint", "file": "checkpoint-s000003888.npz", "step": 3888, "time": "2026-12-13T15:52:24Z"}
+{"day": 28.0, "event": "checkpoint", "file": "checkpoint-s000004032.npz", "step": 4032, "time": "2026-12-13T15:52:38Z"}
+{"day": 29.0, "event": "checkpoint", "file": "checkpoint-s000004176.npz", "step": 4176, "time": "2026-12-13T15:52:53Z"}
+{"day": 30.0, "event": "checkpoint", "file": "checkpoint-s000004320.npz", "step": 4320, "time": "2026-12-13T15:53:08Z"}
+{"day": 30.0, "event": "completed", "step": 4320, "time": "2026-12-13T15:53:08Z"}

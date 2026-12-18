@@ -1,0 +1,44 @@
+{
+ "dt600": {
+  "steps": 144,
+  "radiation_interval": 6,
+  "dt": 600.0,
+  "emission_lag_area_rms_w_m2": 0.0526268624219704,
+  "emission_lag_max_abs_w_m2": 0.3607614822634297,
+  "emission_lag_area_mean_w_m2": -0.037978815123366726,
+  "rms_step_change_by_phase_k": [
+   0.003438669590453393,
+   0.0036549955981998255,
+   0.003708103495322503,
+   0.0037448607978884216,
+   0.0037714049846625827,
+   0.003794647265768913
+  ],
+  "power_at_radiation_period_over_neighbour_median": 0.8980988908584082,
+  "hourly_increment_lag1_autocorrelation_area_mean": 0.9470782059274976,
+  "columns_with_negative_hourly_autocorrelation": 0.0,
+  "skin_area_mean_k": 279.61790890790553,
+  "column_range_mean_k": 0.4766391857947705,
+  "column_range_max_k": 1.5741160771530076
+ },
+ "dt900": {
+  "steps": 96,
+  "radiation_interval": 4,
+  "dt": 900.0,
+  "emission_lag_area_rms_w_m2": 0.04895997047150183,
+  "emission_lag_max_abs_w_m2": 0.37130161758410923,
+  "emission_lag_area_mean_w_m2": -0.0334783776169301,
+  "rms_step_change_by_phase_k": [
+   0.005254052035677652,
+   0.005525165956588116,
+   0.0056067457528789985,
+   0.005663686059534966
+  ],
+  "power_at_radiation_period_over_neighbour_median": 0.9670741211982957,
+  "hourly_increment_lag1_autocorrelation_area_mean": 0.9423242526738828,
+  "columns_with_negative_hourly_autocorrelation": 0.0,
+  "skin_area_mean_k": 279.59915464609946,
+  "column_range_mean_k": 0.4655366132262269,
+  "column_range_max_k": 1.472999366573049
+ }
+}

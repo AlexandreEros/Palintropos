@@ -1,0 +1,97 @@
+{
+ "run_directory": "dev-thai-ben2-ck-layer-linear-eb71bb58",
+ "files": [
+  {
+   "path": "checkpoints/checkpoint-s000000288.npz",
+   "size": 6144121,
+   "sha256": "5641b663c53be165fbaca92f74b829fdb581928913f48a7420d9db999d2c3521",
+   "note": "not brought back (hash read on the runtime)"
+  },
+  {
+   "path": "checkpoints/checkpoint-s000000360.npz",
+   "size": 6144581,
+   "sha256": "61fd7dba6db90870101060651defccc1b19ebb762ea87d7752ac8098ff6057c2",
+   "note": "not brought back (hash read on the runtime)"
+  },
+  {
+   "path": "config.json",
+   "size": 5640,
+   "sha256": "8d6d48790379c960729f60fab8b3a7c51cae4a0ed5e234e963a5ed3ca30fa745"
+  },
+  {
+   "path": "events.jsonl",
+   "size": 1052,
+   "sha256": "8f0fbbfcdb6d6e252a36df0f5ee31862529520af4845401697a3c69d125e5dcc"
+  },
+  {
+   "path": "experiment.json",
+   "size": 4180,
+   "sha256": "70600edb45485c9db63c1de9ee2075c1d47d71b35bca46230b6aa839b36dae5a"
+  },
+  {
+   "path": "invocations.jsonl",
+   "size": 979,
+   "sha256": "aad6131c4e3c0c78ea045da5f96087a26451eaa328dbae536122befc0965f84e"
+  },
+  {
+   "path": "means.npz",
+   "size": 55092,
+   "sha256": "4053d013cf012e87fe096ac1e5afbddcfb20cc855a646c1a3128d317f37475b2"
+  },
+  {
+   "path": "series.json",
+   "size": 3035,
+   "sha256": "72a6a9321c0b201d039068c5d3bc81c5a2c498da7209ccedfc6509199d3980ce"
+  },
+  {
+   "path": "states/state-d00001.npy",
+   "size": 1024272,
+   "sha256": "71e562124fbe622964c29cf7a8efa84d03079b41df6fc804bee095914c1ffd47"
+  },
+  {
+   "path": "states/state-d00002.npy",
+   "size": 1024272,
+   "sha256": "d20a52ca32f65797a3df6412cb1cefd9cb5a22080f2ac80802b97c08e241e22b"
+  },
+  {
+   "path": "states/state-d00003.npy",
+   "size": 1024272,
+   "sha256": "bc576b3d31755700df056d235c63748d01f2c20e1152746868709972fa7d46d5"
+  },
+  {
+   "path": "states/state-d00004.npy",
+   "size": 1024272,
+   "sha256": "3d6da273e3f98f2b0f462501c446a8908e04168e9d9d18e84bce9239ac0257d3"
+  },
+  {
+   "path": "states/state-d00005.npy",
+   "size": 1024272,
+   "sha256": "27cf24c9d1c2ca88a0dfd90a6faf6aac696c1167c69a543a03be7bffd7adbb2a"
+  },
+  {
+   "path": "states/surface-d00001.npy",
+   "size": 16512,
+   "sha256": "f52ffebd1aa7e2c71e6e2209436e2819319da1c30f3dc9ffcba072a4da49d37e"
+  },
+  {
+   "path": "states/surface-d00002.npy",
+   "size": 16512,
+   "sha256": "678f521a50b60beb8c34a0a1fcd745513d3bbafba29f053050d7ddb93d9c95fd"
+  },
+  {
+   "path": "states/surface-d00003.npy",
+   "size": 16512,
+   "sha256": "30b623a6979614d77d348bcee3da1ef40699c2ddebfed14faf0b25aaf7997e8d"
+  },
+  {
+   "path": "states/surface-d00004.npy",
+   "size": 16512,
+   "sha256": "01e0397d7c5ae6f376a4695e8529d34a039c204235d2523df592578a952b2a3f"
+  },
+  {
+   "path": "states/surface-d00005.npy",
+   "size": 16512,
+   "sha256": "b8eb0d0d914ec929c9b081d43ecf6f4e6d3e16659de1563c3f6d4d4dd1b91822"
+  }
+ ]
+}

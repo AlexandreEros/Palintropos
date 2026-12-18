@@ -1,0 +1,2 @@
+resumed dev-thai-ben2-ck-layer-linear-sand at day 29.0 from checkpoint-s000004176.npz
+{"run_dir": "/content/runs30/dt600/dev-thai-ben2-ck-layer-linear-sand-965ac589", "config_sha256": "602e47df8e8152f87f53d99629e120ba213aa8816227467f47fc416d8751a95f", "day": 29, "start_step": 4176, "end_step": 4320, "bitwise_equal_to_run": {"state": true, "surface": true, "substrate": true}, "dt": 600.0, "radiation_interval": 6}

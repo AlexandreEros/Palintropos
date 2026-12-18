@@ -65,6 +65,11 @@ def _recorded_radiative_runs():
 def _definition_for(recorded: dict) -> tuple:
     """The definition and overrides that state a recorded radiative run."""
     rid = recorded["experiment_id"]
+    overrides = [f'time.duration="{recorded["days"]} d"',
+                 f"physics.frictional_heating={str(bool(recorded.get('frictional_heating', False))).lower()}"]
+    from tropoi.run.experiment.catalog import definitions
+    if rid in definitions():          # recorded by the document machinery
+        return rid, overrides
     name = rid.replace("-heated", "")
     name = name.rsplit("-T21L", 1)[0].replace("-lwck", "")
     name = {"jupiter-sl09": "jupiter-schneider-liu"}.get(name, name)

@@ -1,0 +1,4 @@
+tropoi run dev-thai-ben2-ck-layer-linear-sand \
+  --set 'integration.step="900 s"' \
+  --set physics.radiation_interval_steps=4 \
+  --set 'time.duration="30 d"'
