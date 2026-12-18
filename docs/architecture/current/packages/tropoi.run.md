@@ -9,7 +9,7 @@ Index: [all packages](../index.md) · parent [`tropoi`](tropoi.md) · [`tropoi.r
 | Module | Category | Classes | Public functions |
 |---|---|---|---|
 | `tropoi.run` | empty | – | – |
-| `tropoi.run.continuation` | code | `ContinuationError`, `ParentCheckpoint`, `ReferenceComparison` | `numerical_difference` |
+| `tropoi.run.continuation` | code | `ContinuationError`, `ParentCheckpoint`, `ReferenceComparison` | `environment_difference`, `numerical_difference` |
 | `tropoi.run.execution` | code | `ExecutionError` | `execution_identity`, `require_cuda`, `resolve_backend` |
 | `tropoi.run.lifecycle` | code | – | `execute_with_provenance`, `resolve_writable_base_dir` |
 
@@ -75,12 +75,15 @@ classDiagram
     class c_tropoi_orun_ocontinuation_oParentCheckpoint["ParentCheckpoint (run.continuation)"]
     c_tropoi_orun_ocontinuation_oParentCheckpoint : +#95;#95;init#95;#95;()
     c_tropoi_orun_ocontinuation_oParentCheckpoint : +#95;listing()
+    c_tropoi_orun_ocontinuation_oParentCheckpoint : +inventory()
     c_tropoi_orun_ocontinuation_oParentCheckpoint : +record()
     class c_tropoi_orun_ocontinuation_oReferenceComparison["ReferenceComparison (run.continuation)"]
     c_tropoi_orun_ocontinuation_oReferenceComparison : +#95;#95;init#95;#95;()
     c_tropoi_orun_ocontinuation_oReferenceComparison : +#95;fail()
+    c_tropoi_orun_ocontinuation_oReferenceComparison : +#95;missing()
     c_tropoi_orun_ocontinuation_oReferenceComparison : +#95;save()
     c_tropoi_orun_ocontinuation_oReferenceComparison : +check#95;end()
+    c_tropoi_orun_ocontinuation_oReferenceComparison : +check#95;environment()
     c_tropoi_orun_ocontinuation_oReferenceComparison : +checkpoint()
     c_tropoi_orun_ocontinuation_oReferenceComparison : +file()
     c_tropoi_orun_ocontinuation_oReferenceComparison : +final()

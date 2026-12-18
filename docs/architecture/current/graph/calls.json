@@ -8958,6 +8958,21 @@
     {
       "kind": "call",
       "source": "tropoi.run.continuation.ParentCheckpoint.__init__",
+      "target": "tropoi.run.continuation._describe"
+    },
+    {
+      "kind": "call",
+      "source": "tropoi.run.continuation.ParentCheckpoint.__init__",
+      "target": "tropoi.run.continuation._identified"
+    },
+    {
+      "kind": "call",
+      "source": "tropoi.run.continuation.ParentCheckpoint.__init__",
+      "target": "tropoi.run.continuation.environment_difference"
+    },
+    {
+      "kind": "call",
+      "source": "tropoi.run.continuation.ParentCheckpoint.__init__",
       "target": "tropoi.run.continuation.numerical_difference"
     },
     {
@@ -8971,6 +8986,21 @@
       "target": "tropoi.run.held_suarez.checkpoint.list_checkpoints"
     },
     {
+      "kind": "self",
+      "source": "tropoi.run.continuation.ParentCheckpoint.inventory",
+      "target": "tropoi.run.continuation.ParentCheckpoint._listing"
+    },
+    {
+      "kind": "call",
+      "source": "tropoi.run.continuation.ParentCheckpoint.inventory",
+      "target": "tropoi.run.continuation._file_sha256"
+    },
+    {
+      "kind": "self",
+      "source": "tropoi.run.continuation.ParentCheckpoint.record",
+      "target": "tropoi.run.continuation.ParentCheckpoint.inventory"
+    },
+    {
       "kind": "call",
       "source": "tropoi.run.continuation.ParentCheckpoint.record",
       "target": "tropoi.run.continuation._file_sha256"
@@ -8982,6 +9012,11 @@
     },
     {
       "kind": "instantiate",
+      "source": "tropoi.run.continuation.ReferenceComparison.__init__",
+      "target": "tropoi.run.continuation.ContinuationError"
+    },
+    {
+      "kind": "instantiate",
       "source": "tropoi.run.continuation.ReferenceComparison._fail",
       "target": "tropoi.run.continuation.ContinuationError"
     },
@@ -8989,6 +9024,11 @@
       "kind": "self",
       "source": "tropoi.run.continuation.ReferenceComparison._fail",
       "target": "tropoi.run.continuation.ReferenceComparison._save"
+    },
+    {
+      "kind": "self",
+      "source": "tropoi.run.continuation.ReferenceComparison._missing",
+      "target": "tropoi.run.continuation.ReferenceComparison._fail"
     },
     {
       "kind": "call",
@@ -9001,6 +9041,16 @@
       "target": "tropoi.run.continuation.ContinuationError"
     },
     {
+      "kind": "instantiate",
+      "source": "tropoi.run.continuation.ReferenceComparison.check_environment",
+      "target": "tropoi.run.continuation.ContinuationError"
+    },
+    {
+      "kind": "call",
+      "source": "tropoi.run.continuation.ReferenceComparison.check_environment",
+      "target": "tropoi.run.continuation.environment_difference"
+    },
+    {
       "kind": "self",
       "source": "tropoi.run.continuation.ReferenceComparison.checkpoint",
       "target": "tropoi.run.continuation.ReferenceComparison._fail"
@@ -9008,7 +9058,17 @@
     {
       "kind": "self",
       "source": "tropoi.run.continuation.ReferenceComparison.checkpoint",
+      "target": "tropoi.run.continuation.ReferenceComparison._missing"
+    },
+    {
+      "kind": "self",
+      "source": "tropoi.run.continuation.ReferenceComparison.checkpoint",
       "target": "tropoi.run.continuation.ReferenceComparison._save"
+    },
+    {
+      "kind": "call",
+      "source": "tropoi.run.continuation.ReferenceComparison.checkpoint",
+      "target": "tropoi.run.continuation._file_sha256"
     },
     {
       "kind": "call",
@@ -9023,17 +9083,17 @@
     {
       "kind": "call",
       "source": "tropoi.run.continuation.ReferenceComparison.checkpoint",
-      "target": "tropoi.run.held_suarez.checkpoint.list_checkpoints"
-    },
-    {
-      "kind": "call",
-      "source": "tropoi.run.continuation.ReferenceComparison.checkpoint",
       "target": "tropoi.run.held_suarez.checkpoint.read_checkpoint"
     },
     {
       "kind": "self",
       "source": "tropoi.run.continuation.ReferenceComparison.file",
       "target": "tropoi.run.continuation.ReferenceComparison._fail"
+    },
+    {
+      "kind": "self",
+      "source": "tropoi.run.continuation.ReferenceComparison.file",
+      "target": "tropoi.run.continuation.ReferenceComparison._missing"
     },
     {
       "kind": "call",
@@ -9044,6 +9104,11 @@
       "kind": "self",
       "source": "tropoi.run.continuation.ReferenceComparison.final",
       "target": "tropoi.run.continuation.ReferenceComparison._fail"
+    },
+    {
+      "kind": "self",
+      "source": "tropoi.run.continuation.ReferenceComparison.final",
+      "target": "tropoi.run.continuation.ReferenceComparison._missing"
     },
     {
       "kind": "self",
@@ -25919,6 +25984,13 @@
       "type": "function"
     },
     {
+      "id": "tropoi.run.continuation.ParentCheckpoint.inventory",
+      "kind": "method",
+      "module": "tropoi.run.continuation",
+      "qualname": "ParentCheckpoint.inventory",
+      "type": "function"
+    },
+    {
       "id": "tropoi.run.continuation.ParentCheckpoint.record",
       "kind": "method",
       "module": "tropoi.run.continuation",
@@ -25947,6 +26019,13 @@
       "type": "function"
     },
     {
+      "id": "tropoi.run.continuation.ReferenceComparison._missing",
+      "kind": "method",
+      "module": "tropoi.run.continuation",
+      "qualname": "ReferenceComparison._missing",
+      "type": "function"
+    },
+    {
       "id": "tropoi.run.continuation.ReferenceComparison._save",
       "kind": "method",
       "module": "tropoi.run.continuation",
@@ -25958,6 +26037,13 @@
       "kind": "method",
       "module": "tropoi.run.continuation",
       "qualname": "ReferenceComparison.check_end",
+      "type": "function"
+    },
+    {
+      "id": "tropoi.run.continuation.ReferenceComparison.check_environment",
+      "kind": "method",
+      "module": "tropoi.run.continuation",
+      "qualname": "ReferenceComparison.check_environment",
       "type": "function"
     },
     {
@@ -25996,6 +26082,13 @@
       "type": "function"
     },
     {
+      "id": "tropoi.run.continuation._describe",
+      "kind": "function",
+      "module": "tropoi.run.continuation",
+      "qualname": "_describe",
+      "type": "function"
+    },
+    {
       "id": "tropoi.run.continuation._file_sha256",
       "kind": "function",
       "module": "tropoi.run.continuation",
@@ -26003,10 +26096,24 @@
       "type": "function"
     },
     {
+      "id": "tropoi.run.continuation._identified",
+      "kind": "function",
+      "module": "tropoi.run.continuation",
+      "qualname": "_identified",
+      "type": "function"
+    },
+    {
       "id": "tropoi.run.continuation._same_array",
       "kind": "function",
       "module": "tropoi.run.continuation",
       "qualname": "_same_array",
+      "type": "function"
+    },
+    {
+      "id": "tropoi.run.continuation.environment_difference",
+      "kind": "function",
+      "module": "tropoi.run.continuation",
+      "qualname": "environment_difference",
       "type": "function"
     },
     {

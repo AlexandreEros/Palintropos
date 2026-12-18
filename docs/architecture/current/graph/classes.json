@@ -4520,6 +4520,10 @@
         },
         {
           "kind": "method",
+          "name": "inventory"
+        },
+        {
+          "kind": "method",
           "name": "record"
         }
       ],
@@ -4541,11 +4545,19 @@
         },
         {
           "kind": "method",
+          "name": "_missing"
+        },
+        {
+          "kind": "method",
           "name": "_save"
         },
         {
           "kind": "method",
           "name": "check_end"
+        },
+        {
+          "kind": "method",
+          "name": "check_environment"
         },
         {
           "kind": "method",
