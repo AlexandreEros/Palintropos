@@ -1,0 +1,74 @@
+{
+ "capsule": "dev-thai-ben2-ck-layer-linear-sand-T21L40-5d-3f37a2e-t4",
+ "checked_at": {
+  "git_commit": "3f37a2e1a15bccb87d1881e7eabb6076b467ce98",
+  "python": "3.12.16"
+ },
+ "recorded": {
+  "definition": "dev-thai-ben2-ck-layer-linear-sand",
+  "overrides": [],
+  "config_sha256": "9cc23e22433d73d6236f61ade01051be9225fcdbd047bf5c9ed878201da4c8bd",
+  "execution_sha256": "e87afc06f22b170ae879dc480dfe27f38d86503b077caad05b664b68e25d2954"
+ },
+ "executed": {
+  "config_sha256": "9cc23e22433d73d6236f61ade01051be9225fcdbd047bf5c9ed878201da4c8bd",
+  "execution_fingerprint": "e87afc06f22b170ae879dc480dfe27f38d86503b077caad05b664b68e25d2954",
+  "run_directory": "dev-thai-ben2-ck-layer-linear-sand-e87afc06",
+  "code_defaults": [
+   "t_ref",
+   "raw_nu",
+   "raw_alpha",
+   "damping_scheme",
+   "hyperdiffusion_order",
+   "hyperdiffusion_efold_days",
+   "convection",
+   "drag",
+   "sponge",
+   "internal_heat_flux",
+   "perturbation_wind",
+   "perturbation_lmax",
+   "seed",
+   "keep_checkpoints",
+   "mean_last_days"
+  ]
+ },
+ "explicit": {
+  "document": "radiative.toml",
+  "overrides": 72,
+  "config_sha256": "9cc23e22433d73d6236f61ade01051be9225fcdbd047bf5c9ed878201da4c8bd",
+  "execution_fingerprint": "e87afc06f22b170ae879dc480dfe27f38d86503b077caad05b664b68e25d2954",
+  "run_directory": "dev-thai-ben2-ck-layer-linear-sand-e87afc06",
+  "code_defaults": [],
+  "replaced_preset": {
+   "atmosphere.composition": "thai_ben2",
+   "atmosphere.cp_temperature_k": 250.0
+  },
+  "stated_defaults": {
+   "t_ref": "integration.t_ref=300.0",
+   "raw_nu": "integration.raw_nu=0.1",
+   "raw_alpha": "integration.raw_alpha=0.53",
+   "damping_scheme": "integration.damping_scheme=\"centred\"",
+   "hyperdiffusion_order": "integration.hyperdiffusion_order=4",
+   "hyperdiffusion_efold_days": "integration.hyperdiffusion_efold=\"0.1 d\"",
+   "convection": "physics.convection=false",
+   "drag": "physics.drag=false",
+   "sponge": "physics.sponge=false",
+   "internal_heat_flux": "physics.internal_heat_flux_w_m2=0.0",
+   "perturbation_wind": "initial.perturbation_wind_m_s=0.1",
+   "perturbation_lmax": "initial.perturbation_lmax=8",
+   "seed": "initial.seed=20261110",
+   "keep_checkpoints": "output.keep_checkpoints=2",
+   "mean_last_days": "output.statistics_window=\"0 d\"",
+   "surface.max_iterations": "surface.newton_max_iterations=50"
+  },
+  "defaults_not_expressible": []
+ },
+ "identical": {
+  "config": true,
+  "config_sha256": true,
+  "execution_fingerprint": true,
+  "executed_matches_capsule": true,
+  "no_code_default_left": true
+ },
+ "differing_fields": []
+}

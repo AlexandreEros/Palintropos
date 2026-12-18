@@ -15,3 +15,14 @@ It has the same five days and the same atmosphere; the surface is the
   (days 1–5) and both checkpoints are not kept: their hashes are in
   `files-sha256.json`, and the checkpoints' hashes were read on the
   runtime.
+
+## Invocation: as executed, and an explicit equivalent
+
+This follows the owner's temporary accommodation for historical capsules (18 Dec 2026). It is not an amendment to [REPRODUCIBILITY.md](../../../REPRODUCIBILITY.md) and does not endorse the current configuration architecture.
+
+- **As executed** (`invocations.jsonl`): `tropoi run dev-thai-ben2-ck-layer-linear`. This names a definition, which REPRODUCIBILITY.md §3 does not allow in a canonical invocation. That record is kept unchanged.
+- **Explicit equivalent:** [`invocation/command-explicit.txt`](invocation/command-explicit.txt). It is `tropoi run radiative.toml` with the 66 overrides of [`invocation/sets-explicit.json`](invocation/sets-explicit.json).
+  - [`radiative.toml`](invocation/radiative.toml) is two lines, the schema and `model = "radiative"`. `tropoi run` cannot select a model without a document (#111).
+  - The named mixture `atmosphere.composition="thai_ben2"` with `cp_temperature_k=250.0` is replaced by the values it resolves to: `atmosphere.gas_constant_j_kg_k` and `atmosphere.cp_j_kg_k`.
+  - The experiment id and every value the executed run took from a code default are stated: `integration.t_ref=300.0`, `integration.raw_nu=0.1`, `integration.raw_alpha=0.53`, `integration.damping_scheme="centred"`, `integration.hyperdiffusion_order=4`, `integration.hyperdiffusion_efold="0.1 d"`, `physics.convection=false`, `physics.drag=false`, `physics.sponge=false`, `physics.internal_heat_flux_w_m2=0.0`, `initial.perturbation_wind_m_s=0.1`, `initial.perturbation_lmax=8`, `initial.seed=20261110`, `output.keep_checkpoints=2`, `output.statistics_window="0 d"`, and the integration, initial-state and output fields listed in `equivalence.json`.
+- **Checked at `3f37a2e`**, the commit that ran, on CPU, with no integration: [`../../../../tools/evidence/explicit_invocation.py`](../../../../tools/evidence/explicit_invocation.py). Both invocations resolve to the same configuration, `config_sha256` `1efcfafb…` (the capsule's recorded value) and execution fingerprint, so both name the run directory `dev-thai-ben2-ck-layer-linear-eb71bb58`. No resolved value comes from a code default. The written command also gives that `config_sha256` through the real command-line parser (`--show-config`). The result is [`invocation/equivalence.json`](invocation/equivalence.json).

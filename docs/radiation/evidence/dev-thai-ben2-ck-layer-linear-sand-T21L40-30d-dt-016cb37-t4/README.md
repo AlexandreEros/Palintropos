@@ -47,6 +47,23 @@ Each run directory holds both commands. Each resolves to that run's
 
 - `command-verbose.txt`, verbose: every value of the resolved document.
 
+### Explicit equivalents
+
+This follows the owner's temporary accommodation for historical capsules (18 Dec 2026). It is not an amendment to [REPRODUCIBILITY.md](../../../REPRODUCIBILITY.md) and does not endorse the current configuration architecture.
+
+`command.txt` and `command-verbose.txt` are the recorded commands, and both name the definition and the `thai_ben2` mixture. They are kept unchanged. Each run directory now also has an `invocation/` folder holding an explicit equivalent:
+- `radiative.toml` is two lines, the schema and `model = "radiative"`, because `tropoi run` cannot select a model without a document (#111).
+- The mixture is replaced by its gas constant and c_p.
+- The id and every value left to a code default are stated, so no resolved value comes from a code default.
+
+| Step | Explicit command | Overrides | `config_sha256` (recorded) | Run directory | Configuration, hash and fingerprint |
+|---|---|---:|---|---|---|
+| 600 s | [`dt600/invocation/command-explicit.txt`](dt600/invocation/command-explicit.txt) | 72 | `602e47df…` | `dev-thai-ben2-ck-layer-linear-sand-965ac589` | identical |
+| 900 s | [`dt900/invocation/command-explicit.txt`](dt900/invocation/command-explicit.txt) | 72 | `e678c17e…` | `dev-thai-ben2-ck-layer-linear-sand-00822e03` | identical |
+| 1200 s | [`dt1200/invocation/command-explicit.txt`](dt1200/invocation/command-explicit.txt) | 72 | `780162d7…` | `dev-thai-ben2-ck-layer-linear-sand-e7a95d8d` | identical |
+
+The equivalences were checked at `016cb37`, on CPU, with no integration, by [`tools/evidence/explicit_invocation.py`](../../../../tools/evidence/explicit_invocation.py). The 1200 s command also gives its recorded `config_sha256` through the real command-line parser (`--show-config`). The full results are in each `invocation/equivalence.json`.
+
 ## Outcome
 
 | Run | Result | Wall time |
