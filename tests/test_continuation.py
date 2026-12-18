@@ -125,6 +125,33 @@ def test_another_commit_needs_the_recorded_environment(tmp_path):
     assert p.basis == "verified-replay"
 
 
+def test_unidentified_code_never_establishes_the_same_commit(tmp_path):
+    """Codex review of #136: with no Git metadata on either side, None ==
+    None must not grant same-commit status; nor may a tree whose state is
+    unknown. Both are held to the replay conditions."""
+    unknown = {"git_commit": None, "git_dirty": None}
+    rd = _parent(tmp_path, _cfg(), code=unknown)
+    path = rd / "checkpoints" / "checkpoint-s000000010.npz"
+    p = ParentCheckpoint(path, _cfg().to_dict(), physics=True, code=dict(unknown),
+                         environment=ENV, allow_dirty=True)
+    assert p.basis == "verified-replay"
+    with pytest.raises(ContinuationError, match="unidentified source.*cupy"):
+        ParentCheckpoint(path, _cfg().to_dict(), physics=True, code=dict(unknown),
+                         environment=dict(ENV, cupy="14.1.0"), allow_dirty=True)
+    # the same commit on both sides, but the parent's tree state unknown
+    half = {"git_commit": CODE["git_commit"], "git_dirty": None}
+    rd = _parent(tmp_path / "half", _cfg(), code=half)
+    path = rd / "checkpoints" / "checkpoint-s000000010.npz"
+    p = ParentCheckpoint(path, _cfg().to_dict(), physics=True, code=CODE, environment=ENV)
+    assert p.basis == "verified-replay"
+    # and an identified parent continued by unidentified code
+    rd = _parent(tmp_path / "known", _cfg())
+    path = rd / "checkpoints" / "checkpoint-s000000010.npz"
+    p = ParentCheckpoint(path, _cfg().to_dict(), physics=True, code=dict(unknown),
+                         environment=ENV, allow_dirty=True)
+    assert p.basis == "verified-replay"
+
+
 # -- the bitwise comparison ---------------------------------------------------------
 
 def _comparison(tmp_path, *, required=True):
@@ -179,6 +206,84 @@ def test_a_replay_across_commits_may_not_outrun_its_parent(tmp_path):
     _comparison(tmp_path / "same", required=False)[0].check_end(10 ** 6)
 
 
+def test_resuming_a_replay_rechecks_the_environment(tmp_path):
+    """Codex review of #136: a verified replay stopped and resumed after
+    the environment changed must be refused, not only at admission."""
+    ref, out = _comparison(tmp_path)
+    (out / "parent.json").write_text(json.dumps(dict(ref.parent, basis="verified-replay")))
+    again = ReferenceComparison.load(out)
+    assert again.required
+    again.check_environment(dict(ENV))
+    with pytest.raises(ContinuationError, match="cannot be resumed here.*cupy"):
+        again.check_environment(dict(ENV, cupy="14.1.0"))
+    with pytest.raises(ContinuationError, match="device"):
+        again.check_environment({k: v for k, v in ENV.items() if k != "device"})
+    # a same-commit continuation resumes as an ordinary run does
+    same, _ = _comparison(tmp_path / "same", required=False)
+    same.check_environment({})
+
+
+def test_a_missing_or_changed_parent_reference_fails_a_replay(tmp_path):
+    """Codex review of #136: which references a replay must compare is
+    fixed when it is admitted; one that disappears or changes later is a
+    failure, never a skipped comparison."""
+    arrays = {"x_curr": np.full((3, 2), 10.0), "x_prev": np.zeros((3, 2))}
+    ref, out = _comparison(tmp_path)
+    assert ref.parent["reference"]["checkpoints"].keys() == {"10", "20"}
+    assert ref.parent["reference"]["states"] == ["states/state-s0000010.npy"]
+    parent_dir = tmp_path / "parent"
+
+    # a checkpoint pruned (or the whole parent moved) during the replay
+    (parent_dir / "checkpoints" / "checkpoint-s000000010.npz").unlink()
+    with pytest.raises(ContinuationError, match="checkpoint-s000000010.*missing"):
+        ref.checkpoint(10, arrays, _meta(10))
+    assert json.loads((out / "verification.json").read_text())["status"] == "mismatch"
+    # ... and the coverage rule still counts it, from the recorded inventory
+    ref, _ = _comparison(tmp_path / "pruned")
+    (tmp_path / "pruned" / "parent" / "checkpoints" / "checkpoint-s000000010.npz").unlink()
+    with pytest.raises(ContinuationError, match=r"\[10\] were not compared"):
+        ref.checkpoint(15, arrays, _meta(15))
+
+    # a checkpoint replaced after admission
+    ref, _ = _comparison(tmp_path / "replaced")
+    write_checkpoint(tmp_path / "replaced" / "parent" / "checkpoints", 10,
+                     {"x_curr": np.full((3, 2), 10.0), "x_prev": np.zeros((3, 2))},
+                     {"day": 1.0, "stepper": {"step": 10}, "series": {"day": [10]},
+                      "config_sha256": _cfg().sha256(), "code": CODE, "environment": {}})
+    with pytest.raises(ContinuationError, match="changed after the replay was admitted"):
+        ref.checkpoint(10, arrays, _meta(10))
+
+    # a state file and a whole-run file that were there at admission
+    ref, _ = _comparison(tmp_path / "states")
+    (tmp_path / "states" / "parent" / "states" / "state-s0000010.npy").unlink()
+    with pytest.raises(ContinuationError, match="state-s0000010.*missing"):
+        ref.file("states/state-s0000010.npy", np.arange(4.0))
+    rd = _parent(tmp_path / "finals", _cfg())
+    (rd / "series.json").write_text("{}")
+    p = ParentCheckpoint(rd / "checkpoints" / "checkpoint-s000000000.npz", _cfg().to_dict(),
+                         physics=True, code=CODE, environment=ENV)
+    (tmp_path / "finals" / "child").mkdir()
+    ref = ReferenceComparison(tmp_path / "finals" / "child", p.record(), required=True)
+    (rd / "series.json").unlink()
+    with pytest.raises(ContinuationError, match="series.json.*missing"):
+        ref.final("series.json", b"{}")
+    ref.final("means.npz", b"")                     # absent at admission: not required
+
+    # a same-commit continuation keeps comparing only what exists
+    same, _ = _comparison(tmp_path / "same", required=False)
+    (tmp_path / "same" / "parent" / "states" / "state-s0000010.npy").unlink()
+    same.file("states/state-s0000010.npy", np.arange(4.0))
+
+
+def test_a_replay_record_without_an_inventory_cannot_be_resumed(tmp_path):
+    ref, out = _comparison(tmp_path)
+    record = {k: v for k, v in ref.parent.items() if k != "reference"}
+    record["basis"] = "verified-replay"
+    (out / "parent.json").write_text(json.dumps(record))
+    with pytest.raises(ContinuationError, match="no inventory"):
+        ReferenceComparison.load(out)
+
+
 # -- end to end on the GPU -------------------------------------------------------------
 
 def _tiny_run_config(**changes) -> RadiativeConfig:
@@ -200,6 +305,7 @@ def test_a_continuation_with_another_cadence_reproduces_its_parent(tmp_path, mon
     parent snapshot stops a second child; a third, on a pretend other
     commit, is a verified replay."""
     from tropoi.run.radiative import experiment as rx
+    real_environment = rx.environment_identity
     clean = {"git_commit": "c" * 40, "git_dirty": False}
     monkeypatch.setattr(rx, "code_identity", lambda: dict(clean))
     quiet = dict(allow_dirty=True, log=lambda s: None)
@@ -247,6 +353,12 @@ def test_a_continuation_with_another_cadence_reproduces_its_parent(tmp_path, mon
     assert replay.parent.basis == "verified-replay"
     assert replay.run()["status"] == "completed"
     assert json.loads((tmp_path / "replay" / "verification.json").read_text())["status"] == "ok"
+    # resumed in another environment: refused (Codex review of #136)
+    monkeypatch.setattr(rx, "environment_identity",
+                        lambda: dict(real_environment(), cupy="0.0.0-other"))
+    with pytest.raises(rx.RunError, match="cannot be resumed here.*cupy"):
+        rx.RadiativeRun(child_cfg, tmp_path / "replay", **quiet)
+    monkeypatch.setattr(rx, "environment_identity", real_environment)
     longer = _tiny_run_config(state_every_steps=6, days=3)
     with pytest.raises(rx.RunError, match="different numerical experiment.*days"):
         rx.RadiativeRun(longer, tmp_path / "longer", continue_from=ckpt, **quiet)

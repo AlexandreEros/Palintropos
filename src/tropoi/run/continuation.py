@@ -17,14 +17,22 @@ What has to agree, and why
   reads them. Any field not listed counts as numerical, so a missing
   entry can only cause a refusal. ``config_sha256`` itself is unchanged and
   is recorded as provenance.
-* **Code.** The same commit continues as a resume would. A different commit
-  is admitted only as a *verified replay* (owner ruling, 16 Dec 2026). The
-  checkpoint's recorded computational environment must equal the current
-  one. The run must not go past the parent's last checkpoint. Every array
-  the two runs both write, every parent checkpoint in the interval
+* **Code.** The same commit continues as a resume would, but only when both
+  sides are identified: a recorded commit and a tree known to be clean. Any
+  other case (another commit, a modified tree, or code whose commit or
+  state is unknown) is admitted only as a *verified replay* (owner ruling,
+  16 Dec 2026). The checkpoint's recorded computational environment must
+  equal the current one, when the replay starts and again whenever it is
+  resumed. The run must not go past the parent's last checkpoint. Every
+  array the two runs both write, every parent checkpoint in the interval
   included, must be identical bit for bit. The first difference stops the
   run. Such a replay establishes equivalence for that trajectory and
   interval only, not between the two commits in general.
+* **Reference inventory.** At admission ``parent.json`` records which
+  parent outputs a verified replay must be compared with: the SHA-256 of
+  each parent checkpoint after the start, and the names of the parent's
+  state files and whole-run files. A required reference that is missing or
+  changed later is a failure, never a skipped comparison.
 
 Whatever the basis, every coincident output is compared with the parent's
 (:class:`ReferenceComparison`), and the evidence is kept in
@@ -40,7 +48,8 @@ from typing import Any, Optional
 import numpy as np
 
 __all__ = ["OBSERVATION_FIELDS", "ContinuationError", "ParentCheckpoint", "numerical_difference",
-           "ReferenceComparison", "PARENT_RECORD", "VERIFICATION_RECORD"]
+           "environment_difference", "ReferenceComparison", "PARENT_RECORD",
+           "VERIFICATION_RECORD", "FINAL_FILES"]
 
 PARENT_RECORD = "parent.json"
 VERIFICATION_RECORD = "verification.json"
@@ -68,6 +77,30 @@ _TRAJECTORY_META = ("day", "stepper", "coupling", "sample_step", "boundary_layer
 
 class ContinuationError(RuntimeError):
     """A continuation that cannot be admitted, or a replay that diverged."""
+
+
+#: Whole-run files compared when a continuation reaches its parent's end.
+FINAL_FILES = ("series.json", "means.npz")
+
+
+def _identified(code: dict) -> bool:
+    """Whether ``code`` names a commit and a tree known to be clean. Only
+    then can two identities establish that the code is the same."""
+    return bool(code.get("git_commit")) and code.get("git_dirty") is False
+
+
+def _describe(code: dict) -> str:
+    if not code.get("git_commit"):
+        return "an unidentified source"
+    dirty = code.get("git_dirty")
+    tag = " (modified)" if dirty else (" (state unknown)" if dirty is None else "")
+    return f"commit {code['git_commit']}{tag}"
+
+
+def environment_difference(recorded: dict, current: dict) -> list[str]:
+    """The environment keys whose values differ (sorted)."""
+    keys = sorted(set(recorded) | set(current))
+    return [k for k in keys if recorded.get(k) != current.get(k)]
 
 
 def _canonical_sha256(config: dict) -> str:
@@ -146,26 +179,23 @@ class ParentCheckpoint:
         self.step = int(self.meta["stepper"]["step"])
         self.parent_code = dict(self.meta.get("code") or {})
         self.parent_environment = dict(self.meta.get("environment") or {})
-        dirty = bool(self.parent_code.get("git_dirty") or code.get("git_dirty"))
         if self.parent_code.get("git_dirty") and not allow_dirty:
             raise ContinuationError(f"{self.path} was written from a modified source tree "
                                     "(pass allow_dirty for development runs)")
-        # A modified tree is not identified by its commit, so it is held to
-        # the replay conditions even on the same commit.
-        if self.parent_code.get("git_commit") == code.get("git_commit") and not dirty:
+        # A modified tree, or code whose commit or state is unknown, is not
+        # identified by its commit: it is held to the replay conditions even
+        # when the two commits read the same (None == None included).
+        if (_identified(self.parent_code) and _identified(code)
+                and self.parent_code["git_commit"] == code["git_commit"]):
             self.basis = "same-commit"
         else:
-            keys = sorted(set(self.parent_environment) | set(environment))
-            env_diff = [k for k in keys
-                        if self.parent_environment.get(k) != environment.get(k)]
+            env_diff = environment_difference(self.parent_environment, environment)
             if env_diff:
                 raise ContinuationError(
-                    f"{self.path} was written by commit {self.parent_code.get('git_commit')}"
-                    f"{' (modified)' if self.parent_code.get('git_dirty') else ''}; this code "
-                    f"is {code.get('git_commit')}{' (modified)' if code.get('git_dirty') else ''}"
-                    ". A replay across commits or from a modified tree is admitted only in "
-                    "the computational environment that wrote the checkpoint, and these "
-                    "differ: "
+                    f"{self.path} was written by {_describe(self.parent_code)}; this code "
+                    f"is {_describe(code)}. A replay across commits, from a modified tree "
+                    "or from unidentified code is admitted only in the computational "
+                    "environment that wrote the checkpoint, and these differ: "
                     + ", ".join(f"{k} ({self.parent_environment.get(k)!r} -> "
                                 f"{environment.get(k)!r})" for k in env_diff))
             self.basis = "verified-replay"
@@ -175,6 +205,17 @@ class ParentCheckpoint:
     def _listing(self):
         from tropoi.run.held_suarez.checkpoint import list_checkpoints
         return list_checkpoints(self.run_dir / "checkpoints")
+
+    def inventory(self) -> dict:
+        """The parent outputs a verified replay must be compared with: the
+        SHA-256 of each checkpoint after the start, and the names of the
+        state files and whole-run files present at admission."""
+        checkpoints = {str(s): _file_sha256(p) for s, p in self._listing() if s > self.step}
+        states_dir = self.run_dir / "states"
+        states = sorted(f"states/{p.name}" for p in states_dir.glob("*.npy")) \
+            if states_dir.is_dir() else []
+        finals = [n for n in FINAL_FILES if (self.run_dir / n).is_file()]
+        return {"checkpoints": checkpoints, "states": states, "finals": finals}
 
     def record(self) -> dict:
         experiment = {}
@@ -190,7 +231,8 @@ class ParentCheckpoint:
                 "meta_sha256": self.meta["meta_sha256"], "step": self.step,
                 "day": self.meta.get("day"), "config_sha256": self.config_sha256,
                 "code": self.parent_code, "environment": self.parent_environment,
-                "basis": self.basis, "last_checkpoint_step": self.last_step}
+                "basis": self.basis, "last_checkpoint_step": self.last_step,
+                "reference": self.inventory()}
 
 
 def _same_array(a: np.ndarray, b: np.ndarray) -> Optional[str]:
@@ -207,10 +249,13 @@ def _same_array(a: np.ndarray, b: np.ndarray) -> Optional[str]:
 class ReferenceComparison:
     """Compares a continuation's outputs with its parent's, bit for bit.
 
-    ``required``: refuse unless every parent checkpoint after the start, up
-    to the last step reached, has been compared (a verified replay). Every
-    method raises :class:`ContinuationError` at the first difference, after
-    writing it to ``verification.json``."""
+    ``required``: a verified replay. Refuse unless every parent checkpoint
+    after the start, up to the last step reached, has been compared. Which
+    references are required comes from the inventory recorded at admission
+    (``parent["reference"]``), never from the files that remain: a required
+    reference that is missing, or a checkpoint whose SHA-256 has changed, is
+    a failure. Every method raises :class:`ContinuationError` at the first
+    difference, after writing it to ``verification.json``."""
 
     def __init__(self, run_dir, parent: dict, *, required: bool,
                  state: Optional[dict] = None) -> None:
@@ -224,6 +269,36 @@ class ReferenceComparison:
         self.files: list[str] = list(state.get("files", []))
         self.finals: list[str] = list(state.get("finals", []))
         self.parent = parent
+        inventory = parent.get("reference")
+        if required and not isinstance(inventory, dict):
+            raise ContinuationError(
+                f"{self.run_dir / PARENT_RECORD} records no inventory of the parent's "
+                "outputs, so a verified replay cannot know which references it must "
+                "compare; start the replay again in a new directory")
+        inventory = inventory or {}
+        self.required_checkpoints: dict[int, str] = {
+            int(k): v for k, v in (inventory.get("checkpoints") or {}).items()}
+        self.required_files = frozenset(inventory.get("states") or ())
+        self.required_finals = frozenset(inventory.get("finals") or ())
+
+    def check_environment(self, environment: dict) -> None:
+        """Before a verified replay is resumed: the current environment must
+        still be the one that wrote the parent checkpoint, as at admission."""
+        if not self.required:
+            return
+        recorded = dict(self.parent.get("environment") or {})
+        diff = environment_difference(recorded, environment)
+        if diff:
+            raise ContinuationError(
+                f"{self.run_dir} is a replay across commits, admitted only in the "
+                "computational environment that wrote its parent checkpoint; it cannot be "
+                "resumed here, because these differ: "
+                + ", ".join(f"{k} ({recorded.get(k)!r} -> {environment.get(k)!r})"
+                            for k in diff))
+
+    def _missing(self, what: str) -> None:
+        self._fail(what, "a required parent reference is missing; it was present when the "
+                         "replay was admitted")
 
     @classmethod
     def load(cls, run_dir) -> Optional["ReferenceComparison"]:
@@ -272,6 +347,8 @@ class ReferenceComparison:
         with the parent's, when the parent has it."""
         ref = self.parent_dir / relative
         if not ref.is_file():
+            if self.required and relative in self.required_files:
+                self._missing(relative)
             return
         problem = _same_array(np.asarray(array), np.load(ref, allow_pickle=False))
         if problem:
@@ -283,6 +360,12 @@ class ReferenceComparison:
         same step, then check that no parent checkpoint was skipped."""
         from tropoi.run.held_suarez.checkpoint import checkpoint_name, read_checkpoint
         ref = self.parent_dir / "checkpoints" / checkpoint_name(step)
+        if self.required and step in self.required_checkpoints:
+            if not ref.is_file():
+                self._missing(ref.name)
+            if _file_sha256(ref) != self.required_checkpoints[step]:
+                self._fail(ref.name, "the parent checkpoint changed after the replay was "
+                                     "admitted (SHA-256 differs from parent.json)")
         if ref.is_file():
             ref_arrays, ref_meta = read_checkpoint(ref)
             if set(ref_arrays) != set(arrays):
@@ -298,8 +381,7 @@ class ReferenceComparison:
             if step not in self.checkpoints:
                 self.checkpoints.append(step)
         if self.required:
-            from tropoi.run.held_suarez.checkpoint import list_checkpoints
-            missed = [s for s, _ in list_checkpoints(self.parent_dir / "checkpoints")
+            missed = [s for s in sorted(self.required_checkpoints)
                       if self.start < s <= step and s not in self.checkpoints]
             if missed:
                 self._fail(f"step {step}",
@@ -312,6 +394,8 @@ class ReferenceComparison:
         parent's; called only when this run stands at the parent's last step."""
         ref = self.parent_dir / name
         if not ref.is_file():
+            if self.required and name in self.required_finals:
+                self._missing(name)
             return
         if name.endswith(".npz"):
             import io

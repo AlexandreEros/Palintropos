@@ -138,6 +138,10 @@ class RadiativeRun:
         self.parent: Optional[ParentCheckpoint] = None
         try:
             self.reference = ReferenceComparison.load(rd)
+            if self.reference is not None and cfg_file.exists() and found:
+                # resuming a continuation: a verified replay is held to its
+                # parent's environment again, not only when it was admitted
+                self.reference.check_environment(environment_identity())
             if continue_from is not None:
                 given = pathlib.Path(continue_from).resolve()
                 if cfg_file.exists() and found:
