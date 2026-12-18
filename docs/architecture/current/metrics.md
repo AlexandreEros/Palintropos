@@ -9,40 +9,40 @@ Nodes are analysed modules; a directed edge A -> B means A has at least one stat
 * **all imports**: every static import statement, wherever it appears;
 * **import-time**: only edges with at least one import statement at module scope (executed when the importing module is imported). Edges made only of function-scope or `if TYPE_CHECKING:` imports are dropped.
 
-Edge counts by scope set: `function`: 246, `function+module`: 9, `function+type_checking`: 1, `module`: 353, `type_checking`: 6.
+Edge counts by scope set: `function`: 247, `function+module`: 9, `function+type_checking`: 1, `module`: 354, `type_checking`: 6.
 
 | Metric | all imports | import-time |
 |---|---|---|
-| Nodes \|V\| | 187 | 187 |
-| Directed edges \|E\| | 615 | 362 |
-| Density | 0.017682 | 0.010408 |
+| Nodes \|V\| | 188 | 188 |
+| Directed edges \|E\| | 617 | 363 |
+| Density | 0.01755 | 0.010325 |
 | Weakly connected components | 1 | 8 |
-| WCC sizes | 187 | 173, 8, 1, 1, 1, 1, 1, 1 |
-| Strongly connected components | 183 | 187 |
+| WCC sizes | 188 | 174, 8, 1, 1, 1, 1, 1, 1 |
+| Strongly connected components | 184 | 188 |
 | Nontrivial SCCs | 2 | 0 |
 | Nontrivial SCC sizes | 4, 2 | - |
 | Nodes in cycles | 6 | 0 |
-| Fraction of nodes in cycles | 0.032086 | 0 |
+| Fraction of nodes in cycles | 0.031915 | 0 |
 | Sources (in-degree 0) | 8 | 51 |
-| Sinks (out-degree 0) | 46 | 63 |
+| Sinks (out-degree 0) | 46 | 64 |
 | Reciprocal pairs | 1 | 0 |
-| Reciprocity | 0.003252 | 0 |
+| Reciprocity | 0.003241 | 0 |
 | In-degree min / median / max | 0 / 2 / 17 | 0 / 1 / 14 |
-| In-degree mean | 3.28877 | 1.935829 |
-| In-degree quartiles | 1, 2, 4 | 0, 1, 2.5 |
+| In-degree mean | 3.281915 | 1.930851 |
+| In-degree quartiles | 1, 2, 4 | 0, 1, 2.25 |
 | In-degree zeros | 8 | 51 |
 | Out-degree min / median / max | 0 / 2 / 26 | 0 / 1 / 10 |
-| Out-degree mean | 3.28877 | 1.935829 |
+| Out-degree mean | 3.281915 | 1.930851 |
 | Out-degree quartiles | 1, 2, 5 | 0, 1, 3 |
-| Out-degree zeros | 46 | 63 |
-| Condensation nodes | 183 | 187 |
-| Condensation edges | 598 | 362 |
-| Condensation sources / sinks | 8 / 46 | 51 / 63 |
+| Out-degree zeros | 46 | 64 |
+| Condensation nodes | 184 | 188 |
+| Condensation edges | 600 | 363 |
+| Condensation sources / sinks | 8 / 46 | 51 / 64 |
 | Condensation longest path (edges) | 15 | 7 |
 
-In-degree histogram (all imports) {degree: modules}: 0: 8, 1: 48, 2: 43, 3: 23, 4: 22, 5: 10, 6: 10, 7: 6, 8: 7, 9: 1, 10: 3, 11: 2, 12: 2, 14: 1, 17: 1
+In-degree histogram (all imports) {degree: modules}: 0: 8, 1: 48, 2: 44, 3: 23, 4: 23, 5: 8, 6: 11, 7: 6, 8: 7, 9: 1, 10: 3, 11: 2, 12: 2, 14: 1, 17: 1
 
-Out-degree histogram (all imports) {degree: modules}: 0: 46, 1: 33, 2: 30, 3: 15, 4: 13, 5: 12, 6: 7, 7: 6, 8: 6, 9: 5, 10: 6, 11: 3, 13: 2, 21: 1, 22: 1, 26: 1
+Out-degree histogram (all imports) {degree: modules}: 0: 46, 1: 34, 2: 30, 3: 15, 4: 13, 5: 12, 6: 7, 7: 6, 8: 6, 9: 4, 10: 7, 11: 3, 13: 2, 21: 1, 22: 1, 26: 1
 
 **Top 10 fan-in (all imports)** (ties at cutoff: 1)
 
@@ -59,7 +59,7 @@ Out-degree histogram (all imports) {degree: modules}: 0: 46, 1: 33, 2: 30, 3: 15
 | `tropoi.spatial.specification` | 10 |
 | `tropoi.temporal.integration` | 9 |
 
-**Top 10 fan-out (all imports)** (ties at cutoff: 6)
+**Top 10 fan-out (all imports)** (ties at cutoff: 7)
 
 | Node | Degree |
 |---|---|
@@ -90,8 +90,8 @@ Every module is mapped to its containing package (a package's `__init__` to the 
 | Metric | packages |
 |---|---|
 | Nodes \|V\| | 30 |
-| Directed edges \|E\| | 142 |
-| Density | 0.163218 |
+| Directed edges \|E\| | 144 |
+| Density | 0.165517 |
 | Weakly connected components | 1 |
 | WCC sizes | 30 |
 | Strongly connected components | 20 |
@@ -102,13 +102,13 @@ Every module is mapped to its containing package (a package's `__init__` to the 
 | Sources (in-degree 0) | 1 |
 | Sinks (out-degree 0) | 4 |
 | Reciprocal pairs | 5 |
-| Reciprocity | 0.070423 |
-| In-degree min / median / max | 0 / 4 / 15 |
-| In-degree mean | 4.733333 |
-| In-degree quartiles | 2, 4, 6 |
+| Reciprocity | 0.069444 |
+| In-degree min / median / max | 0 / 4.5 / 15 |
+| In-degree mean | 4.8 |
+| In-degree quartiles | 2, 4.5, 6.75 |
 | In-degree zeros | 1 |
 | Out-degree min / median / max | 0 / 3.5 / 13 |
-| Out-degree mean | 4.733333 |
+| Out-degree mean | 4.8 |
 | Out-degree quartiles | 1, 3.5, 8.5 |
 | Out-degree zeros | 4 |
 | Condensation nodes | 20 |
@@ -116,7 +116,7 @@ Every module is mapped to its containing package (a package's `__init__` to the 
 | Condensation sources / sinks | 1 / 4 |
 | Condensation longest path (edges) | 9 |
 
-**Top 10 fan-in (packages)** (ties at cutoff: 4)
+**Top 10 fan-in (packages)** (ties at cutoff: 3)
 
 | Node | Degree |
 |---|---|
@@ -127,9 +127,9 @@ Every module is mapped to its containing package (a package's `__init__` to the 
 | `tropoi.representation.archive` | 8 |
 | `tropoi.spatial.grids` | 8 |
 | `tropoi.numerics.native` | 7 |
+| `tropoi.run` | 7 |
 | `tropoi.physics` | 6 |
 | `tropoi.representation.visual` | 6 |
-| `tropoi.run` | 6 |
 
 **Top 10 fan-out (packages)** (ties at cutoff: 2)
 
@@ -141,7 +141,7 @@ Every module is mapped to its containing package (a package's `__init__` to the 
 | `tropoi.representation.visual` | 10 |
 | `tropoi.run.bve` | 10 |
 | `tropoi.run.pe` | 10 |
-| `tropoi.run.radiative` | 9 |
+| `tropoi.run.radiative` | 10 |
 | `tropoi.run.swe` | 9 |
 | `tropoi.temporal` | 7 |
 | `tropoi.representation.archive` | 6 |
@@ -209,17 +209,17 @@ Module-level import edges involved: 2.
 
 ## Class graph
 
-* Classes: 265
-* Classes in at least one `inherits` edge (drawn in `class-inheritance.mmd`): 25; with neither an analysed base nor an analysed subclass: 240
+* Classes: 268
+* Classes in at least one `inherits` edge (drawn in `class-inheritance.mmd`): 25; with neither an analysed base nor an analysed subclass: 243
 * `inherits` edges between analysed classes: 16
 * `nests` edges (class defined in a class body): 0
-* Bases outside the analysed package: `ArithmeticError` x1, `RuntimeError` x10, `UserWarning` x1, `ValueError` x24, `abc.ABC` x2, `collections.abc.Mapping` x1, `ctypes.Structure` x3, `enum.Enum` x2, `http.server.BaseHTTPRequestHandler` x1, `http.server.ThreadingHTTPServer` x1, `str` x2, `typing.NamedTuple` x2, `typing.Protocol` x3
+* Bases outside the analysed package: `ArithmeticError` x1, `RuntimeError` x11, `UserWarning` x1, `ValueError` x24, `abc.ABC` x2, `collections.abc.Mapping` x1, `ctypes.Structure` x3, `enum.Enum` x2, `http.server.BaseHTTPRequestHandler` x1, `http.server.ThreadingHTTPServer` x1, `str` x2, `typing.NamedTuple` x2, `typing.Protocol` x3
 
 ## Call graph
 
-* Nodes (functions, methods, classes): 2519
-* Edges by kind: `call` 1880, `constructor` 82, `instantiate` 645, `override` 6, `self` 463, `super` 4
-* Call sites by resolution outcome: builtin 5209, external 3261, internal 4079, unresolved 5457
+* Nodes (functions, methods, classes): 2546
+* Edges by kind: `call` 1899, `constructor` 84, `instantiate` 655, `override` 6, `self` 478, `super` 4
+* Call sites by resolution outcome: builtin 5255, external 3294, internal 4150, unresolved 5552
 
 | Scoped graph | Roots | Depth | Nodes | Edges | Truncated nodes | Reachable (unbounded) |
 |---|---|---|---|---|---|---|

@@ -110,7 +110,8 @@ def invocation_record(resolved, control, code: Optional[dict]) -> dict:
             "overrides": list(document.overrides),
             "control": {"until": control.until, "max_wall_hours": control.max_wall_hours,
                         "workers": control.workers, "allow_dirty": control.allow_dirty,
-                        "out": control.out}}
+                        "out": control.out,
+                        "continue_from": getattr(control, "continue_from", None)}}
 
 
 def write_record(run_dir, resolved, control, code: Optional[dict]) -> None:

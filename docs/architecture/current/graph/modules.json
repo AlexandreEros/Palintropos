@@ -2594,6 +2594,14 @@
     {
       "kind": "imports",
       "scopes": [
+        "function"
+      ],
+      "source": "tropoi.run.continuation",
+      "target": "tropoi.run.held_suarez.checkpoint"
+    },
+    {
+      "kind": "imports",
+      "scopes": [
         "module"
       ],
       "source": "tropoi.run.custom",
@@ -3158,6 +3166,14 @@
       ],
       "source": "tropoi.run.experiment.models",
       "target": "tropoi.run.bve.config"
+    },
+    {
+      "kind": "imports",
+      "scopes": [
+        "function"
+      ],
+      "source": "tropoi.run.experiment.models",
+      "target": "tropoi.run.continuation"
     },
     {
       "kind": "imports",
@@ -3734,6 +3750,14 @@
       ],
       "source": "tropoi.run.radiative.experiment",
       "target": "tropoi.physics.surface"
+    },
+    {
+      "kind": "imports",
+      "scopes": [
+        "module"
+      ],
+      "source": "tropoi.run.radiative.experiment",
+      "target": "tropoi.run.continuation"
     },
     {
       "kind": "imports",
@@ -6469,6 +6493,24 @@
       ],
       "third_party_imports": [
         "cupy",
+        "numpy"
+      ]
+    },
+    {
+      "category": "code",
+      "dynamic_import_calls": 0,
+      "id": "tropoi.run.continuation",
+      "is_package": false,
+      "path": "tropoi/run/continuation.py",
+      "stdlib_imports": [
+        "__future__",
+        "hashlib",
+        "io",
+        "json",
+        "pathlib",
+        "typing"
+      ],
+      "third_party_imports": [
         "numpy"
       ]
     },

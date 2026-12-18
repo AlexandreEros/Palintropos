@@ -50,6 +50,13 @@ audits and earlier agent conventions that say otherwise.
   an owner decision. A threshold an agent chose, or one copied from a
   different experiment, is a diagnostic to report, not a gate. Report
   "not evaluated" as not evaluated.
+- **Run states are inputs; bitwise belongs to continuation** (16 Dec 2026).
+  A saved state or checkpoint from any run may start a new experiment,
+  modified or not, or continue its parent exactly; only the latter must
+  reproduce the parent bit for bit. A continuation on another commit is
+  admitted only in the recorded environment and only while every array it
+  shares with the parent matches. See
+  [docs/REPRODUCIBILITY.md](docs/REPRODUCIBILITY.md#4-restricted-exceptions-for-scientific-datasets).
 - **Git is the historical record** (5 and 9 Dec 2026). Documentation
   describes the project as it is now. Rewrite, consolidate or delete
   outdated prose instead of appending dated corrections, and do not create

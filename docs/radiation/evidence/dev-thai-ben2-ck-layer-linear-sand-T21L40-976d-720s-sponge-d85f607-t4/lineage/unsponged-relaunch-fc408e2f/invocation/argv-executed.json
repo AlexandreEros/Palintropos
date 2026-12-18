@@ -1,0 +1,20 @@
+[
+ "run",
+ "dev-thai-ben2-ck-layer-linear-sand",
+ "--set",
+ "integration.step=\"720 s\"",
+ "--set",
+ "physics.radiation_interval_steps=5",
+ "--set",
+ "time.duration=\"976 d\"",
+ "--set",
+ "output.state_interval_steps=122",
+ "--set",
+ "output.state_interval=\"976 d\"",
+ "--set",
+ "output.checkpoint_interval=\"5 d\"",
+ "--set",
+ "output.keep_checkpoints=40",
+ "--out",
+ "/content/out-d976"
+]
