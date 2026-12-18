@@ -35,10 +35,12 @@ truncation of the heating); it is reported, never corrected.
 
 With a conductive surface the substrate is checked the same way, every
 day: ``substrate_energy_residual`` is the change of its stored enthalpy
-over the day minus the time-mean flux it absorbed (``surface_net``), and
-``system_energy_residual`` that of atmosphere plus substrate minus what
-crossed the top of the atmosphere and the interior flux
-(``column_energy_tendency + surface_net``). The substrate's Newton
+over the day minus the time-mean fluxes it absorbed, from the air above
+(``surface_net``) and the geothermal flux through its base
+(``substrate_geothermal``), and ``system_energy_residual`` that of
+atmosphere plus substrate minus what crossed the top of the atmosphere, the
+interior flux and the geothermal flux
+(``column_energy_tendency + surface_net + substrate_geothermal``). The substrate's Newton
 statistics and temperature extremes over the day are recorded beside them.
 """
 from __future__ import annotations
@@ -60,11 +62,30 @@ from tropoi.run.held_suarez.experiment import (RunError, _now, code_identity,
                                                daily_sample, environment_identity)
 from tropoi.run.radiative.config import DAY_SECONDS, RadiativeConfig
 
-__all__ = ["RadiativeRun", "RunError", "CheckpointError", "coupling_state"]
+__all__ = ["RadiativeRun", "RunError", "CheckpointError", "coupling_state",
+           "ground_energy_residuals"]
 
 _MEAN_FIELDS = ("u", "v", "T", "usvs", "vsTs")
 _BUDGET_FIELDS = ("toa_net_down", "olr", "absorbed_stellar", "bottom_net_down", "sensible",
                   "interior", "column_energy_tendency", "surface_net")
+
+
+def ground_energy_residuals(atmosphere_rate: float, substrate_rate: float,
+                            budget: dict) -> tuple[float, float]:
+    """(substrate, system) energy residuals in W m^-2 over a sample interval.
+
+    ``atmosphere_rate`` and ``substrate_rate`` are the area-mean rates of
+    change of the stored energies over the interval; ``budget`` holds the
+    coupling's time means over it. The ground gains what it took from the
+    air (``surface_net``) and the geothermal flux through its base
+    (``substrate_geothermal``); atmosphere and ground together gain what
+    crossed the top and the interior flux (``column_energy_tendency +
+    surface_net``) plus that geothermal flux."""
+    geothermal = budget["substrate_geothermal"]
+    substrate = substrate_rate - budget["surface_net"] - geothermal
+    system = (atmosphere_rate + substrate_rate - budget["column_energy_tendency"]
+              - budget["surface_net"] - geothermal)
+    return substrate, system
 
 
 def coupling_state(meta: dict, arrays: dict) -> dict:
@@ -217,6 +238,7 @@ class RadiativeRun:
                 row.update({f"substrate_{k}": v for k, v in
                             self.coupling.substrate_extremes_since_reset(reset=True).items()})
                 row["substrate_energy_tendency"] = budget["substrate_energy_tendency"]
+                row["substrate_geothermal"] = budget["substrate_geothermal"]
                 row["substrate_newton_residual"] = budget["substrate_residual"]
             # lowest-full-level wind speed (plan §2e, M7); an upper bound on
             # |u| there, so the criterion can be judged from the series alone
@@ -234,10 +256,8 @@ class RadiativeRun:
             if "substrate_energy" in row and self._substrate_prev is not None:
                 sub_rate = (row["substrate_energy"] - self._substrate_prev) / elapsed
                 row["substrate_energy_rate"] = sub_rate
-                row["substrate_energy_residual"] = sub_rate - budget["surface_net"]
-                row["system_energy_residual"] = (rate + sub_rate
-                                                 - budget["column_energy_tendency"]
-                                                 - budget["surface_net"])
+                (row["substrate_energy_residual"],
+                 row["system_energy_residual"]) = ground_energy_residuals(rate, sub_rate, budget)
         self._energy_prev = energy
         if "substrate_energy" in row:
             self._substrate_prev = row["substrate_energy"]
