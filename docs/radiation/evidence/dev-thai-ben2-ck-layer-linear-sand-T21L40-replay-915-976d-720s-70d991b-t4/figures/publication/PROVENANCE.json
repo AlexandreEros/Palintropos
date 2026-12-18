@@ -1,0 +1,44 @@
+{
+ "schema": "palintropos.figure-provenance/1",
+ "made": "2026-12-18, on the owner's workstation (CPU; no simulation)",
+ "how": "analysis/publication.py runs analysis/thai_figs.py and analysis/thai_flux_figs.py unchanged, saving each figure at 300 dpi PNG and as PDF",
+ "scripts_sha256": {
+  "publication.py": "2fa912024ef9b045980e082860db5897db55820bed5f1755309b862e25bcbef5",
+  "thai_figs.py": "088f1e4698cdb64a62bef1381a2e70b3f6f091fdc5aa8fd6bbb9ae13a03f78a9",
+  "thai_flux_figs.py": "ec169a5f4faac5b8809de4919ec55fb06757f85af43824ea421edbe6c194597e",
+  "gcm.py": "f4a43a9d9b517d9b95408820503a7917a3daf27aaa86e631a9c4e4230b3fa9b1"
+ },
+ "inputs": {
+  "analysis/window-replay30-915-976.npz": "f5abc0b2ab08b7a2dad8c09ad36830b77be097983f0322e402fc28f304357a3f",
+  "THAI time-mean files": "verified against analysis/thai-time-mean-SHA256SUMS (all OK)",
+  "fluxes-replay30.npz (radflux.py output, not committed)": "49357965ac68e36853e3752034e773d7e82aebb7e6bc11ac21da3becc00d232a",
+  "fields-replay30/ (fields.py output, not committed)": {
+   "files": 245,
+   "sha256_of_sorted_name_and_hash_list": "0fb895b279e53f535c8e61507691495a95889c3071a03efa60dfb5be8657f7d4"
+  },
+  "run directory": "the replay capsule, identified file by file in ../../capsule-sha256.json"
+ },
+ "check": "flux-variability-summary.json written by this regeneration is identical to the committed one",
+ "software": {
+  "python": "3.12.16",
+  "numpy": "2.2.6",
+  "matplotlib": "3.10.8",
+  "netCDF4": "1.7.4"
+ },
+ "outputs_sha256": {
+  "ben2-absorbed-stellar.pdf": "68ed23a1f07781980cd6af5a99cf5fc0b0f2aa1bedbf83181123c176c87b2c70",
+  "ben2-absorbed-stellar.png": "5fa89d4929a5b783501ccb091454ff376b3b02c1cfa77438ee6ea2d8bcf34247",
+  "ben2-flux-provenance.pdf": "dd4062fe3388ddf164639a8d5a1cf043493ece4eb6f25bddfe4f23cb3697b204",
+  "ben2-flux-provenance.png": "70a7d0e3059ee5c1fbfd689803c01ee9833ba888557030644d8655b142c450bd",
+  "ben2-olr.pdf": "cdd9b4abf362b90754a877b5dd3347508e1ebaff6f3ba0390bdc3ee87e4658bf",
+  "ben2-olr.png": "f76c52664164b0e690eb2cc92c102929c8b714c720a18d1a85b8cc09bd15cb7b",
+  "ben2-surface-temperature.pdf": "7d8b1a462e5aec1a577c90af995ac0e98279e9c08a847b3172da31d361845f7f",
+  "ben2-surface-temperature.png": "b4f7e9aefae9756a39ebb01fa22951d4914e0967a856c02d46774be233418651",
+  "ben2-temperature-profiles.pdf": "378c94d0dcaef272859301e159136d91131dd9071d5c5351660813d837a66768",
+  "ben2-temperature-profiles.png": "f81dbf01bfa54cf93cf3e756da10e306e6380c50795ddf6d28064812d9995ff0",
+  "ben2-variability.pdf": "6ae0cdc2e7b5483b9b37ea1f25fc641257d85963aed0c0c8db1d0c50e815f992",
+  "ben2-variability.png": "611d0d5115968277d113bc3a4a4108501b8e8eccb3cc7eaec4da969e748155a6",
+  "ben2-zonal-wind.pdf": "1a048584a42f1fd2b684aa45f1a52bd2e26e95300a00bd0a2b1446aa1818c403",
+  "ben2-zonal-wind.png": "98a017a9268aec132620a733f39d2f51217919a5b82a412415682131a9f2141b"
+ }
+}

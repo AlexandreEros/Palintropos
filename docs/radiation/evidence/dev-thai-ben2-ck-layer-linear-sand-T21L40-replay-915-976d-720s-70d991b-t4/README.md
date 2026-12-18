@@ -130,6 +130,13 @@ These are descriptions, not judgements:
 
   This is the region of run C's sponge, whose angular-momentum behaviour is an open item of #134.
 
+### Publication versions
+
+[`figures/publication/`](figures/publication/) holds all seven figures at 300 dpi and as vector PDF. [`analysis/publication.py`](analysis/publication.py) made them by running `thai_figs.py` and `thai_flux_figs.py` unchanged with a higher-resolution `savefig`.
+- [`figures/publication/PROVENANCE.json`](figures/publication/PROVENANCE.json) records the scripts' and inputs' SHA-256, the software versions and each output's SHA-256.
+- The regenerated `flux-variability-summary.json` is identical to the committed one.
+- The 150 dpi figures above are unchanged.
+
 ## Top-of-atmosphere fluxes: recomputed, and what the integration used
 
 The snapshots hold the state, skin and sand but no fluxes. Three flux records exist, and they are kept apart:
