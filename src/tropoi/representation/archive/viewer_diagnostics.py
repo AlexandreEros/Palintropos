@@ -17,6 +17,7 @@ _UNITS = {
     **dict.fromkeys(("mean_ps", "energy_mean_surface_pressure"), "Pa"),
     **dict.fromkeys(("toa_net_down", "olr", "absorbed_stellar", "bottom_net_down", "sensible",
                      "interior", "column_energy_tendency", "surface_net", "substrate_energy_tendency",
+                     "substrate_geothermal",
                      *_INTERVAL_FIELDS), "W m^-2"),
     **dict.fromkeys(("energy_total", "energy_surface_potential", "energy_kinetic",
                      "energy_enthalpy"), "J m^-2"),

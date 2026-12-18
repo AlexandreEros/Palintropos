@@ -75,7 +75,7 @@
     {
       "direction": "down",
       "kind": "imports",
-      "module_edges": 18,
+      "module_edges": 20,
       "package_edges": 4,
       "source": "run",
       "target": "physics",
@@ -93,7 +93,7 @@
     {
       "direction": "down",
       "kind": "imports",
-      "module_edges": 51,
+      "module_edges": 52,
       "package_edges": 19,
       "source": "run",
       "target": "spatial",
@@ -138,7 +138,7 @@
     {
       "direction": "down",
       "kind": "imports",
-      "module_edges": 8,
+      "module_edges": 10,
       "package_edges": 2,
       "source": "temporal",
       "target": "physics",
@@ -187,7 +187,7 @@
     {
       "depth": 1,
       "id": "run",
-      "internal_package_edges": 21,
+      "internal_package_edges": 22,
       "modules": 40,
       "packages": 9
     },

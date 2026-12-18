@@ -767,6 +767,79 @@ def test_flat_mars_with_the_implicit_exchange_closes_the_budget(tmp_path):
     assert slab_heat == pytest.approx(series["surface_net"][-1] * 86400.0, rel=1e-9)
 
 
+def _sand_surface(**changes) -> dict:
+    """The THAI sand of ``dev-thai-ben2-ck-layer-linear-sand`` as a
+    configuration's ``surface``."""
+    from tropoi.physics.materials import Stratum
+    sand = Stratum.volumetric(3.0, 2.0e6, 2.0, name="THAI sand").to_dict()
+    return {"kind": "conductive", "strata": [sand],
+            "mesh": {"kind": "stratified", "top_thickness": 0.02, "max_stretch": 1.2},
+            "albedo": 0.3, "emissivity": 1.0, "geothermal_flux": 0.0,
+            "initial_temperature": 285.0, "max_iterations": 50, **changes}
+
+
+@needs_cuda
+@pytest.mark.parametrize("implicit", [False, True])
+def test_a_conductive_ground_closes_its_budget_and_resumes_identically(
+        tmp_path, implicit, record_property):
+    """Gray dry Earth over the THAI sand at T9 for two days, hyperdiffusion
+    and frictional heating off so that nothing else moves energy. Asserted:
+    (i) the sand's stored enthalpy changes by the flux it took plus its
+    Newton residuals, day by day (``substrate_energy_residual`` against
+    ``substrate_newton_residual``: an identity, so to round-off, 1e-9
+    W m^-2); (ii) the Newton solve converged (residual ratio <= 1); (iii)
+    the sand is stepped below its skin; (iv) stopping after day 1 and
+    resuming gives the same bits, sand included.
+
+    Reported, not judged (no requirement for them has been derived): the
+    atmosphere's energy residual and the system residual (atmosphere plus
+    sand against what crossed the top), each as a fraction of the column
+    tendency, and the Newton residual itself, recorded as properties
+    (``--junitxml``) and printed (``-rP``)."""
+    from tropoi.run.radiative.experiment import RadiativeRun
+    base = PRESETS["earth-gray-dry"](days=2)
+    sensible = dict(base.sensible, implicit=True) if implicit else base.sensible
+    cfg = _tiny(base, experiment_id="earth-sand-test", vertical={"kind": "frierson", "nlev": 10},
+                checkpoint_every_days=1, state_every_days=1, frictional_heating=False,
+                hyperdiffusion_efold_days=1.0e9, surface=_sand_surface(), sensible=sensible)
+    full = RadiativeRun(cfg, tmp_path / "full", allow_dirty=True, log=lambda s: None)
+    assert full.coupling.exchange is not None
+    assert full.run()["status"] == "completed"
+    series = json.loads((tmp_path / "full" / "series.json").read_text())
+    # the samples are days 0, 1, 2; a residual needs the previous sample, so
+    # its list starts at day 1
+    assert series["day"] == [0, 1, 2]
+    assert len(series["substrate_energy_residual"]) == 2
+    for i, day in enumerate((1, 2)):
+        tendency = abs(series["column_energy_tendency"][day])
+        # the identity dE/dt = absorbed + sum(Newton residuals), exactly;
+        # the residuals are tiny because the ground's own law is linear here
+        assert abs(series["substrate_energy_residual"][i]
+                   - series["substrate_newton_residual"][day]) < 1e-9
+        reported = {"energy_residual_fraction": series["energy_residual"][i] / tendency,
+                    "system_energy_residual_fraction":
+                        series["system_energy_residual"][i] / tendency,
+                    "substrate_newton_residual": series["substrate_newton_residual"][day]}
+        for name, value in reported.items():
+            record_property(f"{name}_day{day}", value)
+            print(f"day {day}: {name} = {value:+.3e}")
+        assert series["substrate_max_iterations"][day] >= 1
+        assert series["substrate_max_residual_ratio"][day] <= 1.0
+    assert series["substrate_energy"][2] != series["substrate_energy"][0]
+    cells = np.load(tmp_path / "full" / "states" / "substrate-d00002.npy")
+    assert cells.shape == (19, 16 * 32)
+    assert np.ptp(cells[1]) > 0.0 and np.any(cells[1] != 285.0)
+
+    part = RadiativeRun(cfg, tmp_path / "split", allow_dirty=True, log=lambda s: None)
+    part.run(until_day=1)
+    resumed = RadiativeRun(cfg, tmp_path / "split", allow_dirty=True, log=lambda s: None)
+    assert resumed.run()["status"] == "completed"
+    for name in ("state", "surface", "substrate"):
+        a = np.load(tmp_path / "full" / "states" / f"{name}-d00002.npy")
+        b = np.load(tmp_path / "split" / "states" / f"{name}-d00002.npy")
+        assert np.array_equal(a, b), name
+
+
 def _without_the_cpu_radiation_library(monkeypatch):
     """Make the native CPU radiation library look unbuilt (as on a native
     Windows install, where setup.py builds none)."""

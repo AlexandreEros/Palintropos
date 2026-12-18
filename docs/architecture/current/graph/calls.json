@@ -2342,6 +2342,16 @@
     },
     {
       "kind": "constructor",
+      "source": "tropoi.physics.surface.ConductiveSurface",
+      "target": "tropoi.physics.surface.ConductiveSurface.__init__"
+    },
+    {
+      "kind": "instantiate",
+      "source": "tropoi.physics.surface.ConductiveSurface.__init__",
+      "target": "tropoi.physics.substrate.ConductiveSubstrate"
+    },
+    {
+      "kind": "constructor",
       "source": "tropoi.physics.surface.SlabSurface",
       "target": "tropoi.physics.surface.SlabSurface.__init__"
     },
@@ -10072,6 +10082,31 @@
     },
     {
       "kind": "instantiate",
+      "source": "tropoi.run.experiment.models._conductive_surface",
+      "target": "tropoi.run.experiment.document.DocumentError"
+    },
+    {
+      "kind": "call",
+      "source": "tropoi.run.experiment.models._conductive_surface",
+      "target": "tropoi.run.experiment.models._count"
+    },
+    {
+      "kind": "call",
+      "source": "tropoi.run.experiment.models._conductive_surface",
+      "target": "tropoi.run.experiment.models._number"
+    },
+    {
+      "kind": "call",
+      "source": "tropoi.run.experiment.models._conductive_surface",
+      "target": "tropoi.run.experiment.models._renamed"
+    },
+    {
+      "kind": "call",
+      "source": "tropoi.run.experiment.models._conductive_surface",
+      "target": "tropoi.run.experiment.models._stratum"
+    },
+    {
+      "kind": "instantiate",
       "source": "tropoi.run.experiment.models._earth_unit_planet",
       "target": "tropoi.run.experiment.document.DocumentError"
     },
@@ -10293,6 +10328,11 @@
     {
       "kind": "call",
       "source": "tropoi.run.experiment.models._radiative",
+      "target": "tropoi.run.experiment.models._conductive_surface"
+    },
+    {
+      "kind": "call",
+      "source": "tropoi.run.experiment.models._radiative",
       "target": "tropoi.run.experiment.models._gas"
     },
     {
@@ -10371,9 +10411,19 @@
       "target": "tropoi.run.experiment.models._output_directory"
     },
     {
+      "kind": "call",
+      "source": "tropoi.run.experiment.models._stratum",
+      "target": "tropoi.physics.materials.Stratum.volumetric"
+    },
+    {
       "kind": "instantiate",
       "source": "tropoi.run.experiment.models._stratum",
       "target": "tropoi.run.experiment.document.DocumentError"
+    },
+    {
+      "kind": "call",
+      "source": "tropoi.run.experiment.models._stratum",
+      "target": "tropoi.run.experiment.models._number"
     },
     {
       "kind": "call",
@@ -11698,6 +11748,11 @@
     {
       "kind": "call",
       "source": "tropoi.run.radiative.experiment.RadiativeRun._sample",
+      "target": "tropoi.run.radiative.experiment.ground_energy_residuals"
+    },
+    {
+      "kind": "call",
+      "source": "tropoi.run.radiative.experiment.RadiativeRun._sample",
       "target": "tropoi.temporal.column_coupling.global_energy"
     },
     {
@@ -11946,11 +12001,6 @@
       "target": "tropoi.physics.convection.DryConvectiveAdjustment"
     },
     {
-      "kind": "instantiate",
-      "source": "tropoi.run.radiative.model.build_physics",
-      "target": "tropoi.physics.surface.SlabSurface"
-    },
-    {
       "kind": "call",
       "source": "tropoi.run.radiative.model.build_physics",
       "target": "tropoi.run.radiative.model._options"
@@ -11964,6 +12014,11 @@
       "kind": "call",
       "source": "tropoi.run.radiative.model.build_physics",
       "target": "tropoi.run.radiative.model.build_radiation"
+    },
+    {
+      "kind": "call",
+      "source": "tropoi.run.radiative.model.build_physics",
+      "target": "tropoi.run.radiative.model.build_surface"
     },
     {
       "kind": "instantiate",
@@ -12041,6 +12096,31 @@
       "target": "tropoi.temporal.tendencies.held_suarez.hyperdiffusion_damping"
     },
     {
+      "kind": "instantiate",
+      "source": "tropoi.run.radiative.model.build_surface",
+      "target": "tropoi.physics.surface.ConductiveSurface"
+    },
+    {
+      "kind": "instantiate",
+      "source": "tropoi.run.radiative.model.build_surface",
+      "target": "tropoi.physics.surface.SlabSurface"
+    },
+    {
+      "kind": "call",
+      "source": "tropoi.run.radiative.model.build_surface",
+      "target": "tropoi.run.airless.config.strata_from_dicts"
+    },
+    {
+      "kind": "call",
+      "source": "tropoi.run.radiative.model.build_surface",
+      "target": "tropoi.run.radiative.model._options"
+    },
+    {
+      "kind": "call",
+      "source": "tropoi.run.radiative.model.build_surface",
+      "target": "tropoi.run.radiative.model.substrate_interfaces"
+    },
+    {
       "kind": "call",
       "source": "tropoi.run.radiative.model.initial_state",
       "target": "tropoi.run.radiative.model.build_sigma"
@@ -12079,6 +12159,16 @@
       "kind": "call",
       "source": "tropoi.run.radiative.model.reference_column",
       "target": "tropoi.run.radiative.model.build_sigma"
+    },
+    {
+      "kind": "call",
+      "source": "tropoi.run.radiative.model.substrate_interfaces",
+      "target": "tropoi.run.radiative.model._options"
+    },
+    {
+      "kind": "call",
+      "source": "tropoi.run.radiative.model.substrate_interfaces",
+      "target": "tropoi.spatial.vertical.stratified_interfaces"
     },
     {
       "kind": "call",
@@ -14002,8 +14092,28 @@
     },
     {
       "kind": "call",
+      "source": "tropoi.temporal.column_coupling.ColumnPhysicsCoupling.__call__",
+      "target": "tropoi.temporal.column_coupling.accumulate_substrate_budget"
+    },
+    {
+      "kind": "instantiate",
+      "source": "tropoi.temporal.column_coupling.ColumnPhysicsCoupling.__init__",
+      "target": "tropoi.temporal.column_coupling.ConductiveSurfaceExchange"
+    },
+    {
+      "kind": "call",
       "source": "tropoi.temporal.column_coupling.ColumnPhysicsCoupling.__init__",
       "target": "tropoi.temporal.column_coupling._area_weights"
+    },
+    {
+      "kind": "call",
+      "source": "tropoi.temporal.column_coupling.ColumnPhysicsCoupling.__init__",
+      "target": "tropoi.temporal.column_coupling._conductive"
+    },
+    {
+      "kind": "call",
+      "source": "tropoi.temporal.column_coupling.ColumnPhysicsCoupling.__init__",
+      "target": "tropoi.temporal.column_coupling._fresh_extremes"
     },
     {
       "kind": "call",
@@ -14016,9 +14126,39 @@
       "target": "tropoi.temporal.column_coupling._synthesize"
     },
     {
+      "kind": "instantiate",
+      "source": "tropoi.temporal.column_coupling.ColumnPhysicsCoupling.load_state_dict",
+      "target": "tropoi.physics.substrate.SubstrateState"
+    },
+    {
+      "kind": "call",
+      "source": "tropoi.temporal.column_coupling.ColumnPhysicsCoupling.load_state_dict",
+      "target": "tropoi.temporal.column_coupling._fresh_extremes"
+    },
+    {
       "kind": "self",
       "source": "tropoi.temporal.column_coupling.ColumnPhysicsCoupling.state_dict",
       "target": "tropoi.temporal.column_coupling.ColumnPhysicsCoupling._host"
+    },
+    {
+      "kind": "call",
+      "source": "tropoi.temporal.column_coupling.ColumnPhysicsCoupling.substrate_extremes_since_reset",
+      "target": "tropoi.temporal.column_coupling._fresh_extremes"
+    },
+    {
+      "kind": "constructor",
+      "source": "tropoi.temporal.column_coupling.ConductiveSurfaceExchange",
+      "target": "tropoi.temporal.column_coupling.ConductiveSurfaceExchange.__init__"
+    },
+    {
+      "kind": "call",
+      "source": "tropoi.temporal.column_coupling.ConductiveSurfaceExchange.__init__",
+      "target": "tropoi.temporal.column_coupling._conductive"
+    },
+    {
+      "kind": "instantiate",
+      "source": "tropoi.temporal.column_coupling.ConductiveSurfaceExchange.__init__",
+      "target": "tropoi.temporal.substrate.BackwardEulerSubstrate"
     },
     {
       "kind": "call",
@@ -18846,6 +18986,27 @@
       "kind": "function",
       "module": "tropoi.physics.substrate",
       "qualname": "_xp",
+      "type": "function"
+    },
+    {
+      "id": "tropoi.physics.surface.ConductiveSurface",
+      "kind": "class",
+      "module": "tropoi.physics.surface",
+      "qualname": "ConductiveSurface",
+      "type": "class"
+    },
+    {
+      "id": "tropoi.physics.surface.ConductiveSurface.__init__",
+      "kind": "method",
+      "module": "tropoi.physics.surface",
+      "qualname": "ConductiveSurface.__init__",
+      "type": "function"
+    },
+    {
+      "id": "tropoi.physics.surface.ConductiveSurface.signature",
+      "kind": "method",
+      "module": "tropoi.physics.surface",
+      "qualname": "ConductiveSurface.signature",
       "type": "function"
     },
     {
@@ -26535,6 +26696,13 @@
       "type": "function"
     },
     {
+      "id": "tropoi.run.experiment.models._conductive_surface",
+      "kind": "function",
+      "module": "tropoi.run.experiment.models",
+      "qualname": "_conductive_surface",
+      "type": "function"
+    },
+    {
       "id": "tropoi.run.experiment.models._count",
       "kind": "function",
       "module": "tropoi.run.experiment.models",
@@ -27837,6 +28005,13 @@
       "type": "function"
     },
     {
+      "id": "tropoi.run.radiative.experiment.ground_energy_residuals",
+      "kind": "function",
+      "module": "tropoi.run.radiative.experiment",
+      "qualname": "ground_energy_residuals",
+      "type": "function"
+    },
+    {
       "id": "tropoi.run.radiative.model._correlated_k",
       "kind": "function",
       "module": "tropoi.run.radiative.model",
@@ -27935,6 +28110,13 @@
       "type": "function"
     },
     {
+      "id": "tropoi.run.radiative.model.build_surface",
+      "kind": "function",
+      "module": "tropoi.run.radiative.model",
+      "qualname": "build_surface",
+      "type": "function"
+    },
+    {
       "id": "tropoi.run.radiative.model.initial_state",
       "kind": "function",
       "module": "tropoi.run.radiative.model",
@@ -27946,6 +28128,13 @@
       "kind": "function",
       "module": "tropoi.run.radiative.model",
       "qualname": "reference_column",
+      "type": "function"
+    },
+    {
+      "id": "tropoi.run.radiative.model.substrate_interfaces",
+      "kind": "function",
+      "module": "tropoi.run.radiative.model",
+      "qualname": "substrate_interfaces",
       "type": "function"
     },
     {
@@ -30994,6 +31183,69 @@
       "type": "function"
     },
     {
+      "id": "tropoi.temporal.column_coupling.ColumnPhysicsCoupling.substrate_energy",
+      "kind": "method",
+      "module": "tropoi.temporal.column_coupling",
+      "qualname": "ColumnPhysicsCoupling.substrate_energy",
+      "type": "function"
+    },
+    {
+      "id": "tropoi.temporal.column_coupling.ColumnPhysicsCoupling.substrate_extremes_since_reset",
+      "kind": "method",
+      "module": "tropoi.temporal.column_coupling",
+      "qualname": "ColumnPhysicsCoupling.substrate_extremes_since_reset",
+      "type": "function"
+    },
+    {
+      "id": "tropoi.temporal.column_coupling.ColumnPhysicsCoupling.substrate_state",
+      "kind": "property",
+      "module": "tropoi.temporal.column_coupling",
+      "qualname": "ColumnPhysicsCoupling.substrate_state",
+      "type": "function"
+    },
+    {
+      "id": "tropoi.temporal.column_coupling.ConductiveSurfaceExchange",
+      "kind": "class",
+      "module": "tropoi.temporal.column_coupling",
+      "qualname": "ConductiveSurfaceExchange",
+      "type": "class"
+    },
+    {
+      "id": "tropoi.temporal.column_coupling.ConductiveSurfaceExchange.__init__",
+      "kind": "method",
+      "module": "tropoi.temporal.column_coupling",
+      "qualname": "ConductiveSurfaceExchange.__init__",
+      "type": "function"
+    },
+    {
+      "id": "tropoi.temporal.column_coupling.ConductiveSurfaceExchange.energy",
+      "kind": "method",
+      "module": "tropoi.temporal.column_coupling",
+      "qualname": "ConductiveSurfaceExchange.energy",
+      "type": "function"
+    },
+    {
+      "id": "tropoi.temporal.column_coupling.ConductiveSurfaceExchange.load",
+      "kind": "method",
+      "module": "tropoi.temporal.column_coupling",
+      "qualname": "ConductiveSurfaceExchange.load",
+      "type": "function"
+    },
+    {
+      "id": "tropoi.temporal.column_coupling.ConductiveSurfaceExchange.step",
+      "kind": "method",
+      "module": "tropoi.temporal.column_coupling",
+      "qualname": "ConductiveSurfaceExchange.step",
+      "type": "function"
+    },
+    {
+      "id": "tropoi.temporal.column_coupling.ConductiveSurfaceExchange.surface_temperature",
+      "kind": "property",
+      "module": "tropoi.temporal.column_coupling",
+      "qualname": "ConductiveSurfaceExchange.surface_temperature",
+      "type": "function"
+    },
+    {
       "id": "tropoi.temporal.column_coupling._analyze",
       "kind": "function",
       "module": "tropoi.temporal.column_coupling",
@@ -31008,6 +31260,20 @@
       "type": "function"
     },
     {
+      "id": "tropoi.temporal.column_coupling._conductive",
+      "kind": "function",
+      "module": "tropoi.temporal.column_coupling",
+      "qualname": "_conductive",
+      "type": "function"
+    },
+    {
+      "id": "tropoi.temporal.column_coupling._fresh_extremes",
+      "kind": "function",
+      "module": "tropoi.temporal.column_coupling",
+      "qualname": "_fresh_extremes",
+      "type": "function"
+    },
+    {
       "id": "tropoi.temporal.column_coupling._synthesize",
       "kind": "function",
       "module": "tropoi.temporal.column_coupling",
@@ -31019,6 +31285,13 @@
       "kind": "function",
       "module": "tropoi.temporal.column_coupling",
       "qualname": "_xp",
+      "type": "function"
+    },
+    {
+      "id": "tropoi.temporal.column_coupling.accumulate_substrate_budget",
+      "kind": "function",
+      "module": "tropoi.temporal.column_coupling",
+      "qualname": "accumulate_substrate_budget",
       "type": "function"
     },
     {

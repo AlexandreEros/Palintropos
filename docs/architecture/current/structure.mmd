@@ -40,8 +40,8 @@ flowchart LR
     nBOZDUXHKLC3OE["AtmosphericColumn"]:::classNode
     nGM3PFOQJBS6DK["column#95;model.py"]:::moduleNode
     nSNJEW3XDPQIP4["PhysicsOutput"]:::classNode
-    nUHSYMWSFNKDVM["ColumnPhysics"]:::classNode
-    nJNZLKIUF6VRXO["RadiativeConvectiveColumn"]:::classNode
+    nXBXU2LBGXLA4M["ColumnPhysics"]:::classNode
+    nEG2Y6SVURC276["RadiativeConvectiveColumn"]:::classNode
     nYKI4M6F2QT54W["composition.py"]:::moduleNode
     n4G7TA2NVNXPFO["CompositionError"]:::classNode
     nUB2X7TV6A6FAM["Composition"]:::classNode
@@ -105,6 +105,7 @@ flowchart LR
     nVSB66NDB44YQ6["ConductiveSubstrate"]:::classNode
     nEYDASM3LWUZZI["surface.py"]:::moduleNode
     nQWDJAP4RSI3FM["SlabSurface"]:::classNode
+    nORWSUTSGPTD4S["ConductiveSurface"]:::classNode
     nHVCS3EULEALZS["thermodynamics.py"]:::moduleNode
     nSJAQYKYXJ4NDE["ThermoRecord"]:::classNode
     nAU2AURLKTVHRQ["airless.py"]:::moduleNode
@@ -304,7 +305,7 @@ flowchart LR
     nA2OUFHWLYJ24O["config.py"]:::moduleNode
     nQFFPRSOKK7FNM["RadiativeConfig"]:::classNode
     n5PAYCWTZPDESA["experiment.py"]:::moduleNode
-    n4M6P7GFNR54XI["RadiativeRun"]:::classNode
+    nZ65PBIJE3KACG["RadiativeRun"]:::classNode
     nYAN4FO4KE3KOM["config.py"]:::moduleNode
     n4M6QRBCHW5PIK["SWERunConfig"]:::classNode
     nLKK2JKVZ7DQB6["environment.py"]:::moduleNode
@@ -379,7 +380,8 @@ flowchart LR
     nLSDGJEGXCDEQY["spherical#95;harmonics.py"]:::moduleNode
     n4UB7ULPHEOPCO["LatLonSphericalHarmonics"]:::classNode
     nVHLEQO5BKBHCQ["column#95;coupling.py"]:::moduleNode
-    nHTOUGSMJC4SB4["ColumnPhysicsCoupling"]:::classNode
+    nEMBWWZHYA2RIS["ColumnPhysicsCoupling"]:::classNode
+    nKFRWBJ5LWR4JE["ConductiveSurfaceExchange"]:::classNode
     nPTHRT3ILDQUPW["hooks.py"]:::moduleNode
     n4JSYPJYQVYING["DiagonalDamping"]:::classNode
     nJKIYWVG7E36DU["integration.py"]:::moduleNode
@@ -451,8 +453,8 @@ flowchart LR
     nLOMBAXVNUISRI --> nBOZDUXHKLC3OE
     nUX3XGDIQ6OMYG --> nGM3PFOQJBS6DK
     nGM3PFOQJBS6DK --> nSNJEW3XDPQIP4
-    nGM3PFOQJBS6DK --> nUHSYMWSFNKDVM
-    nGM3PFOQJBS6DK --> nJNZLKIUF6VRXO
+    nGM3PFOQJBS6DK --> nXBXU2LBGXLA4M
+    nGM3PFOQJBS6DK --> nEG2Y6SVURC276
     nUX3XGDIQ6OMYG --> nYKI4M6F2QT54W
     nYKI4M6F2QT54W --> n4G7TA2NVNXPFO
     nYKI4M6F2QT54W --> nUB2X7TV6A6FAM
@@ -516,6 +518,7 @@ flowchart LR
     nHANDLBR54BLYC --> nVSB66NDB44YQ6
     nUX3XGDIQ6OMYG --> nEYDASM3LWUZZI
     nEYDASM3LWUZZI --> nQWDJAP4RSI3FM
+    nEYDASM3LWUZZI --> nORWSUTSGPTD4S
     nUX3XGDIQ6OMYG --> nHVCS3EULEALZS
     nHVCS3EULEALZS --> nSJAQYKYXJ4NDE
     nDKNJBTA36EPYM --> nAU2AURLKTVHRQ
@@ -715,7 +718,7 @@ flowchart LR
     nURGMVQU755XIK --> nA2OUFHWLYJ24O
     nA2OUFHWLYJ24O --> nQFFPRSOKK7FNM
     nURGMVQU755XIK --> n5PAYCWTZPDESA
-    n5PAYCWTZPDESA --> n4M6P7GFNR54XI
+    n5PAYCWTZPDESA --> nZ65PBIJE3KACG
     nA2NP4SSXGJYPS --> nYAN4FO4KE3KOM
     nYAN4FO4KE3KOM --> n4M6QRBCHW5PIK
     nCKVWON7JUNULM --> nLKK2JKVZ7DQB6
@@ -790,7 +793,8 @@ flowchart LR
     nDZNKIG56YF4Q2 --> nLSDGJEGXCDEQY
     nLSDGJEGXCDEQY --> n4UB7ULPHEOPCO
     n26OGEY2QQJ23S --> nVHLEQO5BKBHCQ
-    nVHLEQO5BKBHCQ --> nHTOUGSMJC4SB4
+    nVHLEQO5BKBHCQ --> nEMBWWZHYA2RIS
+    nVHLEQO5BKBHCQ --> nKFRWBJ5LWR4JE
     n26OGEY2QQJ23S --> nPTHRT3ILDQUPW
     nPTHRT3ILDQUPW --> n4JSYPJYQVYING
     n26OGEY2QQJ23S --> nJKIYWVG7E36DU

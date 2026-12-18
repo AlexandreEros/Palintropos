@@ -1,0 +1,14 @@
+$ git -C /content/Palintropos fetch -q origin 3f37a2e1a15bccb87d1881e7eabb6076b467ce98
+$ git -C /content/Palintropos checkout -q --detach 3f37a2e1a15bccb87d1881e7eabb6076b467ce98
+VERSIONS {"cupy": "14.0.1", "cuda_runtime": 13000, "python": "3.13.18", "numpy": "2.4.6", "scipy": "1.16.3", "gpu": "Tesla T4, 580.82.07, 15360 MiB"}
+experiment dev-thai-ben2-ck-layer-linear (radiative): dev-thai-ben2-ck with the longwave source in each layer centred on its Planck flux (thermal_source layer-linear; docs/radiation/OPACITY.md section 6, issue #47).
+experiment: dev-thai-ben2-ck-layer-linear
+config sha256: 1efcfafb2ce7ae8b5f180497124b79133be428e04b692109b6b598053d24545b
+duration: 5 d at dt = 1200 s (360 steps)
+resolution: l_max 22, 32x64
+day 1/5  0.128 s/step  max|u| 159.6 m/s
+day 2/5  0.122 s/step  max|u| 236.5 m/s
+day 3/5  0.121 s/step  max|u| 256.0 m/s
+day 4/5  0.122 s/step  max|u| 260.9 m/s
+day 5/5  0.121 s/step  max|u| 241.5 m/s
+{"day": 5.0, "seconds_per_step": 0.1212221820138887, "status": "completed", "step": 360, "wall_seconds": 43.63998552499993}

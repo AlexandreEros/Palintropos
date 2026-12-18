@@ -1,0 +1,63 @@
+experiment dev-thai-ben2-ck-layer-linear-sand (radiative): dev-thai-ben2-ck-layer-linear over the THAI sand: a conductive substrate (C = 2e6 J m^-3 K^-1, thermal inertia 2000 J m^-2 K^-1 s^-1/2, so k = 2 W m^-1 K^-1, 3 m deep, insulating base) in place of the 2e6 J m^-2 K^-1 slab. Still a development experiment, not a THAI reproduction (T21L40, no Rayleigh scattering, FHZ06 boundary layer).
+experiment: dev-thai-ben2-ck-layer-linear-sand
+config sha256: 780162d7613f45423a1ae99cd1dd9bb9feefa5ffac216508cf55b79ec5fea163
+duration: 30 d at dt = 1200 s (2160 steps)
+resolution: l_max 22, 32x64
+day 1/30  0.191 s/step  max|u| 159.5 m/s
+day 2/30  0.159 s/step  max|u| 237.1 m/s
+day 3/30  0.147 s/step  max|u| 255.7 m/s
+day 4/30  0.140 s/step  max|u| 279.7 m/s
+day 5/30  0.138 s/step  max|u| 249.9 m/s
+day 6/30  0.136 s/step  max|u| 281.4 m/s
+Traceback (most recent call last):
+  File "<frozen runpy>", line 203, in _run_module_as_main
+  File "<frozen runpy>", line 88, in _run_code
+  File "/content/Palintropos/src/tropoi/cli/main.py", line 1594, in <module>
+    raise SystemExit(main())
+                     ~~~~^^
+  File "/content/Palintropos/src/tropoi/cli/main.py", line 1583, in main
+    return experiment_cli.run_command(argv[1:])
+           ~~~~~~~~~~~~~~~~~~~~~~~~~~^^^^^^^^^^
+  File "/content/Palintropos/src/tropoi/cli/experiment.py", line 119, in run_command
+    return int(resolved.execute(control) or 0)
+               ~~~~~~~~~~~~~~~~^^^^^^^^^
+  File "/content/Palintropos/src/tropoi/run/experiment/models.py", line 130, in execute
+    return self._execute(self, control)
+           ~~~~~~~~~~~~~^^^^^^^^^^^^^^^
+  File "/content/Palintropos/src/tropoi/run/experiment/models.py", line 687, in execute
+    res = run.run(_until_day(control), max_wall_seconds=_wall(control))
+  File "/content/Palintropos/src/tropoi/run/radiative/experiment.py", line 375, in run
+    self.stepper.step()
+    ~~~~~~~~~~~~~~~~~^^
+  File "/content/Palintropos/src/tropoi/temporal/semi_implicit.py", line 552, in step
+    self._leapfrog()
+    ~~~~~~~~~~~~~~^^
+  File "/content/Palintropos/src/tropoi/temporal/semi_implicit.py", line 585, in _leapfrog
+    explicit = explicit + term(x_prev, self._t - self.dt, 2.0 * self.dt)
+                          ~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/content/Palintropos/src/tropoi/temporal/column_coupling.py", line 212, in __call__
+    out = self.physics.compute(p_int, temperature, t, latitude=self.latitude,
+                               longitude=self.longitude,
+                               surface_temperature=self.surface_temperature,
+                               wind_speed=wind, exchange_window=window,
+                               surface_step=self.dt)
+  File "/content/Palintropos/src/tropoi/physics/column_model.py", line 220, in compute
+    self._cached = self.radiation.fluxes(column, boundary, toa_flux=toa, mu0=mu0)
+                   ~~~~~~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/content/Palintropos/src/tropoi/physics/radiation/scheme.py", line 231, in fluxes
+    sw_up, sw_down, sw_direct, lw_up, lw_down = self._native.fluxes(
+                                                ~~~~~~~~~~~~~~~~~~~^
+        column, boundary, toa_flux, mu0, xp)
+        ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/content/Palintropos/src/tropoi/physics/radiation/native.py", line 268, in fluxes
+    run.check_tables()
+    ~~~~~~~~~~~~~~~~^^
+  File "/content/Palintropos/src/tropoi/physics/radiation/native.py", line 397, in check_tables
+    self.nt._check_tables(self.counts.get(), self.column)
+    ~~~~~~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/content/Palintropos/src/tropoi/physics/radiation/native.py", line 281, in _check_tables
+    prov.refuse_outside(column)
+    ~~~~~~~~~~~~~~~~~~~^^^^^^^^
+  File "/content/Palintropos/src/tropoi/physics/radiation/kdist.py", line 350, in refuse_outside
+    raise _outside(table, n_out, ln_p, t, xp)
+ValueError: 11 layer states lie outside the k-table of 'thai_ben2' (valid: p in [1, 1e+06] Pa, T in [100, 400] K; asked: p in [1.95, 9.81e+04] Pa, T in [40.09, 336.7] K). Extend the table or pass bounds='clamp' to hold the edge value.

@@ -106,6 +106,7 @@ flowchart LR
     p_tropoi_orun_oradiative -.->|1| n_tropoi_ospatial_oplanet
     p_tropoi_orun_oradiative -->|1| n_tropoi_ospatial_osigma__coordinate
     p_tropoi_orun_oradiative -.->|1| n_tropoi_ospatial_otruncation
+    p_tropoi_orun_oradiative -.->|1| n_tropoi_ospatial_overtical
     p_tropoi_orun_oswe -->|1| n_tropoi_ospatial_otruncation
     p_tropoi_orun_oswe -->|1| n_tropoi_ospatial_owilliamson5
     p_tropoi_ospatial_oinitialization -->|1| n_tropoi_ospatial_oplanet

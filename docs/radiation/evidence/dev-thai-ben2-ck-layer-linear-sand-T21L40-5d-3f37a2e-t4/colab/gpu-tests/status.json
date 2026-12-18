@@ -1,0 +1,1 @@
+{"stage": "opacity:thai_ben2", "started": 1797171296.8018484, "stages": [{"stage": "checkout", "t": 1797171296.8018503}, {"stage": "versions", "t": 1797171312.1299925, "cupy": "14.0.1", "cuda_runtime": 13000, "python": "3.13.18", "numpy": "2.4.6", "scipy": "1.16.3", "gpu": "Tesla T4, 580.82.07, 15360 MiB"}, {"stage": "opacity:thai_ben2", "t": 1797171312.1302938}]}

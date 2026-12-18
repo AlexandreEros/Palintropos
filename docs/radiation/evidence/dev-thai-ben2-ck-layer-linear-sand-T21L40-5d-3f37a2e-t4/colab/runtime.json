@@ -1,0 +1,531 @@
+{
+ "created": 1797171287.393231,
+ "cu_per_hour_assumed": 1.32,
+ "estimated_cu": 0.6937144785563151,
+ "fetched": [
+  {
+   "bytes": 19786721,
+   "files": 23,
+   "local": "/tmp/claude-0/s/034520397421/scratchpad/out/full",
+   "remote": "/content/runs/full",
+   "t": 1797172439.6785276
+  },
+  {
+   "bytes": 5273898,
+   "files": 16,
+   "local": "/tmp/claude-0/s/034520397421/scratchpad/out/slab",
+   "remote": "/content/slab-small",
+   "t": 1797172682.1892607
+  },
+  {
+   "bytes": 88636,
+   "files": 56,
+   "local": "/tmp/claude-0/s/034520397421/scratchpad/out/jobs",
+   "remote": "/content/jobs",
+   "t": 1797173170.3941286
+  }
+ ],
+ "jobs": {
+  "gpu-tests": {
+   "last_poll": {
+    "exit": {
+     "ended": 1797171314.2425601,
+     "returncode": 1,
+     "started": 1797171296.7488258
+    },
+    "status": {
+     "stage": "opacity:thai_ben2",
+     "stages": [
+      {
+       "stage": "checkout",
+       "t": 1797171296.8018503
+      },
+      {
+       "cuda_runtime": 13000,
+       "cupy": "14.0.1",
+       "gpu": "Tesla T4, 580.82.07, 15360 MiB",
+       "numpy": "2.4.6",
+       "python": "3.13.18",
+       "scipy": "1.16.3",
+       "stage": "versions",
+       "t": 1797171312.1299925
+      },
+      {
+       "stage": "opacity:thai_ben2",
+       "t": 1797171312.1302938
+      }
+     ],
+     "started": 1797171296.8018484
+    },
+    "t": 1797171320.9066846,
+    "verdict": "exited"
+   },
+   "launched": 1797171296.7682602,
+   "spec": {
+    "argv": [
+     "-q",
+     "-rs",
+     "-p",
+     "no:cacheprovider",
+     "tests/test_conductive_surface.py",
+     "tests/test_radiative_dynamical.py",
+     "tests/test_substrate_gpu.py"
+    ],
+    "checkout": "/content/Palintropos",
+    "commit": "18856bfd19a25aedfee9d8726cfcaed36a805a29",
+    "module": "pytest",
+    "opacity": [
+     [
+      "core",
+      "thai_ben2"
+     ],
+     [
+      "shortwave",
+      "thai_ben2_shortwave"
+     ]
+    ],
+    "repository": "https://github.com/AlexandreEros/Palintropos.git"
+   }
+  },
+  "gpu-tests2": {
+   "last_poll": {
+    "exit": {
+     "ended": 1797171499.0399985,
+     "returncode": 1,
+     "started": 1797171335.9339628
+    },
+    "status": {
+     "stage": "done",
+     "stages": [
+      {
+       "stage": "checkout",
+       "t": 1797171335.9996922
+      },
+      {
+       "cuda_runtime": 13000,
+       "cupy": "14.0.1",
+       "gpu": "Tesla T4, 580.82.07, 15360 MiB",
+       "numpy": "2.4.6",
+       "python": "3.13.18",
+       "scipy": "1.16.3",
+       "stage": "versions",
+       "t": 1797171337.55224
+      },
+      {
+       "stage": "opacity:thai_ben2",
+       "t": 1797171337.5525277
+      },
+      {
+       "stage": "opacity:thai_ben2_shortwave",
+       "t": 1797171338.1845264
+      },
+      {
+       "argv": [
+        "-q",
+        "-rs",
+        "-p",
+        "no:cacheprovider",
+        "tests/test_conductive_surface.py",
+        "tests/test_radiative_dynamical.py",
+        "tests/test_substrate_gpu.py"
+       ],
+       "stage": "run",
+       "t": 1797171341.8072424
+      },
+      {
+       "returncode": 1,
+       "run_seconds": 157.1652672290802,
+       "stage": "done",
+       "t": 1797171498.972862
+      }
+     ],
+     "started": 1797171335.9996903
+    },
+    "t": 1797171510.5160825,
+    "verdict": "exited"
+   },
+   "launched": 1797171335.9499755,
+   "spec": {
+    "argv": [
+     "-q",
+     "-rs",
+     "-p",
+     "no:cacheprovider",
+     "tests/test_conductive_surface.py",
+     "tests/test_radiative_dynamical.py",
+     "tests/test_substrate_gpu.py"
+    ],
+    "checkout": "/content/Palintropos",
+    "commit": "b9cd3c5f212d93fc01efdb6e2f51683ebd2a826b",
+    "module": "pytest",
+    "opacity": [
+     [
+      "core",
+      "thai_ben2"
+     ],
+     [
+      "shortwave",
+      "thai_ben2_shortwave"
+     ]
+    ],
+    "repository": "https://github.com/AlexandreEros/Palintropos.git"
+   }
+  },
+  "gpu-tests3": {
+   "last_poll": {
+    "exit": {
+     "ended": 1797171722.40291,
+     "returncode": 0,
+     "started": 1797171554.2302237
+    },
+    "status": {
+     "stage": "done",
+     "stages": [
+      {
+       "stage": "checkout",
+       "t": 1797171554.3032181
+      },
+      {
+       "cuda_runtime": 13000,
+       "cupy": "14.0.1",
+       "gpu": "Tesla T4, 580.82.07, 15360 MiB",
+       "numpy": "2.4.6",
+       "python": "3.13.18",
+       "scipy": "1.16.3",
+       "stage": "versions",
+       "t": 1797171556.1503453
+      },
+      {
+       "stage": "build_native",
+       "t": 1797171556.1506133
+      },
+      {
+       "argv": [
+        "-q",
+        "-rs",
+        "-p",
+        "no:cacheprovider",
+        "tests/test_conductive_surface.py",
+        "tests/test_radiative_dynamical.py",
+        "tests/test_substrate_gpu.py"
+       ],
+       "stage": "run",
+       "t": 1797171560.6767128
+      },
+      {
+       "returncode": 0,
+       "run_seconds": 161.63614010810852,
+       "stage": "done",
+       "t": 1797171722.3132572
+      }
+     ],
+     "started": 1797171554.303215
+    },
+    "t": 1797171723.1727614,
+    "verdict": "exited"
+   },
+   "launched": 1797171554.2053812,
+   "spec": {
+    "argv": [
+     "-q",
+     "-rs",
+     "-p",
+     "no:cacheprovider",
+     "tests/test_conductive_surface.py",
+     "tests/test_radiative_dynamical.py",
+     "tests/test_substrate_gpu.py"
+    ],
+    "build_native": true,
+    "checkout": "/content/Palintropos",
+    "commit": "3f37a2e1a15bccb87d1881e7eabb6076b467ce98",
+    "module": "pytest",
+    "opacity": [],
+    "repository": "https://github.com/AlexandreEros/Palintropos.git"
+   }
+  },
+  "sand-full": {
+   "last_poll": {
+    "exit": {
+     "ended": 1797171787.3981004,
+     "returncode": 0,
+     "started": 1797171733.4610565
+    },
+    "status": {
+     "stage": "done",
+     "stages": [
+      {
+       "stage": "checkout",
+       "t": 1797171733.5306604
+      },
+      {
+       "cuda_runtime": 13000,
+       "cupy": "14.0.1",
+       "gpu": "Tesla T4, 580.82.07, 15360 MiB",
+       "numpy": "2.4.6",
+       "python": "3.13.18",
+       "scipy": "1.16.3",
+       "stage": "versions",
+       "t": 1797171735.872623
+      },
+      {
+       "argv": [
+        "run",
+        "dev-thai-ben2-ck-layer-linear-sand",
+        "--out",
+        "/content/runs/full"
+       ],
+       "stage": "run",
+       "t": 1797171735.873063
+      },
+      {
+       "returncode": 0,
+       "run_seconds": 51.41342329978943,
+       "stage": "done",
+       "t": 1797171787.2867324
+      }
+     ],
+     "started": 1797171733.5306575
+    },
+    "t": 1797171799.4123642,
+    "verdict": "exited"
+   },
+   "launched": 1797171733.4548347,
+   "spec": {
+    "argv": [
+     "run",
+     "dev-thai-ben2-ck-layer-linear-sand",
+     "--out",
+     "/content/runs/full"
+    ],
+    "build_native": false,
+    "checkout": "/content/Palintropos",
+    "commit": "3f37a2e1a15bccb87d1881e7eabb6076b467ce98",
+    "module": "tropoi.cli.main",
+    "opacity": [],
+    "repository": "https://github.com/AlexandreEros/Palintropos.git"
+   }
+  },
+  "sand-split-a": {
+   "last_poll": {
+    "exit": {
+     "ended": 1797171830.262813,
+     "returncode": 0,
+     "started": 1797171807.4316926
+    },
+    "status": {
+     "stage": "done",
+     "stages": [
+      {
+       "stage": "checkout",
+       "t": 1797171807.4858623
+      },
+      {
+       "cuda_runtime": 13000,
+       "cupy": "14.0.1",
+       "gpu": "Tesla T4, 580.82.07, 15360 MiB",
+       "numpy": "2.4.6",
+       "python": "3.13.18",
+       "scipy": "1.16.3",
+       "stage": "versions",
+       "t": 1797171808.9710844
+      },
+      {
+       "argv": [
+        "run",
+        "dev-thai-ben2-ck-layer-linear-sand",
+        "--out",
+        "/content/runs/split",
+        "--until",
+        "2 d"
+       ],
+       "stage": "run",
+       "t": 1797171808.9714935
+      },
+      {
+       "returncode": 0,
+       "run_seconds": 21.227113723754883,
+       "stage": "done",
+       "t": 1797171830.1988466
+      }
+     ],
+     "started": 1797171807.4858599
+    },
+    "t": 1797171831.858516,
+    "verdict": "exited"
+   },
+   "launched": 1797171807.4514408,
+   "spec": {
+    "argv": [
+     "run",
+     "dev-thai-ben2-ck-layer-linear-sand",
+     "--out",
+     "/content/runs/split",
+     "--until",
+     "2 d"
+    ],
+    "build_native": false,
+    "checkout": "/content/Palintropos",
+    "commit": "3f37a2e1a15bccb87d1881e7eabb6076b467ce98",
+    "module": "tropoi.cli.main",
+    "opacity": [],
+    "repository": "https://github.com/AlexandreEros/Palintropos.git"
+   }
+  },
+  "sand-split-b": {
+   "last_poll": {
+    "exit": {
+     "ended": 1797171864.919384,
+     "returncode": 0,
+     "started": 1797171833.2621686
+    },
+    "status": {
+     "stage": "done",
+     "stages": [
+      {
+       "stage": "checkout",
+       "t": 1797171833.3152285
+      },
+      {
+       "cuda_runtime": 13000,
+       "cupy": "14.0.1",
+       "gpu": "Tesla T4, 580.82.07, 15360 MiB",
+       "numpy": "2.4.6",
+       "python": "3.13.18",
+       "scipy": "1.16.3",
+       "stage": "versions",
+       "t": 1797171834.8199377
+      },
+      {
+       "argv": [
+        "run",
+        "dev-thai-ben2-ck-layer-linear-sand",
+        "--out",
+        "/content/runs/split"
+       ],
+       "stage": "run",
+       "t": 1797171834.82034
+      },
+      {
+       "returncode": 0,
+       "run_seconds": 30.035929679870605,
+       "stage": "done",
+       "t": 1797171864.856551
+      }
+     ],
+     "started": 1797171833.3152263
+    },
+    "t": 1797171868.7906466,
+    "verdict": "exited"
+   },
+   "launched": 1797171833.2845862,
+   "spec": {
+    "argv": [
+     "run",
+     "dev-thai-ben2-ck-layer-linear-sand",
+     "--out",
+     "/content/runs/split"
+    ],
+    "build_native": false,
+    "checkout": "/content/Palintropos",
+    "commit": "3f37a2e1a15bccb87d1881e7eabb6076b467ce98",
+    "module": "tropoi.cli.main",
+    "opacity": [],
+    "repository": "https://github.com/AlexandreEros/Palintropos.git"
+   }
+  },
+  "slab-full": {
+   "last_poll": {
+    "exit": {
+     "ended": 1797171925.5227296,
+     "returncode": 0,
+     "started": 1797171877.6344447
+    },
+    "status": {
+     "stage": "done",
+     "stages": [
+      {
+       "stage": "checkout",
+       "t": 1797171877.6869328
+      },
+      {
+       "cuda_runtime": 13000,
+       "cupy": "14.0.1",
+       "gpu": "Tesla T4, 580.82.07, 15360 MiB",
+       "numpy": "2.4.6",
+       "python": "3.13.18",
+       "scipy": "1.16.3",
+       "stage": "versions",
+       "t": 1797171879.1503568
+      },
+      {
+       "argv": [
+        "run",
+        "dev-thai-ben2-ck-layer-linear",
+        "--out",
+        "/content/runs/slab"
+       ],
+       "stage": "run",
+       "t": 1797171879.1507537
+      },
+      {
+       "returncode": 0,
+       "run_seconds": 46.283981800079346,
+       "stage": "done",
+       "t": 1797171925.435001
+      }
+     ],
+     "started": 1797171877.6869297
+    },
+    "t": 1797171936.3398724,
+    "verdict": "exited"
+   },
+   "launched": 1797171877.6396425,
+   "spec": {
+    "argv": [
+     "run",
+     "dev-thai-ben2-ck-layer-linear",
+     "--out",
+     "/content/runs/slab"
+    ],
+    "build_native": false,
+    "checkout": "/content/Palintropos",
+    "commit": "3f37a2e1a15bccb87d1881e7eabb6076b467ce98",
+    "module": "tropoi.cli.main",
+    "opacity": [],
+    "repository": "https://github.com/AlexandreEros/Palintropos.git"
+   }
+  }
+ },
+ "lifetime_hours": 0.525541271633572,
+ "release": {
+  "attempts": [
+   {
+    "content_type": "application/json; charset=UTF-8",
+    "elapsed_s": 0.27,
+    "error": null,
+    "execution_error": null,
+    "http_status": 200,
+    "is_error": false,
+    "notifications": 0,
+    "reply_received": true,
+    "sse_event_times": [],
+    "sse_events": null,
+    "tool": "delete_runtime",
+    "transport_error": null
+   }
+  ],
+  "deleted_at": 1797173179.3418088,
+  "list_error": null,
+  "listed": false,
+  "name": "runtimes/r-093442d3-3c1f-4830-979e-fc4f634e1404",
+  "released": true,
+  "runtimes_left": []
+ },
+ "released": 1797173179.3418088,
+ "runtime": "runtimes/r-093442d3-3c1f-4830-979e-fc4f634e1404",
+ "spec": {
+  "accelerator": "T4",
+  "shape": "SHAPE_STANDARD",
+  "variant": "VARIANT_GPU"
+ }
+}

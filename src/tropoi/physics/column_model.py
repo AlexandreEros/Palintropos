@@ -26,7 +26,7 @@ Import-light: NumPy only; arrays may be NumPy or CuPy.
 from __future__ import annotations
 
 from dataclasses import dataclass
-from typing import Any, Optional
+from typing import Any, Optional, Union
 
 import numpy as np
 
@@ -34,7 +34,7 @@ from tropoi.physics.convection import DryConvectiveAdjustment
 from tropoi.physics.radiation.scheme import (STEFAN_BOLTZMANN, Column, LowerBoundary,
                                              Radiation, RadiativeFluxes, heating_rate)
 from tropoi.physics.monin_obukhov import MoninObukhovOptions
-from tropoi.physics.surface import (SENSIBLE_SCHEMES, SlabSurface,
+from tropoi.physics.surface import (SENSIBLE_SCHEMES, ConductiveSurface, SlabSurface,
                                     monin_obukhov_sensible_heat_flux, sensible_heat_flux)
 
 __all__ = ["PhysicsOutput", "ColumnPhysics", "RadiativeConvectiveColumn"]
@@ -57,6 +57,11 @@ class PhysicsOutput:
     sensible: Any                # (ncol,) W m^-2 upward from the surface
     interior: float              # W m^-2 deposited in the lowest layer
     surface_net: Any             # (ncol,) W m^-2 into the surface (0 if closed)
+    # d(sensible)/d(T_s) (W m^-2 K^-1) with the air's implicit response
+    # included, for a conductive surface with implicit exchange: the ground
+    # side of the exchange is then solved by the substrate, which takes
+    # sensible + sensible_derivative (T_s' - T_s); None otherwise
+    sensible_derivative: Any = None
 
     @property
     def column_energy_tendency(self):
@@ -82,7 +87,7 @@ class ColumnPhysics:
     def __init__(self, radiation: Radiation, *, gravity: float, cp: float,
                  gas_constant: float, insolation=None,
                  convection: Optional[DryConvectiveAdjustment] = None,
-                 surface: Optional[SlabSurface] = None,
+                 surface: Optional[Union[SlabSurface, ConductiveSurface]] = None,
                  internal_heat_flux: float = 0.0, radiation_interval: int = 1,
                  sensible: Optional[dict] = None):
         if radiation_interval < 1:
@@ -184,7 +189,19 @@ class ColumnPhysics:
         the two reservoirs with the exchange coefficient k = rho C |v| c_p
         frozen: F' = F / (1 + k w / Ca + k s / Cs), Ca = c_p dp / g. The same
         F' enters the air and leaves the slab. Without them, the flux is the
-        explicit one, bit for bit."""
+        explicit one, bit for bit.
+
+        Over a :class:`~tropoi.physics.surface.ConductiveSurface` there is no
+        single Cs: the air side is solved here, F_a = F / (1 + k w / Ca),
+        and ``sensible_derivative`` = k / (1 + k w / Ca) is returned, so that
+        the substrate's own implicit solve takes the flux
+        F_a + sensible_derivative (T_s' - T_s). For a slab, eliminating T_s'
+        gives F' = (F + k s R / Cs) / (1 + k w / Ca + k s / Cs) with R the
+        radiation's net flux into the ground: the formula above plus the
+        radiative warming of the ground within the step, which the slab
+        formula leaves out (they agree when R = 0). ``heating`` and
+        ``surface_net`` then hold F_a; the host replaces it with the
+        realized flux."""
         xp = _xp(temperature)
         column = Column(pressure_interfaces, temperature, self.gravity, self.cp,
                         latitude=latitude)
@@ -212,6 +229,7 @@ class ColumnPhysics:
         per_flux = self.gravity / (self.cp * dp_low)        # K/s per W m^-2
         zero = xp.zeros_like(temperature[0])
         sensible = zero
+        sensible_derivative = None
         if self.sensible is not None:
             t_air = temperature[-1]
             p_top = pressure_interfaces[-2]
@@ -237,9 +255,14 @@ class ColumnPhysics:
                 gust = float(self._flux_options.get("gustiness", 0.0))
                 k = density * coefficient * xp.sqrt(speed * speed + gust * gust) * self.cp
                 ca = self.cp * dp_low / self.gravity
-                cs = self.surface.heat_capacity
-                step = 0.0 if surface_step is None else float(surface_step)
-                sensible = sensible / (1.0 + k * (float(exchange_window) / ca + step / cs))
+                if isinstance(self.surface, ConductiveSurface):
+                    air = 1.0 / (1.0 + k * (float(exchange_window) / ca))
+                    sensible = sensible * air
+                    sensible_derivative = k * air
+                else:
+                    cs = self.surface.heat_capacity
+                    step = 0.0 if surface_step is None else float(surface_step)
+                    sensible = sensible / (1.0 + k * (float(exchange_window) / ca + step / cs))
             heating[-1] += per_flux * sensible
         interior = 0.0
         if self.internal_heat_flux:
@@ -247,7 +270,8 @@ class ColumnPhysics:
             heating[-1] += per_flux * interior
         surface_net = zero if self.surface is None else fluxes.bottom_net_down - sensible
         return PhysicsOutput(heating=heating, fluxes=fluxes, sensible=sensible,
-                             interior=interior, surface_net=surface_net)
+                             interior=interior, surface_net=surface_net,
+                             sensible_derivative=sensible_derivative)
 
     def adjust(self, pressure_interfaces, temperature, dt: float):
         """Dry convective adjustment over ``dt`` (identity when disabled)."""
@@ -272,6 +296,10 @@ class RadiativeConvectiveColumn:
 
     def __init__(self, physics: ColumnPhysics, pressure_interfaces, temperature, *,
                  latitude=None, longitude=None, surface_temperature=None, wind_speed=None):
+        if isinstance(physics.surface, ConductiveSurface):
+            raise ValueError("the single-column host steps a slab surface only; a conductive "
+                             "surface is stepped by the three-dimensional coupling "
+                             "(tropoi.temporal.column_coupling)")
         self.physics = physics
         self.pressure_interfaces = pressure_interfaces
         self.temperature = temperature.copy()

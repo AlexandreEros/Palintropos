@@ -1,0 +1,625 @@
+$ git -C /content/Palintropos fetch -q origin b9cd3c5f212d93fc01efdb6e2f51683ebd2a826b
+$ git -C /content/Palintropos checkout -q --detach b9cd3c5f212d93fc01efdb6e2f51683ebd2a826b
+VERSIONS {"cupy": "14.0.1", "cuda_runtime": 13000, "python": "3.13.18", "numpy": "2.4.6", "scipy": "1.16.3", "gpu": "Tesla T4, 580.82.07, 15360 MiB"}
+$ /usr/bin/python3 -I tools/radiation/opacity/fetch_socrates.py --set core
+sp_lw_dsa_mars/sp_lw_17_dsa_mars                                 39293  e1197e49351953c3  kept
+sp_lw_dsa_mars/sp_lw_17_dsa_mars_k                             5222825  57e679a713d2ffb1  kept
+sp_lw_dsa_ar10bar/sp_lw_15_dsa_ar10bar                           49157  7bfb63eb1c0ca2fd  kept
+sp_lw_dsa_ar10bar/sp_lw_15_dsa_ar10bar_k                       4414929  da6393d5646fe5ba  kept
+$ /usr/bin/python3 tools/radiation/opacity/import_socrates.py --case thai_ben2
+band   1      1.0-   250.0  points    5  CO2:1 x CO2-CO2:5
+band   2    250.0-   340.0  points    4  CO2:4
+band   3    340.0-   400.0  points    2  CO2:2
+band   4    400.0-   480.0  points    6  CO2:6
+band   5    480.0-   520.0  points   10  CO2:10
+band   6    520.0-   570.0  points   14  CO2:14
+band   7    570.0-   750.0  points   35  CO2:35
+band   8    750.0-   860.0  points   15  CO2:15
+band   9    860.0-  1110.0  points   14  CO2:14
+band  10   1110.0-  1150.0  points    3  CO2:3
+band  11   1150.0-  1200.0  points    4  CO2:1 x CO2-CO2:4
+band  12   1200.0-  1310.0  points   36  CO2:12 x CO2-CO2:3   [random overlap]
+band  13   1310.0-  1420.0  points   11  CO2:11 x CO2-CO2:1
+band  14   1420.0-  1550.0  points   21  CO2:3 x CO2-CO2:7   [random overlap]
+band  15   1550.0-  1830.0  points    1  CO2:1
+band  16   1830.0-  2020.0  points    7  CO2:7
+band  17   2020.0-  3000.0  points   12  CO2:12
+opacity_cache/tables/thai-ben2-sp-lw-17-dsa-mars.npz  points 200  k shape (61, 13, 17, 36)
+{"file": "thai-ben2-sp-lw-17-dsa-mars.npz", "sha256": "9d4c18a6822690aa12051598695ca4d6946324bb36f8752a35d57b9963087e18"}
+$ /usr/bin/python3 -I tools/radiation/opacity/fetch_socrates.py --set shortwave
+sp_sw_dsa_mars/sp_sw_42_dsa_mars_trappist1                       88479  f2730774ae08ad72  fetched
+sp_sw_dsa_mars/sp_sw_42_dsa_mars_trappist1_k                  10410696  222801f3faf244ed  fetched
+sp_sw_dsa_ar10bar/sp_sw_43_dsa_ar10bar_trappist1                116554  704f9776a1fd16f3  fetched
+sp_sw_dsa_ar10bar/sp_sw_43_dsa_ar10bar_trappist1_k            11400655  977f2cdd90f73412  fetched
+$ /usr/bin/python3 tools/radiation/opacity/import_socrates.py --case thai_ben2_shortwave
+band  42    500.0-  1111.1  points   22  CO2:22
+band  41   1111.1-  1428.6  points   84  CO2:12 x CO2-CO2:7   [random overlap]
+band  40   1428.6-  1538.5  points    6  CO2:2 x CO2-CO2:3   [random overlap]
+band  39   1538.5-  1818.2  points    4  CO2:2 x CO2-CO2:2   [random overlap]
+band  38   1818.2-  2564.1  points   24  CO2:24
+band  37   2564.1-  2857.1  points   12  CO2:12
+band  36   2857.1-  3125.0  points    5  CO2:5
+band  35   3125.0-  3448.3  points   12  CO2:12
+band  34   3448.3-  3773.6  points   16  CO2:16
+band  33   3773.6-  3921.6  points    9  CO2:9
+band  32   3921.6-  4081.6  points    8  CO2:8
+band  31   4081.6-  4347.8  points    1  CO2:1
+band  30   4347.8-  4545.5  points    8  CO2:8
+band  29   4545.5-  5154.6  points   20  CO2:20
+band  28   5154.6-  5494.5  points   14  CO2:14
+band  27   5494.5-  5747.1  points    6  CO2:6
+band  26   5747.1-  5952.4  points    6  CO2:6
+band  25   5952.4-  6578.9  points   15  CO2:15
+band  24   6578.9-  6711.4  points   10  CO2:10
+band  23   6711.4-  6849.3  points   12  CO2:12
+band  22   6849.3-  7042.3  points   15  CO2:15
+band  21   7042.3-  7462.7  points   10  CO2:10
+band  20   7462.7-  7812.5  points   13  CO2:13
+band  19   7812.5-  8064.5  points    7  CO2:7
+band  18   8064.5-  8333.3  points   12  CO2:12
+band  17   8333.3-  8771.9  points    3  CO2:3
+band  16   8771.9-  9259.3  points    5  CO2:5
+band  15   9259.3-  9708.7  points   11  CO2:11
+band  14   9708.7- 11363.6  points    1  CO2:1
+band  13  11363.6- 11494.3  points    6  CO2:6
+band  12  11494.3- 12500.0  points    1  CO2:1
+band  11  12500.0- 12820.5  points    4  CO2:4
+band  10  12820.5- 14492.8  points    1  transparent
+band   9  14492.8- 16393.4  points    1  transparent
+band   8  16393.4- 18181.8  points    1  transparent
+band   7  18181.8- 20000.0  points    1  transparent
+band   6  20000.0- 22222.2  points    1  transparent
+band   5  22222.2- 23809.5  points    1  transparent
+band   4  23809.5- 25974.0  points    1  transparent
+band   3  25974.0- 28985.5  points    1  transparent
+band   2  28985.5- 33333.3  points    1  transparent
+band   1  33333.3- 50000.0  points    1  transparent
+opacity_cache/tables/thai-ben2-sp-sw-42-dsa-mars-trappist1.npz  points 392  k shape (61, 13, 42, 84)
+{"file": "thai-ben2-sp-sw-42-dsa-mars-trappist1.npz", "sha256": "c2e873d40e3da41dd52a9b3187fd47cf65631481b03a152363f6bfc6300e8386"}
+....FFFFFF................s.s.......F.........................FF..F..F   [100%]
+=================================== FAILURES ===================================
+__ test_the_sand_on_its_mesh_follows_the_exact_solution_and_keeps_every_joule __
+
+    def test_the_sand_on_its_mesh_follows_the_exact_solution_and_keeps_every_joule():
+        """100 W m^-2 into the THAI sand at the definition's step (1200 s) and
+        mesh (2 cm top cell, stretch 1.2, 19 cells): the skin rise against the
+        exact series. Measured before writing the bounds (relative error):
+        1 d +1.77e-3, 10 d +2.27e-3, 100 d +1.52e-3, 300 d +6.1e-4; stored
+        energy equals the flux in to 5e-15. The bounds are 1.5 times those.
+        One hour (three steps) is backward Euler's first-order transient and is
+        bounded loosely (measured -2.6e-2)."""
+        _, sand = resolve(SAND)
+        sub = build_surface(sand.config.surface).substrate
+        stepper = BackwardEulerSubstrate(sub)
+        flux, dt, k, kappa, depth = 100.0, 1200.0, 2.0, 1.0e-6, 3.0
+        state = sub.initial_state(1)
+        marks = {3: 0.04, 72: 2.7e-3, 720: 3.4e-3, 7200: 2.3e-3, 21600: 9.2e-4}
+        for n in range(1, max(marks) + 1):
+>           state, report = stepper.step(state, dt, flux=flux)
+                            ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+
+tests/test_conductive_surface.py:177: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+src/tropoi/temporal/substrate.py:170: in step
+    out = run_step(sub, xp, th_old, state.surface_anomaly, dt, shortwave=shortwave_down,
+src/tropoi/temporal/substrate_native.py:274: in run_step
+    prep = _prepared(sub, xp)
+           ^^^^^^^^^^^^^^^^^^
+src/tropoi/temporal/substrate_native.py:204: in _prepared
+    prep["lib"] = host_library()
+                  ^^^^^^^^^^^^^^
+src/tropoi/temporal/substrate_native.py:129: in host_library
+    lib = LIBRARY.load((("pt_substrate_layer_capacity", ctypes.c_int),
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+self = Library(module='tropoi.temporal._substrate_native', host=PosixPath('/content/Palintropos/src/tropoi/temporal/native/dr...efix='pt_substrate', abi=4, device=PosixPath('/content/Palintropos/src/tropoi/temporal/native/drivers/cuda_driver.cu'))
+exports = (('pt_substrate_layer_capacity', <class 'ctypes.c_int'>), ('pt_substrate_max_strata', <class 'ctypes.c_int'>), ('pt_substrate_step', <class 'ctypes.c_int'>), ('pt_substrate_evaluate', <class 'ctypes.c_int'>))
+
+    def load(self, exports=()) -> ctypes.CDLL:
+        """The verified CPU library. ``exports``: (name, restype) pairs to
+        declare once identity is established (a library from other sources
+        may lack later exports). Raises NativeLibraryUnavailable."""
+        spec = importlib.util.find_spec(self.module)
+        if spec is None or not spec.origin:
+>           raise NativeLibraryUnavailable(f"the native CPU library {self.module} is not built; "
+                                     f"{REBUILD}")
+E           tropoi.numerics.native.build.NativeLibraryUnavailable: the native CPU library tropoi.temporal._substrate_native is not built; build it with a C++ compiler (GCC or Clang): `pip install -e .` from the repository, or `python setup.py build_ext --inplace` for a source tree used through PYTHONPATH
+
+src/tropoi/numerics/native/build.py:143: NativeLibraryUnavailable
+_______ test_what_the_air_gives_up_arrives_in_the_ground[radiation-only] _______
+
+sensible = None
+
+    @pytest.mark.parametrize("sensible", [None, _FHZ06, {**_FHZ06, "implicit": True}],
+                             ids=["radiation-only", "explicit", "implicit"])
+    def test_what_the_air_gives_up_arrives_in_the_ground(sensible):
+        """Ten coupled calls on three gray columns with the ground 20 K warmer
+        than the air: each call the ground's enthalpy grows by exactly
+        ``surface_net`` dt; ``surface_net`` + ``sensible`` is the radiation's
+        net downward flux at the bottom, so the column's energy tendency plus
+        the ground's is the top-of-atmosphere net flux; and the lowest layer's
+        heating carries the realized sensible flux."""
+        surface = _sand(initial_temperature=305.0)
+        physics = _gray_physics(surface, sensible=sensible, interval=2)
+        exchange = ConductiveSurfaceExchange(physics, 3)
+        p_int, temperature = _columns()
+        lat, lon = np.zeros(3), np.zeros(3)
+        wind = np.full(3, 7.0)
+        dt = 1200.0
+        sub = surface.substrate
+        start = sub.energy(exchange.state).copy()
+        skins = [exchange.surface_temperature.copy()]
+        for call in range(10):
+            before = sub.energy(exchange.state).copy()
+>           raw = physics.compute(p_int, temperature, call * dt, latitude=lat, longitude=lon,
+                                  surface_temperature=exchange.surface_temperature,
+                                  wind_speed=wind if sensible else None,
+                                  exchange_window=2 * dt, surface_step=dt)
+
+tests/test_conductive_surface.py:241: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+src/tropoi/physics/column_model.py:220: in compute
+    self._cached = self.radiation.fluxes(column, boundary, toa_flux=toa, mu0=mu0)
+                   ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+src/tropoi/physics/radiation/scheme.py:231: in fluxes
+    sw_up, sw_down, sw_direct, lw_up, lw_down = self._native.fluxes(
+src/tropoi/physics/radiation/native.py:251: in fluxes
+    run = _Cuda(self, xp, column, per_point) if xp is not np else _Host(self, column)
+                                                                  ^^^^^^^^^^^^^^^^^^^
+src/tropoi/physics/radiation/native.py:405: in __init__
+    self.lib = host_library()
+               ^^^^^^^^^^^^^^
+src/tropoi/physics/radiation/native.py:155: in host_library
+    lib = LIBRARY.load((("pt_radiation_layer_capacity", ctypes.c_int),
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+self = Library(module='tropoi.physics._radiation_native', host=PosixPath('/content/Palintropos/src/tropoi/physics/native/driv...ix='pt_radiation', abi=1, device=PosixPath('/content/Palintropos/src/tropoi/physics/native/drivers/radiation_cuda.cu'))
+exports = (('pt_radiation_layer_capacity', <class 'ctypes.c_int'>), ('pt_radiation_max_tables', <class 'ctypes.c_int'>), ('pt_radiation_thermal', <class 'ctypes.c_long'>), ('pt_radiation_stellar', <class 'ctypes.c_long'>))
+
+    def load(self, exports=()) -> ctypes.CDLL:
+        """The verified CPU library. ``exports``: (name, restype) pairs to
+        declare once identity is established (a library from other sources
+        may lack later exports). Raises NativeLibraryUnavailable."""
+        spec = importlib.util.find_spec(self.module)
+        if spec is None or not spec.origin:
+>           raise NativeLibraryUnavailable(f"the native CPU library {self.module} is not built; "
+                                     f"{REBUILD}")
+E           tropoi.numerics.native.build.NativeLibraryUnavailable: the native CPU library tropoi.physics._radiation_native is not built; build it with a C++ compiler (GCC or Clang): `pip install -e .` from the repository, or `python setup.py build_ext --inplace` for a source tree used through PYTHONPATH
+
+src/tropoi/numerics/native/build.py:143: NativeLibraryUnavailable
+__________ test_what_the_air_gives_up_arrives_in_the_ground[explicit] __________
+
+sensible = {'roughness_length': 0.01, 'critical_richardson': 1.0, 'gustiness': 0.0}
+
+    @pytest.mark.parametrize("sensible", [None, _FHZ06, {**_FHZ06, "implicit": True}],
+                             ids=["radiation-only", "explicit", "implicit"])
+    def test_what_the_air_gives_up_arrives_in_the_ground(sensible):
+        """Ten coupled calls on three gray columns with the ground 20 K warmer
+        than the air: each call the ground's enthalpy grows by exactly
+        ``surface_net`` dt; ``surface_net`` + ``sensible`` is the radiation's
+        net downward flux at the bottom, so the column's energy tendency plus
+        the ground's is the top-of-atmosphere net flux; and the lowest layer's
+        heating carries the realized sensible flux."""
+        surface = _sand(initial_temperature=305.0)
+        physics = _gray_physics(surface, sensible=sensible, interval=2)
+        exchange = ConductiveSurfaceExchange(physics, 3)
+        p_int, temperature = _columns()
+        lat, lon = np.zeros(3), np.zeros(3)
+        wind = np.full(3, 7.0)
+        dt = 1200.0
+        sub = surface.substrate
+        start = sub.energy(exchange.state).copy()
+        skins = [exchange.surface_temperature.copy()]
+        for call in range(10):
+            before = sub.energy(exchange.state).copy()
+>           raw = physics.compute(p_int, temperature, call * dt, latitude=lat, longitude=lon,
+                                  surface_temperature=exchange.surface_temperature,
+                                  wind_speed=wind if sensible else None,
+                                  exchange_window=2 * dt, surface_step=dt)
+
+tests/test_conductive_surface.py:241: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+src/tropoi/physics/column_model.py:220: in compute
+    self._cached = self.radiation.fluxes(column, boundary, toa_flux=toa, mu0=mu0)
+                   ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+src/tropoi/physics/radiation/scheme.py:231: in fluxes
+    sw_up, sw_down, sw_direct, lw_up, lw_down = self._native.fluxes(
+src/tropoi/physics/radiation/native.py:251: in fluxes
+    run = _Cuda(self, xp, column, per_point) if xp is not np else _Host(self, column)
+                                                                  ^^^^^^^^^^^^^^^^^^^
+src/tropoi/physics/radiation/native.py:405: in __init__
+    self.lib = host_library()
+               ^^^^^^^^^^^^^^
+src/tropoi/physics/radiation/native.py:155: in host_library
+    lib = LIBRARY.load((("pt_radiation_layer_capacity", ctypes.c_int),
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+self = Library(module='tropoi.physics._radiation_native', host=PosixPath('/content/Palintropos/src/tropoi/physics/native/driv...ix='pt_radiation', abi=1, device=PosixPath('/content/Palintropos/src/tropoi/physics/native/drivers/radiation_cuda.cu'))
+exports = (('pt_radiation_layer_capacity', <class 'ctypes.c_int'>), ('pt_radiation_max_tables', <class 'ctypes.c_int'>), ('pt_radiation_thermal', <class 'ctypes.c_long'>), ('pt_radiation_stellar', <class 'ctypes.c_long'>))
+
+    def load(self, exports=()) -> ctypes.CDLL:
+        """The verified CPU library. ``exports``: (name, restype) pairs to
+        declare once identity is established (a library from other sources
+        may lack later exports). Raises NativeLibraryUnavailable."""
+        spec = importlib.util.find_spec(self.module)
+        if spec is None or not spec.origin:
+>           raise NativeLibraryUnavailable(f"the native CPU library {self.module} is not built; "
+                                     f"{REBUILD}")
+E           tropoi.numerics.native.build.NativeLibraryUnavailable: the native CPU library tropoi.physics._radiation_native is not built; build it with a C++ compiler (GCC or Clang): `pip install -e .` from the repository, or `python setup.py build_ext --inplace` for a source tree used through PYTHONPATH
+
+src/tropoi/numerics/native/build.py:143: NativeLibraryUnavailable
+__________ test_what_the_air_gives_up_arrives_in_the_ground[implicit] __________
+
+sensible = {'roughness_length': 0.01, 'critical_richardson': 1.0, 'gustiness': 0.0, 'implicit': True}
+
+    @pytest.mark.parametrize("sensible", [None, _FHZ06, {**_FHZ06, "implicit": True}],
+                             ids=["radiation-only", "explicit", "implicit"])
+    def test_what_the_air_gives_up_arrives_in_the_ground(sensible):
+        """Ten coupled calls on three gray columns with the ground 20 K warmer
+        than the air: each call the ground's enthalpy grows by exactly
+        ``surface_net`` dt; ``surface_net`` + ``sensible`` is the radiation's
+        net downward flux at the bottom, so the column's energy tendency plus
+        the ground's is the top-of-atmosphere net flux; and the lowest layer's
+        heating carries the realized sensible flux."""
+        surface = _sand(initial_temperature=305.0)
+        physics = _gray_physics(surface, sensible=sensible, interval=2)
+        exchange = ConductiveSurfaceExchange(physics, 3)
+        p_int, temperature = _columns()
+        lat, lon = np.zeros(3), np.zeros(3)
+        wind = np.full(3, 7.0)
+        dt = 1200.0
+        sub = surface.substrate
+        start = sub.energy(exchange.state).copy()
+        skins = [exchange.surface_temperature.copy()]
+        for call in range(10):
+            before = sub.energy(exchange.state).copy()
+>           raw = physics.compute(p_int, temperature, call * dt, latitude=lat, longitude=lon,
+                                  surface_temperature=exchange.surface_temperature,
+                                  wind_speed=wind if sensible else None,
+                                  exchange_window=2 * dt, surface_step=dt)
+
+tests/test_conductive_surface.py:241: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+src/tropoi/physics/column_model.py:220: in compute
+    self._cached = self.radiation.fluxes(column, boundary, toa_flux=toa, mu0=mu0)
+                   ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+src/tropoi/physics/radiation/scheme.py:231: in fluxes
+    sw_up, sw_down, sw_direct, lw_up, lw_down = self._native.fluxes(
+src/tropoi/physics/radiation/native.py:251: in fluxes
+    run = _Cuda(self, xp, column, per_point) if xp is not np else _Host(self, column)
+                                                                  ^^^^^^^^^^^^^^^^^^^
+src/tropoi/physics/radiation/native.py:405: in __init__
+    self.lib = host_library()
+               ^^^^^^^^^^^^^^
+src/tropoi/physics/radiation/native.py:155: in host_library
+    lib = LIBRARY.load((("pt_radiation_layer_capacity", ctypes.c_int),
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+self = Library(module='tropoi.physics._radiation_native', host=PosixPath('/content/Palintropos/src/tropoi/physics/native/driv...ix='pt_radiation', abi=1, device=PosixPath('/content/Palintropos/src/tropoi/physics/native/drivers/radiation_cuda.cu'))
+exports = (('pt_radiation_layer_capacity', <class 'ctypes.c_int'>), ('pt_radiation_max_tables', <class 'ctypes.c_int'>), ('pt_radiation_thermal', <class 'ctypes.c_long'>), ('pt_radiation_stellar', <class 'ctypes.c_long'>))
+
+    def load(self, exports=()) -> ctypes.CDLL:
+        """The verified CPU library. ``exports``: (name, restype) pairs to
+        declare once identity is established (a library from other sources
+        may lack later exports). Raises NativeLibraryUnavailable."""
+        spec = importlib.util.find_spec(self.module)
+        if spec is None or not spec.origin:
+>           raise NativeLibraryUnavailable(f"the native CPU library {self.module} is not built; "
+                                     f"{REBUILD}")
+E           tropoi.numerics.native.build.NativeLibraryUnavailable: the native CPU library tropoi.physics._radiation_native is not built; build it with a C++ compiler (GCC or Clang): `pip install -e .` from the repository, or `python setup.py build_ext --inplace` for a source tree used through PYTHONPATH
+
+src/tropoi/numerics/native/build.py:143: NativeLibraryUnavailable
+____ test_the_implicit_exchange_over_a_one_cell_ground_has_the_closed_form _____
+
+    def test_the_implicit_exchange_over_a_one_cell_ground_has_the_closed_form():
+        """A ground of one very conductive cell is a slab of Cs = C depth.
+        Backward Euler for that cell with the radiation's net flux R and the
+        linearized sensible flux gives, eliminating T_s',
+    
+            F' = (F + k s R / Cs) / (1 + k w / Ca + k s / Cs),
+    
+        which is the slab's implicit formula plus the radiative warming of the
+        ground during the step (k s R / Cs; the slab formula leaves it out,
+        so the two agree when R = 0). Checked against that closed form, and
+        against the slab formula where R is taken out."""
+        depth, cap = 1.0, 2.0e6                       # Cs = 2e6 J m^-2 K^-1
+        cs = cap * depth
+        cell = Stratum.volumetric(depth, cap, 1.0e6, name="well mixed").to_dict()
+        conductive = build_surface({"kind": "conductive", "strata": [cell],
+                                    "mesh": {"kind": "interfaces", "interfaces": [0.0, depth]},
+                                    "albedo": 0.3, "emissivity": 1.0, "geothermal_flux": 0.0,
+                                    "initial_temperature": 305.0})
+        sensible = {**_FHZ06, "implicit": True}
+        p_int, temperature = _columns()
+        wind, lat, lon, dt = np.full(3, 9.0), np.zeros(3), np.zeros(3), 1200.0
+        window = 2 * dt
+        kwargs = dict(latitude=lat, longitude=lon, wind_speed=wind, exchange_window=window,
+                      surface_step=dt)
+    
+        slab_physics = _gray_physics(SlabSurface(cs, albedo=0.3, emissivity=1.0),
+                                     sensible=sensible)
+>       slab = slab_physics.compute(p_int, temperature, 0.0,
+                                    surface_temperature=np.full(3, 305.0), **kwargs)
+
+tests/test_conductive_surface.py:294: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+src/tropoi/physics/column_model.py:220: in compute
+    self._cached = self.radiation.fluxes(column, boundary, toa_flux=toa, mu0=mu0)
+                   ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+src/tropoi/physics/radiation/scheme.py:231: in fluxes
+    sw_up, sw_down, sw_direct, lw_up, lw_down = self._native.fluxes(
+src/tropoi/physics/radiation/native.py:251: in fluxes
+    run = _Cuda(self, xp, column, per_point) if xp is not np else _Host(self, column)
+                                                                  ^^^^^^^^^^^^^^^^^^^
+src/tropoi/physics/radiation/native.py:405: in __init__
+    self.lib = host_library()
+               ^^^^^^^^^^^^^^
+src/tropoi/physics/radiation/native.py:155: in host_library
+    lib = LIBRARY.load((("pt_radiation_layer_capacity", ctypes.c_int),
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+self = Library(module='tropoi.physics._radiation_native', host=PosixPath('/content/Palintropos/src/tropoi/physics/native/driv...ix='pt_radiation', abi=1, device=PosixPath('/content/Palintropos/src/tropoi/physics/native/drivers/radiation_cuda.cu'))
+exports = (('pt_radiation_layer_capacity', <class 'ctypes.c_int'>), ('pt_radiation_max_tables', <class 'ctypes.c_int'>), ('pt_radiation_thermal', <class 'ctypes.c_long'>), ('pt_radiation_stellar', <class 'ctypes.c_long'>))
+
+    def load(self, exports=()) -> ctypes.CDLL:
+        """The verified CPU library. ``exports``: (name, restype) pairs to
+        declare once identity is established (a library from other sources
+        may lack later exports). Raises NativeLibraryUnavailable."""
+        spec = importlib.util.find_spec(self.module)
+        if spec is None or not spec.origin:
+>           raise NativeLibraryUnavailable(f"the native CPU library {self.module} is not built; "
+                                     f"{REBUILD}")
+E           tropoi.numerics.native.build.NativeLibraryUnavailable: the native CPU library tropoi.physics._radiation_native is not built; build it with a C++ compiler (GCC or Clang): `pip install -e .` from the repository, or `python setup.py build_ext --inplace` for a source tree used through PYTHONPATH
+
+src/tropoi/numerics/native/build.py:143: NativeLibraryUnavailable
+___________ test_the_ground_emits_only_through_the_radiation_scheme ____________
+
+    def test_the_ground_emits_only_through_the_radiation_scheme():
+        """With no sensible flux and no atmosphere absorbing, a ground at 300 K
+        under no sunlight loses sigma T^4 (emissivity 1): the radiation scheme's
+        emission is the only one."""
+        surface = _sand()
+        radiation = Radiation(GrayLongwave(OpticalDepthProfile([(1.0, 1.0)], equator=1e-12)),
+                              None)
+        physics = ColumnPhysics(radiation, gravity=9.12, cp=846.0, gas_constant=188.9,
+                                surface=surface)
+        exchange = ConductiveSurfaceExchange(physics, 2)
+        p_int, temperature = _columns(ncol=2)
+>       out = exchange.step(physics.compute(p_int, temperature, 0.0, latitude=np.zeros(2),
+                                            longitude=np.zeros(2),
+                                            surface_temperature=exchange.surface_temperature),
+                            p_int, 1200.0)
+
+tests/test_conductive_surface.py:331: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+src/tropoi/physics/column_model.py:220: in compute
+    self._cached = self.radiation.fluxes(column, boundary, toa_flux=toa, mu0=mu0)
+                   ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+src/tropoi/physics/radiation/scheme.py:231: in fluxes
+    sw_up, sw_down, sw_direct, lw_up, lw_down = self._native.fluxes(
+src/tropoi/physics/radiation/native.py:251: in fluxes
+    run = _Cuda(self, xp, column, per_point) if xp is not np else _Host(self, column)
+                                                                  ^^^^^^^^^^^^^^^^^^^
+src/tropoi/physics/radiation/native.py:405: in __init__
+    self.lib = host_library()
+               ^^^^^^^^^^^^^^
+src/tropoi/physics/radiation/native.py:155: in host_library
+    lib = LIBRARY.load((("pt_radiation_layer_capacity", ctypes.c_int),
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+self = Library(module='tropoi.physics._radiation_native', host=PosixPath('/content/Palintropos/src/tropoi/physics/native/driv...ix='pt_radiation', abi=1, device=PosixPath('/content/Palintropos/src/tropoi/physics/native/drivers/radiation_cuda.cu'))
+exports = (('pt_radiation_layer_capacity', <class 'ctypes.c_int'>), ('pt_radiation_max_tables', <class 'ctypes.c_int'>), ('pt_radiation_thermal', <class 'ctypes.c_long'>), ('pt_radiation_stellar', <class 'ctypes.c_long'>))
+
+    def load(self, exports=()) -> ctypes.CDLL:
+        """The verified CPU library. ``exports``: (name, restype) pairs to
+        declare once identity is established (a library from other sources
+        may lack later exports). Raises NativeLibraryUnavailable."""
+        spec = importlib.util.find_spec(self.module)
+        if spec is None or not spec.origin:
+>           raise NativeLibraryUnavailable(f"the native CPU library {self.module} is not built; "
+                                     f"{REBUILD}")
+E           tropoi.numerics.native.build.NativeLibraryUnavailable: the native CPU library tropoi.physics._radiation_native is not built; build it with a C++ compiler (GCC or Clang): `pip install -e .` from the repository, or `python setup.py build_ext --inplace` for a source tree used through PYTHONPATH
+
+src/tropoi/numerics/native/build.py:143: NativeLibraryUnavailable
+_______ test_reference_column_of_the_jupiter_preset_is_in_energy_balance _______
+
+    def test_reference_column_of_the_jupiter_preset_is_in_energy_balance():
+>       ref = reference_column(PRESETS["jupiter-schneider-liu"](), tolerance=1e-3)
+              ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+
+tests/test_radiative_dynamical.py:264: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+src/tropoi/run/radiative/model.py:251: in reference_column
+    result = col.equilibrate(tolerance=tolerance)
+             ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+src/tropoi/physics/column_model.py:379: in equilibrate
+    dt_stable = self._stable_step()
+                ^^^^^^^^^^^^^^^^^^^
+src/tropoi/physics/column_model.py:341: in _stable_step
+    base = self.evaluate().heating
+           ^^^^^^^^^^^^^^^
+src/tropoi/physics/column_model.py:315: in evaluate
+    return self.physics.compute(self.pressure_interfaces, self.temperature, self.time,
+src/tropoi/physics/column_model.py:220: in compute
+    self._cached = self.radiation.fluxes(column, boundary, toa_flux=toa, mu0=mu0)
+                   ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+src/tropoi/physics/radiation/scheme.py:231: in fluxes
+    sw_up, sw_down, sw_direct, lw_up, lw_down = self._native.fluxes(
+src/tropoi/physics/radiation/native.py:251: in fluxes
+    run = _Cuda(self, xp, column, per_point) if xp is not np else _Host(self, column)
+                                                                  ^^^^^^^^^^^^^^^^^^^
+src/tropoi/physics/radiation/native.py:405: in __init__
+    self.lib = host_library()
+               ^^^^^^^^^^^^^^
+src/tropoi/physics/radiation/native.py:155: in host_library
+    lib = LIBRARY.load((("pt_radiation_layer_capacity", ctypes.c_int),
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+self = Library(module='tropoi.physics._radiation_native', host=PosixPath('/content/Palintropos/src/tropoi/physics/native/driv...ix='pt_radiation', abi=1, device=PosixPath('/content/Palintropos/src/tropoi/physics/native/drivers/radiation_cuda.cu'))
+exports = (('pt_radiation_layer_capacity', <class 'ctypes.c_int'>), ('pt_radiation_max_tables', <class 'ctypes.c_int'>), ('pt_radiation_thermal', <class 'ctypes.c_long'>), ('pt_radiation_stellar', <class 'ctypes.c_long'>))
+
+    def load(self, exports=()) -> ctypes.CDLL:
+        """The verified CPU library. ``exports``: (name, restype) pairs to
+        declare once identity is established (a library from other sources
+        may lack later exports). Raises NativeLibraryUnavailable."""
+        spec = importlib.util.find_spec(self.module)
+        if spec is None or not spec.origin:
+>           raise NativeLibraryUnavailable(f"the native CPU library {self.module} is not built; "
+                                     f"{REBUILD}")
+E           tropoi.numerics.native.build.NativeLibraryUnavailable: the native CPU library tropoi.physics._radiation_native is not built; build it with a C++ compiler (GCC or Clang): `pip install -e .` from the repository, or `python setup.py build_ext --inplace` for a source tree used through PYTHONPATH
+
+src/tropoi/numerics/native/build.py:143: NativeLibraryUnavailable
+_ test_a_conductive_ground_closes_both_budgets_and_resumes_identically[False] __
+
+tmp_path = PosixPath('/tmp/pytest-of-root/pytest-0/test_a_conductive_ground_close0')
+implicit = False
+
+    @needs_cuda
+    @pytest.mark.parametrize("implicit", [False, True])
+    def test_a_conductive_ground_closes_both_budgets_and_resumes_identically(tmp_path, implicit):
+        """Gray dry Earth over the THAI sand at T9 for two days, hyperdiffusion
+        and frictional heating off so that nothing else moves energy: (i) the
+        sand's stored enthalpy changes by the flux it took plus its Newton
+        residuals, day by day (``substrate_energy_residual`` against
+        ``substrate_newton_residual``, round-off: bound 1e-9 W m^-2); (ii) the
+        atmosphere's residual is what it is with a slab (bound 2 % of the
+        column tendency, as above), and atmosphere plus sand together change by
+        what crossed the top (``system_energy_residual``, same bound); (iii)
+        the sand is stepped below its skin; (iv) stopping after day 1 and
+        resuming gives the same bits, sand included."""
+        from tropoi.run.radiative.experiment import RadiativeRun
+        base = PRESETS["earth-gray-dry"](days=2)
+        sensible = dict(base.sensible, implicit=True) if implicit else base.sensible
+        cfg = _tiny(base, experiment_id="earth-sand-test", vertical={"kind": "frierson", "nlev": 10},
+                    checkpoint_every_days=1, state_every_days=1, frictional_heating=False,
+                    hyperdiffusion_efold_days=1.0e9, surface=_sand_surface(), sensible=sensible)
+        full = RadiativeRun(cfg, tmp_path / "full", allow_dirty=True, log=lambda s: None)
+        assert full.coupling.exchange is not None
+        assert full.run()["status"] == "completed"
+        series = json.loads((tmp_path / "full" / "series.json").read_text())
+        for day in (1, 2):
+            # the identity dE/dt = absorbed + sum(Newton residuals), exactly;
+            # the residuals are tiny because the ground's own law is linear here
+>           assert abs(series["substrate_energy_residual"][day]
+                       ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+                       - series["substrate_newton_residual"][day]) < 1e-9
+E           IndexError: list index out of range
+
+tests/test_radiative_dynamical.py:807: IndexError
+__ test_a_conductive_ground_closes_both_budgets_and_resumes_identically[True] __
+
+tmp_path = PosixPath('/tmp/pytest-of-root/pytest-0/test_a_conductive_ground_close1')
+implicit = True
+
+    @needs_cuda
+    @pytest.mark.parametrize("implicit", [False, True])
+    def test_a_conductive_ground_closes_both_budgets_and_resumes_identically(tmp_path, implicit):
+        """Gray dry Earth over the THAI sand at T9 for two days, hyperdiffusion
+        and frictional heating off so that nothing else moves energy: (i) the
+        sand's stored enthalpy changes by the flux it took plus its Newton
+        residuals, day by day (``substrate_energy_residual`` against
+        ``substrate_newton_residual``, round-off: bound 1e-9 W m^-2); (ii) the
+        atmosphere's residual is what it is with a slab (bound 2 % of the
+        column tendency, as above), and atmosphere plus sand together change by
+        what crossed the top (``system_energy_residual``, same bound); (iii)
+        the sand is stepped below its skin; (iv) stopping after day 1 and
+        resuming gives the same bits, sand included."""
+        from tropoi.run.radiative.experiment import RadiativeRun
+        base = PRESETS["earth-gray-dry"](days=2)
+        sensible = dict(base.sensible, implicit=True) if implicit else base.sensible
+        cfg = _tiny(base, experiment_id="earth-sand-test", vertical={"kind": "frierson", "nlev": 10},
+                    checkpoint_every_days=1, state_every_days=1, frictional_heating=False,
+                    hyperdiffusion_efold_days=1.0e9, surface=_sand_surface(), sensible=sensible)
+        full = RadiativeRun(cfg, tmp_path / "full", allow_dirty=True, log=lambda s: None)
+        assert full.coupling.exchange is not None
+        assert full.run()["status"] == "completed"
+        series = json.loads((tmp_path / "full" / "series.json").read_text())
+        for day in (1, 2):
+            # the identity dE/dt = absorbed + sum(Newton residuals), exactly;
+            # the residuals are tiny because the ground's own law is linear here
+>           assert abs(series["substrate_energy_residual"][day]
+                       ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+                       - series["substrate_newton_residual"][day]) < 1e-9
+E           IndexError: list index out of range
+
+tests/test_radiative_dynamical.py:807: IndexError
+____________________ test_mercury_columns_one_cycle_parity _____________________
+
+    def test_mercury_columns_one_cycle_parity():
+>       cpu, it_c = _mercury_cycle(np)
+                    ^^^^^^^^^^^^^^^^^^
+
+tests/test_substrate_gpu.py:46: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+tests/test_substrate_gpu.py:38: in _mercury_cycle
+    st, rep = BackwardEulerSubstrate(sub).step(st, dt, shortwave_down=sw)
+              ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+src/tropoi/temporal/substrate.py:170: in step
+    out = run_step(sub, xp, th_old, state.surface_anomaly, dt, shortwave=shortwave_down,
+src/tropoi/temporal/substrate_native.py:274: in run_step
+    prep = _prepared(sub, xp)
+           ^^^^^^^^^^^^^^^^^^
+src/tropoi/temporal/substrate_native.py:204: in _prepared
+    prep["lib"] = host_library()
+                  ^^^^^^^^^^^^^^
+src/tropoi/temporal/substrate_native.py:129: in host_library
+    lib = LIBRARY.load((("pt_substrate_layer_capacity", ctypes.c_int),
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+self = Library(module='tropoi.temporal._substrate_native', host=PosixPath('/content/Palintropos/src/tropoi/temporal/native/dr...efix='pt_substrate', abi=4, device=PosixPath('/content/Palintropos/src/tropoi/temporal/native/drivers/cuda_driver.cu'))
+exports = (('pt_substrate_layer_capacity', <class 'ctypes.c_int'>), ('pt_substrate_max_strata', <class 'ctypes.c_int'>), ('pt_substrate_step', <class 'ctypes.c_int'>), ('pt_substrate_evaluate', <class 'ctypes.c_int'>))
+
+    def load(self, exports=()) -> ctypes.CDLL:
+        """The verified CPU library. ``exports``: (name, restype) pairs to
+        declare once identity is established (a library from other sources
+        may lack later exports). Raises NativeLibraryUnavailable."""
+        spec = importlib.util.find_spec(self.module)
+        if spec is None or not spec.origin:
+>           raise NativeLibraryUnavailable(f"the native CPU library {self.module} is not built; "
+                                     f"{REBUILD}")
+E           tropoi.numerics.native.build.NativeLibraryUnavailable: the native CPU library tropoi.temporal._substrate_native is not built; build it with a C++ compiler (GCC or Clang): `pip install -e .` from the repository, or `python setup.py build_ext --inplace` for a source tree used through PYTHONPATH
+
+src/tropoi/numerics/native/build.py:143: NativeLibraryUnavailable
+_______________ test_manufactured_solution_errors_match_the_cpu ________________
+
+    def test_manufactured_solution_errors_match_the_cpu():
+        import test_substrate_nonlinear as m
+        strata = m._two_strata(kc=(0.004, 0.02))
+        for nu, nl, dt in ((8, 12, 500.0), (16, 24, 125.0)):
+            edges = m._faces(m.ZI, m.DEPTH, nu, nl)
+>           cpu = m._manufactured_run(edges, dt, 4.0e4, strata)
+                  ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+
+tests/test_substrate_gpu.py:106: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+tests/test_substrate_nonlinear.py:195: in _manufactured_run
+    st, _ = BackwardEulerSubstrate(sub).step(st, dt, shortwave_down=xp.asarray(sw), bottom_heat_flux=g_up,
+src/tropoi/temporal/substrate.py:170: in step
+    out = run_step(sub, xp, th_old, state.surface_anomaly, dt, shortwave=shortwave_down,
+src/tropoi/temporal/substrate_native.py:274: in run_step
+    prep = _prepared(sub, xp)
+           ^^^^^^^^^^^^^^^^^^
+src/tropoi/temporal/substrate_native.py:204: in _prepared
+    prep["lib"] = host_library()
+                  ^^^^^^^^^^^^^^
+src/tropoi/temporal/substrate_native.py:129: in host_library
+    lib = LIBRARY.load((("pt_substrate_layer_capacity", ctypes.c_int),
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+self = Library(module='tropoi.temporal._substrate_native', host=PosixPath('/content/Palintropos/src/tropoi/temporal/native/dr...efix='pt_substrate', abi=4, device=PosixPath('/content/Palintropos/src/tropoi/temporal/native/drivers/cuda_driver.cu'))
+exports = (('pt_substrate_layer_capacity', <class 'ctypes.c_int'>), ('pt_substrate_max_strata', <class 'ctypes.c_int'>), ('pt_substrate_step', <class 'ctypes.c_int'>), ('pt_substrate_evaluate', <class 'ctypes.c_int'>))
+
+    def load(self, exports=()) -> ctypes.CDLL:
+        """The verified CPU library. ``exports``: (name, restype) pairs to
+        declare once identity is established (a library from other sources
+        may lack later exports). Raises NativeLibraryUnavailable."""
+        spec = importlib.util.find_spec(self.module)
+        if spec is None or not spec.origin:
+>           raise NativeLibraryUnavailable(f"the native CPU library {self.module} is not built; "
+                                     f"{REBUILD}")
+E           tropoi.numerics.native.build.NativeLibraryUnavailable: the native CPU library tropoi.temporal._substrate_native is not built; build it with a C++ compiler (GCC or Clang): `pip install -e .` from the repository, or `python setup.py build_ext --inplace` for a source tree used through PYTHONPATH
+
+src/tropoi/numerics/native/build.py:143: NativeLibraryUnavailable
+=========================== short test summary info ============================
+SKIPPED [2] tests/test_radiative_dynamical.py:258: k-table 'thai-ben1-sp-lw-15-dsa-ar10bar.npz' not found in ['/content/Palintropos/opacity_cache/tables', '/content/Palintropos/opacity_cache/tables']. Build or fetch it (docs/radiation/OPACITY.md) or point TROPOI_OPACITY_PATH at its directory.
+11 failed, 57 passed, 2 skipped in 154.97s (0:02:34)

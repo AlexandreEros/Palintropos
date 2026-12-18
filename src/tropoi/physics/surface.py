@@ -27,7 +27,7 @@ from typing import Optional
 
 import numpy as np
 
-__all__ = ["SlabSurface", "drag_coefficient", "sensible_heat_flux",
+__all__ = ["SlabSurface", "ConductiveSurface", "drag_coefficient", "sensible_heat_flux",
            "monin_obukhov_sensible_heat_flux", "SENSIBLE_SCHEMES"]
 
 SENSIBLE_SCHEMES = ("fhz06", "monin_obukhov")
@@ -151,3 +151,54 @@ class SlabSurface:
 
     def advance(self, temperature, net_flux_into_surface, dt: float):
         return temperature + (float(dt) / self.heat_capacity) * net_flux_into_surface
+
+
+class ConductiveSurface:
+    """A conductive substrate under an atmosphere: the lower boundary of the
+    column physics when the ground is resolved in depth.
+
+    ``strata`` (top to bottom) on the explicit cell faces ``interfaces`` (m)
+    form a :class:`~tropoi.physics.substrate.ConductiveSubstrate`;
+    ``albedo`` and ``emissivity`` are the surface's radiative properties,
+    ``bottom_heat_flux`` the geothermal flux (W m^-2, upward into the
+    column) and ``initial_temperature`` a scalar or one value per cell (K).
+
+    **Who computes what.** The radiation scheme owns the surface's radiative
+    exchange: it reads ``albedo`` and ``emissivity`` and the skin
+    temperature, and returns the net radiative flux into the surface
+    (absorbed stellar and thermal minus the emission ``eps sigma T_s^4`` at
+    the skin temperature of its last call). The substrate receives that net
+    flux as a prescribed flux, so the column held in ``substrate`` is built
+    with albedo 0 and emissivity 0 and never radiates on its own. The
+    surface therefore loses by emission exactly what the atmosphere was
+    given as upwelling radiation, as the slab does (the coupling stage's
+    conservation requirement, docs/validation/CONSOLIDATION-AUDIT.md §8 and
+    decision D8). The sensible flux enters the substrate linearized about
+    the old skin temperature; the coupling then gives the air the flux the
+    substrate actually took (``tropoi.temporal.column_coupling``).
+    """
+
+    def __init__(self, strata, *, interfaces, albedo: float, emissivity: float,
+                 bottom_heat_flux: float, initial_temperature, max_iterations: int = 50):
+        from tropoi.physics.substrate import ConductiveSubstrate
+        if not (0.0 <= albedo <= 1.0 and 0.0 < emissivity <= 1.0):
+            raise ValueError("albedo must be in [0, 1] and emissivity in (0, 1]")
+        self.albedo = float(albedo)
+        self.emissivity = float(emissivity)
+        self.substrate = ConductiveSubstrate(
+            strata, interfaces=interfaces, albedo=0.0, emissivity=0.0,
+            bottom_heat_flux=bottom_heat_flux, initial_temperature=initial_temperature,
+            max_iterations=max_iterations)
+
+    def signature(self) -> dict:
+        sub = self.substrate.signature()
+        for key in ("albedo", "emissivity"):
+            sub.pop(key)
+        return {"kind": "conductive_surface", "albedo": self.albedo,
+                "emissivity": self.emissivity,
+                "radiative_exchange": "net flux of the radiation scheme (emission at the "
+                                      "skin temperature of its last call), prescribed to "
+                                      "the substrate",
+                "sensible_exchange": "linearized about the old skin temperature in the "
+                                     "substrate solve; the air receives the realized flux",
+                "substrate": sub}

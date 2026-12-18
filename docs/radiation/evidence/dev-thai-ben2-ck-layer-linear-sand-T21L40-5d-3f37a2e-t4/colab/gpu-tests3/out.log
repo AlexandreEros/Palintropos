@@ -1,0 +1,66 @@
+$ git -C /content/Palintropos fetch -q origin 3f37a2e1a15bccb87d1881e7eabb6076b467ce98
+$ git -C /content/Palintropos checkout -q --detach 3f37a2e1a15bccb87d1881e7eabb6076b467ce98
+VERSIONS {"cupy": "14.0.1", "cuda_runtime": 13000, "python": "3.13.18", "numpy": "2.4.6", "scipy": "1.16.3", "gpu": "Tesla T4, 580.82.07, 15360 MiB"}
+$ /usr/bin/python3 setup.py build_ext --inplace
+running build_ext
+building 'tropoi.numerics._native' extension
+creating build/temp.linux-x86_64-cpython-313/src/tropoi/numerics/native/drivers
+x86_64-linux-gnu-g++ -fno-strict-overflow -Wsign-compare -DNDEBUG -g -O2 -Wall -g -fno-omit-frame-pointer -mno-omit-leaf-frame-pointer -fstack-protector-strong -fstack-clash-protection -Wformat -Werror=format-security -fcf-protection -g -fwrapv -O2 -fPIC -DPT_BUILD_DIGEST=\"2ae4146619c68233bbf2aad8afb5913f5b2df4124021dfd2818c1d9762bf7b6d\" "-DPT_BUILD_FLAGS=\"x86_64-linux-gnu-gcc (Ubuntu 13.3.0-6ubuntu2~24.04.1) 13.3.0; -O2 -std=c++14 -ffp-contract=off -fno-fast-math\"" -I/content/Palintropos/src/tropoi/numerics/native -I/content/Palintropos/src/tropoi/physics/native -I/content/Palintropos/src/tropoi/spatial/native -I/content/Palintropos/src/tropoi/temporal/native -I/content/Palintropos/src/tropoi/numerics/native/drivers -I/usr/include/python3.13 -c src/tropoi/numerics/native/drivers/host_driver.cpp -o build/temp.linux-x86_64-cpython-313/src/tropoi/numerics/native/drivers/host_driver.o -O2 -std=c++14 -ffp-contract=off -fno-fast-math
+In file included from /content/Palintropos/src/tropoi/numerics/native/pt/numerics/level_sums.h:26,
+                 from src/tropoi/numerics/native/drivers/host_driver.cpp:8:
+/content/Palintropos/src/tropoi/numerics/native/pt/numerics/../portable.h:25: warning: ignoring ‘#pragma STDC FP_CONTRACT’ [-Wunknown-pragmas]
+   25 | #pragma STDC FP_CONTRACT OFF
+      | 
+creating build/lib.linux-x86_64-cpython-313/tropoi/numerics
+x86_64-linux-gnu-g++ -fno-strict-overflow -Wsign-compare -DNDEBUG -g -O2 -Wall -g -fno-omit-frame-pointer -mno-omit-leaf-frame-pointer -fstack-protector-strong -fstack-clash-protection -Wformat -Werror=format-security -fcf-protection -g -fwrapv -O2 -shared -Wl,-O1 -Wl,-Bsymbolic-functions -Wl,-Bsymbolic-functions -g -fwrapv -O2 build/temp.linux-x86_64-cpython-313/src/tropoi/numerics/native/drivers/host_driver.o -L/usr/lib/x86_64-linux-gnu -o build/lib.linux-x86_64-cpython-313/tropoi/numerics/_native.cpython-313-x86_64-linux-gnu.so
+building 'tropoi.physics._radiation_native' extension
+creating build/temp.linux-x86_64-cpython-313/src/tropoi/physics/native/drivers
+x86_64-linux-gnu-g++ -fno-strict-overflow -Wsign-compare -DNDEBUG -g -O2 -Wall -g -fno-omit-frame-pointer -mno-omit-leaf-frame-pointer -fstack-protector-strong -fstack-clash-protection -Wformat -Werror=format-security -fcf-protection -g -fwrapv -O2 -fPIC -DPT_BUILD_DIGEST=\"2e78648dcb6778a098d1530b614a84fdd9c5235af1db7ac81627a0bf6fc87829\" "-DPT_BUILD_FLAGS=\"x86_64-linux-gnu-gcc (Ubuntu 13.3.0-6ubuntu2~24.04.1) 13.3.0; -O2 -std=c++14 -ffp-contract=off -fno-fast-math\"" -I/content/Palintropos/src/tropoi/numerics/native -I/content/Palintropos/src/tropoi/physics/native -I/content/Palintropos/src/tropoi/spatial/native -I/content/Palintropos/src/tropoi/temporal/native -I/content/Palintropos/src/tropoi/physics/native/drivers -I/usr/include/python3.13 -c src/tropoi/physics/native/drivers/radiation_host.cpp -o build/temp.linux-x86_64-cpython-313/src/tropoi/physics/native/drivers/radiation_host.o -O2 -std=c++14 -ffp-contract=off -fno-fast-math
+In file included from /content/Palintropos/src/tropoi/numerics/native/pt/numerics/lookup.h:13,
+                 from /content/Palintropos/src/tropoi/physics/native/pt/physics/radiation/kdist.h:9,
+                 from src/tropoi/physics/native/drivers/radiation_column.h:22,
+                 from src/tropoi/physics/native/drivers/radiation_host.cpp:10:
+/content/Palintropos/src/tropoi/numerics/native/pt/numerics/../portable.h:25: warning: ignoring ‘#pragma STDC FP_CONTRACT’ [-Wunknown-pragmas]
+   25 | #pragma STDC FP_CONTRACT OFF
+      | 
+creating build/lib.linux-x86_64-cpython-313/tropoi/physics
+x86_64-linux-gnu-g++ -fno-strict-overflow -Wsign-compare -DNDEBUG -g -O2 -Wall -g -fno-omit-frame-pointer -mno-omit-leaf-frame-pointer -fstack-protector-strong -fstack-clash-protection -Wformat -Werror=format-security -fcf-protection -g -fwrapv -O2 -shared -Wl,-O1 -Wl,-Bsymbolic-functions -Wl,-Bsymbolic-functions -g -fwrapv -O2 build/temp.linux-x86_64-cpython-313/src/tropoi/physics/native/drivers/radiation_host.o -L/usr/lib/x86_64-linux-gnu -o build/lib.linux-x86_64-cpython-313/tropoi/physics/_radiation_native.cpython-313-x86_64-linux-gnu.so
+building 'tropoi.physics._column_diffusion_native' extension
+x86_64-linux-gnu-g++ -fno-strict-overflow -Wsign-compare -DNDEBUG -g -O2 -Wall -g -fno-omit-frame-pointer -mno-omit-leaf-frame-pointer -fstack-protector-strong -fstack-clash-protection -Wformat -Werror=format-security -fcf-protection -g -fwrapv -O2 -fPIC -DPT_BUILD_DIGEST=\"31c932b4e0a7b5ab6867ccbd9fc67627ff2c44b10666b9a443a1df35f18f2d6a\" "-DPT_BUILD_FLAGS=\"x86_64-linux-gnu-gcc (Ubuntu 13.3.0-6ubuntu2~24.04.1) 13.3.0; -O2 -std=c++14 -ffp-contract=off -fno-fast-math\"" -I/content/Palintropos/src/tropoi/numerics/native -I/content/Palintropos/src/tropoi/physics/native -I/content/Palintropos/src/tropoi/spatial/native -I/content/Palintropos/src/tropoi/temporal/native -I/content/Palintropos/src/tropoi/physics/native/drivers -I/usr/include/python3.13 -c src/tropoi/physics/native/drivers/column_diffusion_host.cpp -o build/temp.linux-x86_64-cpython-313/src/tropoi/physics/native/drivers/column_diffusion_host.o -O2 -std=c++14 -ffp-contract=off -fno-fast-math
+In file included from /content/Palintropos/src/tropoi/numerics/native/pt/numerics/thomas.h:10,
+                 from /content/Palintropos/src/tropoi/physics/native/pt/physics/column_diffusion.h:19,
+                 from src/tropoi/physics/native/drivers/column_diffusion_host.cpp:9:
+/content/Palintropos/src/tropoi/numerics/native/pt/numerics/../portable.h:25: warning: ignoring ‘#pragma STDC FP_CONTRACT’ [-Wunknown-pragmas]
+   25 | #pragma STDC FP_CONTRACT OFF
+      | 
+x86_64-linux-gnu-g++ -fno-strict-overflow -Wsign-compare -DNDEBUG -g -O2 -Wall -g -fno-omit-frame-pointer -mno-omit-leaf-frame-pointer -fstack-protector-strong -fstack-clash-protection -Wformat -Werror=format-security -fcf-protection -g -fwrapv -O2 -shared -Wl,-O1 -Wl,-Bsymbolic-functions -Wl,-Bsymbolic-functions -g -fwrapv -O2 build/temp.linux-x86_64-cpython-313/src/tropoi/physics/native/drivers/column_diffusion_host.o -L/usr/lib/x86_64-linux-gnu -o build/lib.linux-x86_64-cpython-313/tropoi/physics/_column_diffusion_native.cpython-313-x86_64-linux-gnu.so
+building 'tropoi.spatial._sigma_native' extension
+creating build/temp.linux-x86_64-cpython-313/src/tropoi/spatial/native/drivers
+x86_64-linux-gnu-g++ -fno-strict-overflow -Wsign-compare -DNDEBUG -g -O2 -Wall -g -fno-omit-frame-pointer -mno-omit-leaf-frame-pointer -fstack-protector-strong -fstack-clash-protection -Wformat -Werror=format-security -fcf-protection -g -fwrapv -O2 -fPIC -DPT_BUILD_DIGEST=\"20f517658157d29ecf06281cbefc25d2b7e53f92f6af7d8f74878a4a25f31be1\" "-DPT_BUILD_FLAGS=\"x86_64-linux-gnu-gcc (Ubuntu 13.3.0-6ubuntu2~24.04.1) 13.3.0; -O2 -std=c++14 -ffp-contract=off -fno-fast-math\"" -I/content/Palintropos/src/tropoi/numerics/native -I/content/Palintropos/src/tropoi/physics/native -I/content/Palintropos/src/tropoi/spatial/native -I/content/Palintropos/src/tropoi/temporal/native -I/content/Palintropos/src/tropoi/spatial/native/drivers -I/usr/include/python3.13 -c src/tropoi/spatial/native/drivers/sigma_column_host.cpp -o build/temp.linux-x86_64-cpython-313/src/tropoi/spatial/native/drivers/sigma_column_host.o -O2 -std=c++14 -ffp-contract=off -fno-fast-math
+In file included from /content/Palintropos/src/tropoi/spatial/native/pt/spatial/sigma_column.h:30,
+                 from src/tropoi/spatial/native/drivers/sigma_column_host.cpp:9:
+/content/Palintropos/src/tropoi/numerics/native/pt/portable.h:25: warning: ignoring ‘#pragma STDC FP_CONTRACT’ [-Wunknown-pragmas]
+   25 | #pragma STDC FP_CONTRACT OFF
+      | 
+creating build/lib.linux-x86_64-cpython-313/tropoi/spatial
+x86_64-linux-gnu-g++ -fno-strict-overflow -Wsign-compare -DNDEBUG -g -O2 -Wall -g -fno-omit-frame-pointer -mno-omit-leaf-frame-pointer -fstack-protector-strong -fstack-clash-protection -Wformat -Werror=format-security -fcf-protection -g -fwrapv -O2 -shared -Wl,-O1 -Wl,-Bsymbolic-functions -Wl,-Bsymbolic-functions -g -fwrapv -O2 build/temp.linux-x86_64-cpython-313/src/tropoi/spatial/native/drivers/sigma_column_host.o -L/usr/lib/x86_64-linux-gnu -o build/lib.linux-x86_64-cpython-313/tropoi/spatial/_sigma_native.cpython-313-x86_64-linux-gnu.so
+building 'tropoi.temporal._substrate_native' extension
+creating build/temp.linux-x86_64-cpython-313/src/tropoi/temporal/native/drivers
+x86_64-linux-gnu-g++ -fno-strict-overflow -Wsign-compare -DNDEBUG -g -O2 -Wall -g -fno-omit-frame-pointer -mno-omit-leaf-frame-pointer -fstack-protector-strong -fstack-clash-protection -Wformat -Werror=format-security -fcf-protection -g -fwrapv -O2 -fPIC -DPT_BUILD_DIGEST=\"b026483dde609001c1576989ff198f1c54c0e549bb2756ab7daf2897089df4d4\" "-DPT_BUILD_FLAGS=\"x86_64-linux-gnu-gcc (Ubuntu 13.3.0-6ubuntu2~24.04.1) 13.3.0; -O2 -std=c++14 -ffp-contract=off -fno-fast-math\"" -I/content/Palintropos/src/tropoi/numerics/native -I/content/Palintropos/src/tropoi/physics/native -I/content/Palintropos/src/tropoi/spatial/native -I/content/Palintropos/src/tropoi/temporal/native -I/content/Palintropos/src/tropoi/temporal/native/drivers -I/usr/include/python3.13 -c src/tropoi/temporal/native/drivers/host_driver.cpp -o build/temp.linux-x86_64-cpython-313/src/tropoi/temporal/native/drivers/host_driver.o -O2 -std=c++14 -ffp-contract=off -fno-fast-math
+In file included from /content/Palintropos/src/tropoi/numerics/native/pt/numerics/newton.h:28,
+                 from src/tropoi/temporal/native/drivers/column_step.h:11,
+                 from src/tropoi/temporal/native/drivers/host_driver.cpp:7:
+/content/Palintropos/src/tropoi/numerics/native/pt/numerics/../portable.h:25: warning: ignoring ‘#pragma STDC FP_CONTRACT’ [-Wunknown-pragmas]
+   25 | #pragma STDC FP_CONTRACT OFF
+      | 
+creating build/lib.linux-x86_64-cpython-313/tropoi/temporal
+x86_64-linux-gnu-g++ -fno-strict-overflow -Wsign-compare -DNDEBUG -g -O2 -Wall -g -fno-omit-frame-pointer -mno-omit-leaf-frame-pointer -fstack-protector-strong -fstack-clash-protection -Wformat -Werror=format-security -fcf-protection -g -fwrapv -O2 -shared -Wl,-O1 -Wl,-Bsymbolic-functions -Wl,-Bsymbolic-functions -g -fwrapv -O2 build/temp.linux-x86_64-cpython-313/src/tropoi/temporal/native/drivers/host_driver.o -L/usr/lib/x86_64-linux-gnu -o build/lib.linux-x86_64-cpython-313/tropoi/temporal/_substrate_native.cpython-313-x86_64-linux-gnu.so
+copying build/lib.linux-x86_64-cpython-313/tropoi/numerics/_native.cpython-313-x86_64-linux-gnu.so -> src/tropoi/numerics
+copying build/lib.linux-x86_64-cpython-313/tropoi/physics/_radiation_native.cpython-313-x86_64-linux-gnu.so -> src/tropoi/physics
+copying build/lib.linux-x86_64-cpython-313/tropoi/physics/_column_diffusion_native.cpython-313-x86_64-linux-gnu.so -> src/tropoi/physics
+copying build/lib.linux-x86_64-cpython-313/tropoi/spatial/_sigma_native.cpython-313-x86_64-linux-gnu.so -> src/tropoi/spatial
+copying build/lib.linux-x86_64-cpython-313/tropoi/temporal/_substrate_native.cpython-313-x86_64-linux-gnu.so -> src/tropoi/temporal
+..........................s.s.........................................   [100%]
+=========================== short test summary info ============================
+SKIPPED [2] tests/test_radiative_dynamical.py:258: k-table 'thai-ben1-sp-lw-15-dsa-ar10bar.npz' not found in ['/content/Palintropos/opacity_cache/tables', '/content/Palintropos/opacity_cache/tables']. Build or fetch it (docs/radiation/OPACITY.md) or point TROPOI_OPACITY_PATH at its directory.
+68 passed, 2 skipped in 159.98s (0:02:39)
