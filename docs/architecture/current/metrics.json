@@ -1,13 +1,13 @@
 {
   "atlas": {
-    "call_edges": 3123,
+    "call_edges": 3126,
     "call_sites_omitted_by_cap": 56,
-    "call_sites_recorded": 4099,
+    "call_sites_recorded": 4103,
     "import_edges": 617,
     "import_sites_omitted_by_cap": 0,
     "import_sites_recorded": 708,
     "max_sites_per_edge": 8,
-    "nodes": 2761,
+    "nodes": 2763,
     "proposal": {
       "call_edges_by_direction": {
         "downward": 497,
@@ -76,7 +76,7 @@
         "dynamics": 121,
         "integration": 147,
         "physics": 359,
-        "run": 261,
+        "run": 263,
         "setup": 294,
         "spectral": 282,
         "unassigned": 23,
@@ -179,24 +179,24 @@
         "sha256": "1dcfeb9400fd06152e45cd607c8648f54d8fa8f41c02b0fcd8ee9310a03c28a4"
       }
     ],
-    "source_lines_embedded": 23351
+    "source_lines_embedded": 23369
   },
   "call_graph": {
     "call_sites": {
-      "builtin": 5254,
+      "builtin": 5255,
       "external": 3294,
-      "internal": 4146,
-      "unresolved": 5546
+      "internal": 4150,
+      "unresolved": 5552
     },
     "edges_by_kind": {
-      "call": 1897,
+      "call": 1899,
       "constructor": 84,
-      "instantiate": 654,
+      "instantiate": 655,
       "override": 6,
       "self": 478,
       "super": 4
     },
-    "nodes": 2544,
+    "nodes": 2546,
     "scoped": {
       "airless-mercury": {
         "edges": 11,
@@ -1384,7 +1384,7 @@
     "package": "tropoi",
     "src": "src",
     "working_tree": {
-      "base_commit": "44ee60f346a1f061bb93116268ed98fe12af9bcd",
+      "base_commit": "f7f4cdee521cab0f6ff8518639aa519bb9070f6a",
       "generator": {
         "changes": [],
         "files": {
@@ -1531,7 +1531,7 @@
           "src/tropoi/run/bve/execution.py": "34aa96f3ec265478ad7e4052dadf8f01acf60b0a526272ff77a4a54cf66c8cac",
           "src/tropoi/run/bve/model.py": "119357150de07ff8797aa96f664fb08d537c861cd35ab3d4a0bebe0742f1aec0",
           "src/tropoi/run/bve/runner.py": "65d1ec69a055a5108b82497af8d2b36c65f9da20eef0632ab623fa2b84576b12",
-          "src/tropoi/run/continuation.py": "e28f839c86c50eb7bd08fb7506b2e1d812441edb3bf21b5d6dd527c67ec11a0f",
+          "src/tropoi/run/continuation.py": "026b4827853804fb81b21c45b133fe39ba390be2ec663e3cb8518b9e1f2d50b0",
           "src/tropoi/run/custom/__init__.py": "aa4c146e873a3dae9aefd10ceb3a109d02166895b0b201fb34a52d56434d78e7",
           "src/tropoi/run/custom/config.py": "366e0ea71613b479dd3ebf27bc4315e1e5d2e77cbfc968f1f90be6e06a0daa68",
           "src/tropoi/run/custom/execute.py": "095dd1875656c6bd39468a03eb56d13ad9b7767c7a57bd945fcb21033a2463e2",
@@ -1562,7 +1562,7 @@
           "src/tropoi/run/radiative/__init__.py": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
           "src/tropoi/run/radiative/__main__.py": "e4329b55dd59ee838f9ed25fcbe9b067f038e32bb826d1a4b25713815f7b9a9d",
           "src/tropoi/run/radiative/config.py": "ea4cbcbe6efb8df1020adf31629b24588720e0d88d953c5640408c9ab10bb443",
-          "src/tropoi/run/radiative/experiment.py": "4bf8acaf73cdf2855b73ade5ca1836e697d28ec905696e6b05c4e377cca3b743",
+          "src/tropoi/run/radiative/experiment.py": "9cc2d328bba592f069076d75b59ae2a8a1be7546e1cb3a6b7e58a1bdc3c54275",
           "src/tropoi/run/radiative/model.py": "300b5d1dfb8d7f8ed6676e88cc306c70039e6b9ab3d4d821b1ec5d8fc530e16e",
           "src/tropoi/run/swe/__init__.py": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
           "src/tropoi/run/swe/config.py": "39945549e13f82db90972269b8c1624a121040b83e5e601066fb538ab7a931a2",
@@ -1643,7 +1643,7 @@
           "src/tropoi/temporal/tendencies/primitive_equations.py": "d9be647815c62660fa92d6d90047503ed447f9c563860a51d34636e9fb18f249",
           "src/tropoi/temporal/tendencies/shallow_water.py": "7ae521f2378824e89f88bc467fc99321d1ef4224b037c865137e076a601da3c8"
         },
-        "sha256": "61a581b3ad3b9b6c2ae08190da5cb9d8a57c44df7f40e39ca307cc13d4dcc8f0",
+        "sha256": "c00566de1fe50c3975a956922ec3d87db372376caad7add820cbea5bfba6a059",
         "status": "clean"
       }
     }

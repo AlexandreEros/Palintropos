@@ -82,12 +82,14 @@ classDiagram
     c_tropoi_orun_ocontinuation_oReferenceComparison : +#95;fail()
     c_tropoi_orun_ocontinuation_oReferenceComparison : +#95;missing()
     c_tropoi_orun_ocontinuation_oReferenceComparison : +#95;save()
+    c_tropoi_orun_ocontinuation_oReferenceComparison : +check#95;code()
     c_tropoi_orun_ocontinuation_oReferenceComparison : +check#95;end()
     c_tropoi_orun_ocontinuation_oReferenceComparison : +check#95;environment()
     c_tropoi_orun_ocontinuation_oReferenceComparison : +checkpoint()
     c_tropoi_orun_ocontinuation_oReferenceComparison : +file()
     c_tropoi_orun_ocontinuation_oReferenceComparison : +final()
     c_tropoi_orun_ocontinuation_oReferenceComparison : +load()$
+    c_tropoi_orun_ocontinuation_oReferenceComparison : +requires#95;checkpoint()
     class c_tropoi_orun_oexecution_oExecutionError["ExecutionError (run.execution)"]
     c_tropoi_orun_oexecution_oExecutionError : external base RuntimeError
 ```

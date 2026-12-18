@@ -4553,6 +4553,10 @@
         },
         {
           "kind": "method",
+          "name": "check_code"
+        },
+        {
+          "kind": "method",
           "name": "check_end"
         },
         {
@@ -4574,6 +4578,10 @@
         {
           "kind": "classmethod",
           "name": "load"
+        },
+        {
+          "kind": "method",
+          "name": "requires_checkpoint"
         }
       ],
       "module": "tropoi.run.continuation",

@@ -9092,6 +9092,21 @@
     },
     {
       "kind": "instantiate",
+      "source": "tropoi.run.continuation.ReferenceComparison.check_code",
+      "target": "tropoi.run.continuation.ContinuationError"
+    },
+    {
+      "kind": "call",
+      "source": "tropoi.run.continuation.ReferenceComparison.check_code",
+      "target": "tropoi.run.continuation._describe"
+    },
+    {
+      "kind": "call",
+      "source": "tropoi.run.continuation.ReferenceComparison.check_code",
+      "target": "tropoi.run.continuation._identified"
+    },
+    {
+      "kind": "instantiate",
       "source": "tropoi.run.continuation.ReferenceComparison.check_end",
       "target": "tropoi.run.continuation.ContinuationError"
     },
@@ -26105,6 +26120,13 @@
       "type": "function"
     },
     {
+      "id": "tropoi.run.continuation.ReferenceComparison.check_code",
+      "kind": "method",
+      "module": "tropoi.run.continuation",
+      "qualname": "ReferenceComparison.check_code",
+      "type": "function"
+    },
+    {
       "id": "tropoi.run.continuation.ReferenceComparison.check_end",
       "kind": "method",
       "module": "tropoi.run.continuation",
@@ -26144,6 +26166,13 @@
       "kind": "classmethod",
       "module": "tropoi.run.continuation",
       "qualname": "ReferenceComparison.load",
+      "type": "function"
+    },
+    {
+      "id": "tropoi.run.continuation.ReferenceComparison.requires_checkpoint",
+      "kind": "method",
+      "module": "tropoi.run.continuation",
+      "qualname": "ReferenceComparison.requires_checkpoint",
       "type": "function"
     },
     {
