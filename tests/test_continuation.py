@@ -223,6 +223,36 @@ def test_resuming_a_replay_rechecks_the_environment(tmp_path):
     same.check_environment({})
 
 
+def test_resuming_a_same_commit_continuation_rechecks_the_code(tmp_path):
+    """Codex review of #134: a continuation admitted on the same commit and
+    resumed from a modified tree, or on another commit, would keep that
+    basis and skip the replay conditions; it is refused instead."""
+    same, out = _comparison(tmp_path, required=False)
+    (out / "parent.json").write_text(json.dumps(same.parent))
+    again = ReferenceComparison.load(out)
+    assert again.parent["basis"] == "same-commit" and not again.required
+    again.check_code(dict(CODE))
+    for code in (dict(CODE, git_dirty=True), dict(CODE, git_dirty=None),
+                 dict(CODE, git_commit="d" * 40), {}):
+        with pytest.raises(ContinuationError, match="cannot be resumed on that basis"):
+            again.check_code(code)
+    # a verified replay is held to its references instead, whatever the code
+    replay, _ = _comparison(tmp_path / "replay")
+    replay.parent = dict(replay.parent, basis="verified-replay")
+    replay.check_code(dict(CODE, git_dirty=True))
+
+
+def test_a_replay_must_write_each_parent_checkpoint_whatever_its_cadence(tmp_path):
+    """Codex review of #134: a verified replay with a sparser checkpoint
+    cadence than its parent must still write, and compare, a checkpoint at
+    every parent checkpoint after its start; a same-commit continuation
+    keeps its own cadence."""
+    ref, _ = _comparison(tmp_path)                 # parent checkpoints 0, 10, 20; start 0
+    assert [s for s in range(25) if ref.requires_checkpoint(s)] == [10, 20]
+    same, _ = _comparison(tmp_path / "same", required=False)
+    assert not any(same.requires_checkpoint(s) for s in range(25))
+
+
 def test_a_missing_or_changed_parent_reference_fails_a_replay(tmp_path):
     """Codex review of #136: which references a replay must compare is
     fixed when it is admitted; one that disappears or changes later is a
@@ -353,6 +383,14 @@ def test_a_continuation_with_another_cadence_reproduces_its_parent(tmp_path, mon
     assert replay.parent.basis == "verified-replay"
     assert replay.run()["status"] == "completed"
     assert json.loads((tmp_path / "replay" / "verification.json").read_text())["status"] == "ok"
+    # from day 0 with a two-day cadence: it still writes and compares the
+    # parent's day-1 checkpoint (Codex review of #134)
+    first = sorted((tmp_path / "parent" / "checkpoints").glob("checkpoint-*.npz"))[0]
+    sparse = rx.RadiativeRun(child_cfg, tmp_path / "sparse", continue_from=first, **quiet)
+    assert sparse.parent.basis == "verified-replay"
+    assert sparse.run()["status"] == "completed"
+    ver = json.loads((tmp_path / "sparse" / "verification.json").read_text())
+    assert ver["status"] == "ok" and len(ver["checkpoints"]) == 3     # days 0, 1 and 2
     # resumed in another environment: refused (Codex review of #136)
     monkeypatch.setattr(rx, "environment_identity",
                         lambda: dict(real_environment(), cupy="0.0.0-other"))

@@ -161,8 +161,10 @@ class RadiativeRun:
             self.reference = ReferenceComparison.load(rd)
             if self.reference is not None and cfg_file.exists() and found:
                 # resuming a continuation: a verified replay is held to its
-                # parent's environment again, not only when it was admitted
+                # parent's environment again, not only when it was admitted,
+                # and a same-commit one to that commit and a clean tree
                 self.reference.check_environment(environment_identity())
+                self.reference.check_code(self.code)
             if continue_from is not None:
                 given = pathlib.Path(continue_from).resolve()
                 if cfg_file.exists() and found:
@@ -509,8 +511,12 @@ class RadiativeRun:
                     if any(d % cfg.state_every_days == 0 for d in passed) \
                             or self.step == cfg.total_steps:
                         self._write_states(f"d{day:05d}")
+                    # a verified replay also writes each checkpoint its
+                    # parent wrote, to compare it (tropoi.run.continuation)
                     if any(d % cfg.checkpoint_every_days == 0 for d in passed) \
-                            or self.step == end_step:
+                            or self.step == end_step \
+                            or (self.reference is not None
+                                and self.reference.requires_checkpoint(self.step)):
                         self._write_checkpoint()
                         last_ckpt = self.step
                         rate = (time.perf_counter() - t_start) / max(self.step - first, 1)

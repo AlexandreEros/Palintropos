@@ -18,14 +18,17 @@ What has to agree, and why
   entry can only cause a refusal. ``config_sha256`` itself is unchanged and
   is recorded as provenance.
 * **Code.** The same commit continues as a resume would, but only when both
-  sides are identified: a recorded commit and a tree known to be clean. Any
+  sides are identified: a recorded commit and a tree known to be clean, and
+  only while it stays so: resuming such a continuation with modified or
+  other code is refused (it may start a new continuation instead). Any
   other case (another commit, a modified tree, or code whose commit or
   state is unknown) is admitted only as a *verified replay* (owner ruling,
   16 Dec 2026). The checkpoint's recorded computational environment must
   equal the current one, when the replay starts and again whenever it is
   resumed. The run must not go past the parent's last checkpoint. Every
   array the two runs both write, every parent checkpoint in the interval
-  included, must be identical bit for bit. The first difference stops the
+  included, must be identical bit for bit; the replay writes a checkpoint
+  at each of the parent's, whatever its own checkpoint cadence. The first difference stops the
   run. Such a replay establishes equivalence for that trajectory and
   interval only, not between the two commits in general.
 * **Reference inventory.** At admission ``parent.json`` records which
@@ -295,6 +298,28 @@ class ReferenceComparison:
                 "resumed here, because these differ: "
                 + ", ".join(f"{k} ({recorded.get(k)!r} -> {environment.get(k)!r})"
                             for k in diff))
+
+    def check_code(self, code: dict) -> None:
+        """Before a same-commit continuation is resumed: the code must still
+        be the clean tree at the parent's commit, which is what admitted it
+        on that basis. Modified or other code would otherwise run on without
+        the conditions :class:`ParentCheckpoint` imposes on such code at
+        admission; it must start a new continuation, which is admitted on
+        the basis its code allows."""
+        if self.parent.get("basis") != "same-commit":
+            return
+        parent_code = dict(self.parent.get("code") or {})
+        if not (_identified(code) and code.get("git_commit") == parent_code.get("git_commit")):
+            raise ContinuationError(
+                f"{self.run_dir} was admitted as a continuation on the same commit "
+                f"({_describe(parent_code)}); this code is {_describe(code)}, so it cannot be "
+                "resumed on that basis. Continue from its last checkpoint into a new "
+                "directory with --continue-from instead.")
+
+    def requires_checkpoint(self, step: int) -> bool:
+        """Whether a verified replay must write a checkpoint at ``step``, to
+        compare it with the parent's there, whatever its own cadence."""
+        return self.required and step in self.required_checkpoints
 
     def _missing(self, what: str) -> None:
         self._fail(what, "a required parent reference is missing; it was present when the "
