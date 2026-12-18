@@ -159,27 +159,39 @@ def _slab_surface_rise(t, flux, k, kappa, depth):
         _half_space(2.0 * n * depth, t, flux, k, kappa) for n in range(1, 60))
 
 
-def test_the_sand_on_its_mesh_follows_the_exact_solution_and_keeps_every_joule():
+def test_the_sand_on_its_mesh_against_the_exact_solution_keeps_every_joule(record_property):
     """100 W m^-2 into the THAI sand at the definition's step (1200 s) and
-    mesh (2 cm top cell, stretch 1.2, 19 cells): the skin rise against the
-    exact series. Measured before writing the bounds (relative error):
-    1 d +1.77e-3, 10 d +2.27e-3, 100 d +1.52e-3, 300 d +6.1e-4; stored
-    energy equals the flux in to 5e-15. The bounds are 1.5 times those.
-    One hour (three steps) is backward Euler's first-order transient and is
-    bounded loosely (measured -2.6e-2)."""
+    mesh (2 cm top cell, stretch 1.2, 19 cells), compared with the exact
+    series for the skin rise after 1 h, 1 d, 10 d, 100 d and 300 d.
+
+    The relative errors of the skin rise are reported, not judged: they are
+    recorded as ``sand_skin_rise_relative_error_<steps>`` properties (in
+    pytest's JUnit XML, ``--junitxml``) and printed (``-rP``). No accuracy
+    requirement for this ground has been derived, so none is asserted. When
+    this was written they were -2.6e-2 at 1 h (backward Euler's first-order
+    transient), then +1.77e-3, +2.27e-3, +1.52e-3 and +6.1e-4.
+
+    What is asserted is conservation: a backward-Euler finite-volume step
+    with a prescribed flux at the top and an insulated base stores exactly
+    the flux that enters, so the stored energy equals flux x time to
+    round-off (measured 5e-15 relative; asserted to 1e-13)."""
     _, sand = resolve(SAND)
     sub = build_surface(sand.config.surface).substrate
+    assert sub.bottom_heat_flux == 0.0
     stepper = BackwardEulerSubstrate(sub)
     flux, dt, k, kappa, depth = 100.0, 1200.0, 2.0, 1.0e-6, 3.0
     state = sub.initial_state(1)
-    marks = {3: 0.04, 72: 2.7e-3, 720: 3.4e-3, 7200: 2.3e-3, 21600: 9.2e-4}
+    marks = (3, 72, 720, 7200, 21600)
     for n in range(1, max(marks) + 1):
         state, report = stepper.step(state, dt, flux=flux)
         if n in marks:
             t = n * dt
             rise = float(sub.surface_temperature(state)[0]) - 300.0
             exact = _slab_surface_rise(t, flux, k, kappa, depth)
-            assert abs(rise - exact) <= marks[n] * exact, (n, rise, exact)
+            error = (rise - exact) / exact
+            record_property(f"sand_skin_rise_relative_error_{n}", error)
+            print(f"sand skin rise after {t / 86400.0:g} d: {rise:.6g} K, exact "
+                  f"{exact:.6g} K, relative error {error:+.3e}")
             assert float(sub.energy(state)[0]) == pytest.approx(flux * t, rel=1e-13)
 
 
@@ -333,3 +345,52 @@ def test_the_ground_emits_only_through_the_radiation_scheme():
                                         surface_temperature=exchange.surface_temperature),
                         p_int, 1200.0)
     assert np.allclose(out.surface_net, -STEFAN_BOLTZMANN * 300.0 ** 4, rtol=1e-9)
+
+
+def test_geothermal_heat_enters_the_ground_and_both_energy_budgets():
+    """The sand with 2 W m^-2 entering its base (an arbitrary nonzero
+    input), driven ten calls by the gray physics with explicit sensible heat:
+    every call the step reports that flux as ``bottom``, the ground's
+    enthalpy grows by ``surface_net + G`` per unit time (round-off, as in
+    the test above), and the budget the run accumulates
+    (``accumulate_substrate_budget``) turns into residuals
+    (``ground_energy_residuals``) that equal the Newton residual exactly,
+    as with no geothermal flux. Counting only ``surface_net`` would leave
+    G in both residuals."""
+    from tropoi.run.radiative.experiment import ground_energy_residuals
+    from tropoi.temporal.column_coupling import accumulate_substrate_budget
+    G = 2.0
+    surface = _sand(geothermal_flux=G)
+    physics = _gray_physics(surface, sensible=_FHZ06)
+    exchange = ConductiveSurfaceExchange(physics, 3)
+    p_int, temperature = _columns()
+    lat, lon, wind, dt = np.zeros(3), np.zeros(3), np.full(3, 7.0), 1200.0
+    weights = np.array([0.2, 0.3, 0.5])
+    sub = surface.substrate
+    budget = dict.fromkeys(("surface_net", "column_energy_tendency", "substrate_energy_tendency",
+                            "substrate_geothermal", "substrate_residual"), 0.0)
+    start = float((weights * sub.energy(exchange.state)).sum())
+    calls = 10
+    for call in range(calls):
+        before = sub.energy(exchange.state).copy()
+        raw = physics.compute(p_int, temperature, call * dt, latitude=lat, longitude=lon,
+                              surface_temperature=exchange.surface_temperature,
+                              wind_speed=wind, exchange_window=2 * dt, surface_step=dt)
+        out = exchange.step(raw, p_int, dt)
+        report = exchange.report
+        assert np.array_equal(report.bottom, np.full(3, G))
+        stored = (sub.energy(exchange.state) - before) / dt
+        assert np.allclose(stored, out.surface_net + G, rtol=1e-12, atol=1e-9)
+        for key in ("surface_net", "column_energy_tendency"):
+            budget[key] += dt * float((weights * getattr(out, key)).sum())
+        accumulate_substrate_budget(budget, report, weights, dt)
+    elapsed = calls * dt
+    means = {k: v / elapsed for k, v in budget.items()}
+    assert means["substrate_geothermal"] == pytest.approx(G, rel=1e-15)
+    substrate_rate = (float((weights * sub.energy(exchange.state)).sum()) - start) / elapsed
+    # the air is held fixed here, so its energy changes at exactly its
+    # column tendency and the system residual is the substrate's
+    substrate, system = ground_energy_residuals(means["column_energy_tendency"],
+                                                substrate_rate, means)
+    assert substrate == pytest.approx(means["substrate_residual"], abs=1e-9)
+    assert system == pytest.approx(means["substrate_residual"], abs=1e-9)

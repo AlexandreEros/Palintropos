@@ -21,9 +21,11 @@ surface's albedo, emissivity and emission; the ground receives the net
 radiative flux plus the sensible flux linearized about its old skin
 temperature, and the air then receives the flux the ground actually took
 (`tropoi.temporal.column_coupling`). With a conductive ground the series
-adds `substrate_energy`, `substrate_energy_residual` (its enthalpy change
-minus the flux it took), `system_energy_residual` (atmosphere plus ground
-minus what crossed the top), the Newton statistics and the ground's
+adds `substrate_energy`, `substrate_geothermal` (the mean flux entering
+its base), `substrate_energy_residual` (its enthalpy change minus the flux
+it took from the air and the geothermal flux), `system_energy_residual`
+(atmosphere plus ground minus what crossed the top and the geothermal
+flux), the Newton statistics and the ground's
 temperature extremes, and `states/substrate-d<day>.npy` holds its cell
 temperatures. `dev-thai-ben2-ck-layer-linear-sand` is THAI Ben 2 over the
 THAI sand (`tests/test_conductive_surface.py` checks it against the exact

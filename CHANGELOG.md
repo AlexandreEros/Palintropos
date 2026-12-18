@@ -44,9 +44,11 @@ software, never a planetary result:
   model) replaces the slab with the backward-Euler substrate. The radiation
   scheme owns the surface's albedo, emissivity and emission; the sensible
   flux is linearized into the ground's solve and the air receives what the
-  ground took. New series entries `substrate_energy`,
-  `substrate_energy_residual`, `system_energy_residual` and the substrate's
-  Newton statistics; `states/substrate-d<day>.npy`. Slab runs are unchanged.
+  ground took. New series entries `substrate_energy`, `substrate_geothermal`,
+  `substrate_energy_residual`, `system_energy_residual` (both residuals count
+  the geothermal flux through the ground's base as an input) and the
+  substrate's Newton statistics; `states/substrate-d<day>.npy`. Slab runs are
+  unchanged.
 - **`dev-thai-ben2-ck-layer-linear-sand`** (development): THAI Ben 2 over
   the THAI sand (C = 2e6 J m^-3 K^-1, I = 2000 SI, 3 m, insulating base).
   Five days on a T4 in

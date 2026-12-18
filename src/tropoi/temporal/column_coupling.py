@@ -51,17 +51,30 @@ from dataclasses import replace
 
 import numpy as np
 
-__all__ = ["ColumnPhysicsCoupling", "ConductiveSurfaceExchange", "global_energy"]
+__all__ = ["ColumnPhysicsCoupling", "ConductiveSurfaceExchange", "accumulate_substrate_budget",
+           "global_energy"]
 
 _BUDGET_KEYS = ("toa_net_down", "olr", "absorbed_stellar", "bottom_net_down",
                 "sensible", "interior", "column_energy_tendency", "surface_net")
 
 
 #: Accumulated only with a conductive surface: the area mean of the
-#: substrate's stored-energy tendency, and of its Newton residual sum (the
-#: difference between that tendency and the flux it absorbed, see
+#: substrate's stored-energy tendency, of the geothermal flux entering its
+#: base (G), and of its Newton residual sum (the difference between that
+#: tendency and the fluxes it absorbed, see
 #: ``tropoi.temporal.substrate.StepReport``).
-_SUBSTRATE_KEYS = ("substrate_energy_tendency", "substrate_residual")
+_SUBSTRATE_KEYS = ("substrate_energy_tendency", "substrate_geothermal", "substrate_residual")
+
+
+def accumulate_substrate_budget(budget: dict, report, weights, elapsed: float) -> None:
+    """Add ``elapsed`` seconds of one substrate step to ``budget``: the area
+    means (``weights`` sum to one) of its stored-energy tendency, of the
+    geothermal flux entering its base and of its Newton residual sum, from
+    ``report`` (a :class:`tropoi.temporal.substrate.StepReport`)."""
+    budget["substrate_energy_tendency"] += elapsed * float(
+        (weights * report.energy_tendency).sum())
+    budget["substrate_geothermal"] += elapsed * float((weights * report.bottom).sum())
+    budget["substrate_residual"] += elapsed * float((weights * report.residual_sum).sum())
 
 
 def _fresh_extremes() -> dict:
@@ -242,9 +255,7 @@ class ColumnPhysicsCoupling:
         self.budget["interior"] += elapsed * out.interior
         if self.exchange is not None:
             r = self.exchange.report
-            self.budget["substrate_energy_tendency"] += elapsed * float(
-                (w * r.energy_tendency).sum())
-            self.budget["substrate_residual"] += elapsed * float((w * r.residual_sum).sum())
+            accumulate_substrate_budget(self.budget, r, w, elapsed)
             ext = self.substrate_extremes
             ext["max_abs_residual"] = max(ext["max_abs_residual"],
                                           float(self._xp.abs(r.residual_sum).max()))

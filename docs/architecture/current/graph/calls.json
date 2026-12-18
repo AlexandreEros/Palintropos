@@ -11958,6 +11958,11 @@
     {
       "kind": "call",
       "source": "tropoi.run.radiative.experiment.RadiativeRun._sample",
+      "target": "tropoi.run.radiative.experiment.ground_energy_residuals"
+    },
+    {
+      "kind": "call",
+      "source": "tropoi.run.radiative.experiment.RadiativeRun._sample",
       "target": "tropoi.temporal.column_coupling.global_energy"
     },
     {
@@ -14319,6 +14324,11 @@
       "kind": "call",
       "source": "tropoi.temporal.column_coupling.ColumnPhysicsCoupling.__call__",
       "target": "tropoi.temporal.column_coupling._analyze"
+    },
+    {
+      "kind": "call",
+      "source": "tropoi.temporal.column_coupling.ColumnPhysicsCoupling.__call__",
+      "target": "tropoi.temporal.column_coupling.accumulate_substrate_budget"
     },
     {
       "kind": "instantiate",
@@ -28412,6 +28422,13 @@
       "type": "function"
     },
     {
+      "id": "tropoi.run.radiative.experiment.ground_energy_residuals",
+      "kind": "function",
+      "module": "tropoi.run.radiative.experiment",
+      "qualname": "ground_energy_residuals",
+      "type": "function"
+    },
+    {
       "id": "tropoi.run.radiative.model._correlated_k",
       "kind": "function",
       "module": "tropoi.run.radiative.model",
@@ -31685,6 +31702,13 @@
       "kind": "function",
       "module": "tropoi.temporal.column_coupling",
       "qualname": "_xp",
+      "type": "function"
+    },
+    {
+      "id": "tropoi.temporal.column_coupling.accumulate_substrate_budget",
+      "kind": "function",
+      "module": "tropoi.temporal.column_coupling",
+      "qualname": "accumulate_substrate_budget",
       "type": "function"
     },
     {
