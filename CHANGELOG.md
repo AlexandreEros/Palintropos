@@ -23,6 +23,17 @@ software, never a planetary result:
 
 ### Added
 
+- **opt-in** — `tropoi run EXPERIMENT --continue-from PARENT/checkpoints/checkpoint-s<step>.npz`
+  (radiative models) continues another run exactly, in a new run directory, with different
+  output settings: snapshot and checkpoint cadence, and the number of checkpoints kept. The
+  parent's configuration and checkpoint are verified (array SHA-256s, `meta_sha256`, the
+  parent's `config_sha256`), and every other configuration field must equal the parent's.
+  Everything both runs write is compared bit for bit with the parent's, and the first
+  difference stops the run. On another commit the continuation is a verified replay: the
+  checkpoint's recorded environment must match, every parent checkpoint in the interval must
+  be reproduced, and the run may not go past the parent's last checkpoint. `parent.json` and
+  `verification.json` record the basis and the evidence (`tropoi.run.continuation`).
+
 - **Snapshots every N steps for the radiative model** (opt-in).
   `output.state_interval_steps = N` also writes the full state, skin and
   substrate every N steps as `states/<name>-s<step>.npy`, for cadences that

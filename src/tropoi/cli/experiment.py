@@ -24,6 +24,9 @@ examples:
   tropoi run my_planet.toml                   a document of your own
   tropoi run held-suarez-smoke --out runs     checkpointed: rerun the same command to resume
   tropoi run mercury-vpw99 --set time.duration="10 d" --show-config
+  tropoi run my_planet.toml --set output.state_interval_steps=30 \
+      --continue-from runs/my-planet-1a2b3c4d/checkpoints/checkpoint-s000109800.npz
+                                              continue a run exactly, observing it more often
 
 A document can start from another one:  extends = "earth-gray-dry"
 User definitions are found in --definitions DIR and in $TROPOI_EXPERIMENT_PATH.
@@ -61,6 +64,16 @@ def add_run_arguments(parser: argparse.ArgumentParser) -> None:
     parser.add_argument("--max-wall-hours", type=float, metavar="H",
                         help="Checkpointed and periodic models: stop after a checkpoint "
                              "before H hours of wall time.")
+    parser.add_argument("--continue-from", metavar="CHECKPOINT",
+                        help="Radiative models: continue another run exactly, from its "
+                             "checkpoint PARENT/checkpoints/checkpoint-s<step>.npz, in a new "
+                             "run directory. The configuration must be the parent's except "
+                             "for output settings (snapshot and checkpoint cadence, "
+                             "checkpoints kept). Everything both runs write is compared bit "
+                             "for bit with the parent's, and the first difference stops the "
+                             "run. With another commit, the checkpoint's recorded "
+                             "environment must match and the run must not pass the parent's "
+                             "last checkpoint.")
     parser.add_argument("--allow-dirty", action="store_true",
                         help="Run from a modified source tree (recorded in provenance).")
     parser.add_argument("--workers", type=int, default=1,
@@ -112,8 +125,12 @@ def run_command(argv) -> int:
           f"{document.content.get('description', '')}")
     for line in resolved.summary_lines():
         print(line)
+    if args.continue_from is not None and resolved.model != "radiative":
+        parser.error(f"--continue-from is available for radiative models, not "
+                     f"{resolved.model}")
     control = RunControl(out=args.out, until=args.until, max_wall_hours=args.max_wall_hours,
-                         allow_dirty=args.allow_dirty, workers=args.workers)
+                         allow_dirty=args.allow_dirty, workers=args.workers,
+                         continue_from=args.continue_from)
     from tropoi.run.experiment.record import RunDirectoryError
     try:
         return int(resolved.execute(control) or 0)

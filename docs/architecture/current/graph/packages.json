@@ -275,6 +275,13 @@
     },
     {
       "kind": "imports",
+      "module_edges": 1,
+      "runtime_module_edges": 1,
+      "source": "tropoi.run",
+      "target": "tropoi.run.held_suarez"
+    },
+    {
+      "kind": "imports",
       "module_edges": 4,
       "runtime_module_edges": 4,
       "source": "tropoi.run.airless",
@@ -492,8 +499,8 @@
     },
     {
       "kind": "imports",
-      "module_edges": 1,
-      "runtime_module_edges": 1,
+      "module_edges": 2,
+      "runtime_module_edges": 2,
       "source": "tropoi.run.experiment",
       "target": "tropoi.run"
     },
@@ -685,6 +692,13 @@
       "runtime_module_edges": 4,
       "source": "tropoi.run.radiative",
       "target": "tropoi.physics.radiation"
+    },
+    {
+      "kind": "imports",
+      "module_edges": 1,
+      "runtime_module_edges": 1,
+      "source": "tropoi.run.radiative",
+      "target": "tropoi.run"
     },
     {
       "kind": "imports",
@@ -1045,7 +1059,7 @@
     {
       "id": "tropoi.run",
       "internal_edges": 0,
-      "modules": 2
+      "modules": 3
     },
     {
       "id": "tropoi.run.airless",

@@ -1,0 +1,31 @@
+{
+ "basis": "verified-replay",
+ "checkpoint": "/content/parent/dev-thai-ben2-ck-layer-linear-sand-9899fb49/checkpoints/checkpoint-s000109800.npz",
+ "checkpoint_sha256": "01d0db003ee7ec0196f95e173a769aff674b5ca9f991361773fca109f3c676d8",
+ "code": {
+  "git_commit": "d85f607f9c3f9e929f31313a0a3351d1e4b49f7c",
+  "git_dirty": false
+ },
+ "config_sha256": "9995318a7b9d9e86e8a4d924fea5866f2e8605fe3da6ee310b60475c5d3e2435",
+ "day": 915.0,
+ "environment": {
+  "cuda_driver": 13000,
+  "cuda_runtime": 13000,
+  "cupy": "14.0.1",
+  "device": "Tesla T4",
+  "numpy": "2.4.6",
+  "platform": "Linux-6.6.159+-x86_64-with-glibc2.39",
+  "python": "3.13.18"
+ },
+ "experiment": {
+  "execution_sha256": "9899fb49c596c0c41c435bb7c44e4f5dfb7097a7a501d67c662c916f797eb54f",
+  "name": "dev-thai-ben2-ck-layer-linear-sand",
+  "record_sha256": "f728ec4bb06fd53815849aa70404c3b685e309a5acb464534a5d1580a4a01546"
+ },
+ "last_checkpoint_step": 117120,
+ "meta_sha256": "310b742659f87fe29e3b6dab2fd2cd6510d0e3980ad36cbf7544c3d3260cfe9b",
+ "run_dir": "/content/parent/dev-thai-ben2-ck-layer-linear-sand-9899fb49",
+ "run_name": "dev-thai-ben2-ck-layer-linear-sand-9899fb49",
+ "schema": "palintropos.run-parent/1",
+ "step": 109800
+}
