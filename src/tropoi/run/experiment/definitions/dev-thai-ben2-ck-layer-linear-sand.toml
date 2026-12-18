@@ -1,6 +1,15 @@
 extends = "dev-thai-ben2-ck-layer-linear"
 description = "dev-thai-ben2-ck-layer-linear over the THAI sand: a conductive substrate (C = 2e6 J m^-3 K^-1, thermal inertia 2000 J m^-2 K^-1 s^-1/2, so k = 2 W m^-1 K^-1, 3 m deep, insulating base) in place of the 2e6 J m^-2 K^-1 slab. Still a development experiment, not a THAI reproduction (T21L40, no Rayleigh scattering, FHZ06 boundary layer)."
 
+# Known stability limit (owner decision, 18 Dec 2026: the defaults stay as they
+# are; issue #47 remains open). This definition is a five-day development
+# experiment and is not shown to be suitable for longer integrations at its
+# defaults. Its 1200 s step failed at day 6.81 in the 30-day step study
+# (docs/radiation/evidence/dev-thai-ben2-ck-layer-linear-sand-T21L40-30d-dt-016cb37-t4/),
+# with the issue-#47 signature; 900 s and 600 s completed 30 days there. At
+# 720 s without a sponge the top layers fell below the k-tables' 100 K floor
+# on day 69 (#134). Comments do not enter the experiment's identity.
+
 # The surface THAI prescribes for Ben 1 and Ben 2 (Fauchez et al. 2020,
 # Table 2), as the owner recorded it on 2026-12-09: volumetric heat capacity
 # and thermal inertia, a ground deeper than 3 m, albedo 0.3, emissivity 1.

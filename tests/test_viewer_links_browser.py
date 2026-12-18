@@ -52,26 +52,21 @@ def test_link_level_from_the_comparison_globe_moves_the_explorer(browser):  # no
         thread.join()
 
 
-def test_globe_time_is_resolved_on_its_surfaces_own_axis(browser):  # noqa: F811
-    """A surface saved on another cadence than the selection (an airless skin), made here by editing the manifest."""
+def test_a_section_cannot_show_a_globe_on_a_different_time_axis(browser):  # noqa: F811
+    """A former fallback to a separate surface/cadence must now disable the globe."""
     server, thread = serve([A])
     try:
         with OfflinePage(browser, width=1400, height=1800, loopback_port=server.server_port) as page:
             page.call("Page.navigate", url=server.url + "?preset=map")
             until(page, READY)
             r = page.eval("""(() => {
-                const e = viewer.explorer, m = e.links.manifest, t = e.axisValues(), d = t[1] - t[0];
-                m.time_axes.fine = {label: 'fine', values: Array.from({length: 2 * t.length}, (_, i) => t[0] + i * d / 2)};
-                e.requested = {longitude: 'x', latitude: 'fixed', vertical: 'y', time: 'fixed'};
-                e.quantity.vertical.levels.forEach(l => { l.time_axis = 'fine'; });
-                e.vfixed.representation = 'native'; e.update = () => {};
-                const got = () => [e.globeSelection().selection.time.index, e.timeAxis(), e.globeAxis()];
-                e.times.index = t[3]; const same = got();
-                const out = {same, steps: []};
-                for (let i = 4; i < 8; i++) { e.setTime(m.time_axes.fine.values[i]); out.steps.push(got()[0]); }
-                return out;})()""")
-            assert r["same"][0] == 6 and r["same"][2] == "fine" and r["same"][1] != "fine"
-            assert r["steps"] == [4, 5, 6, 7]                  # every fine sample is reachable: playback advances
+                const e=viewer.explorer,m=e.links.manifest,t=e.axisValues(),d=t[1]-t[0];
+                m.time_axes.fine={values:Array.from({length:2*t.length},(_,i)=>t[0]+i*d/2)};
+                e.requested={longitude:'x',latitude:'fixed',vertical:'y',time:'fixed'};
+                e.quantity.vertical.levels.forEach(l=>{l.time_axis='fine'});
+                return {error:e.globeSelection().error, analytical:e.timeAxis(), surface:e.globeAxis()};
+            })()""")
+            assert r["error"] and r["analytical"] != r["surface"] == "fine"
     finally:
         server.shutdown()
         thread.join()

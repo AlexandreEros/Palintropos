@@ -71,7 +71,7 @@ def test_the_field_is_unchanged_and_the_wind_is_the_kernels_own(hs):
     layered = evaluate(session, **sel, options=dict(wind=True))
     assert layered["values"] == plain["values"]
     assert plain["companions"] is None
-    lat, lon = provider.lat, np.append(provider.lon, 360.0)
+    lat, lon = provider.lat, np.linspace(-180, 180, provider.lon.size + 1)
     levels = reconstruct_levels(provider._read("state", 7), provider._context, lat, lon % 360.0, [12],
                                 vorticity_divergence=False)
     np.testing.assert_array_equal(array(layered["companions"]["wind_u"]["values"]), levels["u"][0])
@@ -135,7 +135,7 @@ def test_single_layer_archives_carry_their_wind(archive, quantity):
     swe = provider.solver == "swe"
     zeta = frame[0] if swe else frame
     delta = frame[1] if swe else np.zeros_like(zeta)
-    lat, lon = provider.lat, np.append(provider.lon, 360.0)
+    lat, lon = provider.lat, np.linspace(-180, 180, provider.lon.size + 1)
     u, v = synthesize_wind_latlon(zeta, delta, provider.radius, lat, lon % 360.0)
     np.testing.assert_array_equal(array(d["companions"]["wind_u"]["values"]), u)
     np.testing.assert_array_equal(array(d["companions"]["wind_v"]["values"]), v)

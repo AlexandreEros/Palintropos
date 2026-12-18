@@ -35,7 +35,7 @@ def test_ben_to_shallow_water_and_bve_in_same_application():
         thread.start()
         try:
             with OfflinePage(browser, loopback_port=server.server_port) as page:
-                page.call("Page.navigate", url=server.url)
+                page.call("Page.navigate", url=server.url + "?preset=map")
                 ready = 'document.querySelector(\'[data-id="png"]\')?.disabled === false'
                 until(page, ready)
                 assert page.eval('document.querySelector(\'[data-id="field"]\').value') == "temperature"

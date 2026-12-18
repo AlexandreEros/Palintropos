@@ -122,6 +122,11 @@ class ColumnArchiveProvider:
             picks = {}
             for c, values in (("latitude", lats), ("longitude", lons)):
                 part = sel[c]
+                order = np.arange(values.size)
+                if c == "longitude" and part["role"] in ("x", "y"):
+                    wrapped = (values + 180) % 360 - 180
+                    order = np.argsort(wrapped)
+                    values = wrapped[order]
                 if part["role"] == "fixed":
                     at = part["value"] % 360 if c == "longitude" else part["value"]
                     distance = np.abs((values - at + 180) % 360 - 180) if c == "longitude" else np.abs(values - at)
@@ -131,7 +136,7 @@ class ColumnArchiveProvider:
                                           sampling=f"the native {'meridian' if c == 'longitude' else 'row'} "
                                                    "of archived columns nearest the request")
                 else:
-                    picks[c] = np.arange(values.size)
+                    picks[c] = order
                     coordinates[c] = (dict(role="reduce", op=part["op"], rule=MEAN[c], nodes=f"{values.size} native "
                                            f"{'rows' if c == 'latitude' else 'meridians'}") if part["role"] == "reduce"
                                       else dict(role=part["role"], sampling="every archived native "
@@ -139,6 +144,10 @@ class ColumnArchiveProvider:
                     if part["role"] != "reduce":
                         edges = a.cell_edges
                         e = None if edges is None else list(map(float, edges[0 if c == "latitude" else 1]))
+                        if c == "longitude" and e is not None:
+                            # Reapply each archived cell's width around its reordered centre.
+                            half_width = np.diff(e)[order] / 2
+                            e = [*(values - half_width), values[-1] + half_width[-1]]
                         axes[c] = latitude_axis(values, edges=e) if c == "latitude" else longitude_axis(values, edges=e)
                 out[c] = dict(role=part["role"])
             grid = index[np.ix_(picks["latitude"], picks["longitude"])]
@@ -163,7 +172,7 @@ class ColumnArchiveProvider:
         v = sel["vertical"]
         coordinates = out["coordinates"]
         if v["role"] == "none":
-            out["read"] = ("surface", [SURFACE_PLANES.index(quantity["plane"])])
+            out["read"] = (self._family(quantity["time_axis"]), [SURFACE_PLANES.index(quantity["plane"])])
             coordinates["vertical"] = dict(role="none")
             return
         if v["role"] == "fixed":
@@ -256,6 +265,11 @@ class ColumnArchiveProvider:
             depth = self.archive.centres
             payload["markers"] = [] if skin is None else [dict(
                 label=f"Surface skin Tₛ{mean} = {skin:.6g} K (depth 0)", value=skin, position=0.0, kind="surface")]
+            if sel["quantity"] == "ground_temperature":
+                payload["table"] = dict(columns=["Level", "Depth (m)", f"T (K){mean}"],
+                                        rows=[[k + 1, float(d), value]
+                                              for k, (d, value) in enumerate(zip(depth, payload["values"]))])
+                return
             payload["table"] = dict(columns=["Level", "Depth (m)", "Height above surface (m)", f"T (K){mean}"],
                                     rows=([["skin", 0.0, 0.0, skin]] if skin is not None else []) +
                                          [[k + 1, float(d), float(-d), value]
@@ -279,7 +293,8 @@ class ColumnArchiveProvider:
             family = self._family(level["time_axis"])
             flat = self._read(family, t, [level["row"]] if family != "surface" else [0], None)[0]
         else:
-            flat = self.archive.surface(t, SURFACE_PLANES.index(quantity["plane"]))
+            flat = self._read(self._family(quantity["time_axis"]), t,
+                              [SURFACE_PLANES.index(quantity["plane"])], None)[0]
         values = flat[index]
         zero = np.zeros(values.shape)
         return dict(lat=lats, lon=lons, values=values, terrain=zero, height=zero,
@@ -341,6 +356,20 @@ def describe(archive: AirlessArchive) -> tuple[dict, dict]:
         coordinates=dict(horizontal_caps, time=time, vertical=dict(
             roles=["x", "y", "fixed"], fixed=["native", *vertical_reps], axis=vertical_reps, per_sample=[],
             unavailable=dict(reduce=NO_CELL_MEAN)))))
+    ground = quantities["temperature"]
+    ground["legacy"] = True
+    quantities["ground_temperature"] = dict(ground, legacy=False,
+        presentation=dict(ground["presentation"], name="Ground Temperature",
+                          definition="Temperature at the centres of the archived substrate layers."),
+        vertical=dict(ground["vertical"], representations={"depth": reps["depth"]}, levels=levels[1:]),
+        coordinates=dict(ground["coordinates"], vertical=dict(
+            ground["coordinates"]["vertical"], fixed=["depth"], axis=["depth"])))
+    quantities["surface_temperature"] = dict(
+        presentation=dict(ground["presentation"], name="Surface Temperature", symbol="Tₛ",
+                          definition="Temperature of the diagnosed surface skin."),
+        sources=["archived surface skin"], plane=SURFACE_PLANES[0], evaluation="archived values",
+        horizontal=ground["horizontal"], vertical=None, time_axis=surface_axis,
+        coordinates=dict(horizontal_caps, time=time, vertical=dict(roles=["none"])))
     flux = {"incident_shortwave": ("Incident shortwave flux", "SW↓",
                                    "Shortwave flux reaching the surface before reflection."),
             "absorbed_forcing": ("Absorbed surface forcing", "F_abs",

@@ -1,4 +1,10 @@
-# THAI Ben 2 over the THAI sand: 976 days at 720 s (T4, commit d85f607). Running
+# THAI Ben 2 over the THAI sand: the first 976-day launch (T4, commit d85f607), lost
+
+This is the **first launch**, of 13 Dec 2026 (`config_sha256` `7b659ecb…`, no sponge). It is not run C. Two later records use the same definition and commit:
+- the unsponged relaunch, which stopped at day 69.25;
+- **run C**, with a sponge, which completed 976 days.
+
+Both are in [`../dev-thai-ben2-ck-layer-linear-sand-T21L40-976d-720s-sponge-d85f607-t4/`](../dev-thai-ben2-ck-layer-linear-sand-T21L40-976d-720s-sponge-d85f607-t4/README.md). The verified explicit equivalent of this launch's command is in [`invocation/`](invocation/equivalence.json). It was built from the command below, because the run's own records were lost.
 
 **Status: lost. Colab reclaimed the runtime before the run could end, and
 no results survive.**
@@ -135,3 +141,26 @@ the runtime, unless something specific is needed from them.
   at 720 s.** 720 s is below both tested steps. The jets may strengthen as
   the atmosphere equilibrates, and the run stops itself on a non-finite or
   out-of-table state.
+
+## Measurements from the session handoff
+
+These numbers were recorded in the session handoff (`handoff-palintropos.md`, handoff #2, commit `90ea7b0`). They are kept here because that file was removed from the proposed contents of `main` (owner decision, 18 Dec 2026). They were measured on 13 Dec 2026 and were not re-measured.
+
+| Item | Value |
+| --- | --- |
+| Cumulative s/step, days 1–5 | 0.184, 0.142, 0.131, 0.123, 0.120 (day 5 alone about 0.108) |
+| max\|u\|, days 1–5 (m/s) | 159.6, 237.3, 256.8, 290.6, 215.4 |
+| Snapshot sizes | state 1 024 272 B, substrate 311 424 B, surface 16 512 B |
+| Reduction, measured on 4 snapshots | `snapshots.npz` 161 818 B, `snapshots-light.npz` 41 381 B: about 40 KB and 10 KB per snapshot; about 39 MB and 10 MB for 961 snapshots (an extrapolation) |
+| Projection | about 3.4–3.5 h; about 4.6 compute units at 1.32 CU/h (an estimate) |
+
+The runner's speed on THAI Ben 2 went from 0.556 s/step to about 0.12 s/step through five merged changes. The two endpoints are not directly comparable: the first is a bare loop over the slab, the last the runner's full loop over the sand.
+
+| Change | s/step after it |
+| --- | --- |
+| Starting point (7622a74) | 0.556 |
+| Native C++ radiation (#96) | about 0.286 |
+| #98 | about 0.240 |
+| Native sigma column (#100) | about 0.219 |
+| Native boundary-layer solve (#104) | 0.188 |
+| Batched boundary-layer wind synthesis (#106) | 0.130 |

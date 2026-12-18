@@ -156,3 +156,74 @@ def test_orphan_slab_is_reported(tmp_path):
     np.save(states / "surface-d00001.npy", np.zeros(2048))
     with pytest.raises(ValueError, match="matching atmospheric day"):
         viewer_manifest(tmp_path)
+
+
+def test_step_snapshots_and_conductive_budget(tmp_path):
+    config = dict(schema="palintropos.radiative.config/1", experiment_id="sand",
+                  vertical=dict(kind="uniform", nlev=2), nlat=4, nlon=8, l_max=2,
+                  radius=6e6, gravity=9., cp=800., gas_constant=190., dt=720.,
+                  surface=dict(kind="conductive"), days=2, state_every_steps=120)
+    (tmp_path / "config.json").write_text(json.dumps(dict(config=config)))
+    folder = tmp_path / "states"
+    folder.mkdir()
+    for label in ("s0000122", "s0000240", "d00002"):
+        np.save(folder / f"state-{label}.npy", np.zeros((7, 3, 3), complex))
+        np.save(folder / f"surface-{label}.npy", np.ones(32))
+    keys = ("substrate_energy_rate", "substrate_energy_residual", "system_energy_residual")
+    series = dict(day=[0, 1, 2], **dict.fromkeys(keys, [1., 2.]))
+    path = tmp_path / "series.json"
+    path.write_text(json.dumps(series))
+    m = viewer_manifest(tmp_path)
+    for axis in ("snapshots", "slab"):
+        assert m["time_axes"][axis]["values"] == [122 * 720, 2 * 86400]
+    for key in keys:
+        assert m["diagnostics"][key]["start_index"] == 1
+        assert m["diagnostics"][key]["units"] == "W m^-2"
+    path.write_text(json.dumps(dict(series, unknown=[1., 2.])))
+    with pytest.raises(ValueError, match="Ambiguous diagnostic"):
+        viewer_manifest(tmp_path)
+    path.write_text(json.dumps(series))
+    np.save(folder / "surface-d00002.npy", np.zeros(32))
+    with pytest.raises(ValueError, match="duplicate snapshot"):
+        viewer_manifest(tmp_path)
+
+
+def test_ground_temperature_and_local_solar_hour(tmp_path):
+    from tropoi.representation.visual.viewer_server import ViewerSession
+
+    config = dict(schema="palintropos.radiative.config/1", experiment_id="ground",
+                  vertical=dict(kind="uniform", nlev=2), nlat=4, nlon=8, l_max=2,
+                  radius=6e6, gravity=9., cp=800., gas_constant=190., dt=720.,
+                  surface=dict(kind="conductive", mesh=dict(kind="interfaces", interfaces=[0, 1, 3])),
+                  insolation=dict(kind="instantaneous", solar_day=86400, stellar_constant=900), days=1)
+    (tmp_path / "config.json").write_text(json.dumps(dict(config=config, physics=True)))
+    folder = tmp_path / "states"
+    folder.mkdir()
+    for step in (30, 60):
+        suffix = f"s{step:07}.npy"
+        np.save(folder / ("state-" + suffix), np.zeros((7, 3, 3), complex))
+        np.save(folder / ("surface-" + suffix), np.tile(np.arange(8., dtype=float), 4))
+        np.save(folder / ("substrate-" + suffix), np.tile(np.arange(8., dtype=float), (2, 4)) +
+                np.array([[100.], [200.]]))
+    session = ViewerSession([tmp_path])
+    manifest = session.manifests[0]
+    ground = manifest["explorer"]["quantities"]["ground_temperature"]
+    assert ground["coordinates"]["vertical"]["fixed"] == ["depth"]
+    assert manifest["axes"]["substrate"]["centres"] == [0.5, 2.0]
+
+    def select(quantity, vertical, longitude, time):
+        query = dict(quantity=quantity, latitude=dict(role="fixed", value=0),
+                     longitude=longitude, vertical=vertical, time=time, options=dict(snap=False))
+        return json.loads(session.select(0, json.dumps(query))[0])
+
+    fixed = dict(role="fixed", index=0)
+    surface = select("surface_temperature", dict(role="none"), dict(role="x"), fixed)
+    assert [surface["x"]["values"][i] for i in (0, -1)] == [-180, 180]
+    depth = dict(role="fixed", representation="depth", value=2.0)
+    solar = select("ground_temperature", depth, dict(role="x", representation="solar"), fixed)
+    assert [solar["x"]["values"][i] for i in (0, -1)] == [0, 24]
+    assert solar["x"]["substellar_longitude"] == -90
+    assert solar["values"][90] == pytest.approx(206)
+    history = select("ground_temperature", depth,
+                     dict(role="fixed", representation="solar", value=12), dict(role="x"))
+    assert history["values"] == pytest.approx([206, 204])
