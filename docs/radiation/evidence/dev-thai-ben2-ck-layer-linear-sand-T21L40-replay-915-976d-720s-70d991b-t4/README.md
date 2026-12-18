@@ -192,13 +192,13 @@ From [`flux-variability-summary.json`](flux-variability-summary.json):
 
 None of these is a prerequisite for completing this experiment. They are questions it leaves, recorded so they can be taken up separately:
 
-1. **The sponge and angular momentum (#134).** The trajectory is run C's, so the sponge's angular-momentum behaviour is unchanged. Above about 1 hPa Palintropos's winds are weak, where LMD-G and ExoCAM superrotate at more than 100 m s⁻¹.
-2. **The atmospheric energy residual.** Over days 916–976 the daily residual, d(total energy)/dt minus the flux-implied tendency, averages −0.080 W m⁻², with daily values between −0.065 and −0.104 W m⁻². The substrate's residual is zero to the printed precision. The residual has not been attributed among hyperdiffusion, drag, the time filter and the truncation of the heating.
-3. **The cold nightside.** The nightside mean, 201.5 K, is the lowest of the five models (205.6–216.5 K), and the gyre minimum, 185.5 K, is the second lowest.
-4. **Structure at the eastern terminator.** Near longitude +90° there is grid-scale structure in the time-mean skin temperature, and a narrow meridional line in the standard deviations of skin temperature and OLR. Not investigated.
-5. **The radiation interval.** Fluxes held for 5 steps differ locally from instantaneous ones by up to 1 W m⁻² (OLR) and 3.4 W m⁻² (net surface flux). How the climate responds to `radiation_interval` has not been evaluated.
-6. **The ROCKE-3D archive.** Its `srnf_toa` exceeds its incident flux. To be raised with the THAI data or checked against the paper before it is used. The comparison here uses a derived field instead.
-7. **A canonical invocation.** The explicit invocation still needs the two-line model document. Selecting the model without a document, and expanding named compositions to R and c_p in recorded invocations, belong to the broader CLI and configuration refactoring.
+1. **The sponge and angular momentum (#137; run C: #134).** The trajectory is run C's, so the sponge's angular-momentum behaviour is unchanged. Above about 1 hPa Palintropos's winds are weak, where LMD-G and ExoCAM superrotate at more than 100 m s⁻¹.
+2. **The atmospheric energy residual (#138).** Over days 916–976 the daily residual, d(total energy)/dt minus the flux-implied tendency, averages −0.080 W m⁻², with daily values between −0.065 and −0.104 W m⁻². The substrate's residual is zero to the printed precision. The residual has not been attributed among hyperdiffusion, drag, the time filter and the truncation of the heating.
+3. **The cold nightside (#139).** The nightside mean, 201.5 K, is the lowest of the five models (205.6–216.5 K), and the gyre minimum, 185.5 K, is the second lowest.
+4. **Structure at the eastern terminator (#140).** Near longitude +90° there is grid-scale structure in the time-mean skin temperature, and a narrow meridional line in the standard deviations of skin temperature and OLR. Not investigated.
+5. **The radiation interval (#141).** Fluxes held for 5 steps differ locally from instantaneous ones by up to 1 W m⁻² (OLR) and 3.4 W m⁻² (net surface flux). How the climate responds to `radiation_interval` has not been evaluated.
+6. **The ROCKE-3D archive (#142).** Its `srnf_toa` exceeds its incident flux. To be raised with the THAI data or checked against the paper before it is used. The comparison here uses a derived field instead.
+7. **A canonical invocation (#111, #124).** The explicit invocation still needs the two-line model document. Selecting the model without a document, and expanding named compositions to R and c_p in recorded invocations, belong to the broader CLI and configuration refactoring.
 
 ## The full capsule
 
