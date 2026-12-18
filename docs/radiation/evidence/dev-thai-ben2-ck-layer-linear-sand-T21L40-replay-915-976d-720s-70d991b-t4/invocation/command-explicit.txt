@@ -141,5 +141,11 @@ tropoi \
   'time.duration="976 d"' \
   --set \
   'physics.sponge={bottom_pressure = 321.14, efold_days = 0.1876}' \
+  --set \
+  physics.convection=false \
+  --set \
+  physics.drag=false \
+  --set \
+  'output.statistics_window="0 d"' \
   --out \
   runs

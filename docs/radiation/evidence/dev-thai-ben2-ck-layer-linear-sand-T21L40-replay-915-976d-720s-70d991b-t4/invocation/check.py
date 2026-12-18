@@ -7,7 +7,8 @@ CPU only; no CUDA, no integration. Resolves
 * the executed invocation: the named definition dev-thai-ben2-ck-layer-linear-sand
   with the 70 overrides of argv-executed.json (--continue-from and --out set aside:
   they choose where the run starts and writes, not what it computes), and
-* the explicit one: radiative.toml (schema and model only) with sets-explicit.json,
+* the explicit one: radiative.toml (schema and model only) with the 73 overrides of
+  sets-explicit.json (the three code defaults stated explicitly),
   where the named composition thai_ben2 and cp_temperature_k are replaced by the
   gas constant and c_p they resolve to,
 

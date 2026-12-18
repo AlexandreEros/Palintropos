@@ -22,6 +22,12 @@
    "absorbed-stellar": 182.14
   }
  },
+ "derived_gcm_fields": {
+  "ROCKE-3D": {
+   "olr": "derived: olrcs - lwcrf_toa (clear-sky OLR minus LW cloud forcing; lwcrf_toa is 0 everywhere in the file, so this equals olrcs)",
+   "absorbed-stellar": "derived: incsw_toa - swup_toa_clrsky (incident minus CLEAR-SKY outgoing shortwave; the file has no all-sky outgoing shortwave). Not the supplied srnf_toa ('NET SOLAR RADIATION, TOA'), whose cos-latitude mean is 288 W m-2, above the incident 225 W m-2; the two are not equivalent and srnf_toa is not used"
+  }
+ },
  "variability": {
   "estimator": "sample standard deviation (ddof=1) over the 244 six-hourly snapshots; successive snapshots are correlated, so this describes variability, not an uncertainty",
   "skin_temperature_K": {

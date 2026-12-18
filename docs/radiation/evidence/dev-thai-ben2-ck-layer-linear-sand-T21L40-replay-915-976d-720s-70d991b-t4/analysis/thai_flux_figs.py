@@ -57,17 +57,23 @@ def gcms():
     o = {}
     d = netCDF4.Dataset(B / "thai/Ben2_time_mean_LMDG.nc"); o["LMD-G"] = (d["latitude"][:], d["longitude"][:], A(d["OLR"]), A(d["ASR"]))
     d = netCDF4.Dataset(B / "thai/Ben2_time_mean_ExoCAM.nc"); o["ExoCAM"] = (d["latitude"][:], d["longitude"][:], A(d["FLNT"]), A(d["FSNT"]))
-    d = netCDF4.Dataset(B / "thai/Ben2_time_mean_ROCKE3D.nc")   # srnf_toa exceeds incsw_toa in the file: absorbed = incident - clear-sky up
-    o["ROCKE-3D"] = (d["latitude"][:], d["longitude"][:], A(d["olrcs"]) + A(d["lwcrf_toa"]), A(d["incsw_toa"]) - A(d["swup_toa_clrsky"]))
+    # ROCKE-3D: both fields are DERIVED here, not taken from a variable of that meaning (see DERIVED).
+    d = netCDF4.Dataset(B / "thai/Ben2_time_mean_ROCKE3D.nc")
+    o["ROCKE-3D"] = (d["latitude"][:], d["longitude"][:], A(d["olrcs"]) - A(d["lwcrf_toa"]), A(d["incsw_toa"]) - A(d["swup_toa_clrsky"]))
     d = netCDF4.Dataset(B / "thai/Ben2_time_mean_UM.nc"); s = lambda k: A(d["STASH_m01s" + k])
     o["UM"] = (d["latitude"][:], d["longitude"][:], s("02i205"), s("01i207") - s("01i205"))
     return o
+DERIVED = {"ROCKE-3D": {
+    "olr": "derived: olrcs - lwcrf_toa (clear-sky OLR minus LW cloud forcing; lwcrf_toa is 0 everywhere in the file, so this equals olrcs)",
+    "absorbed-stellar": "derived: incsw_toa - swup_toa_clrsky (incident minus CLEAR-SKY outgoing shortwave; the file has no all-sky outgoing shortwave). "
+                        "Not the supplied srnf_toa ('NET SOLAR RADIATION, TOA'), whose cos-latitude mean is 288 W m-2, above the incident 225 W m-2; "
+                        "the two are not equivalent and srnf_toa is not used"}}
 models = {label: norm(plat, plon, snap["olr"].mean(0), snap["absorbed_stellar"].mean(0))}
 for n, (la, lo, olr, asr) in gcms().items():
     models[n] = norm(la, lo, olr, asr)
 names = list(models)
 window = f"days {sdays[0]:.2f}-{sdays[-1]:.2f}, {sdays.size} snapshots"
-summary = {"window": window, "global_mean": {}}
+summary = {"window": window, "global_mean": {}, "derived_gcm_fields": DERIVED}
 
 for idx, (key, what, fname) in enumerate(((0, "outgoing longwave radiation", "ben2-olr.png"),
                                           (1, "absorbed stellar radiation", "ben2-absorbed-stellar.png"))):
@@ -79,7 +85,8 @@ for idx, (key, what, fname) in enumerate(((0, "outgoing longwave radiation", "be
         summary["global_mean"].setdefault(n, {})[fname.split(".")[0][5:]] = round(float(g), 2)
         cf = ax.contourf(lo, la, f, levels=levels, cmap=SEQ)
         cs = ax.contour(lo, la, f, levels=levels[::3], colors="white", linewidths=0.5); ax.clabel(cs, fmt="%d", fontsize=6)
-        ax.set_title(f"{n}{' (recomputed)' if n == label else ''}   mean {g:.1f}")
+        tag = " (recomputed)" if n == label else (" (derived)" if n in DERIVED else "")
+        ax.set_title(f"{n}{tag}   mean {g:.1f}")
         ax.set_xticks(range(-180, 181, 90)); ax.set_yticks(range(-90, 91, 45))
     axs.flat[-1].axis("off")
     fig.colorbar(cf, ax=axs, shrink=0.8, label=f"time-mean {what} at the top (W m⁻²)")

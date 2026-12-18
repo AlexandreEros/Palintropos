@@ -30,13 +30,18 @@ These run-produced inputs are permitted under REPRODUCIBILITY.md §4 (owner ruli
 
 ### An explicit equivalent, without the named definition
 
-The executed invocation names the definition `dev-thai-ben2-ck-layer-linear-sand`, which REPRODUCIBILITY.md §3 does not allow in a canonical invocation. An equivalent invocation without it can be built, with one limitation.
+The executed invocation names the definition `dev-thai-ben2-ck-layer-linear-sand`, which REPRODUCIBILITY.md §3 does not allow in a canonical invocation. An equivalent invocation without it can be built, with one limitation. The owner accepted it for this historical capsule on 18 Dec 2026 as an accommodation of the current CLI's limitations. That is not an amendment to the reproducibility policy, nor an endorsement of the configuration architecture. Both invocations are kept: the executed one above, and its verified explicit equivalent below.
 
 - **What the definition contributes.** With all 70 overrides of the executed invocation applied, the definition's chain (`dev-thai-ben2` → `-ck` → `-layer-linear` → `-sand`) contributes only its `description` and `model = "radiative"`. Every other value of the merged document comes from an override.
 - **The remaining preset.** One override pair, `atmosphere.composition="thai_ben2"` with `atmosphere.cp_temperature_k=250.0`, names a gas mixture (pure CO₂ in `tropoi/physics/data/mixtures.toml`) from which the gas constant and c_p are derived. The explicit invocation states the values it resolves to instead: `atmosphere.gas_constant_j_kg_k=188.926415463956` and `atmosphere.cp_j_kg_k=791.4851590100508`. The `thai_ben2` that remains in `physics.{longwave,shortwave}.mass_fractions` is not a preset: it is the absorber label recorded in the two k-tables (their `species`), which are §4 data identified by content hash.
-- **Code defaults.** Three resolved values are not stated by any override but come from defaults in the code: `convection` and `drag` are absent (no convective adjustment, and no drag beyond the sponge and the boundary layer), and `mean_last_days` is 0 (no statistics window). There is no spelling that states "none" for the two processes.
-- **The limitation.** `tropoi run` always needs a document: a definition name or a document path, which must name the model. The public command has no other way to select the model. Its older per-model interfaces (`tropoi run bve|swe|pe|airless`) have no radiative model, and the module entry point `python -m tropoi.run.radiative` takes a `--preset` or a complete `--config` file, both of which §3 also excludes. The explicit invocation therefore uses [`invocation/radiative.toml`](invocation/radiative.toml), two lines holding only the schema and `model = "radiative"`, with no scientific or numerical value. Whether that is acceptable under §3, or the CLI should select the model without a document, is open (follow-up 7).
-- **The command.** [`invocation/command-explicit.txt`](invocation/command-explicit.txt) gives it in full: `tropoi run radiative.toml` followed by the 70 overrides of [`invocation/sets-explicit.json`](invocation/sets-explicit.json). Adding `--continue-from <run C's day-915 checkpoint>` gives this continuation. Without it the command would start a run from day 0 with this replay's 30-step snapshot cadence; whether that would reproduce run C at this commit has not been tested (the equivalence of `70d991b` with run C is established for days 915–976 only).
+- **Code defaults, made explicit.** In the executed invocation three resolved values come from defaults in the code rather than an override:
+  - `convection`: absent, so no convective adjustment;
+  - `drag`: absent, so no drag beyond the sponge and the boundary layer;
+  - `mean_last_days`: 0, so no statistics window.
+
+  The current CLI can state all three, and the explicit invocation does: `physics.convection=false`, `physics.drag=false` and `output.statistics_window="0 d"`. With them no resolved value comes from a code default; `check.py`'s resolution confirms it.
+- **The limitation.** `tropoi run` always needs a document: a definition name or a document path, which must name the model. The public command has no other way to select the model. Its older per-model interfaces (`tropoi run bve|swe|pe|airless`) have no radiative model, and the module entry point `python -m tropoi.run.radiative` takes a `--preset` or a complete `--config` file, both of which §3 also excludes. The explicit invocation therefore uses [`invocation/radiative.toml`](invocation/radiative.toml), two lines holding only the schema and `model = "radiative"`, with no scientific or numerical value. Selecting the model without a document belongs to the broader CLI and configuration refactoring (follow-up 7).
+- **The command.** [`invocation/command-explicit.txt`](invocation/command-explicit.txt) gives it in full: `tropoi run radiative.toml` followed by the 73 overrides of [`invocation/sets-explicit.json`](invocation/sets-explicit.json). Adding `--continue-from <run C's day-915 checkpoint>` gives this continuation. Without it the command would start a run from day 0 with this replay's 30-step snapshot cadence; whether that would reproduce run C at this commit has not been tested (the equivalence of `70d991b` with run C is established for days 915–976 only).
 - **The check.** [`invocation/check.py`](invocation/check.py), CPU only, resolves both invocations. The resolved configuration, the `config_sha256` (`f6993bf3…`) and the execution fingerprint are identical, so the explicit one also names the run directory `…-2e34f06a`. Running it through the real command-line parser with `--show-config` gives the same `config_sha256`. The explicit command was not itself executed: it resolves to the same configuration, and no new integration was wanted.
 
 ## Verified replay
@@ -159,7 +164,10 @@ The maps are time means over the 244 snapshots, Palintropos recomputed. The GCM 
 - **LMD-G:** `OLR` and `ASR`.
 - **ExoCAM:** `FLNT` and `FSNT`.
 - **UM:** `02i205`, and `01i207` − `01i205`.
-- **ROCKE-3D:** `olrcs` + `lwcrf_toa`, and `incsw_toa` − `swup_toa_clrsky`. Its `srnf_toa` (net solar at the top) averages 288 W m⁻², more than its incident 225 W m⁻², so it is not used; incident minus upward gives 183.6 W m⁻², which balances its OLR of 183.7 W m⁻².
+- **ROCKE-3D, both fields derived here.** The panels are titled "ROCKE-3D (derived)", and `flux-variability-summary.json` records the derivations under `derived_gcm_fields`.
+  - **OLR** is `olrcs` − `lwcrf_toa`: clear-sky OLR minus the longwave cloud forcing. `lwcrf_toa` is zero everywhere in the file, so this equals `olrcs`.
+  - **Absorbed stellar** is `incsw_toa` − `swup_toa_clrsky`: incident minus *clear-sky* outgoing shortwave. The file has no all-sky outgoing shortwave.
+  - **The supplied variable is not used.** The file's own `srnf_toa` ("NET SOLAR RADIATION, TOA") has a cos-latitude mean of 288 W m⁻², more than the incident 225 W m⁻². The derived field (183.6 W m⁻²) is not presented as equivalent to it, and why they differ is not known (follow-up 6).
 
 The panel means are cos-latitude-weighted means on each model's grid. On this measure, OLR is 182.0 (Palintropos), 174.6 (LMD-G), 179.8 (ExoCAM), 183.7 (ROCKE-3D) and 182.2 (UM) W m⁻².
 
@@ -189,8 +197,8 @@ None of these is a prerequisite for completing this experiment. They are questio
 3. **The cold nightside.** The nightside mean, 201.5 K, is the lowest of the five models (205.6–216.5 K), and the gyre minimum, 185.5 K, is the second lowest.
 4. **Structure at the eastern terminator.** Near longitude +90° there is grid-scale structure in the time-mean skin temperature, and a narrow meridional line in the standard deviations of skin temperature and OLR. Not investigated.
 5. **The radiation interval.** Fluxes held for 5 steps differ locally from instantaneous ones by up to 1 W m⁻² (OLR) and 3.4 W m⁻² (net surface flux). How the climate responds to `radiation_interval` has not been evaluated.
-6. **The ROCKE-3D archive.** Its `srnf_toa` exceeds its incident flux. To be raised with the THAI data or checked against the paper before it is used.
-7. **A canonical invocation.** The explicit invocation still needs the two-line model document. Open: whether the CLI should select the model without a document, and whether named compositions should be expanded to R and c_p in recorded invocations.
+6. **The ROCKE-3D archive.** Its `srnf_toa` exceeds its incident flux. To be raised with the THAI data or checked against the paper before it is used. The comparison here uses a derived field instead.
+7. **A canonical invocation.** The explicit invocation still needs the two-line model document. Selecting the model without a document, and expanding named compositions to R and c_p in recorded invocations, belong to the broader CLI and configuration refactoring.
 
 ## The full capsule
 
