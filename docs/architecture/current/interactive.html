@@ -52304,7 +52304,7 @@ svg text{font:11px system-ui,sans-serif;fill:var(--text)}svg .nb rect{fill:#1826
 ],
 [
 [
-404,
+403,
 27,
 "read_checkpoint(path)",
 [
@@ -52317,25 +52317,25 @@ svg text{font:11px system-ui,sans-serif;fill:var(--text)}svg .nb rect{fill:#1826
 ],
 [
 [
-406,
+405,
 22,
 "RunError(f'{path}: checkpoint belongs to another configuration')",
 []
 ],
 [
-408,
+407,
 22,
 "RunError(f\"{path}: written by commit {meta['code'].get('git_commit')}, this code is {self.code.get('git_commit')}; start a new experiment\")",
 []
 ],
 [
-414,
+413,
 18,
 "RunError(f\"{path}: written with transform {stored_transform}, this run resolves {transform}. The two evaluators of the basis agree only to round-off, so resuming across them would mix numerics mid-experiment. Start a new experiment, or set…",
 []
 ],
 [
-426,
+425,
 18,
 "RunError(f'{path}: incompatible stepper state: {exc}')",
 []
@@ -52343,7 +52343,7 @@ svg text{font:11px system-ui,sans-serif;fill:var(--text)}svg .nb rect{fill:#1826
 ],
 [
 [
-445,
+444,
 56,
 "environment_identity()",
 []
@@ -52351,7 +52351,7 @@ svg text{font:11px system-ui,sans-serif;fill:var(--text)}svg .nb rect{fill:#1826
 ],
 [
 [
-412,
+411,
 27,
 "stored_transform_identity(meta, transform)",
 [
@@ -52368,7 +52368,7 @@ svg text{font:11px system-ui,sans-serif;fill:var(--text)}svg .nb rect{fill:#1826
 ],
 [
 [
-411,
+410,
 20,
 "transform_identity(self.model)",
 [
@@ -52381,7 +52381,7 @@ svg text{font:11px system-ui,sans-serif;fill:var(--text)}svg .nb rect{fill:#1826
 ],
 [
 [
-444,
+443,
 12,
 "self._event('continued', day=meta['day'], step=sd['step'], checkpoint=str(path), basis=parent.basis, environment=environment_identity())",
 [
@@ -52412,7 +52412,7 @@ svg text{font:11px system-ui,sans-serif;fill:var(--text)}svg .nb rect{fill:#1826
 ]
 ],
 [
-449,
+448,
 12,
 "self._event('resumed', day=meta['day'], step=sd['step'], checkpoint=path.name)",
 [
@@ -52437,7 +52437,7 @@ svg text{font:11px system-ui,sans-serif;fill:var(--text)}svg .nb rect{fill:#1826
 ],
 [
 [
-428,
+427,
 42,
 "coupling_state(meta, arrays)",
 [
@@ -52475,7 +52475,7 @@ svg text{font:11px system-ui,sans-serif;fill:var(--text)}svg .nb rect{fill:#1826
 ],
 [
 [
-319,
+318,
 17,
 "self._mean_window_start()",
 []
@@ -52483,7 +52483,7 @@ svg text{font:11px system-ui,sans-serif;fill:var(--text)}svg .nb rect{fill:#1826
 ],
 [
 [
-312,
+311,
 50,
 "ground_energy_residuals(rate, sub_rate, budget)",
 [
@@ -52525,7 +52525,7 @@ svg text{font:11px system-ui,sans-serif;fill:var(--text)}svg .nb rect{fill:#1826
 ],
 [
 [
-373,
+372,
 8,
 "atomic_write_bytes(self.run_dir / 'series.json', series)",
 [
@@ -52542,7 +52542,7 @@ svg text{font:11px system-ui,sans-serif;fill:var(--text)}svg .nb rect{fill:#1826
 ],
 [
 [
-371,
+370,
 8,
 "prune_checkpoints(self.run_dir / 'checkpoints', self.cfg.keep_checkpoints)",
 [
@@ -52559,7 +52559,7 @@ svg text{font:11px system-ui,sans-serif;fill:var(--text)}svg .nb rect{fill:#1826
 ],
 [
 [
-370,
+369,
 15,
 "write_checkpoint(self.run_dir / 'checkpoints', self.step, arrays, meta)",
 [
@@ -52584,7 +52584,7 @@ svg text{font:11px system-ui,sans-serif;fill:var(--text)}svg .nb rect{fill:#1826
 ],
 [
 [
-367,
+366,
 31,
 "environment_identity()",
 []
@@ -52592,7 +52592,7 @@ svg text{font:11px system-ui,sans-serif;fill:var(--text)}svg .nb rect{fill:#1826
 ],
 [
 [
-368,
+367,
 29,
 "transform_identity(self.model)",
 [
@@ -52605,7 +52605,7 @@ svg text{font:11px system-ui,sans-serif;fill:var(--text)}svg .nb rect{fill:#1826
 ],
 [
 [
-369,
+368,
 17,
 "self._arrays(c)",
 [
@@ -52618,7 +52618,7 @@ svg text{font:11px system-ui,sans-serif;fill:var(--text)}svg .nb rect{fill:#1826
 ],
 [
 [
-375,
+374,
 8,
 "self._event('checkpoint', day=self.day, step=self.step, file=path.name)",
 [
@@ -52643,7 +52643,7 @@ svg text{font:11px system-ui,sans-serif;fill:var(--text)}svg .nb rect{fill:#1826
 ],
 [
 [
-374,
+373,
 16,
 "self._write_means()",
 []
@@ -52684,7 +52684,7 @@ svg text{font:11px system-ui,sans-serif;fill:var(--text)}svg .nb rect{fill:#1826
 ],
 [
 [
-393,
+392,
 8,
 "atomic_write_bytes(self.run_dir / 'means.npz', buf.getvalue())",
 [
@@ -52701,7 +52701,7 @@ svg text{font:11px system-ui,sans-serif;fill:var(--text)}svg .nb rect{fill:#1826
 ],
 [
 [
-470,
+469,
 16,
 "atomic_write_bytes(sdir / f'{name}-{tag}.npy', b.getvalue())",
 [
@@ -52718,7 +52718,7 @@ svg text{font:11px system-ui,sans-serif;fill:var(--text)}svg .nb rect{fill:#1826
 ],
 [
 [
-487,
+486,
 22,
 "RunError(str(exc))",
 []
@@ -52726,7 +52726,7 @@ svg text{font:11px system-ui,sans-serif;fill:var(--text)}svg .nb rect{fill:#1826
 ],
 [
 [
-490,
+489,
 18,
 "self._days_reached(self.step)",
 [
@@ -52737,7 +52737,7 @@ svg text{font:11px system-ui,sans-serif;fill:var(--text)}svg .nb rect{fill:#1826
 ]
 ],
 [
-497,
+496,
 22,
 "self._days_reached(self.step, reached)",
 [
@@ -52754,7 +52754,7 @@ svg text{font:11px system-ui,sans-serif;fill:var(--text)}svg .nb rect{fill:#1826
 ],
 [
 [
-530,
+529,
 12,
 "self._event('aborted', day=self.day, step=self.step, error=repr(exc))",
 [
@@ -52777,7 +52777,7 @@ svg text{font:11px system-ui,sans-serif;fill:var(--text)}svg .nb rect{fill:#1826
 ]
 ],
 [
-533,
+532,
 12,
 "self._event('diverged', day=self.day, step=self.step, error=str(exc))",
 [
@@ -52800,7 +52800,7 @@ svg text{font:11px system-ui,sans-serif;fill:var(--text)}svg .nb rect{fill:#1826
 ]
 ],
 [
-538,
+537,
 12,
 "self._event('aborted', day=self.day, step=self.step, error=repr(exc))",
 [
@@ -52823,7 +52823,7 @@ svg text{font:11px system-ui,sans-serif;fill:var(--text)}svg .nb rect{fill:#1826
 ]
 ],
 [
-544,
+543,
 12,
 "self._event('completed', day=self.day, step=self.step)",
 [
@@ -52844,7 +52844,7 @@ svg text{font:11px system-ui,sans-serif;fill:var(--text)}svg .nb rect{fill:#1826
 ],
 [
 [
-510,
+509,
 20,
 "self._sample(day)",
 [
@@ -52857,13 +52857,13 @@ svg text{font:11px system-ui,sans-serif;fill:var(--text)}svg .nb rect{fill:#1826
 ],
 [
 [
-520,
+519,
 24,
 "self._write_checkpoint()",
 []
 ],
 [
-541,
+540,
 12,
 "self._write_checkpoint()",
 []
@@ -52871,7 +52871,7 @@ svg text{font:11px system-ui,sans-serif;fill:var(--text)}svg .nb rect{fill:#1826
 ],
 [
 [
-496,
+495,
 20,
 "self._write_states(f's{self.step:07d}')",
 [
@@ -52882,7 +52882,7 @@ svg text{font:11px system-ui,sans-serif;fill:var(--text)}svg .nb rect{fill:#1826
 ]
 ],
 [
-513,
+512,
 24,
 "self._write_states(f'd{day:05d}')",
 [
@@ -52895,7 +52895,7 @@ svg text{font:11px system-ui,sans-serif;fill:var(--text)}svg .nb rect{fill:#1826
 ],
 [
 [
-508,
+507,
 46,
 "PrimitiveEquationsState(self.stepper.state)",
 []
@@ -52903,13 +52903,13 @@ svg text{font:11px system-ui,sans-serif;fill:var(--text)}svg .nb rect{fill:#1826
 ],
 [
 [
-539,
+538,
 18,
 "PrimitiveEquationsStateError(f'aborted: {exc!r}')",
 []
 ],
 [
-507,
+506,
 30,
 "PrimitiveEquationsStateError(f'non-finite state at day {day}')",
 []
@@ -98929,7 +98929,7 @@ null,
 "from tropoi.spatial.states.primitive_equations import PrimitiveEquationsState"
 ],
 [
-478,
+477,
 "function",
 [
 "PrimitiveEquationsState",
@@ -121351,152 +121351,152 @@ null,
 "281":"            budget = self.coupling.budget_means(reset=True)",
 "288":"                e_sub = self.coupling.substrate_energy()",
 "290":"                row.update({f\"substrate_{k}\": v for k, v in",
-"310":"                row[\"substrate_energy_rate\"] = sub_rate",
-"311":"                (row[\"substrate_energy_residual\"],",
-"312":"                 row[\"system_energy_residual\"]) = ground_energy_residuals(rate, sub_rate, budget)",
-"313":"        self._energy_prev = energy",
-"314":"        if \"substrate_energy\" in row:",
-"317":"        for k, v in row.items():",
-"318":"            self.series.setdefault(k, []).append(v)",
-"319":"        if day \u003e self._mean_window_start():",
-"320":"            if self._sums is None:",
-"321":"                self._sums = {k: np.zeros_like(s[k]) for k in _MEAN_FIELDS}",
-"326":"    def _arrays(self, c: Optional[dict]) -\u003e dict[str, np.ndarray]:",
-"327":"        \"\"\"``c``: the coupling's ``state_dict()``, None without a coupling.\"\"\"",
-"329":"        sd = self.stepper.state_dict()",
-"337":"                if c.get(name) is not None:",
-"339":"            for name, v in (c[\"radiation\"][\"fluxes\"] or {}).items():",
-"343":"            for k, v in self._sums.items():",
-"347":"    def _write_checkpoint(self) -\u003e pathlib.Path:",
-"348":"        sd = self.stepper.state_dict()",
-"349":"        sd.pop(\"x_curr\")",
-"350":"        sd.pop(\"x_prev\")",
-"352":"        c = None if self.coupling is None else self.coupling.state_dict()",
-"365":"                \"substrate_prev\": self._substrate_prev,",
-"366":"                \"config_sha256\": self.config_sha256, \"code\": self.code,",
-"367":"                \"environment\": environment_identity(),",
-"368":"                \"transform\": transform_identity(self.model)}",
-"369":"        arrays = self._arrays(c)",
-"370":"        path = write_checkpoint(self.run_dir / \"checkpoints\", self.step, arrays, meta)",
-"371":"        prune_checkpoints(self.run_dir / \"checkpoints\", self.cfg.keep_checkpoints)",
-"372":"        series = json.dumps(self.series, sort_keys=True).encode()",
-"373":"        atomic_write_bytes(self.run_dir / \"series.json\", series)",
-"374":"        means = self._write_means()",
-"375":"        self._event(\"checkpoint\", day=self.day, step=self.step, file=path.name)",
-"376":"        if self.reference is not None:",
-"377":"            self.reference.checkpoint(self.step, arrays, meta)",
-"383":"    def _write_means(self) -\u003e bytes:",
-"384":"        grid, sigma = self.model.grid, self.model.sigma",
-"386":"               \"sigma\": sigma.full_levels_array(), \"sigma_interfaces\": sigma.interfaces_array(),",
-"390":"            doc.update({k: v / self._count for k, v in self._sums.items()})",
-"391":"        buf = io.BytesIO()",
-"392":"        np.savez(buf, **doc)",
-"393":"        atomic_write_bytes(self.run_dir / \"means.npz\", buf.getvalue())",
-"394":"        return buf.getvalue()",
-"395":"",
-"396":"    def _resume(self, path: pathlib.Path, *, parent: Optional[ParentCheckpoint] = None) -\u003e None:",
-"397":"        \"\"\"Load a checkpoint: this run's own, or with ``parent`` the verified",
-"402":"            arrays, meta = parent.arrays, parent.meta",
-"403":"        else:",
-"404":"            arrays, meta = read_checkpoint(path)",
-"405":"            if meta.get(\"config_sha256\") != self.config_sha256:",
-"406":"                raise RunError(f\"{path}: checkpoint belongs to another configuration\")",
-"407":"            if meta[\"code\"].get(\"git_commit\") != self.code.get(\"git_commit\"):",
-"408":"                raise RunError(f\"{path}: written by commit {meta['code'].get('git_commit')}, \"",
-"409":"                               f\"this code is {self.code.get('git_commit')}; start a new \"",
-"410":"                               \"experiment\")",
-"411":"        transform = transform_identity(self.model)",
-"412":"        stored_transform = stored_transform_identity(meta, transform)",
-"413":"        if stored_transform is not None and stored_transform != transform:",
-"414":"            raise RunError(",
-"415":"                f\"{path}: written with transform {stored_transform}, this run resolves \"",
-"416":"                f\"{transform}. The two evaluators of the basis agree only to round-off, so \"",
-"417":"                \"resuming across them would mix numerics mid-experiment. Start a new \"",
-"418":"                \"experiment, or set TROPOI_SH_BACKEND back to \"",
-"419":"                f\"{stored_transform.get('transform_backend')!r}.\")",
-"420":"        sd = dict(meta[\"stepper\"])",
-"421":"        sd[\"x_curr\"] = cp.asarray(arrays[\"x_curr\"])",
-"424":"            self.stepper.load_state_dict(sd)",
-"425":"        except ValueError as exc:",
-"426":"            raise RunError(f\"{path}: incompatible stepper state: {exc}\") from exc",
-"427":"        if self.coupling is not None:",
-"428":"            self.coupling.load_state_dict(coupling_state(meta, arrays))",
-"429":"        if self.boundary_layer is not None:",
-"430":"            self.boundary_layer.load_state_dict(meta.get(\"boundary_layer\") or {})",
-"442":"        self._sums = sums or None",
-"443":"        if parent is not None:",
-"444":"            self._event(\"continued\", day=meta[\"day\"], step=sd[\"step\"], checkpoint=str(path),",
-"445":"                        basis=parent.basis, environment=environment_identity())",
-"446":"            self.log(f\"continued {self.cfg.experiment_id} at day {meta['day']} from {path} \"",
-"447":"                     f\"({parent.basis})\")",
-"448":"        else:",
-"449":"            self._event(\"resumed\", day=meta[\"day\"], step=sd[\"step\"], checkpoint=path.name)",
-"450":"            self.log(f\"resumed {self.cfg.experiment_id} at day {meta['day']} from {path.name}\")",
-"451":"",
-"452":"    def _write_states(self, tag: str) -\u003e None:",
-"453":"        \"\"\"The full state, the skin and the substrate as",
-"457":"        sdir.mkdir(exist_ok=True)",
-"460":"            substrate = self.coupling.physics.surface.substrate.temperature(",
-"468":"                b = io.BytesIO()",
-"469":"                np.save(b, host)",
-"470":"                atomic_write_bytes(sdir / f\"{name}-{tag}.npy\", b.getvalue())",
-"471":"                if self.reference is not None:",
-"472":"                    self.reference.file(f\"states/{name}-{tag}.npy\", host)",
-"475":"    def run(self, until_day: Optional[int] = None, *,",
-"476":"            max_wall_seconds: Optional[float] = None) -\u003e dict[str, Any]:",
-"477":"        import cupy as cp",
-"478":"        from tropoi.spatial.states.primitive_equations import (PrimitiveEquationsState,",
-"479":"                                                               PrimitiveEquationsStateError)",
-"482":"        end_step = cfg.step_at(target * DAY_SECONDS)",
-"485":"                self.reference.check_end(end_step)",
-"486":"            except ContinuationError as exc:",
-"487":"                raise RunError(str(exc)) from None",
-"488":"        t_start = time.perf_counter()",
-"489":"        first = last_ckpt = self.step",
-"490":"        reached = self._days_reached(self.step)",
-"491":"        status = \"reached\"",
-"492":"        try:",
-"494":"                self.stepper.step()",
-"495":"                if cfg.state_every_steps and self.step % cfg.state_every_steps == 0:",
-"496":"                    self._write_states(f\"s{self.step:07d}\")",
-"497":"                day = self._days_reached(self.step, reached)",
-"498":"                if day \u003e reached:",
-"499":"                    # A step longer than a day can complete several days.",
-"505":"                    reached = day",
-"506":"                    if not bool(cp.isfinite(self.stepper.state).all()):",
-"507":"                        raise PrimitiveEquationsStateError(f\"non-finite state at day {day}\")",
-"508":"                    self.model.validate_state(PrimitiveEquationsState(self.stepper.state),",
-"509":"                                              context=f\"(day {day})\")",
-"510":"                    self._sample(day)",
-"511":"                    if any(d % cfg.state_every_days == 0 for d in passed) \\",
-"512":"                            or self.step == cfg.total_steps:",
-"513":"                        self._write_states(f\"d{day:05d}\")",
-"514":"                    # a verified replay also writes each checkpoint its",
-"515":"                    # parent wrote, to compare it (tropoi.run.continuation)",
-"518":"                            or (self.reference is not None",
-"519":"                                and self.reference.requires_checkpoint(self.step)):",
-"520":"                        self._write_checkpoint()",
-"521":"                        last_ckpt = self.step",
-"522":"                        rate = (time.perf_counter() - t_start) / max(self.step - first, 1)",
-"528":"                        break",
-"529":"        except PrimitiveEquationsStateError as exc:",
-"530":"            self._event(\"aborted\", day=self.day, step=self.step, error=repr(exc))",
-"531":"            raise",
-"532":"        except ContinuationError as exc:",
-"533":"            self._event(\"diverged\", day=self.day, step=self.step, error=str(exc))",
-"534":"            raise",
-"535":"        except ArithmeticError as exc:",
-"536":"            # the substrate's Newton solve did not converge",
-"537":"            # (SubstrateSolveError): recorded, then raised like a state error",
-"538":"            self._event(\"aborted\", day=self.day, step=self.step, error=repr(exc))",
-"539":"            raise PrimitiveEquationsStateError(f\"aborted: {exc!r}\") from exc",
-"540":"        if self.step != last_ckpt:",
-"541":"            self._write_checkpoint()",
-"542":"        wall = time.perf_counter() - t_start",
-"543":"        if self.step \u003e= cfg.total_steps:",
-"544":"            self._event(\"completed\", day=self.day, step=self.step)",
-"545":"            status = \"completed\"",
-"546":"        return {\"status\": status, \"day\": self.day, \"step\": self.step, \"wall_seconds\": wall,",
+"309":"                row[\"substrate_energy_rate\"] = sub_rate",
+"310":"                (row[\"substrate_energy_residual\"],",
+"311":"                 row[\"system_energy_residual\"]) = ground_energy_residuals(rate, sub_rate, budget)",
+"312":"        self._energy_prev = energy",
+"313":"        if \"substrate_energy\" in row:",
+"316":"        for k, v in row.items():",
+"317":"            self.series.setdefault(k, []).append(v)",
+"318":"        if day \u003e self._mean_window_start():",
+"319":"            if self._sums is None:",
+"320":"                self._sums = {k: np.zeros_like(s[k]) for k in _MEAN_FIELDS}",
+"325":"    def _arrays(self, c: Optional[dict]) -\u003e dict[str, np.ndarray]:",
+"326":"        \"\"\"``c``: the coupling's ``state_dict()``, None without a coupling.\"\"\"",
+"328":"        sd = self.stepper.state_dict()",
+"336":"                if c.get(name) is not None:",
+"338":"            for name, v in (c[\"radiation\"][\"fluxes\"] or {}).items():",
+"342":"            for k, v in self._sums.items():",
+"346":"    def _write_checkpoint(self) -\u003e pathlib.Path:",
+"347":"        sd = self.stepper.state_dict()",
+"348":"        sd.pop(\"x_curr\")",
+"349":"        sd.pop(\"x_prev\")",
+"351":"        c = None if self.coupling is None else self.coupling.state_dict()",
+"364":"                \"substrate_prev\": self._substrate_prev,",
+"365":"                \"config_sha256\": self.config_sha256, \"code\": self.code,",
+"366":"                \"environment\": environment_identity(),",
+"367":"                \"transform\": transform_identity(self.model)}",
+"368":"        arrays = self._arrays(c)",
+"369":"        path = write_checkpoint(self.run_dir / \"checkpoints\", self.step, arrays, meta)",
+"370":"        prune_checkpoints(self.run_dir / \"checkpoints\", self.cfg.keep_checkpoints)",
+"371":"        series = json.dumps(self.series, sort_keys=True).encode()",
+"372":"        atomic_write_bytes(self.run_dir / \"series.json\", series)",
+"373":"        means = self._write_means()",
+"374":"        self._event(\"checkpoint\", day=self.day, step=self.step, file=path.name)",
+"375":"        if self.reference is not None:",
+"376":"            self.reference.checkpoint(self.step, arrays, meta)",
+"382":"    def _write_means(self) -\u003e bytes:",
+"383":"        grid, sigma = self.model.grid, self.model.sigma",
+"385":"               \"sigma\": sigma.full_levels_array(), \"sigma_interfaces\": sigma.interfaces_array(),",
+"389":"            doc.update({k: v / self._count for k, v in self._sums.items()})",
+"390":"        buf = io.BytesIO()",
+"391":"        np.savez(buf, **doc)",
+"392":"        atomic_write_bytes(self.run_dir / \"means.npz\", buf.getvalue())",
+"393":"        return buf.getvalue()",
+"394":"",
+"395":"    def _resume(self, path: pathlib.Path, *, parent: Optional[ParentCheckpoint] = None) -\u003e None:",
+"396":"        \"\"\"Load a checkpoint: this run's own, or with ``parent`` the verified",
+"401":"            arrays, meta = parent.arrays, parent.meta",
+"402":"        else:",
+"403":"            arrays, meta = read_checkpoint(path)",
+"404":"            if meta.get(\"config_sha256\") != self.config_sha256:",
+"405":"                raise RunError(f\"{path}: checkpoint belongs to another configuration\")",
+"406":"            if meta[\"code\"].get(\"git_commit\") != self.code.get(\"git_commit\"):",
+"407":"                raise RunError(f\"{path}: written by commit {meta['code'].get('git_commit')}, \"",
+"408":"                               f\"this code is {self.code.get('git_commit')}; start a new \"",
+"409":"                               \"experiment\")",
+"410":"        transform = transform_identity(self.model)",
+"411":"        stored_transform = stored_transform_identity(meta, transform)",
+"412":"        if stored_transform is not None and stored_transform != transform:",
+"413":"            raise RunError(",
+"414":"                f\"{path}: written with transform {stored_transform}, this run resolves \"",
+"415":"                f\"{transform}. The two evaluators of the basis agree only to round-off, so \"",
+"416":"                \"resuming across them would mix numerics mid-experiment. Start a new \"",
+"417":"                \"experiment, or set TROPOI_SH_BACKEND back to \"",
+"418":"                f\"{stored_transform.get('transform_backend')!r}.\")",
+"419":"        sd = dict(meta[\"stepper\"])",
+"420":"        sd[\"x_curr\"] = cp.asarray(arrays[\"x_curr\"])",
+"423":"            self.stepper.load_state_dict(sd)",
+"424":"        except ValueError as exc:",
+"425":"            raise RunError(f\"{path}: incompatible stepper state: {exc}\") from exc",
+"426":"        if self.coupling is not None:",
+"427":"            self.coupling.load_state_dict(coupling_state(meta, arrays))",
+"428":"        if self.boundary_layer is not None:",
+"429":"            self.boundary_layer.load_state_dict(meta.get(\"boundary_layer\") or {})",
+"441":"        self._sums = sums or None",
+"442":"        if parent is not None:",
+"443":"            self._event(\"continued\", day=meta[\"day\"], step=sd[\"step\"], checkpoint=str(path),",
+"444":"                        basis=parent.basis, environment=environment_identity())",
+"445":"            self.log(f\"continued {self.cfg.experiment_id} at day {meta['day']} from {path} \"",
+"446":"                     f\"({parent.basis})\")",
+"447":"        else:",
+"448":"            self._event(\"resumed\", day=meta[\"day\"], step=sd[\"step\"], checkpoint=path.name)",
+"449":"            self.log(f\"resumed {self.cfg.experiment_id} at day {meta['day']} from {path.name}\")",
+"450":"",
+"451":"    def _write_states(self, tag: str) -\u003e None:",
+"452":"        \"\"\"The full state, the skin and the substrate as",
+"456":"        sdir.mkdir(exist_ok=True)",
+"459":"            substrate = self.coupling.physics.surface.substrate.temperature(",
+"467":"                b = io.BytesIO()",
+"468":"                np.save(b, host)",
+"469":"                atomic_write_bytes(sdir / f\"{name}-{tag}.npy\", b.getvalue())",
+"470":"                if self.reference is not None:",
+"471":"                    self.reference.file(f\"states/{name}-{tag}.npy\", host)",
+"474":"    def run(self, until_day: Optional[int] = None, *,",
+"475":"            max_wall_seconds: Optional[float] = None) -\u003e dict[str, Any]:",
+"476":"        import cupy as cp",
+"477":"        from tropoi.spatial.states.primitive_equations import (PrimitiveEquationsState,",
+"478":"                                                               PrimitiveEquationsStateError)",
+"481":"        end_step = cfg.step_at(target * DAY_SECONDS)",
+"484":"                self.reference.check_end(end_step)",
+"485":"            except ContinuationError as exc:",
+"486":"                raise RunError(str(exc)) from None",
+"487":"        t_start = time.perf_counter()",
+"488":"        first = last_ckpt = self.step",
+"489":"        reached = self._days_reached(self.step)",
+"490":"        status = \"reached\"",
+"491":"        try:",
+"493":"                self.stepper.step()",
+"494":"                if cfg.state_every_steps and self.step % cfg.state_every_steps == 0:",
+"495":"                    self._write_states(f\"s{self.step:07d}\")",
+"496":"                day = self._days_reached(self.step, reached)",
+"497":"                if day \u003e reached:",
+"498":"                    # A step longer than a day can complete several days.",
+"504":"                    reached = day",
+"505":"                    if not bool(cp.isfinite(self.stepper.state).all()):",
+"506":"                        raise PrimitiveEquationsStateError(f\"non-finite state at day {day}\")",
+"507":"                    self.model.validate_state(PrimitiveEquationsState(self.stepper.state),",
+"508":"                                              context=f\"(day {day})\")",
+"509":"                    self._sample(day)",
+"510":"                    if any(d % cfg.state_every_days == 0 for d in passed) \\",
+"511":"                            or self.step == cfg.total_steps:",
+"512":"                        self._write_states(f\"d{day:05d}\")",
+"513":"                    # a verified replay also writes each checkpoint its",
+"514":"                    # parent wrote, to compare it (tropoi.run.continuation)",
+"517":"                            or (self.reference is not None",
+"518":"                                and self.reference.requires_checkpoint(self.step)):",
+"519":"                        self._write_checkpoint()",
+"520":"                        last_ckpt = self.step",
+"521":"                        rate = (time.perf_counter() - t_start) / max(self.step - first, 1)",
+"527":"                        break",
+"528":"        except PrimitiveEquationsStateError as exc:",
+"529":"            self._event(\"aborted\", day=self.day, step=self.step, error=repr(exc))",
+"530":"            raise",
+"531":"        except ContinuationError as exc:",
+"532":"            self._event(\"diverged\", day=self.day, step=self.step, error=str(exc))",
+"533":"            raise",
+"534":"        except ArithmeticError as exc:",
+"535":"            # the substrate's Newton solve did not converge",
+"536":"            # (SubstrateSolveError): recorded, then raised like a state error",
+"537":"            self._event(\"aborted\", day=self.day, step=self.step, error=repr(exc))",
+"538":"            raise PrimitiveEquationsStateError(f\"aborted: {exc!r}\") from exc",
+"539":"        if self.step != last_ckpt:",
+"540":"            self._write_checkpoint()",
+"541":"        wall = time.perf_counter() - t_start",
+"542":"        if self.step \u003e= cfg.total_steps:",
+"543":"            self._event(\"completed\", day=self.day, step=self.step)",
+"544":"            status = \"completed\"",
+"545":"        return {\"status\": status, \"day\": self.day, \"step\": self.step, \"wall_seconds\": wall,",
 "60":"",
 "61":"from tropoi.run.held_suarez.checkpoint import (CheckpointError, atomic_write_bytes,",
 "62":"                                               list_checkpoints, prune_checkpoints,",
@@ -121701,7 +121701,7 @@ null,
 "319":"",
 "32":"def _options(spec: dict, *required, **defaults) -\u003e dict:",
 "320":"def build_boundary_layer(cfg: RadiativeConfig, model, coupling):",
-"321":"    \"\"\"The configured §2e boundary layer as a lagged term, or None.",
+"321":"    \"\"\"The configured boundary layer as a lagged term, or None.",
 "327":"        return None",
 "328":"    from tropoi.temporal.tendencies.boundary_layer import BoundaryLayerDiffusion",
 "329":"    o = _options({\"kind\": \"boundary_layer\", **cfg.boundary_layer}, \"roughness_length\",",
@@ -127457,7 +127457,7 @@ null,
 }
 },
 "meta":{
-"base_commit":"8cbc76a928f209a29d9d4ac2b6eadfb6a543fea2",
+"base_commit":"d911bc82161bb021987d55c4dcca9aa97d5ad10c",
 "call_depth":4,
 "command":"python -m tools.architecture.generate",
 "dynamic_import_sites":{
@@ -127501,7 +127501,7 @@ null,
 "max_sites":8,
 "package":"tropoi",
 "source_commit":null,
-"source_sha256":"940737800d0ff58cf0ce92a01c9d9f351de76ba0be78f462c8b2bd91fc272425",
+"source_sha256":"264f72a95a01e4dff6c993a13a6d30d0da0749f0e01c0432c550476989825a67",
 "source_status":"clean",
 "title":"current",
 "tool_version":"2.3.0",
@@ -139686,7 +139686,7 @@ null,
 [
 "method",
 1954,
-326,
+325,
 1930
 ],
 [
@@ -139710,7 +139710,7 @@ null,
 [
 "method",
 1954,
-396,
+395,
 1930
 ],
 [
@@ -139722,7 +139722,7 @@ null,
 [
 "method",
 1954,
-347,
+346,
 1930
 ],
 [
@@ -139734,13 +139734,13 @@ null,
 [
 "method",
 1954,
-383,
+382,
 1930
 ],
 [
 "method",
 1954,
-452,
+451,
 1930
 ],
 [
@@ -139752,7 +139752,7 @@ null,
 [
 "method",
 1954,
-475,
+474,
 1930
 ],
 [
@@ -173471,7 +173471,7 @@ null
 null,
 "One experiment directory. Construction creates or resumes; ``run`` advances. ``physics=False`` runs the same numerics adiabatically (the control that measures the dynamical core's own energy error).",
 [],
-547,
+546,
 []
 ],
 "1956":[
@@ -173544,7 +173544,7 @@ null
 "dict[str, np.ndarray]",
 "``c``: the coupling's ``state_dict()``, None without a coupling.",
 [],
-345
+344
 ],
 "1958":[
 "_days_reached",
@@ -173679,7 +173679,7 @@ null
 "None",
 "Load a checkpoint: this run's own, or with ``parent`` the verified checkpoint of the run being continued (its configuration and code were checked by :class:`ParentCheckpoint`).",
 [],
-450
+449
 ],
 "1962":[
 "_sample",
@@ -173700,7 +173700,7 @@ null
 "None",
 "",
 [],
-324
+323
 ],
 "1963":[
 "_write_checkpoint",
@@ -173715,7 +173715,7 @@ null
 "pathlib.Path",
 "",
 [],
-381
+380
 ],
 "1964":[
 "_write_config",
@@ -173757,7 +173757,7 @@ null
 "bytes",
 "",
 [],
-394
+393
 ],
 "1966":[
 "_write_states",
@@ -173778,7 +173778,7 @@ null
 "None",
 "The full state, the skin and the substrate as states/\u003cname\u003e-\u003ctag\u003e.npy (tag d\u003cday\u003e or s\u003cstep\u003e).",
 [],
-472
+471
 ],
 "1967":[
 "day",
@@ -173822,7 +173822,7 @@ null
 "dict[str, Any]",
 "",
 [],
-547
+546
 ],
 "1969":[
 "step",
@@ -174101,7 +174101,7 @@ null
 ]
 ],
 null,
-"The configured §2e boundary layer as a lagged term, or None.",
+"The configured boundary layer as a lagged term, or None.",
 [],
 335
 ],
@@ -340935,22 +340935,22 @@ null
 },
 [
 [
-329,
+328,
 "unresolved",
 "self.stepper.state_dict"
 ],
 [
-339,
+338,
 "unresolved",
 "(c['radiation']['fluxes'] or {}).items"
 ],
 [
-337,
+336,
 "unresolved",
 "c.get"
 ],
 [
-343,
+342,
 "unresolved",
 "self._sums.items"
 ]
@@ -340978,22 +340978,22 @@ null
 },
 [
 [
-405,
+404,
 "unresolved",
 "meta.get"
 ],
 [
-407,
+406,
 "unresolved",
 "meta['code'].get"
 ],
 [
-407,
+406,
 "unresolved",
 "self.code.get"
 ],
 [
-408,
+407,
 "unresolved",
 "meta['code'].get"
 ]
@@ -341036,9 +341036,14 @@ null
 },
 [
 [
-348,
+347,
 "unresolved",
 "self.stepper.state_dict"
+],
+[
+348,
+"unresolved",
+"sd.pop"
 ],
 [
 349,
@@ -341046,12 +341051,7 @@ null
 "sd.pop"
 ],
 [
-350,
-"unresolved",
-"sd.pop"
-],
-[
-352,
+351,
 "unresolved",
 "self.coupling.state_dict"
 ]
@@ -341088,22 +341088,22 @@ null
 },
 [
 [
-386,
+385,
 "unresolved",
 "sigma.full_levels_array"
 ],
 [
-386,
+385,
 "unresolved",
 "sigma.interfaces_array"
 ],
 [
-390,
+389,
 "unresolved",
 "doc.update"
 ],
 [
-390,
+389,
 "unresolved",
 "self._sums.items"
 ]
@@ -341116,22 +341116,22 @@ null
 },
 [
 [
-457,
+456,
 "unresolved",
 "sdir.mkdir"
 ],
 [
-460,
+459,
 "unresolved",
 "self.coupling.physics.surface.substrate.temperature"
 ],
 [
-470,
+469,
 "unresolved",
 "b.getvalue"
 ],
 [
-472,
+471,
 "unresolved",
 "self.reference.file"
 ]
@@ -341145,22 +341145,22 @@ null
 },
 [
 [
-482,
+481,
 "unresolved",
 "cfg.step_at"
 ],
 [
-485,
+484,
 "unresolved",
 "self.reference.check_end"
 ],
 [
-494,
+493,
 "unresolved",
 "self.stepper.step"
 ],
 [
-508,
+507,
 "unresolved",
 "self.model.validate_state"
 ]
