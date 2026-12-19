@@ -18,7 +18,7 @@ their association with the evidence below, including config line-ending differen
 | Planet presets with per-planet stretched sigma grids | `physics/planets.py`, `SigmaGrid.stretched` | implemented, grids measured (§5); presets are bulk parameters only |
 | Two-stream solver, absorbing + scattering, thermal + stellar, adding method | `physics/radiation/twostream.py` | implemented, tested against independent ODE solutions |
 | Column contract and spectral loop | `physics/radiation/scheme.py` | implemented, tested |
-| **Gray** optics (FHZ06, SL09, Isca Mars formulas) | `physics/radiation/gray.py` | implemented, tested against analytic solutions |
+| **Gray** optics (FHZ06, SL09, vertical-path Beer–Lambert) | `physics/radiation/gray.py` | implemented, tested against analytic solutions |
 | **Correlated-k** optics machinery (tables, builder, Planck band weights) | `physics/radiation/kdist.py` | implemented, tested against line-by-line on a **synthetic** spectrum only. **No real-gas opacity data exist in the repository.** |
 | Insolation (diurnal mean, diurnal cycle, tidally locked, prescribed) | `physics/insolation.py` | implemented, tested |
 | Dry convective adjustment (closed form, enthalpy conserving) | `physics/convection.py` | implemented, tested |
@@ -635,13 +635,12 @@ repetitions.
 
 ## 7. Published comparisons: verified, and where each stands
 
-All five references were read (protocol numbers in the docstrings cite them).
+All four references were read (protocol numbers in the docstrings cite them).
 
 | Reference | Establishes | Needs beyond what exists | Status |
 | --- | --- | --- | --- |
 | Schneider & Liu 2009 (Jupiter, gray, interior heat, T213) | coupled gray radiation + convection + drag without a surface | T213 and > 28,000 days; drag shoulder shape unspecified in the paper | column structure and energy balance reproduced (§4). A 200-day T21 run completed (§6) with a closed budget but winds below 1 m s^-1: **no jets, not a reproduction**. Their runs are T213 and tens of thousands of days; T21 cannot resolve their jets in any case. |
 | Frierson, Held & Zurita-Gotor 2006 (dry limit) | gray radiation + slab + boundary layer with eddies | their K-profile boundary layer, surface stress, T85+ | radiation, slab and bulk flux implemented; **boundary-layer diffusion and surface stress are not**, so no dry-limit comparison is claimed. A 300-day T21 run completed (§6; `evidence/earth-gray-dry-T21L25-300d/`) and shows a steady eddying circulation, but it is a different model from theirs and is not a comparison. The earlier record `evidence/earth-gray-dry-T21L25-partial/` is the first 30 days of an earlier development run made before the first commit of this branch. |
-| Isca Mars M-I (gray), M-C (SOCRATES) | seasonal/diurnal Mars circulation, figures only | seasons + diurnal cycle are implemented in `insolation.py` but not run; M-C needs real-gas CO2 with CIA and topography | proposed |
 | THAI Ben 1 / Ben 2 | N2 vs CO2 real-gas, tidally locked; inter-model spread 7 K / 6 K in surface temperature, fluxes within 5 % | real-gas RT with CO2 CIA and far wings, boundary layer, soil | proposed; blocked on opacity data |
 | HARP Jupiter | real-gas column heating/cooling; their correlated-k vs line-by-line agree within 10 % | HITRAN lines, H2–H2/H2–He CIA, Moses profiles | proposed; blocked on opacity data |
 

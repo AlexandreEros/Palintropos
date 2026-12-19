@@ -32,7 +32,8 @@ once per revision. The THAI k-tables were fetched and imported with
 `tools/radiation/opacity` (`--set core`, `--set shortwave`) and loaded
 against the preset's pinned content hashes. The tool has no Mars case; a
 scratch wrapper outside the checkout loaded `pe_profile.py` and added one,
-in the way `atmosphere_baseline.py` adds THAI to `radiative_pilot.py`:
+in the way `atmosphere_baseline.py` adds THAI to `radiative_pilot.py` (the
+preset exists up to `36f922a`):
 
 ```python
 cfg = PRESETS["dev-mars-gray-flat-bl"]()            # mars-bl-t21

@@ -127,15 +127,16 @@ backward compatibility is not a project objective (owner decision,
   - `dev-thai-*` state the THAI fixed substellar point as a circular,
     synchronous 6.1-day orbit. The forcing equals the archived formula to
     ≤ 1e-12 S.
-  - `dev-mars-gray-flat*` state their 88 440 s sol as the mean solar day of
-    the orbital geometry. Declination and distance equal the archived
-    formulas to ≤ 1e-12. The hour angle now includes the equation of time,
+  - The former `dev-mars-gray-flat*` presets stated their 88 440 s sol as the
+    mean solar day of the orbital geometry. Declination and distance equal the
+    archived formulas to ≤ 1e-12. The hour angle includes the equation of time,
     and the difference from the archived uniform hour angle is checked
     against its analytic form to ≤ 1e-9 rad.
   - `jupiter-schneider-liu` states its orbital period. That has no effect
     at zero eccentricity and obliquity.
-  - `tests/insolation_migration.py` performs these checks against the
-    archived configurations.
+  - `tests/insolation_migration.py` performs the THAI and Jupiter checks against the
+    archived configurations. The flat-Mars check is in its version at `36f922a`; those
+    configurations are no longer in the repository.
 - **Hashes, signatures and resume.** The changed presets have new
   `config_sha256` values. Archived runs keep theirs, and their evidence is
   untouched. Checkpoints already refuse to resume across commits.
@@ -161,7 +162,7 @@ palintropos 0.3.0) contains:
 tropoi/physics/data/{species,thermodynamics,rayleigh,mixtures,stars}.toml
 tropoi/representation/visual/data/CIE_xyz_1931_2deg.csv
 tropoi/representation/visual/{sky_view,terrain_globe}.html
-tropoi/spatial/transforms/cuda/{legendre,sh_matrix}.cu
+tropoi/spatial/transforms/cuda/{legendre_stages,sh_matrix}.cu
 ```
 
 All loading goes through `importlib.resources`;

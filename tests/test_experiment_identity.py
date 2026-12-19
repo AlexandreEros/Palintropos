@@ -172,7 +172,7 @@ def test_the_record_is_never_written_over_another_experiment(tmp_path):
 # -- the saved document stands alone ---------------------------------------------------------
 
 @pytest.mark.parametrize("name,overrides", [
-    ("dev-mars-gray-flat-bl", ['physics.frictional_heating=true']),     # an extends chain
+    ("dev-thai-ben2-ck-layer-linear-sand", ['physics.frictional_heating=true']),  # an extends chain
     ("mercury-vpw99", ['time.duration="1 d"']),
     ("held-suarez-smoke", ['id="renamed"', 'integration.step="20 min"']),
     ("rh4", [])])

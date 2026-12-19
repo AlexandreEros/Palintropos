@@ -8,7 +8,7 @@ same resolver can find.
 
 ```bash
 tropoi list experiments --model radiative
-tropoi inspect dev-mars-gray-flat --set planet.rotation_period="24 h"
+tropoi inspect earth-gray-dry --set planet.rotation_period="24 h"
 tropoi run earth-gray-dry --duration "10 d" --out runs
 tropoi run my_planet.toml
 ```
@@ -79,12 +79,10 @@ are free to change. Historical configuration hashes are not a constraint.
 **Migrated definitions state the same science.** `tests/test_experiments.py`
 compares definitions with the recorded runs, quantity by quantity and
 exactly, applying each run's recorded duration, heating, step and damping
-as overrides. It covers the 40 recorded radiative runs
-(`docs/radiation/evidence`, `docs/runs`) and the two Held–Suarez
+as overrides. It covers the recorded radiative runs
+(`docs/radiation/evidence`, `docs/runs`) whose definitions still exist and the two Held–Suarez
 production runs. Recorded insolation kinds that #66 replaced are read
-through the correspondence `docs/radiation/SHARED_PHYSICS.md` records. The
-model changes recorded there, such as the equation of time in the Mars
-hour angle, are not claimed equivalent.
+through the correspondence `docs/radiation/SHARED_PHYSICS.md` records.
 
 The airless definitions have no recorded run configuration in the
 repository. The BVE, SWE and PE records in `docs/runs` predate today's
@@ -133,7 +131,7 @@ periodic, or for `time.duration`.
 ## Not yet in documents
 
 - Planets, stars, materials and opacity tables are stated inside each
-  definition, not yet named from shared data. The Mercury, Mars and THAI
+  definition, not yet named from shared data. The Mercury and THAI
   definitions repeat their numbers. The k-table files are external assets
   identified by SHA-256 (`docs/radiation/OPACITY.md`).
 - Saved initial states (`tropoi run bve|swe --initial-state`) and Held–Suarez

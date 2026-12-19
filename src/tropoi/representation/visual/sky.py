@@ -79,6 +79,7 @@ from tropoi.physics.star import (AU_KM, L_SUN_W, R_SUN_KM, SIGMA_SB,
 from tropoi.representation.visual.colour import (CIE_SOURCE,
                                                  XYZ_TO_LINEAR_SRGB,
                                                  bin_weights,
+                                                 cie_notice,
                                                  omitted_fraction)
 
 __all__ = ["BIN_EDGES_NM", "EXPOSURE_MODES", "HypotheticalColumn",
@@ -512,6 +513,10 @@ def _optics_block() -> dict:
         "bin_edges_nm": BIN_EDGES_NM.tolist(),
         "cmf_weights": bin_weights(lo, hi).tolist(),
         "cmf_omitted_fraction": omitted_fraction(400.0, 760.0).tolist(),
+        "cmf_license": cie_notice(
+            ["cmf_weights", "cmf_omitted_fraction"],
+            "summed over 18 bins of 20 nm from 400 to 760 nm; fraction of "
+            "each function's integral outside that range"),
         "luminous_efficacy": LUMINOUS_EFFICACY,
         "xyz_to_linear_srgb": XYZ_TO_LINEAR_SRGB.tolist(),
         "planck": {"h": H, "c": C, "k_b": K_B},
@@ -594,7 +599,8 @@ def sky_block(spec: SkySpec, *, column: AtmosphericColumn,
     ]
     sources = ([sp["source"] for sp in _species_block().values()]
                + [KING_CHECK, f"Molar masses: {ATOMIC_WEIGHT_SOURCE}",
-                  CIE_SOURCE, "XYZ → sRGB: IEC 61966-2-1", spec.star.source]
+                  CIE_SOURCE + " (summed into this page's 20 nm bins; those "
+                  "weights are under the same license)", "XYZ → sRGB: IEC 61966-2-1", spec.star.source]
                + [f"{b.name}: {b.source}" for b in STARS.values()
                   if b.key != "sun"])
     return {

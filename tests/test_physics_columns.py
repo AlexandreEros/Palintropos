@@ -17,7 +17,6 @@ from tropoi.physics.insolation import (DiurnalMeanInsolation, OrbitalInsolation,
 from tropoi.physics.planets import PLANETS
 from tropoi.physics.radiation.gray import (GrayLongwave, GrayShortwave, OpticalDepthProfile,
                                            SemiInfiniteScatteringShortwave, frierson_longwave,
-                                           isca_mars_longwave, isca_mars_shortwave,
                                            schneider_liu_longwave)
 from tropoi.physics.radiation.scheme import (STEFAN_BOLTZMANN, Column, LowerBoundary,
                                              Radiation)
@@ -170,8 +169,6 @@ def test_published_gray_optical_depths():
     assert mid == pytest.approx(6.0 * (0.1 * 0.5 + 0.9 * 0.5 ** 4))
     jup = _column(10, ps=3.0e5)
     assert schneider_liu_longwave().profile.cumulative(jup)[5, 0] == pytest.approx(80 * 0.25)
-    assert isca_mars_longwave().profile.cumulative(col)[-1, 0] == pytest.approx(0.2)
-    assert isca_mars_shortwave().profile.cumulative(col)[5, 0] == pytest.approx(0.2 / 16)
 
 
 # ---------------------------------------------------------------- insolation
@@ -339,18 +336,18 @@ def test_held_fluxes_heat_the_current_layer_masses():
     assert np.array_equal(every.heating, expected)
 
 
+def _thin_longwave():
+    return GrayLongwave(OpticalDepthProfile([(1.0, 1.0)], equator=0.2), diffusivity=1.0)
 
-def test_vertical_path_shortwave_is_iscas_frierson_scheme():
-    """Isca two_stream_gray_rad (frierson case, commit d1321ac3):
-    ``sw_down(k) = insolation exp(-sw_tau(k))`` with no slant path, and
-    ``sw_up(k) = albedo sw_down(surface)`` at every level, so the reflected
-    beam leaves unabsorbed. With tau = 0.2 (p / 610 Pa)^4 (Thomson & Vallis
-    2019 eq. 15) the atmosphere absorbs 1 - exp(-0.2) of the insolation
-    whatever the zenith angle."""
+
+def test_vertical_path_shortwave_is_beer_lambert_without_a_slant_path():
+    """The direct beam is attenuated along the vertical whatever the zenith
+    angle, and the reflected beam leaves unabsorbed, so the atmosphere absorbs
+    1 - exp(-tau_s) of the insolation; here tau = 0.2 (p / 610 Pa)^4."""
     from tropoi.physics.radiation.gray import VerticalPathShortwave
     sw = VerticalPathShortwave(OpticalDepthProfile([(1.0, 4.0)], equator=0.2, reference=610.0))
     col = _column(25, ps=610.0, gravity=3.71, cp=844.8)
-    rad = Radiation(isca_mars_longwave(), sw)
+    rad = Radiation(_thin_longwave(), sw)
     toa = np.array([300.0, 40.0])
     mu0 = np.array([0.9, 0.05])                   # must not matter
     f = rad.fluxes(col, LowerBoundary("surface", temperature=np.full(2, 220.0), emissivity=1.0,
@@ -364,17 +361,18 @@ def test_vertical_path_shortwave_is_iscas_frierson_scheme():
     assert sw.signature()["kind"] == "vertical_path_shortwave"
 
 
-def _mars_bottom_exchange(implicit: bool):
-    """A column with Isca's 0.73 Pa bottom layer over the M-I slab, a 130 m/s
-    lowest-level wind (k w / Ca ~ 13, the value measured in MARS_MI_PLAN §2c)."""
+def _thin_bottom_exchange(implicit: bool):
+    """A thin-atmosphere column whose bottom layer holds 1 Pa, over a slab: with
+    a 130 m/s lowest-level wind the exchange is stiff over a 1200 s window
+    (k w / Ca ~ 10, where an explicit step needs < 2)."""
     sensible = {"roughness_length": 3.21e-5, "critical_richardson": 1.0, "gustiness": 0.0}
     if implicit:
         sensible["implicit"] = True
-    physics = ColumnPhysics(Radiation(isca_mars_longwave(), None), gravity=3.71, cp=844.8,
-                            gas_constant=192.0, surface=SlabSurface(8.257737e6, albedo=0.3, emissivity=1.0),
+    physics = ColumnPhysics(Radiation(_thin_longwave(), None), gravity=3.71, cp=844.8,
+                            gas_constant=192.0, surface=SlabSurface(8.0e6, albedo=0.3, emissivity=1.0),
                             sensible=sensible)
     sigma = np.array(SigmaGrid.stretched(25, 1e-4, None).interfaces)
-    sigma[-2] = 1.0 - 0.73 / 610.0                     # Isca's bottom layer
+    sigma[-2] = 1.0 - 1.0 / 610.0
     p = (sigma * 610.0)[:, None]
     return physics, p
 
@@ -389,12 +387,12 @@ def _exchange_numbers(physics, p, t_air, t_sfc, wind, window):
 
 
 def test_implicit_surface_exchange_is_stable_where_the_explicit_one_diverges():
-    """MARS_MI_PLAN §2d, I1. A leapfrog-like host: the air gets the flux over
+    """A leapfrog-like host: the air gets the flux over
     w = 2 dt, the slab over dt, from the same state."""
     w = 1200.0
     histories = {}
     for implicit in (False, True):
-        physics, p = _mars_bottom_exchange(implicit)
+        physics, p = _thin_bottom_exchange(implicit)
         ta, ts = 200.0, 230.0
         hist = []
         for _ in range(20):
@@ -413,8 +411,8 @@ def test_implicit_surface_exchange_is_stable_where_the_explicit_one_diverges():
 
 
 def test_implicit_surface_exchange_conserves_energy_on_every_call():
-    """I1: with one step for air and slab, Ca dT_a + Cs dT_s = 0 to round-off."""
-    physics, p = _mars_bottom_exchange(True)
+    """With one step for air and slab, Ca dT_a + Cs dT_s = 0 to round-off."""
+    physics, p = _thin_bottom_exchange(True)
     dt = 600.0
     for t_air, t_sfc, wind in ((200.0, 230.0, 130.0), (250.0, 210.0, 5.0), (215.0, 215.5, 40.0)):
         out = physics.compute(p, np.vstack([np.full((24, 1), 200.0), [[t_air]]]), 0.0,
@@ -431,9 +429,9 @@ def test_implicit_surface_exchange_conserves_energy_on_every_call():
 
 
 def test_the_implicit_flag_is_off_by_default_and_leaves_the_explicit_flux_unchanged():
-    """I2: no flag, no window -> the explicit flux, bit for bit."""
-    a, p = _mars_bottom_exchange(False)
-    b, _ = _mars_bottom_exchange(True)
+    """No flag, no window -> the explicit flux, bit for bit."""
+    a, p = _thin_bottom_exchange(False)
+    b, _ = _thin_bottom_exchange(True)
     fa, _ = _exchange_numbers(a, p, 200.0, 230.0, 30.0, 1200.0)
     out = b.compute(p, np.vstack([np.full((24, 1), 200.0), [[200.0]]]), 0.0,
                     latitude=np.zeros(1), longitude=np.zeros(1),

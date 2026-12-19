@@ -211,6 +211,10 @@ being labelled simulation runs. The rescued W5 explorer is in its source
 capsule's `assets/w5_interactive.html`; the HS interactive-pressure page is beside
 its [cost measurements](../validation/interactive_pressure_2026-11-08/README.md).
 
+Six flat-Mars capsules are no longer published, because they contain vertical levels
+copied from Isca (GPL-3.0). Their outcomes are in
+[FLAT_MARS_RECORD.md](../radiation/FLAT_MARS_RECORD.md).
+
 | Capsule | Evidence | Git bytes (including receipts) | Full archive bytes |
 | --- | --- | ---: | ---: |
 | `hs-T42L20-prod-001` | Held–Suarez failed B2 baseline (lagged damping), compared with passing run 002; retain the failure verdict. [Drive](https://drive.google.com/drive/folders/1wjk0yT3a_HmNCTM3e7VH2vVi0Q1CnJz9) | 1,104,925 | 240,842,357 |
@@ -239,9 +243,3 @@ its [cost measurements](../validation/interactive_pressure_2026-11-08/README.md)
 | `jupiter-sl09-heated-T21L30-d38d2a3-colab` | Completed heated Jupiter run on Colab T4; checkpoint-resume evidence. [Drive](https://drive.google.com/drive/folders/1SMmZ1M7K05E6g5on0eRWyTMhXHPGWMO7) | 131,397 | 18,839,186 |
 | `earth-gray-dry-heated-T21L25-d376c67` | R1 of the controlled comparison (2026-11-13): the heated Earth preset as shipped, Colab L4; criteria C1/C4. [Drive](https://drive.google.com/drive/folders/12LVuArfZUs39wlwCDtpFhiJ4ms4HzZrf) | 181,507 | 22,875,657 |
 | `earth-gray-dry-T21L25-d376c67` | R2 of the controlled comparison (2026-11-13): the same preset with `--no-frictional-heating`, same L4; criteria C2/C3. [Drive](https://drive.google.com/drive/folders/16P4sZ3PXhg8YBKKP-4QltGd9NBM-6ecC) | 180,661 | 22,873,098 |
-| `dev-mars-gray-flat-heated-T21L25-b3aaef8` | Flat-Mars development pilot H (2026-11-13), frictional heating on, Colab L4; criteria M1-M6 of the M-I plan. Not an M-I reproduction. [Drive](https://drive.google.com/drive/folders/1zav7dQg8ayYV0Ai4zuvvY1MSaWNjXUls) | 73,246 | 22,555,027 |
-| `dev-mars-gray-flat-T21L25-b3aaef8` | Flat-Mars development pilot U (2026-11-13), `--no-frictional-heating`, same L4; criterion M4. Not an M-I reproduction. [Drive](https://drive.google.com/drive/folders/1JKmHdks2W2h4bJVIAD_eGywjyoqQj9Zn) | 73,203 | 22,554,815 |
-| `dev-mars-gray-flat-sponge-heated-T21L25-e38890e` | Flat-Mars sponge rerun Hs (2026-11-13), frictional heating on, Colab L4; M1-M6 of the M-I plan. Not an M-I reproduction. [Drive](https://drive.google.com/drive/folders/1wl4pZxazT4r-3xfnz3tZMHVc9r8cVXyT) | 73,354 | 22,556,471 |
-| `dev-mars-gray-flat-sponge-T21L25-e38890e` | Flat-Mars sponge rerun Us (2026-11-13), `--no-frictional-heating`, same L4; criterion M4. Not an M-I reproduction. [Drive](https://drive.google.com/drive/folders/1RyermSsVur-uPO_jCH1vjuJWpD-5uNyt) | 73,299 | 22,556,223 |
-| `dev-mars-gray-flat-sponge-implicit-heated-T21L25-63d05a2` | Flat-Mars implicit-exchange run Hi (2026-11-13), 60 days, frictional heating on, Colab T4; §2d of the M-I plan (N1, M1-M6). Not an M-I reproduction. [Drive](https://drive.google.com/drive/folders/1q5GlMYjvxk8UrZFuxtSMchePyeuVP7pi) | 103,918 | 42,389,686 |
-| `dev-mars-gray-flat-sponge-implicit-T21L25-63d05a2` | Flat-Mars implicit-exchange run Ui (2026-11-13), 60 days, `--no-frictional-heating`, same T4; criterion M4. Not an M-I reproduction. [Drive](https://drive.google.com/drive/folders/111LkxNwoA__IVQUIvmL_l9-lA0DKmGFi) | 103,851 | 42,389,396 |

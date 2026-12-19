@@ -9,13 +9,13 @@ Nodes are analysed modules; a directed edge A -> B means A has at least one stat
 * **all imports**: every static import statement, wherever it appears;
 * **import-time**: only edges with at least one import statement at module scope (executed when the importing module is imported). Edges made only of function-scope or `if TYPE_CHECKING:` imports are dropped.
 
-Edge counts by scope set: `function`: 248, `function+module`: 9, `function+type_checking`: 1, `module`: 354, `type_checking`: 6.
+Edge counts by scope set: `function`: 247, `function+module`: 9, `function+type_checking`: 1, `module`: 354, `type_checking`: 6.
 
 | Metric | all imports | import-time |
 |---|---|---|
 | Nodes \|V\| | 188 | 188 |
-| Directed edges \|E\| | 618 | 363 |
-| Density | 0.017579 | 0.010325 |
+| Directed edges \|E\| | 617 | 363 |
+| Density | 0.01755 | 0.010325 |
 | Weakly connected components | 1 | 8 |
 | WCC sizes | 188 | 174, 8, 1, 1, 1, 1, 1, 1 |
 | Strongly connected components | 184 | 188 |
@@ -26,23 +26,23 @@ Edge counts by scope set: `function`: 248, `function+module`: 9, `function+type_
 | Sources (in-degree 0) | 8 | 51 |
 | Sinks (out-degree 0) | 46 | 64 |
 | Reciprocal pairs | 1 | 0 |
-| Reciprocity | 0.003236 | 0 |
+| Reciprocity | 0.003241 | 0 |
 | In-degree min / median / max | 0 / 2 / 17 | 0 / 1 / 14 |
-| In-degree mean | 3.287234 | 1.930851 |
+| In-degree mean | 3.281915 | 1.930851 |
 | In-degree quartiles | 1, 2, 4 | 0, 1, 2.25 |
 | In-degree zeros | 8 | 51 |
 | Out-degree min / median / max | 0 / 2 / 26 | 0 / 1 / 10 |
-| Out-degree mean | 3.287234 | 1.930851 |
+| Out-degree mean | 3.281915 | 1.930851 |
 | Out-degree quartiles | 1, 2, 5 | 0, 1, 3 |
 | Out-degree zeros | 46 | 64 |
 | Condensation nodes | 184 | 188 |
-| Condensation edges | 601 | 363 |
+| Condensation edges | 600 | 363 |
 | Condensation sources / sinks | 8 / 46 | 51 / 64 |
 | Condensation longest path (edges) | 15 | 7 |
 
-In-degree histogram (all imports) {degree: modules}: 0: 8, 1: 48, 2: 44, 3: 23, 4: 22, 5: 9, 6: 11, 7: 6, 8: 7, 9: 1, 10: 3, 11: 2, 12: 2, 14: 1, 17: 1
+In-degree histogram (all imports) {degree: modules}: 0: 8, 1: 48, 2: 44, 3: 23, 4: 23, 5: 8, 6: 11, 7: 6, 8: 7, 9: 1, 10: 3, 11: 2, 12: 2, 14: 1, 17: 1
 
-Out-degree histogram (all imports) {degree: modules}: 0: 46, 1: 34, 2: 30, 3: 15, 4: 13, 5: 12, 6: 7, 7: 6, 8: 6, 9: 4, 10: 7, 11: 3, 13: 2, 21: 1, 23: 1, 26: 1
+Out-degree histogram (all imports) {degree: modules}: 0: 46, 1: 34, 2: 30, 3: 15, 4: 13, 5: 12, 6: 7, 7: 6, 8: 6, 9: 4, 10: 7, 11: 3, 13: 2, 21: 1, 22: 1, 26: 1
 
 **Top 10 fan-in (all imports)** (ties at cutoff: 1)
 
@@ -64,7 +64,7 @@ Out-degree histogram (all imports) {degree: modules}: 0: 46, 1: 34, 2: 30, 3: 15
 | Node | Degree |
 |---|---|
 | `tropoi.cli.main` | 26 |
-| `tropoi.run.experiment.models` | 23 |
+| `tropoi.run.experiment.models` | 22 |
 | `tropoi.run.radiative.model` | 21 |
 | `tropoi.representation.visual.viewer_fields` | 13 |
 | `tropoi.run.custom.execute` | 13 |
@@ -217,9 +217,9 @@ Module-level import edges involved: 2.
 
 ## Call graph
 
-* Nodes (functions, methods, classes): 2547
-* Edges by kind: `call` 1902, `constructor` 84, `instantiate` 656, `override` 6, `self` 478, `super` 4
-* Call sites by resolution outcome: builtin 5259, external 3294, internal 4156, unresolved 5556
+* Nodes (functions, methods, classes): 2541
+* Edges by kind: `call` 1894, `constructor` 84, `instantiate` 650, `override` 6, `self` 475, `super` 4
+* Call sites by resolution outcome: builtin 5247, external 3288, internal 4134, unresolved 5557
 
 | Scoped graph | Roots | Depth | Nodes | Edges | Truncated nodes | Reachable (unbounded) |
 |---|---|---|---|---|---|---|
@@ -240,9 +240,9 @@ Module-level import edges involved: 2.
 | `calls/cli-view.mmd` | `tropoi.cli.main._cmd_view` | 4 | 10 | 9 | 3 | 96 |
 | `calls/custom-initial-states.mmd` | `tropoi.run.custom.execute.run_initial_state`, `tropoi.run.custom.presets.initial_state_from_preset`, `tropoi.run.custom.prepare.prepare_bve_state`, `tropoi.run.custom.prepare.prepare_swe_state` | 4 | 154 | 246 | 13 | 278 |
 | `calls/experiment-from-python.mmd` | `tropoi.run.experiment.configure` | 4 | 20 | 34 | 1 | 22 |
-| `calls/sky-hypothetical.mmd` | `tropoi.representation.visual.sky.write_sky_page`, `tropoi.representation.visual.sky.standalone_page` | 4 | 15 | 17 | 1 | 16 |
+| `calls/sky-hypothetical.mmd` | `tropoi.representation.visual.sky.write_sky_page`, `tropoi.representation.visual.sky.standalone_page` | 4 | 16 | 18 | 1 | 17 |
 | `calls/sky-numpy-reference.mmd` | `tropoi.representation.visual.sky.radiance_table`, `tropoi.representation.visual.sky.star_path_column`, `tropoi.representation.visual.sky.optical_depth_diagnostic`, `tropoi.physics.column.thin_atmosphere_mass_kg`, `tropoi.physics.column.thin_atmosphere_surface_pressure_pa`, `tropoi.physics.rayleigh.composition_cross_section` | 4 | 11 | 8 | 0 | 11 |
-| `calls/sky-saved-column.mmd` | `tropoi.temporal.simulation.Simulation.sky`, `tropoi.representation.archive.capsule.CapsuleStorage.sky`, `tropoi.representation.archive.held_suarez.HeldSuarezStorage.sky` | 4 | 33 | 37 | 2 | 35 |
+| `calls/sky-saved-column.mmd` | `tropoi.temporal.simulation.Simulation.sky`, `tropoi.representation.archive.capsule.CapsuleStorage.sky`, `tropoi.representation.archive.held_suarez.HeldSuarezStorage.sky` | 4 | 34 | 38 | 2 | 36 |
 | `calls/terrain-raster.mmd` | `tropoi.spatial.terrain.raster.read_elevation`, `tropoi.spatial.terrain.raster.encode_grey16` | 4 | 19 | 32 | 0 | 19 |
 
 ## Definitions

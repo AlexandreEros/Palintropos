@@ -6,9 +6,9 @@ the papers' stated formulas:
 
 * Frierson, Held & Zurita-Gotor (2006), eqs. 4-5 (:func:`frierson_longwave`);
 * Schneider & Liu (2009), appendix B (:func:`schneider_liu_longwave`,
-  :class:`SemiInfiniteScatteringShortwave`);
-* Thomson & Vallis (2019), eqs. 14-15, the intermediate Mars model
-  (:func:`isca_mars_longwave`, :func:`isca_mars_shortwave`).
+  :class:`SemiInfiniteScatteringShortwave`).
+
+:class:`VerticalPathShortwave` is the Beer-Lambert law without a slant path.
 
 A gray atmosphere is an idealization with no spectroscopic content: the
 optical depths are tuned by their authors to a planet's bulk energy balance.
@@ -28,8 +28,7 @@ from tropoi.physics.radiation.scheme import STEFAN_BOLTZMANN
 
 __all__ = ["OpticalDepthProfile", "GrayLongwave", "GrayShortwave",
            "SemiInfiniteScatteringShortwave", "frierson_longwave",
-           "schneider_liu_longwave", "isca_mars_longwave", "isca_mars_shortwave",
-           "VerticalPathShortwave"]
+           "schneider_liu_longwave", "VerticalPathShortwave"]
 
 
 def _xp(*arrays):
@@ -175,8 +174,8 @@ class SemiInfiniteScatteringShortwave:
 
 
 class VerticalPathShortwave:
-    """Pure gray absorption along the vertical, as in Isca's Frierson-type
-    scheme (``two_stream_gray_rad``, used by Thomson & Vallis 2019 M-I):
+    """Pure gray absorption along the vertical: the Beer-Lambert law with the
+    path taken as vertical whatever the zenith angle,
 
         down(p) = S exp(-tau(p)),   up(p) = albedo down(p_s)   at every level,
 
@@ -184,8 +183,7 @@ class VerticalPathShortwave:
     path (``mu0`` is ignored) and the reflected beam leaves without being
     absorbed, so the atmosphere absorbs ``S (1 - exp(-tau_s))``. The
     two-stream :class:`GrayShortwave` takes the slant path ``tau / mu0`` and
-    re-absorbs the reflection. On diurnally forced Mars with tau_s = 0.2 it
-    absorbs about 30 % of the insolation against this scheme's 18 %.
+    re-absorbs the reflection, so it absorbs more.
     """
 
     def __init__(self, profile: OpticalDepthProfile):
@@ -216,15 +214,3 @@ def schneider_liu_longwave(tau0: float = 80.0, p0: float = 3.0e5) -> GrayLongwav
     absorption scales with density squared)."""
     return GrayLongwave(OpticalDepthProfile([(1.0, 2.0)], equator=tau0, reference=p0),
                         diffusivity=1.0)
-
-
-def isca_mars_longwave(tau0: float = 0.2) -> GrayLongwave:
-    """Thomson & Vallis (2019) eq. 14: ``tau = tau0 exp(-z / H)``, i.e. linear
-    in ``p / p_s`` for their constant scale height."""
-    return GrayLongwave(OpticalDepthProfile([(1.0, 1.0)], equator=tau0, reference="surface"),
-                        diffusivity=1.0)
-
-
-def isca_mars_shortwave(tau0: float = 0.2) -> GrayShortwave:
-    """Thomson & Vallis (2019) eq. 15: ``tau = tau0 exp(-4 z / H)``, absorbing."""
-    return GrayShortwave(OpticalDepthProfile([(1.0, 4.0)], equator=tau0, reference="surface"))

@@ -132,10 +132,15 @@ predicted in `SHALLOW_WATER.md` as `-0.0086 m` at `l_max=42` and `+0.0041 m` at
 The initial meridional wind agrees to `2e-17 m/s`: both models start from
 `v = 0` to floating-point roundoff.
 
-![Day-zero T42 comparison](williamson_5/figures/compare_t42_day00.png)
+**Figures.** This report used to show maps of the MRI fields, the Aeolus fields
+and their signed difference. They are no longer distributed, because the MRI
+archive does not state terms for its data
+([notices](../../THIRD_PARTY_NOTICES.md)). The descriptions of what they showed
+are kept below. The [validation notebook](../../notebooks/w5_mri_validation_colab.ipynb)
+redraws them from reference files built with the
+[preparation notebook](../../notebooks/mri_w5_reference_preparation.ipynb).
 
-*Day 0, T42. Rows: free surface, layer depth, wind speed; columns: MRI, Aeolus,
-signed difference. The free-surface and wind differences are at the `1e-2 m` and
+*Day 0, T42, free surface, layer depth and wind speed. The free-surface and wind differences are at the `1e-2 m` and
 `1e-5 m/s` level. The only visible structure is the ringing confined to the cone
 in the layer-depth difference — Gibbs oscillation of the band-limited conical
 terrain, not a dynamical discrepancy.*
@@ -269,19 +274,13 @@ At day 15 the free-surface fields agree to a weighted RMS of **5.6 m (T42)** and
 The winds agree to a weighted RMS of `0.44 m/s` and `0.21 m/s` in `u` against
 peak winds above `40 m/s`.
 
-![Day-15 T63 comparison](williamson_5/figures/compare_t63_day15.png)
-
 *Day 15, T63. After 15 days of inviscid nonlinear evolution the Rossby wave
 train shed by the mountain is reproduced in phase and amplitude; the signed
 differences are small-scale and an order of magnitude below the features
 themselves.*
 
-![Day-15 T42 comparison](williamson_5/figures/compare_t42_day15.png)
-
 *Day 15, T42. The same structures at the coarser truncation, with visibly larger
 small-scale residuals — consistent with the resolution sensitivity in § 6.*
-
-![Day-zero T63 comparison](williamson_5/figures/compare_t63_day00.png)
 
 *Day 0, T63. The terrain-representation ring is roughly halved relative to T42
 (`87.4 m` → `36.5 m` peak), matching the drop in the cone projection residual
@@ -378,15 +377,20 @@ run manifest independently records the executable's argv, resolved
 configuration, backend and numerics, library versions, GPU model, and the
 clean-worktree Git status at execution time.
 
-**External archive.** The full generated evidence — both 15-day run capsules
-with their per-step diagnostics CSVs and spectral coefficients, the smoke run,
-the day-0/5/10/15 `npz` field packages, all eight comparison figures, and the
-MRI reference packages — is mirrored on Drive and deliberately **not** in Git:
+**External archive.** The full evidence Palintropos generated — both 15-day run
+capsules with their per-step diagnostics CSVs and spectral coefficients, the
+smoke run, and the day-0/5/10/15 `npz` field packages — is mirrored on Drive
+and deliberately **not** in Git:
 
 <https://drive.google.com/drive/folders/10RCkvpbkH69rlAp-4SGBT9J9fcn5it1H>
 
-SHA-256 checksums for every external file, including the three upstream MRI
-source files, are in
+The MRI reference packages and the figures that draw the MRI fields are not
+part of this archive, because the MRI archive does not state terms for its data.
+If a copy is found with it, the project grants no license to it. The notebooks
+rebuild the packages from the original source.
+
+SHA-256 checksums for every external file, including those withheld and the
+three upstream MRI source files, are in
 [CHECKSUMS.txt](williamson5_mri_2026-07-30/CHECKSUMS.txt). The reference and
 result `npz` hashes there are the ones recorded independently at write time
 inside

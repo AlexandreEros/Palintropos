@@ -26,6 +26,8 @@ from tropoi.physics.radiation.tables import KTableError
 from tropoi.run.radiative.config import PRESETS, RadiativeConfig
 from tropoi.run.radiative.model import (build_physics, build_sigma, reference_column)
 
+from test_gray_column_cases import gray_diurnal
+
 
 def _has_cuda() -> bool:
     try:
@@ -153,18 +155,18 @@ def test_the_command_line_resolves_the_heating_flags(capsys, tmp_path, preset, h
 
 
 def test_the_terrestrial_day_places_no_condition_on_dt_or_the_radiation_interval():
-    """Issue #99. A day of 86400 s is a reporting unit: Isca's 110 s Mars step
+    """Issue #99. A day of 86400 s is a reporting unit: a 110 s step
     and a radiation interval that does not divide a day's steps are
     admissible, and each daily event falls on the first step that reaches
     it. Where dt divides a day the schedule is the exact one it always was."""
     earth = PRESETS["earth-gray-dry"]()
     assert earth.steps_per_day == 72 and earth.total_steps == 72 * earth.days
     assert earth.with_(radiation_interval=5).radiation_interval == 5
-    mars = PRESETS["dev-mars-gray-flat-bl"]().with_(dt=110.0, days=2)
-    assert mars.steps_per_day == 786                        # 785.45... steps
-    assert mars.total_steps == 1571                         # 1570.9... steps
-    assert mars.step_at(0.0) == 0
-    assert mars.step_at(110.0) == 1 and mars.step_at(110.5) == 2
+    uneven = earth.with_(dt=110.0, days=2)
+    assert uneven.steps_per_day == 786                        # 785.45... steps
+    assert uneven.total_steps == 1571                         # 1570.9... steps
+    assert uneven.step_at(0.0) == 0
+    assert uneven.step_at(110.0) == 1 and uneven.step_at(110.5) == 2
     # a ratio that is an integer up to rounding is not pushed a step late
     seventh = earth.with_(dt=86400.0 / 7.0)
     assert seventh.steps_per_day == 7 and seventh.total_steps == 7 * earth.days
@@ -599,166 +601,80 @@ def test_a_step_longer_than_a_day_is_recorded_once_as_the_last_day_it_completes(
     assert open_storage(tmp_path / "run").times.tolist() == [259200.0]
 
 
-ISCA_GREY_MARS_BK = [  # Isca exp/test_cases/grey_mars, commit d1321ac3
-    0.0, 1.53008955e-04, 4.63790800e-04, 1.10977640e-03, 2.37044150e-03, 4.74479200e-03,
-    9.12245300e-03, 1.70677050e-02, 3.12516100e-02, 5.59939500e-02, 9.76165000e-02,
-    1.63754900e-01, 2.60315150e-01, 3.85974250e-01, 5.28084800e-01, 6.65956600e-01,
-    7.81088000e-01, 8.65400050e-01, 9.21109250e-01, 9.55343500e-01, 9.75416950e-01,
-    9.86856800e-01, 9.93269300e-01, 9.96830200e-01, 9.98799150e-01, 1.0]
-
-
-def test_the_flat_mars_development_preset_matches_m_i_where_it_claims_to():
-    """docs/radiation/MARS_MI_PLAN.md section 1: Table 1 of Thomson & Vallis
-    (2019) and the Isca values it leaves implicit. The two substitutes for
-    the missing boundary layer are present and are not hidden."""
-    from tropoi.physics.radiation.gray import VerticalPathShortwave
-    from tropoi.run.radiative.model import build_insolation
-    cfg = PRESETS["dev-mars-gray-flat"]()
-    assert cfg.experiment_id == "dev-mars-gray-flat-heated-T21L25"
-    assert PRESETS["dev-mars-gray-flat"](frictional_heating=False).experiment_id == \
-        "dev-mars-gray-flat-T21L25"
-    assert cfg.frictional_heating is True
-    assert (cfg.radius, cfg.gravity, cfg.gas_constant, cfg.reference_pressure) == \
-        (3.396e6, 3.71, 192.0, 610.0)
-    assert cfg.kappa == pytest.approx(0.22727, rel=1e-12)
-    assert cfg.omega == pytest.approx(2.0 * math.pi / 88308.0, rel=1e-15)
-    assert cfg.omega == pytest.approx(7.12e-5, rel=1e-3)                      # Table 1
-    assert cfg.surface["heat_capacity"] == pytest.approx(2.0 * 1.035e3 * 3989.24495292815)
-    assert cfg.surface["albedo"] == 0.3
-    assert cfg.initial == {"kind": "isothermal", "temperature": 264.0}
-    assert list(build_sigma(cfg).interfaces) == ISCA_GREY_MARS_BK
-    assert build_sigma(cfg).nlev == 25
-    # labelled substitutes (no boundary-layer diffusion or surface stress yet)
-    assert cfg.drag == {"kind": "held_suarez", "k_f_per_day": 1.0, "sigma_b": 0.7}
-    assert cfg.convection == {"timescale": 0.0}
-    # radiation: eq. 14 and eq. 15 with Isca's fixed 610 Pa reference
-    physics = build_physics(cfg)
-    assert isinstance(physics.radiation.shortwave, VerticalPathShortwave)
-    assert physics.radiation.shortwave.profile.terms == ((1.0, 4.0),)
-    assert physics.radiation.shortwave.profile.reference == 610.0
-    assert physics.radiation.longwave.profile.terms == ((1.0, 1.0),)
-    assert physics.radiation.longwave.profile.reference == 610.0
-    # diurnal + seasonal forcing, year starting at the northern spring equinox
-    ins = build_insolation(cfg.insolation)
-    ill = ins.illumination
-    assert ill.mean_solar_day == pytest.approx(88440.0, rel=1e-13)
-    assert ill.subsolar_point(0.0)[1] == pytest.approx(0.0, abs=1e-12)   # noon at 0E
-    ls0 = ill.solar_longitude(0.0)
-    assert min(ls0, 2.0 * math.pi - ls0) == pytest.approx(0.0, abs=1e-12)
-    t_peri = cfg.insolation["time_of_perihelion"]
-    assert math.degrees(ill.solar_longitude(t_peri)) % 360.0 == pytest.approx(250.85, abs=1e-9)
-    assert ill.eccentricity == 0.0935
-    assert RadiativeConfig.from_dict(json.loads(cfg.canonical_json())) == cfg
-
-
 @needs_cuda
-def test_flat_mars_one_day_is_stable_and_closes_atmosphere_and_slab_budgets(tmp_path):
-    """The development preset at T9 for one day (diurnal and seasonal
-    forcing, vertical-path shortwave, 610 Pa). Measured before this test
-    was written: residual -0.0056 W m^-2 against 106 W m^-2 absorbed. The
-    bound is the pilot's M2 daily bound, 1e-2 F."""
+def test_a_diurnal_day_closes_the_atmosphere_and_slab_budgets(tmp_path):
+    """One T9 day on an explicit interface list, with an orbital, rotating
+    forcing and the vertical-path shortwave. The bound is A3's, 1e-2 F."""
     from tropoi.run.radiative.experiment import RadiativeRun
-    cfg = _tiny(PRESETS["dev-mars-gray-flat"](days=1), experiment_id="mars-test")
-    run = RadiativeRun(cfg, tmp_path / "mars", allow_dirty=True, log=lambda s: None)
+    cfg = _tiny(gray_diurnal(), experiment_id="diurnal-test")
+    assert list(build_sigma(cfg).interfaces) == cfg.vertical["sigma"]
+    run = RadiativeRun(cfg, tmp_path / "run", allow_dirty=True, log=lambda s: None)
     ts0 = float((run.coupling.weights * run.coupling.surface_temperature).sum())
     assert run.run()["status"] == "completed"
-    series = json.loads((tmp_path / "mars" / "series.json").read_text())
-    absorbed = series["absorbed_stellar"][-1]
-    assert absorbed == pytest.approx(105.0, rel=0.05)
-    assert abs(series["energy_residual"][-1]) < 1e-2 * absorbed
-    assert series["max_abs_u"][-1] < 150.0
-    assert 100.0 < series["t_min"][-1] and series["t_max"][-1] < 400.0
+    series = json.loads((tmp_path / "run" / "series.json").read_text())
+    assert abs(series["energy_residual"][-1]) < 1e-2 * series["absorbed_stellar"][-1]
     slab_heat = cfg.surface["heat_capacity"] * (series["mean_surface_temperature"][-1] - ts0)
     assert slab_heat == pytest.approx(series["surface_net"][-1] * 86400.0, rel=1e-9)
 
 
-def test_rayleigh_sponge_rates_are_iscas_damping_driver():
-    """Isca damping_driver `rayleigh` (d1321ac3): momentum only, rate
-    (1 / tau) ((p_b - p) / p_b)^2 where p < p_b, here at p = sigma p_ref."""
+RUN_C = (pathlib.Path(__file__).resolve().parents[1] / "docs" / "radiation" / "evidence"
+         / "dev-thai-ben2-ck-layer-linear-sand-T21L40-976d-720s-sponge-d85f607-t4"
+         / "capsule" / "config.json")
+
+
+def test_the_sponge_rates_are_the_published_coefficient_on_run_cs_levels():
+    """Polvani & Kushner (2002), para. 24: k_sp = k_max [(p_sp - p) / p_sp]^2
+    for p < p_sp and 0 for p >= p_sp, evaluated here level by level in exact
+    arithmetic, on momentum only, at p = sigma p_ref. The configuration is the
+    recorded one of THAI Ben 2 run C."""
+    from fractions import Fraction
     from tropoi.temporal.tendencies.drag import rayleigh_sponge_damping
-    sigma = build_sigma(PRESETS["dev-mars-gray-flat"]()).full_levels_array()
-    K, n = sigma.size, 23
-    d = rayleigh_sponge_damping(sigma, n, reference_pressure=610.0, bottom_pressure=0.5,
-                                efold_days=0.125)
-    p = sigma * 610.0
-    expected = np.where(p < 0.5, (1.0 / (0.125 * 86400.0)) * ((0.5 - p) / 0.5) ** 2, 0.0)
-    np.testing.assert_allclose(d.rates[0:K], expected[:, None] * np.ones((1, n)), rtol=1e-14)
-    np.testing.assert_allclose(d.rates[K:2 * K], expected[:, None] * np.ones((1, n)), rtol=1e-14)
+    cfg = RadiativeConfig.from_dict(json.loads(RUN_C.read_text(encoding="utf-8"))["config"])
+    sigma = build_sigma(cfg).full_levels_array()
+    K, n = sigma.size, cfg.l_max + 1
+    d = rayleigh_sponge_damping(sigma, n, reference_pressure=cfg.reference_pressure,
+                                **cfg.sponge)
+    p_sp = Fraction(cfg.sponge["bottom_pressure"])
+    k_max = 1 / (Fraction(cfg.sponge["efold_days"]) * 86400)
+    expected = []
+    for s in sigma:
+        p = Fraction(float(s)) * Fraction(cfg.reference_pressure)
+        expected.append(float(k_max * ((p_sp - p) / p_sp) ** 2) if p < p_sp else 0.0)
+    expected = np.array(expected)
+    assert 0 < np.count_nonzero(expected) < K
+    for rows in (slice(0, K), slice(K, 2 * K)):
+        np.testing.assert_allclose(d.rates[rows], expected[:, None] * np.ones((1, n)),
+                                   rtol=1e-13, atol=0.0)
     assert not d.rates[2 * K:].any()                      # temperature and ln p_s untouched
-    assert np.count_nonzero(expected) >= 2 and expected[-1] == 0.0
     assert d.name == "rayleigh_sponge"
 
 
+def test_the_sponge_vanishes_at_its_base_and_below():
+    from tropoi.temporal.tendencies.drag import rayleigh_sponge_damping
+    d = rayleigh_sponge_damping([0.0, 0.25, 0.5, 0.75], 1, reference_pressure=100.0,
+                                bottom_pressure=50.0, efold_days=0.5)
+    np.testing.assert_array_equal(d.rates[:4, 0] * 43200.0, [1.0, 0.25, 0.0, 0.0])
+
+
 def test_the_sponge_is_left_out_of_configurations_without_it():
-    """Adding the field must not move any recorded identity: the two Mars
-    pilot runs (evidence of PR #35) keep their hashes."""
-    ev = pathlib.Path(__file__).resolve().parents[1] / "docs" / "radiation" / "evidence"
-    for preset_kw, run in (({}, "dev-mars-gray-flat-heated-T21L25-30d-b3aaef8-l4"),
-                           ({"frictional_heating": False}, "dev-mars-gray-flat-T21L25-30d-b3aaef8-l4")):
-        from insolation_migration import assert_same_experiment_apart_from_insolation
-        cfg = PRESETS["dev-mars-gray-flat"](**preset_kw)
+    """A configuration recorded before the field existed keeps its hash."""
+    for factory in PRESETS.values():
+        cfg = factory()
         assert cfg.sponge is None and "sponge" not in cfg.to_dict()
-        assert_same_experiment_apart_from_insolation(
-            cfg, json.loads((ev / run / "config.json").read_text())["config"])
-
-
-def test_the_sponge_preset_differs_from_the_pilot_by_the_sponge_alone():
-    base = PRESETS["dev-mars-gray-flat"]()
-    cfg = PRESETS["dev-mars-gray-flat-sponge"]()
-    assert cfg.experiment_id == "dev-mars-gray-flat-sponge-heated-T21L25"
-    assert PRESETS["dev-mars-gray-flat-sponge"](frictional_heating=False).experiment_id == \
-        "dev-mars-gray-flat-sponge-T21L25"
-    assert cfg.sponge == {"bottom_pressure": 0.5, "efold_days": 0.125}
-    assert cfg.with_(sponge=None, experiment_id=base.experiment_id) == base
-    assert RadiativeConfig.from_dict(json.loads(cfg.canonical_json())) == cfg
 
 
 @needs_cuda
-def test_flat_mars_with_the_sponge_returns_its_loss_and_closes_the_budget(tmp_path):
-    """One T9 day with the sponge and frictional heating: the sponge is one of
-    the stepper's dampers, so the heating returns its kinetic-energy loss; the
-    coupled residual meets the pilot's M2 daily bound, 1e-2 F."""
+@pytest.mark.parametrize("sponge", [None, {"bottom_pressure": 5.0e3, "efold_days": 0.5}])
+def test_the_implicit_exchange_and_the_sponge_close_the_budget(tmp_path, sponge):
+    """One T9 day with frictional heating: the sponge is one of the stepper's
+    dampers, so the heating returns its kinetic-energy loss; the exchanged
+    flux leaves the slab as it enters the air. The bound is A3's, 1e-2 F."""
     from tropoi.run.radiative.experiment import RadiativeRun
-    from tropoi.run.radiative.model import build_model, build_stepper
-    cfg = _tiny(PRESETS["dev-mars-gray-flat-sponge"](days=1), experiment_id="mars-sponge-test")
-    names = [d.name for d in build_stepper(cfg, build_model(cfg), None).dampers]
-    assert "rayleigh_sponge" in names
-    RadiativeRun(cfg, tmp_path / "run", allow_dirty=True, log=lambda s: None).run()
-    series = json.loads((tmp_path / "run" / "series.json").read_text())
-    assert abs(series["energy_residual"][-1]) < 1e-2 * series["absorbed_stellar"][-1]
-    assert series["max_abs_u"][-1] < 150.0
-
-
-def test_the_implicit_exchange_preset_moves_no_recorded_identity():
-    """MARS_MI_PLAN §2d, I2: the flag lives only in the new preset. The
-    pilot and sponge runs keep their recorded hashes."""
-    ev = pathlib.Path(__file__).resolve().parents[1] / "docs" / "radiation" / "evidence"
-    for preset, kw, run in (
-            ("dev-mars-gray-flat", {}, "dev-mars-gray-flat-heated-T21L25-30d-b3aaef8-l4"),
-            ("dev-mars-gray-flat-sponge", {}, "dev-mars-gray-flat-sponge-heated-T21L25-30d-e38890e-l4"),
-            ("dev-mars-gray-flat-sponge", {"frictional_heating": False},
-             "dev-mars-gray-flat-sponge-T21L25-30d-e38890e-l4")):
-        from insolation_migration import assert_same_experiment_apart_from_insolation
-        cfg = PRESETS[preset](**kw)
-        assert "implicit" not in cfg.sensible
-        assert_same_experiment_apart_from_insolation(
-            cfg, json.loads((ev / run / "config.json").read_text())["config"])
-    cfg = PRESETS["dev-mars-gray-flat-sponge-implicit"]()
-    assert cfg.experiment_id == "dev-mars-gray-flat-sponge-implicit-heated-T21L25"
-    assert cfg.days == 60 and cfg.sensible["implicit"] is True
-    base = PRESETS["dev-mars-gray-flat-sponge"]()
-    assert cfg.with_(sensible={k: v for k, v in cfg.sensible.items() if k != "implicit"},
-                     days=30, experiment_id=base.experiment_id) == base
-
-
-@needs_cuda
-def test_flat_mars_with_the_implicit_exchange_closes_the_budget(tmp_path):
-    """One T9 day of the implicit preset: the coupling passes its window, the
-    same flux leaves the slab, and the budgets close as for the explicit one."""
-    from tropoi.run.radiative.experiment import RadiativeRun
-    cfg = _tiny(PRESETS["dev-mars-gray-flat-sponge-implicit"](days=1),
-                experiment_id="mars-implicit-test")
+    cfg = gray_diurnal()
+    cfg = _tiny(cfg, experiment_id="implicit-sponge-test", sponge=sponge,
+                sensible={**cfg.sensible, "implicit": True})
     run = RadiativeRun(cfg, tmp_path / "run", allow_dirty=True, log=lambda s: None)
+    assert ("rayleigh_sponge" in [d.name for d in run.stepper.dampers]) == (sponge is not None)
     ts0 = float((run.coupling.weights * run.coupling.surface_temperature).sum())
     run.run()
     series = json.loads((tmp_path / "run" / "series.json").read_text())

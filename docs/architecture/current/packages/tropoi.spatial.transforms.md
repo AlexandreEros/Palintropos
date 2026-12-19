@@ -106,9 +106,6 @@ classDiagram
     c_tropoi_ospatial_otransforms_oseparable__gauss__sh_oSeparableStructureError : external base ValueError
     class c_tropoi_ospatial_otransforms_ospherical__harmonics_oLatLonSphericalHarmonics["LatLonSphericalHarmonics (spatial.transforms.spherical#95;harmonics)"]
     c_tropoi_ospatial_otransforms_ospherical__harmonics_oLatLonSphericalHarmonics : +#95;#95;init#95;#95;()
-    c_tropoi_ospatial_otransforms_ospherical__harmonics_oLatLonSphericalHarmonics : +#95;factorial()
-    c_tropoi_ospatial_otransforms_ospherical__harmonics_oLatLonSphericalHarmonics : +#95;normalization#95;factor()
-    c_tropoi_ospatial_otransforms_ospherical__harmonics_oLatLonSphericalHarmonics : +compute#95;legendre()
     c_tropoi_ospatial_otransforms_ospherical__harmonics_oLatLonSphericalHarmonics : +inv#95;transform()
     c_tropoi_ospatial_otransforms_ospherical__harmonics_oLatLonSphericalHarmonics : +set#95;grid()
     c_tropoi_ospatial_otransforms_ospherical__harmonics_oLatLonSphericalHarmonics : +transform()
