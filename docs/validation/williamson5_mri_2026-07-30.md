@@ -385,8 +385,9 @@ and deliberately **not** in Git:
 <https://drive.google.com/drive/folders/10RCkvpbkH69rlAp-4SGBT9J9fcn5it1H>
 
 The MRI reference packages and the figures that draw the MRI fields are not
-offered for download, because the MRI archive does not state terms for its data.
-The notebooks rebuild the packages from the original source.
+part of this archive, because the MRI archive does not state terms for its data.
+If a copy is found with it, the project grants no license to it. The notebooks
+rebuild the packages from the original source.
 
 SHA-256 checksums for every external file, including those withheld and the
 three upstream MRI source files, are in
