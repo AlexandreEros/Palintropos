@@ -1,21 +1,46 @@
-"""Isca's Monin-Obukhov surface layer and its stability-dependent diffusivity.
+# SPDX-License-Identifier: Apache-2.0
+#
+# This file is a derivative work of the GFDL Flexible Modeling System (FMS),
+# https://github.com/NOAA-GFDL/FMS, commit
+# 370bbf662409ade0e34ee2ae538d14c489ea108c:
+#
+#     test_fms/monin_obukhov/test_monin_obukhov.F90    (the test inputs)
+#     test_fms/monin_obukhov/input.r8.nml              (the answer keys)
+#
+# Notice carried by those files:
+#
+#     Apache License 2.0
+#
+#     This file is part of the GFDL Flexible Modeling System (FMS).
+#
+#     Licensed under the Apache License, Version 2.0 (the "License");
+#     you may not use this file except in compliance with the License.
+#     You may obtain a copy of the License at
+#
+#         http://www.apache.org/licenses/LICENSE-2.0
+#
+#     FMS is distributed in the hope that it will be useful, but WITHOUT
+#     WARRANTIES OR CONDITIONS OF ANY KIND, either express or implied;
+#     without even the implied warranty of MERCHANTABILITY or FITNESS FOR A
+#     PARTICULAR PURPOSE. See the License for the specific language
+#     governing permissions and limitations under the License.
+#
+# CHANGED from the original by the Palintropos project: the inputs and answer
+# keys were transcribed into Python; every test is Palintropos's own. This file, changes included, is under Apache-2.0, not
+# under the 0BSD license of the rest of Palintropos. License text:
+# LICENSES/Apache-2.0.txt.
+"""The Monin-Obukhov surface layer and its stability-dependent diffusivity.
 
-Reference agreement is exact, and it does not need a Fortran compiler.
-Isca's kernel carries its own unit tests, and each one stores its expected
-answer as ``transfer(sum(x), integer(8))`` - the IEEE-754 bit pattern of
-the double reinterpreted as an integer. Two consequences are used here:
+Two references that do not come from this code:
 
-* a test over a single array decodes straight back to the reference value
-  (``CHKSUM_STABLE_MIX`` is the bit pattern of ``0.07454248254045348``);
-* for a test that sums several arrays, the *integer* difference between
-  our checksum and Isca's is the total error in units in the last place,
-  because adjacent doubles have adjacent bit patterns. Zero therefore
-  means bit-for-bit, and a small number would mean "agrees to a few ulp".
-
-Fortran's ``integer(8)`` addition wraps, so the sums are reduced modulo
-2^64 before comparison. The three checksums below are Isca's published
-Intel/Lahey values at commit ``d1321ac3``, in
-``src/atmos_param/monin_obukhov/monin_obukhov_kernel.F90``.
+* FMS's published answer keys (``FMS_KEYS``), one per element and per output.
+  They are IEEE-754 bit patterns "corresponding to a particular
+  hardware/compiler/flags combination" (FMS's words), so they are compared at
+  rounding level. They check that this is the FMS scheme.
+* An independent solution of the same equations: the similarity functions are
+  integrated by adaptive quadrature and the Richardson closure is solved by a
+  bracketing root finder. It shares neither the closed-form integrals nor the
+  Newton iteration with the code, so it checks both, here and in FMS.
 
 The rest is physics and plumbing: the five regimes the scheme has to
 survive (stable, unstable, neutral, near-critical, low wind), the
@@ -35,11 +60,13 @@ import pytest
 
 from tropoi.physics.boundary_layer import (boundary_layer_depth, diffusivity_profile,
                                            monin_obukhov_diffusivity_profile)
-from tropoi.physics.monin_obukhov import (ISCA_SMALL, VON_KARMAN,
+from tropoi.physics.monin_obukhov import (SMALL, VON_KARMAN,
                                           MoninObukhovConvergenceError,
                                           MoninObukhovOptions, diffusivities,
                                           solve_zeta, stability_derivative_m,
-                                          stability_derivative_t, stable_mix,
+                                          stability_derivative_t,
+                                          stability_integral_m,
+                                          stability_integral_t, stable_mix,
                                           surface_drag)
 from tropoi.physics.surface import (monin_obukhov_sensible_heat_flux, sensible_heat_flux)
 from tropoi.run.radiative.config import PRESETS, RadiativeConfig
@@ -58,19 +85,6 @@ needs_cuda = pytest.mark.skipif(not _has_cuda(), reason="needs CuPy and a CUDA G
 G_MARS, CP_MARS, R_MARS = 3.71, 844.8, 192.0
 Z0_MARS = 3.21e-5
 
-_WRAP = 1 << 64
-
-
-def _bits(x: float) -> int:
-    """Fortran ``transfer(real(8), integer(8))``."""
-    return struct.unpack("<q", struct.pack("<d", float(x)))[0]
-
-
-def _wrap(i: int) -> int:
-    i &= _WRAP - 1
-    return i - _WRAP if i >= (1 << 63) else i
-
-
 def _fma(a: float, b: float, c: float) -> np.float64:
     """``a * b + c`` with a single rounding, as the hardware fma does.
 
@@ -83,20 +97,9 @@ def _fma(a: float, b: float, c: float) -> np.float64:
                             + Fraction(float(c))))
 
 
-def _fortran_sum(a) -> float:
-    """``sum()`` in index order, so the rounding matches the Fortran."""
-    total = 0.0
-    for v in np.asarray(a).ravel():
-        total += float(v)
-    return total
+FMS_GRAVITY = 9.80      # constants/gfdl_constants.fh
 
-
-# the kernel's own test settings, which are not Isca's run-time defaults
-KERNEL_TEST_OPTS = MoninObukhovOptions(rich_crit=10.0, drag_min=1.0e-5,
-                                       stable_option=1, zeta_trans=0.5)
-KERNEL_TEST_GRAVITY = 9.80
-
-# monin_obukhov_kernel.F90, subroutine test_drag
+# test_monin_obukhov.F90, drag_input_t
 DRAG_CASE = dict(
     pt=np.array([268.559120403867, 269.799228886728, 277.443023238556,
                  295.79192777341, 293.268717243262]),
@@ -113,126 +116,134 @@ DRAG_CASE = dict(
     speed=np.array([2.9693638452068, 2.43308757772094, 5.69418282305367,
                     9.5608693754561, 4.35302260074334]),
 )
-CHKSUM_DRAG = 4466746452959549648
-CHKSUM_STABLE_MIX = 4590035772608644256
-CHKSUM_DIFF = -9222066590093362639
+# stable_mix_input_t and diff_input_t
+FMS_RICHARDSON = np.array([1650.92431853365, 1650.9256285137, 77.7636819036559,
+                           1.92806556391324, 0.414767442012442])
+FMS_DIFF = dict(z=19.9982554527751, u_star=0.129638955971075,
+                b_star=0.000991799765557209)
+
+# input.r8.nml: bit patterns of real(8), for the default namelist
+FMS_KEYS = {
+    "drag_m": (4563909880828653687, 4564423206821537475, 4564730652536686501,
+               4561678821818178584, 4570378076704296318),
+    "drag_t": (4564378802360270326, 4565293974174624360, 4562857047160889993,
+               4562426671569497122, 4568483846177145888),
+    "drag_q": (4564684465220611637, 4565293974174624360, 4563599037434102953,
+               4562311931697197128, 4565626913662624017),
+    "u_star": (4592552025823331280, 4591386982035577421, 4597210832675859728,
+               4598912340612322826, 4598356941219890025),
+    "b_star": (4574614803703572828, 4571586579426608053, 4563233560676989906,
+               4568195888914718802, -4664972587258816377),
+    "mix": (0, 0, 0, 4541470973815936534, 4585654226571047997),
+    "k_m": (4610665719160041068,),
+    "k_h": (4614011764456147909,),
+}
+ROUNDING = 1.0e-13      # relative; the keys are one compiler's rounding
 
 
-def _drag_case(opts=None, **over):
-    kw = dict(DRAG_CASE)
-    kw.update(over)
-    return surface_drag(kw["pt"], kw["pt0"], kw["z"], kw["speed"],
-                        gravity=KERNEL_TEST_GRAVITY, roughness_momentum=kw["z0"],
-                        roughness_heat=kw["zt"], roughness_moisture=kw["zq"],
-                        opts=KERNEL_TEST_OPTS if opts is None else opts)
+def _key(name) -> np.ndarray:
+    return np.array([struct.unpack("<d", struct.pack("<q", i))[0]
+                     for i in FMS_KEYS[name]])
+
+
+def _drag_case(opts=None, solver=surface_drag, array=np.asarray):
+    kw = {name: array(value) for name, value in DRAG_CASE.items()}
+    return solver(kw["pt"], kw["pt0"], kw["z"], kw["speed"],
+                  gravity=FMS_GRAVITY, roughness_momentum=kw["z0"],
+                  roughness_heat=kw["zt"], roughness_moisture=kw["zq"],
+                  opts=opts)
 
 
 # ---------------------------------------------------------------------------
-# reference agreement with Isca, bit for bit
+# FMS's published answers
 # ---------------------------------------------------------------------------
 
-def test_the_drag_iteration_reproduces_iscas_published_aggregate_checksum():
-    """``test_drag``: the whole nonlinear solve over five columns - unstable,
-    stable, three roughness regimes.
-
-    What this establishes, precisely: the checksum is
-    ``sum_arrays bits(sum_elements(array))``, so matching it at zero
-    constrains the bit pattern of each array's *total*, summed over the five
-    arrays. It is an **aggregate** agreement, not elementwise bit identity -
-    an error in one element could in principle be cancelled by another
-    element of the same array, or by another array's bit pattern.
-
-    Elementwise reference agreement is established separately, against the
-    per-column literals Isca publishes in ``test_profile``
-    (:func:`test_the_published_per_column_scales_agree_elementwise`), and
-    elementwise identity *between this implementation and the fused CUDA
-    kernel* by
-    :func:`test_the_fused_kernel_is_elementwise_identical_on_the_reference_case`.
-    """
+def test_the_surface_solve_reproduces_the_fms_answer_keys():
+    """Five columns, four unstable and one stable, five outputs each."""
     e = _drag_case()
     e.require_convergence()
-    total = _wrap(sum(_bits(_fortran_sum(a)) for a in
-                      (e.drag_m, e.drag_t, e.drag_q, e.u_star, e.b_star)))
-    assert total - CHKSUM_DRAG == 0, f"{total - CHKSUM_DRAG} ulp from Isca"
+    for name in ("drag_m", "drag_t", "drag_q", "u_star", "b_star"):
+        assert getattr(e, name) == pytest.approx(_key(name), rel=ROUNDING, abs=0), name
+    assert list(e.richardson > 0.0) == [False] * 4 + [True]
 
 
-def test_the_published_per_column_scales_agree_elementwise():
-    """**Elementwise** reference agreement, which the aggregate checksum
-    cannot give.
-
-    Isca's ``test_profile`` hardcodes ``u_star`` and ``b_star`` as inputs,
-    column by column, alongside the same five columns of geometry
-    ``test_drag`` uses. Those are ten independent published decimal
-    literals, so matching them pins each column separately and closes the
-    cancellation loophole in the checksum.
-
-    One subtlety had to be resolved first. Isca's test *program* sets
-    ``rich_crit = 10.0`` before calling ``test_drag``, but ``test_profile``'s
-    literals were evidently generated with the **module default of 2.0**:
-    the four unstable columns do not depend on ``rich_crit`` at all (the
-    Businger-Dyer branch has no ``b_stab`` in it), and only the fifth,
-    stable column does. At 10.0 that one column is off by 4e-4; at 2.0 every
-    column agrees. 2.0 is also the value grey-Mars runs, so this check sits
-    at the production setting.
-
-    The residual is a few ulp and is limited by the printed precision of the
-    literals (15-16 significant digits), so this is elementwise agreement to
-    the reference's own precision, not a demonstration of bit identity.
-    """
-    opts = MoninObukhovOptions(rich_crit=2.0, drag_min=1.0e-5,
-                               stable_option=1, zeta_trans=0.5)
-    e = _drag_case(opts=opts)
-    e.require_convergence()
-    published_u = np.array([0.109462510724615, 0.0932942802513508, 0.223232887323184,
-                            0.290918439028557, 0.260087579361467])
-    published_b = np.array([0.00690834676781433, 0.00428178089592372,
-                            0.00121229800895103, 0.00262353784027441,
-                            -0.000570314880866852])
-    # elementwise, every column, at the printed precision of the literals
-    assert np.abs(e.u_star - published_u).max() / np.abs(published_u).max() < 1e-13
-    assert np.abs(e.b_star - published_b).max() / np.abs(published_b).max() < 1e-12
-    for i in range(5):
-        assert float(e.u_star[i]) == pytest.approx(float(published_u[i]), rel=1e-13)
-        assert float(e.b_star[i]) == pytest.approx(float(published_b[i]), rel=1e-11)
-    # the fifth column is the stable one, and the only rich_crit-sensitive one
-    assert float(e.richardson[4]) > 0.0
-    assert bool((e.richardson[:4] < 0.0).all())
-    at_ten = _drag_case()                     # the test program's rich_crit
-    assert at_ten.u_star[:4] == pytest.approx(e.u_star[:4], rel=0, abs=0)
-    assert abs(float(at_ten.u_star[4]) - float(published_u[4])) \
-        / float(published_u[4]) > 1e-4
+def test_the_stable_mixing_factor_reproduces_the_fms_answer_keys():
+    mix = stable_mix(FMS_RICHARDSON)
+    assert mix == pytest.approx(_key("mix"), rel=ROUNDING, abs=0)
+    assert list(mix[:3]) == [0.0, 0.0, 0.0]         # beyond rich_crit
 
 
-def test_the_stable_mixing_factor_reproduces_iscas_published_checksum():
-    """``test_stable_mix``. One array, so the checksum decodes to the exact
-    reference value - but that value is the *sum* of the five elements, so
-    it is still an aggregate. Three of the five are pinned individually
-    below: they are beyond ``rich_crit`` and must be identically zero, which
-    leaves the aggregate constraining only the remaining two."""
-    rich = np.array([1650.92431853365, 1650.9256285137, 77.7636819036559,
-                     1.92806556391324, 0.414767442012442])
-    mix = stable_mix(rich, KERNEL_TEST_OPTS)
-    assert _bits(_fortran_sum(mix)) == CHKSUM_STABLE_MIX
-    # and, decoded, that reference is:
-    assert _fortran_sum(mix) == 0.07454248254045348
-    # the three columns at or beyond rich_crit = 10 contribute nothing
-    assert list(mix[:3]) == [0.0, 0.0, 0.0]
+def test_the_diffusivities_reproduce_the_fms_answer_keys():
+    k_m, k_h = diffusivities(*(np.array([FMS_DIFF[k]]) for k in ("z", "u_star", "b_star")))
+    assert k_m == pytest.approx(_key("k_m"), rel=ROUNDING, abs=0)
+    assert k_h == pytest.approx(_key("k_h"), rel=ROUNDING, abs=0)
 
 
-def test_the_diffusivity_reproduces_iscas_published_checksum():
-    """``test_diff``: an unstable point, K_m and K_h together.
+# ---------------------------------------------------------------------------
+# an independent solution of the same equations
+# ---------------------------------------------------------------------------
 
-    Here the arrays are 1x1x1, so each ``sum`` is a single element and there
-    is no intra-array cancellation to worry about - the aggregate is over
-    exactly two scalars. They differ by a factor of 1.7 (1.77 against 3.03),
-    i.e. they sit in different binades, so a compensating pair of errors
-    would have to be contrived rather than merely unlucky. Still, formally,
-    two unknowns and one equation."""
-    k_m, k_h = diffusivities(np.array([19.9982554527751]),
-                             np.array([0.129638955971075]),
-                             np.array([0.000991799765557209]), KERNEL_TEST_OPTS)
-    total = _wrap(_bits(_fortran_sum(k_m)) + _bits(_fortran_sum(k_h)))
-    assert total - CHKSUM_DIFF == 0, f"{total - CHKSUM_DIFF} ulp from Isca"
+def _phi_reference(zeta, power, opts):
+    """The similarity functions as the literature writes them, scalar."""
+    if zeta < 0.0:
+        return (1.0 - 16.0 * zeta) ** power
+    b = 1.0 / opts.rich_crit
+    if opts.stable_option == 1:
+        return 1.0 + zeta * (5.0 + b * zeta) / (1.0 + zeta)
+    join = opts.zeta_trans
+    return 1.0 + 5.0 * min(zeta, join) + b * max(zeta - join, 0.0)
+
+
+def _integral_reference(zeta, ratio, power, opts):
+    """ln(z/z_r) + integral of (phi - 1)/s from zeta/ratio to zeta."""
+    from scipy.integrate import quad
+    low = zeta / ratio
+    join = [opts.zeta_trans] if min(low, zeta) < opts.zeta_trans < max(low, zeta) else None
+    value, _ = quad(lambda s: (_phi_reference(s, power, opts) - 1.0) / s, low, zeta,
+                    epsabs=1e-14, epsrel=1e-13, limit=400, points=join)
+    return np.log(ratio) + value
+
+
+OPTION_SETS = [MoninObukhovOptions(), MoninObukhovOptions(stable_option=2),
+               MoninObukhovOptions(rich_crit=10.0)]
+
+
+@pytest.mark.parametrize("opts", OPTION_SETS)
+def test_the_closed_form_integrals_match_quadrature(opts):
+    for zeta in (-40.0, -3.0, -0.2, -1e-3, 1e-3, 0.2, 0.49, 0.51, 3.0, 40.0):
+        for ratio in (3.0, 200.0, 5.0e5):
+            args = (np.array([zeta]), np.array([zeta / ratio]),
+                    np.array([np.log(ratio)]), opts)
+            assert float(stability_integral_m(*args)[0]) == pytest.approx(
+                _integral_reference(zeta, ratio, -0.25, opts), rel=1e-11), (zeta, ratio)
+            assert float(stability_integral_t(*args)[0]) == pytest.approx(
+                _integral_reference(zeta, ratio, -0.5, opts), rel=1e-11), (zeta, ratio)
+
+
+@pytest.mark.parametrize("opts", OPTION_SETS)
+def test_the_newton_solve_finds_the_independent_root(opts):
+    """On FMS's columns and on stable ones, with the iteration run to
+    rounding: the default 1e-4 stopping rule leaves up to 1e-4 in the
+    coefficients, which is FMS's choice and not an error of the equations."""
+    from scipy.optimize import brentq
+    z0, zt = DRAG_CASE["z0"], DRAG_CASE["zt"]
+    z = DRAG_CASE["z"]
+    for rich in (_drag_case().richardson, np.array([1e-3, 0.02, 0.1, 0.4, 1.0])):
+        f_m, f_t, _, zeta, converged = solve_zeta(
+            rich, z, z0, zt, zt, np.ones(5, dtype=bool), opts,
+            max_iter=60, tolerance=1e-12)
+        assert converged.all()
+        for i in range(5):
+            def closure(s):
+                return (s * _integral_reference(s, z[i] / zt[i], -0.5, opts)
+                        / _integral_reference(s, z[i] / z0[i], -0.25, opts) ** 2 - rich[i])
+            bracket = (-100.0, -1e-9) if rich[i] < 0.0 else (1e-9, 1e4)
+            root = brentq(closure, *bracket, xtol=1e-14, rtol=1e-13)
+            assert float(zeta[i]) == pytest.approx(root, rel=1e-9)
+            assert float(f_m[i]) == pytest.approx(
+                _integral_reference(root, z[i] / z0[i], -0.25, opts), rel=1e-9)
+            assert float(f_t[i]) == pytest.approx(
+                _integral_reference(root, z[i] / zt[i], -0.5, opts), rel=1e-9)
 
 
 # ---------------------------------------------------------------------------
@@ -289,8 +300,8 @@ def test_stable_suppresses_exchange_monotonically():
 
 
 def test_near_critical_columns_take_drag_min_instead_of_iterating():
-    """Isca stops short of ``rich_crit`` at ``0.95 rich_crit`` because the
-    Newton step is ill-conditioned there, and assigns ``drag_min``."""
+    """The scheme stops short of ``rich_crit`` at ``0.95 rich_crit``, where the
+    iteration converges slowly, and assigns ``drag_min``."""
     opts = MoninObukhovOptions()
     # a strong inversion in a light wind drives Ri past 0.95 * 2.0
     e = _mars_column(np.array([-30.0, -60.0]), 0.5, opts=opts)
@@ -304,13 +315,13 @@ def test_near_critical_columns_take_drag_min_instead_of_iterating():
 
 
 def test_a_calm_column_is_regularized_by_an_offset_not_a_clamp():
-    """Isca divides by ``speed^2 + 1e-4`` rather than clamping, so a column
+    """The scheme divides by ``speed^2 + 1e-4`` rather than clamping, so a column
     at rest looks *neutral* rather than infinitely stable."""
     e = _mars_column(np.array([-5.0, -5.0, -5.0]), np.array([1.0, 1e-3, 0.0]))
     # the calm columns tend to the offset-limited Richardson number, not to
     # something enormous
     assert abs(float(e.richardson[-1])) == pytest.approx(
-        G_MARS * 10.0 * 5.0 / 240.0 / ISCA_SMALL, rel=1e-9)
+        G_MARS * 10.0 * 5.0 / 240.0 / SMALL, rel=1e-9)
     assert np.isfinite(e.drag_m).all() and np.isfinite(e.u_star).all()
     # at exactly zero wind the friction velocity vanishes but the
     # coefficient stays defined
@@ -323,7 +334,7 @@ def test_a_level_below_its_roughness_length_is_lifted_to_it():
     would flip the sign of the coefficient. It does not make the level
     valid: a level at or under the roughness height gives ``ln(zz/z0) = 0``
     and the logarithmic law is genuinely singular there, in this code and
-    in Isca alike.
+    in FMS alike.
 
     What is asserted here is the useful half - that the lift happens, so a
     level just above its roughness height behaves normally and the answer
@@ -353,20 +364,17 @@ def test_a_level_below_its_roughness_length_is_lifted_to_it():
 # ---------------------------------------------------------------------------
 
 def test_the_solve_satisfies_the_richardson_closure_it_inverts():
-    """An outside check on the iteration rather than a comparison with
-    Isca: the converged ``zeta`` must satisfy ``Ri = zeta f_t / f_m^2``,
+    """A check on the iteration at its default tolerance: the converged ``zeta`` must satisfy ``Ri = zeta f_t / f_m^2``,
     over a wide sweep of regimes.
 
     It does, to about 4e-7 for a typical column. The exceptions are
-    instructive and are asserted rather than excused: Isca stops when the
+    instructive and are asserted rather than excused: the solve stops when the
     *smaller* of the absolute and the relative correction passes 1e-4, so
     for ``|zeta| < 1`` the effective bound on ``zeta`` is absolute and its
     relative accuracy is only ``1e-4 / |zeta|``. Every column whose closure
     residual exceeds 1e-3 is therefore a near-neutral one, and none has
     ``|zeta| > 1``.
     """
-    from tropoi.physics.monin_obukhov import (stability_integral_m,
-                                              stability_integral_t)
     rng = np.random.default_rng(20261114)
     n = 40000
     ts = rng.uniform(140.0, 300.0, n)
@@ -399,11 +407,9 @@ def test_the_near_neutral_looseness_does_not_reach_the_exchange_coefficient():
     right to parts in 1e4.
 
     Checked against the exact root of the closure, found by bisection
-    rather than by Isca's Newton iteration, on the columns where the
+    rather than by the Newton iteration, on the columns where the
     iteration is loosest.
     """
-    from tropoi.physics.monin_obukhov import (stability_integral_m,
-                                              stability_integral_t)
     opts = MoninObukhovOptions()
     rng = np.random.default_rng(20261114)
     n = 20000
@@ -483,7 +489,7 @@ def test_a_failed_iteration_is_raised_and_never_quietly_replaced():
     ts = rng.uniform(150.0, 300.0, n)
     theta = ts + rng.uniform(-40.0, 40.0, n)
     z = np.full(n, 10.0)
-    rich = -z * G_MARS * (ts - theta) / ts / (25.0 + ISCA_SMALL)
+    rich = -z * G_MARS * (ts - theta) / ts / (25.0 + SMALL)
     mask = rich < 0.95 * 2.0
     f_m, f_t, f_q, zeta, converged = solve_zeta(
         rich, z, np.full(n, Z0_MARS), np.full(n, Z0_MARS), np.full(n, Z0_MARS),
@@ -506,9 +512,8 @@ def test_a_failed_iteration_is_raised_and_never_quietly_replaced():
 # ---------------------------------------------------------------------------
 
 def test_the_neutral_option_reproduces_the_fhz06_k_profile():
-    """With the stability functions bypassed, the Isca-structured profile is
-    the FHZ06 one, which is why the existing scheme was already consistent
-    with Isca in the neutral limit."""
+    """With the stability functions bypassed, the stability-dependent
+    profile is the FHZ06 one."""
     h = np.array([800.0, 1500.0, 250.0])
     z = np.linspace(1.0, 2000.0, 40)[:, None] * np.ones((1, 3))
     u_star = np.array([0.3, 0.12, 0.6])
@@ -573,10 +578,9 @@ def test_the_monin_obukhov_flux_matches_fhz06_in_the_neutral_limit():
     assert abs(float(mo)) / float(scale) < 3e-8
 
 
-def test_the_depth_diagnosis_agrees_with_iscas_potential_temperature_form():
-    """Isca's ``pbl_depth`` builds its Richardson number from
-    ``T + (g/cp) z`` where this code uses ``cp T + g z``; the ``cp``
-    cancels, so the two are the same number."""
+def test_the_depth_diagnosis_agrees_with_its_potential_temperature_form():
+    """The Richardson number built from ``T + (g/cp) z`` or from
+    ``cp T + g z`` is the same number: the ``cp`` cancels."""
     rng = np.random.default_rng(11)
     k, n = 12, 50
     t = rng.uniform(150.0, 280.0, (k, n))
@@ -585,9 +589,9 @@ def test_the_depth_diagnosis_agrees_with_iscas_potential_temperature_form():
     dse = CP_MARS * t + G_MARS * z
     svcp = t + (G_MARS / CP_MARS) * z
     h_dse = boundary_layer_depth(z, dse, wind_sq, G_MARS, wind_floor=0.0,
-                                 wind_offset=ISCA_SMALL)
+                                 wind_offset=SMALL)
     h_svcp = boundary_layer_depth(z, svcp, wind_sq, G_MARS, wind_floor=0.0,
-                                  wind_offset=ISCA_SMALL)
+                                  wind_offset=SMALL)
     assert h_dse == pytest.approx(h_svcp, rel=1e-12)
 
 
@@ -601,11 +605,11 @@ def test_the_depth_offset_and_clamp_differ_only_where_the_wind_vanishes():
     strong = np.full((k, n), 100.0)
     assert boundary_layer_depth(z, dse, strong, G_MARS) == pytest.approx(
         boundary_layer_depth(z, dse, strong, G_MARS, wind_floor=0.0,
-                             wind_offset=ISCA_SMALL), rel=1e-5)
+                             wind_offset=SMALL), rel=1e-5)
     calm = np.full((k, n), 1e-14)
     clamped = boundary_layer_depth(z, dse, calm, G_MARS)
     offset = boundary_layer_depth(z, dse, calm, G_MARS, wind_floor=0.0,
-                                  wind_offset=ISCA_SMALL)
+                                  wind_offset=SMALL)
     # the clamp makes a calm, stably stratified column look critical at the
     # first level above the surface; the offset makes it look neutral
     assert float(clamped[0]) < float(offset[0])
@@ -614,7 +618,7 @@ def test_the_depth_offset_and_clamp_differ_only_where_the_wind_vanishes():
 def test_giving_both_wind_regularizations_is_rejected():
     z = np.ones((2, 1))
     with pytest.raises(ValueError, match="not both"):
-        boundary_layer_depth(z, z, z, G_MARS, wind_floor=1e-6, wind_offset=ISCA_SMALL)
+        boundary_layer_depth(z, z, z, G_MARS, wind_floor=1e-6, wind_offset=SMALL)
 
 
 # ---------------------------------------------------------------------------
@@ -657,9 +661,8 @@ def test_the_options_reject_values_the_formulation_cannot_use():
         MoninObukhovOptions(stable_option=2, zeta_trans=0.0)
 
 
-def test_the_isca_defaults_are_the_grey_mars_values():
-    """grey_mars_test_case.py sets no ``monin_obukhov_nml`` block, so the
-    module defaults are what that experiment runs."""
+def test_the_defaults_are_those_of_fms():
+    """``monin_obukhov_nml`` in monin_obukhov.F90."""
     o = MoninObukhovOptions()
     assert (o.rich_crit, o.drag_min, o.neutral, o.stable_option, o.zeta_trans) == \
         (2.0, 1.0e-5, False, 1, 0.5)
@@ -835,52 +838,35 @@ def test_the_fused_kernel_agrees_with_the_vectorized_solve(opts):
 
 
 @needs_cuda
-def test_the_fused_kernel_reproduces_iscas_drag_checksum_too():
-    """The aggregate reference test, on the device."""
+def test_the_fused_kernel_reproduces_the_fms_answer_keys():
     import cupy as cp
     from tropoi.physics.monin_obukhov_cuda import surface_drag_fused
-    e = surface_drag_fused(
-        cp.asarray(DRAG_CASE["pt"]), cp.asarray(DRAG_CASE["pt0"]),
-        cp.asarray(DRAG_CASE["z"]), cp.asarray(DRAG_CASE["speed"]),
-        gravity=KERNEL_TEST_GRAVITY, roughness_momentum=cp.asarray(DRAG_CASE["z0"]),
-        roughness_heat=cp.asarray(DRAG_CASE["zt"]),
-        roughness_moisture=cp.asarray(DRAG_CASE["zq"]), opts=KERNEL_TEST_OPTS)
-    total = _wrap(sum(_bits(_fortran_sum(cp.asnumpy(a))) for a in
-                      (e.drag_m, e.drag_t, e.drag_q, e.u_star, e.b_star)))
-    assert total - CHKSUM_DRAG == 0, f"{total - CHKSUM_DRAG} ulp from Isca"
+    e = _drag_case(solver=surface_drag_fused, array=cp.asarray)
+    for name in ("drag_m", "drag_t", "drag_q", "u_star", "b_star"):
+        assert cp.asnumpy(getattr(e, name)) == pytest.approx(
+            _key(name), rel=ROUNDING, abs=0), name
 
 
 @needs_cuda
 def test_the_fused_kernel_is_elementwise_identical_on_the_reference_case():
-    """Elementwise bit identity, between this implementation and the kernel.
+    """Bit identity between the kernel and the NumPy path, on FMS's inputs.
 
-    This is the one place a bit-level *elementwise* claim is warranted: both
-    sides are ours, so every element can be compared directly rather than
-    through a published aggregate. On Isca's own ``test_drag`` inputs the
-    fused kernel reproduces the NumPy path exactly, element for element, in
-    every output but the Richardson number.
+    Both sides are ours, so every element can be compared directly. Every
+    output agrees exactly except the Richardson number, which differs by up
+    to 2 ulp, for a reason that is pinned rather than bounded: ``nvcc``
+    contracts ``s*s + small`` into ``fma(s, s, small)`` by default, so the
+    denominator is rounded once on the device and twice in NumPy. The kernel
+    must equal the contracted expression exactly. ``-fmad`` is left at its
+    default deliberately; see the kernel module.
 
-    The Richardson number differs by up to 2 ulp, and the cause is pinned
-    rather than bounded: ``nvcc`` contracts ``s*s + small`` into
-    ``fma(s, s, small)`` by default, so the denominator is rounded once on
-    the device and twice in NumPy. Asserting *that* is stronger than any ulp
-    budget - the kernel must equal the contracted expression exactly, which
-    leaves no room for a second source of difference to hide. ``-fmad`` is
-    left at its default deliberately; see the kernel module.
-
-    It does **not** generalize: the randomized sweeps show ~1e-13 relative
+    This does **not** generalize: the randomized sweeps show ~1e-13 relative
     differences, which is why the kernel is opt-in. See
     :func:`test_the_fused_kernel_agrees_with_the_vectorized_solve`.
     """
     import cupy as cp
     from tropoi.physics.monin_obukhov_cuda import surface_drag_fused
     host = _drag_case()
-    fused = surface_drag_fused(
-        cp.asarray(DRAG_CASE["pt"]), cp.asarray(DRAG_CASE["pt0"]),
-        cp.asarray(DRAG_CASE["z"]), cp.asarray(DRAG_CASE["speed"]),
-        gravity=KERNEL_TEST_GRAVITY, roughness_momentum=cp.asarray(DRAG_CASE["z0"]),
-        roughness_heat=cp.asarray(DRAG_CASE["zt"]),
-        roughness_moisture=cp.asarray(DRAG_CASE["zq"]), opts=KERNEL_TEST_OPTS)
+    fused = _drag_case(solver=surface_drag_fused, array=cp.asarray)
     for name in ("drag_m", "drag_t", "drag_q", "u_star", "b_star"):
         a = getattr(host, name)
         b = cp.asnumpy(getattr(fused, name))
@@ -893,9 +879,9 @@ def test_the_fused_kernel_is_elementwise_identical_on_the_reference_case():
     speed = np.asarray(DRAG_CASE["speed"], dtype=np.float64)
     pt = np.asarray(DRAG_CASE["pt"], dtype=np.float64)
     pt0 = np.asarray(DRAG_CASE["pt0"], dtype=np.float64)
-    delta_b = KERNEL_TEST_GRAVITY * (pt0 - pt) / pt0
+    delta_b = FMS_GRAVITY * (pt0 - pt) / pt0
     contracted = np.asarray([
-        np.float64(-zi * db) / _fma(si, si, ISCA_SMALL)
+        np.float64(-zi * db) / _fma(si, si, SMALL)
         for zi, db, si in zip(z, delta_b, speed)])
     assert np.array_equal(kernel_rich, contracted), (
         "the kernel's Richardson number is not the fma-contracted expression, "

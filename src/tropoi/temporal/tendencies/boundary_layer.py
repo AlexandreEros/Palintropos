@@ -48,7 +48,7 @@ import numpy as np
 from tropoi.physics.boundary_layer import (boundary_layer_depth, diffusivity_profile,
                                            exchange_coefficient, implicit_column_diffusion,
                                            monin_obukhov_diffusivity_profile)
-from tropoi.physics.monin_obukhov import ISCA_SMALL, MoninObukhovOptions
+from tropoi.physics.monin_obukhov import SMALL, MoninObukhovOptions
 from tropoi.physics.surface import SENSIBLE_SCHEMES
 
 __all__ = ["BoundaryLayerDiffusion"]
@@ -243,7 +243,7 @@ class BoundaryLayerDiffusion:
             u_star = exchange.u_star
             h = boundary_layer_depth(z_full, dse, u * u + v * v, g,
                                      critical_richardson=self.rich_crit_pbl,
-                                     wind_floor=0.0, wind_offset=ISCA_SMALL)
+                                     wind_floor=0.0, wind_offset=SMALL)
             k_m, k_h = monin_obukhov_diffusivity_profile(
                 z_interface, u_star, exchange.b_star, h,
                 frac_inner=self.frac_inner, options=self.monin_obukhov)

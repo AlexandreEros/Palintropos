@@ -1,9 +1,9 @@
 """Dry boundary layer: depth, K profile and implicit column diffusion.
 
 The scheme pre-registered in ``docs/radiation/MARS_MI_PLAN.md`` §2e: the
-dry K-profile boundary layer of Frierson, Held & Zurita-Gotor (2006) in
-the structure of Isca's ``diffusivity`` module (``do_simple``, no
-entrainment, no free-atmosphere diffusion), with the FHZ06-simplified
+dry K-profile boundary layer of Frierson, Held & Zurita-Gotor (2006,
+J. Atmos. Sci. 63, 2548; FHZ06), without entrainment or free-atmosphere
+diffusion, with the FHZ06-simplified
 exchange coefficient (:func:`tropoi.physics.surface.drag_coefficient`)
 and neutral similarity in place of the full Monin-Obukhov functions.
 That simplification is stated in the plan; Isca's grey-Mars case runs
@@ -17,13 +17,13 @@ Pieces, all column-wise over (nlev, npts) arrays ordered top to bottom:
   the lowest-level state, the same arithmetic as the bulk sensible flux.
 * :func:`boundary_layer_depth` - the lowest height where the bulk
   Richardson number of the dry static energy reaches a critical value
-  (Isca ``pbl_depth``, stable/neutral branch), interpolated linearly in
+  (FHZ06 eq. 16), interpolated linearly in
   Ri between the bracketing full levels.
 * :func:`diffusivity_profile` - K = k u* z below ``frac_inner`` h, the
-  FHZ06 cubic taper K = k u* z (1 - (z - fb h)/((1 - fb) h))^2 up to h,
+  FHZ06 cubic taper (their eqs. 17-18) K = k u* z (1 - (z - fb h)/((1 - fb) h))^2 up to h,
   zero above.
 * :func:`monin_obukhov_diffusivity_profile` - the same structure with
-  Isca's stability functions, returning distinct K_m and K_h; it reduces
+  the Monin-Obukhov stability functions, returning distinct K_m and K_h; it reduces
   exactly to the previous function in the neutral limit.
 * :func:`implicit_column_diffusion` - one backward-Euler tridiagonal
   solve per column (the canonical native ``pt::thomas``, through
@@ -81,10 +81,9 @@ def boundary_layer_depth(z_full, dry_static_energy, wind_speed_sq, gravity: floa
         Ri_k = g z_k (s_k - s_bot) / s_bot / max(|v_k|^2, 1e-12),
 
     is scanned upward from the lowest level; h interpolates linearly in
-    Ri where it first exceeds ``critical_richardson`` (Isca
-    ``diffusivity.pbl_depth``, the branch its ``do_simple`` always
-    takes). A column that never crosses keeps h at its lowest full
-    level, as there.
+    Ri where it first exceeds ``critical_richardson``
+    (FHZ06 eq. 16; Isca's ``pbl_depth`` interpolates the same way). A
+    column that never crosses keeps h at its lowest full level.
 
     Two mutually exclusive regularizations of a calm column are offered,
     because the two schemes this model carries disagree about it.
@@ -144,19 +143,19 @@ def monin_obukhov_diffusivity_profile(z, u_star, b_star, h, *,
                                       frac_inner: float = 0.1,
                                       options=None):
     """Stability-dependent ``(K_m, K_h)`` at heights ``z`` above the
-    surface: Isca ``diffusivity.diffusivity_pbl`` with ``mo_diff``.
+    surface: FHZ06 eqs. 17-18 over the full similarity functions.
 
     ``z`` is (m, npts), ``u_star``, ``b_star`` and ``h`` are (npts,).
     ``options`` is a
     :class:`~tropoi.physics.monin_obukhov.MoninObukhovOptions` (its
-    defaults, i.e. Isca's, when None).
+    defaults, i.e. those of FMS, when None).
 
     Three regions, with ``h_i = frac_inner h``:
 
     * ``z < h_i`` - the surface layer proper, ``K = k u* z / phi(zeta(z))``
       with ``zeta(z) = -k b* z / u*^2``: the full Monin-Obukhov profile,
       evaluated at the height in question.
-    * ``h_i <= z < h`` - the outer layer. Isca does *not* continue to
+    * ``h_i <= z < h`` - the outer layer. The scheme does *not* continue to
       evaluate ``phi`` here. It takes ``K(h_i)`` and scales it::
 
           K = K(h_i) (z / h_i) (1 - (z - h_i)/(h - h_i))^2
@@ -174,8 +173,7 @@ def monin_obukhov_diffusivity_profile(z, u_star, b_star, h, *,
     ``K(h_i) z / h_i = k u* z``, so the two differ only by the stability
     factor. The agreement is to rounding, not bit for bit, because this
     route multiplies and divides by ``h_i`` where the FHZ06 one does not;
-    it is checked in the tests at ~1e-15 relative. That identity is what
-    makes the FHZ06 taper already Isca-consistent in the neutral limit.
+    it is checked in the tests at ~1e-15 relative.
     """
     from tropoi.physics.monin_obukhov import MoninObukhovOptions, diffusivities
     xp = _xp(z, u_star)

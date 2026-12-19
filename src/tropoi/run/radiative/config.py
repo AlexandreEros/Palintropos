@@ -67,8 +67,8 @@ class RadiativeConfig:
     surface: Optional[dict] = None
     # bulk surface exchange: tropoi.physics.surface.sensible_heat_flux
     # options, plus "implicit" for the backward-Euler exchange. "scheme":
-    # "monin_obukhov" with "monin_obukhov": {...} selects Isca's full
-    # surface layer instead of FHZ06, and must match the same two keys in
+    # "monin_obukhov" with "monin_obukhov": {...} selects the full
+    # Monin-Obukhov surface layer instead of FHZ06, and must match the same two keys in
     # "boundary_layer" (see _check_surface_layer_scheme)
     sensible: Optional[dict] = None
     drag: Optional[dict] = None
@@ -80,8 +80,8 @@ class RadiativeConfig:
     # {"roughness_length": m, "critical_richardson": ..., "rich_crit_pbl":
     # ..., "frac_inner": ..., "gustiness": m/s}; left out of the canonical
     # form when unset so every earlier configuration keeps its hash.
-    # "scheme": "monin_obukhov" with "monin_obukhov": {...} selects Isca's
-    # full surface layer instead, and must match the same two keys in
+    # "scheme": "monin_obukhov" with "monin_obukhov": {...} selects the
+    # full Monin-Obukhov surface layer instead, and must match the same two keys in
     # "sensible" (see _check_surface_layer_scheme)
     boundary_layer: Optional[dict] = None
     internal_heat_flux: float = 0.0
@@ -326,14 +326,16 @@ def earth_gray_dry(experiment_id: Optional[str] = None, *, days: int = 300,
         **_t21())
 
 
-# Isca exp/test_cases/grey_mars `bk` (25 levels, commit d1321ac3)
+# Isca exp/test_cases/grey_mars `bk` (25 levels, commit d1321ac3). Values copied
+# from a GPL-3.0 project; license unresolved, see THIRD_PARTY_NOTICES.md.
 ISCA_GREY_MARS_SIGMA = (
     0.0, 1.53008955e-04, 4.63790800e-04, 1.10977640e-03, 2.37044150e-03, 4.74479200e-03,
     9.12245300e-03, 1.70677050e-02, 3.12516100e-02, 5.59939500e-02, 9.76165000e-02,
     1.63754900e-01, 2.60315150e-01, 3.85974250e-01, 5.28084800e-01, 6.65956600e-01,
     7.81088000e-01, 8.65400050e-01, 9.21109250e-01, 9.55343500e-01, 9.75416950e-01,
     9.86856800e-01, 9.93269300e-01, 9.96830200e-01, 9.98799150e-01, 1.0)
-_ISCA_RHO_CP = 1.035e3 * 3989.24495292815      # Isca constants RHO0 * CP_OCEAN
+# Sea water, J m^-3 K^-1: RHO0 * CP_OCEAN of FMS constants/gfdl_constants.fh
+_SEA_WATER_RHO_CP = 1.035e3 * 3989.24495292815
 
 
 def _time_of_perihelion_for_equinox_start(period: float, eccentricity: float,
@@ -389,10 +391,9 @@ def mars_gray_flat_dev(experiment_id: Optional[str] = None, *, days: int = 30,
     everything else and removes that last difference: the surface exchange
     becomes Isca's iterated Monin-Obukhov drag and the K profile its
     stability-dependent K_m and K_h
-    (:mod:`tropoi.physics.monin_obukhov`; Isca's three published kernel
-    checksums reproduce exactly as aggregates and its per-column published
-    scales elementwise to a few ulp - see docs/radiation/MONIN_OBUKHOV.md
-    §4, which keeps the two claims apart).
+    (:mod:`tropoi.physics.monin_obukhov`; ported from NOAA-GFDL FMS and checked
+    against its published answers and an independent solution - see
+    docs/radiation/MONIN_OBUKHOV.md §4).
     It implies ``boundary_layer`` and runs Isca's own namelist defaults,
     which its grey-Mars test case does not override: rich_crit 2.0,
     drag_min 1e-5, stable_option 1. The surface-layer critical Richardson
@@ -442,7 +443,7 @@ def mars_gray_flat_dev(experiment_id: Optional[str] = None, *, days: int = 30,
                     "spin": {"mean_solar_day": 88440.0,
                              "subsolar_longitude_at_epoch_deg": 0.0}},
         convection=None if boundary_layer else {"timescale": 0.0},
-        surface={"heat_capacity": 2.0 * _ISCA_RHO_CP, "albedo": 0.3, "emissivity": 1.0,
+        surface={"heat_capacity": 2.0 * _SEA_WATER_RHO_CP, "albedo": 0.3, "emissivity": 1.0,
                  "initial_temperature": 285.0},
         sensible=sensible,
         boundary_layer=bl,

@@ -39,7 +39,10 @@ def rayleigh_sponge_damping(sigma_full, n_degrees: int, *, reference_pressure: f
     planet the two differ by the surface-pressure variation. Temperature and
     ln p_s are untouched. Its kinetic-energy loss is returned as heat by
     :class:`MomentumSinkHeating` like any other damper (Isca's
-    ``do_conserve_energy``)."""
+    ``do_conserve_energy``).
+
+    The formula was read from Isca (GPL-3.0); the license of this function is
+    unresolved (THIRD_PARTY_NOTICES.md)."""
     from tropoi.temporal.hooks import DiagonalDamping
     sigma = np.asarray(sigma_full, dtype=np.float64)
     p_b = float(bottom_pressure)

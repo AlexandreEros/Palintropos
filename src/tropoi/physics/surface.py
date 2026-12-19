@@ -78,8 +78,8 @@ def monin_obukhov_sensible_heat_flux(surface_temperature, air_temperature,
                                      roughness_length: float = 3.21e-5,
                                      roughness_heat: Optional[float] = None,
                                      gustiness: float = 0.0, options=None):
-    """Upward sensible heat flux (W m^-2) with Monin-Obukhov exchange, as
-    Isca assembles it in ``surface_flux.F90``:
+    """Upward sensible heat flux (W m^-2) with Monin-Obukhov exchange, driven
+    by a potential-temperature difference as in Isca's surface flux:
 
         H = rho c_p C_t |v| (T_s - theta_a),
         theta_a = T_a (p_s / p_a)^kappa,   kappa = R / c_p.
