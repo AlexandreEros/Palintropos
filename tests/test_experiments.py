@@ -277,7 +277,7 @@ schema = "palintropos.experiment/1"
 model = "radiative"
 [planet]
 radius_m = 6.371e6
-rotation_period = "86164 s"
+rotation_period = "86163.93442622951 s"   # the sidereal rotation of a 1 d solar day in a 365 d year
 gravity_m_s2 = 9.81
 mean_solar_day = "1 d"
 subsolar_longitude_at_epoch_deg = 0.0
@@ -515,11 +515,11 @@ def test_a_body_locked_to_its_planet_is_not_locked_to_its_star():
 
 
 def test_one_rotation_drives_the_atmosphere_and_the_sky():
-    _, resolved = resolve("dev-mars-gray-flat", ['planet.rotation_period="24 h"'])
+    _, resolved = resolve("dev-thai-ben2", ['planet.rotation_period="24 h"'])
     assert resolved.config.omega == 2.0 * math.pi / 86400.0
     assert _rotation(resolved).rotation.angular_speed == resolved.config.omega
 
 
 def test_two_different_rotations_are_refused():
     with pytest.raises(DocumentError, match="one rotation"):
-        resolve("dev-mars-gray-flat", ['planet.mean_solar_day="24 h"'])
+        resolve("dev-thai-ben2", ['planet.mean_solar_day="24 h"'])
