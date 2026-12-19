@@ -38,16 +38,19 @@ They were written from `monin_obukhov_kernel.F90` of
 closely. That kernel is part of GFDL's Flexible Modeling System (FMS), and
 [FMS](https://github.com/NOAA-GFDL/FMS) now publishes the corresponding
 routines under Apache-2.0 (`monin_obukhov/include/monin_obukhov_inter.inc`,
-relicensed in commit `0fe5cef4`).
+read at commit `370bbf66`).
 
 ### Legendre CUDA kernels
 
-- `src/tropoi/spatial/transforms/cuda/legendre.cu`
-- `src/tropoi/spatial/transforms/cuda/sh_matrix.cu` (its `P_m^m` loop)
+- `src/tropoi/spatial/transforms/cuda/legendre.cu` (legacy transform): the
+  whole routine matches `plgndr` of *Numerical Recipes* (Press et al.) in names
+  and statement order.
+- `src/tropoi/spatial/transforms/cuda/sh_matrix.cu` (every GPU transform): only
+  the short loop that computes `P_m^m` matches.
 
-They match the routine `plgndr` of *Numerical Recipes* (Press et al.), whose
-code is not freely redistributable, in names and statement order. Their origin
-is not recorded.
+Their origin is not recorded. The
+[publisher](https://numerical.recipes/) sells the *Numerical Recipes* code
+under noncommercial single-user and commercial institutional licenses.
 
 ## Sources used without incorporating licensed code
 
@@ -58,15 +61,24 @@ uses add no license condition.
   `src/tropoi/physics/`, and `drag.py` and `boundary_layer.py` in
   `src/tropoi/temporal/tendencies/`, implement formulas and parameter values
   read from Isca in differently structured code; a few one-line expressions
-  coincide.
+  coincide. The 25-level grey-Mars sigma grid and the slab heat capacity in
+  `src/tropoi/run/radiative/config.py`, the `dev-mars-gray-flat*` experiment
+  definitions and `tests/test_radiative_dynamical.py` are copied parameter
+  values.
 - **NVIDIA torch-harmonics** (BSD-3-Clause): the separable transform follows
   its factorization and normalization convention. No code is included.
+- **Spherical Harmonics Explorer**, Maurer GEM Lab (CC BY 4.0): the terrain
+  globe follows its
+  [interaction design](https://maurer-gemlab.github.io/Potential_Field_Theory/).
+  No code is included.
 - **refractiveindex.info database** (CC0 1.0; Polyanskiy, *Sci. Data* 11, 94,
   2024): dispersion coefficients in `src/tropoi/physics/data/rayleigh.toml`.
 - **MOLA MEGDR** (NASA PDS, `MGS-M-MOLA-5-MEGDR-L3-V1.0`): the reduced Mars
   terrain and the images and pages made from it under `docs/` (repository
-  only). NASA states that its content is generally not subject to copyright in
-  the United States and asks to be acknowledged as the source.
+  only). NASA's [media guidelines](https://www.nasa.gov/nasa-brand-center/images-and-media/)
+  state that NASA content is generally not subject to copyright in the United
+  States and ask for acknowledgement; no terms specific to this dataset were
+  found.
 
 Opacity tables are not distributed: `tools/radiation/opacity` downloads the
 SOCRATES/ROCKE-3D files from NASA. Python dependencies are installed

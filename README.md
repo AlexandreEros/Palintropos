@@ -544,8 +544,9 @@ Details: [current limitations](docs/KNOWN_LIMITATIONS.md).
 
 Original Palintropos material is under the [BSD Zero Clause License](LICENSE)
 (0BSD): use it for anything, commercial or proprietary, without attribution.
-Third-party material keeps its own terms, and the license of a few files,
-including the Monin–Obukhov surface layer, is **not yet resolved**; both are
+Third-party material keeps its own terms. The license of the Monin–Obukhov
+surface layer and of two Legendre CUDA kernels, one of which every GPU
+spherical-harmonic transform uses, is **not yet resolved**. Both groups are
 listed in [THIRD_PARTY_NOTICES.md](THIRD_PARTY_NOTICES.md).
 
 ## Navigating the repository

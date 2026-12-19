@@ -2,15 +2,15 @@
 dependent vertical diffusivities, in the formulation Isca's grey-Mars
 experiment runs.
 
-This is an independent Python reimplementation of the published
-Monin-Obukhov surface-layer formulation of the GFDL Flexible Modeling
-System as carried by Isca (``ExeClim/Isca``, GPL-3.0) at commit
+This follows, in Python, the Monin-Obukhov surface layer of the GFDL
+Flexible Modeling System as carried by Isca (``ExeClim/Isca``, GPL-3.0) at commit
 ``d1321ac3``: ``src/atmos_param/monin_obukhov/monin_obukhov.F90`` and its
 kernel ``monin_obukhov_kernel.F90``, with the diffusivity structure of
 ``src/atmos_param/diffusivity/diffusivity.F90`` and the flux assembly of
-``src/coupler/surface_flux.F90``. No Fortran source is copied; the
-formulation, its numerical safeguards and its defaults were read from
-those files and re-expressed here. See ``docs/radiation/MONIN_OBUKHOV.md``
+``src/coupler/surface_flux.F90``. It was written from those files and keeps
+the kernel's decomposition, order of operations and most local names, so it
+is not an independent implementation; its license is unresolved (see
+``THIRD_PARTY_NOTICES.md``). See ``docs/radiation/MONIN_OBUKHOV.md``
 for the provenance record, the verified agreement and the differences that
 remain. That record keeps two kinds of agreement apart, and so should any
 summary of it: Isca's three published kernel checksums reproduce *exactly*,
