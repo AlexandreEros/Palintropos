@@ -318,7 +318,7 @@ def _frictional_heating(cfg: RadiativeConfig, model, dampers, lagged_drag):
 
 
 def build_boundary_layer(cfg: RadiativeConfig, model, coupling):
-    """The configured §2e boundary layer as a lagged term, or None.
+    """The configured boundary layer as a lagged term, or None.
 
     Needs the coupling's slab temperature, so an adiabatic run
     (``coupling=None``) runs without it like without any other physics.

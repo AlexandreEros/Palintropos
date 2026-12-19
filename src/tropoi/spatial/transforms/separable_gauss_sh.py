@@ -36,8 +36,8 @@ family, not a new basis. It keeps:
   existing ``cuda/sh_matrix.cu`` recurrence, evaluated at longitude zero --
   the same tabulation trick ``representation/visual/evaluate.py`` uses for
   its host-side view synthesis. No new numerical code evaluates the basis,
-  so this backend inherits the dense path's measured accuracy and its
-  documented ``m = 151`` overflow limit instead of acquiring its own.
+  so this backend inherits the dense path's measured accuracy instead of
+  acquiring its own.
 
 Only the *order of summation* differs from the dense path (Fourier sum over
 longitude first, then quadrature sum over latitude, instead of one sum over

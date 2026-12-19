@@ -5,13 +5,13 @@
 
 | | |
 |---|---|
-| Source base commit | `f7f4cdee521cab0f6ff8518639aa519bb9070f6a` (clean working tree) |
+| Source base commit | `d911bc82161bb021987d55c4dcca9aa97d5ad10c` (clean working tree) |
 | Analysed package | `tropoi` under `src/` |
 | Generator | `tools.architecture` 2.3.0 |
 | Toolchain | Python 3.12, grimp 3.17, networkx 3.7 |
 | Command | `python -m tools.architecture.generate` |
 
-Source working tree: **clean**. Content SHA-256: `c00566de1fe50c3975a956922ec3d87db372376caad7add820cbea5bfba6a059`. Generator working tree: **clean**. Per-file hashes and scoped Git status are recorded in `metrics.json`. These describe generation time; --check verifies source and generator content hashes before reusing this context across later commits. The base commit alone does not identify uncommitted source.
+Source working tree: **clean**. Content SHA-256: `264f72a95a01e4dff6c993a13a6d30d0da0749f0e01c0432c550476989825a67`. Generator working tree: **clean**. Per-file hashes and scoped Git status are recorded in `metrics.json`. These describe generation time; --check verifies source and generator content hashes before reusing this context across later commits. The base commit alone does not identify uncommitted source.
 
 ## Reproducing
 
@@ -103,9 +103,9 @@ Three generic rules decide what must be documented (`tools/architecture/coverage
 
 1. **Packages:** every analysed package gets packages/<package>.md with all of its modules, classes and public module-level functions. 32 packages, 32 pages; 217 of 217 modules and 268 of 268 classes rendered (generation fails if any is missing).
 2. **CLI handlers:** every <parser>.set_defaults(<keyword>=<function>) handler gets calls/cli-<name>.mmd. 14 discovered.
-3. **Public Python entry points:** module-level functions exported through some __all__ (re-exports followed) that no analysed function calls; each must be declared as an entry path root or excluded with a reason. 44 candidates: 18 are roots of declared entry paths, 26 excluded with a reason.
+3. **Public Python entry points:** module-level functions exported through some __all__ (re-exports followed) that no analysed function calls; each must be declared as an entry path root or excluded with a reason. 41 candidates: 18 are roots of declared entry paths, 23 excluded with a reason.
 
-The declarations are read from `docs/architecture/entry-points.toml` (SHA-256 `51cdc427140c76f271904021710074a74e72247acf2763a7ea47f6ca52e46726`). Like the layer declaration, they state expectations; unlike it, a gap fails generation: an undeclared candidate, a declared root or exclusion that no longer exists, or a declared narrative page that is missing or does not link its diagram. `--check` therefore fails on any of these too.
+The declarations are read from `docs/architecture/entry-points.toml` (SHA-256 `aa11fca172aea87bfaa92c8d3ae40a900ef0041a75b49de4e6405ce1ea7cd2f0`). Like the layer declaration, they state expectations; unlike it, a gap fails generation: an undeclared candidate, a declared root or exclusion that no longer exists, or a declared narrative page that is missing or does not link its diagram. `--check` therefore fails on any of these too.
 
 What CI establishes: the committed outputs equal what these rules produce from the committed source, and the rules found no undeclared entry point. It does not establish that a diagram is easy to read or that a narrative page is still accurate prose.
 
@@ -165,7 +165,7 @@ The Mermaid tree and the offline atlas each contain every class definition, the 
 
 ### Call graphs (ast)
 
-Each call expression inside a function or method body (nested functions, lambdas, and comprehensions are attributed to the enclosing function) is classified as `internal` (resolved to an analysed definition), `external` (resolved to a name outside the package), `builtin` (an unshadowed builtin), or `unresolved`. Totals: builtin 5255, external 3294, internal 4150, unresolved 5552.
+Each call expression inside a function or method body (nested functions, lambdas, and comprehensions are attributed to the enclosing function) is classified as `internal` (resolved to an analysed definition), `external` (resolved to a name outside the package), `builtin` (an unshadowed builtin), or `unresolved`. Totals: builtin 5247, external 3288, internal 4134, unresolved 5557.
 
 | Edge kind | Syntax | What it claims |
 |---|---|---|

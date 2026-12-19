@@ -1316,11 +1316,6 @@
       "target": "tropoi.physics.monin_obukhov.MoninObukhovConvergenceError"
     },
     {
-      "kind": "call",
-      "source": "tropoi.physics.monin_obukhov.SurfaceExchange.require_convergence",
-      "target": "tropoi.physics.monin_obukhov._xp"
-    },
-    {
       "kind": "instantiate",
       "source": "tropoi.physics.monin_obukhov.diffusivities",
       "target": "tropoi.physics.monin_obukhov.MoninObukhovOptions"
@@ -1383,11 +1378,6 @@
     {
       "kind": "call",
       "source": "tropoi.physics.monin_obukhov.stability_derivative_m",
-      "target": "tropoi.physics.monin_obukhov._split"
-    },
-    {
-      "kind": "call",
-      "source": "tropoi.physics.monin_obukhov.stability_derivative_m",
       "target": "tropoi.physics.monin_obukhov._xp"
     },
     {
@@ -1403,11 +1393,6 @@
     {
       "kind": "call",
       "source": "tropoi.physics.monin_obukhov.stability_derivative_t",
-      "target": "tropoi.physics.monin_obukhov._split"
-    },
-    {
-      "kind": "call",
-      "source": "tropoi.physics.monin_obukhov.stability_derivative_t",
       "target": "tropoi.physics.monin_obukhov._xp"
     },
     {
@@ -1418,7 +1403,7 @@
     {
       "kind": "call",
       "source": "tropoi.physics.monin_obukhov.stability_integral_m",
-      "target": "tropoi.physics.monin_obukhov._split"
+      "target": "tropoi.physics.monin_obukhov._integral_stable"
     },
     {
       "kind": "call",
@@ -1433,7 +1418,7 @@
     {
       "kind": "call",
       "source": "tropoi.physics.monin_obukhov.stability_integral_t",
-      "target": "tropoi.physics.monin_obukhov._split"
+      "target": "tropoi.physics.monin_obukhov._integral_stable"
     },
     {
       "kind": "call",
@@ -1698,26 +1683,6 @@
     {
       "kind": "instantiate",
       "source": "tropoi.physics.radiation.gray.frierson_longwave",
-      "target": "tropoi.physics.radiation.gray.OpticalDepthProfile"
-    },
-    {
-      "kind": "instantiate",
-      "source": "tropoi.physics.radiation.gray.isca_mars_longwave",
-      "target": "tropoi.physics.radiation.gray.GrayLongwave"
-    },
-    {
-      "kind": "instantiate",
-      "source": "tropoi.physics.radiation.gray.isca_mars_longwave",
-      "target": "tropoi.physics.radiation.gray.OpticalDepthProfile"
-    },
-    {
-      "kind": "instantiate",
-      "source": "tropoi.physics.radiation.gray.isca_mars_shortwave",
-      "target": "tropoi.physics.radiation.gray.GrayShortwave"
-    },
-    {
-      "kind": "instantiate",
-      "source": "tropoi.physics.radiation.gray.isca_mars_shortwave",
       "target": "tropoi.physics.radiation.gray.OpticalDepthProfile"
     },
     {
@@ -6729,6 +6694,11 @@
       "kind": "call",
       "source": "tropoi.representation.visual.sky._optics_block",
       "target": "tropoi.representation.visual.colour.bin_weights"
+    },
+    {
+      "kind": "call",
+      "source": "tropoi.representation.visual.sky._optics_block",
+      "target": "tropoi.representation.visual.colour.cie_notice"
     },
     {
       "kind": "call",
@@ -11771,26 +11741,6 @@
       "target": "tropoi.run.radiative.config._t21"
     },
     {
-      "kind": "instantiate",
-      "source": "tropoi.run.radiative.config.mars_gray_flat_dev",
-      "target": "tropoi.run.radiative.config.RadiativeConfig"
-    },
-    {
-      "kind": "call",
-      "source": "tropoi.run.radiative.config.mars_gray_flat_dev",
-      "target": "tropoi.run.radiative.config._preset_id"
-    },
-    {
-      "kind": "call",
-      "source": "tropoi.run.radiative.config.mars_gray_flat_dev",
-      "target": "tropoi.run.radiative.config._t21"
-    },
-    {
-      "kind": "call",
-      "source": "tropoi.run.radiative.config.mars_gray_flat_dev",
-      "target": "tropoi.run.radiative.config._time_of_perihelion_for_equinox_start"
-    },
-    {
       "kind": "call",
       "source": "tropoi.run.radiative.config.thai_dry_dev",
       "target": "tropoi.physics.thermodynamics.heat_capacity"
@@ -14263,22 +14213,7 @@
     {
       "kind": "self",
       "source": "tropoi.spatial.transforms.spherical_harmonics.LatLonSphericalHarmonics.__init__",
-      "target": "tropoi.spatial.transforms.spherical_harmonics.LatLonSphericalHarmonics._normalization_factor"
-    },
-    {
-      "kind": "self",
-      "source": "tropoi.spatial.transforms.spherical_harmonics.LatLonSphericalHarmonics.__init__",
       "target": "tropoi.spatial.transforms.spherical_harmonics.LatLonSphericalHarmonics.set_grid"
-    },
-    {
-      "kind": "self",
-      "source": "tropoi.spatial.transforms.spherical_harmonics.LatLonSphericalHarmonics._normalization_factor",
-      "target": "tropoi.spatial.transforms.spherical_harmonics.LatLonSphericalHarmonics._factorial"
-    },
-    {
-      "kind": "self",
-      "source": "tropoi.spatial.transforms.spherical_harmonics.LatLonSphericalHarmonics.set_grid",
-      "target": "tropoi.spatial.transforms.spherical_harmonics.LatLonSphericalHarmonics.compute_legendre"
     },
     {
       "kind": "call",
@@ -17391,17 +17326,17 @@
       "type": "function"
     },
     {
+      "id": "tropoi.physics.monin_obukhov._integral_stable",
+      "kind": "function",
+      "module": "tropoi.physics.monin_obukhov",
+      "qualname": "_integral_stable",
+      "type": "function"
+    },
+    {
       "id": "tropoi.physics.monin_obukhov._phi_stable",
       "kind": "function",
       "module": "tropoi.physics.monin_obukhov",
       "qualname": "_phi_stable",
-      "type": "function"
-    },
-    {
-      "id": "tropoi.physics.monin_obukhov._split",
-      "kind": "function",
-      "module": "tropoi.physics.monin_obukhov",
-      "qualname": "_split",
       "type": "function"
     },
     {
@@ -17955,20 +17890,6 @@
       "kind": "function",
       "module": "tropoi.physics.radiation.gray",
       "qualname": "frierson_longwave",
-      "type": "function"
-    },
-    {
-      "id": "tropoi.physics.radiation.gray.isca_mars_longwave",
-      "kind": "function",
-      "module": "tropoi.physics.radiation.gray",
-      "qualname": "isca_mars_longwave",
-      "type": "function"
-    },
-    {
-      "id": "tropoi.physics.radiation.gray.isca_mars_shortwave",
-      "kind": "function",
-      "module": "tropoi.physics.radiation.gray",
-      "qualname": "isca_mars_shortwave",
       "type": "function"
     },
     {
@@ -21959,6 +21880,13 @@
       "kind": "function",
       "module": "tropoi.representation.visual.colour",
       "qualname": "cie_1931",
+      "type": "function"
+    },
+    {
+      "id": "tropoi.representation.visual.colour.cie_notice",
+      "kind": "function",
+      "module": "tropoi.representation.visual.colour",
+      "qualname": "cie_notice",
       "type": "function"
     },
     {
@@ -28325,13 +28253,6 @@
       "type": "function"
     },
     {
-      "id": "tropoi.run.radiative.config.mars_gray_flat_dev",
-      "kind": "function",
-      "module": "tropoi.run.radiative.config",
-      "qualname": "mars_gray_flat_dev",
-      "type": "function"
-    },
-    {
       "id": "tropoi.run.radiative.config.thai_dry_dev",
       "kind": "function",
       "module": "tropoi.run.radiative.config",
@@ -31444,27 +31365,6 @@
       "kind": "method",
       "module": "tropoi.spatial.transforms.spherical_harmonics",
       "qualname": "LatLonSphericalHarmonics.__init__",
-      "type": "function"
-    },
-    {
-      "id": "tropoi.spatial.transforms.spherical_harmonics.LatLonSphericalHarmonics._factorial",
-      "kind": "method",
-      "module": "tropoi.spatial.transforms.spherical_harmonics",
-      "qualname": "LatLonSphericalHarmonics._factorial",
-      "type": "function"
-    },
-    {
-      "id": "tropoi.spatial.transforms.spherical_harmonics.LatLonSphericalHarmonics._normalization_factor",
-      "kind": "method",
-      "module": "tropoi.spatial.transforms.spherical_harmonics",
-      "qualname": "LatLonSphericalHarmonics._normalization_factor",
-      "type": "function"
-    },
-    {
-      "id": "tropoi.spatial.transforms.spherical_harmonics.LatLonSphericalHarmonics.compute_legendre",
-      "kind": "method",
-      "module": "tropoi.spatial.transforms.spherical_harmonics",
-      "qualname": "LatLonSphericalHarmonics.compute_legendre",
       "type": "function"
     },
     {

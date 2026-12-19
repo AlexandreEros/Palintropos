@@ -32,6 +32,7 @@ flowchart LR
     subgraph g_tropoi_orepresentation_ovisual_ocolour["representation.visual.colour"]
         n_tropoi_orepresentation_ovisual_ocolour_obin__weights["bin#95;weights()"]
         n_tropoi_orepresentation_ovisual_ocolour_ocie__1931["cie#95;1931()"]
+        n_tropoi_orepresentation_ovisual_ocolour_ocie__notice["cie#95;notice()"]
         n_tropoi_orepresentation_ovisual_ocolour_oomitted__fraction["omitted#95;fraction()"]
     end
     subgraph g_tropoi_orepresentation_ovisual_osky["representation.visual.sky"]
@@ -74,6 +75,7 @@ flowchart LR
     n_tropoi_orepresentation_ovisual_ocolour_obin__weights --> n_tropoi_orepresentation_ovisual_ocolour_ocie__1931
     n_tropoi_orepresentation_ovisual_ocolour_oomitted__fraction --> n_tropoi_orepresentation_ovisual_ocolour_ocie__1931
     n_tropoi_orepresentation_ovisual_osky_o__optics__block --> n_tropoi_orepresentation_ovisual_ocolour_obin__weights
+    n_tropoi_orepresentation_ovisual_osky_o__optics__block --> n_tropoi_orepresentation_ovisual_ocolour_ocie__notice
     n_tropoi_orepresentation_ovisual_osky_o__optics__block --> n_tropoi_orepresentation_ovisual_ocolour_oomitted__fraction
     n_tropoi_orepresentation_ovisual_osky_o__species__block --> n_tropoi_ophysics_orayleigh_orayleigh__cross__section
     n_tropoi_orepresentation_ovisual_osky_o__write__page --> n_tropoi_orepresentation_ovisual_osky_orender__page

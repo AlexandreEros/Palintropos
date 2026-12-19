@@ -122,7 +122,7 @@ class ColumnPhysics:
             if stale:
                 raise ValueError(
                     f"{stale} does not apply to the monin_obukhov scheme; set "
-                    "monin_obukhov.rich_crit (Isca's default is 2.0, against "
+                    "monin_obukhov.rich_crit (the default is 2.0, against "
                     "FHZ06's 1.0)")
         self._flux_options = {k: v for k, v in options.items() if k not in structural}
         self._cached: Optional[RadiativeFluxes] = None
@@ -176,7 +176,7 @@ class ColumnPhysics:
         advances the slab.
 
         With ``"scheme": "monin_obukhov"`` the exchange coefficient and the
-        thermodynamic difference come from Isca's iterated surface layer
+        thermodynamic difference come from the iterated surface layer
         (:func:`~tropoi.physics.surface.monin_obukhov_sensible_heat_flux`)
         instead of the FHZ06 forms, and the whole solve is kept on
         ``last_exchange`` for diagnostics; a column whose iteration fails

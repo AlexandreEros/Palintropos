@@ -47,20 +47,15 @@ Y_l^m(θ, λ) = N_l^m · P_l^m(cos θ) · e^{imλ},      N_l^m = sqrt( (2l+1)/(4
 
 - `θ` = **colatitude** (0 at north pole), `λ` = longitude, m ≥ 0 only.
 - The Condon–Shortley factor `(−1)^m` is folded into the associated Legendre functions
-  inside the CUDA kernels ([legendre.cu](transforms/cuda/legendre.cu),
-  [sh_matrix.cu](transforms/cuda/sh_matrix.cu)) via the seed
-  `P_m^m = (−1)^m (2m−1)!! (1−x²)^{m/2}`; the Python-side normalization deliberately does
-  *not* apply it a second time (the "FIX" comments in
-  [spherical_harmonics.py](transforms/spherical_harmonics.py) record a
-  past double-phase bug).
+  inside the CUDA kernel ([sh_matrix.cu](transforms/cuda/sh_matrix.cu)), as in
+  `P_m^m = (−1)^m (2m−1)!! (1−x²)^{m/2}`. Python code must not apply it again.
 - Orthonormality means `∫ Y_l^m (Y_{l'}^{m'})* dΩ = δ_ll' δ_mm'`, so a constant field maps to
   `a_00 = sqrt(4π) · c`. **[measured]**: the geodesic transform reproduces `a_00 = sqrt(4π)`
   and `a_10 = sqrt(4π/3)` for `f = 1` and `f = sin φ` to 15 digits (resolution 3, l_max 5).
-- Degree recursion in both kernels is the standard
-  `P_l^m = [(2l−1)x P_{l−1}^m − (l+m−1)P_{l−2}^m]/(l−m)`; normalization uses `lgamma` to
-  avoid factorial overflow. Note the *normalization is applied after the unnormalized
-  recursion*, so very high degrees (l ≳ 150) would overflow before normalizing; irrelevant
-  at the documented L=21–63 examples but a known scaling limit.
+- The kernel recurs on the normalized functions `Q_lm = N_l^m P_l^m` themselves,
+  `x Q_lm = c_{l+1} Q_{l+1,m} + c_l Q_{l−1,m}` with `c_l = sqrt((l²−m²)/(4l²−1))`, so no
+  factorial is formed and nothing overflows
+  ([derivation and measured accuracy](transforms/cuda/README.md#numerics)).
 
 ### 2.2 Spectral coefficient layout
 
@@ -183,6 +178,6 @@ Held–Suarez is not general planetary-climate validation.
 Solvers use CuPy/CUDA float64/complex128. Host synthesis, saved-run reading,
 terrain-file reading and many interface tests run on CPU. Dense transforms
 cost O(N L^2) and about `16*N*(L+1)*(L+2)/2` bytes per complex basis matrix;
-unnormalized Legendre recurrences also limit very high degree. Windows
+Windows
 display GPUs can hit TDR timeouts. See [current limitations](../../../docs/KNOWN_LIMITATIONS.md)
 and [architecture](../../../docs/ARCHITECTURE.md#cpu-and-gpu-requirements).

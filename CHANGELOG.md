@@ -86,6 +86,16 @@ software, never a planetary result:
 
 ### Removed
 
+- **The flat-Mars experiments** `dev-mars-gray-flat`, `-sponge`, `-sponge-implicit`,
+  `-bl` and `-bl-most`, with their presets, Isca's sigma grid, and
+  `isca_mars_longwave` and `isca_mars_shortwave` (use `OpticalDepthProfile` with
+  `GrayLongwave` or `GrayShortwave`). Reproducing Isca is no longer a goal. Every
+  component they used remains and can be selected from a document. Their files,
+  which contain that grid, are removed as well;
+  [FLAT_MARS_RECORD.md](docs/radiation/FLAT_MARS_RECORD.md) keeps the outcomes and
+  replaces the plan and the audit. `judge_mars_pilot.py`, which applied only
+  their criteria, is removed.
+- `transforms/cuda/legendre.cu`, whose only user was the legacy transform.
 - `tropoi run bve --preset`, `tropoi list presets` and `tropoi.run.bve.presets`.
   The two bundles are the experiments `rh4` and `two-vortices-quick`
   (`tropoi run rh4`), which resolve to the same configurations.
@@ -93,9 +103,26 @@ software, never a planetary result:
 
 ### Changed
 
+- **The top sponge and the boundary-layer depth no longer rest on Isca** (GPL-3.0). The
+  sponge's source is Polvani & Kushner (2002), para. 24; its expression, the formula as
+  printed there, is unchanged, and its rates and signature equal those recorded by THAI
+  Ben 2 run C. The depth search is rewritten from Frierson et al. (2006), eq. 16, and
+  is bit-identical on 720 000 random columns in NumPy and in CuPy.
+- **The spherical-harmonic basis kernel is rewritten** (`sh_matrix.cu`, used by every
+  GPU transform). It recurs on the normalized functions and forms no factorial. The
+  previous kernel returned wrong values from degree 88, so any transform above
+  `l_max = 87` was wrong; below that, results change at rounding level (at most 8e-14 in
+  a basis value) and the error against SciPy falls by about a factor of two. A GPU run made
+  before this change therefore cannot be continued bit for bit after it: `--continue-from`
+  across it stops at the first difference. Use the run's recorded commit. The legacy
+  `LatLonSphericalHarmonics` takes its tables from the same kernel.
+- **The Monin–Obukhov modules are rewritten from NOAA-GFDL FMS** (Apache-2.0) instead of
+  Isca (GPL-3.0). On 200 000 random columns and three option sets the host solve is
+  bit-identical to the previous one. The constants `ISCA_*` are renamed `MAX_ITER`,
+  `TOLERANCE`, `ZETA_MIN`, `SMALL` and `USTAR_MIN`.
 - **A radiative–dynamical time step no longer has to divide 86 400 s**
   ([#99]). `RadiativeConfig` accepts any positive `dt` and any
-  `radiation_interval`; Isca's 110 s Mars step is admissible. A "day" is
+  `radiation_interval`; a 110 s step is admissible. A "day" is
   now only the reporting unit: day d's sample, state files and checkpoint
   belong to the first step that reaches d × 86 400 s
   (`RadiativeConfig.step_at`), and `series.json` gains `seconds`, each
@@ -229,13 +256,13 @@ remain outstanding (see [Limitations](#limitations)).
   not a THAI validation.
 - **opt-in** — A layer-linear longwave thermal source,
   `Radiation(source="layer-linear")` ([#54]). The default remains `linear`.
-- **development** — Flat-Mars development toward Isca M-I (Thomson & Vallis
+- **development** — (Presets since removed, see [Unreleased](#unreleased).)
+  Flat-Mars development toward Isca M-I (Thomson & Vallis
   2019) ([#35], [#36], [#37], [#38]): presets `dev-mars-gray-flat`,
   `-sponge`, `-sponge-implicit`, `-bl` and `-bl-most`; a vertical-path
   shortwave (`VerticalPathShortwave`); an explicit-σ (`interfaces`) grid
-  kind; tide and verdict tools in `tools/radiation/`. Plan:
-  [MARS_MI_PLAN.md](docs/radiation/MARS_MI_PLAN.md); what its criteria
-  rest on: [MARS_MI_REQUIREMENTS_AUDIT.md](docs/radiation/MARS_MI_REQUIREMENTS_AUDIT.md)
+  kind; tide and verdict tools in `tools/radiation/`. Outcomes:
+  [FLAT_MARS_RECORD.md](docs/radiation/FLAT_MARS_RECORD.md)
   (see [Validation](#validation)).
 - **opt-in** — Numerical and physical components developed for that work,
   each off unless configured:
@@ -245,7 +272,7 @@ remain outstanding (see [Limitations](#limitations)).
   - boundary-layer diffusion (FHZ06 stress and implicit vertical
     diffusion, `BoundaryLayerDiffusion`) ([#38]);
   - a Monin–Obukhov surface layer and stability-dependent diffusivity
-    following Isca's grey-Mars formulation, with an optional fused CUDA
+    from NOAA-GFDL FMS, with an optional fused CUDA
     Newton kernel (`"fused_kernel": true`) ([#42];
     [MONIN_OBUKHOV.md](docs/radiation/MONIN_OBUKHOV.md)).
 
@@ -542,17 +569,18 @@ unchanged and were not re-run.
     year-long runs.
   - *What the historical verdicts do and do not establish.* Criteria
     M1–M7 and N1 were pre-registered, and M1 (winds), M5, M6 and M7 were
-    recorded as not met. The [requirements audit](docs/radiation/MARS_MI_REQUIREMENTS_AUDIT.md)
-    found that none of them comes from the paper. M2–M4 and M6 reuse
+    recorded as not met. A later audit
+    ([record](docs/radiation/FLAT_MARS_RECORD.md)) found that none of them comes from the paper. M2–M4 and M6 reuse
     thresholds calibrated after the fact on dry gray Earth; the others have
     no recorded basis. M2 and M6 judge quantities that Isca's M-I removes
     by construction with its mass and energy fixers. M5's 11–16 h window
     conflicts with M-I's slab, and M7 was judged on wind speed rather than
     the registered |u|. These "not met" verdicts are therefore failed
     project predictions and thresholds, not evidence of a model defect.
-    The criteria, measurements and verdict files stay on record unchanged.
-  - The Monin–Obukhov kernels reproduce Isca's published checksums at
-    0 ulp and its per-column literals to the literals' precision ([#42]).
+    The criteria and verdicts stay on record as they were.
+  - The Monin–Obukhov kernels reproduce every per-element answer key of
+    NOAA-GFDL FMS exactly, and agree with an independent solution of the same
+    equations to the scheme's stopping tolerance ([#42]).
     In a 60-day comparison with FHZ06 (one run per configuration),
     Monin–Obukhov moved only the boundary-layer kinetic sink and depth
     beyond the day-to-day spread ([#38]).
@@ -645,9 +673,13 @@ unchanged and were not re-run.
   for each benchmark whose capability it changed.
 - **Platform**: the native CPU libraries need GCC or Clang (no MSVC), so
   CPU execution and CPU verification are unavailable on native Windows.
-- **Licensing**: the repository has no `LICENSE` file, while the
-  Monin–Obukhov formulation follows GPL-3.0 Isca. The question was flagged
-  in [#38] and [#42] and is undecided.
+- **Licensing**: original material is under 0BSD ([LICENSE](LICENSE)), the
+  Monin–Obukhov modules under Apache-2.0 and the CIE data under CC BY-SA 4.0.
+  The figures that draw the MRI-JMA Williamson 5 fields are no longer
+  distributed, because the terms of those data are not stated; the results and
+  the notebooks stay. Earlier revisions are described in
+  [docs/LICENSING-HISTORY.md](docs/LICENSING-HISTORY.md). The THAI archive data are used under CC BY 4.0
+  ([THIRD_PARTY_NOTICES.md](THIRD_PARTY_NOTICES.md)).
 
 The full register of present limitations is
 [docs/KNOWN_LIMITATIONS.md](docs/KNOWN_LIMITATIONS.md).

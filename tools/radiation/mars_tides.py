@@ -1,4 +1,4 @@
-"""Diurnal response and thermal tides of a radiative run (GPU), criterion M5.
+"""Diurnal response and thermal tides of a radiative run (GPU).
 
 Rebuilds the model of a finished run from its ``config.json``, loads its last
 checkpoint read-only (the run directory is not modified: nothing is written
@@ -17,7 +17,8 @@ runs include the equation of time, which this basis averages over:
 so S1 and S2 are the migrating diurnal and semidiurnal components, the
 per-longitude mean and linear trend absorb the spin-up drift, and what is
 left (``noise``) is everything else. Writes ``tides.json`` into the named
-evidence directory.
+evidence directory. Its ``M5`` entry applies the thresholds of the flat-Mars
+runs (docs/radiation/FLAT_MARS_RECORD.md), which are not a general criterion.
 
 ``--window after`` (default) continues past the last checkpoint.
 ``--window last`` restores the checkpoint before it and replays the run's

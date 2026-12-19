@@ -6783,18 +6783,6 @@
         },
         {
           "kind": "method",
-          "name": "_factorial"
-        },
-        {
-          "kind": "method",
-          "name": "_normalization_factor"
-        },
-        {
-          "kind": "method",
-          "name": "compute_legendre"
-        },
-        {
-          "kind": "method",
           "name": "inv_transform"
         },
         {

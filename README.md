@@ -155,7 +155,7 @@ Two further drivers build on these cores and on the shared physics:
 
 | Driver | Command | What it runs | Status |
 |---|---|---|---|
-| **Radiative–dynamical** | `python -m tropoi.run.radiative run --preset … --run-dir DIR` | The PE core with radiation, convection, surface and optional boundary-layer physics | Gray Earth and Jupiter presets tested at T21 ([radiation status](docs/radiation/README.md)); Mars and THAI presets are development |
+| **Radiative–dynamical** | `python -m tropoi.run.radiative run --preset … --run-dir DIR` | The PE core with radiation, convection, surface and optional boundary-layer physics | Gray Earth and Jupiter presets tested at T21 ([radiation status](docs/radiation/README.md)); the THAI presets are development |
 | **Airless worlds** | `python -m tropoi.run.airless run --preset … \| --config FILE` | Conduction through stratified regolith under orbital illumination | Verified against analytical solutions and an independent code ([Planet One status](docs/validation/PLANET-ONE-STATUS.md)) |
 
 Both drivers, and the Held–Suarez experiment, are separate programs selected
@@ -539,6 +539,14 @@ environment boundaries. Historical suite counts are not current coverage.
   timeouts (TDR) on large kernels.
 
 Details: [current limitations](docs/KNOWN_LIMITATIONS.md).
+
+## License
+
+Original Palintropos material is under the [BSD Zero Clause License](LICENSE)
+(0BSD): use it for anything, commercial or proprietary, without attribution.
+Third-party material keeps its own terms: the Monin–Obukhov surface layer is
+under Apache-2.0 and the CIE colour-matching data under CC BY-SA 4.0. The THAI comparison figures contain CC BY 4.0 data.
+[THIRD_PARTY_NOTICES.md](THIRD_PARTY_NOTICES.md) lists the files.
 
 ## Navigating the repository
 

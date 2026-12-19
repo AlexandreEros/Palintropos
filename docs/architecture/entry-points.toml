@@ -122,10 +122,6 @@ function = "tropoi.run.radiative.config.jupiter_schneider_liu"
 reason = "reached by name through the run.radiative.config.PRESETS registry (a dict lookup static analysis does not follow)"
 
 [[excluded]]
-function = "tropoi.run.radiative.config.mars_gray_flat_dev"
-reason = "reached by name through the run.radiative.config.PRESETS registry (a dict lookup static analysis does not follow)"
-
-[[excluded]]
 function = "tropoi.run.radiative.config.thai_dry_dev"
 reason = "reached by name through the run.radiative.config.PRESETS registry (a dict lookup static analysis does not follow)"
 
@@ -136,14 +132,6 @@ reason = "returns the configuration entry (file and content hash) that pins a st
 [[excluded]]
 function = "tropoi.physics.radiation.gray.schneider_liu_longwave"
 reason = "gray longwave optical-depth profile (Schneider & Liu 2009); no caller in the package; used by tests and tools/radiation/regimes.py"
-
-[[excluded]]
-function = "tropoi.physics.radiation.gray.isca_mars_longwave"
-reason = "gray Mars longwave optical-depth profile; no caller in the package; used by tests"
-
-[[excluded]]
-function = "tropoi.physics.radiation.gray.isca_mars_shortwave"
-reason = "gray Mars shortwave optical-depth profile; no caller in the package; used by tests"
 
 [[excluded]]
 function = "tropoi.physics.radiation.kdist.ktable_from_spectrum"
@@ -159,7 +147,7 @@ reason = "R / c_p(T) of a mixture; no caller in the package"
 
 [[excluded]]
 function = "tropoi.physics.monin_obukhov.stable_mix"
-reason = "Isca's free-atmosphere stable mixing factor; grey-Mars leaves free_atm_diff off so nothing calls it, but it is part of the referenced formulation and its published checksum is the exact test of the stable branch"
+reason = "the free-atmosphere stable mixing factor of FMS's monin_obukhov; nothing calls it, but FMS publishes its answers, which test the stable branch exactly"
 
 [[excluded]]
 function = "tropoi.physics.monin_obukhov_cuda.surface_drag_fused"

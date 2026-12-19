@@ -38,9 +38,6 @@ CASE
 ``earth-t21``      ``earth-gray-dry`` heated, T21L25, dt 1200 s
 ``earth-t42``      the same at T42, dt 600 s
 ``earth-t85``      the same at T85 (128 x 256), dt 300 s
-``mars-bl-t21``    ``dev-mars-gray-flat-bl``: gray radiation and the FHZ06
-                   boundary layer, no k-tables needed, T21, dt 600 s
-``mars-bl-t42``    the same at T42, dt 300 s
 ``thai-ck-t21``    ``dev-thai-ben2-ck``: correlated-k and the boundary layer,
                    T21L40 (needs ``TROPOI_OPACITY_PATH``)
 =================  =========================================================
@@ -65,7 +62,7 @@ rp = pp.rp
 
 T85 = {"l_max": 86, "retained_truncation": 85, "nlat": 128, "nlon": 256}
 T42 = {"l_max": 43, "retained_truncation": 42, "nlat": 64, "nlon": 128}
-STEPS = {"hs": 40, "earth": 36, "mars": 36, "thai": 36}
+STEPS = {"hs": 40, "earth": 36, "thai": 36}
 
 
 def config(case: str, **cadence):
@@ -84,11 +81,6 @@ def config(case: str, **cadence):
             cfg = cfg.with_(experiment_id=cfg.experiment_id + "-t42", dt=600.0, **T42)
         elif res == "t85":
             cfg = cfg.with_(experiment_id=cfg.experiment_id + "-t85", dt=300.0, **T85)
-    elif case.startswith("mars-bl-"):
-        kind, res = "mars", case.split("-")[2]
-        cfg = PRESETS["dev-mars-gray-flat-bl"]()
-        if res == "t42":
-            cfg = cfg.with_(experiment_id=cfg.experiment_id + "-t42", dt=300.0, **T42)
     elif case == "thai-ck-t21":
         kind, cfg = "thai", PRESETS["dev-thai-ben2-ck"]()
     else:

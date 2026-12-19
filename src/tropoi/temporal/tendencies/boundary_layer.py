@@ -1,7 +1,7 @@
 """Boundary-layer stress and diffusion as a lagged stepper term.
 
 :class:`BoundaryLayerDiffusion` applies the dry boundary layer of
-:mod:`tropoi.physics.boundary_layer` (MARS_MI_PLAN.md §2e) to the
+:mod:`tropoi.physics.boundary_layer` to the
 primitive-equation state: one implicit column solve per step for u, v
 and the dry static energy, with the bulk surface stress as the implicit
 bottom condition of the momentum solve and a zero-flux bottom for the
@@ -15,9 +15,8 @@ the model's product cut.
 A *lagged* term of the semi-implicit stepper, evaluated at the old time
 level with the leapfrog window: the solve runs over the window, so the
 tendency it returns applies exactly the implicit solution - monotone,
-no overshoot, whatever the stiffness (the measured §2e stiffnesses are
-~8 for the stress and ~10^2 for the first interior interface, both far
-beyond an explicit step).
+no overshoot, whatever the stiffness (over a thin lowest layer the stress
+and the first interior interface are far beyond an explicit step).
 
 Energy: the dry-static-energy solve conserves the mass-weighted column
 enthalpy to round-off (zero-flux boundaries, geopotential frozen). The
@@ -31,11 +30,11 @@ whose mass-weighted column integral equals that removal identically
 ``heating=False`` the removal is left to the measured residual, like
 every other sink. Either way the term accumulates its area-mean
 kinetic-energy tendency (W m^-2, negative = removal, via the analyzed
-monopole) so a run records it (§2e "reported" quantities).
+monopole) so a run records it.
 
 The slab temperature it reads is the column coupling's state-grid
 field, carried to the product grid through the spectral basis (one
-analysis and one synthesis per step; stated in §2e).
+analysis and one synthesis per step).
 
 GPU (CuPy), like the model it acts on.
 """
@@ -48,14 +47,14 @@ import numpy as np
 from tropoi.physics.boundary_layer import (boundary_layer_depth, diffusivity_profile,
                                            exchange_coefficient, implicit_column_diffusion,
                                            monin_obukhov_diffusivity_profile)
-from tropoi.physics.monin_obukhov import ISCA_SMALL, MoninObukhovOptions
+from tropoi.physics.monin_obukhov import SMALL, MoninObukhovOptions
 from tropoi.physics.surface import SENSIBLE_SCHEMES
 
 __all__ = ["BoundaryLayerDiffusion"]
 
 
 class BoundaryLayerDiffusion:
-    """FHZ06 bulk stress + implicit K-profile diffusion (plan §2e)."""
+    """FHZ06 bulk stress + implicit K-profile diffusion."""
 
     def __init__(self, model, coupling, *, gravity: float, cp: float,
                  gas_constant: float, dt: float, roughness_length: float,
@@ -243,7 +242,7 @@ class BoundaryLayerDiffusion:
             u_star = exchange.u_star
             h = boundary_layer_depth(z_full, dse, u * u + v * v, g,
                                      critical_richardson=self.rich_crit_pbl,
-                                     wind_floor=0.0, wind_offset=ISCA_SMALL)
+                                     wind_floor=0.0, wind_offset=SMALL)
             k_m, k_h = monin_obukhov_diffusivity_profile(
                 z_interface, u_star, exchange.b_star, h,
                 frac_inner=self.frac_inner, options=self.monin_obukhov)
@@ -289,7 +288,7 @@ class BoundaryLayerDiffusion:
             out[2 * K + k] = m._truncate(sh_p.transform((d_temp[k] / w).reshape(shape)))
 
         # Area-mean kinetic-energy tendency (W m^-2, negative = removal, the
-        # sign the sink comparisons of the plan use) through the analyzed
+        # sign of every other sink) through the analyzed
         # monopole of the column integral; accumulated like the coupling's
         # budget (dt of real time per call).
         column_rate = (mass * kinetic_change).sum(axis=0)
