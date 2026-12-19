@@ -12,26 +12,28 @@ other differences listed in §2e or in `MARS_MI_REQUIREMENTS_AUDIT.md`.
 
 ## 1. Provenance
 
-Read from `ExeClim/Isca` at commit `d1321ac3` on 2026-11-14:
+The surface layer is ported from the GFDL Flexible Modeling System,
+[NOAA-GFDL/FMS](https://github.com/NOAA-GFDL/FMS), at commit
+`370bbf662409ade0e34ee2ae538d14c489ea108c`:
 
 | File | What was taken from it |
 |---|---|
-| `src/atmos_param/monin_obukhov/monin_obukhov_kernel.F90` | the stability functions, their integrals, the Newton solve, `drag_1d`, `diff`, `stable_mix`, and the three published checksums |
-| `src/atmos_param/monin_obukhov/monin_obukhov.F90` | the namelist defaults and the iteration constants |
-| `src/atmos_param/diffusivity/diffusivity.F90` | `pbl_depth`, `diffusivity_pbl` and the `do_simple` branches |
-| `src/coupler/surface_flux.F90` | how the coefficients become a sensible heat flux, and the gustiness |
-| `exp/test_cases/grey_mars/grey_mars_test_case.py` | the grey-Mars namelist settings |
+| `monin_obukhov/include/monin_obukhov_inter.inc` | the stability functions, their integrals, the Newton solve, `drag_1d`, `diff`, `stable_mix` |
+| `monin_obukhov/include/monin_obukhov.inc` | how the constants and the namelist enter those routines |
+| `monin_obukhov/monin_obukhov.F90` | the namelist defaults and the iteration constants |
+| `test_fms/monin_obukhov/test_monin_obukhov.F90` | the test inputs |
+| `test_fms/monin_obukhov/input.r8.nml` | the answer keys of §4a |
 
-The four Fortran files were re-fetched from `raw.githubusercontent.com` at
-that commit and checked by SHA-256 against the copies used, so the reading
-is pinned rather than remembered.
+FMS has been under Apache-2.0 since its commit `0fe5cef4` (2025-08-28). The
+two modules and their test file are derivative works and stay under
+Apache-2.0: they carry the FMS notice, say that they were changed, and list
+the changes ([THIRD_PARTY_NOTICES.md](../../THIRD_PARTY_NOTICES.md)).
 
-**Licensing: unresolved.** Isca is GPL-3.0. The Python and CUDA kernels were
-written from those files, restructured for arrays and one thread per column,
-but they keep the Fortran's decomposition, order of operations and most local
-names, so they are not treated as an independent implementation. They are
-excluded from the project's 0BSD grant until the owner decides; see
-[THIRD_PARTY_NOTICES.md](../../THIRD_PARTY_NOTICES.md).
+The parts outside the surface layer are not from FMS. The depth diagnosis and
+the K profile are eqs. 16–18 of Frierson, Held & Zurita-Gotor (2006), over the
+similarity functions above. Isca (`ExeClim/Isca`, `d1321ac3`) is the model the
+configuration is compared with: its namelist (§3), its potential-temperature
+flux (§2) and the differences in §8 were read from its source.
 
 ## 2. What the scheme computes
 
@@ -39,22 +41,23 @@ excluded from the project's 0BSD grant until the owner decides; see
 
 - `stability_derivative_m/_t(zeta)` — φ_m, φ_t. Unstable: the
   Businger–Dyer `(1 − 16ζ)^(−1/4)` and `(1 − 16ζ)^(−1/2)`. Stable:
-  `stable_option = 1` (Isca's default), the rational
+  `stable_option = 1` (the default), the rational
   `1 + ζ(5 + bζ)/(1 + ζ)` with `b = 1/rich_crit`; `stable_option = 2`, a
   linear branch joined to an asymptotic one at `zeta_trans`.
 - `stability_integral_m/_t` — the height-integrated forms f_m, f_t, f_q.
 - `solve_zeta` — the Newton iteration on `Ri = ζ f_t / f_m²`.
-- `surface_drag` — Isca `monin_obukhov_drag_1d`, returning a
+- `surface_drag` — FMS `monin_obukhov_drag_1d`, returning a
   `SurfaceExchange` with C_m, C_t, C_q, u\*, b\*, Ri, ζ, and the
   convergence and capping masks.
-- `diffusivities(z, u*, b*)` — Isca `monin_obukhov_diff`:
+- `diffusivities(z, u*, b*)` — FMS `monin_obukhov_diff`:
   `K = κ max(u*, 1e-10) z / φ(ζ(z))`, `ζ(z) = −κ b* z / u*²`.
 - `stable_mix` — the free-atmosphere mixing factor. Not used by this
   configuration (`free_atm_diff` is off in grey-Mars); implemented because
-  its checksum is an exact test of the stable branch.
+  its answer key is an exact test of the stable branch.
 
-`tropoi.physics.boundary_layer.monin_obukhov_diffusivity_profile` is Isca
-`diffusivity_pbl`, which is **not** the FHZ06 taper:
+`tropoi.physics.boundary_layer.monin_obukhov_diffusivity_profile` is FHZ06
+eqs. 17–18 with the full similarity functions, as in Isca's
+`diffusivity_pbl`:
 
 | region | K |
 |---|---|
@@ -62,12 +65,11 @@ excluded from the project's 0BSD grant until the owner decides; see
 | `h_i ≤ z < h` | `K(h_i) · (z/h_i) · (1 − (z − h_i)/(h − h_i))²` |
 | `z ≥ h` | 0 |
 
-with `h_i = frac_inner · h`. Above `h_i` Isca **freezes φ at its `h_i`
+with `h_i = frac_inner · h`. Above `h_i` the scheme **freezes φ at its `h_i`
 value** instead of continuing to evaluate it, so the outer layer is
 neutral-shaped growth times a constant stability factor. In the neutral
 limit `K(h_i)·z/h_i = κ u* z`, so this collapses onto the existing FHZ06
-profile — which is why the existing taper was already Isca-consistent for
-the neutral case. The reduction is checked to ~1e-15 relative.
+profile. The reduction is checked to ~1e-15 relative.
 
 `tropoi.physics.surface.monin_obukhov_sensible_heat_flux` is the flux
 assembly of `surface_flux.F90`:
@@ -75,8 +77,9 @@ assembly of `surface_flux.F90`:
 
 ## 3. Defaults
 
-Isca's grey-Mars test case sets **no `monin_obukhov_nml` block**, so it
-runs the module defaults, and those are what `MoninObukhovOptions` carries:
+`MoninObukhovOptions` carries the defaults of `monin_obukhov_nml`. Isca's
+grey-Mars test case sets **no `monin_obukhov_nml` block**, so these are also
+what it runs:
 
 | parameter | value | note |
 |---|---|---|
@@ -86,7 +89,7 @@ runs the module defaults, and those are what `MoninObukhovOptions` carries:
 | `zeta_trans` | 0.5 | `stable_option = 2` only |
 | `neutral` | False | |
 
-Not namelist entries but module parameters, also reproduced: 20 iterations,
+Module parameters rather than namelist entries: 20 iterations,
 tolerance 1e-4, `zeta_min` 1e-6, `small` 1e-4 m²/s², `ustar_min` 1e-10 m/s.
 
 Three critical Richardson numbers now coexist and are easy to confuse:
@@ -103,114 +106,77 @@ would change the physics without saying so.
 
 ## 4. Reference agreement
 
-There is no Fortran compiler on the development machine, so agreement is
-established from what Isca publishes. Two kinds of evidence are available,
-and they are **not** the same claim. The distinction matters, so it is kept
-throughout.
+Two references, neither computed by this code. The first says that this is the
+FMS scheme; the second says that the scheme solves its equations.
 
-### 4a. Aggregate agreement: the published checksums (exact)
+### 4a. The FMS answer keys
 
-Isca's kernel tests store their expected answers as
-`transfer(sum(x), integer(8))` — the IEEE-754 bit pattern of a double
-reinterpreted as an integer. Adjacent doubles have adjacent bit patterns, so
-the *integer difference* between our checksum and Isca's is an error in
-units in the last place, and zero means the quantity matched exactly.
+FMS ships the answers of its unit tests as IEEE-754 bit patterns, one per
+element and output, computed with the default namelist. They belong "to a
+particular hardware/compiler/flags combination" (FMS's words), so a difference
+of a few ulp would not be an error. There is none: in FMS's `drag` case (five
+columns, four unstable and one stable) all 25 outputs agree exactly, and so do
+the five `stable_mix` values and K_m and K_h of `diff`.
 
-All three published checksums (Intel/Lahey values at `d1321ac3`) reproduce
-with a difference of **exactly zero**:
-
-| Isca test | checksum | covers | result |
+| path | drag, u\*, b\* (25) | stable_mix (5) | K_m, K_h |
 |---|---|---|---|
-| `test_drag` | `4466746452959549648` | the full nonlinear solve over five columns: unstable and stable, three roughness regimes | **0 ulp** |
-| `test_stable_mix` | `4590035772608644256` | the stable branch, decoding to `0.07454248254045348` | **0 ulp** |
-| `test_diff` | `-9222066590093362639` | K_m and K_h at an unstable point | **0 ulp** |
+| NumPy | exact | exact | exact |
+| fused kernel, MX110 | exact | — | — |
 
-**What that does and does not establish.** Each checksum is
-`sum over arrays of bits(sum over elements of array)`. Matching it at zero
-constrains those aggregates — not the individual elements. An error in one
-element could in principle be cancelled by another element of the same
-array, or by another array's bit pattern. It is strong evidence and it is
-exact, but it is **aggregate**, not elementwise bit identity, and calling it
-"bit for bit" element by element would overstate it.
+The tests compare to 1e-13 relative, because another compiler or device may
+round differently. FMS currently skips this test in its own CI, because its
+constants change with the default real kind; the port uses the constants of
+the real(8) keys, g = 9.80 m s⁻² and κ = 0.40.
 
-The two narrower cases are worth stating precisely. `test_stable_mix` is one
-array, so its checksum decodes to the exact reference *sum* of five
-elements; three of those are beyond `rich_crit` and must be identically
-zero, which is asserted separately, leaving the aggregate to constrain two.
-`test_diff` uses 1×1×1 arrays, so each `sum` is a single element and there is
-no intra-array cancellation — two scalars, one equation, and they sit in
-different binades (1.77 and 3.03), so a compensating pair would have to be
-contrived rather than unlucky.
+### 4b. An independent solution
 
-Fortran's `integer(8)` addition wraps, so the sums are reduced modulo 2⁶⁴
-before comparison; without that the drag checksum appears as
-`9224677483616188977`.
+`tests/test_monin_obukhov.py` also solves the problem by other means: it
+integrates (φ − 1)/ζ by adaptive quadrature instead of using the closed forms,
+and finds the root of `Ri = ζ f_t / f_m²` with a bracketing method instead of
+Newton's.
 
-### 4b. Elementwise agreement: the published per-column scales
+- The closed-form integrals agree with quadrature to 1e-11 relative, for both
+  stable options, over |ζ| from 1e-3 to 40 and z/z₀ from 3 to 5e5.
+- With the stopping tolerance reduced to 1e-12, the Newton solve finds the same
+  root, f_m and f_t to 1e-9.
+- At the default tolerance (1e-4) the coefficients, and so the FMS keys
+  themselves, differ from the exact solution by the stopping error:
 
-Isca's `test_profile` hardcodes `u_star` and `b_star` **column by column**,
-alongside the same five columns of geometry `test_drag` uses. Those are ten
-independent published decimal literals, so matching them pins each column
-separately and closes the cancellation loophole above.
-
-One subtlety had to be resolved to use them. Isca's test *program* sets
-`rich_crit = 10.0` before calling `test_drag`, but `test_profile`'s literals
-were evidently generated with the **module default of 2.0**: the four
-unstable columns do not depend on `rich_crit` at all (the Businger–Dyer
-branch contains no `b_stab`), and only the fifth, stable column does. At
-10.0 that one column is off by 4e-4 while the other four match to 1e-14; at
-2.0 every column matches. 2.0 is also the value grey-Mars runs, so this
-check sits at the production setting.
-
-| quantity | worst elementwise relative difference, all five columns |
-|---|---|
-| `u_star` | **3.7e-14** |
-| `b_star` | **5.6e-13** |
-
-That is a few ulp, and it is limited by the printed precision of the
-literals (15–16 significant digits), so it is elementwise agreement **to the
-reference's own precision** — not a demonstration of bit identity, which
-those literals cannot support.
+| FMS column | ζ | worst relative error of C_m, C_t, C_q |
+|---|---|---|
+| 1 | −6.79 | 1.1e-10 |
+| 2 | −5.91 | 3.6e-11 |
+| 3 | −0.308 | 2.9e-6 |
+| 4 | −0.424 | 8.1e-9 |
+| 5 | +0.112 | 1.0e-4 |
 
 ### 4c. Elementwise bit identity, between our own two implementations
 
-On Isca's `test_drag` inputs the fused CUDA kernel reproduces the NumPy path
+On FMS's `drag` inputs the fused CUDA kernel reproduces the NumPy path
 **exactly, element for element**, in `drag_m`, `drag_t`, `drag_q`, `u_star`
 and `b_star`; only `richardson` differs, and by at most **2 ulp**
 (3.4e-16 relative, 1.5 ε).
 
-That difference has a single identified cause rather than a tolerance.
-`nvcc` contracts `s*s + small` into `fma(s, s, small)` by default, so the
-denominator of `−z·Δb/(s² + small)` is rounded **once** on the device and
-twice in NumPy. Rebuilding the NumPy expression with an exactly-rounded fma
-in the denominator reproduces the kernel's output **bit for bit on all five
-columns**, which is what the test asserts — a stronger statement than any ulp
-budget, because it leaves no room for a second source of difference to hide
-inside a tolerance. `-fmad` is left at its default on purpose: turning it off
-would cost accuracy in the iteration to buy agreement in a diagnostic.
+That difference has a single identified cause. `nvcc` contracts
+`s*s + small` into `fma(s, s, small)` by default, so the denominator of
+`−z·Δb/(s² + small)` is rounded **once** on the device and twice in NumPy.
+Rebuilding the NumPy expression with an exactly rounded fma reproduces the
+kernel's output **bit for bit on all five columns**, which is what the test
+asserts. `-fmad` is left at its default on purpose: turning it off would cost
+accuracy in the iteration to buy agreement in a diagnostic.
 
-Both sides are ours, so this is a genuine elementwise bit-level claim — about
-internal consistency, not about Isca. It does not generalize: see §5.
+This is about internal consistency and does not generalize: see §5.
 
-### 4d. Summary of what is claimed
+### 4d. The closure's own accuracy
 
-| claim | scope | strength |
-|---|---|---|
-| three published checksums reproduce at 0 ulp | aggregate per array, summed | exact |
-| ten published per-column scales reproduce | elementwise, every column | a few ulp, at the literals' precision |
-| fused kernel equals the NumPy path | elementwise, our own code | exact on the five coefficients; Ri exact once the fma contraction is accounted for (≤2 ulp otherwise) |
-| the closure is solved | elementwise, independent of Isca | see below |
-
-### 4e. The closure's own accuracy
-
-Independently of Isca, the converged ζ must satisfy `Ri = ζ f_t / f_m²`.
+The converged ζ must satisfy `Ri = ζ f_t / f_m²`.
 Over a 40 000-column sweep spanning Ri from −5e6 to +4e6, wind from 1e-4 to
 100 m/s and z/z₀ over five decades:
 
 - median relative residual in Ri: **4e-7**;
 - maximum: **1.5e-2**, and every column above 1e-3 has `|ζ| < 1`.
 
-That is Isca's stopping rule, not a defect. The test accepts the *smaller*
+That is the scheme's stopping rule, not a defect. The test accepts the *smaller*
 of the absolute and the relative correction, so for `|ζ| < 1` the bound on
 ζ is effectively absolute and its relative accuracy is only `1e-4/|ζ|`.
 Checked against the exact root of the closure (found by bisection, not by
@@ -236,7 +202,7 @@ median 2 iterations, p99 5, maximum 6.
 in one launch, one thread per column.
 
 **Why it is correct to fuse.** The columns do not interact. A column leaves
-Isca's iteration the moment its own correction passes the tolerance and its
+the iteration the moment its own correction passes the tolerance and its
 ζ is frozen from then on, so the global loop produces exactly the
 trajectory a per-column loop produces; the global exit test only decides
 how many times the loop spins.
@@ -247,21 +213,21 @@ for the `active.any()` exit test. Measured over a 20 000-column sweep, the
 Newton solve needs a **median of 2 iterations and at most 6** — the 20-step
 limit is never approached — so a solve is roughly 150 kernel launches and
 6 synchronizations. At these grid sizes that is launch-bound, not
-arithmetic-bound: 34.5 ms for 2048 columns is about 5.7 ms per iteration
+arithmetic-bound: 51 ms for 2048 columns is about 9 ms per iteration
 for a few thousand flops.
 
-Measured on the MX110 (2 GB), 20 repetitions, synchronized:
+Measured on the MX110 (2 GB), median of 20 repetitions, synchronized:
 
 | columns | vectorized CuPy | fused kernel | speed-up |
 |---|---|---|---|
-| 2 048 (≈T21 product grid) | 34.5 ms | 1.35 ms | **25×** |
-| 8 192 | 32.7 ms | 3.83 ms | 8.5× |
-| 65 536 | 86.2 ms | 26.2 ms | 3.3× |
+| 2 048 (≈T21 product grid) | 51.3 ms | 3.31 ms | **15×** |
+| 8 192 | 48.6 ms | 8.78 ms | 5.5× |
+| 65 536 | 203 ms | 60.7 ms | 3.3× |
 
-**Agreement.** On Isca's own `test_drag` inputs the kernel is elementwise
+**Agreement.** On FMS's `drag` inputs the kernel is elementwise
 bit-identical to the NumPy path in all five exchange coefficients and scales,
 and differs only in the diagnostic Richardson number by the fma contraction
-identified in §4c; it reproduces the published aggregate checksum at 0 ulp.
+identified in §4c.
 That does not generalize: over a 60 000-column randomized
 sweep the worst relative difference is ~1e-13 of the field maximum, and
 ~2e-13 in the broadest 200 000-column sweep. It is not guaranteed
@@ -299,7 +265,7 @@ byte what it was; the MOST keys appear only when the scheme is chosen.
 
 ## 7. What actually changes, in numbers
 
-Mars column, z_a = 10 m, z₀ = 3.21e-5 m, T_s = 240 K, Isca defaults.
+Mars column, z_a = 10 m, z₀ = 3.21e-5 m, T_s = 240 K, default options.
 `C_fhz` is the FHZ06 coefficient at the same bulk Richardson number.
 
 | case | ΔT (K) | \|v\| | Ri | ζ | L (m) | C_m | C_t | C_fhz |
@@ -385,7 +351,7 @@ Listed because they are differences, not because they are known to matter.
    `roughness_moisture` defaults to `roughness_heat` rather than to
    grey-Mars's 0 m, which would send `ln(z/z_q)` to infinity; nothing else
    changes, because f_q enters nothing else.
-6. **Isca's own quirks, reproduced or noted.**
+6. **Quirks shared with Isca and FMS, reproduced or noted.**
    - A level at or below its roughness height gives `ln(zz/z₀) = 0` and a
      singular coefficient. `max(z, z₀, z_t, z_q)` prevents a *negative*
      logarithm, not a zero one. Isca shares this; neither model guards it.
@@ -399,7 +365,7 @@ Listed because they are differences, not because they are known to matter.
      `MoninObukhovConvergenceError` names the count and the Richardson
      range of the failing columns. Nothing substitutes a neutral or clipped
      coefficient. Capped columns (`Ri ≥ 0.95 rich_crit` → `drag_min`) are
-     Isca's design and are not failures.
+     the scheme's design and are not failures.
 7. **Not attempted:** entrainment (`do_entrain` is off in grey-Mars too),
    free-atmosphere diffusion (`free_atm_diff` off), `pbl_mcm`, the
    `ind_lcl` depth option, molecular diffusion, `mo_profile` (the 10 m wind
@@ -408,7 +374,8 @@ Listed because they are differences, not because they are known to matter.
 
 ## 9. Tests
 
-`tests/test_monin_obukhov.py`. CPU: the three Isca checksums; the five
+`tests/test_monin_obukhov.py`. CPU: the FMS answer keys; the independent
+quadrature and root find of §4b; the five
 regimes (neutral gives the closed-form log law, unstable enhances exchange
 and favours heat over momentum, stable suppresses it monotonically,
 near-critical takes `drag_min`, calm is offset-regularized); the closure
@@ -416,7 +383,7 @@ residual and the exact-root comparison; the neutral-limit identity with the
 FHZ06 K profile; the depth-formulation identity; continuity of
 `stable_option = 2` at the transition; option validation; the configuration
 contract and the frozen signatures. GPU: NumPy↔CuPy agreement and
-NumPy↔fused-kernel agreement over three option sets, the checksum on the
+NumPy↔fused-kernel agreement over three option sets, the FMS keys on the
 device, and a coupled run — one day closes its budget, two days resume
 bit-identically through a checkpoint, and the MOST state differs from the
 FHZ06 state it replaces.

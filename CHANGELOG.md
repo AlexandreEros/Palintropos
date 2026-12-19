@@ -86,6 +86,7 @@ software, never a planetary result:
 
 ### Removed
 
+- `transforms/cuda/legendre.cu`, whose only user was the legacy transform.
 - `tropoi run bve --preset`, `tropoi list presets` and `tropoi.run.bve.presets`.
   The two bundles are the experiments `rh4` and `two-vortices-quick`
   (`tropoi run rh4`), which resolve to the same configurations.
@@ -93,6 +94,16 @@ software, never a planetary result:
 
 ### Changed
 
+- **The spherical-harmonic basis kernel is rewritten** (`sh_matrix.cu`, used by every
+  GPU transform). It recurs on the normalized functions and forms no factorial. The
+  previous kernel returned wrong values from degree 88, so any transform above
+  `l_max = 87` was wrong; below that, results change at rounding level (at most 8e-14 in
+  a basis value) and the error against SciPy falls by about a factor of two. The legacy
+  `LatLonSphericalHarmonics` takes its tables from the same kernel.
+- **The Monin–Obukhov modules are rewritten from NOAA-GFDL FMS** (Apache-2.0) instead of
+  Isca (GPL-3.0). On 200 000 random columns and three option sets the host solve is
+  bit-identical to the previous one. The constants `ISCA_*` are renamed `MAX_ITER`,
+  `TOLERANCE`, `ZETA_MIN`, `SMALL` and `USTAR_MIN`.
 - **A radiative–dynamical time step no longer has to divide 86 400 s**
   ([#99]). `RadiativeConfig` accepts any positive `dt` and any
   `radiation_interval`; Isca's 110 s Mars step is admissible. A "day" is
@@ -551,8 +562,9 @@ unchanged and were not re-run.
     the registered |u|. These "not met" verdicts are therefore failed
     project predictions and thresholds, not evidence of a model defect.
     The criteria, measurements and verdict files stay on record unchanged.
-  - The Monin–Obukhov kernels reproduce Isca's published checksums at
-    0 ulp and its per-column literals to the literals' precision ([#42]).
+  - The Monin–Obukhov kernels reproduce every per-element answer key of
+    NOAA-GFDL FMS exactly, and agree with an independent solution of the same
+    equations to the scheme's stopping tolerance ([#42]).
     In a 60-day comparison with FHZ06 (one run per configuration),
     Monin–Obukhov moved only the boundary-layer kinetic sink and depth
     beyond the day-to-day spread ([#38]).
@@ -645,10 +657,11 @@ unchanged and were not re-run.
   for each benchmark whose capability it changed.
 - **Platform**: the native CPU libraries need GCC or Clang (no MSVC), so
   CPU execution and CPU verification are unavailable on native Windows.
-- **Licensing**: original material is under 0BSD ([LICENSE](LICENSE)). The
-  Monin–Obukhov kernels, which closely follow GPL-3.0 Isca source, and two
-  Legendre CUDA kernels are excluded from that grant and unresolved
-  ([THIRD_PARTY_NOTICES.md](THIRD_PARTY_NOTICES.md), [#38], [#42]).
+- **Licensing**: original material is under 0BSD ([LICENSE](LICENSE)), the
+  Monin–Obukhov modules under Apache-2.0 and the CIE data under CC BY-SA 4.0.
+  Excluded and unresolved: the grey-Mars sigma grid and the top sponge
+  formula, both from GPL-3.0 Isca, and the MRI-JMA fields in the Williamson 5
+  figures ([THIRD_PARTY_NOTICES.md](THIRD_PARTY_NOTICES.md)).
 
 The full register of present limitations is
 [docs/KNOWN_LIMITATIONS.md](docs/KNOWN_LIMITATIONS.md).
