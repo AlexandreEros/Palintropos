@@ -228,9 +228,9 @@ Measured on the MX110 (2 GB), median of 20 repetitions, synchronized:
 bit-identical to the NumPy path in all five exchange coefficients and scales,
 and differs only in the diagnostic Richardson number by the fma contraction
 identified in §4c.
-That does not generalize: over a 60 000-column randomized
-sweep the worst relative difference is ~1e-13 of the field maximum, and
-~2e-13 in the broadest 200 000-column sweep. It is not guaranteed
+That does not generalize: over randomized sweeps of
+60 000 and 200 000 columns the worst difference is 4e-14 and 8e-14 of the
+field maximum. It is not guaranteed
 bit-identical in general — device and host `log`, `atan`
 and `pow` need not round alike, and the 1e-4 stopping rule could in
 principle separate two implementations by an iteration — so the path is

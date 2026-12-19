@@ -59,14 +59,15 @@ and `SPINUP` is `dev-thai-ben2-ck-layer-linear-sand-T21L40-976d-720s-sponge-d85f
 | Files | Third-party content | Source |
 | --- | --- | --- |
 | `REPLAY/figures/ben2-{surface-temperature,zonal-wind,temperature-profiles,olr,absorbed-stellar}.png`, and the PNG and PDF of each in `REPLAY/figures/publication/` | fields of LMD-G, ExoCAM, ROCKE-3D and the UM, time-averaged and redrawn beside Palintropos's | archive |
-| `REPLAY/analysis/gcm-metrics.json`, `REPLAY/analysis/flux-variability-summary.json`, the model tables in `REPLAY/README.md`, the archive minima in `SPINUP/lineage/THAI-COLD-TOP.md` | statistics computed from those fields | archive |
+| `REPLAY/analysis/gcm-metrics.json`, `REPLAY/flux-variability-summary.json`, the model tables in `REPLAY/README.md`, the archive minima in `SPINUP/lineage/THAI-COLD-TOP.md` | statistics computed from those fields | archive |
 | `SPINUP/figures/ben2-spinup.{png,pdf}`, `SPINUP/analysis/{spinup_fig,thai_scalars}.py`, `SPINUP/thai-comparison.json`, the comparison in `SPINUP/README.md` | global means from Table 4 of the paper | paper |
 
 - Archive: TRAPPIST-1 Habitable Atmosphere Intercomparison (THAI), NASA GSFC
   data portal, datasets `ben2_lmdg`, `ben2_exocam`, `ben2_rocke3d` (Thomas
   Fauchez) and `ben2_um` (Denis Sergeev). Each record declares "Creative
-  Commons Attribution" (`cc-by`) **without a version number**. Attribution is
-  required in every version; which version applies is for the archive to say.
+  Commons Attribution" (`cc-by`) **without a version number**. Every version
+  allows reuse with attribution, but which one applies is **still open**: the
+  archive has to say.
 - Paper: Turbet et al. (2022), *Planet. Sci. J.* 3, 211,
   <https://doi.org/10.3847/PSJ/ac6cf0>, CC BY 4.0.
 

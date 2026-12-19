@@ -98,7 +98,9 @@ software, never a planetary result:
   GPU transform). It recurs on the normalized functions and forms no factorial. The
   previous kernel returned wrong values from degree 88, so any transform above
   `l_max = 87` was wrong; below that, results change at rounding level (at most 8e-14 in
-  a basis value) and the error against SciPy falls by about a factor of two. The legacy
+  a basis value) and the error against SciPy falls by about a factor of two. A GPU run made
+  before this change therefore cannot be continued bit for bit after it: `--continue-from`
+  across it stops at the first difference. Use the run's recorded commit. The legacy
   `LatLonSphericalHarmonics` takes its tables from the same kernel.
 - **The Monin–Obukhov modules are rewritten from NOAA-GFDL FMS** (Apache-2.0) instead of
   Isca (GPL-3.0). On 200 000 random columns and three option sets the host solve is
@@ -661,7 +663,8 @@ unchanged and were not re-run.
   Monin–Obukhov modules under Apache-2.0 and the CIE data under CC BY-SA 4.0.
   Excluded and unresolved: the grey-Mars sigma grid and the top sponge
   formula, both from GPL-3.0 Isca, and the MRI-JMA fields in the Williamson 5
-  figures ([THIRD_PARTY_NOTICES.md](THIRD_PARTY_NOTICES.md)).
+  figures. The Creative Commons version of the THAI archive data is not stated
+  by its source ([THIRD_PARTY_NOTICES.md](THIRD_PARTY_NOTICES.md)).
 
 The full register of present limitations is
 [docs/KNOWN_LIMITATIONS.md](docs/KNOWN_LIMITATIONS.md).

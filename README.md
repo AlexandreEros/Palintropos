@@ -548,8 +548,9 @@ Third-party material keeps its own terms: the Monin–Obukhov surface layer is
 under Apache-2.0 and the CIE colour-matching data under CC BY-SA 4.0. The
 terms of three items are **not yet resolved**: a sigma grid and a sponge
 formula taken from Isca, and the MRI-JMA fields drawn in the Williamson 5
-comparison figures. [THIRD_PARTY_NOTICES.md](THIRD_PARTY_NOTICES.md) lists
-the files.
+comparison figures. The THAI figures contain Creative Commons Attribution data
+whose license version its archive does not state.
+[THIRD_PARTY_NOTICES.md](THIRD_PARTY_NOTICES.md) lists the files.
 
 ## Navigating the repository
 
