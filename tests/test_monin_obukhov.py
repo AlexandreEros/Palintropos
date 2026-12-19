@@ -71,6 +71,8 @@ from tropoi.physics.monin_obukhov import (SMALL, VON_KARMAN,
 from tropoi.physics.surface import (monin_obukhov_sensible_heat_flux, sensible_heat_flux)
 from tropoi.run.radiative.config import PRESETS, RadiativeConfig
 
+from gray_column_cases import gray_boundary_layer
+
 
 def _has_cuda() -> bool:
     try:
@@ -673,28 +675,8 @@ def test_the_defaults_are_those_of_fms():
 # the configuration contract
 # ---------------------------------------------------------------------------
 
-def test_the_most_preset_selects_the_scheme_on_both_sides_and_keeps_everything_else():
-    cfg = PRESETS["dev-mars-gray-flat-bl-most"]()
-    bl = PRESETS["dev-mars-gray-flat-bl"]()
-    assert cfg.experiment_id == "dev-mars-gray-flat-bl-most-heated-T21L25"
-    assert cfg.sensible["scheme"] == "monin_obukhov"
-    assert cfg.boundary_layer["scheme"] == "monin_obukhov"
-    assert cfg.sensible["monin_obukhov"] == {} == cfg.boundary_layer["monin_obukhov"]
-    # the FHZ06 critical Richardson number is gone from both, because its
-    # role passes to monin_obukhov.rich_crit
-    assert "critical_richardson" not in cfg.sensible
-    assert "critical_richardson" not in cfg.boundary_layer
-    # everything else is the boundary-layer preset
-    assert (cfg.days, cfg.drag, cfg.convection) == (bl.days, bl.drag, bl.convection)
-    assert cfg.sponge == bl.sponge and cfg.sensible["implicit"] is True
-    assert cfg.with_(sensible=bl.sensible, boundary_layer=bl.boundary_layer,
-                     experiment_id=bl.experiment_id) == bl
-
-
-def test_only_opted_in_presets_serialize_boundary_layer_and_most():
+def test_only_opted_in_presets_serialize_a_boundary_layer_and_none_a_scheme():
     boundary_layer_presets = {
-        "dev-mars-gray-flat-bl",
-        "dev-mars-gray-flat-bl-most",
         "dev-thai-ben1",
         "dev-thai-ben2",
         "dev-thai-ben1-ck",
@@ -704,18 +686,17 @@ def test_only_opted_in_presets_serialize_boundary_layer_and_most():
     for name, factory in PRESETS.items():
         d = factory().to_dict()
         assert ("boundary_layer" in d) == (name in boundary_layer_presets), name
-        assert ("scheme" in (d.get("sensible") or {})) == (
-            name == "dev-mars-gray-flat-bl-most"), name
+        assert "scheme" not in (d.get("sensible") or {}), name
 
 
-def test_the_most_preset_round_trips_through_json_with_its_hash():
-    cfg = PRESETS["dev-mars-gray-flat-bl-most"]()
+def test_a_monin_obukhov_configuration_round_trips_through_json_with_its_hash():
+    cfg = gray_boundary_layer(scheme="monin_obukhov")
     again = RadiativeConfig.from_dict(json.loads(json.dumps(cfg.to_dict())))
     assert again == cfg and again.sha256() == cfg.sha256()
 
 
 def test_half_a_scheme_is_a_configuration_error():
-    cfg = PRESETS["dev-mars-gray-flat-bl-most"]()
+    cfg = gray_boundary_layer(scheme="monin_obukhov")
     with pytest.raises(ValueError, match="must be the same for both"):
         cfg.with_(boundary_layer={**cfg.boundary_layer, "scheme": "fhz06"})
     with pytest.raises(ValueError, match="needs both"):
@@ -729,7 +710,7 @@ def test_half_a_scheme_is_a_configuration_error():
 
 def test_the_fhz06_critical_richardson_is_rejected_rather_than_ignored():
     from tropoi.physics.column_model import ColumnPhysics
-    cfg = PRESETS["dev-mars-gray-flat-bl-most"]()
+    cfg = gray_boundary_layer(scheme="monin_obukhov")
     bad = dict(cfg.sensible)
     bad["critical_richardson"] = 1.0
     with pytest.raises(ValueError, match="rich_crit"):
@@ -915,7 +896,8 @@ def test_the_fused_kernel_is_opt_in_and_only_for_this_scheme():
 # ---------------------------------------------------------------------------
 
 def _tiny_most(days: int, experiment_id: str, **over) -> RadiativeConfig:
-    cfg = PRESETS["dev-mars-gray-flat-bl-most"](days=days).with_(
+    cfg = gray_boundary_layer(
+        days, scheme="monin_obukhov",
         l_max=10, retained_truncation=9, nlat=16, nlon=32, experiment_id=experiment_id,
         checkpoint_every_days=1, state_every_days=1)
     return cfg.with_(**over) if over else cfg
@@ -924,7 +906,7 @@ def _tiny_most(days: int, experiment_id: str, **over) -> RadiativeConfig:
 @needs_cuda
 def test_a_coupled_monin_obukhov_day_runs_and_closes_its_budget(tmp_path):
     from tropoi.run.radiative.experiment import RadiativeRun
-    cfg = _tiny_most(1, "mars-most-test")
+    cfg = _tiny_most(1, "gray-most-test")
     run = RadiativeRun(cfg, tmp_path / "run", allow_dirty=True, log=lambda s: None)
     assert run.boundary_layer is not None
     assert run.boundary_layer.scheme == "monin_obukhov"
@@ -942,7 +924,7 @@ def test_a_coupled_monin_obukhov_day_runs_and_closes_its_budget(tmp_path):
 def test_a_resumed_monin_obukhov_run_is_identical(tmp_path):
     import cupy as cp
     from tropoi.run.radiative.experiment import RadiativeRun
-    cfg = _tiny_most(2, "mars-most-resume")
+    cfg = _tiny_most(2, "gray-most-resume")
     straight = RadiativeRun(cfg, tmp_path / "a", allow_dirty=True, log=lambda s: None)
     straight.run()
     split = RadiativeRun(cfg, tmp_path / "b", allow_dirty=True, log=lambda s: None)
@@ -963,7 +945,7 @@ def test_the_monin_obukhov_run_differs_from_the_fhz06_run_it_replaces(tmp_path):
     most = RadiativeRun(_tiny_most(1, "most-vs-fhz-most"), tmp_path / "most",
                         allow_dirty=True, log=lambda s: None)
     most.run()
-    base_cfg = PRESETS["dev-mars-gray-flat-bl"](days=1).with_(
+    base_cfg = gray_boundary_layer(
         l_max=10, retained_truncation=9, nlat=16, nlon=32,
         experiment_id="most-vs-fhz-fhz", checkpoint_every_days=1, state_every_days=1)
     fhz = RadiativeRun(base_cfg, tmp_path / "fhz", allow_dirty=True, log=lambda s: None)

@@ -1,11 +1,9 @@
-"""The dry boundary layer of MARS_MI_PLAN §2e.
+"""The dry boundary layer of Frierson, Held & Zurita-Gotor (2006).
 
 CPU: the column pieces (exchange coefficient, depth, K profile, implicit
 solve) against hand-computed and dense-matrix references, and the
-configuration contract (the new preset adds the scheme and removes both
-substitutes; every earlier configuration keeps its canonical form). GPU:
-one short coupled run closes its budget, records the kinetic-energy sink,
-and resumes bit-identically through a checkpoint.
+configuration contract. GPU: one short coupled run closes its budget, records
+the kinetic-energy sink, and resumes bit-identically through a checkpoint.
 """
 from __future__ import annotations
 
@@ -18,7 +16,9 @@ import pytest
 from tropoi.physics.boundary_layer import (boundary_layer_depth, diffusivity_profile,
                                            exchange_coefficient, implicit_column_diffusion)
 from tropoi.physics.surface import VON_KARMAN, sensible_heat_flux
-from tropoi.run.radiative.config import PRESETS, RadiativeConfig
+from tropoi.run.radiative.config import RadiativeConfig
+
+from gray_column_cases import gray_boundary_layer, gray_diurnal
 
 
 def _has_cuda() -> bool:
@@ -55,7 +55,7 @@ def test_exchange_coefficient_is_the_bulk_flux_coefficient():
 
 def test_depth_interpolates_linearly_in_the_bulk_richardson_number():
     """Three levels; the bulk Ri crosses 1 between the two upper ones, and
-    h is the hand-computed linear interpolation (Isca pbl_depth)."""
+    h is the hand-computed linear interpolation."""
     z = np.array([[3000.0], [1000.0], [10.0]])
     # dse chosen so Ri(level 1) = 0.5 and Ri(level 0) = 4.0 at |v|^2 = 1
     s_bot = CP * 240.0
@@ -66,6 +66,25 @@ def test_depth_interpolates_linearly_in_the_bulk_richardson_number():
     h = boundary_layer_depth(z, dse, v2, G, critical_richardson=1.0)
     expected = 3000.0 + (1000.0 - 3000.0) * (4.0 - 1.0) / (4.0 - 0.5)
     assert h[0] == pytest.approx(expected)
+
+
+def test_depth_is_the_first_crossing_going_up_column_by_column():
+    """Columns that cross in different intervals, one that falls back below
+    the critical value and crosses again, and one that never crosses, against
+    numpy.interp on the interval below the lowest supercritical level."""
+    z = np.array([4000.0, 3000.0, 2000.0, 1000.0, 10.0])
+    ri = np.array([[5.0, 3.0, 2.0, 0.5, 0.0],          # between levels 3 and 2
+                   [5.0, 0.2, 0.1, 4.0, 0.0],          # at level 3, then subcritical again
+                   [1.5, 0.9, 0.2, 0.1, 0.0],          # only the top level
+                   [0.9, 0.5, 0.8, 0.1, 0.0]]).T       # never
+    s_a = CP * 240.0
+    zz = np.broadcast_to(z[:, None], ri.shape)
+    h = boundary_layer_depth(zz, s_a * (1.0 + ri / (G * zz)), np.ones(ri.shape), G,
+                             critical_richardson=1.0)
+    expected = [np.interp(1.0, [0.5, 2.0], [1000.0, 2000.0]),
+                np.interp(1.0, [0.0, 4.0], [10.0, 1000.0]),
+                np.interp(1.0, [0.9, 1.5], [3000.0, 4000.0]), 10.0]
+    np.testing.assert_allclose(h, expected, rtol=1e-9)
 
 
 def test_depth_without_a_crossing_stays_at_the_lowest_level():
@@ -145,21 +164,8 @@ def test_the_bottom_conductance_alone_is_the_implicit_bulk_stress():
 # the configuration contract (CPU)
 # ---------------------------------------------------------------------------
 
-def test_the_bl_preset_replaces_drag_and_convection():
-    """The Mars boundary-layer preset changes only the intended options."""
-    cfg = PRESETS["dev-mars-gray-flat-bl"]()
-    assert cfg.experiment_id == "dev-mars-gray-flat-bl-heated-T21L25"
-    assert cfg.days == 60 and cfg.drag is None and cfg.convection is None
-    assert cfg.sponge is not None and cfg.sensible["implicit"] is True
-    assert cfg.boundary_layer == {"roughness_length": 3.21e-5, "critical_richardson": 1.0,
-                                  "rich_crit_pbl": 1.0, "frac_inner": 0.1, "gustiness": 0.0}
-    implicit = PRESETS["dev-mars-gray-flat-sponge-implicit"]()
-    assert cfg.with_(boundary_layer=None, drag=implicit.drag, convection=implicit.convection,
-                     experiment_id=implicit.experiment_id) == implicit
-
-
-def test_the_bl_preset_round_trips_and_requires_a_surface():
-    cfg = PRESETS["dev-mars-gray-flat-bl"]()
+def test_a_boundary_layer_configuration_round_trips_and_requires_a_surface():
+    cfg = gray_boundary_layer()
     again = RadiativeConfig.from_dict(json.loads(json.dumps(cfg.to_dict())))
     assert again == cfg and again.sha256() == cfg.sha256()
     with pytest.raises(ValueError, match="needs a surface"):
@@ -171,15 +177,15 @@ def test_the_bl_preset_round_trips_and_requires_a_surface():
 # ---------------------------------------------------------------------------
 
 def _tiny_bl(days: int, experiment_id: str) -> RadiativeConfig:
-    return PRESETS["dev-mars-gray-flat-bl"](days=days).with_(
-        l_max=10, retained_truncation=9, nlat=16, nlon=32, experiment_id=experiment_id,
+    return gray_boundary_layer(
+        days, l_max=10, retained_truncation=9, nlat=16, nlon=32, experiment_id=experiment_id,
         checkpoint_every_days=1, state_every_days=1)
 
 
 @needs_cuda
 def test_one_day_with_the_boundary_layer_closes_the_budget_and_records_the_sink(tmp_path):
     from tropoi.run.radiative.experiment import RadiativeRun
-    cfg = _tiny_bl(1, "mars-bl-test")
+    cfg = _tiny_bl(1, "gray-bl-test")
     run = RadiativeRun(cfg, tmp_path / "run", allow_dirty=True, log=lambda s: None)
     assert run.boundary_layer is not None
     run.run()
@@ -198,7 +204,7 @@ def test_a_resumed_boundary_layer_run_is_identical(tmp_path):
     byte in the state and exactly in the recorded series."""
     import cupy as cp
     from tropoi.run.radiative.experiment import RadiativeRun
-    cfg = _tiny_bl(2, "mars-bl-resume")
+    cfg = _tiny_bl(2, "gray-bl-resume")
     straight = RadiativeRun(cfg, tmp_path / "a", allow_dirty=True, log=lambda s: None)
     straight.run()
     split = RadiativeRun(cfg, tmp_path / "b", allow_dirty=True, log=lambda s: None)
@@ -219,7 +225,7 @@ def test_a_resume_may_not_change_the_transform_evaluator(tmp_path, monkeypatch):
     experiment ends up holding two numerics."""
     from tropoi.run.held_suarez.experiment import RunError
     from tropoi.run.radiative.experiment import RadiativeRun
-    cfg = _tiny_bl(2, "mars-bl-evaluator")
+    cfg = _tiny_bl(2, "gray-bl-evaluator")
     # Pin both ends rather than inheriting the ambient default, so the test
     # means the same thing under a TROPOI_SH_BACKEND=separable sweep. This
     # grid clears separable_is_applicable (2*l_max = 20 < nlon = 32), so the
@@ -384,7 +390,7 @@ def test_the_tides_tool_restores_and_replays_a_boundary_layer_checkpoint(
     from tropoi.run.radiative.experiment import RadiativeRun
     sys.path.insert(0, str(pathlib.Path(__file__).resolve().parents[1] / "tools" / "radiation"))
     tides = importlib.import_module("mars_tides")
-    cfg = _tiny_bl(2, "mars-bl-tides")
+    cfg = _tiny_bl(2, "gray-bl-tides").with_(insolation=gray_diurnal().insolation)
     RadiativeRun(cfg, tmp_path / "run", allow_dirty=True, log=lambda s: None).run()
     _, model, coupling, stepper, _, ckpt = tides._restore(tmp_path / "run", -2)
     kinds = [t.signature()["kind"] for t in stepper.lagged_terms]

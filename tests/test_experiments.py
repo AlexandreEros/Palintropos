@@ -55,11 +55,14 @@ _DOCS = pathlib.Path(__file__).resolve().parents[1] / "docs"
 
 
 def _recorded_radiative_runs():
-    """Every recorded radiative run: the evidence sets and the published runs."""
+    """Every recorded radiative run that still has a definition: the evidence
+    sets and the published runs, without the ``dev-mars-gray-flat*`` records,
+    whose definitions are gone (docs/runs/README.md)."""
     found = list((_DOCS / "radiation" / "evidence").glob("*/config.json"))
     found += [p for p in (_DOCS / "runs").glob("*/config.json")
               if "insolation" in json.loads(p.read_text(encoding="utf-8")).get("config", {})]
-    return sorted(str(p.parent.relative_to(_DOCS)) for p in found)
+    return sorted(str(p.parent.relative_to(_DOCS)) for p in found
+                  if not p.parent.name.startswith("dev-mars-gray-flat"))
 
 
 def _definition_for(recorded: dict) -> tuple:
@@ -246,7 +249,7 @@ def test_every_definition_resolves_and_describes_itself(name):
 # -- user definitions use the same machinery ---------------------------------------------
 
 @pytest.mark.parametrize("name", ["held-suarez-smoke", "mercury-vpw99", "dev-thai-ben2-ck",
-                                  "dev-mars-gray-flat-bl-most", "rh4"])
+                                  "dev-thai-ben2-ck-layer-linear-sand", "rh4"])
 def test_a_copied_definition_resolves_identically(name, tmp_path):
     """Nothing a built-in definition does is unavailable to a user's own
     document: a copy (with its extends chain) outside the package resolves
@@ -272,6 +275,70 @@ def test_user_directory_from_the_environment(tmp_path, monkeypatch):
     assert resolved.config.day_hours == 240.0
     assert resolved.config.scenario == "rh4"
     assert [s["builtin"] for s in document.sources] == [True, False]
+
+
+def test_a_user_document_selects_the_components_no_built_in_definition_uses(tmp_path):
+    """The Monin-Obukhov surface layer, the sponge, an explicit interface list,
+    the vertical-path shortwave and the equinox epoch."""
+    from tropoi.run.radiative.model import build_insolation, build_sigma
+    path = tmp_path / "windy.toml"
+    path.write_text('''
+schema = "palintropos.experiment/1"
+model = "radiative"
+[planet]
+radius_m = 6.371e6
+rotation_period = "86164 s"
+gravity_m_s2 = 9.81
+mean_solar_day = "1 d"
+subsolar_longitude_at_epoch_deg = 0.0
+[orbit]
+stellar_constant_w_m2 = 1361.0
+period = "365 d"
+eccentricity = 0.1
+obliquity_deg = 25.0
+perihelion_longitude_deg = 250.0
+epoch = "northern_spring_equinox"
+[atmosphere]
+gas_constant_j_kg_k = 287.0
+kappa = 0.2857
+reference_pressure_pa = 1.0e5
+[surface]
+heat_capacity_j_m2_k = 1.0e7
+albedo = 0.3
+emissivity = 1.0
+initial_temperature_k = 285.0
+[initial]
+kind = "isothermal"
+temperature_k = 264.0
+[physics]
+convection = false
+drag = false
+longwave = {kind = "power_law", tau0 = 1.0, exponent = 1.0, p0 = 1.0e5}
+shortwave = {kind = "vertical_path", tau0 = 0.2, exponent = 4.0, p0 = 1.0e5}
+sensible = {roughness_length = 3.21e-5, gustiness = 0.0, scheme = "monin_obukhov", monin_obukhov = {}, implicit = true}
+boundary_layer = {roughness_length = 3.21e-5, rich_crit_pbl = 1.0, frac_inner = 0.1, gustiness = 0.0, scheme = "monin_obukhov", monin_obukhov = {}}
+sponge = {bottom_pressure = 5000.0, efold_days = 0.5}
+[discretization]
+l_max = 22
+retained_truncation = 21
+nlat = 32
+nlon = 64
+vertical = {kind = "interfaces", sigma = [0.0, 0.1, 0.4, 1.0]}
+[integration]
+step = "600 s"
+[time]
+duration = "1 d"
+[output]
+state_interval = "1 d"
+''')
+    cfg = resolve(str(path))[1].config
+    assert cfg.sensible["scheme"] == cfg.boundary_layer["scheme"] == "monin_obukhov"
+    assert cfg.sponge == {"bottom_pressure": 5000.0, "efold_days": 0.5}
+    assert list(build_sigma(cfg).interfaces) == [0.0, 0.1, 0.4, 1.0]
+    sky = build_insolation(cfg.insolation).illumination
+    assert sky.mean_solar_day == pytest.approx(86400.0, rel=1e-13)
+    ls0 = sky.solar_longitude(0.0)                        # t = 0 at the equinox
+    assert min(ls0, 2.0 * math.pi - ls0) == pytest.approx(0.0, abs=1e-12)
 
 
 def test_a_name_defined_twice_is_refused(tmp_path):
@@ -332,7 +399,7 @@ def test_composition_and_gas_constant_together_are_refused(tmp_path):
 
 def test_orbit_and_tabulated_insolation_together_are_refused():
     with pytest.raises(DocumentError, match="give one or the other"):
-        resolve("dev-mars-gray-flat", ['physics.insolation={kind = "diurnal_mean"}'])
+        resolve("dev-thai-ben2", ['physics.insolation={kind = "diurnal_mean"}'])
 
 
 def test_overrides_are_recorded_and_change_the_hash():
@@ -347,7 +414,7 @@ def test_overrides_are_recorded_and_change_the_hash():
 def test_a_planet_property_is_one_override():
     _, resolved = resolve("held-suarez-smoke", ["planet.rotation_period=inf"])
     assert resolved.config.omega == 0.0
-    _, resolved = resolve("dev-mars-gray-flat", ['planet.rotation_period="24 h"'])
+    _, resolved = resolve("earth-gray-dry", ['planet.rotation_period="24 h"'])
     assert resolved.config.omega == 2.0 * math.pi / 86400.0
 
 

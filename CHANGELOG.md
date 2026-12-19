@@ -86,6 +86,12 @@ software, never a planetary result:
 
 ### Removed
 
+- **The flat-Mars experiments** `dev-mars-gray-flat`, `-sponge`, `-sponge-implicit`,
+  `-bl` and `-bl-most`, with their presets, Isca's sigma grid, and
+  `isca_mars_longwave` and `isca_mars_shortwave` (use `OpticalDepthProfile` with
+  `GrayLongwave` or `GrayShortwave`). Reproducing Isca is no longer a goal. Every
+  component they used remains and can be selected from a document. The records stay
+  as evidence; a run is repeated from its recorded commit.
 - `transforms/cuda/legendre.cu`, whose only user was the legacy transform.
 - `tropoi run bve --preset`, `tropoi list presets` and `tropoi.run.bve.presets`.
   The two bundles are the experiments `rh4` and `two-vortices-quick`
@@ -94,6 +100,11 @@ software, never a planetary result:
 
 ### Changed
 
+- **The top sponge is implemented from Polvani & Kushner (2002), para. 24,** and the
+  boundary-layer depth from Frierson et al. (2006), eq. 16, both earlier taken from
+  Isca (GPL-3.0). Results are bit-identical: the sponge's rates and signature on the
+  configuration of THAI Ben 2 run C, whose checkpoints remain valid, and the depth on
+  720 000 random columns in NumPy and in CuPy.
 - **The spherical-harmonic basis kernel is rewritten** (`sh_matrix.cu`, used by every
   GPU transform). It recurs on the normalized functions and forms no factorial. The
   previous kernel returned wrong values from degree 88, so any transform above
@@ -108,7 +119,7 @@ software, never a planetary result:
   `TOLERANCE`, `ZETA_MIN`, `SMALL` and `USTAR_MIN`.
 - **A radiative–dynamical time step no longer has to divide 86 400 s**
   ([#99]). `RadiativeConfig` accepts any positive `dt` and any
-  `radiation_interval`; Isca's 110 s Mars step is admissible. A "day" is
+  `radiation_interval`; a 110 s step is admissible. A "day" is
   now only the reporting unit: day d's sample, state files and checkpoint
   belong to the first step that reaches d × 86 400 s
   (`RadiativeConfig.step_at`), and `series.json` gains `seconds`, each
@@ -661,9 +672,9 @@ unchanged and were not re-run.
   CPU execution and CPU verification are unavailable on native Windows.
 - **Licensing**: original material is under 0BSD ([LICENSE](LICENSE)), the
   Monin–Obukhov modules under Apache-2.0 and the CIE data under CC BY-SA 4.0.
-  Excluded and unresolved: the grey-Mars sigma grid and the top sponge
-  formula, both from GPL-3.0 Isca, and the MRI-JMA fields in the Williamson 5
-  figures. The Creative Commons version of the THAI archive data is not stated
+  Excluded and unresolved, in the repository only: the grey-Mars sigma grid
+  from GPL-3.0 Isca in the archived `dev-mars-gray-flat*` records, and the
+  MRI-JMA fields in the Williamson 5 figures. The Creative Commons version of the THAI archive data is not stated
   by its source ([THIRD_PARTY_NOTICES.md](THIRD_PARTY_NOTICES.md)).
 
 The full register of present limitations is

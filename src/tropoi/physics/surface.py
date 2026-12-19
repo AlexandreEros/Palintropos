@@ -8,15 +8,14 @@ energy-conserving slab (their eq. 1 without evaporation) and a bulk sensible
 heat flux with the simplified Monin-Obukhov drag coefficient of their eqs.
 12-14, written with dry static energy as they prescribe.
 
-The full Monin-Obukhov surface layer that Isca's grey-Mars case runs is
-available as an opt-in alternative: :func:`monin_obukhov_sensible_heat_flux`
+A full Monin-Obukhov surface layer is available as an opt-in alternative: :func:`monin_obukhov_sensible_heat_flux`
 over :mod:`tropoi.physics.monin_obukhov`. FHZ06 stays the default and the
 arithmetic of :func:`drag_coefficient` and :func:`sensible_heat_flux` is
 untouched.
 
-Their K-profile boundary-layer diffusion (eqs. 16-20) is NOT implemented;
-vertical redistribution above the lowest layer is left to the dry convective
-adjustment. This is a stated difference from the published model.
+Their K-profile boundary-layer diffusion (eqs. 16-20) is in
+:mod:`tropoi.physics.boundary_layer` and is optional; without it, vertical
+redistribution above the lowest layer is left to the dry convective adjustment.
 
 Import-light: NumPy only; arrays may be NumPy or CuPy.
 """
@@ -79,16 +78,19 @@ def monin_obukhov_sensible_heat_flux(surface_temperature, air_temperature,
                                      roughness_heat: Optional[float] = None,
                                      gustiness: float = 0.0, options=None):
     """Upward sensible heat flux (W m^-2) with Monin-Obukhov exchange, driven
-    by a potential-temperature difference as in Isca's surface flux:
+    by a potential-temperature difference, the bulk law of FHZ06 eq. 10 with
+    the heat coefficient C_t in place of their single C:
 
         H = rho c_p C_t |v| (T_s - theta_a),
-        theta_a = T_a (p_s / p_a)^kappa,   kappa = R / c_p.
+        theta_a = T_a (p_s / p_a)^kappa,   kappa = R / c_p,
+
+    theta being referenced to the surface pressure, so that theta_s = T_s.
 
     The pressure ratio is formed from the level's own height rather than
     from a separately defined full-level pressure:
     ``p_s / p_a = exp(g z_a / (R T_a))``. For the hydrostatic layer the
-    coordinate already assumes, that is the same number Isca gets from
-    ``p_surf / p_full``, and taking it this way keeps ``theta_a`` tied to
+    coordinate already assumes, that is the same number, and taking it this
+    way keeps ``theta_a`` tied to
     the very height ``z_a`` that the Richardson number and the profile
     functions use - one definition of where the lowest level is, not two.
 
@@ -96,15 +98,13 @@ def monin_obukhov_sensible_heat_flux(surface_temperature, air_temperature,
     coefficient itself.
 
     *The thermodynamic difference is a potential-temperature difference,
-    not a dry-static-energy one.* FHZ06 drives the flux with
-    ``c_p T_s - (c_p T_a + g z_a)``; Isca drives it with
-    ``c_p (T_s - T_a (p_s/p_a)^kappa)``. The two agree to first order,
+    not a dry-static-energy one.* :func:`sensible_heat_flux` uses
+    ``c_p T_s - (c_p T_a + g z_a)``, after the substitution FHZ06 make in their
+    Richardson number; this function uses ``c_p (T_s - T_a (p_s/p_a)^kappa)``.
+    The two agree to first order,
     since ``(p_s/p_a)^kappa - 1 ~ g z_a / (c_p T_a)`` for a shallow
     hydrostatic layer, and they differ at second order in
-    ``g z_a / (c_p T_a)``. On the Mars configuration the lowest level sits
-    near ``z_a ~ 10`` m with ``c_p T_a ~ 1.7e5`` J/kg, so the discrepancy
-    is parts in 1e9 of the difference itself - far below the difference the
-    exchange coefficient makes.
+    ``g z_a / (c_p T_a)``.
 
     *The momentum and heat coefficients are no longer the same number.*
     The return value is ``(flux, exchange)`` where ``exchange`` is the
@@ -113,8 +113,7 @@ def monin_obukhov_sensible_heat_flux(surface_temperature, air_temperature,
     heat flux above used ``exchange.drag_t``. The FHZ06 path returns one
     coefficient used for both.
 
-    ``roughness_heat`` defaults to ``roughness_length``, which is what
-    grey-Mars sets (``roughness_mom = roughness_heat = 3.21e-5`` m).
+    ``roughness_heat`` defaults to ``roughness_length``.
     """
     from tropoi.physics.monin_obukhov import surface_drag
     xp = _xp(surface_temperature, air_temperature)

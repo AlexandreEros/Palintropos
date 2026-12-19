@@ -1,14 +1,10 @@
 # The Monin–Obukhov surface layer
 
-An opt-in alternative to the FHZ06 surface layer of `MARS_MI_PLAN.md` §2e,
-implementing the formulation Isca's grey-Mars experiment actually runs.
-FHZ06 remains the default; nothing about an existing run changes.
+An opt-in alternative to the FHZ06 surface layer
+(`tropoi.physics.surface.drag_coefficient`). FHZ06 remains the default.
 
-Status: implemented and tested. This closes one stated difference from
-Isca — the §2e note that "the FHZ06-simplified exchange coefficient and
-neutral K profile [stand] against Isca's full Monin-Obukhov forms". It
-does **not** reproduce the M-I experiment, and it does not address the
-other differences listed in §2e or in `MARS_MI_REQUIREMENTS_AUDIT.md`.
+Status: implemented and tested. No built-in experiment selects it; a document
+can (§6).
 
 ## 1. Provenance
 
@@ -31,9 +27,8 @@ the changes ([THIRD_PARTY_NOTICES.md](../../THIRD_PARTY_NOTICES.md)).
 
 The parts outside the surface layer are not from FMS. The depth diagnosis and
 the K profile are eqs. 16–18 of Frierson, Held & Zurita-Gotor (2006), over the
-similarity functions above. Isca (`ExeClim/Isca`, `d1321ac3`) is the model the
-configuration is compared with: its namelist (§3), its potential-temperature
-flux (§2) and the differences in §8 were read from its source.
+similarity functions above, and the flux is the bulk law of their eq. 10 with
+the heat coefficient C_t.
 
 ## 2. What the scheme computes
 
@@ -51,13 +46,11 @@ flux (§2) and the differences in §8 were read from its source.
   convergence and capping masks.
 - `diffusivities(z, u*, b*)` — FMS `monin_obukhov_diff`:
   `K = κ max(u*, 1e-10) z / φ(ζ(z))`, `ζ(z) = −κ b* z / u*²`.
-- `stable_mix` — the free-atmosphere mixing factor. Not used by this
-  configuration (`free_atm_diff` is off in grey-Mars); implemented because
-  its answer key is an exact test of the stable branch.
+- `stable_mix` — the free-atmosphere mixing factor. Nothing calls it;
+  implemented because its answer key is an exact test of the stable branch.
 
 `tropoi.physics.boundary_layer.monin_obukhov_diffusivity_profile` is FHZ06
-eqs. 17–18 with the full similarity functions, as in Isca's
-`diffusivity_pbl`:
+eqs. 17–18 with the full similarity functions:
 
 | region | K |
 |---|---|
@@ -71,15 +64,12 @@ neutral-shaped growth times a constant stability factor. In the neutral
 limit `K(h_i)·z/h_i = κ u* z`, so this collapses onto the existing FHZ06
 profile. The reduction is checked to ~1e-15 relative.
 
-`tropoi.physics.surface.monin_obukhov_sensible_heat_flux` is the flux
-assembly of `surface_flux.F90`:
+`tropoi.physics.surface.monin_obukhov_sensible_heat_flux` is
 `H = ρ c_p C_t |v| (T_s − θ_a)`.
 
 ## 3. Defaults
 
-`MoninObukhovOptions` carries the defaults of `monin_obukhov_nml`. Isca's
-grey-Mars test case sets **no `monin_obukhov_nml` block**, so these are also
-what it runs:
+`MoninObukhovOptions` carries the defaults of `monin_obukhov_nml`:
 
 | parameter | value | note |
 |---|---|---|
@@ -98,7 +88,7 @@ Three critical Richardson numbers now coexist and are easy to confuse:
 |---|---|---|
 | FHZ06 `critical_richardson` | 1.0 | the FHZ06 drag coefficient only |
 | `monin_obukhov.rich_crit` | 2.0 | the MOST surface layer |
-| `rich_crit_pbl` | 1.0 | the boundary-layer depth, both schemes (Isca's own separate default) |
+| `rich_crit_pbl` | 1.0 | the boundary-layer depth, both schemes (FHZ06 Table 1) |
 
 Passing `critical_richardson` to a MOST configuration is **rejected**, not
 ignored, because its role passes to `rich_crit` and silently dropping it
@@ -239,9 +229,8 @@ records itself in the run signature. `--use_fast_math` is deliberately off.
 
 ## 6. Configuration
 
-Preset `dev-mars-gray-flat-bl-most`: the `-bl` preset with the surface
-layer swapped. Identical in every other respect (same sponge, same implicit
-exchange, `drag` and `convection` still None, same 60 days).
+In the `[physics]` section of an experiment document, here in the form the
+run's `config.json` records:
 
 ```
 "sensible":       {"roughness_length": 3.21e-5, "gustiness": 0.0,
@@ -258,10 +247,8 @@ objects are evaluated separately (bulk flux in the column physics, stress
 and K profile in the lagged tendency) and nothing structural would
 otherwise stop a Monin-Obukhov heat flux running over an FHZ06 K profile.
 
-**Reproducibility.** Every one of the 33 recorded radiative configurations
-under `docs/radiation/evidence/` and `docs/runs/` re-hashes identically
-after this change. An FHZ06 boundary-layer term's signature is byte for
-byte what it was; the MOST keys appear only when the scheme is chosen.
+The scheme's keys appear in a configuration and in the boundary-layer term's
+signature only when the scheme is chosen.
 
 ## 7. What actually changes, in numbers
 
@@ -304,73 +291,48 @@ K profile at h = 2 km, u\* = 0.4 m/s (m²/s), at 10/50/200/500/1000/1800 m:
 
 The neutral row is the FHZ06 row, which is the identity of §2 made concrete.
 
-None of this says the scheme improves the M-I comparison. It says what the
-scheme does differently. Whether that moves a 60-day flat-Mars climate was
-an experiment rather than a claim; §10 reports it, and the answer is that it
-does not.
+This says what the scheme does differently, not that it is better. §10
+reports what it changed in a 60-day flat-Mars climate.
 
-## 8. Differences from Isca that remain
+## 8. Design choices and limits
 
-Listed because they are differences, not because they are known to matter.
-
-1. **Surface–atmosphere coupling is not jointly implicit.** Isca solves the
-   surface fluxes and the vertical diffusion implicitly together
-   (`surface_flux` supplies the flux derivatives, `vert_diff` solves the
-   coupled column). Here the bulk sensible exchange is backward-Euler
-   between bottom layer and slab, and the diffusion is a separate implicit
-   column solve. Out of scope by instruction; the largest remaining
-   structural difference.
+1. **Surface–atmosphere coupling is not jointly implicit.** The bulk sensible
+   exchange is backward-Euler between bottom layer and slab, and the diffusion
+   is a separate implicit column solve.
 2. **The solve is performed twice per step, on two grids.** The column
-   physics computes the heat flux on its grid and the lagged tendency
-   computes the stress and the K profile on the product grid. Isca solves
-   once and passes u\*, b\* into `diffusivity`. This mirrors the existing
-   FHZ06 arrangement exactly and was kept deliberately; it means the u\*
-   driving the diffusivity is the product-grid one, which is the right one
-   for that term, but the two solves are not the same arithmetic.
-3. **The thermodynamic difference driving the heat flux.** Isca uses
-   `T_s − θ_a` with `θ_a = T_a (p_s/p_a)^κ`; FHZ06 uses the dry-static-energy
-   difference. The MOST path follows Isca, and forms the pressure ratio as
+   physics computes the heat flux on its grid, and the lagged tendency computes
+   the stress and the K profile on the product grid, as with FHZ06. The u\*
+   that drives the diffusivity is the product-grid one.
+3. **The thermodynamic difference driving the heat flux** is `T_s − θ_a` with
+   `θ_a = T_a (p_s/p_a)^κ` (FHZ06 eq. 10), where the FHZ06 path of this code
+   uses the dry-static-energy difference. The pressure ratio is formed as
    `exp(g z_a/(c_p T_a))` from the Simmons–Burridge height the Richardson
-   number already uses, rather than introducing a second full-level
-   pressure. For a hydrostatic layer these are the same number; the two
-   *schemes* differ at second order in `x = g z_a/(c_p T_a)`. Measured on a
-   Mars column with `z_a = 10` m, where the FHZ06 difference is exactly
-   zero, the Monin-Obukhov flux is `−ρ C_t |v| c_p T_a x²/2` — 1.7e-8 of
-   the flux a one-kelvin difference would drive, and asserted against that
-   closed form rather than merely bounded.
-4. **The depth diagnosis.** Kept, and consistent: Isca's `do_simple` always
-   takes the neutral/stable branch, and its Richardson number is built from
-   `T + (g/c_p) z` where this code uses `c_p T + g z` — the `c_p` cancels,
-   and that identity is tested. The one change is the calm-column
-   regularization: the MOST path uses Isca's `speed² + 1e-4` offset instead
-   of the FHZ06 `max(speed², 1e-12)` clamp, so the depth diagnosis and the
-   surface exchange treat a calm column the same way. With a clamp a calm,
-   stably stratified column looks critical at the first level; with the
-   offset it looks neutral.
+   number already uses. The two differ at second order in
+   `x = g z_a/(c_p T_a)`: on a Mars column with `z_a = 10` m, where the
+   dry-static-energy difference is exactly zero, the Monin–Obukhov flux is
+   `−ρ C_t |v| c_p T_a x²/2`, 1.7e-8 of the flux a one-kelvin difference would
+   drive, and is tested against that closed form.
+4. **Calm columns in the depth diagnosis.** This path adds the scheme's own
+   1e-4 m²/s² to `|v|²` instead of the `max(|v|², 1e-12)` floor of the FHZ06
+   path, so the depth and the surface exchange treat a calm column the same
+   way. With the floor a calm, stably stratified column looks critical at the
+   first level; with the offset it looks neutral.
 5. **Moisture.** `drag_q` is computed and never consumed — the model is dry.
-   `roughness_moisture` defaults to `roughness_heat` rather than to
-   grey-Mars's 0 m, which would send `ln(z/z_q)` to infinity; nothing else
-   changes, because f_q enters nothing else.
-6. **Quirks shared with Isca and FMS, reproduced or noted.**
+   `roughness_moisture` defaults to `roughness_heat`.
+6. **Behaviour shared with FMS, reproduced or changed.**
    - A level at or below its roughness height gives `ln(zz/z₀) = 0` and a
      singular coefficient. `max(z, z₀, z_t, z_q)` prevents a *negative*
-     logarithm, not a zero one. Isca shares this; neither model guards it.
-   - Isca's `solve_zeta` ends on a global `maxval(corr) <= error`, and
-     `corr` keeps its last value for columns that dropped out at the
-     `zeta_min` test rather than by converging. A stale entry above the
-     tolerance runs the loop to `max_iter` and returns `ier = 1` although
-     every column has converged. No column's result changes, and Isca's
-     callers ignore `ier`. Here convergence is tracked per column instead.
+     logarithm, not a zero one. Neither code guards it.
+   - Convergence is tracked per column. FMS ends on a global
+     `maxval(corr) <= error`, where `corr` keeps its last value for columns
+     that dropped out at the `zeta_min` test, so a stale entry can run the loop
+     to `max_iter` and report failure although every column has converged.
    - Non-convergence is **raised**, not absorbed:
      `MoninObukhovConvergenceError` names the count and the Richardson
-     range of the failing columns. Nothing substitutes a neutral or clipped
-     coefficient. Capped columns (`Ri ≥ 0.95 rich_crit` → `drag_min`) are
-     the scheme's design and are not failures.
-7. **Not attempted:** entrainment (`do_entrain` is off in grey-Mars too),
-   free-atmosphere diffusion (`free_atm_diff` off), `pbl_mcm`, the
-   `ind_lcl` depth option, molecular diffusion, `mo_profile` (the 10 m wind
-   and 2 m temperature diagnostics), and the unstable branch of
-   `pbl_depth`, which `do_simple` makes unreachable.
+     range of the failing columns. Capped columns (`Ri ≥ 0.95 rich_crit` →
+     `drag_min`) are the scheme's design and are not failures.
+7. **Not implemented:** entrainment, free-atmosphere diffusion, molecular
+   diffusion, and the 10 m wind and 2 m temperature diagnostics.
 
 ## 9. Tests
 
@@ -390,8 +352,13 @@ FHZ06 state it replaces.
 
 ## 10. The 60-day experiment (2026-11-15)
 
+These runs belong to the discontinued flat-Mars experiments
+([records](evidence/README.md)); their presets are gone, and they are repeated
+from the recorded commit. The section numbers §2e and §4.1 and the labels M1–M7,
+IR and DM are those of [MARS_MI_PLAN.md](MARS_MI_PLAN.md).
+
 The scheme was run on the §2e flat-Mars configuration: preset
-`dev-mars-gray-flat-bl-most`, `monin_obukhov: {}` (every Isca module
+`dev-mars-gray-flat-bl-most`, `monin_obukhov: {}` (every module
 default), both substitutes removed, 60 days on a Colab T4 from `8e98d7b`
 with a clean tree. Two runs, differing only in frictional heating, as the
 FHZ06 pair does:
@@ -458,7 +425,7 @@ run. M7 is in any case historical and is not re-judged here.
 
 The same caution applies in the other direction: nothing here shows the
 scheme is *worse*. The honest summary is that over 60 days at T21, with
-Isca's defaults, the full Monin–Obukhov forms leave this climate where the
+the default options, the full Monin–Obukhov forms leave this climate where the
 FHZ06 simplification left it.
 
 ### 10.3 What the comparison does not control
@@ -473,6 +440,5 @@ FHZ06 simplification left it.
   unheated pairs is the substitute for a repeat, not an equal to it.
 - **T21, Δt 600 s, 60 days**, none of them M-I's (IR-9, IR-10). A scheme
   difference could be real at T42 and invisible here.
-- **The largest structural difference from Isca remains** — the split
-  surface and diffusion solves (§8 item 1, IR-8). This experiment changed
+- **The surface and diffusion solves are split** (§8 item 1, IR-8). This experiment changed
   the forms, not the coupling, so it says nothing about that.

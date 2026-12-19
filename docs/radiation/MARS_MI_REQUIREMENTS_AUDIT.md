@@ -1,5 +1,9 @@
 # M-I requirements audit: where M1–M7 and N1 come from (2026-11-14)
 
+> **Discontinued** with the programme it audits
+> ([MARS_MI_PLAN.md](MARS_MI_PLAN.md)). Kept as the record of where the
+> criteria came from.
+
 This is an independent audit of the criteria used in `MARS_MI_PLAN.md`
 §2–§2e. The plan, judge, tests and evidence are treated as a **record of
 decisions**, not as proof that those decisions were scientifically

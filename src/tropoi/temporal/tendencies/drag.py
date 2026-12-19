@@ -29,20 +29,33 @@ __all__ = ["schneider_liu_drag_profile", "LatitudeDependentRayleighDrag",
 
 def rayleigh_sponge_damping(sigma_full, n_degrees: int, *, reference_pressure: float,
                             bottom_pressure: float, efold_days: float):
-    """Isca's top sponge (``damping_driver`` ``rayleigh``, commit d1321ac3) as a
-    :class:`~tropoi.temporal.hooks.DiagonalDamping` on vorticity and divergence:
+    """The sponge layer of Polvani & Kushner (2002, Geophys. Res. Lett. 29(7),
+    doi:10.1029/2001GL014284; Appendix, para. 24) as a
+    :class:`~tropoi.temporal.hooks.DiagonalDamping` on momentum.
 
-        rate = (1 / efold) ((p_b - p) / p_b)^2   for p < p_b,  0 below,
+    They add a linear damping to the momentum equations with the coefficient
 
-    with ``p = sigma_k * reference_pressure``. Isca uses the local full-level
-    pressure; a diagonal damping needs one rate per level, and on a flat
-    planet the two differ by the surface-pressure variation. Temperature and
-    ln p_s are untouched. Its kinetic-energy loss is returned as heat by
-    :class:`MomentumSinkHeating` like any other damper (Isca's
-    ``do_conserve_energy``).
+        k_sp(p) = k_max [(p_sp - p) / p_sp]^2   for p < p_sp,
+        k_sp(p) = 0                             for p >= p_sp,
 
-    The formula was read from Isca (GPL-3.0); the license of this function is
-    unresolved (THIRD_PARTY_NOTICES.md)."""
+    and use p_sp = 0.5 mb and k_max = 0.5 / day. Here ``bottom_pressure`` is
+    p_sp (Pa) and ``efold_days`` is 1 / k_max (days of 86400 s).
+
+    Palintropos's discretization:
+
+    * *One rate per level.* The damping is applied in spectral space, where
+      the rate of a level cannot vary horizontally, so p is
+      ``sigma_k * reference_pressure`` at the full level k, not the local
+      pressure ``sigma_k p_s``. The two differ by the departure of p_s from
+      the reference pressure, which includes the terrain's.
+    * *Vorticity and divergence.* A rate that is uniform on a level commutes
+      with the curl and the divergence, so damping both rows at k_sp is the
+      damping of the wind. Temperature and ln p_s are untouched.
+    * *Time stepping* is the stepper's treatment of every damper
+      (``damping_scheme``), not chosen here.
+    * *Energy.* The kinetic energy removed is returned as heat only when
+      :class:`MomentumSinkHeating` is given this damper
+      (``frictional_heating``); the paper does not discuss it."""
     from tropoi.temporal.hooks import DiagonalDamping
     sigma = np.asarray(sigma_full, dtype=np.float64)
     p_b = float(bottom_pressure)

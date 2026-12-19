@@ -211,6 +211,13 @@ being labelled simulation runs. The rescued W5 explorer is in its source
 capsule's `assets/w5_interactive.html`; the HS interactive-pressure page is beside
 its [cost measurements](../validation/interactive_pressure_2026-11-08/README.md).
 
+The `dev-mars-gray-flat*` experiments are discontinued: their presets,
+definitions and sigma grid are no longer in the package, and a run is repeated
+from its recorded commit. Their capsules here and on Drive are unaltered; their
+`config.json` and `means.npz` contain sigma levels copied from Isca (GPL-3.0),
+which the project's license does not cover
+([THIRD_PARTY_NOTICES.md](../../THIRD_PARTY_NOTICES.md)).
+
 | Capsule | Evidence | Git bytes (including receipts) | Full archive bytes |
 | --- | --- | ---: | ---: |
 | `hs-T42L20-prod-001` | Held–Suarez failed B2 baseline (lagged damping), compared with passing run 002; retain the failure verdict. [Drive](https://drive.google.com/drive/folders/1wjk0yT3a_HmNCTM3e7VH2vVi0Q1CnJz9) | 1,104,925 | 240,842,357 |

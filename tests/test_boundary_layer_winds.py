@@ -46,7 +46,7 @@ and likewise for v. A_i itself is evaluated in floating point (a sum of
 non-negative terms, relative error <= gamma_{nb+1}), which the bound
 absorbs by a factor (1 + gamma_{nb+1}).
 
-The fields are the production T21 grid of ``dev-mars-gray-flat-bl`` with
+The fields are the T21L25 grid of ``earth-gray-dry`` with
 vorticity and divergence drawn at every retained (l, m) on a red spectrum
 of realistic magnitude.
 """
@@ -114,10 +114,10 @@ def test_batched_winds_are_the_per_level_winds_within_the_synthesis_bound(
         tmp_path, monkeypatch, evaluator):
     import warnings
     import cupy as cp
-    from tropoi.run.radiative.config import PRESETS
+    from gray_column_cases import gray_boundary_layer
     from tropoi.run.radiative.experiment import RadiativeRun
     monkeypatch.setenv("TROPOI_SH_BACKEND", evaluator)
-    cfg = PRESETS["dev-mars-gray-flat-bl"](days=1).with_(experiment_id=f"bl-winds-{evaluator}")
+    cfg = gray_boundary_layer(experiment_id=f"bl-winds-{evaluator}")
     with warnings.catch_warnings():
         warnings.simplefilter("ignore", DeprecationWarning)      # dense on Gauss lat-lon
         run = RadiativeRun(cfg, tmp_path / "run", allow_dirty=True, log=lambda s: None)

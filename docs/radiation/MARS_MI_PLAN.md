@@ -1,5 +1,11 @@
 # Isca Mars M-I: gap analysis and flat-Mars pilot (2026-11-13)
 
+> **Discontinued.** Reproducing Isca is not a goal of Palintropos, and the
+> `dev-mars-gray-flat*` experiments are no longer in the package. Nothing here
+> is a current requirement, the register of §4.3 and the protocol of §4.4
+> included. The document is kept because the recorded runs and their verdicts
+> refer to it; code and presets it names are those of the recorded commits.
+
 > **Amended 2026-11-14 (§4).** §1–§3 below are the historical record and
 > are unchanged. The criteria M1–M7, N1 and I1–I2 are **historical
 > development criteria**. They judged engineering experiments, and their

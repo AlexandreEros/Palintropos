@@ -127,9 +127,9 @@ backward compatibility is not a project objective (owner decision,
   - `dev-thai-*` state the THAI fixed substellar point as a circular,
     synchronous 6.1-day orbit. The forcing equals the archived formula to
     ≤ 1e-12 S.
-  - `dev-mars-gray-flat*` state their 88 440 s sol as the mean solar day of
-    the orbital geometry. Declination and distance equal the archived
-    formulas to ≤ 1e-12. The hour angle now includes the equation of time,
+  - The former `dev-mars-gray-flat*` presets stated their 88 440 s sol as the
+    mean solar day of the orbital geometry. Declination and distance equal the
+    archived formulas to ≤ 1e-12. The hour angle includes the equation of time,
     and the difference from the archived uniform hour angle is checked
     against its analytic form to ≤ 1e-9 rad.
   - `jupiter-schneider-liu` states its orbital period. That has no effect

@@ -27,9 +27,9 @@ if [ -n "${QUICK:-}" ]; then
   export PE_PROFILE_STEPS=${PE_PROFILE_STEPS:-12}
   NSYS_CASES=""
 else
-  DEFAULT="hs-t21l20 hs-t42l20 hs-t85l20 earth-t21 earth-t42 earth-t85 mars-bl-t21 mars-bl-t42"
+  DEFAULT="hs-t21l20 hs-t42l20 hs-t85l20 earth-t21 earth-t42 earth-t85"
   DEFAULT_MODES="bare experiment sync graph"
-  NSYS_CASES="hs-t42l20 hs-t85l20 earth-t21 mars-bl-t21 thai-ck-t21"
+  NSYS_CASES="hs-t42l20 hs-t85l20 earth-t21 thai-ck-t21"
 fi
 if [ -n "${TABLES:-}" ]; then
   export TROPOI_OPACITY_PATH=$TABLES
@@ -37,7 +37,7 @@ if [ -n "${TABLES:-}" ]; then
 fi
 CASES=${CASES:-$DEFAULT}
 MODES=${MODES:-$DEFAULT_MODES}
-GRAPH_CASES="hs-t21l20 hs-t42l20 hs-t85l20 earth-t21 mars-bl-t21 thai-ck-t21"
+GRAPH_CASES="hs-t21l20 hs-t42l20 hs-t85l20 earth-t21 thai-ck-t21"
 
 nvidia-smi --query-gpu=name,driver_version,memory.total,clocks.max.sm --format=csv,noheader > "$OUT/device.txt"
 git rev-parse HEAD > "$OUT/commit.txt"

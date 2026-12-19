@@ -1,24 +1,24 @@
 """Dry boundary layer: depth, K profile and implicit column diffusion.
 
-The scheme pre-registered in ``docs/radiation/MARS_MI_PLAN.md`` §2e: the
-dry K-profile boundary layer of Frierson, Held & Zurita-Gotor (2006,
-J. Atmos. Sci. 63, 2548; FHZ06), without entrainment or free-atmosphere
-diffusion, with the FHZ06-simplified
-exchange coefficient (:func:`tropoi.physics.surface.drag_coefficient`)
-and neutral similarity in place of the full Monin-Obukhov functions.
-That simplification is stated in the plan; Isca's grey-Mars case runs
-the full forms, which :mod:`tropoi.physics.monin_obukhov` now provides
-as an opt-in alternative (``scheme = "monin_obukhov"``). FHZ06 remains
-the default and its arithmetic here is unchanged.
+The dry K-profile boundary layer of Frierson, Held & Zurita-Gotor (2006,
+J. Atmos. Sci. 63, 2548; FHZ06), section 2c-d, without entrainment or
+free-atmosphere diffusion. The default takes their simplified exchange
+coefficient (:func:`tropoi.physics.surface.drag_coefficient`) and neutral
+similarity in the K profile on both sides of neutral, where their eq. 20
+reduces K in stable conditions. :mod:`tropoi.physics.monin_obukhov` provides the
+full similarity functions as an opt-in alternative
+(``scheme = "monin_obukhov"``).
+
+The defaults ``frac_inner`` = 0.1 (their f_b) and the critical Richardson
+number 1 (their Ri_c) are the control values of FHZ06 Table 1.
 
 Pieces, all column-wise over (nlev, npts) arrays ordered top to bottom:
 
 * :func:`exchange_coefficient` - the surface exchange coefficient from
   the lowest-level state, the same arithmetic as the bulk sensible flux.
 * :func:`boundary_layer_depth` - the lowest height where the bulk
-  Richardson number of the dry static energy reaches a critical value
-  (FHZ06 eq. 16), interpolated linearly in
-  Ri between the bracketing full levels.
+  Richardson number of the dry static energy exceeds a critical value
+  (FHZ06 eq. 16), with Ri linear between full levels.
 * :func:`diffusivity_profile` - K = k u* z below ``frac_inner`` h, the
   FHZ06 cubic taper (their eqs. 17-18) K = k u* z (1 - (z - fb h)/((1 - fb) h))^2 up to h,
   zero above.
@@ -71,55 +71,58 @@ def exchange_coefficient(surface_temperature, air_temperature, air_height, speed
 def boundary_layer_depth(z_full, dry_static_energy, wind_speed_sq, gravity: float,
                          *, critical_richardson: float = 1.0,
                          wind_floor: float = 1e-12, wind_offset: float = 0.0):
-    """Boundary-layer depth h (npts,) above the surface.
+    """Boundary-layer depth h (npts,) above the surface (FHZ06 eq. 16).
 
-    ``z_full`` and ``dry_static_energy`` are (nlev, npts) full-level
-    height above the surface (m) and dry static energy (J/kg), top to
-    bottom; ``wind_speed_sq`` the squared full-level wind (m^2/s^2). The
-    bulk Richardson number against the lowest level,
+    FHZ06 set h "to the height where another bulk Richardson number", taken
+    against the lowest level a,
 
-        Ri_k = g z_k (s_k - s_bot) / s_bot / max(|v_k|^2, 1e-12),
+        Ri(z) = g z [s(z) - s_a] / s_a / |v(z)|^2,
 
-    is scanned upward from the lowest level; h interpolates linearly in
-    Ri where it first exceeds ``critical_richardson``
-    (FHZ06 eq. 16; Isca's ``pbl_depth`` interpolates the same way). A
-    column that never crosses keeps h at its lowest full level.
+    "exceeds Ri_c", with the dry static energy s in place of the potential
+    temperature as in their eq. 15. ``z_full`` and ``dry_static_energy`` are
+    (nlev, npts) full-level height above the surface (m) and s (J/kg), top to
+    bottom; ``wind_speed_sq`` is |v|^2 (m^2/s^2).
 
-    Two mutually exclusive regularizations of a calm column are offered,
-    because the two schemes this model carries disagree about it.
-    ``wind_floor`` (the default, 1e-12 m^2/s^2) clamps the denominator, as
-    the FHZ06 path has always done. ``wind_offset``, when non-zero, adds
-    instead of clamping - Isca's ``small = 1e-4`` m^2/s^2 - which is what
-    the Monin-Obukhov path uses so that the depth diagnosis and the surface
-    exchange treat a calm column the same way. An offset of 1e-4 keeps Ri
-    finite and *small* at vanishing wind, where a 1e-12 clamp lets it grow
-    to ~1e12 and so reports a boundary layer one level deep; with the
-    offset the column instead looks neutral and the first crossing is found
-    higher up. Asking for both at once is an error; pass
-    ``wind_floor=0.0`` alongside a ``wind_offset``."""
+    The paper does not say how to place h between levels. Here Ri(z) is the
+    piecewise linear function through the full levels, and h is the height at
+    which that function first passes ``critical_richardson`` going up: the
+    lowest level above the critical value closes the interval, and h is the
+    root of the linear function in it. A column that never passes it has
+    h = z_a.
+
+    The denominator vanishes in a calm column, and there are two ways to
+    avoid it, used by the two surface-layer schemes. ``wind_floor`` (the
+    default, 1e-12 m^2/s^2) is a lower bound on |v|^2. ``wind_offset``, when
+    non-zero, is added instead; the Monin-Obukhov scheme passes the constant
+    of its own Richardson number
+    (:data:`tropoi.physics.monin_obukhov.SMALL`), so that the depth and the
+    surface exchange treat a calm column alike. With the floor, Ri grows to
+    ~1e12 at vanishing wind and the layer is one level deep; with the offset
+    Ri stays small and the crossing is found higher up. Asking for both is an
+    error; pass ``wind_floor=0.0`` alongside a ``wind_offset``."""
     xp = _xp(z_full, dry_static_energy)
     if wind_offset > 0.0 and wind_floor > 0.0:
         raise ValueError("give either wind_floor or wind_offset, not both "
                          "(pass wind_floor=0.0 with a wind_offset)")
-    K = z_full.shape[0]
-    s_bot = dry_static_energy[-1]
-    denominator = (wind_speed_sq + wind_offset if wind_offset
-                   else xp.maximum(wind_speed_sq, wind_floor))
-    rich = (gravity * z_full * (dry_static_energy - s_bot) / s_bot
-            / denominator)
-    h = z_full[-1].copy()
-    found = xp.zeros(h.shape, dtype=bool)
-    rich_below, z_below = rich[-1], z_full[-1]
-    for k in range(K - 2, -1, -1):
-        rich_here, z_here = rich[k], z_full[k]
-        cross = (~found) & (rich_here > critical_richardson)
-        denom = xp.where(cross, rich_here - rich_below, 1.0)
-        interpolated = z_here + ((z_below - z_here)
-                                 * (rich_here - critical_richardson) / denom)
-        h = xp.where(cross, interpolated, h)
-        found = found | cross
-        rich_below, z_below = rich_here, z_here
-    return h
+    s_a = dry_static_energy[-1]
+    speed_sq = (wind_speed_sq + wind_offset if wind_offset
+                else xp.maximum(wind_speed_sq, wind_floor))
+    ri = gravity * z_full * (dry_static_energy - s_a) / s_a / speed_sq
+    # Levels above the lowest one, bottom up: argmax of a boolean array is the
+    # index of its first True.
+    supercritical = ri[-2::-1] > critical_richardson
+    upper = z_full.shape[0] - 2 - xp.argmax(supercritical, axis=0)[None]
+
+    def at(field, level):
+        return xp.take_along_axis(field, level, axis=0)[0]
+
+    z_up, z_low = at(z_full, upper), at(z_full, upper + 1)
+    ri_up, ri_low = at(ri, upper), at(ri, upper + 1)
+    crossed = supercritical.any(axis=0)
+    rise = xp.where(crossed, ri_up - ri_low, 1.0)
+    return xp.where(crossed,
+                    z_up + (z_low - z_up) * (ri_up - critical_richardson) / rise,
+                    z_full[-1])
 
 
 def diffusivity_profile(z, u_star, h, *, frac_inner: float = 0.1,
@@ -143,7 +146,8 @@ def monin_obukhov_diffusivity_profile(z, u_star, b_star, h, *,
                                       frac_inner: float = 0.1,
                                       options=None):
     """Stability-dependent ``(K_m, K_h)`` at heights ``z`` above the
-    surface: FHZ06 eqs. 17-18 over the full similarity functions.
+    surface: FHZ06 eqs. 17-18 with the surface-layer diffusivity K_b of the full
+    similarity functions.
 
     ``z`` is (m, npts), ``u_star``, ``b_star`` and ``h`` are (npts,).
     ``options`` is a
@@ -155,17 +159,16 @@ def monin_obukhov_diffusivity_profile(z, u_star, b_star, h, *,
     * ``z < h_i`` - the surface layer proper, ``K = k u* z / phi(zeta(z))``
       with ``zeta(z) = -k b* z / u*^2``: the full Monin-Obukhov profile,
       evaluated at the height in question.
-    * ``h_i <= z < h`` - the outer layer. The scheme does *not* continue to
-      evaluate ``phi`` here. It takes ``K(h_i)`` and scales it::
+    * ``h_i <= z < h`` - the outer layer. Eq. 18 does *not* continue to
+      evaluate ``K_b``, and so ``phi``, here. It takes ``K_b(h_i)`` and scales
+      it::
 
           K = K(h_i) (z / h_i) (1 - (z - h_i)/(h - h_i))^2
 
       so the stability function is frozen at its ``h_i`` value while the
       linear growth continues and the parabola closes the profile at
       ``z = h``. Because ``K(h_i) z / h_i = k u* z / phi(zeta(h_i))``,
-      this is "neutral-shaped growth times a frozen stability factor",
-      which is how the scheme avoids ``phi`` misbehaving where similarity
-      theory no longer holds.
+      this is neutral-shaped growth times a frozen stability factor.
     * ``z >= h`` - zero.
 
     In the neutral limit (``phi = 1``) this collapses onto

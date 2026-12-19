@@ -142,6 +142,7 @@ def test_the_controlled_pair_is_preserved_and_is_the_source_of_its_evidence(caps
 # The flat-Mars development pilot (docs/radiation/MARS_MI_PLAN.md). Criteria M1-M6
 # were committed in fba92fb before any pilot code; H and U ran from b3aaef8 on
 # one Colab L4. A development experiment, not a reproduction of Thomson & Vallis M-I.
+# The presets are gone (docs/runs/README.md); these tests read the records only.
 MARS_H = "dev-mars-gray-flat-heated-T21L25-30d-b3aaef8-l4"
 MARS_U = "dev-mars-gray-flat-T21L25-30d-b3aaef8-l4"
 MARS_CAPSULES = {"dev-mars-gray-flat-heated-T21L25-b3aaef8": MARS_H,
@@ -332,16 +333,18 @@ def test_the_implicit_pair_ran_from_one_commit_on_the_machine_its_names_record()
     assert s1["events"]["last"] <= s2["events"]["first"]          # one after the other
 
 
-def test_the_implicit_presets_reproduce_the_recorded_experiments():
-    """Identical to the recorded runs apart from the insolation, which is now
-    stated in the shared geometry (tests/insolation_migration.py)."""
-    from insolation_migration import assert_same_experiment_apart_from_insolation
-    from tropoi.run.radiative.config import PRESETS
-    preset = PRESETS["dev-mars-gray-flat-sponge-implicit"]
-    for cfg, run in ((preset(), IMPLICIT_H), (preset(frictional_heating=False), IMPLICIT_U)):
-        recorded = json.loads((EVIDENCE / run / "config.json").read_text(encoding="utf-8"))
-        assert recorded["config_sha256"] == _summary(run)["config_sha256"]
-        assert_same_experiment_apart_from_insolation(cfg, recorded["config"])
+def test_the_recorded_mars_insolation_is_expressible_in_the_shared_geometry():
+    """These runs used the ``instantaneous`` form. The same orbit and solar day
+    in the current geometry give the same forcing apart from the equation of
+    time (tests/insolation_migration.py)."""
+    from insolation_migration import assert_insolation_migration
+    recorded = json.loads((EVIDENCE / IMPLICIT_H / "config.json").read_text(encoding="utf-8"))
+    assert recorded["config_sha256"] == _summary(IMPLICIT_H)["config_sha256"]
+    legacy = recorded["config"]["insolation"]
+    current = {k: v for k, v in legacy.items() if k != "solar_day"}
+    current.update(kind="orbital", spin={"mean_solar_day": legacy["solar_day"],
+                                         "subsolar_longitude_at_epoch_deg": 0.0})
+    assert_insolation_migration(legacy, current)
 
 
 def test_the_implicit_energy_verdicts_follow_from_the_committed_series():

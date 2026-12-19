@@ -10,8 +10,9 @@ description = "Core spectral / spherical-harmonics engine for Palintropos"
 readme = "README.md"
 # 0BSD is the project's own material, Apache-2.0 the Monin-Obukhov modules
 # derived from NOAA-GFDL FMS, CC-BY-SA-4.0 the packaged CIE table. The
-# LicenseRef stands for the packaged material whose license is unresolved and
-# is to be removed when it is settled (THIRD_PARTY_NOTICES.md).
+# LicenseRef stands for the material whose license is unresolved. All of it is
+# now in the repository only; the placeholder stays until that is settled
+# (THIRD_PARTY_NOTICES.md).
 license = "0BSD AND Apache-2.0 AND CC-BY-SA-4.0 AND LicenseRef-Palintropos-Unresolved"
 license-files = ["LICENSE", "LICENSES/*.txt", "THIRD_PARTY_NOTICES.md"]
 requires-python = ">=3.12"

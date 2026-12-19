@@ -24,9 +24,6 @@ is not settled.
 - License: [LICENSES/Apache-2.0.txt](LICENSES/Apache-2.0.txt). Each file
   carries the FMS notice and says that it was changed; the changes are listed
   in the docstring of `monin_obukhov.py`.
-- The sea-water density and heat capacity in
-  `src/tropoi/run/radiative/config.py` are two values from FMS's
-  `constants/gfdl_constants.fh` at the same commit.
 
 ### CIE 1931 colour-matching functions — CC BY-SA 4.0
 
@@ -76,26 +73,24 @@ and `SPINUP` is `dev-thai-ben2-ck-layer-linear-sand-T21L40-976d-720s-sponge-d85f
 No license is granted here for the following material. Do not assume that it
 is permissively licensed.
 
-### Grey-Mars sigma grid, from Isca (in the installed package)
+Nothing in the installed package is in this list.
+
+### Grey-Mars sigma grid, from Isca (repository only, archived records)
 
 The 26 interface values of `bk` in `exp/test_cases/grey_mars` of
-[Isca](https://github.com/ExeClim/Isca) at `d1321ac3` (GPL-3.0), copied into:
+[Isca](https://github.com/ExeClim/Isca) at `d1321ac3` (GPL-3.0). The
+`dev-mars-gray-flat*` experiments used them. The experiments have been
+removed; their records are kept unaltered as evidence, and they contain the
+values:
 
-- `ISCA_GREY_MARS_SIGMA` in `src/tropoi/run/radiative/config.py`;
-- the `vertical` entry of `dev-mars-gray-flat.toml` and
-  `dev-mars-gray-flat-bl-most.toml` in `src/tropoi/run/experiment/definitions/`;
-- `ISCA_GREY_MARS_BK` in `tests/test_radiative_dynamical.py`;
-- the recorded `config.json` of the `dev-mars-gray-flat*` runs under
-  `docs/radiation/evidence/` and `docs/runs/`.
+- `config.json` in the ten `dev-mars-gray-flat*` directories of
+  `docs/radiation/evidence/` and the six of `docs/runs/`;
+- `means.npz` in the same sixteen directories (the interfaces, and the full
+  levels computed from them);
+- `state_diagnostics.json` where present (the full levels).
 
-No source with other terms was found for these numbers.
-
-### Top sponge formula, from Isca (in the installed package)
-
-`rayleigh_sponge_damping` in `src/tropoi/temporal/tendencies/drag.py` applies
-the one-line rate `((p_b - p) / p_b)² / τ` read from Isca's `damping_driver`
-(GPL-3.0). The surrounding code is Palintropos's own. No source with other
-terms was found for the expression.
+No source with other terms was found for these numbers. Nothing in the
+package, the tests or the tools uses them.
 
 ### MRI-JMA shallow-water reference fields (repository only)
 
@@ -119,11 +114,16 @@ Listed for credit. The project's assessment, not a legal opinion, is that these
 uses add no license condition.
 
 - **Frierson, Held & Zurita-Gotor (2006)**, *J. Atmos. Sci.* 63, 2548: the
-  slab surface, bulk flux, boundary-layer depth (eq. 16) and K profile
-  (eqs. 17–18) in `src/tropoi/physics/surface.py` and `boundary_layer.py`.
-  **Isca** (GPL-3.0) was read for how it applies the same equations
-  (interpolating the depth, driving the flux with potential temperature); the
-  code is structured differently.
+  slab surface, the bulk flux (eq. 10), the boundary-layer depth (eq. 16) and
+  the K profile (eqs. 17–18) in `src/tropoi/physics/surface.py` and
+  `boundary_layer.py`.
+- **Polvani & Kushner (2002)**, *Geophys. Res. Lett.* 29(7),
+  <https://doi.org/10.1029/2001GL014284>, Appendix, paragraph 24: the sponge
+  in `src/tropoi/temporal/tendencies/drag.py`.
+- **Isca** (GPL-3.0): its source was read while the code above was first
+  written, and Git history and the records of the `dev-mars-gray-flat*` runs
+  say so. The present implementations are written from the two papers, and a
+  comparison with the corresponding Isca files found no shared source text.
 - **Dinosaur** (Apache-2.0): `docs/runs/hs-reference-dinosaur-T42L20-001/` and
   `docs/held_suarez/REFERENCE_*.json` are results of running it at `be5409da`.
   None of its code is included.

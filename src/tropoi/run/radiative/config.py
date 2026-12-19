@@ -16,7 +16,7 @@ import math
 from dataclasses import asdict, dataclass, field, replace
 from typing import Any, Optional
 
-__all__ = ["RadiativeConfig", "PRESETS", "CONFIG_SCHEMA", "DAY_SECONDS", "mars_gray_flat_dev",
+__all__ = ["RadiativeConfig", "PRESETS", "CONFIG_SCHEMA", "DAY_SECONDS",
            "jupiter_schneider_liu", "earth_gray_dry", "thai_dry_dev", "THAI_DRY_TABLES"]
 
 CONFIG_SCHEMA = "palintropos.radiative.config/1"
@@ -72,10 +72,10 @@ class RadiativeConfig:
     # "boundary_layer" (see _check_surface_layer_scheme)
     sensible: Optional[dict] = None
     drag: Optional[dict] = None
-    # top Rayleigh sponge {"bottom_pressure": Pa, "efold_days": d} (Isca
-    # damping_driver); left out of the canonical form when unset
+    # top Rayleigh sponge {"bottom_pressure": Pa, "efold_days": d} (Polvani &
+    # Kushner 2002, para. 24); left out of the canonical form when unset
     sponge: Optional[dict] = None
-    # dry boundary layer (MARS_MI_PLAN.md 2e): bulk surface stress plus
+    # dry boundary layer (Frierson et al. 2006): bulk surface stress plus
     # implicit K-profile diffusion of momentum and dry static energy,
     # {"roughness_length": m, "critical_richardson": ..., "rich_crit_pbl":
     # ..., "frac_inner": ..., "gustiness": m/s}; left out of the canonical
@@ -326,18 +326,6 @@ def earth_gray_dry(experiment_id: Optional[str] = None, *, days: int = 300,
         **_t21())
 
 
-# Isca exp/test_cases/grey_mars `bk` (25 levels, commit d1321ac3). Values copied
-# from a GPL-3.0 project; license unresolved, see THIRD_PARTY_NOTICES.md.
-ISCA_GREY_MARS_SIGMA = (
-    0.0, 1.53008955e-04, 4.63790800e-04, 1.10977640e-03, 2.37044150e-03, 4.74479200e-03,
-    9.12245300e-03, 1.70677050e-02, 3.12516100e-02, 5.59939500e-02, 9.76165000e-02,
-    1.63754900e-01, 2.60315150e-01, 3.85974250e-01, 5.28084800e-01, 6.65956600e-01,
-    7.81088000e-01, 8.65400050e-01, 9.21109250e-01, 9.55343500e-01, 9.75416950e-01,
-    9.86856800e-01, 9.93269300e-01, 9.96830200e-01, 9.98799150e-01, 1.0)
-# Sea water, J m^-3 K^-1: RHO0 * CP_OCEAN of FMS constants/gfdl_constants.fh
-_SEA_WATER_RHO_CP = 1.035e3 * 3989.24495292815
-
-
 def _time_of_perihelion_for_equinox_start(period: float, eccentricity: float,
                                           ls_perihelion_deg: float) -> float:
     """The ``time_of_perihelion`` that puts t = 0 at L_s = 0 (northern spring
@@ -347,111 +335,6 @@ def _time_of_perihelion_for_equinox_start(period: float, eccentricity: float,
     ecc_anomaly = 2.0 * math.atan(math.sqrt((1.0 - e) / (1.0 + e)) * math.tan(nu / 2.0))
     mean = (ecc_anomaly - e * math.sin(ecc_anomaly)) % (2.0 * math.pi)
     return -mean / (2.0 * math.pi) * period
-
-
-def mars_gray_flat_dev(experiment_id: Optional[str] = None, *, days: int = 30,
-                       dt: float = 600.0, frictional_heating: bool = True,
-                       sponge: bool = False, implicit_surface: bool = False,
-                       boundary_layer: bool = False,
-                       monin_obukhov: bool = False) -> RadiativeConfig:
-    """DEVELOPMENT EXPERIMENT, not a reproduction of Thomson & Vallis (2019)
-    M-I (docs/radiation/MARS_MI_PLAN.md).
-
-    Matched to M-I (Table 1, section 4.2) and, where the paper is silent, to
-    Isca (commit d1321ac3): constants, 610 Pa, the 25-level grid, gray
-    longwave 0.2 (p / 610 Pa) and shortwave 0.2 (p / 610 Pa)^4 along the
-    vertical path, diurnal and seasonal insolation (589 W m^-2, e = 0.0935,
-    obliquity 25.19 degrees, perihelion at L_s = 250.85 degrees, sol 88440 s,
-    year 59166360 s, t = 0 at L_s = 0), a 2 m "land depth" slab
-    (8.26e6 J m^-2 K^-1), albedo 0.3, roughness 3.21e-5 m, no gustiness, a
-    264 K isothermal start, no topography.
-
-    SUBSTITUTES for physics M-I has and this code lacks: Held-Suarez Rayleigh
-    drag (1 day^-1 below sigma = 0.7) stands in for surface stress and
-    vertical momentum diffusion, and instantaneous dry convective adjustment
-    stands in for the turbulent diffusion of heat (M-I has no convection
-    scheme). ``sponge=True`` (preset ``dev-mars-gray-flat-sponge``) adds
-    M-I's top sponge, 1 / 0.125 day ((0.5 Pa - p) / 0.5 Pa)^2 above 0.5 Pa
-    (Isca damping_driver). ``implicit_surface=True`` (preset
-    ``dev-mars-gray-flat-sponge-implicit``) solves the bulk sensible exchange
-    backward-Euler between bottom layer and slab (MARS_MI_PLAN.md §2c-2d;
-    the explicit exchange is unstable in Isca's 0.73 Pa bottom layer once
-    low-level winds pass ~25 m/s). ``boundary_layer=True`` (preset
-    ``dev-mars-gray-flat-bl``) replaces BOTH substitutes with the §2e dry
-    boundary layer: bulk surface stress plus implicit K-profile diffusion
-    of momentum and dry static energy (drag and convection are then None,
-    matching M-I's ``convection: None``); it implies the sponge and the
-    implicit exchange. NOT matched: T21 (M-I: T42), del^8 and RAW (Isca:
-    del^4 and Robert-Asselin 0.04), a uniform 285 K initial surface (Isca
-    test case: 285 - 40 (3 sin^2 lat - 1) / 3), and the FHZ06-simplified
-    exchange coefficient and neutral K profile against Isca's full
-    Monin-Obukhov forms (stated in §2e), unless ``monin_obukhov=True``.
-
-    ``monin_obukhov=True`` (preset ``dev-mars-gray-flat-bl-most``) keeps
-    everything else and removes that last difference: the surface exchange
-    becomes Isca's iterated Monin-Obukhov drag and the K profile its
-    stability-dependent K_m and K_h
-    (:mod:`tropoi.physics.monin_obukhov`; ported from NOAA-GFDL FMS and checked
-    against its published answers and an independent solution - see
-    docs/radiation/MONIN_OBUKHOV.md §4).
-    It implies ``boundary_layer`` and runs Isca's own namelist defaults,
-    which its grey-Mars test case does not override: rich_crit 2.0,
-    drag_min 1e-5, stable_option 1. The surface-layer critical Richardson
-    number is therefore 2.0, not the 1.0 the FHZ06 path uses; the depth
-    diagnosis keeps rich_crit_pbl = 1.0, Isca's separate default for it.
-    """
-    if monin_obukhov:
-        boundary_layer = True
-    if boundary_layer:
-        sponge = implicit_surface = True
-    year, ecc, ls_peri = 59166360.0, 0.0935, 250.85
-    name = "dev-mars-gray-flat" + (("-bl" + ("-most" if monin_obukhov else ""))
-                                   if boundary_layer else
-                                   ("-sponge" if sponge else "") +
-                                   ("-implicit" if implicit_surface else ""))
-    sensible = {"roughness_length": 3.21e-5, "critical_richardson": 1.0, "gustiness": 0.0}
-    if monin_obukhov:
-        # critical_richardson is the FHZ06 knob and is rejected here; the
-        # Monin-Obukhov critical value is monin_obukhov.rich_crit, left at
-        # Isca's default of 2.0 by the empty options dict
-        sensible = {"roughness_length": 3.21e-5, "gustiness": 0.0,
-                    "scheme": "monin_obukhov", "monin_obukhov": {}}
-    if implicit_surface:
-        sensible["implicit"] = True
-    bl = None
-    if boundary_layer:
-        bl = {"roughness_length": 3.21e-5, "critical_richardson": 1.0,
-              "rich_crit_pbl": 1.0, "frac_inner": 0.1, "gustiness": 0.0}
-        if monin_obukhov:
-            del bl["critical_richardson"]
-            bl["scheme"] = "monin_obukhov"
-            bl["monin_obukhov"] = {}
-    return RadiativeConfig(
-        experiment_id=_preset_id(experiment_id, name, "T21L25", frictional_heating),
-        sponge={"bottom_pressure": 0.5, "efold_days": 0.125} if sponge else None,
-        frictional_heating=frictional_heating, radius=3.396e6,
-        omega=2.0 * math.pi / 88308.0, gravity=3.71, gas_constant=192.0,
-        cp=192.0 / 0.22727, reference_pressure=610.0,
-        vertical={"kind": "interfaces", "sigma": list(ISCA_GREY_MARS_SIGMA)}, dt=dt, days=days,
-        longwave={"kind": "power_law", "tau0": 0.2, "exponent": 1.0, "p0": 610.0},
-        shortwave={"kind": "vertical_path", "tau0": 0.2, "exponent": 4.0, "p0": 610.0},
-        insolation={"kind": "orbital", "stellar_constant": 589.0, "period": year,
-                    "eccentricity": ecc, "obliquity_deg": 25.19,
-                    "perihelion_longitude_deg": ls_peri,
-                    "time_of_perihelion": _time_of_perihelion_for_equinox_start(year, ecc,
-                                                                                ls_peri),
-                    "spin": {"mean_solar_day": 88440.0,
-                             "subsolar_longitude_at_epoch_deg": 0.0}},
-        convection=None if boundary_layer else {"timescale": 0.0},
-        surface={"heat_capacity": 2.0 * _SEA_WATER_RHO_CP, "albedo": 0.3, "emissivity": 1.0,
-                 "initial_temperature": 285.0},
-        sensible=sensible,
-        boundary_layer=bl,
-        drag=None if boundary_layer else {"kind": "held_suarez", "k_f_per_day": 1.0,
-                                          "sigma_b": 0.7},
-        initial={"kind": "isothermal", "temperature": 264.0},
-        checkpoint_every_days=10, state_every_days=1,
-        **_t21())
 
 
 #: The k-tables of the THAI dry development cases, pinned by content hash
@@ -552,8 +435,8 @@ def thai_dry_dev(case: str, experiment_id: Optional[str] = None, *, days: int = 
     dt = 1200 s instability of #47.
 
     NOT matched: T21 L40 to 4 Pa with del^8 and no sponge; a one-layer slab
-    of 2e6 J m^-2 K^-1 (the UM's); the FHZ06 dry boundary layer of the Mars
-    development runs in place of each THAI model's own; constant c_p;
+    of 2e6 J m^-2 K^-1 (the UM's); the FHZ06 dry boundary layer in place of
+    each THAI model's own; constant c_p;
     radiation every ``radiation_interval`` steps (hourly at 1200 s). Short
     runs from the isothermal start are nowhere near equilibrium.
     """
@@ -613,12 +496,4 @@ PRESETS = {"jupiter-schneider-liu": jupiter_schneider_liu, "earth-gray-dry": ear
                                                  stellar_absorption=True),
            "dev-thai-ben2-ck-layer-linear": functools.partial(
                thai_dry_dev, "ben2", stellar_absorption=True,
-               thermal_source="layer-linear"),
-           "dev-mars-gray-flat": mars_gray_flat_dev,
-           "dev-mars-gray-flat-sponge": functools.partial(mars_gray_flat_dev, sponge=True),
-           "dev-mars-gray-flat-sponge-implicit": functools.partial(
-               mars_gray_flat_dev, sponge=True, implicit_surface=True, days=60),
-           "dev-mars-gray-flat-bl": functools.partial(
-               mars_gray_flat_dev, boundary_layer=True, days=60),
-           "dev-mars-gray-flat-bl-most": functools.partial(
-               mars_gray_flat_dev, monin_obukhov=True, days=60)}
+               thermal_source="layer-linear")}

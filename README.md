@@ -155,7 +155,7 @@ Two further drivers build on these cores and on the shared physics:
 
 | Driver | Command | What it runs | Status |
 |---|---|---|---|
-| **Radiative–dynamical** | `python -m tropoi.run.radiative run --preset … --run-dir DIR` | The PE core with radiation, convection, surface and optional boundary-layer physics | Gray Earth and Jupiter presets tested at T21 ([radiation status](docs/radiation/README.md)); Mars and THAI presets are development |
+| **Radiative–dynamical** | `python -m tropoi.run.radiative run --preset … --run-dir DIR` | The PE core with radiation, convection, surface and optional boundary-layer physics | Gray Earth and Jupiter presets tested at T21 ([radiation status](docs/radiation/README.md)); the THAI presets are development |
 | **Airless worlds** | `python -m tropoi.run.airless run --preset … \| --config FILE` | Conduction through stratified regolith under orbital illumination | Verified against analytical solutions and an independent code ([Planet One status](docs/validation/PLANET-ONE-STATUS.md)) |
 
 Both drivers, and the Held–Suarez experiment, are separate programs selected
@@ -546,8 +546,9 @@ Original Palintropos material is under the [BSD Zero Clause License](LICENSE)
 (0BSD): use it for anything, commercial or proprietary, without attribution.
 Third-party material keeps its own terms: the Monin–Obukhov surface layer is
 under Apache-2.0 and the CIE colour-matching data under CC BY-SA 4.0. The
-terms of three items are **not yet resolved**: a sigma grid and a sponge
-formula taken from Isca, and the MRI-JMA fields drawn in the Williamson 5
+terms of two items in this repository, neither in the installed package, are
+**not yet resolved**: a sigma grid from Isca in the records of the discontinued
+`dev-mars-gray-flat*` runs, and the MRI-JMA fields drawn in the Williamson 5
 comparison figures. The THAI figures contain Creative Commons Attribution data
 whose license version its archive does not state.
 [THIRD_PARTY_NOTICES.md](THIRD_PARTY_NOTICES.md) lists the files.
