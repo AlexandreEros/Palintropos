@@ -352,28 +352,25 @@ FHZ06 state it replaces.
 
 ## 10. The 60-day experiment (2026-11-15)
 
-These runs belong to the discontinued flat-Mars experiments
-([records](evidence/README.md)); their presets are gone, and they are repeated
-from the recorded commit. The section numbers §2e and §4.1 and the labels M1–M7,
-IR and DM are those of [MARS_MI_PLAN.md](MARS_MI_PLAN.md).
+These runs belong to the discontinued flat-Mars experiments, summarized in
+[FLAT_MARS_RECORD.md](FLAT_MARS_RECORD.md), which also defines M1–M7. Their files
+are not in the repository.
 
-The scheme was run on the §2e flat-Mars configuration: preset
-`dev-mars-gray-flat-bl-most`, `monin_obukhov: {}` (every module
-default), both substitutes removed, 60 days on a Colab T4 from `8e98d7b`
+The scheme was run on the flat-Mars boundary-layer configuration with
+`monin_obukhov: {}` (every module default), 60 days on a Colab T4 from `8e98d7b`
 with a clean tree. Two runs, differing only in frictional heating, as the
 FHZ06 pair does:
 
-- **Hm**, heating on — `dev-mars-gray-flat-bl-most-heated-T21L25-60d-8e98d7b-t4`
-- **Um**, heating off — `dev-mars-gray-flat-bl-most-T21L25-60d-8e98d7b-t4`
+- **Hm**, heating on;
+- **Um**, heating off.
 
-They are compared with **Hb** and **Ub**, the §2e runs of the identical
+They are compared with **Hb** and **Ub**, the runs of the identical
 configuration with the FHZ06-simplified forms. Both pairs completed 60
 days; all four means are over days 41–60, twenty daily values each.
 
 **This is a measurement, not a judged experiment.** No criterion was
 registered before these runs, and none is applied to them: M1–M7 are
-historical and are not requirements from here on (`MARS_MI_PLAN.md`
-§4.1). What follows is a comparison, in the sense of a DM.
+historical and are not requirements. What follows is a comparison.
 
 ### 10.1 What the swap changes
 
@@ -438,7 +435,7 @@ FHZ06 simplification left it.
 - **One run per configuration**, so every difference above is a single
   realization of a chaotic flow. Sign consistency across the heated and
   unheated pairs is the substitute for a repeat, not an equal to it.
-- **T21, Δt 600 s, 60 days**, none of them M-I's (IR-9, IR-10). A scheme
+- **T21, Δt 600 s, 60 days.** A scheme
   difference could be real at T42 and invisible here.
-- **The surface and diffusion solves are split** (§8 item 1, IR-8). This
+- **The surface and diffusion solves are split** (§8 item 1). This
   experiment changed the forms, not the coupling, so it says nothing about that.

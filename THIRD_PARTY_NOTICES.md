@@ -46,7 +46,7 @@ is not settled.
   license. CIE provides the data without warranty and does not endorse this
   project.
 
-### THAI model output and tables — Creative Commons Attribution
+### THAI model output and tables — CC BY 4.0
 
 Repository only; not in the installed package. The raw archive files are not
 redistributed. Paths are under `docs/radiation/evidence/`, where
@@ -60,11 +60,20 @@ and `SPINUP` is `dev-thai-ben2-ck-layer-linear-sand-T21L40-976d-720s-sponge-d85f
 | `SPINUP/figures/ben2-spinup.{png,pdf}`, `SPINUP/analysis/{spinup_fig,thai_scalars}.py`, `SPINUP/thai-comparison.json`, the comparison in `SPINUP/README.md` | global means from Table 4 of the paper | paper |
 
 - Archive: TRAPPIST-1 Habitable Atmosphere Intercomparison (THAI), NASA GSFC
-  data portal, datasets `ben2_lmdg`, `ben2_exocam`, `ben2_rocke3d` (Thomas
-  Fauchez) and `ben2_um` (Denis Sergeev). Each record declares "Creative
-  Commons Attribution" (`cc-by`) **without a version number**. Every version
-  allows reuse with attribution, but which one applies is **still open**: the
-  archive has to say.
+  data portal, datasets
+  [`ben2_lmdg`](https://ckan.emac.gsfc.nasa.gov/dataset/ben2_lmdg),
+  [`ben2_exocam`](https://ckan.emac.gsfc.nasa.gov/dataset/ben2_exocam),
+  [`ben2_rocke3d`](https://ckan.emac.gsfc.nasa.gov/dataset/ben2_rocke3d) (Thomas
+  Fauchez) and [`ben2_um`](https://ckan.emac.gsfc.nasa.gov/dataset/ben2_um)
+  (Denis Sergeev). Changes: averaged, interpolated and redrawn as listed above.
+- License: [Creative Commons Attribution 4.0 International](https://creativecommons.org/licenses/by/4.0/).
+  This is the project's reading of the evidence, checked on 2026-12-19. All four
+  records carry the license id `cc-by`, the title "Creative Commons
+  Attribution" and a link to the
+  [Open Definition page](https://opendefinition.org/licenses/cc-by/), with no
+  version number. That page gives CC BY 4.0 as the license and says that it
+  applies to data in "4.0 only"; it also links the older texts. Every version
+  allows this reuse with attribution.
 - Paper: Turbet et al. (2022), *Planet. Sci. J.* 3, 211,
   <https://doi.org/10.3847/PSJ/ac6cf0>, CC BY 4.0.
 
@@ -78,40 +87,26 @@ a few of the MRI-JMA comparison results as text: those quoted in `README.md`,
 and the global mean depth that the reference model logged (one number, in
 `src/tropoi/spatial/williamson5.py` and `tests/test_williamson5.py`).
 
-### Grey-Mars sigma grid, from Isca (repository only, archived records)
+### MRI-JMA shallow-water reference fields
 
-The 26 interface values of `bk` in `exp/test_cases/grey_mars` of
-[Isca](https://github.com/ExeClim/Isca) at `d1321ac3` (GPL-3.0). The
-`dev-mars-gray-flat*` experiments used them. The experiments have been
-removed; their records are kept unaltered as evidence, and they contain the
-values:
-
-- `config.json` in the ten `dev-mars-gray-flat*` directories of
-  `docs/radiation/evidence/` and the six of `docs/runs/`;
-- `means.npz` in the same sixteen directories (the interfaces, and the full
-  levels computed from them);
-- `state_diagnostics.json` where present (the full levels);
-- `summary.json` in the ten evidence directories (up to six of the full
-  levels, as the positions of maxima).
-
-No source with other terms was found for these numbers. Nothing in the
-package, the tests or the tools uses them.
-
-### MRI-JMA shallow-water reference fields (repository only)
-
-- Figures that draw the reference fields:
-  `docs/validation/williamson_5/figures/compare_{t42,t63}_day{00,05,10,15}.png`.
-- Statistics computed from them: `comparison_metrics.csv` and
-  `day0_contract.json` in `docs/validation/williamson_5/` and
-  `docs/validation/williamson5_mri_2026-07-30/`, and the results quoted in
-  `docs/validation/williamson5_mri_2026-07-30.md`, `docs/VALIDATION.md` and
-  `README.md`.
 - Source: the archive of Yoshimura (2022), *Geosci. Model Dev.* 15, 2561,
   <https://doi.org/10.5194/gmd-15-2561-2022>, case `Williamson5/N959_1920x960`
   at `climate.mri-jma.go.jp`.
 - Status: the paper is CC BY 4.0, but neither its data statement nor the
-  archive's `README.txt` and index pages state terms for the data. The data
-  files are not redistributed here; the figures show them.
+  archive's `README.txt` and index pages state terms for the data.
+- Material that reproduces the fields:
+  - in this repository, the eight figures
+    `docs/validation/williamson_5/figures/compare_{t42,t63}_day{00,05,10,15}.png`;
+  - outside it, in the Drive folder linked from
+    `docs/validation/williamson5_mri_2026-07-30.md`, the fields interpolated to
+    two grids (`mri_w5_reference_t42_64x128.npz`,
+    `mri_w5_reference_t63_96x192.npz`) and figures of them.
+- Not in question, in the project's assessment: the difference statistics
+  (`comparison_metrics.csv`, `day0_contract.json` and the results quoted in the
+  reports and `README.md`), the logged mean depth, checksums, and the notebooks
+  that download the data from its source. These are measurements and facts, and
+  the fields cannot be recovered from them. The `aeolus_w5_*.npz` files hold
+  Palintropos output only.
 
 ## Sources used without incorporating their code
 

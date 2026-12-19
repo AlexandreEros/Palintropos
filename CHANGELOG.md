@@ -90,8 +90,11 @@ software, never a planetary result:
   `-bl` and `-bl-most`, with their presets, Isca's sigma grid, and
   `isca_mars_longwave` and `isca_mars_shortwave` (use `OpticalDepthProfile` with
   `GrayLongwave` or `GrayShortwave`). Reproducing Isca is no longer a goal. Every
-  component they used remains and can be selected from a document. The records stay
-  as evidence; a run is repeated from its recorded commit.
+  component they used remains and can be selected from a document. Their files,
+  which contain that grid, are removed as well;
+  [FLAT_MARS_RECORD.md](docs/radiation/FLAT_MARS_RECORD.md) keeps the outcomes and
+  replaces the plan and the audit. `judge_mars_pilot.py`, which applied only
+  their criteria, is removed.
 - `transforms/cuda/legendre.cu`, whose only user was the legacy transform.
 - `tropoi run bve --preset`, `tropoi list presets` and `tropoi.run.bve.presets`.
   The two bundles are the experiments `rh4` and `two-vortices-quick`
@@ -258,9 +261,8 @@ remain outstanding (see [Limitations](#limitations)).
   2019) ([#35], [#36], [#37], [#38]): presets `dev-mars-gray-flat`,
   `-sponge`, `-sponge-implicit`, `-bl` and `-bl-most`; a vertical-path
   shortwave (`VerticalPathShortwave`); an explicit-σ (`interfaces`) grid
-  kind; tide and verdict tools in `tools/radiation/`. Plan:
-  [MARS_MI_PLAN.md](docs/radiation/MARS_MI_PLAN.md); what its criteria
-  rest on: [MARS_MI_REQUIREMENTS_AUDIT.md](docs/radiation/MARS_MI_REQUIREMENTS_AUDIT.md)
+  kind; tide and verdict tools in `tools/radiation/`. Outcomes:
+  [FLAT_MARS_RECORD.md](docs/radiation/FLAT_MARS_RECORD.md)
   (see [Validation](#validation)).
 - **opt-in** — Numerical and physical components developed for that work,
   each off unless configured:
@@ -567,15 +569,15 @@ unchanged and were not re-run.
     year-long runs.
   - *What the historical verdicts do and do not establish.* Criteria
     M1–M7 and N1 were pre-registered, and M1 (winds), M5, M6 and M7 were
-    recorded as not met. The [requirements audit](docs/radiation/MARS_MI_REQUIREMENTS_AUDIT.md)
-    found that none of them comes from the paper. M2–M4 and M6 reuse
+    recorded as not met. A later audit
+    ([record](docs/radiation/FLAT_MARS_RECORD.md)) found that none of them comes from the paper. M2–M4 and M6 reuse
     thresholds calibrated after the fact on dry gray Earth; the others have
     no recorded basis. M2 and M6 judge quantities that Isca's M-I removes
     by construction with its mass and energy fixers. M5's 11–16 h window
     conflicts with M-I's slab, and M7 was judged on wind speed rather than
     the registered |u|. These "not met" verdicts are therefore failed
     project predictions and thresholds, not evidence of a model defect.
-    The criteria, measurements and verdict files stay on record unchanged.
+    The criteria and verdicts stay on record as they were.
   - The Monin–Obukhov kernels reproduce every per-element answer key of
     NOAA-GFDL FMS exactly, and agree with an independent solution of the same
     equations to the scheme's stopping tolerance ([#42]).
@@ -673,10 +675,9 @@ unchanged and were not re-run.
   CPU execution and CPU verification are unavailable on native Windows.
 - **Licensing**: original material is under 0BSD ([LICENSE](LICENSE)), the
   Monin–Obukhov modules under Apache-2.0 and the CIE data under CC BY-SA 4.0.
-  Excluded and unresolved, in the repository only: the grey-Mars sigma grid
-  from GPL-3.0 Isca in the archived `dev-mars-gray-flat*` records, and the
-  MRI-JMA fields in the Williamson 5 figures. The Creative Commons version of the THAI archive data is not stated
-  by its source ([THIRD_PARTY_NOTICES.md](THIRD_PARTY_NOTICES.md)).
+  Excluded and unresolved, in the repository only: the MRI-JMA fields in the
+  Williamson 5 figures. The THAI archive data are used under CC BY 4.0
+  ([THIRD_PARTY_NOTICES.md](THIRD_PARTY_NOTICES.md)).
 
 The full register of present limitations is
 [docs/KNOWN_LIMITATIONS.md](docs/KNOWN_LIMITATIONS.md).

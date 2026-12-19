@@ -21,33 +21,9 @@ and the [preservation record](../../validation/run_archive_2026-11-12/README.md)
   and [R2, unheated on the same L4](earth-gray-dry-T21L25-300d-d376c67-l4/README.md)
   are the controlled pair of 2026-11-13, judged by criteria fixed before they ran.
 
-The `dev-mars-gray-flat*` experiments are discontinued: their presets,
-definitions and sigma grid are no longer in the package, and a run is repeated
-from its recorded commit. Their records, listed next, are kept as they were written. Their
-`config.json` and `means.npz`, and `state_diagnostics.json` where present,
-contain sigma levels copied from Isca (GPL-3.0), which the project's license
-does not cover ([THIRD_PARTY_NOTICES.md](../../../THIRD_PARTY_NOTICES.md)).
+The discontinued flat-Mars runs of November 2026 are summarized in
+[FLAT_MARS_RECORD.md](../FLAT_MARS_RECORD.md); their files are not in the repository.
 
-- [Flat-Mars pilot H](dev-mars-gray-flat-heated-T21L25-30d-b3aaef8-l4/README.md) and
-  [pilot U](dev-mars-gray-flat-T21L25-30d-b3aaef8-l4/README.md): the 30-day gray
-  development experiment toward Isca M-I, judged by M1-M6 (not an M-I reproduction).
-- [Sponge rerun Hs](dev-mars-gray-flat-sponge-heated-T21L25-30d-e38890e-l4/README.md) and
-  [Us](dev-mars-gray-flat-sponge-T21L25-30d-e38890e-l4/README.md): the same pilot with
-  M-I's top sponge, judged by M1-M6 against predictions fixed before the code.
-- [Implicit-exchange run Hi](dev-mars-gray-flat-sponge-implicit-heated-T21L25-60d-63d05a2-t4/README.md)
-  and [Ui](dev-mars-gray-flat-sponge-implicit-T21L25-60d-63d05a2-t4/README.md): the sponge
-  rerun with a backward-Euler surface exchange, 60 days on a T4. N1 and M2-M4 met; M1, M5
-  and M6 not met (M1 and M6 against the prediction).
-- [Boundary-layer run Hb](dev-mars-gray-flat-bl-heated-T21L25-60d-06f5356-l4/README.md) and
-  [Ub](dev-mars-gray-flat-bl-T21L25-60d-06f5356-l4/README.md): the §2e boundary layer in
-  place of both substitutes, FHZ06-simplified, 60 days on an L4. N1 and M2-M4 met; M1, M5,
-  M6 and M7 not met.
-- [Monin-Obukhov run Hm](dev-mars-gray-flat-bl-most-heated-T21L25-60d-8e98d7b-t4/README.md) and
-  [Um](dev-mars-gray-flat-bl-most-T21L25-60d-8e98d7b-t4/README.md): Hb/Ub with the surface
-  exchange and diffusivity switched to the full Monin-Obukhov forms, 60 days on a T4. A
-  measurement, not a judged experiment: no criterion was registered before it. The scheme
-  leaves the climate, the energy budget and the mass drift where FHZ06 left them
-  ([MONIN_OBUKHOV.md](../MONIN_OBUKHOV.md) §10).
 - [THAI dry development columns](thai-dev-columns/) and the coupled runs
   [dev-thai-ben2](dev-thai-ben2-lwck-heated-T21L40-9f8c776/summary.json) and
   [dev-thai-ben1](dev-thai-ben1-lwck-heated-T21L40-9f8c776/summary.json): real-gas longwave

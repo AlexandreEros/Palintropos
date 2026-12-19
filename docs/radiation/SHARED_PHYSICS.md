@@ -134,8 +134,9 @@ backward compatibility is not a project objective (owner decision,
     against its analytic form to ≤ 1e-9 rad.
   - `jupiter-schneider-liu` states its orbital period. That has no effect
     at zero eccentricity and obliquity.
-  - `tests/insolation_migration.py` performs these checks against the
-    archived configurations.
+  - `tests/insolation_migration.py` performs the THAI and Jupiter checks against the
+    archived configurations. The flat-Mars check is in its version at `36f922a`; those
+    configurations are no longer in the repository.
 - **Hashes, signatures and resume.** The changed presets have new
   `config_sha256` values. Archived runs keep theirs, and their evidence is
   untouched. Checkpoints already refuse to resume across commits.

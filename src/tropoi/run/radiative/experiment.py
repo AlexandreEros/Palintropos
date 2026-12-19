@@ -292,8 +292,7 @@ class RadiativeRun:
                 row["substrate_energy_tendency"] = budget["substrate_energy_tendency"]
                 row["substrate_geothermal"] = budget["substrate_geothermal"]
                 row["substrate_newton_residual"] = budget["substrate_residual"]
-            # lowest-full-level wind speed (plan §2e, M7); an upper bound on
-            # |u| there, so the criterion can be judged from the series alone
+            # lowest-full-level wind speed: an upper bound on |u| there
             row["max_wind_bottom"] = float(
                 self.coupling._lowest_wind_speed(self.stepper.state).max())
         if self.boundary_layer is not None:

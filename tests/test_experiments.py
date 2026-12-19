@@ -55,14 +55,11 @@ _DOCS = pathlib.Path(__file__).resolve().parents[1] / "docs"
 
 
 def _recorded_radiative_runs():
-    """Every recorded radiative run that still has a definition: the evidence
-    sets and the published runs, without the ``dev-mars-gray-flat*`` records,
-    whose definitions are gone (docs/runs/README.md)."""
+    """Every recorded radiative run: the evidence sets and the published runs."""
     found = list((_DOCS / "radiation" / "evidence").glob("*/config.json"))
     found += [p for p in (_DOCS / "runs").glob("*/config.json")
               if "insolation" in json.loads(p.read_text(encoding="utf-8")).get("config", {})]
-    return sorted(str(p.parent.relative_to(_DOCS)) for p in found
-                  if not p.parent.name.startswith("dev-mars-gray-flat"))
+    return sorted(str(p.parent.relative_to(_DOCS)) for p in found)
 
 
 def _definition_for(recorded: dict) -> tuple:
@@ -87,10 +84,7 @@ def _read_recorded_insolation(recorded: dict) -> dict:
     """A recorded configuration in today's terms, by the correspondence
     docs/radiation/SHARED_PHYSICS.md records for the illumination change of
     2026-11-24 (#66): ``tidally_locked`` is a circular synchronous orbit at
-    the rotation period; ``instantaneous`` with ``solar_day`` is ``orbital``
-    with that mean solar day (the hour angle has since gained the equation
-    of time: a documented model change, not an equivalence); a
-    ``diurnal_mean`` period, absent before, has no effect at zero obliquity
+    the rotation period; a ``diurnal_mean`` period, absent before, has no effect at zero obliquity
     and is not compared."""
     recorded = dict(recorded)
     ins = dict(recorded.get("insolation") or {})
@@ -99,10 +93,6 @@ def _read_recorded_insolation(recorded: dict) -> dict:
         ins = {"kind": "orbital", "stellar_constant": ins["stellar_constant"],
                "period": 2.0 * math.pi / recorded["omega"], "eccentricity": 0.0,
                "spin": {"spins_per_orbit": 1, "subsolar_longitude_at_epoch_deg": 0.0}}
-    elif kind == "instantaneous":
-        ins = {**{k: v for k, v in ins.items() if k != "solar_day"}, "kind": "orbital",
-               "spin": {"mean_solar_day": ins["solar_day"],
-                        "subsolar_longitude_at_epoch_deg": 0.0}}
     recorded["insolation"] = ins
     return recorded
 
