@@ -1687,26 +1687,6 @@
     },
     {
       "kind": "instantiate",
-      "source": "tropoi.physics.radiation.gray.isca_mars_longwave",
-      "target": "tropoi.physics.radiation.gray.GrayLongwave"
-    },
-    {
-      "kind": "instantiate",
-      "source": "tropoi.physics.radiation.gray.isca_mars_longwave",
-      "target": "tropoi.physics.radiation.gray.OpticalDepthProfile"
-    },
-    {
-      "kind": "instantiate",
-      "source": "tropoi.physics.radiation.gray.isca_mars_shortwave",
-      "target": "tropoi.physics.radiation.gray.GrayShortwave"
-    },
-    {
-      "kind": "instantiate",
-      "source": "tropoi.physics.radiation.gray.isca_mars_shortwave",
-      "target": "tropoi.physics.radiation.gray.OpticalDepthProfile"
-    },
-    {
-      "kind": "instantiate",
       "source": "tropoi.physics.radiation.gray.schneider_liu_longwave",
       "target": "tropoi.physics.radiation.gray.GrayLongwave"
     },
@@ -11761,26 +11741,6 @@
       "target": "tropoi.run.radiative.config._t21"
     },
     {
-      "kind": "instantiate",
-      "source": "tropoi.run.radiative.config.mars_gray_flat_dev",
-      "target": "tropoi.run.radiative.config.RadiativeConfig"
-    },
-    {
-      "kind": "call",
-      "source": "tropoi.run.radiative.config.mars_gray_flat_dev",
-      "target": "tropoi.run.radiative.config._preset_id"
-    },
-    {
-      "kind": "call",
-      "source": "tropoi.run.radiative.config.mars_gray_flat_dev",
-      "target": "tropoi.run.radiative.config._t21"
-    },
-    {
-      "kind": "call",
-      "source": "tropoi.run.radiative.config.mars_gray_flat_dev",
-      "target": "tropoi.run.radiative.config._time_of_perihelion_for_equinox_start"
-    },
-    {
       "kind": "call",
       "source": "tropoi.run.radiative.config.thai_dry_dev",
       "target": "tropoi.physics.thermodynamics.heat_capacity"
@@ -17930,20 +17890,6 @@
       "kind": "function",
       "module": "tropoi.physics.radiation.gray",
       "qualname": "frierson_longwave",
-      "type": "function"
-    },
-    {
-      "id": "tropoi.physics.radiation.gray.isca_mars_longwave",
-      "kind": "function",
-      "module": "tropoi.physics.radiation.gray",
-      "qualname": "isca_mars_longwave",
-      "type": "function"
-    },
-    {
-      "id": "tropoi.physics.radiation.gray.isca_mars_shortwave",
-      "kind": "function",
-      "module": "tropoi.physics.radiation.gray",
-      "qualname": "isca_mars_shortwave",
       "type": "function"
     },
     {
@@ -28304,13 +28250,6 @@
       "kind": "function",
       "module": "tropoi.run.radiative.config",
       "qualname": "jupiter_schneider_liu",
-      "type": "function"
-    },
-    {
-      "id": "tropoi.run.radiative.config.mars_gray_flat_dev",
-      "kind": "function",
-      "module": "tropoi.run.radiative.config",
-      "qualname": "mars_gray_flat_dev",
       "type": "function"
     },
     {

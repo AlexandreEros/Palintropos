@@ -10,7 +10,7 @@ Index: [all packages](../index.md) · parent [`tropoi.physics`](tropoi.physics.m
 |---|---|---|---|
 | `tropoi.physics.radiation` | empty | – | – |
 | `tropoi.physics.radiation._reference` | code | – | `reference_fluxes` |
-| `tropoi.physics.radiation.gray` | code | `GrayLongwave`, `GrayShortwave`, `OpticalDepthProfile`, `SemiInfiniteScatteringShortwave`, `VerticalPathShortwave` | `frierson_longwave`, `isca_mars_longwave`, `isca_mars_shortwave`, `schneider_liu_longwave` |
+| `tropoi.physics.radiation.gray` | code | `GrayLongwave`, `GrayShortwave`, `OpticalDepthProfile`, `SemiInfiniteScatteringShortwave`, `VerticalPathShortwave` | `frierson_longwave`, `schneider_liu_longwave` |
 | `tropoi.physics.radiation.kdist` | code | `CorrelatedKLongwave`, `CorrelatedKShortwave`, `KTable`, `_CorrelatedK` | `gauss_legendre_g`, `ktable_from_spectrum`, `planck_band_fraction` |
 | `tropoi.physics.radiation.native` | code | `NativeTransfer`, `_Cuda`, `_Host` | `describe`, `host_library` |
 | `tropoi.physics.radiation.scheme` | code | `Column`, `LowerBoundary`, `Radiation`, `RadiativeFluxes` | `heating_rate`, `interface_temperature` |

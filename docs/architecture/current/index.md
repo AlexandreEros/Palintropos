@@ -14,7 +14,7 @@ Explore dependencies, call sites, possible dispatch, runtime observations and pr
 | [`tropoi.numerics.native`](packages/tropoi.numerics.native.md) | 3 | 3 | 9 | – |
 | [`tropoi.physics`](packages/tropoi.physics.md) | 21 | 35 | 48 | `README.md` |
 | [`tropoi.physics.native`](packages/tropoi.physics.native.md) | 2 | 0 | 0 | – |
-| [`tropoi.physics.radiation`](packages/tropoi.physics.radiation.md) | 8 | 17 | 26 | `README.md` |
+| [`tropoi.physics.radiation`](packages/tropoi.physics.radiation.md) | 8 | 17 | 24 | `README.md` |
 | [`tropoi.representation`](packages/tropoi.representation.md) | 2 | 0 | 1 | `README.md` |
 | [`tropoi.representation.archive`](packages/tropoi.representation.archive.md) | 14 | 21 | 31 | `README.md` |
 | [`tropoi.representation.diagnostics`](packages/tropoi.representation.diagnostics.md) | 10 | 20 | 31 | `README.md` |
@@ -26,7 +26,7 @@ Explore dependencies, call sites, possible dispatch, runtime observations and pr
 | [`tropoi.run.experiment`](packages/tropoi.run.experiment.md) | 5 | 7 | 18 | `README.md` |
 | [`tropoi.run.held_suarez`](packages/tropoi.run.held_suarez.md) | 8 | 5 | 37 | `README.md` |
 | [`tropoi.run.pe`](packages/tropoi.run.pe.md) | 5 | 1 | 2 | `GUIDE.md`, `README.md` |
-| [`tropoi.run.radiative`](packages/tropoi.run.radiative.md) | 5 | 2 | 18 | `README.md` |
+| [`tropoi.run.radiative`](packages/tropoi.run.radiative.md) | 5 | 2 | 17 | `README.md` |
 | [`tropoi.run.swe`](packages/tropoi.run.swe.md) | 5 | 1 | 2 | `README.md` |
 | [`tropoi.spatial`](packages/tropoi.spatial.md) | 12 | 18 | 26 | `CONVENTIONS.md`, `README.md` |
 | [`tropoi.spatial.grids`](packages/tropoi.spatial.grids.md) | 9 | 6 | 9 | `README.md` |
@@ -81,17 +81,15 @@ Explore dependencies, call sites, possible dispatch, runtime observations and pr
 * Classes: 268 discovered, 268 drawn on a package page (25 in [the inheritance overview](class-inheritance.mmd)).
 * Both containment views cover 26 directories, 124 Python files, 268 class definitions, leaving out files and directories that define no class.
 * CLI handlers: 14 discovered, each with a call graph.
-* Public Python entry-point candidates: 44; 18 are roots of declared paths, 26 excluded with a reason.
+* Public Python entry-point candidates: 41; 18 are roots of declared paths, 23 excluded with a reason.
 
 **Deliberate exclusions**
 
-* `tropoi.physics.monin_obukhov.stable_mix`: Isca's free-atmosphere stable mixing factor; grey-Mars leaves free_atm_diff off so nothing calls it, but it is part of the referenced formulation and its published checksum is the exact test of the stable branch
+* `tropoi.physics.monin_obukhov.stable_mix`: the free-atmosphere stable mixing factor of FMS's monin_obukhov; nothing calls it, but FMS publishes its answers, which test the stable branch exactly
 * `tropoi.physics.monin_obukhov_cuda.clear_cache`: drops the compiled RawKernel so a test can force recompilation; no workflow starts here
 * `tropoi.physics.monin_obukhov_cuda.kernel_available`: capability probe for callers and tests deciding whether the fused path can run; no workflow starts here
 * `tropoi.physics.monin_obukhov_cuda.surface_drag_fused`: reached through the BoundaryLayerDiffusion._drag indirection, chosen at construction by the fused_kernel option (an attribute call static analysis does not follow)
 * `tropoi.physics.radiation._reference.reference_fluxes`: the Python radiative transfer kept as the migration reference of the native implementation (radiation stage R2); called only by its gate tests and tools, removed in stage R3
-* `tropoi.physics.radiation.gray.isca_mars_longwave`: gray Mars longwave optical-depth profile; no caller in the package; used by tests
-* `tropoi.physics.radiation.gray.isca_mars_shortwave`: gray Mars shortwave optical-depth profile; no caller in the package; used by tests
 * `tropoi.physics.radiation.gray.schneider_liu_longwave`: gray longwave optical-depth profile (Schneider & Liu 2009); no caller in the package; used by tests and tools/radiation/regimes.py
 * `tropoi.physics.radiation.kdist.ktable_from_spectrum`: builds a correlated-k table from a user-supplied absorption function; no caller in the package; used by tests
 * `tropoi.physics.radiation.tables.table_spec`: returns the configuration entry (file and content hash) that pins a stored k-table; no caller in the package; used by tests and by whoever writes a configuration
@@ -108,7 +106,6 @@ Explore dependencies, call sites, possible dispatch, runtime observations and pr
 * `tropoi.run.held_suarez.config.smoke_config`: reached by name through the held_suarez.config.PRESETS registry (a dict lookup static analysis does not follow)
 * `tropoi.run.radiative.config.earth_gray_dry`: reached by name through the run.radiative.config.PRESETS registry (a dict lookup static analysis does not follow)
 * `tropoi.run.radiative.config.jupiter_schneider_liu`: reached by name through the run.radiative.config.PRESETS registry (a dict lookup static analysis does not follow)
-* `tropoi.run.radiative.config.mars_gray_flat_dev`: reached by name through the run.radiative.config.PRESETS registry (a dict lookup static analysis does not follow)
 * `tropoi.run.radiative.config.thai_dry_dev`: reached by name through the run.radiative.config.PRESETS registry (a dict lookup static analysis does not follow)
 * `tropoi.temporal.hooks.rk4_real_axis_limit`: numerical helper (RK4 stability limit on the real axis) used by a stability test; no workflow starts here
 
