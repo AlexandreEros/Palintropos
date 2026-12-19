@@ -7,6 +7,10 @@ code, not experiments: nothing is claimed about the climate they produce.
 """
 from __future__ import annotations
 
+import json
+
+import pytest
+
 from tropoi.run.radiative.config import RadiativeConfig, earth_gray_dry
 
 ROUGHNESS = 3.21e-5                 # m, FHZ06 Table 1
@@ -46,3 +50,17 @@ def gray_diurnal(days: int = 1, **changes) -> RadiativeConfig:
         "surface": {"heat_capacity": 1.0e7, "albedo": 0.3, "emissivity": 1.0,
                     "initial_temperature": 285.0}}
     return earth_gray_dry(days=days).with_(**{**settings, **changes})
+
+
+@pytest.mark.parametrize("cfg", [gray_boundary_layer(), gray_diurnal(),
+                                 gray_boundary_layer(scheme="monin_obukhov")],
+                         ids=lambda c: c.experiment_id)
+def test_the_configurations_round_trip_with_their_hashes(cfg):
+    again = RadiativeConfig.from_dict(json.loads(json.dumps(cfg.to_dict())))
+    assert again == cfg and again.sha256() == cfg.sha256()
+
+
+def test_a_boundary_layer_needs_a_surface():
+    with pytest.raises(ValueError, match="needs a surface"):
+        gray_boundary_layer().with_(surface=None, sensible=None,
+                                    shortwave={"kind": "transparent"})

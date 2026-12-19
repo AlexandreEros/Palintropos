@@ -73,7 +73,10 @@ and `SPINUP` is `dev-thai-ben2-ck-layer-linear-sand-T21L40-976d-720s-sponge-d85f
 No license is granted here for the following material. Do not assume that it
 is permissively licensed.
 
-Nothing in the installed package is in this list.
+The wheel and the source archive contain none of these files. They do contain
+a few of the MRI-JMA comparison results as text: those quoted in `README.md`,
+and the global mean depth that the reference model logged (one number, in
+`src/tropoi/spatial/williamson5.py` and `tests/test_williamson5.py`).
 
 ### Grey-Mars sigma grid, from Isca (repository only, archived records)
 
@@ -87,7 +90,9 @@ values:
   `docs/radiation/evidence/` and the six of `docs/runs/`;
 - `means.npz` in the same sixteen directories (the interfaces, and the full
   levels computed from them);
-- `state_diagnostics.json` where present (the full levels).
+- `state_diagnostics.json` where present (the full levels);
+- `summary.json` in the ten evidence directories (up to six of the full
+  levels, as the positions of maxima).
 
 No source with other terms was found for these numbers. Nothing in the
 package, the tests or the tools uses them.
@@ -119,11 +124,18 @@ uses add no license condition.
   `boundary_layer.py`.
 - **Polvani & Kushner (2002)**, *Geophys. Res. Lett.* 29(7),
   <https://doi.org/10.1029/2001GL014284>, Appendix, paragraph 24: the sponge
-  in `src/tropoi/temporal/tendencies/drag.py`.
-- **Isca** (GPL-3.0): its source was read while the code above was first
-  written, and Git history and the records of the `dev-mars-gray-flat*` runs
-  say so. The present implementations are written from the two papers, and a
-  comparison with the corresponding Isca files found no shared source text.
+  in `src/tropoi/temporal/tendencies/drag.py`. The one-line expression there is
+  the paper's formula as printed. It was first written after reading Isca's
+  `damping_driver`, which arranges the same formula differently, and it has not
+  been changed since.
+- **Isca** (GPL-3.0): its source was read while the sponge and the boundary
+  layer were first written. FHZ06 do not say how to place the boundary-layer
+  depth between levels. Interpolating linearly in the Richardson number, and
+  using the lowest level when nothing crosses, is the method of Isca's
+  `pbl_depth`; the code for it here is a vectorized search with its own
+  structure, not a translation.
+  Methods and formulas are not copyrightable expression, which is why this is
+  listed here and not as unresolved.
 - **Dinosaur** (Apache-2.0): `docs/runs/hs-reference-dinosaur-T42L20-001/` and
   `docs/held_suarez/REFERENCE_*.json` are results of running it at `be5409da`.
   None of its code is included.

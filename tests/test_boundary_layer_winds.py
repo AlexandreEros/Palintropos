@@ -114,7 +114,7 @@ def test_batched_winds_are_the_per_level_winds_within_the_synthesis_bound(
         tmp_path, monkeypatch, evaluator):
     import warnings
     import cupy as cp
-    from gray_column_cases import gray_boundary_layer
+    from test_gray_column_cases import gray_boundary_layer
     from tropoi.run.radiative.experiment import RadiativeRun
     monkeypatch.setenv("TROPOI_SH_BACKEND", evaluator)
     cfg = gray_boundary_layer(experiment_id=f"bl-winds-{evaluator}")

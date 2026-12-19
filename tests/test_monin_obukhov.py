@@ -71,7 +71,7 @@ from tropoi.physics.monin_obukhov import (SMALL, VON_KARMAN,
 from tropoi.physics.surface import (monin_obukhov_sensible_heat_flux, sensible_heat_flux)
 from tropoi.run.radiative.config import PRESETS, RadiativeConfig
 
-from gray_column_cases import gray_boundary_layer
+from test_gray_column_cases import gray_boundary_layer
 
 
 def _has_cuda() -> bool:

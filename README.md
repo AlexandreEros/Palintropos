@@ -546,10 +546,10 @@ Original Palintropos material is under the [BSD Zero Clause License](LICENSE)
 (0BSD): use it for anything, commercial or proprietary, without attribution.
 Third-party material keeps its own terms: the Monin–Obukhov surface layer is
 under Apache-2.0 and the CIE colour-matching data under CC BY-SA 4.0. The
-terms of two items in this repository, neither in the installed package, are
-**not yet resolved**: a sigma grid from Isca in the records of the discontinued
+terms of two items in this repository are **not yet resolved**: a sigma grid from Isca in the records of the discontinued
 `dev-mars-gray-flat*` runs, and the MRI-JMA fields drawn in the Williamson 5
-comparison figures. The THAI figures contain Creative Commons Attribution data
+comparison figures. The package contains neither the grid nor the figures. The
+THAI figures contain Creative Commons Attribution data
 whose license version its archive does not state.
 [THIRD_PARTY_NOTICES.md](THIRD_PARTY_NOTICES.md) lists the files.
 

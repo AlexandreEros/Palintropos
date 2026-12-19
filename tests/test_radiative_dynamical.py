@@ -26,7 +26,7 @@ from tropoi.physics.radiation.tables import KTableError
 from tropoi.run.radiative.config import PRESETS, RadiativeConfig
 from tropoi.run.radiative.model import (build_physics, build_sigma, reference_column)
 
-from gray_column_cases import gray_diurnal
+from test_gray_column_cases import gray_diurnal
 
 
 def _has_cuda() -> bool:

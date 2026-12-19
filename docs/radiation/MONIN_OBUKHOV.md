@@ -432,7 +432,7 @@ FHZ06 simplification left it.
 
 - **Commit and device differ.** Hb/Ub ran at `06f5356` on an L4; Hm/Um at
   `8e98d7b` on a T4. The FHZ06 configuration hashes are unchanged across
-  those two commits (§6, and the preset-identity tests), but the FHZ06
+  those two commits, but the FHZ06
   runs were not repeated at `8e98d7b`, so a commit or device contribution
   is bounded only by those identities, not measured.
 - **One run per configuration**, so every difference above is a single
@@ -440,5 +440,5 @@ FHZ06 simplification left it.
   unheated pairs is the substitute for a repeat, not an equal to it.
 - **T21, Δt 600 s, 60 days**, none of them M-I's (IR-9, IR-10). A scheme
   difference could be real at T42 and invisible here.
-- **The surface and diffusion solves are split** (§8 item 1, IR-8). This experiment changed
-  the forms, not the coupling, so it says nothing about that.
+- **The surface and diffusion solves are split** (§8 item 1, IR-8). This
+  experiment changed the forms, not the coupling, so it says nothing about that.

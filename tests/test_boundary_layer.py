@@ -18,7 +18,7 @@ from tropoi.physics.boundary_layer import (boundary_layer_depth, diffusivity_pro
 from tropoi.physics.surface import VON_KARMAN, sensible_heat_flux
 from tropoi.run.radiative.config import RadiativeConfig
 
-from gray_column_cases import gray_boundary_layer, gray_diurnal
+from test_gray_column_cases import gray_boundary_layer, gray_diurnal
 
 
 def _has_cuda() -> bool:
@@ -163,14 +163,6 @@ def test_the_bottom_conductance_alone_is_the_implicit_bulk_stress():
 # ---------------------------------------------------------------------------
 # the configuration contract (CPU)
 # ---------------------------------------------------------------------------
-
-def test_a_boundary_layer_configuration_round_trips_and_requires_a_surface():
-    cfg = gray_boundary_layer()
-    again = RadiativeConfig.from_dict(json.loads(json.dumps(cfg.to_dict())))
-    assert again == cfg and again.sha256() == cfg.sha256()
-    with pytest.raises(ValueError, match="needs a surface"):
-        cfg.with_(surface=None, sensible=None, shortwave={"kind": "transparent"})
-
 
 # ---------------------------------------------------------------------------
 # the coupled model (GPU)

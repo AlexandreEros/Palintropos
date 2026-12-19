@@ -100,11 +100,11 @@ software, never a planetary result:
 
 ### Changed
 
-- **The top sponge is implemented from Polvani & Kushner (2002), para. 24,** and the
-  boundary-layer depth from Frierson et al. (2006), eq. 16, both earlier taken from
-  Isca (GPL-3.0). Results are bit-identical: the sponge's rates and signature on the
-  configuration of THAI Ben 2 run C, whose checkpoints remain valid, and the depth on
-  720 000 random columns in NumPy and in CuPy.
+- **The top sponge and the boundary-layer depth no longer rest on Isca** (GPL-3.0). The
+  sponge's source is Polvani & Kushner (2002), para. 24; its expression, the formula as
+  printed there, is unchanged, and its rates and signature equal those recorded by THAI
+  Ben 2 run C. The depth search is rewritten from Frierson et al. (2006), eq. 16, and
+  is bit-identical on 720 000 random columns in NumPy and in CuPy.
 - **The spherical-harmonic basis kernel is rewritten** (`sh_matrix.cu`, used by every
   GPU transform). It recurs on the normalized functions and forms no factorial. The
   previous kernel returned wrong values from degree 88, so any transform above
@@ -253,7 +253,8 @@ remain outstanding (see [Limitations](#limitations)).
   not a THAI validation.
 - **opt-in** — A layer-linear longwave thermal source,
   `Radiation(source="layer-linear")` ([#54]). The default remains `linear`.
-- **development** — Flat-Mars development toward Isca M-I (Thomson & Vallis
+- **development** — (Presets since removed, see [Unreleased](#unreleased).)
+  Flat-Mars development toward Isca M-I (Thomson & Vallis
   2019) ([#35], [#36], [#37], [#38]): presets `dev-mars-gray-flat`,
   `-sponge`, `-sponge-implicit`, `-bl` and `-bl-most`; a vertical-path
   shortwave (`VerticalPathShortwave`); an explicit-σ (`interfaces`) grid
@@ -269,7 +270,7 @@ remain outstanding (see [Limitations](#limitations)).
   - boundary-layer diffusion (FHZ06 stress and implicit vertical
     diffusion, `BoundaryLayerDiffusion`) ([#38]);
   - a Monin–Obukhov surface layer and stability-dependent diffusivity
-    following Isca's grey-Mars formulation, with an optional fused CUDA
+    from NOAA-GFDL FMS, with an optional fused CUDA
     Newton kernel (`"fused_kernel": true`) ([#42];
     [MONIN_OBUKHOV.md](docs/radiation/MONIN_OBUKHOV.md)).
 
