@@ -16,8 +16,8 @@ replaced. The 0BSD license does not cover that material, in any revision.
 
 Tags:
 
-- `v0.2.0`, `pe-tendency` and `dual-grid-backends-v0` contain the old basis
-  kernel, and none of the other items.
+- `v0.2.0` and `dual-grid-backends-v0` contain the old basis kernel, and none
+  of the other items.
 - `substrate-cpu-verified-v1` contains all of them.
 
 The owner decided on 19 December 2026 not to rewrite the public history and not
