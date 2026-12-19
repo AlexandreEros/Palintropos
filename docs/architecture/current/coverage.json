@@ -282,15 +282,15 @@
         "tropoi.temporal.hooks.rk4_real_axis_limit"
       ]
     },
-    "functions": 2278,
+    "functions": 2276,
     "modules": 217,
     "packages": 32
   },
   "limits": {
     "call_sites": {
-      "builtin": 5255,
-      "external": 3294,
-      "internal": 4150,
+      "builtin": 5249,
+      "external": 3288,
+      "internal": 4142,
       "unresolved": 5552
     },
     "dynamic_import_sites": {
@@ -407,7 +407,6 @@
       ],
       "tropoi.spatial.transforms.cuda": [
         "README.md",
-        "legendre.cu",
         "legendre_stages.cu",
         "sh_matrix.cu"
       ],

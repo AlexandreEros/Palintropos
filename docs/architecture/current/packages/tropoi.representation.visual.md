@@ -11,7 +11,7 @@ Index: [all packages](../index.md) · parent [`tropoi.representation`](tropoi.re
 | `tropoi.representation.visual` | empty | – | – |
 | `tropoi.representation.visual.atmosphere` | code | `AtmosphereViewWarning`, `PayloadTooLargeError` | `atmosphere_payload`, `decoded_column_bytes`, `default_resolution_deg`, `dequantize_columns`, `estimate_column_payload_bytes`, `estimate_payload_bytes`, `quantize_columns`, `streamline_cache_bytes`, `surface_height_bytes`, `view_atmosphere` |
 | `tropoi.representation.visual.bve` | code | – | `build_bve_snapshot_timeline`, `build_bve_snapshot_timeline_from_data`, `build_bve_snapshot_timelines`, `build_bve_spectral_snapshot_timeline`, `build_bve_spectral_snapshot_timeline_from_data`, `build_bve_summary_spec`, `render_bve_snapshots` |
-| `tropoi.representation.visual.colour` | code | – | `bin_weights`, `cie_1931`, `omitted_fraction`, `srgb_encode` |
+| `tropoi.representation.visual.colour` | code | – | `bin_weights`, `cie_1931`, `cie_notice`, `omitted_fraction`, `srgb_encode` |
 | `tropoi.representation.visual.complex_encoding` | code | – | `normalized_magnitude_strength`, `phase_hue`, `phase_magnitude_hsv`, `relative_magnitude_db`, `wrapped_phase` |
 | `tropoi.representation.visual.compose` | code | – | `compose_view`, `default_output_path`, `default_view`, `elapsed_label`, `pretty_units`, `render_view`, `resolve_level`, `resolve_snapshots` |
 | `tropoi.representation.visual.evaluate` | code | `DisplayVectors`, `RunFields`, `SeriesData` | – |
