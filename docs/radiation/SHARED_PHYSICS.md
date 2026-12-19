@@ -161,7 +161,7 @@ palintropos 0.3.0) contains:
 tropoi/physics/data/{species,thermodynamics,rayleigh,mixtures,stars}.toml
 tropoi/representation/visual/data/CIE_xyz_1931_2deg.csv
 tropoi/representation/visual/{sky_view,terrain_globe}.html
-tropoi/spatial/transforms/cuda/{legendre,sh_matrix}.cu
+tropoi/spatial/transforms/cuda/{legendre_stages,sh_matrix}.cu
 ```
 
 All loading goes through `importlib.resources`;

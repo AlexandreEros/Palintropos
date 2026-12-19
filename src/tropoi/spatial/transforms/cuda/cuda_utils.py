@@ -6,7 +6,7 @@ def load_cuda_source(name: str) -> str:
     Load a .cu file from the package 'tropoi.spatial.transforms.cuda'.
 
     Example:
-        code = load_cuda_source("legendre")
+        code = load_cuda_source("sh_matrix")
     """
     package = "tropoi.spatial.transforms.cuda"
     with resources.files(package).joinpath(f"{name}.cu").open("r") as f:

@@ -120,7 +120,7 @@ def test_documented_cpu_only_modules_import_without_cupy_or_matplotlib():
 def test_cuda_kernel_sources_are_package_resources():
     sources = importlib.resources.files("tropoi.spatial.transforms.cuda")
     names = {entry.name for entry in sources.iterdir()}
-    assert {"legendre.cu", "sh_matrix.cu"} <= names
+    assert {"legendre_stages.cu", "sh_matrix.cu"} <= names
 
 
 def test_pyproject_packages_the_relocated_kernels():
