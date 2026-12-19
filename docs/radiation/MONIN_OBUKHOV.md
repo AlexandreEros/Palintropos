@@ -26,13 +26,12 @@ The four Fortran files were re-fetched from `raw.githubusercontent.com` at
 that commit and checked by SHA-256 against the copies used, so the reading
 is pinned rather than remembered.
 
-**Licensing.** Isca is GPL-3.0. The Python here is an independent
-reimplementation: the formulation, the safeguards and the defaults were
-read from those files and re-expressed, and no Fortran was copied. This
-repository currently has **no `LICENSE` file**, so the question of whether
-a reimplementation of a GPL model's published formulation needs a
-compatible licence is open and is the owner's call — it is flagged here
-rather than decided.
+**Licensing: unresolved.** Isca is GPL-3.0. The Python and CUDA kernels were
+written from those files, restructured for arrays and one thread per column,
+but they keep the Fortran's decomposition, order of operations and most local
+names, so they are not treated as an independent implementation. They are
+excluded from the project's 0BSD grant until the owner decides; see
+[THIRD_PARTY_NOTICES.md](../../THIRD_PARTY_NOTICES.md).
 
 ## 2. What the scheme computes
 

@@ -645,9 +645,10 @@ unchanged and were not re-run.
   for each benchmark whose capability it changed.
 - **Platform**: the native CPU libraries need GCC or Clang (no MSVC), so
   CPU execution and CPU verification are unavailable on native Windows.
-- **Licensing**: the repository has no `LICENSE` file, while the
-  Monin–Obukhov formulation follows GPL-3.0 Isca. The question was flagged
-  in [#38] and [#42] and is undecided.
+- **Licensing**: original material is under 0BSD ([LICENSE](LICENSE)). The
+  Monin–Obukhov kernels, which closely follow GPL-3.0 Isca source, and two
+  Legendre CUDA kernels are excluded from that grant and unresolved
+  ([THIRD_PARTY_NOTICES.md](THIRD_PARTY_NOTICES.md), [#38], [#42]).
 
 The full register of present limitations is
 [docs/KNOWN_LIMITATIONS.md](docs/KNOWN_LIMITATIONS.md).

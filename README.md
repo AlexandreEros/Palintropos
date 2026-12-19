@@ -540,6 +540,14 @@ environment boundaries. Historical suite counts are not current coverage.
 
 Details: [current limitations](docs/KNOWN_LIMITATIONS.md).
 
+## License
+
+Original Palintropos material is under the [BSD Zero Clause License](LICENSE)
+(0BSD): use it for anything, commercial or proprietary, without attribution.
+Third-party material keeps its own terms, and the license of a few files,
+including the Monin–Obukhov surface layer, is **not yet resolved**; both are
+listed in [THIRD_PARTY_NOTICES.md](THIRD_PARTY_NOTICES.md).
+
 ## Navigating the repository
 
 The [technical reference index](docs/README.md) connects current capability
