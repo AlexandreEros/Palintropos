@@ -545,10 +545,7 @@ Details: [current limitations](docs/KNOWN_LIMITATIONS.md).
 Original Palintropos material is under the [BSD Zero Clause License](LICENSE)
 (0BSD): use it for anything, commercial or proprietary, without attribution.
 Third-party material keeps its own terms: the Monin–Obukhov surface layer is
-under Apache-2.0 and the CIE colour-matching data under CC BY-SA 4.0. The
-terms of one item in this repository are **not yet resolved**: the MRI-JMA
-fields drawn in the Williamson 5 comparison figures. The package does not
-contain the figures. The THAI comparison figures contain CC BY 4.0 data.
+under Apache-2.0 and the CIE colour-matching data under CC BY-SA 4.0. The THAI comparison figures contain CC BY 4.0 data.
 [THIRD_PARTY_NOTICES.md](THIRD_PARTY_NOTICES.md) lists the files.
 
 ## Navigating the repository

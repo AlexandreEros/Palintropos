@@ -1,8 +1,9 @@
 # Third-party notices
 
 The [0BSD license](LICENSE) covers Palintropos's original material only. This
-file lists the material that has its own terms, and the material whose license
-is not settled.
+file lists the material that has its own terms, and the reference data that are
+used but not distributed. It describes this revision; earlier ones are described
+in [docs/LICENSING-HISTORY.md](docs/LICENSING-HISTORY.md).
 
 ## Incorporated material with its own terms
 
@@ -77,36 +78,25 @@ and `SPINUP` is `dev-thai-ben2-ck-layer-linear-sand-T21L40-976d-720s-sponge-d85f
 - Paper: Turbet et al. (2022), *Planet. Sci. J.* 3, 211,
   <https://doi.org/10.3847/PSJ/ac6cf0>, CC BY 4.0.
 
-## Unresolved: not covered by the 0BSD license
-
-No license is granted here for the following material. Do not assume that it
-is permissively licensed.
-
-The wheel and the source archive contain none of these files. They do contain
-a few of the MRI-JMA comparison results as text: those quoted in `README.md`,
-and the global mean depth that the reference model logged (one number, in
-`src/tropoi/spatial/williamson5.py` and `tests/test_williamson5.py`).
+## Reference data not distributed
 
 ### MRI-JMA shallow-water reference fields
 
 - Source: the archive of Yoshimura (2022), *Geosci. Model Dev.* 15, 2561,
   <https://doi.org/10.5194/gmd-15-2561-2022>, case `Williamson5/N959_1920x960`
   at `climate.mri-jma.go.jp`.
-- Status: the paper is CC BY 4.0, but neither its data statement nor the
-  archive's `README.txt` and index pages state terms for the data.
-- Material that reproduces the fields:
-  - in this repository, the eight figures
-    `docs/validation/williamson_5/figures/compare_{t42,t63}_day{00,05,10,15}.png`;
-  - outside it, in the Drive folder linked from
-    `docs/validation/williamson5_mri_2026-07-30.md`, the fields interpolated to
-    two grids (`mri_w5_reference_t42_64x128.npz`,
-    `mri_w5_reference_t63_96x192.npz`) and figures of them.
-- Not in question, in the project's assessment: the difference statistics
+- Terms: the paper is CC BY 4.0, but neither its data statement nor the
+  archive's `README.txt` and index pages state terms for the data. The question
+  is open, so neither the fields nor figures of them are in this repository or
+  its packages. No license to them is granted here.
+- What the repository contains: the difference statistics
   (`comparison_metrics.csv`, `day0_contract.json` and the results quoted in the
-  reports and `README.md`), the logged mean depth, checksums, and the notebooks
-  that download the data from its source. These are measurements and facts, and
-  the fields cannot be recovered from them. The `aeolus_w5_*.npz` files hold
-  Palintropos output only.
+  reports and `README.md`), the global mean depth that the reference model
+  logged (one number, in `src/tropoi/spatial/williamson5.py` and
+  `tests/test_williamson5.py`), checksums, and the notebooks that download the
+  data from its source. In the project's assessment, not a legal opinion, these
+  are measurements and facts, and the fields cannot be recovered from them. The
+  `aeolus_w5_*.npz` files hold Palintropos output only.
 
 ## Sources used without incorporating their code
 
@@ -130,7 +120,7 @@ uses add no license condition.
   `pbl_depth`; the code for it here is a vectorized search with its own
   structure, not a translation.
   Methods and formulas are not copyrightable expression, which is why this is
-  listed here and not as unresolved.
+  listed here and not as incorporated material.
 - **Dinosaur** (Apache-2.0): `docs/runs/hs-reference-dinosaur-T42L20-001/` and
   `docs/held_suarez/REFERENCE_*.json` are results of running it at `be5409da`.
   None of its code is included.

@@ -123,9 +123,8 @@ Reading these numbers correctly matters:
   more strongly than height agreement (factor ≈1.2); the report explains why
   and treats it as an observation, not a defect.
 
-The full generated evidence — run capsules, per-step diagnostics, field
-packages, and all eight comparison figures — is mirrored externally rather than
-committed; checksums are tracked in
+The full generated evidence — run capsules, per-step diagnostics and field
+packages — is mirrored externally rather than committed; checksums are tracked in
 [`validation/williamson5_mri_2026-07-30/CHECKSUMS.txt`](validation/williamson5_mri_2026-07-30/CHECKSUMS.txt).
 
 ## Dry PE and Held–Suarez

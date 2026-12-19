@@ -675,8 +675,10 @@ unchanged and were not re-run.
   CPU execution and CPU verification are unavailable on native Windows.
 - **Licensing**: original material is under 0BSD ([LICENSE](LICENSE)), the
   Monin–Obukhov modules under Apache-2.0 and the CIE data under CC BY-SA 4.0.
-  Excluded and unresolved, in the repository only: the MRI-JMA fields in the
-  Williamson 5 figures. The THAI archive data are used under CC BY 4.0
+  The figures that draw the MRI-JMA Williamson 5 fields are no longer
+  distributed, because the terms of those data are not stated; the results and
+  the notebooks stay. Earlier revisions are described in
+  [docs/LICENSING-HISTORY.md](docs/LICENSING-HISTORY.md). The THAI archive data are used under CC BY 4.0
   ([THIRD_PARTY_NOTICES.md](THIRD_PARTY_NOTICES.md)).
 
 The full register of present limitations is
