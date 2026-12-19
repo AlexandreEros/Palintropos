@@ -30,7 +30,9 @@ base. `--set section.key=value` overrides are applied last; the value is
 read as TOML (`3.4e6`, `true`, `"10 d"`, `{implicit = true}`). Restating a
 quantity in another spelling replaces the base's, for example
 `planet.rotation_period` replaces `planet.angular_velocity_rad_s`. Stating
-two spellings in one document is an error.
+two spellings in one document is an error. Restating the planet's rotation
+also replaces a `spins_per_orbit` or `mean_solar_day` it inherits: a planet
+has one rotation.
 
 ## Sections
 
@@ -41,7 +43,7 @@ not silently ignored.
 | Section | Holds | Keys (by model) |
 | --- | --- | --- |
 | top level | identity | `model` (`tropoi list models`), `description`, `id` (the experiment id, which prefixes the run directory; default: the name), `extends` |
-| `[planet]` | geometry, gravity, rotation | `radius_m`, `gravity_m_s2`, `rotation_period` (a duration; `inf` = not rotating) or `angular_velocity_rad_s`, `geometry` (BVE/SWE/PE: `oblate_volumetric_mean`, from an equatorial radius); for illumination: `spins_per_orbit` or `mean_solar_day`, `subsolar_longitude_at_epoch_deg` |
+| `[planet]` | geometry, gravity, rotation | `radius_m`, `gravity_m_s2`, `rotation_period` (a duration; `inf` = not rotating) or `angular_velocity_rad_s`, `geometry` (BVE/SWE/PE: `oblate_volumetric_mean`, from an equatorial radius); the illumination turns with that rotation, which may instead be stated as `spins_per_orbit` (an exact resonance) or `mean_solar_day` (a document that states both must describe one rotation); `subsolar_longitude_at_epoch_deg` |
 | `[orbit]`, `[star]` | orbital geometry, stellar irradiance | `semimajor_axis_au`, `eccentricity`, `obliquity_deg`, `perihelion_longitude_deg`, `epoch` (`perihelion` or `northern_spring_equinox`: where t = 0 is); `star.luminosity_w` (or `orbit.stellar_constant_w_m2`), `star.gm_m3_s2` (or `orbit.period`) |
 | `[atmosphere]` | composition, thermodynamics | `composition` (a mixture of `tropoi.physics.composition`) with `cp_temperature_k`, or `gas_constant_j_kg_k`; `cp_j_kg_k` or `kappa`; `reference_pressure_pa`; SWE: `mean_depth_m` |
 | `[surface]`, `[terrain]` | materials, structure, topography | radiative: the slab (`heat_capacity_j_m2_k`, `albedo`, `emissivity`, `initial_temperature_k`); airless: `albedo`, `emissivity`, `geothermal_flux_w_m2`, `[[surface.strata]]`; SWE/PE: `terrain.kind` = `flat`, `mountain` (`height_m`, `lat_deg`, `lon_deg`, `width_deg`) or `prepared` (`path`) |
