@@ -56,12 +56,12 @@ class LatLonSphericalHarmonics:
         # Normalized Legendre functions N_lm P_l^m(cos phi), (l, m, n_phi):
         # at longitude zero the basis is real.
         size = self.l_max + 1
-        rows = cp.zeros((self.n_phi, size * (size + 1) // 2), dtype=cp.complex128)
+        l, m = np.tril_indices(size)        # the kernel's order of (l, m)
+        rows = cp.zeros((self.n_phi, l.size), dtype=cp.complex128)
         block = 256
         self._basis_kernel(((self.n_phi + block - 1) // block,), (block,),
                            (cp.pi / 2.0 - self.phi_grid_gpu, cp.zeros(self.n_phi),
                             rows, self.n_phi, self.l_max))
-        l, m = np.tril_indices(size)
         self.P_cache = cp.zeros((size, size, self.n_phi), dtype=cp.float64)
         self.P_cache[cp.asarray(l), cp.asarray(m)] = rows.real.T
 
