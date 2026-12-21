@@ -7,7 +7,8 @@ then takes one role:
 
 - horizontal axis;
 - vertical axis;
-- fixed (scrub or play it);
+- play (moved by playback);
+- fixed (scrub it);
 - reduced (mean, min or max).
 
 Maps, meridional and zonal sections, Hovmöller diagrams, time–height
@@ -24,7 +25,8 @@ tools/spectral_gpu_viewer/run.sh list                  # archives under runs/ an
 tools/spectral_gpu_viewer/run.sh view --archive DIR    # a specific archive (repeatable)
 tools/spectral_gpu_viewer/run.sh compare --archive DIR # same selections through the Viewer and the GPU
 tools/spectral_gpu_viewer/run.sh bench --archive DIR   # frame costs and the layout benchmark
-tools/spectral_gpu_viewer/run.sh png --archive DIR --selection '{...}'
+tools/spectral_gpu_viewer/run.sh check --archive DIR   # window handlers and display kernels (PE archive)
+tools/spectral_gpu_viewer/run.sh png --archive DIR --selection '{...}' [--contours --limits=-40,60 --interval 10]
 ```
 
 Archives are looked for under `runs/` and `docs/runs/` of the checkout
@@ -44,24 +46,63 @@ resolution is assumed. Ben 2 is just one of the test archives.
 ## Window
 
 The right-hand panel holds the archive and quantity buttons. For each
-coordinate it has a row of role buttons (x, y, fixed, mean, min, max) and a
-slider. The slider sets the fixed value; for time on an axis or reduced, it
-has two knobs for the first and last saved state.
+coordinate it has a row of role buttons (x, y, play, fixed, mean, min, max)
+and a slider. The slider sets the coordinate's value; for time on an axis or
+reduced, it has two knobs for the first and last saved state. The display
+controls are below.
 
-Choosing x or y for a coordinate swaps roles with the coordinate that held
-it. Giving an axis coordinate any other role hands the axis to the next free
-coordinate, so a plot always has two axes.
+**Plots.** The number of axes decides the plot:
+
+- two: a field, as a colour map or as contours;
+- one: a line. On x it is a series; on y it is a profile, with the
+  coordinate on y and the value on x, as in Viewer 3.1;
+- none: the single value.
+
+Choosing x or y swaps roles with the coordinate that held it. Any other role
+leaves the axis empty. A quantity without a vertical coordinate ignores the
+vertical's role, which returns with the next quantity that has one.
+
+**Playback.** At most one coordinate has the play role, and only the role
+buttons change which one. Moving another slider, selecting a coordinate or
+stepping it leaves playback alone. Clicking play on a coordinate starts it
+there (the previous one becomes fixed); clicking it again, or Space, pauses.
+If the playing coordinate takes another role, nothing plays until play is
+assigned again.
+
+**Sigma scale.** Linear by default: cells are bounded by the archive's layer
+interfaces, as in the Viewer. Logarithmic is optional. The slider and
+playback of sigma follow the same scale. The scale is display only: a fixed
+sigma surface is always interpolated linearly in ln σ.
+
+**Contours.** Filled bands with a line and labels at every multiple of the
+interval; the colour bar shows the same bands. An empty interval field picks
+a round step (1, 2, 2.5 or 5 × 10ⁿ) giving at most 12 bands. More than 200
+levels are never drawn: a finer interval is coarsened, and the window says so.
+
+**Limits.** These set the colours of a field and the value axis of a line.
+
+- *sweep:* the range over the play coordinate's values. For a field this is
+  12 coarse samples, so an unsampled extreme can saturate. For a line it is
+  every saved state or native level, unless that exceeds 16 M samples.
+- *frame:* the range of each frame.
+- *manual:* the typed minimum and maximum. Typing either one selects this
+  mode; clearing one returns to sweep.
+
+Click a number field and type; Enter, Tab or a click elsewhere applies it, and
+Esc cancels. Limits and interval are remembered per quantity.
 
 | Key | Action |
 |---|---|
-| Space | Play or pause the active fixed coordinate (click a coordinate's name to make it active) |
-| ←/→ | Step the active coordinate |
-| ↑/↓ | Choose the active coordinate |
+| Space | Play or pause the coordinate with the play role |
+| ←/→ | Step the selected coordinate (Shift: 10 steps) |
+| ↑/↓ | Select a coordinate (or click its name) |
 | Q / Shift-Q | Next / previous quantity |
 | A / Shift-A | Next / previous archive |
+| V | Sigma scale: linear / logarithmic |
+| C | Colour map / contours |
+| K | Limits: sweep / frame / manual |
 | I | Blend linearly between saved states (off by default) |
 | N | Snap sigma to native levels |
-| K | Colour limits: sweep / frame / hold |
 | L | Layout: strided / rearranged |
 | +/− | Playback speed |
 | S | Save a PNG |
@@ -97,8 +138,12 @@ set and then reduced on the GPU.
 - **Snapping.** Fixed points do not snap to native nodes by default.
 - **Time.** Time can optionally blend between saved states (I).
 - **SWE dry mask.** The SWE dry-cell mask is not applied.
-- **1-D plots.** The window draws only 2-D plots; `compare` covers 1-D
-  selections.
+- **Contours.** The colour map never averages between samples. Contours need a
+  continuous field, so they interpolate linearly between neighbouring samples
+  (in ln σ along the vertical, on either scale). The outer half-cells keep
+  the edge sample's value.
+- **Signed quantities with asymmetric limits.** Zero keeps the neutral
+  colour here. The Viewer puts the neutral colour halfway between the limits.
 
 `engine.NOT_COVERED` lists the Viewer quantities that this path does not
 evaluate:
@@ -126,8 +171,13 @@ Each evaluation runs these stages on one CUDA stream:
      `v = ∂ψ/∂λ / cos φ + ∂χ/∂φ` (divided by a).
 3. `fourier` evaluates one longitude column per thread, with the phases in
    registers, and applies the quantity's pointwise function.
-4. CuPy reductions run, then `present` turns the plot into RGBA through a
-   colour table.
+4. CuPy reductions run, then one display stage fills the RGBA image:
+   - `present`: the colour map, through a colour table;
+   - `resample`, `contour_shade` and `contour_labels`: the field at every
+     pixel, its bands and lines, and one label position per 150 × 90 pixel
+     tile. The CPU writes the label text into the same frame, so labels stay
+     on their lines during playback;
+   - `present_line`: a line plot.
 
 The frame then goes from the GPU to pinned host memory and on to an OpenGL
 texture. WSL2 has no CUDA–OpenGL interop. Frame N+1 is computed while frame

@@ -31,9 +31,14 @@ loaded in 0.9–2.7 s.
 
 **Code revisions.**
 
-- The benchmark and window results were produced with this directory's
-  code before it was committed. The only later change is to `compare.py`:
-  it now records the Viewer revision.
+- The [display benchmark](#display-modes) was produced with a533bb2, next to
+  75136b3 as its baseline.
+- All other benchmark, comparison and window results are from the code of
+  75136b3 (`compare.py` then gained the Viewer revision). a533bb2 does not
+  change how a selection is evaluated: repeating the comparison on the three
+  small archives with 8 saved states gave the same maximum and rms
+  differences, bit for bit, on all 200 selections
+  ([`display-compare-small.jsonl`](results/display-compare-small.jsonl)).
 - The comparison files named `compare-*.jsonl` were produced against the
   Viewer of `main` at 5437fdd, with a clean `src/`.
 - The `viewer-e1194e5-*` files are the same comparison against branch
@@ -106,7 +111,63 @@ not by the tool.
 - Pixel-resolution axes: the comparison used the Viewer's 2° mesh points.
 - Rendering and colour mapping.
 
+## Display modes
+
+This compares the colour map, contours and line plots of a533bb2 with the
+colour map of 75136b3 (baseline). It uses Ben 2 run C with the same window
+and sweep limits, and 200 presented frames per perspective. Two rounds ran
+in the order baseline, colour map, contours, because the MX110 drifts
+between runs. The vertical scale was linear for a533bb2; the baseline has
+only the logarithmic one.
+
+Median frame time, round 1 / round 2 (p99 is in the files):
+
+| Perspective (playing) | Baseline | Colour map | Contours with labels |
+|---|---|---|---|
+| Temperature map (time) | 10.9 / 11.0 ms | 10.8 / 10.6 ms | 12.5 / 11.8 ms |
+| Time–height at a point (longitude) | 12.1 / 12.4 ms | 11.7 / 11.6 ms | 13.6 / 13.8 ms |
+| Hovmöller (latitude) | 16.1 / 12.3 ms | 12.0 / 12.3 ms | 15.0 / 14.4 ms |
+| Zonal mean (time) | 14.2 / 11.0 ms | 10.9 / 13.5 ms | 12.0 / 11.9 ms |
+| Time × latitude zonal mean (σ) | 16.8 / 17.0 ms | 16.9 / 17.0 ms | 17.4 / 17.4 ms |
+| Wind-speed meridional section (longitude) | 11.9 / 12.0 ms | 11.6 / 12.4 ms | 13.4 / 13.5 ms |
+
+| Line plot (playing) | Median, round 1 / round 2 |
+|---|---|
+| Temperature profile (time) | 10.8 / 11.1 ms |
+| Zonal-mean wind along latitude (time) | 12.0 / 11.4 ms |
+| Temperature series, 960 states (longitude) | 13.1 / 13.2 ms |
+
+- The colour map's cost did not change measurably.
+- Contours added 0.4–3.0 ms to the median frame in 11 of the 12 pairs. In the
+  other (zonal mean, round 2) the colour map was slower, which is drift.
+  Contours ran at 57–85 FPS.
+
+The display stage alone, on an 860 × 560 plot of an already evaluated result
+(median of 60, cases alternating, device time):
+
+| Result | Colour map | Contours without labels | Contours with labels | Writing the labels (CPU) |
+|---|---|---|---|---|
+| Map, 860 × 560 samples | 1.02 ms | 1.92 ms | 2.49 ms | 0.84 ms (30 labels) |
+| Zonal-mean section, 860 × 40 | 0.35 ms | 1.24 ms | 1.82 ms | 0.72 ms (27 labels) |
+| Time–height, 960 × 40 | 0.33 ms | 1.23 ms | 1.79 ms | 0.81 ms (30 labels) |
+
+A line plot takes 0.82 ms (profile, 40 samples) or 2.51 ms (series, 960
+samples).
+
+**Checks.** `run.sh check` passed on Ben 2 run C and on HS T42L20. It sends
+clicks, keys and typed text to the window's own handlers, and compares the
+contour and line kernels with NumPy references: concentric circles with a
+masked strip, and a sine with a missing sample.
+
+Files (archive labels shortened to repository-relative paths):
+[`display-window-*.json`](results/),
+[`display-stage.json`](results/display-stage.json). Screenshots are
+`results/display-*.png`.
+
 ## Window frame rates
+
+These are the measurements of 75136b3 (colour map, logarithmic σ), and so are
+the `win-*.png` screenshots.
 
 The window was measured on Ben 2 run C: a 1360 × 760 window with an
 862 × 546 plot, 400 presented frames per perspective, and colour limits in
@@ -258,8 +319,16 @@ the window):
 - Fixed points do not snap to native nodes by default.
 - Optional time blending (I).
 - The SWE dry mask is not applied.
-- The window draws only 2-D plots; 1-D selections are covered only by
-  `compare`.
+- Contours interpolate linearly between samples, and signed colours stay
+  centred on zero under asymmetric limits.
+
+**Display.**
+
+- On the linear scale, Ben 2's upper levels share a few pixels at the top of
+  the plot; the logarithmic scale separates them.
+- Contour labels are placed per tile, so small or tightly packed contours can
+  go unlabelled, and labels can jump between frames during playback. The
+  colour bar always shows the levels, every few when they are dense.
 
 **Numerics.**
 
