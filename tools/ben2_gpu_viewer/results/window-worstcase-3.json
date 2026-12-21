@@ -1,0 +1,312 @@
+{
+ "device": "NVIDIA GeForce MX110",
+ "cupy": "13.4.1",
+ "runs": [
+  {
+   "label": "runs/ben2-976/mirror/out-spongeC/dev-thai-ben2-ck-layer-linear-sand-9899fb49",
+   "n": 960,
+   "days": [
+    1.016666667,
+    976.0
+   ],
+   "config_sha": "9995318a",
+   "copies": []
+  },
+  {
+   "label": "runs/colab-mirror/runs/radiative/dev-thai-ben2-ck-layer-linear-heated-uniform-sigma-T21L40-b3fae1f-dt600-760d",
+   "n": 760,
+   "days": [
+    1.0,
+    760.0
+   ],
+   "config_sha": "d2b5a538",
+   "copies": []
+  },
+  {
+   "label": "runs/ben2-976/mirror/out-replay30/dev-thai-ben2-ck-layer-linear-sand-2e34f06a",
+   "n": 244,
+   "days": [
+    915.25,
+    976.0
+   ],
+   "config_sha": "f6993bf3",
+   "copies": []
+  },
+  {
+   "label": "runs/colab-mirror/runs/sponge-ext/dev-thai-ben2-ck-heated-T21L40-f44c039-layer-linear-dt600-spongeB-120d-from-d030",
+   "n": 90,
+   "days": [
+    31.0,
+    120.0
+   ],
+   "config_sha": "8ad59ee8",
+   "copies": []
+  },
+  {
+   "label": "runs/ben2-976/mirror/out-d976/dev-thai-ben2-ck-layer-linear-sand-cde3ce3a",
+   "n": 68,
+   "days": [
+    1.016666667,
+    69.133333333
+   ],
+   "config_sha": "fc408e2f",
+   "copies": []
+  },
+  {
+   "label": "runs/colab-mirror/replay/thai-ben2-uniform-L40-d699-760-replay/run",
+   "n": 61,
+   "days": [
+    700.0,
+    760.0
+   ],
+   "config_sha": "d2b5a538",
+   "copies": []
+  },
+  {
+   "label": "runs/colab-mirror/runs/radiative/dev-thai-ben2-ck-layer-linear-heated-uniform-sigma-T21L40-b3fae1f-dt600-60d",
+   "n": 60,
+   "days": [
+    1.0,
+    60.0
+   ],
+   "config_sha": "29cf9a12",
+   "copies": []
+  },
+  {
+   "label": "runs/colab-mirror/runs/radiative/dev-thai-ben2-ck-heated-T21L40-f44c039-layer-linear-dt600-30d",
+   "n": 30,
+   "days": [
+    1.0,
+    30.0
+   ],
+   "config_sha": "524ec33b",
+   "copies": []
+  },
+  {
+   "label": "runs/colab-mirror/runs/sponge30/dev-thai-ben2-ck-heated-T21L40-f44c039-layer-linear-dt600-seed20261111-30d",
+   "n": 30,
+   "days": [
+    1.0,
+    30.0
+   ],
+   "config_sha": "264d36f1",
+   "copies": []
+  },
+  {
+   "label": "runs/colab-mirror/runs/sponge30/dev-thai-ben2-ck-heated-T21L40-f44c039-layer-linear-dt600-spongeB-120d",
+   "n": 30,
+   "days": [
+    1.0,
+    30.0
+   ],
+   "config_sha": "8ad59ee8",
+   "copies": []
+  },
+  {
+   "label": "runs/colab-mirror/runs/sponge30/dev-thai-ben2-ck-heated-T21L40-f44c039-layer-linear-dt600-spongeC-120d",
+   "n": 30,
+   "days": [
+    1.0,
+    30.0
+   ],
+   "config_sha": "7ec4b606",
+   "copies": []
+  },
+  {
+   "label": "runs/ben2-976/mirror/out-rehearsal/dev-thai-ben2-ck-layer-linear-sand-cde3ce3a",
+   "n": 19,
+   "days": [
+    1.016666667,
+    19.316666667
+   ],
+   "config_sha": "fc408e2f",
+   "copies": []
+  },
+  {
+   "label": "runs/ben2-976/mirror/out-diag/slab/dev-thai-ben2-ck-layer-linear-7bf819c5",
+   "n": 17,
+   "days": [
+    1.016666667,
+    17.283333333
+   ],
+   "config_sha": "bddd7da4",
+   "copies": []
+  },
+  {
+   "label": "runs/colab-mirror/runs/radiative/dev-thai-ben2-ck-heated-T21L40-f44c039-layer-linear-dt600-12d",
+   "n": 12,
+   "days": [
+    1.0,
+    12.0
+   ],
+   "config_sha": "6d04ec9e",
+   "copies": []
+  },
+  {
+   "label": "runs/diagnostics/replay/probe/li-fail",
+   "n": 8,
+   "days": [
+    6.361111111,
+    6.458333333
+   ],
+   "config_sha": "5841baaf",
+   "copies": []
+  },
+  {
+   "label": "runs/radiative/dev-thai-ben2-ck-heated-T21L40-f44c039-layer-linear-20d",
+   "n": 7,
+   "days": [
+    1.0,
+    7.0
+   ],
+   "config_sha": "0d18f601",
+   "copies": []
+  },
+  {
+   "label": "runs/diagnostics/replay/probe/li-verify",
+   "n": 6,
+   "days": [
+    5.930555556,
+    6.0
+   ],
+   "config_sha": "5841baaf",
+   "copies": []
+  },
+  {
+   "label": "runs/diagnostics/replay/probe/ll-fail",
+   "n": 6,
+   "days": [
+    7.013888889,
+    7.083333333
+   ],
+   "config_sha": "0d18f601",
+   "copies": []
+  },
+  {
+   "label": "runs/diagnostics/replay/probe/ll-verify",
+   "n": 6,
+   "days": [
+    6.930555556,
+    7.0
+   ],
+   "config_sha": "0d18f601",
+   "copies": []
+  },
+  {
+   "label": "runs/radiative/dev-thai-ben2-ck-heated-T21L40-f44c039-linear-20d",
+   "n": 6,
+   "days": [
+    1.0,
+    6.0
+   ],
+   "config_sha": "5841baaf",
+   "copies": []
+  },
+  {
+   "label": "runs/colab-mirror/runs/radiative/dev-thai-ben2-ck-heated-T21L40-f44c039-layer-linear-tref400-12d",
+   "n": 5,
+   "days": [
+    1.0,
+    5.0
+   ],
+   "config_sha": "939eb8e7",
+   "copies": []
+  }
+ ],
+ "states": 2455,
+ "device_bytes": 655897440,
+ "load_seconds": 2.0348172090016305,
+ "bytes_read": 2514587760,
+ "window": {
+  "presented_frame_ms": {
+   "n": 1789,
+   "median": 16.65209303610027,
+   "p99": 22.555453290697162,
+   "max": 209.92655400186777,
+   "fps_at_median": 60.052510986582185,
+   "frac_over_16_7ms": 0.4958077138065959
+  },
+  "worst_frames": [
+   [
+    86,
+    209.92655400186777
+   ],
+   [
+    90,
+    171.50242702336982
+   ],
+   [
+    91,
+    154.8069340060465
+   ],
+   [
+    95,
+    128.99834499694407
+   ],
+   [
+    85,
+    123.82303096819669
+   ]
+  ],
+  "parts_ms": {
+   "wait_for_gpu_frame": {
+    "n": 1790,
+    "median": 0.7623000128660351,
+    "p99": 1.215208049979992,
+    "max": 1.4109000330790877,
+    "fps_at_median": 1311.819471496897,
+    "frac_over_16_7ms": 0.0
+   },
+   "gl_texture_upload": {
+    "n": 1790,
+    "median": 0.600200000917539,
+    "p99": 1.8471087439684195,
+    "max": 30.872408009599894,
+    "fps_at_median": 1666.1112936875672,
+    "frac_over_16_7ms": 0.0011173184357541898
+   },
+   "gpu_submit_to_ready": {
+    "n": 1790,
+    "median": 15.194144012639299,
+    "p99": 18.022627038299095,
+    "max": 204.6481520519592,
+    "fps_at_median": 65.81482965859391,
+    "frac_over_16_7ms": 0.0329608938547486
+   },
+   "ui_update": {
+    "n": 1790,
+    "median": 0.04194999928586185,
+    "p99": 4.1541970282560055,
+    "max": 20.075904962141067,
+    "fps_at_median": 23837.902670406573,
+    "frac_over_16_7ms": 0.0005586592178770949
+   },
+   "gl_draw": {
+    "n": 1790,
+    "median": 0.4217500099912286,
+    "p99": 1.4142169937258582,
+    "max": 13.013795018196106,
+    "fps_at_median": 2371.072854321444,
+    "frac_over_16_7ms": 0.0
+   },
+   "flip_and_event_loop": {
+    "n": 1789,
+    "median": 13.935800001490861,
+    "p99": 16.86790665145963,
+    "max": 202.45055196573958,
+    "fps_at_median": 71.75763141642527,
+    "frac_over_16_7ms": 0.011179429849077696
+   }
+  },
+  "vsync": true,
+  "gl_renderer": "D3D12 (NVIDIA GeForce MX110)",
+  "window": [
+   1134,
+   614
+  ],
+  "render": [
+   1024,
+   512
+  ]
+ }
+}

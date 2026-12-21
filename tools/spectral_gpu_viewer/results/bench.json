@@ -1,0 +1,1023 @@
+{
+ "device": "NVIDIA GeForce MX110",
+ "cupy": "13.4.1",
+ "archive": "runs/ben2-976/mirror/out-spongeC/dev-thai-ben2-ck-layer-linear-sand-9899fb49",
+ "states": 960,
+ "rows": 121,
+ "l_max": 22,
+ "nlev": 40,
+ "device_bytes": 256481280,
+ "load_seconds": 2.689851297007408,
+ "plot": [
+  860,
+  560
+ ],
+ "perspectives": [
+  {
+   "perspective": "map: scrub time",
+   "quantity": "temperature",
+   "layout": "strided",
+   "samples": {
+    "x": 860,
+    "y": 560
+   },
+   "change_frame_ms": {
+    "median": 7.3168500093743205,
+    "p90": 7.771340000908822,
+    "p99": 7.78678399277851,
+    "max": 7.788499991875142,
+    "n": 4
+   },
+   "scrub_frame_ms": {
+    "median": 3.19955000304617,
+    "p90": 3.8727600069250916,
+    "p99": 4.7803649940760815,
+    "max": 4.96039999416098,
+    "n": 120
+   },
+   "cold_stages_ms": {
+    "prepare": 4.014,
+    "legendre": 0.054,
+    "fourier": 0.613,
+    "reduce": 0.002,
+    "arrange": 0.002
+   },
+   "rearrange_copy_ms": null,
+   "rearranged_bytes": 0
+  },
+  {
+   "perspective": "map: scrub time",
+   "quantity": "temperature",
+   "layout": "rearranged",
+   "samples": {
+    "x": 860,
+    "y": 560
+   },
+   "change_frame_ms": {
+    "median": 30.767799966270104,
+    "p90": 30.988359998445958,
+    "p99": 31.059586006449535,
+    "max": 31.067500007338822,
+    "n": 4
+   },
+   "scrub_frame_ms": {
+    "median": 3.188250004313886,
+    "p90": 3.391479980200529,
+    "p99": 3.747274967026897,
+    "max": 48.99819998536259,
+    "n": 120
+   },
+   "cold_stages_ms": {
+    "prepare": 4.129,
+    "legendre": 0.055,
+    "fourier": 0.612,
+    "reduce": 0.002,
+    "arrange": 0.002
+   },
+   "rearrange_copy_ms": 23.526649980340153,
+   "rearranged_bytes": 84787200
+  },
+  {
+   "perspective": "map: scrub sigma",
+   "quantity": "temperature",
+   "layout": "strided",
+   "samples": {
+    "x": 860,
+    "y": 560
+   },
+   "change_frame_ms": {
+    "median": 7.22130000940524,
+    "p90": 7.432320003863424,
+    "p99": 7.445172007428482,
+    "max": 7.4466000078246,
+    "n": 4
+   },
+   "scrub_frame_ms": {
+    "median": 3.0955999973230064,
+    "p90": 3.233429999090731,
+    "p99": 3.688347967690788,
+    "max": 3.9263000362552702,
+    "n": 120
+   },
+   "cold_stages_ms": {
+    "prepare": 4.427,
+    "legendre": 0.058,
+    "fourier": 0.612,
+    "reduce": 0.002,
+    "arrange": 0.002
+   },
+   "rearrange_copy_ms": null,
+   "rearranged_bytes": 0
+  },
+  {
+   "perspective": "map: scrub sigma",
+   "quantity": "temperature",
+   "layout": "rearranged",
+   "samples": {
+    "x": 860,
+    "y": 560
+   },
+   "change_frame_ms": {
+    "median": 30.831950018182397,
+    "p90": 31.022770021809265,
+    "p99": 31.079497029422782,
+    "max": 31.08580003026873,
+    "n": 4
+   },
+   "scrub_frame_ms": {
+    "median": 3.198949998477474,
+    "p90": 3.353449981659651,
+    "p99": 4.846663000062111,
+    "max": 121.84530001832172,
+    "n": 120
+   },
+   "cold_stages_ms": {
+    "prepare": 4.13,
+    "legendre": 0.055,
+    "fourier": 0.614,
+    "reduce": 0.002,
+    "arrange": 0.002
+   },
+   "rearrange_copy_ms": 23.582349997013807,
+   "rearranged_bytes": 84787200
+  },
+  {
+   "perspective": "zonal section (lon x sigma): scrub latitude",
+   "quantity": "temperature",
+   "layout": "strided",
+   "samples": {
+    "x": 860,
+    "y": 40
+   },
+   "change_frame_ms": {
+    "median": 2.9946000140625983,
+    "p90": 3.0221099907066673,
+    "p99": 3.031370982644148,
+    "max": 3.0323999817483127,
+    "n": 4
+   },
+   "scrub_frame_ms": {
+    "median": 2.060650003841147,
+    "p90": 2.197419968433678,
+    "p99": 2.4629139580065385,
+    "max": 2.638900012243539,
+    "n": 120
+   },
+   "cold_stages_ms": {
+    "prepare": 1.395,
+    "legendre": 0.013,
+    "fourier": 0.06,
+    "reduce": 0.002,
+    "arrange": 0.002
+   },
+   "rearrange_copy_ms": null,
+   "rearranged_bytes": 0
+  },
+  {
+   "perspective": "zonal section (lon x sigma): scrub latitude",
+   "quantity": "temperature",
+   "layout": "rearranged",
+   "samples": {
+    "x": 860,
+    "y": 40
+   },
+   "change_frame_ms": {
+    "median": 26.767400006065145,
+    "p90": 26.96551999542862,
+    "p99": 27.022111986298114,
+    "max": 27.028399985283613,
+    "n": 4
+   },
+   "scrub_frame_ms": {
+    "median": 1.9715999951586127,
+    "p90": 2.062829991336912,
+    "p99": 2.23603997961618,
+    "max": 2.3823999799788,
+    "n": 120
+   },
+   "cold_stages_ms": {
+    "prepare": 1.601,
+    "legendre": 0.012,
+    "fourier": 0.06,
+    "reduce": 0.002,
+    "arrange": 0.002
+   },
+   "rearrange_copy_ms": 23.51590001489967,
+   "rearranged_bytes": 84787200
+  },
+  {
+   "perspective": "meridional section (lat x sigma): scrub longitude",
+   "quantity": "u",
+   "layout": "strided",
+   "samples": {
+    "x": 860,
+    "y": 40
+   },
+   "change_frame_ms": {
+    "median": 23.48650002386421,
+    "p90": 24.507320014527068,
+    "p99": 24.52908200735692,
+    "max": 24.531500006560236,
+    "n": 4
+   },
+   "scrub_frame_ms": {
+    "median": 3.1935500155668706,
+    "p90": 3.3563600038178265,
+    "p99": 3.4716690197819844,
+    "max": 3.535499970894307,
+    "n": 120
+   },
+   "cold_stages_ms": {
+    "prepare": 13.932,
+    "legendre": 6.124,
+    "fourier": 0.589,
+    "reduce": 0.002,
+    "arrange": 0.002
+   },
+   "rearrange_copy_ms": null,
+   "rearranged_bytes": 0
+  },
+  {
+   "perspective": "meridional section (lat x sigma): scrub longitude",
+   "quantity": "u",
+   "layout": "rearranged",
+   "samples": {
+    "x": 860,
+    "y": 40
+   },
+   "change_frame_ms": {
+    "median": 70.09839999955148,
+    "p90": 71.11517997109331,
+    "p99": 71.18602796050254,
+    "max": 71.19389995932579,
+    "n": 4
+   },
+   "scrub_frame_ms": {
+    "median": 3.171600023051724,
+    "p90": 3.397800022503361,
+    "p99": 5.477124038734478,
+    "max": 5.869399989023805,
+    "n": 120
+   },
+   "cold_stages_ms": {
+    "prepare": 13.799,
+    "legendre": 6.067,
+    "fourier": 0.591,
+    "reduce": 0.002,
+    "arrange": 0.002
+   },
+   "rearrange_copy_ms": 46.65345000103116,
+   "rearranged_bytes": 169574400
+  },
+  {
+   "perspective": "zonal mean u (lat x sigma): scrub time",
+   "quantity": "u",
+   "layout": "strided",
+   "samples": {
+    "x": 860,
+    "y": 40
+   },
+   "change_frame_ms": {
+    "median": 16.257949988357723,
+    "p90": 16.386289976071566,
+    "p99": 16.427518975688145,
+    "max": 16.432099975645542,
+    "n": 4
+   },
+   "scrub_frame_ms": {
+    "median": 2.684949984541163,
+    "p90": 2.8281699982471764,
+    "p99": 2.9187320003984496,
+    "max": 2.923999971244484,
+    "n": 120
+   },
+   "cold_stages_ms": {
+    "prepare": 13.59,
+    "legendre": 0.61,
+    "fourier": 0.051,
+    "reduce": 0.002,
+    "arrange": 0.002
+   },
+   "rearrange_copy_ms": null,
+   "rearranged_bytes": 0
+  },
+  {
+   "perspective": "zonal mean u (lat x sigma): scrub time",
+   "quantity": "u",
+   "layout": "rearranged",
+   "samples": {
+    "x": 860,
+    "y": 40
+   },
+   "change_frame_ms": {
+    "median": 62.91999950190075,
+    "p90": 63.3273396990262,
+    "p99": 63.44970397069119,
+    "max": 63.46330000087619,
+    "n": 4
+   },
+   "scrub_frame_ms": {
+    "median": 2.5064499932341278,
+    "p90": 2.626819966826588,
+    "p99": 2.8077439533080906,
+    "max": 2.965399995446205,
+    "n": 120
+   },
+   "cold_stages_ms": {
+    "prepare": 13.751,
+    "legendre": 0.615,
+    "fourier": 0.05,
+    "reduce": 0.002,
+    "arrange": 0.002
+   },
+   "rearrange_copy_ms": 46.66019952856004,
+   "rearranged_bytes": 169574400
+  },
+  {
+   "perspective": "zonal max wind speed (lat x sigma): scrub time",
+   "quantity": "wind_speed",
+   "layout": "strided",
+   "samples": {
+    "x": 860,
+    "y": 40
+   },
+   "change_frame_ms": {
+    "median": 34.24705000361428,
+    "p90": 38.074429996777326,
+    "p99": 38.68190300185233,
+    "max": 38.74940000241622,
+    "n": 4
+   },
+   "scrub_frame_ms": {
+    "median": 19.50644949101843,
+    "p90": 24.908029998186976,
+    "p99": 26.68765398208052,
+    "max": 26.796899968758225,
+    "n": 120
+   },
+   "cold_stages_ms": {
+    "prepare": 22.057,
+    "legendre": 9.19,
+    "fourier": 7.87,
+    "reduce": 4.938,
+    "arrange": 0.002
+   },
+   "rearrange_copy_ms": null,
+   "rearranged_bytes": 0
+  },
+  {
+   "perspective": "zonal max wind speed (lat x sigma): scrub time",
+   "quantity": "wind_speed",
+   "layout": "rearranged",
+   "samples": {
+    "x": 860,
+    "y": 40
+   },
+   "change_frame_ms": {
+    "median": 79.70649996423163,
+    "p90": 80.51339932135306,
+    "p99": 80.54849906999152,
+    "max": 80.55239904206246,
+    "n": 4
+   },
+   "scrub_frame_ms": {
+    "median": 18.484349478967488,
+    "p90": 21.192019880982116,
+    "p99": 25.001140012755066,
+    "max": 107.93320002267137,
+    "n": 120
+   },
+   "cold_stages_ms": {
+    "prepare": 22.106,
+    "legendre": 9.132,
+    "fourier": 7.883,
+    "reduce": 4.945,
+    "arrange": 0.002
+   },
+   "rearrange_copy_ms": 47.2604000242427,
+   "rearranged_bytes": 169574400
+  },
+  {
+   "perspective": "time-height at a point (all states): scrub longitude",
+   "quantity": "temperature",
+   "layout": "strided",
+   "samples": {
+    "x": 960,
+    "y": 40
+   },
+   "change_frame_ms": {
+    "median": 44.42104999907315,
+    "p90": 45.30341002391651,
+    "p99": 45.30457103275694,
+    "max": 45.30470003373921,
+    "n": 4
+   },
+   "scrub_frame_ms": {
+    "median": 3.543700004229322,
+    "p90": 3.6775799817405646,
+    "p99": 4.30293201992754,
+    "max": 4.470200045034289,
+    "n": 120
+   },
+   "cold_stages_ms": {
+    "prepare": 32.379,
+    "legendre": 7.056,
+    "fourier": 0.857,
+    "reduce": 0.002,
+    "arrange": 0.036
+   },
+   "rearrange_copy_ms": null,
+   "rearranged_bytes": 0
+  },
+  {
+   "perspective": "time-height at a point (all states): scrub longitude",
+   "quantity": "temperature",
+   "layout": "rearranged",
+   "samples": {
+    "x": 960,
+    "y": 40
+   },
+   "change_frame_ms": {
+    "median": 82.84379949327558,
+    "p90": 83.7458593014162,
+    "p99": 83.76983502821531,
+    "max": 83.77249899785966,
+    "n": 4
+   },
+   "scrub_frame_ms": {
+    "median": 3.511999995680526,
+    "p90": 3.696100029628724,
+    "p99": 4.092120004352182,
+    "max": 4.199699964374304,
+    "n": 120
+   },
+   "cold_stages_ms": {
+    "prepare": 32.336,
+    "legendre": 7.069,
+    "fourier": 0.846,
+    "reduce": 0.002,
+    "arrange": 0.037
+   },
+   "rearrange_copy_ms": 38.15579999354668,
+   "rearranged_bytes": 84787200
+  },
+  {
+   "perspective": "time-height wind speed at a point: scrub latitude",
+   "quantity": "wind_speed",
+   "layout": "strided",
+   "samples": {
+    "x": 960,
+    "y": 40
+   },
+   "change_frame_ms": {
+    "median": 115.07294949842617,
+    "p90": 141.4349692990072,
+    "p99": 141.46199603332207,
+    "max": 141.4649990038015,
+    "n": 4
+   },
+   "scrub_frame_ms": {
+    "median": 35.758298996370286,
+    "p90": 41.09545999090187,
+    "p99": 41.38807799026836,
+    "max": 41.516800003591925,
+    "n": 120
+   },
+   "cold_stages_ms": {
+    "prepare": 103.665,
+    "legendre": 26.834,
+    "fourier": 2.727,
+    "reduce": 0.04,
+    "arrange": 0.055
+   },
+   "rearrange_copy_ms": null,
+   "rearranged_bytes": 0
+  },
+  {
+   "perspective": "time-height wind speed at a point: scrub latitude",
+   "quantity": "wind_speed",
+   "layout": "rearranged",
+   "samples": {
+    "x": 960,
+    "y": 40
+   },
+   "change_frame_ms": {
+    "median": 254.54849950619973,
+    "p90": 259.2611690168269,
+    "p99": 259.2641660082154,
+    "max": 259.26449900725856,
+    "n": 4
+   },
+   "scrub_frame_ms": {
+    "median": 37.429549993248656,
+    "p90": 41.1931398732122,
+    "p99": 41.703092986135744,
+    "max": 41.780499974265695,
+    "n": 120
+   },
+   "cold_stages_ms": {
+    "prepare": 103.792,
+    "legendre": 26.832,
+    "fourier": 2.719,
+    "reduce": 0.04,
+    "arrange": 0.055
+   },
+   "rearrange_copy_ms": 116.71259949798696,
+   "rearranged_bytes": 169574400
+  },
+  {
+   "perspective": "time-height, area mean (lat+lon mean): scrub time window end",
+   "quantity": "temperature",
+   "layout": "strided",
+   "samples": {
+    "x": 960,
+    "y": 40
+   },
+   "change_frame_ms": {
+    "median": 57.18149998574518,
+    "p90": 59.57108997972682,
+    "p99": 60.44985897606239,
+    "max": 60.54749997565523,
+    "n": 4
+   },
+   "scrub_frame_ms": {
+    "median": 44.99060002854094,
+    "p90": 53.70616989675909,
+    "p99": 56.034817977342755,
+    "max": 56.34759902022779,
+    "n": 120
+   },
+   "cold_stages_ms": {
+    "prepare": 36.551,
+    "legendre": 1.075,
+    "fourier": 0.105,
+    "reduce": 0.003,
+    "arrange": 0.041
+   },
+   "rearrange_copy_ms": null,
+   "rearranged_bytes": 0
+  },
+  {
+   "perspective": "time-height, area mean (lat+lon mean): scrub time window end",
+   "quantity": "temperature",
+   "layout": "rearranged",
+   "samples": {
+    "x": 960,
+    "y": 40
+   },
+   "change_frame_ms": {
+    "median": 115.814399527153,
+    "p90": 116.22936000931077,
+    "p99": 116.34216600388754,
+    "max": 116.35470000328496,
+    "n": 4
+   },
+   "scrub_frame_ms": {
+    "median": 45.256299985339865,
+    "p90": 54.16672001010738,
+    "p99": 56.04424216784537,
+    "max": 57.93879902921617,
+    "n": 120
+   },
+   "cold_stages_ms": {
+    "prepare": 35.73,
+    "legendre": 1.081,
+    "fourier": 0.104,
+    "reduce": 0.003,
+    "arrange": 0.041
+   },
+   "rearrange_copy_ms": 58.64629949792288,
+   "rearranged_bytes": 84787200
+  },
+  {
+   "perspective": "Hovmoeller (lon x time): scrub latitude",
+   "quantity": "temperature",
+   "layout": "strided",
+   "samples": {
+    "x": 860,
+    "y": 960
+   },
+   "change_frame_ms": {
+    "median": 11.783999972976744,
+    "p90": 12.029430008260533,
+    "p99": 12.083673028391786,
+    "max": 12.089700030628592,
+    "n": 4
+   },
+   "scrub_frame_ms": {
+    "median": 9.441500005777925,
+    "p90": 9.630929992999882,
+    "p99": 10.154562011011876,
+    "max": 10.576499975286424,
+    "n": 120
+   },
+   "cold_stages_ms": {
+    "prepare": 2.579,
+    "legendre": 0.332,
+    "fourier": 2.623,
+    "reduce": 0.003,
+    "arrange": 0.003
+   },
+   "rearrange_copy_ms": null,
+   "rearranged_bytes": 0
+  },
+  {
+   "perspective": "Hovmoeller (lon x time): scrub latitude",
+   "quantity": "temperature",
+   "layout": "rearranged",
+   "samples": {
+    "x": 860,
+    "y": 960
+   },
+   "change_frame_ms": {
+    "median": 70.57134949718602,
+    "p90": 71.0874892945867,
+    "p99": 71.26965803152416,
+    "max": 71.28989900229499,
+    "n": 4
+   },
+   "scrub_frame_ms": {
+    "median": 9.492149983998388,
+    "p90": 9.698379982728511,
+    "p99": 10.151029002736323,
+    "max": 10.449199995491654,
+    "n": 120
+   },
+   "cold_stages_ms": {
+    "prepare": 2.673,
+    "legendre": 0.329,
+    "fourier": 2.621,
+    "reduce": 0.003,
+    "arrange": 0.003
+   },
+   "rearrange_copy_ms": 58.60594948171638,
+   "rearranged_bytes": 84787200
+  },
+  {
+   "perspective": "time x lat, zonal mean: scrub sigma",
+   "quantity": "temperature",
+   "layout": "strided",
+   "samples": {
+    "x": 960,
+    "y": 560
+   },
+   "change_frame_ms": {
+    "median": 33.717499987687916,
+    "p90": 33.77990068984218,
+    "p99": 33.780980965238996,
+    "max": 33.78110099583864,
+    "n": 4
+   },
+   "scrub_frame_ms": {
+    "median": 24.63364999857731,
+    "p90": 24.984400009270757,
+    "p99": 29.579463803675026,
+    "max": 29.725601023528725,
+    "n": 120
+   },
+   "cold_stages_ms": {
+    "prepare": 10.686,
+    "legendre": 11.413,
+    "fourier": 1.704,
+    "reduce": 0.003,
+    "arrange": 0.886
+   },
+   "rearrange_copy_ms": null,
+   "rearranged_bytes": 0
+  },
+  {
+   "perspective": "time x lat, zonal mean: scrub sigma",
+   "quantity": "temperature",
+   "layout": "rearranged",
+   "samples": {
+    "x": 960,
+    "y": 560
+   },
+   "change_frame_ms": {
+    "median": 90.82639950793236,
+    "p90": 92.79667969676666,
+    "p99": 92.84160796029028,
+    "max": 92.84659998957068,
+    "n": 4
+   },
+   "scrub_frame_ms": {
+    "median": 24.54934999695979,
+    "p90": 24.858049990143627,
+    "p99": 25.362356974510476,
+    "max": 25.474200025200844,
+    "n": 120
+   },
+   "cold_stages_ms": {
+    "prepare": 10.624,
+    "legendre": 11.463,
+    "fourier": 1.704,
+    "reduce": 0.003,
+    "arrange": 0.879
+   },
+   "rearrange_copy_ms": 58.65005002124235,
+   "rearranged_bytes": 84787200
+  },
+  {
+   "perspective": "time-mean map, all states (folded): scrub sigma",
+   "quantity": "temperature",
+   "layout": "strided",
+   "samples": {
+    "x": 860,
+    "y": 560
+   },
+   "change_frame_ms": {
+    "median": 19.665250001708046,
+    "p90": 19.843009999021888,
+    "p99": 19.892500998685136,
+    "max": 19.89799999864772,
+    "n": 4
+   },
+   "scrub_frame_ms": {
+    "median": 10.441199992783368,
+    "p90": 10.748420003801584,
+    "p99": 10.82579598587472,
+    "max": 11.121699993964285,
+    "n": 120
+   },
+   "cold_stages_ms": {
+    "prepare": 12.878,
+    "legendre": 0.146,
+    "fourier": 1.556,
+    "reduce": 0.003,
+    "arrange": 0.003
+   },
+   "rearrange_copy_ms": null,
+   "rearranged_bytes": 0
+  },
+  {
+   "perspective": "time-mean map, all states (folded): scrub sigma",
+   "quantity": "temperature",
+   "layout": "rearranged",
+   "samples": {
+    "x": 860,
+    "y": 560
+   },
+   "change_frame_ms": {
+    "median": 78.22020098683424,
+    "p90": 78.34457100834697,
+    "p99": 78.37078801938333,
+    "max": 78.37370102060959,
+    "n": 4
+   },
+   "scrub_frame_ms": {
+    "median": 10.189299966441467,
+    "p90": 10.68012000177987,
+    "p99": 11.588067010161467,
+    "max": 11.648500978481025,
+    "n": 120
+   },
+   "cold_stages_ms": {
+    "prepare": 12.782,
+    "legendre": 0.143,
+    "fourier": 1.546,
+    "reduce": 0.003,
+    "arrange": 0.003
+   },
+   "rearrange_copy_ms": 58.60300100175664,
+   "rearranged_bytes": 84787200
+  },
+  {
+   "perspective": "time-mean wind speed map, all states (expanded): scrub sigma",
+   "quantity": "wind_speed",
+   "layout": "strided",
+   "samples": {
+    "x": 159,
+    "y": 104
+   },
+   "change_frame_ms": {
+    "median": 173.3288524847012,
+    "p90": 176.2002723175101,
+    "p99": 176.3930790568702,
+    "max": 176.4145020279102,
+    "n": 4
+   },
+   "scrub_frame_ms": {
+    "median": 173.24245398049243,
+    "p90": 182.9101839917712,
+    "p99": 186.6372175689321,
+    "max": 188.01150500075892,
+    "n": 120
+   },
+   "cold_stages_ms": {
+    "prepare": 8.576,
+    "legendre": 39.078,
+    "fourier": 91.941,
+    "reduce": 36.395,
+    "arrange": 0.003
+   },
+   "rearrange_copy_ms": null,
+   "rearranged_bytes": 0
+  },
+  {
+   "perspective": "time-mean wind speed map, all states (expanded): scrub sigma",
+   "quantity": "wind_speed",
+   "layout": "rearranged",
+   "samples": {
+    "x": 159,
+    "y": 104
+   },
+   "change_frame_ms": {
+    "median": 291.5820029738825,
+    "p90": 296.548401605105,
+    "p99": 297.16346108645666,
+    "max": 297.23180102882907,
+    "n": 4
+   },
+   "scrub_frame_ms": {
+    "median": 165.71440099505708,
+    "p90": 166.6529310925398,
+    "p99": 177.0088160096202,
+    "max": 177.15700203552842,
+    "n": 120
+   },
+   "cold_stages_ms": {
+    "prepare": 8.538,
+    "legendre": 39.119,
+    "fourier": 92.484,
+    "reduce": 36.334,
+    "arrange": 0.003
+   },
+   "rearrange_copy_ms": 117.02875103219412,
+   "rearranged_bytes": 169574400
+  },
+  {
+   "perspective": "vertical max map: scrub time",
+   "quantity": "temperature",
+   "layout": "strided",
+   "samples": {
+    "x": 783,
+    "y": 510
+   },
+   "change_frame_ms": {
+    "median": 93.66445449995808,
+    "p90": 94.56436400651,
+    "p99": 94.58834001619834,
+    "max": 94.59100401727483,
+    "n": 4
+   },
+   "scrub_frame_ms": {
+    "median": 86.12240402726457,
+    "p90": 87.33793398714624,
+    "p99": 87.64792700996622,
+    "max": 88.15890399273485,
+    "n": 120
+   },
+   "cold_stages_ms": {
+    "prepare": 8.916,
+    "legendre": 4.198,
+    "fourier": 53.711,
+    "reduce": 19.583,
+    "arrange": 0.003
+   },
+   "rearrange_copy_ms": null,
+   "rearranged_bytes": 0
+  },
+  {
+   "perspective": "vertical max map: scrub time",
+   "quantity": "temperature",
+   "layout": "rearranged",
+   "samples": {
+    "x": 783,
+    "y": 510
+   },
+   "change_frame_ms": {
+    "median": 167.21365798730403,
+    "p90": 168.28188727376983,
+    "p99": 168.32843499956653,
+    "max": 168.3336069690995,
+    "n": 4
+   },
+   "scrub_frame_ms": {
+    "median": 86.24665447860025,
+    "p90": 87.33384399092756,
+    "p99": 87.6961669861339,
+    "max": 88.027803984005,
+    "n": 120
+   },
+   "cold_stages_ms": {
+    "prepare": 8.709,
+    "legendre": 4.204,
+    "fourier": 53.709,
+    "reduce": 19.543,
+    "arrange": 0.003
+   },
+   "rearrange_copy_ms": 73.26545350952074,
+   "rearranged_bytes": 84787200
+  }
+ ],
+ "grid_cube": {
+  "cube_shape": [
+   960,
+   40,
+   32,
+   64
+  ],
+  "cube_bytes": 314572800,
+  "cube_build_s": 1.3306969429831952,
+  "cases": [
+   {
+    "perspective": "map (lat x lon), scrub time",
+    "permutation": [
+     0,
+     1,
+     2,
+     3
+    ],
+    "strided_frame_ms": 0.030988800525665283,
+    "transpose_ms": 0.0,
+    "contiguous_frame_ms": 0.029797279834747316,
+    "break_even_frames": null,
+    "extra_bytes": 0
+   },
+   {
+    "perspective": "zonal section (level x lon), scrub latitude",
+    "permutation": [
+     2,
+     0,
+     1,
+     3
+    ],
+    "strided_frame_ms": 0.029423680305480957,
+    "transpose_ms": 121.56655883789062,
+    "contiguous_frame_ms": 0.037275838851928714,
+    "break_even_frames": null,
+    "extra_bytes": 314572800
+   },
+   {
+    "perspective": "meridional section (level x lat), scrub longitude",
+    "permutation": [
+     3,
+     0,
+     1,
+     2
+    ],
+    "strided_frame_ms": 0.0329150390625,
+    "transpose_ms": 560.4725952148438,
+    "contiguous_frame_ms": 0.03149391889572144,
+    "break_even_frames": 394387.8978829357,
+    "extra_bytes": 314572800
+   },
+   {
+    "perspective": "time-height at a point (time x level), scrub longitude",
+    "permutation": [
+     3,
+     2,
+     0,
+     1
+    ],
+    "strided_frame_ms": 0.3821092987060547,
+    "transpose_ms": 758.3145141601562,
+    "contiguous_frame_ms": 0.03778863906860352,
+    "break_even_frames": 2202.3497368952985,
+    "extra_bytes": 314572800
+   },
+   {
+    "perspective": "Hovmoeller (time x lon), scrub latitude",
+    "permutation": [
+     2,
+     1,
+     0,
+     3
+    ],
+    "strided_frame_ms": 0.05681136131286621,
+    "transpose_ms": 153.77381896972656,
+    "contiguous_frame_ms": 0.05406000137329101,
+    "break_even_frames": 55890.113379156355,
+    "extra_bytes": 314572800
+   },
+   {
+    "perspective": "time x lat zonal mean, scrub level",
+    "permutation": [
+     1,
+     0,
+     2,
+     3
+    ],
+    "strided_frame_ms": 7.379273071289062,
+    "transpose_ms": 119.61052703857422,
+    "contiguous_frame_ms": 13.786160888671875,
+    "break_even_frames": null,
+    "extra_bytes": 314572800
+   },
+   {
+    "perspective": "time-height area mean (lat, lon mean), no scrub",
+    "permutation": [
+     0,
+     1,
+     2,
+     3
+    ],
+    "strided_frame_ms": 61.5110498046875,
+    "transpose_ms": 0.0,
+    "contiguous_frame_ms": 61.5222509765625,
+    "break_even_frames": null,
+    "extra_bytes": 0
+   }
+  ]
+ }
+}
