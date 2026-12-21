@@ -131,6 +131,17 @@ Median frame time, round 1 / round 2 (p99 is in the files):
 | Time × latitude zonal mean (σ) | 16.8 / 17.0 ms | 16.9 / 17.0 ms | 17.4 / 17.4 ms |
 | Wind-speed meridional section (longitude) | 11.9 / 12.0 ms | 11.6 / 12.4 ms | 13.4 / 13.5 ms |
 
+Frames over 16.7 ms, round 1 / round 2:
+
+| Perspective (playing) | Baseline | Colour map | Contours with labels |
+|---|---|---|---|
+| Temperature map (time) | 0.5 / 0.0 % | 1.6 / 1.6 % | 6.9 / 4.8 % |
+| Time–height at a point (longitude) | 0.0 / 5.8 % | 0.0 / 0.0 % | 2.1 / 9.5 % |
+| Hovmöller (latitude) | 31.2 / 2.6 % | 3.2 / 10.1 % | 23.8 / 13.2 % |
+| Zonal mean (time) | 19.0 / 0.5 % | 0.0 / 12.7 % | 0.0 / 4.8 % |
+| Time × latitude zonal mean (σ) | 54.0 / 66.1 % | 59.8 / 67.7 % | 84.7 / 92.6 % |
+| Wind-speed meridional section (longitude) | 12.2 / 0.0 % | 0.0 / 6.3 % | 2.6 / 5.8 % |
+
 | Line plot (playing) | Median, round 1 / round 2 |
 |---|---|
 | Temperature profile (time) | 10.8 / 11.1 ms |
@@ -139,8 +150,10 @@ Median frame time, round 1 / round 2 (p99 is in the files):
 
 - The colour map's cost did not change measurably.
 - Contours added 0.4–3.0 ms to the median frame in 11 of the 12 pairs. In the
-  other (zonal mean, round 2) the colour map was slower, which is drift.
-  Contours ran at 57–85 FPS.
+  other (zonal mean, round 2) the colour map was slower; the baseline of the
+  same perspective also moved, from 14.2 to 11.0 ms, between rounds.
+  Contours ran at 57–85 FPS. They push more frames past 16.7 ms, most of all
+  in the time × latitude zonal mean, which was already at that limit.
 
 The display stage alone, on an 860 × 560 plot of an already evaluated result
 (median of 60, cases alternating, device time):

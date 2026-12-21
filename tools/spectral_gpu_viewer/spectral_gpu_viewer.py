@@ -2,7 +2,7 @@
 
 Loads every saved state of one archive onto the GPU as complex64 and lets
 time, sigma, latitude and longitude each take a role: horizontal axis,
-vertical axis, fixed (scrub or play it) or reduced (mean, min, max), with the
+vertical axis, play, fixed or reduced (mean, min, max), with the
 existing Viewer's selection rules. Maps, sections, Hovmoeller and time-height
 diagrams are all role assignments of one evaluator.
 

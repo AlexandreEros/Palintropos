@@ -89,7 +89,8 @@ levels are never drawn: a finer interval is coarsened, and the window says so.
   mode; clearing one returns to sweep.
 
 Click a number field and type; Enter, Tab or a click elsewhere applies it, and
-Esc cancels. Limits and interval are remembered per quantity.
+Esc cancels. Limits and interval are remembered per quantity, also when the
+archive changes.
 
 | Key | Action |
 |---|---|
