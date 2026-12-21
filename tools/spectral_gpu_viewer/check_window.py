@@ -1,0 +1,284 @@
+"""Checks of the window through its real event handlers, and of the contour and line
+kernels against independent NumPy references. Needs the GPU and a display, so CI does not
+run it:
+
+    tools/spectral_gpu_viewer/run.sh check --archive DIR      # a PE archive on a Gaussian grid
+
+The numbers compared with a reference are printed; the assertions concern behaviour
+(which coordinate plays, which plot is drawn) and level bookkeeping.
+"""
+from __future__ import annotations
+
+import time
+
+import cupy as cp
+import numpy as np
+
+import contours
+import display
+from archive import GpuArchive
+from engine import Engine
+
+
+def check_display(info, log):
+    full, faces = info.full_levels, info.interfaces
+    sel = dict(quantity="temperature", time=dict(role="fixed", index=0), vertical=dict(role="y"),
+               latitude=dict(role="x"), longitude=dict(role="fixed", value=0.0))
+    for scale in display.SIGMA_SCALES:
+        s = display.axis_spec(info, sel, "vertical", sigma_scale=scale)
+        ix, n = display.pixel_map(s, 4000), full.size
+        d = s["range"][0] + (np.arange(4000) + 0.5) / 4000 * (s["range"][1] - s["range"][0])
+        sig = d if scale == "linear" else np.exp(d)
+        assert ix.min() >= 0 and (np.diff(ix) <= 0).all(), "sigma increases downward"
+        if scale == "linear" and faces is not None:
+            assert (faces[ix] <= sig + 1e-12).all() and (sig <= faces[ix + 1] + 1e-12).all()
+        i0, i1, w = display.pixel_bracket(s, 4000)
+        inside = (sig > full[0]) & (sig < full[-1])
+        back = np.exp((1 - w) * np.log(full[i0]) + w * np.log(full[i1]))
+        assert np.allclose(back[inside], sig[inside], rtol=1e-5), "ln-sigma interpolation weights"
+        assert i1.max() == n - 1
+    for v, step, text in ((0, 5, "0"), (-40, 10, "-40"), (2.5, 2.5, "2.5"), (0.3, 0.1, "0.3"), (290, 10, "290"),
+                          (2.5e-5, 5e-6, "2.5e-5"), (100000, 2500, "100000"), (102500, 2500, "102500"),
+                          (7.5, 7.5, "7.5"), (3e6, 1e6, "3e6")):
+        assert display.level_text(v, step) == text, (v, step, display.level_text(v, step))
+        contours.bitmap(text)
+    log("display: sigma cells, interpolation weights and level texts agree")
+
+
+def check_kernels(eng, log):
+    """Contours of an analytic field and of a masked one; line plot against its samples."""
+    ph, pw = 300, 400
+    y, x = np.mgrid[0:ph, 0:pw]
+    f = (np.hypot(x - 180.3, y - 140.7) * 0.25).astype(np.float32)     # circles, 4 px per unit
+    f[:, :30] = np.nan
+    ident = lambda n: [cp.arange(n, dtype=cp.int32), cp.arange(n, dtype=cp.int32), cp.zeros(n, cp.float32)]  # noqa: E731
+    out = cp.empty((ph, pw), cp.uint32)
+    tiles = cp.empty(contours.tiles_for(pw, ph) + (3,), cp.int32)
+    lims, step = (5.0, 45.0), 10.0
+    eng.present_contours(cp.asarray(f), ident(pw), ident(ph), out, tiles, limits=lims, interval=step)
+    got, used = eng.fetch(out), eng.fetch(eng.lim)
+    assert used[2] == step
+    lut = np.asarray(eng.fetch(eng.lut["sequential"]))
+    near = np.rint(f / step) * step
+    dist = np.abs(f - near) * 4.0                      # exact distance to the circle, pixels
+    drawn = (near >= lims[0]) & (near <= lims[1])
+    k = np.clip(np.floor(f / step), 0, 4)
+    want = contours.colour(lut, np.nan_to_num((k + 0.5) * step), *lims)
+    clear = ~np.isnan(f) & (~drawn | (dist > 1.6)) & (dist > 0.01)
+    line = ~np.isnan(f) & drawn & (dist < 0.4)
+    border = np.zeros_like(line)
+    border[1:-1, 31:-1] = True
+    assert (got[clear] == want[clear]).all(), "band colours"
+    assert (got[line & border] != want[line & border]).all(), "lines at the levels"
+    assert (got[np.isnan(f)] == 0xFF505050).all(), "mask"
+    t = eng.fetch(tiles).reshape(-1, 3)
+    t = t[t[:, 0] >= 0]
+    assert len(t) and (np.abs(f[t[:, 1], t[:, 0]] - t[:, 2] * step) * 4 < 0.8).all(), "labels on their lines"
+    log(f"contours: bands, lines, mask and {len(t)} label anchors agree with exact circles")
+    eng.present_contours(cp.asarray(f), ident(pw), ident(ph), out, None, limits=lims, interval=1e-3)
+    n = float(np.diff(lims)[0]) / float(eng.fetch(eng.lim)[2])
+    assert n <= 200, "too fine an interval is coarsened"
+    eng.present_contours(cp.asarray(np.full_like(f, 0.0)), ident(pw), ident(ph), out, tiles, limits=(-1.0, 1.0),
+                         interval=1.0)
+    assert len(np.unique(eng.fetch(out))) == 1 and (eng.fetch(tiles)[..., 0] < 0).all(), "no line in a uniform field"
+    v = np.sin(np.linspace(0, 6, 40)).astype(np.float32)
+    v[20] = np.nan
+    pos = ((np.arange(40) + 0.5) * pw / 40).astype(np.float32)
+    q, c = pos, np.arange(pw) + 0.5
+    first = np.clip(np.searchsorted(q, c - display.LINE_REACH) - 1, 0, 38).astype(np.int32)
+    last = np.clip(np.searchsorted(q, c + display.LINE_REACH, side="right") - 1, -1, 38).astype(np.int32)
+    eng.present_line(cp.asarray(v), [cp.asarray(a) for a in (pos, first, last)], out, limits=(-1.5, 1.5),
+                     exact_limits=True)
+    img = eng.fetch(out) != 0xFF1C1816
+    want = np.interp(c, pos, np.nan_to_num(v))
+    col = np.array([np.flatnonzero(img[:, i]).mean() + 0.5 if img[:, i].any() else np.nan for i in range(pw)])
+    err = np.abs(col - (want + 1.5) / 3 * ph)
+    use = (c > pos[0] + 3) & (c < pos[-1] - 3) & ((c < pos[19] - 3) | (c > pos[21] + 3))
+    gap = (c > pos[19] + 3) & (c < pos[21] - 3)
+    assert not img[:, gap].any(), "line broken at a masked sample"
+    log(f"line: centre within {np.nanmax(err[use]):.2f} px of the interpolated samples; broken at NaN")
+    assert not np.isnan(col[use]).any()
+
+
+class Drive:
+    def __init__(self, log, shots=None):
+        self.log, self.shots = log, shots
+
+    def __call__(self, h):
+        import pyglet
+        key = pyglet.window.key
+        self.__dict__.update(h)
+        st, win = self.st, self.win
+        try:
+            self.checks(st, st["state"], key)
+        finally:
+            pyglet.clock.schedule_once(lambda dt: pyglet.app.exit(), 0)
+        win.switch_to()
+
+    def fire(self, name, *args):
+        """Run the window's handlers now (the window itself queues events outside its loop)."""
+        from pyglet.event import EventDispatcher
+        EventDispatcher.dispatch_event(self.win, name, *args)
+
+    def draw(self, n=2, dt=0.02):
+        for _ in range(n):
+            time.sleep(dt)
+            self.win.switch_to()
+            self.fire("on_draw")
+            self.win.flip()
+
+    def click(self, k):
+        x, y, w, h = self.panel[k]["box"]
+        self.fire("on_mouse_press", x + w // 2, y + h // 2, 1, 0)
+        self.fire("on_mouse_release", x + w // 2, y + h // 2, 1, 0)
+
+    def press(self, sym, mod=0):
+        self.fire("on_key_press", sym, mod)
+
+    def slide(self, c, f):
+        y = self.sliders[c]["y"]
+        self.fire("on_mouse_press", int(self.px0 + 304 * f), y, 1, 0)
+        self.fire("on_mouse_release", int(self.px0 + 304 * f), y, 1, 0)
+
+    def type(self, field, text, key):
+        self.click("field:" + field)
+        self.st["edit"] = (field, "")
+        for ch in text:
+            sym = {"-": key.MINUS, ".": key.PERIOD}.get(ch, ord(ch))
+            self.press(sym)
+            self.fire("on_text", ch)
+        self.press(key.RETURN)
+
+    def shot(self, name):
+        if self.shots:
+            import pyglet
+            self.draw(1)
+            pyglet.image.get_buffer_manager().get_color_buffer().save(str(self.shots / f"{name}.png"))
+
+    def frame(self):
+        self.draw()
+        return self.hosts[0].copy()
+
+    def checks(self, st, s, key):
+        log = self.log
+        assert s.sigma_scale == "linear" and s.playing == "time" and not st["play"]
+        # playback keeps its coordinate while others are moved, selected and stepped
+        s.value["time"] = 0.0
+        s._tpos = None
+        self.press(key.SPACE)
+        self.draw(6)
+        t = s.value["time"]
+        assert st["play"] and t > 0
+        for act in (lambda: self.slide("vertical", 0.8), lambda: self.click("c:vertical"),
+                    lambda: self.press(key.RIGHT), lambda: self.press(key.UP),
+                    lambda: self.fire("on_mouse_scroll", 5, 5, 0, 1)):
+            act()
+            before = dict(s.value)
+            self.draw(8)
+            assert s.playing == "time" and st["play"] and s.value["time"] != before["time"]
+            assert s.value["vertical"] == before["vertical"]
+        # handing playback over is explicit
+        self.click("r:vertical:play")
+        assert s.role["time"] == "fixed" and s.playing == "vertical" and st["play"]
+        t = s.value["time"]
+        v = s.value["vertical"]
+        self.draw(6)
+        assert s.value["time"] == t and s.value["vertical"] != v
+        self.click("r:vertical:fixed")
+        assert s.playing is None
+        v = dict(s.value)
+        self.draw(6)
+        assert s.value == v, "nothing plays without the play role"
+        self.press(key.SPACE)
+        assert "play" in st["msg"]
+        self.click("r:time:play")
+        self.press(key.SPACE)
+        assert not st["play"]
+        log("playback: unaffected by sliders, selection, steps and wheel; follows only the play role")
+        # quantity without a vertical keeps the vertical's chosen role
+        self.click("r:vertical:y")
+        assert s.role["latitude"] == "fixed" and s.role["vertical"] == "y"
+        self.click("r:longitude:fixed")
+        self.draw()
+        assert st["lay"]["kind"] == "line" and st["lay"]["y"]["coordinate"] == "vertical"
+        self.shot("profile")
+        self.click("r:vertical:fixed")
+        self.draw()
+        assert st["lay"]["kind"] == "value"
+        self.shot("value")
+        v, _ = st["eng"].evaluate(s.selection())
+        assert float(st["eng"].fetch(v).reshape(-1)[0]) == st["last_lims"][0]
+        self.click("r:time:x")
+        self.draw()
+        assert st["lay"]["kind"] == "line" and st["lay"]["x"]["coordinate"] == "time" and s.playing is None
+        self.shot("series")
+        self.click("r:time:play")
+        self.click("r:latitude:x")
+        self.click("r:vertical:y")
+        self.click("r:longitude:mean")
+        self.click("q:u")
+        self.draw()
+        assert st["lay"]["kind"] == "field"
+        self.shot("section-linear")
+        self.click("q:ln_ps")
+        self.draw()
+        assert st["lay"]["kind"] == "line" and s.role["vertical"] == "none"
+        self.click("q:u")
+        self.draw()
+        assert s.role["vertical"] == "y" and st["lay"]["kind"] == "field"
+        log("plots: field, series, profile and single value follow the roles")
+        self.press(key.C)
+        self.draw()
+        self.shot("section-contours")
+        self.press(key.V)
+        assert s.sigma_scale == "log"
+        self.draw()
+        self.shot("section-contours-log")
+        # manual limits and interval, typed; shortcuts are off while typing
+        lay, play = st["layout"], st["play"]
+        self.type("lo", "-40", key)
+        self.type("hi", "60", key)
+        self.type("step", "7.5", key)
+        self.draw(3)
+        d = self.disp()
+        assert d["mode"] == "manual" and d["manual"] == (-40.0, 60.0) and d["step"] == 7.5
+        assert st["last_lims"] == (-40.0, 60.0, 7.5) and (st["layout"], st["play"]) == (lay, play)
+        self.shot("section-manual")
+        lut = self.st["centred"][1]
+        a, b = (int(contours.colour(lut, v, -40, 60)) for v in (-20.0, 20.0))
+        assert a & 255 < a >> 16 & 255 and b & 255 > b >> 16 & 255, "blue below zero, red above"
+        self.type("step", "0.01", key)
+        self.draw(3)
+        assert st["last_lims"][2] > 0.01 and "levels" in self.lab["notes"].text
+        self.type("step", "", key)
+        self.click("q:temperature")
+        self.draw()
+        assert self.disp()["mode"] == "sweep", "limits belong to their quantity"
+        self.click("q:u")
+        assert self.disp()["manual"] == (-40.0, 60.0)
+        self.click("limits:frame")
+        self.press(key.SPACE)
+        self.draw(4)
+        log("limits: typed values reach the GPU frame, are kept per quantity; shortcuts off while typing")
+        self.press(key.SPACE)
+        self.click("limits:sweep")
+        self.click("r:longitude:x")
+        self.click("r:latitude:y")
+        self.click("q:temperature")
+        self.draw(3)
+        self.shot("map-contours")
+
+
+def run(info, args, log=print):
+    import viewer
+    if info.solver != "pe" or not info.quadrature or "temperature" not in info.fields:
+        raise SystemExit("check needs a PE archive on a Gaussian grid")
+    check_display(info, log)
+    arch = GpuArchive(info, log=lambda *_: None)
+    check_kernels(Engine(arch), log)
+    arch.free()
+    cp.get_default_memory_pool().free_all_blocks()
+    args.drive = Drive(log, args.shots)
+    viewer.run([info], args)
+    if args.drive is not None:
+        log("all checks passed")

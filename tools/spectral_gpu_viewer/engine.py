@@ -61,6 +61,10 @@ NO_VERTICAL_MEAN = ("no vertical mean: it needs a mass (dp) weighting rule that 
                     "approved (the Viewer refuses it too)")
 NO_QUADRATURE = "this archive's native grid is not Gaussian, so no horizontal mean rule is defined"
 
+#: contours: automatic interval at most this many bands; most levels one plot draws (the
+#: Viewer's MAX_LEVELS); half-size in pixels of the box kept free around a label
+AUTO_BANDS, MAX_LEVELS, LABEL_BOX = 12, 200, (24, 8)
+
 FN_FIRST, FN_EXP, FN_HYPOT, FN_PRESSURE, FN_DENSITY, FN_AFFINE = range(6)
 
 
@@ -461,6 +465,191 @@ __global__ void present(const float* __restrict__ V, int nx, const int* __restri
     out[(long long)py * pw + px] = c;
 }
 
+// Limits of one frame: lim[0], lim[1] in; symmetric about zero for a signed field; widened
+// for a line's value axis (pad, including zero when signed); lim[2] = contour interval:
+// the requested one, or the smallest of 1, 2, 2.5, 5 x 10^k giving at most `target`
+// intervals, and never more than `maxlev` levels (the Viewer's niceStep and MAX_LEVELS).
+__device__ double nice_step(double raw)
+{
+    double base = pow(10.0, floor(log10(raw)));
+    const double f[5] = {1.0, 2.0, 2.5, 5.0, 10.0};
+    for (int i = 0; i < 5; ++i) if (f[i] * base >= raw * (1.0 - 1e-6)) return f[i] * base;
+    return 10.0 * base;
+}
+__global__ void finish_limits(float* __restrict__ lim, int symmetric, int line, int zero, float pad,
+                              float interval, int target, int maxlev)
+{
+    double lo = lim[0], hi = lim[1];
+    if (symmetric) { double a = fmax(fabs(lo), fabs(hi)); lo = -a; hi = a; }
+    if (line) {
+        if (zero) { lo = fmin(lo, 0.0); hi = fmax(hi, 0.0); }
+        if (!(hi > lo)) { lo -= 1.0; hi += 1.0; }
+        double w = (hi - lo) * pad; lo -= w; hi += w;
+    }
+    double step = 0.0, range = hi - lo;
+    if (interval >= 0.f && range > 0.0 && isfinite(range)) {
+        step = interval > 0.f ? (double)interval : nice_step(range / target);
+        if (floor(hi / step) - ceil(lo / step) + 1.0 > maxlev) step = nice_step(range / (maxlev - 1));
+    }
+    lim[0] = (float)lo; lim[1] = (float)hi; lim[2] = (float)step;
+}
+
+// The field at every pixel, linear between neighbouring samples; NaN if a used corner is NaN.
+__global__ void resample(const float* __restrict__ V, int nx,
+                         const int* __restrict__ x0, const int* __restrict__ x1, const float* __restrict__ wx,
+                         const int* __restrict__ y0, const int* __restrict__ y1, const float* __restrict__ wy,
+                         int pw, int ph, float* __restrict__ F)
+{
+    int px = blockIdx.x * blockDim.x + threadIdx.x, py = blockIdx.y;
+    if (px >= pw || py >= ph) return;
+    float u = wx[px], w = wy[py];
+    const float* a = V + (long long)y0[py] * nx;
+    const float* b = V + (long long)y1[py] * nx;
+    float lo = (u < 1.f ? (1.f - u) * a[x0[px]] : 0.f) + (u > 0.f ? u * a[x1[px]] : 0.f);
+    float hi = (u < 1.f ? (1.f - u) * b[x0[px]] : 0.f) + (u > 0.f ? u * b[x1[px]] : 0.f);
+    F[(long long)py * pw + px] = (w < 1.f ? (1.f - w) * lo : 0.f) + (w > 0.f ? w * hi : 0.f);
+}
+
+// Distance in pixels to the nearest contour line (a multiple k of the interval, inside the
+// limits) crossing the 3 x 3 neighbourhood; 1e9 when none does. g = levels per pixel.
+__device__ __forceinline__ float contour_distance(const float* __restrict__ F, int pw, int ph, int px,
+        int py, float inv, float klo, float khi, float* k_out, float* g_out)
+{
+    const float* c = F + (long long)py * pw + px;
+    float f = c[0] * inv;
+    if (isnan(f)) return 1e9f;
+    float k = rintf(f);
+    if (k < klo || k > khi) return 1e9f;
+    float a = f, b = f;
+    int xm = px > 0 ? -1 : 0, xp = px < pw - 1 ? 1 : 0, ym = py > 0 ? -1 : 0, yp = py < ph - 1 ? 1 : 0;
+    for (int j = ym; j <= yp; ++j) for (int i = xm; i <= xp; ++i) {
+        float v = c[j * pw + i] * inv;
+        a = fminf(a, v); b = fmaxf(b, v);              // NaN neighbours are ignored
+    }
+    if (!(a < k && b >= k)) return 1e9f;
+    float l = c[xm] * inv, r = c[xp] * inv, d = c[ym * pw] * inv, u = c[yp * pw] * inv;
+    int nx = xp - xm, ny = yp - ym;
+    if (isnan(l)) { l = f; nx = xp; }
+    if (isnan(r)) { r = f; nx -= xp; }
+    if (isnan(d)) { d = f; ny = yp; }
+    if (isnan(u)) { u = f; ny -= yp; }
+    float gx = nx > 0 ? (r - l) / nx : 0.f, gy = ny > 0 ? (u - d) / ny : 0.f;
+    float g = sqrtf(gx * gx + gy * gy);
+    *k_out = k; *g_out = g;
+    return g > 0.f ? fabsf(f - k) / g : 1e9f;
+}
+
+__device__ __forceinline__ unsigned int lookup(const unsigned int* __restrict__ lut, int nlut,
+                                               float v, float lo, float hi)
+{
+    float t = fminf(fmaxf((v - lo) / fmaxf(hi - lo, 1e-30f), 0.f), 1.f);
+    return lut[(int)(t * (nlut - 1) + 0.5f)];
+}
+__device__ __forceinline__ unsigned int blend(unsigned int c, unsigned int ink, float a)
+{
+    unsigned int out = 0xFF000000u;
+    for (int s = 0; s < 24; s += 8) {
+        float x = (float)((c >> s) & 255u), y = (float)((ink >> s) & 255u);
+        out |= (unsigned int)(x + a * (y - x) + 0.5f) << s;
+    }
+    return out;
+}
+// Black on light colours, white on dark ones (contours.ink does the same on the host).
+__device__ __forceinline__ unsigned int ink_on(unsigned int c)
+{
+    float y = 0.299f * (c & 255u) + 0.587f * ((c >> 8) & 255u) + 0.114f * ((c >> 16) & 255u);
+    return y > 110.f ? 0xFF000000u : 0xFFFFFFFFu;
+}
+
+// Filled bands [k D, (k + 1) D), each in the colour of its centre value, with a line at every
+// level inside the limits. Values beyond the limits take the outermost band's colour.
+__global__ void contour_shade(const float* __restrict__ F, int pw, int ph, const unsigned int* __restrict__ lut,
+                              int nlut, const float* __restrict__ lim, unsigned int nanc,
+                              unsigned int* __restrict__ out)
+{
+    int px = blockIdx.x * blockDim.x + threadIdx.x, py = blockIdx.y;
+    if (px >= pw || py >= ph) return;
+    float v = F[(long long)py * pw + px], lo = lim[0], hi = lim[1], D = lim[2];
+    unsigned int c = nanc;
+    if (!isnan(v)) {
+        if (D > 0.f) {
+            float inv = 1.f / D, k, g;
+            float b = fminf(fmaxf(floorf(v * inv), floorf(lo * inv + 1e-3f)), ceilf(hi * inv - 1e-3f) - 1.f);
+            c = lookup(lut, nlut, (b + 0.5f) * D, lo, hi);
+            float d = contour_distance(F, pw, ph, px, py, inv, ceilf(lo * inv - 1e-3f), floorf(hi * inv + 1e-3f), &k, &g);
+            if (d < 1.05f)
+                c = blend(c, ink_on(lookup(lut, nlut, k * D, lo, hi)), 0.75f * fminf(1.05f - d, 1.f));
+        } else c = lookup(lut, nlut, v, lo, hi);
+    }
+    out[(long long)py * pw + px] = c;
+}
+
+// One label per tile: the contour pixel nearest the tile's centre whose box of half-size
+// (mx, my) stays inside the tile, where neighbouring lines are more than 9 pixels apart.
+// out[tile] = (x, y, k), x = -1 when the tile has none.
+__global__ void contour_labels(const float* __restrict__ F, int pw, int ph, const float* __restrict__ lim,
+                               int tx, int ty, int mx, int my, int* __restrict__ out)
+{
+    __shared__ float best[128];
+    __shared__ int at[128];
+    __shared__ float lev[128];
+    int bx = blockIdx.x, by = blockIdx.y, id = threadIdx.x;
+    int xa = bx * pw / tx + mx, xb = (bx + 1) * pw / tx - mx;
+    int ya = by * ph / ty + my, yb = (by + 1) * ph / ty - my;
+    int w = xb - xa, h = yb - ya;
+    float D = lim[2], s = 1e30f, sk = 0.f;
+    int sp = -1;
+    if (D > 0.f && w > 0 && h > 0) {
+        float inv = 1.f / D, klo = ceilf(lim[0] * inv - 1e-3f), khi = floorf(lim[1] * inv + 1e-3f), k, g;
+        float cx = 0.5f * (xa + xb), cy = 0.5f * (ya + yb);
+        for (int i = id; i < w * h; i += 128) {
+            int px = xa + i % w, py = ya + i / w;
+            float e = (px - cx) * (px - cx) + (py - cy) * (py - cy);
+            if (e >= s) continue;
+            float d = contour_distance(F, pw, ph, px, py, inv, klo, khi, &k, &g);
+            if (d < 0.6f && g < 1.f / 9.f) { s = e; sp = py * pw + px; sk = k; }
+        }
+    }
+    best[id] = s; at[id] = sp; lev[id] = sk;
+    __syncthreads();
+    if (id == 0) {
+        int b = 0;
+        for (int i = 1; i < 128; ++i) if (best[i] < best[b]) b = i;
+        int* o = out + 3 * (by * tx + bx);
+        o[0] = at[b] < 0 ? -1 : at[b] % pw;
+        o[1] = at[b] < 0 ? -1 : at[b] / pw;
+        o[2] = (int)lev[b];
+    }
+}
+
+// A line plot: samples joined by straight segments, broken at NaN, with a dot per sample when
+// `dot` > 0. profile = 1 puts the coordinate on y and the value on x. pos: sample positions in
+// pixels along the coordinate; first/last: the segments that can touch each pixel.
+__global__ void present_line(const float* __restrict__ V, const float* __restrict__ pos, int n,
+                             const int* __restrict__ first, const int* __restrict__ last, int profile,
+                             float dot, int pw, int ph, const float* __restrict__ lim, unsigned int back,
+                             unsigned int ink, unsigned int* __restrict__ out)
+{
+    int px = blockIdx.x * blockDim.x + threadIdx.x, py = blockIdx.y;
+    if (px >= pw || py >= ph) return;
+    int c = profile ? py : px, nv = profile ? pw : ph;
+    float x = c + 0.5f, y = (profile ? px : py) + 0.5f;
+    float lo = lim[0], s = nv / fmaxf(lim[1] - lo, 1e-30f), a = 0.f;
+    for (int i = first[c]; i <= last[c] || (n == 1 && i == 0); ++i) {
+        float xa = pos[i], ya = (V[i] - lo) * s;
+        if (dot > 0.f && !isnan(ya)) a = fmaxf(a, dot + 0.5f - hypotf(x - xa, y - ya));
+        if (i + 1 >= n) break;
+        float xb = pos[i + 1], yb = (V[i + 1] - lo) * s;
+        if (isnan(yb)) continue;
+        if (dot > 0.f) a = fmaxf(a, dot + 0.5f - hypotf(x - xb, y - yb));
+        if (isnan(ya)) continue;
+        float dx = xb - xa, dy = yb - ya, q = dx * dx + dy * dy;
+        float t = q > 0.f ? fminf(fmaxf(((x - xa) * dx + (y - ya) * dy) / q, 0.f), 1.f) : 0.f;
+        a = fmaxf(a, 1.4f - hypotf(x - xa - t * dx, y - ya - t * dy));
+    }
+    out[(long long)py * pw + px] = a > 0.f ? blend(back, ink, fminf(a, 1.f)) : back;
+}
+
 }
 """
 
@@ -820,6 +1009,8 @@ class Engine:
         self.k_fourier = mod.get_function("fourier")
         self.k_fourier_rows = mod.get_function("fourier_rows")
         self.k_present = mod.get_function("present")
+        for name in ("finish_limits", "resample", "contour_shade", "contour_labels", "present_line"):
+            setattr(self, "k_" + name, mod.get_function(name))
         L = arch.L
         self.L, self.MM, self.nk = L, L + 1, arch.nk
         self.off_d = cp.asarray(arch.off)
@@ -828,7 +1019,8 @@ class Engine:
         ll = arch.tri_l.astype(np.float64)
         self.ilap_d = cp.asarray(np.where(ll > 0, -a / np.maximum(ll * (ll + 1.0), 1.0), 0.0).astype(np.float32))
         self.lut = {"signed": cp.asarray(lut_diverging()), "sequential": cp.asarray(lut_sequential())}
-        self.lim = cp.zeros(2, dtype=cp.float32)
+        self.lim = cp.zeros(4, dtype=cp.float32)      # low, high, contour interval (0 = none)
+        self.field = None                             # per-pixel field of the contour display
         self.up = Uploader(self.stream)
         self.layout = None
         self.Q, self.Q_rows = None, None
@@ -1122,13 +1314,65 @@ class Engine:
                     lo, hi = -a, a
                 self.lim[0] = lo
                 self.lim[1] = hi
+                self.lim[2] = 0
             else:
-                self.lim[...] = self.up(np.asarray(limits, dtype=np.float32))[0]
+                self.lim[...] = self.up(np.asarray([*limits, 0, 0], dtype=np.float32))[0]
             ph, pw = out.shape
-            table = self.lut[lut]
+            table = self.lut[lut] if isinstance(lut, str) else lut
             self.k_present(((pw + 127) // 128, ph), (128,),
                            (values, np.int32(values.shape[-1]), ix, iy, np.int32(pw), np.int32(ph),
                             table, np.int32(table.size), self.lim, np.uint32(nan_rgba), out))
+
+    def _limits(self, values, limits, symmetric=False, line=False, zero=False, pad=0.0, interval=-1.0):
+        if limits is None:
+            self.lim[0] = fmin_reduce(values)
+            self.lim[1] = fmax_reduce(values)
+        else:
+            self.lim[:2] = self.up(np.asarray(limits, dtype=np.float32))[0]
+        self.k_finish_limits((1,), (1,), (self.lim, np.int32(symmetric), np.int32(line), np.int32(zero),
+                                          np.float32(pad), np.float32(interval), np.int32(AUTO_BANDS),
+                                          np.int32(MAX_LEVELS)))
+
+    def present_contours(self, values, bx, by, out, tiles=None, lut="sequential", limits=None,
+                         signed=False, interval=None, nan_rgba=0xFF505050):
+        """Filled contours of ``values`` (ny, nx) into ``out``; ``bx``/``by`` are device
+        (i0, i1, w) brackets (display.pixel_bracket). ``interval`` None picks a round one.
+        The limits and interval used are left in ``self.lim``; ``tiles``, an int32 array
+        (ty, tx, 3), receives the label anchors."""
+        with self.stream:
+            self._limits(values, limits, symmetric=signed and limits is None, interval=interval or 0.0)
+            ph, pw = out.shape
+            if self.field is None or self.field.shape != (ph, pw):
+                self.field = cp.empty((ph, pw), dtype=cp.float32)
+            grid, w, h = ((pw + 127) // 128, ph), np.int32(pw), np.int32(ph)
+            self.k_resample(grid, (128,), (values, np.int32(values.shape[-1]), *bx, *by, w, h, self.field))
+            table = self.lut[lut] if isinstance(lut, str) else lut
+            self.k_contour_shade(grid, (128,), (self.field, w, h, table, np.int32(table.size), self.lim,
+                                                np.uint32(nan_rgba), out))
+            if tiles is not None:
+                ty, tx = tiles.shape[:2]
+                self.k_contour_labels((tx, ty), (128,), (self.field, w, h, self.lim, np.int32(tx), np.int32(ty),
+                                                         np.int32(LABEL_BOX[0]), np.int32(LABEL_BOX[1]), tiles))
+
+    def present_line(self, values, geometry, out, profile=False, dots=False, limits=None, signed=False,
+                     exact_limits=False, back=0xFF1C1816, ink=0xFFFFC070):
+        """A line plot of a 1-D result; ``geometry`` is display.line_geometry on the device.
+        The value axis is widened by 5 % unless ``exact_limits``."""
+        with self.stream:
+            self._limits(values, limits, line=not exact_limits, zero=signed, pad=0.05)
+            ph, pw = out.shape
+            pos, first, last = geometry
+            self.k_present_line(((pw + 127) // 128, ph), (128,),
+                                (values, pos, np.int32(values.size), first, last, np.int32(profile),
+                                 np.float32(2.4 if dots else 0.0), np.int32(pw), np.int32(ph), self.lim,
+                                 np.uint32(back), np.uint32(ink), out))
+
+    def present_value(self, values, out, back=0xFF1C1816):
+        """No plot axis: a blank plot, the value left in ``self.lim[0]``."""
+        with self.stream:
+            self.lim[...] = 0
+            self.lim[:2] = values.reshape(-1)[0]
+            out[...] = back
 
 
 # ----------------------------------------------------------------------------

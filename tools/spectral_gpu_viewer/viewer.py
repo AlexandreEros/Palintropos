@@ -1,18 +1,21 @@
 """Interactive window: any role assignment of time, sigma, latitude and longitude.
 
 Right-hand panel: choose the archive and the quantity; for each coordinate a
-row of role buttons (x, y, fixed, mean, min, max) and a slider for its fixed
-value (or, for time on an axis or reduced, its first/last saved state).
-Choosing x or y for a coordinate swaps roles with the coordinate that held
-it; giving an axis coordinate another role hands the axis to the next free
-coordinate, so a plot always has two axes. Space plays the active fixed
-coordinate (click a coordinate's name to make it active).
+row of role buttons (x, y, play, fixed, mean, min, max) and a slider for its
+value (or, for time on an axis or reduced, its first/last saved state); then
+the display controls (sigma scale, colour map or contours, limits, interval).
 
-Keys: Space play/pause, Left/Right step the active coordinate, Up/Down choose
-the active coordinate, Q/Shift-Q quantity, A/Shift-A archive, I blend between
-saved states (off: saved states only), N snap sigma to native levels, K colour
-limits (sweep / frame / hold), L layout (strided / rearranged), +/- speed,
-S save PNG, H help, Esc quit.
+Two axes draw a field, one axis a line (x: a series, y: a profile), none the
+single value. Choosing x or y swaps roles with the coordinate that held it;
+any other role simply leaves the axis empty. At most one coordinate has the
+play role; Space runs or pauses it, and nothing but assigning a role changes
+which coordinate plays.
+
+Keys: Space play/pause, Left/Right step the selected coordinate, Up/Down select
+a coordinate, Q/Shift-Q quantity, A/Shift-A archive, V sigma scale (linear /
+log), C colour map / contours, K limits (sweep / frame / manual), I blend
+between saved states, N snap sigma to native levels, L layout, +/- playback
+speed, S save PNG, H help, Esc quit.
 
 The frame is computed on the GPU and copied to pinned host memory for the
 OpenGL texture (CUDA-OpenGL interop is unavailable under WSL2); frame N+1 is
@@ -27,13 +30,21 @@ from pathlib import Path
 import cupy as cp
 import numpy as np
 
+import contours
 import display
 from archive import GpuArchive, fmt_time, sigma_label
-from engine import (fmin_reduce, fmax_reduce, COORDS, NO_QUADRATURE, NO_VERTICAL_MEAN, NOT_COVERED, ORDER, QUANTITIES, Engine,
-                    SelectionError, available, has_vertical, write_png)
+from engine import (MAX_LEVELS, fmin_reduce, fmax_reduce, COORDS, NO_QUADRATURE, NO_VERTICAL_MEAN, NOT_COVERED, ORDER, QUANTITIES, Engine,
+                    SelectionError, available, has_vertical, lut_diverging, lut_sequential, write_png)
 
-ROLE_BUTTONS = ("x", "y", "fixed", "mean", "min", "max")
+ROLE_BUTTONS = ("x", "y", "play", "fixed", "mean", "min", "max")
+NO_PLAY = "no coordinate has the play role: click play on one"
+LIMIT_MODES = ("sweep", "frame", "manual")
+SWEEP_SAMPLES = 16_000_000     # samples a line's exact sweep may evaluate at once
 NAMES = dict(time="time", vertical="σ", latitude="latitude", longitude="longitude")
+
+
+def host_lut(signed):
+    return (lut_diverging() if signed else lut_sequential()).astype(np.uint32)
 
 
 class State:
@@ -44,43 +55,50 @@ class State:
         qs = [q.id for q in available(info)]
         self.quantity = quantity if quantity in qs else ("temperature" if "temperature" in qs else qs[0])
         S = info.times.size
-        self.role = dict(time="fixed", vertical="fixed", latitude="y", longitude="x")
+        #: the role chosen for each coordinate; ``role`` is what the quantity can use of it
+        self.chosen = dict(time="play", vertical="fixed", latitude="y", longitude="x")
         self.op = dict(time="mean", vertical="max", latitude="mean", longitude="mean")
         self.value = dict(time=float(S - 1),
                           vertical=float(info.full_levels[info.nlev // 2]) if info.nlev else 1.0,
                           latitude=0.0, longitude=0.0)
         self.trange = [0, S - 1]
         self.snap = False
-        self.active = "time"
-        self.fit_vertical()
+        self.sigma_scale = "linear"
+        self.selected = "time"          # keyboard and wheel target; never the playback's
+        self._tpos = None
 
     @property
     def q(self):
         return QUANTITIES[self.quantity]
 
-    def vertical_ok(self):
-        return has_vertical(self.info, self.q)
+    @property
+    def role(self):
+        """Effective roles: the vertical is absent for a quantity without one (its chosen
+        role is kept for the next quantity that has one)."""
+        out = dict(self.chosen)
+        if not has_vertical(self.info, self.q):
+            out["vertical"] = "none"
+        return out
 
-    def fit_vertical(self):
-        if not self.vertical_ok():
-            if self.role["vertical"] in ("x", "y"):
-                self.hand_over(self.role["vertical"], exclude="vertical")
-            self.role["vertical"] = "none"
-        elif self.role["vertical"] == "none":
-            self.role["vertical"] = "fixed"
-        if self.role[self.active] == "none":
-            self.active = "time"
+    @property
+    def playing(self):
+        """The coordinate with the play role, or None."""
+        return next((c for c, r in self.role.items() if r == "play"), None)
+
+    def scalar(self, c):
+        """The coordinate has one value (fixed, or moved by playback)."""
+        return self.role[c] in ("fixed", "play")
+
+    def set_quantity(self, qid):
+        had = self.playing
+        self.quantity = qid
+        if self.role[self.selected] == "none":
+            self.selected = "time"
+        return NO_PLAY if had and self.playing is None else ""
 
     def coords(self):
-        return [c for c in COORDS if self.role[c] != "none"]
-
-    def hand_over(self, axis, exclude):
-        """Give ``axis`` to the first coordinate that is neither an axis nor absent."""
-        for c in COORDS:
-            if c != exclude and self.role[c] not in ("x", "y", "none"):
-                self.role[c] = axis
-                return
-        raise SelectionError("no coordinate left to take the axis")
+        role = self.role
+        return [c for c in COORDS if role[c] != "none"]
 
     def allowed(self, c, button):
         if self.role[c] == "none":
@@ -92,49 +110,48 @@ class State:
         return True, ""
 
     def set_role(self, c, button):
+        """Give ``c`` a role; returns a message when refused or worth knowing."""
         ok, why = self.allowed(c, button)
         if not ok:
             return why
-        old = self.role[c]
+        old = self.chosen[c]
         new = "reduce" if button in ("mean", "min", "max") else button
         if new == "reduce":
             self.op[c] = button
-        if new in ("x", "y"):
-            holder = next((d for d in COORDS if d != c and self.role[d] == new), None)
-            if holder is not None:
-                if old == "reduce" and not self.allowed(holder, self.op[c])[0]:
-                    old = "fixed"
-                elif old == "reduce":
+        if new == old:
+            return ""
+        holder = next((d for d in COORDS if d != c and self.chosen[d] == new), None)
+        if new in ("x", "y") and holder is not None:      # swap; play is never handed on
+            given = "fixed" if old == "play" else old
+            if given == "reduce":
+                if self.allowed(holder, self.op[c])[0]:
                     self.op[holder] = self.op[c]
-                self.role[holder] = old
-        elif old in ("x", "y"):
-            self.role[c] = new
-            try:
-                self.hand_over(old, exclude=c)
-            except SelectionError:
-                self.role[c] = old
-                return "a plot needs two axes"
-        self.role[c] = new
-        return ""
+                else:
+                    given = "fixed"
+            self.chosen[holder] = given
+        elif new == "play" and holder is not None:
+            self.chosen[holder] = "fixed"
+        self.chosen[c] = new
+        return NO_PLAY if old == "play" else ""
 
     def selection(self):
         sel = {"quantity": self.quantity}
-        S = self.info.times.size
+        S, role = self.info.times.size, self.role
         for c in COORDS:
-            r = self.role[c]
-            part = {"role": r}
+            r = role[c]
+            part = {"role": "fixed" if r == "play" else r}
             if r == "reduce":
                 part["op"] = self.op[c]
-            if c == "time" and r != "fixed":
+            if c == "time" and r not in ("fixed", "play"):
                 part["first"], part["last"] = self.trange
             elif c == "time":
                 part["index"] = min(max(self.value["time"], 0.0), S - 1)
-            elif c == "vertical" and r == "fixed":
+            elif c == "vertical" and r in ("fixed", "play"):
                 if self.snap:
                     part["level"] = int(np.argmin(np.abs(np.log(self.info.full_levels) - math.log(self.value["vertical"]))))
                 else:
                     part["sigma"] = self.value["vertical"]
-            elif c in ("latitude", "longitude") and r == "fixed":
+            elif c in ("latitude", "longitude") and r in ("fixed", "play"):
                 part["value"] = self.value[c]
             sel[c] = part
         return sel
@@ -145,8 +162,10 @@ class State:
         if c == "time":
             return v / max(info.times.size - 1, 1)
         if c == "vertical":
-            lo, hi = math.log(info.full_levels[0]), math.log(info.full_levels[-1])
-            return (math.log(v) - lo) / (hi - lo) if hi > lo else 0.0
+            lo, hi = float(info.full_levels[0]), float(info.full_levels[-1])
+            if self.sigma_scale == "log":
+                v, lo, hi = math.log(v), math.log(lo), math.log(hi)
+            return (v - lo) / (hi - lo) if hi > lo else 0.0
         return (v + 90) / 180 if c == "latitude" else (v + 180) / 360
 
     def set_frac(self, c, f, interp=False):
@@ -154,10 +173,11 @@ class State:
         info = self.info
         if c == "time":
             x = f * (info.times.size - 1)
-            self.value[c] = x if interp else float(round(x))
+            self.value[c] = self._tpos = x if interp else float(round(x))
         elif c == "vertical":
-            lo, hi = math.log(info.full_levels[0]), math.log(info.full_levels[-1])
-            self.value[c] = math.exp(lo + f * (hi - lo))
+            lo, hi = float(info.full_levels[0]), float(info.full_levels[-1])
+            v = lo * (hi / lo) ** f if self.sigma_scale == "log" else lo + f * (hi - lo)
+            self.value[c] = min(max(v, lo), hi)
         elif c == "latitude":
             self.value[c] = -90 + 180 * f
         else:
@@ -167,7 +187,7 @@ class State:
         info = self.info
         if c == "time":
             S = info.times.size
-            self.value[c] = (round(self.value[c]) + n) % S
+            self.value[c] = self._tpos = float((round(self.value[c]) + n) % S)
         elif c == "vertical":
             k = int(np.argmin(np.abs(info.full_levels - self.value[c])))
             self.value[c] = float(info.full_levels[min(max(k + n, 0), info.nlev - 1)])
@@ -177,14 +197,12 @@ class State:
             self.value[c] = (self.value[c] + n + 180) % 360 - 180
 
     def advance(self, c, dt, speed, interp):
-        """Playback of the active fixed coordinate; wraps around. Time moves through
+        """Playback of one coordinate; wraps around. Time moves through
         saved states (speed in states per second) unless blending is on."""
         info = self.info
         if c == "time":
             S = info.times.size
-            pos = getattr(self, "_tpos", self.value["time"])
-            if abs(pos - self.value["time"]) >= 1:        # moved by hand meanwhile
-                pos = self.value["time"]
+            pos = self.value["time"] if self._tpos is None else self._tpos
             pos += speed * dt
             if pos >= S - (0 if not interp else 1):
                 pos = 0.0
@@ -197,12 +215,19 @@ class State:
     def describe(self, plan):
         """Plain description of the selection for the title lines."""
         info, q = self.info, self.q
-        axes = {self.role[c]: c for c in COORDS if self.role[c] in ("x", "y")}
-        head = f"{NAMES[axes['y']]} × {NAMES[axes['x']]}"
+        role = self.role
+        axes = {role[c]: c for c in COORDS if role[c] in ("x", "y")}
+        if len(axes) == 2:
+            head = f"{NAMES[axes['y']]} × {NAMES[axes['x']]}"
+        elif axes:
+            (a, c), = axes.items()
+            head = f"{'profile' if a == 'y' else 'series'} along {NAMES[c]}"
+        else:
+            head = "single value"
         parts = []
         for c in COORDS:
-            r = self.role[c]
-            if r == "fixed":
+            r = role[c]
+            if r in ("fixed", "play"):
                 if c == "time":
                     x = self.value["time"]
                     parts.append(f"time {fmt_time(float(plan.coords['time'].positions[0]))}"
@@ -238,16 +263,10 @@ def run(infos, args):
     gl.glTexParameteri(tex.target, gl.GL_TEXTURE_MAG_FILTER, gl.GL_NEAREST)
     sprite = pyglet.sprite.Sprite(tex, x=x0, y=y0, batch=batch, group=bg)
     cb_x = x0 + pw + 16
-    cbars = {}
-    for name in ("signed", "sequential"):
-        t = pyglet.image.Texture.create(1, 256, internalformat=gl.GL_RGBA8)
-        gl.glBindTexture(t.target, t.id)
-        from engine import lut_diverging, lut_sequential
-        lut = np.ascontiguousarray((lut_diverging() if name == "signed" else lut_sequential()).astype(np.uint32))
-        gl.glTexSubImage2D(t.target, 0, 0, 0, 1, 256, gl.GL_RGBA, gl.GL_UNSIGNED_BYTE, lut.ctypes.data)
-        s = pyglet.sprite.Sprite(t, x=cb_x, y=y0, batch=batch, group=bg)
-        s.scale_x, s.scale_y = 16, ph / 256
-        cbars[name] = s
+    luts = {signed: host_lut(signed) for signed in (True, False)}
+    cbar_tex = pyglet.image.Texture.create(1, ph, internalformat=gl.GL_RGBA8)
+    cbar = pyglet.sprite.Sprite(cbar_tex, x=cb_x, y=y0, batch=batch, group=bg)
+    cbar.scale_x = 16
     frame_box = pyglet.shapes.Box(x0 - 1, y0 - 1, pw + 2, ph + 2, thickness=1, color=(150, 150, 150),
                                   batch=batch, group=fg)
     gray, white, dim = (200, 200, 200, 255), (255, 255, 255, 255), (150, 150, 150, 255)
@@ -255,13 +274,14 @@ def run(infos, args):
         text, x=x, y=y, font_size=size, color=color, batch=batch, group=fg, **kw)
     lab = dict(title=L("", 12, H - 22, 11, white), sub=L("", 12, H - 42, 9), notes=L("", 12, H - 60, 9, dim),
                cb_hi=L("", cb_x + 20, y0 + ph - 10, 9), cb_lo=L("", cb_x + 20, y0 + 2, 9),
-               cb_units=L("", cb_x + 22, y0 + ph // 2, 9, anchor_y="center"),
+               cb_units=L("", cb_x, y0 + ph + 6, 9),
+               value=L("", x0 + pw // 2, y0 + ph // 2, 28, white, anchor_x="center", anchor_y="center"),
                xlab=L("", x0 + pw // 2, y0 - 40, 9, anchor_x="center"),
                ylab=L("", 14, y0 + ph // 2, 9, anchor_x="center", anchor_y="center", rotation=90),
                fps=L("", x0 + pw, H - 42, 9, anchor_x="right"),
                status=L("", 12, 4, 8, dim),
-               help=L("Space play · ←/→ step · ↑/↓ active coordinate · Q quantity · A archive · I blend states · "
-                      "N native σ · K limits · L layout · S png · H help · Esc", 12, 20, 8, dim))
+               help=L("Space play/pause · ←/→ step · ↑/↓ select coordinate · Q quantity · A archive · V σ linear/log · "
+                      "C contours · K limits · I blend states · N native σ · L layout · +/− speed · S png · H help · Esc", 12, 20, 8, dim))
     lab["ylab"].rotation = -90
     px0 = W - 330
     panel = {}
@@ -285,32 +305,56 @@ def run(infos, args):
         y = qy0 - 22 - (i // 2) * 21
         QPOS[q.id] = button("q:" + q.id, q.name[:24], x, y, 156)
     cy0 = qy0 - 22 - 6 * 21 - 12
-    ROW = 92
+    ROW = 84
     sliders = {}
     for j, c in enumerate(COORDS):
         top = cy0 - j * ROW
-        button("c:" + c, NAMES[c], px0, top - 18, 80)
+        button("c:" + c, NAMES[c], px0, top - 18, 72)
         for k, b in enumerate(ROLE_BUTTONS):
-            button(f"r:{c}:{b}", b, px0 + 86 + k * 39, top - 18, 36)
+            button(f"r:{c}:{b}", b, px0 + 76 + k * 35, top - 18, 33)
         track = pyglet.shapes.Rectangle(px0, top - 44, 310, 4, color=(90, 90, 90), batch=batch, group=bg)
         knob = pyglet.shapes.Rectangle(px0, top - 51, 6, 18, color=(240, 200, 60), batch=batch, group=fg)
         knob2 = pyglet.shapes.Rectangle(px0, top - 51, 6, 18, color=(240, 200, 60), batch=batch, group=fg)
         sliders[c] = dict(track=track, knob=knob, knob2=knob2, y=top - 42, label=L("", px0, top - 70, 9))
-    tick_labels, tick_marks = [], []
+    dy0 = cy0 - 4 * ROW - 6                       # display controls
+    for k, (key, text) in enumerate((("sigma:linear", "σ linear"), ("sigma:log", "σ log"),
+                                     ("style:map", "colour map"), ("style:contours", "contours"))):
+        button(key, text, px0 + k * 79, dy0 - 18, 75)
+    lab["lhead"] = L("Limits", px0, dy0 - 36, 9, white)
+    for k, m in enumerate(LIMIT_MODES):
+        button("limits:" + m, m, px0 + 79 + k * 79, dy0 - 41, 75)
+    FIELDS = dict(lo="min", hi="max", step="interval")
+    for k, (f, text) in enumerate(FIELDS.items()):
+        lab["f:" + f] = L(text, px0 + k * 104, dy0 - 58, 8, dim)
+        button("field:" + f, "", px0 + k * 104, dy0 - 81, 100)
+    ticks = {}
+    for key in ("x", "y", "bar"):                  # reused, not rebuilt: labels are slow to create
+        ticks[key] = [(L("", 0, 0, 8, anchor_x="center" if key == "x" else "right" if key == "y" else "left",
+                         anchor_y="baseline" if key == "x" else "center"),
+                       pyglet.shapes.Line(0, 0, 0, 0, color=(150, 150, 150), batch=batch, group=fg))
+                      for _ in range(14 if key != "bar" else 48)]
 
     st = dict(archive=None, arch=None, eng=None, state=None, layout=args.layout, play=False, interp=False,
-              speed=dict(time=12.0, vertical=20.0, latitude=20.0, longitude=20.0), limits="sweep",
-              hold=None, sweep=None, sweep_key=None, sweep_due=0.0, drag=None, frames=[],
+              style="contours" if args.contours else "map", disp={}, edit=None,
+              speed=dict(time=12.0, vertical=20.0, latitude=20.0, longitude=20.0), 
+              sweep=None, sweep_key=None, sweep_due=0.0, drag=None, frames=[],
               last=time.perf_counter(), pending=None, msg="", layout_key=None, lay=None, text_at=0.0,
               measure=None, records=[], flip_ms=[], draw_ms=[], split=[0, 0, 0, 0])
     rgba = cp.empty((ph, pw), dtype=cp.uint32)
-    pinned = [cp.cuda.alloc_pinned_memory(ph * pw * 4 + 8) for _ in range(2)]
+    tiles = cp.empty(contours.tiles_for(pw, ph) + (3,), dtype=cp.int32)
+    pinned = [cp.cuda.alloc_pinned_memory(ph * pw * 4 + 16 + tiles.nbytes) for _ in range(2)]
     hosts = [np.frombuffer(p, np.uint32, ph * pw).reshape(ph, pw) for p in pinned]
-    host_lims = [np.frombuffer(p, np.float32, 2, offset=ph * pw * 4) for p in pinned]
+    host_lims = [np.frombuffer(p, np.float32, 4, offset=ph * pw * 4) for p in pinned]
+    host_tiles = [np.frombuffer(p, np.int32, tiles.size, offset=ph * pw * 4 + 16).reshape(tiles.shape)
+                  for p in pinned]
 
     def set_text(name, text):
         if lab[name].text != text:
             lab[name].text = text
+
+    def disp():
+        """Display settings of the current quantity: limits and interval have its units."""
+        return st["disp"].setdefault(st["state"].quantity, dict(mode="sweep", manual=None, step=None))
 
     def open_archive(i):
         i %= len(infos)
@@ -326,21 +370,14 @@ def run(infos, args):
         st["eng"] = Engine(st["arch"], layout=st["layout"])
         st["archive"] = i
         s = State(info, old.quantity if old else None)
-        if old is not None:                      # keep the perspective where it still applies
-            for c in COORDS:
-                if old.role[c] != "none" and s.role[c] != "none":
-                    s.role[c] = old.role[c]
-                    s.op[c] = old.op[c]
+        s.sigma_scale = old.sigma_scale if old else args.sigma_scale
+        if old is not None:                      # keep the perspective
+            s.chosen, s.op = dict(old.chosen), dict(old.op)
             if not info.quadrature:
                 for c in ("latitude", "longitude"):
-                    if s.role[c] == "reduce":
-                        s.role[c] = "fixed"
-            s.active = old.active if s.role.get(old.active) != "none" else "time"
-            axes = [c for c in COORDS if s.role[c] in ("x", "y")]
-            if sorted(s.role[c] for c in axes) != ["x", "y"]:
-                s.role.update(time="fixed", latitude="y", longitude="x")
-                if s.role["vertical"] != "none":
-                    s.role["vertical"] = "fixed"
+                    if s.chosen[c] == "reduce":
+                        s.chosen[c] = "fixed"
+            s.selected = old.selected if s.role[old.selected] != "none" else "time"
         st["state"] = s
         st["pending"] = None
         st["layout_key"] = None
@@ -352,77 +389,137 @@ def run(infos, args):
         set_text("arch3", a.label[-60:])
 
     def layout_for(sel):
-        key = (sel["quantity"],) + tuple((c, sel[c]["role"], sel[c].get("first"), sel[c].get("last"),
-                                          sel[c].get("op")) for c in COORDS)
+        scale = st["state"].sigma_scale
+        key = (sel["quantity"], scale) + tuple((c, sel[c]["role"], sel[c].get("first"), sel[c].get("last"),
+                                                sel[c].get("op")) for c in COORDS)
         if key != st["layout_key"]:
-            lay = display.build(st["state"].info, sel, pw, ph)
-            lay["ix_d"], lay["iy_d"] = cp.asarray(lay["ix"]), cp.asarray(lay["iy"])
+            lay = display.build(st["state"].info, sel, pw, ph, sigma_scale=scale)
+            for k in ("ix", "iy"):
+                if k in lay:
+                    lay[k + "_d"] = cp.asarray(lay[k])
+            for k in ("bx", "by", "line"):
+                if k in lay:
+                    lay[k + "_d"] = [cp.asarray(a) for a in lay[k]]
             st["lay"], st["layout_key"] = lay, key
-            make_ticks(lay)
         return st["lay"]
 
-    def make_ticks(lay):
-        for t in tick_labels + tick_marks:
-            t.delete()
-        tick_labels.clear()
-        tick_marks.clear()
-        for px, text in display.ticks(lay["x"], pw):
-            tick_labels.append(L(text, int(x0 + px), y0 - 18, 8, anchor_x="center"))
-            tick_marks.append(pyglet.shapes.Line(x0 + px, y0 - 5, x0 + px, y0, color=(150, 150, 150),
-                                                 batch=batch, group=fg))
-        for py, text in display.ticks(lay["y"], ph):
-            tick_labels.append(L(text, x0 - 8, int(y0 + py), 8, anchor_x="right", anchor_y="center"))
-            tick_marks.append(pyglet.shapes.Line(x0 - 5, y0 + py, x0, y0 + py, color=(150, 150, 150),
-                                                 batch=batch, group=fg))
-        set_text("xlab", lay["x"]["label"])
-        set_text("ylab", lay["y"]["label"])
+    def set_ticks(axis, items, grid=False):
+        """Move the axis's pool of labels and marks to ``items`` ((pixel, text) pairs)."""
+        items = items[:len(ticks[axis])]
+        for (t, m), (p, text) in zip(ticks[axis], items):
+            if axis == "x":
+                tx, ty, line = int(x0 + p), y0 - 18, (x0 + p, y0 - 5, x0 + p, y0 + ph if grid else y0)
+            elif axis == "y":
+                tx, ty, line = x0 - 8, int(y0 + p), (x0 - 5, y0 + p, x0 + pw if grid else x0, y0 + p)
+            else:
+                tx, ty, line = cb_x + 21, int(y0 + p), (cb_x + 16, y0 + p, cb_x + 19, y0 + p)
+            if t.text != text:
+                t.text = text
+            if (t.x, t.y) != (tx, ty):
+                t.position = (tx, ty, 0)
+            m.x, m.y, m.x2, m.y2 = line
+            m.color = (150, 150, 150, 60 if grid else 255)
+            t.visible = m.visible = True
+        for t, m in ticks[axis][len(items):]:
+            if t.visible:
+                t.visible = m.visible = False
+
+    def show_axes(lay, lims, lut):
+        """Ticks, labels and colour bar of the frame on screen; redone only when they change."""
+        s = st["state"]
+        kind, q = lay["kind"], s.q
+        contour = kind == "field" and lims[2] > 0
+        sig = (st["layout_key"], id(lay), lims, contour)
+        if sig == st.get("axes_sig"):
+            return
+        relay = sig[:2] != (st.get("axes_sig") or (None, None))[:2]
+        st["axes_sig"] = sig
+        name = f"{q.name} ({q.units})"
+        for a, n in (("x", pw), ("y", ph)):
+            if lay[a] is not None:
+                if relay:
+                    set_ticks(a, display.ticks(lay[a], n), grid=kind == "line")
+                    set_text(a + "lab", lay[a]["label"])
+            elif kind == "line":
+                set_ticks(a, display.value_ticks(lims[0], lims[1], n), grid=True)
+                set_text(a + "lab", name)
+            else:
+                set_ticks(a, [])
+                set_text(a + "lab", "")
+        cbar.visible = kind == "field"
+        set_text("cb_units", q.units if kind == "field" else "")
+        set_text("cb_hi", f"{lims[1]:.4g}" if kind == "field" and not contour else "")
+        set_text("cb_lo", f"{lims[0]:.4g}" if kind == "field" and not contour else "")
+        set_ticks("bar", contours.bar_ticks(lims, ph) if contour else [])
+        set_text("value", f"{lims[0]:.6g} {q.units}" if kind == "value" else "")
+        if kind == "field":
+            col = np.ascontiguousarray(contours.bar(lut, lims, ph).astype(np.uint32))
+            gl.glBindTexture(cbar_tex.target, cbar_tex.id)
+            gl.glTexSubImage2D(cbar_tex.target, 0, 0, 0, 1, ph, gl.GL_RGBA, gl.GL_UNSIGNED_BYTE, col.ctypes.data)
 
     def sweep_limits(sel, active):
-        """Colour limits over the active coordinate's range (coarse samples), host sync."""
+        """Limits over the moving coordinate's range, host sync: a coarse sample of its values for
+        a field; for a line every saved state or level (or pixel samples), where affordable."""
         eng, s = st["eng"], st["state"]
+        info = s.info
+        roles = [sel[c]["role"] for c in COORDS]
+        free = next((a for a in ("y", "x") if a not in roles), None)
+        runs = None
+        if active is not None and free is not None:
+            ss = dict(sel)
+            ss[active] = dict(role=free, first=0, last=info.times.size - 1)
+            lay = display.build(info, ss, 240, 240, budget=2_000_000)
+            n = 1
+            for c in COORDS:
+                if ss[c]["role"] == "reduce":
+                    n *= display.expanded_count(info, ss, c, s.q)
+            for a in ("x", "y"):
+                n *= lay[a]["positions"].size if lay[a] is not None else 1
+            if n <= SWEEP_SAMPLES:
+                runs = [ss]
+        if runs is None:
+            lay = display.build(info, sel, 96, 64, budget=2_000_000)
+            runs = [sel]
+            if active is not None:
+                f = (np.arange(12) + 0.5) / 12
+                part = dict(time=lambda: [dict(index=float(round(x * (info.times.size - 1)))) for x in f],
+                            vertical=lambda: [dict(level=int(k)) for k in
+                                              np.unique(np.linspace(0, info.nlev - 1, 12).round())],
+                            latitude=lambda: [dict(value=-90 + 180 * x) for x in f],
+                            longitude=lambda: [dict(value=-180 + 360 * x) for x in f])[active]()
+                runs = [{**sel, active: dict(role="fixed", **v)} for v in part]
         vals = []
-        lay = display.build(s.info, sel, 96, 64, budget=2_000_000)
-        n = 12 if s.role[active] == "fixed" else 1
-        for i in range(n):
-            ss = {k: (dict(v) if isinstance(v, dict) else v) for k, v in sel.items()}
-            if n > 1:
-                f = (i + 0.5) / n
-                if active == "time":
-                    ss["time"]["index"] = float(round(f * (s.info.times.size - 1)))
-                elif active == "vertical":
-                    lo, hi = math.log(s.info.full_levels[0]), math.log(s.info.full_levels[-1])
-                    ss["vertical"] = {"role": "fixed", "sigma": math.exp(lo + f * (hi - lo))}
-                elif active == "latitude":
-                    ss["latitude"]["value"] = -90 + 180 * f
-                else:
-                    ss["longitude"]["value"] = -180 + 360 * f
+        for ss in runs:
             v, _ = eng.evaluate(ss, lay["points"])
             with eng.stream:                   # same stream as the values (non-blocking)
                 vals.append(cp.stack([fmin_reduce(v), fmax_reduce(v)]))
         with eng.stream:
             mm = cp.stack(vals)
         mm = eng.fetch(mm)
+        if np.isnan(mm).all():
+            return None
         lo, hi = float(np.nanmin(mm[:, 0])), float(np.nanmax(mm[:, 1]))
-        if s.q.signed:
+        if s.q.signed and free is None:        # colours: zero at the centre
             a = max(abs(lo), abs(hi))
             lo, hi = -a, a
         return (lo, hi) if np.isfinite(lo) and np.isfinite(hi) else None
 
     def limits_for(sel, now):
-        """sweep: limits over the active fixed coordinate's whole range, recomputed when
-        the perspective changes (at once) or another fixed value changes (debounced)."""
-        s = st["state"]
-        if st["limits"] == "frame":
+        """sweep: limits over the play coordinate's whole range (without one, over the selected
+        coordinate's), recomputed when the perspective changes (at once) or another fixed value
+        changes (debounced)."""
+        s, d = st["state"], disp()
+        if d["mode"] == "frame":
             return None
-        if st["limits"] == "hold":
-            return st["hold"]
-        active = s.active if s.role[s.active] == "fixed" else None
+        if d["mode"] == "manual":
+            return d["manual"]
+        active = s.playing or (s.selected if s.scalar(s.selected) else None)
         persp = (st["archive"], sel["quantity"], active) + tuple(
             (c, sel[c]["role"], sel[c].get("op"), sel[c].get("first"), sel[c].get("last")) for c in COORDS)
         vals = tuple((sel[c].get("index"), sel[c].get("sigma"), sel[c].get("level"), sel[c].get("value"))
                      for c in COORDS if c != active)
         if persp != st["sweep_key"] or (vals != st.get("sweep_vals") and now >= st["sweep_due"]):
-            st["sweep"] = sweep_limits(sel, active or "time")
+            st["sweep"] = sweep_limits(sel, active)
             st["sweep_key"], st["sweep_vals"] = persp, vals
         return st["sweep"]
 
@@ -433,68 +530,105 @@ def run(infos, args):
             lay = layout_for(sel)
             lims = limits_for(sel, now)
             vals, plan = eng.evaluate(sel, lay["points"], interpolate_time=st["interp"])
-            eng.present(vals, lay["ix_d"], lay["iy_d"], rgba, lut="signed" if s.q.signed else "sequential",
-                        limits=lims, signed=s.q.signed)
+            contour = st["style"] == "contours" and lay["kind"] == "field"
+            lut, lut_h = "signed" if s.q.signed else "sequential", luts[s.q.signed]
+            if s.q.signed and lims is not None and lims[0] != -lims[1] and lay["kind"] == "field":
+                if st.get("centred", (None,))[0] != tuple(lims):
+                    h = contours.centred(lut_h, *lims)
+                    st["centred"] = (tuple(lims), h, cp.asarray(h))
+                _, lut_h, lut = st["centred"]
+            if contour:
+                eng.present_contours(vals, lay["bx_d"], lay["by_d"], rgba, tiles, lut=lut, limits=lims,
+                                     signed=s.q.signed, interval=disp()["step"])
+                tiles.get(stream=eng.stream, out=host_tiles[slot], blocking=False)
+            elif lay["kind"] == "field":
+                eng.present(vals, lay["ix_d"], lay["iy_d"], rgba, lut=lut, limits=lims, signed=s.q.signed)
+            elif lay["kind"] == "line":
+                eng.present_line(vals, lay["line_d"], rgba, profile=lay["y"] is not None, dots=lay["dots"],
+                                 limits=lims, signed=s.q.signed, exact_limits=disp()["mode"] == "manual")
+            else:
+                eng.present_value(vals, rgba)
             rgba.get(stream=eng.stream, out=hosts[slot], blocking=False)
             eng.lim.get(stream=eng.stream, out=host_lims[slot], blocking=False)
             ev = eng.stream.record()
-            st["msg"] = ""
         except SelectionError as err:
             st["msg"] = str(err)
             return None
         return dict(ev=ev, slot=slot, plan=plan, lay=lay, sel=sel, submitted=time.perf_counter(),
-                    lims=lims)
+                    contour=contour, lut=lut_h, step=disp()["step"])
 
     def show(fr, now):
         t0 = time.perf_counter()
         fr["ev"].synchronize()
+        lims = tuple(float(v) for v in host_lims[fr["slot"]][:3])
         t1 = time.perf_counter()
+        if fr["contour"]:
+            contours.stamp(hosts[fr["slot"]], host_tiles[fr["slot"]], fr["lut"], lims)
         gl.glBindTexture(tex.target, tex.id)
         gl.glTexSubImage2D(tex.target, 0, 0, 0, pw, ph, gl.GL_RGBA, gl.GL_UNSIGNED_BYTE,
                            hosts[fr["slot"]].ctypes.data)
         t2 = time.perf_counter()
         st["split"] = [(t1 - t0) * 1e3, (t2 - t1) * 1e3, (t1 - fr["submitted"]) * 1e3]
-        st["last_lims"] = tuple(float(v) for v in host_lims[fr["slot"]])
+        st["last_lims"], st["last_kind"] = lims, fr["lay"]["kind"]
         st["labels_due"] = now - st["text_at"] > 1 / 12 or not st["play"]
         update_panel()
-        if now - st["text_at"] > 1 / 12 or not st["play"]:
+        due = now - st["text_at"] > 1 / 12 or not st["play"]
+        if due or fr["lay"]["kind"] != "field" or id(fr["lay"]) != st.get("axes_lay"):
+            st["axes_lay"] = id(fr["lay"])
+            show_axes(fr["lay"], lims, fr["lut"])          # a line's value axis must match its own frame
+        if due:
             st["text_at"] = now
             s, plan = st["state"], fr["plan"]
-            lo, hi = st["last_lims"]
-            set_text("cb_hi", f"{hi:.4g}")
-            set_text("cb_lo", f"{lo:.4g}")
-            set_text("cb_units", s.q.units)
-            for name, spr in cbars.items():
-                spr.visible = (name == "signed") == s.q.signed
             set_text("title", s.describe(plan))
             lay = fr["lay"]
             samp = []
             for a in ("x", "y"):
                 spec = lay[a]
+                if spec is None:
+                    continue
                 n = spec["positions"].size
                 samp.append(f"{a}: {n} {'saved states' if spec['coordinate'] == 'time' else 'native levels' if spec['coordinate'] == 'vertical' else 'samples (exact synthesis)'}")
-            set_text("sub", "   ".join(samp) + f"   limits: {st['limits']}   layout: {st['layout']}"
+            set_text("sub", "   ".join(samp) + f"   limits: {disp()['mode']}   layout: {st['layout']}"
                      + ("   time blend on" if st["interp"] else ""))
-            set_text("notes", st["msg"] or "; ".join(plan.notes))
+            coarse = (f"interval {fr['step']:g} would draw more than {MAX_LEVELS} levels; drawn every {lims[2]:g}"
+                      if fr["contour"] and fr["step"] and lims[2] > fr["step"] * 1.0001 else "")
+            set_text("notes", st["msg"] or coarse or "; ".join(plan.notes))
             if len(st["frames"]) >= 10:
                 set_text("fps", f"{1 / np.mean(st['frames'][-30:]):.0f} FPS (waited {st['split'][0]:.1f} ms for GPU)")
         st["split"].append((time.perf_counter() - t2) * 1e3)
 
     def update_panel():
         s = st["state"]
-        sig = (st["archive"], s.quantity, s.active, s.snap, tuple(s.role.values()), tuple(s.op.values()),
-               tuple(s.trange), tuple(round(v, 4) for v in s.value.values()))
+        role, d = s.role, disp()
+        sig = (st["archive"], s.quantity, s.selected, s.snap, tuple(role.values()), tuple(s.op.values()),
+               s.sigma_scale, st["style"], st["play"], d["mode"], d["step"], st["edit"],
+               d["manual"], tuple(s.trange), tuple(round(v, 7) for v in s.value.values()))
         if sig == st.get("panel_sig"):
             return
-        styles = sig[:6]
-        restyle = styles != (st.get("panel_sig") or (None,) * 8)[:6]
+        restyle = sig[:13] != (st.get("panel_sig") or ())[:13]
         st["panel_sig"] = sig
+        if restyle:
+            on, off = (40, 110, 170), (55, 55, 60)
+            for m in display.SIGMA_SCALES:
+                panel["sigma:" + m]["rect"].color = on if s.sigma_scale == m else off
+            for m in ("map", "contours"):
+                panel["style:" + m]["rect"].color = on if st["style"] == m else off
+            for m in LIMIT_MODES:
+                panel["limits:" + m]["rect"].color = on if d["mode"] == m else off
+            for f in FIELDS:
+                editing = st["edit"] is not None and st["edit"][0] == f
+                v = d["step"] if f == "step" else d["manual"] and d["mode"] == "manual" and d["manual"][f == "hi"]
+                text = st["edit"][1] + "|" if editing else "auto" if v is None or v is False else f"{v:g}"
+                p = panel["field:" + f]
+                p["rect"].color = (90, 75, 25) if editing else (40, 40, 44)
+                if p["label"].text != text:
+                    p["label"].text = text
         for qid, b in (QPOS.items() if restyle else ()):
             ok = qid in {q.id for q in available(s.info)}
             b["rect"].color = (40, 110, 170) if qid == s.quantity else (55, 55, 60) if ok else (35, 35, 35)
             b["label"].color = white if ok else (90, 90, 90, 255)
         for c in COORDS:
-            r = s.role[c]
+            r = role[c]
             for b in (ROLE_BUTTONS if restyle else ()):
                 cur = (r == b) or (r == "reduce" and s.op[c] == b)
                 ok, _ = s.allowed(c, b)
@@ -502,19 +636,21 @@ def run(infos, args):
                 p["rect"].color = (40, 110, 170) if cur else (55, 55, 60) if ok else (30, 30, 30)
                 p["label"].color = white if ok else (80, 80, 80, 255)
             if restyle:
-                panel["c:" + c]["rect"].color = (150, 110, 30) if c == s.active else (55, 55, 60)
+                panel["c:" + c]["rect"].color = (150, 110, 30) if c == s.selected else (55, 55, 60)
             sl = sliders[c]
             vis = r != "none"
             sl["track"].visible = vis
-            sl["knob"].visible = vis and (r == "fixed" or c == "time" and r != "none")
-            sl["knob2"].visible = vis and c == "time" and r != "fixed"
-            if r == "fixed":
+            sl["knob"].visible = vis and (r in ("fixed", "play") or c == "time")
+            sl["knob2"].visible = vis and c == "time" and r not in ("fixed", "play")
+            if r in ("fixed", "play"):
                 sl["knob"].x = px0 + s.frac(c) * 304
                 text = dict(time=lambda: f"{fmt_time(float(np.interp(s.value['time'], np.arange(s.info.times.size), s.info.times)))}"
                                          f"  (state {s.value['time']:.1f} of {s.info.times.size - 1})",
                             vertical=lambda: f"σ = {sigma_label(s.value['vertical'])}" + ("  (snap to native)" if s.snap else ""),
                             latitude=lambda: f"{s.value['latitude']:.2f}° N",
                             longitude=lambda: f"{s.value['longitude']:.2f}° E")[c]()
+                if r == "play":
+                    text += "  · playing" if st["play"] else "  · paused (Space)"
             elif c == "time" and r != "none":
                 n = s.info.times.size - 1
                 sl["knob"].x = px0 + s.trange[0] / max(n, 1) * 304
@@ -557,8 +693,9 @@ def run(infos, args):
         if fr is not None:
             show(fr, now)
             s = st["state"]
-            if st["play"] and s.role[s.active] == "fixed":
-                s.advance(s.active, dt, st["speed"][s.active], st["interp"])
+            p = s.playing
+            if st["play"] and p is not None and st["drag"] != "slider:" + p:
+                s.advance(p, dt, st["speed"][p], st["interp"])
             st["pending"] = submit(1 - fr["slot"], now)
         else:
             set_text("notes", st["msg"])
@@ -570,27 +707,105 @@ def run(infos, args):
         if st["measure"] is not None and fr is not None:
             st["measure"].record(now, st["split"])
 
+    def toggle_play():
+        if st["state"].playing is None:
+            st["play"], st["msg"] = False, NO_PLAY
+        else:
+            st["play"] = not st["play"]
+
+    def set_mode(mode):
+        """Limits of the current quantity; manual starts from the limits on screen."""
+        d = disp()
+        if mode == "manual" and d["manual"] is None:
+            lims = st.get("last_lims")
+            if st.get("last_kind") == "value" or not lims or not lims[1] > lims[0]:
+                st["msg"] = "no limits on screen to start from: type min and max"
+                return
+            d["manual"] = tuple(float(f"{v:.4g}") for v in lims[:2])
+            if not d["manual"][1] > d["manual"][0]:
+                d["manual"] = tuple(lims[:2])
+        d["mode"] = mode
+
+    def begin_edit(f):
+        d = disp()
+        v = d["step"] if f == "step" else d["manual"][f == "hi"] if d["mode"] == "manual" else None
+        st["edit"] = (f, "" if v is None else f"{v:g}")
+
+    def commit():
+        """Apply the field being typed; empty returns it to automatic."""
+        if st["edit"] is None:
+            return
+        f, text = st["edit"]
+        st["edit"] = None
+        d = disp()
+        try:
+            v = float(text) if text.strip() else None
+            if v is not None and not math.isfinite(v):
+                raise ValueError
+        except ValueError:
+            st["msg"] = f"{text!r} is not a number"
+            return
+        if f == "step":
+            if v is not None and v <= 0:
+                st["msg"] = "the contour interval must be positive"
+                return
+            d["step"] = v
+        elif v is None:
+            if d["mode"] == "manual":
+                d["mode"], d["manual"] = "sweep", None
+        else:
+            before = d["manual"] if d["mode"] == "manual" else (st.get("last_lims") or (0.0, 1.0))[:2]
+            now = (v, before[1]) if f == "lo" else (before[0], v)
+            if not now[1] > now[0]:            # moving to another range: keep the span
+                span = before[1] - before[0]
+                now = (v, v + span) if f == "lo" else (v - span, v)
+                st["msg"] = f"limits set to {now[0]:g} – {now[1]:g}: the maximum must exceed the minimum"
+            d["manual"], d["mode"] = now, "manual"
+
+    @win.event
+    def on_text(text):
+        if st["edit"] is not None:
+            f, old = st["edit"]
+            new = "".join(ch for ch in text.replace("−", "-").replace(",", ".") if ch in "0123456789.+-eE")
+            st["edit"] = (f, (old + new)[:14])
+            change()
+
+    @win.event
+    def on_text_motion(motion):
+        if st["edit"] is not None and motion == pyglet.window.key.MOTION_BACKSPACE:
+            st["edit"] = (st["edit"][0], st["edit"][1][:-1])
+            change()
+
     @win.event
     def on_key_press(sym, mod):
         key = pyglet.window.key
         s = st["state"]
+        st["msg"] = ""
+        if st["edit"] is not None:             # typing a number: no shortcuts
+            f = st["edit"][0]
+            if sym in (key.RETURN, key.NUM_ENTER, key.TAB):
+                commit()
+                if sym == key.TAB:
+                    names = list(FIELDS)
+                    begin_edit(names[(names.index(f) + 1) % len(names)])
+            elif sym == key.ESCAPE:
+                st["edit"] = None
+            change()
+            return pyglet.event.EVENT_HANDLED
         shift = mod & key.MOD_SHIFT
         if sym == key.SPACE:
-            if s.role[s.active] != "fixed":
-                s.active = next((c for c in COORDS if s.role[c] == "fixed"), s.active)
-            st["play"] = not st["play"]
+            toggle_play()
         elif sym in (key.RIGHT, key.LEFT):
             n = 1 if sym == key.RIGHT else -1
-            if s.role[s.active] == "fixed":
-                s.step(s.active, n * (10 if shift else 1), st["interp"])
+            if s.scalar(s.selected):
+                s.step(s.selected, n * (10 if shift else 1), st["interp"])
         elif sym in (key.UP, key.DOWN):
             cs = s.coords()
-            i = cs.index(s.active) if s.active in cs else 0
-            s.active = cs[(i + (-1 if sym == key.UP else 1)) % len(cs)]
+            i = cs.index(s.selected) if s.selected in cs else 0
+            s.selected = cs[(i + (-1 if sym == key.UP else 1)) % len(cs)]
         elif sym == key.Q:
             qs = [q.id for q in available(s.info)]
-            s.quantity = qs[(qs.index(s.quantity) + (-1 if shift else 1)) % len(qs)]
-            s.fit_vertical()
+            st["msg"] = s.set_quantity(qs[(qs.index(s.quantity) + (-1 if shift else 1)) % len(qs)])
             if st["layout"] == "rearranged":
                 st["eng"].rearrange(s.q)
         elif sym == key.A:
@@ -600,16 +815,18 @@ def run(infos, args):
         elif sym == key.N:
             s.snap = not s.snap
         elif sym == key.K:
-            modes = ["sweep", "frame", "hold"]
-            st["limits"] = modes[(modes.index(st["limits"]) + 1) % 3]
-            st["hold"] = st.get("last_lims")
+            set_mode(LIMIT_MODES[(LIMIT_MODES.index(disp()["mode"]) + 1) % 3])
+        elif sym == key.V:
+            s.sigma_scale = "log" if s.sigma_scale == "linear" else "linear"
+        elif sym == key.C:
+            st["style"] = "contours" if st["style"] == "map" else "map"
         elif sym == key.L:
             st["layout"] = "rearranged" if st["layout"] == "strided" else "strided"
             st["eng"].set_layout(st["layout"], s.q)
         elif sym in (key.PLUS, key.EQUAL, key.NUM_ADD):
-            st["speed"][s.active] *= 1.5
+            st["speed"][s.playing or s.selected] *= 1.5
         elif sym in (key.MINUS, key.NUM_SUBTRACT):
-            st["speed"][s.active] /= 1.5
+            st["speed"][s.playing or s.selected] /= 1.5
         elif sym == key.S:
             name = Path(args.out) / f"explorer-{s.quantity}-{int(time.time())}.png"
             pyglet.image.get_buffer_manager().get_color_buffer().save(str(name))
@@ -628,7 +845,7 @@ def run(infos, args):
         f = (x - px0) / 304
         if d.startswith("slider:"):
             c = d.split(":")[1]
-            if s.role[c] == "fixed":
+            if s.scalar(c):
                 s.set_frac(c, f, st["interp"])
                 st["sweep_due"] = time.perf_counter() + 0.2
             elif c == "time":
@@ -645,6 +862,8 @@ def run(infos, args):
     def on_mouse_press(x, y, button, mod):
         s = st["state"]
         k = hit(x, y)
+        st["msg"] = ""
+        commit()                               # leaving a number field applies it
         if k == "arch_prev":
             open_archive(st["archive"] - 1)
         elif k == "arch_next":
@@ -652,26 +871,35 @@ def run(infos, args):
         elif k and k.startswith("q:"):
             qid = k[2:]
             if qid in {q.id for q in available(s.info)}:
-                s.quantity = qid
-                s.fit_vertical()
+                st["msg"] = s.set_quantity(qid)
                 if st["layout"] == "rearranged":
                     st["eng"].rearrange(s.q)
         elif k and k.startswith("c:"):
             if s.role[k[2:]] != "none":
-                s.active = k[2:]
+                s.selected = k[2:]
         elif k and k.startswith("r:"):
             _, c, b = k.split(":")
-            why = s.set_role(c, b)
-            st["msg"] = why
-            if b == "fixed":
-                s.active = c
+            if b == "play" and s.role[c] == "play":
+                toggle_play()
+            else:
+                st["msg"] = s.set_role(c, b)
+                if b == "play" and s.playing == c:
+                    st["play"] = True
+        elif k and k.startswith("sigma:"):
+            s.sigma_scale = k[6:]
+        elif k and k.startswith("style:"):
+            st["style"] = k[6:]
+        elif k and k.startswith("limits:"):
+            set_mode(k[7:])
+        elif k and k.startswith("field:"):
+            begin_edit(k[6:])
         else:
             for c, sl in sliders.items():
                 if abs(y - sl["y"]) < 12 and px0 - 8 <= x <= px0 + 318 and s.role[c] != "none":
                     st["drag"] = "slider:" + c
                     st["knob"] = None
-                    if s.role[c] == "fixed":
-                        s.active = c
+                    if s.scalar(c):
+                        s.selected = c
                     drag_to(x, y)
         change()
 
@@ -688,13 +916,15 @@ def run(infos, args):
     @win.event
     def on_mouse_scroll(x, y, sx_, sy_):
         s = st["state"]
-        if s.role[s.active] == "fixed":
-            s.step(s.active, int(sy_), st["interp"])
+        if s.scalar(s.selected):
+            s.step(s.selected, int(sy_), st["interp"])
             st["sweep_due"] = time.perf_counter() + 0.2
         change()
 
     lab["status"].text = f"Not on this GPU path: {NOT_COVERED}"
     open_archive(0)
+    if args.drive is not None:                 # tests: run a script against the live handlers
+        args.drive(dict(st=st, win=win, panel=panel, sliders=sliders, disp=disp, hosts=hosts, px0=px0, lab=lab))
     if args.measure:
         st["measure"] = Measure(args, st, open_archive, win, pyglet)
     pyglet.app.run(interval=0 if args.fps <= 0 else 1.0 / args.fps)
@@ -715,6 +945,12 @@ WINDOW_PERSPECTIVES = {
                                        "temperature", "vertical"),
     "meridional_section_play_longitude": (dict(time="fixed", vertical="y", latitude="x", longitude="fixed"),
                                           "wind_speed", "longitude"),
+    "profile_play_time": (dict(time="fixed", vertical="y", latitude="fixed", longitude="fixed"),
+                          "temperature", "time"),
+    "latitude_line_play_time": (dict(time="fixed", vertical="fixed", latitude="x", longitude="reduce"),
+                                "u", "time"),
+    "time_series_play_longitude": (dict(time="x", vertical="fixed", latitude="fixed", longitude="fixed"),
+                                   "temperature", "longitude"),
 }
 
 
@@ -723,7 +959,8 @@ class Measure:
 
     def __init__(self, args, st, open_archive, win, pyglet):
         names = list(WINDOW_PERSPECTIVES) if args.measure == "all" else args.measure.split(",")
-        unknown = [n for n in names if n not in WINDOW_PERSPECTIVES]
+        names = [m for n in names for m in ([x + n[3:] for x in WINDOW_PERSPECTIVES] if n.split("+")[0] == "all" else [n])]
+        unknown = [n for n in names if n.split("+")[0] not in WINDOW_PERSPECTIVES or n.split("+")[1:] not in ([], ["contours"])]
         if unknown:
             raise SystemExit(f"unknown perspectives {unknown}; choose from {list(WINDOW_PERSPECTIVES)} or all")
         self.names = names
@@ -743,14 +980,17 @@ class Measure:
         if self.i >= len(self.names):
             self.pyglet.app.exit()
             return
-        roles, q, play = WINDOW_PERSPECTIVES[self.names[self.i]]
+        name, _, style = self.names[self.i].partition("+")
+        roles, q, play = WINDOW_PERSPECTIVES[name]
         s = st["state"]
         s.quantity = q
-        s.role.update(roles)
+        s.chosen.update(roles)
+        s.chosen[play] = "play"
         s.op["longitude"] = "mean"
-        s.fit_vertical()
-        s.active = play
-        st.update(play=True, limits="sweep", pending=None)
+        s.selected = play
+        self.play, self.seen = play, set()
+        st["disp"].clear()
+        st.update(play=True, style=style or "map", pending=None)
         st["flip_ms"].clear()
         st["draw_ms"].clear()
         self.count, self.times, self.parts = 0, [], []
@@ -762,6 +1002,7 @@ class Measure:
         self.times.append(now)
         self.parts.append(list(split[:4]) + [0] * (4 - len(split[:4])))
         self.count += 1
+        self.seen.add(self.st["state"].value[self.play])
         if self.count == self.n:
             if self.shot:
                 buf = self.pyglet.image.get_buffer_manager().get_color_buffer()
@@ -775,13 +1016,13 @@ class Measure:
         sp = np.array(self.parts)[10:]
         st = self.st
         self.results["perspectives"].append(dict(
-            name=self.names[self.i], frames=int(dt.size), presented_frame_ms=_stats(dt),
+            name=self.names[self.i], frames=int(dt.size), played=self.play, distinct_values=len(self.seen), presented_frame_ms=_stats(dt),
             fps_at_median=float(1e3 / np.median(dt)), frac_over_16_7ms=float((dt > 1e3 / 60).mean()),
             parts_ms=dict(wait_for_gpu=_stats(sp[:, 0]), texture_upload=_stats(sp[:, 1]),
                           submit_to_ready=_stats(sp[:, 2]), ui_update=_stats(sp[:, 3]),
                           gl_draw=_stats(st["draw_ms"][10:]), flip_and_event_loop=_stats(st["flip_ms"][10:]))))
         from pyglet import gl
-        self.results.update(gl_renderer=gl.gl_info.get_renderer(), window=[self.win.width, self.win.height],
+        self.results.update(sigma_scale=st["state"].sigma_scale, gl_renderer=gl.gl_info.get_renderer(), window=[self.win.width, self.win.height],
                             archive=st["state"].info.label, layout=st["layout"])
         r = self.results["perspectives"][-1]
         print(f"{r['name']:38s} median {r['presented_frame_ms']['median']:.2f} ms ({r['fps_at_median']:.0f} FPS) "
@@ -789,20 +1030,42 @@ class Measure:
               flush=True)
 
 
-def render_png(info, sel, out, layout="strided", size=(860, 560)):
-    """Headless: one selection to a PNG (plot area only)."""
+def render_png(info, sel, out, layout="strided", size=(860, 560), sigma_scale="linear", contour=False,
+               limits=None, interval=None):
+    """Headless: one selection to a PNG (plot area only, no axes or colour bar)."""
     arch = GpuArchive(info)
     eng = Engine(arch, layout=layout)
     pw, ph = size
-    lay = display.build(info, sel, pw, ph)
+    lay = display.build(info, sel, pw, ph, sigma_scale=sigma_scale)
     vals, plan = eng.evaluate(sel, lay["points"])
+    signed, dev = plan.q.signed, lambda k: [cp.asarray(a) for a in lay[k]]
     rgba = cp.empty((ph, pw), dtype=cp.uint32)
-    eng.present(vals, cp.asarray(lay["ix"]), cp.asarray(lay["iy"]), rgba,
-                lut="signed" if plan.q.signed else "sequential", signed=plan.q.signed)
-    host = eng.fetch(rgba)
-    name = Path(out) / f"png-{sel['quantity']}-{int(time.time())}.png"
+    tiles = cp.empty(contours.tiles_for(pw, ph) + (3,), dtype=cp.int32)
+    lut_h = host_lut(signed)
+    if signed and limits is not None:
+        lut_h = contours.centred(lut_h, *limits)
+    lut = cp.asarray(lut_h)
+    contour = contour and lay["kind"] == "field"
+    if contour:
+        eng.present_contours(vals, dev("bx"), dev("by"), rgba, tiles, lut=lut, limits=limits, signed=signed,
+                             interval=interval)
+    elif lay["kind"] == "field":
+        eng.present(vals, cp.asarray(lay["ix"]), cp.asarray(lay["iy"]), rgba, lut=lut, limits=limits, signed=signed)
+    elif lay["kind"] == "line":
+        eng.present_line(vals, dev("line"), rgba, profile=lay["y"] is not None, dots=lay["dots"], limits=limits,
+                         signed=signed, exact_limits=limits is not None)
+    else:
+        eng.present_value(vals, rgba)
+    host, lims = eng.fetch(rgba), eng.fetch(eng.lim)
+    if lay["kind"] == "value":
+        print(f"value {float(lims[0]):.7g} {plan.q.units} (no plot axis: nothing drawn)")
+        return None
+    if contour:
+        contours.stamp(host, eng.fetch(tiles), lut_h, lims)
+    name = Path(out) / f"png-{sel['quantity']}-{time.time_ns() // 1_000_000}.png"
     write_png(name, host)
-    print("wrote", name, "limits", eng.fetch(eng.lim))
+    print("wrote", name, "limits", [float(v) for v in lims[:2]],
+          *(["interval", float(f"{lims[2]:.6g}")] if contour else []))
     return name
 
 

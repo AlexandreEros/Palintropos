@@ -1,12 +1,20 @@
 """Display sampling: where an axis is evaluated and which sample each pixel shows.
 
+A selection has two plot axes (a field), one (a line: a series along x, a
+profile along y) or none (a single value).
+
 Time and the vertical are discrete: an axis along them shows the saved states
-or native full levels, each drawn over its cell (edges at midpoints; ln sigma
-for the vertical, drawn downward). Latitude and longitude are continuous: an
-axis along them is evaluated at uniformly spaced sample centres, one per
-pixel unless the frame's work budget asks for fewer (a selection that also
-expands many saved states or levels). The pixel maps send each pixel to the
-sample whose cell contains it; values are never averaged between samples.
+or native full levels, each drawn over its cell. The vertical is drawn
+downward, linear in sigma by default (cells bounded by the archive's layer
+interfaces, the Viewer's rule) or logarithmic (edges at midpoints in ln sigma).
+Latitude and longitude are continuous: an axis along them is evaluated at
+uniformly spaced sample centres, one per pixel unless the frame's work budget
+asks for fewer (a selection that also expands many saved states or levels).
+
+The colour map sends each pixel to the sample whose cell contains it; values
+are never averaged between samples. Contours need a continuous field: they
+interpolate linearly between the neighbouring samples (in ln sigma along the
+vertical, the rule of a fixed sigma surface, whichever scale is drawn).
 """
 from __future__ import annotations
 
@@ -18,6 +26,9 @@ from engine import COORDS, QUANTITIES, has_vertical
 
 #: evaluated points (time x level x latitude x longitude) one frame may cost
 DEFAULT_BUDGET = 16_000_000
+SIGMA_SCALES = ("linear", "log")
+#: half-width (pixels) around a pixel in which line segments and dots can touch it
+LINE_REACH = 4.0
 
 
 def expanded_count(info, sel, c, q):
@@ -59,7 +70,7 @@ def axis_counts(info, sel, pixels: dict, budget: int = DEFAULT_BUDGET):
     return cont
 
 
-def axis_spec(info, sel, c, n=None):
+def axis_spec(info, sel, c, n=None, sigma_scale="linear"):
     """Positions, display coordinate, edges and range of the axis along ``c``."""
     if c == "longitude":
         pos = -180.0 + (np.arange(n) + 0.5) * 360.0 / n
@@ -80,15 +91,23 @@ def axis_spec(info, sel, c, n=None):
         return dict(coordinate=c, positions=secs, display=secs, edges=edges,
                     range=(edges[0], edges[-1]), label="Elapsed time (days of 86 400 s)", uniform=False)
     full = info.full_levels
-    ls = np.log(full)
-    if ls.size == 1:
-        edges = np.array([ls[0] - 0.5, ls[0] + 0.5])
+    if sigma_scale not in SIGMA_SCALES:
+        raise ValueError(sigma_scale)
+    disp = full.copy() if sigma_scale == "linear" else np.log(full)
+    faces = info.interfaces
+    if sigma_scale == "linear" and faces is not None and faces.size == full.size + 1:
+        edges = faces.copy()
+    elif disp.size == 1:
+        edges = np.array([disp[0] - 0.5, disp[0] + 0.5])
     else:
-        mid = (ls[1:] + ls[:-1]) / 2
-        edges = np.concatenate([[ls[0] - (mid[0] - ls[0])], mid, [ls[-1] + (ls[-1] - mid[-1])]])
-    return dict(coordinate=c, positions=full.copy(), display=ls, edges=edges,
+        mid = (disp[1:] + disp[:-1]) / 2
+        edges = np.concatenate([[disp[0] - (mid[0] - disp[0])], mid, [disp[-1] + (disp[-1] - mid[-1])]])
+    if sigma_scale == "linear":
+        edges = np.clip(edges, 0.0, 1.0)
+    return dict(coordinate=c, positions=full.copy(), display=disp, edges=edges,
                 range=(edges[-1], edges[0]),          # downward: largest sigma at the bottom
-                label="σ (native full levels, log scale)", uniform=False)
+                label="σ (native full levels" + (", log scale)" if sigma_scale == "log" else ")"),
+                uniform=False, scale=sigma_scale)
 
 
 def pixel_map(spec, npx: int) -> np.ndarray:
@@ -103,16 +122,101 @@ def pixel_map(spec, npx: int) -> np.ndarray:
     return np.clip(idx, -1, spec["positions"].size - 1).astype(np.int32)
 
 
-def build(info, sel, pw: int, ph: int, budget: int = DEFAULT_BUDGET):
-    """Axis specs, engine points and pixel maps for a 2-D selection on a pw x ph plot."""
+def pixel_bracket(spec, npx: int):
+    """(i0, i1, w) per pixel: the neighbouring samples and the weight of the second, for
+    linear interpolation. Constant beyond the outermost samples (half a cell), periodic in
+    longitude."""
+    d0, d1 = spec["range"]
+    d = d0 + (np.arange(npx) + 0.5) / npx * (d1 - d0)
+    p = spec["display"]
+    if spec["coordinate"] == "vertical":
+        p = np.log(spec["positions"])
+        if spec["scale"] == "linear":
+            d = np.log(np.maximum(d, 1e-300))
+    n = p.size
+    if n == 1:
+        z = np.zeros(npx, np.int32)
+        return z, z, np.zeros(npx, np.float32)
+    i0 = np.clip(np.searchsorted(p, d, side="right") - 1, 0, n - 2)
+    i1 = i0 + 1
+    w = np.clip((d - p[i0]) / (p[i1] - p[i0]), 0.0, 1.0)
+    if spec["coordinate"] == "longitude":
+        out = (d < p[0]) | (d > p[-1])
+        gap = p[0] + 360.0 - p[-1]
+        i0, i1 = np.where(out, n - 1, i0), np.where(out, 0, i1)
+        w = np.where(out, ((d - p[-1]) % 360.0) / gap, w)
+    return i0.astype(np.int32), i1.astype(np.int32), w.astype(np.float32)
+
+
+def line_geometry(spec, npx: int):
+    """Sample positions in pixels along the coordinate's axis and, per pixel, the first and
+    last segment (i, i + 1) that can touch it."""
+    d0, d1 = spec["range"]
+    p = (spec["display"] - d0) / (d1 - d0) * npx
+    n = p.size
+    down = n > 1 and p[-1] < p[0]
+    q = p[::-1] if down else p
+    c = np.arange(npx) + 0.5
+    first = np.clip(np.searchsorted(q, c - LINE_REACH, side="left") - 1, 0, max(n - 2, 0))
+    last = np.clip(np.searchsorted(q, c + LINE_REACH, side="right") - 1, -1, max(n - 2, 0))
+    if down:
+        first, last = n - 2 - last, n - 2 - first
+    return p.astype(np.float32), first.astype(np.int32), last.astype(np.int32)
+
+
+def build(info, sel, pw: int, ph: int, budget: int = DEFAULT_BUDGET, sigma_scale: str = "linear"):
+    """Axis specs, engine points and pixel maps of a selection on a pw x ph plot.
+    ``kind`` is field (two axes), line (one; the other spec is None) or value (none)."""
     roles = {c: (sel.get(c) or {"role": "none"})["role"] for c in COORDS}
-    xc = next(c for c in COORDS if roles[c] == "x")
-    yc = next(c for c in COORDS if roles[c] == "y")
     counts = axis_counts(info, sel, {"x": pw, "y": ph}, budget)
-    sx = axis_spec(info, sel, xc, counts.get(xc))
-    sy = axis_spec(info, sel, yc, counts.get(yc))
-    points = {s["coordinate"]: s["positions"] for s in (sx, sy) if s["coordinate"] in ("latitude", "longitude")}
-    return dict(x=sx, y=sy, points=points, ix=pixel_map(sx, pw), iy=pixel_map(sy, ph), counts=counts)
+    specs = {}
+    for a in ("x", "y"):
+        c = next((c for c in COORDS if roles[c] == a), None)
+        specs[a] = None if c is None else axis_spec(info, sel, c, counts.get(c), sigma_scale)
+    sx, sy = specs["x"], specs["y"]
+    points = {s["coordinate"]: s["positions"] for s in (sx, sy)
+              if s is not None and s["coordinate"] in ("latitude", "longitude")}
+    lay = dict(x=sx, y=sy, points=points, counts=counts,
+               kind=("value", "line", "field")[(sx is not None) + (sy is not None)])
+    if lay["kind"] == "field":
+        lay.update(ix=pixel_map(sx, pw), iy=pixel_map(sy, ph),
+                   bx=pixel_bracket(sx, pw), by=pixel_bracket(sy, ph))
+    elif lay["kind"] == "line":
+        spec, npx = (sx, pw) if sx is not None else (sy, ph)
+        lay["line"] = line_geometry(spec, npx)
+        n = spec["positions"].size                 # mark the discrete samples when they are few
+        lay["dots"] = spec["coordinate"] in ("time", "vertical") and n <= 200
+    return lay
+
+
+def nice_step(raw: float) -> float:
+    """The smallest of 1, 2, 2.5, 5 x 10^k at least ``raw`` (the Viewer's niceStep)."""
+    base = 10.0 ** math.floor(math.log10(raw))
+    step = next(f * base for f in (1, 2, 2.5, 5, 10) if f * base >= raw * (1 - 1e-12))
+    return float(f"{step:.3g}")
+
+
+def value_ticks(lo: float, hi: float, npx: int, max_ticks: int = 8):
+    """(pixel, text) ticks of a value axis from lo to hi."""
+    if not (math.isfinite(lo) and math.isfinite(hi) and hi > lo):
+        return []
+    step = nice_step((hi - lo) / max_ticks)
+    return [((k * step - lo) / (hi - lo) * npx, level_text(k * step, step))
+            for k in range(math.ceil(lo / step - 1e-9), math.floor(hi / step + 1e-9) + 1)]
+
+
+def level_text(v: float, step: float) -> str:
+    """A multiple of ``step`` written with the digits the step needs."""
+    if abs(v) < step * 1e-6:
+        return "0"
+    e = math.floor(math.log10(step))
+    sig = len(f"{step:.5e}".split("e")[0].rstrip("0").replace(".", ""))   # digits of the step
+    digits = max(0, sig - 1 - e)                   # decimals that resolve the step
+    top = math.floor(math.log10(abs(v)))
+    if top >= 6 or digits > 4:
+        m, x = f"{v:.{max(0, top + digits)}e}".split("e")
+        return f"{m.rstrip('0').rstrip('.') if '.' in m else m}e{int(x)}"
+    return f"{v:.{digits}f}"
 
 
 def ticks(spec, npx: int, max_ticks: int = 8):
@@ -139,6 +243,11 @@ def ticks(spec, npx: int, max_ticks: int = 8):
         while v <= days1:
             out.append((px(v * 86400.0), f"{v:g}"))
             v += step
+    elif spec["scale"] == "linear":
+        lo, hi = sorted((d0, d1))
+        step = nice_step((hi - lo) / max_ticks)
+        out += [(px(k * step), f"{k * step:g}")
+                for k in range(math.ceil(lo / step - 1e-9), math.floor(hi / step + 1e-9) + 1)]
     else:
         lo, hi = sorted((d0, d1))
         cand = [(e, mant) for e in range(-12, 1) for mant in (1, 3)
@@ -153,4 +262,6 @@ def ticks(spec, npx: int, max_ticks: int = 8):
     return out
 
 
-__all__ = ["build", "ticks", "axis_spec", "pixel_map", "axis_counts", "DEFAULT_BUDGET", "has_vertical"]
+__all__ = ["build", "ticks", "value_ticks", "level_text", "nice_step", "axis_spec", "pixel_map",
+           "pixel_bracket", "line_geometry", "axis_counts", "expanded_count", "SIGMA_SCALES",
+           "DEFAULT_BUDGET", "has_vertical"]

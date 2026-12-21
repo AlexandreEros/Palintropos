@@ -16,6 +16,8 @@
    from a copy transposed on perspective change so that the plotted axes are
    innermost (contiguous) and the scrubbed coordinate outermost.
 
+3. Display stage: colour map, contours and line plots of an evaluated result.
+
 CUDA events time device work; the first call of every kernel is excluded.
 """
 from __future__ import annotations
@@ -228,6 +230,68 @@ def grid_cube(arch, field="temperature"):
     return cube
 
 
+def bench_display(arch, frames=60, log=print):
+    """Cost of the display stage alone, on one already evaluated result per case: the colour map,
+    the contours without and with label anchors, and the line plots. Device time by CUDA events,
+    cases alternating; host_stamp_ms is the CPU time of writing the labels into the frame."""
+    import contours
+    info = arch.info
+    eng = Engine(arch)
+    S = info.times.size
+    mid = dict(role="fixed", sigma=float(info.full_levels[info.nlev // 2]))
+    now, lon0, lat0 = dict(role="fixed", index=S - 1), dict(role="fixed", value=0.0), dict(role="fixed", value=0.0)
+    sels = {
+        "map": dict(quantity="temperature", time=now, vertical=mid, latitude={"role": "y"}, longitude={"role": "x"}),
+        "zonal-mean section": dict(quantity="u", time=now, vertical={"role": "y"}, latitude={"role": "x"},
+                                   longitude=dict(role="reduce", op="mean")),
+        "time-height": dict(quantity="temperature", time=dict(role="x", first=0, last=S - 1),
+                            vertical={"role": "y"}, latitude=lat0, longitude=lon0),
+        "profile": dict(quantity="temperature", time=now, vertical={"role": "y"}, latitude=lat0, longitude=lon0),
+        "time series": dict(quantity="temperature", time=dict(role="x", first=0, last=S - 1), vertical=mid,
+                            latitude=lat0, longitude=lon0),
+    }
+    rgba = cp.empty((PH, PW), dtype=cp.uint32)
+    tiles = cp.empty(contours.tiles_for(PW, PH) + (3,), dtype=cp.int32)
+    lut_h = np.asarray(eng.fetch(eng.lut["sequential"]))
+    rows = []
+    for name, sel in sels.items():
+        lay = build(info, sel, PW, PH)
+        d = {k: [cp.asarray(a) for a in lay[k]] for k in ("bx", "by", "line") if k in lay}
+        vals, plan = eng.evaluate(sel, lay["points"])
+        signed = plan.q.signed
+        if lay["kind"] == "field":
+            ix, iy = cp.asarray(lay["ix"]), cp.asarray(lay["iy"])
+            cases = {"colour map": lambda: eng.present(vals, ix, iy, rgba, signed=signed),
+                     "contours, no labels": lambda: eng.present_contours(vals, d["bx"], d["by"], rgba, signed=signed),
+                     "contours": lambda: eng.present_contours(vals, d["bx"], d["by"], rgba, tiles, signed=signed)}
+        else:
+            cases = {"line": lambda: eng.present_line(vals, d["line"], rgba, profile=lay["y"] is not None,
+                                                      dots=lay["dots"], signed=signed)}
+        ms = {c: [] for c in cases}
+        stamp, n = [], 0
+        for i in range(frames + 5):
+            for c, fn in cases.items():
+                a = eng.stream.record()
+                fn()
+                b = eng.stream.record()
+                eng.stream.synchronize()
+                if i >= 5:                      # kernel loading and warm-up
+                    ms[c].append(cp.cuda.get_elapsed_time(a, b))
+            if "contours" in cases:
+                host, anchors, lims = eng.fetch(rgba), eng.fetch(tiles), eng.fetch(eng.lim)
+                t0 = time.perf_counter()
+                n = contours.stamp(host, anchors, lut_h, lims)
+                stamp.append((time.perf_counter() - t0) * 1e3)
+        for c in cases:
+            row = dict(result=name, display=c, samples=[int(v) for v in vals.shape], device_ms=_stats(ms[c]))
+            if c == "contours":
+                row.update(labels=n, host_stamp_ms=_stats(stamp[5:]))
+            rows.append(row)
+            log(f"display {name:20s} {c:20s} {row['device_ms']['median']:.2f} ms (p99 {row['device_ms']['p99']:.2f})"
+                + (f"  host labels {row['host_stamp_ms']['median']:.2f} ms ({n})" if c == "contours" else ""))
+    return rows
+
+
 def _timed(fn, n):
     st = cp.cuda.get_current_stream()
     fn(0)
@@ -305,7 +369,7 @@ def bench_cube(arch, frames=200, log=print):
     return res
 
 
-def run(infos, frames=120, layout_only=False, log=print):
+def run(infos, frames=120, layout_only=False, display_only=False, log=print):
     if len(infos) != 1:
         raise SystemExit(f"bench measures one archive at a time; {len(infos)} given (use --archive once)")
     info = infos[0]
@@ -314,6 +378,10 @@ def run(infos, frames=120, layout_only=False, log=print):
     res = dict(device=dev["name"].decode(), cupy=cp.__version__, archive=info.label,
                states=int(info.times.size), rows=info.rows, l_max=info.l_max, nlev=info.nlev,
                device_bytes=int(arch.A.nbytes), load_seconds=arch.load_seconds, plot=[PW, PH])
+    if info.solver == "pe" and "temperature" in info.fields and info.quadrature:
+        res["display"] = bench_display(arch, log=log)
+    if display_only:
+        return res
     if not layout_only:
         res["perspectives"] = bench_perspectives(arch, frames, log)
     if info.quadrature and "temperature" in info.fields:
