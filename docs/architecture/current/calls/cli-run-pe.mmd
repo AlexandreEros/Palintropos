@@ -113,6 +113,7 @@ flowchart LR
         n_tropoi_otemporal_ointegration_oIntegrationScheduler{{"IntegrationScheduler"}}
         n_tropoi_otemporal_ointegration_o__require__finite__number["#95;require#95;finite#95;number()"]
         n_tropoi_otemporal_ointegration_o__require__finite__positive["#95;require#95;finite#95;positive()"]
+        n_tropoi_otemporal_ointegration_orequire__both__ends["require#95;both#95;ends()"]
     end
     subgraph g_tropoi_otemporal_omodels["temporal.models"]
         n_tropoi_otemporal_omodels_o__legacy__grid__type["#95;legacy#95;grid#95;type()"]
@@ -170,6 +171,7 @@ flowchart LR
     n_tropoi_orun_ope_oconfig_oPERunConfig_oresolve -.->|self| n_tropoi_orun_ope_oconfig_oPERunConfig_o__resolve__plots
     n_tropoi_orun_ope_oconfig_oPERunConfig_oresolve --> n_tropoi_orun_ope_oconfig_o__prepared__terrain__settings
     n_tropoi_orun_ope_oconfig_oPERunConfig_oresolve --> n_tropoi_otemporal_ointegration_o__require__finite__positive
+    n_tropoi_orun_ope_oconfig_oPERunConfig_oresolve --> n_tropoi_otemporal_ointegration_orequire__both__ends
     n_tropoi_orun_ope_oconfig_o__prepared__terrain__settings --> n_tropoi_orepresentation_oarchive_oprepared__terrain_oload__prepared__terrain
     n_tropoi_orun_ope_oconfig_o__prepared__terrain__settings --> n_tropoi_ospatial_otruncation_oproduct__truncation__cut
     n_tropoi_orun_ope_oexecution_o__clean__overwrite__artifacts -->|instantiate| n_tropoi_orun_obve_oexecution_oOverwriteCleanupError

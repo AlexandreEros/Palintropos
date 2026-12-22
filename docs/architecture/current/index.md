@@ -10,7 +10,7 @@ Explore dependencies, call sites, possible dispatch, runtime observations and pr
 |---|---|---|---|---|
 | [`tropoi`](packages/tropoi.md) | 1 | 0 | 0 | `README.md` |
 | [`tropoi.cli`](packages/tropoi.cli.md) | 7 | 0 | 33 | `README.md` |
-| [`tropoi.numerics`](packages/tropoi.numerics.md) | 1 | 0 | 0 | – |
+| [`tropoi.numerics`](packages/tropoi.numerics.md) | 2 | 1 | 2 | – |
 | [`tropoi.numerics.native`](packages/tropoi.numerics.native.md) | 3 | 3 | 9 | – |
 | [`tropoi.physics`](packages/tropoi.physics.md) | 21 | 35 | 48 | `README.md` |
 | [`tropoi.physics.native`](packages/tropoi.physics.native.md) | 2 | 0 | 0 | – |
@@ -38,7 +38,7 @@ Explore dependencies, call sites, possible dispatch, runtime observations and pr
 | [`tropoi.spatial.terrain`](packages/tropoi.spatial.terrain.md) | 8 | 10 | 10 | `IMPORT.md`, `README.md` |
 | [`tropoi.spatial.transforms`](packages/tropoi.spatial.transforms.md) | 6 | 5 | 6 | `README.md` |
 | [`tropoi.spatial.transforms.cuda`](packages/tropoi.spatial.transforms.cuda.md) | 2 | 0 | 2 | `README.md`, `legendre_stages.cu`, `sh_matrix.cu` |
-| [`tropoi.temporal`](packages/tropoi.temporal.md) | 11 | 18 | 34 | `README.md`, `SAVED_RUNS.md`, `SEMI_IMPLICIT.md` |
+| [`tropoi.temporal`](packages/tropoi.temporal.md) | 11 | 18 | 35 | `README.md`, `SAVED_RUNS.md`, `SEMI_IMPLICIT.md` |
 | [`tropoi.temporal.native`](packages/tropoi.temporal.native.md) | 2 | 0 | 0 | – |
 | [`tropoi.temporal.tendencies`](packages/tropoi.temporal.tendencies.md) | 7 | 8 | 9 | `PRIMITIVE_EQUATIONS.md`, `README.md`, `RETAINED_TRUNCATION.md`, `SHALLOW_WATER.md` |
 
@@ -80,14 +80,15 @@ Explore dependencies, call sites, possible dispatch, runtime observations and pr
 ## Coverage
 
 * Packages: 33 discovered, 33 with a page.
-* Import module records: 228 discovered (including namespace placeholders), 228 listed on a package page.
-* Classes: 292 discovered, 292 drawn on a package page (25 in [the inheritance overview](class-inheritance.mmd)).
-* Both containment views cover 27 directories, 129 Python files, 292 class definitions, leaving out files and directories that define no class.
+* Import module records: 229 discovered (including namespace placeholders), 229 listed on a package page.
+* Classes: 293 discovered, 293 drawn on a package page (25 in [the inheritance overview](class-inheritance.mmd)).
+* Both containment views cover 27 directories, 130 Python files, 293 class definitions, leaving out files and directories that define no class.
 * CLI handlers: 16 discovered, each with a call graph.
-* Public Python entry-point candidates: 45; 18 are roots of declared paths, 27 excluded with a reason.
+* Public Python entry-point candidates: 46; 18 are roots of declared paths, 28 excluded with a reason.
 
 **Deliberate exclusions**
 
+* `tropoi.numerics.cuda_libraries.install`: import hook installed by the package initializer (tropoi/__init__.py), which finds pip's CUDA libraries when CuPy is imported; no workflow starts here
 * `tropoi.physics.monin_obukhov.stable_mix`: the free-atmosphere stable mixing factor of FMS's monin_obukhov; nothing calls it, but FMS publishes its answers, which test the stable branch exactly
 * `tropoi.physics.monin_obukhov_cuda.clear_cache`: drops the compiled RawKernel so a test can force recompilation; no workflow starts here
 * `tropoi.physics.monin_obukhov_cuda.kernel_available`: capability probe for callers and tests deciding whether the fused path can run; no workflow starts here

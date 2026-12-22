@@ -79,6 +79,7 @@ flowchart LR
         n_tropoi_otemporal_ointegration_o__require__finite__positive["#95;require#95;finite#95;positive()"]
         n_tropoi_otemporal_ointegration_ocount__snapshot__times["count#95;snapshot#95;times()"]
         n_tropoi_otemporal_ointegration_ointerval__snapshot__times["interval#95;snapshot#95;times()"]
+        n_tropoi_otemporal_ointegration_orequire__both__ends["require#95;both#95;ends()"]
     end
     subgraph g_tropoi_otemporal_omodels["temporal.models"]
         n_tropoi_otemporal_omodels_obuild__planet["build#95;planet()"]
@@ -113,6 +114,7 @@ flowchart LR
     n_tropoi_orun_obve_oconfig_oBVERunConfig_oresolve --> n_tropoi_otemporal_ointegration_o__require__finite__positive
     n_tropoi_orun_obve_oconfig_oBVERunConfig_oresolve --> n_tropoi_otemporal_ointegration_ocount__snapshot__times
     n_tropoi_orun_obve_oconfig_oBVERunConfig_oresolve --> n_tropoi_otemporal_ointegration_ointerval__snapshot__times
+    n_tropoi_orun_obve_oconfig_oBVERunConfig_oresolve --> n_tropoi_otemporal_ointegration_orequire__both__ends
     n_tropoi_orun_obve_oexecution_o__clean__overwrite__artifacts -->|instantiate| n_tropoi_orun_obve_oexecution_oOverwriteCleanupError
     n_tropoi_orun_obve_oexecution_o__clean__overwrite__artifacts --> n_tropoi_orun_obve_oexecution_o__iter__generated__artifacts
     n_tropoi_orun_obve_oexecution_o__execute__solver --> n_tropoi_orepresentation_oarchive_oschema_oprovenance__blocks
@@ -131,6 +133,7 @@ flowchart LR
     n_tropoi_orun_ocustom_oconfig_oCustomRunConfig_oresolve --> n_tropoi_otemporal_ointegration_o__require__finite__positive
     n_tropoi_orun_ocustom_oconfig_oCustomRunConfig_oresolve --> n_tropoi_otemporal_ointegration_ocount__snapshot__times
     n_tropoi_orun_ocustom_oconfig_oCustomRunConfig_oresolve --> n_tropoi_otemporal_ointegration_ointerval__snapshot__times
+    n_tropoi_orun_ocustom_oconfig_oCustomRunConfig_oresolve --> n_tropoi_otemporal_ointegration_orequire__both__ends
     n_tropoi_orun_ocustom_oexecute_o__clean__artifacts -->|instantiate| n_tropoi_orun_obve_oexecution_oOverwriteCleanupError
     n_tropoi_orun_ocustom_oexecute_oexecute__custom__run --> n_tropoi_orun_ocustom_oexecute_o__clean__artifacts
     n_tropoi_orun_ocustom_oexecute_oexecute__custom__run --> n_tropoi_orun_ocustom_oexecute_o__notes

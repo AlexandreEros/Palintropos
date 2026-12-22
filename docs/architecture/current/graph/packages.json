@@ -2,6 +2,13 @@
   "edges": [
     {
       "kind": "imports",
+      "module_edges": 1,
+      "runtime_module_edges": 1,
+      "source": "tropoi",
+      "target": "tropoi.numerics"
+    },
+    {
+      "kind": "imports",
       "module_edges": 6,
       "runtime_module_edges": 6,
       "source": "tropoi.cli",
@@ -1089,9 +1096,19 @@
   "name": "packages",
   "nodes": [
     {
+      "id": "tropoi",
+      "internal_edges": 0,
+      "modules": 1
+    },
+    {
       "id": "tropoi.cli",
       "internal_edges": 5,
       "modules": 6
+    },
+    {
+      "id": "tropoi.numerics",
+      "internal_edges": 0,
+      "modules": 1
     },
     {
       "id": "tropoi.numerics.native",

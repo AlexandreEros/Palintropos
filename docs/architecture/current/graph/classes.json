@@ -100,6 +100,19 @@
   "name": "classes",
   "nodes": [
     {
+      "decorators": [],
+      "external_bases": [],
+      "id": "tropoi.numerics.cuda_libraries._BeforeCuPy",
+      "members": [
+        {
+          "kind": "method",
+          "name": "find_spec"
+        }
+      ],
+      "module": "tropoi.numerics.cuda_libraries",
+      "qualname": "_BeforeCuPy"
+    },
+    {
       "decorators": [
         "dataclasses.dataclass(frozen=True)"
       ],
@@ -5122,10 +5135,6 @@
           "name": "_resolve_plots"
         },
         {
-          "kind": "property",
-          "name": "includes_final_state"
-        },
-        {
           "kind": "classmethod",
           "name": "resolve"
         },
@@ -5809,6 +5818,10 @@
         {
           "kind": "method",
           "name": "_write_checkpoint"
+        },
+        {
+          "kind": "method",
+          "name": "_write_state"
         },
         {
           "kind": "property",

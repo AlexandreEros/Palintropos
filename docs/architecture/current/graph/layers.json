@@ -152,6 +152,15 @@
       "source": "temporal",
       "target": "spatial",
       "type_checking_only_package_edges": 0
+    },
+    {
+      "direction": "up",
+      "kind": "imports",
+      "module_edges": 1,
+      "package_edges": 1,
+      "source": "unassigned",
+      "target": "numerics",
+      "type_checking_only_package_edges": 0
     }
   ],
   "name": "layers",
@@ -167,8 +176,8 @@
       "depth": 6,
       "id": "numerics",
       "internal_package_edges": 0,
-      "modules": 2,
-      "packages": 1
+      "modules": 3,
+      "packages": 2
     },
     {
       "depth": 5,
@@ -204,6 +213,13 @@
       "internal_package_edges": 3,
       "modules": 17,
       "packages": 3
+    },
+    {
+      "depth": 7,
+      "id": "unassigned",
+      "internal_package_edges": 0,
+      "modules": 1,
+      "packages": 1
     }
   ]
 }

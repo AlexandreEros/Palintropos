@@ -52,6 +52,7 @@ flowchart LR
         n_tropoi_orun_ofinalize_o__radiative__plan["#95;radiative#95;plan()"]
         n_tropoi_orun_ofinalize_o__records["#95;records()"]
         n_tropoi_orun_ofinalize_o__remove["#95;remove()"]
+        n_tropoi_orun_ofinalize_o__require__both__ends["#95;require#95;both#95;ends()"]
         n_tropoi_orun_ofinalize_o__spectral["#95;spectral()"]
         n_tropoi_orun_ofinalize_o__stack__plan["#95;stack#95;plan()"]
         n_tropoi_orun_ofinalize_o__state__plan["#95;state#95;plan()"]
@@ -111,11 +112,13 @@ flowchart LR
     n_tropoi_orun_ofinalize_o__radiative__plan --> n_tropoi_orun_oradiative_oconfig_oRadiativeConfig_ofrom__dict
     n_tropoi_orun_ofinalize_o__records -->|instantiate| n_tropoi_orun_ofinalize_oFinalizeError
     n_tropoi_orun_ofinalize_o__remove -->|instantiate| n_tropoi_orun_ofinalize_oFinalizeError
+    n_tropoi_orun_ofinalize_o__require__both__ends -->|instantiate| n_tropoi_orun_ofinalize_oFinalizeError
     n_tropoi_orun_ofinalize_o__spectral --> n_tropoi_orun_ofinalize_o__variable
     n_tropoi_orun_ofinalize_o__stack__plan -->|instantiate| n_tropoi_orepresentation_oarchive_ocapsule_oCapsuleStorage
     n_tropoi_orun_ofinalize_o__stack__plan -->|instantiate| n_tropoi_orun_ofinalize_o__Array
     n_tropoi_orun_ofinalize_o__stack__plan -->|instantiate| n_tropoi_orun_ofinalize_o__Plan
     n_tropoi_orun_ofinalize_o__stack__plan --> n_tropoi_orun_ofinalize_o__nothing
+    n_tropoi_orun_ofinalize_o__stack__plan --> n_tropoi_orun_ofinalize_o__require__both__ends
     n_tropoi_orun_ofinalize_o__stack__plan --> n_tropoi_orun_ofinalize_o__spectral
     n_tropoi_orun_ofinalize_o__stack__plan --> n_tropoi_orun_ofinalize_o__variable
     n_tropoi_orun_ofinalize_o__state__plan -->|instantiate| n_tropoi_orun_ofinalize_oFinalizeError

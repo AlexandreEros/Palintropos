@@ -129,6 +129,7 @@ classDiagram
     c_tropoi_orun_oheld__suarez_oexperiment_oHeldSuarezRun : +#95;resume()
     c_tropoi_orun_oheld__suarez_oexperiment_oHeldSuarezRun : +#95;sample()
     c_tropoi_orun_oheld__suarez_oexperiment_oHeldSuarezRun : +#95;write#95;checkpoint()
+    c_tropoi_orun_oheld__suarez_oexperiment_oHeldSuarezRun : +#95;write#95;state()
     c_tropoi_orun_oheld__suarez_oexperiment_oHeldSuarezRun : +day
     c_tropoi_orun_oheld__suarez_oexperiment_oHeldSuarezRun : +events()
     c_tropoi_orun_oheld__suarez_oexperiment_oHeldSuarezRun : +run()

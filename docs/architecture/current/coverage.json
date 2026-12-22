@@ -93,6 +93,7 @@
       }
     ],
     "excluded": {
+      "tropoi.numerics.cuda_libraries.install": "import hook installed by the package initializer (tropoi/__init__.py), which finds pip's CUDA libraries when CuPy is imported; no workflow starts here",
       "tropoi.physics.monin_obukhov.stable_mix": "the free-atmosphere stable mixing factor of FMS's monin_obukhov; nothing calls it, but FMS publishes its answers, which test the stable branch exactly",
       "tropoi.physics.monin_obukhov_cuda.clear_cache": "drops the compiled RawKernel so a test can force recompilation; no workflow starts here",
       "tropoi.physics.monin_obukhov_cuda.kernel_available": "capability probe for callers and tests deciding whether the fused path can run; no workflow starts here",
@@ -123,7 +124,7 @@
     }
   },
   "discovered": {
-    "classes": 292,
+    "classes": 293,
     "cli_handlers": {
       "cli-capsule-command": "tropoi.cli.capsule._command",
       "cli-finalize": "tropoi.cli.main._cmd_finalize",
@@ -143,6 +144,9 @@
       "cli-viewer": "tropoi.cli.main._cmd_viewer"
     },
     "entry_point_candidates": {
+      "tropoi.numerics.cuda_libraries.install": [
+        "tropoi.numerics.cuda_libraries.install"
+      ],
       "tropoi.physics.column.thin_atmosphere_mass_kg": [
         "tropoi.physics.column.thin_atmosphere_mass_kg"
       ],
@@ -288,22 +292,22 @@
         "tropoi.temporal.hooks.rk4_real_axis_limit"
       ]
     },
-    "functions": 2505,
-    "modules": 228,
+    "functions": 2510,
+    "modules": 229,
     "packages": 33
   },
   "limits": {
     "call_sites": {
-      "builtin": 5944,
-      "external": 3896,
-      "internal": 4635,
-      "unresolved": 6579
+      "builtin": 5941,
+      "external": 3907,
+      "internal": 4651,
+      "unresolved": 6598
     },
     "dynamic_import_sites": {
-      "tropoi.representation.archive.writer": 1
+      "tropoi.representation.archive.writer": 1,
+      "tropoi.representation.visual.gpu_viewer.launch": 6
     },
     "modules_excluded_from_import_graph": [
-      "tropoi",
       "tropoi.cli",
       "tropoi.numerics",
       "tropoi.numerics.native",
@@ -738,14 +742,14 @@
         ]
       }
     },
-    "classes": 292,
+    "classes": 293,
     "classes_in_inheritance_overview": 25,
     "containment": {
-      "class": 292,
-      "module": 129,
+      "class": 293,
+      "module": 130,
       "package": 27
     },
-    "modules": 228,
+    "modules": 229,
     "package_pages": 33
   },
   "rules": {
@@ -756,6 +760,6 @@
   },
   "scope_file": {
     "path": "docs/architecture/entry-points.toml",
-    "sha256": "fdcaabdc533194d53cbf3d4f33a81d4987b7a31f0072ac58528dff775ba6011c"
+    "sha256": "5a5851351988cc2a4326081b25b06e30ce37c02a01a1ab5db0cee8668053f7b5"
   }
 }

@@ -686,6 +686,21 @@
       "target": "tropoi.spatial.terrain.raster.working_resolution_deg"
     },
     {
+      "kind": "call",
+      "source": "tropoi.numerics.cuda_libraries._BeforeCuPy.find_spec",
+      "target": "tropoi.numerics.cuda_libraries.preload"
+    },
+    {
+      "kind": "instantiate",
+      "source": "tropoi.numerics.cuda_libraries.install",
+      "target": "tropoi.numerics.cuda_libraries._BeforeCuPy"
+    },
+    {
+      "kind": "call",
+      "source": "tropoi.numerics.cuda_libraries.install",
+      "target": "tropoi.numerics.cuda_libraries.preload"
+    },
+    {
       "kind": "self",
       "source": "tropoi.numerics.native.build.Library.digest",
       "target": "tropoi.numerics.native.build.Library.sources"
@@ -10191,14 +10206,9 @@
       "target": "tropoi.temporal.integration._require_finite_positive"
     },
     {
-      "kind": "self",
-      "source": "tropoi.run.bve.config.BVERunConfig.includes_final_state",
-      "target": "tropoi.run.bve.config.BVERunConfig.snapshot_times_seconds"
-    },
-    {
       "kind": "call",
-      "source": "tropoi.run.bve.config.BVERunConfig.includes_final_state",
-      "target": "tropoi.temporal.integration.scheduler_tolerance"
+      "source": "tropoi.run.bve.config.BVERunConfig.__post_init__",
+      "target": "tropoi.temporal.integration.require_both_ends"
     },
     {
       "kind": "self",
@@ -10219,6 +10229,11 @@
       "kind": "call",
       "source": "tropoi.run.bve.config.BVERunConfig.resolve",
       "target": "tropoi.temporal.integration.interval_snapshot_times"
+    },
+    {
+      "kind": "call",
+      "source": "tropoi.run.bve.config.BVERunConfig.resolve",
+      "target": "tropoi.temporal.integration.require_both_ends"
     },
     {
       "kind": "call",
@@ -10629,6 +10644,11 @@
       "kind": "call",
       "source": "tropoi.run.custom.config.CustomRunConfig.resolve",
       "target": "tropoi.temporal.integration.interval_snapshot_times"
+    },
+    {
+      "kind": "call",
+      "source": "tropoi.run.custom.config.CustomRunConfig.resolve",
+      "target": "tropoi.temporal.integration.require_both_ends"
     },
     {
       "kind": "call",
@@ -12242,6 +12262,11 @@
     },
     {
       "kind": "instantiate",
+      "source": "tropoi.run.finalize._require_both_ends",
+      "target": "tropoi.run.finalize.FinalizeError"
+    },
+    {
+      "kind": "instantiate",
       "source": "tropoi.run.finalize._sample_files",
       "target": "tropoi.run.finalize.FinalizeError"
     },
@@ -12269,6 +12294,11 @@
       "kind": "call",
       "source": "tropoi.run.finalize._stack_plan",
       "target": "tropoi.run.finalize._nothing"
+    },
+    {
+      "kind": "call",
+      "source": "tropoi.run.finalize._stack_plan",
+      "target": "tropoi.run.finalize._require_both_ends"
     },
     {
       "kind": "call",
@@ -12678,6 +12708,11 @@
     {
       "kind": "self",
       "source": "tropoi.run.held_suarez.experiment.HeldSuarezRun._open",
+      "target": "tropoi.run.held_suarez.experiment.HeldSuarezRun._write_state"
+    },
+    {
+      "kind": "self",
+      "source": "tropoi.run.held_suarez.experiment.HeldSuarezRun._open",
       "target": "tropoi.run.held_suarez.experiment.HeldSuarezRun.events"
     },
     {
@@ -12827,7 +12862,7 @@
     },
     {
       "kind": "call",
-      "source": "tropoi.run.held_suarez.experiment.HeldSuarezRun.run",
+      "source": "tropoi.run.held_suarez.experiment.HeldSuarezRun._write_state",
       "target": "tropoi.run.held_suarez.checkpoint.atomic_write_bytes"
     },
     {
@@ -12854,6 +12889,11 @@
       "kind": "self",
       "source": "tropoi.run.held_suarez.experiment.HeldSuarezRun.run",
       "target": "tropoi.run.held_suarez.experiment.HeldSuarezRun._write_checkpoint"
+    },
+    {
+      "kind": "self",
+      "source": "tropoi.run.held_suarez.experiment.HeldSuarezRun.run",
+      "target": "tropoi.run.held_suarez.experiment.HeldSuarezRun._write_state"
     },
     {
       "kind": "instantiate",
@@ -13237,6 +13277,11 @@
     },
     {
       "kind": "call",
+      "source": "tropoi.run.pe.config.PERunConfig._validate_snapshot_controls",
+      "target": "tropoi.temporal.integration.require_both_ends"
+    },
+    {
+      "kind": "call",
       "source": "tropoi.run.pe.config.PERunConfig._validate_topography",
       "target": "tropoi.spatial.truncation.product_truncation_cut"
     },
@@ -13264,6 +13309,11 @@
       "kind": "call",
       "source": "tropoi.run.pe.config.PERunConfig.resolve",
       "target": "tropoi.temporal.integration._require_finite_positive"
+    },
+    {
+      "kind": "call",
+      "source": "tropoi.run.pe.config.PERunConfig.resolve",
+      "target": "tropoi.temporal.integration.require_both_ends"
     },
     {
       "kind": "call",
@@ -13618,6 +13668,11 @@
     {
       "kind": "self",
       "source": "tropoi.run.radiative.experiment.RadiativeRun.__init__",
+      "target": "tropoi.run.radiative.experiment.RadiativeRun._days_reached"
+    },
+    {
+      "kind": "self",
+      "source": "tropoi.run.radiative.experiment.RadiativeRun.__init__",
       "target": "tropoi.run.radiative.experiment.RadiativeRun._event"
     },
     {
@@ -13639,6 +13694,11 @@
       "kind": "self",
       "source": "tropoi.run.radiative.experiment.RadiativeRun.__init__",
       "target": "tropoi.run.radiative.experiment.RadiativeRun._write_config"
+    },
+    {
+      "kind": "self",
+      "source": "tropoi.run.radiative.experiment.RadiativeRun.__init__",
+      "target": "tropoi.run.radiative.experiment.RadiativeRun._write_states"
     },
     {
       "kind": "call",
@@ -14231,6 +14291,11 @@
       "target": "tropoi.temporal.integration._require_finite_positive"
     },
     {
+      "kind": "call",
+      "source": "tropoi.run.swe.config.SWERunConfig.__post_init__",
+      "target": "tropoi.temporal.integration.require_both_ends"
+    },
+    {
       "kind": "self",
       "source": "tropoi.run.swe.config.SWERunConfig.resolve",
       "target": "tropoi.run.swe.config.SWERunConfig._resolve_plots"
@@ -14239,6 +14304,11 @@
       "kind": "call",
       "source": "tropoi.run.swe.config.SWERunConfig.resolve",
       "target": "tropoi.temporal.integration._require_finite_positive"
+    },
+    {
+      "kind": "call",
+      "source": "tropoi.run.swe.config.SWERunConfig.resolve",
+      "target": "tropoi.temporal.integration.require_both_ends"
     },
     {
       "kind": "call",
@@ -17943,6 +18013,34 @@
       "kind": "function",
       "module": "tropoi.cli.terrain",
       "qualname": "run_prepare",
+      "type": "function"
+    },
+    {
+      "id": "tropoi.numerics.cuda_libraries._BeforeCuPy",
+      "kind": "class",
+      "module": "tropoi.numerics.cuda_libraries",
+      "qualname": "_BeforeCuPy",
+      "type": "class"
+    },
+    {
+      "id": "tropoi.numerics.cuda_libraries._BeforeCuPy.find_spec",
+      "kind": "method",
+      "module": "tropoi.numerics.cuda_libraries",
+      "qualname": "_BeforeCuPy.find_spec",
+      "type": "function"
+    },
+    {
+      "id": "tropoi.numerics.cuda_libraries.install",
+      "kind": "function",
+      "module": "tropoi.numerics.cuda_libraries",
+      "qualname": "install",
+      "type": "function"
+    },
+    {
+      "id": "tropoi.numerics.cuda_libraries.preload",
+      "kind": "function",
+      "module": "tropoi.numerics.cuda_libraries",
+      "qualname": "preload",
       "type": "function"
     },
     {
@@ -29258,13 +29356,6 @@
       "type": "function"
     },
     {
-      "id": "tropoi.run.bve.config.BVERunConfig.includes_final_state",
-      "kind": "property",
-      "module": "tropoi.run.bve.config",
-      "qualname": "BVERunConfig.includes_final_state",
-      "type": "function"
-    },
-    {
       "id": "tropoi.run.bve.config.BVERunConfig.resolve",
       "kind": "classmethod",
       "module": "tropoi.run.bve.config",
@@ -30798,6 +30889,13 @@
       "type": "function"
     },
     {
+      "id": "tropoi.run.finalize._require_both_ends",
+      "kind": "function",
+      "module": "tropoi.run.finalize",
+      "qualname": "_require_both_ends",
+      "type": "function"
+    },
+    {
       "id": "tropoi.run.finalize._sample_files",
       "kind": "function",
       "module": "tropoi.run.finalize",
@@ -31173,6 +31271,13 @@
       "kind": "method",
       "module": "tropoi.run.held_suarez.experiment",
       "qualname": "HeldSuarezRun._write_checkpoint",
+      "type": "function"
+    },
+    {
+      "id": "tropoi.run.held_suarez.experiment.HeldSuarezRun._write_state",
+      "kind": "method",
+      "module": "tropoi.run.held_suarez.experiment",
+      "qualname": "HeldSuarezRun._write_state",
       "type": "function"
     },
     {
@@ -35471,6 +35576,13 @@
       "kind": "function",
       "module": "tropoi.temporal.integration",
       "qualname": "interval_snapshot_times",
+      "type": "function"
+    },
+    {
+      "id": "tropoi.temporal.integration.require_both_ends",
+      "kind": "function",
+      "module": "tropoi.temporal.integration",
+      "qualname": "require_both_ends",
       "type": "function"
     },
     {

@@ -32,6 +32,8 @@ flowchart LR
     nDZNKIG56YF4Q2["transforms"]:::packageNode
     n26OGEY2QQJ23S["temporal"]:::packageNode
     nP2JJN5FALZZZM["tendencies"]:::packageNode
+    nGEIEJOZOJPIVY["cuda#95;libraries.py"]:::moduleNode
+    nLE7RK4EMPWNQY["#95;BeforeCuPy"]:::classNode
     nPRZFTMV4K7RMO["build.py"]:::moduleNode
     n6JV3JHRRKLNOM["NativeLibraryError"]:::classNode
     nVV6ALZFRKL776["NativeLibraryUnavailable"]:::classNode
@@ -285,7 +287,7 @@ flowchart LR
     nITBWZF2RB2STK["experiment.py"]:::moduleNode
     nFT6UA6PZW62OW["AirlessRun"]:::classNode
     nYAKL7IXDC2TGG["config.py"]:::moduleNode
-    n3TEN7E7URFTP2["BVERunConfig"]:::classNode
+    nMQWYZO6XDZEKW["BVERunConfig"]:::classNode
     nJMF35MMXQTSSG["execution.py"]:::moduleNode
     nAV7OBXNNKAUFI["OverwriteCleanupError"]:::classNode
     n5D3M6JEA23SCE["continuation.py"]:::moduleNode
@@ -339,7 +341,7 @@ flowchart LR
     nA2OUFHWLYJ24O["config.py"]:::moduleNode
     nQFFPRSOKK7FNM["RadiativeConfig"]:::classNode
     n5PAYCWTZPDESA["experiment.py"]:::moduleNode
-    nFA4O6BRJVIJJG["RadiativeRun"]:::classNode
+    nQREP6NIT2LIMM["RadiativeRun"]:::classNode
     nYAN4FO4KE3KOM["config.py"]:::moduleNode
     n4M6QRBCHW5PIK["SWERunConfig"]:::classNode
     nLKK2JKVZ7DQB6["environment.py"]:::moduleNode
@@ -419,7 +421,7 @@ flowchart LR
     nPTHRT3ILDQUPW["hooks.py"]:::moduleNode
     n4JSYPJYQVYING["DiagonalDamping"]:::classNode
     nJKIYWVG7E36DU["integration.py"]:::moduleNode
-    nJK4BASPZS3BO2["IntegrationScheduler"]:::classNode
+    nX43QQOYTYYZTY["IntegrationScheduler"]:::classNode
     nCEDHVL3CCNXAG["semi#95;implicit.py"]:::moduleNode
     nVSLKQYCBUQWNQ["SemiImplicitOperator"]:::classNode
     nWXEGRACVOPM7A["SemiImplicitSolver"]:::classNode
@@ -479,6 +481,8 @@ flowchart LR
     nCKVWON7JUNULM --> nDZNKIG56YF4Q2
     nLOJSI3B2CXFHQ --> n26OGEY2QQJ23S
     n26OGEY2QQJ23S --> nP2JJN5FALZZZM
+    nETFI3MAWIQ6JG --> nGEIEJOZOJPIVY
+    nGEIEJOZOJPIVY --> nLE7RK4EMPWNQY
     nWVFZIAGDTRE7G --> nPRZFTMV4K7RMO
     nPRZFTMV4K7RMO --> n6JV3JHRRKLNOM
     nPRZFTMV4K7RMO --> nVV6ALZFRKL776
@@ -732,7 +736,7 @@ flowchart LR
     nTA54JF5K7CEVU --> nITBWZF2RB2STK
     nITBWZF2RB2STK --> nFT6UA6PZW62OW
     nXZT3ULTGZ5NLS --> nYAKL7IXDC2TGG
-    nYAKL7IXDC2TGG --> n3TEN7E7URFTP2
+    nYAKL7IXDC2TGG --> nMQWYZO6XDZEKW
     nXZT3ULTGZ5NLS --> nJMF35MMXQTSSG
     nJMF35MMXQTSSG --> nAV7OBXNNKAUFI
     nRZVKMVHZQ5ZUK --> n5D3M6JEA23SCE
@@ -786,7 +790,7 @@ flowchart LR
     nURGMVQU755XIK --> nA2OUFHWLYJ24O
     nA2OUFHWLYJ24O --> nQFFPRSOKK7FNM
     nURGMVQU755XIK --> n5PAYCWTZPDESA
-    n5PAYCWTZPDESA --> nFA4O6BRJVIJJG
+    n5PAYCWTZPDESA --> nQREP6NIT2LIMM
     nA2NP4SSXGJYPS --> nYAN4FO4KE3KOM
     nYAN4FO4KE3KOM --> n4M6QRBCHW5PIK
     nCKVWON7JUNULM --> nLKK2JKVZ7DQB6
@@ -866,7 +870,7 @@ flowchart LR
     n26OGEY2QQJ23S --> nPTHRT3ILDQUPW
     nPTHRT3ILDQUPW --> n4JSYPJYQVYING
     n26OGEY2QQJ23S --> nJKIYWVG7E36DU
-    nJKIYWVG7E36DU --> nJK4BASPZS3BO2
+    nJKIYWVG7E36DU --> nX43QQOYTYYZTY
     n26OGEY2QQJ23S --> nCEDHVL3CCNXAG
     nCEDHVL3CCNXAG --> nVSLKQYCBUQWNQ
     nCEDHVL3CCNXAG --> nWXEGRACVOPM7A

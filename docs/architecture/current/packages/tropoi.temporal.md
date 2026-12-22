@@ -11,7 +11,7 @@ Index: [all packages](../index.md) · parent [`tropoi`](tropoi.md) · [`tropoi.t
 | `tropoi.temporal` | empty | – | – |
 | `tropoi.temporal.column_coupling` | code | `ColumnPhysicsCoupling`, `ConductiveSurfaceExchange` | `accumulate_substrate_budget`, `global_energy` |
 | `tropoi.temporal.hooks` | code | `DiagonalDamping` | `complete_tendency`, `hook_signatures`, `rk4_real_axis_limit` |
-| `tropoi.temporal.integration` | code | `IntegrationScheduler` | `advective_cfl_timestep`, `count_snapshot_times`, `integrate`, `integration_plan`, `interval_snapshot_times`, `rk4_step_array`, `scheduler_tolerance`, `validate_snapshot_schedule` |
+| `tropoi.temporal.integration` | code | `IntegrationScheduler` | `advective_cfl_timestep`, `count_snapshot_times`, `integrate`, `integration_plan`, `interval_snapshot_times`, `require_both_ends`, `rk4_step_array`, `scheduler_tolerance`, `validate_snapshot_schedule` |
 | `tropoi.temporal.models` | code | – | `build_pe_model`, `build_planet`, `build_swe_model` |
 | `tropoi.temporal.schedule` | code | – | `duration_in`, `duration_seconds`, `last_report`, `parse_duration`, `report_time`, `step_at` |
 | `tropoi.temporal.semi_implicit` | code | `SemiImplicitLeapfrogStepper`, `SemiImplicitOperator`, `SemiImplicitSolver` | `rk4_gain`, `rk4_imaginary_axis_gain` |

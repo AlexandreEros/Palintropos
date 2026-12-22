@@ -3,6 +3,14 @@
     {
       "kind": "imports",
       "scopes": [
+        "module"
+      ],
+      "source": "tropoi",
+      "target": "tropoi.numerics.cuda_libraries"
+    },
+    {
+      "kind": "imports",
+      "scopes": [
         "function"
       ],
       "source": "tropoi.cli.clear_cache",
@@ -5377,6 +5385,15 @@
     {
       "category": "code",
       "dynamic_import_calls": 0,
+      "id": "tropoi",
+      "is_package": true,
+      "path": "tropoi/__init__.py",
+      "stdlib_imports": [],
+      "third_party_imports": []
+    },
+    {
+      "category": "code",
+      "dynamic_import_calls": 0,
       "id": "tropoi.cli.capsule",
       "is_package": false,
       "path": "tropoi/cli/capsule.py",
@@ -5476,6 +5493,21 @@
       "third_party_imports": [
         "matplotlib"
       ]
+    },
+    {
+      "category": "code",
+      "dynamic_import_calls": 0,
+      "id": "tropoi.numerics.cuda_libraries",
+      "is_package": false,
+      "path": "tropoi/numerics/cuda_libraries.py",
+      "stdlib_imports": [
+        "__future__",
+        "ctypes",
+        "importlib",
+        "pathlib",
+        "sys"
+      ],
+      "third_party_imports": []
     },
     {
       "category": "code",
@@ -6524,19 +6556,19 @@
     },
     {
       "category": "code",
-      "dynamic_import_calls": 0,
+      "dynamic_import_calls": 6,
       "id": "tropoi.representation.visual.gpu_viewer.launch",
       "is_package": false,
       "path": "tropoi/representation/visual/gpu_viewer/launch.py",
       "stdlib_imports": [
         "__future__",
+        "importlib",
         "os",
         "pathlib",
         "platform"
       ],
       "third_party_imports": [
-        "cupy",
-        "pyglet"
+        "cupy"
       ]
     },
     {
