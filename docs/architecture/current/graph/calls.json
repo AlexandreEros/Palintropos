@@ -128,6 +128,11 @@
     {
       "kind": "call",
       "source": "tropoi.cli.experiment.add_run_arguments",
+      "target": "tropoi.cli.experiment.add_retention_argument"
+    },
+    {
+      "kind": "call",
+      "source": "tropoi.cli.experiment.add_run_arguments",
       "target": "tropoi.cli.experiment.add_source_arguments"
     },
     {
@@ -207,6 +212,16 @@
     },
     {
       "kind": "call",
+      "source": "tropoi.cli.main._cmd_finalize",
+      "target": "tropoi.cli.main._error"
+    },
+    {
+      "kind": "call",
+      "source": "tropoi.cli.main._cmd_finalize",
+      "target": "tropoi.run.finalize.finalize_run"
+    },
+    {
+      "kind": "call",
       "source": "tropoi.cli.main._cmd_gen",
       "target": "tropoi.cli.generate_planet.run"
     },
@@ -239,6 +254,11 @@
       "kind": "call",
       "source": "tropoi.cli.main._cmd_inspect",
       "target": "tropoi.cli.main._resolve_inspect_target"
+    },
+    {
+      "kind": "call",
+      "source": "tropoi.cli.main._cmd_inspect",
+      "target": "tropoi.representation.archive.trop.source_of"
     },
     {
       "kind": "call",
@@ -294,6 +314,11 @@
       "kind": "call",
       "source": "tropoi.cli.main._cmd_plot",
       "target": "tropoi.representation.archive.capsule.open_simulation"
+    },
+    {
+      "kind": "call",
+      "source": "tropoi.cli.main._cmd_plot",
+      "target": "tropoi.representation.archive.trop.source_of"
     },
     {
       "kind": "call",
@@ -382,6 +407,16 @@
     },
     {
       "kind": "call",
+      "source": "tropoi.cli.main._dispatch",
+      "target": "tropoi.cli.experiment.run_command"
+    },
+    {
+      "kind": "call",
+      "source": "tropoi.cli.main._dispatch",
+      "target": "tropoi.cli.main.build_parser"
+    },
+    {
+      "kind": "call",
       "source": "tropoi.cli.main._inspect_snapshot",
       "target": "tropoi.cli.main._error"
     },
@@ -457,8 +492,33 @@
     },
     {
       "kind": "call",
+      "source": "tropoi.cli.main._resolve_inspect_target",
+      "target": "tropoi.representation.archive.trop.is_trop"
+    },
+    {
+      "kind": "call",
+      "source": "tropoi.cli.main._resolve_inspect_target",
+      "target": "tropoi.representation.archive.trop.unpacked"
+    },
+    {
+      "kind": "call",
+      "source": "tropoi.cli.main.add_bve_arguments",
+      "target": "tropoi.cli.experiment.add_retention_argument"
+    },
+    {
+      "kind": "call",
       "source": "tropoi.cli.main.add_bve_arguments",
       "target": "tropoi.cli.main._add_initial_state_argument"
+    },
+    {
+      "kind": "call",
+      "source": "tropoi.cli.main.add_pe_arguments",
+      "target": "tropoi.cli.experiment.add_retention_argument"
+    },
+    {
+      "kind": "call",
+      "source": "tropoi.cli.main.add_swe_arguments",
+      "target": "tropoi.cli.experiment.add_retention_argument"
     },
     {
       "kind": "call",
@@ -474,6 +534,11 @@
       "kind": "call",
       "source": "tropoi.cli.main.build_parser",
       "target": "tropoi.cli.clear_cache.add_arguments"
+    },
+    {
+      "kind": "call",
+      "source": "tropoi.cli.main.build_parser",
+      "target": "tropoi.cli.experiment.add_retention_argument"
     },
     {
       "kind": "call",
@@ -513,12 +578,12 @@
     {
       "kind": "call",
       "source": "tropoi.cli.main.main",
-      "target": "tropoi.cli.experiment.run_command"
+      "target": "tropoi.cli.main._dispatch"
     },
     {
       "kind": "call",
       "source": "tropoi.cli.main.main",
-      "target": "tropoi.cli.main.build_parser"
+      "target": "tropoi.run.invocation.command_line"
     },
     {
       "kind": "call",
@@ -2736,6 +2801,21 @@
       "target": "tropoi.representation.archive.capsule.CapsuleError"
     },
     {
+      "kind": "call",
+      "source": "tropoi.representation.archive.capsule.resolve_run_directory",
+      "target": "tropoi.representation.archive.capsule.resolve_run_directory"
+    },
+    {
+      "kind": "call",
+      "source": "tropoi.representation.archive.capsule.resolve_run_directory",
+      "target": "tropoi.representation.archive.trop.is_trop"
+    },
+    {
+      "kind": "call",
+      "source": "tropoi.representation.archive.capsule.resolve_run_directory",
+      "target": "tropoi.representation.archive.trop.unpacked"
+    },
+    {
       "kind": "constructor",
       "source": "tropoi.representation.archive.held_suarez.HeldSuarezStorage",
       "target": "tropoi.representation.archive.held_suarez.HeldSuarezStorage.__init__"
@@ -2989,6 +3069,16 @@
       "kind": "call",
       "source": "tropoi.representation.archive.initial_state.load_initial_state",
       "target": "tropoi.representation.archive.schema.StateSchema.from_manifest_dict"
+    },
+    {
+      "kind": "call",
+      "source": "tropoi.representation.archive.initial_state.load_initial_state",
+      "target": "tropoi.representation.archive.trop.is_trop"
+    },
+    {
+      "kind": "call",
+      "source": "tropoi.representation.archive.initial_state.load_initial_state",
+      "target": "tropoi.representation.archive.trop.unpacked"
     },
     {
       "kind": "call",
@@ -3426,6 +3516,121 @@
       "target": "tropoi.representation.archive.schema._swe_fields"
     },
     {
+      "kind": "constructor",
+      "source": "tropoi.representation.archive.trop.Trop",
+      "target": "tropoi.representation.archive.trop.Trop.__init__"
+    },
+    {
+      "kind": "self",
+      "source": "tropoi.representation.archive.trop.Trop.__exit__",
+      "target": "tropoi.representation.archive.trop.Trop.close"
+    },
+    {
+      "kind": "self",
+      "source": "tropoi.representation.archive.trop.Trop.__init__",
+      "target": "tropoi.representation.archive.trop.Trop.close"
+    },
+    {
+      "kind": "instantiate",
+      "source": "tropoi.representation.archive.trop.Trop.__init__",
+      "target": "tropoi.representation.archive.trop.TropError"
+    },
+    {
+      "kind": "instantiate",
+      "source": "tropoi.representation.archive.trop.Trop.frames",
+      "target": "tropoi.representation.archive.trop.TropError"
+    },
+    {
+      "kind": "self",
+      "source": "tropoi.representation.archive.trop.Trop.verify",
+      "target": "tropoi.representation.archive.trop.Trop.frames"
+    },
+    {
+      "kind": "self",
+      "source": "tropoi.representation.archive.trop.Trop.verify",
+      "target": "tropoi.representation.archive.trop.Trop.open_record"
+    },
+    {
+      "kind": "instantiate",
+      "source": "tropoi.representation.archive.trop.Trop.verify",
+      "target": "tropoi.representation.archive.trop.TropError"
+    },
+    {
+      "kind": "constructor",
+      "source": "tropoi.representation.archive.trop.TropWriter",
+      "target": "tropoi.representation.archive.trop.TropWriter.__init__"
+    },
+    {
+      "kind": "instantiate",
+      "source": "tropoi.representation.archive.trop.TropWriter.array",
+      "target": "tropoi.representation.archive.trop.TropError"
+    },
+    {
+      "kind": "instantiate",
+      "source": "tropoi.representation.archive.trop.TropWriter.close",
+      "target": "tropoi.representation.archive.trop.TropError"
+    },
+    {
+      "kind": "call",
+      "source": "tropoi.representation.archive.trop.TropWriter.close",
+      "target": "tropoi.representation.archive.trop._strict"
+    },
+    {
+      "kind": "call",
+      "source": "tropoi.representation.archive.trop.TropWriter.publish",
+      "target": "tropoi.representation.archive.trop._fsync_directory"
+    },
+    {
+      "kind": "call",
+      "source": "tropoi.representation.archive.trop._expand_records",
+      "target": "tropoi.representation.archive.local_resource.resource"
+    },
+    {
+      "kind": "call",
+      "source": "tropoi.representation.archive.trop._expand_states",
+      "target": "tropoi.representation.archive.local_resource.resource"
+    },
+    {
+      "kind": "call",
+      "source": "tropoi.representation.archive.trop._expand_states",
+      "target": "tropoi.representation.archive.trop._save"
+    },
+    {
+      "kind": "call",
+      "source": "tropoi.representation.archive.trop._strict",
+      "target": "tropoi.representation.archive.trop._strict"
+    },
+    {
+      "kind": "call",
+      "source": "tropoi.representation.archive.trop.assets_directory",
+      "target": "tropoi.representation.archive.trop.source_of"
+    },
+    {
+      "kind": "instantiate",
+      "source": "tropoi.representation.archive.trop.unpacked",
+      "target": "tropoi.representation.archive.trop.Trop"
+    },
+    {
+      "kind": "call",
+      "source": "tropoi.representation.archive.trop.unpacked",
+      "target": "tropoi.representation.archive.trop._cache_directory"
+    },
+    {
+      "kind": "call",
+      "source": "tropoi.representation.archive.trop.unpacked",
+      "target": "tropoi.representation.archive.trop._expand_records"
+    },
+    {
+      "kind": "call",
+      "source": "tropoi.representation.archive.trop.unpacked",
+      "target": "tropoi.representation.archive.trop._expand_states"
+    },
+    {
+      "kind": "call",
+      "source": "tropoi.representation.archive.trop.unpacked",
+      "target": "tropoi.representation.archive.trop._remove_abandoned"
+    },
+    {
       "kind": "call",
       "source": "tropoi.representation.archive.viewer_diagnostics.diagnostics",
       "target": "tropoi.representation.archive.local_resource.resource"
@@ -3479,6 +3684,16 @@
       "kind": "call",
       "source": "tropoi.representation.archive.viewer_manifest.viewer_manifest",
       "target": "tropoi.representation.archive.schema.StateSchema.from_manifest_dict"
+    },
+    {
+      "kind": "call",
+      "source": "tropoi.representation.archive.viewer_manifest.viewer_manifest",
+      "target": "tropoi.representation.archive.trop.is_trop"
+    },
+    {
+      "kind": "call",
+      "source": "tropoi.representation.archive.viewer_manifest.viewer_manifest",
+      "target": "tropoi.representation.archive.trop.unpacked"
     },
     {
       "kind": "call",
@@ -5172,6 +5387,11 @@
     },
     {
       "kind": "call",
+      "source": "tropoi.representation.visual.compose.default_output_path",
+      "target": "tropoi.representation.archive.trop.assets_directory"
+    },
+    {
+      "kind": "call",
       "source": "tropoi.representation.visual.compose.default_view",
       "target": "tropoi.representation.visual.pe_snapshots.select_snapshot_levels"
     },
@@ -5777,6 +5997,11 @@
     },
     {
       "kind": "call",
+      "source": "tropoi.representation.visual.gpu_viewer.archive.ArchiveInfo.level_text",
+      "target": "tropoi.representation.visual.gpu_viewer.archive.sigma_label"
+    },
+    {
+      "kind": "call",
       "source": "tropoi.representation.visual.gpu_viewer.archive.ArchiveInfo.state_bytes",
       "target": "tropoi.representation.visual.gpu_viewer.archive.triangle"
     },
@@ -5789,6 +6014,26 @@
       "kind": "call",
       "source": "tropoi.representation.visual.gpu_viewer.archive.GpuArchive.__init__",
       "target": "tropoi.representation.archive.local_resource.resource"
+    },
+    {
+      "kind": "instantiate",
+      "source": "tropoi.representation.visual.gpu_viewer.archive.GpuArchive.__init__",
+      "target": "tropoi.representation.archive.trop.Trop"
+    },
+    {
+      "kind": "call",
+      "source": "tropoi.representation.visual.gpu_viewer.archive.GpuArchive.__init__",
+      "target": "tropoi.representation.archive.trop.is_trop"
+    },
+    {
+      "kind": "self",
+      "source": "tropoi.representation.visual.gpu_viewer.archive.GpuArchive.__init__",
+      "target": "tropoi.representation.visual.gpu_viewer.archive.GpuArchive._capsule_rows"
+    },
+    {
+      "kind": "self",
+      "source": "tropoi.representation.visual.gpu_viewer.archive.GpuArchive.__init__",
+      "target": "tropoi.representation.visual.gpu_viewer.archive.GpuArchive._load_grids"
     },
     {
       "kind": "call",
@@ -5811,9 +6056,44 @@
       "target": "tropoi.representation.visual.gpu_viewer.archive.Search.poll"
     },
     {
+      "kind": "instantiate",
+      "source": "tropoi.representation.visual.gpu_viewer.archive._describe_capsule",
+      "target": "tropoi.representation.archive.trop.Trop"
+    },
+    {
+      "kind": "instantiate",
+      "source": "tropoi.representation.visual.gpu_viewer.archive._describe_capsule",
+      "target": "tropoi.representation.visual.gpu_viewer.archive.ArchiveInfo"
+    },
+    {
+      "kind": "instantiate",
+      "source": "tropoi.representation.visual.gpu_viewer.archive._describe_capsule",
+      "target": "tropoi.representation.visual.gpu_viewer.archive.GridField"
+    },
+    {
+      "kind": "call",
+      "source": "tropoi.representation.visual.gpu_viewer.archive._describe_capsule",
+      "target": "tropoi.representation.visual.gpu_viewer.archive._label"
+    },
+    {
+      "kind": "call",
+      "source": "tropoi.representation.visual.gpu_viewer.archive._describe_capsule",
+      "target": "tropoi.representation.visual.gpu_viewer.archive.gauss_nodes"
+    },
+    {
+      "kind": "call",
+      "source": "tropoi.representation.visual.gpu_viewer.archive.candidates",
+      "target": "tropoi.representation.archive.trop.is_trop"
+    },
+    {
       "kind": "call",
       "source": "tropoi.representation.visual.gpu_viewer.archive.candidates",
       "target": "tropoi.representation.visual.gpu_viewer.archive.is_run"
+    },
+    {
+      "kind": "call",
+      "source": "tropoi.representation.visual.gpu_viewer.archive.describe",
+      "target": "tropoi.representation.archive.trop.is_trop"
     },
     {
       "kind": "call",
@@ -5824,6 +6104,16 @@
       "kind": "instantiate",
       "source": "tropoi.representation.visual.gpu_viewer.archive.describe",
       "target": "tropoi.representation.visual.gpu_viewer.archive.ArchiveInfo"
+    },
+    {
+      "kind": "call",
+      "source": "tropoi.representation.visual.gpu_viewer.archive.describe",
+      "target": "tropoi.representation.visual.gpu_viewer.archive._describe_capsule"
+    },
+    {
+      "kind": "call",
+      "source": "tropoi.representation.visual.gpu_viewer.archive.describe",
+      "target": "tropoi.representation.visual.gpu_viewer.archive._label"
     },
     {
       "kind": "instantiate",
@@ -5839,6 +6129,11 @@
       "kind": "call",
       "source": "tropoi.representation.visual.gpu_viewer.archive.gauss_nodes",
       "target": "tropoi.spatial.grids.quadrature.gauss_latitude_nodes"
+    },
+    {
+      "kind": "call",
+      "source": "tropoi.representation.visual.gpu_viewer.archive.is_run",
+      "target": "tropoi.representation.archive.trop.is_trop"
     },
     {
       "kind": "call",
@@ -5889,6 +6184,11 @@
       "kind": "call",
       "source": "tropoi.representation.visual.gpu_viewer.display.axis_counts",
       "target": "tropoi.representation.visual.gpu_viewer.engine.coordinates"
+    },
+    {
+      "kind": "call",
+      "source": "tropoi.representation.visual.gpu_viewer.display.axis_spec",
+      "target": "tropoi.representation.visual.gpu_viewer.engine.native_nodes"
     },
     {
       "kind": "call",
@@ -6057,6 +6357,31 @@
     },
     {
       "kind": "self",
+      "source": "tropoi.representation.visual.gpu_viewer.engine.Engine._gridded",
+      "target": "tropoi.representation.visual.gpu_viewer.engine.Engine._arrange"
+    },
+    {
+      "kind": "self",
+      "source": "tropoi.representation.visual.gpu_viewer.engine.Engine._gridded",
+      "target": "tropoi.representation.visual.gpu_viewer.engine.Engine._spatial"
+    },
+    {
+      "kind": "self",
+      "source": "tropoi.representation.visual.gpu_viewer.engine.Engine._gridded",
+      "target": "tropoi.representation.visual.gpu_viewer.engine.Engine._time_accumulate"
+    },
+    {
+      "kind": "instantiate",
+      "source": "tropoi.representation.visual.gpu_viewer.engine.Engine._gridded",
+      "target": "tropoi.representation.visual.gpu_viewer.engine.SelectionError"
+    },
+    {
+      "kind": "call",
+      "source": "tropoi.representation.visual.gpu_viewer.engine.Engine._gridded",
+      "target": "tropoi.representation.visual.gpu_viewer.engine.make_grid_plan"
+    },
+    {
+      "kind": "self",
       "source": "tropoi.representation.visual.gpu_viewer.engine.Engine._setup",
       "target": "tropoi.representation.visual.gpu_viewer.engine.Engine._source"
     },
@@ -6157,6 +6482,11 @@
     },
     {
       "kind": "self",
+      "source": "tropoi.representation.visual.gpu_viewer.engine.Engine.evaluate",
+      "target": "tropoi.representation.visual.gpu_viewer.engine.Engine._gridded"
+    },
+    {
+      "kind": "self",
       "source": "tropoi.representation.visual.gpu_viewer.engine.Engine.present_contours",
       "target": "tropoi.representation.visual.gpu_viewer.engine.Engine._limits"
     },
@@ -6224,6 +6554,61 @@
       "kind": "call",
       "source": "tropoi.representation.visual.gpu_viewer.engine.lut_sequential",
       "target": "tropoi.representation.visual.gpu_viewer.engine._pack"
+    },
+    {
+      "kind": "call",
+      "source": "tropoi.representation.visual.gpu_viewer.engine.make_grid_plan",
+      "target": "tropoi.representation.visual.gpu_viewer.archive.gauss_nodes"
+    },
+    {
+      "kind": "instantiate",
+      "source": "tropoi.representation.visual.gpu_viewer.engine.make_grid_plan",
+      "target": "tropoi.representation.visual.gpu_viewer.engine.CoordPlan"
+    },
+    {
+      "kind": "instantiate",
+      "source": "tropoi.representation.visual.gpu_viewer.engine.make_grid_plan",
+      "target": "tropoi.representation.visual.gpu_viewer.engine.GridPlan"
+    },
+    {
+      "kind": "instantiate",
+      "source": "tropoi.representation.visual.gpu_viewer.engine.make_grid_plan",
+      "target": "tropoi.representation.visual.gpu_viewer.engine.SelectionError"
+    },
+    {
+      "kind": "call",
+      "source": "tropoi.representation.visual.gpu_viewer.engine.make_grid_plan",
+      "target": "tropoi.representation.visual.gpu_viewer.engine._limited"
+    },
+    {
+      "kind": "call",
+      "source": "tropoi.representation.visual.gpu_viewer.engine.make_grid_plan",
+      "target": "tropoi.representation.visual.gpu_viewer.engine.has_vertical"
+    },
+    {
+      "kind": "call",
+      "source": "tropoi.representation.visual.gpu_viewer.engine.make_grid_plan",
+      "target": "tropoi.representation.visual.gpu_viewer.engine.in_range"
+    },
+    {
+      "kind": "call",
+      "source": "tropoi.representation.visual.gpu_viewer.engine.make_grid_plan",
+      "target": "tropoi.representation.visual.gpu_viewer.engine.layer_weights"
+    },
+    {
+      "kind": "call",
+      "source": "tropoi.representation.visual.gpu_viewer.engine.make_grid_plan",
+      "target": "tropoi.representation.visual.gpu_viewer.engine.native_nodes"
+    },
+    {
+      "kind": "call",
+      "source": "tropoi.representation.visual.gpu_viewer.engine.make_grid_plan",
+      "target": "tropoi.representation.visual.gpu_viewer.engine.roles_of"
+    },
+    {
+      "kind": "call",
+      "source": "tropoi.representation.visual.gpu_viewer.engine.make_grid_plan",
+      "target": "tropoi.representation.visual.gpu_viewer.engine.time_cell_weights"
     },
     {
       "kind": "call",
@@ -6347,6 +6732,11 @@
     },
     {
       "kind": "call",
+      "source": "tropoi.representation.visual.gpu_viewer.engine.native_nodes",
+      "target": "tropoi.representation.visual.gpu_viewer.archive.gauss_nodes"
+    },
+    {
+      "kind": "call",
       "source": "tropoi.representation.visual.gpu_viewer.engine.roles_of",
       "target": "tropoi.representation.visual.gpu_viewer.engine.coordinates"
     },
@@ -6394,6 +6784,11 @@
       "kind": "call",
       "source": "tropoi.representation.visual.gpu_viewer.launch.launch",
       "target": "tropoi.representation.visual.gpu_viewer.window.run"
+    },
+    {
+      "kind": "call",
+      "source": "tropoi.representation.visual.gpu_viewer.launch.search_roots",
+      "target": "tropoi.representation.archive.trop.is_trop"
     },
     {
       "kind": "call",
@@ -6448,6 +6843,16 @@
     {
       "kind": "self",
       "source": "tropoi.representation.visual.gpu_viewer.window.State.__init__",
+      "target": "tropoi.representation.visual.gpu_viewer.window.State.full_ranges"
+    },
+    {
+      "kind": "self",
+      "source": "tropoi.representation.visual.gpu_viewer.window.State._switch",
+      "target": "tropoi.representation.visual.gpu_viewer.window.State.allowed"
+    },
+    {
+      "kind": "self",
+      "source": "tropoi.representation.visual.gpu_viewer.window.State._switch",
       "target": "tropoi.representation.visual.gpu_viewer.window.State.full_ranges"
     },
     {
@@ -6598,12 +7003,22 @@
     {
       "kind": "self",
       "source": "tropoi.representation.visual.gpu_viewer.window.State.set_domain",
+      "target": "tropoi.representation.visual.gpu_viewer.window.State._switch"
+    },
+    {
+      "kind": "self",
+      "source": "tropoi.representation.visual.gpu_viewer.window.State.set_domain",
       "target": "tropoi.representation.visual.gpu_viewer.window.State.quantities"
     },
     {
       "kind": "self",
       "source": "tropoi.representation.visual.gpu_viewer.window.State.set_frac",
       "target": "tropoi.representation.visual.gpu_viewer.window.State.at_frac"
+    },
+    {
+      "kind": "self",
+      "source": "tropoi.representation.visual.gpu_viewer.window.State.set_quantity",
+      "target": "tropoi.representation.visual.gpu_viewer.window.State._switch"
     },
     {
       "kind": "self",
@@ -6684,11 +7099,6 @@
       "kind": "call",
       "source": "tropoi.representation.visual.gpu_viewer.window.run",
       "target": "tropoi.representation.visual.gpu_viewer.archive.fmt_time"
-    },
-    {
-      "kind": "call",
-      "source": "tropoi.representation.visual.gpu_viewer.window.run",
-      "target": "tropoi.representation.visual.gpu_viewer.archive.sigma_label"
     },
     {
       "kind": "call",
@@ -6779,6 +7189,11 @@
       "kind": "call",
       "source": "tropoi.representation.visual.grid_adapter.map_to_uniform_latlon",
       "target": "tropoi.spatial.grids.grid_interpolation.geodesic_to_latlon_grid"
+    },
+    {
+      "kind": "call",
+      "source": "tropoi.representation.visual.held_suarez_climate._checked_output",
+      "target": "tropoi.representation.archive.trop.assets_directory"
     },
     {
       "kind": "call",
@@ -9243,6 +9658,16 @@
     {
       "kind": "call",
       "source": "tropoi.representation.visual.viewer_server.ViewerSession.__init__",
+      "target": "tropoi.representation.archive.trop.is_trop"
+    },
+    {
+      "kind": "call",
+      "source": "tropoi.representation.visual.viewer_server.ViewerSession.__init__",
+      "target": "tropoi.representation.archive.trop.unpacked"
+    },
+    {
+      "kind": "call",
+      "source": "tropoi.representation.visual.viewer_server.ViewerSession.__init__",
       "target": "tropoi.representation.archive.viewer_manifest.viewer_manifest"
     },
     {
@@ -9853,6 +10278,11 @@
     {
       "kind": "call",
       "source": "tropoi.run.bve.execution._execute_solver",
+      "target": "tropoi.run.invocation.invocation"
+    },
+    {
+      "kind": "call",
+      "source": "tropoi.run.bve.execution._execute_solver",
       "target": "tropoi.spatial.initialization.bve.make_ic"
     },
     {
@@ -9964,6 +10394,11 @@
       "kind": "constructor",
       "source": "tropoi.run.continuation.ParentCheckpoint",
       "target": "tropoi.run.continuation.ParentCheckpoint.__init__"
+    },
+    {
+      "kind": "call",
+      "source": "tropoi.run.continuation.ParentCheckpoint.__init__",
+      "target": "tropoi.representation.archive.trop.is_trop"
     },
     {
       "kind": "instantiate",
@@ -10258,6 +10693,11 @@
     {
       "kind": "call",
       "source": "tropoi.run.custom.execute._integrate",
+      "target": "tropoi.run.invocation.invocation"
+    },
+    {
+      "kind": "call",
+      "source": "tropoi.run.custom.execute._integrate",
       "target": "tropoi.run.swe.runner.run_swe"
     },
     {
@@ -10284,11 +10724,6 @@
       "kind": "call",
       "source": "tropoi.run.custom.execute.execute_custom_run",
       "target": "tropoi.run.custom.execute._clean_artifacts"
-    },
-    {
-      "kind": "call",
-      "source": "tropoi.run.custom.execute.execute_custom_run",
-      "target": "tropoi.run.custom.execute._execute_solver"
     },
     {
       "kind": "call",
@@ -10337,6 +10772,16 @@
     },
     {
       "kind": "call",
+      "source": "tropoi.run.custom.planet.PreparedPlanet.from_initial_state",
+      "target": "tropoi.representation.archive.trop.is_trop"
+    },
+    {
+      "kind": "call",
+      "source": "tropoi.run.custom.planet.PreparedPlanet.from_initial_state",
+      "target": "tropoi.representation.archive.trop.unpacked"
+    },
+    {
+      "kind": "call",
       "source": "tropoi.run.custom.planet.PreparedPlanet.load",
       "target": "tropoi.representation.archive.prepared_terrain.is_prepared_terrain"
     },
@@ -10344,6 +10789,16 @@
       "kind": "call",
       "source": "tropoi.run.custom.planet.PreparedPlanet.load",
       "target": "tropoi.representation.archive.prepared_terrain.load_prepared_terrain"
+    },
+    {
+      "kind": "call",
+      "source": "tropoi.run.custom.planet.PreparedPlanet.load",
+      "target": "tropoi.representation.archive.trop.is_trop"
+    },
+    {
+      "kind": "call",
+      "source": "tropoi.run.custom.planet.PreparedPlanet.load",
+      "target": "tropoi.representation.archive.trop.unpacked"
     },
     {
       "kind": "call",
@@ -11302,6 +11757,16 @@
     },
     {
       "kind": "call",
+      "source": "tropoi.run.experiment.models._finalize",
+      "target": "tropoi.run.finalize.finalize_run"
+    },
+    {
+      "kind": "call",
+      "source": "tropoi.run.experiment.models._finished",
+      "target": "tropoi.run.finalize.completed_capsule"
+    },
+    {
+      "kind": "call",
       "source": "tropoi.run.experiment.models._flag_core",
       "target": "tropoi.run.bve.config.BVERunConfig.resolve"
     },
@@ -11413,6 +11878,16 @@
     {
       "kind": "call",
       "source": "tropoi.run.experiment.models._held_suarez",
+      "target": "tropoi.run.experiment.models._finalize"
+    },
+    {
+      "kind": "call",
+      "source": "tropoi.run.experiment.models._held_suarez",
+      "target": "tropoi.run.experiment.models._finished"
+    },
+    {
+      "kind": "call",
+      "source": "tropoi.run.experiment.models._held_suarez",
       "target": "tropoi.run.experiment.models._identity"
     },
     {
@@ -11509,6 +11984,16 @@
       "kind": "call",
       "source": "tropoi.run.experiment.models._radiative",
       "target": "tropoi.run.experiment.models._conductive_surface"
+    },
+    {
+      "kind": "call",
+      "source": "tropoi.run.experiment.models._radiative",
+      "target": "tropoi.run.experiment.models._finalize"
+    },
+    {
+      "kind": "call",
+      "source": "tropoi.run.experiment.models._radiative",
+      "target": "tropoi.run.experiment.models._finished"
     },
     {
       "kind": "call",
@@ -11637,6 +12122,11 @@
     },
     {
       "kind": "call",
+      "source": "tropoi.run.experiment.record.invocation_record",
+      "target": "tropoi.run.invocation.invocation"
+    },
+    {
+      "kind": "call",
       "source": "tropoi.run.experiment.record.prepare_run_directory",
       "target": "tropoi.run.experiment.record._check"
     },
@@ -11661,49 +12151,314 @@
       "target": "tropoi.run.experiment.record.invocation_record"
     },
     {
+      "kind": "instantiate",
+      "source": "tropoi.run.finalize._compare",
+      "target": "tropoi.representation.archive.trop.Trop"
+    },
+    {
+      "kind": "instantiate",
+      "source": "tropoi.run.finalize._compare",
+      "target": "tropoi.run.finalize.FinalizeError"
+    },
+    {
+      "kind": "call",
+      "source": "tropoi.run.finalize._held_suarez_plan",
+      "target": "tropoi.run.finalize._state_plan"
+    },
+    {
+      "kind": "call",
+      "source": "tropoi.run.finalize._held_suarez_plan",
+      "target": "tropoi.run.held_suarez.config.HeldSuarezConfig.from_dict"
+    },
+    {
+      "kind": "call",
+      "source": "tropoi.run.finalize._metadata",
+      "target": "tropoi.representation.archive.viewer_manifest.viewer_manifest"
+    },
+    {
+      "kind": "call",
+      "source": "tropoi.run.finalize._metadata",
+      "target": "tropoi.run.finalize._invocations"
+    },
+    {
+      "kind": "call",
+      "source": "tropoi.run.finalize._metadata",
+      "target": "tropoi.spatial.grids.quadrature.gauss_latitude_nodes"
+    },
+    {
+      "kind": "instantiate",
+      "source": "tropoi.run.finalize._nothing",
+      "target": "tropoi.run.finalize._Array"
+    },
+    {
+      "kind": "instantiate",
+      "source": "tropoi.run.finalize._plan",
+      "target": "tropoi.run.finalize.FinalizeError"
+    },
+    {
+      "kind": "call",
+      "source": "tropoi.run.finalize._plan",
+      "target": "tropoi.run.finalize._held_suarez_plan"
+    },
+    {
+      "kind": "call",
+      "source": "tropoi.run.finalize._plan",
+      "target": "tropoi.run.finalize._is_completed"
+    },
+    {
+      "kind": "call",
+      "source": "tropoi.run.finalize._plan",
+      "target": "tropoi.run.finalize._radiative_plan"
+    },
+    {
+      "kind": "call",
+      "source": "tropoi.run.finalize._plan",
+      "target": "tropoi.run.finalize._stack_plan"
+    },
+    {
+      "kind": "call",
+      "source": "tropoi.run.finalize._radiative_plan",
+      "target": "tropoi.run.finalize._state_plan"
+    },
+    {
+      "kind": "call",
+      "source": "tropoi.run.finalize._radiative_plan",
+      "target": "tropoi.run.radiative.config.RadiativeConfig.from_dict"
+    },
+    {
+      "kind": "instantiate",
+      "source": "tropoi.run.finalize._records",
+      "target": "tropoi.run.finalize.FinalizeError"
+    },
+    {
+      "kind": "instantiate",
+      "source": "tropoi.run.finalize._remove",
+      "target": "tropoi.run.finalize.FinalizeError"
+    },
+    {
+      "kind": "instantiate",
+      "source": "tropoi.run.finalize._require",
+      "target": "tropoi.run.finalize.FinalizeError"
+    },
+    {
+      "kind": "instantiate",
+      "source": "tropoi.run.finalize._sample_files",
+      "target": "tropoi.run.finalize.FinalizeError"
+    },
+    {
+      "kind": "call",
+      "source": "tropoi.run.finalize._spectral",
+      "target": "tropoi.run.finalize._variable"
+    },
+    {
+      "kind": "instantiate",
+      "source": "tropoi.run.finalize._stack_plan",
+      "target": "tropoi.representation.archive.capsule.CapsuleStorage"
+    },
+    {
+      "kind": "instantiate",
+      "source": "tropoi.run.finalize._stack_plan",
+      "target": "tropoi.run.finalize._Array"
+    },
+    {
+      "kind": "instantiate",
+      "source": "tropoi.run.finalize._stack_plan",
+      "target": "tropoi.run.finalize._Plan"
+    },
+    {
+      "kind": "call",
+      "source": "tropoi.run.finalize._stack_plan",
+      "target": "tropoi.run.finalize._nothing"
+    },
+    {
+      "kind": "call",
+      "source": "tropoi.run.finalize._stack_plan",
+      "target": "tropoi.run.finalize._spectral"
+    },
+    {
+      "kind": "call",
+      "source": "tropoi.run.finalize._stack_plan",
+      "target": "tropoi.run.finalize._variable"
+    },
+    {
+      "kind": "instantiate",
+      "source": "tropoi.run.finalize._state_plan",
+      "target": "tropoi.run.finalize.FinalizeError"
+    },
+    {
+      "kind": "instantiate",
+      "source": "tropoi.run.finalize._state_plan",
+      "target": "tropoi.run.finalize._Array"
+    },
+    {
+      "kind": "instantiate",
+      "source": "tropoi.run.finalize._state_plan",
+      "target": "tropoi.run.finalize._Plan"
+    },
+    {
+      "kind": "call",
+      "source": "tropoi.run.finalize._state_plan",
+      "target": "tropoi.run.finalize._levels"
+    },
+    {
+      "kind": "call",
+      "source": "tropoi.run.finalize._state_plan",
+      "target": "tropoi.run.finalize._nothing"
+    },
+    {
+      "kind": "call",
+      "source": "tropoi.run.finalize._state_plan",
+      "target": "tropoi.run.finalize._read"
+    },
+    {
+      "kind": "call",
+      "source": "tropoi.run.finalize._state_plan",
+      "target": "tropoi.run.finalize._require"
+    },
+    {
+      "kind": "call",
+      "source": "tropoi.run.finalize._state_plan",
+      "target": "tropoi.run.finalize._sample_files"
+    },
+    {
+      "kind": "call",
+      "source": "tropoi.run.finalize._state_plan",
+      "target": "tropoi.run.finalize._spectral"
+    },
+    {
+      "kind": "call",
+      "source": "tropoi.run.finalize._state_plan",
+      "target": "tropoi.run.finalize._variable"
+    },
+    {
+      "kind": "call",
+      "source": "tropoi.run.finalize._state_plan",
+      "target": "tropoi.temporal.schedule.step_at"
+    },
+    {
+      "kind": "instantiate",
+      "source": "tropoi.run.finalize.completed_capsule",
+      "target": "tropoi.representation.archive.trop.Trop"
+    },
+    {
+      "kind": "instantiate",
+      "source": "tropoi.run.finalize.completed_capsule",
+      "target": "tropoi.run.finalize.FinalizeError"
+    },
+    {
+      "kind": "call",
+      "source": "tropoi.run.finalize.completed_capsule",
+      "target": "tropoi.run.finalize._remove"
+    },
+    {
+      "kind": "call",
+      "source": "tropoi.run.finalize.completed_capsule",
+      "target": "tropoi.run.finalize.capsule_path"
+    },
+    {
+      "kind": "instantiate",
+      "source": "tropoi.run.finalize.finalize_run",
+      "target": "tropoi.representation.archive.trop.TropWriter"
+    },
+    {
+      "kind": "instantiate",
+      "source": "tropoi.run.finalize.finalize_run",
+      "target": "tropoi.run.finalize.FinalizeError"
+    },
+    {
+      "kind": "call",
+      "source": "tropoi.run.finalize.finalize_run",
+      "target": "tropoi.run.finalize._compare"
+    },
+    {
+      "kind": "call",
+      "source": "tropoi.run.finalize.finalize_run",
+      "target": "tropoi.run.finalize._metadata"
+    },
+    {
+      "kind": "call",
+      "source": "tropoi.run.finalize.finalize_run",
+      "target": "tropoi.run.finalize._plan"
+    },
+    {
+      "kind": "call",
+      "source": "tropoi.run.finalize.finalize_run",
+      "target": "tropoi.run.finalize._records"
+    },
+    {
+      "kind": "call",
+      "source": "tropoi.run.finalize.finalize_run",
+      "target": "tropoi.run.finalize._remove"
+    },
+    {
+      "kind": "call",
+      "source": "tropoi.run.finalize.finalize_run",
+      "target": "tropoi.run.finalize.capsule_path"
+    },
+    {
       "kind": "call",
       "source": "tropoi.run.held_suarez.__main__._config",
       "target": "tropoi.run.held_suarez.config.HeldSuarezConfig.from_dict"
     },
     {
       "kind": "call",
-      "source": "tropoi.run.held_suarez.__main__.main",
+      "source": "tropoi.run.held_suarez.__main__._main",
+      "target": "tropoi.run.finalize.completed_capsule"
+    },
+    {
+      "kind": "call",
+      "source": "tropoi.run.held_suarez.__main__._main",
+      "target": "tropoi.run.finalize.finalize_run"
+    },
+    {
+      "kind": "call",
+      "source": "tropoi.run.held_suarez.__main__._main",
       "target": "tropoi.run.held_suarez.__main__._add_cfg"
     },
     {
       "kind": "call",
-      "source": "tropoi.run.held_suarez.__main__.main",
+      "source": "tropoi.run.held_suarez.__main__._main",
       "target": "tropoi.run.held_suarez.__main__._config"
     },
     {
       "kind": "call",
-      "source": "tropoi.run.held_suarez.__main__.main",
+      "source": "tropoi.run.held_suarez.__main__._main",
       "target": "tropoi.run.held_suarez.checkpoint.list_checkpoints"
     },
     {
       "kind": "call",
-      "source": "tropoi.run.held_suarez.__main__.main",
+      "source": "tropoi.run.held_suarez.__main__._main",
       "target": "tropoi.run.held_suarez.checkpoint.read_checkpoint"
     },
     {
       "kind": "instantiate",
-      "source": "tropoi.run.held_suarez.__main__.main",
+      "source": "tropoi.run.held_suarez.__main__._main",
       "target": "tropoi.run.held_suarez.experiment.HeldSuarezRun"
     },
     {
       "kind": "call",
-      "source": "tropoi.run.held_suarez.__main__.main",
+      "source": "tropoi.run.held_suarez.__main__._main",
       "target": "tropoi.run.held_suarez.experiment.benchmark"
     },
     {
       "kind": "call",
-      "source": "tropoi.run.held_suarez.__main__.main",
+      "source": "tropoi.run.held_suarez.__main__._main",
       "target": "tropoi.run.held_suarez.report.build_report"
     },
     {
       "kind": "call",
-      "source": "tropoi.run.held_suarez.__main__.main",
+      "source": "tropoi.run.held_suarez.__main__._main",
       "target": "tropoi.run.held_suarez.report.write_report"
+    },
+    {
+      "kind": "call",
+      "source": "tropoi.run.held_suarez.__main__.main",
+      "target": "tropoi.run.held_suarez.__main__._main"
+    },
+    {
+      "kind": "call",
+      "source": "tropoi.run.held_suarez.__main__.main",
+      "target": "tropoi.run.invocation.command_line"
     },
     {
       "kind": "call",
@@ -11964,6 +12719,11 @@
       "kind": "call",
       "source": "tropoi.run.held_suarez.experiment.HeldSuarezRun._open",
       "target": "tropoi.run.held_suarez.statistics.OnlineStatistics.for_config"
+    },
+    {
+      "kind": "call",
+      "source": "tropoi.run.held_suarez.experiment.HeldSuarezRun._open",
+      "target": "tropoi.run.invocation.invocation"
     },
     {
       "kind": "instantiate",
@@ -12262,6 +13022,16 @@
     },
     {
       "kind": "call",
+      "source": "tropoi.run.held_suarez.report.load_run",
+      "target": "tropoi.representation.archive.trop.is_trop"
+    },
+    {
+      "kind": "call",
+      "source": "tropoi.run.held_suarez.report.load_run",
+      "target": "tropoi.representation.archive.trop.unpacked"
+    },
+    {
+      "kind": "call",
       "source": "tropoi.run.held_suarez.report.reference_tier_b",
       "target": "tropoi.run.held_suarez.report._lsq_slope"
     },
@@ -12421,6 +13191,16 @@
       "target": "tropoi.representation.archive.writer.write_run_manifest"
     },
     {
+      "kind": "call",
+      "source": "tropoi.run.lifecycle.execute_with_provenance",
+      "target": "tropoi.run.finalize.finalize_run"
+    },
+    {
+      "kind": "call",
+      "source": "tropoi.run.lifecycle.execute_with_provenance",
+      "target": "tropoi.run.invocation.invocation"
+    },
+    {
       "kind": "self",
       "source": "tropoi.run.pe.config.PERunConfig.__post_init__",
       "target": "tropoi.run.pe.config.PERunConfig._validate_snapshot_controls"
@@ -12568,6 +13348,11 @@
     {
       "kind": "call",
       "source": "tropoi.run.pe.execution._execute_solver",
+      "target": "tropoi.run.invocation.invocation"
+    },
+    {
+      "kind": "call",
+      "source": "tropoi.run.pe.execution._execute_solver",
       "target": "tropoi.run.pe.execution._persist_terrain"
     },
     {
@@ -12662,18 +13447,38 @@
     },
     {
       "kind": "call",
-      "source": "tropoi.run.radiative.__main__.main",
+      "source": "tropoi.run.radiative.__main__._main",
+      "target": "tropoi.run.finalize.completed_capsule"
+    },
+    {
+      "kind": "call",
+      "source": "tropoi.run.radiative.__main__._main",
+      "target": "tropoi.run.finalize.finalize_run"
+    },
+    {
+      "kind": "call",
+      "source": "tropoi.run.radiative.__main__._main",
       "target": "tropoi.run.radiative.__main__._config"
     },
     {
       "kind": "instantiate",
-      "source": "tropoi.run.radiative.__main__.main",
+      "source": "tropoi.run.radiative.__main__._main",
       "target": "tropoi.run.radiative.experiment.RadiativeRun"
     },
     {
       "kind": "call",
-      "source": "tropoi.run.radiative.__main__.main",
+      "source": "tropoi.run.radiative.__main__._main",
       "target": "tropoi.run.radiative.model.reference_column"
+    },
+    {
+      "kind": "call",
+      "source": "tropoi.run.radiative.__main__.main",
+      "target": "tropoi.run.invocation.command_line"
+    },
+    {
+      "kind": "call",
+      "source": "tropoi.run.radiative.__main__.main",
+      "target": "tropoi.run.radiative.__main__._main"
     },
     {
       "kind": "self",
@@ -12684,6 +13489,11 @@
       "kind": "self",
       "source": "tropoi.run.radiative.config.RadiativeConfig.canonical_json",
       "target": "tropoi.run.radiative.config.RadiativeConfig.to_dict"
+    },
+    {
+      "kind": "self",
+      "source": "tropoi.run.radiative.config.RadiativeConfig.radiation_sample_steps",
+      "target": "tropoi.run.radiative.config.RadiativeConfig.step_at"
     },
     {
       "kind": "call",
@@ -12932,6 +13742,11 @@
     },
     {
       "kind": "call",
+      "source": "tropoi.run.radiative.experiment.RadiativeRun._save_sample",
+      "target": "tropoi.run.held_suarez.checkpoint.atomic_write_bytes"
+    },
+    {
+      "kind": "call",
       "source": "tropoi.run.radiative.experiment.RadiativeRun._write_checkpoint",
       "target": "tropoi.run.held_suarez.checkpoint.atomic_write_bytes"
     },
@@ -12987,13 +13802,33 @@
     },
     {
       "kind": "call",
+      "source": "tropoi.run.radiative.experiment.RadiativeRun._write_config",
+      "target": "tropoi.run.invocation.invocation"
+    },
+    {
+      "kind": "call",
       "source": "tropoi.run.radiative.experiment.RadiativeRun._write_means",
       "target": "tropoi.run.held_suarez.checkpoint.atomic_write_bytes"
     },
     {
       "kind": "call",
+      "source": "tropoi.run.radiative.experiment.RadiativeRun._write_radiation",
+      "target": "tropoi.run.held_suarez.checkpoint.atomic_write_bytes"
+    },
+    {
+      "kind": "self",
+      "source": "tropoi.run.radiative.experiment.RadiativeRun._write_radiation",
+      "target": "tropoi.run.radiative.experiment.RadiativeRun._save_sample"
+    },
+    {
+      "kind": "call",
       "source": "tropoi.run.radiative.experiment.RadiativeRun._write_states",
       "target": "tropoi.run.held_suarez.checkpoint.atomic_write_bytes"
+    },
+    {
+      "kind": "self",
+      "source": "tropoi.run.radiative.experiment.RadiativeRun._write_states",
+      "target": "tropoi.run.radiative.experiment.RadiativeRun._save_sample"
     },
     {
       "kind": "instantiate",
@@ -13019,6 +13854,11 @@
       "kind": "self",
       "source": "tropoi.run.radiative.experiment.RadiativeRun.run",
       "target": "tropoi.run.radiative.experiment.RadiativeRun._write_checkpoint"
+    },
+    {
+      "kind": "self",
+      "source": "tropoi.run.radiative.experiment.RadiativeRun.run",
+      "target": "tropoi.run.radiative.experiment.RadiativeRun._write_radiation"
     },
     {
       "kind": "self",
@@ -13454,6 +14294,11 @@
       "kind": "call",
       "source": "tropoi.run.swe.execution._execute_solver",
       "target": "tropoi.representation.archive.writer.write_run_manifest"
+    },
+    {
+      "kind": "call",
+      "source": "tropoi.run.swe.execution._execute_solver",
+      "target": "tropoi.run.invocation.invocation"
     },
     {
       "kind": "call",
@@ -16709,6 +17554,13 @@
       "type": "function"
     },
     {
+      "id": "tropoi.cli.experiment.add_retention_argument",
+      "kind": "function",
+      "module": "tropoi.cli.experiment",
+      "qualname": "add_retention_argument",
+      "type": "function"
+    },
+    {
       "id": "tropoi.cli.experiment.add_run_arguments",
       "kind": "function",
       "module": "tropoi.cli.experiment",
@@ -16807,6 +17659,13 @@
       "type": "function"
     },
     {
+      "id": "tropoi.cli.main._cmd_finalize",
+      "kind": "function",
+      "module": "tropoi.cli.main",
+      "qualname": "_cmd_finalize",
+      "type": "function"
+    },
+    {
       "id": "tropoi.cli.main._cmd_gen",
       "kind": "function",
       "module": "tropoi.cli.main",
@@ -16902,6 +17761,13 @@
       "kind": "function",
       "module": "tropoi.cli.main",
       "qualname": "_describe_state_fields",
+      "type": "function"
+    },
+    {
+      "id": "tropoi.cli.main._dispatch",
+      "kind": "function",
+      "module": "tropoi.cli.main",
+      "qualname": "_dispatch",
       "type": "function"
     },
     {
@@ -21532,6 +22398,223 @@
       "type": "function"
     },
     {
+      "id": "tropoi.representation.archive.trop.Trop",
+      "kind": "class",
+      "module": "tropoi.representation.archive.trop",
+      "qualname": "Trop",
+      "type": "class"
+    },
+    {
+      "id": "tropoi.representation.archive.trop.Trop.__enter__",
+      "kind": "method",
+      "module": "tropoi.representation.archive.trop",
+      "qualname": "Trop.__enter__",
+      "type": "function"
+    },
+    {
+      "id": "tropoi.representation.archive.trop.Trop.__exit__",
+      "kind": "method",
+      "module": "tropoi.representation.archive.trop",
+      "qualname": "Trop.__exit__",
+      "type": "function"
+    },
+    {
+      "id": "tropoi.representation.archive.trop.Trop.__init__",
+      "kind": "method",
+      "module": "tropoi.representation.archive.trop",
+      "qualname": "Trop.__init__",
+      "type": "function"
+    },
+    {
+      "id": "tropoi.representation.archive.trop.Trop.close",
+      "kind": "method",
+      "module": "tropoi.representation.archive.trop",
+      "qualname": "Trop.close",
+      "type": "function"
+    },
+    {
+      "id": "tropoi.representation.archive.trop.Trop.frames",
+      "kind": "method",
+      "module": "tropoi.representation.archive.trop",
+      "qualname": "Trop.frames",
+      "type": "function"
+    },
+    {
+      "id": "tropoi.representation.archive.trop.Trop.open_record",
+      "kind": "method",
+      "module": "tropoi.representation.archive.trop",
+      "qualname": "Trop.open_record",
+      "type": "function"
+    },
+    {
+      "id": "tropoi.representation.archive.trop.Trop.record",
+      "kind": "method",
+      "module": "tropoi.representation.archive.trop",
+      "qualname": "Trop.record",
+      "type": "function"
+    },
+    {
+      "id": "tropoi.representation.archive.trop.Trop.times",
+      "kind": "method",
+      "module": "tropoi.representation.archive.trop",
+      "qualname": "Trop.times",
+      "type": "function"
+    },
+    {
+      "id": "tropoi.representation.archive.trop.Trop.variable",
+      "kind": "method",
+      "module": "tropoi.representation.archive.trop",
+      "qualname": "Trop.variable",
+      "type": "function"
+    },
+    {
+      "id": "tropoi.representation.archive.trop.Trop.verify",
+      "kind": "method",
+      "module": "tropoi.representation.archive.trop",
+      "qualname": "Trop.verify",
+      "type": "function"
+    },
+    {
+      "id": "tropoi.representation.archive.trop.TropError",
+      "kind": "class",
+      "module": "tropoi.representation.archive.trop",
+      "qualname": "TropError",
+      "type": "class"
+    },
+    {
+      "id": "tropoi.representation.archive.trop.TropWriter",
+      "kind": "class",
+      "module": "tropoi.representation.archive.trop",
+      "qualname": "TropWriter",
+      "type": "class"
+    },
+    {
+      "id": "tropoi.representation.archive.trop.TropWriter.__init__",
+      "kind": "method",
+      "module": "tropoi.representation.archive.trop",
+      "qualname": "TropWriter.__init__",
+      "type": "function"
+    },
+    {
+      "id": "tropoi.representation.archive.trop.TropWriter.array",
+      "kind": "method",
+      "module": "tropoi.representation.archive.trop",
+      "qualname": "TropWriter.array",
+      "type": "function"
+    },
+    {
+      "id": "tropoi.representation.archive.trop.TropWriter.close",
+      "kind": "method",
+      "module": "tropoi.representation.archive.trop",
+      "qualname": "TropWriter.close",
+      "type": "function"
+    },
+    {
+      "id": "tropoi.representation.archive.trop.TropWriter.discard",
+      "kind": "method",
+      "module": "tropoi.representation.archive.trop",
+      "qualname": "TropWriter.discard",
+      "type": "function"
+    },
+    {
+      "id": "tropoi.representation.archive.trop.TropWriter.publish",
+      "kind": "method",
+      "module": "tropoi.representation.archive.trop",
+      "qualname": "TropWriter.publish",
+      "type": "function"
+    },
+    {
+      "id": "tropoi.representation.archive.trop.TropWriter.record",
+      "kind": "method",
+      "module": "tropoi.representation.archive.trop",
+      "qualname": "TropWriter.record",
+      "type": "function"
+    },
+    {
+      "id": "tropoi.representation.archive.trop._cache_directory",
+      "kind": "function",
+      "module": "tropoi.representation.archive.trop",
+      "qualname": "_cache_directory",
+      "type": "function"
+    },
+    {
+      "id": "tropoi.representation.archive.trop._expand_records",
+      "kind": "function",
+      "module": "tropoi.representation.archive.trop",
+      "qualname": "_expand_records",
+      "type": "function"
+    },
+    {
+      "id": "tropoi.representation.archive.trop._expand_states",
+      "kind": "function",
+      "module": "tropoi.representation.archive.trop",
+      "qualname": "_expand_states",
+      "type": "function"
+    },
+    {
+      "id": "tropoi.representation.archive.trop._fsync_directory",
+      "kind": "function",
+      "module": "tropoi.representation.archive.trop",
+      "qualname": "_fsync_directory",
+      "type": "function"
+    },
+    {
+      "id": "tropoi.representation.archive.trop._remove_abandoned",
+      "kind": "function",
+      "module": "tropoi.representation.archive.trop",
+      "qualname": "_remove_abandoned",
+      "type": "function"
+    },
+    {
+      "id": "tropoi.representation.archive.trop._remove_copy",
+      "kind": "function",
+      "module": "tropoi.representation.archive.trop",
+      "qualname": "_remove_copy",
+      "type": "function"
+    },
+    {
+      "id": "tropoi.representation.archive.trop._save",
+      "kind": "function",
+      "module": "tropoi.representation.archive.trop",
+      "qualname": "_save",
+      "type": "function"
+    },
+    {
+      "id": "tropoi.representation.archive.trop._strict",
+      "kind": "function",
+      "module": "tropoi.representation.archive.trop",
+      "qualname": "_strict",
+      "type": "function"
+    },
+    {
+      "id": "tropoi.representation.archive.trop.assets_directory",
+      "kind": "function",
+      "module": "tropoi.representation.archive.trop",
+      "qualname": "assets_directory",
+      "type": "function"
+    },
+    {
+      "id": "tropoi.representation.archive.trop.is_trop",
+      "kind": "function",
+      "module": "tropoi.representation.archive.trop",
+      "qualname": "is_trop",
+      "type": "function"
+    },
+    {
+      "id": "tropoi.representation.archive.trop.source_of",
+      "kind": "function",
+      "module": "tropoi.representation.archive.trop",
+      "qualname": "source_of",
+      "type": "function"
+    },
+    {
+      "id": "tropoi.representation.archive.trop.unpacked",
+      "kind": "function",
+      "module": "tropoi.representation.archive.trop",
+      "qualname": "unpacked",
+      "type": "function"
+    },
+    {
       "id": "tropoi.representation.archive.viewer_diagnostics.diagnostics",
       "kind": "function",
       "module": "tropoi.representation.archive.viewer_diagnostics",
@@ -23653,10 +24736,31 @@
       "type": "class"
     },
     {
+      "id": "tropoi.representation.visual.gpu_viewer.archive.ArchiveInfo.__post_init__",
+      "kind": "method",
+      "module": "tropoi.representation.visual.gpu_viewer.archive",
+      "qualname": "ArchiveInfo.__post_init__",
+      "type": "function"
+    },
+    {
+      "id": "tropoi.representation.visual.gpu_viewer.archive.ArchiveInfo.level_text",
+      "kind": "method",
+      "module": "tropoi.representation.visual.gpu_viewer.archive",
+      "qualname": "ArchiveInfo.level_text",
+      "type": "function"
+    },
+    {
       "id": "tropoi.representation.visual.gpu_viewer.archive.ArchiveInfo.nlev",
       "kind": "property",
       "module": "tropoi.representation.visual.gpu_viewer.archive",
       "qualname": "ArchiveInfo.nlev",
+      "type": "function"
+    },
+    {
+      "id": "tropoi.representation.visual.gpu_viewer.archive.ArchiveInfo.on",
+      "kind": "method",
+      "module": "tropoi.representation.visual.gpu_viewer.archive",
+      "qualname": "ArchiveInfo.on",
       "type": "function"
     },
     {
@@ -23674,6 +24778,13 @@
       "type": "function"
     },
     {
+      "id": "tropoi.representation.visual.gpu_viewer.archive.ArchiveInfo.vertical_label",
+      "kind": "property",
+      "module": "tropoi.representation.visual.gpu_viewer.archive",
+      "qualname": "ArchiveInfo.vertical_label",
+      "type": "function"
+    },
+    {
       "id": "tropoi.representation.visual.gpu_viewer.archive.GpuArchive",
       "kind": "class",
       "module": "tropoi.representation.visual.gpu_viewer.archive",
@@ -23688,11 +24799,39 @@
       "type": "function"
     },
     {
+      "id": "tropoi.representation.visual.gpu_viewer.archive.GpuArchive._capsule_rows",
+      "kind": "method",
+      "module": "tropoi.representation.visual.gpu_viewer.archive",
+      "qualname": "GpuArchive._capsule_rows",
+      "type": "function"
+    },
+    {
+      "id": "tropoi.representation.visual.gpu_viewer.archive.GpuArchive._load_grids",
+      "kind": "method",
+      "module": "tropoi.representation.visual.gpu_viewer.archive",
+      "qualname": "GpuArchive._load_grids",
+      "type": "function"
+    },
+    {
       "id": "tropoi.representation.visual.gpu_viewer.archive.GpuArchive.free",
       "kind": "method",
       "module": "tropoi.representation.visual.gpu_viewer.archive",
       "qualname": "GpuArchive.free",
       "type": "function"
+    },
+    {
+      "id": "tropoi.representation.visual.gpu_viewer.archive.GpuArchive.nbytes",
+      "kind": "property",
+      "module": "tropoi.representation.visual.gpu_viewer.archive",
+      "qualname": "GpuArchive.nbytes",
+      "type": "function"
+    },
+    {
+      "id": "tropoi.representation.visual.gpu_viewer.archive.GridField",
+      "kind": "class",
+      "module": "tropoi.representation.visual.gpu_viewer.archive",
+      "qualname": "GridField",
+      "type": "class"
     },
     {
       "id": "tropoi.representation.visual.gpu_viewer.archive.Search",
@@ -23741,6 +24880,20 @@
       "kind": "method",
       "module": "tropoi.representation.visual.gpu_viewer.archive",
       "qualname": "Search.wait",
+      "type": "function"
+    },
+    {
+      "id": "tropoi.representation.visual.gpu_viewer.archive._describe_capsule",
+      "kind": "function",
+      "module": "tropoi.representation.visual.gpu_viewer.archive",
+      "qualname": "_describe_capsule",
+      "type": "function"
+    },
+    {
+      "id": "tropoi.representation.visual.gpu_viewer.archive._label",
+      "kind": "function",
+      "module": "tropoi.representation.visual.gpu_viewer.archive",
+      "qualname": "_label",
       "type": "function"
     },
     {
@@ -24010,6 +25163,13 @@
       "type": "function"
     },
     {
+      "id": "tropoi.representation.visual.gpu_viewer.engine.Engine._gridded",
+      "kind": "method",
+      "module": "tropoi.representation.visual.gpu_viewer.engine",
+      "qualname": "Engine._gridded",
+      "type": "function"
+    },
+    {
       "id": "tropoi.representation.visual.gpu_viewer.engine.Engine._kept",
       "kind": "method",
       "module": "tropoi.representation.visual.gpu_viewer.engine",
@@ -24190,6 +25350,13 @@
       "module": "tropoi.representation.visual.gpu_viewer.engine",
       "qualname": "Engine.set_layout",
       "type": "function"
+    },
+    {
+      "id": "tropoi.representation.visual.gpu_viewer.engine.GridPlan",
+      "kind": "class",
+      "module": "tropoi.representation.visual.gpu_viewer.engine",
+      "qualname": "GridPlan",
+      "type": "class"
     },
     {
       "id": "tropoi.representation.visual.gpu_viewer.engine.Memo",
@@ -24416,6 +25583,13 @@
       "type": "function"
     },
     {
+      "id": "tropoi.representation.visual.gpu_viewer.engine.make_grid_plan",
+      "kind": "function",
+      "module": "tropoi.representation.visual.gpu_viewer.engine",
+      "qualname": "make_grid_plan",
+      "type": "function"
+    },
+    {
       "id": "tropoi.representation.visual.gpu_viewer.engine.make_plan",
       "kind": "function",
       "module": "tropoi.representation.visual.gpu_viewer.engine",
@@ -24434,6 +25608,13 @@
       "kind": "function",
       "module": "tropoi.representation.visual.gpu_viewer.engine",
       "qualname": "mass_weighting",
+      "type": "function"
+    },
+    {
+      "id": "tropoi.representation.visual.gpu_viewer.engine.native_nodes",
+      "kind": "function",
+      "module": "tropoi.representation.visual.gpu_viewer.engine",
+      "qualname": "native_nodes",
       "type": "function"
     },
     {
@@ -24577,6 +25758,13 @@
       "type": "function"
     },
     {
+      "id": "tropoi.representation.visual.gpu_viewer.window.State._switch",
+      "kind": "method",
+      "module": "tropoi.representation.visual.gpu_viewer.window",
+      "qualname": "State._switch",
+      "type": "function"
+    },
+    {
       "id": "tropoi.representation.visual.gpu_viewer.window.State.advance",
       "kind": "method",
       "module": "tropoi.representation.visual.gpu_viewer.window",
@@ -24654,10 +25842,24 @@
       "type": "function"
     },
     {
+      "id": "tropoi.representation.visual.gpu_viewer.window.State.info",
+      "kind": "property",
+      "module": "tropoi.representation.visual.gpu_viewer.window",
+      "qualname": "State.info",
+      "type": "function"
+    },
+    {
       "id": "tropoi.representation.visual.gpu_viewer.window.State.limited",
       "kind": "method",
       "module": "tropoi.representation.visual.gpu_viewer.window",
       "qualname": "State.limited",
+      "type": "function"
+    },
+    {
+      "id": "tropoi.representation.visual.gpu_viewer.window.State.log",
+      "kind": "property",
+      "module": "tropoi.representation.visual.gpu_viewer.window",
+      "qualname": "State.log",
       "type": "function"
     },
     {
@@ -29274,6 +30476,20 @@
       "type": "function"
     },
     {
+      "id": "tropoi.run.experiment.models._finalize",
+      "kind": "function",
+      "module": "tropoi.run.experiment.models",
+      "qualname": "_finalize",
+      "type": "function"
+    },
+    {
+      "id": "tropoi.run.experiment.models._finished",
+      "kind": "function",
+      "module": "tropoi.run.experiment.models",
+      "qualname": "_finished",
+      "type": "function"
+    },
+    {
       "id": "tropoi.run.experiment.models._flag_core",
       "kind": "function",
       "module": "tropoi.run.experiment.models",
@@ -29463,6 +30679,181 @@
       "type": "function"
     },
     {
+      "id": "tropoi.run.finalize.FinalizeError",
+      "kind": "class",
+      "module": "tropoi.run.finalize",
+      "qualname": "FinalizeError",
+      "type": "class"
+    },
+    {
+      "id": "tropoi.run.finalize._Array",
+      "kind": "class",
+      "module": "tropoi.run.finalize",
+      "qualname": "_Array",
+      "type": "class"
+    },
+    {
+      "id": "tropoi.run.finalize._Array.description",
+      "kind": "method",
+      "module": "tropoi.run.finalize",
+      "qualname": "_Array.description",
+      "type": "function"
+    },
+    {
+      "id": "tropoi.run.finalize._Plan",
+      "kind": "class",
+      "module": "tropoi.run.finalize",
+      "qualname": "_Plan",
+      "type": "class"
+    },
+    {
+      "id": "tropoi.run.finalize._compare",
+      "kind": "function",
+      "module": "tropoi.run.finalize",
+      "qualname": "_compare",
+      "type": "function"
+    },
+    {
+      "id": "tropoi.run.finalize._held_suarez_plan",
+      "kind": "function",
+      "module": "tropoi.run.finalize",
+      "qualname": "_held_suarez_plan",
+      "type": "function"
+    },
+    {
+      "id": "tropoi.run.finalize._invocations",
+      "kind": "function",
+      "module": "tropoi.run.finalize",
+      "qualname": "_invocations",
+      "type": "function"
+    },
+    {
+      "id": "tropoi.run.finalize._is_completed",
+      "kind": "function",
+      "module": "tropoi.run.finalize",
+      "qualname": "_is_completed",
+      "type": "function"
+    },
+    {
+      "id": "tropoi.run.finalize._levels",
+      "kind": "function",
+      "module": "tropoi.run.finalize",
+      "qualname": "_levels",
+      "type": "function"
+    },
+    {
+      "id": "tropoi.run.finalize._metadata",
+      "kind": "function",
+      "module": "tropoi.run.finalize",
+      "qualname": "_metadata",
+      "type": "function"
+    },
+    {
+      "id": "tropoi.run.finalize._nothing",
+      "kind": "function",
+      "module": "tropoi.run.finalize",
+      "qualname": "_nothing",
+      "type": "function"
+    },
+    {
+      "id": "tropoi.run.finalize._plan",
+      "kind": "function",
+      "module": "tropoi.run.finalize",
+      "qualname": "_plan",
+      "type": "function"
+    },
+    {
+      "id": "tropoi.run.finalize._radiative_plan",
+      "kind": "function",
+      "module": "tropoi.run.finalize",
+      "qualname": "_radiative_plan",
+      "type": "function"
+    },
+    {
+      "id": "tropoi.run.finalize._read",
+      "kind": "function",
+      "module": "tropoi.run.finalize",
+      "qualname": "_read",
+      "type": "function"
+    },
+    {
+      "id": "tropoi.run.finalize._records",
+      "kind": "function",
+      "module": "tropoi.run.finalize",
+      "qualname": "_records",
+      "type": "function"
+    },
+    {
+      "id": "tropoi.run.finalize._remove",
+      "kind": "function",
+      "module": "tropoi.run.finalize",
+      "qualname": "_remove",
+      "type": "function"
+    },
+    {
+      "id": "tropoi.run.finalize._require",
+      "kind": "function",
+      "module": "tropoi.run.finalize",
+      "qualname": "_require",
+      "type": "function"
+    },
+    {
+      "id": "tropoi.run.finalize._sample_files",
+      "kind": "function",
+      "module": "tropoi.run.finalize",
+      "qualname": "_sample_files",
+      "type": "function"
+    },
+    {
+      "id": "tropoi.run.finalize._spectral",
+      "kind": "function",
+      "module": "tropoi.run.finalize",
+      "qualname": "_spectral",
+      "type": "function"
+    },
+    {
+      "id": "tropoi.run.finalize._stack_plan",
+      "kind": "function",
+      "module": "tropoi.run.finalize",
+      "qualname": "_stack_plan",
+      "type": "function"
+    },
+    {
+      "id": "tropoi.run.finalize._state_plan",
+      "kind": "function",
+      "module": "tropoi.run.finalize",
+      "qualname": "_state_plan",
+      "type": "function"
+    },
+    {
+      "id": "tropoi.run.finalize._variable",
+      "kind": "function",
+      "module": "tropoi.run.finalize",
+      "qualname": "_variable",
+      "type": "function"
+    },
+    {
+      "id": "tropoi.run.finalize.capsule_path",
+      "kind": "function",
+      "module": "tropoi.run.finalize",
+      "qualname": "capsule_path",
+      "type": "function"
+    },
+    {
+      "id": "tropoi.run.finalize.completed_capsule",
+      "kind": "function",
+      "module": "tropoi.run.finalize",
+      "qualname": "completed_capsule",
+      "type": "function"
+    },
+    {
+      "id": "tropoi.run.finalize.finalize_run",
+      "kind": "function",
+      "module": "tropoi.run.finalize",
+      "qualname": "finalize_run",
+      "type": "function"
+    },
+    {
       "id": "tropoi.run.held_suarez.__main__._add_cfg",
       "kind": "function",
       "module": "tropoi.run.held_suarez.__main__",
@@ -29474,6 +30865,13 @@
       "kind": "function",
       "module": "tropoi.run.held_suarez.__main__",
       "qualname": "_config",
+      "type": "function"
+    },
+    {
+      "id": "tropoi.run.held_suarez.__main__._main",
+      "kind": "function",
+      "module": "tropoi.run.held_suarez.__main__",
+      "qualname": "_main",
       "type": "function"
     },
     {
@@ -30163,6 +31561,20 @@
       "type": "function"
     },
     {
+      "id": "tropoi.run.invocation.command_line",
+      "kind": "function",
+      "module": "tropoi.run.invocation",
+      "qualname": "command_line",
+      "type": "function"
+    },
+    {
+      "id": "tropoi.run.invocation.invocation",
+      "kind": "function",
+      "module": "tropoi.run.invocation",
+      "qualname": "invocation",
+      "type": "function"
+    },
+    {
       "id": "tropoi.run.lifecycle.execute_with_provenance",
       "kind": "function",
       "module": "tropoi.run.lifecycle",
@@ -30317,6 +31729,13 @@
       "type": "function"
     },
     {
+      "id": "tropoi.run.radiative.__main__._main",
+      "kind": "function",
+      "module": "tropoi.run.radiative.__main__",
+      "qualname": "_main",
+      "type": "function"
+    },
+    {
       "id": "tropoi.run.radiative.__main__.main",
       "kind": "function",
       "module": "tropoi.run.radiative.__main__",
@@ -30363,6 +31782,13 @@
       "kind": "property",
       "module": "tropoi.run.radiative.config",
       "qualname": "RadiativeConfig.kappa",
+      "type": "function"
+    },
+    {
+      "id": "tropoi.run.radiative.config.RadiativeConfig.radiation_sample_steps",
+      "kind": "method",
+      "module": "tropoi.run.radiative.config",
+      "qualname": "RadiativeConfig.radiation_sample_steps",
       "type": "function"
     },
     {
@@ -30513,6 +31939,13 @@
       "type": "function"
     },
     {
+      "id": "tropoi.run.radiative.experiment.RadiativeRun._save_sample",
+      "kind": "method",
+      "module": "tropoi.run.radiative.experiment",
+      "qualname": "RadiativeRun._save_sample",
+      "type": "function"
+    },
+    {
       "id": "tropoi.run.radiative.experiment.RadiativeRun._write_checkpoint",
       "kind": "method",
       "module": "tropoi.run.radiative.experiment",
@@ -30531,6 +31964,13 @@
       "kind": "method",
       "module": "tropoi.run.radiative.experiment",
       "qualname": "RadiativeRun._write_means",
+      "type": "function"
+    },
+    {
+      "id": "tropoi.run.radiative.experiment.RadiativeRun._write_radiation",
+      "kind": "method",
+      "module": "tropoi.run.radiative.experiment",
+      "qualname": "RadiativeRun._write_radiation",
       "type": "function"
     },
     {

@@ -32,9 +32,25 @@ flowchart LR
         n_tropoi_orepresentation_oarchive_oheld__suarez_o__read__config["#95;read#95;config()"]
         n_tropoi_orepresentation_oarchive_oheld__suarez_ois__held__suarez__experiment["is#95;held#95;suarez#95;experiment()"]
     end
+    subgraph g_tropoi_orepresentation_oarchive_olocal__resource["representation.archive.local#95;resource"]
+        n_tropoi_orepresentation_oarchive_olocal__resource_oresource["resource()"]
+    end
     subgraph g_tropoi_orepresentation_oarchive_oradiative["representation.archive.radiative"]
         n_tropoi_orepresentation_oarchive_oradiative_oRadiativeStorage{{"RadiativeStorage"}}
         n_tropoi_orepresentation_oarchive_oradiative_oRadiativeStorage_o____init____["RadiativeStorage.#95;#95;init#95;#95;()"]
+    end
+    subgraph g_tropoi_orepresentation_oarchive_otrop["representation.archive.trop"]
+        n_tropoi_orepresentation_oarchive_otrop_oTrop{{"Trop"}}
+        n_tropoi_orepresentation_oarchive_otrop_oTrop_o____init____["Trop.#95;#95;init#95;#95;()"]
+        n_tropoi_orepresentation_oarchive_otrop_o__cache__directory["#95;cache#95;directory()"]
+        n_tropoi_orepresentation_oarchive_otrop_o__expand__records["#95;expand#95;records()"]
+        n_tropoi_orepresentation_oarchive_otrop_o__expand__states["#95;expand#95;states()"]
+        n_tropoi_orepresentation_oarchive_otrop_o__remove__abandoned["#95;remove#95;abandoned()"]
+        n_tropoi_orepresentation_oarchive_otrop_o__save["#95;save()"]
+        n_tropoi_orepresentation_oarchive_otrop_oassets__directory["assets#95;directory()"]
+        n_tropoi_orepresentation_oarchive_otrop_ois__trop["is#95;trop()"]
+        n_tropoi_orepresentation_oarchive_otrop_osource__of["source#95;of()"]
+        n_tropoi_orepresentation_oarchive_otrop_ounpacked["unpacked()"]
     end
     subgraph g_tropoi_orepresentation_ovisual_ocompose["representation.visual.compose"]
         n_tropoi_orepresentation_ovisual_ocompose_o__time__axis["#95;time#95;axis()"]
@@ -85,6 +101,7 @@ flowchart LR
     n_tropoi_ocli_omain_o__cmd__plot --> n_tropoi_ocli_omain_o__print__quantities
     n_tropoi_ocli_omain_o__cmd__plot --> n_tropoi_ocli_omain_o__resolve__inspect__target
     n_tropoi_ocli_omain_o__cmd__plot --> n_tropoi_orepresentation_oarchive_ocapsule_oopen__simulation
+    n_tropoi_ocli_omain_o__cmd__plot --> n_tropoi_orepresentation_oarchive_otrop_osource__of
     n_tropoi_ocli_omain_o__cmd__plot --> n_tropoi_orepresentation_ovisual_ocompose_odefault__output__path
     n_tropoi_ocli_omain_o__cmd__plot --> n_tropoi_orepresentation_ovisual_ocompose_oresolve__snapshots
     n_tropoi_ocli_omain_o__cmd__plot -->|instantiate| n_tropoi_orepresentation_ovisual_oevaluate_oRunFields
@@ -100,6 +117,8 @@ flowchart LR
     n_tropoi_ocli_omain_o__plot__view -->|instantiate| n_tropoi_orepresentation_ovisual_oviews_oSigma
     n_tropoi_ocli_omain_o__plot__view -->|instantiate| n_tropoi_orepresentation_ovisual_oviews_oStreamfunctionContours
     n_tropoi_ocli_omain_o__plot__view -->|instantiate| n_tropoi_orepresentation_ovisual_oviews_oStreamlines
+    n_tropoi_ocli_omain_o__resolve__inspect__target --> n_tropoi_orepresentation_oarchive_otrop_ois__trop
+    n_tropoi_ocli_omain_o__resolve__inspect__target --> n_tropoi_orepresentation_oarchive_otrop_ounpacked
     n_tropoi_orepresentation_oarchive_ocapsule_oCapsuleStorage -->|#95;#95;init#95;#95;| n_tropoi_orepresentation_oarchive_ocapsule_oCapsuleStorage_o____init____
     n_tropoi_orepresentation_oarchive_ocapsule_o__read__json__object -->|instantiate| n_tropoi_orepresentation_oarchive_ocapsule_oCapsuleError
     n_tropoi_orepresentation_oarchive_ocapsule_oopen__simulation --> n_tropoi_orepresentation_oarchive_ocapsule_oopen__storage
@@ -113,12 +132,27 @@ flowchart LR
     n_tropoi_orepresentation_oarchive_ocapsule_oopen__storage --> n_tropoi_orepresentation_oarchive_oheld__suarez_ois__held__suarez__experiment
     n_tropoi_orepresentation_oarchive_ocapsule_oopen__storage -->|instantiate| n_tropoi_orepresentation_oarchive_oradiative_oRadiativeStorage
     n_tropoi_orepresentation_oarchive_ocapsule_oresolve__run__directory -->|instantiate| n_tropoi_orepresentation_oarchive_ocapsule_oCapsuleError
+    n_tropoi_orepresentation_oarchive_ocapsule_oresolve__run__directory --> n_tropoi_orepresentation_oarchive_ocapsule_oresolve__run__directory
+    n_tropoi_orepresentation_oarchive_ocapsule_oresolve__run__directory --> n_tropoi_orepresentation_oarchive_otrop_ois__trop
+    n_tropoi_orepresentation_oarchive_ocapsule_oresolve__run__directory --> n_tropoi_orepresentation_oarchive_otrop_ounpacked
     n_tropoi_orepresentation_oarchive_oheld__suarez_oHeldSuarezStorage -->|#95;#95;init#95;#95;| n_tropoi_orepresentation_oarchive_oheld__suarez_oHeldSuarezStorage_o____init____
     n_tropoi_orepresentation_oarchive_oheld__suarez_oHeldSuarezStorage_o____init____ --> n_tropoi_orepresentation_oarchive_oheld__suarez_o__experiment__config
     n_tropoi_orepresentation_oarchive_oheld__suarez_oHeldSuarezStorage_o____init____ --> n_tropoi_orepresentation_oarchive_oheld__suarez_o__read__config
     n_tropoi_orepresentation_oarchive_oheld__suarez_ois__held__suarez__experiment --> n_tropoi_orepresentation_oarchive_oheld__suarez_o__experiment__config
     n_tropoi_orepresentation_oarchive_oheld__suarez_ois__held__suarez__experiment --> n_tropoi_orepresentation_oarchive_oheld__suarez_o__read__config
     n_tropoi_orepresentation_oarchive_oradiative_oRadiativeStorage -->|#95;#95;init#95;#95;| n_tropoi_orepresentation_oarchive_oradiative_oRadiativeStorage_o____init____
+    n_tropoi_orepresentation_oarchive_oradiative_oRadiativeStorage_o____init____ --> n_tropoi_orepresentation_oarchive_olocal__resource_oresource
+    n_tropoi_orepresentation_oarchive_otrop_oTrop -->|#95;#95;init#95;#95;| n_tropoi_orepresentation_oarchive_otrop_oTrop_o____init____
+    n_tropoi_orepresentation_oarchive_otrop_o__expand__records --> n_tropoi_orepresentation_oarchive_olocal__resource_oresource
+    n_tropoi_orepresentation_oarchive_otrop_o__expand__states --> n_tropoi_orepresentation_oarchive_olocal__resource_oresource
+    n_tropoi_orepresentation_oarchive_otrop_o__expand__states --> n_tropoi_orepresentation_oarchive_otrop_o__save
+    n_tropoi_orepresentation_oarchive_otrop_oassets__directory --> n_tropoi_orepresentation_oarchive_otrop_osource__of
+    n_tropoi_orepresentation_oarchive_otrop_ounpacked -->|instantiate| n_tropoi_orepresentation_oarchive_otrop_oTrop
+    n_tropoi_orepresentation_oarchive_otrop_ounpacked --> n_tropoi_orepresentation_oarchive_otrop_o__cache__directory
+    n_tropoi_orepresentation_oarchive_otrop_ounpacked --> n_tropoi_orepresentation_oarchive_otrop_o__expand__records
+    n_tropoi_orepresentation_oarchive_otrop_ounpacked --> n_tropoi_orepresentation_oarchive_otrop_o__expand__states
+    n_tropoi_orepresentation_oarchive_otrop_ounpacked --> n_tropoi_orepresentation_oarchive_otrop_o__remove__abandoned
+    n_tropoi_orepresentation_ovisual_ocompose_odefault__output__path --> n_tropoi_orepresentation_oarchive_otrop_oassets__directory
     n_tropoi_orepresentation_ovisual_ocompose_odefault__view --> n_tropoi_orepresentation_ovisual_ope__snapshots_oselect__snapshot__levels
     n_tropoi_orepresentation_ovisual_ocompose_odefault__view -->|instantiate| n_tropoi_orepresentation_ovisual_oviews_oAutoVectors
     n_tropoi_orepresentation_ovisual_ocompose_odefault__view -->|instantiate| n_tropoi_orepresentation_ovisual_oviews_oContours
@@ -142,3 +176,4 @@ flowchart LR
     class n_tropoi_orepresentation_oarchive_ocapsule_oCapsuleStorage_o____init____ truncated
     class n_tropoi_orepresentation_oarchive_oheld__suarez_oHeldSuarezStorage_o____init____ truncated
     class n_tropoi_orepresentation_oarchive_oradiative_oRadiativeStorage_o____init____ truncated
+    class n_tropoi_orepresentation_oarchive_otrop_oTrop_o____init____ truncated

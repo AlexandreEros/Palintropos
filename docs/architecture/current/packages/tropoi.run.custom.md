@@ -66,12 +66,12 @@ flowchart LR
     n_tropoi_orun_ocustom_oconfig -->|1| p_tropoi_ospatial
     n_tropoi_orun_ocustom_oconfig -->|1| p_tropoi_otemporal
     n_tropoi_orun_ocustom_oexecute -->|3| p_tropoi_orepresentation_oarchive
-    n_tropoi_orun_ocustom_oexecute -.->|1| p_tropoi_orun
+    n_tropoi_orun_ocustom_oexecute -->|2| p_tropoi_orun
     n_tropoi_orun_ocustom_oexecute -.->|3| p_tropoi_orun_obve
     n_tropoi_orun_ocustom_oexecute -.->|3| p_tropoi_orun_oswe
     n_tropoi_orun_ocustom_oexecute -->|1| p_tropoi_ospatial
     n_tropoi_orun_ocustom_oexecute -.->|1| p_tropoi_ospatial_ostates
-    n_tropoi_orun_ocustom_oplanet -.->|2| p_tropoi_orepresentation_oarchive
+    n_tropoi_orun_ocustom_oplanet -->|3| p_tropoi_orepresentation_oarchive
     n_tropoi_orun_ocustom_oplanet -.->|1| p_tropoi_orepresentation_ovisual
     n_tropoi_orun_ocustom_oplanet -->|2| p_tropoi_ospatial
     n_tropoi_orun_ocustom_oplanet -.->|2| p_tropoi_ospatial_oterrain

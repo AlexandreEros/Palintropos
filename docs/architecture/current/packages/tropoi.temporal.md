@@ -20,7 +20,7 @@ Index: [all packages](../index.md) · parent [`tropoi`](tropoi.md) · [`tropoi.t
 | `tropoi.temporal.substrate` | code | `BackwardEulerSubstrate`, `StepReport`, `SubstrateSolveError` | – |
 | `tropoi.temporal.substrate_native` | code | `_ColumnArrays`, `_ColumnInput`, `_StepScalars` | `column_input`, `describe`, `evaluate_host`, `host_library`, `is_host_scalar`, `law_parameters`, `run_step`, `scalars`, `source_view`, `specialization` |
 
-Files shipped in this directory that are **not Python and not analysed** (templates, data): `README.md`, `SAVED_RUNS.md`, `SEMI_IMPLICIT.md`. Their contents (for example JavaScript in an HTML template) are invisible to every graph here.
+Files shipped in this directory that are **not Python and not analysed** (templates, data): `README.md`, `SAVED_RUNS.md`, `SEMI_IMPLICIT.md`, `_substrate_native.cpython-313-x86_64-linux-gnu.so`. Their contents (for example JavaScript in an HTML template) are invisible to every graph here.
 
 ## Imports
 
@@ -47,6 +47,7 @@ flowchart LR
     p_tropoi_ophysics["package physics"]
     p_tropoi_orepresentation_oarchive["package representation.archive"]
     p_tropoi_orepresentation_ovisual["package representation.visual"]
+    p_tropoi_orun["package run"]
     p_tropoi_orun_oairless["package run.airless"]
     p_tropoi_orun_obve["package run.bve"]
     p_tropoi_orun_ocustom["package run.custom"]
@@ -68,6 +69,7 @@ flowchart LR
     p_tropoi_orepresentation_oarchive -->|1| n_tropoi_otemporal_oschedule
     p_tropoi_orepresentation_oarchive -->|1| n_tropoi_otemporal_osimulation
     p_tropoi_orepresentation_ovisual -.->|1| n_tropoi_otemporal_omodels
+    p_tropoi_orun -.->|1| n_tropoi_otemporal_oschedule
     p_tropoi_orun_oairless -->|1| n_tropoi_otemporal_osubstrate
     p_tropoi_orun_obve -->|2| n_tropoi_otemporal_ointegration
     p_tropoi_orun_obve -->|1| n_tropoi_otemporal_omodels
@@ -99,6 +101,7 @@ flowchart LR
     class p_tropoi_ophysics other
     class p_tropoi_orepresentation_oarchive other
     class p_tropoi_orepresentation_ovisual other
+    class p_tropoi_orun other
     class p_tropoi_orun_oairless other
     class p_tropoi_orun_obve other
     class p_tropoi_orun_ocustom other

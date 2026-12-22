@@ -9,18 +9,18 @@ Explore dependencies, call sites, possible dispatch, runtime observations and pr
 | Package | Modules | Classes | Public functions | Not analysed (non-Python files) |
 |---|---|---|---|---|
 | [`tropoi`](packages/tropoi.md) | 1 | 0 | 0 | `README.md` |
-| [`tropoi.cli`](packages/tropoi.cli.md) | 7 | 0 | 32 | `README.md` |
-| [`tropoi.numerics`](packages/tropoi.numerics.md) | 1 | 0 | 0 | – |
+| [`tropoi.cli`](packages/tropoi.cli.md) | 7 | 0 | 33 | `README.md` |
+| [`tropoi.numerics`](packages/tropoi.numerics.md) | 1 | 0 | 0 | `_native.cpython-313-x86_64-linux-gnu.so` |
 | [`tropoi.numerics.native`](packages/tropoi.numerics.native.md) | 3 | 3 | 9 | – |
-| [`tropoi.physics`](packages/tropoi.physics.md) | 21 | 35 | 48 | `README.md` |
+| [`tropoi.physics`](packages/tropoi.physics.md) | 21 | 35 | 48 | `README.md`, `_column_diffusion_native.cpython-313-x86_64-linux-gnu.so`, `_radiation_native.cpython-313-x86_64-linux-gnu.so` |
 | [`tropoi.physics.native`](packages/tropoi.physics.native.md) | 2 | 0 | 0 | – |
 | [`tropoi.physics.radiation`](packages/tropoi.physics.radiation.md) | 8 | 17 | 24 | `README.md` |
 | [`tropoi.representation`](packages/tropoi.representation.md) | 2 | 0 | 1 | `README.md` |
-| [`tropoi.representation.archive`](packages/tropoi.representation.archive.md) | 14 | 21 | 31 | `README.md` |
+| [`tropoi.representation.archive`](packages/tropoi.representation.archive.md) | 15 | 24 | 35 | `README.md` |
 | [`tropoi.representation.diagnostics`](packages/tropoi.representation.diagnostics.md) | 10 | 20 | 31 | `README.md` |
 | [`tropoi.representation.visual`](packages/tropoi.representation.visual.md) | 31 | 65 | 113 | `ATMOSPHERE_VIEW.md`, `HELD_SUAREZ_CLIMATE.md`, `README.md`, `sky_view.html`, `terrain_globe.html` |
-| [`tropoi.representation.visual.gpu_viewer`](packages/tropoi.representation.visual.gpu_viewer.md) | 8 | 16 | 58 | `README.md` |
-| [`tropoi.run`](packages/tropoi.run.md) | 4 | 4 | 7 | `README.md` |
+| [`tropoi.representation.visual.gpu_viewer`](packages/tropoi.representation.visual.gpu_viewer.md) | 8 | 18 | 60 | `README.md` |
+| [`tropoi.run`](packages/tropoi.run.md) | 6 | 7 | 12 | `README.md` |
 | [`tropoi.run.airless`](packages/tropoi.run.airless.md) | 4 | 2 | 17 | – |
 | [`tropoi.run.bve`](packages/tropoi.run.bve.md) | 5 | 2 | 3 | `README.md` |
 | [`tropoi.run.custom`](packages/tropoi.run.custom.md) | 7 | 12 | 15 | `INITIAL_STATES.md`, `README.md` |
@@ -29,7 +29,7 @@ Explore dependencies, call sites, possible dispatch, runtime observations and pr
 | [`tropoi.run.pe`](packages/tropoi.run.pe.md) | 5 | 1 | 2 | `GUIDE.md`, `README.md` |
 | [`tropoi.run.radiative`](packages/tropoi.run.radiative.md) | 5 | 2 | 17 | `README.md` |
 | [`tropoi.run.swe`](packages/tropoi.run.swe.md) | 5 | 1 | 2 | `README.md` |
-| [`tropoi.spatial`](packages/tropoi.spatial.md) | 12 | 18 | 26 | `CONVENTIONS.md`, `README.md` |
+| [`tropoi.spatial`](packages/tropoi.spatial.md) | 12 | 18 | 26 | `CONVENTIONS.md`, `README.md`, `_sigma_native.cpython-313-x86_64-linux-gnu.so` |
 | [`tropoi.spatial.grids`](packages/tropoi.spatial.grids.md) | 9 | 6 | 9 | `README.md` |
 | [`tropoi.spatial.initialization`](packages/tropoi.spatial.initialization.md) | 4 | 0 | 4 | `README.md` |
 | [`tropoi.spatial.native`](packages/tropoi.spatial.native.md) | 2 | 0 | 0 | – |
@@ -38,7 +38,7 @@ Explore dependencies, call sites, possible dispatch, runtime observations and pr
 | [`tropoi.spatial.terrain`](packages/tropoi.spatial.terrain.md) | 8 | 10 | 10 | `IMPORT.md`, `README.md` |
 | [`tropoi.spatial.transforms`](packages/tropoi.spatial.transforms.md) | 6 | 5 | 6 | `README.md` |
 | [`tropoi.spatial.transforms.cuda`](packages/tropoi.spatial.transforms.cuda.md) | 2 | 0 | 2 | `README.md`, `legendre_stages.cu`, `sh_matrix.cu` |
-| [`tropoi.temporal`](packages/tropoi.temporal.md) | 11 | 18 | 34 | `README.md`, `SAVED_RUNS.md`, `SEMI_IMPLICIT.md` |
+| [`tropoi.temporal`](packages/tropoi.temporal.md) | 11 | 18 | 34 | `README.md`, `SAVED_RUNS.md`, `SEMI_IMPLICIT.md`, `_substrate_native.cpython-313-x86_64-linux-gnu.so` |
 | [`tropoi.temporal.native`](packages/tropoi.temporal.native.md) | 2 | 0 | 0 | – |
 | [`tropoi.temporal.tendencies`](packages/tropoi.temporal.tendencies.md) | 7 | 8 | 9 | `PRIMITIVE_EQUATIONS.md`, `README.md`, `RETAINED_TRUNCATION.md`, `SHALLOW_WATER.md` |
 
@@ -49,6 +49,7 @@ Explore dependencies, call sites, possible dispatch, runtime observations and pr
 | Graph | Handler |
 |---|---|
 | [`calls/cli-capsule-command.mmd`](calls/cli-capsule-command.mmd) | `tropoi.cli.capsule._command` |
+| [`calls/cli-finalize.mmd`](calls/cli-finalize.mmd) | `tropoi.cli.main._cmd_finalize` |
 | [`calls/cli-gen.mmd`](calls/cli-gen.mmd) | `tropoi.cli.main._cmd_gen` |
 | [`calls/cli-inspect.mmd`](calls/cli-inspect.mmd) | `tropoi.cli.main._cmd_inspect` |
 | [`calls/cli-list-experiments.mmd`](calls/cli-list-experiments.mmd) | `tropoi.cli.main._cmd_list_experiments` |
@@ -79,10 +80,10 @@ Explore dependencies, call sites, possible dispatch, runtime observations and pr
 ## Coverage
 
 * Packages: 33 discovered, 33 with a page.
-* Import module records: 225 discovered (including namespace placeholders), 225 listed on a package page.
-* Classes: 284 discovered, 284 drawn on a package page (25 in [the inheritance overview](class-inheritance.mmd)).
-* Both containment views cover 27 directories, 127 Python files, 284 class definitions, leaving out files and directories that define no class.
-* CLI handlers: 15 discovered, each with a call graph.
+* Import module records: 228 discovered (including namespace placeholders), 228 listed on a package page.
+* Classes: 292 discovered, 292 drawn on a package page (25 in [the inheritance overview](class-inheritance.mmd)).
+* Both containment views cover 27 directories, 129 Python files, 292 class definitions, leaving out files and directories that define no class.
+* CLI handlers: 16 discovered, each with a call graph.
 * Public Python entry-point candidates: 45; 18 are roots of declared paths, 27 excluded with a reason.
 
 **Deliberate exclusions**

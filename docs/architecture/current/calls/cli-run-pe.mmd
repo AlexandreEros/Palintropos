@@ -20,6 +20,9 @@ flowchart LR
         n_tropoi_orepresentation_oarchive_oschema_oprovenance__blocks["provenance#95;blocks()"]
         n_tropoi_orepresentation_oarchive_oschema_ostate__schema__for["state#95;schema#95;for()"]
     end
+    subgraph g_tropoi_orepresentation_oarchive_otrop["representation.archive.trop"]
+        n_tropoi_orepresentation_oarchive_otrop_oTropWriter{{"TropWriter"}}
+    end
     subgraph g_tropoi_orepresentation_oarchive_owriter["representation.archive.writer"]
         n_tropoi_orepresentation_oarchive_owriter_oRunDirectory{{"RunDirectory"}}
         n_tropoi_orepresentation_oarchive_owriter_oRunProvenanceError{{"RunProvenanceError"}}
@@ -45,6 +48,19 @@ flowchart LR
     end
     subgraph g_tropoi_orun_obve_oexecution["run.bve.execution"]
         n_tropoi_orun_obve_oexecution_oOverwriteCleanupError{{"OverwriteCleanupError"}}
+    end
+    subgraph g_tropoi_orun_ofinalize["run.finalize"]
+        n_tropoi_orun_ofinalize_oFinalizeError{{"FinalizeError"}}
+        n_tropoi_orun_ofinalize_o__compare["#95;compare()"]
+        n_tropoi_orun_ofinalize_o__metadata["#95;metadata()"]
+        n_tropoi_orun_ofinalize_o__plan["#95;plan()"]
+        n_tropoi_orun_ofinalize_o__records["#95;records()"]
+        n_tropoi_orun_ofinalize_o__remove["#95;remove()"]
+        n_tropoi_orun_ofinalize_ocapsule__path["capsule#95;path()"]
+        n_tropoi_orun_ofinalize_ofinalize__run["finalize#95;run()"]
+    end
+    subgraph g_tropoi_orun_oinvocation["run.invocation"]
+        n_tropoi_orun_oinvocation_oinvocation["invocation()"]
     end
     subgraph g_tropoi_orun_olifecycle["run.lifecycle"]
         n_tropoi_orun_olifecycle_oexecute__with__provenance["execute#95;with#95;provenance()"]
@@ -131,12 +147,26 @@ flowchart LR
     n_tropoi_orepresentation_oarchive_owriter_oupdate__manifest__status --> n_tropoi_orepresentation_oarchive_owriter_oatomic__write__text
     n_tropoi_orepresentation_oarchive_owriter_owrite__run__manifest --> n_tropoi_orepresentation_oarchive_owriter_o__git
     n_tropoi_orepresentation_oarchive_owriter_owrite__run__manifest --> n_tropoi_orepresentation_oarchive_owriter_oatomic__write__text
+    n_tropoi_orun_ofinalize_o__compare -->|instantiate| n_tropoi_orun_ofinalize_oFinalizeError
+    n_tropoi_orun_ofinalize_o__plan -->|instantiate| n_tropoi_orun_ofinalize_oFinalizeError
+    n_tropoi_orun_ofinalize_o__records -->|instantiate| n_tropoi_orun_ofinalize_oFinalizeError
+    n_tropoi_orun_ofinalize_o__remove -->|instantiate| n_tropoi_orun_ofinalize_oFinalizeError
+    n_tropoi_orun_ofinalize_ofinalize__run -->|instantiate| n_tropoi_orepresentation_oarchive_otrop_oTropWriter
+    n_tropoi_orun_ofinalize_ofinalize__run -->|instantiate| n_tropoi_orun_ofinalize_oFinalizeError
+    n_tropoi_orun_ofinalize_ofinalize__run --> n_tropoi_orun_ofinalize_o__compare
+    n_tropoi_orun_ofinalize_ofinalize__run --> n_tropoi_orun_ofinalize_o__metadata
+    n_tropoi_orun_ofinalize_ofinalize__run --> n_tropoi_orun_ofinalize_o__plan
+    n_tropoi_orun_ofinalize_ofinalize__run --> n_tropoi_orun_ofinalize_o__records
+    n_tropoi_orun_ofinalize_ofinalize__run --> n_tropoi_orun_ofinalize_o__remove
+    n_tropoi_orun_ofinalize_ofinalize__run --> n_tropoi_orun_ofinalize_ocapsule__path
     n_tropoi_orun_olifecycle_oexecute__with__provenance --> n_tropoi_orepresentation_oarchive_oschema_oprovenance__blocks
     n_tropoi_orun_olifecycle_oexecute__with__provenance --> n_tropoi_orepresentation_oarchive_owriter_oatomic__write__text
     n_tropoi_orun_olifecycle_oexecute__with__provenance --> n_tropoi_orepresentation_oarchive_owriter_ocreate__run__dir
     n_tropoi_orun_olifecycle_oexecute__with__provenance --> n_tropoi_orepresentation_oarchive_owriter_ofailure__record
     n_tropoi_orun_olifecycle_oexecute__with__provenance --> n_tropoi_orepresentation_oarchive_owriter_oupdate__manifest__status
     n_tropoi_orun_olifecycle_oexecute__with__provenance --> n_tropoi_orepresentation_oarchive_owriter_owrite__run__manifest
+    n_tropoi_orun_olifecycle_oexecute__with__provenance --> n_tropoi_orun_ofinalize_ofinalize__run
+    n_tropoi_orun_olifecycle_oexecute__with__provenance --> n_tropoi_orun_oinvocation_oinvocation
     n_tropoi_orun_ope_oconfig_oPERunConfig_oresolve -.->|self| n_tropoi_orun_ope_oconfig_oPERunConfig_o__resolve__plots
     n_tropoi_orun_ope_oconfig_oPERunConfig_oresolve --> n_tropoi_orun_ope_oconfig_o__prepared__terrain__settings
     n_tropoi_orun_ope_oconfig_oPERunConfig_oresolve --> n_tropoi_otemporal_ointegration_o__require__finite__positive
@@ -145,6 +175,7 @@ flowchart LR
     n_tropoi_orun_ope_oexecution_o__clean__overwrite__artifacts -->|instantiate| n_tropoi_orun_obve_oexecution_oOverwriteCleanupError
     n_tropoi_orun_ope_oexecution_o__execute__solver --> n_tropoi_orepresentation_oarchive_oschema_oprovenance__blocks
     n_tropoi_orun_ope_oexecution_o__execute__solver --> n_tropoi_orepresentation_oarchive_owriter_owrite__run__manifest
+    n_tropoi_orun_ope_oexecution_o__execute__solver --> n_tropoi_orun_oinvocation_oinvocation
     n_tropoi_orun_ope_oexecution_o__execute__solver --> n_tropoi_orun_ope_oexecution_o__persist__terrain
     n_tropoi_orun_ope_oexecution_o__execute__solver --> n_tropoi_orun_ope_orunner_orun__pe
     n_tropoi_orun_ope_oexecution_o__execute__solver --> n_tropoi_ospatial_oinitialization_ope_omake__pe__ic
@@ -183,10 +214,14 @@ flowchart LR
     class n_tropoi_orepresentation_oarchive_oprepared__terrain_osave__prepared__terrain truncated
     class n_tropoi_orepresentation_oarchive_oschema_odiagnostic__definitions__for truncated
     class n_tropoi_orepresentation_oarchive_oschema_ostate__schema__for truncated
+    class n_tropoi_orepresentation_oarchive_otrop_oTropWriter truncated
     class n_tropoi_orepresentation_oarchive_owriter_omake__run__id truncated
     class n_tropoi_orepresentation_odiagnostics_ope_oPEDiagnosticsRecorder truncated
     class n_tropoi_orepresentation_ovisual_ope_orender__pe__summary truncated
     class n_tropoi_orepresentation_ovisual_ope__snapshots_orender__pe__snapshots truncated
+    class n_tropoi_orun_ofinalize_o__compare truncated
+    class n_tropoi_orun_ofinalize_o__metadata truncated
+    class n_tropoi_orun_ofinalize_o__plan truncated
     class n_tropoi_ospatial_oplanet_oPlanet_ogenerate truncated
     class n_tropoi_ospatial_osigma__coordinate_oSigmaGrid_ouniform truncated
     class n_tropoi_ospatial_ospecification_oDiscretizationSpec_ofrom__dict truncated

@@ -3,7 +3,7 @@
     {
       "direction": "down",
       "kind": "imports",
-      "module_edges": 13,
+      "module_edges": 14,
       "package_edges": 3,
       "source": "cli",
       "target": "representation",
@@ -12,8 +12,8 @@
     {
       "direction": "down",
       "kind": "imports",
-      "module_edges": 17,
-      "package_edges": 7,
+      "module_edges": 20,
+      "package_edges": 8,
       "source": "cli",
       "target": "run",
       "type_checking_only_package_edges": 0
@@ -75,8 +75,8 @@
     {
       "direction": "down",
       "kind": "imports",
-      "module_edges": 20,
-      "package_edges": 4,
+      "module_edges": 21,
+      "package_edges": 5,
       "source": "run",
       "target": "physics",
       "type_checking_only_package_edges": 0
@@ -84,8 +84,8 @@
     {
       "direction": "down",
       "kind": "imports",
-      "module_edges": 31,
-      "package_edges": 14,
+      "module_edges": 37,
+      "package_edges": 15,
       "source": "run",
       "target": "representation",
       "type_checking_only_package_edges": 0
@@ -93,8 +93,8 @@
     {
       "direction": "down",
       "kind": "imports",
-      "module_edges": 52,
-      "package_edges": 19,
+      "module_edges": 53,
+      "package_edges": 20,
       "source": "run",
       "target": "spatial",
       "type_checking_only_package_edges": 0
@@ -102,8 +102,8 @@
     {
       "direction": "down",
       "kind": "imports",
-      "module_edges": 30,
-      "package_edges": 15,
+      "module_edges": 31,
+      "package_edges": 16,
       "source": "run",
       "target": "temporal",
       "type_checking_only_package_edges": 0
@@ -181,14 +181,14 @@
       "depth": 2,
       "id": "representation",
       "internal_package_edges": 6,
-      "modules": 61,
+      "modules": 62,
       "packages": 5
     },
     {
       "depth": 1,
       "id": "run",
-      "internal_package_edges": 24,
-      "modules": 41,
+      "internal_package_edges": 26,
+      "modules": 43,
       "packages": 9
     },
     {

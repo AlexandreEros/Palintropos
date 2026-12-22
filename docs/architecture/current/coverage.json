@@ -123,9 +123,10 @@
     }
   },
   "discovered": {
-    "classes": 284,
+    "classes": 292,
     "cli_handlers": {
       "cli-capsule-command": "tropoi.cli.capsule._command",
+      "cli-finalize": "tropoi.cli.main._cmd_finalize",
       "cli-gen": "tropoi.cli.main._cmd_gen",
       "cli-inspect": "tropoi.cli.main._cmd_inspect",
       "cli-list-experiments": "tropoi.cli.main._cmd_list_experiments",
@@ -287,16 +288,16 @@
         "tropoi.temporal.hooks.rk4_real_axis_limit"
       ]
     },
-    "functions": 2428,
-    "modules": 225,
+    "functions": 2505,
+    "modules": 228,
     "packages": 33
   },
   "limits": {
     "call_sites": {
-      "builtin": 5776,
-      "external": 3763,
-      "internal": 4403,
-      "unresolved": 6311
+      "builtin": 5944,
+      "external": 3896,
+      "internal": 4635,
+      "unresolved": 6579
     },
     "dynamic_import_sites": {
       "tropoi.representation.archive.writer": 1
@@ -340,8 +341,13 @@
       "tropoi.cli": [
         "README.md"
       ],
+      "tropoi.numerics": [
+        "_native.cpython-313-x86_64-linux-gnu.so"
+      ],
       "tropoi.physics": [
-        "README.md"
+        "README.md",
+        "_column_diffusion_native.cpython-313-x86_64-linux-gnu.so",
+        "_radiation_native.cpython-313-x86_64-linux-gnu.so"
       ],
       "tropoi.physics.radiation": [
         "README.md"
@@ -393,7 +399,8 @@
       ],
       "tropoi.spatial": [
         "CONVENTIONS.md",
-        "README.md"
+        "README.md",
+        "_sigma_native.cpython-313-x86_64-linux-gnu.so"
       ],
       "tropoi.spatial.grids": [
         "README.md"
@@ -422,7 +429,8 @@
       "tropoi.temporal": [
         "README.md",
         "SAVED_RUNS.md",
-        "SEMI_IMPLICIT.md"
+        "SEMI_IMPLICIT.md",
+        "_substrate_native.cpython-313-x86_64-linux-gnu.so"
       ],
       "tropoi.temporal.tendencies": [
         "PRIMITIVE_EQUATIONS.md",
@@ -460,6 +468,21 @@
         ],
         "roots": [
           "tropoi.cli.capsule._command"
+        ]
+      },
+      "cli-finalize": {
+        "packages": [
+          "tropoi.cli",
+          "tropoi.representation.archive",
+          "tropoi.representation.visual",
+          "tropoi.run",
+          "tropoi.run.held_suarez",
+          "tropoi.run.radiative",
+          "tropoi.spatial",
+          "tropoi.spatial.grids"
+        ],
+        "roots": [
+          "tropoi.cli.main._cmd_finalize"
         ]
       },
       "cli-gen": {
@@ -722,14 +745,14 @@
         ]
       }
     },
-    "classes": 284,
+    "classes": 292,
     "classes_in_inheritance_overview": 25,
     "containment": {
-      "class": 284,
-      "module": 127,
+      "class": 292,
+      "module": 129,
       "package": 27
     },
-    "modules": 225,
+    "modules": 228,
     "package_pages": 33
   },
   "rules": {

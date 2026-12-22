@@ -17,6 +17,11 @@ flowchart LR
     subgraph g_tropoi_orepresentation_oarchive_oschema["representation.archive.schema"]
         n_tropoi_orepresentation_oarchive_oschema_oStateSchema_ofrom__manifest__dict["StateSchema.from#95;manifest#95;dict()"]
     end
+    subgraph g_tropoi_orepresentation_oarchive_otrop["representation.archive.trop"]
+        n_tropoi_orepresentation_oarchive_otrop_oTrop{{"Trop"}}
+        n_tropoi_orepresentation_oarchive_otrop_ois__trop["is#95;trop()"]
+        n_tropoi_orepresentation_oarchive_otrop_ounpacked["unpacked()"]
+    end
     subgraph g_tropoi_orepresentation_oarchive_oviewer__diagnostics["representation.archive.viewer#95;diagnostics"]
         n_tropoi_orepresentation_oarchive_oviewer__diagnostics_odiagnostics["diagnostics()"]
     end
@@ -30,13 +35,16 @@ flowchart LR
         n_tropoi_orepresentation_ovisual_ogpu__viewer_oarchive_oArchiveInfo{{"ArchiveInfo"}}
         n_tropoi_orepresentation_ovisual_ogpu__viewer_oarchive_oGpuArchive{{"GpuArchive"}}
         n_tropoi_orepresentation_ovisual_ogpu__viewer_oarchive_oGpuArchive_o____init____["GpuArchive.#95;#95;init#95;#95;()"]
+        n_tropoi_orepresentation_ovisual_ogpu__viewer_oarchive_oGridField{{"GridField"}}
         n_tropoi_orepresentation_ovisual_ogpu__viewer_oarchive_oSearch{{"Search"}}
         n_tropoi_orepresentation_ovisual_ogpu__viewer_oarchive_oSearch_o____init____["Search.#95;#95;init#95;#95;()"]
+        n_tropoi_orepresentation_ovisual_ogpu__viewer_oarchive_o__describe__capsule["#95;describe#95;capsule()"]
+        n_tropoi_orepresentation_ovisual_ogpu__viewer_oarchive_o__label["#95;label()"]
         n_tropoi_orepresentation_ovisual_ogpu__viewer_oarchive_ocandidates["candidates()"]
         n_tropoi_orepresentation_ovisual_ogpu__viewer_oarchive_odescribe["describe()"]
         n_tropoi_orepresentation_ovisual_ogpu__viewer_oarchive_ofmt__time["fmt#95;time()"]
+        n_tropoi_orepresentation_ovisual_ogpu__viewer_oarchive_ogauss__nodes["gauss#95;nodes()"]
         n_tropoi_orepresentation_ovisual_ogpu__viewer_oarchive_ois__run["is#95;run()"]
-        n_tropoi_orepresentation_ovisual_ogpu__viewer_oarchive_osigma__label["sigma#95;label()"]
     end
     subgraph g_tropoi_orepresentation_ovisual_ogpu__viewer_ocontours["representation.visual.gpu#95;viewer.contours"]
         n_tropoi_orepresentation_ovisual_ogpu__viewer_ocontours_obar["bar()"]
@@ -98,6 +106,7 @@ flowchart LR
     n_tropoi_ocli_omain_o__cmd__viewer --> n_tropoi_ocli_omain_o__error
     n_tropoi_ocli_omain_o__cmd__viewer --> n_tropoi_orepresentation_ovisual_ogpu__viewer_olaunch_olaunch
     n_tropoi_orepresentation_oarchive_oairless_ois__airless__archive --> n_tropoi_orepresentation_oarchive_olocal__resource_oresource
+    n_tropoi_orepresentation_oarchive_otrop_ounpacked -->|instantiate| n_tropoi_orepresentation_oarchive_otrop_oTrop
     n_tropoi_orepresentation_oarchive_oviewer__diagnostics_odiagnostics --> n_tropoi_orepresentation_oarchive_olocal__resource_oresource
     n_tropoi_orepresentation_oarchive_oviewer__manifest_o__columns__manifest --> n_tropoi_orepresentation_oarchive_olocal__resource_oresource
     n_tropoi_orepresentation_oarchive_oviewer__manifest_o__derived__fields --> n_tropoi_orepresentation_ovisual_oquantities_oviewer__presentation
@@ -105,6 +114,8 @@ flowchart LR
     n_tropoi_orepresentation_oarchive_oviewer__manifest_oviewer__manifest --> n_tropoi_orepresentation_oarchive_ocapsule_oopen__storage
     n_tropoi_orepresentation_oarchive_oviewer__manifest_oviewer__manifest --> n_tropoi_orepresentation_oarchive_olocal__resource_oresource
     n_tropoi_orepresentation_oarchive_oviewer__manifest_oviewer__manifest --> n_tropoi_orepresentation_oarchive_oschema_oStateSchema_ofrom__manifest__dict
+    n_tropoi_orepresentation_oarchive_oviewer__manifest_oviewer__manifest --> n_tropoi_orepresentation_oarchive_otrop_ois__trop
+    n_tropoi_orepresentation_oarchive_oviewer__manifest_oviewer__manifest --> n_tropoi_orepresentation_oarchive_otrop_ounpacked
     n_tropoi_orepresentation_oarchive_oviewer__manifest_oviewer__manifest --> n_tropoi_orepresentation_oarchive_oviewer__diagnostics_odiagnostics
     n_tropoi_orepresentation_oarchive_oviewer__manifest_oviewer__manifest --> n_tropoi_orepresentation_oarchive_oviewer__manifest_o__columns__manifest
     n_tropoi_orepresentation_oarchive_oviewer__manifest_oviewer__manifest --> n_tropoi_orepresentation_oarchive_oviewer__manifest_o__derived__fields
@@ -113,10 +124,22 @@ flowchart LR
     n_tropoi_orepresentation_oarchive_oviewer__manifest_oviewer__manifest --> n_tropoi_ospatial_oenvironment_oPlanetaryParameters_ofrom__earth__like
     n_tropoi_orepresentation_ovisual_ogpu__viewer_oarchive_oGpuArchive -->|#95;#95;init#95;#95;| n_tropoi_orepresentation_ovisual_ogpu__viewer_oarchive_oGpuArchive_o____init____
     n_tropoi_orepresentation_ovisual_ogpu__viewer_oarchive_oGpuArchive_o____init____ --> n_tropoi_orepresentation_oarchive_olocal__resource_oresource
+    n_tropoi_orepresentation_ovisual_ogpu__viewer_oarchive_oGpuArchive_o____init____ -->|instantiate| n_tropoi_orepresentation_oarchive_otrop_oTrop
+    n_tropoi_orepresentation_ovisual_ogpu__viewer_oarchive_oGpuArchive_o____init____ --> n_tropoi_orepresentation_oarchive_otrop_ois__trop
     n_tropoi_orepresentation_ovisual_ogpu__viewer_oarchive_oSearch -->|#95;#95;init#95;#95;| n_tropoi_orepresentation_ovisual_ogpu__viewer_oarchive_oSearch_o____init____
+    n_tropoi_orepresentation_ovisual_ogpu__viewer_oarchive_o__describe__capsule -->|instantiate| n_tropoi_orepresentation_oarchive_otrop_oTrop
+    n_tropoi_orepresentation_ovisual_ogpu__viewer_oarchive_o__describe__capsule -->|instantiate| n_tropoi_orepresentation_ovisual_ogpu__viewer_oarchive_oArchiveInfo
+    n_tropoi_orepresentation_ovisual_ogpu__viewer_oarchive_o__describe__capsule -->|instantiate| n_tropoi_orepresentation_ovisual_ogpu__viewer_oarchive_oGridField
+    n_tropoi_orepresentation_ovisual_ogpu__viewer_oarchive_o__describe__capsule --> n_tropoi_orepresentation_ovisual_ogpu__viewer_oarchive_o__label
+    n_tropoi_orepresentation_ovisual_ogpu__viewer_oarchive_o__describe__capsule --> n_tropoi_orepresentation_ovisual_ogpu__viewer_oarchive_ogauss__nodes
+    n_tropoi_orepresentation_ovisual_ogpu__viewer_oarchive_ocandidates --> n_tropoi_orepresentation_oarchive_otrop_ois__trop
     n_tropoi_orepresentation_ovisual_ogpu__viewer_oarchive_ocandidates --> n_tropoi_orepresentation_ovisual_ogpu__viewer_oarchive_ois__run
+    n_tropoi_orepresentation_ovisual_ogpu__viewer_oarchive_odescribe --> n_tropoi_orepresentation_oarchive_otrop_ois__trop
     n_tropoi_orepresentation_ovisual_ogpu__viewer_oarchive_odescribe --> n_tropoi_orepresentation_oarchive_oviewer__manifest_oviewer__manifest
     n_tropoi_orepresentation_ovisual_ogpu__viewer_oarchive_odescribe -->|instantiate| n_tropoi_orepresentation_ovisual_ogpu__viewer_oarchive_oArchiveInfo
+    n_tropoi_orepresentation_ovisual_ogpu__viewer_oarchive_odescribe --> n_tropoi_orepresentation_ovisual_ogpu__viewer_oarchive_o__describe__capsule
+    n_tropoi_orepresentation_ovisual_ogpu__viewer_oarchive_odescribe --> n_tropoi_orepresentation_ovisual_ogpu__viewer_oarchive_o__label
+    n_tropoi_orepresentation_ovisual_ogpu__viewer_oarchive_ois__run --> n_tropoi_orepresentation_oarchive_otrop_ois__trop
     n_tropoi_orepresentation_ovisual_ogpu__viewer_ocontours_obar --> n_tropoi_orepresentation_ovisual_ogpu__viewer_ocontours_ocolour
     n_tropoi_orepresentation_ovisual_ogpu__viewer_ocontours_obar__ticks --> n_tropoi_orepresentation_ovisual_ogpu__viewer_odisplay_olevel__text
     n_tropoi_orepresentation_ovisual_ogpu__viewer_ocontours_ocentred --> n_tropoi_orepresentation_ovisual_ogpu__viewer_ocontours_ocolour
@@ -147,6 +170,7 @@ flowchart LR
     n_tropoi_orepresentation_ovisual_ogpu__viewer_olaunch_olaunch --> n_tropoi_orepresentation_ovisual_ogpu__viewer_opicker_ochoose
     n_tropoi_orepresentation_ovisual_ogpu__viewer_olaunch_olaunch -->|instantiate| n_tropoi_orepresentation_ovisual_ogpu__viewer_owindow_oOptions
     n_tropoi_orepresentation_ovisual_ogpu__viewer_olaunch_olaunch --> n_tropoi_orepresentation_ovisual_ogpu__viewer_owindow_orun
+    n_tropoi_orepresentation_ovisual_ogpu__viewer_olaunch_osearch__roots --> n_tropoi_orepresentation_oarchive_otrop_ois__trop
     n_tropoi_orepresentation_ovisual_ogpu__viewer_opicker_ochoose --> n_tropoi_orepresentation_ovisual_ogpu__viewer_opicker_odetail
     n_tropoi_orepresentation_ovisual_ogpu__viewer_opicker_ochoose --> n_tropoi_orepresentation_ovisual_ogpu__viewer_opicker_omatching
     n_tropoi_orepresentation_ovisual_ogpu__viewer_owindow_oMeasure -->|#95;#95;init#95;#95;| n_tropoi_orepresentation_ovisual_ogpu__viewer_owindow_oMeasure_o____init____
@@ -155,7 +179,6 @@ flowchart LR
     n_tropoi_orepresentation_ovisual_ogpu__viewer_owindow_ohost__lut --> n_tropoi_orepresentation_ovisual_ogpu__viewer_oengine_olut__sequential
     n_tropoi_orepresentation_ovisual_ogpu__viewer_owindow_orun -->|instantiate| n_tropoi_orepresentation_ovisual_ogpu__viewer_oarchive_oGpuArchive
     n_tropoi_orepresentation_ovisual_ogpu__viewer_owindow_orun --> n_tropoi_orepresentation_ovisual_ogpu__viewer_oarchive_ofmt__time
-    n_tropoi_orepresentation_ovisual_ogpu__viewer_owindow_orun --> n_tropoi_orepresentation_ovisual_ogpu__viewer_oarchive_osigma__label
     n_tropoi_orepresentation_ovisual_ogpu__viewer_owindow_orun --> n_tropoi_orepresentation_ovisual_ogpu__viewer_ocontours_obar
     n_tropoi_orepresentation_ovisual_ogpu__viewer_owindow_orun --> n_tropoi_orepresentation_ovisual_ogpu__viewer_ocontours_obar__ticks
     n_tropoi_orepresentation_ovisual_ogpu__viewer_owindow_orun --> n_tropoi_orepresentation_ovisual_ogpu__viewer_ocontours_ocentred
@@ -176,11 +199,15 @@ flowchart LR
     class n_tropoi_ocli_omain_o__cmd__viewer root
     class n_tropoi_orepresentation_oarchive_ocapsule_oopen__storage truncated
     class n_tropoi_orepresentation_oarchive_oschema_oStateSchema_ofrom__manifest__dict truncated
+    class n_tropoi_orepresentation_oarchive_otrop_oTrop truncated
+    class n_tropoi_orepresentation_oarchive_otrop_ounpacked truncated
     class n_tropoi_orepresentation_oarchive_oviewer__diagnostics_odiagnostics truncated
     class n_tropoi_orepresentation_oarchive_oviewer__manifest_o__columns__manifest truncated
     class n_tropoi_orepresentation_oarchive_oviewer__manifest_o__derived__fields truncated
     class n_tropoi_orepresentation_ovisual_ogpu__viewer_oarchive_oGpuArchive_o____init____ truncated
+    class n_tropoi_orepresentation_ovisual_ogpu__viewer_oarchive_ogauss__nodes truncated
     class n_tropoi_orepresentation_ovisual_ogpu__viewer_ocontours_olabel truncated
+    class n_tropoi_orepresentation_ovisual_ogpu__viewer_odisplay_oaxis__spec truncated
     class n_tropoi_orepresentation_ovisual_ogpu__viewer_oengine_oEngine_o____init____ truncated
     class n_tropoi_orepresentation_ovisual_ogpu__viewer_oengine_olut__diverging truncated
     class n_tropoi_orepresentation_ovisual_ogpu__viewer_oengine_olut__sequential truncated

@@ -38,6 +38,7 @@ flowchart LR
         n_tropoi_orun_oheld__suarez_ostatistics["run.held#95;suarez.statistics"]
     end
     p_tropoi_ocli["package cli"]
+    p_tropoi_orepresentation_oarchive["package representation.archive"]
     p_tropoi_orun["package run"]
     p_tropoi_orun_oairless["package run.airless"]
     p_tropoi_orun_oexperiment["package run.experiment"]
@@ -59,23 +60,28 @@ flowchart LR
     p_tropoi_ocli -.->|1| n_tropoi_orun_oheld__suarez_ocheckpoint
     p_tropoi_ocli -.->|1| n_tropoi_orun_oheld__suarez_oexperiment
     p_tropoi_orun -.->|1| n_tropoi_orun_oheld__suarez_ocheckpoint
+    p_tropoi_orun -.->|1| n_tropoi_orun_oheld__suarez_oconfig
     p_tropoi_orun_oairless -->|1| n_tropoi_orun_oheld__suarez_oexperiment
     p_tropoi_orun_oexperiment -.->|1| n_tropoi_orun_oheld__suarez_ocheckpoint
     p_tropoi_orun_oexperiment -.->|1| n_tropoi_orun_oheld__suarez_oconfig
     p_tropoi_orun_oexperiment -.->|1| n_tropoi_orun_oheld__suarez_oexperiment
     p_tropoi_orun_oradiative -->|1| n_tropoi_orun_oheld__suarez_ocheckpoint
     p_tropoi_orun_oradiative -->|1| n_tropoi_orun_oheld__suarez_oexperiment
+    n_tropoi_orun_oheld__suarez_o____main____ -.->|2| p_tropoi_orun
     n_tropoi_orun_oheld__suarez_o____main____ -.->|1| p_tropoi_ospatial_ostates
     n_tropoi_orun_oheld__suarez_oconfig -->|1| p_tropoi_ospatial
     n_tropoi_orun_oheld__suarez_oconfig -->|1| p_tropoi_otemporal_otendencies
+    n_tropoi_orun_oheld__suarez_oexperiment -->|1| p_tropoi_orun
     n_tropoi_orun_oheld__suarez_oexperiment -.->|1| p_tropoi_ospatial_ostates
     n_tropoi_orun_oheld__suarez_omodel -.->|3| p_tropoi_ospatial
     n_tropoi_orun_oheld__suarez_omodel -.->|1| p_tropoi_ospatial_ostates
     n_tropoi_orun_oheld__suarez_omodel -.->|1| p_tropoi_otemporal
     n_tropoi_orun_oheld__suarez_omodel -->|2| p_tropoi_otemporal_otendencies
+    n_tropoi_orun_oheld__suarez_oreport -->|1| p_tropoi_orepresentation_oarchive
     n_tropoi_orun_oheld__suarez_oreport -.->|1| p_tropoi_ospatial_ogrids
     classDef other fill:none,stroke-dasharray:3 3
     class p_tropoi_ocli other
+    class p_tropoi_orepresentation_oarchive other
     class p_tropoi_orun other
     class p_tropoi_orun_oairless other
     class p_tropoi_orun_oexperiment other
@@ -144,4 +150,5 @@ classDiagram
 
 ## Entry paths through this package
 
+* [`calls/cli-finalize.mmd`](../calls/cli-finalize.mmd)
 * [`calls/cli-run-airless.mmd`](../calls/cli-run-airless.mmd)

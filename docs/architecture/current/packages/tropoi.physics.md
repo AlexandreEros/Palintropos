@@ -30,7 +30,7 @@ Index: [all packages](../index.md) · parent [`tropoi`](tropoi.md) · [`tropoi.p
 | `tropoi.physics.surface` | code | `ConductiveSurface`, `SlabSurface` | `drag_coefficient`, `monin_obukhov_sensible_heat_flux`, `sensible_heat_flux` |
 | `tropoi.physics.thermodynamics` | code | `ThermoRecord` | `cp_molar`, `heat_capacity`, `heat_capacity_range`, `hydrogen_rotational_cv`, `kappa` |
 
-Files shipped in this directory that are **not Python and not analysed** (templates, data): `README.md`. Their contents (for example JavaScript in an HTML template) are invisible to every graph here.
+Files shipped in this directory that are **not Python and not analysed** (templates, data): `README.md`, `_column_diffusion_native.cpython-313-x86_64-linux-gnu.so`, `_radiation_native.cpython-313-x86_64-linux-gnu.so`. Their contents (for example JavaScript in an HTML template) are invisible to every graph here.
 
 ## Imports
 
@@ -66,6 +66,7 @@ flowchart LR
     p_tropoi_ophysics_onative["package physics.native"]
     p_tropoi_ophysics_oradiation["package physics.radiation"]
     p_tropoi_orepresentation_ovisual["package representation.visual"]
+    p_tropoi_orun["package run"]
     p_tropoi_orun_oairless["package run.airless"]
     p_tropoi_orun_oexperiment["package run.experiment"]
     p_tropoi_orun_oradiative["package run.radiative"]
@@ -112,6 +113,7 @@ flowchart LR
     p_tropoi_orepresentation_ovisual -->|1| n_tropoi_ophysics_orayleigh
     p_tropoi_orepresentation_ovisual -->|1| n_tropoi_ophysics_ospecies
     p_tropoi_orepresentation_ovisual -->|1| n_tropoi_ophysics_ostar
+    p_tropoi_orun -.->|1| n_tropoi_ophysics_osubstrate
     p_tropoi_orun_oairless -->|1| n_tropoi_ophysics_oconstants
     p_tropoi_orun_oairless -->|1| n_tropoi_ophysics_oinsolation
     p_tropoi_orun_oairless -->|1| n_tropoi_ophysics_omaterials
@@ -141,6 +143,7 @@ flowchart LR
     class p_tropoi_ophysics_onative other
     class p_tropoi_ophysics_oradiation other
     class p_tropoi_orepresentation_ovisual other
+    class p_tropoi_orun other
     class p_tropoi_orun_oairless other
     class p_tropoi_orun_oexperiment other
     class p_tropoi_orun_oradiative other

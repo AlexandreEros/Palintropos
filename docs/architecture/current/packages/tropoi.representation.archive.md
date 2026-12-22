@@ -19,6 +19,7 @@ Index: [all packages](../index.md) · parent [`tropoi.representation`](tropoi.re
 | `tropoi.representation.archive.prepared_terrain` | code | `PreparedTerrainError`, `SavedTerrain` | `is_prepared_terrain`, `load_prepared_terrain`, `save_prepared_terrain`, `summary` |
 | `tropoi.representation.archive.radiative` | code | `RadiativeStorage` | – |
 | `tropoi.representation.archive.schema` | code | `SchemaError`, `StateSchema`, `UnknownSchemaVersionError`, `UnsupportedConventionError` | `canonical_field_layout`, `diagnostic_definitions_for`, `high_l_enstrophy_fraction_definition`, `infer_solver`, `infer_state_schema`, `provenance_blocks`, `state_schema_for` |
+| `tropoi.representation.archive.trop` | code | `Trop`, `TropError`, `TropWriter` | `assets_directory`, `is_trop`, `source_of`, `unpacked` |
 | `tropoi.representation.archive.viewer_diagnostics` | code | – | `diagnostics` |
 | `tropoi.representation.archive.viewer_manifest` | code | – | `viewer_manifest` |
 | `tropoi.representation.archive.writer` | code | `RunDirectory`, `RunProvenanceError` | `atomic_write_text`, `create_run_dir`, `failure_record`, `make_run_id`, `update_manifest_status`, `write_run_manifest` |
@@ -45,6 +46,7 @@ flowchart LR
         n_tropoi_orepresentation_oarchive_oprepared__terrain["representation.archive.prepared#95;terrain"]
         n_tropoi_orepresentation_oarchive_oradiative["representation.archive.radiative"]
         n_tropoi_orepresentation_oarchive_oschema["representation.archive.schema"]
+        n_tropoi_orepresentation_oarchive_otrop["representation.archive.trop"]
         n_tropoi_orepresentation_oarchive_oviewer__diagnostics["representation.archive.viewer#95;diagnostics"]
         n_tropoi_orepresentation_oarchive_oviewer__manifest["representation.archive.viewer#95;manifest"]
         n_tropoi_orepresentation_oarchive_owriter["representation.archive.writer"]
@@ -58,6 +60,7 @@ flowchart LR
     p_tropoi_orun_obve["package run.bve"]
     p_tropoi_orun_ocustom["package run.custom"]
     p_tropoi_orun_oexperiment["package run.experiment"]
+    p_tropoi_orun_oheld__suarez["package run.held#95;suarez"]
     p_tropoi_orun_ope["package run.pe"]
     p_tropoi_orun_oswe["package run.swe"]
     p_tropoi_ospatial["package spatial"]
@@ -70,26 +73,31 @@ flowchart LR
     n_tropoi_orepresentation_oarchive_ocapsule -.-> n_tropoi_orepresentation_oarchive_ope__context
     n_tropoi_orepresentation_oarchive_ocapsule -.-> n_tropoi_orepresentation_oarchive_oradiative
     n_tropoi_orepresentation_oarchive_ocapsule --> n_tropoi_orepresentation_oarchive_oschema
+    n_tropoi_orepresentation_oarchive_ocapsule --> n_tropoi_orepresentation_oarchive_otrop
     n_tropoi_orepresentation_oarchive_oheld__suarez --> n_tropoi_orepresentation_oarchive_oavailability
     n_tropoi_orepresentation_oarchive_oheld__suarez --> n_tropoi_orepresentation_oarchive_ope__context
     n_tropoi_orepresentation_oarchive_oheld__suarez --> n_tropoi_orepresentation_oarchive_oschema
     n_tropoi_orepresentation_oarchive_oinitial__state --> n_tropoi_orepresentation_oarchive_oschema
+    n_tropoi_orepresentation_oarchive_oinitial__state -.-> n_tropoi_orepresentation_oarchive_otrop
     n_tropoi_orepresentation_oarchive_ope__context -.-> n_tropoi_orepresentation_oarchive_oprepared__terrain
     n_tropoi_orepresentation_oarchive_oprepared__terrain --> n_tropoi_orepresentation_oarchive_oinitial__state
     n_tropoi_orepresentation_oarchive_oradiative --> n_tropoi_orepresentation_oarchive_olocal__resource
     n_tropoi_orepresentation_oarchive_oradiative --> n_tropoi_orepresentation_oarchive_ope__context
     n_tropoi_orepresentation_oarchive_oradiative --> n_tropoi_orepresentation_oarchive_oschema
+    n_tropoi_orepresentation_oarchive_otrop --> n_tropoi_orepresentation_oarchive_olocal__resource
     n_tropoi_orepresentation_oarchive_oviewer__diagnostics --> n_tropoi_orepresentation_oarchive_olocal__resource
     n_tropoi_orepresentation_oarchive_oviewer__manifest --> n_tropoi_orepresentation_oarchive_oairless
     n_tropoi_orepresentation_oarchive_oviewer__manifest --> n_tropoi_orepresentation_oarchive_ocapsule
     n_tropoi_orepresentation_oarchive_oviewer__manifest --> n_tropoi_orepresentation_oarchive_olocal__resource
     n_tropoi_orepresentation_oarchive_oviewer__manifest --> n_tropoi_orepresentation_oarchive_oradiative
     n_tropoi_orepresentation_oarchive_oviewer__manifest --> n_tropoi_orepresentation_oarchive_oschema
+    n_tropoi_orepresentation_oarchive_oviewer__manifest --> n_tropoi_orepresentation_oarchive_otrop
     n_tropoi_orepresentation_oarchive_oviewer__manifest --> n_tropoi_orepresentation_oarchive_oviewer__diagnostics
     p_tropoi_ocli -.->|1| n_tropoi_orepresentation_oarchive
     p_tropoi_ocli -.->|1| n_tropoi_orepresentation_oarchive_ocapsule
     p_tropoi_ocli -.->|1| n_tropoi_orepresentation_oarchive_oprepared__terrain
     p_tropoi_ocli -.->|1| n_tropoi_orepresentation_oarchive_oschema
+    p_tropoi_ocli -.->|1| n_tropoi_orepresentation_oarchive_otrop
     p_tropoi_ocli -.->|1| n_tropoi_orepresentation_oarchive_oviewer__manifest
     p_tropoi_orepresentation_ovisual -->|2| n_tropoi_orepresentation_oarchive_oairless
     p_tropoi_orepresentation_ovisual -.->|2| n_tropoi_orepresentation_oarchive_oavailability
@@ -97,19 +105,26 @@ flowchart LR
     p_tropoi_orepresentation_ovisual -->|2| n_tropoi_orepresentation_oarchive_olocal__resource
     p_tropoi_orepresentation_ovisual -->|1| n_tropoi_orepresentation_oarchive_ope__context
     p_tropoi_orepresentation_ovisual -->|2| n_tropoi_orepresentation_oarchive_oprepared__terrain
+    p_tropoi_orepresentation_ovisual -->|3| n_tropoi_orepresentation_oarchive_otrop
     p_tropoi_orepresentation_ovisual -->|1| n_tropoi_orepresentation_oarchive_oviewer__manifest
     p_tropoi_orepresentation_ovisual -.->|1| n_tropoi_orepresentation_oarchive_owriter
     p_tropoi_orepresentation_ovisual_ogpu__viewer -->|1| n_tropoi_orepresentation_oarchive_olocal__resource
+    p_tropoi_orepresentation_ovisual_ogpu__viewer -->|2| n_tropoi_orepresentation_oarchive_otrop
     p_tropoi_orepresentation_ovisual_ogpu__viewer -->|1| n_tropoi_orepresentation_oarchive_oviewer__manifest
+    p_tropoi_orun -.->|1| n_tropoi_orepresentation_oarchive_ocapsule
     p_tropoi_orun -.->|1| n_tropoi_orepresentation_oarchive_oschema
+    p_tropoi_orun -->|2| n_tropoi_orepresentation_oarchive_otrop
+    p_tropoi_orun -.->|1| n_tropoi_orepresentation_oarchive_oviewer__manifest
     p_tropoi_orun -.->|1| n_tropoi_orepresentation_oarchive_owriter
     p_tropoi_orun_obve -.->|1| n_tropoi_orepresentation_oarchive_oschema
     p_tropoi_orun_obve -.->|1| n_tropoi_orepresentation_oarchive_owriter
     p_tropoi_orun_ocustom -->|6| n_tropoi_orepresentation_oarchive_oinitial__state
     p_tropoi_orun_ocustom -.->|1| n_tropoi_orepresentation_oarchive_oprepared__terrain
     p_tropoi_orun_ocustom -.->|1| n_tropoi_orepresentation_oarchive_oschema
+    p_tropoi_orun_ocustom -->|1| n_tropoi_orepresentation_oarchive_otrop
     p_tropoi_orun_ocustom -.->|1| n_tropoi_orepresentation_oarchive_owriter
     p_tropoi_orun_oexperiment -.->|1| n_tropoi_orepresentation_oarchive_owriter
+    p_tropoi_orun_oheld__suarez -->|1| n_tropoi_orepresentation_oarchive_otrop
     p_tropoi_orun_ope -.->|2| n_tropoi_orepresentation_oarchive_oprepared__terrain
     p_tropoi_orun_ope -.->|1| n_tropoi_orepresentation_oarchive_oschema
     p_tropoi_orun_ope -.->|1| n_tropoi_orepresentation_oarchive_owriter
@@ -141,6 +156,7 @@ flowchart LR
     class p_tropoi_orun_obve other
     class p_tropoi_orun_ocustom other
     class p_tropoi_orun_oexperiment other
+    class p_tropoi_orun_oheld__suarez other
     class p_tropoi_orun_ope other
     class p_tropoi_orun_oswe other
     class p_tropoi_ospatial other
@@ -150,7 +166,7 @@ flowchart LR
 
 ## Classes
 
-21 classes, each with the functions defined in its body (`$`: class/static method; no parentheses: property). Edges: inheritance (`<|--`) and nesting (`*--`) only.
+24 classes, each with the functions defined in its body (`$`: class/static method; no parentheses: property). Edges: inheritance (`<|--`) and nesting (`*--`) only.
 
 ```mermaid
 %% Generated by tools.architecture 2.3.0. Do not edit by hand.
@@ -288,6 +304,26 @@ classDiagram
     c_tropoi_orepresentation_oarchive_oschema_oStateSchema : +to#95;manifest#95;dict()
     class c_tropoi_orepresentation_oarchive_oschema_oUnknownSchemaVersionError["UnknownSchemaVersionError (representation.archive.schema)"]
     class c_tropoi_orepresentation_oarchive_oschema_oUnsupportedConventionError["UnsupportedConventionError (representation.archive.schema)"]
+    class c_tropoi_orepresentation_oarchive_otrop_oTrop["Trop (representation.archive.trop)"]
+    c_tropoi_orepresentation_oarchive_otrop_oTrop : +#95;#95;enter#95;#95;()
+    c_tropoi_orepresentation_oarchive_otrop_oTrop : +#95;#95;exit#95;#95;()
+    c_tropoi_orepresentation_oarchive_otrop_oTrop : +#95;#95;init#95;#95;()
+    c_tropoi_orepresentation_oarchive_otrop_oTrop : +close()
+    c_tropoi_orepresentation_oarchive_otrop_oTrop : +frames()
+    c_tropoi_orepresentation_oarchive_otrop_oTrop : +open#95;record()
+    c_tropoi_orepresentation_oarchive_otrop_oTrop : +record()
+    c_tropoi_orepresentation_oarchive_otrop_oTrop : +times()
+    c_tropoi_orepresentation_oarchive_otrop_oTrop : +variable()
+    c_tropoi_orepresentation_oarchive_otrop_oTrop : +verify()
+    class c_tropoi_orepresentation_oarchive_otrop_oTropError["TropError (representation.archive.trop)"]
+    c_tropoi_orepresentation_oarchive_otrop_oTropError : external base ValueError
+    class c_tropoi_orepresentation_oarchive_otrop_oTropWriter["TropWriter (representation.archive.trop)"]
+    c_tropoi_orepresentation_oarchive_otrop_oTropWriter : +#95;#95;init#95;#95;()
+    c_tropoi_orepresentation_oarchive_otrop_oTropWriter : +array()
+    c_tropoi_orepresentation_oarchive_otrop_oTropWriter : +close()
+    c_tropoi_orepresentation_oarchive_otrop_oTropWriter : +discard()
+    c_tropoi_orepresentation_oarchive_otrop_oTropWriter : +publish()
+    c_tropoi_orepresentation_oarchive_otrop_oTropWriter : +record()
     class c_tropoi_orepresentation_oarchive_owriter_oRunDirectory["RunDirectory (representation.archive.writer)"]
     c_tropoi_orepresentation_oarchive_owriter_oRunDirectory : +#95;pointer#95;content()
     c_tropoi_orepresentation_oarchive_owriter_oRunDirectory : +#95;pointer#95;path()
@@ -305,6 +341,7 @@ classDiagram
 
 ## Entry paths through this package
 
+* [`calls/cli-finalize.mmd`](../calls/cli-finalize.mmd)
 * [`calls/cli-inspect.mmd`](../calls/cli-inspect.mmd)
 * [`calls/cli-plot.mmd`](../calls/cli-plot.mmd)
 * [`calls/cli-run-bve.mmd`](../calls/cli-run-bve.mmd)
