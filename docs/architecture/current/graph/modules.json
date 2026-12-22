@@ -1577,6 +1577,14 @@
       "scopes": [
         "module"
       ],
+      "source": "tropoi.representation.visual.gpu_viewer.engine",
+      "target": "tropoi.spatial.laplacian"
+    },
+    {
+      "kind": "imports",
+      "scopes": [
+        "module"
+      ],
       "source": "tropoi.representation.visual.gpu_viewer.launch",
       "target": "tropoi.representation.visual.gpu_viewer.archive"
     },

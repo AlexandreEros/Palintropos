@@ -39,6 +39,7 @@ flowchart LR
     end
     p_tropoi_ocli["package cli"]
     p_tropoi_orepresentation_oarchive["package representation.archive"]
+    p_tropoi_ospatial["package spatial"]
     p_tropoi_ospatial_ogrids["package spatial.grids"]
     n_tropoi_orepresentation_ovisual_ogpu__viewer_ocontours --> n_tropoi_orepresentation_ovisual_ogpu__viewer_odisplay
     n_tropoi_orepresentation_ovisual_ogpu__viewer_odisplay --> n_tropoi_orepresentation_ovisual_ogpu__viewer_oengine
@@ -53,9 +54,11 @@ flowchart LR
     p_tropoi_ocli -.->|1| n_tropoi_orepresentation_ovisual_ogpu__viewer_olaunch
     n_tropoi_orepresentation_ovisual_ogpu__viewer_oarchive -->|2| p_tropoi_orepresentation_oarchive
     n_tropoi_orepresentation_ovisual_ogpu__viewer_oarchive -.->|1| p_tropoi_ospatial_ogrids
+    n_tropoi_orepresentation_ovisual_ogpu__viewer_oengine -->|1| p_tropoi_ospatial
     classDef other fill:none,stroke-dasharray:3 3
     class p_tropoi_ocli other
     class p_tropoi_orepresentation_oarchive other
+    class p_tropoi_ospatial other
     class p_tropoi_ospatial_ogrids other
 ```
 

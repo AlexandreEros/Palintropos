@@ -5978,6 +5978,11 @@
     {
       "kind": "call",
       "source": "tropoi.representation.visual.gpu_viewer.engine.Engine.__init__",
+      "target": "tropoi.representation.visual.gpu_viewer.engine._inverse_laplacian"
+    },
+    {
+      "kind": "call",
+      "source": "tropoi.representation.visual.gpu_viewer.engine.Engine.__init__",
       "target": "tropoi.representation.visual.gpu_viewer.engine.lut_diverging"
     },
     {
@@ -6086,6 +6091,11 @@
       "target": "tropoi.representation.visual.gpu_viewer.archive.triangle"
     },
     {
+      "kind": "call",
+      "source": "tropoi.representation.visual.gpu_viewer.engine.Engine._spectral_factors",
+      "target": "tropoi.representation.visual.gpu_viewer.engine._inverse_laplacian"
+    },
+    {
       "kind": "self",
       "source": "tropoi.representation.visual.gpu_viewer.engine.Engine._spectrum",
       "target": "tropoi.representation.visual.gpu_viewer.engine.Engine._arrange"
@@ -6189,6 +6199,11 @@
       "kind": "constructor",
       "source": "tropoi.representation.visual.gpu_viewer.engine.Uploader",
       "target": "tropoi.representation.visual.gpu_viewer.engine.Uploader.__init__"
+    },
+    {
+      "kind": "call",
+      "source": "tropoi.representation.visual.gpu_viewer.engine._inverse_laplacian",
+      "target": "tropoi.spatial.laplacian.laplacian_eigenvalues"
     },
     {
       "kind": "call",
@@ -24307,6 +24322,13 @@
       "kind": "function",
       "module": "tropoi.representation.visual.gpu_viewer.engine",
       "qualname": "_grid",
+      "type": "function"
+    },
+    {
+      "id": "tropoi.representation.visual.gpu_viewer.engine._inverse_laplacian",
+      "kind": "function",
+      "module": "tropoi.representation.visual.gpu_viewer.engine",
+      "qualname": "_inverse_laplacian",
       "type": "function"
     },
     {

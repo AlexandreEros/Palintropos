@@ -49,6 +49,7 @@ flowchart LR
     p_tropoi_orepresentation_oarchive["package representation.archive"]
     p_tropoi_orepresentation_odiagnostics["package representation.diagnostics"]
     p_tropoi_orepresentation_ovisual["package representation.visual"]
+    p_tropoi_orepresentation_ovisual_ogpu__viewer["package representation.visual.gpu#95;viewer"]
     p_tropoi_orun_oairless["package run.airless"]
     p_tropoi_orun_obve["package run.bve"]
     p_tropoi_orun_ocustom["package run.custom"]
@@ -87,6 +88,7 @@ flowchart LR
     p_tropoi_orepresentation_ovisual -->|2| n_tropoi_ospatial_osigma__coordinate
     p_tropoi_orepresentation_ovisual -.->|1| n_tropoi_ospatial_otruncation
     p_tropoi_orepresentation_ovisual -->|1| n_tropoi_ospatial_owilliamson5
+    p_tropoi_orepresentation_ovisual_ogpu__viewer -->|1| n_tropoi_ospatial_olaplacian
     p_tropoi_orun_oairless -->|1| n_tropoi_ospatial_overtical
     p_tropoi_orun_obve -->|1| n_tropoi_ospatial_oplanet
     p_tropoi_orun_obve -->|1| n_tropoi_ospatial_otruncation
@@ -140,6 +142,7 @@ flowchart LR
     class p_tropoi_orepresentation_oarchive other
     class p_tropoi_orepresentation_odiagnostics other
     class p_tropoi_orepresentation_ovisual other
+    class p_tropoi_orepresentation_ovisual_ogpu__viewer other
     class p_tropoi_orun_oairless other
     class p_tropoi_orun_obve other
     class p_tropoi_orun_ocustom other

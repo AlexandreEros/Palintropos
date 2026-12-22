@@ -9,13 +9,13 @@ Nodes are analysed modules; a directed edge A -> B means A has at least one stat
 * **all imports**: every static import statement, wherever it appears;
 * **import-time**: only edges with at least one import statement at module scope (executed when the importing module is imported). Edges made only of function-scope or `if TYPE_CHECKING:` imports are dropped.
 
-Edge counts by scope set: `function`: 251, `function+module`: 9, `function+type_checking`: 1, `module`: 364, `type_checking`: 6.
+Edge counts by scope set: `function`: 251, `function+module`: 9, `function+type_checking`: 1, `module`: 365, `type_checking`: 6.
 
 | Metric | all imports | import-time |
 |---|---|---|
 | Nodes \|V\| | 195 | 195 |
-| Directed edges \|E\| | 631 | 373 |
-| Density | 0.01668 | 0.00986 |
+| Directed edges \|E\| | 632 | 374 |
+| Density | 0.016706 | 0.009886 |
 | Weakly connected components | 1 | 9 |
 | WCC sizes | 195 | 180, 8, 1, 1, 1, 1, 1, 1, 1 |
 | Strongly connected components | 191 | 195 |
@@ -26,23 +26,23 @@ Edge counts by scope set: `function`: 251, `function+module`: 9, `function+type_
 | Sources (in-degree 0) | 8 | 54 |
 | Sinks (out-degree 0) | 47 | 65 |
 | Reciprocal pairs | 1 | 0 |
-| Reciprocity | 0.00317 | 0 |
+| Reciprocity | 0.003165 | 0 |
 | In-degree min / median / max | 0 / 2 / 17 | 0 / 1 / 14 |
-| In-degree mean | 3.235897 | 1.912821 |
+| In-degree mean | 3.241026 | 1.917949 |
 | In-degree quartiles | 1, 2, 4 | 0, 1, 2 |
 | In-degree zeros | 8 | 54 |
 | Out-degree min / median / max | 0 / 2 / 27 | 0 / 1 / 10 |
-| Out-degree mean | 3.235897 | 1.912821 |
+| Out-degree mean | 3.241026 | 1.917949 |
 | Out-degree quartiles | 1, 2, 5 | 0, 1, 3 |
 | Out-degree zeros | 47 | 65 |
 | Condensation nodes | 191 | 195 |
-| Condensation edges | 614 | 373 |
+| Condensation edges | 615 | 374 |
 | Condensation sources / sinks | 8 / 47 | 54 / 65 |
 | Condensation longest path (edges) | 18 | 9 |
 
-In-degree histogram (all imports) {degree: modules}: 0: 8, 1: 52, 2: 45, 3: 25, 4: 23, 5: 8, 6: 10, 7: 6, 8: 8, 9: 1, 10: 3, 11: 2, 12: 2, 14: 1, 17: 1
+In-degree histogram (all imports) {degree: modules}: 0: 8, 1: 52, 2: 45, 3: 25, 4: 23, 5: 8, 6: 10, 7: 6, 8: 8, 9: 1, 10: 2, 11: 3, 12: 2, 14: 1, 17: 1
 
-Out-degree histogram (all imports) {degree: modules}: 0: 47, 1: 37, 2: 30, 3: 17, 4: 14, 5: 12, 6: 7, 7: 6, 8: 6, 9: 4, 10: 7, 11: 3, 13: 2, 21: 1, 22: 1, 27: 1
+Out-degree histogram (all imports) {degree: modules}: 0: 47, 1: 36, 2: 31, 3: 17, 4: 14, 5: 12, 6: 7, 7: 6, 8: 6, 9: 4, 10: 7, 11: 3, 13: 2, 21: 1, 22: 1, 27: 1
 
 **Top 10 fan-in (all imports)** (ties at cutoff: 1)
 
@@ -52,10 +52,10 @@ Out-degree histogram (all imports) {degree: modules}: 0: 47, 1: 37, 2: 30, 3: 17
 | `tropoi.spatial.sigma_coordinate` | 14 |
 | `tropoi.physics.constants` | 12 |
 | `tropoi.representation.archive.schema` | 12 |
+| `tropoi.spatial.laplacian` | 11 |
 | `tropoi.spatial.planet` | 11 |
 | `tropoi.spatial.states.primitive_equations` | 11 |
 | `tropoi.representation.visual.normalization` | 10 |
-| `tropoi.spatial.laplacian` | 10 |
 | `tropoi.spatial.specification` | 10 |
 | `tropoi.temporal.integration` | 9 |
 
@@ -90,8 +90,8 @@ Every module is mapped to its containing package (a package's `__init__` to the 
 | Metric | packages |
 |---|---|
 | Nodes \|V\| | 31 |
-| Directed edges \|E\| | 147 |
-| Density | 0.158065 |
+| Directed edges \|E\| | 148 |
+| Density | 0.15914 |
 | Weakly connected components | 1 |
 | WCC sizes | 31 |
 | Strongly connected components | 21 |
@@ -102,17 +102,17 @@ Every module is mapped to its containing package (a package's `__init__` to the 
 | Sources (in-degree 0) | 1 |
 | Sinks (out-degree 0) | 4 |
 | Reciprocal pairs | 5 |
-| Reciprocity | 0.068027 |
-| In-degree min / median / max | 0 / 4 / 15 |
-| In-degree mean | 4.741935 |
+| Reciprocity | 0.067568 |
+| In-degree min / median / max | 0 / 4 / 16 |
+| In-degree mean | 4.774194 |
 | In-degree quartiles | 2, 4, 6.5 |
 | In-degree zeros | 1 |
 | Out-degree min / median / max | 0 / 3 / 13 |
-| Out-degree mean | 4.741935 |
+| Out-degree mean | 4.774194 |
 | Out-degree quartiles | 1, 3, 8 |
 | Out-degree zeros | 4 |
 | Condensation nodes | 21 |
-| Condensation edges | 64 |
+| Condensation edges | 65 |
 | Condensation sources / sinks | 1 / 4 |
 | Condensation longest path (edges) | 9 |
 
@@ -120,7 +120,7 @@ Every module is mapped to its containing package (a package's `__init__` to the 
 
 | Node | Degree |
 |---|---|
-| `tropoi.spatial` | 15 |
+| `tropoi.spatial` | 16 |
 | `tropoi.temporal` | 11 |
 | `tropoi.temporal.tendencies` | 11 |
 | `tropoi.representation.archive` | 9 |
@@ -217,9 +217,9 @@ Module-level import edges involved: 2.
 
 ## Call graph
 
-* Nodes (functions, methods, classes): 2711
-* Edges by kind: `call` 2004, `constructor` 91, `instantiate` 671, `override` 6, `self` 534, `super` 4
-* Call sites by resolution outcome: builtin 5773, external 3765, internal 4400, unresolved 6310
+* Nodes (functions, methods, classes): 2712
+* Edges by kind: `call` 2007, `constructor` 91, `instantiate` 671, `override` 6, `self` 534, `super` 4
+* Call sites by resolution outcome: builtin 5775, external 3763, internal 4403, unresolved 6308
 
 | Scoped graph | Roots | Depth | Nodes | Edges | Truncated nodes | Reachable (unbounded) |
 |---|---|---|---|---|---|---|
@@ -238,7 +238,7 @@ Module-level import edges involved: 2.
 | `calls/cli-run-swe.mmd` | `tropoi.cli.main._cmd_run_swe` | 4 | 83 | 120 | 15 | 223 |
 | `calls/cli-terrain-run-prepare.mmd` | `tropoi.cli.terrain.run_prepare` | 4 | 46 | 63 | 4 | 101 |
 | `calls/cli-view.mmd` | `tropoi.cli.main._cmd_view` | 4 | 10 | 9 | 3 | 96 |
-| `calls/cli-viewer.mmd` | `tropoi.cli.main._cmd_viewer` | 4 | 62 | 76 | 12 | 140 |
+| `calls/cli-viewer.mmd` | `tropoi.cli.main._cmd_viewer` | 4 | 62 | 76 | 12 | 142 |
 | `calls/custom-initial-states.mmd` | `tropoi.run.custom.execute.run_initial_state`, `tropoi.run.custom.presets.initial_state_from_preset`, `tropoi.run.custom.prepare.prepare_bve_state`, `tropoi.run.custom.prepare.prepare_swe_state` | 4 | 154 | 246 | 13 | 278 |
 | `calls/experiment-from-python.mmd` | `tropoi.run.experiment.configure` | 4 | 20 | 34 | 1 | 22 |
 | `calls/sky-hypothetical.mmd` | `tropoi.representation.visual.sky.write_sky_page`, `tropoi.representation.visual.sky.standalone_page` | 4 | 16 | 18 | 1 | 17 |

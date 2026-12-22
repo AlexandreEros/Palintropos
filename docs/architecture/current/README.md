@@ -5,13 +5,13 @@
 
 | | |
 |---|---|
-| Source base commit | `d375290fb7cdaeeb73790a3e157d126980c81eb7` (clean working tree) |
+| Source base commit | `1a9f86b996c8b8b678fa72914e3c6b546011160a` (clean working tree) |
 | Analysed package | `tropoi` under `src/` |
 | Generator | `tools.architecture` 2.3.0 |
 | Toolchain | Python 3.12, grimp 3.17, networkx 3.7 |
 | Command | `python -m tools.architecture.generate` |
 
-Source working tree: **clean**. Content SHA-256: `95eeadc9656c5fd56410f15172a84839bd979acce423c2d3e7e9243bce0ce675`. Generator working tree: **clean**. Per-file hashes and scoped Git status are recorded in `metrics.json`. These describe generation time; --check verifies source and generator content hashes before reusing this context across later commits. The base commit alone does not identify uncommitted source.
+Source working tree: **clean**. Content SHA-256: `21fe15eb8584ab6dca6b3ba2f2cdef2742a1f92619459b145f610a6d84b518c4`. Generator working tree: **clean**. Per-file hashes and scoped Git status are recorded in `metrics.json`. These describe generation time; --check verifies source and generator content hashes before reusing this context across later commits. The base commit alone does not identify uncommitted source.
 
 ## Reproducing
 
@@ -167,7 +167,7 @@ The Mermaid tree and the offline atlas each contain every class definition, the 
 
 ### Call graphs (ast)
 
-Each call expression inside a function or method body (nested functions, lambdas, and comprehensions are attributed to the enclosing function) is classified as `internal` (resolved to an analysed definition), `external` (resolved to a name outside the package), `builtin` (an unshadowed builtin), or `unresolved`. Totals: builtin 5773, external 3765, internal 4400, unresolved 6310.
+Each call expression inside a function or method body (nested functions, lambdas, and comprehensions are attributed to the enclosing function) is classified as `internal` (resolved to an analysed definition), `external` (resolved to a name outside the package), `builtin` (an unshadowed builtin), or `unresolved`. Totals: builtin 5775, external 3763, internal 4403, unresolved 6308.
 
 | Edge kind | Syntax | What it claims |
 |---|---|---|

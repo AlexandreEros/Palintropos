@@ -278,6 +278,13 @@
       "module_edges": 1,
       "runtime_module_edges": 1,
       "source": "tropoi.representation.visual.gpu_viewer",
+      "target": "tropoi.spatial"
+    },
+    {
+      "kind": "imports",
+      "module_edges": 1,
+      "runtime_module_edges": 1,
+      "source": "tropoi.representation.visual.gpu_viewer",
       "target": "tropoi.spatial.grids"
     },
     {
