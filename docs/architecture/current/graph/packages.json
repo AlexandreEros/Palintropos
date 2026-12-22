@@ -19,6 +19,13 @@
       "module_edges": 1,
       "runtime_module_edges": 1,
       "source": "tropoi.cli",
+      "target": "tropoi.representation.visual.gpu_viewer"
+    },
+    {
+      "kind": "imports",
+      "module_edges": 1,
+      "runtime_module_edges": 1,
+      "source": "tropoi.cli",
       "target": "tropoi.run.airless"
     },
     {
@@ -258,6 +265,20 @@
       "runtime_module_edges": 2,
       "source": "tropoi.representation.visual",
       "target": "tropoi.temporal.tendencies"
+    },
+    {
+      "kind": "imports",
+      "module_edges": 2,
+      "runtime_module_edges": 2,
+      "source": "tropoi.representation.visual.gpu_viewer",
+      "target": "tropoi.representation.archive"
+    },
+    {
+      "kind": "imports",
+      "module_edges": 1,
+      "runtime_module_edges": 1,
+      "source": "tropoi.representation.visual.gpu_viewer",
+      "target": "tropoi.spatial.grids"
     },
     {
       "kind": "imports",
@@ -1055,6 +1076,11 @@
       "id": "tropoi.representation.visual",
       "internal_edges": 67,
       "modules": 30
+    },
+    {
+      "id": "tropoi.representation.visual.gpu_viewer",
+      "internal_edges": 10,
+      "modules": 7
     },
     {
       "id": "tropoi.run",

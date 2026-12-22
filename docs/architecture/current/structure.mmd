@@ -14,6 +14,7 @@ flowchart LR
     nDKNJBTA36EPYM["archive"]:::packageNode
     nQ7HBGIAMNTAWA["diagnostics"]:::packageNode
     n27HUT5DJ4WGUK["visual"]:::packageNode
+    nIP4A23JWDKJYC["gpu#95;viewer"]:::packageNode
     nRZVKMVHZQ5ZUK["run"]:::packageNode
     nTA54JF5K7CEVU["airless"]:::packageNode
     nXZT3ULTGZ5NLS["bve"]:::packageNode
@@ -177,6 +178,25 @@ flowchart LR
     nREIUXNPOC3NMQ["fields.py"]:::moduleNode
     nNKI6EHWH32VCQ["ScalarGridField"]:::classNode
     nPEVIZCK7JFU7U["SphericalHarmonicField"]:::classNode
+    n2Z2YV5Z46RVUM["archive.py"]:::moduleNode
+    nYFZSS5O2Y2Z52["ArchiveInfo"]:::classNode
+    nQTKZICNL7AJ6W["Search"]:::classNode
+    nSMDEGNIUZ5GFY["GpuArchive"]:::classNode
+    n5LU4RL6GFCSVC["engine.py"]:::moduleNode
+    nS6ZURI6NGPORA["Coordinate"]:::classNode
+    nDLZ7733X73UK2["Quantity"]:::classNode
+    nUIY6SCVGCKJLY["Uploader"]:::classNode
+    nF7RLIJM6NVCV2["Memo"]:::classNode
+    nEDGJQNNDJ2QKQ["SelectionError"]:::classNode
+    nWKNP4PDCUDS4Y["CoordPlan"]:::classNode
+    n6YV7ZKAW4M7QI["Plan"]:::classNode
+    nONRT65MRQYHEM["Spectrum"]:::classNode
+    nNCT4VBKD5GZII["SpectralPlan"]:::classNode
+    nR6F7C33EXZL5W["Engine"]:::classNode
+    nDK3CTXRLV7XIW["window.py"]:::moduleNode
+    n4LDNEEWOZDWKA["State"]:::classNode
+    nC6Q44FA5FXOLQ["Options"]:::classNode
+    nM4OJCPZDJDQZU["Measure"]:::classNode
     nCFD5DVLQQOT2W["held#95;suarez#95;climate.py"]:::moduleNode
     nYMMPAOKP3EFZW["SectionScale"]:::classNode
     nSHDHYNZWGX6T4["matplotlib#95;renderer.py"]:::moduleNode
@@ -431,6 +451,7 @@ flowchart LR
     nDOOQHD6TAVSC2 --> nDKNJBTA36EPYM
     nDOOQHD6TAVSC2 --> nQ7HBGIAMNTAWA
     nDOOQHD6TAVSC2 --> n27HUT5DJ4WGUK
+    n27HUT5DJ4WGUK --> nIP4A23JWDKJYC
     nLOJSI3B2CXFHQ --> nRZVKMVHZQ5ZUK
     nRZVKMVHZQ5ZUK --> nTA54JF5K7CEVU
     nRZVKMVHZQ5ZUK --> nXZT3ULTGZ5NLS
@@ -594,6 +615,25 @@ flowchart LR
     n27HUT5DJ4WGUK --> nREIUXNPOC3NMQ
     nREIUXNPOC3NMQ --> nNKI6EHWH32VCQ
     nREIUXNPOC3NMQ --> nPEVIZCK7JFU7U
+    nIP4A23JWDKJYC --> n2Z2YV5Z46RVUM
+    n2Z2YV5Z46RVUM --> nYFZSS5O2Y2Z52
+    n2Z2YV5Z46RVUM --> nQTKZICNL7AJ6W
+    n2Z2YV5Z46RVUM --> nSMDEGNIUZ5GFY
+    nIP4A23JWDKJYC --> n5LU4RL6GFCSVC
+    n5LU4RL6GFCSVC --> nS6ZURI6NGPORA
+    n5LU4RL6GFCSVC --> nDLZ7733X73UK2
+    n5LU4RL6GFCSVC --> nUIY6SCVGCKJLY
+    n5LU4RL6GFCSVC --> nF7RLIJM6NVCV2
+    n5LU4RL6GFCSVC --> nEDGJQNNDJ2QKQ
+    n5LU4RL6GFCSVC --> nWKNP4PDCUDS4Y
+    n5LU4RL6GFCSVC --> n6YV7ZKAW4M7QI
+    n5LU4RL6GFCSVC --> nONRT65MRQYHEM
+    n5LU4RL6GFCSVC --> nNCT4VBKD5GZII
+    n5LU4RL6GFCSVC --> nR6F7C33EXZL5W
+    nIP4A23JWDKJYC --> nDK3CTXRLV7XIW
+    nDK3CTXRLV7XIW --> n4LDNEEWOZDWKA
+    nDK3CTXRLV7XIW --> nC6Q44FA5FXOLQ
+    nDK3CTXRLV7XIW --> nM4OJCPZDJDQZU
     n27HUT5DJ4WGUK --> nCFD5DVLQQOT2W
     nCFD5DVLQQOT2W --> nYMMPAOKP3EFZW
     n27HUT5DJ4WGUK --> nSHDHYNZWGX6T4

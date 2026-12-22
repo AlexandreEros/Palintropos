@@ -299,5 +299,6 @@ classDiagram
 * [`calls/cli-run-pe.mmd`](../calls/cli-run-pe.mmd)
 * [`calls/cli-run-swe.mmd`](../calls/cli-run-swe.mmd)
 * [`calls/cli-terrain-run-prepare.mmd`](../calls/cli-terrain-run-prepare.mmd)
+* [`calls/cli-viewer.mmd`](../calls/cli-viewer.mmd)
 * [`calls/custom-initial-states.mmd`](../calls/custom-initial-states.mmd)
 * [`calls/sky-saved-column.mmd`](../calls/sky-saved-column.mmd)
