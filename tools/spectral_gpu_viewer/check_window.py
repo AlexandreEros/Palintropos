@@ -18,7 +18,7 @@ import numpy as np
 from tropoi.representation.visual.gpu_viewer import contours
 from tropoi.representation.visual.gpu_viewer import display
 from tropoi.representation.visual.gpu_viewer.archive import GpuArchive, Search, gauss_nodes, triangle
-from tropoi.representation.visual.gpu_viewer.engine import Engine, SelectionError, in_range, layer_weights
+from tropoi.representation.visual.gpu_viewer.engine import QUANTITIES, Engine, SelectionError, in_range, layer_weights, make_plan
 
 
 def check_display(info, log):
@@ -662,6 +662,11 @@ class Drive:
             self.draw(1)
             seen.add(s.selection()["order"]["value"])
         assert len(seen) > 1, "order m plays"
+        for move in (lambda: s.set_frac("longitude", 0.75), lambda: s.step("longitude", -3)):
+            move()
+            at = s.value["longitude"]
+            s.advance("longitude", 1e-3, 4.0, False)
+            assert s.value["longitude"] == at, "playback goes on from where the wavenumber was put"
         self.click("r:longitude:fixed")
         self.press(key.D)
         assert not s.spectral and s.role["latitude"] in ("x", "y") and "domain" not in s.selection()
@@ -671,6 +676,36 @@ class Drive:
         self.press(key.D)
         self.log("spectrum: D and its button switch domain (u -> kinetic energy), each keeps its roles; line, "
                  "triangle, magnitude and phase; E, G and their buttons; order m plays; no sum of complex coefficients")
+
+
+def check_spectral_state(eng, info, log):
+    """What a spectrum must share with the grid: the storage layout changes nothing, a blended
+    time is the blend of the coefficients; and a single-level archive has its one sigma surface."""
+    sel = dict(domain="spectral", quantity="kinetic_energy", scale="linear", time=dict(role="fixed", index=0),
+               vertical=dict(role="fixed", level=info.nlev // 2), degree=dict(role="x"), order=dict(role="y"))
+    strided = eng.fetch(eng.evaluate(sel)[0])
+    eng.set_layout("rearranged", QUANTITIES["zeta"])
+    rearranged = eng.fetch(eng.evaluate(sel)[0])
+    eng.set_layout("strided", QUANTITIES["zeta"])
+    assert np.array_equal(strided, rearranged, equal_nan=True), "the layout changes the kinetic-energy spectrum"
+
+    def coefficients(t):
+        v = eng.fetch(eng.evaluate(dict(sel, quantity="temperature", value="amplitude", time=dict(role="fixed", index=t)),
+                                   interpolate_time=True)[0]).astype(np.float64)
+        return v[0] * np.exp(1j * np.radians(v[1]))
+    a, b, half = coefficients(0), coefficients(1), coefficients(0.5)
+    err = np.nanmax(np.abs(half - (a + b) / 2)) / np.nanmax(np.abs(a))
+    assert np.nanmax(np.abs(half - a)) > 0 and np.nanmax(np.abs(half - b)) > 0, "a blended time is a saved state"
+    log(f"spectrum: kinetic energy the same in both layouts; coefficients half-way between two saved states "
+        f"against the mean of the two: max |difference| / max |c| {err:.2e}")
+
+    one = replace(info, full_levels=info.full_levels[:1], interfaces=info.interfaces[:2])
+    plan = make_plan(one, dict(quantity="temperature", time=dict(role="fixed", index=0),
+                               vertical=dict(role="fixed", sigma=float(one.full_levels[0])),
+                               latitude=dict(role="y"), longitude=dict(role="x")),
+                     dict(latitude=np.zeros(1), longitude=np.zeros(1)))
+    assert plan.kl.tolist() == [0] and plan.kw.tolist() == [1.0] and not plan.kmask.any(), "a single-level archive uses its one level"
+    log("vertical: a single-level archive uses its one level")
 
 
 def check_picker(info, log):
@@ -742,6 +777,7 @@ def run(info, options, shots=None, log=print):
     check_mass(eng, info, log)
     check_band(eng, info, log)
     check_spectra(eng, info, log)
+    check_spectral_state(eng, info, log)
     del eng
     arch.free()
     cp.get_default_memory_pool().free_all_blocks()

@@ -878,6 +878,8 @@ def sigma_bracket(full, s):
     full = np.asarray(full, dtype=np.float64)
     if s < full[0] * (1 - END_TOLERANCE) or s > full[-1] * (1 + END_TOLERANCE):
         return 0, 0.0, True
+    if full.size == 1:                         # one level: its value, nothing to interpolate
+        return 0, 0.0, False
     k = int(np.clip(np.searchsorted(full, s, side="right") - 1, 0, full.size - 2))
     ls = np.log(full)
     w = float(np.clip((math.log(s) - ls[k]) / (ls[k + 1] - ls[k]), 0.0, 1.0))
@@ -1040,7 +1042,10 @@ def make_plan(info, sel, points=None, interpolate_time=False, allow_fold=True) -
         else:
             s = float(v["sigma"])
             k, w, masked = sigma_bracket(full, s)
-            if not masked:
+            if not masked and full.size == 1:
+                kl.append(k)
+                kw.append(1.0)
+            elif not masked:
                 kl += [k, k + 1]
                 kw += [1 - w, w]
             ksig.append(s)
@@ -1277,7 +1282,7 @@ class SpectralPlan:
         return QUANTITIES[self.sp.id]
 
 
-def make_spectral_plan(info, sel) -> SpectralPlan:
+def make_spectral_plan(info, sel, interpolate_time=False) -> SpectralPlan:
     """``sel``: domain "spectral"; quantity; value power (default) or amplitude (magnitude and
     phase); scale log or linear; time and vertical as on the grid; degree and order each x, y,
     fixed (``value``, an integer) or, for power, reduce (``op`` sum, min or max over the band)."""
@@ -1325,7 +1330,7 @@ def make_spectral_plan(info, sel) -> SpectralPlan:
     base = "zeta" if sp.ke else sp.id
     gsel = dict(quantity=base, time=sel["time"], vertical=sel.get("vertical") or {"role": "none"},
                 latitude=dict(role="fixed", value=0.0), longitude=dict(role="fixed", value=0.0))
-    taps = make_plan(info, gsel, allow_fold=value == "amplitude")
+    taps = make_plan(info, gsel, interpolate_time=interpolate_time, allow_fold=value == "amplitude")
     coords.update(time=taps.coords["time"], vertical=taps.coords["vertical"])
     _, tl, tm = triangle(L)
     band = band_mask(info, sel.get("band"))
@@ -1513,7 +1518,7 @@ class Engine:
         exhaustion the memo is dropped and the evaluation retried once. A selection in the
         spectral domain gives the coefficients' power or amplitude (see _spectrum)."""
         run = self._spectrum if sel.get("domain") == "spectral" else self._evaluate
-        args = (sel, plan, timing) if run == self._spectrum else (sel, points, interpolate_time, plan, timing)
+        args = (sel, interpolate_time, plan, timing) if run == self._spectrum else (sel, points, interpolate_time, plan, timing)
         try:
             return run(*args)
         except cp.cuda.memory.OutOfMemoryError:
@@ -1683,14 +1688,14 @@ class Engine:
         return values, plan
 
     # -- spectra -------------------------------------------------------------------
-    def _spectrum(self, sel, plan=None, timing=False):
+    def _spectrum(self, sel, interpolate_time=False, plan=None, timing=False):
         """Values over (time, vertical, degree, order) of the stored coefficients, reduced and
         arranged like a grid selection. Power: (y, x) float32 (log10 when plan.log); amplitude:
         (2, y, x), magnitude (log10 when plan.log) and phase in degrees."""
-        plan = plan or make_spectral_plan(self.info, sel)
+        plan = plan or make_spectral_plan(self.info, sel, interpolate_time)
         g, co, sp, info = plan.taps, plan.coords, plan.sp, self.info
         L, nk, st = self.L, self.nk, self.stream
-        src, ss, sr, rowbase = self._source(QUANTITIES["zeta" if sp.ke else sp.id])
+        src, ss, sr, rowbase = self._source(QUANTITIES[sp.id])
         fields = sp.fields
         bkind = [0] * len(fields)
         brow0 = [rowbase.get(f, -1) for f in fields]

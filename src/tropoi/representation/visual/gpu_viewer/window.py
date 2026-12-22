@@ -90,6 +90,7 @@ class State:
         self.sigma_scale = "linear"
         self.selected = "time"          # keyboard and wheel target; never the playback's
         self._tpos = None
+        self._wpos = {}                          # fractional playback position per wavenumber
 
     def full_ranges(self):
         """Whole ranges: sigma from the top to the bottom interface (the whole column; the
@@ -411,10 +412,14 @@ class State:
             self._tpos = pos
             self.value["time"] = min(pos, S - 1) if interp else float(min(math.floor(pos), S - 1))
         elif self.coord(c) != c:                   # wavenumbers: speed / 4 per second, wrapping
-            self._wpos = (getattr(self, "_wpos", None) or self.value[c]) + dt * speed / 4.0
-            if self._wpos > info.l_max + 0.5:
-                self._wpos = 0.0
-            self.value[c] = float(min(round(self._wpos), info.l_max))
+            pos = self._wpos.get(c, self.value[c])
+            if min(round(pos), info.l_max) != self.value[c]:    # moved by hand since: go on from there
+                pos = self.value[c]
+            pos += dt * speed / 4.0
+            if pos > info.l_max + 0.5:
+                pos = 0.0
+            self._wpos[c] = pos
+            self.value[c] = float(min(round(pos), info.l_max))
         else:
             f = self.frac(c) + dt * speed / 200.0
             self.set_frac(c, f - math.floor(f) if f > 1 else f, interp)
