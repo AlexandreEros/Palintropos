@@ -33,6 +33,8 @@ loaded in 0.9–2.7 s.
 
 - The [display benchmark](#display-modes) was produced with a533bb2, next to
   75136b3 as its baseline.
+- The [range reductions](#reductions-over-part-of-a-coordinate) were measured
+  and checked with 857718a.
 - All other benchmark, comparison and window results are from the code of
   75136b3 (`compare.py` then gained the Viewer revision). a533bb2 does not
   change how a selection is evaluated: repeating the comparison on the three
@@ -176,6 +178,79 @@ Files (archive labels shortened to repository-relative paths):
 [`display-window-*.json`](results/),
 [`display-stage.json`](results/display-stage.json). Screenshots are
 `results/display-*.png`.
+
+## Reductions over part of a coordinate
+
+From 857718a, a mean, minimum or maximum of σ, latitude or longitude can
+cover part of the coordinate. The Viewer has no such rule, so nothing here
+compares with the Viewer.
+
+**Reference.** `run.sh check` evaluates the field with the reduced
+coordinate as an axis at its native nodes and reduces the same samples on
+the host. It does this for temperature (a folded scalar), u (folded,
+through the wind tables) and wind speed (expanded). On the last saved
+state at σ = 0.5, max |GPU − host| / max |host|:
+
+| Reduction | Ben 2 run C (64 × 32 grid) | HS T42L20 (128 × 64 grid) |
+|---|---|---|
+| Temperature, longitude mean, night side 90° → −90° E | 5.4e-7 (33 columns) | 6.3e-7 (65 columns) |
+| Temperature, longitude mean, day side −90° → 90° E | 5.4e-7 | 5.7e-7 |
+| Temperature, latitude mean 0–90° N | 5.0e-7 (16 rows) | 5.1e-7 (32 rows) |
+| u, longitude mean, night side | 3.6e-7 | 4.2e-7 |
+| u, longitude mean, day side | 2.7e-7 | 4.1e-7 |
+| u, latitude mean 0–90° N | 2.5e-7 | 4.6e-7 |
+| Wind speed, longitude mean, night side | 1.1e-7 | 1.2e-7 |
+| Wind speed, longitude mean, day side | 6.6e-8 | 1.6e-7 |
+| Wind speed, latitude mean 0–90° N | 1.4e-7 | 1.6e-7 |
+
+- Minima and maxima over the same longitude ranges, and a maximum over a σ
+  range, equalled the host's exactly.
+- The whole circle given as a range equalled the zonal mean bit for bit.
+- An empty range was refused.
+- Both sides include the two columns on the terminators (±90°), so day and
+  night together count 66 of 64 columns.
+- Without a range, evaluation is unchanged. The comparison with the Viewer on
+  the three small archives, repeated at 857718a, gave the same maximum and rms
+  differences, bit for bit, on all 200 selections
+  ([`range-compare-small.jsonl`](results/range-compare-small.jsonl)).
+
+**Cost.** On the whole circle, a longitude mean keeps only the m = 0 terms.
+On part of it every order survives. Summing all of them in the Legendre
+kernel took 45 ms per frame for the time × latitude temperature plot below
+(95 ms for u), against 4.7 ms for the zonal mean. Folding each order's mean
+phase into the coefficients reduces it to real matrix products: 1.5 ms
+(3.2 ms for u). One cold evaluation of 960 states at a fixed σ, device time:
+
+| Stage | Zonal mean | Night side, all orders in the kernel | Night side, matrix products |
+|---|---|---|---|
+| Legendre, temperature | 4.7 ms | 44.8 ms | 1.5 ms |
+| Legendre, u | 9.7 ms | 94.6 ms | 3.2 ms |
+
+Window frames on Ben 2 run C, 200 presented frames per perspective, two
+rounds in a row, sweep limits, colour map. Median (p99), round 1 / round 2:
+
+| Perspective (playing) | Zonal mean | Night side (90° → −90° E) |
+|---|---|---|
+| Time × latitude temperature (σ) | 16.7 (22.4) / 16.9 (28.2) ms | 13.2 (17.3) / 13.7 (20.6) ms |
+| u, latitude × σ (time) | 10.7 (18.3) / 10.9 (15.8) ms | 10.5 (13.8) / 11.0 (14.2) ms |
+| Wind speed, latitude × σ (time) | 15.2 (24.5) / 15.9 (24.8) ms | 17.6 (25.6) / 18.2 (25.7) ms |
+
+- Linear quantities over part of the circle ran as fast as the zonal mean or
+  faster.
+- Wind speed is nonlinear, so it is synthesised on the columns in range and
+  then averaged. It was 2.3–2.4 ms slower than its zonal mean, although it
+  uses about half the columns. Fewer than 64 columns use the
+  one-thread-per-sample Fourier kernel; this cause has not been measured
+  separately.
+- Frames over 16.7 ms: 2.1 / 6.9 % for the night-side time × latitude plot
+  against 48.7 / 58.7 % for its zonal mean; 77.8 / 84.7 % for night-side wind
+  speed against 28.0 / 37.6 %.
+
+Files: [`range-window-1.json`](results/range-window-1.json),
+[`range-window-2.json`](results/range-window-2.json). Screenshots of the
+night and day sides, rendered with `run.sh png`:
+[`range-night-mean.png`](results/range-night-mean.png),
+[`range-day-mean.png`](results/range-day-mean.png).
 
 ## Window frame rates
 
@@ -347,7 +422,12 @@ the window):
 
 - Everything is float32. The winds at the clipped poles differ from the
   Viewer by up to 6.8e-4 of the field's largest value.
-- A vertical mean is refused, as in the Viewer.
+- A vertical mean is refused, as in the Viewer, also over a σ range: a range
+  does not supply the mass weighting a vertical mean needs. Only min and max
+  take a σ range.
+- Ranges use whole native samples. On Ben 2's 64 columns a longitude range
+  moves in 5.6° steps, so a range end between two columns decides whether
+  one of them is included.
 
 **Slow perspectives on the MX110.** These run well under 60 FPS:
 

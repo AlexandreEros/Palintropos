@@ -9,7 +9,7 @@ then takes one role:
 - vertical axis;
 - play (moved by playback);
 - fixed (scrub it);
-- reduced (mean, min or max).
+- reduced (mean, min or max), over its whole range or part of it.
 
 Maps, meridional and zonal sections, Hovmöller diagrams, time–height
 diagrams, profiles and series are all role assignments of a single GPU
@@ -50,6 +50,15 @@ coordinate it has a row of role buttons (x, y, play, fixed, mean, min, max)
 and a slider. The slider sets the coordinate's value; for time on an axis or
 reduced, it has two knobs for the first and last saved state. The display
 controls are below.
+
+**Ranges.** A reduced σ, latitude or longitude also has two knobs: the mean,
+minimum or maximum covers only the native samples between them (ends
+included), and the shaded part of the track shows which. The label gives the
+count, e.g. "33 of 64 columns". A longitude range runs eastward from the
+first knob to the second and wraps across 180° when the second is further
+west, so W, which swaps the ends, turns the day side (−90° → 90° E, on Ben 2)
+into the night side (90° → −90° E). Latitude ends snap to whole degrees and
+longitude ends to 5°. R gives the selected coordinate its whole range back.
 
 **Plots.** The number of axes decides the plot:
 
@@ -102,6 +111,8 @@ archive changes.
 | V | Sigma scale: linear / logarithmic |
 | C | Colour map / contours |
 | K | Limits: sweep / frame / manual |
+| W | Swap the ends of a longitude range (the other side of the planet) |
+| R | Whole range of the selected coordinate |
 | I | Blend linearly between saved states (off by default) |
 | N | Snap sigma to native levels |
 | L | Layout: strided / rearranged |
@@ -115,6 +126,13 @@ The selection rules are the existing Viewer's
 (`representation/visual/selection.py`, `viewer_atmosphere.py`):
 
 - **Reduction order:** longitude, latitude, vertical, time.
+- **Ranges (an extension):** a reduction of σ, latitude or longitude may name
+  `first` and `last` (σ or degrees). It then uses the native samples in that
+  range, ends included: Gauss weights renormalised over the rows in range, a
+  plain mean over the longitudes in range. The Viewer has no such rule, so
+  results with a range are checked against the same samples reduced on the
+  host (`run.sh check`), not against the Viewer. Without a range, or with
+  the whole circle, evaluation is unchanged.
 - **Time mean:** cell weights `(t[i+1] − t[i−1]) / 2`, with mirrored ends.
 - **Latitude mean:** Gauss weights on the native nodes. Refused when the
   archive's grid is not Gaussian.
@@ -128,7 +146,10 @@ The selection rules are the existing Viewer's
 
 A linear quantity has its means folded into the coefficients before
 synthesis. This is exact, and only done while every earlier reduction in
-the order is also folded. Everything else is synthesised on the full sample
+the order is also folded. A longitude mean over the whole circle keeps only
+m = 0. Over part of it, every order survives: each coefficient is weighted
+by the mean of `e^{imλ}` over the longitudes in range, and the Legendre sum
+becomes one real matrix product (two for u or v). Everything else is synthesised on the full sample
 set and then reduced on the GPU.
 
 ### Differences from the Viewer
