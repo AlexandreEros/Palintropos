@@ -282,17 +282,22 @@ stated:
 
 - Gauss quadrature on the native grid is exact for the square of a
   band-limited field, so the sum of power should equal the grid mean square
-  to rounding. ½|V|² is not a polynomial on the sphere and the
-  quadrature is not exact for it.
+  to rounding. This holds for ½|V|² too: with ψ and χ of degree ≤ L it is of
+  degree ≤ 2L.
 - An interval inside one layer returns that layer exactly; a band of m = 0
   equals the zonal mean exactly; the whole band is bit for bit the field
   without one; a time mean of power over 4 states equals the weighted mean
-  of the 4 totals exactly.
+  of the 4 totals exactly (the totals range from 69 620 to 78 396 K² on HS T42L20).
+- A pₛ-weighted time mean is the time mean of each state's ⟨pₛX⟩/⟨pₛ⟩:
+  the zonal-mean temperature section over 4 states matches the host's to
+  8.3e-8 (Ben 2) and 8.6e-8 (HS), where the states differ from their mean by
+  up to 1.2e-2 and 5.8e-2.
 - Refused: a vertical mean without interfaces, pₛ weights for ln pₛ itself
   or next to a horizontal maximum, an empty band, a spectrum of u, the phase
   of kinetic energy, and a sum of complex coefficients over n or m.
-- The window drives the new buttons and keys (σ range drag, R, M, P, band
-  drag, B, D, E, G) and checks the selection and frame each produces.
+- The window drives the new controls (σ range drag, R, M, the pₛ button and
+  P, band drag, B, D and the domain button, E, G and their buttons, order m
+  in the play role) and checks the selection and frame each produces.
 - Ben 2 run C stores degree 22 as zeros (its retained truncation is 21), so
   that degree is masked on the log scale.
 
@@ -315,13 +320,15 @@ base 985d402 then this branch, twice. Window, 200 presented frames, median
 | Meridional section (longitude) | 12.8 | 14.2 | 12.9 | 12.7 |
 | Profile (time) | 11.5 | 12.3 | 11.8 | 11.3 |
 
-The differences change sign between rounds. Device time of evaluation alone
+The window differences change sign between rounds. Device time of evaluation alone
 (sum of stages, median of 40 distinct states), base / branch, two rounds:
 map 1.08 / 1.02 and 1.02 / 1.05 ms; zonal-mean u section 1.42 / 1.52 and
 1.52 / 1.55 ms; time × latitude zonal T over 960 states 8.26 / 8.31 and
 8.24 / 8.34 ms; meridional wind-speed section 8.53 / 8.59 and 8.84 / 8.51 ms
-([`spectra-regression-*.json`](results/)). The band factor adds one load and
-multiply per coefficient in `prepare`.
+([`spectra-regression-*.json`](results/)). The time × latitude case is
+slower on the branch in both rounds, by about 1 % (0.05–0.1 ms), consistent
+with the band factor's one load and multiply per coefficient in `prepare`;
+the others change sign.
 
 **Cost of the new options.** Evaluation only (synchronized wall time, 860 ×
 560 points, one coordinate stepped through distinct values; median, ms):

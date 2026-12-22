@@ -71,9 +71,9 @@ interfaces. M draws a field smoothly along σ (linear in ln σ between full
 levels, as for a fixed σ) instead of one cell per layer; it changes the
 display, not the values.
 
-**pₛ weights.** P weights the horizontal means, and any time mean taken with
-them, by surface pressure: ⟨pₛX⟩/⟨pₛ⟩ on the native samples, the
-mass-weighted mean on a σ surface or of a column. It is offered for
+**pₛ weights.** P weights the horizontal means by surface pressure:
+⟨pₛX⟩/⟨pₛ⟩ on the native samples, the mass-weighted mean on a σ surface or
+of a column. A time mean is then the time mean of each state's ratio. It is offered for
 quantities on σ levels and refused next to a horizontal minimum or maximum.
 A time mean then synthesises every state in range (seconds over 960
 states; the window says so).

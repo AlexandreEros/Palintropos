@@ -224,6 +224,19 @@ def check_mass(eng, info, log):
             f"{np.abs(got_n.ravel() - ref_n).max() / np.abs(ref_n).max():.2e}; mass-weighted global mean "
             f"{abs(float(got_c.ravel()[0]) - ref_c) / abs(ref_c):.2e} "
             f"(vertical mean {'folded' if plan_c.coords['vertical'].fold else 'expanded'})")
+    # a time mean with p_s weights: the time mean of each state's <p_s X> / <p_s>
+    S = info.times.size - 1
+    secs = info.times[S - 3:S + 1]
+    wt = np.array([secs[1] - secs[0], (secs[2] - secs[0]) / 2, (secs[3] - secs[1]) / 2, secs[3] - secs[2]])
+    wt = wt / wt.sum()
+    zonal = dict(quantity="temperature", vertical=dict(role="y"), latitude=dict(role="x"),
+                 longitude=dict(role="reduce", op="mean"), weighting=PW)
+    each = [ev(dict(zonal, time=dict(role="fixed", index=i)), dict(latitude=lat_n))[0] for i in range(S - 3, S + 1)]
+    ref = sum(w * e for w, e in zip(wt, each))
+    got = ev(dict(zonal, time=dict(role="reduce", op="mean", first=S - 3, last=S)), dict(latitude=lat_n))[0]
+    spread = max(np.abs(e - ref).max() for e in each) / np.abs(ref).max()
+    log(f"pₛ weights: temperature zonal-mean section, time mean of 4 states against the weighted mean of the 4 "
+        f"states' sections (which differ from it by up to {spread:.2e}): {np.abs(got - ref).max() / np.abs(ref).max():.2e}")
     for bad in (dict(quantity="ln_ps", time=T, latitude=dict(role="y"), longitude=dict(role="reduce", op="mean")),
                 dict(quantity="temperature", time=T, vertical=dict(role="fixed", level=3), latitude=dict(role="y"),
                      longitude=dict(role="reduce", op="max"))):
@@ -295,7 +308,7 @@ def check_spectra(eng, info, log):
         ref = float((w_n[:, None] * (g if q == "kinetic_energy" else g * g)).sum() / g.shape[1])
         got = float(spec(q)[0].ravel()[0])
         log(f"spectrum: {q} sum of power over every (n, m) {got:.7g} against the Gauss mean of "
-            f"{'K (not band-limited: quadrature not exact)' if q == 'kinetic_energy' else 'its square'} "
+            f"{'K (degree <= 2L, exact on the Gauss grid)' if q == 'kinetic_energy' else 'its square'} "
             f"{ref:.7g}: relative difference {abs(got - ref) / ref:.2e}")
     g = np.log(grid("ln_ps", dict(role="none")))
     ref = float((w_n[:, None] * g * g).sum() / g.shape[1])
@@ -331,8 +344,8 @@ def check_spectra(eng, info, log):
     secs = info.times[S - 3:S + 1]
     wt = np.array([secs[1] - secs[0], (secs[2] - secs[0]) / 2, (secs[3] - secs[1]) / 2, secs[3] - secs[2]])
     wt = np.full(4, 0.25) if np.allclose(wt, wt[0]) else wt / wt.sum()
-    log(f"spectrum: time mean of total power over 4 states against the mean of the 4 totals: relative "
-        f"difference {abs(float(got.ravel()[0]) - wt @ each) / (wt @ each):.2e}")
+    log(f"spectrum: time mean of total power over 4 states (totals {', '.join(f'{e:.7g}' for e in each)}) against "
+        f"the weighted mean of the 4 totals: relative difference {abs(float(got.ravel()[0]) - wt @ each) / (wt @ each):.2e}")
     for bad in (dict(quantity="u"), dict(quantity="kinetic_energy", value="amplitude"),
                 dict(quantity="temperature", value="amplitude")):
         try:
@@ -610,7 +623,7 @@ class Drive:
 
     def check_spectrum(self, st, s, key):
         self.click("q:u")
-        self.click("domain")
+        self.press(key.D)
         assert s.spectral and s.quantity == "kinetic_energy" and "spectrum" in st["msg"]
         sel = s.selection()
         assert sel["domain"] == "spectral" and sel["degree"]["role"] == "x" and sel["order"] == dict(role="reduce", op="sum")
@@ -632,18 +645,31 @@ class Drive:
         s.value["longitude"] = 2.0
         self.draw(3)
         assert st["lay"]["kind"] == "line" and s.selection()["order"] == dict(role="fixed", value=2)
+        self.press(key.E)
+        assert s.spec_value == "power"
+        self.press(key.E)
+        assert s.spec_value == "amplitude"
         self.click("value:power")
-        self.click("log")
+        self.press(key.G)
         assert not s.spec_log and s.selection()["scale"] == "linear"
         self.click("log")
-        self.click("domain")
+        assert s.spec_log
+        self.click("r:longitude:play")
+        assert s.playing == "longitude" and st["play"]
+        seen = set()
+        for _ in range(8):
+            self.draw(1)
+            seen.add(s.selection()["order"]["value"])
+        assert len(seen) > 1, "order m plays"
+        self.click("r:longitude:fixed")
+        self.press(key.D)
         assert not s.spectral and s.role["latitude"] in ("x", "y") and "domain" not in s.selection()
         self.draw(3)
         self.click("domain")
         assert s.selection()["order"]["role"] == "fixed", "each domain keeps its roles"
-        self.click("domain")
-        self.log("spectrum: D switches domain (u -> kinetic energy), each keeps its roles; line, triangle, "
-                 "magnitude and phase; E/G views; no sum of complex coefficients")
+        self.press(key.D)
+        self.log("spectrum: D and its button switch domain (u -> kinetic energy), each keeps its roles; line, "
+                 "triangle, magnitude and phase; E, G and their buttons; order m plays; no sum of complex coefficients")
 
 
 def run(info, args, log=print):
