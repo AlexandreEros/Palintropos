@@ -83,7 +83,7 @@ examples:
   tropoi run rh4                          documented RH4 validation experiment
   tropoi run bve --days 1 --n-snapshots 9
   tropoi run bve --n-snapshots 20 --no-plots
-  tropoi run bve --n-snapshots 1 --plot summary
+  tropoi run bve --n-snapshots 2 --plot summary
   tropoi run bve --l-max 8 --days 0.02    lat-lon dimensions follow --l-max (14x28)
   tropoi run bve --backend geodesic --resolution 4   deprecated geodesic grid
   tropoi run bve --initial-state states/rh4_small --days 2 --n-snapshots 9
@@ -147,15 +147,13 @@ def add_bve_arguments(parser: argparse.ArgumentParser) -> None:
     snapshots.add_argument(
         "--n-snapshots", type=int, metavar="N", default=None,
         help="Store N field states evenly spaced over the duration "
-             "[default: 5]. N=0: none; N=1: only the final state; N>=2: "
-             "exactly N states including both t=0 and t_end. Mutually "
+             "[default: 5], t=0 and t_end included (N>=2). Mutually "
              "exclusive with --snapshot-interval-seconds.")
     snapshots.add_argument(
         "--snapshot-interval-seconds", "--dt-snapshots",
         dest="dt_snapshots", type=float, metavar="SECONDS", default=None,
         help="Store a state every SECONDS of simulated time instead of a "
-             "count. The initial state is always stored; the final state is "
-             "stored only if the duration is a multiple of the interval. "
+             "count. The initial and final states are always stored. "
              "--dt-snapshots is a compatibility alias (and the legacy "
              "psx-bve default: 21600 s).")
 

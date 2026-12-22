@@ -154,7 +154,7 @@ def test_count_step_stagnation_aborts_instead_of_violating_cfl():
 
 @pytest.mark.parametrize("t_end,dt,cfl", [
     (86400.0, 21600.0, 600.0),        # aligned: final state stored
-    (1.1 * SECONDS_PER_DAY, 21600.0, 600.0),   # misaligned: final NOT stored
+    (1.1 * SECONDS_PER_DAY, 21600.0, 600.0),   # misaligned: final stored as well
     (0.02 * SECONDS_PER_DAY, 864.0, 137.0),    # quickstart-ish, odd cfl
     (_MISALIGNED_T_END, 200.0, 250.0),         # sub-us misaligned
     (5 * SECONDS_PER_DAY, 21600.0, 611.7),
@@ -162,18 +162,20 @@ def test_count_step_stagnation_aborts_instead_of_violating_cfl():
 def test_interval_plan_matches_main_bit_for_bit(t_end, dt, cfl):
     plan = integration_plan(t_end, cfl, mode="interval", dt_snapshots=dt)
     ref_stores, ref_steps, ref_final = _reference_interval_plan(t_end, dt, cfl)
-    assert _plan_stores(plan) == ref_stores
+    # the historical stores, and the final state when they lack it
+    assert _plan_stores(plan) == ref_stores + [ref_final] * (ref_stores[-1] != ref_final)
     assert [d for kind, d, _ in plan if kind == "step"] == ref_steps
     assert _plan_final_time(plan) == ref_final
 
 
-def test_interval_misaligned_omits_final_state():
-    """Legacy stopping tolerance: duration not a multiple => final state absent."""
+def test_interval_misaligned_stores_the_final_state():
+    """A duration that is no multiple of the interval still ends in a stored state."""
     t_end = 1.1 * SECONDS_PER_DAY
     plan = integration_plan(t_end, 600.0, mode="interval", dt_snapshots=21600.0)
     stores = _plan_stores(plan)
-    assert all(abs(s - t_end) > 1e-6 for s in stores)  # t_end not stored
-    # ...whereas count mode over the same duration ends exactly at t_end.
+    assert stores[:-1] == pytest.approx([k * 21600.0 for k in range(5)])
+    assert stores[-1] == pytest.approx(t_end)
+    # Count mode over the same duration ends exactly at t_end.
     count_plan = integration_plan(
         t_end, 600.0, mode="count",
         snapshot_times=count_snapshot_times(5, t_end))
@@ -290,7 +292,7 @@ def test_scheduler_count_snapshot_times_stay_exact():
 def test_scheduler_interval_step_sizes_respond_to_ceiling():
     """Interval steps track the supplied ceiling; stores stay on boundaries."""
     t_end = 10000.0
-    dt_snapshots = 4000.0               # 10000 is NOT a multiple: final omitted
+    dt_snapshots = 4000.0               # 10000 is NOT a multiple
     scheduler = IntegrationScheduler(
         t_end, mode="interval", dt_snapshots=dt_snapshots)
 
@@ -309,11 +311,8 @@ def test_scheduler_interval_step_sizes_respond_to_ceiling():
         else:
             steps.append(dt)
 
-    # Store at t=0 and each interval boundary; the misaligned final NOT stored.
-    assert 0.0 in stores
-    assert 4000.0 in stores
-    assert 8000.0 in stores
-    assert all(abs(s - t_end) > 1e-6 for s in stores)
+    # Store at t=0, each interval boundary and the end.
+    assert stores == [0.0, 4000.0, 8000.0, t_end]
     # The first two steps are ceiling-limited (below the snapshot countdown),
     # so they equal exactly the ceilings supplied for those calls.
     assert steps[0] == 1000.0          # second call's ceiling (first was store)
@@ -401,11 +400,10 @@ def test_count_schedule_arbitrary_n(n):
         assert t == pytest.approx(i * spacing, abs=1e-9)
 
 
-def test_interval_schedule_preserves_legacy_semantics():
+def test_interval_schedule_has_every_boundary_and_the_end():
     assert interval_snapshot_times(864.0, 1728.0) == [0.0, 864.0, 1728.0]
     times = interval_snapshot_times(21600.0, 1.1 * SECONDS_PER_DAY)
-    assert times[0] == 0.0
-    assert times[-1] == 86400.0
+    assert times == [0.0, 21600.0, 43200.0, 64800.0, 86400.0, 1.1 * SECONDS_PER_DAY]
 
 
 def test_count_and_interval_mutually_exclusive_in_resolution():
@@ -413,24 +411,12 @@ def test_count_and_interval_mutually_exclusive_in_resolution():
         BVERunConfig.resolve({"n_snapshots": 5, "dt_snapshots": 60.0})
 
 
-def test_negative_count_rejected():
-    with pytest.raises(ValueError, match=">= 0"):
-        BVERunConfig.resolve({"n_snapshots": -2})
+@pytest.mark.parametrize("n", [-2, 0, 1])
+def test_a_count_without_both_ends_is_rejected(n):
+    with pytest.raises(ValueError, match="initial and its final state"):
+        BVERunConfig.resolve({"n_snapshots": n})
 
 
 def test_nonpositive_interval_rejected():
     with pytest.raises(ValueError, match="must be > 0"):
         BVERunConfig.resolve({"dt_snapshots": 0.0})
-
-
-def test_n0_and_n1_modes(stub_execute_run):
-    cfg0 = run_tropoi_stubbed(
-        ["run", "bve", "--n-snapshots", "0"], stub_execute_run)
-    assert cfg0.snapshot_times_seconds() == []
-    assert cfg0.dt_snapshots is None
-    assert cfg0.to_run_config_dict()["dt_snapshots"] is None
-
-    cfg1 = run_tropoi_stubbed(
-        ["run", "bve", "--n-snapshots", "1"], stub_execute_run)
-    assert cfg1.snapshot_times_seconds() == [SECONDS_PER_DAY]
-    assert cfg1.dt_snapshots is None

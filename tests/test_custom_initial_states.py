@@ -495,15 +495,13 @@ def test_custom_run_config_resolves_on_cpu():
     ({"duration_days": math.nan}, "duration_days"),
     ({"duration_days": 1, "n_snapshots": 3, "snapshot_interval_s": 60.0},
      "mutually exclusive"),
-    ({"duration_days": 1, "n_snapshots": -1}, "n_snapshots"),
+    ({"duration_days": 1, "n_snapshots": 1}, "initial and its final state"),
     ({"duration_days": 1, "viscosity": 1.0}, "BVE only"),
     ({"duration_days": 1, "discretization":
       DiscretizationSpec.gauss_latlon(L + 2, 12, 24)}, "never truncated"),
     ({"duration_days": 1, "discretization":
       DiscretizationSpec(lmax=L, product_quadrature="coarse")}, "fine"),
     ({"duration_days": 1, "plots": ["movie"]}, "unknown plot"),
-    ({"duration_days": 1, "n_snapshots": 0, "plots": ["summary"]},
-     "stored state"),
 ])
 def test_custom_run_config_rejects_user_errors_before_cuda(kwargs, match):
     with pytest.raises(ValueError, match=match):

@@ -114,7 +114,7 @@ def _stub_solver(coeffs_name, times_name, frames_shape):
     ("swe", "tropoi.run.swe.execution", {"scenario": "williamson2", "n_snapshots": 2,
                                "lmax": 5}, "swe_coeffs.npy",
      "swe_snapshot_times.npy", 3),
-    ("pe", "tropoi.run.pe.execution", {"scenario": "thermal_wave", "n_snapshots": 2,
+    ("pe", "tropoi.run.pe.execution", {"scenario": "thermal_wave", "n_snapshots": 2, "dt_seconds": 60.0,
                              "lmax": 5, "sigma_interfaces": [0.0, 0.3, 1.0]},
      "pe_coeffs.npy", "pe_snapshot_times.npy", 7),
 ])
@@ -125,7 +125,7 @@ def test_lifecycle_writes_versioned_blocks_the_reader_consumes(
     module = importlib.import_module(module_name)
     resolver = {"bve": BVERunConfig, "swe": SWERunConfig,
                 "pe": PERunConfig}[solver]
-    resolved = resolver.resolve({**cfg, "out": str(tmp_path / "runs")})
+    resolved = resolver.resolve({**cfg, "duration_days": 60 / 86400, "out": str(tmp_path / "runs")})
     n = resolved.lmax + 1
     shape = (2, n, n) if rows is None else (2, rows, n, n)
     monkeypatch.setattr(module, "_execute_solver",

@@ -361,6 +361,8 @@ def test_a_continuation_with_another_cadence_reproduces_its_parent(tmp_path, mon
     for kind in ("state", "surface", "substrate"):
         assert any(n.startswith(f"{kind}-s") for n in names), kind
         assert f"{kind}-d00002.npy" in names, kind
+        # its initial state is the parent's state at the checkpoint
+        assert f"{kind}-d00001.npy" in names, kind
 
     # one unit in the last place of one sand cell of one parent snapshot
     tampered = tmp_path / "parent" / "states" / next(

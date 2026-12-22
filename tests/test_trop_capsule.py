@@ -28,7 +28,7 @@ SAND = {"kind": "conductive", "albedo": 0.3, "emissivity": 1.0, "geothermal_flux
         "mesh": {"kind": "interfaces", "interfaces": [0.0, 0.1, 0.5, 3.0]},
         "strata": [Stratum.volumetric(3.0, 2.0e6, 2.0, name="sand", source="test").to_dict()]}
 K, N, NLAT, NLON = 3, 5, 8, 16
-STEPS = (30, 60, 72, 90, 120, 144)          # every 30 steps, and the ends of days 1 and 2
+STEPS = (0, 30, 60, 72, 90, 120, 144)       # the start, every 30 steps, the ends of days 1 and 2
 
 
 def config(**changes) -> RadiativeConfig:
@@ -53,7 +53,7 @@ def make_run(run_dir, cfg=None, *, ground=True, status="completed"):
     (run_dir / "series.json").write_text(json.dumps({"day": [0, 1, 2], "seconds": [0, 86400, 172800]}))
     (run_dir / "checkpoints" / "checkpoint-s000000144.npz").write_bytes(b"recovery state")
     for step in STEPS:
-        tags = [f"s{step:07d}"] if step % 30 == 0 else []
+        tags = [f"s{step:07d}"] if step and step % 30 == 0 else []
         tags += [f"d{step // 72:05d}"] if step % 72 == 0 else []
         state = rng.normal(size=(3 * K + 1, N, N)) + 1j * rng.normal(size=(3 * K + 1, N, N))
         soil = rng.normal(size=(3, NLAT * NLON)) / 3
@@ -92,17 +92,17 @@ def test_a_finished_run_becomes_one_file_that_numpy_reads(run_dir):
     with np.load(capsule) as z:
         shapes = {name: z[name].shape for name in ARRAYS}
         atmosphere, surface, substrate = z["atmosphere"], z["surface"], z["substrate"]
-    assert shapes == {"atmosphere": (6, 3, K, N, N), "surface": (6, 2, 1, NLAT, NLON),
-                      "substrate": (6, 1, 3, NLAT, NLON), "radiation": (2, 2, K + 1, NLAT, NLON)}
+    assert shapes == {"atmosphere": (7, 3, K, N, N), "surface": (7, 2, 1, NLAT, NLON),
+                      "substrate": (7, 1, 3, NLAT, NLON), "radiation": (2, 2, K + 1, NLAT, NLON)}
 
     def saved(name):
         import io
         return np.load(io.BytesIO(before[name]))
     state = saved("states/state-s0000060.npy")
-    assert np.array_equal(atmosphere[1].reshape(-1, N, N), state[:-1])
-    assert np.array_equal(surface[1, 0, 0, :N, :N], state[-1])
-    assert np.array_equal(surface[1, 1, 0].real.ravel(), saved("samples/surface_anomaly-s0000060.npy"))
-    assert np.array_equal(substrate[1, 0].reshape(3, -1), saved("samples/substrate_anomaly-s0000060.npy"))
+    assert np.array_equal(atmosphere[2].reshape(-1, N, N), state[:-1])
+    assert np.array_equal(surface[2, 0, 0, :N, :N], state[-1])
+    assert np.array_equal(surface[2, 1, 0].real.ravel(), saved("samples/surface_anomaly-s0000060.npy"))
+    assert np.array_equal(substrate[2, 0].reshape(3, -1), saved("samples/substrate_anomaly-s0000060.npy"))
 
 
 def test_metadata_describes_every_axis_without_the_directory(run_dir):
@@ -248,6 +248,22 @@ def test_a_damaged_capsule_does_not_cost_the_directory(run_dir):
     with pytest.raises(FinalizeError, match="was kept"):
         completed_capsule(run_dir, "config_sha256", config().sha256())
     assert (run_dir / "states").is_dir()
+
+
+def test_a_capsule_holds_the_initial_state_or_is_not_made(run_dir):
+    (run_dir / "states" / "state-d00000.npy").unlink()
+    with pytest.raises(FinalizeError, match=r"initial state \(step 0\) was not saved"):
+        finalize_run(run_dir)
+    assert run_dir.is_dir() and not capsule_path(run_dir).exists()
+
+
+@pytest.mark.parametrize("times,missing", [
+    ([], "initial"), ([86400.0], "initial"), ([0.0], "final"), ([0.0, 21600.0], "final")])
+def test_a_stacked_run_needs_both_ends(times, missing):
+    config = {"duration_days": 1.0, "dt_snapshots": 21600.0}
+    with pytest.raises(FinalizeError, match=f"the {missing} state"):
+        finalize._require_both_ends(times, config)
+    finalize._require_both_ends([0.0, 86400.0 - 1e-3], config)
 
 
 def test_a_missing_sample_is_refused(run_dir):

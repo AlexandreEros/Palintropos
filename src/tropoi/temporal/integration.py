@@ -57,11 +57,10 @@ def _require_finite_nonneg(name: str, value) -> float:
 
 
 def interval_snapshot_times(dt_snapshots: float, t_end: float) -> list[float]:
-    """Legacy interval-mode schedule: t=0 and every boundary up to t_end.
+    """Interval-mode schedule: t=0, every boundary up to t_end, and t_end.
 
-    Mirrors the historical runner countdown: the final state appears only
-    when the duration is a multiple of the interval (within the historical
-    ``1e-6 * dt`` tolerance).
+    A boundary within ``1e-6 * dt`` of the end counts as the end, as in
+    :func:`_interval_events`.
     """
     tol = 1e-6 * dt_snapshots
     times: list[float] = []
@@ -69,7 +68,16 @@ def interval_snapshot_times(dt_snapshots: float, t_end: float) -> list[float]:
     while k * dt_snapshots <= t_end + tol:
         times.append(min(k * dt_snapshots, t_end))
         k += 1
+    if t_end - times[-1] > tol:
+        times.append(t_end)
     return times
+
+
+def require_both_ends(n_snapshots: int) -> None:
+    """A saved run always holds its initial and its final state."""
+    if n_snapshots < 2:
+        raise ValueError(f"snapshot count must be >= 2, got {n_snapshots}: a run always "
+                         "saves its initial and its final state")
 
 
 def count_snapshot_times(n_snapshots: int, t_end: float) -> list[float]:
@@ -213,9 +221,9 @@ def _interval_events(t_end: float, dt_snapshots: float):
 
     Mirrors the original psx-bve countdown exactly: store at t=0 and every
     interval boundary, decrement a ``time_to_snapshot`` countdown, and stop
-    once the remaining time falls within ``1e-6 * dt_snapshots``. The final
-    state is stored only when the duration is a multiple of the interval — the
-    intentional legacy stopping behavior. Stored times are the actual
+    once the remaining time falls within ``1e-6 * dt_snapshots``. When the
+    duration is not a multiple of the interval, the state reached at the end is
+    stored too, without changing any step. Stored times are the actual
     accumulated ``t`` values (with their historical float drift).
 
     Like :func:`_count_events` it is a coroutine: each accepted step uses the
@@ -226,10 +234,12 @@ def _interval_events(t_end: float, dt_snapshots: float):
     t = 0.0
     snapshot_tol = 1e-6 * dt_snapshots
     time_to_snapshot = 0.0
+    stored = None
     dt_cfl = yield  # prime
     while t <= t_end + snapshot_tol:
         if time_to_snapshot <= snapshot_tol:
             dt_cfl = yield ("store", 0.0, t)
+            stored = t
             time_to_snapshot = dt_snapshots
         remaining = t_end - t
         if remaining <= snapshot_tol:
@@ -240,6 +250,8 @@ def _interval_events(t_end: float, dt_snapshots: float):
         t += dt_step
         time_to_snapshot = max(0.0, time_to_snapshot - dt_step)
         dt_cfl = yield ("step", dt_step, t)
+    if stored != t:
+        yield ("store", 0.0, t)
 
 
 class IntegrationScheduler:

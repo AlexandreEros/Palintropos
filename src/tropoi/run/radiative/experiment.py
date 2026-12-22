@@ -9,7 +9,8 @@ Run directory layout::
                        aborted / diverged
     checkpoints/       stepper levels + surface temperature + held radiative
                        fluxes and their schedule + accumulators
-    states/            state-d<day>.npy (and surface-d<day>.npy; with a
+    states/            the initial state and the scheduled ones:
+                       state-d<day>.npy (and surface-d<day>.npy; with a
                        conductive surface also substrate-d<day>.npy, the
                        (L, npts) cell temperatures in K)
     samples/           what the capsule keeps beside the states: the substrate
@@ -226,6 +227,10 @@ class RadiativeRun:
             self.reference = ReferenceComparison(
                 rd, record, required=self.parent.basis == "verified-replay")
             self._resume(self.parent.path, parent=self.parent)
+            # its initial state, named as the parent names the same step
+            day = self._days_reached(self.step)
+            self._write_states(f"d{day:05d}" if cfg.step_at(day * DAY_SECONDS) == self.step
+                               else f"s{self.step:07d}")
             # the run's own first checkpoint: the parent's, rewritten under
             # this configuration and code, and compared with it
             self._write_checkpoint()
@@ -234,6 +239,9 @@ class RadiativeRun:
             self._write_config(cfg_file, info)
             self._event("created", day=0, step=0, environment=environment_identity())
             self._sample(0)
+            # before the first checkpoint, so that no resumable directory
+            # lacks the initial state
+            self._write_states("d00000")
             self._write_checkpoint()
 
     def _write_config(self, cfg_file: pathlib.Path, initial: Any) -> None:

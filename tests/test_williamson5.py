@@ -490,7 +490,7 @@ def test_w5_cli_end_to_end_provenance_and_inspect(tmp_path, capsys):
 
     rc = main(["run", "swe", "--scenario", "williamson5",
                "--backend", "gauss-latlon", "--nlat", "32", "--nlon", "64",
-               "--l-max", "21", "--days", "0.005", "--n-snapshots", "1",
+               "--l-max", "21", "--days", "0.005", "--n-snapshots", "2",
                "--no-plots", "--out", str(tmp_path / "runs")])
     assert rc == 0
     out = capsys.readouterr().out

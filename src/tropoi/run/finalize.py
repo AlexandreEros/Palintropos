@@ -147,6 +147,10 @@ def _state_plan(run_dir: Path, cfg, model: str, scheduled) -> _Plan:
         return _sample_files(folder, prefix, step_of_day)
 
     state = files(states, "state")
+    start = min(scheduled["atmosphere"])
+    if start not in state:
+        raise FinalizeError(f"the initial state (step {start}) was not saved. Runs made before "
+                            "it was cannot become a capsule; the directory opens as it is")
     _require("atmosphere", scheduled["atmosphere"], state)
     steps = sorted(state)
     times = [s * dt for s in steps]
@@ -247,17 +251,17 @@ def _radiative_plan(run_dir: Path, document: dict) -> _Plan:
                   for d in range(cfg.state_every_days, cfg.days + 1, cfg.state_every_days)}
     if cfg.state_every_steps:
         atmosphere |= set(range(cfg.state_every_steps, total + 1, cfg.state_every_steps))
-    atmosphere.add(total)
+    atmosphere |= {start, total}
     radiation = cfg.radiation_sample_steps() if document.get("physics") else ()
     return _state_plan(run_dir, cfg, "radiative", {
-        "atmosphere": {s for s in atmosphere if s > start},
+        "atmosphere": {s for s in atmosphere if s >= start},
         "radiation": {s for s in radiation if s > start}})
 
 
 def _held_suarez_plan(run_dir: Path, document: dict) -> _Plan:
     from tropoi.run.held_suarez.config import HeldSuarezConfig
     cfg = HeldSuarezConfig.from_dict(document["config"])
-    days = {*range(cfg.state_every_days, cfg.days + 1, cfg.state_every_days), cfg.days}
+    days = {0, *range(cfg.state_every_days, cfg.days + 1, cfg.state_every_days), cfg.days}
     return _state_plan(run_dir, cfg, "held_suarez", {
         "atmosphere": {d * cfg.steps_per_day for d in days}, "radiation": ()})
 
@@ -271,12 +275,23 @@ def _is_completed(run_dir: Path) -> bool:
         for line in events.read_text(encoding="utf-8").splitlines() if line)
 
 
+def _require_both_ends(times: list, config) -> None:
+    end = float(config["duration_days"]) * 86400.0
+    # interval mode stops within 1e-6 of an interval of the end
+    slack = 1e-6 * float(config.get("dt_snapshots") or end)
+    for what, t, found in (("initial", 0.0, times[:1]), ("final", end, times[-1:])):
+        if not found or abs(found[0] - t) > slack:
+            raise FinalizeError(f"the {what} state (t = {t:g} s) was not saved; a capsule holds "
+                                "both ends of a run. The directory opens as it is")
+
+
 def _stack_plan(run_dir: Path) -> _Plan:
     """BVE, SWE and PE runs: the runner already wrote one stacked array."""
     from tropoi.representation.archive.capsule import CapsuleStorage
     storage = CapsuleStorage(run_dir)
     schema, stack = storage.schema, storage.coefficients
     n, times = schema.l_max + 1, storage.times.tolist()
+    _require_both_ends(times, storage.run_config)
     K = schema.nlev or 1
     names = [f.name for f in schema.fields if f.name != "ln_ps"]
     shape = (len(names), K, n, n)

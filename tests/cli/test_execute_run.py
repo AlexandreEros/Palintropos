@@ -123,6 +123,18 @@ def test_latest_pointer_publish_requires_matching_completed_manifest(
 # Blocker 2: the installed interval seam actually reaches the runner
 # ---------------------------------------------------------------------------
 
+def _stub_runner(captured):
+    """``run_bve`` that records its arguments and leaves the two ends of a run."""
+    def run_bve(**kw):
+        captured.update(kw)
+        n = 1 + json.loads((kw["out_dir"] / "config.json").read_text())["lmax"]
+        np.save(kw["out_dir"] / "vorticity_coeffs.npy", np.zeros((2, n, n), complex))
+        np.save(kw["out_dir"] / "bve_snapshot_times.npy",
+                np.array([0.0, kw["t_end_days"] * 86400.0]))
+        return 0
+    return run_bve
+
+
 def test_execute_run_forwards_snapshot_mode_to_runner(monkeypatch, tmp_path):
     """Explicit interval config must arrive at run_bve as snapshot_mode='interval'."""
     pytest.importorskip("cupy", reason="tropoi.spatial.planet and "
@@ -146,8 +158,7 @@ def test_execute_run_forwards_snapshot_mode_to_runner(monkeypatch, tmp_path):
 
     monkeypatch.setattr(planet_mod, "Planet", FakePlanet)
     monkeypatch.setattr(ic_mod, "make_ic", lambda scenario, planet: "zeta0")
-    monkeypatch.setattr(runner_mod, "run_bve",
-                        lambda **kw: captured.update(kw) or 0)
+    monkeypatch.setattr(runner_mod, "run_bve", _stub_runner(captured))
 
     cfg = BVERunConfig.resolve(
         {"out": str(tmp_path / "runs"), "duration_days": 1.1,
@@ -175,8 +186,7 @@ def test_execute_run_forwards_count_mode_to_runner(monkeypatch, tmp_path):
     monkeypatch.setattr(planet_mod, "Planet",
                         types.SimpleNamespace(generate=lambda **k: fake_planet))
     monkeypatch.setattr(ic_mod, "make_ic", lambda scenario, planet: "zeta0")
-    monkeypatch.setattr(runner_mod, "run_bve",
-                        lambda **kw: captured.update(kw) or 0)
+    monkeypatch.setattr(runner_mod, "run_bve", _stub_runner(captured))
 
     cfg = _cfg(tmp_path)  # canonical: count mode N=5
     assert cfg.snapshot_mode == "count"
@@ -257,10 +267,11 @@ def test_overwrite_pointer_clear_io_failure_aborts_before_invalidation(
 
 
 def _stub_solver(cfg, run_dir, run_config):
-    """The arrays a BVE run leaves, one state at t = 0."""
+    """The arrays a BVE run leaves: its initial and final states."""
     n = run_config["lmax"] + 1
-    np.save(run_dir.path / "vorticity_coeffs.npy", np.zeros((1, n, n), complex))
-    np.save(run_dir.path / "bve_snapshot_times.npy", np.zeros(1))
+    np.save(run_dir.path / "vorticity_coeffs.npy", np.zeros((2, n, n), complex))
+    np.save(run_dir.path / "bve_snapshot_times.npy",
+            np.array([0.0, run_config["duration_days"] * 86400.0]))
 
 
 def test_overwrite_success_pointer_references_completed_manifest(
