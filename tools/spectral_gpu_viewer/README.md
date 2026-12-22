@@ -13,7 +13,9 @@ then takes one role:
 
 Maps, meridional and zonal sections, Hovmöller diagrams, time–height
 diagrams, profiles and series are all role assignments of a single GPU
-evaluator.
+evaluator. In the spectral domain (D), degree n and order m take the place
+of latitude and longitude, and the stored coefficients themselves are shown:
+power, or magnitude and phase.
 
 It reads archives only through the Viewer's own manifest reader
 (`viewer_manifest`). It never writes to an archive, and the simulation and
@@ -25,6 +27,7 @@ tools/spectral_gpu_viewer/run.sh list                  # archives under runs/ an
 tools/spectral_gpu_viewer/run.sh view --archive DIR    # a specific archive (repeatable)
 tools/spectral_gpu_viewer/run.sh compare --archive DIR # same selections through the Viewer and the GPU
 tools/spectral_gpu_viewer/run.sh bench --archive DIR   # frame costs and the layout benchmark
+tools/spectral_gpu_viewer/run.sh bench --archive DIR --options-only  # vertical means, pₛ weights, bands, spectra
 tools/spectral_gpu_viewer/run.sh check --archive DIR   # window handlers and display kernels (PE archive)
 tools/spectral_gpu_viewer/run.sh png --archive DIR --selection '{...}' [--contours --limits=-40,60 --interval 10]
 ```
@@ -59,6 +62,46 @@ first knob to the second and wraps across 180° when the second is further
 west, so W, which swaps the ends, turns the day side (−90° → 90° E, on Ben 2)
 into the night side (90° → −90° E). Latitude ends snap to whole degrees and
 longitude ends to 5°. R gives the selected coordinate its whole range back.
+
+**Vertical means.** A σ mean is weighted by each layer's thickness Δσ
+between the archive's interfaces; for one column this is the mass-weighted
+mean, since dp = pₛ dσ. The two knobs give an arbitrary σ interval: a layer
+cut by an end counts with the part inside, and N snaps the knobs to
+interfaces. M draws a field smoothly along σ (linear in ln σ between full
+levels, as for a fixed σ) instead of one cell per layer; it changes the
+display, not the values.
+
+**pₛ weights.** P weights the horizontal means, and any time mean taken with
+them, by surface pressure: ⟨pₛX⟩/⟨pₛ⟩ on the native samples, the
+mass-weighted mean on a σ surface or of a column. It is offered for
+quantities on σ levels and refused next to a horizontal minimum or maximum.
+A time mean then synthesises every state in range (seconds over 960
+states; the window says so).
+
+**Band.** Two sliders choose the degrees n and orders m whose coefficients
+enter synthesis (of ζ and δ for the winds); B restores all of them. A band
+of m = 0 alone is the zonal mean; complementary bands add up to the field.
+
+**Spectra.** D switches latitude and longitude to degree n and order m. Each
+domain keeps its own roles. A wavenumber can be an axis, fixed, played, or
+reduced: a sum, minimum or maximum over n or m (of power). E switches
+between:
+
+- *power*, the coefficient's share of the global mean square: w_m |c|²/4π
+  for orthonormal harmonics, with w_0 = 1 and w_m = 2 for m > 0, so the sum
+  over every (n, m) is the area mean of the field squared. Kinetic energy
+  uses ½ a²/(n(n+1)) (|ζ|² + |δ|²), whose sum is the area mean of ½|V|².
+  Time and σ means are means of the power;
+- *magnitude and phase*: c √(w_m/4π) as opacity (magnitude) and hue
+  (arg c). Means over time or σ are means of the coefficients; there is no
+  sum over n or m, and no phase of kinetic energy.
+
+G switches between a logarithmic and a linear scale. The band limits which
+coefficients are shown. Spectra exist for temperature, ζ, δ, log surface
+pressure, layer-thickness geopotential and kinetic energy; u, v, wind speed
+and the pointwise quantities have none and are refused. On an archive whose
+retained truncation is below the stored degree (Ben 2 run C: 21 of 22), the
+higher degrees are stored zeros and appear masked on the log scale.
 
 **Plots.** The number of axes decides the plot:
 
@@ -110,6 +153,12 @@ archive changes.
 | A / Shift-A | Next / previous archive |
 | V | Sigma scale: linear / logarithmic |
 | C | Colour map / contours |
+| D | Domain: grid / spectrum |
+| E | Spectrum: power / magnitude and phase |
+| G | Spectrum: logarithmic / linear |
+| M | Smooth colour map along σ |
+| P | pₛ-weighted horizontal means |
+| B | Whole band of coefficients |
 | K | Limits: sweep / frame / manual |
 | W | Swap the ends of a longitude range (the other side of the planet) |
 | R | Whole range of the selected coordinate |
@@ -137,8 +186,15 @@ The selection rules are the existing Viewer's
 - **Latitude mean:** Gauss weights on the native nodes. Refused when the
   archive's grid is not Gaussian.
 - **Longitude mean:** a plain mean over the native longitudes.
-- **Vertical:** no mean (the Viewer has no approved weighting rule). Only
-  min and max are offered.
+- **Vertical mean (an extension):** Δσ-weighted between the archive's
+  interfaces, over the whole column or the overlap with [first, last]. The
+  Viewer refuses a vertical mean (it has no approved weighting rule), so this
+  is checked against the same layers reduced on the host and against the
+  column mean of pressure, pₛ(a + b)/2, not against the Viewer. Refused when
+  the archive records no interfaces.
+- **pₛ weighting, band and spectra (extensions):** checked against host
+  references and Parseval's identity (`run.sh check`); the Viewer has none
+  of them.
 - **NaN:** min and max ignore NaN; a mean propagates it.
 - **Fixed sigma:** linear in ln σ between the bracketing full levels.
   Masked outside the outermost full levels.
@@ -184,7 +240,8 @@ evaluate:
 Each evaluation runs these stages on one CUDA stream:
 
 1. `prepare` sums the time and vertical taps (CSR) of the stored
-   coefficients. For winds it maps ζ and δ to ψ/a and χ/a.
+   coefficients and multiplies each by its band factor (1 or 0). For winds
+   it maps ζ and δ to ψ/a and χ/a.
 2. `legendre` (or `legendre_wind`) sums over degree for each output
    latitude:
    - Scalars use orthonormal P_lm, computed in double and stored as
@@ -201,9 +258,30 @@ Each evaluation runs these stages on one CUDA stream:
      on their lines during playback;
    - `present_line`: a line plot.
 
+A spectrum runs `prepare` alone, then takes |c|² (or c) of the kept
+coefficients with their factors, scatters them into the (n, m) triangle and
+reduces with CuPy; `present_phase` maps magnitude to opacity over a light
+background and phase to a cyclic hue.
+
 The frame then goes from the GPU to pinned host memory and on to an OpenGL
 texture. WSL2 has no CUDA–OpenGL interop. Frame N+1 is computed while frame
 N is drawn.
+
+## Coordinates and domains
+
+`engine.COORDINATES` names every coordinate the window can assign a role to
+(time, vertical, latitude, longitude, degree, order) and `engine.DOMAINS`
+says which of them fill the vertical and horizontal slots in each domain:
+grid or spectral horizontally, levels vertically. The panel, the layout, the
+roles and the limits read these tables, so another spectral axis is a new
+coordinate and domain entry plus its evaluation, not a new window.
+
+A vertical spectral axis is not offered. The archives store values on σ
+levels whose interfaces are not Gauss–Legendre nodes, so Legendre
+coefficients in σ would be a fitted representation, not the native one.
+Whether to adopt Gauss–Legendre nodes as native levels in a future
+experiment, and what vertical synthesis would then mean, is left to a
+dedicated investigation.
 
 ## Layout benchmark
 

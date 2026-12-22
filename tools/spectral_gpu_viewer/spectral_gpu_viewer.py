@@ -55,6 +55,8 @@ def main(argv=None):
     p.add_argument("--frames", type=int, default=120, help="frames per perspective (bench)")
     p.add_argument("--layout-only", action="store_true", help="only the layout benchmark (bench)")
     p.add_argument("--display-only", action="store_true", help="only the display-stage benchmark (bench)")
+    p.add_argument("--options-only", action="store_true",
+                   help="only the benchmark of vertical means, p_s weights, bands and spectra (bench)")
     # view / png
     p.add_argument("--layout", default="strided", choices=["strided", "rearranged"])
     p.add_argument("--size", default="1360x760", help="window size (view)")
@@ -101,7 +103,8 @@ def main(argv=None):
         infos = _archives(args)
         if not args.archive:
             infos = infos[:1]                   # discovered: the largest archive
-        res = bench.run(infos, frames=args.frames, layout_only=args.layout_only, display_only=args.display_only)
+        res = bench.run(infos, frames=args.frames, layout_only=args.layout_only, display_only=args.display_only,
+                        options_only=args.options_only)
         (out / (args.json or "bench.json")).write_text(json.dumps(res, indent=1))
         return
     if args.command == "png":

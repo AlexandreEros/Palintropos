@@ -35,6 +35,9 @@ loaded in 0.9–2.7 s.
   75136b3 as its baseline.
 - The [range reductions](#reductions-over-part-of-a-coordinate) were measured
   and checked with 857718a.
+- [Vertical means, pₛ weights, bands and spectra](#vertical-means-ps-weights-bands-and-spectra)
+  were measured and checked on branch `experiment/spectral-gpu-viewer-spectra`,
+  next to 985d402 as its baseline.
 - All other benchmark, comparison and window results are from the code of
   75136b3 (`compare.py` then gained the Viewer revision). a533bb2 does not
   change how a selection is evaluated: repeating the comparison on the three
@@ -252,6 +255,120 @@ night and day sides, rendered with `run.sh png`:
 [`range-night-mean.png`](results/range-night-mean.png),
 [`range-day-mean.png`](results/range-day-mean.png).
 
+## Vertical means, pₛ weights, bands and spectra
+
+None of these exists in the Viewer, which refuses a vertical mean, so they
+are checked against host references on the same native samples and against
+identities of the representation (`run.sh check`). The numbers are
+diagnostics; no acceptance threshold has been set.
+
+**References.** Last saved state; max |GPU − host| / max |host| unless
+stated:
+
+| Check | Ben 2 run C | HS T42L20 |
+|---|---|---|
+| Δσ mean, temperature, whole column / an interval (folded) | 5.6e-7 / 6.6e-7 | 9.0e-7 / 8.7e-7 |
+| Δσ mean, u (folded) | 3.4e-7 / 3.6e-7 | 7.8e-7 / 7.6e-7 |
+| Δσ mean, wind speed (expanded) | 1.3e-7 / 1.4e-7 | 2.3e-7 / 2.2e-7 |
+| Column mean of pressure against pₛ(a + b)/2, whole column (relative) | 1.2e-7 | 1.2e-7 |
+| pₛ-weighted zonal-mean section, T / u / wind speed | 2.9e-7 / 1.8e-7 / 2.1e-7 | 2.9e-7 / 2.4e-7 / 2.4e-7 |
+| pₛ-weighted night-side profile, T / u / wind speed | 1.8e-7 / 1.4e-7 / 1.1e-7 | 2.0e-7 / 1.3e-7 / 9.4e-8 |
+| Band: low plus high degrees against the field, T / u / v / ζ | 8.3e-7 / 5.4e-7 / 4.1e-7 / 3.9e-7 | 8.8e-7 / 7.2e-7 / 2.8e-7 / 5.7e-7 |
+| Sum of power against the Gauss-grid mean square, T / ζ / δ / ln pₛ | 1.1e-7 / 1.8e-7 / 3.6e-7 / 1.9e-7 | 3.9e-7 / 1.3e-7 / 1.3e-9 / 7.4e-8 |
+| Sum of kinetic-energy power against the grid mean of ½\|V\|² | 2.3e-8 | 1.7e-7 |
+| Magnitude against the stored coefficients | 2.5e-8 | 6.4e-8 |
+| Phase against the stored coefficients (where \|c\| > 1e-6 of the largest) | 3.1e-5° | 3.1e-5° |
+| Band n 2–9, m ≥ 1, power per degree | 1.4e-7 | 1.5e-7 |
+
+- Gauss quadrature on the native grid is exact for the square of a
+  band-limited field, so the sum of power should equal the grid mean square
+  to rounding. ½|V|² is not a polynomial on the sphere and the
+  quadrature is not exact for it.
+- An interval inside one layer returns that layer exactly; a band of m = 0
+  equals the zonal mean exactly; the whole band is bit for bit the field
+  without one; a time mean of power over 4 states equals the weighted mean
+  of the 4 totals exactly.
+- Refused: a vertical mean without interfaces, pₛ weights for ln pₛ itself
+  or next to a horizontal maximum, an empty band, a spectrum of u, the phase
+  of kinetic energy, and a sum of complex coefficients over n or m.
+- The window drives the new buttons and keys (σ range drag, R, M, P, band
+  drag, B, D, E, G) and checks the selection and frame each produces.
+- Ben 2 run C stores degree 22 as zeros (its retained truncation is 21), so
+  that degree is masked on the log scale.
+
+**Unchanged evaluation.** The comparison with the Viewer on the three small
+archives, 8 saved states, gave the same maximum and rms differences, bit for
+bit, on all 200 selections as at 857718a
+([`spectra-compare-small.jsonl`](results/spectra-compare-small.jsonl)).
+
+**Cost of the existing perspectives.** Interleaved runs on Ben 2 run C,
+base 985d402 then this branch, twice. Window, 200 presented frames, median
+(ms):
+
+| Perspective (playing) | Base 1 | Branch 1 | Base 2 | Branch 2 |
+|---|---|---|---|---|
+| Map (time) | 11.7 | 12.3 | 12.0 | 12.2 |
+| Time–height (longitude) | 14.3 | 13.5 | 13.5 | 14.1 |
+| Hovmöller (latitude) | 16.7 | 12.9 | 13.6 | 13.8 |
+| Zonal mean (time) | 13.8 | 12.9 | 15.5 | 12.2 |
+| Time × latitude zonal mean (σ) | 17.1 | 17.3 | 17.3 | 18.5 |
+| Meridional section (longitude) | 12.8 | 14.2 | 12.9 | 12.7 |
+| Profile (time) | 11.5 | 12.3 | 11.8 | 11.3 |
+
+The differences change sign between rounds. Device time of evaluation alone
+(sum of stages, median of 40 distinct states), base / branch, two rounds:
+map 1.08 / 1.02 and 1.02 / 1.05 ms; zonal-mean u section 1.42 / 1.52 and
+1.52 / 1.55 ms; time × latitude zonal T over 960 states 8.26 / 8.31 and
+8.24 / 8.34 ms; meridional wind-speed section 8.53 / 8.59 and 8.84 / 8.51 ms
+([`spectra-regression-*.json`](results/)). The band factor adds one load and
+multiply per coefficient in `prepare`.
+
+**Cost of the new options.** Evaluation only (synchronized wall time, 860 ×
+560 points, one coordinate stepped through distinct values; median, ms):
+
+| Selection | Median |
+|---|---|
+| Map T, fixed σ (reference) | 2.22 |
+| Map T, column mean / σ 0.2–0.55 mean (folded) | 2.26 / 2.21 |
+| Map wind speed, vertical max (reference) | 53.7 |
+| Map wind speed, column mean (expanded) | 74.5 |
+| Zonal-mean u, without / with pₛ weights | 1.33 / 9.18 |
+| Night-side mean T, without / with pₛ weights | 1.02 / 7.25 |
+| Zonal-mean T, time mean of all 960 states, without / with pₛ weights | 12.0 / 5865 |
+| Map T, band n 0–6 | 2.46 |
+| Spectrum T: power against n / n × m / magnitude and phase n × m | 1.59 / 1.24 / 1.22 |
+| Spectrum K: n × time (960 states) / n × σ | 7.24 / 1.86 |
+| Spectrum K: time mean of 960 states of the column mean | 238 |
+
+- A linear quantity's Δσ mean folds into the coefficients and costs nothing.
+- A nonlinear one synthesises every layer in range, like a vertical
+  maximum.
+- pₛ weights need the field and pₛ on the full horizontal samples before the
+  mean, so they cannot fold. With a time mean, every state is synthesised:
+  about 6 s over 960 states. The window warns when this is selected.
+
+Window frames, 200 presented frames, two rounds, median (p99), ms:
+
+| Perspective (playing) | Round 1 / round 2 |
+|---|---|
+| Zonal mean u (time), reference | 12.2 (19.9) / 12.5 (20.9) |
+| Column-mean temperature map (time) | 12.1 (18.1) / 13.5 (19.0) |
+| Wind-speed map, mean over σ 0–0.3 (time) | 51.6 (63.7) / 51.2 (67.2) |
+| Zonal mean u, smooth along σ (time) | 11.5 (16.2) / 12.7 (24.9) |
+| Zonal mean u, pₛ weights (time) | 16.2 (22.8) / 16.3 (23.6) |
+| Night-side mean T (time), reference | 12.1 (18.1) / 12.7 (19.1) |
+| Night-side mean T, pₛ weights (time) | 16.4 (20.7) / 16.7 (22.0) |
+| Power against degree (time) | 13.3 (18.9) / 13.9 (19.1) |
+| Power n × m (σ) | 13.4 (24.5) / 14.2 (19.8) |
+| Magnitude and phase n × m (time) | 13.6 (28.3) / 13.9 (21.7) |
+| Kinetic energy, n × time (σ) | 17.4 (30.5) / 17.5 (23.9) |
+| Kinetic energy, n × σ (time) | 13.9 (27.4) / 14.1 (20.9) |
+
+Files: [`spectra-check-ben2.txt`](results/spectra-check-ben2.txt),
+[`spectra-check-hs.txt`](results/spectra-check-hs.txt),
+[`bench-options.json`](results/bench-options.json),
+[`spectra-window-*.json`](results/). Screenshots are `results/spectra-*.png`.
+
 ## Window frame rates
 
 These are the measurements of 75136b3 (colour map, logarithmic σ), and so are
@@ -422,9 +539,8 @@ the window):
 
 - Everything is float32. The winds at the clipped poles differ from the
   Viewer by up to 6.8e-4 of the field's largest value.
-- A vertical mean is refused, as in the Viewer, also over a σ range: a range
-  does not supply the mass weighting a vertical mean needs. Only min and max
-  take a σ range.
+- A vertical mean is Δσ-weighted between the archive's interfaces, an
+  extension the Viewer does not have; archives without interfaces refuse it.
 - Ranges use whole native samples. On Ben 2's 64 columns a longitude range
   moves in 5.6° steps, so a range end between two columns decides whether
   one of them is included.
@@ -436,6 +552,8 @@ the window):
 | Time-mean wind-speed map over all states (expanded, not folded) | about 170 ms |
 | Vertical-max map | about 86 ms |
 | Area-mean time–height | about 45 ms |
+| Wind-speed map, vertical mean (expanded) | about 51 ms |
+| Any pₛ-weighted time mean over all states | about 6 s |
 | Time–height wind speed at a point | about 36 ms |
 
 **Platform.**

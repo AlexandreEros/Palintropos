@@ -410,16 +410,21 @@ class Drive:
         s.value["time"] = 0.0
         s._tpos = None
         self.press(key.SPACE)
-        self.draw(6)
-        t = s.value["time"]
-        assert st["play"] and t > 0
+        seen = set()
+        for _ in range(6):                     # a short archive can wrap back to state 0
+            self.draw(1)
+            seen.add(s.value["time"])
+        assert st["play"] and max(seen) > 0
         for act in (lambda: self.slide("vertical", 0.8), lambda: self.click("c:vertical"),
                     lambda: self.press(key.RIGHT), lambda: self.press(key.UP),
                     lambda: self.fire("on_mouse_scroll", 5, 5, 0, 1)):
             act()
             before = dict(s.value)
-            self.draw(8)
-            assert s.playing == "time" and st["play"] and s.value["time"] != before["time"]
+            seen = set()
+            for _ in range(8):                 # every value shown (a short archive can wrap back)
+                self.draw(1)
+                seen.add(s.value["time"])
+            assert s.playing == "time" and st["play"] and seen - {before["time"]}
             assert s.value["vertical"] == before["vertical"]
         # handing playback over is explicit
         self.click("r:vertical:play")
@@ -573,10 +578,13 @@ class Drive:
         again = self.frame()
         assert np.array_equal(again, cells), "cells again"
         self.log("vertical: Δσ mean over the whole column and a dragged range; R resets; M smooth colour map")
-        plain = self.frame()
         self.click("mass")
         assert s.mass and s.selection()["weighting"] == "surface_pressure"
-        weighted = self.frame()
+        self.frame()
+        sel, pts = s.selection(), st["lay"]["points"]
+        eng = st["eng"]
+        weighted = eng.fetch(eng.evaluate(sel, pts)[0])
+        plain = eng.fetch(eng.evaluate({k: v for k, v in sel.items() if k != "weighting"}, pts)[0])
         assert st["pending"]["plan"].mass_plan is not None and not np.array_equal(plain, weighted)
         assert "pₛ-weighted" in self.lab["title"].text
         self.shot("section-ps-weighted")
