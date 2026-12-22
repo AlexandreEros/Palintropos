@@ -32,19 +32,12 @@ import time
 import cupy as cp
 import numpy as np
 
-from archive import GpuArchive, gauss_nodes
-from display import build
-from engine import Engine, available
+from tropoi.representation.visual.gpu_viewer.archive import GpuArchive, gauss_nodes
+from tropoi.representation.visual.gpu_viewer.display import build
+from tropoi.representation.visual.gpu_viewer.engine import Engine, available
+from tropoi.representation.visual.gpu_viewer.window import _stats
 
 PW, PH = 860, 560
-
-
-def _stats(x):
-    x = np.asarray(x, dtype=float)
-    if x.size == 0:
-        return None
-    return dict(median=float(np.median(x)), p90=float(np.percentile(x, 90)),
-                p99=float(np.percentile(x, 99)), max=float(x.max()), n=int(x.size))
 
 
 def perspectives(info):
@@ -158,7 +151,7 @@ def bench_perspectives(arch, frames=120, log=print):
     names = {q.id for q in available(info)}
     eng = Engine(arch, layout="strided")
     fr = FrameRunner(eng)
-    from engine import QUANTITIES
+    from tropoi.representation.visual.gpu_viewer.engine import QUANTITIES
     # Layouts alternate inside each perspective (strided, rearranged, rearranged, strided)
     # so slow drift of the GPU clock over the run affects both equally.
     for p in perspectives(info):
@@ -239,7 +232,7 @@ def bench_display(arch, frames=60, log=print):
     """Cost of the display stage alone, on one already evaluated result per case: the colour map,
     the contours without and with label anchors, and the line plots. Device time by CUDA events,
     cases alternating; host_stamp_ms is the CPU time of writing the labels into the frame."""
-    import contours
+    from tropoi.representation.visual.gpu_viewer import contours
     info = arch.info
     eng = Engine(arch)
     S = info.times.size

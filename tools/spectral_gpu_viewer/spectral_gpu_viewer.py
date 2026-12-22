@@ -1,12 +1,7 @@
-"""Experimental GPU explorer of saved spectral archives (BVE, SWE, PE).
+"""Checks, benchmarks and headless renders of the GPU viewer (``tropoi viewer``).
 
-Loads every saved state of one archive onto the GPU as complex64 and lets
-time, sigma, latitude and longitude each take a role: horizontal axis,
-vertical axis, play, fixed or reduced (mean, min, max), with the
-existing Viewer's selection rules. Maps, sections, Hovmoeller and time-height
-diagrams are all role assignments of one evaluator.
-
-Not part of the tropoi package; nothing in src/ imports it, and it only reads
+The viewer itself is ``tropoi.representation.visual.gpu_viewer``; this tool
+drives it with the options an ordinary session does not need. It only reads
 archives (through the Viewer's own manifest reader).
 
 Subcommands:
@@ -20,14 +15,15 @@ Subcommands:
 from __future__ import annotations
 
 import argparse
+import dataclasses
 import json
 import sys
 from pathlib import Path
 
-HERE = Path(__file__).resolve().parent
-sys.path.insert(0, str(HERE))
+REPO = Path(__file__).resolve().parents[2]
+sys.path.insert(0, str(REPO / "src"))        # this checkout's tropoi, installed or not
 
-from archive import REPO, describe, discover  # noqa: E402
+from tropoi.representation.visual.gpu_viewer.archive import describe, discover  # noqa: E402
 
 
 def _archives(args):
@@ -74,7 +70,6 @@ def main(argv=None):
     p.add_argument("--interval", type=float, help="png: contour interval (default: a round one)")
     p.add_argument("--selection", help="png: selection JSON (the engine's language)")
     args = p.parse_args(argv)
-    args.drive = None
     out = Path(args.out)
 
     if args.command == "list":
@@ -108,22 +103,23 @@ def main(argv=None):
         (out / (args.json or "bench.json")).write_text(json.dumps(res, indent=1))
         return
     if args.command == "png":
-        import viewer
+        from tropoi.representation.visual.gpu_viewer import window
         limits = tuple(float(v) for v in args.limits.split(",")) if args.limits else None
         if limits is not None and not (len(limits) == 2 and limits[1] > limits[0]):
             raise SystemExit("--limits needs LOW,HIGH with HIGH > LOW")
         if args.interval is not None and not args.interval > 0:
             raise SystemExit("--interval must be positive")
-        viewer.render_png(_archives(args)[0], json.loads(args.selection), out, layout=args.layout,
+        window.render_png(_archives(args)[0], json.loads(args.selection), out, layout=args.layout,
                           sigma_scale=args.sigma_scale, contour=args.contours, smooth=args.smooth, limits=limits, interval=args.interval)
         return
+    from tropoi.representation.visual.gpu_viewer.window import Options
+    options = Options(**{f.name: getattr(args, f.name) for f in dataclasses.fields(Options)})
     if args.command == "check":
         import check_window
-        args.shots = out if args.screenshot else None
-        check_window.run(_archives(args)[0], args)
+        check_window.run(_archives(args)[0], options, shots=out if args.screenshot else None)
         return
-    import viewer
-    res = viewer.run(_archives(args), args)
+    from tropoi.representation.visual.gpu_viewer import window
+    res = window.run(_archives(args), options)
     if res is not None and args.json:
         (out / args.json).write_text(json.dumps(res, indent=1))
 

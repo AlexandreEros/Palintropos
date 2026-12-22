@@ -13,12 +13,11 @@ regenerated against current source.
 comparison, mass budgets, tier-A evidence and compact climate fixtures.
 [`radiation/`](radiation/README.md) reduces and analyzes saved radiative runs.
 [`colab/`](colab/README.md) contains the timing pilot and notebook builder.
-[`spectral_gpu_viewer/`](spectral_gpu_viewer/README.md) is an experimental
-GPU explorer of saved spectral archives, with any role assignment of time,
-σ, latitude and longitude. [`ben2_gpu_viewer/`](ben2_gpu_viewer/README.md)
-is its temperature-map prototype. Both are experiments: they are not part
-of `tropoi` and they are not tested in CI, which has no GPU. Their
-measurements are committed with them.
+[`spectral_gpu_viewer/`](spectral_gpu_viewer/README.md) checks, benchmarks and
+compares the [GPU viewer](../src/tropoi/representation/visual/gpu_viewer/README.md)
+(`tropoi viewer`) and holds its measurements.
+[`ben2_gpu_viewer/`](ben2_gpu_viewer/README.md) is its temperature-map
+prototype, a standalone experiment. Neither runs in CI, which has no GPU.
 `browser_cdp.py` supports offline browser verification. These are developer
 tools, separate from the installed `tropoi` CLI. Read their module usage
 before writing output; preserve frozen inputs and production evidence.

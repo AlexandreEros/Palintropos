@@ -28,15 +28,15 @@ from __future__ import annotations
 
 import math
 import time
+from dataclasses import dataclass
 from pathlib import Path
 
 import cupy as cp
 import numpy as np
 
-import contours
-import display
-from archive import GpuArchive, fmt_time, gauss_nodes, sigma_label
-from engine import (COORDINATES, DOMAINS, MAX_LEVELS, SPECTRA, SURFACE_PRESSURE, coordinates, in_range, layer_weights, fmin_reduce, fmax_reduce, COORDS, NO_QUADRATURE, NO_VERTICAL_MEAN, NOT_COVERED, ORDER, QUANTITIES, Engine,
+from . import contours, display
+from .archive import GpuArchive, fmt_time, gauss_nodes, sigma_label
+from .engine import (COORDINATES, DOMAINS, MAX_LEVELS, SPECTRA, SURFACE_PRESSURE, coordinates, in_range, layer_weights, fmin_reduce, fmax_reduce, COORDS, NO_QUADRATURE, NO_VERTICAL_MEAN, NOT_COVERED, NOT_SPECTRAL, ORDER, QUANTITIES, Engine,
                     SelectionError, available, has_vertical, lut_diverging, lut_phase, lut_sequential, write_png)
 
 ROLE_BUTTONS = ("x", "y", "play", "fixed", "mean", "min", "max")
@@ -466,7 +466,25 @@ class State:
         return f"{q.name} ({q.symbol}, {q.units}) · {head} · " + " · ".join(parts)
 
 
-def run(infos, args):
+@dataclass
+class Options:
+    """How the window opens. ``measure`` is a comma list of WINDOW_PERSPECTIVES (or
+    all) to time in the window before it closes; a name may end in +contours."""
+    layout: str = "strided"
+    size: str = "1360x760"
+    fps: float = 0.0               # redraw target; 0 = as fast as the loop allows
+    sigma_scale: str = "linear"
+    contours: bool = False
+    smooth: bool = False
+    out: str = "."                 # where S saves PNGs
+    measure: str | None = None
+    measure_frames: int = 600
+    screenshot: str | None = None  # prefix: one screenshot per measured perspective
+
+
+def run(infos, args: Options, start=0, drive=None):
+    """Open the window on ``infos[start]``; A steps through the others. ``drive`` is
+    called once with the live handlers' state (the window check)."""
     import pyglet
     from pyglet import gl
 
@@ -573,7 +591,7 @@ def run(infos, args):
                       for _ in range(14 if key != "bar" else 48)]
 
     st = dict(archive=None, arch=None, eng=None, state=None, layout=args.layout, play=False, interp=False,
-              smooth=bool(getattr(args, "smooth", False)),
+              smooth=args.smooth,
               style="contours" if args.contours else "map", disp={}, edit=None,
               speed=dict(time=12.0, vertical=20.0, latitude=20.0, longitude=20.0), 
               sweep=None, sweep_key=None, sweep_due=0.0, drag=None, frames=[],
@@ -1193,6 +1211,7 @@ def run(infos, args):
         elif sym in (key.MINUS, key.NUM_SUBTRACT):
             st["speed"][s.playing or s.selected] /= 1.5
         elif sym == key.S:
+            Path(args.out).mkdir(parents=True, exist_ok=True)
             name = Path(args.out) / f"explorer-{s.quantity}-{int(time.time())}.png"
             pyglet.image.get_buffer_manager().get_color_buffer().save(str(name))
             st["msg"] = f"saved {name}"
@@ -1246,7 +1265,6 @@ def run(infos, args):
             if qid in {q.id for q in s.quantities()}:
                 st["msg"] = s.set_quantity(qid)
             elif s.spectral:
-                from engine import NOT_SPECTRAL
                 st["msg"] = NOT_SPECTRAL.get(qid, "not in this archive")
                 if st["layout"] == "rearranged":
                     st["eng"].rearrange(s.q)
@@ -1312,9 +1330,9 @@ def run(infos, args):
         change()
 
     lab["status"].text = f"Not on this GPU path: {NOT_COVERED}"
-    open_archive(0)
-    if args.drive is not None:                 # tests: run a script against the live handlers
-        args.drive(dict(st=st, win=win, panel=panel, sliders=sliders, bands=bands, disp=disp, hosts=hosts, px0=px0, lab=lab))
+    open_archive(start)
+    if drive is not None:                 # tests: run a script against the live handlers
+        drive(dict(st=st, win=win, panel=panel, sliders=sliders, bands=bands, disp=disp, hosts=hosts, px0=px0, lab=lab))
     if args.measure:
         st["measure"] = Measure(args, st, open_archive, win, pyglet)
     pyglet.app.run(interval=0 if args.fps <= 0 else 1.0 / args.fps)
@@ -1375,6 +1393,14 @@ WINDOW_PERSPECTIVES = {
     "ke_degree_vs_sigma_play_time": (dict(time="fixed", vertical="y", latitude="x", longitude="reduce"),
                                      "kinetic_energy", "time", dict(domain="spectral")),
 }
+
+
+def _stats(x):
+    x = np.asarray(x, dtype=float)
+    if x.size == 0:
+        return None
+    return dict(median=float(np.median(x)), p90=float(np.percentile(x, 90)),
+                p99=float(np.percentile(x, 99)), max=float(x.max()), n=int(x.size))
 
 
 class Measure:
@@ -1440,7 +1466,6 @@ class Measure:
             self.next()
 
     def finish(self):
-        from bench import _stats
         t = np.array(self.times)
         dt = np.diff(t)[10:] * 1e3
         sp = np.array(self.parts)[10:]

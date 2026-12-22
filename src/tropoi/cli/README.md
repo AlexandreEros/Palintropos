@@ -34,3 +34,10 @@ Pass the intended capsule directories explicitly. See the
 [interactive viewer guide](../representation/visual/README.md#interactive-capsule-viewer)
 for quantities, the four-coordinate explorer, vertical coordinates, backend
 selection and PNG export.
+
+`tropoi viewer [RUN ...]` opens the GPU viewer in a desktop window. With runs
+named, it opens the first; with a directory of runs, or nothing (`runs/` and
+`docs/runs/` of the current directory), it lists what it finds in a window to
+choose from. It needs a CUDA GPU and the `viewer` extra (pyglet), on Windows or
+Linux. See the [GPU viewer guide](../representation/visual/gpu_viewer/README.md),
+which also says what only `tropoi view` can show.

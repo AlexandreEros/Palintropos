@@ -10,14 +10,15 @@ The numbers compared with a reference are printed; the assertions concern behavi
 from __future__ import annotations
 
 import time
+from dataclasses import replace
 
 import cupy as cp
 import numpy as np
 
-import contours
-import display
-from archive import GpuArchive, gauss_nodes, triangle
-from engine import Engine, SelectionError, in_range, layer_weights
+from tropoi.representation.visual.gpu_viewer import contours
+from tropoi.representation.visual.gpu_viewer import display
+from tropoi.representation.visual.gpu_viewer.archive import GpuArchive, Search, gauss_nodes, triangle
+from tropoi.representation.visual.gpu_viewer.engine import Engine, SelectionError, in_range, layer_weights
 
 
 def check_display(info, log):
@@ -672,11 +673,66 @@ class Drive:
                  "triangle, magnitude and phase; E, G and their buttons; order m plays; no sum of complex coefficients")
 
 
-def run(info, args, log=print):
-    import viewer
+def check_picker(info, log):
+    """The archive chooser: filter by typing, move, open with Enter and by a click, leave with Esc."""
+    from pyglet.event import EventDispatcher
+    from pyglet.window import key
+
+    from tropoi.representation.visual.gpu_viewer import picker
+    infos = [replace(info, run_id=f"run-{i}", label=f"run-{i}") for i in range(40)]
+
+    def session(steps):
+        def drive(win, st):
+            def fire(name, *args):
+                EventDispatcher.dispatch_event(win, name, *args)
+            try:
+                steps(fire, win, st)
+            except BaseException as err:
+                failed.append(err)
+                pyglet.app.exit()
+        failed = []
+        import pyglet
+        search = Search([])
+        search.infos += infos
+        chosen = picker.choose(search, drive=drive)
+        search.stop()
+        if failed:
+            raise failed[0]
+        return chosen
+
+    def by_filter(fire, win, st):
+        fire("on_draw")
+        for c in "run-3":
+            fire("on_text", c)
+        assert len(st["shown"]) == 11
+        fire("on_key_press", key.DOWN, 0)
+        fire("on_key_press", key.RETURN, 0)
+
+    def by_click(fire, win, st):
+        fire("on_key_press", key.END, 0)
+        assert st["at"] == 39 and st["first"] > 0
+        fire("on_draw")
+        fire("on_mouse_press", 50, win.height - picker.TOP - 5, 1, 0)
+
+    def leave(fire, win, st):
+        fire("on_text", "x")
+        fire("on_key_press", key.ESCAPE, 0)
+        assert st["filter"] == "" and len(st["shown"]) == 40
+        fire("on_key_press", key.ESCAPE, 0)
+
+    assert session(by_filter) == 30
+    clicked = session(by_click)
+    assert 0 < clicked < 39
+    assert session(leave) is None
+    log("picker: filter, keys, scrolling, click and Esc")
+
+
+def run(info, options, shots=None, log=print):
+    from tropoi.representation.visual.gpu_viewer import window
     if info.solver != "pe" or not info.quadrature or "temperature" not in info.fields:
         raise SystemExit("check needs a PE archive on a Gaussian grid")
     check_display(info, log)
+    check_picker(info, log)
     arch = GpuArchive(info, log=lambda *_: None)
     eng = Engine(arch)
     check_kernels(eng, log)
@@ -689,7 +745,5 @@ def run(info, args, log=print):
     del eng
     arch.free()
     cp.get_default_memory_pool().free_all_blocks()
-    args.drive = Drive(log, args.shots)
-    viewer.run([info], args)
-    if args.drive is not None:
-        log("all checks passed")
+    window.run([info], options, drive=Drive(log, shots))
+    log("all checks passed")

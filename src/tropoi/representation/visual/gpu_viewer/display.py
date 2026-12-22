@@ -24,7 +24,7 @@ import math
 
 import numpy as np
 
-from engine import COORDINATES, QUANTITIES, coordinates, has_vertical
+from .engine import COORDINATES, QUANTITIES, coordinates, has_vertical
 
 #: evaluated points (time x level x latitude x longitude) one frame may cost
 DEFAULT_BUDGET = 16_000_000

@@ -23,6 +23,14 @@ software, never a planetary result:
 
 ### Added
 
+- **opt-in** — `tropoi viewer [RUN ...]`, a GPU viewer in a desktop window, on Windows and
+  Linux. It holds every saved state of a BVE, SWE or PE run in GPU memory; time, σ, latitude
+  and longitude each take an axis, playback, a fixed value or a reduction (over all or part of
+  the coordinate); it also shows coefficient bands and spectra. Without a run it lists those
+  under `runs/` to choose from. Needs a CUDA GPU and the new `viewer` extra (pyglet).
+  `tropoi view` (Viewer 3.1) is unchanged and still covers quantities this one does not
+  ([guide](src/tropoi/representation/visual/gpu_viewer/README.md)).
+
 - **opt-in** — `tropoi run EXPERIMENT --continue-from PARENT/checkpoints/checkpoint-s<step>.npz`
   (radiative models) continues another run exactly, in a new run directory, with different
   output settings: snapshot and checkpoint cadence, and the number of checkpoints kept. The

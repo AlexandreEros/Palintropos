@@ -1,6 +1,6 @@
-# Measured results: experimental GPU spectral archive explorer
+# Measured results: GPU viewer
 
-These are the measurements behind the experiment, taken 20–21 Dec 2026.
+These are the measurements behind `tropoi viewer`, taken 20–22 Dec 2026.
 The raw outputs are in [`results/`](results/), and every number below
 comes from those files.
 
@@ -573,3 +573,28 @@ the window):
 
 **Not part of the project.** This is not part of `tropoi`, the CLI or the
 test suite. CI has no GPU and does not exercise it.
+
+## Native Windows
+
+Everything above ran under WSL2. The same MX110 was then used from Windows
+itself, without WSL: Python 3.12.12, CuPy 13.4.0, CUDA 11.8, pyglet 2.1.19.
+OpenGL there runs on the laptop's Intel UHD 620.
+
+- The `check` command passes on HS T42L20, the run chooser included
+  ([`windows-check-hs.txt`](results/windows-check-hs.txt)).
+- The window on Ben 2 run C (960 states, 245 MiB, on the Windows disk),
+  one run of 200 frames per perspective
+  ([`windows-window-ben2.json`](results/windows-window-ben2.json)):
+
+| Perspective | Median frame | p99 |
+|---|---|---|
+| Map, play time | 3.6 ms | 9.1 ms |
+| Zonal mean, play time | 3.5 ms | 6.6 ms |
+| Time × latitude zonal mean, play σ | 10.3 ms | 13.9 ms |
+| Hovmöller, play latitude | 5.0 ms | 8.4 ms |
+| Power triangle, play σ | 6.8 ms | 10.7 ms |
+
+Moving the viewer into the package left its values alone: the comparison with
+the Viewer on the three small archives gives bit-identical maximum and rms
+differences on all 200 selections
+([`package-compare-small.jsonl`](results/package-compare-small.jsonl)).

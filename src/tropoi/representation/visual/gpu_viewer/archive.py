@@ -17,18 +17,14 @@ from __future__ import annotations
 import concurrent.futures as cf
 import functools
 import math
-import sys
 import time
 from dataclasses import dataclass, field
 from pathlib import Path
 
 import numpy as np
 
-REPO = Path(__file__).resolve().parents[2]
-sys.path.insert(0, str(REPO / "src"))
-
-from tropoi.representation.archive.local_resource import resource  # noqa: E402
-from tropoi.representation.archive.viewer_manifest import viewer_manifest  # noqa: E402
+from tropoi.representation.archive.local_resource import resource
+from tropoi.representation.archive.viewer_manifest import viewer_manifest
 
 
 def triangle(L: int):
@@ -107,7 +103,7 @@ def describe(root) -> ArchiveInfo:
     g, p = m["geometry"], m["physics"]
     radius = g.get("dynamical_radius_m") or g.get("reference_radius_m")   # the Viewer's rule
     try:
-        label = str(root.relative_to(REPO))
+        label = str(root.relative_to(Path.cwd()))
     except ValueError:
         label = str(root)
     return ArchiveInfo(
@@ -121,35 +117,80 @@ def describe(root) -> ArchiveInfo:
         manifest=m)
 
 
-def discover(roots, contains: str | None = None, log=print) -> list[ArchiveInfo]:
-    """Every spectral archive under ``roots`` (directories holding config.json or
-    manifest.json), deduplicated by run id, time axis and frame shape; largest first."""
-    candidates = set()
-    for r in roots:
-        r = Path(r)
-        if (r / "config.json").is_file() or (r / "manifest.json").is_file():
-            candidates.add(r.resolve())
-            continue
-        for name in ("config.json", "manifest.json"):
-            for p in r.rglob(name):
-                candidates.add(p.parent.resolve())
-    out, seen = [], {}
-    for c in sorted(candidates):
-        if contains and contains not in str(c):
-            continue
+def is_run(path) -> bool:
+    return any((Path(path) / name).is_file() for name in ("config.json", "manifest.json"))
+
+
+def candidates(roots) -> list[Path]:
+    """Directories at or below ``roots`` holding config.json or manifest.json, the
+    most recently written first; hidden directories are skipped. Whether one holds spectral frames is not known yet."""
+    found = {}
+    for r in map(Path, roots):
+        files = ([r / "config.json", r / "manifest.json"] if is_run(r)
+                 else [p for name in ("config.json", "manifest.json") for p in r.rglob(name)
+                       if not any(d.startswith(".") for d in p.relative_to(r).parts)])
+        for p in files:
+            if p.is_file():
+                d = p.parent.resolve()
+                found[d] = max(found.get(d, 0.0), p.stat().st_mtime)
+    return sorted(found, key=lambda d: (-found[d], str(d)))
+
+
+class Search:
+    """Describes candidate directories on threads: reading every manifest of a large
+    ``runs/`` takes tens of seconds, and a window can list what is found meanwhile.
+
+    ``poll`` appends the archives read since the last call to ``infos`` (entries never
+    move) and returns whether anything changed. Directories that are not spectral
+    archives are skipped, and identical copies are listed once.
+    """
+
+    def __init__(self, paths, workers=4):
+        self.infos, self.total, self.checked = [], len(paths), 0
+        self._seen = set()
+        self._pool = cf.ThreadPoolExecutor(workers)
+        self._pending = [self._pool.submit(self._read, p) for p in paths]
+
+    @staticmethod
+    def _read(path):
         try:
-            info = describe(c)
+            return describe(path)
         except Exception:      # not an archive the Viewer reads as spectral frames
-            continue
-        if info.times.size == 0:
-            continue
-        key = (info.run_id, info.times.size, float(info.times[0]), float(info.times[-1]),
-               info.rows, info.l_max)
-        if key in seen:        # byte-identical mirrors are listed once
-            continue
-        seen[key] = info
-        out.append(info)
-    out.sort(key=lambda a: (-a.times.size, a.label))
+            return None
+
+    @property
+    def done(self) -> bool:
+        return not self._pending
+
+    def poll(self) -> bool:
+        ready = [f for f in self._pending if f.done()]
+        self._pending = [f for f in self._pending if f not in ready]
+        for f in ready:
+            a = f.result()
+            if a is None or a.times.size == 0:
+                continue
+            key = (a.run_id, a.times.size, float(a.times[0]), float(a.times[-1]), a.rows, a.l_max)
+            if key not in self._seen:
+                self._seen.add(key)
+                self.infos.append(a)
+        self.checked += len(ready)
+        return bool(ready)
+
+    def wait(self):
+        """Every archive, once all candidates are read."""
+        cf.wait(self._pending)
+        self.poll()
+        return self.infos
+
+    def stop(self):
+        self._pool.shutdown(wait=False, cancel_futures=True)
+
+
+def discover(roots, contains: str | None = None) -> list[ArchiveInfo]:
+    """Every spectral archive under ``roots``, largest first."""
+    search = Search([c for c in candidates(roots) if not contains or contains in str(c)])
+    out = sorted(search.wait(), key=lambda a: (-a.times.size, a.label))
+    search.stop()
     return out
 
 
@@ -239,5 +280,5 @@ def sigma_label(s: float) -> str:
     return f"{s:.3g}" if s >= 1e-3 or s == 0 else f"{s:.2e}"
 
 
-__all__ = ["ArchiveInfo", "GpuArchive", "describe", "discover", "gauss_nodes", "triangle",
+__all__ = ["ArchiveInfo", "GpuArchive", "Search", "candidates", "describe", "discover", "is_run", "gauss_nodes", "triangle",
            "fmt_time", "sigma_label", "math"]

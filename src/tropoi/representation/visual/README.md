@@ -9,6 +9,7 @@ adapts the [saved-run API](../../temporal/SAVED_RUNS.md).
 | --- | --- |
 | [ATMOSPHERE_VIEW.md](ATMOSPHERE_VIEW.md) | Saved PE native levels, pressure/height/sigma surfaces, playback, masks and instantaneous horizontal streamlines |
 | [HELD_SUAREZ_CLIMATE.md](HELD_SUAREZ_CLIMATE.md) | CPU six-section climate figure, sampling/eddy definitions, sidecar and PNG/PDF recipe |
+| [GPU viewer](gpu_viewer/README.md) | `tropoi viewer`: every saved spectral state on the GPU, in a desktop window; any role for time, σ, latitude and longitude, coefficient bands and spectra |
 | [Terrain import](../../spatial/terrain/IMPORT.md) | Static terrain preview and offline globe |
 | [Sky view](../../../../docs/SKY_VIEW.md) | Standalone single-scattering Rayleigh sky page (`sky.py` + `sky_view.html`, with `colour.py` and the [packaged CIE table](data/README.md)); first-order radiative transfer over the shared `tropoi.physics` composition and star data, a visual prototype, not a validated sky colour |
 

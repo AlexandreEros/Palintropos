@@ -62,7 +62,7 @@ from dataclasses import dataclass, field
 import cupy as cp
 import numpy as np
 
-from archive import GpuArchive, gauss_nodes, triangle
+from .archive import GpuArchive, gauss_nodes, triangle
 
 COORDS = ("time", "vertical", "latitude", "longitude")
 
