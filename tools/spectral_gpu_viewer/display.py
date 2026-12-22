@@ -24,7 +24,7 @@ import math
 
 import numpy as np
 
-from engine import COORDS, QUANTITIES, has_vertical
+from engine import COORDINATES, QUANTITIES, coordinates, has_vertical
 
 #: evaluated points (time x level x latitude x longitude) one frame may cost
 DEFAULT_BUDGET = 16_000_000
@@ -38,6 +38,8 @@ def expanded_count(info, sel, c, q):
     part = sel.get(c) or {"role": "none"}
     if part["role"] != "reduce":
         return 1
+    if c in ("degree", "order"):
+        return info.l_max + 1
     linear_fold = part.get("op", "mean") == "mean" and q.linear
     if sel.get("weighting") and c != "vertical" and has_vertical(info, q):    # p_s weights: expanded
         linear_fold = False
@@ -55,13 +57,15 @@ def axis_counts(info, sel, pixels: dict, budget: int = DEFAULT_BUDGET):
     q = QUANTITIES[sel["quantity"]]
     fixed_cost = 1
     cont = {}
-    for c in COORDS:
+    for c in coordinates(sel):
         role = (sel.get(c) or {"role": "none"})["role"]
         if role in ("x", "y"):
             if c == "time":
                 fixed_cost *= sel["time"]["last"] - sel["time"]["first"] + 1
             elif c == "vertical":
                 fixed_cost *= info.nlev
+            elif c in ("degree", "order"):
+                fixed_cost *= info.l_max + 1
             else:
                 cont[c] = pixels[role]
         else:
@@ -76,6 +80,10 @@ def axis_counts(info, sel, pixels: dict, budget: int = DEFAULT_BUDGET):
 
 def axis_spec(info, sel, c, n=None, sigma_scale="linear"):
     """Positions, display coordinate, edges and range of the axis along ``c``."""
+    if c in ("degree", "order"):             # wavenumbers 0..L, one cell each
+        pos = np.arange(info.l_max + 1, dtype=np.float64)
+        return dict(coordinate=c, positions=pos, display=pos, edges=np.arange(info.l_max + 2) - 0.5,
+                    range=(-0.5, info.l_max + 0.5), label=COORDINATES[c].label, uniform=False)
     if c == "longitude":
         pos = -180.0 + (np.arange(n) + 0.5) * 360.0 / n
         return dict(coordinate=c, positions=pos, display=pos, edges=np.linspace(-180, 180, n + 1),
@@ -177,17 +185,21 @@ def line_geometry(spec, npx: int):
 def build(info, sel, pw: int, ph: int, budget: int = DEFAULT_BUDGET, sigma_scale: str = "linear"):
     """Axis specs, engine points and pixel maps of a selection on a pw x ph plot.
     ``kind`` is field (two axes), line (one; the other spec is None) or value (none)."""
-    roles = {c: (sel.get(c) or {"role": "none"})["role"] for c in COORDS}
+    cs = coordinates(sel)
+    roles = {c: (sel.get(c) or {"role": "none"})["role"] for c in cs}
     counts = axis_counts(info, sel, {"x": pw, "y": ph}, budget)
     specs = {}
     for a in ("x", "y"):
-        c = next((c for c in COORDS if roles[c] == a), None)
+        c = next((c for c in cs if roles[c] == a), None)
         specs[a] = None if c is None else axis_spec(info, sel, c, counts.get(c), sigma_scale)
     sx, sy = specs["x"], specs["y"]
     points = {s["coordinate"]: s["positions"] for s in (sx, sy)
               if s is not None and s["coordinate"] in ("latitude", "longitude")}
+    spectral = sel.get("domain") == "spectral"
     lay = dict(x=sx, y=sy, points=points, counts=counts,
-               kind=("value", "line", "field")[(sx is not None) + (sy is not None)])
+               kind=("value", "line", "field")[(sx is not None) + (sy is not None)],
+               log=spectral and sel.get("scale", "log") == "log")
+    lay["phase"] = spectral and sel.get("value") == "amplitude" and lay["kind"] == "field"
     if lay["kind"] == "field":
         lay.update(ix=pixel_map(sx, pw), iy=pixel_map(sy, ph),
                    bx=pixel_bracket(sx, pw), by=pixel_bracket(sy, ph))
@@ -198,7 +210,7 @@ def build(info, sel, pw: int, ph: int, budget: int = DEFAULT_BUDGET, sigma_scale
         spec, npx = (sx, pw) if sx is not None else (sy, ph)
         lay["line"] = line_geometry(spec, npx)
         n = spec["positions"].size                 # mark the discrete samples when they are few
-        lay["dots"] = spec["coordinate"] in ("time", "vertical") and n <= 200
+        lay["dots"] = COORDINATES[spec["coordinate"]].discrete and n <= 200
     return lay
 
 
@@ -216,6 +228,25 @@ def value_ticks(lo: float, hi: float, npx: int, max_ticks: int = 8):
     step = nice_step((hi - lo) / max_ticks)
     return [((k * step - lo) / (hi - lo) * npx, level_text(k * step, step))
             for k in range(math.ceil(lo / step - 1e-9), math.floor(hi / step + 1e-9) + 1)]
+
+
+def log_ticks(lo: float, hi: float, npx: int, max_ticks: int = 8):
+    """(pixel, text) ticks of a value axis in log10 units: decades (every k-th when many), with
+    2 and 5 between them when the axis spans less than two decades."""
+    if not (math.isfinite(lo) and math.isfinite(hi) and hi > lo):
+        return []
+    k = max(1, math.ceil((hi - lo) / max_ticks))
+    vals = [(e, 1) for e in range(math.ceil(lo), math.floor(hi) + 1) if e % k == 0]
+    if hi - lo < 2:
+        vals += [(e, m) for e in range(math.floor(lo), math.ceil(hi) + 1) for m in (2, 5)
+                 if lo <= e + math.log10(m) <= hi]
+    return [((e + math.log10(m) - lo) / (hi - lo) * npx, power_text(e + math.log10(m))) for e, m in sorted(vals)]
+
+
+def power_text(x: float) -> str:
+    """10 ** x written briefly (a log10 value shown in its own units)."""
+    v = 10.0 ** x
+    return f"{v:.3g}" if 1e-3 <= v < 1e4 else f"{v:.2g}".replace("e+0", "e").replace("e-0", "e-").replace("e+", "e")
 
 
 def level_text(v: float, step: float) -> str:
@@ -246,6 +277,10 @@ def ticks(spec, npx: int, max_ticks: int = 8):
         for v in np.arange(-180, 181, step):
             if min(d0, d1) <= v <= max(d0, d1):
                 out.append((px(v), f"{v:g}"))
+    elif c in ("degree", "order"):
+        hi = max(d0, d1)
+        step = next(s for s in (1, 2, 5, 10, 20, 50, 100) if hi / s <= max_ticks)
+        out += [(px(v), f"{v}") for v in range(0, int(hi) + 1, step)]
     elif c == "time":
         days0, days1 = d0 / 86400.0, d1 / 86400.0
         span = max(days1 - days0, 1e-9)
@@ -276,5 +311,5 @@ def ticks(spec, npx: int, max_ticks: int = 8):
 
 
 __all__ = ["build", "ticks", "value_ticks", "level_text", "nice_step", "axis_spec", "pixel_map",
-           "pixel_bracket", "nearest_bracket", "line_geometry", "axis_counts", "expanded_count", "SIGMA_SCALES",
+           "pixel_bracket", "nearest_bracket", "line_geometry", "log_ticks", "power_text", "axis_counts", "expanded_count", "SIGMA_SCALES",
            "DEFAULT_BUDGET", "has_vertical"]

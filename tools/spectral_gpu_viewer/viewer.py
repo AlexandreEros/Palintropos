@@ -36,8 +36,8 @@ import numpy as np
 import contours
 import display
 from archive import GpuArchive, fmt_time, gauss_nodes, sigma_label
-from engine import (MAX_LEVELS, SURFACE_PRESSURE, in_range, layer_weights, fmin_reduce, fmax_reduce, COORDS, NO_QUADRATURE, NO_VERTICAL_MEAN, NOT_COVERED, ORDER, QUANTITIES, Engine,
-                    SelectionError, available, has_vertical, lut_diverging, lut_sequential, write_png)
+from engine import (COORDINATES, DOMAINS, MAX_LEVELS, SPECTRA, SURFACE_PRESSURE, coordinates, in_range, layer_weights, fmin_reduce, fmax_reduce, COORDS, NO_QUADRATURE, NO_VERTICAL_MEAN, NOT_COVERED, ORDER, QUANTITIES, Engine,
+                    SelectionError, available, has_vertical, lut_diverging, lut_phase, lut_sequential, write_png)
 
 ROLE_BUTTONS = ("x", "y", "play", "fixed", "mean", "min", "max")
 NO_PLAY = "no coordinate has the play role: click play on one"
@@ -49,7 +49,7 @@ NAMES = dict(time="time", vertical="σ", latitude="latitude", longitude="longitu
 def options(sel):
     """What a selection holds besides the quantity and its four coordinates (weighting, band, ...):
     part of every cache key that depends on the selection."""
-    return tuple(sorted((k, repr(v)) for k, v in sel.items() if k != "quantity" and k not in COORDS))
+    return tuple(sorted((k, repr(v)) for k, v in sel.items() if k != "quantity" and k not in COORDINATES))
 
 
 def host_lut(signed):
@@ -75,6 +75,14 @@ class State:
         #: its first value and wraps past 180° when the second is smaller
         self.rng = self.full_ranges()
         self.snap = False
+        #: horizontal domain: grid (latitude, longitude) or spectral (degree n, order m) in the two
+        #: horizontal slots; each domain keeps its own roles (time and sigma values are shared)
+        self.domain = "grid"
+        self.spec_value = "power"       # or amplitude: magnitude (opacity) and phase (hue)
+        self.spec_log = True            # power or magnitude in log10
+        self._mem = dict(spectral=dict(chosen=dict(time="play", vertical="fixed", latitude="x", longitude="reduce"),
+                                       op=dict(time="mean", vertical="mean", latitude="mean", longitude="mean"),
+                                       value=dict(latitude=0.0, longitude=0.0)))
         self.mass = False               # horizontal means weighted by surface pressure (P)
         #: spherical-harmonic coefficients kept (inclusive degree and order ranges), for synthesis
         #: and for the spectrum alike
@@ -152,6 +160,48 @@ class State:
         """The coordinate has one value (fixed, or moved by playback)."""
         return self.role[c] in ("fixed", "play")
 
+    # -- domains -------------------------------------------------------------------
+    @property
+    def spectral(self):
+        return self.domain == "spectral"
+
+    def coord(self, c):
+        """The coordinate slot ``c`` holds in the current domain (engine name)."""
+        if c in ("latitude", "longitude"):
+            return DOMAINS["horizontal"][self.domain][("latitude", "longitude").index(c)]
+        return c
+
+    def name(self, c):
+        return COORDINATES[self.coord(c)].short
+
+    def quantities(self):
+        """Quantities of the current domain (a spectrum needs stored coefficients)."""
+        qs = available(self.info)
+        return [q for q in qs if q.id in SPECTRA] if self.spectral else qs
+
+    def set_domain(self, d):
+        """Switch the horizontal domain; returns a message when the quantity has to change."""
+        if d == self.domain:
+            return ""
+        h = ("latitude", "longitude")
+        self._mem[self.domain] = dict(chosen=dict(self.chosen), op=dict(self.op),
+                                      value={c: self.value[c] for c in h})
+        m = self._mem.get(d)
+        if m is not None:
+            self.chosen, self.op = dict(m["chosen"]), dict(m["op"])
+            self.value.update(m["value"])
+        self.domain = d
+        msg = ""
+        ids = [q.id for q in self.quantities()]
+        if self.quantity not in ids:
+            new = "kinetic_energy" if self.quantity in ("u", "v", "wind_speed") and "kinetic_energy" in ids \
+                else "temperature" if "temperature" in ids else ids[0]
+            msg = f"{self.q.name} has no spectrum here: showing {QUANTITIES[new].name}"
+            self.quantity = new
+        if self.role[self.selected] == "none":
+            self.selected = "time"
+        return msg
+
     def set_quantity(self, qid):
         had = self.playing
         self.quantity = qid
@@ -166,6 +216,13 @@ class State:
     def allowed(self, c, button):
         if self.role[c] == "none":
             return False, "absent for this quantity"
+        if self.spectral and button in ("mean", "min", "max"):
+            if c in ("latitude", "longitude") and self.spec_value != "power":
+                return False, "sums, minima and maxima over n or m are of power, not of a complex coefficient"
+            if c in ("time", "vertical") and button != "mean" and self.spec_value != "power":
+                return False, f"a {button} of a complex coefficient is not defined (a mean is)"
+            if c in ("latitude", "longitude"):
+                return True, ""
         if button == "mean" and c == "vertical" and (self.info.interfaces is None
                                                      or self.info.interfaces.size != self.info.nlev + 1):
             return False, NO_VERTICAL_MEAN
@@ -222,7 +279,7 @@ class State:
     def mass_applies(self):
         """p_s weights are on and mean something here: a sigma-level quantity of a PE archive
         with a latitude or longitude reduction."""
-        return (self.mass and has_vertical(self.info, self.q) and "ln_ps" in self.info.fields
+        return (self.mass and not self.spectral and has_vertical(self.info, self.q) and "ln_ps" in self.info.fields
                 and any(self.role[c] == "reduce" for c in ("latitude", "longitude")))
 
     def selection(self):
@@ -231,12 +288,21 @@ class State:
             sel["band"] = {c: list(v) for c, v in self.band.items()}
         if self.mass_applies():
             sel["weighting"] = SURFACE_PRESSURE
+        if self.spectral:
+            sel.update(domain="spectral", value=self.spec_value, scale="log" if self.spec_log else "linear")
         S, role = self.info.times.size, self.role
         for c in COORDS:
             r = role[c]
             part = {"role": "fixed" if r == "play" else r}
             if r == "reduce":
                 part["op"] = self.op[c]
+            if self.coord(c) != c:                        # degree n or order m
+                if r in ("fixed", "play"):
+                    part["value"] = int(round(self.value[c]))
+                elif r == "reduce":
+                    part["op"] = "sum" if self.op[c] == "mean" else self.op[c]
+                sel[self.coord(c)] = part
+                continue
             if c == "time" and r not in ("fixed", "play"):
                 part["first"], part["last"] = self.trange
             elif r == "reduce" and self.limited(c):
@@ -256,6 +322,8 @@ class State:
     # slider fraction <-> value
     def frac(self, c, v=None):
         v, info = self.value[c] if v is None else v, self.info
+        if self.coord(c) != c:
+            return v / max(info.l_max, 1)
         if c == "time":
             return v / max(info.times.size - 1, 1)
         if c == "vertical":
@@ -277,6 +345,8 @@ class State:
     def at_frac(self, c, f):
         """The value of a spatial coordinate at slider fraction ``f``."""
         f, info = min(max(f, 0.0), 1.0), self.info
+        if self.coord(c) != c:
+            return float(round(f * info.l_max))
         if c == "vertical":
             lo, hi = float(info.full_levels[0]), float(info.full_levels[-1])
             v = lo * (hi / lo) ** f if self.sigma_scale == "log" else lo + f * (hi - lo)
@@ -321,6 +391,8 @@ class State:
         elif c == "vertical":
             k = int(np.argmin(np.abs(info.full_levels - self.value[c])))
             self.value[c] = float(info.full_levels[min(max(k + n, 0), info.nlev - 1)])
+        elif self.coord(c) != c:
+            self.value[c] = float(min(max(round(self.value[c]) + n, 0), info.l_max))
         elif c == "latitude":
             self.value[c] = min(max(self.value[c] + n, -90.0), 90.0)
         else:
@@ -338,6 +410,11 @@ class State:
                 pos = 0.0
             self._tpos = pos
             self.value["time"] = min(pos, S - 1) if interp else float(min(math.floor(pos), S - 1))
+        elif self.coord(c) != c:                   # wavenumbers: speed / 4 per second, wrapping
+            self._wpos = (getattr(self, "_wpos", None) or self.value[c]) + dt * speed / 4.0
+            if self._wpos > info.l_max + 0.5:
+                self._wpos = 0.0
+            self.value[c] = float(min(round(self._wpos), info.l_max))
         else:
             f = self.frac(c) + dt * speed / 200.0
             self.set_frac(c, f - math.floor(f) if f > 1 else f, interp)
@@ -348,15 +425,21 @@ class State:
         role = self.role
         axes = {role[c]: c for c in COORDS if role[c] in ("x", "y")}
         if len(axes) == 2:
-            head = f"{NAMES[axes['y']]} × {NAMES[axes['x']]}"
+            head = f"{self.name(axes['y'])} × {self.name(axes['x'])}"
         elif axes:
             (a, c), = axes.items()
-            head = f"{'profile' if a == 'y' else 'series'} along {NAMES[c]}"
+            head = f"{'profile' if a == 'y' else 'series'} along {self.name(c)}"
         else:
             head = "single value"
         parts = []
         for c in COORDS:
             r = role[c]
+            if self.coord(c) != c:
+                if r in ("fixed", "play"):
+                    parts.append(f"{'nm'[c == 'longitude']} = {int(round(self.value[c]))}")
+                elif r == "reduce":
+                    parts.append(f"{self.op[c].replace('mean', 'sum')} over {'nm'[c == 'longitude']} in the band")
+                continue
             if r in ("fixed", "play"):
                 if c == "time":
                     x = self.value["time"]
@@ -369,10 +452,17 @@ class State:
                 else:
                     parts.append(f"{c} {self.value[c]:.1f}°")
             elif r == "reduce":
-                f = plan.coords[c].fold
+                f = plan.coords[c].fold and not self.spectral
                 pw_ = " pₛ-weighted" if plan.mass_plan is not None and c in ("latitude", "longitude") else ""
                 parts.append(f"{NAMES[c]}{pw_} {self.op[c]}" + (" (folded)" if f else "")
                              + (f" over {self.range_text(c)}" if self.limited(c) else ""))
+        if self.spectral:
+            sp = SPECTRA[q.id]
+            what = (f"power spectrum ({sp.power_units}" if self.spec_value == "power"
+                    else f"coefficients: magnitude ({sp.units}") + (", log scale)" if self.spec_log else ")")
+            if self.spec_value != "power":
+                what += " and phase"
+            return f"{sp.name} ({sp.symbol}) {what} · {head} · " + " · ".join(parts)
         return f"{q.name} ({q.symbol}, {q.units}) · {head} · " + " · ".join(parts)
 
 
@@ -396,6 +486,7 @@ def run(infos, args):
     sprite = pyglet.sprite.Sprite(tex, x=x0, y=y0, batch=batch, group=bg)
     cb_x = x0 + pw + 16
     luts = {signed: host_lut(signed) for signed in (True, False)}
+    luts["phase"] = lut_phase().astype(np.uint32)
     cbar_tex = pyglet.image.Texture.create(1, ph, internalformat=gl.GL_RGBA8)
     cbar = pyglet.sprite.Sprite(cbar_tex, x=cb_x, y=y0, batch=batch, group=bg)
     cbar.scale_x = 16
@@ -413,7 +504,7 @@ def run(infos, args):
                fps=L("", x0 + pw, H - 42, 9, anchor_x="right"),
                status=L("", 12, 4, 8, dim),
                help=L("Space play/pause · ←/→ step · ↑/↓ select coordinate · Q quantity · A archive · V σ linear/log · "
-                      "C contours · M σ smooth · P pₛ weights · B whole band · K limits · W other side · R whole range · I blend states · N native σ · L layout · +/− speed · S png · H help · Esc", 12, 20, 8, dim))
+                      "D spectrum · E power/phase · G log · C contours · M σ smooth · P pₛ weights · B band · K limits · W other side · R whole range · I blend states · N native σ · L layout · +/− speed · S png · H help · Esc", 12, 20, 8, dim))
     lab["ylab"].rotation = -90
     px0 = W - 330
     panel = {}
@@ -464,7 +555,9 @@ def run(infos, args):
     for k, (key, text) in enumerate((("sigma:linear", "σ linear"), ("sigma:log", "σ log"), ("smooth", "σ smooth"),
                                      ("style:map", "map"), ("style:contours", "contours"))):
         button(key, text, px0 + k * 63, dy0 - 18, 60)
-    button("mass", "pₛ weights", px0 + 4 * 63, dy0 - 42, 60)
+    for k, (key, text) in enumerate((("domain", "spectrum"), ("value:power", "power"), ("value:amplitude", "mag·phase"),
+                                     ("log", "log"), ("mass", "pₛ weights"))):
+        button(key, text, px0 + k * 63, dy0 - 42, 60)
     lab["lhead"] = L("Limits", px0, dy0 - 60, 9, white)
     for k, m in enumerate(LIMIT_MODES):
         button("limits:" + m, m, px0 + 79 + k * 79, dy0 - 65, 75)
@@ -537,7 +630,7 @@ def run(infos, args):
     def layout_for(sel):
         scale = st["state"].sigma_scale
         key = (sel["quantity"], scale, options(sel)) + tuple(
-            (c, sel[c]["role"], sel[c].get("first"), sel[c].get("last"), sel[c].get("op")) for c in COORDS)
+            (c, sel[c]["role"], sel[c].get("first"), sel[c].get("last"), sel[c].get("op")) for c in coordinates(sel))
         if key != st["layout_key"]:
             lay = display.build(st["state"].info, sel, pw, ph, sigma_scale=scale)
             for k in ("ix", "iy"):
@@ -582,26 +675,39 @@ def run(infos, args):
             return
         relay = sig[:2] != (st.get("axes_sig") or (None, None))[:2]
         st["axes_sig"] = sig
-        name = f"{q.name} ({q.units})"
+        units = q.units
+        if s.spectral:
+            sp = SPECTRA[q.id]
+            units = sp.power_units if s.spec_value == "power" else sp.units
+        name = f"{q.name} ({units})" if not s.spectral else (
+            f"{'power' if s.spec_value == 'power' else 'magnitude'} ({units})")
+        log, phase = lay.get("log"), lay.get("phase")
+        num = display.power_text if log else (lambda v: f"{v:.4g}")
         for a, n in (("x", pw), ("y", ph)):
             if lay[a] is not None:
                 if relay:
                     set_ticks(a, display.ticks(lay[a], n), grid=kind == "line")
                     set_text(a + "lab", lay[a]["label"])
             elif kind == "line":
-                set_ticks(a, display.value_ticks(lims[0], lims[1], n), grid=True)
-                set_text(a + "lab", name)
+                set_ticks(a, (display.log_ticks if log else display.value_ticks)(lims[0], lims[1], n), grid=True)
+                set_text(a + "lab", name + (", log scale" if log else ""))
             else:
                 set_ticks(a, [])
                 set_text(a + "lab", "")
         cbar.visible = kind == "field"
-        set_text("cb_units", q.units if kind == "field" else "")
-        set_text("cb_hi", f"{lims[1]:.4g}" if kind == "field" and not contour else "")
-        set_text("cb_lo", f"{lims[0]:.4g}" if kind == "field" and not contour else "")
-        set_ticks("bar", contours.bar_ticks(lims, ph) if contour else [])
-        set_text("value", f"{lims[0]:.6g} {q.units}" if kind == "value" else "")
+        set_text("cb_units", ("phase (°)" if phase else units) if kind == "field" else "")
+        set_text("cb_hi", num(lims[1]) if kind == "field" and not contour and not phase else "")
+        set_text("cb_lo", num(lims[0]) if kind == "field" and not contour and not phase else "")
+        if phase:
+            set_ticks("bar", [((v + 180) / 360 * ph, f"{v:+d}" if v else "0") for v in (-180, -90, 0, 90, 180)])
+            st["phase_note"] = f"opacity: magnitude {num(lims[0])} to {num(lims[1])} {units}"
+        else:
+            set_ticks("bar", contours.bar_ticks(lims, ph) if contour else [])
+            st["phase_note"] = ""
+        set_text("value", f"{num(lims[0])} {units}" if kind == "value" else "")
         if kind == "field":
-            col = np.ascontiguousarray(contours.bar(lut, lims, ph).astype(np.uint32))
+            col = (np.ascontiguousarray(luts["phase"][(np.arange(ph) * luts["phase"].size) // ph]) if phase
+                   else np.ascontiguousarray(contours.bar(lut, lims, ph).astype(np.uint32)))
             gl.glBindTexture(cbar_tex.target, cbar_tex.id)
             gl.glTexSubImage2D(cbar_tex.target, 0, 0, 0, 1, ph, gl.GL_RGBA, gl.GL_UNSIGNED_BYTE, col.ctypes.data)
 
@@ -610,7 +716,9 @@ def run(infos, args):
         a field; for a line every saved state or level (or pixel samples), where affordable."""
         eng, s = st["eng"], st["state"]
         info = s.info
-        roles = [sel[c]["role"] for c in COORDS]
+        cs = coordinates(sel)
+        active = None if active is None else s.coord(active)
+        roles = [sel[c]["role"] for c in cs]
         free = next((a for a in ("y", "x") if a not in roles), None)
         runs = None
         if active is not None and free is not None:
@@ -618,7 +726,7 @@ def run(infos, args):
             ss[active] = dict(role=free, first=0, last=info.times.size - 1)
             lay = display.build(info, ss, 240, 240, budget=2_000_000)
             n = 1
-            for c in COORDS:
+            for c in cs:
                 if ss[c]["role"] == "reduce":
                     n *= display.expanded_count(info, ss, c, s.q)
             for a in ("x", "y"):
@@ -634,11 +742,15 @@ def run(infos, args):
                             vertical=lambda: [dict(level=int(k)) for k in
                                               np.unique(np.linspace(0, info.nlev - 1, 12).round())],
                             latitude=lambda: [dict(value=-90 + 180 * x) for x in f],
-                            longitude=lambda: [dict(value=-180 + 360 * x) for x in f])[active]()
+                            longitude=lambda: [dict(value=-180 + 360 * x) for x in f],
+                            degree=lambda: [dict(value=int(k)) for k in range(info.l_max + 1)],
+                            order=lambda: [dict(value=int(k)) for k in range(info.l_max + 1)])[active]()
                 runs = [{**sel, active: dict(role="fixed", **v)} for v in part]
         vals = []
         for ss in runs:
             v, _ = eng.evaluate(ss, lay["points"])
+            if ss.get("domain") == "spectral" and ss.get("value") == "amplitude":
+                v = v[0]                       # magnitude: what the limits scale
             with eng.stream:                   # same stream as the values (non-blocking)
                 vals.append(cp.stack([fmin_reduce(v), fmax_reduce(v)]))
         with eng.stream:
@@ -662,10 +774,11 @@ def run(infos, args):
         if d["mode"] == "manual":
             return d["manual"]
         active = s.playing or (s.selected if s.scalar(s.selected) else None)
+        cs = coordinates(sel)
         persp = (st["archive"], sel["quantity"], active, options(sel)) + tuple(
-            (c, sel[c]["role"], sel[c].get("op"), sel[c].get("first"), sel[c].get("last")) for c in COORDS)
+            (c, sel[c]["role"], sel[c].get("op"), sel[c].get("first"), sel[c].get("last")) for c in cs)
         vals = tuple((sel[c].get("index"), sel[c].get("sigma"), sel[c].get("level"), sel[c].get("value"))
-                     for c in COORDS if c != active)
+                     for c in cs if c != (None if active is None else s.coord(active)))
         if persp != st["sweep_key"] or (vals != st.get("sweep_vals") and now >= st["sweep_due"]):
             st["sweep"] = sweep_limits(sel, active)
             st["sweep_key"], st["sweep_vals"] = persp, vals
@@ -678,24 +791,30 @@ def run(infos, args):
             lay = layout_for(sel)
             lims = limits_for(sel, now)
             vals, plan = eng.evaluate(sel, lay["points"], interpolate_time=st["interp"])
-            contour = st["style"] == "contours" and lay["kind"] == "field"
-            lut, lut_h = "signed" if s.q.signed else "sequential", luts[s.q.signed]
-            if s.q.signed and lims is not None and lims[0] != -lims[1] and lay["kind"] == "field":
+            phase = lay["phase"]
+            if s.spectral and s.spec_value == "amplitude" and not phase:
+                vals = vals[0]                 # a line or a value: the magnitude
+            contour = st["style"] == "contours" and lay["kind"] == "field" and not phase
+            signed = s.q.signed and not s.spectral
+            lut, lut_h = "signed" if signed else "sequential", luts[signed]
+            if signed and lims is not None and lims[0] != -lims[1] and lay["kind"] == "field":
                 if st.get("centred", (None,))[0] != tuple(lims):
                     h = contours.centred(lut_h, *lims)
                     st["centred"] = (tuple(lims), h, cp.asarray(h))
                 _, lut_h, lut = st["centred"]
-            if contour:
+            if phase:
+                eng.present_phase(vals, lay["ix_d"], lay["iy_d"], rgba, limits=lims)
+            elif contour:
                 eng.present_contours(vals, lay["bx_d"], lay["by_d"], rgba, tiles, lut=lut, limits=lims,
-                                     signed=s.q.signed, interval=disp()["step"])
+                                     signed=signed, interval=disp()["step"])
                 tiles.get(stream=eng.stream, out=host_tiles[slot], blocking=False)
             elif lay["kind"] == "field" and st["smooth"] and "smooth" in lay:
-                eng.present_smooth(vals, *lay["smooth_d"], rgba, lut=lut, limits=lims, signed=s.q.signed)
+                eng.present_smooth(vals, *lay["smooth_d"], rgba, lut=lut, limits=lims, signed=signed)
             elif lay["kind"] == "field":
-                eng.present(vals, lay["ix_d"], lay["iy_d"], rgba, lut=lut, limits=lims, signed=s.q.signed)
+                eng.present(vals, lay["ix_d"], lay["iy_d"], rgba, lut=lut, limits=lims, signed=signed)
             elif lay["kind"] == "line":
                 eng.present_line(vals, lay["line_d"], rgba, profile=lay["y"] is not None, dots=lay["dots"],
-                                 limits=lims, signed=s.q.signed, exact_limits=disp()["mode"] == "manual")
+                                 limits=lims, signed=signed, exact_limits=disp()["mode"] == "manual")
             else:
                 eng.present_value(vals, rgba)
             rgba.get(stream=eng.stream, out=hosts[slot], blocking=False)
@@ -737,9 +856,11 @@ def run(infos, args):
                 if spec is None:
                     continue
                 n = spec["positions"].size
-                samp.append(f"{a}: {n} {'saved states' if spec['coordinate'] == 'time' else 'native levels' if spec['coordinate'] == 'vertical' else 'samples (exact synthesis)'}")
+                kinds = dict(time="saved states", vertical="native levels", degree="degrees", order="orders")
+                samp.append(f"{a}: {n} {kinds.get(spec['coordinate'], 'samples (exact synthesis)')}")
             set_text("sub", "   ".join(samp) + f"   limits: {disp()['mode']}   layout: {st['layout']}"
-                     + ("   time blend on" if st["interp"] else ""))
+                     + ("   time blend on" if st["interp"] else "")
+                     + (f"   {st['phase_note']}" if st.get("phase_note") else ""))
             coarse = (f"interval {fr['step']:g} would draw more than {MAX_LEVELS} levels; drawn every {lims[2]:g}"
                       if fr["contour"] and fr["step"] and lims[2] > fr["step"] * 1.0001 else "")
             set_text("notes", st["msg"] or coarse or "; ".join(plan.notes))
@@ -750,7 +871,8 @@ def run(infos, args):
     def update_panel():
         s = st["state"]
         role, d = s.role, disp()
-        sig = (st["archive"], s.quantity, s.selected, (s.snap, tuple(tuple(v) for v in s.band.values())),
+        sig = (st["archive"], s.quantity, s.selected, (s.snap, tuple(tuple(v) for v in s.band.values()),
+                                                       s.domain, s.spec_value, s.spec_log),
                tuple(role.values()), tuple(s.op.values()),
                s.sigma_scale, st["style"], st["play"], d["mode"], d["step"], st["edit"], (st["smooth"], s.mass),
                d["manual"], tuple(s.trange), tuple(round(v, 7) for v in s.value.values()),
@@ -767,6 +889,10 @@ def run(infos, args):
                 panel["style:" + m]["rect"].color = on if st["style"] == m else off
             panel["smooth"]["rect"].color = on if st["smooth"] else off
             panel["mass"]["rect"].color = on if s.mass else off
+            panel["domain"]["rect"].color = on if s.spectral else off
+            for m in ("power", "amplitude"):
+                panel["value:" + m]["rect"].color = on if s.spectral and s.spec_value == m else off
+            panel["log"]["rect"].color = on if s.spectral and s.spec_log else off
             for m in LIMIT_MODES:
                 panel["limits:" + m]["rect"].color = on if d["mode"] == m else off
             for f in FIELDS:
@@ -784,7 +910,7 @@ def run(infos, args):
                 b["seg"].x, b["seg"].width = px0 + 3 + f0 * 304, (f1 - f0) * 304
             set_text("band", s.band_text())
         for qid, b in (QPOS.items() if restyle else ()):
-            ok = qid in {q.id for q in available(s.info)}
+            ok = qid in {q.id for q in s.quantities()}
             b["rect"].color = (40, 110, 170) if qid == s.quantity else (55, 55, 60) if ok else (35, 35, 35)
             b["label"].color = white if ok else (90, 90, 90, 255)
         for c in COORDS:
@@ -797,15 +923,28 @@ def run(infos, args):
                 p["label"].color = white if ok else (80, 80, 80, 255)
             if restyle:
                 panel["c:" + c]["rect"].color = (150, 110, 30) if c == s.selected else (55, 55, 60)
+                if panel["c:" + c]["label"].text != s.name(c):
+                    panel["c:" + c]["label"].text = s.name(c)
+                mean = "sum" if s.coord(c) != c else "mean"
+                if panel[f"r:{c}:mean"]["label"].text != mean:
+                    panel[f"r:{c}:mean"]["label"].text = mean
             sl = sliders[c]
             vis = r != "none"
             sl["track"].visible = vis
-            ranged = c == "time" and r not in ("fixed", "play") or r == "reduce"
+            wave = s.coord(c) != c                    # degree n or order m
+            ranged = c == "time" and r not in ("fixed", "play") or r == "reduce" and not wave
             sl["knob"].visible = vis and (r in ("fixed", "play") or ranged)
             sl["knob2"].visible = vis and ranged
             for g in sl["segs"]:
                 g.visible = False
-            if r in ("fixed", "play"):
+            if wave and r in ("fixed", "play"):
+                sl["knob"].x = px0 + s.frac(c) * 304
+                text = f"{'nm'[c == 'longitude']} = {int(round(s.value[c]))} of 0–{s.info.l_max}" + (
+                    ("  · playing" if st["play"] else "  · paused (Space)") if r == "play" else "")
+            elif wave and r == "reduce":
+                b = s.band["order" if c == "longitude" else "degree"]
+                text = f"{s.op[c].replace('mean', 'sum')} over {'nm'[c == 'longitude']} {b[0]}–{b[1]} (the band)"
+            elif r in ("fixed", "play"):
                 sl["knob"].x = px0 + s.frac(c) * 304
                 text = dict(time=lambda: f"{fmt_time(float(np.interp(s.value['time'], np.arange(s.info.times.size), s.info.times)))}"
                                          f"  (state {s.value['time']:.1f} of {s.info.times.size - 1})",
@@ -872,6 +1011,30 @@ def run(infos, args):
         st["draw_ms"].append((st["drawn"] - t3) * 1e3)
         if st["measure"] is not None and fr is not None:
             st["measure"].record(now, st["split"])
+
+    def toggle_domain():
+        s = st["state"]
+        msg = s.set_domain("grid" if s.spectral else "spectral")
+        if st["layout"] == "rearranged":
+            st["eng"].rearrange(s.q)
+        return msg
+
+    def set_value(v):
+        """Power, or magnitude and phase; reductions a complex coefficient cannot take become axes or
+        fixed values."""
+        s = st["state"]
+        if not s.spectral:
+            return "power and magnitude/phase are views of the spectrum: press D (or spectrum) first"
+        if v == "amplitude" and SPECTRA[s.quantity].ke:
+            return "kinetic energy has no phase: it is a sum of squares"
+        s.spec_value = v
+        msg = ""
+        if v == "amplitude":
+            for c in COORDS:
+                if s.role[c] == "reduce" and not s.allowed(c, s.op[c])[0]:
+                    s.chosen[c] = "y" if c != "time" and "y" not in s.chosen.values() else "fixed"
+                    msg = "magnitude and phase: reductions of a complex coefficient are means only"
+        return msg
 
     def toggle_mass():
         s = st["state"]
@@ -984,7 +1147,7 @@ def run(infos, args):
             i = cs.index(s.selected) if s.selected in cs else 0
             s.selected = cs[(i + (-1 if sym == key.UP else 1)) % len(cs)]
         elif sym == key.Q:
-            qs = [q.id for q in available(s.info)]
+            qs = [q.id for q in s.quantities()]
             st["msg"] = s.set_quantity(qs[(qs.index(s.quantity) + (-1 if shift else 1)) % len(qs)])
             if st["layout"] == "rearranged":
                 st["eng"].rearrange(s.q)
@@ -1016,6 +1179,12 @@ def run(infos, args):
             s.band = s.full_band()
         elif sym == key.P:
             st["msg"] = toggle_mass()
+        elif sym == key.D:
+            st["msg"] = toggle_domain()
+        elif sym == key.E:
+            st["msg"] = set_value("amplitude" if s.spec_value == "power" else "power")
+        elif sym == key.G:
+            s.spec_log = not s.spec_log
         elif sym == key.L:
             st["layout"] = "rearranged" if st["layout"] == "strided" else "strided"
             st["eng"].set_layout(st["layout"], s.q)
@@ -1074,8 +1243,11 @@ def run(infos, args):
             open_archive(st["archive"] + 1)
         elif k and k.startswith("q:"):
             qid = k[2:]
-            if qid in {q.id for q in available(s.info)}:
+            if qid in {q.id for q in s.quantities()}:
                 st["msg"] = s.set_quantity(qid)
+            elif s.spectral:
+                from engine import NOT_SPECTRAL
+                st["msg"] = NOT_SPECTRAL.get(qid, "not in this archive")
                 if st["layout"] == "rearranged":
                     st["eng"].rearrange(s.q)
         elif k and k.startswith("c:"):
@@ -1097,6 +1269,12 @@ def run(infos, args):
             st["smooth"] = not st["smooth"]
         elif k == "mass":
             st["msg"] = toggle_mass()
+        elif k == "domain":
+            st["msg"] = toggle_domain()
+        elif k and k.startswith("value:"):
+            st["msg"] = set_value(k[6:])
+        elif k == "log":
+            s.spec_log = not s.spec_log
         elif k and k.startswith("limits:"):
             set_mode(k[7:])
         elif k and k.startswith("field:"):
@@ -1185,6 +1363,17 @@ WINDOW_PERSPECTIVES = {
                                          "u", "time", dict(mass=True)),
     "night_mean_ps_weighted_play_time": (dict(time="fixed", vertical="y", latitude="x", longitude="reduce"),
                                          "temperature", "time", dict(mass=True, rng=dict(longitude=[90.0, -90.0]))),
+    # spectra: slots latitude/longitude hold degree n / order m
+    "power_vs_degree_play_time": (dict(time="fixed", vertical="fixed", latitude="x", longitude="reduce"),
+                                  "temperature", "time", dict(domain="spectral")),
+    "power_triangle_play_sigma": (dict(time="fixed", vertical="fixed", latitude="x", longitude="y"),
+                                  "temperature", "vertical", dict(domain="spectral")),
+    "phase_triangle_play_time": (dict(time="fixed", vertical="fixed", latitude="x", longitude="y"),
+                                 "temperature", "time", dict(domain="spectral", value="amplitude")),
+    "ke_degree_vs_time_play_sigma": (dict(time="x", vertical="fixed", latitude="y", longitude="reduce"),
+                                     "kinetic_energy", "vertical", dict(domain="spectral")),
+    "ke_degree_vs_sigma_play_time": (dict(time="fixed", vertical="y", latitude="x", longitude="reduce"),
+                                     "kinetic_energy", "time", dict(domain="spectral")),
 }
 
 
@@ -1218,6 +1407,7 @@ class Measure:
         roles, q, play, *opt = WINDOW_PERSPECTIVES[name]
         opt = opt[0] if opt else {}
         s = st["state"]
+        s.set_domain(opt.get("domain", "grid"))
         s.quantity = q
         s.rng = s.full_ranges()
         s.rng.update({c: list(v) for c, v in opt.get("rng", {}).items()})
@@ -1226,6 +1416,7 @@ class Measure:
         s.op.update(dict(longitude="mean", latitude="mean", vertical="max"), **opt.get("op", {}))
         st["smooth"] = bool(opt.get("smooth"))
         s.mass = bool(opt.get("mass"))
+        s.spec_value = opt.get("value", "power")
         s.selected = play
         self.play, self.seen = play, set()
         st["disp"].clear()
@@ -1284,8 +1475,13 @@ def render_png(info, sel, out, layout="strided", size=(860, 560), sigma_scale="l
     if signed and limits is not None:
         lut_h = contours.centred(lut_h, *limits)
     lut = cp.asarray(lut_h)
-    contour = contour and lay["kind"] == "field"
-    if contour:
+    contour = contour and lay["kind"] == "field" and not lay["phase"]
+    signed = signed and sel.get("domain") != "spectral"
+    if sel.get("domain") == "spectral" and sel.get("value") == "amplitude" and not lay["phase"]:
+        vals = vals[0]
+    if lay["phase"]:
+        eng.present_phase(vals, cp.asarray(lay["ix"]), cp.asarray(lay["iy"]), rgba, limits=limits)
+    elif contour:
         eng.present_contours(vals, dev("bx"), dev("by"), rgba, tiles, lut=lut, limits=limits, signed=signed,
                              interval=interval)
     elif lay["kind"] == "field" and smooth and "smooth" in lay:

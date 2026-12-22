@@ -16,7 +16,7 @@ import numpy as np
 
 import contours
 import display
-from archive import GpuArchive, gauss_nodes
+from archive import GpuArchive, gauss_nodes, triangle
 from engine import Engine, SelectionError, in_range, layer_weights
 
 
@@ -266,6 +266,81 @@ def check_band(eng, info, log):
     except SelectionError:
         pass
     log("band: whole band bit for bit; m = 0 band independent of longitude; empty band refused")
+
+
+def check_spectra(eng, info, log):
+    """Power against Parseval (Gauss quadrature of the synthesised field's square on the native
+    grid, exact for a band-limited field); magnitude and phase against the stored coefficients;
+    a band and a time mean of power against host references."""
+    lat_n, w_n, lon_n = gauss_nodes(info.nlat, info.nlon)
+    w_n = w_n / w_n.sum()
+    S, K, L = info.times.size - 1, info.nlev // 2, info.l_max
+    T, V = dict(role="fixed", index=S), dict(role="fixed", level=K)
+    SUM = dict(role="reduce", op="sum")
+
+    def grid(q, vert=V):
+        v, _ = eng.evaluate(dict(quantity=q, time=T, vertical=vert, latitude=dict(role="y"), longitude=dict(role="x")),
+                            dict(latitude=lat_n, longitude=lon_n))
+        return eng.fetch(v).astype(np.float64)
+
+    def spec(q, deg=SUM, order=SUM, vert=V, time=T, **kw):
+        v, plan = eng.evaluate(dict(domain="spectral", quantity=q, scale="linear", time=time, vertical=vert,
+                                    degree=deg, order=order, **kw))
+        return eng.fetch(v).astype(np.float64), plan
+
+    for q in ("temperature", "zeta", "delta", "kinetic_energy"):
+        if q == "delta" and "delta" not in info.fields:
+            continue
+        g = grid(q)
+        ref = float((w_n[:, None] * (g if q == "kinetic_energy" else g * g)).sum() / g.shape[1])
+        got = float(spec(q)[0].ravel()[0])
+        log(f"spectrum: {q} sum of power over every (n, m) {got:.7g} against the Gauss mean of "
+            f"{'K (not band-limited: quadrature not exact)' if q == 'kinetic_energy' else 'its square'} "
+            f"{ref:.7g}: relative difference {abs(got - ref) / ref:.2e}")
+    g = np.log(grid("ln_ps", dict(role="none")))
+    ref = float((w_n[:, None] * g * g).sum() / g.shape[1])
+    got = float(spec("ln_ps", vert=dict(role="none"))[0].ravel()[0])
+    log(f"spectrum: ln pₛ sum of power against the Gauss mean of its square: relative difference {abs(got - ref) / ref:.2e}")
+    # amplitude: the stored coefficient, scaled by sqrt(w_m / 4 pi)
+    v, _ = spec("temperature", dict(role="x"), dict(role="y"), value="amplitude")
+    _, tl, tm = triangle(L)
+    c = cp.asnumpy(eng.arch.A[S, info.fields["temperature"]["row0"] + K])
+    mag = np.full((L + 1, L + 1), np.nan)
+    ph = mag.copy()
+    mag[tm, tl] = np.abs(c) * np.sqrt(np.where(tm == 0, 1.0, 2.0) / (4 * np.pi))
+    ph[tm, tl] = np.degrees(np.angle(c))
+    big = mag > 1e-6 * np.nanmax(mag)
+    assert np.array_equal(np.isnan(v[0]), np.isnan(mag)), "the triangle m <= n"
+    log(f"spectrum: magnitude against the stored coefficients: max relative difference "
+        f"{np.nanmax(np.abs(v[0] - mag)) / np.nanmax(mag):.2e}; phase max difference "
+        f"{np.abs((v[1] - ph + 180) % 360 - 180)[big].max():.2e}° (where |c| > 1e-6 max)")
+    # band and power per degree
+    full, _ = spec("temperature", dict(role="x"), SUM)
+    band, _ = spec("temperature", dict(role="x"), SUM, band=dict(degree=[2, 9], order=[1, L]))
+    n = np.arange(L + 1)
+    c2 = np.abs(c) ** 2 * np.where(tm == 0, 1.0, 2.0) / (4 * np.pi)
+    ref = np.array([c2[(tl == k) & (tm >= 1)].sum() if 2 <= k <= 9 else np.nan for k in n])
+    assert np.array_equal(np.isnan(band.ravel()), np.isnan(ref)), "degrees outside the band are empty"
+    log(f"spectrum: band n 2–9, m ≥ 1 per degree against the host: max relative difference "
+        f"{np.nanmax(np.abs(band.ravel() - ref) / ref):.2e}; whole power per degree sums to the total "
+        f"{abs(np.nansum(full) - float(spec('temperature')[0].ravel()[0])) / np.nansum(full):.2e}")
+    # a time mean of power is the mean of the powers, not the power of the mean
+    span = dict(role="reduce", op="mean", first=S - 3, last=S)
+    got, _ = spec("temperature", time=span)
+    each = [float(spec("temperature", time=dict(role="fixed", index=i))[0].ravel()[0]) for i in range(S - 3, S + 1)]
+    secs = info.times[S - 3:S + 1]
+    wt = np.array([secs[1] - secs[0], (secs[2] - secs[0]) / 2, (secs[3] - secs[1]) / 2, secs[3] - secs[2]])
+    wt = np.full(4, 0.25) if np.allclose(wt, wt[0]) else wt / wt.sum()
+    log(f"spectrum: time mean of total power over 4 states against the mean of the 4 totals: relative "
+        f"difference {abs(float(got.ravel()[0]) - wt @ each) / (wt @ each):.2e}")
+    for bad in (dict(quantity="u"), dict(quantity="kinetic_energy", value="amplitude"),
+                dict(quantity="temperature", value="amplitude")):
+        try:
+            eng.evaluate(dict(dict(domain="spectral", time=T, vertical=V, degree=dict(role="x"), order=SUM), **bad))
+            raise AssertionError(f"refusal expected: {bad}")
+        except SelectionError:
+            pass
+    log("spectrum: refused for u, for the phase of kinetic energy and for a sum of complex coefficients")
 
 
 class Drive:
@@ -523,6 +598,44 @@ class Drive:
         self.press(key.B)
         assert "band" not in s.selection() and np.array_equal(self.frame(), whole)
         self.log("band: a dragged degree range reaches the selection and the frame; B the whole band")
+        self.check_spectrum(st, s, key)
+
+    def check_spectrum(self, st, s, key):
+        self.click("q:u")
+        self.click("domain")
+        assert s.spectral and s.quantity == "kinetic_energy" and "spectrum" in st["msg"]
+        sel = s.selection()
+        assert sel["domain"] == "spectral" and sel["degree"]["role"] == "x" and sel["order"] == dict(role="reduce", op="sum")
+        self.draw(3)
+        assert st["lay"]["kind"] == "line" and st["lay"]["log"] and "power" in self.lab["title"].text
+        self.shot("spectrum-ke-line")
+        self.click("q:temperature")
+        self.click("r:longitude:y")
+        self.draw(3)
+        assert st["lay"]["kind"] == "field" and s.selection()["order"]["role"] == "y"
+        self.shot("spectrum-power-triangle")
+        self.click("value:amplitude")
+        st["play"] = False
+        tri = self.frame()
+        assert st["lay"]["phase"] and s.spec_value == "amplitude"
+        assert not s.allowed("latitude", "mean")[0], "no sum of complex coefficients"
+        self.shot("spectrum-phase-triangle")
+        self.click("r:longitude:fixed")
+        s.value["longitude"] = 2.0
+        self.draw(3)
+        assert st["lay"]["kind"] == "line" and s.selection()["order"] == dict(role="fixed", value=2)
+        self.click("value:power")
+        self.click("log")
+        assert not s.spec_log and s.selection()["scale"] == "linear"
+        self.click("log")
+        self.click("domain")
+        assert not s.spectral and s.role["latitude"] in ("x", "y") and "domain" not in s.selection()
+        self.draw(3)
+        self.click("domain")
+        assert s.selection()["order"]["role"] == "fixed", "each domain keeps its roles"
+        self.click("domain")
+        self.log("spectrum: D switches domain (u -> kinetic energy), each keeps its roles; line, triangle, "
+                 "magnitude and phase; E/G views; no sum of complex coefficients")
 
 
 def run(info, args, log=print):
@@ -538,6 +651,7 @@ def run(info, args, log=print):
         check_vertical_mean(eng, info, log)
     check_mass(eng, info, log)
     check_band(eng, info, log)
+    check_spectra(eng, info, log)
     del eng
     arch.free()
     cp.get_default_memory_pool().free_all_blocks()
