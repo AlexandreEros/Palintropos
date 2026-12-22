@@ -5,7 +5,7 @@
 
 | | |
 |---|---|
-| Source base commit | `89dee1c81f488cb461666c8a01934e8631478886` (clean working tree) |
+| Source base commit | `5afe8c4f423e2273c560c412f66b63ad9e07dd6b` (clean working tree) |
 | Analysed package | `tropoi` under `src/` |
 | Generator | `tools.architecture` 2.3.0 |
 | Toolchain | Python 3.12, grimp 3.17, networkx 3.7 |
