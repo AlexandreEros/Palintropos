@@ -493,7 +493,7 @@ def run(infos, args: Options, start=0, drive=None):
     W, H = (int(v) for v in args.size.lower().split("x"))
     x0, y0 = 78, 84
     pw, ph = W - 78 - 420, H - 84 - 118
-    win = pyglet.window.Window(W, H, caption="Spectral archive explorer (experimental, GPU)",
+    win = pyglet.window.Window(W, H, caption="Palintropos GPU viewer",
                                vsync=False, resizable=False)
     batch = pyglet.graphics.Batch()
     bg, fg = pyglet.graphics.Group(0), pyglet.graphics.Group(1)

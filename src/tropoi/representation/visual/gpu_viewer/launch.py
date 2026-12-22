@@ -31,7 +31,7 @@ def require():
     if "microsoft" in platform.release().lower():
         os.environ.setdefault("GALLIUM_DRIVER", "d3d12")    # WSLg otherwise draws on the CPU
     try:
-        import pyglet  # noqa: F401
+        import pyglet
     except ImportError as err:
         raise RuntimeError(f"the GPU viewer needs pyglet: {INSTALL}") from err
     try:
@@ -40,6 +40,10 @@ def require():
     except Exception as err:   # CuPy raises its own classes for a missing driver or library
         raise RuntimeError(f"the GPU viewer needs CuPy and a CUDA GPU ({err}); "
                            "'tropoi view RUN' works without one") from err
+    try:
+        pyglet.display.get_display()
+    except Exception as err:   # pyglet's own class, different on each platform
+        raise RuntimeError(f"the GPU viewer needs a desktop session ({type(err).__name__})") from err
 
 
 def launch(runs, options=None) -> int:

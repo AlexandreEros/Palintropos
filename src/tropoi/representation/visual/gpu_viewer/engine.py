@@ -62,6 +62,8 @@ from dataclasses import dataclass, field
 import cupy as cp
 import numpy as np
 
+from tropoi.spatial.laplacian import laplacian_eigenvalues
+
 from .archive import GpuArchive, gauss_nodes, triangle
 
 COORDS = ("time", "vertical", "latitude", "longitude")
@@ -1358,6 +1360,14 @@ def _key(*arrays) -> str:
     return h.hexdigest()
 
 
+def _inverse_laplacian(info):
+    """1 / eigenvalue of the Laplacian per degree (m^2), zero at degree 0."""
+    lam = laplacian_eigenvalues(info.l_max, info.radius)
+    out = np.zeros_like(lam)
+    out[1:] = 1.0 / lam[1:]
+    return out
+
+
 class Engine:
     """Evaluates selections of one resident archive on the device."""
 
@@ -1388,8 +1398,7 @@ class Engine:
         self.tri_m_d = cp.asarray(arch.tri_m.astype(np.int64))      # order m of each packed coefficient
         # psi / a = ilap zeta, ilap_l = -a / (l (l + 1)), l = 0 set to zero (host_synthesis)
         a = self.info.radius
-        ll = arch.tri_l.astype(np.float64)
-        self.ilap_d = cp.asarray(np.where(ll > 0, -a / np.maximum(ll * (ll + 1.0), 1.0), 0.0).astype(np.float32))
+        self.ilap_d = cp.asarray((_inverse_laplacian(self.info)[arch.tri_l] / a).astype(np.float32))
         self.band_all = cp.ones(arch.nk, dtype=cp.float32)
         self.lut = {"signed": cp.asarray(lut_diverging()), "sequential": cp.asarray(lut_sequential()),
                     "phase": cp.asarray(lut_phase())}
@@ -1760,11 +1769,10 @@ class Engine:
         if got is None:
             _, tl, tm = triangle(self.L)
             k = np.flatnonzero(keep)
-            l, m = tl[k].astype(np.float64), tm[k].astype(np.float64)
+            m = tm[k].astype(np.float64)
             f = np.where(m == 0, 1.0, 2.0) / (4 * math.pi)
             if sp.ke:     # u, v from psi = -a^2 zeta / (l (l + 1)) (and chi from delta): (1/2) |grad psi|^2
-                a = self.info.radius
-                f = f * np.where(l > 0, 0.5 * a * a / np.maximum(l * (l + 1), 1.0), 0.0)
+                f = f * -0.5 * _inverse_laplacian(self.info)[tl[k]]
             if not power:
                 f = np.sqrt(f)
             got = (cp.asarray(f.astype(np.float32)), cp.asarray(tl[k].astype(np.int64)), cp.asarray(tm[k].astype(np.int64)))

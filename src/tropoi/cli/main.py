@@ -1293,7 +1293,7 @@ def _cmd_viewer(args: argparse.Namespace) -> int:
     try:
         from tropoi.representation.visual.gpu_viewer.launch import launch
         return launch(args.runs, dict(out=args.out, size=args.size))
-    except (ValueError, OSError, RuntimeError, MemoryError) as err:
+    except (KeyError, ValueError, OSError, RuntimeError, MemoryError) as err:
         return _error(str(err))
 
 
