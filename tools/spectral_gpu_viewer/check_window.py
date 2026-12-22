@@ -235,6 +235,39 @@ def check_mass(eng, info, log):
     log("pₛ weights: refused for ln pₛ itself and with a horizontal max")
 
 
+def check_band(eng, info, log):
+    """Synthesis from a band of coefficients: the whole band is the unfiltered field bit for bit;
+    complementary bands add up to the field (linear quantities); the m = 0 band is the zonal mean."""
+    lat_n, _, lon_n = gauss_nodes(info.nlat, info.nlon)
+    T, S, L = dict(role="fixed", index=info.times.size - 1), dict(role="fixed", sigma=0.5), info.l_max
+    pts = dict(latitude=lat_n, longitude=lon_n)
+
+    def ev(q, band=None, lon=dict(role="x"), p=pts):
+        sel = dict(quantity=q, time=T, vertical=S, latitude=dict(role="y"), longitude=lon)
+        if band:
+            sel["band"] = band
+        v, _ = eng.evaluate(sel, p)
+        return eng.fetch(v).astype(np.float64)
+
+    for q in ("temperature", "u", "v", "zeta"):
+        full = ev(q)
+        assert np.array_equal(full, ev(q, dict(degree=[0, L], order=[0, L]))), "the whole band"
+        split = L // 2
+        parts = ev(q, dict(degree=[0, split], order=[0, L])) + ev(q, dict(degree=[split + 1, L], order=[0, L]))
+        zonal = ev(q, dict(degree=[0, L], order=[0, 0]))
+        zm = ev(q, lon=dict(role="reduce", op="mean"), p=dict(latitude=lat_n)).reshape(-1, 1)
+        log(f"band: {q} n <= {split} plus n > {split} against the whole field: max |difference| / max |field| "
+            f"{np.abs(parts - full).max() / np.abs(full).max():.2e}; m = 0 band against the zonal mean "
+            f"{np.abs(zonal - zm).max() / np.abs(zm).max():.2e}")
+        assert np.ptp(zonal, axis=1).max() <= 1e-5 * np.abs(zonal).max(), "the m = 0 band has no longitude dependence"
+    try:
+        ev("temperature", dict(degree=[0, 3], order=[5, 8]))
+        raise AssertionError("an empty band must be refused")
+    except SelectionError:
+        pass
+    log("band: whole band bit for bit; m = 0 band independent of longitude; empty band refused")
+
+
 class Drive:
     def __init__(self, log, shots=None):
         self.log, self.shots = log, shots
@@ -478,6 +511,18 @@ class Drive:
         self.press(key.P)
         assert not s.mass
         self.log("pₛ weights: the toggle reaches the selection only where a horizontal mean is weighted")
+        whole = self.frame()
+        y = self.bands["degree"]["y"]
+        self.fire("on_mouse_press", int(self.px0 + 304), y, 1, 0)
+        self.fire("on_mouse_drag", int(self.px0 + 304 * 0.25), y, 0, 0, 1, 0)
+        self.fire("on_mouse_release", int(self.px0 + 304 * 0.25), y, 1, 0)
+        L = s.info.l_max
+        assert s.selection()["band"] == dict(degree=[0, round(0.25 * L)], order=[0, L])
+        assert not np.array_equal(self.frame(), whole) and "coefficients" in self.lab["band"].text
+        self.shot("map-band-low-degrees")
+        self.press(key.B)
+        assert "band" not in s.selection() and np.array_equal(self.frame(), whole)
+        self.log("band: a dragged degree range reaches the selection and the frame; B the whole band")
 
 
 def run(info, args, log=print):
@@ -492,6 +537,7 @@ def run(info, args, log=print):
     if info.interfaces is not None:
         check_vertical_mean(eng, info, log)
     check_mass(eng, info, log)
+    check_band(eng, info, log)
     del eng
     arch.free()
     cp.get_default_memory_pool().free_all_blocks()

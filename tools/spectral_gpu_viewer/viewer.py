@@ -15,7 +15,7 @@ which coordinate plays.
 Keys: Space play/pause, Left/Right step the selected coordinate, Up/Down select
 a coordinate, Q/Shift-Q quantity, A/Shift-A archive, V sigma scale (linear /
 log), C colour map / contours, M smooth colour map along sigma (linear in ln sigma), P weight
-latitude and longitude means by surface pressure, K limits (sweep / frame / manual), W swap the
+latitude and longitude means by surface pressure, B every coefficient again (whole band), K limits (sweep / frame / manual), W swap the
 ends of a longitude range (day side <-> night side), R whole range of the
 selected coordinate, I blend between saved states, N snap sigma to native levels, L layout, +/- playback
 speed, S save PNG, H help, Esc quit.
@@ -76,6 +76,9 @@ class State:
         self.rng = self.full_ranges()
         self.snap = False
         self.mass = False               # horizontal means weighted by surface pressure (P)
+        #: spherical-harmonic coefficients kept (inclusive degree and order ranges), for synthesis
+        #: and for the spectrum alike
+        self.band = self.full_band()
         self.sigma_scale = "linear"
         self.selected = "time"          # keyboard and wheel target; never the playback's
         self._tpos = None
@@ -195,6 +198,27 @@ class State:
         self.chosen[c] = new
         return NO_PLAY if old == "play" else ""
 
+    def full_band(self):
+        return dict(degree=[0, self.info.l_max], order=[0, self.info.l_max])
+
+    def band_count(self):
+        """(coefficients in the band, all coefficients) of the triangle m <= n <= L."""
+        (n0, n1), (m0, m1), L = self.band["degree"], self.band["order"], self.info.l_max
+        n = np.arange(L + 1)
+        inside = sum(int(((n >= max(n0, m)) & (n <= n1)).sum()) for m in range(m0, m1 + 1))
+        return inside, (L + 1) * (L + 2) // 2
+
+    def band_text(self):
+        (n0, n1), (m0, m1) = self.band["degree"], self.band["order"]
+        k, total = self.band_count()
+        return (f"band: n {n0}–{n1} · m {m0}–{m1} · " +
+                ("all " + str(total) if k == total else f"{k} of {total}") + " coefficients")
+
+    def set_band(self, c, which, f):
+        L = self.info.l_max
+        self.band[c][which] = int(round(min(max(f, 0.0), 1.0) * L))
+        self.band[c].sort()
+
     def mass_applies(self):
         """p_s weights are on and mean something here: a sigma-level quantity of a PE archive
         with a latitude or longitude reduction."""
@@ -203,6 +227,8 @@ class State:
 
     def selection(self):
         sel = {"quantity": self.quantity}
+        if self.band != self.full_band():
+            sel["band"] = {c: list(v) for c, v in self.band.items()}
         if self.mass_applies():
             sel["weighting"] = SURFACE_PRESSURE
         S, role = self.info.times.size, self.role
@@ -387,7 +413,7 @@ def run(infos, args):
                fps=L("", x0 + pw, H - 42, 9, anchor_x="right"),
                status=L("", 12, 4, 8, dim),
                help=L("Space play/pause · ←/→ step · ↑/↓ select coordinate · Q quantity · A archive · V σ linear/log · "
-                      "C contours · M σ smooth · P pₛ weights · K limits · W other side · R whole range · I blend states · N native σ · L layout · +/− speed · S png · H help · Esc", 12, 20, 8, dim))
+                      "C contours · M σ smooth · P pₛ weights · B whole band · K limits · W other side · R whole range · I blend states · N native σ · L layout · +/− speed · S png · H help · Esc", 12, 20, 8, dim))
     lab["ylab"].rotation = -90
     px0 = W - 330
     panel = {}
@@ -425,6 +451,15 @@ def run(infos, args):
         knob2 = pyglet.shapes.Rectangle(px0, top - 45, 6, 18, color=(240, 200, 60), batch=batch, group=fg)
         sliders[c] = dict(track=track, knob=knob, knob2=knob2, segs=segs, y=top - 36, label=L("", px0, top - 60, 9))
     by0 = cy0 - 4 * ROW                           # band of coefficients (spectral selection)
+    lab["band"] = L("", px0, by0 - 8, 9)
+    bands = {}
+    for j, c in enumerate(("degree", "order")):
+        y = by0 - 25 - j * 17
+        track = pyglet.shapes.Rectangle(px0, y - 2, 310, 4, color=(90, 90, 90), batch=batch, group=bg)
+        seg = pyglet.shapes.Rectangle(px0, y - 3, 0, 6, color=(200, 160, 50), batch=batch, group=fg)
+        knobs = [pyglet.shapes.Rectangle(px0, y - 7, 6, 14, color=(240, 200, 60), batch=batch, group=fg)
+                 for _ in range(2)]
+        bands[c] = dict(track=track, seg=seg, knobs=knobs, y=y, label=L("nm"[j], px0 + 316, y - 5, 9))
     dy0 = by0 - 62                                # display controls
     for k, (key, text) in enumerate((("sigma:linear", "σ linear"), ("sigma:log", "σ log"), ("smooth", "σ smooth"),
                                      ("style:map", "map"), ("style:contours", "contours"))):
@@ -715,7 +750,8 @@ def run(infos, args):
     def update_panel():
         s = st["state"]
         role, d = s.role, disp()
-        sig = (st["archive"], s.quantity, s.selected, s.snap, tuple(role.values()), tuple(s.op.values()),
+        sig = (st["archive"], s.quantity, s.selected, (s.snap, tuple(tuple(v) for v in s.band.values())),
+               tuple(role.values()), tuple(s.op.values()),
                s.sigma_scale, st["style"], st["play"], d["mode"], d["step"], st["edit"], (st["smooth"], s.mass),
                d["manual"], tuple(s.trange), tuple(round(v, 7) for v in s.value.values()),
                tuple(tuple(v) for v in s.rng.values()))
@@ -741,6 +777,12 @@ def run(infos, args):
                 p["rect"].color = (90, 75, 25) if editing else (40, 40, 44)
                 if p["label"].text != text:
                     p["label"].text = text
+        if restyle:
+            for c, b in bands.items():
+                f0, f1 = (v / max(s.info.l_max, 1) for v in s.band[c])
+                b["knobs"][0].x, b["knobs"][1].x = px0 + f0 * 304, px0 + f1 * 304
+                b["seg"].x, b["seg"].width = px0 + 3 + f0 * 304, (f1 - f0) * 304
+            set_text("band", s.band_text())
         for qid, b in (QPOS.items() if restyle else ()):
             ok = qid in {q.id for q in available(s.info)}
             b["rect"].color = (40, 110, 170) if qid == s.quantity else (55, 55, 60) if ok else (35, 35, 35)
@@ -970,6 +1012,8 @@ def run(infos, args):
             st["style"] = "contours" if st["style"] == "map" else "map"
         elif sym == key.M:
             st["smooth"] = not st["smooth"]
+        elif sym == key.B:                     # every coefficient again
+            s.band = s.full_band()
         elif sym == key.P:
             st["msg"] = toggle_mass()
         elif sym == key.L:
@@ -995,7 +1039,15 @@ def run(infos, args):
         if d is None:
             return
         f = (x - px0) / 304
-        if d.startswith("slider:"):
+        if d.startswith("band:"):
+            c = d.split(":")[1]
+            if st.get("knob") is None:
+                f0, f1 = (v / max(s.info.l_max, 1) for v in s.band[c])
+                st["knob"] = 0 if abs(f - f0) <= abs(f - f1) else 1
+            s.set_band(c, st["knob"], f)
+            lo, hi = (v / max(s.info.l_max, 1) for v in s.band[c])
+            st["knob"] = 0 if abs(f - lo) <= abs(f - hi) else 1
+        elif d.startswith("slider:"):
             c = d.split(":")[1]
             if s.scalar(c):
                 s.set_frac(c, f, st["interp"])
@@ -1050,8 +1102,12 @@ def run(infos, args):
         elif k and k.startswith("field:"):
             begin_edit(k[6:])
         else:
+            for c, b in bands.items():
+                if abs(y - b["y"]) < 9 and px0 - 8 <= x <= px0 + 312:
+                    st["drag"], st["knob"] = "band:" + c, None
+                    drag_to(x, y)
             for c, sl in sliders.items():
-                if abs(y - sl["y"]) < 12 and px0 - 8 <= x <= px0 + 318 and s.role[c] != "none":
+                if st["drag"] is None and abs(y - sl["y"]) < 12 and px0 - 8 <= x <= px0 + 318 and s.role[c] != "none":
                     st["drag"] = "slider:" + c
                     st["knob"] = None
                     if s.scalar(c):
@@ -1080,7 +1136,7 @@ def run(infos, args):
     lab["status"].text = f"Not on this GPU path: {NOT_COVERED}"
     open_archive(0)
     if args.drive is not None:                 # tests: run a script against the live handlers
-        args.drive(dict(st=st, win=win, panel=panel, sliders=sliders, disp=disp, hosts=hosts, px0=px0, lab=lab))
+        args.drive(dict(st=st, win=win, panel=panel, sliders=sliders, bands=bands, disp=disp, hosts=hosts, px0=px0, lab=lab))
     if args.measure:
         st["measure"] = Measure(args, st, open_archive, win, pyglet)
     pyglet.app.run(interval=0 if args.fps <= 0 else 1.0 / args.fps)

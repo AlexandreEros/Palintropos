@@ -208,12 +208,13 @@ __device__ __forceinline__ float2 tapsum(const float2* __restrict__ A, long long
 // C[r][k], r = (it * nK + ik) * nB + b, it relative to t0.
 // kind 0: the stored field; 1: psi/a from zeta; 2: chi/a from delta (zero without delta);
 // psi_lm / a = ilap_l zeta_lm with ilap_l = -a / (l (l + 1)), 0 for l = 0.
+// band[k]: 1 for a coefficient kept, 0 for one outside the selected band (all ones by default).
 __global__ void prepare(const float2* __restrict__ A, long long ss, long long sr,
         const int* __restrict__ tptr, const int* __restrict__ ts, const float* __restrict__ tw,
         int t0, int nT,
         const int* __restrict__ kptr, const int* __restrict__ kl, const float* __restrict__ kw, int nK,
         const int* __restrict__ bkind, const int* __restrict__ brow0, const int* __restrict__ bper, int nB,
-        const float* __restrict__ ilap, int nk, float2* __restrict__ C)
+        const float* __restrict__ ilap, const float* __restrict__ band, int nk, float2* __restrict__ C)
 {
     int k = blockIdx.x * blockDim.x + threadIdx.x;
     long long r = blockIdx.y + (long long)gridDim.y * blockIdx.z;
@@ -223,7 +224,9 @@ __global__ void prepare(const float2* __restrict__ A, long long ss, long long sr
     float2 out = make_float2(0.f, 0.f);
     if (r0 >= 0) {
         out = tapsum(A, ss, sr, k, r0, bper[b], tptr[it], tptr[it + 1], ts, tw, kptr[ik], kptr[ik + 1], kl, kw);
-        if (kind != 0) { float f = ilap[k]; out.x *= f; out.y *= f; }
+        float f = band[k];
+        if (kind != 0) f *= ilap[k];
+        out.x *= f; out.y *= f;
     }
     C[r * nk + k] = out;
 }
@@ -797,6 +800,7 @@ class Plan:
     lon_rad: np.ndarray
     lon_fold: bool
     lon_avg: bool = False    # a folded longitude range: one phase column averaged over lon_rad
+    band: np.ndarray | None = None    # per packed coefficient: 1 kept, 0 outside the band (None: all)
     notes: list = field(default_factory=list)
     mass_plan: "Plan | None" = None   # p_s on the same samples: horizontal means <p_s X> / <p_s>
 
@@ -875,6 +879,7 @@ def make_plan(info, sel, points=None, interpolate_time=False) -> Plan:
     for a in ("x", "y"):
         if sum(roles[c] == a for c in COORDS) > 1:
             raise SelectionError(f"only one coordinate can be the {a} axis")
+    band = band_mask(info, sel.get("band"))
     mass = mass_weighting(info, sel, q)
     # which mean reductions fold into weights before synthesis. With p_s weights the horizontal
     # means are expanded, and so is a time mean (p_s varies in time); a vertical mean still folds,
@@ -1083,6 +1088,12 @@ def make_plan(info, sel, points=None, interpolate_time=False) -> Plan:
     if any(c.fold for c in coords.values()):
         plan.notes.append("folded before synthesis (exact for a linear quantity): " +
                           ", ".join(f"{c} mean" for c in ORDER if coords[c].fold))
+    if band is not None:
+        plan.band = band
+        b = sel["band"]
+        plan.notes.append(f"band n {b['degree'][0]}–{b['degree'][1]}, m {b['order'][0]}–{b['order'][1]}: "
+                          f"{int(band.sum())} of {band.size} coefficients"
+                          + (" of ζ and δ" if q.wind else ""))
     if mass:
         ps_sel = dict(quantity="ln_ps", time=sel["time"], vertical={"role": "none"},
                       latitude=sel["latitude"], longitude=sel["longitude"])
@@ -1093,6 +1104,21 @@ def make_plan(info, sel, points=None, interpolate_time=False) -> Plan:
     elif sel.get("weighting") == SURFACE_PRESSURE:
         plan.notes.append("pₛ weighting: no latitude or longitude mean to weight")
     return plan
+
+
+def band_mask(info, band):
+    """``band`` = dict(degree=[n0, n1], order=[m0, m1]) (inclusive): 1 for each packed coefficient
+    (l, m) inside, 0 outside; None when every coefficient is kept."""
+    if not band:
+        return None
+    _, tl, tm = triangle(info.l_max)
+    (n0, n1), (m0, m1) = (sorted(int(v) for v in band.get(c, (0, info.l_max))) for c in ("degree", "order"))
+    keep = (tl >= n0) & (tl <= n1) & (tm >= m0) & (tm <= m1)
+    if keep.all():
+        return None
+    if not keep.any():
+        raise SelectionError(f"no coefficient has degree {n0}–{n1} and order {m0}–{m1} (order ≤ degree)")
+    return keep.astype(np.float32)
 
 
 NO_MASS = ("surface-pressure weights apply to quantities on the sigma levels of a primitive-equation "
@@ -1155,6 +1181,7 @@ class Engine:
         a = self.info.radius
         ll = arch.tri_l.astype(np.float64)
         self.ilap_d = cp.asarray(np.where(ll > 0, -a / np.maximum(ll * (ll + 1.0), 1.0), 0.0).astype(np.float32))
+        self.band_all = cp.ones(arch.nk, dtype=cp.float32)
         self.lut = {"signed": cp.asarray(lut_diverging()), "sequential": cp.asarray(lut_sequential())}
         self.lim = cp.zeros(4, dtype=cp.float32)      # low, high, contour interval (0 = none)
         self.field = None                             # per-pixel field of the contour display
@@ -1310,8 +1337,10 @@ class Engine:
             Ph = self.memo.get(("Ph0",))
             if Ph is None:
                 Ph = self.memo[("Ph0",)] = self.phases(plan.lon_rad, True)
-        ckey = _key(q.id, self.layout, plan.tptr, plan.ts, plan.tw, plan.kptr, plan.kl, plan.kw)
-        return dict(plan=plan, q=q, src=src, ss=ss, sr=sr, nB=nB, nBo=nBo, nT=nT, nK=nK, nPhi=nPhi, nLam=nLam,
+        ckey = _key(q.id, self.layout, plan.tptr, plan.ts, plan.tw, plan.kptr, plan.kl, plan.kw,
+                    np.zeros(0) if plan.band is None else plan.band)
+        band = self.band_all if plan.band is None else self.up(plan.band)[0]
+        return dict(band=band, plan=plan, q=q, src=src, ss=ss, sr=sr, nB=nB, nBo=nBo, nT=nT, nK=nK, nPhi=nPhi, nLam=nLam,
                     gemm_avg=gemm_avg, Mc=Mc, per_t=per_t, d=d, lat_key=lat_key, tables=tables, ph_key=ph_key,
                     Ph=Ph, phk=phk, ckey=ckey)
 
@@ -1329,7 +1358,7 @@ class Engine:
             self.k_prepare(((nk + 127) // 128, gy, gz), (128,),
                            (x["src"], np.int64(x["ss"]), np.int64(x["sr"]), d["tptr"], d["ts"], d["tw"],
                             np.int32(t0), np.int32(nt), d["kptr"], d["kl"], d["kw"], np.int32(nK),
-                            *d["b"], np.int32(nB), self.ilap_d, np.int32(nk), C))
+                            *d["b"], np.int32(nB), self.ilap_d, x["band"], np.int32(nk), C))
             self.memo[("C",) + ck] = C          # chunks too: the LRU bounds the bytes
         mark("prepare")
         gk = ("G", ck, x["lat_key"], Mc) + ((x["ph_key"],) if x["gemm_avg"] else ())
