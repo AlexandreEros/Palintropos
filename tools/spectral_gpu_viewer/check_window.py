@@ -10,14 +10,15 @@ The numbers compared with a reference are printed; the assertions concern behavi
 from __future__ import annotations
 
 import time
+from dataclasses import replace
 
 import cupy as cp
 import numpy as np
 
-import contours
-import display
-from archive import GpuArchive, gauss_nodes
-from engine import Engine, SelectionError, in_range
+from tropoi.representation.visual.gpu_viewer import contours
+from tropoi.representation.visual.gpu_viewer import display
+from tropoi.representation.visual.gpu_viewer.archive import GpuArchive, Search, gauss_nodes, triangle
+from tropoi.representation.visual.gpu_viewer.engine import Engine, SelectionError, in_range, layer_weights
 
 
 def check_display(info, log):
@@ -156,6 +157,206 @@ def check_ranges(eng, info, log):
         f"sigma {lo:.3g}..{hi:.3g} max over {mk.sum()} levels; empty range refused")
 
 
+def check_vertical_mean(eng, info, log):
+    """Delta-sigma means against the native-level fields reduced on the host with the layer
+    thicknesses; pressure (sigma p_s) against its analytic layer mean; a sub-layer interval."""
+    lat_n, _, lon_n = gauss_nodes(info.nlat, info.nlon)
+    T, faces = dict(role="fixed", index=info.times.size - 1), info.interfaces
+    pts = dict(latitude=lat_n, longitude=lon_n)
+
+    def ev(q, vert):
+        v, plan = eng.evaluate(dict(quantity=q, time=T, vertical=vert, latitude=dict(role="y"),
+                                    longitude=dict(role="x")), pts)
+        return eng.fetch(v).astype(np.float64), plan
+
+    for q in ("temperature", "u", "wind_speed"):
+        F3 = np.stack([ev(q, dict(role="fixed", level=k))[0] for k in range(info.nlev)])
+        for a, b in ((None, None), (0.2, 0.55), (float(faces[10]), float(faces[20]))):
+            d = layer_weights(faces, faces[0] if a is None else a, faces[-1] if b is None else b)
+            ref = np.tensordot(d / d.sum(), F3, 1)
+            vert = dict(role="reduce", op="mean", **({} if a is None else dict(first=a, last=b)))
+            got, plan = ev(q, vert)
+            log(f"vertical mean: {q} over sigma {'whole column' if a is None else f'{a:.4g}..{b:.4g}'} "
+                f"({'folded' if plan.coords['vertical'].fold else 'expanded'}, {int((d > 0).sum())} layers): "
+                f"max |GPU - host| / max |host| {np.abs(got - ref).max() / np.abs(ref).max():.2e}")
+    v, _ = eng.evaluate(dict(quantity="ln_ps", time=T, latitude=dict(role="y"), longitude=dict(role="x")), pts)
+    ps = eng.fetch(v).astype(np.float64)
+    for a, b in ((float(faces[0]), float(faces[-1])), (float(faces[10]), float(faces[20]))):
+        got, _ = ev("pressure", dict(role="reduce", op="mean", first=a, last=b))
+        log(f"vertical mean: pressure over sigma {a:.4g}..{b:.4g} (interfaces) against p_s (a + b) / 2: "
+            f"max relative difference {np.abs(got - ps * (a + b) / 2).max() / ps.max():.2e}")
+    k = info.nlev // 2
+    inside, _ = ev("temperature", dict(role="reduce", op="mean", first=faces[k] + 0.25 * (faces[k + 1] - faces[k]),
+                                       last=faces[k] + 0.75 * (faces[k + 1] - faces[k])))
+    assert np.array_equal(inside, ev("temperature", dict(role="fixed", level=k))[0]), "an interval in one layer"
+    log("vertical mean: an interval inside one layer returns that layer exactly")
+
+
+def check_mass(eng, info, log):
+    """Surface-pressure-weighted horizontal means against <p_s X> / <p_s> of native-grid fields
+    reduced on the host; a vertical mean folded with them; refusals."""
+    lat_n, w_n, lon_n = gauss_nodes(info.nlat, info.nlon)
+    T, PW = dict(role="fixed", index=info.times.size - 1), "surface_pressure"
+    grid = dict(latitude=dict(role="y"), longitude=dict(role="x"))
+
+    def ev(sel, pts):
+        v, plan = eng.evaluate(sel, pts)
+        return eng.fetch(v).astype(np.float64), plan
+
+    pts = dict(latitude=lat_n, longitude=lon_n)
+    ps = ev(dict(quantity="ln_ps", time=T, **grid), pts)[0]
+    night = in_range(lon_n, 90.0, -90.0, wrap=True)
+    for q in ("temperature", "u", "wind_speed"):
+        F3 = np.stack([ev(dict(quantity=q, time=T, vertical=dict(role="fixed", level=k), **grid), pts)[0]
+                       for k in range(info.nlev)])
+        got, plan = ev(dict(quantity=q, time=T, vertical=dict(role="y"), latitude=dict(role="x"),
+                            longitude=dict(role="reduce", op="mean"), weighting=PW), dict(latitude=lat_n))
+        ref = (F3 * ps).mean(axis=2) / ps.mean(axis=1)
+        got_n, _ = ev(dict(quantity=q, time=T, vertical=dict(role="y"), latitude=dict(role="reduce", op="mean"),
+                           longitude=dict(role="reduce", op="mean", first=90, last=-90), weighting=PW), {})
+        wgt = w_n[:, None] * night[None, :] * ps
+        ref_n = (F3 * wgt).sum(axis=(1, 2)) / wgt.sum()
+        got_c, plan_c = ev(dict(quantity=q, time=T, vertical=dict(role="reduce", op="mean"),
+                                latitude=dict(role="reduce", op="mean"), longitude=dict(role="reduce", op="mean"),
+                                weighting=PW), {})
+        ref_c = np.diff(info.interfaces) @ (F3 * w_n[:, None] * ps).sum(axis=(1, 2)) / (w_n[:, None] * ps).sum()
+        log(f"pₛ weights: {q} max |GPU - host| / max |host|: zonal-mean section "
+            f"{np.abs(got - ref).max() / np.abs(ref).max():.2e}; night-side mean profile "
+            f"{np.abs(got_n.ravel() - ref_n).max() / np.abs(ref_n).max():.2e}; mass-weighted global mean "
+            f"{abs(float(got_c.ravel()[0]) - ref_c) / abs(ref_c):.2e} "
+            f"(vertical mean {'folded' if plan_c.coords['vertical'].fold else 'expanded'})")
+    # a time mean with p_s weights: the time mean of each state's <p_s X> / <p_s>
+    S = info.times.size - 1
+    secs = info.times[S - 3:S + 1]
+    wt = np.array([secs[1] - secs[0], (secs[2] - secs[0]) / 2, (secs[3] - secs[1]) / 2, secs[3] - secs[2]])
+    wt = wt / wt.sum()
+    zonal = dict(quantity="temperature", vertical=dict(role="y"), latitude=dict(role="x"),
+                 longitude=dict(role="reduce", op="mean"), weighting=PW)
+    each = [ev(dict(zonal, time=dict(role="fixed", index=i)), dict(latitude=lat_n))[0] for i in range(S - 3, S + 1)]
+    ref = sum(w * e for w, e in zip(wt, each))
+    got = ev(dict(zonal, time=dict(role="reduce", op="mean", first=S - 3, last=S)), dict(latitude=lat_n))[0]
+    spread = max(np.abs(e - ref).max() for e in each) / np.abs(ref).max()
+    log(f"pₛ weights: temperature zonal-mean section, time mean of 4 states against the weighted mean of the 4 "
+        f"states' sections (which differ from it by up to {spread:.2e}): {np.abs(got - ref).max() / np.abs(ref).max():.2e}")
+    for bad in (dict(quantity="ln_ps", time=T, latitude=dict(role="y"), longitude=dict(role="reduce", op="mean")),
+                dict(quantity="temperature", time=T, vertical=dict(role="fixed", level=3), latitude=dict(role="y"),
+                     longitude=dict(role="reduce", op="max"))):
+        try:
+            eng.evaluate(dict(bad, weighting=PW), dict(latitude=lat_n))
+            raise AssertionError("refusal expected")
+        except SelectionError:
+            pass
+    log("pₛ weights: refused for ln pₛ itself and with a horizontal max")
+
+
+def check_band(eng, info, log):
+    """Synthesis from a band of coefficients: the whole band is the unfiltered field bit for bit;
+    complementary bands add up to the field (linear quantities); the m = 0 band is the zonal mean."""
+    lat_n, _, lon_n = gauss_nodes(info.nlat, info.nlon)
+    T, S, L = dict(role="fixed", index=info.times.size - 1), dict(role="fixed", sigma=0.5), info.l_max
+    pts = dict(latitude=lat_n, longitude=lon_n)
+
+    def ev(q, band=None, lon=dict(role="x"), p=pts):
+        sel = dict(quantity=q, time=T, vertical=S, latitude=dict(role="y"), longitude=lon)
+        if band:
+            sel["band"] = band
+        v, _ = eng.evaluate(sel, p)
+        return eng.fetch(v).astype(np.float64)
+
+    for q in ("temperature", "u", "v", "zeta"):
+        full = ev(q)
+        assert np.array_equal(full, ev(q, dict(degree=[0, L], order=[0, L]))), "the whole band"
+        split = L // 2
+        parts = ev(q, dict(degree=[0, split], order=[0, L])) + ev(q, dict(degree=[split + 1, L], order=[0, L]))
+        zonal = ev(q, dict(degree=[0, L], order=[0, 0]))
+        zm = ev(q, lon=dict(role="reduce", op="mean"), p=dict(latitude=lat_n)).reshape(-1, 1)
+        log(f"band: {q} n <= {split} plus n > {split} against the whole field: max |difference| / max |field| "
+            f"{np.abs(parts - full).max() / np.abs(full).max():.2e}; m = 0 band against the zonal mean "
+            f"{np.abs(zonal - zm).max() / np.abs(zm).max():.2e}")
+        assert np.ptp(zonal, axis=1).max() <= 1e-5 * np.abs(zonal).max(), "the m = 0 band has no longitude dependence"
+    try:
+        ev("temperature", dict(degree=[0, 3], order=[5, 8]))
+        raise AssertionError("an empty band must be refused")
+    except SelectionError:
+        pass
+    log("band: whole band bit for bit; m = 0 band independent of longitude; empty band refused")
+
+
+def check_spectra(eng, info, log):
+    """Power against Parseval (Gauss quadrature of the synthesised field's square on the native
+    grid, exact for a band-limited field); magnitude and phase against the stored coefficients;
+    a band and a time mean of power against host references."""
+    lat_n, w_n, lon_n = gauss_nodes(info.nlat, info.nlon)
+    w_n = w_n / w_n.sum()
+    S, K, L = info.times.size - 1, info.nlev // 2, info.l_max
+    T, V = dict(role="fixed", index=S), dict(role="fixed", level=K)
+    SUM = dict(role="reduce", op="sum")
+
+    def grid(q, vert=V):
+        v, _ = eng.evaluate(dict(quantity=q, time=T, vertical=vert, latitude=dict(role="y"), longitude=dict(role="x")),
+                            dict(latitude=lat_n, longitude=lon_n))
+        return eng.fetch(v).astype(np.float64)
+
+    def spec(q, deg=SUM, order=SUM, vert=V, time=T, **kw):
+        v, plan = eng.evaluate(dict(domain="spectral", quantity=q, scale="linear", time=time, vertical=vert,
+                                    degree=deg, order=order, **kw))
+        return eng.fetch(v).astype(np.float64), plan
+
+    for q in ("temperature", "zeta", "delta", "kinetic_energy"):
+        if q == "delta" and "delta" not in info.fields:
+            continue
+        g = grid(q)
+        ref = float((w_n[:, None] * (g if q == "kinetic_energy" else g * g)).sum() / g.shape[1])
+        got = float(spec(q)[0].ravel()[0])
+        log(f"spectrum: {q} sum of power over every (n, m) {got:.7g} against the Gauss mean of "
+            f"{'K (degree <= 2L, exact on the Gauss grid)' if q == 'kinetic_energy' else 'its square'} "
+            f"{ref:.7g}: relative difference {abs(got - ref) / ref:.2e}")
+    g = np.log(grid("ln_ps", dict(role="none")))
+    ref = float((w_n[:, None] * g * g).sum() / g.shape[1])
+    got = float(spec("ln_ps", vert=dict(role="none"))[0].ravel()[0])
+    log(f"spectrum: ln pₛ sum of power against the Gauss mean of its square: relative difference {abs(got - ref) / ref:.2e}")
+    # amplitude: the stored coefficient, scaled by sqrt(w_m / 4 pi)
+    v, _ = spec("temperature", dict(role="x"), dict(role="y"), value="amplitude")
+    _, tl, tm = triangle(L)
+    c = cp.asnumpy(eng.arch.A[S, info.fields["temperature"]["row0"] + K])
+    mag = np.full((L + 1, L + 1), np.nan)
+    ph = mag.copy()
+    mag[tm, tl] = np.abs(c) * np.sqrt(np.where(tm == 0, 1.0, 2.0) / (4 * np.pi))
+    ph[tm, tl] = np.degrees(np.angle(c))
+    big = mag > 1e-6 * np.nanmax(mag)
+    assert np.array_equal(np.isnan(v[0]), np.isnan(mag)), "the triangle m <= n"
+    log(f"spectrum: magnitude against the stored coefficients: max relative difference "
+        f"{np.nanmax(np.abs(v[0] - mag)) / np.nanmax(mag):.2e}; phase max difference "
+        f"{np.abs((v[1] - ph + 180) % 360 - 180)[big].max():.2e}° (where |c| > 1e-6 max)")
+    # band and power per degree
+    full, _ = spec("temperature", dict(role="x"), SUM)
+    band, _ = spec("temperature", dict(role="x"), SUM, band=dict(degree=[2, 9], order=[1, L]))
+    n = np.arange(L + 1)
+    c2 = np.abs(c) ** 2 * np.where(tm == 0, 1.0, 2.0) / (4 * np.pi)
+    ref = np.array([c2[(tl == k) & (tm >= 1)].sum() if 2 <= k <= 9 else np.nan for k in n])
+    assert np.array_equal(np.isnan(band.ravel()), np.isnan(ref)), "degrees outside the band are empty"
+    log(f"spectrum: band n 2–9, m ≥ 1 per degree against the host: max relative difference "
+        f"{np.nanmax(np.abs(band.ravel() - ref) / ref):.2e}; whole power per degree sums to the total "
+        f"{abs(np.nansum(full) - float(spec('temperature')[0].ravel()[0])) / np.nansum(full):.2e}")
+    # a time mean of power is the mean of the powers, not the power of the mean
+    span = dict(role="reduce", op="mean", first=S - 3, last=S)
+    got, _ = spec("temperature", time=span)
+    each = [float(spec("temperature", time=dict(role="fixed", index=i))[0].ravel()[0]) for i in range(S - 3, S + 1)]
+    secs = info.times[S - 3:S + 1]
+    wt = np.array([secs[1] - secs[0], (secs[2] - secs[0]) / 2, (secs[3] - secs[1]) / 2, secs[3] - secs[2]])
+    wt = np.full(4, 0.25) if np.allclose(wt, wt[0]) else wt / wt.sum()
+    log(f"spectrum: time mean of total power over 4 states (totals {', '.join(f'{e:.7g}' for e in each)}) against "
+        f"the weighted mean of the 4 totals: relative difference {abs(float(got.ravel()[0]) - wt @ each) / (wt @ each):.2e}")
+    for bad in (dict(quantity="u"), dict(quantity="kinetic_energy", value="amplitude"),
+                dict(quantity="temperature", value="amplitude")):
+        try:
+            eng.evaluate(dict(dict(domain="spectral", time=T, vertical=V, degree=dict(role="x"), order=SUM), **bad))
+            raise AssertionError(f"refusal expected: {bad}")
+        except SelectionError:
+            pass
+    log("spectrum: refused for u, for the phase of kinetic energy and for a sum of complex coefficients")
+
+
 class Drive:
     def __init__(self, log, shots=None):
         self.log, self.shots = log, shots
@@ -212,8 +413,9 @@ class Drive:
             pyglet.image.get_buffer_manager().get_color_buffer().save(str(self.shots / f"{name}.png"))
 
     def frame(self):
-        self.draw()
-        return self.hosts[0].copy()
+        """The frame last shown (the other slot is still being computed)."""
+        self.draw(3)
+        return self.hosts[1 - self.st["pending"]["slot"]].copy()
 
     def checks(self, st, s, key):
         log = self.log
@@ -222,16 +424,21 @@ class Drive:
         s.value["time"] = 0.0
         s._tpos = None
         self.press(key.SPACE)
-        self.draw(6)
-        t = s.value["time"]
-        assert st["play"] and t > 0
+        seen = set()
+        for _ in range(6):                     # a short archive can wrap back to state 0
+            self.draw(1)
+            seen.add(s.value["time"])
+        assert st["play"] and max(seen) > 0
         for act in (lambda: self.slide("vertical", 0.8), lambda: self.click("c:vertical"),
                     lambda: self.press(key.RIGHT), lambda: self.press(key.UP),
                     lambda: self.fire("on_mouse_scroll", 5, 5, 0, 1)):
             act()
             before = dict(s.value)
-            self.draw(8)
-            assert s.playing == "time" and st["play"] and s.value["time"] != before["time"]
+            seen = set()
+            for _ in range(8):                 # every value shown (a short archive can wrap back)
+                self.draw(1)
+                seen.add(s.value["time"])
+            assert s.playing == "time" and st["play"] and seen - {before["time"]}
             assert s.value["vertical"] == before["vertical"]
         # handing playback over is explicit
         self.click("r:vertical:play")
@@ -353,21 +560,190 @@ class Drive:
         self.click("r:latitude:y")
         self.draw(2)
         self.log("ranges: dragged ends reach the selection, W gives the other side, R the whole range")
+        self.check_vertical(st, s, key)
+
+    def check_vertical(self, st, s, key):
+        faces = s.info.interfaces
+        self.click("r:vertical:mean")
+        assert s.role["vertical"] == "reduce" and s.op["vertical"] == "mean"
+        assert "first" not in s.selection()["vertical"], "the whole column by default"
+        self.draw()
+        assert st["lay"]["kind"] == "field" and any("Δσ" in n for n in st["pending"]["plan"].notes)
+        self.drag("vertical", 1.0, 0.5)
+        self.draw()
+        sv = s.selection()["vertical"]
+        assert sv["first"] == faces[0] and 0 < sv["last"] < 1 and "layers" in self.sliders["vertical"]["label"].text
+        self.shot("column-mean-upper")
+        self.click("c:vertical")
+        self.press(key.R)
+        assert "first" not in s.selection()["vertical"]
+        self.click("r:vertical:y")
+        self.click("r:latitude:x")
+        self.click("r:longitude:mean")
+        self.click("style:map")
+        st["play"] = False                     # the same frame twice
+        cells = self.frame()
+        self.press(key.M)
+        assert st["smooth"]
+        smooth = self.frame()
+        assert not np.array_equal(cells, smooth), "the smooth colour map differs from the cells"
+        self.shot("section-smooth")
+        self.press(key.M)
+        again = self.frame()
+        assert np.array_equal(again, cells), "cells again"
+        self.log("vertical: Δσ mean over the whole column and a dragged range; R resets; M smooth colour map")
+        self.click("mass")
+        assert s.mass and s.selection()["weighting"] == "surface_pressure"
+        self.frame()
+        sel, pts = s.selection(), st["lay"]["points"]
+        eng = st["eng"]
+        weighted = eng.fetch(eng.evaluate(sel, pts)[0])
+        plain = eng.fetch(eng.evaluate({k: v for k, v in sel.items() if k != "weighting"}, pts)[0])
+        assert st["pending"]["plan"].mass_plan is not None and not np.array_equal(plain, weighted)
+        assert "pₛ-weighted" in self.lab["title"].text
+        self.shot("section-ps-weighted")
+        self.click("r:longitude:x")
+        self.click("r:latitude:y")
+        assert "weighting" not in s.selection(), "no horizontal mean: nothing to weight"
+        self.press(key.P)
+        assert not s.mass
+        self.log("pₛ weights: the toggle reaches the selection only where a horizontal mean is weighted")
+        whole = self.frame()
+        y = self.bands["degree"]["y"]
+        self.fire("on_mouse_press", int(self.px0 + 304), y, 1, 0)
+        self.fire("on_mouse_drag", int(self.px0 + 304 * 0.25), y, 0, 0, 1, 0)
+        self.fire("on_mouse_release", int(self.px0 + 304 * 0.25), y, 1, 0)
+        L = s.info.l_max
+        assert s.selection()["band"] == dict(degree=[0, round(0.25 * L)], order=[0, L])
+        assert not np.array_equal(self.frame(), whole) and "coefficients" in self.lab["band"].text
+        self.shot("map-band-low-degrees")
+        self.press(key.B)
+        assert "band" not in s.selection() and np.array_equal(self.frame(), whole)
+        self.log("band: a dragged degree range reaches the selection and the frame; B the whole band")
+        self.check_spectrum(st, s, key)
+
+    def check_spectrum(self, st, s, key):
+        self.click("q:u")
+        self.press(key.D)
+        assert s.spectral and s.quantity == "kinetic_energy" and "spectrum" in st["msg"]
+        sel = s.selection()
+        assert sel["domain"] == "spectral" and sel["degree"]["role"] == "x" and sel["order"] == dict(role="reduce", op="sum")
+        self.draw(3)
+        assert st["lay"]["kind"] == "line" and st["lay"]["log"] and "power" in self.lab["title"].text
+        self.shot("spectrum-ke-line")
+        self.click("q:temperature")
+        self.click("r:longitude:y")
+        self.draw(3)
+        assert st["lay"]["kind"] == "field" and s.selection()["order"]["role"] == "y"
+        self.shot("spectrum-power-triangle")
+        self.click("value:amplitude")
+        st["play"] = False
+        tri = self.frame()
+        assert st["lay"]["phase"] and s.spec_value == "amplitude"
+        assert not s.allowed("latitude", "mean")[0], "no sum of complex coefficients"
+        self.shot("spectrum-phase-triangle")
+        self.click("r:longitude:fixed")
+        s.value["longitude"] = 2.0
+        self.draw(3)
+        assert st["lay"]["kind"] == "line" and s.selection()["order"] == dict(role="fixed", value=2)
+        self.press(key.E)
+        assert s.spec_value == "power"
+        self.press(key.E)
+        assert s.spec_value == "amplitude"
+        self.click("value:power")
+        self.press(key.G)
+        assert not s.spec_log and s.selection()["scale"] == "linear"
+        self.click("log")
+        assert s.spec_log
+        self.click("r:longitude:play")
+        assert s.playing == "longitude" and st["play"]
+        seen = set()
+        for _ in range(8):
+            self.draw(1)
+            seen.add(s.selection()["order"]["value"])
+        assert len(seen) > 1, "order m plays"
+        self.click("r:longitude:fixed")
+        self.press(key.D)
+        assert not s.spectral and s.role["latitude"] in ("x", "y") and "domain" not in s.selection()
+        self.draw(3)
+        self.click("domain")
+        assert s.selection()["order"]["role"] == "fixed", "each domain keeps its roles"
+        self.press(key.D)
+        self.log("spectrum: D and its button switch domain (u -> kinetic energy), each keeps its roles; line, "
+                 "triangle, magnitude and phase; E, G and their buttons; order m plays; no sum of complex coefficients")
 
 
-def run(info, args, log=print):
-    import viewer
+def check_picker(info, log):
+    """The archive chooser: filter by typing, move, open with Enter and by a click, leave with Esc."""
+    from pyglet.event import EventDispatcher
+    from pyglet.window import key
+
+    from tropoi.representation.visual.gpu_viewer import picker
+    infos = [replace(info, run_id=f"run-{i}", label=f"run-{i}") for i in range(40)]
+
+    def session(steps):
+        def drive(win, st):
+            def fire(name, *args):
+                EventDispatcher.dispatch_event(win, name, *args)
+            try:
+                steps(fire, win, st)
+            except BaseException as err:
+                failed.append(err)
+                pyglet.app.exit()
+        failed = []
+        import pyglet
+        search = Search([])
+        search.infos += infos
+        chosen = picker.choose(search, drive=drive)
+        search.stop()
+        if failed:
+            raise failed[0]
+        return chosen
+
+    def by_filter(fire, win, st):
+        fire("on_draw")
+        for c in "run-3":
+            fire("on_text", c)
+        assert len(st["shown"]) == 11
+        fire("on_key_press", key.DOWN, 0)
+        fire("on_key_press", key.RETURN, 0)
+
+    def by_click(fire, win, st):
+        fire("on_key_press", key.END, 0)
+        assert st["at"] == 39 and st["first"] > 0
+        fire("on_draw")
+        fire("on_mouse_press", 50, win.height - picker.TOP - 5, 1, 0)
+
+    def leave(fire, win, st):
+        fire("on_text", "x")
+        fire("on_key_press", key.ESCAPE, 0)
+        assert st["filter"] == "" and len(st["shown"]) == 40
+        fire("on_key_press", key.ESCAPE, 0)
+
+    assert session(by_filter) == 30
+    clicked = session(by_click)
+    assert 0 < clicked < 39
+    assert session(leave) is None
+    log("picker: filter, keys, scrolling, click and Esc")
+
+
+def run(info, options, shots=None, log=print):
+    from tropoi.representation.visual.gpu_viewer import window
     if info.solver != "pe" or not info.quadrature or "temperature" not in info.fields:
         raise SystemExit("check needs a PE archive on a Gaussian grid")
     check_display(info, log)
+    check_picker(info, log)
     arch = GpuArchive(info, log=lambda *_: None)
     eng = Engine(arch)
     check_kernels(eng, log)
     check_ranges(eng, info, log)
+    if info.interfaces is not None:
+        check_vertical_mean(eng, info, log)
+    check_mass(eng, info, log)
+    check_band(eng, info, log)
+    check_spectra(eng, info, log)
     del eng
     arch.free()
     cp.get_default_memory_pool().free_all_blocks()
-    args.drive = Drive(log, args.shots)
-    viewer.run([info], args)
-    if args.drive is not None:
-        log("all checks passed")
+    window.run([info], options, drive=Drive(log, shots))
+    log("all checks passed")

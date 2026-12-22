@@ -19,6 +19,7 @@ Explore dependencies, call sites, possible dispatch, runtime observations and pr
 | [`tropoi.representation.archive`](packages/tropoi.representation.archive.md) | 14 | 21 | 31 | `README.md` |
 | [`tropoi.representation.diagnostics`](packages/tropoi.representation.diagnostics.md) | 10 | 20 | 31 | `README.md` |
 | [`tropoi.representation.visual`](packages/tropoi.representation.visual.md) | 31 | 65 | 113 | `ATMOSPHERE_VIEW.md`, `HELD_SUAREZ_CLIMATE.md`, `README.md`, `sky_view.html`, `terrain_globe.html` |
+| [`tropoi.representation.visual.gpu_viewer`](packages/tropoi.representation.visual.gpu_viewer.md) | 8 | 16 | 58 | `README.md` |
 | [`tropoi.run`](packages/tropoi.run.md) | 4 | 4 | 7 | `README.md` |
 | [`tropoi.run.airless`](packages/tropoi.run.airless.md) | 4 | 2 | 17 | – |
 | [`tropoi.run.bve`](packages/tropoi.run.bve.md) | 5 | 2 | 3 | `README.md` |
@@ -61,6 +62,7 @@ Explore dependencies, call sites, possible dispatch, runtime observations and pr
 | [`calls/cli-run-swe.mmd`](calls/cli-run-swe.mmd) | `tropoi.cli.main._cmd_run_swe` |
 | [`calls/cli-terrain-run-prepare.mmd`](calls/cli-terrain-run-prepare.mmd) | `tropoi.cli.terrain.run_prepare` |
 | [`calls/cli-view.mmd`](calls/cli-view.mmd) | `tropoi.cli.main._cmd_view` |
+| [`calls/cli-viewer.mmd`](calls/cli-viewer.mmd) | `tropoi.cli.main._cmd_viewer` |
 
 **Declared Python entry paths** (from the scope file; every public entry point candidate is a root here or listed under exclusions):
 
@@ -76,12 +78,12 @@ Explore dependencies, call sites, possible dispatch, runtime observations and pr
 
 ## Coverage
 
-* Packages: 32 discovered, 32 with a page.
-* Import module records: 217 discovered (including namespace placeholders), 217 listed on a package page.
-* Classes: 268 discovered, 268 drawn on a package page (25 in [the inheritance overview](class-inheritance.mmd)).
-* Both containment views cover 26 directories, 124 Python files, 268 class definitions, leaving out files and directories that define no class.
-* CLI handlers: 14 discovered, each with a call graph.
-* Public Python entry-point candidates: 41; 18 are roots of declared paths, 23 excluded with a reason.
+* Packages: 33 discovered, 33 with a page.
+* Import module records: 225 discovered (including namespace placeholders), 225 listed on a package page.
+* Classes: 284 discovered, 284 drawn on a package page (25 in [the inheritance overview](class-inheritance.mmd)).
+* Both containment views cover 27 directories, 127 Python files, 284 class definitions, leaving out files and directories that define no class.
+* CLI handlers: 15 discovered, each with a call graph.
+* Public Python entry-point candidates: 45; 18 are roots of declared paths, 27 excluded with a reason.
 
 **Deliberate exclusions**
 
@@ -97,6 +99,10 @@ Explore dependencies, call sites, possible dispatch, runtime observations and pr
 * `tropoi.physics.thermodynamics.kappa`: R / c_p(T) of a mixture; no caller in the package
 * `tropoi.representation.visual.atmosphere.dequantize_columns`: NumPy reference of the atmosphere page's browser-side dequantization, used by tests to bound the quantization error; no workflow starts here
 * `tropoi.representation.visual.colour.srgb_encode`: colour helper; the sky page encodes sRGB in JavaScript, so no Python caller exists
+* `tropoi.representation.visual.gpu_viewer.archive.discover`: blocking archive search used by tools/spectral_gpu_viewer and the tests; `tropoi viewer` polls archive.Search instead
+* `tropoi.representation.visual.gpu_viewer.display.log_ticks`: axis helper of the GPU viewer window, picked by a conditional expression static analysis does not follow
+* `tropoi.representation.visual.gpu_viewer.display.value_ticks`: axis helper of the GPU viewer window, picked by a conditional expression static analysis does not follow
+* `tropoi.representation.visual.gpu_viewer.window.render_png`: headless render of one selection, used by tools/spectral_gpu_viewer (png); no workflow starts here
 * `tropoi.representation.visual.swe.build_swe_snapshot_timeline`: exported timeline builder (alias build_swe_timeline) used directly by tests; no caller in the package
 * `tropoi.representation.visual.timeline.build_timeline_overview`: exported but used nowhere in src or tests; kept as API surface
 * `tropoi.run.custom.prepare.pad_coefficients`: helper that a user calls before prepare_*_state to zero-pad coefficients; no workflow starts here

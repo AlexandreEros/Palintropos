@@ -8,7 +8,7 @@ import math
 
 import numpy as np
 
-from display import level_text
+from .display import level_text
 
 TILE = (150, 90)               # pixels per label at most
 

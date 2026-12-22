@@ -28,6 +28,8 @@ dependencies = { file = ["requirements.txt"] }
 # Reading NetCDF elevation files (tropoi.spatial.terrain.raster). Bitmaps and
 # TIFF use Pillow (pinned in requirements.txt).
 terrain = ["netCDF4"]
+# The desktop window of the GPU viewer (tropoi viewer).
+viewer = ["pyglet==2.1.19"]
 dev = [
   "pytest",
   "ipykernel",

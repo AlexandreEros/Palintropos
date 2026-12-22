@@ -1,0 +1,56 @@
+display: sigma cells, interpolation weights and level texts agree
+contours: bands, lines, mask and 6 label anchors agree with exact circles
+line: centre within 0.47 px of the interpolated samples; broken at NaN
+range: temperature longitude mean 90 -> -90 E (33 of 64 columns, folded): max |GPU - host| / max |host| 5.41e-07
+range: temperature longitude mean -90 -> 90 E (33 of 64 columns, folded): max |GPU - host| / max |host| 5.36e-07
+range: temperature latitude mean 0..90 N (16 rows): max |GPU - host| / max |host| 5.03e-07
+range: u longitude mean 90 -> -90 E (33 of 64 columns, folded): max |GPU - host| / max |host| 3.58e-07
+range: u longitude mean -90 -> 90 E (33 of 64 columns, folded): max |GPU - host| / max |host| 2.66e-07
+range: u latitude mean 0..90 N (16 rows): max |GPU - host| / max |host| 2.51e-07
+range: wind_speed longitude mean 90 -> -90 E (33 of 64 columns, expanded): max |GPU - host| / max |host| 1.11e-07
+range: wind_speed longitude mean -90 -> 90 E (33 of 64 columns, expanded): max |GPU - host| / max |host| 6.64e-08
+range: wind_speed latitude mean 0..90 N (16 rows): max |GPU - host| / max |host| 1.42e-07
+range: min/max over ranges equal the host's; whole circle = zonal mean bit for bit; sigma 0.00241..0.493 max over 21 levels; empty range refused
+vertical mean: temperature over sigma whole column (folded, 40 layers): max |GPU - host| / max |host| 5.62e-07
+vertical mean: temperature over sigma 0.2..0.55 (folded, 9 layers): max |GPU - host| / max |host| 6.56e-07
+vertical mean: temperature over sigma 0.001904..0.08249 (folded, 10 layers): max |GPU - host| / max |host| 4.75e-07
+vertical mean: u over sigma whole column (folded, 40 layers): max |GPU - host| / max |host| 3.38e-07
+vertical mean: u over sigma 0.2..0.55 (folded, 9 layers): max |GPU - host| / max |host| 3.55e-07
+vertical mean: u over sigma 0.001904..0.08249 (folded, 10 layers): max |GPU - host| / max |host| 3.08e-07
+vertical mean: wind_speed over sigma whole column (expanded, 40 layers): max |GPU - host| / max |host| 1.29e-07
+vertical mean: wind_speed over sigma 0.2..0.55 (expanded, 9 layers): max |GPU - host| / max |host| 1.37e-07
+vertical mean: wind_speed over sigma 0.001904..0.08249 (expanded, 10 layers): max |GPU - host| / max |host| 1.06e-07
+vertical mean: pressure over sigma 0..1 (interfaces) against p_s (a + b) / 2: max relative difference 1.15e-07
+vertical mean: pressure over sigma 0.001904..0.08249 (interfaces) against p_s (a + b) / 2: max relative difference 5.60e-09
+vertical mean: an interval inside one layer returns that layer exactly
+pₛ weights: temperature max |GPU - host| / max |host|: zonal-mean section 2.88e-07; night-side mean profile 1.82e-07; mass-weighted global mean 5.58e-08 (vertical mean folded)
+pₛ weights: u max |GPU - host| / max |host|: zonal-mean section 1.84e-07; night-side mean profile 1.35e-07; mass-weighted global mean 7.89e-08 (vertical mean folded)
+pₛ weights: wind_speed max |GPU - host| / max |host|: zonal-mean section 2.06e-07; night-side mean profile 1.06e-07; mass-weighted global mean 7.43e-08 (vertical mean expanded)
+pₛ weights: temperature zonal-mean section, time mean of 4 states against the weighted mean of the 4 states' sections (which differ from it by up to 1.20e-02): 8.30e-08
+pₛ weights: refused for ln pₛ itself and with a horizontal max
+band: temperature n <= 11 plus n > 11 against the whole field: max |difference| / max |field| 8.34e-07; m = 0 band against the zonal mean 0.00e+00
+band: u n <= 11 plus n > 11 against the whole field: max |difference| / max |field| 5.43e-07; m = 0 band against the zonal mean 0.00e+00
+band: v n <= 11 plus n > 11 against the whole field: max |difference| / max |field| 4.07e-07; m = 0 band against the zonal mean 0.00e+00
+band: zeta n <= 11 plus n > 11 against the whole field: max |difference| / max |field| 3.85e-07; m = 0 band against the zonal mean 0.00e+00
+band: whole band bit for bit; m = 0 band independent of longitude; empty band refused
+spectrum: temperature sum of power over every (n, m) 49499.46 against the Gauss mean of its square 49499.47: relative difference 1.05e-07
+spectrum: zeta sum of power over every (n, m) 1.337034e-10 against the Gauss mean of its square 1.337034e-10: relative difference 1.80e-07
+spectrum: delta sum of power over every (n, m) 7.139522e-11 against the Gauss mean of its square 7.139524e-11: relative difference 3.64e-07
+spectrum: kinetic_energy sum of power over every (n, m) 163.5966 against the Gauss mean of K (degree <= 2L, exact on the Gauss grid) 163.5967: relative difference 2.28e-08
+spectrum: ln pₛ sum of power against the Gauss mean of its square: relative difference 1.87e-07
+spectrum: magnitude against the stored coefficients: max relative difference 2.45e-08; phase max difference 3.05e-05° (where |c| > 1e-6 max)
+spectrum: band n 2–9, m ≥ 1 per degree against the host: max relative difference 1.44e-07; whole power per degree sums to the total 3.00e-08
+spectrum: time mean of total power over 4 states (totals 49425.91, 49492.65, 49535.85, 49499.46) against the weighted mean of the 4 totals: relative difference 0.00e+00
+spectrum: refused for u, for the phase of kinetic energy and for a sum of complex coefficients
+loading 960 states x 121 rows of runs/ben2-976/mirror/out-spongeC/dev-thai-ben2-ck-layer-linear-sand-9899fb49 -> 244.6 MiB complex64 (1592 MiB free)
+loaded in 1.06 s (938 MiB of files read)
+playback: unaffected by sliders, selection, steps and wheel; follows only the play role
+plots: field, series, profile and single value follow the roles
+limits: typed values reach the GPU frame, are kept per quantity; shortcuts off while typing
+ranges: dragged ends reach the selection, W gives the other side, R the whole range
+vertical: Δσ mean over the whole column and a dragged range; R resets; M smooth colour map
+pₛ weights: the toggle reaches the selection only where a horizontal mean is weighted
+band: a dragged degree range reaches the selection and the frame; B the whole band
+spectrum: D and its button switch domain (u -> kinetic energy), each keeps its roles; line, triangle, magnitude and phase; E, G and their buttons; order m plays; no sum of complex coefficients
+all checks passed
+exit 0

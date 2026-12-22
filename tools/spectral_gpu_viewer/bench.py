@@ -18,6 +18,11 @@
 
 3. Display stage: colour map, contours and line plots of an evaluated result.
 
+4. Options (``--options-only``): delta-sigma vertical means, surface-pressure weights, a band of
+   coefficients and spectra, as evaluations (no display), each with one coordinate scrubbed
+   through distinct values so that no stage is reused; next to the unweighted, unfiltered grid
+   selection it extends.
+
 CUDA events time device work; the first call of every kernel is excluded.
 """
 from __future__ import annotations
@@ -27,19 +32,12 @@ import time
 import cupy as cp
 import numpy as np
 
-from archive import GpuArchive, gauss_nodes
-from display import build
-from engine import Engine, available
+from tropoi.representation.visual.gpu_viewer.archive import GpuArchive, gauss_nodes
+from tropoi.representation.visual.gpu_viewer.display import build
+from tropoi.representation.visual.gpu_viewer.engine import Engine, available
+from tropoi.representation.visual.gpu_viewer.window import _stats
 
 PW, PH = 860, 560
-
-
-def _stats(x):
-    x = np.asarray(x, dtype=float)
-    if x.size == 0:
-        return None
-    return dict(median=float(np.median(x)), p90=float(np.percentile(x, 90)),
-                p99=float(np.percentile(x, 99)), max=float(x.max()), n=int(x.size))
 
 
 def perspectives(info):
@@ -153,7 +151,7 @@ def bench_perspectives(arch, frames=120, log=print):
     names = {q.id for q in available(info)}
     eng = Engine(arch, layout="strided")
     fr = FrameRunner(eng)
-    from engine import QUANTITIES
+    from tropoi.representation.visual.gpu_viewer.engine import QUANTITIES
     # Layouts alternate inside each perspective (strided, rearranged, rearranged, strided)
     # so slow drift of the GPU clock over the run affects both equally.
     for p in perspectives(info):
@@ -234,7 +232,7 @@ def bench_display(arch, frames=60, log=print):
     """Cost of the display stage alone, on one already evaluated result per case: the colour map,
     the contours without and with label anchors, and the line plots. Device time by CUDA events,
     cases alternating; host_stamp_ms is the CPU time of writing the labels into the frame."""
-    import contours
+    from tropoi.representation.visual.gpu_viewer import contours
     info = arch.info
     eng = Engine(arch)
     S = info.times.size
@@ -369,7 +367,71 @@ def bench_cube(arch, frames=200, log=print):
     return res
 
 
-def run(infos, frames=120, layout_only=False, display_only=False, log=print):
+def options(info):
+    """(name, selection(i), points) of the extensions, i the scrubbed step."""
+    S, nl, L = info.times.size, info.nlev, info.l_max
+    lat = -90 + (np.arange(PH) + 0.5) * 180 / PH
+    lon = -180 + (np.arange(PW) + 0.5) * 360 / PW
+    T = lambda i: dict(role="fixed", index=(i * 7) % S)          # noqa: E731
+    mid = dict(role="fixed", sigma=float(info.full_levels[nl // 2]))
+    grid = dict(latitude=dict(role="y"), longitude=dict(role="x"))
+    zonal = dict(latitude=dict(role="x"), longitude=dict(role="reduce", op="mean"), vertical=dict(role="y"))
+    night = dict(zonal, longitude=dict(role="reduce", op="mean", first=90.0, last=-90.0))
+    vmean = dict(role="reduce", op="mean")
+    full_t = dict(role="reduce", op="mean", first=0, last=S - 1)
+    sp = lambda q, deg, order, i, **kw: dict(domain="spectral", quantity=q, time=T(i), vertical=dict(  # noqa: E731
+        role="fixed", level=nl // 2), degree=deg, order=order, **kw)
+    SUM, X, Y = dict(role="reduce", op="sum"), dict(role="x"), dict(role="y")
+    out = [
+        ("map T, fixed sigma (reference)", lambda i: dict(quantity="temperature", time=T(i), vertical=mid, **grid), dict(latitude=lat, longitude=lon)),
+        ("map T, column mean (folded)", lambda i: dict(quantity="temperature", time=T(i), vertical=vmean, **grid), dict(latitude=lat, longitude=lon)),
+        ("map T, mean over sigma 0.2-0.55 (folded)", lambda i: dict(quantity="temperature", time=T(i), vertical=dict(vmean, first=0.2, last=0.55), **grid), dict(latitude=lat, longitude=lon)),
+        ("map wind speed, vertical max (reference)", lambda i: dict(quantity="wind_speed", time=T(i), vertical=dict(role="reduce", op="max"), **grid), dict(latitude=lat, longitude=lon)),
+        ("map wind speed, column mean (expanded)", lambda i: dict(quantity="wind_speed", time=T(i), vertical=vmean, **grid), dict(latitude=lat, longitude=lon)),
+        ("zonal-mean u (reference)", lambda i: dict(quantity="u", time=T(i), **zonal), dict(latitude=lat)),
+        ("zonal-mean u, p_s weights", lambda i: dict(quantity="u", time=T(i), weighting="surface_pressure", **zonal), dict(latitude=lat)),
+        ("night-mean T (reference)", lambda i: dict(quantity="temperature", time=T(i), **night), dict(latitude=lat)),
+        ("night-mean T, p_s weights", lambda i: dict(quantity="temperature", time=T(i), weighting="surface_pressure", **night), dict(latitude=lat)),
+        ("map T, band n 0-6", lambda i: dict(quantity="temperature", time=T(i), vertical=mid, band=dict(degree=[0, 6], order=[0, L]), **grid), dict(latitude=lat, longitude=lon)),
+        ("spectrum T: power vs n", lambda i: sp("temperature", X, SUM, i), {}),
+        ("spectrum T: power, n x m", lambda i: sp("temperature", X, Y, i), {}),
+        ("spectrum T: magnitude and phase, n x m", lambda i: sp("temperature", X, Y, i, value="amplitude"), {}),
+        ("spectrum K: n x time, all states", lambda i: dict(domain="spectral", quantity="kinetic_energy",
+                                                           time=dict(role="x", first=0, last=S - 1),
+                                                           vertical=dict(role="fixed", level=i % nl), degree=Y, order=SUM), {}),
+        ("spectrum K: n x sigma", lambda i: dict(sp("kinetic_energy", X, SUM, i), vertical=Y), {}),
+        ("spectrum K: time mean (all states) of the column mean", lambda i: dict(domain="spectral", quantity="kinetic_energy",
+                                                                                time=full_t, vertical=dict(vmean, first=0.0, last=1.0 - 1e-3 * (i % 5)),
+                                                                                degree=X, order=SUM), {}),
+        ("zonal-mean T, all-state time mean (reference)", lambda i: dict(quantity="temperature", time=dict(full_t, first=i % 3), **zonal), dict(latitude=lat)),
+        ("zonal-mean T, all-state time mean, p_s weights", lambda i: dict(quantity="temperature", time=dict(full_t, first=i % 3),
+                                                                         weighting="surface_pressure", **zonal), dict(latitude=lat)),
+    ]
+    return out
+
+
+def bench_options(arch, frames=40, log=print):
+    """Wall time of each evaluation (synchronized; the first two calls excluded)."""
+    eng = Engine(arch)
+    res = []
+    for name, mk, pts in options(arch.info):
+        slow = "all-state time mean" in name or "time mean (all states)" in name
+        n = 6 if slow else frames
+        wall = []
+        for i in range(n + 2):
+            eng.memo.clear() if slow else None
+            t0 = time.perf_counter()
+            v, _ = eng.evaluate(mk(i), pts)
+            eng.fetch(v)
+            if i >= 2:
+                wall.append((time.perf_counter() - t0) * 1e3)
+        r = dict(name=name, frame_ms=_stats(wall))
+        res.append(r)
+        log(f"{name:58s} median {r['frame_ms']['median']:8.2f} ms  p90 {r['frame_ms']['p90']:8.2f} ms")
+    return res
+
+
+def run(infos, frames=120, layout_only=False, display_only=False, options_only=False, log=print):
     if len(infos) != 1:
         raise SystemExit(f"bench measures one archive at a time; {len(infos)} given (use --archive once)")
     info = infos[0]
@@ -378,6 +440,9 @@ def run(infos, frames=120, layout_only=False, display_only=False, log=print):
     res = dict(device=dev["name"].decode(), cupy=cp.__version__, archive=info.label,
                states=int(info.times.size), rows=info.rows, l_max=info.l_max, nlev=info.nlev,
                device_bytes=int(arch.A.nbytes), load_seconds=arch.load_seconds, plot=[PW, PH])
+    if options_only:
+        res["options"] = bench_options(arch, log=log)
+        return res
     if info.solver == "pe" and "temperature" in info.fields and info.quadrature:
         res["display"] = bench_display(arch, log=log)
     if display_only:

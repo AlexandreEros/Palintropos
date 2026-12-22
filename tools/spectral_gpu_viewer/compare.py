@@ -12,14 +12,17 @@ import json
 import math
 import subprocess
 import time
+from pathlib import Path
 
 import cupy as cp
 import numpy as np
 
-from archive import REPO, GpuArchive, describe
-from engine import Engine, SelectionError, available, has_vertical
+from tropoi.representation.visual.gpu_viewer.archive import GpuArchive, describe
+from tropoi.representation.visual.gpu_viewer.engine import Engine, SelectionError, available, has_vertical
 
 ROLES = dict(time="time", vertical="vertical", latitude="latitude", longitude="longitude")
+
+REPO = Path(__file__).resolve().parents[2]
 
 
 def perspectives(info, q, t_last, window):

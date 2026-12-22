@@ -37,6 +37,7 @@ flowchart LR
     end
     p_tropoi_orepresentation_oarchive["package representation.archive"]
     p_tropoi_orepresentation_ovisual["package representation.visual"]
+    p_tropoi_orepresentation_ovisual_ogpu__viewer["package representation.visual.gpu#95;viewer"]
     p_tropoi_orun_oairless["package run.airless"]
     p_tropoi_orun_obve["package run.bve"]
     p_tropoi_orun_ocustom["package run.custom"]
@@ -60,6 +61,7 @@ flowchart LR
     n_tropoi_ocli_ogenerate__planet -.->|2| p_tropoi_ospatial_oterrain
     n_tropoi_ocli_omain -.->|4| p_tropoi_orepresentation_oarchive
     n_tropoi_ocli_omain -.->|6| p_tropoi_orepresentation_ovisual
+    n_tropoi_ocli_omain -.->|1| p_tropoi_orepresentation_ovisual_ogpu__viewer
     n_tropoi_ocli_omain -.->|1| p_tropoi_orun_oairless
     n_tropoi_ocli_omain -->|2| p_tropoi_orun_obve
     n_tropoi_ocli_omain -.->|1| p_tropoi_orun_ocustom
@@ -73,6 +75,7 @@ flowchart LR
     classDef other fill:none,stroke-dasharray:3 3
     class p_tropoi_orepresentation_oarchive other
     class p_tropoi_orepresentation_ovisual other
+    class p_tropoi_orepresentation_ovisual_ogpu__viewer other
     class p_tropoi_orun_oairless other
     class p_tropoi_orun_obve other
     class p_tropoi_orun_ocustom other
@@ -105,3 +108,4 @@ No classes.
 * [`calls/cli-run-swe.mmd`](../calls/cli-run-swe.mmd)
 * [`calls/cli-terrain-run-prepare.mmd`](../calls/cli-terrain-run-prepare.mmd)
 * [`calls/cli-view.mmd`](../calls/cli-view.mmd)
+* [`calls/cli-viewer.mmd`](../calls/cli-viewer.mmd)
