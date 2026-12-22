@@ -19,6 +19,7 @@ import pathlib
 import numpy as np
 import pytest
 
+from tropoi.representation.archive.trop import unpacked
 from tropoi.spatial.specification import (DiscretizationSpec, PlanetSpec,
                                           TopographySpec)
 from tropoi.spatial.truncation import product_truncation_cut
@@ -171,7 +172,7 @@ def _run(tmp_path, name, **explicit):
     cfg = _resolve(out=str(out), n_snapshots=3, plots=["diagnostics"],
                    **explicit)
     assert execute_run(cfg) == 0
-    (run_dir,) = [p for p in out.iterdir() if p.is_dir()]
+    (run_dir,) = map(unpacked, out.glob("*.trop"))
     return cfg, run_dir
 
 
