@@ -16,6 +16,8 @@ import math
 import numpy as np
 import pytest
 
+from tropoi.representation.archive.trop import unpacked
+
 from test_terrain_import import (cell_grid, cone, geotiff_tags, write_image,
                                  write_netcdf)
 
@@ -215,7 +217,7 @@ def test_swe_state_and_run_keep_the_imported_terrain(tmp_path):
     assert config["topography_parameters"]["source_name"] == "cone.nc"
     rows = {row["id"]: row for row in sim.quantities()}
     assert rows["terrain"]["available"]
-    assert (run_dir / "initial_state" / "topography_elevation_lm.npy"
+    assert (unpacked(run_dir) / "initial_state" / "topography_elevation_lm.npy"
             ).is_file()
     again = PreparedPlanet.from_initial_state(run_dir)
     np.testing.assert_array_equal(again.topography_lm, world.topography_lm)

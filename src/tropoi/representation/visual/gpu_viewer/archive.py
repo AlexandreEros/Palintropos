@@ -18,11 +18,12 @@ import concurrent.futures as cf
 import functools
 import math
 import time
-from dataclasses import dataclass, field
+from dataclasses import dataclass, field, replace
 from pathlib import Path
 
 import numpy as np
 
+from tropoi.representation.archive.trop import Trop, is_trop
 from tropoi.representation.archive.local_resource import resource
 from tropoi.representation.archive.viewer_manifest import viewer_manifest
 
@@ -35,6 +36,17 @@ def triangle(L: int):
     ll = np.concatenate([np.arange(m, L + 1) for m in range(L + 1)]).astype(np.int32)
     mm = np.concatenate([np.full(L + 1 - m, m) for m in range(L + 1)]).astype(np.int32)
     return off, ll, mm
+
+
+@dataclass(frozen=True)
+class GridField:
+    """One gridded quantity of a capsule: which plane of which array, and its own axes."""
+    array: str                     # surface, substrate or radiation
+    planes: tuple                  # ((variable index, sign), ...): the value is their signed sum
+    times: np.ndarray              # s
+    levels: np.ndarray | None      # what its vertical samples are at, top to bottom
+    faces: np.ndarray | None       # the bounds of its layers, where it has layers
+    vertical: str                  # "σ" or "depth"
 
 
 @dataclass
@@ -60,6 +72,34 @@ class ArchiveInfo:
     run_id: str
     state: dict                    # manifest["resources"]["state"]
     manifest: dict = field(repr=False, default_factory=dict)
+    grids: dict = field(repr=False, default_factory=dict)       # quantity id -> GridField
+    vertical: str = "σ"            # what the vertical coordinate is, and its axis label
+    gridded: bool = False          # this view describes a GridField: native nodes, no synthesis
+
+    def on(self, q) -> "ArchiveInfo":
+        """The axes quantity ``q`` is saved on: this archive's own for a spectral
+        quantity; for a gridded one its times and levels in their place."""
+        if q.grid is None:
+            return self
+        view = self._views.get(q.id)
+        if view is None:
+            g = self.grids[q.id]
+            view = self._views[q.id] = replace(
+                self, times=g.times, full_levels=g.levels, interfaces=g.faces,
+                vertical=g.vertical, gridded=True)
+        return view
+
+    def __post_init__(self):
+        self._views = {}
+
+    @property
+    def vertical_label(self) -> str:
+        if self.vertical == "depth":
+            return "Depth (m, native layer centres)"
+        return "σ (native interfaces)" if self.gridded else "σ (native full levels)"
+
+    def level_text(self, v: float) -> str:
+        return f"depth {v:.3g} m" if self.vertical == "depth" else f"σ = {sigma_label(v)}"
 
     @property
     def nlev(self) -> int:
@@ -75,9 +115,71 @@ class ArchiveInfo:
         return int(self.times.size * self.rows * (off[-1] + 1) * 8)
 
 
+def _label(root: Path) -> str:
+    try:
+        return str(root.relative_to(Path.cwd()))
+    except ValueError:
+        return str(root)
+
+
+def _describe_capsule(path: Path) -> ArchiveInfo:
+    """A ``.trop`` capsule from its own metadata (no array is read)."""
+    with Trop(path) as t:
+        meta, arrays = t.metadata, t.arrays
+        horizontal, vertical, c = meta["horizontal"], meta["vertical"] or {}, meta["constants"]
+        L = int(horizontal["l_max"])
+        a = arrays["atmosphere"]
+        K = a["shape"][2]
+        if tuple(a["shape"][3:]) != (L + 1, L + 1):
+            raise ValueError(f"{path}: atmosphere {a['shape']} does not match l_max {L}")
+        fields = {v["name"]: dict(row0=i * K, count=K, levels=meta["solver"] == "pe")
+                  for i, v in enumerate(a["variables"])}
+        rows = len(fields) * K
+        if t.variable("surface", "ln_ps") is not None:
+            fields["ln_ps"] = dict(row0=rows, count=1, levels=False)
+            rows += 1
+        faces = (np.asarray(vertical["interfaces"], dtype=np.float64)
+                 if vertical.get("interfaces") else None)
+        full = (np.asarray(vertical["full_levels"], dtype=np.float64)
+                if vertical.get("full_levels") else None)
+        grids = {}
+        if horizontal["grid"] == "latlon":
+            skin = t.variable("surface", "surface_temperature")
+            if skin is not None and arrays["surface"]["shape"][0]:
+                grids["surface_temperature"] = GridField(
+                    "surface", ((skin[0], 1),), t.times("surface"), None, None, "σ")
+            if arrays["substrate"]["shape"][0]:
+                ground = meta["substrate"]
+                grids["ground_temperature"] = GridField(
+                    "substrate", ((0, 1),), t.times("substrate"),
+                    np.asarray(ground["centres"], dtype=np.float64),
+                    np.asarray(ground["interfaces"], dtype=np.float64), "depth")
+            if arrays["radiation"]["shape"][0]:
+                names = [v["name"] for v in arrays["radiation"]["variables"]]
+                axes = (t.times("radiation"), faces, None, "σ")
+                for i, name in enumerate(names):
+                    grids[name] = GridField("radiation", ((i, 1),), *axes)
+                signs = dict(lw_down=1, lw_up=-1, sw_down=1, sw_up=-1)
+                if set(signs) <= set(names):
+                    grids["net_down"] = GridField(
+                        "radiation", tuple((names.index(n), s) for n, s in signs.items()), *axes)
+        return ArchiveInfo(
+            root=path, label=_label(path), solver=meta["solver"], fmt=meta["format"], l_max=L,
+            rows=rows, fields=fields, times=t.times("atmosphere"), full_levels=full,
+            interfaces=faces, radius=float(c["radius_m"]), gravity=c["gravity_m_s2"],
+            gas_constant=c["gas_constant_j_kg_k"], mean_depth=c["mean_depth_m"],
+            grid=horizontal["grid"], nlat=horizontal["nlat"], nlon=horizontal["nlon"],
+            run_id=str(meta["run_id"] or path.stem), state={},
+            manifest={"axes": {"support": {"l_max": L, "retained_truncation":
+                                           horizontal["retained_truncation"]}}}, grids=grids)
+
+
 def describe(root) -> ArchiveInfo:
-    """Read one archive's viewer manifest; raises ValueError if it has no spectral frames."""
+    """One archive from its metadata: a ``.trop`` capsule, or the directory of a run that is
+    not finished or predates capsules. Raises ValueError if it has no spectral frames."""
     root = Path(root).resolve()
+    if is_trop(root):
+        return _describe_capsule(root)
     m = viewer_manifest(root)
     st = m["resources"].get("state")
     if not st or m["source"].get("solver") not in ("bve", "swe", "pe"):
@@ -102,12 +204,8 @@ def describe(root) -> ArchiveInfo:
     faces = np.asarray(v["interfaces"], dtype=np.float64) if v.get("interfaces") else None
     g, p = m["geometry"], m["physics"]
     radius = g.get("dynamical_radius_m") or g.get("reference_radius_m")   # the Viewer's rule
-    try:
-        label = str(root.relative_to(Path.cwd()))
-    except ValueError:
-        label = str(root)
     return ArchiveInfo(
-        root=root, label=label, solver=m["source"]["solver"], fmt=str(m["source"].get("format")),
+        root=root, label=_label(root), solver=m["source"]["solver"], fmt=str(m["source"].get("format")),
         l_max=L, rows=rows, fields=fields,
         times=np.asarray(m["time_axes"]["snapshots"]["values"], dtype=np.float64),
         full_levels=full, interfaces=faces, radius=float(radius),
@@ -118,20 +216,28 @@ def describe(root) -> ArchiveInfo:
 
 
 def is_run(path) -> bool:
-    return any((Path(path) / name).is_file() for name in ("config.json", "manifest.json"))
+    return is_trop(path) or any((Path(path) / name).is_file() for name in ("config.json", "manifest.json"))
 
 
 def candidates(roots) -> list[Path]:
-    """Directories at or below ``roots`` holding config.json or manifest.json, the
-    most recently written first; hidden directories are skipped. Whether one holds spectral frames is not known yet."""
+    """Capsules, and directories holding config.json or manifest.json, at or below ``roots``,
+    the most recently written first; hidden directories are skipped, and so is the kept
+    directory of a run whose capsule is beside it. Whether one holds spectral frames is not known yet."""
     found = {}
     for r in map(Path, roots):
+        for p in [r] if is_trop(r) else r.rglob("*.trop"):
+            if is_trop(p) and not any(d.startswith(".") for d in p.relative_to(r).parts):
+                found[p.resolve()] = p.stat().st_mtime
+        if is_trop(r):
+            continue
         files = ([r / "config.json", r / "manifest.json"] if is_run(r)
                  else [p for name in ("config.json", "manifest.json") for p in r.rglob(name)
                        if not any(d.startswith(".") for d in p.relative_to(r).parts)])
         for p in files:
             if p.is_file():
                 d = p.parent.resolve()
+                if d.with_name(d.name + ".trop") in found:
+                    continue
                 found[d] = max(found.get(d, 0.0), p.stat().st_mtime)
     return sorted(found, key=lambda d: (-found[d], str(d)))
 
@@ -213,9 +319,11 @@ class GpuArchive:
             raise MemoryError(f"{info.label} needs {nbytes / 2**20:.0f} MiB of device memory")
         t0 = time.perf_counter()
         self.A = cp.empty((S, R, self.nk), dtype=cp.complex64)
+        self.grids = {}                    # capsule array -> (time, plane, level, lat, lon) float32
         st = info.state
-        shape = tuple(st["frame_shape"])
+        shape = tuple(st.get("frame_shape", (R, L + 1, L + 1)))
         tl, tm = self.tri_l, self.tri_m
+        capsule = Trop(info.root) if is_trop(info.root) else None
 
         def pack(frame):
             frame = np.asarray(frame)
@@ -230,7 +338,12 @@ class GpuArchive:
                  for p in pinned]
         stream = cp.cuda.Stream(non_blocking=True)
         events = [None, None]
-        if "paths" in st:
+        if capsule is not None:
+            rows = self._capsule_rows(capsule)
+            read = lambda i: next(rows)  # noqa: E731
+            self.bytes_read = info.root.stat().st_size
+            workers = 1                    # a compressed member is read in order
+        elif "paths" in st:
             files = [resource(info.root, p) for p in st["paths"]]
             read = lambda i: pack(np.load(files[i], allow_pickle=False))  # noqa: E731
             self.bytes_read = sum(f.stat().st_size for f in files)
@@ -252,11 +365,63 @@ class GpuArchive:
                 self.A[start:start + len(idx)].set(stage[buf][:len(idx)], stream=stream)
                 events[buf] = stream.record()
         stream.synchronize()
+        if capsule is not None:
+            self._load_grids(capsule, log)
+            capsule.close()
         self.load_seconds = time.perf_counter() - t0
         log(f"loaded in {self.load_seconds:.2f} s ({self.bytes_read / 2**20:.0f} MiB of files read)")
 
+    def _capsule_rows(self, capsule):
+        """Packed frames (R, nk): the three prognostics of each atmosphere sample and the
+        ln p_s of the surface sample at the same time."""
+        n = self.L + 1
+        tl, tm = self.tri_l, self.tri_m
+        ln_ps = capsule.variable("surface", "ln_ps")
+        surface = zip(capsule.times("surface"), capsule.frames("surface"))
+        for t, frame in zip(capsule.times("atmosphere"), capsule.frames("atmosphere")):
+            rows = frame.reshape(-1, n, n)[:, tl, tm]
+            if ln_ps is not None:
+                s = next((f for when, f in surface if when == t), None)
+                if s is None:
+                    raise ValueError(f"{capsule.path}: no surface sample at t = {t:g} s")
+                rows = np.concatenate([rows, s[ln_ps[0], :, tl, tm].T])
+            yield rows.astype(np.complex64)
+
+    def _load_grids(self, capsule, log):
+        """The gridded arrays as float32 values (stored + offset). One that does not fit is
+        left out: its quantities then say so, and the rest of the archive opens."""
+        import cupy as cp
+        for name in dict.fromkeys(g.array for g in self.info.grids.values()):
+            spec = capsule.arrays[name]
+            planes = [i for i, v in enumerate(spec["variables"]) if v["representation"] == "grid"]
+            offset = np.array([spec["variables"][i]["offset"] for i in planes]).reshape(-1, 1, 1, 1)
+            ny, nx = self.info.nlat, self.info.nlon
+            S, levels = spec["shape"][0], spec["shape"][2]
+            nbytes = S * len(planes) * levels * ny * nx * 4
+            free, _ = cp.cuda.runtime.memGetInfo()
+            if nbytes > 0.5 * free:
+                log(f"{name}: {nbytes / 2**20:.0f} MiB do not fit beside the state "
+                    f"({free / 2**20:.0f} MiB free); not loaded")
+                self.grids[name] = None
+                continue
+            out = cp.empty((S, len(planes), levels, ny, nx), dtype=cp.float32)
+            chunk = max(1, (16 << 20) // max(nbytes // max(S, 1), 1))
+            batch, start = [], 0
+            for frame in capsule.frames(name):
+                batch.append((frame[planes][..., :ny, :nx].real + offset).astype(np.float32))
+                if len(batch) == chunk or start + len(batch) == S:
+                    out[start:start + len(batch)] = cp.asarray(np.stack(batch))
+                    start, batch = start + len(batch), []
+            self.grids[name] = (out, {i: k for k, i in enumerate(planes)})
+            log(f"{name}: {S} samples, {nbytes / 2**20:.1f} MiB float32")
+        cp.cuda.Device().synchronize()
+
+    @property
+    def nbytes(self) -> int:
+        return self.A.nbytes + sum(g[0].nbytes for g in self.grids.values() if g is not None)
+
     def free(self):
-        self.A = None
+        self.A, self.grids = None, {}
 
 
 @functools.lru_cache(maxsize=16)
@@ -280,5 +445,5 @@ def sigma_label(s: float) -> str:
     return f"{s:.3g}" if s >= 1e-3 or s == 0 else f"{s:.2e}"
 
 
-__all__ = ["ArchiveInfo", "GpuArchive", "Search", "candidates", "describe", "discover", "is_run", "gauss_nodes", "triangle",
+__all__ = ["ArchiveInfo", "GridField", "GpuArchive", "Search", "candidates", "describe", "discover", "is_run", "gauss_nodes", "triangle",
            "fmt_time", "sigma_label", "math"]

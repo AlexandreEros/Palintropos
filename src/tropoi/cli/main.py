@@ -1319,8 +1319,8 @@ def _cmd_viewer(args: argparse.Namespace) -> int:
 
 def _window_size(text: str) -> str:
     w, _, h = text.lower().partition("x")
-    if not (w.isdigit() and h.isdigit() and int(w) >= 1000 and int(h) >= 700):
-        raise argparse.ArgumentTypeError("expected WIDTHxHEIGHT of at least 1000x700")
+    if not (w.isdigit() and h.isdigit() and int(w) >= 1000 and int(h) >= 740):
+        raise argparse.ArgumentTypeError("expected WIDTHxHEIGHT of at least 1000x740")
     return text
 
 
@@ -1470,7 +1470,7 @@ def build_parser() -> argparse.ArgumentParser:
                     "(the 'viewer' extra); 'tropoi view' needs neither and has quantities "
                     "this viewer does not.")
     viewer_parser.add_argument("runs", nargs="*", metavar="RUN",
-                               help="Run directories, or directories holding runs")
+                               help=".trop capsules, run directories, or directories holding either")
     viewer_parser.add_argument("--out", default=".", metavar="DIR",
                                help="Where the S key saves PNGs [default: the current directory]")
     viewer_parser.add_argument("--size", type=_window_size, default="1360x760", metavar="WxH",

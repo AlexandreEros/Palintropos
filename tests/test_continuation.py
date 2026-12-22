@@ -345,6 +345,7 @@ def test_a_continuation_with_another_cadence_reproduces_its_parent(tmp_path, mon
 
     # every observation field changed at once
     child_cfg = _tiny_run_config(state_every_steps=6, state_every_days=2,
+                                 radiation_every_steps=5,
                                  checkpoint_every_days=2, keep_checkpoints=3)
     assert set(numerical_difference(child_cfg.to_dict(), parent.cfg.to_dict())) == set()
     assert {k for k, v in child_cfg.to_dict().items()

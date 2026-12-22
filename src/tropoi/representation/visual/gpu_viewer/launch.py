@@ -9,20 +9,22 @@ import os
 import platform
 from pathlib import Path
 
+from tropoi.representation.archive.trop import is_trop
+
 from .archive import Search, candidates, describe, is_run
 
 INSTALL = 'pip install "pyglet==2.1.19"   (or, from a checkout: pip install -e ".[viewer]")'
 
 
 def search_roots(runs) -> list[Path]:
-    """``runs`` as directories, or the current directory's ``runs`` and ``docs/runs``."""
+    """``runs`` as given (capsules or directories), or the current directory's ``runs`` and ``docs/runs``."""
     roots = [Path(r) for r in runs] or [p for p in (Path("runs"), Path("docs/runs")) if p.is_dir()]
     if not roots:
         raise ValueError("no runs/ directory here: change to the directory holding it, or name a run "
                          "(tropoi viewer RUN)")
     for r in roots:
-        if not r.is_dir():
-            raise ValueError(f"no such run directory: {r}")
+        if not (r.is_dir() or is_trop(r)):
+            raise ValueError(f"no such run: {r} (a .trop capsule or a directory)")
     return roots
 
 
