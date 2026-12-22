@@ -380,6 +380,27 @@ class RunDirectory:
         return False
 
 
+def retarget_latest_pointers(run_dir, capsule) -> list[pathlib.Path]:
+    """Make each ``latest_run.txt`` that names ``run_dir`` name ``capsule``.
+
+    For a capsule made outside the run lifecycle (``tropoi finalize``), before
+    the directory goes. The bases :func:`create_run_dir` allows are the
+    directory's parent and grandparent. Returns the pointers rewritten."""
+    run_dir = pathlib.Path(run_dir).absolute()
+    changed = []
+    for base in run_dir.parents[:2]:
+        pointer = base / "latest_run.txt"
+        if not pointer.is_file():
+            continue
+        content = pointer.read_text(encoding="utf-8").strip()
+        # an absolute path replaces ``base``
+        if content and (base / content).resolve() == run_dir.resolve():
+            target = pathlib.Path(capsule).absolute()
+            atomic_write_text(pointer, f"{target.relative_to(base)}\n")
+            changed.append(pointer)
+    return changed
+
+
 def create_run_dir(
     base_dir: pathlib.Path | str,
     config: dict,

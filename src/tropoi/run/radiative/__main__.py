@@ -99,7 +99,8 @@ def _main(argv) -> int:
         return 0
 
     from tropoi.run.finalize import completed_capsule, finalize_run
-    done = completed_capsule(args.run_dir, "config_sha256", cfg.sha256())
+    done = completed_capsule(args.run_dir, "config_sha256", cfg.sha256(),
+                             physics=not args.adiabatic)
     if done is not None:
         print(f"already completed: {done}")
         return 0

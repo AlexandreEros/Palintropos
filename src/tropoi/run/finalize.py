@@ -470,14 +470,16 @@ def finalize_run(run_dir, *, keep_intermediates: bool = False,
     return target
 
 
-def completed_capsule(run_dir, key: str, fingerprint: str) -> Optional[Path]:
+def completed_capsule(run_dir, key: str, fingerprint: str, *,
+                      physics: Optional[bool] = None) -> Optional[Path]:
     """The capsule this run already left, or None if it still has to run.
 
     Finishes a removal that was interrupted: the capsule is checked against
     its own digests first, and the directory goes only if the capsule was
     made to replace it. Refuses a capsule of another experiment: ``key`` is
     the metadata entry (``execution_sha256`` or ``config_sha256``) that has
-    to equal ``fingerprint``."""
+    to equal ``fingerprint``. ``physics``, when given, has to equal the mode
+    in the capsule's ``config.json``, which ``config_sha256`` does not cover."""
     run_dir = Path(run_dir).absolute()
     target = capsule_path(run_dir)
     if not target.exists():
@@ -488,6 +490,12 @@ def completed_capsule(run_dir, key: str, fingerprint: str) -> Optional[Path]:
             raise FinalizeError(f"{target} holds another experiment: its {key} is {recorded}, "
                                 f"this one is {fingerprint}. Choose another output directory, "
                                 "or move it aside.")
+        if physics is not None:
+            mode = json.loads(trop.record("config.json")).get("physics")
+            if mode != physics:
+                raise FinalizeError(f"{target} holds a run with physics={mode}, this one has "
+                                    f"physics={physics}. Choose another output directory, or "
+                                    "move it aside.")
         doomed = run_dir.with_name(run_dir.name + _REMOVING)
         if not trop.metadata["intermediates_kept"] and (run_dir.exists() or doomed.exists()):
             try:

@@ -1323,9 +1323,11 @@ def _window_size(text: str) -> str:
 
 
 def _cmd_finalize(args: argparse.Namespace) -> int:
+    from tropoi.representation.archive.writer import retarget_latest_pointers
     from tropoi.run.finalize import FinalizeError, finalize_run
     try:
-        finalize_run(args.run_dir, keep_intermediates=args.keep_intermediates)
+        finalize_run(args.run_dir, keep_intermediates=args.keep_intermediates,
+                     published=lambda capsule: retarget_latest_pointers(args.run_dir, capsule))
     except (FinalizeError, OSError) as err:
         return _error(str(err))
     return 0

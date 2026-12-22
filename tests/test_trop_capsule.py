@@ -303,6 +303,39 @@ def test_a_capsule_of_another_experiment_is_not_taken_for_this_one(run_dir):
         completed_capsule(run_dir, "config_sha256", "0" * 64)
 
 
+@pytest.mark.parametrize("kept", [False, True])
+def test_a_capsule_of_the_other_physics_mode_is_not_taken_for_this_one(run_dir, kept, capsys):
+    """``--adiabatic`` is not in the configuration hash (Codex review of #152)."""
+    from tropoi.run.radiative.__main__ import main
+    capsule = finalize_run(run_dir, keep_intermediates=kept)
+    before = capsule.read_bytes()
+    cfg = run_dir.parent / "cfg.json"
+    cfg.write_text(json.dumps(config().to_dict()))
+    argv = ["run", "--config", str(cfg), "--run-dir", str(run_dir)]
+    assert main(argv) == 0 and "already completed" in capsys.readouterr().out
+    with pytest.raises(FinalizeError, match="physics=True, this one has physics=False"):
+        main(argv + ["--adiabatic"])
+    assert capsule.read_bytes() == before and run_dir.exists() == kept
+
+
+@pytest.mark.parametrize("nested", [False, True])
+@pytest.mark.parametrize("absolute", [False, True])
+def test_finalizing_by_hand_moves_the_latest_run_pointer(tmp_path, nested, absolute, capsys):
+    """Codex review of #152: the pointer named a directory that was deleted."""
+    from tropoi.cli.main import main
+    base = tmp_path / "runs"
+    run = make_run(base / "exp" / "run" if nested else base / "run")
+    pointer = base / "latest_run.txt"
+    pointer.write_text(f"{run if absolute else run.relative_to(base)}\n")
+    assert main(["finalize", str(run)]) == 0 and not run.exists()
+    assert base / pointer.read_text().strip() == capsule_path(run)
+    assert main(["inspect", str(base)]) == 0, capsys.readouterr().err
+    # a pointer to another run stays
+    other = make_run(run.with_name("other"))
+    assert main(["finalize", str(other)]) == 0
+    assert base / pointer.read_text().strip() == capsule_path(run)
+
+
 def test_the_backup_directory_receives_the_finished_capsule(run_dir, tmp_path):
     """What the Held-Suarez command passes as ``published``: called with the verified capsule
     while the run directory still exists."""

@@ -499,6 +499,8 @@ class RadiativeRun:
         b = io.BytesIO()
         np.save(b, array)
         atomic_write_bytes(folder / f"{name}.npy", b.getvalue())
+        if self.reference is not None:
+            self.reference.file(f"samples/{name}.npy", array)
 
     def _write_radiation(self) -> None:
         """The interface fluxes the last step used, (variable, K+1, npts)."""
