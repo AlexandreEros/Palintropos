@@ -36,8 +36,18 @@ software, never a planetary result:
   ([format](docs/ARCHITECTURE.md#output-capsules-and-provenance)).
 - **development** — **Radiative fluxes are saved**: upward and downward longwave and shortwave
   and the direct beam, at every layer interface, every fourth saved state
-  (`output.radiation_interval_steps`). Held–Suarez runs also save their last state, which
-  only the checkpoint held.
+  (`output.radiation_interval_steps`).
+- **production** — **Every completed run holds its initial and its final state.** Radiative
+  and Held–Suarez runs save day 0, with the surface and ground temperatures, and
+  Held–Suarez runs their last day; a continuation saves the state it starts from. An
+  interval that does not divide the duration no longer drops the end. `--n-snapshots` 0 and
+  1 are refused. `tropoi finalize` refuses earlier directories that lack either state;
+  they still open as directories. The integrated states are unchanged.
+- **tooling** — **One command installs everything**: `uv sync --extra viewer`, from a lock
+  file, with Python 3.13, pyglet and, on Linux, the CUDA 11.8 libraries (also alone, as the
+  `cuda` extra). They are found without `LD_LIBRARY_PATH`. Python 3.14 is refused at
+  installation, because CuPy 13.4.0 has no build for it. `tropoi viewer` checks all it needs before
+  reading data and lists everything missing at once ([Install](README.md#install)).
 - **opt-in** — `tropoi viewer` opens `.trop` files directly, and shows from them the surface
   and ground temperatures, the radiative fluxes and their net.
 - **opt-in** — `tropoi viewer [RUN ...]`, a GPU viewer in a desktop window, on Windows and

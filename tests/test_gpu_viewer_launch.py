@@ -70,7 +70,15 @@ def test_the_filter_needs_every_word():
 def test_missing_pyglet_is_reported_with_the_command_to_install_it(monkeypatch, capsys):
     monkeypatch.setitem(sys.modules, "pyglet", None)
     assert main(["viewer", str(RH4)]) != 0
-    assert ".[viewer]" in capsys.readouterr().err
+    assert "uv sync --extra viewer" in capsys.readouterr().err
+
+
+def test_everything_missing_is_listed_at_once(monkeypatch, capsys):
+    for name in ("pyglet", "cupy"):
+        monkeypatch.setitem(sys.modules, name, None)
+    assert main(["viewer", str(RH4)]) != 0
+    err = capsys.readouterr().err
+    assert "pyglet, which draws the window" in err and "CuPy (" in err
 
 
 def test_size_is_checked(capsys):

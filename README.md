@@ -191,46 +191,80 @@ with `--backend`:
 
 ## Install
 
-You need Python 3.12, Git, and an NVIDIA GPU with a working CUDA driver and
-toolkit. Simulations run on the GPU; without CUDA you can still open,
-inspect, view and read saved runs, and airless runs can execute on the CPU
-for verification.
+You need Git and an NVIDIA GPU with its driver. Simulations and the GPU viewer run
+on the GPU; without one you can still open, inspect, view (`tropoi view`) and read
+saved runs, and airless runs can execute on the CPU for verification.
 
-The local numerical-test environment is Windows, Python 3.12.12, CuPy 13.4.0,
-CUDA 11.8 and an NVIDIA GeForce MX110. The completed Held–Suarez runs also
-record Colab Tesla T4 / CuPy 14.0.1 / CUDA 12.9–13.0 environments in their
-[provenance](docs/held_suarez/STATUS.md). These are measured configurations,
-not a hardware compatibility guarantee. The commands below are for PowerShell.
+### Linux and WSL 2
+
+```bash
+curl -LsSf https://astral.sh/uv/install.sh | sh      # uv, if you do not have it
+git clone https://github.com/AlexandreEros/Palintropos.git
+cd Palintropos
+uv sync --extra viewer
+source .venv/bin/activate
+tropoi viewer path/to/run.trop
+```
+
+`uv sync` needs no `sudo` and no system Python. It creates `.venv` with Python 3.13
+(`.python-version`), downloading it if necessary, and installs the exact versions in
+`uv.lock`: CuPy, pyglet, which draws the viewer's window, and NVIDIA's CUDA 11.8
+libraries (NVRTC, cuBLAS, cuFFT, cuRAND). The download is about 0.9 GB. No CUDA toolkit
+is needed and there is no `LD_LIBRARY_PATH` to set: `tropoi` loads those libraries
+from the environment itself. In each new terminal, activate the environment again, or put
+`uv run` before the command.
+
+- **Python must be 3.12 or 3.13.** CuPy 13.4.0 has no build for 3.14, the default
+  `python3` of recent Ubuntu releases.
+- **Under WSL 2** the driver is the one installed in Windows; do not install an NVIDIA
+  driver inside WSL. The window appears through WSLg, which Windows 11 includes.
+- **The window needs OpenGL and X11 libraries** that desktop systems have. On a minimal
+  Ubuntu: `sudo apt install libgl1 libglx-mesa0 libgl1-mesa-dri libx11-6 libxext6
+  libxinerama1 libxrandr2 libxxf86vm1 libfontconfig1 libfreetype6`.
+- **`uv sync` installs exactly the extras you name** and removes others, so name all you use:
+  `uv sync --extra viewer --extra terrain`. `terrain` reads NetCDF
+  [elevation files](src/tropoi/spatial/terrain/IMPORT.md). For simulations without the
+  viewer, `--extra cuda` is enough; with a CUDA 11.x toolkit of your own already on
+  the library path, no extra is.
+- **Without uv**, with Python 3.12 or 3.13: `python3.13 -m venv .venv`, activate it, then
+  `pip install -e ".[viewer]"`.
+
+If something is still missing, `tropoi viewer` lists all of it before it reads any data.
+
+### Windows
+
+The viewer and the simulations run natively; WSL is not needed. Install Python 3.12 and
+the [CUDA Toolkit 11.8](https://developer.nvidia.com/cuda-11-8-0-download-archive), which
+supplies the CUDA libraries there. In PowerShell:
 
 ```powershell
 git clone https://github.com/AlexandreEros/Palintropos.git
 cd Palintropos
 py -3.12 -m venv venv
 .\venv\Scripts\Activate.ps1
-pip install -r requirements.txt
-pip install -e .
+pip install -e ".[viewer]"
 tropoi --help
 ```
 
-`pip install -e .` also builds the native CPU libraries when a GCC or Clang
-compiler is available; without one (as on native Windows, where MSVC is not
-supported) it warns and installs without them. GPU runs do not need them,
-including the `jupiter-schneider-liu` preset, whose initial column is solved on
-the GPU. CPU execution does, for example `python -m tropoi.run.radiative
-column`, which otherwise refuses (exit status 2) with the build instructions
-([native code](docs/ARCHITECTURE.md#native-code-c)).
+If PowerShell blocks the activation, run
+`Set-ExecutionPolicy -Scope Process -ExecutionPolicy Bypass`, which applies to the current
+session only, and activate again.
 
-`requirements.txt` pins `cupy-cuda11x==13.4.0`. For a CUDA 12.x installation,
-the corresponding package is `cupy-cuda12x==13.4.0`; install only one CuPy
-package. That exact alternative dependency combination is not established
-by the recorded Colab benchmarks above. Reading NetCDF elevation
-files ([src/tropoi/spatial/terrain/IMPORT.md](src/tropoi/spatial/terrain/IMPORT.md)) also needs
-`pip install -e ".[terrain]"` (netCDF4). The GPU viewer, `tropoi viewer`, needs
-`pip install -e ".[viewer]"` (pyglet, which draws its window) and the same
-NVIDIA GPU and CUDA setup as the simulations. It runs natively on Windows; WSL
-is not needed. The browser viewer, `tropoi view`, needs neither. If PowerShell blocks venv
-activation, run `Set-ExecutionPolicy -Scope Process -ExecutionPolicy Bypass`,
-which applies to the current session only, and activate again.
+### Versions and native libraries
+
+Recorded environments, not a compatibility guarantee: Windows with Python 3.12.12, CuPy
+13.4.0 and CUDA 11.8 on a GeForce MX110; WSL 2 (Ubuntu) with Python 3.13.18 and the locked
+versions on the same GPU; and, for the completed Held–Suarez runs, Colab Tesla T4 / CuPy
+14.0.1 / CUDA 12.9–13.0 ([provenance](docs/held_suarez/STATUS.md)). CUDA 11.8 predates the
+GeForce RTX 50 series. For CUDA 12.x the CuPy package is `cupy-cuda12x==13.4.0` instead
+of `cupy-cuda11x`; install only one of the two. That combination has not been tested.
+
+Installing also builds the native CPU libraries when a GCC or Clang compiler is
+available; without one (as on native Windows, where MSVC is not supported) it
+installs without them. GPU runs do not need them, including the `jupiter-schneider-liu`
+preset, whose initial column is solved on the GPU. CPU execution does, for example
+`python -m tropoi.run.radiative column`, which otherwise refuses (exit status 2) with the
+build instructions ([native code](docs/ARCHITECTURE.md#native-code-c)).
 
 Package names:
 
@@ -322,12 +356,15 @@ A run renders no images. Draw them afterwards with `tropoi plot RUN`
 (written to `RUN-assets/` beside the capsule), or ask the run for its older image products with
 `--plot diagnostics`, `--plot snapshots`, `--plot summary` or `--plot all`.
 
-How many states are saved is controlled by `--n-snapshots N` (default 5,
-including `t = 0` and the end). States and diagnostics are always written,
-whatever `--plot` selects.
+Every completed capsule holds the initial state (`t = 0`) and the final one. How many are
+saved is controlled by `--n-snapshots N` (default 5, at least 2, both ends included), or by
+an interval, which adds the end when the duration is not a multiple of it. A run
+started with `--continue-from` begins with the state it continues from. States and
+diagnostics are always written, whatever `--plot` selects.
 
 Radiative runs save the fluxes less often than the states, every fourth saved state
 by default; `output.radiation_interval_steps = N` saves them every N steps instead.
+Fluxes are computed by the steps, so there are none at `t = 0`.
 
 **Inspect a run from the shell.** This works without a GPU and never
 initializes CUDA:

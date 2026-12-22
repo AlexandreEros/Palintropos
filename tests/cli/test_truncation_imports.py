@@ -40,7 +40,8 @@ def test_truncation_import_loads_only_the_truncation_module():
     # module; tropoi.spatial's initializer is docstring-only).
     _assert_loads_exactly(
         "import tropoi.spatial.truncation",
-        ["tropoi", "tropoi.spatial", "tropoi.spatial.truncation"])
+        ["tropoi", "tropoi.numerics", "tropoi.numerics.cuda_libraries",   # the CuPy import hook
+         "tropoi.spatial", "tropoi.spatial.truncation"])
 
 
 def test_config_resolution_using_the_cut_is_cpu_safe():

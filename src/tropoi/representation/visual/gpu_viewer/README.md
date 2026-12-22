@@ -43,16 +43,17 @@ viewer saves a PNG to the current directory (`--out DIR` changes that).
 
 ## Requirements
 
-- An NVIDIA GPU with the CUDA setup the simulations use (CuPy).
-- pyglet, from the `viewer` extra: `pip install -e ".[viewer]"`.
-- A desktop session. On Windows it runs natively, without WSL.
+- An NVIDIA GPU and its driver.
+- The `viewer` extra: `uv sync --extra viewer` in a checkout installs pyglet, CuPy and,
+  on Linux, the CUDA libraries ([Install](../../../../../README.md#install)).
+- A desktop session. On Windows it runs natively, without WSL, with the CUDA Toolkit 11.8.
+
+All of this is checked before any data is read, and everything missing is listed at once.
 
 Under WSL, the command selects Mesa's D3D12 driver (`GALLIUM_DRIVER=d3d12`)
-unless that is already set, because WSLg's OpenGL otherwise runs on the CPU. If
-CUDA comes from pip packages there, their `lib` directories must be on
-`LD_LIBRARY_PATH` before Python starts;
-[`tools/spectral_gpu_viewer/run.sh`](../../../../../tools/spectral_gpu_viewer/run.sh)
-does that.
+unless that is already set, because WSLg's OpenGL otherwise runs on the CPU. CUDA
+libraries installed by pip are found without `LD_LIBRARY_PATH`
+([`numerics/cuda_libraries.py`](../../../numerics/cuda_libraries.py)).
 
 ## What it does not cover
 
