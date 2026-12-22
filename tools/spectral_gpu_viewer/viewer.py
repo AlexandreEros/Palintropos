@@ -2,7 +2,8 @@
 
 Right-hand panel: choose the archive and the quantity; for each coordinate a
 row of role buttons (x, y, play, fixed, mean, min, max) and a slider for its
-value (or, for time on an axis or reduced, its first/last saved state); then
+value (or, for time on an axis or reduced, its first/last saved state; for a
+reduced sigma, latitude or longitude, the range of native samples it covers); then
 the display controls (sigma scale, colour map or contours, limits, interval).
 
 Two axes draw a field, one axis a line (x: a series, y: a profile), none the
@@ -13,8 +14,9 @@ which coordinate plays.
 
 Keys: Space play/pause, Left/Right step the selected coordinate, Up/Down select
 a coordinate, Q/Shift-Q quantity, A/Shift-A archive, V sigma scale (linear /
-log), C colour map / contours, K limits (sweep / frame / manual), I blend
-between saved states, N snap sigma to native levels, L layout, +/- playback
+log), C colour map / contours, K limits (sweep / frame / manual), W swap the
+ends of a longitude range (day side <-> night side), R whole range of the
+selected coordinate, I blend between saved states, N snap sigma to native levels, L layout, +/- playback
 speed, S save PNG, H help, Esc quit.
 
 The frame is computed on the GPU and copied to pinned host memory for the
@@ -32,8 +34,8 @@ import numpy as np
 
 import contours
 import display
-from archive import GpuArchive, fmt_time, sigma_label
-from engine import (MAX_LEVELS, fmin_reduce, fmax_reduce, COORDS, NO_QUADRATURE, NO_VERTICAL_MEAN, NOT_COVERED, ORDER, QUANTITIES, Engine,
+from archive import GpuArchive, fmt_time, gauss_nodes, sigma_label
+from engine import (MAX_LEVELS, in_range, fmin_reduce, fmax_reduce, COORDS, NO_QUADRATURE, NO_VERTICAL_MEAN, NOT_COVERED, ORDER, QUANTITIES, Engine,
                     SelectionError, available, has_vertical, lut_diverging, lut_sequential, write_png)
 
 ROLE_BUTTONS = ("x", "y", "play", "fixed", "mean", "min", "max")
@@ -62,10 +64,46 @@ class State:
                           vertical=float(info.full_levels[info.nlev // 2]) if info.nlev else 1.0,
                           latitude=0.0, longitude=0.0)
         self.trange = [0, S - 1]
+        #: ranges of the other reductions (sigma, degrees); a longitude range runs eastward from
+        #: its first value and wraps past 180° when the second is smaller
+        self.rng = self.full_ranges()
         self.snap = False
         self.sigma_scale = "linear"
         self.selected = "time"          # keyboard and wheel target; never the playback's
         self._tpos = None
+
+    def full_ranges(self):
+        lv = self.info.full_levels
+        return dict(vertical=[float(lv[0]), float(lv[-1])] if self.info.nlev else [0.0, 1.0],
+                    latitude=[-90.0, 90.0], longitude=[-180.0, 180.0])
+
+    def limited(self, c):
+        """A reduction of ``c`` restricted to part of its range."""
+        return c != "time" and self.rng[c] != self.full_ranges()[c]
+
+    def range_count(self, c):
+        """(native samples in the range, all native samples) of a spatial coordinate."""
+        info, (a, b) = self.info, self.rng[c]
+        if c == "vertical":
+            nodes = info.full_levels
+        elif not info.quadrature:
+            return 0, 0
+        else:
+            lat, _, lon = gauss_nodes(info.nlat, info.nlon)
+            nodes = lat if c == "latitude" else lon
+        return int(in_range(nodes, a, b, wrap=c == "longitude").sum()), int(len(nodes))
+
+    def range_text(self, c, count=False):
+        a, b = self.rng[c]
+        n = ""
+        if count:
+            k, m = self.range_count(c)
+            n = f" · {k} of {m} {dict(vertical='levels', latitude='rows', longitude='columns')[c]}"
+        if c == "vertical":
+            return f"{sigma_label(a)}–{sigma_label(b)}{n}"
+        if c == "latitude":
+            return f"{a:g}° to {b:g}° N{n}"
+        return f"{a:g}° E east to {b:g}° E{n}"
 
     @property
     def q(self):
@@ -144,6 +182,8 @@ class State:
                 part["op"] = self.op[c]
             if c == "time" and r not in ("fixed", "play"):
                 part["first"], part["last"] = self.trange
+            elif r == "reduce" and self.limited(c):
+                part["first"], part["last"] = self.rng[c]
             elif c == "time":
                 part["index"] = min(max(self.value["time"], 0.0), S - 1)
             elif c == "vertical" and r in ("fixed", "play"):
@@ -157,8 +197,8 @@ class State:
         return sel
 
     # slider fraction <-> value
-    def frac(self, c):
-        v, info = self.value[c], self.info
+    def frac(self, c, v=None):
+        v, info = self.value[c] if v is None else v, self.info
         if c == "time":
             return v / max(info.times.size - 1, 1)
         if c == "vertical":
@@ -170,18 +210,43 @@ class State:
 
     def set_frac(self, c, f, interp=False):
         f = min(max(f, 0.0), 1.0)
-        info = self.info
         if c == "time":
-            x = f * (info.times.size - 1)
+            x = f * (self.info.times.size - 1)
             self.value[c] = self._tpos = x if interp else float(round(x))
-        elif c == "vertical":
+        else:
+            self.value[c] = self.at_frac(c, f)
+
+    def at_frac(self, c, f):
+        """The value of a spatial coordinate at slider fraction ``f``."""
+        f, info = min(max(f, 0.0), 1.0), self.info
+        if c == "vertical":
             lo, hi = float(info.full_levels[0]), float(info.full_levels[-1])
             v = lo * (hi / lo) ** f if self.sigma_scale == "log" else lo + f * (hi - lo)
-            self.value[c] = min(max(v, lo), hi)
-        elif c == "latitude":
-            self.value[c] = -90 + 180 * f
-        else:
-            self.value[c] = -180 + 360 * f
+            return min(max(v, lo), hi)
+        return -90 + 180 * f if c == "latitude" else -180 + 360 * f
+
+    def set_range(self, c, which, f):
+        """Move one end of a reduction's range to slider fraction ``f``. Time, sigma and
+        latitude keep their ends in order; a longitude range may wrap."""
+        if c == "time":
+            n = self.info.times.size - 1
+            self.trange[which] = int(round(min(max(f, 0), 1) * n))
+            self.trange.sort()
+            return
+        v = self.at_frac(c, f)
+        if c == "latitude":
+            v = round(v)
+        elif c == "longitude":
+            v = round(v / 5) * 5
+        self.rng[c][which] = float(v)
+        if c != "longitude":
+            self.rng[c].sort()
+
+    def range_fracs(self, c):
+        if c == "time":
+            n = max(self.info.times.size - 1, 1)
+            return [x / n for x in self.trange]
+        return [self.frac(c, v) for v in self.rng[c]]
 
     def step(self, c, n, interp=False):
         info = self.info
@@ -240,7 +305,8 @@ class State:
                     parts.append(f"{c} {self.value[c]:.1f}°")
             elif r == "reduce":
                 f = plan.coords[c].fold
-                parts.append(f"{NAMES[c]} {self.op[c]}" + (" (folded)" if f else ""))
+                parts.append(f"{NAMES[c]} {self.op[c]}" + (" (folded)" if f else "")
+                             + (f" over {self.range_text(c)}" if self.limited(c) else ""))
         return f"{q.name} ({q.symbol}, {q.units}) · {head} · " + " · ".join(parts)
 
 
@@ -281,7 +347,7 @@ def run(infos, args):
                fps=L("", x0 + pw, H - 42, 9, anchor_x="right"),
                status=L("", 12, 4, 8, dim),
                help=L("Space play/pause · ←/→ step · ↑/↓ select coordinate · Q quantity · A archive · V σ linear/log · "
-                      "C contours · K limits · I blend states · N native σ · L layout · +/− speed · S png · H help · Esc", 12, 20, 8, dim))
+                      "C contours · K limits · W other side · R whole range · I blend states · N native σ · L layout · +/− speed · S png · H help · Esc", 12, 20, 8, dim))
     lab["ylab"].rotation = -90
     px0 = W - 330
     panel = {}
@@ -313,9 +379,11 @@ def run(infos, args):
         for k, b in enumerate(ROLE_BUTTONS):
             button(f"r:{c}:{b}", b, px0 + 76 + k * 35, top - 18, 33)
         track = pyglet.shapes.Rectangle(px0, top - 44, 310, 4, color=(90, 90, 90), batch=batch, group=bg)
+        segs = [pyglet.shapes.Rectangle(px0, top - 45, 0, 6, color=(200, 160, 50), batch=batch, group=fg)
+                for _ in range(2)]                # the part of the track a range covers (two: wrapped)
         knob = pyglet.shapes.Rectangle(px0, top - 51, 6, 18, color=(240, 200, 60), batch=batch, group=fg)
         knob2 = pyglet.shapes.Rectangle(px0, top - 51, 6, 18, color=(240, 200, 60), batch=batch, group=fg)
-        sliders[c] = dict(track=track, knob=knob, knob2=knob2, y=top - 42, label=L("", px0, top - 70, 9))
+        sliders[c] = dict(track=track, knob=knob, knob2=knob2, segs=segs, y=top - 42, label=L("", px0, top - 70, 9))
     dy0 = cy0 - 4 * ROW - 6                       # display controls
     for k, (key, text) in enumerate((("sigma:linear", "σ linear"), ("sigma:log", "σ log"),
                                      ("style:map", "colour map"), ("style:contours", "contours"))):
@@ -602,7 +670,8 @@ def run(infos, args):
         role, d = s.role, disp()
         sig = (st["archive"], s.quantity, s.selected, s.snap, tuple(role.values()), tuple(s.op.values()),
                s.sigma_scale, st["style"], st["play"], d["mode"], d["step"], st["edit"],
-               d["manual"], tuple(s.trange), tuple(round(v, 7) for v in s.value.values()))
+               d["manual"], tuple(s.trange), tuple(round(v, 7) for v in s.value.values()),
+               tuple(tuple(v) for v in s.rng.values()))
         if sig == st.get("panel_sig"):
             return
         restyle = sig[:13] != (st.get("panel_sig") or ())[:13]
@@ -640,8 +709,11 @@ def run(infos, args):
             sl = sliders[c]
             vis = r != "none"
             sl["track"].visible = vis
-            sl["knob"].visible = vis and (r in ("fixed", "play") or c == "time")
-            sl["knob2"].visible = vis and c == "time" and r not in ("fixed", "play")
+            ranged = c == "time" and r not in ("fixed", "play") or r == "reduce"
+            sl["knob"].visible = vis and (r in ("fixed", "play") or ranged)
+            sl["knob2"].visible = vis and ranged
+            for g in sl["segs"]:
+                g.visible = False
             if r in ("fixed", "play"):
                 sl["knob"].x = px0 + s.frac(c) * 304
                 text = dict(time=lambda: f"{fmt_time(float(np.interp(s.value['time'], np.arange(s.info.times.size), s.info.times)))}"
@@ -651,16 +723,19 @@ def run(infos, args):
                             longitude=lambda: f"{s.value['longitude']:.2f}° E")[c]()
                 if r == "play":
                     text += "  · playing" if st["play"] else "  · paused (Space)"
-            elif c == "time" and r != "none":
-                n = s.info.times.size - 1
-                sl["knob"].x = px0 + s.trange[0] / max(n, 1) * 304
-                sl["knob2"].x = px0 + s.trange[1] / max(n, 1) * 304
-                text = (f"saved states {s.trange[0]}–{s.trange[1]}  "
-                        f"({fmt_time(s.info.times[s.trange[0]])} – {fmt_time(s.info.times[s.trange[1]])})")
+            elif ranged:
+                f0, f1 = s.range_fracs(c)
+                sl["knob"].x, sl["knob2"].x = px0 + f0 * 304, px0 + f1 * 304
+                spans = [(f0, f1)] if f1 >= f0 else [(f0, 1.0), (0.0, f1)]
+                for g, (a, b) in zip(sl["segs"], spans):
+                    g.x, g.width, g.visible = px0 + 3 + a * 304, (b - a) * 304, vis
+                if c == "time":
+                    text = (f"saved states {s.trange[0]}–{s.trange[1]}  "
+                            f"({fmt_time(s.info.times[s.trange[0]])} – {fmt_time(s.info.times[s.trange[1]])})")
+                else:
+                    text = f"{s.op[c]} over {'σ ' if c == 'vertical' else ''}{s.range_text(c, count=True)}"
             elif r == "none":
                 text = "absent for this quantity"
-            elif r == "reduce":
-                text = f"{s.op[c]} over native samples"
             else:
                 text = f"{r} axis"
             if sl["label"].text != text and (restyle or st.get("labels_due", True)):
@@ -816,6 +891,16 @@ def run(infos, args):
             s.snap = not s.snap
         elif sym == key.K:
             set_mode(LIMIT_MODES[(LIMIT_MODES.index(disp()["mode"]) + 1) % 3])
+        elif sym == key.W:                     # the other side: swap the longitude range's ends
+            if s.role["longitude"] == "reduce":
+                s.rng["longitude"].reverse()
+            else:
+                st["msg"] = "W swaps the ends of a longitude range: give longitude mean, min or max"
+        elif sym == key.R:                     # the selected coordinate's range back to all of it
+            if s.selected == "time":
+                s.trange = [0, s.info.times.size - 1]
+            else:
+                s.rng[s.selected] = s.full_ranges()[s.selected]
         elif sym == key.V:
             s.sigma_scale = "log" if s.sigma_scale == "linear" else "linear"
         elif sym == key.C:
@@ -848,14 +933,14 @@ def run(infos, args):
             if s.scalar(c):
                 s.set_frac(c, f, st["interp"])
                 st["sweep_due"] = time.perf_counter() + 0.2
-            elif c == "time":
-                n = s.info.times.size - 1
-                v = int(round(min(max(f, 0), 1) * n))
-                which = 0 if abs(v - s.trange[0]) <= abs(v - s.trange[1]) else 1
-                if st.get("knob") is None:
-                    st["knob"] = which
-                s.trange[st["knob"]] = v
-                s.trange.sort()
+            elif c == "time" or s.role[c] == "reduce":
+                if st.get("knob") is None:             # the nearer end moves for the whole drag
+                    f0, f1 = s.range_fracs(c)
+                    st["knob"] = 0 if abs(f - f0) <= abs(f - f1) else 1
+                s.set_range(c, st["knob"], f)
+                if c != "longitude":                   # ends kept in order: follow the moved one
+                    lo, hi = s.range_fracs(c)
+                    st["knob"] = 0 if abs(f - lo) <= abs(f - hi) else 1
         change()
 
     @win.event
@@ -951,6 +1036,15 @@ WINDOW_PERSPECTIVES = {
                                 "u", "time"),
     "time_series_play_longitude": (dict(time="x", vertical="fixed", latitude="fixed", longitude="fixed"),
                                    "temperature", "longitude"),
+    # reductions over part of a coordinate (fourth entry: the ranges); 90 -> -90 E is a night side
+    "time_lat_night_mean_play_sigma": (dict(time="x", vertical="fixed", latitude="y", longitude="reduce"),
+                                       "temperature", "vertical", dict(longitude=[90.0, -90.0])),
+    "night_mean_play_time": (dict(time="fixed", vertical="y", latitude="x", longitude="reduce"), "u", "time",
+                             dict(longitude=[90.0, -90.0])),
+    "zonal_mean_wind_speed_play_time": (dict(time="fixed", vertical="y", latitude="x", longitude="reduce"),
+                                        "wind_speed", "time"),
+    "night_mean_wind_speed_play_time": (dict(time="fixed", vertical="y", latitude="x", longitude="reduce"),
+                                        "wind_speed", "time", dict(longitude=[90.0, -90.0])),
 }
 
 
@@ -981,9 +1075,11 @@ class Measure:
             self.pyglet.app.exit()
             return
         name, _, style = self.names[self.i].partition("+")
-        roles, q, play = WINDOW_PERSPECTIVES[name]
+        roles, q, play, *ranges = WINDOW_PERSPECTIVES[name]
         s = st["state"]
         s.quantity = q
+        s.rng = s.full_ranges()
+        s.rng.update({c: list(v) for c, v in (ranges[0] if ranges else {}).items()})
         s.chosen.update(roles)
         s.chosen[play] = "play"
         s.op["longitude"] = "mean"

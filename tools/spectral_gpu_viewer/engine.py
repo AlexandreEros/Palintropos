@@ -17,14 +17,21 @@ such coordinate). Its rules are kept:
   plain mean over equally spaced longitudes), refused when the archive has no
   Gaussian grid; fixed points and axes are exact band-limited synthesis at the
   requested points;
-* reductions apply in the order longitude, latitude, vertical, time.
+* reductions apply in the order longitude, latitude, vertical, time;
+* a reduction may be limited to a range (an extension of the Viewer's language):
+  saved states ``first``..``last`` in time, as before, and native samples between
+  ``first`` and ``last`` in sigma, latitude or longitude (degrees, inclusive). A
+  longitude range runs eastward from ``first`` and wraps past 360 when ``last`` <
+  ``first``. A latitude mean keeps the Gauss weights of the rows in range, a longitude
+  mean the plain mean of the longitudes in range; the vertical range is for min/max.
 
 Evaluation, all on the device. Every coordinate becomes a sample set; each
 sample is a weighted combination of native samples. For quantities linear in
 the stored coefficients (stored fields, u, v, an affine layer depth) a mean
 reduction is folded into weights *before* synthesis: a time mean into weights
 over saved states, a longitude mean into the m = 0 term, a latitude mean into
-a Gauss-weighted Legendre row. This is exact (to float32) and keeps the cost
+a Gauss-weighted Legendre row (a longitude range: one phase column, the mean of
+e^{i m lon} over the longitudes in range). This is exact (to float32) and keeps the cost
 proportional to the result's size. A fold is used only while every earlier
 reduction in the order is itself folded. Everything else (min/max, and any
 reduction of a nonlinear quantity such as wind speed, surface pressure,
@@ -782,6 +789,7 @@ class Plan:
     lat_fold_w: np.ndarray | None
     lon_rad: np.ndarray
     lon_fold: bool
+    lon_avg: bool = False    # a folded longitude range: one phase column averaged over lon_rad
     notes: list = field(default_factory=list)
 
 
@@ -808,6 +816,25 @@ def time_cell_weights(seconds):
     return None if np.all(w == w[0]) else w
 
 
+RANGE_TOLERANCE = 1.0e-6      # degrees or sigma: a node on a range's edge is inside
+
+
+def in_range(nodes, first, last, wrap=False):
+    """Mask of native ``nodes`` between ``first`` and ``last`` (inclusive). With ``wrap``
+    (longitude, degrees) the range runs eastward from ``first`` to ``last``."""
+    nodes = np.asarray(nodes, dtype=np.float64)
+    if not wrap:
+        return (nodes >= first - RANGE_TOLERANCE) & (nodes <= last + RANGE_TOLERANCE)
+    span = (last - first) % 360.0
+    if span == 0.0 and last != first:
+        span = 360.0
+    return (nodes - first + RANGE_TOLERANCE) % 360.0 <= span + 2 * RANGE_TOLERANCE
+
+
+def _limited(part):
+    return part.get("first") is not None and part.get("last") is not None
+
+
 def roles_of(sel):
     return {c: (sel.get(c) or {"role": "none"})["role"] for c in COORDS}
 
@@ -816,7 +843,8 @@ def make_plan(info, sel, points=None, interpolate_time=False) -> Plan:
     """``sel``: dict(quantity, time, vertical, latitude, longitude), each coordinate
     a dict with ``role`` and, by role: fixed time ``index`` (float with
     ``interpolate_time``), fixed vertical ``sigma`` or ``level``, fixed lat/lon
-    ``value`` (deg); axis/reduce time ``first``/``last``; reduce ``op``.
+    ``value`` (deg); axis/reduce time ``first``/``last``; reduce ``op``; reduce vertical,
+    latitude or longitude ``first``/``last`` (sigma or degrees, optional).
     ``points`` gives lat/lon axis sample positions (deg)."""
     q = QUANTITIES[sel["quantity"]]
     points = points or {}
@@ -923,30 +951,49 @@ def make_plan(info, sel, points=None, interpolate_time=False) -> Plan:
         kp.append(len(kl))
         coords["vertical"] = CoordPlan("fixed", positions=np.array(ksig))
     else:
-        for k in range(info.nlev):
+        levels = np.arange(info.nlev)
+        if v["role"] == "reduce" and _limited(v):
+            lo, hi = sorted((float(v["first"]), float(v["last"])))
+            levels = levels[in_range(info.full_levels, lo, hi)]
+            if levels.size == 0:
+                raise SelectionError(f"no native level lies between sigma = {lo:g} and {hi:g}")
+        for k in levels.tolist():
             kl.append(k)
             kw.append(1.0)
             kp.append(len(kl))
             ksig.append(float(info.full_levels[k]))
             kmask.append(0)
         coords["vertical"] = CoordPlan(v["role"], op=v.get("op") if v["role"] == "reduce" else None,
-                                       n=info.nlev, positions=info.full_levels.copy())
+                                       n=levels.size, positions=info.full_levels[levels].copy())
     # --- horizontal -------------------------------------------------------------
     lat_n = w_n = lon_n = None
     if info.quadrature:
         lat_n, w_n, lon_n = gauss_nodes(info.nlat, info.nlon)
-    hp = {}
+    hp, lat_w, lon_avg = {}, None, False
     for c in ("latitude", "longitude"):
         h = sel[c]
         if h["role"] == "fixed":
             hp[c] = np.array([float(h["value"])])
             coords[c] = CoordPlan("fixed", positions=hp[c].copy())
         elif h["role"] == "reduce":
-            hp[c] = lat_n if c == "latitude" else lon_n
+            nodes = lat_n if c == "latitude" else lon_n
+            keep = np.ones(nodes.size, bool)
+            if _limited(h):
+                a, b = float(h["first"]), float(h["last"])
+                if c == "latitude":
+                    a, b = sorted((a, b))
+                keep = in_range(nodes, a, b, wrap=c == "longitude")
+                if not keep.any():
+                    raise SelectionError(f"no native {c} lies between {a:g} and {b:g} degrees")
+            hp[c] = nodes[keep]
             cpn = CoordPlan("reduce", op=h.get("op", "mean"), fold=fold[c],
                             n=1 if fold[c] else hp[c].size)
-            if c == "latitude" and cpn.op == "mean":
-                cpn.weights = w_n / w_n.sum()
+            if c == "latitude":
+                lat_w = w_n[keep] / w_n[keep].sum()
+                if cpn.op == "mean":
+                    cpn.weights = lat_w
+            elif fold[c] and not keep.all():
+                lon_avg = True          # m > 0 terms survive a partial circle
             coords[c] = cpn
         elif h["role"] in ("x", "y"):
             pts = points.get(c)
@@ -968,9 +1015,15 @@ def make_plan(info, sel, points=None, interpolate_time=False) -> Plan:
                 kw=np.asarray(kw, np.float32), ksig=np.asarray(ksig, np.float32),
                 kmask=np.asarray(kmask, np.int32),
                 lat_x=np.sin(np.radians(lat_eval)), lat_scale=scale,
-                lat_fold_w=(w_n / w_n.sum()) if coords["latitude"].fold else None,
-                lon_rad=np.radians(hp["longitude"]), lon_fold=coords["longitude"].fold,
+                lat_fold_w=lat_w if coords["latitude"].fold else None,
+                lon_rad=np.radians(hp["longitude"]), lon_fold=coords["longitude"].fold and not lon_avg,
+                lon_avg=lon_avg,
                 notes=notes)
+    for c in ("vertical", "latitude", "longitude"):
+        p = sel.get(c) or {}
+        if p.get("role") == "reduce" and _limited(p):
+            notes.append(f"{c} {p.get('op', 'mean')} over {coords[c].positions.size if c == 'vertical' else hp[c].size} "
+                         "native samples in range")
     if any(c.fold for c in coords.values()):
         plan.notes.append("folded before synthesis (exact for a linear quantity): " +
                           ", ".join(f"{c} mean" for c in ORDER if coords[c].fold))
@@ -1014,6 +1067,7 @@ class Engine:
         L = arch.L
         self.L, self.MM, self.nk = L, L + 1, arch.nk
         self.off_d = cp.asarray(arch.off)
+        self.tri_m_d = cp.asarray(arch.tri_m.astype(np.int64))      # order m of each packed coefficient
         # psi / a = ilap zeta, ilap_l = -a / (l (l + 1)), l = 0 set to zero (host_synthesis)
         a = self.info.radius
         ll = arch.tri_l.astype(np.float64)
@@ -1097,7 +1151,8 @@ class Engine:
 
     def _tables(self, plan, wind):
         """Latitude tables (memoized): P, or (H, Q) for the wind; folded rows for a latitude mean."""
-        key = _key(plan.lat_x, plan.lat_scale, plan.lat_fold_w is not None, wind)
+        key = _key(plan.lat_x, plan.lat_scale, plan.lat_fold_w is not None,
+                   plan.lat_fold_w if plan.lat_fold_w is not None else np.zeros(0), wind)
         got = self.memo.get(("T", key))
         if got is None:
             modes = (1, 2) if wind else (0,)
@@ -1110,10 +1165,14 @@ class Engine:
             self.memo[("T", key)] = got
         return key, got
 
-    def phases(self, lon_rad: np.ndarray, fold: bool) -> cp.ndarray:
+    def phases(self, lon_rad: np.ndarray, fold: bool, avg: bool = False) -> cp.ndarray:
         m = cp.arange(self.MM, dtype=cp.float32)[:, None]
         if fold:      # longitude mean: only m = 0 survives
             return (m == 0).astype(cp.complex64)
+        if avg:       # mean over a longitude range: one column, the mean phase (double precision)
+            mm = np.arange(self.MM)[:, None]
+            col = np.where(mm == 0, 1.0, 2.0) * np.exp(1j * mm * np.asarray(lon_rad, np.float64)[None, :])
+            return cp.ascontiguousarray(self.up(col.mean(axis=1, keepdims=True).astype(np.complex64))[0])
         w = cp.where(m == 0, 1.0, 2.0).astype(cp.float32)
         lam = self.up(np.asarray(lon_rad, np.float32))[0][None, :]
         return cp.ascontiguousarray((w * cp.exp(1j * m * lam)).astype(cp.complex64))
@@ -1146,9 +1205,12 @@ class Engine:
         nT = plan.tptr.size - 1
         nK = plan.kptr.size - 1
         nPhi = 1 if plan.lat_fold_w is not None else plan.lat_x.size
-        nLam = 1 if plan.lon_fold else plan.lon_rad.size
+        nLam = 1 if plan.lon_fold or plan.lon_avg else plan.lon_rad.size
         MM, nk = self.MM, self.nk
-        Mc = 1 if plan.lon_fold else MM          # orders that survive the longitude stage
+        # a longitude range of a linear quantity: the mean phase z_m of each order is folded into
+        # the coefficients and the Legendre sum becomes real GEMMs giving an m = 0-like column
+        gemm_avg = plan.lon_avg and q.wind in (0, 1, 2)
+        Mc = 1 if plan.lon_fold or gemm_avg else MM     # orders that survive the longitude stage
         per_t = nK * (nB * nk * 8 + nBo * nPhi * Mc * 8) + nK * nPhi * nLam * 8
         chunk = max(1, min(nT, self.CHUNK_BYTES // max(per_t, 1)))
         st = self.stream
@@ -1160,10 +1222,17 @@ class Engine:
                          *(np.asarray(x, np.int32) for x in (bkind, brow0, bper)))
             d = dict(zip(("tptr", "ts", "tw", "kptr", "kl", "kw", "ksig", "kmask"), up[:8]), b=up[8:])
             lat_key, tables = self._tables(plan, bool(q.wind))
-            ph_key = _key(plan.lon_rad, plan.lon_fold)
+            ph_key = _key(plan.lon_rad, plan.lon_fold, plan.lon_avg)
             Ph = self.memo.get(("Ph", ph_key))
             if Ph is None:
-                Ph = self.memo[("Ph", ph_key)] = self.phases(plan.lon_rad, plan.lon_fold)
+                Ph = self.memo[("Ph", ph_key)] = self.phases(plan.lon_rad, plan.lon_fold, plan.lon_avg)
+            if gemm_avg:                         # per coefficient (l, m): the mean phase of m
+                phk = self.memo.get(("Phk", ph_key))
+                if phk is None:
+                    phk = self.memo[("Phk", ph_key)] = cp.ascontiguousarray(Ph[self.tri_m_d, 0])
+                Ph = self.memo.get(("Ph0",))
+                if Ph is None:
+                    Ph = self.memo[("Ph0",)] = self.phases(plan.lon_rad, True)
             ckey = _key(q.id, self.layout, plan.tptr, plan.ts, plan.tw, plan.kptr, plan.kl, plan.kw)
             out, acc = None, None
             tco = co["time"]
@@ -1182,9 +1251,25 @@ class Engine:
                     self.memo[("C",) + ck] = C          # chunks too: the LRU bounds the bytes
                 if timing:
                     marks.append(("prepare", st.record()))
-                gk = ("G", ck, lat_key, Mc)
+                gk = ("G", ck, lat_key, Mc) + ((ph_key,) if gemm_avg else ())
                 G = self.memo.get(gk)
-                if G is None:
+                if G is None and gemm_avg:
+                    if not q.wind:                           # Re(z c) . P
+                        Cr = C.real * phk.real[None, :] - C.imag * phk.imag[None, :]     # (NR, nk)
+                        G = Cr @ tables[0].T                                             # (NR, nPhi)
+                    else:   # legendre_wind summed over m with weights z_m (H = dP/dlat, Q = P/cos):
+                        # u = -Re(z psi) . H - m Im(z chi) . Q,  v = -m Im(z psi) . Q + Re(z chi) . H
+                        H, Qt = tables
+                        Cw = C.reshape(-1, 2, nk)
+                        zr, zi = phk.real[None, :], phk.imag[None, :]
+                        fm = self.tri_m_d.astype(cp.float32)[None, :]
+                        a, b = (Cw[:, 0], Cw[:, 1]) if q.wind == 1 else (Cw[:, 1], Cw[:, 0])
+                        re_a = a.real * zr - a.imag * zi
+                        im_b = fm * (b.real * zi + b.imag * zr)
+                        G = ((-re_a if q.wind == 1 else re_a) @ H.T) - (im_b @ Qt.T)
+                    G = G.reshape(-1, 1).astype(cp.complex64)                            # (rows * nPhi, 1)
+                    self.memo[gk] = G
+                elif G is None:
                     NS = nt * nK
                     G = cp.empty((NS * nBo * nPhi, Mc), dtype=cp.complex64)
                     nG = (NS if q.wind else NR) * nPhi

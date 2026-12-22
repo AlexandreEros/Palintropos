@@ -16,8 +16,8 @@ import numpy as np
 
 import contours
 import display
-from archive import GpuArchive
-from engine import Engine
+from archive import GpuArchive, gauss_nodes
+from engine import Engine, SelectionError, in_range
 
 
 def check_display(info, log):
@@ -98,6 +98,62 @@ def check_kernels(eng, log):
     assert not img[:, gap].any(), "line broken at a masked sample"
     log(f"line: centre within {np.nanmax(err[use]):.2f} px of the interpolated samples; broken at NaN")
     assert not np.isnan(col[use]).any()
+
+
+def check_ranges(eng, info, log):
+    """Reductions over part of a coordinate against the same samples reduced on the host:
+    the field is evaluated with that coordinate as an axis at its native nodes."""
+    lat_n, w_n, lon_n = gauss_nodes(info.nlat, info.nlon)
+    T, S = dict(role="fixed", index=info.times.size - 1), dict(role="fixed", sigma=0.5)
+    night, day = (90.0, -90.0), (-90.0, 90.0)
+
+    def ev(sel, points):
+        v, plan = eng.evaluate(sel, points)
+        return eng.fetch(v).astype(np.float64), plan
+
+    def grid(q, vert=S):
+        return ev(dict(quantity=q, time=T, vertical=vert, latitude=dict(role="y"), longitude=dict(role="x")),
+                  dict(latitude=lat_n, longitude=lon_n))[0]
+
+    for q in ("temperature", "u", "wind_speed"):      # linear (folded; u through the wind tables), nonlinear
+        F = grid(q)
+        for a, b in (night, day):
+            m = in_range(lon_n, a, b, wrap=True)
+            for op in ("mean", "min", "max"):
+                got, plan = ev(dict(quantity=q, time=T, vertical=S, latitude=dict(role="y"),
+                                    longitude=dict(role="reduce", op=op, first=a, last=b)), dict(latitude=lat_n))
+                ref = getattr(F[:, m], op)(axis=1)
+                if op != "mean":
+                    assert np.array_equal(got.ravel(), ref), (q, a, b, op)
+                else:
+                    log(f"range: {q} longitude mean {a:g} -> {b:g} E ({m.sum()} of {m.size} columns, "
+                        f"{'folded' if plan.coords['longitude'].fold else 'expanded'}): max |GPU - host| / max |host| "
+                        f"{np.abs(got.ravel() - ref).max() / np.abs(ref).max():.2e}")
+        m = in_range(lat_n, 0.0, 90.0)
+        got, _ = ev(dict(quantity=q, time=T, vertical=S, longitude=dict(role="x"),
+                         latitude=dict(role="reduce", op="mean", first=0, last=90)), dict(longitude=lon_n))
+        ref = w_n[m] @ F[m] / w_n[m].sum()
+        log(f"range: {q} latitude mean 0..90 N ({m.sum()} rows): max |GPU - host| / max |host| "
+            f"{np.abs(got.ravel() - ref).max() / np.abs(ref).max():.2e}")
+        base = ev(dict(quantity=q, time=T, vertical=S, latitude=dict(role="y"),
+                       longitude=dict(role="reduce", op="mean")), dict(latitude=lat_n))[0]
+        full = ev(dict(quantity=q, time=T, vertical=S, latitude=dict(role="y"),
+                       longitude=dict(role="reduce", op="mean", first=-180, last=180)), dict(latitude=lat_n))[0]
+        assert np.array_equal(base, full), "the whole circle takes the zonal-mean path"
+    F3 = np.stack([grid("temperature", dict(role="fixed", level=k)) for k in range(info.nlev)])
+    lo, hi = float(info.full_levels[info.nlev // 4]), float(info.full_levels[3 * info.nlev // 4])
+    mk = in_range(info.full_levels, lo, hi)
+    got, _ = ev(dict(quantity="temperature", time=T, latitude=dict(role="y"), longitude=dict(role="x"),
+                     vertical=dict(role="reduce", op="max", first=lo, last=hi)), dict(latitude=lat_n, longitude=lon_n))
+    assert np.array_equal(got, F3[mk].max(axis=0))
+    try:
+        ev(dict(quantity="temperature", time=T, vertical=S, latitude=dict(role="y"),
+                longitude=dict(role="reduce", op="mean", first=1.0, last=1.5)), dict(latitude=lat_n))
+        raise AssertionError("an empty range must be refused")
+    except SelectionError:
+        pass
+    log(f"range: min/max over ranges equal the host's; whole circle = zonal mean bit for bit; "
+        f"sigma {lo:.3g}..{hi:.3g} max over {mk.sum()} levels; empty range refused")
 
 
 class Drive:
@@ -267,6 +323,36 @@ class Drive:
         self.click("q:temperature")
         self.draw(3)
         self.shot("map-contours")
+        self.check_ranges(st, s, key)
+
+    def drag(self, c, f0, f1):
+        y = self.sliders[c]["y"]
+        self.fire("on_mouse_press", int(self.px0 + 304 * f0), y, 1, 0)
+        self.fire("on_mouse_drag", int(self.px0 + 304 * f1), y, 0, 0, 1, 0)
+        self.fire("on_mouse_release", int(self.px0 + 304 * f1), y, 1, 0)
+
+    def check_ranges(self, st, s, key):
+        self.click("r:longitude:mean")
+        assert "first" not in s.selection()["longitude"], "the whole circle by default"
+        self.drag("longitude", 0.0, 0.25)
+        self.drag("longitude", 1.0, 0.75)
+        assert s.selection()["longitude"] == dict(role="reduce", op="mean", first=-90.0, last=90.0)
+        day = self.frame()
+        self.press(key.W)
+        assert s.selection()["longitude"]["first"] == 90.0 and s.selection()["longitude"]["last"] == -90.0
+        assert not np.array_equal(self.frame(), day), "the night side is drawn"
+        assert "33 of 64" in self.sliders["longitude"]["label"].text or s.info.nlon != 64
+        self.shot("night-mean")
+        self.click("r:latitude:mean")
+        self.drag("latitude", 0.0, 0.5)
+        assert s.selection()["latitude"]["first"] == 0.0 and s.selection()["latitude"]["last"] == 90.0
+        self.click("c:longitude")
+        self.press(key.R)
+        assert "first" not in s.selection()["longitude"]
+        self.click("r:longitude:x")
+        self.click("r:latitude:y")
+        self.draw(2)
+        self.log("ranges: dragged ends reach the selection, W gives the other side, R the whole range")
 
 
 def run(info, args, log=print):
@@ -275,7 +361,10 @@ def run(info, args, log=print):
         raise SystemExit("check needs a PE archive on a Gaussian grid")
     check_display(info, log)
     arch = GpuArchive(info, log=lambda *_: None)
-    check_kernels(Engine(arch), log)
+    eng = Engine(arch)
+    check_kernels(eng, log)
+    check_ranges(eng, info, log)
+    del eng
     arch.free()
     cp.get_default_memory_pool().free_all_blocks()
     args.drive = Drive(log, args.shots)
