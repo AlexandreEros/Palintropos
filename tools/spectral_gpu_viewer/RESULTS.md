@@ -568,11 +568,11 @@ the window):
 - GPU memory: the archive must fit in device memory next to a working set
   bounded by a 256 MiB cache and 96 MiB time chunks. Ben 2 run C (245 MiB)
   fits on a 2 GiB MX110.
-- Tested only on the MX110 under WSLg. A machine with CUDA–OpenGL interop
+- Tested only on the MX110, under WSLg and on Windows. A machine with CUDA–OpenGL interop
   could skip the host round trip, but this code does not use interop.
 
-**Not part of the project.** This is not part of `tropoi`, the CLI or the
-test suite. CI has no GPU and does not exercise it.
+**Tests.** CI has no GPU: it covers finding and filtering runs and the
+command's refusals, not the kernels or the window.
 
 ## Native Windows
 
