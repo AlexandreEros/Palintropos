@@ -51,7 +51,9 @@ def main(argv=None) -> int:
     ap.add_argument("run_b")
     ap.add_argument("--out")
     args = ap.parse_args(argv)
-    res = compare(pathlib.Path(args.run_a), pathlib.Path(args.run_b))
+    from tropoi.representation.archive.trop import is_trop, unpacked
+    res = compare(*(unpacked(r) if is_trop(r) else pathlib.Path(r)
+                    for r in (args.run_a, args.run_b)))
     text = json.dumps(res, indent=1, sort_keys=True) + "\n"
     print(text)
     if args.out:

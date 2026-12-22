@@ -34,7 +34,7 @@ software, never a planetary result:
   the capsule. Every reader takes capsules as well as earlier directories. The computed
   states are unchanged. Airless runs still write a directory
   ([format](docs/ARCHITECTURE.md#output-capsules-and-provenance)).
-- **production** — **Radiative fluxes are saved**: upward and downward longwave and shortwave
+- **development** — **Radiative fluxes are saved**: upward and downward longwave and shortwave
   and the direct beam, at every layer interface, every fourth saved state
   (`output.radiation_interval_steps`). Held–Suarez runs also save their last state, which
   only the checkpoint held.

@@ -144,6 +144,11 @@ def _describe_capsule(path: Path) -> ArchiveInfo:
                 if vertical.get("full_levels") else None)
         grids = {}
         if horizontal["grid"] == "latlon":
+            lat, _, lon = gauss_nodes(horizontal["nlat"], horizontal["nlon"])
+            if not (np.allclose(lat, horizontal["latitudes_deg"], rtol=0, atol=1e-9)
+                    and np.allclose(lon, horizontal["longitudes_deg"], rtol=0, atol=1e-9)):
+                raise ValueError(f"{path}: its latitudes and longitudes are not the Gauss-Legendre "
+                                 f"rows and uniform longitudes this viewer draws")
             skin = t.variable("surface", "surface_temperature")
             if skin is not None and arrays["surface"]["shape"][0]:
                 grids["surface_temperature"] = GridField(

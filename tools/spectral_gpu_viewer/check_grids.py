@@ -105,6 +105,41 @@ def check_values(eng, archive, log):
         log(f"gridded {name}: max |GPU - NumPy| / max |NumPy| {err:.2e} ({q})")
 
 
+def check_against_viewer(eng, archive, log):
+    """Orientation: the temperatures' maps at the native nodes against Viewer 3.1's, which places
+    the saved columns with its own code. Its axes state each sample's latitude and longitude."""
+    from tropoi.representation.visual.viewer_server import ViewerSession
+    session = ViewerSession([str(archive.root)])
+    for q in ("surface_temperature", "ground_temperature"):
+        if q not in archive.grids:
+            continue
+        info = archive.on(QUANTITIES[q])
+        S = info.times.size - 1
+        Y, X = dict(role="y"), dict(role="x")
+        depth = None if info.full_levels is None else float(info.full_levels[1])
+        vert = dict(role="none") if depth is None else dict(role="fixed", level=1)
+        got = eng.fetch(eng.evaluate(dict(quantity=q, time=dict(role="fixed", index=S), vertical=vert,
+                                          latitude=Y, longitude=X))[0]).astype(np.float64)
+        (lat, _), (lon, _) = native_nodes(archive)
+        sel = dict(quantity=q, time=dict(role="fixed", index=S), longitude=X)
+        if depth is not None:
+            sel["vertical"] = dict(role="fixed", representation="depth", value=depth)
+        errors, flips = [], []
+        for i in (0, 1, lat.size // 3, lat.size - 1):     # rows, at the viewer's own longitudes
+            data = json.loads(session.select(0, json.dumps(dict(sel, latitude=dict(
+                role="fixed", value=float(lat[i])))))[0])
+            x, v = np.asarray(data["x"]["values"]), np.asarray(data["values"], dtype=float).ravel()
+            at = data["coordinates"]["latitude"]["value"]
+            assert abs(at - lat[i]) < 1.0, (at, lat[i])
+
+            def line(row):
+                return np.interp(x, np.append(lon, lon[0] + 360.0), np.append(row, row[0]))
+            errors.append(np.abs(v - line(got[i])).max())
+            flips.append(np.abs(v - line(got[::-1][i])).max())
+        log(f"{q} against Viewer 3.1 at latitudes near four rows: max |difference| {max(errors):.2e} K "
+            f"(north and south exchanged: {max(flips):.2e} K; field range {np.ptp(got):.3g} K)")
+
+
 class GridDrive(Drive):
     def checks(self, st, s, key):
         archive = s.archive
@@ -158,6 +193,7 @@ def run(info, options, shots=None, log=print):
     eng = Engine(arch)
     check_arrays(arch, info, log)
     check_values(eng, info, log)
+    check_against_viewer(eng, info, log)
     del eng
     arch.free()
     cp.get_default_memory_pool().free_all_blocks()

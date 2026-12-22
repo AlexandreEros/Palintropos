@@ -19,7 +19,9 @@ from __future__ import annotations
 
 import argparse
 import json
+import os
 import pathlib
+import shutil
 import sys
 
 from tropoi.run.held_suarez.config import PRESETS, HeldSuarezConfig
@@ -148,8 +150,26 @@ def _main(argv) -> int:
         return 0
 
     from tropoi.run.finalize import completed_capsule, finalize_run
+
+    def back_up(capsule):
+        """The finished capsule beside the recovery files. A backup failure is reported and
+        does not fail a completed run, as for checkpoints."""
+        if args.backup_dir is None:
+            return
+        target = pathlib.Path(args.backup_dir) / capsule.name
+        if target.is_file() and target.stat().st_size == capsule.stat().st_size:
+            return
+        partial = target.with_name(target.name + ".partial")
+        try:
+            target.parent.mkdir(parents=True, exist_ok=True)
+            shutil.copyfile(capsule, partial)
+            os.replace(partial, target)
+        except OSError as exc:
+            print(f"WARNING: backup of {capsule.name} failed ({exc!r}); the capsule is at {capsule}")
+
     done = completed_capsule(args.run_dir, "config_sha256", cfg.sha256())
     if done is not None:
+        back_up(done)
         print(f"already completed: {done}")
         return 0
     from tropoi.run.held_suarez.checkpoint import CheckpointError
@@ -172,7 +192,8 @@ def _main(argv) -> int:
         return 2
     if res["status"] == "completed":
         res["capsule"] = str(finalize_run(args.run_dir,
-                                          keep_intermediates=args.keep_intermediates))
+                                          keep_intermediates=args.keep_intermediates,
+                                          published=back_up))
     print(json.dumps(res, sort_keys=True))
     return 0
 

@@ -287,6 +287,46 @@ def test_a_capsule_of_another_experiment_is_not_taken_for_this_one(run_dir):
         completed_capsule(run_dir, "config_sha256", "0" * 64)
 
 
+def test_the_backup_directory_receives_the_finished_capsule(run_dir, tmp_path):
+    """What the Held-Suarez command passes as ``published``: called with the verified capsule
+    while the run directory still exists."""
+    seen = []
+
+    def published(capsule):
+        seen.append((is_trop(capsule), run_dir.is_dir()))
+    finalize_run(run_dir, published=published)
+    assert seen == [(True, True)] and not run_dir.exists()
+
+
+def test_the_gpu_viewer_reads_the_axes_of_every_quantity(run_dir):
+    """Host side only: no array is loaded and CuPy is not imported."""
+    from tropoi.representation.visual.gpu_viewer.archive import describe, is_run
+    capsule = finalize_run(run_dir)
+    info = describe(capsule)
+    assert is_run(capsule) and info.solver == "pe" and info.rows == 3 * K + 1
+    assert info.times.tolist() == [1200.0 * s for s in STEPS]
+    assert info.grids["lw_up"].times.tolist() == [144000.0, 172800.0]
+    assert info.grids["lw_up"].levels.size == K + 1
+    assert info.grids["ground_temperature"].faces.tolist() == [0.0, 0.1, 0.5, 3.0]
+    assert info.grids["surface_temperature"].levels is None
+
+
+def test_the_gpu_viewer_refuses_a_grid_it_would_draw_in_the_wrong_place(run_dir):
+    from tropoi.representation.visual.gpu_viewer.archive import describe
+    capsule = finalize_run(run_dir)
+    turned = capsule.with_name("turned.trop")
+    with zipfile.ZipFile(capsule) as a, zipfile.ZipFile(turned, "w") as b:
+        for name in a.namelist():
+            data = a.read(name)
+            if name == METADATA:
+                meta = json.loads(data)
+                meta["horizontal"]["latitudes_deg"].reverse()
+                data = json.dumps(meta)
+            b.writestr(name, data)
+    with pytest.raises(ValueError, match="latitudes"):
+        describe(turned)
+
+
 # -- refusals of the reader ---------------------------------------------------------------
 
 def test_unknown_formats_and_other_files_are_refused(tmp_path):

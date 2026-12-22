@@ -162,6 +162,9 @@ def main() -> None:
     ap.add_argument("--window", type=int, default=100, help="trailing days to average")
     ap.add_argument("--no-sinks", action="store_true", help="skip the GPU sink measurement")
     args = ap.parse_args()
+    from tropoi.representation.archive.trop import is_trop, unpacked
+    if is_trop(args.run):
+        args.run = unpacked(args.run)
 
     out = EVIDENCE / args.name
     out.mkdir(parents=True, exist_ok=True)

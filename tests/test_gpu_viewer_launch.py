@@ -47,7 +47,7 @@ def test_without_arguments_it_looks_under_the_current_directory(tmp_path, monkey
     assert main(["viewer"]) != 0
     assert "no saved runs under runs" in capsys.readouterr().err
     assert main(["viewer", "nowhere"]) != 0
-    assert "no such run directory: nowhere" in capsys.readouterr().err
+    assert "no such run: nowhere" in capsys.readouterr().err
     monkeypatch.chdir(RUNS.parents[1])
     assert RH4.resolve() in archive.candidates(launch.search_roots([]))
 
