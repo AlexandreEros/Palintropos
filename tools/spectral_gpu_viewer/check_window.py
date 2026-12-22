@@ -191,6 +191,50 @@ def check_vertical_mean(eng, info, log):
     log("vertical mean: an interval inside one layer returns that layer exactly")
 
 
+def check_mass(eng, info, log):
+    """Surface-pressure-weighted horizontal means against <p_s X> / <p_s> of native-grid fields
+    reduced on the host; a vertical mean folded with them; refusals."""
+    lat_n, w_n, lon_n = gauss_nodes(info.nlat, info.nlon)
+    T, PW = dict(role="fixed", index=info.times.size - 1), "surface_pressure"
+    grid = dict(latitude=dict(role="y"), longitude=dict(role="x"))
+
+    def ev(sel, pts):
+        v, plan = eng.evaluate(sel, pts)
+        return eng.fetch(v).astype(np.float64), plan
+
+    pts = dict(latitude=lat_n, longitude=lon_n)
+    ps = ev(dict(quantity="ln_ps", time=T, **grid), pts)[0]
+    night = in_range(lon_n, 90.0, -90.0, wrap=True)
+    for q in ("temperature", "u", "wind_speed"):
+        F3 = np.stack([ev(dict(quantity=q, time=T, vertical=dict(role="fixed", level=k), **grid), pts)[0]
+                       for k in range(info.nlev)])
+        got, plan = ev(dict(quantity=q, time=T, vertical=dict(role="y"), latitude=dict(role="x"),
+                            longitude=dict(role="reduce", op="mean"), weighting=PW), dict(latitude=lat_n))
+        ref = (F3 * ps).mean(axis=2) / ps.mean(axis=1)
+        got_n, _ = ev(dict(quantity=q, time=T, vertical=dict(role="y"), latitude=dict(role="reduce", op="mean"),
+                           longitude=dict(role="reduce", op="mean", first=90, last=-90), weighting=PW), {})
+        wgt = w_n[:, None] * night[None, :] * ps
+        ref_n = (F3 * wgt).sum(axis=(1, 2)) / wgt.sum()
+        got_c, plan_c = ev(dict(quantity=q, time=T, vertical=dict(role="reduce", op="mean"),
+                                latitude=dict(role="reduce", op="mean"), longitude=dict(role="reduce", op="mean"),
+                                weighting=PW), {})
+        ref_c = np.diff(info.interfaces) @ (F3 * w_n[:, None] * ps).sum(axis=(1, 2)) / (w_n[:, None] * ps).sum()
+        log(f"pₛ weights: {q} max |GPU - host| / max |host|: zonal-mean section "
+            f"{np.abs(got - ref).max() / np.abs(ref).max():.2e}; night-side mean profile "
+            f"{np.abs(got_n.ravel() - ref_n).max() / np.abs(ref_n).max():.2e}; mass-weighted global mean "
+            f"{abs(float(got_c.ravel()[0]) - ref_c) / abs(ref_c):.2e} "
+            f"(vertical mean {'folded' if plan_c.coords['vertical'].fold else 'expanded'})")
+    for bad in (dict(quantity="ln_ps", time=T, latitude=dict(role="y"), longitude=dict(role="reduce", op="mean")),
+                dict(quantity="temperature", time=T, vertical=dict(role="fixed", level=3), latitude=dict(role="y"),
+                     longitude=dict(role="reduce", op="max"))):
+        try:
+            eng.evaluate(dict(bad, weighting=PW), dict(latitude=lat_n))
+            raise AssertionError("refusal expected")
+        except SelectionError:
+            pass
+    log("pₛ weights: refused for ln pₛ itself and with a horizontal max")
+
+
 class Drive:
     def __init__(self, log, shots=None):
         self.log, self.shots = log, shots
@@ -421,6 +465,19 @@ class Drive:
         again = self.frame()
         assert np.array_equal(again, cells), "cells again"
         self.log("vertical: Δσ mean over the whole column and a dragged range; R resets; M smooth colour map")
+        plain = self.frame()
+        self.click("mass")
+        assert s.mass and s.selection()["weighting"] == "surface_pressure"
+        weighted = self.frame()
+        assert st["pending"]["plan"].mass_plan is not None and not np.array_equal(plain, weighted)
+        assert "pₛ-weighted" in self.lab["title"].text
+        self.shot("section-ps-weighted")
+        self.click("r:longitude:x")
+        self.click("r:latitude:y")
+        assert "weighting" not in s.selection(), "no horizontal mean: nothing to weight"
+        self.press(key.P)
+        assert not s.mass
+        self.log("pₛ weights: the toggle reaches the selection only where a horizontal mean is weighted")
 
 
 def run(info, args, log=print):
@@ -434,6 +491,7 @@ def run(info, args, log=print):
     check_ranges(eng, info, log)
     if info.interfaces is not None:
         check_vertical_mean(eng, info, log)
+    check_mass(eng, info, log)
     del eng
     arch.free()
     cp.get_default_memory_pool().free_all_blocks()

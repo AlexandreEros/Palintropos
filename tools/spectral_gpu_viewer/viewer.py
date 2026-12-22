@@ -14,7 +14,8 @@ which coordinate plays.
 
 Keys: Space play/pause, Left/Right step the selected coordinate, Up/Down select
 a coordinate, Q/Shift-Q quantity, A/Shift-A archive, V sigma scale (linear /
-log), C colour map / contours, M smooth colour map along sigma (linear in ln sigma), K limits (sweep / frame / manual), W swap the
+log), C colour map / contours, M smooth colour map along sigma (linear in ln sigma), P weight
+latitude and longitude means by surface pressure, K limits (sweep / frame / manual), W swap the
 ends of a longitude range (day side <-> night side), R whole range of the
 selected coordinate, I blend between saved states, N snap sigma to native levels, L layout, +/- playback
 speed, S save PNG, H help, Esc quit.
@@ -35,7 +36,7 @@ import numpy as np
 import contours
 import display
 from archive import GpuArchive, fmt_time, gauss_nodes, sigma_label
-from engine import (MAX_LEVELS, in_range, layer_weights, fmin_reduce, fmax_reduce, COORDS, NO_QUADRATURE, NO_VERTICAL_MEAN, NOT_COVERED, ORDER, QUANTITIES, Engine,
+from engine import (MAX_LEVELS, SURFACE_PRESSURE, in_range, layer_weights, fmin_reduce, fmax_reduce, COORDS, NO_QUADRATURE, NO_VERTICAL_MEAN, NOT_COVERED, ORDER, QUANTITIES, Engine,
                     SelectionError, available, has_vertical, lut_diverging, lut_sequential, write_png)
 
 ROLE_BUTTONS = ("x", "y", "play", "fixed", "mean", "min", "max")
@@ -43,6 +44,12 @@ NO_PLAY = "no coordinate has the play role: click play on one"
 LIMIT_MODES = ("sweep", "frame", "manual")
 SWEEP_SAMPLES = 16_000_000     # samples a line's exact sweep may evaluate at once
 NAMES = dict(time="time", vertical="σ", latitude="latitude", longitude="longitude")
+
+
+def options(sel):
+    """What a selection holds besides the quantity and its four coordinates (weighting, band, ...):
+    part of every cache key that depends on the selection."""
+    return tuple(sorted((k, repr(v)) for k, v in sel.items() if k != "quantity" and k not in COORDS))
 
 
 def host_lut(signed):
@@ -68,6 +75,7 @@ class State:
         #: its first value and wraps past 180° when the second is smaller
         self.rng = self.full_ranges()
         self.snap = False
+        self.mass = False               # horizontal means weighted by surface pressure (P)
         self.sigma_scale = "linear"
         self.selected = "time"          # keyboard and wheel target; never the playback's
         self._tpos = None
@@ -187,8 +195,16 @@ class State:
         self.chosen[c] = new
         return NO_PLAY if old == "play" else ""
 
+    def mass_applies(self):
+        """p_s weights are on and mean something here: a sigma-level quantity of a PE archive
+        with a latitude or longitude reduction."""
+        return (self.mass and has_vertical(self.info, self.q) and "ln_ps" in self.info.fields
+                and any(self.role[c] == "reduce" for c in ("latitude", "longitude")))
+
     def selection(self):
         sel = {"quantity": self.quantity}
+        if self.mass_applies():
+            sel["weighting"] = SURFACE_PRESSURE
         S, role = self.info.times.size, self.role
         for c in COORDS:
             r = role[c]
@@ -328,7 +344,8 @@ class State:
                     parts.append(f"{c} {self.value[c]:.1f}°")
             elif r == "reduce":
                 f = plan.coords[c].fold
-                parts.append(f"{NAMES[c]} {self.op[c]}" + (" (folded)" if f else "")
+                pw_ = " pₛ-weighted" if plan.mass_plan is not None and c in ("latitude", "longitude") else ""
+                parts.append(f"{NAMES[c]}{pw_} {self.op[c]}" + (" (folded)" if f else "")
                              + (f" over {self.range_text(c)}" if self.limited(c) else ""))
         return f"{q.name} ({q.symbol}, {q.units}) · {head} · " + " · ".join(parts)
 
@@ -370,7 +387,7 @@ def run(infos, args):
                fps=L("", x0 + pw, H - 42, 9, anchor_x="right"),
                status=L("", 12, 4, 8, dim),
                help=L("Space play/pause · ←/→ step · ↑/↓ select coordinate · Q quantity · A archive · V σ linear/log · "
-                      "C contours · M σ smooth · K limits · W other side · R whole range · I blend states · N native σ · L layout · +/− speed · S png · H help · Esc", 12, 20, 8, dim))
+                      "C contours · M σ smooth · P pₛ weights · K limits · W other side · R whole range · I blend states · N native σ · L layout · +/− speed · S png · H help · Esc", 12, 20, 8, dim))
     lab["ylab"].rotation = -90
     px0 = W - 330
     panel = {}
@@ -394,30 +411,32 @@ def run(infos, args):
         y = qy0 - 22 - (i // 2) * 21
         QPOS[q.id] = button("q:" + q.id, q.name[:24], x, y, 156)
     cy0 = qy0 - 22 - 6 * 21 - 12
-    ROW = 84
+    ROW = 70
     sliders = {}
     for j, c in enumerate(COORDS):
         top = cy0 - j * ROW
         button("c:" + c, NAMES[c], px0, top - 18, 72)
         for k, b in enumerate(ROLE_BUTTONS):
             button(f"r:{c}:{b}", b, px0 + 76 + k * 35, top - 18, 33)
-        track = pyglet.shapes.Rectangle(px0, top - 44, 310, 4, color=(90, 90, 90), batch=batch, group=bg)
-        segs = [pyglet.shapes.Rectangle(px0, top - 45, 0, 6, color=(200, 160, 50), batch=batch, group=fg)
+        track = pyglet.shapes.Rectangle(px0, top - 38, 310, 4, color=(90, 90, 90), batch=batch, group=bg)
+        segs = [pyglet.shapes.Rectangle(px0, top - 39, 0, 6, color=(200, 160, 50), batch=batch, group=fg)
                 for _ in range(2)]                # the part of the track a range covers (two: wrapped)
-        knob = pyglet.shapes.Rectangle(px0, top - 51, 6, 18, color=(240, 200, 60), batch=batch, group=fg)
-        knob2 = pyglet.shapes.Rectangle(px0, top - 51, 6, 18, color=(240, 200, 60), batch=batch, group=fg)
-        sliders[c] = dict(track=track, knob=knob, knob2=knob2, segs=segs, y=top - 42, label=L("", px0, top - 70, 9))
-    dy0 = cy0 - 4 * ROW - 6                       # display controls
+        knob = pyglet.shapes.Rectangle(px0, top - 45, 6, 18, color=(240, 200, 60), batch=batch, group=fg)
+        knob2 = pyglet.shapes.Rectangle(px0, top - 45, 6, 18, color=(240, 200, 60), batch=batch, group=fg)
+        sliders[c] = dict(track=track, knob=knob, knob2=knob2, segs=segs, y=top - 36, label=L("", px0, top - 60, 9))
+    by0 = cy0 - 4 * ROW                           # band of coefficients (spectral selection)
+    dy0 = by0 - 62                                # display controls
     for k, (key, text) in enumerate((("sigma:linear", "σ linear"), ("sigma:log", "σ log"), ("smooth", "σ smooth"),
                                      ("style:map", "map"), ("style:contours", "contours"))):
         button(key, text, px0 + k * 63, dy0 - 18, 60)
-    lab["lhead"] = L("Limits", px0, dy0 - 36, 9, white)
+    button("mass", "pₛ weights", px0 + 4 * 63, dy0 - 42, 60)
+    lab["lhead"] = L("Limits", px0, dy0 - 60, 9, white)
     for k, m in enumerate(LIMIT_MODES):
-        button("limits:" + m, m, px0 + 79 + k * 79, dy0 - 41, 75)
+        button("limits:" + m, m, px0 + 79 + k * 79, dy0 - 65, 75)
     FIELDS = dict(lo="min", hi="max", step="interval")
     for k, (f, text) in enumerate(FIELDS.items()):
-        lab["f:" + f] = L(text, px0 + k * 104, dy0 - 58, 8, dim)
-        button("field:" + f, "", px0 + k * 104, dy0 - 81, 100)
+        lab["f:" + f] = L(text, px0 + k * 104, dy0 - 80, 8, dim)
+        button("field:" + f, "", px0 + k * 104, dy0 - 103, 100)
     ticks = {}
     for key in ("x", "y", "bar"):                  # reused, not rebuilt: labels are slow to create
         ticks[key] = [(L("", 0, 0, 8, anchor_x="center" if key == "x" else "right" if key == "y" else "left",
@@ -482,8 +501,8 @@ def run(infos, args):
 
     def layout_for(sel):
         scale = st["state"].sigma_scale
-        key = (sel["quantity"], scale) + tuple((c, sel[c]["role"], sel[c].get("first"), sel[c].get("last"),
-                                                sel[c].get("op")) for c in COORDS)
+        key = (sel["quantity"], scale, options(sel)) + tuple(
+            (c, sel[c]["role"], sel[c].get("first"), sel[c].get("last"), sel[c].get("op")) for c in COORDS)
         if key != st["layout_key"]:
             lay = display.build(st["state"].info, sel, pw, ph, sigma_scale=scale)
             for k in ("ix", "iy"):
@@ -608,7 +627,7 @@ def run(infos, args):
         if d["mode"] == "manual":
             return d["manual"]
         active = s.playing or (s.selected if s.scalar(s.selected) else None)
-        persp = (st["archive"], sel["quantity"], active) + tuple(
+        persp = (st["archive"], sel["quantity"], active, options(sel)) + tuple(
             (c, sel[c]["role"], sel[c].get("op"), sel[c].get("first"), sel[c].get("last")) for c in COORDS)
         vals = tuple((sel[c].get("index"), sel[c].get("sigma"), sel[c].get("level"), sel[c].get("value"))
                      for c in COORDS if c != active)
@@ -697,7 +716,7 @@ def run(infos, args):
         s = st["state"]
         role, d = s.role, disp()
         sig = (st["archive"], s.quantity, s.selected, s.snap, tuple(role.values()), tuple(s.op.values()),
-               s.sigma_scale, st["style"], st["play"], d["mode"], d["step"], st["edit"], st["smooth"],
+               s.sigma_scale, st["style"], st["play"], d["mode"], d["step"], st["edit"], (st["smooth"], s.mass),
                d["manual"], tuple(s.trange), tuple(round(v, 7) for v in s.value.values()),
                tuple(tuple(v) for v in s.rng.values()))
         if sig == st.get("panel_sig"):
@@ -711,6 +730,7 @@ def run(infos, args):
             for m in ("map", "contours"):
                 panel["style:" + m]["rect"].color = on if st["style"] == m else off
             panel["smooth"]["rect"].color = on if st["smooth"] else off
+            panel["mass"]["rect"].color = on if s.mass else off
             for m in LIMIT_MODES:
                 panel["limits:" + m]["rect"].color = on if d["mode"] == m else off
             for f in FIELDS:
@@ -810,6 +830,20 @@ def run(infos, args):
         st["draw_ms"].append((st["drawn"] - t3) * 1e3)
         if st["measure"] is not None and fr is not None:
             st["measure"].record(now, st["split"])
+
+    def toggle_mass():
+        s = st["state"]
+        s.mass = not s.mass
+        if not s.mass:
+            return ""
+        if not (s.info.solver == "pe" and "ln_ps" in s.info.fields):
+            s.mass = False
+            return "pₛ weights need a primitive-equation archive with ln pₛ"
+        if not s.mass_applies():
+            return "pₛ weights: on; they apply to latitude and longitude means of a σ-level quantity"
+        if s.role["time"] == "reduce" and s.op["time"] == "mean":
+            return "pₛ weights with a time mean synthesise every saved state on every native longitude: slow"
+        return ""
 
     def toggle_play():
         if st["state"].playing is None:
@@ -936,6 +970,8 @@ def run(infos, args):
             st["style"] = "contours" if st["style"] == "map" else "map"
         elif sym == key.M:
             st["smooth"] = not st["smooth"]
+        elif sym == key.P:
+            st["msg"] = toggle_mass()
         elif sym == key.L:
             st["layout"] = "rearranged" if st["layout"] == "strided" else "strided"
             st["eng"].set_layout(st["layout"], s.q)
@@ -1007,6 +1043,8 @@ def run(infos, args):
             st["style"] = k[6:]
         elif k == "smooth":
             st["smooth"] = not st["smooth"]
+        elif k == "mass":
+            st["msg"] = toggle_mass()
         elif k and k.startswith("limits:"):
             set_mode(k[7:])
         elif k and k.startswith("field:"):
@@ -1086,6 +1124,11 @@ WINDOW_PERSPECTIVES = {
                                             dict(op=dict(vertical="mean"), rng=dict(vertical=[0.0, 0.3]))),
     "zonal_mean_smooth_play_time": (dict(time="fixed", vertical="y", latitude="x", longitude="reduce"), "u", "time",
                                     dict(smooth=True)),
+    # surface-pressure-weighted horizontal means
+    "zonal_mean_ps_weighted_play_time": (dict(time="fixed", vertical="y", latitude="x", longitude="reduce"),
+                                         "u", "time", dict(mass=True)),
+    "night_mean_ps_weighted_play_time": (dict(time="fixed", vertical="y", latitude="x", longitude="reduce"),
+                                         "temperature", "time", dict(mass=True, rng=dict(longitude=[90.0, -90.0]))),
 }
 
 
@@ -1126,6 +1169,7 @@ class Measure:
         s.chosen[play] = "play"
         s.op.update(dict(longitude="mean", latitude="mean", vertical="max"), **opt.get("op", {}))
         st["smooth"] = bool(opt.get("smooth"))
+        s.mass = bool(opt.get("mass"))
         s.selected = play
         self.play, self.seen = play, set()
         st["disp"].clear()

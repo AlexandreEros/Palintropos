@@ -39,6 +39,8 @@ def expanded_count(info, sel, c, q):
     if part["role"] != "reduce":
         return 1
     linear_fold = part.get("op", "mean") == "mean" and q.linear
+    if sel.get("weighting") and c != "vertical" and has_vertical(info, q):    # p_s weights: expanded
+        linear_fold = False
     if c == "time":
         return 1 if linear_fold else part["last"] - part["first"] + 1
     if c == "vertical":

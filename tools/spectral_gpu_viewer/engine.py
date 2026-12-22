@@ -71,6 +71,9 @@ POLE_OFFSET_DEG = 1.0e-5                                   # host_synthesis.POLE
 NO_VERTICAL_MEAN = ("no vertical mean: this archive does not record its layer interfaces, which the "
                     "native layer (Δσ) weights come from")
 NO_QUADRATURE = "this archive's native grid is not Gaussian, so no horizontal mean rule is defined"
+#: ``sel["weighting"]``: horizontal means weighted by surface pressure (the mass of a sigma layer
+#: per unit area is p_s dsigma / g), for quantities on sigma levels of a PE archive
+SURFACE_PRESSURE = "surface_pressure"
 
 #: contours: automatic interval at most this many bands; most levels one plot draws (the
 #: Viewer's MAX_LEVELS); half-size in pixels of the box kept free around a label
@@ -795,6 +798,7 @@ class Plan:
     lon_fold: bool
     lon_avg: bool = False    # a folded longitude range: one phase column averaged over lon_rad
     notes: list = field(default_factory=list)
+    mass_plan: "Plan | None" = None   # p_s on the same samples: horizontal means <p_s X> / <p_s>
 
 
 def sigma_bracket(full, s):
@@ -857,7 +861,8 @@ def make_plan(info, sel, points=None, interpolate_time=False) -> Plan:
     ``interpolate_time``), fixed vertical ``sigma`` or ``level``, fixed lat/lon
     ``value`` (deg); axis/reduce time ``first``/``last``; reduce ``op``; reduce vertical,
     latitude or longitude ``first``/``last`` (sigma or degrees, optional).
-    ``points`` gives lat/lon axis sample positions (deg)."""
+    ``points`` gives lat/lon axis sample positions (deg). ``weighting`` =
+    ``SURFACE_PRESSURE`` weights the latitude and longitude means by p_s."""
     q = QUANTITIES[sel["quantity"]]
     points = points or {}
     roles = roles_of(sel)
@@ -870,12 +875,22 @@ def make_plan(info, sel, points=None, interpolate_time=False) -> Plan:
     for a in ("x", "y"):
         if sum(roles[c] == a for c in COORDS) > 1:
             raise SelectionError(f"only one coordinate can be the {a} axis")
-    # which mean reductions fold into weights before synthesis
+    mass = mass_weighting(info, sel, q)
+    # which mean reductions fold into weights before synthesis. With p_s weights the horizontal
+    # means are expanded, and so is a time mean (p_s varies in time); a vertical mean still folds,
+    # since p_s does not vary along sigma: <p_s sum_k w_k X_k> = sum_k w_k <p_s X_k>
     fold, expanded_seen = {}, False
     for c in ORDER:
         if roles[c] != "reduce":
             continue
         op = sel[c].get("op", "mean")
+        if mass and (c in ("latitude", "longitude") or c == "time"):
+            if c != "time" and not info.quadrature:
+                raise SelectionError(NO_QUADRATURE)
+            fold[c] = False
+            if c == "time":
+                expanded_seen = True
+            continue
         if c == "vertical" and op == "mean" and (info.interfaces is None or info.interfaces.size != info.nlev + 1):
             raise SelectionError(NO_VERTICAL_MEAN)
         if c in ("latitude", "longitude") and not info.quadrature:
@@ -1068,7 +1083,34 @@ def make_plan(info, sel, points=None, interpolate_time=False) -> Plan:
     if any(c.fold for c in coords.values()):
         plan.notes.append("folded before synthesis (exact for a linear quantity): " +
                           ", ".join(f"{c} mean" for c in ORDER if coords[c].fold))
+    if mass:
+        ps_sel = dict(quantity="ln_ps", time=sel["time"], vertical={"role": "none"},
+                      latitude=sel["latitude"], longitude=sel["longitude"])
+        plan.mass_plan = make_plan(info, ps_sel, points, interpolate_time)
+        assert np.array_equal(plan.mass_plan.tptr, plan.tptr) and np.array_equal(plan.mass_plan.ts, plan.ts)
+        plan.notes.append(f"{' and '.join(mass)} mean weighted by surface pressure: <pₛ X> / <pₛ> "
+                          "on the native samples")
+    elif sel.get("weighting") == SURFACE_PRESSURE:
+        plan.notes.append("pₛ weighting: no latitude or longitude mean to weight")
     return plan
+
+
+NO_MASS = ("surface-pressure weights apply to quantities on the sigma levels of a primitive-equation "
+           "archive with ln pₛ")
+
+
+def mass_weighting(info, sel, q):
+    """The horizontal coordinates whose means ``sel`` weights by p_s (empty: none). Refused for
+    a quantity not on sigma levels, and with a horizontal min or max (which p_s would weight it?)."""
+    if sel.get("weighting") != SURFACE_PRESSURE:
+        return ()
+    if not (has_vertical(info, q) and "ln_ps" in info.fields):
+        raise SelectionError(NO_MASS)
+    red = [c for c in ("longitude", "latitude") if (sel.get(c) or {}).get("role") == "reduce"]
+    other = [c for c in red if sel[c].get("op", "mean") != "mean"]
+    if other:
+        raise SelectionError(f"surface-pressure weights apply to means; {other[0]} has {sel[other[0]]['op']}")
+    return tuple(red)
 
 
 # ----------------------------------------------------------------------------
@@ -1231,10 +1273,9 @@ class Engine:
             cp.get_default_memory_pool().free_all_blocks()
             return self._evaluate(sel, points, interpolate_time, plan, timing)
 
-    def _evaluate(self, sel, points=None, interpolate_time=False, plan=None, timing=False):
-        plan = plan or make_plan(self.info, sel, points, interpolate_time)
-        q, co = plan.q, plan.coords
-        info = self.info
+    def _setup(self, plan):
+        """Device inputs of one plan (taps, latitude tables, phases) and its chunk sizes."""
+        q, info = plan.q, self.info
         src, ss, sr, rowbase = self._source(q)
         nB = len(q.bases)                       # coefficient rows per (time, level) sample
         nBo = 2 if q.wind == 3 else 1 if q.wind else nB   # rows the Fourier stage sums
@@ -1253,100 +1294,122 @@ class Engine:
         gemm_avg = plan.lon_avg and q.wind in (0, 1, 2)
         Mc = 1 if plan.lon_fold or gemm_avg else MM     # orders that survive the longitude stage
         per_t = nK * (nB * nk * 8 + nBo * nPhi * Mc * 8) + nK * nPhi * nLam * 8
-        chunk = max(1, min(nT, self.CHUNK_BYTES // max(per_t, 1)))
+        up = self.up(plan.tptr, plan.ts, plan.tw, plan.kptr, plan.kl, plan.kw, plan.ksig, plan.kmask,
+                     *(np.asarray(x, np.int32) for x in (bkind, brow0, bper)))
+        d = dict(zip(("tptr", "ts", "tw", "kptr", "kl", "kw", "ksig", "kmask"), up[:8]), b=up[8:])
+        lat_key, tables = self._tables(plan, bool(q.wind))
+        ph_key = _key(plan.lon_rad, plan.lon_fold, plan.lon_avg)
+        Ph = self.memo.get(("Ph", ph_key))
+        if Ph is None:
+            Ph = self.memo[("Ph", ph_key)] = self.phases(plan.lon_rad, plan.lon_fold, plan.lon_avg)
+        phk = None
+        if gemm_avg:                         # per coefficient (l, m): the mean phase of m
+            phk = self.memo.get(("Phk", ph_key))
+            if phk is None:
+                phk = self.memo[("Phk", ph_key)] = cp.ascontiguousarray(Ph[self.tri_m_d, 0])
+            Ph = self.memo.get(("Ph0",))
+            if Ph is None:
+                Ph = self.memo[("Ph0",)] = self.phases(plan.lon_rad, True)
+        ckey = _key(q.id, self.layout, plan.tptr, plan.ts, plan.tw, plan.kptr, plan.kl, plan.kw)
+        return dict(plan=plan, q=q, src=src, ss=ss, sr=sr, nB=nB, nBo=nBo, nT=nT, nK=nK, nPhi=nPhi, nLam=nLam,
+                    gemm_avg=gemm_avg, Mc=Mc, per_t=per_t, d=d, lat_key=lat_key, tables=tables, ph_key=ph_key,
+                    Ph=Ph, phk=phk, ckey=ckey)
+
+    def _chunk(self, x, t0, nt, mark):
+        """V[t, k, lat, lon] of the saved-state samples t0 .. t0 + nt of a plan set up by _setup,
+        before any reduction that is not folded."""
+        q, d, tables, nk, MM = x["q"], x["d"], x["tables"], self.nk, self.MM
+        nK, nB, nBo, nPhi, nLam, Mc = x["nK"], x["nB"], x["nBo"], x["nPhi"], x["nLam"], x["Mc"]
+        NR = nt * nK * nB
+        ck = (x["ckey"], t0, nt)
+        C = self.memo.get(("C",) + ck)
+        if C is None:
+            C = cp.empty((NR, nk), dtype=cp.complex64)
+            gy, gz = _grid(NR)
+            self.k_prepare(((nk + 127) // 128, gy, gz), (128,),
+                           (x["src"], np.int64(x["ss"]), np.int64(x["sr"]), d["tptr"], d["ts"], d["tw"],
+                            np.int32(t0), np.int32(nt), d["kptr"], d["kl"], d["kw"], np.int32(nK),
+                            *d["b"], np.int32(nB), self.ilap_d, np.int32(nk), C))
+            self.memo[("C",) + ck] = C          # chunks too: the LRU bounds the bytes
+        mark("prepare")
+        gk = ("G", ck, x["lat_key"], Mc) + ((x["ph_key"],) if x["gemm_avg"] else ())
+        G = self.memo.get(gk)
+        if G is None and x["gemm_avg"]:
+            phk = x["phk"]
+            if not q.wind:                           # Re(z c) . P
+                Cr = C.real * phk.real[None, :] - C.imag * phk.imag[None, :]     # (NR, nk)
+                G = Cr @ tables[0].T                                             # (NR, nPhi)
+            else:   # legendre_wind summed over m with weights z_m (H = dP/dlat, Q = P/cos):
+                # u = -Re(z psi) . H - m Im(z chi) . Q,  v = -m Im(z psi) . Q + Re(z chi) . H
+                H, Qt = tables
+                Cw = C.reshape(-1, 2, nk)
+                zr, zi = phk.real[None, :], phk.imag[None, :]
+                fm = self.tri_m_d.astype(cp.float32)[None, :]
+                a, b = (Cw[:, 0], Cw[:, 1]) if q.wind == 1 else (Cw[:, 1], Cw[:, 0])
+                re_a = a.real * zr - a.imag * zi
+                im_b = fm * (b.real * zi + b.imag * zr)
+                G = ((-re_a if q.wind == 1 else re_a) @ H.T) - (im_b @ Qt.T)
+            G = G.reshape(-1, 1).astype(cp.complex64)                            # (rows * nPhi, 1)
+            self.memo[gk] = G
+        elif G is None:
+            NS = nt * nK
+            G = cp.empty((NS * nBo * nPhi, Mc), dtype=cp.complex64)
+            nG = (NS if q.wind else NR) * nPhi
+            if self.legendre_shape(Mc, bool(q.wind)) == "flat":   # one thread per (r, j, m)
+                grid, block = _flat(nG * Mc, 128), (128,)
+                kw, kl = self.k_wind, self.k_legendre
+            else:                                   # one block per (r, j)
+                gx = min(nG, 65535)
+                grid, block = (gx, (nG + gx - 1) // gx), (32 if Mc <= 32 else 64,)
+                kw, kl = self.k_wind_blk, self.k_legendre_blk
+            if q.wind:
+                kw(grid, block, (C, tables[0], tables[1], self.off_d, np.int32(self.L), np.int32(nk),
+                                 np.int64(NS), np.int32(nPhi), np.int32(q.wind), np.int32(Mc), G))
+            else:
+                kl(grid, block, (C, tables[0], self.off_d, np.int32(self.L), np.int32(nk),
+                                 np.int64(NR), np.int32(nPhi), np.int32(Mc), G))
+            self.memo[gk] = G
+        mark("legendre")
+        V = cp.empty((nt * nK * nPhi, nLam), dtype=cp.float32)
+        rows = nt * nK * nPhi
+        fargs = (G, x["Ph"], np.int32(MM), np.int32(nLam), np.int64(nt * nK), np.int32(nBo),
+                 np.int32(nPhi), np.int32(nK), d["ksig"], d["kmask"], np.int32(q.fn),
+                 np.float32(self._p0(q)), np.float32(self._p1(q)), np.int32(Mc), V)
+        if nLam >= 64:
+            gy, gz = _grid((rows + 15) // 16)
+            bx = 128 if nLam >= 128 else 64
+            self.k_fourier(((nLam + bx - 1) // bx, gy, gz), (bx,), fargs, shared_mem=16 * nBo * MM * 8)
+        else:                                 # few columns: one thread per (row, lam)
+            gx, gy = _flat(rows * nLam, 128)
+            self.k_fourier_rows((gx, gy), (128,), fargs)
+        mark("fourier")
+        return V.reshape(nt, nK, nPhi, nLam)
+
+    def _evaluate(self, sel, points=None, interpolate_time=False, plan=None, timing=False):
+        plan = plan or make_plan(self.info, sel, points, interpolate_time)
+        co = plan.coords
         st = self.stream
         marks = []
+        mark = (lambda name: marks.append((name, st.record()))) if timing else (lambda name: None)
+        horizontal = ("longitude", "latitude")
         with st:
-            if timing:
-                marks.append(("start", st.record()))
-            up = self.up(plan.tptr, plan.ts, plan.tw, plan.kptr, plan.kl, plan.kw, plan.ksig, plan.kmask,
-                         *(np.asarray(x, np.int32) for x in (bkind, brow0, bper)))
-            d = dict(zip(("tptr", "ts", "tw", "kptr", "kl", "kw", "ksig", "kmask"), up[:8]), b=up[8:])
-            lat_key, tables = self._tables(plan, bool(q.wind))
-            ph_key = _key(plan.lon_rad, plan.lon_fold, plan.lon_avg)
-            Ph = self.memo.get(("Ph", ph_key))
-            if Ph is None:
-                Ph = self.memo[("Ph", ph_key)] = self.phases(plan.lon_rad, plan.lon_fold, plan.lon_avg)
-            if gemm_avg:                         # per coefficient (l, m): the mean phase of m
-                phk = self.memo.get(("Phk", ph_key))
-                if phk is None:
-                    phk = self.memo[("Phk", ph_key)] = cp.ascontiguousarray(Ph[self.tri_m_d, 0])
-                Ph = self.memo.get(("Ph0",))
-                if Ph is None:
-                    Ph = self.memo[("Ph0",)] = self.phases(plan.lon_rad, True)
-            ckey = _key(q.id, self.layout, plan.tptr, plan.ts, plan.tw, plan.kptr, plan.kl, plan.kw)
+            mark("start")
+            x = self._setup(plan)
+            xp = None if plan.mass_plan is None else self._setup(plan.mass_plan)
+            nT = x["nT"]
+            per_t = x["per_t"] + (0 if xp is None else xp["per_t"] + x["per_t"])
+            chunk = max(1, min(nT, self.CHUNK_BYTES // max(per_t, 1)))
             out, acc = None, None
             tco = co["time"]
             for t0 in range(0, nT, chunk):
                 nt = min(chunk, nT - t0)
-                NR = nt * nK * nB
-                ck = (ckey, t0, nt)
-                C = self.memo.get(("C",) + ck)
-                if C is None:
-                    C = cp.empty((NR, nk), dtype=cp.complex64)
-                    gy, gz = _grid(NR)
-                    self.k_prepare(((nk + 127) // 128, gy, gz), (128,),
-                                   (src, np.int64(ss), np.int64(sr), d["tptr"], d["ts"], d["tw"],
-                                    np.int32(t0), np.int32(nt), d["kptr"], d["kl"], d["kw"], np.int32(nK),
-                                    *d["b"], np.int32(nB), self.ilap_d, np.int32(nk), C))
-                    self.memo[("C",) + ck] = C          # chunks too: the LRU bounds the bytes
-                if timing:
-                    marks.append(("prepare", st.record()))
-                gk = ("G", ck, lat_key, Mc) + ((ph_key,) if gemm_avg else ())
-                G = self.memo.get(gk)
-                if G is None and gemm_avg:
-                    if not q.wind:                           # Re(z c) . P
-                        Cr = C.real * phk.real[None, :] - C.imag * phk.imag[None, :]     # (NR, nk)
-                        G = Cr @ tables[0].T                                             # (NR, nPhi)
-                    else:   # legendre_wind summed over m with weights z_m (H = dP/dlat, Q = P/cos):
-                        # u = -Re(z psi) . H - m Im(z chi) . Q,  v = -m Im(z psi) . Q + Re(z chi) . H
-                        H, Qt = tables
-                        Cw = C.reshape(-1, 2, nk)
-                        zr, zi = phk.real[None, :], phk.imag[None, :]
-                        fm = self.tri_m_d.astype(cp.float32)[None, :]
-                        a, b = (Cw[:, 0], Cw[:, 1]) if q.wind == 1 else (Cw[:, 1], Cw[:, 0])
-                        re_a = a.real * zr - a.imag * zi
-                        im_b = fm * (b.real * zi + b.imag * zr)
-                        G = ((-re_a if q.wind == 1 else re_a) @ H.T) - (im_b @ Qt.T)
-                    G = G.reshape(-1, 1).astype(cp.complex64)                            # (rows * nPhi, 1)
-                    self.memo[gk] = G
-                elif G is None:
-                    NS = nt * nK
-                    G = cp.empty((NS * nBo * nPhi, Mc), dtype=cp.complex64)
-                    nG = (NS if q.wind else NR) * nPhi
-                    if self.legendre_shape(Mc, bool(q.wind)) == "flat":   # one thread per (r, j, m)
-                        grid, block = _flat(nG * Mc, 128), (128,)
-                        kw, kl = self.k_wind, self.k_legendre
-                    else:                                   # one block per (r, j)
-                        gx = min(nG, 65535)
-                        grid, block = (gx, (nG + gx - 1) // gx), (32 if Mc <= 32 else 64,)
-                        kw, kl = self.k_wind_blk, self.k_legendre_blk
-                    if q.wind:
-                        kw(grid, block, (C, tables[0], tables[1], self.off_d, np.int32(self.L), np.int32(nk),
-                                         np.int64(NS), np.int32(nPhi), np.int32(q.wind), np.int32(Mc), G))
-                    else:
-                        kl(grid, block, (C, tables[0], self.off_d, np.int32(self.L), np.int32(nk),
-                                         np.int64(NR), np.int32(nPhi), np.int32(Mc), G))
-                    self.memo[gk] = G
-                if timing:
-                    marks.append(("legendre", st.record()))
-                V = cp.empty((nt * nK * nPhi, nLam), dtype=cp.float32)
-                rows = nt * nK * nPhi
-                fargs = (G, Ph, np.int32(MM), np.int32(nLam), np.int64(nt * nK), np.int32(nBo),
-                         np.int32(nPhi), np.int32(nK), d["ksig"], d["kmask"], np.int32(q.fn),
-                         np.float32(self._p0(q)), np.float32(self._p1(q)), np.int32(Mc), V)
-                if nLam >= 64:
-                    gy, gz = _grid((rows + 15) // 16)
-                    bx = 128 if nLam >= 128 else 64
-                    self.k_fourier(((nLam + bx - 1) // bx, gy, gz), (bx,), fargs,
-                                   shared_mem=16 * nBo * MM * 8)
-                else:                                 # few columns: one thread per (row, lam)
-                    gx, gy = _flat(rows * nLam, 128)
-                    self.k_fourier_rows((gx, gy), (128,), fargs)
-                if timing:
-                    marks.append(("fourier", st.record()))
-                V = V.reshape(nt, nK, nPhi, nLam)
-                V = self._spatial(V, co)
+                V = self._chunk(x, t0, nt, mark)
+                if xp is None:
+                    V = self._spatial(V, co)
+                else:                           # <p_s X> / <p_s> over the horizontal means
+                    P = self._chunk(xp, t0, nt, mark)
+                    V = self._spatial(V * P, co, horizontal) / self._spatial(P, co, horizontal)
+                    V = self._spatial(V, co, ("vertical",))
                 if tco.role == "reduce" and not tco.fold:
                     acc = self._time_accumulate(acc, V, tco, t0)
                 elif nt == nT:
@@ -1355,13 +1418,11 @@ class Engine:
                     if out is None:
                         out = cp.empty((nT,) + V.shape[1:], dtype=cp.float32)
                     out[t0:t0 + nt] = V
-                if timing:
-                    marks.append(("reduce", st.record()))
+                mark("reduce")
             if acc is not None:
                 out = acc
             values = self._arrange(out, sel)
-            if timing:
-                marks.append(("arrange", st.record()))
+            mark("arrange")
         if timing:
             st.synchronize()
             t = {}
@@ -1397,10 +1458,10 @@ class Engine:
         f = fmin_reduce if op == "min" else fmax_reduce
         return f(V, axis=axis, keepdims=True)
 
-    def _spatial(self, V, co):
+    def _spatial(self, V, co, which=("longitude", "latitude", "vertical")):
         for c, ax in (("longitude", 3), ("latitude", 2), ("vertical", 1)):
             p = co[c]
-            if p.role == "reduce" and not p.fold:
+            if c in which and p.role == "reduce" and not p.fold:
                 V = self._red(V, ax, p.op, p.weights)
         return V
 
