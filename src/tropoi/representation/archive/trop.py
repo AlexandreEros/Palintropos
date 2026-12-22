@@ -335,6 +335,28 @@ def _cache_directory() -> Path:
     return base
 
 
+def _remove_copy(holder, in_use):
+    in_use.close()
+    shutil.rmtree(holder, ignore_errors=True)
+
+
+def _remove_abandoned(cache):
+    """Copies whose process was killed before it could remove them. Windows refuses to rename
+    a directory with an open file (``in-use``); elsewhere the process id decides."""
+    for holder in cache.glob("trop-*-*"):
+        try:
+            if os.name == "nt":
+                holder = holder.rename(holder.with_name("removing-" + holder.name))
+            else:
+                os.kill(int(holder.name.split("-")[1]), 0)
+                continue                                # still running
+        except ProcessLookupError:
+            pass
+        except (OSError, ValueError):
+            continue
+        shutil.rmtree(holder, ignore_errors=True)
+
+
 def unpacked(path) -> Path:
     """The capsule as a run directory, for the readers that open files by name
     (``tropoi view``, ``tropoi plot``). It lives in the user's cache for as
@@ -343,8 +365,10 @@ def unpacked(path) -> Path:
     stat = path.stat()
     key = (str(path), stat.st_mtime_ns, stat.st_size)
     if key not in _UNPACKED:
-        holder = Path(tempfile.mkdtemp(prefix="trop-", dir=_cache_directory()))
-        atexit.register(shutil.rmtree, holder, ignore_errors=True)
+        cache = _cache_directory()
+        _remove_abandoned(cache)
+        holder = Path(tempfile.mkdtemp(prefix=f"trop-{os.getpid()}-", dir=cache))
+        atexit.register(_remove_copy, holder, open(holder / "in-use", "w"))
         root = holder / path.stem
         root.mkdir()
         with Trop(path) as trop:

@@ -254,7 +254,7 @@ tropoi run two-vortices-quick
 ```
 
 On an MX110 the whole run took about 30 s (measured 2026-09-23). The command
-prints the absolute path of the run it wrote under `runs/` and updates
+prints the absolute path of the `.trop` file it wrote under `runs/` and updates
 `runs/latest_run.txt`.
 
 Every experiment is a named definition, a document of your own, or one that
@@ -268,9 +268,9 @@ tropoi run williamson5               # Williamson 5 at T42
 tropoi run earth-gray-dry --duration "10 d"              # gray-radiation dry Earth, checkpointed
 tropoi run rh4 --set planet.rotation_period="12 h"       # change one physical input
 tropoi run my_planet.toml            # a document of your own (extends = "earth-gray-dry", ...)
-tropoi view runs/<run-directory>     # explore a saved run in the browser
+tropoi view runs/<run>.trop          # explore a saved run in the browser
 tropoi viewer                        # choose a run under runs/ and explore it on the GPU
-tropoi viewer runs/<run-directory>   # the same, for one run
+tropoi viewer runs/<run>.trop        # the same, for one run
 ```
 
 A document is TOML in sections that mean the same thing for every model
@@ -287,31 +287,47 @@ tropoi run airless --config tests/fixtures/airless/ceres-equatorial-column.airle
 
 ## Outputs and saved runs
 
-Each run writes a self-contained directory containing:
+A completed run is one self-contained file, `runs/<run>.trop`. It opens in
+anyone's viewer, without the run's directory, its dataset or this checkout. It is
+an ordinary ZIP file holding four NumPy arrays, all with the same five axes (time,
+variable, layer or interface, latitude or degree, longitude or order) and each with
+its own sample times:
 
-- `manifest.json` and `config.json`: the full configuration plus provenance
-  (Git commit and worktree state, GPU, library versions).
-- `diagnostics/timeseries.csv`: the conservation diagnostics, one row per
-  accepted step.
-- `diagnostics/spectra.npz` (BVE runs only): degree spectra of energy and
-  enstrophy, every tenth recorded step.
-- Saved spectral states and their time axis.
+| Array | Contents | Space |
+|---|---|---|
+| `atmosphere.npy` | the prognostics on levels: ζ, δ, T (PE), ζ, δ, φ (SWE) or ζ (BVE) | spectral |
+| `surface.npy` | ln pₛ (PE), surface temperature | spectral, grid |
+| `substrate.npy` | ground temperature, by depth | grid |
+| `radiation.npy` | longwave and shortwave fluxes at the layer interfaces | grid |
+
+`trop.json` says what each variable is (units, representation, scale and offset),
+gives the times, levels, grid and constants, and keeps the exact command line and the
+resolved configuration. `run/` holds the run's own records: diagnostics time series,
+spectra, the manifest. An array the model has no use for has no samples.
+
+```python
+import numpy as np, json, zipfile
+arrays = np.load("runs/my-run.trop")         # arrays["atmosphere"], arrays["surface"], ...
+about = json.loads(zipfile.ZipFile("runs/my-run.trop").read("trop.json"))
+```
+
+While it runs, a simulation writes a directory (states, checkpoints), so that an
+interrupted run can be resumed by the same command. When it completes, the capsule is
+written, compared value by value with that directory, and only then is the directory
+deleted. `--keep-intermediates` keeps it; a run that others will continue from
+(`--continue-from`) needs its checkpoints, so keep them there. `tropoi finalize RUN_DIR`
+does the same for a completed directory. Airless runs still write a directory.
 
 A run renders no images. Draw them afterwards with `tropoi plot RUN`
-(written to `RUN/assets/`), or ask the run for its older image products with
+(written to `RUN-assets/` beside the capsule), or ask the run for its older image products with
 `--plot diagnostics`, `--plot snapshots`, `--plot summary` or `--plot all`.
 
 How many states are saved is controlled by `--n-snapshots N` (default 5,
 including `t = 0` and the end). States and diagnostics are always written,
 whatever `--plot` selects.
 
-Each solver saves its states under its own file names:
-
-| Solver | Spectral states | Time axis | Also saved |
-|---|---|---|---|
-| BVE | `vorticity_coeffs.npy` | `bve_snapshot_times.npy` | `vorticity_grid.npy` (gridded vorticity) |
-| SWE | `swe_coeffs.npy` | `swe_snapshot_times.npy` | |
-| PE | `pe_coeffs.npy` | `pe_snapshot_times.npy` | |
+Radiative runs save the fluxes less often than the states, every fourth saved state
+by default; `output.radiation_interval_steps = N` saves them every N steps instead.
 
 **Inspect a run from the shell.** This works without a GPU and never
 initializes CUDA:
@@ -327,7 +343,7 @@ run memory-maps its arrays without CUDA:
 ```python
 from tropoi.representation.archive import open_simulation
 
-sim = open_simulation("runs")                # a run directory, or a base dir with latest_run.txt
+sim = open_simulation("runs")                # a .trop file, a run directory, or a base dir with latest_run.txt
 sim.times                                    # saved times in seconds
 snap = sim[-1]                               # index of a saved output, not a time
 snap.state["zeta"].coeffs                    # read-only (l, m) coefficient view
@@ -341,7 +357,7 @@ times and the diagnostics panels:
 ```python
 from tropoi.representation.visual.views import Map, StreamfunctionContours
 
-sim.plot()                                   # default overview -> RUN/assets/overview.png
+sim.plot()                                   # default overview -> RUN-assets/overview.png
 sim[-1].plot("flow.png", Map(None, vectors=StreamfunctionContours()))  # streamlines alone
 sim.quantities()                             # what this run can draw: meaning, units, cadence
 ```

@@ -314,6 +314,28 @@ def test_records_cannot_escape_the_unpacked_directory(tmp_path, monkeypatch):
     assert not list(tmp_path.rglob("escaped"))
 
 
+def test_copies_left_by_a_killed_process_are_removed(run_dir, tmp_path, monkeypatch):
+    import subprocess
+    import sys
+    from pathlib import Path
+    cache = tmp_path / "cache"
+    monkeypatch.setenv("TROPOI_CACHE_DIR", str(cache))
+    capsule = finalize_run(run_dir)
+    script = ("import os, sys\nfrom tropoi.representation.archive.trop import unpacked\n"
+              "print(unpacked(sys.argv[1]), flush=True)\nos._exit(9)")
+    left = subprocess.run([sys.executable, "-c", script, str(capsule)], capture_output=True,
+                          text=True, check=False).stdout.strip()
+    assert [p.name for p in cache.iterdir()] == [Path(left).parent.name]
+    mine = unpacked(capsule)
+    assert mine.is_dir() and [p.name for p in cache.iterdir()] == [mine.parent.name]
+
+
+def test_a_capsule_cannot_be_continued_and_says_what_can(run_dir):
+    from tropoi.run.continuation import ContinuationError, ParentCheckpoint
+    with pytest.raises(ContinuationError, match="--keep-intermediates"):
+        ParentCheckpoint(finalize_run(run_dir), {}, physics=True, code={}, environment={})
+
+
 # -- cadences -------------------------------------------------------------------------------
 
 def test_the_flux_cadence_does_not_change_existing_configurations():

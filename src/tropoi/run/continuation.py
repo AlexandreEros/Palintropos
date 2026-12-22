@@ -50,6 +50,8 @@ from typing import Any, Optional
 
 import numpy as np
 
+from tropoi.representation.archive.trop import is_trop
+
 __all__ = ["OBSERVATION_FIELDS", "ContinuationError", "ParentCheckpoint", "numerical_difference",
            "environment_difference", "ReferenceComparison", "PARENT_RECORD",
            "VERIFICATION_RECORD", "FINAL_FILES"]
@@ -150,6 +152,10 @@ class ParentCheckpoint:
         self.path = pathlib.Path(path).resolve()
         if not self.path.is_file():
             raise ContinuationError(f"{path}: no such checkpoint")
+        if is_trop(self.path):
+            raise ContinuationError(
+                f"{path}: a finished capsule has no checkpoints. Run the parent with "
+                f"--keep-intermediates and name one of its checkpoints/checkpoint-s<step>.npz")
         try:
             self.arrays, self.meta = read_checkpoint(self.path)
         except CheckpointError as exc:

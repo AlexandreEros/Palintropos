@@ -44,7 +44,8 @@ src/tropoi/
 ├── representation/      what is recorded and shown
 │   ├── identity.py          which configuration keys carry a run's scientific identity (stdlib)
 │   ├── diagnostics/         per-core recorders, CSV/NPZ records and diagnostic figures
-│   ├── archive/             capsule reader (open_simulation), versioned schema, run-capsule writer,
+│   ├── archive/             capsule reader (open_simulation), versioned schema, run-directory writer,
+│   │                        the .trop capsule format (trop.py, CPU-only),
 │   │                        saved resolved initial states (initial_state.py, CPU-only),
 │   │                        saved prepared terrain (prepared_terrain.py, CPU-only),
 │   │                        Held–Suarez experiment directories (held_suarez.py, CPU-only),
@@ -370,12 +371,42 @@ reconstruct frames from persisted run arrays. PNGs are written to
 same-directory temporary siblings and atomically replaced, so only complete
 images can become run artifacts.
 
+**The result of a completed run is one `.trop` file** (`representation/archive/trop.py`,
+format `palintropos.trop/1`): a ZIP file with `atmosphere.npy`, `surface.npy`,
+`substrate.npy` and `radiation.npy`, `trop.json`, and the run's records under `run/`.
+Every array has the axes (time, variable, layer or interface, latitude or degree,
+longitude or order) and its own times. Values are stored in the precision the
+model holds them in: a gridded temperature is its anomaly plus a recorded offset.
+`surface.npy` mixes a spectral variable (ln pₛ, in the corner `[:L+1, :L+1]`) and a
+gridded one (`[:nlat, :nlon]`), so it is complex, and `trop.json` gives each variable's
+extent. The atmosphere and surface arrays share their times. The fluxes are those of the
+radiation call in force at the sampled step, and `state_steps` names the state each was
+computed from.
+
+`run/finalize.py` makes it, after the run has recorded its completion:
+
+1. stream the directory's samples and records into `<run>.trop.partial`;
+2. read that file back and compare every value and record with its source;
+3. rename it to `<run>.trop` (atomic), and point `latest_run.txt` at it;
+4. unless `--keep-intermediates`, rename the directory to `<run>.removing` and delete it.
+
+A failure before step 3 leaves the directory as it was. After it, the same command (or
+`tropoi finalize`) verifies the capsule against the configuration and finishes step 4. A run that
+has not completed is never finalized, so it stays resumable. Checkpoints are not
+in the capsule: they only serve to resume or continue a run.
+
+The GPU viewer reads the arrays directly. Readers written for run directories
+(`open_simulation`, `tropoi view`, `plot`, `inspect`) open an unpacked copy in a cache directory
+(`TROPOI_CACHE_DIR`), removed when the process ends; its layout is that of a run directory,
+below. Airless runs are independent columns without an atmosphere and keep only their
+last cycles, so they still end as a directory.
+
 A run directory holds its evidence (configuration and manifest, saved
 states, time axis, `diagnostics/`), any image products explicitly requested
 from the runner with `--plot` (none by default), and `assets/`. `assets/` holds
 figures and sidecars drawn later from the saved run (`tropoi plot`,
-`Simulation.plot`, via `representation/visual/compose.py`). It is the only
-place post-run plotting writes inside a run. It never enters the run id or
+`Simulation.plot`, via `representation/visual/compose.py`), or `<run>-assets/` beside a
+capsule. It is the only place post-run plotting writes. It never enters the run id or
 the completion status, and `--overwrite` sweeps it. Runs committed on
 purpose live in `docs/runs/<run-id>/` with a `SHA256SUMS` receipt that
 covers the evidence only, never `assets/` ([docs/runs/README.md](runs/README.md)).
@@ -410,7 +441,7 @@ gray rather than an ordinary zero. `FigureTimeline` freezes one magnitude
 normalization from the complete sequence before rendering either individual
 frames or the representative overview.
 
-A current run capsule looks like this:
+A BVE run directory looks like this:
 
 ```text
 runs/
@@ -515,7 +546,8 @@ older capsules and saying so ([SAVED_RUNS.md](../src/tropoi/temporal/SAVED_RUNS.
 
 A capsule is reproducible when it archives the fully expanded canonical CLI
 invocation that produced it ([reproducibility policy](REPRODUCIBILITY.md));
-no capsule does so yet (issue #124). Beyond that, a capsule is reproducible
+a `.trop` capsule keeps the exact arguments given to the public CLI, but not yet
+their full expansion (issue #124). Beyond that, a capsule is reproducible
 only to the extent recorded by its manifest. Runs from
 a dirty tree require the uncommitted patch as well as the commit, and the
 current `random_low_l` scenario does not record an RNG seed. Treat those as
@@ -525,7 +557,7 @@ Diagnostic plots can be regenerated from the saved authoritative CSV/NPZ data
 without rerunning the model:
 
 ```powershell
-python -c "from pathlib import Path; from tropoi.representation.diagnostics.bve import plot_diagnostics; r=Path('runs'); plot_diagnostics(r/(r/'latest_run.txt').read_text().strip())"
+python -c "from pathlib import Path; from tropoi.representation.diagnostics.bve import plot_diagnostics; r=Path('runs'); plot_diagnostics(r/'<run-id>')"
 ```
 
 ## How to add or compare a backend

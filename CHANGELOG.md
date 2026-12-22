@@ -23,6 +23,23 @@ software, never a planetary result:
 
 ### Added
 
+- **production** — **A completed run is one `.trop` file.** BVE, SWE, PE, Held–Suarez and
+  radiative runs now end as `runs/<run>.trop`, a ZIP file with `atmosphere.npy`,
+  `surface.npy` (which now holds ln pₛ), `substrate.npy` and `radiation.npy`, five axes
+  each with their own times, and `trop.json`: units, grids, constants, the original
+  command line and the resolved configuration. It replaces the run directory, which is deleted
+  with its checkpoints once the capsule has been compared with it value by value.
+  `--keep-intermediates` keeps it, and `--continue-from` needs it. An interrupted run is resumed as before.
+  `tropoi finalize RUN_DIR` finishes a completed directory. `run_initial_state` returns
+  the capsule. Every reader takes capsules as well as earlier directories. The computed
+  states are unchanged. Airless runs still write a directory
+  ([format](docs/ARCHITECTURE.md#output-capsules-and-provenance)).
+- **production** — **Radiative fluxes are saved**: upward and downward longwave and shortwave
+  and the direct beam, at every layer interface, every fourth saved state
+  (`output.radiation_interval_steps`). Held–Suarez runs also save their last state, which
+  only the checkpoint held.
+- **opt-in** — `tropoi viewer` opens `.trop` files directly, and shows from them the surface
+  and ground temperatures, the radiative fluxes and their net.
 - **opt-in** — `tropoi viewer [RUN ...]`, a GPU viewer in a desktop window, on Windows and
   Linux. It holds every saved state of a BVE, SWE or PE run in GPU memory; time, σ, latitude
   and longitude each take an axis, playback, a fixed value or a reduction (over all or part of

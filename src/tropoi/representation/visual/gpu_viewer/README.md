@@ -16,8 +16,19 @@ evaluator. In the spectral domain (D), degree n and order m take the place
 of latitude and longitude, and the stored coefficients themselves are shown:
 power, or magnitude and phase.
 
-It reads runs through `viewer_manifest`, as `tropoi view` does, and never
-writes to them.
+It opens a `.trop` capsule by streaming its arrays into GPU memory, without
+unpacking it, and the directory of an unfinished or earlier run through
+`viewer_manifest`, as `tropoi view` does. It never writes to either.
+
+**Gridded quantities.** From a capsule it also shows surface and ground temperature, the
+longwave and shortwave fluxes at the layer interfaces, and their net (downward positive).
+They are saved values, not synthesised: axes are the native nodes, a fixed value takes
+the nearest one, and time and the vertical are the quantity's own (depth for the ground,
+σ interfaces for the fluxes, usually fewer times than the winds). Changing quantity keeps the nearest
+time. Reductions follow the rules below, with depth weighted by layer thickness; a
+vertical mean of the fluxes is refused, since interfaces have no thickness. Spectra,
+the band, pₛ weights and blending between states do not apply. They are held as float32; an
+array that would not leave enough GPU memory is left out, and choosing it says so.
 
 ```
 tropoi viewer                 # choose among the runs under runs/ and docs/runs/ here
@@ -50,7 +61,7 @@ does that.
 - hydrostatic geopotential and height;
 - σ̇, mass-flux divergences and the surface-pressure tendency;
 - the meridional streamfunction;
-- surface and ground temperatures (grid resources, not spectral);
+- surface and ground temperatures of a run directory (a capsule has them here);
 - terrain;
 - fixed pressure or height surfaces;
 - recorded series;
@@ -236,7 +247,8 @@ set and then reduced on the GPU.
 
 ## GPU path
 
-Each evaluation runs these stages on one CUDA stream:
+A gridded quantity is indexed and reduced with CuPy, then drawn by the same display stage.
+For a spectral one, each evaluation runs these stages on one CUDA stream:
 
 1. `prepare` sums the time and vertical taps (CSR) of the stored
    coefficients and multiplies each by its band factor (1 or 0). For winds
