@@ -105,6 +105,10 @@
       "tropoi.physics.thermodynamics.kappa": "R / c_p(T) of a mixture; no caller in the package",
       "tropoi.representation.visual.atmosphere.dequantize_columns": "NumPy reference of the atmosphere page's browser-side dequantization, used by tests to bound the quantization error; no workflow starts here",
       "tropoi.representation.visual.colour.srgb_encode": "colour helper; the sky page encodes sRGB in JavaScript, so no Python caller exists",
+      "tropoi.representation.visual.gpu_viewer.archive.discover": "blocking archive search used by tools/spectral_gpu_viewer and the tests; `tropoi viewer` polls archive.Search instead",
+      "tropoi.representation.visual.gpu_viewer.display.log_ticks": "axis helper of the GPU viewer window, picked by a conditional expression static analysis does not follow",
+      "tropoi.representation.visual.gpu_viewer.display.value_ticks": "axis helper of the GPU viewer window, picked by a conditional expression static analysis does not follow",
+      "tropoi.representation.visual.gpu_viewer.window.render_png": "headless render of one selection, used by tools/spectral_gpu_viewer (png); no workflow starts here",
       "tropoi.representation.visual.swe.build_swe_snapshot_timeline": "exported timeline builder (alias build_swe_timeline) used directly by tests; no caller in the package",
       "tropoi.representation.visual.timeline.build_timeline_overview": "exported but used nowhere in src or tests; kept as API surface",
       "tropoi.run.custom.prepare.pad_coefficients": "helper that a user calls before prepare_*_state to zero-pad coefficients; no workflow starts here",
@@ -119,7 +123,7 @@
     }
   },
   "discovered": {
-    "classes": 268,
+    "classes": 284,
     "cli_handlers": {
       "cli-capsule-command": "tropoi.cli.capsule._command",
       "cli-gen": "tropoi.cli.main._cmd_gen",
@@ -134,7 +138,8 @@
       "cli-run-pe": "tropoi.cli.main._cmd_run_pe",
       "cli-run-swe": "tropoi.cli.main._cmd_run_swe",
       "cli-terrain-run-prepare": "tropoi.cli.terrain.run_prepare",
-      "cli-view": "tropoi.cli.main._cmd_view"
+      "cli-view": "tropoi.cli.main._cmd_view",
+      "cli-viewer": "tropoi.cli.main._cmd_viewer"
     },
     "entry_point_candidates": {
       "tropoi.physics.column.thin_atmosphere_mass_kg": [
@@ -181,6 +186,18 @@
       ],
       "tropoi.representation.visual.colour.srgb_encode": [
         "tropoi.representation.visual.colour.srgb_encode"
+      ],
+      "tropoi.representation.visual.gpu_viewer.archive.discover": [
+        "tropoi.representation.visual.gpu_viewer.archive.discover"
+      ],
+      "tropoi.representation.visual.gpu_viewer.display.log_ticks": [
+        "tropoi.representation.visual.gpu_viewer.display.log_ticks"
+      ],
+      "tropoi.representation.visual.gpu_viewer.display.value_ticks": [
+        "tropoi.representation.visual.gpu_viewer.display.value_ticks"
+      ],
+      "tropoi.representation.visual.gpu_viewer.window.render_png": [
+        "tropoi.representation.visual.gpu_viewer.window.render_png"
       ],
       "tropoi.representation.visual.sky.optical_depth_diagnostic": [
         "tropoi.representation.visual.sky.optical_depth_diagnostic"
@@ -270,16 +287,16 @@
         "tropoi.temporal.hooks.rk4_real_axis_limit"
       ]
     },
-    "functions": 2273,
-    "modules": 217,
-    "packages": 32
+    "functions": 2428,
+    "modules": 225,
+    "packages": 33
   },
   "limits": {
     "call_sites": {
-      "builtin": 5247,
-      "external": 3288,
-      "internal": 4134,
-      "unresolved": 5557
+      "builtin": 5776,
+      "external": 3763,
+      "internal": 4403,
+      "unresolved": 6311
     },
     "dynamic_import_sites": {
       "tropoi.representation.archive.writer": 1
@@ -295,6 +312,7 @@
       "tropoi.representation",
       "tropoi.representation.diagnostics",
       "tropoi.representation.visual",
+      "tropoi.representation.visual.gpu_viewer",
       "tropoi.run",
       "tropoi.run.airless",
       "tropoi.run.bve",
@@ -343,6 +361,9 @@
         "README.md",
         "sky_view.html",
         "terrain_globe.html"
+      ],
+      "tropoi.representation.visual.gpu_viewer": [
+        "README.md"
       ],
       "tropoi.run": [
         "README.md"
@@ -606,6 +627,18 @@
           "tropoi.cli.main._cmd_view"
         ]
       },
+      "cli-viewer": {
+        "packages": [
+          "tropoi.cli",
+          "tropoi.representation.archive",
+          "tropoi.representation.visual",
+          "tropoi.representation.visual.gpu_viewer",
+          "tropoi.spatial"
+        ],
+        "roots": [
+          "tropoi.cli.main._cmd_viewer"
+        ]
+      },
       "custom-initial-states": {
         "packages": [
           "tropoi.representation.archive",
@@ -689,15 +722,15 @@
         ]
       }
     },
-    "classes": 268,
+    "classes": 284,
     "classes_in_inheritance_overview": 25,
     "containment": {
-      "class": 268,
-      "module": 124,
-      "package": 26
+      "class": 284,
+      "module": 127,
+      "package": 27
     },
-    "modules": 217,
-    "package_pages": 32
+    "modules": 225,
+    "package_pages": 33
   },
   "rules": {
     "cli_handlers": "every <parser>.set_defaults(<keyword>=<function>) handler gets calls/cli-<name>.mmd",
@@ -707,6 +740,6 @@
   },
   "scope_file": {
     "path": "docs/architecture/entry-points.toml",
-    "sha256": "aa11fca172aea87bfaa92c8d3ae40a900ef0041a75b49de4e6405ce1ea7cd2f0"
+    "sha256": "fdcaabdc533194d53cbf3d4f33a81d4987b7a31f0072ac58528dff775ba6011c"
   }
 }

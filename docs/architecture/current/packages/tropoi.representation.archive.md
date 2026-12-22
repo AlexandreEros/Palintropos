@@ -53,6 +53,7 @@ flowchart LR
     p_tropoi_orepresentation["package representation"]
     p_tropoi_orepresentation_odiagnostics["package representation.diagnostics"]
     p_tropoi_orepresentation_ovisual["package representation.visual"]
+    p_tropoi_orepresentation_ovisual_ogpu__viewer["package representation.visual.gpu#95;viewer"]
     p_tropoi_orun["package run"]
     p_tropoi_orun_obve["package run.bve"]
     p_tropoi_orun_ocustom["package run.custom"]
@@ -98,6 +99,8 @@ flowchart LR
     p_tropoi_orepresentation_ovisual -->|2| n_tropoi_orepresentation_oarchive_oprepared__terrain
     p_tropoi_orepresentation_ovisual -->|1| n_tropoi_orepresentation_oarchive_oviewer__manifest
     p_tropoi_orepresentation_ovisual -.->|1| n_tropoi_orepresentation_oarchive_owriter
+    p_tropoi_orepresentation_ovisual_ogpu__viewer -->|1| n_tropoi_orepresentation_oarchive_olocal__resource
+    p_tropoi_orepresentation_ovisual_ogpu__viewer -->|1| n_tropoi_orepresentation_oarchive_oviewer__manifest
     p_tropoi_orun -.->|1| n_tropoi_orepresentation_oarchive_oschema
     p_tropoi_orun -.->|1| n_tropoi_orepresentation_oarchive_owriter
     p_tropoi_orun_obve -.->|1| n_tropoi_orepresentation_oarchive_oschema
@@ -133,6 +136,7 @@ flowchart LR
     class p_tropoi_orepresentation other
     class p_tropoi_orepresentation_odiagnostics other
     class p_tropoi_orepresentation_ovisual other
+    class p_tropoi_orepresentation_ovisual_ogpu__viewer other
     class p_tropoi_orun other
     class p_tropoi_orun_obve other
     class p_tropoi_orun_ocustom other
@@ -308,5 +312,6 @@ classDiagram
 * [`calls/cli-run-swe.mmd`](../calls/cli-run-swe.mmd)
 * [`calls/cli-terrain-run-prepare.mmd`](../calls/cli-terrain-run-prepare.mmd)
 * [`calls/cli-view.mmd`](../calls/cli-view.mmd)
+* [`calls/cli-viewer.mmd`](../calls/cli-viewer.mmd)
 * [`calls/custom-initial-states.mmd`](../calls/custom-initial-states.mmd)
 * [`calls/sky-saved-column.mmd`](../calls/sky-saved-column.mmd)

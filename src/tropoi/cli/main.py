@@ -12,6 +12,8 @@ Command tree::
     tropoi list scenarios       initial-condition scenarios
     tropoi inspect EXPERIMENT   the resolved experiment, before running it
     tropoi inspect RUN_PATH     summarize a finished run from its manifest
+    tropoi view RUN [RUN ...]   explore saved runs in a browser (Viewer 3.1)
+    tropoi viewer [RUN ...]     explore saved runs on the GPU, in a window
     tropoi plot RUN_PATH        draw a saved run (maps, overlays, diagnostics)
     tropoi gen [...]            demo planet + summary plot
     tropoi recompile [...]      clear/verify the CuPy kernel cache
@@ -1287,6 +1289,21 @@ def _cmd_view(args: argparse.Namespace) -> int:
     return 0
 
 
+def _cmd_viewer(args: argparse.Namespace) -> int:
+    try:
+        from tropoi.representation.visual.gpu_viewer.launch import launch
+        return launch(args.runs, dict(out=args.out, size=args.size))
+    except (KeyError, ValueError, OSError, RuntimeError, MemoryError) as err:
+        return _error(str(err))
+
+
+def _window_size(text: str) -> str:
+    w, _, h = text.lower().partition("x")
+    if not (w.isdigit() and h.isdigit() and int(w) >= 1000 and int(h) >= 700):
+        raise argparse.ArgumentTypeError("expected WIDTHxHEIGHT of at least 1000x700")
+    return text
+
+
 def _cmd_recompile(args: argparse.Namespace) -> int:
     return clear_cache.run(args)
 
@@ -1414,6 +1431,22 @@ def build_parser() -> argparse.ArgumentParser:
     view_parser.add_argument("--backend", choices=["cpu", "cuda"], default="cpu",
                              help="Spectral evaluation backend (default: CPU)")
     view_parser.set_defaults(_handler=_cmd_view)
+
+    viewer_parser = commands.add_parser(
+        "viewer", help="Explore saved runs on the GPU, in a desktop window.",
+        description="Open the GPU viewer on BVE, SWE or PE runs with saved spectral states. "
+                    "Given runs, it opens the first and A steps through the others. Given a "
+                    "directory of runs, or nothing (runs/ and docs/runs/ here), it lists "
+                    "what it finds in a window to choose from. Needs a CUDA GPU and pyglet "
+                    "(the 'viewer' extra); 'tropoi view' needs neither and has quantities "
+                    "this viewer does not.")
+    viewer_parser.add_argument("runs", nargs="*", metavar="RUN",
+                               help="Run directories, or directories holding runs")
+    viewer_parser.add_argument("--out", default=".", metavar="DIR",
+                               help="Where the S key saves PNGs [default: the current directory]")
+    viewer_parser.add_argument("--size", type=_window_size, default="1360x760", metavar="WxH",
+                               help="Window size [default: 1360x760]")
+    viewer_parser.set_defaults(_handler=_cmd_viewer)
 
     # tropoi inspect RUN_PATH
     inspect_parser = commands.add_parser(

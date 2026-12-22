@@ -190,6 +190,14 @@
         "function"
       ],
       "source": "tropoi.cli.main",
+      "target": "tropoi.representation.visual.gpu_viewer.launch"
+    },
+    {
+      "kind": "imports",
+      "scopes": [
+        "function"
+      ],
+      "source": "tropoi.cli.main",
       "target": "tropoi.representation.visual.quantities"
     },
     {
@@ -1515,6 +1523,118 @@
       ],
       "source": "tropoi.representation.visual.evaluate",
       "target": "tropoi.temporal.tendencies.shallow_water"
+    },
+    {
+      "kind": "imports",
+      "scopes": [
+        "module"
+      ],
+      "source": "tropoi.representation.visual.gpu_viewer.archive",
+      "target": "tropoi.representation.archive.local_resource"
+    },
+    {
+      "kind": "imports",
+      "scopes": [
+        "module"
+      ],
+      "source": "tropoi.representation.visual.gpu_viewer.archive",
+      "target": "tropoi.representation.archive.viewer_manifest"
+    },
+    {
+      "kind": "imports",
+      "scopes": [
+        "function"
+      ],
+      "source": "tropoi.representation.visual.gpu_viewer.archive",
+      "target": "tropoi.spatial.grids.quadrature"
+    },
+    {
+      "kind": "imports",
+      "scopes": [
+        "module"
+      ],
+      "source": "tropoi.representation.visual.gpu_viewer.contours",
+      "target": "tropoi.representation.visual.gpu_viewer.display"
+    },
+    {
+      "kind": "imports",
+      "scopes": [
+        "module"
+      ],
+      "source": "tropoi.representation.visual.gpu_viewer.display",
+      "target": "tropoi.representation.visual.gpu_viewer.engine"
+    },
+    {
+      "kind": "imports",
+      "scopes": [
+        "module"
+      ],
+      "source": "tropoi.representation.visual.gpu_viewer.engine",
+      "target": "tropoi.representation.visual.gpu_viewer.archive"
+    },
+    {
+      "kind": "imports",
+      "scopes": [
+        "module"
+      ],
+      "source": "tropoi.representation.visual.gpu_viewer.engine",
+      "target": "tropoi.spatial.laplacian"
+    },
+    {
+      "kind": "imports",
+      "scopes": [
+        "module"
+      ],
+      "source": "tropoi.representation.visual.gpu_viewer.launch",
+      "target": "tropoi.representation.visual.gpu_viewer.archive"
+    },
+    {
+      "kind": "imports",
+      "scopes": [
+        "function"
+      ],
+      "source": "tropoi.representation.visual.gpu_viewer.launch",
+      "target": "tropoi.representation.visual.gpu_viewer.picker"
+    },
+    {
+      "kind": "imports",
+      "scopes": [
+        "function"
+      ],
+      "source": "tropoi.representation.visual.gpu_viewer.launch",
+      "target": "tropoi.representation.visual.gpu_viewer.window"
+    },
+    {
+      "kind": "imports",
+      "scopes": [
+        "module"
+      ],
+      "source": "tropoi.representation.visual.gpu_viewer.window",
+      "target": "tropoi.representation.visual.gpu_viewer.archive"
+    },
+    {
+      "kind": "imports",
+      "scopes": [
+        "module"
+      ],
+      "source": "tropoi.representation.visual.gpu_viewer.window",
+      "target": "tropoi.representation.visual.gpu_viewer.contours"
+    },
+    {
+      "kind": "imports",
+      "scopes": [
+        "module"
+      ],
+      "source": "tropoi.representation.visual.gpu_viewer.window",
+      "target": "tropoi.representation.visual.gpu_viewer.display"
+    },
+    {
+      "kind": "imports",
+      "scopes": [
+        "module"
+      ],
+      "source": "tropoi.representation.visual.gpu_viewer.window",
+      "target": "tropoi.representation.visual.gpu_viewer.engine"
     },
     {
       "kind": "imports",
@@ -6002,6 +6122,125 @@
       ],
       "third_party_imports": [
         "numpy"
+      ]
+    },
+    {
+      "category": "code",
+      "dynamic_import_calls": 0,
+      "id": "tropoi.representation.visual.gpu_viewer.archive",
+      "is_package": false,
+      "path": "tropoi/representation/visual/gpu_viewer/archive.py",
+      "stdlib_imports": [
+        "__future__",
+        "concurrent",
+        "dataclasses",
+        "functools",
+        "math",
+        "pathlib",
+        "time"
+      ],
+      "third_party_imports": [
+        "cupy",
+        "numpy"
+      ]
+    },
+    {
+      "category": "code",
+      "dynamic_import_calls": 0,
+      "id": "tropoi.representation.visual.gpu_viewer.contours",
+      "is_package": false,
+      "path": "tropoi/representation/visual/gpu_viewer/contours.py",
+      "stdlib_imports": [
+        "__future__",
+        "functools",
+        "math"
+      ],
+      "third_party_imports": [
+        "numpy"
+      ]
+    },
+    {
+      "category": "code",
+      "dynamic_import_calls": 0,
+      "id": "tropoi.representation.visual.gpu_viewer.display",
+      "is_package": false,
+      "path": "tropoi/representation/visual/gpu_viewer/display.py",
+      "stdlib_imports": [
+        "__future__",
+        "math"
+      ],
+      "third_party_imports": [
+        "numpy"
+      ]
+    },
+    {
+      "category": "code",
+      "dynamic_import_calls": 0,
+      "id": "tropoi.representation.visual.gpu_viewer.engine",
+      "is_package": false,
+      "path": "tropoi/representation/visual/gpu_viewer/engine.py",
+      "stdlib_imports": [
+        "__future__",
+        "collections",
+        "dataclasses",
+        "hashlib",
+        "math",
+        "struct",
+        "time",
+        "zlib"
+      ],
+      "third_party_imports": [
+        "cupy",
+        "numpy"
+      ]
+    },
+    {
+      "category": "code",
+      "dynamic_import_calls": 0,
+      "id": "tropoi.representation.visual.gpu_viewer.launch",
+      "is_package": false,
+      "path": "tropoi/representation/visual/gpu_viewer/launch.py",
+      "stdlib_imports": [
+        "__future__",
+        "os",
+        "pathlib",
+        "platform"
+      ],
+      "third_party_imports": [
+        "cupy",
+        "pyglet"
+      ]
+    },
+    {
+      "category": "code",
+      "dynamic_import_calls": 0,
+      "id": "tropoi.representation.visual.gpu_viewer.picker",
+      "is_package": false,
+      "path": "tropoi/representation/visual/gpu_viewer/picker.py",
+      "stdlib_imports": [
+        "__future__"
+      ],
+      "third_party_imports": [
+        "pyglet"
+      ]
+    },
+    {
+      "category": "code",
+      "dynamic_import_calls": 0,
+      "id": "tropoi.representation.visual.gpu_viewer.window",
+      "is_package": false,
+      "path": "tropoi/representation/visual/gpu_viewer/window.py",
+      "stdlib_imports": [
+        "__future__",
+        "dataclasses",
+        "math",
+        "pathlib",
+        "time"
+      ],
+      "third_party_imports": [
+        "cupy",
+        "numpy",
+        "pyglet"
       ]
     },
     {

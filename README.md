@@ -35,8 +35,10 @@ What it can do today:
   as Mercury, run from a preset or a configuration file.
 - **Exploration.** An offline browser viewer (`tropoi view`) with maps,
   sections, profiles, time series, reductions, streamlines and
-  streamfunctions, and saved runs that reopen from Python or the shell with
-  their configuration and provenance.
+  streamfunctions; a GPU viewer in a desktop window (`tropoi viewer`) that
+  holds every saved state of a run in GPU memory and plays through any
+  coordinate; and saved runs that reopen from Python or the shell with their
+  configuration and provenance.
 
 **Where it stands (v0.4.0).** Palintropos is research software in active
 development. Experiments are currently set up from presets, configuration
@@ -223,7 +225,10 @@ the corresponding package is `cupy-cuda12x==13.4.0`; install only one CuPy
 package. That exact alternative dependency combination is not established
 by the recorded Colab benchmarks above. Reading NetCDF elevation
 files ([src/tropoi/spatial/terrain/IMPORT.md](src/tropoi/spatial/terrain/IMPORT.md)) also needs
-`pip install -e ".[terrain]"` (netCDF4). If PowerShell blocks venv
+`pip install -e ".[terrain]"` (netCDF4). The GPU viewer, `tropoi viewer`, needs
+`pip install -e ".[viewer]"` (pyglet, which draws its window) and the same
+NVIDIA GPU and CUDA setup as the simulations. It runs natively on Windows; WSL
+is not needed. The browser viewer, `tropoi view`, needs neither. If PowerShell blocks venv
 activation, run `Set-ExecutionPolicy -Scope Process -ExecutionPolicy Bypass`,
 which applies to the current session only, and activate again.
 
@@ -264,6 +269,8 @@ tropoi run earth-gray-dry --duration "10 d"              # gray-radiation dry Ea
 tropoi run rh4 --set planet.rotation_period="12 h"       # change one physical input
 tropoi run my_planet.toml            # a document of your own (extends = "earth-gray-dry", ...)
 tropoi view runs/<run-directory>     # explore a saved run in the browser
+tropoi viewer                        # choose a run under runs/ and explore it on the GPU
+tropoi viewer runs/<run-directory>   # the same, for one run
 ```
 
 A document is TOML in sections that mean the same thing for every model

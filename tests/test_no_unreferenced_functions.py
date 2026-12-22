@@ -46,6 +46,8 @@ ALLOWED: dict[str, str] = {
     "do_" + "GET": (
         "Viewer _Handler overrides BaseHTTPRequestHandler's GET callback; "
         "the standard library dispatches requests using the HTTP method name."),
+    "on_mouse_" + "motion": "GPU viewer picker: pyglet dispatches window events by this name.",
+    "on_text_" + "motion": "GPU viewer window: pyglet dispatches window events by this name.",
 }
 
 #: Sources carry non-ASCII (the operator comments), so every read names UTF-8:

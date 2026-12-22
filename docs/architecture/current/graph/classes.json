@@ -3134,6 +3134,514 @@
     },
     {
       "decorators": [
+        "dataclass"
+      ],
+      "external_bases": [],
+      "id": "tropoi.representation.visual.gpu_viewer.archive.ArchiveInfo",
+      "members": [
+        {
+          "kind": "property",
+          "name": "nlev"
+        },
+        {
+          "kind": "property",
+          "name": "quadrature"
+        },
+        {
+          "kind": "method",
+          "name": "state_bytes"
+        }
+      ],
+      "module": "tropoi.representation.visual.gpu_viewer.archive",
+      "qualname": "ArchiveInfo"
+    },
+    {
+      "decorators": [],
+      "external_bases": [],
+      "id": "tropoi.representation.visual.gpu_viewer.archive.GpuArchive",
+      "members": [
+        {
+          "kind": "method",
+          "name": "__init__"
+        },
+        {
+          "kind": "method",
+          "name": "free"
+        }
+      ],
+      "module": "tropoi.representation.visual.gpu_viewer.archive",
+      "qualname": "GpuArchive"
+    },
+    {
+      "decorators": [],
+      "external_bases": [],
+      "id": "tropoi.representation.visual.gpu_viewer.archive.Search",
+      "members": [
+        {
+          "kind": "method",
+          "name": "__init__"
+        },
+        {
+          "kind": "staticmethod",
+          "name": "_read"
+        },
+        {
+          "kind": "property",
+          "name": "done"
+        },
+        {
+          "kind": "method",
+          "name": "poll"
+        },
+        {
+          "kind": "method",
+          "name": "stop"
+        },
+        {
+          "kind": "method",
+          "name": "wait"
+        }
+      ],
+      "module": "tropoi.representation.visual.gpu_viewer.archive",
+      "qualname": "Search"
+    },
+    {
+      "decorators": [
+        "dataclass"
+      ],
+      "external_bases": [],
+      "id": "tropoi.representation.visual.gpu_viewer.engine.CoordPlan",
+      "members": [],
+      "module": "tropoi.representation.visual.gpu_viewer.engine",
+      "qualname": "CoordPlan"
+    },
+    {
+      "decorators": [
+        "dataclass(frozen=True)"
+      ],
+      "external_bases": [],
+      "id": "tropoi.representation.visual.gpu_viewer.engine.Coordinate",
+      "members": [],
+      "module": "tropoi.representation.visual.gpu_viewer.engine",
+      "qualname": "Coordinate"
+    },
+    {
+      "decorators": [],
+      "external_bases": [],
+      "id": "tropoi.representation.visual.gpu_viewer.engine.Engine",
+      "members": [
+        {
+          "kind": "method",
+          "name": "__init__"
+        },
+        {
+          "kind": "staticmethod",
+          "name": "_arrange"
+        },
+        {
+          "kind": "method",
+          "name": "_chunk"
+        },
+        {
+          "kind": "method",
+          "name": "_evaluate"
+        },
+        {
+          "kind": "method",
+          "name": "_kept"
+        },
+        {
+          "kind": "method",
+          "name": "_limits"
+        },
+        {
+          "kind": "method",
+          "name": "_p0"
+        },
+        {
+          "kind": "method",
+          "name": "_p1"
+        },
+        {
+          "kind": "method",
+          "name": "_red"
+        },
+        {
+          "kind": "method",
+          "name": "_setup"
+        },
+        {
+          "kind": "method",
+          "name": "_source"
+        },
+        {
+          "kind": "method",
+          "name": "_spatial"
+        },
+        {
+          "kind": "method",
+          "name": "_spectral_factors"
+        },
+        {
+          "kind": "staticmethod",
+          "name": "_spectral_reduce"
+        },
+        {
+          "kind": "method",
+          "name": "_spectrum"
+        },
+        {
+          "kind": "method",
+          "name": "_tables"
+        },
+        {
+          "kind": "method",
+          "name": "_time_accumulate"
+        },
+        {
+          "kind": "method",
+          "name": "evaluate"
+        },
+        {
+          "kind": "method",
+          "name": "fetch"
+        },
+        {
+          "kind": "method",
+          "name": "legendre_rows"
+        },
+        {
+          "kind": "method",
+          "name": "legendre_shape"
+        },
+        {
+          "kind": "method",
+          "name": "phases"
+        },
+        {
+          "kind": "method",
+          "name": "present"
+        },
+        {
+          "kind": "method",
+          "name": "present_contours"
+        },
+        {
+          "kind": "method",
+          "name": "present_line"
+        },
+        {
+          "kind": "method",
+          "name": "present_phase"
+        },
+        {
+          "kind": "method",
+          "name": "present_smooth"
+        },
+        {
+          "kind": "method",
+          "name": "present_value"
+        },
+        {
+          "kind": "method",
+          "name": "rearrange"
+        },
+        {
+          "kind": "method",
+          "name": "set_layout"
+        }
+      ],
+      "module": "tropoi.representation.visual.gpu_viewer.engine",
+      "qualname": "Engine"
+    },
+    {
+      "decorators": [],
+      "external_bases": [],
+      "id": "tropoi.representation.visual.gpu_viewer.engine.Memo",
+      "members": [
+        {
+          "kind": "method",
+          "name": "__init__"
+        },
+        {
+          "kind": "method",
+          "name": "__len__"
+        },
+        {
+          "kind": "method",
+          "name": "__setitem__"
+        },
+        {
+          "kind": "staticmethod",
+          "name": "_size"
+        },
+        {
+          "kind": "method",
+          "name": "clear"
+        },
+        {
+          "kind": "method",
+          "name": "get"
+        }
+      ],
+      "module": "tropoi.representation.visual.gpu_viewer.engine",
+      "qualname": "Memo"
+    },
+    {
+      "decorators": [
+        "dataclass"
+      ],
+      "external_bases": [],
+      "id": "tropoi.representation.visual.gpu_viewer.engine.Plan",
+      "members": [],
+      "module": "tropoi.representation.visual.gpu_viewer.engine",
+      "qualname": "Plan"
+    },
+    {
+      "decorators": [
+        "dataclass(frozen=True)"
+      ],
+      "external_bases": [],
+      "id": "tropoi.representation.visual.gpu_viewer.engine.Quantity",
+      "members": [],
+      "module": "tropoi.representation.visual.gpu_viewer.engine",
+      "qualname": "Quantity"
+    },
+    {
+      "decorators": [],
+      "external_bases": [
+        "ValueError"
+      ],
+      "id": "tropoi.representation.visual.gpu_viewer.engine.SelectionError",
+      "members": [],
+      "module": "tropoi.representation.visual.gpu_viewer.engine",
+      "qualname": "SelectionError"
+    },
+    {
+      "decorators": [
+        "dataclass"
+      ],
+      "external_bases": [],
+      "id": "tropoi.representation.visual.gpu_viewer.engine.SpectralPlan",
+      "members": [
+        {
+          "kind": "property",
+          "name": "q"
+        }
+      ],
+      "module": "tropoi.representation.visual.gpu_viewer.engine",
+      "qualname": "SpectralPlan"
+    },
+    {
+      "decorators": [
+        "dataclass(frozen=True)"
+      ],
+      "external_bases": [],
+      "id": "tropoi.representation.visual.gpu_viewer.engine.Spectrum",
+      "members": [
+        {
+          "kind": "property",
+          "name": "power_units"
+        }
+      ],
+      "module": "tropoi.representation.visual.gpu_viewer.engine",
+      "qualname": "Spectrum"
+    },
+    {
+      "decorators": [],
+      "external_bases": [],
+      "id": "tropoi.representation.visual.gpu_viewer.engine.Uploader",
+      "members": [
+        {
+          "kind": "method",
+          "name": "__call__"
+        },
+        {
+          "kind": "method",
+          "name": "__init__"
+        }
+      ],
+      "module": "tropoi.representation.visual.gpu_viewer.engine",
+      "qualname": "Uploader"
+    },
+    {
+      "decorators": [],
+      "external_bases": [],
+      "id": "tropoi.representation.visual.gpu_viewer.window.Measure",
+      "members": [
+        {
+          "kind": "method",
+          "name": "__init__"
+        },
+        {
+          "kind": "method",
+          "name": "finish"
+        },
+        {
+          "kind": "method",
+          "name": "next"
+        },
+        {
+          "kind": "method",
+          "name": "record"
+        },
+        {
+          "kind": "method",
+          "name": "tick"
+        }
+      ],
+      "module": "tropoi.representation.visual.gpu_viewer.window",
+      "qualname": "Measure"
+    },
+    {
+      "decorators": [
+        "dataclass"
+      ],
+      "external_bases": [],
+      "id": "tropoi.representation.visual.gpu_viewer.window.Options",
+      "members": [],
+      "module": "tropoi.representation.visual.gpu_viewer.window",
+      "qualname": "Options"
+    },
+    {
+      "decorators": [],
+      "external_bases": [],
+      "id": "tropoi.representation.visual.gpu_viewer.window.State",
+      "members": [
+        {
+          "kind": "method",
+          "name": "__init__"
+        },
+        {
+          "kind": "method",
+          "name": "advance"
+        },
+        {
+          "kind": "method",
+          "name": "allowed"
+        },
+        {
+          "kind": "method",
+          "name": "at_frac"
+        },
+        {
+          "kind": "method",
+          "name": "band_count"
+        },
+        {
+          "kind": "method",
+          "name": "band_text"
+        },
+        {
+          "kind": "method",
+          "name": "coord"
+        },
+        {
+          "kind": "method",
+          "name": "coords"
+        },
+        {
+          "kind": "method",
+          "name": "describe"
+        },
+        {
+          "kind": "method",
+          "name": "frac"
+        },
+        {
+          "kind": "method",
+          "name": "full_band"
+        },
+        {
+          "kind": "method",
+          "name": "full_ranges"
+        },
+        {
+          "kind": "method",
+          "name": "limited"
+        },
+        {
+          "kind": "method",
+          "name": "mass_applies"
+        },
+        {
+          "kind": "method",
+          "name": "name"
+        },
+        {
+          "kind": "property",
+          "name": "playing"
+        },
+        {
+          "kind": "property",
+          "name": "q"
+        },
+        {
+          "kind": "method",
+          "name": "quantities"
+        },
+        {
+          "kind": "method",
+          "name": "range_count"
+        },
+        {
+          "kind": "method",
+          "name": "range_fracs"
+        },
+        {
+          "kind": "method",
+          "name": "range_text"
+        },
+        {
+          "kind": "property",
+          "name": "role"
+        },
+        {
+          "kind": "method",
+          "name": "scalar"
+        },
+        {
+          "kind": "method",
+          "name": "selection"
+        },
+        {
+          "kind": "method",
+          "name": "set_band"
+        },
+        {
+          "kind": "method",
+          "name": "set_domain"
+        },
+        {
+          "kind": "method",
+          "name": "set_frac"
+        },
+        {
+          "kind": "method",
+          "name": "set_quantity"
+        },
+        {
+          "kind": "method",
+          "name": "set_range"
+        },
+        {
+          "kind": "method",
+          "name": "set_role"
+        },
+        {
+          "kind": "property",
+          "name": "spectral"
+        },
+        {
+          "kind": "method",
+          "name": "step"
+        }
+      ],
+      "module": "tropoi.representation.visual.gpu_viewer.window",
+      "qualname": "State"
+    },
+    {
+      "decorators": [
         "dataclass(frozen=True)"
       ],
       "external_bases": [],
