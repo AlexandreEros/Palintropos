@@ -218,6 +218,11 @@
     {
       "kind": "call",
       "source": "tropoi.cli.main._cmd_finalize",
+      "target": "tropoi.representation.archive.writer.retarget_latest_pointers"
+    },
+    {
+      "kind": "call",
+      "source": "tropoi.cli.main._cmd_finalize",
       "target": "tropoi.run.finalize.finalize_run"
     },
     {
@@ -3839,6 +3844,11 @@
       "kind": "call",
       "source": "tropoi.representation.archive.writer.make_run_id",
       "target": "tropoi.representation.archive.writer._snapshot_tag"
+    },
+    {
+      "kind": "call",
+      "source": "tropoi.representation.archive.writer.retarget_latest_pointers",
+      "target": "tropoi.representation.archive.writer.atomic_write_text"
     },
     {
       "kind": "instantiate",
@@ -22885,6 +22895,13 @@
       "kind": "function",
       "module": "tropoi.representation.archive.writer",
       "qualname": "make_run_id",
+      "type": "function"
+    },
+    {
+      "id": "tropoi.representation.archive.writer.retarget_latest_pointers",
+      "kind": "function",
+      "module": "tropoi.representation.archive.writer",
+      "qualname": "retarget_latest_pointers",
       "type": "function"
     },
     {

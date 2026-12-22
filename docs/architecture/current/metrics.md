@@ -9,13 +9,13 @@ Nodes are analysed modules; a directed edge A -> B means A has at least one stat
 * **all imports**: every static import statement, wherever it appears;
 * **import-time**: only edges with at least one import statement at module scope (executed when the importing module is imported). Edges made only of function-scope or `if TYPE_CHECKING:` imports are dropped.
 
-Edge counts by scope set: `function`: 271, `function+module`: 10, `function+type_checking`: 1, `module`: 383, `type_checking`: 6.
+Edge counts by scope set: `function`: 272, `function+module`: 10, `function+type_checking`: 1, `module`: 383, `type_checking`: 6.
 
 | Metric | all imports | import-time |
 |---|---|---|
 | Nodes \|V\| | 200 | 200 |
-| Directed edges \|E\| | 671 | 393 |
-| Density | 0.016859 | 0.009874 |
+| Directed edges \|E\| | 672 | 393 |
+| Density | 0.016884 | 0.009874 |
 | Weakly connected components | 2 | 6 |
 | WCC sizes | 198, 2 | 194, 2, 1, 1, 1, 1 |
 | Strongly connected components | 196 | 200 |
@@ -26,23 +26,23 @@ Edge counts by scope set: `function`: 271, `function+module`: 10, `function+type
 | Sources (in-degree 0) | 9 | 55 |
 | Sinks (out-degree 0) | 49 | 64 |
 | Reciprocal pairs | 1 | 0 |
-| Reciprocity | 0.002981 | 0 |
+| Reciprocity | 0.002976 | 0 |
 | In-degree min / median / max | 0 / 2 / 17 | 0 / 1 / 14 |
-| In-degree mean | 3.355 | 1.965 |
+| In-degree mean | 3.36 | 1.965 |
 | In-degree quartiles | 1, 2, 4 | 0, 1, 2.25 |
 | In-degree zeros | 9 | 55 |
-| Out-degree min / median / max | 0 / 2 / 30 | 0 / 1 / 10 |
-| Out-degree mean | 3.355 | 1.965 |
+| Out-degree min / median / max | 0 / 2 / 31 | 0 / 1 / 10 |
+| Out-degree mean | 3.36 | 1.965 |
 | Out-degree quartiles | 1, 2, 5 | 0, 1, 3 |
 | Out-degree zeros | 49 | 64 |
 | Condensation nodes | 196 | 200 |
-| Condensation edges | 654 | 393 |
+| Condensation edges | 655 | 393 |
 | Condensation sources / sinks | 9 / 49 | 55 / 64 |
 | Condensation longest path (edges) | 19 | 9 |
 
-In-degree histogram (all imports) {degree: modules}: 0: 9, 1: 53, 2: 45, 3: 23, 4: 22, 5: 10, 6: 12, 7: 5, 8: 8, 9: 2, 10: 2, 11: 4, 12: 2, 13: 1, 14: 1, 17: 1
+In-degree histogram (all imports) {degree: modules}: 0: 9, 1: 53, 2: 45, 3: 23, 4: 22, 5: 10, 6: 12, 7: 4, 8: 9, 9: 2, 10: 2, 11: 4, 12: 2, 13: 1, 14: 1, 17: 1
 
-Out-degree histogram (all imports) {degree: modules}: 0: 49, 1: 35, 2: 34, 3: 13, 4: 17, 5: 9, 6: 8, 7: 8, 8: 6, 9: 4, 10: 6, 11: 5, 12: 1, 13: 1, 14: 1, 21: 1, 23: 1, 30: 1
+Out-degree histogram (all imports) {degree: modules}: 0: 49, 1: 35, 2: 34, 3: 13, 4: 17, 5: 9, 6: 8, 7: 8, 8: 6, 9: 4, 10: 6, 11: 5, 12: 1, 13: 1, 14: 1, 21: 1, 23: 1, 31: 1
 
 **Top 10 fan-in (all imports)** (ties at cutoff: 2)
 
@@ -63,7 +63,7 @@ Out-degree histogram (all imports) {degree: modules}: 0: 49, 1: 35, 2: 34, 3: 13
 
 | Node | Degree |
 |---|---|
-| `tropoi.cli.main` | 30 |
+| `tropoi.cli.main` | 31 |
 | `tropoi.run.experiment.models` | 23 |
 | `tropoi.run.radiative.model` | 21 |
 | `tropoi.run.custom.execute` | 14 |
@@ -218,15 +218,15 @@ Module-level import edges involved: 3.
 
 ## Call graph
 
-* Nodes (functions, methods, classes): 2803
-* Edges by kind: `call` 2133, `constructor` 93, `instantiate` 705, `override` 6, `self` 555, `super` 4
-* Call sites by resolution outcome: builtin 5937, external 3907, internal 4651, unresolved 6598
+* Nodes (functions, methods, classes): 2804
+* Edges by kind: `call` 2135, `constructor` 93, `instantiate` 705, `override` 6, `self` 555, `super` 4
+* Call sites by resolution outcome: builtin 5937, external 3910, internal 4654, unresolved 6610
 
 | Scoped graph | Roots | Depth | Nodes | Edges | Truncated nodes | Reachable (unbounded) |
 |---|---|---|---|---|---|---|
 | `calls/airless-mercury.mmd` | `tropoi.run.airless.config.mercury_vpw99`, `tropoi.run.airless.config.mercury_hayne_analogue`, `tropoi.run.airless.experiment.load_tier2` | 4 | 12 | 11 | 0 | 12 |
 | `calls/cli-capsule-command.mmd` | `tropoi.cli.capsule._command` | 4 | 14 | 21 | 0 | 14 |
-| `calls/cli-finalize.mmd` | `tropoi.cli.main._cmd_finalize` | 4 | 44 | 63 | 10 | 115 |
+| `calls/cli-finalize.mmd` | `tropoi.cli.main._cmd_finalize` | 4 | 46 | 65 | 10 | 117 |
 | `calls/cli-gen.mmd` | `tropoi.cli.main._cmd_gen` | 4 | 28 | 29 | 7 | 56 |
 | `calls/cli-inspect.mmd` | `tropoi.cli.main._cmd_inspect` | 4 | 77 | 109 | 9 | 118 |
 | `calls/cli-list-experiments.mmd` | `tropoi.cli.main._cmd_list_experiments` | 4 | 20 | 34 | 3 | 23 |

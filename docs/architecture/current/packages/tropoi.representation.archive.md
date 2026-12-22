@@ -22,7 +22,7 @@ Index: [all packages](../index.md) · parent [`tropoi.representation`](tropoi.re
 | `tropoi.representation.archive.trop` | code | `Trop`, `TropError`, `TropWriter` | `assets_directory`, `is_trop`, `source_of`, `unpacked` |
 | `tropoi.representation.archive.viewer_diagnostics` | code | – | `diagnostics` |
 | `tropoi.representation.archive.viewer_manifest` | code | – | `viewer_manifest` |
-| `tropoi.representation.archive.writer` | code | `RunDirectory`, `RunProvenanceError` | `atomic_write_text`, `create_run_dir`, `failure_record`, `make_run_id`, `update_manifest_status`, `write_run_manifest` |
+| `tropoi.representation.archive.writer` | code | `RunDirectory`, `RunProvenanceError` | `atomic_write_text`, `create_run_dir`, `failure_record`, `make_run_id`, `retarget_latest_pointers`, `update_manifest_status`, `write_run_manifest` |
 
 Files shipped in this directory that are **not Python and not analysed** (templates, data): `README.md`. Their contents (for example JavaScript in an HTML template) are invisible to every graph here.
 
@@ -99,6 +99,7 @@ flowchart LR
     p_tropoi_ocli -.->|1| n_tropoi_orepresentation_oarchive_oschema
     p_tropoi_ocli -.->|1| n_tropoi_orepresentation_oarchive_otrop
     p_tropoi_ocli -.->|1| n_tropoi_orepresentation_oarchive_oviewer__manifest
+    p_tropoi_ocli -.->|1| n_tropoi_orepresentation_oarchive_owriter
     p_tropoi_orepresentation_ovisual -->|2| n_tropoi_orepresentation_oarchive_oairless
     p_tropoi_orepresentation_ovisual -.->|2| n_tropoi_orepresentation_oarchive_oavailability
     p_tropoi_orepresentation_ovisual -.->|1| n_tropoi_orepresentation_oarchive_oinitial__state

@@ -35,6 +35,10 @@ flowchart LR
         n_tropoi_orepresentation_oarchive_oviewer__manifest_o__operations["#95;operations()"]
         n_tropoi_orepresentation_oarchive_oviewer__manifest_oviewer__manifest["viewer#95;manifest()"]
     end
+    subgraph g_tropoi_orepresentation_oarchive_owriter["representation.archive.writer"]
+        n_tropoi_orepresentation_oarchive_owriter_oatomic__write__text["atomic#95;write#95;text()"]
+        n_tropoi_orepresentation_oarchive_owriter_oretarget__latest__pointers["retarget#95;latest#95;pointers()"]
+    end
     subgraph g_tropoi_orepresentation_ovisual_oquantities["representation.visual.quantities"]
         n_tropoi_orepresentation_ovisual_oquantities_oviewer__presentation["viewer#95;presentation()"]
     end
@@ -74,6 +78,7 @@ flowchart LR
         n_tropoi_ospatial_ogrids_oquadrature_ogauss__legendre["gauss#95;legendre()"]
     end
     n_tropoi_ocli_omain_o__cmd__finalize --> n_tropoi_ocli_omain_o__error
+    n_tropoi_ocli_omain_o__cmd__finalize --> n_tropoi_orepresentation_oarchive_owriter_oretarget__latest__pointers
     n_tropoi_ocli_omain_o__cmd__finalize --> n_tropoi_orun_ofinalize_ofinalize__run
     n_tropoi_orepresentation_oarchive_oairless_ois__airless__archive --> n_tropoi_orepresentation_oarchive_olocal__resource_oresource
     n_tropoi_orepresentation_oarchive_ocapsule_oopen__storage -->|instantiate| n_tropoi_orepresentation_oarchive_ocapsule_oCapsuleStorage
@@ -95,6 +100,7 @@ flowchart LR
     n_tropoi_orepresentation_oarchive_oviewer__manifest_oviewer__manifest --> n_tropoi_orepresentation_oarchive_oviewer__manifest_o__operations
     n_tropoi_orepresentation_oarchive_oviewer__manifest_oviewer__manifest --> n_tropoi_orepresentation_ovisual_oquantities_oviewer__presentation
     n_tropoi_orepresentation_oarchive_oviewer__manifest_oviewer__manifest --> n_tropoi_ospatial_oenvironment_oPlanetaryParameters_ofrom__earth__like
+    n_tropoi_orepresentation_oarchive_owriter_oretarget__latest__pointers --> n_tropoi_orepresentation_oarchive_owriter_oatomic__write__text
     n_tropoi_orun_ofinalize_o__compare -->|instantiate| n_tropoi_orepresentation_oarchive_otrop_oTrop
     n_tropoi_orun_ofinalize_o__compare -->|instantiate| n_tropoi_orun_ofinalize_oFinalizeError
     n_tropoi_orun_ofinalize_o__held__suarez__plan --> n_tropoi_orun_ofinalize_o__state__plan
