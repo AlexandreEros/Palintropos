@@ -291,9 +291,6 @@ class SWERunConfig:
             raise ValueError(f"unknown plot types: {sorted(unknown_plots)}")
         if list(self.plots) != [p for p in SWE_PLOT_TYPES if p in self.plots]:
             raise ValueError("plots must be deduplicated and in canonical order")
-        if self.n_snapshots == 0 and any(
-                plot in _SWE_PLOTS_REQUIRING_SNAPSHOTS for plot in self.plots):
-            raise ValueError("SWE snapshot visualization requires a stored state")
 
     # ------------------------------------------------------------------
 

@@ -379,9 +379,6 @@ class PERunConfig:
             raise ValueError(f"unknown plot types: {sorted(unknown_plots)}")
         if list(self.plots) != [p for p in PE_PLOT_TYPES if p in self.plots]:
             raise ValueError("plots must be deduplicated and in canonical order")
-        if self.n_snapshots == 0 and any(
-                plot in _PE_PLOTS_REQUIRING_SNAPSHOTS for plot in self.plots):
-            raise ValueError("PE summary visualization requires a stored state")
 
     def _validate_topography(self) -> None:
         """Mirror of the SWE topography validation (same names, same rules),
