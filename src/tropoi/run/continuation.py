@@ -66,8 +66,8 @@ PARENT_SCHEMA = "palintropos.run-parent/1"
 #: with all four changed at once and requires the parent's bits.
 OBSERVATION_FIELDS: dict[str, frozenset] = {
     "palintropos.radiative.config/1": frozenset(
-        {"state_every_days", "state_every_steps", "checkpoint_every_days",
-         "keep_checkpoints"}),
+        {"state_every_days", "state_every_steps", "radiation_every_steps",
+         "checkpoint_every_days", "keep_checkpoints"}),
 }
 _NAME_FIELDS = frozenset({"experiment_id"})
 

@@ -9,10 +9,12 @@ from __future__ import annotations
 import json
 import types
 
+import numpy as np
 import pytest
 
 import tropoi.run.bve.execution as bve
 import tropoi.representation.archive.writer as io
+from tropoi.representation.archive.trop import Trop
 from tropoi.run.bve.config import BVERunConfig
 from tropoi.representation.archive.writer import RUN_STATUS_COMPLETED
 from tropoi.representation.archive.writer import RUN_STATUS_FAILED
@@ -254,6 +256,13 @@ def test_overwrite_pointer_clear_io_failure_aborts_before_invalidation(
     assert _read_status(rd.path) == RUN_STATUS_COMPLETED
 
 
+def _stub_solver(cfg, run_dir, run_config):
+    """The arrays a BVE run leaves, one state at t = 0."""
+    n = run_config["lmax"] + 1
+    np.save(run_dir.path / "vorticity_coeffs.npy", np.zeros((1, n, n), complex))
+    np.save(run_dir.path / "bve_snapshot_times.npy", np.zeros(1))
+
+
 def test_overwrite_success_pointer_references_completed_manifest(
         monkeypatch, tmp_path):
     base = tmp_path / "runs"
@@ -263,8 +272,7 @@ def test_overwrite_success_pointer_references_completed_manifest(
     update_manifest_status(rd.path, RUN_STATUS_COMPLETED)
     rd.update_latest_pointer()
 
-    monkeypatch.setattr(bve, "_execute_solver",
-                        lambda cfg, run_dir, run_config: None)
+    monkeypatch.setattr(bve, "_execute_solver", _stub_solver)
 
     cfg = _cfg(tmp_path, overwrite=True)
     assert bve.execute_run(cfg) == 0
@@ -272,8 +280,10 @@ def test_overwrite_success_pointer_references_completed_manifest(
     pointer = base.resolve() / "latest_run.txt"
     assert pointer.exists()
     pointed = (base.resolve() / pointer.read_text(encoding="utf-8").strip()).resolve()
-    assert pointed == rd.path.resolve()
-    assert _read_status(rd.path) == RUN_STATUS_COMPLETED
+    assert pointed == rd.path.with_name(rd.path.name + ".trop").resolve()
+    assert not rd.path.exists()
+    with Trop(pointed) as trop:
+        assert json.loads(trop.record("manifest.json"))["status"] == RUN_STATUS_COMPLETED
 
 
 def test_completion_with_missing_manifest_raises_and_no_pointer(
@@ -311,10 +321,9 @@ def test_completion_with_malformed_manifest_raises_and_no_pointer(
 def test_pointer_publish_failure_is_not_swallowed(monkeypatch, tmp_path):
     base = tmp_path / "runs"
     rd = _install_reused_run_dir(monkeypatch, base)
-    monkeypatch.setattr(bve, "_execute_solver",
-                        lambda cfg, run_dir, run_config: None)
+    monkeypatch.setattr(bve, "_execute_solver", _stub_solver)
 
-    def boom(self):
+    def boom(self, target=None):
         raise OSError("cannot publish pointer")
 
     monkeypatch.setattr(RunDirectory, "update_latest_pointer", boom)

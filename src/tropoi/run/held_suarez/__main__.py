@@ -53,6 +53,13 @@ def _add_cfg(p):
 
 
 def main(argv=None) -> int:
+    from tropoi.run.invocation import command_line
+    argv = list(sys.argv[1:] if argv is None else argv)
+    with command_line(["python", "-m", "tropoi.run.held_suarez", *argv]):
+        return _main(argv)
+
+
+def _main(argv) -> int:
     ap = argparse.ArgumentParser(prog="python -m tropoi.run.held_suarez")
     sub = ap.add_subparsers(dest="cmd", required=True)
     p = sub.add_parser("run")
@@ -62,6 +69,8 @@ def main(argv=None) -> int:
     p.add_argument("--max-wall-hours", type=float)
     p.add_argument("--backup-dir")
     p.add_argument("--backup-every-days", type=int, default=10)
+    p.add_argument("--keep-intermediates", action="store_true",
+                   help="keep the run directory beside the finished .trop capsule")
     p.add_argument("--allow-dirty", action="store_true")
     p = sub.add_parser("benchmark")
     _add_cfg(p)
@@ -138,6 +147,11 @@ def main(argv=None) -> int:
             return 3
         return 0
 
+    from tropoi.run.finalize import completed_capsule, finalize_run
+    done = completed_capsule(args.run_dir, "config_sha256", cfg.sha256())
+    if done is not None:
+        print(f"already completed: {done}")
+        return 0
     from tropoi.run.held_suarez.checkpoint import CheckpointError
     try:
         run = HeldSuarezRun(cfg, pathlib.Path(args.run_dir), allow_dirty=args.allow_dirty,
@@ -156,6 +170,9 @@ def main(argv=None) -> int:
     except RunError as exc:
         print(f"REFUSED: {exc}")
         return 2
+    if res["status"] == "completed":
+        res["capsule"] = str(finalize_run(args.run_dir,
+                                          keep_intermediates=args.keep_intermediates))
     print(json.dumps(res, sort_keys=True))
     return 0
 

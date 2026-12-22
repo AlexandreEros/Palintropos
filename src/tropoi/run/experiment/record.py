@@ -20,7 +20,7 @@ Four things identify a run, and they are kept apart:
   the run is created (the name, both fingerprints, the merged document as
   a standalone document, its sources and overrides, and the execution
   specification), and ``invocations.jsonl``, one line per invocation
-  (time, code, document fingerprint, sources, overrides and the run
+  (the exact command line, time, code, document fingerprint, sources, overrides and the run
   controls that invocation used).
 
 A directory is reused only when its ``experiment.json`` holds the same
@@ -36,6 +36,8 @@ import datetime as _dt
 import json
 import pathlib
 from typing import Optional
+
+from tropoi.run.invocation import invocation
 
 __all__ = ["RECORD", "INVOCATIONS", "RunDirectoryError", "prepare_run_directory",
            "standalone_document", "experiment_record", "invocation_record", "write_record"]
@@ -103,6 +105,7 @@ def experiment_record(resolved) -> dict:
 def invocation_record(resolved, control, code: Optional[dict]) -> dict:
     document = resolved.document
     return {"time": _dt.datetime.now(_dt.timezone.utc).strftime("%Y-%m-%dT%H:%M:%SZ"),
+            **invocation(),
             "code": code,
             "document_sha256": resolved.document_fingerprint(),
             "definition": document.name,
@@ -111,7 +114,8 @@ def invocation_record(resolved, control, code: Optional[dict]) -> dict:
             "control": {"until": control.until, "max_wall_hours": control.max_wall_hours,
                         "workers": control.workers, "allow_dirty": control.allow_dirty,
                         "out": control.out,
-                        "continue_from": getattr(control, "continue_from", None)}}
+                        "continue_from": getattr(control, "continue_from", None),
+                        "keep_intermediates": getattr(control, "keep_intermediates", False)}}
 
 
 def write_record(run_dir, resolved, control, code: Optional[dict]) -> None:

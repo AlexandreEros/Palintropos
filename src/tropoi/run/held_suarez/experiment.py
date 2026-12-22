@@ -14,7 +14,7 @@ Run directory layout::
     events.jsonl           append-only log: created / resumed (with the verified
                            checkpoint and hashes) / checkpoint / completed / aborted
     checkpoints/           checkpoint-s<step>.npz, newest ``keep_checkpoints`` kept
-    states/                state-d<day>.npy full X^n every ``state_every_days``
+    states/                state-d<day>.npy full X^n every ``state_every_days``, and the last
     series.json            daily scalar series (rewritten atomically)
     statistics.npz         block means + series for the report (rewritten atomically)
     progress.json          day, step, wall-clock rate
@@ -35,6 +35,7 @@ from typing import Any, Callable, Mapping, Optional
 
 import numpy as np
 
+from tropoi.run.invocation import invocation
 from tropoi.run.held_suarez.checkpoint import (CheckpointError, array_sha256, atomic_copy,
                                                atomic_write_bytes, backup_files,
                                                list_checkpoints, prune_checkpoints,
@@ -283,6 +284,7 @@ class HeldSuarezRun:
             self._sample(0)
             doc = {"config": self.cfg.to_dict(), "config_sha256": self.config_sha256,
                    "protocol_sha256": protocol_sha256(), "code": self.code,
+                   "invocation": invocation(),
                    "created": _now()}
             atomic_write_bytes(cfg_file, json.dumps(doc, indent=2, sort_keys=True).encode())
             self._event("created", day=0, step=0, x0_sha256=array_sha256(cp.asnumpy(x0)),
@@ -468,7 +470,9 @@ class HeldSuarezRun:
                     self.model.validate_state(PrimitiveEquationsState(self.stepper.state),
                                               context=f"(day {day})")
                     self._sample(day)
-                    if day % cfg.state_every_days == 0:
+                    # the final state always: the checkpoint that also holds
+                    # it goes when the run becomes a capsule
+                    if day % cfg.state_every_days == 0 or self.step == cfg.total_steps:
                         sdir = self.run_dir / "states"
                         sdir.mkdir(exist_ok=True)
                         buf = cp.asnumpy(self.stepper.state)

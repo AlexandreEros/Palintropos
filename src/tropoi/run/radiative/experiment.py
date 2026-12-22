@@ -12,12 +12,20 @@ Run directory layout::
     states/            state-d<day>.npy (and surface-d<day>.npy; with a
                        conductive surface also substrate-d<day>.npy, the
                        (L, npts) cell temperatures in K)
+    samples/           what the capsule keeps beside the states: the substrate
+                       and skin anomalies as the model holds them
+                       (substrate_anomaly-*, surface_anomaly-*), and the
+                       interface fluxes (radiation-s<step>.npy, one plane per
+                       name in radiation.json)
     series.json        daily scalars: energy, budget, fluxes, extrema
     means.npz          time-mean zonal means over the averaging window
     parent.json        a continuation only: the parent checkpoint and the
                        basis on which it was admitted (tropoi.run.continuation)
     verification.json  a continuation only: which of the parent's outputs
                        were reproduced bit for bit, or the first difference
+
+A completed run becomes one ``.trop`` file (:mod:`tropoi.run.finalize`) when
+it was started from a command line; this class leaves the directory.
 
 Day d's records belong to step ``cfg.step_at(d * 86400 s)``, the first step
 that reaches the end of the day, at model time ``step_at(d * 86400 s) * dt``
@@ -65,6 +73,7 @@ from tropoi.run.held_suarez.experiment import (RunError, _now, code_identity,
                                                transform_identity,
                                                stored_transform_identity,
                                                daily_sample, environment_identity)
+from tropoi.run.invocation import invocation
 from tropoi.run.radiative.config import DAY_SECONDS, RadiativeConfig
 from tropoi.run.continuation import (PARENT_RECORD, ContinuationError, ParentCheckpoint,
                                      ReferenceComparison)
@@ -231,7 +240,7 @@ class RadiativeRun:
         from tropoi.physics.species import dataset_identities
         doc = {"config": self.cfg.to_dict(), "config_sha256": self.config_sha256,
                "physics": self.with_physics, "code": self.code, "created": _now(),
-               "initial_state": initial,
+               "initial_state": initial, "invocation": invocation(),
                # Which packaged physics datasets produced this run
                # (descriptive provenance; never part of config_sha256).
                "physics_datasets": dataset_identities()}
@@ -469,6 +478,30 @@ class RadiativeRun:
                 atomic_write_bytes(sdir / f"{name}-{tag}.npy", b.getvalue())
                 if self.reference is not None:
                     self.reference.file(f"states/{name}-{tag}.npy", host)
+        if substrate is not None:
+            # as the model integrates them: subtracting the 300 K reference
+            # from the temperatures above would not give the same bits
+            ground = self.coupling.substrate_state
+            self._save_sample(f"substrate_anomaly-{tag}", cp.asnumpy(ground.anomaly))
+            self._save_sample(f"surface_anomaly-{tag}", cp.asnumpy(ground.surface_anomaly))
+
+    def _save_sample(self, name: str, array: np.ndarray) -> None:
+        folder = self.run_dir / "samples"
+        folder.mkdir(exist_ok=True)
+        b = io.BytesIO()
+        np.save(b, array)
+        atomic_write_bytes(folder / f"{name}.npy", b.getvalue())
+
+    def _write_radiation(self) -> None:
+        """The interface fluxes the last step used, (variable, K+1, npts)."""
+        import cupy as cp
+        fluxes = self.coupling.physics.held_state()["fluxes"]
+        names = [n for n in ("lw_up", "lw_down", "sw_up", "sw_down", "sw_down_direct")
+                 if fluxes[n] is not None]
+        self._save_sample(f"radiation-s{self.step:07d}",
+                          np.stack([cp.asnumpy(fluxes[n]) for n in names]))
+        atomic_write_bytes(self.run_dir / "samples" / "radiation.json",
+                           json.dumps({"variables": names}).encode())
 
     # -- the loop -------------------------------------------------------
     def run(self, until_day: Optional[int] = None, *,
@@ -487,12 +520,15 @@ class RadiativeRun:
         t_start = time.perf_counter()
         first = last_ckpt = self.step
         reached = self._days_reached(self.step)
+        radiation_steps = cfg.radiation_sample_steps() if self.coupling is not None else ()
         status = "reached"
         try:
             while self.step < end_step:
                 self.stepper.step()
                 if cfg.state_every_steps and self.step % cfg.state_every_steps == 0:
                     self._write_states(f"s{self.step:07d}")
+                if self.step in radiation_steps:
+                    self._write_radiation()
                 day = self._days_reached(self.step, reached)
                 if day > reached:
                     # A step longer than a day can complete several days.
