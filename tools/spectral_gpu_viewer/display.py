@@ -14,7 +14,9 @@ asks for fewer (a selection that also expands many saved states or levels).
 The colour map sends each pixel to the sample whose cell contains it; values
 are never averaged between samples. Contours need a continuous field: they
 interpolate linearly between the neighbouring samples (in ln sigma along the
-vertical, the rule of a fixed sigma surface, whichever scale is drawn).
+vertical, the rule of a fixed sigma surface, whichever scale is drawn). The
+smooth colour map does the same along the vertical only; other axes keep their
+cells (``smooth`` brackets).
 """
 from __future__ import annotations
 
@@ -40,7 +42,7 @@ def expanded_count(info, sel, c, q):
     if c == "time":
         return 1 if linear_fold else part["last"] - part["first"] + 1
     if c == "vertical":
-        return info.nlev
+        return 1 if linear_fold else info.nlev
     if linear_fold:            # good enough for the budget (fold order details ignored)
         return 1
     return info.nlat if c == "latitude" else info.nlon
@@ -148,6 +150,12 @@ def pixel_bracket(spec, npx: int):
     return i0.astype(np.int32), i1.astype(np.int32), w.astype(np.float32)
 
 
+def nearest_bracket(spec, npx: int):
+    """(i, i, 0) per pixel: the cell's own sample, as a bracket (no interpolation)."""
+    i = np.clip(pixel_map(spec, npx), 0, None).astype(np.int32)
+    return i, i, np.zeros(npx, np.float32)
+
+
 def line_geometry(spec, npx: int):
     """Sample positions in pixels along the coordinate's axis and, per pixel, the first and
     last segment (i, i + 1) that can touch it."""
@@ -181,6 +189,9 @@ def build(info, sel, pw: int, ph: int, budget: int = DEFAULT_BUDGET, sigma_scale
     if lay["kind"] == "field":
         lay.update(ix=pixel_map(sx, pw), iy=pixel_map(sy, ph),
                    bx=pixel_bracket(sx, pw), by=pixel_bracket(sy, ph))
+        if "vertical" in (sx["coordinate"], sy["coordinate"]):    # smooth colour map: along sigma only
+            lay["smooth"] = tuple(pixel_bracket(s, n) if s["coordinate"] == "vertical" else nearest_bracket(s, n)
+                                  for s, n in ((sx, pw), (sy, ph)))
     elif lay["kind"] == "line":
         spec, npx = (sx, pw) if sx is not None else (sy, ph)
         lay["line"] = line_geometry(spec, npx)
@@ -263,5 +274,5 @@ def ticks(spec, npx: int, max_ticks: int = 8):
 
 
 __all__ = ["build", "ticks", "value_ticks", "level_text", "nice_step", "axis_spec", "pixel_map",
-           "pixel_bracket", "line_geometry", "axis_counts", "expanded_count", "SIGMA_SCALES",
+           "pixel_bracket", "nearest_bracket", "line_geometry", "axis_counts", "expanded_count", "SIGMA_SCALES",
            "DEFAULT_BUDGET", "has_vertical"]

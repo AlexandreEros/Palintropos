@@ -17,7 +17,7 @@ import numpy as np
 import contours
 import display
 from archive import GpuArchive, gauss_nodes
-from engine import Engine, SelectionError, in_range
+from engine import Engine, SelectionError, in_range, layer_weights
 
 
 def check_display(info, log):
@@ -156,6 +156,41 @@ def check_ranges(eng, info, log):
         f"sigma {lo:.3g}..{hi:.3g} max over {mk.sum()} levels; empty range refused")
 
 
+def check_vertical_mean(eng, info, log):
+    """Delta-sigma means against the native-level fields reduced on the host with the layer
+    thicknesses; pressure (sigma p_s) against its analytic layer mean; a sub-layer interval."""
+    lat_n, _, lon_n = gauss_nodes(info.nlat, info.nlon)
+    T, faces = dict(role="fixed", index=info.times.size - 1), info.interfaces
+    pts = dict(latitude=lat_n, longitude=lon_n)
+
+    def ev(q, vert):
+        v, plan = eng.evaluate(dict(quantity=q, time=T, vertical=vert, latitude=dict(role="y"),
+                                    longitude=dict(role="x")), pts)
+        return eng.fetch(v).astype(np.float64), plan
+
+    for q in ("temperature", "u", "wind_speed"):
+        F3 = np.stack([ev(q, dict(role="fixed", level=k))[0] for k in range(info.nlev)])
+        for a, b in ((None, None), (0.2, 0.55), (float(faces[10]), float(faces[20]))):
+            d = layer_weights(faces, faces[0] if a is None else a, faces[-1] if b is None else b)
+            ref = np.tensordot(d / d.sum(), F3, 1)
+            vert = dict(role="reduce", op="mean", **({} if a is None else dict(first=a, last=b)))
+            got, plan = ev(q, vert)
+            log(f"vertical mean: {q} over sigma {'whole column' if a is None else f'{a:.4g}..{b:.4g}'} "
+                f"({'folded' if plan.coords['vertical'].fold else 'expanded'}, {int((d > 0).sum())} layers): "
+                f"max |GPU - host| / max |host| {np.abs(got - ref).max() / np.abs(ref).max():.2e}")
+    v, _ = eng.evaluate(dict(quantity="ln_ps", time=T, latitude=dict(role="y"), longitude=dict(role="x")), pts)
+    ps = eng.fetch(v).astype(np.float64)
+    for a, b in ((float(faces[0]), float(faces[-1])), (float(faces[10]), float(faces[20]))):
+        got, _ = ev("pressure", dict(role="reduce", op="mean", first=a, last=b))
+        log(f"vertical mean: pressure over sigma {a:.4g}..{b:.4g} (interfaces) against p_s (a + b) / 2: "
+            f"max relative difference {np.abs(got - ps * (a + b) / 2).max() / ps.max():.2e}")
+    k = info.nlev // 2
+    inside, _ = ev("temperature", dict(role="reduce", op="mean", first=faces[k] + 0.25 * (faces[k + 1] - faces[k]),
+                                       last=faces[k] + 0.75 * (faces[k + 1] - faces[k])))
+    assert np.array_equal(inside, ev("temperature", dict(role="fixed", level=k))[0]), "an interval in one layer"
+    log("vertical mean: an interval inside one layer returns that layer exactly")
+
+
 class Drive:
     def __init__(self, log, shots=None):
         self.log, self.shots = log, shots
@@ -212,8 +247,9 @@ class Drive:
             pyglet.image.get_buffer_manager().get_color_buffer().save(str(self.shots / f"{name}.png"))
 
     def frame(self):
-        self.draw()
-        return self.hosts[0].copy()
+        """The frame last shown (the other slot is still being computed)."""
+        self.draw(3)
+        return self.hosts[1 - self.st["pending"]["slot"]].copy()
 
     def checks(self, st, s, key):
         log = self.log
@@ -353,6 +389,38 @@ class Drive:
         self.click("r:latitude:y")
         self.draw(2)
         self.log("ranges: dragged ends reach the selection, W gives the other side, R the whole range")
+        self.check_vertical(st, s, key)
+
+    def check_vertical(self, st, s, key):
+        faces = s.info.interfaces
+        self.click("r:vertical:mean")
+        assert s.role["vertical"] == "reduce" and s.op["vertical"] == "mean"
+        assert "first" not in s.selection()["vertical"], "the whole column by default"
+        self.draw()
+        assert st["lay"]["kind"] == "field" and any("Δσ" in n for n in st["pending"]["plan"].notes)
+        self.drag("vertical", 1.0, 0.5)
+        self.draw()
+        sv = s.selection()["vertical"]
+        assert sv["first"] == faces[0] and 0 < sv["last"] < 1 and "layers" in self.sliders["vertical"]["label"].text
+        self.shot("column-mean-upper")
+        self.click("c:vertical")
+        self.press(key.R)
+        assert "first" not in s.selection()["vertical"]
+        self.click("r:vertical:y")
+        self.click("r:latitude:x")
+        self.click("r:longitude:mean")
+        self.click("style:map")
+        st["play"] = False                     # the same frame twice
+        cells = self.frame()
+        self.press(key.M)
+        assert st["smooth"]
+        smooth = self.frame()
+        assert not np.array_equal(cells, smooth), "the smooth colour map differs from the cells"
+        self.shot("section-smooth")
+        self.press(key.M)
+        again = self.frame()
+        assert np.array_equal(again, cells), "cells again"
+        self.log("vertical: Δσ mean over the whole column and a dragged range; R resets; M smooth colour map")
 
 
 def run(info, args, log=print):
@@ -364,6 +432,8 @@ def run(info, args, log=print):
     eng = Engine(arch)
     check_kernels(eng, log)
     check_ranges(eng, info, log)
+    if info.interfaces is not None:
+        check_vertical_mean(eng, info, log)
     del eng
     arch.free()
     cp.get_default_memory_pool().free_all_blocks()

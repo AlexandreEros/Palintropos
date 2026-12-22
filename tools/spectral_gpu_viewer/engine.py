@@ -11,8 +11,10 @@ such coordinate). Its rules are kept:
   weights; min/max are over the saved samples;
 * vertical: an axis or a reduction uses the native full levels; a fixed sigma
   surface is linear in ln sigma between the bracketing nominal full levels
-  and masked outside them; there is no vertical mean (no approved weighting
-  rule), only min/max;
+  and masked outside them; a vertical mean (an extension: the Viewer refuses it)
+  uses the native layers, each weighted by its thickness in sigma between the
+  archive's interfaces (the model's own layer sum; for one column the mass-weighted
+  mean, since dp = p_s dsigma); min/max use the native full levels;
 * latitude/longitude: a reduction uses the native Gaussian grid (Gauss weights;
   plain mean over equally spaced longitudes), refused when the archive has no
   Gaussian grid; fixed points and axes are exact band-limited synthesis at the
@@ -23,7 +25,9 @@ such coordinate). Its rules are kept:
   ``first`` and ``last`` in sigma, latitude or longitude (degrees, inclusive). A
   longitude range runs eastward from ``first`` and wraps past 360 when ``last`` <
   ``first``. A latitude mean keeps the Gauss weights of the rows in range, a longitude
-  mean the plain mean of the longitudes in range; the vertical range is for min/max.
+  mean the plain mean of the longitudes in range. A vertical min/max takes the full
+  levels in range; a vertical mean over sigma ``first``..``last`` takes each layer's
+  overlap with the interval (a layer cut by an end counts with the part inside).
 
 Evaluation, all on the device. Every coordinate becomes a sample set; each
 sample is a weighted combination of native samples. For quantities linear in
@@ -64,8 +68,8 @@ COORDS = ("time", "vertical", "latitude", "longitude")
 ORDER = ("longitude", "latitude", "vertical", "time")     # the Viewer's reduction order
 END_TOLERANCE = 1.0e-9                                     # pe_surfaces.END_TOLERANCE
 POLE_OFFSET_DEG = 1.0e-5                                   # host_synthesis.POLE_OFFSET_DEG
-NO_VERTICAL_MEAN = ("no vertical mean: it needs a mass (dp) weighting rule that has not been "
-                    "approved (the Viewer refuses it too)")
+NO_VERTICAL_MEAN = ("no vertical mean: this archive does not record its layer interfaces, which the "
+                    "native layer (Δσ) weights come from")
 NO_QUADRATURE = "this archive's native grid is not Gaussian, so no horizontal mean rule is defined"
 
 #: contours: automatic interval at most this many bands; most levels one plot draws (the
@@ -831,6 +835,14 @@ def in_range(nodes, first, last, wrap=False):
     return (nodes - first + RANGE_TOLERANCE) % 360.0 <= span + 2 * RANGE_TOLERANCE
 
 
+def layer_weights(faces, first, last):
+    """Thickness in sigma of each native layer inside [first, last] (layers between the
+    interfaces ``faces``, top to bottom): the model's layer sum, cut at the ends."""
+    faces = np.asarray(faces, dtype=np.float64)
+    lo, hi = sorted((float(first), float(last)))
+    return np.clip(np.minimum(faces[1:], hi) - np.maximum(faces[:-1], lo), 0.0, None)
+
+
 def _limited(part):
     return part.get("first") is not None and part.get("last") is not None
 
@@ -864,7 +876,7 @@ def make_plan(info, sel, points=None, interpolate_time=False) -> Plan:
         if roles[c] != "reduce":
             continue
         op = sel[c].get("op", "mean")
-        if c == "vertical" and op == "mean":
+        if c == "vertical" and op == "mean" and (info.interfaces is None or info.interfaces.size != info.nlev + 1):
             raise SelectionError(NO_VERTICAL_MEAN)
         if c in ("latitude", "longitude") and not info.quadrature:
             raise SelectionError(NO_QUADRATURE)
@@ -950,6 +962,35 @@ def make_plan(info, sel, points=None, interpolate_time=False) -> Plan:
                 notes.append(f"sigma = {s:g} lies outside the native full levels: masked")
         kp.append(len(kl))
         coords["vertical"] = CoordPlan("fixed", positions=np.array(ksig))
+    elif v["role"] == "reduce" and v.get("op", "mean") == "mean":
+        faces = info.interfaces
+        a, b = (float(v["first"]), float(v["last"])) if _limited(v) else (faces[0], faces[-1])
+        dsig = layer_weights(faces, a, b)
+        levels = np.flatnonzero(dsig > 0)
+        if levels.size == 0:
+            raise SelectionError(f"no native layer lies between sigma = {min(a, b):g} and {max(a, b):g}")
+        w = dsig[levels] / dsig[levels].sum()
+        whole = dsig[levels] / np.diff(faces)[levels]
+        cut = int((whole < 1 - 1e-9).sum())
+        if fold.get("vertical"):          # one sample: the weighted sum of the layers' coefficients
+            kl += levels.tolist()
+            kw += w.tolist()
+            kp.append(len(kl))
+            ksig.append(1.0)
+            kmask.append(0)
+            coords["vertical"] = CoordPlan("reduce", op="mean", fold=True, n=1,
+                                           positions=info.full_levels[levels].copy())
+        else:
+            for k in levels.tolist():
+                kl.append(k)
+                kw.append(1.0)
+                kp.append(len(kl))
+                ksig.append(float(info.full_levels[k]))
+                kmask.append(0)
+            coords["vertical"] = CoordPlan("reduce", op="mean", n=levels.size, weights=w,
+                                           positions=info.full_levels[levels].copy())
+        notes.append(f"vertical mean: Δσ-weighted over σ {min(a, b):.4g}–{max(a, b):.4g} "
+                     f"({levels.size} layer{'s' * (levels.size != 1)}{f', {cut} cut at an end' if cut else ''})")
     else:
         levels = np.arange(info.nlev)
         if v["role"] == "reduce" and _limited(v):
@@ -1021,7 +1062,7 @@ def make_plan(info, sel, points=None, interpolate_time=False) -> Plan:
                 notes=notes)
     for c in ("vertical", "latitude", "longitude"):
         p = sel.get(c) or {}
-        if p.get("role") == "reduce" and _limited(p):
+        if p.get("role") == "reduce" and _limited(p) and not (c == "vertical" and coords[c].op == "mean"):
             notes.append(f"{c} {p.get('op', 'mean')} over {coords[c].positions.size if c == 'vertical' else hp[c].size} "
                          "native samples in range")
     if any(c.fold for c in coords.values()):
@@ -1438,6 +1479,21 @@ class Engine:
                 ty, tx = tiles.shape[:2]
                 self.k_contour_labels((tx, ty), (128,), (self.field, w, h, self.lim, np.int32(tx), np.int32(ty),
                                                          np.int32(LABEL_BOX[0]), np.int32(LABEL_BOX[1]), tiles))
+
+    def present_smooth(self, values, bx, by, out, lut="sequential", limits=None, signed=False,
+                       nan_rgba=0xFF505050):
+        """Colour map of ``values`` interpolated per pixel through the brackets ``bx``/``by``
+        (display.build's ``smooth``: linear in ln sigma along the vertical, cells elsewhere)."""
+        with self.stream:
+            self._limits(values, limits, symmetric=signed and limits is None, interval=-1.0)
+            ph, pw = out.shape
+            if self.field is None or self.field.shape != (ph, pw):
+                self.field = cp.empty((ph, pw), dtype=cp.float32)
+            grid, w, h = ((pw + 127) // 128, ph), np.int32(pw), np.int32(ph)
+            self.k_resample(grid, (128,), (values, np.int32(values.shape[-1]), *bx, *by, w, h, self.field))
+            table = self.lut[lut] if isinstance(lut, str) else lut
+            self.k_contour_shade(grid, (128,), (self.field, w, h, table, np.int32(table.size), self.lim,
+                                                np.uint32(nan_rgba), out))
 
     def present_line(self, values, geometry, out, profile=False, dots=False, limits=None, signed=False,
                      exact_limits=False, back=0xFF1C1816, ink=0xFFFFC070):

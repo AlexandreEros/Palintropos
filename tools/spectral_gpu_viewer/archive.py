@@ -236,7 +236,7 @@ def fmt_time(seconds: float) -> str:
 
 
 def sigma_label(s: float) -> str:
-    return f"{s:.3g}" if s >= 1e-3 else f"{s:.2e}"
+    return f"{s:.3g}" if s >= 1e-3 or s == 0 else f"{s:.2e}"
 
 
 __all__ = ["ArchiveInfo", "GpuArchive", "describe", "discover", "gauss_nodes", "triangle",

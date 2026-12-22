@@ -14,7 +14,7 @@ which coordinate plays.
 
 Keys: Space play/pause, Left/Right step the selected coordinate, Up/Down select
 a coordinate, Q/Shift-Q quantity, A/Shift-A archive, V sigma scale (linear /
-log), C colour map / contours, K limits (sweep / frame / manual), W swap the
+log), C colour map / contours, M smooth colour map along sigma (linear in ln sigma), K limits (sweep / frame / manual), W swap the
 ends of a longitude range (day side <-> night side), R whole range of the
 selected coordinate, I blend between saved states, N snap sigma to native levels, L layout, +/- playback
 speed, S save PNG, H help, Esc quit.
@@ -35,7 +35,7 @@ import numpy as np
 import contours
 import display
 from archive import GpuArchive, fmt_time, gauss_nodes, sigma_label
-from engine import (MAX_LEVELS, in_range, fmin_reduce, fmax_reduce, COORDS, NO_QUADRATURE, NO_VERTICAL_MEAN, NOT_COVERED, ORDER, QUANTITIES, Engine,
+from engine import (MAX_LEVELS, in_range, layer_weights, fmin_reduce, fmax_reduce, COORDS, NO_QUADRATURE, NO_VERTICAL_MEAN, NOT_COVERED, ORDER, QUANTITIES, Engine,
                     SelectionError, available, has_vertical, lut_diverging, lut_sequential, write_png)
 
 ROLE_BUTTONS = ("x", "y", "play", "fixed", "mean", "min", "max")
@@ -73,8 +73,14 @@ class State:
         self._tpos = None
 
     def full_ranges(self):
-        lv = self.info.full_levels
-        return dict(vertical=[float(lv[0]), float(lv[-1])] if self.info.nlev else [0.0, 1.0],
+        """Whole ranges: sigma from the top to the bottom interface (the whole column; the
+        full levels when the archive records no interfaces), all latitudes, all longitudes."""
+        lv, faces = self.info.full_levels, self.info.interfaces
+        if faces is not None and self.info.nlev and faces.size == self.info.nlev + 1:
+            col = [float(faces[0]), float(faces[-1])]
+        else:
+            col = [float(lv[0]), float(lv[-1])] if self.info.nlev else [0.0, 1.0]
+        return dict(vertical=col,
                     latitude=[-90.0, 90.0], longitude=[-180.0, 180.0])
 
     def limited(self, c):
@@ -84,6 +90,8 @@ class State:
     def range_count(self, c):
         """(native samples in the range, all native samples) of a spatial coordinate."""
         info, (a, b) = self.info, self.rng[c]
+        if c == "vertical" and self.op[c] == "mean" and info.interfaces is not None:
+            return int((layer_weights(info.interfaces, a, b) > 0).sum()), info.nlev
         if c == "vertical":
             nodes = info.full_levels
         elif not info.quadrature:
@@ -99,6 +107,12 @@ class State:
         if count:
             k, m = self.range_count(c)
             n = f" · {k} of {m} {dict(vertical='levels', latitude='rows', longitude='columns')[c]}"
+        if c == "vertical" and self.op[c] == "mean" and self.info.interfaces is not None:
+            if count:
+                dsig = layer_weights(self.info.interfaces, a, b)
+                cut = int(((dsig > 0) & (dsig < np.diff(self.info.interfaces) * (1 - 1e-9))).sum())
+                n = f" · {int((dsig > 0).sum())} of {self.info.nlev} layers" + (f", {cut} cut" if cut else "")
+            return f"σ {sigma_label(a)}–{sigma_label(b)}{n}"
         if c == "vertical":
             return f"{sigma_label(a)}–{sigma_label(b)}{n}"
         if c == "latitude":
@@ -141,7 +155,8 @@ class State:
     def allowed(self, c, button):
         if self.role[c] == "none":
             return False, "absent for this quantity"
-        if button == "mean" and c == "vertical":
+        if button == "mean" and c == "vertical" and (self.info.interfaces is None
+                                                     or self.info.interfaces.size != self.info.nlev + 1):
             return False, NO_VERTICAL_MEAN
         if button in ("mean", "min", "max") and c in ("latitude", "longitude") and not self.info.quadrature:
             return False, NO_QUADRATURE
@@ -203,6 +218,7 @@ class State:
             return v / max(info.times.size - 1, 1)
         if c == "vertical":
             lo, hi = float(info.full_levels[0]), float(info.full_levels[-1])
+            v = min(max(v, lo), hi)          # a range end on the outer interfaces sits at the track's end
             if self.sigma_scale == "log":
                 v, lo, hi = math.log(v), math.log(lo), math.log(hi)
             return (v - lo) / (hi - lo) if hi > lo else 0.0
@@ -234,7 +250,14 @@ class State:
             self.trange.sort()
             return
         v = self.at_frac(c, f)
-        if c == "latitude":
+        if c == "vertical":
+            full = self.full_ranges()["vertical"]
+            if f <= 0.005 or f >= 0.995:     # the track's ends: the outer interfaces (whole column)
+                v = full[0] if f <= 0.005 else full[1]
+            elif self.snap and self.info.interfaces is not None:     # N: whole layers
+                faces = self.info.interfaces
+                v = float(faces[np.argmin(np.abs(faces - v))])
+        elif c == "latitude":
             v = round(v)
         elif c == "longitude":
             v = round(v / 5) * 5
@@ -347,7 +370,7 @@ def run(infos, args):
                fps=L("", x0 + pw, H - 42, 9, anchor_x="right"),
                status=L("", 12, 4, 8, dim),
                help=L("Space play/pause · ←/→ step · ↑/↓ select coordinate · Q quantity · A archive · V σ linear/log · "
-                      "C contours · K limits · W other side · R whole range · I blend states · N native σ · L layout · +/− speed · S png · H help · Esc", 12, 20, 8, dim))
+                      "C contours · M σ smooth · K limits · W other side · R whole range · I blend states · N native σ · L layout · +/− speed · S png · H help · Esc", 12, 20, 8, dim))
     lab["ylab"].rotation = -90
     px0 = W - 330
     panel = {}
@@ -385,9 +408,9 @@ def run(infos, args):
         knob2 = pyglet.shapes.Rectangle(px0, top - 51, 6, 18, color=(240, 200, 60), batch=batch, group=fg)
         sliders[c] = dict(track=track, knob=knob, knob2=knob2, segs=segs, y=top - 42, label=L("", px0, top - 70, 9))
     dy0 = cy0 - 4 * ROW - 6                       # display controls
-    for k, (key, text) in enumerate((("sigma:linear", "σ linear"), ("sigma:log", "σ log"),
-                                     ("style:map", "colour map"), ("style:contours", "contours"))):
-        button(key, text, px0 + k * 79, dy0 - 18, 75)
+    for k, (key, text) in enumerate((("sigma:linear", "σ linear"), ("sigma:log", "σ log"), ("smooth", "σ smooth"),
+                                     ("style:map", "map"), ("style:contours", "contours"))):
+        button(key, text, px0 + k * 63, dy0 - 18, 60)
     lab["lhead"] = L("Limits", px0, dy0 - 36, 9, white)
     for k, m in enumerate(LIMIT_MODES):
         button("limits:" + m, m, px0 + 79 + k * 79, dy0 - 41, 75)
@@ -403,6 +426,7 @@ def run(infos, args):
                       for _ in range(14 if key != "bar" else 48)]
 
     st = dict(archive=None, arch=None, eng=None, state=None, layout=args.layout, play=False, interp=False,
+              smooth=bool(getattr(args, "smooth", False)),
               style="contours" if args.contours else "map", disp={}, edit=None,
               speed=dict(time=12.0, vertical=20.0, latitude=20.0, longitude=20.0), 
               sweep=None, sweep_key=None, sweep_due=0.0, drag=None, frames=[],
@@ -468,6 +492,8 @@ def run(infos, args):
             for k in ("bx", "by", "line"):
                 if k in lay:
                     lay[k + "_d"] = [cp.asarray(a) for a in lay[k]]
+            if "smooth" in lay:
+                lay["smooth_d"] = [[cp.asarray(a) for a in b] for b in lay["smooth"]]
             st["lay"], st["layout_key"] = lay, key
         return st["lay"]
 
@@ -609,6 +635,8 @@ def run(infos, args):
                 eng.present_contours(vals, lay["bx_d"], lay["by_d"], rgba, tiles, lut=lut, limits=lims,
                                      signed=s.q.signed, interval=disp()["step"])
                 tiles.get(stream=eng.stream, out=host_tiles[slot], blocking=False)
+            elif lay["kind"] == "field" and st["smooth"] and "smooth" in lay:
+                eng.present_smooth(vals, *lay["smooth_d"], rgba, lut=lut, limits=lims, signed=s.q.signed)
             elif lay["kind"] == "field":
                 eng.present(vals, lay["ix_d"], lay["iy_d"], rgba, lut=lut, limits=lims, signed=s.q.signed)
             elif lay["kind"] == "line":
@@ -669,12 +697,12 @@ def run(infos, args):
         s = st["state"]
         role, d = s.role, disp()
         sig = (st["archive"], s.quantity, s.selected, s.snap, tuple(role.values()), tuple(s.op.values()),
-               s.sigma_scale, st["style"], st["play"], d["mode"], d["step"], st["edit"],
+               s.sigma_scale, st["style"], st["play"], d["mode"], d["step"], st["edit"], st["smooth"],
                d["manual"], tuple(s.trange), tuple(round(v, 7) for v in s.value.values()),
                tuple(tuple(v) for v in s.rng.values()))
         if sig == st.get("panel_sig"):
             return
-        restyle = sig[:13] != (st.get("panel_sig") or ())[:13]
+        restyle = sig[:14] != (st.get("panel_sig") or ())[:14]
         st["panel_sig"] = sig
         if restyle:
             on, off = (40, 110, 170), (55, 55, 60)
@@ -682,6 +710,7 @@ def run(infos, args):
                 panel["sigma:" + m]["rect"].color = on if s.sigma_scale == m else off
             for m in ("map", "contours"):
                 panel["style:" + m]["rect"].color = on if st["style"] == m else off
+            panel["smooth"]["rect"].color = on if st["smooth"] else off
             for m in LIMIT_MODES:
                 panel["limits:" + m]["rect"].color = on if d["mode"] == m else off
             for f in FIELDS:
@@ -733,7 +762,7 @@ def run(infos, args):
                     text = (f"saved states {s.trange[0]}–{s.trange[1]}  "
                             f"({fmt_time(s.info.times[s.trange[0]])} – {fmt_time(s.info.times[s.trange[1]])})")
                 else:
-                    text = f"{s.op[c]} over {'σ ' if c == 'vertical' else ''}{s.range_text(c, count=True)}"
+                    text = f"{s.op[c]} over {'σ ' if c == 'vertical' and s.op[c] != 'mean' else ''}{s.range_text(c, count=True)}"
             elif r == "none":
                 text = "absent for this quantity"
             else:
@@ -905,6 +934,8 @@ def run(infos, args):
             s.sigma_scale = "log" if s.sigma_scale == "linear" else "linear"
         elif sym == key.C:
             st["style"] = "contours" if st["style"] == "map" else "map"
+        elif sym == key.M:
+            st["smooth"] = not st["smooth"]
         elif sym == key.L:
             st["layout"] = "rearranged" if st["layout"] == "strided" else "strided"
             st["eng"].set_layout(st["layout"], s.q)
@@ -974,6 +1005,8 @@ def run(infos, args):
             s.sigma_scale = k[6:]
         elif k and k.startswith("style:"):
             st["style"] = k[6:]
+        elif k == "smooth":
+            st["smooth"] = not st["smooth"]
         elif k and k.startswith("limits:"):
             set_mode(k[7:])
         elif k and k.startswith("field:"):
@@ -1036,15 +1069,23 @@ WINDOW_PERSPECTIVES = {
                                 "u", "time"),
     "time_series_play_longitude": (dict(time="x", vertical="fixed", latitude="fixed", longitude="fixed"),
                                    "temperature", "longitude"),
-    # reductions over part of a coordinate (fourth entry: the ranges); 90 -> -90 E is a night side
+    # fourth entry, options: rng (ranges; 90 -> -90 E is a night side), op (reductions), smooth
     "time_lat_night_mean_play_sigma": (dict(time="x", vertical="fixed", latitude="y", longitude="reduce"),
-                                       "temperature", "vertical", dict(longitude=[90.0, -90.0])),
+                                       "temperature", "vertical", dict(rng=dict(longitude=[90.0, -90.0]))),
     "night_mean_play_time": (dict(time="fixed", vertical="y", latitude="x", longitude="reduce"), "u", "time",
-                             dict(longitude=[90.0, -90.0])),
+                             dict(rng=dict(longitude=[90.0, -90.0]))),
     "zonal_mean_wind_speed_play_time": (dict(time="fixed", vertical="y", latitude="x", longitude="reduce"),
                                         "wind_speed", "time"),
     "night_mean_wind_speed_play_time": (dict(time="fixed", vertical="y", latitude="x", longitude="reduce"),
-                                        "wind_speed", "time", dict(longitude=[90.0, -90.0])),
+                                        "wind_speed", "time", dict(rng=dict(longitude=[90.0, -90.0]))),
+    # vertical means (delta sigma) and the smooth colour map
+    "column_mean_map_play_time": (dict(time="fixed", vertical="reduce", latitude="y", longitude="x"),
+                                  "temperature", "time", dict(op=dict(vertical="mean"))),
+    "upper_mean_wind_speed_map_play_time": (dict(time="fixed", vertical="reduce", latitude="y", longitude="x"),
+                                            "wind_speed", "time",
+                                            dict(op=dict(vertical="mean"), rng=dict(vertical=[0.0, 0.3]))),
+    "zonal_mean_smooth_play_time": (dict(time="fixed", vertical="y", latitude="x", longitude="reduce"), "u", "time",
+                                    dict(smooth=True)),
 }
 
 
@@ -1075,14 +1116,16 @@ class Measure:
             self.pyglet.app.exit()
             return
         name, _, style = self.names[self.i].partition("+")
-        roles, q, play, *ranges = WINDOW_PERSPECTIVES[name]
+        roles, q, play, *opt = WINDOW_PERSPECTIVES[name]
+        opt = opt[0] if opt else {}
         s = st["state"]
         s.quantity = q
         s.rng = s.full_ranges()
-        s.rng.update({c: list(v) for c, v in (ranges[0] if ranges else {}).items()})
+        s.rng.update({c: list(v) for c, v in opt.get("rng", {}).items()})
         s.chosen.update(roles)
         s.chosen[play] = "play"
-        s.op["longitude"] = "mean"
+        s.op.update(dict(longitude="mean", latitude="mean", vertical="max"), **opt.get("op", {}))
+        st["smooth"] = bool(opt.get("smooth"))
         s.selected = play
         self.play, self.seen = play, set()
         st["disp"].clear()
@@ -1127,7 +1170,7 @@ class Measure:
 
 
 def render_png(info, sel, out, layout="strided", size=(860, 560), sigma_scale="linear", contour=False,
-               limits=None, interval=None):
+               limits=None, interval=None, smooth=False):
     """Headless: one selection to a PNG (plot area only, no axes or colour bar)."""
     arch = GpuArchive(info)
     eng = Engine(arch, layout=layout)
@@ -1145,6 +1188,9 @@ def render_png(info, sel, out, layout="strided", size=(860, 560), sigma_scale="l
     if contour:
         eng.present_contours(vals, dev("bx"), dev("by"), rgba, tiles, lut=lut, limits=limits, signed=signed,
                              interval=interval)
+    elif lay["kind"] == "field" and smooth and "smooth" in lay:
+        eng.present_smooth(vals, *[[cp.asarray(a) for a in b] for b in lay["smooth"]], rgba, lut=lut, limits=limits,
+                           signed=signed)
     elif lay["kind"] == "field":
         eng.present(vals, cp.asarray(lay["ix"]), cp.asarray(lay["iy"]), rgba, lut=lut, limits=limits, signed=signed)
     elif lay["kind"] == "line":

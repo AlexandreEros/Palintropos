@@ -66,6 +66,8 @@ def main(argv=None):
     p.add_argument("--screenshot", help="view: save one screenshot per measured perspective (prefix)")
     p.add_argument("--sigma-scale", default="linear", choices=["linear", "log"], help="vertical display (view, png)")
     p.add_argument("--contours", action="store_true", help="filled, labelled contours (view, png)")
+    p.add_argument("--smooth", action="store_true",
+                   help="colour map interpolated along sigma, linear in ln sigma (view, png)")
     p.add_argument("--limits", help="png: LOW,HIGH colour limits (write --limits=-40,40)")
     p.add_argument("--interval", type=float, help="png: contour interval (default: a round one)")
     p.add_argument("--selection", help="png: selection JSON (the engine's language)")
@@ -110,7 +112,7 @@ def main(argv=None):
         if args.interval is not None and not args.interval > 0:
             raise SystemExit("--interval must be positive")
         viewer.render_png(_archives(args)[0], json.loads(args.selection), out, layout=args.layout,
-                          sigma_scale=args.sigma_scale, contour=args.contours, limits=limits, interval=args.interval)
+                          sigma_scale=args.sigma_scale, contour=args.contours, smooth=args.smooth, limits=limits, interval=args.interval)
         return
     if args.command == "check":
         import check_window
