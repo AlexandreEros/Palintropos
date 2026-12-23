@@ -2861,6 +2861,14 @@
       "scopes": [
         "module"
       ],
+      "source": "tropoi.run.continuation",
+      "target": "tropoi.run.parent_files"
+    },
+    {
+      "kind": "imports",
+      "scopes": [
+        "module"
+      ],
       "source": "tropoi.run.custom",
       "target": "tropoi.representation.archive.initial_state"
     },
@@ -3597,6 +3605,14 @@
       "scopes": [
         "function"
       ],
+      "source": "tropoi.run.experiment.record",
+      "target": "tropoi.run.parent_files"
+    },
+    {
+      "kind": "imports",
+      "scopes": [
+        "function"
+      ],
       "source": "tropoi.run.finalize",
       "target": "tropoi.physics.substrate"
     },
@@ -3919,6 +3935,30 @@
       ],
       "source": "tropoi.run.lifecycle",
       "target": "tropoi.run.invocation"
+    },
+    {
+      "kind": "imports",
+      "scopes": [
+        "module"
+      ],
+      "source": "tropoi.run.parent_files",
+      "target": "tropoi.representation.archive.trop"
+    },
+    {
+      "kind": "imports",
+      "scopes": [
+        "module"
+      ],
+      "source": "tropoi.run.parent_files",
+      "target": "tropoi.run.held_suarez.checkpoint"
+    },
+    {
+      "kind": "imports",
+      "scopes": [
+        "function"
+      ],
+      "source": "tropoi.run.parent_files",
+      "target": "tropoi.temporal.schedule"
     },
     {
       "kind": "imports",
@@ -7396,6 +7436,7 @@
       "path": "tropoi/run/fork.py",
       "stdlib_imports": [
         "__future__",
+        "hashlib",
         "json",
         "pathlib",
         "typing"
@@ -7561,6 +7602,23 @@
         "typing"
       ],
       "third_party_imports": []
+    },
+    {
+      "category": "code",
+      "dynamic_import_calls": 0,
+      "id": "tropoi.run.parent_files",
+      "is_package": false,
+      "path": "tropoi/run/parent_files.py",
+      "stdlib_imports": [
+        "__future__",
+        "hashlib",
+        "pathlib",
+        "re",
+        "typing"
+      ],
+      "third_party_imports": [
+        "numpy"
+      ]
     },
     {
       "category": "code",

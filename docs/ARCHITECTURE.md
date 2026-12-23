@@ -394,8 +394,14 @@ directory without them is refused.
 
 A failure before step 3 leaves the directory as it was. After it, the same command (or
 `tropoi finalize`) verifies the capsule against the configuration and finishes step 4. A run that
-has not completed is never finalized, so it stays resumable. Checkpoints are not
-in the capsule: they only serve to resume or continue a run.
+has not completed is never finalized, so it stays resumable.
+
+The checkpoints the run kept (`keep_checkpoints`) are records of the capsule, byte for byte, under
+`run/checkpoints/`. `--continue-from` and `--fork-from` take them as
+`RUN.trop/checkpoints/checkpoint-s<step>.npz`. `run/parent_files.py` gives a continuation its
+parent's files from a directory or a capsule alike: the samples are rebuilt from the arrays with
+the bits the run wrote, so the comparison is equally strict. A saved state that is not a
+checkpoint cannot be continued exactly: it lacks the previous leapfrog level.
 
 The GPU viewer reads the arrays directly. Readers written for run directories
 (`open_simulation`, `tropoi view`, `plot`, `inspect`) open an unpacked copy in a cache directory

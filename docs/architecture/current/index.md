@@ -20,12 +20,12 @@ Explore dependencies, call sites, possible dispatch, runtime observations and pr
 | [`tropoi.representation.diagnostics`](packages/tropoi.representation.diagnostics.md) | 10 | 20 | 31 | `README.md` |
 | [`tropoi.representation.visual`](packages/tropoi.representation.visual.md) | 31 | 65 | 113 | `ATMOSPHERE_VIEW.md`, `HELD_SUAREZ_CLIMATE.md`, `README.md`, `sky_view.html`, `terrain_globe.html` |
 | [`tropoi.representation.visual.gpu_viewer`](packages/tropoi.representation.visual.gpu_viewer.md) | 8 | 18 | 60 | `README.md` |
-| [`tropoi.run`](packages/tropoi.run.md) | 7 | 8 | 16 | `README.md` |
+| [`tropoi.run`](packages/tropoi.run.md) | 8 | 12 | 19 | `README.md` |
 | [`tropoi.run.airless`](packages/tropoi.run.airless.md) | 4 | 2 | 17 | – |
 | [`tropoi.run.bve`](packages/tropoi.run.bve.md) | 5 | 2 | 3 | `README.md` |
 | [`tropoi.run.custom`](packages/tropoi.run.custom.md) | 7 | 12 | 15 | `INITIAL_STATES.md`, `README.md` |
 | [`tropoi.run.experiment`](packages/tropoi.run.experiment.md) | 5 | 7 | 18 | `README.md` |
-| [`tropoi.run.held_suarez`](packages/tropoi.run.held_suarez.md) | 8 | 5 | 37 | `README.md` |
+| [`tropoi.run.held_suarez`](packages/tropoi.run.held_suarez.md) | 8 | 5 | 38 | `README.md` |
 | [`tropoi.run.pe`](packages/tropoi.run.pe.md) | 5 | 1 | 2 | `GUIDE.md`, `README.md` |
 | [`tropoi.run.radiative`](packages/tropoi.run.radiative.md) | 5 | 2 | 17 | `README.md` |
 | [`tropoi.run.swe`](packages/tropoi.run.swe.md) | 5 | 1 | 2 | `README.md` |
@@ -80,9 +80,9 @@ Explore dependencies, call sites, possible dispatch, runtime observations and pr
 ## Coverage
 
 * Packages: 33 discovered, 33 with a page.
-* Import module records: 230 discovered (including namespace placeholders), 230 listed on a package page.
-* Classes: 294 discovered, 294 drawn on a package page (27 in [the inheritance overview](class-inheritance.mmd)).
-* Both containment views cover 27 directories, 131 Python files, 294 class definitions, leaving out files and directories that define no class.
+* Import module records: 231 discovered (including namespace placeholders), 231 listed on a package page.
+* Classes: 298 discovered, 298 drawn on a package page (27 in [the inheritance overview](class-inheritance.mmd)).
+* Both containment views cover 27 directories, 132 Python files, 298 class definitions, leaving out files and directories that define no class.
 * CLI handlers: 16 discovered, each with a call graph.
 * Public Python entry-point candidates: 46; 18 are roots of declared paths, 28 excluded with a reason.
 

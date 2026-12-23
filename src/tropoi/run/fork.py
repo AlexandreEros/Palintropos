@@ -1,7 +1,7 @@
 """Forking a new run from another run's checkpoint.
 
 ``tropoi run EXPERIMENT ... --fork-from PARENT/checkpoints/checkpoint-sN.npz``
-starts a *new trajectory* from the complete restart state of another run:
+(PARENT: a run directory or a ``.trop`` capsule) starts a *new trajectory* from the complete restart state of another run:
 both leapfrog levels, the ground, the held fluxes and their schedule, the
 accumulators, the daily series and the counters. It claims nothing about the
 parent's later trajectory, compares nothing with it, and may run on another
@@ -31,16 +31,17 @@ shares a directory or a capsule with the run that starts at time zero.
 """
 from __future__ import annotations
 
+import hashlib
 import json
 import pathlib
 from typing import Optional
 
 from tropoi.run.continuation import (_TRAJECTORY_META, ContinuationError, ParentCheckpoint,
-                                     _file_sha256, _same_array, environment_difference,
+                                     _same_array, checkpoint_bytes, environment_difference,
                                      numerical_difference)
 
-__all__ = ["FORK_RECORD", "STATE_FIELDS", "ForkCheckpoint", "checkpoint_sha256", "fork_directory", "load_fork",
-           "require_same_fork"]
+__all__ = ["FORK_RECORD", "STATE_FIELDS", "ForkCheckpoint", "checkpoint_sha256",
+           "fork_directory", "load_fork", "require_same_fork"]
 
 FORK_RECORD = "fork.json"
 FORK_SCHEMA = "palintropos.run-fork/1"
@@ -66,10 +67,7 @@ def _ground(config: dict):
 
 
 def checkpoint_sha256(checkpoint) -> str:
-    checkpoint = pathlib.Path(checkpoint)
-    if not checkpoint.is_file():
-        raise ContinuationError(f"{checkpoint}: no such checkpoint")
-    return _file_sha256(checkpoint)
+    return hashlib.sha256(checkpoint_bytes(checkpoint)).hexdigest()
 
 
 def fork_directory(run_dir, checkpoint) -> pathlib.Path:

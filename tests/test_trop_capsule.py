@@ -19,6 +19,7 @@ from tropoi.representation.archive.capsule import open_storage
 from tropoi.representation.archive.trop import (ARRAYS, METADATA, Trop, TropError, TropWriter,
                                                 assets_directory, is_trop, unpacked)
 from tropoi.run import finalize
+from tropoi.run.continuation import ContinuationError
 from tropoi.run.finalize import FinalizeError, capsule_path, completed_capsule, finalize_run
 from tropoi.run.invocation import command_line, invocation
 from tropoi.run.radiative.config import PRESETS, RadiativeConfig
@@ -163,7 +164,8 @@ def test_files_the_run_did_not_write_are_carried_along(run_dir):
     (run_dir / "notes" / "mine.txt").write_text("keep me")
     with Trop(finalize_run(run_dir)) as t:
         assert t.record("notes/mine.txt") == b"keep me"
-        assert not any(n.startswith("checkpoints/") for n in t.metadata["records"])
+        # and so are the checkpoints the run kept, byte for byte
+        assert t.record("checkpoints/checkpoint-s000000144.npz") == b"recovery state"
 
 
 def test_infinite_values_stay_standard_json(tmp_path):
@@ -419,10 +421,102 @@ def test_copies_left_by_a_killed_process_are_removed(run_dir, tmp_path, monkeypa
     assert mine.is_dir() and [p.name for p in cache.iterdir()] == [mine.parent.name]
 
 
-def test_a_capsule_cannot_be_continued_and_says_what_can(run_dir):
-    from tropoi.run.continuation import ContinuationError, ParentCheckpoint
-    with pytest.raises(ContinuationError, match="--keep-intermediates"):
-        ParentCheckpoint(finalize_run(run_dir), {}, physics=True, code={}, environment={})
+# -- starting a run from a capsule ----------------------------------------------------------
+
+def with_checkpoints(run_dir, steps=(72, 144)):
+    """The synthetic run with readable checkpoints."""
+    from tropoi.run.held_suarez.checkpoint import write_checkpoint
+    for step in steps:
+        write_checkpoint(run_dir / "checkpoints", step, {"x_curr": np.full((3, 2), float(step))},
+                         {"day": step / 72, "stepper": {"step": step}, "series": {"day": [0]},
+                          "config_sha256": config().sha256(), "code": CODE, "environment": {}})
+    return run_dir
+
+
+CODE = {"git_commit": "a" * 40, "git_dirty": False}
+START = "checkpoints/checkpoint-s000000072.npz"
+
+
+def parent(path, **changes):
+    from tropoi.run.continuation import ParentCheckpoint
+    return ParentCheckpoint(path, config(**changes).to_dict(), physics=True, code=CODE,
+                            environment={})
+
+
+def test_a_capsule_gives_back_every_output_of_the_run_bit_for_bit(run_dir):
+    from tropoi.run.parent_files import parent_files
+    directory = parent_files(with_checkpoints(run_dir))
+    capsule = parent_files(finalize_run(run_dir, keep_intermediates=True))
+    names = directory.samples("states") + directory.samples("samples")
+    assert {n.split("-")[0] for n in names} == {
+        "states/state", "states/surface", "states/substrate", "samples/surface_anomaly",
+        "samples/substrate_anomaly", "samples/radiation"}
+    for name in names + names[::-1]:                 # in any order
+        a, b = directory.array(name), capsule.array(name)
+        assert (a.dtype, a.shape, a.tobytes()) == (b.dtype, b.shape, b.tobytes()), name
+    assert set(capsule.samples("states") + capsule.samples("samples")) <= set(names)
+    assert capsule.checkpoints() == directory.checkpoints()
+    assert not capsule.has("states/state-s0000031.npy") and not capsule.has("states/x.npy")
+
+
+def test_a_run_starts_from_a_capsule_as_from_its_directory(run_dir):
+    from tropoi.run.continuation import ReferenceComparison
+    from tropoi.run.fork import fork_directory
+    with_checkpoints(run_dir)
+    a = parent(run_dir / START)
+    x, fork = a.record(), fork_directory("x", run_dir / START)
+    capsule = finalize_run(run_dir)
+    b = parent(capsule / START)
+    assert not run_dir.exists() and fork_directory("x", capsule / START) == fork
+    assert (a.meta, a.step, a.last_step, a.basis) == (b.meta, b.step, b.last_step, b.basis)
+    assert a.arrays["x_curr"].tobytes() == b.arrays["x_curr"].tobytes()
+    y = b.record()
+    assert x["checkpoint_sha256"] == y["checkpoint_sha256"] and x["run_name"] == y["run_name"]
+    assert x["reference"]["checkpoints"] == y["reference"]["checkpoints"]
+    # the comparison is as strict: one unit in the last place of one flux
+    child = run_dir.with_name("child")
+    child.mkdir()
+    ref = ReferenceComparison(child, y, required=True)
+    name = y["reference"]["samples"][0]
+    values = ref.files_of_parent.array(name).copy()
+    ref.file(name, values)
+    values.flat[0] = np.nextafter(values.flat[0], np.inf)
+    with pytest.raises(ContinuationError, match="1 of"):
+        ref.file(name, values)
+
+
+def test_a_replay_whose_parent_capsule_is_gone_is_refused(run_dir):
+    from tropoi.run.continuation import ReferenceComparison
+    capsule = finalize_run(with_checkpoints(run_dir))
+    record = parent(capsule / START).record()
+    capsule.rename(capsule.with_name("moved.trop"))
+    with pytest.raises(ContinuationError, match="no such capsule"):
+        ReferenceComparison(run_dir, record, required=True)
+
+
+def test_naming_a_capsule_alone_lists_its_checkpoints(run_dir):
+    capsule = finalize_run(with_checkpoints(run_dir))
+    with pytest.raises(ContinuationError, match="steps 72, 144"):
+        parent(capsule)
+    with pytest.raises(ContinuationError, match="no such checkpoint.*steps 72, 144"):
+        parent(capsule / "checkpoints" / "checkpoint-s000000073.npz")
+
+
+def test_a_capsule_without_checkpoints_says_so(run_dir):
+    (run_dir / "checkpoints" / "checkpoint-s000000144.npz").unlink()
+    with pytest.raises(ContinuationError, match="holds no checkpoints"):
+        parent(finalize_run(run_dir))
+
+
+def test_a_run_does_not_continue_into_its_parents_own_capsule(run_dir):
+    from types import SimpleNamespace
+
+    from tropoi.run.experiment.record import RunDirectoryError, prepare_run_directory
+    capsule = finalize_run(with_checkpoints(run_dir))
+    resolved = SimpleNamespace(run_directory=lambda base: run_dir)
+    control = SimpleNamespace(out=None, fork_from=None, continue_from=str(capsule / START))
+    with pytest.raises(RunDirectoryError, match="choose another --out"):
+        prepare_run_directory(resolved, "runs", control)
 
 
 # -- cadences -------------------------------------------------------------------------------

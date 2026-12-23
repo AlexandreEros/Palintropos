@@ -425,3 +425,36 @@ def test_a_continuation_with_another_cadence_reproduces_its_parent(tmp_path, mon
     longer = _tiny_run_config(state_every_steps=6, days=3)
     with pytest.raises(rx.RunError, match="different numerical experiment.*days"):
         rx.RadiativeRun(longer, tmp_path / "longer", continue_from=ckpt, **quiet)
+
+
+@needs_cuda
+def test_a_finished_capsule_is_continued_replayed_and_forked(tmp_path, monkeypatch):
+    """The run directory is gone: only the capsule is left. Continued on the
+    same commit and replayed on another, the run gives the capsule's bits,
+    the last checkpoint and the whole-run files included."""
+    from tropoi.representation.archive.trop import Trop
+    from tropoi.run.finalize import finalize_run
+    from tropoi.run.radiative import experiment as rx
+    monkeypatch.setattr(rx, "code_identity", lambda: dict(CODE))
+    quiet = dict(allow_dirty=True, log=lambda s: None)
+    cfg = _tiny_run_config(state_every_steps=6, radiation_every_steps=3)
+    rx.RadiativeRun(cfg, tmp_path / "parent", **quiet).run()
+    capsule = finalize_run(tmp_path / "parent", log=lambda s: None)
+    assert not (tmp_path / "parent").exists()
+    start = capsule / "checkpoints" / f"checkpoint-s{cfg.step_at(86400.0):09d}.npz"
+    for name, basis, commit in (("child", "same-commit", CODE["git_commit"]),
+                                ("replay", "verified-replay", "d" * 40)):
+        monkeypatch.setattr(rx, "code_identity",
+                            lambda c=commit: {"git_commit": c, "git_dirty": False})
+        run = rx.RadiativeRun(cfg, tmp_path / name, continue_from=start, **quiet)
+        assert run.parent.basis == basis and run.run()["status"] == "completed"
+        done = json.loads((tmp_path / name / "verification.json").read_text())
+        assert done["status"] == "ok" and len(done["checkpoints"]) == 2
+        assert sorted(done["finals"]) == ["means.npz", "series.json"]
+        written = {f"{d}/{p.name}" for d in ("states", "samples")
+                   for p in (tmp_path / name / d).glob("*.npy")}
+        assert written == set(done["files"])          # every file was compared
+    fork = rx.RadiativeRun(cfg, tmp_path / "fork", fork_from=start, **quiet)
+    assert fork.parent.basis == "fork" and fork.run()["status"] == "completed"
+    with Trop(finalize_run(tmp_path / "fork", log=lambda s: None)) as t:
+        assert t.metadata["fork"]["run_dir"] == str(capsule)

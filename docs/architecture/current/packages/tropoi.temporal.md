@@ -69,7 +69,7 @@ flowchart LR
     p_tropoi_orepresentation_oarchive -->|1| n_tropoi_otemporal_oschedule
     p_tropoi_orepresentation_oarchive -->|1| n_tropoi_otemporal_osimulation
     p_tropoi_orepresentation_ovisual -.->|1| n_tropoi_otemporal_omodels
-    p_tropoi_orun -.->|1| n_tropoi_otemporal_oschedule
+    p_tropoi_orun -.->|2| n_tropoi_otemporal_oschedule
     p_tropoi_orun_oairless -->|1| n_tropoi_otemporal_osubstrate
     p_tropoi_orun_obve -->|2| n_tropoi_otemporal_ointegration
     p_tropoi_orun_obve -->|1| n_tropoi_otemporal_omodels

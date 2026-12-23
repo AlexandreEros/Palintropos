@@ -68,6 +68,13 @@ def prepare_run_directory(resolved, base, control) -> tuple[pathlib.Path, str]:
                 require_same_fork(capsule_path(run_dir), control.fork_from)
         except ContinuationError as exc:
             raise RunDirectoryError(str(exc)) from None
+    if control.continue_from is not None:
+        from tropoi.run.finalize import capsule_path
+        from tropoi.run.parent_files import run_of
+        if run_of(control.continue_from) == capsule_path(run_dir).resolve():
+            raise RunDirectoryError(
+                f"{control.continue_from} is in the capsule this run would itself end as; "
+                "choose another --out")
     if not run_dir.exists() or not any(run_dir.iterdir()):
         return run_dir, "new"
     _check(run_dir, resolved.execution_fingerprint())

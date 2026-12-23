@@ -2,7 +2,8 @@
 
 ``tropoi run EXPERIMENT ... --continue-from PARENT/checkpoints/checkpoint-sN.npz``
 starts a new run directory from a checkpoint of another run and continues
-it exactly. The parent's configuration and checkpoint are never modified.
+it exactly. PARENT is a run directory or the ``.trop`` capsule of a finished run
+(:mod:`tropoi.run.parent_files`). The parent's configuration and checkpoint are never modified.
 
 What has to agree, and why
 --------------------------
@@ -51,7 +52,9 @@ from typing import Any, Optional
 
 import numpy as np
 
-from tropoi.representation.archive.trop import is_trop
+from tropoi.representation.archive.trop import SUFFIX, is_trop
+from tropoi.run.parent_files import (DirectoryFiles, ParentFilesError, parent_files,
+                                     run_of)
 
 __all__ = ["OBSERVATION_FIELDS", "ContinuationError", "ParentCheckpoint", "numerical_difference",
            "environment_difference", "ReferenceComparison", "PARENT_RECORD",
@@ -114,12 +117,35 @@ def _canonical_sha256(config: dict) -> str:
     return hashlib.sha256(text.encode("utf-8")).hexdigest()
 
 
-def _file_sha256(path: pathlib.Path) -> str:
-    h = hashlib.sha256()
-    with open(path, "rb") as fh:
-        for block in iter(lambda: fh.read(1 << 20), b""):
-            h.update(block)
-    return h.hexdigest()
+def _open(run):
+    try:
+        return parent_files(run)
+    except ParentFilesError as exc:
+        raise ContinuationError(str(exc)) from None
+
+
+def checkpoint_bytes(path) -> bytes:
+    """A checkpoint file, from a run directory or from inside a capsule."""
+    path = pathlib.Path(path).resolve()
+    if is_trop(path):
+        found = _open(path).checkpoints()
+        raise ContinuationError(
+            f"{path}: name one of its checkpoints, {path}/checkpoints/checkpoint-s<step>.npz; "
+            f"it holds steps {', '.join(str(s) for s, _ in found)}" if found else
+            f"{path} holds no checkpoints: it was made before capsules kept them. Name one in "
+            "the run's directory, if that was kept")
+    if is_trop(run_of(path)):
+        files, name = _open(run_of(path)), f"{path.parent.name}/{path.name}"
+        if not files.has(name):
+            raise ContinuationError(f"{path}: no such checkpoint; {files.root.name} holds steps "
+                                    f"{', '.join(str(s) for s, _ in files.checkpoints())}")
+        try:
+            return files.read(name)
+        except ParentFilesError as exc:
+            raise ContinuationError(str(exc)) from None
+    if not path.is_file():
+        raise ContinuationError(f"{path}: no such checkpoint")
+    return path.read_bytes()
 
 
 def numerical_difference(mine: dict, parent: dict) -> list[str]:
@@ -151,23 +177,20 @@ class ParentCheckpoint:
                  environment: dict, allow_dirty: bool = False) -> None:
         from tropoi.run.held_suarez.checkpoint import CheckpointError, read_checkpoint
         self.path = pathlib.Path(path).resolve()
-        if not self.path.is_file():
-            raise ContinuationError(f"{path}: no such checkpoint")
-        if is_trop(self.path):
-            raise ContinuationError(
-                f"{path}: a finished capsule has no checkpoints. Run the parent with "
-                f"--keep-intermediates and name one of its checkpoints/checkpoint-s<step>.npz")
+        data = checkpoint_bytes(self.path)
+        self.sha256 = hashlib.sha256(data).hexdigest()
         try:
-            self.arrays, self.meta = read_checkpoint(self.path)
+            self.arrays, self.meta = read_checkpoint(self.path, data)
         except CheckpointError as exc:
             raise ContinuationError(str(exc)) from None
-        self.run_dir = self.path.parent.parent
+        self.run_dir = run_of(self.path)        # a directory or a capsule
+        self.files = _open(self.run_dir)
         cfg_file = self.run_dir / "config.json"
-        if self.path.parent.name != "checkpoints" or not cfg_file.is_file():
+        if self.path.parent.name != "checkpoints" or not self.files.has("config.json"):
             raise ContinuationError(
                 f"{self.path} is not inside a run directory "
                 "(<run>/checkpoints/checkpoint-s*.npz next to <run>/config.json)")
-        doc = json.loads(cfg_file.read_text(encoding="utf-8"))
+        doc = json.loads(self.files.read("config.json"))
         self.config = doc["config"]
         self.config_sha256 = doc["config_sha256"]
         if _canonical_sha256(self.config) != self.config_sha256:
@@ -188,7 +211,7 @@ class ParentCheckpoint:
             raise ContinuationError(f"{self.path} was written from a modified source tree "
                                     "(pass allow_dirty for development runs)")
         self.basis = self._admit(code, environment)
-        own = [s for s, _ in self._listing()]
+        own = [s for s, _ in self.files.checkpoints()]
         self.last_step = max(own) if own else self.step
 
     def _check_config(self, config: dict) -> None:
@@ -228,33 +251,29 @@ class ParentCheckpoint:
                             f"{environment.get(k)!r})" for k in env_diff))
         return "verified-replay"
 
-    def _listing(self):
-        from tropoi.run.held_suarez.checkpoint import list_checkpoints
-        return list_checkpoints(self.run_dir / "checkpoints")
-
     def inventory(self) -> dict:
         """The parent outputs a verified replay must be compared with: the
         SHA-256 of each checkpoint after the start, and the names of the
         state, sample and whole-run files present at admission."""
-        checkpoints = {str(s): _file_sha256(p) for s, p in self._listing() if s > self.step}
-        states, samples = (sorted(f"{folder}/{p.name}"
-                                  for p in (self.run_dir / folder).glob("*.npy"))
-                           for folder in ("states", "samples"))
-        finals = [n for n in FINAL_FILES if (self.run_dir / n).is_file()]
+        checkpoints = {str(s): hashlib.sha256(self.files.read(n)).hexdigest()
+                       for s, n in self.files.checkpoints() if s > self.step}
+        states, samples = (self.files.samples(folder) for folder in ("states", "samples"))
+        finals = [n for n in FINAL_FILES if self.files.has(n)]
         return {"checkpoints": checkpoints, "states": states, "samples": samples,
                 "finals": finals}
 
     def record(self) -> dict:
         experiment = {}
-        rec = self.run_dir / "experiment.json"
-        if rec.is_file():
-            doc = json.loads(rec.read_text(encoding="utf-8"))
+        if self.files.has("experiment.json"):
+            rec = self.files.read("experiment.json")
+            doc = json.loads(rec)
             experiment = {"name": doc.get("name"),
                           "execution_sha256": doc.get("execution_sha256"),
-                          "record_sha256": _file_sha256(rec)}
+                          "record_sha256": hashlib.sha256(rec).hexdigest()}
         return {"schema": PARENT_SCHEMA, "run_dir": str(self.run_dir),
-                "run_name": self.run_dir.name, "experiment": experiment,
-                "checkpoint": str(self.path), "checkpoint_sha256": _file_sha256(self.path),
+                "run_name": self.run_dir.name.removesuffix(SUFFIX),
+                "experiment": experiment,
+                "checkpoint": str(self.path), "checkpoint_sha256": self.sha256,
                 "meta_sha256": self.meta["meta_sha256"], "step": self.step,
                 "day": self.meta.get("day"), "config_sha256": self.config_sha256,
                 "code": self.parent_code, "environment": self.parent_environment,
@@ -288,7 +307,14 @@ class ReferenceComparison:
     def __init__(self, run_dir, parent: dict, *, required: bool,
                  state: Optional[dict] = None) -> None:
         self.run_dir = pathlib.Path(run_dir)
-        self.parent_dir = pathlib.Path(parent["run_dir"])
+        try:
+            self.files_of_parent = parent_files(parent["run_dir"])
+        except ParentFilesError as exc:
+            if required:
+                raise ContinuationError(str(exc)) from None
+            # a same-commit continuation needs no reference; one that is
+            # gone is compared with nothing, like a deleted directory
+            self.files_of_parent = DirectoryFiles(parent["run_dir"])
         self.start = int(parent["step"])
         self.last = int(parent["last_checkpoint_step"])
         self.required = required
@@ -393,15 +419,21 @@ class ReferenceComparison:
                 f"{self.last}. Stop earlier with --until.")
 
     # -- comparisons ---------------------------------------------------
+    def _parent(self, read, name: str):
+        """``read(name)``; a damaged reference stops the run."""
+        try:
+            return read(name)
+        except ParentFilesError as exc:
+            self._fail(name, str(exc))
+
     def file(self, relative: str, array: np.ndarray) -> None:
         """Compare one written array file (e.g. ``states/state-s0111630.npy``)
         with the parent's, when the parent has it."""
-        ref = self.parent_dir / relative
-        if not ref.is_file():
+        if not self.files_of_parent.has(relative):
             if self.required and relative in self.required_files:
                 self._missing(relative)
             return
-        problem = _same_array(np.asarray(array), np.load(ref, allow_pickle=False))
+        problem = _same_array(np.asarray(array), self._parent(self.files_of_parent.array, relative))
         if problem:
             self._fail(relative, problem)
         self.files.append(relative)
@@ -410,15 +442,17 @@ class ReferenceComparison:
         """Compare a checkpoint about to be written with the parent's at the
         same step, then check that no parent checkpoint was skipped."""
         from tropoi.run.held_suarez.checkpoint import checkpoint_name, read_checkpoint
-        ref = self.parent_dir / "checkpoints" / checkpoint_name(step)
+        ref = pathlib.PurePosixPath("checkpoints") / checkpoint_name(step)
+        held = self.files_of_parent.has(str(ref))
+        data = self._parent(self.files_of_parent.read, str(ref)) if held else b""
         if self.required and step in self.required_checkpoints:
-            if not ref.is_file():
+            if not held:
                 self._missing(ref.name)
-            if _file_sha256(ref) != self.required_checkpoints[step]:
+            if hashlib.sha256(data).hexdigest() != self.required_checkpoints[step]:
                 self._fail(ref.name, "the parent checkpoint changed after the replay was "
                                      "admitted (SHA-256 differs from parent.json)")
-        if ref.is_file():
-            ref_arrays, ref_meta = read_checkpoint(ref)
+        if held:
+            ref_arrays, ref_meta = read_checkpoint(ref, data)
             if set(ref_arrays) != set(arrays):
                 self._fail(ref.name, f"arrays {sorted(arrays)} vs parent {sorted(ref_arrays)}")
             for name in sorted(arrays):
@@ -443,22 +477,22 @@ class ReferenceComparison:
     def final(self, name: str, data: bytes) -> None:
         """Compare a whole-run file (``series.json``, ``means.npz``) with the
         parent's; called only when this run stands at the parent's last step."""
-        ref = self.parent_dir / name
-        if not ref.is_file():
+        if not self.files_of_parent.has(name):
             if self.required and name in self.required_finals:
                 self._missing(name)
             return
+        ref = self._parent(self.files_of_parent.read, name)
         if name.endswith(".npz"):
             import io
             with np.load(io.BytesIO(data), allow_pickle=False) as a, \
-                    np.load(ref, allow_pickle=False) as b:
+                    np.load(io.BytesIO(ref), allow_pickle=False) as b:
                 if set(a.files) != set(b.files):
                     self._fail(name, f"members {sorted(a.files)} vs {sorted(b.files)}")
                 for k in sorted(a.files):
                     problem = _same_array(a[k], b[k])
                     if problem:
                         self._fail(f"{name}:{k}", problem)
-        elif data != ref.read_bytes():
+        elif data != ref:
             # both written by json.dumps(sort_keys=True): equal values are
             # equal bytes, and NaN compares equal to itself here
             self._fail(name, "contents differ")
