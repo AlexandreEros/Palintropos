@@ -9,7 +9,6 @@ import re
 import shutil
 from typing import TYPE_CHECKING, Mapping, Optional
 
-from tropoi.run.invocation import invocation
 from tropoi.run.bve.model import build_planet
 from tropoi.run.lifecycle import (execute_with_provenance,
                                   resolve_writable_base_dir)
@@ -135,7 +134,7 @@ def _execute_solver(cfg: "BVERunConfig", run_dir, run_config: dict) -> None:
 
     # Rewrite manifest now that we know the backend/product-sampling
     # provenance. Status stays 'running' until the runner returns.
-    write_run_manifest(out_dir, run_config, invocation=invocation(),
+    write_run_manifest(out_dir, run_config,
                        run_id=run_dir.run_id, experiment=cfg.experiment,
                        numerics=planet.so.backend.describe(cfg.product_quadrature),
                        status=RUN_STATUS_RUNNING,
@@ -154,8 +153,7 @@ def _execute_solver(cfg: "BVERunConfig", run_dir, run_config: dict) -> None:
             snapshot_mode=cfg.snapshot_mode)
 
 
-def execute_run(cfg: "BVERunConfig", experiment_record: Optional[dict] = None,
-                keep_intermediates: bool = False) -> int:
+def execute_run(cfg: "BVERunConfig", experiment_record: Optional[dict] = None) -> int:
     """Execute one resolved BVE run: run dir, provenance, then the solver.
 
     The (carefully ordered) lifecycle lives in
@@ -164,12 +162,10 @@ def execute_run(cfg: "BVERunConfig", experiment_record: Optional[dict] = None,
     call time, so tests that monkeypatch ``_execute_solver`` /
     ``_clean_overwrite_artifacts`` keep working unchanged.
     """
-    execute_with_provenance(
+    return execute_with_provenance(
         cfg,
         solver=lambda c, run_dir, run_config: _execute_solver(
             c, run_dir, run_config),
         clean_artifacts=lambda out_dir: _clean_overwrite_artifacts(out_dir),
         resolve_base_dir=lambda out: _resolve_writable_base_dir(out),
-        solver_name="bve", experiment_record=experiment_record,
-        keep_intermediates=keep_intermediates)
-    return 0
+        solver_name="bve", experiment_record=experiment_record)

@@ -66,7 +66,6 @@ flowchart LR
     p_tropoi_ophysics_onative["package physics.native"]
     p_tropoi_ophysics_oradiation["package physics.radiation"]
     p_tropoi_orepresentation_ovisual["package representation.visual"]
-    p_tropoi_orun["package run"]
     p_tropoi_orun_oairless["package run.airless"]
     p_tropoi_orun_oexperiment["package run.experiment"]
     p_tropoi_orun_oradiative["package run.radiative"]
@@ -113,7 +112,6 @@ flowchart LR
     p_tropoi_orepresentation_ovisual -->|1| n_tropoi_ophysics_orayleigh
     p_tropoi_orepresentation_ovisual -->|1| n_tropoi_ophysics_ospecies
     p_tropoi_orepresentation_ovisual -->|1| n_tropoi_ophysics_ostar
-    p_tropoi_orun -.->|1| n_tropoi_ophysics_osubstrate
     p_tropoi_orun_oairless -->|1| n_tropoi_ophysics_oconstants
     p_tropoi_orun_oairless -->|1| n_tropoi_ophysics_oinsolation
     p_tropoi_orun_oairless -->|1| n_tropoi_ophysics_omaterials
@@ -143,7 +141,6 @@ flowchart LR
     class p_tropoi_ophysics_onative other
     class p_tropoi_ophysics_oradiation other
     class p_tropoi_orepresentation_ovisual other
-    class p_tropoi_orun other
     class p_tropoi_orun_oairless other
     class p_tropoi_orun_oexperiment other
     class p_tropoi_orun_oradiative other

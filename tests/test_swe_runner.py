@@ -11,8 +11,6 @@ import math
 
 import pytest
 
-from tropoi.representation.archive.trop import unpacked
-
 
 def _has_cuda():
     try:
@@ -39,6 +37,7 @@ def test_swe_config_defaults():
     assert cfg.day_hours == pytest.approx(23.9345)
     # A run renders no images unless asked.
     assert cfg.plots == ()
+    assert SWERunConfig.resolve({"n_snapshots": 0}).plots == ()
     times = cfg.snapshot_times_seconds()
     assert len(times) == 5 and times[0] == 0.0 and times[-1] == 86400.0
 
@@ -58,8 +57,8 @@ def test_swe_config_rejects_bad_values():
         SWERunConfig.resolve({"duration_days": math.nan})
     with pytest.raises(ValueError, match="unknown explicit"):
         SWERunConfig.resolve({"viscosity": 1.0})
-    with pytest.raises(ValueError, match="initial and its final state"):
-        SWERunConfig.resolve({"n_snapshots": 1})
+    with pytest.raises(ValueError, match="requires a stored state"):
+        SWERunConfig.resolve({"n_snapshots": 0, "plots": ["snapshots"]})
 
 
 def test_swe_plot_selection_is_deduplicated_and_canonical():
@@ -255,7 +254,7 @@ def test_swe_cli_end_to_end(tmp_path, capsys):
 
     rc = main(["run", "swe", "--backend", "gauss-latlon", "--nlat", "16",
                "--nlon", "32", "--l-max", "7", "--days", "0.01",
-               "--n-snapshots", "2", "--no-plots",
+               "--n-snapshots", "1", "--no-plots",
                "--out", str(tmp_path / "runs")])
     assert rc == 0
     out = capsys.readouterr().out
@@ -263,7 +262,7 @@ def test_swe_cli_end_to_end(tmp_path, capsys):
 
     pointer = (tmp_path / "runs" / "latest_run.txt").read_text(
         encoding="utf-8").strip()
-    run_dir = unpacked(tmp_path / "runs" / pointer)
+    run_dir = tmp_path / "runs" / pointer
     manifest = json.loads((run_dir / "manifest.json").read_text(
         encoding="utf-8"))
     assert manifest["status"] == "completed"

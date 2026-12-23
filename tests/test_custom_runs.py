@@ -22,8 +22,6 @@ import math
 import numpy as np
 import pytest
 
-from tropoi.representation.archive.trop import unpacked
-
 
 def _has_cuda():
     try:
@@ -77,8 +75,8 @@ def test_bve_preset_versus_reloaded_trajectory(tmp_path):
 
     saved = initial_state_from_config(cfg).save(tmp_path / "two_vortices")
     state = load_initial_state(saved)
-    custom = unpacked(run_initial_state(state, duration_days=cfg.duration_days,
-                               n_snapshots=3, out=str(tmp_path / "custom")))
+    custom = run_initial_state(state, duration_days=cfg.duration_days,
+                               n_snapshots=3, out=str(tmp_path / "custom"))
     _assert_same_trajectory(preset, custom, "vorticity_coeffs.npy",
                             "bve_snapshot_times.npy")
     np.testing.assert_allclose(_timeseries(custom, "energy"),
@@ -106,8 +104,8 @@ def test_williamson5_preset_versus_reloaded_trajectory(tmp_path):
     assert exported.fluid.gravity_m_s2 == W5_GRAVITY
     assert exported.topography.preset == "williamson5_cone"
     state = load_initial_state(exported.save(tmp_path / "w5"))
-    custom = unpacked(run_initial_state(state, duration_days=cfg.duration_days,
-                               n_snapshots=3, out=str(tmp_path / "custom")))
+    custom = run_initial_state(state, duration_days=cfg.duration_days,
+                               n_snapshots=3, out=str(tmp_path / "custom"))
     _assert_same_trajectory(preset, custom, "swe_coeffs.npy",
                             "swe_snapshot_times.npy")
     np.testing.assert_allclose(_timeseries(custom, "total_energy"),
@@ -136,8 +134,8 @@ def test_mountain_flow_preset_versus_reloaded_trajectory(tmp_path):
     state = load_initial_state(
         initial_state_from_config(cfg).save(tmp_path / "w2m"))
     assert state.topography.preset == "mountain"
-    custom = unpacked(run_initial_state(state, duration_days=cfg.duration_days,
-                               n_snapshots=2, out=str(tmp_path / "custom")))
+    custom = run_initial_state(state, duration_days=cfg.duration_days,
+                               n_snapshots=2, out=str(tmp_path / "custom"))
     _assert_same_trajectory(preset, custom, "swe_coeffs.npy",
                             "swe_snapshot_times.npy")
 
@@ -166,8 +164,8 @@ def test_custom_bve_planet_smoke(tmp_path):
         "bve", _rh_like_vorticity(10, 2.0e6), planet,
         DiscretizationSpec.gauss_latlon(10, 16, 32), label="rh-like")
     saved = state.save(tmp_path / "rh_like")
-    run = unpacked(run_initial_state(load_initial_state(saved), duration_days=0.05,
-                            n_snapshots=3, out=str(tmp_path / "runs")))
+    run = run_initial_state(load_initial_state(saved), duration_days=0.05,
+                            n_snapshots=3, out=str(tmp_path / "runs"))
     manifest = json.loads((run / "manifest.json").read_text())
     assert manifest["status"] == "completed"
     sim = open_simulation(run)
@@ -194,8 +192,8 @@ def test_custom_swe_planet_smoke(tmp_path):
         "swe", coeffs, PlanetSpec.oblate(3.39e6, 88642.0, mass_kg=6.42e23),
         DiscretizationSpec.gauss_latlon(l_max, 16, 32), fluid=fluid,
         label="mars-like gravity wave")
-    run = unpacked(run_initial_state(state, duration_days=0.05, n_snapshots=2,
-                            out=str(tmp_path / "runs")))
+    run = run_initial_state(state, duration_days=0.05, n_snapshots=2,
+                            out=str(tmp_path / "runs"))
     sim = open_simulation(run)
     assert sim.metadata["status"] == "completed"
     assert sim[0].state["phi"].coeffs.tobytes() == coeffs[2].tobytes()
@@ -234,8 +232,8 @@ def test_custom_run_with_terrain_rebuilds_for_plotting(tmp_path):
     state = initial_state_from_preset("swe", {
         "scenario": "williamson5", "grid": "latlon", "nlat": 24, "nlon": 48,
         "lmax": 15})
-    run = unpacked(run_initial_state(state, duration_days=0.02, n_snapshots=2,
-                            out=str(tmp_path / "runs")))
+    run = run_initial_state(state, duration_days=0.02, n_snapshots=2,
+                            out=str(tmp_path / "runs"))
     figure = open_simulation(run)[-1].plot(tmp_path / "w5.png")
     assert figure.exists() and figure.stat().st_size > 0
 
@@ -249,12 +247,12 @@ def test_cli_initial_state_flag_reproduces_the_python_run(tmp_path):
         "scenario": "two_vortices", "grid": "latlon", "nlat": 12, "nlon": 24,
         "lmax": 8, "day_hours": 24.0})
     saved = initial_state_from_config(cfg).save(tmp_path / "state")
-    python_run = unpacked(run_initial_state(saved, duration_days=0.02, n_snapshots=3,
-                                   out=str(tmp_path / "python")))
+    python_run = run_initial_state(saved, duration_days=0.02, n_snapshots=3,
+                                   out=str(tmp_path / "python"))
     assert main(["run", "bve", "--initial-state", str(saved), "--days",
                  "0.02", "--n-snapshots", "3", "--out",
                  str(tmp_path / "cli")]) == 0
-    (cli_run,) = map(unpacked, (tmp_path / "cli").glob("*.trop"))
+    (cli_run,) = [p for p in (tmp_path / "cli").iterdir() if p.is_dir()]
     # Same state, planet, grid and schedule: same scientific run-id hash
     # and the same trajectory.
     assert cli_run.name.split("_")[6] == python_run.name.split("_")[6]

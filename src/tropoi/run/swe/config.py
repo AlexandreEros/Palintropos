@@ -27,7 +27,7 @@ from typing import Mapping, Optional
 
 from tropoi.temporal.integration import (SECONDS_PER_DAY, _require_finite_number,
                       _require_finite_positive, count_snapshot_times,
-                      interval_snapshot_times, require_both_ends)
+                      interval_snapshot_times)
 from tropoi.run.bve.config import (GRID_TYPES, MIN_NLAT, MIN_NLON,
                           scientific_config_subset)
 from tropoi.spatial.truncation import (  # noqa: F401  (re-exports)
@@ -277,12 +277,17 @@ class SWERunConfig:
             if not isinstance(self.n_snapshots, int) or isinstance(self.n_snapshots, bool):
                 raise ValueError(
                     f"snapshot count must be an integer, got {self.n_snapshots!r}")
-            require_both_ends(self.n_snapshots)
-            expected = t_end / (self.n_snapshots - 1)
-            if self.dt_snapshots is None or not math.isclose(
-                    self.dt_snapshots, expected, rel_tol=1e-12):
+            if self.n_snapshots < 0:
                 raise ValueError(
-                    "dt_snapshots must equal duration/(N-1) in count mode")
+                    f"snapshot count must be >= 0, got {self.n_snapshots}")
+            if self.n_snapshots >= 2:
+                expected = t_end / (self.n_snapshots - 1)
+                if self.dt_snapshots is None or not math.isclose(
+                        self.dt_snapshots, expected, rel_tol=1e-12):
+                    raise ValueError(
+                        "dt_snapshots must equal duration/(N-1) in count mode")
+            elif self.dt_snapshots is not None:
+                raise ValueError("dt_snapshots must be None for N in {0, 1}")
         else:
             raise ValueError(f"unknown snapshot_mode: {self.snapshot_mode!r}")
 
@@ -291,6 +296,9 @@ class SWERunConfig:
             raise ValueError(f"unknown plot types: {sorted(unknown_plots)}")
         if list(self.plots) != [p for p in SWE_PLOT_TYPES if p in self.plots]:
             raise ValueError("plots must be deduplicated and in canonical order")
+        if self.n_snapshots == 0 and any(
+                plot in _SWE_PLOTS_REQUIRING_SNAPSHOTS for plot in self.plots):
+            raise ValueError("SWE snapshot visualization requires a stored state")
 
     # ------------------------------------------------------------------
 
@@ -370,9 +378,10 @@ class SWERunConfig:
         if n is not None:
             if isinstance(n, bool) or not isinstance(n, int):
                 raise ValueError(f"snapshot count must be an integer, got {n!r}")
-            require_both_ends(n)
+            if n < 0:
+                raise ValueError(f"snapshot count must be >= 0, got {n}")
             snapshot_mode = "count"
-            dt = t_end / (n - 1)
+            dt = t_end / (n - 1) if n >= 2 else None
         else:
             interval = _require_finite_positive("snapshot interval", interval)
             snapshot_mode = "interval"

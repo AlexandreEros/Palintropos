@@ -188,7 +188,6 @@ flowchart LR
     p_tropoi_orun_oswe -->|1| n_tropoi_orepresentation_ovisual_oswe
     n_tropoi_orepresentation_ovisual_oatmosphere -.->|1| p_tropoi_orepresentation_oarchive
     n_tropoi_orepresentation_ovisual_oatmosphere -->|2| p_tropoi_orepresentation_odiagnostics
-    n_tropoi_orepresentation_ovisual_ocompose -.->|1| p_tropoi_orepresentation_oarchive
     n_tropoi_orepresentation_ovisual_ocompose -.->|1| p_tropoi_orepresentation_odiagnostics
     n_tropoi_orepresentation_ovisual_ocompose -.->|1| p_tropoi_ospatial
     n_tropoi_orepresentation_ovisual_oevaluate -.->|2| p_tropoi_orepresentation_odiagnostics
@@ -197,7 +196,7 @@ flowchart LR
     n_tropoi_orepresentation_ovisual_oevaluate -.->|1| p_tropoi_ospatial_otransforms
     n_tropoi_orepresentation_ovisual_oevaluate -.->|1| p_tropoi_otemporal_otendencies
     n_tropoi_orepresentation_ovisual_ogrid__adapter -.->|2| p_tropoi_ospatial_ogrids
-    n_tropoi_orepresentation_ovisual_oheld__suarez__climate -.->|3| p_tropoi_orepresentation_oarchive
+    n_tropoi_orepresentation_ovisual_oheld__suarez__climate -.->|2| p_tropoi_orepresentation_oarchive
     n_tropoi_orepresentation_ovisual_oheld__suarez__climate -->|1| p_tropoi_orepresentation_odiagnostics
     n_tropoi_orepresentation_ovisual_oheld__suarez__climate -.->|1| p_tropoi_ospatial
     n_tropoi_orepresentation_ovisual_ope__snapshots -->|1| p_tropoi_ospatial
@@ -222,7 +221,7 @@ flowchart LR
     n_tropoi_orepresentation_ovisual_oviewer__fields -.->|1| p_tropoi_ospatial_ogrids
     n_tropoi_orepresentation_ovisual_oviewer__fields -->|2| p_tropoi_ospatial_otransforms
     n_tropoi_orepresentation_ovisual_oviewer__server -.->|1| p_tropoi_ophysics
-    n_tropoi_orepresentation_ovisual_oviewer__server -->|4| p_tropoi_orepresentation_oarchive
+    n_tropoi_orepresentation_ovisual_oviewer__server -->|3| p_tropoi_orepresentation_oarchive
     n_tropoi_orepresentation_ovisual_ovorticity__viewer -->|1| p_tropoi_ospatial
     n_tropoi_orepresentation_ovisual_ovorticity__viewer -->|2| p_tropoi_ospatial_ogrids
     classDef other fill:none,stroke-dasharray:3 3
@@ -536,7 +535,6 @@ classDiagram
 
 ## Entry paths through this package
 
-* [`calls/cli-finalize.mmd`](../calls/cli-finalize.mmd)
 * [`calls/cli-gen.mmd`](../calls/cli-gen.mmd)
 * [`calls/cli-inspect.mmd`](../calls/cli-inspect.mmd)
 * [`calls/cli-plot.mmd`](../calls/cli-plot.mmd)

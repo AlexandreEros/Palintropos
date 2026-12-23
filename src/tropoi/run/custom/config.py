@@ -38,7 +38,7 @@ from tropoi.temporal.integration import (SECONDS_PER_DAY,
                                          _require_finite_nonneg,
                                          _require_finite_positive,
                                          count_snapshot_times,
-                                         interval_snapshot_times, require_both_ends)
+                                         interval_snapshot_times)
 
 #: Cap on t_end (seconds), as in the preset configuration layers.
 _MAX_T_END_SECONDS = 1e12
@@ -134,10 +134,10 @@ class CustomRunConfig:
                 "n_snapshots and snapshot_interval_s are mutually exclusive")
         if snapshot_interval_s is None:
             n = DEFAULT_N_SNAPSHOTS if n_snapshots is None else n_snapshots
-            if isinstance(n, bool) or not isinstance(n, int):
-                raise ValueError(f"n_snapshots must be an integer, got {n!r}")
-            require_both_ends(n)
-            mode, dt = "count", t_end / (n - 1)
+            if isinstance(n, bool) or not isinstance(n, int) or n < 0:
+                raise ValueError(
+                    f"n_snapshots must be an integer >= 0, got {n!r}")
+            mode, dt = "count", (t_end / (n - 1) if n >= 2 else None)
             times = count_snapshot_times(n, t_end)
         else:
             n = None

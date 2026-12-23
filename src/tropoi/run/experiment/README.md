@@ -51,7 +51,7 @@ not silently ignored.
 | `[integration]` | time step, dissipation | `step` (BVE/SWE: `adaptive` only, the CFL controller; others: a duration), semi-implicit `t_ref`, `raw_nu`, `raw_alpha`, `damping_scheme`, `hyperdiffusion_order`, `hyperdiffusion_efold`; airless: `steps_per_cycle`, `spinup_steps_per_cycle` |
 | `[time]` | duration | `duration`, Held–Suarez `spinup`; airless `cycle_orbits` (the illumination cycle) and, for a transient run, `duration` |
 | `[termination]` | stopping other than duration | airless: `periodicity` |
-| `[output]` | what is kept and where | `directory` (base, default `runs`), BVE/SWE/PE `snapshots` or `snapshot_interval`, `plots`, `group`; checkpointed models `state_interval`, `checkpoint_interval`, `keep_checkpoints`, radiative `state_interval_steps`, `radiation_interval_steps`, `statistics_block`/`statistics_window` |
+| `[output]` | what is kept and where | `directory` (base, default `runs`), BVE/SWE/PE `snapshots` or `snapshot_interval`, `plots`, `group`; checkpointed models `state_interval`, `checkpoint_interval`, `keep_checkpoints`, `statistics_block`/`statistics_window` |
 | `[provenance]` | sources of the numbers | free text, recorded with the configuration (airless) |
 
 The temporal keys (`[integration] step`, `[time]`, and the `[output]`

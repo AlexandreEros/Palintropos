@@ -10,6 +10,7 @@ from __future__ import annotations
 
 from datetime import datetime, timezone
 
+import pytest
 
 from tropoi.representation.archive.writer import make_run_id
 
@@ -46,6 +47,17 @@ def test_count_mode_run_id_uses_uniform_interval_tag(
         ["--n-snapshots", "5"], stub_execute_run)
     parts = run_id.split("_")
     assert parts[-2] == "dt6h"
+    assert len(parts[-1]) == 8
+    assert all(c in "0123456789abcdef" for c in parts[-1])
+
+
+@pytest.mark.parametrize("n,tag", [(0, "snap0"), (1, "snap1")])
+def test_snap_tags_for_intervalless_counts(
+        stub_execute_run, n, tag):
+    run_id = _run_id_for(
+        ["--n-snapshots", str(n)], stub_execute_run)
+    parts = run_id.split("_")
+    assert parts[-2] == tag
     assert len(parts[-1]) == 8
     assert all(c in "0123456789abcdef" for c in parts[-1])
 

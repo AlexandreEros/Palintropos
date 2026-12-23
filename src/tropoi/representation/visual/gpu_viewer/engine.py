@@ -104,8 +104,6 @@ END_TOLERANCE = 1.0e-9                                     # pe_surfaces.END_TOL
 POLE_OFFSET_DEG = 1.0e-5                                   # host_synthesis.POLE_OFFSET_DEG
 NO_VERTICAL_MEAN = ("no vertical mean: this archive does not record its layer interfaces, which the "
                     "native layer (Δσ) weights come from")
-NO_INTERFACE_MEAN = ("no vertical mean: the fluxes are saved at the layer interfaces, which have no "
-                     "thickness to weight them by")
 NO_QUADRATURE = "this archive's native grid is not Gaussian, so no horizontal mean rule is defined"
 #: ``sel["weighting"]``: horizontal means weighted by surface pressure (the mass of a sigma layer
 #: per unit area is p_s dsigma / g), for quantities on sigma levels of a PE archive
@@ -130,7 +128,6 @@ class Quantity:
     levels: bool                 # has a vertical coordinate in a PE archive
     signed: bool = False
     wind: int = 0                # 1 u, 2 v, 3 both (wind speed): outputs of the wind stage
-    grid: str | None = None      # a gridded field of a capsule (ArchiveInfo.grids), not synthesised
 
 
 #: Helmholtz parts of the wind (psi from zeta; chi from delta, zero in a BVE archive).
@@ -151,32 +148,18 @@ QUANTITIES = {q.id: q for q in (
     Quantity("phi", "Layer-thickness geopotential anomaly", "φ", "m² s⁻²", (("scalar", "phi"),), FN_FIRST,
              True, False, True),
     Quantity("layer_depth", "Layer thickness", "h", "m", (("scalar", "phi"),), FN_AFFINE, True, False),
-    *(Quantity(i, name, symbol, units, (), FN_FIRST, False, levels, signed, grid=i)
-      for i, name, symbol, units, levels, signed in (
-          ("surface_temperature", "Surface temperature", "Tₛ", "K", False, False),
-          ("ground_temperature", "Ground temperature", "T_g", "K", True, False),
-          ("lw_up", "Upward longwave flux", "LW↑", "W m⁻²", True, False),
-          ("lw_down", "Downward longwave flux", "LW↓", "W m⁻²", True, False),
-          ("sw_up", "Upward shortwave flux", "SW↑", "W m⁻²", True, False),
-          ("sw_down", "Downward shortwave flux", "SW↓", "W m⁻²", True, False),
-          ("sw_down_direct", "Direct shortwave beam", "SW↓dir", "W m⁻²", True, False),
-          ("net_down", "Net downward radiative flux", "net↓", "W m⁻²", True, True))),
 )}
 
 #: What the Viewer offers that this GPU path does not evaluate (stated, not hidden).
 NOT_COVERED = ("geopotential, geopotential height (hydrostatic integration); sigma_dot, mass-flux "
                "divergences, surface-pressure tendency (continuity); meridional mass streamfunction; "
-               "surface and ground temperatures of a run directory (a .trop capsule has them); terrain; fixed "
+               "surface and ground temperatures (grid resources, not spectral); terrain; fixed "
                "pressure and height surfaces; recorded series; wind layers")
 
 
 def available(info) -> list[Quantity]:
     out = []
     for q in QUANTITIES.values():
-        if q.grid is not None:
-            if q.grid in info.grids:
-                out.append(q)
-            continue
         need = {f for k, f in q.bases if k != "chi"}
         if not need <= set(info.fields):
             continue
@@ -945,95 +928,6 @@ def roles_of(sel):
     return {c: (sel.get(c) or {"role": "none"})["role"] for c in coordinates(sel)}
 
 
-@dataclass
-class GridPlan:
-    """What a gridded selection reads: native indices per coordinate, and the reductions."""
-    q: Quantity
-    coords: dict
-    index: dict
-    notes: list = field(default_factory=list)
-    mass_plan: None = None
-
-
-def native_nodes(info):
-    """(latitudes, longitudes) of the saved grid in plotting order: south to north and from
-    -180 eastward, each with the stored index of every node."""
-    lat, _, lon = gauss_nodes(info.nlat, info.nlon)
-    east = (lon + 180.0) % 360.0 - 180.0
-    i, j = np.argsort(lat), np.argsort(east)
-    return (lat[i], i), (east[j], j)
-
-
-def make_grid_plan(info, sel, points=None, interpolate_time=False) -> GridPlan:
-    """``sel`` as for :func:`make_plan`, on a gridded quantity; ``info`` is its own view
-    (:meth:`ArchiveInfo.on`). Everything is a native sample: a fixed time, level, latitude or
-    longitude takes the nearest one, which the plan's positions state, and nothing is
-    interpolated. Reductions follow the spectral path's rules (cell weights in time, layer
-    thickness, Gauss weights)."""
-    q = QUANTITIES[sel["quantity"]]
-    roles, vert = roles_of(sel), has_vertical(info, q)
-    if sel.get("domain") == "spectral":
-        raise SelectionError(f"{q.name}: {NOT_SPECTRAL[q.id]}")
-    if vert != (roles["vertical"] != "none"):
-        raise SelectionError(f"{q.name} has {'a' if vert else 'no'} vertical coordinate")
-    for a in ("x", "y"):
-        if sum(r == a for r in roles.values()) > 1:
-            raise SelectionError(f"only one coordinate can be the {a} axis")
-    lat, w_lat, lon = gauss_nodes(info.nlat, info.nlon)
-    nodes = dict(time=info.times, vertical=info.full_levels, latitude=lat, longitude=lon)
-    coords, index, notes = {}, {}, []
-    if interpolate_time and roles["time"] == "fixed":
-        notes.append("saved states of a gridded quantity are not blended")
-    for c in COORDS:
-        part, role = sel.get(c) or {"role": "none"}, roles[c]
-        x = nodes[c]
-        if role == "none":
-            index[c], coords[c] = np.zeros(1, np.int64), CoordPlan("none")
-            continue
-        if role == "fixed":
-            if c == "time":
-                i = int(np.clip(round(part.get("index", 0)), 0, x.size - 1))
-            elif c == "vertical":
-                i = (int(np.clip(part["level"], 0, x.size - 1)) if "level" in part
-                     else int(np.argmin(np.abs(x - part["sigma"]))))
-            elif c == "latitude":
-                i = int(np.argmin(np.abs(x - part["value"])))
-            else:
-                i = int(np.argmin(np.abs((x - part["value"] + 180.0) % 360.0 - 180.0)))
-            at = (x[i] + 180.0) % 360.0 - 180.0 if c == "longitude" else x[i]
-            index[c], coords[c] = np.array([i]), CoordPlan("fixed", positions=np.array([at]))
-            continue
-        idx = np.arange(x.size)
-        op = part.get("op", "mean") if role == "reduce" else None
-        weights = None
-        if c == "time":
-            idx = np.arange(part.get("first", 0), part.get("last", x.size - 1) + 1)
-            if op == "mean":
-                weights = time_cell_weights(x[idx])
-        elif role != "reduce":
-            if c in ("latitude", "longitude"):
-                idx = native_nodes(info)[c == "longitude"][1]
-        elif c == "vertical" and op == "mean":
-            if info.interfaces is None:
-                raise SelectionError(NO_INTERFACE_MEAN)
-            first, last = (part["first"], part["last"]) if _limited(part) else info.interfaces[[0, -1]]
-            weights = layer_weights(info.interfaces, first, last)
-            idx = np.flatnonzero(weights > 0)
-            weights = weights[idx]
-        else:
-            if _limited(part):
-                idx = np.flatnonzero(in_range(x, part["first"], part["last"], wrap=c == "longitude"))
-            if c == "latitude" and op == "mean":
-                weights = np.asarray(w_lat)[idx]
-        if idx.size == 0:
-            raise SelectionError(f"no saved {c} sample in the range")
-        if weights is not None:
-            weights = weights / weights.sum()
-        index[c] = idx
-        coords[c] = CoordPlan(role, op=op, n=idx.size, positions=x[idx], weights=weights)
-    return GridPlan(q, coords, index, notes)
-
-
 def make_plan(info, sel, points=None, interpolate_time=False, allow_fold=True) -> Plan:
     """``sel``: dict(quantity, time, vertical, latitude, longitude), each coordinate
     a dict with ``role`` and, by role: fixed time ``index`` (float with
@@ -1355,8 +1249,6 @@ NOT_SPECTRAL = dict(
     pressure="pressure is exp(ln pₛ) σ: see the spectrum of ln pₛ",
     density="density is not a spectral field",
     layer_depth="layer thickness is affine in φ: see φ",
-    **{q.id: "saved on the grid, not as spherical-harmonic coefficients"
-       for q in QUANTITIES.values() if q.grid is not None},
 )
 
 #: reductions over n or m sum power (Parseval: the sum over every (n, m) is the global mean square)
@@ -1540,8 +1432,6 @@ class Engine:
 
     def rearrange(self, q: Quantity) -> float:
         """Build the per-quantity contiguous copy; returns seconds (synchronized)."""
-        if q.grid is not None:
-            return 0.0                       # already contiguous in time per plane
         info = self.info
         names = sorted({f for _, f in q.bases if f in info.fields})
         rows, base = [], {}
@@ -1627,8 +1517,6 @@ class Engine:
         per axis role, ordered (y, x); masked samples are NaN. On device memory
         exhaustion the memo is dropped and the evaluation retried once. A selection in the
         spectral domain gives the coefficients' power or amplitude (see _spectrum)."""
-        if QUANTITIES[sel["quantity"]].grid is not None:
-            return self._gridded(sel, points, interpolate_time, plan)
         run = self._spectrum if sel.get("domain") == "spectral" else self._evaluate
         args = (sel, interpolate_time, plan, timing) if run == self._spectrum else (sel, points, interpolate_time, plan, timing)
         try:
@@ -1638,38 +1526,6 @@ class Engine:
             self.stream.synchronize()
             cp.get_default_memory_pool().free_all_blocks()
             return run(*args)
-
-    def _gridded(self, sel, points=None, interpolate_time=False, plan=None):
-        """A gridded quantity: its native samples, reduced and arranged like the others."""
-        q = QUANTITIES[sel["quantity"]]
-        plan = plan or make_grid_plan(self.info.on(q), sel, points, interpolate_time)
-        g = self.info.grids[q.grid]
-        held = self.arch.grids.get(g.array)
-        if held is None:
-            raise SelectionError(f"{q.name}: the {g.array} array does not fit in this GPU's memory")
-        data, plane = held
-        t, k, j, i = (plan.index[c] for c in COORDS)
-        tco = plan.coords["time"]
-        chunk = max(1, self.CHUNK_BYTES // max(k.size * j.size * i.size * 4 * len(g.planes), 1))
-        out, acc = [], None
-        with self.stream:
-            kd, jd, idd = (cp.asarray(x) for x in (k, j, i))
-            for t0 in range(0, t.size, chunk):
-                part = t[t0:t0 + chunk]               # consecutive samples: a view, no copy
-                V = None
-                for variable, sign in g.planes:
-                    p = data[int(part[0]):int(part[-1]) + 1, plane[variable]]
-                    if k.size != p.shape[1]:
-                        p = p[:, kd]
-                    p = p[:, :, jd][..., idd]
-                    V = (p if sign > 0 else -p) if V is None else V + sign * p
-                V = self._spatial(V, plan.coords)
-                if tco.role == "reduce":
-                    acc = self._time_accumulate(acc, V, tco, t0)
-                else:
-                    out.append(V)
-            cube = acc if acc is not None else out[0] if len(out) == 1 else cp.concatenate(out)
-            return self._arrange(cube.astype(cp.float32), sel), plan
 
     def _setup(self, plan):
         """Device inputs of one plan (taps, latitude tables, phases) and its chunk sizes."""

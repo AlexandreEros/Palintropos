@@ -1053,10 +1053,8 @@ def _png_metadata(fields: RunFields, record: dict) -> dict:
 
 def default_output_path(storage, name: str = "overview.png"
                         ) -> pathlib.Path:
-    """``RUN/assets/<name>`` (beside a capsule, ``<run>-assets/<name>``):
-    where a run's derived figures live."""
-    from tropoi.representation.archive.trop import assets_directory
-    return assets_directory(storage.run_dir) / name
+    """``RUN/assets/<name>``: where a run's derived figures live."""
+    return pathlib.Path(storage.run_dir) / ASSETS_DIRNAME / name
 
 
 def render_view(storage, view, output_path=None, *,

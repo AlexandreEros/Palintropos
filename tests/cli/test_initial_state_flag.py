@@ -65,9 +65,8 @@ def stub_integration(monkeypatch):
 
 
 def _only_run(base):
-    from tropoi.representation.archive.trop import unpacked
-    (run,) = base.glob("*.trop")
-    return unpacked(run)
+    (run,) = [p for p in base.iterdir() if p.is_dir()]
+    return run
 
 
 @pytest.mark.parametrize("make,solver", [(_bve_state, "bve"),

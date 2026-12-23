@@ -222,12 +222,6 @@ def test_smoke_forced_stop_and_resume_is_bit_identical(uninterrupted, tmp_path):
     a_arr, a_meta = _final(full_dir)
     b_arr, b_meta = _final(rd)
     assert set(a_arr) == set(b_arr)
-    # both ends of the run are saved, the initial one before any step
-    names = sorted(p.name for p in (rd / "states").iterdir())
-    assert names[0] == "state-d00000.npy" and names[-1] == "state-d00002.npy"
-    created = next(e for e in second.events() if e["event"] == "created")
-    from tropoi.run.held_suarez.checkpoint import array_sha256
-    assert array_sha256(np.load(rd / "states" / "state-d00000.npy")) == created["x0_sha256"]
     for k in sorted(a_arr):
         assert a_arr[k].tobytes() == b_arr[k].tobytes(), k
     h = lambda arr: hashlib.sha256(arr["x_curr"].tobytes() + arr["x_prev"].tobytes()).hexdigest()

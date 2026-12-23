@@ -46,7 +46,7 @@ signs and conventions are in
 | Rotation | `day_hours = inf` | **Non-rotating** unless set; the `rh4` preset uses 24 h |
 | Viscosity | 0 | `ν∇²` diffusion; the CFL ceiling does not account for its stability |
 | Products | `fine` | `coarse` reproduces the historical state-grid products |
-| Snapshots | 5, evenly spaced, including start and end | `--n-snapshots N` (at least 2, exact target times) or `--dt-snapshots` (interval mode, which adds the end when the duration is not a multiple) |
+| Snapshots | 5, evenly spaced, including start and end | `--n-snapshots N` (exact target times) or `--dt-snapshots` (legacy interval mode) |
 | Figures | none | `--plot diagnostics|snapshots|summary`; images never change run identity |
 
 Presets are listed in [initialization](../../spatial/initialization/README.md).

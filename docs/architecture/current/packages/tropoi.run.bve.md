@@ -65,7 +65,7 @@ flowchart LR
     n_tropoi_orun_obve_oconfig -->|1| p_tropoi_ospatial
     n_tropoi_orun_obve_oconfig -->|1| p_tropoi_otemporal
     n_tropoi_orun_obve_oexecution -.->|2| p_tropoi_orepresentation_oarchive
-    n_tropoi_orun_obve_oexecution -->|2| p_tropoi_orun
+    n_tropoi_orun_obve_oexecution -->|1| p_tropoi_orun
     n_tropoi_orun_obve_oexecution -.->|1| p_tropoi_ospatial_oinitialization
     n_tropoi_orun_obve_omodel -->|1| p_tropoi_otemporal
     n_tropoi_orun_obve_orunner -->|1| p_tropoi_orepresentation_odiagnostics
@@ -104,6 +104,7 @@ classDiagram
     class c_tropoi_orun_obve_oconfig_oBVERunConfig["BVERunConfig (run.bve.config)"]
     c_tropoi_orun_obve_oconfig_oBVERunConfig : +#95;#95;post#95;init#95;#95;()
     c_tropoi_orun_obve_oconfig_oBVERunConfig : +#95;resolve#95;plots()$
+    c_tropoi_orun_obve_oconfig_oBVERunConfig : +includes#95;final#95;state
     c_tropoi_orun_obve_oconfig_oBVERunConfig : +resolve()$
     c_tropoi_orun_obve_oconfig_oBVERunConfig : +scientific#95;config#95;dict()
     c_tropoi_orun_obve_oconfig_oBVERunConfig : +snapshot#95;times#95;seconds()

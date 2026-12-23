@@ -16,19 +16,8 @@ evaluator. In the spectral domain (D), degree n and order m take the place
 of latitude and longitude, and the stored coefficients themselves are shown:
 power, or magnitude and phase.
 
-It opens a `.trop` capsule by streaming its arrays into GPU memory, without
-unpacking it, and the directory of an unfinished or earlier run through
-`viewer_manifest`, as `tropoi view` does. It never writes to either.
-
-**Gridded quantities.** From a capsule it also shows surface and ground temperature, the
-longwave and shortwave fluxes at the layer interfaces, and their net (downward positive).
-They are saved values, not synthesised: axes are the native nodes, a fixed value takes
-the nearest one, and time and the vertical are the quantity's own (depth for the ground,
-σ interfaces for the fluxes, usually fewer times than the winds). Changing quantity keeps the nearest
-time. Reductions follow the rules below, with depth weighted by layer thickness; a
-vertical mean of the fluxes is refused, since interfaces have no thickness. Spectra,
-the band, pₛ weights and blending between states do not apply. They are held as float32; an
-array that would not leave enough GPU memory is left out, and choosing it says so.
+It reads runs through `viewer_manifest`, as `tropoi view` does, and never
+writes to them.
 
 ```
 tropoi viewer                 # choose among the runs under runs/ and docs/runs/ here
@@ -43,17 +32,16 @@ viewer saves a PNG to the current directory (`--out DIR` changes that).
 
 ## Requirements
 
-- An NVIDIA GPU and its driver.
-- The `viewer` extra: `uv sync --extra viewer` in a checkout installs pyglet, CuPy and,
-  on Linux, the CUDA libraries ([Install](../../../../../README.md#install)).
-- A desktop session. On Windows it runs natively, without WSL, with the CUDA Toolkit 11.8.
-
-All of this is checked before any data is read, and everything missing is listed at once.
+- An NVIDIA GPU with the CUDA setup the simulations use (CuPy).
+- pyglet, from the `viewer` extra: `pip install -e ".[viewer]"`.
+- A desktop session. On Windows it runs natively, without WSL.
 
 Under WSL, the command selects Mesa's D3D12 driver (`GALLIUM_DRIVER=d3d12`)
-unless that is already set, because WSLg's OpenGL otherwise runs on the CPU. CUDA
-libraries installed by pip are found without `LD_LIBRARY_PATH`
-([`numerics/cuda_libraries.py`](../../../numerics/cuda_libraries.py)).
+unless that is already set, because WSLg's OpenGL otherwise runs on the CPU. If
+CUDA comes from pip packages there, their `lib` directories must be on
+`LD_LIBRARY_PATH` before Python starts;
+[`tools/spectral_gpu_viewer/run.sh`](../../../../../tools/spectral_gpu_viewer/run.sh)
+does that.
 
 ## What it does not cover
 
@@ -62,7 +50,7 @@ libraries installed by pip are found without `LD_LIBRARY_PATH`
 - hydrostatic geopotential and height;
 - σ̇, mass-flux divergences and the surface-pressure tendency;
 - the meridional streamfunction;
-- surface and ground temperatures of a run directory (a capsule has them here);
+- surface and ground temperatures (grid resources, not spectral);
 - terrain;
 - fixed pressure or height surfaces;
 - recorded series;
@@ -248,8 +236,7 @@ set and then reduced on the GPU.
 
 ## GPU path
 
-A gridded quantity is indexed and reduced with CuPy, then drawn by the same display stage.
-For a spectral one, each evaluation runs these stages on one CUDA stream:
+Each evaluation runs these stages on one CUDA stream:
 
 1. `prepare` sums the time and vertical taps (CSR) of the stored
    coefficients and multiplies each by its band factor (1 or 0). For winds

@@ -47,7 +47,7 @@ def test_without_arguments_it_looks_under_the_current_directory(tmp_path, monkey
     assert main(["viewer"]) != 0
     assert "no saved runs under runs" in capsys.readouterr().err
     assert main(["viewer", "nowhere"]) != 0
-    assert "no such run: nowhere" in capsys.readouterr().err
+    assert "no such run directory: nowhere" in capsys.readouterr().err
     monkeypatch.chdir(RUNS.parents[1])
     assert RH4.resolve() in archive.candidates(launch.search_roots([]))
 
@@ -70,15 +70,7 @@ def test_the_filter_needs_every_word():
 def test_missing_pyglet_is_reported_with_the_command_to_install_it(monkeypatch, capsys):
     monkeypatch.setitem(sys.modules, "pyglet", None)
     assert main(["viewer", str(RH4)]) != 0
-    assert "uv sync --extra viewer" in capsys.readouterr().err
-
-
-def test_everything_missing_is_listed_at_once(monkeypatch, capsys):
-    for name in ("pyglet", "cupy"):
-        monkeypatch.setitem(sys.modules, name, None)
-    assert main(["viewer", str(RH4)]) != 0
-    err = capsys.readouterr().err
-    assert "pyglet, which draws the window" in err and "CuPy (" in err
+    assert ".[viewer]" in capsys.readouterr().err
 
 
 def test_size_is_checked(capsys):

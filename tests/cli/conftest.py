@@ -37,10 +37,9 @@ def stub_execute_run(monkeypatch):
 
     captured = {}
 
-    def fake_execute_run(cfg, experiment_record=None, keep_intermediates=False):
+    def fake_execute_run(cfg, experiment_record=None):
         captured["cfg"] = cfg
         captured["experiment_record"] = experiment_record
-        captured["keep_intermediates"] = keep_intermediates
         return 0
 
     monkeypatch.setattr(bve_module, "execute_run", fake_execute_run)

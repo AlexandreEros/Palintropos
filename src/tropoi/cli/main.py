@@ -15,7 +15,6 @@ Command tree::
     tropoi view RUN [RUN ...]   explore saved runs in a browser (Viewer 3.1)
     tropoi viewer [RUN ...]     explore saved runs on the GPU, in a window
     tropoi plot RUN_PATH        draw a saved run (maps, overlays, diagnostics)
-    tropoi finalize RUN_DIR     make the .trop capsule of a completed run directory
     tropoi gen [...]            demo planet + summary plot
     tropoi recompile [...]      clear/verify the CuPy kernel cache
 
@@ -48,7 +47,6 @@ from typing import Optional, Sequence
 from tropoi.cli import clear_cache, generate_planet
 from tropoi.cli import terrain as terrain_cli
 from tropoi.cli import capsule as capsule_cli
-from tropoi.cli.experiment import add_retention_argument
 from tropoi.run.bve.config import (  # import-light (stdlib only)
     BASE_DEFAULTS, PLOT_TYPES, BVERunConfig)
 
@@ -83,7 +81,7 @@ examples:
   tropoi run rh4                          documented RH4 validation experiment
   tropoi run bve --days 1 --n-snapshots 9
   tropoi run bve --n-snapshots 20 --no-plots
-  tropoi run bve --n-snapshots 2 --plot summary
+  tropoi run bve --n-snapshots 1 --plot summary
   tropoi run bve --l-max 8 --days 0.02    lat-lon dimensions follow --l-max (14x28)
   tropoi run bve --backend geodesic --resolution 4   deprecated geodesic grid
   tropoi run bve --initial-state states/rh4_small --days 2 --n-snapshots 9
@@ -147,13 +145,15 @@ def add_bve_arguments(parser: argparse.ArgumentParser) -> None:
     snapshots.add_argument(
         "--n-snapshots", type=int, metavar="N", default=None,
         help="Store N field states evenly spaced over the duration "
-             "[default: 5], t=0 and t_end included (N>=2). Mutually "
+             "[default: 5]. N=0: none; N=1: only the final state; N>=2: "
+             "exactly N states including both t=0 and t_end. Mutually "
              "exclusive with --snapshot-interval-seconds.")
     snapshots.add_argument(
         "--snapshot-interval-seconds", "--dt-snapshots",
         dest="dt_snapshots", type=float, metavar="SECONDS", default=None,
         help="Store a state every SECONDS of simulated time instead of a "
-             "count. The initial and final states are always stored. "
+             "count. The initial state is always stored; the final state is "
+             "stored only if the duration is a multiple of the interval. "
              "--dt-snapshots is a compatibility alias (and the legacy "
              "psx-bve default: 21600 s).")
 
@@ -195,7 +195,6 @@ def add_bve_arguments(parser: argparse.ArgumentParser) -> None:
     parser.add_argument(
         "--experiment", type=str, default=None,
         help="Optional grouping name; runs go to <out>/<experiment>/<run_id>/.")
-    add_retention_argument(parser)
     parser.add_argument(
         "--overwrite", action="store_true", default=None,
         help="Reuse an existing run directory if the auto-generated run ID "
@@ -221,7 +220,7 @@ def run_bve_command(args: argparse.Namespace,
     print("\n".join(cfg.summary_lines()))
     # Heavy imports (CuPy, matplotlib) happen inside execute_run.
     from tropoi.run.bve import execution as bve_module
-    return bve_module.execute_run(cfg, keep_intermediates=args.keep_intermediates)
+    return bve_module.execute_run(cfg)
 
 
 #: Options a saved initial state makes meaningless: it already prescribes
@@ -298,7 +297,7 @@ def run_initial_state_command(solver: str, args: argparse.Namespace,
     print("\n".join(cfg.summary_lines()))
     # Heavy imports (CuPy, matplotlib) happen inside the execution.
     from tropoi.run.custom import execute_custom_run
-    execute_custom_run(cfg, keep_intermediates=args.keep_intermediates)
+    execute_custom_run(cfg)
     return 0
 
 
@@ -425,7 +424,6 @@ def add_swe_arguments(parser: argparse.ArgumentParser) -> None:
     parser.add_argument(
         "--experiment", type=str, default=None,
         help="Optional grouping name; runs go to <out>/<experiment>/<run_id>/.")
-    add_retention_argument(parser)
     parser.add_argument(
         "--overwrite", action="store_true", default=None,
         help="Reuse an existing run directory on a run-id collision.")
@@ -452,7 +450,7 @@ def _cmd_run_swe(args: argparse.Namespace) -> int:
     print("\n".join(cfg.summary_lines()))
     # Heavy imports (CuPy, matplotlib) happen inside execute_run.
     from tropoi.run.swe import execution as swe_module
-    return swe_module.execute_run(cfg, keep_intermediates=args.keep_intermediates)
+    return swe_module.execute_run(cfg)
 
 
 # ---------------------------------------------------------------------------
@@ -631,7 +629,6 @@ def add_pe_arguments(parser: argparse.ArgumentParser) -> None:
     parser.add_argument(
         "--experiment", type=str, default=None,
         help="Optional grouping name; runs go to <out>/<experiment>/<run_id>/.")
-    add_retention_argument(parser)
     parser.add_argument(
         "--overwrite", action="store_true", default=None,
         help="Reuse an existing run directory on a run-id collision.")
@@ -658,7 +655,7 @@ def _cmd_run_pe(args: argparse.Namespace) -> int:
     print("\n".join(cfg.summary_lines()))
     # Heavy imports (CuPy, matplotlib) happen inside execute_run.
     from tropoi.run.pe import execution as pe_module
-    return pe_module.execute_run(cfg, keep_intermediates=args.keep_intermediates)
+    return pe_module.execute_run(cfg)
 
 
 # ---------------------------------------------------------------------------
@@ -700,17 +697,13 @@ def _error(message: str) -> int:
 def _resolve_inspect_target(target):
     """Resolve RUN_PATH into a concrete run directory.
 
-    Accepts a .trop capsule (unpacked while the command runs), a run directory, a base directory with latest_run.txt, or an
+    Accepts a run directory, a base directory with latest_run.txt, or an
     experiment directory (picks the newest run, which the timestamped
     run-id naming makes the lexically greatest).
     """
     import pathlib
 
-    from tropoi.representation.archive.trop import SUFFIX, is_trop, unpacked
-
     target = pathlib.Path(target)
-    if is_trop(target):
-        return unpacked(target), None
     if (target / "manifest.json").exists() or (target / "config.json").exists():
         return target, None
 
@@ -718,20 +711,17 @@ def _resolve_inspect_target(target):
     if pointer_file.exists():
         pointer = pointer_file.read_text(encoding="utf-8").strip()
         pointed = pathlib.Path(pointer)
-        run = pointed if pointed.is_absolute() else target / pointer
-        return (unpacked(run) if is_trop(run) else run), None
+        return (pointed if pointed.is_absolute() else target / pointer), None
 
     if target.is_dir():
         runs = sorted(
             child for child in target.iterdir()
-            if child.suffix == SUFFIX and child.is_file()
-            or child.is_dir() and ((child / "manifest.json").exists()
+            if child.is_dir() and ((child / "manifest.json").exists()
                                    or (child / "config.json").exists()))
         if runs:
             note = (f"(newest of {len(runs)} runs in {target})"
                     if len(runs) > 1 else None)
-            run = runs[-1]
-            return (unpacked(run) if is_trop(run) else run), note
+            return runs[-1], note
     return None, None
 
 
@@ -798,11 +788,7 @@ def _cmd_inspect(args: argparse.Namespace) -> int:
     if getattr(args, "field", None) is not None and \
             getattr(args, "snapshot", None) is None:
         return _error("--field requires --snapshot INDEX")
-    from tropoi.representation.archive.trop import source_of
-    try:
-        run_dir, note = _resolve_inspect_target(args.run_path)
-    except ValueError as err:
-        return _error(str(err))
+    run_dir, note = _resolve_inspect_target(args.run_path)
     if run_dir is None:
         if _names_experiment(args.run_path, args):
             from tropoi.cli import experiment as experiment_cli
@@ -847,7 +833,7 @@ def _cmd_inspect(args: argparse.Namespace) -> int:
     except OSError as err:
         return _error(f"could not read run metadata under {run_dir}: {err}")
 
-    print(f"Run: {source_of(run_dir)}")
+    print(f"Run directory: {run_dir}")
     if note:
         print(f"  {note}")
 
@@ -1203,11 +1189,7 @@ def _cmd_plot(args: argparse.Namespace) -> int:
                       "times of an overview. Use one of them.")
     if args.level is not None and args.sigma is not None:
         return _error("use --level or --sigma, not both")
-    from tropoi.representation.archive.trop import source_of
-    try:
-        run_dir, note = _resolve_inspect_target(args.run_path)
-    except ValueError as err:
-        return _error(str(err))
+    run_dir, note = _resolve_inspect_target(args.run_path)
     if run_dir is None:
         return _error(
             f"no run found under: {args.run_path} (expected a run directory, "
@@ -1221,7 +1203,7 @@ def _cmd_plot(args: argparse.Namespace) -> int:
     if note:
         print(note)
     if args.list_quantities:
-        print(f"Run: {source_of(run_dir)}  ({sim.solver.upper()}, "
+        print(f"Run directory: {run_dir}  ({sim.solver.upper()}, "
               f"{len(sim)} saved states)")
         _print_quantities(sim.quantities())
         return 0
@@ -1317,20 +1299,9 @@ def _cmd_viewer(args: argparse.Namespace) -> int:
 
 def _window_size(text: str) -> str:
     w, _, h = text.lower().partition("x")
-    if not (w.isdigit() and h.isdigit() and int(w) >= 1000 and int(h) >= 740):
-        raise argparse.ArgumentTypeError("expected WIDTHxHEIGHT of at least 1000x740")
+    if not (w.isdigit() and h.isdigit() and int(w) >= 1000 and int(h) >= 700):
+        raise argparse.ArgumentTypeError("expected WIDTHxHEIGHT of at least 1000x700")
     return text
-
-
-def _cmd_finalize(args: argparse.Namespace) -> int:
-    from tropoi.representation.archive.writer import retarget_latest_pointers
-    from tropoi.run.finalize import FinalizeError, finalize_run
-    try:
-        finalize_run(args.run_dir, keep_intermediates=args.keep_intermediates,
-                     published=lambda capsule: retarget_latest_pointers(args.run_dir, capsule))
-    except (FinalizeError, OSError) as err:
-        return _error(str(err))
-    return 0
 
 
 def _cmd_recompile(args: argparse.Namespace) -> int:
@@ -1470,23 +1441,12 @@ def build_parser() -> argparse.ArgumentParser:
                     "(the 'viewer' extra); 'tropoi view' needs neither and has quantities "
                     "this viewer does not.")
     viewer_parser.add_argument("runs", nargs="*", metavar="RUN",
-                               help=".trop capsules, run directories, or directories holding either")
+                               help="Run directories, or directories holding runs")
     viewer_parser.add_argument("--out", default=".", metavar="DIR",
                                help="Where the S key saves PNGs [default: the current directory]")
     viewer_parser.add_argument("--size", type=_window_size, default="1360x760", metavar="WxH",
                                help="Window size [default: 1360x760]")
     viewer_parser.set_defaults(_handler=_cmd_viewer)
-
-    # tropoi finalize RUN_DIR
-    finalize_parser = commands.add_parser(
-        "finalize", help="Turn the directory of a completed run into its .trop capsule.",
-        description="What 'tropoi run' does by itself when a run completes, for a "
-                    "completed run whose capsule could not be written then (a full disk, "
-                    "for example) or whose directory was kept. The directory is deleted "
-                    "once the capsule has been verified against it.")
-    finalize_parser.add_argument("run_dir", metavar="RUN_DIR")
-    add_retention_argument(finalize_parser)
-    finalize_parser.set_defaults(_handler=_cmd_finalize)
 
     # tropoi inspect RUN_PATH
     inspect_parser = commands.add_parser(
@@ -1650,12 +1610,6 @@ def main(argv: Optional[Sequence[str]] = None) -> int:
     import warnings
     warnings.simplefilter("default", DeprecationWarning)
     argv = list(sys.argv[1:] if argv is None else argv)
-    from tropoi.run.invocation import command_line
-    with command_line(["tropoi", *argv]):
-        return _dispatch(argv)
-
-
-def _dispatch(argv: list) -> int:
     if len(argv) >= 2 and argv[0] == "run" and argv[1] not in _SOLVERS \
             and not argv[1].startswith("-"):
         from tropoi.cli import experiment as experiment_cli

@@ -576,8 +576,7 @@ def draw_sections(result: SectionResult, png_path, pdf_path, *, run: dict,
 def _checked_output(storage, output_path) -> pathlib.Path:
     run_dir = pathlib.Path(storage.run_dir).resolve()
     if output_path is None:
-        from tropoi.representation.archive.trop import assets_directory
-        output = assets_directory(run_dir) / DEFAULT_NAME
+        output = run_dir / ASSETS_DIRNAME / DEFAULT_NAME
     else:
         output = pathlib.Path(output_path).resolve()
     if output.suffix.lower() != ".png":

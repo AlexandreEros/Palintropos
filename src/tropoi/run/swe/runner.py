@@ -39,8 +39,7 @@ def run_swe(model: ShallowWaterModel,
     """Integrate the shallow-water equations and persist outputs.
 
     Snapshot semantics are identical to ``run_bve`` (count mode with exact
-    target-time landing, or the interval contract); both store the initial and
-    the final state. Stored artifacts:
+    target-time landing, or the legacy interval contract). Stored artifacts:
 
     * ``swe_coeffs.npy``          (n_snapshots, 3, l_max+1, l_max+1) spectral
                                   states, stacked [zeta, delta, phi]

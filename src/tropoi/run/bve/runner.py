@@ -53,8 +53,9 @@ def run_bve(planet: Planet,
       and the final diagnostic time equal the requested targets. Guaranteed
       even for deliberately non-aligned durations.
     * ``"interval"`` — historical interval-boundary semantics reconstructed
-      from ``dt_snapshots`` (stored at t=0, each boundary and the end; legacy
-      ``1e-6 * dt_snapshots`` stopping tolerance).
+      from ``dt_snapshots`` (stored at t=0 and each boundary; the final state
+      only when the duration is a multiple of the interval; legacy
+      ``1e-6 * dt_snapshots`` stopping tolerance). Preserved bit-for-bit.
 
     When ``snapshot_mode`` is None it is inferred for backward compatibility
     with direct callers (``"count"`` if an explicit ``snapshot_times`` is

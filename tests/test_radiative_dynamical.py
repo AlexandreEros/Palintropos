@@ -537,7 +537,7 @@ def test_a_resumed_run_with_held_radiation_is_identical(tmp_path, dt, interval):
     # the readers place the saved states and the series at those times
     from tropoi.representation.archive.capsule import open_storage
     from tropoi.representation.archive.viewer_diagnostics import diagnostics
-    assert open_storage(tmp_path / "full").times.tolist() == series["seconds"]
+    assert open_storage(tmp_path / "full").times.tolist() == series["seconds"][1:]
     run_cfg = json.loads((tmp_path / "full" / "config.json").read_text())["config"]
     axes = diagnostics(tmp_path / "full", None, run_cfg)[1]
     assert axes["daily"]["values"] == series["seconds"]
@@ -597,9 +597,8 @@ def test_a_step_longer_than_a_day_is_recorded_once_as_the_last_day_it_completes(
     assert series["day"] == [0, 1, 3]
     assert series["seconds"] == [0.0, 129600.0, 259200.0]
     # day 2 is scheduled and was completed by step 2, recorded as day 3
-    assert sorted(p.name for p in (tmp_path / "run" / "states").iterdir()) == ["state-d00000.npy",
-                                                                               "state-d00003.npy"]
-    assert open_storage(tmp_path / "run").times.tolist() == [0.0, 259200.0]
+    assert sorted(p.name for p in (tmp_path / "run" / "states").iterdir()) == ["state-d00003.npy"]
+    assert open_storage(tmp_path / "run").times.tolist() == [259200.0]
 
 
 @needs_cuda
@@ -743,12 +742,6 @@ def test_a_conductive_ground_closes_its_budget_and_resumes_identically(
         assert series["substrate_max_iterations"][day] >= 1
         assert series["substrate_max_residual_ratio"][day] <= 1.0
     assert series["substrate_energy"][2] != series["substrate_energy"][0]
-    # the initial state: air, skin and ground before the first step
-    first = {name: np.load(tmp_path / "full" / "states" / f"{name}-d00000.npy")
-             for name in ("state", "surface", "substrate")}
-    assert np.array_equal(first["substrate"], np.full((19, 16 * 32), 285.0))
-    assert np.array_equal(first["surface"], np.full(16 * 32, 285.0))
-    assert not np.array_equal(first["state"], np.load(tmp_path / "full" / "states" / "state-d00001.npy"))
     cells = np.load(tmp_path / "full" / "states" / "substrate-d00002.npy")
     assert cells.shape == (19, 16 * 32)
     assert np.ptp(cells[1]) > 0.0 and np.any(cells[1] != 285.0)

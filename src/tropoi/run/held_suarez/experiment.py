@@ -14,7 +14,7 @@ Run directory layout::
     events.jsonl           append-only log: created / resumed (with the verified
                            checkpoint and hashes) / checkpoint / completed / aborted
     checkpoints/           checkpoint-s<step>.npz, newest ``keep_checkpoints`` kept
-    states/                state-d<day>.npy full X^n on day 0, every ``state_every_days``, and the last
+    states/                state-d<day>.npy full X^n every ``state_every_days``
     series.json            daily scalar series (rewritten atomically)
     statistics.npz         block means + series for the report (rewritten atomically)
     progress.json          day, step, wall-clock rate
@@ -35,7 +35,6 @@ from typing import Any, Callable, Mapping, Optional
 
 import numpy as np
 
-from tropoi.run.invocation import invocation
 from tropoi.run.held_suarez.checkpoint import (CheckpointError, array_sha256, atomic_copy,
                                                atomic_write_bytes, backup_files,
                                                list_checkpoints, prune_checkpoints,
@@ -284,14 +283,10 @@ class HeldSuarezRun:
             self._sample(0)
             doc = {"config": self.cfg.to_dict(), "config_sha256": self.config_sha256,
                    "protocol_sha256": protocol_sha256(), "code": self.code,
-                   "invocation": invocation(),
                    "created": _now()}
             atomic_write_bytes(cfg_file, json.dumps(doc, indent=2, sort_keys=True).encode())
             self._event("created", day=0, step=0, x0_sha256=array_sha256(cp.asnumpy(x0)),
                         environment=environment_identity())
-            # before the first checkpoint, so that no resumable directory
-            # lacks the initial state
-            self._write_state(0)
             self._write_checkpoint()
         else:
             self._resume(found[-1][1])
@@ -370,15 +365,6 @@ class HeldSuarezRun:
         self.stats.add(day, s)
         if self.sample_hook is not None:
             self.sample_hook(day, s)
-
-    def _write_state(self, day: int) -> None:
-        import io
-        import cupy as cp
-        folder = self.run_dir / "states"
-        folder.mkdir(exist_ok=True)
-        b = io.BytesIO()
-        np.save(b, cp.asnumpy(self.stepper.state))
-        atomic_write_bytes(folder / f"state-d{day:05d}.npy", b.getvalue())
 
     def _write_checkpoint(self) -> pathlib.Path:
         import cupy as cp
@@ -482,10 +468,14 @@ class HeldSuarezRun:
                     self.model.validate_state(PrimitiveEquationsState(self.stepper.state),
                                               context=f"(day {day})")
                     self._sample(day)
-                    # the final state always: the checkpoint that also holds
-                    # it goes when the run becomes a capsule
-                    if day % cfg.state_every_days == 0 or self.step == cfg.total_steps:
-                        self._write_state(day)
+                    if day % cfg.state_every_days == 0:
+                        sdir = self.run_dir / "states"
+                        sdir.mkdir(exist_ok=True)
+                        buf = cp.asnumpy(self.stepper.state)
+                        import io
+                        b = io.BytesIO()
+                        np.save(b, buf)
+                        atomic_write_bytes(sdir / f"state-d{day:05d}.npy", b.getvalue())
                     if day % cfg.checkpoint_every_days == 0 or self.step == end_step:
                         path = self._write_checkpoint()
                         last_ckpt_step = self.step

@@ -3,7 +3,7 @@
     {
       "direction": "down",
       "kind": "imports",
-      "module_edges": 15,
+      "module_edges": 13,
       "package_edges": 3,
       "source": "cli",
       "target": "representation",
@@ -12,8 +12,8 @@
     {
       "direction": "down",
       "kind": "imports",
-      "module_edges": 20,
-      "package_edges": 8,
+      "module_edges": 17,
+      "package_edges": 7,
       "source": "cli",
       "target": "run",
       "type_checking_only_package_edges": 0
@@ -75,8 +75,8 @@
     {
       "direction": "down",
       "kind": "imports",
-      "module_edges": 21,
-      "package_edges": 5,
+      "module_edges": 20,
+      "package_edges": 4,
       "source": "run",
       "target": "physics",
       "type_checking_only_package_edges": 0
@@ -84,8 +84,8 @@
     {
       "direction": "down",
       "kind": "imports",
-      "module_edges": 37,
-      "package_edges": 15,
+      "module_edges": 31,
+      "package_edges": 14,
       "source": "run",
       "target": "representation",
       "type_checking_only_package_edges": 0
@@ -93,8 +93,8 @@
     {
       "direction": "down",
       "kind": "imports",
-      "module_edges": 53,
-      "package_edges": 20,
+      "module_edges": 52,
+      "package_edges": 19,
       "source": "run",
       "target": "spatial",
       "type_checking_only_package_edges": 0
@@ -102,8 +102,8 @@
     {
       "direction": "down",
       "kind": "imports",
-      "module_edges": 31,
-      "package_edges": 16,
+      "module_edges": 30,
+      "package_edges": 15,
       "source": "run",
       "target": "temporal",
       "type_checking_only_package_edges": 0
@@ -152,15 +152,6 @@
       "source": "temporal",
       "target": "spatial",
       "type_checking_only_package_edges": 0
-    },
-    {
-      "direction": "up",
-      "kind": "imports",
-      "module_edges": 1,
-      "package_edges": 1,
-      "source": "unassigned",
-      "target": "numerics",
-      "type_checking_only_package_edges": 0
     }
   ],
   "name": "layers",
@@ -176,8 +167,8 @@
       "depth": 6,
       "id": "numerics",
       "internal_package_edges": 0,
-      "modules": 3,
-      "packages": 2
+      "modules": 2,
+      "packages": 1
     },
     {
       "depth": 5,
@@ -190,14 +181,14 @@
       "depth": 2,
       "id": "representation",
       "internal_package_edges": 6,
-      "modules": 62,
+      "modules": 61,
       "packages": 5
     },
     {
       "depth": 1,
       "id": "run",
-      "internal_package_edges": 26,
-      "modules": 43,
+      "internal_package_edges": 24,
+      "modules": 41,
       "packages": 9
     },
     {
@@ -213,13 +204,6 @@
       "internal_package_edges": 3,
       "modules": 17,
       "packages": 3
-    },
-    {
-      "depth": 7,
-      "id": "unassigned",
-      "internal_package_edges": 0,
-      "modules": 1,
-      "packages": 1
     }
   ]
 }

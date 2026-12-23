@@ -13,7 +13,6 @@ from datetime import datetime, timezone
 import numpy as np
 import pytest
 
-from tropoi.representation.archive.trop import unpacked
 from tropoi.representation.archive.writer import RUN_STATUS_COMPLETED
 from tropoi.representation.archive.writer import RunProvenanceError
 from tropoi.representation.archive.writer import create_run_dir
@@ -126,7 +125,7 @@ def _load_capsule(base):
     import pathlib
     base = pathlib.Path(base)
     pointer = (base / "latest_run.txt").read_text(encoding="utf-8").strip()
-    run_dir = unpacked(base / pointer)
+    run_dir = base / pointer
     manifest = json.loads((run_dir / "manifest.json").read_text(encoding="utf-8"))
     return run_dir, manifest
 

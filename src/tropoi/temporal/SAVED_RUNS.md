@@ -54,7 +54,7 @@ entry per stored frame). Coefficient values are not scanned at open; the
 convention checks (finite, triangular padding, real `a_l0`, monopole rule)
 run through `SpectralModes.validate()` and are reported by `tropoi inspect
 --snapshot`. Nothing is ever repaired. An empty saved sequence
-(an earlier run with `--n-snapshots 0`) opens; indexing it fails clearly.
+(`--n-snapshots 0`) opens; indexing it fails clearly.
 
 ## Where the interpretation comes from
 

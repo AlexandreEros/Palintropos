@@ -23,6 +23,13 @@ def test_summary_stays_available_on_request(stub_execute_run):
     assert cfg.plots == ("summary",)
 
 
+def test_default_plots_degrade_when_no_snapshots(stub_execute_run):
+    cfg = run_tropoi_stubbed(
+        ["run", "bve", "--n-snapshots", "0"], stub_execute_run)
+    assert cfg.plots == ()
+    assert cfg.snapshot_times_seconds() == []
+
+
 def test_single_plot_selection(stub_execute_run):
     cfg = run_tropoi_stubbed(
         ["run", "bve", "--plot", "summary"], stub_execute_run)
@@ -60,12 +67,12 @@ def test_no_plots_suppresses_images_not_snapshots(stub_execute_run):
     assert len(cfg.snapshot_times_seconds()) == 20
 
 
-def test_the_two_ends_are_enough_for_a_summary(stub_execute_run):
+def test_n1_with_summary_plot_is_valid(stub_execute_run):
     cfg = run_tropoi_stubbed(
-        ["run", "bve", "--n-snapshots", "2", "--plot", "summary"],
+        ["run", "bve", "--n-snapshots", "1", "--plot", "summary"],
         stub_execute_run)
     assert cfg.plots == ("summary",)
-    assert cfg.snapshot_times_seconds() == [0.0, SECONDS_PER_DAY]
+    assert cfg.snapshot_times_seconds() == [SECONDS_PER_DAY]
 
 
 def test_plots_recorded_in_provenance(stub_execute_run):

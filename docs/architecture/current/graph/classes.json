@@ -100,19 +100,6 @@
   "name": "classes",
   "nodes": [
     {
-      "decorators": [],
-      "external_bases": [],
-      "id": "tropoi.numerics.cuda_libraries._BeforeCuPy",
-      "members": [
-        {
-          "kind": "method",
-          "name": "find_spec"
-        }
-      ],
-      "module": "tropoi.numerics.cuda_libraries",
-      "qualname": "_BeforeCuPy"
-    },
-    {
       "decorators": [
         "dataclasses.dataclass(frozen=True)"
       ],
@@ -2379,98 +2366,6 @@
       "qualname": "UnsupportedConventionError"
     },
     {
-      "decorators": [],
-      "external_bases": [],
-      "id": "tropoi.representation.archive.trop.Trop",
-      "members": [
-        {
-          "kind": "method",
-          "name": "__enter__"
-        },
-        {
-          "kind": "method",
-          "name": "__exit__"
-        },
-        {
-          "kind": "method",
-          "name": "__init__"
-        },
-        {
-          "kind": "method",
-          "name": "close"
-        },
-        {
-          "kind": "method",
-          "name": "frames"
-        },
-        {
-          "kind": "method",
-          "name": "open_record"
-        },
-        {
-          "kind": "method",
-          "name": "record"
-        },
-        {
-          "kind": "method",
-          "name": "times"
-        },
-        {
-          "kind": "method",
-          "name": "variable"
-        },
-        {
-          "kind": "method",
-          "name": "verify"
-        }
-      ],
-      "module": "tropoi.representation.archive.trop",
-      "qualname": "Trop"
-    },
-    {
-      "decorators": [],
-      "external_bases": [
-        "ValueError"
-      ],
-      "id": "tropoi.representation.archive.trop.TropError",
-      "members": [],
-      "module": "tropoi.representation.archive.trop",
-      "qualname": "TropError"
-    },
-    {
-      "decorators": [],
-      "external_bases": [],
-      "id": "tropoi.representation.archive.trop.TropWriter",
-      "members": [
-        {
-          "kind": "method",
-          "name": "__init__"
-        },
-        {
-          "kind": "method",
-          "name": "array"
-        },
-        {
-          "kind": "method",
-          "name": "close"
-        },
-        {
-          "kind": "method",
-          "name": "discard"
-        },
-        {
-          "kind": "method",
-          "name": "publish"
-        },
-        {
-          "kind": "method",
-          "name": "record"
-        }
-      ],
-      "module": "tropoi.representation.archive.trop",
-      "qualname": "TropWriter"
-    },
-    {
       "decorators": [
         "dataclass"
       ],
@@ -3245,20 +3140,8 @@
       "id": "tropoi.representation.visual.gpu_viewer.archive.ArchiveInfo",
       "members": [
         {
-          "kind": "method",
-          "name": "__post_init__"
-        },
-        {
-          "kind": "method",
-          "name": "level_text"
-        },
-        {
           "kind": "property",
           "name": "nlev"
-        },
-        {
-          "kind": "method",
-          "name": "on"
         },
         {
           "kind": "property",
@@ -3267,10 +3150,6 @@
         {
           "kind": "method",
           "name": "state_bytes"
-        },
-        {
-          "kind": "property",
-          "name": "vertical_label"
         }
       ],
       "module": "tropoi.representation.visual.gpu_viewer.archive",
@@ -3287,33 +3166,11 @@
         },
         {
           "kind": "method",
-          "name": "_capsule_rows"
-        },
-        {
-          "kind": "method",
-          "name": "_load_grids"
-        },
-        {
-          "kind": "method",
           "name": "free"
-        },
-        {
-          "kind": "property",
-          "name": "nbytes"
         }
       ],
       "module": "tropoi.representation.visual.gpu_viewer.archive",
       "qualname": "GpuArchive"
-    },
-    {
-      "decorators": [
-        "dataclass(frozen=True)"
-      ],
-      "external_bases": [],
-      "id": "tropoi.representation.visual.gpu_viewer.archive.GridField",
-      "members": [],
-      "module": "tropoi.representation.visual.gpu_viewer.archive",
-      "qualname": "GridField"
     },
     {
       "decorators": [],
@@ -3388,10 +3245,6 @@
         {
           "kind": "method",
           "name": "_evaluate"
-        },
-        {
-          "kind": "method",
-          "name": "_gridded"
         },
         {
           "kind": "method",
@@ -3500,16 +3353,6 @@
       ],
       "module": "tropoi.representation.visual.gpu_viewer.engine",
       "qualname": "Engine"
-    },
-    {
-      "decorators": [
-        "dataclass"
-      ],
-      "external_bases": [],
-      "id": "tropoi.representation.visual.gpu_viewer.engine.GridPlan",
-      "members": [],
-      "module": "tropoi.representation.visual.gpu_viewer.engine",
-      "qualname": "GridPlan"
     },
     {
       "decorators": [],
@@ -3671,10 +3514,6 @@
         },
         {
           "kind": "method",
-          "name": "_switch"
-        },
-        {
-          "kind": "method",
           "name": "advance"
         },
         {
@@ -3718,16 +3557,8 @@
           "name": "full_ranges"
         },
         {
-          "kind": "property",
-          "name": "info"
-        },
-        {
           "kind": "method",
           "name": "limited"
-        },
-        {
-          "kind": "property",
-          "name": "log"
         },
         {
           "kind": "method",
@@ -5135,6 +4966,10 @@
           "name": "_resolve_plots"
         },
         {
+          "kind": "property",
+          "name": "includes_final_state"
+        },
+        {
           "kind": "classmethod",
           "name": "resolve"
         },
@@ -5671,41 +5506,6 @@
       "external_bases": [
         "RuntimeError"
       ],
-      "id": "tropoi.run.finalize.FinalizeError",
-      "members": [],
-      "module": "tropoi.run.finalize",
-      "qualname": "FinalizeError"
-    },
-    {
-      "decorators": [
-        "dataclass"
-      ],
-      "external_bases": [],
-      "id": "tropoi.run.finalize._Array",
-      "members": [
-        {
-          "kind": "method",
-          "name": "description"
-        }
-      ],
-      "module": "tropoi.run.finalize",
-      "qualname": "_Array"
-    },
-    {
-      "decorators": [
-        "dataclass"
-      ],
-      "external_bases": [],
-      "id": "tropoi.run.finalize._Plan",
-      "members": [],
-      "module": "tropoi.run.finalize",
-      "qualname": "_Plan"
-    },
-    {
-      "decorators": [],
-      "external_bases": [
-        "RuntimeError"
-      ],
       "id": "tropoi.run.held_suarez.checkpoint.CheckpointError",
       "members": [],
       "module": "tropoi.run.held_suarez.checkpoint",
@@ -5818,10 +5618,6 @@
         {
           "kind": "method",
           "name": "_write_checkpoint"
-        },
-        {
-          "kind": "method",
-          "name": "_write_state"
         },
         {
           "kind": "property",
@@ -5985,10 +5781,6 @@
           "name": "kappa"
         },
         {
-          "kind": "method",
-          "name": "radiation_sample_steps"
-        },
-        {
           "kind": "property",
           "name": "retained_cut"
         },
@@ -6055,10 +5847,6 @@
         },
         {
           "kind": "method",
-          "name": "_save_sample"
-        },
-        {
-          "kind": "method",
           "name": "_write_checkpoint"
         },
         {
@@ -6068,10 +5856,6 @@
         {
           "kind": "method",
           "name": "_write_means"
-        },
-        {
-          "kind": "method",
-          "name": "_write_radiation"
         },
         {
           "kind": "method",

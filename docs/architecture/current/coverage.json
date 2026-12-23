@@ -93,7 +93,6 @@
       }
     ],
     "excluded": {
-      "tropoi.numerics.cuda_libraries.install": "import hook installed by the package initializer (tropoi/__init__.py), which finds pip's CUDA libraries when CuPy is imported; no workflow starts here",
       "tropoi.physics.monin_obukhov.stable_mix": "the free-atmosphere stable mixing factor of FMS's monin_obukhov; nothing calls it, but FMS publishes its answers, which test the stable branch exactly",
       "tropoi.physics.monin_obukhov_cuda.clear_cache": "drops the compiled RawKernel so a test can force recompilation; no workflow starts here",
       "tropoi.physics.monin_obukhov_cuda.kernel_available": "capability probe for callers and tests deciding whether the fused path can run; no workflow starts here",
@@ -124,10 +123,9 @@
     }
   },
   "discovered": {
-    "classes": 293,
+    "classes": 284,
     "cli_handlers": {
       "cli-capsule-command": "tropoi.cli.capsule._command",
-      "cli-finalize": "tropoi.cli.main._cmd_finalize",
       "cli-gen": "tropoi.cli.main._cmd_gen",
       "cli-inspect": "tropoi.cli.main._cmd_inspect",
       "cli-list-experiments": "tropoi.cli.main._cmd_list_experiments",
@@ -144,9 +142,6 @@
       "cli-viewer": "tropoi.cli.main._cmd_viewer"
     },
     "entry_point_candidates": {
-      "tropoi.numerics.cuda_libraries.install": [
-        "tropoi.numerics.cuda_libraries.install"
-      ],
       "tropoi.physics.column.thin_atmosphere_mass_kg": [
         "tropoi.physics.column.thin_atmosphere_mass_kg"
       ],
@@ -292,22 +287,22 @@
         "tropoi.temporal.hooks.rk4_real_axis_limit"
       ]
     },
-    "functions": 2511,
-    "modules": 229,
+    "functions": 2428,
+    "modules": 225,
     "packages": 33
   },
   "limits": {
     "call_sites": {
-      "builtin": 5937,
-      "external": 3910,
-      "internal": 4654,
-      "unresolved": 6610
+      "builtin": 5776,
+      "external": 3763,
+      "internal": 4403,
+      "unresolved": 6311
     },
     "dynamic_import_sites": {
-      "tropoi.representation.archive.writer": 1,
-      "tropoi.representation.visual.gpu_viewer.launch": 6
+      "tropoi.representation.archive.writer": 1
     },
     "modules_excluded_from_import_graph": [
+      "tropoi",
       "tropoi.cli",
       "tropoi.numerics",
       "tropoi.numerics.native",
@@ -465,21 +460,6 @@
         ],
         "roots": [
           "tropoi.cli.capsule._command"
-        ]
-      },
-      "cli-finalize": {
-        "packages": [
-          "tropoi.cli",
-          "tropoi.representation.archive",
-          "tropoi.representation.visual",
-          "tropoi.run",
-          "tropoi.run.held_suarez",
-          "tropoi.run.radiative",
-          "tropoi.spatial",
-          "tropoi.spatial.grids"
-        ],
-        "roots": [
-          "tropoi.cli.main._cmd_finalize"
         ]
       },
       "cli-gen": {
@@ -742,14 +722,14 @@
         ]
       }
     },
-    "classes": 293,
+    "classes": 284,
     "classes_in_inheritance_overview": 25,
     "containment": {
-      "class": 293,
-      "module": 130,
+      "class": 284,
+      "module": 127,
       "package": 27
     },
-    "modules": 229,
+    "modules": 225,
     "package_pages": 33
   },
   "rules": {
@@ -760,6 +740,6 @@
   },
   "scope_file": {
     "path": "docs/architecture/entry-points.toml",
-    "sha256": "5a5851351988cc2a4326081b25b06e30ce37c02a01a1ab5db0cee8668053f7b5"
+    "sha256": "fdcaabdc533194d53cbf3d4f33a81d4987b7a31f0072ac58528dff775ba6011c"
   }
 }

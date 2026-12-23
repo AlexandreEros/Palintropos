@@ -43,7 +43,6 @@ flowchart LR
     p_tropoi_orepresentation_odiagnostics["package representation.diagnostics"]
     p_tropoi_orepresentation_ovisual["package representation.visual"]
     p_tropoi_orepresentation_ovisual_ogpu__viewer["package representation.visual.gpu#95;viewer"]
-    p_tropoi_orun["package run"]
     p_tropoi_orun_oairless["package run.airless"]
     p_tropoi_orun_oheld__suarez["package run.held#95;suarez"]
     p_tropoi_ospatial["package spatial"]
@@ -64,7 +63,6 @@ flowchart LR
     p_tropoi_orepresentation_ovisual -.->|1| n_tropoi_ospatial_ogrids_olatlon__grid
     p_tropoi_orepresentation_ovisual -->|2| n_tropoi_ospatial_ogrids_oquadrature
     p_tropoi_orepresentation_ovisual_ogpu__viewer -.->|1| n_tropoi_ospatial_ogrids_oquadrature
-    p_tropoi_orun -.->|1| n_tropoi_ospatial_ogrids_oquadrature
     p_tropoi_orun_oairless -->|1| n_tropoi_ospatial_ogrids_oquadrature
     p_tropoi_orun_oheld__suarez -.->|1| n_tropoi_ospatial_ogrids_oquadrature
     p_tropoi_ospatial -->|2| n_tropoi_ospatial_ogrids_ogeodesic__grid
@@ -79,7 +77,6 @@ flowchart LR
     class p_tropoi_orepresentation_odiagnostics other
     class p_tropoi_orepresentation_ovisual other
     class p_tropoi_orepresentation_ovisual_ogpu__viewer other
-    class p_tropoi_orun other
     class p_tropoi_orun_oairless other
     class p_tropoi_orun_oheld__suarez other
     class p_tropoi_ospatial other
@@ -162,7 +159,6 @@ classDiagram
 
 ## Entry paths through this package
 
-* [`calls/cli-finalize.mmd`](../calls/cli-finalize.mmd)
 * [`calls/cli-gen.mmd`](../calls/cli-gen.mmd)
 * [`calls/cli-inspect.mmd`](../calls/cli-inspect.mmd)
 * [`calls/custom-initial-states.mmd`](../calls/custom-initial-states.mmd)

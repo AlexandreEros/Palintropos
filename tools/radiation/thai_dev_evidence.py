@@ -89,9 +89,6 @@ def main(argv=None) -> int:
     ap.add_argument("--evidence-dir", default="docs/radiation/evidence")
     args = ap.parse_args(argv)
     run = pathlib.Path(args.run)
-    from tropoi.representation.archive.trop import is_trop, unpacked
-    if is_trop(run):
-        run = unpacked(run)
     out_dir = pathlib.Path(args.evidence_dir) / run.name
     out_dir.mkdir(parents=True, exist_ok=True)
     for name in RECORDS:

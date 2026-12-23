@@ -60,8 +60,6 @@ import os
 
 import pytest
 
-from tropoi.representation.archive.trop import unpacked
-
 
 def _has_cuda():
     try:
@@ -490,7 +488,7 @@ def test_w5_cli_end_to_end_provenance_and_inspect(tmp_path, capsys):
 
     rc = main(["run", "swe", "--scenario", "williamson5",
                "--backend", "gauss-latlon", "--nlat", "32", "--nlon", "64",
-               "--l-max", "21", "--days", "0.005", "--n-snapshots", "2",
+               "--l-max", "21", "--days", "0.005", "--n-snapshots", "1",
                "--no-plots", "--out", str(tmp_path / "runs")])
     assert rc == 0
     out = capsys.readouterr().out
@@ -499,7 +497,7 @@ def test_w5_cli_end_to_end_provenance_and_inspect(tmp_path, capsys):
     pointer = (tmp_path / "runs" / "latest_run.txt").read_text(
         encoding="utf-8").strip()
     assert "williamson5" in pointer
-    run_dir = unpacked(tmp_path / "runs" / pointer)
+    run_dir = tmp_path / "runs" / pointer
     manifest = json.loads((run_dir / "manifest.json").read_text(
         encoding="utf-8"))
     assert manifest["status"] == "completed"
@@ -923,7 +921,7 @@ def test_w5_fifteen_day_canonical_acceptance(tmp_path):
     assert rc == 0
     pointer = (tmp_path / "runs" / "latest_run.txt").read_text(
         encoding="utf-8").strip()
-    run_dir = unpacked(tmp_path / "runs" / pointer)
+    run_dir = tmp_path / "runs" / pointer
 
     times = np.load(run_dir / "swe_snapshot_times.npy")
     assert times.tolist() == [0.0, 5.0 * 86400.0, 10.0 * 86400.0,

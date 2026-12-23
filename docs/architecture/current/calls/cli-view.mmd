@@ -5,10 +5,6 @@ flowchart LR
         n_tropoi_ocli_omain_o__cmd__view["#95;cmd#95;view()"]
         n_tropoi_ocli_omain_o__error["#95;error()"]
     end
-    subgraph g_tropoi_orepresentation_oarchive_otrop["representation.archive.trop"]
-        n_tropoi_orepresentation_oarchive_otrop_ois__trop["is#95;trop()"]
-        n_tropoi_orepresentation_oarchive_otrop_ounpacked["unpacked()"]
-    end
     subgraph g_tropoi_orepresentation_oarchive_oviewer__manifest["representation.archive.viewer#95;manifest"]
         n_tropoi_orepresentation_oarchive_oviewer__manifest_oviewer__manifest["viewer#95;manifest()"]
     end
@@ -25,12 +21,8 @@ flowchart LR
     end
     n_tropoi_ocli_omain_o__cmd__view --> n_tropoi_ocli_omain_o__error
     n_tropoi_ocli_omain_o__cmd__view --> n_tropoi_orepresentation_ovisual_oviewer__server_oserve
-    n_tropoi_orepresentation_oarchive_oviewer__manifest_oviewer__manifest --> n_tropoi_orepresentation_oarchive_otrop_ois__trop
-    n_tropoi_orepresentation_oarchive_oviewer__manifest_oviewer__manifest --> n_tropoi_orepresentation_oarchive_otrop_ounpacked
     n_tropoi_orepresentation_ovisual_oviewer__server_oViewerServer -->|#95;#95;init#95;#95;| n_tropoi_orepresentation_ovisual_oviewer__server_oViewerServer_o____init____
     n_tropoi_orepresentation_ovisual_oviewer__server_oViewerSession -->|#95;#95;init#95;#95;| n_tropoi_orepresentation_ovisual_oviewer__server_oViewerSession_o____init____
-    n_tropoi_orepresentation_ovisual_oviewer__server_oViewerSession_o____init____ --> n_tropoi_orepresentation_oarchive_otrop_ois__trop
-    n_tropoi_orepresentation_ovisual_oviewer__server_oViewerSession_o____init____ --> n_tropoi_orepresentation_oarchive_otrop_ounpacked
     n_tropoi_orepresentation_ovisual_oviewer__server_oViewerSession_o____init____ --> n_tropoi_orepresentation_oarchive_oviewer__manifest_oviewer__manifest
     n_tropoi_orepresentation_ovisual_oviewer__server_oViewerSession_o____init____ --> n_tropoi_orepresentation_ovisual_oviewer__atmosphere_odescribe
     n_tropoi_orepresentation_ovisual_oviewer__server_oViewerSession_o____init____ --> n_tropoi_orepresentation_ovisual_oviewer__server_o__star
@@ -39,7 +31,6 @@ flowchart LR
     classDef root stroke-width:3px
     classDef truncated stroke-dasharray:4 3
     class n_tropoi_ocli_omain_o__cmd__view root
-    class n_tropoi_orepresentation_oarchive_otrop_ounpacked truncated
     class n_tropoi_orepresentation_oarchive_oviewer__manifest_oviewer__manifest truncated
     class n_tropoi_orepresentation_ovisual_oviewer__atmosphere_odescribe truncated
     class n_tropoi_orepresentation_ovisual_oviewer__server_o__star truncated

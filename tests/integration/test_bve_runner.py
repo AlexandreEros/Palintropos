@@ -119,8 +119,11 @@ def test_count_n0_ends_exactly_at_misaligned_t_end(tmp_path):
 
 @pytest.mark.skipif(not _has_cuda(), reason="CUDA/CuPy not available")
 def test_legacy_interval_vs_count_stopping_semantics(tmp_path):
-    """Both modes keep the final state of a duration that is no multiple of the
-    interval: interval mode adds it, count mode lands exactly on t_end.
+    """Blocker 2: interval mode omits the misaligned final state; count keeps it.
+
+    Exercises the two runner execution paths end-to-end on the same misaligned
+    duration, confirming the legacy interval stopping tolerance is honored
+    (final state NOT stored) while count mode lands exactly on t_end.
     """
     import numpy as np
     from tropoi.spatial.planet import Planet
@@ -144,10 +147,8 @@ def test_legacy_interval_vs_count_stopping_semantics(tmp_path):
             t_end_days=t_end_days, out_dir=interval_dir, viscosity=0.0,
             scenario="rh4", plots=(), snapshot_mode="interval")
     interval_times = np.load(interval_dir / "vorticity_grid.npy")
-    # t=0, 1800, 3600, and the final state at 4320.
-    assert interval_times.shape[0] == 4
-    assert np.load(interval_dir / "bve_snapshot_times.npy").tolist() == \
-        pytest.approx([0.0, 1800.0, 3600.0, t_end_s])
+    # Historical semantics: t=0, 1800, 3600 stored; 4320 (final) NOT stored.
+    assert interval_times.shape[0] == 3
     assert _final_diag_time(interval_dir) == pytest.approx(t_end_s, abs=1e-6)
 
     count_dir = tmp_path / "count"

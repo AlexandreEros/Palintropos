@@ -8,7 +8,7 @@ Index: [all packages](../index.md) · [`tropoi.cli`](tropoi.cli.md) · [`tropoi.
 
 | Module | Category | Classes | Public functions |
 |---|---|---|---|
-| `tropoi` | code | – | – |
+| `tropoi` | empty | – | – |
 
 Files shipped in this directory that are **not Python and not analysed** (templates, data): `README.md`. Their contents (for example JavaScript in an HTML template) are invisible to every graph here.
 
@@ -23,10 +23,7 @@ flowchart LR
     subgraph g_tropoi["tropoi"]
         n_tropoi["tropoi"]
     end
-    p_tropoi_onumerics["package numerics"]
-    n_tropoi -->|1| p_tropoi_onumerics
     classDef other fill:none,stroke-dasharray:3 3
-    class p_tropoi_onumerics other
 ```
 
 ## Classes

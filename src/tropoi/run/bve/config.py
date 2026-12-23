@@ -14,10 +14,14 @@ Snapshot semantics
 Two mutually exclusive controls, both parsed as ``None`` by the CLI:
 
 ``n_snapshots`` (count mode, canonical):
-    store exactly N >= 2 evenly spaced states, t=0 and t_end included
+    N = 0   store no field snapshots
+    N = 1   store only the final state at t_end
+    N >= 2  store exactly N evenly spaced states including t=0 and t_end
 
 ``dt_snapshots`` (interval mode, legacy):
-    store t=0, every interval boundary up to t_end, and the final state
+    store t=0 and every interval boundary up to t_end; the final state is
+    stored only when the duration is a multiple of the interval (historical
+    psx-bve behavior, preserved).
 
 When neither is supplied, use N=5: snapshots at 0/6/12/18/24 h for the
 default one-day run. Interval scheduling requires an explicit interval.
@@ -33,7 +37,8 @@ plus four additive keys::
     plots            resolved plot products, deterministic order
 
 ``dt_snapshots`` stays the interval in seconds for interval mode and for
-count mode (the uniform spacing).
+count mode with N >= 2 (the uniform spacing); it is None for N in {0, 1}
+rather than inventing a fake interval.
 """
 from __future__ import annotations
 
@@ -50,8 +55,7 @@ from tropoi.temporal.integration import (  # noqa: F401  (re-exports)
     IntegrationScheduler, _count_events, _count_step, _interval_events,
     _require_finite_nonneg, _require_finite_number, _require_finite_positive,
     advective_cfl_timestep, count_snapshot_times, integration_plan,
-    interval_snapshot_times, require_both_ends, scheduler_tolerance,
-    validate_snapshot_schedule)
+    interval_snapshot_times, scheduler_tolerance, validate_snapshot_schedule)
 # The rule that says which keys carry a run's scientific identity belongs to
 # the layer that persists and re-reads run configurations: the archive hashes
 # the same subset out of a saved capsule's config.json, where no config object
@@ -224,12 +228,17 @@ class BVERunConfig:
             if not isinstance(self.n_snapshots, int) or isinstance(self.n_snapshots, bool):
                 raise ValueError(
                     f"snapshot count must be an integer, got {self.n_snapshots!r}")
-            require_both_ends(self.n_snapshots)
-            expected = t_end / (self.n_snapshots - 1)
-            if self.dt_snapshots is None or not math.isclose(
-                    self.dt_snapshots, expected, rel_tol=1e-12):
+            if self.n_snapshots < 0:
                 raise ValueError(
-                    "dt_snapshots must equal duration/(N-1) in count mode")
+                    f"snapshot count must be >= 0, got {self.n_snapshots}")
+            if self.n_snapshots >= 2:
+                expected = t_end / (self.n_snapshots - 1)
+                if self.dt_snapshots is None or not math.isclose(
+                        self.dt_snapshots, expected, rel_tol=1e-12):
+                    raise ValueError(
+                        "dt_snapshots must equal duration/(N-1) in count mode")
+            elif self.dt_snapshots is not None:
+                raise ValueError("dt_snapshots must be None for N in {0, 1}")
         else:
             raise ValueError(f"unknown snapshot_mode: {self.snapshot_mode!r}")
 
@@ -310,9 +319,10 @@ class BVERunConfig:
         if n is not None:
             if isinstance(n, bool) or not isinstance(n, int):
                 raise ValueError(f"snapshot count must be an integer, got {n!r}")
-            require_both_ends(n)
+            if n < 0:
+                raise ValueError(f"snapshot count must be >= 0, got {n}")
             snapshot_mode = "count"
-            dt = t_end / (n - 1)
+            dt = t_end / (n - 1) if n >= 2 else None
         else:
             interval = _require_finite_positive("snapshot interval", interval)
             snapshot_mode = "interval"
@@ -365,6 +375,13 @@ class BVERunConfig:
         if self.snapshot_mode == "count":
             return count_snapshot_times(self.n_snapshots, t_end)
         return interval_snapshot_times(self.dt_snapshots, t_end)
+
+    @property
+    def includes_final_state(self) -> bool:
+        times = self.snapshot_times_seconds()
+        t_end = self.duration_days * SECONDS_PER_DAY
+        tol = scheduler_tolerance(t_end, times)
+        return bool(times) and abs(times[-1] - t_end) <= tol
 
     def scientific_config_dict(self) -> dict:
         """Config subset used to derive the run-id hash.
@@ -447,4 +464,9 @@ class BVERunConfig:
             f"  product quadrature  {self.product_quadrature}",
             f"  output base         {out}",
         ]
+        if self.snapshot_mode == "interval" and not self.includes_final_state:
+            lines.append(
+                "  note: the duration is not a multiple of the snapshot "
+                "interval, so the final state will not be stored (use "
+                "--n-snapshots to include it).")
         return lines

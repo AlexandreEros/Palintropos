@@ -52,8 +52,6 @@ from typing import Any, Optional
 
 import numpy as np
 
-from tropoi.representation.archive.trop import is_trop, unpacked
-
 __all__ = ["PASS", "FAIL", "INCONCLUSIVE", "INCOMPLETE", "worst", "build_report",
            "write_report", "reference_summary"]
 
@@ -148,8 +146,6 @@ def tier_a(evidence: Optional[dict]) -> dict:
 
 def load_run(run_dir: pathlib.Path) -> dict:
     run_dir = pathlib.Path(run_dir)
-    if is_trop(run_dir):
-        run_dir = unpacked(run_dir)
     doc = json.loads((run_dir / "config.json").read_text(encoding="utf-8"))
     events = []
     ev = run_dir / "events.jsonl"

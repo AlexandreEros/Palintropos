@@ -36,11 +36,8 @@ import numpy as np
 
 from . import contours, display
 from .archive import GpuArchive, fmt_time, gauss_nodes, sigma_label
-from .engine import (NO_INTERFACE_MEAN, COORDINATES, DOMAINS, MAX_LEVELS, SPECTRA, SURFACE_PRESSURE,
-                     coordinates, in_range, layer_weights, fmin_reduce, fmax_reduce, COORDS,
-                     NO_QUADRATURE, NO_VERTICAL_MEAN, NOT_COVERED, NOT_SPECTRAL, ORDER, QUANTITIES,
-                     Engine, SelectionError, available, has_vertical, lut_diverging, lut_phase,
-                     lut_sequential, write_png)
+from .engine import (COORDINATES, DOMAINS, MAX_LEVELS, SPECTRA, SURFACE_PRESSURE, coordinates, in_range, layer_weights, fmin_reduce, fmax_reduce, COORDS, NO_QUADRATURE, NO_VERTICAL_MEAN, NOT_COVERED, NOT_SPECTRAL, ORDER, QUANTITIES, Engine,
+                    SelectionError, available, has_vertical, lut_diverging, lut_phase, lut_sequential, write_png)
 
 ROLE_BUTTONS = ("x", "y", "play", "fixed", "mean", "min", "max")
 NO_PLAY = "no coordinate has the play role: click play on one"
@@ -63,10 +60,9 @@ class State:
     """Roles and remembered values of the four coordinates for one archive."""
 
     def __init__(self, info, quantity=None):
-        self.archive = info
+        self.info = info
         qs = [q.id for q in available(info)]
         self.quantity = quantity if quantity in qs else ("temperature" if "temperature" in qs else qs[0])
-        info = self.info
         S = info.times.size
         #: the role chosen for each coordinate; ``role`` is what the quantity can use of it
         self.chosen = dict(time="play", vertical="fixed", latitude="y", longitude="x")
@@ -95,40 +91,6 @@ class State:
         self.selected = "time"          # keyboard and wheel target; never the playback's
         self._tpos = None
         self._wpos = {}                          # fractional playback position per wavenumber
-
-    @property
-    def info(self):
-        """The archive on the axes the current quantity is saved on (its own times and levels)."""
-        return self.archive.on(self.q)
-
-    def _switch(self, qid):
-        """Show ``qid``; on other axes, stay at the nearest time and start from its whole column."""
-        old, times = self.info, [self.value["time"], *self.trange]
-        self.quantity = qid
-        new = self.info
-        if new is old:
-            return
-        if not np.array_equal(new.times, old.times):
-            whole = self.trange == [0, old.times.size - 1]
-            at = np.interp(times, np.arange(old.times.size), old.times)
-            near = [int(np.argmin(np.abs(new.times - t))) for t in at]
-            self.value["time"], self._tpos = float(near[0]), None
-            self.trange = [0, new.times.size - 1] if whole else near[1:]
-        lv, was = new.full_levels, old.full_levels
-        if lv is not None and not (was is not None and np.array_equal(lv, was)):
-            if new.vertical == old.vertical and was is not None:
-                self.value["vertical"] = float(np.clip(self.value["vertical"], lv[0], lv[-1]))
-            else:
-                self.value["vertical"] = float(lv[0 if new.vertical == "depth" else lv.size // 2])
-            self.rng["vertical"] = self.full_ranges()["vertical"]
-        if self.chosen["vertical"] == "reduce" and self.op["vertical"] == "mean" and self.role["vertical"] != "none" \
-                and not self.allowed("vertical", "mean")[0]:
-            self.chosen["vertical"] = "fixed"
-
-    @property
-    def log(self):
-        """The vertical is on a log scale (an axis that starts at zero cannot be)."""
-        return self.sigma_scale == "log" and self.info.full_levels[0] > 0
 
     def full_ranges(self):
         """Whole ranges: sigma from the top to the bottom interface (the whole column; the
@@ -170,8 +132,6 @@ class State:
                 dsig = layer_weights(self.info.interfaces, a, b)
                 cut = int(((dsig > 0) & (dsig < np.diff(self.info.interfaces) * (1 - 1e-9))).sum())
                 n = f" · {int((dsig > 0).sum())} of {self.info.nlev} layers" + (f", {cut} cut" if cut else "")
-            if self.info.vertical == "depth":
-                return f"depth {a:.3g}–{b:.3g} m{n}"
             return f"σ {sigma_label(a)}–{sigma_label(b)}{n}"
         if c == "vertical":
             return f"{sigma_label(a)}–{sigma_label(b)}{n}"
@@ -213,11 +173,11 @@ class State:
         return c
 
     def name(self, c):
-        return self.info.vertical if c == "vertical" else COORDINATES[self.coord(c)].short
+        return COORDINATES[self.coord(c)].short
 
     def quantities(self):
         """Quantities of the current domain (a spectrum needs stored coefficients)."""
-        qs = available(self.archive)
+        qs = available(self.info)
         return [q for q in qs if q.id in SPECTRA] if self.spectral else qs
 
     def set_domain(self, d):
@@ -238,14 +198,14 @@ class State:
             new = "kinetic_energy" if self.quantity in ("u", "v", "wind_speed") and "kinetic_energy" in ids \
                 else "temperature" if "temperature" in ids else ids[0]
             msg = f"{self.q.name} has no spectrum here: showing {QUANTITIES[new].name}"
-            self._switch(new)
+            self.quantity = new
         if self.role[self.selected] == "none":
             self.selected = "time"
         return msg
 
     def set_quantity(self, qid):
         had = self.playing
-        self._switch(qid)
+        self.quantity = qid
         if self.role[self.selected] == "none":
             self.selected = "time"
         return NO_PLAY if had and self.playing is None else ""
@@ -266,7 +226,7 @@ class State:
                 return True, ""
         if button == "mean" and c == "vertical" and (self.info.interfaces is None
                                                      or self.info.interfaces.size != self.info.nlev + 1):
-            return False, NO_INTERFACE_MEAN if self.info.gridded else NO_VERTICAL_MEAN
+            return False, NO_VERTICAL_MEAN
         if button in ("mean", "min", "max") and c in ("latitude", "longitude") and not self.info.quadrature:
             return False, NO_QUADRATURE
         return True, ""
@@ -320,8 +280,7 @@ class State:
     def mass_applies(self):
         """p_s weights are on and mean something here: a sigma-level quantity of a PE archive
         with a latitude or longitude reduction."""
-        return (self.mass and not self.spectral and has_vertical(self.info, self.q) and not self.info.gridded
-                and "ln_ps" in self.info.fields
+        return (self.mass and not self.spectral and has_vertical(self.info, self.q) and "ln_ps" in self.info.fields
                 and any(self.role[c] == "reduce" for c in ("latitude", "longitude")))
 
     def selection(self):
@@ -352,9 +311,7 @@ class State:
             elif c == "time":
                 part["index"] = min(max(self.value["time"], 0.0), S - 1)
             elif c == "vertical" and r in ("fixed", "play"):
-                if self.info.gridded:              # native levels only, the nearest
-                    part["level"] = int(np.argmin(np.abs(self.info.full_levels - self.value["vertical"])))
-                elif self.snap:
+                if self.snap:
                     part["level"] = int(np.argmin(np.abs(np.log(self.info.full_levels) - math.log(self.value["vertical"]))))
                 else:
                     part["sigma"] = self.value["vertical"]
@@ -373,7 +330,7 @@ class State:
         if c == "vertical":
             lo, hi = float(info.full_levels[0]), float(info.full_levels[-1])
             v = min(max(v, lo), hi)          # a range end on the outer interfaces sits at the track's end
-            if self.log:
+            if self.sigma_scale == "log":
                 v, lo, hi = math.log(v), math.log(lo), math.log(hi)
             return (v - lo) / (hi - lo) if hi > lo else 0.0
         return (v + 90) / 180 if c == "latitude" else (v + 180) / 360
@@ -393,7 +350,7 @@ class State:
             return float(round(f * info.l_max))
         if c == "vertical":
             lo, hi = float(info.full_levels[0]), float(info.full_levels[-1])
-            v = lo * (hi / lo) ** f if self.log else lo + f * (hi - lo)
+            v = lo * (hi / lo) ** f if self.sigma_scale == "log" else lo + f * (hi - lo)
             return min(max(v, lo), hi)
         return -90 + 180 * f if c == "latitude" else -180 + 360 * f
 
@@ -495,16 +452,14 @@ class State:
                                  + (f" (saved state {int(round(x))})" if x == round(x) else " (blend)"))
                 elif c == "vertical":
                     sel = self.selection()["vertical"]
-                    parts.append(f"{info.level_text(info.full_levels[sel['level']])} (native "
-                                 f"{'interface' if info.gridded and info.interfaces is None else 'level'} {sel['level'] + 1})"
+                    parts.append(f"σ = {sigma_label(info.full_levels[sel['level']])} (native level {sel['level'] + 1})"
                                  if "level" in sel else f"σ = {sigma_label(self.value['vertical'])}")
                 else:
-                    at = float(plan.coords[c].positions[0]) if info.gridded else self.value[c]
-                    parts.append(f"{c} {at:.1f}°" + (" (native node)" if info.gridded else ""))
+                    parts.append(f"{c} {self.value[c]:.1f}°")
             elif r == "reduce":
                 f = plan.coords[c].fold and not self.spectral
                 pw_ = " pₛ-weighted" if plan.mass_plan is not None and c in ("latitude", "longitude") else ""
-                parts.append(f"{self.name(c)}{pw_} {self.op[c]}" + (" (folded)" if f else "")
+                parts.append(f"{NAMES[c]}{pw_} {self.op[c]}" + (" (folded)" if f else "")
                              + (f" over {self.range_text(c)}" if self.limited(c) else ""))
         if self.spectral:
             sp = SPECTRA[q.id]
@@ -591,15 +546,12 @@ def run(infos, args: Options, start=0, drive=None):
     qy0 = H - 90
     lab["qhead"] = L("Quantity", px0, qy0 + 4, 9, white)
     QPOS = {}
-    qs = list(QUANTITIES.values())
-    pairs, small = [q for q in qs if q.units != "W m⁻²"], [q for q in qs if q.units == "W m⁻²"]
-    for i, q in enumerate(pairs):
-        QPOS[q.id] = button("q:" + q.id, q.name[:24], px0 + (i % 2) * 160, qy0 - 22 - (i // 2) * 21, 156)
-    row = (len(pairs) + 1) // 2
-    for i, q in enumerate(small):                 # the radiative fluxes, by symbol, in one row
-        QPOS[q.id] = button("q:" + q.id, q.symbol, px0 + i * 53, qy0 - 22 - row * 21, 50)
-    cy0 = qy0 - 22 - (row + 1) * 21 - 6
-    ROW = 65
+    for i, q in enumerate(QUANTITIES.values()):
+        x = px0 + (i % 2) * 160
+        y = qy0 - 22 - (i // 2) * 21
+        QPOS[q.id] = button("q:" + q.id, q.name[:24], x, y, 156)
+    cy0 = qy0 - 22 - 6 * 21 - 12
+    ROW = 70
     sliders = {}
     for j, c in enumerate(COORDS):
         top = cy0 - j * ROW
@@ -679,7 +631,7 @@ def run(infos, args: Options, start=0, drive=None):
         st["arch"] = GpuArchive(info)
         st["eng"] = Engine(st["arch"], layout=st["layout"])
         st["archive"] = i
-        s = State(info, old.quantity if old else None)     # the quantity, where it has it
+        s = State(info, old.quantity if old else None)
         s.sigma_scale = old.sigma_scale if old else args.sigma_scale
         if old is not None:                      # keep the perspective
             s.chosen, s.op = dict(old.chosen), dict(old.op)
@@ -695,7 +647,7 @@ def run(infos, args: Options, start=0, drive=None):
         a = info
         set_text("arch", f"{i + 1}/{len(infos)}  {a.run_id[:38]}")
         set_text("arch2", f"{a.solver.upper()} · L={a.l_max} · {a.nlev or 'no'} levels · {a.times.size} saved states · "
-                          f"{st['arch'].nbytes / 2**20:.0f} MiB on GPU")
+                          f"{st['arch'].A.nbytes / 2**20:.0f} MiB on GPU")
         set_text("arch3", a.label[-60:])
 
     def layout_for(sel):
@@ -928,8 +880,7 @@ def run(infos, args: Options, start=0, drive=None):
                     continue
                 n = spec["positions"].size
                 kinds = dict(time="saved states", vertical="native levels", degree="degrees", order="orders")
-                other = "native nodes" if spec.get("native") else "samples (exact synthesis)"
-                samp.append(f"{a}: {n} {kinds.get(spec['coordinate'], other)}")
+                samp.append(f"{a}: {n} {kinds.get(spec['coordinate'], 'samples (exact synthesis)')}")
             set_text("sub", "   ".join(samp) + f"   limits: {disp()['mode']}   layout: {st['layout']}"
                      + ("   time blend on" if st["interp"] else "")
                      + (f"   {st['phase_note']}" if st.get("phase_note") else ""))
@@ -1020,8 +971,7 @@ def run(infos, args: Options, start=0, drive=None):
                 sl["knob"].x = px0 + s.frac(c) * 304
                 text = dict(time=lambda: f"{fmt_time(float(np.interp(s.value['time'], np.arange(s.info.times.size), s.info.times)))}"
                                          f"  (state {s.value['time']:.1f} of {s.info.times.size - 1})",
-                            vertical=lambda: s.info.level_text(s.value["vertical"])
-                            + ("  (nearest native)" if s.info.gridded else "  (snap to native)" if s.snap else ""),
+                            vertical=lambda: f"σ = {sigma_label(s.value['vertical'])}" + ("  (snap to native)" if s.snap else ""),
                             latitude=lambda: f"{s.value['latitude']:.2f}° N",
                             longitude=lambda: f"{s.value['longitude']:.2f}° E")[c]()
                 if r == "play":
@@ -1036,7 +986,7 @@ def run(infos, args: Options, start=0, drive=None):
                     text = (f"saved states {s.trange[0]}–{s.trange[1]}  "
                             f"({fmt_time(s.info.times[s.trange[0]])} – {fmt_time(s.info.times[s.trange[1]])})")
                 else:
-                    text = f"{s.op[c]} over {s.info.vertical + ' ' if c == 'vertical' and s.op[c] != 'mean' else ''}{s.range_text(c, count=True)}"
+                    text = f"{s.op[c]} over {'σ ' if c == 'vertical' and s.op[c] != 'mean' else ''}{s.range_text(c, count=True)}"
             elif r == "none":
                 text = "absent for this quantity"
             else:
@@ -1546,7 +1496,7 @@ def render_png(info, sel, out, layout="strided", size=(860, 560), sigma_scale="l
     arch = GpuArchive(info)
     eng = Engine(arch, layout=layout)
     pw, ph = size
-    lay = display.build(info.on(QUANTITIES[sel["quantity"]]), sel, pw, ph, sigma_scale=sigma_scale)
+    lay = display.build(info, sel, pw, ph, sigma_scale=sigma_scale)
     vals, plan = eng.evaluate(sel, lay["points"])
     signed, dev = plan.q.signed, lambda k: [cp.asarray(a) for a in lay[k]]
     rgba = cp.empty((ph, pw), dtype=cp.uint32)

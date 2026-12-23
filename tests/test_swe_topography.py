@@ -20,8 +20,6 @@ import math
 
 import pytest
 
-from tropoi.representation.archive.trop import unpacked
-
 
 def _has_cuda():
     try:
@@ -632,7 +630,7 @@ def test_swe_cli_mountain_end_to_end(tmp_path, capsys):
                "--mean-depth", "5960",
                "--topography", "mountain", "--mountain-height-m", "1500",
                "--mountain-width-deg", "25",
-               "--n-snapshots", "2", "--plot", "summary",
+               "--n-snapshots", "1", "--plot", "summary",
                "--out", str(tmp_path / "runs")])
     assert rc == 0
     out = capsys.readouterr().out
@@ -640,7 +638,7 @@ def test_swe_cli_mountain_end_to_end(tmp_path, capsys):
 
     pointer = (tmp_path / "runs" / "latest_run.txt").read_text(
         encoding="utf-8").strip()
-    run_dir = unpacked(tmp_path / "runs" / pointer)
+    run_dir = tmp_path / "runs" / pointer
     manifest = json.loads((run_dir / "manifest.json").read_text(
         encoding="utf-8"))
     assert manifest["status"] == "completed"

@@ -12,9 +12,7 @@ commands share one implementation of the (carefully ordered) run lifecycle:
    *before* any numerical work.
 5. Dispatch the solver callback.
 6. On success, rewrite manifest.json with status='completed' (raising if
-   that cannot be persisted), turn the directory into a ``.trop`` capsule
-   (:mod:`tropoi.run.finalize`) and publish latest_run.txt pointing at it
-   before the directory is removed.
+   that cannot be persisted) and only then publish latest_run.txt.
 7. On failure, rewrite manifest.json with status='failed' + a concise error
    record, do NOT publish latest_run.txt, and re-raise. A provenance-
    persistence failure on this path is surfaced, never swallowed.
@@ -81,8 +79,7 @@ def execute_with_provenance(cfg, *,
                             resolve_base_dir: Callable,
                             notes: Optional[dict] = None,
                             solver_name: Optional[str] = None,
-                            experiment_record: Optional[dict] = None,
-                            keep_intermediates: bool = False) -> pathlib.Path:
+                            experiment_record: Optional[dict] = None) -> int:
     """Execute one resolved run inside the full provenance lifecycle.
 
     ``cfg`` must expose ``out``, ``experiment``, ``overwrite``, and
@@ -98,9 +95,6 @@ def execute_with_provenance(cfg, *,
     to its invocation lines (:mod:`tropoi.run.experiment.record`). They are
     written beside ``config.json`` and never enter ``run_config`` or the run
     id. A capsule reused via ``--overwrite`` loses any earlier record.
-
-    Returns the capsule. ``keep_intermediates`` leaves the run directory
-    beside it.
     """
     from tropoi.run.experiment.record import INVOCATIONS, RECORD
     from tropoi.representation.archive.writer import (
@@ -108,8 +102,6 @@ def execute_with_provenance(cfg, *,
         RunProvenanceError, atomic_write_text, create_run_dir, failure_record,
         update_manifest_status, write_run_manifest)
     from tropoi.representation.archive.schema import provenance_blocks
-    from tropoi.run.finalize import finalize_run
-    from tropoi.run.invocation import invocation
 
     base_dir, used_fallback = resolve_base_dir(cfg.out)
     if used_fallback:
@@ -170,8 +162,7 @@ def execute_with_provenance(cfg, *,
               if solver_name is not None else {})
     write_run_manifest(out_dir, run_config,
                        run_id=run_dir.run_id, experiment=cfg.experiment,
-                       status=RUN_STATUS_RUNNING, notes=notes, invocation=invocation(),
-                       **blocks)
+                       status=RUN_STATUS_RUNNING, notes=notes, **blocks)
 
     try:
         solver(cfg, run_dir, run_config)
@@ -192,5 +183,5 @@ def execute_with_provenance(cfg, *,
     # update_manifest_status raises if it cannot write the 'completed' status,
     # so latest_run.txt is never published for an unpersisted completion.
     update_manifest_status(out_dir, RUN_STATUS_COMPLETED)
-    return finalize_run(out_dir, keep_intermediates=keep_intermediates,
-                        published=run_dir.update_latest_pointer)
+    run_dir.update_latest_pointer()
+    return 0

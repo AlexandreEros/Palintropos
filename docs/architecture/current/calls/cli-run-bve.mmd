@@ -19,10 +19,6 @@ flowchart LR
         n_tropoi_orepresentation_oarchive_oschema_oStateSchema_ofrom__manifest__dict["StateSchema.from#95;manifest#95;dict()"]
         n_tropoi_orepresentation_oarchive_oschema_oprovenance__blocks["provenance#95;blocks()"]
     end
-    subgraph g_tropoi_orepresentation_oarchive_otrop["representation.archive.trop"]
-        n_tropoi_orepresentation_oarchive_otrop_ois__trop["is#95;trop()"]
-        n_tropoi_orepresentation_oarchive_otrop_ounpacked["unpacked()"]
-    end
     subgraph g_tropoi_orepresentation_oarchive_owriter["representation.archive.writer"]
         n_tropoi_orepresentation_oarchive_owriter_oatomic__write__text["atomic#95;write#95;text()"]
         n_tropoi_orepresentation_oarchive_owriter_ocreate__run__dir["create#95;run#95;dir()"]
@@ -50,15 +46,10 @@ flowchart LR
     end
     subgraph g_tropoi_orun_ocustom_oexecute["run.custom.execute"]
         n_tropoi_orun_ocustom_oexecute_o__clean__artifacts["#95;clean#95;artifacts()"]
+        n_tropoi_orun_ocustom_oexecute_o__execute__solver["#95;execute#95;solver()"]
         n_tropoi_orun_ocustom_oexecute_o__notes["#95;notes()"]
         n_tropoi_orun_ocustom_oexecute_o__resolve__base__dir["#95;resolve#95;base#95;dir()"]
         n_tropoi_orun_ocustom_oexecute_oexecute__custom__run["execute#95;custom#95;run()"]
-    end
-    subgraph g_tropoi_orun_ofinalize["run.finalize"]
-        n_tropoi_orun_ofinalize_ofinalize__run["finalize#95;run()"]
-    end
-    subgraph g_tropoi_orun_oinvocation["run.invocation"]
-        n_tropoi_orun_oinvocation_oinvocation["invocation()"]
     end
     subgraph g_tropoi_orun_olifecycle["run.lifecycle"]
         n_tropoi_orun_olifecycle_oexecute__with__provenance["execute#95;with#95;provenance()"]
@@ -79,7 +70,6 @@ flowchart LR
         n_tropoi_otemporal_ointegration_o__require__finite__positive["#95;require#95;finite#95;positive()"]
         n_tropoi_otemporal_ointegration_ocount__snapshot__times["count#95;snapshot#95;times()"]
         n_tropoi_otemporal_ointegration_ointerval__snapshot__times["interval#95;snapshot#95;times()"]
-        n_tropoi_otemporal_ointegration_orequire__both__ends["require#95;both#95;ends()"]
     end
     subgraph g_tropoi_otemporal_omodels["temporal.models"]
         n_tropoi_otemporal_omodels_obuild__planet["build#95;planet()"]
@@ -102,8 +92,6 @@ flowchart LR
     n_tropoi_orepresentation_oarchive_oinitial__state_oload__initial__state --> n_tropoi_orepresentation_oarchive_oinitial__state_o__load__array
     n_tropoi_orepresentation_oarchive_oinitial__state_oload__initial__state --> n_tropoi_orepresentation_oarchive_oinitial__state_o__require__mapping
     n_tropoi_orepresentation_oarchive_oinitial__state_oload__initial__state --> n_tropoi_orepresentation_oarchive_oschema_oStateSchema_ofrom__manifest__dict
-    n_tropoi_orepresentation_oarchive_oinitial__state_oload__initial__state --> n_tropoi_orepresentation_oarchive_otrop_ois__trop
-    n_tropoi_orepresentation_oarchive_oinitial__state_oload__initial__state --> n_tropoi_orepresentation_oarchive_otrop_ounpacked
     n_tropoi_orepresentation_oarchive_oinitial__state_oload__initial__state --> n_tropoi_ospatial_ospecification_oDiscretizationSpec_ofrom__dict
     n_tropoi_orepresentation_oarchive_oinitial__state_oload__initial__state --> n_tropoi_ospatial_ospecification_oFluidLayerSpec_ofrom__dict
     n_tropoi_orepresentation_oarchive_oinitial__state_oload__initial__state --> n_tropoi_ospatial_ospecification_oPlanetSpec_ofrom__dict
@@ -114,13 +102,11 @@ flowchart LR
     n_tropoi_orun_obve_oconfig_oBVERunConfig_oresolve --> n_tropoi_otemporal_ointegration_o__require__finite__positive
     n_tropoi_orun_obve_oconfig_oBVERunConfig_oresolve --> n_tropoi_otemporal_ointegration_ocount__snapshot__times
     n_tropoi_orun_obve_oconfig_oBVERunConfig_oresolve --> n_tropoi_otemporal_ointegration_ointerval__snapshot__times
-    n_tropoi_orun_obve_oconfig_oBVERunConfig_oresolve --> n_tropoi_otemporal_ointegration_orequire__both__ends
     n_tropoi_orun_obve_oexecution_o__clean__overwrite__artifacts -->|instantiate| n_tropoi_orun_obve_oexecution_oOverwriteCleanupError
     n_tropoi_orun_obve_oexecution_o__clean__overwrite__artifacts --> n_tropoi_orun_obve_oexecution_o__iter__generated__artifacts
     n_tropoi_orun_obve_oexecution_o__execute__solver --> n_tropoi_orepresentation_oarchive_oschema_oprovenance__blocks
     n_tropoi_orun_obve_oexecution_o__execute__solver --> n_tropoi_orepresentation_oarchive_owriter_owrite__run__manifest
     n_tropoi_orun_obve_oexecution_o__execute__solver --> n_tropoi_orun_obve_orunner_orun__bve
-    n_tropoi_orun_obve_oexecution_o__execute__solver --> n_tropoi_orun_oinvocation_oinvocation
     n_tropoi_orun_obve_oexecution_o__execute__solver --> n_tropoi_ospatial_oinitialization_obve_omake__ic
     n_tropoi_orun_obve_oexecution_o__execute__solver --> n_tropoi_otemporal_omodels_obuild__planet
     n_tropoi_orun_obve_oexecution_o__resolve__writable__base__dir --> n_tropoi_orun_olifecycle_oresolve__writable__base__dir
@@ -133,9 +119,9 @@ flowchart LR
     n_tropoi_orun_ocustom_oconfig_oCustomRunConfig_oresolve --> n_tropoi_otemporal_ointegration_o__require__finite__positive
     n_tropoi_orun_ocustom_oconfig_oCustomRunConfig_oresolve --> n_tropoi_otemporal_ointegration_ocount__snapshot__times
     n_tropoi_orun_ocustom_oconfig_oCustomRunConfig_oresolve --> n_tropoi_otemporal_ointegration_ointerval__snapshot__times
-    n_tropoi_orun_ocustom_oconfig_oCustomRunConfig_oresolve --> n_tropoi_otemporal_ointegration_orequire__both__ends
     n_tropoi_orun_ocustom_oexecute_o__clean__artifacts -->|instantiate| n_tropoi_orun_obve_oexecution_oOverwriteCleanupError
     n_tropoi_orun_ocustom_oexecute_oexecute__custom__run --> n_tropoi_orun_ocustom_oexecute_o__clean__artifacts
+    n_tropoi_orun_ocustom_oexecute_oexecute__custom__run --> n_tropoi_orun_ocustom_oexecute_o__execute__solver
     n_tropoi_orun_ocustom_oexecute_oexecute__custom__run --> n_tropoi_orun_ocustom_oexecute_o__notes
     n_tropoi_orun_ocustom_oexecute_oexecute__custom__run --> n_tropoi_orun_ocustom_oexecute_o__resolve__base__dir
     n_tropoi_orun_ocustom_oexecute_oexecute__custom__run --> n_tropoi_orun_olifecycle_oexecute__with__provenance
@@ -145,8 +131,6 @@ flowchart LR
     n_tropoi_orun_olifecycle_oexecute__with__provenance --> n_tropoi_orepresentation_oarchive_owriter_ofailure__record
     n_tropoi_orun_olifecycle_oexecute__with__provenance --> n_tropoi_orepresentation_oarchive_owriter_oupdate__manifest__status
     n_tropoi_orun_olifecycle_oexecute__with__provenance --> n_tropoi_orepresentation_oarchive_owriter_owrite__run__manifest
-    n_tropoi_orun_olifecycle_oexecute__with__provenance --> n_tropoi_orun_ofinalize_ofinalize__run
-    n_tropoi_orun_olifecycle_oexecute__with__provenance --> n_tropoi_orun_oinvocation_oinvocation
     n_tropoi_otemporal_ointegration_o__require__finite__nonneg --> n_tropoi_otemporal_ointegration_o__require__finite__number
     n_tropoi_otemporal_ointegration_o__require__finite__positive --> n_tropoi_otemporal_ointegration_o__require__finite__number
     n_tropoi_otemporal_omodels_obuild__planet --> n_tropoi_ospatial_ospecification_oPlanetSpec_ofrom__dict
@@ -156,12 +140,11 @@ flowchart LR
     class n_tropoi_orepresentation_oarchive_oinitial__state_o__load__array truncated
     class n_tropoi_orepresentation_oarchive_oschema_oStateSchema_ofrom__manifest__dict truncated
     class n_tropoi_orepresentation_oarchive_oschema_oprovenance__blocks truncated
-    class n_tropoi_orepresentation_oarchive_otrop_ounpacked truncated
     class n_tropoi_orepresentation_oarchive_owriter_ocreate__run__dir truncated
     class n_tropoi_orepresentation_oarchive_owriter_oupdate__manifest__status truncated
     class n_tropoi_orepresentation_oarchive_owriter_owrite__run__manifest truncated
     class n_tropoi_orun_obve_orunner_orun__bve truncated
-    class n_tropoi_orun_ofinalize_ofinalize__run truncated
+    class n_tropoi_orun_ocustom_oexecute_o__execute__solver truncated
     class n_tropoi_ospatial_ospecification_oDiscretizationSpec_ofrom__dict truncated
     class n_tropoi_ospatial_ospecification_oFluidLayerSpec_ofrom__dict truncated
     class n_tropoi_ospatial_ospecification_oPlanetSpec_ofrom__dict truncated
