@@ -137,6 +137,10 @@ class ForkCheckpoint(ParentCheckpoint):
         self.code, self.environment = dict(code), dict(environment)
         return "fork"
 
+    @property
+    def radiation_first_state(self) -> int:
+        return max(self.step - 1, 0) if self.modified else super().radiation_first_state
+
     def start_arrays(self) -> dict:
         """The parent's arrays that the fork starts from."""
         return {k: v for k, v in self.arrays.items()
