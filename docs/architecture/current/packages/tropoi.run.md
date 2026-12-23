@@ -115,6 +115,7 @@ classDiagram
     class c_tropoi_orun_ocontinuation_oParentCheckpoint["ParentCheckpoint (run.continuation)"]
     c_tropoi_orun_ocontinuation_oParentCheckpoint : +#95;#95;init#95;#95;()
     c_tropoi_orun_ocontinuation_oParentCheckpoint : +#95;admit()
+    c_tropoi_orun_ocontinuation_oParentCheckpoint : +#95;check#95;config()
     c_tropoi_orun_ocontinuation_oParentCheckpoint : +#95;listing()
     c_tropoi_orun_ocontinuation_oParentCheckpoint : +inventory()
     c_tropoi_orun_ocontinuation_oParentCheckpoint : +record()
@@ -140,8 +141,10 @@ classDiagram
     class c_tropoi_orun_ofinalize_o__Plan["#95;Plan (run.finalize)"]
     class c_tropoi_orun_ofork_oForkCheckpoint["ForkCheckpoint (run.fork)"]
     c_tropoi_orun_ofork_oForkCheckpoint : +#95;admit()
+    c_tropoi_orun_ofork_oForkCheckpoint : +#95;check#95;config()
     c_tropoi_orun_ofork_oForkCheckpoint : +check#95;start()
     c_tropoi_orun_ofork_oForkCheckpoint : +record()
+    c_tropoi_orun_ofork_oForkCheckpoint : +start#95;arrays()
     c_tropoi_orun_ocontinuation_oParentCheckpoint <|-- c_tropoi_orun_ofork_oForkCheckpoint
 ```
 

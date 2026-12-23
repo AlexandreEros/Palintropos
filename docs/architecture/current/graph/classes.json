@@ -5199,6 +5199,10 @@
         },
         {
           "kind": "method",
+          "name": "_check_config"
+        },
+        {
+          "kind": "method",
           "name": "_listing"
         },
         {
@@ -5722,11 +5726,19 @@
         },
         {
           "kind": "method",
+          "name": "_check_config"
+        },
+        {
+          "kind": "method",
           "name": "check_start"
         },
         {
           "kind": "method",
           "name": "record"
+        },
+        {
+          "kind": "method",
+          "name": "start_arrays"
         }
       ],
       "module": "tropoi.run.fork",

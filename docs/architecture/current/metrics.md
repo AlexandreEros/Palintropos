@@ -218,15 +218,15 @@ Module-level import edges involved: 3.
 
 ## Call graph
 
-* Nodes (functions, methods, classes): 2817
-* Edges by kind: `call` 2151, `constructor` 94, `instantiate` 715, `override` 7, `self` 564, `super` 5
-* Call sites by resolution outcome: builtin 5962, external 3918, internal 4694, unresolved 6634
+* Nodes (functions, methods, classes): 2821
+* Edges by kind: `call` 2158, `constructor` 94, `instantiate` 717, `override` 8, `self` 566, `super` 5
+* Call sites by resolution outcome: builtin 5970, external 3922, internal 4711, unresolved 6657
 
 | Scoped graph | Roots | Depth | Nodes | Edges | Truncated nodes | Reachable (unbounded) |
 |---|---|---|---|---|---|---|
 | `calls/airless-mercury.mmd` | `tropoi.run.airless.config.mercury_vpw99`, `tropoi.run.airless.config.mercury_hayne_analogue`, `tropoi.run.airless.experiment.load_tier2` | 4 | 12 | 11 | 0 | 12 |
 | `calls/cli-capsule-command.mmd` | `tropoi.cli.capsule._command` | 4 | 14 | 21 | 0 | 14 |
-| `calls/cli-finalize.mmd` | `tropoi.cli.main._cmd_finalize` | 4 | 47 | 66 | 10 | 118 |
+| `calls/cli-finalize.mmd` | `tropoi.cli.main._cmd_finalize` | 4 | 47 | 67 | 10 | 118 |
 | `calls/cli-gen.mmd` | `tropoi.cli.main._cmd_gen` | 4 | 28 | 29 | 7 | 56 |
 | `calls/cli-inspect.mmd` | `tropoi.cli.main._cmd_inspect` | 4 | 77 | 109 | 9 | 118 |
 | `calls/cli-list-experiments.mmd` | `tropoi.cli.main._cmd_list_experiments` | 4 | 20 | 34 | 3 | 23 |
