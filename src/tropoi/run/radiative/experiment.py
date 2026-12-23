@@ -5,7 +5,7 @@ Run directory layout::
 
     config.json        frozen configuration (+ config_sha256), code identity,
                        the initial-state record
-    events.jsonl       created / resumed / continued / checkpoint / completed /
+    events.jsonl       created / resumed / continued / forked / checkpoint / completed /
                        aborted / diverged
     checkpoints/       stepper levels + surface temperature + held radiative
                        fluxes and their schedule + accumulators
@@ -22,6 +22,8 @@ Run directory layout::
     means.npz          time-mean zonal means over the averaging window
     parent.json        a continuation only: the parent checkpoint and the
                        basis on which it was admitted (tropoi.run.continuation)
+    fork.json          a fork only: the checkpoint this new trajectory
+                       started from (tropoi.run.fork)
     verification.json  a continuation only: which of the parent's outputs
                        were reproduced bit for bit, or the first difference
 
@@ -78,6 +80,7 @@ from tropoi.run.invocation import invocation
 from tropoi.run.radiative.config import DAY_SECONDS, RadiativeConfig
 from tropoi.run.continuation import (PARENT_RECORD, ContinuationError, ParentCheckpoint,
                                      ReferenceComparison)
+from tropoi.run.fork import FORK_RECORD, ForkCheckpoint, checkpoint_sha256, load_fork
 
 __all__ = ["RadiativeRun", "RunError", "CheckpointError", "coupling_state",
            "ground_energy_residuals"]
@@ -85,6 +88,10 @@ __all__ = ["RadiativeRun", "RunError", "CheckpointError", "coupling_state",
 _MEAN_FIELDS = ("u", "v", "T", "usvs", "vsTs")
 _BUDGET_FIELDS = ("toa_net_down", "olr", "absorbed_stellar", "bottom_net_down", "sensible",
                   "interior", "column_energy_tendency", "surface_net")
+#: Rates and residuals of the interval that ends at a sample: a run's first
+#: sample has none, so these series start at the second.
+_INTERVAL_FIELDS = ("energy_rate", "energy_residual", "substrate_energy_rate",
+                    "substrate_energy_residual", "system_energy_residual")
 
 
 def ground_energy_residuals(atmosphere_rate: float, substrate_rate: float,
@@ -130,7 +137,7 @@ class RadiativeRun:
 
     def __init__(self, cfg: RadiativeConfig, run_dir, *, physics: bool = True,
                  allow_dirty: bool = False, log: Callable[[str], None] = print,
-                 continue_from=None):
+                 continue_from=None, fork_from=None):
         import cupy as cp
         from tropoi.run.radiative.model import (build_boundary_layer, build_model,
                                                 build_physics, build_stepper, initial_state)
@@ -167,7 +174,11 @@ class RadiativeRun:
         # starts from another run's checkpoint and compares what it writes
         # with that run's outputs.
         self.parent: Optional[ParentCheckpoint] = None
+        if fork_from is not None and continue_from is not None:
+            raise RunError("a run either continues a checkpoint or forks from it")
         try:
+            self._admit_fork(fork_from, resuming=bool(cfg_file.exists() and found),
+                             allow_dirty=allow_dirty)
             self.reference = ReferenceComparison.load(rd)
             if self.reference is not None and cfg_file.exists() and found:
                 # resuming a continuation: a verified replay is held to its
@@ -219,6 +230,8 @@ class RadiativeRun:
         self._sample_step = 0                   # step of the previous sample
         if cfg_file.exists() and found:
             self._resume(found[-1][1])
+        elif isinstance(self.parent, ForkCheckpoint):
+            self._start_fork(cfg_file)
         elif self.parent is not None:
             record = self.parent.record()
             atomic_write_bytes(rd / PARENT_RECORD,
@@ -227,10 +240,7 @@ class RadiativeRun:
             self.reference = ReferenceComparison(
                 rd, record, required=self.parent.basis == "verified-replay")
             self._resume(self.parent.path, parent=self.parent)
-            # its initial state, named as the parent names the same step
-            day = self._days_reached(self.step)
-            self._write_states(f"d{day:05d}" if cfg.step_at(day * DAY_SECONDS) == self.step
-                               else f"s{self.step:07d}")
+            self._write_start_state()
             # the run's own first checkpoint: the parent's, rewritten under
             # this configuration and code, and compared with it
             self._write_checkpoint()
@@ -243,6 +253,51 @@ class RadiativeRun:
             # lacks the initial state
             self._write_states("d00000")
             self._write_checkpoint()
+
+    def _write_start_state(self) -> None:
+        """The state a continuation or a fork starts from, named as the
+        parent names the same step."""
+        day = self._days_reached(self.step)
+        self._write_states(f"d{day:05d}" if self.cfg.step_at(day * DAY_SECONDS) == self.step
+                           else f"s{self.step:07d}")
+
+    def _admit_fork(self, fork_from, *, resuming: bool, allow_dirty: bool) -> None:
+        """Verify the checkpoint a new fork starts from (``self.parent``), or
+        that the fork being resumed is the one asked for."""
+        record = load_fork(self.run_dir)
+        if resuming:
+            if record is None:
+                initial = json.loads((self.run_dir / "config.json").read_text(
+                    encoding="utf-8")).get("initial_state") or {}
+                if fork_from is not None or initial.get("kind") == "forked":
+                    raise RunError(f"{self.run_dir} holds no complete fork; choose another --out")
+            elif fork_from is not None and \
+                    checkpoint_sha256(fork_from) != record["checkpoint_sha256"]:
+                raise RunError(f"{self.run_dir} was forked from another checkpoint "
+                               f"({record['checkpoint_sha256']}); choose another --out")
+        elif fork_from is not None:
+            self.parent = ForkCheckpoint(fork_from, self.cfg.to_dict(),
+                                         physics=self.with_physics, code=self.code,
+                                         environment=environment_identity(),
+                                         allow_dirty=allow_dirty)
+            if self.parent.run_dir == self.run_dir.resolve():
+                raise RunError("a run cannot fork into its own directory; choose another --out")
+
+    def _start_fork(self, cfg_file: pathlib.Path) -> None:
+        """Start a new trajectory from ``self.parent``. ``fork.json`` is
+        written last: its presence says that the whole restart state of the
+        parent was found again in the fork's first checkpoint."""
+        record = self.parent.record()
+        self._write_config(cfg_file, {"kind": "forked", "parent": record})
+        self._resume(self.parent.path, parent=self.parent)
+        self._write_start_state()
+        try:
+            record["not_in_parent"] = self.parent.check_start(
+                *read_checkpoint(self._write_checkpoint()))
+        except ContinuationError as exc:
+            raise RunError(str(exc)) from None
+        atomic_write_bytes(self.run_dir / FORK_RECORD,
+                           json.dumps(record, indent=1, sort_keys=True).encode())
 
     def _write_config(self, cfg_file: pathlib.Path, initial: Any) -> None:
         from tropoi.physics.species import dataset_identities
@@ -330,8 +385,14 @@ class RadiativeRun:
         if "substrate_energy" in row:
             self._substrate_prev = row["substrate_energy"]
         self._sample_step = self.step
+        earlier = len(self.series.get("day", ()))
         for k, v in row.items():
-            self.series.setdefault(k, []).append(v)
+            if k not in self.series:
+                # a quantity the forked parent's code did not record is
+                # null there; the first interval ends at the second sample
+                first = earlier == 1 and k in _INTERVAL_FIELDS
+                self.series[k] = [] if first else [None] * earlier
+            self.series[k].append(v)
         if day > self._mean_window_start():
             if self._sums is None:
                 self._sums = {k: np.zeros_like(s[k]) for k in _MEAN_FIELDS}
@@ -411,7 +472,7 @@ class RadiativeRun:
 
     def _resume(self, path: pathlib.Path, *, parent: Optional[ParentCheckpoint] = None) -> None:
         """Load a checkpoint: this run's own, or with ``parent`` the verified
-        checkpoint of the run being continued (its configuration and code
+        checkpoint of the run being continued or forked (its configuration and code
         were checked by :class:`ParentCheckpoint`)."""
         import cupy as cp
         if parent is not None:
@@ -457,9 +518,9 @@ class RadiativeRun:
         sums = {k[4:]: v for k, v in arrays.items() if k.startswith("sum_")}
         self._sums = sums or None
         if parent is not None:
-            self._event("continued", day=meta["day"], step=sd["step"], checkpoint=str(path),
+            self._event("forked" if parent.basis == "fork" else "continued", day=meta["day"], step=sd["step"], checkpoint=str(path),
                         basis=parent.basis, environment=environment_identity())
-            self.log(f"continued {self.cfg.experiment_id} at day {meta['day']} from {path} "
+            self.log(f"{'forked' if parent.basis == 'fork' else 'continued'} {self.cfg.experiment_id} at day {meta['day']} from {path} "
                      f"({parent.basis})")
         else:
             self._event("resumed", day=meta["day"], step=sd["step"], checkpoint=path.name)

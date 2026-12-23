@@ -62,6 +62,7 @@ class RunControl:
     allow_dirty: bool = False
     workers: int = 1                    # airless: CPU worker processes
     continue_from: Optional[str] = None  # radiative: a parent run's checkpoint to continue
+    fork_from: Optional[str] = None      # radiative: a checkpoint to start a new trajectory from
     keep_intermediates: bool = False    # keep the run directory beside the finished .trop
 
 
@@ -705,7 +706,8 @@ def _radiative(document: Document, r: Reader) -> Resolved:
         from tropoi.spatial.states.primitive_equations import PrimitiveEquationsStateError
         try:
             run = RadiativeRun(resolved.config, run_dir, allow_dirty=control.allow_dirty,
-                               continue_from=control.continue_from)
+                               continue_from=control.continue_from,
+                               fork_from=control.fork_from)
         except (RunError, CheckpointError, NativeLibraryUnavailable) as exc:
             print(f"REFUSED: {exc}")
             return 2

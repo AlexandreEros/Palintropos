@@ -192,25 +192,28 @@ class ParentCheckpoint:
         if self.parent_code.get("git_dirty") and not allow_dirty:
             raise ContinuationError(f"{self.path} was written from a modified source tree "
                                     "(pass allow_dirty for development runs)")
+        self.basis = self._admit(code, environment)
+        own = [s for s, _ in self._listing()]
+        self.last_step = max(own) if own else self.step
+
+    def _admit(self, code: dict, environment: dict) -> str:
+        """The basis on which this code may continue the checkpoint."""
         # A modified tree, or code whose commit or state is unknown, is not
         # identified by its commit: it is held to the replay conditions even
         # when the two commits read the same (None == None included).
         if (_identified(self.parent_code) and _identified(code)
                 and self.parent_code["git_commit"] == code["git_commit"]):
-            self.basis = "same-commit"
-        else:
-            env_diff = environment_difference(self.parent_environment, environment)
-            if env_diff:
-                raise ContinuationError(
-                    f"{self.path} was written by {_describe(self.parent_code)}; this code "
-                    f"is {_describe(code)}. A replay across commits, from a modified tree "
-                    "or from unidentified code is admitted only in the computational "
-                    "environment that wrote the checkpoint, and these differ: "
-                    + ", ".join(f"{k} ({self.parent_environment.get(k)!r} -> "
-                                f"{environment.get(k)!r})" for k in env_diff))
-            self.basis = "verified-replay"
-        own = [s for s, _ in self._listing()]
-        self.last_step = max(own) if own else self.step
+            return "same-commit"
+        env_diff = environment_difference(self.parent_environment, environment)
+        if env_diff:
+            raise ContinuationError(
+                f"{self.path} was written by {_describe(self.parent_code)}; this code "
+                f"is {_describe(code)}. A replay across commits, from a modified tree "
+                "or from unidentified code is admitted only in the computational "
+                "environment that wrote the checkpoint, and these differ: "
+                + ", ".join(f"{k} ({self.parent_environment.get(k)!r} -> "
+                            f"{environment.get(k)!r})" for k in env_diff))
+        return "verified-replay"
 
     def _listing(self):
         from tropoi.run.held_suarez.checkpoint import list_checkpoints

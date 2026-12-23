@@ -244,8 +244,10 @@ def _levels(cfg) -> int:
 def _radiative_plan(run_dir: Path, document: dict) -> _Plan:
     from tropoi.run.radiative.config import DAY_SECONDS, RadiativeConfig
     cfg = RadiativeConfig.from_dict(document["config"])
-    parent = run_dir / "parent.json"
-    start = json.loads(parent.read_text(encoding="utf-8"))["step"] if parent.is_file() else 0
+    # a continuation or a fork starts at its parent's checkpoint
+    origin = next((run_dir / n for n in ("parent.json", "fork.json")
+                   if (run_dir / n).is_file()), None)
+    start = 0 if origin is None else json.loads(origin.read_text(encoding="utf-8"))["step"]
     total = cfg.total_steps
     atmosphere = {cfg.step_at(d * DAY_SECONDS)
                   for d in range(cfg.state_every_days, cfg.days + 1, cfg.state_every_days)}
@@ -352,6 +354,7 @@ def _invocations(run_dir: Path, document: dict) -> tuple[dict, list]:
 
 def _metadata(run_dir: Path, plan: _Plan, document: dict, kept: bool) -> dict:
     from tropoi.representation.archive.viewer_manifest import viewer_manifest
+    from tropoi.run.fork import load_fork
     view = viewer_manifest(run_dir)
     geometry, physics = view["geometry"], view["physics"]
     original, later = _invocations(run_dir, document)
@@ -381,7 +384,7 @@ def _metadata(run_dir: Path, plan: _Plan, document: dict, kept: bool) -> dict:
         execution_sha256=experiment.get("execution_sha256"),
         config_sha256=source.get("config_sha256"),
         invocation=original, later_invocations=later, configuration=config,
-        code=source.get("git"), horizontal=horizontal,
+        fork=load_fork(run_dir), code=source.get("git"), horizontal=horizontal,
         vertical=view["axes"].get("vertical"), substrate=view["axes"].get("substrate"),
         constants=constants, physics_datasets=source.get("physics_datasets"),
         directory=plan.directory)

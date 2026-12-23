@@ -27,6 +27,8 @@ examples:
   tropoi run my_planet.toml --set output.state_interval_steps=30 \
       --continue-from runs/my-planet-1a2b3c4d/checkpoints/checkpoint-s000109800.npz
                                               continue a run exactly, observing it more often
+  tropoi run my_planet.toml --fork-from runs/my-planet-1a2b3c4d/checkpoints/checkpoint-s000109800.npz
+                                              a new trajectory from that state (any commit)
 
 A document can start from another one:  extends = "earth-gray-dry"
 User definitions are found in --definitions DIR and in $TROPOI_EXPERIMENT_PATH.
@@ -72,7 +74,8 @@ def add_run_arguments(parser: argparse.ArgumentParser) -> None:
     parser.add_argument("--max-wall-hours", type=float, metavar="H",
                         help="Checkpointed and periodic models: stop after a checkpoint "
                              "before H hours of wall time.")
-    parser.add_argument("--continue-from", metavar="CHECKPOINT",
+    start = parser.add_mutually_exclusive_group()
+    start.add_argument("--continue-from", metavar="CHECKPOINT",
                         help="Radiative models: continue another run exactly, from its "
                              "kept checkpoint PARENT/checkpoints/checkpoint-s<step>.npz, in a new "
                              "run directory. The configuration must be the parent's except "
@@ -82,6 +85,12 @@ def add_run_arguments(parser: argparse.ArgumentParser) -> None:
                              "run. With another commit, the checkpoint's recorded "
                              "environment must match and the run must not pass the parent's "
                              "last checkpoint.")
+    start.add_argument("--fork-from", metavar="CHECKPOINT",
+                       help="Radiative models: start a new trajectory from the complete restart "
+                            "state of another run's kept checkpoint. The numerical "
+                            "configuration must be the parent's; the code and environment may "
+                            "differ. The run is recorded as a fork, never as a replay: nothing "
+                            "is compared with the parent's later outputs.")
     parser.add_argument("--allow-dirty", action="store_true",
                         help="Run from a modified source tree (recorded in provenance).")
     add_retention_argument(parser)
@@ -137,9 +146,11 @@ def run_command(argv) -> int:
     if args.continue_from is not None and resolved.model != "radiative":
         parser.error(f"--continue-from is available for radiative models, not "
                      f"{resolved.model}")
+    if args.fork_from is not None and resolved.model != "radiative":
+        parser.error(f"--fork-from is available for radiative models, not {resolved.model}")
     control = RunControl(out=args.out, until=args.until, max_wall_hours=args.max_wall_hours,
                          allow_dirty=args.allow_dirty, workers=args.workers,
-                         continue_from=args.continue_from,
+                         continue_from=args.continue_from, fork_from=args.fork_from,
                          keep_intermediates=args.keep_intermediates)
     from tropoi.run.experiment.record import RunDirectoryError
     try:
