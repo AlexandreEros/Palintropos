@@ -15,10 +15,12 @@ Interrupted before 3, the directory is untouched and the same command
 finalizes it again; after 3, :func:`completed_capsule` finishes the removal.
 A run that stopped early, failed or was interrupted is never finalized: its
 directory stays, resumable. ``--keep-intermediates`` skips step 4, which
-also keeps the checkpoints ``--continue-from`` needs.
+keeps the directory as well.
 
-A file in the directory that is neither a checkpoint nor a sample now in
-the arrays goes into the capsule as a record, whoever put it there.
+The checkpoints the run kept (``keep_checkpoints``) go in byte for byte, so
+that a new run can start from any of them (:mod:`tropoi.run.parent_files`).
+Any other file that is not a sample now in the arrays goes in as a record,
+whoever put it there.
 """
 from __future__ import annotations
 
@@ -37,8 +39,6 @@ from tropoi.representation.archive.trop import SUFFIX, Trop, TropError, TropWrit
 
 __all__ = ["FinalizeError", "capsule_path", "completed_capsule", "finalize_run"]
 
-#: Checkpoints are recovery state, not results.
-_INTERMEDIATE_DIRECTORIES = ("checkpoints",)
 _REMOVING = ".removing"
 
 
@@ -400,8 +400,7 @@ def _records(run_dir: Path, consumed: set) -> dict:
         rel = path.relative_to(run_dir)
         if path.is_symlink():
             raise FinalizeError(f"{path} is a link; a capsule holds files only")
-        if path.is_file() and rel.parts[0] not in _INTERMEDIATE_DIRECTORIES \
-                and path not in consumed and path.suffix != ".tmp":
+        if path.is_file() and path not in consumed and path.suffix != ".tmp":
             out[rel.as_posix()] = path
     return out
 

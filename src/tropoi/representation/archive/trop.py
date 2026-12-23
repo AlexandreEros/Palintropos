@@ -8,7 +8,8 @@ Members::
     radiation.npy    (time, variable, interface, latitude, longitude)
     trop.json        what the arrays hold, and what made them
     run/...          the run's own records, byte for byte (configuration,
-                     manifest, events, series, statistics, figures, ...)
+                     manifest, events, series, statistics, figures, ...) and
+                     the restart checkpoints it kept, run/checkpoints/
 
 Every array has five axes, singleton where a model has nothing to put
 there, and its own time axis; an array the model has no use for has zero
@@ -264,6 +265,8 @@ def _save(path: Path, array: np.ndarray) -> None:
 
 def _expand_records(trop: Trop, root: Path) -> None:
     for name in trop.metadata["records"]:
+        if name.startswith("checkpoints/"):      # large, and no reader of a directory's
+            continue                             # results opens them
         target = resource(root, name)            # refuses names that leave ``root``
         target.parent.mkdir(parents=True, exist_ok=True)
         with trop.open_record(name) as src, open(target, "wb") as dst:

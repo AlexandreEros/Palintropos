@@ -348,9 +348,15 @@ about = json.loads(zipfile.ZipFile("runs/my-run.trop").read("trop.json"))
 While it runs, a simulation writes a directory (states, checkpoints), so that an
 interrupted run can be resumed by the same command. When it completes, the capsule is
 written, compared value by value with that directory, and only then is the directory
-deleted. `--keep-intermediates` keeps it; a run that others will continue from
-(`--continue-from`) or fork (`--fork-from`) needs its checkpoints, so keep them there. `tropoi finalize RUN_DIR`
-does the same for a completed directory. Airless runs still write a directory.
+deleted (`--keep-intermediates` keeps it). The capsule holds the checkpoints the run kept
+(`output.keep_checkpoints`), in full precision, and a radiative run can start from any of them:
+
+```bash
+tropoi run EXPERIMENT ... --fork-from runs/my-run.trop/checkpoints/checkpoint-s000112800.npz
+```
+
+Name only `runs/my-run.trop` to see which steps it has. `tropoi finalize RUN_DIR`
+makes the capsule of a completed directory. Airless runs still write a directory.
 
 A run renders no images. Draw them afterwards with `tropoi plot RUN`
 (written to `RUN-assets/` beside the capsule), or ask the run for its older image products with

@@ -50,9 +50,9 @@ def add_source_arguments(parser: argparse.ArgumentParser) -> None:
 def add_retention_argument(parser: argparse.ArgumentParser) -> None:
     parser.add_argument(
         "--keep-intermediates", action="store_true",
-        help="Keep the run directory (checkpoints, one file per saved state) beside the "
+        help="Keep the run directory (one file per saved state) beside the "
              "finished .trop capsule. By default it is deleted once the capsule has been "
-             "verified against it. --continue-from needs a kept checkpoint.")
+             "verified against it; the capsule holds its checkpoints.")
 
 
 def add_run_arguments(parser: argparse.ArgumentParser) -> None:
@@ -77,8 +77,9 @@ def add_run_arguments(parser: argparse.ArgumentParser) -> None:
     start = parser.add_mutually_exclusive_group()
     start.add_argument("--continue-from", metavar="CHECKPOINT",
                         help="Radiative models: continue another run exactly, from its "
-                             "kept checkpoint PARENT/checkpoints/checkpoint-s<step>.npz, in a new "
-                             "run directory. The configuration must be the parent's except "
+                             "checkpoint PARENT/checkpoints/checkpoint-s<step>.npz, in a new "
+                             "run directory. PARENT is a run directory or a finished "
+                             "RUN.trop; naming only RUN.trop lists its checkpoints. The configuration must be the parent's except "
                              "for output settings (snapshot and checkpoint cadence, "
                              "checkpoints kept). Everything both runs write is compared bit "
                              "for bit with the parent's, and the first difference stops the "
@@ -87,7 +88,8 @@ def add_run_arguments(parser: argparse.ArgumentParser) -> None:
                              "last checkpoint.")
     start.add_argument("--fork-from", metavar="CHECKPOINT",
                        help="Radiative models: start a new trajectory from the complete restart "
-                            "state of another run's kept checkpoint. The numerical "
+                            "state of another run's checkpoint, named as for "
+                            "--continue-from. The numerical "
                             "configuration must be the parent's; the code and environment may "
                             "differ. The run is recorded as a fork, never as a replay: nothing "
                             "is compared with the parent's later outputs.")

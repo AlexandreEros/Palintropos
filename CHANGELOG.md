@@ -27,9 +27,11 @@ software, never a planetary result:
   radiative runs now end as `runs/<run>.trop`, a ZIP file with `atmosphere.npy`,
   `surface.npy` (which now holds ln pₛ), `substrate.npy` and `radiation.npy`, five axes
   each with their own times, and `trop.json`: units, grids, constants, the original
-  command line and the resolved configuration. It replaces the run directory, which is deleted
-  with its checkpoints once the capsule has been compared with it value by value.
-  `--keep-intermediates` keeps it, and `--continue-from` needs it. An interrupted run is resumed as before.
+  command line and the resolved configuration. It also holds the checkpoints the run kept, and
+  `--continue-from` and `--fork-from` accept
+  `RUN.trop/checkpoints/checkpoint-s<step>.npz`. It replaces the run directory, which is deleted
+  once the capsule has been compared with it value by value
+  (`--keep-intermediates` keeps it). An interrupted run is resumed as before.
   `tropoi finalize RUN_DIR` finishes a completed directory. `run_initial_state` returns
   the capsule. Every reader takes capsules as well as earlier directories. The computed
   states are unchanged. Airless runs still write a directory

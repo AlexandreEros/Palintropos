@@ -36,12 +36,12 @@ import os
 import pathlib
 import re
 import shutil
-from typing import Any
+from typing import Any, Optional
 
 import numpy as np
 
 __all__ = ["CHECKPOINT_SCHEMA", "CheckpointError", "array_sha256", "write_checkpoint",
-           "read_checkpoint", "list_checkpoints", "prune_checkpoints", "atomic_write_bytes",
+           "read_checkpoint", "checkpoint_step", "list_checkpoints", "prune_checkpoints", "atomic_write_bytes",
            "atomic_copy", "backup_files"]
 
 CHECKPOINT_SCHEMA = "palintropos.held_suarez.checkpoint/1"
@@ -110,11 +110,19 @@ def write_checkpoint(directory: pathlib.Path, step: int, arrays: dict[str, np.nd
     return path
 
 
-def read_checkpoint(path: pathlib.Path) -> tuple[dict[str, np.ndarray], dict[str, Any]]:
-    """Load and verify: schema, the array set, and the SHA-256 of every array."""
+def checkpoint_step(name: str) -> Optional[int]:
+    """The step in a checkpoint's file name, None for any other name."""
+    m = _NAME.match(name)
+    return int(m.group(1)) if m else None
+
+
+def read_checkpoint(path: pathlib.Path, data: Optional[bytes] = None
+                    ) -> tuple[dict[str, np.ndarray], dict[str, Any]]:
+    """Load and verify: schema, the array set, and the SHA-256 of every array.
+    ``data``: the file's content, when ``path`` names a member of a capsule."""
     path = pathlib.Path(path)
     try:
-        with np.load(path, allow_pickle=False) as z:
+        with np.load(path if data is None else io.BytesIO(data), allow_pickle=False) as z:
             files = {k: np.array(z[k]) for k in z.files}
     except Exception as exc:                          # truncated / not a zip
         raise CheckpointError(f"{path}: unreadable checkpoint ({exc})") from exc
