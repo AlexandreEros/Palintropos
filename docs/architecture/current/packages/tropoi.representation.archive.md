@@ -114,7 +114,7 @@ flowchart LR
     p_tropoi_orepresentation_ovisual_ogpu__viewer -->|1| n_tropoi_orepresentation_oarchive_oviewer__manifest
     p_tropoi_orun -.->|1| n_tropoi_orepresentation_oarchive_ocapsule
     p_tropoi_orun -.->|1| n_tropoi_orepresentation_oarchive_oschema
-    p_tropoi_orun -->|3| n_tropoi_orepresentation_oarchive_otrop
+    p_tropoi_orun -->|4| n_tropoi_orepresentation_oarchive_otrop
     p_tropoi_orun -.->|1| n_tropoi_orepresentation_oarchive_oviewer__manifest
     p_tropoi_orun -.->|1| n_tropoi_orepresentation_oarchive_owriter
     p_tropoi_orun_obve -.->|1| n_tropoi_orepresentation_oarchive_oschema
