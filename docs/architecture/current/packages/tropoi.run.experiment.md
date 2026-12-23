@@ -72,7 +72,7 @@ flowchart LR
     n_tropoi_orun_oexperiment_omodels -->|1| p_tropoi_otemporal
     n_tropoi_orun_oexperiment_omodels -.->|1| p_tropoi_otemporal_otendencies
     n_tropoi_orun_oexperiment_orecord -.->|1| p_tropoi_orepresentation_oarchive
-    n_tropoi_orun_oexperiment_orecord -->|1| p_tropoi_orun
+    n_tropoi_orun_oexperiment_orecord -->|4| p_tropoi_orun
     classDef other fill:none,stroke-dasharray:3 3
     class p_tropoi_ocli other
     class p_tropoi_onumerics_onative other

@@ -3563,6 +3563,30 @@
     {
       "kind": "imports",
       "scopes": [
+        "function"
+      ],
+      "source": "tropoi.run.experiment.record",
+      "target": "tropoi.run.continuation"
+    },
+    {
+      "kind": "imports",
+      "scopes": [
+        "function"
+      ],
+      "source": "tropoi.run.experiment.record",
+      "target": "tropoi.run.finalize"
+    },
+    {
+      "kind": "imports",
+      "scopes": [
+        "function"
+      ],
+      "source": "tropoi.run.experiment.record",
+      "target": "tropoi.run.fork"
+    },
+    {
+      "kind": "imports",
+      "scopes": [
         "module"
       ],
       "source": "tropoi.run.experiment.record",
@@ -3606,6 +3630,14 @@
         "function"
       ],
       "source": "tropoi.run.finalize",
+      "target": "tropoi.run.fork"
+    },
+    {
+      "kind": "imports",
+      "scopes": [
+        "function"
+      ],
+      "source": "tropoi.run.finalize",
       "target": "tropoi.run.held_suarez.config"
     },
     {
@@ -3631,6 +3663,22 @@
       ],
       "source": "tropoi.run.finalize",
       "target": "tropoi.temporal.schedule"
+    },
+    {
+      "kind": "imports",
+      "scopes": [
+        "function"
+      ],
+      "source": "tropoi.run.fork",
+      "target": "tropoi.representation.archive.trop"
+    },
+    {
+      "kind": "imports",
+      "scopes": [
+        "module"
+      ],
+      "source": "tropoi.run.fork",
+      "target": "tropoi.run.continuation"
     },
     {
       "kind": "imports",
@@ -4175,6 +4223,14 @@
       ],
       "source": "tropoi.run.radiative.experiment",
       "target": "tropoi.run.continuation"
+    },
+    {
+      "kind": "imports",
+      "scopes": [
+        "module"
+      ],
+      "source": "tropoi.run.radiative.experiment",
+      "target": "tropoi.run.fork"
     },
     {
       "kind": "imports",
@@ -7331,6 +7387,20 @@
       "third_party_imports": [
         "numpy"
       ]
+    },
+    {
+      "category": "code",
+      "dynamic_import_calls": 0,
+      "id": "tropoi.run.fork",
+      "is_package": false,
+      "path": "tropoi/run/fork.py",
+      "stdlib_imports": [
+        "__future__",
+        "json",
+        "pathlib",
+        "typing"
+      ],
+      "third_party_imports": []
     },
     {
       "category": "code",

@@ -10433,6 +10433,11 @@
     {
       "kind": "self",
       "source": "tropoi.run.continuation.ParentCheckpoint.__init__",
+      "target": "tropoi.run.continuation.ParentCheckpoint._admit"
+    },
+    {
+      "kind": "self",
+      "source": "tropoi.run.continuation.ParentCheckpoint.__init__",
       "target": "tropoi.run.continuation.ParentCheckpoint._listing"
     },
     {
@@ -10443,27 +10448,37 @@
     {
       "kind": "call",
       "source": "tropoi.run.continuation.ParentCheckpoint.__init__",
-      "target": "tropoi.run.continuation._describe"
-    },
-    {
-      "kind": "call",
-      "source": "tropoi.run.continuation.ParentCheckpoint.__init__",
-      "target": "tropoi.run.continuation._identified"
-    },
-    {
-      "kind": "call",
-      "source": "tropoi.run.continuation.ParentCheckpoint.__init__",
-      "target": "tropoi.run.continuation.environment_difference"
-    },
-    {
-      "kind": "call",
-      "source": "tropoi.run.continuation.ParentCheckpoint.__init__",
       "target": "tropoi.run.continuation.numerical_difference"
+    },
+    {
+      "kind": "override",
+      "source": "tropoi.run.continuation.ParentCheckpoint.__init__",
+      "target": "tropoi.run.fork.ForkCheckpoint._admit"
     },
     {
       "kind": "call",
       "source": "tropoi.run.continuation.ParentCheckpoint.__init__",
       "target": "tropoi.run.held_suarez.checkpoint.read_checkpoint"
+    },
+    {
+      "kind": "instantiate",
+      "source": "tropoi.run.continuation.ParentCheckpoint._admit",
+      "target": "tropoi.run.continuation.ContinuationError"
+    },
+    {
+      "kind": "call",
+      "source": "tropoi.run.continuation.ParentCheckpoint._admit",
+      "target": "tropoi.run.continuation._describe"
+    },
+    {
+      "kind": "call",
+      "source": "tropoi.run.continuation.ParentCheckpoint._admit",
+      "target": "tropoi.run.continuation._identified"
+    },
+    {
+      "kind": "call",
+      "source": "tropoi.run.continuation.ParentCheckpoint._admit",
+      "target": "tropoi.run.continuation.environment_difference"
     },
     {
       "kind": "call",
@@ -12156,9 +12171,29 @@
       "target": "tropoi.run.invocation.invocation"
     },
     {
+      "kind": "instantiate",
+      "source": "tropoi.run.experiment.record.prepare_run_directory",
+      "target": "tropoi.run.experiment.record.RunDirectoryError"
+    },
+    {
       "kind": "call",
       "source": "tropoi.run.experiment.record.prepare_run_directory",
       "target": "tropoi.run.experiment.record._check"
+    },
+    {
+      "kind": "call",
+      "source": "tropoi.run.experiment.record.prepare_run_directory",
+      "target": "tropoi.run.finalize.capsule_path"
+    },
+    {
+      "kind": "call",
+      "source": "tropoi.run.experiment.record.prepare_run_directory",
+      "target": "tropoi.run.fork.fork_directory"
+    },
+    {
+      "kind": "call",
+      "source": "tropoi.run.experiment.record.prepare_run_directory",
+      "target": "tropoi.run.fork.require_same_fork"
     },
     {
       "kind": "call",
@@ -12209,6 +12244,11 @@
       "kind": "call",
       "source": "tropoi.run.finalize._metadata",
       "target": "tropoi.run.finalize._invocations"
+    },
+    {
+      "kind": "call",
+      "source": "tropoi.run.finalize._metadata",
+      "target": "tropoi.run.fork.load_fork"
     },
     {
       "kind": "call",
@@ -12434,6 +12474,76 @@
       "kind": "call",
       "source": "tropoi.run.finalize.finalize_run",
       "target": "tropoi.run.finalize.capsule_path"
+    },
+    {
+      "kind": "constructor",
+      "source": "tropoi.run.fork.ForkCheckpoint",
+      "target": "tropoi.run.continuation.ParentCheckpoint.__init__"
+    },
+    {
+      "kind": "instantiate",
+      "source": "tropoi.run.fork.ForkCheckpoint.check_start",
+      "target": "tropoi.run.continuation.ContinuationError"
+    },
+    {
+      "kind": "call",
+      "source": "tropoi.run.fork.ForkCheckpoint.check_start",
+      "target": "tropoi.run.continuation._same_array"
+    },
+    {
+      "kind": "call",
+      "source": "tropoi.run.fork.ForkCheckpoint.check_start",
+      "target": "tropoi.run.fork._added"
+    },
+    {
+      "kind": "super",
+      "source": "tropoi.run.fork.ForkCheckpoint.record",
+      "target": "tropoi.run.continuation.ParentCheckpoint.record"
+    },
+    {
+      "kind": "call",
+      "source": "tropoi.run.fork.ForkCheckpoint.record",
+      "target": "tropoi.run.continuation.environment_difference"
+    },
+    {
+      "kind": "instantiate",
+      "source": "tropoi.run.fork._added",
+      "target": "tropoi.run.continuation.ContinuationError"
+    },
+    {
+      "kind": "call",
+      "source": "tropoi.run.fork._added",
+      "target": "tropoi.run.fork._added"
+    },
+    {
+      "kind": "instantiate",
+      "source": "tropoi.run.fork.checkpoint_sha256",
+      "target": "tropoi.run.continuation.ContinuationError"
+    },
+    {
+      "kind": "call",
+      "source": "tropoi.run.fork.checkpoint_sha256",
+      "target": "tropoi.run.continuation._file_sha256"
+    },
+    {
+      "kind": "call",
+      "source": "tropoi.run.fork.fork_directory",
+      "target": "tropoi.run.fork.checkpoint_sha256"
+    },
+    {
+      "kind": "instantiate",
+      "source": "tropoi.run.fork.require_same_fork",
+      "target": "tropoi.representation.archive.trop.Trop"
+    },
+    {
+      "kind": "instantiate",
+      "source": "tropoi.run.fork.require_same_fork",
+      "target": "tropoi.run.continuation.ContinuationError"
+    },
+    {
+      "kind": "call",
+      "source": "tropoi.run.fork.require_same_fork",
+      "target": "tropoi.run.fork.checkpoint_sha256"
     },
     {
       "kind": "call",
@@ -13678,7 +13788,7 @@
     {
       "kind": "self",
       "source": "tropoi.run.radiative.experiment.RadiativeRun.__init__",
-      "target": "tropoi.run.radiative.experiment.RadiativeRun._days_reached"
+      "target": "tropoi.run.radiative.experiment.RadiativeRun._admit_fork"
     },
     {
       "kind": "self",
@@ -13698,12 +13808,22 @@
     {
       "kind": "self",
       "source": "tropoi.run.radiative.experiment.RadiativeRun.__init__",
+      "target": "tropoi.run.radiative.experiment.RadiativeRun._start_fork"
+    },
+    {
+      "kind": "self",
+      "source": "tropoi.run.radiative.experiment.RadiativeRun.__init__",
       "target": "tropoi.run.radiative.experiment.RadiativeRun._write_checkpoint"
     },
     {
       "kind": "self",
       "source": "tropoi.run.radiative.experiment.RadiativeRun.__init__",
       "target": "tropoi.run.radiative.experiment.RadiativeRun._write_config"
+    },
+    {
+      "kind": "self",
+      "source": "tropoi.run.radiative.experiment.RadiativeRun.__init__",
+      "target": "tropoi.run.radiative.experiment.RadiativeRun._write_start_state"
     },
     {
       "kind": "self",
@@ -13744,6 +13864,31 @@
       "kind": "instantiate",
       "source": "tropoi.run.radiative.experiment.RadiativeRun.__init__",
       "target": "tropoi.temporal.column_coupling.ColumnPhysicsCoupling"
+    },
+    {
+      "kind": "instantiate",
+      "source": "tropoi.run.radiative.experiment.RadiativeRun._admit_fork",
+      "target": "tropoi.run.fork.ForkCheckpoint"
+    },
+    {
+      "kind": "call",
+      "source": "tropoi.run.radiative.experiment.RadiativeRun._admit_fork",
+      "target": "tropoi.run.fork.checkpoint_sha256"
+    },
+    {
+      "kind": "call",
+      "source": "tropoi.run.radiative.experiment.RadiativeRun._admit_fork",
+      "target": "tropoi.run.fork.load_fork"
+    },
+    {
+      "kind": "instantiate",
+      "source": "tropoi.run.radiative.experiment.RadiativeRun._admit_fork",
+      "target": "tropoi.run.held_suarez.experiment.RunError"
+    },
+    {
+      "kind": "call",
+      "source": "tropoi.run.radiative.experiment.RadiativeRun._admit_fork",
+      "target": "tropoi.run.held_suarez.experiment.environment_identity"
     },
     {
       "kind": "call",
@@ -13814,6 +13959,41 @@
       "kind": "call",
       "source": "tropoi.run.radiative.experiment.RadiativeRun._save_sample",
       "target": "tropoi.run.held_suarez.checkpoint.atomic_write_bytes"
+    },
+    {
+      "kind": "call",
+      "source": "tropoi.run.radiative.experiment.RadiativeRun._start_fork",
+      "target": "tropoi.run.held_suarez.checkpoint.atomic_write_bytes"
+    },
+    {
+      "kind": "call",
+      "source": "tropoi.run.radiative.experiment.RadiativeRun._start_fork",
+      "target": "tropoi.run.held_suarez.checkpoint.read_checkpoint"
+    },
+    {
+      "kind": "instantiate",
+      "source": "tropoi.run.radiative.experiment.RadiativeRun._start_fork",
+      "target": "tropoi.run.held_suarez.experiment.RunError"
+    },
+    {
+      "kind": "self",
+      "source": "tropoi.run.radiative.experiment.RadiativeRun._start_fork",
+      "target": "tropoi.run.radiative.experiment.RadiativeRun._resume"
+    },
+    {
+      "kind": "self",
+      "source": "tropoi.run.radiative.experiment.RadiativeRun._start_fork",
+      "target": "tropoi.run.radiative.experiment.RadiativeRun._write_checkpoint"
+    },
+    {
+      "kind": "self",
+      "source": "tropoi.run.radiative.experiment.RadiativeRun._start_fork",
+      "target": "tropoi.run.radiative.experiment.RadiativeRun._write_config"
+    },
+    {
+      "kind": "self",
+      "source": "tropoi.run.radiative.experiment.RadiativeRun._start_fork",
+      "target": "tropoi.run.radiative.experiment.RadiativeRun._write_start_state"
     },
     {
       "kind": "call",
@@ -13889,6 +14069,16 @@
       "kind": "self",
       "source": "tropoi.run.radiative.experiment.RadiativeRun._write_radiation",
       "target": "tropoi.run.radiative.experiment.RadiativeRun._save_sample"
+    },
+    {
+      "kind": "self",
+      "source": "tropoi.run.radiative.experiment.RadiativeRun._write_start_state",
+      "target": "tropoi.run.radiative.experiment.RadiativeRun._days_reached"
+    },
+    {
+      "kind": "self",
+      "source": "tropoi.run.radiative.experiment.RadiativeRun._write_start_state",
+      "target": "tropoi.run.radiative.experiment.RadiativeRun._write_states"
     },
     {
       "kind": "call",
@@ -29499,6 +29689,13 @@
       "type": "function"
     },
     {
+      "id": "tropoi.run.continuation.ParentCheckpoint._admit",
+      "kind": "method",
+      "module": "tropoi.run.continuation",
+      "qualname": "ParentCheckpoint._admit",
+      "type": "function"
+    },
+    {
       "id": "tropoi.run.continuation.ParentCheckpoint._listing",
       "kind": "method",
       "module": "tropoi.run.continuation",
@@ -30969,6 +31166,69 @@
       "type": "function"
     },
     {
+      "id": "tropoi.run.fork.ForkCheckpoint",
+      "kind": "class",
+      "module": "tropoi.run.fork",
+      "qualname": "ForkCheckpoint",
+      "type": "class"
+    },
+    {
+      "id": "tropoi.run.fork.ForkCheckpoint._admit",
+      "kind": "method",
+      "module": "tropoi.run.fork",
+      "qualname": "ForkCheckpoint._admit",
+      "type": "function"
+    },
+    {
+      "id": "tropoi.run.fork.ForkCheckpoint.check_start",
+      "kind": "method",
+      "module": "tropoi.run.fork",
+      "qualname": "ForkCheckpoint.check_start",
+      "type": "function"
+    },
+    {
+      "id": "tropoi.run.fork.ForkCheckpoint.record",
+      "kind": "method",
+      "module": "tropoi.run.fork",
+      "qualname": "ForkCheckpoint.record",
+      "type": "function"
+    },
+    {
+      "id": "tropoi.run.fork._added",
+      "kind": "function",
+      "module": "tropoi.run.fork",
+      "qualname": "_added",
+      "type": "function"
+    },
+    {
+      "id": "tropoi.run.fork.checkpoint_sha256",
+      "kind": "function",
+      "module": "tropoi.run.fork",
+      "qualname": "checkpoint_sha256",
+      "type": "function"
+    },
+    {
+      "id": "tropoi.run.fork.fork_directory",
+      "kind": "function",
+      "module": "tropoi.run.fork",
+      "qualname": "fork_directory",
+      "type": "function"
+    },
+    {
+      "id": "tropoi.run.fork.load_fork",
+      "kind": "function",
+      "module": "tropoi.run.fork",
+      "qualname": "load_fork",
+      "type": "function"
+    },
+    {
+      "id": "tropoi.run.fork.require_same_fork",
+      "kind": "function",
+      "module": "tropoi.run.fork",
+      "qualname": "require_same_fork",
+      "type": "function"
+    },
+    {
       "id": "tropoi.run.held_suarez.__main__._add_cfg",
       "kind": "function",
       "module": "tropoi.run.held_suarez.__main__",
@@ -32019,6 +32279,13 @@
       "type": "function"
     },
     {
+      "id": "tropoi.run.radiative.experiment.RadiativeRun._admit_fork",
+      "kind": "method",
+      "module": "tropoi.run.radiative.experiment",
+      "qualname": "RadiativeRun._admit_fork",
+      "type": "function"
+    },
+    {
       "id": "tropoi.run.radiative.experiment.RadiativeRun._arrays",
       "kind": "method",
       "module": "tropoi.run.radiative.experiment",
@@ -32068,6 +32335,13 @@
       "type": "function"
     },
     {
+      "id": "tropoi.run.radiative.experiment.RadiativeRun._start_fork",
+      "kind": "method",
+      "module": "tropoi.run.radiative.experiment",
+      "qualname": "RadiativeRun._start_fork",
+      "type": "function"
+    },
+    {
       "id": "tropoi.run.radiative.experiment.RadiativeRun._write_checkpoint",
       "kind": "method",
       "module": "tropoi.run.radiative.experiment",
@@ -32093,6 +32367,13 @@
       "kind": "method",
       "module": "tropoi.run.radiative.experiment",
       "qualname": "RadiativeRun._write_radiation",
+      "type": "function"
+    },
+    {
+      "id": "tropoi.run.radiative.experiment.RadiativeRun._write_start_state",
+      "kind": "method",
+      "module": "tropoi.run.radiative.experiment",
+      "qualname": "RadiativeRun._write_start_state",
       "type": "function"
     },
     {

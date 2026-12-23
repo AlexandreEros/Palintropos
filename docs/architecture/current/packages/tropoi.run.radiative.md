@@ -58,7 +58,7 @@ flowchart LR
     n_tropoi_orun_oradiative_oconfig -.->|1| p_tropoi_ospatial
     n_tropoi_orun_oradiative_oconfig -.->|1| p_tropoi_otemporal
     n_tropoi_orun_oradiative_oexperiment -.->|2| p_tropoi_ophysics
-    n_tropoi_orun_oradiative_oexperiment -->|2| p_tropoi_orun
+    n_tropoi_orun_oradiative_oexperiment -->|3| p_tropoi_orun
     n_tropoi_orun_oradiative_oexperiment -->|2| p_tropoi_orun_oheld__suarez
     n_tropoi_orun_oradiative_oexperiment -.->|1| p_tropoi_ospatial_ostates
     n_tropoi_orun_oradiative_oexperiment -.->|2| p_tropoi_otemporal
@@ -108,6 +108,7 @@ classDiagram
     c_tropoi_orun_oradiative_oconfig_oRadiativeConfig : +with#95;()
     class c_tropoi_orun_oradiative_oexperiment_oRadiativeRun["RadiativeRun (run.radiative.experiment)"]
     c_tropoi_orun_oradiative_oexperiment_oRadiativeRun : +#95;#95;init#95;#95;()
+    c_tropoi_orun_oradiative_oexperiment_oRadiativeRun : +#95;admit#95;fork()
     c_tropoi_orun_oradiative_oexperiment_oRadiativeRun : +#95;arrays()
     c_tropoi_orun_oradiative_oexperiment_oRadiativeRun : +#95;days#95;reached()
     c_tropoi_orun_oradiative_oexperiment_oRadiativeRun : +#95;event()
@@ -115,10 +116,12 @@ classDiagram
     c_tropoi_orun_oradiative_oexperiment_oRadiativeRun : +#95;resume()
     c_tropoi_orun_oradiative_oexperiment_oRadiativeRun : +#95;sample()
     c_tropoi_orun_oradiative_oexperiment_oRadiativeRun : +#95;save#95;sample()
+    c_tropoi_orun_oradiative_oexperiment_oRadiativeRun : +#95;start#95;fork()
     c_tropoi_orun_oradiative_oexperiment_oRadiativeRun : +#95;write#95;checkpoint()
     c_tropoi_orun_oradiative_oexperiment_oRadiativeRun : +#95;write#95;config()
     c_tropoi_orun_oradiative_oexperiment_oRadiativeRun : +#95;write#95;means()
     c_tropoi_orun_oradiative_oexperiment_oRadiativeRun : +#95;write#95;radiation()
+    c_tropoi_orun_oradiative_oexperiment_oRadiativeRun : +#95;write#95;start#95;state()
     c_tropoi_orun_oradiative_oexperiment_oRadiativeRun : +#95;write#95;states()
     c_tropoi_orun_oradiative_oexperiment_oRadiativeRun : +day
     c_tropoi_orun_oradiative_oexperiment_oRadiativeRun : +run()
