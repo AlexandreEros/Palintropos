@@ -44,7 +44,8 @@ src/tropoi/
 ├── representation/      what is recorded and shown
 │   ├── identity.py          which configuration keys carry a run's scientific identity (stdlib)
 │   ├── diagnostics/         per-core recorders, CSV/NPZ records and diagnostic figures
-│   ├── archive/             capsule reader (open_simulation), versioned schema, run-capsule writer,
+│   ├── archive/             capsule reader (open_simulation), versioned schema, run-directory writer,
+│   │                        the .trop capsule format (trop.py, CPU-only),
 │   │                        saved resolved initial states (initial_state.py, CPU-only),
 │   │                        saved prepared terrain (prepared_terrain.py, CPU-only),
 │   │                        Held–Suarez experiment directories (held_suarez.py, CPU-only),
@@ -267,7 +268,7 @@ passed at its boundary (never inferred from whether a schedule was supplied):
 
 - **Count mode** (`--n-snapshots`, canonical) consumes the authoritative
   `snapshot_times` with **exact target-time** semantics. Every scheduled time,
-  including `t_end` for `N >= 1`, is landed on exactly by clipping the final
+  including `t = 0` and `t_end` (`N >= 2`), is landed on exactly by clipping the final
   step and snapping off floating-point drift; every representably positive
   pre-target residual is integrated, never absorbed by a tolerance. If a
   positive CFL-limited step is too small to advance the floating-point clock,
@@ -278,9 +279,8 @@ passed at its boundary (never inferred from whether a schedule was supplied):
 - **Interval mode** (`--snapshot-interval-seconds`)
   reproduces the historical countdown bit-for-bit: it stores `t = 0` and each
   interval boundary, and stops within the legacy `1e-6 * dt_snapshots`
-  tolerance — so the final state is stored only when the duration is a multiple
-  of the interval. This historical stopping behavior is preserved intentionally
-  and is *not* replaced by the exact-`t_end` guarantee.
+  tolerance. When the duration is not a multiple of the interval, the state
+  reached at the end is stored too; no step changes.
 
 The prognostic variable is relative vorticity, represented by complex
 spherical-harmonic coefficients for `m >= 0`:
@@ -310,7 +310,7 @@ CUDA is initialized: the CLI parses with all defaults set to `None`, and
 explicit values over the selected preset over ordinary defaults, checks
 finiteness/domains, and resolves the snapshot schedule and plot selection.
 Ordinary user errors (invalid backend, negative viscosity, NaN duration,
-misaligned `--plot summary --n-snapshots 0`) therefore fail with a clear
+`--n-snapshots 1`, which would lack the initial state) therefore fail with a clear
 parser message instead of a mid-run CUDA traceback.
 
 ## Backends
@@ -370,12 +370,45 @@ reconstruct frames from persisted run arrays. PNGs are written to
 same-directory temporary siblings and atomically replaced, so only complete
 images can become run artifacts.
 
+**The result of a completed run is one `.trop` file** (`representation/archive/trop.py`,
+format `palintropos.trop/1`): a ZIP file with `atmosphere.npy`, `surface.npy`,
+`substrate.npy` and `radiation.npy`, `trop.json`, and the run's records under `run/`.
+Every array has the axes (time, variable, layer or interface, latitude or degree,
+longitude or order) and its own times. Values are stored in the precision the
+model holds them in: a gridded temperature is its anomaly plus a recorded offset.
+`surface.npy` mixes a spectral variable (ln pₛ, in the corner `[:L+1, :L+1]`) and a
+gridded one (`[:nlat, :nlon]`), so it is complex, and `trop.json` gives each variable's
+extent. The atmosphere and surface arrays share their times. The fluxes are those of the
+radiation call in force at the sampled step, and `state_steps` names the state each was
+computed from.
+
+`run/finalize.py` makes it, after the run has recorded its completion:
+
+Every capsule holds the run's initial and final states: the runners write them, and a
+directory without them is refused.
+
+1. stream the directory's samples and records into `<run>.trop.partial`;
+2. read that file back and compare every value and record with its source;
+3. rename it to `<run>.trop` (atomic), and point `latest_run.txt` at it;
+4. unless `--keep-intermediates`, rename the directory to `<run>.removing` and delete it.
+
+A failure before step 3 leaves the directory as it was. After it, the same command (or
+`tropoi finalize`) verifies the capsule against the configuration and finishes step 4. A run that
+has not completed is never finalized, so it stays resumable. Checkpoints are not
+in the capsule: they only serve to resume or continue a run.
+
+The GPU viewer reads the arrays directly. Readers written for run directories
+(`open_simulation`, `tropoi view`, `plot`, `inspect`) open an unpacked copy in a cache directory
+(`TROPOI_CACHE_DIR`), removed when the process ends; its layout is that of a run directory,
+below. Airless runs are independent columns without an atmosphere and keep only their
+last cycles, so they still end as a directory.
+
 A run directory holds its evidence (configuration and manifest, saved
 states, time axis, `diagnostics/`), any image products explicitly requested
 from the runner with `--plot` (none by default), and `assets/`. `assets/` holds
 figures and sidecars drawn later from the saved run (`tropoi plot`,
-`Simulation.plot`, via `representation/visual/compose.py`). It is the only
-place post-run plotting writes inside a run. It never enters the run id or
+`Simulation.plot`, via `representation/visual/compose.py`), or `<run>-assets/` beside a
+capsule. It is the only place post-run plotting writes. It never enters the run id or
 the completion status, and `--overwrite` sweeps it. Runs committed on
 purpose live in `docs/runs/<run-id>/` with a `SHA256SUMS` receipt that
 covers the evidence only, never `assets/` ([docs/runs/README.md](runs/README.md)).
@@ -410,7 +443,7 @@ gray rather than an ordinary zero. `FigureTimeline` freezes one magnitude
 normalization from the complete sequence before rendering either individual
 frames or the representative overview.
 
-A current run capsule looks like this:
+A BVE run directory looks like this:
 
 ```text
 runs/
@@ -465,22 +498,20 @@ Which figures exist depends on the run's plot selection (`--plot` /
 comes from `summary`. Each snapshot representation has one deterministic
 frame per stored state and a vertically assembled overview of at most five
 physical-time representatives. The `.npy` state files and `diagnostics/`
-data are written regardless of plot selection (and are empty-but-present when
-`--n-snapshots 0` stores no field states).
+data are written regardless of plot selection.
 
 `config.json` is the authoritative model/CLI configuration: the historical
 psx-bve key set plus the additive keys `snapshot_mode`, `n_snapshots`,
 `snapshot_times` (the resolved schedule in seconds), and `plots`.
-`dt_snapshots` remains the uniform interval where one exists (interval mode,
-or count mode with `N >= 2`) and is `null` for `N` in {0, 1}. `manifest.json`
+`dt_snapshots` is the interval between states (`duration/(N-1)` in count mode). `manifest.json`
 adds the exact command, UTC creation time, run **status**
 (`running` → `completed` or `failed`, with a concise error record on
 failure), Git commit/branch/dirty flag, Python and library versions, GPU,
 transform, state sampling, and actual product sampling.
 
 Run ids encode UTC timestamp, scenario, rotation state, resolution, l_max,
-and a snapshot tag (`dtNh` where a uniform interval exists, `snapN` for
-count modes with `N` in {0, 1}). Legacy interval-mode runs keep the
+and a snapshot tag (`dtNh`; `snapN` in earlier runs that stored fewer than two
+states). Legacy interval-mode runs keep the
 historical run-id form byte-for-byte. New canonical (count-mode) runs also
 append a short 8-hex-character deterministic hash of the resolved
 scientific configuration (backend, dimensions, duration, viscosity,
@@ -515,7 +546,8 @@ older capsules and saying so ([SAVED_RUNS.md](../src/tropoi/temporal/SAVED_RUNS.
 
 A capsule is reproducible when it archives the fully expanded canonical CLI
 invocation that produced it ([reproducibility policy](REPRODUCIBILITY.md));
-no capsule does so yet (issue #124). Beyond that, a capsule is reproducible
+a `.trop` capsule keeps the exact arguments given to the public CLI, but not yet
+their full expansion (issue #124). Beyond that, a capsule is reproducible
 only to the extent recorded by its manifest. Runs from
 a dirty tree require the uncommitted patch as well as the commit, and the
 current `random_low_l` scenario does not record an RNG seed. Treat those as
@@ -525,7 +557,7 @@ Diagnostic plots can be regenerated from the saved authoritative CSV/NPZ data
 without rerunning the model:
 
 ```powershell
-python -c "from pathlib import Path; from tropoi.representation.diagnostics.bve import plot_diagnostics; r=Path('runs'); plot_diagnostics(r/(r/'latest_run.txt').read_text().strip())"
+python -c "from pathlib import Path; from tropoi.representation.diagnostics.bve import plot_diagnostics; r=Path('runs'); plot_diagnostics(r/'<run-id>')"
 ```
 
 ## How to add or compare a backend

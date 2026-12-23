@@ -23,6 +23,7 @@ from typing import Optional, Sequence
 
 from tropoi.representation.archive.initial_state import (InitialState,
                                                          load_initial_state)
+from tropoi.run.invocation import invocation
 from tropoi.run.custom.config import CustomRunConfig
 from tropoi.spatial.specification import DiscretizationSpec
 
@@ -113,7 +114,7 @@ def _integrate(cfg: CustomRunConfig, run_dir, run_config: dict) -> None:
         planet = build_planet(run_config)
         write_run_manifest(
             out_dir, run_config, run_id=run_dir.run_id,
-            experiment=cfg.experiment,
+            experiment=cfg.experiment, invocation=invocation(),
             numerics=planet.so.backend.describe(
                 cfg.discretization.product_quadrature),
             status=RUN_STATUS_RUNNING, notes=_notes(cfg),
@@ -138,7 +139,7 @@ def _integrate(cfg: CustomRunConfig, run_dir, run_config: dict) -> None:
     model = build_swe_model(run_config, topography_lm=state.topography_lm)
     write_run_manifest(
         out_dir, run_config, run_id=run_dir.run_id, experiment=cfg.experiment,
-        numerics=model.planet.so.backend.describe("fine"),
+        invocation=invocation(), numerics=model.planet.so.backend.describe("fine"),
         status=RUN_STATUS_RUNNING, notes=_notes(cfg),
         **provenance_blocks("swe", run_config))
     # run_swe validates the initial state (finite, zero-mean monopoles,
@@ -156,25 +157,19 @@ def _integrate(cfg: CustomRunConfig, run_dir, run_config: dict) -> None:
             scenario=cfg.scenario)
 
 
-def execute_custom_run(cfg: CustomRunConfig) -> pathlib.Path:
-    """Run a resolved :class:`CustomRunConfig`; return the run directory."""
+def execute_custom_run(cfg: CustomRunConfig, *,
+                       keep_intermediates: bool = False) -> pathlib.Path:
+    """Run a resolved :class:`CustomRunConfig`; return its ``.trop`` capsule."""
     from tropoi.run.lifecycle import execute_with_provenance
 
     if not isinstance(cfg, CustomRunConfig):
         raise TypeError(
             f"expected a CustomRunConfig, got {type(cfg).__name__}")
-    holder: dict = {}
-
-    def solver(c, run_dir, run_config):
-        holder["path"] = run_dir.path
-        _execute_solver(c, run_dir, run_config)
-
-    execute_with_provenance(
-        cfg, solver=solver,
+    return execute_with_provenance(
+        cfg, solver=_execute_solver,
         clean_artifacts=lambda out_dir: _clean_artifacts(cfg, out_dir),
         resolve_base_dir=lambda out: _resolve_base_dir(cfg, out),
-        notes=_notes(cfg), solver_name=cfg.solver)
-    return holder["path"]
+        notes=_notes(cfg), solver_name=cfg.solver, keep_intermediates=keep_intermediates)
 
 
 def run_initial_state(initial_state, *,
@@ -186,14 +181,16 @@ def run_initial_state(initial_state, *,
                       plots: Optional[Sequence[str]] = None,
                       out: str = "runs",
                       experiment: Optional[str] = None,
-                      overwrite: bool = False) -> pathlib.Path:
-    """Integrate a saved (or in-memory) initial state; return the run directory.
+                      overwrite: bool = False,
+                      keep_intermediates: bool = False) -> pathlib.Path:
+    """Integrate a saved (or in-memory) initial state; return the ``.trop`` capsule.
 
     ``initial_state`` is an :class:`InitialState` or the path of a saved
     one. Every option is validated on the CPU before CUDA is initialized
     (see :meth:`CustomRunConfig.resolve`). The run is written under ``out``
     like any ``tropoi run`` capsule and can be opened with
-    ``tropoi.representation.archive.open_simulation``.
+    ``tropoi.representation.archive.open_simulation``;
+    ``keep_intermediates`` leaves its run directory beside the capsule.
     """
     if not isinstance(initial_state, InitialState):
         initial_state = load_initial_state(initial_state)
@@ -202,4 +199,4 @@ def run_initial_state(initial_state, *,
         snapshot_interval_s=snapshot_interval_s,
         discretization=discretization, viscosity=viscosity, plots=plots,
         out=out, experiment=experiment, overwrite=overwrite)
-    return execute_custom_run(cfg)
+    return execute_custom_run(cfg, keep_intermediates=keep_intermediates)

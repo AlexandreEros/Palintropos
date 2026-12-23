@@ -44,6 +44,7 @@ from typing import Any, Mapping
 
 import numpy as np
 
+from tropoi.representation.archive.trop import is_trop, unpacked
 from tropoi.spatial.specification import (DiscretizationSpec, PlanetSpec,
                                           TopographySpec)
 
@@ -130,14 +131,16 @@ class PreparedPlanet:
         """The prepared planet of a saved SWE initial state (CPU only).
 
         ``state`` is an :class:`~tropoi.representation.archive.initial_state.InitialState`,
-        a saved state directory, or a custom run directory (its
-        ``initial_state/`` is used).
+        a saved state directory, or the ``.trop`` capsule or directory of
+        a custom run (its ``initial_state/`` is used).
         """
         from tropoi.representation.archive.initial_state import (
             InitialState, load_initial_state)
 
         if not isinstance(state, InitialState):
             path = pathlib.Path(state)
+            if is_trop(path):
+                path = unpacked(path)
             if (path / "initial_state").is_dir():
                 path = path / "initial_state"
             state = load_initial_state(path)
@@ -152,13 +155,15 @@ class PreparedPlanet:
     def load(cls, path) -> "PreparedPlanet":
         """Read a saved prepared terrain (CPU only).
 
-        ``path`` is a directory written by :meth:`save`, or a PE run
-        directory whose capsule keeps one under ``terrain/``.
+        ``path`` is a directory written by :meth:`save`, or a PE run's
+        ``.trop`` capsule or directory, which keeps one under ``terrain/``.
         """
         from tropoi.representation.archive.prepared_terrain import (
             is_prepared_terrain, load_prepared_terrain)
 
         path = pathlib.Path(path)
+        if is_trop(path):
+            path = unpacked(path)
         if not is_prepared_terrain(path) and is_prepared_terrain(
                 path / "terrain"):
             path = path / "terrain"

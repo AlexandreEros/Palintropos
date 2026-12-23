@@ -45,6 +45,14 @@ def add_source_arguments(parser: argparse.ArgumentParser) -> None:
              "(also: $TROPOI_EXPERIMENT_PATH). A name defined twice is an error.")
 
 
+def add_retention_argument(parser: argparse.ArgumentParser) -> None:
+    parser.add_argument(
+        "--keep-intermediates", action="store_true",
+        help="Keep the run directory (checkpoints, one file per saved state) beside the "
+             "finished .trop capsule. By default it is deleted once the capsule has been "
+             "verified against it. --continue-from needs a kept checkpoint.")
+
+
 def add_run_arguments(parser: argparse.ArgumentParser) -> None:
     parser.add_argument("experiment", metavar="EXPERIMENT",
                         help="An experiment name ('tropoi list experiments') or a path to a "
@@ -66,7 +74,7 @@ def add_run_arguments(parser: argparse.ArgumentParser) -> None:
                              "before H hours of wall time.")
     parser.add_argument("--continue-from", metavar="CHECKPOINT",
                         help="Radiative models: continue another run exactly, from its "
-                             "checkpoint PARENT/checkpoints/checkpoint-s<step>.npz, in a new "
+                             "kept checkpoint PARENT/checkpoints/checkpoint-s<step>.npz, in a new "
                              "run directory. The configuration must be the parent's except "
                              "for output settings (snapshot and checkpoint cadence, "
                              "checkpoints kept). Everything both runs write is compared bit "
@@ -76,6 +84,7 @@ def add_run_arguments(parser: argparse.ArgumentParser) -> None:
                              "last checkpoint.")
     parser.add_argument("--allow-dirty", action="store_true",
                         help="Run from a modified source tree (recorded in provenance).")
+    add_retention_argument(parser)
     parser.add_argument("--workers", type=int, default=1,
                         help="Airless: CPU worker processes for host-side work.")
 
@@ -130,7 +139,8 @@ def run_command(argv) -> int:
                      f"{resolved.model}")
     control = RunControl(out=args.out, until=args.until, max_wall_hours=args.max_wall_hours,
                          allow_dirty=args.allow_dirty, workers=args.workers,
-                         continue_from=args.continue_from)
+                         continue_from=args.continue_from,
+                         keep_intermediates=args.keep_intermediates)
     from tropoi.run.experiment.record import RunDirectoryError
     try:
         return int(resolved.execute(control) or 0)
@@ -146,7 +156,8 @@ def run_command(argv) -> int:
         # imported by the run.
         from tropoi.run.held_suarez.checkpoint import CheckpointError
         from tropoi.run.held_suarez.experiment import RunError
-        if not isinstance(exc, (RunError, CheckpointError)):
+        from tropoi.run.finalize import FinalizeError
+        if not isinstance(exc, (RunError, CheckpointError, FinalizeError)):
             raise
         print(f"tropoi run: {exc}", file=sys.stderr)
         return 2

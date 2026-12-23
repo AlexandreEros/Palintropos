@@ -284,11 +284,11 @@ class RunDirectory:
     def _pointer_path(self) -> pathlib.Path:
         return self.base / "latest_run.txt"
 
-    def _pointer_content(self) -> str:
+    def _pointer_content(self, target: pathlib.Path) -> str:
         try:
-            return str(self.path.relative_to(self.base))
+            return str(target.relative_to(self.base))
         except ValueError:
-            return str(self.path)
+            return str(target)
 
     def _validate_completed_manifest(self) -> None:
         """Require this run's manifest to exist and be durably completed."""
@@ -319,8 +319,9 @@ class RunDirectory:
                 f"cannot publish latest pointer: manifest run_id "
                 f"{manifest.get('run_id')!r} does not match {self.run_id!r}")
 
-    def update_latest_pointer(self) -> pathlib.Path:
-        """Write/refresh ``{base}/latest_run.txt`` -> path of this run.
+    def update_latest_pointer(self, target=None) -> pathlib.Path:
+        """Write/refresh ``{base}/latest_run.txt`` -> path of this run, or
+        of ``target``, the capsule made from it.
 
         The pointer is a plain text file (relative path if possible) so shell
         scripts can do ``$(cat runs/latest_run.txt)``. Written atomically so
@@ -330,7 +331,7 @@ class RunDirectory:
         self._validate_completed_manifest()
         pointer = self._pointer_path()
         try:
-            atomic_write_text(pointer, self._pointer_content() + "\n")
+            atomic_write_text(pointer, self._pointer_content(pathlib.Path(target or self.path)) + "\n")
         except OSError as err:
             raise RunProvenanceError(
                 f"could not publish latest pointer at {pointer}: {err}") from err
@@ -379,6 +380,27 @@ class RunDirectory:
         return False
 
 
+def retarget_latest_pointers(run_dir, capsule) -> list[pathlib.Path]:
+    """Make each ``latest_run.txt`` that names ``run_dir`` name ``capsule``.
+
+    For a capsule made outside the run lifecycle (``tropoi finalize``), before
+    the directory goes. The bases :func:`create_run_dir` allows are the
+    directory's parent and grandparent. Returns the pointers rewritten."""
+    run_dir = pathlib.Path(run_dir).absolute()
+    changed = []
+    for base in run_dir.parents[:2]:
+        pointer = base / "latest_run.txt"
+        if not pointer.is_file():
+            continue
+        content = pointer.read_text(encoding="utf-8").strip()
+        # an absolute path replaces ``base``
+        if content and (base / content).resolve() == run_dir.resolve():
+            target = pathlib.Path(capsule).absolute()
+            atomic_write_text(pointer, f"{target.relative_to(base)}\n")
+            changed.append(pointer)
+    return changed
+
+
 def create_run_dir(
     base_dir: pathlib.Path | str,
     config: dict,
@@ -411,6 +433,9 @@ def create_run_dir(
     path = parent / run_id
 
     reused = False
+    capsule = path.with_name(path.name + ".trop")
+    if capsule.exists() and not overwrite:
+        raise FileExistsError(f"Run already exists: {capsule}\nPass --overwrite to replace it.")
     if path.exists():
         if not overwrite:
             raise FileExistsError(
@@ -462,6 +487,7 @@ def write_run_manifest(
     notes: Optional[dict] = None,
     state_schema: Optional[dict] = None,
     diagnostic_definitions: Optional[dict] = None,
+    invocation: Optional[dict] = None,
 ) -> pathlib.Path:
     """Write a ``manifest.json`` capturing everything needed to reproduce.
 
@@ -512,6 +538,8 @@ def write_run_manifest(
         "gpu": gpu,
         "notes": dict(_DEFAULT_MANIFEST_NOTES) if notes is None else dict(notes),
     }
+    if invocation is not None:
+        manifest["invocation"] = dict(invocation)
     if state_schema is not None:
         manifest["state_schema"] = dict(state_schema)
     if diagnostic_definitions is not None:

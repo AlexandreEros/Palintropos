@@ -11,7 +11,7 @@ Index: [all packages](../index.md) · parent [`tropoi`](tropoi.md) · [`tropoi.t
 | `tropoi.temporal` | empty | – | – |
 | `tropoi.temporal.column_coupling` | code | `ColumnPhysicsCoupling`, `ConductiveSurfaceExchange` | `accumulate_substrate_budget`, `global_energy` |
 | `tropoi.temporal.hooks` | code | `DiagonalDamping` | `complete_tendency`, `hook_signatures`, `rk4_real_axis_limit` |
-| `tropoi.temporal.integration` | code | `IntegrationScheduler` | `advective_cfl_timestep`, `count_snapshot_times`, `integrate`, `integration_plan`, `interval_snapshot_times`, `rk4_step_array`, `scheduler_tolerance`, `validate_snapshot_schedule` |
+| `tropoi.temporal.integration` | code | `IntegrationScheduler` | `advective_cfl_timestep`, `count_snapshot_times`, `integrate`, `integration_plan`, `interval_snapshot_times`, `require_both_ends`, `rk4_step_array`, `scheduler_tolerance`, `validate_snapshot_schedule` |
 | `tropoi.temporal.models` | code | – | `build_pe_model`, `build_planet`, `build_swe_model` |
 | `tropoi.temporal.schedule` | code | – | `duration_in`, `duration_seconds`, `last_report`, `parse_duration`, `report_time`, `step_at` |
 | `tropoi.temporal.semi_implicit` | code | `SemiImplicitLeapfrogStepper`, `SemiImplicitOperator`, `SemiImplicitSolver` | `rk4_gain`, `rk4_imaginary_axis_gain` |
@@ -47,6 +47,7 @@ flowchart LR
     p_tropoi_ophysics["package physics"]
     p_tropoi_orepresentation_oarchive["package representation.archive"]
     p_tropoi_orepresentation_ovisual["package representation.visual"]
+    p_tropoi_orun["package run"]
     p_tropoi_orun_oairless["package run.airless"]
     p_tropoi_orun_obve["package run.bve"]
     p_tropoi_orun_ocustom["package run.custom"]
@@ -68,6 +69,7 @@ flowchart LR
     p_tropoi_orepresentation_oarchive -->|1| n_tropoi_otemporal_oschedule
     p_tropoi_orepresentation_oarchive -->|1| n_tropoi_otemporal_osimulation
     p_tropoi_orepresentation_ovisual -.->|1| n_tropoi_otemporal_omodels
+    p_tropoi_orun -.->|1| n_tropoi_otemporal_oschedule
     p_tropoi_orun_oairless -->|1| n_tropoi_otemporal_osubstrate
     p_tropoi_orun_obve -->|2| n_tropoi_otemporal_ointegration
     p_tropoi_orun_obve -->|1| n_tropoi_otemporal_omodels
@@ -99,6 +101,7 @@ flowchart LR
     class p_tropoi_ophysics other
     class p_tropoi_orepresentation_oarchive other
     class p_tropoi_orepresentation_ovisual other
+    class p_tropoi_orun other
     class p_tropoi_orun_oairless other
     class p_tropoi_orun_obve other
     class p_tropoi_orun_ocustom other

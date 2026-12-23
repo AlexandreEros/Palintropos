@@ -11,6 +11,7 @@ Subcommands:
   bench     per-perspective GPU frame costs, and the layout benchmark
   png       render one selection headlessly
   check     drive the window's handlers and check the display kernels
+  grids     check a .trop capsule: its arrays, gridded quantities and their window
 """
 from __future__ import annotations
 
@@ -36,7 +37,7 @@ def main(argv=None):
     p = argparse.ArgumentParser(description=__doc__.split("\n\n")[0],
                                 formatter_class=argparse.RawDescriptionHelpFormatter, epilog=__doc__)
     p.add_argument("command", nargs="?", default="view",
-                   choices=["view", "list", "compare", "bench", "png", "check"])
+                   choices=["view", "list", "compare", "bench", "png", "check", "grids"])
     p.add_argument("--archive", action="append", help="archive directory (repeatable)")
     p.add_argument("--roots", nargs="*", help="directories to search (default: runs/ and docs/runs/)")
     p.add_argument("--filter", help="substring an archive path must contain")
@@ -114,6 +115,10 @@ def main(argv=None):
         return
     from tropoi.representation.visual.gpu_viewer.window import Options
     options = Options(**{f.name: getattr(args, f.name) for f in dataclasses.fields(Options)})
+    if args.command == "grids":
+        import check_grids
+        check_grids.run(_archives(args)[0], options, shots=out if args.screenshot else None)
+        return
     if args.command == "check":
         import check_window
         check_window.run(_archives(args)[0], options, shots=out if args.screenshot else None)

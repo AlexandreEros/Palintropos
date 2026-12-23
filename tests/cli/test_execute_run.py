@@ -9,10 +9,12 @@ from __future__ import annotations
 import json
 import types
 
+import numpy as np
 import pytest
 
 import tropoi.run.bve.execution as bve
 import tropoi.representation.archive.writer as io
+from tropoi.representation.archive.trop import Trop
 from tropoi.run.bve.config import BVERunConfig
 from tropoi.representation.archive.writer import RUN_STATUS_COMPLETED
 from tropoi.representation.archive.writer import RUN_STATUS_FAILED
@@ -121,6 +123,18 @@ def test_latest_pointer_publish_requires_matching_completed_manifest(
 # Blocker 2: the installed interval seam actually reaches the runner
 # ---------------------------------------------------------------------------
 
+def _stub_runner(captured):
+    """``run_bve`` that records its arguments and leaves the two ends of a run."""
+    def run_bve(**kw):
+        captured.update(kw)
+        n = 1 + json.loads((kw["out_dir"] / "config.json").read_text())["lmax"]
+        np.save(kw["out_dir"] / "vorticity_coeffs.npy", np.zeros((2, n, n), complex))
+        np.save(kw["out_dir"] / "bve_snapshot_times.npy",
+                np.array([0.0, kw["t_end_days"] * 86400.0]))
+        return 0
+    return run_bve
+
+
 def test_execute_run_forwards_snapshot_mode_to_runner(monkeypatch, tmp_path):
     """Explicit interval config must arrive at run_bve as snapshot_mode='interval'."""
     pytest.importorskip("cupy", reason="tropoi.spatial.planet and "
@@ -144,8 +158,7 @@ def test_execute_run_forwards_snapshot_mode_to_runner(monkeypatch, tmp_path):
 
     monkeypatch.setattr(planet_mod, "Planet", FakePlanet)
     monkeypatch.setattr(ic_mod, "make_ic", lambda scenario, planet: "zeta0")
-    monkeypatch.setattr(runner_mod, "run_bve",
-                        lambda **kw: captured.update(kw) or 0)
+    monkeypatch.setattr(runner_mod, "run_bve", _stub_runner(captured))
 
     cfg = BVERunConfig.resolve(
         {"out": str(tmp_path / "runs"), "duration_days": 1.1,
@@ -173,8 +186,7 @@ def test_execute_run_forwards_count_mode_to_runner(monkeypatch, tmp_path):
     monkeypatch.setattr(planet_mod, "Planet",
                         types.SimpleNamespace(generate=lambda **k: fake_planet))
     monkeypatch.setattr(ic_mod, "make_ic", lambda scenario, planet: "zeta0")
-    monkeypatch.setattr(runner_mod, "run_bve",
-                        lambda **kw: captured.update(kw) or 0)
+    monkeypatch.setattr(runner_mod, "run_bve", _stub_runner(captured))
 
     cfg = _cfg(tmp_path)  # canonical: count mode N=5
     assert cfg.snapshot_mode == "count"
@@ -254,6 +266,14 @@ def test_overwrite_pointer_clear_io_failure_aborts_before_invalidation(
     assert _read_status(rd.path) == RUN_STATUS_COMPLETED
 
 
+def _stub_solver(cfg, run_dir, run_config):
+    """The arrays a BVE run leaves: its initial and final states."""
+    n = run_config["lmax"] + 1
+    np.save(run_dir.path / "vorticity_coeffs.npy", np.zeros((2, n, n), complex))
+    np.save(run_dir.path / "bve_snapshot_times.npy",
+            np.array([0.0, run_config["duration_days"] * 86400.0]))
+
+
 def test_overwrite_success_pointer_references_completed_manifest(
         monkeypatch, tmp_path):
     base = tmp_path / "runs"
@@ -263,8 +283,7 @@ def test_overwrite_success_pointer_references_completed_manifest(
     update_manifest_status(rd.path, RUN_STATUS_COMPLETED)
     rd.update_latest_pointer()
 
-    monkeypatch.setattr(bve, "_execute_solver",
-                        lambda cfg, run_dir, run_config: None)
+    monkeypatch.setattr(bve, "_execute_solver", _stub_solver)
 
     cfg = _cfg(tmp_path, overwrite=True)
     assert bve.execute_run(cfg) == 0
@@ -272,8 +291,10 @@ def test_overwrite_success_pointer_references_completed_manifest(
     pointer = base.resolve() / "latest_run.txt"
     assert pointer.exists()
     pointed = (base.resolve() / pointer.read_text(encoding="utf-8").strip()).resolve()
-    assert pointed == rd.path.resolve()
-    assert _read_status(rd.path) == RUN_STATUS_COMPLETED
+    assert pointed == rd.path.with_name(rd.path.name + ".trop").resolve()
+    assert not rd.path.exists()
+    with Trop(pointed) as trop:
+        assert json.loads(trop.record("manifest.json"))["status"] == RUN_STATUS_COMPLETED
 
 
 def test_completion_with_missing_manifest_raises_and_no_pointer(
@@ -311,10 +332,9 @@ def test_completion_with_malformed_manifest_raises_and_no_pointer(
 def test_pointer_publish_failure_is_not_swallowed(monkeypatch, tmp_path):
     base = tmp_path / "runs"
     rd = _install_reused_run_dir(monkeypatch, base)
-    monkeypatch.setattr(bve, "_execute_solver",
-                        lambda cfg, run_dir, run_config: None)
+    monkeypatch.setattr(bve, "_execute_solver", _stub_solver)
 
-    def boom(self):
+    def boom(self, target=None):
         raise OSError("cannot publish pointer")
 
     monkeypatch.setattr(RunDirectory, "update_latest_pointer", boom)

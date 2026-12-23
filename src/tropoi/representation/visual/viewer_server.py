@@ -15,6 +15,7 @@ from urllib.parse import parse_qs, urlsplit
 
 import numpy as np
 
+from tropoi.representation.archive.trop import is_trop, unpacked
 from tropoi.representation.archive.local_resource import resource
 from tropoi.representation.archive.airless import READER as AIRLESS_READER
 from tropoi.representation.archive.viewer_manifest import viewer_manifest
@@ -94,7 +95,8 @@ class ViewerSession:
     """Only CLI-selected roots are addressable. Frame work and the shared byte cache are serialized."""
 
     def __init__(self, directories, backend="cpu", cache_bytes=32 << 20):
-        self.roots = [Path(path).resolve(strict=True) for path in directories]
+        self.roots = [unpacked(path) if is_trop(path) else Path(path).resolve(strict=True)
+                      for path in directories]
         self.manifests = []
         for root in self.roots:
             manifest = viewer_manifest(root)

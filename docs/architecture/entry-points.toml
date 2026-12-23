@@ -190,3 +190,7 @@ reason = "axis helper of the GPU viewer window, picked by a conditional expressi
 [[excluded]]
 function = "tropoi.representation.visual.gpu_viewer.display.log_ticks"
 reason = "axis helper of the GPU viewer window, picked by a conditional expression static analysis does not follow"
+
+[[excluded]]
+function = "tropoi.numerics.cuda_libraries.install"
+reason = "import hook installed by the package initializer (tropoi/__init__.py), which finds pip's CUDA libraries when CuPy is imported; no workflow starts here"

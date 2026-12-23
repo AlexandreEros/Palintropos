@@ -24,7 +24,7 @@ import math
 
 import numpy as np
 
-from .engine import COORDINATES, QUANTITIES, coordinates, has_vertical
+from .engine import COORDINATES, QUANTITIES, coordinates, has_vertical, native_nodes
 
 #: evaluated points (time x level x latitude x longitude) one frame may cost
 DEFAULT_BUDGET = 16_000_000
@@ -55,6 +55,8 @@ def expanded_count(info, sel, c, q):
 def axis_counts(info, sel, pixels: dict, budget: int = DEFAULT_BUDGET):
     """Sample counts for continuous axes (lat/lon) within the budget."""
     q = QUANTITIES[sel["quantity"]]
+    if info.gridded:                         # native nodes: nothing is synthesised
+        return {}
     fixed_cost = 1
     cont = {}
     for c in coordinates(sel):
@@ -84,6 +86,12 @@ def axis_spec(info, sel, c, n=None, sigma_scale="linear"):
         pos = np.arange(info.l_max + 1, dtype=np.float64)
         return dict(coordinate=c, positions=pos, display=pos, edges=np.arange(info.l_max + 2) - 0.5,
                     range=(-0.5, info.l_max + 0.5), label=COORDINATES[c].label, uniform=False)
+    if info.gridded and c in ("longitude", "latitude"):
+        pos, _ = native_nodes(info)[c == "longitude"]
+        lo, hi = (-180.0, 180.0) if c == "longitude" else (-90.0, 90.0)
+        mid = (pos[1:] + pos[:-1]) / 2
+        return dict(coordinate=c, positions=pos, display=pos, edges=np.concatenate([[lo], mid, [hi]]),
+                    range=(lo, hi), label=COORDINATES[c].label, uniform=False, native=True)
     if c == "longitude":
         pos = -180.0 + (np.arange(n) + 0.5) * 360.0 / n
         return dict(coordinate=c, positions=pos, display=pos, edges=np.linspace(-180, 180, n + 1),
@@ -105,6 +113,8 @@ def axis_spec(info, sel, c, n=None, sigma_scale="linear"):
     full = info.full_levels
     if sigma_scale not in SIGMA_SCALES:
         raise ValueError(sigma_scale)
+    if full[0] <= 0:                         # interfaces start at sigma = 0: no logarithm
+        sigma_scale = "linear"
     disp = full.copy() if sigma_scale == "linear" else np.log(full)
     faces = info.interfaces
     if sigma_scale == "linear" and faces is not None and faces.size == full.size + 1:
@@ -114,12 +124,12 @@ def axis_spec(info, sel, c, n=None, sigma_scale="linear"):
     else:
         mid = (disp[1:] + disp[:-1]) / 2
         edges = np.concatenate([[disp[0] - (mid[0] - disp[0])], mid, [disp[-1] + (disp[-1] - mid[-1])]])
-    if sigma_scale == "linear":
+    if sigma_scale == "linear" and info.vertical == "σ":
         edges = np.clip(edges, 0.0, 1.0)
     return dict(coordinate=c, positions=full.copy(), display=disp, edges=edges,
                 range=(edges[-1], edges[0]),          # downward: largest sigma at the bottom
-                label="σ (native full levels" + (", log scale)" if sigma_scale == "log" else ")"),
-                uniform=False, scale=sigma_scale)
+                label=info.vertical_label[:-1] + (", log scale)" if sigma_scale == "log" else ")"),
+                uniform=False, scale=sigma_scale, linear=info.gridded)
 
 
 def pixel_map(spec, npx: int) -> np.ndarray:
@@ -140,8 +150,8 @@ def pixel_bracket(spec, npx: int):
     longitude."""
     d0, d1 = spec["range"]
     d = d0 + (np.arange(npx) + 0.5) / npx * (d1 - d0)
-    p = spec["display"]
-    if spec["coordinate"] == "vertical":
+    p = spec["display"]                      # increasing
+    if spec["coordinate"] == "vertical" and not spec["linear"]:    # sigma levels: in ln sigma
         p = np.log(spec["positions"])
         if spec["scale"] == "linear":
             d = np.log(np.maximum(d, 1e-300))
@@ -298,8 +308,8 @@ def ticks(spec, npx: int, max_ticks: int = 8):
                 for k in range(math.ceil(lo / step - 1e-9), math.floor(hi / step + 1e-9) + 1)]
     else:
         lo, hi = sorted((d0, d1))
-        cand = [(e, mant) for e in range(-12, 1) for mant in (1, 3)
-                if mant * 10.0 ** e <= 1 and lo <= math.log(mant * 10.0 ** e) <= hi]
+        cand = [(e, mant) for e in range(-12, 4) for mant in (1, 3)
+                if lo <= math.log(mant * 10.0 ** e) <= hi]
         if len(cand) > max_ticks:                 # decades only, then every k-th decade
             dec = [c for c in cand if c[1] == 1]
             k = max(1, math.ceil(len(dec) / max_ticks))

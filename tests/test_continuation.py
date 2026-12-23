@@ -45,6 +45,8 @@ def _parent(tmp_path, cfg: RadiativeConfig, *, steps=(0, 10, 20), code=CODE, env
                 "config_sha256": cfg.sha256(), "code": code, "environment": env}
         write_checkpoint(rd / "checkpoints", s, arrays, meta)
     np.save(rd / "states" / "state-s0000010.npy", np.arange(4.0))
+    (rd / "samples").mkdir()
+    np.save(rd / "samples" / "radiation-s0000010.npy", np.arange(6.0))
     return rd
 
 
@@ -261,6 +263,7 @@ def test_a_missing_or_changed_parent_reference_fails_a_replay(tmp_path):
     ref, out = _comparison(tmp_path)
     assert ref.parent["reference"]["checkpoints"].keys() == {"10", "20"}
     assert ref.parent["reference"]["states"] == ["states/state-s0000010.npy"]
+    assert ref.parent["reference"]["samples"] == ["samples/radiation-s0000010.npy"]
     parent_dir = tmp_path / "parent"
 
     # a checkpoint pruned (or the whole parent moved) during the replay
@@ -288,6 +291,11 @@ def test_a_missing_or_changed_parent_reference_fails_a_replay(tmp_path):
     (tmp_path / "states" / "parent" / "states" / "state-s0000010.npy").unlink()
     with pytest.raises(ContinuationError, match="state-s0000010.*missing"):
         ref.file("states/state-s0000010.npy", np.arange(4.0))
+    # a sample file likewise (Codex review of #152)
+    ref, _ = _comparison(tmp_path / "samples")
+    (tmp_path / "samples" / "parent" / "samples" / "radiation-s0000010.npy").unlink()
+    with pytest.raises(ContinuationError, match="radiation-s0000010.*missing"):
+        ref.file("samples/radiation-s0000010.npy", np.arange(6.0))
     rd = _parent(tmp_path / "finals", _cfg())
     (rd / "series.json").write_text("{}")
     p = ParentCheckpoint(rd / "checkpoints" / "checkpoint-s000000000.npz", _cfg().to_dict(),
@@ -345,6 +353,7 @@ def test_a_continuation_with_another_cadence_reproduces_its_parent(tmp_path, mon
 
     # every observation field changed at once
     child_cfg = _tiny_run_config(state_every_steps=6, state_every_days=2,
+                                 radiation_every_steps=5,
                                  checkpoint_every_days=2, keep_checkpoints=3)
     assert set(numerical_difference(child_cfg.to_dict(), parent.cfg.to_dict())) == set()
     assert {k for k, v in child_cfg.to_dict().items()
@@ -360,6 +369,22 @@ def test_a_continuation_with_another_cadence_reproduces_its_parent(tmp_path, mon
     for kind in ("state", "surface", "substrate"):
         assert any(n.startswith(f"{kind}-s") for n in names), kind
         assert f"{kind}-d00002.npy" in names, kind
+        # its initial state is the parent's state at the checkpoint
+        assert f"{kind}-d00001.npy" in names, kind
+
+    # and so are the native ground samples and the fluxes at common steps
+    assert {n.split("-")[0] for f, n in (x.split("/") for x in ver["files"]) if f == "samples"} \
+        == {"substrate_anomaly", "surface_anomaly", "radiation"}
+
+    # one unit in the last place of one flux: the states still agree
+    flux = tmp_path / "parent" / "samples" / next(n for n in names if n.startswith("radiation-"))
+    original = flux.read_bytes()
+    values = np.load(flux)
+    values.flat[0] = np.nextafter(values.flat[0], np.inf)
+    np.save(flux, values)
+    with pytest.raises(ContinuationError, match="samples/radiation-s.*1 of"):
+        rx.RadiativeRun(child_cfg, tmp_path / "fluxes", continue_from=ckpt, **quiet).run()
+    flux.write_bytes(original)
 
     # one unit in the last place of one sand cell of one parent snapshot
     tampered = tmp_path / "parent" / "states" / next(

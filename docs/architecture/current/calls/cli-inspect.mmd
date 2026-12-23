@@ -58,6 +58,18 @@ flowchart LR
         n_tropoi_orepresentation_oarchive_oschema_o__swe__fields["#95;swe#95;fields()"]
         n_tropoi_orepresentation_oarchive_oschema_ostate__schema__for["state#95;schema#95;for()"]
     end
+    subgraph g_tropoi_orepresentation_oarchive_otrop["representation.archive.trop"]
+        n_tropoi_orepresentation_oarchive_otrop_oTrop{{"Trop"}}
+        n_tropoi_orepresentation_oarchive_otrop_oTrop_o____init____["Trop.#95;#95;init#95;#95;()"]
+        n_tropoi_orepresentation_oarchive_otrop_o__cache__directory["#95;cache#95;directory()"]
+        n_tropoi_orepresentation_oarchive_otrop_o__expand__records["#95;expand#95;records()"]
+        n_tropoi_orepresentation_oarchive_otrop_o__expand__states["#95;expand#95;states()"]
+        n_tropoi_orepresentation_oarchive_otrop_o__remove__abandoned["#95;remove#95;abandoned()"]
+        n_tropoi_orepresentation_oarchive_otrop_o__save["#95;save()"]
+        n_tropoi_orepresentation_oarchive_otrop_ois__trop["is#95;trop()"]
+        n_tropoi_orepresentation_oarchive_otrop_osource__of["source#95;of()"]
+        n_tropoi_orepresentation_oarchive_otrop_ounpacked["unpacked()"]
+    end
     subgraph g_tropoi_orepresentation_oarchive_oviewer__diagnostics["representation.archive.viewer#95;diagnostics"]
         n_tropoi_orepresentation_oarchive_oviewer__diagnostics_odiagnostics["diagnostics()"]
     end
@@ -121,12 +133,15 @@ flowchart LR
     n_tropoi_ocli_omain_o__cmd__inspect --> n_tropoi_ocli_omain_o__inspect__snapshot
     n_tropoi_ocli_omain_o__cmd__inspect --> n_tropoi_ocli_omain_o__names__experiment
     n_tropoi_ocli_omain_o__cmd__inspect --> n_tropoi_ocli_omain_o__resolve__inspect__target
+    n_tropoi_ocli_omain_o__cmd__inspect --> n_tropoi_orepresentation_oarchive_otrop_osource__of
     n_tropoi_ocli_omain_o__cmd__inspect --> n_tropoi_orepresentation_oarchive_oviewer__manifest_oviewer__manifest
     n_tropoi_ocli_omain_o__describe__state__fields --> n_tropoi_orepresentation_oarchive_oschema_oStateSchema_ofrom__manifest__dict
     n_tropoi_ocli_omain_o__describe__state__fields --> n_tropoi_orepresentation_oarchive_oschema_ostate__schema__for
     n_tropoi_ocli_omain_o__inspect__snapshot --> n_tropoi_ocli_omain_o__error
     n_tropoi_ocli_omain_o__inspect__snapshot --> n_tropoi_orepresentation_oarchive_ocapsule_oopen__simulation
     n_tropoi_ocli_omain_o__names__experiment --> n_tropoi_orun_oexperiment_ocatalog_odefinitions
+    n_tropoi_ocli_omain_o__resolve__inspect__target --> n_tropoi_orepresentation_oarchive_otrop_ois__trop
+    n_tropoi_ocli_omain_o__resolve__inspect__target --> n_tropoi_orepresentation_oarchive_otrop_ounpacked
     n_tropoi_orepresentation_oarchive_oairless_oAirlessArchive -->|#95;#95;init#95;#95;| n_tropoi_orepresentation_oarchive_oairless_oAirlessArchive_o____init____
     n_tropoi_orepresentation_oarchive_oairless_oAirlessArchive_o____init____ --> n_tropoi_orepresentation_oarchive_olocal__resource_oresource
     n_tropoi_orepresentation_oarchive_oairless_ois__airless__archive --> n_tropoi_orepresentation_oarchive_olocal__resource_oresource
@@ -145,6 +160,9 @@ flowchart LR
     n_tropoi_orepresentation_oarchive_ocapsule_oopen__storage --> n_tropoi_orepresentation_oarchive_oheld__suarez_ois__held__suarez__experiment
     n_tropoi_orepresentation_oarchive_ocapsule_oopen__storage -->|instantiate| n_tropoi_orepresentation_oarchive_oradiative_oRadiativeStorage
     n_tropoi_orepresentation_oarchive_ocapsule_oresolve__run__directory -->|instantiate| n_tropoi_orepresentation_oarchive_ocapsule_oCapsuleError
+    n_tropoi_orepresentation_oarchive_ocapsule_oresolve__run__directory --> n_tropoi_orepresentation_oarchive_ocapsule_oresolve__run__directory
+    n_tropoi_orepresentation_oarchive_ocapsule_oresolve__run__directory --> n_tropoi_orepresentation_oarchive_otrop_ois__trop
+    n_tropoi_orepresentation_oarchive_ocapsule_oresolve__run__directory --> n_tropoi_orepresentation_oarchive_otrop_ounpacked
     n_tropoi_orepresentation_oarchive_oheld__suarez_oHeldSuarezStorage -->|#95;#95;init#95;#95;| n_tropoi_orepresentation_oarchive_oheld__suarez_oHeldSuarezStorage_o____init____
     n_tropoi_orepresentation_oarchive_oheld__suarez_oHeldSuarezStorage_o____init____ --> n_tropoi_orepresentation_oarchive_oheld__suarez_o__experiment__config
     n_tropoi_orepresentation_oarchive_oheld__suarez_oHeldSuarezStorage_o____init____ --> n_tropoi_orepresentation_oarchive_oheld__suarez_o__read__config
@@ -170,6 +188,15 @@ flowchart LR
     n_tropoi_orepresentation_oarchive_oschema_ostate__schema__for --> n_tropoi_orepresentation_oarchive_oschema_o__geometry
     n_tropoi_orepresentation_oarchive_oschema_ostate__schema__for --> n_tropoi_orepresentation_oarchive_oschema_o__pe__fields
     n_tropoi_orepresentation_oarchive_oschema_ostate__schema__for --> n_tropoi_orepresentation_oarchive_oschema_o__swe__fields
+    n_tropoi_orepresentation_oarchive_otrop_oTrop -->|#95;#95;init#95;#95;| n_tropoi_orepresentation_oarchive_otrop_oTrop_o____init____
+    n_tropoi_orepresentation_oarchive_otrop_o__expand__records --> n_tropoi_orepresentation_oarchive_olocal__resource_oresource
+    n_tropoi_orepresentation_oarchive_otrop_o__expand__states --> n_tropoi_orepresentation_oarchive_olocal__resource_oresource
+    n_tropoi_orepresentation_oarchive_otrop_o__expand__states --> n_tropoi_orepresentation_oarchive_otrop_o__save
+    n_tropoi_orepresentation_oarchive_otrop_ounpacked -->|instantiate| n_tropoi_orepresentation_oarchive_otrop_oTrop
+    n_tropoi_orepresentation_oarchive_otrop_ounpacked --> n_tropoi_orepresentation_oarchive_otrop_o__cache__directory
+    n_tropoi_orepresentation_oarchive_otrop_ounpacked --> n_tropoi_orepresentation_oarchive_otrop_o__expand__records
+    n_tropoi_orepresentation_oarchive_otrop_ounpacked --> n_tropoi_orepresentation_oarchive_otrop_o__expand__states
+    n_tropoi_orepresentation_oarchive_otrop_ounpacked --> n_tropoi_orepresentation_oarchive_otrop_o__remove__abandoned
     n_tropoi_orepresentation_oarchive_oviewer__diagnostics_odiagnostics --> n_tropoi_orepresentation_oarchive_olocal__resource_oresource
     n_tropoi_orepresentation_oarchive_oviewer__diagnostics_odiagnostics --> n_tropoi_ospatial_ogrids_oquadrature_ogauss__latitudes
     n_tropoi_orepresentation_oarchive_oviewer__manifest_o__columns__manifest -->|instantiate| n_tropoi_orepresentation_oarchive_oairless_oAirlessArchive
@@ -181,6 +208,8 @@ flowchart LR
     n_tropoi_orepresentation_oarchive_oviewer__manifest_oviewer__manifest --> n_tropoi_orepresentation_oarchive_ocapsule_oopen__storage
     n_tropoi_orepresentation_oarchive_oviewer__manifest_oviewer__manifest --> n_tropoi_orepresentation_oarchive_olocal__resource_oresource
     n_tropoi_orepresentation_oarchive_oviewer__manifest_oviewer__manifest --> n_tropoi_orepresentation_oarchive_oschema_oStateSchema_ofrom__manifest__dict
+    n_tropoi_orepresentation_oarchive_oviewer__manifest_oviewer__manifest --> n_tropoi_orepresentation_oarchive_otrop_ois__trop
+    n_tropoi_orepresentation_oarchive_oviewer__manifest_oviewer__manifest --> n_tropoi_orepresentation_oarchive_otrop_ounpacked
     n_tropoi_orepresentation_oarchive_oviewer__manifest_oviewer__manifest --> n_tropoi_orepresentation_oarchive_oviewer__diagnostics_odiagnostics
     n_tropoi_orepresentation_oarchive_oviewer__manifest_oviewer__manifest --> n_tropoi_orepresentation_oarchive_oviewer__manifest_o__columns__manifest
     n_tropoi_orepresentation_oarchive_oviewer__manifest_oviewer__manifest --> n_tropoi_orepresentation_oarchive_oviewer__manifest_o__derived__fields
@@ -211,6 +240,7 @@ flowchart LR
     class n_tropoi_orepresentation_oarchive_ocapsule_oCapsuleStorage_o____init____ truncated
     class n_tropoi_orepresentation_oarchive_oheld__suarez_oHeldSuarezStorage_o____init____ truncated
     class n_tropoi_orepresentation_oarchive_oradiative_oRadiativeStorage_o____init____ truncated
+    class n_tropoi_orepresentation_oarchive_otrop_oTrop_o____init____ truncated
     class n_tropoi_orun_oexperiment_ocatalog_oload truncated
     class n_tropoi_orun_oexperiment_odocument_oapply__overrides truncated
     class n_tropoi_orun_oexperiment_omodels_oresolve__document truncated

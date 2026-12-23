@@ -72,7 +72,7 @@ from tropoi.run.bve.config import (GRID_TYPES, MIN_NLAT, MIN_NLON,
                           scientific_config_subset)
 from tropoi.temporal.integration import (SECONDS_PER_DAY, _require_finite_number,
                       _require_finite_positive, count_snapshot_times,
-                      interval_snapshot_times)
+                      interval_snapshot_times, require_both_ends)
 from tropoi.run.swe.config import (DEFAULT_GRAVITY, DEFAULT_MOUNTAIN_HEIGHT_M,
                           DEFAULT_MOUNTAIN_LAT_DEG, DEFAULT_MOUNTAIN_LON_DEG,
                           DEFAULT_MOUNTAIN_WIDTH_DEG, MAX_MOUNTAIN_HEIGHT_M)
@@ -379,9 +379,6 @@ class PERunConfig:
             raise ValueError(f"unknown plot types: {sorted(unknown_plots)}")
         if list(self.plots) != [p for p in PE_PLOT_TYPES if p in self.plots]:
             raise ValueError("plots must be deduplicated and in canonical order")
-        if self.n_snapshots == 0 and any(
-                plot in _PE_PLOTS_REQUIRING_SNAPSHOTS for plot in self.plots):
-            raise ValueError("PE summary visualization requires a stored state")
 
     def _validate_topography(self) -> None:
         """Mirror of the SWE topography validation (same names, same rules),
@@ -464,17 +461,12 @@ class PERunConfig:
             if not isinstance(self.n_snapshots, int) or isinstance(self.n_snapshots, bool):
                 raise ValueError(
                     f"snapshot count must be an integer, got {self.n_snapshots!r}")
-            if self.n_snapshots < 0:
+            require_both_ends(self.n_snapshots)
+            expected = t_end / (self.n_snapshots - 1)
+            if self.dt_snapshots is None or not math.isclose(
+                    self.dt_snapshots, expected, rel_tol=1e-12):
                 raise ValueError(
-                    f"snapshot count must be >= 0, got {self.n_snapshots}")
-            if self.n_snapshots >= 2:
-                expected = t_end / (self.n_snapshots - 1)
-                if self.dt_snapshots is None or not math.isclose(
-                        self.dt_snapshots, expected, rel_tol=1e-12):
-                    raise ValueError(
-                        "dt_snapshots must equal duration/(N-1) in count mode")
-            elif self.dt_snapshots is not None:
-                raise ValueError("dt_snapshots must be None for N in {0, 1}")
+                    "dt_snapshots must equal duration/(N-1) in count mode")
         else:
             raise ValueError(f"unknown snapshot_mode: {self.snapshot_mode!r}")
 
@@ -558,10 +550,9 @@ class PERunConfig:
         if n is not None:
             if isinstance(n, bool) or not isinstance(n, int):
                 raise ValueError(f"snapshot count must be an integer, got {n!r}")
-            if n < 0:
-                raise ValueError(f"snapshot count must be >= 0, got {n}")
+            require_both_ends(n)
             snapshot_mode = "count"
-            dt = t_end / (n - 1) if n >= 2 else None
+            dt = t_end / (n - 1)
         else:
             interval = _require_finite_positive("snapshot interval", interval)
             snapshot_mode = "interval"

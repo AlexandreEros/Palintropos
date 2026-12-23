@@ -49,6 +49,9 @@ def main() -> None:
     ap.add_argument("--name", required=True)
     ap.add_argument("--out-file", default="state_diagnostics.json")
     args = ap.parse_args()
+    from tropoi.representation.archive.trop import is_trop, unpacked
+    if is_trop(args.run):
+        args.run = unpacked(args.run)
     target = EVIDENCE / args.name / args.out_file
     if target.exists():
         raise SystemExit(f"{target} exists; choose another --out-file (evidence is not overwritten)")

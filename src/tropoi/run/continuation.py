@@ -34,7 +34,8 @@ What has to agree, and why
 * **Reference inventory.** At admission ``parent.json`` records which
   parent outputs a verified replay must be compared with: the SHA-256 of
   each parent checkpoint after the start, and the names of the parent's
-  state files and whole-run files. A required reference that is missing or
+  state files, sample files (native ground fields, radiative fluxes) and
+  whole-run files. A required reference that is missing or
   changed later is a failure, never a skipped comparison.
 
 Whatever the basis, every coincident output is compared with the parent's
@@ -49,6 +50,8 @@ import pathlib
 from typing import Any, Optional
 
 import numpy as np
+
+from tropoi.representation.archive.trop import is_trop
 
 __all__ = ["OBSERVATION_FIELDS", "ContinuationError", "ParentCheckpoint", "numerical_difference",
            "environment_difference", "ReferenceComparison", "PARENT_RECORD",
@@ -66,8 +69,8 @@ PARENT_SCHEMA = "palintropos.run-parent/1"
 #: with all four changed at once and requires the parent's bits.
 OBSERVATION_FIELDS: dict[str, frozenset] = {
     "palintropos.radiative.config/1": frozenset(
-        {"state_every_days", "state_every_steps", "checkpoint_every_days",
-         "keep_checkpoints"}),
+        {"state_every_days", "state_every_steps", "radiation_every_steps",
+         "checkpoint_every_days", "keep_checkpoints"}),
 }
 _NAME_FIELDS = frozenset({"experiment_id"})
 
@@ -150,6 +153,10 @@ class ParentCheckpoint:
         self.path = pathlib.Path(path).resolve()
         if not self.path.is_file():
             raise ContinuationError(f"{path}: no such checkpoint")
+        if is_trop(self.path):
+            raise ContinuationError(
+                f"{path}: a finished capsule has no checkpoints. Run the parent with "
+                f"--keep-intermediates and name one of its checkpoints/checkpoint-s<step>.npz")
         try:
             self.arrays, self.meta = read_checkpoint(self.path)
         except CheckpointError as exc:
@@ -212,13 +219,14 @@ class ParentCheckpoint:
     def inventory(self) -> dict:
         """The parent outputs a verified replay must be compared with: the
         SHA-256 of each checkpoint after the start, and the names of the
-        state files and whole-run files present at admission."""
+        state, sample and whole-run files present at admission."""
         checkpoints = {str(s): _file_sha256(p) for s, p in self._listing() if s > self.step}
-        states_dir = self.run_dir / "states"
-        states = sorted(f"states/{p.name}" for p in states_dir.glob("*.npy")) \
-            if states_dir.is_dir() else []
+        states, samples = (sorted(f"{folder}/{p.name}"
+                                  for p in (self.run_dir / folder).glob("*.npy"))
+                           for folder in ("states", "samples"))
         finals = [n for n in FINAL_FILES if (self.run_dir / n).is_file()]
-        return {"checkpoints": checkpoints, "states": states, "finals": finals}
+        return {"checkpoints": checkpoints, "states": states, "samples": samples,
+                "finals": finals}
 
     def record(self) -> dict:
         experiment = {}
@@ -281,7 +289,8 @@ class ReferenceComparison:
         inventory = inventory or {}
         self.required_checkpoints: dict[int, str] = {
             int(k): v for k, v in (inventory.get("checkpoints") or {}).items()}
-        self.required_files = frozenset(inventory.get("states") or ())
+        self.required_files = frozenset((inventory.get("states") or [])
+                                        + (inventory.get("samples") or []))
         self.required_finals = frozenset(inventory.get("finals") or ())
 
     def check_environment(self, environment: dict) -> None:

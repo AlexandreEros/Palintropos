@@ -5,13 +5,13 @@
 
 | | |
 |---|---|
-| Source base commit | `b9c0be87ce28c14981c5b3211590847d1352a482` (clean working tree) |
+| Source base commit | `24b86fbc3901112418d6534479bb0323d8a5ddb2` (clean working tree) |
 | Analysed package | `tropoi` under `src/` |
 | Generator | `tools.architecture` 2.3.0 |
 | Toolchain | Python 3.12, grimp 3.17, networkx 3.7 |
 | Command | `python -m tools.architecture.generate` |
 
-Source working tree: **clean**. Content SHA-256: `b0dbf341e153b021a03d48f3626db93c8f96215b5e31bd6842d3e611f0a356c3`. Generator working tree: **clean**. Per-file hashes and scoped Git status are recorded in `metrics.json`. These describe generation time; --check verifies source and generator content hashes before reusing this context across later commits. The base commit alone does not identify uncommitted source.
+Source working tree: **clean**. Content SHA-256: `d1962313b3bac32e7b88da50309fb4854709de18b0ec1f7382914f8e03c701b3`. Generator working tree: **clean**. Per-file hashes and scoped Git status are recorded in `metrics.json`. These describe generation time; --check verifies source and generator content hashes before reusing this context across later commits. The base commit alone does not identify uncommitted source.
 
 ## Reproducing
 
@@ -28,6 +28,7 @@ python -m tools.architecture.generate
 | `README.md` | This file: provenance, extraction rules, exclusions, limitations, metric definitions. |
 | `calls/airless-mercury.mmd` | Scoped static call graph (roots and depth: see *Call graphs* below). |
 | `calls/cli-capsule-command.mmd` | Scoped static call graph (roots and depth: see *Call graphs* below). |
+| `calls/cli-finalize.mmd` | Scoped static call graph (roots and depth: see *Call graphs* below). |
 | `calls/cli-gen.mmd` | Scoped static call graph (roots and depth: see *Call graphs* below). |
 | `calls/cli-inspect.mmd` | Scoped static call graph (roots and depth: see *Call graphs* below). |
 | `calls/cli-list-experiments.mmd` | Scoped static call graph (roots and depth: see *Call graphs* below). |
@@ -103,11 +104,11 @@ Generated files contain no timestamps, absolute paths, or source line numbers, s
 
 Three generic rules decide what must be documented (`tools/architecture/coverage.py`):
 
-1. **Packages:** every analysed package gets packages/<package>.md with all of its modules, classes and public module-level functions. 33 packages, 33 pages; 225 of 225 modules and 284 of 284 classes rendered (generation fails if any is missing).
-2. **CLI handlers:** every <parser>.set_defaults(<keyword>=<function>) handler gets calls/cli-<name>.mmd. 15 discovered.
-3. **Public Python entry points:** module-level functions exported through some __all__ (re-exports followed) that no analysed function calls; each must be declared as an entry path root or excluded with a reason. 45 candidates: 18 are roots of declared entry paths, 27 excluded with a reason.
+1. **Packages:** every analysed package gets packages/<package>.md with all of its modules, classes and public module-level functions. 33 packages, 33 pages; 229 of 229 modules and 293 of 293 classes rendered (generation fails if any is missing).
+2. **CLI handlers:** every <parser>.set_defaults(<keyword>=<function>) handler gets calls/cli-<name>.mmd. 16 discovered.
+3. **Public Python entry points:** module-level functions exported through some __all__ (re-exports followed) that no analysed function calls; each must be declared as an entry path root or excluded with a reason. 46 candidates: 18 are roots of declared entry paths, 28 excluded with a reason.
 
-The declarations are read from `docs/architecture/entry-points.toml` (SHA-256 `fdcaabdc533194d53cbf3d4f33a81d4987b7a31f0072ac58528dff775ba6011c`). Like the layer declaration, they state expectations; unlike it, a gap fails generation: an undeclared candidate, a declared root or exclusion that no longer exists, or a declared narrative page that is missing or does not link its diagram. `--check` therefore fails on any of these too.
+The declarations are read from `docs/architecture/entry-points.toml` (SHA-256 `5a5851351988cc2a4326081b25b06e30ce37c02a01a1ab5db0cee8668053f7b5`). Like the layer declaration, they state expectations; unlike it, a gap fails generation: an undeclared candidate, a declared root or exclusion that no longer exists, or a declared narrative page that is missing or does not link its diagram. `--check` therefore fails on any of these too.
 
 What CI establishes: the committed outputs equal what these rules produce from the committed source, and the rules found no undeclared entry point. It does not establish that a diagram is easy to read or that a narrative page is still accurate prose.
 
@@ -121,9 +122,9 @@ The rules are generic path and syntax rules; none names a particular subpackage.
 4. Each module gets a syntactic category: `namespace` (a namespace package directory), `empty` (no statement besides a docstring), `reexport` (only imports, `__all__` assignments, and alias assignments `A = B`), or `code`. Categories are attributes, not filters, with one exception: a `namespace` or `empty` module that no analysed module imports is dropped from the module graph, because it has no code and no edges.
 5. Imports of modules outside the package are not graph edges; they are listed per module (`stdlib_imports`, `third_party_imports` in `graph/modules.json`).
 
-Modules discovered: 225; in the module graph: 195. Categories: code 190, empty 29, namespace 1, reexport 5.
+Modules discovered: 229; in the module graph: 200. Categories: code 195, empty 28, namespace 1, reexport 5.
 
-Excluded by rule 4: `tropoi`, `tropoi.cli`, `tropoi.numerics`, `tropoi.numerics.native`, `tropoi.physics`, `tropoi.physics.native`, `tropoi.physics.radiation`, `tropoi.representation`, `tropoi.representation.diagnostics`, `tropoi.representation.visual`, `tropoi.representation.visual.gpu_viewer`, `tropoi.run`, `tropoi.run.airless`, `tropoi.run.bve`, `tropoi.run.held_suarez`, `tropoi.run.pe`, `tropoi.run.radiative`, `tropoi.run.swe`, `tropoi.spatial`, `tropoi.spatial.grids`, `tropoi.spatial.initialization`, `tropoi.spatial.native`, `tropoi.spatial.operators`, `tropoi.spatial.states`, `tropoi.spatial.terrain`, `tropoi.spatial.transforms`, `tropoi.spatial.transforms.cuda`, `tropoi.temporal`, `tropoi.temporal.native`, `tropoi.temporal.tendencies`.
+Excluded by rule 4: `tropoi.cli`, `tropoi.numerics`, `tropoi.numerics.native`, `tropoi.physics`, `tropoi.physics.native`, `tropoi.physics.radiation`, `tropoi.representation`, `tropoi.representation.diagnostics`, `tropoi.representation.visual`, `tropoi.representation.visual.gpu_viewer`, `tropoi.run`, `tropoi.run.airless`, `tropoi.run.bve`, `tropoi.run.held_suarez`, `tropoi.run.pe`, `tropoi.run.radiative`, `tropoi.run.swe`, `tropoi.spatial`, `tropoi.spatial.grids`, `tropoi.spatial.initialization`, `tropoi.spatial.native`, `tropoi.spatial.operators`, `tropoi.spatial.states`, `tropoi.spatial.terrain`, `tropoi.spatial.transforms`, `tropoi.spatial.transforms.cuda`, `tropoi.temporal`, `tropoi.temporal.native`, `tropoi.temporal.tendencies`.
 
 `reexport` modules (kept): `tropoi.representation.archive`, `tropoi.run.bve.model`, `tropoi.run.custom`, `tropoi.run.pe.model`, `tropoi.run.swe.model`.
 
@@ -133,7 +134,7 @@ Excluded by rule 4: `tropoi`, `tropoi.cli`, `tropoi.numerics`, `tropoi.numerics.
 
 * One edge A -> B when module A contains at least one `import` or `from ... import` statement that grimp resolves to module B of the package. `from pkg import name` resolves to the submodule `pkg.name` if one exists, otherwise to `pkg` itself.
 * Each edge records the scopes of its statements: `module` (runs when A is imported), `function` (inside a `def`, from the AST line spans of nested import statements), `type_checking` (under `if TYPE_CHECKING:`, found by rebuilding with grimp's `exclude_type_checking_imports=True` and taking the difference).
-* Not edges: dynamic imports (`importlib.import_module`, `__import__`, PEP 562 `__getattr__` tables), whose targets are strings. Their call sites are counted instead: `tropoi.representation.archive.writer` 1.
+* Not edges: dynamic imports (`importlib.import_module`, `__import__`, PEP 562 `__getattr__` tables), whose targets are strings. Their call sites are counted instead: `tropoi.representation.archive.writer` 1, `tropoi.representation.visual.gpu_viewer.launch` 6.
 * Safeguards: namespace subpackages are passed to grimp as additional roots (from the root alone grimp attributes imports of their modules to the root package); every edge grimp reports is cross-checked against the module names the import statement itself spells out (AST), and generation fails on a mismatch; the analysed package is never imported (asserted after extraction).
 * Not edges: the implicit execution of parent packages (`import a.b.c` runs `a/__init__` and `a/b/__init__`).
 * `modules-cycles.mmd` shows the modules of every nontrivial SCC; dashed edges there consist only of function-scope or `TYPE_CHECKING` imports (neither runs when the importing module is imported).
@@ -167,7 +168,7 @@ The Mermaid tree and the offline atlas each contain every class definition, the 
 
 ### Call graphs (ast)
 
-Each call expression inside a function or method body (nested functions, lambdas, and comprehensions are attributed to the enclosing function) is classified as `internal` (resolved to an analysed definition), `external` (resolved to a name outside the package), `builtin` (an unshadowed builtin), or `unresolved`. Totals: builtin 5776, external 3763, internal 4403, unresolved 6311.
+Each call expression inside a function or method body (nested functions, lambdas, and comprehensions are attributed to the enclosing function) is classified as `internal` (resolved to an analysed definition), `external` (resolved to a name outside the package), `builtin` (an unshadowed builtin), or `unresolved`. Totals: builtin 5937, external 3910, internal 4654, unresolved 6610.
 
 | Edge kind | Syntax | What it claims |
 |---|---|---|
@@ -188,6 +189,7 @@ Scoped graphs follow edges of kinds `call`, `instantiate`, `constructor`, `self`
 |---|---|---|
 | `calls/airless-mercury.mmd` | `tropoi.run.airless.config.mercury_vpw99`, `tropoi.run.airless.config.mercury_hayne_analogue`, `tropoi.run.airless.experiment.load_tier2` | 4 |
 | `calls/cli-capsule-command.mmd` | `tropoi.cli.capsule._command` | 4 |
+| `calls/cli-finalize.mmd` | `tropoi.cli.main._cmd_finalize` | 4 |
 | `calls/cli-gen.mmd` | `tropoi.cli.main._cmd_gen` | 4 |
 | `calls/cli-inspect.mmd` | `tropoi.cli.main._cmd_inspect` | 4 |
 | `calls/cli-list-experiments.mmd` | `tropoi.cli.main._cmd_list_experiments` | 4 |

@@ -17,6 +17,7 @@ fingerprint and the record each new run keeps (CPU only, no solver run).
 import json
 import pathlib
 
+import numpy as np
 import pytest
 
 from tropoi.run.experiment import DocumentError, resolve
@@ -211,9 +212,13 @@ def _lifecycle(cfg, record):
     def solver(c, run_dir, run_config):
         seen["dir"] = run_dir.path
         seen["run_config"] = dict(run_config)
+        n = run_config["lmax"] + 1
+        np.save(run_dir.path / "vorticity_coeffs.npy", np.zeros((2, n, n), complex))
+        np.save(run_dir.path / "bve_snapshot_times.npy",
+                np.array([0.0, run_config["duration_days"] * 86400.0]))
     execute_with_provenance(cfg, solver=solver, clean_artifacts=lambda d: None,
                             resolve_base_dir=lambda out: (pathlib.Path(out), False),
-                            experiment_record=record)
+                            experiment_record=record, keep_intermediates=True)
     return seen
 
 

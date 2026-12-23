@@ -495,15 +495,13 @@ def test_custom_run_config_resolves_on_cpu():
     ({"duration_days": math.nan}, "duration_days"),
     ({"duration_days": 1, "n_snapshots": 3, "snapshot_interval_s": 60.0},
      "mutually exclusive"),
-    ({"duration_days": 1, "n_snapshots": -1}, "n_snapshots"),
+    ({"duration_days": 1, "n_snapshots": 1}, "initial and its final state"),
     ({"duration_days": 1, "viscosity": 1.0}, "BVE only"),
     ({"duration_days": 1, "discretization":
       DiscretizationSpec.gauss_latlon(L + 2, 12, 24)}, "never truncated"),
     ({"duration_days": 1, "discretization":
       DiscretizationSpec(lmax=L, product_quadrature="coarse")}, "fine"),
     ({"duration_days": 1, "plots": ["movie"]}, "unknown plot"),
-    ({"duration_days": 1, "n_snapshots": 0, "plots": ["summary"]},
-     "stored state"),
 ])
 def test_custom_run_config_rejects_user_errors_before_cuda(kwargs, match):
     with pytest.raises(ValueError, match=match):
@@ -532,6 +530,7 @@ def _stub_integration(monkeypatch, *, fail=False):
 
 def test_custom_run_capsule_records_state_identity(tmp_path, monkeypatch):
     from tropoi.representation.archive import open_simulation
+    from tropoi.representation.archive.trop import unpacked
     from tropoi.run.custom import INITIAL_STATE_DIR, run_initial_state
 
     _stub_integration(monkeypatch)
@@ -539,12 +538,15 @@ def test_custom_run_capsule_records_state_identity(tmp_path, monkeypatch):
     saved = state.save(tmp_path / "jet")
     run = run_initial_state(saved, duration_days=0.25, n_snapshots=3,
                             out=str(tmp_path / "runs"))
-    manifest = json.loads((run / "manifest.json").read_text(encoding="utf-8"))
+    assert run.suffix == ".trop"
+    files = unpacked(run)
+    manifest = json.loads((files / "manifest.json").read_text(encoding="utf-8"))
     assert manifest["status"] == "completed"
     config = manifest["run_config"]
     assert config["initial_state_digest"] == state.digest
+    assert not list((tmp_path / "runs").glob("*_custom_*[0-9a-f]"))     # the capsule alone
     assert "_custom_" in run.name or run.name.split("_")[1] == "custom"
-    copy = load_initial_state(run / INITIAL_STATE_DIR)
+    copy = load_initial_state(files / INITIAL_STATE_DIR)
     assert copy.digest == state.digest
     assert copy.coeffs.tobytes() == state.coeffs.tobytes()
     schema = manifest["state_schema"]
