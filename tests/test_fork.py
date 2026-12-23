@@ -232,4 +232,13 @@ def test_a_fork_runs_a_changed_experiment_from_the_saved_state(tmp_path, monkeyp
                            log=lambda s: None)) as t:
         t.verify()
         start = meta["stepper"]["step"]
-        assert min(t.arrays["radiation"]["state_steps"]) >= start - 1
+        sampled, computed = (t.arrays["radiation"][k] for k in ("steps", "state_steps"))
+        assert start % 5 and computed[0] == start - 1 > (sampled[0] - 1) // 5 * 5 - 1
+    # descendants of the fork's first checkpoint inherit that source time
+    first = sorted((tmp_path / "changed" / "checkpoints").glob("*.npz"))[0]
+    same = cfg.with_(days=2, gravity=cfg.gravity * 1.1, raw_nu=0.2, radiation_interval=5)
+    for name, how in (("child", "continue_from"), ("second", "fork_from")):
+        rx.RadiativeRun(same, tmp_path / name, **{how: first}, **quiet).run()
+        with Trop(finalize_run(tmp_path / name, keep_intermediates=True,
+                               log=lambda s: None)) as t:
+            assert t.arrays["radiation"]["state_steps"] == computed

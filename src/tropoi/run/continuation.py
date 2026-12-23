@@ -223,6 +223,15 @@ class ParentCheckpoint:
                 + ", ".join(f"{k} ({self.config.get(k)!r} -> {config.get(k)!r})"
                             for k in differ))
 
+    @property
+    def radiation_first_state(self) -> int:
+        """The earliest step whose state this run's fluxes can come from: the
+        one before the checkpoint when it holds no fluxes, so that the first
+        step computes them whatever the interval; otherwise the parent's."""
+        held = (self.meta.get("coupling") or {}).get("radiation_held")
+        return (max(self.step - 1, 0) if held is None
+                else int(self.meta.get("radiation_first_state", 0)))
+
     def _admit(self, code: dict, environment: dict) -> str:
         """The basis on which this code may continue the checkpoint."""
         # A modified tree, or code whose commit or state is unknown, is not
@@ -268,6 +277,7 @@ class ParentCheckpoint:
                 "meta_sha256": self.meta["meta_sha256"], "step": self.step,
                 "day": self.meta.get("day"), "config_sha256": self.config_sha256,
                 "code": self.parent_code, "environment": self.parent_environment,
+                "radiation_first_state": self.radiation_first_state,
                 "basis": self.basis, "last_checkpoint_step": self.last_step,
                 "reference": self.inventory()}
 

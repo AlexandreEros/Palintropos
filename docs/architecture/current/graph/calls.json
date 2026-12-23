@@ -12353,11 +12353,6 @@
     {
       "kind": "call",
       "source": "tropoi.run.finalize._radiative_plan",
-      "target": "tropoi.run.fork.load_fork"
-    },
-    {
-      "kind": "call",
-      "source": "tropoi.run.finalize._radiative_plan",
       "target": "tropoi.run.radiative.config.RadiativeConfig.from_dict"
     },
     {
@@ -29900,6 +29895,13 @@
       "type": "function"
     },
     {
+      "id": "tropoi.run.continuation.ParentCheckpoint.radiation_first_state",
+      "kind": "property",
+      "module": "tropoi.run.continuation",
+      "qualname": "ParentCheckpoint.radiation_first_state",
+      "type": "function"
+    },
+    {
       "id": "tropoi.run.continuation.ParentCheckpoint.record",
       "kind": "method",
       "module": "tropoi.run.continuation",
@@ -31395,6 +31397,13 @@
       "kind": "method",
       "module": "tropoi.run.fork",
       "qualname": "ForkCheckpoint.check_start",
+      "type": "function"
+    },
+    {
+      "id": "tropoi.run.fork.ForkCheckpoint.radiation_first_state",
+      "kind": "property",
+      "module": "tropoi.run.fork",
+      "qualname": "ForkCheckpoint.radiation_first_state",
       "type": "function"
     },
     {

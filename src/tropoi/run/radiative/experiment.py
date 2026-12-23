@@ -228,6 +228,7 @@ class RadiativeRun:
         self._energy_prev: Optional[dict] = None
         self._substrate_prev: Optional[float] = None
         self._sample_step = 0                   # step of the previous sample
+        self._radiation_first_state = 0         # ParentCheckpoint.radiation_first_state
         if cfg_file.exists() and found:
             self._resume(found[-1][1])
         elif isinstance(self.parent, ForkCheckpoint):
@@ -451,6 +452,7 @@ class RadiativeRun:
                 "boundary_layer": bl_state, "count": self._count,
                 "series": self.series, "energy_prev": self._energy_prev,
                 "substrate_prev": self._substrate_prev,
+                "radiation_first_state": self._radiation_first_state,
                 "config_sha256": self.config_sha256, "code": self.code,
                 "environment": environment_identity(),
                 "transform": transform_identity(self.model)}
@@ -536,6 +538,8 @@ class RadiativeRun:
         self._energy_prev = meta["energy_prev"]
         self._substrate_prev = meta.get("substrate_prev")
         self._count = int(meta["count"])
+        self._radiation_first_state = (parent.radiation_first_state if parent is not None
+                                       else int(meta.get("radiation_first_state", 0)))
         # checkpoints before "sample_step" were written only at samples
         self._sample_step = int(meta.get("sample_step", sd["step"]))
         sums = {k[4:]: v for k, v in arrays.items() if k.startswith("sum_")}

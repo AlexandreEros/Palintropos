@@ -220,8 +220,8 @@ def _state_plan(run_dir: Path, cfg, model: str, scheduled, *, first_computed: in
         # (the semi-implicit leapfrog's lagged term; the first step, on the
         # initial state). temporal/semi_implicit.py
         interval = cfg.radiation_interval
-        # A fork that dropped its parent's fluxes computes them at its first
-        # step whatever the interval: first_computed.
+        # A run started without held fluxes computes them at its first step
+        # whatever the interval: first_computed.
         computed = [max((s - 1) // interval * interval - 1, first_computed) for s in rsteps]
         arrays["radiation"] = _Array(
             (len(names), K + 1, cfg.nlat, cfg.nlon), _read(fluxes[rsteps[0]]).dtype,
@@ -249,9 +249,8 @@ def _radiative_plan(run_dir: Path, document: dict) -> _Plan:
     # a continuation or a fork starts at its parent's checkpoint
     origin = next((run_dir / n for n in ("parent.json", "fork.json")
                    if (run_dir / n).is_file()), None)
-    start = 0 if origin is None else json.loads(origin.read_text(encoding="utf-8"))["step"]
-    from tropoi.run.fork import HELD_FLUXES, load_fork
-    restarted = (load_fork(run_dir) or {}).get("restarted", ())
+    record = {} if origin is None else json.loads(origin.read_text(encoding="utf-8"))
+    start = record.get("step", 0)
     total = cfg.total_steps
     atmosphere = {cfg.step_at(d * DAY_SECONDS)
                   for d in range(cfg.state_every_days, cfg.days + 1, cfg.state_every_days)}
@@ -262,7 +261,7 @@ def _radiative_plan(run_dir: Path, document: dict) -> _Plan:
     return _state_plan(run_dir, cfg, "radiative", {
         "atmosphere": {s for s in atmosphere if s >= start},
         "radiation": {s for s in radiation if s > start}},
-        first_computed=max(start - 1, 0) if HELD_FLUXES in restarted else 0)
+        first_computed=record.get("radiation_first_state", 0))
 
 
 def _held_suarez_plan(run_dir: Path, document: dict) -> _Plan:

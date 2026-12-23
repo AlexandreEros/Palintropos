@@ -124,6 +124,7 @@ classDiagram
     c_tropoi_orun_ocontinuation_oParentCheckpoint : +#95;admit()
     c_tropoi_orun_ocontinuation_oParentCheckpoint : +#95;check#95;config()
     c_tropoi_orun_ocontinuation_oParentCheckpoint : +inventory()
+    c_tropoi_orun_ocontinuation_oParentCheckpoint : +radiation#95;first#95;state
     c_tropoi_orun_ocontinuation_oParentCheckpoint : +record()
     class c_tropoi_orun_ocontinuation_oReferenceComparison["ReferenceComparison (run.continuation)"]
     c_tropoi_orun_ocontinuation_oReferenceComparison : +#95;#95;init#95;#95;()
@@ -150,6 +151,7 @@ classDiagram
     c_tropoi_orun_ofork_oForkCheckpoint : +#95;admit()
     c_tropoi_orun_ofork_oForkCheckpoint : +#95;check#95;config()
     c_tropoi_orun_ofork_oForkCheckpoint : +check#95;start()
+    c_tropoi_orun_ofork_oForkCheckpoint : +radiation#95;first#95;state
     c_tropoi_orun_ofork_oForkCheckpoint : +record()
     c_tropoi_orun_ofork_oForkCheckpoint : +start#95;arrays()
     class c_tropoi_orun_oparent__files_oCapsuleFiles["CapsuleFiles (run.parent#95;files)"]
