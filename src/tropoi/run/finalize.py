@@ -133,7 +133,7 @@ def _require(what: str, expected, found) -> None:
                             f"at step {missing[0]}")
 
 
-def _state_plan(run_dir: Path, cfg, model: str, scheduled) -> _Plan:
+def _state_plan(run_dir: Path, cfg, model: str, scheduled, *, first_computed: int = 0) -> _Plan:
     """Held–Suarez and radiative runs: one packed state file per sample, and
     for the radiative ones the surface, the ground and the fluxes."""
     states, samples = run_dir / "states", run_dir / "samples"
@@ -220,7 +220,9 @@ def _state_plan(run_dir: Path, cfg, model: str, scheduled) -> _Plan:
         # (the semi-implicit leapfrog's lagged term; the first step, on the
         # initial state). temporal/semi_implicit.py
         interval = cfg.radiation_interval
-        computed = [max((s - 1) // interval * interval - 1, 0) for s in rsteps]
+        # A fork that dropped its parent's fluxes computes them at its first
+        # step whatever the interval: first_computed.
+        computed = [max((s - 1) // interval * interval - 1, first_computed) for s in rsteps]
         arrays["radiation"] = _Array(
             (len(names), K + 1, cfg.nlat, cfg.nlon), _read(fluxes[rsteps[0]]).dtype,
             lambda: (_read(fluxes[s]).reshape(len(names), K + 1, cfg.nlat, cfg.nlon)
@@ -248,6 +250,8 @@ def _radiative_plan(run_dir: Path, document: dict) -> _Plan:
     origin = next((run_dir / n for n in ("parent.json", "fork.json")
                    if (run_dir / n).is_file()), None)
     start = 0 if origin is None else json.loads(origin.read_text(encoding="utf-8"))["step"]
+    from tropoi.run.fork import HELD_FLUXES, load_fork
+    restarted = (load_fork(run_dir) or {}).get("restarted", ())
     total = cfg.total_steps
     atmosphere = {cfg.step_at(d * DAY_SECONDS)
                   for d in range(cfg.state_every_days, cfg.days + 1, cfg.state_every_days)}
@@ -257,7 +261,8 @@ def _radiative_plan(run_dir: Path, document: dict) -> _Plan:
     radiation = cfg.radiation_sample_steps() if document.get("physics") else ()
     return _state_plan(run_dir, cfg, "radiative", {
         "atmosphere": {s for s in atmosphere if s >= start},
-        "radiation": {s for s in radiation if s > start}})
+        "radiation": {s for s in radiation if s > start}},
+        first_computed=max(start - 1, 0) if HELD_FLUXES in restarted else 0)
 
 
 def _held_suarez_plan(run_dir: Path, document: dict) -> _Plan:

@@ -11,9 +11,10 @@ import json
 import numpy as np
 import pytest
 
+from test_radiative_dynamical import _sand_surface
 from test_continuation import CODE, ENV, _cfg, _parent, _tiny_run_config, needs_cuda
 from tropoi.run.continuation import ContinuationError, ParentCheckpoint
-from tropoi.run.fork import ForkCheckpoint, fork_directory
+from tropoi.run.fork import HELD_FLUXES, ForkCheckpoint, _ground, fork_directory
 from tropoi.run.held_suarez.checkpoint import read_checkpoint, write_checkpoint
 
 OTHER = {"git_commit": "b" * 40, "git_dirty": False}
@@ -49,11 +50,30 @@ def test_a_fork_is_admitted_where_a_replay_is_refused_and_says_what_it_is(tmp_pa
     assert _hashes(rd) == before
 
 
-def test_a_fork_keeps_the_integrity_and_configuration_checks(tmp_path):
+def test_a_fork_may_change_the_experiment_but_not_the_layout_of_its_state(tmp_path):
     cfg = _cfg()
     rd = _parent(tmp_path, cfg)
-    with pytest.raises(ContinuationError, match="different numerical experiment.*gravity"):
-        _fork(rd, cfg.with_(gravity=cfg.gravity * 1.01))
+    longer = _fork(rd, cfg.with_(days=3))
+    assert longer.record()["config_differences"] == {"days": [2, 3]}
+    assert (longer.modified, longer.restarted) == (False, ["time means"])
+    heavier = _fork(rd, cfg.with_(gravity=cfg.gravity * 1.01))
+    assert heavier.modified and "held radiative fluxes" in heavier.record()["restarted"]
+    assert not _fork(rd, cfg.with_(seed=1)).restarted
+    slab = dict(cfg.surface, heat_capacity=2 * cfg.surface["heat_capacity"])
+    assert _fork(rd, cfg.with_(surface=slab)).modified
+    for change, name in ((dict(dt=cfg.dt / 2), "dt"), (dict(nlat=cfg.nlat + 2), "nlat"),
+                         (dict(vertical=dict(cfg.vertical, nlev=5)), "vertical"),
+                         (dict(surface=_sand_surface()), "ground's cells")):
+        with pytest.raises(ContinuationError, match=f"cannot be used.*{name}"):
+            _fork(rd, cfg.with_(**change))
+    sand = _sand_surface()
+    a, b = ({"surface": dict(sand, **c)} for c in ({}, {"albedo": 0.9}))
+    assert _ground(a) == _ground(b) != _ground({"surface": dict(sand, mesh={"kind": "other"})})
+
+
+def test_a_fork_keeps_the_integrity_checks(tmp_path):
+    cfg = _cfg()
+    rd = _parent(tmp_path, cfg)
     path = rd / "checkpoints" / "checkpoint-s000000010.npz"
     with np.load(path) as z:
         members = {k: z[k] for k in z.files}
@@ -165,3 +185,51 @@ def test_a_fork_completes_as_a_capsule_and_continues_exactly(tmp_path, monkeypat
     done = json.loads((tmp_path / "child" / "verification.json").read_text())
     assert done["status"] == "ok" and sorted(done["finals"]) == ["means.npz", "series.json"]
     assert _hashes(tmp_path / "parent") == before
+
+
+@needs_cuda
+def test_a_fork_runs_a_changed_experiment_from_the_saved_state(tmp_path, monkeypatch):
+    """Codex review of #153: a completed run extended, with other physics, with
+    the other spherical-harmonic evaluator, and with no checkpoint retained."""
+    from tropoi.representation.archive.trop import Trop
+    from tropoi.run.finalize import finalize_run
+    from tropoi.run.radiative import experiment as rx
+    monkeypatch.setattr(rx, "code_identity", lambda: dict(CODE))
+    quiet = dict(allow_dirty=True, log=lambda s: None)
+    cfg = _tiny_run_config(days=1, state_every_steps=6, radiation_every_steps=3)
+    monkeypatch.setenv("TROPOI_SH_BACKEND", "dense")
+    rx.RadiativeRun(cfg, tmp_path / "parent", **quiet).run()
+    ckpt = sorted((tmp_path / "parent" / "checkpoints").glob("*.npz"))[-1]
+    arrays, meta = read_checkpoint(ckpt)
+    monkeypatch.delenv("TROPOI_SH_BACKEND")
+    with pytest.raises(rx.RunError, match="longer time.duration"):
+        rx.RadiativeRun(cfg, tmp_path / "ended", fork_from=ckpt, **quiet)
+
+    def fork(name, **changes):
+        run = rx.RadiativeRun(cfg.with_(days=2, **changes), tmp_path / name, fork_from=ckpt,
+                              **quiet)
+        assert run.step == meta["stepper"]["step"]
+        assert run.stepper.state.get().tobytes() == arrays["x_curr"].tobytes()
+        assert run.stepper.x_prev.get().tobytes() == arrays["x_prev"].tobytes()
+        assert run.run()["status"] == "completed"
+        series = json.loads((tmp_path / name / "series.json").read_text())
+        assert len(series["day"]) == 3 and len(series["energy_rate"]) == 2
+        return json.loads((tmp_path / name / "fork.json").read_text()), series
+
+    record, plain = fork("longer", keep_checkpoints=0)
+    assert record["restarted"] == ["time means"]
+    assert record["parent_transform"]["transform_backend"] == "dense"
+    assert record["transform"]["transform_backend"] == "separable"
+    assert not list((tmp_path / "longer" / "checkpoints").glob("*.npz"))
+    record, changed = fork("changed", gravity=cfg.gravity * 1.1, raw_nu=0.2,
+                           radiation_interval=5)
+    assert set(record["config_differences"]) == {"days", "gravity", "raw_nu",
+                                                  "radiation_interval"}
+    assert HELD_FLUXES in record["restarted"]
+    assert changed["energy_total"][:2] == plain["energy_total"][:2]
+    assert changed["energy_total"][2] != plain["energy_total"][2]
+    with Trop(finalize_run(tmp_path / "changed", keep_intermediates=True,
+                           log=lambda s: None)) as t:
+        t.verify()
+        start = meta["stepper"]["step"]
+        assert min(t.arrays["radiation"]["state_steps"]) >= start - 1

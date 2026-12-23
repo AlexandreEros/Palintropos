@@ -89,9 +89,10 @@ def add_run_arguments(parser: argparse.ArgumentParser) -> None:
     start.add_argument("--fork-from", metavar="CHECKPOINT",
                        help="Radiative models: start a new trajectory from the complete restart "
                             "state of another run's checkpoint, named as for "
-                            "--continue-from. The numerical "
-                            "configuration must be the parent's; the code and environment may "
-                            "differ. The run is recorded as a fork, never as a replay: nothing "
+                            "--continue-from. The configuration, the "
+                            "code and the environment may differ; the grids, the ground's "
+                            "cells and the time step must be the parent's. The run is "
+                            "recorded as a fork, never as a replay: nothing "
                             "is compared with the parent's later outputs.")
     parser.add_argument("--allow-dirty", action="store_true",
                         help="Run from a modified source tree (recorded in provenance).")

@@ -280,6 +280,10 @@ class RadiativeRun:
                                          physics=self.with_physics, code=self.code,
                                          environment=environment_identity(),
                                          allow_dirty=allow_dirty)
+            if self.parent.step >= self.cfg.total_steps:
+                raise RunError(f"{fork_from} is at step {self.parent.step} and this run ends at "
+                               f"step {self.cfg.total_steps}, so there is nothing to run; set "
+                               "a longer time.duration")
             if self.parent.run_dir == self.run_dir.resolve():
                 raise RunError("a run cannot fork into its own directory; choose another --out")
 
@@ -288,14 +292,19 @@ class RadiativeRun:
         written last: its presence says that the whole restart state of the
         parent was found again in the fork's first checkpoint."""
         record = self.parent.record()
+        mine = transform_identity(self.model)
+        record["transform"] = mine
+        record["parent_transform"] = stored_transform_identity(self.parent.meta, mine)
         self._write_config(cfg_file, {"kind": "forked", "parent": record})
         self._resume(self.parent.path, parent=self.parent)
         self._write_start_state()
         try:
+            # verified before retention, which may keep no checkpoint
             record["not_in_parent"] = self.parent.check_start(
-                *read_checkpoint(self._write_checkpoint()))
+                *read_checkpoint(self._write_checkpoint(prune=False)))
         except ContinuationError as exc:
             raise RunError(str(exc)) from None
+        prune_checkpoints(self.run_dir / "checkpoints", self.cfg.keep_checkpoints)
         atomic_write_bytes(self.run_dir / FORK_RECORD,
                            json.dumps(record, indent=1, sort_keys=True).encode())
 
@@ -393,6 +402,8 @@ class RadiativeRun:
                 first = earlier == 1 and k in _INTERVAL_FIELDS
                 self.series[k] = [] if first else [None] * earlier
             self.series[k].append(v)
+        for k in set(self.series) - set(row):
+            self.series[k].append(None)         # only a forked parent recorded it
         if day > self._mean_window_start():
             if self._sums is None:
                 self._sums = {k: np.zeros_like(s[k]) for k in _MEAN_FIELDS}
@@ -421,7 +432,7 @@ class RadiativeRun:
                 arrays[f"sum_{k}"] = v
         return arrays
 
-    def _write_checkpoint(self) -> pathlib.Path:
+    def _write_checkpoint(self, *, prune: bool = True) -> pathlib.Path:
         sd = self.stepper.state_dict()
         sd.pop("x_curr")
         sd.pop("x_prev")
@@ -445,7 +456,8 @@ class RadiativeRun:
                 "transform": transform_identity(self.model)}
         arrays = self._arrays(c)
         path = write_checkpoint(self.run_dir / "checkpoints", self.step, arrays, meta)
-        prune_checkpoints(self.run_dir / "checkpoints", self.cfg.keep_checkpoints)
+        if prune:
+            prune_checkpoints(self.run_dir / "checkpoints", self.cfg.keep_checkpoints)
         series = json.dumps(self.series, sort_keys=True).encode()
         atomic_write_bytes(self.run_dir / "series.json", series)
         means = self._write_means()
@@ -473,10 +485,12 @@ class RadiativeRun:
     def _resume(self, path: pathlib.Path, *, parent: Optional[ParentCheckpoint] = None) -> None:
         """Load a checkpoint: this run's own, or with ``parent`` the verified
         checkpoint of the run being continued or forked (its configuration and code
-        were checked by :class:`ParentCheckpoint`)."""
+        were checked by :class:`ParentCheckpoint`). A fork takes the state and
+        its time from the parent and the numerics from this run."""
         import cupy as cp
+        fork = parent if isinstance(parent, ForkCheckpoint) else None
         if parent is not None:
-            arrays, meta = parent.arrays, parent.meta
+            arrays, meta = (parent.arrays if fork is None else fork.start_arrays()), parent.meta
         else:
             arrays, meta = read_checkpoint(path)
             if meta.get("config_sha256") != self.config_sha256:
@@ -487,7 +501,7 @@ class RadiativeRun:
                                "experiment")
         transform = transform_identity(self.model)
         stored_transform = stored_transform_identity(meta, transform)
-        if stored_transform is not None and stored_transform != transform:
+        if fork is None and stored_transform is not None and stored_transform != transform:
             raise RunError(
                 f"{path}: written with transform {stored_transform}, this run resolves "
                 f"{transform}. The two evaluators of the basis agree only to round-off, so "
@@ -495,6 +509,9 @@ class RadiativeRun:
                 "experiment, or set TROPOI_SH_BACKEND back to "
                 f"{stored_transform.get('transform_backend')!r}.")
         sd = dict(meta["stepper"])
+        if fork is not None:
+            sd = {**self.stepper.state_dict(),
+                  **{k: sd[k] for k in ("scheme", "dt", "t", "step")}}
         sd["x_curr"] = cp.asarray(arrays["x_curr"])
         sd["x_prev"] = cp.asarray(arrays["x_prev"]) if "x_prev" in arrays else None
         try:
@@ -502,8 +519,14 @@ class RadiativeRun:
         except ValueError as exc:
             raise RunError(f"{path}: incompatible stepper state: {exc}") from exc
         if self.coupling is not None:
-            self.coupling.load_state_dict(coupling_state(meta, arrays))
-        if self.boundary_layer is not None:
+            c = coupling_state(meta, arrays)
+            if fork is not None and fork.modified:
+                # the schedule goes on, and the first step computes the fluxes
+                c.update(budget_time=0.0, budget={}, substrate_extremes=None,
+                         radiation={"calls": meta["coupling"].get("radiation_calls", sd["step"]),
+                                    "fluxes": None})
+            self.coupling.load_state_dict(c)
+        if self.boundary_layer is not None and not (fork is not None and fork.modified):
             self.boundary_layer.load_state_dict(meta.get("boundary_layer") or {})
         self.series = {k: list(v) for k, v in meta["series"].items()}
         if "day" in self.series and "seconds" not in self.series:
@@ -517,6 +540,15 @@ class RadiativeRun:
         self._sample_step = int(meta.get("sample_step", sd["step"]))
         sums = {k[4:]: v for k, v in arrays.items() if k.startswith("sum_")}
         self._sums = sums or None
+        if fork is not None and fork.new_means:
+            self._count = 0
+        if fork is not None and fork.modified:
+            # the first interval is measured from here, with this run's physics
+            from tropoi.temporal.column_coupling import global_energy
+            self._energy_prev = global_energy(self.model, self.stepper.state, self.cfg.gravity)
+            self._substrate_prev = (None if self.coupling is None
+                                    else self.coupling.substrate_energy())
+            self._sample_step = self.step
         if parent is not None:
             self._event("forked" if parent.basis == "fork" else "continued", day=meta["day"], step=sd["step"], checkpoint=str(path),
                         basis=parent.basis, environment=environment_identity())

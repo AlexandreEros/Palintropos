@@ -119,6 +119,7 @@ flowchart LR
     n_tropoi_orun_ofinalize_o__plan --> n_tropoi_orun_ofinalize_o__radiative__plan
     n_tropoi_orun_ofinalize_o__plan --> n_tropoi_orun_ofinalize_o__stack__plan
     n_tropoi_orun_ofinalize_o__radiative__plan --> n_tropoi_orun_ofinalize_o__state__plan
+    n_tropoi_orun_ofinalize_o__radiative__plan --> n_tropoi_orun_ofork_oload__fork
     n_tropoi_orun_ofinalize_o__radiative__plan --> n_tropoi_orun_oradiative_oconfig_oRadiativeConfig_ofrom__dict
     n_tropoi_orun_ofinalize_o__records -->|instantiate| n_tropoi_orun_ofinalize_oFinalizeError
     n_tropoi_orun_ofinalize_o__remove -->|instantiate| n_tropoi_orun_ofinalize_oFinalizeError

@@ -5199,6 +5199,14 @@
         },
         {
           "kind": "method",
+          "name": "_check_config"
+        },
+        {
+          "kind": "method",
+          "name": "_listing"
+        },
+        {
+          "kind": "method",
           "name": "inventory"
         },
         {
@@ -5225,10 +5233,6 @@
         {
           "kind": "method",
           "name": "_missing"
-        },
-        {
-          "kind": "method",
-          "name": "_parent"
         },
         {
           "kind": "method",
@@ -5722,11 +5726,19 @@
         },
         {
           "kind": "method",
+          "name": "_check_config"
+        },
+        {
+          "kind": "method",
           "name": "check_start"
         },
         {
           "kind": "method",
           "name": "record"
+        },
+        {
+          "kind": "method",
+          "name": "start_arrays"
         }
       ],
       "module": "tropoi.run.fork",
@@ -5932,103 +5944,6 @@
       ],
       "module": "tropoi.run.held_suarez.statistics",
       "qualname": "OnlineStatistics"
-    },
-    {
-      "decorators": [],
-      "external_bases": [],
-      "id": "tropoi.run.parent_files.CapsuleFiles",
-      "members": [
-        {
-          "kind": "method",
-          "name": "__init__"
-        },
-        {
-          "kind": "method",
-          "name": "_source"
-        },
-        {
-          "kind": "method",
-          "name": "array"
-        },
-        {
-          "kind": "method",
-          "name": "checkpoints"
-        },
-        {
-          "kind": "method",
-          "name": "has"
-        },
-        {
-          "kind": "method",
-          "name": "read"
-        },
-        {
-          "kind": "method",
-          "name": "samples"
-        }
-      ],
-      "module": "tropoi.run.parent_files",
-      "qualname": "CapsuleFiles"
-    },
-    {
-      "decorators": [],
-      "external_bases": [],
-      "id": "tropoi.run.parent_files.DirectoryFiles",
-      "members": [
-        {
-          "kind": "method",
-          "name": "__init__"
-        },
-        {
-          "kind": "method",
-          "name": "array"
-        },
-        {
-          "kind": "method",
-          "name": "checkpoints"
-        },
-        {
-          "kind": "method",
-          "name": "has"
-        },
-        {
-          "kind": "method",
-          "name": "read"
-        },
-        {
-          "kind": "method",
-          "name": "samples"
-        }
-      ],
-      "module": "tropoi.run.parent_files",
-      "qualname": "DirectoryFiles"
-    },
-    {
-      "decorators": [],
-      "external_bases": [
-        "ValueError"
-      ],
-      "id": "tropoi.run.parent_files.ParentFilesError",
-      "members": [],
-      "module": "tropoi.run.parent_files",
-      "qualname": "ParentFilesError"
-    },
-    {
-      "decorators": [],
-      "external_bases": [],
-      "id": "tropoi.run.parent_files._Frames",
-      "members": [
-        {
-          "kind": "method",
-          "name": "__getitem__"
-        },
-        {
-          "kind": "method",
-          "name": "__init__"
-        }
-      ],
-      "module": "tropoi.run.parent_files",
-      "qualname": "_Frames"
     },
     {
       "decorators": [

@@ -46,9 +46,10 @@ software, never a planetary result:
   1 are refused. `tropoi finalize` refuses earlier directories that lack either state;
   they still open as directories. The integrated states are unchanged.
 - **production** — **`tropoi run ... --fork-from CHECKPOINT`** starts a new radiative trajectory
-  from another run's complete restart state, on any commit or environment. The checkpoint's
-  integrity and the numerical configuration are verified; `fork.json` and the capsule record
-  the parent, its SHA-256 and that the run is not a replay. `--continue-from` is unchanged.
+  from another run's complete restart state, on any commit or environment. The duration
+  and the physics may be changed; the grids, the ground's cells and the time step may not.
+  `fork.json` and the capsule record the parent, its SHA-256, the changed fields and that the
+  run is not a replay. `--continue-from` is unchanged.
 - **tooling** — **One command installs everything**: `uv sync --extra viewer`, from a lock
   file, with Python 3.13, pyglet and, on Linux, the CUDA 11.8 libraries (also alone, as the
   `cuda` extra). They are found without `LD_LIBRARY_PATH`. Python 3.14 is refused at

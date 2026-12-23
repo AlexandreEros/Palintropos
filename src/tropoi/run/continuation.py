@@ -203,12 +203,7 @@ class ParentCheckpoint:
         if doc.get("physics") != physics:
             raise ContinuationError(f"{self.run_dir}: physics={doc.get('physics')}, "
                                     f"this run physics={physics}")
-        differ = numerical_difference(config, self.config)
-        if differ:
-            raise ContinuationError(
-                "the parent run is a different numerical experiment; these fields differ: "
-                + ", ".join(f"{k} ({self.config.get(k)!r} -> {config.get(k)!r})"
-                            for k in differ))
+        self._check_config(config)
         self.step = int(self.meta["stepper"]["step"])
         self.parent_code = dict(self.meta.get("code") or {})
         self.parent_environment = dict(self.meta.get("environment") or {})
@@ -218,6 +213,15 @@ class ParentCheckpoint:
         self.basis = self._admit(code, environment)
         own = [s for s, _ in self.files.checkpoints()]
         self.last_step = max(own) if own else self.step
+
+    def _check_config(self, config: dict) -> None:
+        """Refuse a configuration this checkpoint cannot be used with."""
+        differ = numerical_difference(config, self.config)
+        if differ:
+            raise ContinuationError(
+                "the parent run is a different numerical experiment; these fields differ: "
+                + ", ".join(f"{k} ({self.config.get(k)!r} -> {config.get(k)!r})"
+                            for k in differ))
 
     def _admit(self, code: dict, environment: dict) -> str:
         """The basis on which this code may continue the checkpoint."""
