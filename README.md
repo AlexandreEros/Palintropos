@@ -361,8 +361,9 @@ saved is controlled by `--n-snapshots N` (default 5, at least 2, both ends inclu
 an interval, which adds the end when the duration is not a multiple of it. A run
 started with `--continue-from` begins with the state it continues from.
 `--fork-from CHECKPOINT` starts a new trajectory from the complete restart state of a
-radiative run instead: the numerical configuration must be the parent's, the code and the
-environment may differ, and the run is recorded as a fork, never as a replay. States and
+radiative run instead. The duration, the physics, the code and the environment may differ;
+the grids, the ground's cells and the time step must be the parent's. The run is recorded as
+a fork, with what was changed, never as a replay. States and
 diagnostics are always written, whatever `--plot` selects.
 
 Radiative runs save the fluxes less often than the states, every fourth saved state

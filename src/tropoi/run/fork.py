@@ -9,12 +9,20 @@ commit, in another environment and past the parent's end. Reproducing the
 parent bit for bit is ``--continue-from`` (:mod:`tropoi.run.continuation`),
 whose conditions do not apply here and are not changed by it.
 
-What is still required is that the state means what it says: the integrity
-checks and the equality of the numerical configuration are the ones of a
-continuation (:class:`~tropoi.run.continuation.ParentCheckpoint`), and the
-fork's first checkpoint must hold every array and every piece of trajectory
-metadata of the parent's, unchanged. Quantities this code tracks and the
-parent's did not start from their defaults and are listed in the record.
+What is still required is that the state means what it says. The integrity
+checks are the ones of a continuation
+(:class:`~tropoi.run.continuation.ParentCheckpoint`). The configuration may
+differ, except in what the saved arrays are laid out on or spaced by
+(:data:`STATE_FIELDS` and the ground's cells): a leapfrog state is two levels
+one ``dt`` apart, so ``dt`` is one of those. The spherical-harmonic evaluator
+may differ too: both use the same coefficients.
+
+What describes the parent's experiment and not its state is dropped when it no
+longer applies, and the record lists it (``restarted``): the held fluxes and
+the budgets since the last sample when the physics or the numerics changed,
+the time means when those or their window changed. Everything else must be found
+unchanged in the fork's first checkpoint. Quantities this code tracks and
+the parent's did not start from their defaults and are listed as well.
 
 ``fork.json`` in the run directory, copied into the capsule and its
 metadata, classifies the run. The directory's name ends in
@@ -28,13 +36,33 @@ import pathlib
 from typing import Optional
 
 from tropoi.run.continuation import (_TRAJECTORY_META, ContinuationError, ParentCheckpoint,
-                                     _file_sha256, _same_array, environment_difference)
+                                     _file_sha256, _same_array, environment_difference,
+                                     numerical_difference)
 
-__all__ = ["FORK_RECORD", "ForkCheckpoint", "checkpoint_sha256", "fork_directory", "load_fork",
+__all__ = ["FORK_RECORD", "STATE_FIELDS", "ForkCheckpoint", "checkpoint_sha256", "fork_directory", "load_fork",
            "require_same_fork"]
 
 FORK_RECORD = "fork.json"
 FORK_SCHEMA = "palintropos.run-fork/1"
+
+#: Configuration fields a restart state cannot be separated from: the basis
+#: and the grids its arrays are on, and the spacing of its two time levels.
+STATE_FIELDS = ("schema", "l_max", "retained_truncation", "nlat", "nlon", "vertical", "dt")
+#: Fields that decide how a run ends or began, not how a state evolves.
+_WINDOW_FIELDS = frozenset({"days", "mean_last_days"})
+_INITIAL_FIELDS = frozenset({"initial", "perturbation_wind", "perturbation_lmax", "seed"})
+HELD_FLUXES = "held radiative fluxes"
+
+
+def _ground(config: dict):
+    """What the saved ground arrays are laid out on: no surface, a slab, or
+    the cells of a conductive ground (its materials may change)."""
+    surface = config.get("surface")
+    if surface is None:
+        return None
+    if surface.get("kind") != "conductive":
+        return "slab"
+    return ["conductive", surface.get("mesh"), [s.get("bottom") for s in surface["strata"]]]
 
 
 def checkpoint_sha256(checkpoint) -> str:
@@ -87,23 +115,62 @@ class ForkCheckpoint(ParentCheckpoint):
     """A parent checkpoint whose integrity and configuration were verified,
     to start a new trajectory from. Nothing is written."""
 
+    def _check_config(self, config: dict) -> None:
+        mine, parent = json.loads(json.dumps(config)), json.loads(json.dumps(self.config))
+        fixed = [k for k in STATE_FIELDS if mine.get(k) != parent.get(k)]
+        if fixed or _ground(mine) != _ground(parent):
+            what = [f"{k} ({parent.get(k)!r} -> {mine.get(k)!r})" for k in fixed]
+            if _ground(mine) != _ground(parent):
+                what.append(f"the ground's cells ({_ground(parent)} -> {_ground(mine)})")
+            raise ContinuationError("the saved state cannot be used on another grid or with "
+                                    "another step; these differ: " + ", ".join(what))
+        differ = numerical_difference(mine, parent)
+        self.config_differences = {k: [parent.get(k), mine.get(k)] for k in differ}
+        #: whether the equations or the numerics changed, not only the length
+        self.modified = bool(set(differ) - _WINDOW_FIELDS - _INITIAL_FIELDS)
+        self.new_means = self.modified or bool(set(differ) & _WINDOW_FIELDS)
+        self.restarted = [*([HELD_FLUXES, "budgets since the last sample"]
+                            if self.modified else []),
+                          *(["time means"] if self.new_means else [])]
+
     def _admit(self, code: dict, environment: dict) -> str:
         self.code, self.environment = dict(code), dict(environment)
         return "fork"
 
+    def start_arrays(self) -> dict:
+        """The parent's arrays that the fork starts from."""
+        return {k: v for k, v in self.arrays.items()
+                if not (self.modified and k.startswith("radiation_"))
+                and not (self.new_means and k.startswith("sum_"))}
+
     def check_start(self, arrays: dict, meta: dict) -> list[str]:
         """Require the fork's first checkpoint to hold the parent's whole
-        restart state; returns the metadata entries the parent lacks."""
-        if set(arrays) != set(self.arrays):
+        restart state, less what was restarted; returns the metadata entries
+        the parent lacks."""
+        expected = self.start_arrays()
+        if set(arrays) != set(expected):
             raise ContinuationError(f"the fork's first checkpoint holds {sorted(arrays)}, "
-                                    f"its parent's {sorted(self.arrays)}")
+                                    f"it should hold {sorted(expected)}")
         for name in sorted(arrays):
             problem = _same_array(arrays[name], self.arrays[name])
             if problem:
                 raise ContinuationError(f"the fork does not start from the parent's {name}: "
                                         f"{problem}")
         out = []
+        for part in ("scheme", "dt", "t", "step"):
+            if part in self.meta["stepper"]:
+                _added(meta["stepper"].get(part), self.meta["stepper"][part], f"stepper/{part}")
+        # the rest of "stepper" and "transform" name the numerics, not the
+        # state; the record carries both runs'
+        skip = {"stepper", "transform"}
+        if self.new_means:
+            skip |= {"count"}
+        if self.modified:
+            skip |= {"coupling", "boundary_layer", "energy_prev", "substrate_prev",
+                     "sample_step"}
         for key in _TRAJECTORY_META:
+            if key in skip:
+                continue
             if key in self.meta:
                 out += _added(meta.get(key), self.meta[key], key)
             elif meta.get(key) is not None:
@@ -115,12 +182,13 @@ class ForkCheckpoint(ParentCheckpoint):
         del doc["reference"]           # nothing is compared with the parent
         return dict(
             doc, schema=FORK_SCHEMA, classification="new trajectory (fork)",
-            verified_replay=False, parent_code=doc.pop("code"),
+            verified_replay=False, config_differences=self.config_differences,
+            restarted=self.restarted, parent_code=doc.pop("code"),
             parent_environment=doc.pop("environment"), code=self.code,
             environment=self.environment,
             environment_differences=environment_difference(self.parent_environment,
                                                            self.environment),
             note="A new trajectory from the parent's restart state. It is not a replay and "
                  "was not compared with the parent's later outputs. The daily series before "
-                 "this step, and what the time means had accumulated by then, are the "
-                 "parent's.")
+                 "this step are the parent's, and so is what the time means had accumulated "
+                 "by then unless 'restarted' lists them.")
