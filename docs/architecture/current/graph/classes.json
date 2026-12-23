@@ -5210,6 +5210,10 @@
           "name": "inventory"
         },
         {
+          "kind": "property",
+          "name": "radiation_first_state"
+        },
+        {
           "kind": "method",
           "name": "record"
         }
@@ -5731,6 +5735,10 @@
         {
           "kind": "method",
           "name": "check_start"
+        },
+        {
+          "kind": "property",
+          "name": "radiation_first_state"
         },
         {
           "kind": "method",
