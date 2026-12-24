@@ -705,7 +705,7 @@ def run(infos, args: Options, start=0, drive=None):
         info = infos[i]
         old = st["state"]
         if st["arch"] is not None:
-            st["eng"] = None
+            st["eng"] = st["layer"] = None         # the layer holds the engine
             st["arch"].free()
             st["arch"] = None
             cp.get_default_memory_pool().free_all_blocks()

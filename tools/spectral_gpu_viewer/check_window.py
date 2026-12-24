@@ -10,6 +10,7 @@ The numbers compared with a reference are printed; the assertions concern behavi
 from __future__ import annotations
 
 import time
+import weakref
 from dataclasses import replace
 
 import cupy as cp
@@ -369,6 +370,7 @@ class Drive:
         try:
             self.checks(st, st["state"], key)
             self.lines(st, st["state"], key)
+            self.switch(st, key)
         finally:
             pyglet.clock.schedule_once(lambda dt: pyglet.app.exit(), 0)
         win.switch_to()
@@ -417,6 +419,19 @@ class Drive:
         """The frame last shown (the other slot is still being computed)."""
         self.draw(3)
         return self.hosts[1 - self.st["pending"]["slot"]].copy()
+
+    def switch(self, st, key):
+        """Opening a run lets go of the previous one first: both may not fit on the GPU."""
+        from tropoi.representation.visual.gpu_viewer import window
+        old, held, load = weakref.ref(st["eng"]), [], window.GpuArchive
+        window.GpuArchive = lambda *a, **k: (held.append(old() is not None), load(*a, **k))[1]
+        try:
+            self.press(key.A)
+        finally:
+            window.GpuArchive = load
+        assert held == [False], "the previous run's engine is still held while the next one loads"
+        self.draw(2)
+        self.log("switching runs: the previous engine is released before the next run loads")
 
     def lines(self, st, s, key):
         """O and its button: each map's own lines, off by default and leaving no trace when off."""

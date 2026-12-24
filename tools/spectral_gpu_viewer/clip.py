@@ -2,7 +2,7 @@
 
     run.sh clip --archive RUN.trop --selection '{"quantity": "wind_speed", "seconds": 24}' --out DIR
 
-``--selection`` takes: quantity; sigma (a level surface, PE runs); seconds, for which time plays
+``--selection`` takes: quantity; sigma (a level surface, PE runs; 0.5 by default); seconds, for which time plays
 through every saved state, blended linearly between them; sweep, seconds for which the last state is
 then held while sigma moves to sweep_to; title, subtitle and name. One colour scale holds for the whole
 clip. Needs Pillow and imageio-ffmpeg on PYTHONPATH, which Palintropos itself does not use.
@@ -34,12 +34,13 @@ class Film:
         self.rgba = cp.empty(MAP[::-1], cp.uint32)
         self.tiles = cp.empty(contours.tiles_for(*MAP) + (3,), cp.int32)
         self.levels = has_vertical(info, self.q)
-        self.lay = display.build(info, self.selection(0.0, want.get("sigma")), *MAP)
+        self.sigma = want.get("sigma", 0.5)
+        self.lay = display.build(info, self.selection(0.0, self.sigma), *MAP)
         self.at = [cp.asarray(self.lay[k]) for k in ("ix", "iy")]
         self.lut = host_lut(self.q.signed)
         self.hill = None
         if info.terrain.known and not info.terrain.flat:
-            ground = dict(self.selection(0.0, None), quantity="terrain", vertical=dict(role="none"))
+            ground = dict(self.selection(0.0, self.sigma), quantity="terrain", vertical=dict(role="none"))
             self.hill = (ground, self.eng.evaluate(ground, self.lay["points"])[0] - 250.0)
 
     def selection(self, state, sigma):
@@ -50,19 +51,21 @@ class Film:
     def schedule(self):
         """(state, sigma) of every frame."""
         last, w = self.info.times.size - 1, self.want
-        out = [(p, w.get("sigma")) for p in np.linspace(0, last, int(FPS * w.get("seconds", 20)))]
+        out = [(p, self.sigma) for p in np.linspace(0, last, int(FPS * w.get("seconds", 20)))]
         if self.levels and w.get("sweep"):
             t = np.linspace(0, 1, int(FPS * w["sweep"]))
             t = t * t * (3 - 2 * t)
-            out += [(last, np.exp((1 - x) * np.log(w["sigma"]) + x * np.log(w["sweep_to"]))) for x in t]
+            out += [(last, np.exp((1 - x) * np.log(self.sigma) + x * np.log(w["sweep_to"]))) for x in t]
         return out
 
     def limits(self, frames):
+        near = lambda s: self.info.full_levels[np.argmin(np.abs(np.log(self.info.full_levels / s)))]  # noqa: E731
         seen = [self.layer.extremes(self.selection(0.0, s), self.q.id)
-                for s in {None if s is None else self.info.full_levels[np.argmin(np.abs(np.log(self.info.full_levels / s)))]
-                          for _, s in frames}]
-        hi = max(b for _, b in seen)
-        lo = -hi if self.q.signed else min(a for a, _ in seen)
+                for s in ({near(s) for _, s in frames} if self.levels else (None,))]
+        lo, hi = min(a for a, _ in seen), max(b for _, b in seen)
+        if self.q.signed:
+            hi = max(abs(lo), abs(hi))
+            lo = -hi
         return (0.0 if self.q.id == "wind_speed" else lo), hi
 
     def frame(self, state, sigma, limits):
