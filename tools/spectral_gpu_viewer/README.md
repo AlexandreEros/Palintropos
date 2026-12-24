@@ -8,10 +8,12 @@ directory measures it; CI has no GPU, so these are run by hand.
 tools/spectral_gpu_viewer/run.sh check --archive DIR   # picker, window handlers and kernels (PE archive)
 tools/spectral_gpu_viewer/run.sh grids --archive RUN.trop  # a capsule: arrays, gridded quantities, their window
 tools/spectral_gpu_viewer/run.sh fields --archive RUN   # derived fields against the host in double precision
+tools/spectral_gpu_viewer/run.sh overlays --archive RUN  # contours, labels and streamlines against the host
+tools/spectral_gpu_viewer/run.sh clip --archive RUN --selection '{"quantity": "wind_speed"}' --out DIR  # film a map (clip.py)
 tools/spectral_gpu_viewer/run.sh compare --archive DIR # same selections through the Viewer and the GPU
 tools/spectral_gpu_viewer/run.sh bench --archive DIR   # frame costs and the layout benchmark
 tools/spectral_gpu_viewer/run.sh bench --archive DIR --options-only  # vertical means, pₛ weights, bands, spectra
-tools/spectral_gpu_viewer/run.sh view --archive DIR --measure all    # frame times in the window
+tools/spectral_gpu_viewer/run.sh view --archive DIR --measure all    # frame times in the window (NAME+lines: with its lines)
 tools/spectral_gpu_viewer/run.sh png --archive DIR --selection '{...}' [--contours --limits=-40,60 --interval 10]
 tools/spectral_gpu_viewer/run.sh list                  # archives under runs/ and docs/runs/
 ```

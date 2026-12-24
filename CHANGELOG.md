@@ -58,6 +58,9 @@ software, never a planetary result:
 - **opt-in** — `tropoi viewer` shows the elevation of the surface and the geopotential: the
   hydrostatic Φ of a σ level, or the free surface of a shallow-water run. The stored logarithm of
   surface pressure and surface pressure itself are now two quantities.
+- **opt-in** — `tropoi viewer` draws lines over its maps (O): oriented streamfunction contours for
+  vorticity, streamlines of the conservative wind for divergence, geopotential height in km,
+  isobars in hPa or bar for ln pₛ, and moving streamlines of the full wind for wind speed.
 - **opt-in** — `tropoi viewer [RUN ...]`, a GPU viewer in a desktop window, on Windows and
   Linux. It holds every saved state of a BVE, SWE or PE run in GPU memory; time, σ, latitude
   and longitude each take an axis, playback, a fixed value or a reduction (over all or part of

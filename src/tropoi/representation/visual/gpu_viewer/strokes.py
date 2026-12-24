@@ -224,10 +224,11 @@ def inks(quantity):
 
 
 class LineLayer:
-    """Draws the lines of ``overlays.LINES`` over the RGBA frame of one plot size."""
+    """Draws the lines of ``overlays.LINES`` over the RGBA frame of one plot size. ``scale`` widens
+    them for a plot larger than the window's (the clips)."""
 
-    def __init__(self, engine, pw, ph):
-        self.eng, self.pw, self.ph = engine, pw, ph
+    def __init__(self, engine, pw, ph, scale=1.0):
+        self.eng, self.pw, self.ph, self.scale = engine, pw, ph, scale
         mod = cp.RawModule(code=_SRC, options=("--std=c++14", f"-DSTEPS={overlays.STEPS}"))
         for name in ("cover_contours", "contour_arrows", "trace", "splat", "composite"):
             setattr(self, "k_" + name, mod.get_function(name))
@@ -325,13 +326,13 @@ class LineLayer:
             v = values * np.float32(factor)
             e.k_resample(*self.grid, (v, np.int32(v.shape[-1]), *bx, *by, pw, ph, self.field))
             self.cover.fill(0)
-            self.k_cover_contours(*self.grid, (self.field, pw, ph, np.float32(step), np.float32(CONTOUR_WIDTH), self.cover))
+            self.k_cover_contours(*self.grid, (self.field, pw, ph, np.float32(step), np.float32(CONTOUR_WIDTH * self.scale), self.cover))
             if arrows:
                 sl, sp, ax = self.map_axes(sel)
                 tx, ty = max(1, self.pw // ARROW_TILE[0]), max(1, self.ph // ARROW_TILE[1])
                 S = cp.empty((tx * ty, 8), dtype=cp.float32)
                 self.k_contour_arrows((tx, ty), (128,), (self.field, pw, ph, np.float32(step), np.int32(tx), np.int32(ty),
-                                                         np.int32(6), sl, sp, ax, np.float32(HEAD), S))
+                                                         np.int32(6), sl, sp, ax, np.float32(HEAD * self.scale), S))
                 self.splat(S, ax)
             self.ink(rgba, sel["quantity"], 0.55)
             lim = e.up(np.asarray([-1e8 * step, 1e8 * step, step, 0], dtype=np.float32))[0]
@@ -349,7 +350,7 @@ class LineLayer:
             self.k_trace(((n + 63) // 64,), (64,), (
                 W, np.int32(W.shape[0]), np.int32(W.shape[1]), self.seeds, np.int32(n), np.float32(overlays.STEP_DEG),
                 np.float32(overlays.QUIET * fastest), np.float32(PACE * dt / fastest), sl, sp, ax,
-                np.float32(FLOW_WIDTH), np.float32(FLOW_HEAD), self.light, S))
+                np.float32(FLOW_WIDTH * self.scale), np.float32(FLOW_HEAD * self.scale), self.light, S))
             self.cover.fill(0)
             self.splat(S, ax)
             self.ink(rgba, sel["quantity"], 0.55)
