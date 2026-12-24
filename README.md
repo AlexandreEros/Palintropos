@@ -203,7 +203,7 @@ git clone https://github.com/AlexandreEros/Palintropos.git
 cd Palintropos
 uv sync --extra viewer
 source .venv/bin/activate
-tropoi viewer path/to/run.trop
+tropoi viewer examples/W5.trop      # a run that comes with the repository
 ```
 
 `uv sync` needs no `sudo` and no system Python. It creates `.venv` with Python 3.13
