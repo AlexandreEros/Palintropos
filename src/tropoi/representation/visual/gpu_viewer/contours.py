@@ -78,6 +78,20 @@ def stamp(host: np.ndarray, tiles: np.ndarray, lut: np.ndarray, lim) -> int:
     return n
 
 
+def stamp_plain(host: np.ndarray, tiles: np.ndarray, step: float, ink: int, back: int) -> int:
+    """Labels k ``step`` of an overlay's contours, in its own ink on its own ground."""
+    n, (H, W) = 0, host.shape
+    for x, y, k in tiles.reshape(-1, 3).tolist():
+        if x < 0:
+            continue
+        b = np.where(bitmap(level_text(k * step, step)), np.uint32(ink), np.uint32(back))
+        h, w = b.shape
+        x0, y0 = min(max(x - w // 2, 0), W - w), min(max(y - h // 2, 0), H - h)
+        host[y0:y0 + h, x0:x0 + w] = b
+        n += 1
+    return n
+
+
 def bar(lut: np.ndarray, lim, n: int) -> np.ndarray:
     """``n`` colours from the low to the high limit, banded when there is an interval."""
     lo, hi, step = (float(v) for v in lim[:3])
@@ -98,4 +112,4 @@ def bar_ticks(lim, n: int, spacing: int = 14):
             for k in range(math.ceil(lo / step - 1e-3), math.floor(hi / step + 1e-3) + 1) if k % j == 0]
 
 
-__all__ = ["centred", "stamp", "bar", "bar_ticks", "tiles_for", "bitmap", "ink", "colour"]
+__all__ = ["centred", "stamp", "stamp_plain", "bar", "bar_ticks", "tiles_for", "bitmap", "ink", "colour"]

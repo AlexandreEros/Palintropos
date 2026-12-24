@@ -10,6 +10,7 @@ The numbers compared with a reference are printed; the assertions concern behavi
 from __future__ import annotations
 
 import time
+import weakref
 from dataclasses import replace
 
 import cupy as cp
@@ -368,6 +369,8 @@ class Drive:
         st, win = self.st, self.win
         try:
             self.checks(st, st["state"], key)
+            self.lines(st, st["state"], key)
+            self.switch(st, key)
         finally:
             pyglet.clock.schedule_once(lambda dt: pyglet.app.exit(), 0)
         win.switch_to()
@@ -416,6 +419,60 @@ class Drive:
         """The frame last shown (the other slot is still being computed)."""
         self.draw(3)
         return self.hosts[1 - self.st["pending"]["slot"]].copy()
+
+    def switch(self, st, key):
+        """Opening a run lets go of the previous one first: both may not fit on the GPU."""
+        from tropoi.representation.visual.gpu_viewer import window
+        old, held, load = weakref.ref(st["eng"]), [], window.GpuArchive
+        window.GpuArchive = lambda *a, **k: (held.append(old() is not None), load(*a, **k))[1]
+        try:
+            self.press(key.A)
+        finally:
+            window.GpuArchive = load
+        assert held == [False], "the previous run's engine is still held while the next one loads"
+        self.draw(2)
+        self.log("switching runs: the previous engine is released before the next run loads")
+
+    def lines(self, st, s, key):
+        """O and its button: each map's own lines, off by default and leaving no trace when off."""
+        s.set_domain("grid")
+        s.chosen.update(time="fixed", vertical="fixed", latitude="y", longitude="x")
+        st.update(play=False, style="map", interp=False)
+        seen = {}
+        for qid in ("zeta", "delta", "geopotential", "ln_ps", "wind_speed", "temperature"):
+            self.click("q:" + qid)
+            assert not st["lines"], "lines are off until asked for"
+            plain = self.frame()
+            self.press(key.O)
+            drawn = self.frame()
+            self.draw(1)
+            legend, moving = self.lab["legend"].text, not np.array_equal(drawn, self.frame())
+            assert np.array_equal(plain, drawn) == (qid == "temperature"), qid
+            assert moving == (qid in ("delta", "wind_speed")), "lights move along streamlines, contours hold still"
+            blended = "time blend on" in self.lab["sub"].text
+            assert blended == moving, "streamlines are drawn from blended states, and only they"
+            seen[qid] = legend
+            self.shot("lines-" + qid)
+            self.click("lines")
+            assert np.array_equal(plain, self.frame()), f"{qid}: the map is unchanged once its lines are off"
+        assert "km" in seen["geopotential"] and "hPa" in seen["ln_ps"] and "ψ" in seen["zeta"] and not seen["temperature"]
+        self.click("q:zeta")                        # lines on over contours, then a quantity with streamlines
+        self.press(key.O)
+        self.click("r:time:play")
+        for qid, between in (("zeta", False), ("wind_speed", True), ("delta", True), ("zeta", False)):
+            self.click("q:" + qid)
+            s.value["time"], s._tpos, st["play"] = 1.0, None, True
+            times = []
+            for _ in range(8):
+                self.draw(1)
+                times.append(s.value["time"])
+            st["play"] = False
+            assert max(times) > 1.0 and any(t != int(t) for t in times) == between, (qid, times)
+        self.click("r:longitude:mean")             # no longer a map
+        self.draw(2)
+        assert not self.lab["legend"].text and "maps" in self.panel["lines"]["label"].text
+        self.press(key.O)
+        self.log("lines: O and the button draw each map's own (" + "; ".join(v for v in seen.values() if v) + ")")
 
     def checks(self, st, s, key):
         log = self.log

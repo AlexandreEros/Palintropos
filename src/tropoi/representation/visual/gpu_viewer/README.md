@@ -61,6 +61,34 @@ model's own hydrostatic sum, Φₛ + R Σ Hₖⱼ Tⱼ. In a shallow-water run i
 g (hₛ + h). Both are linear in the stored coefficients, so means fold as for temperature,
 and Φ at a σ between two levels is linear in ln σ.
 
+## Lines over a map
+
+O, or the wide button under the quantities, draws a map's own lines over its colours. They are
+off by default, and each quantity has one kind ([`overlays.py`](overlays.py)):
+
+| Map | Lines |
+|---|---|
+| Vorticity ζ | contours of the streamfunction ψ = ∇⁻²ζ, with arrows: the rotational wind runs along them, larger ψ on its right |
+| Divergence δ | streamlines of the conservative wind ∇χ, with χ = ∇⁻²δ |
+| Geopotential Φ | contours of the geopotential height Φ/g, labelled in km |
+| ln pₛ | isobars, labelled in hPa (bar from 10 bar up) |
+| Wind speed | streamlines of the full horizontal wind |
+
+The interval of the contours is a round number chosen from the field's range over the saved
+states at that level, so it does not change while time plays; the legend above the map states it.
+Contours of Φ and ln pₛ are those of the field the colours show.
+
+A streamline is tangent to the wind of the one instant shown: it is not the path of a parcel.
+The lines start from 450 fixed positions and are traced again in every frame, so they bend with
+the wind and do not jump. Each is about 30° of the map long, shorter in nearly calm air, and ends
+at a pole or where it runs into a calm point. The light on it moves downstream, faster where the
+wind at its starting point is stronger; it keeps moving while time is paused. While streamlines are
+drawn, time is blended between saved states as with I, without which they would step from one state
+to the next.
+
+Lines are drawn on latitude × longitude maps only. ψ and the winds follow a mean over time or σ
+but not a minimum or maximum; the button says why when there is nothing to draw.
+
 ## Requirements
 
 - An NVIDIA GPU and its driver.
@@ -193,6 +221,7 @@ archive changes.
 | A / Shift-A | Next / previous archive |
 | V | Sigma scale: linear / logarithmic |
 | C | Colour map / contours |
+| O | The map's own lines: contours or streamlines |
 | D | Domain: grid / spectrum |
 | E | Spectrum: power / magnitude and phase |
 | G | Spectrum: logarithmic / linear |

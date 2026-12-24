@@ -151,6 +151,49 @@ shows the mountain.
 each on Ben 2, gave medians of 11.6 / 10.9 ms and 10.6 / 10.7 ms for the temperature map, 11.2 /
 10.7 and 10.6 / 10.9 ms for the zonal mean, and 16.8 / 15.4 and 14.0 / 12.9 ms for contours.
 
+## Lines over the maps
+
+Measured 24 Dec 2026 on the same two capsules.
+
+![The five kinds of lines on Ben 2, and geopotential height on Williamson 5, in the window](results/lines-maps.jpg)
+
+![Williamson 5: wind speed, vorticity, divergence and geopotential with their lines](results/lines-maps-w5.jpg)
+
+**Against the host** ([`lines-check.txt`](results/lines-check.txt), `run.sh overlays`, last saved
+state, σ level 13 on Ben 2, longitude on x and on y). What the kernels drew is read back and compared
+with the double-precision synthesis of the same coefficients:
+
+| Drawn | Compared with | Median | 99 % below | Largest |
+|---|---|---|---|---|
+| Labels of ψ, Φ/g and pₛ contours | the field there, in intervals | 0.005–0.014 | 0.049 | 0.056 |
+| Arrows on ψ contours | the rotational wind | 0.003–0.026° | 0.27° | 0.29° |
+| Streamlines of the full wind (500 segments) | the wind at their middle | 0.01–0.02° | 0.37° | 2.8° |
+| Streamlines of the conservative wind (500 segments) | ∇χ at their middle | 0.03° | 2.7° | 62° |
+
+Angles above 5° are at calm points: the 9 such segments of the conservative wind (of 2000, both capsules
+and orientations) are where it is at most 0.03 of its median speed; the full wind has none. The ends of 12 lines per field were also at
+most 0.05° of arc from where the globe's integrator (`sphere_streamlines`, RK4 on the sphere) passes
+from the same seeds; it was sampled every 0.1°, so that is its own resolution.
+
+**Relation to the two earlier tracers.** The Ben 2 clip (`ben2_wind_clip.py`, #151) gave the
+method: short midpoint traces both ways from fixed positions, equal lengths on the map, made
+again in every frame from a blended wind. The globe's (#91) gave the golden-ratio seeds and the
+orientation of ψ. Two things differ from the clip: cos φ is not clamped at 0.12, which turned the
+lines poleward of 83°, and a line ends where it meets a calm point instead of crossing it to and fro.
+
+**Frame times** in the 1360 × 760 window, wind speed map, time playing, 200 frames each, alternating
+([W5](results/lines-window-w5.json), [Ben 2](results/lines-window-ben2.json)):
+
+| Capsule | Lines off, median | Streamlines on, median | Streamlines on, 99 % below |
+|---|---|---|---|
+| Williamson 5, L = 63 | 17.1 / 17.0 ms | 24.5 / 24.6 ms (41 FPS) | 28.4 / 28.4 ms |
+| Ben 2, L = 22, 40 levels | 10.3 / 11.4 ms | 16.6 / 18.1 ms (60 / 55 FPS) | 20.5 / 25.7 ms |
+| Ben 2, σ playing | | 17.2 ms (58 FPS) | 35.9 ms |
+
+The owner's aim was 15 FPS or better (66.7 ms) on the MX110: met. With the lines off, the temperature
+map took 10.9 / 11.3 ms against 11.0 / 11.5 ms before this change
+([raw](results/lines-window-off.json)).
+
 ## Display modes
 
 This compares the colour map, contours and line plots of a533bb2 with the

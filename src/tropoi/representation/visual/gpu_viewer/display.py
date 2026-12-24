@@ -25,6 +25,7 @@ import math
 import numpy as np
 
 from .engine import COORDINATES, QUANTITIES, coordinates, has_vertical, native_nodes
+from .overlays import nice_step
 
 #: evaluated points (time x level x latitude x longitude) one frame may cost
 DEFAULT_BUDGET = 16_000_000
@@ -224,13 +225,6 @@ def build(info, sel, pw: int, ph: int, budget: int = DEFAULT_BUDGET, sigma_scale
     return lay
 
 
-def nice_step(raw: float) -> float:
-    """The smallest of 1, 2, 2.5, 5 x 10^k at least ``raw`` (the Viewer's niceStep)."""
-    base = 10.0 ** math.floor(math.log10(raw))
-    step = next(f * base for f in (1, 2, 2.5, 5, 10) if f * base >= raw * (1 - 1e-12))
-    return float(f"{step:.3g}")
-
-
 def value_ticks(lo: float, hi: float, npx: int, max_ticks: int = 8):
     """(pixel, text) ticks of a value axis from lo to hi."""
     if not (math.isfinite(lo) and math.isfinite(hi) and hi > lo):
@@ -257,6 +251,14 @@ def power_text(x: float) -> str:
     """10 ** x written briefly (a log10 value shown in its own units)."""
     v = 10.0 ** x
     return f"{v:.3g}" if 1e-3 <= v < 1e4 else f"{v:.2g}".replace("e+0", "e").replace("e-0", "e-").replace("e+", "e")
+
+
+def short_text(v: float) -> str:
+    """A limit in at most eight characters, so that it fits beside the colour bar."""
+    if v == 0 or 1e-3 <= abs(v) < 1e4:
+        return f"{v:.4g}"
+    m, e = f"{v:.2e}".split("e")
+    return f"{m}e{int(e)}"
 
 
 def level_text(v: float, step: float) -> str:

@@ -13,6 +13,8 @@ Subcommands:
   check     drive the window's handlers and check the display kernels
   grids     check a .trop capsule: its arrays, gridded quantities and their window
   fields    compare the derived fields with the host's double-precision evaluation
+  overlays  compare the contours and streamlines drawn over a map with the host
+  clip      film a map and its lines (needs Pillow and imageio-ffmpeg)
 """
 from __future__ import annotations
 
@@ -38,7 +40,7 @@ def main(argv=None):
     p = argparse.ArgumentParser(description=__doc__.split("\n\n")[0],
                                 formatter_class=argparse.RawDescriptionHelpFormatter, epilog=__doc__)
     p.add_argument("command", nargs="?", default="view",
-                   choices=["view", "list", "compare", "bench", "png", "check", "grids", "fields"])
+                   choices=["view", "list", "compare", "bench", "png", "check", "grids", "fields", "overlays", "clip"])
     p.add_argument("--archive", action="append", help="archive directory (repeatable)")
     p.add_argument("--roots", nargs="*", help="directories to search (default: runs/ and docs/runs/)")
     p.add_argument("--filter", help="substring an archive path must contain")
@@ -61,16 +63,18 @@ def main(argv=None):
     p.add_argument("--fps", type=float, default=0.0, help="redraw target; 0 = as fast as the loop allows")
     p.add_argument("--measure", default=None,
                    help="view: comma list of perspective names (or all) to measure in the window, then exit; "
-                        "append +contours for the contour display")
+                        "append +contours for the contour display, +lines for the map's own lines")
     p.add_argument("--measure-frames", type=int, default=600)
     p.add_argument("--screenshot", help="view: save one screenshot per measured perspective (prefix)")
     p.add_argument("--sigma-scale", default="linear", choices=["linear", "log"], help="vertical display (view, png)")
     p.add_argument("--contours", action="store_true", help="filled, labelled contours (view, png)")
+    p.add_argument("--lines", action="store_true",
+                   help="each map's own lines: contours or streamlines (view)")
     p.add_argument("--smooth", action="store_true",
                    help="colour map interpolated along sigma, linear in ln sigma (view, png)")
     p.add_argument("--limits", help="png: LOW,HIGH colour limits (write --limits=-40,40)")
     p.add_argument("--interval", type=float, help="png: contour interval (default: a round one)")
-    p.add_argument("--selection", help="png: selection JSON (the engine's language)")
+    p.add_argument("--selection", help="png: selection JSON (the engine's language); clip: see clip.py")
     args = p.parse_args(argv)
     out = Path(args.out)
 
@@ -104,12 +108,16 @@ def main(argv=None):
                         options_only=args.options_only)
         (out / (args.json or "bench.json")).write_text(json.dumps(res, indent=1))
         return
-    if args.command == "fields":
-        import check_fields
+    if args.command in ("fields", "overlays"):
+        import importlib
         lines = []
-        check_fields.run(_archives(args), log=lambda t: (print(t, flush=True), lines.append(t)))
+        importlib.import_module("check_" + args.command).run(_archives(args), log=lambda t: (print(t, flush=True), lines.append(t)))
         if args.json:
             (out / args.json).write_text("\n".join(lines) + "\n", encoding="utf-8")
+        return
+    if args.command == "clip":
+        import clip
+        clip.run(_archives(args)[0], json.loads(args.selection), out)
         return
     if args.command == "png":
         from tropoi.representation.visual.gpu_viewer import window

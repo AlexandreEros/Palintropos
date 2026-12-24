@@ -14,7 +14,7 @@ which coordinate plays.
 
 Keys: Space play/pause, Left/Right step the selected coordinate, Up/Down select
 a coordinate, Q/Shift-Q quantity, A/Shift-A archive, V sigma scale (linear /
-log), C colour map / contours, M smooth colour map along sigma (linear in ln sigma), P weight
+log), C colour map / contours, O the quantity's own lines over its map (contours or streamlines), M smooth colour map along sigma (linear in ln sigma), P weight
 latitude and longitude means by surface pressure, B every coefficient again (whole band), K limits (sweep / frame / manual), W swap the
 ends of a longitude range (day side <-> night side), R whole range of the
 selected coordinate, I blend between saved states, N snap sigma to native levels, L layout, +/- playback
@@ -34,13 +34,15 @@ from pathlib import Path
 import cupy as cp
 import numpy as np
 
-from . import contours, display
+from . import contours, display, overlays
 from .archive import GpuArchive, fmt_time, gauss_nodes, sigma_label
 from .engine import (NO_INTERFACE_MEAN, COORDINATES, DOMAINS, MAX_LEVELS, SPECTRA, SURFACE_PRESSURE,
                      coordinates, in_range, layer_weights, fmin_reduce, fmax_reduce, COORDS,
                      NO_QUADRATURE, NO_VERTICAL_MEAN, NOT_COVERED, NOT_SPECTRAL, ORDER, QUANTITIES, SAME,
                      Engine, SelectionError, available, has_vertical, lut_diverging, lut_phase,
                      lut_sequential, unavailable, write_png)
+from .overlays import LINES, STREAMLINES
+from .strokes import LineLayer, inks
 
 ROLE_BUTTONS = ("x", "y", "play", "fixed", "mean", "min", "max")
 NO_PLAY = "no coordinate has the play role: click play on one"
@@ -540,13 +542,14 @@ class State:
 @dataclass
 class Options:
     """How the window opens. ``measure`` is a comma list of WINDOW_PERSPECTIVES (or
-    all) to time in the window before it closes; a name may end in +contours."""
+    all) to time in the window before it closes; a name may end in +contours or +lines."""
     layout: str = "strided"
     size: str = "1360x760"
     fps: float = 0.0               # redraw target; 0 = as fast as the loop allows
     sigma_scale: str = "linear"
     contours: bool = False
     smooth: bool = False
+    lines: bool = False            # each map's own contours or streamlines (overlays.LINES)
     out: str = "."                 # where S saves PNGs
     measure: str | None = None
     measure_frames: int = 600
@@ -587,13 +590,14 @@ def run(infos, args: Options, start=0, drive=None):
     lab = dict(title=L("", 12, H - 22, 11, white), sub=L("", 12, H - 42, 9), notes=L("", 12, H - 60, 9, dim),
                cb_hi=L("", cb_x + 20, y0 + ph - 10, 9), cb_lo=L("", cb_x + 20, y0 + 2, 9),
                cb_units=L("", cb_x, y0 + ph + 6, 9),
+               legend=L("", x0, y0 + ph + 8, 10, (235, 235, 235, 255)),
                value=L("", x0 + pw // 2, y0 + ph // 2, 28, white, anchor_x="center", anchor_y="center"),
                xlab=L("", x0 + pw // 2, y0 - 40, 9, anchor_x="center"),
                ylab=L("", 14, y0 + ph // 2, 9, anchor_x="center", anchor_y="center", rotation=90),
                fps=L("", x0 + pw, H - 42, 9, anchor_x="right"),
                status=L("", 12, 4, 8, dim),
                help=L("Space play/pause · ←/→ step · ↑/↓ select coordinate · Q quantity · A archive · V σ linear/log · "
-                      "D spectrum · E power/phase · G log · C contours · M σ smooth · P pₛ weights · B band · K limits · W other side · R whole range · I blend states · N native σ · L layout · +/− speed · S png · H help · Esc", 12, 20, 8, dim))
+                      "D spectrum · E power/phase · G log · C contours · O lines · M σ smooth · P pₛ weights · B band · K limits · W other side · R whole range · I blend states · N native σ · L layout · +/− speed · S png · H help · Esc", 12, 20, 8, dim))
     lab["ylab"].rotation = -90
     px0 = W - 330
     panel = {}
@@ -617,7 +621,9 @@ def run(infos, args: Options, start=0, drive=None):
         for k, (qid, text) in enumerate(row):
             QPOS[qid] = button("q:" + qid, text, px0 + k * 312 // n, qy0 - 22 - r * 21, 312 // n - 3)
     panel["q:" + SAME["geopotential"]] = panel["q:geopotential"]      # one button for both models
-    cy0 = qy0 - 22 - len(QUANTITY_ROWS) * 21 - 6
+    oy0 = qy0 - 22 - len(QUANTITY_ROWS) * 21 - 3
+    button("lines", "", px0, oy0, 309)
+    cy0 = oy0 - 8
     ROW = 65
     sliders = {}
     for j, c in enumerate(COORDS):
@@ -663,23 +669,32 @@ def run(infos, args: Options, start=0, drive=None):
                       for _ in range(14 if key != "bar" else 48)]
 
     st = dict(archive=None, arch=None, eng=None, state=None, layout=args.layout, play=False, interp=False,
-              smooth=args.smooth,
+              smooth=args.smooth, lines=args.lines, layer=None,
               style="contours" if args.contours else "map", disp={}, edit=None,
               speed=dict(time=12.0, vertical=20.0, latitude=20.0, longitude=20.0), 
               sweep=None, sweep_key=None, sweep_due=0.0, drag=None, frames=[],
-              last=time.perf_counter(), pending=None, msg="", layout_key=None, lay=None, text_at=0.0,
+              last=time.perf_counter(), dt=0.0, pending=None, msg="", layout_key=None, lay=None, text_at=0.0,
               measure=None, records=[], flip_ms=[], draw_ms=[], split=[0, 0, 0, 0])
     rgba = cp.empty((ph, pw), dtype=cp.uint32)
     tiles = cp.empty(contours.tiles_for(pw, ph) + (3,), dtype=cp.int32)
-    pinned = [cp.cuda.alloc_pinned_memory(ph * pw * 4 + 16 + tiles.nbytes) for _ in range(2)]
+    line_tiles = cp.empty_like(tiles)              # labels of the contours over a map
+    pinned = [cp.cuda.alloc_pinned_memory(ph * pw * 4 + 16 + 2 * tiles.nbytes) for _ in range(2)]
     hosts = [np.frombuffer(p, np.uint32, ph * pw).reshape(ph, pw) for p in pinned]
     host_lims = [np.frombuffer(p, np.float32, 4, offset=ph * pw * 4) for p in pinned]
     host_tiles = [np.frombuffer(p, np.int32, tiles.size, offset=ph * pw * 4 + 16).reshape(tiles.shape)
                   for p in pinned]
+    host_line_tiles = [np.frombuffer(p, np.int32, tiles.size, offset=ph * pw * 4 + 16 + tiles.nbytes).reshape(tiles.shape)
+                       for p in pinned]
 
     def set_text(name, text):
         if lab[name].text != text:
             lab[name].text = text
+
+    def blending():
+        """Time moves between the saved states: I asks for it, and so do streamlines while they are drawn."""
+        s = st["state"]
+        return st["interp"] or bool(st["lines"] and s.quantity in LINES and LINES[s.quantity].kind == STREAMLINES
+                                    and not overlays.refusal(s.quantity, s.selection()))
 
     def disp():
         """Display settings of the current quantity: limits and interval have its units."""
@@ -690,13 +705,14 @@ def run(infos, args: Options, start=0, drive=None):
         info = infos[i]
         old = st["state"]
         if st["arch"] is not None:
-            st["eng"] = None
+            st["eng"] = st["layer"] = None         # the layer holds the engine
             st["arch"].free()
             st["arch"] = None
             cp.get_default_memory_pool().free_all_blocks()
         set_text("title", f"loading {info.label} ...")
         st["arch"] = GpuArchive(info)
         st["eng"] = Engine(st["arch"], layout=st["layout"])
+        st["layer"] = LineLayer(st["eng"], pw, ph)
         st["archive"] = i
         s = State(info, old.quantity if old else None)     # the quantity, where it has it
         s.sigma_scale = old.sigma_scale if old else args.sigma_scale
@@ -773,6 +789,7 @@ def run(infos, args: Options, start=0, drive=None):
             f"{'power' if s.spec_value == 'power' else 'magnitude'} ({units})")
         log, phase = lay.get("log"), lay.get("phase")
         num = display.power_text if log else (lambda v: f"{v:.4g}")
+        end = display.power_text if log else display.short_text
         for a, n in (("x", pw), ("y", ph)):
             if lay[a] is not None:
                 if relay:
@@ -786,8 +803,8 @@ def run(infos, args: Options, start=0, drive=None):
                 set_text(a + "lab", "")
         cbar.visible = kind == "field"
         set_text("cb_units", ("phase (°)" if phase else units) if kind == "field" else "")
-        set_text("cb_hi", num(lims[1]) if kind == "field" and not contour and not phase else "")
-        set_text("cb_lo", num(lims[0]) if kind == "field" and not contour and not phase else "")
+        set_text("cb_hi", end(lims[1]) if kind == "field" and not contour and not phase else "")
+        set_text("cb_lo", end(lims[0]) if kind == "field" and not contour and not phase else "")
         if phase:
             set_ticks("bar", [((v + 180) / 360 * ph, f"{v:+d}" if v else "0") for v in (-180, -90, 0, 90, 180)])
             st["phase_note"] = f"opacity: magnitude {num(lims[0])} to {num(lims[1])} {units}"
@@ -880,7 +897,7 @@ def run(infos, args: Options, start=0, drive=None):
         try:
             lay = layout_for(sel)
             lims = limits_for(sel, now)
-            vals, plan = eng.evaluate(sel, lay["points"], interpolate_time=st["interp"])
+            vals, plan = eng.evaluate(sel, lay["points"], interpolate_time=blending())
             phase = lay["phase"]
             if s.spectral and s.spec_value == "amplitude" and not phase:
                 vals = vals[0]                 # a line or a value: the magnitude
@@ -907,6 +924,11 @@ def run(infos, args: Options, start=0, drive=None):
                                  limits=lims, signed=signed, exact_limits=disp()["mode"] == "manual")
             else:
                 eng.present_value(vals, rgba)
+            legend, line_step = "", None
+            if st["lines"] and s.quantity in LINES:
+                legend, line_step = st["layer"].draw(sel, lay, vals, rgba, line_tiles, blending(), st["dt"])
+                if line_step:
+                    line_tiles.get(stream=eng.stream, out=host_line_tiles[slot], blocking=False)
             rgba.get(stream=eng.stream, out=hosts[slot], blocking=False)
             eng.lim.get(stream=eng.stream, out=host_lims[slot], blocking=False)
             ev = eng.stream.record()
@@ -914,7 +936,7 @@ def run(infos, args: Options, start=0, drive=None):
             st["msg"] = str(err)
             return None
         return dict(ev=ev, slot=slot, plan=plan, lay=lay, sel=sel, submitted=time.perf_counter(),
-                    contour=contour, lut=lut_h, step=disp()["step"])
+                    contour=contour, lut=lut_h, step=disp()["step"], legend=legend, line_step=line_step)
 
     def show(fr, now):
         t0 = time.perf_counter()
@@ -923,6 +945,8 @@ def run(infos, args: Options, start=0, drive=None):
         t1 = time.perf_counter()
         if fr["contour"]:
             contours.stamp(hosts[fr["slot"]], host_tiles[fr["slot"]], fr["lut"], lims)
+        if fr["line_step"]:
+            contours.stamp_plain(hosts[fr["slot"]], host_line_tiles[fr["slot"]], fr["line_step"], *inks(fr["sel"]["quantity"]))
         gl.glBindTexture(tex.target, tex.id)
         gl.glTexSubImage2D(tex.target, 0, 0, 0, pw, ph, gl.GL_RGBA, gl.GL_UNSIGNED_BYTE,
                            hosts[fr["slot"]].ctypes.data)
@@ -939,6 +963,7 @@ def run(infos, args: Options, start=0, drive=None):
             st["text_at"] = now
             s, plan = st["state"], fr["plan"]
             set_text("title", s.describe(plan))
+            set_text("legend", fr["legend"])
             lay = fr["lay"]
             samp = []
             for a in ("x", "y"):
@@ -950,7 +975,7 @@ def run(infos, args: Options, start=0, drive=None):
                 other = "native nodes" if spec.get("native") else "samples (exact synthesis)"
                 samp.append(f"{a}: {n} {kinds.get(spec['coordinate'], other)}")
             set_text("sub", "   ".join(samp) + f"   limits: {disp()['mode']}   layout: {st['layout']}"
-                     + ("   time blend on" if st["interp"] else "")
+                     + ("   time blend on" if blending() else "")
                      + (f"   {st['phase_note']}" if st.get("phase_note") else ""))
             coarse = (f"interval {fr['step']:g} would draw more than {MAX_LEVELS} levels; drawn every {lims[2]:g}"
                       if fr["contour"] and fr["step"] and lims[2] > fr["step"] * 1.0001 else "")
@@ -965,7 +990,7 @@ def run(infos, args: Options, start=0, drive=None):
         sig = (st["archive"], s.quantity, s.selected, (s.snap, tuple(tuple(v) for v in s.band.values()),
                                                        s.domain, s.spec_value, s.spec_log),
                tuple(role.values()), tuple(s.op.values()),
-               s.sigma_scale, st["style"], st["play"], d["mode"], d["step"], st["edit"], (st["smooth"], s.mass),
+               s.sigma_scale, st["style"], st["play"], d["mode"], d["step"], st["edit"], (st["smooth"], s.mass, st["lines"]),
                d["manual"], tuple(s.trange), tuple(round(v, 7) for v in s.value.values()),
                tuple(tuple(v) for v in s.rng.values()))
         if sig == st.get("panel_sig"):
@@ -979,6 +1004,12 @@ def run(infos, args: Options, start=0, drive=None):
             for m in ("map", "contours"):
                 panel["style:" + m]["rect"].color = on if st["style"] == m else off
             panel["smooth"]["rect"].color = on if st["smooth"] else off
+            why = overlays.refusal(s.quantity, s.selection())
+            text = why or "Lines: " + LINES[s.quantity].button
+            panel["lines"]["rect"].color = (35, 35, 35) if why else on if st["lines"] else off
+            panel["lines"]["label"].color = (120, 120, 120, 255) if why else white
+            if panel["lines"]["label"].text != text:
+                panel["lines"]["label"].text = text
             panel["mass"]["rect"].color = on if s.mass else off
             panel["domain"]["rect"].color = on if s.spectral else off
             for m in ("power", "amplitude"):
@@ -1082,7 +1113,7 @@ def run(infos, args: Options, start=0, drive=None):
         dt = now - st["last"]
         st["frames"].append(dt)
         st["frames"] = st["frames"][-30:]
-        st["last"] = now
+        st["last"], st["dt"] = now, min(dt, 0.1)
         if st["measure"] is not None:
             st["measure"].tick(dt)
         if st["pending"] is None:
@@ -1093,7 +1124,7 @@ def run(infos, args: Options, start=0, drive=None):
             s = st["state"]
             p = s.playing
             if st["play"] and p is not None and st["drag"] != "slider:" + p:
-                s.advance(p, dt, st["speed"][p], st["interp"])
+                s.advance(p, dt, st["speed"][p], blending())
             st["pending"] = submit(1 - fr["slot"], now)
         else:
             set_text("notes", st["msg"])
@@ -1234,7 +1265,7 @@ def run(infos, args: Options, start=0, drive=None):
         elif sym in (key.RIGHT, key.LEFT):
             n = 1 if sym == key.RIGHT else -1
             if s.scalar(s.selected):
-                s.step(s.selected, n * (10 if shift else 1), st["interp"])
+                s.step(s.selected, n * (10 if shift else 1), blending())
         elif sym in (key.UP, key.DOWN):
             cs = s.coords()
             i = cs.index(s.selected) if s.selected in cs else 0
@@ -1266,6 +1297,8 @@ def run(infos, args: Options, start=0, drive=None):
             s.sigma_scale = "log" if s.sigma_scale == "linear" else "linear"
         elif sym == key.C:
             st["style"] = "contours" if st["style"] == "map" else "map"
+        elif sym == key.O:
+            st["lines"] = not st["lines"]
         elif sym == key.M:
             st["smooth"] = not st["smooth"]
         elif sym == key.B:                     # every coefficient again
@@ -1313,7 +1346,7 @@ def run(infos, args: Options, start=0, drive=None):
         elif d.startswith("slider:"):
             c = d.split(":")[1]
             if s.scalar(c):
-                s.set_frac(c, f, st["interp"])
+                s.set_frac(c, f, blending())
                 st["sweep_due"] = time.perf_counter() + 0.2
             elif c == "time" or s.role[c] == "reduce":
                 if st.get("knob") is None:             # the nearer end moves for the whole drag
@@ -1359,6 +1392,8 @@ def run(infos, args: Options, start=0, drive=None):
             s.sigma_scale = k[6:]
         elif k and k.startswith("style:"):
             st["style"] = k[6:]
+        elif k == "lines":
+            st["lines"] = not st["lines"]
         elif k == "smooth":
             st["smooth"] = not st["smooth"]
         elif k == "mass":
@@ -1401,7 +1436,7 @@ def run(infos, args: Options, start=0, drive=None):
     def on_mouse_scroll(x, y, sx_, sy_):
         s = st["state"]
         if s.scalar(s.selected):
-            s.step(s.selected, int(sy_), st["interp"])
+            s.step(s.selected, int(sy_), blending())
             st["sweep_due"] = time.perf_counter() + 0.2
         change()
 
@@ -1420,6 +1455,14 @@ def run(infos, args: Options, start=0, drive=None):
 #: Perspectives the window measurement plays through (role assignments + what moves).
 WINDOW_PERSPECTIVES = {
     "map_play_time": (dict(time="fixed", vertical="fixed", latitude="y", longitude="x"), "temperature", "time"),
+    "vorticity_map_play_time": (dict(time="fixed", vertical="fixed", latitude="y", longitude="x"), "zeta", "time"),
+    "divergence_map_play_time": (dict(time="fixed", vertical="fixed", latitude="y", longitude="x"), "delta", "time"),
+    "wind_speed_map_play_time": (dict(time="fixed", vertical="fixed", latitude="y", longitude="x"), "wind_speed", "time"),
+    "wind_speed_map_play_sigma": (dict(time="fixed", vertical="fixed", latitude="y", longitude="x"),
+                                  "wind_speed", "vertical"),
+    "geopotential_map_play_time": (dict(time="fixed", vertical="fixed", latitude="y", longitude="x"),
+                                   "geopotential", "time"),
+    "ln_ps_map_play_time": (dict(time="fixed", vertical="fixed", latitude="y", longitude="x"), "ln_ps", "time"),
     "time_height_play_longitude": (dict(time="x", vertical="y", latitude="fixed", longitude="fixed"),
                                    "temperature", "longitude"),
     "hovmoller_play_latitude": (dict(time="y", vertical="fixed", latitude="fixed", longitude="x"),
@@ -1485,7 +1528,7 @@ class Measure:
     def __init__(self, args, st, open_archive, win, pyglet):
         names = list(WINDOW_PERSPECTIVES) if args.measure == "all" else args.measure.split(",")
         names = [m for n in names for m in ([x + n[3:] for x in WINDOW_PERSPECTIVES] if n.split("+")[0] == "all" else [n])]
-        unknown = [n for n in names if n.split("+")[0] not in WINDOW_PERSPECTIVES or n.split("+")[1:] not in ([], ["contours"])]
+        unknown = [n for n in names if n.split("+")[0] not in WINDOW_PERSPECTIVES or not set(n.split("+")[1:]) <= {"contours", "lines"}]
         if unknown:
             raise SystemExit(f"unknown perspectives {unknown}; choose from {list(WINDOW_PERSPECTIVES)} or all")
         self.names = names
@@ -1505,12 +1548,12 @@ class Measure:
         if self.i >= len(self.names):
             self.pyglet.app.exit()
             return
-        name, _, style = self.names[self.i].partition("+")
+        name, *more = self.names[self.i].split("+")
         roles, q, play, *opt = WINDOW_PERSPECTIVES[name]
         opt = opt[0] if opt else {}
         s = st["state"]
         s.set_domain(opt.get("domain", "grid"))
-        s.quantity = q
+        s.quantity = q = here(s.archive, q)
         s.rng = s.full_ranges()
         s.rng.update({c: list(v) for c, v in opt.get("rng", {}).items()})
         s.chosen.update(roles)
@@ -1522,7 +1565,8 @@ class Measure:
         s.selected = play
         self.play, self.seen = play, set()
         st["disp"].clear()
-        st.update(play=True, style=style or "map", pending=None)
+        lines = "lines" in more
+        st.update(play=True, style="contours" if "contours" in more else "map", pending=None, lines=lines)
         st["flip_ms"].clear()
         st["draw_ms"].clear()
         self.count, self.times, self.parts = 0, [], []

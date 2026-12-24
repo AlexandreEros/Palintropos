@@ -1,7 +1,7 @@
 """Check the derived fields of the GPU viewer against the CPU code they correspond to.
 
-Elevation, geopotential, surface pressure (stored logarithm and physical value), streamfunction and
-velocity potential, each evaluated by the engine and by the host's double-precision synthesis from
+Elevation, geopotential, surface pressure (stored logarithm and physical value), streamfunction,
+velocity potential and the wind, each evaluated by the engine and by the host's double-precision synthesis from
 the same saved coefficients. The differences are printed as diagnostics; no threshold decides.
 
 For a Williamson 5 archive it also tests the initial free surface, whose published form
@@ -16,7 +16,7 @@ import numpy as np
 
 from tropoi.representation.visual.gpu_viewer.archive import GpuArchive
 from tropoi.representation.visual.gpu_viewer.engine import Engine, SelectionError, available, unavailable
-from tropoi.spatial.transforms.host_synthesis import synthesize_latlon
+from tropoi.spatial.transforms.host_synthesis import synthesize_latlon, synthesize_wind_latlon
 
 LAT = np.linspace(-90.0, 90.0, 61)
 LON = np.arange(-180.0, 180.0, 4.0)
@@ -146,6 +146,29 @@ def check_pe(info, arch, grid, host, hs, log):
                 host((1 - w) * full[k - 1] + w * full[k]), "m² s⁻²")
 
 
+def check_wind(info, arch, log):
+    """u, v, speed and kinetic energy against the host's Helmholtz synthesis. All four share their
+    prepared coefficients, so one engine evaluates them in both orders, and each must agree."""
+    S = info.times.size - 1
+    k = info.nlev // 2 if info.solver == "pe" else 0
+    zeta = frame(arch, "zeta", S)[k]
+    delta = frame(arch, "delta", S)[k] if "delta" in info.fields else np.zeros_like(zeta)
+    u, v = synthesize_wind_latlon(zeta, delta, info.radius, LAT, LON)
+    ref = dict(u=u, v=v, wind_speed=np.hypot(u, v), kinetic_energy=0.5 * (u * u + v * v))
+    names = [q for q in ref if not unavailable(info, q)]
+    for order in (names, names[::-1]):
+        eng = Engine(arch)
+        for q in order:
+            sel = dict(quantity=q, time=dict(role="fixed", index=S), latitude=dict(role="y"), longitude=dict(role="x"),
+                       vertical=dict(role="fixed", level=k) if info.solver == "pe" else dict(role="none"))
+            compare(log, f"{q} (order {' → '.join(order)})",
+                    eng.fetch(eng.evaluate(sel, dict(latitude=LAT, longitude=LON))[0]), ref[q],
+                    "J kg⁻¹" if q == "kinetic_energy" else "m/s")
+
+
 def run(infos, log=print):
     for info in infos:
         check_archive(info, log)
+        arch = GpuArchive(info, log=lambda *_: None)
+        check_wind(info, arch, log)
+        arch.free()

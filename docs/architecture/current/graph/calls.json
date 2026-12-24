@@ -6212,6 +6212,16 @@
     },
     {
       "kind": "call",
+      "source": "tropoi.representation.visual.gpu_viewer.contours.stamp_plain",
+      "target": "tropoi.representation.visual.gpu_viewer.contours.bitmap"
+    },
+    {
+      "kind": "call",
+      "source": "tropoi.representation.visual.gpu_viewer.contours.stamp_plain",
+      "target": "tropoi.representation.visual.gpu_viewer.display.level_text"
+    },
+    {
+      "kind": "call",
       "source": "tropoi.representation.visual.gpu_viewer.display.axis_counts",
       "target": "tropoi.representation.visual.gpu_viewer.display.expanded_count"
     },
@@ -6278,7 +6288,7 @@
     {
       "kind": "call",
       "source": "tropoi.representation.visual.gpu_viewer.display.ticks",
-      "target": "tropoi.representation.visual.gpu_viewer.display.nice_step"
+      "target": "tropoi.representation.visual.gpu_viewer.overlays.nice_step"
     },
     {
       "kind": "call",
@@ -6288,7 +6298,7 @@
     {
       "kind": "call",
       "source": "tropoi.representation.visual.gpu_viewer.display.value_ticks",
-      "target": "tropoi.representation.visual.gpu_viewer.display.nice_step"
+      "target": "tropoi.representation.visual.gpu_viewer.overlays.nice_step"
     },
     {
       "kind": "constructor",
@@ -6837,6 +6847,11 @@
     },
     {
       "kind": "call",
+      "source": "tropoi.representation.visual.gpu_viewer.overlays.interval",
+      "target": "tropoi.representation.visual.gpu_viewer.overlays.nice_step"
+    },
+    {
+      "kind": "call",
       "source": "tropoi.representation.visual.gpu_viewer.picker.choose",
       "target": "tropoi.representation.visual.gpu_viewer.picker.detail"
     },
@@ -6844,6 +6859,81 @@
       "kind": "call",
       "source": "tropoi.representation.visual.gpu_viewer.picker.choose",
       "target": "tropoi.representation.visual.gpu_viewer.picker.matching"
+    },
+    {
+      "kind": "constructor",
+      "source": "tropoi.representation.visual.gpu_viewer.strokes.LineLayer",
+      "target": "tropoi.representation.visual.gpu_viewer.strokes.LineLayer.__init__"
+    },
+    {
+      "kind": "call",
+      "source": "tropoi.representation.visual.gpu_viewer.strokes.LineLayer.__init__",
+      "target": "tropoi.representation.visual.gpu_viewer.overlays.seeds"
+    },
+    {
+      "kind": "self",
+      "source": "tropoi.representation.visual.gpu_viewer.strokes.LineLayer.contours",
+      "target": "tropoi.representation.visual.gpu_viewer.strokes.LineLayer.ink"
+    },
+    {
+      "kind": "self",
+      "source": "tropoi.representation.visual.gpu_viewer.strokes.LineLayer.contours",
+      "target": "tropoi.representation.visual.gpu_viewer.strokes.LineLayer.map_axes"
+    },
+    {
+      "kind": "self",
+      "source": "tropoi.representation.visual.gpu_viewer.strokes.LineLayer.contours",
+      "target": "tropoi.representation.visual.gpu_viewer.strokes.LineLayer.splat"
+    },
+    {
+      "kind": "call",
+      "source": "tropoi.representation.visual.gpu_viewer.strokes.LineLayer.draw",
+      "target": "tropoi.representation.visual.gpu_viewer.overlays.contour_unit"
+    },
+    {
+      "kind": "call",
+      "source": "tropoi.representation.visual.gpu_viewer.strokes.LineLayer.draw",
+      "target": "tropoi.representation.visual.gpu_viewer.overlays.interval"
+    },
+    {
+      "kind": "call",
+      "source": "tropoi.representation.visual.gpu_viewer.strokes.LineLayer.draw",
+      "target": "tropoi.representation.visual.gpu_viewer.overlays.refusal"
+    },
+    {
+      "kind": "self",
+      "source": "tropoi.representation.visual.gpu_viewer.strokes.LineLayer.draw",
+      "target": "tropoi.representation.visual.gpu_viewer.strokes.LineLayer.contours"
+    },
+    {
+      "kind": "self",
+      "source": "tropoi.representation.visual.gpu_viewer.strokes.LineLayer.draw",
+      "target": "tropoi.representation.visual.gpu_viewer.strokes.LineLayer.extremes"
+    },
+    {
+      "kind": "self",
+      "source": "tropoi.representation.visual.gpu_viewer.strokes.LineLayer.draw",
+      "target": "tropoi.representation.visual.gpu_viewer.strokes.LineLayer.streamlines"
+    },
+    {
+      "kind": "call",
+      "source": "tropoi.representation.visual.gpu_viewer.strokes.LineLayer.ink",
+      "target": "tropoi.representation.visual.gpu_viewer.strokes.inks"
+    },
+    {
+      "kind": "self",
+      "source": "tropoi.representation.visual.gpu_viewer.strokes.LineLayer.streamlines",
+      "target": "tropoi.representation.visual.gpu_viewer.strokes.LineLayer.ink"
+    },
+    {
+      "kind": "self",
+      "source": "tropoi.representation.visual.gpu_viewer.strokes.LineLayer.streamlines",
+      "target": "tropoi.representation.visual.gpu_viewer.strokes.LineLayer.map_axes"
+    },
+    {
+      "kind": "self",
+      "source": "tropoi.representation.visual.gpu_viewer.strokes.LineLayer.streamlines",
+      "target": "tropoi.representation.visual.gpu_viewer.strokes.LineLayer.splat"
     },
     {
       "kind": "call",
@@ -6919,6 +7009,11 @@
       "kind": "self",
       "source": "tropoi.representation.visual.gpu_viewer.window.Measure.next",
       "target": "tropoi.representation.visual.gpu_viewer.window.Measure.finish"
+    },
+    {
+      "kind": "call",
+      "source": "tropoi.representation.visual.gpu_viewer.window.Measure.next",
+      "target": "tropoi.representation.visual.gpu_viewer.window.here"
     },
     {
       "kind": "self",
@@ -7233,6 +7328,11 @@
     {
       "kind": "call",
       "source": "tropoi.representation.visual.gpu_viewer.window.run",
+      "target": "tropoi.representation.visual.gpu_viewer.contours.stamp_plain"
+    },
+    {
+      "kind": "call",
+      "source": "tropoi.representation.visual.gpu_viewer.window.run",
       "target": "tropoi.representation.visual.gpu_viewer.contours.tiles_for"
     },
     {
@@ -7269,6 +7369,21 @@
       "kind": "call",
       "source": "tropoi.representation.visual.gpu_viewer.window.run",
       "target": "tropoi.representation.visual.gpu_viewer.engine.unavailable"
+    },
+    {
+      "kind": "call",
+      "source": "tropoi.representation.visual.gpu_viewer.window.run",
+      "target": "tropoi.representation.visual.gpu_viewer.overlays.refusal"
+    },
+    {
+      "kind": "instantiate",
+      "source": "tropoi.representation.visual.gpu_viewer.window.run",
+      "target": "tropoi.representation.visual.gpu_viewer.strokes.LineLayer"
+    },
+    {
+      "kind": "call",
+      "source": "tropoi.representation.visual.gpu_viewer.window.run",
+      "target": "tropoi.representation.visual.gpu_viewer.strokes.inks"
     },
     {
       "kind": "instantiate",
@@ -25464,6 +25579,13 @@
       "type": "function"
     },
     {
+      "id": "tropoi.representation.visual.gpu_viewer.contours.stamp_plain",
+      "kind": "function",
+      "module": "tropoi.representation.visual.gpu_viewer.contours",
+      "qualname": "stamp_plain",
+      "type": "function"
+    },
+    {
       "id": "tropoi.representation.visual.gpu_viewer.contours.tiles_for",
       "kind": "function",
       "module": "tropoi.representation.visual.gpu_viewer.contours",
@@ -25527,13 +25649,6 @@
       "type": "function"
     },
     {
-      "id": "tropoi.representation.visual.gpu_viewer.display.nice_step",
-      "kind": "function",
-      "module": "tropoi.representation.visual.gpu_viewer.display",
-      "qualname": "nice_step",
-      "type": "function"
-    },
-    {
       "id": "tropoi.representation.visual.gpu_viewer.display.pixel_bracket",
       "kind": "function",
       "module": "tropoi.representation.visual.gpu_viewer.display",
@@ -25552,6 +25667,13 @@
       "kind": "function",
       "module": "tropoi.representation.visual.gpu_viewer.display",
       "qualname": "power_text",
+      "type": "function"
+    },
+    {
+      "id": "tropoi.representation.visual.gpu_viewer.display.short_text",
+      "kind": "function",
+      "module": "tropoi.representation.visual.gpu_viewer.display",
+      "qualname": "short_text",
       "type": "function"
     },
     {
@@ -26136,6 +26258,48 @@
       "type": "function"
     },
     {
+      "id": "tropoi.representation.visual.gpu_viewer.overlays.Lines",
+      "kind": "class",
+      "module": "tropoi.representation.visual.gpu_viewer.overlays",
+      "qualname": "Lines",
+      "type": "class"
+    },
+    {
+      "id": "tropoi.representation.visual.gpu_viewer.overlays.contour_unit",
+      "kind": "function",
+      "module": "tropoi.representation.visual.gpu_viewer.overlays",
+      "qualname": "contour_unit",
+      "type": "function"
+    },
+    {
+      "id": "tropoi.representation.visual.gpu_viewer.overlays.interval",
+      "kind": "function",
+      "module": "tropoi.representation.visual.gpu_viewer.overlays",
+      "qualname": "interval",
+      "type": "function"
+    },
+    {
+      "id": "tropoi.representation.visual.gpu_viewer.overlays.nice_step",
+      "kind": "function",
+      "module": "tropoi.representation.visual.gpu_viewer.overlays",
+      "qualname": "nice_step",
+      "type": "function"
+    },
+    {
+      "id": "tropoi.representation.visual.gpu_viewer.overlays.refusal",
+      "kind": "function",
+      "module": "tropoi.representation.visual.gpu_viewer.overlays",
+      "qualname": "refusal",
+      "type": "function"
+    },
+    {
+      "id": "tropoi.representation.visual.gpu_viewer.overlays.seeds",
+      "kind": "function",
+      "module": "tropoi.representation.visual.gpu_viewer.overlays",
+      "qualname": "seeds",
+      "type": "function"
+    },
+    {
       "id": "tropoi.representation.visual.gpu_viewer.picker.choose",
       "kind": "function",
       "module": "tropoi.representation.visual.gpu_viewer.picker",
@@ -26154,6 +26318,83 @@
       "kind": "function",
       "module": "tropoi.representation.visual.gpu_viewer.picker",
       "qualname": "matching",
+      "type": "function"
+    },
+    {
+      "id": "tropoi.representation.visual.gpu_viewer.strokes.LineLayer",
+      "kind": "class",
+      "module": "tropoi.representation.visual.gpu_viewer.strokes",
+      "qualname": "LineLayer",
+      "type": "class"
+    },
+    {
+      "id": "tropoi.representation.visual.gpu_viewer.strokes.LineLayer.__init__",
+      "kind": "method",
+      "module": "tropoi.representation.visual.gpu_viewer.strokes",
+      "qualname": "LineLayer.__init__",
+      "type": "function"
+    },
+    {
+      "id": "tropoi.representation.visual.gpu_viewer.strokes.LineLayer.contours",
+      "kind": "method",
+      "module": "tropoi.representation.visual.gpu_viewer.strokes",
+      "qualname": "LineLayer.contours",
+      "type": "function"
+    },
+    {
+      "id": "tropoi.representation.visual.gpu_viewer.strokes.LineLayer.draw",
+      "kind": "method",
+      "module": "tropoi.representation.visual.gpu_viewer.strokes",
+      "qualname": "LineLayer.draw",
+      "type": "function"
+    },
+    {
+      "id": "tropoi.representation.visual.gpu_viewer.strokes.LineLayer.extremes",
+      "kind": "method",
+      "module": "tropoi.representation.visual.gpu_viewer.strokes",
+      "qualname": "LineLayer.extremes",
+      "type": "function"
+    },
+    {
+      "id": "tropoi.representation.visual.gpu_viewer.strokes.LineLayer.grid",
+      "kind": "property",
+      "module": "tropoi.representation.visual.gpu_viewer.strokes",
+      "qualname": "LineLayer.grid",
+      "type": "function"
+    },
+    {
+      "id": "tropoi.representation.visual.gpu_viewer.strokes.LineLayer.ink",
+      "kind": "method",
+      "module": "tropoi.representation.visual.gpu_viewer.strokes",
+      "qualname": "LineLayer.ink",
+      "type": "function"
+    },
+    {
+      "id": "tropoi.representation.visual.gpu_viewer.strokes.LineLayer.map_axes",
+      "kind": "method",
+      "module": "tropoi.representation.visual.gpu_viewer.strokes",
+      "qualname": "LineLayer.map_axes",
+      "type": "function"
+    },
+    {
+      "id": "tropoi.representation.visual.gpu_viewer.strokes.LineLayer.splat",
+      "kind": "method",
+      "module": "tropoi.representation.visual.gpu_viewer.strokes",
+      "qualname": "LineLayer.splat",
+      "type": "function"
+    },
+    {
+      "id": "tropoi.representation.visual.gpu_viewer.strokes.LineLayer.streamlines",
+      "kind": "method",
+      "module": "tropoi.representation.visual.gpu_viewer.strokes",
+      "qualname": "LineLayer.streamlines",
+      "type": "function"
+    },
+    {
+      "id": "tropoi.representation.visual.gpu_viewer.strokes.inks",
+      "kind": "function",
+      "module": "tropoi.representation.visual.gpu_viewer.strokes",
+      "qualname": "inks",
       "type": "function"
     },
     {
