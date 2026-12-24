@@ -25,6 +25,7 @@ import math
 import numpy as np
 
 from .engine import COORDINATES, QUANTITIES, coordinates, has_vertical, native_nodes
+from .overlays import nice_step
 
 #: evaluated points (time x level x latitude x longitude) one frame may cost
 DEFAULT_BUDGET = 16_000_000
@@ -222,13 +223,6 @@ def build(info, sel, pw: int, ph: int, budget: int = DEFAULT_BUDGET, sigma_scale
         n = spec["positions"].size                 # mark the discrete samples when they are few
         lay["dots"] = COORDINATES[spec["coordinate"]].discrete and n <= 200
     return lay
-
-
-def nice_step(raw: float) -> float:
-    """The smallest of 1, 2, 2.5, 5 x 10^k at least ``raw`` (the Viewer's niceStep)."""
-    base = 10.0 ** math.floor(math.log10(raw))
-    step = next(f * base for f in (1, 2, 2.5, 5, 10) if f * base >= raw * (1 - 1e-12))
-    return float(f"{step:.3g}")
 
 
 def value_ticks(lo: float, hi: float, npx: int, max_ticks: int = 8):

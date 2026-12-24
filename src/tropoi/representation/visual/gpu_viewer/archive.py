@@ -81,15 +81,14 @@ class ArchiveInfo:
 
     def on(self, q) -> "ArchiveInfo":
         """The axes quantity ``q`` is saved on: this archive's own for a spectral
-        quantity; for a gridded one its times and levels in their place."""
+        quantity; for a gridded one its times, and its levels if it has any, in their place."""
         if q.grid is None:
             return self
         view = self._views.get(q.id)
         if view is None:
             g = self.grids[q.id]
-            view = self._views[q.id] = replace(
-                self, times=g.times, full_levels=g.levels, interfaces=g.faces,
-                vertical=g.vertical, gridded=True)
+            own = dict(full_levels=g.levels, interfaces=g.faces, vertical=g.vertical) if g.levels is not None else {}
+            view = self._views[q.id] = replace(self, times=g.times, gridded=True, **own)
         return view
 
     def __post_init__(self):

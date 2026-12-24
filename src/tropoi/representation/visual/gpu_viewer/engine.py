@@ -229,7 +229,49 @@ def has_vertical(info, q: Quantity) -> bool:
 # Kernels
 # ----------------------------------------------------------------------------
 
-_SRC = r"""
+#: helpers the display kernels and the overlay kernels (strokes.py) share
+SHARED = r"""
+// Distance in pixels to the nearest contour line (a multiple k of the interval, inside the
+// limits) crossing the 3 x 3 neighbourhood; 1e9 when none does. g = levels per pixel.
+__device__ __forceinline__ float contour_distance(const float* __restrict__ F, int pw, int ph, int px,
+        int py, float inv, float klo, float khi, float* k_out, float* g_out)
+{
+    const float* c = F + (long long)py * pw + px;
+    float f = c[0] * inv;
+    if (isnan(f)) return 1e9f;
+    float k = rintf(f);
+    if (k < klo || k > khi) return 1e9f;
+    float a = f, b = f;
+    int xm = px > 0 ? -1 : 0, xp = px < pw - 1 ? 1 : 0, ym = py > 0 ? -1 : 0, yp = py < ph - 1 ? 1 : 0;
+    for (int j = ym; j <= yp; ++j) for (int i = xm; i <= xp; ++i) {
+        float v = c[j * pw + i] * inv;
+        a = fminf(a, v); b = fmaxf(b, v);              // NaN neighbours are ignored
+    }
+    if (!(a < k && b >= k)) return 1e9f;
+    float l = c[xm] * inv, r = c[xp] * inv, d = c[ym * pw] * inv, u = c[yp * pw] * inv;
+    int nx = xp - xm, ny = yp - ym;
+    if (isnan(l)) { l = f; nx = xp; }
+    if (isnan(r)) { r = f; nx -= xp; }
+    if (isnan(d)) { d = f; ny = yp; }
+    if (isnan(u)) { u = f; ny -= yp; }
+    float gx = nx > 0 ? (r - l) / nx : 0.f, gy = ny > 0 ? (u - d) / ny : 0.f;
+    float g = sqrtf(gx * gx + gy * gy);
+    *k_out = k; *g_out = g;
+    return g > 0.f ? fabsf(f - k) / g : 1e9f;
+}
+
+__device__ __forceinline__ unsigned int blend(unsigned int c, unsigned int ink, float a)
+{
+    unsigned int out = 0xFF000000u;
+    for (int s = 0; s < 24; s += 8) {
+        float x = (float)((c >> s) & 255u), y = (float)((ink >> s) & 255u);
+        out |= (unsigned int)(x + a * (y - x) + 0.5f) << s;
+    }
+    return out;
+}
+"""
+
+_SRC = SHARED + r"""
 extern "C" {
 
 // Orthonormal P_lm(x) with the Condon-Shortley phase (host_synthesis._order_sums
@@ -648,49 +690,11 @@ __global__ void resample(const float* __restrict__ V, int nx,
     F[(long long)py * pw + px] = (w < 1.f ? (1.f - w) * lo : 0.f) + (w > 0.f ? w * hi : 0.f);
 }
 
-// Distance in pixels to the nearest contour line (a multiple k of the interval, inside the
-// limits) crossing the 3 x 3 neighbourhood; 1e9 when none does. g = levels per pixel.
-__device__ __forceinline__ float contour_distance(const float* __restrict__ F, int pw, int ph, int px,
-        int py, float inv, float klo, float khi, float* k_out, float* g_out)
-{
-    const float* c = F + (long long)py * pw + px;
-    float f = c[0] * inv;
-    if (isnan(f)) return 1e9f;
-    float k = rintf(f);
-    if (k < klo || k > khi) return 1e9f;
-    float a = f, b = f;
-    int xm = px > 0 ? -1 : 0, xp = px < pw - 1 ? 1 : 0, ym = py > 0 ? -1 : 0, yp = py < ph - 1 ? 1 : 0;
-    for (int j = ym; j <= yp; ++j) for (int i = xm; i <= xp; ++i) {
-        float v = c[j * pw + i] * inv;
-        a = fminf(a, v); b = fmaxf(b, v);              // NaN neighbours are ignored
-    }
-    if (!(a < k && b >= k)) return 1e9f;
-    float l = c[xm] * inv, r = c[xp] * inv, d = c[ym * pw] * inv, u = c[yp * pw] * inv;
-    int nx = xp - xm, ny = yp - ym;
-    if (isnan(l)) { l = f; nx = xp; }
-    if (isnan(r)) { r = f; nx -= xp; }
-    if (isnan(d)) { d = f; ny = yp; }
-    if (isnan(u)) { u = f; ny -= yp; }
-    float gx = nx > 0 ? (r - l) / nx : 0.f, gy = ny > 0 ? (u - d) / ny : 0.f;
-    float g = sqrtf(gx * gx + gy * gy);
-    *k_out = k; *g_out = g;
-    return g > 0.f ? fabsf(f - k) / g : 1e9f;
-}
-
 __device__ __forceinline__ unsigned int lookup(const unsigned int* __restrict__ lut, int nlut,
                                                float v, float lo, float hi)
 {
     float t = fminf(fmaxf((v - lo) / fmaxf(hi - lo, 1e-30f), 0.f), 1.f);
     return lut[(int)(t * (nlut - 1) + 0.5f)];
-}
-__device__ __forceinline__ unsigned int blend(unsigned int c, unsigned int ink, float a)
-{
-    unsigned int out = 0xFF000000u;
-    for (int s = 0; s < 24; s += 8) {
-        float x = (float)((c >> s) & 255u), y = (float)((ink >> s) & 255u);
-        out |= (unsigned int)(x + a * (y - x) + 0.5f) << s;
-    }
-    return out;
 }
 // Black on light colours, white on dark ones (contours.ink does the same on the host).
 __device__ __forceinline__ unsigned int ink_on(unsigned int c)
@@ -1764,7 +1768,7 @@ class Engine:
             Ph = self.memo.get(("Ph0",))
             if Ph is None:
                 Ph = self.memo[("Ph0",)] = self.phases(plan.lon_rad, True)
-        ckey = _key(q.id, self.layout, plan.tptr, plan.ts, plan.tw, plan.kptr, plan.kl, plan.kw,
+        ckey = _key(q.bases, self.layout, plan.tptr, plan.ts, plan.tw, plan.kptr, plan.kl, plan.kw,
                     np.zeros(0) if plan.band is None else plan.band)
         band = self.band_all if plan.band is None else self.up(plan.band)[0]
         return dict(band=band, plan=plan, q=q, src=src, ss=ss, sr=sr, nB=nB, nBo=nBo, nT=nT, nK=nK, nPhi=nPhi, nLam=nLam,
@@ -1788,7 +1792,7 @@ class Engine:
                             *d["b"], np.int32(nB), self.ilap_d, x["band"], np.int32(nk), self.arch.static, C))
             self.memo[("C",) + ck] = C          # chunks too: the LRU bounds the bytes
         mark("prepare")
-        gk = ("G", ck, x["lat_key"], Mc) + ((x["ph_key"],) if x["gemm_avg"] else ())
+        gk = ("G", ck, q.wind, x["lat_key"], Mc) + ((x["ph_key"],) if x["gemm_avg"] else ())
         G = self.memo.get(gk)
         if G is None and x["gemm_avg"]:
             phk = x["phk"]

@@ -18,7 +18,7 @@ from check_window import Drive
 from tropoi.representation.visual.gpu_viewer import display, window
 from tropoi.representation.visual.gpu_viewer.archive import GpuArchive, gauss_nodes, triangle
 from tropoi.representation.visual.gpu_viewer.engine import (QUANTITIES, Engine, SelectionError, available,
-                                                            in_range, layer_weights, native_nodes)
+                                                            has_vertical, in_range, layer_weights, native_nodes)
 
 
 def check_arrays(arch, info, log):
@@ -67,7 +67,7 @@ def check_values(eng, archive, log):
     for q in [q for q in available(archive) if q.grid]:
         info, F = archive.on(q), reference(archive, q.id)
         S, K = F.shape[:2]
-        vert = info.full_levels is not None
+        vert = has_vertical(info, q)
         fixed = dict(role="fixed", level=K - 1) if vert else dict(role="none")
         last, X, Y = dict(role="fixed", index=S - 1), dict(role="x"), dict(role="y")
         TX, mean = dict(X, first=0, last=S - 1), dict(role="reduce", op="mean")
@@ -116,7 +116,7 @@ def check_against_viewer(eng, archive, log):
         info = archive.on(QUANTITIES[q])
         S = info.times.size - 1
         Y, X = dict(role="y"), dict(role="x")
-        depth = None if info.full_levels is None else float(info.full_levels[1])
+        depth = None if not has_vertical(info, QUANTITIES[q]) else float(info.full_levels[1])
         vert = dict(role="none") if depth is None else dict(role="fixed", level=1)
         got = eng.fetch(eng.evaluate(dict(quantity=q, time=dict(role="fixed", index=S), vertical=vert,
                                           latitude=Y, longitude=X))[0]).astype(np.float64)
@@ -157,7 +157,7 @@ class GridDrive(Drive):
             if q.id in ("ground_temperature", "surface_temperature", "net_down", "lw_up"):
                 self.shot(q.id)
         self.log(f"window: {', '.join(q.id for q in available(archive))}: each drawn")
-        gridded = [q for q in available(archive) if q.grid and archive.on(q).full_levels is not None]
+        gridded = [q for q in available(archive) if q.grid and has_vertical(archive.on(q), q)]
         for q in gridded:                               # time against level, then playback of time
             self.click("q:" + q.id)
             self.click("r:latitude:mean")
