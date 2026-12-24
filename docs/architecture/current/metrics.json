@@ -2,7 +2,7 @@
   "atlas": {
     "call_edges": 3589,
     "call_sites_omitted_by_cap": 67,
-    "call_sites_recorded": 4705,
+    "call_sites_recorded": 4706,
     "import_edges": 691,
     "import_sites_omitted_by_cap": 0,
     "import_sites_recorded": 788,
@@ -180,14 +180,14 @@
         "sha256": "1dcfeb9400fd06152e45cd607c8648f54d8fa8f41c02b0fcd8ee9310a03c28a4"
       }
     ],
-    "source_lines_embedded": 26300
+    "source_lines_embedded": 26305
   },
   "call_graph": {
     "call_sites": {
-      "builtin": 6026,
+      "builtin": 6027,
       "external": 4005,
-      "internal": 4761,
-      "unresolved": 6717
+      "internal": 4762,
+      "unresolved": 6723
     },
     "edges_by_kind": {
       "call": 2186,
@@ -1441,7 +1441,7 @@
     "package": "tropoi",
     "src": "src",
     "working_tree": {
-      "base_commit": "d6bb41e91c031d2b663d9cbf7f229d1b14f2cebc",
+      "base_commit": "f3c6e0bd3429a7bdc0bb17cda079e3bf26beedff",
       "generator": {
         "changes": [],
         "files": {
@@ -1564,7 +1564,7 @@
           "src/tropoi/representation/visual/gpu_viewer/picker.py": "332f2630eaeacad8190f51405f1e2059e78d71fa291ebfe0b748ee4e832e2d9b",
           "src/tropoi/representation/visual/gpu_viewer/strokes.py": "223f98a93aa722e0161c36654b6a1b970f99c32480fe8eebf4efe2db37a86391",
           "src/tropoi/representation/visual/gpu_viewer/terrain.py": "d5cf6310a4d89f482514e8d607ea6b436c4b54e227af7f38da83dd9710aaf54b",
-          "src/tropoi/representation/visual/gpu_viewer/window.py": "7173ea2d978d69a850ecd50a6803fc2a408dc9a1c59912538e08090827c88102",
+          "src/tropoi/representation/visual/gpu_viewer/window.py": "2552877b9e29dbe6f508e25f55550a1fb176b5808a1e4984c80aed530d4e62d6",
           "src/tropoi/representation/visual/grid_adapter.py": "d94cda5d2d2dc927c10bd583716edf2def6284deeba994ceae192b05a8a6e34b",
           "src/tropoi/representation/visual/held_suarez_climate.py": "a529dfca7210d06accef630e1a32c4fac04d0b7659da2d5db72b11cf8f9dff4d",
           "src/tropoi/representation/visual/matplotlib_renderer.py": "5421b11b634cd37932e7064ea7a6d6ce7cd541a3a912724473a40e0a99d8b804",
@@ -1715,7 +1715,7 @@
           "src/tropoi/temporal/tendencies/primitive_equations.py": "d9be647815c62660fa92d6d90047503ed447f9c563860a51d34636e9fb18f249",
           "src/tropoi/temporal/tendencies/shallow_water.py": "7ae521f2378824e89f88bc467fc99321d1ef4224b037c865137e076a601da3c8"
         },
-        "sha256": "182ca8d62f47d6117a345cd64b27bd076e7572b04214d7e70e4ef19d5771bc74",
+        "sha256": "fabb0f88b88d8ae96d46bb7406526ac7521248d48572597e5e11ece362102cfa",
         "status": "clean"
       }
     }
