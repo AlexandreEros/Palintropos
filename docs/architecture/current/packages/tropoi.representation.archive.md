@@ -109,8 +109,9 @@ flowchart LR
     p_tropoi_orepresentation_ovisual -->|3| n_tropoi_orepresentation_oarchive_otrop
     p_tropoi_orepresentation_ovisual -->|1| n_tropoi_orepresentation_oarchive_oviewer__manifest
     p_tropoi_orepresentation_ovisual -.->|1| n_tropoi_orepresentation_oarchive_owriter
-    p_tropoi_orepresentation_ovisual_ogpu__viewer -->|1| n_tropoi_orepresentation_oarchive_olocal__resource
-    p_tropoi_orepresentation_ovisual_ogpu__viewer -->|2| n_tropoi_orepresentation_oarchive_otrop
+    p_tropoi_orepresentation_ovisual_ogpu__viewer -->|2| n_tropoi_orepresentation_oarchive_olocal__resource
+    p_tropoi_orepresentation_ovisual_ogpu__viewer -->|1| n_tropoi_orepresentation_oarchive_oprepared__terrain
+    p_tropoi_orepresentation_ovisual_ogpu__viewer -->|3| n_tropoi_orepresentation_oarchive_otrop
     p_tropoi_orepresentation_ovisual_ogpu__viewer -->|1| n_tropoi_orepresentation_oarchive_oviewer__manifest
     p_tropoi_orun -.->|1| n_tropoi_orepresentation_oarchive_ocapsule
     p_tropoi_orun -.->|1| n_tropoi_orepresentation_oarchive_oschema

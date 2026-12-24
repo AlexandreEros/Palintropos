@@ -35,7 +35,7 @@ Index: [all packages](../index.md) · parent [`tropoi.representation`](tropoi.re
 | `tropoi.representation.visual.timeline` | code | `FigureFrame`, `FigureTimeline` | `build_timeline_overview`, `render_figure_timeline`, `render_snapshot_product`, `resolve_figure_normalizations`, `select_representative_frame_indices` |
 | `tropoi.representation.visual.viewer_atmosphere` | code | – | `density`, `describe`, `finish`, `ground_row`, `helmholtz`, `plan`, `post`, `samples` |
 | `tropoi.representation.visual.viewer_columns` | code | `ColumnArchiveProvider` | `describe` |
-| `tropoi.representation.visual.viewer_fields` | code | `FrameProvider` | – |
+| `tropoi.representation.visual.viewer_fields` | code | `FrameProvider` | `cone_coefficients` |
 | `tropoi.representation.visual.viewer_server` | code | `ViewerServer`, `ViewerSession`, `_Handler` | `encode_frame`, `provider_for`, `serve` |
 | `tropoi.representation.visual.views` | code | `Arrows`, `AutoVectors`, `Complexity`, `Contours`, `Drift`, `Grid`, `Map`, `Overview`, `Sigma`, `StreamfunctionContours`, `Streamlines`, `Style` | `describe`, `parse_time` |
 | `tropoi.representation.visual.vorticity_viewer` | code | `VorticityViewer` | – |
@@ -87,6 +87,7 @@ flowchart LR
     p_tropoi_ophysics["package physics"]
     p_tropoi_orepresentation_oarchive["package representation.archive"]
     p_tropoi_orepresentation_odiagnostics["package representation.diagnostics"]
+    p_tropoi_orepresentation_ovisual_ogpu__viewer["package representation.visual.gpu#95;viewer"]
     p_tropoi_orun_obve["package run.bve"]
     p_tropoi_orun_ocustom["package run.custom"]
     p_tropoi_orun_ope["package run.pe"]
@@ -179,6 +180,7 @@ flowchart LR
     p_tropoi_orepresentation_oarchive -.->|2| n_tropoi_orepresentation_ovisual_osky
     p_tropoi_orepresentation_oarchive -.->|1| n_tropoi_orepresentation_ovisual_osnapshot
     p_tropoi_orepresentation_oarchive -.->|1| n_tropoi_orepresentation_ovisual_oviewer__columns
+    p_tropoi_orepresentation_ovisual_ogpu__viewer -.->|1| n_tropoi_orepresentation_ovisual_oviewer__fields
     p_tropoi_orun_obve -->|1| n_tropoi_orepresentation_ovisual_obve
     p_tropoi_orun_obve -->|1| n_tropoi_orepresentation_ovisual_orenderers
     p_tropoi_orun_obve -->|1| n_tropoi_orepresentation_ovisual_ovorticity__viewer
@@ -230,6 +232,7 @@ flowchart LR
     class p_tropoi_ophysics other
     class p_tropoi_orepresentation_oarchive other
     class p_tropoi_orepresentation_odiagnostics other
+    class p_tropoi_orepresentation_ovisual_ogpu__viewer other
     class p_tropoi_orun_obve other
     class p_tropoi_orun_ocustom other
     class p_tropoi_orun_ope other
