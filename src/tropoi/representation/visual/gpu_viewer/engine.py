@@ -138,6 +138,7 @@ class Quantity:
 
 #: Helmholtz parts of the wind (psi from zeta; chi from delta, zero in a BVE archive).
 WIND = (("psi", "zeta"), ("chi", "delta"))
+CONSERVATIVE = (("psi", ""), ("chi", "delta"))
 
 #: elevation (m) of the lower boundary: one static row beside the saved states
 ELEVATION = ("static", "terrain")
@@ -167,6 +168,9 @@ QUANTITIES = {q.id: q for q in (
              True, False),
     Quantity("psi", "Streamfunction", "ψ", "m² s⁻¹", (("psi", "zeta"),), FN_SUM, True, True, True, listed=False),
     Quantity("chi", "Velocity potential", "χ", "m² s⁻¹", (("chi", "delta"),), FN_SUM, True, True, True, listed=False),
+    # the conservative wind grad chi: the wind stage with an absent, hence zero, streamfunction
+    Quantity("u_div", "Eastward conservative wind", "u", "m s⁻¹", CONSERVATIVE, FN_FIRST, True, True, True, 1, listed=False),
+    Quantity("v_div", "Northward conservative wind", "v", "m s⁻¹", CONSERVATIVE, FN_FIRST, True, True, True, 2, listed=False),
     *(Quantity(i, name, symbol, units, (), FN_FIRST, False, levels, signed, grid=i)
       for i, name, symbol, units, levels, signed in (
           ("surface_temperature", "Surface temperature", "Tₛ", "K", False, False),
@@ -193,7 +197,7 @@ def unavailable(info, qid) -> str:
     q = QUANTITIES[qid]
     if q.grid is not None:
         return "" if q.grid in info.grids else "this archive does not hold it"
-    missing = {f for k, f in q.bases if k not in ("chi", "static")} - set(info.fields)
+    missing = {f for k, f in q.bases if f and k not in ("chi", "static")} - set(info.fields)
     if q.id == "chi" and "delta" not in info.fields:
         missing = {"delta"}
     if missing:

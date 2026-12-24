@@ -253,6 +253,14 @@ def power_text(x: float) -> str:
     return f"{v:.3g}" if 1e-3 <= v < 1e4 else f"{v:.2g}".replace("e+0", "e").replace("e-0", "e-").replace("e+", "e")
 
 
+def short_text(v: float) -> str:
+    """A limit in at most eight characters, so that it fits beside the colour bar."""
+    if v == 0 or 1e-3 <= abs(v) < 1e4:
+        return f"{v:.4g}"
+    m, e = f"{v:.2e}".split("e")
+    return f"{m}e{int(e)}"
+
+
 def level_text(v: float, step: float) -> str:
     """A multiple of ``step`` written with the digits the step needs."""
     if abs(v) < step * 1e-6:

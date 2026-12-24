@@ -1,9 +1,10 @@
-"""Check what the GPU viewer draws over a map: every arrow against the host's own wind.
+"""Check the lines the GPU viewer draws over a map against the host's double-precision synthesis.
 
-The strokes the kernels produce are read back and compared with the double-precision synthesis of
-the same saved coefficients: an arrow on a ψ contour with the rotational wind at its foot, one on a
-χ contour with the divergent wind, each through the map's projection. The foot itself must lie on
-its contour. The numbers are diagnostics.
+What the kernels produced is read back: every arrow on a ψ contour is compared with the rotational
+wind at its foot, every segment of a streamline with the wind it claims to follow (full, or
+conservative) at its middle, through the map's projection written out again here, and every contour
+label with the field at its anchor. Some streamlines are also traced by the globe's integrator
+(PR #91) from the same seeds. The numbers are diagnostics.
 """
 from __future__ import annotations
 
@@ -14,90 +15,135 @@ from check_fields import frame
 from tropoi.representation.visual.gpu_viewer import contours, display, overlays
 from tropoi.representation.visual.gpu_viewer.archive import GpuArchive
 from tropoi.representation.visual.gpu_viewer.engine import Engine, unavailable
-from tropoi.representation.visual.gpu_viewer.strokes import Overlays
-from tropoi.representation.visual.gpu_viewer.window import overlay_layout, overlay_range, overlay_selection
-from tropoi.spatial.laplacian import laplacian_eigenvalues
+from tropoi.representation.visual.gpu_viewer.strokes import MESH, LineLayer
+from tropoi.representation.visual.sphere_streamlines import integrate_streamlines
 from tropoi.spatial.transforms.host_synthesis import synthesize_latlon, synthesize_wind_latlon
 
 PW, PH = 862, 558
 
 
-def points_of(px, py, lon_on_x):
+def points_of(x, y, lon_on_x):
     """(latitude, longitude) of pixel positions."""
-    a, b = (px, py) if lon_on_x else (py, px)
+    a, b = (x, y) if lon_on_x else (y, x)
     n, m = (PW, PH) if lon_on_x else (PH, PW)
     return b / m * 180.0 - 90.0, a / n * 360.0 - 180.0
 
 
-def at_points(synth, lat, lon):
-    return np.array([np.array(synth([a], [b])).reshape(-1) for a, b in zip(lat, lon)])
+def host_wind(zeta, delta, radius, lat, lon):
+    """(u, v) at scattered points, synthesised one latitude at a time."""
+    return np.array([np.array(synthesize_wind_latlon(zeta, delta, radius, [a], [b])).reshape(-1)
+                     for a, b in zip(lat, lon)])
 
 
-def on_map(u, v, lat, lon_on_x):
-    """Unit pixel direction of the wind (u, v): the projection written out independently."""
-    e = u / np.cos(np.radians(lat)) * (PW if lon_on_x else PH) / 360.0
-    n = v * (PH if lon_on_x else PW) / 180.0
-    d = np.stack([e, n] if lon_on_x else [n, e], -1)
-    return d / np.linalg.norm(d, axis=-1, keepdims=True)
+def angles(d, uv, lat, lon_on_x):
+    """Degrees between pixel directions ``d`` and the image of the wind on the map."""
+    e = uv[:, 0] / np.cos(np.radians(lat)) * (PW if lon_on_x else PH) / 360.0
+    n = uv[:, 1] * (PH if lon_on_x else PW) / 180.0
+    w = np.stack([e, n] if lon_on_x else [n, e], -1)
+    c = (d * w).sum(-1) / np.linalg.norm(d, axis=-1) / np.linalg.norm(w, axis=-1)
+    return np.degrees(np.arccos(np.clip(c, -1, 1)))
 
 
-def angle(a, b):
-    return np.degrees(np.arccos(np.clip((a * b).sum(-1), -1, 1)))
+def spread(x):
+    return f"median {np.median(x):.3g}, 99 % below {np.percentile(x, 99):.3g}, max {x.max():.3g}"
 
 
-def map_sel(info, qid, index, lon_on_x=True):
-    levels = info.solver == "pe"
-    return dict(quantity=qid, time=dict(role="fixed", index=index),
-                vertical=dict(role="fixed", level=info.nlev // 3) if levels else dict(role="none"),
-                latitude=dict(role="y" if lon_on_x else "x"), longitude=dict(role="x" if lon_on_x else "y"))
-
-
-def check_contours(info, eng, arch, log):
-    over = Overlays(eng, PW, PH)
-    S = info.times.size - 1
-    k = info.nlev // 3 if info.solver == "pe" else 0
-    inv = np.zeros(arch.L + 1)
-    inv[1:] = 1.0 / laplacian_eigenvalues(arch.L, info.radius)[1:]
-    for oid, source in (("psi", "zeta"), ("chi", "delta")):
-        if unavailable(info, oid):
-            log(f"{oid}: {unavailable(info, oid)}")
+def check_archive(info, arch, log):
+    eng = Engine(arch)
+    layer = LineLayer(eng, PW, PH)
+    S, k, a = info.times.size - 1, info.nlev // 3 if info.solver == "pe" else 0, info.radius
+    zeta = frame(arch, "zeta", S)[k]
+    delta = frame(arch, "delta", S)[k] if "delta" in info.fields else np.zeros_like(zeta)
+    none = np.zeros_like(zeta)
+    log(f"{info.run_id[:40]}, last state" + (f", level {k}" if info.solver == "pe" else ""))
+    for q, line in overlays.LINES.items():
+        if unavailable(info, q):
             continue
-        lm = frame(arch, source, S)[k]
-        zero = np.zeros_like(lm)
-        potential = lm * inv[:, None]
-        wind = (lm, zero) if oid == "psi" else (zero, lm)
         for lon_on_x in (True, False):
-            sel = map_sel(info, "zeta", S, lon_on_x)
+            pe = info.solver == "pe" and q != "ln_ps"
+            sel = dict(quantity=q, time=dict(role="fixed", index=S), vertical=dict(role="fixed", level=k) if pe else dict(role="none"),
+                       latitude=dict(role="y" if lon_on_x else "x"), longitude=dict(role="x" if lon_on_x else "y"))
             lay = display.build(info, sel, PW, PH)
-            osel = overlay_selection(info, sel, oid)
-            pts, br = overlay_layout(info, sel, PW, PH)
-            lo, hi = overlay_range(eng, osel)
-            step = overlays.interval(lo * 1e-6, hi * 1e-6)
             rgba, tiles = cp.zeros((PH, PW), cp.uint32), cp.empty(contours.tiles_for(PW, PH) + (3,), cp.int32)
-            over.contours(eng.evaluate(osel, pts)[0], 1e-6, step, br, lay, rgba, tiles, overlays.CONTOURS[oid].arrows)
-            s = eng.fetch(over.arrows).astype(np.float64).reshape(-1, 2, 8)
-            s = s[s[:, 0, 6] > 0]
-            a, b = s[:, 0, :2], s[:, 0, 2:4]
-            foot = (a + b) / 2 if oid == "psi" else a
-            d = (b - a) / np.linalg.norm(b - a, axis=-1, keepdims=True)
-            lat, lon = points_of(foot[:, 0], foot[:, 1], lon_on_x)
-            uv = at_points(lambda y, x: synthesize_wind_latlon(*wind, info.radius, y, x), lat, lon)
-            err = angle(d, on_map(uv[:, 0], uv[:, 1], lat, lon_on_x))
-            q = at_points(lambda y, x: synthesize_latlon(potential, y, x), lat, lon)[:, 0] * 1e-6 / step
-            # distance from the contour in pixels: levels off / levels per pixel (|grad| from the wind)
-            e = np.hypot(uv[:, 0], uv[:, 1])
-            axis = "longitude on x" if lon_on_x else "latitude on x"
-            log(f"{info.run_id[:28]} {oid} contours ({axis}), every {step:g} × 10⁶ m² s⁻¹: {len(err)} arrows against the host's "
-                f"{'rotational' if oid == 'psi' else 'divergent'} wind (at {e.min():.3g} to {e.max():.3g} m/s): "
-                f"angle median {np.median(err):.3f}°, max {err.max():.2f}°; "
-                f"their feet are at most {np.abs(q - np.rint(q)).max():.3f} of an interval from a contour")
+            values, _ = eng.evaluate(sel, lay["points"])
+            legend, step = layer.draw(sel, lay, values, rgba, tiles)
+            log(f" {q}, {'longitude' if lon_on_x else 'latitude'} on x: \"{legend}\"")
+            if step:                                # contours: the labels against the host's field
+                t = eng.fetch(tiles).reshape(-1, 3)
+                t = t[t[:, 0] >= 0]
+                lat, lon = points_of(t[:, 0] + 0.5, t[:, 1] + 0.5, lon_on_x)
+                host = scalar(info, arch, q, S, k, lat, lon)
+                off = np.abs(host - t[:, 2] * step) / step
+                log(f"  {len(t)} labels against the host's value there: {spread(off)} of an interval")
+            if q == "zeta":
+                s = eng.fetch(layer.strokes).astype(np.float64)
+                s = s[s[:, 6] > 0]
+                x, d = (s[:, :2] + s[:, 2:4]) / 2, s[:, 2:4] - s[:, :2]
+                lat, lon = points_of(x[:, 0], x[:, 1], lon_on_x)
+                log(f"  {len(s)} arrows against the host's rotational wind: "
+                    f"{spread(angles(d, host_wind(zeta, none, a, lat, lon), lat, lon_on_x))} degrees")
+            if line.kind == overlays.STREAMLINES:
+                n = overlays.SEEDS
+                s = eng.fetch(layer.strokes).astype(np.float64).reshape(n, -1, 8)[:, :-1]
+                live = s[..., 6] > 0
+                pick = np.random.default_rng(0).permutation(np.flatnonzero(live))[:500]
+                g = s.reshape(-1, 8)[pick]
+                x, d = (g[:, :2] + g[:, 2:4]) / 2, g[:, 2:4] - g[:, :2]
+                lat, lon = points_of(x[:, 0], x[:, 1], lon_on_x)
+                wind = (none if q == "delta" else zeta, delta)
+                log(f"  {int(live.any(1).sum())} streamlines; {len(g)} of {int(live.sum())} segments against the host's "
+                    f"{'conservative' if q == 'delta' else 'full'} wind: "
+                    f"{spread(angles(d, host_wind(*wind, a, lat, lon), lat, lon_on_x))} degrees")
+                if lon_on_x:
+                    compare_globe(info, wind, s, live, log)
+    del eng, layer
 
 
-def run(infos, options=None, shots=None, log=print):
+def scalar(info, arch, q, S, k, lat, lon):
+    """The labelled field at scattered points, in the labels' unit, from the saved coefficients."""
+    at = lambda lm: np.array([float(np.squeeze(synthesize_latlon(lm, [y], [x]))) for y, x in zip(lat, lon)])  # noqa: E731
+    if q == "zeta":
+        ell = np.arange(arch.L + 1.0)
+        inv = np.zeros_like(ell)
+        inv[1:] = -info.radius ** 2 / (ell[1:] * (ell[1:] + 1))
+        return at(frame(arch, "zeta", S)[k] * inv[:, None]) * 1e-6
+    if q == "ln_ps":
+        p = np.exp(at(frame(arch, "ln_ps", S)[0]))
+        return p * 1e-2
+    g, hs = float(info.gravity), at(info.terrain.coefficients(arch.L))
+    if q == "free_surface_geopotential":
+        return (hs + float(info.mean_depth) + at(frame(arch, "phi", S)[0]) / g) * 1e-3
+    from tropoi.representation.visual.gpu_viewer.terrain import hydrostatic_weights
+    T = np.tensordot(hydrostatic_weights(info.interfaces)[k], frame(arch, "temperature", S), 1)
+    return (hs + float(info.gas_constant) / g * at(T)) * 1e-3
+
+
+def compare_globe(info, wind, s, live, log):
+    """Where the globe's integrator (RK4 on the sphere) passes, seen from the ends of the same lines."""
+    lat, lon = MESH["latitude"], np.arange(-180.0, 181.0)
+    u, v = synthesize_wind_latlon(*wind, info.radius, lat, lon)
+    seeds, gaps = overlays.seeds(), []
+    for i in range(5, overlays.SEEDS, 25):
+        if not live[i].all() or abs(seeds[i, 1]) > 60:
+            continue
+        ref = integrate_streamlines(u, v, lat, lon, seeds=(seeds[i:i + 1, 1], seeds[i:i + 1, 0]), step_deg=0.1,
+                                    max_steps=300, min_speed=0.0, relative_min_speed=0.0)
+        if not ref:
+            continue
+        la, lo = points_of(np.array([s[i, 0, 0], s[i, -1, 2]]), np.array([s[i, 0, 1], s[i, -1, 3]]), True)
+        p, r = unit(la, lo), unit(*ref[0])
+        gaps.append(np.degrees(np.arccos(np.clip(p @ r.T, -1, 1))).min(1).max())
+    log(f"  ends of {len(gaps)} lines against the globe's integrator from the same seeds: {spread(np.array(gaps))} degrees of arc apart")
+
+
+def unit(lat, lon):
+    lat, lon = np.radians(lat), np.radians(lon)
+    return np.stack([np.cos(lat) * np.cos(lon), np.cos(lat) * np.sin(lon), np.sin(lat)], -1)
+
+
+def run(infos, log=print):
     for info in infos:
         arch = GpuArchive(info, log=lambda *_: None)
-        eng = Engine(arch)
-        check_contours(info, eng, arch, log)
-        del eng
+        check_archive(info, arch, log)
         arch.free()
         cp.get_default_memory_pool().free_all_blocks()

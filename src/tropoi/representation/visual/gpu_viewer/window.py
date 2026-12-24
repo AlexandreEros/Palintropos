@@ -14,7 +14,7 @@ which coordinate plays.
 
 Keys: Space play/pause, Left/Right step the selected coordinate, Up/Down select
 a coordinate, Q/Shift-Q quantity, A/Shift-A archive, V sigma scale (linear /
-log), C colour map / contours, O contours of another quantity over the map, M smooth colour map along sigma (linear in ln sigma), P weight
+log), C colour map / contours, O the quantity's own lines over its map (contours or streamlines), M smooth colour map along sigma (linear in ln sigma), P weight
 latitude and longitude means by surface pressure, B every coefficient again (whole band), K limits (sweep / frame / manual), W swap the
 ends of a longitude range (day side <-> night side), R whole range of the
 selected coordinate, I blend between saved states, N snap sigma to native levels, L layout, +/- playback
@@ -41,8 +41,8 @@ from .engine import (NO_INTERFACE_MEAN, COORDINATES, DOMAINS, MAX_LEVELS, SPECTR
                      NO_QUADRATURE, NO_VERTICAL_MEAN, NOT_COVERED, NOT_SPECTRAL, ORDER, QUANTITIES, SAME,
                      Engine, SelectionError, available, has_vertical, lut_diverging, lut_phase,
                      lut_sequential, unavailable, write_png)
-from .overlays import CONTOURS
-from .strokes import DARK, LIGHT, Overlays
+from .overlays import LINES, STREAMLINES
+from .strokes import LineLayer, inks
 
 ROLE_BUTTONS = ("x", "y", "play", "fixed", "mean", "min", "max")
 NO_PLAY = "no coordinate has the play role: click play on one"
@@ -70,82 +70,6 @@ def here(info, qid):
 
 
 NAMES = dict(time="time", vertical="σ", latitude="latitude", longitude="longitude")
-
-
-def overlay_quantity(info, contour):
-    """The quantity a contour overlay draws in this archive, or a SelectionError saying why none."""
-    ids = CONTOURS[contour].quantities
-    qid = next((q for q in ids if not unavailable(info, q)), None)
-    if qid is None:
-        levels = ids[0] if info.solver == "pe" else ids[-1]
-        raise SelectionError(f"no {CONTOURS[contour].name} contours: {unavailable(info, levels)}")
-    return qid
-
-
-def overlay_selection(archive, sel, qid, vertical=None):
-    """The selection of overlay quantity ``qid`` on the map ``sel`` shows: the same place, time,
-    vertical and band. ``vertical`` stands in when the map's own quantity has none. A map of a
-    gridded quantity has its own times: the overlay takes the nearest saved states."""
-    why = overlays.map_refusal(sel)
-    if why:
-        raise SelectionError(why)
-    shown = QUANTITIES[sel["quantity"]]
-    out = dict(quantity=qid, latitude=sel["latitude"], longitude=sel["longitude"], time=dict(sel["time"]))
-    if "band" in sel:
-        out["band"] = sel["band"]
-    if shown.grid is not None:
-        times = archive.on(shown).times
-        for k in ("index", "first", "last"):
-            if k in out["time"]:
-                at = np.interp(out["time"][k], np.arange(times.size), times)
-                out["time"][k] = int(np.argmin(np.abs(archive.times - at)))
-    if not has_vertical(archive, QUANTITIES[qid]):
-        out["vertical"] = dict(role="none")
-    elif has_vertical(archive.on(shown), shown) and shown.grid is not None:
-        raise SelectionError(f"{shown.name.lower()} is saved on its own levels: {QUANTITIES[qid].name.lower()} "
-                             "on a σ level is drawn over the quantities without them")
-    else:
-        part = sel.get("vertical") or {}
-        out["vertical"] = vertical if part.get("role", "none") == "none" else part
-        if not out["vertical"]:
-            raise SelectionError("the overlay needs a σ level")
-    why = overlays.map_refusal(out)
-    if why:
-        raise SelectionError(why)
-    return out
-
-
-def overlay_layout(archive, sel, pw, ph):
-    """Points and device brackets of an overlay: exact synthesis every second pixel, linear between."""
-    points, brackets = {}, []
-    for a, n in (("x", pw), ("y", ph)):
-        c = next(c for c in ("latitude", "longitude") if sel[c]["role"] == a)
-        spec = display.axis_spec(archive, sel, c, max(2, n // 2))
-        points[c] = spec["positions"]
-        brackets.append([cp.asarray(b) for b in display.pixel_bracket(spec, n)])
-    return points, brackets
-
-
-def overlay_range(eng, osel, interpolate_time=False):
-    """(low, high) of an overlay over the saved states, at one level: 12 states, coarsely sampled.
-    It does not depend on the time shown, so intervals and scales hold still during playback."""
-    info = eng.info
-    points = dict(latitude=np.linspace(-88.0, 88.0, 45), longitude=np.arange(-180.0, 180.0, 4.0))
-    sels = [osel]
-    if osel["time"]["role"] == "fixed":
-        n = info.times.size
-        sels = [dict(osel, time=dict(role="fixed", index=int(i))) for i in np.unique(np.linspace(0, n - 1, 12).round())]
-    vals = []
-    for one in sels:
-        v, _ = eng.evaluate(one, points)
-        with eng.stream:
-            vals.append(cp.stack([fmin_reduce(v), fmax_reduce(v)]))
-    with eng.stream:
-        mm = cp.stack(vals)
-    mm = eng.fetch(mm)
-    if np.isnan(mm).all():
-        return 0.0, 0.0
-    return float(np.nanmin(mm[:, 0])), float(np.nanmax(mm[:, 1]))
 
 
 def options(sel):
@@ -192,8 +116,6 @@ class State:
         self.band = self.full_band()
         self.sigma_scale = "linear"
         self.selected = "time"          # keyboard and wheel target; never the playback's
-        #: drawn over a map, whatever quantity it shows: contours of an overlay (overlays.CONTOURS)
-        self.contour = None
         self._tpos = None
         self._wpos = {}                          # fractional playback position per wavenumber
 
@@ -289,26 +211,9 @@ class State:
         """Effective roles: the vertical is absent for a quantity without one (its chosen
         role is kept for the next quantity that has one)."""
         out = dict(self.chosen)
-        if not self.levels and not (self.overlay_levels and out["vertical"] in ("fixed", "play", "reduce")):
+        if not has_vertical(self.info, self.q):
             out["vertical"] = "none"
         return out
-
-    @property
-    def levels(self):
-        """The quantity shown has a vertical coordinate."""
-        return has_vertical(self.info, self.q)
-
-    def drawn(self):
-        """Quantities the overlays draw in this archive."""
-        out = []
-        if self.contour:
-            out += [q for q in CONTOURS[self.contour].quantities if not unavailable(self.archive, q)][:1]
-        return out
-
-    @property
-    def overlay_levels(self):
-        """An overlay has a σ level to choose, though the quantity under it has none."""
-        return not self.spectral and any(has_vertical(self.archive, QUANTITIES[q]) for q in self.drawn())
 
     @property
     def playing(self):
@@ -375,8 +280,6 @@ class State:
     def allowed(self, c, button):
         if self.role[c] == "none":
             return False, "absent for this quantity"
-        if c == "vertical" and not self.levels and button in ("x", "y", "min", "max"):
-            return False, "only the overlay has levels here: give it one σ, or a mean"
         if self.spectral and button in ("mean", "min", "max"):
             if c in ("latitude", "longitude") and self.spec_value != "power":
                 return False, "sums, minima and maxima over n or m are of power, not of a complex coefficient"
@@ -455,9 +358,6 @@ class State:
         S, role = self.info.times.size, self.role
         for c in COORDS:
             r = role[c]
-            if c == "vertical" and not self.levels:       # the overlay's (overlay_vertical)
-                sel[c] = {"role": "none"}
-                continue
             part = {"role": "fixed" if r == "play" else r}
             if r == "reduce":
                 part["op"] = self.op[c]
@@ -475,32 +375,16 @@ class State:
             elif c == "time":
                 part["index"] = min(max(self.value["time"], 0.0), S - 1)
             elif c == "vertical" and r in ("fixed", "play"):
-                part.update(self._at_level())
+                if self.info.gridded:              # native levels only, the nearest
+                    part["level"] = int(np.argmin(np.abs(self.info.full_levels - self.value["vertical"])))
+                elif self.snap:
+                    part["level"] = int(np.argmin(np.abs(np.log(self.info.full_levels) - math.log(self.value["vertical"]))))
+                else:
+                    part["sigma"] = self.value["vertical"]
             elif c in ("latitude", "longitude") and r in ("fixed", "play"):
                 part["value"] = self.value[c]
             sel[c] = part
         return sel
-
-    def _at_level(self):
-        """The fixed vertical as the engine takes it."""
-        levels, v = self.info.full_levels, self.value["vertical"]
-        if self.info.gridded and self.levels:              # native levels only, the nearest
-            return dict(level=int(np.argmin(np.abs(levels - v))))
-        if self.snap:
-            return dict(level=int(np.argmin(np.abs(np.log(levels) - math.log(v)))))
-        return dict(sigma=v)
-
-    def overlay_vertical(self):
-        """The vertical the overlays use when the quantity shown has none."""
-        r = self.role["vertical"]
-        if r in ("fixed", "play"):
-            return dict(role="fixed", **self._at_level())
-        if r != "reduce":
-            return None
-        part = dict(role="reduce", op=self.op["vertical"])
-        if self.limited("vertical"):
-            part["first"], part["last"] = self.rng["vertical"]
-        return part
 
     # slider fraction <-> value
     def frac(self, c, v=None):
@@ -621,8 +505,6 @@ class State:
         parts = []
         for c in COORDS:
             r = role[c]
-            if c == "vertical" and not self.levels:        # the overlays' level is in their legend
-                continue
             if self.coord(c) != c:
                 if r in ("fixed", "play"):
                     parts.append(f"{'nm'[c == 'longitude']} = {int(round(self.value[c]))}")
@@ -660,13 +542,14 @@ class State:
 @dataclass
 class Options:
     """How the window opens. ``measure`` is a comma list of WINDOW_PERSPECTIVES (or
-    all) to time in the window before it closes; a name may end in +contours."""
+    all) to time in the window before it closes; a name may end in +contours or +lines."""
     layout: str = "strided"
     size: str = "1360x760"
     fps: float = 0.0               # redraw target; 0 = as fast as the loop allows
     sigma_scale: str = "linear"
     contours: bool = False
     smooth: bool = False
+    lines: bool = False            # each map's own contours or streamlines (overlays.LINES)
     out: str = "."                 # where S saves PNGs
     measure: str | None = None
     measure_frames: int = 600
@@ -707,14 +590,14 @@ def run(infos, args: Options, start=0, drive=None):
     lab = dict(title=L("", 12, H - 22, 11, white), sub=L("", 12, H - 42, 9), notes=L("", 12, H - 60, 9, dim),
                cb_hi=L("", cb_x + 20, y0 + ph - 10, 9), cb_lo=L("", cb_x + 20, y0 + 2, 9),
                cb_units=L("", cb_x, y0 + ph + 6, 9),
-               legend=L("", x0, y0 + ph + 8, 9, (235, 235, 235, 255)),
+               legend=L("", x0, y0 + ph + 8, 10, (235, 235, 235, 255)),
                value=L("", x0 + pw // 2, y0 + ph // 2, 28, white, anchor_x="center", anchor_y="center"),
                xlab=L("", x0 + pw // 2, y0 - 40, 9, anchor_x="center"),
                ylab=L("", 14, y0 + ph // 2, 9, anchor_x="center", anchor_y="center", rotation=90),
                fps=L("", x0 + pw, H - 42, 9, anchor_x="right"),
                status=L("", 12, 4, 8, dim),
                help=L("Space play/pause · ←/→ step · ↑/↓ select coordinate · Q quantity · A archive · V σ linear/log · "
-                      "D spectrum · E power/phase · G log · C contours · O contours over the map · M σ smooth · P pₛ weights · B band · K limits · W other side · R whole range · I blend states · N native σ · L layout · +/− speed · S png · H help · Esc", 12, 20, 8, dim))
+                      "D spectrum · E power/phase · G log · C contours · O lines · M σ smooth · P pₛ weights · B band · K limits · W other side · R whole range · I blend states · N native σ · L layout · +/− speed · S png · H help · Esc", 12, 20, 8, dim))
     lab["ylab"].rotation = -90
     px0 = W - 330
     panel = {}
@@ -738,10 +621,8 @@ def run(infos, args: Options, start=0, drive=None):
         for k, (qid, text) in enumerate(row):
             QPOS[qid] = button("q:" + qid, text, px0 + k * 312 // n, qy0 - 22 - r * 21, 312 // n - 3)
     panel["q:" + SAME["geopotential"]] = panel["q:geopotential"]      # one button for both models
-    oy0 = qy0 - 22 - len(QUANTITY_ROWS) * 21 - 1
-    lab["ohead"] = L("Over the map", px0, oy0 + 5, 9, white)
-    for k, o in enumerate(CONTOURS.values()):
-        button("over:" + o.id, o.button, px0 + 92 + k * 32, oy0, 30)
+    oy0 = qy0 - 22 - len(QUANTITY_ROWS) * 21 - 3
+    button("lines", "", px0, oy0, 309)
     cy0 = oy0 - 8
     ROW = 65
     sliders = {}
@@ -788,22 +669,22 @@ def run(infos, args: Options, start=0, drive=None):
                       for _ in range(14 if key != "bar" else 48)]
 
     st = dict(archive=None, arch=None, eng=None, state=None, layout=args.layout, play=False, interp=False,
-              smooth=args.smooth,
+              smooth=args.smooth, lines=args.lines, layer=None,
               style="contours" if args.contours else "map", disp={}, edit=None,
               speed=dict(time=12.0, vertical=20.0, latitude=20.0, longitude=20.0), 
               sweep=None, sweep_key=None, sweep_due=0.0, drag=None, frames=[],
-              last=time.perf_counter(), pending=None, msg="", layout_key=None, lay=None, text_at=0.0,
-              measure=None, records=[], over=None, over_lay=None, scales={}, flip_ms=[], draw_ms=[], split=[0, 0, 0, 0])
+              last=time.perf_counter(), dt=0.0, pending=None, msg="", layout_key=None, lay=None, text_at=0.0,
+              measure=None, records=[], flip_ms=[], draw_ms=[], split=[0, 0, 0, 0])
     rgba = cp.empty((ph, pw), dtype=cp.uint32)
     tiles = cp.empty(contours.tiles_for(pw, ph) + (3,), dtype=cp.int32)
-    over_tiles = cp.empty_like(tiles)              # labels of the contours drawn over the map
+    line_tiles = cp.empty_like(tiles)              # labels of the contours over a map
     pinned = [cp.cuda.alloc_pinned_memory(ph * pw * 4 + 16 + 2 * tiles.nbytes) for _ in range(2)]
     hosts = [np.frombuffer(p, np.uint32, ph * pw).reshape(ph, pw) for p in pinned]
     host_lims = [np.frombuffer(p, np.float32, 4, offset=ph * pw * 4) for p in pinned]
     host_tiles = [np.frombuffer(p, np.int32, tiles.size, offset=ph * pw * 4 + 16).reshape(tiles.shape)
                   for p in pinned]
-    host_over = [np.frombuffer(p, np.int32, tiles.size, offset=ph * pw * 4 + 16 + tiles.nbytes).reshape(tiles.shape)
-                 for p in pinned]
+    host_line_tiles = [np.frombuffer(p, np.int32, tiles.size, offset=ph * pw * 4 + 16 + tiles.nbytes).reshape(tiles.shape)
+                       for p in pinned]
 
     def set_text(name, text):
         if lab[name].text != text:
@@ -825,7 +706,7 @@ def run(infos, args: Options, start=0, drive=None):
         set_text("title", f"loading {info.label} ...")
         st["arch"] = GpuArchive(info)
         st["eng"] = Engine(st["arch"], layout=st["layout"])
-        st["over"], st["over_lay"], st["scales"] = Overlays(st["eng"], pw, ph), None, {}
+        st["layer"] = LineLayer(st["eng"], pw, ph)
         st["archive"] = i
         s = State(info, old.quantity if old else None)     # the quantity, where it has it
         s.sigma_scale = old.sigma_scale if old else args.sigma_scale
@@ -835,7 +716,6 @@ def run(infos, args: Options, start=0, drive=None):
                 for c in ("latitude", "longitude"):
                     if s.chosen[c] == "reduce":
                         s.chosen[c] = "fixed"
-            s.contour = old.contour
             s.selected = old.selected if s.role[old.selected] != "none" else "time"
         st["state"] = s
         st["pending"] = None
@@ -902,7 +782,8 @@ def run(infos, args: Options, start=0, drive=None):
         name = f"{q.name} ({units})" if not s.spectral else (
             f"{'power' if s.spec_value == 'power' else 'magnitude'} ({units})")
         log, phase = lay.get("log"), lay.get("phase")
-        num = display.power_text if log else (lambda v: f"{v:.4g}" if abs(v) >= 1e-3 or v == 0 else f"{v:.2e}".replace("e-0", "e-"))
+        num = display.power_text if log else (lambda v: f"{v:.4g}")
+        end = display.power_text if log else display.short_text
         for a, n in (("x", pw), ("y", ph)):
             if lay[a] is not None:
                 if relay:
@@ -916,8 +797,8 @@ def run(infos, args: Options, start=0, drive=None):
                 set_text(a + "lab", "")
         cbar.visible = kind == "field"
         set_text("cb_units", ("phase (°)" if phase else units) if kind == "field" else "")
-        set_text("cb_hi", num(lims[1]) if kind == "field" and not contour and not phase else "")
-        set_text("cb_lo", num(lims[0]) if kind == "field" and not contour and not phase else "")
+        set_text("cb_hi", end(lims[1]) if kind == "field" and not contour and not phase else "")
+        set_text("cb_lo", end(lims[0]) if kind == "field" and not contour and not phase else "")
         if phase:
             set_ticks("bar", [((v + 180) / 360 * ph, f"{v:+d}" if v else "0") for v in (-180, -90, 0, 90, 180)])
             st["phase_note"] = f"opacity: magnitude {num(lims[0])} to {num(lims[1])} {units}"
@@ -994,8 +875,6 @@ def run(infos, args: Options, start=0, drive=None):
         if d["mode"] == "manual":
             return d["manual"]
         active = s.playing or (s.selected if s.scalar(s.selected) else None)
-        if active == "vertical" and not s.levels:          # it moves the overlay only
-            active = None
         cs = coordinates(sel)
         persp = (st["archive"], sel["quantity"], active, options(sel)) + tuple(
             (c, sel[c]["role"], sel[c].get("op"), sel[c].get("first"), sel[c].get("last")) for c in cs)
@@ -1005,53 +884,6 @@ def run(infos, args: Options, start=0, drive=None):
             st["sweep"] = sweep_limits(sel, active)
             st["sweep_key"], st["sweep_vals"] = persp, vals
         return st["sweep"]
-
-    def scale_of(osel):
-        """overlay_range, once per quantity and native level (its key holds no time)."""
-        v, t = osel["vertical"], osel["time"]
-        if v["role"] == "fixed":
-            lv = st["state"].archive.full_levels
-            k = v["level"] if "level" in v else int(np.argmin(np.abs(np.log(lv) - math.log(v["sigma"]))))
-            osel = dict(osel, vertical=dict(role="fixed", level=k))
-        key = (osel["quantity"], options(osel), repr(osel["vertical"]), repr(t) if t["role"] != "fixed" else "")
-        if key not in st["scales"]:
-            st["scales"][key] = overlay_range(st["eng"], osel)
-        return st["scales"][key]
-
-    def draw_over(slot, sel, lay):
-        """The overlays on the frame in ``rgba``; returns what the legend and labels need."""
-        s, eng, out = st["state"], st["eng"], dict(text=[], contour=None)
-        if not s.contour:
-            return out
-        try:
-            why = overlays.map_refusal(sel)
-            if why:
-                raise SelectionError(why)
-            orient = (sel["latitude"]["role"], sel["longitude"]["role"])
-            if st["over_lay"] is None or st["over_lay"][0] != orient:
-                st["over_lay"] = (orient, *overlay_layout(s.archive, sel, pw, ph))
-            _, points, brackets = st["over_lay"]
-            o = CONTOURS[s.contour]
-            qid = overlay_quantity(s.archive, s.contour)
-            osel = overlay_selection(s.archive, sel, qid, s.overlay_vertical())
-            lo, hi = scale_of(osel)
-            factor, unit = overlays.display_unit(o.id, s.archive, hi)
-            step = overlays.interval(lo * factor, hi * factor)
-            at = osel["vertical"]
-            where = "" if at["role"] == "none" else " at " + (
-                s.archive.level_text(at["sigma"] if "sigma" in at else s.archive.full_levels[at["level"]])
-                if at["role"] == "fixed" else f"σ mean {s.range_text('vertical')}")
-            if step > 0:
-                v, _ = eng.evaluate(osel, points, interpolate_time=st["interp"])
-                st["over"].contours(v, factor, step, brackets, lay, rgba, over_tiles, o.arrows)
-                over_tiles.get(stream=eng.stream, out=host_over[slot], blocking=False)
-                out["contour"] = step
-                out["text"].append(f"{o.name}{where}: contours every {step:g} {unit}" + (f"; {o.meaning}" if o.meaning else ""))
-            else:
-                out["text"].append(f"{o.name}{where}: uniform, no contours")
-        except SelectionError as err:
-            out["text"].append(str(err))
-        return out
 
     def submit(slot, now):
         s, eng = st["state"], st["eng"]
@@ -1086,7 +918,11 @@ def run(infos, args: Options, start=0, drive=None):
                                  limits=lims, signed=signed, exact_limits=disp()["mode"] == "manual")
             else:
                 eng.present_value(vals, rgba)
-            over = draw_over(slot, sel, lay)
+            legend, line_step = "", None
+            if st["lines"] and s.quantity in LINES:
+                legend, line_step = st["layer"].draw(sel, lay, vals, rgba, line_tiles, st["interp"], st["dt"])
+                if line_step:
+                    line_tiles.get(stream=eng.stream, out=host_line_tiles[slot], blocking=False)
             rgba.get(stream=eng.stream, out=hosts[slot], blocking=False)
             eng.lim.get(stream=eng.stream, out=host_lims[slot], blocking=False)
             ev = eng.stream.record()
@@ -1094,7 +930,7 @@ def run(infos, args: Options, start=0, drive=None):
             st["msg"] = str(err)
             return None
         return dict(ev=ev, slot=slot, plan=plan, lay=lay, sel=sel, submitted=time.perf_counter(),
-                    contour=contour, lut=lut_h, step=disp()["step"], over=over)
+                    contour=contour, lut=lut_h, step=disp()["step"], legend=legend, line_step=line_step)
 
     def show(fr, now):
         t0 = time.perf_counter()
@@ -1103,8 +939,8 @@ def run(infos, args: Options, start=0, drive=None):
         t1 = time.perf_counter()
         if fr["contour"]:
             contours.stamp(hosts[fr["slot"]], host_tiles[fr["slot"]], fr["lut"], lims)
-        if fr["over"]["contour"]:
-            contours.stamp_plain(hosts[fr["slot"]], host_over[fr["slot"]], fr["over"]["contour"], DARK, LIGHT)
+        if fr["line_step"]:
+            contours.stamp_plain(hosts[fr["slot"]], host_line_tiles[fr["slot"]], fr["line_step"], *inks(fr["sel"]["quantity"]))
         gl.glBindTexture(tex.target, tex.id)
         gl.glTexSubImage2D(tex.target, 0, 0, 0, pw, ph, gl.GL_RGBA, gl.GL_UNSIGNED_BYTE,
                            hosts[fr["slot"]].ctypes.data)
@@ -1121,7 +957,7 @@ def run(infos, args: Options, start=0, drive=None):
             st["text_at"] = now
             s, plan = st["state"], fr["plan"]
             set_text("title", s.describe(plan))
-            set_text("legend", "   ·   ".join(fr["over"]["text"]))
+            set_text("legend", fr["legend"])
             lay = fr["lay"]
             samp = []
             for a in ("x", "y"):
@@ -1148,7 +984,7 @@ def run(infos, args: Options, start=0, drive=None):
         sig = (st["archive"], s.quantity, s.selected, (s.snap, tuple(tuple(v) for v in s.band.values()),
                                                        s.domain, s.spec_value, s.spec_log),
                tuple(role.values()), tuple(s.op.values()),
-               s.sigma_scale, st["style"], st["play"], d["mode"], d["step"], st["edit"], (st["smooth"], s.mass, s.contour),
+               s.sigma_scale, st["style"], st["play"], d["mode"], d["step"], st["edit"], (st["smooth"], s.mass, st["lines"]),
                d["manual"], tuple(s.trange), tuple(round(v, 7) for v in s.value.values()),
                tuple(tuple(v) for v in s.rng.values()))
         if sig == st.get("panel_sig"):
@@ -1161,10 +997,13 @@ def run(infos, args: Options, start=0, drive=None):
                 panel["sigma:" + m]["rect"].color = on if s.sigma_scale == m else off
             for m in ("map", "contours"):
                 panel["style:" + m]["rect"].color = on if st["style"] == m else off
-            for o in CONTOURS.values():
-                can = any(not unavailable(s.archive, q) for q in o.quantities) and not s.spectral
-                panel["over:" + o.id]["rect"].color = on if s.contour == o.id else off if can else (35, 35, 35)
             panel["smooth"]["rect"].color = on if st["smooth"] else off
+            why = overlays.refusal(s.quantity, s.selection())
+            text = why or "Lines: " + LINES[s.quantity].button
+            panel["lines"]["rect"].color = (35, 35, 35) if why else on if st["lines"] else off
+            panel["lines"]["label"].color = (120, 120, 120, 255) if why else white
+            if panel["lines"]["label"].text != text:
+                panel["lines"]["label"].text = text
             panel["mass"]["rect"].color = on if s.mass else off
             panel["domain"]["rect"].color = on if s.spectral else off
             for m in ("power", "amplitude"):
@@ -1268,7 +1107,7 @@ def run(infos, args: Options, start=0, drive=None):
         dt = now - st["last"]
         st["frames"].append(dt)
         st["frames"] = st["frames"][-30:]
-        st["last"] = now
+        st["last"], st["dt"] = now, min(dt, 0.1)
         if st["measure"] is not None:
             st["measure"].tick(dt)
         if st["pending"] is None:
@@ -1291,20 +1130,12 @@ def run(infos, args: Options, start=0, drive=None):
         if st["measure"] is not None and fr is not None:
             st["measure"].record(now, st["split"])
 
-    def set_contour(oid):
-        """Contours over the map: none, or those of one overlay (again: off)."""
+    def toggle_lines():
+        """The lines of the map shown. Streamlines ask for wind between the saved states: blend them."""
         s = st["state"]
-        s.contour = None if oid == s.contour else oid
-        if s.role[s.selected] == "none":
-            s.selected = "time"
-        if not s.contour:
-            return ""
-        try:
-            overlay_quantity(s.archive, s.contour)
-        except SelectionError as err:
-            s.contour = None
-            return str(err)
-        return overlays.map_refusal(s.selection())
+        st["lines"] = not st["lines"]
+        if st["lines"] and s.quantity in LINES and LINES[s.quantity].kind == STREAMLINES:
+            st["interp"] = True
 
     def toggle_domain():
         s = st["state"]
@@ -1468,9 +1299,7 @@ def run(infos, args: Options, start=0, drive=None):
         elif sym == key.C:
             st["style"] = "contours" if st["style"] == "map" else "map"
         elif sym == key.O:
-            ids = [None] + [o.id for o in CONTOURS.values() if any(not unavailable(s.archive, q) for q in o.quantities)]
-            nxt = ids[(ids.index(s.contour) + (-1 if shift else 1)) % len(ids)]
-            st["msg"] = set_contour(nxt if nxt else s.contour)
+            toggle_lines()
         elif sym == key.M:
             st["smooth"] = not st["smooth"]
         elif sym == key.B:                     # every coefficient again
@@ -1564,8 +1393,8 @@ def run(infos, args: Options, start=0, drive=None):
             s.sigma_scale = k[6:]
         elif k and k.startswith("style:"):
             st["style"] = k[6:]
-        elif k and k.startswith("over:"):
-            st["msg"] = set_contour(k[5:])
+        elif k == "lines":
+            toggle_lines()
         elif k == "smooth":
             st["smooth"] = not st["smooth"]
         elif k == "mass":
@@ -1627,6 +1456,14 @@ def run(infos, args: Options, start=0, drive=None):
 #: Perspectives the window measurement plays through (role assignments + what moves).
 WINDOW_PERSPECTIVES = {
     "map_play_time": (dict(time="fixed", vertical="fixed", latitude="y", longitude="x"), "temperature", "time"),
+    "vorticity_map_play_time": (dict(time="fixed", vertical="fixed", latitude="y", longitude="x"), "zeta", "time"),
+    "divergence_map_play_time": (dict(time="fixed", vertical="fixed", latitude="y", longitude="x"), "delta", "time"),
+    "wind_speed_map_play_time": (dict(time="fixed", vertical="fixed", latitude="y", longitude="x"), "wind_speed", "time"),
+    "wind_speed_map_play_sigma": (dict(time="fixed", vertical="fixed", latitude="y", longitude="x"),
+                                  "wind_speed", "vertical"),
+    "geopotential_map_play_time": (dict(time="fixed", vertical="fixed", latitude="y", longitude="x"),
+                                   "geopotential", "time"),
+    "ln_ps_map_play_time": (dict(time="fixed", vertical="fixed", latitude="y", longitude="x"), "ln_ps", "time"),
     "time_height_play_longitude": (dict(time="x", vertical="y", latitude="fixed", longitude="fixed"),
                                    "temperature", "longitude"),
     "hovmoller_play_latitude": (dict(time="y", vertical="fixed", latitude="fixed", longitude="x"),
@@ -1692,7 +1529,7 @@ class Measure:
     def __init__(self, args, st, open_archive, win, pyglet):
         names = list(WINDOW_PERSPECTIVES) if args.measure == "all" else args.measure.split(",")
         names = [m for n in names for m in ([x + n[3:] for x in WINDOW_PERSPECTIVES] if n.split("+")[0] == "all" else [n])]
-        unknown = [n for n in names if n.split("+")[0] not in WINDOW_PERSPECTIVES or not set(n.split("+")[1:]) <= {"contours", *CONTOURS}]
+        unknown = [n for n in names if n.split("+")[0] not in WINDOW_PERSPECTIVES or not set(n.split("+")[1:]) <= {"contours", "lines"}]
         if unknown:
             raise SystemExit(f"unknown perspectives {unknown}; choose from {list(WINDOW_PERSPECTIVES)} or all")
         self.names = names
@@ -1717,7 +1554,7 @@ class Measure:
         opt = opt[0] if opt else {}
         s = st["state"]
         s.set_domain(opt.get("domain", "grid"))
-        s.quantity = q
+        s.quantity = q = here(s.archive, q)
         s.rng = s.full_ranges()
         s.rng.update({c: list(v) for c, v in opt.get("rng", {}).items()})
         s.chosen.update(roles)
@@ -1726,11 +1563,12 @@ class Measure:
         st["smooth"] = bool(opt.get("smooth"))
         s.mass = bool(opt.get("mass"))
         s.spec_value = opt.get("value", "power")
-        s.contour = next((o for o in CONTOURS if o in more), None)
         s.selected = play
         self.play, self.seen = play, set()
         st["disp"].clear()
-        st.update(play=True, style="contours" if "contours" in more else "map", pending=None)
+        lines = "lines" in more
+        st.update(play=True, style="contours" if "contours" in more else "map", pending=None, lines=lines,
+                  interp=lines and q in LINES and LINES[q].kind == STREAMLINES)
         st["flip_ms"].clear()
         st["draw_ms"].clear()
         self.count, self.times, self.parts = 0, [], []

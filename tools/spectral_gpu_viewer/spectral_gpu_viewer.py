@@ -13,7 +13,7 @@ Subcommands:
   check     drive the window's handlers and check the display kernels
   grids     check a .trop capsule: its arrays, gridded quantities and their window
   fields    compare the derived fields with the host's double-precision evaluation
-  overlays  compare the arrows drawn over a map with the host's wind
+  overlays  compare the contours and streamlines drawn over a map with the host
 """
 from __future__ import annotations
 
@@ -62,11 +62,13 @@ def main(argv=None):
     p.add_argument("--fps", type=float, default=0.0, help="redraw target; 0 = as fast as the loop allows")
     p.add_argument("--measure", default=None,
                    help="view: comma list of perspective names (or all) to measure in the window, then exit; "
-                        "append +contours for the contour display")
+                        "append +contours for the contour display, +lines for the map's own lines")
     p.add_argument("--measure-frames", type=int, default=600)
     p.add_argument("--screenshot", help="view: save one screenshot per measured perspective (prefix)")
     p.add_argument("--sigma-scale", default="linear", choices=["linear", "log"], help="vertical display (view, png)")
     p.add_argument("--contours", action="store_true", help="filled, labelled contours (view, png)")
+    p.add_argument("--lines", action="store_true",
+                   help="each map's own lines: contours or streamlines (view)")
     p.add_argument("--smooth", action="store_true",
                    help="colour map interpolated along sigma, linear in ln sigma (view, png)")
     p.add_argument("--limits", help="png: LOW,HIGH colour limits (write --limits=-40,40)")

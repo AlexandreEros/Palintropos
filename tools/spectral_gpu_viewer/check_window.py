@@ -368,6 +368,7 @@ class Drive:
         st, win = self.st, self.win
         try:
             self.checks(st, st["state"], key)
+            self.lines(st, st["state"], key)
         finally:
             pyglet.clock.schedule_once(lambda dt: pyglet.app.exit(), 0)
         win.switch_to()
@@ -416,6 +417,37 @@ class Drive:
         """The frame last shown (the other slot is still being computed)."""
         self.draw(3)
         return self.hosts[1 - self.st["pending"]["slot"]].copy()
+
+    def lines(self, st, s, key):
+        """O and its button: each map's own lines, off by default and leaving no trace when off."""
+        s.set_domain("grid")
+        s.chosen.update(time="fixed", vertical="fixed", latitude="y", longitude="x")
+        st.update(play=False, style="map", interp=False)
+        seen = {}
+        for qid in ("zeta", "delta", "geopotential", "ln_ps", "wind_speed", "temperature"):
+            self.click("q:" + qid)
+            assert not st["lines"], "lines are off until asked for"
+            plain = self.frame()
+            self.press(key.O)
+            drawn = self.frame()
+            self.draw(1)
+            legend, moving = self.lab["legend"].text, not np.array_equal(drawn, self.frame())
+            assert np.array_equal(plain, drawn) == (qid == "temperature"), qid
+            assert moving == (qid in ("delta", "wind_speed")), "lights move along streamlines, contours hold still"
+            assert st["interp"] == moving, "streamlines ask for blended states"
+            seen[qid] = legend
+            self.shot("lines-" + qid)
+            self.click("lines")
+            st["interp"] = False
+            assert np.array_equal(plain, self.frame()), f"{qid}: the map is unchanged once its lines are off"
+        assert "km" in seen["geopotential"] and "hPa" in seen["ln_ps"] and "ψ" in seen["zeta"] and not seen["temperature"]
+        self.click("q:zeta")
+        self.press(key.O)
+        self.click("r:longitude:mean")             # no longer a map
+        self.draw(2)
+        assert not self.lab["legend"].text and "maps" in self.panel["lines"]["label"].text
+        self.press(key.O)
+        self.log("lines: O and the button draw each map's own (" + "; ".join(v for v in seen.values() if v) + ")")
 
     def checks(self, st, s, key):
         log = self.log
