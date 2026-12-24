@@ -27,6 +27,8 @@ from tropoi.representation.archive.trop import Trop, is_trop
 from tropoi.representation.archive.local_resource import resource
 from tropoi.representation.archive.viewer_manifest import viewer_manifest
 
+from .terrain import Terrain, capsule_terrain, manifest_terrain
+
 
 def triangle(L: int):
     """m-major packed triangle of degree ``L``: (off[m], l[k], m[k])."""
@@ -74,6 +76,7 @@ class ArchiveInfo:
     manifest: dict = field(repr=False, default_factory=dict)
     grids: dict = field(repr=False, default_factory=dict)       # quantity id -> GridField
     vertical: str = "σ"            # what the vertical coordinate is, and its axis label
+    terrain: Terrain = field(repr=False, default=Terrain("not described", known=False))
     gridded: bool = False          # this view describes a GridField: native nodes, no synthesis
 
     def on(self, q) -> "ArchiveInfo":
@@ -176,7 +179,8 @@ def _describe_capsule(path: Path) -> ArchiveInfo:
             grid=horizontal["grid"], nlat=horizontal["nlat"], nlon=horizontal["nlon"],
             run_id=str(meta["run_id"] or path.stem), state={},
             manifest={"axes": {"support": {"l_max": L, "retained_truncation":
-                                           horizontal["retained_truncation"]}}}, grids=grids)
+                                           horizontal["retained_truncation"]}}}, grids=grids,
+            terrain=capsule_terrain(t, meta["solver"], meta["configuration"], horizontal))
 
 
 def describe(root) -> ArchiveInfo:
@@ -217,7 +221,7 @@ def describe(root) -> ArchiveInfo:
         gravity=p.get("gravity"), gas_constant=p.get("r_dry", p.get("gas_constant")),
         mean_depth=p.get("mean_depth_m"), grid=g.get("grid"), nlat=g.get("nlat"),
         nlon=g.get("nlon"), run_id=str(m["source"].get("run_id") or root.name), state=st,
-        manifest=m)
+        manifest=m, terrain=manifest_terrain(root, m))
 
 
 def is_run(path) -> bool:
@@ -324,6 +328,9 @@ class GpuArchive:
             raise MemoryError(f"{info.label} needs {nbytes / 2**20:.0f} MiB of device memory")
         t0 = time.perf_counter()
         self.A = cp.empty((S, R, self.nk), dtype=cp.complex64)
+        # the static row beside the states: surface elevation (m), zero where it is flat or unknown
+        lm = info.terrain.coefficients(L)
+        self.static = cp.asarray(lm[self.tri_l, self.tri_m].astype(np.complex64))
         self.grids = {}                    # capsule array -> (time, plane, level, lat, lon) float32
         st = info.state
         shape = tuple(st.get("frame_shape", (R, L + 1, L + 1)))

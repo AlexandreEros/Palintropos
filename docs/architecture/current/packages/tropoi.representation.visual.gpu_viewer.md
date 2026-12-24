@@ -12,10 +12,11 @@ Index: [all packages](../index.md) · parent [`tropoi.representation.visual`](tr
 | `tropoi.representation.visual.gpu_viewer.archive` | code | `ArchiveInfo`, `GpuArchive`, `GridField`, `Search` | `candidates`, `describe`, `discover`, `fmt_time`, `gauss_nodes`, `is_run`, `sigma_label`, `triangle` |
 | `tropoi.representation.visual.gpu_viewer.contours` | code | – | `bar`, `bar_ticks`, `bitmap`, `centred`, `colour`, `ink`, `label`, `stamp`, `tiles_for` |
 | `tropoi.representation.visual.gpu_viewer.display` | code | – | `axis_counts`, `axis_spec`, `build`, `expanded_count`, `level_text`, `line_geometry`, `log_ticks`, `nearest_bracket`, `nice_step`, `pixel_bracket`, `pixel_map`, `power_text`, `ticks`, `value_ticks` |
-| `tropoi.representation.visual.gpu_viewer.engine` | code | `CoordPlan`, `Coordinate`, `Engine`, `GridPlan`, `Memo`, `Plan`, `Quantity`, `SelectionError`, `SpectralPlan`, `Spectrum`, `Uploader` | `available`, `band_mask`, `coordinates`, `has_vertical`, `in_range`, `layer_weights`, `lut_diverging`, `lut_phase`, `lut_sequential`, `make_grid_plan`, `make_plan`, `make_spectral_plan`, `mass_weighting`, `native_nodes`, `roles_of`, `sigma_bracket`, `spectrum_of`, `time_cell_weights`, `write_png` |
+| `tropoi.representation.visual.gpu_viewer.engine` | code | `CoordPlan`, `Coordinate`, `Engine`, `GridPlan`, `Memo`, `Plan`, `Quantity`, `SelectionError`, `SpectralPlan`, `Spectrum`, `Uploader` | `available`, `band_mask`, `coordinates`, `has_vertical`, `in_range`, `layer_weights`, `lut_diverging`, `lut_phase`, `lut_sequential`, `make_grid_plan`, `make_plan`, `make_spectral_plan`, `mass_weighting`, `native_nodes`, `roles_of`, `sigma_bracket`, `spectrum_of`, `time_cell_weights`, `unavailable`, `write_png` |
 | `tropoi.representation.visual.gpu_viewer.launch` | code | – | `launch`, `require`, `search_roots` |
 | `tropoi.representation.visual.gpu_viewer.picker` | code | – | `choose`, `detail`, `matching` |
-| `tropoi.representation.visual.gpu_viewer.window` | code | `Measure`, `Options`, `State` | `host_lut`, `options`, `render_png`, `run` |
+| `tropoi.representation.visual.gpu_viewer.terrain` | code | `Terrain` | `capsule_terrain`, `hydrostatic_weights`, `manifest_terrain`, `terrain_of` |
+| `tropoi.representation.visual.gpu_viewer.window` | code | `Measure`, `Options`, `State` | `here`, `host_lut`, `options`, `render_png`, `run` |
 
 Files shipped in this directory that are **not Python and not analysed** (templates, data): `README.md`. Their contents (for example JavaScript in an HTML template) are invisible to every graph here.
 
@@ -35,15 +36,19 @@ flowchart LR
         n_tropoi_orepresentation_ovisual_ogpu__viewer_oengine["representation.visual.gpu#95;viewer.engine"]
         n_tropoi_orepresentation_ovisual_ogpu__viewer_olaunch["representation.visual.gpu#95;viewer.launch"]
         n_tropoi_orepresentation_ovisual_ogpu__viewer_opicker["representation.visual.gpu#95;viewer.picker"]
+        n_tropoi_orepresentation_ovisual_ogpu__viewer_oterrain["representation.visual.gpu#95;viewer.terrain"]
         n_tropoi_orepresentation_ovisual_ogpu__viewer_owindow["representation.visual.gpu#95;viewer.window"]
     end
     p_tropoi_ocli["package cli"]
     p_tropoi_orepresentation_oarchive["package representation.archive"]
+    p_tropoi_orepresentation_ovisual["package representation.visual"]
     p_tropoi_ospatial["package spatial"]
     p_tropoi_ospatial_ogrids["package spatial.grids"]
+    n_tropoi_orepresentation_ovisual_ogpu__viewer_oarchive --> n_tropoi_orepresentation_ovisual_ogpu__viewer_oterrain
     n_tropoi_orepresentation_ovisual_ogpu__viewer_ocontours --> n_tropoi_orepresentation_ovisual_ogpu__viewer_odisplay
     n_tropoi_orepresentation_ovisual_ogpu__viewer_odisplay --> n_tropoi_orepresentation_ovisual_ogpu__viewer_oengine
     n_tropoi_orepresentation_ovisual_ogpu__viewer_oengine --> n_tropoi_orepresentation_ovisual_ogpu__viewer_oarchive
+    n_tropoi_orepresentation_ovisual_ogpu__viewer_oengine --> n_tropoi_orepresentation_ovisual_ogpu__viewer_oterrain
     n_tropoi_orepresentation_ovisual_ogpu__viewer_olaunch --> n_tropoi_orepresentation_ovisual_ogpu__viewer_oarchive
     n_tropoi_orepresentation_ovisual_ogpu__viewer_olaunch -.-> n_tropoi_orepresentation_ovisual_ogpu__viewer_opicker
     n_tropoi_orepresentation_ovisual_ogpu__viewer_olaunch -.-> n_tropoi_orepresentation_ovisual_ogpu__viewer_owindow
@@ -56,16 +61,20 @@ flowchart LR
     n_tropoi_orepresentation_ovisual_ogpu__viewer_oarchive -.->|1| p_tropoi_ospatial_ogrids
     n_tropoi_orepresentation_ovisual_ogpu__viewer_oengine -->|1| p_tropoi_ospatial
     n_tropoi_orepresentation_ovisual_ogpu__viewer_olaunch -->|1| p_tropoi_orepresentation_oarchive
+    n_tropoi_orepresentation_ovisual_ogpu__viewer_oterrain -->|3| p_tropoi_orepresentation_oarchive
+    n_tropoi_orepresentation_ovisual_ogpu__viewer_oterrain -.->|1| p_tropoi_orepresentation_ovisual
+    n_tropoi_orepresentation_ovisual_ogpu__viewer_oterrain -->|1| p_tropoi_ospatial
     classDef other fill:none,stroke-dasharray:3 3
     class p_tropoi_ocli other
     class p_tropoi_orepresentation_oarchive other
+    class p_tropoi_orepresentation_ovisual other
     class p_tropoi_ospatial other
     class p_tropoi_ospatial_ogrids other
 ```
 
 ## Classes
 
-18 classes, each with the functions defined in its body (`$`: class/static method; no parentheses: property). Edges: inheritance (`<|--`) and nesting (`*--`) only.
+19 classes, each with the functions defined in its body (`$`: class/static method; no parentheses: property). Edges: inheritance (`<|--`) and nesting (`*--`) only.
 
 ```mermaid
 %% Generated by tools.architecture 2.3.0. Do not edit by hand.
@@ -104,8 +113,7 @@ classDiagram
     c_tropoi_orepresentation_ovisual_ogpu__viewer_oengine_oEngine : +#95;gridded()
     c_tropoi_orepresentation_ovisual_ogpu__viewer_oengine_oEngine : +#95;kept()
     c_tropoi_orepresentation_ovisual_ogpu__viewer_oengine_oEngine : +#95;limits()
-    c_tropoi_orepresentation_ovisual_ogpu__viewer_oengine_oEngine : +#95;p0()
-    c_tropoi_orepresentation_ovisual_ogpu__viewer_oengine_oEngine : +#95;p1()
+    c_tropoi_orepresentation_ovisual_ogpu__viewer_oengine_oEngine : +#95;parameters()
     c_tropoi_orepresentation_ovisual_ogpu__viewer_oengine_oEngine : +#95;red()
     c_tropoi_orepresentation_ovisual_ogpu__viewer_oengine_oEngine : +#95;setup()
     c_tropoi_orepresentation_ovisual_ogpu__viewer_oengine_oEngine : +#95;source()
@@ -147,6 +155,9 @@ classDiagram
     class c_tropoi_orepresentation_ovisual_ogpu__viewer_oengine_oUploader["Uploader (representation.visual.gpu#95;viewer.engine)"]
     c_tropoi_orepresentation_ovisual_ogpu__viewer_oengine_oUploader : +#95;#95;call#95;#95;()
     c_tropoi_orepresentation_ovisual_ogpu__viewer_oengine_oUploader : +#95;#95;init#95;#95;()
+    class c_tropoi_orepresentation_ovisual_ogpu__viewer_oterrain_oTerrain["Terrain (representation.visual.gpu#95;viewer.terrain)"]
+    c_tropoi_orepresentation_ovisual_ogpu__viewer_oterrain_oTerrain : +coefficients()
+    c_tropoi_orepresentation_ovisual_ogpu__viewer_oterrain_oTerrain : +flat
     class c_tropoi_orepresentation_ovisual_ogpu__viewer_owindow_oMeasure["Measure (representation.visual.gpu#95;viewer.window)"]
     c_tropoi_orepresentation_ovisual_ogpu__viewer_owindow_oMeasure : +#95;#95;init#95;#95;()
     c_tropoi_orepresentation_ovisual_ogpu__viewer_owindow_oMeasure : +finish()

@@ -20,7 +20,7 @@ from tropoi.spatial.transforms.host_synthesis import synthesize_latlon, synthesi
 from tropoi.spatial.williamson5 import W5_PROJECTION_POLICY
 
 
-def _cone_coefficients(physics, geometry, lmax):
+def cone_coefficients(physics, geometry, lmax):
     """Analyze the analytic cone on the solver's own Gaussian state quadrature."""
     from scipy.special import sph_harm_y
 
@@ -150,7 +150,7 @@ class FrameProvider:
                 raise ValueError("Prepared terrain disagrees with the archived digest")
             return np.asarray(terrain.topography_lm)
         if self.physics.get("topography") == "williamson5_cone":
-            return _cone_coefficients(self.physics, self.geometry,
+            return cone_coefficients(self.physics, self.geometry,
                                       self.manifest["axes"]["support"]["l_max"])
         if self.physics.get("topography", "flat") != "flat" or self.physics.get("terrain_digest"):
             raise ValueError("The archived terrain cannot be reconstructed")

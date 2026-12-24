@@ -1640,6 +1640,14 @@
     {
       "kind": "imports",
       "scopes": [
+        "module"
+      ],
+      "source": "tropoi.representation.visual.gpu_viewer.archive",
+      "target": "tropoi.representation.visual.gpu_viewer.terrain"
+    },
+    {
+      "kind": "imports",
+      "scopes": [
         "function"
       ],
       "source": "tropoi.representation.visual.gpu_viewer.archive",
@@ -1668,6 +1676,14 @@
       ],
       "source": "tropoi.representation.visual.gpu_viewer.engine",
       "target": "tropoi.representation.visual.gpu_viewer.archive"
+    },
+    {
+      "kind": "imports",
+      "scopes": [
+        "module"
+      ],
+      "source": "tropoi.representation.visual.gpu_viewer.engine",
+      "target": "tropoi.representation.visual.gpu_viewer.terrain"
     },
     {
       "kind": "imports",
@@ -1708,6 +1724,46 @@
       ],
       "source": "tropoi.representation.visual.gpu_viewer.launch",
       "target": "tropoi.representation.visual.gpu_viewer.window"
+    },
+    {
+      "kind": "imports",
+      "scopes": [
+        "function"
+      ],
+      "source": "tropoi.representation.visual.gpu_viewer.terrain",
+      "target": "tropoi.representation.archive.local_resource"
+    },
+    {
+      "kind": "imports",
+      "scopes": [
+        "module"
+      ],
+      "source": "tropoi.representation.visual.gpu_viewer.terrain",
+      "target": "tropoi.representation.archive.prepared_terrain"
+    },
+    {
+      "kind": "imports",
+      "scopes": [
+        "function"
+      ],
+      "source": "tropoi.representation.visual.gpu_viewer.terrain",
+      "target": "tropoi.representation.archive.trop"
+    },
+    {
+      "kind": "imports",
+      "scopes": [
+        "function"
+      ],
+      "source": "tropoi.representation.visual.gpu_viewer.terrain",
+      "target": "tropoi.representation.visual.viewer_fields"
+    },
+    {
+      "kind": "imports",
+      "scopes": [
+        "module"
+      ],
+      "source": "tropoi.representation.visual.gpu_viewer.terrain",
+      "target": "tropoi.spatial.sigma_coordinate"
     },
     {
       "kind": "imports",
@@ -6646,6 +6702,23 @@
       ],
       "third_party_imports": [
         "pyglet"
+      ]
+    },
+    {
+      "category": "code",
+      "dynamic_import_calls": 0,
+      "id": "tropoi.representation.visual.gpu_viewer.terrain",
+      "is_package": false,
+      "path": "tropoi/representation/visual/gpu_viewer/terrain.py",
+      "stdlib_imports": [
+        "__future__",
+        "collections",
+        "dataclasses",
+        "pathlib",
+        "tempfile"
+      ],
+      "third_party_imports": [
+        "numpy"
       ]
     },
     {

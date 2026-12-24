@@ -150,6 +150,8 @@ class GridDrive(Drive):
             assert s.quantity == q.id and info.gridded == (q.grid is not None)
             assert s.value["time"] <= info.times.size - 1 and s.trange == [0, info.times.size - 1], q.id
             assert st["lay"]["kind"] == "field", (q.id, st["msg"])
+            if q.id == "terrain" and archive.terrain.flat:   # 0 m everywhere: one colour is right
+                continue
             if q.grid is None or np.ptp(reference(archive, q.id)[int(s.value["time"])]) > 0:
                 assert len(np.unique(self.frame())) > 1, f"{q.id} drew one flat colour"
             if q.id in ("ground_temperature", "surface_temperature", "net_down", "lw_up"):

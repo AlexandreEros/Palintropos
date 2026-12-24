@@ -179,7 +179,7 @@ def check_vertical_mean(eng, info, log):
             log(f"vertical mean: {q} over sigma {'whole column' if a is None else f'{a:.4g}..{b:.4g}'} "
                 f"({'folded' if plan.coords['vertical'].fold else 'expanded'}, {int((d > 0).sum())} layers): "
                 f"max |GPU - host| / max |host| {np.abs(got - ref).max() / np.abs(ref).max():.2e}")
-    v, _ = eng.evaluate(dict(quantity="ln_ps", time=T, latitude=dict(role="y"), longitude=dict(role="x")), pts)
+    v, _ = eng.evaluate(dict(quantity="surface_pressure", time=T, latitude=dict(role="y"), longitude=dict(role="x")), pts)
     ps = eng.fetch(v).astype(np.float64)
     for a, b in ((float(faces[0]), float(faces[-1])), (float(faces[10]), float(faces[20]))):
         got, _ = ev("pressure", dict(role="reduce", op="mean", first=a, last=b))
@@ -204,7 +204,7 @@ def check_mass(eng, info, log):
         return eng.fetch(v).astype(np.float64), plan
 
     pts = dict(latitude=lat_n, longitude=lon_n)
-    ps = ev(dict(quantity="ln_ps", time=T, **grid), pts)[0]
+    ps = ev(dict(quantity="surface_pressure", time=T, **grid), pts)[0]
     night = in_range(lon_n, 90.0, -90.0, wrap=True)
     for q in ("temperature", "u", "wind_speed"):
         F3 = np.stack([ev(dict(quantity=q, time=T, vertical=dict(role="fixed", level=k), **grid), pts)[0]
@@ -238,7 +238,7 @@ def check_mass(eng, info, log):
     spread = max(np.abs(e - ref).max() for e in each) / np.abs(ref).max()
     log(f"pₛ weights: temperature zonal-mean section, time mean of 4 states against the weighted mean of the 4 "
         f"states' sections (which differ from it by up to {spread:.2e}): {np.abs(got - ref).max() / np.abs(ref).max():.2e}")
-    for bad in (dict(quantity="ln_ps", time=T, latitude=dict(role="y"), longitude=dict(role="reduce", op="mean")),
+    for bad in (dict(quantity="surface_pressure", time=T, latitude=dict(role="y"), longitude=dict(role="reduce", op="mean")),
                 dict(quantity="temperature", time=T, vertical=dict(role="fixed", level=3), latitude=dict(role="y"),
                      longitude=dict(role="reduce", op="max"))):
         try:
@@ -311,7 +311,7 @@ def check_spectra(eng, info, log):
         log(f"spectrum: {q} sum of power over every (n, m) {got:.7g} against the Gauss mean of "
             f"{'K (degree <= 2L, exact on the Gauss grid)' if q == 'kinetic_energy' else 'its square'} "
             f"{ref:.7g}: relative difference {abs(got - ref) / ref:.2e}")
-    g = np.log(grid("ln_ps", dict(role="none")))
+    g = np.log(grid("surface_pressure", dict(role="none")))
     ref = float((w_n[:, None] * g * g).sum() / g.shape[1])
     got = float(spec("ln_ps", vert=dict(role="none"))[0].ravel()[0])
     log(f"spectrum: ln pₛ sum of power against the Gauss mean of its square: relative difference {abs(got - ref) / ref:.2e}")

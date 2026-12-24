@@ -1,16 +1,16 @@
 {
   "atlas": {
-    "call_edges": 3547,
+    "call_edges": 3566,
     "call_sites_omitted_by_cap": 67,
-    "call_sites_recorded": 4654,
-    "import_edges": 679,
+    "call_sites_recorded": 4682,
+    "import_edges": 686,
     "import_sites_omitted_by_cap": 0,
-    "import_sites_recorded": 775,
+    "import_sites_recorded": 782,
     "max_sites_per_edge": 8,
-    "nodes": 3053,
+    "nodes": 3064,
     "proposal": {
       "call_edges_by_direction": {
-        "downward": 549,
+        "downward": 555,
         "lateral": 7,
         "undeclared": 3,
         "upward": 6
@@ -25,8 +25,8 @@
           "setup"
         ]
       ],
-      "crossing_call_edges": 585,
-      "crossing_import_edges": 379,
+      "crossing_call_edges": 591,
+      "crossing_import_edges": 383,
       "exceptions_used": [
         11,
         6,
@@ -39,7 +39,7 @@
         3
       ],
       "import_edges_by_direction": {
-        "downward": 345,
+        "downward": 349,
         "lateral": 5,
         "undeclared": 8,
         "upward": 5
@@ -70,7 +70,7 @@
         ]
       ],
       "members": {
-        "analysis": 999,
+        "analysis": 1010,
         "archive": 263,
         "cli": 84,
         "dynamics": 121,
@@ -180,24 +180,24 @@
         "sha256": "1dcfeb9400fd06152e45cd607c8648f54d8fa8f41c02b0fcd8ee9310a03c28a4"
       }
     ],
-    "source_lines_embedded": 26053
+    "source_lines_embedded": 26161
   },
   "call_graph": {
     "call_sites": {
-      "builtin": 5974,
-      "external": 3922,
-      "internal": 4710,
-      "unresolved": 6662
+      "builtin": 5993,
+      "external": 3932,
+      "internal": 4738,
+      "unresolved": 6677
     },
     "edges_by_kind": {
-      "call": 2157,
+      "call": 2174,
       "constructor": 94,
-      "instantiate": 717,
+      "instantiate": 720,
       "override": 8,
-      "self": 566,
+      "self": 565,
       "super": 5
     },
-    "nodes": 2823,
+    "nodes": 2833,
     "scoped": {
       "airless-mercury": {
         "edges": 11,
@@ -362,14 +362,14 @@
         "truncated_nodes": 4
       },
       "cli-viewer": {
-        "edges": 91,
+        "edges": 103,
         "max_depth": 4,
-        "nodes": 68,
-        "reachable_nodes_unbounded": 159,
+        "nodes": 74,
+        "reachable_nodes_unbounded": 182,
         "roots": [
           "tropoi.cli.main._cmd_viewer"
         ],
-        "truncated_nodes": 16
+        "truncated_nodes": 18
       },
       "custom-initial-states": {
         "edges": 262,
@@ -446,7 +446,7 @@
     }
   },
   "class_graph": {
-    "classes": 294,
+    "classes": 295,
     "classes_in_inherits_edges": 27,
     "external_bases": {
       "ArithmeticError": 1,
@@ -503,13 +503,13 @@
       "tropoi.temporal.tendencies"
     ],
     "module_categories": {
-      "code": 196,
+      "code": 197,
       "empty": 28,
       "namespace": 1,
       "reexport": 5
     },
-    "modules_discovered": 230,
-    "modules_in_graph": 201,
+    "modules_discovered": 231,
+    "modules_in_graph": 202,
     "reexport_modules": [
       "tropoi.representation.archive",
       "tropoi.run.bve.model",
@@ -790,14 +790,14 @@
   "module_graph": {
     "all_imports": {
       "condensation": {
-        "edges": 662,
+        "edges": 669,
         "longest_path_edges": 20,
-        "nodes": 197,
+        "nodes": 198,
         "sinks": 49,
         "sources": 9
       },
-      "density": 0.016891,
-      "edges": 679,
+      "density": 0.016896,
+      "edges": 686,
       "in_degree": {
         "histogram": {
           "0": 9,
@@ -805,19 +805,19 @@
           "10": 2,
           "11": 4,
           "12": 2,
-          "14": 2,
+          "15": 2,
           "17": 1,
           "2": 44,
-          "3": 24,
+          "3": 25,
           "4": 23,
           "5": 10,
           "6": 11,
-          "7": 5,
+          "7": 4,
           "8": 9,
-          "9": 2
+          "9": 3
         },
         "max": 17,
-        "mean": 3.378109,
+        "mean": 3.39604,
         "median": 2.0,
         "min": 0,
         "quartiles": [
@@ -827,10 +827,10 @@
         ],
         "zeros": 9
       },
-      "nodes": 201,
+      "nodes": 202,
       "nodes_in_cycles": {
         "count": 6,
-        "fraction": 0.029851
+        "fraction": 0.029703
       },
       "nontrivial_sccs": {
         "count": 2,
@@ -860,20 +860,20 @@
           "12": 2,
           "13": 1,
           "14": 1,
-          "2": 34,
+          "2": 33,
           "21": 1,
           "23": 1,
-          "3": 13,
+          "3": 14,
           "31": 1,
-          "4": 17,
-          "5": 10,
+          "4": 16,
+          "5": 12,
           "6": 8,
           "7": 8,
           "8": 5,
           "9": 5
         },
         "max": 31,
-        "mean": 3.378109,
+        "mean": 3.39604,
         "median": 2.0,
         "min": 0,
         "quartiles": [
@@ -892,12 +892,12 @@
           ]
         ]
       },
-      "reciprocity": 0.002946,
+      "reciprocity": 0.002915,
       "self_loops": 0,
       "sinks": 49,
       "sources": 9,
       "strongly_connected_components": {
-        "count": 197
+        "count": 198
       },
       "top_fan_in": {
         "nodes": [
@@ -906,11 +906,11 @@
             "node": "tropoi.spatial.truncation"
           },
           {
-            "degree": 14,
+            "degree": 15,
             "node": "tropoi.representation.archive.trop"
           },
           {
-            "degree": 14,
+            "degree": 15,
             "node": "tropoi.spatial.sigma_coordinate"
           },
           {
@@ -992,35 +992,36 @@
       "weakly_connected_components": {
         "count": 2,
         "sizes": [
-          199,
+          200,
           2
         ]
       }
     },
     "edge_scopes": {
-      "function": 277,
+      "function": 280,
       "function+module": 10,
       "function+type_checking": 1,
-      "module": 385,
+      "module": 389,
       "type_checking": 6
     },
     "import_time": {
       "condensation": {
-        "edges": 395,
+        "edges": 399,
         "longest_path_edges": 9,
-        "nodes": 201,
+        "nodes": 202,
         "sinks": 64,
         "sources": 55
       },
-      "density": 0.009826,
-      "edges": 395,
+      "density": 0.009827,
+      "edges": 399,
       "in_degree": {
         "histogram": {
           "0": 55,
-          "1": 63,
-          "10": 3,
+          "1": 62,
+          "10": 2,
+          "11": 1,
           "14": 1,
-          "2": 33,
+          "2": 35,
           "3": 19,
           "4": 5,
           "5": 6,
@@ -1030,7 +1031,7 @@
           "9": 4
         },
         "max": 14,
-        "mean": 1.965174,
+        "mean": 1.975248,
         "median": 1.0,
         "min": 0,
         "quartiles": [
@@ -1040,7 +1041,7 @@
         ],
         "zeros": 55
       },
-      "nodes": 201,
+      "nodes": 202,
       "nodes_in_cycles": {
         "count": 0,
         "fraction": 0.0
@@ -1057,7 +1058,7 @@
           "10": 2,
           "2": 31,
           "3": 17,
-          "4": 14,
+          "4": 15,
           "5": 7,
           "6": 8,
           "7": 2,
@@ -1065,7 +1066,7 @@
           "9": 4
         },
         "max": 10,
-        "mean": 1.965174,
+        "mean": 1.975248,
         "median": 1.0,
         "min": 0,
         "quartiles": [
@@ -1084,7 +1085,7 @@
       "sinks": 64,
       "sources": 55,
       "strongly_connected_components": {
-        "count": 201
+        "count": 202
       },
       "top_fan_in": {
         "nodes": [
@@ -1093,16 +1094,16 @@
             "node": "tropoi.spatial.truncation"
           },
           {
+            "degree": 11,
+            "node": "tropoi.spatial.sigma_coordinate"
+          },
+          {
             "degree": 10,
             "node": "tropoi.physics.constants"
           },
           {
             "degree": 10,
             "node": "tropoi.spatial.laplacian"
-          },
-          {
-            "degree": 10,
-            "node": "tropoi.spatial.sigma_coordinate"
           },
           {
             "degree": 9,
@@ -1179,7 +1180,7 @@
       "weakly_connected_components": {
         "count": 6,
         "sizes": [
-          195,
+          196,
           2,
           1,
           1,
@@ -1197,8 +1198,8 @@
       "sinks": 5,
       "sources": 2
     },
-    "density": 0.147727,
-    "edges": 156,
+    "density": 0.148674,
+    "edges": 157,
     "in_degree": {
       "histogram": {
         "0": 2,
@@ -1211,12 +1212,12 @@
         "3": 2,
         "4": 2,
         "5": 4,
-        "6": 2,
-        "7": 2,
+        "6": 1,
+        "7": 3,
         "9": 2
       },
       "max": 16,
-      "mean": 4.727273,
+      "mean": 4.757576,
       "median": 4.0,
       "min": 0,
       "quartiles": [
@@ -1226,7 +1227,7 @@
       ],
       "zeros": 2
     },
-    "intra_package_module_edges": 231,
+    "intra_package_module_edges": 233,
     "nodes": 33,
     "nodes_in_cycles": {
       "count": 16,
@@ -1279,20 +1280,20 @@
         "13": 1,
         "14": 1,
         "2": 3,
-        "3": 3,
-        "4": 1,
+        "3": 2,
+        "4": 2,
         "5": 2,
         "6": 2,
         "7": 3,
         "9": 1
       },
       "max": 14,
-      "mean": 4.727273,
-      "median": 3.0,
+      "mean": 4.757576,
+      "median": 4.0,
       "min": 0,
       "quartiles": [
         1.0,
-        3.0,
+        4.0,
         7.0
       ],
       "zeros": 5
@@ -1330,7 +1331,7 @@
         ]
       ]
     },
-    "reciprocity": 0.089744,
+    "reciprocity": 0.089172,
     "self_loops": 0,
     "sinks": 5,
     "sources": 2,
@@ -1376,11 +1377,11 @@
           "node": "tropoi.physics"
         },
         {
-          "degree": 6,
+          "degree": 7,
           "node": "tropoi.representation.visual"
         }
       ],
-      "ties_at_cutoff": 2
+      "ties_at_cutoff": 3
     },
     "top_fan_out": {
       "nodes": [
@@ -1440,7 +1441,7 @@
     "package": "tropoi",
     "src": "src",
     "working_tree": {
-      "base_commit": "ca1fa9c19ce46498b921d97cee00bcfcea7c3870",
+      "base_commit": "17c979936fff962fc2810e1dae580004f205b1fd",
       "generator": {
         "changes": [],
         "files": {
@@ -1554,13 +1555,14 @@
           "src/tropoi/representation/visual/evaluate.py": "e85ab67612e6e13e224364e7e23fd2a22613bb85b3ba0656629e4386518099c7",
           "src/tropoi/representation/visual/fields.py": "1e3dbc051a384fa8245c17bb9bb9009f5716d3c6e9c81af57b218d194019bff2",
           "src/tropoi/representation/visual/gpu_viewer/__init__.py": "94d4c382c5fba6f0e6fab8a3882c7963dc281d1b8fbccb3ffcb8ff4b97b88896",
-          "src/tropoi/representation/visual/gpu_viewer/archive.py": "fef466a2411058acdfc1ce25a05ae85a350cc1e83422e9ab3ad011d0b2972e34",
+          "src/tropoi/representation/visual/gpu_viewer/archive.py": "8e57029b1d823dfca5e30228334ada08aaf386088cf0a7e05a44e27a7cbe074a",
           "src/tropoi/representation/visual/gpu_viewer/contours.py": "9629ab2d33d3a70f0e6e00e052013326c9e3a7f988c01971e089dab4b574a5c3",
           "src/tropoi/representation/visual/gpu_viewer/display.py": "b9c44f794b9744bcf5fbdd5ea83679fe7a2a9d76c30c8818a64d3e0c4af0cf96",
-          "src/tropoi/representation/visual/gpu_viewer/engine.py": "8a326084c3e7e3c61fc2ee7f7dcb4690d97ec32d45e803362544c0fc281d7033",
+          "src/tropoi/representation/visual/gpu_viewer/engine.py": "bd052f3a0372408ed252a09937d5324ce32901ebe966d0f7b56a79bdf54760b0",
           "src/tropoi/representation/visual/gpu_viewer/launch.py": "f5db84d97fc0c43e179a02343df9521f9e6baa5e8e445c651d4900a03444180a",
           "src/tropoi/representation/visual/gpu_viewer/picker.py": "332f2630eaeacad8190f51405f1e2059e78d71fa291ebfe0b748ee4e832e2d9b",
-          "src/tropoi/representation/visual/gpu_viewer/window.py": "6eaa87652ee889d1f157352e78ed7e9f9bb49138b5c5e64d6db956ff491c958a",
+          "src/tropoi/representation/visual/gpu_viewer/terrain.py": "d5cf6310a4d89f482514e8d607ea6b436c4b54e227af7f38da83dd9710aaf54b",
+          "src/tropoi/representation/visual/gpu_viewer/window.py": "44960ddef669c49d08f72d234b738c92506448f22fffcefe2caf99cc463826a8",
           "src/tropoi/representation/visual/grid_adapter.py": "d94cda5d2d2dc927c10bd583716edf2def6284deeba994ceae192b05a8a6e34b",
           "src/tropoi/representation/visual/held_suarez_climate.py": "a529dfca7210d06accef630e1a32c4fac04d0b7659da2d5db72b11cf8f9dff4d",
           "src/tropoi/representation/visual/matplotlib_renderer.py": "5421b11b634cd37932e7064ea7a6d6ce7cd541a3a912724473a40e0a99d8b804",
@@ -1583,7 +1585,7 @@
           "src/tropoi/representation/visual/viewer_assets/index.html": "c0b652e522680cc8a61d2c7f4e1f305774fd8e51c48315d58832ddc1871d3cfc",
           "src/tropoi/representation/visual/viewer_atmosphere.py": "6b251b0841fd768ab7a9c81c5fcc355736f2ef02758247bd1c4d758894aa2420",
           "src/tropoi/representation/visual/viewer_columns.py": "9d84d20655f719e8b6f6c57952af7988a489cded0df98e2317a9129921c5f553",
-          "src/tropoi/representation/visual/viewer_fields.py": "eefe3b0a5774eeefa20063a92c33c787bec13728a156e7e30f2ac4107a63f3f5",
+          "src/tropoi/representation/visual/viewer_fields.py": "7007c58a7302900174eafbf2e05e24c563a0c21e2fdd96349a0bb2ad058b9a1d",
           "src/tropoi/representation/visual/viewer_server.py": "b3ab66f98800260bfbcab48f2665000f0d6aaefb62d868f174524dc254549af7",
           "src/tropoi/representation/visual/views.py": "102f42bbb2598b320652c1e080e91f56faa8b07c772101643a5a1be0d8952891",
           "src/tropoi/representation/visual/vorticity_viewer.py": "30c3f401cc653cc7856f829bbd5427fe2178cd425d5124f29bf2297d289d04f3",
@@ -1711,7 +1713,7 @@
           "src/tropoi/temporal/tendencies/primitive_equations.py": "d9be647815c62660fa92d6d90047503ed447f9c563860a51d34636e9fb18f249",
           "src/tropoi/temporal/tendencies/shallow_water.py": "7ae521f2378824e89f88bc467fc99321d1ef4224b037c865137e076a601da3c8"
         },
-        "sha256": "4023a13a2f1da4b2a597dfaec6147565d5efed5def864e59607b8cbb5d418f25",
+        "sha256": "c201901ed183be085af0c57f7bf9dc4b3859945b25a91db96c19c357bba8ed52",
         "status": "clean"
       }
     }

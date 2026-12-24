@@ -38,14 +38,35 @@ from . import contours, display
 from .archive import GpuArchive, fmt_time, gauss_nodes, sigma_label
 from .engine import (NO_INTERFACE_MEAN, COORDINATES, DOMAINS, MAX_LEVELS, SPECTRA, SURFACE_PRESSURE,
                      coordinates, in_range, layer_weights, fmin_reduce, fmax_reduce, COORDS,
-                     NO_QUADRATURE, NO_VERTICAL_MEAN, NOT_COVERED, NOT_SPECTRAL, ORDER, QUANTITIES,
+                     NO_QUADRATURE, NO_VERTICAL_MEAN, NOT_COVERED, NOT_SPECTRAL, ORDER, QUANTITIES, SAME,
                      Engine, SelectionError, available, has_vertical, lut_diverging, lut_phase,
-                     lut_sequential, write_png)
+                     lut_sequential, unavailable, write_png)
 
 ROLE_BUTTONS = ("x", "y", "play", "fixed", "mean", "min", "max")
 NO_PLAY = "no coordinate has the play role: click play on one"
 LIMIT_MODES = ("sweep", "frame", "manual")
 SWEEP_SAMPLES = 16_000_000     # samples a line's exact sweep may evaluate at once
+#: the quantity buttons, row by row (id, label): what the planet is, what the model stores, what
+#: follows from it. The order is also the one Q steps through.
+QUANTITY_ROWS = (
+    (("terrain", "Elevation"), ("geopotential", "Geopotential Φ"), ("surface_pressure", "Surface pressure")),
+    (("temperature", "Temperature T"), ("zeta", "Vorticity ζ"), ("delta", "Divergence δ")),
+    (("ln_ps", "ln pₛ (stored)"), ("phi", "φ′ (stored)"), ("layer_depth", "Layer thickness")),
+    (("wind_speed", "Wind speed"), ("u", "Eastward u"), ("v", "Northward v")),
+    (("kinetic_energy", "Kinetic energy"), ("pressure", "Air pressure"), ("density", "Air density")),
+    (("surface_temperature", "Surface temp."), ("ground_temperature", "Ground temp.")),
+    (("lw_up", "LW↑"), ("lw_down", "LW↓"), ("sw_up", "SW↑"), ("sw_down", "SW↓"), ("sw_down_direct", "SW↓dir"),
+     ("net_down", "net↓")),
+)
+PANEL_ORDER = {q: i for i, q in enumerate(q for row in QUANTITY_ROWS for q, _ in row)}
+
+
+def here(info, qid):
+    """``qid``, or the quantity that shares its button in this archive (Φ of a PE or SWE run)."""
+    other = SAME.get(qid)
+    return other if other and unavailable(info, qid) and not unavailable(info, other) else qid
+
+
 NAMES = dict(time="time", vertical="σ", latitude="latitude", longitude="longitude")
 
 
@@ -64,8 +85,8 @@ class State:
 
     def __init__(self, info, quantity=None):
         self.archive = info
-        qs = [q.id for q in available(info)]
-        self.quantity = quantity if quantity in qs else ("temperature" if "temperature" in qs else qs[0])
+        qs, quantity = [q.id for q in available(info)], here(info, quantity)
+        self.quantity = quantity if quantity in qs else next(q for q in ("temperature", "zeta", *qs) if q in qs)
         info = self.info
         S = info.times.size
         #: the role chosen for each coordinate; ``role`` is what the quantity can use of it
@@ -217,7 +238,7 @@ class State:
 
     def quantities(self):
         """Quantities of the current domain (a spectrum needs stored coefficients)."""
-        qs = available(self.archive)
+        qs = sorted(available(self.archive), key=lambda q: PANEL_ORDER.get(q.id, PANEL_ORDER.get(SAME.get(q.id), 99)))
         return [q for q in qs if q.id in SPECTRA] if self.spectral else qs
 
     def set_domain(self, d):
@@ -591,14 +612,12 @@ def run(infos, args: Options, start=0, drive=None):
     qy0 = H - 90
     lab["qhead"] = L("Quantity", px0, qy0 + 4, 9, white)
     QPOS = {}
-    qs = list(QUANTITIES.values())
-    pairs, small = [q for q in qs if q.units != "W m⁻²"], [q for q in qs if q.units == "W m⁻²"]
-    for i, q in enumerate(pairs):
-        QPOS[q.id] = button("q:" + q.id, q.name[:24], px0 + (i % 2) * 160, qy0 - 22 - (i // 2) * 21, 156)
-    row = (len(pairs) + 1) // 2
-    for i, q in enumerate(small):                 # the radiative fluxes, by symbol, in one row
-        QPOS[q.id] = button("q:" + q.id, q.symbol, px0 + i * 53, qy0 - 22 - row * 21, 50)
-    cy0 = qy0 - 22 - (row + 1) * 21 - 6
+    for r, row in enumerate(QUANTITY_ROWS):
+        n = max(len(row), 3)
+        for k, (qid, text) in enumerate(row):
+            QPOS[qid] = button("q:" + qid, text, px0 + k * 312 // n, qy0 - 22 - r * 21, 312 // n - 3)
+    panel["q:" + SAME["geopotential"]] = panel["q:geopotential"]      # one button for both models
+    cy0 = qy0 - 22 - len(QUANTITY_ROWS) * 21 - 6
     ROW = 65
     sliders = {}
     for j, c in enumerate(COORDS):
@@ -982,6 +1001,7 @@ def run(infos, args: Options, start=0, drive=None):
                 b["seg"].x, b["seg"].width = px0 + 3 + f0 * 304, (f1 - f0) * 304
             set_text("band", s.band_text())
         for qid, b in (QPOS.items() if restyle else ()):
+            qid = here(s.archive, qid)
             ok = qid in {q.id for q in s.quantities()}
             b["rect"].color = (40, 110, 170) if qid == s.quantity else (55, 55, 60) if ok else (35, 35, 35)
             b["label"].color = white if ok else (90, 90, 90, 255)
@@ -1316,13 +1336,14 @@ def run(infos, args: Options, start=0, drive=None):
         elif k == "arch_next":
             open_archive(st["archive"] + 1)
         elif k and k.startswith("q:"):
-            qid = k[2:]
+            qid = here(s.archive, k[2:])
             if qid in {q.id for q in s.quantities()}:
                 st["msg"] = s.set_quantity(qid)
-            elif s.spectral:
-                st["msg"] = NOT_SPECTRAL.get(qid, "not in this archive")
                 if st["layout"] == "rearranged":
                     st["eng"].rearrange(s.q)
+            else:
+                st["msg"] = f"{QUANTITIES[qid].name}: " + (
+                    NOT_SPECTRAL.get(qid, "no spectrum here") if s.spectral else unavailable(s.archive, qid))
         elif k and k.startswith("c:"):
             if s.role[k[2:]] != "none":
                 s.selected = k[2:]

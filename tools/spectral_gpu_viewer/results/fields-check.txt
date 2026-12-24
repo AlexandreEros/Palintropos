@@ -1,0 +1,33 @@
+20261223T131741Z_williamson5_rot23p93h_gl96x192_l63_dt1h_bf17418c_b1848ae7: elevation is Williamson 5 cone, projected onto the run's own grid and truncation
+  offered: terrain, zeta, delta, u, v, wind_speed, kinetic_energy, phi, layer_depth, free_surface_geopotential
+elevation: max |difference| 0.000614 m, rms 4.26e-05; field -11.0411 to 1807.25
+Φ of the free surface, state 0: max |difference| 0.0081 m² s⁻², rms 0.00243; field 48953 to 58444.8
+Φ of the free surface, state 360: max |difference| 0.0093 m² s⁻², rms 0.00244; field 49336.5 to 58381.9
+W5 initial free surface: its (2,0) mode gives C / g = 967.9413 m, so Ω = 7.292000e-05 s⁻¹ (published 7.292e-05); sign of the mode equatorial bulge
+W5 initial free surface: everything else is at most 8.72e-06 m, against a mountain of 1896.7 m in the layer beneath it
+W5 at the summit (30° N, -90° E) and 180° away: free surface 5718.019 and 5718.019 m; layer thickness 3821.3 and 5717.6 m
+W5 zonal mean of the free surface: equator 5960.00 m, poles 4992.06 m
+ψ from the stored zeta: max |difference| 66 m² s⁻¹, rms 16.9; field -1.15864e+08 to 1.15044e+08
+χ from the stored delta: max |difference| 1.18 m² s⁻¹, rms 0.156; field -3.21787e+06 to 3.35637e+06
+dev-thai-ben2-ck-layer-linear-sand: elevation is flat: the run has no terrain
+  offered: terrain, temperature, zeta, delta, u, v, wind_speed, kinetic_energy, ln_ps, surface_pressure, pressure, density, geopotential, surface_temperature, ground_temperature, lw_up, lw_down, sw_up, sw_down, sw_down_direct, net_down
+elevation: max |difference| 0 m, rms 0; field 0 to 0
+ln(pₛ / Pa) as stored: max |difference| 5.63e-06 , rms 1.62e-06; field 11.4621 to 11.5355
+surface pressure: max |difference| 0.554 Pa, rms 0.163; field 95044.7 to 102284
+Φ on native level 1 (σ = 2e-05): max |difference| 0.287 m² s⁻², rms 0.0762; field 407710 to 446753
+Φ on native level 21 (σ = 0.09497): max |difference| 0.0706 m² s⁻², rms 0.0215; field 106608 to 111619
+Φ on native level 40 (σ = 0.972): max |difference| 0.00105 m² s⁻², rms 0.000234; field 1069.89 to 1742.23
+Φ at σ = 0.08272, between two levels: max |difference| 0.0874 m² s⁻², rms 0.0248; field 112661 to 117232
+ψ from the stored zeta: max |difference| 47.9 m² s⁻¹, rms 6.33; field -9.8114e+07 to 7.50493e+07
+χ from the stored delta: max |difference| 10.3 m² s⁻¹, rms 2.05; field -2.95273e+07 to 2.2958e+07
+20261027T175327Z_orographic-thermal-wave_rot24p62h_r3_l21_dt11080p3s_3a46f966_71c5441a: elevation is prepared terrain saved with the run
+  offered: terrain, temperature, zeta, delta, u, v, wind_speed, kinetic_energy, ln_ps, surface_pressure, pressure, density, geopotential
+elevation: max |difference| 0.00324 m, rms 0.000508; field -7791.22 to 8416.19
+ln(pₛ / Pa) as stored: max |difference| 2.83e-06 , rms 8.79e-07; field 5.63987 to 7.13278
+surface pressure: max |difference| 0.00271 Pa, rms 0.000631; field 281.427 to 1252.35
+Φ on native level 1 (σ = 0.125): max |difference| 0.0478 m² s⁻², rms 0.0137; field 54746.9 to 114870
+Φ on native level 3 (σ = 0.625): max |difference| 0.0151 m² s⁻², rms 0.00305; field -9730.28 to 50417.2
+Φ on native level 4 (σ = 0.875): max |difference| 0.0131 m² s⁻², rms 0.00204; field -23397.5 to 36740.8
+Φ at σ = 0.4841, between two levels: max |difference| 0.0225 m² s⁻², rms 0.00593; field 796.442 to 60935.6
+ψ from the stored zeta: max |difference| 0.364 m² s⁻¹, rms 0.0822; field -1.11878e+06 to 1.10344e+06
+χ from the stored delta: max |difference| 0.167 m² s⁻¹, rms 0.0256; field -345781 to 423119
