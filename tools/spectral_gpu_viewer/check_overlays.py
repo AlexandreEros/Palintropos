@@ -91,9 +91,12 @@ def check_archive(info, arch, log):
                 x, d = (g[:, :2] + g[:, 2:4]) / 2, g[:, 2:4] - g[:, :2]
                 lat, lon = points_of(x[:, 0], x[:, 1], lon_on_x)
                 wind = (none if q == "delta" else zeta, delta)
+                uv = host_wind(*wind, a, lat, lon)
+                off, speed = angles(d, uv, lat, lon_on_x), np.hypot(*uv.T)
+                wide = speed[off > 5] / np.median(speed)
                 log(f"  {int(live.any(1).sum())} streamlines; {len(g)} of {int(live.sum())} segments against the host's "
-                    f"{'conservative' if q == 'delta' else 'full'} wind: "
-                    f"{spread(angles(d, host_wind(*wind, a, lat, lon), lat, lon_on_x))} degrees")
+                    f"{'conservative' if q == 'delta' else 'full'} wind: {spread(off)} degrees; {wide.size} above 5"
+                    + (f", where the wind is at most {wide.max():.2g} of its median speed" if wide.size else ""))
                 if lon_on_x:
                     compare_globe(info, wind, s, live, log)
     del eng, layer

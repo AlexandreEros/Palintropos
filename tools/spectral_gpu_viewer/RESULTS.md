@@ -157,6 +157,8 @@ Measured 24 Dec 2026 on the same two capsules.
 
 ![The five kinds of lines on Ben 2, and geopotential height on Williamson 5, in the window](results/lines-maps.jpg)
 
+![Williamson 5: wind speed, vorticity, divergence and geopotential with their lines](results/lines-maps-w5.jpg)
+
 **Against the host** ([`lines-check.txt`](results/lines-check.txt), `run.sh overlays`, last saved
 state, σ level 13 on Ben 2, longitude on x and on y). What the kernels drew is read back and compared
 with the double-precision synthesis of the same coefficients:
@@ -168,8 +170,8 @@ with the double-precision synthesis of the same coefficients:
 | Streamlines of the full wind (500 segments) | the wind at their middle | 0.01–0.02° | 0.37° | 2.8° |
 | Streamlines of the conservative wind (500 segments) | ∇χ at their middle | 0.03° | 2.7° | 62° |
 
-Angles above 5° are at calm points: in a second sample of the conservative wind, all 30 such segments
-of 3000 on Ben 2, and both of 1000 on W5, were where that wind is at most a tenth of its median speed. The ends of 12 lines per field were also at
+Angles above 5° are at calm points: the 9 such segments of the conservative wind (of 2000, both capsules
+and orientations) are where it is at most 0.03 of its median speed; the full wind has none. The ends of 12 lines per field were also at
 most 0.05° of arc from where the globe's integrator (`sphere_streamlines`, RK4 on the sphere) passes
 from the same seeds; it was sampled every 0.1°, so that is its own resolution.
 

@@ -434,15 +434,25 @@ class Drive:
             legend, moving = self.lab["legend"].text, not np.array_equal(drawn, self.frame())
             assert np.array_equal(plain, drawn) == (qid == "temperature"), qid
             assert moving == (qid in ("delta", "wind_speed")), "lights move along streamlines, contours hold still"
-            assert st["interp"] == moving, "streamlines ask for blended states"
+            blended = "time blend on" in self.lab["sub"].text
+            assert blended == moving, "streamlines are drawn from blended states, and only they"
             seen[qid] = legend
             self.shot("lines-" + qid)
             self.click("lines")
-            st["interp"] = False
             assert np.array_equal(plain, self.frame()), f"{qid}: the map is unchanged once its lines are off"
         assert "km" in seen["geopotential"] and "hPa" in seen["ln_ps"] and "ψ" in seen["zeta"] and not seen["temperature"]
-        self.click("q:zeta")
+        self.click("q:zeta")                        # lines on over contours, then a quantity with streamlines
         self.press(key.O)
+        self.click("r:time:play")
+        for qid, between in (("zeta", False), ("wind_speed", True), ("delta", True), ("zeta", False)):
+            self.click("q:" + qid)
+            s.value["time"], s._tpos, st["play"] = 1.0, None, True
+            times = []
+            for _ in range(8):
+                self.draw(1)
+                times.append(s.value["time"])
+            st["play"] = False
+            assert max(times) > 1.0 and any(t != int(t) for t in times) == between, (qid, times)
         self.click("r:longitude:mean")             # no longer a map
         self.draw(2)
         assert not self.lab["legend"].text and "maps" in self.panel["lines"]["label"].text

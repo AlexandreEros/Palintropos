@@ -82,8 +82,8 @@ A streamline is tangent to the wind of the one instant shown: it is not the path
 The lines start from 450 fixed positions and are traced again in every frame, so they bend with
 the wind and do not jump. Each is about 30° of the map long, shorter in nearly calm air, and ends
 at a pole or where it runs into a calm point. The light on it moves downstream, faster where the
-wind at its starting point is stronger; it keeps moving while time is paused. Turning streamlines
-on also turns on blending between saved states (I), without which they would step from one state
+wind at its starting point is stronger; it keeps moving while time is paused. While streamlines are
+drawn, time is blended between saved states as with I, without which they would step from one state
 to the next.
 
 Lines are drawn on latitude × longitude maps only. ψ and the winds follow a mean over time or σ

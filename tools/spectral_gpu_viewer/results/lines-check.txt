@@ -6,19 +6,19 @@
   30 labels against the host's value there: median 0.00889, 99 % below 0.0276, max 0.0277 of an interval
   27 arrows against the host's rotational wind: median 0.0262, 99 % below 0.269, max 0.287 degrees
  delta, longitude on x: "Streamlines: conservative wind ∇χ, the part of the wind that carries the divergence"
-  450 streamlines; 500 of 20621 segments against the host's conservative wind: median 0.033, 99 % below 2.01, max 61.7 degrees
+  450 streamlines; 500 of 20621 segments against the host's conservative wind: median 0.033, 99 % below 2.01, max 61.7 degrees; 3 above 5, where the wind is at most 0.017 of its median speed
   ends of 12 lines against the globe's integrator from the same seeds: median 0.029, 99 % below 0.0484, max 0.0488 degrees of arc apart
  delta, latitude on x: "Streamlines: conservative wind ∇χ, the part of the wind that carries the divergence"
-  450 streamlines; 500 of 20621 segments against the host's conservative wind: median 0.0329, 99 % below 2.66, max 33.6 degrees
+  450 streamlines; 500 of 20621 segments against the host's conservative wind: median 0.0329, 99 % below 2.66, max 33.6 degrees; 2 above 5, where the wind is at most 0.0045 of its median speed
  free_surface_geopotential, longitude on x: "Geopotential height Φ/g every 0.1 km"
   30 labels against the host's value there: median 0.0124, 99 % below 0.0379, max 0.0394 of an interval
  free_surface_geopotential, latitude on x: "Geopotential height Φ/g every 0.1 km"
   30 labels against the host's value there: median 0.00944, 99 % below 0.0488, max 0.0557 of an interval
  wind_speed, longitude on x: "Streamlines: full horizontal wind"
-  450 streamlines; 500 of 20682 segments against the host's full wind: median 0.0135, 99 % below 0.205, max 0.88 degrees
+  450 streamlines; 500 of 20682 segments against the host's full wind: median 0.0135, 99 % below 0.205, max 0.88 degrees; 0 above 5
   ends of 12 lines against the globe's integrator from the same seeds: median 0.0358, 99 % below 0.0496, max 0.0497 degrees of arc apart
  wind_speed, latitude on x: "Streamlines: full horizontal wind"
-  450 streamlines; 500 of 20682 segments against the host's full wind: median 0.0197, 99 % below 0.15, max 0.482 degrees
+  450 streamlines; 500 of 20682 segments against the host's full wind: median 0.0197, 99 % below 0.15, max 0.482 degrees; 0 above 5
 dev-thai-ben2-ck-layer-linear-sand, last state, level 13
  zeta, longitude on x: "Streamfunction ψ every 25 × 10⁶ m² s⁻¹: the rotational wind follows the contours"
   30 labels against the host's value there: median 0.0136, 99 % below 0.0297, max 0.0314 of an interval
@@ -27,10 +27,10 @@ dev-thai-ben2-ck-layer-linear-sand, last state, level 13
   30 labels against the host's value there: median 0.0111, 99 % below 0.0308, max 0.0312 of an interval
   30 arrows against the host's rotational wind: median 0.00299, 99 % below 0.0399, max 0.0412 degrees
  delta, longitude on x: "Streamlines: conservative wind ∇χ, the part of the wind that carries the divergence"
-  450 streamlines; 500 of 20473 segments against the host's conservative wind: median 0.0271, 99 % below 1.45, max 31.4 degrees
+  450 streamlines; 500 of 20473 segments against the host's conservative wind: median 0.0271, 99 % below 1.45, max 31.4 degrees; 2 above 5, where the wind is at most 0.027 of its median speed
   ends of 12 lines against the globe's integrator from the same seeds: median 0.0374, 99 % below 0.0492, max 0.0495 degrees of arc apart
  delta, latitude on x: "Streamlines: conservative wind ∇χ, the part of the wind that carries the divergence"
-  450 streamlines; 500 of 20473 segments against the host's conservative wind: median 0.0287, 99 % below 1.64, max 24.9 degrees
+  450 streamlines; 500 of 20473 segments against the host's conservative wind: median 0.0287, 99 % below 1.64, max 24.9 degrees; 2 above 5, where the wind is at most 0.027 of its median speed
  geopotential, longitude on x: "Geopotential height Φ/g every 0.1 km"
   30 labels against the host's value there: median 0.00794, 99 % below 0.0159, max 0.0161 of an interval
  geopotential, latitude on x: "Geopotential height Φ/g every 0.1 km"
@@ -40,7 +40,7 @@ dev-thai-ben2-ck-layer-linear-sand, last state, level 13
  ln_ps, latitude on x: "Isobars every 10 hPa"
   27 labels against the host's value there: median 0.00658, 99 % below 0.0217, max 0.0227 of an interval
  wind_speed, longitude on x: "Streamlines: full horizontal wind"
-  450 streamlines; 500 of 20687 segments against the host's full wind: median 0.0103, 99 % below 0.328, max 2.8 degrees
+  450 streamlines; 500 of 20687 segments against the host's full wind: median 0.0103, 99 % below 0.328, max 2.8 degrees; 0 above 5
   ends of 12 lines against the globe's integrator from the same seeds: median 0.043, 99 % below 0.0486, max 0.0487 degrees of arc apart
  wind_speed, latitude on x: "Streamlines: full horizontal wind"
-  450 streamlines; 500 of 20687 segments against the host's full wind: median 0.0112, 99 % below 0.371, max 1.22 degrees
+  450 streamlines; 500 of 20687 segments against the host's full wind: median 0.0112, 99 % below 0.371, max 1.22 degrees; 0 above 5

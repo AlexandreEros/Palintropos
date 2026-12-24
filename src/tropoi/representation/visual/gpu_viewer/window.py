@@ -690,6 +690,12 @@ def run(infos, args: Options, start=0, drive=None):
         if lab[name].text != text:
             lab[name].text = text
 
+    def blending():
+        """Time moves between the saved states: I asks for it, and so do streamlines while they are drawn."""
+        s = st["state"]
+        return st["interp"] or bool(st["lines"] and s.quantity in LINES and LINES[s.quantity].kind == STREAMLINES
+                                    and not overlays.refusal(s.quantity, s.selection()))
+
     def disp():
         """Display settings of the current quantity: limits and interval have its units."""
         return st["disp"].setdefault(st["state"].quantity, dict(mode="sweep", manual=None, step=None))
@@ -891,7 +897,7 @@ def run(infos, args: Options, start=0, drive=None):
         try:
             lay = layout_for(sel)
             lims = limits_for(sel, now)
-            vals, plan = eng.evaluate(sel, lay["points"], interpolate_time=st["interp"])
+            vals, plan = eng.evaluate(sel, lay["points"], interpolate_time=blending())
             phase = lay["phase"]
             if s.spectral and s.spec_value == "amplitude" and not phase:
                 vals = vals[0]                 # a line or a value: the magnitude
@@ -920,7 +926,7 @@ def run(infos, args: Options, start=0, drive=None):
                 eng.present_value(vals, rgba)
             legend, line_step = "", None
             if st["lines"] and s.quantity in LINES:
-                legend, line_step = st["layer"].draw(sel, lay, vals, rgba, line_tiles, st["interp"], st["dt"])
+                legend, line_step = st["layer"].draw(sel, lay, vals, rgba, line_tiles, blending(), st["dt"])
                 if line_step:
                     line_tiles.get(stream=eng.stream, out=host_line_tiles[slot], blocking=False)
             rgba.get(stream=eng.stream, out=hosts[slot], blocking=False)
@@ -969,7 +975,7 @@ def run(infos, args: Options, start=0, drive=None):
                 other = "native nodes" if spec.get("native") else "samples (exact synthesis)"
                 samp.append(f"{a}: {n} {kinds.get(spec['coordinate'], other)}")
             set_text("sub", "   ".join(samp) + f"   limits: {disp()['mode']}   layout: {st['layout']}"
-                     + ("   time blend on" if st["interp"] else "")
+                     + ("   time blend on" if blending() else "")
                      + (f"   {st['phase_note']}" if st.get("phase_note") else ""))
             coarse = (f"interval {fr['step']:g} would draw more than {MAX_LEVELS} levels; drawn every {lims[2]:g}"
                       if fr["contour"] and fr["step"] and lims[2] > fr["step"] * 1.0001 else "")
@@ -1118,7 +1124,7 @@ def run(infos, args: Options, start=0, drive=None):
             s = st["state"]
             p = s.playing
             if st["play"] and p is not None and st["drag"] != "slider:" + p:
-                s.advance(p, dt, st["speed"][p], st["interp"])
+                s.advance(p, dt, st["speed"][p], blending())
             st["pending"] = submit(1 - fr["slot"], now)
         else:
             set_text("notes", st["msg"])
@@ -1129,13 +1135,6 @@ def run(infos, args: Options, start=0, drive=None):
         st["draw_ms"].append((st["drawn"] - t3) * 1e3)
         if st["measure"] is not None and fr is not None:
             st["measure"].record(now, st["split"])
-
-    def toggle_lines():
-        """The lines of the map shown. Streamlines ask for wind between the saved states: blend them."""
-        s = st["state"]
-        st["lines"] = not st["lines"]
-        if st["lines"] and s.quantity in LINES and LINES[s.quantity].kind == STREAMLINES:
-            st["interp"] = True
 
     def toggle_domain():
         s = st["state"]
@@ -1266,7 +1265,7 @@ def run(infos, args: Options, start=0, drive=None):
         elif sym in (key.RIGHT, key.LEFT):
             n = 1 if sym == key.RIGHT else -1
             if s.scalar(s.selected):
-                s.step(s.selected, n * (10 if shift else 1), st["interp"])
+                s.step(s.selected, n * (10 if shift else 1), blending())
         elif sym in (key.UP, key.DOWN):
             cs = s.coords()
             i = cs.index(s.selected) if s.selected in cs else 0
@@ -1299,7 +1298,7 @@ def run(infos, args: Options, start=0, drive=None):
         elif sym == key.C:
             st["style"] = "contours" if st["style"] == "map" else "map"
         elif sym == key.O:
-            toggle_lines()
+            st["lines"] = not st["lines"]
         elif sym == key.M:
             st["smooth"] = not st["smooth"]
         elif sym == key.B:                     # every coefficient again
@@ -1347,7 +1346,7 @@ def run(infos, args: Options, start=0, drive=None):
         elif d.startswith("slider:"):
             c = d.split(":")[1]
             if s.scalar(c):
-                s.set_frac(c, f, st["interp"])
+                s.set_frac(c, f, blending())
                 st["sweep_due"] = time.perf_counter() + 0.2
             elif c == "time" or s.role[c] == "reduce":
                 if st.get("knob") is None:             # the nearer end moves for the whole drag
@@ -1394,7 +1393,7 @@ def run(infos, args: Options, start=0, drive=None):
         elif k and k.startswith("style:"):
             st["style"] = k[6:]
         elif k == "lines":
-            toggle_lines()
+            st["lines"] = not st["lines"]
         elif k == "smooth":
             st["smooth"] = not st["smooth"]
         elif k == "mass":
@@ -1437,7 +1436,7 @@ def run(infos, args: Options, start=0, drive=None):
     def on_mouse_scroll(x, y, sx_, sy_):
         s = st["state"]
         if s.scalar(s.selected):
-            s.step(s.selected, int(sy_), st["interp"])
+            s.step(s.selected, int(sy_), blending())
             st["sweep_due"] = time.perf_counter() + 0.2
         change()
 
@@ -1567,8 +1566,7 @@ class Measure:
         self.play, self.seen = play, set()
         st["disp"].clear()
         lines = "lines" in more
-        st.update(play=True, style="contours" if "contours" in more else "map", pending=None, lines=lines,
-                  interp=lines and q in LINES and LINES[q].kind == STREAMLINES)
+        st.update(play=True, style="contours" if "contours" in more else "map", pending=None, lines=lines)
         st["flip_ms"].clear()
         st["draw_ms"].clear()
         self.count, self.times, self.parts = 0, [], []
