@@ -64,6 +64,9 @@ flowchart LR
         n_tropoi_orun_ofinalize_ocapsule__path["capsule#95;path()"]
         n_tropoi_orun_ofinalize_ofinalize__run["finalize#95;run()"]
     end
+    subgraph g_tropoi_orun_ofork["run.fork"]
+        n_tropoi_orun_ofork_oload__fork["load#95;fork()"]
+    end
     subgraph g_tropoi_orun_oheld__suarez_oconfig["run.held#95;suarez.config"]
         n_tropoi_orun_oheld__suarez_oconfig_oHeldSuarezConfig_ofrom__dict["HeldSuarezConfig.from#95;dict()"]
     end
@@ -107,6 +110,7 @@ flowchart LR
     n_tropoi_orun_ofinalize_o__held__suarez__plan --> n_tropoi_orun_oheld__suarez_oconfig_oHeldSuarezConfig_ofrom__dict
     n_tropoi_orun_ofinalize_o__metadata --> n_tropoi_orepresentation_oarchive_oviewer__manifest_oviewer__manifest
     n_tropoi_orun_ofinalize_o__metadata --> n_tropoi_orun_ofinalize_o__invocations
+    n_tropoi_orun_ofinalize_o__metadata --> n_tropoi_orun_ofork_oload__fork
     n_tropoi_orun_ofinalize_o__metadata --> n_tropoi_ospatial_ogrids_oquadrature_ogauss__latitude__nodes
     n_tropoi_orun_ofinalize_o__nothing -->|instantiate| n_tropoi_orun_ofinalize_o__Array
     n_tropoi_orun_ofinalize_o__plan -->|instantiate| n_tropoi_orun_ofinalize_oFinalizeError

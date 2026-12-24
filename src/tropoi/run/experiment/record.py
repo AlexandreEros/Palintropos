@@ -58,6 +58,16 @@ def prepare_run_directory(resolved, base, control) -> tuple[pathlib.Path, str]:
     directory exists, is not empty, and does not record this execution
     fingerprint in full. Reads only; creates nothing."""
     run_dir = resolved.run_directory(control.out or base)
+    if control.fork_from is not None:
+        from tropoi.run.continuation import ContinuationError
+        from tropoi.run.fork import fork_directory, require_same_fork
+        from tropoi.run.finalize import capsule_path
+        try:
+            run_dir = fork_directory(run_dir, control.fork_from)
+            if capsule_path(run_dir).is_file():
+                require_same_fork(capsule_path(run_dir), control.fork_from)
+        except ContinuationError as exc:
+            raise RunDirectoryError(str(exc)) from None
     if not run_dir.exists() or not any(run_dir.iterdir()):
         return run_dir, "new"
     _check(run_dir, resolved.execution_fingerprint())
@@ -115,6 +125,7 @@ def invocation_record(resolved, control, code: Optional[dict]) -> dict:
                         "workers": control.workers, "allow_dirty": control.allow_dirty,
                         "out": control.out,
                         "continue_from": getattr(control, "continue_from", None),
+                        "fork_from": getattr(control, "fork_from", None),
                         "keep_intermediates": getattr(control, "keep_intermediates", False)}}
 
 

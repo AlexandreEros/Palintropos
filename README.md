@@ -349,7 +349,7 @@ While it runs, a simulation writes a directory (states, checkpoints), so that an
 interrupted run can be resumed by the same command. When it completes, the capsule is
 written, compared value by value with that directory, and only then is the directory
 deleted. `--keep-intermediates` keeps it; a run that others will continue from
-(`--continue-from`) needs its checkpoints, so keep them there. `tropoi finalize RUN_DIR`
+(`--continue-from`) or fork (`--fork-from`) needs its checkpoints, so keep them there. `tropoi finalize RUN_DIR`
 does the same for a completed directory. Airless runs still write a directory.
 
 A run renders no images. Draw them afterwards with `tropoi plot RUN`
@@ -359,7 +359,11 @@ A run renders no images. Draw them afterwards with `tropoi plot RUN`
 Every completed capsule holds the initial state (`t = 0`) and the final one. How many are
 saved is controlled by `--n-snapshots N` (default 5, at least 2, both ends included), or by
 an interval, which adds the end when the duration is not a multiple of it. A run
-started with `--continue-from` begins with the state it continues from. States and
+started with `--continue-from` begins with the state it continues from.
+`--fork-from CHECKPOINT` starts a new trajectory from the complete restart state of a
+radiative run instead. The duration, the physics, the code and the environment may differ;
+the grids, the ground's cells and the time step must be the parent's. The run is recorded as
+a fork, with what was changed, never as a replay. States and
 diagnostics are always written, whatever `--plot` selects.
 
 Radiative runs save the fluxes less often than the states, every fourth saved state

@@ -180,37 +180,53 @@ class ParentCheckpoint:
         if doc.get("physics") != physics:
             raise ContinuationError(f"{self.run_dir}: physics={doc.get('physics')}, "
                                     f"this run physics={physics}")
-        differ = numerical_difference(config, self.config)
-        if differ:
-            raise ContinuationError(
-                "the parent run is a different numerical experiment; these fields differ: "
-                + ", ".join(f"{k} ({self.config.get(k)!r} -> {config.get(k)!r})"
-                            for k in differ))
+        self._check_config(config)
         self.step = int(self.meta["stepper"]["step"])
         self.parent_code = dict(self.meta.get("code") or {})
         self.parent_environment = dict(self.meta.get("environment") or {})
         if self.parent_code.get("git_dirty") and not allow_dirty:
             raise ContinuationError(f"{self.path} was written from a modified source tree "
                                     "(pass allow_dirty for development runs)")
+        self.basis = self._admit(code, environment)
+        own = [s for s, _ in self._listing()]
+        self.last_step = max(own) if own else self.step
+
+    def _check_config(self, config: dict) -> None:
+        """Refuse a configuration this checkpoint cannot be used with."""
+        differ = numerical_difference(config, self.config)
+        if differ:
+            raise ContinuationError(
+                "the parent run is a different numerical experiment; these fields differ: "
+                + ", ".join(f"{k} ({self.config.get(k)!r} -> {config.get(k)!r})"
+                            for k in differ))
+
+    @property
+    def radiation_first_state(self) -> int:
+        """The earliest step whose state this run's fluxes can come from: the
+        one before the checkpoint when it holds no fluxes, so that the first
+        step computes them whatever the interval; otherwise the parent's."""
+        held = (self.meta.get("coupling") or {}).get("radiation_held")
+        return (max(self.step - 1, 0) if held is None
+                else int(self.meta.get("radiation_first_state", 0)))
+
+    def _admit(self, code: dict, environment: dict) -> str:
+        """The basis on which this code may continue the checkpoint."""
         # A modified tree, or code whose commit or state is unknown, is not
         # identified by its commit: it is held to the replay conditions even
         # when the two commits read the same (None == None included).
         if (_identified(self.parent_code) and _identified(code)
                 and self.parent_code["git_commit"] == code["git_commit"]):
-            self.basis = "same-commit"
-        else:
-            env_diff = environment_difference(self.parent_environment, environment)
-            if env_diff:
-                raise ContinuationError(
-                    f"{self.path} was written by {_describe(self.parent_code)}; this code "
-                    f"is {_describe(code)}. A replay across commits, from a modified tree "
-                    "or from unidentified code is admitted only in the computational "
-                    "environment that wrote the checkpoint, and these differ: "
-                    + ", ".join(f"{k} ({self.parent_environment.get(k)!r} -> "
-                                f"{environment.get(k)!r})" for k in env_diff))
-            self.basis = "verified-replay"
-        own = [s for s, _ in self._listing()]
-        self.last_step = max(own) if own else self.step
+            return "same-commit"
+        env_diff = environment_difference(self.parent_environment, environment)
+        if env_diff:
+            raise ContinuationError(
+                f"{self.path} was written by {_describe(self.parent_code)}; this code "
+                f"is {_describe(code)}. A replay across commits, from a modified tree "
+                "or from unidentified code is admitted only in the computational "
+                "environment that wrote the checkpoint, and these differ: "
+                + ", ".join(f"{k} ({self.parent_environment.get(k)!r} -> "
+                            f"{environment.get(k)!r})" for k in env_diff))
+        return "verified-replay"
 
     def _listing(self):
         from tropoi.run.held_suarez.checkpoint import list_checkpoints
@@ -242,6 +258,7 @@ class ParentCheckpoint:
                 "meta_sha256": self.meta["meta_sha256"], "step": self.step,
                 "day": self.meta.get("day"), "config_sha256": self.config_sha256,
                 "code": self.parent_code, "environment": self.parent_environment,
+                "radiation_first_state": self.radiation_first_state,
                 "basis": self.basis, "last_checkpoint_step": self.last_step,
                 "reference": self.inventory()}
 

@@ -51,6 +51,12 @@
     {
       "kind": "inherits",
       "position": 0,
+      "source": "tropoi.run.fork.ForkCheckpoint",
+      "target": "tropoi.run.continuation.ParentCheckpoint"
+    },
+    {
+      "kind": "inherits",
+      "position": 0,
       "source": "tropoi.spatial.grids.geodesic_grid.GeodesicGridGeometry",
       "target": "tropoi.spatial.grids.grid_base.GridGeometry"
     },
@@ -5189,11 +5195,23 @@
         },
         {
           "kind": "method",
+          "name": "_admit"
+        },
+        {
+          "kind": "method",
+          "name": "_check_config"
+        },
+        {
+          "kind": "method",
           "name": "_listing"
         },
         {
           "kind": "method",
           "name": "inventory"
+        },
+        {
+          "kind": "property",
+          "name": "radiation_first_state"
         },
         {
           "kind": "method",
@@ -5703,6 +5721,39 @@
     },
     {
       "decorators": [],
+      "external_bases": [],
+      "id": "tropoi.run.fork.ForkCheckpoint",
+      "members": [
+        {
+          "kind": "method",
+          "name": "_admit"
+        },
+        {
+          "kind": "method",
+          "name": "_check_config"
+        },
+        {
+          "kind": "method",
+          "name": "check_start"
+        },
+        {
+          "kind": "property",
+          "name": "radiation_first_state"
+        },
+        {
+          "kind": "method",
+          "name": "record"
+        },
+        {
+          "kind": "method",
+          "name": "start_arrays"
+        }
+      ],
+      "module": "tropoi.run.fork",
+      "qualname": "ForkCheckpoint"
+    },
+    {
+      "decorators": [],
       "external_bases": [
         "RuntimeError"
       ],
@@ -6031,6 +6082,10 @@
         },
         {
           "kind": "method",
+          "name": "_admit_fork"
+        },
+        {
+          "kind": "method",
           "name": "_arrays"
         },
         {
@@ -6059,6 +6114,10 @@
         },
         {
           "kind": "method",
+          "name": "_start_fork"
+        },
+        {
+          "kind": "method",
           "name": "_write_checkpoint"
         },
         {
@@ -6072,6 +6131,10 @@
         {
           "kind": "method",
           "name": "_write_radiation"
+        },
+        {
+          "kind": "method",
+          "name": "_write_start_state"
         },
         {
           "kind": "method",
