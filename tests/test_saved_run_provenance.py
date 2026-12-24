@@ -18,6 +18,7 @@ from datetime import datetime, timezone
 import numpy as np
 import pytest
 
+from tropoi.representation.archive.trop import unpacked
 from tropoi.representation.archive import open_simulation
 from tropoi.representation.archive.schema import (
     BVE_DIAGNOSTIC_COLUMNS, DIAGNOSTIC_DEFINITIONS_VERSION,
@@ -113,7 +114,7 @@ def _stub_solver(coeffs_name, times_name, frames_shape):
     ("swe", "tropoi.run.swe.execution", {"scenario": "williamson2", "n_snapshots": 2,
                                "lmax": 5}, "swe_coeffs.npy",
      "swe_snapshot_times.npy", 3),
-    ("pe", "tropoi.run.pe.execution", {"scenario": "thermal_wave", "n_snapshots": 2,
+    ("pe", "tropoi.run.pe.execution", {"scenario": "thermal_wave", "n_snapshots": 2, "dt_seconds": 60.0,
                              "lmax": 5, "sigma_interfaces": [0.0, 0.3, 1.0]},
      "pe_coeffs.npy", "pe_snapshot_times.npy", 7),
 ])
@@ -124,7 +125,7 @@ def test_lifecycle_writes_versioned_blocks_the_reader_consumes(
     module = importlib.import_module(module_name)
     resolver = {"bve": BVERunConfig, "swe": SWERunConfig,
                 "pe": PERunConfig}[solver]
-    resolved = resolver.resolve({**cfg, "out": str(tmp_path / "runs")})
+    resolved = resolver.resolve({**cfg, "duration_days": 60 / 86400, "out": str(tmp_path / "runs")})
     n = resolved.lmax + 1
     shape = (2, n, n) if rows is None else (2, rows, n, n)
     monkeypatch.setattr(module, "_execute_solver",
@@ -132,8 +133,10 @@ def test_lifecycle_writes_versioned_blocks_the_reader_consumes(
     assert module.execute_run(resolved) == 0
 
     base = pathlib.Path(resolved.out).resolve()
-    run_dir = base / (base / "latest_run.txt").read_text(
+    capsule = base / (base / "latest_run.txt").read_text(
         encoding="utf-8").strip()
+    assert capsule.suffix == ".trop"
+    run_dir = unpacked(capsule)
     manifest = json.loads((run_dir / "manifest.json").read_text(
         encoding="utf-8"))
     assert manifest["status"] == "completed"
@@ -153,7 +156,7 @@ def test_lifecycle_writes_versioned_blocks_the_reader_consumes(
     assert "state_schema" not in config and "diagnostic_definitions" not in config
     assert manifest["run_config"] == config
     # The reader takes the manifest block as authoritative (no inference).
-    sim = open_simulation(run_dir)
+    sim = open_simulation(capsule)
     assert sim.metadata["provenance"]["schema"] == {"source": "manifest"}
     assert sim.metadata["provenance"]["diagnostic_definitions"] == "manifest"
     assert not sim.storage.schema.inferred

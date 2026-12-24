@@ -54,6 +54,13 @@ def _config(args) -> RadiativeConfig:
 
 
 def main(argv=None) -> int:
+    from tropoi.run.invocation import command_line
+    argv = list(sys.argv[1:] if argv is None else argv)
+    with command_line(["python", "-m", "tropoi.run.radiative", *argv]):
+        return _main(argv)
+
+
+def _main(argv) -> int:
     ap = argparse.ArgumentParser(prog="python -m tropoi.run.radiative")
     sub = ap.add_subparsers(dest="cmd", required=True)
     for name in ("run", "column", "show-config"):
@@ -71,6 +78,8 @@ def main(argv=None) -> int:
             p.add_argument("--max-wall-hours", type=float)
             p.add_argument("--adiabatic", action="store_true")
             p.add_argument("--allow-dirty", action="store_true")
+            p.add_argument("--keep-intermediates", action="store_true",
+                           help="keep the run directory beside the finished .trop capsule")
     args = ap.parse_args(argv)
     cfg = _config(args)
 
@@ -89,6 +98,12 @@ def main(argv=None) -> int:
                           for k, v in ref.items()}, indent=2, sort_keys=True))
         return 0
 
+    from tropoi.run.finalize import completed_capsule, finalize_run
+    done = completed_capsule(args.run_dir, "config_sha256", cfg.sha256(),
+                             physics=not args.adiabatic)
+    if done is not None:
+        print(f"already completed: {done}")
+        return 0
     from tropoi.run.radiative.experiment import CheckpointError, RadiativeRun, RunError
     from tropoi.spatial.states.primitive_equations import PrimitiveEquationsStateError
     try:
@@ -103,6 +118,9 @@ def main(argv=None) -> int:
     except PrimitiveEquationsStateError as exc:
         print(f"ABORTED (validation) at day {run.day:.3f}: {exc!r}")
         return 4
+    if res["status"] == "completed":
+        res["capsule"] = str(finalize_run(args.run_dir,
+                                          keep_intermediates=args.keep_intermediates))
     print(json.dumps(res, sort_keys=True))
     return 0
 

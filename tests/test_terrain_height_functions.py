@@ -707,7 +707,7 @@ def test_cli_function_terrain_survives_its_file_and_feeds_a_pe_run(
          "600", "--days", str(1800 / 86400), "--n-snapshots", "2",
          "--no-plots", "--out", str(tmp_path / "runs")], capsys)
     assert code == 0, err
-    (run_dir,) = [d for d in (tmp_path / "runs").iterdir() if d.is_dir()]
+    (run_dir,) = (tmp_path / "runs").glob("*.trop")
     config = open_simulation(run_dir).storage.run_config
     assert config["topography"] == "imported"
     assert dict(config["topography_parameters"])["expression"] == EXPR

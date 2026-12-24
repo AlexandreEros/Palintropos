@@ -11,7 +11,7 @@ Index: [all packages](../index.md) · parent [`tropoi`](tropoi.md)
 | `tropoi.cli` | empty | – | – |
 | `tropoi.cli.capsule` | code | – | `add_arguments`, `fetch_capsule`, `read_archive`, `read_receipt`, `verify_capsule` |
 | `tropoi.cli.clear_cache` | code | – | `add_arguments`, `clear_cupy_cache`, `run`, `verify_kernel_source` |
-| `tropoi.cli.experiment` | code | – | `add_run_arguments`, `add_source_arguments`, `build_run_parser`, `describe`, `inspect_experiment`, `list_experiments`, `list_models`, `run_command` |
+| `tropoi.cli.experiment` | code | – | `add_retention_argument`, `add_run_arguments`, `add_source_arguments`, `build_run_parser`, `describe`, `inspect_experiment`, `list_experiments`, `list_models`, `run_command` |
 | `tropoi.cli.generate_planet` | code | – | `add_arguments`, `resolve_output_path`, `run` |
 | `tropoi.cli.main` | code | – | `add_bve_arguments`, `add_pe_arguments`, `add_swe_arguments`, `build_parser`, `main`, `run_bve_command`, `run_initial_state_command` |
 | `tropoi.cli.terrain` | code | – | `add_arguments`, `add_prepare_arguments`, `build_raster`, `default_gauss_grid`, `run_prepare` |
@@ -37,6 +37,8 @@ flowchart LR
     end
     p_tropoi_orepresentation_oarchive["package representation.archive"]
     p_tropoi_orepresentation_ovisual["package representation.visual"]
+    p_tropoi_orepresentation_ovisual_ogpu__viewer["package representation.visual.gpu#95;viewer"]
+    p_tropoi_orun["package run"]
     p_tropoi_orun_oairless["package run.airless"]
     p_tropoi_orun_obve["package run.bve"]
     p_tropoi_orun_ocustom["package run.custom"]
@@ -49,17 +51,20 @@ flowchart LR
     p_tropoi_ospatial_otransforms_ocuda["package spatial.transforms.cuda"]
     n_tropoi_ocli_omain --> n_tropoi_ocli_ocapsule
     n_tropoi_ocli_omain --> n_tropoi_ocli_oclear__cache
-    n_tropoi_ocli_omain -.-> n_tropoi_ocli_oexperiment
+    n_tropoi_ocli_omain --> n_tropoi_ocli_oexperiment
     n_tropoi_ocli_omain --> n_tropoi_ocli_ogenerate__planet
     n_tropoi_ocli_omain --> n_tropoi_ocli_oterrain
     n_tropoi_ocli_oclear__cache -.->|1| p_tropoi_ospatial_otransforms_ocuda
+    n_tropoi_ocli_oexperiment -.->|1| p_tropoi_orun
     n_tropoi_ocli_oexperiment -.->|4| p_tropoi_orun_oexperiment
     n_tropoi_ocli_oexperiment -.->|2| p_tropoi_orun_oheld__suarez
     n_tropoi_ocli_ogenerate__planet -.->|1| p_tropoi_orepresentation_ovisual
     n_tropoi_ocli_ogenerate__planet -.->|2| p_tropoi_ospatial
     n_tropoi_ocli_ogenerate__planet -.->|2| p_tropoi_ospatial_oterrain
-    n_tropoi_ocli_omain -.->|4| p_tropoi_orepresentation_oarchive
+    n_tropoi_ocli_omain -.->|6| p_tropoi_orepresentation_oarchive
     n_tropoi_ocli_omain -.->|6| p_tropoi_orepresentation_ovisual
+    n_tropoi_ocli_omain -.->|1| p_tropoi_orepresentation_ovisual_ogpu__viewer
+    n_tropoi_ocli_omain -.->|2| p_tropoi_orun
     n_tropoi_ocli_omain -.->|1| p_tropoi_orun_oairless
     n_tropoi_ocli_omain -->|2| p_tropoi_orun_obve
     n_tropoi_ocli_omain -.->|1| p_tropoi_orun_ocustom
@@ -73,6 +78,8 @@ flowchart LR
     classDef other fill:none,stroke-dasharray:3 3
     class p_tropoi_orepresentation_oarchive other
     class p_tropoi_orepresentation_ovisual other
+    class p_tropoi_orepresentation_ovisual_ogpu__viewer other
+    class p_tropoi_orun other
     class p_tropoi_orun_oairless other
     class p_tropoi_orun_obve other
     class p_tropoi_orun_ocustom other
@@ -92,6 +99,7 @@ No classes.
 ## Entry paths through this package
 
 * [`calls/cli-capsule-command.mmd`](../calls/cli-capsule-command.mmd)
+* [`calls/cli-finalize.mmd`](../calls/cli-finalize.mmd)
 * [`calls/cli-gen.mmd`](../calls/cli-gen.mmd)
 * [`calls/cli-inspect.mmd`](../calls/cli-inspect.mmd)
 * [`calls/cli-list-experiments.mmd`](../calls/cli-list-experiments.mmd)
@@ -105,3 +113,4 @@ No classes.
 * [`calls/cli-run-swe.mmd`](../calls/cli-run-swe.mmd)
 * [`calls/cli-terrain-run-prepare.mmd`](../calls/cli-terrain-run-prepare.mmd)
 * [`calls/cli-view.mmd`](../calls/cli-view.mmd)
+* [`calls/cli-viewer.mmd`](../calls/cli-viewer.mmd)

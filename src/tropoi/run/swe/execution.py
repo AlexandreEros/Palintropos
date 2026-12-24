@@ -11,6 +11,7 @@ import re
 import shutil
 from typing import TYPE_CHECKING, Mapping, Optional
 
+from tropoi.run.invocation import invocation
 from tropoi.run.swe.model import build_swe_model
 from tropoi.run.lifecycle import (execute_with_provenance,
                                   resolve_writable_base_dir)
@@ -136,7 +137,7 @@ def _execute_solver(cfg: "SWERunConfig", run_dir, run_config: dict) -> None:
     # Rewrite manifest now that we know the backend/product-sampling
     # provenance (and, for W5, the measured terrain projection). Status
     # stays 'running' until the runner returns.
-    write_run_manifest(out_dir, run_config,
+    write_run_manifest(out_dir, run_config, invocation=invocation(),
                        run_id=run_dir.run_id, experiment=cfg.experiment,
                        numerics=planet.so.backend.describe("fine"),
                        status=RUN_STATUS_RUNNING,
@@ -155,13 +156,16 @@ def _execute_solver(cfg: "SWERunConfig", run_dir, run_config: dict) -> None:
             scenario=cfg.scenario)
 
 
-def execute_run(cfg: "SWERunConfig", experiment_record: Optional[dict] = None) -> int:
+def execute_run(cfg: "SWERunConfig", experiment_record: Optional[dict] = None,
+                keep_intermediates: bool = False) -> int:
     """Execute one resolved shallow-water run inside the shared lifecycle."""
-    return execute_with_provenance(
+    execute_with_provenance(
         cfg,
         solver=lambda c, run_dir, run_config: _execute_solver(
             c, run_dir, run_config),
         clean_artifacts=lambda out_dir: _clean_overwrite_artifacts(out_dir),
         resolve_base_dir=lambda out: _resolve_writable_base_dir(out),
         notes=_manifest_notes(cfg),
-        solver_name="swe", experiment_record=experiment_record)
+        solver_name="swe", experiment_record=experiment_record,
+        keep_intermediates=keep_intermediates)
+    return 0

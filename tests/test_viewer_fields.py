@@ -7,7 +7,7 @@ import pytest
 from tropoi.representation.archive.capsule import open_storage
 from tropoi.representation.archive.viewer_manifest import viewer_manifest
 from tropoi.representation.diagnostics.pe_surfaces import pressure_surface
-from tropoi.representation.visual.viewer_fields import FrameProvider, _cone_coefficients, _slab_map
+from tropoi.representation.visual.viewer_fields import FrameProvider, cone_coefficients, _slab_map
 from tropoi.spatial.transforms.host_synthesis import synthesize_latlon
 
 
@@ -37,7 +37,7 @@ def test_bve_nondivergent_zonal_flow(tmp_path):
 
 def test_w5_solver_projection_on_native_quadrature():
     m = viewer_manifest(W5)
-    coeff = _cone_coefficients(m["physics"], m["geometry"], m["axes"]["support"]["l_max"])
+    coeff = cone_coefficients(m["physics"], m["geometry"], m["axes"]["support"]["l_max"])
     with np.load(ROOT / "docs/validation/williamson_5/aeolus_w5_t63.npz") as reference:
         lat, lon = reference["latitude"], reference["longitude"]
         terrain = synthesize_latlon(coeff, lat, lon)
@@ -53,7 +53,7 @@ def test_constant_free_surface_and_below_terrain(tmp_path, flat):
     m = viewer_manifest(W5)
     p = m["physics"]
     gravity = p["gravity"]
-    coeff = _cone_coefficients(p, m["geometry"], 63)
+    coeff = cone_coefficients(p, m["geometry"], 63)
     if flat:
         p["topography"] = "flat"
         coeff[:] = 0

@@ -1,0 +1,29 @@
+{
+ "description": "median GPU stage time (ms, CUDA events, sum of stages) of 40 evaluations per selection, time stepped through distinct saved states; base = 985d402, head = this branch; Ben 2 run C",
+ "rounds": {
+  "base1": {
+   "map T": 1.0810079970397055,
+   "zonal-mean u section": 1.420543992659077,
+   "time x lat zonal T": 8.257791870390065,
+   "meridional wind speed": 8.532912255905103
+  },
+  "head1": {
+   "map T": 1.0217920119175687,
+   "zonal-mean u section": 1.516207981389016,
+   "time x lat zonal T": 8.305999935953878,
+   "meridional wind speed": 8.585855977784377
+  },
+  "base2": {
+   "map T": 1.023536024382338,
+   "zonal-mean u section": 1.5184159813798033,
+   "time x lat zonal T": 8.240399756585248,
+   "meridional wind speed": 8.843199918046594
+  },
+  "head2": {
+   "map T": 1.0535839853109792,
+   "zonal-mean u section": 1.5452800149214454,
+   "time x lat zonal T": 8.342624102719128,
+   "meridional wind speed": 8.508592107216828
+  }
+ }
+}

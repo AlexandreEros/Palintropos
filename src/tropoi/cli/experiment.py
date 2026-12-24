@@ -27,6 +27,8 @@ examples:
   tropoi run my_planet.toml --set output.state_interval_steps=30 \
       --continue-from runs/my-planet-1a2b3c4d/checkpoints/checkpoint-s000109800.npz
                                               continue a run exactly, observing it more often
+  tropoi run my_planet.toml --fork-from runs/my-planet-1a2b3c4d/checkpoints/checkpoint-s000109800.npz
+                                              a new trajectory from that state (any commit)
 
 A document can start from another one:  extends = "earth-gray-dry"
 User definitions are found in --definitions DIR and in $TROPOI_EXPERIMENT_PATH.
@@ -43,6 +45,14 @@ def add_source_arguments(parser: argparse.ArgumentParser) -> None:
         "--definitions", action="append", default=[], metavar="DIR",
         help="A directory of experiment documents searched before the built-in ones "
              "(also: $TROPOI_EXPERIMENT_PATH). A name defined twice is an error.")
+
+
+def add_retention_argument(parser: argparse.ArgumentParser) -> None:
+    parser.add_argument(
+        "--keep-intermediates", action="store_true",
+        help="Keep the run directory (checkpoints, one file per saved state) beside the "
+             "finished .trop capsule. By default it is deleted once the capsule has been "
+             "verified against it. --continue-from needs a kept checkpoint.")
 
 
 def add_run_arguments(parser: argparse.ArgumentParser) -> None:
@@ -64,9 +74,10 @@ def add_run_arguments(parser: argparse.ArgumentParser) -> None:
     parser.add_argument("--max-wall-hours", type=float, metavar="H",
                         help="Checkpointed and periodic models: stop after a checkpoint "
                              "before H hours of wall time.")
-    parser.add_argument("--continue-from", metavar="CHECKPOINT",
+    start = parser.add_mutually_exclusive_group()
+    start.add_argument("--continue-from", metavar="CHECKPOINT",
                         help="Radiative models: continue another run exactly, from its "
-                             "checkpoint PARENT/checkpoints/checkpoint-s<step>.npz, in a new "
+                             "kept checkpoint PARENT/checkpoints/checkpoint-s<step>.npz, in a new "
                              "run directory. The configuration must be the parent's except "
                              "for output settings (snapshot and checkpoint cadence, "
                              "checkpoints kept). Everything both runs write is compared bit "
@@ -74,8 +85,15 @@ def add_run_arguments(parser: argparse.ArgumentParser) -> None:
                              "run. With another commit, the checkpoint's recorded "
                              "environment must match and the run must not pass the parent's "
                              "last checkpoint.")
+    start.add_argument("--fork-from", metavar="CHECKPOINT",
+                       help="Radiative models: start a new trajectory from the complete restart "
+                            "state of another run's kept checkpoint. The configuration, the "
+                            "code and the environment may differ; the grids, the ground's "
+                            "cells and the time step must be the parent's. The run is recorded as a fork, never as a replay: nothing "
+                            "is compared with the parent's later outputs.")
     parser.add_argument("--allow-dirty", action="store_true",
                         help="Run from a modified source tree (recorded in provenance).")
+    add_retention_argument(parser)
     parser.add_argument("--workers", type=int, default=1,
                         help="Airless: CPU worker processes for host-side work.")
 
@@ -128,9 +146,12 @@ def run_command(argv) -> int:
     if args.continue_from is not None and resolved.model != "radiative":
         parser.error(f"--continue-from is available for radiative models, not "
                      f"{resolved.model}")
+    if args.fork_from is not None and resolved.model != "radiative":
+        parser.error(f"--fork-from is available for radiative models, not {resolved.model}")
     control = RunControl(out=args.out, until=args.until, max_wall_hours=args.max_wall_hours,
                          allow_dirty=args.allow_dirty, workers=args.workers,
-                         continue_from=args.continue_from)
+                         continue_from=args.continue_from, fork_from=args.fork_from,
+                         keep_intermediates=args.keep_intermediates)
     from tropoi.run.experiment.record import RunDirectoryError
     try:
         return int(resolved.execute(control) or 0)
@@ -146,7 +167,8 @@ def run_command(argv) -> int:
         # imported by the run.
         from tropoi.run.held_suarez.checkpoint import CheckpointError
         from tropoi.run.held_suarez.experiment import RunError
-        if not isinstance(exc, (RunError, CheckpointError)):
+        from tropoi.run.finalize import FinalizeError
+        if not isinstance(exc, (RunError, CheckpointError, FinalizeError)):
             raise
         print(f"tropoi run: {exc}", file=sys.stderr)
         return 2

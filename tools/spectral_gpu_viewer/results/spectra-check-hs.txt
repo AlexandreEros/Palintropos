@@ -1,0 +1,56 @@
+display: sigma cells, interpolation weights and level texts agree
+contours: bands, lines, mask and 6 label anchors agree with exact circles
+line: centre within 0.47 px of the interpolated samples; broken at NaN
+range: temperature longitude mean 90 -> -90 E (65 of 128 columns, folded): max |GPU - host| / max |host| 6.33e-07
+range: temperature longitude mean -90 -> 90 E (65 of 128 columns, folded): max |GPU - host| / max |host| 5.65e-07
+range: temperature latitude mean 0..90 N (32 rows): max |GPU - host| / max |host| 5.08e-07
+range: u longitude mean 90 -> -90 E (65 of 128 columns, folded): max |GPU - host| / max |host| 4.21e-07
+range: u longitude mean -90 -> 90 E (65 of 128 columns, folded): max |GPU - host| / max |host| 4.09e-07
+range: u latitude mean 0..90 N (32 rows): max |GPU - host| / max |host| 4.59e-07
+range: wind_speed longitude mean 90 -> -90 E (65 of 128 columns, expanded): max |GPU - host| / max |host| 1.18e-07
+range: wind_speed longitude mean -90 -> 90 E (65 of 128 columns, expanded): max |GPU - host| / max |host| 1.64e-07
+range: wind_speed latitude mean 0..90 N (32 rows): max |GPU - host| / max |host| 1.59e-07
+range: min/max over ranges equal the host's; whole circle = zonal mean bit for bit; sigma 0.275..0.775 max over 11 levels; empty range refused
+vertical mean: temperature over sigma whole column (folded, 20 layers): max |GPU - host| / max |host| 9.04e-07
+vertical mean: temperature over sigma 0.2..0.55 (folded, 7 layers): max |GPU - host| / max |host| 6.66e-07
+vertical mean: temperature over sigma 0.5..1 (folded, 10 layers): max |GPU - host| / max |host| 8.68e-07
+vertical mean: u over sigma whole column (folded, 20 layers): max |GPU - host| / max |host| 7.76e-07
+vertical mean: u over sigma 0.2..0.55 (folded, 7 layers): max |GPU - host| / max |host| 7.63e-07
+vertical mean: u over sigma 0.5..1 (folded, 10 layers): max |GPU - host| / max |host| 6.24e-07
+vertical mean: wind_speed over sigma whole column (expanded, 20 layers): max |GPU - host| / max |host| 2.25e-07
+vertical mean: wind_speed over sigma 0.2..0.55 (expanded, 7 layers): max |GPU - host| / max |host| 1.87e-07
+vertical mean: wind_speed over sigma 0.5..1 (expanded, 10 layers): max |GPU - host| / max |host| 2.23e-07
+vertical mean: pressure over sigma 0..1 (interfaces) against p_s (a + b) / 2: max relative difference 1.16e-07
+vertical mean: pressure over sigma 0.5..1 (interfaces) against p_s (a + b) / 2: max relative difference 1.35e-07
+vertical mean: an interval inside one layer returns that layer exactly
+pₛ weights: temperature max |GPU - host| / max |host|: zonal-mean section 2.94e-07; night-side mean profile 2.03e-07; mass-weighted global mean 1.48e-07 (vertical mean folded)
+pₛ weights: u max |GPU - host| / max |host|: zonal-mean section 2.37e-07; night-side mean profile 1.25e-07; mass-weighted global mean 2.03e-08 (vertical mean folded)
+pₛ weights: wind_speed max |GPU - host| / max |host|: zonal-mean section 2.40e-07; night-side mean profile 9.42e-08; mass-weighted global mean 1.17e-07 (vertical mean expanded)
+pₛ weights: temperature zonal-mean section, time mean of 4 states against the weighted mean of the 4 states' sections (which differ from it by up to 5.82e-02): 8.57e-08
+pₛ weights: refused for ln pₛ itself and with a horizontal max
+band: temperature n <= 21 plus n > 21 against the whole field: max |difference| / max |field| 8.77e-07; m = 0 band against the zonal mean 0.00e+00
+band: u n <= 21 plus n > 21 against the whole field: max |difference| / max |field| 7.17e-07; m = 0 band against the zonal mean 0.00e+00
+band: v n <= 21 plus n > 21 against the whole field: max |difference| / max |field| 2.82e-07; m = 0 band against the zonal mean 0.00e+00
+band: zeta n <= 21 plus n > 21 against the whole field: max |difference| / max |field| 5.70e-07; m = 0 band against the zonal mean 0.00e+00
+band: whole band bit for bit; m = 0 band independent of longitude; empty band refused
+spectrum: temperature sum of power over every (n, m) 69619.65 against the Gauss mean of its square 69619.68: relative difference 3.85e-07
+spectrum: zeta sum of power over every (n, m) 1.034567e-11 against the Gauss mean of its square 1.034567e-11: relative difference 1.34e-07
+spectrum: delta sum of power over every (n, m) 9.70568e-15 against the Gauss mean of its square 9.70568e-15: relative difference 1.32e-09
+spectrum: kinetic_energy sum of power over every (n, m) 26.76344 against the Gauss mean of K (degree <= 2L, exact on the Gauss grid) 26.76345: relative difference 1.67e-07
+spectrum: ln pₛ sum of power against the Gauss mean of its square: relative difference 7.36e-08
+spectrum: magnitude against the stored coefficients: max relative difference 6.39e-08; phase max difference 3.05e-05° (where |c| > 1e-6 max)
+spectrum: band n 2–9, m ≥ 1 per degree against the host: max relative difference 1.47e-07; whole power per degree sums to the total 1.25e-07
+spectrum: time mean of total power over 4 states (totals 78396.02, 74643.31, 71793.9, 69619.65) against the weighted mean of the 4 totals: relative difference 0.00e+00
+spectrum: refused for u, for the phase of kinetic energy and for a sum of complex coefficients
+loading 5 states x 61 rows of runs/colab-mirror/runs/hs-T42L20-public-001 -> 2.3 MiB complex64 (1592 MiB free)
+loaded in 0.02 s (9 MiB of files read)
+playback: unaffected by sliders, selection, steps and wheel; follows only the play role
+plots: field, series, profile and single value follow the roles
+limits: typed values reach the GPU frame, are kept per quantity; shortcuts off while typing
+ranges: dragged ends reach the selection, W gives the other side, R the whole range
+vertical: Δσ mean over the whole column and a dragged range; R resets; M smooth colour map
+pₛ weights: the toggle reaches the selection only where a horizontal mean is weighted
+band: a dragged degree range reaches the selection and the frame; B the whole band
+spectrum: D and its button switch domain (u -> kinetic energy), each keeps its roles; line, triangle, magnitude and phase; E, G and their buttons; order m plays; no sum of complex coefficients
+all checks passed
+exit 0

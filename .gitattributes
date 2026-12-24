@@ -13,6 +13,9 @@ docs/validation/interactive_pressure_2026-11-08/hs_isobars_interactive.html -tex
 # A unified diff's context-only lines intentionally contain a single space.
 docs/validation/run_archive_2026-11-12/analysis/r3-product/upper-band-review.diff -whitespace
 
+# Run capsules are ZIP files.
+*.trop binary
+
 # Test fixtures from real runs carry a SHA256SUMS receipt; keep their bytes.
 tests/fixtures/** -text
 

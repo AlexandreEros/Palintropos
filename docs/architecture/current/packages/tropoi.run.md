@@ -11,6 +11,9 @@ Index: [all packages](../index.md) · parent [`tropoi`](tropoi.md) · [`tropoi.r
 | `tropoi.run` | empty | – | – |
 | `tropoi.run.continuation` | code | `ContinuationError`, `ParentCheckpoint`, `ReferenceComparison` | `environment_difference`, `numerical_difference` |
 | `tropoi.run.execution` | code | `ExecutionError` | `execution_identity`, `require_cuda`, `resolve_backend` |
+| `tropoi.run.finalize` | code | `FinalizeError`, `_Array`, `_Plan` | `capsule_path`, `completed_capsule`, `finalize_run` |
+| `tropoi.run.fork` | code | `ForkCheckpoint` | `checkpoint_sha256`, `fork_directory`, `load_fork`, `require_same_fork` |
+| `tropoi.run.invocation` | code | – | `command_line`, `invocation` |
 | `tropoi.run.lifecycle` | code | – | `execute_with_provenance`, `resolve_writable_base_dir` |
 
 Files shipped in this directory that are **not Python and not analysed** (templates, data): `README.md`. Their contents (for example JavaScript in an HTML template) are invisible to every graph here.
@@ -27,8 +30,13 @@ flowchart LR
         n_tropoi_orun["run"]
         n_tropoi_orun_ocontinuation["run.continuation"]
         n_tropoi_orun_oexecution["run.execution"]
+        n_tropoi_orun_ofinalize["run.finalize"]
+        n_tropoi_orun_ofork["run.fork"]
+        n_tropoi_orun_oinvocation["run.invocation"]
         n_tropoi_orun_olifecycle["run.lifecycle"]
     end
+    p_tropoi_ocli["package cli"]
+    p_tropoi_ophysics["package physics"]
     p_tropoi_orepresentation_oarchive["package representation.archive"]
     p_tropoi_orun_oairless["package run.airless"]
     p_tropoi_orun_obve["package run.bve"]
@@ -38,18 +46,48 @@ flowchart LR
     p_tropoi_orun_ope["package run.pe"]
     p_tropoi_orun_oradiative["package run.radiative"]
     p_tropoi_orun_oswe["package run.swe"]
+    p_tropoi_ospatial_ogrids["package spatial.grids"]
+    p_tropoi_otemporal["package temporal"]
+    n_tropoi_orun_ofinalize -.-> n_tropoi_orun_ofork
+    n_tropoi_orun_ofork --> n_tropoi_orun_ocontinuation
+    n_tropoi_orun_olifecycle -.-> n_tropoi_orun_ofinalize
+    n_tropoi_orun_olifecycle -.-> n_tropoi_orun_oinvocation
+    p_tropoi_ocli -.->|2| n_tropoi_orun_ofinalize
+    p_tropoi_ocli -.->|1| n_tropoi_orun_oinvocation
     p_tropoi_orun_oairless -->|2| n_tropoi_orun_oexecution
+    p_tropoi_orun_obve -->|1| n_tropoi_orun_oinvocation
     p_tropoi_orun_obve -->|1| n_tropoi_orun_olifecycle
+    p_tropoi_orun_ocustom -->|1| n_tropoi_orun_oinvocation
     p_tropoi_orun_ocustom -.->|1| n_tropoi_orun_olifecycle
-    p_tropoi_orun_oexperiment -.->|1| n_tropoi_orun_ocontinuation
+    p_tropoi_orun_oexperiment -.->|2| n_tropoi_orun_ocontinuation
     p_tropoi_orun_oexperiment -.->|1| n_tropoi_orun_oexecution
+    p_tropoi_orun_oexperiment -.->|2| n_tropoi_orun_ofinalize
+    p_tropoi_orun_oexperiment -.->|1| n_tropoi_orun_ofork
+    p_tropoi_orun_oexperiment -->|1| n_tropoi_orun_oinvocation
+    p_tropoi_orun_oheld__suarez -.->|1| n_tropoi_orun_ofinalize
+    p_tropoi_orun_oheld__suarez -->|2| n_tropoi_orun_oinvocation
+    p_tropoi_orun_ope -->|1| n_tropoi_orun_oinvocation
     p_tropoi_orun_ope -->|1| n_tropoi_orun_olifecycle
     p_tropoi_orun_oradiative -->|1| n_tropoi_orun_ocontinuation
+    p_tropoi_orun_oradiative -.->|1| n_tropoi_orun_ofinalize
+    p_tropoi_orun_oradiative -->|1| n_tropoi_orun_ofork
+    p_tropoi_orun_oradiative -->|2| n_tropoi_orun_oinvocation
+    p_tropoi_orun_oswe -->|1| n_tropoi_orun_oinvocation
     p_tropoi_orun_oswe -->|1| n_tropoi_orun_olifecycle
+    n_tropoi_orun_ocontinuation -->|1| p_tropoi_orepresentation_oarchive
     n_tropoi_orun_ocontinuation -.->|1| p_tropoi_orun_oheld__suarez
+    n_tropoi_orun_ofinalize -.->|1| p_tropoi_ophysics
+    n_tropoi_orun_ofinalize -->|3| p_tropoi_orepresentation_oarchive
+    n_tropoi_orun_ofinalize -.->|1| p_tropoi_orun_oheld__suarez
+    n_tropoi_orun_ofinalize -.->|1| p_tropoi_orun_oradiative
+    n_tropoi_orun_ofinalize -.->|1| p_tropoi_ospatial_ogrids
+    n_tropoi_orun_ofinalize -.->|1| p_tropoi_otemporal
+    n_tropoi_orun_ofork -.->|1| p_tropoi_orepresentation_oarchive
     n_tropoi_orun_olifecycle -.->|2| p_tropoi_orepresentation_oarchive
     n_tropoi_orun_olifecycle -.->|1| p_tropoi_orun_oexperiment
     classDef other fill:none,stroke-dasharray:3 3
+    class p_tropoi_ocli other
+    class p_tropoi_ophysics other
     class p_tropoi_orepresentation_oarchive other
     class p_tropoi_orun_oairless other
     class p_tropoi_orun_obve other
@@ -59,11 +97,13 @@ flowchart LR
     class p_tropoi_orun_ope other
     class p_tropoi_orun_oradiative other
     class p_tropoi_orun_oswe other
+    class p_tropoi_ospatial_ogrids other
+    class p_tropoi_otemporal other
 ```
 
 ## Classes
 
-4 classes, each with the functions defined in its body (`$`: class/static method; no parentheses: property). Edges: inheritance (`<|--`) and nesting (`*--`) only.
+8 classes, each with the functions defined in its body (`$`: class/static method; no parentheses: property). Edges: inheritance (`<|--`) and nesting (`*--`) only.
 
 ```mermaid
 %% Generated by tools.architecture 2.3.0. Do not edit by hand.
@@ -74,8 +114,11 @@ classDiagram
     c_tropoi_orun_ocontinuation_oContinuationError : external base RuntimeError
     class c_tropoi_orun_ocontinuation_oParentCheckpoint["ParentCheckpoint (run.continuation)"]
     c_tropoi_orun_ocontinuation_oParentCheckpoint : +#95;#95;init#95;#95;()
+    c_tropoi_orun_ocontinuation_oParentCheckpoint : +#95;admit()
+    c_tropoi_orun_ocontinuation_oParentCheckpoint : +#95;check#95;config()
     c_tropoi_orun_ocontinuation_oParentCheckpoint : +#95;listing()
     c_tropoi_orun_ocontinuation_oParentCheckpoint : +inventory()
+    c_tropoi_orun_ocontinuation_oParentCheckpoint : +radiation#95;first#95;state
     c_tropoi_orun_ocontinuation_oParentCheckpoint : +record()
     class c_tropoi_orun_ocontinuation_oReferenceComparison["ReferenceComparison (run.continuation)"]
     c_tropoi_orun_ocontinuation_oReferenceComparison : +#95;#95;init#95;#95;()
@@ -92,10 +135,24 @@ classDiagram
     c_tropoi_orun_ocontinuation_oReferenceComparison : +requires#95;checkpoint()
     class c_tropoi_orun_oexecution_oExecutionError["ExecutionError (run.execution)"]
     c_tropoi_orun_oexecution_oExecutionError : external base RuntimeError
+    class c_tropoi_orun_ofinalize_oFinalizeError["FinalizeError (run.finalize)"]
+    c_tropoi_orun_ofinalize_oFinalizeError : external base RuntimeError
+    class c_tropoi_orun_ofinalize_o__Array["#95;Array (run.finalize)"]
+    c_tropoi_orun_ofinalize_o__Array : +description()
+    class c_tropoi_orun_ofinalize_o__Plan["#95;Plan (run.finalize)"]
+    class c_tropoi_orun_ofork_oForkCheckpoint["ForkCheckpoint (run.fork)"]
+    c_tropoi_orun_ofork_oForkCheckpoint : +#95;admit()
+    c_tropoi_orun_ofork_oForkCheckpoint : +#95;check#95;config()
+    c_tropoi_orun_ofork_oForkCheckpoint : +check#95;start()
+    c_tropoi_orun_ofork_oForkCheckpoint : +radiation#95;first#95;state
+    c_tropoi_orun_ofork_oForkCheckpoint : +record()
+    c_tropoi_orun_ofork_oForkCheckpoint : +start#95;arrays()
+    c_tropoi_orun_ocontinuation_oParentCheckpoint <|-- c_tropoi_orun_ofork_oForkCheckpoint
 ```
 
 ## Entry paths through this package
 
+* [`calls/cli-finalize.mmd`](../calls/cli-finalize.mmd)
 * [`calls/cli-run-airless.mmd`](../calls/cli-run-airless.mmd)
 * [`calls/cli-run-bve.mmd`](../calls/cli-run-bve.mmd)
 * [`calls/cli-run-pe.mmd`](../calls/cli-run-pe.mmd)

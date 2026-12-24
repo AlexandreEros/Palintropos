@@ -13,7 +13,8 @@ readme = "README.md"
 # (THIRD_PARTY_NOTICES.md).
 license = "0BSD AND Apache-2.0 AND CC-BY-SA-4.0"
 license-files = ["LICENSE", "LICENSES/*.txt", "THIRD_PARTY_NOTICES.md"]
-requires-python = ">=3.12"
+# CuPy 13.4.0, pinned in requirements.txt, has no wheel for Python 3.14.
+requires-python = ">=3.12,<3.14"
 authors = [
   { name = "Alexandre Silva" }
 ]
@@ -28,6 +29,16 @@ dependencies = { file = ["requirements.txt"] }
 # Reading NetCDF elevation files (tropoi.spatial.terrain.raster). Bitmaps and
 # TIFF use Pillow (pinned in requirements.txt).
 terrain = ["netCDF4"]
+# The CUDA 11.8 libraries CuPy loads, for a Linux machine without the CUDA
+# toolkit. tropoi/numerics/cuda_libraries.py finds them; no LD_LIBRARY_PATH.
+cuda = [
+  "nvidia-cuda-nvrtc-cu11==11.8.89; sys_platform == 'linux'",
+  "nvidia-cublas-cu11==11.11.3.6; sys_platform == 'linux'",
+  "nvidia-cufft-cu11==10.9.0.58; sys_platform == 'linux'",
+  "nvidia-curand-cu11==10.3.0.86; sys_platform == 'linux'",
+]
+# Everything the GPU viewer (tropoi viewer) needs: pyglet draws its window.
+viewer = ["pyglet==2.1.19", "palintropos[cuda]"]
 dev = [
   "pytest",
   "ipykernel",

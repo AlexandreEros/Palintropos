@@ -23,6 +23,54 @@ software, never a planetary result:
 
 ### Added
 
+- **production** — **A completed run is one `.trop` file.** BVE, SWE, PE, Held–Suarez and
+  radiative runs now end as `runs/<run>.trop`, a ZIP file with `atmosphere.npy`,
+  `surface.npy` (which now holds ln pₛ), `substrate.npy` and `radiation.npy`, five axes
+  each with their own times, and `trop.json`: units, grids, constants, the original
+  command line and the resolved configuration. It replaces the run directory, which is deleted
+  with its checkpoints once the capsule has been compared with it value by value.
+  `--keep-intermediates` keeps it, and `--continue-from` needs it. An interrupted run is resumed as before.
+  `tropoi finalize RUN_DIR` finishes a completed directory. `run_initial_state` returns
+  the capsule. Every reader takes capsules as well as earlier directories. The computed
+  states are unchanged. Airless runs still write a directory
+  ([format](docs/ARCHITECTURE.md#output-capsules-and-provenance)).
+- **development** — **Radiative fluxes are saved**: upward and downward longwave and shortwave
+  and the direct beam, at every layer interface, every fourth saved state
+  (`output.radiation_interval_steps`).
+- **production** — **Every completed run holds its initial and its final state.** Radiative
+  and Held–Suarez runs save day 0, with the surface and ground temperatures, and
+  Held–Suarez runs their last day; a continuation saves the state it starts from. An
+  interval that does not divide the duration no longer drops the end. `--n-snapshots` 0 and
+  1 are refused. `tropoi finalize` refuses earlier directories that lack either state;
+  they still open as directories. The integrated states are unchanged.
+- **production** — **`tropoi run ... --fork-from CHECKPOINT`** starts a new radiative trajectory
+  from another run's complete restart state, on any commit or environment. The duration
+  and the physics may be changed; the grids, the ground's cells and the time step may not.
+  `fork.json` and the capsule record the parent, its SHA-256, the changed fields and that the
+  run is not a replay. `--continue-from` is unchanged.
+- **tooling** — **One command installs everything**: `uv sync --extra viewer`, from a lock
+  file, with Python 3.13, pyglet and, on Linux, the CUDA 11.8 libraries (also alone, as the
+  `cuda` extra). They are found without `LD_LIBRARY_PATH`. Python 3.14 is refused at
+  installation, because CuPy 13.4.0 has no build for it. `tropoi viewer` checks all it needs before
+  reading data and lists everything missing at once ([Install](README.md#install)).
+- **opt-in** — `tropoi viewer` opens `.trop` files directly, and shows from them the surface
+  and ground temperatures, the radiative fluxes and their net.
+- **opt-in** — `tropoi viewer` shows the elevation of the surface and the geopotential: the
+  hydrostatic Φ of a σ level, or the free surface of a shallow-water run. The stored logarithm of
+  surface pressure and surface pressure itself are now two quantities.
+- **opt-in** — `tropoi viewer` draws lines over its maps (O): oriented streamfunction contours for
+  vorticity, streamlines of the conservative wind for divergence, geopotential height in km,
+  isobars in hPa or bar for ln pₛ, and moving streamlines of the full wind for wind speed.
+- **tooling** — Two completed runs to open right after cloning, `examples/W5.trop` and
+  `examples/THAI-Ben2-3d.trop` ([what they are](examples/README.md)).
+- **opt-in** — `tropoi viewer [RUN ...]`, a GPU viewer in a desktop window, on Windows and
+  Linux. It holds every saved state of a BVE, SWE or PE run in GPU memory; time, σ, latitude
+  and longitude each take an axis, playback, a fixed value or a reduction (over all or part of
+  the coordinate); it also shows coefficient bands and spectra. Without a run it lists those
+  under `runs/` to choose from. Needs a CUDA GPU and the new `viewer` extra (pyglet).
+  `tropoi view` (Viewer 3.1) is unchanged and still covers quantities this one does not
+  ([guide](src/tropoi/representation/visual/gpu_viewer/README.md)).
+
 - **opt-in** — `tropoi run EXPERIMENT --continue-from PARENT/checkpoints/checkpoint-s<step>.npz`
   (radiative models) continues another run exactly, in a new run directory, with different
   output settings: snapshot and checkpoint cadence, and the number of checkpoints kept. The

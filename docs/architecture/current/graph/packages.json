@@ -2,8 +2,15 @@
   "edges": [
     {
       "kind": "imports",
-      "module_edges": 5,
-      "runtime_module_edges": 5,
+      "module_edges": 1,
+      "runtime_module_edges": 1,
+      "source": "tropoi",
+      "target": "tropoi.numerics"
+    },
+    {
+      "kind": "imports",
+      "module_edges": 7,
+      "runtime_module_edges": 7,
       "source": "tropoi.cli",
       "target": "tropoi.representation.archive"
     },
@@ -13,6 +20,20 @@
       "runtime_module_edges": 7,
       "source": "tropoi.cli",
       "target": "tropoi.representation.visual"
+    },
+    {
+      "kind": "imports",
+      "module_edges": 1,
+      "runtime_module_edges": 1,
+      "source": "tropoi.cli",
+      "target": "tropoi.representation.visual.gpu_viewer"
+    },
+    {
+      "kind": "imports",
+      "module_edges": 3,
+      "runtime_module_edges": 3,
+      "source": "tropoi.cli",
+      "target": "tropoi.run"
     },
     {
       "kind": "imports",
@@ -198,8 +219,8 @@
     },
     {
       "kind": "imports",
-      "module_edges": 12,
-      "runtime_module_edges": 12,
+      "module_edges": 15,
+      "runtime_module_edges": 15,
       "source": "tropoi.representation.visual",
       "target": "tropoi.representation.archive"
     },
@@ -261,8 +282,43 @@
     },
     {
       "kind": "imports",
+      "module_edges": 7,
+      "runtime_module_edges": 7,
+      "source": "tropoi.representation.visual.gpu_viewer",
+      "target": "tropoi.representation.archive"
+    },
+    {
+      "kind": "imports",
+      "module_edges": 1,
+      "runtime_module_edges": 1,
+      "source": "tropoi.representation.visual.gpu_viewer",
+      "target": "tropoi.representation.visual"
+    },
+    {
+      "kind": "imports",
       "module_edges": 2,
       "runtime_module_edges": 2,
+      "source": "tropoi.representation.visual.gpu_viewer",
+      "target": "tropoi.spatial"
+    },
+    {
+      "kind": "imports",
+      "module_edges": 1,
+      "runtime_module_edges": 1,
+      "source": "tropoi.representation.visual.gpu_viewer",
+      "target": "tropoi.spatial.grids"
+    },
+    {
+      "kind": "imports",
+      "module_edges": 1,
+      "runtime_module_edges": 1,
+      "source": "tropoi.run",
+      "target": "tropoi.physics"
+    },
+    {
+      "kind": "imports",
+      "module_edges": 7,
+      "runtime_module_edges": 7,
       "source": "tropoi.run",
       "target": "tropoi.representation.archive"
     },
@@ -275,10 +331,31 @@
     },
     {
       "kind": "imports",
+      "module_edges": 2,
+      "runtime_module_edges": 2,
+      "source": "tropoi.run",
+      "target": "tropoi.run.held_suarez"
+    },
+    {
+      "kind": "imports",
       "module_edges": 1,
       "runtime_module_edges": 1,
       "source": "tropoi.run",
-      "target": "tropoi.run.held_suarez"
+      "target": "tropoi.run.radiative"
+    },
+    {
+      "kind": "imports",
+      "module_edges": 1,
+      "runtime_module_edges": 1,
+      "source": "tropoi.run",
+      "target": "tropoi.spatial.grids"
+    },
+    {
+      "kind": "imports",
+      "module_edges": 1,
+      "runtime_module_edges": 1,
+      "source": "tropoi.run",
+      "target": "tropoi.temporal"
     },
     {
       "kind": "imports",
@@ -352,8 +429,8 @@
     },
     {
       "kind": "imports",
-      "module_edges": 1,
-      "runtime_module_edges": 1,
+      "module_edges": 2,
+      "runtime_module_edges": 2,
       "source": "tropoi.run.bve",
       "target": "tropoi.run"
     },
@@ -394,8 +471,8 @@
     },
     {
       "kind": "imports",
-      "module_edges": 9,
-      "runtime_module_edges": 9,
+      "module_edges": 10,
+      "runtime_module_edges": 10,
       "source": "tropoi.run.custom",
       "target": "tropoi.representation.archive"
     },
@@ -408,8 +485,8 @@
     },
     {
       "kind": "imports",
-      "module_edges": 1,
-      "runtime_module_edges": 1,
+      "module_edges": 2,
+      "runtime_module_edges": 2,
       "source": "tropoi.run.custom",
       "target": "tropoi.run"
     },
@@ -499,8 +576,8 @@
     },
     {
       "kind": "imports",
-      "module_edges": 2,
-      "runtime_module_edges": 2,
+      "module_edges": 7,
+      "runtime_module_edges": 7,
       "source": "tropoi.run.experiment",
       "target": "tropoi.run"
     },
@@ -569,6 +646,20 @@
     },
     {
       "kind": "imports",
+      "module_edges": 1,
+      "runtime_module_edges": 1,
+      "source": "tropoi.run.held_suarez",
+      "target": "tropoi.representation.archive"
+    },
+    {
+      "kind": "imports",
+      "module_edges": 3,
+      "runtime_module_edges": 3,
+      "source": "tropoi.run.held_suarez",
+      "target": "tropoi.run"
+    },
+    {
+      "kind": "imports",
       "module_edges": 4,
       "runtime_module_edges": 4,
       "source": "tropoi.run.held_suarez",
@@ -625,8 +716,8 @@
     },
     {
       "kind": "imports",
-      "module_edges": 1,
-      "runtime_module_edges": 1,
+      "module_edges": 2,
+      "runtime_module_edges": 2,
       "source": "tropoi.run.pe",
       "target": "tropoi.run"
     },
@@ -695,8 +786,8 @@
     },
     {
       "kind": "imports",
-      "module_edges": 1,
-      "runtime_module_edges": 1,
+      "module_edges": 5,
+      "runtime_module_edges": 5,
       "source": "tropoi.run.radiative",
       "target": "tropoi.run"
     },
@@ -765,8 +856,8 @@
     },
     {
       "kind": "imports",
-      "module_edges": 1,
-      "runtime_module_edges": 1,
+      "module_edges": 2,
+      "runtime_module_edges": 2,
       "source": "tropoi.run.swe",
       "target": "tropoi.run"
     },
@@ -1012,9 +1103,19 @@
   "name": "packages",
   "nodes": [
     {
+      "id": "tropoi",
+      "internal_edges": 0,
+      "modules": 1
+    },
+    {
       "id": "tropoi.cli",
       "internal_edges": 5,
       "modules": 6
+    },
+    {
+      "id": "tropoi.numerics",
+      "internal_edges": 0,
+      "modules": 1
     },
     {
       "id": "tropoi.numerics.native",
@@ -1043,8 +1144,8 @@
     },
     {
       "id": "tropoi.representation.archive",
-      "internal_edges": 23,
-      "modules": 14
+      "internal_edges": 27,
+      "modules": 15
     },
     {
       "id": "tropoi.representation.diagnostics",
@@ -1057,9 +1158,14 @@
       "modules": 30
     },
     {
+      "id": "tropoi.representation.visual.gpu_viewer",
+      "internal_edges": 17,
+      "modules": 10
+    },
+    {
       "id": "tropoi.run",
-      "internal_edges": 0,
-      "modules": 3
+      "internal_edges": 4,
+      "modules": 6
     },
     {
       "id": "tropoi.run.airless",

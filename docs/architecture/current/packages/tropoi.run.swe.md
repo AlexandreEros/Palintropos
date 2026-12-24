@@ -60,7 +60,7 @@ flowchart LR
     n_tropoi_orun_oswe_oconfig -->|2| p_tropoi_ospatial
     n_tropoi_orun_oswe_oconfig -->|1| p_tropoi_otemporal
     n_tropoi_orun_oswe_oexecution -.->|2| p_tropoi_orepresentation_oarchive
-    n_tropoi_orun_oswe_oexecution -->|1| p_tropoi_orun
+    n_tropoi_orun_oswe_oexecution -->|2| p_tropoi_orun
     n_tropoi_orun_oswe_oexecution -.->|1| p_tropoi_orun_obve
     n_tropoi_orun_oswe_oexecution -.->|1| p_tropoi_ospatial_oinitialization
     n_tropoi_orun_oswe_omodel -->|1| p_tropoi_otemporal

@@ -37,6 +37,8 @@ import math
 import numpy as np
 import pytest
 
+from tropoi.representation.archive.trop import unpacked
+
 
 def _has_cuda():
     try:
@@ -674,7 +676,7 @@ def test_pe_cli_orographic_end_to_end(tmp_path, capsys):
 
     pointer = (tmp_path / "runs" / "latest_run.txt").read_text(
         encoding="utf-8").strip()
-    run_dir = tmp_path / "runs" / pointer
+    run_dir = unpacked(tmp_path / "runs" / pointer)
     manifest = json.loads((run_dir / "manifest.json").read_text(
         encoding="utf-8"))
     assert manifest["status"] == "completed"

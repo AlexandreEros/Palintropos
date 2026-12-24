@@ -8,6 +8,8 @@ import math
 import numpy as np
 import pytest
 
+from tropoi.representation.archive.trop import unpacked
+
 
 def _has_cuda():
     try:
@@ -216,8 +218,8 @@ def test_lake_at_rest_over_a_mountain_matches_the_preset_trajectory(tmp_path):
                                 "out": str(tmp_path / "preset")})
     assert execute_run(cfg) == 0
     preset_run = resolve_run_directory(tmp_path / "preset")
-    custom_run = run_initial_state(prepared.state, duration_days=0.05,
-                                   n_snapshots=2, out=str(tmp_path / "c"))
+    custom_run = unpacked(run_initial_state(prepared.state, duration_days=0.05,
+                                   n_snapshots=2, out=str(tmp_path / "c")))
     expected = np.load(preset_run / "swe_coeffs.npy")
     np.testing.assert_allclose(np.load(custom_run / "swe_coeffs.npy"),
                                expected, rtol=0,

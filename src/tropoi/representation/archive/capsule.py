@@ -27,6 +27,7 @@ import numpy as np
 
 from tropoi.spatial.modes import FieldSpec, SpectralConventionError
 from tropoi.temporal.simulation import Simulation, SnapshotStorage
+from tropoi.representation.archive.trop import is_trop, unpacked
 from tropoi.representation.archive.schema import (SchemaError, StateSchema, UnknownSchemaVersionError,
                      COEFFICIENT_FILES, TIME_FILES, infer_solver,
                      infer_state_schema, diagnostic_definitions_for)
@@ -55,8 +56,14 @@ class CapsuleLayoutError(CapsuleError):
 # ---------------------------------------------------------------------------
 
 def resolve_run_directory(target) -> pathlib.Path:
-    """Accept a run directory or a base directory holding ``latest_run.txt``."""
+    """Accept a ``.trop`` capsule (unpacked for as long as the process
+    runs), a run directory, or a base directory holding ``latest_run.txt``."""
     path = pathlib.Path(target)
+    if is_trop(path):
+        try:
+            return unpacked(path)
+        except ValueError as err:
+            raise CapsuleError(str(err)) from err
     if not path.is_dir():
         raise CapsuleError(f"run path is not a directory: {path}")
     if (path / "manifest.json").exists() or (path / "config.json").exists():
@@ -68,6 +75,8 @@ def resolve_run_directory(target) -> pathlib.Path:
             raise CapsuleError(f"latest_run.txt at {pointer} is empty")
         pointed = pathlib.Path(content)
         resolved = pointed if pointed.is_absolute() else path / pointed
+        if is_trop(resolved):
+            return resolve_run_directory(resolved)
         if not resolved.is_dir():
             raise CapsuleError(
                 f"latest_run.txt at {pointer} points at a missing run "

@@ -29,6 +29,8 @@ TROPOI_HELP_INVOCATIONS = [
     ["list", "scenarios"],
     ["inspect", "--help"],
     ["gen", "--help"],
+    ["view", "--help"],
+    ["viewer", "--help"],
     ["recompile", "--help"],
 ]
 

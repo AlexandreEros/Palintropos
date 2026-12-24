@@ -62,6 +62,8 @@ class RunControl:
     allow_dirty: bool = False
     workers: int = 1                    # airless: CPU worker processes
     continue_from: Optional[str] = None  # radiative: a parent run's checkpoint to continue
+    fork_from: Optional[str] = None      # radiative: a checkpoint to start a new trajectory from
+    keep_intermediates: bool = False    # keep the run directory beside the finished .trop
 
 
 #: Configuration keys that name or place a run rather than state what it
@@ -463,7 +465,8 @@ def _flag_core(model: str, document: Document, r: Reader) -> Resolved:
         from tropoi.run.held_suarez.experiment import code_identity
         record = {RECORD: experiment_record(resolved),
                   INVOCATIONS: [invocation_record(resolved, control, code_identity())]}
-        return importlib.import_module(module).execute_run(c, experiment_record=record)
+        return importlib.import_module(module).execute_run(
+            c, experiment_record=record, keep_intermediates=control.keep_intermediates)
 
     return Resolved(model, _identity(document, r), cfg,
                     plan={"duration_s": cfg.duration_days * 86400.0},
@@ -529,6 +532,8 @@ def _held_suarez(document: Document, r: Reader) -> Resolved:
 
     def execute(resolved: Resolved, control: RunControl) -> int:
         run_dir = _prepare(resolved, control)     # before the solver is imported
+        if _finished(run_dir, resolved):
+            return 0
         from tropoi.run.held_suarez.checkpoint import CheckpointError
         from tropoi.run.held_suarez.experiment import HeldSuarezRun, RunError
         from tropoi.spatial.states.primitive_equations import PrimitiveEquationsStateError
@@ -546,6 +551,7 @@ def _held_suarez(document: Document, r: Reader) -> Resolved:
         except RunError as exc:
             print(f"REFUSED: {exc}")
             return 2
+        _finalize(run_dir, res, control)
         print(json.dumps(res, sort_keys=True))
         return 0
 
@@ -565,6 +571,22 @@ def _prepare(resolved: Resolved, control: RunControl):
 def _record(run_dir, resolved: Resolved, control: RunControl, run) -> None:
     from tropoi.run.experiment.record import write_record
     write_record(run_dir, resolved, control, code=getattr(run, "code", None))
+
+
+def _finished(run_dir, resolved: Resolved) -> bool:
+    """Whether this experiment already left its capsule; says where."""
+    from tropoi.run.finalize import completed_capsule
+    capsule = completed_capsule(run_dir, "execution_sha256", resolved.execution_fingerprint())
+    if capsule is not None:
+        print(f"already completed: {capsule}")
+    return capsule is not None
+
+
+def _finalize(run_dir, res: dict, control: RunControl) -> None:
+    if res["status"] == "completed":
+        from tropoi.run.finalize import finalize_run
+        res["capsule"] = str(finalize_run(run_dir,
+                                          keep_intermediates=control.keep_intermediates))
 
 
 def _until_day(control: RunControl) -> Optional[int]:
@@ -706,6 +728,7 @@ def _radiative(document: Document, r: Reader) -> Resolved:
     r.put(kw, "output.state_interval", "state_every_days", _whole_days)
     r.put(kw, "output.statistics_window", "mean_last_days", _whole_days)
     r.put(kw, "output.state_interval_steps", "state_every_steps", _count)
+    r.put(kw, "output.radiation_interval_steps", "radiation_every_steps", _count)
     r.put(kw, "output.keep_checkpoints", "keep_checkpoints", _count)
     out = _output_directory(r)
     r.finish()
@@ -716,12 +739,15 @@ def _radiative(document: Document, r: Reader) -> Resolved:
 
     def execute(resolved: Resolved, control: RunControl) -> int:
         run_dir = _prepare(resolved, control)     # before the solver is imported
+        if _finished(run_dir, resolved):
+            return 0
         from tropoi.numerics.native.build import NativeLibraryUnavailable
         from tropoi.run.radiative.experiment import CheckpointError, RadiativeRun, RunError
         from tropoi.spatial.states.primitive_equations import PrimitiveEquationsStateError
         try:
             run = RadiativeRun(resolved.config, run_dir, allow_dirty=control.allow_dirty,
-                               continue_from=control.continue_from)
+                               continue_from=control.continue_from,
+                               fork_from=control.fork_from)
         except (RunError, CheckpointError, NativeLibraryUnavailable) as exc:
             print(f"REFUSED: {exc}")
             return 2
@@ -738,6 +764,7 @@ def _radiative(document: Document, r: Reader) -> Resolved:
         except PrimitiveEquationsStateError as exc:
             print(f"ABORTED (validation) at day {run.day:.3f}: {exc!r}")
             return 4
+        _finalize(run_dir, res, control)
         print(json.dumps(res, sort_keys=True))
         return 0
 

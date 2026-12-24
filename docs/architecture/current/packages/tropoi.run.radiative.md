@@ -48,15 +48,17 @@ flowchart LR
     n_tropoi_orun_oradiative_oexperiment --> n_tropoi_orun_oradiative_oconfig
     n_tropoi_orun_oradiative_oexperiment -.-> n_tropoi_orun_oradiative_omodel
     n_tropoi_orun_oradiative_omodel --> n_tropoi_orun_oradiative_oconfig
+    p_tropoi_orun -.->|1| n_tropoi_orun_oradiative_oconfig
     p_tropoi_orun_oexperiment -.->|1| n_tropoi_orun_oradiative_oconfig
     p_tropoi_orun_oexperiment -.->|1| n_tropoi_orun_oradiative_oexperiment
     n_tropoi_orun_oradiative_o____main____ -->|1| p_tropoi_onumerics_onative
+    n_tropoi_orun_oradiative_o____main____ -.->|2| p_tropoi_orun
     n_tropoi_orun_oradiative_o____main____ -.->|1| p_tropoi_ospatial_ostates
     n_tropoi_orun_oradiative_oconfig -.->|2| p_tropoi_ophysics
     n_tropoi_orun_oradiative_oconfig -.->|1| p_tropoi_ospatial
     n_tropoi_orun_oradiative_oconfig -.->|1| p_tropoi_otemporal
     n_tropoi_orun_oradiative_oexperiment -.->|2| p_tropoi_ophysics
-    n_tropoi_orun_oradiative_oexperiment -->|1| p_tropoi_orun
+    n_tropoi_orun_oradiative_oexperiment -->|3| p_tropoi_orun
     n_tropoi_orun_oradiative_oexperiment -->|2| p_tropoi_orun_oheld__suarez
     n_tropoi_orun_oradiative_oexperiment -.->|1| p_tropoi_ospatial_ostates
     n_tropoi_orun_oradiative_oexperiment -.->|2| p_tropoi_otemporal
@@ -96,6 +98,7 @@ classDiagram
     c_tropoi_orun_oradiative_oconfig_oRadiativeConfig : +canonical#95;json()
     c_tropoi_orun_oradiative_oconfig_oRadiativeConfig : +from#95;dict()$
     c_tropoi_orun_oradiative_oconfig_oRadiativeConfig : +kappa
+    c_tropoi_orun_oradiative_oconfig_oRadiativeConfig : +radiation#95;sample#95;steps()
     c_tropoi_orun_oradiative_oconfig_oRadiativeConfig : +retained#95;cut
     c_tropoi_orun_oradiative_oconfig_oRadiativeConfig : +sha256()
     c_tropoi_orun_oradiative_oconfig_oRadiativeConfig : +step#95;at()
@@ -105,15 +108,20 @@ classDiagram
     c_tropoi_orun_oradiative_oconfig_oRadiativeConfig : +with#95;()
     class c_tropoi_orun_oradiative_oexperiment_oRadiativeRun["RadiativeRun (run.radiative.experiment)"]
     c_tropoi_orun_oradiative_oexperiment_oRadiativeRun : +#95;#95;init#95;#95;()
+    c_tropoi_orun_oradiative_oexperiment_oRadiativeRun : +#95;admit#95;fork()
     c_tropoi_orun_oradiative_oexperiment_oRadiativeRun : +#95;arrays()
     c_tropoi_orun_oradiative_oexperiment_oRadiativeRun : +#95;days#95;reached()
     c_tropoi_orun_oradiative_oexperiment_oRadiativeRun : +#95;event()
     c_tropoi_orun_oradiative_oexperiment_oRadiativeRun : +#95;mean#95;window#95;start()
     c_tropoi_orun_oradiative_oexperiment_oRadiativeRun : +#95;resume()
     c_tropoi_orun_oradiative_oexperiment_oRadiativeRun : +#95;sample()
+    c_tropoi_orun_oradiative_oexperiment_oRadiativeRun : +#95;save#95;sample()
+    c_tropoi_orun_oradiative_oexperiment_oRadiativeRun : +#95;start#95;fork()
     c_tropoi_orun_oradiative_oexperiment_oRadiativeRun : +#95;write#95;checkpoint()
     c_tropoi_orun_oradiative_oexperiment_oRadiativeRun : +#95;write#95;config()
     c_tropoi_orun_oradiative_oexperiment_oRadiativeRun : +#95;write#95;means()
+    c_tropoi_orun_oradiative_oexperiment_oRadiativeRun : +#95;write#95;radiation()
+    c_tropoi_orun_oradiative_oexperiment_oRadiativeRun : +#95;write#95;start#95;state()
     c_tropoi_orun_oradiative_oexperiment_oRadiativeRun : +#95;write#95;states()
     c_tropoi_orun_oradiative_oexperiment_oRadiativeRun : +day
     c_tropoi_orun_oradiative_oexperiment_oRadiativeRun : +run()
@@ -122,4 +130,4 @@ classDiagram
 
 ## Entry paths through this package
 
-None of the scoped call graphs reaches this package.
+* [`calls/cli-finalize.mmd`](../calls/cli-finalize.mmd)

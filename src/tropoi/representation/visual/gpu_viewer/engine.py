@@ -1,0 +1,2224 @@
+"""GPU evaluation of a selection: one quantity, four coordinates, one role each.
+
+The selection model is the existing Viewer's
+(``tropoi.representation.visual.selection``): time, vertical (sigma), latitude
+and longitude each take a role, ``x``/``y`` (a plotting axis), ``fixed``,
+``reduce`` (``mean``, ``min`` or ``max``) or ``none`` (the quantity has no
+such coordinate). Its rules are kept:
+
+* time: a fixed time is a saved state (optionally, and labelled, a linear
+  blend of the two nearest saved states); a time mean uses the Viewer's cell
+  weights; min/max are over the saved samples;
+* vertical: an axis or a reduction uses the native full levels; a fixed sigma
+  surface is linear in ln sigma between the bracketing nominal full levels
+  and masked outside them; a vertical mean (an extension: the Viewer refuses it)
+  uses the native layers, each weighted by its thickness in sigma between the
+  archive's interfaces (the model's own layer sum; for one column the mass-weighted
+  mean, since dp = p_s dsigma); min/max use the native full levels;
+* latitude/longitude: a reduction uses the native Gaussian grid (Gauss weights;
+  plain mean over equally spaced longitudes), refused when the archive has no
+  Gaussian grid; fixed points and axes are exact band-limited synthesis at the
+  requested points;
+* reductions apply in the order longitude, latitude, vertical, time;
+* a reduction may be limited to a range (an extension of the Viewer's language):
+  saved states ``first``..``last`` in time, as before, and native samples between
+  ``first`` and ``last`` in sigma, latitude or longitude (degrees, inclusive). A
+  longitude range runs eastward from ``first`` and wraps past 360 when ``last`` <
+  ``first``. A latitude mean keeps the Gauss weights of the rows in range, a longitude
+  mean the plain mean of the longitudes in range. A vertical min/max takes the full
+  levels in range; a vertical mean over sigma ``first``..``last`` takes each layer's
+  overlap with the interval (a layer cut by an end counts with the part inside).
+
+Evaluation, all on the device. Every coordinate becomes a sample set; each
+sample is a weighted combination of native samples. For quantities linear in
+the stored coefficients (stored fields, u, v, an affine layer depth) a mean
+reduction is folded into weights *before* synthesis: a time mean into weights
+over saved states, a longitude mean into the m = 0 term, a latitude mean into
+a Gauss-weighted Legendre row (a longitude range: one phase column, the mean of
+e^{i m lon} over the longitudes in range). This is exact (to float32) and keeps the cost
+proportional to the result's size. A fold is used only while every earlier
+reduction in the order is itself folded. Everything else (min/max, and any
+reduction of a nonlinear quantity such as wind speed, surface pressure,
+pressure or density) is evaluated on its native samples and then reduced.
+
+Stages per time chunk:
+  prepare   C[t, k, basis, (l,m)] = sum of taps over A[state, row, (l,m)],
+            including the Helmholtz map from (zeta, delta) to u cos(lat) and
+            v cos(lat) coefficients of degree L + 1 (host_synthesis' formulas)
+  legendre  G[t, k, basis, lat, m] = sum_l C P_lm(sin lat)
+  fourier   V[t, k, lat, lon] = f( sum_m w_m Re(G e^{i m lon}) ), f the quantity
+  reduce    CuPy reductions over expanded coordinates
+"""
+from __future__ import annotations
+
+import collections
+import hashlib
+import math
+import struct
+import time
+import zlib
+from dataclasses import dataclass, field
+
+import cupy as cp
+import numpy as np
+
+from tropoi.spatial.laplacian import laplacian_eigenvalues
+
+from .archive import GpuArchive, gauss_nodes, triangle
+from .terrain import hydrostatic_weights
+
+COORDS = ("time", "vertical", "latitude", "longitude")
+
+
+@dataclass(frozen=True)
+class Coordinate:
+    """One coordinate a slot of the selection can hold."""
+    name: str
+    label: str                   # axis label
+    short: str                   # panel and title name
+    discrete: bool               # native samples only (time, levels, wavenumbers) or continuous
+
+
+COORDINATES = {c.name: c for c in (
+    Coordinate("time", "Elapsed time (days of 86 400 s)", "time", True),
+    Coordinate("vertical", "σ (native full levels)", "σ", True),
+    Coordinate("latitude", "Latitude (°N)", "latitude", False),
+    Coordinate("longitude", "Longitude (°E)", "longitude", False),
+    Coordinate("degree", "Total wavenumber n (degree)", "degree n", True),
+    Coordinate("order", "Zonal wavenumber m (order)", "order m", True),
+)}
+
+#: The selection has four slots: time, vertical and the two horizontal ones. A domain says which
+#: coordinates a slot holds: the horizontal pair is (latitude, longitude) on the grid, or (degree n,
+#: order m) of the spherical-harmonic coefficients. A vertical spectral axis would be another
+#: domain of the vertical slot (``sel["vertical_domain"]``), not a new code path.
+DOMAINS = dict(horizontal=dict(grid=("latitude", "longitude"), spectral=("degree", "order")),
+               vertical=dict(levels=("vertical",)))
+
+
+def coordinates(sel) -> tuple:
+    """The four coordinates of a selection, in slot order (time, vertical, horizontal pair)."""
+    return (("time",) + DOMAINS["vertical"][sel.get("vertical_domain", "levels")]
+            + DOMAINS["horizontal"][sel.get("domain", "grid")])
+ORDER = ("longitude", "latitude", "vertical", "time")     # the Viewer's reduction order
+END_TOLERANCE = 1.0e-9                                     # pe_surfaces.END_TOLERANCE
+POLE_OFFSET_DEG = 1.0e-5                                   # host_synthesis.POLE_OFFSET_DEG
+NO_VERTICAL_MEAN = ("no vertical mean: this archive does not record its layer interfaces, which the "
+                    "native layer (Δσ) weights come from")
+NO_INTERFACE_MEAN = ("no vertical mean: the fluxes are saved at the layer interfaces, which have no "
+                     "thickness to weight them by")
+NO_QUADRATURE = "this archive's native grid is not Gaussian, so no horizontal mean rule is defined"
+#: ``sel["weighting"]``: horizontal means weighted by surface pressure (the mass of a sigma layer
+#: per unit area is p_s dsigma / g), for quantities on sigma levels of a PE archive
+SURFACE_PRESSURE = "surface_pressure"
+
+#: contours: automatic interval at most this many bands; most levels one plot draws (the
+#: Viewer's MAX_LEVELS); half-size in pixels of the box kept free around a label
+AUTO_BANDS, MAX_LEVELS, LABEL_BOX = 12, 200, (24, 8)
+
+FN_FIRST, FN_EXP, FN_HYPOT, FN_PRESSURE, FN_DENSITY, FN_AFFINE, FN_KE, FN_SUM = range(8)
+
+
+@dataclass(frozen=True)
+class Quantity:
+    id: str
+    name: str
+    symbol: str
+    units: str
+    bases: tuple                 # ((kind, field), ...), kind in scalar / psi / chi / static
+    fn: int
+    linear: bool                 # linear (or affine) in the stored coefficients
+    levels: bool                 # has a vertical coordinate in a PE archive
+    signed: bool = False
+    wind: int = 0                # 1 u, 2 v, 3 both (wind speed): outputs of the wind stage
+    grid: str | None = None      # a gridded field of a capsule (ArchiveInfo.grids), not synthesised
+    column: bool = False         # its first row is the hydrostatic sum over the levels below
+    listed: bool = True          # offered as a quantity of its own (False: only as an overlay)
+
+
+#: Helmholtz parts of the wind (psi from zeta; chi from delta, zero in a BVE archive).
+WIND = (("psi", "zeta"), ("chi", "delta"))
+CONSERVATIVE = (("psi", ""), ("chi", "delta"))
+
+#: elevation (m) of the lower boundary: one static row beside the saved states
+ELEVATION = ("static", "terrain")
+
+QUANTITIES = {q.id: q for q in (
+    Quantity("terrain", "Elevation", "hₛ", "m", (ELEVATION,), FN_FIRST, True, False),
+    Quantity("temperature", "Air temperature", "T", "K", (("scalar", "temperature"),), FN_FIRST, True, True),
+    Quantity("zeta", "Relative vorticity", "ζ", "s⁻¹", (("scalar", "zeta"),), FN_FIRST, True, True, True),
+    Quantity("delta", "Horizontal divergence", "δ", "s⁻¹", (("scalar", "delta"),), FN_FIRST, True, True, True),
+    Quantity("u", "Eastward wind", "u", "m s⁻¹", WIND, FN_FIRST, True, True, True, 1),
+    Quantity("v", "Northward wind", "v", "m s⁻¹", WIND, FN_FIRST, True, True, True, 2),
+    Quantity("wind_speed", "Wind speed", "|V|", "m s⁻¹", WIND, FN_HYPOT, False, True, False, 3),
+    Quantity("kinetic_energy", "Kinetic energy", "K", "m² s⁻²", WIND, FN_KE, False, True, False, 3),
+    Quantity("ln_ps", "Log surface pressure", "ln(pₛ / Pa)", "1", (("scalar", "ln_ps"),), FN_FIRST, True, False),
+    Quantity("surface_pressure", "Surface pressure", "pₛ", "Pa", (("scalar", "ln_ps"),), FN_EXP, False, False),
+    Quantity("pressure", "Air pressure", "p", "Pa", (("scalar", "ln_ps"),), FN_PRESSURE, False, True),
+    Quantity("density", "Air density", "ρ", "kg m⁻³", (("scalar", "temperature"), ("scalar", "ln_ps")),
+             FN_DENSITY, False, True),
+    Quantity("phi", "Layer-thickness geopotential anomaly", "φ", "m² s⁻²", (("scalar", "phi"),), FN_FIRST,
+             True, False, True),
+    Quantity("layer_depth", "Layer thickness", "h", "m", (("scalar", "phi"),), FN_AFFINE, True, False),
+    # one diagnostic, the work per unit mass from the reference sphere, on each model's own surface:
+    # the sigma level (hydrostatic) of a PE archive, the free surface g (h_s + h) of an SWE one
+    Quantity("geopotential", "Geopotential", "Φ", "m² s⁻²", (("scalar", "temperature"), ELEVATION), FN_SUM,
+             True, True, column=True),
+    Quantity("free_surface_geopotential", "Geopotential", "Φ", "m² s⁻²", (("scalar", "phi"), ELEVATION), FN_SUM,
+             True, False),
+    Quantity("psi", "Streamfunction", "ψ", "m² s⁻¹", (("psi", "zeta"),), FN_SUM, True, True, True, listed=False),
+    Quantity("chi", "Velocity potential", "χ", "m² s⁻¹", (("chi", "delta"),), FN_SUM, True, True, True, listed=False),
+    # the conservative wind grad chi: the wind stage with an absent, hence zero, streamfunction
+    Quantity("u_div", "Eastward conservative wind", "u", "m s⁻¹", CONSERVATIVE, FN_FIRST, True, True, True, 1, listed=False),
+    Quantity("v_div", "Northward conservative wind", "v", "m s⁻¹", CONSERVATIVE, FN_FIRST, True, True, True, 2, listed=False),
+    *(Quantity(i, name, symbol, units, (), FN_FIRST, False, levels, signed, grid=i)
+      for i, name, symbol, units, levels, signed in (
+          ("surface_temperature", "Surface temperature", "Tₛ", "K", False, False),
+          ("ground_temperature", "Ground temperature", "T_g", "K", True, False),
+          ("lw_up", "Upward longwave flux", "LW↑", "W m⁻²", True, False),
+          ("lw_down", "Downward longwave flux", "LW↓", "W m⁻²", True, False),
+          ("sw_up", "Upward shortwave flux", "SW↑", "W m⁻²", True, False),
+          ("sw_down", "Downward shortwave flux", "SW↓", "W m⁻²", True, False),
+          ("sw_down_direct", "Direct shortwave beam", "SW↓dir", "W m⁻²", True, False),
+          ("net_down", "Net downward radiative flux", "net↓", "W m⁻²", True, True))),
+)}
+
+#: What the Viewer offers that this GPU path does not evaluate (stated, not hidden).
+NOT_COVERED = ("sigma_dot, mass-flux divergences, surface-pressure tendency (continuity); meridional "
+               "mass streamfunction; surface and ground temperatures of a run directory (a .trop capsule "
+               "has them); fixed pressure and height surfaces; recorded series")
+
+#: quantities that are one button: the first is the PE form, the second the SWE one
+SAME = {"geopotential": "free_surface_geopotential", "free_surface_geopotential": "geopotential"}
+
+
+def unavailable(info, qid) -> str:
+    """Why this archive cannot show quantity ``qid``; empty when it can."""
+    q = QUANTITIES[qid]
+    if q.grid is not None:
+        return "" if q.grid in info.grids else "this archive does not hold it"
+    missing = {f for k, f in q.bases if f and k not in ("chi", "static")} - set(info.fields)
+    if q.id == "chi" and "delta" not in info.fields:
+        missing = {"delta"}
+    if missing:
+        return f"this archive does not store {', '.join(sorted(missing))}"
+    if q.id in ("pressure", "density") and info.solver != "pe":
+        return "a shallow layer has no pressure levels"
+    if q.id == "density" and not info.gas_constant:
+        return "this archive does not record its gas constant"
+    if q.id == "layer_depth" and not (info.gravity and info.mean_depth is not None):
+        return "this archive does not record its gravity and mean depth"
+    if ELEVATION in q.bases and not info.terrain.known:
+        return info.terrain.text
+    if q.id == "free_surface_geopotential" and not (info.gravity and info.mean_depth is not None):
+        return "this archive does not record its gravity and mean depth"
+    if q.column:
+        faces = info.interfaces
+        if not (info.gravity and info.gas_constant):
+            return "this archive does not record its gravity and gas constant"
+        if faces is None or faces.size != info.nlev + 1 or faces[0] != 0 or faces[-1] != 1:
+            return "the hydrostatic sum needs σ interfaces from 0 to 1"
+    return ""
+
+
+def available(info) -> list[Quantity]:
+    return [q for q in QUANTITIES.values() if q.listed and not unavailable(info, q.id)]
+
+
+def has_vertical(info, q: Quantity) -> bool:
+    return info.solver == "pe" and q.levels and info.nlev > 0
+
+
+# ----------------------------------------------------------------------------
+# Kernels
+# ----------------------------------------------------------------------------
+
+#: helpers the display kernels and the overlay kernels (strokes.py) share
+SHARED = r"""
+// Distance in pixels to the nearest contour line (a multiple k of the interval, inside the
+// limits) crossing the 3 x 3 neighbourhood; 1e9 when none does. g = levels per pixel.
+__device__ __forceinline__ float contour_distance(const float* __restrict__ F, int pw, int ph, int px,
+        int py, float inv, float klo, float khi, float* k_out, float* g_out)
+{
+    const float* c = F + (long long)py * pw + px;
+    float f = c[0] * inv;
+    if (isnan(f)) return 1e9f;
+    float k = rintf(f);
+    if (k < klo || k > khi) return 1e9f;
+    float a = f, b = f;
+    int xm = px > 0 ? -1 : 0, xp = px < pw - 1 ? 1 : 0, ym = py > 0 ? -1 : 0, yp = py < ph - 1 ? 1 : 0;
+    for (int j = ym; j <= yp; ++j) for (int i = xm; i <= xp; ++i) {
+        float v = c[j * pw + i] * inv;
+        a = fminf(a, v); b = fmaxf(b, v);              // NaN neighbours are ignored
+    }
+    if (!(a < k && b >= k)) return 1e9f;
+    float l = c[xm] * inv, r = c[xp] * inv, d = c[ym * pw] * inv, u = c[yp * pw] * inv;
+    int nx = xp - xm, ny = yp - ym;
+    if (isnan(l)) { l = f; nx = xp; }
+    if (isnan(r)) { r = f; nx -= xp; }
+    if (isnan(d)) { d = f; ny = yp; }
+    if (isnan(u)) { u = f; ny -= yp; }
+    float gx = nx > 0 ? (r - l) / nx : 0.f, gy = ny > 0 ? (u - d) / ny : 0.f;
+    float g = sqrtf(gx * gx + gy * gy);
+    *k_out = k; *g_out = g;
+    return g > 0.f ? fabsf(f - k) / g : 1e9f;
+}
+
+__device__ __forceinline__ unsigned int blend(unsigned int c, unsigned int ink, float a)
+{
+    unsigned int out = 0xFF000000u;
+    for (int s = 0; s < 24; s += 8) {
+        float x = (float)((c >> s) & 255u), y = (float)((ink >> s) & 255u);
+        out |= (unsigned int)(x + a * (y - x) + 0.5f) << s;
+    }
+    return out;
+}
+"""
+
+_SRC = SHARED + r"""
+extern "C" {
+
+// Orthonormal P_lm(x) with the Condon-Shortley phase (host_synthesis._order_sums
+// recursion), m-major packed, degree L, computed in double. One thread per (row, m).
+// mode 0: P * scale[j];  1: H = dP/dlat;  2: Q = P / cos(lat).
+// H uses cos^2 dP/dx = -l x P_l + sqrt((2l+1)(l^2-m^2)/(2l-1)) P_{l-1}, dP/dlat = cos dP/dx.
+__global__ void legendre_table(const double* __restrict__ x, const double* __restrict__ scale,
+                               const int* __restrict__ off, int L, int nk, int nrow, int mode,
+                               float* __restrict__ P)
+{
+    int j = blockIdx.x;
+    int m = threadIdx.x + blockIdx.y * blockDim.x;
+    if (j >= nrow || m > L) return;
+    double xx = x[j], c = sqrt(fmax(0.0, 1.0 - xx * xx)), sc = scale[j];
+    double pmm = 0.28209479177387814;            // 1/sqrt(4 pi)
+    for (int k = 1; k <= m; ++k) pmm = -sqrt((2.0 * k + 1.0) / (2.0 * k)) * c * pmm;
+    float* row = P + (long long)j * nk + off[m];
+    double pp = 0.0, pc = pmm;
+    for (int l = m; l <= L; ++l) {
+        if (l == m + 1) { pp = pmm; pc = sqrt(2.0 * m + 3.0) * xx * pmm; }
+        else if (l > m + 1) {
+            double a = sqrt((4.0 * l * l - 1.0) / ((double)l * l - (double)m * m));
+            double b = sqrt((((double)l - 1.0) * (l - 1.0) - (double)m * m) / (4.0 * (l - 1.0) * (l - 1.0) - 1.0));
+            double pn = a * (xx * pc - b * pp);
+            pp = pc; pc = pn;
+        }
+        double prev = (l == m) ? 0.0 : pp;      // P_{l-1}^m
+        double v;
+        if (mode == 0) v = pc * sc;
+        else if (mode == 1) v = (-l * xx * pc + sqrt((2.0 * l + 1.0) * ((double)l * l - (double)m * m) / (2.0 * l - 1.0)) * prev) / c;
+        else v = pc / c;
+        row[l - m] = (float)v;
+    }
+}
+
+__device__ __forceinline__ float2 tapsum(const float2* __restrict__ A, long long ss, long long sr,
+        int idx, int rb, int perlev, int ta, int tb, const int* __restrict__ ts,
+        const float* __restrict__ tw, int ka, int kb, const int* __restrict__ kl,
+        const float* __restrict__ kw)
+{
+    float re = 0.f, im = 0.f;
+    for (int t = ta; t < tb; ++t) {
+        const float2* a = A + (long long)ts[t] * ss + idx;
+        float w = tw[t];
+        if (perlev) {
+            for (int q = ka; q < kb; ++q) {
+                float2 v = a[(long long)(rb + kl[q]) * sr];
+                float ww = w * kw[q];
+                re += ww * v.x; im += ww * v.y;
+            }
+        } else {
+            float2 v = a[(long long)rb * sr];
+            re += w * v.x; im += w * v.y;
+        }
+    }
+    return make_float2(re, im);
+}
+
+// C[r][k], r = (it * nK + ik) * nB + b, it relative to t0.
+// kind 0: the stored field; 1: psi/a from zeta; 2: chi/a from delta (zero without delta);
+// 3: the static row S (surface elevation), the same for every state and level.
+// psi_lm / a = ilap_l zeta_lm with ilap_l = -a / (l (l + 1)), 0 for l = 0.
+// band[k]: 1 for a coefficient kept, 0 for one outside the selected band (all ones by default).
+__global__ void prepare(const float2* __restrict__ A, long long ss, long long sr,
+        const int* __restrict__ tptr, const int* __restrict__ ts, const float* __restrict__ tw,
+        int t0, int nT,
+        const int* __restrict__ kptr, const int* __restrict__ kl, const float* __restrict__ kw, int nK,
+        const int* __restrict__ bkind, const int* __restrict__ brow0, const int* __restrict__ bper, int nB,
+        const float* __restrict__ ilap, const float* __restrict__ band, int nk,
+        const float2* __restrict__ S, float2* __restrict__ C)
+{
+    int k = blockIdx.x * blockDim.x + threadIdx.x;
+    long long r = blockIdx.y + (long long)gridDim.y * blockIdx.z;
+    if (k >= nk || r >= (long long)nT * nK * nB) return;
+    int b = r % nB, ik = (r / nB) % nK, it = r / ((long long)nB * nK) + t0;
+    int kind = bkind[b], r0 = brow0[b];
+    float2 out = make_float2(0.f, 0.f);
+    if (kind == 3) {
+        out.x = S[k].x * band[k]; out.y = S[k].y * band[k];
+    } else if (r0 >= 0) {
+        out = tapsum(A, ss, sr, k, r0, bper[b], tptr[it], tptr[it + 1], ts, tw, kptr[ik], kptr[ik + 1], kl, kw);
+        float f = band[k];
+        if (kind != 0) f *= ilap[k];
+        out.x *= f; out.y *= f;
+    }
+    C[r * nk + k] = out;
+}
+
+// G[r * nPhi + j][m] = sum_l C[r][(l,m)] P[j][(l,m)] for m < Mc (orders beyond Mc are
+// not needed, e.g. only m = 0 after a longitude mean). One thread per (r, j, m).
+__global__ void legendre(const float2* __restrict__ C, const float* __restrict__ P,
+                         const int* __restrict__ off, int L, int nk, long long NR, int nPhi, int Mc,
+                         float2* __restrict__ G)
+{
+    long long t = (long long)blockIdx.x * blockDim.x + threadIdx.x
+                + (long long)blockIdx.y * gridDim.x * blockDim.x;
+    if (t >= NR * nPhi * Mc) return;
+    unsigned int tt = (unsigned int)t, uMc = Mc, unPhi = nPhi;   // < 2^32 per chunk
+    unsigned int blk = tt / uMc;
+    int m = tt - blk * uMc;
+    unsigned int r = blk / unPhi;
+    int j = blk - r * unPhi;
+    const float2* c = C + (long long)r * nk;
+    const float* p = P + (long long)j * nk;
+    float re = 0.f, im = 0.f;
+    int k0 = off[m] - m;
+    for (int l = m; l <= L; ++l) {
+        float pv = p[k0 + l];
+        float2 a = c[k0 + l];
+        re += pv * a.x; im += pv * a.y;
+    }
+    G[(long long)blk * Mc + m] = make_float2(re, im);
+}
+
+// Wind from psi/a and chi/a rows (C[(s*2)], C[(s*2+1)]) with H = dP/dlat, Q = P/cos(lat):
+//   U_m = sum_l (-psi H + i m chi Q),  V_m = sum_l (i m psi Q + chi H)
+// so u = (-dpsi/dlat + dchi/dlon / cos) / a and v = (dpsi/dlon / cos + dchi/dlat) / a.
+// outs: 1 = u, 2 = v, 3 = u and v (G rows per sample: 1 or 2).
+__global__ void legendre_wind(const float2* __restrict__ C, const float* __restrict__ H,
+                              const float* __restrict__ Q, const int* __restrict__ off, int L, int nk,
+                              long long NS, int nPhi, int outs, int Mc, float2* __restrict__ G)
+{
+    long long t = (long long)blockIdx.x * blockDim.x + threadIdx.x
+                + (long long)blockIdx.y * gridDim.x * blockDim.x;
+    if (t >= NS * nPhi * Mc) return;
+    unsigned int tt = (unsigned int)t, uMc = Mc, unPhi = nPhi;   // < 2^32 per chunk
+    unsigned int blk = tt / uMc;
+    int m = tt - blk * uMc;
+    long long s = blk / unPhi;
+    int j = blk - (unsigned int)s * unPhi;
+    const float2* psi = C + (2 * s) * nk;
+    const float2* chi = C + (2 * s + 1) * nk;
+    const float* h = H + (long long)j * nk;
+    const float* q = Q + (long long)j * nk;
+    int nBo = (outs == 3) ? 2 : 1;
+    float2 ph = make_float2(0.f, 0.f), cq = ph, pq = ph, chh = ph;
+    int k0 = off[m] - m;
+    for (int l = m; l <= L; ++l) {
+        float hv = h[k0 + l], qv = q[k0 + l];
+        float2 a = psi[k0 + l], b = chi[k0 + l];
+        ph.x += hv * a.x; ph.y += hv * a.y;
+        pq.x += qv * a.x; pq.y += qv * a.y;
+        cq.x += qv * b.x; cq.y += qv * b.y;
+        chh.x += hv * b.x; chh.y += hv * b.y;
+    }
+    float fm = (float)m;
+    if (outs & 1)
+        G[((s * nBo) * nPhi + j) * Mc + m] = make_float2(-ph.x - fm * cq.y, -ph.y + fm * cq.x);
+    if (outs & 2)
+        G[((s * nBo + (outs == 3 ? 1 : 0)) * nPhi + j) * Mc + m] =
+            make_float2(-fm * pq.y + chh.x, fm * pq.x + chh.y);
+}
+
+// Block-per-(r, j) variants: threads of a block share one C row and one table row
+// (better cache reuse when every order is needed). G rows have Mc entries.
+__global__ void legendre_blk(const float2* __restrict__ C, const float* __restrict__ P,
+                             const int* __restrict__ off, int L, int nk, long long NR, int nPhi, int Mc,
+                             float2* __restrict__ G)
+{
+    long long blk = blockIdx.x + (long long)gridDim.x * blockIdx.y;
+    if (blk >= NR * nPhi) return;
+    long long r = blk / nPhi;
+    int j = blk % nPhi;
+    const float2* c = C + r * nk;
+    const float* p = P + (long long)j * nk;
+    for (int m = threadIdx.x; m < Mc; m += blockDim.x) {
+        float re = 0.f, im = 0.f;
+        int k0 = off[m] - m;
+        for (int l = m; l <= L; ++l) {
+            float pv = p[k0 + l];
+            float2 a = c[k0 + l];
+            re += pv * a.x; im += pv * a.y;
+        }
+        G[blk * Mc + m] = make_float2(re, im);
+    }
+}
+
+__global__ void legendre_wind_blk(const float2* __restrict__ C, const float* __restrict__ H,
+                                  const float* __restrict__ Q, const int* __restrict__ off, int L, int nk,
+                                  long long NS, int nPhi, int outs, int Mc, float2* __restrict__ G)
+{
+    long long blk = blockIdx.x + (long long)gridDim.x * blockIdx.y;
+    if (blk >= NS * nPhi) return;
+    long long s = blk / nPhi;
+    int j = blk % nPhi;
+    const float2* psi = C + (2 * s) * nk;
+    const float2* chi = C + (2 * s + 1) * nk;
+    const float* h = H + (long long)j * nk;
+    const float* q = Q + (long long)j * nk;
+    int nBo = (outs == 3) ? 2 : 1;
+    for (int m = threadIdx.x; m < Mc; m += blockDim.x) {
+        float2 ph = make_float2(0.f, 0.f), cq = ph, pq = ph, chh = ph;
+        int k0 = off[m] - m;
+        for (int l = m; l <= L; ++l) {
+            float hv = h[k0 + l], qv = q[k0 + l];
+            float2 a = psi[k0 + l], b = chi[k0 + l];
+            ph.x += hv * a.x; ph.y += hv * a.y;
+            pq.x += qv * a.x; pq.y += qv * a.y;
+            cq.x += qv * b.x; cq.y += qv * b.y;
+            chh.x += hv * b.x; chh.y += hv * b.y;
+        }
+        float fm = (float)m;
+        if (outs & 1)
+            G[((s * nBo) * nPhi + j) * Mc + m] = make_float2(-ph.x - fm * cq.y, -ph.y + fm * cq.x);
+        if (outs & 2)
+            G[((s * nBo + (outs == 3 ? 1 : 0)) * nPhi + j) * Mc + m] =
+                make_float2(-fm * pq.y + chh.x, fm * pq.x + chh.y);
+    }
+}
+
+#ifndef MMC
+#define MMC 24
+#endif
+#define RB 16
+// V[(tk * nPhi + j)][lam] = f(x_b), x_b = sum_m Re(G[(tk*nB+b)*nPhi + j][m] Ph[m][lam]).
+// MMC (= L + 1, set per archive at compile time) lets each thread keep its column's
+// phases in registers when MMC <= 48; RB rows of G are broadcast from shared memory.
+__global__ void fourier(const float2* __restrict__ G, const float2* __restrict__ Ph, int MM, int nLam,
+                        long long nTK, int nB, int nPhi, int nK, const float* __restrict__ ksig,
+                        const int* __restrict__ kmask, int fn, float p0, float p1, float p2, int Mc,
+                        float* __restrict__ V)
+{
+    extern __shared__ float2 g[];
+    long long rowblk = blockIdx.y + (long long)gridDim.y * blockIdx.z;
+    long long row0 = rowblk * RB, nrows = nTK * nPhi;
+    if (row0 >= nrows) return;
+    int nr = (int)min((long long)RB, nrows - row0);
+    for (int i = threadIdx.x; i < nr * nB * MMC; i += blockDim.x) {
+        int rr = i / (nB * MMC), rem = i % (nB * MMC), b = rem / MMC, m = rem % MMC;
+        long long row = row0 + rr, tk = row / nPhi;
+        int j = row % nPhi;
+        g[i] = (m < Mc) ? G[((tk * nB + b) * nPhi + j) * Mc + m] : make_float2(0.f, 0.f);
+    }
+    __syncthreads();
+    int lam = blockIdx.x * blockDim.x + threadIdx.x;
+    if (lam >= nLam) return;
+#if MMC <= 48
+    float2 e[MMC];
+    #pragma unroll
+    for (int m = 0; m < MMC; ++m) e[m] = Ph[(long long)m * nLam + lam];
+#endif
+    for (int rr = 0; rr < nr; ++rr) {
+        long long row = row0 + rr, tk = row / nPhi;
+        int ik = tk % nK;
+        float x0 = 0.f, x1 = 0.f;
+        for (int b = 0; b < nB; ++b) {
+            const float2* gb = g + (rr * nB + b) * MMC;
+            float acc = 0.f;
+#if MMC <= 48
+            #pragma unroll
+            for (int m = 0; m < MMC; ++m) acc += gb[m].x * e[m].x - gb[m].y * e[m].y;
+#else
+            for (int m = 0; m < MMC; ++m) {
+                float2 ee = Ph[(long long)m * nLam + lam];
+                acc += gb[m].x * ee.x - gb[m].y * ee.y;
+            }
+#endif
+            if (b == 0) x0 = acc; else x1 = acc;
+        }
+        float v, s = ksig[ik];
+        switch (fn) {
+            case 1: v = expf(x0); break;
+            case 2: v = hypotf(x0, x1); break;
+            case 3: v = s * expf(x0); break;
+            case 4: v = s * expf(x1) / (p0 * x0); break;
+            case 5: v = p0 + p1 * x0; break;
+            case 6: v = 0.5f * (x0 * x0 + x1 * x1); break;
+            case 7: v = p0 + p1 * x0 + p2 * x1; break;
+            default: v = x0;
+        }
+        if (kmask[ik]) v = __int_as_float(0x7fc00000);
+        V[row * nLam + lam] = v;
+    }
+}
+
+__device__ __forceinline__ float apply_fn(int fn, float x0, float x1, float s, float p0, float p1, float p2)
+{
+    switch (fn) {
+        case 1: return expf(x0);
+        case 2: return hypotf(x0, x1);
+        case 3: return s * expf(x0);
+        case 4: return s * expf(x1) / (p0 * x0);
+        case 5: return p0 + p1 * x0;
+        case 6: return 0.5f * (x0 * x0 + x1 * x1);
+        case 7: return p0 + p1 * x0 + p2 * x1;
+        default: return x0;
+    }
+}
+
+// Same result as fourier, one thread per (row, lam): for few longitude columns (a fixed
+// longitude, or a longitude mean), where fourier would leave most of each block idle.
+__global__ void fourier_rows(const float2* __restrict__ G, const float2* __restrict__ Ph, int MM, int nLam,
+                             long long nTK, int nB, int nPhi, int nK, const float* __restrict__ ksig,
+                             const int* __restrict__ kmask, int fn, float p0, float p1, float p2, int Mc,
+                             float* __restrict__ V)
+{
+    long long t = (long long)blockIdx.x * blockDim.x + threadIdx.x
+                + (long long)blockIdx.y * gridDim.x * blockDim.x;
+    long long nrows = nTK * nPhi;
+    if (t >= nrows * nLam) return;
+    unsigned int tt = (unsigned int)t, unLam = nLam, unPhi = nPhi;   // < 2^32 per chunk
+    unsigned int row = tt / unLam;
+    int lam = tt - row * unLam;
+    unsigned int tk = row / unPhi;
+    int j = row - tk * unPhi, ik = tk % (unsigned int)nK;
+    float x[2] = {0.f, 0.f};
+    for (int b = 0; b < nB; ++b) {
+        const float2* g = G + ((long long)(tk * nB + b) * nPhi + j) * Mc;
+        float acc = 0.f;
+        for (int m = 0; m < Mc; ++m) {
+            float2 e = Ph[(long long)m * nLam + lam], gg = g[m];
+            acc += gg.x * e.x - gg.y * e.y;
+        }
+        x[b] = acc;
+    }
+    float v = apply_fn(fn, x[0], x[1], ksig[ik], p0, p1, p2);
+    if (kmask[ik]) v = __int_as_float(0x7fc00000);
+    V[(long long)row * nLam + lam] = v;
+}
+
+// RGBA of the plot: pixel -> sample (ix, iy), then colour map; row 0 = bottom.
+__global__ void present(const float* __restrict__ V, int nx, const int* __restrict__ ix,
+                        const int* __restrict__ iy, int pw, int ph,
+                        const unsigned int* __restrict__ lut, int nlut,
+                        const float* __restrict__ lim, unsigned int nanc,
+                        unsigned int* __restrict__ out)
+{
+    int px = blockIdx.x * blockDim.x + threadIdx.x, py = blockIdx.y;
+    if (px >= pw || py >= ph) return;
+    int sx = ix[px], sy = iy[py];
+    unsigned int c = nanc;
+    if (sx >= 0 && sy >= 0) {
+        float v = V[(long long)sy * nx + sx];
+        if (!isnan(v)) {
+            float lo = lim[0], hi = lim[1];
+            float t = (v - lo) / fmaxf(hi - lo, 1e-30f);
+            t = fminf(fmaxf(t, 0.f), 1.f);
+            c = lut[(int)(t * (nlut - 1) + 0.5f)];
+        }
+    }
+    out[(long long)py * pw + px] = c;
+}
+
+// Magnitude and phase: the hue of the phase (degrees, -180..180) over the background, with an
+// opacity from the magnitude between lim[0] and lim[1]; NaN magnitude: the mask colour.
+__global__ void present_phase(const float* __restrict__ M, const float* __restrict__ A, int nx,
+                              const int* __restrict__ ix, const int* __restrict__ iy, int pw, int ph,
+                              const unsigned int* __restrict__ hue, int nhue, const float* __restrict__ lim,
+                              unsigned int back, unsigned int nanc, unsigned int* __restrict__ out)
+{
+    int px = blockIdx.x * blockDim.x + threadIdx.x, py = blockIdx.y;
+    if (px >= pw || py >= ph) return;
+    int sx = ix[px], sy = iy[py];
+    unsigned int c = nanc;
+    if (sx >= 0 && sy >= 0) {
+        long long i = (long long)sy * nx + sx;
+        float m = M[i];
+        if (!isnan(m)) {
+            float a = fminf(fmaxf((m - lim[0]) / fmaxf(lim[1] - lim[0], 1e-30f), 0.f), 1.f);
+            float t = (A[i] + 180.f) / 360.f;
+            t = t - floorf(t);
+            unsigned int h = hue[(int)(t * nhue) % nhue];
+            unsigned int o = 0xFF000000u;
+            for (int s = 0; s < 24; s += 8) {
+                float x = (float)((back >> s) & 255u), y = (float)((h >> s) & 255u);
+                o |= (unsigned int)(x + a * (y - x) + 0.5f) << s;
+            }
+            c = o;
+        }
+    }
+    out[(long long)py * pw + px] = c;
+}
+
+// Limits of one frame: lim[0], lim[1] in; symmetric about zero for a signed field; widened
+// for a line's value axis (pad, including zero when signed); lim[2] = contour interval:
+// the requested one, or the smallest of 1, 2, 2.5, 5 x 10^k giving at most `target`
+// intervals, and never more than `maxlev` levels (the Viewer's niceStep and MAX_LEVELS).
+__device__ double nice_step(double raw)
+{
+    double base = pow(10.0, floor(log10(raw)));
+    const double f[5] = {1.0, 2.0, 2.5, 5.0, 10.0};
+    for (int i = 0; i < 5; ++i) if (f[i] * base >= raw * (1.0 - 1e-6)) return f[i] * base;
+    return 10.0 * base;
+}
+__global__ void finish_limits(float* __restrict__ lim, int symmetric, int line, int zero, float pad,
+                              float interval, int target, int maxlev)
+{
+    double lo = lim[0], hi = lim[1];
+    if (symmetric) { double a = fmax(fabs(lo), fabs(hi)); lo = -a; hi = a; }
+    if (line) {
+        if (zero) { lo = fmin(lo, 0.0); hi = fmax(hi, 0.0); }
+        if (!(hi > lo)) { lo -= 1.0; hi += 1.0; }
+        double w = (hi - lo) * pad; lo -= w; hi += w;
+    }
+    double step = 0.0, range = hi - lo;
+    if (interval >= 0.f && range > 0.0 && isfinite(range)) {
+        step = interval > 0.f ? (double)interval : nice_step(range / target);
+        if (floor(hi / step) - ceil(lo / step) + 1.0 > maxlev) step = nice_step(range / (maxlev - 1));
+    }
+    lim[0] = (float)lo; lim[1] = (float)hi; lim[2] = (float)step;
+}
+
+// The field at every pixel, linear between neighbouring samples; NaN if a used corner is NaN.
+__global__ void resample(const float* __restrict__ V, int nx,
+                         const int* __restrict__ x0, const int* __restrict__ x1, const float* __restrict__ wx,
+                         const int* __restrict__ y0, const int* __restrict__ y1, const float* __restrict__ wy,
+                         int pw, int ph, float* __restrict__ F)
+{
+    int px = blockIdx.x * blockDim.x + threadIdx.x, py = blockIdx.y;
+    if (px >= pw || py >= ph) return;
+    float u = wx[px], w = wy[py];
+    const float* a = V + (long long)y0[py] * nx;
+    const float* b = V + (long long)y1[py] * nx;
+    float lo = (u < 1.f ? (1.f - u) * a[x0[px]] : 0.f) + (u > 0.f ? u * a[x1[px]] : 0.f);
+    float hi = (u < 1.f ? (1.f - u) * b[x0[px]] : 0.f) + (u > 0.f ? u * b[x1[px]] : 0.f);
+    F[(long long)py * pw + px] = (w < 1.f ? (1.f - w) * lo : 0.f) + (w > 0.f ? w * hi : 0.f);
+}
+
+__device__ __forceinline__ unsigned int lookup(const unsigned int* __restrict__ lut, int nlut,
+                                               float v, float lo, float hi)
+{
+    float t = fminf(fmaxf((v - lo) / fmaxf(hi - lo, 1e-30f), 0.f), 1.f);
+    return lut[(int)(t * (nlut - 1) + 0.5f)];
+}
+// Black on light colours, white on dark ones (contours.ink does the same on the host).
+__device__ __forceinline__ unsigned int ink_on(unsigned int c)
+{
+    float y = 0.299f * (c & 255u) + 0.587f * ((c >> 8) & 255u) + 0.114f * ((c >> 16) & 255u);
+    return y > 110.f ? 0xFF000000u : 0xFFFFFFFFu;
+}
+
+// Filled bands [k D, (k + 1) D), each in the colour of its centre value, with a line at every
+// level inside the limits. Values beyond the limits take the outermost band's colour.
+__global__ void contour_shade(const float* __restrict__ F, int pw, int ph, const unsigned int* __restrict__ lut,
+                              int nlut, const float* __restrict__ lim, unsigned int nanc,
+                              unsigned int* __restrict__ out)
+{
+    int px = blockIdx.x * blockDim.x + threadIdx.x, py = blockIdx.y;
+    if (px >= pw || py >= ph) return;
+    float v = F[(long long)py * pw + px], lo = lim[0], hi = lim[1], D = lim[2];
+    unsigned int c = nanc;
+    if (!isnan(v)) {
+        if (D > 0.f) {
+            float inv = 1.f / D, k, g;
+            float b = fminf(fmaxf(floorf(v * inv), floorf(lo * inv + 1e-3f)), ceilf(hi * inv - 1e-3f) - 1.f);
+            c = lookup(lut, nlut, (b + 0.5f) * D, lo, hi);
+            float d = contour_distance(F, pw, ph, px, py, inv, ceilf(lo * inv - 1e-3f), floorf(hi * inv + 1e-3f), &k, &g);
+            if (d < 1.05f)
+                c = blend(c, ink_on(lookup(lut, nlut, k * D, lo, hi)), 0.75f * fminf(1.05f - d, 1.f));
+        } else c = lookup(lut, nlut, v, lo, hi);
+    }
+    out[(long long)py * pw + px] = c;
+}
+
+// One label per tile: the contour pixel nearest the tile's centre whose box of half-size
+// (mx, my) stays inside the tile, where neighbouring lines are more than 9 pixels apart.
+// out[tile] = (x, y, k), x = -1 when the tile has none.
+__global__ void contour_labels(const float* __restrict__ F, int pw, int ph, const float* __restrict__ lim,
+                               int tx, int ty, int mx, int my, int* __restrict__ out)
+{
+    __shared__ float best[128];
+    __shared__ int at[128];
+    __shared__ float lev[128];
+    int bx = blockIdx.x, by = blockIdx.y, id = threadIdx.x;
+    int xa = bx * pw / tx + mx, xb = (bx + 1) * pw / tx - mx;
+    int ya = by * ph / ty + my, yb = (by + 1) * ph / ty - my;
+    int w = xb - xa, h = yb - ya;
+    float D = lim[2], s = 1e30f, sk = 0.f;
+    int sp = -1;
+    if (D > 0.f && w > 0 && h > 0) {
+        float inv = 1.f / D, klo = ceilf(lim[0] * inv - 1e-3f), khi = floorf(lim[1] * inv + 1e-3f), k, g;
+        float cx = 0.5f * (xa + xb), cy = 0.5f * (ya + yb);
+        for (int i = id; i < w * h; i += 128) {
+            int px = xa + i % w, py = ya + i / w;
+            float e = (px - cx) * (px - cx) + (py - cy) * (py - cy);
+            if (e >= s) continue;
+            float d = contour_distance(F, pw, ph, px, py, inv, klo, khi, &k, &g);
+            if (d < 0.6f && g < 1.f / 9.f) { s = e; sp = py * pw + px; sk = k; }
+        }
+    }
+    best[id] = s; at[id] = sp; lev[id] = sk;
+    __syncthreads();
+    if (id == 0) {
+        int b = 0;
+        for (int i = 1; i < 128; ++i) if (best[i] < best[b]) b = i;
+        int* o = out + 3 * (by * tx + bx);
+        o[0] = at[b] < 0 ? -1 : at[b] % pw;
+        o[1] = at[b] < 0 ? -1 : at[b] / pw;
+        o[2] = (int)lev[b];
+    }
+}
+
+// A line plot: samples joined by straight segments, broken at NaN, with a dot per sample when
+// `dot` > 0. profile = 1 puts the coordinate on y and the value on x. pos: sample positions in
+// pixels along the coordinate; first/last: the segments that can touch each pixel.
+__global__ void present_line(const float* __restrict__ V, const float* __restrict__ pos, int n,
+                             const int* __restrict__ first, const int* __restrict__ last, int profile,
+                             float dot, int pw, int ph, const float* __restrict__ lim, unsigned int back,
+                             unsigned int ink, unsigned int* __restrict__ out)
+{
+    int px = blockIdx.x * blockDim.x + threadIdx.x, py = blockIdx.y;
+    if (px >= pw || py >= ph) return;
+    int c = profile ? py : px, nv = profile ? pw : ph;
+    float x = c + 0.5f, y = (profile ? px : py) + 0.5f;
+    float lo = lim[0], s = nv / fmaxf(lim[1] - lo, 1e-30f), a = 0.f;
+    for (int i = first[c]; i <= last[c] || (n == 1 && i == 0); ++i) {
+        float xa = pos[i], ya = (V[i] - lo) * s;
+        if (dot > 0.f && !isnan(ya)) a = fmaxf(a, dot + 0.5f - hypotf(x - xa, y - ya));
+        if (i + 1 >= n) break;
+        float xb = pos[i + 1], yb = (V[i + 1] - lo) * s;
+        if (isnan(yb)) continue;
+        if (dot > 0.f) a = fmaxf(a, dot + 0.5f - hypotf(x - xb, y - yb));
+        if (isnan(ya)) continue;
+        float dx = xb - xa, dy = yb - ya, q = dx * dx + dy * dy;
+        float t = q > 0.f ? fminf(fmaxf(((x - xa) * dx + (y - ya) * dy) / q, 0.f), 1.f) : 0.f;
+        a = fmaxf(a, 1.4f - hypotf(x - xa - t * dx, y - ya - t * dy));
+    }
+    out[(long long)py * pw + px] = a > 0.f ? blend(back, ink, fminf(a, 1.f)) : back;
+}
+
+}
+"""
+
+
+_NAN = "__int_as_float(0x7fc00000)"
+#: min/max ignoring NaN (NaN only where every sample is NaN), the Viewer's rule; unlike
+#: cupy.nanmin/nanmax they never synchronize with the host.
+fmin_reduce = cp.ReductionKernel("float32 x", "float32 y", "x", "fminf(a, b)", "y = a", _NAN, "fmin_reduce")
+fmax_reduce = cp.ReductionKernel("float32 x", "float32 y", "x", "fmaxf(a, b)", "y = a", _NAN, "fmax_reduce")
+
+
+class Uploader:
+    """Small per-frame host arrays to the device in one asynchronous copy from a ring
+    of pinned buffers (pageable copies would block until the stream is idle)."""
+
+    def __init__(self, stream, slots=8, size=1 << 20):
+        self.stream = stream
+        self.size = [size] * slots
+        self.mem = [cp.cuda.alloc_pinned_memory(size) for _ in range(slots)]
+        self.events = [None] * slots
+        self.i = 0
+
+    def __call__(self, *arrays):
+        arrays = [np.ascontiguousarray(a) for a in arrays]
+        offs, total = [], 0
+        for a in arrays:
+            offs.append(total)
+            total += (a.nbytes + 15) // 16 * 16
+        slot = self.i % len(self.mem)
+        self.i += 1
+        if self.events[slot] is not None:
+            self.events[slot].synchronize()
+        if total > self.size[slot]:
+            self.size[slot] = 1 << max(20, total.bit_length())
+            self.mem[slot] = cp.cuda.alloc_pinned_memory(self.size[slot])
+        host = np.frombuffer(self.mem[slot], np.uint8, max(total, 16))
+        for a, o in zip(arrays, offs):
+            host[o:o + a.nbytes] = a.view(np.uint8).reshape(-1)
+        dev = cp.empty(max(total, 16), dtype=cp.uint8)
+        dev.set(host, stream=self.stream)
+        self.events[slot] = self.stream.record()
+        return [dev[o:o + a.nbytes].view(a.dtype).reshape(a.shape) for a, o in zip(arrays, offs)]
+
+
+class Memo:
+    """LRU of reusable device intermediates, bounded in bytes (not entries)."""
+
+    def __init__(self, max_bytes):
+        self.max_bytes = int(max_bytes)
+        self.d = collections.OrderedDict()
+        self.bytes = 0
+
+    @staticmethod
+    def _size(v):
+        if isinstance(v, (list, tuple)):
+            return sum(Memo._size(x) for x in v)
+        return int(getattr(v, "nbytes", 0))
+
+    def get(self, k):
+        v = self.d.get(k)
+        if v is not None:
+            self.d.move_to_end(k)
+        return v
+
+    def __setitem__(self, k, v):
+        if k in self.d:
+            self.bytes -= self._size(self.d.pop(k))
+        n = self._size(v)
+        if n > self.max_bytes:
+            return
+        self.d[k] = v
+        self.bytes += n
+        while self.bytes > self.max_bytes and self.d:
+            self.bytes -= self._size(self.d.popitem(last=False)[1])
+
+    def clear(self):
+        self.d.clear()
+        self.bytes = 0
+
+    def __len__(self):
+        return len(self.d)
+
+
+def _flat(n_threads: int, block: int):
+    """2-D grid covering n_threads threads in blocks of `block` (x limited to 65535)."""
+    nb = max(1, (n_threads + block - 1) // block)
+    gx = min(nb, 65535)
+    return gx, (nb + gx - 1) // gx
+
+
+def _grid(n_blocks: int):
+    """Spread a 1-D block count over (y, z) under the 65535 limit."""
+    y = min(n_blocks, 65535)
+    return y, (n_blocks + y - 1) // y
+
+
+# ----------------------------------------------------------------------------
+# Selection plan (host side, small arrays)
+# ----------------------------------------------------------------------------
+
+class SelectionError(ValueError):
+    pass
+
+
+@dataclass
+class CoordPlan:
+    role: str
+    op: str | None = None
+    fold: bool = False
+    n: int = 1                      # samples along this dimension after evaluation
+    positions: np.ndarray | None = None   # axis positions (deg, s, sigma)
+    weights: np.ndarray | None = None     # expanded-mean weights (normalized), or None = plain
+    note: str = ""
+
+
+@dataclass
+class Plan:
+    q: Quantity
+    coords: dict
+    tptr: np.ndarray
+    ts: np.ndarray
+    tw: np.ndarray
+    kptr: np.ndarray
+    kl: np.ndarray
+    kw: np.ndarray
+    ksig: np.ndarray
+    kmask: np.ndarray
+    lat_x: np.ndarray        # sin(lat) of evaluated rows (before a fold)
+    lat_scale: np.ndarray
+    lat_fold_w: np.ndarray | None
+    lon_rad: np.ndarray
+    lon_fold: bool
+    lon_avg: bool = False    # a folded longitude range: one phase column averaged over lon_rad
+    band: np.ndarray | None = None    # per packed coefficient: 1 kept, 0 outside the band (None: all)
+    notes: list = field(default_factory=list)
+    mass_plan: "Plan | None" = None   # p_s on the same samples: horizontal means <p_s X> / <p_s>
+
+
+def sigma_bracket(full, s):
+    """(k, w, masked) for a constant-sigma surface: the Viewer's rule (nominal
+    levels, linear in ln sigma, masked outside [sigma_1, sigma_K] widened by END_TOLERANCE)."""
+    full = np.asarray(full, dtype=np.float64)
+    if s < full[0] * (1 - END_TOLERANCE) or s > full[-1] * (1 + END_TOLERANCE):
+        return 0, 0.0, True
+    if full.size == 1:                         # one level: its value, nothing to interpolate
+        return 0, 0.0, False
+    k = int(np.clip(np.searchsorted(full, s, side="right") - 1, 0, full.size - 2))
+    ls = np.log(full)
+    w = float(np.clip((math.log(s) - ls[k]) / (ls[k + 1] - ls[k]), 0.0, 1.0))
+    return k, w, False
+
+
+def time_cell_weights(seconds):
+    """The Viewer's selection.time_weights: None when equal (plain 1/N mean)."""
+    t = np.asarray(seconds, dtype=float)
+    if t.size < 3:
+        return None
+    w = np.empty_like(t)
+    w[1:-1] = (t[2:] - t[:-2]) / 2
+    w[0], w[-1] = t[1] - t[0], t[-1] - t[-2]
+    return None if np.all(w == w[0]) else w
+
+
+RANGE_TOLERANCE = 1.0e-6      # degrees or sigma: a node on a range's edge is inside
+
+
+def in_range(nodes, first, last, wrap=False):
+    """Mask of native ``nodes`` between ``first`` and ``last`` (inclusive). With ``wrap``
+    (longitude, degrees) the range runs eastward from ``first`` to ``last``."""
+    nodes = np.asarray(nodes, dtype=np.float64)
+    if not wrap:
+        return (nodes >= first - RANGE_TOLERANCE) & (nodes <= last + RANGE_TOLERANCE)
+    span = (last - first) % 360.0
+    if span == 0.0 and last != first:
+        span = 360.0
+    return (nodes - first + RANGE_TOLERANCE) % 360.0 <= span + 2 * RANGE_TOLERANCE
+
+
+def layer_weights(faces, first, last):
+    """Thickness in sigma of each native layer inside [first, last] (layers between the
+    interfaces ``faces``, top to bottom): the model's layer sum, cut at the ends."""
+    faces = np.asarray(faces, dtype=np.float64)
+    lo, hi = sorted((float(first), float(last)))
+    return np.clip(np.minimum(faces[1:], hi) - np.maximum(faces[:-1], lo), 0.0, None)
+
+
+def _limited(part):
+    return part.get("first") is not None and part.get("last") is not None
+
+
+def roles_of(sel):
+    return {c: (sel.get(c) or {"role": "none"})["role"] for c in coordinates(sel)}
+
+
+@dataclass
+class GridPlan:
+    """What a gridded selection reads: native indices per coordinate, and the reductions."""
+    q: Quantity
+    coords: dict
+    index: dict
+    notes: list = field(default_factory=list)
+    mass_plan: None = None
+
+
+def native_nodes(info):
+    """(latitudes, longitudes) of the saved grid in plotting order: south to north and from
+    -180 eastward, each with the stored index of every node."""
+    lat, _, lon = gauss_nodes(info.nlat, info.nlon)
+    east = (lon + 180.0) % 360.0 - 180.0
+    i, j = np.argsort(lat), np.argsort(east)
+    return (lat[i], i), (east[j], j)
+
+
+def make_grid_plan(info, sel, points=None, interpolate_time=False) -> GridPlan:
+    """``sel`` as for :func:`make_plan`, on a gridded quantity; ``info`` is its own view
+    (:meth:`ArchiveInfo.on`). Everything is a native sample: a fixed time, level, latitude or
+    longitude takes the nearest one, which the plan's positions state, and nothing is
+    interpolated. Reductions follow the spectral path's rules (cell weights in time, layer
+    thickness, Gauss weights)."""
+    q = QUANTITIES[sel["quantity"]]
+    roles, vert = roles_of(sel), has_vertical(info, q)
+    if sel.get("domain") == "spectral":
+        raise SelectionError(f"{q.name}: {NOT_SPECTRAL[q.id]}")
+    if vert != (roles["vertical"] != "none"):
+        raise SelectionError(f"{q.name} has {'a' if vert else 'no'} vertical coordinate")
+    for a in ("x", "y"):
+        if sum(r == a for r in roles.values()) > 1:
+            raise SelectionError(f"only one coordinate can be the {a} axis")
+    lat, w_lat, lon = gauss_nodes(info.nlat, info.nlon)
+    nodes = dict(time=info.times, vertical=info.full_levels, latitude=lat, longitude=lon)
+    coords, index, notes = {}, {}, []
+    if interpolate_time and roles["time"] == "fixed":
+        notes.append("saved states of a gridded quantity are not blended")
+    for c in COORDS:
+        part, role = sel.get(c) or {"role": "none"}, roles[c]
+        x = nodes[c]
+        if role == "none":
+            index[c], coords[c] = np.zeros(1, np.int64), CoordPlan("none")
+            continue
+        if role == "fixed":
+            if c == "time":
+                i = int(np.clip(round(part.get("index", 0)), 0, x.size - 1))
+            elif c == "vertical":
+                i = (int(np.clip(part["level"], 0, x.size - 1)) if "level" in part
+                     else int(np.argmin(np.abs(x - part["sigma"]))))
+            elif c == "latitude":
+                i = int(np.argmin(np.abs(x - part["value"])))
+            else:
+                i = int(np.argmin(np.abs((x - part["value"] + 180.0) % 360.0 - 180.0)))
+            at = (x[i] + 180.0) % 360.0 - 180.0 if c == "longitude" else x[i]
+            index[c], coords[c] = np.array([i]), CoordPlan("fixed", positions=np.array([at]))
+            continue
+        idx = np.arange(x.size)
+        op = part.get("op", "mean") if role == "reduce" else None
+        weights = None
+        if c == "time":
+            idx = np.arange(part.get("first", 0), part.get("last", x.size - 1) + 1)
+            if op == "mean":
+                weights = time_cell_weights(x[idx])
+        elif role != "reduce":
+            if c in ("latitude", "longitude"):
+                idx = native_nodes(info)[c == "longitude"][1]
+        elif c == "vertical" and op == "mean":
+            if info.interfaces is None:
+                raise SelectionError(NO_INTERFACE_MEAN)
+            first, last = (part["first"], part["last"]) if _limited(part) else info.interfaces[[0, -1]]
+            weights = layer_weights(info.interfaces, first, last)
+            idx = np.flatnonzero(weights > 0)
+            weights = weights[idx]
+        else:
+            if _limited(part):
+                idx = np.flatnonzero(in_range(x, part["first"], part["last"], wrap=c == "longitude"))
+            if c == "latitude" and op == "mean":
+                weights = np.asarray(w_lat)[idx]
+        if idx.size == 0:
+            raise SelectionError(f"no saved {c} sample in the range")
+        if weights is not None:
+            weights = weights / weights.sum()
+        index[c] = idx
+        coords[c] = CoordPlan(role, op=op, n=idx.size, positions=x[idx], weights=weights)
+    return GridPlan(q, coords, index, notes)
+
+
+def make_plan(info, sel, points=None, interpolate_time=False, allow_fold=True) -> Plan:
+    """``sel``: dict(quantity, time, vertical, latitude, longitude), each coordinate
+    a dict with ``role`` and, by role: fixed time ``index`` (float with
+    ``interpolate_time``), fixed vertical ``sigma`` or ``level``, fixed lat/lon
+    ``value`` (deg); axis/reduce time ``first``/``last``; reduce ``op``; reduce vertical,
+    latitude or longitude ``first``/``last`` (sigma or degrees, optional).
+    ``points`` gives lat/lon axis sample positions (deg). ``weighting`` =
+    ``SURFACE_PRESSURE`` weights the latitude and longitude means by p_s."""
+    q = QUANTITIES[sel["quantity"]]
+    points = points or {}
+    roles = roles_of(sel)
+    vert = has_vertical(info, q)
+    if vert and roles["vertical"] == "none":
+        raise SelectionError(f"{q.name} has a vertical coordinate: give it a role")
+    if not vert and roles["vertical"] != "none":
+        raise SelectionError(f"{q.name} has no vertical coordinate in this archive")
+    axes = [c for c in COORDS if roles[c] in ("x", "y")]
+    for a in ("x", "y"):
+        if sum(roles[c] == a for c in COORDS) > 1:
+            raise SelectionError(f"only one coordinate can be the {a} axis")
+    band = band_mask(info, sel.get("band"))
+    mass = mass_weighting(info, sel, q)
+    # which mean reductions fold into weights before synthesis. With p_s weights the horizontal
+    # means are expanded, and so is a time mean (p_s varies in time); a vertical mean still folds,
+    # since p_s does not vary along sigma: <p_s sum_k w_k X_k> = sum_k w_k <p_s X_k>
+    fold, expanded_seen = {}, False
+    for c in ORDER:
+        if roles[c] != "reduce":
+            continue
+        op = sel[c].get("op", "mean")
+        if mass and (c in ("latitude", "longitude") or c == "time"):
+            if c != "time" and not info.quadrature:
+                raise SelectionError(NO_QUADRATURE)
+            fold[c] = False
+            if c == "time":
+                expanded_seen = True
+            continue
+        if c == "vertical" and op == "mean" and (info.interfaces is None or info.interfaces.size != info.nlev + 1):
+            raise SelectionError(NO_VERTICAL_MEAN)
+        if c in ("latitude", "longitude") and not info.quadrature:
+            raise SelectionError(NO_QUADRATURE)
+        if op not in ("mean", "min", "max"):
+            raise SelectionError(f"unknown reduction {op!r}")
+        if op == "mean" and q.linear and not expanded_seen and allow_fold:
+            fold[c] = True
+        else:
+            fold[c], expanded_seen = False, True
+    coords = {}
+    notes = []
+    S = info.times.size
+    # --- time -----------------------------------------------------------------
+    t = sel["time"]
+    tl_ptr, tl_s, tl_w = [0], [], []
+    if t["role"] == "fixed":
+        x = float(t["index"])
+        if not 0 <= x <= S - 1:
+            raise SelectionError("saved time index out of range")
+        if interpolate_time and x != round(x) and S > 1:
+            i0 = min(int(math.floor(x)), S - 2)
+            w = x - i0
+            tl_s += [i0, i0 + 1]
+            tl_w += [1 - w, w]
+            notes.append(f"time: linear blend of saved states {i0} and {i0 + 1} (w = {w:.3f}); "
+                         "not a saved state")
+        else:
+            tl_s.append(int(round(x)))
+            tl_w.append(1.0)
+        tl_ptr.append(len(tl_s))
+        coords["time"] = CoordPlan("fixed", positions=np.array(
+            [np.interp(x, np.arange(S), info.times) if interpolate_time else info.times[int(round(x))]]))
+    else:
+        first, last = int(t.get("first", 0)), int(t.get("last", S - 1))
+        if not 0 <= first <= last < S:
+            raise SelectionError("saved time range out of range")
+        idx = np.arange(first, last + 1)
+        secs = info.times[idx]
+        if t["role"] == "reduce" and fold.get("time"):
+            w = time_cell_weights(secs)
+            w = np.full(idx.size, 1.0 / idx.size) if w is None else w / w.sum()
+            tl_s += idx.tolist()
+            tl_w += w.tolist()
+            tl_ptr.append(len(tl_s))
+            coords["time"] = CoordPlan("reduce", op="mean", fold=True, n=1)
+        else:
+            tl_s += idx.tolist()
+            tl_w += [1.0] * idx.size
+            tl_ptr += list(range(1, idx.size + 1))
+            cpn = CoordPlan(t["role"], op=t.get("op") if t["role"] == "reduce" else None, n=idx.size,
+                            positions=secs)
+            if t["role"] == "reduce" and cpn.op == "mean":
+                w = time_cell_weights(secs)
+                cpn.weights = None if w is None else w / w.sum()
+            coords["time"] = cpn
+    # --- vertical -------------------------------------------------------------
+    v = sel.get("vertical") or {"role": "none"}
+    kp, kl, kw, ksig, kmask = [0], [], [], [], []
+    if v["role"] == "none":
+        kp.append(0)
+        ksig.append(1.0)
+        kmask.append(0)
+        coords["vertical"] = CoordPlan("none")
+    elif v["role"] == "fixed":
+        full = info.full_levels
+        if "level" in v:
+            k = int(v["level"])
+            if not 0 <= k < info.nlev:
+                raise SelectionError("native level index out of range")
+            kl.append(k)
+            kw.append(1.0)
+            ksig.append(float(full[k]))
+            kmask.append(0)
+        else:
+            s = float(v["sigma"])
+            k, w, masked = sigma_bracket(full, s)
+            if not masked and full.size == 1:
+                kl.append(k)
+                kw.append(1.0)
+            elif not masked:
+                kl += [k, k + 1]
+                kw += [1 - w, w]
+            ksig.append(s)
+            kmask.append(int(masked))
+            if masked:
+                notes.append(f"sigma = {s:g} lies outside the native full levels: masked")
+        kp.append(len(kl))
+        coords["vertical"] = CoordPlan("fixed", positions=np.array(ksig))
+    elif v["role"] == "reduce" and v.get("op", "mean") == "mean":
+        faces = info.interfaces
+        a, b = (float(v["first"]), float(v["last"])) if _limited(v) else (faces[0], faces[-1])
+        dsig = layer_weights(faces, a, b)
+        levels = np.flatnonzero(dsig > 0)
+        if levels.size == 0:
+            raise SelectionError(f"no native layer lies between sigma = {min(a, b):g} and {max(a, b):g}")
+        w = dsig[levels] / dsig[levels].sum()
+        whole = dsig[levels] / np.diff(faces)[levels]
+        cut = int((whole < 1 - 1e-9).sum())
+        if fold.get("vertical"):          # one sample: the weighted sum of the layers' coefficients
+            kl += levels.tolist()
+            kw += w.tolist()
+            kp.append(len(kl))
+            ksig.append(1.0)
+            kmask.append(0)
+            coords["vertical"] = CoordPlan("reduce", op="mean", fold=True, n=1,
+                                           positions=info.full_levels[levels].copy())
+        else:
+            for k in levels.tolist():
+                kl.append(k)
+                kw.append(1.0)
+                kp.append(len(kl))
+                ksig.append(float(info.full_levels[k]))
+                kmask.append(0)
+            coords["vertical"] = CoordPlan("reduce", op="mean", n=levels.size, weights=w,
+                                           positions=info.full_levels[levels].copy())
+        notes.append(f"vertical mean: Δσ-weighted over σ {min(a, b):.4g}–{max(a, b):.4g} "
+                     f"({levels.size} layer{'s' * (levels.size != 1)}{f', {cut} cut at an end' if cut else ''})")
+    else:
+        levels = np.arange(info.nlev)
+        if v["role"] == "reduce" and _limited(v):
+            lo, hi = sorted((float(v["first"]), float(v["last"])))
+            levels = levels[in_range(info.full_levels, lo, hi)]
+            if levels.size == 0:
+                raise SelectionError(f"no native level lies between sigma = {lo:g} and {hi:g}")
+        for k in levels.tolist():
+            kl.append(k)
+            kw.append(1.0)
+            kp.append(len(kl))
+            ksig.append(float(info.full_levels[k]))
+            kmask.append(0)
+        coords["vertical"] = CoordPlan(v["role"], op=v.get("op") if v["role"] == "reduce" else None,
+                                       n=levels.size, positions=info.full_levels[levels].copy())
+    if q.column:                              # each level's taps through the hydrostatic sum
+        kp, kl, kw = _through(hydrostatic_weights(info.interfaces), kp, kl, kw)
+        notes.append("Φ: the model's hydrostatic sum over the native layers below, from the reference sphere")
+    # --- horizontal -------------------------------------------------------------
+    lat_n = w_n = lon_n = None
+    if info.quadrature:
+        lat_n, w_n, lon_n = gauss_nodes(info.nlat, info.nlon)
+    hp, lat_w, lon_avg = {}, None, False
+    for c in ("latitude", "longitude"):
+        h = sel[c]
+        if h["role"] == "fixed":
+            hp[c] = np.array([float(h["value"])])
+            coords[c] = CoordPlan("fixed", positions=hp[c].copy())
+        elif h["role"] == "reduce":
+            nodes = lat_n if c == "latitude" else lon_n
+            keep = np.ones(nodes.size, bool)
+            if _limited(h):
+                a, b = float(h["first"]), float(h["last"])
+                if c == "latitude":
+                    a, b = sorted((a, b))
+                keep = in_range(nodes, a, b, wrap=c == "longitude")
+                if not keep.any():
+                    raise SelectionError(f"no native {c} lies between {a:g} and {b:g} degrees")
+            hp[c] = nodes[keep]
+            cpn = CoordPlan("reduce", op=h.get("op", "mean"), fold=fold[c],
+                            n=1 if fold[c] else hp[c].size)
+            if c == "latitude":
+                lat_w = w_n[keep] / w_n[keep].sum()
+                if cpn.op == "mean":
+                    cpn.weights = lat_w
+            elif fold[c] and not keep.all():
+                lon_avg = True          # m > 0 terms survive a partial circle
+            coords[c] = cpn
+        elif h["role"] in ("x", "y"):
+            pts = points.get(c)
+            if pts is None:
+                raise SelectionError(f"axis points for {c} are required")
+            hp[c] = np.asarray(pts, dtype=np.float64)
+            coords[c] = CoordPlan(h["role"], n=hp[c].size, positions=hp[c].copy())
+        else:
+            raise SelectionError(f"{c} needs a role")
+    lat = hp["latitude"]
+    # Wind: the Viewer's polar rule (latitude clipped to +-(90 - POLE_OFFSET_DEG)); the 1/cos
+    # factors live in the double-precision dP/dlat and P/cos tables, not in a float32 scale.
+    lat_eval = np.clip(lat, -(90.0 - POLE_OFFSET_DEG), 90.0 - POLE_OFFSET_DEG) if q.wind else lat
+    scale = np.ones_like(lat)
+    plan = Plan(q=q, coords=coords,
+                tptr=np.asarray(tl_ptr, np.int32), ts=np.asarray(tl_s, np.int32),
+                tw=np.asarray(tl_w, np.float32),
+                kptr=np.asarray(kp, np.int32), kl=np.asarray(kl, np.int32),
+                kw=np.asarray(kw, np.float32), ksig=np.asarray(ksig, np.float32),
+                kmask=np.asarray(kmask, np.int32),
+                lat_x=np.sin(np.radians(lat_eval)), lat_scale=scale,
+                lat_fold_w=lat_w if coords["latitude"].fold else None,
+                lon_rad=np.radians(hp["longitude"]), lon_fold=coords["longitude"].fold and not lon_avg,
+                lon_avg=lon_avg,
+                notes=notes)
+    for c in ("vertical", "latitude", "longitude"):
+        p = sel.get(c) or {}
+        if p.get("role") == "reduce" and _limited(p) and not (c == "vertical" and coords[c].op == "mean"):
+            notes.append(f"{c} {p.get('op', 'mean')} over {coords[c].positions.size if c == 'vertical' else hp[c].size} "
+                         "native samples in range")
+    if any(c.fold for c in coords.values()):
+        plan.notes.append("folded before synthesis (exact for a linear quantity): " +
+                          ", ".join(f"{c} mean" for c in ORDER if coords[c].fold))
+    if band is not None:
+        plan.band = band
+        b = sel["band"]
+        plan.notes.append(f"band n {b['degree'][0]}–{b['degree'][1]}, m {b['order'][0]}–{b['order'][1]}: "
+                          f"{int(band.sum())} of {band.size} coefficients"
+                          + (" of ζ and δ" if q.wind else ""))
+    if mass:
+        ps_sel = dict(quantity="surface_pressure", time=sel["time"], vertical={"role": "none"},
+                      latitude=sel["latitude"], longitude=sel["longitude"])
+        plan.mass_plan = make_plan(info, ps_sel, points, interpolate_time)
+        assert np.array_equal(plan.mass_plan.tptr, plan.tptr) and np.array_equal(plan.mass_plan.ts, plan.ts)
+        plan.notes.append(f"{' and '.join(mass)} mean weighted by surface pressure: <pₛ X> / <pₛ> "
+                          "on the native samples")
+    elif sel.get("weighting") == SURFACE_PRESSURE:
+        plan.notes.append("pₛ weighting: no latitude or longitude mean to weight")
+    return plan
+
+
+def _through(H, kp, kl, kw):
+    """The level taps (CSR ``kp``, ``kl``, ``kw``) of a field that is ``H`` times a stored one."""
+    ptr, lev, wt = [0], [], []
+    for a, b in zip(kp[:-1], kp[1:]):
+        row = np.asarray(kw[a:b], dtype=np.float64) @ H[np.asarray(kl[a:b], dtype=int)]
+        at = np.flatnonzero(row)
+        lev += at.tolist()
+        wt += row[at].tolist()
+        ptr.append(len(lev))
+    return ptr, lev, wt
+
+
+def band_mask(info, band):
+    """``band`` = dict(degree=[n0, n1], order=[m0, m1]) (inclusive): 1 for each packed coefficient
+    (l, m) inside, 0 outside; None when every coefficient is kept."""
+    if not band:
+        return None
+    _, tl, tm = triangle(info.l_max)
+    (n0, n1), (m0, m1) = (sorted(int(v) for v in band.get(c, (0, info.l_max))) for c in ("degree", "order"))
+    keep = (tl >= n0) & (tl <= n1) & (tm >= m0) & (tm <= m1)
+    if keep.all():
+        return None
+    if not keep.any():
+        raise SelectionError(f"no coefficient has degree {n0}–{n1} and order {m0}–{m1} (order ≤ degree)")
+    return keep.astype(np.float32)
+
+
+NO_MASS = ("surface-pressure weights apply to quantities on the sigma levels of a primitive-equation "
+           "archive with ln pₛ")
+
+
+def mass_weighting(info, sel, q):
+    """The horizontal coordinates whose means ``sel`` weights by p_s (empty: none). Refused for
+    a quantity not on sigma levels, and with a horizontal min or max (which p_s would weight it?)."""
+    if sel.get("weighting") != SURFACE_PRESSURE:
+        return ()
+    if not (has_vertical(info, q) and "ln_ps" in info.fields):
+        raise SelectionError(NO_MASS)
+    red = [c for c in ("longitude", "latitude") if (sel.get(c) or {}).get("role") == "reduce"]
+    other = [c for c in red if sel[c].get("op", "mean") != "mean"]
+    if other:
+        raise SelectionError(f"surface-pressure weights apply to means; {other[0]} has {sel[other[0]]['op']}")
+    return tuple(red)
+
+
+# ----------------------------------------------------------------------------
+# Spectra: the stored coefficients themselves (horizontal domain "spectral")
+# ----------------------------------------------------------------------------
+
+@dataclass(frozen=True)
+class Spectrum:
+    """A field whose spherical-harmonic coefficients the archive stores (or a quadratic form of
+    them, kinetic energy). ``units`` are the field's; power is in ``units`` squared, except for
+    kinetic energy, whose spectrum is itself an energy per unit mass."""
+    id: str                      # the quantity it belongs to
+    name: str
+    symbol: str
+    units: str
+    fields: tuple                # stored fields (coefficient rows)
+    ke: bool = False
+
+    @property
+    def power_units(self):
+        return self.units if self.ke else f"({self.units})²"
+
+
+SPECTRA = {s.id: s for s in (
+    Spectrum("temperature", "Air temperature", "T", "K", ("temperature",)),
+    Spectrum("zeta", "Relative vorticity", "ζ", "s⁻¹", ("zeta",)),
+    Spectrum("delta", "Horizontal divergence", "δ", "s⁻¹", ("delta",)),
+    Spectrum("ln_ps", "Log surface pressure", "ln(pₛ / Pa)", "1", ("ln_ps",)),
+    Spectrum("phi", "Layer-thickness geopotential anomaly", "φ", "m² s⁻²", ("phi",)),
+    Spectrum("kinetic_energy", "Kinetic energy", "K", "m² s⁻²", ("zeta", "delta"), ke=True),
+)}
+
+#: why a quantity has no spectrum of its own here
+NOT_SPECTRAL = dict(
+    u="u is not band-limited (u cos φ is): see kinetic energy, from ζ and δ",
+    v="v is not band-limited (v cos φ is): see kinetic energy, from ζ and δ",
+    wind_speed="wind speed is not a spectral field: see kinetic energy",
+    pressure="pressure is exp(ln pₛ) σ: see the spectrum of ln pₛ",
+    surface_pressure="surface pressure is exp(ln pₛ): see the spectrum of ln pₛ, the stored field",
+    terrain="elevation does not change: it has no saved states to take a spectrum of",
+    geopotential="geopotential is a hydrostatic sum of temperature: see the spectrum of temperature",
+    free_surface_geopotential="geopotential is φ plus the terrain's: see the spectrum of φ",
+    density="density is not a spectral field",
+    layer_depth="layer thickness is affine in φ: see φ",
+    **{q.id: "saved on the grid, not as spherical-harmonic coefficients"
+       for q in QUANTITIES.values() if q.grid is not None},
+)
+
+#: reductions over n or m sum power (Parseval: the sum over every (n, m) is the global mean square)
+SPECTRAL_VALUES = ("power", "amplitude")
+
+
+def spectrum_of(info, qid):
+    """The Spectrum of quantity ``qid`` in this archive, or a SelectionError saying why not."""
+    sp = SPECTRA.get(qid)
+    if sp is None:
+        raise SelectionError(NOT_SPECTRAL.get(qid, f"{qid} has no spectrum here"))
+    if sp.fields[0] not in info.fields:
+        raise SelectionError(f"this archive does not store {sp.fields[0]}")
+    return sp
+
+
+@dataclass
+class SpectralPlan:
+    sp: Spectrum
+    value: str                    # power or amplitude
+    log: bool
+    taps: Plan                    # time and vertical taps (horizontal parts unused)
+    coords: dict                  # time, vertical (from taps), degree, order: CoordPlan
+    index: dict                   # degree/order: fixed index, or None
+    keep: np.ndarray              # packed coefficients in the band
+    notes: list = field(default_factory=list)
+    mass_plan: None = None
+
+    @property
+    def q(self) -> Quantity:
+        return QUANTITIES[self.sp.id]
+
+
+def make_spectral_plan(info, sel, interpolate_time=False) -> SpectralPlan:
+    """``sel``: domain "spectral"; quantity; value power (default) or amplitude (magnitude and
+    phase); scale log or linear; time and vertical as on the grid; degree and order each x, y,
+    fixed (``value``, an integer) or, for power, reduce (``op`` sum, min or max over the band)."""
+    sp = spectrum_of(info, sel["quantity"])
+    value = sel.get("value", "power")
+    if value not in SPECTRAL_VALUES:
+        raise SelectionError(f"unknown spectral value {value!r}")
+    if value == "amplitude" and sp.ke:
+        raise SelectionError("kinetic energy has no phase: it is a sum of squares (show its power)")
+    L = info.l_max
+    roles = roles_of(sel)
+    for a in ("x", "y"):
+        if sum(r == a for r in roles.values()) > 1:
+            raise SelectionError(f"only one coordinate can be the {a} axis")
+    coords, index = {}, {}
+    for c in ("degree", "order"):
+        part = sel.get(c) or {}
+        r = part.get("role")
+        if r == "fixed":
+            k = int(part["value"])
+            if not 0 <= k <= L:
+                raise SelectionError(f"{c} {k} is outside 0..{L}")
+            index[c] = k
+            coords[c] = CoordPlan("fixed", positions=np.array([float(k)]))
+        elif r in ("x", "y"):
+            index[c] = None
+            coords[c] = CoordPlan(r, n=L + 1, positions=np.arange(L + 1, dtype=float))
+        elif r == "reduce":
+            op = part.get("op", "sum")
+            if value == "amplitude":
+                raise SelectionError(f"a sum, min or max over {c} is defined for power, not for a complex coefficient")
+            if op not in ("sum", "min", "max"):
+                raise SelectionError(f"{c} reduces by sum, min or max of power, not {op}")
+            index[c] = None
+            coords[c] = CoordPlan("reduce", op=op, n=L + 1)
+        else:
+            raise SelectionError(f"{c} needs a role")
+    if value == "amplitude":
+        for c in ("time", "vertical"):
+            part = sel.get(c) or {}
+            if part.get("role") == "reduce" and part.get("op", "mean") != "mean":
+                raise SelectionError(f"{c} {part['op']} of a complex coefficient is not defined (a mean is)")
+    # the time and vertical taps from the grid plan of a field with the same vertical; power is
+    # quadratic, so its means are taken of the power (no fold), amplitude's of the coefficients
+    base = "zeta" if sp.ke else sp.id
+    gsel = dict(quantity=base, time=sel["time"], vertical=sel.get("vertical") or {"role": "none"},
+                latitude=dict(role="fixed", value=0.0), longitude=dict(role="fixed", value=0.0))
+    taps = make_plan(info, gsel, interpolate_time=interpolate_time, allow_fold=value == "amplitude")
+    coords.update(time=taps.coords["time"], vertical=taps.coords["vertical"])
+    _, tl, tm = triangle(L)
+    band = band_mask(info, sel.get("band"))
+    keep = np.ones(tl.size, bool) if band is None else band > 0
+    notes = [n for n in taps.notes if not n.startswith("folded")]
+    if value == "power":
+        notes.append("power: each coefficient's share of the global mean square "
+                     + ("of the wind, ½ a² (|ζ|² + |δ|²) / (n (n + 1))" if sp.ke else f"of {sp.symbol}")
+                     + "; means over time and σ are of the power")
+    else:
+        notes.append("hue: phase of the coefficient; opacity: its magnitude, √(power)"
+                     + ("; means are of the coefficients" if any(c.fold for c in taps.coords.values()) else ""))
+    if band is not None:
+        b = sel["band"]
+        notes.append(f"band n {b['degree'][0]}–{b['degree'][1]}, m {b['order'][0]}–{b['order'][1]}: "
+                     f"{int(keep.sum())} of {keep.size} coefficients")
+    kept = (info.manifest.get("axes", {}).get("support") or {}).get("retained_truncation")
+    if kept is not None and int(kept) < L:
+        notes.append(f"degrees above {int(kept)} lie beyond the retained truncation (stored as zeros)")
+    return SpectralPlan(sp=sp, value=value, log=sel.get("scale", "log") == "log", taps=taps, coords=coords,
+                        index=index, keep=keep, notes=notes)
+
+
+# ----------------------------------------------------------------------------
+# Engine
+# ----------------------------------------------------------------------------
+
+def _key(*arrays) -> str:
+    h = hashlib.blake2b(digest_size=16)
+    for a in arrays:
+        h.update(np.ascontiguousarray(a).tobytes() if isinstance(a, np.ndarray) else repr(a).encode())
+    return h.hexdigest()
+
+
+def _inverse_laplacian(info):
+    """1 / eigenvalue of the Laplacian per degree (m^2), zero at degree 0."""
+    lam = laplacian_eigenvalues(info.l_max, info.radius)
+    out = np.zeros_like(lam)
+    out[1:] = 1.0 / lam[1:]
+    return out
+
+
+class Engine:
+    """Evaluates selections of one resident archive on the device."""
+
+    #: bytes of intermediate arrays per time chunk
+    CHUNK_BYTES = 96 << 20
+    #: upper bound for memoized intermediates (also at most a quarter of free memory)
+    MEMO_BYTES = 256 << 20
+
+    def __init__(self, arch: GpuArchive, layout: str = "strided", stream=None):
+        self.arch, self.info = arch, arch.info
+        self.stream = stream or cp.cuda.Stream(non_blocking=True)
+        mod = cp.RawModule(code=_SRC, options=("--std=c++14", f"-DMMC={arch.L + 1}"))
+        self.k_table = mod.get_function("legendre_table")
+        self.k_prepare = mod.get_function("prepare")
+        self.k_legendre = mod.get_function("legendre")
+        self.k_wind = mod.get_function("legendre_wind")
+        self.k_legendre_blk = mod.get_function("legendre_blk")
+        self.k_wind_blk = mod.get_function("legendre_wind_blk")
+        self.k_fourier = mod.get_function("fourier")
+        self.k_fourier_rows = mod.get_function("fourier_rows")
+        self.k_present = mod.get_function("present")
+        self.k_present_phase = mod.get_function("present_phase")
+        for name in ("finish_limits", "resample", "contour_shade", "contour_labels", "present_line"):
+            setattr(self, "k_" + name, mod.get_function(name))
+        L = arch.L
+        self.L, self.MM, self.nk = L, L + 1, arch.nk
+        self.off_d = cp.asarray(arch.off)
+        self.tri_m_d = cp.asarray(arch.tri_m.astype(np.int64))      # order m of each packed coefficient
+        # psi / a = ilap zeta, ilap_l = -a / (l (l + 1)), l = 0 set to zero (host_synthesis)
+        a = self.info.radius
+        self.ilap_d = cp.asarray((_inverse_laplacian(self.info)[arch.tri_l] / a).astype(np.float32))
+        self.band_all = cp.ones(arch.nk, dtype=cp.float32)
+        self.lut = {"signed": cp.asarray(lut_diverging()), "sequential": cp.asarray(lut_sequential()),
+                    "phase": cp.asarray(lut_phase())}
+        self.lim = cp.zeros(4, dtype=cp.float32)      # low, high, contour interval (0 = none)
+        self.field = None                             # per-pixel field of the contour display
+        self.up = Uploader(self.stream)
+        self.layout = None
+        self.Q, self.Q_rows = None, None
+        free, _ = cp.cuda.runtime.memGetInfo()
+        self.memo = Memo(min(self.MEMO_BYTES, free // 4))
+        self.timing = {}
+        self.set_layout(layout)
+
+    # -- storage layout ----------------------------------------------------------
+    def set_layout(self, layout: str, quantity: Quantity | None = None):
+        """``strided``: read A[state, row, k] in place. ``rearranged``: copy the rows a
+        quantity reads into Q[row, state, k] (time-contiguous per row) first."""
+        if layout not in ("strided", "rearranged"):
+            raise ValueError(layout)
+        self.layout = layout
+        self.memo.clear()
+        if layout == "strided":
+            self.Q, self.Q_rows = None, None
+        elif quantity is not None:
+            self.rearrange(quantity)
+
+    def rearrange(self, q: Quantity) -> float:
+        """Build the per-quantity contiguous copy; returns seconds (synchronized)."""
+        if q.grid is not None:
+            return 0.0                       # already contiguous in time per plane
+        info = self.info
+        names = sorted({f for _, f in q.bases if f in info.fields})
+        rows, base = [], {}
+        for nme in names:
+            f = info.fields[nme]
+            base[nme] = len(rows)
+            rows += list(range(f["row0"], f["row0"] + f["count"]))
+        key = tuple(rows)
+        if self.Q_rows is not None and self.Q_rows[0] == key:
+            return 0.0
+        self.Q = None
+        cp.cuda.Device().synchronize()
+        t0 = time.perf_counter()
+        with self.stream:
+            self.Q = cp.ascontiguousarray(self.arch.A[:, cp.asarray(rows)].transpose(1, 0, 2))
+        self.stream.synchronize()
+        dt = time.perf_counter() - t0
+        self.Q_rows = (key, base)
+        self.memo.clear()
+        return dt
+
+    def _source(self, q: Quantity):
+        """(array, state stride, row stride, row base per field) for the current layout."""
+        A, info = self.arch.A, self.info
+        S, R, nk = A.shape
+        if self.layout == "strided":
+            return A, R * nk, nk, {n: f["row0"] for n, f in info.fields.items()}
+        self.rearrange(q)
+        return self.Q, nk, S * nk, self.Q_rows[1]
+
+    # -- tables ------------------------------------------------------------------
+    def legendre_rows(self, x: np.ndarray, scale: np.ndarray, mode: int = 0) -> cp.ndarray:
+        """Table rows at sin(lat) = x: mode 0 P * scale, 1 dP/dlat, 2 P / cos(lat)."""
+        n = x.size
+        P = cp.empty((n, self.nk), dtype=cp.float32)
+        bx = 32
+        xd, sd = self.up(np.asarray(x, np.float64), np.asarray(scale, np.float64))
+        self.k_table((n, (self.MM + bx - 1) // bx), (bx,),
+                     (xd, sd, self.off_d, np.int32(self.L), np.int32(self.nk), np.int32(n), np.int32(mode), P))
+        return P
+
+    #: kernel shape for the Legendre stage: "flat" (thread per (r, j, m)), "block" (block
+    #: per (r, j)) or "auto". Measured on the MX110 (Ben 2, L = 22): flat was faster or equal
+    #: for scalars (6x for m = 0 only), block 20-30 % faster in most wind cases.
+    LEGENDRE_SHAPE = "auto"
+
+    def legendre_shape(self, Mc, wind=False):
+        if self.LEGENDRE_SHAPE != "auto":
+            return self.LEGENDRE_SHAPE
+        return "block" if wind and Mc > 1 else "flat"
+
+    def _tables(self, plan, wind):
+        """Latitude tables (memoized): P, or (H, Q) for the wind; folded rows for a latitude mean."""
+        key = _key(plan.lat_x, plan.lat_scale, plan.lat_fold_w is not None,
+                   plan.lat_fold_w if plan.lat_fold_w is not None else np.zeros(0), wind)
+        got = self.memo.get(("T", key))
+        if got is None:
+            modes = (1, 2) if wind else (0,)
+            got = []
+            for mode in modes:
+                T = self.legendre_rows(plan.lat_x, plan.lat_scale, mode)
+                if plan.lat_fold_w is not None:     # Gauss-weighted mean row
+                    T = cp.ascontiguousarray(self.up(np.asarray(plan.lat_fold_w, np.float32))[0][None, :] @ T)
+                got.append(T)
+            self.memo[("T", key)] = got
+        return key, got
+
+    def phases(self, lon_rad: np.ndarray, fold: bool, avg: bool = False) -> cp.ndarray:
+        m = cp.arange(self.MM, dtype=cp.float32)[:, None]
+        if fold:      # longitude mean: only m = 0 survives
+            return (m == 0).astype(cp.complex64)
+        if avg:       # mean over a longitude range: one column, the mean phase (double precision)
+            mm = np.arange(self.MM)[:, None]
+            col = np.where(mm == 0, 1.0, 2.0) * np.exp(1j * mm * np.asarray(lon_rad, np.float64)[None, :])
+            return cp.ascontiguousarray(self.up(col.mean(axis=1, keepdims=True).astype(np.complex64))[0])
+        w = cp.where(m == 0, 1.0, 2.0).astype(cp.float32)
+        lam = self.up(np.asarray(lon_rad, np.float32))[0][None, :]
+        return cp.ascontiguousarray((w * cp.exp(1j * m * lam)).astype(cp.complex64))
+
+    # -- evaluation ----------------------------------------------------------------
+    def evaluate(self, sel, points=None, interpolate_time=False, plan=None, timing=False):
+        """Returns (values, plan): values a device float32 array with one dimension
+        per axis role, ordered (y, x); masked samples are NaN. On device memory
+        exhaustion the memo is dropped and the evaluation retried once. A selection in the
+        spectral domain gives the coefficients' power or amplitude (see _spectrum)."""
+        if QUANTITIES[sel["quantity"]].grid is not None:
+            return self._gridded(sel, points, interpolate_time, plan)
+        run = self._spectrum if sel.get("domain") == "spectral" else self._evaluate
+        args = (sel, interpolate_time, plan, timing) if run == self._spectrum else (sel, points, interpolate_time, plan, timing)
+        try:
+            return run(*args)
+        except cp.cuda.memory.OutOfMemoryError:
+            self.memo.clear()
+            self.stream.synchronize()
+            cp.get_default_memory_pool().free_all_blocks()
+            return run(*args)
+
+    def _gridded(self, sel, points=None, interpolate_time=False, plan=None):
+        """A gridded quantity: its native samples, reduced and arranged like the others."""
+        q = QUANTITIES[sel["quantity"]]
+        plan = plan or make_grid_plan(self.info.on(q), sel, points, interpolate_time)
+        g = self.info.grids[q.grid]
+        held = self.arch.grids.get(g.array)
+        if held is None:
+            raise SelectionError(f"{q.name}: the {g.array} array does not fit in this GPU's memory")
+        data, plane = held
+        t, k, j, i = (plan.index[c] for c in COORDS)
+        tco = plan.coords["time"]
+        chunk = max(1, self.CHUNK_BYTES // max(k.size * j.size * i.size * 4 * len(g.planes), 1))
+        out, acc = [], None
+        with self.stream:
+            kd, jd, idd = (cp.asarray(x) for x in (k, j, i))
+            for t0 in range(0, t.size, chunk):
+                part = t[t0:t0 + chunk]               # consecutive samples: a view, no copy
+                V = None
+                for variable, sign in g.planes:
+                    p = data[int(part[0]):int(part[-1]) + 1, plane[variable]]
+                    if k.size != p.shape[1]:
+                        p = p[:, kd]
+                    p = p[:, :, jd][..., idd]
+                    V = (p if sign > 0 else -p) if V is None else V + sign * p
+                V = self._spatial(V, plan.coords)
+                if tco.role == "reduce":
+                    acc = self._time_accumulate(acc, V, tco, t0)
+                else:
+                    out.append(V)
+            cube = acc if acc is not None else out[0] if len(out) == 1 else cp.concatenate(out)
+            return self._arrange(cube.astype(cp.float32), sel), plan
+
+    def _setup(self, plan):
+        """Device inputs of one plan (taps, latitude tables, phases) and its chunk sizes."""
+        q, info = plan.q, self.info
+        src, ss, sr, rowbase = self._source(q)
+        nB = len(q.bases)                       # coefficient rows per (time, level) sample
+        nBo = 2 if q.wind == 3 else 1 if q.wind else nB   # rows the Fourier stage sums
+        bkind, brow0, bper = [], [], []
+        for kind, fname in q.bases:
+            bkind.append({"scalar": 0, "psi": 1, "chi": 2, "static": 3}[kind])
+            brow0.append(rowbase.get(fname, -1))
+            bper.append(int(info.fields.get(fname, info.fields.get("zeta", {"levels": False}))["levels"]))
+        nT = plan.tptr.size - 1
+        nK = plan.kptr.size - 1
+        nPhi = 1 if plan.lat_fold_w is not None else plan.lat_x.size
+        nLam = 1 if plan.lon_fold or plan.lon_avg else plan.lon_rad.size
+        MM, nk = self.MM, self.nk
+        # a longitude range of a linear quantity: the mean phase z_m of each order is folded into
+        # the coefficients and the Legendre sum becomes real GEMMs giving an m = 0-like column
+        gemm_avg = plan.lon_avg and q.wind in (0, 1, 2)
+        Mc = 1 if plan.lon_fold or gemm_avg else MM     # orders that survive the longitude stage
+        per_t = nK * (nB * nk * 8 + nBo * nPhi * Mc * 8) + nK * nPhi * nLam * 8
+        up = self.up(plan.tptr, plan.ts, plan.tw, plan.kptr, plan.kl, plan.kw, plan.ksig, plan.kmask,
+                     *(np.asarray(x, np.int32) for x in (bkind, brow0, bper)))
+        d = dict(zip(("tptr", "ts", "tw", "kptr", "kl", "kw", "ksig", "kmask"), up[:8]), b=up[8:])
+        lat_key, tables = self._tables(plan, bool(q.wind))
+        ph_key = _key(plan.lon_rad, plan.lon_fold, plan.lon_avg)
+        Ph = self.memo.get(("Ph", ph_key))
+        if Ph is None:
+            Ph = self.memo[("Ph", ph_key)] = self.phases(plan.lon_rad, plan.lon_fold, plan.lon_avg)
+        phk = None
+        if gemm_avg:                         # per coefficient (l, m): the mean phase of m
+            phk = self.memo.get(("Phk", ph_key))
+            if phk is None:
+                phk = self.memo[("Phk", ph_key)] = cp.ascontiguousarray(Ph[self.tri_m_d, 0])
+            Ph = self.memo.get(("Ph0",))
+            if Ph is None:
+                Ph = self.memo[("Ph0",)] = self.phases(plan.lon_rad, True)
+        ckey = _key(q.bases, self.layout, plan.tptr, plan.ts, plan.tw, plan.kptr, plan.kl, plan.kw,
+                    np.zeros(0) if plan.band is None else plan.band)
+        band = self.band_all if plan.band is None else self.up(plan.band)[0]
+        return dict(band=band, plan=plan, q=q, src=src, ss=ss, sr=sr, nB=nB, nBo=nBo, nT=nT, nK=nK, nPhi=nPhi, nLam=nLam,
+                    gemm_avg=gemm_avg, Mc=Mc, per_t=per_t, d=d, lat_key=lat_key, tables=tables, ph_key=ph_key,
+                    Ph=Ph, phk=phk, ckey=ckey)
+
+    def _chunk(self, x, t0, nt, mark):
+        """V[t, k, lat, lon] of the saved-state samples t0 .. t0 + nt of a plan set up by _setup,
+        before any reduction that is not folded."""
+        q, d, tables, nk, MM = x["q"], x["d"], x["tables"], self.nk, self.MM
+        nK, nB, nBo, nPhi, nLam, Mc = x["nK"], x["nB"], x["nBo"], x["nPhi"], x["nLam"], x["Mc"]
+        NR = nt * nK * nB
+        ck = (x["ckey"], t0, nt)
+        C = self.memo.get(("C",) + ck)
+        if C is None:
+            C = cp.empty((NR, nk), dtype=cp.complex64)
+            gy, gz = _grid(NR)
+            self.k_prepare(((nk + 127) // 128, gy, gz), (128,),
+                           (x["src"], np.int64(x["ss"]), np.int64(x["sr"]), d["tptr"], d["ts"], d["tw"],
+                            np.int32(t0), np.int32(nt), d["kptr"], d["kl"], d["kw"], np.int32(nK),
+                            *d["b"], np.int32(nB), self.ilap_d, x["band"], np.int32(nk), self.arch.static, C))
+            self.memo[("C",) + ck] = C          # chunks too: the LRU bounds the bytes
+        mark("prepare")
+        gk = ("G", ck, q.wind, x["lat_key"], Mc) + ((x["ph_key"],) if x["gemm_avg"] else ())
+        G = self.memo.get(gk)
+        if G is None and x["gemm_avg"]:
+            phk = x["phk"]
+            if not q.wind:                           # Re(z c) . P
+                Cr = C.real * phk.real[None, :] - C.imag * phk.imag[None, :]     # (NR, nk)
+                G = Cr @ tables[0].T                                             # (NR, nPhi)
+            else:   # legendre_wind summed over m with weights z_m (H = dP/dlat, Q = P/cos):
+                # u = -Re(z psi) . H - m Im(z chi) . Q,  v = -m Im(z psi) . Q + Re(z chi) . H
+                H, Qt = tables
+                Cw = C.reshape(-1, 2, nk)
+                zr, zi = phk.real[None, :], phk.imag[None, :]
+                fm = self.tri_m_d.astype(cp.float32)[None, :]
+                a, b = (Cw[:, 0], Cw[:, 1]) if q.wind == 1 else (Cw[:, 1], Cw[:, 0])
+                re_a = a.real * zr - a.imag * zi
+                im_b = fm * (b.real * zi + b.imag * zr)
+                G = ((-re_a if q.wind == 1 else re_a) @ H.T) - (im_b @ Qt.T)
+            G = G.reshape(-1, 1).astype(cp.complex64)                            # (rows * nPhi, 1)
+            self.memo[gk] = G
+        elif G is None:
+            NS = nt * nK
+            G = cp.empty((NS * nBo * nPhi, Mc), dtype=cp.complex64)
+            nG = (NS if q.wind else NR) * nPhi
+            if self.legendre_shape(Mc, bool(q.wind)) == "flat":   # one thread per (r, j, m)
+                grid, block = _flat(nG * Mc, 128), (128,)
+                kw, kl = self.k_wind, self.k_legendre
+            else:                                   # one block per (r, j)
+                gx = min(nG, 65535)
+                grid, block = (gx, (nG + gx - 1) // gx), (32 if Mc <= 32 else 64,)
+                kw, kl = self.k_wind_blk, self.k_legendre_blk
+            if q.wind:
+                kw(grid, block, (C, tables[0], tables[1], self.off_d, np.int32(self.L), np.int32(nk),
+                                 np.int64(NS), np.int32(nPhi), np.int32(q.wind), np.int32(Mc), G))
+            else:
+                kl(grid, block, (C, tables[0], self.off_d, np.int32(self.L), np.int32(nk),
+                                 np.int64(NR), np.int32(nPhi), np.int32(Mc), G))
+            self.memo[gk] = G
+        mark("legendre")
+        V = cp.empty((nt * nK * nPhi, nLam), dtype=cp.float32)
+        rows = nt * nK * nPhi
+        fargs = (G, x["Ph"], np.int32(MM), np.int32(nLam), np.int64(nt * nK), np.int32(nBo),
+                 np.int32(nPhi), np.int32(nK), d["ksig"], d["kmask"], np.int32(q.fn),
+                 *(np.float32(p) for p in self._parameters(q)), np.int32(Mc), V)
+        if nLam >= 64:
+            gy, gz = _grid((rows + 15) // 16)
+            bx = 128 if nLam >= 128 else 64
+            self.k_fourier(((nLam + bx - 1) // bx, gy, gz), (bx,), fargs, shared_mem=16 * nBo * MM * 8)
+        else:                                 # few columns: one thread per (row, lam)
+            gx, gy = _flat(rows * nLam, 128)
+            self.k_fourier_rows((gx, gy), (128,), fargs)
+        mark("fourier")
+        return V.reshape(nt, nK, nPhi, nLam)
+
+    def _evaluate(self, sel, points=None, interpolate_time=False, plan=None, timing=False):
+        plan = plan or make_plan(self.info, sel, points, interpolate_time)
+        co = plan.coords
+        st = self.stream
+        marks = []
+        mark = (lambda name: marks.append((name, st.record()))) if timing else (lambda name: None)
+        horizontal = ("longitude", "latitude")
+        with st:
+            mark("start")
+            x = self._setup(plan)
+            xp = None if plan.mass_plan is None else self._setup(plan.mass_plan)
+            nT = x["nT"]
+            per_t = x["per_t"] + (0 if xp is None else xp["per_t"] + x["per_t"])
+            chunk = max(1, min(nT, self.CHUNK_BYTES // max(per_t, 1)))
+            out, acc = None, None
+            tco = co["time"]
+            for t0 in range(0, nT, chunk):
+                nt = min(chunk, nT - t0)
+                V = self._chunk(x, t0, nt, mark)
+                if xp is None:
+                    V = self._spatial(V, co)
+                else:                           # <p_s X> / <p_s> over the horizontal means
+                    P = self._chunk(xp, t0, nt, mark)
+                    V = self._spatial(V * P, co, horizontal) / self._spatial(P, co, horizontal)
+                    V = self._spatial(V, co, ("vertical",))
+                if tco.role == "reduce" and not tco.fold:
+                    acc = self._time_accumulate(acc, V, tco, t0)
+                elif nt == nT:
+                    out = V                     # one chunk: no copy
+                else:
+                    if out is None:
+                        out = cp.empty((nT,) + V.shape[1:], dtype=cp.float32)
+                    out[t0:t0 + nt] = V
+                mark("reduce")
+            if acc is not None:
+                out = acc
+            values = self._arrange(out, sel)
+            mark("arrange")
+        if timing:
+            st.synchronize()
+            t = {}
+            for (name, ev), (_, prev) in zip(marks[1:], marks[:-1]):
+                t[name] = t.get(name, 0.0) + cp.cuda.get_elapsed_time(prev, ev)
+            self.timing = t
+        return values, plan
+
+    # -- spectra -------------------------------------------------------------------
+    def _spectrum(self, sel, interpolate_time=False, plan=None, timing=False):
+        """Values over (time, vertical, degree, order) of the stored coefficients, reduced and
+        arranged like a grid selection. Power: (y, x) float32 (log10 when plan.log); amplitude:
+        (2, y, x), magnitude (log10 when plan.log) and phase in degrees."""
+        plan = plan or make_spectral_plan(self.info, sel, interpolate_time)
+        g, co, sp, info = plan.taps, plan.coords, plan.sp, self.info
+        L, nk, st = self.L, self.nk, self.stream
+        src, ss, sr, rowbase = self._source(QUANTITIES[sp.id])
+        fields = sp.fields
+        bkind = [0] * len(fields)
+        brow0 = [rowbase.get(f, -1) for f in fields]
+        bper = [int(info.fields[fields[0]]["levels"])] * len(fields)
+        nB, nT, nK = len(fields), g.tptr.size - 1, g.kptr.size - 1
+        power = plan.value == "power"
+        per_t = nK * (nB * nk * 8 + (L + 1) ** 2 * 8 * 2)
+        chunk = max(1, min(nT, self.CHUNK_BYTES // max(per_t, 1)))
+        t_start = time.perf_counter() if timing else None
+        with st:
+            up = self.up(g.tptr, g.ts, g.tw, g.kptr, g.kl, g.kw, *(np.asarray(x, np.int32) for x in (bkind, brow0, bper)))
+            tptr, ts, tw, kptr, kl, kw = up[:6]
+            fac, idx_l, idx_m = self._spectral_factors(sp, plan.keep, power)
+            keep_d = self._kept(plan.keep)
+            ckey = _key("spectrum", sp.id, self.layout, g.tptr, g.ts, g.tw, g.kptr, g.kl, g.kw)
+            out, acc = None, None
+            tco = co["time"]
+            for t0 in range(0, nT, chunk):
+                nt = min(chunk, nT - t0)
+                NR = nt * nK * nB
+                C = self.memo.get(("C",) + (ckey, t0, nt))
+                if C is None:
+                    C = cp.empty((NR, nk), dtype=cp.complex64)
+                    gy, gz = _grid(NR)
+                    self.k_prepare(((nk + 127) // 128, gy, gz), (128,),
+                                   (src, np.int64(ss), np.int64(sr), tptr, ts, tw, np.int32(t0), np.int32(nt),
+                                    kptr, kl, kw, np.int32(nK), *up[6:], np.int32(nB), self.ilap_d, self.band_all,
+                                    np.int32(nk), self.arch.static, C))
+                    self.memo[("C",) + (ckey, t0, nt)] = C
+                Cb = C.reshape(nt, nK, nB, nk)[..., keep_d]
+                if power:                    # share of the global mean square, per coefficient
+                    vals = (Cb.real ** 2 + Cb.imag ** 2).sum(axis=2) * fac
+                    tri = cp.full((nt, nK, L + 1, L + 1), cp.nan, dtype=cp.float32)
+                else:                        # the coefficient scaled to rms amplitude: |.| = sqrt(power)
+                    vals = Cb[:, :, 0] * fac
+                    tri = cp.full((nt, nK, L + 1, L + 1), cp.nan + 0j, dtype=cp.complex64)
+                tri[:, :, idx_l, idx_m] = vals
+                tri = self._spectral_reduce(tri, plan)
+                tri = self._spatial(tri, co, ("vertical",))
+                if tco.role == "reduce" and not tco.fold:
+                    acc = self._time_accumulate(acc, tri, tco, t0)
+                elif nt == nT:
+                    out = tri
+                else:
+                    if out is None:
+                        out = cp.empty((nT,) + tri.shape[1:], dtype=tri.dtype)
+                    out[t0:t0 + nt] = tri
+            if acc is not None:
+                out = acc
+            v = self._arrange(out, sel)
+            if power:
+                values = cp.where(v > 0, cp.log10(cp.maximum(v, 1e-38)), cp.nan).astype(cp.float32) if plan.log else v
+            else:
+                mag = cp.abs(v).astype(cp.float32)
+                if plan.log:
+                    mag = cp.where(mag > 0, cp.log10(cp.maximum(mag, 1e-38)), cp.nan).astype(cp.float32)
+                values = cp.ascontiguousarray(cp.stack([mag, cp.degrees(cp.angle(v)).astype(cp.float32)]))
+        if timing:
+            st.synchronize()
+            self.timing = dict(spectrum=(time.perf_counter() - t_start) * 1e3)
+        return values, plan
+
+    def _kept(self, keep):
+        key = ("kept", keep.tobytes())
+        got = self.memo.get(key)
+        if got is None:
+            got = self.memo[key] = cp.asarray(np.flatnonzero(keep))
+        return got
+
+    def _spectral_factors(self, sp, keep, power):
+        """Per kept coefficient (l, m): the factor of |c|^2 (power) or of c (amplitude), and its
+        (l, m) indices. Orthonormal harmonics, f = sum_l sum_m>=0 w_m Re(c Y), w_0 = 1, w_m = 2:
+        mean of f^2 over the sphere = sum w_m |c|^2 / (4 pi) (for m = 0, c is real)."""
+        key = ("spf", sp.id, power, keep.tobytes())
+        got = self.memo.get(key)
+        if got is None:
+            _, tl, tm = triangle(self.L)
+            k = np.flatnonzero(keep)
+            m = tm[k].astype(np.float64)
+            f = np.where(m == 0, 1.0, 2.0) / (4 * math.pi)
+            if sp.ke:     # u, v from psi = -a^2 zeta / (l (l + 1)) (and chi from delta): (1/2) |grad psi|^2
+                f = f * -0.5 * _inverse_laplacian(self.info)[tl[k]]
+            if not power:
+                f = np.sqrt(f)
+            got = (cp.asarray(f.astype(np.float32)), cp.asarray(tl[k].astype(np.int64)), cp.asarray(tm[k].astype(np.int64)))
+            self.memo[key] = got
+        return got
+
+    @staticmethod
+    def _spectral_reduce(tri, plan):
+        """Order (axis 3), then degree (axis 2): a fixed index, an axis, or a reduction of power
+        over the band (a sum over no kept coefficient is NaN)."""
+        for c, ax in (("order", 3), ("degree", 2)):
+            p, i = plan.coords[c], plan.index[c]
+            if i is not None:
+                tri = tri[(slice(None),) * ax + (slice(i, i + 1),)]
+            elif p.role == "reduce":
+                if p.op == "sum":
+                    n = (~cp.isnan(tri)).sum(axis=ax, keepdims=True)
+                    tri = cp.where(n > 0, cp.nansum(tri, axis=ax, keepdims=True), cp.nan).astype(tri.dtype)
+                else:
+                    tri = (fmin_reduce if p.op == "min" else fmax_reduce)(tri, axis=ax, keepdims=True)
+        return tri
+
+    def fetch(self, values) -> np.ndarray:
+        """Host copy of a result, ordered after the engine's (non-blocking) stream."""
+        out = values.get(stream=self.stream)
+        self.stream.synchronize()
+        return out
+
+    def _parameters(self, q):
+        """(p0, p1, p2) of the quantity's pointwise function."""
+        info = self.info
+        if q.fn == FN_DENSITY:
+            return float(info.gas_constant), 0.0, 0.0
+        if q.fn == FN_AFFINE:                  # H + phi / g
+            return float(info.mean_depth), 1.0 / float(info.gravity), 0.0
+        if q.id == "geopotential":             # R sum_j H_kj T_j + g h_s
+            return 0.0, float(info.gas_constant), float(info.gravity)
+        if q.id == "free_surface_geopotential":     # g H + phi + g h_s
+            g = float(info.gravity)
+            return g * float(info.mean_depth), 1.0, g
+        if q.id in ("psi", "chi"):             # prepare gives psi / a and chi / a
+            return 0.0, float(info.radius), 0.0
+        return 0.0, 0.0, 0.0
+
+    def _red(self, V, axis, op, weights):
+        if op == "mean":                      # weighted sum as a matrix-vector product (cuBLAS)
+            n = V.shape[axis]
+            w = np.full(n, 1.0 / n) if weights is None else np.asarray(weights)
+            w = self.up(w.astype(np.float32))[0]
+            Vm = cp.moveaxis(V, axis, -1)
+            out = cp.ascontiguousarray(Vm).reshape(-1, n) @ w
+            return cp.expand_dims(out.reshape(Vm.shape[:-1]), axis)
+        f = fmin_reduce if op == "min" else fmax_reduce
+        return f(V, axis=axis, keepdims=True)
+
+    def _spatial(self, V, co, which=("longitude", "latitude", "vertical")):
+        for c, ax in (("longitude", 3), ("latitude", 2), ("vertical", 1)):
+            p = co.get(c) if c in which else None
+            if p is not None and p.role == "reduce" and not p.fold:
+                V = self._red(V, ax, p.op, p.weights)
+        return V
+
+    def _time_accumulate(self, acc, V, tco, t0):
+        nt = V.shape[0]
+        if tco.op == "mean":
+            w = (np.full(tco.n, 1.0 / tco.n) if tco.weights is None else tco.weights)[t0:t0 + nt]
+            part = (V * self.up(np.asarray(w, np.float32))[0].reshape(-1, 1, 1, 1)).sum(axis=0, keepdims=True)
+            return part if acc is None else acc + part
+        f = fmin_reduce if tco.op == "min" else fmax_reduce
+        part = f(V, axis=0, keepdims=True)
+        if acc is None:
+            return part
+        return (cp.fmin if tco.op == "min" else cp.fmax)(acc, part)
+
+    @staticmethod
+    def _arrange(cube, sel):
+        cs = coordinates(sel)
+        roles = {c: (sel.get(c) or {"role": "none"})["role"] for c in cs}
+        order = {c: i for i, c in enumerate(cs)}
+        keep = [c for c in (next((c for c in cs if roles[c] == "y"), None),
+                            next((c for c in cs if roles[c] == "x"), None)) if c is not None]
+        drop = tuple(order[c] for c in order if c not in keep)
+        arr = cp.squeeze(cube, axis=drop) if drop else cube
+        if len(keep) == 2 and order[keep[0]] > order[keep[1]]:
+            arr = arr.T
+        return cp.ascontiguousarray(arr)
+
+    # -- display -----------------------------------------------------------------
+    def present(self, values, ix, iy, out, lut="sequential", limits=None, signed=False,
+                nan_rgba=0xFF505050):
+        """Colour-map ``values`` (ny, nx) into ``out`` (ph, pw) RGBA through pixel maps."""
+        with self.stream:
+            if limits is None:          # per frame, on the device, no host sync
+                lo, hi = fmin_reduce(values), fmax_reduce(values)
+                if signed:
+                    a = cp.maximum(cp.abs(lo), cp.abs(hi))
+                    lo, hi = -a, a
+                self.lim[0] = lo
+                self.lim[1] = hi
+                self.lim[2] = 0
+            else:
+                self.lim[...] = self.up(np.asarray([*limits, 0, 0], dtype=np.float32))[0]
+            ph, pw = out.shape
+            table = self.lut[lut] if isinstance(lut, str) else lut
+            self.k_present(((pw + 127) // 128, ph), (128,),
+                           (values, np.int32(values.shape[-1]), ix, iy, np.int32(pw), np.int32(ph),
+                            table, np.int32(table.size), self.lim, np.uint32(nan_rgba), out))
+
+    def _limits(self, values, limits, symmetric=False, line=False, zero=False, pad=0.0, interval=-1.0):
+        if limits is None:
+            self.lim[0] = fmin_reduce(values)
+            self.lim[1] = fmax_reduce(values)
+        else:
+            self.lim[:2] = self.up(np.asarray(limits, dtype=np.float32))[0]
+        self.k_finish_limits((1,), (1,), (self.lim, np.int32(symmetric), np.int32(line), np.int32(zero),
+                                          np.float32(pad), np.float32(interval), np.int32(AUTO_BANDS),
+                                          np.int32(MAX_LEVELS)))
+
+    def present_contours(self, values, bx, by, out, tiles=None, lut="sequential", limits=None,
+                         signed=False, interval=None, nan_rgba=0xFF505050):
+        """Filled contours of ``values`` (ny, nx) into ``out``; ``bx``/``by`` are device
+        (i0, i1, w) brackets (display.pixel_bracket). ``interval`` None picks a round one.
+        The limits and interval used are left in ``self.lim``; ``tiles``, an int32 array
+        (ty, tx, 3), receives the label anchors."""
+        with self.stream:
+            self._limits(values, limits, symmetric=signed and limits is None, interval=interval or 0.0)
+            ph, pw = out.shape
+            if self.field is None or self.field.shape != (ph, pw):
+                self.field = cp.empty((ph, pw), dtype=cp.float32)
+            grid, w, h = ((pw + 127) // 128, ph), np.int32(pw), np.int32(ph)
+            self.k_resample(grid, (128,), (values, np.int32(values.shape[-1]), *bx, *by, w, h, self.field))
+            table = self.lut[lut] if isinstance(lut, str) else lut
+            self.k_contour_shade(grid, (128,), (self.field, w, h, table, np.int32(table.size), self.lim,
+                                                np.uint32(nan_rgba), out))
+            if tiles is not None:
+                ty, tx = tiles.shape[:2]
+                self.k_contour_labels((tx, ty), (128,), (self.field, w, h, self.lim, np.int32(tx), np.int32(ty),
+                                                         np.int32(LABEL_BOX[0]), np.int32(LABEL_BOX[1]), tiles))
+
+    def present_smooth(self, values, bx, by, out, lut="sequential", limits=None, signed=False,
+                       nan_rgba=0xFF505050):
+        """Colour map of ``values`` interpolated per pixel through the brackets ``bx``/``by``
+        (display.build's ``smooth``: linear in ln sigma along the vertical, cells elsewhere)."""
+        with self.stream:
+            self._limits(values, limits, symmetric=signed and limits is None, interval=-1.0)
+            ph, pw = out.shape
+            if self.field is None or self.field.shape != (ph, pw):
+                self.field = cp.empty((ph, pw), dtype=cp.float32)
+            grid, w, h = ((pw + 127) // 128, ph), np.int32(pw), np.int32(ph)
+            self.k_resample(grid, (128,), (values, np.int32(values.shape[-1]), *bx, *by, w, h, self.field))
+            table = self.lut[lut] if isinstance(lut, str) else lut
+            self.k_contour_shade(grid, (128,), (self.field, w, h, table, np.int32(table.size), self.lim,
+                                                np.uint32(nan_rgba), out))
+
+    def present_line(self, values, geometry, out, profile=False, dots=False, limits=None, signed=False,
+                     exact_limits=False, back=0xFF1C1816, ink=0xFFFFC070):
+        """A line plot of a 1-D result; ``geometry`` is display.line_geometry on the device.
+        The value axis is widened by 5 % unless ``exact_limits``."""
+        with self.stream:
+            self._limits(values, limits, line=not exact_limits, zero=signed, pad=0.05)
+            ph, pw = out.shape
+            pos, first, last = geometry
+            self.k_present_line(((pw + 127) // 128, ph), (128,),
+                                (values, pos, np.int32(values.size), first, last, np.int32(profile),
+                                 np.float32(2.4 if dots else 0.0), np.int32(pw), np.int32(ph), self.lim,
+                                 np.uint32(back), np.uint32(ink), out))
+
+    def present_phase(self, values, ix, iy, out, limits=None, back=0xFFF2F2F2, nan_rgba=0xFF505050):
+        """Magnitude and phase ``values`` (2, ny, nx) as hue (phase) and opacity (magnitude) over a
+        light background, so that a faint coefficient stays distinct from a masked one."""
+        with self.stream:
+            self._limits(values[0], limits, interval=-1.0)
+            ph, pw = out.shape
+            hue = self.lut["phase"]
+            self.k_present_phase(((pw + 127) // 128, ph), (128,),
+                                 (values[0], values[1], np.int32(values.shape[-1]), ix, iy, np.int32(pw), np.int32(ph),
+                                  hue, np.int32(hue.size), self.lim, np.uint32(back), np.uint32(nan_rgba), out))
+
+    def present_value(self, values, out, back=0xFF1C1816):
+        """No plot axis: a blank plot, the value left in ``self.lim[0]``."""
+        with self.stream:
+            self.lim[...] = 0
+            self.lim[:2] = values.reshape(-1)[0]
+            out[...] = back
+
+
+# ----------------------------------------------------------------------------
+# Colour maps and PNG
+# ----------------------------------------------------------------------------
+
+def _pack(stops, n=256):
+    stops = np.asarray(stops, dtype=float)
+    t = np.linspace(0, 1, n)
+    rgb = np.stack([np.interp(t, stops[:, 0], stops[:, i]) for i in (1, 2, 3)], -1)
+    rgb8 = np.round(rgb * 255).astype(np.uint32)
+    return rgb8[:, 0] | (rgb8[:, 1] << 8) | (rgb8[:, 2] << 16) | (np.uint32(255) << 24)
+
+
+def lut_diverging(n=256):
+    """Dark blue - white - dark red, for signed quantities (zero at the centre)."""
+    return _pack([[0.00, 0.020, 0.188, 0.380], [0.15, 0.129, 0.400, 0.674], [0.30, 0.263, 0.576, 0.765],
+                  [0.42, 0.573, 0.773, 0.871], [0.50, 0.969, 0.969, 0.969], [0.58, 0.992, 0.859, 0.780],
+                  [0.70, 0.957, 0.647, 0.510], [0.85, 0.839, 0.376, 0.302], [1.00, 0.404, 0.000, 0.122]], n)
+
+
+def lut_sequential(n=256):
+    """A monotone-lightness dark violet - teal - yellow ramp for positive quantities."""
+    return _pack([[0.00, 0.050, 0.030, 0.230], [0.15, 0.230, 0.090, 0.450], [0.32, 0.250, 0.300, 0.560],
+                  [0.50, 0.130, 0.520, 0.560], [0.68, 0.180, 0.700, 0.470], [0.84, 0.560, 0.840, 0.270],
+                  [1.00, 0.990, 0.910, 0.150]], n)
+
+
+def lut_phase(n=256):
+    """A cyclic hue wheel for phases from -180 to 180 degrees (equal lightness steps are not
+    attempted: the hue alone carries the phase, the opacity the magnitude)."""
+    h = np.arange(n) / n
+    k = lambda s: (s + h * 6.0) % 6.0                       # noqa: E731
+    f = lambda s: 1.0 - 0.8 * np.clip(np.minimum(k(s), 4.0 - k(s)), 0.0, 1.0)   # noqa: E731
+    rgb = np.stack([f(5.0), f(3.0), f(1.0)], -1)
+    rgb8 = np.round(rgb * 255).astype(np.uint32)
+    return rgb8[:, 0] | (rgb8[:, 1] << 8) | (rgb8[:, 2] << 16) | (np.uint32(255) << 24)
+
+
+def write_png(path, rgba_u32: np.ndarray, flip=True):
+    """``rgba_u32`` (H, W) packed RGBA8 with row 0 at the bottom; writes a PNG."""
+    img = rgba_u32[::-1] if flip else rgba_u32
+    h, w = img.shape
+    raw = np.ascontiguousarray(img).view(np.uint8).reshape(h, w * 4)
+    data = b"".join(b"\x00" + raw[i].tobytes() for i in range(h))
+
+    def chunk(t, d):
+        return struct.pack(">I", len(d)) + t + d + struct.pack(">I", zlib.crc32(t + d) & 0xffffffff)
+
+    with open(path, "wb") as f:
+        f.write(b"\x89PNG\r\n\x1a\n" + chunk(b"IHDR", struct.pack(">IIBBBBB", w, h, 8, 6, 0, 0, 0))
+                + chunk(b"IDAT", zlib.compress(data, 6)) + chunk(b"IEND", b""))

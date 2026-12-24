@@ -20,7 +20,7 @@ def stub_pe_execute_run(monkeypatch):
 
     captured = {}
 
-    def fake_execute_run(cfg):
+    def fake_execute_run(cfg, keep_intermediates=False):
         captured["cfg"] = cfg
         return 0
 
