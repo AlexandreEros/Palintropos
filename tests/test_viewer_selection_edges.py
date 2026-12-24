@@ -12,7 +12,7 @@ from tools.browser_cdp import OfflinePage
 from tropoi.representation.diagnostics.pe_surfaces import SurfaceUnavailableError
 from tropoi.representation.visual import viewer_atmosphere
 from tropoi.representation.visual.selection import evaluate, parse_selection
-from tropoi.representation.visual.viewer_fields import FrameProvider, _cone_coefficients
+from tropoi.representation.visual.viewer_fields import FrameProvider, cone_coefficients
 from tropoi.representation.visual.viewer_server import ViewerSession, provider_for
 from test_viewer_explorer_browser import A, EXPLORED, browser, serve  # noqa: F401  (fixture)
 from test_viewer_fields import MARS, W5
@@ -81,7 +81,7 @@ def lake(tmp_path):
     """State 0: a level lake at 500 m, the W5 mountain standing out of it, dry. State 1: wet everywhere."""
     m = ViewerSession([W5]).manifests[0]
     p = m["physics"]
-    g, coeff = p["gravity"], _cone_coefficients(p, m["geometry"], 63)
+    g, coeff = p["gravity"], cone_coefficients(p, m["geometry"], 63)
     state = np.zeros((2, 3, 64, 64), complex)
     state[:, 0, 1, 0] = 1e-5
     state[:, 2] = -g * coeff

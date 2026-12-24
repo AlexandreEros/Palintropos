@@ -22,6 +22,10 @@ from tropoi.representation.visual.gpu_viewer.engine import Engine, SelectionErro
 
 ROLES = dict(time="time", vertical="vertical", latitude="latitude", longitude="longitude")
 
+#: what Viewer 3.1 calls surface pressure is stored as its logarithm under this name; the stored
+#: logarithm itself has no counterpart there (check_fields compares it with the host synthesis)
+VIEWER_ID = {"surface_pressure": "ln_ps", "ln_ps": None}
+
 REPO = Path(__file__).resolve().parents[2]
 
 
@@ -151,12 +155,13 @@ def run(infos, quantities=None, window=24, log=print, perspective_filter=None):
         for q in available(info):
             if quantities and q.id not in quantities:
                 continue
-            if q.id not in session.manifests[0]["explorer"]["quantities"]:
+            viewer_id = VIEWER_ID.get(q.id, q.id)
+            if viewer_id not in session.manifests[0]["explorer"]["quantities"]:
                 continue
             for name, roles in perspectives(info, q, t_last, window).items():
                 if perspective_filter and name not in perspective_filter:
                     continue
-                vsel = viewer_selection(q.id, roles)
+                vsel = viewer_selection(viewer_id, roles)
                 row = dict(archive=info.label, solver=info.solver, quantity=q.id, perspective=name,
                            viewer_revision=rev)
                 try:
@@ -172,6 +177,7 @@ def run(infos, quantities=None, window=24, log=print, perspective_filter=None):
                     continue
                 ref = np.array(payload["values"], dtype=float) if payload["values"] is not None else np.nan
                 sel, points = engine_selection(vsel, payload)
+                sel["quantity"] = q.id
                 try:
                     vals, plan = eng.evaluate(sel, points)      # warm-up (kernels, tables)
                     eng.fetch(vals)

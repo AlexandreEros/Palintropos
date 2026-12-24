@@ -41,6 +41,26 @@ recently written run first; hidden directories are skipped and identical
 copies are listed once. Type to filter by run name, path or model. S in the
 viewer saves a PNG to the current directory (`--out DIR` changes that).
 
+## Quantities
+
+**Stored.** Every prognostic is shown as the archive stores it: ζ and δ; T and ln(pₛ / Pa)
+for a primitive-equation run; the thickness geopotential anomaly φ′ for a shallow-water run.
+Surface pressure in Pa is a separate, derived quantity: the exponential of the stored
+logarithm.
+
+**Elevation.** The height of the surface above the reference sphere. An archive does not
+store it as a frame, because it does not change; it is rebuilt from what the archive does
+hold, by Viewer 3.1's rules ([`terrain.py`](terrain.py)): the Williamson 5 cone from its
+recorded shape, analysed on the run's own grid; a prepared terrain from its saved
+coefficients, checked against the recorded digest; zero for a run without terrain. A terrain
+whose coefficients were never saved (the `mountain` preset) is refused, with the reason.
+
+**Geopotential Φ.** One quantity for both models: the work per unit mass that raises a parcel
+from the reference sphere to where it is. On a σ level of a primitive-equation run it is the
+model's own hydrostatic sum, Φₛ + R Σ Hₖⱼ Tⱼ. In a shallow-water run it is the free surface,
+g (hₛ + h). Both are linear in the stored coefficients, so means fold as for temperature,
+and Φ at a σ between two levels is linear in ln σ.
+
 ## Requirements
 
 - An NVIDIA GPU and its driver.
@@ -59,14 +79,11 @@ libraries installed by pip are found without `LD_LIBRARY_PATH`
 
 `tropoi view` (Viewer 3.1) remains the way to see these:
 
-- hydrostatic geopotential and height;
 - σ̇, mass-flux divergences and the surface-pressure tendency;
 - the meridional streamfunction;
 - surface and ground temperatures of a run directory (a capsule has them here);
-- terrain;
 - fixed pressure or height surfaces;
 - recorded series;
-- wind layers;
 - the 3D globe and airless runs.
 
 ## Window
@@ -253,7 +270,8 @@ For a spectral one, each evaluation runs these stages on one CUDA stream:
 
 1. `prepare` sums the time and vertical taps (CSR) of the stored
    coefficients and multiplies each by its band factor (1 or 0). For winds
-   it maps ζ and δ to ψ/a and χ/a.
+   it maps ζ and δ to ψ/a and χ/a. For Φ the vertical taps are the hydrostatic
+   weights, and the elevation is a second row that does not depend on the state.
 2. `legendre` (or `legendre_wind`) sums over degree for each output
    latitude:
    - Scalars use orthonormal P_lm, computed in double and stored as

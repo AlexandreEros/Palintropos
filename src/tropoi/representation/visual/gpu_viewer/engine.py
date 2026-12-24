@@ -65,6 +65,7 @@ import numpy as np
 from tropoi.spatial.laplacian import laplacian_eigenvalues
 
 from .archive import GpuArchive, gauss_nodes, triangle
+from .terrain import hydrostatic_weights
 
 COORDS = ("time", "vertical", "latitude", "longitude")
 
@@ -115,7 +116,7 @@ SURFACE_PRESSURE = "surface_pressure"
 #: Viewer's MAX_LEVELS); half-size in pixels of the box kept free around a label
 AUTO_BANDS, MAX_LEVELS, LABEL_BOX = 12, 200, (24, 8)
 
-FN_FIRST, FN_EXP, FN_HYPOT, FN_PRESSURE, FN_DENSITY, FN_AFFINE, FN_KE = range(7)
+FN_FIRST, FN_EXP, FN_HYPOT, FN_PRESSURE, FN_DENSITY, FN_AFFINE, FN_KE, FN_SUM = range(8)
 
 
 @dataclass(frozen=True)
@@ -124,19 +125,25 @@ class Quantity:
     name: str
     symbol: str
     units: str
-    bases: tuple                 # ((kind, field), ...), kind in scalar / psi / chi
+    bases: tuple                 # ((kind, field), ...), kind in scalar / psi / chi / static
     fn: int
     linear: bool                 # linear (or affine) in the stored coefficients
     levels: bool                 # has a vertical coordinate in a PE archive
     signed: bool = False
     wind: int = 0                # 1 u, 2 v, 3 both (wind speed): outputs of the wind stage
     grid: str | None = None      # a gridded field of a capsule (ArchiveInfo.grids), not synthesised
+    column: bool = False         # its first row is the hydrostatic sum over the levels below
+    listed: bool = True          # offered as a quantity of its own (False: only as an overlay)
 
 
 #: Helmholtz parts of the wind (psi from zeta; chi from delta, zero in a BVE archive).
 WIND = (("psi", "zeta"), ("chi", "delta"))
 
+#: elevation (m) of the lower boundary: one static row beside the saved states
+ELEVATION = ("static", "terrain")
+
 QUANTITIES = {q.id: q for q in (
+    Quantity("terrain", "Elevation", "hₛ", "m", (ELEVATION,), FN_FIRST, True, False),
     Quantity("temperature", "Air temperature", "T", "K", (("scalar", "temperature"),), FN_FIRST, True, True),
     Quantity("zeta", "Relative vorticity", "ζ", "s⁻¹", (("scalar", "zeta"),), FN_FIRST, True, True, True),
     Quantity("delta", "Horizontal divergence", "δ", "s⁻¹", (("scalar", "delta"),), FN_FIRST, True, True, True),
@@ -144,13 +151,22 @@ QUANTITIES = {q.id: q for q in (
     Quantity("v", "Northward wind", "v", "m s⁻¹", WIND, FN_FIRST, True, True, True, 2),
     Quantity("wind_speed", "Wind speed", "|V|", "m s⁻¹", WIND, FN_HYPOT, False, True, False, 3),
     Quantity("kinetic_energy", "Kinetic energy", "K", "m² s⁻²", WIND, FN_KE, False, True, False, 3),
-    Quantity("ln_ps", "Surface pressure", "pₛ", "Pa", (("scalar", "ln_ps"),), FN_EXP, False, False),
+    Quantity("ln_ps", "Log surface pressure", "ln(pₛ / Pa)", "1", (("scalar", "ln_ps"),), FN_FIRST, True, False),
+    Quantity("surface_pressure", "Surface pressure", "pₛ", "Pa", (("scalar", "ln_ps"),), FN_EXP, False, False),
     Quantity("pressure", "Air pressure", "p", "Pa", (("scalar", "ln_ps"),), FN_PRESSURE, False, True),
     Quantity("density", "Air density", "ρ", "kg m⁻³", (("scalar", "temperature"), ("scalar", "ln_ps")),
              FN_DENSITY, False, True),
     Quantity("phi", "Layer-thickness geopotential anomaly", "φ", "m² s⁻²", (("scalar", "phi"),), FN_FIRST,
              True, False, True),
     Quantity("layer_depth", "Layer thickness", "h", "m", (("scalar", "phi"),), FN_AFFINE, True, False),
+    # one diagnostic, the work per unit mass from the reference sphere, on each model's own surface:
+    # the sigma level (hydrostatic) of a PE archive, the free surface g (h_s + h) of an SWE one
+    Quantity("geopotential", "Geopotential", "Φ", "m² s⁻²", (("scalar", "temperature"), ELEVATION), FN_SUM,
+             True, True, column=True),
+    Quantity("free_surface_geopotential", "Geopotential", "Φ", "m² s⁻²", (("scalar", "phi"), ELEVATION), FN_SUM,
+             True, False),
+    Quantity("psi", "Streamfunction", "ψ", "m² s⁻¹", (("psi", "zeta"),), FN_SUM, True, True, True, listed=False),
+    Quantity("chi", "Velocity potential", "χ", "m² s⁻¹", (("chi", "delta"),), FN_SUM, True, True, True, listed=False),
     *(Quantity(i, name, symbol, units, (), FN_FIRST, False, levels, signed, grid=i)
       for i, name, symbol, units, levels, signed in (
           ("surface_temperature", "Surface temperature", "Tₛ", "K", False, False),
@@ -164,30 +180,45 @@ QUANTITIES = {q.id: q for q in (
 )}
 
 #: What the Viewer offers that this GPU path does not evaluate (stated, not hidden).
-NOT_COVERED = ("geopotential, geopotential height (hydrostatic integration); sigma_dot, mass-flux "
-               "divergences, surface-pressure tendency (continuity); meridional mass streamfunction; "
-               "surface and ground temperatures of a run directory (a .trop capsule has them); terrain; fixed "
-               "pressure and height surfaces; recorded series; wind layers")
+NOT_COVERED = ("sigma_dot, mass-flux divergences, surface-pressure tendency (continuity); meridional "
+               "mass streamfunction; surface and ground temperatures of a run directory (a .trop capsule "
+               "has them); fixed pressure and height surfaces; recorded series")
+
+#: quantities that are one button: the first is the PE form, the second the SWE one
+SAME = {"geopotential": "free_surface_geopotential", "free_surface_geopotential": "geopotential"}
+
+
+def unavailable(info, qid) -> str:
+    """Why this archive cannot show quantity ``qid``; empty when it can."""
+    q = QUANTITIES[qid]
+    if q.grid is not None:
+        return "" if q.grid in info.grids else "this archive does not hold it"
+    missing = {f for k, f in q.bases if k not in ("chi", "static")} - set(info.fields)
+    if q.id == "chi" and "delta" not in info.fields:
+        missing = {"delta"}
+    if missing:
+        return f"this archive does not store {', '.join(sorted(missing))}"
+    if q.id in ("pressure", "density") and info.solver != "pe":
+        return "a shallow layer has no pressure levels"
+    if q.id == "density" and not info.gas_constant:
+        return "this archive does not record its gas constant"
+    if q.id == "layer_depth" and not (info.gravity and info.mean_depth is not None):
+        return "this archive does not record its gravity and mean depth"
+    if ELEVATION in q.bases and not info.terrain.known:
+        return info.terrain.text
+    if q.id == "free_surface_geopotential" and not (info.gravity and info.mean_depth is not None):
+        return "this archive does not record its gravity and mean depth"
+    if q.column:
+        faces = info.interfaces
+        if not (info.gravity and info.gas_constant):
+            return "this archive does not record its gravity and gas constant"
+        if faces is None or faces.size != info.nlev + 1 or faces[0] != 0 or faces[-1] != 1:
+            return "the hydrostatic sum needs σ interfaces from 0 to 1"
+    return ""
 
 
 def available(info) -> list[Quantity]:
-    out = []
-    for q in QUANTITIES.values():
-        if q.grid is not None:
-            if q.grid in info.grids:
-                out.append(q)
-            continue
-        need = {f for k, f in q.bases if k != "chi"}
-        if not need <= set(info.fields):
-            continue
-        if q.id in ("pressure", "density") and info.solver != "pe":
-            continue
-        if q.id == "density" and not info.gas_constant:
-            continue
-        if q.id == "layer_depth" and not (info.gravity and info.mean_depth is not None):
-            continue
-        out.append(q)
-    return out
+    return [q for q in QUANTITIES.values() if q.listed and not unavailable(info, q.id)]
 
 
 def has_vertical(info, q: Quantity) -> bool:
@@ -259,6 +290,7 @@ __device__ __forceinline__ float2 tapsum(const float2* __restrict__ A, long long
 
 // C[r][k], r = (it * nK + ik) * nB + b, it relative to t0.
 // kind 0: the stored field; 1: psi/a from zeta; 2: chi/a from delta (zero without delta);
+// 3: the static row S (surface elevation), the same for every state and level.
 // psi_lm / a = ilap_l zeta_lm with ilap_l = -a / (l (l + 1)), 0 for l = 0.
 // band[k]: 1 for a coefficient kept, 0 for one outside the selected band (all ones by default).
 __global__ void prepare(const float2* __restrict__ A, long long ss, long long sr,
@@ -266,7 +298,8 @@ __global__ void prepare(const float2* __restrict__ A, long long ss, long long sr
         int t0, int nT,
         const int* __restrict__ kptr, const int* __restrict__ kl, const float* __restrict__ kw, int nK,
         const int* __restrict__ bkind, const int* __restrict__ brow0, const int* __restrict__ bper, int nB,
-        const float* __restrict__ ilap, const float* __restrict__ band, int nk, float2* __restrict__ C)
+        const float* __restrict__ ilap, const float* __restrict__ band, int nk,
+        const float2* __restrict__ S, float2* __restrict__ C)
 {
     int k = blockIdx.x * blockDim.x + threadIdx.x;
     long long r = blockIdx.y + (long long)gridDim.y * blockIdx.z;
@@ -274,7 +307,9 @@ __global__ void prepare(const float2* __restrict__ A, long long ss, long long sr
     int b = r % nB, ik = (r / nB) % nK, it = r / ((long long)nB * nK) + t0;
     int kind = bkind[b], r0 = brow0[b];
     float2 out = make_float2(0.f, 0.f);
-    if (r0 >= 0) {
+    if (kind == 3) {
+        out.x = S[k].x * band[k]; out.y = S[k].y * band[k];
+    } else if (r0 >= 0) {
         out = tapsum(A, ss, sr, k, r0, bper[b], tptr[it], tptr[it + 1], ts, tw, kptr[ik], kptr[ik + 1], kl, kw);
         float f = band[k];
         if (kind != 0) f *= ilap[k];
@@ -414,7 +449,7 @@ __global__ void legendre_wind_blk(const float2* __restrict__ C, const float* __r
 // phases in registers when MMC <= 48; RB rows of G are broadcast from shared memory.
 __global__ void fourier(const float2* __restrict__ G, const float2* __restrict__ Ph, int MM, int nLam,
                         long long nTK, int nB, int nPhi, int nK, const float* __restrict__ ksig,
-                        const int* __restrict__ kmask, int fn, float p0, float p1, int Mc,
+                        const int* __restrict__ kmask, int fn, float p0, float p1, float p2, int Mc,
                         float* __restrict__ V)
 {
     extern __shared__ float2 g[];
@@ -462,6 +497,7 @@ __global__ void fourier(const float2* __restrict__ G, const float2* __restrict__
             case 4: v = s * expf(x1) / (p0 * x0); break;
             case 5: v = p0 + p1 * x0; break;
             case 6: v = 0.5f * (x0 * x0 + x1 * x1); break;
+            case 7: v = p0 + p1 * x0 + p2 * x1; break;
             default: v = x0;
         }
         if (kmask[ik]) v = __int_as_float(0x7fc00000);
@@ -469,7 +505,7 @@ __global__ void fourier(const float2* __restrict__ G, const float2* __restrict__
     }
 }
 
-__device__ __forceinline__ float apply_fn(int fn, float x0, float x1, float s, float p0, float p1)
+__device__ __forceinline__ float apply_fn(int fn, float x0, float x1, float s, float p0, float p1, float p2)
 {
     switch (fn) {
         case 1: return expf(x0);
@@ -478,6 +514,7 @@ __device__ __forceinline__ float apply_fn(int fn, float x0, float x1, float s, f
         case 4: return s * expf(x1) / (p0 * x0);
         case 5: return p0 + p1 * x0;
         case 6: return 0.5f * (x0 * x0 + x1 * x1);
+        case 7: return p0 + p1 * x0 + p2 * x1;
         default: return x0;
     }
 }
@@ -486,7 +523,7 @@ __device__ __forceinline__ float apply_fn(int fn, float x0, float x1, float s, f
 // longitude, or a longitude mean), where fourier would leave most of each block idle.
 __global__ void fourier_rows(const float2* __restrict__ G, const float2* __restrict__ Ph, int MM, int nLam,
                              long long nTK, int nB, int nPhi, int nK, const float* __restrict__ ksig,
-                             const int* __restrict__ kmask, int fn, float p0, float p1, int Mc,
+                             const int* __restrict__ kmask, int fn, float p0, float p1, float p2, int Mc,
                              float* __restrict__ V)
 {
     long long t = (long long)blockIdx.x * blockDim.x + threadIdx.x
@@ -508,7 +545,7 @@ __global__ void fourier_rows(const float2* __restrict__ G, const float2* __restr
         }
         x[b] = acc;
     }
-    float v = apply_fn(fn, x[0], x[1], ksig[ik], p0, p1);
+    float v = apply_fn(fn, x[0], x[1], ksig[ik], p0, p1, p2);
     if (kmask[ik]) v = __int_as_float(0x7fc00000);
     V[(long long)row * nLam + lam] = v;
 }
@@ -1204,6 +1241,9 @@ def make_plan(info, sel, points=None, interpolate_time=False, allow_fold=True) -
             kmask.append(0)
         coords["vertical"] = CoordPlan(v["role"], op=v.get("op") if v["role"] == "reduce" else None,
                                        n=levels.size, positions=info.full_levels[levels].copy())
+    if q.column:                              # each level's taps through the hydrostatic sum
+        kp, kl, kw = _through(hydrostatic_weights(info.interfaces), kp, kl, kw)
+        notes.append("Φ: the model's hydrostatic sum over the native layers below, from the reference sphere")
     # --- horizontal -------------------------------------------------------------
     lat_n = w_n = lon_n = None
     if info.quadrature:
@@ -1273,7 +1313,7 @@ def make_plan(info, sel, points=None, interpolate_time=False, allow_fold=True) -
                           f"{int(band.sum())} of {band.size} coefficients"
                           + (" of ζ and δ" if q.wind else ""))
     if mass:
-        ps_sel = dict(quantity="ln_ps", time=sel["time"], vertical={"role": "none"},
+        ps_sel = dict(quantity="surface_pressure", time=sel["time"], vertical={"role": "none"},
                       latitude=sel["latitude"], longitude=sel["longitude"])
         plan.mass_plan = make_plan(info, ps_sel, points, interpolate_time)
         assert np.array_equal(plan.mass_plan.tptr, plan.tptr) and np.array_equal(plan.mass_plan.ts, plan.ts)
@@ -1282,6 +1322,18 @@ def make_plan(info, sel, points=None, interpolate_time=False, allow_fold=True) -
     elif sel.get("weighting") == SURFACE_PRESSURE:
         plan.notes.append("pₛ weighting: no latitude or longitude mean to weight")
     return plan
+
+
+def _through(H, kp, kl, kw):
+    """The level taps (CSR ``kp``, ``kl``, ``kw``) of a field that is ``H`` times a stored one."""
+    ptr, lev, wt = [0], [], []
+    for a, b in zip(kp[:-1], kp[1:]):
+        row = np.asarray(kw[a:b], dtype=np.float64) @ H[np.asarray(kl[a:b], dtype=int)]
+        at = np.flatnonzero(row)
+        lev += at.tolist()
+        wt += row[at].tolist()
+        ptr.append(len(lev))
+    return ptr, lev, wt
 
 
 def band_mask(info, band):
@@ -1342,7 +1394,7 @@ SPECTRA = {s.id: s for s in (
     Spectrum("temperature", "Air temperature", "T", "K", ("temperature",)),
     Spectrum("zeta", "Relative vorticity", "ζ", "s⁻¹", ("zeta",)),
     Spectrum("delta", "Horizontal divergence", "δ", "s⁻¹", ("delta",)),
-    Spectrum("ln_ps", "Log surface pressure", "ln pₛ", "1", ("ln_ps",)),
+    Spectrum("ln_ps", "Log surface pressure", "ln(pₛ / Pa)", "1", ("ln_ps",)),
     Spectrum("phi", "Layer-thickness geopotential anomaly", "φ", "m² s⁻²", ("phi",)),
     Spectrum("kinetic_energy", "Kinetic energy", "K", "m² s⁻²", ("zeta", "delta"), ke=True),
 )}
@@ -1353,6 +1405,10 @@ NOT_SPECTRAL = dict(
     v="v is not band-limited (v cos φ is): see kinetic energy, from ζ and δ",
     wind_speed="wind speed is not a spectral field: see kinetic energy",
     pressure="pressure is exp(ln pₛ) σ: see the spectrum of ln pₛ",
+    surface_pressure="surface pressure is exp(ln pₛ): see the spectrum of ln pₛ, the stored field",
+    terrain="elevation does not change: it has no saved states to take a spectrum of",
+    geopotential="geopotential is a hydrostatic sum of temperature: see the spectrum of temperature",
+    free_surface_geopotential="geopotential is φ plus the terrain's: see the spectrum of φ",
     density="density is not a spectral field",
     layer_depth="layer thickness is affine in φ: see φ",
     **{q.id: "saved on the grid, not as spherical-harmonic coefficients"
@@ -1679,7 +1735,7 @@ class Engine:
         nBo = 2 if q.wind == 3 else 1 if q.wind else nB   # rows the Fourier stage sums
         bkind, brow0, bper = [], [], []
         for kind, fname in q.bases:
-            bkind.append({"scalar": 0, "psi": 1, "chi": 2}[kind])
+            bkind.append({"scalar": 0, "psi": 1, "chi": 2, "static": 3}[kind])
             brow0.append(rowbase.get(fname, -1))
             bper.append(int(info.fields.get(fname, info.fields.get("zeta", {"levels": False}))["levels"]))
         nT = plan.tptr.size - 1
@@ -1729,7 +1785,7 @@ class Engine:
             self.k_prepare(((nk + 127) // 128, gy, gz), (128,),
                            (x["src"], np.int64(x["ss"]), np.int64(x["sr"]), d["tptr"], d["ts"], d["tw"],
                             np.int32(t0), np.int32(nt), d["kptr"], d["kl"], d["kw"], np.int32(nK),
-                            *d["b"], np.int32(nB), self.ilap_d, x["band"], np.int32(nk), C))
+                            *d["b"], np.int32(nB), self.ilap_d, x["band"], np.int32(nk), self.arch.static, C))
             self.memo[("C",) + ck] = C          # chunks too: the LRU bounds the bytes
         mark("prepare")
         gk = ("G", ck, x["lat_key"], Mc) + ((x["ph_key"],) if x["gemm_avg"] else ())
@@ -1774,7 +1830,7 @@ class Engine:
         rows = nt * nK * nPhi
         fargs = (G, x["Ph"], np.int32(MM), np.int32(nLam), np.int64(nt * nK), np.int32(nBo),
                  np.int32(nPhi), np.int32(nK), d["ksig"], d["kmask"], np.int32(q.fn),
-                 np.float32(self._p0(q)), np.float32(self._p1(q)), np.int32(Mc), V)
+                 *(np.float32(p) for p in self._parameters(q)), np.int32(Mc), V)
         if nLam >= 64:
             gy, gz = _grid((rows + 15) // 16)
             bx = 128 if nLam >= 128 else 64
@@ -1867,7 +1923,7 @@ class Engine:
                     self.k_prepare(((nk + 127) // 128, gy, gz), (128,),
                                    (src, np.int64(ss), np.int64(sr), tptr, ts, tw, np.int32(t0), np.int32(nt),
                                     kptr, kl, kw, np.int32(nK), *up[6:], np.int32(nB), self.ilap_d, self.band_all,
-                                    np.int32(nk), C))
+                                    np.int32(nk), self.arch.static, C))
                     self.memo[("C",) + (ckey, t0, nt)] = C
                 Cb = C.reshape(nt, nK, nB, nk)[..., keep_d]
                 if power:                    # share of the global mean square, per coefficient
@@ -1950,15 +2006,21 @@ class Engine:
         self.stream.synchronize()
         return out
 
-    def _p0(self, q):
+    def _parameters(self, q):
+        """(p0, p1, p2) of the quantity's pointwise function."""
+        info = self.info
         if q.fn == FN_DENSITY:
-            return float(self.info.gas_constant)
-        if q.fn == FN_AFFINE:
-            return float(self.info.mean_depth)
-        return 0.0
-
-    def _p1(self, q):
-        return 1.0 / float(self.info.gravity) if q.fn == FN_AFFINE else 0.0
+            return float(info.gas_constant), 0.0, 0.0
+        if q.fn == FN_AFFINE:                  # H + phi / g
+            return float(info.mean_depth), 1.0 / float(info.gravity), 0.0
+        if q.id == "geopotential":             # R sum_j H_kj T_j + g h_s
+            return 0.0, float(info.gas_constant), float(info.gravity)
+        if q.id == "free_surface_geopotential":     # g H + phi + g h_s
+            g = float(info.gravity)
+            return g * float(info.mean_depth), 1.0, g
+        if q.id in ("psi", "chi"):             # prepare gives psi / a and chi / a
+            return 0.0, float(info.radius), 0.0
+        return 0.0, 0.0, 0.0
 
     def _red(self, V, axis, op, weights):
         if op == "mean":                      # weighted sum as a matrix-vector product (cuBLAS)

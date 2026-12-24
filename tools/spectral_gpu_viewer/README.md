@@ -7,6 +7,7 @@ directory measures it; CI has no GPU, so these are run by hand.
 ```
 tools/spectral_gpu_viewer/run.sh check --archive DIR   # picker, window handlers and kernels (PE archive)
 tools/spectral_gpu_viewer/run.sh grids --archive RUN.trop  # a capsule: arrays, gridded quantities, their window
+tools/spectral_gpu_viewer/run.sh fields --archive RUN   # derived fields against the host in double precision
 tools/spectral_gpu_viewer/run.sh compare --archive DIR # same selections through the Viewer and the GPU
 tools/spectral_gpu_viewer/run.sh bench --archive DIR   # frame costs and the layout benchmark
 tools/spectral_gpu_viewer/run.sh bench --archive DIR --options-only  # vertical means, pₛ weights, bands, spectra

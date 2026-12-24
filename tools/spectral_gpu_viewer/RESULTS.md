@@ -1,6 +1,6 @@
 # Measured results: GPU viewer
 
-These are the measurements behind `tropoi viewer`, taken 20–22 Dec 2026.
+These are the measurements behind `tropoi viewer`, taken 20–24 Dec 2026.
 The raw outputs are in [`results/`](results/), and every number below
 comes from those files.
 
@@ -115,6 +115,41 @@ not by the tool.
 - Time blending between saved states: the Viewer has no counterpart.
 - Pixel-resolution axes: the comparison used the Viewer's 2° mesh points.
 - Rendering and colour mapping.
+
+## Elevation, geopotential and surface pressure
+
+Measured 24 Dec 2026 on two capsules of `main` at b1848ae: Williamson 5 (SWE, L = 63, 361 hourly
+states) and Ben 2 days 915–976 (PE, L = 22, 40 levels, 245 states), and on the orographic
+thermal-wave run for terrain. `run.sh fields` compares the engine with the host's
+double-precision synthesis of the same stored coefficients
+([`fields-check.txt`](results/fields-check.txt)); `run.sh compare` with Viewer 3.1
+([`fields-compare-w5.jsonl`](results/fields-compare-w5.jsonl),
+[`fields-compare-ben2.jsonl`](results/fields-compare-ben2.jsonl)).
+
+| Field | Archive | Largest difference | Field range |
+|---|---|---|---|
+| Elevation | W5 | 0.0007 m | −11 to 1807 m |
+| Elevation (prepared terrain) | orographic | 0.0033 m | −7791 to 8416 m |
+| Φ, free surface | W5 | 0.013 m² s⁻² | 48 953 to 58 445 m² s⁻² |
+| Φ, σ levels and between them | Ben 2 | 0.29 m² s⁻² (top level) | 1070 to 446 753 m² s⁻² |
+| ln(pₛ / Pa), as stored | Ben 2 | 6 × 10⁻⁶ | 11.46 to 11.54 |
+| pₛ | Ben 2 | 0.75 Pa | 95 045 to 102 284 Pa |
+| ψ | W5 | 66 m² s⁻¹ | ± 1.2 × 10⁸ m² s⁻¹ |
+| χ | Ben 2 | 10 m² s⁻¹ | −3.0 to 2.3 × 10⁷ m² s⁻¹ |
+
+These are the rounding of float32.
+
+**The initial free surface of Williamson 5.** The published surface is
+η = h₀ − (C/g) sin²φ, C = aΩu₀ + u₀²/2: a mean and one zonal mode. In the first saved state,
+φ′ + g hₛ has that mode with C/g = 967.94 m, which gives Ω = 7.292 × 10⁻⁵ s⁻¹, and everything
+else is at most 9 × 10⁻⁶ m. The surface stands 5960 m high at the equator and 4992 m at the poles.
+At the summit it is 5718.0 m, the same as 180° away, while the layer is 3821 m thick there and
+5718 m on the other side. So Φ shows the equatorial bulge without the mountain, and the layer thickness
+shows the mountain.
+
+**Existing displays.** Two interleaved window runs of `main` (da5d9e3) and of this change, 150 frames
+each on Ben 2, gave medians of 11.6 / 10.9 ms and 10.6 / 10.7 ms for the temperature map, 11.2 /
+10.7 and 10.6 / 10.9 ms for the zonal mean, and 16.8 / 15.4 and 14.0 / 12.9 ms for contours.
 
 ## Display modes
 

@@ -12,6 +12,7 @@ Subcommands:
   png       render one selection headlessly
   check     drive the window's handlers and check the display kernels
   grids     check a .trop capsule: its arrays, gridded quantities and their window
+  fields    compare the derived fields with the host's double-precision evaluation
 """
 from __future__ import annotations
 
@@ -37,7 +38,7 @@ def main(argv=None):
     p = argparse.ArgumentParser(description=__doc__.split("\n\n")[0],
                                 formatter_class=argparse.RawDescriptionHelpFormatter, epilog=__doc__)
     p.add_argument("command", nargs="?", default="view",
-                   choices=["view", "list", "compare", "bench", "png", "check", "grids"])
+                   choices=["view", "list", "compare", "bench", "png", "check", "grids", "fields"])
     p.add_argument("--archive", action="append", help="archive directory (repeatable)")
     p.add_argument("--roots", nargs="*", help="directories to search (default: runs/ and docs/runs/)")
     p.add_argument("--filter", help="substring an archive path must contain")
@@ -102,6 +103,13 @@ def main(argv=None):
         res = bench.run(infos, frames=args.frames, layout_only=args.layout_only, display_only=args.display_only,
                         options_only=args.options_only)
         (out / (args.json or "bench.json")).write_text(json.dumps(res, indent=1))
+        return
+    if args.command == "fields":
+        import check_fields
+        lines = []
+        check_fields.run(_archives(args), log=lambda t: (print(t, flush=True), lines.append(t)))
+        if args.json:
+            (out / args.json).write_text("\n".join(lines) + "\n", encoding="utf-8")
         return
     if args.command == "png":
         from tropoi.representation.visual.gpu_viewer import window
