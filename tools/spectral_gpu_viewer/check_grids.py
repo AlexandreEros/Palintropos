@@ -174,7 +174,7 @@ class GridDrive(Drive):
             self.click("r:longitude:x")
             self.click("r:vertical:slice")
             self.click("r:time:slice")
-            self.click("play:time")
+            self.play("time")
             self.draw(1)
         # one instant stays chosen across cadences
         first = next(q for q in available(archive) if q.grid is None)

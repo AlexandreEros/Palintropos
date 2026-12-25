@@ -58,6 +58,12 @@ software, never a planetary result:
 - **opt-in** — `tropoi viewer` shows the elevation of the surface and the geopotential: the
   hydrostatic Φ of a σ level, or the free surface of a shallow-water run. The stored logarithm of
   surface pressure and surface pressure itself are now two quantities.
+- **opt-in** — `tropoi viewer` has a new window: a map of exactly 2:1, a horizontal colour bar with
+  its limits beside it, a row for the slices and a track below it, and quantities by symbol and
+  name. Numbers use a power of ten in the unit instead of e-notation, contour labels sit in a gap
+  of their line, and H shows every key beside its control. The smallest window is now 1360 × 760.
+  Whole-run limits for the magnitude spectrum of a signed field no longer straddle zero, which had
+  washed out its triangle.
 - **opt-in** — `tropoi viewer` draws lines over its maps (O): oriented streamfunction contours for
   vorticity, streamlines of the conservative wind for divergence, geopotential height in km,
   isobars in hPa or bar for ln pₛ, and moving streamlines of the full wind for wind speed.

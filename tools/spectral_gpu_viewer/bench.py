@@ -36,9 +36,9 @@ from tropoi.representation.visual.gpu_viewer.archive import GpuArchive, gauss_no
 from tropoi.representation.visual.gpu_viewer.display import build
 from tropoi.representation.visual.gpu_viewer.catalog import available
 from tropoi.representation.visual.gpu_viewer.engine import Engine
-from tropoi.representation.visual.gpu_viewer.window import _stats
+from tropoi.representation.visual.gpu_viewer.measure import _stats
 
-PW, PH = 860, 560
+PW, PH = 948, 474
 
 
 def perspectives(info):
@@ -250,8 +250,7 @@ def bench_display(arch, frames=60, log=print):
                             latitude=lat0, longitude=lon0),
     }
     rgba = cp.empty((PH, PW), dtype=cp.uint32)
-    tiles = cp.empty(contours.tiles_for(PW, PH) + (3,), dtype=cp.int32)
-    lut_h = np.asarray(eng.fetch(eng.lut["sequential"]))
+    sheet = cp.empty(contours.sheet_shape(PW, PH), dtype=cp.int32)
     rows = []
     for name, sel in sels.items():
         lay = build(info, sel, PW, PH)
@@ -262,7 +261,7 @@ def bench_display(arch, frames=60, log=print):
             ix, iy = cp.asarray(lay["ix"]), cp.asarray(lay["iy"])
             cases = {"colour map": lambda: eng.present(vals, ix, iy, rgba, signed=signed),
                      "contours, no labels": lambda: eng.present_contours(vals, d["bx"], d["by"], rgba, signed=signed),
-                     "contours": lambda: eng.present_contours(vals, d["bx"], d["by"], rgba, tiles, signed=signed)}
+                     "contours": lambda: eng.present_contours(vals, d["bx"], d["by"], rgba, sheet, signed=signed)}
         else:
             cases = {"line": lambda: eng.present_line(vals, d["line"], rgba, profile=lay["y"] is not None,
                                                       dots=lay["dots"], signed=signed)}
@@ -277,9 +276,9 @@ def bench_display(arch, frames=60, log=print):
                 if i >= 5:                      # kernel loading and warm-up
                     ms[c].append(cp.cuda.get_elapsed_time(a, b))
             if "contours" in cases:
-                host, anchors, lims = eng.fetch(rgba), eng.fetch(tiles), eng.fetch(eng.lim)
+                host, labels, lims = eng.fetch(rgba), eng.fetch(sheet), eng.fetch(eng.lim)
                 t0 = time.perf_counter()
-                n = contours.stamp(host, anchors, lut_h, lims)
+                n = contours.stamp(host, labels, lims[2])
                 stamp.append((time.perf_counter() - t0) * 1e3)
         for c in cases:
             row = dict(result=name, display=c, samples=[int(v) for v in vals.shape], device_ms=_stats(ms[c]))

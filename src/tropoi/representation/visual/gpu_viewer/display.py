@@ -26,6 +26,7 @@ import numpy as np
 
 from .archive import native_nodes
 from .catalog import COORDINATES, QUANTITIES, coordinates, has_vertical
+from .figures import latitude_text, level_text, longitude_text, power_label, tick_text, tidy
 from .overlays import nice_step
 
 #: evaluated points (time x level x latitude x longitude) one frame may cost
@@ -226,12 +227,12 @@ def build(info, sel, pw: int, ph: int, budget: int = DEFAULT_BUDGET, sigma_scale
     return lay
 
 
-def value_ticks(lo: float, hi: float, npx: int, max_ticks: int = 8):
-    """(pixel, text) ticks of a value axis from lo to hi."""
+def value_ticks(lo: float, hi: float, npx: int, max_ticks: int = 8, e: int = 0):
+    """(pixel, text) ticks of a value axis from lo to hi, written in units of 10^e."""
     if not (math.isfinite(lo) and math.isfinite(hi) and hi > lo):
         return []
     step = nice_step((hi - lo) / max_ticks)
-    return [((k * step - lo) / (hi - lo) * npx, level_text(k * step, step))
+    return [((k * step - lo) / (hi - lo) * npx, tick_text(k * step, step, e))
             for k in range(math.ceil(lo / step - 1e-9), math.floor(hi / step + 1e-9) + 1)]
 
 
@@ -241,39 +242,11 @@ def log_ticks(lo: float, hi: float, npx: int, max_ticks: int = 8):
     if not (math.isfinite(lo) and math.isfinite(hi) and hi > lo):
         return []
     k = max(1, math.ceil((hi - lo) / max_ticks))
-    vals = [(e, 1) for e in range(math.ceil(lo), math.floor(hi) + 1) if e % k == 0]
+    at = [float(e) for e in range(math.ceil(lo), math.floor(hi) + 1) if e % k == 0]
     if hi - lo < 2:
-        vals += [(e, m) for e in range(math.floor(lo), math.ceil(hi) + 1) for m in (2, 5)
-                 if lo <= e + math.log10(m) <= hi]
-    return [((e + math.log10(m) - lo) / (hi - lo) * npx, power_text(e + math.log10(m))) for e, m in sorted(vals)]
-
-
-def power_text(x: float) -> str:
-    """10 ** x written briefly (a log10 value shown in its own units)."""
-    v = 10.0 ** x
-    return f"{v:.3g}" if 1e-3 <= v < 1e4 else f"{v:.2g}".replace("e+0", "e").replace("e-0", "e-").replace("e+", "e")
-
-
-def short_text(v: float) -> str:
-    """A limit in at most eight characters, so that it fits beside the colour bar."""
-    if v == 0 or 1e-3 <= abs(v) < 1e4:
-        return f"{v:.4g}"
-    m, e = f"{v:.2e}".split("e")
-    return f"{m}e{int(e)}"
-
-
-def level_text(v: float, step: float) -> str:
-    """A multiple of ``step`` written with the digits the step needs."""
-    if abs(v) < step * 1e-6:
-        return "0"
-    e = math.floor(math.log10(step))
-    sig = len(f"{step:.5e}".split("e")[0].rstrip("0").replace(".", ""))   # digits of the step
-    digits = max(0, sig - 1 - e)                   # decimals that resolve the step
-    top = math.floor(math.log10(abs(v)))
-    if top >= 6 or digits > 4:
-        m, x = f"{v:.{max(0, top + digits)}e}".split("e")
-        return f"{m.rstrip('0').rstrip('.') if '.' in m else m}e{int(x)}"
-    return f"{v:.{digits}f}"
+        at += [e + math.log10(m) for e in range(math.floor(lo), math.ceil(hi) + 1) for m in (2, 5)
+               if lo <= e + math.log10(m) <= hi]
+    return [((x - lo) / (hi - lo) * npx, power_label(x)) for x in sorted(at)]
 
 
 def ticks(spec, npx: int, max_ticks: int = 8):
@@ -289,7 +262,7 @@ def ticks(spec, npx: int, max_ticks: int = 8):
         step = 60 if c == "longitude" else 30
         for v in np.arange(-180, 181, step):
             if min(d0, d1) <= v <= max(d0, d1):
-                out.append((px(v), f"{v:g}"))
+                out.append((px(v), longitude_text(v) if c == "longitude" else latitude_text(v)))
     elif c in ("degree", "order"):
         hi = max(d0, d1)
         step = next(s for s in (1, 2, 5, 10, 20, 50, 100) if hi / s <= max_ticks)
@@ -302,7 +275,7 @@ def ticks(spec, npx: int, max_ticks: int = 8):
         step = next(s * mag for s in (1, 2, 5, 10) if s * mag >= raw)
         v = math.ceil(days0 / step) * step
         while v <= days1:
-            out.append((px(v * 86400.0), f"{v:g}"))
+            out.append((px(v * 86400.0), tidy(f"{v:g}")))
             v += step
     elif spec["scale"] == "linear":
         lo, hi = sorted((d0, d1))
@@ -318,11 +291,10 @@ def ticks(spec, npx: int, max_ticks: int = 8):
             k = max(1, math.ceil(len(dec) / max_ticks))
             cand = [c for c in dec if c[0] % k == 0]
         for e, mant in cand:
-            s = mant * 10.0 ** e
-            out.append((px(math.log(s)), f"{s:g}"))
+            out.append((px(math.log(mant * 10.0 ** e)), power_label(e + math.log10(mant))))
     return out
 
 
 __all__ = ["build", "ticks", "value_ticks", "level_text", "nice_step", "axis_spec", "pixel_map",
-           "pixel_bracket", "nearest_bracket", "line_geometry", "log_ticks", "power_text", "axis_counts", "expanded_count", "SIGMA_SCALES",
+           "pixel_bracket", "nearest_bracket", "line_geometry", "log_ticks", "axis_counts", "expanded_count", "SIGMA_SCALES",
            "DEFAULT_BUDGET", "has_vertical"]

@@ -12,6 +12,7 @@ import time
 
 from . import overlays
 from .catalog import COORDS, NOT_SPECTRAL, QUANTITIES, SPECTRA, unavailable
+from .figures import exponent, limit_text, scaled
 from .overlays import LINES, STREAMLINES
 from .state import here
 
@@ -26,7 +27,9 @@ KEYS = dict(SPACE="do_play", RIGHT="do_step_on", LEFT="do_step_back", UP="do_sel
             PLUS="do_faster", EQUAL="do_faster", NUM_ADD="do_faster", MINUS="do_slower", NUM_SUBTRACT="do_slower",
             S="do_save", H="do_help", ESCAPE="do_quit")
 #: buttons that do what a key does
-SWITCHES = dict(lines="do_lines", smooth="do_smooth", mass="do_mass", domain="do_domain", log="do_log")
+SWITCHES = dict(lines="do_lines", smooth="do_smooth", mass="do_mass", log="do_log", sigma="do_sigma_scale",
+                snap="do_snap", other_side="do_other_side", whole_band="do_whole_band", blend="do_blend",
+                faster="do_faster", slower="do_slower", layout="do_layout", save="do_save", help="do_help")
 #: the keys that end the typing of a number
 EDIT_KEYS = ("RETURN", "NUM_ENTER", "TAB", "ESCAPE")
 
@@ -50,8 +53,17 @@ class Controls:
                                     and not overlays.refusal(s.quantity, s.selection()))
 
     def disp(self):
-        """Display settings of the current quantity: limits and interval have its units."""
-        return self.st["disp"].setdefault(self.s.quantity, dict(mode="sweep", manual=None, step=None))
+        """Display settings of the values drawn: a quantity's, or those of its spectrum (power or
+        magnitude, linear or log), which have other units."""
+        s = self.s
+        view = (s.quantity, *((s.spec_value, s.spec_log) if s.spectral else ()))
+        return self.st["disp"].setdefault(view, dict(mode="sweep", manual=None, step=None, exponent=None))
+
+    def exponent(self, lims, most):
+        """The power of ten the values drawn between ``lims`` are shown in; log values have none."""
+        s, d = self.s, self.disp()
+        d["exponent"] = 0 if s.spectral and s.spec_log else exponent(*lims[:2], d["exponent"], most)
+        return d["exponent"]
 
     # -- keys ------------------------------------------------------------------------
     def key(self, name, shift=False):
@@ -106,11 +118,14 @@ class Controls:
         self.s.rng["longitude"].reverse()
 
     def do_whole_range(self, shift):
+        self.whole_range(self.s.selected)
+
+    def whole_range(self, c):
         s = self.s
-        if s.selected == "time":
+        if c == "time":
             s.trange = [0, s.info.times.size - 1]
         else:
-            s.rng[s.selected] = s.full_ranges()[s.selected]
+            s.rng[c] = s.full_ranges()[c]
 
     def do_sigma_scale(self, shift):
         self.s.sigma_scale = "log" if self.s.sigma_scale == "linear" else "linear"
@@ -120,6 +135,7 @@ class Controls:
 
     def do_lines(self, shift):
         self.st["lines"] = not self.st["lines"]
+        return overlays.refusal(self.s.quantity, self.s.selection()) if self.st["lines"] else ""
 
     def do_smooth(self, shift):
         self.st["smooth"] = not self.st["smooth"]
@@ -190,10 +206,16 @@ class Controls:
                 s.selected = what
         elif kind == "r":
             return s.set_role(*what.split(":"))
-        elif kind == "play":
-            return s.toggle_play(what)
-        elif kind == "sigma":
-            s.sigma_scale = what
+        elif kind == "play":                   # a slice of the slices row, or the track's
+            return s.toggle_play(what or None)
+        elif kind in ("step_on", "step_back"):
+            if s.track is not None:
+                s.step(s.track, 1 if kind == "step_on" else -1, self.blending())
+        elif kind == "whole":
+            self.whole_range(what)
+        elif kind == "domain":
+            if what != s.domain:
+                return self.do_domain(False)
         elif kind == "style":
             self.st["style"] = what
         elif kind == "value":
@@ -252,7 +274,7 @@ class Controls:
     def begin_edit(self, f):
         d = self.disp()
         v = d["step"] if f == "step" else d["manual"][f == "hi"] if d["mode"] == "manual" else None
-        self.st["edit"] = (f, "" if v is None else f"{v:g}")
+        self.st["edit"] = (f, "" if v is None else f"{scaled(v, d['exponent'] or 0):g}")
 
     def type(self, text):
         if self.st["edit"] is not None:
@@ -288,6 +310,7 @@ class Controls:
         f, text = st["edit"]
         st["edit"] = None
         d = self.disp()
+        e = d["exponent"] or 0                 # typed in the unit shown
         try:
             v = float(text) if text.strip() else None
             if v is not None and not math.isfinite(v):
@@ -299,24 +322,29 @@ class Controls:
             if v is not None and v <= 0:
                 st["msg"] = "the contour interval must be positive"
                 return
-            d["step"] = v
+            d["step"] = None if v is None else scaled(v, -e)
         elif v is None:
             if d["mode"] == "manual":
                 d["mode"], d["manual"] = "sweep", None
         else:
+            v = scaled(v, -e)
             before = d["manual"] if d["mode"] == "manual" else (st.get("last_lims") or (0.0, 1.0))[:2]
             now = (v, before[1]) if f == "lo" else (before[0], v)
             if not now[1] > now[0]:            # moving to another range: keep the span
                 span = before[1] - before[0]
                 now = (v, v + span) if f == "lo" else (v - span, v)
-                st["msg"] = f"limits set to {now[0]:g} – {now[1]:g}: the maximum must exceed the minimum"
+                st["msg"] = f"limits set to {limit_text(now[0], e)} – {limit_text(now[1], e)}: the maximum must exceed the minimum"
             d["manual"], d["mode"] = now, "manual"
+
+    def held(self, c):
+        """Coordinate ``c`` is being dragged: playback waits."""
+        return self.st["drag"] == "slider:" + c or self.st["drag"] == "track" and c == self.s.track
 
     # -- sliders ---------------------------------------------------------------------
     def grab(self, target, f):
-        """Press a slider ("slider:time", "band:degree") at the fraction ``f`` of its length."""
+        """Press a slider ("track", "slider:time", "band:degree") at the fraction ``f`` of its length."""
         self.st["drag"], self.st["knob"] = target, None
-        kind, c = target.split(":")
+        kind, _, c = target.partition(":")
         if kind == "slider" and self.s.scalar(c):
             self.s.selected = c
         self.drag(f)
@@ -325,7 +353,10 @@ class Controls:
         st, s = self.st, self.s
         if st["drag"] is None:
             return
-        kind, c = st["drag"].split(":")
+        kind, _, c = st["drag"].partition(":")
+        c = c or s.track                       # the track's own slider
+        if c is None:
+            return
 
         def nearer(a, b):                      # which end of a range follows the pointer
             return 0 if abs(f - a) <= abs(f - b) else 1

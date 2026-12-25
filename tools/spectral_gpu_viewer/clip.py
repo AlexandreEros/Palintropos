@@ -19,7 +19,7 @@ from tropoi.representation.visual.gpu_viewer import contours, display, overlays
 from tropoi.representation.visual.gpu_viewer.archive import GpuArchive
 from tropoi.representation.visual.gpu_viewer.engine import QUANTITIES, Engine, has_vertical
 from tropoi.representation.visual.gpu_viewer.strokes import LineLayer
-from tropoi.representation.visual.gpu_viewer.window import host_lut
+from tropoi.representation.visual.gpu_viewer.frames import host_lut
 
 SIZE, MAP, AT, FPS = (1920, 1080), (1740, 870), (100, 118), 30
 GROUND, TEXT, QUIET = "#0b1117", "#f1eee1", "#93a7ae"
@@ -32,7 +32,7 @@ class Film:
         self.eng = Engine(self.arch)
         self.layer = LineLayer(self.eng, *MAP, scale=1.6)
         self.rgba = cp.empty(MAP[::-1], cp.uint32)
-        self.tiles = cp.empty(contours.tiles_for(*MAP) + (3,), cp.int32)
+        self.sheet = cp.empty(contours.sheet_shape(*MAP), cp.int32)
         self.levels = has_vertical(info, self.q)
         self.sigma = want.get("sigma", 0.5)
         self.lay = display.build(info, self.selection(0.0, self.sigma), *MAP)
@@ -74,12 +74,11 @@ class Film:
         self.eng.present(values, *self.at, self.rgba, lut="signed" if self.q.signed else "sequential",
                          limits=limits, signed=self.q.signed)
         if self.hill:
-            self.layer.contours(self.hill[1], 1.0, 500.0, self.hill[0], self.lay, self.rgba, self.tiles)
-        legend, step = self.layer.draw(sel, self.lay, values, self.rgba, self.tiles, True, 1.0 / FPS)
+            self.layer.contours(self.hill[1], 1.0, 500.0, self.hill[0], self.lay, self.rgba, self.sheet)
+        legend, step = self.layer.draw(sel, self.lay, values, self.rgba, self.sheet, True, 1.0 / FPS)
         host = self.eng.fetch(self.rgba)
         if step:
-            from tropoi.representation.visual.gpu_viewer.strokes import inks
-            contours.stamp_plain(host, self.eng.fetch(self.tiles), step, *inks(self.q.id))
+            contours.stamp(host, self.eng.fetch(self.sheet), step)
         return host[::-1], legend
 
     def page(self, limits):
@@ -128,7 +127,7 @@ class Film:
                 text = lambda xy, s, size, fill=TEXT, anchor="la": self.text(xy, s, size, fill, anchor, d)  # noqa: E731
                 day = np.interp(state, np.arange(self.info.times.size), self.info.times) / 86400.0
                 text((AT[0] + MAP[0], 98), f"day {day:.1f}" + (f"     σ = {sigma:.3f}" if self.levels else ""), 26, anchor="rs")
-                text((AT[0], 1052), self.want.get("subtitle", legend), 18, QUIET, "lm")
+                text((AT[0], 1052), self.want.get("subtitle", legend[:1].upper() + legend[1:]), 18, QUIET, "lm")
                 if i in stills:
                     img.save(name.with_name(f"{name.stem}-{i:04d}.png"))
                 pipe.stdin.write(img.tobytes())

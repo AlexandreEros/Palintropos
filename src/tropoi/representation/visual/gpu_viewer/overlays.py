@@ -36,13 +36,13 @@ class Lines:
 
 
 LINES = {
-    "zeta": Lines(CONTOURS, "streamfunction contours", ("psi",), "the rotational wind follows the contours"),
-    "delta": Lines(STREAMLINES, "conservative wind streamlines", ("u_div", "v_div"),
+    "zeta": Lines(CONTOURS, "Streamfunction contours", ("psi",), "the rotational wind follows them"),
+    "delta": Lines(STREAMLINES, "Conservative wind", ("u_div", "v_div"),
                    "conservative wind ∇χ, the part of the wind that carries the divergence"),
-    "geopotential": Lines(CONTOURS, "geopotential height (km)", ()),
-    "free_surface_geopotential": Lines(CONTOURS, "geopotential height (km)", ()),
-    "ln_ps": Lines(CONTOURS, "isobars", ()),
-    "wind_speed": Lines(STREAMLINES, "wind streamlines", ("u", "v"), "full horizontal wind"),
+    "geopotential": Lines(CONTOURS, "Height contours", ()),
+    "free_surface_geopotential": Lines(CONTOURS, "Height contours", ()),
+    "ln_ps": Lines(CONTOURS, "Isobars", ()),
+    "wind_speed": Lines(STREAMLINES, "Wind streamlines", ("u", "v"), "full horizontal wind"),
 }
 
 #: contours aimed at between the extremes over the saved states

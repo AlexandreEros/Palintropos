@@ -180,16 +180,8 @@ function = "tropoi.representation.visual.gpu_viewer.archive.discover"
 reason = "blocking archive search used by tools/spectral_gpu_viewer and the tests; `tropoi viewer` polls archive.Search instead"
 
 [[excluded]]
-function = "tropoi.representation.visual.gpu_viewer.window.render_png"
+function = "tropoi.representation.visual.gpu_viewer.frames.render_png"
 reason = "headless render of one selection, used by tools/spectral_gpu_viewer (png); no workflow starts here"
-
-[[excluded]]
-function = "tropoi.representation.visual.gpu_viewer.display.value_ticks"
-reason = "axis helper of the GPU viewer window, picked by a conditional expression static analysis does not follow"
-
-[[excluded]]
-function = "tropoi.representation.visual.gpu_viewer.display.log_ticks"
-reason = "axis helper of the GPU viewer window, picked by a conditional expression static analysis does not follow"
 
 [[excluded]]
 function = "tropoi.numerics.cuda_libraries.install"
