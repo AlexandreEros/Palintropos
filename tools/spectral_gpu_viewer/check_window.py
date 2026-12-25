@@ -867,7 +867,7 @@ class Texts(Drive):
         self.st["text_at"] = 0.0
         self.fire("on_draw")
         self.views += 1
-        words = self.canvas.words()
+        words = {**dict.fromkeys(self.canvas.boxes(), "an icon"), **self.canvas.words()}
         for k, (text, width, room) in self.canvas.cut.items():
             self.faults.setdefault(f"{'/'.join(k)} needs {width} of {room:.0f} px: {text!r}", where)
         at = {k: Box(*b) for k, b in self.canvas.boxes().items()}

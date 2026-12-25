@@ -10,15 +10,15 @@ from pyglet import gl
 
 import pyglet
 
-from . import contours, display, overlays
+from . import contours, display, icons, overlays
 from .catalog import COORDS
 from .controls import FIELDS, LIMIT_MODES
 from .figures import limit_text, unit_text, with_unit
 from .layout import Box, middle
 from .overlays import LINES
 from .state import DERIVED, FLUXES, ROLE_BUTTONS, STORED, SURFACE, here
-from .theme import ACCENT, BACKGROUND, BORDER, DIM, ON_ACCENT, PANEL, PLOT, RAISED, SOFT, TEXT, WELL
-from .wording import (axis_text, description, op_text, quantity_text, reduction_text, row_text, run_text, speed_text,
+from .theme import ACCENT, BACKGROUND, BORDER, COORDINATE, DIM, ON_ACCENT, PANEL, PLOT, RAISED, SOFT, TEXT, WELL
+from .wording import (axis_note, description, op_text, quantity_text, reduction_text, row_text, run_text, speed_text,
                       title, units, value_text)
 
 PLAY = {False: "▶", True: "❚❚"}     # the button that plays a slice, by whether it is playing
@@ -46,11 +46,11 @@ class Piece:
     def draw(self, *what):
         raise NotImplementedError
 
-    def button(self, name, box, text, on=False, enabled=True, size=8, plain=False):
+    def button(self, name, box, text, on=False, enabled=True, size=8, plain=False, lit=ACCENT):
         """A button: raised, or part of a group (``plain``); lit when ``on``, dimmed when it cannot act."""
         c = self.canvas
         if on:
-            c.rect("b:" + name, box, ACCENT, 3, 4)
+            c.rect("b:" + name, box, lit, 3, 4)
         elif not plain:
             c.frame("b:" + name, box, PANEL if self.name != "plot" else BACKGROUND, z=1, radius=4)
         c.text("t:" + name, round(box.cx), round(box.cy), text, size,
@@ -61,11 +61,27 @@ class Piece:
         a, b = boxes[0], boxes[-1]
         self.canvas.frame("g:" + name, Box(a.x - 3, a.y - 2, b.right - a.x + 6, a.h + 4), WELL, radius=5)
 
-    def slider(self, name, box, spans, knobs, tall=12):
+    def icon(self, c, x, y, colour=None, z=4):
+        """The icon of the coordinate in slot ``c``, upright, centred at (x, y)."""
+        self.canvas.stencil("icon:" + c, x - icons.SIZE // 2, y - icons.SIZE // 2, icons.mask(c),
+                            colour or COORDINATE[c], z)
+
+    def chip(self, c, box, text, turned=False):
+        """The label of the coordinate in slot ``c``: its icon and name in a frame of its colour."""
+        canvas, room = self.canvas, max(box.w, box.h) - 28
+        canvas.frame("chip:" + c, box, WELL, COORDINATE[c])
+        if turned:
+            self.icon(c, box.cx, box.bottom - 13)
+            canvas.text("name:" + c, box.cx, box.y + 6 + room / 2, text, 8.5, TEXT, "center", room, True, turn=-90)
+        else:
+            self.icon(c, box.x + 13, box.cy)
+            canvas.text("name:" + c, box.x + 23 + room / 2, box.cy, text, 8.5, TEXT, "center", room, True)
+
+    def slider(self, name, box, spans, knobs, tall=12, colour=ACCENT):
         c = self.canvas
         c.rect(f"s:{name}", box, BORDER, 2)
         for k, (a, b) in enumerate(spans):
-            c.rect(f"s:{name}:{k}", Box(box.x + a * box.w, box.y, max((b - a) * box.w, 0), box.h), ACCENT, 3)
+            c.rect(f"s:{name}:{k}", Box(box.x + a * box.w, box.y, max((b - a) * box.w, 0), box.h), colour, 3)
         for k, f in enumerate(knobs):
             c.rect(f"k:{name}:{k}", Box(round(box.x + f * box.w) - 3, box.cy - tall / 2, 6, tall), TEXT, 5, 3)
 
@@ -113,20 +129,25 @@ class Plot(Piece):
         for a, n in (("x", p.w), ("y", p.h)):
             spec = lay[a]
             if spec is not None:
-                ticks, label = display.ticks(spec, n), axis_text(spec)
+                ticks, label = display.ticks(spec, n), axis_note(spec)
             elif kind == "line":
                 ticks = (display.log_ticks(*lims[:2], n) if log else
                          display.value_ticks(*lims[:2], n, e=e))
                 label = f"{symbol}, {value}" if value else symbol
             else:
                 ticks, label = [], ""
-            self.axis(a, ticks, label, kind == "line")
+            c_ = next((k for k, role in s.role.items() if role == a), None) if spec is not None else None
+            self.axis(a, ticks, label, kind == "line", c_)
         c.text("value", p.x + p.w / 2, p.y + p.h / 2, "" if kind != "value" else
                f"10^{limit_text(lims[0])} {unit}" if log else with_unit(limit_text(lims[0], e), units(s), e),
                28, TEXT, "center")
 
-    def axis(self, a, ticks, label, grid):
+    def axis(self, a, ticks, label, grid, k):
+        """Ticks and label of axis ``a``: the coordinate ``k`` with a note, or the values of a line."""
         c, at, p = self.canvas, self.at, self.at.plot
+        box = at.chips(self.controls.s).get(k)
+        if box is not None:
+            self.chip(k, box, self.controls.s.name(k), a == "y")
         if a == "x":
             for k, (x, text) in enumerate(ticks):
                 x += p.x
@@ -134,7 +155,10 @@ class Plot(Piece):
                 if grid:
                     c.rect(f"xg{k}", (x, p.y, 1, p.h), SOFT, 5, alpha=40)
                 c.text(f"xt{k}", x, at.ticks_y, text, 8, SOFT, "center")
-            c.text("xlabel", p.x + p.w / 2, at.xlabel_y, label, 8.5, TEXT, "center")
+            if box is None:
+                c.text("xlabel", p.cx, at.xlabel_y, label, 8.5, TEXT, "center")
+            else:
+                c.text("xlabel", box.right + 9, at.xlabel_y, label, 8, SOFT)
         else:
             for k, (y, text) in enumerate(ticks):
                 y = p.bottom - y
@@ -142,7 +166,10 @@ class Plot(Piece):
                 if grid:
                     c.rect(f"yg{k}", (p.x, y, p.w, 1), SOFT, 5, alpha=40)
                 c.text(f"yt{k}", p.x - 7, min(max(y, p.y + 5), p.bottom - 5), text, 8, SOFT, "right", p.x - 22)
-            c.text("ylabel", at.ylabel_x, p.y + p.h / 2, label, 8.5, TEXT, "center", turn=-90)
+            if box is None:
+                c.text("ylabel", at.ylabel_x, p.cy, label, 8.5, TEXT, "center", turn=-90)
+            else:                              # above the name, as it reads upwards
+                c.text("ylabel", box.cx, box.y - 9, label, 8, SOFT, turn=-90)
 
 
 class ColourBar(Piece):
@@ -213,12 +240,12 @@ class Track(Piece):
         p, boxes, track = at.plot, at.controls(s), at.track
         c.rect("ground", (0, at.strip, at.px, at.status - at.strip), PANEL, 0)
         c.rect("rule", (0, at.strip, at.px, 1), BORDER, 1)
-        rows = at.slice_boxes(s)
+        rows, chips = at.slice_boxes(s), at.chips(s)
         for k, box in rows.items():
             can = s.role[k] == "slice"
             self.button("play:" + k, boxes["play:" + k], PLAY[False], enabled=can, plain=True)
-            t = c.text("name:" + k, box.x + 32, box.cy, s.name(k), 8.5, TEXT, bold=True)
-            x = box.x + 32 + t.content_width + 8
+            self.chip(k, chips[k], s.name(k))
+            x = chips[k].right + 6
             text = value_text(s, k)[0] if can else f"{op_text(s, k)}, {reduction_text(s, k)}"
             c.text("what:" + k, x, box.cy, text, 7.5, SOFT, room=box.right - x)
         if not rows:
@@ -236,13 +263,12 @@ class Track(Piece):
             c.text("note", x, y + 12, "Every coordinate is on the plot or reduced", 8, SOFT)
             c.rect("line", track, BORDER, 2)
             return
-        c.text("owner", x, y - 8, s.name(k), 9.5, TEXT, bold=True, room=100)
-        c.text("on", x, y + 12, "on the track", 8, SOFT)
+        self.chip(k, chips[k], s.name(k))
         value, note = value_text(s, k)
         c.text("big", x + 106, y - 8, value, 13, TEXT, bold=True, room=track.x - x - 116)
         c.text("note", x + 106, y + 12, note, 8, SOFT, room=track.x - x - 116)
         f = s.frac(k)
-        self.slider("track", track, [(0.0, f)], [f], 24)
+        self.slider("track", track, [(0.0, f)], [f], 24, COORDINATE[k])
         for j, (g, text) in enumerate(self.ticks(s, k)):
             c.rect(f"m{j}", (track.x + g * track.w, track.bottom + 5, 1, 4), DIM)
             c.text(f"mt{j}", track.x + g * track.w, track.bottom + 18, text, 7.5, SOFT, "center")
@@ -347,12 +373,13 @@ class Panel(Piece):
             y, name = at.row_y(k), self.boxes["c:" + k]
             if k == s.selected and there:
                 c.rect("b:c:" + k, name, RAISED, 1, 4)
-            c.text("c:" + k, at.x, y, s.name(k), 8.5, TEXT if there else DIM, bold=k == s.selected, room=76)
+            self.icon(k, at.x + 5, y, COORDINATE[k] if there else DIM)
+            c.text("c:" + k, at.x + 17, y, s.name(k), 8.5, TEXT if there else DIM, bold=k == s.selected, room=62)
             c.rect("well:" + k, Box(at.cells, y - 10, 37 * 6, 20), WELL, 1, 4)
             for b in ROLE_BUTTONS if there else ():
                 on = role == b or role == "reduce" and s.op[k] == b
                 text = (op_text(s, k) if role == "reduce" else b) if on else "·" if s.allowed(k, b)[0] else ""
-                self.button(f"r:{k}:{b}", self.boxes[f"r:{k}:{b}"], text, on, plain=True)
+                self.button(f"r:{k}:{b}", self.boxes[f"r:{k}:{b}"], text, on, plain=True, lit=COORDINATE[k])
             text, box = row_text(s, k), sliders.get("slider:" + k)
             right = self.boxes["whole:" + k].x if "whole:" + k in self.boxes else at.x + at.inner
             if k == "longitude" and "other_side" in self.boxes:
@@ -367,7 +394,7 @@ class Panel(Piece):
                     self.slider(k, box, (), [s.frac(k)])
                 else:
                     a, b = s.range_fracs(k)
-                    self.slider(k, box, [(a, b)] if a <= b else [(a, 1.0), (0.0, b)], [a, b])
+                    self.slider(k, box, [(a, b)] if a <= b else [(a, 1.0), (0.0, b)], [a, b], colour=COORDINATE[k])
             c.text("w:" + k, x, y + 20, text, 7.5, SOFT if there else DIM, room=right - x - 3)
 
     def band(self, s):

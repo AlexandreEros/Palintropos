@@ -167,6 +167,20 @@ The plot is a 948 × 474 frame at the default window size (1360 × 760, which is
 
 H shows every key beside its control.
 
+**Coordinates.** Each kind of coordinate has one icon and one colour wherever its label is: on an
+axis, in the slices row, on the track and in the panel.
+
+| Coordinate | Icon | Colour |
+|---|---|---|
+| Longitude, or order m | a circle with two meridians | yellow-green |
+| Latitude, or degree n | a circle with two parallels | coral |
+| Vertical: σ or depth | three stacked arcs | violet |
+| Time | a clock | near white |
+
+The icon carries the identity, so they can be told apart without colour; it stays upright on the
+turned label of the vertical axis. The colours are never used inside the plot, where colour is a
+value. Icons are in [`icons.py`](icons.py), colours in [`theme.py`](theme.py).
+
 **Ranges.** A reduced σ, latitude or longitude also has two knobs: the mean,
 minimum or maximum covers only the native samples between them (ends
 included), and the coloured part of the slider shows which. The slices row gives the

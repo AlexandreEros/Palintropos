@@ -54,6 +54,11 @@ def middle(x, cy, w, h):
     return Box(x, cy - h / 2, w, h)
 
 
+def chip_width(name):
+    """The width of the label of a coordinate: icon, name and the space around them, in any font."""
+    return 34 + 7 * len(name)
+
+
 class Layout:
     def __init__(self, w, h):
         if w < SMALLEST[0] or h < SMALLEST[1]:
@@ -105,6 +110,21 @@ class Layout:
                 x += w[qid] + 2
         return out
 
+    def chips(self, s):
+        """{coordinate: box} of the labels with an icon: an axis's, those of the slices row and the track's."""
+        p, out = self.plot, {}
+        for c in COORDS:
+            role, w = s.role[c], chip_width(s.name(c))
+            if role == "x":
+                out[c] = Box(round(p.cx - w / 2), self.xlabel_y - 10, w, 20)
+            elif role == "y":                  # turned: it reads upwards
+                out[c] = Box(1, round(p.cy - w / 2), 20, w)
+            elif c == s.track:
+                out[c] = middle(LEFT + 64, self.track_y, w, 22)
+            elif role != "none":
+                out[c] = middle(self.slice_boxes(s)[c].x + 26, self.slices_y, w, 20)
+        return out
+
     # -- what can be clicked -----------------------------------------------------------
     def others(self, s):
         """The coordinates of the slices row: every slice and reduction but the track's."""
@@ -112,9 +132,9 @@ class Layout:
 
     def slice_boxes(self, s):
         """Where the parts of the slices row start: {coordinate: box}."""
-        w = self.plot.right - LEFT
+        w = self.plot.right - 20
         n = max(len(self.others(s)), 2)
-        return {c: middle(LEFT + k * w / n, self.slices_y, w / n - 4, 24) for k, c in enumerate(self.others(s))}
+        return {c: middle(20 + k * w / n, self.slices_y, w / n - 4, 24) for k, c in enumerate(self.others(s))}
 
     def controls(self, s):
         """{button: box} of all that can be clicked in the state ``s``."""

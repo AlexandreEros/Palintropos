@@ -10,7 +10,7 @@ from pathlib import Path
 import numpy as np
 import pytest
 
-from tropoi.representation.visual.gpu_viewer import contours, display, figures, wording
+from tropoi.representation.visual.gpu_viewer import contours, display, figures, icons, theme, wording
 from tropoi.representation.visual.gpu_viewer.archive import describe, gauss_nodes
 from tropoi.representation.visual.gpu_viewer.catalog import COORDS, QUANTITIES
 from tropoi.representation.visual.gpu_viewer.controls import KEYS, SWITCHES
@@ -49,7 +49,8 @@ def states():
 def test_controls_are_inside_the_window_and_apart(size):
     at = Layout(*size)
     for s in states():
-        boxes = {**at.controls(s), "plot": at.plot, **{f"slider {k}": b for k, b in at.sliders(s).items()}}
+        boxes = {**at.controls(s), "plot": at.plot, **{f"label {c}": b for c, b in at.chips(s).items()},
+                 **{f"slider {k}": b for k, b in at.sliders(s).items()}}
         for k, b in boxes.items():
             assert 0 <= b.x and b.right <= at.w and 0 <= b.y and b.bottom <= at.h, (k, b)
         for (j, a), (k, b) in itertools.combinations(boxes.items(), 2):
@@ -107,10 +108,39 @@ def test_the_pointer_finds_what_it_points_at():
 
 def test_the_drawing_needs_no_window():
     code = ("import sys; sys.modules['cupy'] = None; sys.modules['pyglet'] = None\n"
-            "from tropoi.representation.visual.gpu_viewer import layout, theme, wording\n")
+            "from tropoi.representation.visual.gpu_viewer import icons, layout, theme, wording\n")
     done = subprocess.run([sys.executable, "-c", code], capture_output=True, text=True)
     assert done.returncode == 0, done.stderr
     assert set(SWITCHES.values()) <= set(KEYS.values())
+
+
+# -- the icons of the coordinates --------------------------------------------------------
+
+def test_the_icons_differ_as_shapes():
+    """In grey, with any brightness: the best match of one icon by another still misses a fifth of its ink."""
+    masks = {c: icons.mask(c).astype(float) for c in COORDS}
+    for c, m in masks.items():
+        assert m.shape == (icons.SIZE, icons.SIZE) and m.max() == 255
+        assert not m[[0, -1], 0].any() and not m[[0, -1], -1].any()
+    for a, b in itertools.permutations(COORDS, 2):
+        m, other = masks[a], masks[b]
+        fit = (m * other).sum() / (other * other).sum()
+        assert np.abs(m - fit * other).sum() > 0.2 * m.sum(), (a, b)
+
+
+def test_a_quarter_turn_would_confuse_two_icons():
+    """Why the icon of a turned label stays upright: turned, latitude is nearer to longitude than to itself."""
+    lat, lon = icons.mask("latitude").astype(float), icons.mask("longitude").astype(float)
+    turned = np.rot90(lat)
+    assert np.abs(turned - lon).sum() < np.abs(turned - lat).sum()
+
+
+def test_each_coordinate_has_one_label_off_the_grid():
+    at = Layout(*SMALLEST)
+    for s in states():
+        chips = at.chips(s)
+        assert set(chips) == {c for c in COORDS if s.role[c] != "none"} <= set(theme.COORDINATE)
+        assert all((b.h > b.w) == (s.role[c] == "y") for c, b in chips.items() if len(s.name(c)) > 1)
 
 
 # -- numbers ---------------------------------------------------------------------------

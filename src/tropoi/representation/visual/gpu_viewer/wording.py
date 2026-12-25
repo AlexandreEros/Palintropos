@@ -125,14 +125,14 @@ def description(s, plan) -> str:
     return " · ".join(parts)
 
 
-def axis_text(spec) -> str:
-    """The label of a coordinate's axis; its ticks carry °N and °E."""
+def axis_note(spec) -> str:
+    """What stands beside the name of an axis; the ticks of latitude and longitude carry °N and °E."""
     c = spec["coordinate"]
     if c in ("latitude", "longitude"):
-        return c
-    if c == "time":
-        return "time (days of 86 400 s)"
-    return spec["label"]
+        return ""
+    if c in ("degree", "order"):
+        return "total wavenumber" if c == "degree" else "zonal wavenumber"
+    return spec["label"].partition("(")[2].rstrip(")")
 
 
 def samples(lay) -> str:
@@ -191,5 +191,5 @@ def speed_text(s, c, speed) -> str:
     return f"{speed / 200 * (180 if c == 'latitude' else 360):.3g}°/s"
 
 
-__all__ = ["axis_text", "value_text", "range_text", "reduction_text", "op_text", "title", "units",
+__all__ = ["axis_note", "value_text", "range_text", "reduction_text", "op_text", "title", "units",
            "description", "samples", "run_text", "quantity_text", "row_text", "speed_text"]
