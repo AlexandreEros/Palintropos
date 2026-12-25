@@ -268,7 +268,7 @@ def test_the_next_run_keeps_the_choice_when_it_can(s, ben2):
 def test_the_picker_asks_for_the_surface_pressure_once(ben2):
     asked = []
     st = dict(state=State(ben2), disp={}, interp=False, lines=False, msg="", pending=None, edit=None, carry=None)
-    c = Controls(st, SimpleNamespace(log_ps=lambda: (asked.append("ps"), (LOW, HIGH))[1], rearrange=lambda: None,
+    c = Controls(st, SimpleNamespace(ready=lambda: True, log_ps=lambda: (asked.append("ps"), (LOW, HIGH))[1], rearrange=lambda: None,
                                      level_geopotential=lambda: (asked.append("Φ"), ENGINE.level_geopotential())[1]))
     c.click("vertical:pressure")
     assert c.s.info.vertical == "pressure" and c.disp()["mode"] == "sweep"

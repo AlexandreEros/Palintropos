@@ -151,6 +151,8 @@ class Controls:
 
     def set_vertical(self, kind):
         if not self.s.not_on(kind):
+            if not self.jobs.ready():          # learning reads the GPU, which would block the window
+                return "the GPU has not finished the last frame: choose it again when it has"
             self.s.learn(kind, self.jobs)
         return self.s.set_vertical(kind)
 

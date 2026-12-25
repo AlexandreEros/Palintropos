@@ -9,6 +9,8 @@ stepping another slice leaves the track alone. H shows every key beside its cont
 """
 from __future__ import annotations
 
+import os
+import sys
 import time
 from dataclasses import dataclass
 from pathlib import Path
@@ -17,7 +19,7 @@ from types import SimpleNamespace
 import cupy as cp
 import numpy as np
 
-from . import surfaces
+from . import card, surfaces
 from .archive import GpuArchive
 from .cascade import Flux
 from .controls import EDIT_KEYS, KEYS, Controls
@@ -79,7 +81,8 @@ def run(infos, args: Options, start=0, drive=None, opening=None):
               speed=dict(time=12.0, vertical=20.0, latitude=20.0, longitude=20.0),
               sweep=None, sweep_key=None, sweep_due=0.0, drag=None, grabbed=None, carry=None, frames=[], plot=[pw, ph],
               last=time.perf_counter(), dt=0.0, pending=None, msg="", layout_key=None, lay=None, text_at=0.0,
-              measure=None, flip_ms=[], draw_ms=[], split=[0, 0, 0, 0])
+              measure=None, flip_ms=[], draw_ms=[], split=[0, 0, 0, 0],
+              card=card.Card(cp.cuda.Device().pci_bus_id), flight=None, sent=0.0, late=0.0, slow=None, todo=[])
 
     def save():
         Path(args.out).mkdir(parents=True, exist_ok=True)
@@ -123,10 +126,27 @@ def run(infos, args: Options, start=0, drive=None, opening=None):
         st["sweep"] = st["sweep_key"] = None
         win.set_caption(f"Palintropos viewer · {info.label} · {st['arch'].nbytes / 2**20:.0f} MiB on the GPU")
 
+    def arrived():
+        """Whether the last frame started is finished. The window waits for it only briefly at a time, so its
+        controls answer while the GPU does not; nothing more is started meanwhile."""
+        ready = st["flight"] is None or card.wait(lambda: st["flight"].done)
+        st["late"] = 0.0 if ready else time.perf_counter() - st["sent"]
+        return ready
+
+    def in_turn(job):
+        """``job`` uses the GPU and would block behind a frame that does not finish: it then waits in st["todo"]."""
+        def ask(*args):
+            if arrived():
+                job(*args)
+            else:
+                st["todo"].append((job, args))
+        return ask
+
     controls = Controls(st, SimpleNamespace(
-        open_archive=open_archive, log_ps=lambda: st["eng"].log_ps(),
-        level_geopotential=lambda: st["eng"].level_geopotential(), rearrange=rearrange, save=save, toggle_help=toggle_help,
-        set_layout=lambda name: st["eng"].set_layout(name, st["state"].q), quit=pyglet.app.exit))
+        open_archive=in_turn(open_archive), ready=arrived, log_ps=lambda: st["eng"].log_ps(),
+        level_geopotential=lambda: st["eng"].level_geopotential(), rearrange=in_turn(rearrange), save=save,
+        toggle_help=toggle_help, set_layout=in_turn(lambda name: st["eng"].set_layout(name, st["state"].q)),
+        quit=pyglet.app.exit))
     frames = Frames(st, controls, pw, ph)
     plot, about, bar, track, panel, status, keys, carried = (
         piece(canvas, at, controls) for piece in (Plot, About, ColourBar, Track, Panel, Status, Shortcuts, Carried))
@@ -137,15 +157,34 @@ def run(infos, args: Options, start=0, drive=None, opening=None):
             return st["msg"]
         if st["help"]:
             return at.tags(st["state"])[1]
+        if st["slow"] and time.perf_counter() < st["slow"][0]:
+            return st["slow"][1]
         if fr["contour"] and fr["step"] and lims[2] > fr["step"] * 1.0001:
             step = with_unit(limit_text(fr["step"], e), units(st["state"]), e)
             return (f"an interval of {step} would draw more than {MAX_LEVELS} levels; "
                     f"drawn every {limit_text(lims[2], e)}")
         return ""
 
-    def show(fr, now):
-        t0 = time.perf_counter()
-        fr["ev"].synchronize()
+    def submit(slot, now):
+        """Start the next frame. One that took long to start, on a card short of memory, is explained."""
+        t = time.perf_counter()
+        fr = frames.submit(slot, now)
+        took = time.perf_counter() - t
+        if fr is not None:
+            st["flight"], st["sent"] = fr["ev"], t
+        if took > card.LATE and st["card"].short():
+            st["slow"] = (t + took + card.STAYS, card.notice(took, st["card"], waiting=False))
+        return fr
+
+    def waiting():
+        """The last picture stays; the panel and the track follow the controls."""
+        panel.update(len(infos))
+        track.update(controls.blending())
+        text = card.notice(st["late"], st["card"]) if st["late"] > card.LATE else st["msg"]
+        if text:
+            status.update(text, "", st["layout"], "", st["help"])
+
+    def show(fr, now, t0):
         lims = tuple(float(v) for v in frames.host_lims[fr["slot"]][:3])
         t1 = time.perf_counter()
         # fewer digits fit beside a value axis than along the colour bar
@@ -180,20 +219,27 @@ def run(infos, args: Options, start=0, drive=None, opening=None):
         now = time.perf_counter()
         if "drawn" in st:
             st["flip_ms"].append((now - st["drawn"]) * 1e3)
-        dt = now - st["last"]
-        st["frames"].append(dt)
-        st["frames"] = st["frames"][-30:]
-        st["last"], st["dt"] = now, min(dt, 0.1)
-        if st["pending"] is None:
-            st["pending"] = frames.submit(0, now)
-        fr = st["pending"]
-        if fr is not None:
-            show(fr, now)
+        dt = now - st["last"]                  # since the last frame shown: playback keeps its pace through a wait
+        st["dt"] = min(dt, 0.1)
+        ready = arrived()
+        while ready and st["todo"]:
+            job, args = st["todo"].pop(0)
+            job(*args)
+        if ready and st["pending"] is None:
+            st["pending"] = submit(0, now)
+            ready = st["pending"] is None or arrived()
+        fr = st["pending"] if ready else None
+        if ready:
+            st["frames"], st["last"] = [*st["frames"][-29:], dt], now
+        if not ready:
+            waiting()
+        elif fr is not None:
+            show(fr, now, now)
             s = st["state"]
             p = s.playing
             if p is not None and not controls.held(p):
                 s.advance(p, dt, st["speed"][p], controls.blending())
-            st["pending"] = frames.submit(1 - fr["slot"], now)
+            st["pending"] = submit(1 - fr["slot"], now)
         else:                                  # the engine refused the selection
             panel.update(len(infos))
             track.update(controls.blending())
@@ -262,6 +308,11 @@ def run(infos, args: Options, start=0, drive=None, opening=None):
     pyglet.app.run(interval=0 if args.fps <= 0 else 1.0 / args.fps)
     res = st["measure"].results if st["measure"] is not None else None
     win.close()
+    if st["late"] > card.LATE and not st["flight"].done:
+        # CUDA's own clean-up would wait for the frame, perhaps for good, and leave the process behind
+        print("the GPU has not finished the last frame; leaving without it", file=sys.stderr, flush=True)
+        sys.stdout.flush()
+        os._exit(1)
     return res
 
 
