@@ -3400,6 +3400,207 @@
       "qualname": "Spectrum"
     },
     {
+      "decorators": [],
+      "external_bases": [],
+      "id": "tropoi.representation.visual.gpu_viewer.controls.Controls",
+      "members": [
+        {
+          "kind": "method",
+          "name": "__init__"
+        },
+        {
+          "kind": "method",
+          "name": "_click"
+        },
+        {
+          "kind": "method",
+          "name": "backspace"
+        },
+        {
+          "kind": "method",
+          "name": "begin_edit"
+        },
+        {
+          "kind": "method",
+          "name": "blending"
+        },
+        {
+          "kind": "method",
+          "name": "changed"
+        },
+        {
+          "kind": "method",
+          "name": "click"
+        },
+        {
+          "kind": "method",
+          "name": "commit"
+        },
+        {
+          "kind": "method",
+          "name": "disp"
+        },
+        {
+          "kind": "method",
+          "name": "do_archive"
+        },
+        {
+          "kind": "method",
+          "name": "do_blend"
+        },
+        {
+          "kind": "method",
+          "name": "do_contours"
+        },
+        {
+          "kind": "method",
+          "name": "do_domain"
+        },
+        {
+          "kind": "method",
+          "name": "do_faster"
+        },
+        {
+          "kind": "method",
+          "name": "do_help"
+        },
+        {
+          "kind": "method",
+          "name": "do_layout"
+        },
+        {
+          "kind": "method",
+          "name": "do_limits"
+        },
+        {
+          "kind": "method",
+          "name": "do_lines"
+        },
+        {
+          "kind": "method",
+          "name": "do_log"
+        },
+        {
+          "kind": "method",
+          "name": "do_mass"
+        },
+        {
+          "kind": "method",
+          "name": "do_other_side"
+        },
+        {
+          "kind": "method",
+          "name": "do_phase"
+        },
+        {
+          "kind": "method",
+          "name": "do_play"
+        },
+        {
+          "kind": "method",
+          "name": "do_quantity"
+        },
+        {
+          "kind": "method",
+          "name": "do_quit"
+        },
+        {
+          "kind": "method",
+          "name": "do_save"
+        },
+        {
+          "kind": "method",
+          "name": "do_select_down"
+        },
+        {
+          "kind": "method",
+          "name": "do_select_up"
+        },
+        {
+          "kind": "method",
+          "name": "do_sigma_scale"
+        },
+        {
+          "kind": "method",
+          "name": "do_slower"
+        },
+        {
+          "kind": "method",
+          "name": "do_smooth"
+        },
+        {
+          "kind": "method",
+          "name": "do_snap"
+        },
+        {
+          "kind": "method",
+          "name": "do_step_back"
+        },
+        {
+          "kind": "method",
+          "name": "do_step_on"
+        },
+        {
+          "kind": "method",
+          "name": "do_whole_band"
+        },
+        {
+          "kind": "method",
+          "name": "do_whole_range"
+        },
+        {
+          "kind": "method",
+          "name": "drag"
+        },
+        {
+          "kind": "method",
+          "name": "end_edit"
+        },
+        {
+          "kind": "method",
+          "name": "grab"
+        },
+        {
+          "kind": "method",
+          "name": "key"
+        },
+        {
+          "kind": "method",
+          "name": "release"
+        },
+        {
+          "kind": "property",
+          "name": "s"
+        },
+        {
+          "kind": "method",
+          "name": "set_mode"
+        },
+        {
+          "kind": "method",
+          "name": "set_value"
+        },
+        {
+          "kind": "method",
+          "name": "show_quantity"
+        },
+        {
+          "kind": "method",
+          "name": "type"
+        },
+        {
+          "kind": "method",
+          "name": "wheel"
+        },
+        {
+          "kind": "method",
+          "name": "why_not"
+        }
+      ],
+      "module": "tropoi.representation.visual.gpu_viewer.controls",
+      "qualname": "Controls"
+    },
+    {
       "decorators": [
         "dataclass"
       ],
@@ -3622,6 +3823,35 @@
       ],
       "module": "tropoi.representation.visual.gpu_viewer.engine",
       "qualname": "Uploader"
+    },
+    {
+      "decorators": [],
+      "external_bases": [],
+      "id": "tropoi.representation.visual.gpu_viewer.frames.Frames",
+      "members": [
+        {
+          "kind": "method",
+          "name": "__init__"
+        },
+        {
+          "kind": "method",
+          "name": "layout_for"
+        },
+        {
+          "kind": "method",
+          "name": "limits_for"
+        },
+        {
+          "kind": "method",
+          "name": "submit"
+        },
+        {
+          "kind": "method",
+          "name": "sweep_limits"
+        }
+      ],
+      "module": "tropoi.representation.visual.gpu_viewer.frames",
+      "qualname": "Frames"
     },
     {
       "decorators": [

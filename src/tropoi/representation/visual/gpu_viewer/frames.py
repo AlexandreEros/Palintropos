@@ -1,0 +1,196 @@
+"""The frames of the window: what the selection shows, computed on the GPU into host buffers.
+
+``submit`` starts a frame and returns at once; its pixels, limits and label anchors arrive in one of
+two page-locked host buffers when its event completes (CUDA-OpenGL interop is unavailable under
+WSL2). Frame N + 1 is computed while frame N is drawn.
+"""
+from __future__ import annotations
+
+import time
+
+import cupy as cp
+import numpy as np
+
+from . import contours, display
+from .catalog import COORDINATES, SelectionError, coordinates
+from .engine import fmax_reduce, fmin_reduce, lut_diverging, lut_phase, lut_sequential
+from .overlays import LINES
+
+SWEEP_SAMPLES = 16_000_000     # samples a line's exact sweep may evaluate at once
+
+
+def options(sel):
+    """What a selection holds besides the quantity and its four coordinates (weighting, band, ...):
+    part of every cache key that depends on the selection."""
+    return tuple(sorted((k, repr(v)) for k, v in sel.items() if k != "quantity" and k not in COORDINATES))
+
+
+def host_lut(signed):
+    return (lut_diverging() if signed else lut_sequential()).astype(np.uint32)
+
+
+class Frames:
+    """Frames of ``pw`` x ``ph`` pixels of the session ``st`` (its state, engine and line layer)."""
+
+    def __init__(self, st, controls, pw, ph):
+        self.st, self.controls, self.pw, self.ph = st, controls, pw, ph
+        self.luts = {signed: host_lut(signed) for signed in (True, False)}
+        self.luts["phase"] = lut_phase().astype(np.uint32)
+        self.rgba = cp.empty((ph, pw), dtype=cp.uint32)
+        self.tiles = tiles = cp.empty(contours.tiles_for(pw, ph) + (3,), dtype=cp.int32)
+        self.line_tiles = cp.empty_like(tiles)         # labels of the contours over a map
+        px = ph * pw * 4
+        self.pinned = [cp.cuda.alloc_pinned_memory(px + 16 + 2 * tiles.nbytes) for _ in range(2)]
+
+        def view(dtype, shape, offset):
+            return [np.frombuffer(p, dtype, int(np.prod(shape)), offset=offset).reshape(shape) for p in self.pinned]
+
+        self.hosts = view(np.uint32, (ph, pw), 0)
+        self.host_lims = view(np.float32, (4,), px)
+        self.host_tiles = view(np.int32, tiles.shape, px + 16)
+        self.host_line_tiles = view(np.int32, tiles.shape, px + 16 + tiles.nbytes)
+
+    def layout_for(self, sel):
+        st, pw, ph = self.st, self.pw, self.ph
+        scale = st["state"].sigma_scale
+        key = (sel["quantity"], scale, options(sel)) + tuple(
+            (c, sel[c]["role"], sel[c].get("first"), sel[c].get("last"), sel[c].get("op")) for c in coordinates(sel))
+        if key != st["layout_key"]:
+            lay = display.build(st["state"].info, sel, pw, ph, sigma_scale=scale)
+            for k in ("ix", "iy"):
+                if k in lay:
+                    lay[k + "_d"] = cp.asarray(lay[k])
+            for k in ("bx", "by", "line"):
+                if k in lay:
+                    lay[k + "_d"] = [cp.asarray(a) for a in lay[k]]
+            if "smooth" in lay:
+                lay["smooth_d"] = [[cp.asarray(a) for a in b] for b in lay["smooth"]]
+            st["lay"], st["layout_key"] = lay, key
+        return st["lay"]
+
+    def sweep_limits(self, sel, active):
+        """Limits over the moving coordinate's range, host sync: a coarse sample of its values for
+        a field; for a line every saved state or level (or pixel samples), where affordable."""
+        eng, s = self.st["eng"], self.st["state"]
+        info = s.info
+        cs = coordinates(sel)
+        active = None if active is None else s.coord(active)
+        roles = [sel[c]["role"] for c in cs]
+        free = next((a for a in ("y", "x") if a not in roles), None)
+        runs = None
+        if active is not None and free is not None:
+            ss = dict(sel)
+            ss[active] = dict(role=free, first=0, last=info.times.size - 1)
+            lay = display.build(info, ss, 240, 240, budget=2_000_000)
+            n = 1
+            for c in cs:
+                if ss[c]["role"] == "reduce":
+                    n *= display.expanded_count(info, ss, c, s.q)
+            for a in ("x", "y"):
+                n *= lay[a]["positions"].size if lay[a] is not None else 1
+            if n <= SWEEP_SAMPLES:
+                runs = [ss]
+        if runs is None:
+            lay = display.build(info, sel, 96, 64, budget=2_000_000)
+            runs = [sel]
+            if active is not None:
+                f = (np.arange(12) + 0.5) / 12
+                part = dict(time=lambda: [dict(index=float(round(x * (info.times.size - 1)))) for x in f],
+                            vertical=lambda: [dict(level=int(k)) for k in
+                                              np.unique(np.linspace(0, info.nlev - 1, 12).round())],
+                            latitude=lambda: [dict(value=-90 + 180 * x) for x in f],
+                            longitude=lambda: [dict(value=-180 + 360 * x) for x in f],
+                            degree=lambda: [dict(value=int(k)) for k in range(info.l_max + 1)],
+                            order=lambda: [dict(value=int(k)) for k in range(info.l_max + 1)])[active]()
+                runs = [{**sel, active: dict(role="fixed", **v)} for v in part]
+        vals = []
+        for ss in runs:
+            v, _ = eng.evaluate(ss, lay["points"])
+            if ss.get("domain") == "spectral" and ss.get("value") == "amplitude":
+                v = v[0]                       # magnitude: what the limits scale
+            with eng.stream:                   # same stream as the values (non-blocking)
+                vals.append(cp.stack([fmin_reduce(v), fmax_reduce(v)]))
+        with eng.stream:
+            mm = cp.stack(vals)
+        mm = eng.fetch(mm)
+        if np.isnan(mm).all():
+            return None
+        lo, hi = float(np.nanmin(mm[:, 0])), float(np.nanmax(mm[:, 1]))
+        if s.q.signed and free is None:        # colours: zero at the centre
+            a = max(abs(lo), abs(hi))
+            lo, hi = -a, a
+        return (lo, hi) if np.isfinite(lo) and np.isfinite(hi) else None
+
+    def limits_for(self, sel, now):
+        """sweep: limits over the whole range of the slice on the track, recomputed when the
+        perspective changes (at once) or another slice's value changes (debounced)."""
+        st = self.st
+        s, d = st["state"], self.controls.disp()
+        if d["mode"] == "frame":
+            return None
+        if d["mode"] == "manual":
+            return d["manual"]
+        active = s.track
+        cs = coordinates(sel)
+        persp = (st["archive"], sel["quantity"], active, options(sel)) + tuple(
+            (c, sel[c]["role"], sel[c].get("op"), sel[c].get("first"), sel[c].get("last")) for c in cs)
+        vals = tuple((sel[c].get("index"), sel[c].get("sigma"), sel[c].get("level"), sel[c].get("value"))
+                     for c in cs if c != (None if active is None else s.coord(active)))
+        if persp != st["sweep_key"] or (vals != st.get("sweep_vals") and now >= st["sweep_due"]):
+            st["sweep"] = self.sweep_limits(sel, active)
+            st["sweep_key"], st["sweep_vals"] = persp, vals
+        return st["sweep"]
+
+    def submit(self, slot, now):
+        """Start computing the selection shown and its copy into host buffer ``slot``; None when the
+        engine refuses it (``msg`` says why)."""
+        st, rgba, disp = self.st, self.rgba, self.controls.disp
+        blend = self.controls.blending()
+        s, eng = st["state"], st["eng"]
+        sel = s.selection()
+        try:
+            lay = self.layout_for(sel)
+            lims = self.limits_for(sel, now)
+            vals, plan = eng.evaluate(sel, lay["points"], interpolate_time=blend)
+            phase = lay["phase"]
+            if s.spectral and s.spec_value == "amplitude" and not phase:
+                vals = vals[0]                 # a line or a value: the magnitude
+            contour = st["style"] == "contours" and lay["kind"] == "field" and not phase
+            signed = s.q.signed and not s.spectral
+            lut, lut_h = "signed" if signed else "sequential", self.luts[signed]
+            if signed and lims is not None and lims[0] != -lims[1] and lay["kind"] == "field":
+                if st.get("centred", (None,))[0] != tuple(lims):
+                    h = contours.centred(lut_h, *lims)
+                    st["centred"] = (tuple(lims), h, cp.asarray(h))
+                _, lut_h, lut = st["centred"]
+            if phase:
+                eng.present_phase(vals, lay["ix_d"], lay["iy_d"], rgba, limits=lims)
+            elif contour:
+                eng.present_contours(vals, lay["bx_d"], lay["by_d"], rgba, self.tiles, lut=lut, limits=lims,
+                                     signed=signed, interval=disp()["step"])
+                self.tiles.get(stream=eng.stream, out=self.host_tiles[slot], blocking=False)
+            elif lay["kind"] == "field" and st["smooth"] and "smooth" in lay:
+                eng.present_smooth(vals, *lay["smooth_d"], rgba, lut=lut, limits=lims, signed=signed)
+            elif lay["kind"] == "field":
+                eng.present(vals, lay["ix_d"], lay["iy_d"], rgba, lut=lut, limits=lims, signed=signed)
+            elif lay["kind"] == "line":
+                eng.present_line(vals, lay["line_d"], rgba, profile=lay["y"] is not None, dots=lay["dots"],
+                                 limits=lims, signed=signed, exact_limits=disp()["mode"] == "manual")
+            else:
+                eng.present_value(vals, rgba)
+            legend, line_step = "", None
+            if st["lines"] and s.quantity in LINES:
+                legend, line_step = st["layer"].draw(sel, lay, vals, rgba, self.line_tiles, blend, st["dt"])
+                if line_step:
+                    self.line_tiles.get(stream=eng.stream, out=self.host_line_tiles[slot], blocking=False)
+            rgba.get(stream=eng.stream, out=self.hosts[slot], blocking=False)
+            eng.lim.get(stream=eng.stream, out=self.host_lims[slot], blocking=False)
+            ev = eng.stream.record()
+        except SelectionError as err:
+            st["msg"] = str(err)
+            return None
+        return dict(ev=ev, slot=slot, plan=plan, lay=lay, sel=sel, submitted=time.perf_counter(),
+                    contour=contour, lut=lut_h, step=disp()["step"], legend=legend, line_step=line_step)
+
+
+__all__ = ["Frames", "host_lut", "options", "SWEEP_SAMPLES"]
