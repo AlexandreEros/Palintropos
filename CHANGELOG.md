@@ -65,8 +65,9 @@ software, never a planetary result:
   `examples/THAI-Ben2-3d.trop` ([what they are](examples/README.md)).
 - **opt-in** — `tropoi viewer [RUN ...]`, a GPU viewer in a desktop window, on Windows and
   Linux. It holds every saved state of a BVE, SWE or PE run in GPU memory; time, σ, latitude
-  and longitude each take an axis, playback, a fixed value or a reduction (over all or part of
-  the coordinate); it also shows coefficient bands and spectra. Without a run it lists those
+  and longitude each take an axis, a slice or a reduction (over all or part of
+  the coordinate), and any slice can be played; it also shows coefficient bands and spectra. It can
+  open directly on a selection (`--quantity`, `--x`, `--y`, `--slice`, `--mean`, `--min`, `--max`, `--sum`). Without a run it lists those
   under `runs/` to choose from. Needs a CUDA GPU and the new `viewer` extra (pyglet).
   `tropoi view` (Viewer 3.1) is unchanged and still covers quantities this one does not
   ([guide](src/tropoi/representation/visual/gpu_viewer/README.md)).

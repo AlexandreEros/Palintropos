@@ -305,6 +305,7 @@ tropoi run my_planet.toml            # a document of your own (extends = "earth-
 tropoi view runs/<run>.trop          # explore a saved run in the browser
 tropoi viewer                        # choose a run under runs/ and explore it on the GPU
 tropoi viewer runs/<run>.trop        # the same, for one run
+tropoi viewer runs/<run>.trop --quantity u --x latitude --y vertical --mean longitude   # open on a selection
 ```
 
 A document is TOML in sections that mean the same thing for every model

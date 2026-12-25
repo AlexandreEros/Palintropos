@@ -14,7 +14,8 @@ import numpy as np
 from check_fields import frame
 from tropoi.representation.visual.gpu_viewer import contours, display, overlays
 from tropoi.representation.visual.gpu_viewer.archive import GpuArchive
-from tropoi.representation.visual.gpu_viewer.engine import Engine, unavailable
+from tropoi.representation.visual.gpu_viewer.catalog import unavailable
+from tropoi.representation.visual.gpu_viewer.engine import Engine
 from tropoi.representation.visual.gpu_viewer.strokes import MESH, LineLayer
 from tropoi.representation.visual.sphere_streamlines import integrate_streamlines
 from tropoi.spatial.transforms.host_synthesis import synthesize_latlon, synthesize_wind_latlon

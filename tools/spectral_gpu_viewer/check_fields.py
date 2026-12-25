@@ -15,7 +15,8 @@ import cupy as cp
 import numpy as np
 
 from tropoi.representation.visual.gpu_viewer.archive import GpuArchive
-from tropoi.representation.visual.gpu_viewer.engine import Engine, SelectionError, available, unavailable
+from tropoi.representation.visual.gpu_viewer.catalog import SelectionError, available, unavailable
+from tropoi.representation.visual.gpu_viewer.engine import Engine
 from tropoi.spatial.transforms.host_synthesis import synthesize_latlon, synthesize_wind_latlon
 
 LAT = np.linspace(-90.0, 90.0, 61)

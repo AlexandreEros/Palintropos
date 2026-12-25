@@ -13,6 +13,7 @@ from pathlib import Path
 from tropoi.representation.archive.trop import is_trop
 
 from .archive import Search, candidates, describe, is_run
+from .state import State
 
 #: In a checkout; both install the window library and, on Linux, the CUDA libraries.
 INSTALL = 'uv sync --extra viewer   (or: pip install -e ".[viewer]")'
@@ -70,12 +71,16 @@ def require():
     raise RuntimeError("\n".join(lines))
 
 
-def launch(runs, options=None) -> int:
+def launch(runs, options=None, opening=None) -> int:
+    """Open the window on ``runs``. ``opening`` (opening.Opening) is tried on the first run's metadata
+    before any data is loaded, so a selection the run cannot show is refused at once."""
     roots = search_roots(runs)
     named = [describe(r) for r in roots] if runs and all(map(is_run, roots)) else None
     paths = None if named else candidates(roots)
     if paths == []:
         raise ValueError("no saved runs under " + ", ".join(map(str, roots)))
+    if named and opening is not None:
+        opening.apply(State(named[0]))
     require()
     from . import picker, window
     if named:
@@ -91,7 +96,9 @@ def launch(runs, options=None) -> int:
             raise ValueError("no BVE, SWE or PE run with saved spectral states under "
                              + ", ".join(map(str, roots)))
     if start is not None:
-        window.run(infos, window.Options(**(options or {})), start=start)
+        if opening is not None and not named:
+            opening.apply(State(infos[start]))
+        window.run(infos, window.Options(**(options or {})), start=start, opening=opening)
     return 0
 
 

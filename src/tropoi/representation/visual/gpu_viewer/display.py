@@ -24,7 +24,8 @@ import math
 
 import numpy as np
 
-from .engine import COORDINATES, QUANTITIES, coordinates, has_vertical, native_nodes
+from .catalog import COORDINATES, QUANTITIES, coordinates, has_vertical
+from .engine import native_nodes
 from .overlays import nice_step
 
 #: evaluated points (time x level x latitude x longitude) one frame may cost
