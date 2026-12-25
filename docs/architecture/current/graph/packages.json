@@ -23,8 +23,8 @@
     },
     {
       "kind": "imports",
-      "module_edges": 2,
-      "runtime_module_edges": 2,
+      "module_edges": 3,
+      "runtime_module_edges": 3,
       "source": "tropoi.cli",
       "target": "tropoi.representation.visual.gpu_viewer"
     },
@@ -1159,8 +1159,8 @@
     },
     {
       "id": "tropoi.representation.visual.gpu_viewer",
-      "internal_edges": 37,
-      "modules": 15
+      "internal_edges": 62,
+      "modules": 22
     },
     {
       "id": "tropoi.run",
