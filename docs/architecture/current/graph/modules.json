@@ -7673,7 +7673,9 @@
       "stdlib_imports": [
         "__future__",
         "dataclasses",
+        "os",
         "pathlib",
+        "sys",
         "time",
         "types"
       ],
