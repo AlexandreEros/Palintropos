@@ -17,7 +17,8 @@ from .archive import GpuArchive
 from .catalog import COORDINATES, QUANTITIES, SelectionError, coordinates
 from .engine import (Engine, fmax_reduce, fmin_reduce, lut_diverging, lut_phase, lut_power, lut_sequential,
                      write_png)
-from .theme import ACCENT, BACKGROUND, PLOT, pixel, rgb
+from .surfaces import on_pressure, typical_ps
+from .theme import ACCENT, BACKGROUND, GROUND, PLOT, pixel, rgb
 
 SWEEP_SAMPLES = 16_000_000     # samples a line's exact sweep may evaluate at once
 
@@ -57,7 +58,7 @@ class Frames:
     def layout_for(self, sel):
         st, pw, ph = self.st, self.pw, self.ph
         scale = st["state"].sigma_scale
-        key = (sel["quantity"], scale, options(sel)) + tuple(
+        key = (sel["quantity"], scale, options(sel), st["state"].info.vertical) + tuple(
             (c, sel[c]["role"], sel[c].get("first"), sel[c].get("last"), sel[c].get("op")) for c in coordinates(sel))
         if key != st["layout_key"]:
             lay = display.build(st["state"].info, sel, pw, ph, sigma_scale=scale)
@@ -90,6 +91,8 @@ class Frames:
         if active is not None and free is not None:
             ss = dict(sel)
             ss[active] = dict(role=free, first=0, last=info.times.size - 1)
+            if active == "vertical" and info.vertical == "pressure":
+                ss[active] = dict(role=free, along="pressure")
             lay = display.build(info, ss, 240, 240, budget=2_000_000)
             n = 1
             for c in cs:
@@ -105,8 +108,9 @@ class Frames:
             if active is not None:
                 f = (np.arange(12) + 0.5) / 12
                 part = dict(time=lambda: [dict(index=float(round(x * (info.times.size - 1)))) for x in f],
-                            vertical=lambda: [dict(level=int(k)) for k in
-                                              np.unique(np.linspace(0, info.nlev - 1, 12).round())],
+                            vertical=lambda: [dict(pressure=s.at_frac("vertical", x)) for x in f]
+                            if info.vertical == "pressure" else
+                            [dict(level=int(k)) for k in np.unique(np.linspace(0, info.nlev - 1, 12).round())],
                             latitude=lambda: [dict(value=-90 + 180 * x) for x in f],
                             longitude=lambda: [dict(value=-180 + 360 * x) for x in f],
                             degree=lambda: [dict(value=int(k)) for k in range(info.l_max + 1)],
@@ -141,9 +145,9 @@ class Frames:
             return d["manual"]
         active = s.track
         cs = coordinates(sel)
-        persp = (st["archive"], sel["quantity"], active, options(sel)) + tuple(
+        persp = (st["archive"], sel["quantity"], active, options(sel), s.info.vertical) + tuple(
             (c, sel[c]["role"], sel[c].get("op"), sel[c].get("first"), sel[c].get("last")) for c in cs)
-        vals = tuple((sel[c].get("index"), sel[c].get("sigma"), sel[c].get("level"), sel[c].get("value"))
+        vals = tuple((sel[c].get("index"), sel[c].get("sigma"), sel[c].get("level"), sel[c].get("pressure"), sel[c].get("value"))
                      for c in cs if c != (None if active is None else s.coord(active)))
         if persp != st["sweep_key"] or (vals != st.get("sweep_vals") and now >= st["sweep_due"]):
             st["sweep"] = self.sweep_limits(sel, active)
@@ -220,6 +224,8 @@ class Frames:
                                  back=pixel(PLOT), ink=pixel(ACCENT), behind=behind, apart=lay["apart"])
             else:
                 eng.present_value(vals, rgba, back=pixel(PLOT))
+            if on_pressure(sel) and lay["kind"] == "field":
+                eng.present_ground(vals, lay["ix_d"], lay["iy_d"], rgba, pixel(GROUND))
             if lay["nowhere"] is not None:
                 with eng.stream:
                     cp.putmask(rgba, lay["nowhere"], cp.uint32(pixel(BACKGROUND)))
@@ -256,7 +262,11 @@ def render_png(info, sel, out, layout="strided", size=(948, 474), sigma_scale="l
     arch = GpuArchive(info)
     eng = Engine(arch, layout=layout)
     pw, ph = size
-    lay = display.build(info.on(QUANTITIES[sel["quantity"]]), sel, pw, ph, sigma_scale=sigma_scale)
+    view = info.on(QUANTITIES[sel["quantity"]])
+    if on_pressure(sel):
+        low, high = eng.log_ps()[:2]
+        view = info.at_pressure(typical_ps(low, high))
+    lay = display.build(view, sel, pw, ph, sigma_scale=sigma_scale)
     vals, plan = eng.evaluate(sel, lay["points"])
     signed, dev = plan.q.signed, lambda k: [cp.asarray(a) for a in lay[k]]
     rgba = cp.empty((ph, pw), dtype=cp.uint32)
@@ -285,6 +295,8 @@ def render_png(info, sel, out, layout="strided", size=(948, 474), sigma_scale="l
                          apart=lay["apart"])
     else:
         eng.present_value(vals, rgba, back=pixel(PLOT))
+    if on_pressure(sel) and lay["kind"] == "field":
+        eng.present_ground(vals, cp.asarray(lay["ix"]), cp.asarray(lay["iy"]), rgba, pixel(GROUND))
     host, lims = eng.fetch(rgba), eng.fetch(eng.lim)
     if lay["kind"] == "value":
         print(f"value {float(lims[0]):.7g} {plan.q.units} (no plot axis: nothing drawn)")

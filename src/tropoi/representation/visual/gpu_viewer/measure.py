@@ -71,6 +71,19 @@ WINDOW_PERSPECTIVES = {
                                    "kinetic_energy", "time", dict(domain="spectral")),
     "energy_by_degree_play_sigma": (dict(time="slice", vertical="slice", latitude="x", longitude="reduce"),
                                     "kinetic_energy", "vertical", dict(domain="spectral")),
+    # surfaces of constant pressure
+    "map_on_pressure_play_time": (dict(time="slice", vertical="slice", latitude="y", longitude="x"),
+                                  "temperature", "time", dict(vertical="pressure")),
+    "map_on_pressure_play_pressure": (dict(time="slice", vertical="slice", latitude="y", longitude="x"),
+                                      "temperature", "vertical", dict(vertical="pressure")),
+    "wind_speed_on_pressure_play_pressure": (dict(time="slice", vertical="slice", latitude="y", longitude="x"),
+                                             "wind_speed", "vertical", dict(vertical="pressure")),
+    "geopotential_on_pressure_play_time": (dict(time="slice", vertical="slice", latitude="y", longitude="x"),
+                                           "geopotential", "time", dict(vertical="pressure")),
+    "zonal_mean_on_pressure_play_time": (dict(time="slice", vertical="y", latitude="x", longitude="reduce"),
+                                         "u", "time", dict(vertical="pressure")),
+    "time_mean_on_pressure_play_pressure": (dict(time="reduce", vertical="slice", latitude="y", longitude="x"),
+                                            "temperature", "vertical", dict(vertical="pressure")),
 }
 
 
@@ -112,8 +125,12 @@ class Measure:
         roles, q, play, *opt = WINDOW_PERSPECTIVES[name]
         opt = opt[0] if opt else {}
         s = st["state"]
+        if opt.get("vertical") == "pressure" and not s.ps:
+            s.know_ps(*st["eng"].log_ps()[:2])
+        s.set_vertical("σ")
         s.set_domain(opt.get("domain", "grid"))
         s.quantity = q = here(s.archive, q)
+        s.set_vertical(opt.get("vertical", "σ"))
         s.rng = s.full_ranges()
         s.rng.update({c: list(v) for c, v in opt.get("rng", {}).items()})
         s.chosen.update(roles)

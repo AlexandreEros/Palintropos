@@ -751,7 +751,47 @@ class Drive:
         self.press(key.B)
         assert "band" not in s.selection() and np.array_equal(self.frame(), whole)
         self.log("band: a dragged degree range reaches the selection and the frame; B the whole band")
+        self.check_pressure(st, s, key)
         self.check_spectrum(st, s, key)
+
+    def check_pressure(self, st, s, key):
+        """The picker, the masks and their colours, and which quantities stay on sigma."""
+        from tropoi.representation.visual.gpu_viewer.theme import GROUND, pixel
+        before, was = self.frame(), (s.quantity, dict(s.role), dict(s.op), s.value["vertical"])
+        self.click("q:temperature")
+        self.click("r:latitude:y")
+        self.click("r:longitude:x")
+        self.click("vertical:pressure")
+        self.st["text_at"] = 0.0
+        self.draw()
+        assert s.info.vertical == "pressure" and "hPa" in self.text("panel", "w:vertical")
+        self.slide("slider:vertical", 0.97)
+        assert abs(s.value["vertical"] / s.at_frac("vertical", 0.97) - 1) < 0.1, "the slider is one of pressure"
+        s.value["vertical"] = 0.98 * s.ps[2]
+        shown = self.frame()
+        v = st["eng"].fetch(st["eng"].evaluate(s.selection(), st["lay"]["points"])[0])
+        code = np.where(np.isnan(v), v.view(np.uint32) & 7, 0)
+        assert {0, 1, 3} <= set(np.unique(code)), "near the greatest pressure a map meets the ground"
+        ground, grey = (code == 1)[np.ix_(st["lay"]["iy"], st["lay"]["ix"])], (code > 1)[np.ix_(st["lay"]["iy"], st["lay"]["ix"])]
+        assert np.array_equal(shown == pixel(GROUND), ground) and np.unique(shown[grey]).size == 1
+        self.shot("pressure-masks")
+        self.click("q:zeta")
+        assert s.info.vertical == "σ", "vorticity stays on σ"
+        self.click("vertical:pressure")
+        assert "stays on them" in st["msg"] and s.info.vertical == "σ"
+        self.click("q:geopotential")
+        assert s.info.vertical == "pressure" and self.disp()["mode"] == "frame"
+        self.click("r:time:mean")
+        self.draw()
+        assert "interpolated first, then averaged" in self.text("about", "about")
+        self.click("r:time:slice")
+        self.click("vertical:σ")
+        self.click("q:" + was[0])
+        s.chosen.update({c: r for c, r in was[1].items() if r != "none"})
+        s.op.update(was[2])
+        s.value["vertical"] = was[3]
+        assert np.array_equal(self.frame(), before), "back on σ the first frame returns"
+        self.log("pressure: the picker, two colours for the masks, vorticity on σ, means after the interpolation")
 
     def check_spectrum(self, st, s, key):
         self.click("q:u")
@@ -1010,6 +1050,20 @@ class Texts(Drive):
                     self.look(f"{k} {name}, contours and lines")
                     st.update(style="map", lines=False)
                     s.sigma_scale = "linear"
+            if "pressure" in s.vertical_choices():
+                self.click("vertical:pressure")
+                for name, roles in views.items():
+                    if roles["vertical"] != "reduce":
+                        s.chosen.update(roles)
+                        s.op.update(longitude="mean", time="mean")
+                        st.update(lines=name == "map")
+                        self.press(key.F1)
+                        self.look(f"{k} on pressure, {name}")
+                s.chosen.update(flat, time="reduce")
+                self.press(key.F1)
+                self.look(f"{k} on pressure, mean map")
+                st.update(lines=False)
+                self.click("vertical:σ")
             if k[2:] in spectral:
                 self.click("domain:spectral")
                 for roles in (dict(latitude="x", longitude="reduce"), dict(latitude="x", longitude="y"),

@@ -127,8 +127,8 @@ def check_means(eng, info, storage, context, log):
     got = eng.fetch(eng.evaluate(dict(sel, time=dict(role="fixed", index=S), longitude=mean), dict(latitude=lat))[0])
     log(f"zonal mean of T at {p:.6g} Pa: max |difference| {np.abs(got - t[-1].mean(axis=1)).max():.3g} K")
     ax = np.exp(np.linspace(x[0], 0.0, 50) + eng.log_ps()[0][S])
-    got = eng.fetch(eng.evaluate(dict(sel, vertical=dict(role="y", pressures=ax), time=dict(role="fixed", index=S),
-                                      latitude=dict(role="x"), longitude=mean), dict(latitude=lat))[0])
+    got = eng.fetch(eng.evaluate(dict(sel, vertical=dict(role="y", along="pressure"), time=dict(role="fixed", index=S),
+                                      latitude=dict(role="x"), longitude=mean), dict(latitude=lat, vertical=ax))[0])
     ref = np.stack([np.where(m == 0, v["temperature"], np.nan).mean(axis=1)
                     for v, m in (reference(columns[-1], q, context.r_dry) for q in ax)])
     if (np.isnan(got) != np.isnan(ref)).any():

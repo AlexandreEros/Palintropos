@@ -24,6 +24,7 @@ class Coordinate:
 COORDINATES = {c.name: c for c in (
     Coordinate("time", "Elapsed time (days of 86 400 s)", "time", True),
     Coordinate("vertical", "σ (native full levels)", "σ", True),
+    Coordinate("pressure", "Pressure", "pressure", False),
     Coordinate("latitude", "Latitude (°N)", "latitude", False),
     Coordinate("longitude", "Longitude (°E)", "longitude", False),
     Coordinate("degree", "Total wavenumber n (degree)", "degree n", True),
@@ -48,6 +49,7 @@ NO_VERTICAL_MEAN = ("no vertical mean: this archive does not record its layer in
                     "native layer (Δσ) weights come from")
 NO_INTERFACE_MEAN = ("no vertical mean: the fluxes are saved at the layer interfaces, which have no "
                      "thickness to weight them by")
+NO_PRESSURE_MEAN = "no reduction over pressure is defined here: its surfaces meet the ground"
 NO_QUADRATURE = "this archive's native grid is not Gaussian, so no horizontal mean rule is defined"
 #: ``sel["weighting"]``: horizontal means weighted by surface pressure (the mass of a sigma layer
 #: per unit area is p_s dsigma / g), for quantities on sigma levels of a PE archive

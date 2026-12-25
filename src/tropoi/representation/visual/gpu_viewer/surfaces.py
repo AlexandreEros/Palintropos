@@ -14,6 +14,7 @@ largest value A lies within a distance d of a sample, where f is at least A (1 -
 from __future__ import annotations
 
 import math
+from dataclasses import replace
 
 import numpy as np
 
@@ -30,6 +31,41 @@ PARTS = dict(temperature=("temperature",), geopotential=("geopotential",), densi
 WHY_NOT = dict(zeta="vorticity is a derivative along σ surfaces: it stays on them",
                delta="divergence is a derivative along σ surfaces: it stays on them",
                pressure="pressure is constant on a pressure surface")
+
+
+def on_pressure(sel) -> bool:
+    """The vertical of a selection is pressure: ``pressure=p`` (Pa) where it is fixed, ``along="pressure"``
+    where it is an axis, whose pressures come with the points of the other axes."""
+    v = sel.get("vertical") or {}
+    return "pressure" in v or v.get("along") == "pressure"
+
+
+def round_pressures(low, high) -> np.ndarray:
+    """``low``, the round pressures between, ``high``: what a step along the track goes to."""
+    decades = 10.0 ** np.arange(math.floor(math.log10(low)), math.ceil(math.log10(high)))
+    at = np.outer(decades, (1, 1.5, 2, 2.5, 3, 4, 5, 6, 7, 8, 9)).ravel()
+    return np.concatenate([[low], at[(at > low * (1 + 1e-9)) & (at < high * (1 - 1e-9))], [high]])
+
+
+def typical_ps(low, high) -> tuple:
+    """The least, greatest and typical surface pressure (Pa) of a run from the extremes of ln p_s in each
+    of its saved states; the typical one is that of their middle."""
+    return tuple(float(v) for v in np.exp([np.min(low), np.max(high), np.mean([low, high])]))
+
+
+def steady(p, typical) -> float:
+    """A pressure that stays the same while ``p`` moves a little: a multiple of a tenth in ln p, on the side
+    where the levels are."""
+    k = math.log(p) / 0.1
+    return math.exp(0.1 * (math.floor(k) if p > typical / 2 else math.ceil(k)))
+
+
+def view(info, ps):
+    """``info`` with pressure as its vertical coordinate. ``ps``: the least, greatest and typical surface
+    pressure of the run (Pa). It runs over the pressures the run has a value at, somewhere and sometime."""
+    x = positions(info)
+    levels = round_pressures(math.exp(x[0]) * ps[0], math.exp(x[-1]) * ps[1])
+    return replace(info, full_levels=levels, interfaces=None, vertical="pressure")
 
 
 def refusal(info, qid) -> str:
@@ -77,5 +113,5 @@ def window(x, log_p, low: float, high: float):
     return a, b - a + 1
 
 
-__all__ = ["BELOW_GROUND", "ABOVE_TOP", "BELOW_BOTTOM", "NAN", "OUTSIDE", "PARTS", "refusal", "positions",
-           "sampling", "log_ps_bounds", "window"]
+__all__ = ["BELOW_GROUND", "ABOVE_TOP", "BELOW_BOTTOM", "NAN", "OUTSIDE", "PARTS", "on_pressure", "round_pressures", "typical_ps", "steady", "view",
+           "refusal", "positions", "sampling", "log_ps_bounds", "window"]

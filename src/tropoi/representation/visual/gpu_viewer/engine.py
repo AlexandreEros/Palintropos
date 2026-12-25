@@ -66,7 +66,7 @@ from tropoi.spatial.laplacian import laplacian_eigenvalues
 
 from . import surfaces
 from .archive import GpuArchive, gauss_nodes, native_nodes, nearest_node, triangle
-from .catalog import (COORDS, FN_AFFINE, FN_DENSITY, NO_INTERFACE_MEAN, NO_QUADRATURE, NO_VERTICAL_MEAN,
+from .catalog import (COORDS, FN_AFFINE, FN_DENSITY, NO_INTERFACE_MEAN, NO_PRESSURE_MEAN, NO_QUADRATURE, NO_VERTICAL_MEAN,
                       NOT_SPECTRAL, QUANTITIES, SPECTRA, SURFACE_PRESSURE, Quantity, SelectionError, Spectrum,
                       coordinates, has_vertical, in_range, layer_weights)
 from .contours import LABEL_BOX
@@ -504,6 +504,16 @@ __global__ void present(const float* __restrict__ V, int nx, const int* __restri
         }
     }
     out[(long long)py * pw + px] = c;
+}
+
+// Pixels whose sample is a NaN that says "below the ground" (surfaces.py) get the colour of the ground.
+__global__ void ground(const unsigned int* __restrict__ V, int nx, const int* __restrict__ ix,
+                       const int* __restrict__ iy, int pw, int ph, unsigned int below, unsigned int colour,
+                       unsigned int* __restrict__ out)
+{
+    int px = blockIdx.x * blockDim.x + threadIdx.x, py = blockIdx.y;
+    if (px >= pw || py >= ph || ix[px] < 0 || iy[py] < 0) return;
+    if (V[(long long)iy[py] * nx + ix[px]] == below) out[(long long)py * pw + px] = colour;
 }
 
 // Magnitude and phase: the hue of the phase (degrees, -180..180) over the background, with an
@@ -1228,8 +1238,8 @@ class SurfacePlan:
 
 
 def make_surface_plan(info, sel, bounds, points=None, interpolate_time=False) -> SurfacePlan:
-    """``sel`` as for :func:`make_plan`, with ``pressure`` (Pa) for a fixed vertical or ``pressures``
-    for an axis of it; ``bounds`` are those of ln p_s for each saved state."""
+    """``sel`` as for :func:`make_plan`, on pressure (surfaces.on_pressure); ``bounds`` are those of
+    ln p_s for each saved state."""
     q, v = QUANTITIES[sel["quantity"]], sel["vertical"]
     why = surfaces.refusal(info, q.id)
     if sel.get("domain") == "spectral":
@@ -1237,10 +1247,10 @@ def make_surface_plan(info, sel, bounds, points=None, interpolate_time=False) ->
     elif sel.get("weighting"):
         why = "pₛ weights belong to σ layers"
     elif v["role"] == "reduce":
-        why = "no reduction over pressure is defined here"
+        why = NO_PRESSURE_MEAN
     if why:
         raise SelectionError(f"{q.name}: {why}")
-    p = np.atleast_1d(np.asarray(v["pressure"] if v["role"] == "fixed" else v["pressures"], dtype=np.float64))
+    p = np.atleast_1d(np.asarray(v["pressure"] if v["role"] == "fixed" else points["vertical"], dtype=np.float64))
     if not (np.isfinite(p).all() and (p > 0).all()):
         raise SelectionError("a pressure must be positive")
     whole = {**sel, "vertical": dict(role="reduce", op="max")}         # every level a sample of its own
@@ -1260,11 +1270,6 @@ def make_surface_plan(info, sel, bounds, points=None, interpolate_time=False) ->
     if any(c.role == "reduce" for c in coords.values()):
         notes.append("interpolated to the pressure at every sample first, then reduced")
     return SurfacePlan(q, coords, parts, ps, first, count, x, log_p, notes)
-
-
-def on_pressure(sel) -> bool:
-    v = sel.get("vertical") or {}
-    return "pressure" in v or "pressures" in v
 
 
 def _through(H, kp, kl, kw):
@@ -1459,6 +1464,7 @@ class Engine:
         self.k_wind_blk = mod.get_function("legendre_wind_blk")
         self.k_fourier = mod.get_function("fourier")
         self.k_pressure = mod.get_function("on_pressure")
+        self.k_ground = mod.get_function("ground")
         self._bounds = None
         self.k_fourier_rows = mod.get_function("fourier_rows")
         self.k_present = mod.get_function("present")
@@ -1783,7 +1789,7 @@ class Engine:
 
     def _evaluate(self, sel, points=None, interpolate_time=False, plan=None, timing=False):
         if plan is None:
-            plan = (make_surface_plan(self.info, sel, self.log_ps()[2:], points, interpolate_time) if on_pressure(sel)
+            plan = (make_surface_plan(self.info, sel, self.log_ps()[2:], points, interpolate_time) if surfaces.on_pressure(sel)
                     else make_plan(self.info, sel, points, interpolate_time))
         surface = isinstance(plan, SurfacePlan)
         co = plan.coords
@@ -1803,10 +1809,19 @@ class Engine:
             chunk = max(1, min(nT, self.CHUNK_BYTES // max(per_t, 1)))
             out, acc = None, None
             tco = co["time"]
+            reduced = surface and [c for c in co.values() if c.role == "reduce"]
+            most = {c: replace(p, op="max") if p.role == "reduce" else p for c, p in co.items()}
+            below = None                        # after a reduction: a sample of it was below the ground
             for t0 in range(0, nT, chunk):
                 nt = min(chunk, nT - t0)
                 V = self._surface(setups, plan, t0, nt, mark) if surface else self._chunk(x, t0, nt, mark)
                 if xp is None:
+                    if reduced:
+                        G = self._spatial((V.view(cp.uint32) == (surfaces.NAN | surfaces.BELOW_GROUND)).astype(cp.float32), most)
+                        if tco.role == "reduce":
+                            below = self._time_accumulate(below, G, most["time"], t0)
+                        else:
+                            below = G if below is None else cp.concatenate([below, G])
                     V = self._spatial(V, co)
                 else:                           # <p_s X> / <p_s> over the horizontal means
                     P = self._chunk(xp, t0, nt, mark)
@@ -1823,6 +1838,8 @@ class Engine:
                 mark("reduce")
             if acc is not None:
                 out = acc
+            if reduced:
+                cp.putmask(out.view(cp.uint32), cp.isnan(out) & (below > 0), cp.uint32(surfaces.NAN | surfaces.BELOW_GROUND))
             values = self._arrange(out, sel)
             mark("arrange")
         if timing:
@@ -2031,6 +2048,13 @@ class Engine:
             self.k_present(((pw + 127) // 128, ph), (128,),
                            (values, np.int32(values.shape[-1]), ix, iy, np.int32(pw), np.int32(ph),
                             table, np.int32(table.size), self.lim, np.uint32(nan_rgba), out))
+
+    def present_ground(self, values, ix, iy, out, colour):
+        """Colour the pixels of a field whose samples lie below the ground."""
+        ph, pw = out.shape
+        with self.stream:
+            self.k_ground(((pw + 127) // 128, ph), (128,), (values, np.int32(values.shape[-1]), ix, iy, np.int32(pw), np.int32(ph),
+                          np.uint32(surfaces.NAN | surfaces.BELOW_GROUND), np.uint32(colour), out))
 
     def _limits(self, values, limits, symmetric=False, line=False, zero=False, pad=0.0, interval=-1.0):
         if limits is None:

@@ -285,7 +285,7 @@ def test_a_quantity_on_its_own_axes(ben2, w5):
 
 
 @pytest.mark.parametrize("words, why", [
-    (["--x", "pressure"], "no coordinate 'pressure'"),
+    (["--x", "altitude"], "no coordinate 'altitude'"),
     (["--x", "time", "--x", "latitude"], "--x takes one coordinate"),
     (["--x", "latitude", "--mean", "latitude"], "more than one role: --x, --mean"),
     (["--x", "latitude", "--y", "order"], "one pair or the other"),

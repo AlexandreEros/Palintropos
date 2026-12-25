@@ -196,10 +196,12 @@ class Layout:
                     out["other_side"] = middle(x + self.inner - 50, y + 20, 24, 18)
         out["whole_band"] = middle(x + self.inner - 100, self.band_y, 100, 18)
         for k, (b, w) in enumerate((("sigma", 66), ("smooth", 62), ("snap", 50), ("mass", 94))):
-            out[b] = middle(x + (0, 71, 138, 193)[k], self.options_y + 23, w, 22)
+            out[b] = middle(x + (0, 71, 138, 193)[k], self.options_y + 26, w, 22)
+        out["vertical:σ"] = middle(x + self.inner - 101, self.options_y - 1, 30, 21)
+        out["vertical:pressure"] = middle(x + self.inner - 71, self.options_y - 1, 68, 21)
         if s.spectral:
             for k, (b, w) in enumerate((("value:power", 60), ("value:amplitude", 146), ("log", 72))):
-                out[b] = middle(x + (3, 63, 214)[k], self.options_y + 73, w, 21)
+                out[b] = middle(x + (3, 63, 214)[k], self.options_y + 75, w, 21)
         return out
 
     @staticmethod
@@ -240,6 +242,7 @@ class Layout:
                        do_limits="limits:manual", do_other_side="other_side", do_whole_range="whole:" + s.selected,
                        do_sigma_scale="sigma", do_contours="style:contours", do_lines="lines", do_smooth="smooth",
                        do_whole_band="whole_band", do_mass="mass", do_domain="domain:spectral",
+                       do_vertical="vertical:pressure",
                        do_phase="value:amplitude", do_log="log", do_layout="layout", do_faster="faster",
                        do_slower="slower", do_save="save", do_help="help")
         control["do_quantity"] = next((k for k in ("q:" + s.quantity, "q:" + SHARED.get(s.quantity, "")) if k in boxes),
