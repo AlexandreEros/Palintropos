@@ -63,8 +63,9 @@ def vorticity_advection(zeta_lm, grid=None) -> np.ndarray:
     """
     zeta = _vorticity(zeta_lm)
     L = zeta.shape[-1] - 1
-    # sin(theta) d/dtheta raises the degree by one
-    transform = _transform(L + 1, *(gauss_grid_for_truncation(L) if grid is None else grid))
+    nlat, nlon = gauss_grid_for_truncation(L) if grid is None else grid
+    # sin(theta) d/dtheta raises the degree by one, which takes a fifth longitude at L = 1
+    transform = _transform(L + 1, nlat, max(nlon, 2 * L + 3) if grid is None else nlon)
     cos2 = (1.0 - transform.x ** 2)[:, None]
     im = 1j * np.arange(L + 1)
     flat = zeta.reshape(-1, L + 1, L + 1)

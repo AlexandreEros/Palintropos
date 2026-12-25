@@ -123,6 +123,11 @@ def test_the_transfer_sums_to_zero_on_a_grid_without_aliasing(l_max):
     assert (np.abs(energy_flux(t)[..., :-1] - above[..., 1:]) <= bounds[:, None]).all()
 
 
+def test_the_smallest_truncation_works():
+    zeta = field(1)
+    assert np.abs(energy_transfer(zeta, radius=RADIUS)).max() <= rounding(zeta)
+
+
 @pytest.mark.parametrize("n", [1, 4, 21])
 def test_a_field_of_one_degree_moves_no_energy(n):
     """psi and zeta are proportional: N vanishes."""
