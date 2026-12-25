@@ -370,9 +370,12 @@ N is drawn.
 
 What the window shows is a [`state.State`](state.py): the quantity, one role per coordinate,
 and the order in which slices were played, from which the owner of the track is worked
-out. The window and the command line ([`opening.py`](opening.py)) call the same methods. These
-modules and the tables they read ([`catalog.py`](catalog.py)) import no CuPy, so their rules
-are tested in CI ([`tests/test_gpu_viewer_state.py`](../../../../../tests/test_gpu_viewer_state.py)).
+out. The window and the command line ([`opening.py`](opening.py)) call the same methods. What
+each button, key and slider does is in [`controls.py`](controls.py). These modules and the
+tables they read ([`catalog.py`](catalog.py)) import no CuPy, so their rules are tested in CI
+([`test_gpu_viewer_state.py`](../../../../../tests/test_gpu_viewer_state.py),
+[`test_gpu_viewer_controls.py`](../../../../../tests/test_gpu_viewer_controls.py)).
+[`frames.py`](frames.py) computes the frames on the GPU and [`window.py`](window.py) draws them.
 `State.selection` gives the engine its own words: `fixed` for a slice, `reduce` with an `op` for a mean,
 minimum or maximum, as in Viewer 3.1's selections.
 

@@ -447,6 +447,15 @@ def gauss_nodes(nlat: int, nlon: int):
     return lat, w, lon
 
 
+def native_nodes(info):
+    """(latitudes, longitudes) of the saved grid in plotting order: south to north and from
+    -180 eastward, each with the stored index of every node."""
+    lat, _, lon = gauss_nodes(info.nlat, info.nlon)
+    east = (lon + 180.0) % 360.0 - 180.0
+    i, j = np.argsort(lat), np.argsort(east)
+    return (lat[i], i), (east[j], j)
+
+
 def fmt_time(seconds: float) -> str:
     """Elapsed time in seconds, labelled in days of 86 400 s (a display unit only)."""
     d = seconds / 86400.0
@@ -457,5 +466,6 @@ def sigma_label(s: float) -> str:
     return f"{s:.3g}" if s >= 1e-3 or s == 0 else f"{s:.2e}"
 
 
-__all__ = ["ArchiveInfo", "GridField", "GpuArchive", "Search", "candidates", "describe", "discover", "is_run", "gauss_nodes", "triangle",
+__all__ = ["ArchiveInfo", "GridField", "GpuArchive", "Search", "candidates", "describe", "discover", "is_run", "gauss_nodes",
+           "native_nodes", "triangle",
            "fmt_time", "sigma_label", "math"]
