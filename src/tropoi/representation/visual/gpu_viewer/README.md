@@ -60,15 +60,18 @@ tropoi viewer RUN --quantity kinetic_energy --x degree --sum order
 | `--mean`, `--min`, `--max` `C[=FIRST:LAST]` | a reduction, over the whole coordinate or a range |
 | `--sum C` | the sum of power over `degree` or `order` |
 
-`C` is `time`, `vertical`, `latitude` or `longitude`; `degree` and `order`, in place of the last
+`C` is `time`, `vertical`, `latitude` or `longitude`; `pressure`, in place of `vertical`, shows the
+quantity on surfaces of constant pressure (`--slice pressure=250hPa`); `degree` and `order`, in place of the last
 two, open the spectrum. Every option but `--quantity`, `--x` and `--y` can be repeated.
 
 - A time is a saved state (`24`, or `-1` from the end) or the exact time of one (`5d`, `12h`, `3600s`),
-  as in `tropoi plot --at`. The vertical is in σ, or in metres of depth for the ground; angles are in degrees.
+  as in `tropoi plot --at`. The vertical is in σ, or in metres of depth for the ground; a pressure is in Pa, or in the unit written after it (`hPa`,
+  `kPa`, `mbar`, `bar`); angles are in degrees.
 - With `--x` or `--y`, every coordinate not named is a slice, so `--x latitude` alone is a line.
   Without them the usual map (or spectrum) keeps the axes that are not given another role.
 - What the panel would refuse is refused here, with the same reason. For a run named on the
-  command line this happens before any data is loaded.
+  command line this happens before any data is loaded, except for a pressure the run never
+  reaches, which takes its surface pressure to know.
 - With several runs the selection is the first one's; A carries its roles to the others.
 
 ## Quantities
@@ -140,7 +143,7 @@ libraries installed by pip are found without `LD_LIBRARY_PATH`
 - σ̇, mass-flux divergences and the surface-pressure tendency;
 - the meridional streamfunction;
 - surface and ground temperatures of a run directory (a capsule has them here);
-- fixed pressure or height surfaces;
+- surfaces of constant height;
 - recorded series;
 - the 3D globe and airless runs.
 
@@ -174,7 +177,7 @@ axis, in the slices row, on the track and in the panel.
 |---|---|---|
 | Longitude, or order m | a circle with two meridians | yellow-green |
 | Latitude, or degree n | a circle with two parallels | coral |
-| Vertical: σ or depth | three stacked arcs | violet |
+| Vertical: σ, pressure or depth | three stacked arcs | violet |
 | Time | a clock | near white |
 
 The icon carries the identity, so they can be told apart without colour; it stays upright on the
@@ -198,6 +201,29 @@ cut by an end counts with the part inside, and N snaps the knobs to
 interfaces. M draws a field smoothly along σ (linear in ln σ between full
 levels, as for a σ slice) instead of one cell per layer; it changes the
 display, not the values.
+
+**Pressure.** The picker beside "Vertical" (or Z) puts pressure in the place of σ, for a slice or an
+axis. The slice stays at about the same level: σ and pressure are converted with the run's typical
+surface pressure. The values are those of
+[`pe_surfaces.py`](../../diagnostics/pe_surfaces.py), computed for each sample of the plot:
+
+- Values are linear in ln σ between the two levels around σ = p/pₛ. A level stands at the σ of its
+  hydrostatic pressure, not at the middle of its layer. Nothing is extrapolated.
+- **Two masks.** Brown is below the ground (p > pₛ). Grey is above the highest level, or between
+  the lowest one and the ground. Whole-run pressures go from the highest level to the
+  lowest, so every one offered has values somewhere in the run.
+- **Order.** A mean, minimum or maximum over time, latitude or longitude is taken after the interpolation
+  to pressure, and the line above the plot says so. The other order gives other numbers. A
+  mean has a value only where every sample has one; a minimum or maximum is over the samples that have
+  one. Where the result has none, it is brown if any sample is below the ground.
+- **What stays on σ.** Vorticity and divergence do, because the run's are derivatives along σ
+  surfaces. Pressure and fluxes at layer interfaces do too, and so do spectra. The choice returns
+  with the next quantity that has it.
+- There is no mean, minimum or maximum over pressure, and no pₛ weighting: both belong to layers.
+- Wind speed, kinetic energy and density are formed from the interpolated wind and temperature. The band
+  of coefficients applies to the field, never to the surface pressure that places it.
+- Geopotential and density take their limits from each frame by default: over all pressures
+  their change with height hides the pattern. O draws contours of geopotential height in km.
 
 **pₛ weights.** P weights the horizontal means by surface pressure:
 ⟨pₛX⟩/⟨pₛ⟩ on the native samples, the mass-weighted mean on a σ surface or
@@ -332,6 +358,7 @@ the archive changes. On a log scale they are powers of ten: −12 is 10⁻¹².
 | D | Domain: grid / spectrum |
 | E | Spectrum: power / magnitude and phase |
 | G | Spectrum: logarithmic / linear |
+| Z | Vertical: σ / pressure |
 | M | Smooth colour map along σ |
 | P | pₛ-weighted horizontal means |
 | B | Whole band of coefficients |
@@ -424,6 +451,12 @@ For a spectral one, each evaluation runs these stages on one CUDA stream:
      on their lines during playback;
    - `present_line`: a line plot, with other lines on the same axes behind it.
 
+On a pressure surface every sample can need another pair of levels, so nothing is folded into the
+coefficients. The stages run for ln pₛ and for each level that can be needed, and `on_pressure`
+interpolates between them before any reduction. [`surfaces.py`](surfaces.py) picks those levels from
+bounds on ln pₛ in each state: its extremes on a grid, widened by how far a field of that degree
+can go beyond them between the nodes (Bernstein's inequality). A single map needs 2 to 4 levels.
+
 A spectrum runs `prepare` alone, then takes |c|² (or c) of the kept
 coefficients with their factors, scatters them into the (n, m) triangle and
 reduces with CuPy; `present_phase` maps magnitude to opacity over a light
@@ -448,6 +481,8 @@ texts say in [`wording.py`](wording.py) and [`figures.py`](figures.py); these to
 without a GPU ([`test_gpu_viewer_layout.py`](../../../../../tests/test_gpu_viewer_layout.py)).
 [`cascade.py`](cascade.py) has the panels of the energy by degree
 ([`test_gpu_viewer_cascade.py`](../../../../../tests/test_gpu_viewer_cascade.py)).
+[`surfaces.py`](surfaces.py) has the rules of the pressure coordinate
+([`test_gpu_viewer_surfaces.py`](../../../../../tests/test_gpu_viewer_surfaces.py)).
 [`frames.py`](frames.py) computes the frames on the GPU, [`pieces.py`](pieces.py) draws the plot's
 surroundings, the colour bar, the track and the panel, each only reading the state, and
 [`window.py`](window.py) runs the loop.

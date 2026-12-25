@@ -24,6 +24,8 @@ from .state import State, here
 
 #: the options, in the order of the panel's buttons, and the button each one presses
 ROLES = {"x": "x", "y": "y", "slice": "slice", "mean": "mean", "min": "min", "max": "max", "sum": "mean"}
+#: units a pressure can be given in, the longer names first; Pa without one
+PRESSURES = dict(hPa=100.0, mbar=100.0, kPa=1000.0, bar=1.0e5, Pa=1.0)
 SPECTRAL = DOMAINS["horizontal"]["spectral"]
 
 
@@ -58,6 +60,8 @@ class Opening:
         for c in names:
             if names.count(c) > 1:
                 raise ValueError(f"{c} has more than one role: {', '.join('--' + o for d, o, _ in roles if d == c)}")
+        if {"vertical", "pressure"} <= set(names):
+            raise ValueError("pressure takes the place of vertical (σ or depth): name one or the other")
         if set(names) & set(SPECTRAL) and set(names) & {"latitude", "longitude"}:
             raise ValueError("degree and order take the place of latitude and longitude: name one pair or the other")
         for c, option, _ in roles:
@@ -67,6 +71,17 @@ class Opening:
                 raise ValueError(f"power is summed over {c}, not averaged: use --sum {c}")
         return cls(quantity, tuple(roles)) if quantity or roles else None
 
+    @property
+    def on_pressure(self) -> bool:
+        return any(c == "pressure" for c, _, _ in self.roles)
+
+    def check(self, info) -> None:
+        """What the run's metadata says against this selection, before any data is read; ValueError. Which
+        pressures have values is known only afterwards: here any has."""
+        state = State(info)
+        state.ps = (1e-9, 1e12, 1e5)
+        self.apply(state)
+
     def apply(self, state: State) -> None:
         """Bring ``state``, as it opens, to this selection; ValueError says why the run cannot show it."""
         spectral = any(c in SPECTRAL for c, _, _ in self.roles)
@@ -74,7 +89,12 @@ class Opening:
             state.set_quantity(self._quantity(state, spectral))
         if spectral:
             state.set_domain("spectral")
-        slots = {state.coord(c): c for c in COORDS}
+        if self.on_pressure:
+            why = state.no_pressure() or ("" if state.ps else "its surface pressure is not known")
+            if why:
+                raise ValueError(f"{state.q.name} has no pressure coordinate: {why}")
+            state.set_vertical("pressure")
+        slots = {**{state.coord(c): c for c in COORDS}, "pressure": "vertical"}
         if any(option in ("x", "y") for _, option, _ in self.roles):
             for c in state.coords():
                 state.set_role(c, "slice")
@@ -134,6 +154,8 @@ def _value(state, c, name, text, end=False) -> float:
     info = state.info
     if c == "time":
         return float(_saved_state(info.times, text))
+    if name == "pressure":
+        return _pressure(info.full_levels, text)
     try:
         v = float(text)
     except ValueError:
@@ -150,6 +172,18 @@ def _value(state, c, name, text, end=False) -> float:
         what = {"σ": "σ here", "depth": "the depth here (m)"}[info.vertical] if c == "vertical" else name
         raise ValueError(f"{what} runs from {lo:.4g} to {hi:.4g}")
     return v - 360 if c == "longitude" and v > 180 else v
+
+
+def _pressure(levels, text) -> float:
+    """``250hPa``, ``0.25bar`` or ``25000`` (Pa) in Pa, where the run has values."""
+    unit = next((u for u in PRESSURES if text.endswith(u)), "")
+    try:
+        v = float(text.removesuffix(unit)) * PRESSURES.get(unit, 1.0)
+    except ValueError:
+        raise ValueError(f"{text!r} is not a pressure: write 250hPa, or 25000 for pascals") from None
+    if not levels[0] <= v <= levels[-1]:
+        raise ValueError(f"this run has values from {levels[0]:.4g} to {levels[-1]:.6g} Pa")
+    return v
 
 
 def _saved_state(times, text) -> int:

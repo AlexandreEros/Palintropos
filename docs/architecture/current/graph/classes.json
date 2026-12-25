@@ -3304,6 +3304,10 @@
         },
         {
           "kind": "method",
+          "name": "at_pressure"
+        },
+        {
+          "kind": "method",
           "name": "level_text"
         },
         {
@@ -3692,6 +3696,10 @@
         },
         {
           "kind": "method",
+          "name": "do_vertical"
+        },
+        {
+          "kind": "method",
           "name": "do_whole_band"
         },
         {
@@ -3745,6 +3753,10 @@
         {
           "kind": "method",
           "name": "set_value"
+        },
+        {
+          "kind": "method",
+          "name": "set_vertical"
         },
         {
           "kind": "method",
@@ -3847,6 +3859,10 @@
         },
         {
           "kind": "method",
+          "name": "_surface"
+        },
+        {
+          "kind": "method",
           "name": "_tables"
         },
         {
@@ -3875,6 +3891,10 @@
         },
         {
           "kind": "method",
+          "name": "log_ps"
+        },
+        {
+          "kind": "method",
           "name": "phases"
         },
         {
@@ -3884,6 +3904,10 @@
         {
           "kind": "method",
           "name": "present_contours"
+        },
+        {
+          "kind": "method",
+          "name": "present_ground"
         },
         {
           "kind": "method",
@@ -3980,6 +4004,21 @@
       ],
       "module": "tropoi.representation.visual.gpu_viewer.engine",
       "qualname": "SpectralPlan"
+    },
+    {
+      "decorators": [
+        "dataclass"
+      ],
+      "external_bases": [],
+      "id": "tropoi.representation.visual.gpu_viewer.engine.SurfacePlan",
+      "members": [
+        {
+          "kind": "property",
+          "name": "tptr"
+        }
+      ],
+      "module": "tropoi.representation.visual.gpu_viewer.engine",
+      "qualname": "SurfacePlan"
     },
     {
       "decorators": [],
@@ -4188,8 +4227,16 @@
           "name": "apply"
         },
         {
+          "kind": "method",
+          "name": "check"
+        },
+        {
           "kind": "classmethod",
           "name": "of"
+        },
+        {
+          "kind": "property",
+          "name": "on_pressure"
         }
       ],
       "module": "tropoi.representation.visual.gpu_viewer.opening",
@@ -4441,6 +4488,10 @@
         },
         {
           "kind": "method",
+          "name": "_arrive"
+        },
+        {
+          "kind": "method",
           "name": "_switch"
         },
         {
@@ -4497,6 +4548,10 @@
         },
         {
           "kind": "method",
+          "name": "know_ps"
+        },
+        {
+          "kind": "method",
           "name": "limited"
         },
         {
@@ -4510,6 +4565,10 @@
         {
           "kind": "method",
           "name": "name"
+        },
+        {
+          "kind": "method",
+          "name": "no_pressure"
         },
         {
           "kind": "method",
@@ -4580,6 +4639,10 @@
           "name": "set_role"
         },
         {
+          "kind": "method",
+          "name": "set_vertical"
+        },
+        {
           "kind": "property",
           "name": "spectral"
         },
@@ -4594,6 +4657,10 @@
         {
           "kind": "property",
           "name": "track"
+        },
+        {
+          "kind": "method",
+          "name": "vertical_choices"
         }
       ],
       "module": "tropoi.representation.visual.gpu_viewer.state",

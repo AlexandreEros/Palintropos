@@ -14,7 +14,7 @@ from __future__ import annotations
 import cupy as cp
 import numpy as np
 
-from . import overlays
+from . import overlays, surfaces
 from .engine import QUANTITIES, SHARED, fmax_reduce, fmin_reduce
 
 _SRC = SHARED + r"""
@@ -253,7 +253,7 @@ class LineLayer:
 
     def extremes(self, sel, q):
         """(low, high) of ``q`` over the saved states (12 of them, coarsely sampled) at the native
-        level nearest the selection's. It holds still during playback, and so do the interval and
+        level (or a pressure) nearest the selection's. It holds still during playback, and so do the interval and
         the pace; computed once per level."""
         info = self.eng.info
         sel = dict(sel, quantity=q, latitude=dict(role="y"), longitude=dict(role="x"))
@@ -261,6 +261,9 @@ class LineLayer:
         if "sigma" in v:
             near = int(np.argmin(np.abs(np.log(info.full_levels) - np.log(v["sigma"]))))
             sel["vertical"] = dict(role="fixed", level=near)
+        elif "pressure" in v:
+            typical = surfaces.typical_ps(*self.eng.log_ps()[:2])[2]
+            sel["vertical"] = dict(role="fixed", pressure=surfaces.steady(v["pressure"], typical))
         moving = sel["time"]["role"] == "fixed"
         key = repr(sorted((k, x) for k, x in sel.items() if k != "time" or not moving))
         if key not in self.scales:
