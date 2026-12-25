@@ -7,8 +7,8 @@ import numpy as np
 
 from .archive import nearest_node
 from .catalog import COORDS, QUANTITIES, SPECTRA
-from .figures import latitude_text, longitude_text, pressure_text, small
-from .surfaces import on_pressure
+from .figures import latitude_text, longitude_text, small, surface_text
+from .surfaces import SURFACES, surface
 
 DAY = 86400.0                  # seconds; a unit of display only, whatever the planet's day
 MODELS = dict(swe="Shallow water", pe="Primitive equations", bve="Barotropic vorticity")
@@ -33,8 +33,9 @@ def value_text(s, c) -> tuple:
         t = float(np.interp(i, np.arange(last + 1), info.times))
         return f"Day {days(t)}", (f"saved state {round(i)} of {last}" if i == round(i) else
                                   f"between states {math.floor(i)} and {math.floor(i) + 1}")
-    if c == "vertical" and info.vertical == "pressure":
-        return pressure_text(v, info.full_levels[-1]), "pressure surface"
+    if c == "vertical" and info.vertical in SURFACES:
+        return (surface_text(info.vertical, v, info.full_levels[-1]),
+                "geopotential height" if info.vertical == "height" else "pressure surface")
     if c == "vertical":
         k = int(np.argmin(np.abs(info.full_levels - v)))
         native = info.gridded or s.snap
@@ -141,7 +142,7 @@ def description(s, plan) -> str:
                 and c in ("latitude", "longitude") else ""
             where = f" over {range_text(s, c)}" if c == "time" or s.coord(c) != c or s.limited(c) else ""
             parts.append(f"{weights}{s.name(c)} {op_text(s, c)}{where}")
-    if s.info.vertical == "pressure" and role["vertical"] != "none" and "reduce" in role.values():
+    if s.info.vertical in SURFACES and role["vertical"] != "none" and "reduce" in role.values():
         parts.append("interpolated first, then " + "/".join(sorted({"averaged" if s.op[c] == "mean" else "reduced"
                                                                      for c in COORDS if role[c] == "reduce"})))
     return " · ".join(parts)
@@ -163,10 +164,10 @@ def samples(lay, sel=None) -> str:
     if not specs:
         return "One value"
     kinds = dict(time="saved states", vertical="native levels", degree="degrees", order="orders")
-    of = ["pressures" if sp.get("along") else kinds.get(sp["coordinate"], "native nodes" if sp.get("native") else "")
+    of = [sp["along"] + "s" if sp.get("along") else kinds.get(sp["coordinate"], "native nodes" if sp.get("native") else "")
           for sp in specs]
     n = [str(sp["positions"].size) for sp in specs]
-    if sel is not None and on_pressure(sel):
+    if sel is not None and surface(sel):
         return f"{' × '.join(n)} samples, linear in ln σ" + (
             " · grey: outside the levels · brown: underground" if len(specs) == 2 else "")
     if not any(of):
@@ -200,8 +201,8 @@ def row_text(s, c) -> str:
         return f"{axis}, {int(s.quantity == 'kinetic_energy' and s.coord(c) == 'degree')} to {s.info.l_max}"
     if c == "vertical":
         lv = s.info.full_levels
-        if s.info.vertical == "pressure":
-            return f"{axis}, {pressure_text(lv[0], lv[-1])} to {pressure_text(lv[-1], lv[-1])}"
+        if s.info.vertical in SURFACES:
+            return f"{axis}, {' to '.join(surface_text(s.info.vertical, v, lv[-1]) for v in lv[[0, -1]])}"
         return f"{axis}, {small(lv[0])} to {small(lv[-1])}" + (" m" if s.info.vertical == "depth" else "")
     return f"{axis}, " + ("90°S to 90°N" if c == "latitude" else "180°W to 180°E")
 

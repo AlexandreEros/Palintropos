@@ -66,7 +66,7 @@ from tropoi.spatial.laplacian import laplacian_eigenvalues
 
 from . import surfaces
 from .archive import GpuArchive, gauss_nodes, native_nodes, nearest_node, triangle
-from .catalog import (COORDS, FN_AFFINE, FN_DENSITY, NO_INTERFACE_MEAN, NO_PRESSURE_MEAN, NO_QUADRATURE, NO_VERTICAL_MEAN,
+from .catalog import (COORDS, FN_AFFINE, FN_DENSITY, NO_INTERFACE_MEAN, NO_SURFACE_MEAN, NO_QUADRATURE, NO_VERTICAL_MEAN,
                       NOT_SPECTRAL, QUANTITIES, SPECTRA, SURFACE_PRESSURE, Quantity, SelectionError, Spectrum,
                       coordinates, has_vertical, in_range, layer_weights)
 from .contours import LABEL_BOX
@@ -481,6 +481,33 @@ __global__ void on_pressure(const float* __restrict__ A, const float* __restrict
         }
     }
     V[at] = __int_as_float(0x7fc00000 | code);
+}
+
+// The same on surfaces of constant geopotential: V[(t, z), i]. PHI[t][w][i]: the geopotential of the levels,
+// which decreases downward; G[i]: that of the ground; phi[z]: the targets. A is absent for pressure.
+__global__ void on_height(const float* __restrict__ A, const float* __restrict__ B, const float* __restrict__ PHI,
+                          const float* __restrict__ G, const float* __restrict__ lps, long long nt, int nW, int k0,
+                          const float* __restrict__ x, int K, long long nI, const float* __restrict__ phi, int nZ,
+                          int fn, float gas, float* __restrict__ V)
+{
+    long long at = (long long)blockIdx.x * blockDim.x + threadIdx.x + (long long)blockIdx.y * gridDim.x * blockDim.x;
+    if (at >= nt * nZ * nI) return;
+    long long tz = at / nI, i = at - tz * nI, t = tz / nZ;
+    const float* h = PHI + t * nW * nI + i;
+    float p = phi[tz - t * nZ];
+    int code = p < G[i] ? 1 : p > h[0] ? (k0 ? 4 : 2) : p < h[(nW - 1) * nI] ? (k0 + nW < K ? 4 : 3) : 0;
+    if (code) { V[at] = __int_as_float(0x7fc00000 | code); return; }
+    int lo = 0, hi = nW - 1;                          // h[lo] >= p >= h[hi]
+    while (hi - lo > 1) {
+        int mid = (lo + hi) / 2;
+        if (h[mid * nI] >= p) lo = mid; else hi = mid;
+    }
+    float s = (h[lo * nI] - p) / (h[lo * nI] - h[hi * nI]);
+    float va = 0.f, vb = 0.f, q = 0.f;
+    if (A) { const float* a = A + (t * nW + lo) * nI + i; va = a[0] + s * (a[nI] - a[0]); }
+    if (B) { const float* b = B + (t * nW + lo) * nI + i; vb = b[0] + s * (b[nI] - b[0]); }
+    if (fn == 3 || fn == 4) q = expf(lps[t * nI + i] + x[k0 + lo] + s * (x[k0 + hi] - x[k0 + lo]));
+    V[at] = fn == 2 ? hypotf(va, vb) : fn == 6 ? 0.5f * (va * va + vb * vb) : fn == 3 ? q : fn == 4 ? q / (gas * va) : va;
 }
 
 // RGBA of the plot: pixel -> sample (ix, iy), then colour map; row 0 = bottom.
@@ -1219,8 +1246,9 @@ def make_plan(info, sel, points=None, interpolate_time=False, allow_fold=True) -
 
 @dataclass
 class SurfacePlan:
-    """Surfaces of constant pressure: the native-level plans of the parts and of ln p_s, all expanded,
-    and what interpolates between their levels. Every reduction comes after the interpolation."""
+    """Surfaces of constant pressure or geopotential height: the native-level plans of the parts and of ln p_s
+    (for heights also of the geopotential and the ground), all expanded, and what interpolates between their
+    levels. Every reduction comes after the interpolation."""
     q: Quantity
     coords: dict
     parts: list                      # Plan of each interpolated part, on the levels first .. first + count
@@ -1228,8 +1256,10 @@ class SurfacePlan:
     first: int
     count: int
     x: np.ndarray                    # ln sigma of all levels
-    log_p: np.ndarray
+    at: np.ndarray                   # the surfaces: ln p, or the geopotential g Z
     notes: list
+    phi: Plan | None = None
+    ground: Plan | None = None
     mass_plan: None = None
 
     @property
@@ -1238,38 +1268,50 @@ class SurfacePlan:
 
 
 def make_surface_plan(info, sel, bounds, points=None, interpolate_time=False) -> SurfacePlan:
-    """``sel`` as for :func:`make_plan`, on pressure (surfaces.on_pressure); ``bounds`` are those of
-    ln p_s for each saved state."""
-    q, v = QUANTITIES[sel["quantity"]], sel["vertical"]
-    why = surfaces.refusal(info, q.id)
+    """``sel`` as for :func:`make_plan`, on pressure or height (surfaces.surface); ``bounds`` are those of
+    ln p_s for each saved state, or of the geopotential for each state and level."""
+    q, v, kind = QUANTITIES[sel["quantity"]], sel["vertical"], surfaces.surface(sel)
+    why = surfaces.refusal(info, q.id, kind)
     if sel.get("domain") == "spectral":
         why = "coefficients belong to σ surfaces"
     elif sel.get("weighting"):
         why = "pₛ weights belong to σ layers"
     elif v["role"] == "reduce":
-        why = NO_PRESSURE_MEAN
+        why = NO_SURFACE_MEAN.format(kind)
     if why:
         raise SelectionError(f"{q.name}: {why}")
-    p = np.atleast_1d(np.asarray(v["pressure"] if v["role"] == "fixed" else points["vertical"], dtype=np.float64))
-    if not (np.isfinite(p).all() and (p > 0).all()):
-        raise SelectionError("a pressure must be positive")
+    p = np.atleast_1d(np.asarray(v[kind] if v["role"] == "fixed" else points["vertical"], dtype=np.float64))
+    if not np.isfinite(p).all() or kind == "pressure" and (p <= 0).any():
+        raise SelectionError("a pressure must be positive" if kind == "pressure" else "a height must be finite")
     whole = {**sel, "vertical": dict(role="reduce", op="max")}         # every level a sample of its own
     ps = make_plan(info, {k: s for k, s in {**sel, "quantity": "ln_ps", "vertical": dict(role="none")}.items()
                           if k != "band"}, points, interpolate_time, allow_fold=False)
-    x, log_p = surfaces.positions(info), np.log(p)
-    first, count = surfaces.window(x, log_p, float(bounds[0][ps.ts].min()), float(bounds[1][ps.ts].max()))
-    parts = []
-    for name in surfaces.PARTS[q.id]:
+    x, phi, ground = surfaces.positions(info), None, None
+    if kind == "pressure":
+        at = np.log(p)
+        first, count = surfaces.window(x, at, float(bounds[0][ps.ts].min()), float(bounds[1][ps.ts].max()))
+    else:
+        at = p * float(info.gravity)
+        first, count = surfaces.height_window(at, bounds[0][ps.ts].min(axis=0), bounds[1][ps.ts].max(axis=0))
+
+    def levels(name):                      # the plan of a field on the levels read
         part = make_plan(info, {**whole, "quantity": name}, points, interpolate_time, allow_fold=False)
         a, b = part.kptr[first], part.kptr[first + count]
-        parts.append(replace(part, kptr=part.kptr[first:first + count + 1] - a, kl=part.kl[a:b], kw=part.kw[a:b],
-                             ksig=part.ksig[first:first + count], kmask=part.kmask[first:first + count]))
-    coords = {**parts[0].coords, "vertical": CoordPlan(v["role"], n=p.size, positions=p)}
-    notes = [n for n in parts[0].notes if not n.startswith("vertical")]
-    notes.append(f"pressure: linear in ln σ between levels, {count} of {info.nlev} read")
+        return replace(part, kptr=part.kptr[first:first + count + 1] - a, kl=part.kl[a:b], kw=part.kw[a:b],
+                       ksig=part.ksig[first:first + count], kmask=part.kmask[first:first + count])
+
+    parts = [levels(name) for name in surfaces.PARTS[kind][q.id]]
+    if kind == "height":                   # the band is of the field shown, not of where the levels are
+        whole.pop("band", None)
+        phi = levels("geopotential")
+        ground = make_plan(info, {**{k: s for k, s in sel.items() if k != "band"}, "quantity": "terrain",
+                                  "time": dict(role="fixed", index=0), "vertical": dict(role="none")}, points, allow_fold=False)
+    coords = {**(parts or [phi])[0].coords, "vertical": CoordPlan(v["role"], n=p.size, positions=p)}
+    notes = [n for n in (parts or [phi])[0].notes if not n.startswith("vertical")]
+    notes.append(f"{kind}: linear in ln σ between levels, {count} of {info.nlev} read")
     if any(c.role == "reduce" for c in coords.values()):
-        notes.append("interpolated to the pressure at every sample first, then reduced")
-    return SurfacePlan(q, coords, parts, ps, first, count, x, log_p, notes)
+        notes.append(f"interpolated to the {kind} at every sample first, then reduced")
+    return SurfacePlan(q, coords, parts, ps, first, count, x, at, notes, phi, ground)
 
 
 def _through(H, kp, kl, kw):
@@ -1464,8 +1506,9 @@ class Engine:
         self.k_wind_blk = mod.get_function("legendre_wind_blk")
         self.k_fourier = mod.get_function("fourier")
         self.k_pressure = mod.get_function("on_pressure")
+        self.k_height = mod.get_function("on_height")
         self.k_ground = mod.get_function("ground")
-        self._bounds = None
+        self._bounds = {}
         self.k_fourier_rows = mod.get_function("fourier_rows")
         self.k_present = mod.get_function("present")
         self.k_present_phase = mod.get_function("present_phase")
@@ -1752,11 +1795,19 @@ class Engine:
         return V.reshape(nt, nK, nPhi, nLam)
 
     def log_ps(self):
-        """(least, greatest, lower bound, upper bound) of ln p_s of each saved state: the extremes on a
-        grid and what they imply between its nodes (surfaces.log_ps_bounds). Computed once."""
-        if self._bounds is None:
+        """(least, greatest, lower bound, upper bound) of ln p_s of each saved state (:meth:`_extremes`)."""
+        return tuple(b[:, 0] for b in self._extremes("ln_ps", dict(role="none")))
+
+    def level_geopotential(self):
+        """The same of the geopotential of each full level: arrays by saved state and level."""
+        return self._extremes("geopotential", dict(role="reduce", op="max"))         # every level its own sample
+
+    def _extremes(self, qid, vertical):
+        """(least, greatest, lower bound, upper bound) of a field by saved state and level: the extremes on a
+        grid and what they imply between its nodes (surfaces.field_bounds). Computed once."""
+        if qid not in self._bounds:
             info, (lat, lon, d) = self.info, surfaces.sampling(self.info.l_max)
-            sel = dict(quantity="ln_ps", time=dict(role="fixed", index=0), vertical=dict(role="none"),
+            sel = dict(quantity=qid, time=dict(role="fixed", index=0), vertical=vertical,
                        latitude=dict(role="y"), longitude=dict(role="x"))
             S = info.times.size
             plan = replace(make_plan(info, sel, dict(latitude=lat, longitude=lon)), tptr=np.arange(S + 1, dtype=np.int32),
@@ -1767,29 +1818,43 @@ class Engine:
                 chunk = max(1, min(S, self.CHUNK_BYTES // max(x["per_t"], 1)))
                 for t0 in range(0, S, chunk):
                     V = self._chunk(x, t0, min(chunk, S - t0), lambda name: None)
-                    got.append(cp.stack([V.min(axis=(1, 2, 3)), V.max(axis=(1, 2, 3))]))
+                    got.append(cp.stack([V.min(axis=(2, 3)), V.max(axis=(2, 3))]))
                 got = cp.concatenate(got, axis=1)
             low, high = self.fetch(got).astype(np.float64)
-            self._bounds = (low, high, *surfaces.log_ps_bounds(low, high, info.l_max, d))
-        return self._bounds
+            self._bounds[qid] = (low, high, *surfaces.field_bounds(low, high, info.l_max, d))
+        return self._bounds[qid]
 
     def _surface(self, setups, plan, t0, nt, mark):
-        """V[t, pressure, lat, lon] of the saved-state samples t0 .. t0 + nt of a SurfacePlan."""
-        *parts, ps = [self._chunk(x, t0, nt, mark) for x in setups]
-        nI, nP = ps.shape[2] * ps.shape[3], plan.log_p.size
+        """V[t, surface, lat, lon] of the saved-state samples t0 .. t0 + nt of a SurfacePlan."""
+        *parts, ps = [self._chunk(x, t0, nt, mark) for x in setups[:len(plan.parts) + 1]]
+        nI, nP = ps.shape[2] * ps.shape[3], plan.at.size
         V = cp.empty((nt, nP) + ps.shape[2:], dtype=cp.float32)
-        x, lnp = self.up(np.asarray(plan.x, np.float32), np.asarray(plan.log_p, np.float32))
+        x, at = self.up(np.asarray(plan.x, np.float32), np.asarray(plan.at, np.float32))
         gas = float(self.info.gas_constant or 0.0)
+        if plan.phi is not None:
+            phi, ground = self._chunk(setups[-2], t0, nt, mark), self._chunk(setups[-1], 0, 1, mark)
+            ground = ground * np.float32(self.info.gravity)
+            a, b = (parts + [np.uint64(0)] * 2)[:2]
+            self.k_height(_flat(V.size, 128), (128,), (
+                a, b, phi, ground, ps, np.int64(nt), np.int32(plan.count), np.int32(plan.first), x, np.int32(plan.x.size),
+                np.int64(nI), at, np.int32(nP), np.int32(plan.q.fn), np.float32(gas), V))
+            mark("interpolate")
+            return V
         self.k_pressure(_flat(V.size, 128), (128,), (
             parts[0], parts[1] if len(parts) > 1 else np.uint64(0), ps, np.int64(nt), np.int32(plan.count),
-            np.int32(plan.first), x, np.int32(plan.x.size), np.int64(nI), lnp, np.int32(nP), np.int32(plan.q.fn),
+            np.int32(plan.first), x, np.int32(plan.x.size), np.int64(nI), at, np.int32(nP), np.int32(plan.q.fn),
             np.float32(gas), V))
         mark("interpolate")
         return V
 
     def _evaluate(self, sel, points=None, interpolate_time=False, plan=None, timing=False):
         if plan is None:
-            plan = (make_surface_plan(self.info, sel, self.log_ps()[2:], points, interpolate_time) if surfaces.on_pressure(sel)
+            kind = surfaces.surface(sel)
+            why = kind and surfaces.refusal(self.info, sel["quantity"], kind)
+            if why:                         # before the bounds are computed
+                raise SelectionError(f"{QUANTITIES[sel['quantity']].name}: {why}")
+            plan = (make_surface_plan(self.info, sel, (self.log_ps() if kind == "pressure" else self.level_geopotential())[2:],
+                                      points, interpolate_time) if kind
                     else make_plan(self.info, sel, points, interpolate_time))
         surface = isinstance(plan, SurfacePlan)
         co = plan.coords
@@ -1799,13 +1864,14 @@ class Engine:
         horizontal = ("longitude", "latitude")
         with st:
             mark("start")
-            setups = [self._setup(p) for p in (*plan.parts, plan.ps)] if surface else [self._setup(plan)]
+            setups = ([self._setup(p) for p in (*plan.parts, plan.ps, plan.phi, plan.ground) if p is not None] if surface
+                      else [self._setup(plan)])
             x = setups[0]
             xp = None if plan.mass_plan is None else self._setup(plan.mass_plan)
             nT = x["nT"]
             per_t = sum(s["per_t"] for s in setups) + (0 if xp is None else xp["per_t"] + x["per_t"])
             if surface:
-                per_t += plan.log_p.size * x["nPhi"] * x["nLam"] * 4
+                per_t += plan.at.size * x["nPhi"] * x["nLam"] * 4
             chunk = max(1, min(nT, self.CHUNK_BYTES // max(per_t, 1)))
             out, acc = None, None
             tco = co["time"]

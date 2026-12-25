@@ -28,7 +28,7 @@ from tropoi.representation.archive.local_resource import resource
 from tropoi.representation.archive.viewer_manifest import viewer_manifest
 
 from . import surfaces
-from .figures import pressure_unit
+from .figures import surface_unit
 from .terrain import Terrain, capsule_terrain, manifest_terrain
 
 
@@ -77,8 +77,9 @@ class ArchiveInfo:
     state: dict                    # manifest["resources"]["state"]
     manifest: dict = field(repr=False, default_factory=dict)
     grids: dict = field(repr=False, default_factory=dict)       # quantity id -> GridField
-    vertical: str = "σ"            # what the vertical coordinate is: σ, depth or pressure
+    vertical: str = "σ"            # what the vertical coordinate is: σ, depth, pressure or height
     terrain: Terrain = field(repr=False, default=Terrain("not described", known=False))
+    without: dict = field(repr=False, default_factory=dict)     # quantity id -> what the run does not record of it
     gridded: bool = False          # this view describes a GridField: native nodes, no synthesis
 
     def on(self, q) -> "ArchiveInfo":
@@ -94,11 +95,11 @@ class ArchiveInfo:
                 vertical=g.vertical, gridded=True)
         return view
 
-    def at_pressure(self, ps) -> "ArchiveInfo":
-        """This archive with pressure as its vertical coordinate (surfaces.view)."""
-        if ("pressure", ps) not in self._views:
-            self._views["pressure", ps] = surfaces.view(self, ps)
-        return self._views["pressure", ps]
+    def on_surfaces(self, kind, typical) -> "ArchiveInfo":
+        """This archive with "pressure" or "height" as its vertical coordinate (surfaces.view)."""
+        if (kind, typical) not in self._views:
+            self._views[kind, typical] = surfaces.view(self, kind, typical)
+        return self._views[kind, typical]
 
     def __post_init__(self):
         self._views = {}
@@ -107,8 +108,10 @@ class ArchiveInfo:
     def vertical_label(self) -> str:
         if self.vertical == "depth":
             return "Depth (m, native layer centres)"
-        if self.vertical == "pressure":
-            return f"Pressure ({pressure_unit(self.full_levels[-1])[1]}, linear in ln σ between levels)"
+        if self.vertical in surfaces.SURFACES:
+            unit = surface_unit(self.vertical, self.full_levels[-1])[1]
+            return (f"Height (geopotential height, {unit}" if self.vertical == "height" else f"Pressure ({unit}")\
+                + ", linear in ln σ between levels)"
         return "σ (native interfaces)" if self.gridded else "σ (native full levels)"
 
     def level_text(self, v: float) -> str:
@@ -155,7 +158,7 @@ def _describe_capsule(path: Path) -> ArchiveInfo:
                  if vertical.get("interfaces") else None)
         full = (np.asarray(vertical["full_levels"], dtype=np.float64)
                 if vertical.get("full_levels") else None)
-        grids = {}
+        grids, without = {}, {}
         if horizontal["grid"] == "latlon":
             lat, _, lon = gauss_nodes(horizontal["nlat"], horizontal["nlon"])
             if not (np.allclose(lat, horizontal["latitudes_deg"], rtol=0, atol=1e-9)
@@ -167,11 +170,13 @@ def _describe_capsule(path: Path) -> ArchiveInfo:
                 grids["surface_temperature"] = GridField(
                     "surface", ((skin[0], 1),), t.times("surface"), None, None, "σ")
             if arrays["substrate"]["shape"][0]:
-                ground = meta["substrate"]
-                grids["ground_temperature"] = GridField(
-                    "substrate", ((0, 1),), t.times("substrate"),
-                    np.asarray(ground["centres"], dtype=np.float64),
-                    np.asarray(ground["interfaces"], dtype=np.float64), "depth")
+                ground = meta.get("substrate") or {}
+                centres, bounds = (np.asarray(ground.get(k) or (), dtype=np.float64) for k in ("centres", "interfaces"))
+                if centres.size == arrays["substrate"]["shape"][2] and bounds.size == centres.size + 1:
+                    grids["ground_temperature"] = GridField(
+                        "substrate", ((0, 1),), t.times("substrate"), centres, bounds, "depth")
+                else:
+                    without["ground_temperature"] = "this run does not record the depths of its ground layers"
             if arrays["radiation"]["shape"][0]:
                 names = [v["name"] for v in arrays["radiation"]["variables"]]
                 axes = (t.times("radiation"), faces, None, "σ")
@@ -189,7 +194,7 @@ def _describe_capsule(path: Path) -> ArchiveInfo:
             grid=horizontal["grid"], nlat=horizontal["nlat"], nlon=horizontal["nlon"],
             run_id=str(meta["run_id"] or path.stem), state={},
             manifest={"axes": {"support": {"l_max": L, "retained_truncation":
-                                           horizontal["retained_truncation"]}}}, grids=grids,
+                                           horizontal["retained_truncation"]}}}, grids=grids, without=without,
             terrain=capsule_terrain(t, meta["solver"], meta["configuration"], horizontal))
 
 

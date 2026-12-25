@@ -82,6 +82,18 @@ WINDOW_PERSPECTIVES = {
                                            "geopotential", "time", dict(vertical="pressure")),
     "zonal_mean_on_pressure_play_time": (dict(time="slice", vertical="y", latitude="x", longitude="reduce"),
                                          "u", "time", dict(vertical="pressure")),
+    "map_on_height_play_time": (dict(time="slice", vertical="slice", latitude="y", longitude="x"),
+                                "temperature", "time", dict(vertical="height")),
+    "map_on_height_play_height": (dict(time="slice", vertical="slice", latitude="y", longitude="x"),
+                                  "temperature", "vertical", dict(vertical="height")),
+    "wind_speed_on_height_play_height": (dict(time="slice", vertical="slice", latitude="y", longitude="x"),
+                                         "wind_speed", "vertical", dict(vertical="height")),
+    "pressure_on_height_play_time": (dict(time="slice", vertical="slice", latitude="y", longitude="x"),
+                                     "pressure", "time", dict(vertical="height")),
+    "zonal_mean_on_height_play_time": (dict(time="slice", vertical="y", latitude="x", longitude="reduce"),
+                                       "u", "time", dict(vertical="height")),
+    "time_mean_on_height_play_height": (dict(time="reduce", vertical="slice", latitude="y", longitude="x"),
+                                        "temperature", "vertical", dict(vertical="height")),
     "time_mean_on_pressure_play_pressure": (dict(time="reduce", vertical="slice", latitude="y", longitude="x"),
                                             "temperature", "vertical", dict(vertical="pressure")),
 }
@@ -125,8 +137,7 @@ class Measure:
         roles, q, play, *opt = WINDOW_PERSPECTIVES[name]
         opt = opt[0] if opt else {}
         s = st["state"]
-        if opt.get("vertical") == "pressure" and not s.ps:
-            s.know_ps(*st["eng"].log_ps()[:2])
+        s.learn(opt.get("vertical"), st["eng"])
         s.set_vertical("σ")
         s.set_domain(opt.get("domain", "grid"))
         s.quantity = q = here(s.archive, q)

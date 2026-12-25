@@ -110,9 +110,9 @@ def run(infos, args: Options, start=0, drive=None, opening=None):
         st["archive"] = i
         s = State(info, old.quantity if old else None)     # the quantity, where it has it
         s.sigma_scale = old.sigma_scale if old else args.sigma_scale
-        if (old is not None and old.vertical == "pressure" or opening is not None and opening.on_pressure) \
-                and not surfaces.refusal(info, "temperature"):
-            s.know_ps(*st["eng"].log_ps()[:2])
+        kind = old.vertical if old is not None else opening.surface if opening is not None else ""
+        if kind in surfaces.SURFACES and not surfaces.refusal(info, "temperature", kind):
+            s.learn(kind, st["eng"])
         if old is not None:
             s.keep(old)
         elif opening is not None:
@@ -124,7 +124,8 @@ def run(infos, args: Options, start=0, drive=None, opening=None):
         win.set_caption(f"Palintropos viewer · {info.label} · {st['arch'].nbytes / 2**20:.0f} MiB on the GPU")
 
     controls = Controls(st, SimpleNamespace(
-        open_archive=open_archive, log_ps=lambda: st["eng"].log_ps()[:2], rearrange=rearrange, save=save, toggle_help=toggle_help,
+        open_archive=open_archive, log_ps=lambda: st["eng"].log_ps(),
+        level_geopotential=lambda: st["eng"].level_geopotential(), rearrange=rearrange, save=save, toggle_help=toggle_help,
         set_layout=lambda name: st["eng"].set_layout(name, st["state"].q), quit=pyglet.app.exit))
     frames = Frames(st, controls, pw, ph)
     plot, about, bar, track, panel, status, keys, carried = (
