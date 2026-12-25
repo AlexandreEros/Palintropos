@@ -42565,7 +42565,7 @@ svg text{font:11px system-ui,sans-serif;fill:var(--text)}svg .nb rect{fill:#1826
 ],
 [
 [
-144,
+146,
 49,
 "op_text(s, c)",
 [
@@ -42595,7 +42595,7 @@ svg text{font:11px system-ui,sans-serif;fill:var(--text)}svg .nb rect{fill:#1826
 ],
 [
 [
-143,
+145,
 29,
 "range_text(s, c)",
 [
@@ -42761,7 +42761,7 @@ svg text{font:11px system-ui,sans-serif;fill:var(--text)}svg .nb rect{fill:#1826
 ],
 [
 [
-206,
+208,
 26,
 "small(lv[0])",
 [
@@ -42772,7 +42772,7 @@ svg text{font:11px system-ui,sans-serif;fill:var(--text)}svg .nb rect{fill:#1826
 ]
 ],
 [
-206,
+208,
 44,
 "small(lv[-1])",
 [
@@ -42785,7 +42785,7 @@ svg text{font:11px system-ui,sans-serif;fill:var(--text)}svg .nb rect{fill:#1826
 ],
 [
 [
-205,
+207,
 42,
 "surface_text(s.info.vertical, v, lv[-1])",
 [
@@ -42806,7 +42806,7 @@ svg text{font:11px system-ui,sans-serif;fill:var(--text)}svg .nb rect{fill:#1826
 ],
 [
 [
-198,
+200,
 15,
 "range_text(s, c)",
 [
@@ -42823,7 +42823,7 @@ svg text{font:11px system-ui,sans-serif;fill:var(--text)}svg .nb rect{fill:#1826
 ],
 [
 [
-196,
+198,
 15,
 "value_text(s, c)",
 [
@@ -42840,7 +42840,7 @@ svg text{font:11px system-ui,sans-serif;fill:var(--text)}svg .nb rect{fill:#1826
 ],
 [
 [
-170,
+172,
 27,
 "surface(sel)",
 [
@@ -143765,50 +143765,50 @@ null,
 "134":"            text, note = value_text(s, c)",
 "135":"            parts.append(text[0].lower() + text[1:] if c == \"time\" else text)",
 "136":"            if c == \"time\" and \"between\" in note:",
-"141":"            weights = \"pₛ-weighted \" if plan is not None and plan.mass_plan is not None \\",
-"142":"                and c in (\"latitude\", \"longitude\") else \"\"",
-"143":"            where = f\" over {range_text(s, c)}\" if c == \"time\" or s.coord(c) != c or s.limited(c) else \"\"",
-"144":"            parts.append(f\"{weights}{s.name(c)} {op_text(s, c)}{where}\")",
-"145":"    if s.info.vertical in SURFACES and role[\"vertical\"] != \"none\" and \"reduce\" in role.values():",
-"146":"        parts.append(\"interpolated first, then \" + \"/\".join(sorted({\"averaged\" if s.op[c] == \"mean\" else \"reduced\"",
-"151":"def axis_note(spec) -\u003e str:",
-"152":"    \"\"\"What stands beside the name of an axis; the ticks of latitude and longitude carry °N and °E.\"\"\"",
-"158":"    return spec[\"label\"].partition(\"(\")[2].rstrip(\")\")",
-"161":"def samples(lay, sel=None) -\u003e str:",
-"162":"    \"\"\"How the plot of ``sel`` was sampled along its axes.\"\"\"",
-"167":"    of = [sp[\"along\"] + \"s\" if sp.get(\"along\") else kinds.get(sp[\"coordinate\"], \"native nodes\" if sp.get(\"native\") else \"\")",
-"168":"          for sp in specs]",
-"169":"    n = [str(sp[\"positions\"].size) for sp in specs]",
-"170":"    if sel is not None and surface(sel):",
-"171":"        return f\"{' × '.join(n)} samples, linear in ln σ\" + (",
-"172":"            \" · grey: outside the levels · brown: underground\" if len(specs) == 2 else \"\")",
-"179":"def run_text(info) -\u003e str:",
-"180":"    out = [MODELS.get(info.solver, info.solver.upper()), f\"L = {info.l_max}\"]",
-"181":"    return \" · \".join(out + ([f\"{info.nlev} levels\"] if info.nlev else []) + [f\"{info.times.size} states\"])",
-"184":"def quantity_text(qid) -\u003e tuple:",
-"185":"    \"\"\"(symbol, name) of a quantity in the panel.\"\"\"",
-"187":"    return SYMBOLS.get(qid, q.symbol), SHORT.get(qid, q.name)",
-"190":"def row_text(s, c) -\u003e str:",
-"191":"    \"\"\"The line under coordinate ``c`` of the grid.\"\"\"",
-"194":"        return (\"This quantity\" if s.archive.nlev else \"This run\") + \" has no vertical coordinate\"",
-"195":"    if role == \"slice\":",
-"196":"        return value_text(s, c)[0] + (\"\" if s.track != c else \", playing\" if s.playing == c else \", on track\")",
-"197":"    if role == \"reduce\" or c == \"time\":",
-"198":"        return range_text(s, c)",
-"199":"    axis = \"Horizontal axis\" if role == \"x\" else \"Vertical axis\"",
-"200":"    if s.coord(c) != c:",
-"201":"        return f\"{axis}, {int(s.quantity == 'kinetic_energy' and s.coord(c) == 'degree')} to {s.info.l_max}\"",
-"203":"        lv = s.info.full_levels",
-"204":"        if s.info.vertical in SURFACES:",
-"205":"            return f\"{axis}, {' to '.join(surface_text(s.info.vertical, v, lv[-1]) for v in lv[[0, -1]])}\"",
-"206":"        return f\"{axis}, {small(lv[0])} to {small(lv[-1])}\" + (\" m\" if s.info.vertical == \"depth\" else \"\")",
-"207":"    return f\"{axis}, \" + (\"90°S to 90°N\" if c == \"latitude\" else \"180°W to 180°E\")",
-"208":"",
+"143":"            weights = \"pₛ-weighted \" if plan is not None and plan.mass_plan is not None \\",
+"144":"                and c in (\"latitude\", \"longitude\") else \"\"",
+"145":"            where = f\" over {range_text(s, c)}\" if c == \"time\" or s.coord(c) != c or s.limited(c) else \"\"",
+"146":"            parts.append(f\"{weights}{s.name(c)} {op_text(s, c)}{where}\")",
+"147":"    if s.info.vertical in SURFACES and role[\"vertical\"] != \"none\" and \"reduce\" in role.values():",
+"148":"        parts.append(\"interpolated first, then \" + \"/\".join(sorted({\"averaged\" if s.op[c] == \"mean\" else \"reduced\"",
+"153":"def axis_note(spec) -\u003e str:",
+"154":"    \"\"\"What stands beside the name of an axis; the ticks of latitude and longitude carry °N and °E.\"\"\"",
+"160":"    return spec[\"label\"].partition(\"(\")[2].rstrip(\")\")",
+"163":"def samples(lay, sel=None) -\u003e str:",
+"164":"    \"\"\"How the plot of ``sel`` was sampled along its axes.\"\"\"",
+"169":"    of = [sp[\"along\"] + \"s\" if sp.get(\"along\") else kinds.get(sp[\"coordinate\"], \"native nodes\" if sp.get(\"native\") else \"\")",
+"170":"          for sp in specs]",
+"171":"    n = [str(sp[\"positions\"].size) for sp in specs]",
+"172":"    if sel is not None and surface(sel):",
+"173":"        return f\"{' × '.join(n)} samples, linear in ln σ\" + (",
+"174":"            \" · grey: outside the levels · brown: underground\" if len(specs) == 2 else \"\")",
+"181":"def run_text(info) -\u003e str:",
+"182":"    out = [MODELS.get(info.solver, info.solver.upper()), f\"L = {info.l_max}\"]",
+"183":"    return \" · \".join(out + ([f\"{info.nlev} levels\"] if info.nlev else []) + [f\"{info.times.size} states\"])",
+"186":"def quantity_text(qid) -\u003e tuple:",
+"187":"    \"\"\"(symbol, name) of a quantity in the panel.\"\"\"",
+"189":"    return SYMBOLS.get(qid, q.symbol), SHORT.get(qid, q.name)",
+"192":"def row_text(s, c) -\u003e str:",
+"193":"    \"\"\"The line under coordinate ``c`` of the grid.\"\"\"",
+"196":"        return (\"This quantity\" if s.archive.nlev else \"This run\") + \" has no vertical coordinate\"",
+"197":"    if role == \"slice\":",
+"198":"        return value_text(s, c)[0] + (\"\" if s.track != c else \", playing\" if s.playing == c else \", on track\")",
+"199":"    if role == \"reduce\" or c == \"time\":",
+"200":"        return range_text(s, c)",
+"201":"    axis = \"Horizontal axis\" if role == \"x\" else \"Vertical axis\"",
+"202":"    if s.coord(c) != c:",
+"203":"        return f\"{axis}, {int(s.quantity == 'kinetic_energy' and s.coord(c) == 'degree')} to {s.info.l_max}\"",
+"205":"        lv = s.info.full_levels",
+"206":"        if s.info.vertical in SURFACES:",
+"207":"            return f\"{axis}, {' to '.join(surface_text(s.info.vertical, v, lv[-1]) for v in lv[[0, -1]])}\"",
+"208":"        return f\"{axis}, {small(lv[0])} to {small(lv[-1])}\" + (\" m\" if s.info.vertical == \"depth\" else \"\")",
+"209":"    return f\"{axis}, \" + (\"90°S to 90°N\" if c == \"latitude\" else \"180°W to 180°E\")",
 "21":"def days(seconds) -\u003e str:",
-"210":"def speed_text(s, c, speed) -\u003e str:",
-"211":"    \"\"\"How fast the track moves (state.State.advance's rules).\"\"\"",
-"216":"    if s.coord(c) != c:",
-"217":"        return f\"{speed / 4:.3g} {s.coord(c)}s/s\"",
+"210":"",
+"212":"def speed_text(s, c, speed) -\u003e str:",
+"213":"    \"\"\"How fast the track moves (state.State.advance's rules).\"\"\"",
+"218":"    if s.coord(c) != c:",
+"219":"        return f\"{speed / 4:.3g} {s.coord(c)}s/s\"",
 "22":"    d = seconds / DAY",
 "26":"def value_text(s, c) -\u003e tuple:",
 "27":"    \"\"\"(value, note) of slice ``c`` of the state ``s``.\"\"\"",
@@ -159499,7 +159499,7 @@ null,
 }
 },
 "meta":{
-"base_commit":"6b77cc6f4dc85b5be78eb8f9c80aa555bc9d715f",
+"base_commit":"027ad1955e889b649bbaaa486332f8834cc05eee",
 "call_depth":4,
 "command":"python -m tools.architecture.generate",
 "dynamic_import_sites":{
@@ -159544,7 +159544,7 @@ null,
 "max_sites":8,
 "package":"tropoi",
 "source_commit":null,
-"source_sha256":"9d0ed3df0a355d26039ac4c3548a16ef40353f1215aeeff91cb3a670541e83d4",
+"source_sha256":"b15f9c79e09bf2b524d9e2e6d68ea04221cfdd293bb1d3ad4420cd0589320209",
 "source_status":"clean",
 "title":"current",
 "tool_version":"2.3.0",
@@ -169578,7 +169578,7 @@ null,
 [
 "function",
 1615,
-151,
+153,
 1135
 ],
 [
@@ -169614,7 +169614,7 @@ null,
 [
 "function",
 1615,
-184,
+186,
 1135
 ],
 [
@@ -169632,25 +169632,25 @@ null,
 [
 "function",
 1615,
-190,
+192,
 1135
 ],
 [
 "function",
 1615,
-179,
+181,
 1135
 ],
 [
 "function",
 1615,
-161,
+163,
 1135
 ],
 [
 "function",
 1615,
-210,
+212,
 1135
 ],
 [
@@ -203773,7 +203773,7 @@ null
 "str",
 "What stands beside the name of an axis; the ticks of latitude and longitude carry °N and °E.",
 [],
-158
+160
 ],
 "1617":[
 "days",
@@ -203809,7 +203809,7 @@ null
 "str",
 "The plot's axes and what the other coordinates are held or reduced to.",
 [],
-148
+150
 ],
 "1619":[
 "op_text",
@@ -203896,7 +203896,7 @@ null
 "tuple",
 "(symbol, name) of a quantity in the panel.",
 [],
-187
+189
 ],
 "1623":[
 "range_text",
@@ -203959,7 +203959,7 @@ null
 "str",
 "The line under coordinate ``c`` of the grid.",
 [],
-207
+209
 ],
 "1626":[
 "run_text",
@@ -203974,7 +203974,7 @@ null
 "str",
 "",
 [],
-181
+183
 ],
 "1627":[
 "samples",
@@ -203995,7 +203995,7 @@ null,
 "str",
 "How the plot of ``sel`` was sampled along its axes.",
 [],
-175
+177
 ],
 "1628":[
 "speed_text",
@@ -204022,7 +204022,7 @@ null
 "str",
 "How fast the track moves (state.State.advance's rules).",
 [],
-220
+222
 ],
 "1629":[
 "title",
@@ -386839,12 +386839,12 @@ null
 },
 [
 [
-158,
+160,
 "unresolved",
 "spec['label'].partition('(')[2].rstrip"
 ],
 [
-158,
+160,
 "unresolved",
 "spec['label'].partition"
 ]
@@ -386878,7 +386878,7 @@ null
 "parts.append"
 ],
 [
-144,
+146,
 "unresolved",
 "parts.append"
 ]
@@ -386943,12 +386943,12 @@ null
 },
 [
 [
-187,
+189,
 "unresolved",
 "SYMBOLS.get"
 ],
 [
-187,
+189,
 "unresolved",
 "SHORT.get"
 ]
@@ -387006,17 +387006,17 @@ null
 },
 [
 [
-200,
+202,
 "unresolved",
 "s.coord"
 ],
 [
-201,
+203,
 "unresolved",
 "s.coord"
 ],
 [
-205,
+207,
 "unresolved",
 "' to '.join"
 ]
@@ -387028,17 +387028,17 @@ null
 },
 [
 [
-180,
+182,
 "unresolved",
 "MODELS.get"
 ],
 [
-180,
+182,
 "unresolved",
 "info.solver.upper"
 ],
 [
-181,
+183,
 "unresolved",
 "' · '.join"
 ]
@@ -387051,22 +387051,22 @@ null
 },
 [
 [
-167,
+169,
 "unresolved",
 "sp.get"
 ],
 [
-167,
+169,
 "unresolved",
 "kinds.get"
 ],
 [
-167,
+169,
 "unresolved",
 "sp.get"
 ],
 [
-171,
+173,
 "unresolved",
 "' × '.join"
 ]
@@ -387078,12 +387078,12 @@ null
 },
 [
 [
-216,
+218,
 "unresolved",
 "s.coord"
 ],
 [
-217,
+219,
 "unresolved",
 "s.coord"
 ]
