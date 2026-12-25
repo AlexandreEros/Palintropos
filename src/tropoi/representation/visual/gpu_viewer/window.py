@@ -17,6 +17,7 @@ from types import SimpleNamespace
 import cupy as cp
 import numpy as np
 
+from . import surfaces
 from .archive import GpuArchive
 from .cascade import Flux
 from .controls import EDIT_KEYS, KEYS, Controls
@@ -109,6 +110,9 @@ def run(infos, args: Options, start=0, drive=None, opening=None):
         st["archive"] = i
         s = State(info, old.quantity if old else None)     # the quantity, where it has it
         s.sigma_scale = old.sigma_scale if old else args.sigma_scale
+        if (old is not None and old.vertical == "pressure" or opening is not None and opening.on_pressure) \
+                and not surfaces.refusal(info, "temperature"):
+            s.know_ps(*st["eng"].log_ps()[:2])
         if old is not None:
             s.keep(old)
         elif opening is not None:
@@ -120,7 +124,7 @@ def run(infos, args: Options, start=0, drive=None, opening=None):
         win.set_caption(f"Palintropos viewer · {info.label} · {st['arch'].nbytes / 2**20:.0f} MiB on the GPU")
 
     controls = Controls(st, SimpleNamespace(
-        open_archive=open_archive, rearrange=rearrange, save=save, toggle_help=toggle_help,
+        open_archive=open_archive, log_ps=lambda: st["eng"].log_ps()[:2], rearrange=rearrange, save=save, toggle_help=toggle_help,
         set_layout=lambda name: st["eng"].set_layout(name, st["state"].q), quit=pyglet.app.exit))
     frames = Frames(st, controls, pw, ph)
     plot, about, bar, track, panel, status, keys, carried = (
@@ -166,7 +170,7 @@ def run(infos, args: Options, start=0, drive=None, opening=None):
             fps = ""
             if len(st["frames"]) >= 10:
                 fps = f"{1 / np.mean(st['frames'][-30:]):.0f} FPS · {st['split'][0]:.1f} ms waiting for the GPU"
-            status.update(notes(fr, lims, e), samples(fr["lay"]), st["layout"], fps, st["help"])
+            status.update(notes(fr, lims, e), samples(fr["lay"], fr["sel"]), st["layout"], fps, st["help"])
             keys.update(st["help"])
         st["split"].append((time.perf_counter() - t2) * 1e3)
 

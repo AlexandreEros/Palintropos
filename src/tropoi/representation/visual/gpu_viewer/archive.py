@@ -27,6 +27,8 @@ from tropoi.representation.archive.trop import Trop, is_trop
 from tropoi.representation.archive.local_resource import resource
 from tropoi.representation.archive.viewer_manifest import viewer_manifest
 
+from . import surfaces
+from .figures import pressure_unit
 from .terrain import Terrain, capsule_terrain, manifest_terrain
 
 
@@ -75,7 +77,7 @@ class ArchiveInfo:
     state: dict                    # manifest["resources"]["state"]
     manifest: dict = field(repr=False, default_factory=dict)
     grids: dict = field(repr=False, default_factory=dict)       # quantity id -> GridField
-    vertical: str = "σ"            # what the vertical coordinate is, and its axis label
+    vertical: str = "σ"            # what the vertical coordinate is: σ, depth or pressure
     terrain: Terrain = field(repr=False, default=Terrain("not described", known=False))
     gridded: bool = False          # this view describes a GridField: native nodes, no synthesis
 
@@ -92,6 +94,12 @@ class ArchiveInfo:
                 vertical=g.vertical, gridded=True)
         return view
 
+    def at_pressure(self, ps) -> "ArchiveInfo":
+        """This archive with pressure as its vertical coordinate (surfaces.view)."""
+        if ("pressure", ps) not in self._views:
+            self._views["pressure", ps] = surfaces.view(self, ps)
+        return self._views["pressure", ps]
+
     def __post_init__(self):
         self._views = {}
 
@@ -99,6 +107,8 @@ class ArchiveInfo:
     def vertical_label(self) -> str:
         if self.vertical == "depth":
             return "Depth (m, native layer centres)"
+        if self.vertical == "pressure":
+            return f"Pressure ({pressure_unit(self.full_levels[-1])[1]}, linear in ln σ between levels)"
         return "σ (native interfaces)" if self.gridded else "σ (native full levels)"
 
     def level_text(self, v: float) -> str:

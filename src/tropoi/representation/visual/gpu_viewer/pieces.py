@@ -13,7 +13,7 @@ import pyglet
 from . import cascade, contours, display, icons, overlays
 from .catalog import COORDS
 from .controls import FIELDS, LIMIT_MODES
-from .figures import WIDE, exponent, limit_text, unit_text, with_unit
+from .figures import WIDE, exponent, limit_text, pressure_unit, unit_text, with_unit
 from .layout import Box, chip_width, middle
 from .overlays import LINES
 from .state import DERIVED, FLUXES, ROLE_BUTTONS, STORED, SURFACE, here
@@ -413,7 +413,8 @@ class Track(Piece):
         if s.coord(k) != k:
             return [(s.frac(k, v), str(v)) for v in range(0, info.l_max + 1, max(1, -(-info.l_max // 7)))]
         if k == "vertical":
-            lv = np.log(info.full_levels) if s.log else info.full_levels
+            lv = info.full_levels * (pressure_unit(info.full_levels[-1])[0] if info.vertical == "pressure" else 1.0)
+            lv = np.log(lv) if s.log else lv
             spec = dict(coordinate=k, range=(lv[0], lv[-1]), scale="log" if s.log else "linear")
             return display.ticks(spec, 1) if lv[-1] > lv[0] else []
         lo, hi = (-90.0, 90.0) if k == "latitude" else (-180.0, 180.0)
@@ -427,7 +428,7 @@ class Panel(Piece):
     def signature(self, runs):
         s, st = self.controls.s, self.st
         return (st["archive"], runs, s.quantity, s.selected, tuple(s.role.values()), tuple(s.op.values()), s.domain,
-                s.spec_value, s.spec_log, s.snap, s.sigma_scale, s.mass, st["smooth"], s.playing, s.track,
+                s.info.vertical, s.spec_value, s.spec_log, s.snap, s.sigma_scale, s.mass, st["smooth"], s.playing, s.track,
                 repr(s.rng), repr(s.band), tuple(s.trange), tuple(round(v, 6) for v in s.value.values()))
 
     def draw(self, runs):
@@ -533,15 +534,20 @@ class Panel(Piece):
         at, st, there = self.at, self.st, s.role["vertical"] != "none"
         y = at.options_y
         self.head("vertical", y, "Vertical")
-        axis = there and s.role["vertical"] in ("x", "y")
+        now, choices = s.info.vertical, s.vertical_choices()
+        self.group("vertical", [self.boxes["vertical:σ"], self.boxes["vertical:pressure"]])
+        for v, text in (("σ", "σ"), ("pressure", "Pressure")):
+            self.button("vertical:" + v, self.boxes["vertical:" + v], text, there and now == v, v in choices, plain=True)
+        levels = there and now != "pressure"          # what follows is about native levels
+        axis = levels and s.role["vertical"] in ("x", "y")
         self.button("sigma", self.boxes["sigma"], "Log axis", s.sigma_scale == "log" and there, there)
-        self.button("smooth", self.boxes["smooth"], "Smooth", st["smooth"] and there, axis)
-        self.button("snap", self.boxes["snap"], "Snap", s.snap and there, there and not s.info.gridded)
-        weights = s.info.solver == "pe" and "ln_ps" in s.info.fields
+        self.button("smooth", self.boxes["smooth"], "Smooth", st["smooth"] and levels, axis)
+        self.button("snap", self.boxes["snap"], "Snap", s.snap and levels, levels and not s.info.gridded)
+        weights = s.info.solver == "pe" and "ln_ps" in s.info.fields and now != "pressure"
         self.button("mass", self.boxes["mass"], "pₛ-weighted", s.mass, weights)
         if not s.spectral:
             return
-        self.head("spectrum", y + 50, "Spectrum")
+        self.head("spectrum", y + 53, "Spectrum")
         self.group("value", [self.boxes["value:power"], self.boxes["value:amplitude"]])
         for v, text in (("power", "Power"), ("amplitude", "Magnitude and phase")):
             self.button("value:" + v, self.boxes["value:" + v], text, s.spec_value == v, plain=True)

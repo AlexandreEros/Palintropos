@@ -19,7 +19,7 @@ Explore dependencies, call sites, possible dispatch, runtime observations and pr
 | [`tropoi.representation.archive`](packages/tropoi.representation.archive.md) | 15 | 24 | 36 | `README.md` |
 | [`tropoi.representation.diagnostics`](packages/tropoi.representation.diagnostics.md) | 11 | 20 | 34 | `README.md` |
 | [`tropoi.representation.visual`](packages/tropoi.representation.visual.md) | 31 | 65 | 114 | `ATMOSPHERE_VIEW.md`, `HELD_SUAREZ_CLIMATE.md`, `README.md`, `sky_view.html`, `terrain_globe.html` |
-| [`tropoi.representation.visual.gpu_viewer`](packages/tropoi.representation.visual.gpu_viewer.md) | 26 | 37 | 124 | `README.md` |
+| [`tropoi.representation.visual.gpu_viewer`](packages/tropoi.representation.visual.gpu_viewer.md) | 27 | 38 | 137 | `README.md` |
 | [`tropoi.run`](packages/tropoi.run.md) | 7 | 8 | 16 | `README.md` |
 | [`tropoi.run.airless`](packages/tropoi.run.airless.md) | 4 | 2 | 17 | – |
 | [`tropoi.run.bve`](packages/tropoi.run.bve.md) | 5 | 2 | 3 | `README.md` |
@@ -80,9 +80,9 @@ Explore dependencies, call sites, possible dispatch, runtime observations and pr
 ## Coverage
 
 * Packages: 33 discovered, 33 with a page.
-* Import module records: 250 discovered (including namespace placeholders), 250 listed on a package page.
-* Classes: 314 discovered, 314 drawn on a package page (36 in [the inheritance overview](class-inheritance.mmd)).
-* Both containment views cover 27 directories, 145 Python files, 314 class definitions, leaving out files and directories that define no class.
+* Import module records: 251 discovered (including namespace placeholders), 251 listed on a package page.
+* Classes: 315 discovered, 315 drawn on a package page (36 in [the inheritance overview](class-inheritance.mmd)).
+* Both containment views cover 27 directories, 145 Python files, 315 class definitions, leaving out files and directories that define no class.
 * CLI handlers: 16 discovered, each with a call graph.
 * Public Python entry-point candidates: 44; 18 are roots of declared paths, 26 excluded with a reason.
 

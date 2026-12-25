@@ -691,6 +691,44 @@ The map and the power by degree did not change. The triangle is about 0.6 ms slo
 and since it was already near 16.7 ms, more of its frames now miss it. The cascade runs at 45 to
 49 frames per second while time plays, and at 32 while σ plays.
 
+## Surfaces of constant pressure (#163)
+
+`run.sh surfaces` compares the engine with
+[`pe_surfaces.py`](../../src/tropoi/representation/diagnostics/pe_surfaces.py), in double precision on
+the CPU, at nine pressures of the first and last saved states. The expected difference is the engine's own
+error on the native levels plus its error in ln pₛ times the steepest slope between two levels.
+Raw output, with the frame times below: [`pressure-163.txt`](results/pressure-163.txt).
+
+| Largest difference | THAI Ben 2, L22, 40 levels | Expected up to | Orographic wave, L21, 4 levels | Expected up to |
+|---|---|---|---|---|
+| Temperature (K) | 0.0031 | 0.0039 | 0.00011 | 0.00011 |
+| Geopotential (m² s⁻²) | 0.54 | 0.74 | 0.13 | 0.15 |
+| Eastward wind (m s⁻¹) | 0.0020 | 0.0032 | 0.000008 | 0.000013 |
+| Northward wind (m s⁻¹) | 0.0014 | 0.0035 | 0.000006 | 0.000012 |
+
+Both kinds of mask are the reference's, sample by sample, on the orographic wave. On Ben 2 one or two of about
+340 000 samples per state differ, all within 10⁻⁶ in ln σ of the limit, which is less than the
+engine's error in ln pₛ (7 × 10⁻⁶). Means over time and longitude, interpolated first, agree within
+0.0013 K.
+
+Frame times on Ben 2, in the 1360 × 760 window on the MX110 under WSL; 250 frames per perspective
+twice, and 200 frames once for the means:
+
+| Perspective | Medians (ms) | Frames over 16.7 ms |
+|---|---|---|
+| `map_play_time` (σ, to compare) | 12.6 / 12.0 | 14 / 15 % |
+| `map_on_pressure_play_time` | 15.6 / 14.4 | 34 / 23 % |
+| `map_on_pressure_play_pressure` | 18.6 / 15.4 | 90 / 32 % |
+| `wind_speed_on_pressure_play_pressure` | 17.8 / 17.0 | 72 / 57 % |
+| `geopotential_on_pressure_play_time` | 17.4 / 17.7 | 74 / 65 % |
+| `geopotential_on_pressure_play_time+lines` | 20.9 / 19.7 | 100 / 99 % |
+| `zonal_mean_play_time` (σ, to compare) | 12.7 | 20 % |
+| `zonal_mean_on_pressure_play_time` | 89 | 100 % |
+| `time_mean_on_pressure_play_pressure` | 74 | 100 % |
+
+A map on pressure costs 2 to 6 ms more than on σ. The means run at 11 to 13 frames per second,
+because every sample of the reduced coordinate is interpolated before the average.
+
 ## Native Windows
 
 Everything above ran under WSL2. The same MX110 was then used from Windows

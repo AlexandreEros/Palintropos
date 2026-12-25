@@ -27,8 +27,9 @@ import numpy as np
 
 from .archive import native_nodes
 from .catalog import COORDINATES, QUANTITIES, coordinates, has_vertical
-from .figures import latitude_text, level_text, longitude_text, power_label, tick_text, tidy
+from .figures import latitude_text, level_text, longitude_text, power_label, pressure_unit, tick_text, tidy
 from .overlays import nice_step
+from .surfaces import on_pressure
 
 #: evaluated points (time x level x latitude x longitude) one frame may cost
 DEFAULT_BUDGET = 16_000_000
@@ -44,7 +45,7 @@ def expanded_count(info, sel, c, q):
         return 1
     if c in ("degree", "order"):
         return info.l_max + 1
-    linear_fold = part.get("op", "mean") == "mean" and q.linear
+    linear_fold = part.get("op", "mean") == "mean" and q.linear and not on_pressure(sel)
     if sel.get("weighting") and c != "vertical" and has_vertical(info, q):    # p_s weights: expanded
         linear_fold = False
     if c == "time":
@@ -68,6 +69,8 @@ def axis_counts(info, sel, pixels: dict, budget: int = DEFAULT_BUDGET):
         if role in ("x", "y"):
             if c == "time":
                 fixed_cost *= sel["time"]["last"] - sel["time"]["first"] + 1
+            elif c == "vertical" and on_pressure(sel):
+                cont[c] = pixels[role]
             elif c == "vertical":
                 fixed_cost *= info.nlev
             elif c in ("degree", "order"):
@@ -76,6 +79,8 @@ def axis_counts(info, sel, pixels: dict, budget: int = DEFAULT_BUDGET):
                 cont[c] = pixels[role]
         else:
             fixed_cost *= expanded_count(info, sel, c, q)
+            if c == "vertical" and on_pressure(sel):         # at least two levels, and ln p_s
+                fixed_cost *= 3
     allowed = max(budget // max(fixed_cost, 1), 1)
     want = math.prod(cont.values()) if cont else 1
     if want > allowed:
@@ -131,6 +136,14 @@ def axis_spec(info, sel, c, n=None, sigma_scale="linear"):
     else:
         mid = (disp[1:] + disp[:-1]) / 2
         edges = np.concatenate([[disp[0] - (mid[0] - disp[0])], mid, [disp[-1] + (disp[-1] - mid[-1])]])
+    if info.vertical == "pressure":          # any pressure: a sample per pixel, evenly spaced on the scale
+        factor = pressure_unit(full[-1])[0]
+        ends = full[[0, -1]] * factor if sigma_scale == "linear" else np.log(full[[0, -1]] * factor)
+        edges = np.linspace(*ends, n + 1)
+        disp = (edges[1:] + edges[:-1]) / 2
+        return dict(coordinate=c, positions=(disp if sigma_scale == "linear" else np.exp(disp)) / factor, display=disp,
+                    edges=edges, range=(edges[-1], edges[0]), uniform=True, scale=sigma_scale, linear=True, along="pressure",
+                    label=info.vertical_label[:-1] + (", log scale)" if sigma_scale == "log" else ")"))
     if sigma_scale == "linear" and info.vertical == "σ":
         edges = np.clip(edges, 0.0, 1.0)
     return dict(coordinate=c, positions=full.copy(), display=disp, edges=edges,
@@ -211,7 +224,7 @@ def build(info, sel, pw: int, ph: int, budget: int = DEFAULT_BUDGET, sigma_scale
         specs[a] = None if c is None else axis_spec(info, sel, c, counts.get(c), sigma_scale)
     sx, sy = specs["x"], specs["y"]
     points = {s["coordinate"]: s["positions"] for s in (sx, sy)
-              if s is not None and s["coordinate"] in ("latitude", "longitude")}
+              if s is not None and (s["coordinate"] in ("latitude", "longitude") or s.get("along"))}
     spectral = sel.get("domain") == "spectral"
     lay = dict(x=sx, y=sy, points=points, counts=counts,
                kind=("value", "line", "field")[(sx is not None) + (sy is not None)],
@@ -220,7 +233,7 @@ def build(info, sel, pw: int, ph: int, budget: int = DEFAULT_BUDGET, sigma_scale
     if lay["kind"] == "field":
         lay.update(ix=pixel_map(sx, pw), iy=pixel_map(sy, ph),
                    bx=pixel_bracket(sx, pw), by=pixel_bracket(sy, ph))
-        if "vertical" in (sx["coordinate"], sy["coordinate"]):    # smooth colour map: along sigma only
+        if any(s["coordinate"] == "vertical" and not s.get("along") for s in (sx, sy)):    # smooth colour map: along sigma only
             lay["smooth"] = tuple(pixel_bracket(s, n) if s["coordinate"] == "vertical" else nearest_bracket(s, n)
                                   for s, n in ((sx, pw), (sy, ph)))
     elif lay["kind"] == "line":
@@ -228,7 +241,7 @@ def build(info, sel, pw: int, ph: int, budget: int = DEFAULT_BUDGET, sigma_scale
         lay["line"] = line_geometry(spec, npx)
         lay["apart"] = spec.get("apart", 0)
         n = spec["positions"].size                 # mark the discrete samples when they are few
-        lay["dots"] = COORDINATES[spec["coordinate"]].discrete and n <= 200
+        lay["dots"] = COORDINATES[spec["coordinate"]].discrete and not spec.get("along") and n <= 200
     return lay
 
 

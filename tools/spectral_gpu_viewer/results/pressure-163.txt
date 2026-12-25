@@ -1,0 +1,67 @@
+# run.sh surfaces, then run.sh view --measure (two repeats, the means in one more run), MX110 under WSL
+
+dev-thai-ben2-ck-layer-linear-sand
+state 0: pₛ 94637.7 to 102199 Pa; bounds wider by 0.0055 in ln pₛ; engine's error in ln pₛ 7e-06
+  9 pressures from 1.893 to 101416 Pa; samples with a value 163282, below the ground 43820, above the top level 69909, below the lowest 63189
+  temperature: max |difference| 0.00311 (on the native levels 0.00023, expected here up to 0.0039)
+  geopotential: max |difference| 0.538 (on the native levels 0.32, expected here up to 0.74)
+  u: max |difference| 0.00195 (on the native levels 3.9e-05, expected here up to 0.0032)
+  v: max |difference| 0.00139 (on the native levels 2.3e-05, expected here up to 0.0035)
+  wind_speed: max |difference| 0.0019
+  kinetic_energy: max |difference| 0.0327
+  density: max |difference| 2.99e-05
+  masks: temperature: 2 differ, at most 3e-07 in ln σ from a limit; geopotential: 2 differ, at most 3e-07 in ln σ from a limit; u: 2 differ, at most 3e-07 in ln σ from a limit; v: 2 differ, at most 3e-07 in ln σ from a limit; wind_speed: 2 differ, at most 3e-07 in ln σ from a limit; kinetic_energy: 2 differ, at most 3e-07 in ln σ from a limit; density: 2 differ, at most 3e-07 in ln σ from a limit
+state 24: pₛ 94700.9 to 102218 Pa; bounds wider by 0.0054 in ln pₛ; engine's error in ln pₛ 6.8e-06
+  9 pressures from 1.894 to 101440 Pa; samples with a value 163268, below the ground 45766, above the top level 69986, below the lowest 61180
+  temperature: max |difference| 0.00261 (on the native levels 0.00019, expected here up to 0.0034)
+  geopotential: max |difference| 0.353 (on the native levels 0.32, expected here up to 0.74)
+  u: max |difference| 0.00133 (on the native levels 4.1e-05, expected here up to 0.003)
+  v: max |difference| 0.001 (on the native levels 2.9e-05, expected here up to 0.0025)
+  wind_speed: max |difference| 0.00132
+  kinetic_energy: max |difference| 0.0218
+  density: max |difference| 2.47e-05
+  masks: temperature: 1 differ, at most 1e-06 in ln σ from a limit; geopotential: 1 differ, at most 1e-06 in ln σ from a limit; u: 1 differ, at most 1e-06 in ln σ from a limit; v: 1 differ, at most 1e-06 in ln σ from a limit; wind_speed: 1 differ, at most 1e-06 in ln σ from a limit; kinetic_energy: 1 differ, at most 1e-06 in ln σ from a limit; density: 1 differ, at most 1e-06 in ln σ from a limit
+time mean of T at 8960.69 Pa: max |difference| 6.66e-05 K
+zonal mean of T at 8960.69 Pa: max |difference| 5.82e-05 K
+zonal mean of T over latitude and 50 pressures: max |difference| 0.00123 K, 25 of 800 without a value
+
+20261027T175327Z_orographic-thermal-wave_rot24p62h_r3_l21_dt11080p3s_3a46f966_71c5441a
+state 0: pₛ 281.541 to 1251.09 Pa; bounds wider by 0.1 in ln pₛ; engine's error in ln pₛ 3.1e-06
+  9 pressures from 35.19 to 1090.96 Pa; samples with a value 148540, below the ground 108696, above the top level 58030, below the lowest 24934
+  temperature: max |difference| 7.65e-06 (on the native levels 7.6e-06, expected here up to 7.6e-06)
+  geopotential: max |difference| 0.129 (on the native levels 0.019, expected here up to 0.15)
+  u: max |difference| 0 (on the native levels 0, expected here up to 0)
+  v: max |difference| 0 (on the native levels 0, expected here up to 0)
+  wind_speed: max |difference| 0
+  kinetic_energy: max |difference| 0
+  density: max |difference| 4.62e-09
+  masks: every sample as in the reference
+state 8: pₛ 281.954 to 1253.25 Pa; bounds wider by 0.1 in ln pₛ; engine's error in ln pₛ 2.5e-06
+  9 pressures from 35.24 to 1092.85 Pa; samples with a value 148491, below the ground 109025, above the top level 57995, below the lowest 24689
+  temperature: max |difference| 0.000113 (on the native levels 0.00011, expected here up to 0.00011)
+  geopotential: max |difference| 0.11 (on the native levels 0.044, expected here up to 0.15)
+  u: max |difference| 8.31e-06 (on the native levels 5.7e-07, expected here up to 1.3e-05)
+  v: max |difference| 5.65e-06 (on the native levels 7.1e-07, expected here up to 1.2e-05)
+  wind_speed: max |difference| 6.48e-06
+  kinetic_energy: max |difference| 6.82e-06
+  density: max |difference| 1.14e-08
+  masks: every sample as in the reference
+time mean of T at 174.809 Pa: max |difference| 4.02e-05 K
+zonal mean of T at 174.809 Pa: max |difference| 4.38e-05 K
+zonal mean of T over latitude and 50 pressures: max |difference| 6.77e-05 K, 448 of 850 without a value
+
+map_play_time                          median 12.62 ms (79 FPS) p99 23.53 ms  over 16.7 ms: 14.2%
+map_on_pressure_play_time              median 15.64 ms (64 FPS) p99 24.53 ms  over 16.7 ms: 34.3%
+map_on_pressure_play_pressure          median 18.58 ms (54 FPS) p99 31.69 ms  over 16.7 ms: 90.0%
+wind_speed_on_pressure_play_pressure   median 17.84 ms (56 FPS) p99 29.56 ms  over 16.7 ms: 72.4%
+geopotential_on_pressure_play_time     median 17.41 ms (57 FPS) p99 26.81 ms  over 16.7 ms: 73.6%
+geopotential_on_pressure_play_time+lines median 20.90 ms (48 FPS) p99 34.05 ms  over 16.7 ms: 100.0%
+map_play_time                          median 11.96 ms (84 FPS) p99 24.23 ms  over 16.7 ms: 14.6%
+map_on_pressure_play_time              median 14.38 ms (70 FPS) p99 23.79 ms  over 16.7 ms: 23.0%
+map_on_pressure_play_pressure          median 15.40 ms (65 FPS) p99 29.89 ms  over 16.7 ms: 32.2%
+wind_speed_on_pressure_play_pressure   median 16.96 ms (59 FPS) p99 26.47 ms  over 16.7 ms: 56.9%
+geopotential_on_pressure_play_time     median 17.67 ms (57 FPS) p99 46.61 ms  over 16.7 ms: 64.9%
+geopotential_on_pressure_play_time+lines median 19.68 ms (51 FPS) p99 33.13 ms  over 16.7 ms: 99.2%
+zonal_mean_play_time                   median 12.71 ms (79 FPS) p99 26.94 ms  over 16.7 ms: 20.1%
+zonal_mean_on_pressure_play_time       median 89.15 ms (11 FPS) p99 103.28 ms  over 16.7 ms: 100.0%
+time_mean_on_pressure_play_pressure    median 74.27 ms (13 FPS) p99 89.48 ms  over 16.7 ms: 100.0%

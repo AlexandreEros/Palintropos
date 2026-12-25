@@ -24,6 +24,8 @@ from dataclasses import dataclass
 
 import numpy as np
 
+from .figures import pressure_unit
+
 CONTOURS, STREAMLINES = "contours", "streamlines"
 
 
@@ -77,7 +79,7 @@ def refusal(quantity: str, sel) -> str:
 def contour_unit(quantity: str, info, high: float):
     """(factor, unit) from SI to the unit contours are labelled in; ``high`` is the largest value."""
     if quantity == "ln_ps":
-        return (1e-5, "bar") if high >= 1e6 else (1e-2, "hPa")
+        return pressure_unit(high)
     if quantity == "zeta":
         return 1e-6, "× 10⁶ m² s⁻¹"
     return 1.0 / (1000.0 * float(info.gravity)), "km"

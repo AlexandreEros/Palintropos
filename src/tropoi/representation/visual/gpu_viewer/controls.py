@@ -25,7 +25,7 @@ FIELDS = dict(lo="min", hi="max", step="interval")
 KEYS = dict(SPACE="do_play", RIGHT="do_step_on", LEFT="do_step_back", UP="do_select_up", DOWN="do_select_down",
             Q="do_quantity", A="do_archive", I="do_blend", N="do_snap", K="do_limits", W="do_other_side",
             R="do_whole_range", V="do_sigma_scale", C="do_contours", O="do_lines", M="do_smooth",
-            B="do_whole_band", P="do_mass", D="do_domain", E="do_phase", G="do_log", L="do_layout",
+            B="do_whole_band", P="do_mass", D="do_domain", Z="do_vertical", E="do_phase", G="do_log", L="do_layout",
             PLUS="do_faster", EQUAL="do_faster", NUM_ADD="do_faster", MINUS="do_slower", NUM_SUBTRACT="do_slower",
             S="do_save", H="do_help", ESCAPE="do_quit")
 #: buttons that do what a key does
@@ -59,7 +59,11 @@ class Controls:
         magnitude, linear or log), which have other units."""
         s = self.s
         view = (s.quantity, *((s.spec_value, s.spec_log) if s.spectral else ()))
-        return self.st["disp"].setdefault(view, dict(mode="sweep", manual=None, step=None, exponent=None))
+        if s.info.vertical == "pressure":
+            view += ("pressure",)
+        # over all pressures the change with height would hide the pattern on one of them
+        mode = "frame" if view[1:] == ("pressure",) and s.quantity in ("geopotential", "density") else "sweep"
+        return self.st["disp"].setdefault(view, dict(mode=mode, manual=None, step=None, exponent=None))
 
     def exponent(self, lims, most):
         """The power of ten the values drawn between ``lims`` are shown in; log values have none."""
@@ -135,6 +139,19 @@ class Controls:
 
     def do_sigma_scale(self, shift):
         self.s.sigma_scale = "log" if self.s.sigma_scale == "linear" else "linear"
+
+    def do_vertical(self, shift):
+        """The next vertical coordinate the plot can have."""
+        choices = self.s.vertical_choices()
+        if len(choices) < 2:
+            return self.set_vertical("pressure")
+        return self.set_vertical(choices[(choices.index(self.s.info.vertical) + 1) % len(choices)])
+
+    def set_vertical(self, kind):
+        s = self.s
+        if kind == "pressure" and not s.ps and not s.no_pressure():
+            s.know_ps(*self.jobs.log_ps())
+        return s.set_vertical(kind)
 
     def do_contours(self, shift):
         self.st["style"] = "contours" if self.st["style"] == "map" else "map"
@@ -219,6 +236,8 @@ class Controls:
                 s.step(s.track, 1 if kind == "step_on" else -1, self.blending())
         elif kind == "whole":
             self.whole_range(what)
+        elif kind == "vertical":
+            return self.set_vertical(what)
         elif kind == "domain":
             if what != s.domain:
                 return self.do_domain(False)

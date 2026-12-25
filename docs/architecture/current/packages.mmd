@@ -22,7 +22,7 @@ flowchart TD
         n_tropoi_orepresentation_oarchive["representation.archive (15 modules)"]
         n_tropoi_orepresentation_odiagnostics["representation.diagnostics (10 modules)"]
         n_tropoi_orepresentation_ovisual["representation.visual (30 modules)"]
-        n_tropoi_orepresentation_ovisual_ogpu__viewer["representation.visual.gpu#95;viewer (25 modules)"]
+        n_tropoi_orepresentation_ovisual_ogpu__viewer["representation.visual.gpu#95;viewer (26 modules)"]
     end
     subgraph g_temporal["layer temporal"]
         n_tropoi_otemporal["temporal (10 modules)"]
@@ -95,7 +95,7 @@ flowchart TD
     n_tropoi_orepresentation_ovisual_ogpu__viewer -->|7| n_tropoi_orepresentation_oarchive
     n_tropoi_orepresentation_ovisual_ogpu__viewer -->|1| n_tropoi_orepresentation_odiagnostics
     n_tropoi_orepresentation_ovisual_ogpu__viewer -->|2| n_tropoi_orepresentation_ovisual
-    n_tropoi_orepresentation_ovisual_ogpu__viewer -->|2| n_tropoi_ospatial
+    n_tropoi_orepresentation_ovisual_ogpu__viewer -->|3| n_tropoi_ospatial
     n_tropoi_orepresentation_ovisual_ogpu__viewer -->|1| n_tropoi_ospatial_ogrids
     n_tropoi_orun -->|1| n_tropoi_ophysics
     n_tropoi_orun -->|7| n_tropoi_orepresentation_oarchive

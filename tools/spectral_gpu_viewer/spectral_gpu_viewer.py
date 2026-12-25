@@ -14,6 +14,7 @@ Subcommands:
   texts     look for texts of the window that are cut off or overlap
   grids     check a .trop capsule: its arrays, gridded quantities and their window
   fields    compare the derived fields with the host's double-precision evaluation
+  surfaces  compare surfaces of constant pressure with diagnostics.pe_surfaces
   overlays  compare the contours and streamlines drawn over a map with the host
   clip      film a map and its lines (needs Pillow and imageio-ffmpeg)
 """
@@ -41,7 +42,7 @@ def main(argv=None):
     p = argparse.ArgumentParser(description=__doc__.split("\n\n")[0],
                                 formatter_class=argparse.RawDescriptionHelpFormatter, epilog=__doc__)
     p.add_argument("command", nargs="?", default="view",
-                   choices=["view", "list", "compare", "bench", "png", "check", "texts", "grids", "fields", "overlays", "clip"])
+                   choices=["view", "list", "compare", "bench", "png", "check", "texts", "grids", "fields", "surfaces", "overlays", "clip"])
     p.add_argument("--archive", action="append", help="archive directory (repeatable)")
     p.add_argument("--roots", nargs="*", help="directories to search (default: runs/ and docs/runs/)")
     p.add_argument("--filter", help="substring an archive path must contain")
@@ -109,7 +110,7 @@ def main(argv=None):
                         options_only=args.options_only)
         (out / (args.json or "bench.json")).write_text(json.dumps(res, indent=1))
         return
-    if args.command in ("fields", "overlays"):
+    if args.command in ("fields", "surfaces", "overlays"):
         import importlib
         lines = []
         importlib.import_module("check_" + args.command).run(_archives(args), log=lambda t: (print(t, flush=True), lines.append(t)))
