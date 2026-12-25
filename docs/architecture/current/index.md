@@ -17,7 +17,7 @@ Explore dependencies, call sites, possible dispatch, runtime observations and pr
 | [`tropoi.physics.radiation`](packages/tropoi.physics.radiation.md) | 8 | 17 | 24 | `README.md` |
 | [`tropoi.representation`](packages/tropoi.representation.md) | 2 | 0 | 1 | `README.md` |
 | [`tropoi.representation.archive`](packages/tropoi.representation.archive.md) | 15 | 24 | 36 | `README.md` |
-| [`tropoi.representation.diagnostics`](packages/tropoi.representation.diagnostics.md) | 10 | 20 | 31 | `README.md` |
+| [`tropoi.representation.diagnostics`](packages/tropoi.representation.diagnostics.md) | 11 | 20 | 34 | `README.md` |
 | [`tropoi.representation.visual`](packages/tropoi.representation.visual.md) | 31 | 65 | 114 | `ATMOSPHERE_VIEW.md`, `HELD_SUAREZ_CLIMATE.md`, `README.md`, `sky_view.html`, `terrain_globe.html` |
 | [`tropoi.representation.visual.gpu_viewer`](packages/tropoi.representation.visual.gpu_viewer.md) | 23 | 34 | 99 | `README.md` |
 | [`tropoi.run`](packages/tropoi.run.md) | 7 | 8 | 16 | `README.md` |
@@ -36,7 +36,7 @@ Explore dependencies, call sites, possible dispatch, runtime observations and pr
 | [`tropoi.spatial.operators`](packages/tropoi.spatial.operators.md) | 2 | 1 | 0 | `README.md` |
 | [`tropoi.spatial.states`](packages/tropoi.spatial.states.md) | 4 | 5 | 1 | `README.md` |
 | [`tropoi.spatial.terrain`](packages/tropoi.spatial.terrain.md) | 8 | 10 | 10 | `IMPORT.md`, `README.md` |
-| [`tropoi.spatial.transforms`](packages/tropoi.spatial.transforms.md) | 6 | 5 | 6 | `README.md` |
+| [`tropoi.spatial.transforms`](packages/tropoi.spatial.transforms.md) | 7 | 6 | 7 | `README.md` |
 | [`tropoi.spatial.transforms.cuda`](packages/tropoi.spatial.transforms.cuda.md) | 2 | 0 | 2 | `README.md`, `legendre_stages.cu`, `sh_matrix.cu` |
 | [`tropoi.temporal`](packages/tropoi.temporal.md) | 11 | 18 | 35 | `README.md`, `SAVED_RUNS.md`, `SEMI_IMPLICIT.md` |
 | [`tropoi.temporal.native`](packages/tropoi.temporal.native.md) | 2 | 0 | 0 | – |
@@ -80,11 +80,11 @@ Explore dependencies, call sites, possible dispatch, runtime observations and pr
 ## Coverage
 
 * Packages: 33 discovered, 33 with a page.
-* Import module records: 245 discovered (including namespace placeholders), 245 listed on a package page.
-* Classes: 310 discovered, 310 drawn on a package page (34 in [the inheritance overview](class-inheritance.mmd)).
-* Both containment views cover 27 directories, 143 Python files, 310 class definitions, leaving out files and directories that define no class.
+* Import module records: 247 discovered (including namespace placeholders), 247 listed on a package page.
+* Classes: 311 discovered, 311 drawn on a package page (34 in [the inheritance overview](class-inheritance.mmd)).
+* Both containment views cover 27 directories, 144 Python files, 311 class definitions, leaving out files and directories that define no class.
 * CLI handlers: 16 discovered, each with a call graph.
-* Public Python entry-point candidates: 44; 18 are roots of declared paths, 26 excluded with a reason.
+* Public Python entry-point candidates: 46; 18 are roots of declared paths, 28 excluded with a reason.
 
 **Deliberate exclusions**
 
@@ -99,6 +99,8 @@ Explore dependencies, call sites, possible dispatch, runtime observations and pr
 * `tropoi.physics.radiation.tables.table_spec`: returns the configuration entry (file and content hash) that pins a stored k-table; no caller in the package; used by tests and by whoever writes a configuration
 * `tropoi.physics.thermodynamics.cp_molar`: isobaric molar heat capacity of one named species; no caller in the package; used by tests
 * `tropoi.physics.thermodynamics.kappa`: R / c_p(T) of a mixture; no caller in the package
+* `tropoi.representation.diagnostics.energy_flux.energy_flux`: running sum of energy_transfer, called by its tests; the GPU viewer's cascade panels (issue #164) are to be its first workflow
+* `tropoi.representation.diagnostics.energy_flux.energy_transfer`: energy transfer between scales of a saved state, called by its tests; the GPU viewer's cascade panels (issue #164) are to be its first workflow
 * `tropoi.representation.visual.atmosphere.dequantize_columns`: NumPy reference of the atmosphere page's browser-side dequantization, used by tests to bound the quantization error; no workflow starts here
 * `tropoi.representation.visual.colour.srgb_encode`: colour helper; the sky page encodes sRGB in JavaScript, so no Python caller exists
 * `tropoi.representation.visual.gpu_viewer.archive.discover`: blocking archive search used by tools/spectral_gpu_viewer and the tests; `tropoi viewer` polls archive.Search instead

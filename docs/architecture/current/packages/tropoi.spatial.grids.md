@@ -73,6 +73,7 @@ flowchart LR
     p_tropoi_ospatial_ooperators -->|1| n_tropoi_ospatial_ogrids_ogeodesic__grid
     p_tropoi_ospatial_otransforms -->|1| n_tropoi_ospatial_ogrids_ogeodesic__grid
     p_tropoi_ospatial_otransforms -->|1| n_tropoi_ospatial_ogrids_ointegration
+    p_tropoi_ospatial_otransforms -->|1| n_tropoi_ospatial_ogrids_oquadrature
     n_tropoi_ospatial_ogrids_olatlon__grid -->|2| p_tropoi_ospatial_otransforms
     classDef other fill:none,stroke-dasharray:3 3
     class p_tropoi_orepresentation_oarchive other
