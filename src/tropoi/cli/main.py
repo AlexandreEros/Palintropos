@@ -1310,7 +1310,9 @@ def _cmd_view(args: argparse.Namespace) -> int:
 def _cmd_viewer(args: argparse.Namespace) -> int:
     try:
         from tropoi.representation.visual.gpu_viewer.launch import launch
-        return launch(args.runs, dict(out=args.out, size=args.size))
+        from tropoi.representation.visual.gpu_viewer.opening import ROLES, Opening
+        opening = Opening.of(args.quantity, **{role: getattr(args, "role_" + role) for role in ROLES})
+        return launch(args.runs, dict(out=args.out, size=args.size), opening)
     except (KeyError, ValueError, OSError, RuntimeError, MemoryError) as err:
         return _error(str(err))
 
@@ -1340,6 +1342,14 @@ def _cmd_recompile(args: argparse.Namespace) -> int:
 # ---------------------------------------------------------------------------
 # Parser tree and entry point
 # ---------------------------------------------------------------------------
+
+_VIEWER_EXAMPLES = """\
+examples:
+  tropoi viewer RUN --quantity geopotential --slice time=5d
+  tropoi viewer RUN --quantity u --x latitude --y vertical --mean longitude
+  tropoi viewer RUN --quantity temperature --x time --y vertical --slice latitude=30 --slice longitude=-90
+  tropoi viewer RUN --quantity kinetic_energy --x degree --sum order
+"""
 
 _TOP_EXAMPLES = """\
 examples:
@@ -1463,18 +1473,37 @@ def build_parser() -> argparse.ArgumentParser:
 
     viewer_parser = commands.add_parser(
         "viewer", help="Explore saved runs on the GPU, in a desktop window.",
-        description="Open the GPU viewer on BVE, SWE or PE runs with saved spectral states. "
-                    "Given runs, it opens the first and A steps through the others. Given a "
-                    "directory of runs, or nothing (runs/ and docs/runs/ here), it lists "
-                    "what it finds in a window to choose from. Needs a CUDA GPU and pyglet "
-                    "(the 'viewer' extra); 'tropoi view' needs neither and has quantities "
-                    "this viewer does not.")
+        description="Open the GPU viewer on BVE, SWE or PE runs with saved spectral states.\n"
+                    "Given runs, it opens the first and A steps through the others. Given a\n"
+                    "directory of runs, or nothing (runs/ and docs/runs/ here), it lists\n"
+                    "what it finds in a window to choose from. Needs a CUDA GPU and pyglet\n"
+                    "(the 'viewer' extra); 'tropoi view' needs neither and has quantities\n"
+                    "this viewer does not.",
+        epilog=_VIEWER_EXAMPLES, formatter_class=argparse.RawDescriptionHelpFormatter)
     viewer_parser.add_argument("runs", nargs="*", metavar="RUN",
                                help=".trop capsules, run directories, or directories holding either")
     viewer_parser.add_argument("--out", default=".", metavar="DIR",
                                help="Where the S key saves PNGs [default: the current directory]")
     viewer_parser.add_argument("--size", type=_window_size, default="1360x760", metavar="WxH",
                                help="Window size [default: 1360x760]")
+    opening = viewer_parser.add_argument_group(
+        "opening selection", "What the window shows first: the roles of its coordinate buttons. C is\n"
+                             "time, vertical, latitude or longitude, or degree or order for a spectrum.\n"
+                             "With --x or --y, every coordinate not named is a slice.")
+    opening.add_argument("--quantity", default=None, metavar="Q",
+                         help="e.g. temperature, zeta, wind_speed (an unknown name lists the run's)")
+    for role, value, text in (
+            ("x", "C[=FIRST:LAST]", "Horizontal axis; time may be given a range"),
+            ("y", "C[=FIRST:LAST]", "Vertical axis; time may be given a range"),
+            ("slice", "C[=VALUE]", "Hold C at a value: a saved state (24, -1) or its time (5d, 12h); sigma, or metres "
+                                   "for the ground; degrees; a wavenumber (repeatable)"),
+            ("mean", "C[=FIRST:LAST]", "Average over C, or over part of it; a longitude range runs eastward "
+                                       "(repeatable)"),
+            ("min", "C[=FIRST:LAST]", "Minimum over C (repeatable)"),
+            ("max", "C[=FIRST:LAST]", "Maximum over C (repeatable)"),
+            ("sum", "C", "Sum the power over degree or order (repeatable)")):
+        opening.add_argument("--" + role, dest="role_" + role, metavar=value, help=text,
+                             action="append", default=None)
     viewer_parser.set_defaults(_handler=_cmd_viewer)
 
     # tropoi finalize RUN_DIR

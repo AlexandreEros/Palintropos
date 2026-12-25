@@ -17,8 +17,9 @@ import numpy as np
 from check_window import Drive
 from tropoi.representation.visual.gpu_viewer import display, window
 from tropoi.representation.visual.gpu_viewer.archive import GpuArchive, gauss_nodes, triangle
-from tropoi.representation.visual.gpu_viewer.engine import (QUANTITIES, Engine, SelectionError, available,
-                                                            in_range, layer_weights, native_nodes)
+from tropoi.representation.visual.gpu_viewer.catalog import (QUANTITIES, SelectionError, available, in_range,
+                                                             layer_weights)
+from tropoi.representation.visual.gpu_viewer.engine import Engine, native_nodes
 
 
 def check_arrays(arch, info, log):
@@ -171,8 +172,9 @@ class GridDrive(Drive):
                 self.shot(q.id + "-section")
             self.click("r:latitude:y")
             self.click("r:longitude:x")
-            self.click("r:vertical:fixed")
-            self.click("r:time:play")
+            self.click("r:vertical:slice")
+            self.click("r:time:slice")
+            self.click("play:time")
             self.draw(1)
         # one instant stays chosen across cadences
         first = next(q for q in available(archive) if q.grid is None)

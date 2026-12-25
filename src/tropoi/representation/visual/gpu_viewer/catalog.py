@@ -1,0 +1,236 @@
+"""What the viewer can show, and the words for it: coordinates, quantities, spectra (host side, no CuPy).
+
+The tables the evaluator (``engine``), the state (``state``) and the window share. Whether an archive
+can show a quantity, and why not, is decided here from its metadata alone.
+"""
+from __future__ import annotations
+
+from dataclasses import dataclass
+
+import numpy as np
+
+COORDS = ("time", "vertical", "latitude", "longitude")
+
+
+@dataclass(frozen=True)
+class Coordinate:
+    """One coordinate a slot of the selection can hold."""
+    name: str
+    label: str                   # axis label
+    short: str                   # panel and title name
+    discrete: bool               # native samples only (time, levels, wavenumbers) or continuous
+
+
+COORDINATES = {c.name: c for c in (
+    Coordinate("time", "Elapsed time (days of 86 400 s)", "time", True),
+    Coordinate("vertical", "σ (native full levels)", "σ", True),
+    Coordinate("latitude", "Latitude (°N)", "latitude", False),
+    Coordinate("longitude", "Longitude (°E)", "longitude", False),
+    Coordinate("degree", "Total wavenumber n (degree)", "degree n", True),
+    Coordinate("order", "Zonal wavenumber m (order)", "order m", True),
+)}
+
+#: The selection has four slots: time, vertical and the two horizontal ones. A domain says which
+#: coordinates a slot holds: the horizontal pair is (latitude, longitude) on the grid, or (degree n,
+#: order m) of the spherical-harmonic coefficients. A vertical spectral axis would be another
+#: domain of the vertical slot (``sel["vertical_domain"]``), not a new code path.
+DOMAINS = dict(horizontal=dict(grid=("latitude", "longitude"), spectral=("degree", "order")),
+               vertical=dict(levels=("vertical",)))
+
+
+def coordinates(sel) -> tuple:
+    """The four coordinates of a selection, in slot order (time, vertical, horizontal pair)."""
+    return (("time",) + DOMAINS["vertical"][sel.get("vertical_domain", "levels")]
+            + DOMAINS["horizontal"][sel.get("domain", "grid")])
+
+
+NO_VERTICAL_MEAN = ("no vertical mean: this archive does not record its layer interfaces, which the "
+                    "native layer (Δσ) weights come from")
+NO_INTERFACE_MEAN = ("no vertical mean: the fluxes are saved at the layer interfaces, which have no "
+                     "thickness to weight them by")
+NO_QUADRATURE = "this archive's native grid is not Gaussian, so no horizontal mean rule is defined"
+#: ``sel["weighting"]``: horizontal means weighted by surface pressure (the mass of a sigma layer
+#: per unit area is p_s dsigma / g), for quantities on sigma levels of a PE archive
+SURFACE_PRESSURE = "surface_pressure"
+
+FN_FIRST, FN_EXP, FN_HYPOT, FN_PRESSURE, FN_DENSITY, FN_AFFINE, FN_KE, FN_SUM = range(8)
+
+
+@dataclass(frozen=True)
+class Quantity:
+    id: str
+    name: str
+    symbol: str
+    units: str
+    bases: tuple                 # ((kind, field), ...), kind in scalar / psi / chi / static
+    fn: int
+    linear: bool                 # linear (or affine) in the stored coefficients
+    levels: bool                 # has a vertical coordinate in a PE archive
+    signed: bool = False
+    wind: int = 0                # 1 u, 2 v, 3 both (wind speed): outputs of the wind stage
+    grid: str | None = None      # a gridded field of a capsule (ArchiveInfo.grids), not synthesised
+    column: bool = False         # its first row is the hydrostatic sum over the levels below
+    listed: bool = True          # offered as a quantity of its own (False: only as an overlay)
+
+
+#: Helmholtz parts of the wind (psi from zeta; chi from delta, zero in a BVE archive).
+WIND = (("psi", "zeta"), ("chi", "delta"))
+CONSERVATIVE = (("psi", ""), ("chi", "delta"))
+
+#: elevation (m) of the lower boundary: one static row beside the saved states
+ELEVATION = ("static", "terrain")
+
+QUANTITIES = {q.id: q for q in (
+    Quantity("terrain", "Elevation", "hₛ", "m", (ELEVATION,), FN_FIRST, True, False),
+    Quantity("temperature", "Air temperature", "T", "K", (("scalar", "temperature"),), FN_FIRST, True, True),
+    Quantity("zeta", "Relative vorticity", "ζ", "s⁻¹", (("scalar", "zeta"),), FN_FIRST, True, True, True),
+    Quantity("delta", "Horizontal divergence", "δ", "s⁻¹", (("scalar", "delta"),), FN_FIRST, True, True, True),
+    Quantity("u", "Eastward wind", "u", "m s⁻¹", WIND, FN_FIRST, True, True, True, 1),
+    Quantity("v", "Northward wind", "v", "m s⁻¹", WIND, FN_FIRST, True, True, True, 2),
+    Quantity("wind_speed", "Wind speed", "|V|", "m s⁻¹", WIND, FN_HYPOT, False, True, False, 3),
+    Quantity("kinetic_energy", "Kinetic energy", "K", "m² s⁻²", WIND, FN_KE, False, True, False, 3),
+    Quantity("ln_ps", "Log surface pressure", "ln(pₛ / Pa)", "1", (("scalar", "ln_ps"),), FN_FIRST, True, False),
+    Quantity("surface_pressure", "Surface pressure", "pₛ", "Pa", (("scalar", "ln_ps"),), FN_EXP, False, False),
+    Quantity("pressure", "Air pressure", "p", "Pa", (("scalar", "ln_ps"),), FN_PRESSURE, False, True),
+    Quantity("density", "Air density", "ρ", "kg m⁻³", (("scalar", "temperature"), ("scalar", "ln_ps")),
+             FN_DENSITY, False, True),
+    Quantity("phi", "Layer-thickness geopotential anomaly", "φ", "m² s⁻²", (("scalar", "phi"),), FN_FIRST,
+             True, False, True),
+    Quantity("layer_depth", "Layer thickness", "h", "m", (("scalar", "phi"),), FN_AFFINE, True, False),
+    # one diagnostic, the work per unit mass from the reference sphere, on each model's own surface:
+    # the sigma level (hydrostatic) of a PE archive, the free surface g (h_s + h) of an SWE one
+    Quantity("geopotential", "Geopotential", "Φ", "m² s⁻²", (("scalar", "temperature"), ELEVATION), FN_SUM,
+             True, True, column=True),
+    Quantity("free_surface_geopotential", "Geopotential", "Φ", "m² s⁻²", (("scalar", "phi"), ELEVATION), FN_SUM,
+             True, False),
+    Quantity("psi", "Streamfunction", "ψ", "m² s⁻¹", (("psi", "zeta"),), FN_SUM, True, True, True, listed=False),
+    Quantity("chi", "Velocity potential", "χ", "m² s⁻¹", (("chi", "delta"),), FN_SUM, True, True, True, listed=False),
+    # the conservative wind grad chi: the wind stage with an absent, hence zero, streamfunction
+    Quantity("u_div", "Eastward conservative wind", "u", "m s⁻¹", CONSERVATIVE, FN_FIRST, True, True, True, 1, listed=False),
+    Quantity("v_div", "Northward conservative wind", "v", "m s⁻¹", CONSERVATIVE, FN_FIRST, True, True, True, 2, listed=False),
+    *(Quantity(i, name, symbol, units, (), FN_FIRST, False, levels, signed, grid=i)
+      for i, name, symbol, units, levels, signed in (
+          ("surface_temperature", "Surface temperature", "Tₛ", "K", False, False),
+          ("ground_temperature", "Ground temperature", "T_g", "K", True, False),
+          ("lw_up", "Upward longwave flux", "LW↑", "W m⁻²", True, False),
+          ("lw_down", "Downward longwave flux", "LW↓", "W m⁻²", True, False),
+          ("sw_up", "Upward shortwave flux", "SW↑", "W m⁻²", True, False),
+          ("sw_down", "Downward shortwave flux", "SW↓", "W m⁻²", True, False),
+          ("sw_down_direct", "Direct shortwave beam", "SW↓dir", "W m⁻²", True, False),
+          ("net_down", "Net downward radiative flux", "net↓", "W m⁻²", True, True))),
+)}
+
+#: What the Viewer offers that this GPU path does not evaluate (stated, not hidden).
+NOT_COVERED = ("sigma_dot, mass-flux divergences, surface-pressure tendency (continuity); meridional "
+               "mass streamfunction; surface and ground temperatures of a run directory (a .trop capsule "
+               "has them); fixed pressure and height surfaces; recorded series")
+
+#: quantities that are one button: the first is the PE form, the second the SWE one
+SAME = {"geopotential": "free_surface_geopotential", "free_surface_geopotential": "geopotential"}
+
+
+def unavailable(info, qid) -> str:
+    """Why this archive cannot show quantity ``qid``; empty when it can."""
+    q = QUANTITIES[qid]
+    if q.grid is not None:
+        return "" if q.grid in info.grids else "this archive does not hold it"
+    missing = {f for k, f in q.bases if f and k not in ("chi", "static")} - set(info.fields)
+    if q.id == "chi" and "delta" not in info.fields:
+        missing = {"delta"}
+    if missing:
+        return f"this archive does not store {', '.join(sorted(missing))}"
+    if q.id in ("pressure", "density") and info.solver != "pe":
+        return "a shallow layer has no pressure levels"
+    if q.id == "density" and not info.gas_constant:
+        return "this archive does not record its gas constant"
+    if q.id == "layer_depth" and not (info.gravity and info.mean_depth is not None):
+        return "this archive does not record its gravity and mean depth"
+    if ELEVATION in q.bases and not info.terrain.known:
+        return info.terrain.text
+    if q.id == "free_surface_geopotential" and not (info.gravity and info.mean_depth is not None):
+        return "this archive does not record its gravity and mean depth"
+    if q.column:
+        faces = info.interfaces
+        if not (info.gravity and info.gas_constant):
+            return "this archive does not record its gravity and gas constant"
+        if faces is None or faces.size != info.nlev + 1 or faces[0] != 0 or faces[-1] != 1:
+            return "the hydrostatic sum needs σ interfaces from 0 to 1"
+    return ""
+
+
+def available(info) -> list[Quantity]:
+    return [q for q in QUANTITIES.values() if q.listed and not unavailable(info, q.id)]
+
+
+def has_vertical(info, q: Quantity) -> bool:
+    return info.solver == "pe" and q.levels and info.nlev > 0
+
+
+class SelectionError(ValueError):
+    pass
+
+
+RANGE_TOLERANCE = 1.0e-6      # degrees or sigma: a node on a range's edge is inside
+
+
+def in_range(nodes, first, last, wrap=False):
+    """Mask of native ``nodes`` between ``first`` and ``last`` (inclusive). With ``wrap``
+    (longitude, degrees) the range runs eastward from ``first`` to ``last``."""
+    nodes = np.asarray(nodes, dtype=np.float64)
+    if not wrap:
+        return (nodes >= first - RANGE_TOLERANCE) & (nodes <= last + RANGE_TOLERANCE)
+    span = (last - first) % 360.0
+    if span == 0.0 and last != first:
+        span = 360.0
+    return (nodes - first + RANGE_TOLERANCE) % 360.0 <= span + 2 * RANGE_TOLERANCE
+
+
+def layer_weights(faces, first, last):
+    """Thickness in sigma of each native layer inside [first, last] (layers between the
+    interfaces ``faces``, top to bottom): the model's layer sum, cut at the ends."""
+    faces = np.asarray(faces, dtype=np.float64)
+    lo, hi = sorted((float(first), float(last)))
+    return np.clip(np.minimum(faces[1:], hi) - np.maximum(faces[:-1], lo), 0.0, None)
+
+
+@dataclass(frozen=True)
+class Spectrum:
+    """A field whose spherical-harmonic coefficients the archive stores (or a quadratic form of
+    them, kinetic energy). ``units`` are the field's; power is in ``units`` squared, except for
+    kinetic energy, whose spectrum is itself an energy per unit mass."""
+    id: str                      # the quantity it belongs to
+    name: str
+    symbol: str
+    units: str
+    fields: tuple                # stored fields (coefficient rows)
+    ke: bool = False
+
+    @property
+    def power_units(self):
+        return self.units if self.ke else f"({self.units})²"
+
+
+SPECTRA = {s.id: s for s in (
+    Spectrum("temperature", "Air temperature", "T", "K", ("temperature",)),
+    Spectrum("zeta", "Relative vorticity", "ζ", "s⁻¹", ("zeta",)),
+    Spectrum("delta", "Horizontal divergence", "δ", "s⁻¹", ("delta",)),
+    Spectrum("ln_ps", "Log surface pressure", "ln(pₛ / Pa)", "1", ("ln_ps",)),
+    Spectrum("phi", "Layer-thickness geopotential anomaly", "φ", "m² s⁻²", ("phi",)),
+    Spectrum("kinetic_energy", "Kinetic energy", "K", "m² s⁻²", ("zeta", "delta"), ke=True),
+)}
+
+#: why a quantity has no spectrum of its own here
+NOT_SPECTRAL = dict(
+    u="u is not band-limited (u cos φ is): see kinetic energy, from ζ and δ",
+    v="v is not band-limited (v cos φ is): see kinetic energy, from ζ and δ",
+    wind_speed="wind speed is not a spectral field: see kinetic energy",
+    pressure="pressure is exp(ln pₛ) σ: see the spectrum of ln pₛ",
+    surface_pressure="surface pressure is exp(ln pₛ): see the spectrum of ln pₛ, the stored field",
+    terrain="elevation does not change: it has no saved states to take a spectrum of",
+    geopotential="geopotential is a hydrostatic sum of temperature: see the spectrum of temperature",
+    free_surface_geopotential="geopotential is φ plus the terrain's: see the spectrum of φ",
+    density="density is not a spectral field",
+    layer_depth="layer thickness is affine in φ: see φ",
+    **{q.id: "saved on the grid, not as spherical-harmonic coefficients"
+       for q in QUANTITIES.values() if q.grid is not None},
+)
