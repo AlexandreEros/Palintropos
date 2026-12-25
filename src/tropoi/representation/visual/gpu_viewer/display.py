@@ -7,7 +7,8 @@ Time and the vertical are discrete: an axis along them shows the saved states
 or native full levels, each drawn over its cell. The vertical is drawn
 downward, linear in sigma by default (cells bounded by the archive's layer
 interfaces, the Viewer's rule) or logarithmic (edges at midpoints in ln sigma).
-Latitude and longitude are continuous: an axis along them is evaluated at
+Degree and order are drawn on a logarithmic axis, one cell to each number; 0, which has
+no logarithm, has a cell of its own set before 1. Latitude and longitude are continuous: an axis along them is evaluated at
 uniformly spaced sample centres, one per pixel unless the frame's work budget
 asks for fewer (a selection that also expands many saved states or levels).
 
@@ -87,8 +88,11 @@ def axis_spec(info, sel, c, n=None, sigma_scale="linear"):
     """Positions, display coordinate, edges and range of the axis along ``c``."""
     if c in ("degree", "order"):             # wavenumbers 0..L, one cell each
         pos = np.arange(info.l_max + 1, dtype=np.float64)
-        return dict(coordinate=c, positions=pos, display=pos, edges=np.arange(info.l_max + 2) - 0.5,
-                    range=(-0.5, info.l_max + 0.5), label=COORDINATES[c].label, uniform=False)
+        w = math.log(1.5)                    # 1 lies in the middle of its cell, and so does 0 of the one before
+        edges = np.concatenate([[-2 * w, -w], np.log(pos[1:] + 0.5)])
+        first = int(c == "degree" and sel["quantity"] == "kinetic_energy")       # the wind has no degree 0
+        return dict(coordinate=c, positions=pos, display=np.concatenate([[-1.5 * w], np.log(pos[1:])]), edges=edges,
+                    range=(edges[first], edges[-1]), label=COORDINATES[c].label, uniform=False, apart=1 - first)
     if info.gridded and c in ("longitude", "latitude"):
         pos, _ = native_nodes(info)[c == "longitude"]
         lo, hi = (-180.0, 180.0) if c == "longitude" else (-90.0, 90.0)
@@ -222,6 +226,7 @@ def build(info, sel, pw: int, ph: int, budget: int = DEFAULT_BUDGET, sigma_scale
     elif lay["kind"] == "line":
         spec, npx = (sx, pw) if sx is not None else (sy, ph)
         lay["line"] = line_geometry(spec, npx)
+        lay["apart"] = spec.get("apart", 0)
         n = spec["positions"].size                 # mark the discrete samples when they are few
         lay["dots"] = COORDINATES[spec["coordinate"]].discrete and n <= 200
     return lay
@@ -249,6 +254,27 @@ def log_ticks(lo: float, hi: float, npx: int, max_ticks: int = 8):
     return [((x - lo) / (hi - lo) * npx, power_label(x)) for x in sorted(at)]
 
 
+def spaced(groups, gap):
+    """The (pixel, text) ticks of ``groups``, the important ones first, that keep ``gap`` pixels between them."""
+    out = []
+    for group in groups:
+        out += [t for t in group if all(abs(t[0] - o[0]) >= gap for o in out)]
+    return sorted(out)
+
+
+def wavelength_ticks(spec, npx: int, radius: float, gap: int = 62):
+    """(pixel, text) of round wavelengths 2 pi a / n, in km, along an axis of the degree."""
+    d0, d1 = spec["range"]
+    around = 2 * math.pi * radius / 1e3
+    groups = [[], [], []]
+    for e in range(math.floor(math.log10(around)) + 1):
+        for m in range(1, 10):
+            d = math.log(around / (m * 10.0 ** e))
+            if -0.02 <= d <= d1:
+                groups[0 if m in (1, 2, 5) else 1 if m in (3, 7) else 2].append(((d - d0) / (d1 - d0) * npx, tidy(f"{m * 10 ** e}")))
+    return spaced(groups[:2] if len(groups[0]) + len(groups[1]) > 2 else groups, gap)
+
+
 def ticks(spec, npx: int, max_ticks: int = 8):
     """(pixel, text) ticks along an axis."""
     c = spec["coordinate"]
@@ -264,9 +290,11 @@ def ticks(spec, npx: int, max_ticks: int = 8):
             if min(d0, d1) <= v <= max(d0, d1):
                 out.append((px(v), longitude_text(v) if c == "longitude" else latitude_text(v)))
     elif c in ("degree", "order"):
-        hi = max(d0, d1)
-        step = next(s for s in (1, 2, 5, 10, 20, 50, 100) if hi / s <= max_ticks)
-        out += [(px(v), f"{v}") for v in range(0, int(hi) + 1, step)]
+        groups = [[], [], [], []]
+        for n, d in enumerate(spec["display"]):
+            if d >= d0 and not int(str(n)[1:] or 0):       # one digit and zeros
+                groups[{0: 0, 1: 0, 2: 1, 5: 1, 3: 2, 7: 2}.get(int(str(n)[0]), 3)].append((px(d), f"{n}"))
+        out += spaced(groups, 26)
     elif c == "time":
         days0, days1 = d0 / 86400.0, d1 / 86400.0
         span = max(days1 - days0, 1e-9)
@@ -295,6 +323,6 @@ def ticks(spec, npx: int, max_ticks: int = 8):
     return out
 
 
-__all__ = ["build", "ticks", "value_ticks", "level_text", "nice_step", "axis_spec", "pixel_map",
+__all__ = ["build", "ticks", "value_ticks", "wavelength_ticks", "level_text", "nice_step", "axis_spec", "pixel_map",
            "pixel_bracket", "nearest_bracket", "line_geometry", "log_ticks", "axis_counts", "expanded_count", "SIGMA_SCALES",
            "DEFAULT_BUDGET", "has_vertical"]

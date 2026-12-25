@@ -231,6 +231,29 @@ and the pointwise quantities have none and are refused. On an archive whose
 retained truncation is below the stored degree (Ben 2 run C: 21 of 22), the
 higher degrees are stored zeros and appear masked on the log scale.
 
+Axes along n and m are logarithmic. 0, which has no logarithm, keeps a cell of its own before 1: it holds
+the mean over the sphere (n = 0) or round each circle of latitude (m = 0). The wind has no degree 0, so the
+energy starts at 1. Above a spectrum by degree are the wavelengths 2πa/n. In the picture of power by n and m,
+weak coefficients fade into the plot, masked ones are grey, and places with m > n are left empty.
+
+**The cascade.** Kinetic energy by degree, summed over m, has three panels on one axis
+([`cascade.py`](cascade.py)):
+
+- the energy of each degree, the part of it in the divergent wind, and faintly behind them the saved states
+  nearest to 1 to 7 days before (of 86 400 s). On the logarithmic scale two dashed lines have the slopes
+  n⁻⁵ᐟ³ and n⁻³. They are guides placed at a fixed height, fitted to nothing;
+- the flux Π(n) of kinetic energy through each degree at the time shown: up and orange to smaller scales, down
+  and blue to larger ones;
+- the same flux through the whole run, in the same colours. A line marks the time shown, or two the ends of a
+  mean.
+
+Both flux panels have a square-root scale to the largest |Π| of the run at that level, which stands above
+them. The flux is that of [`diagnostics.energy_flux`](../../diagnostics/energy_flux.py): advection by the
+rotational wind alone, without the divergent wind, vertical advection or conversion from potential energy.
+It takes every stored coefficient whatever the band. Between two saved states it is the flux of the blended
+vorticity, and over a time mean the mean of the states' fluxes. A mean over σ, or a minimum or maximum, has
+none. The CPU computes it: the state shown at once, the rest of the run in a thread. Nothing is stored.
+
 **Plots.** The number of axes decides the plot:
 
 - two: a field, as a colour map or as contours;
@@ -399,7 +422,7 @@ For a spectral one, each evaluation runs these stages on one CUDA stream:
      pixel, its bands and lines, and one label position per 150 × 90 pixel
      tile. The CPU writes the label text into the same frame, so labels stay
      on their lines during playback;
-   - `present_line`: a line plot.
+   - `present_line`: a line plot, with other lines on the same axes behind it.
 
 A spectrum runs `prepare` alone, then takes |c|² (or c) of the kept
 coefficients with their factors, scatters them into the (n, m) triangle and
@@ -423,6 +446,8 @@ tables they read ([`catalog.py`](catalog.py)) import no CuPy, so their rules are
 Where every control is, and the box a click must hit, is in [`layout.py`](layout.py), and what the
 texts say in [`wording.py`](wording.py) and [`figures.py`](figures.py); these too are tested
 without a GPU ([`test_gpu_viewer_layout.py`](../../../../../tests/test_gpu_viewer_layout.py)).
+[`cascade.py`](cascade.py) has the panels of the energy by degree
+([`test_gpu_viewer_cascade.py`](../../../../../tests/test_gpu_viewer_cascade.py)).
 [`frames.py`](frames.py) computes the frames on the GPU, [`pieces.py`](pieces.py) draws the plot's
 surroundings, the colour bar, the track and the panel, each only reading the state, and
 [`window.py`](window.py) runs the loop.

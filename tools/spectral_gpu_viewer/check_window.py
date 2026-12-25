@@ -809,6 +809,59 @@ class Drive:
                  "triangle, magnitude and phase; E, G and their buttons; order m plays; no sum of complex coefficients")
 
 
+def check_cascade(eng, info, log):
+    """The panels of the energy by degree: the flux against the diagnostic on the saved coefficients, the
+    energy against the engine's own spectrum on the logarithmic axis, and its sum against the mean energy."""
+    from tropoi.representation.diagnostics.energy_flux import energy_flux, energy_transfer
+    from tropoi.representation.visual.gpu_viewer.cascade import Flux
+    from tropoi.representation.visual.gpu_viewer.engine import make_spectral_plan
+    S, L, row0 = info.times.size, info.l_max, info.fields["zeta"]["row0"]
+    _, tl, tm = triangle(L)
+    flux, K = Flux(eng.arch), info.nlev // 2 if info.nlev else 0
+    def sel(time=dict(role="fixed", index=S - 1), vert=dict(role="fixed", level=K), **kw):
+        return dict(domain="spectral", quantity="kinetic_energy", scale="linear", time=time, degree=dict(role="x"),
+                    order=dict(role="reduce", op="sum"), vertical=vert if info.nlev else dict(role="none"), **kw)
+
+    def direct(states):
+        c = cp.asnumpy(eng.arch.A[states, row0 + K]).astype(np.complex128)
+        z = np.zeros((len(c), L + 1, L + 1), complex)
+        z[:, tl, tm] = c
+        return energy_flux(energy_transfer(z, radius=info.radius))
+
+    now = flux.at(make_spectral_plan(info, sel()))["now"]
+    flux.at(make_spectral_plan(info, sel()))   # the level has stayed: the run starts
+    flux.finish()
+    got, want = flux.at(make_spectral_plan(info, sel())), direct(np.arange(S))
+    size = np.abs(want).max()
+    assert got["done"] == S and size > 0 and got["limit"] == size
+    log(f"cascade: flux of the last state and of all {S} against the diagnostic: max difference "
+        f"{np.abs(now - want[-1]).max() / size:.1e} and {np.abs(got['run'] - want).max() / size:.1e} of the largest")
+    mean = make_spectral_plan(info, sel(dict(role="reduce", op="mean", first=0, last=S - 1)))
+    w = mean.coords["time"].weights
+    assert np.array_equal(flux.at(mean)["now"], np.average(want, axis=0, weights=w)), "a mean of the states' fluxes"
+    if S > 1:                                  # between two states: of the blended vorticity
+        half = make_spectral_plan(info, sel(dict(role="fixed", index=S - 1.5)), interpolate_time=True)
+        z = 0.5 * (eng.arch.A[S - 2, row0 + K] + eng.arch.A[S - 1, row0 + K]).get().astype(np.complex128)
+        assert np.abs(flux.at(half)["now"] - flux.of(z[None])[0]).max() <= 1e-6 * size, "blended"
+    # the energy of each degree: the parts add up, and the whole is the mean over the sphere
+    power = eng.fetch(eng.evaluate(sel(), {})[0]).ravel().astype(np.float64)
+    if "delta" in info.fields:
+        div = eng.fetch(eng.evaluate(sel(spectrum="divergent_energy"), {})[0]).ravel().astype(np.float64)
+        n, d = np.arange(L + 1), info.fields["delta"]["row0"]
+        c2 = np.abs(cp.asnumpy(eng.arch.A[S - 1, d + K])) ** 2 * np.where(tm == 0, 1.0, 2.0) / (4 * np.pi)
+        ref = np.bincount(tl, c2, L + 1) * 0.5 * info.radius ** 2 / np.maximum(n * (n + 1.0), 1)
+        log(f"cascade: divergent energy of each degree against the coefficients: max difference "
+            f"{np.abs(div - ref)[1:].max() / ref[1:].max():.1e} of the largest; its share of the total {div.sum() / power.sum():.2%}")
+        assert (div <= power * (1 + 1e-6)).all()
+    lat, w, lon = gauss_nodes(info.nlat, info.nlon)
+    g = eng.fetch(eng.evaluate(dict(quantity="kinetic_energy", time=dict(role="fixed", index=S - 1), latitude=dict(role="y"),
+                                    longitude=dict(role="x"), vertical=sel()["vertical"]),
+                               dict(latitude=lat, longitude=lon))[0]).astype(np.float64)
+    ref = float((w[:, None] * g).sum() / w.sum() / g.shape[1])
+    log(f"cascade: energy summed over the degrees {power.sum():.7g} against the global mean {ref:.7g} m² s⁻²: "
+        f"relative difference {abs(power.sum() - ref) / ref:.1e}")
+
+
 def check_spectral_state(eng, info, log):
     """What a spectrum must share with the grid: the storage layout changes nothing, a blended
     time is the blend of the coefficients; and a single-level archive has its one sigma surface."""
@@ -1005,6 +1058,7 @@ def run(info, options, shots=None, log=print):
     check_band(eng, info, log)
     check_spectra(eng, info, log)
     check_spectral_state(eng, info, log)
+    check_cascade(eng, info, log)
     del eng
     arch.free()
     cp.get_default_memory_pool().free_all_blocks()

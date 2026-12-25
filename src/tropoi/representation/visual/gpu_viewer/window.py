@@ -18,6 +18,7 @@ import cupy as cp
 import numpy as np
 
 from .archive import GpuArchive
+from .cascade import Flux
 from .controls import EDIT_KEYS, KEYS, Controls
 from .engine import MAX_LEVELS, Engine
 from .figures import NARROW, WIDE, limit_text, with_unit
@@ -72,7 +73,7 @@ def run(infos, args: Options, start=0, drive=None, opening=None):
         canvas.image("picture", at.plot, picture, 3)
 
     st = dict(archive=None, arch=None, eng=None, state=None, layout=args.layout, interp=False,
-              smooth=args.smooth, lines=args.lines, layer=None, help=False,
+              smooth=args.smooth, lines=args.lines, layer=None, flux=None, help=False,
               style="contours" if args.contours else "map", disp={}, edit=None,
               speed=dict(time=12.0, vertical=20.0, latitude=20.0, longitude=20.0),
               sweep=None, sweep_key=None, sweep_due=0.0, drag=None, grabbed=None, carry=None, frames=[], plot=[pw, ph],
@@ -97,13 +98,14 @@ def run(infos, args: Options, start=0, drive=None, opening=None):
         info = infos[i]
         old = st["state"]
         if st["arch"] is not None:
-            st["eng"] = st["layer"] = None         # the layer holds the engine
+            st["eng"] = st["layer"] = st["flux"] = None    # the layer holds the engine, the flux the states
             st["arch"].free()
             st["arch"] = None
             cp.get_default_memory_pool().free_all_blocks()
         st["arch"] = GpuArchive(info)
         st["eng"] = Engine(st["arch"], layout=st["layout"])
         st["layer"] = LineLayer(st["eng"], pw, ph)
+        st["flux"] = Flux(st["arch"])
         st["archive"] = i
         s = State(info, old.quantity if old else None)     # the quantity, where it has it
         s.sigma_scale = old.sigma_scale if old else args.sigma_scale
