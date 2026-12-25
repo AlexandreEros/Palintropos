@@ -12,11 +12,12 @@ from pathlib import Path
 import cupy as cp
 import numpy as np
 
-from . import contours, display, overlays
+from . import cascade, contours, display, overlays
 from .archive import GpuArchive
 from .catalog import COORDINATES, QUANTITIES, SelectionError, coordinates
-from .engine import Engine, fmax_reduce, fmin_reduce, lut_diverging, lut_phase, lut_sequential, write_png
-from .theme import ACCENT, PLOT, pixel
+from .engine import (Engine, fmax_reduce, fmin_reduce, lut_diverging, lut_phase, lut_power, lut_sequential,
+                     write_png)
+from .theme import ACCENT, BACKGROUND, PLOT, pixel, rgb
 
 SWEEP_SAMPLES = 16_000_000     # samples a line's exact sweep may evaluate at once
 
@@ -27,8 +28,8 @@ def options(sel):
     return tuple(sorted((k, repr(v)) for k, v in sel.items() if k != "quantity" and k not in COORDINATES))
 
 
-def host_lut(signed):
-    return (lut_diverging() if signed else lut_sequential()).astype(np.uint32)
+def host_lut(signed, spectral=False):
+    return (lut_power(rgb(PLOT)) if spectral else lut_diverging() if signed else lut_sequential()).astype(np.uint32)
 
 
 class Frames:
@@ -38,6 +39,9 @@ class Frames:
         self.st, self.controls, self.pw, self.ph = st, controls, pw, ph
         self.luts = {signed: host_lut(signed) for signed in (True, False)}
         self.luts["phase"] = lut_phase().astype(np.uint32)
+        self.luts["power"] = host_lut(False, True)
+        self.power = cp.asarray(self.luts["power"])
+        self.kept = {}                         # the last picture of the flux through the run
         self.rgba = cp.empty((ph, pw), dtype=cp.uint32)
         self.sheet = cp.empty(contours.sheet_shape(pw, ph), dtype=cp.int32)      # the contour labels
         px = ph * pw * 4
@@ -65,6 +69,11 @@ class Frames:
                     lay[k + "_d"] = [cp.asarray(a) for a in lay[k]]
             if "smooth" in lay:
                 lay["smooth_d"] = [[cp.asarray(a) for a in b] for b in lay["smooth"]]
+            lay["panels"] = cascade.panels(sel, ph)
+            lay["nowhere"] = self.nowhere(lay)
+            lay["cascade"] = "flux" in lay["panels"]
+            if lay["cascade"]:
+                lay["cells"] = display.pixel_map(lay["x"], pw)
             st["lay"], st["layout_key"] = lay, key
         return st["lay"]
 
@@ -141,6 +150,30 @@ class Frames:
             st["sweep_key"], st["sweep_vals"] = persp, vals
         return st["sweep"]
 
+    def nowhere(self, lay):
+        """The pixels of a picture by degree and order where m > n: no coefficient, masked or not."""
+        n, m = (next((a for a in ("x", "y") if lay[a] and lay[a]["coordinate"] == c), None) for c in ("degree", "order"))
+        if n is None or m is None or lay["phase"]:
+            return None
+        shape = dict(x=(None, slice(None)), y=(slice(None), None))
+        return cp.asarray(lay["i" + m][shape[m]] > lay["i" + n][shape[n]])
+
+    def behind(self, sel, lay):
+        """The lines behind the energy by degree: each of the days before, and the divergent part."""
+        eng, info, out = self.st["eng"], self.st["state"].info, []
+        if not lay["cascade"]:
+            return out
+        if sel["time"]["role"] == "fixed":
+            days = cascade.earlier(info.times, int(round(sel["time"]["index"])))
+            if days:
+                table, _ = eng.evaluate({**sel, "time": dict(role="y", first=days[0], last=days[-1])}, {})
+                out += [(table[k - days[0]], pixel(cascade.FAINT)) for k in days]
+        if "delta" in info.fields:
+            part, _ = eng.evaluate({**sel, "spectrum": "divergent_energy"}, {},
+                                   interpolate_time=self.controls.blending())
+            out.append((part, pixel(cascade.DIVERGENT)))
+        return out
+
     def submit(self, slot, now):
         """Start computing the selection shown and its copy into host buffer ``slot``; None when the
         engine refuses it (``msg`` says why)."""
@@ -159,6 +192,8 @@ class Frames:
             contour = st["style"] == "contours" and lay["kind"] == "field" and not phase
             signed = s.q.signed and not s.spectral
             lut, lut_h = "signed" if signed else "sequential", self.luts[signed]
+            if s.spectral:
+                lut, lut_h = self.power, self.luts["power"]
             if signed and lims is not None and lims[0] != -lims[1] and lay["kind"] == "field":
                 if st.get("centred", (None,))[0] != tuple(lims):
                     h = contours.centred(lut_h, *lims)
@@ -174,11 +209,20 @@ class Frames:
             elif lay["kind"] == "field":
                 eng.present(vals, lay["ix_d"], lay["iy_d"], rgba, lut=lut, limits=lims, signed=signed)
             elif lay["kind"] == "line":
-                eng.present_line(vals, lay["line_d"], rgba, profile=lay["y"] is not None, dots=lay["dots"],
+                part, behind = rgba, self.behind(sel, lay)
+                if lay["panels"]:
+                    top, h = lay["panels"]["values"]
+                    part = rgba[self.ph - top - h:self.ph - top]
+                    with eng.stream:
+                        rgba[...] = pixel(BACKGROUND)
+                eng.present_line(vals, lay["line_d"], part, profile=lay["y"] is not None, dots=lay["dots"],
                                  limits=lims, signed=signed, exact_limits=disp()["mode"] == "manual",
-                                 back=pixel(PLOT), ink=pixel(ACCENT))
+                                 back=pixel(PLOT), ink=pixel(ACCENT), behind=behind, apart=lay["apart"])
             else:
                 eng.present_value(vals, rgba, back=pixel(PLOT))
+            if lay["nowhere"] is not None:
+                with eng.stream:
+                    cp.putmask(rgba, lay["nowhere"], cp.uint32(pixel(BACKGROUND)))
             legend, line_step = "", None
             if lined:                          # one set of labels: the lines', where they have them
                 legend, line_step = st["layer"].draw(sel, lay, vals, rgba, self.sheet, blend, st["dt"])
@@ -187,11 +231,13 @@ class Frames:
             rgba.get(stream=eng.stream, out=self.hosts[slot], blocking=False)
             eng.lim.get(stream=eng.stream, out=self.host_lims[slot], blocking=False)
             ev = eng.stream.record()
+            flux = st["flux"].at(plan) if lay["cascade"] else None
         except SelectionError as err:
             st["msg"] = str(err)
             return None
         return dict(ev=ev, slot=slot, plan=plan, lay=lay, sel=sel, submitted=time.perf_counter(),
-                    contour=contour, lut=lut_h, step=disp()["step"], legend=legend, line_step=line_step, lined=lined)
+                    contour=contour, lut=lut_h, step=disp()["step"], legend=legend, line_step=line_step, lined=lined,
+                    flux=flux)
 
     def label(self, fr, lims, e):
         """Write the contour labels of the finished frame ``fr`` into its host buffer; the bands' are
@@ -200,6 +246,8 @@ class Frames:
             contours.stamp(self.hosts[fr["slot"]], self.host_sheets[fr["slot"]], fr["line_step"])
         elif fr["contour"] and not fr["lined"]:
             contours.stamp(self.hosts[fr["slot"]], self.host_sheets[fr["slot"]], lims[2], e)
+        elif fr["flux"]:
+            cascade.paint(self.hosts[fr["slot"]], fr, lims, self.st["state"].info, self.kept)
 
 
 def render_png(info, sel, out, layout="strided", size=(948, 474), sigma_scale="linear", contour=False,
@@ -213,8 +261,8 @@ def render_png(info, sel, out, layout="strided", size=(948, 474), sigma_scale="l
     signed, dev = plan.q.signed, lambda k: [cp.asarray(a) for a in lay[k]]
     rgba = cp.empty((ph, pw), dtype=cp.uint32)
     sheet = cp.empty(contours.sheet_shape(pw, ph), dtype=cp.int32)
-    lut_h = host_lut(signed)
-    if signed and limits is not None:
+    lut_h = host_lut(signed, sel.get("domain") == "spectral")
+    if signed and sel.get("domain") != "spectral" and limits is not None:
         lut_h = contours.centred(lut_h, *limits)
     lut = cp.asarray(lut_h)
     contour = contour and lay["kind"] == "field" and not lay["phase"]
@@ -233,7 +281,8 @@ def render_png(info, sel, out, layout="strided", size=(948, 474), sigma_scale="l
         eng.present(vals, cp.asarray(lay["ix"]), cp.asarray(lay["iy"]), rgba, lut=lut, limits=limits, signed=signed)
     elif lay["kind"] == "line":
         eng.present_line(vals, dev("line"), rgba, profile=lay["y"] is not None, dots=lay["dots"], limits=limits,
-                         signed=signed, exact_limits=limits is not None, back=pixel(PLOT), ink=pixel(ACCENT))
+                         signed=signed, exact_limits=limits is not None, back=pixel(PLOT), ink=pixel(ACCENT),
+                         apart=lay["apart"])
     else:
         eng.present_value(vals, rgba, back=pixel(PLOT))
     host, lims = eng.fetch(rgba), eng.fetch(eng.lim)

@@ -104,8 +104,6 @@
       "tropoi.physics.radiation.tables.table_spec": "returns the configuration entry (file and content hash) that pins a stored k-table; no caller in the package; used by tests and by whoever writes a configuration",
       "tropoi.physics.thermodynamics.cp_molar": "isobaric molar heat capacity of one named species; no caller in the package; used by tests",
       "tropoi.physics.thermodynamics.kappa": "R / c_p(T) of a mixture; no caller in the package",
-      "tropoi.representation.diagnostics.energy_flux.energy_flux": "running sum of energy_transfer, called by its tests; the GPU viewer's cascade panels (issue #164) are to be its first workflow",
-      "tropoi.representation.diagnostics.energy_flux.energy_transfer": "energy transfer between scales of a saved state, called by its tests; the GPU viewer's cascade panels (issue #164) are to be its first workflow",
       "tropoi.representation.visual.atmosphere.dequantize_columns": "NumPy reference of the atmosphere page's browser-side dequantization, used by tests to bound the quantization error; no workflow starts here",
       "tropoi.representation.visual.colour.srgb_encode": "colour helper; the sky page encodes sRGB in JavaScript, so no Python caller exists",
       "tropoi.representation.visual.gpu_viewer.archive.discover": "blocking archive search used by tools/spectral_gpu_viewer and the tests; `tropoi viewer` polls archive.Search instead",
@@ -124,7 +122,7 @@
     }
   },
   "discovered": {
-    "classes": 313,
+    "classes": 314,
     "cli_handlers": {
       "cli-capsule-command": "tropoi.cli.capsule._command",
       "cli-finalize": "tropoi.cli.main._cmd_finalize",
@@ -185,12 +183,6 @@
       ],
       "tropoi.physics.thermodynamics.kappa": [
         "tropoi.physics.thermodynamics.kappa"
-      ],
-      "tropoi.representation.diagnostics.energy_flux.energy_flux": [
-        "tropoi.representation.diagnostics.energy_flux.energy_flux"
-      ],
-      "tropoi.representation.diagnostics.energy_flux.energy_transfer": [
-        "tropoi.representation.diagnostics.energy_flux.energy_transfer"
       ],
       "tropoi.representation.visual.atmosphere.dequantize_columns": [
         "tropoi.representation.visual.atmosphere.dequantize_columns"
@@ -292,16 +284,16 @@
         "tropoi.temporal.hooks.rk4_real_axis_limit"
       ]
     },
-    "functions": 2740,
-    "modules": 249,
+    "functions": 2767,
+    "modules": 250,
     "packages": 33
   },
   "limits": {
     "call_sites": {
-      "builtin": 6163,
-      "external": 4044,
-      "internal": 5087,
-      "unresolved": 6910
+      "builtin": 6239,
+      "external": 4112,
+      "internal": 5152,
+      "unresolved": 6975
     },
     "dynamic_import_sites": {
       "tropoi.representation.archive.writer": 1,
@@ -742,14 +734,14 @@
         ]
       }
     },
-    "classes": 313,
+    "classes": 314,
     "classes_in_inheritance_overview": 36,
     "containment": {
-      "class": 313,
-      "module": 144,
+      "class": 314,
+      "module": 145,
       "package": 27
     },
-    "modules": 249,
+    "modules": 250,
     "package_pages": 33
   },
   "rules": {
@@ -760,6 +752,6 @@
   },
   "scope_file": {
     "path": "docs/architecture/entry-points.toml",
-    "sha256": "6f476ff6b5c8c6797ac1a7573f4dfea81cd0114acfaf1b6cdf6bbb06da4b45ba"
+    "sha256": "d9ce4ad9c15351cc936f10c9fe236fbd1d7bf2002347d3b128f7f979b989b253"
   }
 }

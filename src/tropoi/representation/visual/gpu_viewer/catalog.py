@@ -199,6 +199,7 @@ class Spectrum:
     units: str
     fields: tuple                # stored fields (coefficient rows)
     ke: bool = False
+    of: str = ""                 # the quantity whose rows hold the fields, when it has no quantity of its own
 
     @property
     def power_units(self):
@@ -212,6 +213,8 @@ SPECTRA = {s.id: s for s in (
     Spectrum("ln_ps", "Log surface pressure", "ln(pₛ / Pa)", "1", ("ln_ps",)),
     Spectrum("phi", "Layer-thickness geopotential anomaly", "φ", "m² s⁻²", ("phi",)),
     Spectrum("kinetic_energy", "Kinetic energy", "K", "m² s⁻²", ("zeta", "delta"), ke=True),
+    Spectrum("divergent_energy", "Kinetic energy of the divergent wind", "K", "m² s⁻²", ("delta",), ke=True,
+             of="kinetic_energy"),
 )}
 
 #: why a quantity has no spectrum of its own here

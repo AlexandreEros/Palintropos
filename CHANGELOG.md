@@ -65,8 +65,10 @@ software, never a planetary result:
   Whole-run limits for the magnitude spectrum of a signed field no longer straddle zero, which had
   washed out its triangle.
 - **opt-in** — `representation.diagnostics.energy_flux`: how the rotational wind moves kinetic energy
-  between scales, per degree, from the vorticity a run has already saved. On the CPU; no command
-  shows it yet.
+  between scales, per degree, from the vorticity a run has already saved. `tropoi viewer` shows it.
+- **opt-in** — `tropoi viewer` draws spectra on logarithmic axes of degree and order, with the
+  wavelength above. Kinetic energy by degree also shows its divergent part, the days before and
+  two slopes to compare with, and below it the energy flux between scales, now and through the run.
 - **opt-in** — `tropoi viewer` gives each kind of coordinate one icon and one colour on every label,
   and a label can be dragged to an axis, the track, the slices row or another slice. The line above
   the plot says what letting go gives. Every drop is also a few clicks in the panel.

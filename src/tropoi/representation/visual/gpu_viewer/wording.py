@@ -147,7 +147,7 @@ def axis_note(spec) -> str:
     if c in ("latitude", "longitude"):
         return ""
     if c in ("degree", "order"):
-        return "total wavenumber" if c == "degree" else "zonal wavenumber"
+        return ("total" if c == "degree" else "zonal") + " wavenumber, logarithmic"
     return spec["label"].partition("(")[2].rstrip(")")
 
 
@@ -187,7 +187,7 @@ def row_text(s, c) -> str:
         return range_text(s, c)
     axis = "Horizontal axis" if role == "x" else "Vertical axis"
     if s.coord(c) != c:
-        return f"{axis}, 0 to {s.info.l_max}"
+        return f"{axis}, {int(s.quantity == 'kinetic_energy' and s.coord(c) == 'degree')} to {s.info.l_max}"
     if c == "vertical":
         lv = s.info.full_levels
         return f"{axis}, {small(lv[0])} to {small(lv[-1])}" + (" m" if s.info.vertical == "depth" else "")

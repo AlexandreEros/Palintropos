@@ -10,10 +10,10 @@ from pyglet import gl
 
 import pyglet
 
-from . import contours, display, icons, overlays
+from . import cascade, contours, display, icons, overlays
 from .catalog import COORDS
 from .controls import FIELDS, LIMIT_MODES
-from .figures import limit_text, unit_text, with_unit
+from .figures import WIDE, exponent, limit_text, unit_text, with_unit
 from .layout import Box, chip_width, middle
 from .overlays import LINES
 from .state import DERIVED, FLUXES, ROLE_BUTTONS, STORED, SURFACE, here
@@ -99,8 +99,11 @@ class Plot(Piece):
         st, s = self.st, self.controls.s
         contour = fr["contour"] and lims[2]
         numbers = lims if fr["lay"]["kind"] != "field" else contour
+        got = fr["flux"]
         return (id(fr["lay"]), title(s), tuple(s.role.values()), numbers, e, st["style"], st["lines"],
-                overlays.refusal(s.quantity, fr["sel"]))
+                overlays.refusal(s.quantity, fr["sel"]),
+                got and (got["why"], got.get("limit"), got.get("done"), got.get("now") is None),
+                self.days(fr) if got else 0)
 
     def draw(self, fr, lims, e):
         c, at, st, s, lay = self.canvas, self.at, self.st, self.controls.s, fr["lay"]
@@ -120,28 +123,93 @@ class Plot(Piece):
             self.button("style:" + style, boxes["style:" + style], text, st["style"] == style, kind == "field" and
                         not lay["phase"], plain=True)
         # axes
-        c.frame("edge", Box(p.x - 1, p.y - 1, p.w + 2, p.h + 2), PLOT, BORDER, z=0, radius=0)
+        parts = {k: Box(p.x, p.y + top, p.w, h) for k, (top, h) in lay["panels"].items()} or dict(values=p)
+        for k, b in parts.items():
+            c.frame("edge:" + k, Box(b.x - 1, b.y - 1, b.w + 2, b.h + 2), PLOT, BORDER, z=0, radius=0)
+        v = parts["values"]
         log = lay.get("log")
         value = ("log₁₀ scale, " if log else "") + unit
-        for a, n in (("x", p.w), ("y", p.h)):
+        for a, n in (("x", p.w), ("y", v.h)):
             spec = lay[a]
             if spec is not None:
                 ticks, label = display.ticks(spec, n), axis_note(spec)
             elif kind == "line":
-                ticks = (display.log_ticks(*lims[:2], n) if log else
+                ticks = (display.log_ticks(*lims[:2], n, max(3, round(n / 55))) if log else
                          display.value_ticks(*lims[:2], n, e=e))
                 label = f"{symbol}, {value}" if value else symbol
             else:
                 ticks, label = [], ""
             c_ = next((k for k, role in s.role.items() if role == a), None) if spec is not None else None
-            self.axis(a, ticks, label, kind == "line", c_)
+            self.axis(a, ticks, label, kind == "line", c_, parts)
+            if spec is not None and spec.get("apart") and spec["range"][0] == spec["edges"][0]:    # where the cell of 0 ends
+                cut = (spec["edges"][1] - spec["range"][0]) / (spec["range"][1] - spec["range"][0]) * n
+                c.rect("cut:" + a, (p.x + cut, v.y, 1, v.h) if a == "x" else (p.x, v.bottom - cut, p.w, 1), SOFT, 5)
+        if lay["panels"]:
+            for k, (x, text) in enumerate(display.wavelength_ticks(lay["x"], p.w, s.info.radius)):
+                c.rect(f"l{k}", (p.x + x, v.y - 5, 1, 4), DIM)
+                c.text(f"lt{k}", min(p.x + x, p.right - 26), v.y - 13, text + (" km" if k == 0 else ""), 8, SOFT,
+                       "center")
+        if fr["flux"]:
+            self.cascade(fr, lims, parts)
         c.text("value", p.x + p.w / 2, p.y + p.h / 2, "" if kind != "value" else
                f"10^{limit_text(lims[0])} {unit}" if log else with_unit(limit_text(lims[0], e), units(s), e),
                28, TEXT, "center")
 
-    def axis(self, a, ticks, label, grid, k):
-        """Ticks and label of axis ``a``: the coordinate ``k`` with a note, or the values of a line."""
-        c, at, p = self.canvas, self.at, self.at.plot
+    def days(self, fr):
+        """How many of the days before are drawn behind the energy."""
+        t = fr["sel"]["time"]
+        return len(cascade.earlier(self.controls.s.info.times, int(round(t["index"])))) if t["role"] == "fixed" else 0
+
+    def cascade(self, fr, lims, parts):
+        """The words of the energy by degree and of the two panels of its flux."""
+        c, s, got, days = self.canvas, self.controls.s, fr["flux"], self.days(fr)
+        v, flux, run = parts["values"], parts["flux"], parts["run"]
+        lines = [("Kinetic energy of each degree", ACCENT)]
+        if "delta" in s.info.fields:
+            lines.append(("of which divergent wind", cascade.DIVERGENT))
+        if days:
+            lines.append((f"Faint: {days} earlier days" if days > 1 else "Faint: the day before", SOFT))
+        if fr["lay"]["log"]:
+            lines.append(("Dashed: slopes to compare with, not fits", DIM))
+            for name, y in cascade.guides(fr["lay"]["x"], int(v.w), int(v.h), lims):
+                there = np.flatnonzero(~np.isnan(y))
+                if there.size:
+                    c.text("slope:" + name, v.x + there[-1] + 5 if there[-1] < v.w - 40 else v.right - 30,
+                           v.bottom - y[there[-1]] - 11, name, 8, SOFT, z=6)
+        for k, (text, colour) in enumerate(lines):         # on the linear scale most degrees lie near 0
+            if fr["lay"]["log"]:
+                c.text(f"line{k}", v.x + 10, v.bottom - 13 - 15 * (len(lines) - 1 - k), text, 8, colour, z=6)
+            else:
+                c.text(f"line{k}", v.right - 10, v.y + 13 + 15 * k, text, 8, colour, "right", z=6)
+        # the flux
+        head = "Flux Π(n) through each degree, rotational wind only"
+        if not got["why"]:
+            e = exponent(0.0, got["limit"], most=WIDE)
+            head += f": square-root scale to ±{with_unit(limit_text(got['limit'], e), 'm² s⁻³', e)}"
+            head += " · not in it: divergent wind, vertical advection, conversion"
+            if s.band != s.full_band():
+                head += " · whole band"
+        c.text("flux", flux.x, flux.y - 12, head, 8, SOFT, room=flux.w)
+        if got["why"]:
+            c.text("why", flux.cx, flux.cy, got["why"], 8.5, SOFT, "center", flux.w - 20, z=6)
+        else:
+            c.text("down", flux.right - 10, flux.y + 11, "To smaller scales →", 8, cascade.DOWNSCALE, "right", z=6)
+            c.text("up", flux.x + 10, flux.bottom - 11, "← To larger scales", 8, cascade.UPSCALE, z=6)
+            for y, text in ((flux.y + 6, "+"), (flux.cy, "0"), (flux.bottom - 6, "−")):
+                c.text("sign" + text, flux.x - 7, y, text, 8, SOFT, "right")
+        states = s.info.times.size
+        c.text("run", run.x, run.y - 12, "The same flux through the run" + (
+            f": {got['done']} of {states} states computed" if got.get("done", states) < states else ""), 8, SOFT,
+            room=run.w)
+        for k, (y, text) in enumerate(display.ticks(cascade.time_axis(s.info), run.h, 3)):
+            c.rect(f"d{k}", (run.x - 5, run.bottom - y, 4, 1), DIM)
+            c.text(f"dt{k}", run.x - 7, min(max(run.bottom - y, run.y + 5), run.bottom - 5), f"d {text}", 8, SOFT,
+                   "right", run.x - 22)
+
+    def axis(self, a, ticks, label, grid, k, parts):
+        """Ticks and label of axis ``a``: the coordinate ``k`` with a note, or the values of a line. The lines of
+        the grid cross every one of the ``parts`` of the plot that x is the axis of."""
+        c, at, p, v = self.canvas, self.at, self.at.plot, parts["values"]
         box = at.chips(self.controls.s).get(k)
         if box is not None:
             self.chip(k, box, self.controls.s.name(k), a == "y")
@@ -149,8 +217,8 @@ class Plot(Piece):
             for k, (x, text) in enumerate(ticks):
                 x += p.x
                 c.rect(f"x{k}", (x, p.bottom, 1, 4), DIM)
-                if grid:
-                    c.rect(f"xg{k}", (x, p.y, 1, p.h), SOFT, 5, alpha=40)
+                for part, b in parts.items() if grid else ():
+                    c.rect(f"xg{k}:{part}", (x, b.y, 1, b.h), SOFT, 5, alpha=40)
                 c.text(f"xt{k}", x, at.ticks_y, text, 8, SOFT, "center")
             if box is None:
                 c.text("xlabel", p.cx, at.xlabel_y, label, 8.5, TEXT, "center")
@@ -158,13 +226,13 @@ class Plot(Piece):
                 c.text("xlabel", box.right + 9, at.xlabel_y, label, 8, SOFT)
         else:
             for k, (y, text) in enumerate(ticks):
-                y = p.bottom - y
+                y = v.bottom - y
                 c.rect(f"y{k}", (p.x - 5, y, 4, 1), DIM)
                 if grid:
                     c.rect(f"yg{k}", (p.x, y, p.w, 1), SOFT, 5, alpha=40)
-                c.text(f"yt{k}", p.x - 7, min(max(y, p.y + 5), p.bottom - 5), text, 8, SOFT, "right", p.x - 22)
+                c.text(f"yt{k}", p.x - 7, min(max(y, v.y + 5), v.bottom - 5), text, 8, SOFT, "right", p.x - 22)
             if box is None:
-                c.text("ylabel", at.ylabel_x, p.cy, label, 8.5, TEXT, "center", turn=-90)
+                c.text("ylabel", at.ylabel_x, v.cy, label, 8.5, TEXT, "center", turn=-90)
             else:                              # above the name, as it reads upwards
                 c.text("ylabel", box.cx, box.y - 9, label, 8, SOFT, turn=-90)
 

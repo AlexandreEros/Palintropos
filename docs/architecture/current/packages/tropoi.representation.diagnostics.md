@@ -45,6 +45,7 @@ flowchart LR
     end
     p_tropoi_orepresentation_oarchive["package representation.archive"]
     p_tropoi_orepresentation_ovisual["package representation.visual"]
+    p_tropoi_orepresentation_ovisual_ogpu__viewer["package representation.visual.gpu#95;viewer"]
     p_tropoi_orun_obve["package run.bve"]
     p_tropoi_orun_ope["package run.pe"]
     p_tropoi_orun_oswe["package run.swe"]
@@ -66,6 +67,7 @@ flowchart LR
     p_tropoi_orepresentation_ovisual -->|3| n_tropoi_orepresentation_odiagnostics_ope__surfaces
     p_tropoi_orepresentation_ovisual -->|3| n_tropoi_orepresentation_odiagnostics_ospectral
     p_tropoi_orepresentation_ovisual -.->|1| n_tropoi_orepresentation_odiagnostics_oswe
+    p_tropoi_orepresentation_ovisual_ogpu__viewer -->|1| n_tropoi_orepresentation_odiagnostics_oenergy__flux
     p_tropoi_orun_obve -->|1| n_tropoi_orepresentation_odiagnostics_obve
     p_tropoi_orun_ope -->|1| n_tropoi_orepresentation_odiagnostics_ope
     p_tropoi_orun_oswe -->|1| n_tropoi_orepresentation_odiagnostics_oswe
@@ -83,6 +85,7 @@ flowchart LR
     classDef other fill:none,stroke-dasharray:3 3
     class p_tropoi_orepresentation_oarchive other
     class p_tropoi_orepresentation_ovisual other
+    class p_tropoi_orepresentation_ovisual_ogpu__viewer other
     class p_tropoi_orun_obve other
     class p_tropoi_orun_ope other
     class p_tropoi_orun_oswe other
