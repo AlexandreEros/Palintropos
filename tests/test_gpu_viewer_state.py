@@ -312,6 +312,7 @@ def test_a_quantity_on_its_own_axes(ben2, w5):
     (["--sum", "order=0:3"], "band"),
     (["--quantity", "zeta", "--slice", "pressure=250hPa"], "stays on them"),
     (["--slice", "pressure=high"], "not a pressure"),
+    (["--quantity", "geopotential", "--slice", "height=5km"], "constant"),
     (["--mean", "pressure"], "no reduction over pressure"),
 ])
 def test_what_cannot_be_opened_is_refused_before_any_gpu(words, why, capsys, monkeypatch):
@@ -328,7 +329,9 @@ def seen(monkeypatch):
 
     def run(infos, options, start, opening):
         seen["state"] = State(infos[start])
-        seen["state"].know_ps(np.full(25, np.log(94700.0)), np.full(25, np.log(102200.0)))    # read by the window
+        phi = np.tile(np.linspace(3e5, 1e3, 40), (25, 1))                # what the window reads of the run
+        seen["state"].learn("height", types.SimpleNamespace(level_geopotential=lambda: (phi, phi), log_ps=lambda: (
+            np.full(25, np.log(94700.0)), np.full(25, np.log(102200.0)))))
         opening.apply(seen["state"])
     window = types.ModuleType("window")
     window.Options, window.run = dict, run
@@ -339,6 +342,11 @@ def seen(monkeypatch):
         monkeypatch.setitem(sys.modules, f"{package}.{name}", module)
         monkeypatch.setattr(sys.modules[package], name, module, raising=False)
     return seen
+
+
+def test_the_command_line_opens_on_a_height(seen):
+    assert main(["viewer", str(BEN2), "--quantity", "pressure", "--slice", "height=5km"]) == 0
+    assert seen["state"].selection()["vertical"] == dict(role="fixed", height=pytest.approx(5000.0))
 
 
 def test_the_command_line_opens_on_a_pressure(seen, capsys):

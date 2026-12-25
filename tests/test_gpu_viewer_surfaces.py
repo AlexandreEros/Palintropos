@@ -303,7 +303,8 @@ def test_an_axis_of_height(s):
     z = lay["points"]["vertical"]
     assert (np.diff(z) > 0).all() and lay["iy"][0] == 0 and lay["iy"][-1] == 199        # upward
     assert {"20", "40"} <= {t for _, t in display.ticks(lay["y"], 200)}
-    assert wording.axis_note(lay["y"]) == "geopotential height, km, linear in ln σ between levels"
+    assert "−5" in [t for _, t in display.ticks(dict(coordinate="vertical", range=(-6.0, 30.0), scale="linear"), 200)]
+    assert wording.axis_note(lay["y"]) == "geopotential height, km"
 
 
 def test_a_mean_costs_every_state_and_its_levels(s):

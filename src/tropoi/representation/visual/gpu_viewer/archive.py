@@ -110,8 +110,7 @@ class ArchiveInfo:
             return "Depth (m, native layer centres)"
         if self.vertical in surfaces.SURFACES:
             unit = surface_unit(self.vertical, self.full_levels[-1])[1]
-            return (f"Height (geopotential height, {unit}" if self.vertical == "height" else f"Pressure ({unit}")\
-                + ", linear in ln σ between levels)"
+            return f"Height (geopotential height, {unit})" if self.vertical == "height" else f"Pressure ({unit})"
         return "σ (native interfaces)" if self.gridded else "σ (native full levels)"
 
     def level_text(self, v: float) -> str:

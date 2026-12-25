@@ -322,7 +322,7 @@ def ticks(spec, npx: int, max_ticks: int = 8):
     elif spec["scale"] == "linear":
         lo, hi = sorted((d0, d1))
         step = nice_step((hi - lo) / max_ticks)
-        out += [(px(k * step), f"{k * step:g}")
+        out += [(px(k * step), tidy(f"{k * step:g}"))
                 for k in range(math.ceil(lo / step - 1e-9), math.floor(hi / step + 1e-9) + 1)]
     else:
         lo, hi = sorted((d0, d1))

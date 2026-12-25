@@ -16,7 +16,7 @@ def map_of(quantity, **roles):
 def test_each_quantity_has_its_own_lines():
     assert {q: line.kind for q, line in LINES.items()} == dict(
         zeta=CONTOURS, delta=STREAMLINES, geopotential=CONTOURS, free_surface_geopotential=CONTOURS,
-        ln_ps=CONTOURS, wind_speed=STREAMLINES)
+        ln_ps=CONTOURS, pressure=CONTOURS, wind_speed=STREAMLINES)
     assert LINES["wind_speed"].draws == ("u", "v") and LINES["delta"].draws == ("u_div", "v_div")
 
 
