@@ -11,7 +11,7 @@ import numpy as np
 import pytest
 
 from tropoi.representation.visual.gpu_viewer import contours, display, figures, wording
-from tropoi.representation.visual.gpu_viewer.archive import describe
+from tropoi.representation.visual.gpu_viewer.archive import describe, gauss_nodes
 from tropoi.representation.visual.gpu_viewer.catalog import COORDS, QUANTITIES
 from tropoi.representation.visual.gpu_viewer.controls import KEYS, SWITCHES
 from tropoi.representation.visual.gpu_viewer.layout import SMALLEST, Layout
@@ -20,14 +20,14 @@ from tropoi.representation.visual.gpu_viewer.state import ROLE_BUTTONS, State
 EXAMPLES = Path(__file__).resolve().parents[1] / "examples"
 RUNS = {name: describe(EXAMPLES / f"{name}.trop") for name in ("W5", "THAI-Ben2-3d")}
 
-#: the buttons of the window before the layout of #159, and what does their job now
+#: the buttons of the window before the layout of #159 (window.py at 054e188), and what does their job now
 BEFORE = {"arch_prev": "arch_prev", "arch_next": "arch_next", "lines": "lines", "smooth": "smooth", "mass": "mass",
           "sigma:linear": "sigma", "sigma:log": "sigma", "style:map": "style:map", "style:contours": "style:contours",
           "domain": "domain:spectral", "limits:sweep": "limits:sweep", "limits:frame": "limits:frame",
           "limits:manual": "limits:manual", "field:lo": "field:lo", "field:hi": "field:hi", "field:step": "field:step",
           **{f"c:{c}": f"c:{c}" for c in COORDS}, **{f"r:{c}:{b}": f"r:{c}:{b}" for c in COORDS for b in ROLE_BUTTONS},
           **{f"q:{q.id}": f"q:{q.id}" for q in QUANTITIES.values() if q.listed and q.id != "free_surface_geopotential"}}
-#: the keys it had, and the label of each on its tag
+#: the keys its on_key_press handled, and the label of each on its tag
 KEYS_BEFORE = dict(SPACE="Space", LEFT="←", RIGHT="→", UP="↑↓", DOWN="↑↓", PLUS="+", EQUAL="+", NUM_ADD="+", MINUS="−",
                    NUM_SUBTRACT="−", ESCAPE="Esc", **{k: k for k in "QAINKWRVCOMBPDEGLSH"})
 
@@ -162,6 +162,20 @@ def test_a_label_leaves_the_field_around_its_text():
     assert (host == 0xFFFFFFFF).sum() == b.sum()
 
 
+def test_a_label_wider_than_its_box_is_still_written():
+    shape = contours.sheet_shape(300, 180)
+    sheet = np.full(shape, -1, np.int32)
+    sheet[0, 0, :3] = 60, 40, -1000001
+    sheet[0, 1, :3] = 27, 40, -100000001                   # and one that would leave the frame is left out
+    sheet[0, :2, 3:] = np.full(shape[2] - 3, 0xFF102030, np.uint32).view(np.int32)
+    host = np.zeros((180, 300), np.uint32)
+    b = contours.bitmap("-100.0001")
+    assert b.shape[1] > 2 * contours.LABEL_BOX[0] + 1
+    assert contours.stamp(host, sheet, 1e-4) == 1
+    x = 60 - b.shape[1] // 2
+    assert ((host[:, x:x + b.shape[1]] == 0xFFFFFFFF).sum(), (host == 0xFFFFFFFF).sum()) == (b.sum(), b.sum())
+
+
 # -- texts -----------------------------------------------------------------------------
 
 def test_the_description_says_what_every_coordinate_does():
@@ -190,3 +204,24 @@ def test_texts_of_places_and_times():
     s.rng["longitude"] = [90.0, -90.0]
     assert wording.reduction_text(s, "longitude") == "90°E → 90°W, 33 of 64 nodes"
     assert wording.row_text(State(RUNS["W5"]), "vertical") == "This run has no vertical coordinate"
+
+
+def test_a_gridded_slice_names_the_sample_it_reads():
+    s = State(RUNS["THAI-Ben2-3d"])
+    s.set_quantity("surface_temperature")
+    s.set_role("latitude", "slice")
+    s.set_role("longitude", "slice")
+    lat, _, lon = gauss_nodes(s.info.nlat, s.info.nlon)
+    for want in (30.0, -88.0, 0.4):
+        s.value["latitude"] = want
+        text, note = wording.value_text(s, "latitude")
+        assert (text, note) == (wording.latitude_text(lat[np.argmin(np.abs(lat - want))], 2), "native node")
+        assert text in wording.description(s, None)
+    s.value["latitude"] = 30.0
+    assert wording.value_text(s, "latitude")[0] == "30.46°N"
+    s.value["longitude"] = 179.0
+    assert wording.value_text(s, "longitude")[0] == "180°" and 180.0 in lon
+    s.value["time"] = 2.4                                  # never blended: one saved state is read
+    assert wording.value_text(s, "time")[1] == "saved state 2 of 24"
+    s.set_quantity("lw_up")
+    assert re.fullmatch(r"native interface \d+ of 41", wording.value_text(s, "vertical")[1])

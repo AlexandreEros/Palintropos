@@ -456,6 +456,17 @@ def native_nodes(info):
     return (lat[i], i), (east[j], j)
 
 
+def nearest_node(info, c, degrees) -> tuple:
+    """(stored index, its place in degrees, -180 to 180 for a longitude) of the saved node
+    nearest to a latitude or longitude: the one a gridded quantity is read at."""
+    lat, _, lon = gauss_nodes(info.nlat, info.nlon)
+    if c == "latitude":
+        i = int(np.argmin(np.abs(lat - degrees)))
+        return i, float(lat[i])
+    i = int(np.argmin(np.abs((lon - degrees + 180.0) % 360.0 - 180.0)))
+    return i, float((lon[i] + 180.0) % 360.0 - 180.0)
+
+
 def fmt_time(seconds: float) -> str:
     """Elapsed time in seconds, labelled in days of 86 400 s (a display unit only)."""
     d = seconds / 86400.0
@@ -466,6 +477,6 @@ def sigma_label(s: float) -> str:
     return f"{s:.3g}" if s >= 1e-3 or s == 0 else f"{s:.2e}"
 
 
-__all__ = ["ArchiveInfo", "GridField", "GpuArchive", "Search", "candidates", "describe", "discover", "is_run", "gauss_nodes",
+__all__ = ["ArchiveInfo", "GridField", "GpuArchive", "Search", "candidates", "describe", "discover", "is_run", "gauss_nodes", "nearest_node",
            "native_nodes", "triangle",
            "fmt_time", "sigma_label", "math"]

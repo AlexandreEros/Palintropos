@@ -5,6 +5,7 @@ import math
 
 import numpy as np
 
+from .archive import nearest_node
 from .catalog import COORDS, QUANTITIES, SPECTRA
 from .figures import latitude_text, longitude_text, small
 
@@ -27,7 +28,7 @@ def value_text(s, c) -> tuple:
     if s.coord(c) != c:
         return f"{'nm'[c == 'longitude']} = {round(v)}", f"{s.coord(c)}, 0 to {info.l_max}"
     if c == "time":
-        i, last = float(v), info.times.size - 1
+        i, last = float(round(v) if info.gridded else v), info.times.size - 1      # those are not blended
         t = float(np.interp(i, np.arange(last + 1), info.times))
         return f"Day {days(t)}", (f"saved state {round(i)} of {last}" if i == round(i) else
                                   f"between states {math.floor(i)} and {math.floor(i) + 1}")
@@ -38,9 +39,13 @@ def value_text(s, c) -> tuple:
             k = s.selection()["vertical"]["level"]
             v = info.full_levels[k]
         text = f"{v:.3g} m" if info.vertical == "depth" else f"σ = {small(v)}"
-        return text, f"native level {k + 1} of {info.nlev}" if native else f"level {k + 1} of {info.nlev} is nearest"
+        kind = "interface" if info.gridded and info.interfaces is None else "level"
+        n = info.full_levels.size
+        return text, f"native {kind} {k + 1} of {n}" if native else f"level {k + 1} of {n} is nearest"
+    if info.gridded:
+        v = nearest_node(info, c, v)[1]
     text = latitude_text(v, 2) if c == "latitude" else longitude_text(v, 2)
-    return text, "nearest native node" if info.gridded else "exact synthesis"
+    return text, "native node" if info.gridded else "exact synthesis"
 
 
 def range_text(s, c) -> str:

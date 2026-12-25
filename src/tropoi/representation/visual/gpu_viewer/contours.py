@@ -73,9 +73,15 @@ def stamp(host: np.ndarray, sheet: np.ndarray, step: float, e: int = 0) -> int:
             continue
         b = bitmap(level_text(k * step, step))
         h, w = b.shape
-        i, j = my - h // 2, mx - w // 2
-        ground = under[i:i + h, j:j + w]
-        host[y - my + i:y - my + i + h, x - mx + j:x - mx + j + w] = np.where(b, np.uint32(ink(ground)), ground)
+        top, left = y - h // 2, x - w // 2
+        if top < 0 or left < 0 or top + h > host.shape[0] or left + w > host.shape[1]:
+            continue
+        ground = host[top:top + h, left:left + w].copy()       # a text wider than the box keeps its ends on the line
+        i, j = my - h // 2, max(mx - w // 2, 0)
+        inside = under[i:i + h, j:j + w]
+        k0 = max(w // 2 - mx, 0)
+        ground[:, k0:k0 + inside.shape[1]] = inside
+        host[top:top + h, left:left + w] = np.where(b, np.uint32(ink(ground)), ground)
         n += 1
     return n
 

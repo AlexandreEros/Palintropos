@@ -64,7 +64,7 @@ import numpy as np
 
 from tropoi.spatial.laplacian import laplacian_eigenvalues
 
-from .archive import GpuArchive, gauss_nodes, native_nodes, triangle
+from .archive import GpuArchive, gauss_nodes, native_nodes, nearest_node, triangle
 from .catalog import (COORDS, FN_AFFINE, FN_DENSITY, NO_INTERFACE_MEAN, NO_QUADRATURE, NO_VERTICAL_MEAN,
                       NOT_SPECTRAL, QUANTITIES, SPECTRA, SURFACE_PRESSURE, Quantity, SelectionError, Spectrum,
                       coordinates, has_vertical, in_range, layer_weights)
@@ -878,11 +878,10 @@ def make_grid_plan(info, sel, points=None, interpolate_time=False) -> GridPlan:
             elif c == "vertical":
                 i = (int(np.clip(part["level"], 0, x.size - 1)) if "level" in part
                      else int(np.argmin(np.abs(x - part["sigma"]))))
-            elif c == "latitude":
-                i = int(np.argmin(np.abs(x - part["value"])))
             else:
-                i = int(np.argmin(np.abs((x - part["value"] + 180.0) % 360.0 - 180.0)))
-            at = (x[i] + 180.0) % 360.0 - 180.0 if c == "longitude" else x[i]
+                i, at = nearest_node(info, c, part["value"])
+            if c in ("time", "vertical"):
+                at = x[i]
             index[c], coords[c] = np.array([i]), CoordPlan("fixed", positions=np.array([at]))
             continue
         idx = np.arange(x.size)

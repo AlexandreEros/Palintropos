@@ -590,17 +590,8 @@ under 3 ms:
 
 ## Known limitations
 
-**Quantities not evaluated** (the current list is in the
-[guide](../../src/tropoi/representation/visual/gpu_viewer/README.md#what-it-does-not-cover)):
-
-- hydrostatic geopotential and height;
-- σ̇, mass-flux divergences and the surface-pressure tendency;
-- the meridional mass streamfunction;
-- surface and ground temperatures (grid resources);
-- terrain;
-- fixed pressure or height surfaces;
-- recorded series;
-- wind layers.
+**Quantities not evaluated.** See the
+[guide](../../src/tropoi/representation/visual/gpu_viewer/README.md#what-it-does-not-cover).
 
 **Differences from the Viewer.**
 
