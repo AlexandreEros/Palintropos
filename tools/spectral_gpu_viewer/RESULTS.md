@@ -799,7 +799,7 @@ recorded. In 15 rounds of 98f847c beside the new code, both on Ben 2, the old on
 Two explanations were tested on 98f847c and not found: index arrays of the plot and its lines
 overwritten while a frame still reads them (0 of 1158 frames, each held back on the GPU), and indices outside the arrays read by
 `resample`, `present`, `ground`, `present_phase`, `present_line` and the Fourier stage (0 of 19 788 checks). Not
-checked: `prepare`, the Legendre stage, `contour_labels`, `label_ground` and the kernels of `strokes.py`, which that step adds.
+checked: `prepare`, the Legendre stage, `contour_labels`, `label_ground` and the kernels of `strokes.py`.
 Raw output: [`gpu-memory-174.txt`](results/gpu-memory-174.txt).
 
 The new code was then run in the same pairing, 13 rounds: Ben 2 stopped once, on a plain map. The GPU was asked directly: the frame's event
@@ -807,6 +807,7 @@ answered "not done" at once each time, work on a new stream did not finish in 5 
 The window went on drawing and counting. A viewer in that state cannot recover, so it now says after 30 s that it
 should be opened again, and closing it ends the process at once (checked with an event that never finishes, not
 in a real case).
+
 ## Native Windows
 
 Everything above ran under WSL2. The same MX110 was then used from Windows
