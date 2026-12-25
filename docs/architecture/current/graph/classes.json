@@ -8263,6 +8263,31 @@
     {
       "decorators": [],
       "external_bases": [],
+      "id": "tropoi.spatial.transforms.host_gauss.HostGaussTransform",
+      "members": [
+        {
+          "kind": "method",
+          "name": "__init__"
+        },
+        {
+          "kind": "staticmethod",
+          "name": "_sum"
+        },
+        {
+          "kind": "method",
+          "name": "analyze"
+        },
+        {
+          "kind": "method",
+          "name": "synthesize"
+        }
+      ],
+      "module": "tropoi.spatial.transforms.host_gauss",
+      "qualname": "HostGaussTransform"
+    },
+    {
+      "decorators": [],
+      "external_bases": [],
       "id": "tropoi.spatial.transforms.optimized_geodesic_sh.GeodesicSphericalHarmonics",
       "members": [
         {
