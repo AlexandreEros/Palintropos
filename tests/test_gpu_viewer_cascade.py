@@ -40,7 +40,7 @@ def test_a_wavenumber_axis_is_logarithmic_with_a_cell_for_zero(L):
 def test_the_energy_has_no_degree_zero():
     sp = axis(63)
     cells = display.pixel_map(sp, 948)
-    assert cells.min() == 1 and sp["range"][0] == sp["edges"][1] and sp["apart"] == 0
+    assert cells.min() == 1 and sp["range"][0] == sp["edges"][1] and sp["apart"] == 1   # nothing leads to it
     assert "0" not in [t for _, t in display.ticks(sp, 948)]
 
 

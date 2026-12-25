@@ -141,7 +141,7 @@ class Plot(Piece):
                 ticks, label = [], ""
             c_ = next((k for k, role in s.role.items() if role == a), None) if spec is not None else None
             self.axis(a, ticks, label, kind == "line", c_, parts)
-            if spec is not None and spec.get("apart"):         # where the cell of 0 ends
+            if spec is not None and spec.get("apart") and spec["range"][0] == spec["edges"][0]:    # where the cell of 0 ends
                 cut = (spec["edges"][1] - spec["range"][0]) / (spec["range"][1] - spec["range"][0]) * n
                 c.rect("cut:" + a, (p.x + cut, v.y, 1, v.h) if a == "x" else (p.x, v.bottom - cut, p.w, 1), SOFT, 5)
         if lay["panels"]:
@@ -176,8 +176,11 @@ class Plot(Piece):
                 if there.size:
                     c.text("slope:" + name, v.x + there[-1] + 5 if there[-1] < v.w - 40 else v.right - 30,
                            v.bottom - y[there[-1]] - 11, name, 8, SOFT, z=6)
-        for k, (text, colour) in enumerate(lines):
-            c.text(f"line{k}", v.x + 10, v.bottom - 13 - 15 * (len(lines) - 1 - k), text, 8, colour, z=6)
+        for k, (text, colour) in enumerate(lines):         # on the linear scale most degrees lie near 0
+            if fr["lay"]["log"]:
+                c.text(f"line{k}", v.x + 10, v.bottom - 13 - 15 * (len(lines) - 1 - k), text, 8, colour, z=6)
+            else:
+                c.text(f"line{k}", v.right - 10, v.y + 13 + 15 * k, text, 8, colour, "right", z=6)
         # the flux
         head = "Flux Π(n) through each degree, rotational wind only"
         if not got["why"]:

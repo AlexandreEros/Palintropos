@@ -92,7 +92,7 @@ def axis_spec(info, sel, c, n=None, sigma_scale="linear"):
         edges = np.concatenate([[-2 * w, -w], np.log(pos[1:] + 0.5)])
         first = int(c == "degree" and sel["quantity"] == "kinetic_energy")       # the wind has no degree 0
         return dict(coordinate=c, positions=pos, display=np.concatenate([[-1.5 * w], np.log(pos[1:])]), edges=edges,
-                    range=(edges[first], edges[-1]), label=COORDINATES[c].label, uniform=False, apart=1 - first)
+                    range=(edges[first], edges[-1]), label=COORDINATES[c].label, uniform=False, apart=1)
     if info.gridded and c in ("longitude", "latitude"):
         pos, _ = native_nodes(info)[c == "longitude"]
         lo, hi = (-180.0, 180.0) if c == "longitude" else (-90.0, 90.0)
