@@ -1,0 +1,361 @@
+"""What the window's buttons, sliders and keys do, without a window or a GPU.
+
+The view reports a click as a button's name, a key as one of ``KEYS`` and a drag as a fraction of a
+slider; everything here changes only the session ``st`` (a dictionary the window, its frames and
+the checks share) and the ``State`` in it. The few jobs that need the GPU or the window are asked
+of ``jobs``: open_archive(i), rearrange(), set_layout(name), save(), toggle_help() and quit().
+"""
+from __future__ import annotations
+
+import math
+import time
+
+from . import overlays
+from .catalog import COORDS, NOT_SPECTRAL, QUANTITIES, SPECTRA, unavailable
+from .overlays import LINES, STREAMLINES
+from .state import here
+
+LIMIT_MODES = ("sweep", "frame", "manual")
+FIELDS = dict(lo="min", hi="max", step="interval")
+#: pyglet's name of each key -> the command it gives (a method of Controls); Shift reverses Q and A
+#: and makes a step ten times as long
+KEYS = dict(SPACE="play", RIGHT="step_on", LEFT="step_back", UP="select_up", DOWN="select_down", Q="quantity",
+            A="archive", I="blend", N="snap", K="limits", W="other_side", R="whole_range", V="sigma_scale",
+            C="contours", O="lines", M="smooth", B="whole_band", P="mass", D="domain", E="phase", G="log",
+            L="layout", PLUS="faster", EQUAL="faster", NUM_ADD="faster", MINUS="slower", NUM_SUBTRACT="slower",
+            S="save", H="help", ESCAPE="quit")
+#: the keys that end the typing of a number
+EDIT_KEYS = ("RETURN", "NUM_ENTER", "TAB", "ESCAPE")
+
+
+class Controls:
+    def __init__(self, st, jobs):
+        self.st, self.jobs = st, jobs
+
+    @property
+    def s(self):
+        return self.st["state"]
+
+    def changed(self):
+        """The frame being computed no longer shows the selection."""
+        self.st["pending"] = None
+
+    def blending(self):
+        """Time moves between the saved states: I asks for it, and so do streamlines while they are drawn."""
+        st, s = self.st, self.s
+        return st["interp"] or bool(st["lines"] and s.quantity in LINES and LINES[s.quantity].kind == STREAMLINES
+                                    and not overlays.refusal(s.quantity, s.selection()))
+
+    def disp(self):
+        """Display settings of the current quantity: limits and interval have its units."""
+        return self.st["disp"].setdefault(self.s.quantity, dict(mode="sweep", manual=None, step=None))
+
+    # -- keys ------------------------------------------------------------------------
+    def key(self, name, shift=False):
+        """The key pyglet calls ``name``, when no number is being typed."""
+        self.st["msg"] = ""
+        command = KEYS.get(name)
+        if command is not None:
+            self.st["msg"] = getattr(self, "do_" + command)(shift) or ""
+        self.changed()
+
+    def do_play(self, shift):
+        return self.s.toggle_play()
+
+    def do_step_on(self, shift, n=1):
+        s = self.s
+        if s.scalar(s.selected):
+            s.step(s.selected, n * (10 if shift else 1), self.blending())
+
+    def do_step_back(self, shift):
+        self.do_step_on(shift, -1)
+
+    def do_select_down(self, shift, n=1):
+        s = self.s
+        cs = s.coords()
+        s.selected = cs[((cs.index(s.selected) if s.selected in cs else 0) + n) % len(cs)]
+
+    def do_select_up(self, shift):
+        self.do_select_down(shift, -1)
+
+    def do_quantity(self, shift):
+        s = self.s
+        qs = [q.id for q in s.quantities()]
+        return self.show_quantity(qs[(qs.index(s.quantity) + (-1 if shift else 1)) % len(qs)])
+
+    def do_archive(self, shift):
+        self.jobs.open_archive(self.st["archive"] + (-1 if shift else 1))
+        return self.st["msg"]
+
+    def do_blend(self, shift):
+        self.st["interp"] = not self.st["interp"]
+
+    def do_snap(self, shift):
+        self.s.snap = not self.s.snap
+
+    def do_limits(self, shift):
+        return self.set_mode(LIMIT_MODES[(LIMIT_MODES.index(self.disp()["mode"]) + 1) % 3])
+
+    def do_other_side(self, shift):
+        """Swap the ends of a longitude range: day side <-> night side."""
+        if self.s.role["longitude"] != "reduce":
+            return "W swaps the ends of a longitude range: give longitude mean, min or max"
+        self.s.rng["longitude"].reverse()
+
+    def do_whole_range(self, shift):
+        s = self.s
+        if s.selected == "time":
+            s.trange = [0, s.info.times.size - 1]
+        else:
+            s.rng[s.selected] = s.full_ranges()[s.selected]
+
+    def do_sigma_scale(self, shift):
+        self.s.sigma_scale = "log" if self.s.sigma_scale == "linear" else "linear"
+
+    def do_contours(self, shift):
+        self.st["style"] = "contours" if self.st["style"] == "map" else "map"
+
+    def do_lines(self, shift):
+        self.st["lines"] = not self.st["lines"]
+
+    def do_smooth(self, shift):
+        self.st["smooth"] = not self.st["smooth"]
+
+    def do_whole_band(self, shift):
+        self.s.band = self.s.full_band()
+
+    def do_mass(self, shift):
+        s = self.s
+        s.mass = not s.mass
+        if not s.mass:
+            return ""
+        if not (s.info.solver == "pe" and "ln_ps" in s.info.fields):
+            s.mass = False
+            return "pₛ weights need a primitive-equation archive with ln pₛ"
+        if not s.mass_applies():
+            return "pₛ weights: on; they apply to latitude and longitude means of a σ-level quantity"
+        if s.role["time"] == "reduce" and s.op["time"] == "mean":
+            return "pₛ weights with a time mean synthesise every saved state on every native longitude: slow"
+
+    def do_domain(self, shift):
+        msg = self.s.set_domain("grid" if self.s.spectral else "spectral")
+        self.jobs.rearrange()
+        return msg
+
+    def do_phase(self, shift):
+        return self.set_value("amplitude" if self.s.spec_value == "power" else "power")
+
+    def do_log(self, shift):
+        self.s.spec_log = not self.s.spec_log
+
+    def do_layout(self, shift):
+        self.st["layout"] = "rearranged" if self.st["layout"] == "strided" else "strided"
+        self.jobs.set_layout(self.st["layout"])
+
+    def do_faster(self, shift, by=1.5):
+        self.st["speed"][self.s.track or self.s.selected] *= by
+
+    def do_slower(self, shift):
+        self.do_faster(shift, 1 / 1.5)
+
+    def do_save(self, shift):
+        return f"saved {self.jobs.save()}"
+
+    def do_help(self, shift):
+        self.jobs.toggle_help()
+
+    def do_quit(self, shift):
+        self.jobs.quit()
+
+    # -- buttons ---------------------------------------------------------------------
+    def click(self, k):
+        """The button ``k`` of the panel."""
+        self.st["msg"] = ""
+        self.commit()                          # leaving a number field applies it
+        if k is not None:
+            self.st["msg"] = self._click(k) or self.st["msg"]
+        self.changed()
+
+    def _click(self, k):
+        s, (kind, _, what) = self.s, k.partition(":")
+        if kind in ("arch_prev", "arch_next"):
+            return self.do_archive(kind == "arch_prev")
+        if kind == "q":
+            return self.show_quantity(what)
+        if kind == "c":
+            if s.role[what] != "none":
+                s.selected = what
+        elif kind == "r":
+            return s.set_role(*what.split(":"))
+        elif kind == "play":
+            return s.toggle_play(what)
+        elif kind == "sigma":
+            s.sigma_scale = what
+        elif kind == "style":
+            self.st["style"] = what
+        elif kind == "value":
+            return self.set_value(what)
+        elif kind == "limits":
+            return self.set_mode(what)
+        elif kind == "field":
+            self.begin_edit(what)
+        else:                                  # lines, smooth, mass, domain, log: as their keys
+            return getattr(self, "do_" + kind)(False)
+
+    def show_quantity(self, qid):
+        s = self.s
+        qid = here(s.archive, qid)
+        if qid not in {q.id for q in s.quantities()}:
+            return f"{QUANTITIES[qid].name}: {self.why_not(qid)}"
+        msg = s.set_quantity(qid)
+        self.jobs.rearrange()
+        return msg
+
+    def why_not(self, qid):
+        """Why the run shown cannot give a quantity in the current domain."""
+        s = self.s
+        return NOT_SPECTRAL.get(qid, "no spectrum here") if s.spectral else unavailable(s.archive, qid)
+
+    def set_value(self, v):
+        """Power, or magnitude and phase; reductions a complex coefficient cannot take become axes or
+        slices."""
+        s = self.s
+        if not s.spectral:
+            return "power and magnitude/phase are views of the spectrum: press D (or spectrum) first"
+        if v == "amplitude" and SPECTRA[s.quantity].ke:
+            return "kinetic energy has no phase: it is a sum of squares"
+        s.spec_value = v
+        msg = ""
+        if v == "amplitude":
+            for c in COORDS:
+                if s.role[c] == "reduce" and not s.allowed(c, s.op[c])[0]:
+                    s.chosen[c] = "y" if c != "time" and "y" not in s.chosen.values() else "slice"
+                    msg = "magnitude and phase: reductions of a complex coefficient are means only"
+        return msg
+
+    # -- limits and interval ---------------------------------------------------------
+    def set_mode(self, mode):
+        """Limits of the current quantity; manual starts from the limits on screen."""
+        st, d = self.st, self.disp()
+        if mode == "manual" and d["manual"] is None:
+            lims = st.get("last_lims")
+            if st.get("last_kind") == "value" or not lims or not lims[1] > lims[0]:
+                return "no limits on screen to start from: type min and max"
+            d["manual"] = tuple(float(f"{v:.4g}") for v in lims[:2])
+            if not d["manual"][1] > d["manual"][0]:
+                d["manual"] = tuple(lims[:2])
+        d["mode"] = mode
+
+    def begin_edit(self, f):
+        d = self.disp()
+        v = d["step"] if f == "step" else d["manual"][f == "hi"] if d["mode"] == "manual" else None
+        self.st["edit"] = (f, "" if v is None else f"{v:g}")
+
+    def type(self, text):
+        if self.st["edit"] is not None:
+            f, old = self.st["edit"]
+            new = "".join(ch for ch in text.replace("−", "-").replace(",", ".") if ch in "0123456789.+-eE")
+            self.st["edit"] = (f, (old + new)[:14])
+            self.changed()
+
+    def backspace(self):
+        if self.st["edit"] is not None:
+            self.st["edit"] = (self.st["edit"][0], self.st["edit"][1][:-1])
+            self.changed()
+
+    def end_edit(self, name):
+        """Enter applies the number being typed, Tab applies it and goes to the next field, Escape
+        leaves it; the other keys only type."""
+        self.st["msg"] = ""
+        f = self.st["edit"][0]
+        if name in EDIT_KEYS and name != "ESCAPE":
+            self.commit()
+            if name == "TAB":
+                names = list(FIELDS)
+                self.begin_edit(names[(names.index(f) + 1) % len(names)])
+        elif name == "ESCAPE":
+            self.st["edit"] = None
+        self.changed()
+
+    def commit(self):
+        """Apply the field being typed; empty returns it to automatic."""
+        st = self.st
+        if st["edit"] is None:
+            return
+        f, text = st["edit"]
+        st["edit"] = None
+        d = self.disp()
+        try:
+            v = float(text) if text.strip() else None
+            if v is not None and not math.isfinite(v):
+                raise ValueError
+        except ValueError:
+            st["msg"] = f"{text!r} is not a number"
+            return
+        if f == "step":
+            if v is not None and v <= 0:
+                st["msg"] = "the contour interval must be positive"
+                return
+            d["step"] = v
+        elif v is None:
+            if d["mode"] == "manual":
+                d["mode"], d["manual"] = "sweep", None
+        else:
+            before = d["manual"] if d["mode"] == "manual" else (st.get("last_lims") or (0.0, 1.0))[:2]
+            now = (v, before[1]) if f == "lo" else (before[0], v)
+            if not now[1] > now[0]:            # moving to another range: keep the span
+                span = before[1] - before[0]
+                now = (v, v + span) if f == "lo" else (v - span, v)
+                st["msg"] = f"limits set to {now[0]:g} – {now[1]:g}: the maximum must exceed the minimum"
+            d["manual"], d["mode"] = now, "manual"
+
+    # -- sliders ---------------------------------------------------------------------
+    def grab(self, target, f):
+        """Press a slider ("slider:time", "band:degree") at the fraction ``f`` of its length."""
+        self.st["drag"], self.st["knob"] = target, None
+        kind, c = target.split(":")
+        if kind == "slider" and self.s.scalar(c):
+            self.s.selected = c
+        self.drag(f)
+
+    def drag(self, f):
+        st, s = self.st, self.s
+        if st["drag"] is None:
+            return
+        kind, c = st["drag"].split(":")
+
+        def nearer(a, b):                      # which end of a range follows the pointer
+            return 0 if abs(f - a) <= abs(f - b) else 1
+
+        def band():
+            return (v / max(s.info.l_max, 1) for v in s.band[c])
+
+        if kind == "band":
+            if st.get("knob") is None:
+                st["knob"] = nearer(*band())
+            s.set_band(c, st["knob"], f)
+            st["knob"] = nearer(*band())
+        elif s.scalar(c):
+            s.set_frac(c, f, self.blending())
+            st["sweep_due"] = time.perf_counter() + 0.2
+        elif c == "time" or s.role[c] == "reduce":
+            if st.get("knob") is None:         # the nearer end moves for the whole drag
+                st["knob"] = nearer(*s.range_fracs(c))
+            s.set_range(c, st["knob"], f)
+            if c != "longitude":               # ends kept in order: follow the moved one
+                st["knob"] = nearer(*s.range_fracs(c))
+        self.changed()
+
+    def release(self):
+        self.st["drag"] = self.st["knob"] = None
+        self.st["sweep_due"] = 0.0
+
+    def wheel(self, n):
+        s = self.s
+        if s.scalar(s.selected):
+            s.step(s.selected, n, self.blending())
+            self.st["sweep_due"] = time.perf_counter() + 0.2
+        self.changed()
+
+
+__all__ = ["Controls", "KEYS", "EDIT_KEYS", "LIMIT_MODES", "FIELDS"]

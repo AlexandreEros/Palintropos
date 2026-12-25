@@ -64,7 +64,7 @@ import numpy as np
 
 from tropoi.spatial.laplacian import laplacian_eigenvalues
 
-from .archive import GpuArchive, gauss_nodes, triangle
+from .archive import GpuArchive, gauss_nodes, native_nodes, triangle
 from .catalog import (COORDS, FN_AFFINE, FN_DENSITY, NO_INTERFACE_MEAN, NO_QUADRATURE, NO_VERTICAL_MEAN,
                       NOT_SPECTRAL, QUANTITIES, SPECTRA, SURFACE_PRESSURE, Quantity, SelectionError, Spectrum,
                       coordinates, has_vertical, in_range, layer_weights)
@@ -820,15 +820,6 @@ class GridPlan:
     index: dict
     notes: list = field(default_factory=list)
     mass_plan: None = None
-
-
-def native_nodes(info):
-    """(latitudes, longitudes) of the saved grid in plotting order: south to north and from
-    -180 eastward, each with the stored index of every node."""
-    lat, _, lon = gauss_nodes(info.nlat, info.nlon)
-    east = (lon + 180.0) % 360.0 - 180.0
-    i, j = np.argsort(lat), np.argsort(east)
-    return (lat[i], i), (east[j], j)
 
 
 def make_grid_plan(info, sel, points=None, interpolate_time=False) -> GridPlan:

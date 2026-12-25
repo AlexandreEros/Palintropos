@@ -1,0 +1,161 @@
+"""What the GPU viewer's buttons, keys and sliders do, without a window, a GPU or CuPy."""
+from __future__ import annotations
+
+import subprocess
+import sys
+from pathlib import Path
+from types import SimpleNamespace
+
+import pytest
+
+from tropoi.representation.visual.gpu_viewer.archive import describe
+from tropoi.representation.visual.gpu_viewer.controls import KEYS, LIMIT_MODES, Controls
+from tropoi.representation.visual.gpu_viewer.state import State
+
+EXAMPLES = Path(__file__).resolve().parents[1] / "examples"
+
+
+@pytest.fixture(scope="module")
+def ben2():
+    return describe(EXAMPLES / "THAI-Ben2-3d.trop")
+
+
+@pytest.fixture
+def c(ben2):
+    """Controls of a session on Ben 2; ``c.asked`` lists the jobs asked of the window."""
+    asked = []
+    jobs = SimpleNamespace(open_archive=lambda i: asked.append(("open", i)), rearrange=lambda: None,
+                           set_layout=lambda name: asked.append(("layout", name)), save=lambda: "a.png",
+                           toggle_help=lambda: asked.append("help"), quit=lambda: asked.append("quit"))
+    st = dict(state=State(ben2), archive=0, interp=False, smooth=False, lines=False, style="map", layout="strided",
+              disp={}, edit=None, drag=None, knob=None, msg="", pending="a frame", sweep_due=0.0,
+              speed=dict(time=12.0, vertical=20.0, latitude=20.0, longitude=20.0))
+    controls = Controls(st, jobs)
+    controls.asked = asked
+    return controls
+
+
+def everything(c):
+    """All a key can change, to compare before and after."""
+    s = c.s
+    return repr((s.selection(), s.quantity, s.selected, s.playing, s.snap, s.sigma_scale, s.mass, s.band, s.rng,
+                 s.trange, s.domain, s.spec_value, s.spec_log, c.disp(), c.asked,
+                 {k: v for k, v in c.st.items() if k not in ("state", "disp")}))
+
+
+def test_the_controls_need_no_cupy():
+    code = ("import sys; sys.modules['cupy'] = None; sys.modules['pyglet'] = None\n"
+            "from tropoi.representation.visual.gpu_viewer import controls, contours, display\n")
+    done = subprocess.run([sys.executable, "-c", code], capture_output=True, text=True)
+    assert done.returncode == 0, done.stderr
+
+
+@pytest.mark.parametrize("name", sorted(set(KEYS)))
+def test_every_key_does_something(c, name):
+    if name == "B":
+        c.s.set_band("degree", 1, 0.5)
+    if name == "R":
+        c.s.set_range("time", 1, 0.5)
+    if name in ("E", "G"):                     # keys of the spectrum
+        c.s.set_domain("spectral")
+        c.s.set_quantity("temperature")
+    before = everything(c)
+    c.key(name)
+    assert everything(c) != before and c.st["pending"] is None
+
+
+def test_an_unknown_key_does_nothing(c):
+    before = everything(c)
+    c.key("F5")
+    assert everything(c) == before.replace("'a frame'", "None")
+
+
+def test_shift_goes_back_and_takes_longer_steps(c):
+    first = c.s.quantity
+    c.key("Q")
+    assert c.s.quantity != first
+    c.key("Q", shift=True)
+    assert c.s.quantity == first
+    c.s.value["time"] = 0.0
+    c.key("RIGHT", shift=True)
+    assert c.s.value["time"] == 10.0
+    c.key("LEFT")
+    assert c.s.value["time"] == 9.0
+
+
+def test_buttons_and_keys_agree(c):
+    for button, key in (("lines", "O"), ("smooth", "M"), ("mass", "P"), ("domain", "D")):
+        before = everything(c)
+        c.click(button)
+        assert everything(c) != before
+        c.key(key)                             # both switch the same thing: back again
+        c.s.set_quantity("temperature")
+        c.st["msg"] = ""
+
+
+def test_a_button_says_why_a_quantity_is_not_there(c):
+    c.click("q:layer_depth")
+    assert "hickness" in c.st["msg"] and c.s.quantity != "layer_depth"
+
+
+@pytest.mark.parametrize("typed, field, want", [
+    ("180", "lo", dict(mode="manual", manual=(180.0, 300.0))),
+    ("−5e1", "lo", dict(mode="manual", manual=(-50.0, 300.0))),
+    ("12,5", "step", dict(mode="sweep", manual=None, step=12.5)),
+    ("400", "lo", dict(mode="manual", manual=(400.0, 500.0))),          # past the maximum: keeps the span
+    ("", "lo", dict(mode="sweep", manual=None)),
+])
+def test_typing_a_limit(c, typed, field, want):
+    c.st["last_lims"] = (200.0, 300.0, 0.0)
+    c.click("field:" + field)
+    c.type(typed)
+    c.end_edit("RETURN")
+    assert {k: c.disp()[k] for k in want} == want and c.st["edit"] is None
+
+
+@pytest.mark.parametrize("typed, field, why", [("1e", "lo", "not a number"), ("-2", "step", "positive")])
+def test_a_bad_limit_is_refused(c, typed, field, why):
+    c.click("field:" + field)
+    c.type(typed)
+    c.click(None)                              # clicking elsewhere applies the field
+    assert why in c.st["msg"] and c.disp() == dict(mode="sweep", manual=None, step=None)
+
+
+def test_escape_leaves_a_field_and_tab_goes_to_the_next(c):
+    c.st["last_lims"] = (200.0, 300.0, 0.0)
+    c.click("field:lo")
+    c.type("250")
+    c.end_edit("TAB")
+    assert c.disp()["manual"] == (250.0, 300.0) and c.st["edit"][0] == "hi"
+    c.type("9")
+    c.end_edit("ESCAPE")
+    assert c.disp()["manual"] == (250.0, 300.0) and c.st["edit"] is None
+
+
+def test_the_limits_go_round_and_manual_starts_from_the_screen(c):
+    c.st["last_lims"] = (200.0, 300.0, 0.0)
+    seen = []
+    for _ in LIMIT_MODES:
+        c.key("K")
+        seen.append(c.disp()["mode"])
+    assert seen == ["frame", "manual", "sweep"] and c.disp()["manual"] == (200.0, 300.0)
+
+
+def test_a_slider_moves_its_slice_and_selects_it(c):
+    c.grab("slider:vertical", 1.0)
+    assert c.s.selected == "vertical" and c.s.value["vertical"] == pytest.approx(c.s.info.full_levels[-1])
+    c.drag(0.0)
+    assert c.s.value["vertical"] == pytest.approx(c.s.info.full_levels[0])
+    c.release()
+    c.drag(1.0)                                # nothing is held any more
+    assert c.s.value["vertical"] == pytest.approx(c.s.info.full_levels[0])
+
+
+def test_the_nearer_end_of_a_range_follows_the_pointer(c):
+    c.s.set_role("latitude", "mean")
+    c.grab("slider:latitude", 0.75)
+    c.release()
+    assert c.s.rng["latitude"][0] == -90.0 and 40 < c.s.rng["latitude"][1] < 50
+    c.grab("band:degree", 0.1)
+    c.release()
+    assert c.s.band["degree"][0] == 2 and c.s.band["degree"][1] == c.s.info.l_max

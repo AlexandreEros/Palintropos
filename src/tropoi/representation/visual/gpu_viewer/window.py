@@ -26,38 +26,26 @@ computed while frame N is drawn.
 """
 from __future__ import annotations
 
-import math
 import time
 from dataclasses import dataclass
 from pathlib import Path
+from types import SimpleNamespace
 
 import cupy as cp
 import numpy as np
 
 from . import contours, display, overlays
 from .archive import GpuArchive, fmt_time
-from .catalog import (COORDINATES, COORDS, NOT_COVERED, NOT_SPECTRAL, QUANTITIES, SAME, SPECTRA, SelectionError,
-                      coordinates, unavailable)
-from .engine import (MAX_LEVELS, ORDER, Engine, fmax_reduce, fmin_reduce, lut_diverging, lut_phase, lut_sequential,
-                     write_png)
-from .overlays import LINES, STREAMLINES
+from .catalog import COORDS, NOT_COVERED, QUANTITIES, SAME, SPECTRA
+from .controls import EDIT_KEYS, FIELDS, KEYS, LIMIT_MODES, Controls
+from .engine import MAX_LEVELS, ORDER, Engine, write_png
+from .frames import Frames, host_lut
+from .overlays import LINES
 from .state import QUANTITY_ROWS, ROLE_BUTTONS, State, here
 from .strokes import LineLayer, inks
 
 PLAY = {False: "▶", True: "❚❚"}     # the button that plays a slice, by whether it is playing
-LIMIT_MODES = ("sweep", "frame", "manual")
-SWEEP_SAMPLES = 16_000_000     # samples a line's exact sweep may evaluate at once
 NAMES = dict(time="time", vertical="σ", latitude="latitude", longitude="longitude")
-
-
-def options(sel):
-    """What a selection holds besides the quantity and its four coordinates (weighting, band, ...):
-    part of every cache key that depends on the selection."""
-    return tuple(sorted((k, repr(v)) for k, v in sel.items() if k != "quantity" and k not in COORDINATES))
-
-
-def host_lut(signed):
-    return (lut_diverging() if signed else lut_sequential()).astype(np.uint32)
 
 
 @dataclass
@@ -99,8 +87,6 @@ def run(infos, args: Options, start=0, drive=None, opening=None):
     gl.glTexParameteri(tex.target, gl.GL_TEXTURE_MAG_FILTER, gl.GL_NEAREST)
     sprite = pyglet.sprite.Sprite(tex, x=x0, y=y0, batch=batch, group=bg)
     cb_x = x0 + pw + 16
-    luts = {signed: host_lut(signed) for signed in (True, False)}
-    luts["phase"] = lut_phase().astype(np.uint32)
     cbar_tex = pyglet.image.Texture.create(1, ph, internalformat=gl.GL_RGBA8)
     cbar = pyglet.sprite.Sprite(cbar_tex, x=cb_x, y=y0, batch=batch, group=bg)
     cbar.scale_x = 16
@@ -180,7 +166,6 @@ def run(infos, args: Options, start=0, drive=None, opening=None):
     lab["lhead"] = L("Limits", px0, dy0 - 60, 9, white)
     for k, m in enumerate(LIMIT_MODES):
         button("limits:" + m, m, px0 + 79 + k * 79, dy0 - 65, 75)
-    FIELDS = dict(lo="min", hi="max", step="interval")
     for k, (f, text) in enumerate(FIELDS.items()):
         lab["f:" + f] = L(text, px0 + k * 104, dy0 - 80, 8, dim)
         button("field:" + f, "", px0 + k * 104, dy0 - 103, 100)
@@ -198,30 +183,30 @@ def run(infos, args: Options, start=0, drive=None, opening=None):
               sweep=None, sweep_key=None, sweep_due=0.0, drag=None, frames=[],
               last=time.perf_counter(), dt=0.0, pending=None, msg="", layout_key=None, lay=None, text_at=0.0,
               measure=None, records=[], flip_ms=[], draw_ms=[], split=[0, 0, 0, 0])
-    rgba = cp.empty((ph, pw), dtype=cp.uint32)
-    tiles = cp.empty(contours.tiles_for(pw, ph) + (3,), dtype=cp.int32)
-    line_tiles = cp.empty_like(tiles)              # labels of the contours over a map
-    pinned = [cp.cuda.alloc_pinned_memory(ph * pw * 4 + 16 + 2 * tiles.nbytes) for _ in range(2)]
-    hosts = [np.frombuffer(p, np.uint32, ph * pw).reshape(ph, pw) for p in pinned]
-    host_lims = [np.frombuffer(p, np.float32, 4, offset=ph * pw * 4) for p in pinned]
-    host_tiles = [np.frombuffer(p, np.int32, tiles.size, offset=ph * pw * 4 + 16).reshape(tiles.shape)
-                  for p in pinned]
-    host_line_tiles = [np.frombuffer(p, np.int32, tiles.size, offset=ph * pw * 4 + 16 + tiles.nbytes).reshape(tiles.shape)
-                       for p in pinned]
+
+    def save():
+        Path(args.out).mkdir(parents=True, exist_ok=True)
+        name = Path(args.out) / f"explorer-{st['state'].quantity}-{int(time.time())}.png"
+        pyglet.image.get_buffer_manager().get_color_buffer().save(str(name))
+        return name
+
+    def rearrange():
+        if st["layout"] == "rearranged":
+            st["eng"].rearrange(st["state"].q)
+
+    def toggle_help():
+        lab["help"].visible = not lab["help"].visible
+
+    controls = Controls(st, SimpleNamespace(
+        open_archive=lambda i: open_archive(i), rearrange=rearrange, save=save, toggle_help=toggle_help,
+        set_layout=lambda name: st["eng"].set_layout(name, st["state"].q), quit=pyglet.app.exit))
+    disp, blending = controls.disp, controls.blending
+    frames = Frames(st, controls, pw, ph)
+    hosts, luts = frames.hosts, frames.luts
 
     def set_text(name, text):
         if lab[name].text != text:
             lab[name].text = text
-
-    def blending():
-        """Time moves between the saved states: I asks for it, and so do streamlines while they are drawn."""
-        s = st["state"]
-        return st["interp"] or bool(st["lines"] and s.quantity in LINES and LINES[s.quantity].kind == STREAMLINES
-                                    and not overlays.refusal(s.quantity, s.selection()))
-
-    def disp():
-        """Display settings of the current quantity: limits and interval have its units."""
-        return st["disp"].setdefault(st["state"].quantity, dict(mode="sweep", manual=None, step=None))
 
     def open_archive(i):
         i %= len(infos)
@@ -252,23 +237,6 @@ def run(infos, args: Options, start=0, drive=None, opening=None):
         set_text("arch2", f"{a.solver.upper()} · L={a.l_max} · {a.nlev or 'no'} levels · {a.times.size} saved states · "
                           f"{st['arch'].nbytes / 2**20:.0f} MiB on GPU")
         set_text("arch3", a.label[-60:])
-
-    def layout_for(sel):
-        scale = st["state"].sigma_scale
-        key = (sel["quantity"], scale, options(sel)) + tuple(
-            (c, sel[c]["role"], sel[c].get("first"), sel[c].get("last"), sel[c].get("op")) for c in coordinates(sel))
-        if key != st["layout_key"]:
-            lay = display.build(st["state"].info, sel, pw, ph, sigma_scale=scale)
-            for k in ("ix", "iy"):
-                if k in lay:
-                    lay[k + "_d"] = cp.asarray(lay[k])
-            for k in ("bx", "by", "line"):
-                if k in lay:
-                    lay[k + "_d"] = [cp.asarray(a) for a in lay[k]]
-            if "smooth" in lay:
-                lay["smooth_d"] = [[cp.asarray(a) for a in b] for b in lay["smooth"]]
-            st["lay"], st["layout_key"] = lay, key
-        return st["lay"]
 
     def set_ticks(axis, items, grid=False):
         """Move the axis's pool of labels and marks to ``items`` ((pixel, text) pairs)."""
@@ -338,134 +306,15 @@ def run(infos, args: Options, start=0, drive=None, opening=None):
             gl.glBindTexture(cbar_tex.target, cbar_tex.id)
             gl.glTexSubImage2D(cbar_tex.target, 0, 0, 0, 1, ph, gl.GL_RGBA, gl.GL_UNSIGNED_BYTE, col.ctypes.data)
 
-    def sweep_limits(sel, active):
-        """Limits over the moving coordinate's range, host sync: a coarse sample of its values for
-        a field; for a line every saved state or level (or pixel samples), where affordable."""
-        eng, s = st["eng"], st["state"]
-        info = s.info
-        cs = coordinates(sel)
-        active = None if active is None else s.coord(active)
-        roles = [sel[c]["role"] for c in cs]
-        free = next((a for a in ("y", "x") if a not in roles), None)
-        runs = None
-        if active is not None and free is not None:
-            ss = dict(sel)
-            ss[active] = dict(role=free, first=0, last=info.times.size - 1)
-            lay = display.build(info, ss, 240, 240, budget=2_000_000)
-            n = 1
-            for c in cs:
-                if ss[c]["role"] == "reduce":
-                    n *= display.expanded_count(info, ss, c, s.q)
-            for a in ("x", "y"):
-                n *= lay[a]["positions"].size if lay[a] is not None else 1
-            if n <= SWEEP_SAMPLES:
-                runs = [ss]
-        if runs is None:
-            lay = display.build(info, sel, 96, 64, budget=2_000_000)
-            runs = [sel]
-            if active is not None:
-                f = (np.arange(12) + 0.5) / 12
-                part = dict(time=lambda: [dict(index=float(round(x * (info.times.size - 1)))) for x in f],
-                            vertical=lambda: [dict(level=int(k)) for k in
-                                              np.unique(np.linspace(0, info.nlev - 1, 12).round())],
-                            latitude=lambda: [dict(value=-90 + 180 * x) for x in f],
-                            longitude=lambda: [dict(value=-180 + 360 * x) for x in f],
-                            degree=lambda: [dict(value=int(k)) for k in range(info.l_max + 1)],
-                            order=lambda: [dict(value=int(k)) for k in range(info.l_max + 1)])[active]()
-                runs = [{**sel, active: dict(role="fixed", **v)} for v in part]
-        vals = []
-        for ss in runs:
-            v, _ = eng.evaluate(ss, lay["points"])
-            if ss.get("domain") == "spectral" and ss.get("value") == "amplitude":
-                v = v[0]                       # magnitude: what the limits scale
-            with eng.stream:                   # same stream as the values (non-blocking)
-                vals.append(cp.stack([fmin_reduce(v), fmax_reduce(v)]))
-        with eng.stream:
-            mm = cp.stack(vals)
-        mm = eng.fetch(mm)
-        if np.isnan(mm).all():
-            return None
-        lo, hi = float(np.nanmin(mm[:, 0])), float(np.nanmax(mm[:, 1]))
-        if s.q.signed and free is None:        # colours: zero at the centre
-            a = max(abs(lo), abs(hi))
-            lo, hi = -a, a
-        return (lo, hi) if np.isfinite(lo) and np.isfinite(hi) else None
-
-    def limits_for(sel, now):
-        """sweep: limits over the whole range of the slice on the track, recomputed when the
-        perspective changes (at once) or another slice's value changes (debounced)."""
-        s, d = st["state"], disp()
-        if d["mode"] == "frame":
-            return None
-        if d["mode"] == "manual":
-            return d["manual"]
-        active = s.track
-        cs = coordinates(sel)
-        persp = (st["archive"], sel["quantity"], active, options(sel)) + tuple(
-            (c, sel[c]["role"], sel[c].get("op"), sel[c].get("first"), sel[c].get("last")) for c in cs)
-        vals = tuple((sel[c].get("index"), sel[c].get("sigma"), sel[c].get("level"), sel[c].get("value"))
-                     for c in cs if c != (None if active is None else s.coord(active)))
-        if persp != st["sweep_key"] or (vals != st.get("sweep_vals") and now >= st["sweep_due"]):
-            st["sweep"] = sweep_limits(sel, active)
-            st["sweep_key"], st["sweep_vals"] = persp, vals
-        return st["sweep"]
-
-    def submit(slot, now):
-        s, eng = st["state"], st["eng"]
-        sel = s.selection()
-        try:
-            lay = layout_for(sel)
-            lims = limits_for(sel, now)
-            vals, plan = eng.evaluate(sel, lay["points"], interpolate_time=blending())
-            phase = lay["phase"]
-            if s.spectral and s.spec_value == "amplitude" and not phase:
-                vals = vals[0]                 # a line or a value: the magnitude
-            contour = st["style"] == "contours" and lay["kind"] == "field" and not phase
-            signed = s.q.signed and not s.spectral
-            lut, lut_h = "signed" if signed else "sequential", luts[signed]
-            if signed and lims is not None and lims[0] != -lims[1] and lay["kind"] == "field":
-                if st.get("centred", (None,))[0] != tuple(lims):
-                    h = contours.centred(lut_h, *lims)
-                    st["centred"] = (tuple(lims), h, cp.asarray(h))
-                _, lut_h, lut = st["centred"]
-            if phase:
-                eng.present_phase(vals, lay["ix_d"], lay["iy_d"], rgba, limits=lims)
-            elif contour:
-                eng.present_contours(vals, lay["bx_d"], lay["by_d"], rgba, tiles, lut=lut, limits=lims,
-                                     signed=signed, interval=disp()["step"])
-                tiles.get(stream=eng.stream, out=host_tiles[slot], blocking=False)
-            elif lay["kind"] == "field" and st["smooth"] and "smooth" in lay:
-                eng.present_smooth(vals, *lay["smooth_d"], rgba, lut=lut, limits=lims, signed=signed)
-            elif lay["kind"] == "field":
-                eng.present(vals, lay["ix_d"], lay["iy_d"], rgba, lut=lut, limits=lims, signed=signed)
-            elif lay["kind"] == "line":
-                eng.present_line(vals, lay["line_d"], rgba, profile=lay["y"] is not None, dots=lay["dots"],
-                                 limits=lims, signed=signed, exact_limits=disp()["mode"] == "manual")
-            else:
-                eng.present_value(vals, rgba)
-            legend, line_step = "", None
-            if st["lines"] and s.quantity in LINES:
-                legend, line_step = st["layer"].draw(sel, lay, vals, rgba, line_tiles, blending(), st["dt"])
-                if line_step:
-                    line_tiles.get(stream=eng.stream, out=host_line_tiles[slot], blocking=False)
-            rgba.get(stream=eng.stream, out=hosts[slot], blocking=False)
-            eng.lim.get(stream=eng.stream, out=host_lims[slot], blocking=False)
-            ev = eng.stream.record()
-        except SelectionError as err:
-            st["msg"] = str(err)
-            return None
-        return dict(ev=ev, slot=slot, plan=plan, lay=lay, sel=sel, submitted=time.perf_counter(),
-                    contour=contour, lut=lut_h, step=disp()["step"], legend=legend, line_step=line_step)
-
     def show(fr, now):
         t0 = time.perf_counter()
         fr["ev"].synchronize()
-        lims = tuple(float(v) for v in host_lims[fr["slot"]][:3])
+        lims = tuple(float(v) for v in frames.host_lims[fr["slot"]][:3])
         t1 = time.perf_counter()
         if fr["contour"]:
-            contours.stamp(hosts[fr["slot"]], host_tiles[fr["slot"]], fr["lut"], lims)
+            contours.stamp(hosts[fr["slot"]], frames.host_tiles[fr["slot"]], fr["lut"], lims)
         if fr["line_step"]:
-            contours.stamp_plain(hosts[fr["slot"]], host_line_tiles[fr["slot"]], fr["line_step"], *inks(fr["sel"]["quantity"]))
+            contours.stamp_plain(hosts[fr["slot"]], frames.host_line_tiles[fr["slot"]], fr["line_step"], *inks(fr["sel"]["quantity"]))
         gl.glBindTexture(tex.target, tex.id)
         gl.glTexSubImage2D(tex.target, 0, 0, 0, pw, ph, gl.GL_RGBA, gl.GL_UNSIGNED_BYTE,
                            hosts[fr["slot"]].ctypes.data)
@@ -624,9 +473,6 @@ def run(infos, args: Options, start=0, drive=None, opening=None):
                 return k
         return None
 
-    def change():
-        st["pending"] = None
-
     @win.event
     def on_draw():
         now = time.perf_counter()
@@ -639,7 +485,7 @@ def run(infos, args: Options, start=0, drive=None, opening=None):
         if st["measure"] is not None:
             st["measure"].tick(dt)
         if st["pending"] is None:
-            st["pending"] = submit(0, now)
+            st["pending"] = frames.submit(0, now)
         fr = st["pending"]
         if fr is not None:
             show(fr, now)
@@ -647,7 +493,7 @@ def run(infos, args: Options, start=0, drive=None, opening=None):
             p = s.playing
             if p is not None and st["drag"] != "slider:" + p:
                 s.advance(p, dt, st["speed"][p], blending())
-            st["pending"] = submit(1 - fr["slot"], now)
+            st["pending"] = frames.submit(1 - fr["slot"], now)
         else:
             set_text("notes", st["msg"])
         t3 = time.perf_counter()
@@ -658,300 +504,50 @@ def run(infos, args: Options, start=0, drive=None, opening=None):
         if st["measure"] is not None and fr is not None:
             st["measure"].record(now, st["split"])
 
-    def toggle_domain():
-        s = st["state"]
-        msg = s.set_domain("grid" if s.spectral else "spectral")
-        if st["layout"] == "rearranged":
-            st["eng"].rearrange(s.q)
-        return msg
-
-    def set_value(v):
-        """Power, or magnitude and phase; reductions a complex coefficient cannot take become axes or
-        slices."""
-        s = st["state"]
-        if not s.spectral:
-            return "power and magnitude/phase are views of the spectrum: press D (or spectrum) first"
-        if v == "amplitude" and SPECTRA[s.quantity].ke:
-            return "kinetic energy has no phase: it is a sum of squares"
-        s.spec_value = v
-        msg = ""
-        if v == "amplitude":
-            for c in COORDS:
-                if s.role[c] == "reduce" and not s.allowed(c, s.op[c])[0]:
-                    s.chosen[c] = "y" if c != "time" and "y" not in s.chosen.values() else "slice"
-                    msg = "magnitude and phase: reductions of a complex coefficient are means only"
-        return msg
-
-    def toggle_mass():
-        s = st["state"]
-        s.mass = not s.mass
-        if not s.mass:
-            return ""
-        if not (s.info.solver == "pe" and "ln_ps" in s.info.fields):
-            s.mass = False
-            return "pₛ weights need a primitive-equation archive with ln pₛ"
-        if not s.mass_applies():
-            return "pₛ weights: on; they apply to latitude and longitude means of a σ-level quantity"
-        if s.role["time"] == "reduce" and s.op["time"] == "mean":
-            return "pₛ weights with a time mean synthesise every saved state on every native longitude: slow"
-        return ""
-
-    def set_mode(mode):
-        """Limits of the current quantity; manual starts from the limits on screen."""
-        d = disp()
-        if mode == "manual" and d["manual"] is None:
-            lims = st.get("last_lims")
-            if st.get("last_kind") == "value" or not lims or not lims[1] > lims[0]:
-                st["msg"] = "no limits on screen to start from: type min and max"
-                return
-            d["manual"] = tuple(float(f"{v:.4g}") for v in lims[:2])
-            if not d["manual"][1] > d["manual"][0]:
-                d["manual"] = tuple(lims[:2])
-        d["mode"] = mode
-
-    def begin_edit(f):
-        d = disp()
-        v = d["step"] if f == "step" else d["manual"][f == "hi"] if d["mode"] == "manual" else None
-        st["edit"] = (f, "" if v is None else f"{v:g}")
-
-    def commit():
-        """Apply the field being typed; empty returns it to automatic."""
-        if st["edit"] is None:
-            return
-        f, text = st["edit"]
-        st["edit"] = None
-        d = disp()
-        try:
-            v = float(text) if text.strip() else None
-            if v is not None and not math.isfinite(v):
-                raise ValueError
-        except ValueError:
-            st["msg"] = f"{text!r} is not a number"
-            return
-        if f == "step":
-            if v is not None and v <= 0:
-                st["msg"] = "the contour interval must be positive"
-                return
-            d["step"] = v
-        elif v is None:
-            if d["mode"] == "manual":
-                d["mode"], d["manual"] = "sweep", None
-        else:
-            before = d["manual"] if d["mode"] == "manual" else (st.get("last_lims") or (0.0, 1.0))[:2]
-            now = (v, before[1]) if f == "lo" else (before[0], v)
-            if not now[1] > now[0]:            # moving to another range: keep the span
-                span = before[1] - before[0]
-                now = (v, v + span) if f == "lo" else (v - span, v)
-                st["msg"] = f"limits set to {now[0]:g} – {now[1]:g}: the maximum must exceed the minimum"
-            d["manual"], d["mode"] = now, "manual"
+    typing = pyglet.window.key.MOTION_BACKSPACE
+    #: some keys have two names in pyglet (Enter is Return): look the symbols up, not the names
+    names = {getattr(pyglet.window.key, name): name for name in (*KEYS, *EDIT_KEYS)}
 
     @win.event
     def on_text(text):
-        if st["edit"] is not None:
-            f, old = st["edit"]
-            new = "".join(ch for ch in text.replace("−", "-").replace(",", ".") if ch in "0123456789.+-eE")
-            st["edit"] = (f, (old + new)[:14])
-            change()
+        controls.type(text)
 
     @win.event
     def on_text_motion(motion):
-        if st["edit"] is not None and motion == pyglet.window.key.MOTION_BACKSPACE:
-            st["edit"] = (st["edit"][0], st["edit"][1][:-1])
-            change()
+        if motion == typing:
+            controls.backspace()
 
     @win.event
     def on_key_press(sym, mod):
-        key = pyglet.window.key
-        s = st["state"]
-        st["msg"] = ""
+        name = names.get(sym)
         if st["edit"] is not None:             # typing a number: no shortcuts
-            f = st["edit"][0]
-            if sym in (key.RETURN, key.NUM_ENTER, key.TAB):
-                commit()
-                if sym == key.TAB:
-                    names = list(FIELDS)
-                    begin_edit(names[(names.index(f) + 1) % len(names)])
-            elif sym == key.ESCAPE:
-                st["edit"] = None
-            change()
+            controls.end_edit(name)
             return pyglet.event.EVENT_HANDLED
-        shift = mod & key.MOD_SHIFT
-        if sym == key.SPACE:
-            st["msg"] = s.toggle_play()
-        elif sym in (key.RIGHT, key.LEFT):
-            n = 1 if sym == key.RIGHT else -1
-            if s.scalar(s.selected):
-                s.step(s.selected, n * (10 if shift else 1), blending())
-        elif sym in (key.UP, key.DOWN):
-            cs = s.coords()
-            i = cs.index(s.selected) if s.selected in cs else 0
-            s.selected = cs[(i + (-1 if sym == key.UP else 1)) % len(cs)]
-        elif sym == key.Q:
-            qs = [q.id for q in s.quantities()]
-            st["msg"] = s.set_quantity(qs[(qs.index(s.quantity) + (-1 if shift else 1)) % len(qs)])
-            if st["layout"] == "rearranged":
-                st["eng"].rearrange(s.q)
-        elif sym == key.A:
-            open_archive(st["archive"] + (-1 if shift else 1))
-        elif sym == key.I:
-            st["interp"] = not st["interp"]
-        elif sym == key.N:
-            s.snap = not s.snap
-        elif sym == key.K:
-            set_mode(LIMIT_MODES[(LIMIT_MODES.index(disp()["mode"]) + 1) % 3])
-        elif sym == key.W:                     # the other side: swap the longitude range's ends
-            if s.role["longitude"] == "reduce":
-                s.rng["longitude"].reverse()
-            else:
-                st["msg"] = "W swaps the ends of a longitude range: give longitude mean, min or max"
-        elif sym == key.R:                     # the selected coordinate's range back to all of it
-            if s.selected == "time":
-                s.trange = [0, s.info.times.size - 1]
-            else:
-                s.rng[s.selected] = s.full_ranges()[s.selected]
-        elif sym == key.V:
-            s.sigma_scale = "log" if s.sigma_scale == "linear" else "linear"
-        elif sym == key.C:
-            st["style"] = "contours" if st["style"] == "map" else "map"
-        elif sym == key.O:
-            st["lines"] = not st["lines"]
-        elif sym == key.M:
-            st["smooth"] = not st["smooth"]
-        elif sym == key.B:                     # every coefficient again
-            s.band = s.full_band()
-        elif sym == key.P:
-            st["msg"] = toggle_mass()
-        elif sym == key.D:
-            st["msg"] = toggle_domain()
-        elif sym == key.E:
-            st["msg"] = set_value("amplitude" if s.spec_value == "power" else "power")
-        elif sym == key.G:
-            s.spec_log = not s.spec_log
-        elif sym == key.L:
-            st["layout"] = "rearranged" if st["layout"] == "strided" else "strided"
-            st["eng"].set_layout(st["layout"], s.q)
-        elif sym in (key.PLUS, key.EQUAL, key.NUM_ADD):
-            st["speed"][s.track or s.selected] *= 1.5
-        elif sym in (key.MINUS, key.NUM_SUBTRACT):
-            st["speed"][s.track or s.selected] /= 1.5
-        elif sym == key.S:
-            Path(args.out).mkdir(parents=True, exist_ok=True)
-            name = Path(args.out) / f"explorer-{s.quantity}-{int(time.time())}.png"
-            pyglet.image.get_buffer_manager().get_color_buffer().save(str(name))
-            st["msg"] = f"saved {name}"
-        elif sym == key.H:
-            lab["help"].visible = not lab["help"].visible
-        elif sym == key.ESCAPE:
-            pyglet.app.exit()
-        change()
-
-    def drag_to(x, y):
-        s = st["state"]
-        d = st["drag"]
-        if d is None:
-            return
-        f = (x - px0) / 304
-        if d.startswith("band:"):
-            c = d.split(":")[1]
-            if st.get("knob") is None:
-                f0, f1 = (v / max(s.info.l_max, 1) for v in s.band[c])
-                st["knob"] = 0 if abs(f - f0) <= abs(f - f1) else 1
-            s.set_band(c, st["knob"], f)
-            lo, hi = (v / max(s.info.l_max, 1) for v in s.band[c])
-            st["knob"] = 0 if abs(f - lo) <= abs(f - hi) else 1
-        elif d.startswith("slider:"):
-            c = d.split(":")[1]
-            if s.scalar(c):
-                s.set_frac(c, f, blending())
-                st["sweep_due"] = time.perf_counter() + 0.2
-            elif c == "time" or s.role[c] == "reduce":
-                if st.get("knob") is None:             # the nearer end moves for the whole drag
-                    f0, f1 = s.range_fracs(c)
-                    st["knob"] = 0 if abs(f - f0) <= abs(f - f1) else 1
-                s.set_range(c, st["knob"], f)
-                if c != "longitude":                   # ends kept in order: follow the moved one
-                    lo, hi = s.range_fracs(c)
-                    st["knob"] = 0 if abs(f - lo) <= abs(f - hi) else 1
-        change()
+        controls.key(name, bool(mod & pyglet.window.key.MOD_SHIFT))
 
     @win.event
     def on_mouse_press(x, y, button, mod):
-        s = st["state"]
         k = hit(x, y)
-        st["msg"] = ""
-        commit()                               # leaving a number field applies it
-        if k == "arch_prev":
-            open_archive(st["archive"] - 1)
-        elif k == "arch_next":
-            open_archive(st["archive"] + 1)
-        elif k and k.startswith("q:"):
-            qid = here(s.archive, k[2:])
-            if qid in {q.id for q in s.quantities()}:
-                st["msg"] = s.set_quantity(qid)
-                if st["layout"] == "rearranged":
-                    st["eng"].rearrange(s.q)
-            else:
-                st["msg"] = f"{QUANTITIES[qid].name}: " + (
-                    NOT_SPECTRAL.get(qid, "no spectrum here") if s.spectral else unavailable(s.archive, qid))
-        elif k and k.startswith("c:"):
-            if s.role[k[2:]] != "none":
-                s.selected = k[2:]
-        elif k and k.startswith("r:"):
-            _, c, b = k.split(":")
-            st["msg"] = s.set_role(c, b)
-        elif k and k.startswith("play:"):
-            st["msg"] = s.toggle_play(k[5:])
-        elif k and k.startswith("sigma:"):
-            s.sigma_scale = k[6:]
-        elif k and k.startswith("style:"):
-            st["style"] = k[6:]
-        elif k == "lines":
-            st["lines"] = not st["lines"]
-        elif k == "smooth":
-            st["smooth"] = not st["smooth"]
-        elif k == "mass":
-            st["msg"] = toggle_mass()
-        elif k == "domain":
-            st["msg"] = toggle_domain()
-        elif k and k.startswith("value:"):
-            st["msg"] = set_value(k[6:])
-        elif k == "log":
-            s.spec_log = not s.spec_log
-        elif k and k.startswith("limits:"):
-            set_mode(k[7:])
-        elif k and k.startswith("field:"):
-            begin_edit(k[6:])
-        else:
-            for c, b in bands.items():
-                if abs(y - b["y"]) < 9 and px0 - 8 <= x <= px0 + 312:
-                    st["drag"], st["knob"] = "band:" + c, None
-                    drag_to(x, y)
-            for c, sl in sliders.items():
-                if st["drag"] is None and abs(y - sl["y"]) < 12 and px0 - 8 <= x <= px0 + 318 and s.role[c] != "none":
-                    st["drag"] = "slider:" + c
-                    st["knob"] = None
-                    if s.scalar(c):
-                        s.selected = c
-                    drag_to(x, y)
-        change()
+        controls.click(k)
+        if k is None:
+            f, role = (x - px0) / 304, st["state"].role
+            on = (["band:" + c for c, b in bands.items() if abs(y - b["y"]) < 9 and px0 - 8 <= x <= px0 + 312]
+                  + ["slider:" + c for c, sl in sliders.items()
+                     if abs(y - sl["y"]) < 12 and px0 - 8 <= x <= px0 + 318 and role[c] != "none"])
+            if on:
+                controls.grab(on[0], f)
 
     @win.event
     def on_mouse_drag(x, y, dx, dy, button, mod):
-        drag_to(x, y)
+        controls.drag((x - px0) / 304)
 
     @win.event
     def on_mouse_release(x, y, button, mod):
-        st["drag"] = None
-        st["knob"] = None
-        st["sweep_due"] = 0.0
+        controls.release()
 
     @win.event
-    def on_mouse_scroll(x, y, sx_, sy_):
-        s = st["state"]
-        if s.scalar(s.selected):
-            s.step(s.selected, int(sy_), blending())
-            st["sweep_due"] = time.perf_counter() + 0.2
-        change()
+    def on_mouse_scroll(x, y, sx, sy):
+        controls.wheel(int(sy))
 
     lab["status"].text = f"Not on this GPU path: {NOT_COVERED}"
     open_archive(start)
