@@ -213,8 +213,8 @@ leaves the axis empty. Choosing slice on a slice changes nothing. A quantity wit
 vertical's role, which returns with the next quantity that has one.
 
 **Playback.** Playing is something done to a slice. One slice has the playback
-track: the one played last, or time when none has been. Its play button is lit
-and its label says "on track". While any coordinate is a slice, one of them has
+track: the one played last or, before any has been, the first in the panel's
+order (time, vertical, latitude, longitude). Its play button is lit and its label says "on track". While any coordinate is a slice, one of them has
 the track.
 
 - ▶ on a slice's row gives it the track and plays it; the other slices keep
