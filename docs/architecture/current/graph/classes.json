@@ -4227,6 +4227,10 @@
           "name": "apply"
         },
         {
+          "kind": "method",
+          "name": "check"
+        },
+        {
           "kind": "classmethod",
           "name": "of"
         },

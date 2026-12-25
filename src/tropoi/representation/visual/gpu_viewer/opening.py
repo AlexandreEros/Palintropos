@@ -78,6 +78,13 @@ class Opening:
         """The surfaces it opens on: "pressure", "height" or neither."""
         return next((c for c, _, _ in self.roles if c in SURFACES), "")
 
+    def check(self, info) -> None:
+        """What the run's metadata says against this selection, before any data is read; ValueError. Which
+        pressures have values is known only afterwards: here any has."""
+        state = State(info)
+        state.ps = (1e-9, 1e12, 1e5)
+        self.apply(state)
+
     def apply(self, state: State) -> None:
         """Bring ``state``, as it opens, to this selection; ValueError says why the run cannot show it."""
         spectral = any(c in SPECTRAL for c, _, _ in self.roles)

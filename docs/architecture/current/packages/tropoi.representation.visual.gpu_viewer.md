@@ -115,7 +115,6 @@ flowchart LR
     n_tropoi_orepresentation_ovisual_ogpu__viewer_oframes --> n_tropoi_orepresentation_ovisual_ogpu__viewer_otheme
     n_tropoi_orepresentation_ovisual_ogpu__viewer_olaunch --> n_tropoi_orepresentation_ovisual_ogpu__viewer_oarchive
     n_tropoi_orepresentation_ovisual_ogpu__viewer_olaunch -.-> n_tropoi_orepresentation_ovisual_ogpu__viewer_opicker
-    n_tropoi_orepresentation_ovisual_ogpu__viewer_olaunch --> n_tropoi_orepresentation_ovisual_ogpu__viewer_ostate
     n_tropoi_orepresentation_ovisual_ogpu__viewer_olaunch -.-> n_tropoi_orepresentation_ovisual_ogpu__viewer_owindow
     n_tropoi_orepresentation_ovisual_ogpu__viewer_olayout --> n_tropoi_orepresentation_ovisual_ogpu__viewer_ocatalog
     n_tropoi_orepresentation_ovisual_ogpu__viewer_olayout --> n_tropoi_orepresentation_ovisual_ogpu__viewer_ocontrols
@@ -395,6 +394,7 @@ classDiagram
     c_tropoi_orepresentation_ovisual_ogpu__viewer_oopening_oOpening : +#95;place()$
     c_tropoi_orepresentation_ovisual_ogpu__viewer_oopening_oOpening : +#95;quantity()
     c_tropoi_orepresentation_ovisual_ogpu__viewer_oopening_oOpening : +apply()
+    c_tropoi_orepresentation_ovisual_ogpu__viewer_oopening_oOpening : +check()
     c_tropoi_orepresentation_ovisual_ogpu__viewer_oopening_oOpening : +of()$
     c_tropoi_orepresentation_ovisual_ogpu__viewer_oopening_oOpening : +on#95;pressure
     class c_tropoi_orepresentation_ovisual_ogpu__viewer_ooverlays_oLines["Lines (representation.visual.gpu#95;viewer.overlays)"]

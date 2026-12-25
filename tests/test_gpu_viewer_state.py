@@ -12,6 +12,7 @@ import types
 from dataclasses import replace
 from pathlib import Path
 
+import numpy as np
 import pytest
 
 from tropoi.cli.main import main
@@ -309,6 +310,9 @@ def test_a_quantity_on_its_own_axes(ben2, w5):
     (["--mean", "latitude=30:-30"], "after the last"),
     (["--mean", "latitude=0.1:0.2"], "no sample"),
     (["--sum", "order=0:3"], "band"),
+    (["--quantity", "zeta", "--slice", "pressure=250hPa"], "stays on them"),
+    (["--slice", "pressure=high"], "not a pressure"),
+    (["--mean", "pressure"], "no reduction over pressure"),
 ])
 def test_what_cannot_be_opened_is_refused_before_any_gpu(words, why, capsys, monkeypatch):
     monkeypatch.setitem(sys.modules, "cupy", None)
@@ -317,11 +321,14 @@ def test_what_cannot_be_opened_is_refused_before_any_gpu(words, why, capsys, mon
     assert why in err and "cannot start" not in err
 
 
-def test_the_command_line_reaches_the_window(monkeypatch):
+@pytest.fixture
+def seen(monkeypatch):
+    """The state a window opens on: the launcher runs up to the window, which is a stand-in without a GPU."""
     seen = {}
 
     def run(infos, options, start, opening):
         seen["state"] = State(infos[start])
+        seen["state"].know_ps(np.full(25, np.log(94700.0)), np.full(25, np.log(102200.0)))    # read by the window
         opening.apply(seen["state"])
     window = types.ModuleType("window")
     window.Options, window.run = dict, run
@@ -331,6 +338,18 @@ def test_the_command_line_reaches_the_window(monkeypatch):
     for name, module in (("window", window), ("picker", picker)):
         monkeypatch.setitem(sys.modules, f"{package}.{name}", module)
         monkeypatch.setattr(sys.modules[package], name, module, raising=False)
+    return seen
+
+
+def test_the_command_line_opens_on_a_pressure(seen, capsys):
+    """The selection is tried before the surface pressure is read, and applied after."""
+    assert main(["viewer", str(BEN2), "--quantity", "u", "--slice", "pressure=250hPa"]) == 0
+    assert seen["state"].selection()["vertical"] == dict(role="fixed", pressure=pytest.approx(25000.0))
+    assert main(["viewer", str(BEN2), "--quantity", "u", "--slice", "pressure=2000hPa"]) != 0
+    assert "has values from" in capsys.readouterr().err
+
+
+def test_the_command_line_reaches_the_window(seen):
     assert main(["viewer", str(BEN2), "--quantity", "u", "--x", "latitude", "--y", "vertical", "--mean",
                  "longitude", "--slice", "time=970.5d"]) == 0
     s = seen["state"]
