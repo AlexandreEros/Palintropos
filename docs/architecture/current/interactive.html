@@ -30370,7 +30370,7 @@ svg text{font:11px system-ui,sans-serif;fill:var(--text)}svg .nb rect{fill:#1826
 ],
 [
 [
-162,
+157,
 63,
 "unavailable(info, q.id)",
 [
@@ -100944,42 +100944,42 @@ null,
 "str",
 null,
 "the quantity it belongs to",
-201
+196
 ],
 [
 "name",
 "str",
 null,
 null,
-202
+197
 ],
 [
 "symbol",
 "str",
 null,
 null,
-203
+198
 ],
 [
 "units",
 "str",
 null,
 null,
-204
+199
 ],
 [
 "fields",
 "tuple",
 null,
 "stored fields (coefficient rows)",
-205
+200
 ],
 [
 "ke",
 "bool",
 "False",
 null,
-206
+201
 ]
 ],
 "121":[
@@ -134457,33 +134457,33 @@ null,
 "97":"            if old is None or old[2] != text:"
 },
 "tropoi/representation/visual/gpu_viewer/catalog.py":{
-"132":"def unavailable(info, qid) -\u003e str:",
-"133":"    \"\"\"Why this archive cannot show quantity ``qid``; empty when it can.\"\"\"",
-"141":"        return f\"this archive does not store {', '.join(sorted(missing))}\"",
+"127":"def unavailable(info, qid) -\u003e str:",
+"128":"    \"\"\"Why this archive cannot show quantity ``qid``; empty when it can.\"\"\"",
+"136":"        return f\"this archive does not store {', '.join(sorted(missing))}\"",
 "15":"@dataclass(frozen=True)",
+"155":"",
+"156":"def available(info) -\u003e list[Quantity]:",
+"157":"    return [q for q in QUANTITIES.values() if q.listed and not unavailable(info, q.id)]",
+"158":"",
+"159":"",
 "16":"class Coordinate:",
-"160":"",
-"161":"def available(info) -\u003e list[Quantity]:",
-"162":"    return [q for q in QUANTITIES.values() if q.listed and not unavailable(info, q.id)]",
-"163":"",
-"164":"",
-"165":"def has_vertical(info, q: Quantity) -\u003e bool:",
-"166":"    return info.solver == \"pe\" and q.levels and info.nlev \u003e 0",
-"169":"class SelectionError(ValueError):",
-"176":"def in_range(nodes, first, last, wrap=False):",
-"177":"    \"\"\"Mask of native ``nodes`` between ``first`` and ``last`` (inclusive). With ``wrap``",
-"188":"def layer_weights(faces, first, last):",
-"189":"    \"\"\"Thickness in sigma of each native layer inside [first, last] (layers between the",
+"160":"def has_vertical(info, q: Quantity) -\u003e bool:",
+"161":"    return info.solver == \"pe\" and q.levels and info.nlev \u003e 0",
+"164":"class SelectionError(ValueError):",
+"171":"def in_range(nodes, first, last, wrap=False):",
+"172":"    \"\"\"Mask of native ``nodes`` between ``first`` and ``last`` (inclusive). With ``wrap``",
+"183":"def layer_weights(faces, first, last):",
+"184":"    \"\"\"Thickness in sigma of each native layer inside [first, last] (layers between the",
 "19":"    label: str                   # axis label",
-"196":"@dataclass(frozen=True)",
-"197":"class Spectrum:",
+"191":"@dataclass(frozen=True)",
+"192":"class Spectrum:",
+"196":"    id: str                      # the quantity it belongs to",
 "20":"    short: str                   # panel and title name",
-"201":"    id: str                      # the quantity it belongs to",
-"205":"    fields: tuple                # stored fields (coefficient rows)",
-"208":"    @property",
-"209":"    def power_units(self):",
+"200":"    fields: tuple                # stored fields (coefficient rows)",
+"203":"    @property",
+"204":"    def power_units(self):",
+"205":"        return self.units if self.ke else f\"({self.units})²\"",
 "21":"    discrete: bool               # native samples only (time, levels, wavenumbers) or continuous",
-"210":"        return self.units if self.ke else f\"({self.units})²\"",
 "41":"def coordinates(sel) -\u003e tuple:",
 "42":"    \"\"\"The four coordinates of a selection, in slot order (time, vertical, horizontal pair).\"\"\"",
 "43":"    return ((\"time\",) + DOMAINS[\"vertical\"][sel.get(\"vertical_domain\", \"levels\")]",
@@ -152801,7 +152801,7 @@ null,
 }
 },
 "meta":{
-"base_commit":"76ca8592611446795e0727b4faa131caa20f7866",
+"base_commit":"e7633b593190580498728babb6edde0d16f96d3f",
 "call_depth":4,
 "command":"python -m tools.architecture.generate",
 "dynamic_import_sites":{
@@ -152846,7 +152846,7 @@ null,
 "max_sites":8,
 "package":"tropoi",
 "source_commit":null,
-"source_sha256":"4b40f5e0ee3c3fbb2023dd0ee62f787630a5e914b56b3e769d2fa51b1d9a5299",
+"source_sha256":"f08acde536ca69868f93c85fa57d08734f7aefc5e9a7bc3ce8eb501790fc1a96",
 "source_status":"clean",
 "title":"current",
 "tool_version":"2.3.0",
@@ -160192,25 +160192,25 @@ null,
 [
 "class",
 1177,
-169,
+164,
 1129
 ],
 [
 "class",
 1177,
-197,
+192,
 1129
 ],
 [
 "property",
 1177,
-209,
+204,
 1129
 ],
 [
 "function",
 1177,
-161,
+156,
 1129
 ],
 [
@@ -160222,25 +160222,25 @@ null,
 [
 "function",
 1177,
-165,
+160,
 1129
 ],
 [
 "function",
 1177,
-176,
+171,
 1129
 ],
 [
 "function",
 1177,
-188,
+183,
 1129
 ],
 [
 "function",
 1177,
-132,
+127,
 1129
 ],
 [
@@ -184892,7 +184892,7 @@ null,
 null,
 "",
 [],
-170,
+165,
 [
 "ValueError"
 ]
@@ -184905,7 +184905,7 @@ null,
 [
 "dataclass(frozen=True)"
 ],
-210,
+205,
 []
 ],
 "1182":[
@@ -184923,7 +184923,7 @@ null,
 [
 "property"
 ],
-210
+205
 ],
 "1183":[
 "available",
@@ -184938,7 +184938,7 @@ null
 "list[Quantity]",
 "",
 [],
-162
+157
 ],
 "1184":[
 "coordinates",
@@ -184974,7 +184974,7 @@ null
 "bool",
 "",
 [],
-166
+161
 ],
 "1186":[
 "in_range",
@@ -185007,7 +185007,7 @@ null,
 null,
 "Mask of native ``nodes`` between ``first`` and ``last`` (inclusive). With ``wrap`` (longitude, degrees) the range runs eastward from ``first`` to ``last``.",
 [],
-185
+180
 ],
 "1187":[
 "layer_weights",
@@ -185034,7 +185034,7 @@ null
 null,
 "Thickness in sigma of each native layer inside [first, last] (layers between the interfaces ``faces``, top to bottom): the model's layer sum, cut at the ends.",
 [],
-193
+188
 ],
 "1188":[
 "unavailable",
@@ -185055,7 +185055,7 @@ null
 "str",
 "Why this archive cannot show quantity ``qid``; empty when it can.",
 [],
-158
+153
 ],
 "119":[
 "monin_obukhov_diffusivity_profile",
@@ -371465,7 +371465,7 @@ null
 },
 [
 [
-162,
+157,
 "unresolved",
 "QUANTITIES.values"
 ]
@@ -371508,7 +371508,7 @@ null
 },
 [
 [
-141,
+136,
 "unresolved",
 "', '.join"
 ]
