@@ -42,6 +42,7 @@ class Frames:
         self.luts["phase"] = lut_phase().astype(np.uint32)
         self.luts["power"] = host_lut(False, True)
         self.power = cp.asarray(self.luts["power"])
+        self.plot = None                       # what tidy last ran for
         self.kept = {}                         # the last picture of the flux through the run
         self.rgba = cp.empty((ph, pw), dtype=cp.uint32)
         self.sheet = cp.empty(contours.sheet_shape(pw, ph), dtype=cp.int32)      # the contour labels
@@ -76,7 +77,19 @@ class Frames:
             if lay["cascade"]:
                 lay["cells"] = display.pixel_map(lay["x"], pw)
             st["lay"], st["layout_key"] = lay, key
+            plot = (sel["quantity"], st["state"].info.vertical, tuple((c, sel[c]["role"]) for c in coordinates(sel)))
+            if plot != self.plot:              # not while a range or the band is dragged
+                self.plot = plot
+                self.tidy()
         return st["lay"]
+
+    def tidy(self):
+        """At a change of quantity, roles or vertical coordinate: give the card back what the last plots
+        no longer use. CuPy's pool keeps every freed block, and other plots seldom ask for the same sizes.
+        On a card short of memory the engine's intermediates go too: computing them again takes milliseconds, moving them seconds."""
+        if self.st["card"].short():
+            self.st["eng"].memo.clear()
+        cp.get_default_memory_pool().free_all_blocks()
 
     def sweep_limits(self, sel, active):
         """Limits over the moving coordinate's range, host sync: a coarse sample of its values for

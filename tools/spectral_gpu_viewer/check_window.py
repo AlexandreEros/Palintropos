@@ -378,6 +378,7 @@ class Drive:
             self.checks(st, st["state"], key)
             self.lines(st, st["state"], key)
             self.drags(st, st["state"], key)
+            self.late(st, st["state"], key)
             self.switch(st, key)
         finally:
             pyglet.clock.schedule_once(lambda dt: pyglet.app.exit(), 0)
@@ -387,6 +388,8 @@ class Drive:
         """Run the window's handlers now (the window itself queues events outside its loop)."""
         from pyglet.event import EventDispatcher
         EventDispatcher.dispatch_event(self.win, name, *args)
+        while name == "on_draw" and self.st["late"]:           # the window gave up waiting: draw until the frame is there
+            EventDispatcher.dispatch_event(self.win, name, *args)
 
     def draw(self, n=2, dt=0.02):
         for _ in range(n):
@@ -447,6 +450,67 @@ class Drive:
         """The frame last shown (the other slot is still being computed)."""
         self.draw(3)
         return self.hosts[1 - self.st["pending"]["slot"]].copy()
+
+    def stalled(self, full=True):
+        """Draw once as while a frame sent 7 s ago has not finished, on a card that is full or not."""
+        from types import SimpleNamespace as NS
+        from pyglet.event import EventDispatcher
+        st, flight, real = self.st, self.st["flight"], self.st["card"]
+        used = (2044 if full else 900) << 20
+        st.update(flight=NS(done=False), sent=time.perf_counter() - 7, text_at=0.0,
+                  card=NS(memory=lambda: (used, 2048 << 20), short=lambda: full))
+        try:
+            EventDispatcher.dispatch_event(self.win, "on_draw")
+        finally:
+            st.update(flight=flight, card=real)
+        return self.text("status", "message")
+
+    def late(self, st, s, key):
+        """While a frame does not finish: the window draws, its controls answer, nothing more is started."""
+        from tropoi.representation.visual.gpu_viewer import frames
+        s.set_domain("grid")
+        s.chosen.update(time="slice", vertical="slice", latitude="y", longitude="x")
+        s.pause()
+        self.click("q:temperature")
+        before, sent, submit = self.frame(), [], frames.Frames.submit
+        frames.Frames.submit = lambda *a: (sent.append(a), submit(*a))[1]
+        try:
+            t = time.perf_counter()
+            assert self.stalled(full=False) == "waiting for the GPU for 7 s"
+            took = time.perf_counter() - t
+            assert self.stalled().startswith("waiting for the GPU for 7 s: its memory is full (2044 of 2048 MiB, all programs)")
+            self.click("q:zeta")
+            self.stalled()
+            assert s.quantity == "zeta" and not sent, "a click is taken, and no frame is started behind the late one"
+        finally:
+            frames.Frames.submit = submit
+        from types import SimpleNamespace as NS
+        flight, st["flight"], t = st["flight"], NS(done=False), time.perf_counter()
+        for k in (key.L, key.A):                   # they use the GPU: each waits its turn
+            self.press(k)
+        self.click("vertical:pressure")
+        held = time.perf_counter() - t
+        assert len(st["todo"]) == 2 and st["eng"].layout == "strided" and s.info.vertical == "σ", "nothing reaches the GPU"
+        del st["todo"][1:]                         # not the other run: switch() opens it
+        st["flight"] = flight
+        self.draw(2)
+        assert not st["todo"] and st["eng"].layout == "rearranged" and held < 2, held
+        self.press(key.L)
+        assert s.play("time") == ""
+        s._tpos = 0.0
+        self.draw(2)
+        pace, start, st["last"] = st["speed"]["time"], s._tpos, time.perf_counter()
+        t = st["last"]
+        for _ in range(3):
+            self.stalled()
+        assert s._tpos == start, "nothing moves while the frame is awaited"
+        self.fire("on_draw")
+        moved, meant = s._tpos - start, pace * (st["last"] - t)
+        assert abs(moved - meant) < 1e-6 * meant, f"playback lost its pace: {moved} samples of {meant}"
+        s.pause()
+        after = self.frame()
+        assert not st["late"] and self.text("status", "message") == "" and not np.array_equal(before, after)
+        self.log(f"a late frame: the window drew again after {took:.2f} s, took a click and then showed the new map")
 
     def switch(self, st, key):
         """Opening a run lets go of the previous one first: both may not fit on the GPU."""
@@ -1026,10 +1090,11 @@ class Texts(Drive):
         assert not self.faults, f"{len(self.faults)} texts are cut off or overlap"
         self.log(f"texts: none cut off or overlapping in {self.views} views of {self.st['state'].info.label}")
 
-    def look(self, where):
+    def look(self, where, draw=True):
         from tropoi.representation.visual.gpu_viewer.layout import Box
         self.st["text_at"] = 0.0
-        self.fire("on_draw")
+        if draw:
+            self.fire("on_draw")
         self.views += 1
         words = {**dict.fromkeys(self.canvas.boxes(), "an icon"), **self.canvas.words()}
         for k, (text, width, room) in self.canvas.cut.items():
@@ -1115,11 +1180,35 @@ class Texts(Drive):
         for k in (key.W, key.E, key.P, key.P, key.K, key.K, key.K, key.O, key.O):
             self.press(k)
             self.look(f"key {k}")
+        self.stalled()
+        self.look("a late frame", draw=False)
 
 
 def run_texts(info, options, shots=None, log=print):
     from tropoi.representation.visual.gpu_viewer import window
     window.run([info], options, drive=Texts(log, shots))
+
+
+def check_leaving(info, log):
+    """Closing the window while a frame does not finish ends the process, without CUDA's clean-up."""
+    import subprocess
+    import sys
+    code = """
+import sys, time
+from types import SimpleNamespace as NS
+import pyglet
+from tropoi.representation.visual.gpu_viewer import window
+from tropoi.representation.visual.gpu_viewer.archive import describe
+def stuck(h):
+    h["st"].update(flight=NS(done=False), sent=time.perf_counter())
+    pyglet.clock.schedule_once(lambda dt: h["win"].dispatch_event("on_close"), 2.0)
+window.run([describe(sys.argv[1])], window.Options(), drive=stuck)
+print("came back")
+"""
+    done = subprocess.run([sys.executable, "-c", "import sys; sys.path[:0] = " + repr(sys.path) + code, str(info.root)],
+                          capture_output=True, text=True, timeout=60)
+    assert done.returncode == 1 and "leaving without it" in done.stderr and "came back" not in done.stdout, done
+    log("closing on a frame that does not finish ends the process")
 
 
 def run(info, options, shots=None, log=print):
@@ -1143,4 +1232,5 @@ def run(info, options, shots=None, log=print):
     arch.free()
     cp.get_default_memory_pool().free_all_blocks()
     window.run([info], options, drive=Drive(log, shots))
+    check_leaving(info, log)
     log("all checks passed")

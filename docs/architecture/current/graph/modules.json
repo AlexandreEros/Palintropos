@@ -2323,6 +2323,14 @@
         "module"
       ],
       "source": "tropoi.representation.visual.gpu_viewer.window",
+      "target": "tropoi.representation.visual.gpu_viewer.card"
+    },
+    {
+      "kind": "imports",
+      "scopes": [
+        "module"
+      ],
+      "source": "tropoi.representation.visual.gpu_viewer.window",
       "target": "tropoi.representation.visual.gpu_viewer.cascade"
     },
     {
@@ -7328,6 +7336,20 @@
     {
       "category": "code",
       "dynamic_import_calls": 0,
+      "id": "tropoi.representation.visual.gpu_viewer.card",
+      "is_package": false,
+      "path": "tropoi/representation/visual/gpu_viewer/card.py",
+      "stdlib_imports": [
+        "__future__",
+        "ctypes",
+        "platform",
+        "time"
+      ],
+      "third_party_imports": []
+    },
+    {
+      "category": "code",
+      "dynamic_import_calls": 0,
       "id": "tropoi.representation.visual.gpu_viewer.cascade",
       "is_package": false,
       "path": "tropoi/representation/visual/gpu_viewer/cascade.py",
@@ -7651,7 +7673,9 @@
       "stdlib_imports": [
         "__future__",
         "dataclasses",
+        "os",
         "pathlib",
+        "sys",
         "time",
         "types"
       ],

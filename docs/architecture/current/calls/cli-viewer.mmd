@@ -52,6 +52,12 @@ flowchart LR
         n_tropoi_orepresentation_ovisual_ogpu__viewer_ocanvas_oCanvas{{"Canvas"}}
         n_tropoi_orepresentation_ovisual_ogpu__viewer_ocanvas_oCanvas_o____init____["Canvas.#95;#95;init#95;#95;()"]
     end
+    subgraph g_tropoi_orepresentation_ovisual_ogpu__viewer_ocard["representation.visual.gpu#95;viewer.card"]
+        n_tropoi_orepresentation_ovisual_ogpu__viewer_ocard_oCard{{"Card"}}
+        n_tropoi_orepresentation_ovisual_ogpu__viewer_ocard_oCard_o____init____["Card.#95;#95;init#95;#95;()"]
+        n_tropoi_orepresentation_ovisual_ogpu__viewer_ocard_onotice["notice()"]
+        n_tropoi_orepresentation_ovisual_ogpu__viewer_ocard_owait["wait()"]
+    end
     subgraph g_tropoi_orepresentation_ovisual_ogpu__viewer_ocascade["representation.visual.gpu#95;viewer.cascade"]
         n_tropoi_orepresentation_ovisual_ogpu__viewer_ocascade_oFlux{{"Flux"}}
         n_tropoi_orepresentation_ovisual_ogpu__viewer_ocascade_oFlux_o____init____["Flux.#95;#95;init#95;#95;()"]
@@ -174,6 +180,7 @@ flowchart LR
     n_tropoi_orepresentation_ovisual_ogpu__viewer_oarchive_odescribe --> n_tropoi_orepresentation_ovisual_ogpu__viewer_oterrain_omanifest__terrain
     n_tropoi_orepresentation_ovisual_ogpu__viewer_oarchive_ois__run --> n_tropoi_orepresentation_oarchive_otrop_ois__trop
     n_tropoi_orepresentation_ovisual_ogpu__viewer_ocanvas_oCanvas -->|#95;#95;init#95;#95;| n_tropoi_orepresentation_ovisual_ogpu__viewer_ocanvas_oCanvas_o____init____
+    n_tropoi_orepresentation_ovisual_ogpu__viewer_ocard_oCard -->|#95;#95;init#95;#95;| n_tropoi_orepresentation_ovisual_ogpu__viewer_ocard_oCard_o____init____
     n_tropoi_orepresentation_ovisual_ogpu__viewer_ocascade_oFlux -->|#95;#95;init#95;#95;| n_tropoi_orepresentation_ovisual_ogpu__viewer_ocascade_oFlux_o____init____
     n_tropoi_orepresentation_ovisual_ogpu__viewer_ocontrols_oControls -->|#95;#95;init#95;#95;| n_tropoi_orepresentation_ovisual_ogpu__viewer_ocontrols_oControls_o____init____
     n_tropoi_orepresentation_ovisual_ogpu__viewer_oengine_oEngine -->|#95;#95;init#95;#95;| n_tropoi_orepresentation_ovisual_ogpu__viewer_oengine_oEngine_o____init____
@@ -205,6 +212,9 @@ flowchart LR
     n_tropoi_orepresentation_ovisual_ogpu__viewer_oterrain_omanifest__terrain --> n_tropoi_orepresentation_ovisual_ogpu__viewer_oterrain_oterrain__of
     n_tropoi_orepresentation_ovisual_ogpu__viewer_owindow_orun -->|instantiate| n_tropoi_orepresentation_ovisual_ogpu__viewer_oarchive_oGpuArchive
     n_tropoi_orepresentation_ovisual_ogpu__viewer_owindow_orun -->|instantiate| n_tropoi_orepresentation_ovisual_ogpu__viewer_ocanvas_oCanvas
+    n_tropoi_orepresentation_ovisual_ogpu__viewer_owindow_orun -->|instantiate| n_tropoi_orepresentation_ovisual_ogpu__viewer_ocard_oCard
+    n_tropoi_orepresentation_ovisual_ogpu__viewer_owindow_orun --> n_tropoi_orepresentation_ovisual_ogpu__viewer_ocard_onotice
+    n_tropoi_orepresentation_ovisual_ogpu__viewer_owindow_orun --> n_tropoi_orepresentation_ovisual_ogpu__viewer_ocard_owait
     n_tropoi_orepresentation_ovisual_ogpu__viewer_owindow_orun -->|instantiate| n_tropoi_orepresentation_ovisual_ogpu__viewer_ocascade_oFlux
     n_tropoi_orepresentation_ovisual_ogpu__viewer_owindow_orun -->|instantiate| n_tropoi_orepresentation_ovisual_ogpu__viewer_ocontrols_oControls
     n_tropoi_orepresentation_ovisual_ogpu__viewer_owindow_orun -->|instantiate| n_tropoi_orepresentation_ovisual_ogpu__viewer_oengine_oEngine
