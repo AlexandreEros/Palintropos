@@ -28,7 +28,7 @@ def c(ben2):
                            set_layout=lambda name: asked.append(("layout", name)), save=lambda: "a.png",
                            toggle_help=lambda: asked.append("help"), quit=lambda: asked.append("quit"))
     st = dict(state=State(ben2), archive=0, interp=False, smooth=False, lines=False, style="map", layout="strided",
-              disp={}, edit=None, drag=None, knob=None, msg="", pending="a frame", sweep_due=0.0,
+              disp={}, edit=None, drag=None, knob=None, carry=None, msg="", pending="a frame", sweep_due=0.0,
               speed=dict(time=12.0, vertical=20.0, latitude=20.0, longitude=20.0))
     controls = Controls(st, jobs)
     controls.asked = asked

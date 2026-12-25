@@ -52,7 +52,6 @@ flowchart LR
         n_tropoi_ospatial_otransforms_ohost__synthesis_o__metric__latitudes["#95;metric#95;latitudes()"]
         n_tropoi_ospatial_otransforms_ohost__synthesis_o__order__sums["#95;order#95;sums()"]
         n_tropoi_ospatial_otransforms_ohost__synthesis_o__pad["#95;pad()"]
-        n_tropoi_ospatial_otransforms_ohost__synthesis_olegendre__values["legendre#95;values()"]
         n_tropoi_ospatial_otransforms_ohost__synthesis_osin__theta__d__theta["sin#95;theta#95;d#95;theta()"]
         n_tropoi_ospatial_otransforms_ohost__synthesis_osynthesize__latlon["synthesize#95;latlon()"]
         n_tropoi_ospatial_otransforms_ohost__synthesis_osynthesize__wind__latlon["synthesize#95;wind#95;latlon()"]
@@ -93,7 +92,6 @@ flowchart LR
     n_tropoi_orepresentation_ovisual_osky_osky__block --> n_tropoi_orepresentation_ovisual_ocolour_oomitted__fraction
     n_tropoi_orepresentation_ovisual_osky_osky__block --> n_tropoi_orepresentation_ovisual_osky_o__optics__block
     n_tropoi_orepresentation_ovisual_osky_osky__block --> n_tropoi_orepresentation_ovisual_osky_o__species__block
-    n_tropoi_ospatial_otransforms_ohost__synthesis_o__order__sums --> n_tropoi_ospatial_otransforms_ohost__synthesis_olegendre__values
     n_tropoi_ospatial_otransforms_ohost__synthesis_osynthesize__latlon --> n_tropoi_ospatial_otransforms_ohost__synthesis_o__order__sums
     n_tropoi_ospatial_otransforms_ohost__synthesis_osynthesize__wind__latlon --> n_tropoi_ospatial_otransforms_ohost__synthesis_o__metric__latitudes
     n_tropoi_ospatial_otransforms_ohost__synthesis_osynthesize__wind__latlon --> n_tropoi_ospatial_otransforms_ohost__synthesis_o__pad

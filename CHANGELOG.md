@@ -67,6 +67,9 @@ software, never a planetary result:
 - **opt-in** — `representation.diagnostics.energy_flux`: how the rotational wind moves kinetic energy
   between scales, per degree, from the vorticity a run has already saved. On the CPU; no command
   shows it yet.
+- **opt-in** — `tropoi viewer` gives each kind of coordinate one icon and one colour on every label,
+  and a label can be dragged to an axis, the track, the slices row or another slice. The line above
+  the plot says what letting go gives. Every drop is also a few clicks in the panel.
 - **opt-in** — `tropoi viewer` draws lines over its maps (O): oriented streamfunction contours for
   vorticity, streamlines of the conservative wind for divergence, geopotential height in km,
   isobars in hPa or bar for ln pₛ, and moving streamlines of the full wind for wind speed.

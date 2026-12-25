@@ -167,6 +167,20 @@ The plot is a 948 × 474 frame at the default window size (1360 × 760, which is
 
 H shows every key beside its control.
 
+**Coordinates.** Each kind of coordinate has one icon and one colour wherever its label is: on an
+axis, in the slices row, on the track and in the panel.
+
+| Coordinate | Icon | Colour |
+|---|---|---|
+| Longitude, or order m | a circle with two meridians | yellow-green |
+| Latitude, or degree n | a circle with two parallels | coral |
+| Vertical: σ or depth | three stacked arcs | violet |
+| Time | a clock | near white |
+
+The icon carries the identity, so they can be told apart without colour; it stays upright on the
+turned label of the vertical axis. The colours are never used inside the plot, where colour is a
+value. Icons are in [`icons.py`](icons.py), colours in [`theme.py`](theme.py).
+
 **Ranges.** A reduced σ, latitude or longitude also has two knobs: the mean,
 minimum or maximum covers only the native samples between them (ends
 included), and the coloured part of the slider shows which. The slices row gives the
@@ -223,6 +237,20 @@ higher degrees are stored zeros and appear masked on the log scale.
 - one: a line. On x it is a series; on y it is a profile, with the
   coordinate on y and the value on x, as in Viewer 3.1;
 - none: the single value.
+
+**Dragging.** A coordinate's label, or its name in the panel, can be dragged to another place. The
+places are outlined, and the line above the plot says what letting go gives.
+
+| Dropped on | Result |
+|---|---|
+| an axis, or the track | takes the place, and the coordinate that was there takes its role |
+| the label of another slice or reduction | the two swap roles |
+| elsewhere in the slices row | a slice |
+| anywhere else, or Esc | nothing changes |
+
+A drop is a list of clicks on the buttons below ([`drops.py`](drops.py)), tried on a copy of the state
+first. One that a role does not allow changes nothing and says why. A slice that takes the track by a
+drop waits to be played. A press that moves less than 4 pixels only selects the coordinate.
 
 Choosing x or y swaps roles with the coordinate that held it. Any other role
 leaves the axis empty. Choosing slice on a slice changes nothing. A quantity without a vertical coordinate ignores the
@@ -390,7 +418,8 @@ out. The window and the command line ([`opening.py`](opening.py)) call the same 
 each button, key and slider does is in [`controls.py`](controls.py). These modules and the
 tables they read ([`catalog.py`](catalog.py)) import no CuPy, so their rules are tested in CI
 ([`test_gpu_viewer_state.py`](../../../../../tests/test_gpu_viewer_state.py),
-[`test_gpu_viewer_controls.py`](../../../../../tests/test_gpu_viewer_controls.py)).
+[`test_gpu_viewer_controls.py`](../../../../../tests/test_gpu_viewer_controls.py),
+[`test_gpu_viewer_drops.py`](../../../../../tests/test_gpu_viewer_drops.py)).
 Where every control is, and the box a click must hit, is in [`layout.py`](layout.py), and what the
 texts say in [`wording.py`](wording.py) and [`figures.py`](figures.py); these too are tested
 without a GPU ([`test_gpu_viewer_layout.py`](../../../../../tests/test_gpu_viewer_layout.py)).

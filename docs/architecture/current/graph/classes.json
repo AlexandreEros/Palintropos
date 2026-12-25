@@ -51,6 +51,18 @@
     {
       "kind": "inherits",
       "position": 0,
+      "source": "tropoi.representation.visual.gpu_viewer.pieces.About",
+      "target": "tropoi.representation.visual.gpu_viewer.pieces.Piece"
+    },
+    {
+      "kind": "inherits",
+      "position": 0,
+      "source": "tropoi.representation.visual.gpu_viewer.pieces.Carried",
+      "target": "tropoi.representation.visual.gpu_viewer.pieces.Piece"
+    },
+    {
+      "kind": "inherits",
+      "position": 0,
       "source": "tropoi.representation.visual.gpu_viewer.pieces.ColourBar",
       "target": "tropoi.representation.visual.gpu_viewer.pieces.Piece"
     },
@@ -3433,6 +3445,10 @@
         },
         {
           "kind": "method",
+          "name": "stencil"
+        },
+        {
+          "kind": "method",
           "name": "text"
         },
         {
@@ -3512,6 +3528,14 @@
         {
           "kind": "method",
           "name": "blending"
+        },
+        {
+          "kind": "method",
+          "name": "carried"
+        },
+        {
+          "kind": "method",
+          "name": "carry"
         },
         {
           "kind": "method",
@@ -3660,6 +3684,14 @@
         {
           "kind": "method",
           "name": "key"
+        },
+        {
+          "kind": "method",
+          "name": "let_go"
+        },
+        {
+          "kind": "method",
+          "name": "lift"
         },
         {
           "kind": "method",
@@ -4012,6 +4044,10 @@
         },
         {
           "kind": "method",
+          "name": "chips"
+        },
+        {
+          "kind": "method",
           "name": "controls"
         },
         {
@@ -4021,6 +4057,14 @@
         {
           "kind": "method",
           "name": "others"
+        },
+        {
+          "kind": "method",
+          "name": "place"
+        },
+        {
+          "kind": "method",
+          "name": "places"
         },
         {
           "kind": "method",
@@ -4119,6 +4163,44 @@
     {
       "decorators": [],
       "external_bases": [],
+      "id": "tropoi.representation.visual.gpu_viewer.pieces.About",
+      "members": [
+        {
+          "kind": "method",
+          "name": "draw"
+        },
+        {
+          "kind": "method",
+          "name": "line"
+        },
+        {
+          "kind": "method",
+          "name": "signature"
+        }
+      ],
+      "module": "tropoi.representation.visual.gpu_viewer.pieces",
+      "qualname": "About"
+    },
+    {
+      "decorators": [],
+      "external_bases": [],
+      "id": "tropoi.representation.visual.gpu_viewer.pieces.Carried",
+      "members": [
+        {
+          "kind": "method",
+          "name": "draw"
+        },
+        {
+          "kind": "method",
+          "name": "signature"
+        }
+      ],
+      "module": "tropoi.representation.visual.gpu_viewer.pieces",
+      "qualname": "Carried"
+    },
+    {
+      "decorators": [],
+      "external_bases": [],
       "id": "tropoi.representation.visual.gpu_viewer.pieces.ColourBar",
       "members": [
         {
@@ -4193,11 +4275,19 @@
         },
         {
           "kind": "method",
+          "name": "chip"
+        },
+        {
+          "kind": "method",
           "name": "draw"
         },
         {
           "kind": "method",
           "name": "group"
+        },
+        {
+          "kind": "method",
+          "name": "icon"
         },
         {
           "kind": "method",
@@ -4298,10 +4388,6 @@
         },
         {
           "kind": "method",
-          "name": "_handover"
-        },
-        {
-          "kind": "method",
           "name": "_switch"
         },
         {
@@ -4330,6 +4416,10 @@
         },
         {
           "kind": "method",
+          "name": "copy"
+        },
+        {
+          "kind": "method",
           "name": "frac"
         },
         {
@@ -4339,6 +4429,10 @@
         {
           "kind": "method",
           "name": "full_ranges"
+        },
+        {
+          "kind": "method",
+          "name": "handover"
         },
         {
           "kind": "property",
@@ -8165,31 +8259,6 @@
       ],
       "module": "tropoi.spatial.transforms.fast_geodesic_sh",
       "qualname": "PointSetSphericalHarmonics"
-    },
-    {
-      "decorators": [],
-      "external_bases": [],
-      "id": "tropoi.spatial.transforms.host_gauss.HostGaussTransform",
-      "members": [
-        {
-          "kind": "method",
-          "name": "__init__"
-        },
-        {
-          "kind": "staticmethod",
-          "name": "_sum"
-        },
-        {
-          "kind": "method",
-          "name": "analyze"
-        },
-        {
-          "kind": "method",
-          "name": "synthesize"
-        }
-      ],
-      "module": "tropoi.spatial.transforms.host_gauss",
-      "qualname": "HostGaussTransform"
     },
     {
       "decorators": [],
