@@ -8,6 +8,7 @@ draws the result; :meth:`State.selection` is the engine's language, where a slic
 """
 from __future__ import annotations
 
+import copy
 import math
 
 import numpy as np
@@ -213,13 +214,17 @@ class State:
             return ""
         return self.play(c)
 
-    def _handover(self, was):
+    def handover(self, was):
         """What to say when ``was``, playing before a change, has lost the track. The slice that takes the
         track over waits to be played."""
         if was is None or self.playing == was:
             return ""
         return (f"paused: {self.name(self.track)} has the track now" if self.track else
                 "paused: no coordinate is a slice now")
+
+    def copy(self):
+        """Another state of the same archive: changing one leaves the other alone."""
+        return copy.deepcopy(self, {id(self.archive): self.archive})
 
     def keep(self, old):
         """Take the perspective and playback of ``old``, the state of the run shown before."""
@@ -284,7 +289,7 @@ class State:
         self._switch(qid)
         if self.role[self.selected] == "none":
             self.selected = "time"
-        return self._handover(was)
+        return self.handover(was)
 
     def coords(self):
         role = self.role
@@ -331,7 +336,7 @@ class State:
                 self.played[a], self.played[b] = holder, c
             self.chosen[holder] = given
         self.chosen[c] = new
-        msg = self._handover(was)
+        msg = self.handover(was)
         if msg:
             self.pause()
         return msg

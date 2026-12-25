@@ -10,13 +10,15 @@ from __future__ import annotations
 import math
 import time
 
-from . import overlays
+from . import drops, overlays
 from .catalog import COORDS, NOT_SPECTRAL, QUANTITIES, SPECTRA, unavailable
 from .figures import exponent, limit_text, scaled
 from .overlays import LINES, STREAMLINES
 from .state import here
+from .wording import outcome
 
 LIMIT_MODES = ("sweep", "frame", "manual")
+CARRY = 4                      # pixels a pressed label moves before it is dragged
 FIELDS = dict(lo="min", hi="max", step="interval")
 #: pyglet's name of each key -> the command it gives (a method of Controls); Shift reverses Q and A
 #: and makes a step ten times as long
@@ -67,7 +69,11 @@ class Controls:
 
     # -- keys ------------------------------------------------------------------------
     def key(self, name, shift=False):
-        """The key pyglet calls ``name``, when no number is being typed."""
+        """The key pyglet calls ``name``, when no number is being typed. A label being dragged goes back."""
+        if self.carried() is not None:
+            self.st["carry"] = None
+            if name == "ESCAPE":
+                return
         self.st["msg"] = ""
         command = KEYS.get(name)
         if command is not None:
@@ -201,7 +207,7 @@ class Controls:
             return self.do_archive(kind == "arch_prev")
         if kind == "q":
             return self.show_quantity(what)
-        if kind == "c":
+        if kind in ("c", "chip"):              # a coordinate's name, in the grid or on its label
             if s.role[what] != "none":
                 s.selected = what
         elif kind == "r":
@@ -339,6 +345,48 @@ class Controls:
     def held(self, c):
         """Coordinate ``c`` is being dragged: playback waits."""
         return self.st["drag"] == "slider:" + c or self.st["drag"] == "track" and c == self.s.track
+
+    # -- labels ----------------------------------------------------------------------
+    def lift(self, button, x, y):
+        """Press the label or name of a coordinate (``button``): it may become a drag."""
+        if self.st["edit"] is not None:
+            self.click(None)
+        self.st["carry"] = dict(button=button, c=button.partition(":")[2], start=(x, y), at=(x, y), moving=False,
+                                place=None, after=None, text="")
+
+    def carried(self):
+        """The drag of a label under way, or None."""
+        carry = self.st["carry"]
+        return carry if carry is not None and carry["moving"] else None
+
+    def carry(self, x, y, place):
+        """The pointer has moved to (x, y), over ``place``; what a drop would give is tried on a copy."""
+        carry = self.st["carry"]
+        if carry is None or self.s.role[carry["c"]] == "none":
+            return
+        carry["at"] = x, y
+        first = not carry["moving"]
+        if first and math.dist(carry["start"], carry["at"]) < CARRY:
+            return
+        carry["moving"] = True
+        if first or place != carry["place"]:
+            after, why = drops.rehearse(self.s, carry["c"], place) if place else (None, "")
+            carry.update(place=place, after=after, refused=why, text=why or (
+                outcome(self.s, after) if after else
+                f"Drop {self.s.name(carry['c'])} on an axis, on the track or in the row of slices"))
+
+    def let_go(self):
+        """Release: a press that has not moved selects the coordinate, a drag drops it."""
+        carry, self.st["carry"] = self.st["carry"], None
+        if carry is None:
+            return
+        if not carry["moving"]:
+            self.click(carry["button"])
+        elif carry["after"] is not None:
+            self.st["msg"] = drops.follow(self.s, drops.clicks(self.s, carry["c"], carry["place"]))[1]
+            self.changed()
+        elif carry["refused"]:
+            self.st["msg"] = carry["refused"]
 
     # -- sliders ---------------------------------------------------------------------
     def grab(self, target, f):

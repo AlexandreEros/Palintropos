@@ -19,7 +19,7 @@ Explore dependencies, call sites, possible dispatch, runtime observations and pr
 | [`tropoi.representation.archive`](packages/tropoi.representation.archive.md) | 15 | 24 | 36 | `README.md` |
 | [`tropoi.representation.diagnostics`](packages/tropoi.representation.diagnostics.md) | 10 | 20 | 31 | `README.md` |
 | [`tropoi.representation.visual`](packages/tropoi.representation.visual.md) | 31 | 65 | 114 | `ATMOSPHERE_VIEW.md`, `HELD_SUAREZ_CLIMATE.md`, `README.md`, `sky_view.html`, `terrain_globe.html` |
-| [`tropoi.representation.visual.gpu_viewer`](packages/tropoi.representation.visual.gpu_viewer.md) | 23 | 34 | 99 | `README.md` |
+| [`tropoi.representation.visual.gpu_viewer`](packages/tropoi.representation.visual.gpu_viewer.md) | 25 | 36 | 108 | `README.md` |
 | [`tropoi.run`](packages/tropoi.run.md) | 7 | 8 | 16 | `README.md` |
 | [`tropoi.run.airless`](packages/tropoi.run.airless.md) | 4 | 2 | 17 | – |
 | [`tropoi.run.bve`](packages/tropoi.run.bve.md) | 5 | 2 | 3 | `README.md` |
@@ -80,9 +80,9 @@ Explore dependencies, call sites, possible dispatch, runtime observations and pr
 ## Coverage
 
 * Packages: 33 discovered, 33 with a page.
-* Import module records: 245 discovered (including namespace placeholders), 245 listed on a package page.
-* Classes: 310 discovered, 310 drawn on a package page (34 in [the inheritance overview](class-inheritance.mmd)).
-* Both containment views cover 27 directories, 143 Python files, 310 class definitions, leaving out files and directories that define no class.
+* Import module records: 247 discovered (including namespace placeholders), 247 listed on a package page.
+* Classes: 312 discovered, 312 drawn on a package page (36 in [the inheritance overview](class-inheritance.mmd)).
+* Both containment views cover 27 directories, 143 Python files, 312 class definitions, leaving out files and directories that define no class.
 * CLI handlers: 16 discovered, each with a call graph.
 * Public Python entry-point candidates: 44; 18 are roots of declared paths, 26 excluded with a reason.
 
