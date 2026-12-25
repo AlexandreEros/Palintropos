@@ -776,24 +776,37 @@ MX110 (2048 MiB) under WSL, driver 522.06. `texts` on W5 beside a process that h
 |---|---|---|
 | nothing | 25 s | |
 | 1664 MiB, idle | 22, 21, 20 s | |
-| 256 MiB, writing | 30, 31, 28 s | 29 s |
-| 1664 MiB, writing | 80, 95, 80, 76, 82 s | 38, 39 s |
+| 256 MiB, writing | 30, 31, 28 s | 29, 29 s |
+| 1664 MiB, writing | 80, 95, 80, 76, 82 s | 38, 39, 40 s |
 
 Several of these runs carried timers around the GPU calls. On the full card the time went in waits of up to 1.8 s, most of them in the
 engine's `fetch`; every run ended. With 29 MiB left on the card CUDA still reported 1676 MiB free to the viewer,
 and NVML 2044 of 2048 MiB in use. Before, CuPy's pool held up to 577 MiB on W5 and 643 on Ben 2, of which 280 were in use; after,
-36 MiB on W5 on the full card and 288 beside the small process.
+36 MiB on W5 on the full card and 288 to 332 beside the small process.
 
 Frame times on Ben 2, 14 perspectives, twice each in turn: medians 11.2 to 19.7 ms before and 11.4 to 19.7 after.
 
-**Frames that never finish.** With two viewers at once a frame stayed unfinished in 2 of 8 rounds of W5 beside
-Ben 2, once on 98f847c and once with only the pool emptied at each change of plot. The first was
-watched for 167 s: the card held 517 MiB, its load was 0 %, and it did not resume when the other viewer closed. In 15 rounds of
-98f847c beside the new code, both on Ben 2, the old one failed once with `cudaErrorIllegalAddress` and the new one never; that is too few
-to tell them apart. Two explanations were tested and not found: index arrays overwritten while a frame still
-reads them (0 of 1158 frames, each held back on the GPU), and indices outside the arrays that the
-display and Fourier kernels read (0 of 19 788 checks). Raw output: [`gpu-memory-174.txt`](results/gpu-memory-174.txt).
+While a range end is dragged (longitude or σ, three plots, twice each in turn) the medians are 31 to 58 ms before and 32 to 57 after.
+Native Windows gives the same two answers: beside 1024 MiB held by another process CUDA reports 1693 MiB free,
+NVML 1077 MiB in use.
 
+**Frames that never finish.** With two viewers at once, W5 beside Ben 2, the Ben 2 one stopped in 2 of 8 rounds. On 98f847c its frame was
+still unfinished after 167 s: the card held 517 MiB, its load was 0 %, and it did not resume when the other
+viewer closed. The other, with the pool emptied at each change of plot, did not end within 85 s; where it waited was not
+recorded. In 15 rounds of 98f847c beside the new code, both on Ben 2, the old one failed once with
+`cudaErrorIllegalAddress` and the new one never, too few to tell them apart. So the card need not be full, and the cause is open.
+
+Two explanations were tested on 98f847c and not found: index arrays of the plot and its lines
+overwritten while a frame still reads them (0 of 1158 frames, each held back on the GPU), and indices outside the arrays read by
+`resample`, `present`, `ground`, `present_phase`, `present_line` and the Fourier stage (0 of 19 788 checks). Not
+checked: `prepare`, the Legendre stage, `contour_labels`, `label_ground` and the kernels of `strokes.py`, which that step adds.
+Raw output: [`gpu-memory-174.txt`](results/gpu-memory-174.txt).
+
+The new code was then run in the same pairing, 13 rounds: Ben 2 stopped once, on a plain map. The GPU was asked directly: the frame's event
+answered "not done" at once each time, work on a new stream did not finish in 5 s, and a normal exit had not ended the process after 12 s.
+The window went on drawing and counting. A viewer in that state cannot recover, so it now says after 30 s that it
+should be opened again, and closing it ends the process at once (checked with an event that never finishes, not
+in a real case).
 ## Native Windows
 
 Everything above ran under WSL2. The same MX110 was then used from Windows

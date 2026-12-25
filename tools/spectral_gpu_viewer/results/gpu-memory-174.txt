@@ -656,3 +656,139 @@ OUT OF BOUNDS: 0
 texts: none cut off or overlapping in 386 views of examples/THAI-Ben2-3d.trop
 15993 checks {'fourier G': 3357, 'fourier Ph': 3357, 'fourier V': 3357, 'fourier ksig': 3357, 'present V': 375, 'present ix': 375, 'present iy': 375, 'resample V': 88, 'resample F': 88, 'resample wx': 88, 'resample wy': 88, 'line first': 272, 'line last': 272, 'line V': 272, 'line pos': 272}
 OUT OF BOUNDS: 0
+
+== final-full: every wait over 0.25 s, then totals
+held 1664 MiB; free 29 of 2047 MiB
+    4.6 s  evaluate (submission) waited 1.10 s
+    4.6 s  submit (all) waited 1.11 s
+    5.4 s  frame event waited 0.40 s
+    8.3 s  frame event waited 0.38 s
+   10.8 s  frame event waited 0.43 s
+   13.2 s  frame event waited 0.38 s
+   16.5 s  frame event waited 1.92 s
+   17.8 s  fetch waited 0.45 s
+   17.8 s  submit (all) waited 0.46 s
+   18.9 s  frame event waited 0.40 s
+   22.5 s  frame event waited 2.05 s
+   24.3 s  fetch waited 0.85 s
+   24.3 s  submit (all) waited 0.86 s
+   27.5 s  frame event waited 2.19 s
+   28.4 s  fetch waited 0.45 s
+   28.4 s  submit (all) waited 0.47 s
+   30.1 s  frame event waited 0.74 s
+   31.0 s  fetch waited 0.47 s
+   31.0 s  submit (all) waited 0.48 s
+   33.9 s  frame event waited 1.92 s
+   35.4 s  fetch waited 0.39 s
+   35.4 s  submit (all) waited 0.40 s
+   37.5 s  fetch waited 0.28 s
+   37.5 s  submit (all) waited 0.29 s
+-- 40 s; NVML used MiB min 1717 max 2034, slowest NVML call 0.006 s; pool 36 MiB
+   frame event                 371 calls    18.6 s total, longest 2.19 s
+   submit (all)                372 calls    12.6 s total, longest 1.11 s
+   fetch                       135 calls     6.5 s total, longest 0.85 s
+   evaluate (submission)       980 calls     4.9 s total, longest 1.10 s
+   uploader                   1739 calls     2.1 s total, longest 0.11 s
+
+== final-fair: every wait over 0.25 s, then totals
+held 256 MiB; free 1437 of 2047 MiB
+    5.0 s  evaluate (submission) waited 1.09 s
+    5.0 s  submit (all) waited 1.10 s
+    5.6 s  frame event waited 0.39 s
+    8.2 s  frame event waited 0.37 s
+   10.4 s  frame event waited 0.33 s
+   12.6 s  frame event waited 0.33 s
+   14.5 s  frame event waited 0.71 s
+   15.1 s  fetch waited 0.33 s
+   15.1 s  submit (all) waited 0.34 s
+   16.0 s  frame event waited 0.36 s
+   18.2 s  frame event waited 0.73 s
+   18.8 s  fetch waited 0.39 s
+   18.8 s  submit (all) waited 0.40 s
+   20.3 s  frame event waited 0.71 s
+   20.8 s  fetch waited 0.32 s
+   20.8 s  submit (all) waited 0.33 s
+   22.1 s  frame event waited 0.67 s
+   22.7 s  fetch waited 0.42 s
+   22.7 s  submit (all) waited 0.43 s
+   24.2 s  frame event waited 0.72 s
+   24.8 s  fetch waited 0.39 s
+   24.8 s  submit (all) waited 0.40 s
+   26.8 s  fetch waited 0.27 s
+   26.8 s  submit (all) waited 0.28 s
+-- 29 s; NVML used MiB min 309 max 853, slowest NVML call 0.001 s; pool 332 MiB
+   submit (all)                372 calls    10.8 s total, longest 1.10 s
+   frame event                 371 calls    10.6 s total, longest 0.73 s
+   fetch                       135 calls     5.3 s total, longest 0.42 s
+   evaluate (submission)       980 calls     4.6 s total, longest 1.09 s
+   uploader                   1378 calls     2.2 s total, longest 0.14 s
+
+== 13 rounds of W5 beside Ben 2, new code: h2-ben2, the frame that never finished
+loading 25 states x 121 rows of examples/THAI-Ben2-3d.trop -> 6.4 MiB complex64 (1676 MiB free)
+surface: 25 samples, 0.2 MiB float32
+substrate: 25 samples, 3.7 MiB float32
+radiation: 3 samples, 4.8 MiB float32
+loaded in 0.63 s (25 MiB of files read)
+[  34.7 s] HANG at plot 132, 15 s without a frame
+Current thread 0x0000765b135ff6c0 (most recent call first):
+  File "mem/probe2.py", line 35 in watch
+  File "~/.local/share/uv/python/cpython-3.13.18-linux-x86_64-gnu/lib/python3.13/threading.py", line 995 in run
+  File "~/.local/share/uv/python/cpython-3.13.18-linux-x86_64-gnu/lib/python3.13/threading.py", line 1044 in _bootstrap_inner
+  File "~/.local/share/uv/python/cpython-3.13.18-linux-x86_64-gnu/lib/python3.13/threading.py", line 1015 in _bootstrap
+
+Thread 0x0000765b995a0740 (most recent call first):
+  File "frozen/src/tropoi/representation/visual/gpu_viewer/card.py", line 58 in wait
+  File "frozen/src/tropoi/representation/visual/gpu_viewer/window.py", line 163 in arrived
+  File "frozen/src/tropoi/representation/visual/gpu_viewer/window.py", line 212 in on_draw
+  File "~/.venvs/ben2-viewer/lib/python3.13/site-packages/pyglet/event.py", line 370 in dispatch_event
+  File "frozen/tools/spectral_gpu_viewer/check_window.py", line 392 in fire
+  File "frozen/tools/spectral_gpu_viewer/check_window.py", line 1085 in look
+  File "frozen/tools/spectral_gpu_viewer/check_window.py", line 1139 in every
+  File "frozen/tools/spectral_gpu_viewer/check_window.py", line 1073 in __call__
+  File "frozen/src/tropoi/representation/visual/gpu_viewer/window.py", line 290 in run
+  File "frozen/tools/spectral_gpu_viewer/check_window.py", line 1177 in run_texts
+  File "mem/probe2.py", line 44 in <module>
+[  34.7 s]   event done: False (0.00 s)
+[  34.7 s]   stream done: False (0.00 s)
+[  39.7 s]   work on a new stream: NO ANSWER (5.00 s)
+[  44.7 s]   record on the old stream: NO ANSWER (5.00 s)
+[  44.7 s]   event done: False (0.00 s)
+[  44.7 s]   free blocks: None (0.00 s)
+[  54.7 s] STILL HUNG
+[  54.7 s] window says late by 35.0 s
+[  54.7 s] closing
+Traceback (most recent call last):
+  File "mem/probe2.py", line 44, in <module>
+    check_window.run_texts(archive.describe(sys.argv[1]), window.Options(out="mem/out"))
+    ~~~~~~~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "frozen/tools/spectral_gpu_viewer/check_window.py", line 1177, in run_texts
+    window.run([info], options, drive=Texts(log, shots))
+    ~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "frozen/src/tropoi/representation/visual/gpu_viewer/window.py", line 290, in run
+    drive(dict(st=st, win=win, at=at, canvas=canvas, disp=controls.disp, controls=controls, hosts=frames.hosts))
+    ~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "frozen/tools/spectral_gpu_viewer/check_window.py", line 1073, in __call__
+    self.every(self.st, self.st["state"], pyglet.window.key)
+    ~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "frozen/tools/spectral_gpu_viewer/check_window.py", line 1139, in every
+    self.look(f"{k} on {kind}, {name}")
+    ~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "frozen/tools/spectral_gpu_viewer/check_window.py", line 1085, in look
+    self.fire("on_draw")
+    ~~~~~~~~~^^^^^^^^^^^
+  File "frozen/tools/spectral_gpu_viewer/check_window.py", line 392, in fire
+    EventDispatcher.dispatch_event(self.win, name, *args)
+    ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^
+  File "~/.venvs/ben2-viewer/lib/python3.13/site-packages/pyglet/event.py", line 370, in dispatch_event
+    if handler(*args):
+       ~~~~~~~^^^^^^^
+  File "frozen/src/tropoi/representation/visual/gpu_viewer/window.py", line 212, in on_draw
+    ready = arrived()
+  File "frozen/src/tropoi/representation/visual/gpu_viewer/window.py", line 163, in arrived
+    ready = st["flight"] is None or card.wait(lambda: st["flight"].done)
+                                    ~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "frozen/src/tropoi/representation/visual/gpu_viewer/card.py", line 58, in wait
+    time.sleep(0)
+    ~~~~~~~~~~^^^
+KeyboardInterrupt
+[  66.7 s] DID NOT CLOSE in 12 s

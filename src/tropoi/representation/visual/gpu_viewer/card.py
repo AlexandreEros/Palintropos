@@ -17,6 +17,8 @@ SHORT = 256 << 20
 PATIENCE = 0.25
 #: A frame later than this is explained in the bottom line, and the explanation stays this many seconds.
 LATE, STAYS = 1.0, 5.0
+#: After this many seconds the bottom line advises opening the viewer again: a frame can stay unfinished for good.
+LOST = 30.0
 
 
 class _Memory(ctypes.Structure):
@@ -63,6 +65,8 @@ def notice(seconds, card, waiting=True) -> str:
     """The bottom line about a frame ``seconds`` late, still awaited or shown at last. Memory is named
     as the reason only when the card is short of it."""
     text = f"waiting for the GPU for {seconds:.0f} s" if waiting else f"the last frame took {seconds:.1f} s"
+    if waiting and seconds >= LOST:
+        return f"{text}; it may not come back: close the viewer and open it again"
     m = card.memory()
     if m is None or m[1] - m[0] >= SHORT:
         return text
@@ -70,4 +74,4 @@ def notice(seconds, card, waiting=True) -> str:
             "closing others that use the GPU helps")
 
 
-__all__ = ["Card", "wait", "notice", "SHORT", "PATIENCE", "LATE", "STAYS"]
+__all__ = ["Card", "wait", "notice", "SHORT", "PATIENCE", "LATE", "STAYS", "LOST"]

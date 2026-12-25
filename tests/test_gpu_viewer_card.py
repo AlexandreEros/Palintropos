@@ -64,6 +64,13 @@ def test_memory_is_named_only_when_the_card_is_short():
     assert card.notice(1.4, at(2044), waiting=False).startswith("the last frame took 1.4 s: its memory is full")
 
 
+def test_a_frame_that_may_never_come_is_given_up_in_words():
+    for used in (979, 2044):
+        assert card.notice(card.LOST, at(used)).endswith("close the viewer and open it again")
+    assert "close the viewer" not in card.notice(card.LOST - 1, at(979))
+    assert "close the viewer" not in card.notice(card.LOST, at(979), waiting=False), "that frame did come"
+
+
 def test_the_wait_ends_with_the_frame_or_with_its_patience():
     now = [0.0]
 

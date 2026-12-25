@@ -469,6 +469,7 @@ class Drive:
         """While a frame does not finish: the window draws, its controls answer, nothing more is started."""
         from tropoi.representation.visual.gpu_viewer import frames
         s.set_domain("grid")
+        s.chosen.update(time="slice", vertical="slice", latitude="y", longitude="x")
         s.pause()
         self.click("q:temperature")
         before, sent, submit = self.frame(), [], frames.Frames.submit
@@ -483,6 +484,18 @@ class Drive:
             assert s.quantity == "zeta" and not sent, "a click is taken, and no frame is started behind the late one"
         finally:
             frames.Frames.submit = submit
+        assert s.play("time") == ""
+        s._tpos = 0.0
+        self.draw(2)
+        pace, start, st["last"] = st["speed"]["time"], s._tpos, time.perf_counter()
+        t = st["last"]
+        for _ in range(3):
+            self.stalled()
+        assert s._tpos == start, "nothing moves while the frame is awaited"
+        self.fire("on_draw")
+        moved, meant = s._tpos - start, pace * (st["last"] - t)
+        assert abs(moved - meant) < 1e-6 * meant, f"playback lost its pace: {moved} samples of {meant}"
+        s.pause()
         after = self.frame()
         assert not st["late"] and self.text("status", "message") == "" and not np.array_equal(before, after)
         self.log(f"a late frame: the window drew again after {took:.2f} s, took a click and then showed the new map")
@@ -1164,6 +1177,28 @@ def run_texts(info, options, shots=None, log=print):
     window.run([info], options, drive=Texts(log, shots))
 
 
+def check_leaving(info, log):
+    """Closing the window while a frame does not finish ends the process, without CUDA's clean-up."""
+    import subprocess
+    import sys
+    code = """
+import sys, time
+from types import SimpleNamespace as NS
+import pyglet
+from tropoi.representation.visual.gpu_viewer import window
+from tropoi.representation.visual.gpu_viewer.archive import describe
+def stuck(h):
+    h["st"].update(flight=NS(done=False), sent=time.perf_counter())
+    pyglet.clock.schedule_once(lambda dt: h["win"].dispatch_event("on_close"), 2.0)
+window.run([describe(sys.argv[1])], window.Options(), drive=stuck)
+print("came back")
+"""
+    done = subprocess.run([sys.executable, "-c", "import sys; sys.path[:0] = " + repr(sys.path) + code, str(info.root)],
+                          capture_output=True, text=True, timeout=60)
+    assert done.returncode == 1 and "leaving without it" in done.stderr and "came back" not in done.stdout, done
+    log("closing on a frame that does not finish ends the process")
+
+
 def run(info, options, shots=None, log=print):
     from tropoi.representation.visual.gpu_viewer import window
     if info.solver != "pe" or not info.quadrature or "temperature" not in info.fields:
@@ -1185,4 +1220,5 @@ def run(info, options, shots=None, log=print):
     arch.free()
     cp.get_default_memory_pool().free_all_blocks()
     window.run([info], options, drive=Drive(log, shots))
+    check_leaving(info, log)
     log("all checks passed")

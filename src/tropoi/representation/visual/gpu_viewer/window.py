@@ -9,6 +9,8 @@ stepping another slice leaves the track alone. H shows every key beside its cont
 """
 from __future__ import annotations
 
+import os
+import sys
 import time
 from dataclasses import dataclass
 from pathlib import Path
@@ -169,7 +171,8 @@ def run(infos, args: Options, start=0, drive=None, opening=None):
         panel.update(len(infos))
         track.update(controls.blending())
         text = card.notice(st["late"], st["card"]) if st["late"] > card.LATE else st["msg"]
-        status.update(text, "", st["layout"], "", st["help"])
+        if text:
+            status.update(text, "", st["layout"], "", st["help"])
 
     def show(fr, now, t0):
         lims = tuple(float(v) for v in frames.host_lims[fr["slot"]][:3])
@@ -206,15 +209,15 @@ def run(infos, args: Options, start=0, drive=None, opening=None):
         now = time.perf_counter()
         if "drawn" in st:
             st["flip_ms"].append((now - st["drawn"]) * 1e3)
-        dt = now - st["last"]
-        st["frames"].append(dt)
-        st["frames"] = st["frames"][-30:]
-        st["last"], st["dt"] = now, min(dt, 0.1)
+        dt = now - st["last"]                  # since the last frame shown: playback keeps its pace through a wait
+        st["dt"] = min(dt, 0.1)
         ready = arrived()
         if ready and st["pending"] is None:
             st["pending"] = submit(0, now)
             ready = st["pending"] is None or arrived()
         fr = st["pending"] if ready else None
+        if ready:
+            st["frames"], st["last"] = [*st["frames"][-29:], dt], now
         if not ready:
             waiting()
         elif fr is not None:
@@ -292,6 +295,11 @@ def run(infos, args: Options, start=0, drive=None, opening=None):
     pyglet.app.run(interval=0 if args.fps <= 0 else 1.0 / args.fps)
     res = st["measure"].results if st["measure"] is not None else None
     win.close()
+    if st["late"] > card.LATE and not st["flight"].done:
+        # CUDA's own clean-up would wait for the frame, perhaps for good, and leave the process behind
+        print("the GPU has not finished the last frame; leaving without it", file=sys.stderr, flush=True)
+        sys.stdout.flush()
+        os._exit(1)
     return res
 
 
