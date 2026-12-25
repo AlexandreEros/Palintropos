@@ -64,6 +64,9 @@ software, never a planetary result:
   of their line, and H shows every key beside its control. The smallest window is now 1360 × 760.
   Whole-run limits for the magnitude spectrum of a signed field no longer straddle zero, which had
   washed out its triangle.
+- **opt-in** — `representation.diagnostics.energy_flux`: how the rotational wind moves kinetic energy
+  between scales, per degree, from the vorticity a run has already saved. On the CPU; no command
+  shows it yet.
 - **opt-in** — `tropoi viewer` draws lines over its maps (O): oriented streamfunction contours for
   vorticity, streamlines of the conservative wind for divergence, geopotential height in km,
   isobars in hPa or bar for ln pₛ, and moving streamlines of the full wind for wind speed.

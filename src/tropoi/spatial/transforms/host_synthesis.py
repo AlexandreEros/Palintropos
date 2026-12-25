@@ -22,7 +22,7 @@ import math
 
 import numpy as np
 
-__all__ = ["sin_theta_d_theta", "synthesize_gradient_latlon", "synthesize_latlon",
+__all__ = ["legendre_values", "sin_theta_d_theta", "synthesize_gradient_latlon", "synthesize_latlon",
            "synthesize_wind_latlon"]
 
 #: Distance (degrees) from a pole at which the wind's 1/cos(lat) metric
@@ -30,26 +30,30 @@ __all__ = ["sin_theta_d_theta", "synthesize_gradient_latlon", "synthesize_latlon
 POLE_OFFSET_DEG = 1.0e-5
 
 
-def _order_sums(coeffs: np.ndarray, x: np.ndarray) -> np.ndarray:
-    """``G[i, m] = sum_l Pbar_lm(x_i) a_lm`` by the normalized recursion."""
-    size = coeffs.shape[0]
+def legendre_values(size: int, x: np.ndarray):
+    """Yield ``(l, m, Pbar_lm(x))`` for ``0 <= m <= l < size`` by the normalized recursion."""
     s = np.sqrt(np.clip(1.0 - x * x, 0.0, None))
-    out = np.zeros((x.size, size), dtype=np.complex128)
     pmm = np.full(x.size, 1.0 / math.sqrt(4.0 * math.pi))
     for m in range(size):
         if m > 0:
             pmm = -math.sqrt((2.0 * m + 1.0) / (2.0 * m)) * s * pmm
-        acc = pmm * coeffs[m, m]
+        yield m, m, pmm
         if m + 1 < size:
             p_prev, p_curr = pmm, math.sqrt(2.0 * m + 3.0) * x * pmm
-            acc = acc + p_curr * coeffs[m + 1, m]
+            yield m + 1, m, p_curr
             for l in range(m + 2, size):
                 a = math.sqrt((4.0 * l * l - 1.0) / (l * l - m * m))
                 b = math.sqrt(((l - 1.0) ** 2 - m * m)
                               / (4.0 * (l - 1.0) ** 2 - 1.0))
                 p_prev, p_curr = p_curr, a * (x * p_curr - b * p_prev)
-                acc = acc + p_curr * coeffs[l, m]
-        out[:, m] = acc
+                yield l, m, p_curr
+
+
+def _order_sums(coeffs: np.ndarray, x: np.ndarray) -> np.ndarray:
+    """``G[i, m] = sum_l Pbar_lm(x_i) a_lm``."""
+    out = np.zeros((x.size, coeffs.shape[0]), dtype=np.complex128)
+    for l, m, p in legendre_values(coeffs.shape[0], x):
+        out[:, m] += p * coeffs[l, m]
     return out
 
 
@@ -87,13 +91,13 @@ def sin_theta_d_theta(coeffs) -> np.ndarray:
     version returns an ``(L+2, L+2)`` array that keeps it, so the result is
     the exact derivative of the band-limited field (identical to the cores'
     on every state whose degree-l_max row is zero, e.g. a retained-truncation
-    run). Host (NumPy) only.
+    run). Leading axes are batched. Host (NumPy) only.
     """
     a = np.asarray(coeffs, dtype=np.complex128)
-    if a.ndim != 2 or a.shape[0] != a.shape[1]:
+    if a.ndim < 2 or a.shape[-2] != a.shape[-1]:
         raise ValueError(
-            f"coefficients must be a square (L+1, L+1) array, got {a.shape}")
-    size = a.shape[0]
+            f"coefficients must be square (L+1, L+1) arrays, got {a.shape}")
+    size = a.shape[-1]
     l = np.arange(size, dtype=np.float64)[:, None]
     m = np.arange(size, dtype=np.float64)[None, :]
     valid = m <= l
@@ -104,9 +108,9 @@ def sin_theta_d_theta(coeffs) -> np.ndarray:
         np.maximum(l * l - m * m, 0.0)
         / np.maximum((2.0 * l - 1.0) * (2.0 * l + 1.0), 1.0)), 0.0)
     c_minus[0, :] = 0.0
-    out = np.zeros((size + 1, size + 1), dtype=np.complex128)
-    out[1:, :size] += c_plus * a
-    out[:size - 1, :size] += c_minus[1:] * a[1:]
+    out = np.zeros((*a.shape[:-2], size + 1, size + 1), dtype=np.complex128)
+    out[..., 1:, :size] += c_plus * a
+    out[..., :size - 1, :size] += c_minus[1:] * a[..., 1:, :]
     return out
 
 

@@ -27,6 +27,7 @@ defines normalization, signs and layout and records measured envelopes.
 | `separable_gauss_sh.py` | `SeparableGaussSphericalHarmonics`: the same basis evaluated separably on a Gauss × uniform-longitude grid — a cuFFT `rfft`/`irfft` longitude stage and a `cuda/legendre_stages.cu` latitude stage, so cost is `nlat × n_basis` instead of `n_points × n_basis`. Opt-in; see below | Gauss lat–lon backend when selected |
 | `optimized_geodesic_sh.py` | `GeodesicSphericalHarmonics`: wraps the point-set transform with geodesic weights (`"voronoi"` default, `"uniform"`, or least-squares `"optimize"` with an on-disk cache) and warns below 6 points per basis function | Geodesic backend, `Planet` |
 | `host_synthesis.py` | NumPy-only exact synthesis on a lat–lon mesh, plus `sin(theta) d/dtheta` and wind from vorticity/divergence. Never imports CuPy | Saved-state previews, PE level/section diagnostics |
+| `host_gauss.py` | `HostGaussTransform`: NumPy-only analysis and synthesis on a Gauss grid, batched over states, from the recursion of `host_synthesis.py` | `representation.diagnostics.energy_flux` |
 | `spherical_harmonics.py` | `LatLonSphericalHarmonics`: legacy Simpson-rule transform on the same basis, tabulated by `cuda/sh_matrix.cu` at longitude zero | Comparison code and decorative terrain only |
 | [cuda](cuda/README.md) | Kernel sources and their loader | The GPU classes above |
 
