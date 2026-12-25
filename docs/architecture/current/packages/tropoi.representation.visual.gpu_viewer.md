@@ -9,7 +9,7 @@ Index: [all packages](../index.md) · parent [`tropoi.representation.visual`](tr
 | Module | Category | Classes | Public functions |
 |---|---|---|---|
 | `tropoi.representation.visual.gpu_viewer` | empty | – | – |
-| `tropoi.representation.visual.gpu_viewer.archive` | code | `ArchiveInfo`, `GpuArchive`, `GridField`, `Search` | `candidates`, `describe`, `discover`, `fmt_time`, `gauss_nodes`, `is_run`, `native_nodes`, `sigma_label`, `triangle` |
+| `tropoi.representation.visual.gpu_viewer.archive` | code | `ArchiveInfo`, `GpuArchive`, `GridField`, `Search` | `candidates`, `describe`, `discover`, `fmt_time`, `gauss_nodes`, `is_run`, `native_nodes`, `nearest_node`, `sigma_label`, `triangle` |
 | `tropoi.representation.visual.gpu_viewer.canvas` | code | `Canvas` | – |
 | `tropoi.representation.visual.gpu_viewer.catalog` | code | `Coordinate`, `Quantity`, `SelectionError`, `Spectrum` | `available`, `coordinates`, `has_vertical`, `in_range`, `layer_weights`, `unavailable` |
 | `tropoi.representation.visual.gpu_viewer.contours` | code | – | `bar`, `bar_ticks`, `bitmap`, `centred`, `colour`, `ink`, `sheet_shape`, `stamp` |
@@ -132,6 +132,7 @@ flowchart LR
     n_tropoi_orepresentation_ovisual_ogpu__viewer_owindow --> n_tropoi_orepresentation_ovisual_ogpu__viewer_ostrokes
     n_tropoi_orepresentation_ovisual_ogpu__viewer_owindow --> n_tropoi_orepresentation_ovisual_ogpu__viewer_otheme
     n_tropoi_orepresentation_ovisual_ogpu__viewer_owindow --> n_tropoi_orepresentation_ovisual_ogpu__viewer_owording
+    n_tropoi_orepresentation_ovisual_ogpu__viewer_owording --> n_tropoi_orepresentation_ovisual_ogpu__viewer_oarchive
     n_tropoi_orepresentation_ovisual_ogpu__viewer_owording --> n_tropoi_orepresentation_ovisual_ogpu__viewer_ocatalog
     n_tropoi_orepresentation_ovisual_ogpu__viewer_owording --> n_tropoi_orepresentation_ovisual_ogpu__viewer_ofigures
     p_tropoi_ocli -.->|1| n_tropoi_orepresentation_ovisual_ogpu__viewer_olaunch

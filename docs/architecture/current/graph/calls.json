@@ -6181,6 +6181,11 @@
       "target": "tropoi.representation.visual.gpu_viewer.archive.gauss_nodes"
     },
     {
+      "kind": "call",
+      "source": "tropoi.representation.visual.gpu_viewer.archive.nearest_node",
+      "target": "tropoi.representation.visual.gpu_viewer.archive.gauss_nodes"
+    },
+    {
       "kind": "constructor",
       "source": "tropoi.representation.visual.gpu_viewer.canvas.Canvas",
       "target": "tropoi.representation.visual.gpu_viewer.canvas.Canvas.__init__"
@@ -6904,6 +6909,11 @@
       "kind": "call",
       "source": "tropoi.representation.visual.gpu_viewer.engine.make_grid_plan",
       "target": "tropoi.representation.visual.gpu_viewer.archive.native_nodes"
+    },
+    {
+      "kind": "call",
+      "source": "tropoi.representation.visual.gpu_viewer.engine.make_grid_plan",
+      "target": "tropoi.representation.visual.gpu_viewer.archive.nearest_node"
     },
     {
       "kind": "instantiate",
@@ -8429,6 +8439,11 @@
       "kind": "call",
       "source": "tropoi.representation.visual.gpu_viewer.wording.row_text",
       "target": "tropoi.representation.visual.gpu_viewer.wording.value_text"
+    },
+    {
+      "kind": "call",
+      "source": "tropoi.representation.visual.gpu_viewer.wording.value_text",
+      "target": "tropoi.representation.visual.gpu_viewer.archive.nearest_node"
     },
     {
       "kind": "call",
@@ -26553,6 +26568,13 @@
       "kind": "function",
       "module": "tropoi.representation.visual.gpu_viewer.archive",
       "qualname": "native_nodes",
+      "type": "function"
+    },
+    {
+      "id": "tropoi.representation.visual.gpu_viewer.archive.nearest_node",
+      "kind": "function",
+      "module": "tropoi.representation.visual.gpu_viewer.archive",
+      "qualname": "nearest_node",
       "type": "function"
     },
     {
