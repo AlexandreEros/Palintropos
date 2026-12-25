@@ -110,6 +110,10 @@ flowchart LR
         n_tropoi_orepresentation_ovisual_ogpu__viewer_ostrokes_oLineLayer{{"LineLayer"}}
         n_tropoi_orepresentation_ovisual_ogpu__viewer_ostrokes_oLineLayer_o____init____["LineLayer.#95;#95;init#95;#95;()"]
     end
+    subgraph g_tropoi_orepresentation_ovisual_ogpu__viewer_osurfaces["representation.visual.gpu#95;viewer.surfaces"]
+        n_tropoi_orepresentation_ovisual_ogpu__viewer_osurfaces_oon__pressure["on#95;pressure()"]
+        n_tropoi_orepresentation_ovisual_ogpu__viewer_osurfaces_orefusal["refusal()"]
+    end
     subgraph g_tropoi_orepresentation_ovisual_ogpu__viewer_oterrain["representation.visual.gpu#95;viewer.terrain"]
         n_tropoi_orepresentation_ovisual_ogpu__viewer_oterrain_ocapsule__terrain["capsule#95;terrain()"]
         n_tropoi_orepresentation_ovisual_ogpu__viewer_oterrain_omanifest__terrain["manifest#95;terrain()"]
@@ -218,9 +222,11 @@ flowchart LR
     n_tropoi_orepresentation_ovisual_ogpu__viewer_owindow_orun -->|instantiate| n_tropoi_orepresentation_ovisual_ogpu__viewer_omeasure_oMeasure
     n_tropoi_orepresentation_ovisual_ogpu__viewer_owindow_orun -->|instantiate| n_tropoi_orepresentation_ovisual_ogpu__viewer_ostate_oState
     n_tropoi_orepresentation_ovisual_ogpu__viewer_owindow_orun -->|instantiate| n_tropoi_orepresentation_ovisual_ogpu__viewer_ostrokes_oLineLayer
+    n_tropoi_orepresentation_ovisual_ogpu__viewer_owindow_orun --> n_tropoi_orepresentation_ovisual_ogpu__viewer_osurfaces_orefusal
     n_tropoi_orepresentation_ovisual_ogpu__viewer_owindow_orun --> n_tropoi_orepresentation_ovisual_ogpu__viewer_otheme_orgb
     n_tropoi_orepresentation_ovisual_ogpu__viewer_owindow_orun --> n_tropoi_orepresentation_ovisual_ogpu__viewer_owording_osamples
     n_tropoi_orepresentation_ovisual_ogpu__viewer_owindow_orun --> n_tropoi_orepresentation_ovisual_ogpu__viewer_owording_ounits
+    n_tropoi_orepresentation_ovisual_ogpu__viewer_owording_osamples --> n_tropoi_orepresentation_ovisual_ogpu__viewer_osurfaces_oon__pressure
     classDef root stroke-width:3px
     classDef truncated stroke-dasharray:4 3
     class n_tropoi_ocli_omain_o__cmd__viewer root
