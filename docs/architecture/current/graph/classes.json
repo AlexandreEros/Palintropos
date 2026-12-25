@@ -3460,6 +3460,43 @@
       "qualname": "Canvas"
     },
     {
+      "decorators": [],
+      "external_bases": [],
+      "id": "tropoi.representation.visual.gpu_viewer.cascade.Flux",
+      "members": [
+        {
+          "kind": "method",
+          "name": "__init__"
+        },
+        {
+          "kind": "method",
+          "name": "at"
+        },
+        {
+          "kind": "method",
+          "name": "finish"
+        },
+        {
+          "kind": "method",
+          "name": "go"
+        },
+        {
+          "kind": "method",
+          "name": "of"
+        },
+        {
+          "kind": "method",
+          "name": "packed"
+        },
+        {
+          "kind": "method",
+          "name": "refusal"
+        }
+      ],
+      "module": "tropoi.representation.visual.gpu_viewer.cascade",
+      "qualname": "Flux"
+    },
+    {
       "decorators": [
         "dataclass(frozen=True)"
       ],
@@ -3972,6 +4009,10 @@
         },
         {
           "kind": "method",
+          "name": "behind"
+        },
+        {
+          "kind": "method",
           "name": "label"
         },
         {
@@ -3981,6 +4022,10 @@
         {
           "kind": "method",
           "name": "limits_for"
+        },
+        {
+          "kind": "method",
+          "name": "nowhere"
         },
         {
           "kind": "method",
@@ -4313,6 +4358,14 @@
         {
           "kind": "method",
           "name": "axis"
+        },
+        {
+          "kind": "method",
+          "name": "cascade"
+        },
+        {
+          "kind": "method",
+          "name": "days"
         },
         {
           "kind": "method",

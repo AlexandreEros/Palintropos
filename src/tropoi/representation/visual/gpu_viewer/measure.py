@@ -66,6 +66,11 @@ WINDOW_PERSPECTIVES = {
                                      "kinetic_energy", "vertical", dict(domain="spectral")),
     "ke_degree_vs_sigma_play_time": (dict(time="slice", vertical="y", latitude="x", longitude="reduce"),
                                      "kinetic_energy", "time", dict(domain="spectral")),
+    # with its divergent part, the days before and the flux below
+    "energy_by_degree_play_time": (dict(time="slice", vertical="slice", latitude="x", longitude="reduce"),
+                                   "kinetic_energy", "time", dict(domain="spectral")),
+    "energy_by_degree_play_sigma": (dict(time="slice", vertical="slice", latitude="x", longitude="reduce"),
+                                    "kinetic_energy", "vertical", dict(domain="spectral")),
 }
 
 

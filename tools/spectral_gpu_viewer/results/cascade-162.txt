@@ -1,0 +1,25 @@
+# view --measure NAMES --measure-frames 300 on the MX110, window 1360 x 760; main = b967fa5, change = 740dc35; runs in the order listed
+== main, THAI-Ben2-3d
+map_play_time                          median 11.65 ms (86 FPS) p99 21.93 ms  over 16.7 ms: 8.7%
+power_vs_degree_play_time              median 15.83 ms (63 FPS) p99 22.26 ms  over 16.7 ms: 34.9%
+power_triangle_play_sigma              median 16.21 ms (62 FPS) p99 22.40 ms  over 16.7 ms: 37.0%
+== change, THAI-Ben2-3d
+map_play_time                          median 11.51 ms (87 FPS) p99 20.21 ms  over 16.7 ms: 8.7%
+power_vs_degree_play_time              median 15.95 ms (63 FPS) p99 25.58 ms  over 16.7 ms: 36.3%
+power_triangle_play_sigma              median 16.93 ms (59 FPS) p99 27.12 ms  over 16.7 ms: 60.9%
+energy_by_degree_play_time             median 21.12 ms (47 FPS) p99 35.02 ms  over 16.7 ms: 99.3%
+energy_by_degree_play_sigma            median 30.97 ms (32 FPS) p99 45.68 ms  over 16.7 ms: 100.0%
+== main, THAI-Ben2-3d
+map_play_time                          median 11.29 ms (89 FPS) p99 20.64 ms  over 16.7 ms: 5.9%
+power_vs_degree_play_time              median 16.12 ms (62 FPS) p99 24.54 ms  over 16.7 ms: 40.5%
+power_triangle_play_sigma              median 16.33 ms (61 FPS) p99 30.32 ms  over 16.7 ms: 41.2%
+== change, THAI-Ben2-3d
+map_play_time                          median 11.41 ms (88 FPS) p99 21.59 ms  over 16.7 ms: 8.0%
+power_vs_degree_play_time              median 15.81 ms (63 FPS) p99 22.03 ms  over 16.7 ms: 33.6%
+power_triangle_play_sigma              median 16.82 ms (59 FPS) p99 22.57 ms  over 16.7 ms: 54.0%
+energy_by_degree_play_time             median 20.37 ms (49 FPS) p99 30.27 ms  over 16.7 ms: 97.9%
+energy_by_degree_play_sigma            median 31.17 ms (32 FPS) p99 45.60 ms  over 16.7 ms: 100.0%
+== change, W5
+energy_by_degree_play_time             median 21.96 ms (46 FPS) p99 35.32 ms  over 16.7 ms: 97.6%
+== change, W5
+energy_by_degree_play_time             median 22.21 ms (45 FPS) p99 43.81 ms  over 16.7 ms: 98.3%

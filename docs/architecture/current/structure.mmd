@@ -191,6 +191,8 @@ flowchart LR
     nIUQU5V3DTVO2K["GpuArchive"]:::classNode
     nXNMAW4ICNKCXY["canvas.py"]:::moduleNode
     nHKNXQ7BQKNYL2["Canvas"]:::classNode
+    nIYFPXS4ERB2YI["cascade.py"]:::moduleNode
+    nVOB55PNAKWMFK["Flux"]:::classNode
     nT4ZHP4ZKXMMYE["catalog.py"]:::moduleNode
     nQZ66Q3JRKMCWS["Coordinate"]:::classNode
     nVKMD3EZ3LLC5C["Quantity"]:::classNode
@@ -199,20 +201,20 @@ flowchart LR
     nZ7K4NJ77WCR5E["controls.py"]:::moduleNode
     nKMT327K5Q7X2S["Controls"]:::classNode
     n5LU4RL6GFCSVC["engine.py"]:::moduleNode
-    nZNYILIAUAX4RG["Uploader"]:::classNode
-    n3VEXYAFX5KPIA["Memo"]:::classNode
-    nJ5ZV3PZTQ2E5A["CoordPlan"]:::classNode
-    nP5NRMUAPS7RPO["Plan"]:::classNode
-    nWKNP4PDCUDS4Y["GridPlan"]:::classNode
-    nJCGSXODAPGDOQ["SpectralPlan"]:::classNode
-    nJNH42T7ZMLHBK["Engine"]:::classNode
+    nVWSRQKXYCJB7S["Uploader"]:::classNode
+    nNC65KOFUNBI7S["Memo"]:::classNode
+    nM32D5JHV2OPT6["CoordPlan"]:::classNode
+    nWKS5J5PG47FFS["Plan"]:::classNode
+    nYTIBXFZZPIREE["GridPlan"]:::classNode
+    nLJ26FADZAN2MI["SpectralPlan"]:::classNode
+    n6L5IGLI62BHIC["Engine"]:::classNode
     nBXJKZXJVWP2QQ["frames.py"]:::moduleNode
-    nJWYJIKVJG3EHO["Frames"]:::classNode
+    nSCYUI6L2QLFKI["Frames"]:::classNode
     nX4QN2MU4KT6C4["layout.py"]:::moduleNode
     nA7M4BP7MUSUIY["Box"]:::classNode
     n7ZZ7JGZPBNLBW["Layout"]:::classNode
     nOEYNWXPDF7GNM["measure.py"]:::moduleNode
-    nOOYPTDZP3257K["Measure"]:::classNode
+    nEL7FTFMOLPUOQ["Measure"]:::classNode
     n6CXYDFDEW2IMS["opening.py"]:::moduleNode
     nRVTCV26IPOWPA["Opening"]:::classNode
     nSBSGVWHGRSW6C["overlays.py"]:::moduleNode
@@ -220,13 +222,13 @@ flowchart LR
     nZVFL2XLO7HTAY["pieces.py"]:::moduleNode
     n44EQYCIKIGIPY["Piece"]:::classNode
     n7DQVNBJPAHHJA["Plot"]:::classNode
-    nDDCZBDEB5FQZO["About"]:::classNode
-    nODFDEA5JUX3YK["Carried"]:::classNode
-    nRORERZCRZCLIA["ColourBar"]:::classNode
-    nCS2ULJFLVFJKE["Track"]:::classNode
-    nBMPYBXUPKRC4E["Panel"]:::classNode
-    n34ESQ2IQEMF2C["Status"]:::classNode
-    nC4EMTPTSNU7MS["Shortcuts"]:::classNode
+    n7IWQ3IQBIX3PQ["About"]:::classNode
+    nDK7HDUPM2OEKS["Carried"]:::classNode
+    nDBRFPD3ZWHM6Q["ColourBar"]:::classNode
+    nKXW6IDCDGXKLM["Track"]:::classNode
+    nLMHFDXU4XTRZS["Panel"]:::classNode
+    nET5P22PIUTN64["Status"]:::classNode
+    nMQS5DBQIFOXQ4["Shortcuts"]:::classNode
     nZGVXDN4CSXCPM["state.py"]:::moduleNode
     nVRGS25TRVWUPE["State"]:::classNode
     nSIXDWPVYJKLLC["strokes.py"]:::moduleNode
@@ -234,7 +236,7 @@ flowchart LR
     nZZ2VZSMQ5IETC["terrain.py"]:::moduleNode
     nOVEEJJMIM6UEM["Terrain"]:::classNode
     nDK3CTXRLV7XIW["window.py"]:::moduleNode
-    nNDXOBYD2JYPUY["Options"]:::classNode
+    nYKB3YPZAXJ77Q["Options"]:::classNode
     nCFD5DVLQQOT2W["held#95;suarez#95;climate.py"]:::moduleNode
     nYMMPAOKP3EFZW["SectionScale"]:::classNode
     nSHDHYNZWGX6T4["matplotlib#95;renderer.py"]:::moduleNode
@@ -674,6 +676,8 @@ flowchart LR
     n2Z2YV5Z46RVUM --> nIUQU5V3DTVO2K
     nIP4A23JWDKJYC --> nXNMAW4ICNKCXY
     nXNMAW4ICNKCXY --> nHKNXQ7BQKNYL2
+    nIP4A23JWDKJYC --> nIYFPXS4ERB2YI
+    nIYFPXS4ERB2YI --> nVOB55PNAKWMFK
     nIP4A23JWDKJYC --> nT4ZHP4ZKXMMYE
     nT4ZHP4ZKXMMYE --> nQZ66Q3JRKMCWS
     nT4ZHP4ZKXMMYE --> nVKMD3EZ3LLC5C
@@ -682,20 +686,20 @@ flowchart LR
     nIP4A23JWDKJYC --> nZ7K4NJ77WCR5E
     nZ7K4NJ77WCR5E --> nKMT327K5Q7X2S
     nIP4A23JWDKJYC --> n5LU4RL6GFCSVC
-    n5LU4RL6GFCSVC --> nZNYILIAUAX4RG
-    n5LU4RL6GFCSVC --> n3VEXYAFX5KPIA
-    n5LU4RL6GFCSVC --> nJ5ZV3PZTQ2E5A
-    n5LU4RL6GFCSVC --> nP5NRMUAPS7RPO
-    n5LU4RL6GFCSVC --> nWKNP4PDCUDS4Y
-    n5LU4RL6GFCSVC --> nJCGSXODAPGDOQ
-    n5LU4RL6GFCSVC --> nJNH42T7ZMLHBK
+    n5LU4RL6GFCSVC --> nVWSRQKXYCJB7S
+    n5LU4RL6GFCSVC --> nNC65KOFUNBI7S
+    n5LU4RL6GFCSVC --> nM32D5JHV2OPT6
+    n5LU4RL6GFCSVC --> nWKS5J5PG47FFS
+    n5LU4RL6GFCSVC --> nYTIBXFZZPIREE
+    n5LU4RL6GFCSVC --> nLJ26FADZAN2MI
+    n5LU4RL6GFCSVC --> n6L5IGLI62BHIC
     nIP4A23JWDKJYC --> nBXJKZXJVWP2QQ
-    nBXJKZXJVWP2QQ --> nJWYJIKVJG3EHO
+    nBXJKZXJVWP2QQ --> nSCYUI6L2QLFKI
     nIP4A23JWDKJYC --> nX4QN2MU4KT6C4
     nX4QN2MU4KT6C4 --> nA7M4BP7MUSUIY
     nX4QN2MU4KT6C4 --> n7ZZ7JGZPBNLBW
     nIP4A23JWDKJYC --> nOEYNWXPDF7GNM
-    nOEYNWXPDF7GNM --> nOOYPTDZP3257K
+    nOEYNWXPDF7GNM --> nEL7FTFMOLPUOQ
     nIP4A23JWDKJYC --> n6CXYDFDEW2IMS
     n6CXYDFDEW2IMS --> nRVTCV26IPOWPA
     nIP4A23JWDKJYC --> nSBSGVWHGRSW6C
@@ -703,13 +707,13 @@ flowchart LR
     nIP4A23JWDKJYC --> nZVFL2XLO7HTAY
     nZVFL2XLO7HTAY --> n44EQYCIKIGIPY
     nZVFL2XLO7HTAY --> n7DQVNBJPAHHJA
-    nZVFL2XLO7HTAY --> nDDCZBDEB5FQZO
-    nZVFL2XLO7HTAY --> nODFDEA5JUX3YK
-    nZVFL2XLO7HTAY --> nRORERZCRZCLIA
-    nZVFL2XLO7HTAY --> nCS2ULJFLVFJKE
-    nZVFL2XLO7HTAY --> nBMPYBXUPKRC4E
-    nZVFL2XLO7HTAY --> n34ESQ2IQEMF2C
-    nZVFL2XLO7HTAY --> nC4EMTPTSNU7MS
+    nZVFL2XLO7HTAY --> n7IWQ3IQBIX3PQ
+    nZVFL2XLO7HTAY --> nDK7HDUPM2OEKS
+    nZVFL2XLO7HTAY --> nDBRFPD3ZWHM6Q
+    nZVFL2XLO7HTAY --> nKXW6IDCDGXKLM
+    nZVFL2XLO7HTAY --> nLMHFDXU4XTRZS
+    nZVFL2XLO7HTAY --> nET5P22PIUTN64
+    nZVFL2XLO7HTAY --> nMQS5DBQIFOXQ4
     nIP4A23JWDKJYC --> nZGVXDN4CSXCPM
     nZGVXDN4CSXCPM --> nVRGS25TRVWUPE
     nIP4A23JWDKJYC --> nSIXDWPVYJKLLC
@@ -717,7 +721,7 @@ flowchart LR
     nIP4A23JWDKJYC --> nZZ2VZSMQ5IETC
     nZZ2VZSMQ5IETC --> nOVEEJJMIM6UEM
     nIP4A23JWDKJYC --> nDK3CTXRLV7XIW
-    nDK3CTXRLV7XIW --> nNDXOBYD2JYPUY
+    nDK3CTXRLV7XIW --> nYKB3YPZAXJ77Q
     n27HUT5DJ4WGUK --> nCFD5DVLQQOT2W
     nCFD5DVLQQOT2W --> nYMMPAOKP3EFZW
     n27HUT5DJ4WGUK --> nSHDHYNZWGX6T4

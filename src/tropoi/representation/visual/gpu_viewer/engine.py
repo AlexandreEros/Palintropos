@@ -646,8 +646,8 @@ __global__ void label_ground(const unsigned int* __restrict__ frame, const float
 // pixels along the coordinate; first/last: the segments that can touch each pixel.
 __global__ void present_line(const float* __restrict__ V, const float* __restrict__ pos, int n,
                              const int* __restrict__ first, const int* __restrict__ last, int profile,
-                             float dot, int pw, int ph, const float* __restrict__ lim, unsigned int back,
-                             unsigned int ink, unsigned int* __restrict__ out)
+                             float dot, int apart, int over, int pw, int ph, const float* __restrict__ lim,
+                             unsigned int back, unsigned int ink, unsigned int* __restrict__ out)
 {
     int px = blockIdx.x * blockDim.x + threadIdx.x, py = blockIdx.y;
     if (px >= pw || py >= ph) return;
@@ -661,12 +661,14 @@ __global__ void present_line(const float* __restrict__ V, const float* __restric
         float xb = pos[i + 1], yb = (V[i + 1] - lo) * s;
         if (isnan(yb)) continue;
         if (dot > 0.f) a = fmaxf(a, dot + 0.5f - hypotf(x - xb, y - yb));
-        if (isnan(ya)) continue;
+        if (isnan(ya) || i < apart) continue;
         float dx = xb - xa, dy = yb - ya, q = dx * dx + dy * dy;
         float t = q > 0.f ? fminf(fmaxf(((x - xa) * dx + (y - ya) * dy) / q, 0.f), 1.f) : 0.f;
         a = fmaxf(a, 1.4f - hypotf(x - xa - t * dx, y - ya - t * dy));
     }
-    out[(long long)py * pw + px] = a > 0.f ? blend(back, ink, fminf(a, 1.f)) : back;
+    unsigned int* o = out + (long long)py * pw + px;
+    unsigned int under = over ? *o : back;
+    *o = a > 0.f ? blend(under, ink, fminf(a, 1.f)) : under;
 }
 
 }
@@ -1245,14 +1247,15 @@ class SpectralPlan:
 
     @property
     def q(self) -> Quantity:
-        return QUANTITIES[self.sp.id]
+        return QUANTITIES[self.sp.of or self.sp.id]
 
 
 def make_spectral_plan(info, sel, interpolate_time=False) -> SpectralPlan:
-    """``sel``: domain "spectral"; quantity; value power (default) or amplitude (magnitude and
-    phase); scale log or linear; time and vertical as on the grid; degree and order each x, y,
-    fixed (``value``, an integer) or, for power, reduce (``op`` sum, min or max over the band)."""
-    sp = spectrum_of(info, sel["quantity"])
+    """``sel``: domain "spectral"; quantity (``spectrum`` for another one of its coefficients); value
+    power (default) or amplitude (magnitude and phase); scale log or linear; time and vertical as on the
+    grid; degree and order each x, y, fixed (``value``, an integer) or, for power, reduce (``op`` sum,
+    min or max over the band)."""
+    sp = spectrum_of(info, sel.get("spectrum", sel["quantity"]))
     value = sel.get("value", "power")
     if value not in SPECTRAL_VALUES:
         raise SelectionError(f"unknown spectral value {value!r}")
@@ -1697,7 +1700,7 @@ class Engine:
         plan = plan or make_spectral_plan(self.info, sel, interpolate_time)
         g, co, sp, info = plan.taps, plan.coords, plan.sp, self.info
         L, nk, st = self.L, self.nk, self.stream
-        src, ss, sr, rowbase = self._source(QUANTITIES[sp.id])
+        src, ss, sr, rowbase = self._source(QUANTITIES[sp.of or sp.id])
         fields = sp.fields
         bkind = [0] * len(fields)
         brow0 = [rowbase.get(f, -1) for f in fields]
@@ -1947,17 +1950,21 @@ class Engine:
                                                 np.uint32(nan_rgba), out))
 
     def present_line(self, values, geometry, out, profile=False, dots=False, limits=None, signed=False,
-                     exact_limits=False, back=0xFF1C1816, ink=0xFFFFC070):
+                     exact_limits=False, back=0xFF1C1816, ink=0xFFFFC070, behind=(), apart=0):
         """A line plot of a 1-D result; ``geometry`` is display.line_geometry on the device.
-        The value axis is widened by 5 % unless ``exact_limits``."""
+        The value axis is widened by 5 % unless ``exact_limits``. ``behind`` holds other lines on the
+        same axes, (values, ink), drawn first and without dots; the first ``apart`` samples are joined
+        to nothing."""
         with self.stream:
             self._limits(values, limits, line=not exact_limits, zero=signed, pad=0.05)
             ph, pw = out.shape
             pos, first, last = geometry
-            self.k_present_line(((pw + 127) // 128, ph), (128,),
-                                (values, pos, np.int32(values.size), first, last, np.int32(profile),
-                                 np.float32(2.4 if dots else 0.0), np.int32(pw), np.int32(ph), self.lim,
-                                 np.uint32(back), np.uint32(ink), out))
+            for k, (v, colour) in enumerate((*behind, (values, ink))):
+                dot = 2.4 if dots and k == len(behind) else 0.0
+                self.k_present_line(((pw + 127) // 128, ph), (128,),
+                                    (v, pos, np.int32(v.size), first, last, np.int32(profile), np.float32(dot),
+                                     np.int32(apart), np.int32(k > 0), np.int32(pw), np.int32(ph), self.lim,
+                                     np.uint32(back), np.uint32(colour), out))
 
     def present_phase(self, values, ix, iy, out, limits=None, back=0xFFF2F2F2, nan_rgba=0xFF505050):
         """Magnitude and phase ``values`` (2, ny, nx) as hue (phase) and opacity (magnitude) over a
@@ -2002,6 +2009,16 @@ def lut_sequential(n=256):
     return _pack([[0.00, 0.050, 0.030, 0.230], [0.15, 0.230, 0.090, 0.450], [0.32, 0.250, 0.300, 0.560],
                   [0.50, 0.130, 0.520, 0.560], [0.68, 0.180, 0.700, 0.470], [0.84, 0.560, 0.840, 0.270],
                   [1.00, 0.990, 0.910, 0.150]], n)
+
+
+def lut_power(back, n=256):
+    """The sequential ramp fading into the colour ``back`` (r, g, b) at its low end, so that weak spectral
+    coefficients recede; a masked one has a colour of its own."""
+    seq, t = lut_sequential(n), np.minimum(np.linspace(0, 1.25, n), 1.0)
+    out = np.full(n, 0xFF000000, dtype=np.uint32)
+    for s, b in zip((0, 8, 16), back):
+        out |= np.round(b + t * ((seq >> s & 255).astype(float) - b)).astype(np.uint32) << np.uint32(s)
+    return out
 
 
 def lut_phase(n=256):

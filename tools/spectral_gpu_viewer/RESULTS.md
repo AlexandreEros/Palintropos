@@ -672,6 +672,25 @@ text takes a little longer (`gl_draw` median 0.8–1.0 ms against 0.5–0.7), an
 the texts update more of them (`ui_update` 90th percentile, median over the perspectives:
 1.7 ms before, 5.1 after).
 
+## Logarithmic spectra and the cascade of #162
+
+The Ben 2 capsule on the MX110 under WSL, the 1360 × 760 window, 300 frames per perspective,
+main (b967fa5) and the change (740dc35) in turn, twice each. The cascade was new, so main has no
+figure for it. Raw output: [`cascade-162.txt`](results/cascade-162.txt).
+
+| Perspective | Before: medians (ms) | Frames over 16.7 ms | After: medians (ms) | Frames over 16.7 ms |
+|---|---|---|---|---|
+| `map_play_time` | 11.7 / 11.3 | 9 / 6 % | 11.5 / 11.4 | 9 / 8 % |
+| `power_vs_degree_play_time` | 15.8 / 16.1 | 35 / 41 % | 16.0 / 15.8 | 36 / 34 % |
+| `power_triangle_play_sigma` | 16.2 / 16.3 | 37 / 41 % | 16.9 / 16.8 | 61 / 54 % |
+| `energy_by_degree_play_time` | | | 21.1 / 20.4 | 99 / 98 % |
+| `energy_by_degree_play_sigma` | | | 31.0 / 31.2 | 100 / 100 % |
+| `energy_by_degree_play_time`, Williamson 5 | | | 22.0 / 22.2 | 98 / 98 % |
+
+The map and the power by degree did not change. The triangle is about 0.6 ms slower in both pairs,
+and since it was already near 16.7 ms, more of its frames now miss it. The cascade runs at 45 to
+49 frames per second while time plays, and at 32 while σ plays.
+
 ## Native Windows
 
 Everything above ran under WSL2. The same MX110 was then used from Windows

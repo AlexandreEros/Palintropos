@@ -186,11 +186,3 @@ reason = "headless render of one selection, used by tools/spectral_gpu_viewer (p
 [[excluded]]
 function = "tropoi.numerics.cuda_libraries.install"
 reason = "import hook installed by the package initializer (tropoi/__init__.py), which finds pip's CUDA libraries when CuPy is imported; no workflow starts here"
-
-[[excluded]]
-function = "tropoi.representation.diagnostics.energy_flux.energy_transfer"
-reason = "energy transfer between scales of a saved state, called by its tests; the GPU viewer's cascade panels (issue #164) are to be its first workflow"
-
-[[excluded]]
-function = "tropoi.representation.diagnostics.energy_flux.energy_flux"
-reason = "running sum of energy_transfer, called by its tests; the GPU viewer's cascade panels (issue #164) are to be its first workflow"
