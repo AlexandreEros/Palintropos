@@ -27,9 +27,9 @@ import numpy as np
 
 from .archive import native_nodes
 from .catalog import COORDINATES, QUANTITIES, coordinates, has_vertical
-from .figures import latitude_text, level_text, longitude_text, power_label, pressure_unit, tick_text, tidy
+from .figures import latitude_text, level_text, longitude_text, power_label, surface_unit, tick_text, tidy
 from .overlays import nice_step
-from .surfaces import on_pressure
+from .surfaces import SURFACES, surface
 
 #: evaluated points (time x level x latitude x longitude) one frame may cost
 DEFAULT_BUDGET = 16_000_000
@@ -45,7 +45,7 @@ def expanded_count(info, sel, c, q):
         return 1
     if c in ("degree", "order"):
         return info.l_max + 1
-    linear_fold = part.get("op", "mean") == "mean" and q.linear and not on_pressure(sel)
+    linear_fold = part.get("op", "mean") == "mean" and q.linear and not surface(sel)
     if sel.get("weighting") and c != "vertical" and has_vertical(info, q):    # p_s weights: expanded
         linear_fold = False
     if c == "time":
@@ -69,7 +69,7 @@ def axis_counts(info, sel, pixels: dict, budget: int = DEFAULT_BUDGET):
         if role in ("x", "y"):
             if c == "time":
                 fixed_cost *= sel["time"]["last"] - sel["time"]["first"] + 1
-            elif c == "vertical" and on_pressure(sel):
+            elif c == "vertical" and surface(sel):
                 cont[c] = pixels[role]
             elif c == "vertical":
                 fixed_cost *= info.nlev
@@ -79,8 +79,8 @@ def axis_counts(info, sel, pixels: dict, budget: int = DEFAULT_BUDGET):
                 cont[c] = pixels[role]
         else:
             fixed_cost *= expanded_count(info, sel, c, q)
-            if c == "vertical" and on_pressure(sel):         # at least two levels, and ln p_s
-                fixed_cost *= 3
+            if c == "vertical" and surface(sel):   # at least two levels, and ln p_s; for a height also their Φ
+                fixed_cost *= 3 if surface(sel) == "pressure" else 6
     allowed = max(budget // max(fixed_cost, 1), 1)
     want = math.prod(cont.values()) if cont else 1
     if want > allowed:
@@ -125,7 +125,7 @@ def axis_spec(info, sel, c, n=None, sigma_scale="linear"):
     full = info.full_levels
     if sigma_scale not in SIGMA_SCALES:
         raise ValueError(sigma_scale)
-    if full[0] <= 0:                         # interfaces start at sigma = 0: no logarithm
+    if full[0] <= 0 or info.vertical == "height":     # interfaces start at sigma = 0: no logarithm
         sigma_scale = "linear"
     disp = full.copy() if sigma_scale == "linear" else np.log(full)
     faces = info.interfaces
@@ -136,13 +136,14 @@ def axis_spec(info, sel, c, n=None, sigma_scale="linear"):
     else:
         mid = (disp[1:] + disp[:-1]) / 2
         edges = np.concatenate([[disp[0] - (mid[0] - disp[0])], mid, [disp[-1] + (disp[-1] - mid[-1])]])
-    if info.vertical == "pressure":          # any pressure: a sample per pixel, evenly spaced on the scale
-        factor = pressure_unit(full[-1])[0]
+    if info.vertical in SURFACES:            # any value: a sample per pixel, evenly spaced on the scale
+        factor = surface_unit(info.vertical, full[-1])[0]
         ends = full[[0, -1]] * factor if sigma_scale == "linear" else np.log(full[[0, -1]] * factor)
         edges = np.linspace(*ends, n + 1)
         disp = (edges[1:] + edges[:-1]) / 2
         return dict(coordinate=c, positions=(disp if sigma_scale == "linear" else np.exp(disp)) / factor, display=disp,
-                    edges=edges, range=(edges[-1], edges[0]), uniform=True, scale=sigma_scale, linear=True, along="pressure",
+                    edges=edges, range=(edges[0], edges[-1]) if info.vertical == "height" else (edges[-1], edges[0]),
+                    uniform=True, scale=sigma_scale, linear=True, along=info.vertical,
                     label=info.vertical_label[:-1] + (", log scale)" if sigma_scale == "log" else ")"))
     if sigma_scale == "linear" and info.vertical == "σ":
         edges = np.clip(edges, 0.0, 1.0)
@@ -321,7 +322,7 @@ def ticks(spec, npx: int, max_ticks: int = 8):
     elif spec["scale"] == "linear":
         lo, hi = sorted((d0, d1))
         step = nice_step((hi - lo) / max_ticks)
-        out += [(px(k * step), f"{k * step:g}")
+        out += [(px(k * step), tidy(f"{k * step:g}"))
                 for k in range(math.ceil(lo / step - 1e-9), math.floor(hi / step + 1e-9) + 1)]
     else:
         lo, hi = sorted((d0, d1))

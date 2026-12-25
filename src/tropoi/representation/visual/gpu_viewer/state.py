@@ -15,9 +15,10 @@ import numpy as np
 
 from . import surfaces
 from .archive import fmt_time, gauss_nodes, sigma_label
-from .catalog import (COORDINATES, COORDS, DOMAINS, NO_INTERFACE_MEAN, NO_PRESSURE_MEAN, NO_QUADRATURE, NO_VERTICAL_MEAN,
+from .catalog import (COORDINATES, COORDS, DOMAINS, NO_INTERFACE_MEAN, NO_SURFACE_MEAN, NO_QUADRATURE, NO_VERTICAL_MEAN,
                       QUANTITIES, SAME, SPECTRA, SURFACE_PRESSURE, available, has_vertical, in_range,
                       layer_weights, unavailable)
+from .surfaces import SURFACES
 
 ROLE_BUTTONS = ("x", "y", "slice", "mean", "min", "max")
 REDUCTIONS = ("mean", "min", "max")
@@ -45,8 +46,9 @@ class State:
     def __init__(self, info, quantity=None):
         self.archive = info
         #: what the vertical is where the quantity has a choice (``vertical_choices``); ``ps``: the least,
-        #: greatest and typical surface pressure of the run (Pa), which pressure needs (:meth:`know_ps`)
-        self.vertical, self.ps = "σ", None
+        #: greatest and typical surface pressure of the run (Pa), and ``heights``: the least and greatest height
+        #: with a value and the typical one of each level (m); pressure and height need them (:meth:`learn`)
+        self.vertical, self.ps, self.heights = "σ", None, None
         qs, quantity = [q.id for q in available(info)], here(info, quantity)
         self.quantity = quantity if quantity in qs else next(q for q in ("temperature", "zeta", *qs) if q in qs)
         info = self.info
@@ -85,10 +87,10 @@ class State:
 
     @property
     def info(self):
-        """The archive on the axes the current quantity is shown on: those it is saved on, or pressure in
-        place of σ where that is chosen and the quantity has it."""
-        if self.vertical == "pressure" and self.ps and "pressure" in self.vertical_choices():
-            return self.archive.at_pressure(self.ps)
+        """The archive on the axes the current quantity is shown on: those it is saved on, or pressure or
+        height in place of σ where that is chosen and the quantity has it."""
+        if self.knows(self.vertical) and self.vertical in self.vertical_choices():
+            return self.archive.on_surfaces(self.vertical, self.heights if self.vertical == "height" else self.ps)
         return self.archive.on(self.q)
 
     def vertical_choices(self) -> tuple:
@@ -96,21 +98,36 @@ class State:
         own = self.archive.on(self.q)
         if not has_vertical(own, self.q):
             return ()
-        return (own.vertical,) + (("pressure",) if not self.no_pressure() else ())
+        return (own.vertical,) + tuple(k for k in SURFACES if not self.not_on(k))
 
-    def no_pressure(self) -> str:
-        """Why the current plot cannot be on pressure; empty when it can."""
-        return "coefficients belong to σ surfaces" if self.spectral else surfaces.refusal(self.archive, self.quantity)
+    def not_on(self, kind) -> str:
+        """Why the current plot cannot have the vertical coordinate ``kind``; empty when it can."""
+        if kind in SURFACES:
+            return "coefficients belong to σ surfaces" if self.spectral else surfaces.refusal(self.archive, self.quantity, kind)
+        own = self.archive.on(self.q)
+        if not has_vertical(own, self.q):
+            return "it has no vertical coordinate"
+        if kind == own.vertical:
+            return ""
+        return "it is saved by depth in the ground" if own.vertical == "depth" else "only the ground has depths"
 
-    def know_ps(self, low, high):
-        """Take the extremes of ln pₛ in each of the run's saved states."""
-        self.ps = surfaces.typical_ps(low, high)
+    def knows(self, kind) -> bool:
+        """The run has been read for what surfaces of constant ``kind`` need."""
+        return kind in SURFACES and self.ps is not None and (kind == "pressure" or self.heights is not None)
+
+    def learn(self, kind, engine):
+        """Take what surfaces of constant ``kind`` need from ``engine``: the extremes of ln pₛ and of the
+        geopotential of the levels, in each of the run's saved states. Read once."""
+        if kind in SURFACES and self.ps is None:
+            self.ps = surfaces.typical_ps(*engine.log_ps()[:2])
+        if kind == "height" and self.heights is None:
+            self.heights = surfaces.typical_heights(*engine.level_geopotential()[:2], self.archive.gravity)
 
     def set_vertical(self, kind):
         """Make ``kind`` the vertical coordinate; a slice stays at about the same level. It holds for every
         quantity that has it; the others stay on their own and keep the choice for the next one."""
-        if kind == "pressure" and self.no_pressure():
-            return f"{self.q.name}: {self.no_pressure()}"
+        if self.not_on(kind):
+            return f"{self.q.name}: {self.not_on(kind)}"
         old, was = self.info, self.playing
         self.vertical = kind
         self._arrive(old)
@@ -123,8 +140,8 @@ class State:
         self._arrive(old)
 
     def _arrive(self, old):
-        """After a change from the axes ``old``: stay at the nearest time and, between σ and pressure, at the
-        same level for the run's typical surface pressure; another vertical starts from its whole column."""
+        """After a change from the axes ``old``: stay at the nearest time and, between σ, pressure and height, at
+        the same level of the run's typical column; another vertical starts from its whole column."""
         times, new = [self.value["time"], *self.trange], self.info
         if new is old:
             return
@@ -136,8 +153,8 @@ class State:
             self.trange = [0, new.times.size - 1] if whole else near[1:]
         lv, was = new.full_levels, old.full_levels
         if lv is not None and not (was is not None and np.array_equal(lv, was)):
-            if {new.vertical, old.vertical} == {"σ", "pressure"} and was is not None and self.ps:
-                at = self.value["vertical"] * (self.ps[2] if new.vertical == "pressure" else 1 / self.ps[2])
+            if new.vertical != old.vertical and {new.vertical, old.vertical} <= {"σ", *SURFACES} and was is not None:
+                at = surfaces.convert(self.archive, self.value["vertical"], old.vertical, new.vertical, self.ps, self.heights)
                 self.value["vertical"] = float(np.clip(at, lv[0], lv[-1]))
             elif new.vertical == old.vertical and was is not None:
                 self.value["vertical"] = float(np.clip(self.value["vertical"], lv[0], lv[-1]))
@@ -150,8 +167,8 @@ class State:
 
     @property
     def log(self):
-        """The vertical is on a log scale (an axis that starts at zero cannot be)."""
-        return self.sigma_scale == "log" and self.info.full_levels[0] > 0
+        """The vertical is on a log scale (a height, or an axis that starts at zero, cannot be)."""
+        return self.sigma_scale == "log" and self.info.vertical != "height" and self.info.full_levels[0] > 0
 
     def full_ranges(self):
         """Whole ranges: sigma from the top to the bottom interface (the whole column; the
@@ -274,8 +291,10 @@ class State:
             for c in ("latitude", "longitude"):
                 if self.chosen[c] == "reduce":
                     self.chosen[c] = "slice"
-        if old.vertical == "pressure" and self.ps and not self.no_pressure():
-            self.set_vertical("pressure")
+        if self.knows(old.vertical):
+            axes = self.info
+            self.vertical = old.vertical
+            self._arrive(axes)
         self.selected = old.selected if self.role[old.selected] != "none" else "time"
 
     # -- domains -------------------------------------------------------------------
@@ -348,8 +367,8 @@ class State:
                 return False, f"a {button} of a complex coefficient is not defined (a mean is)"
             if c in ("latitude", "longitude"):
                 return True, ""
-        if button in REDUCTIONS and c == "vertical" and self.info.vertical == "pressure":
-            return False, NO_PRESSURE_MEAN
+        if button in REDUCTIONS and c == "vertical" and self.info.vertical in SURFACES:
+            return False, NO_SURFACE_MEAN.format(self.info.vertical)
         if button == "mean" and c == "vertical" and (self.info.interfaces is None
                                                      or self.info.interfaces.size != self.info.nlev + 1):
             return False, NO_INTERFACE_MEAN if self.info.gridded else NO_VERTICAL_MEAN
@@ -435,8 +454,9 @@ class State:
                 part["first"], part["last"] = self.rng[c]
             elif c == "time":
                 part["index"] = min(max(self.value["time"], 0.0), S - 1)
-            elif c == "vertical" and self.info.vertical == "pressure":
-                part.update(dict(pressure=self.value["vertical"]) if r == "slice" else dict(along="pressure"))
+            elif c == "vertical" and self.info.vertical in SURFACES:
+                kind = self.info.vertical
+                part.update({kind: self.value["vertical"]} if r == "slice" else dict(along=kind))
             elif c == "vertical" and r == "slice":
                 if self.info.gridded:              # native levels only, the nearest
                     part["level"] = int(np.argmin(np.abs(self.info.full_levels - self.value["vertical"])))

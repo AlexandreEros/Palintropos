@@ -13,6 +13,9 @@ from .catalog import COORDS
 from .controls import KEYS, LIMIT_MODES
 from .state import DERIVED, FLUXES, ROLE_BUTTONS, STORED, SURFACE
 
+#: the choices of the vertical coordinate and the widths of their buttons
+VERTICALS = {"σ": 30, "pressure": 68, "height": 56, "depth": 52}
+
 #: the smallest window: a map of 948 x 474 pixels, exactly 2:1, beside the panel
 SMALLEST = (1360, 760)
 PANEL, LEFT, TOP = 336, 62, 70
@@ -197,8 +200,9 @@ class Layout:
         out["whole_band"] = middle(x + self.inner - 100, self.band_y, 100, 18)
         for k, (b, w) in enumerate((("sigma", 66), ("smooth", 62), ("snap", 50), ("mass", 94))):
             out[b] = middle(x + (0, 71, 138, 193)[k], self.options_y + 26, w, 22)
-        out["vertical:σ"] = middle(x + self.inner - 101, self.options_y - 1, 30, 21)
-        out["vertical:pressure"] = middle(x + self.inner - 71, self.options_y - 1, 68, 21)
+        left = x + self.inner - 3 - sum(VERTICALS.values())
+        for b, w in VERTICALS.items():
+            out["vertical:" + b], left = middle(left, self.options_y - 1, w, 21), left + w
         if s.spectral:
             for k, (b, w) in enumerate((("value:power", 60), ("value:amplitude", 146), ("log", 72))):
                 out[b] = middle(x + (3, 63, 214)[k], self.options_y + 75, w, 21)

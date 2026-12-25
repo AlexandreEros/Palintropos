@@ -56,6 +56,9 @@ flowchart LR
         n_tropoi_orepresentation_ovisual_ogpu__viewer_ocascade_oFlux{{"Flux"}}
         n_tropoi_orepresentation_ovisual_ogpu__viewer_ocascade_oFlux_o____init____["Flux.#95;#95;init#95;#95;()"]
     end
+    subgraph g_tropoi_orepresentation_ovisual_ogpu__viewer_ocatalog["representation.visual.gpu#95;viewer.catalog"]
+        n_tropoi_orepresentation_ovisual_ogpu__viewer_ocatalog_ounavailable["unavailable()"]
+    end
     subgraph g_tropoi_orepresentation_ovisual_ogpu__viewer_ocontrols["representation.visual.gpu#95;viewer.controls"]
         n_tropoi_orepresentation_ovisual_ogpu__viewer_ocontrols_oControls{{"Controls"}}
         n_tropoi_orepresentation_ovisual_ogpu__viewer_ocontrols_oControls_o____init____["Controls.#95;#95;init#95;#95;()"]
@@ -105,8 +108,8 @@ flowchart LR
         n_tropoi_orepresentation_ovisual_ogpu__viewer_ostrokes_oLineLayer_o____init____["LineLayer.#95;#95;init#95;#95;()"]
     end
     subgraph g_tropoi_orepresentation_ovisual_ogpu__viewer_osurfaces["representation.visual.gpu#95;viewer.surfaces"]
-        n_tropoi_orepresentation_ovisual_ogpu__viewer_osurfaces_oon__pressure["on#95;pressure()"]
         n_tropoi_orepresentation_ovisual_ogpu__viewer_osurfaces_orefusal["refusal()"]
+        n_tropoi_orepresentation_ovisual_ogpu__viewer_osurfaces_osurface["surface()"]
     end
     subgraph g_tropoi_orepresentation_ovisual_ogpu__viewer_oterrain["representation.visual.gpu#95;viewer.terrain"]
         n_tropoi_orepresentation_ovisual_ogpu__viewer_oterrain_ocapsule__terrain["capsule#95;terrain()"]
@@ -193,6 +196,7 @@ flowchart LR
     n_tropoi_orepresentation_ovisual_ogpu__viewer_opicker_ochoose --> n_tropoi_orepresentation_ovisual_ogpu__viewer_opicker_omatching
     n_tropoi_orepresentation_ovisual_ogpu__viewer_ostate_oState -->|#95;#95;init#95;#95;| n_tropoi_orepresentation_ovisual_ogpu__viewer_ostate_oState_o____init____
     n_tropoi_orepresentation_ovisual_ogpu__viewer_ostrokes_oLineLayer -->|#95;#95;init#95;#95;| n_tropoi_orepresentation_ovisual_ogpu__viewer_ostrokes_oLineLayer_o____init____
+    n_tropoi_orepresentation_ovisual_ogpu__viewer_osurfaces_orefusal --> n_tropoi_orepresentation_ovisual_ogpu__viewer_ocatalog_ounavailable
     n_tropoi_orepresentation_ovisual_ogpu__viewer_oterrain_ocapsule__terrain --> n_tropoi_orepresentation_oarchive_oprepared__terrain_oload__prepared__terrain
     n_tropoi_orepresentation_ovisual_ogpu__viewer_oterrain_ocapsule__terrain -->|instantiate| n_tropoi_orepresentation_oarchive_otrop_oTrop
     n_tropoi_orepresentation_ovisual_ogpu__viewer_oterrain_ocapsule__terrain --> n_tropoi_orepresentation_ovisual_ogpu__viewer_oterrain_oterrain__of
@@ -215,7 +219,7 @@ flowchart LR
     n_tropoi_orepresentation_ovisual_ogpu__viewer_owindow_orun --> n_tropoi_orepresentation_ovisual_ogpu__viewer_otheme_orgb
     n_tropoi_orepresentation_ovisual_ogpu__viewer_owindow_orun --> n_tropoi_orepresentation_ovisual_ogpu__viewer_owording_osamples
     n_tropoi_orepresentation_ovisual_ogpu__viewer_owindow_orun --> n_tropoi_orepresentation_ovisual_ogpu__viewer_owording_ounits
-    n_tropoi_orepresentation_ovisual_ogpu__viewer_owording_osamples --> n_tropoi_orepresentation_ovisual_ogpu__viewer_osurfaces_oon__pressure
+    n_tropoi_orepresentation_ovisual_ogpu__viewer_owording_osamples --> n_tropoi_orepresentation_ovisual_ogpu__viewer_osurfaces_osurface
     classDef root stroke-width:3px
     classDef truncated stroke-dasharray:4 3
     class n_tropoi_ocli_omain_o__cmd__viewer root

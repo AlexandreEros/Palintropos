@@ -69,6 +69,7 @@ software, never a planetary result:
 - **opt-in** — `tropoi viewer` shows primitive-equation runs on surfaces of constant pressure, or with
   pressure as an axis (`--slice pressure=250hPa`, or the picker of the vertical): linear in ln σ
   between levels, as in `pe_surfaces`, with separate colours below the ground and outside the levels.
+  Geopotential height is a third choice (`--slice height=5km`), with isobars for pressure.
 - **opt-in** — `tropoi viewer` draws spectra on logarithmic axes of degree and order, with the
   wavelength above. Kinetic energy by degree also shows its divergent part, the days before and
   two slopes to compare with, and below it the energy flux between scales, now and through the run.

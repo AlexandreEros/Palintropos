@@ -13,10 +13,11 @@ import pyglet
 from . import cascade, contours, display, icons, overlays
 from .catalog import COORDS
 from .controls import FIELDS, LIMIT_MODES
-from .figures import WIDE, exponent, limit_text, pressure_unit, unit_text, with_unit
-from .layout import Box, chip_width, middle
+from .figures import WIDE, exponent, limit_text, surface_unit, unit_text, with_unit
+from .layout import VERTICALS, Box, chip_width, middle
 from .overlays import LINES
 from .state import DERIVED, FLUXES, ROLE_BUTTONS, STORED, SURFACE, here
+from .surfaces import SURFACES
 from .theme import ACCENT, BACKGROUND, BORDER, COORDINATE, DIM, ON_ACCENT, PANEL, PLOT, RAISED, SOFT, TEXT, WELL
 from .wording import (axis_note, description, op_text, quantity_text, reduction_text, row_text, run_text, speed_text,
                       title, units, value_text)
@@ -413,7 +414,9 @@ class Track(Piece):
         if s.coord(k) != k:
             return [(s.frac(k, v), str(v)) for v in range(0, info.l_max + 1, max(1, -(-info.l_max // 7)))]
         if k == "vertical":
-            lv = info.full_levels * (pressure_unit(info.full_levels[-1])[0] if info.vertical == "pressure" else 1.0)
+            lv = info.full_levels
+            if info.vertical in SURFACES:
+                lv = lv * surface_unit(info.vertical, lv[-1])[0]
             lv = np.log(lv) if s.log else lv
             spec = dict(coordinate=k, range=(lv[0], lv[-1]), scale="log" if s.log else "linear")
             return display.ticks(spec, 1) if lv[-1] > lv[0] else []
@@ -535,15 +538,15 @@ class Panel(Piece):
         y = at.options_y
         self.head("vertical", y, "Vertical")
         now, choices = s.info.vertical, s.vertical_choices()
-        self.group("vertical", [self.boxes["vertical:σ"], self.boxes["vertical:pressure"]])
-        for v, text in (("σ", "σ"), ("pressure", "Pressure")):
+        self.group("vertical", [self.boxes["vertical:" + v] for v in VERTICALS])
+        for v, text in zip(VERTICALS, ("σ", "Pressure", "Height", "Depth")):
             self.button("vertical:" + v, self.boxes["vertical:" + v], text, there and now == v, v in choices, plain=True)
-        levels = there and now != "pressure"          # what follows is about native levels
+        levels = there and now not in SURFACES        # what follows is about native levels
         axis = levels and s.role["vertical"] in ("x", "y")
-        self.button("sigma", self.boxes["sigma"], "Log axis", s.sigma_scale == "log" and there, there)
+        self.button("sigma", self.boxes["sigma"], "Log axis", s.sigma_scale == "log" and there and now != "height", there and now != "height")
         self.button("smooth", self.boxes["smooth"], "Smooth", st["smooth"] and levels, axis)
         self.button("snap", self.boxes["snap"], "Snap", s.snap and levels, levels and not s.info.gridded)
-        weights = s.info.solver == "pe" and "ln_ps" in s.info.fields and now != "pressure"
+        weights = s.info.solver == "pe" and "ln_ps" in s.info.fields and now not in SURFACES
         self.button("mass", self.boxes["mass"], "pₛ-weighted", s.mass, weights)
         if not s.spectral:
             return

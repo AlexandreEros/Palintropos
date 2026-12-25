@@ -3304,10 +3304,6 @@
         },
         {
           "kind": "method",
-          "name": "at_pressure"
-        },
-        {
-          "kind": "method",
           "name": "level_text"
         },
         {
@@ -3317,6 +3313,10 @@
         {
           "kind": "method",
           "name": "on"
+        },
+        {
+          "kind": "method",
+          "name": "on_surfaces"
         },
         {
           "kind": "property",
@@ -3815,6 +3815,10 @@
         },
         {
           "kind": "method",
+          "name": "_extremes"
+        },
+        {
+          "kind": "method",
           "name": "_gridded"
         },
         {
@@ -3888,6 +3892,10 @@
         {
           "kind": "method",
           "name": "legendre_shape"
+        },
+        {
+          "kind": "method",
+          "name": "level_geopotential"
         },
         {
           "kind": "method",
@@ -4236,7 +4244,7 @@
         },
         {
           "kind": "property",
-          "name": "on_pressure"
+          "name": "surface"
         }
       ],
       "module": "tropoi.representation.visual.gpu_viewer.opening",
@@ -4548,7 +4556,11 @@
         },
         {
           "kind": "method",
-          "name": "know_ps"
+          "name": "knows"
+        },
+        {
+          "kind": "method",
+          "name": "learn"
         },
         {
           "kind": "method",
@@ -4568,7 +4580,7 @@
         },
         {
           "kind": "method",
-          "name": "no_pressure"
+          "name": "not_on"
         },
         {
           "kind": "method",

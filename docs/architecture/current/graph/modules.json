@@ -1803,6 +1803,14 @@
         "module"
       ],
       "source": "tropoi.representation.visual.gpu_viewer.controls",
+      "target": "tropoi.representation.visual.gpu_viewer.surfaces"
+    },
+    {
+      "kind": "imports",
+      "scopes": [
+        "module"
+      ],
+      "source": "tropoi.representation.visual.gpu_viewer.controls",
       "target": "tropoi.representation.visual.gpu_viewer.wording"
     },
     {
@@ -2059,6 +2067,14 @@
         "module"
       ],
       "source": "tropoi.representation.visual.gpu_viewer.opening",
+      "target": "tropoi.representation.visual.gpu_viewer.surfaces"
+    },
+    {
+      "kind": "imports",
+      "scopes": [
+        "module"
+      ],
+      "source": "tropoi.representation.visual.gpu_viewer.opening",
       "target": "tropoi.representation.visual.views"
     },
     {
@@ -2155,6 +2171,14 @@
         "module"
       ],
       "source": "tropoi.representation.visual.gpu_viewer.pieces",
+      "target": "tropoi.representation.visual.gpu_viewer.surfaces"
+    },
+    {
+      "kind": "imports",
+      "scopes": [
+        "module"
+      ],
+      "source": "tropoi.representation.visual.gpu_viewer.pieces",
       "target": "tropoi.representation.visual.gpu_viewer.theme"
     },
     {
@@ -2212,6 +2236,22 @@
       ],
       "source": "tropoi.representation.visual.gpu_viewer.strokes",
       "target": "tropoi.representation.visual.gpu_viewer.surfaces"
+    },
+    {
+      "kind": "imports",
+      "scopes": [
+        "module"
+      ],
+      "source": "tropoi.representation.visual.gpu_viewer.surfaces",
+      "target": "tropoi.representation.visual.gpu_viewer.catalog"
+    },
+    {
+      "kind": "imports",
+      "scopes": [
+        "module"
+      ],
+      "source": "tropoi.representation.visual.gpu_viewer.surfaces",
+      "target": "tropoi.representation.visual.gpu_viewer.overlays"
     },
     {
       "kind": "imports",

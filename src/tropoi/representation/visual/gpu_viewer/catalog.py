@@ -25,6 +25,7 @@ COORDINATES = {c.name: c for c in (
     Coordinate("time", "Elapsed time (days of 86 400 s)", "time", True),
     Coordinate("vertical", "σ (native full levels)", "σ", True),
     Coordinate("pressure", "Pressure", "pressure", False),
+    Coordinate("height", "Geopotential height", "height", False),
     Coordinate("latitude", "Latitude (°N)", "latitude", False),
     Coordinate("longitude", "Longitude (°E)", "longitude", False),
     Coordinate("degree", "Total wavenumber n (degree)", "degree n", True),
@@ -49,7 +50,7 @@ NO_VERTICAL_MEAN = ("no vertical mean: this archive does not record its layer in
                     "native layer (Δσ) weights come from")
 NO_INTERFACE_MEAN = ("no vertical mean: the fluxes are saved at the layer interfaces, which have no "
                      "thickness to weight them by")
-NO_PRESSURE_MEAN = "no reduction over pressure is defined here: its surfaces meet the ground"
+NO_SURFACE_MEAN = "no reduction over {} is defined here: its surfaces meet the ground"
 NO_QUADRATURE = "this archive's native grid is not Gaussian, so no horizontal mean rule is defined"
 #: ``sel["weighting"]``: horizontal means weighted by surface pressure (the mass of a sigma layer
 #: per unit area is p_s dsigma / g), for quantities on sigma levels of a PE archive
@@ -130,7 +131,7 @@ def unavailable(info, qid) -> str:
     """Why this archive cannot show quantity ``qid``; empty when it can."""
     q = QUANTITIES[qid]
     if q.grid is not None:
-        return "" if q.grid in info.grids else "this archive does not hold it"
+        return "" if q.grid in info.grids else info.without.get(qid, "this archive does not hold it")
     missing = {f for k, f in q.bases if f and k not in ("chi", "static")} - set(info.fields)
     if q.id == "chi" and "delta" not in info.fields:
         missing = {"delta"}

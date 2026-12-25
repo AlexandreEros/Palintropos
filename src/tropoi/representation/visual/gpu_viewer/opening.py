@@ -21,11 +21,13 @@ from tropoi.representation.visual.views import parse_time
 from .archive import fmt_time
 from .catalog import COORDINATES, COORDS, DOMAINS, NOT_SPECTRAL, QUANTITIES, SAME, SPECTRA, unavailable
 from .state import State, here
+from .surfaces import SURFACES
 
 #: the options, in the order of the panel's buttons, and the button each one presses
 ROLES = {"x": "x", "y": "y", "slice": "slice", "mean": "mean", "min": "min", "max": "max", "sum": "mean"}
-#: units a pressure can be given in, the longer names first; Pa without one
+#: units a pressure or a height can be given in, the longer names first; Pa or m without one
 PRESSURES = dict(hPa=100.0, mbar=100.0, kPa=1000.0, bar=1.0e5, Pa=1.0)
+HEIGHTS = dict(km=1000.0, m=1.0)
 SPECTRAL = DOMAINS["horizontal"]["spectral"]
 
 
@@ -60,8 +62,8 @@ class Opening:
         for c in names:
             if names.count(c) > 1:
                 raise ValueError(f"{c} has more than one role: {', '.join('--' + o for d, o, _ in roles if d == c)}")
-        if {"vertical", "pressure"} <= set(names):
-            raise ValueError("pressure takes the place of vertical (σ or depth): name one or the other")
+        if len(set(names) & {"vertical", *SURFACES}) > 1:
+            raise ValueError("pressure and height take the place of vertical (σ or depth): name one of them")
         if set(names) & set(SPECTRAL) and set(names) & {"latitude", "longitude"}:
             raise ValueError("degree and order take the place of latitude and longitude: name one pair or the other")
         for c, option, _ in roles:
@@ -72,14 +74,15 @@ class Opening:
         return cls(quantity, tuple(roles)) if quantity or roles else None
 
     @property
-    def on_pressure(self) -> bool:
-        return any(c == "pressure" for c, _, _ in self.roles)
+    def surface(self) -> str:
+        """The surfaces it opens on: "pressure", "height" or neither."""
+        return next((c for c, _, _ in self.roles if c in SURFACES), "")
 
     def check(self, info) -> None:
         """What the run's metadata says against this selection, before any data is read; ValueError. Which
-        pressures have values is known only afterwards: here any has."""
+        pressures and heights have values is known only afterwards: here any has."""
         state = State(info)
-        state.ps = (1e-9, 1e12, 1e5)
+        state.ps, state.heights = (1e-9, 1e12, 1e5), (-1e9, 1e9, tuple(np.linspace(1e9, -1e9, info.nlev)))
         self.apply(state)
 
     def apply(self, state: State) -> None:
@@ -89,12 +92,13 @@ class Opening:
             state.set_quantity(self._quantity(state, spectral))
         if spectral:
             state.set_domain("spectral")
-        if self.on_pressure:
-            why = state.no_pressure() or ("" if state.ps else "its surface pressure is not known")
+        kind = self.surface
+        if kind:
+            why = state.not_on(kind) or ("" if state.knows(kind) else "the run has not been read for it")
             if why:
-                raise ValueError(f"{state.q.name} has no pressure coordinate: {why}")
-            state.set_vertical("pressure")
-        slots = {**{state.coord(c): c for c in COORDS}, "pressure": "vertical"}
+                raise ValueError(f"{state.q.name} has no {kind} coordinate: {why}")
+            state.set_vertical(kind)
+        slots = {**{state.coord(c): c for c in COORDS}, **dict.fromkeys(SURFACES, "vertical")}
         if any(option in ("x", "y") for _, option, _ in self.roles):
             for c in state.coords():
                 state.set_role(c, "slice")
@@ -154,8 +158,8 @@ def _value(state, c, name, text, end=False) -> float:
     info = state.info
     if c == "time":
         return float(_saved_state(info.times, text))
-    if name == "pressure":
-        return _pressure(info.full_levels, text)
+    if name in SURFACES:
+        return _surface(name, info.full_levels, text)
     try:
         v = float(text)
     except ValueError:
@@ -174,15 +178,17 @@ def _value(state, c, name, text, end=False) -> float:
     return v - 360 if c == "longitude" and v > 180 else v
 
 
-def _pressure(levels, text) -> float:
-    """``250hPa``, ``0.25bar`` or ``25000`` (Pa) in Pa, where the run has values."""
-    unit = next((u for u in PRESSURES if text.endswith(u)), "")
+def _surface(kind, levels, text) -> float:
+    """``250hPa``, ``0.25bar`` or ``25000`` (Pa) in Pa, or ``5km`` or ``5000`` (m) in m, where the run has values."""
+    units, base, example = ((PRESSURES, "Pa", "250hPa, or 25000 for pascals") if kind == "pressure" else
+                            (HEIGHTS, "m", "5km, or 5000 for metres"))
+    unit = next((u for u in units if text.endswith(u)), "")
     try:
-        v = float(text.removesuffix(unit)) * PRESSURES.get(unit, 1.0)
+        v = float(text.removesuffix(unit)) * units.get(unit, 1.0)
     except ValueError:
-        raise ValueError(f"{text!r} is not a pressure: write 250hPa, or 25000 for pascals") from None
+        raise ValueError(f"{text!r} is not a {kind}: write {example}") from None
     if not levels[0] <= v <= levels[-1]:
-        raise ValueError(f"this run has values from {levels[0]:.4g} to {levels[-1]:.6g} Pa")
+        raise ValueError(f"this run has values from {levels[0]:.4g} to {levels[-1]:.6g} {base}")
     return v
 
 
