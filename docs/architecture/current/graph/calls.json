@@ -6077,13 +6077,13 @@
     },
     {
       "kind": "call",
-      "source": "tropoi.representation.visual.gpu_viewer.archive.ArchiveInfo.at_pressure",
-      "target": "tropoi.representation.visual.gpu_viewer.surfaces.view"
+      "source": "tropoi.representation.visual.gpu_viewer.archive.ArchiveInfo.level_text",
+      "target": "tropoi.representation.visual.gpu_viewer.archive.sigma_label"
     },
     {
       "kind": "call",
-      "source": "tropoi.representation.visual.gpu_viewer.archive.ArchiveInfo.level_text",
-      "target": "tropoi.representation.visual.gpu_viewer.archive.sigma_label"
+      "source": "tropoi.representation.visual.gpu_viewer.archive.ArchiveInfo.on_surfaces",
+      "target": "tropoi.representation.visual.gpu_viewer.surfaces.view"
     },
     {
       "kind": "call",
@@ -6093,7 +6093,7 @@
     {
       "kind": "call",
       "source": "tropoi.representation.visual.gpu_viewer.archive.ArchiveInfo.vertical_label",
-      "target": "tropoi.representation.visual.gpu_viewer.figures.pressure_unit"
+      "target": "tropoi.representation.visual.gpu_viewer.figures.surface_unit"
     },
     {
       "kind": "constructor",
@@ -6773,7 +6773,7 @@
     {
       "kind": "call",
       "source": "tropoi.representation.visual.gpu_viewer.display.axis_counts",
-      "target": "tropoi.representation.visual.gpu_viewer.surfaces.on_pressure"
+      "target": "tropoi.representation.visual.gpu_viewer.surfaces.surface"
     },
     {
       "kind": "call",
@@ -6783,7 +6783,7 @@
     {
       "kind": "call",
       "source": "tropoi.representation.visual.gpu_viewer.display.axis_spec",
-      "target": "tropoi.representation.visual.gpu_viewer.figures.pressure_unit"
+      "target": "tropoi.representation.visual.gpu_viewer.figures.surface_unit"
     },
     {
       "kind": "call",
@@ -6828,7 +6828,7 @@
     {
       "kind": "call",
       "source": "tropoi.representation.visual.gpu_viewer.display.expanded_count",
-      "target": "tropoi.representation.visual.gpu_viewer.surfaces.on_pressure"
+      "target": "tropoi.representation.visual.gpu_viewer.surfaces.surface"
     },
     {
       "kind": "call",
@@ -6976,6 +6976,11 @@
       "target": "tropoi.representation.visual.gpu_viewer.engine._grid"
     },
     {
+      "kind": "instantiate",
+      "source": "tropoi.representation.visual.gpu_viewer.engine.Engine._evaluate",
+      "target": "tropoi.representation.visual.gpu_viewer.catalog.SelectionError"
+    },
+    {
       "kind": "self",
       "source": "tropoi.representation.visual.gpu_viewer.engine.Engine._evaluate",
       "target": "tropoi.representation.visual.gpu_viewer.engine.Engine._arrange"
@@ -7008,6 +7013,11 @@
     {
       "kind": "self",
       "source": "tropoi.representation.visual.gpu_viewer.engine.Engine._evaluate",
+      "target": "tropoi.representation.visual.gpu_viewer.engine.Engine.level_geopotential"
+    },
+    {
+      "kind": "self",
+      "source": "tropoi.representation.visual.gpu_viewer.engine.Engine._evaluate",
       "target": "tropoi.representation.visual.gpu_viewer.engine.Engine.log_ps"
     },
     {
@@ -7023,7 +7033,42 @@
     {
       "kind": "call",
       "source": "tropoi.representation.visual.gpu_viewer.engine.Engine._evaluate",
-      "target": "tropoi.representation.visual.gpu_viewer.surfaces.on_pressure"
+      "target": "tropoi.representation.visual.gpu_viewer.surfaces.refusal"
+    },
+    {
+      "kind": "call",
+      "source": "tropoi.representation.visual.gpu_viewer.engine.Engine._evaluate",
+      "target": "tropoi.representation.visual.gpu_viewer.surfaces.surface"
+    },
+    {
+      "kind": "self",
+      "source": "tropoi.representation.visual.gpu_viewer.engine.Engine._extremes",
+      "target": "tropoi.representation.visual.gpu_viewer.engine.Engine._chunk"
+    },
+    {
+      "kind": "self",
+      "source": "tropoi.representation.visual.gpu_viewer.engine.Engine._extremes",
+      "target": "tropoi.representation.visual.gpu_viewer.engine.Engine._setup"
+    },
+    {
+      "kind": "self",
+      "source": "tropoi.representation.visual.gpu_viewer.engine.Engine._extremes",
+      "target": "tropoi.representation.visual.gpu_viewer.engine.Engine.fetch"
+    },
+    {
+      "kind": "call",
+      "source": "tropoi.representation.visual.gpu_viewer.engine.Engine._extremes",
+      "target": "tropoi.representation.visual.gpu_viewer.engine.make_plan"
+    },
+    {
+      "kind": "call",
+      "source": "tropoi.representation.visual.gpu_viewer.engine.Engine._extremes",
+      "target": "tropoi.representation.visual.gpu_viewer.surfaces.field_bounds"
+    },
+    {
+      "kind": "call",
+      "source": "tropoi.representation.visual.gpu_viewer.engine.Engine._extremes",
+      "target": "tropoi.representation.visual.gpu_viewer.surfaces.sampling"
     },
     {
       "kind": "instantiate",
@@ -7167,33 +7212,13 @@
     },
     {
       "kind": "self",
-      "source": "tropoi.representation.visual.gpu_viewer.engine.Engine.log_ps",
-      "target": "tropoi.representation.visual.gpu_viewer.engine.Engine._chunk"
+      "source": "tropoi.representation.visual.gpu_viewer.engine.Engine.level_geopotential",
+      "target": "tropoi.representation.visual.gpu_viewer.engine.Engine._extremes"
     },
     {
       "kind": "self",
       "source": "tropoi.representation.visual.gpu_viewer.engine.Engine.log_ps",
-      "target": "tropoi.representation.visual.gpu_viewer.engine.Engine._setup"
-    },
-    {
-      "kind": "self",
-      "source": "tropoi.representation.visual.gpu_viewer.engine.Engine.log_ps",
-      "target": "tropoi.representation.visual.gpu_viewer.engine.Engine.fetch"
-    },
-    {
-      "kind": "call",
-      "source": "tropoi.representation.visual.gpu_viewer.engine.Engine.log_ps",
-      "target": "tropoi.representation.visual.gpu_viewer.engine.make_plan"
-    },
-    {
-      "kind": "call",
-      "source": "tropoi.representation.visual.gpu_viewer.engine.Engine.log_ps",
-      "target": "tropoi.representation.visual.gpu_viewer.surfaces.log_ps_bounds"
-    },
-    {
-      "kind": "call",
-      "source": "tropoi.representation.visual.gpu_viewer.engine.Engine.log_ps",
-      "target": "tropoi.representation.visual.gpu_viewer.surfaces.sampling"
+      "target": "tropoi.representation.visual.gpu_viewer.engine.Engine._extremes"
     },
     {
       "kind": "self",
@@ -7478,12 +7503,22 @@
     {
       "kind": "call",
       "source": "tropoi.representation.visual.gpu_viewer.engine.make_surface_plan",
+      "target": "tropoi.representation.visual.gpu_viewer.surfaces.height_window"
+    },
+    {
+      "kind": "call",
+      "source": "tropoi.representation.visual.gpu_viewer.engine.make_surface_plan",
       "target": "tropoi.representation.visual.gpu_viewer.surfaces.positions"
     },
     {
       "kind": "call",
       "source": "tropoi.representation.visual.gpu_viewer.engine.make_surface_plan",
       "target": "tropoi.representation.visual.gpu_viewer.surfaces.refusal"
+    },
+    {
+      "kind": "call",
+      "source": "tropoi.representation.visual.gpu_viewer.engine.make_surface_plan",
+      "target": "tropoi.representation.visual.gpu_viewer.surfaces.surface"
     },
     {
       "kind": "call",
@@ -7522,18 +7557,23 @@
     },
     {
       "kind": "call",
-      "source": "tropoi.representation.visual.gpu_viewer.figures.pressure_text",
-      "target": "tropoi.representation.visual.gpu_viewer.figures.pressure_unit"
-    },
-    {
-      "kind": "call",
-      "source": "tropoi.representation.visual.gpu_viewer.figures.pressure_text",
+      "source": "tropoi.representation.visual.gpu_viewer.figures.surface_text",
       "target": "tropoi.representation.visual.gpu_viewer.figures.small"
     },
     {
       "kind": "call",
-      "source": "tropoi.representation.visual.gpu_viewer.figures.pressure_text",
+      "source": "tropoi.representation.visual.gpu_viewer.figures.surface_text",
+      "target": "tropoi.representation.visual.gpu_viewer.figures.surface_unit"
+    },
+    {
+      "kind": "call",
+      "source": "tropoi.representation.visual.gpu_viewer.figures.surface_text",
       "target": "tropoi.representation.visual.gpu_viewer.figures.tidy"
+    },
+    {
+      "kind": "call",
+      "source": "tropoi.representation.visual.gpu_viewer.figures.surface_unit",
+      "target": "tropoi.representation.visual.gpu_viewer.figures.pressure_unit"
     },
     {
       "kind": "call",
@@ -7668,7 +7708,7 @@
     {
       "kind": "call",
       "source": "tropoi.representation.visual.gpu_viewer.frames.Frames.submit",
-      "target": "tropoi.representation.visual.gpu_viewer.surfaces.on_pressure"
+      "target": "tropoi.representation.visual.gpu_viewer.surfaces.surface"
     },
     {
       "kind": "call",
@@ -7753,7 +7793,12 @@
     {
       "kind": "call",
       "source": "tropoi.representation.visual.gpu_viewer.frames.render_png",
-      "target": "tropoi.representation.visual.gpu_viewer.surfaces.on_pressure"
+      "target": "tropoi.representation.visual.gpu_viewer.surfaces.surface"
+    },
+    {
+      "kind": "call",
+      "source": "tropoi.representation.visual.gpu_viewer.frames.render_png",
+      "target": "tropoi.representation.visual.gpu_viewer.surfaces.typical_heights"
     },
     {
       "kind": "call",
@@ -8048,12 +8093,12 @@
     {
       "kind": "call",
       "source": "tropoi.representation.visual.gpu_viewer.opening._value",
-      "target": "tropoi.representation.visual.gpu_viewer.opening._pressure"
+      "target": "tropoi.representation.visual.gpu_viewer.opening._saved_state"
     },
     {
       "kind": "call",
       "source": "tropoi.representation.visual.gpu_viewer.opening._value",
-      "target": "tropoi.representation.visual.gpu_viewer.opening._saved_state"
+      "target": "tropoi.representation.visual.gpu_viewer.opening._surface"
     },
     {
       "kind": "call",
@@ -8653,7 +8698,7 @@
     {
       "kind": "call",
       "source": "tropoi.representation.visual.gpu_viewer.pieces.Track.ticks",
-      "target": "tropoi.representation.visual.gpu_viewer.figures.pressure_unit"
+      "target": "tropoi.representation.visual.gpu_viewer.figures.surface_unit"
     },
     {
       "kind": "constructor",
@@ -8689,6 +8734,11 @@
       "kind": "self",
       "source": "tropoi.representation.visual.gpu_viewer.state.State._arrive",
       "target": "tropoi.representation.visual.gpu_viewer.state.State.full_ranges"
+    },
+    {
+      "kind": "call",
+      "source": "tropoi.representation.visual.gpu_viewer.state.State._arrive",
+      "target": "tropoi.representation.visual.gpu_viewer.surfaces.convert"
     },
     {
       "kind": "self",
@@ -8728,21 +8778,31 @@
     {
       "kind": "self",
       "source": "tropoi.representation.visual.gpu_viewer.state.State.info",
+      "target": "tropoi.representation.visual.gpu_viewer.state.State.knows"
+    },
+    {
+      "kind": "self",
+      "source": "tropoi.representation.visual.gpu_viewer.state.State.info",
       "target": "tropoi.representation.visual.gpu_viewer.state.State.vertical_choices"
     },
     {
       "kind": "self",
       "source": "tropoi.representation.visual.gpu_viewer.state.State.keep",
-      "target": "tropoi.representation.visual.gpu_viewer.state.State.no_pressure"
+      "target": "tropoi.representation.visual.gpu_viewer.state.State._arrive"
     },
     {
       "kind": "self",
       "source": "tropoi.representation.visual.gpu_viewer.state.State.keep",
-      "target": "tropoi.representation.visual.gpu_viewer.state.State.set_vertical"
+      "target": "tropoi.representation.visual.gpu_viewer.state.State.knows"
     },
     {
       "kind": "call",
-      "source": "tropoi.representation.visual.gpu_viewer.state.State.know_ps",
+      "source": "tropoi.representation.visual.gpu_viewer.state.State.learn",
+      "target": "tropoi.representation.visual.gpu_viewer.surfaces.typical_heights"
+    },
+    {
+      "kind": "call",
+      "source": "tropoi.representation.visual.gpu_viewer.state.State.learn",
       "target": "tropoi.representation.visual.gpu_viewer.surfaces.typical_ps"
     },
     {
@@ -8762,7 +8822,12 @@
     },
     {
       "kind": "call",
-      "source": "tropoi.representation.visual.gpu_viewer.state.State.no_pressure",
+      "source": "tropoi.representation.visual.gpu_viewer.state.State.not_on",
+      "target": "tropoi.representation.visual.gpu_viewer.catalog.has_vertical"
+    },
+    {
+      "kind": "call",
+      "source": "tropoi.representation.visual.gpu_viewer.state.State.not_on",
       "target": "tropoi.representation.visual.gpu_viewer.surfaces.refusal"
     },
     {
@@ -8913,7 +8978,7 @@
     {
       "kind": "self",
       "source": "tropoi.representation.visual.gpu_viewer.state.State.set_vertical",
-      "target": "tropoi.representation.visual.gpu_viewer.state.State.no_pressure"
+      "target": "tropoi.representation.visual.gpu_viewer.state.State.not_on"
     },
     {
       "kind": "self",
@@ -8938,7 +9003,7 @@
     {
       "kind": "self",
       "source": "tropoi.representation.visual.gpu_viewer.state.State.vertical_choices",
-      "target": "tropoi.representation.visual.gpu_viewer.state.State.no_pressure"
+      "target": "tropoi.representation.visual.gpu_viewer.state.State.not_on"
     },
     {
       "kind": "call",
@@ -9008,6 +9073,16 @@
     {
       "kind": "call",
       "source": "tropoi.representation.visual.gpu_viewer.strokes.LineLayer.extremes",
+      "target": "tropoi.representation.visual.gpu_viewer.surfaces.surface"
+    },
+    {
+      "kind": "call",
+      "source": "tropoi.representation.visual.gpu_viewer.strokes.LineLayer.extremes",
+      "target": "tropoi.representation.visual.gpu_viewer.surfaces.typical_heights"
+    },
+    {
+      "kind": "call",
+      "source": "tropoi.representation.visual.gpu_viewer.strokes.LineLayer.extremes",
       "target": "tropoi.representation.visual.gpu_viewer.surfaces.typical_ps"
     },
     {
@@ -9031,14 +9106,34 @@
       "target": "tropoi.representation.visual.gpu_viewer.strokes.LineLayer.splat"
     },
     {
+      "kind": "call",
+      "source": "tropoi.representation.visual.gpu_viewer.surfaces.convert",
+      "target": "tropoi.representation.visual.gpu_viewer.surfaces.positions"
+    },
+    {
       "kind": "instantiate",
       "source": "tropoi.representation.visual.gpu_viewer.surfaces.positions",
       "target": "tropoi.spatial.sigma_coordinate.SigmaGrid"
     },
     {
       "kind": "call",
+      "source": "tropoi.representation.visual.gpu_viewer.surfaces.refusal",
+      "target": "tropoi.representation.visual.gpu_viewer.catalog.unavailable"
+    },
+    {
+      "kind": "call",
+      "source": "tropoi.representation.visual.gpu_viewer.surfaces.round_heights",
+      "target": "tropoi.representation.visual.gpu_viewer.overlays.nice_step"
+    },
+    {
+      "kind": "call",
       "source": "tropoi.representation.visual.gpu_viewer.surfaces.view",
       "target": "tropoi.representation.visual.gpu_viewer.surfaces.positions"
+    },
+    {
+      "kind": "call",
+      "source": "tropoi.representation.visual.gpu_viewer.surfaces.view",
+      "target": "tropoi.representation.visual.gpu_viewer.surfaces.round_heights"
     },
     {
       "kind": "call",
@@ -9243,12 +9338,12 @@
     {
       "kind": "call",
       "source": "tropoi.representation.visual.gpu_viewer.wording.row_text",
-      "target": "tropoi.representation.visual.gpu_viewer.figures.pressure_text"
+      "target": "tropoi.representation.visual.gpu_viewer.figures.small"
     },
     {
       "kind": "call",
       "source": "tropoi.representation.visual.gpu_viewer.wording.row_text",
-      "target": "tropoi.representation.visual.gpu_viewer.figures.small"
+      "target": "tropoi.representation.visual.gpu_viewer.figures.surface_text"
     },
     {
       "kind": "call",
@@ -9263,7 +9358,7 @@
     {
       "kind": "call",
       "source": "tropoi.representation.visual.gpu_viewer.wording.samples",
-      "target": "tropoi.representation.visual.gpu_viewer.surfaces.on_pressure"
+      "target": "tropoi.representation.visual.gpu_viewer.surfaces.surface"
     },
     {
       "kind": "call",
@@ -9283,12 +9378,12 @@
     {
       "kind": "call",
       "source": "tropoi.representation.visual.gpu_viewer.wording.value_text",
-      "target": "tropoi.representation.visual.gpu_viewer.figures.pressure_text"
+      "target": "tropoi.representation.visual.gpu_viewer.figures.small"
     },
     {
       "kind": "call",
       "source": "tropoi.representation.visual.gpu_viewer.wording.value_text",
-      "target": "tropoi.representation.visual.gpu_viewer.figures.small"
+      "target": "tropoi.representation.visual.gpu_viewer.figures.surface_text"
     },
     {
       "kind": "call",
@@ -27263,13 +27358,6 @@
       "type": "function"
     },
     {
-      "id": "tropoi.representation.visual.gpu_viewer.archive.ArchiveInfo.at_pressure",
-      "kind": "method",
-      "module": "tropoi.representation.visual.gpu_viewer.archive",
-      "qualname": "ArchiveInfo.at_pressure",
-      "type": "function"
-    },
-    {
       "id": "tropoi.representation.visual.gpu_viewer.archive.ArchiveInfo.level_text",
       "kind": "method",
       "module": "tropoi.representation.visual.gpu_viewer.archive",
@@ -27288,6 +27376,13 @@
       "kind": "method",
       "module": "tropoi.representation.visual.gpu_viewer.archive",
       "qualname": "ArchiveInfo.on",
+      "type": "function"
+    },
+    {
+      "id": "tropoi.representation.visual.gpu_viewer.archive.ArchiveInfo.on_surfaces",
+      "kind": "method",
+      "module": "tropoi.representation.visual.gpu_viewer.archive",
+      "qualname": "ArchiveInfo.on_surfaces",
       "type": "function"
     },
     {
@@ -28432,6 +28527,13 @@
       "type": "function"
     },
     {
+      "id": "tropoi.representation.visual.gpu_viewer.engine.Engine._extremes",
+      "kind": "method",
+      "module": "tropoi.representation.visual.gpu_viewer.engine",
+      "qualname": "Engine._extremes",
+      "type": "function"
+    },
+    {
       "id": "tropoi.representation.visual.gpu_viewer.engine.Engine._gridded",
       "kind": "method",
       "module": "tropoi.representation.visual.gpu_viewer.engine",
@@ -28562,6 +28664,13 @@
       "kind": "method",
       "module": "tropoi.representation.visual.gpu_viewer.engine",
       "qualname": "Engine.legendre_shape",
+      "type": "function"
+    },
+    {
+      "id": "tropoi.representation.visual.gpu_viewer.engine.Engine.level_geopotential",
+      "kind": "method",
+      "module": "tropoi.representation.visual.gpu_viewer.engine",
+      "qualname": "Engine.level_geopotential",
       "type": "function"
     },
     {
@@ -28950,13 +29059,6 @@
       "type": "function"
     },
     {
-      "id": "tropoi.representation.visual.gpu_viewer.figures.pressure_text",
-      "kind": "function",
-      "module": "tropoi.representation.visual.gpu_viewer.figures",
-      "qualname": "pressure_text",
-      "type": "function"
-    },
-    {
       "id": "tropoi.representation.visual.gpu_viewer.figures.pressure_unit",
       "kind": "function",
       "module": "tropoi.representation.visual.gpu_viewer.figures",
@@ -28975,6 +29077,20 @@
       "kind": "function",
       "module": "tropoi.representation.visual.gpu_viewer.figures",
       "qualname": "small",
+      "type": "function"
+    },
+    {
+      "id": "tropoi.representation.visual.gpu_viewer.figures.surface_text",
+      "kind": "function",
+      "module": "tropoi.representation.visual.gpu_viewer.figures",
+      "qualname": "surface_text",
+      "type": "function"
+    },
+    {
+      "id": "tropoi.representation.visual.gpu_viewer.figures.surface_unit",
+      "kind": "function",
+      "module": "tropoi.representation.visual.gpu_viewer.figures",
+      "qualname": "surface_unit",
       "type": "function"
     },
     {
@@ -29398,17 +29514,10 @@
       "type": "function"
     },
     {
-      "id": "tropoi.representation.visual.gpu_viewer.opening.Opening.on_pressure",
+      "id": "tropoi.representation.visual.gpu_viewer.opening.Opening.surface",
       "kind": "property",
       "module": "tropoi.representation.visual.gpu_viewer.opening",
-      "qualname": "Opening.on_pressure",
-      "type": "function"
-    },
-    {
-      "id": "tropoi.representation.visual.gpu_viewer.opening._pressure",
-      "kind": "function",
-      "module": "tropoi.representation.visual.gpu_viewer.opening",
-      "qualname": "_pressure",
+      "qualname": "Opening.surface",
       "type": "function"
     },
     {
@@ -29416,6 +29525,13 @@
       "kind": "function",
       "module": "tropoi.representation.visual.gpu_viewer.opening",
       "qualname": "_saved_state",
+      "type": "function"
+    },
+    {
+      "id": "tropoi.representation.visual.gpu_viewer.opening._surface",
+      "kind": "function",
+      "module": "tropoi.representation.visual.gpu_viewer.opening",
+      "qualname": "_surface",
       "type": "function"
     },
     {
@@ -29930,10 +30046,17 @@
       "type": "function"
     },
     {
-      "id": "tropoi.representation.visual.gpu_viewer.state.State.know_ps",
+      "id": "tropoi.representation.visual.gpu_viewer.state.State.knows",
       "kind": "method",
       "module": "tropoi.representation.visual.gpu_viewer.state",
-      "qualname": "State.know_ps",
+      "qualname": "State.knows",
+      "type": "function"
+    },
+    {
+      "id": "tropoi.representation.visual.gpu_viewer.state.State.learn",
+      "kind": "method",
+      "module": "tropoi.representation.visual.gpu_viewer.state",
+      "qualname": "State.learn",
       "type": "function"
     },
     {
@@ -29965,10 +30088,10 @@
       "type": "function"
     },
     {
-      "id": "tropoi.representation.visual.gpu_viewer.state.State.no_pressure",
+      "id": "tropoi.representation.visual.gpu_viewer.state.State.not_on",
       "kind": "method",
       "module": "tropoi.representation.visual.gpu_viewer.state",
-      "qualname": "State.no_pressure",
+      "qualname": "State.not_on",
       "type": "function"
     },
     {
@@ -30217,17 +30340,24 @@
       "type": "function"
     },
     {
-      "id": "tropoi.representation.visual.gpu_viewer.surfaces.log_ps_bounds",
+      "id": "tropoi.representation.visual.gpu_viewer.surfaces.convert",
       "kind": "function",
       "module": "tropoi.representation.visual.gpu_viewer.surfaces",
-      "qualname": "log_ps_bounds",
+      "qualname": "convert",
       "type": "function"
     },
     {
-      "id": "tropoi.representation.visual.gpu_viewer.surfaces.on_pressure",
+      "id": "tropoi.representation.visual.gpu_viewer.surfaces.field_bounds",
       "kind": "function",
       "module": "tropoi.representation.visual.gpu_viewer.surfaces",
-      "qualname": "on_pressure",
+      "qualname": "field_bounds",
+      "type": "function"
+    },
+    {
+      "id": "tropoi.representation.visual.gpu_viewer.surfaces.height_window",
+      "kind": "function",
+      "module": "tropoi.representation.visual.gpu_viewer.surfaces",
+      "qualname": "height_window",
       "type": "function"
     },
     {
@@ -30242,6 +30372,13 @@
       "kind": "function",
       "module": "tropoi.representation.visual.gpu_viewer.surfaces",
       "qualname": "refusal",
+      "type": "function"
+    },
+    {
+      "id": "tropoi.representation.visual.gpu_viewer.surfaces.round_heights",
+      "kind": "function",
+      "module": "tropoi.representation.visual.gpu_viewer.surfaces",
+      "qualname": "round_heights",
       "type": "function"
     },
     {
@@ -30263,6 +30400,20 @@
       "kind": "function",
       "module": "tropoi.representation.visual.gpu_viewer.surfaces",
       "qualname": "steady",
+      "type": "function"
+    },
+    {
+      "id": "tropoi.representation.visual.gpu_viewer.surfaces.surface",
+      "kind": "function",
+      "module": "tropoi.representation.visual.gpu_viewer.surfaces",
+      "qualname": "surface",
+      "type": "function"
+    },
+    {
+      "id": "tropoi.representation.visual.gpu_viewer.surfaces.typical_heights",
+      "kind": "function",
+      "module": "tropoi.representation.visual.gpu_viewer.surfaces",
+      "qualname": "typical_heights",
       "type": "function"
     },
     {
