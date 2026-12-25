@@ -7803,11 +7803,6 @@
     {
       "kind": "instantiate",
       "source": "tropoi.representation.visual.gpu_viewer.launch.launch",
-      "target": "tropoi.representation.visual.gpu_viewer.state.State"
-    },
-    {
-      "kind": "instantiate",
-      "source": "tropoi.representation.visual.gpu_viewer.launch.launch",
       "target": "tropoi.representation.visual.gpu_viewer.window.Options"
     },
     {
@@ -8024,6 +8019,16 @@
       "kind": "self",
       "source": "tropoi.representation.visual.gpu_viewer.opening.Opening.apply",
       "target": "tropoi.representation.visual.gpu_viewer.opening.Opening._quantity"
+    },
+    {
+      "kind": "self",
+      "source": "tropoi.representation.visual.gpu_viewer.opening.Opening.check",
+      "target": "tropoi.representation.visual.gpu_viewer.opening.Opening.apply"
+    },
+    {
+      "kind": "instantiate",
+      "source": "tropoi.representation.visual.gpu_viewer.opening.Opening.check",
+      "target": "tropoi.representation.visual.gpu_viewer.state.State"
     },
     {
       "kind": "call",
@@ -29376,6 +29381,13 @@
       "kind": "method",
       "module": "tropoi.representation.visual.gpu_viewer.opening",
       "qualname": "Opening.apply",
+      "type": "function"
+    },
+    {
+      "id": "tropoi.representation.visual.gpu_viewer.opening.Opening.check",
+      "kind": "method",
+      "module": "tropoi.representation.visual.gpu_viewer.opening",
+      "qualname": "Opening.check",
       "type": "function"
     },
     {

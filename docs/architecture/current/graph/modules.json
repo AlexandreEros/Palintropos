@@ -1992,14 +1992,6 @@
     {
       "kind": "imports",
       "scopes": [
-        "module"
-      ],
-      "source": "tropoi.representation.visual.gpu_viewer.launch",
-      "target": "tropoi.representation.visual.gpu_viewer.state"
-    },
-    {
-      "kind": "imports",
-      "scopes": [
         "function"
       ],
       "source": "tropoi.representation.visual.gpu_viewer.launch",
