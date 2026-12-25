@@ -76,7 +76,16 @@ class Frames:
             if lay["cascade"]:
                 lay["cells"] = display.pixel_map(lay["x"], pw)
             st["lay"], st["layout_key"] = lay, key
+            self.tidy()
         return st["lay"]
+
+    def tidy(self):
+        """At a change of plot: give the card back what the last plots no longer use. CuPy's pool keeps every
+        freed block, and other plots seldom ask for the same sizes. On a card short of memory the engine's
+        intermediates go too: computing them again takes milliseconds, moving them seconds."""
+        if self.st["card"].short():
+            self.st["eng"].memo.clear()
+        cp.get_default_memory_pool().free_all_blocks()
 
     def sweep_limits(self, sel, active):
         """Limits over the moving coordinate's range, host sync: a coarse sample of its values for

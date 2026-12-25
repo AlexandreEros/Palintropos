@@ -475,6 +475,15 @@ The frame then goes from the GPU to pinned host memory and on to an OpenGL
 texture, on every platform: WSL2 has no CUDA–OpenGL interop. Frame N+1 is computed while frame
 N is drawn.
 
+**When the card is full.** Windows and WSL 2 lend out more memory than the card has and move it to and
+from the computer's own, so a full card gives no error, only frames that take seconds. CUDA's count of free
+memory leaves out other programs, so [`card.py`](card.py) asks the driver's library, NVML. At each change of
+plot the window gives back the memory the last plots used, and with less than 256 MiB free on the card it also
+drops the engine's cache. While a frame is late the last picture stays, the controls answer, nothing more is
+started, and after a second the bottom line says how long it has waited, naming memory only when the card is short
+of it. Work the engine must finish before it goes on (the limits of a sweep, the scale of the lines, the bounds of a
+surface) still blocks the window. ([`test_gpu_viewer_card.py`](../../../../../tests/test_gpu_viewer_card.py))
+
 ## Coordinates and domains
 
 What the window shows is a [`state.State`](state.py): the quantity, one role per coordinate,

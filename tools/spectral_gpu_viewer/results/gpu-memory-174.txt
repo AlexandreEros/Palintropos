@@ -1,0 +1,658 @@
+Trials of #174, MX110 under WSL, driver 522.06, 2026-12-25. Paths shortened.
+
+== base (98f847c)
+texts: none cut off or overlapping in 179 views of examples/W5.trop
+
+== held1664 (98f847c)
+held 1664 MiB; free 29 of 2047 MiB
+texts: none cut off or overlapping in 179 views of examples/W5.trop
+
+== idle1 (98f847c)
+held 1664 MiB; free 29 of 2047 MiB
+texts: none cut off or overlapping in 179 views of examples/W5.trop
+
+== idle2 (98f847c)
+held 1664 MiB; free 29 of 2047 MiB
+texts: none cut off or overlapping in 179 views of examples/W5.trop
+
+== active1 (98f847c)
+held 1664 MiB; free 29 of 2047 MiB
+texts: none cut off or overlapping in 179 views of examples/W5.trop
+
+== active2 (98f847c)
+held 1664 MiB; free 29 of 2047 MiB
+texts: none cut off or overlapping in 179 views of examples/W5.trop
+
+== active3 (98f847c)
+held 1664 MiB; free 29 of 2047 MiB
+texts: none cut off or overlapping in 179 views of examples/W5.trop
+
+== fair1 (98f847c)
+held 256 MiB; free 1437 of 2047 MiB
+texts: none cut off or overlapping in 179 views of examples/W5.trop
+
+== fair2 (98f847c)
+held 256 MiB; free 1437 of 2047 MiB
+texts: none cut off or overlapping in 179 views of examples/W5.trop
+
+== fair-w: every wait over 0.25 s, then totals
+held 256 MiB; free 1437 of 2047 MiB
+    5.0 s  evaluate (submission) waited 1.41 s
+    5.0 s  submit (all) waited 1.42 s
+    5.6 s  frame event waited 0.33 s
+    8.0 s  frame event waited 0.37 s
+   10.1 s  frame event waited 0.33 s
+   12.1 s  frame event waited 0.32 s
+   13.9 s  frame event waited 0.79 s
+   14.4 s  fetch waited 0.37 s
+   14.4 s  submit (all) waited 0.37 s
+   15.3 s  frame event waited 0.37 s
+   17.5 s  frame event waited 0.74 s
+   18.1 s  fetch waited 0.37 s
+   18.1 s  submit (all) waited 0.38 s
+   19.6 s  frame event waited 0.82 s
+   20.1 s  fetch waited 0.36 s
+   20.1 s  submit (all) waited 0.36 s
+   21.4 s  frame event waited 0.75 s
+   22.0 s  fetch waited 0.46 s
+   22.0 s  submit (all) waited 0.46 s
+   23.6 s  frame event waited 0.79 s
+   24.2 s  fetch waited 0.38 s
+   24.2 s  submit (all) waited 0.38 s
+-- 28 s; NVML used MiB min 309 max 1103, slowest NVML call 0.002 s; pool 661 MiB
+   submit (all)                372 calls    12.6 s total, longest 1.42 s
+   frame event                 192 calls     8.4 s total, longest 0.82 s
+   fetch                       135 calls     7.0 s total, longest 0.46 s
+   evaluate (submission)       980 calls     4.7 s total, longest 1.41 s
+   uploader                   1378 calls     2.0 s total, longest 0.14 s
+
+== full-w: every wait over 0.25 s, then totals
+held 1664 MiB; free 29 of 2047 MiB
+    5.2 s  evaluate (submission) waited 1.56 s
+    5.2 s  submit (all) waited 1.57 s
+    5.8 s  frame event waited 0.38 s
+    6.3 s  fetch waited 0.26 s
+    6.3 s  submit (all) waited 0.26 s
+    8.7 s  frame event waited 0.42 s
+   10.2 s  fetch waited 1.39 s
+   10.2 s  submit (all) waited 1.39 s
+   11.2 s  frame event waited 0.39 s
+   12.6 s  fetch waited 1.35 s
+   12.6 s  submit (all) waited 1.35 s
+   15.1 s  fetch waited 1.13 s
+   15.1 s  submit (all) waited 1.14 s
+   17.6 s  submit (all) waited 1.17 s
+   18.3 s  frame event waited 0.32 s
+   20.2 s  fetch waited 1.19 s
+   20.2 s  submit (all) waited 1.19 s
+   22.8 s  uploader waited 1.15 s
+   22.8 s  evaluate (submission) waited 1.15 s
+   22.8 s  submit (all) waited 1.21 s
+   23.7 s  frame event waited 0.69 s
+   25.4 s  fetch waited 1.25 s
+   25.4 s  submit (all) waited 1.25 s
+   25.8 s  fetch waited 0.35 s
+   25.8 s  submit (all) waited 0.36 s
+   28.2 s  fetch waited 1.31 s
+   28.2 s  submit (all) waited 1.31 s
+   28.7 s  frame event waited 0.31 s
+   31.1 s  fetch waited 1.30 s
+   31.1 s  submit (all) waited 1.30 s
+   34.0 s  fetch waited 1.37 s
+   34.0 s  submit (all) waited 1.37 s
+   36.8 s  frame event waited 1.31 s
+   37.6 s  frame event waited 0.64 s
+   39.6 s  fetch waited 1.32 s
+   39.6 s  submit (all) waited 1.32 s
+   40.0 s  fetch waited 0.34 s
+   40.0 s  submit (all) waited 0.34 s
+   42.5 s  fetch waited 1.32 s
+   42.5 s  submit (all) waited 1.33 s
+   43.6 s  frame event waited 0.86 s
+   45.3 s  fetch waited 1.63 s
+   45.3 s  submit (all) waited 1.64 s
+   45.7 s  fetch waited 0.32 s
+   45.7 s  submit (all) waited 0.32 s
+   46.8 s  frame event waited 0.79 s
+   48.5 s  fetch waited 1.65 s
+   48.5 s  submit (all) waited 1.66 s
+   51.8 s  fetch waited 1.73 s
+   51.8 s  submit (all) waited 1.73 s
+   54.2 s  fetch waited 1.34 s
+   54.2 s  submit (all) waited 1.34 s
+   55.3 s  frame event waited 0.78 s
+   57.0 s  fetch waited 1.36 s
+   57.0 s  submit (all) waited 1.36 s
+   57.4 s  fetch waited 0.33 s
+   57.4 s  submit (all) waited 0.34 s
+   59.9 s  evaluate (submission) waited 1.35 s
+   59.9 s  submit (all) waited 1.40 s
+   62.7 s  uploader waited 1.31 s
+   62.7 s  evaluate (submission) waited 1.32 s
+   62.7 s  submit (all) waited 1.34 s
+   65.6 s  frame event waited 1.38 s
+   68.6 s  evaluate (submission) waited 1.40 s
+   68.6 s  submit (all) waited 1.40 s
+   71.5 s  fetch waited 1.40 s
+   71.5 s  submit (all) waited 1.40 s
+   74.2 s  fetch waited 1.30 s
+   74.2 s  submit (all) waited 1.31 s
+-- 76 s; NVML used MiB min 1717 max 2044, slowest NVML call 0.001 s; pool 577 MiB
+   submit (all)                372 calls    37.5 s total, longest 1.73 s
+   fetch                       135 calls    26.5 s total, longest 1.73 s
+   evaluate (submission)       980 calls     9.2 s total, longest 1.56 s
+   frame event                 192 calls     9.1 s total, longest 1.38 s
+   uploader                   1378 calls     3.6 s total, longest 1.31 s
+
+== base-full2: every wait over 0.25 s, then totals
+held 1664 MiB; free 29 of 2047 MiB
+    5.0 s  evaluate (submission) waited 1.40 s
+    5.0 s  submit (all) waited 1.40 s
+    5.7 s  frame event waited 0.38 s
+    6.2 s  fetch waited 0.28 s
+    6.2 s  submit (all) waited 0.28 s
+    9.0 s  frame event waited 0.44 s
+   10.6 s  fetch waited 1.53 s
+   10.6 s  submit (all) waited 1.53 s
+   11.6 s  frame event waited 0.42 s
+   13.1 s  fetch waited 1.51 s
+   13.1 s  submit (all) waited 1.51 s
+   15.7 s  fetch waited 1.21 s
+   15.7 s  submit (all) waited 1.22 s
+   18.4 s  uploader waited 1.16 s
+   18.4 s  evaluate (submission) waited 1.16 s
+   18.4 s  submit (all) waited 1.21 s
+   21.1 s  fetch waited 1.25 s
+   21.1 s  submit (all) waited 1.26 s
+   21.5 s  frame event waited 0.34 s
+   23.7 s  fetch waited 1.26 s
+   23.7 s  submit (all) waited 1.26 s
+   26.4 s  frame event waited 1.24 s
+   27.6 s  frame event waited 0.83 s
+   29.2 s  fetch waited 1.30 s
+   29.2 s  submit (all) waited 1.30 s
+   29.6 s  fetch waited 0.36 s
+   29.6 s  submit (all) waited 0.36 s
+   32.1 s  fetch waited 1.43 s
+   32.1 s  submit (all) waited 1.43 s
+   35.0 s  frame event waited 1.35 s
+   35.5 s  frame event waited 0.37 s
+   37.8 s  fetch waited 1.31 s
+   37.8 s  submit (all) waited 1.31 s
+   40.7 s  fetch waited 1.33 s
+   40.7 s  submit (all) waited 1.33 s
+   43.6 s  frame event waited 1.36 s
+   44.4 s  frame event waited 0.64 s
+   46.4 s  fetch waited 1.33 s
+   46.4 s  submit (all) waited 1.33 s
+   46.7 s  fetch waited 0.33 s
+   46.7 s  submit (all) waited 0.34 s
+   49.2 s  fetch waited 1.31 s
+   49.2 s  submit (all) waited 1.31 s
+   50.3 s  frame event waited 0.85 s
+   52.0 s  fetch waited 1.63 s
+   52.0 s  submit (all) waited 1.63 s
+   52.3 s  fetch waited 0.32 s
+   52.3 s  submit (all) waited 0.32 s
+   53.4 s  frame event waited 0.78 s
+   55.1 s  fetch waited 1.36 s
+   55.1 s  submit (all) waited 1.36 s
+   58.4 s  fetch waited 1.78 s
+   58.4 s  submit (all) waited 1.78 s
+   60.8 s  fetch waited 1.35 s
+   60.8 s  submit (all) waited 1.35 s
+   61.9 s  frame event waited 0.78 s
+   63.6 s  fetch waited 1.38 s
+   63.6 s  submit (all) waited 1.39 s
+   64.0 s  fetch waited 0.33 s
+   64.0 s  submit (all) waited 0.33 s
+   66.5 s  evaluate (submission) waited 1.35 s
+   66.5 s  submit (all) waited 1.41 s
+   69.3 s  uploader waited 1.36 s
+   69.3 s  evaluate (submission) waited 1.37 s
+   69.3 s  submit (all) waited 1.39 s
+   72.2 s  frame event waited 1.35 s
+   75.1 s  evaluate (submission) waited 1.40 s
+   75.1 s  submit (all) waited 1.40 s
+   77.9 s  fetch waited 1.40 s
+   77.9 s  submit (all) waited 1.40 s
+   80.8 s  fetch waited 1.36 s
+   80.8 s  submit (all) waited 1.36 s
+-- 82 s; NVML used MiB min 1717 max 2042, slowest NVML call 0.005 s; pool 577 MiB
+   submit (all)                372 calls    38.2 s total, longest 1.78 s
+   fetch                       135 calls    28.3 s total, longest 1.78 s
+   frame event                 192 calls    12.0 s total, longest 1.36 s
+   evaluate (submission)       980 calls     9.1 s total, longest 1.40 s
+   uploader                   1378 calls     3.7 s total, longest 1.36 s
+
+== new-full: every wait over 0.25 s, then totals
+held 1664 MiB; free 29 of 2047 MiB
+    5.2 s  evaluate (submission) waited 1.50 s
+    5.2 s  submit (all) waited 1.51 s
+    6.0 s  frame event waited 0.44 s
+    9.3 s  frame event waited 0.42 s
+   12.0 s  frame event waited 0.42 s
+   14.9 s  frame event waited 0.42 s
+   17.5 s  frame event waited 1.04 s
+   18.2 s  fetch waited 0.39 s
+   18.2 s  submit (all) waited 0.40 s
+   19.4 s  frame event waited 0.38 s
+   21.4 s  submit (all) waited 0.29 s
+   22.3 s  frame event waited 0.91 s
+   23.3 s  fetch waited 0.39 s
+   23.3 s  submit (all) waited 0.40 s
+   25.2 s  frame event waited 0.73 s
+   26.1 s  fetch waited 0.45 s
+   26.1 s  submit (all) waited 0.46 s
+   28.0 s  frame event waited 0.76 s
+   28.9 s  fetch waited 0.47 s
+   28.9 s  submit (all) waited 0.48 s
+   32.1 s  frame event waited 1.99 s
+   33.1 s  fetch waited 0.39 s
+   33.1 s  submit (all) waited 0.40 s
+   35.3 s  fetch waited 0.28 s
+   35.3 s  submit (all) waited 0.29 s
+   35.6 s  submit (all) waited 0.25 s
+   36.1 s  submit (all) waited 0.25 s
+   36.9 s  submit (all) waited 0.25 s
+   37.4 s  evaluate (submission) waited 0.29 s
+   37.4 s  submit (all) waited 0.30 s
+-- 38 s; NVML used MiB min 1717 max 2043, slowest NVML call 0.003 s; pool 36 MiB
+   frame event                 371 calls    16.9 s total, longest 1.99 s
+   submit (all)                372 calls    14.2 s total, longest 1.51 s
+   fetch                       135 calls     6.8 s total, longest 0.47 s
+   evaluate (submission)       980 calls     6.2 s total, longest 1.50 s
+   uploader                   1796 calls     2.4 s total, longest 0.12 s
+
+== new-fair: every wait over 0.25 s, then totals
+held 256 MiB; free 1437 of 2047 MiB
+    5.7 s  evaluate (submission) waited 1.30 s
+    5.7 s  submit (all) waited 1.31 s
+    6.3 s  frame event waited 0.38 s
+    8.9 s  frame event waited 0.37 s
+   11.1 s  frame event waited 0.33 s
+   13.4 s  frame event waited 0.33 s
+   15.3 s  frame event waited 0.72 s
+   15.9 s  fetch waited 0.33 s
+   15.9 s  submit (all) waited 0.34 s
+   16.8 s  frame event waited 0.36 s
+   19.0 s  frame event waited 0.73 s
+   19.6 s  fetch waited 0.39 s
+   19.6 s  submit (all) waited 0.40 s
+   21.1 s  frame event waited 0.71 s
+   21.5 s  fetch waited 0.32 s
+   21.6 s  submit (all) waited 0.32 s
+   22.9 s  frame event waited 0.67 s
+   23.5 s  fetch waited 0.41 s
+   23.5 s  submit (all) waited 0.42 s
+   25.0 s  frame event waited 0.71 s
+   25.6 s  fetch waited 0.39 s
+   25.6 s  submit (all) waited 0.39 s
+   27.6 s  fetch waited 0.27 s
+   27.6 s  submit (all) waited 0.28 s
+-- 29 s; NVML used MiB min 309 max 826, slowest NVML call 0.004 s; pool 288 MiB
+   submit (all)                372 calls    10.9 s total, longest 1.31 s
+   frame event                 371 calls    10.8 s total, longest 0.73 s
+   fetch                       135 calls     5.0 s total, longest 0.41 s
+   evaluate (submission)       980 calls     4.8 s total, longest 1.30 s
+   uploader                   1378 calls     2.2 s total, longest 0.14 s
+
+== new-full2: every wait over 0.25 s, then totals
+held 1664 MiB; free 29 of 2047 MiB
+    5.5 s  evaluate (submission) waited 1.44 s
+    5.5 s  submit (all) waited 1.45 s
+    6.4 s  frame event waited 0.44 s
+    9.6 s  frame event waited 0.42 s
+   12.4 s  frame event waited 0.42 s
+   15.1 s  frame event waited 0.42 s
+   17.6 s  frame event waited 0.98 s
+   18.3 s  fetch waited 0.39 s
+   18.3 s  submit (all) waited 0.40 s
+   19.6 s  frame event waited 0.38 s
+   21.5 s  submit (all) waited 0.28 s
+   22.3 s  frame event waited 0.88 s
+   23.3 s  fetch waited 0.39 s
+   23.3 s  submit (all) waited 0.40 s
+   25.2 s  frame event waited 0.73 s
+   26.1 s  fetch waited 0.45 s
+   26.1 s  submit (all) waited 0.46 s
+   28.2 s  frame event waited 0.93 s
+   29.1 s  fetch waited 0.43 s
+   29.1 s  submit (all) waited 0.43 s
+   32.3 s  frame event waited 1.93 s
+   33.6 s  fetch waited 0.42 s
+   33.6 s  submit (all) waited 0.43 s
+   35.9 s  fetch waited 0.28 s
+   35.9 s  submit (all) waited 0.29 s
+   37.9 s  evaluate (submission) waited 0.29 s
+   37.9 s  submit (all) waited 0.29 s
+-- 39 s; NVML used MiB min 1717 max 2043, slowest NVML call 0.002 s; pool 36 MiB
+   frame event                 371 calls    17.0 s total, longest 1.93 s
+   submit (all)                372 calls    13.8 s total, longest 1.45 s
+   fetch                       135 calls     6.7 s total, longest 0.45 s
+   evaluate (submission)       980 calls     6.1 s total, longest 1.44 s
+   uploader                   1796 calls     2.4 s total, longest 0.12 s
+
+== pool-w5
+149 plots, trim False: held max 577, used max 280, memo max 255 MiB
+  held grew: 3 (60, 46, 22, 'zeta', 'grid', 'σ')
+  held grew: 5 (154, 141, 117, 'zeta', 'grid', 'σ')
+  held grew: 8 (197, 184, 159, 'zeta', 'grid', 'σ')
+  held grew: 24 (315, 201, 176, 'delta', 'grid', 'σ')
+  held grew: 44 (399, 279, 254, 'phi', 'grid', 'σ')
+  held grew: 74 (488, 262, 237, 'free_surface_geopotential', 'grid', 'σ')
+  held grew: 77 (572, 227, 202, 'free_surface_geopotential', 'grid', 'σ')
+
+== pool-ben2
+369 plots, trim False: held max 643, used max 279, memo max 255 MiB
+  held grew: 6 (133, 123, 100, 'zeta', 'grid', 'σ')
+  held grew: 25 (233, 223, 201, 'delta', 'grid', 'σ')
+  held grew: 44 (329, 226, 203, 'temperature', 'grid', 'σ')
+  held grew: 55 (384, 211, 188, 'temperature', 'grid', 'height')
+  held grew: 127 (471, 278, 255, 'geopotential', 'grid', 'σ')
+  held grew: 140 (556, 277, 254, 'wind_speed', 'grid', 'σ')
+  held grew: 217 (643, 278, 255, 'kinetic_energy', 'grid', 'σ')
+
+== pool-w5trim
+149 plots, trim True: held max 464, used max 280, memo max 255 MiB
+freeing: median 0.21 ms, max 1631.72 ms
+  held grew: 3 (54, 46, 22, 'zeta', 'grid', 'σ')
+  held grew: 5 (143, 141, 117, 'zeta', 'grid', 'σ')
+  held grew: 8 (186, 184, 159, 'zeta', 'grid', 'σ')
+  held grew: 24 (300, 201, 176, 'delta', 'grid', 'σ')
+  held grew: 44 (352, 279, 254, 'phi', 'grid', 'σ')
+  held grew: 97 (418, 246, 221, 'wind_speed', 'grid', 'σ')
+  held grew: 127 (464, 246, 221, 'kinetic_energy', 'grid', 'σ')
+
+== pool-ben2trim
+LIMIT
+124 plots, trim True: held max 394, used max 278, memo max 255 MiB
+freeing: median 0.04 ms, max 361.42 ms
+  held grew: 6 (125, 123, 100, 'zeta', 'grid', 'σ')
+  held grew: 25 (226, 223, 201, 'delta', 'grid', 'σ')
+  held grew: 44 (323, 226, 203, 'temperature', 'grid', 'σ')
+  held grew: 55 (394, 211, 188, 'temperature', 'grid', 'height')
+
+== r1base-ben2: the frame that never finished (98f847c)
+loading 25 states x 121 rows of examples/THAI-Ben2-3d.trop -> 6.4 MiB complex64 (1676 MiB free)
+surface: 25 samples, 0.2 MiB float32
+substrate: 25 samples, 3.7 MiB float32
+radiation: 3 samples, 4.8 MiB float32
+loaded in 0.57 s (25 MiB of files read)
+LIMIT ['start'] 75 plots, last 42.4 s ago
+Current thread 0x00007fc6c0dff6c0 (most recent call first):
+  File "mem/pool3.py", line 20 in late
+  File "~/.local/share/uv/python/cpython-3.13.18-linux-x86_64-gnu/lib/python3.13/threading.py", line 995 in run
+  File "~/.local/share/uv/python/cpython-3.13.18-linux-x86_64-gnu/lib/python3.13/threading.py", line 1044 in _bootstrap_inner
+  File "~/.local/share/uv/python/cpython-3.13.18-linux-x86_64-gnu/lib/python3.13/threading.py", line 1015 in _bootstrap
+
+Thread 0x00007fc746e43740 (most recent call first):
+  File "base/src/tropoi/representation/visual/gpu_viewer/window.py", line 148 in show
+  File "base/src/tropoi/representation/visual/gpu_viewer/window.py", line 191 in on_draw
+  File "~/.venvs/ben2-viewer/lib/python3.13/site-packages/pyglet/event.py", line 370 in dispatch_event
+  File "base/tools/spectral_gpu_viewer/check_window.py", line 389 in fire
+  File "base/tools/spectral_gpu_viewer/check_window.py", line 1032 in look
+  File "base/tools/spectral_gpu_viewer/check_window.py", line 1074 in every
+  File "base/tools/spectral_gpu_viewer/check_window.py", line 1021 in __call__
+  File "base/src/tropoi/representation/visual/gpu_viewer/window.py", line 259 in run
+  File "base/tools/spectral_gpu_viewer/check_window.py", line 1122 in run_texts
+  File "mem/pool3.py", line 34 in <module>
+STILL WAITING after 167.4 s
+Current thread 0x00007fc6c0dff6c0 (most recent call first):
+  File "mem/pool3.py", line 24 in late
+  File "~/.local/share/uv/python/cpython-3.13.18-linux-x86_64-gnu/lib/python3.13/threading.py", line 995 in run
+  File "~/.local/share/uv/python/cpython-3.13.18-linux-x86_64-gnu/lib/python3.13/threading.py", line 1044 in _bootstrap_inner
+  File "~/.local/share/uv/python/cpython-3.13.18-linux-x86_64-gnu/lib/python3.13/threading.py", line 1015 in _bootstrap
+
+Thread 0x00007fc746e43740 (most recent call first):
+  File "base/src/tropoi/representation/visual/gpu_viewer/window.py", line 148 in show
+  File "base/src/tropoi/representation/visual/gpu_viewer/window.py", line 191 in on_draw
+  File "~/.venvs/ben2-viewer/lib/python3.13/site-packages/pyglet/event.py", line 370 in dispatch_event
+  File "base/tools/spectral_gpu_viewer/check_window.py", line 389 in fire
+  File "base/tools/spectral_gpu_viewer/check_window.py", line 1032 in look
+  File "base/tools/spectral_gpu_viewer/check_window.py", line 1074 in every
+  File "base/tools/spectral_gpu_viewer/check_window.py", line 1021 in __call__
+  File "base/src/tropoi/representation/visual/gpu_viewer/window.py", line 259 in run
+  File "base/tools/spectral_gpu_viewer/check_window.py", line 1122 in run_texts
+  File "mem/pool3.py", line 34 in <module>
+card, each second:
+52 0 MiB, 0 %
+53 0 MiB, 0 %
+54 26 MiB, 0 %
+55 107 MiB, 3 %
+56 142 MiB, 7 %
+57 241 MiB, 42 %
+58 533 MiB, 100 %
+59 605 MiB, 25 %
+01 805 MiB, 100 %
+02 910 MiB, 38 %
+03 1013 MiB, 66 %
+04 1048 MiB, 89 %
+05 1137 MiB, 100 %
+06 1221 MiB, 0 %
+07 1221 MiB, 0 %
+08 1221 MiB, 0 %
+09 1221 MiB, 100 %
+11 1221 MiB, 99 %
+12 1221 MiB, 100 %
+13 1221 MiB, 100 %
+14 1221 MiB, 99 %
+15 1221 MiB, 100 %
+16 1221 MiB, 100 %
+17 1227 MiB, 27 %
+18 1227 MiB, 82 %
+19 517 MiB, 0 %
+20 517 MiB, 0 %
+21 517 MiB, 0 %
+22 517 MiB, 0 %
+23 517 MiB, 0 %
+24 517 MiB, 0 %
+25 517 MiB, 0 %
+26 517 MiB, 0 %
+27 517 MiB, 0 %
+28 517 MiB, 0 %
+30 517 MiB, 0 %
+31 517 MiB, 0 %
+32 517 MiB, 0 %
+33 517 MiB, 0 %
+34 517 MiB, 0 %
+35 517 MiB, 0 %
+36 517 MiB, 0 %
+37 517 MiB, 0 %
+38 517 MiB, 0 %
+39 517 MiB, 0 %
+40 517 MiB, 0 %
+41 517 MiB, 0 %
+42 517 MiB, 0 %
+43 517 MiB, 0 %
+44 517 MiB, 0 %
+45 517 MiB, 0 %
+46 517 MiB, 0 %
+47 517 MiB, 0 %
+48 517 MiB, 0 %
+49 517 MiB, 0 %
+50 517 MiB, 0 %
+52 517 MiB, 0 %
+53 517 MiB, 0 %
+54 517 MiB, 0 %
+55 517 MiB, 0 %
+56 517 MiB, 0 %
+57 517 MiB, 0 %
+58 517 MiB, 0 %
+59 517 MiB, 0 %
+00 517 MiB, 0 %
+01 517 MiB, 0 %
+02 517 MiB, 0 %
+03 517 MiB, 0 %
+04 517 MiB, 0 %
+05 517 MiB, 0 %
+06 517 MiB, 0 %
+07 517 MiB, 0 %
+08 517 MiB, 0 %
+09 517 MiB, 0 %
+10 517 MiB, 0 %
+11 517 MiB, 0 %
+13 517 MiB, 0 %
+14 517 MiB, 0 %
+15 517 MiB, 0 %
+16 517 MiB, 0 %
+17 517 MiB, 0 %
+18 517 MiB, 0 %
+19 517 MiB, 0 %
+20 517 MiB, 0 %
+21 517 MiB, 0 %
+22 517 MiB, 0 %
+23 517 MiB, 0 %
+24 517 MiB, 0 %
+25 517 MiB, 0 %
+26 517 MiB, 0 %
+27 517 MiB, 0 %
+28 517 MiB, 0 %
+29 517 MiB, 0 %
+30 517 MiB, 0 %
+31 517 MiB, 0 %
+33 517 MiB, 0 %
+34 517 MiB, 0 %
+35 517 MiB, 0 %
+36 517 MiB, 0 %
+37 517 MiB, 0 %
+38 517 MiB, 0 %
+39 517 MiB, 0 %
+40 517 MiB, 0 %
+41 517 MiB, 0 %
+42 517 MiB, 0 %
+43 517 MiB, 0 %
+44 517 MiB, 0 %
+45 517 MiB, 0 %
+46 517 MiB, 0 %
+47 517 MiB, 0 %
+48 517 MiB, 0 %
+49 517 MiB, 0 %
+50 517 MiB, 0 %
+51 517 MiB, 0 %
+52 517 MiB, 0 %
+54 517 MiB, 0 %
+55 517 MiB, 0 %
+56 517 MiB, 0 %
+57 517 MiB, 0 %
+58 517 MiB, 0 %
+59 517 MiB, 0 %
+00 517 MiB, 0 %
+01 517 MiB, 0 %
+02 517 MiB, 0 %
+03 517 MiB, 0 %
+04 517 MiB, 0 %
+05 517 MiB, 0 %
+06 517 MiB, 0 %
+07 517 MiB, 0 %
+08 517 MiB, 0 %
+09 517 MiB, 0 %
+10 517 MiB, 0 %
+11 517 MiB, 0 %
+12 517 MiB, 0 %
+13 517 MiB, 0 %
+15 517 MiB, 0 %
+16 517 MiB, 0 %
+17 517 MiB, 0 %
+18 517 MiB, 0 %
+19 517 MiB, 0 %
+20 517 MiB, 0 %
+21 517 MiB, 0 %
+22 517 MiB, 0 %
+23 517 MiB, 0 %
+24 517 MiB, 0 %
+25 517 MiB, 0 %
+26 517 MiB, 0 %
+27 517 MiB, 0 %
+28 517 MiB, 0 %
+29 517 MiB, 0 %
+30 517 MiB, 0 %
+31 517 MiB, 0 %
+32 517 MiB, 0 %
+33 517 MiB, 0 %
+35 517 MiB, 0 %
+36 517 MiB, 0 %
+37 517 MiB, 0 %
+38 517 MiB, 0 %
+39 517 MiB, 0 %
+40 517 MiB, 0 %
+41 517 MiB, 0 %
+42 517 MiB, 0 %
+43 517 MiB, 0 %
+44 517 MiB, 0 %
+45 517 MiB, 0 %
+46 517 MiB, 0 %
+47 517 MiB, 0 %
+48 517 MiB, 0 %
+49 517 MiB, 0 %
+50 517 MiB, 0 %
+51 517 MiB, 0 %
+52 517 MiB, 0 %
+
+== q3-old: illegal address (98f847c)
+loading 25 states x 121 rows of examples/THAI-Ben2-3d.trop -> 6.4 MiB complex64 (1676 MiB free)
+surface: 25 samples, 0.2 MiB float32
+substrate: 25 samples, 3.7 MiB float32
+radiation: 3 samples, 4.8 MiB float32
+loaded in 0.45 s (25 MiB of files read)
+Traceback (most recent call last):
+  File "mem/probe.py", line 42, in <module>
+    check_window.run_texts(archive.describe(sys.argv[1]), window.Options(out="mem/out"))
+    ~~~~~~~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "base/tools/spectral_gpu_viewer/check_window.py", line 1122, in run_texts
+    window.run([info], options, drive=Texts(log, shots))
+    ~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "base/src/tropoi/representation/visual/gpu_viewer/window.py", line 259, in run
+    drive(dict(st=st, win=win, at=at, canvas=canvas, disp=controls.disp, controls=controls, hosts=frames.hosts))
+    ~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "base/tools/spectral_gpu_viewer/check_window.py", line 1021, in __call__
+    self.every(self.st, self.st["state"], pyglet.window.key)
+    ~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "base/tools/spectral_gpu_viewer/check_window.py", line 1074, in every
+    self.look(f"{k} {name}, contours and lines")
+    ~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "base/tools/spectral_gpu_viewer/check_window.py", line 1032, in look
+    self.fire("on_draw")
+    ~~~~~~~~~^^^^^^^^^^^
+  File "base/tools/spectral_gpu_viewer/check_window.py", line 389, in fire
+    EventDispatcher.dispatch_event(self.win, name, *args)
+    ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^
+  File "~/.venvs/ben2-viewer/lib/python3.13/site-packages/pyglet/event.py", line 370, in dispatch_event
+    if handler(*args):
+       ~~~~~~~^^^^^^^
+  File "base/src/tropoi/representation/visual/gpu_viewer/window.py", line 191, in on_draw
+    show(fr, now)
+    ~~~~^^^^^^^^^
+  File "base/src/tropoi/representation/visual/gpu_viewer/window.py", line 148, in show
+    fr["ev"].synchronize()
+    ~~~~~~~~~~~~~~~~~~~~^^
+
+== race-old-W5
+loaded in 0.61 s (22 MiB of files read)
+texts: none cut off or overlapping in 179 views of examples/W5.trop
+{'frames': 372} first: []
+
+== race-new-W5
+loaded in 0.59 s (22 MiB of files read)
+texts: none cut off or overlapping in 179 views of examples/W5.trop
+{'frames': 372} first: []
+
+== race-old-THAI-Ben2-3d
+loaded in 0.44 s (25 MiB of files read)
+texts: none cut off or overlapping in 386 views of examples/THAI-Ben2-3d.trop
+{'frames': 786} first: []
+
+== race-new-THAI-Ben2-3d
+loaded in 0.43 s (25 MiB of files read)
+texts: none cut off or overlapping in 386 views of examples/THAI-Ben2-3d.trop
+{'frames': 786} first: []
+
+== bounds-w5
+texts: none cut off or overlapping in 179 views of examples/W5.trop
+3795 checks {'fourier G': 700, 'fourier Ph': 700, 'fourier V': 700, 'fourier ksig': 700, 'present V': 97, 'present ix': 97, 'present iy': 97, 'resample V': 24, 'resample F': 24, 'resample wx': 24, 'resample wy': 24, 'line first': 152, 'line last': 152, 'line V': 152, 'line pos': 152}
+OUT OF BOUNDS: 0
+
+== bounds-ben2
+texts: none cut off or overlapping in 386 views of examples/THAI-Ben2-3d.trop
+15993 checks {'fourier G': 3357, 'fourier Ph': 3357, 'fourier V': 3357, 'fourier ksig': 3357, 'present V': 375, 'present ix': 375, 'present iy': 375, 'resample V': 88, 'resample F': 88, 'resample wx': 88, 'resample wy': 88, 'line first': 272, 'line last': 272, 'line V': 272, 'line pos': 272}
+OUT OF BOUNDS: 0

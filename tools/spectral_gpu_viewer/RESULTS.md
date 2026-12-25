@@ -637,6 +637,8 @@ under 3 ms:
 - GPU memory: the archive must fit in device memory next to a working set
   bounded by a 256 MiB cache and 96 MiB time chunks. Ben 2 run C (245 MiB)
   fits on a 2 GiB MX110.
+- A frame can stay unfinished for good while another viewer runs, on a card that is neither full nor busy
+  ([below](#a-full-card-and-frames-that-never-finish-174)); the cause is not known.
 - Tested only on the MX110, under WSLg and on Windows. A machine with CUDA–OpenGL interop
   could skip the host round trip, but this code does not use interop.
 
@@ -764,6 +766,33 @@ Frame times on Ben 2 as above; 200 frames per perspective twice, and 80 frames o
 
 A map at a height costs 5 to 8 ms more than on σ. The first change to height reads the geopotential of every
 level in every state: 0.08 s for these 25 states, 0.42 s for a Ben 2 run of 145 and 0.68 s for one of 245.
+
+## A full card, and frames that never finish (#174)
+
+MX110 (2048 MiB) under WSL, driver 522.06. `texts` on W5 beside a process that holds memory: idle, or writing
+1664 MiB per pass, about 20 ms apart, whatever it holds. Before is 98f847c.
+
+| Held by the other process | Before | After |
+|---|---|---|
+| nothing | 25 s | |
+| 1664 MiB, idle | 22, 21, 20 s | |
+| 256 MiB, writing | 30, 31, 28 s | 29 s |
+| 1664 MiB, writing | 80, 95, 80, 76, 82 s | 38, 39 s |
+
+Several of these runs carried timers around the GPU calls. On the full card the time went in waits of up to 1.8 s, most of them in the
+engine's `fetch`; every run ended. With 29 MiB left on the card CUDA still reported 1676 MiB free to the viewer,
+and NVML 2044 of 2048 MiB in use. Before, CuPy's pool held up to 577 MiB on W5 and 643 on Ben 2, of which 280 were in use; after,
+36 MiB on W5 on the full card and 288 beside the small process.
+
+Frame times on Ben 2, 14 perspectives, twice each in turn: medians 11.2 to 19.7 ms before and 11.4 to 19.7 after.
+
+**Frames that never finish.** With two viewers at once a frame stayed unfinished in 2 of 8 rounds of W5 beside
+Ben 2, once on 98f847c and once with only the pool emptied at each change of plot. The first was
+watched for 167 s: the card held 517 MiB, its load was 0 %, and it did not resume when the other viewer closed. In 15 rounds of
+98f847c beside the new code, both on Ben 2, the old one failed once with `cudaErrorIllegalAddress` and the new one never; that is too few
+to tell them apart. Two explanations were tested and not found: index arrays overwritten while a frame still
+reads them (0 of 1158 frames, each held back on the GPU), and indices outside the arrays that the
+display and Fourier kernels read (0 of 19 788 checks). Raw output: [`gpu-memory-174.txt`](results/gpu-memory-174.txt).
 
 ## Native Windows
 
