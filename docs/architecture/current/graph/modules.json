@@ -1714,6 +1714,30 @@
       "scopes": [
         "module"
       ],
+      "source": "tropoi.representation.visual.gpu_viewer.cascade",
+      "target": "tropoi.representation.diagnostics.energy_flux"
+    },
+    {
+      "kind": "imports",
+      "scopes": [
+        "module"
+      ],
+      "source": "tropoi.representation.visual.gpu_viewer.cascade",
+      "target": "tropoi.representation.visual.gpu_viewer.display"
+    },
+    {
+      "kind": "imports",
+      "scopes": [
+        "module"
+      ],
+      "source": "tropoi.representation.visual.gpu_viewer.cascade",
+      "target": "tropoi.representation.visual.gpu_viewer.theme"
+    },
+    {
+      "kind": "imports",
+      "scopes": [
+        "module"
+      ],
       "source": "tropoi.representation.visual.gpu_viewer.contours",
       "target": "tropoi.representation.visual.gpu_viewer.figures"
     },
@@ -1844,6 +1868,14 @@
       ],
       "source": "tropoi.representation.visual.gpu_viewer.frames",
       "target": "tropoi.representation.visual.gpu_viewer.archive"
+    },
+    {
+      "kind": "imports",
+      "scopes": [
+        "module"
+      ],
+      "source": "tropoi.representation.visual.gpu_viewer.frames",
+      "target": "tropoi.representation.visual.gpu_viewer.cascade"
     },
     {
       "kind": "imports",
@@ -1996,6 +2028,14 @@
       ],
       "source": "tropoi.representation.visual.gpu_viewer.opening",
       "target": "tropoi.representation.visual.views"
+    },
+    {
+      "kind": "imports",
+      "scopes": [
+        "module"
+      ],
+      "source": "tropoi.representation.visual.gpu_viewer.pieces",
+      "target": "tropoi.representation.visual.gpu_viewer.cascade"
     },
     {
       "kind": "imports",
@@ -2172,6 +2212,14 @@
       ],
       "source": "tropoi.representation.visual.gpu_viewer.window",
       "target": "tropoi.representation.visual.gpu_viewer.canvas"
+    },
+    {
+      "kind": "imports",
+      "scopes": [
+        "module"
+      ],
+      "source": "tropoi.representation.visual.gpu_viewer.window",
+      "target": "tropoi.representation.visual.gpu_viewer.cascade"
     },
     {
       "kind": "imports",
@@ -7155,6 +7203,21 @@
       "third_party_imports": [
         "numpy",
         "pyglet"
+      ]
+    },
+    {
+      "category": "code",
+      "dynamic_import_calls": 0,
+      "id": "tropoi.representation.visual.gpu_viewer.cascade",
+      "is_package": false,
+      "path": "tropoi/representation/visual/gpu_viewer/cascade.py",
+      "stdlib_imports": [
+        "__future__",
+        "math",
+        "threading"
+      ],
+      "third_party_imports": [
+        "numpy"
       ]
     },
     {
