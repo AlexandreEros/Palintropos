@@ -57,13 +57,14 @@ import math
 import struct
 import time
 import zlib
-from dataclasses import dataclass, field
+from dataclasses import dataclass, field, replace
 
 import cupy as cp
 import numpy as np
 
 from tropoi.spatial.laplacian import laplacian_eigenvalues
 
+from . import surfaces
 from .archive import GpuArchive, gauss_nodes, native_nodes, nearest_node, triangle
 from .catalog import (COORDS, FN_AFFINE, FN_DENSITY, NO_INTERFACE_MEAN, NO_QUADRATURE, NO_VERTICAL_MEAN,
                       NOT_SPECTRAL, QUANTITIES, SPECTRA, SURFACE_PRESSURE, Quantity, SelectionError, Spectrum,
@@ -444,6 +445,42 @@ __global__ void fourier_rows(const float2* __restrict__ G, const float2* __restr
     float v = apply_fn(fn, x[0], x[1], ksig[ik], p0, p1, p2);
     if (kmask[ik]) v = __int_as_float(0x7fc00000);
     V[(long long)row * nLam + lam] = v;
+}
+
+// Values on surfaces of constant pressure: V[t][p][i] = fn(a, b), each of a and b linear in ln sigma
+// between two of the nW levels from k0 on (A[t][w][i], B alike or absent), at ln sigma = lnp[p] - lps[t][i].
+// x: ln sigma of all K levels. A sample without a value is a NaN with the code of surfaces.py.
+__global__ void on_pressure(const float* __restrict__ A, const float* __restrict__ B, const float* __restrict__ lps,
+                            long long nt, int nW, int k0, const float* __restrict__ x, int K, long long nI,
+                            const float* __restrict__ lnp, int nP, int fn, float gas, float* __restrict__ V)
+{
+    long long at = (long long)blockIdx.x * blockDim.x + threadIdx.x + (long long)blockIdx.y * gridDim.x * blockDim.x;
+    if (at >= nt * nP * nI) return;
+    long long tp = at / nI, i = at - tp * nI, t = tp / nP;
+    float d = lnp[tp - t * nP] - lps[t * nI + i];
+    int code = d > 0.f ? 1 : d < x[0] ? 2 : d > x[K - 1] ? 3 : 0;
+    if (!code) {
+        int lo = 0, hi = K - 1;                       // x[lo] <= d <= x[hi]
+        while (hi - lo > 1) {
+            int mid = (lo + hi) / 2;
+            if (x[mid] <= d) lo = mid; else hi = mid;
+        }
+        int w = lo - k0;
+        if (w < 0 || w + 1 >= nW) code = 4;
+        else {
+            float s = (d - x[lo]) / (x[lo + 1] - x[lo]);
+            const float* a = A + (t * nW + w) * nI + i;
+            float va = a[0] + s * (a[nI] - a[0]), vb = 0.f;
+            if (B) {
+                const float* b = B + (t * nW + w) * nI + i;
+                vb = b[0] + s * (b[nI] - b[0]);
+            }
+            V[at] = fn == 2 ? hypotf(va, vb) : fn == 6 ? 0.5f * (va * va + vb * vb)
+                  : fn == 4 ? expf(lnp[tp - t * nP]) / (gas * va) : va;
+            return;
+        }
+    }
+    V[at] = __int_as_float(0x7fc00000 | code);
 }
 
 // RGBA of the plot: pixel -> sample (ix, iy), then colour map; row 0 = bottom.
@@ -1170,6 +1207,66 @@ def make_plan(info, sel, points=None, interpolate_time=False, allow_fold=True) -
     return plan
 
 
+@dataclass
+class SurfacePlan:
+    """Surfaces of constant pressure: the native-level plans of the parts and of ln p_s, all expanded,
+    and what interpolates between their levels. Every reduction comes after the interpolation."""
+    q: Quantity
+    coords: dict
+    parts: list                      # Plan of each interpolated part, on the levels first .. first + count
+    ps: Plan
+    first: int
+    count: int
+    x: np.ndarray                    # ln sigma of all levels
+    log_p: np.ndarray
+    notes: list
+    mass_plan: None = None
+
+    @property
+    def tptr(self):
+        return self.ps.tptr
+
+
+def make_surface_plan(info, sel, bounds, points=None, interpolate_time=False) -> SurfacePlan:
+    """``sel`` as for :func:`make_plan`, with ``pressure`` (Pa) for a fixed vertical or ``pressures``
+    for an axis of it; ``bounds`` are those of ln p_s for each saved state."""
+    q, v = QUANTITIES[sel["quantity"]], sel["vertical"]
+    why = surfaces.refusal(info, q.id)
+    if sel.get("domain") == "spectral":
+        why = "coefficients belong to σ surfaces"
+    elif sel.get("weighting"):
+        why = "pₛ weights belong to σ layers"
+    elif v["role"] == "reduce":
+        why = "no reduction over pressure is defined here"
+    if why:
+        raise SelectionError(f"{q.name}: {why}")
+    p = np.atleast_1d(np.asarray(v["pressure"] if v["role"] == "fixed" else v["pressures"], dtype=np.float64))
+    if not (np.isfinite(p).all() and (p > 0).all()):
+        raise SelectionError("a pressure must be positive")
+    whole = {**sel, "vertical": dict(role="reduce", op="max")}         # every level a sample of its own
+    ps = make_plan(info, {k: s for k, s in {**sel, "quantity": "ln_ps", "vertical": dict(role="none")}.items()
+                          if k != "band"}, points, interpolate_time, allow_fold=False)
+    x, log_p = surfaces.positions(info), np.log(p)
+    first, count = surfaces.window(x, log_p, float(bounds[0][ps.ts].min()), float(bounds[1][ps.ts].max()))
+    parts = []
+    for name in surfaces.PARTS[q.id]:
+        part = make_plan(info, {**whole, "quantity": name}, points, interpolate_time, allow_fold=False)
+        a, b = part.kptr[first], part.kptr[first + count]
+        parts.append(replace(part, kptr=part.kptr[first:first + count + 1] - a, kl=part.kl[a:b], kw=part.kw[a:b],
+                             ksig=part.ksig[first:first + count], kmask=part.kmask[first:first + count]))
+    coords = {**parts[0].coords, "vertical": CoordPlan(v["role"], n=p.size, positions=p)}
+    notes = [n for n in parts[0].notes if not n.startswith("vertical")]
+    notes.append(f"pressure: linear in ln σ between levels, {count} of {info.nlev} read")
+    if any(c.role == "reduce" for c in coords.values()):
+        notes.append("interpolated to the pressure at every sample first, then reduced")
+    return SurfacePlan(q, coords, parts, ps, first, count, x, log_p, notes)
+
+
+def on_pressure(sel) -> bool:
+    v = sel.get("vertical") or {}
+    return "pressure" in v or "pressures" in v
+
+
 def _through(H, kp, kl, kw):
     """The level taps (CSR ``kp``, ``kl``, ``kw``) of a field that is ``H`` times a stored one."""
     ptr, lev, wt = [0], [], []
@@ -1361,6 +1458,8 @@ class Engine:
         self.k_legendre_blk = mod.get_function("legendre_blk")
         self.k_wind_blk = mod.get_function("legendre_wind_blk")
         self.k_fourier = mod.get_function("fourier")
+        self.k_pressure = mod.get_function("on_pressure")
+        self._bounds = None
         self.k_fourier_rows = mod.get_function("fourier_rows")
         self.k_present = mod.get_function("present")
         self.k_present_phase = mod.get_function("present_phase")
@@ -1646,8 +1745,47 @@ class Engine:
         mark("fourier")
         return V.reshape(nt, nK, nPhi, nLam)
 
+    def log_ps(self):
+        """(least, greatest, lower bound, upper bound) of ln p_s of each saved state: the extremes on a
+        grid and what they imply between its nodes (surfaces.log_ps_bounds). Computed once."""
+        if self._bounds is None:
+            info, (lat, lon, d) = self.info, surfaces.sampling(self.info.l_max)
+            sel = dict(quantity="ln_ps", time=dict(role="fixed", index=0), vertical=dict(role="none"),
+                       latitude=dict(role="y"), longitude=dict(role="x"))
+            S = info.times.size
+            plan = replace(make_plan(info, sel, dict(latitude=lat, longitude=lon)), tptr=np.arange(S + 1, dtype=np.int32),
+                           ts=np.arange(S, dtype=np.int32), tw=np.ones(S, np.float32))
+            got = []
+            with self.stream:
+                x = self._setup(plan)
+                chunk = max(1, min(S, self.CHUNK_BYTES // max(x["per_t"], 1)))
+                for t0 in range(0, S, chunk):
+                    V = self._chunk(x, t0, min(chunk, S - t0), lambda name: None)
+                    got.append(cp.stack([V.min(axis=(1, 2, 3)), V.max(axis=(1, 2, 3))]))
+                got = cp.concatenate(got, axis=1)
+            low, high = self.fetch(got).astype(np.float64)
+            self._bounds = (low, high, *surfaces.log_ps_bounds(low, high, info.l_max, d))
+        return self._bounds
+
+    def _surface(self, setups, plan, t0, nt, mark):
+        """V[t, pressure, lat, lon] of the saved-state samples t0 .. t0 + nt of a SurfacePlan."""
+        *parts, ps = [self._chunk(x, t0, nt, mark) for x in setups]
+        nI, nP = ps.shape[2] * ps.shape[3], plan.log_p.size
+        V = cp.empty((nt, nP) + ps.shape[2:], dtype=cp.float32)
+        x, lnp = self.up(np.asarray(plan.x, np.float32), np.asarray(plan.log_p, np.float32))
+        gas = float(self.info.gas_constant or 0.0)
+        self.k_pressure(_flat(V.size, 128), (128,), (
+            parts[0], parts[1] if len(parts) > 1 else np.uint64(0), ps, np.int64(nt), np.int32(plan.count),
+            np.int32(plan.first), x, np.int32(plan.x.size), np.int64(nI), lnp, np.int32(nP), np.int32(plan.q.fn),
+            np.float32(gas), V))
+        mark("interpolate")
+        return V
+
     def _evaluate(self, sel, points=None, interpolate_time=False, plan=None, timing=False):
-        plan = plan or make_plan(self.info, sel, points, interpolate_time)
+        if plan is None:
+            plan = (make_surface_plan(self.info, sel, self.log_ps()[2:], points, interpolate_time) if on_pressure(sel)
+                    else make_plan(self.info, sel, points, interpolate_time))
+        surface = isinstance(plan, SurfacePlan)
         co = plan.coords
         st = self.stream
         marks = []
@@ -1655,16 +1793,19 @@ class Engine:
         horizontal = ("longitude", "latitude")
         with st:
             mark("start")
-            x = self._setup(plan)
+            setups = [self._setup(p) for p in (*plan.parts, plan.ps)] if surface else [self._setup(plan)]
+            x = setups[0]
             xp = None if plan.mass_plan is None else self._setup(plan.mass_plan)
             nT = x["nT"]
-            per_t = x["per_t"] + (0 if xp is None else xp["per_t"] + x["per_t"])
+            per_t = sum(s["per_t"] for s in setups) + (0 if xp is None else xp["per_t"] + x["per_t"])
+            if surface:
+                per_t += plan.log_p.size * x["nPhi"] * x["nLam"] * 4
             chunk = max(1, min(nT, self.CHUNK_BYTES // max(per_t, 1)))
             out, acc = None, None
             tco = co["time"]
             for t0 in range(0, nT, chunk):
                 nt = min(chunk, nT - t0)
-                V = self._chunk(x, t0, nt, mark)
+                V = self._surface(setups, plan, t0, nt, mark) if surface else self._chunk(x, t0, nt, mark)
                 if xp is None:
                     V = self._spatial(V, co)
                 else:                           # <p_s X> / <p_s> over the horizontal means
