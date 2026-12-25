@@ -9,6 +9,7 @@ from __future__ import annotations
 
 from contextlib import contextmanager
 
+import numpy as np
 import pyglet
 
 from .theme import BORDER, TEXT, rgb
@@ -21,6 +22,7 @@ class Canvas:
         self.groups = {}
         self.items = {}                        # (part, name) -> [kind, spec, object]
         self.cut = {}                          # texts that did not fit: name -> (text, width, room)
+        self.textures = {}                     # id of a mask -> (its texture, the mask)
         self._part, self._drawn = "", set()
 
     def group(self, z):
@@ -117,31 +119,44 @@ class Canvas:
                 return
             n -= 1
 
-    def image(self, name, box, texture, z=1):
-        """A texture stretched over ``box``."""
+    def image(self, name, box, texture, z=1, colour=None, alpha=255):
+        """A texture stretched over ``box``, tinted ``colour``."""
         x, y, w, h = box
 
         def make():
             return pyglet.sprite.Sprite(texture, x=x, y=self.height - y - h, batch=self.batch, group=self.group(z))
 
-        sprite, old = self._item(name, f"image-{id(texture)}", (x, y, w, h), make)
-        if old is None:
-            sprite.update(scale_x=w / texture.width, scale_y=h / texture.height)
+        spec = (x, y, w, h, colour, alpha)
+        sprite, old = self._item(name, f"image-{id(texture)}-{z}", spec, make)
+        if old != spec:
+            sprite.update(x=x, y=self.height - y - h, scale_x=w / texture.width, scale_y=h / texture.height)
+            sprite.color = (*(rgb(colour) if colour else (255, 255, 255)), alpha)
+
+    def stencil(self, name, x, y, mask, colour, z=4, alpha=255):
+        """A mask of coverage (icons.py) in one colour, its top left corner at (x, y)."""
+        h, w = mask.shape
+        if id(mask) not in self.textures:
+            white = np.full((h, w, 4), 255, np.uint8)
+            white[..., 3] = mask[::-1]         # OpenGL's rows start at the bottom
+            texture = pyglet.image.ImageData(w, h, "RGBA", white.tobytes()).get_texture()
+            self.textures[id(mask)] = texture, mask      # with the mask, whose id must stay its own
+        self.image(name, (round(x), round(y), w, h), self.textures[id(mask)][0], z, colour, alpha)
 
     def words(self):
         """{(part, name): text} of the texts on screen."""
         return {k: item[2].text for k, item in self.items.items() if item[0].startswith("text") and item[2].visible}
 
     def boxes(self):
-        """{(part, name): (x, y, width, height)} of the texts on screen, from the top left corner."""
+        """{(part, name): (x, y, width, height)} of the texts and icons on screen, from the top left corner."""
         out = {}
         for k, (kind, spec, o) in self.items.items():
+            if k[1].startswith("icon:") and o.visible:
+                out[k] = spec[:4]
             if kind.startswith("text") and o.visible and o.text:
                 w, h = o.content_width, 0.62 * o.content_height     # without the leading above and below
-                if o.rotation:
-                    w, h = h, w
-                left = {"left": 0, "center": w / 2, "right": w}[o.anchor_x if not o.rotation else "center"]
-                out[k] = (o.x - left, self.height - o.y - h / 2, w, h)
+                before = {"left": 0, "center": w / 2, "right": w}[o.anchor_x]
+                x, y = o.x, self.height - o.y
+                out[k] = (x - h / 2, y - w + before, h, w) if o.rotation else (x - before, y - h / 2, w, h)
         return out
 
 

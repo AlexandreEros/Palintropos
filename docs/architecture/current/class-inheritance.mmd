@@ -39,6 +39,13 @@ classDiagram
     c_tropoi_orepresentation_odiagnostics_ope__surfaces_oGeopotentialHeightSurface : +value
     class c_tropoi_orepresentation_odiagnostics_ope__surfaces_oHeightAboveSurface["HeightAboveSurface (representation.diagnostics.pe#95;surfaces)"]
     c_tropoi_orepresentation_odiagnostics_ope__surfaces_oHeightAboveSurface : +label
+    class c_tropoi_orepresentation_ovisual_ogpu__viewer_opieces_oAbout["About (representation.visual.gpu#95;viewer.pieces)"]
+    c_tropoi_orepresentation_ovisual_ogpu__viewer_opieces_oAbout : +draw()
+    c_tropoi_orepresentation_ovisual_ogpu__viewer_opieces_oAbout : +line()
+    c_tropoi_orepresentation_ovisual_ogpu__viewer_opieces_oAbout : +signature()
+    class c_tropoi_orepresentation_ovisual_ogpu__viewer_opieces_oCarried["Carried (representation.visual.gpu#95;viewer.pieces)"]
+    c_tropoi_orepresentation_ovisual_ogpu__viewer_opieces_oCarried : +draw()
+    c_tropoi_orepresentation_ovisual_ogpu__viewer_opieces_oCarried : +signature()
     class c_tropoi_orepresentation_ovisual_ogpu__viewer_opieces_oColourBar["ColourBar (representation.visual.gpu#95;viewer.pieces)"]
     c_tropoi_orepresentation_ovisual_ogpu__viewer_opieces_oColourBar : +#95;#95;init#95;#95;()
     c_tropoi_orepresentation_ovisual_ogpu__viewer_opieces_oColourBar : +draw()
@@ -55,8 +62,10 @@ classDiagram
     class c_tropoi_orepresentation_ovisual_ogpu__viewer_opieces_oPiece["Piece (representation.visual.gpu#95;viewer.pieces)"]
     c_tropoi_orepresentation_ovisual_ogpu__viewer_opieces_oPiece : +#95;#95;init#95;#95;()
     c_tropoi_orepresentation_ovisual_ogpu__viewer_opieces_oPiece : +button()
+    c_tropoi_orepresentation_ovisual_ogpu__viewer_opieces_oPiece : +chip()
     c_tropoi_orepresentation_ovisual_ogpu__viewer_opieces_oPiece : +draw()
     c_tropoi_orepresentation_ovisual_ogpu__viewer_opieces_oPiece : +group()
+    c_tropoi_orepresentation_ovisual_ogpu__viewer_opieces_oPiece : +icon()
     c_tropoi_orepresentation_ovisual_ogpu__viewer_opieces_oPiece : +signature()
     c_tropoi_orepresentation_ovisual_ogpu__viewer_opieces_oPiece : +slider()
     c_tropoi_orepresentation_ovisual_ogpu__viewer_opieces_oPiece : +update()
@@ -165,6 +174,8 @@ classDiagram
     c_tropoi_orepresentation_oarchive_oschema_oSchemaError <|-- c_tropoi_orepresentation_oarchive_oschema_oUnknownSchemaVersionError
     c_tropoi_orepresentation_oarchive_oschema_oSchemaError <|-- c_tropoi_orepresentation_oarchive_oschema_oUnsupportedConventionError
     c_tropoi_orepresentation_odiagnostics_ope__surfaces_oGeopotentialHeightSurface <|-- c_tropoi_orepresentation_odiagnostics_ope__surfaces_oHeightAboveSurface
+    c_tropoi_orepresentation_ovisual_ogpu__viewer_opieces_oPiece <|-- c_tropoi_orepresentation_ovisual_ogpu__viewer_opieces_oAbout
+    c_tropoi_orepresentation_ovisual_ogpu__viewer_opieces_oPiece <|-- c_tropoi_orepresentation_ovisual_ogpu__viewer_opieces_oCarried
     c_tropoi_orepresentation_ovisual_ogpu__viewer_opieces_oPiece <|-- c_tropoi_orepresentation_ovisual_ogpu__viewer_opieces_oColourBar
     c_tropoi_orepresentation_ovisual_ogpu__viewer_opieces_oPiece <|-- c_tropoi_orepresentation_ovisual_ogpu__viewer_opieces_oPanel
     c_tropoi_orepresentation_ovisual_ogpu__viewer_opieces_oPiece <|-- c_tropoi_orepresentation_ovisual_ogpu__viewer_opieces_oPlot

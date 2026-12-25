@@ -1699,6 +1699,14 @@
         "module"
       ],
       "source": "tropoi.representation.visual.gpu_viewer.controls",
+      "target": "tropoi.representation.visual.gpu_viewer.drops"
+    },
+    {
+      "kind": "imports",
+      "scopes": [
+        "module"
+      ],
+      "source": "tropoi.representation.visual.gpu_viewer.controls",
       "target": "tropoi.representation.visual.gpu_viewer.figures"
     },
     {
@@ -1716,6 +1724,14 @@
       ],
       "source": "tropoi.representation.visual.gpu_viewer.controls",
       "target": "tropoi.representation.visual.gpu_viewer.state"
+    },
+    {
+      "kind": "imports",
+      "scopes": [
+        "module"
+      ],
+      "source": "tropoi.representation.visual.gpu_viewer.controls",
+      "target": "tropoi.representation.visual.gpu_viewer.wording"
     },
     {
       "kind": "imports",
@@ -1988,6 +2004,14 @@
       ],
       "source": "tropoi.representation.visual.gpu_viewer.pieces",
       "target": "tropoi.representation.visual.gpu_viewer.figures"
+    },
+    {
+      "kind": "imports",
+      "scopes": [
+        "module"
+      ],
+      "source": "tropoi.representation.visual.gpu_viewer.pieces",
+      "target": "tropoi.representation.visual.gpu_viewer.icons"
     },
     {
       "kind": "imports",
@@ -7075,6 +7099,7 @@
         "contextlib"
       ],
       "third_party_imports": [
+        "numpy",
         "pyglet"
       ]
     },
@@ -7137,6 +7162,17 @@
     {
       "category": "code",
       "dynamic_import_calls": 0,
+      "id": "tropoi.representation.visual.gpu_viewer.drops",
+      "is_package": false,
+      "path": "tropoi/representation/visual/gpu_viewer/drops.py",
+      "stdlib_imports": [
+        "__future__"
+      ],
+      "third_party_imports": []
+    },
+    {
+      "category": "code",
+      "dynamic_import_calls": 0,
       "id": "tropoi.representation.visual.gpu_viewer.engine",
       "is_package": false,
       "path": "tropoi/representation/visual/gpu_viewer/engine.py",
@@ -7180,6 +7216,20 @@
       ],
       "third_party_imports": [
         "cupy",
+        "numpy"
+      ]
+    },
+    {
+      "category": "code",
+      "dynamic_import_calls": 0,
+      "id": "tropoi.representation.visual.gpu_viewer.icons",
+      "is_package": false,
+      "path": "tropoi/representation/visual/gpu_viewer/icons.py",
+      "stdlib_imports": [
+        "__future__",
+        "functools"
+      ],
+      "third_party_imports": [
         "numpy"
       ]
     },
@@ -7291,6 +7341,7 @@
       "path": "tropoi/representation/visual/gpu_viewer/state.py",
       "stdlib_imports": [
         "__future__",
+        "copy",
         "math"
       ],
       "third_party_imports": [

@@ -55,7 +55,7 @@ def run(infos, args: Options, start=0, drive=None, opening=None):
     from pyglet import gl
 
     from .canvas import Canvas
-    from .pieces import ColourBar, Panel, Plot, Shortcuts, Status, Track
+    from .pieces import About, Carried, ColourBar, Panel, Plot, Shortcuts, Status, Track
 
     if not infos:
         raise SystemExit("no spectral archives found")
@@ -75,7 +75,7 @@ def run(infos, args: Options, start=0, drive=None, opening=None):
               smooth=args.smooth, lines=args.lines, layer=None, help=False,
               style="contours" if args.contours else "map", disp={}, edit=None,
               speed=dict(time=12.0, vertical=20.0, latitude=20.0, longitude=20.0),
-              sweep=None, sweep_key=None, sweep_due=0.0, drag=None, grabbed=None, frames=[], plot=[pw, ph],
+              sweep=None, sweep_key=None, sweep_due=0.0, drag=None, grabbed=None, carry=None, frames=[], plot=[pw, ph],
               last=time.perf_counter(), dt=0.0, pending=None, msg="", layout_key=None, lay=None, text_at=0.0,
               measure=None, flip_ms=[], draw_ms=[], split=[0, 0, 0, 0])
 
@@ -121,8 +121,8 @@ def run(infos, args: Options, start=0, drive=None, opening=None):
         open_archive=open_archive, rearrange=rearrange, save=save, toggle_help=toggle_help,
         set_layout=lambda name: st["eng"].set_layout(name, st["state"].q), quit=pyglet.app.exit))
     frames = Frames(st, controls, pw, ph)
-    plot, bar, track, panel, status, keys = (
-        piece(canvas, at, controls) for piece in (Plot, ColourBar, Track, Panel, Status, Shortcuts))
+    plot, about, bar, track, panel, status, keys, carried = (
+        piece(canvas, at, controls) for piece in (Plot, About, ColourBar, Track, Panel, Status, Shortcuts, Carried))
 
     def notes(fr, lims, e):
         """What the bottom line says: the last action's message, else what the frame has to say."""
@@ -157,6 +157,7 @@ def run(infos, args: Options, start=0, drive=None, opening=None):
         if due or fr["lay"]["kind"] != "field" or fr["lay"] is not st.get("shown"):
             st["shown"] = fr["lay"]
             plot.update(fr, lims, e)           # a line's value axis must match its own frame
+            about.update(fr, lims, e)
             bar.update(fr, lims, e, frames.luts)
         if due:
             st["text_at"] = now
@@ -189,7 +190,9 @@ def run(infos, args: Options, start=0, drive=None, opening=None):
         else:                                  # the engine refused the selection
             panel.update(len(infos))
             track.update(controls.blending())
+            about.update(None, None, None)
             status.update(st["msg"], "", st["layout"], "", st["help"])
+        carried.update()
         t3 = time.perf_counter()
         win.clear()
         canvas.batch.draw()
@@ -221,6 +224,8 @@ def run(infos, args: Options, start=0, drive=None, opening=None):
     @win.event
     def on_mouse_press(x, y, button, mod):
         kind, name = at.at(st["state"], x, at.h - y)
+        if kind == "button" and name.partition(":")[0] in ("c", "chip"):
+            return controls.lift(name, x, at.h - y)
         controls.click(name if kind == "button" else None)
         if kind == "slider":
             st["grabbed"] = at.sliders(st["state"])[name]
@@ -228,11 +233,14 @@ def run(infos, args: Options, start=0, drive=None, opening=None):
 
     @win.event
     def on_mouse_drag(x, y, dx, dy, button, mod):
-        if st["drag"] is not None:
+        if st["carry"] is not None:
+            controls.carry(x, at.h - y, at.place(st["state"], st["carry"]["c"], x, at.h - y))
+        elif st["drag"] is not None:
             controls.drag((x - st["grabbed"].x) / st["grabbed"].w)
 
     @win.event
     def on_mouse_release(x, y, button, mod):
+        controls.let_go()
         controls.release()
 
     @win.event

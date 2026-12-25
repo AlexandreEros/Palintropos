@@ -54,6 +54,11 @@ def middle(x, cy, w, h):
     return Box(x, cy - h / 2, w, h)
 
 
+def chip_width(name):
+    """The width of the label of a coordinate: grip, icon, name and the space around them, in any font."""
+    return 42 + 7 * len(name)
+
+
 class Layout:
     def __init__(self, w, h):
         if w < SMALLEST[0] or h < SMALLEST[1]:
@@ -105,6 +110,34 @@ class Layout:
                 x += w[qid] + 2
         return out
 
+    def chips(self, s):
+        """{coordinate: box} of the labels with an icon: an axis's, those of the slices row and the track's."""
+        p, out = self.plot, {}
+        for c in COORDS:
+            role, w = s.role[c], chip_width(s.name(c))
+            if role == "x":
+                out[c] = Box(round(p.cx - w / 2), self.xlabel_y - 10, w, 20)
+            elif role == "y":                  # turned: it reads upwards
+                out[c] = Box(1, round(p.cy - w / 2), 20, w)
+            elif c == s.track:
+                out[c] = middle(LEFT + 64, self.track_y, w, 22)
+            elif role != "none":
+                out[c] = middle(self.slice_boxes(s)[c].x + 25, self.slices_y, w, 20)
+        return out
+
+    def places(self):
+        """{place: box}: where a label can be dropped (drops.py), besides the labels of the slices row."""
+        p = self.plot
+        return dict(x=Box(p.x, p.bottom + 3, p.w, 42), y=Box(1, p.y, p.x - 5, p.h),
+                    slices=Box(2, self.strip + 2, self.px - 4, 32),
+                    track=Box(2, self.strip + 36, self.px - 4, self.status - self.strip - 38))
+
+    def place(self, s, c, x, y):
+        """The place under the pointer for the label of ``c``, or None."""
+        chips = self.chips(s)
+        on = next((d for d in self.others(s) if d != c and chips[d].holds(x, y)), None)
+        return "on:" + on if on else next((k for k, b in self.places().items() if b.holds(x, y)), None)
+
     # -- what can be clicked -----------------------------------------------------------
     def others(self, s):
         """The coordinates of the slices row: every slice and reduction but the track's."""
@@ -112,9 +145,9 @@ class Layout:
 
     def slice_boxes(self, s):
         """Where the parts of the slices row start: {coordinate: box}."""
-        w = self.plot.right - LEFT
+        w = self.plot.right - 14
         n = max(len(self.others(s)), 2)
-        return {c: middle(LEFT + k * w / n, self.slices_y, w / n - 4, 24) for k, c in enumerate(self.others(s))}
+        return {c: middle(14 + k * w / n, self.slices_y, w / n - 4, 24) for k, c in enumerate(self.others(s))}
 
     def controls(self, s):
         """{button: box} of all that can be clicked in the state ``s``."""
@@ -131,6 +164,7 @@ class Layout:
         out["field:hi"] = middle(self.bar.right + 7, self.bar_y, 66, 22)
         out["field:step"] = middle(p.right - 50, self.bar_y, 50, 22)
         # slices and track
+        out.update({"chip:" + c: b for c, b in self.chips(s).items()})
         for c, b in self.slice_boxes(s).items():
             out["play:" + c] = Box(b.x, b.y + 1, 24, 22)
         y = self.track_y
