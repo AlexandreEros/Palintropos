@@ -181,6 +181,7 @@ flowchart LR
     p_tropoi_orepresentation_oarchive -.->|1| n_tropoi_orepresentation_ovisual_osnapshot
     p_tropoi_orepresentation_oarchive -.->|1| n_tropoi_orepresentation_ovisual_oviewer__columns
     p_tropoi_orepresentation_ovisual_ogpu__viewer -.->|1| n_tropoi_orepresentation_ovisual_oviewer__fields
+    p_tropoi_orepresentation_ovisual_ogpu__viewer -->|1| n_tropoi_orepresentation_ovisual_oviews
     p_tropoi_orun_obve -->|1| n_tropoi_orepresentation_ovisual_obve
     p_tropoi_orun_obve -->|1| n_tropoi_orepresentation_ovisual_orenderers
     p_tropoi_orun_obve -->|1| n_tropoi_orepresentation_ovisual_ovorticity__viewer

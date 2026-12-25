@@ -19,7 +19,7 @@ Explore dependencies, call sites, possible dispatch, runtime observations and pr
 | [`tropoi.representation.archive`](packages/tropoi.representation.archive.md) | 15 | 24 | 36 | `README.md` |
 | [`tropoi.representation.diagnostics`](packages/tropoi.representation.diagnostics.md) | 10 | 20 | 31 | `README.md` |
 | [`tropoi.representation.visual`](packages/tropoi.representation.visual.md) | 31 | 65 | 114 | `ATMOSPHERE_VIEW.md`, `HELD_SUAREZ_CLIMATE.md`, `README.md`, `sky_view.html`, `terrain_globe.html` |
-| [`tropoi.representation.visual.gpu_viewer`](packages/tropoi.representation.visual.gpu_viewer.md) | 11 | 21 | 73 | `README.md` |
+| [`tropoi.representation.visual.gpu_viewer`](packages/tropoi.representation.visual.gpu_viewer.md) | 14 | 22 | 74 | `README.md` |
 | [`tropoi.run`](packages/tropoi.run.md) | 7 | 8 | 16 | `README.md` |
 | [`tropoi.run.airless`](packages/tropoi.run.airless.md) | 4 | 2 | 17 | – |
 | [`tropoi.run.bve`](packages/tropoi.run.bve.md) | 5 | 2 | 3 | `README.md` |
@@ -80,9 +80,9 @@ Explore dependencies, call sites, possible dispatch, runtime observations and pr
 ## Coverage
 
 * Packages: 33 discovered, 33 with a page.
-* Import module records: 233 discovered (including namespace placeholders), 233 listed on a package page.
-* Classes: 297 discovered, 297 drawn on a package page (27 in [the inheritance overview](class-inheritance.mmd)).
-* Both containment views cover 27 directories, 134 Python files, 297 class definitions, leaving out files and directories that define no class.
+* Import module records: 236 discovered (including namespace placeholders), 236 listed on a package page.
+* Classes: 298 discovered, 298 drawn on a package page (27 in [the inheritance overview](class-inheritance.mmd)).
+* Both containment views cover 27 directories, 137 Python files, 298 class definitions, leaving out files and directories that define no class.
 * CLI handlers: 16 discovered, each with a call graph.
 * Public Python entry-point candidates: 46; 18 are roots of declared paths, 28 excluded with a reason.
 
