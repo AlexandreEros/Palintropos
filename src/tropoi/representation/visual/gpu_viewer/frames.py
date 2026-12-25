@@ -7,14 +7,16 @@ WSL2). Frame N + 1 is computed while frame N is drawn.
 from __future__ import annotations
 
 import time
+from pathlib import Path
 
 import cupy as cp
 import numpy as np
 
-from . import contours, display
-from .catalog import COORDINATES, SelectionError, coordinates
-from .engine import fmax_reduce, fmin_reduce, lut_diverging, lut_phase, lut_sequential
-from .overlays import LINES
+from . import contours, display, overlays
+from .archive import GpuArchive
+from .catalog import COORDINATES, QUANTITIES, SelectionError, coordinates
+from .engine import Engine, fmax_reduce, fmin_reduce, lut_diverging, lut_phase, lut_sequential, write_png
+from .theme import ACCENT, PLOT, pixel
 
 SWEEP_SAMPLES = 16_000_000     # samples a line's exact sweep may evaluate at once
 
@@ -37,18 +39,16 @@ class Frames:
         self.luts = {signed: host_lut(signed) for signed in (True, False)}
         self.luts["phase"] = lut_phase().astype(np.uint32)
         self.rgba = cp.empty((ph, pw), dtype=cp.uint32)
-        self.tiles = tiles = cp.empty(contours.tiles_for(pw, ph) + (3,), dtype=cp.int32)
-        self.line_tiles = cp.empty_like(tiles)         # labels of the contours over a map
+        self.sheet = cp.empty(contours.sheet_shape(pw, ph), dtype=cp.int32)      # the contour labels
         px = ph * pw * 4
-        self.pinned = [cp.cuda.alloc_pinned_memory(px + 16 + 2 * tiles.nbytes) for _ in range(2)]
+        self.pinned = [cp.cuda.alloc_pinned_memory(px + 16 + self.sheet.nbytes) for _ in range(2)]
 
         def view(dtype, shape, offset):
             return [np.frombuffer(p, dtype, int(np.prod(shape)), offset=offset).reshape(shape) for p in self.pinned]
 
         self.hosts = view(np.uint32, (ph, pw), 0)
         self.host_lims = view(np.float32, (4,), px)
-        self.host_tiles = view(np.int32, tiles.shape, px + 16)
-        self.host_line_tiles = view(np.int32, tiles.shape, px + 16 + tiles.nbytes)
+        self.host_sheets = view(np.int32, self.sheet.shape, px + 16)
 
     def layout_for(self, sel):
         st, pw, ph = self.st, self.pw, self.ph
@@ -116,7 +116,7 @@ class Frames:
         if np.isnan(mm).all():
             return None
         lo, hi = float(np.nanmin(mm[:, 0])), float(np.nanmax(mm[:, 1]))
-        if s.q.signed and free is None:        # colours: zero at the centre
+        if s.q.signed and not s.spectral and free is None:     # colours: zero at the centre
             a = max(abs(lo), abs(hi))
             lo, hi = -a, a
         return (lo, hi) if np.isfinite(lo) and np.isfinite(hi) else None
@@ -153,6 +153,7 @@ class Frames:
             lims = self.limits_for(sel, now)
             vals, plan = eng.evaluate(sel, lay["points"], interpolate_time=blend)
             phase = lay["phase"]
+            lined = st["lines"] and not overlays.refusal(s.quantity, sel)
             if s.spectral and s.spec_value == "amplitude" and not phase:
                 vals = vals[0]                 # a line or a value: the magnitude
             contour = st["style"] == "contours" and lay["kind"] == "field" and not phase
@@ -166,23 +167,23 @@ class Frames:
             if phase:
                 eng.present_phase(vals, lay["ix_d"], lay["iy_d"], rgba, limits=lims)
             elif contour:
-                eng.present_contours(vals, lay["bx_d"], lay["by_d"], rgba, self.tiles, lut=lut, limits=lims,
-                                     signed=signed, interval=disp()["step"])
-                self.tiles.get(stream=eng.stream, out=self.host_tiles[slot], blocking=False)
+                eng.present_contours(vals, lay["bx_d"], lay["by_d"], rgba, None if lined else self.sheet, lut=lut,
+                                     limits=lims, signed=signed, interval=disp()["step"])
             elif lay["kind"] == "field" and st["smooth"] and "smooth" in lay:
                 eng.present_smooth(vals, *lay["smooth_d"], rgba, lut=lut, limits=lims, signed=signed)
             elif lay["kind"] == "field":
                 eng.present(vals, lay["ix_d"], lay["iy_d"], rgba, lut=lut, limits=lims, signed=signed)
             elif lay["kind"] == "line":
                 eng.present_line(vals, lay["line_d"], rgba, profile=lay["y"] is not None, dots=lay["dots"],
-                                 limits=lims, signed=signed, exact_limits=disp()["mode"] == "manual")
+                                 limits=lims, signed=signed, exact_limits=disp()["mode"] == "manual",
+                                 back=pixel(PLOT), ink=pixel(ACCENT))
             else:
-                eng.present_value(vals, rgba)
+                eng.present_value(vals, rgba, back=pixel(PLOT))
             legend, line_step = "", None
-            if st["lines"] and s.quantity in LINES:
-                legend, line_step = st["layer"].draw(sel, lay, vals, rgba, self.line_tiles, blend, st["dt"])
-                if line_step:
-                    self.line_tiles.get(stream=eng.stream, out=self.host_line_tiles[slot], blocking=False)
+            if lined:                          # one set of labels: the lines', where they have them
+                legend, line_step = st["layer"].draw(sel, lay, vals, rgba, self.sheet, blend, st["dt"])
+            if line_step or contour and not lined:
+                self.sheet.get(stream=eng.stream, out=self.host_sheets[slot], blocking=False)
             rgba.get(stream=eng.stream, out=self.hosts[slot], blocking=False)
             eng.lim.get(stream=eng.stream, out=self.host_lims[slot], blocking=False)
             ev = eng.stream.record()
@@ -190,7 +191,62 @@ class Frames:
             st["msg"] = str(err)
             return None
         return dict(ev=ev, slot=slot, plan=plan, lay=lay, sel=sel, submitted=time.perf_counter(),
-                    contour=contour, lut=lut_h, step=disp()["step"], legend=legend, line_step=line_step)
+                    contour=contour, lut=lut_h, step=disp()["step"], legend=legend, line_step=line_step, lined=lined)
+
+    def label(self, fr, lims, e):
+        """Write the contour labels of the finished frame ``fr`` into its host buffer; the bands' are
+        in units of 10^e, the lines' in the unit of their legend."""
+        if fr["line_step"]:
+            contours.stamp(self.hosts[fr["slot"]], self.host_sheets[fr["slot"]], fr["line_step"])
+        elif fr["contour"] and not fr["lined"]:
+            contours.stamp(self.hosts[fr["slot"]], self.host_sheets[fr["slot"]], lims[2], e)
 
 
-__all__ = ["Frames", "host_lut", "options", "SWEEP_SAMPLES"]
+def render_png(info, sel, out, layout="strided", size=(948, 474), sigma_scale="linear", contour=False,
+               limits=None, interval=None, smooth=False):
+    """Headless: one selection to a PNG (plot area only, no axes or colour bar)."""
+    arch = GpuArchive(info)
+    eng = Engine(arch, layout=layout)
+    pw, ph = size
+    lay = display.build(info.on(QUANTITIES[sel["quantity"]]), sel, pw, ph, sigma_scale=sigma_scale)
+    vals, plan = eng.evaluate(sel, lay["points"])
+    signed, dev = plan.q.signed, lambda k: [cp.asarray(a) for a in lay[k]]
+    rgba = cp.empty((ph, pw), dtype=cp.uint32)
+    sheet = cp.empty(contours.sheet_shape(pw, ph), dtype=cp.int32)
+    lut_h = host_lut(signed)
+    if signed and limits is not None:
+        lut_h = contours.centred(lut_h, *limits)
+    lut = cp.asarray(lut_h)
+    contour = contour and lay["kind"] == "field" and not lay["phase"]
+    signed = signed and sel.get("domain") != "spectral"
+    if sel.get("domain") == "spectral" and sel.get("value") == "amplitude" and not lay["phase"]:
+        vals = vals[0]
+    if lay["phase"]:
+        eng.present_phase(vals, cp.asarray(lay["ix"]), cp.asarray(lay["iy"]), rgba, limits=limits)
+    elif contour:
+        eng.present_contours(vals, dev("bx"), dev("by"), rgba, sheet, lut=lut, limits=limits, signed=signed,
+                             interval=interval)
+    elif lay["kind"] == "field" and smooth and "smooth" in lay:
+        eng.present_smooth(vals, *[[cp.asarray(a) for a in b] for b in lay["smooth"]], rgba, lut=lut, limits=limits,
+                           signed=signed)
+    elif lay["kind"] == "field":
+        eng.present(vals, cp.asarray(lay["ix"]), cp.asarray(lay["iy"]), rgba, lut=lut, limits=limits, signed=signed)
+    elif lay["kind"] == "line":
+        eng.present_line(vals, dev("line"), rgba, profile=lay["y"] is not None, dots=lay["dots"], limits=limits,
+                         signed=signed, exact_limits=limits is not None, back=pixel(PLOT), ink=pixel(ACCENT))
+    else:
+        eng.present_value(vals, rgba, back=pixel(PLOT))
+    host, lims = eng.fetch(rgba), eng.fetch(eng.lim)
+    if lay["kind"] == "value":
+        print(f"value {float(lims[0]):.7g} {plan.q.units} (no plot axis: nothing drawn)")
+        return None
+    if contour:
+        contours.stamp(host, eng.fetch(sheet), lims[2])
+    name = Path(out) / f"png-{sel['quantity']}-{time.time_ns() // 1_000_000}.png"
+    write_png(name, host)
+    print("wrote", name, "limits", [float(v) for v in lims[:2]],
+          *(["interval", float(f"{lims[2]:.6g}")] if contour else []))
+    return name
+
+
+__all__ = ["Frames", "render_png", "host_lut", "options", "SWEEP_SAMPLES"]

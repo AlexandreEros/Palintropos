@@ -84,7 +84,8 @@ def test_shift_goes_back_and_takes_longer_steps(c):
 
 
 def test_buttons_and_keys_agree(c):
-    for button, key in (("lines", "O"), ("smooth", "M"), ("mass", "P"), ("domain", "D")):
+    for button, key in (("lines", "O"), ("smooth", "M"), ("mass", "P"), ("domain:spectral", "D"), ("sigma", "V"),
+                        ("snap", "N"), ("blend", "I")):
         before = everything(c)
         c.click(button)
         assert everything(c) != before
@@ -118,7 +119,7 @@ def test_a_bad_limit_is_refused(c, typed, field, why):
     c.click("field:" + field)
     c.type(typed)
     c.click(None)                              # clicking elsewhere applies the field
-    assert why in c.st["msg"] and c.disp() == dict(mode="sweep", manual=None, step=None)
+    assert why in c.st["msg"] and (c.disp()["mode"], c.disp()["manual"], c.disp()["step"]) == ("sweep", None, None)
 
 
 def test_escape_leaves_a_field_and_tab_goes_to_the_next(c):
@@ -159,3 +160,65 @@ def test_the_nearer_end_of_a_range_follows_the_pointer(c):
     c.grab("band:degree", 0.1)
     c.release()
     assert c.s.band["degree"][0] == 2 and c.s.band["degree"][1] == c.s.info.l_max
+
+
+def test_limits_are_typed_in_the_unit_shown(c):
+    c.s.set_quantity("zeta")
+    c.st["last_lims"] = (-4.5e-5, 4.5e-5, 0.0)
+    assert c.exponent(c.st["last_lims"], 1e6) == -5
+    c.click("field:hi")
+    c.type("3")
+    c.end_edit("RETURN")
+    assert c.disp()["manual"] == (-4.5e-5, 3e-5)
+    c.click("field:hi")
+    assert c.st["edit"] == ("hi", "3")         # and shown in it again
+    c.end_edit("ESCAPE")
+    c.click("field:step")
+    c.type("0.5")
+    c.end_edit("RETURN")
+    assert c.disp()["step"] == 5e-6
+
+
+def test_a_spectrum_has_its_own_limits(c):
+    c.s.set_quantity("temperature")
+    c.st["last_lims"] = (200.0, 300.0, 0.0)
+    c.click("limits:manual")
+    c.key("D")
+    assert c.s.spectral and c.disp()["mode"] == "sweep"
+    assert c.exponent((-12.0, 3.0), 1e6) == 0, "log values are exponents themselves"
+    c.key("D")
+    assert c.disp()["manual"] == (200.0, 300.0)
+
+
+def test_the_track_has_its_own_buttons_and_slider(c):
+    c.s.value["time"] = 3.0
+    c.s.selected = "vertical"
+    c.click("step_on")
+    assert c.s.value["time"] == 4.0 and c.s.selected == "vertical"
+    c.click("step_back")
+    assert c.s.value["time"] == 3.0
+    c.click("play")
+    assert c.s.playing == "time"
+    c.click("play:vertical")
+    assert c.s.playing == c.s.track == "vertical"
+    c.grab("track", 0.0)
+    assert c.held("vertical") and not c.held("time")
+    assert c.s.value["vertical"] == pytest.approx(c.s.info.full_levels[0])
+    c.release()
+    assert not c.held("vertical")
+
+
+def test_a_range_goes_back_to_the_whole(c):
+    c.s.set_role("longitude", "mean")
+    c.s.rng["longitude"] = [-90.0, 90.0]
+    c.click("other_side")
+    assert c.s.rng["longitude"] == [90.0, -90.0]
+    c.click("whole:longitude")
+    assert not c.s.limited("longitude")
+
+
+def test_lines_say_why_they_are_not_drawn(c):
+    c.s.set_quantity("zeta")
+    c.s.set_role("longitude", "mean")
+    c.click("lines")
+    assert "maps" in c.st["msg"]

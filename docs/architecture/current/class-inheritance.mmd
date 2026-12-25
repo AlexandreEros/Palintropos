@@ -39,6 +39,40 @@ classDiagram
     c_tropoi_orepresentation_odiagnostics_ope__surfaces_oGeopotentialHeightSurface : +value
     class c_tropoi_orepresentation_odiagnostics_ope__surfaces_oHeightAboveSurface["HeightAboveSurface (representation.diagnostics.pe#95;surfaces)"]
     c_tropoi_orepresentation_odiagnostics_ope__surfaces_oHeightAboveSurface : +label
+    class c_tropoi_orepresentation_ovisual_ogpu__viewer_opieces_oColourBar["ColourBar (representation.visual.gpu#95;viewer.pieces)"]
+    c_tropoi_orepresentation_ovisual_ogpu__viewer_opieces_oColourBar : +#95;#95;init#95;#95;()
+    c_tropoi_orepresentation_ovisual_ogpu__viewer_opieces_oColourBar : +draw()
+    c_tropoi_orepresentation_ovisual_ogpu__viewer_opieces_oColourBar : +signature()
+    class c_tropoi_orepresentation_ovisual_ogpu__viewer_opieces_oPanel["Panel (representation.visual.gpu#95;viewer.pieces)"]
+    c_tropoi_orepresentation_ovisual_ogpu__viewer_opieces_oPanel : +band()
+    c_tropoi_orepresentation_ovisual_ogpu__viewer_opieces_oPanel : +coordinates()
+    c_tropoi_orepresentation_ovisual_ogpu__viewer_opieces_oPanel : +draw()
+    c_tropoi_orepresentation_ovisual_ogpu__viewer_opieces_oPanel : +head()
+    c_tropoi_orepresentation_ovisual_ogpu__viewer_opieces_oPanel : +options()
+    c_tropoi_orepresentation_ovisual_ogpu__viewer_opieces_oPanel : +quantities()
+    c_tropoi_orepresentation_ovisual_ogpu__viewer_opieces_oPanel : +run()
+    c_tropoi_orepresentation_ovisual_ogpu__viewer_opieces_oPanel : +signature()
+    class c_tropoi_orepresentation_ovisual_ogpu__viewer_opieces_oPiece["Piece (representation.visual.gpu#95;viewer.pieces)"]
+    c_tropoi_orepresentation_ovisual_ogpu__viewer_opieces_oPiece : +#95;#95;init#95;#95;()
+    c_tropoi_orepresentation_ovisual_ogpu__viewer_opieces_oPiece : +button()
+    c_tropoi_orepresentation_ovisual_ogpu__viewer_opieces_oPiece : +draw()
+    c_tropoi_orepresentation_ovisual_ogpu__viewer_opieces_oPiece : +group()
+    c_tropoi_orepresentation_ovisual_ogpu__viewer_opieces_oPiece : +signature()
+    c_tropoi_orepresentation_ovisual_ogpu__viewer_opieces_oPiece : +slider()
+    c_tropoi_orepresentation_ovisual_ogpu__viewer_opieces_oPiece : +update()
+    class c_tropoi_orepresentation_ovisual_ogpu__viewer_opieces_oPlot["Plot (representation.visual.gpu#95;viewer.pieces)"]
+    c_tropoi_orepresentation_ovisual_ogpu__viewer_opieces_oPlot : +axis()
+    c_tropoi_orepresentation_ovisual_ogpu__viewer_opieces_oPlot : +draw()
+    c_tropoi_orepresentation_ovisual_ogpu__viewer_opieces_oPlot : +signature()
+    class c_tropoi_orepresentation_ovisual_ogpu__viewer_opieces_oShortcuts["Shortcuts (representation.visual.gpu#95;viewer.pieces)"]
+    c_tropoi_orepresentation_ovisual_ogpu__viewer_opieces_oShortcuts : +draw()
+    c_tropoi_orepresentation_ovisual_ogpu__viewer_opieces_oShortcuts : +signature()
+    class c_tropoi_orepresentation_ovisual_ogpu__viewer_opieces_oStatus["Status (representation.visual.gpu#95;viewer.pieces)"]
+    c_tropoi_orepresentation_ovisual_ogpu__viewer_opieces_oStatus : +draw()
+    class c_tropoi_orepresentation_ovisual_ogpu__viewer_opieces_oTrack["Track (representation.visual.gpu#95;viewer.pieces)"]
+    c_tropoi_orepresentation_ovisual_ogpu__viewer_opieces_oTrack : +draw()
+    c_tropoi_orepresentation_ovisual_ogpu__viewer_opieces_oTrack : +signature()
+    c_tropoi_orepresentation_ovisual_ogpu__viewer_opieces_oTrack : +ticks()$
     class c_tropoi_orun_ocontinuation_oParentCheckpoint["ParentCheckpoint (run.continuation)"]
     c_tropoi_orun_ocontinuation_oParentCheckpoint : +#95;#95;init#95;#95;()
     c_tropoi_orun_ocontinuation_oParentCheckpoint : +#95;admit()
@@ -131,6 +165,12 @@ classDiagram
     c_tropoi_orepresentation_oarchive_oschema_oSchemaError <|-- c_tropoi_orepresentation_oarchive_oschema_oUnknownSchemaVersionError
     c_tropoi_orepresentation_oarchive_oschema_oSchemaError <|-- c_tropoi_orepresentation_oarchive_oschema_oUnsupportedConventionError
     c_tropoi_orepresentation_odiagnostics_ope__surfaces_oGeopotentialHeightSurface <|-- c_tropoi_orepresentation_odiagnostics_ope__surfaces_oHeightAboveSurface
+    c_tropoi_orepresentation_ovisual_ogpu__viewer_opieces_oPiece <|-- c_tropoi_orepresentation_ovisual_ogpu__viewer_opieces_oColourBar
+    c_tropoi_orepresentation_ovisual_ogpu__viewer_opieces_oPiece <|-- c_tropoi_orepresentation_ovisual_ogpu__viewer_opieces_oPanel
+    c_tropoi_orepresentation_ovisual_ogpu__viewer_opieces_oPiece <|-- c_tropoi_orepresentation_ovisual_ogpu__viewer_opieces_oPlot
+    c_tropoi_orepresentation_ovisual_ogpu__viewer_opieces_oPiece <|-- c_tropoi_orepresentation_ovisual_ogpu__viewer_opieces_oShortcuts
+    c_tropoi_orepresentation_ovisual_ogpu__viewer_opieces_oPiece <|-- c_tropoi_orepresentation_ovisual_ogpu__viewer_opieces_oStatus
+    c_tropoi_orepresentation_ovisual_ogpu__viewer_opieces_oPiece <|-- c_tropoi_orepresentation_ovisual_ogpu__viewer_opieces_oTrack
     c_tropoi_orun_ocontinuation_oParentCheckpoint <|-- c_tropoi_orun_ofork_oForkCheckpoint
     c_tropoi_ospatial_ogrids_ogrid__base_oGridGeometry <|-- c_tropoi_ospatial_ogrids_ogeodesic__grid_oGeodesicGridGeometry
     c_tropoi_ospatial_ogrids_ogrid__base_oGridGeometry <|-- c_tropoi_ospatial_ogrids_ogrid_oLatLonGridGeometry

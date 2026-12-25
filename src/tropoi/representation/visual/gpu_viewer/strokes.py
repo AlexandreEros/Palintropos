@@ -15,7 +15,7 @@ import cupy as cp
 import numpy as np
 
 from . import overlays
-from .engine import LABEL_BOX, QUANTITIES, SHARED, fmax_reduce, fmin_reduce
+from .engine import QUANTITIES, SHARED, fmax_reduce, fmin_reduce
 
 _SRC = SHARED + r"""
 #define DEG 0.017453292519943295f
@@ -275,9 +275,9 @@ class LineLayer:
                                 if np.isfinite(both).any() else (0.0, 0.0))
         return self.scales[key]
 
-    def draw(self, sel, lay, values, rgba, tiles, interpolate_time=False, dt=0.0):
+    def draw(self, sel, lay, values, rgba, sheet, interpolate_time=False, dt=0.0):
         """The lines of the map ``sel`` shows, over its colours in ``rgba``. ``values`` is the field the
-        colours show. Returns (legend, contour interval or None); ``tiles`` receives label anchors."""
+        colours show. Returns (legend, contour interval or None); ``sheet`` receives the labels."""
         q, info = sel["quantity"], self.eng.info
         if overlays.refusal(q, sel):            # the window's button says why
             return "", None
@@ -299,10 +299,10 @@ class LineLayer:
             values, _ = self.eng.evaluate(dict(sel, quantity=lines.draws[0]), lay["points"], interpolate_time)
         factor, unit = overlays.contour_unit(q, info, hi)
         step = overlays.interval(lo * factor, hi * factor)
-        what = dict(zeta="Streamfunction ψ", ln_ps="Isobars").get(q, "Geopotential height Φ/g")
+        what = dict(zeta="streamfunction ψ", ln_ps="isobars").get(q, "geopotential height Φ/g")
         if not step > 0:
             return f"{what}: uniform, no contours", None
-        self.contours(values, factor, step, sel, lay, rgba, tiles, arrows=q == "zeta")
+        self.contours(values, factor, step, sel, lay, rgba, sheet, arrows=q == "zeta")
         return f"{what} every {step:g} {unit}" + (f": {lines.meaning}" if lines.meaning else ""), step
 
     def splat(self, strokes, ax):
@@ -316,7 +316,7 @@ class LineLayer:
         self.k_composite(*self.grid, (self.cover, np.int32(self.pw), np.int32(self.ph), np.uint32(ink), np.uint32(halo),
                                       np.float32(strength), rgba))
 
-    def contours(self, values, factor, step, sel, lay, rgba, tiles, arrows=False):
+    def contours(self, values, factor, step, sel, lay, rgba, sheet, arrows=False):
         """Contours of ``values * factor`` every ``step``."""
         e, pw, ph = self.eng, np.int32(self.pw), np.int32(self.ph)
         if self.brackets is None or self.brackets[0] is not lay:
@@ -334,11 +334,9 @@ class LineLayer:
                 self.k_contour_arrows((tx, ty), (128,), (self.field, pw, ph, np.float32(step), np.int32(tx), np.int32(ty),
                                                          np.int32(6), sl, sp, ax, np.float32(HEAD * self.scale), S))
                 self.splat(S, ax)
-            self.ink(rgba, sel["quantity"], 0.55)
             lim = e.up(np.asarray([-1e8 * step, 1e8 * step, step, 0], dtype=np.float32))[0]
-            ty, tx = tiles.shape[:2]
-            e.k_contour_labels((tx, ty), (128,), (self.field, pw, ph, lim, np.int32(tx), np.int32(ty),
-                                                  np.int32(LABEL_BOX[0]), np.int32(LABEL_BOX[1]), tiles))
+            e.labels(self.field, lim, sheet, frame=rgba)
+            self.ink(rgba, sel["quantity"], 0.55)
 
     def streamlines(self, u, v, fastest, sel, rgba, dt=0.0):
         """Streamlines of (u, v) on MESH; their lights advance by ``dt`` seconds."""

@@ -93,7 +93,7 @@ and Φ at a σ between two levels is linear in ln σ.
 
 ## Lines over a map
 
-O, or the wide button under the quantities, draws a map's own lines over its colours. They are
+O, or the button above the plot, draws a map's own lines over its colours. They are
 off by default, and each quantity has one kind ([`overlays.py`](overlays.py)):
 
 | Map | Lines |
@@ -105,7 +105,7 @@ off by default, and each quantity has one kind ([`overlays.py`](overlays.py)):
 | Wind speed | streamlines of the full horizontal wind |
 
 The interval of the contours is a round number chosen from the field's range over the saved
-states at that level, so it does not change while time plays; the legend above the map states it.
+states at that level, so it does not change while time plays; the line above the map states it.
 Contours of Φ and ln pₛ are those of the field the colours show.
 
 A streamline is tangent to the wind of the one instant shown: it is not the path of a parcel.
@@ -146,20 +146,36 @@ libraries installed by pip are found without `LD_LIBRARY_PATH`
 
 ## Window
 
-The right-hand panel holds the archive and quantity buttons. For each
-coordinate it has a row of role buttons (x, y, slice, mean, min, max), a play
-button and a slider. The slider sets the coordinate's value; for time on an axis or
-reduced, it has two knobs for the first and last saved state. The display
-controls are below.
+The plot is a 948 × 474 frame at the default window size (1360 × 760, which is also the smallest;
+`--size` makes a larger one), so a longitude–latitude map is exactly 2:1. Around it:
+
+- **Above:** the quantity, one line that says what every coordinate does and which contours and
+  lines are drawn, and the buttons for the lines and for continuous colours or filled contours.
+- **Below:** how the limits are chosen, the two limits, the colours between them and the contour
+  interval. A quantity with very large or small values is shown in a power of ten of its unit, for
+  example 10⁻⁵ s⁻¹, on the limits, the ticks and the contour labels alike. What you type is read
+  in that unit too.
+- **Slices:** every slice and reduction that is not on the track, each with its play button (only
+  a slice can play).
+- **Track:** the slice that plays, with step and play buttons, its value, a slider, the speed and
+  blending between saved states.
+- **Bottom line:** what the last action has to say, for example why a dimmed quantity is not
+  available; otherwise how the plot was sampled.
+- **Panel:** the run; its quantities, by symbol and name; for each coordinate a row of role buttons
+  (x, y, slice, mean, min, max) with a slider for its value or range; the band of coefficients;
+  options of the vertical and, in the spectral domain, of the spectrum.
+
+H shows every key beside its control.
 
 **Ranges.** A reduced σ, latitude or longitude also has two knobs: the mean,
 minimum or maximum covers only the native samples between them (ends
-included), and the shaded part of the track shows which. The label gives the
-count, e.g. "33 of 64 columns". A longitude range runs eastward from the
+included), and the coloured part of the slider shows which. The slices row gives the
+count, e.g. "33 of 64 nodes". A longitude range runs eastward from the
 first knob to the second and wraps across 180° when the second is further
 west, so W, which swaps the ends, turns the day side (−90° → 90° E, on Ben 2)
 into the night side (90° → −90° E). Latitude ends snap to whole degrees and
-longitude ends to 5°. R gives the selected coordinate its whole range back.
+longitude ends to 5°. R gives the selected coordinate its whole range back. Buttons beside the
+range (↔ and "all") do the same.
 
 **Vertical means.** A σ mean is weighted by each layer's thickness Δσ
 between the archive's interfaces; for one column this is the mass-weighted
@@ -214,12 +230,11 @@ vertical's role, which returns with the next quantity that has one.
 
 **Playback.** Playing is something done to a slice. One slice has the playback
 track: the one played last or, before any has been, the first in the panel's
-order (time, vertical, latitude, longitude). Its play button is lit and its label says "on track". While any coordinate is a slice, one of them has
+order (time, vertical, latitude, longitude). Its row in the panel says "on track". While any coordinate is a slice, one of them has
 the track.
 
-- ▶ on a slice's row gives it the track and plays it; the other slices keep
-  their values. The same button, or Space, pauses. Space always acts on the
-  slice that has the track.
+- ▶ beside a slice in the slices row gives it the track and plays it; the other slices keep
+  their values. The large button and Space play or pause the slice that has the track.
 - Moving another slider, selecting a coordinate or stepping it leaves playback alone.
 - If the slice on the track is reduced, or becomes an axis nobody held, the most
   recently played of the slices left takes the track. If it takes an axis in use, the
@@ -235,22 +250,23 @@ playback of sigma follow the same scale. The scale is display only: a slice
 at constant sigma is always interpolated linearly in ln σ.
 
 **Contours.** Filled bands with a line and labels at every multiple of the
-interval; the colour bar shows the same bands. An empty interval field picks
+interval; the colour bar shows the same bands. A label sits in a gap of its line, on the
+field's own colours. A map that carries its own lines (O) is labelled with those only. An empty interval field picks
 a round step (1, 2, 2.5 or 5 × 10ⁿ) giving at most 12 bands. More than 200
 levels are never drawn: a finer interval is coarsened, and the window says so.
 
 **Limits.** These set the colours of a field and the value axis of a line.
 
-- *sweep:* the range over all values of the slice that has the track. For a field this is
+- *Whole run:* the range over all values of the slice that has the track. For a field this is
   12 coarse samples, so an unsampled extreme can saturate. For a line it is
   every saved state or native level, unless that exceeds 16 M samples.
-- *frame:* the range of each frame.
-- *manual:* the typed minimum and maximum. Typing either one selects this
-  mode; clearing one returns to sweep.
+- *This frame:* the range of each frame.
+- *Manual:* the typed minimum and maximum. Typing either one selects this
+  mode; clearing one returns to *Whole run*.
 
 Click a number field and type; Enter, Tab or a click elsewhere applies it, and
-Esc cancels. Limits and interval are remembered per quantity, also when the
-archive changes.
+Esc cancels. Limits and interval are remembered per quantity, and apart for its spectrum, also when
+the archive changes. On a log scale they are powers of ten: −12 is 10⁻¹².
 
 | Key | Action |
 |---|---|
@@ -268,15 +284,15 @@ archive changes.
 | M | Smooth colour map along σ |
 | P | pₛ-weighted horizontal means |
 | B | Whole band of coefficients |
-| K | Limits: sweep / frame / manual |
+| K | Limits: whole run / this frame / manual |
 | W | Swap the ends of a longitude range (the other side of the planet) |
 | R | Whole range of the selected coordinate |
 | I | Blend linearly between saved states (off by default) |
 | N | Snap sigma to native levels |
-| L | Layout: strided / rearranged |
+| L | GPU memory layout: strided / rearranged |
 | +/− | Playback speed |
 | S | Save a PNG |
-| H | Help |
+| H | Show every key beside its control |
 
 ## Rules
 
@@ -375,7 +391,12 @@ each button, key and slider does is in [`controls.py`](controls.py). These modul
 tables they read ([`catalog.py`](catalog.py)) import no CuPy, so their rules are tested in CI
 ([`test_gpu_viewer_state.py`](../../../../../tests/test_gpu_viewer_state.py),
 [`test_gpu_viewer_controls.py`](../../../../../tests/test_gpu_viewer_controls.py)).
-[`frames.py`](frames.py) computes the frames on the GPU and [`window.py`](window.py) draws them.
+Where every control is, and the box a click must hit, is in [`layout.py`](layout.py), and what the
+texts say in [`wording.py`](wording.py) and [`figures.py`](figures.py); these too are tested
+without a GPU ([`test_gpu_viewer_layout.py`](../../../../../tests/test_gpu_viewer_layout.py)).
+[`frames.py`](frames.py) computes the frames on the GPU, [`pieces.py`](pieces.py) draws the plot's
+surroundings, the colour bar, the track and the panel, each only reading the state, and
+[`window.py`](window.py) runs the loop.
 `State.selection` gives the engine its own words: `fixed` for a slice, `reduce` with an `op` for a mean,
 minimum or maximum, as in Viewer 3.1's selections.
 

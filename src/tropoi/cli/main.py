@@ -1318,9 +1318,10 @@ def _cmd_viewer(args: argparse.Namespace) -> int:
 
 
 def _window_size(text: str) -> str:
+    from tropoi.representation.visual.gpu_viewer.layout import SMALLEST
     w, _, h = text.lower().partition("x")
-    if not (w.isdigit() and h.isdigit() and int(w) >= 1000 and int(h) >= 740):
-        raise argparse.ArgumentTypeError("expected WIDTHxHEIGHT of at least 1000x740")
+    if not (w.isdigit() and h.isdigit() and int(w) >= SMALLEST[0] and int(h) >= SMALLEST[1]):
+        raise argparse.ArgumentTypeError("expected WIDTHxHEIGHT of at least {}x{}".format(*SMALLEST))
     return text
 
 

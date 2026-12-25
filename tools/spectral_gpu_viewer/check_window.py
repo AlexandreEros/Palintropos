@@ -55,9 +55,9 @@ def check_kernels(eng, log):
     f[:, :30] = np.nan
     ident = lambda n: [cp.arange(n, dtype=cp.int32), cp.arange(n, dtype=cp.int32), cp.zeros(n, cp.float32)]  # noqa: E731
     out = cp.empty((ph, pw), cp.uint32)
-    tiles = cp.empty(contours.tiles_for(pw, ph) + (3,), cp.int32)
+    sheet = cp.empty(contours.sheet_shape(pw, ph), cp.int32)
     lims, step = (5.0, 45.0), 10.0
-    eng.present_contours(cp.asarray(f), ident(pw), ident(ph), out, tiles, limits=lims, interval=step)
+    eng.present_contours(cp.asarray(f), ident(pw), ident(ph), out, sheet, limits=lims, interval=step)
     got, used = eng.fetch(out), eng.fetch(eng.lim)
     assert used[2] == step
     lut = np.asarray(eng.fetch(eng.lut["sequential"]))
@@ -73,16 +73,23 @@ def check_kernels(eng, log):
     assert (got[clear] == want[clear]).all(), "band colours"
     assert (got[line & border] != want[line & border]).all(), "lines at the levels"
     assert (got[np.isnan(f)] == 0xFF505050).all(), "mask"
-    t = eng.fetch(tiles).reshape(-1, 3)
+    t = eng.fetch(sheet).reshape(-1, sheet.shape[-1])
     t = t[t[:, 0] >= 0]
+    mx, my = contours.LABEL_BOX
+    masked = np.where(np.isnan(f), np.uint32(0xFF505050), want)
+    edge = np.isclose(f / step, np.rint(f / step), atol=1e-5)
+    for x, y, *_ in t.tolist():                        # the bands alone, without the line, under each label
+        part = np.s_[y - my:y + my + 1, x - mx:x + mx + 1]
+        under = t[(t[:, 0] == x) & (t[:, 1] == y), 3:].reshape(2 * my + 1, -1).view(np.uint32)
+        assert (under == masked[part])[~edge[part]].all(), "the field's own colours under a label"
     assert len(t) and (np.abs(f[t[:, 1], t[:, 0]] - t[:, 2] * step) * 4 < 0.8).all(), "labels on their lines"
     log(f"contours: bands, lines, mask and {len(t)} label anchors agree with exact circles")
     eng.present_contours(cp.asarray(f), ident(pw), ident(ph), out, None, limits=lims, interval=1e-3)
     n = float(np.diff(lims)[0]) / float(eng.fetch(eng.lim)[2])
     assert n <= 200, "too fine an interval is coarsened"
-    eng.present_contours(cp.asarray(np.full_like(f, 0.0)), ident(pw), ident(ph), out, tiles, limits=(-1.0, 1.0),
+    eng.present_contours(cp.asarray(np.full_like(f, 0.0)), ident(pw), ident(ph), out, sheet, limits=(-1.0, 1.0),
                          interval=1.0)
-    assert len(np.unique(eng.fetch(out))) == 1 and (eng.fetch(tiles)[..., 0] < 0).all(), "no line in a uniform field"
+    assert len(np.unique(eng.fetch(out))) == 1 and (eng.fetch(sheet)[..., 0] < 0).all(), "no line in a uniform field"
     v = np.sin(np.linspace(0, 6, 40)).astype(np.float32)
     v[20] = np.nan
     pos = ((np.arange(40) + 0.5) * pw / 40).astype(np.float32)
@@ -388,17 +395,37 @@ class Drive:
             self.win.flip()
 
     def click(self, k):
-        x, y, w, h = self.panel[k]["box"]
-        self.fire("on_mouse_press", x + w // 2, y + h // 2, 1, 0)
-        self.fire("on_mouse_release", x + w // 2, y + h // 2, 1, 0)
+        b = self.at.controls(self.st["state"])[k]
+        self.mouse("on_mouse_press", b.cx, b.cy)
+        self.mouse("on_mouse_release", b.cx, b.cy)
+
+    def mouse(self, what, x, y):
+        """A press, drag or release at (x, y) from the top left corner."""
+        moved = (0, 0) if what == "on_mouse_drag" else ()
+        self.fire(what, int(x), int(self.at.h - y), *moved, 1, 0)
+
+    def text(self, part, name):
+        """What the window shows there; empty when it shows nothing."""
+        return self.canvas.words().get((part, name), "")
+
+    def play(self, c):
+        """The play button of slice ``c``: the big one when it has the track."""
+        self.click("play" if self.st["state"].track == c else "play:" + c)
 
     def press(self, sym, mod=0):
         self.fire("on_key_press", sym, mod)
 
-    def slide(self, c, f):
-        y = self.sliders[c]["y"]
-        self.fire("on_mouse_press", int(self.px0 + 304 * f), y, 1, 0)
-        self.fire("on_mouse_release", int(self.px0 + 304 * f), y, 1, 0)
+    def legend(self):
+        """What the description says of the map's lines."""
+        about = self.text("plot", "about")
+        return next((about[about.index(k):] for k in ("Lines: ", "Streamlines: ") if k in about), "")
+
+    def slide(self, name, *fs):
+        """Press a slider at the first fraction, drag it to the others and let go."""
+        b = self.at.sliders(self.st["state"])[name]
+        for k, f in enumerate(fs):
+            self.mouse("on_mouse_drag" if k else "on_mouse_press", b.x + f * b.w + 0.5, b.cy)
+        self.mouse("on_mouse_release", b.x + fs[-1] * b.w + 0.5, b.cy)
 
     def type(self, field, text, key):
         self.click("field:" + field)
@@ -447,10 +474,10 @@ class Drive:
             self.press(key.O)
             drawn = self.frame()
             self.draw(1)
-            legend, moving = self.lab["legend"].text, not np.array_equal(drawn, self.frame())
+            legend, moving = self.legend(), not np.array_equal(drawn, self.frame())
             assert np.array_equal(plain, drawn) == (qid == "temperature"), qid
             assert moving == (qid in ("delta", "wind_speed")), "lights move along streamlines, contours hold still"
-            blended = "time blend on" in self.lab["sub"].text
+            blended = self.controls.blending()
             assert blended == moving, "streamlines are drawn from blended states, and only they"
             seen[qid] = legend
             self.shot("lines-" + qid)
@@ -471,7 +498,7 @@ class Drive:
             assert max(times) > 1.0 and any(t != int(t) for t in times) == between, (qid, times)
         self.click("r:longitude:mean")             # no longer a map
         self.draw(2)
-        assert not self.lab["legend"].text and "maps" in self.panel["lines"]["label"].text
+        assert not self.legend() and "maps" in self.text("plot", "t:lines")
         self.press(key.O)
         self.log("lines: O and the button draw each map's own (" + "; ".join(v for v in seen.values() if v) + ")")
 
@@ -487,7 +514,7 @@ class Drive:
             self.draw(1)
             seen.add(s.value["time"])
         assert s.playing == "time" and max(seen) > 0
-        for act in (lambda: self.slide("vertical", 0.8), lambda: self.click("c:vertical"),
+        for act in (lambda: self.slide("slider:vertical", 0.8), lambda: self.click("c:vertical"),
                     lambda: self.press(key.RIGHT), lambda: self.press(key.UP),
                     lambda: self.fire("on_mouse_scroll", 5, 5, 0, 1)):
             act()
@@ -501,7 +528,7 @@ class Drive:
         # choosing slice on a slice changes nothing; its play button takes the track
         self.click("r:vertical:slice")
         assert s.playing == "time"
-        self.click("play:vertical")
+        self.play("vertical")
         assert s.role["time"] == "slice" and s.track == s.playing == "vertical"
         t = s.value["time"]
         v = s.value["vertical"]
@@ -514,9 +541,8 @@ class Drive:
         self.draw(6)
         assert s.value == v, "the slice that takes the track over waits to be played"
         self.click("r:vertical:slice")
-        self.click("play:latitude")
-        assert "not a slice" in st["msg"] and s.track in ("time", "vertical")
-        self.click("play:time")
+        assert "play:latitude" not in self.at.controls(s), "only a slice or a reduction has a play button"
+        self.play("time")
         assert s.playing == "time"
         self.press(key.SPACE)
         assert s.playing is None and s.track == "time"
@@ -540,7 +566,7 @@ class Drive:
         assert st["lay"]["kind"] == "line" and st["lay"]["x"]["coordinate"] == "time" and s.track != "time"
         self.shot("series")
         self.click("r:time:slice")
-        self.click("play:time")
+        self.play("time")
         self.click("r:latitude:x")
         self.click("r:vertical:y")
         self.click("r:longitude:mean")
@@ -577,7 +603,9 @@ class Drive:
         assert a & 255 < a >> 16 & 255 and b & 255 > b >> 16 & 255, "blue below zero, red above"
         self.type("step", "0.01", key)
         self.draw(3)
-        assert st["last_lims"][2] > 0.01 and "levels" in self.lab["notes"].text
+        self.st["msg"] = ""
+        self.draw(1)
+        assert st["last_lims"][2] > 0.01 and "levels" in self.text("status", "message")
         self.type("step", "", key)
         self.click("q:temperature")
         self.draw()
@@ -597,26 +625,20 @@ class Drive:
         self.shot("map-contours")
         self.check_ranges(st, s, key)
 
-    def drag(self, c, f0, f1):
-        y = self.sliders[c]["y"]
-        self.fire("on_mouse_press", int(self.px0 + 304 * f0), y, 1, 0)
-        self.fire("on_mouse_drag", int(self.px0 + 304 * f1), y, 0, 0, 1, 0)
-        self.fire("on_mouse_release", int(self.px0 + 304 * f1), y, 1, 0)
-
     def check_ranges(self, st, s, key):
         self.click("r:longitude:mean")
         assert "first" not in s.selection()["longitude"], "the whole circle by default"
-        self.drag("longitude", 0.0, 0.25)
-        self.drag("longitude", 1.0, 0.75)
+        self.slide("slider:longitude", 0.0, 0.25)
+        self.slide("slider:longitude", 1.0, 0.75)
         assert s.selection()["longitude"] == dict(role="reduce", op="mean", first=-90.0, last=90.0)
         day = self.frame()
         self.press(key.W)
         assert s.selection()["longitude"]["first"] == 90.0 and s.selection()["longitude"]["last"] == -90.0
         assert not np.array_equal(self.frame(), day), "the night side is drawn"
-        assert "33 of 64" in self.sliders["longitude"]["label"].text or s.info.nlon != 64
+        assert "33 of 64" in self.text("track", "what:longitude") or s.info.nlon != 64
         self.shot("night-mean")
         self.click("r:latitude:mean")
-        self.drag("latitude", 0.0, 0.5)
+        self.slide("slider:latitude", 0.0, 0.5)
         assert s.selection()["latitude"]["first"] == 0.0 and s.selection()["latitude"]["last"] == 90.0
         self.click("c:longitude")
         self.press(key.R)
@@ -634,10 +656,10 @@ class Drive:
         assert "first" not in s.selection()["vertical"], "the whole column by default"
         self.draw()
         assert st["lay"]["kind"] == "field" and any("Δσ" in n for n in st["pending"]["plan"].notes)
-        self.drag("vertical", 1.0, 0.5)
+        self.slide("slider:vertical", 1.0, 0.5)
         self.draw()
         sv = s.selection()["vertical"]
-        assert sv["first"] == faces[0] and 0 < sv["last"] < 1 and "layers" in self.sliders["vertical"]["label"].text
+        assert sv["first"] == faces[0] and 0 < sv["last"] < 1 and "layers" in self.text("track", "what:vertical")
         self.shot("column-mean-upper")
         self.click("c:vertical")
         self.press(key.R)
@@ -665,7 +687,7 @@ class Drive:
         weighted = eng.fetch(eng.evaluate(sel, pts)[0])
         plain = eng.fetch(eng.evaluate({k: v for k, v in sel.items() if k != "weighting"}, pts)[0])
         assert st["pending"]["plan"].mass_plan is not None and not np.array_equal(plain, weighted)
-        assert "pₛ-weighted" in self.lab["title"].text
+        assert "pₛ-weighted" in self.text("plot", "about")
         self.shot("section-ps-weighted")
         self.click("r:longitude:x")
         self.click("r:latitude:y")
@@ -674,13 +696,10 @@ class Drive:
         assert not s.mass
         self.log("pₛ weights: the toggle reaches the selection only where a horizontal mean is weighted")
         whole = self.frame()
-        y = self.bands["degree"]["y"]
-        self.fire("on_mouse_press", int(self.px0 + 304), y, 1, 0)
-        self.fire("on_mouse_drag", int(self.px0 + 304 * 0.25), y, 0, 0, 1, 0)
-        self.fire("on_mouse_release", int(self.px0 + 304 * 0.25), y, 1, 0)
+        self.slide("band:degree", 1.0, 0.25)
         L = s.info.l_max
         assert s.selection()["band"] == dict(degree=[0, round(0.25 * L)], order=[0, L])
-        assert not np.array_equal(self.frame(), whole) and "coefficients" in self.lab["band"].text
+        assert not np.array_equal(self.frame(), whole) and " of " in self.text("panel", "t:whole_band")
         self.shot("map-band-low-degrees")
         self.press(key.B)
         assert "band" not in s.selection() and np.array_equal(self.frame(), whole)
@@ -694,7 +713,7 @@ class Drive:
         sel = s.selection()
         assert sel["domain"] == "spectral" and sel["degree"]["role"] == "x" and sel["order"] == dict(role="reduce", op="sum")
         self.draw(3)
-        assert st["lay"]["kind"] == "line" and st["lay"]["log"] and "power" in self.lab["title"].text
+        assert st["lay"]["kind"] == "line" and st["lay"]["log"] and "energy spectrum" in self.text("plot", "title")
         self.shot("spectrum-ke-line")
         self.click("q:temperature")
         self.click("r:longitude:y")
@@ -720,7 +739,7 @@ class Drive:
         assert not s.spec_log and s.selection()["scale"] == "linear"
         self.click("log")
         assert s.spec_log
-        self.click("play:longitude")
+        self.play("longitude")
         assert s.playing == "longitude"
         seen = set()
         for _ in range(8):
@@ -736,7 +755,7 @@ class Drive:
         self.press(key.D)
         assert not s.spectral and s.role["latitude"] in ("x", "y") and "domain" not in s.selection()
         self.draw(3)
-        self.click("domain")
+        self.click("domain:grid" if s.spectral else "domain:spectral")
         assert s.selection()["order"]["role"] == "fixed", "each domain keeps its roles"
         self.press(key.D)
         self.log("spectrum: D and its button switch domain (u -> kinetic energy), each keeps its roles; line, "
@@ -825,6 +844,102 @@ def check_picker(info, log):
     assert 0 < clicked < 39
     assert session(leave) is None
     log("picker: filter, keys, scrolling, click and Esc")
+
+
+class Texts(Drive):
+    """No text of the window is cut off or lies on another, for every quantity and kind of plot."""
+
+    def __call__(self, h):
+        import pyglet
+        self.__dict__.update(h)
+        self.faults, self.views = {}, 0
+        try:
+            self.every(self.st, self.st["state"], pyglet.window.key)
+        finally:
+            pyglet.clock.schedule_once(lambda dt: pyglet.app.exit(), 0)
+        for fault, where in self.faults.items():
+            self.log(f"  {fault}: {where}")
+        assert not self.faults, f"{len(self.faults)} texts are cut off or overlap"
+        self.log(f"texts: none cut off or overlapping in {self.views} views of {self.st['state'].info.label}")
+
+    def look(self, where):
+        from tropoi.representation.visual.gpu_viewer.layout import Box
+        self.st["text_at"] = 0.0
+        self.fire("on_draw")
+        self.views += 1
+        words = self.canvas.words()
+        for k, (text, width, room) in self.canvas.cut.items():
+            self.faults.setdefault(f"{'/'.join(k)} needs {width} of {room:.0f} px: {text!r}", where)
+        at = {k: Box(*b) for k, b in self.canvas.boxes().items()}
+        for tags in (False, True):                  # a shortcut's tag lies on its control
+            these = sorted((k, b) for k, b in at.items() if (k[0] == "keys") == tags)
+            for i, (k, a) in enumerate(these):
+                if not (0 <= a.x and a.right <= self.at.w and 0 <= a.y and a.bottom <= self.at.h):
+                    self.faults.setdefault(f"{words[k]!r} leaves the window", where)
+                for j, b in these[i + 1:]:
+                    if a.meets(b, -1):
+                        self.faults.setdefault(f"{words[k]!r} on {words[j]!r}", where)
+
+    def every(self, st, s, key):
+        self.click("domain:spectral")
+        spectral = {q.id for q in s.quantities()}
+        self.click("domain:grid")
+        self.draw(12)
+        flat = dict(time="slice", vertical="slice", latitude="y", longitude="x")
+        views = dict(map=flat, section=dict(time="slice", vertical="y", latitude="x", longitude="reduce"),
+                     history=dict(time="x", vertical="reduce", latitude="y", longitude="slice"),
+                     profile=dict(time="reduce", vertical="y", latitude="slice", longitude="reduce"),
+                     rows=dict(time="slice", vertical="slice", latitude="x", longitude="reduce"),
+                     series=dict(time="x", vertical="slice", latitude="slice", longitude="slice"),
+                     value=dict.fromkeys(flat, "slice"))
+        for k in [k for k in self.at.controls(s) if k.startswith("q:")]:
+            self.click(k)
+            self.look(f"{k} clicked")
+            if st["msg"]:
+                continue
+            for name, roles in views.items():
+                s.chosen.update(roles)
+                s.op.update(vertical="max", longitude="mean", time="mean")
+                s.rng.update(s.full_ranges(), longitude=[95.0, -175.0])
+                self.press(key.F1)
+                self.look(f"{k} {name}")
+                if name in ("map", "section"):
+                    st.update(style="contours", lines=True)
+                    s.sigma_scale = "log"
+                    self.press(key.F1)
+                    self.look(f"{k} {name}, contours and lines")
+                    st.update(style="map", lines=False)
+                    s.sigma_scale = "linear"
+            if k[2:] in spectral:
+                self.click("domain:spectral")
+                for roles in (dict(latitude="x", longitude="reduce"), dict(latitude="x", longitude="y"),
+                              dict(latitude="slice", longitude="slice")):
+                    s.chosen.update(roles, time="slice", vertical="slice")
+                    for value, log in (("power", True), ("power", False), ("amplitude", True)):
+                        self.click("value:" + value)
+                        s.spec_log = log
+                        self.press(key.F1)
+                        self.look(f"{k} spectrum {roles} {value}, log {log}")
+                self.press(key.H)
+                self.look(f"{k} spectrum, shortcuts")
+                self.press(key.H)
+                self.click("domain:grid")
+        s.chosen.update(flat, longitude="reduce", latitude="reduce")
+        self.press(key.H)
+        self.look("shortcuts")
+        self.press(key.H)
+        for c in s.role:                            # the messages of refused and unusual requests
+            for b in ("mean", "min", "x", "slice"):
+                self.click(f"r:{c}:{b}")
+                self.look(f"r:{c}:{b}")
+        for k in (key.W, key.E, key.P, key.P, key.K, key.K, key.K, key.O, key.O):
+            self.press(k)
+            self.look(f"key {k}")
+
+
+def run_texts(info, options, shots=None, log=print):
+    from tropoi.representation.visual.gpu_viewer import window
+    window.run([info], options, drive=Texts(log, shots))
 
 
 def run(info, options, shots=None, log=print):

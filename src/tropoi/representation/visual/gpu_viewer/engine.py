@@ -64,10 +64,11 @@ import numpy as np
 
 from tropoi.spatial.laplacian import laplacian_eigenvalues
 
-from .archive import GpuArchive, gauss_nodes, native_nodes, triangle
+from .archive import GpuArchive, gauss_nodes, native_nodes, nearest_node, triangle
 from .catalog import (COORDS, FN_AFFINE, FN_DENSITY, NO_INTERFACE_MEAN, NO_QUADRATURE, NO_VERTICAL_MEAN,
                       NOT_SPECTRAL, QUANTITIES, SPECTRA, SURFACE_PRESSURE, Quantity, SelectionError, Spectrum,
                       coordinates, has_vertical, in_range, layer_weights)
+from .contours import LABEL_BOX
 from .terrain import hydrostatic_weights
 
 ORDER = ("longitude", "latitude", "vertical", "time")     # the Viewer's reduction order
@@ -75,7 +76,7 @@ END_TOLERANCE = 1.0e-9                                     # pe_surfaces.END_TOL
 POLE_OFFSET_DEG = 1.0e-5                                   # host_synthesis.POLE_OFFSET_DEG
 #: contours: automatic interval at most this many bands; most levels one plot draws (the
 #: Viewer's MAX_LEVELS); half-size in pixels of the box kept free around a label
-AUTO_BANDS, MAX_LEVELS, LABEL_BOX = 12, 200, (24, 8)
+AUTO_BANDS, MAX_LEVELS = 12, 200
 
 
 # ----------------------------------------------------------------------------
@@ -556,8 +557,17 @@ __device__ __forceinline__ unsigned int ink_on(unsigned int c)
     return y > 110.f ? 0xFF000000u : 0xFFFFFFFFu;
 }
 
-// Filled bands [k D, (k + 1) D), each in the colour of its centre value, with a line at every
-// level inside the limits. Values beyond the limits take the outermost band's colour.
+// The colour of the band [k D, (k + 1) D) that v lies in: that of its centre value. Values beyond
+// the limits take the outermost band's.
+__device__ __forceinline__ unsigned int band_colour(const unsigned int* __restrict__ lut, int nlut,
+                                                    const float* __restrict__ lim, float v)
+{
+    float inv = 1.f / lim[2];
+    float b = fminf(fmaxf(floorf(v * inv), floorf(lim[0] * inv + 1e-3f)), ceilf(lim[1] * inv - 1e-3f) - 1.f);
+    return lookup(lut, nlut, (b + 0.5f) * lim[2], lim[0], lim[1]);
+}
+
+// Filled bands with a line at every level inside the limits.
 __global__ void contour_shade(const float* __restrict__ F, int pw, int ph, const unsigned int* __restrict__ lut,
                               int nlut, const float* __restrict__ lim, unsigned int nanc,
                               unsigned int* __restrict__ out)
@@ -569,8 +579,7 @@ __global__ void contour_shade(const float* __restrict__ F, int pw, int ph, const
     if (!isnan(v)) {
         if (D > 0.f) {
             float inv = 1.f / D, k, g;
-            float b = fminf(fmaxf(floorf(v * inv), floorf(lo * inv + 1e-3f)), ceilf(hi * inv - 1e-3f) - 1.f);
-            c = lookup(lut, nlut, (b + 0.5f) * D, lo, hi);
+            c = band_colour(lut, nlut, lim, v);
             float d = contour_distance(F, pw, ph, px, py, inv, ceilf(lo * inv - 1e-3f), floorf(hi * inv + 1e-3f), &k, &g);
             if (d < 1.05f)
                 c = blend(c, ink_on(lookup(lut, nlut, k * D, lo, hi)), 0.75f * fminf(1.05f - d, 1.f));
@@ -581,9 +590,9 @@ __global__ void contour_shade(const float* __restrict__ F, int pw, int ph, const
 
 // One label per tile: the contour pixel nearest the tile's centre whose box of half-size
 // (mx, my) stays inside the tile, where neighbouring lines are more than 9 pixels apart.
-// out[tile] = (x, y, k), x = -1 when the tile has none.
+// The tile's record of `out`, `size` integers long, starts with (x, y, k); x = -1 when it has none.
 __global__ void contour_labels(const float* __restrict__ F, int pw, int ph, const float* __restrict__ lim,
-                               int tx, int ty, int mx, int my, int* __restrict__ out)
+                               int tx, int ty, int mx, int my, int size, int* __restrict__ out)
 {
     __shared__ float best[128];
     __shared__ int at[128];
@@ -610,10 +619,25 @@ __global__ void contour_labels(const float* __restrict__ F, int pw, int ph, cons
     if (id == 0) {
         int b = 0;
         for (int i = 1; i < 128; ++i) if (best[i] < best[b]) b = i;
-        int* o = out + 3 * (by * tx + bx);
+        int* o = out + size * (by * tx + bx);
         o[0] = at[b] < 0 ? -1 : at[b] % pw;
         o[1] = at[b] < 0 ? -1 : at[b] / pw;
         o[2] = (int)lev[b];
+    }
+}
+
+// What lies under each label's box, without the line it labels: the rest of the tile's record. From
+// the frame before its lines are drawn, or, for filled contours, the bands of the field F.
+__global__ void label_ground(const unsigned int* __restrict__ frame, const float* __restrict__ F, int pw,
+                             const unsigned int* __restrict__ lut, int nlut, const float* __restrict__ lim,
+                             unsigned int nanc, int tx, int mx, int my, int size, int* __restrict__ out)
+{
+    int* o = out + size * (blockIdx.y * tx + blockIdx.x);
+    if (o[0] < 0) return;
+    int w = 2 * mx + 1;
+    for (int i = threadIdx.x; i < size - 3; i += blockDim.x) {
+        long long at = (long long)(o[1] - my + i / w) * pw + o[0] - mx + i % w;
+        o[3 + i] = (int)(!F ? frame[at] : isnan(F[at]) ? nanc : band_colour(lut, nlut, lim, F[at]));
     }
 }
 
@@ -854,11 +878,10 @@ def make_grid_plan(info, sel, points=None, interpolate_time=False) -> GridPlan:
             elif c == "vertical":
                 i = (int(np.clip(part["level"], 0, x.size - 1)) if "level" in part
                      else int(np.argmin(np.abs(x - part["sigma"]))))
-            elif c == "latitude":
-                i = int(np.argmin(np.abs(x - part["value"])))
             else:
-                i = int(np.argmin(np.abs((x - part["value"] + 180.0) % 360.0 - 180.0)))
-            at = (x[i] + 180.0) % 360.0 - 180.0 if c == "longitude" else x[i]
+                i, at = nearest_node(info, c, part["value"])
+            if c in ("time", "vertical"):
+                at = x[i]
             index[c], coords[c] = np.array([i]), CoordPlan("fixed", positions=np.array([at]))
             continue
         idx = np.arange(x.size)
@@ -1338,7 +1361,7 @@ class Engine:
         self.k_fourier_rows = mod.get_function("fourier_rows")
         self.k_present = mod.get_function("present")
         self.k_present_phase = mod.get_function("present_phase")
-        for name in ("finish_limits", "resample", "contour_shade", "contour_labels", "present_line"):
+        for name in ("finish_limits", "resample", "contour_shade", "contour_labels", "label_ground", "present_line"):
             setattr(self, "k_" + name, mod.get_function(name))
         L = arch.L
         self.L, self.MM, self.nk = L, L + 1, arch.nk
@@ -1875,12 +1898,12 @@ class Engine:
                                           np.float32(pad), np.float32(interval), np.int32(AUTO_BANDS),
                                           np.int32(MAX_LEVELS)))
 
-    def present_contours(self, values, bx, by, out, tiles=None, lut="sequential", limits=None,
+    def present_contours(self, values, bx, by, out, sheet=None, lut="sequential", limits=None,
                          signed=False, interval=None, nan_rgba=0xFF505050):
         """Filled contours of ``values`` (ny, nx) into ``out``; ``bx``/``by`` are device
         (i0, i1, w) brackets (display.pixel_bracket). ``interval`` None picks a round one.
-        The limits and interval used are left in ``self.lim``; ``tiles``, an int32 array
-        (ty, tx, 3), receives the label anchors."""
+        The limits and interval used are left in ``self.lim``; ``sheet``, an int32 array of
+        contours.sheet_shape, receives the labels (contours.stamp writes them)."""
         with self.stream:
             self._limits(values, limits, symmetric=signed and limits is None, interval=interval or 0.0)
             ph, pw = out.shape
@@ -1891,10 +1914,22 @@ class Engine:
             table = self.lut[lut] if isinstance(lut, str) else lut
             self.k_contour_shade(grid, (128,), (self.field, w, h, table, np.int32(table.size), self.lim,
                                                 np.uint32(nan_rgba), out))
-            if tiles is not None:
-                ty, tx = tiles.shape[:2]
-                self.k_contour_labels((tx, ty), (128,), (self.field, w, h, self.lim, np.int32(tx), np.int32(ty),
-                                                         np.int32(LABEL_BOX[0]), np.int32(LABEL_BOX[1]), tiles))
+            if sheet is not None:
+                self.labels(self.field, self.lim, sheet, table, nan_rgba=nan_rgba)
+
+    def labels(self, field, lim, sheet, table=None, frame=None, nan_rgba=0):
+        """Find the labels of ``field``'s contours and what lies under them: ``frame``, whose lines
+        are not drawn yet, or the bands of the colour ``table``."""
+        ph, pw = field.shape
+        ty, tx, size = sheet.shape
+        mx, my = (np.int32(v) for v in LABEL_BOX)
+        self.k_contour_labels((tx, ty), (128,), (field, np.int32(pw), np.int32(ph), lim, np.int32(tx), np.int32(ty),
+                                                 mx, my, np.int32(size), sheet))
+        none = np.uintp(0)
+        self.k_label_ground((tx, ty), (128,), (
+            none if frame is None else frame, field if frame is None else none, np.int32(pw),
+            none if table is None else table, np.int32(0 if table is None else table.size), lim,
+            np.uint32(nan_rgba), np.int32(tx), mx, my, np.int32(size), sheet))
 
     def present_smooth(self, values, bx, by, out, lut="sequential", limits=None, signed=False,
                        nan_rgba=0xFF505050):

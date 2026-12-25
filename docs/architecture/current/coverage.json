@@ -107,9 +107,7 @@
       "tropoi.representation.visual.atmosphere.dequantize_columns": "NumPy reference of the atmosphere page's browser-side dequantization, used by tests to bound the quantization error; no workflow starts here",
       "tropoi.representation.visual.colour.srgb_encode": "colour helper; the sky page encodes sRGB in JavaScript, so no Python caller exists",
       "tropoi.representation.visual.gpu_viewer.archive.discover": "blocking archive search used by tools/spectral_gpu_viewer and the tests; `tropoi viewer` polls archive.Search instead",
-      "tropoi.representation.visual.gpu_viewer.display.log_ticks": "axis helper of the GPU viewer window, picked by a conditional expression static analysis does not follow",
-      "tropoi.representation.visual.gpu_viewer.display.value_ticks": "axis helper of the GPU viewer window, picked by a conditional expression static analysis does not follow",
-      "tropoi.representation.visual.gpu_viewer.window.render_png": "headless render of one selection, used by tools/spectral_gpu_viewer (png); no workflow starts here",
+      "tropoi.representation.visual.gpu_viewer.frames.render_png": "headless render of one selection, used by tools/spectral_gpu_viewer (png); no workflow starts here",
       "tropoi.representation.visual.swe.build_swe_snapshot_timeline": "exported timeline builder (alias build_swe_timeline) used directly by tests; no caller in the package",
       "tropoi.representation.visual.timeline.build_timeline_overview": "exported but used nowhere in src or tests; kept as API surface",
       "tropoi.run.custom.prepare.pad_coefficients": "helper that a user calls before prepare_*_state to zero-pad coefficients; no workflow starts here",
@@ -124,7 +122,7 @@
     }
   },
   "discovered": {
-    "classes": 300,
+    "classes": 310,
     "cli_handlers": {
       "cli-capsule-command": "tropoi.cli.capsule._command",
       "cli-finalize": "tropoi.cli.main._cmd_finalize",
@@ -195,14 +193,8 @@
       "tropoi.representation.visual.gpu_viewer.archive.discover": [
         "tropoi.representation.visual.gpu_viewer.archive.discover"
       ],
-      "tropoi.representation.visual.gpu_viewer.display.log_ticks": [
-        "tropoi.representation.visual.gpu_viewer.display.log_ticks"
-      ],
-      "tropoi.representation.visual.gpu_viewer.display.value_ticks": [
-        "tropoi.representation.visual.gpu_viewer.display.value_ticks"
-      ],
-      "tropoi.representation.visual.gpu_viewer.window.render_png": [
-        "tropoi.representation.visual.gpu_viewer.window.render_png"
+      "tropoi.representation.visual.gpu_viewer.frames.render_png": [
+        "tropoi.representation.visual.gpu_viewer.frames.render_png"
       ],
       "tropoi.representation.visual.sky.optical_depth_diagnostic": [
         "tropoi.representation.visual.sky.optical_depth_diagnostic"
@@ -292,16 +284,16 @@
         "tropoi.temporal.hooks.rk4_real_axis_limit"
       ]
     },
-    "functions": 2620,
-    "modules": 238,
+    "functions": 2703,
+    "modules": 245,
     "packages": 33
   },
   "limits": {
     "call_sites": {
-      "builtin": 6070,
-      "external": 4006,
-      "internal": 4823,
-      "unresolved": 6738
+      "builtin": 6127,
+      "external": 4008,
+      "internal": 5020,
+      "unresolved": 6825
     },
     "dynamic_import_sites": {
       "tropoi.representation.archive.writer": 1,
@@ -742,14 +734,14 @@
         ]
       }
     },
-    "classes": 300,
-    "classes_in_inheritance_overview": 27,
+    "classes": 310,
+    "classes_in_inheritance_overview": 34,
     "containment": {
-      "class": 300,
-      "module": 139,
+      "class": 310,
+      "module": 143,
       "package": 27
     },
-    "modules": 238,
+    "modules": 245,
     "package_pages": 33
   },
   "rules": {
@@ -760,6 +752,6 @@
   },
   "scope_file": {
     "path": "docs/architecture/entry-points.toml",
-    "sha256": "5a5851351988cc2a4326081b25b06e30ce37c02a01a1ab5db0cee8668053f7b5"
+    "sha256": "d9ce4ad9c15351cc936f10c9fe236fbd1d7bf2002347d3b128f7f979b989b253"
   }
 }

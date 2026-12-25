@@ -11,6 +11,7 @@ Subcommands:
   bench     per-perspective GPU frame costs, and the layout benchmark
   png       render one selection headlessly
   check     drive the window's handlers and check the display kernels
+  texts     look for texts of the window that are cut off or overlap
   grids     check a .trop capsule: its arrays, gridded quantities and their window
   fields    compare the derived fields with the host's double-precision evaluation
   overlays  compare the contours and streamlines drawn over a map with the host
@@ -40,7 +41,7 @@ def main(argv=None):
     p = argparse.ArgumentParser(description=__doc__.split("\n\n")[0],
                                 formatter_class=argparse.RawDescriptionHelpFormatter, epilog=__doc__)
     p.add_argument("command", nargs="?", default="view",
-                   choices=["view", "list", "compare", "bench", "png", "check", "grids", "fields", "overlays", "clip"])
+                   choices=["view", "list", "compare", "bench", "png", "check", "texts", "grids", "fields", "overlays", "clip"])
     p.add_argument("--archive", action="append", help="archive directory (repeatable)")
     p.add_argument("--roots", nargs="*", help="directories to search (default: runs/ and docs/runs/)")
     p.add_argument("--filter", help="substring an archive path must contain")
@@ -120,13 +121,13 @@ def main(argv=None):
         clip.run(_archives(args)[0], json.loads(args.selection), out)
         return
     if args.command == "png":
-        from tropoi.representation.visual.gpu_viewer import window
+        from tropoi.representation.visual.gpu_viewer import frames
         limits = tuple(float(v) for v in args.limits.split(",")) if args.limits else None
         if limits is not None and not (len(limits) == 2 and limits[1] > limits[0]):
             raise SystemExit("--limits needs LOW,HIGH with HIGH > LOW")
         if args.interval is not None and not args.interval > 0:
             raise SystemExit("--interval must be positive")
-        window.render_png(_archives(args)[0], json.loads(args.selection), out, layout=args.layout,
+        frames.render_png(_archives(args)[0], json.loads(args.selection), out, layout=args.layout,
                           sigma_scale=args.sigma_scale, contour=args.contours, smooth=args.smooth, limits=limits, interval=args.interval)
         return
     from tropoi.representation.visual.gpu_viewer.window import Options
@@ -134,6 +135,10 @@ def main(argv=None):
     if args.command == "grids":
         import check_grids
         check_grids.run(_archives(args)[0], options, shots=out if args.screenshot else None)
+        return
+    if args.command == "texts":
+        import check_window
+        check_window.run_texts(_archives(args)[0], options)
         return
     if args.command == "check":
         import check_window
