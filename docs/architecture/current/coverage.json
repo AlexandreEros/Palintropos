@@ -122,7 +122,7 @@
     }
   },
   "discovered": {
-    "classes": 315,
+    "classes": 317,
     "cli_handlers": {
       "cli-capsule-command": "tropoi.cli.capsule._command",
       "cli-finalize": "tropoi.cli.main._cmd_finalize",
@@ -284,16 +284,16 @@
         "tropoi.temporal.hooks.rk4_real_axis_limit"
       ]
     },
-    "functions": 2803,
-    "modules": 251,
+    "functions": 2809,
+    "modules": 252,
     "packages": 33
   },
   "limits": {
     "call_sites": {
-      "builtin": 6309,
-      "external": 4214,
-      "internal": 5245,
-      "unresolved": 7067
+      "builtin": 6310,
+      "external": 4224,
+      "internal": 5252,
+      "unresolved": 7087
     },
     "dynamic_import_sites": {
       "tropoi.representation.archive.writer": 1,
@@ -734,14 +734,14 @@
         ]
       }
     },
-    "classes": 315,
+    "classes": 317,
     "classes_in_inheritance_overview": 36,
     "containment": {
-      "class": 315,
-      "module": 145,
+      "class": 317,
+      "module": 146,
       "package": 27
     },
-    "modules": 251,
+    "modules": 252,
     "package_pages": 33
   },
   "rules": {

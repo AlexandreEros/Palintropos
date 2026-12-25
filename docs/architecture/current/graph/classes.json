@@ -3466,6 +3466,37 @@
     {
       "decorators": [],
       "external_bases": [],
+      "id": "tropoi.representation.visual.gpu_viewer.card.Card",
+      "members": [
+        {
+          "kind": "method",
+          "name": "__init__"
+        },
+        {
+          "kind": "method",
+          "name": "memory"
+        },
+        {
+          "kind": "method",
+          "name": "short"
+        }
+      ],
+      "module": "tropoi.representation.visual.gpu_viewer.card",
+      "qualname": "Card"
+    },
+    {
+      "decorators": [],
+      "external_bases": [
+        "ctypes.Structure"
+      ],
+      "id": "tropoi.representation.visual.gpu_viewer.card._Memory",
+      "members": [],
+      "module": "tropoi.representation.visual.gpu_viewer.card",
+      "qualname": "_Memory"
+    },
+    {
+      "decorators": [],
+      "external_bases": [],
       "id": "tropoi.representation.visual.gpu_viewer.cascade.Flux",
       "members": [
         {
@@ -4081,6 +4112,10 @@
         {
           "kind": "method",
           "name": "sweep_limits"
+        },
+        {
+          "kind": "method",
+          "name": "tidy"
         }
       ],
       "module": "tropoi.representation.visual.gpu_viewer.frames",

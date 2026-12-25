@@ -6312,6 +6312,21 @@
     },
     {
       "kind": "constructor",
+      "source": "tropoi.representation.visual.gpu_viewer.card.Card",
+      "target": "tropoi.representation.visual.gpu_viewer.card.Card.__init__"
+    },
+    {
+      "kind": "instantiate",
+      "source": "tropoi.representation.visual.gpu_viewer.card.Card.memory",
+      "target": "tropoi.representation.visual.gpu_viewer.card._Memory"
+    },
+    {
+      "kind": "self",
+      "source": "tropoi.representation.visual.gpu_viewer.card.Card.short",
+      "target": "tropoi.representation.visual.gpu_viewer.card.Card.memory"
+    },
+    {
+      "kind": "constructor",
       "source": "tropoi.representation.visual.gpu_viewer.cascade.Flux",
       "target": "tropoi.representation.visual.gpu_viewer.cascade.Flux.__init__"
     },
@@ -7659,6 +7674,11 @@
       "kind": "self",
       "source": "tropoi.representation.visual.gpu_viewer.frames.Frames.layout_for",
       "target": "tropoi.representation.visual.gpu_viewer.frames.Frames.nowhere"
+    },
+    {
+      "kind": "self",
+      "source": "tropoi.representation.visual.gpu_viewer.frames.Frames.layout_for",
+      "target": "tropoi.representation.visual.gpu_viewer.frames.Frames.tidy"
     },
     {
       "kind": "call",
@@ -9209,6 +9229,21 @@
       "kind": "instantiate",
       "source": "tropoi.representation.visual.gpu_viewer.window.run",
       "target": "tropoi.representation.visual.gpu_viewer.canvas.Canvas"
+    },
+    {
+      "kind": "instantiate",
+      "source": "tropoi.representation.visual.gpu_viewer.window.run",
+      "target": "tropoi.representation.visual.gpu_viewer.card.Card"
+    },
+    {
+      "kind": "call",
+      "source": "tropoi.representation.visual.gpu_viewer.window.run",
+      "target": "tropoi.representation.visual.gpu_viewer.card.notice"
+    },
+    {
+      "kind": "call",
+      "source": "tropoi.representation.visual.gpu_viewer.window.run",
+      "target": "tropoi.representation.visual.gpu_viewer.card.wait"
     },
     {
       "kind": "instantiate",
@@ -27680,6 +27715,55 @@
       "type": "function"
     },
     {
+      "id": "tropoi.representation.visual.gpu_viewer.card.Card",
+      "kind": "class",
+      "module": "tropoi.representation.visual.gpu_viewer.card",
+      "qualname": "Card",
+      "type": "class"
+    },
+    {
+      "id": "tropoi.representation.visual.gpu_viewer.card.Card.__init__",
+      "kind": "method",
+      "module": "tropoi.representation.visual.gpu_viewer.card",
+      "qualname": "Card.__init__",
+      "type": "function"
+    },
+    {
+      "id": "tropoi.representation.visual.gpu_viewer.card.Card.memory",
+      "kind": "method",
+      "module": "tropoi.representation.visual.gpu_viewer.card",
+      "qualname": "Card.memory",
+      "type": "function"
+    },
+    {
+      "id": "tropoi.representation.visual.gpu_viewer.card.Card.short",
+      "kind": "method",
+      "module": "tropoi.representation.visual.gpu_viewer.card",
+      "qualname": "Card.short",
+      "type": "function"
+    },
+    {
+      "id": "tropoi.representation.visual.gpu_viewer.card._Memory",
+      "kind": "class",
+      "module": "tropoi.representation.visual.gpu_viewer.card",
+      "qualname": "_Memory",
+      "type": "class"
+    },
+    {
+      "id": "tropoi.representation.visual.gpu_viewer.card.notice",
+      "kind": "function",
+      "module": "tropoi.representation.visual.gpu_viewer.card",
+      "qualname": "notice",
+      "type": "function"
+    },
+    {
+      "id": "tropoi.representation.visual.gpu_viewer.card.wait",
+      "kind": "function",
+      "module": "tropoi.representation.visual.gpu_viewer.card",
+      "qualname": "wait",
+      "type": "function"
+    },
+    {
       "id": "tropoi.representation.visual.gpu_viewer.cascade.Flux",
       "kind": "class",
       "module": "tropoi.representation.visual.gpu_viewer.cascade",
@@ -29182,6 +29266,13 @@
       "kind": "method",
       "module": "tropoi.representation.visual.gpu_viewer.frames",
       "qualname": "Frames.sweep_limits",
+      "type": "function"
+    },
+    {
+      "id": "tropoi.representation.visual.gpu_viewer.frames.Frames.tidy",
+      "kind": "method",
+      "module": "tropoi.representation.visual.gpu_viewer.frames",
+      "qualname": "Frames.tidy",
       "type": "function"
     },
     {
