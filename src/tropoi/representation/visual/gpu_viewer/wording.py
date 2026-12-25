@@ -135,6 +135,8 @@ def description(s, plan) -> str:
             parts.append(text[0].lower() + text[1:] if c == "time" else text)
             if c == "time" and "between" in note:
                 parts[-1] += " (blend)"
+            elif note == "geopotential height":
+                parts[-1] += " geopotential height"
             elif c != "time" and "native" in note:
                 parts[-1] += f" ({note})"
         elif role[c] == "reduce":

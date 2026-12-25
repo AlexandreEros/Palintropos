@@ -4,20 +4,20 @@ dev-thai-ben2-ck-layer-linear-sand
 surfaces of constant geopotential height
 state 0: engine's error in the geopotential of the levels 0.32 m² s⁻², bounds wider by at most 2.79e+03
   9 heights from -0.10965 to 46834 m; samples with a value 187733, below the ground 37800, above the top level 24899, below the lowest 89768
-  temperature: max |difference| 0.000164 (expected here up to 0.0041)
-  pressure: max |difference| 0.701 (expected here up to 1.7)
-  u: max |difference| 0.000205 (expected here up to 0.0034)
-  v: max |difference| 0.000234 (expected here up to 0.0031)
+  temperature: max |difference| 0.000164 (expected here up to 0.00409)
+  pressure: max |difference| 0.701 (expected here up to 1.73)
+  u: max |difference| 0.000205 (expected here up to 0.00336)
+  v: max |difference| 0.000234 (expected here up to 0.00314)
   wind_speed: max |difference| 0.000234
   kinetic_energy: max |difference| 0.0101
   density: max |difference| 1.72e-05
   masks: temperature: 1 differ, at most 0 m² s⁻² from a limit; pressure: 1 differ, at most 0 m² s⁻² from a limit; u: 1 differ, at most 0 m² s⁻² from a limit; v: 1 differ, at most 0 m² s⁻² from a limit; wind_speed: 1 differ, at most 0 m² s⁻² from a limit; kinetic_energy: 1 differ, at most 0 m² s⁻² from a limit; density: 1 differ, at most 0 m² s⁻² from a limit
 state 24: engine's error in the geopotential of the levels 0.32 m² s⁻², bounds wider by at most 2.78e+03
   9 heights from -0.10965 to 46849 m; samples with a value 188006, below the ground 37800, above the top level 24969, below the lowest 89425
-  temperature: max |difference| 0.000129 (expected here up to 0.0036)
-  pressure: max |difference| 0.723 (expected here up to 1.7)
-  u: max |difference| 0.000286 (expected here up to 0.003)
-  v: max |difference| 0.000155 (expected here up to 0.0024)
+  temperature: max |difference| 0.000129 (expected here up to 0.00358)
+  pressure: max |difference| 0.723 (expected here up to 1.72)
+  u: max |difference| 0.000286 (expected here up to 0.00305)
+  v: max |difference| 0.000155 (expected here up to 0.00244)
   wind_speed: max |difference| 0.000259
   kinetic_energy: max |difference| 0.00945
   density: max |difference| 1.83e-05
@@ -29,8 +29,8 @@ memory layouts: the same values in both, 18 surfaces
 surfaces of constant geopotential height
 state 0: engine's error in the geopotential of the levels 0.019 m² s⁻², bounds wider by at most 4.22e+03
   9 heights from -6237.7 to 22852 m; samples with a value 213332, below the ground 91770, above the top level 20181, below the lowest 14917
-  temperature: max |difference| 7.65e-06 (expected here up to 7.6e-06)
-  pressure: max |difference| 0.00214 (expected here up to 0.0039)
+  temperature: max |difference| 7.65e-06 (expected here up to 7.65e-06)
+  pressure: max |difference| 0.00214 (expected here up to 0.00393)
   u: max |difference| 0 (expected here up to 0)
   v: max |difference| 0 (expected here up to 0)
   wind_speed: max |difference| 0
@@ -40,9 +40,9 @@ state 0: engine's error in the geopotential of the levels 0.019 m² s⁻², boun
 state 8: engine's error in the geopotential of the levels 0.044 m² s⁻², bounds wider by at most 4.22e+03
   9 heights from -6238.1 to 22866 m; samples with a value 213318, below the ground 91770, above the top level 20209, below the lowest 14903
   temperature: max |difference| 0.000113 (expected here up to 0.00011)
-  pressure: max |difference| 0.00161 (expected here up to 0.0039)
-  u: max |difference| 1.23e-06 (expected here up to 6.1e-06)
-  v: max |difference| 6.81e-07 (expected here up to 5.5e-06)
+  pressure: max |difference| 0.00161 (expected here up to 0.00391)
+  u: max |difference| 1.23e-06 (expected here up to 6.16e-06)
+  v: max |difference| 6.81e-07 (expected here up to 5.54e-06)
   wind_speed: max |difference| 1.22e-06
   kinetic_energy: max |difference| 1.26e-06
   density: max |difference| 4.15e-08
@@ -64,3 +64,5 @@ pressure_on_height_play_time           median 17.24 ms (58 FPS) p99 26.88 ms  ov
 pressure_on_height_play_time+lines     median 20.87 ms (48 FPS) p99 33.35 ms  over 16.7 ms: 100.0%
 zonal_mean_on_height_play_time         median 112.96 ms (9 FPS) p99 125.44 ms  over 16.7 ms: 100.0%
 time_mean_on_height_play_height        median 58.05 ms (17 FPS) p99 79.93 ms  over 16.7 ms: 100.0%
+
+level_geopotential, first read: 25 states 0.083 s, 145 states 0.416 s, 245 states 0.677 s (L22, 40 levels)

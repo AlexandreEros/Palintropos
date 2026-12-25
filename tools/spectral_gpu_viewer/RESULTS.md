@@ -738,10 +738,13 @@ Raw output, with the frame times below: [`height-165.txt`](results/height-165.tx
 
 | Largest difference | THAI Ben 2, L22, 40 levels | Expected up to | Orographic wave, L21, 4 levels | Expected up to |
 |---|---|---|---|---|
-| Temperature (K) | 0.00016 | 0.0041 | 0.00011 | 0.00011 |
+| Temperature (K) | 0.00016 | 0.0041 | 0.000113 | 0.000110 |
 | Pressure (Pa) | 0.72 | 1.7 | 0.0021 | 0.0039 |
 | Eastward wind (m s⁻¹) | 0.00029 | 0.0034 | 0.000001 | 0.000006 |
 | Northward wind (m s⁻¹) | 0.00023 | 0.0031 | 0.000001 | 0.000006 |
+
+The temperature of the orographic wave exceeds the expected figure by 0.000003 K. That figure leaves out the rounding
+of the interpolation itself, and neighbouring single-precision numbers near 250 K are 0.000015 K apart.
 
 At most one mask per state and field differs from the reference: a sample exactly on a limit, since some of the
 heights were chosen to be the extremes of a level. A zonal-mean section agrees within 0.0001 K, every mask included.
@@ -760,7 +763,7 @@ Frame times on Ben 2 as above; 200 frames per perspective twice, and 80 frames o
 | `time_mean_on_height_play_height` | 58 | 100 % |
 
 A map at a height costs 5 to 8 ms more than on σ. The first change to height reads the geopotential of every
-level in every state: 0.08 s for these 25 states. The cost grows with the number of states; a longer run was not timed.
+level in every state: 0.08 s for these 25 states, 0.42 s for a Ben 2 run of 145 and 0.68 s for one of 245.
 
 ## Native Windows
 

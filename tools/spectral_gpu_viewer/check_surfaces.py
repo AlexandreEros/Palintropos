@@ -80,7 +80,7 @@ def check_heights(eng, info, storage, context, index, log):
     low, high, below, above = (b[index] for b in eng.level_geopotential())
     if not ((below <= phi.min(axis=(1, 2))).all() and (phi.max(axis=(1, 2)) <= above).all()):
         raise AssertionError("the geopotential of a level leaves its bounds")
-    levels = range(0, info.nlev, 3)
+    levels = range(0, info.nlev, 3 if info.nlev > 12 else 1)
     e_phi = max(np.abs(get("geopotential", dict(role="fixed", level=k)) - phi[k]).max() for k in levels)
     e_ps = np.abs(get("ln_ps", dict(role="none")) - np.log(columns.surface_pressure)).max()
     log(f"state {index}: engine's error in the geopotential of the levels {e_phi:.2g} m² s⁻², bounds wider by at most "
@@ -114,7 +114,7 @@ def check_heights(eng, info, storage, context, index, log):
     log(f"  {heights.size} heights from {heights.min():.5g} to {heights.max():.5g} m; samples with a value {counts[0]}, below the "
         f"ground {counts[1]}, above the top level {counts[2]}, below the lowest {counts[3]}")
     for qid in ON_HEIGHTS:
-        log(f"  {qid}: max |difference| {worst[qid]:.3g}" + (f" (expected here up to {expected[qid]:.2g})" if qid in expected else ""))
+        log(f"  {qid}: max |difference| {worst[qid]:.3g}" + (f" (expected here up to {expected[qid]:.3g})" if qid in expected else ""))
     log("  masks: " + ("every sample as in the reference" if not flips else "; ".join(
         f"{q}: {n} differ, at most {e:.1g} m² s⁻² from a limit" for q, n, e in flips)))
 
@@ -178,7 +178,7 @@ def check_state(eng, info, storage, context, index, log):
         f"{above - high:.2g} in ln pₛ; engine's error in ln pₛ {e_ps:.2g}")
     level = {}
     for qid, part in dict(temperature=columns.temperature, geopotential=columns.geopotential, u=columns.u, v=columns.v).items():
-        error = max(np.abs(get(qid, dict(role="fixed", level=k)) - part[k]).max() for k in range(0, info.nlev, 3))
+        error = max(np.abs(get(qid, dict(role="fixed", level=k)) - part[k]).max() for k in range(0, info.nlev, 3 if info.nlev > 12 else 1))
         level[qid] = error, error + e_ps * np.abs(np.diff(part, axis=0) / np.diff(x)[:, None, None]).max()
     worst, flips, counts = dict.fromkeys(FIELDS, 0.0), [], np.zeros(5, int)
     pressures = chosen(x, low, high)
@@ -201,7 +201,7 @@ def check_state(eng, info, storage, context, index, log):
     log(f"  {pressures.size} pressures from {pressures.min():.4g} to {pressures.max():.6g} Pa; samples with a value "
         f"{counts[0]}, below the ground {counts[1]}, above the top level {counts[2]}, below the lowest {counts[3]}")
     for qid in FIELDS:
-        text = f" (on the native levels {level[qid][0]:.2g}, expected here up to {level[qid][1]:.2g})" if qid in level else ""
+        text = f" (on the native levels {level[qid][0]:.3g}, expected here up to {level[qid][1]:.3g})" if qid in level else ""
         log(f"  {qid}: max |difference| {worst[qid]:.3g}{text}")
     log("  masks: " + ("every sample as in the reference" if not flips else "; ".join(
         f"{q}: {n} differ, at most {e:.1g} in ln σ from a limit" for q, n, e in flips)))

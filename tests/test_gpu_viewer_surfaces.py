@@ -341,7 +341,7 @@ def test_the_words_say_the_order(s):
     assert surface_text("height", 5250.0, 6e4) == "5.25 km" and surface_text("height", -120.0, 600.0) == "−120 m"
     s.set_vertical("height")
     s.value["vertical"] = 5250.0
-    assert "5.25 km" in wording.description(s, None) and wording.value_text(s, "vertical")[1] == "geopotential height"
+    assert "5.25 km geopotential height" in wording.description(s, None) and wording.value_text(s, "vertical")[1] == "geopotential height"
 
 
 # -- the command line ------------------------------------------------------------------
