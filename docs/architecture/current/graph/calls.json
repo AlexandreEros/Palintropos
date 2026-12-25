@@ -13953,6 +13953,11 @@
     {
       "kind": "call",
       "source": "tropoi.run.experiment.models._airless",
+      "target": "tropoi.run.experiment.models._angular_velocity"
+    },
+    {
+      "kind": "call",
+      "source": "tropoi.run.experiment.models._airless",
       "target": "tropoi.run.experiment.models._columns"
     },
     {
@@ -14226,9 +14231,24 @@
       "target": "tropoi.temporal.tendencies.held_suarez.HeldSuarezParameters"
     },
     {
+      "kind": "call",
+      "source": "tropoi.run.experiment.models._one_rotation",
+      "target": "tropoi.physics.insolation.illumination_from_spec"
+    },
+    {
+      "kind": "instantiate",
+      "source": "tropoi.run.experiment.models._one_rotation",
+      "target": "tropoi.run.experiment.document.DocumentError"
+    },
+    {
       "kind": "instantiate",
       "source": "tropoi.run.experiment.models._orbital_illumination",
       "target": "tropoi.run.experiment.document.DocumentError"
+    },
+    {
+      "kind": "call",
+      "source": "tropoi.run.experiment.models._orbital_illumination",
+      "target": "tropoi.run.experiment.models._one_rotation"
     },
     {
       "kind": "call",
@@ -35237,6 +35257,13 @@
       "kind": "function",
       "module": "tropoi.run.experiment.models",
       "qualname": "_number",
+      "type": "function"
+    },
+    {
+      "id": "tropoi.run.experiment.models._one_rotation",
+      "kind": "function",
+      "module": "tropoi.run.experiment.models",
+      "qualname": "_one_rotation",
       "type": "function"
     },
     {

@@ -66,6 +66,16 @@ ALTERNATIVES = (
     ("output.snapshots", "output.snapshot_interval"),
 )
 
+#: ``(first, second)``: restating a quantity of ``first`` also replaces
+#: ``second``, but not the reverse. A planet has one rotation, its sidereal
+#: rotation; a spin stated as a ratio to the orbit or as a mean solar day
+#: only re-expresses it for the illumination. Restating the rotation must
+#: not leave the old one in the sky.
+SUPERSEDES = (
+    (("planet.rotation_period", "planet.angular_velocity_rad_s"),
+     ("planet.spins_per_orbit", "planet.mean_solar_day")),
+)
+
 
 class DocumentError(ValueError):
     """An experiment document that cannot be read or resolved."""
@@ -115,6 +125,10 @@ def restate(base: dict, stated) -> dict:
         given = stated.intersection(group)
         for path in group:
             if given and path not in given:
+                _drop(out, path)
+    for first, second in SUPERSEDES:
+        if stated.intersection(first) and not stated.intersection(second):
+            for path in second:
                 _drop(out, path)
     return out
 
