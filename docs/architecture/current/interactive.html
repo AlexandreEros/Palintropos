@@ -141374,7 +141374,7 @@ null,
 "1550":"    def rearrange(self, q: Quantity) -\u003e float:",
 "1551":"        \"\"\"Build the per-quantity contiguous copy; returns seconds (synchronized).\"\"\"",
 "1565":"        cp.cuda.Device().synchronize()",
-"1568":"            self.Q = cp.ascontiguousarray(self.arch.A[:, cp.asarray(rows)].transpose(1, 0, 2))",
+"1568":"            self.Q = cp.ascontiguousarray(self.arch.A[:, cp.asarray(rows, dtype=np.int64)].transpose(1, 0, 2))",
 "1569":"        self.stream.synchronize()",
 "1572":"        self.memo.clear()",
 "1575":"    def _source(self, q: Quantity):",
@@ -143522,7 +143522,7 @@ null,
 "106":"    \"\"\"The value of the vertical ``new`` at about the level ``v`` of ``old``, in the run's typical column.\"\"\"",
 "107":"    x = positions(info)",
 "108":"    s = (float(np.interp(v, heights[2][::-1], x[::-1])) if old == \"height\"",
-"109":"         else math.log(v / (ps[2] if old == \"pressure\" else 1.0)))",
+"109":"         else math.log(max(v / (ps[2] if old == \"pressure\" else 1.0), 1e-300)))         # σ = 0: the topmost",
 "115":"def refusal(info, qid, kind=\"pressure\") -\u003e str:",
 "116":"    \"\"\"Why quantity ``qid`` of this run has no surfaces of constant ``kind``; empty when it has.\"\"\"",
 "124":"    if info.nlev \u003c 2 or faces is None or faces.size != info.nlev + 1 or faces[0] != 0 or faces[-1] != 1:",
@@ -159499,7 +159499,7 @@ null,
 }
 },
 "meta":{
-"base_commit":"220361a47df4afe9577f9f65f19da6e530634430",
+"base_commit":"6b77cc6f4dc85b5be78eb8f9c80aa555bc9d715f",
 "call_depth":4,
 "command":"python -m tools.architecture.generate",
 "dynamic_import_sites":{
@@ -159544,7 +159544,7 @@ null,
 "max_sites":8,
 "package":"tropoi",
 "source_commit":null,
-"source_sha256":"af16f4ce4964a429acae343c46ee47c232c5855b95615e2d0079e0f72faf9e7e",
+"source_sha256":"9d0ed3df0a355d26039ac4c3548a16ef40353f1215aeeff91cb3a670541e83d4",
 "source_status":"clean",
 "title":"current",
 "tool_version":"2.3.0",
@@ -383734,7 +383734,7 @@ null
 [
 1568,
 "unresolved",
-"self.arch.A[:, cp.asarray(rows)].transpose"
+"self.arch.A[:, cp.asarray(rows, dtype=np.int64)].transpose"
 ],
 [
 1569,
@@ -386601,7 +386601,7 @@ null
 ],
 "1586":[
 {
-"builtin":2,
+"builtin":3,
 "external":4
 },
 []

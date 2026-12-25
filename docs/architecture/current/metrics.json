@@ -184,7 +184,7 @@
   },
   "call_graph": {
     "call_sites": {
-      "builtin": 6308,
+      "builtin": 6309,
       "external": 4214,
       "internal": 5245,
       "unresolved": 7067
@@ -1445,7 +1445,7 @@
     "package": "tropoi",
     "src": "src",
     "working_tree": {
-      "base_commit": "220361a47df4afe9577f9f65f19da6e530634430",
+      "base_commit": "6b77cc6f4dc85b5be78eb8f9c80aa555bc9d715f",
       "generator": {
         "changes": [],
         "files": {
@@ -1568,7 +1568,7 @@
           "src/tropoi/representation/visual/gpu_viewer/controls.py": "c3056470a7b4edeb538862288e696e00b1be523a1d16b79272cb4997c4784a58",
           "src/tropoi/representation/visual/gpu_viewer/display.py": "7e2a037299c7877c8c7641cfd3ec70125a726eaa9345be70926a0c213134e3b4",
           "src/tropoi/representation/visual/gpu_viewer/drops.py": "869bd20be7dfa65985a81945d02ba6fe8a9d3cd01ca30ccde34eb80e48c0d504",
-          "src/tropoi/representation/visual/gpu_viewer/engine.py": "c14007efd11c3c89d6af5440a971e03b8fa42c18f2b6e4eb6d99adb1c2dc400e",
+          "src/tropoi/representation/visual/gpu_viewer/engine.py": "c49e500f17b1d39a137676ef5eae6bbe76274c4ea6d4e6576e71a3e807839d33",
           "src/tropoi/representation/visual/gpu_viewer/figures.py": "4d6861e57de276e9a21d0dffb168f81fb5a77135e1fa48e5f27962b48938aba1",
           "src/tropoi/representation/visual/gpu_viewer/frames.py": "6bc15987bc531377b5e3befd5120651e03a018e061bfd690f66110b45d73af8a",
           "src/tropoi/representation/visual/gpu_viewer/icons.py": "d4d4bb6b84ffc860a21aa04a2b7430730f8857a021947402bc005f26358a7a11",
@@ -1581,7 +1581,7 @@
           "src/tropoi/representation/visual/gpu_viewer/pieces.py": "d0bfecd890d2c676e612631cbf90ee864878cfabf896c7538dbde5cfdb81ae4f",
           "src/tropoi/representation/visual/gpu_viewer/state.py": "02a95cd252708db0b213f2ac2f4d3b86675c30fba1a8c3539deb687372ff162a",
           "src/tropoi/representation/visual/gpu_viewer/strokes.py": "5e8afc71c5ec7dc4c8205b3773e50caf8f1ad6a513dbc677512d889d71d5cd64",
-          "src/tropoi/representation/visual/gpu_viewer/surfaces.py": "7f3b8da08c0689cb60abd04145ace700736355b6105afeb81972d41236c98f7a",
+          "src/tropoi/representation/visual/gpu_viewer/surfaces.py": "367179ca67da1512e12611b0cd030110f60f3b99302ab451c1f7295517b2e4be",
           "src/tropoi/representation/visual/gpu_viewer/terrain.py": "d5cf6310a4d89f482514e8d607ea6b436c4b54e227af7f38da83dd9710aaf54b",
           "src/tropoi/representation/visual/gpu_viewer/theme.py": "618d02a022df1c7703ad0b12611ada9c3cb4750e43c4512e93ab769e94016883",
           "src/tropoi/representation/visual/gpu_viewer/window.py": "0b36f6827d0b4fde7a0fe2be36c49781c6b3f9ad5dd87821bc7d4a0cd0e04f3d",
@@ -1737,7 +1737,7 @@
           "src/tropoi/temporal/tendencies/primitive_equations.py": "d9be647815c62660fa92d6d90047503ed447f9c563860a51d34636e9fb18f249",
           "src/tropoi/temporal/tendencies/shallow_water.py": "7ae521f2378824e89f88bc467fc99321d1ef4224b037c865137e076a601da3c8"
         },
-        "sha256": "af16f4ce4964a429acae343c46ee47c232c5855b95615e2d0079e0f72faf9e7e",
+        "sha256": "9d0ed3df0a355d26039ac4c3548a16ef40353f1215aeeff91cb3a670541e83d4",
         "status": "clean"
       }
     }
