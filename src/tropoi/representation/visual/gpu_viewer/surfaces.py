@@ -106,7 +106,7 @@ def convert(info, v, old, new, ps, heights) -> float:
     """The value of the vertical ``new`` at about the level ``v`` of ``old``, in the run's typical column."""
     x = positions(info)
     s = (float(np.interp(v, heights[2][::-1], x[::-1])) if old == "height"
-         else math.log(v / (ps[2] if old == "pressure" else 1.0)))
+         else math.log(max(v / (ps[2] if old == "pressure" else 1.0), 1e-300)))         # σ = 0: the topmost
     if new == "height":
         return float(np.interp(s, x, heights[2]))
     return math.exp(s) * (ps[2] if new == "pressure" else 1.0)

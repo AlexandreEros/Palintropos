@@ -17,6 +17,7 @@ from tropoi.representation.archive.pe_context import PEColumnContext
 from tropoi.representation.diagnostics.pe_surfaces import interpolate_geopotential, interpolate_log_sigma, pressure_columns
 from tropoi.representation.visual.gpu_viewer import surfaces
 from tropoi.representation.visual.gpu_viewer.archive import GpuArchive, gauss_nodes
+from tropoi.representation.visual.gpu_viewer.catalog import QUANTITIES
 from tropoi.representation.visual.gpu_viewer.engine import Engine
 
 LAT = np.linspace(-88.5, 88.5, 60)
@@ -133,6 +134,23 @@ def check_height_section(eng, info, storage, context, log):
         f"{np.isnan(ref).sum()} of {ref.size} without a value, {(np.isnan(got) != np.isnan(ref)).sum()} masks differ")
 
 
+def check_layouts(eng, info, log):
+    """Every quantity on both kinds of surface, between two saved states, in the two layouts of GPU memory."""
+    sel = dict(time=dict(role="fixed", index=min(0.5, info.times.size - 1)), latitude=dict(role="y"), longitude=dict(role="x"))
+    level = np.exp(surfaces.positions(info)[info.nlev // 2] + eng.log_ps()[0].mean())
+    sels = [dict(sel, quantity=q, vertical=dict(role="fixed", pressure=float(level))) for q in surfaces.PARTS["pressure"]]
+    if not surfaces.refusal(info, "temperature", "height"):
+        height = float(eng.level_geopotential()[0][:, info.nlev // 2].mean() / info.gravity)
+        sels += [dict(sel, quantity=q, vertical=dict(role="fixed", height=height)) for q in surfaces.PARTS["height"]]
+    got = []
+    for layout in ("strided", "rearranged"):
+        eng.set_layout(layout, QUANTITIES["temperature"])
+        got.append([eng.fetch(eng.evaluate(one, dict(latitude=LAT, longitude=LON), True)[0]) for one in sels])
+    if not all(np.array_equal(a, b, equal_nan=True) for a, b in zip(*got)):
+        raise AssertionError("the memory layout changes a surface")
+    log(f"memory layouts: the same values in both, {len(sels)} surfaces")
+
+
 def chosen(x, low, high):
     """Pressures for one state: inside the column, and across each of the limits of the masks."""
     between = (low + high) / 2
@@ -239,4 +257,5 @@ def run(infos, log=print):
             for index in (0, info.times.size - 1):
                 check_heights(eng, info, storage, context, index, log)
             check_height_section(eng, info, storage, context, log)
+        check_layouts(eng, info, log)
         eng.arch.free()

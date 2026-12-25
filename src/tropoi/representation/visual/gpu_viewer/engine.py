@@ -1565,7 +1565,7 @@ class Engine:
         cp.cuda.Device().synchronize()
         t0 = time.perf_counter()
         with self.stream:
-            self.Q = cp.ascontiguousarray(self.arch.A[:, cp.asarray(rows)].transpose(1, 0, 2))
+            self.Q = cp.ascontiguousarray(self.arch.A[:, cp.asarray(rows, dtype=np.int64)].transpose(1, 0, 2))
         self.stream.synchronize()
         dt = time.perf_counter() - t0
         self.Q_rows = (key, base)

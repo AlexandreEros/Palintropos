@@ -23,6 +23,7 @@ state 24: engine's error in the geopotential of the levels 0.32 m² s⁻², boun
   density: max |difference| 1.83e-05
   masks: every sample as in the reference
 zonal mean of T over latitude and 50 heights: max |difference| 9.45e-05 K, 87 of 800 without a value, 0 masks differ
+memory layouts: the same values in both, 18 surfaces
 
 20261027T175327Z_orographic-thermal-wave_rot24p62h_r3_l21_dt11080p3s_3a46f966_71c5441a
 surfaces of constant geopotential height
@@ -47,6 +48,7 @@ state 8: engine's error in the geopotential of the levels 0.044 m² s⁻², boun
   density: max |difference| 4.15e-08
   masks: temperature: 1 differ, at most 0 m² s⁻² from a limit; pressure: 1 differ, at most 0 m² s⁻² from a limit; u: 1 differ, at most 0 m² s⁻² from a limit; v: 1 differ, at most 0 m² s⁻² from a limit; wind_speed: 1 differ, at most 0 m² s⁻² from a limit; kinetic_energy: 1 differ, at most 0 m² s⁻² from a limit; density: 1 differ, at most 0 m² s⁻² from a limit
 zonal mean of T over latitude and 50 heights: max |difference| 6.79e-05 K, 524 of 850 without a value, 0 masks differ
+memory layouts: the same values in both, 18 surfaces
 
 map_play_time                          median 12.16 ms (82 FPS) p99 23.97 ms  over 16.7 ms: 12.7%
 map_on_height_play_time                median 18.47 ms (54 FPS) p99 26.92 ms  over 16.7 ms: 91.0%

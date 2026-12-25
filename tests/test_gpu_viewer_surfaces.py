@@ -174,6 +174,19 @@ def test_height_is_the_same_level_too(s):
     assert not s.log                                                  # a height can be zero or less
 
 
+@pytest.mark.parametrize("kind", surfaces.SURFACES)
+def test_from_the_top_of_the_fluxes(s, kind):
+    """The interfaces of the fluxes begin at σ = 0, which no pressure or height corresponds to."""
+    s.set_vertical(kind)
+    s.set_quantity("lw_up")
+    s.set_frac("vertical", 0.0)
+    assert s.value["vertical"] == 0.0
+    s.set_quantity("temperature")
+    lv = s.info.full_levels
+    assert s.info.vertical == kind and lv[0] <= s.value["vertical"] <= lv[-1]
+    assert s.value["vertical"] == pytest.approx(lv[0] if kind == "pressure" else s.heights[2][0])
+
+
 def test_depth_belongs_to_the_ground(s):
     s.set_vertical("height")
     assert "only the ground has depths" in s.set_vertical("depth") and s.info.vertical == "height"
