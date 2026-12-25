@@ -63,11 +63,18 @@ def pressure_unit(high) -> tuple:
     return (1e-5, "bar") if high >= 1e6 else (1e-2, "hPa")
 
 
-def pressure_text(p, high) -> str:
-    """The pressure ``p`` (Pa), to four digits, in the unit of a run whose largest is ``high``."""
-    factor, unit = pressure_unit(high)
-    v = p * factor
-    return f"{small(v) if 0 < v < 1e-3 else tidy(f'{v:.0f}' if v >= 1000 else f'{v:.4g}')} {unit}"
+def surface_unit(kind, high) -> tuple:
+    """(factor, unit) the values of a vertical of "pressure" (Pa) or "height" (m) up to ``high`` are written in."""
+    if kind == "height":
+        return (1e-3, "km") if high >= 1000 else (1.0, "m")
+    return pressure_unit(high)
+
+
+def surface_text(kind, v, high) -> str:
+    """The pressure (Pa) or height (m) ``v``, to four digits, in the unit of a run whose largest is ``high``."""
+    factor, unit = surface_unit(kind, high)
+    v = v * factor
+    return f"{small(v) if 0 < v < 1e-3 else tidy(f'{v:.0f}' if abs(v) >= 1000 else f'{v:.4g}')} {unit}"
 
 
 def tidy(text) -> str:
@@ -117,5 +124,5 @@ def longitude_text(v, digits=1) -> str:
     return f"{abs(v):g}°" + ("E" if 0 < v < 180 else "W" if -180 < v < 0 else "")
 
 
-__all__ = ["WIDE", "NARROW", "pressure_unit", "pressure_text", "exponent", "unit_text", "with_unit", "small", "tidy", "limit_text", "scaled", "level_text", "tick_text",
+__all__ = ["WIDE", "NARROW", "pressure_unit", "surface_unit", "surface_text", "exponent", "unit_text", "with_unit", "small", "tidy", "limit_text", "scaled", "level_text", "tick_text",
            "power_label", "latitude_text", "longitude_text"]

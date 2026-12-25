@@ -253,7 +253,7 @@ class LineLayer:
 
     def extremes(self, sel, q):
         """(low, high) of ``q`` over the saved states (12 of them, coarsely sampled) at the native
-        level (or a pressure) nearest the selection's. It holds still during playback, and so do the interval and
+        level (or a pressure or height) nearest the selection's. It holds still during playback, and so do the interval and
         the pace; computed once per level."""
         info = self.eng.info
         sel = dict(sel, quantity=q, latitude=dict(role="y"), longitude=dict(role="x"))
@@ -261,9 +261,10 @@ class LineLayer:
         if "sigma" in v:
             near = int(np.argmin(np.abs(np.log(info.full_levels) - np.log(v["sigma"]))))
             sel["vertical"] = dict(role="fixed", level=near)
-        elif "pressure" in v:
-            typical = surfaces.typical_ps(*self.eng.log_ps()[:2])[2]
-            sel["vertical"] = dict(role="fixed", pressure=surfaces.steady(v["pressure"], typical))
+        elif kind := surfaces.surface(sel):
+            typical = (surfaces.typical_ps(*self.eng.log_ps()[:2]) if kind == "pressure" else
+                       surfaces.typical_heights(*self.eng.level_geopotential()[:2], info.gravity))
+            sel["vertical"] = {"role": "fixed", kind: surfaces.steady(kind, v[kind], typical)}
         moving = sel["time"]["role"] == "fixed"
         key = repr(sorted((k, x) for k, x in sel.items() if k != "time" or not moving))
         if key not in self.scales:
@@ -302,7 +303,7 @@ class LineLayer:
             values, _ = self.eng.evaluate(dict(sel, quantity=lines.draws[0]), lay["points"], interpolate_time)
         factor, unit = overlays.contour_unit(q, info, hi)
         step = overlays.interval(lo * factor, hi * factor)
-        what = dict(zeta="streamfunction ψ", ln_ps="isobars").get(q, "geopotential height Φ/g")
+        what = dict(zeta="streamfunction ψ", ln_ps="isobars", pressure="isobars").get(q, "geopotential height Φ/g")
         if not step > 0:
             return f"{what}: uniform, no contours", None
         self.contours(values, factor, step, sel, lay, rgba, sheet, arrows=q == "zeta")

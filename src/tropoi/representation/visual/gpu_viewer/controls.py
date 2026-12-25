@@ -15,6 +15,7 @@ from .catalog import COORDS, NOT_SPECTRAL, QUANTITIES, SPECTRA, unavailable
 from .figures import exponent, limit_text, scaled
 from .overlays import LINES, STREAMLINES
 from .state import here
+from .surfaces import SURFACES
 from .wording import outcome
 
 LIMIT_MODES = ("sweep", "frame", "manual")
@@ -59,10 +60,11 @@ class Controls:
         magnitude, linear or log), which have other units."""
         s = self.s
         view = (s.quantity, *((s.spec_value, s.spec_log) if s.spectral else ()))
-        if s.info.vertical == "pressure":
-            view += ("pressure",)
-        # over all pressures the change with height would hide the pattern on one of them
-        mode = "frame" if view[1:] == ("pressure",) and s.quantity in ("geopotential", "density") else "sweep"
+        on = s.info.vertical in SURFACES
+        if on:
+            view += (s.info.vertical,)
+        # over the whole column the change with height would hide the pattern on one surface
+        mode = "frame" if on and s.quantity in ("geopotential", "density", "pressure") else "sweep"
         return self.st["disp"].setdefault(view, dict(mode=mode, manual=None, step=None, exponent=None))
 
     def exponent(self, lims, most):
@@ -148,10 +150,9 @@ class Controls:
         return self.set_vertical(choices[(choices.index(self.s.info.vertical) + 1) % len(choices)])
 
     def set_vertical(self, kind):
-        s = self.s
-        if kind == "pressure" and not s.ps and not s.no_pressure():
-            s.know_ps(*self.jobs.log_ps())
-        return s.set_vertical(kind)
+        if not self.s.not_on(kind):
+            self.s.learn(kind, self.jobs)
+        return self.s.set_vertical(kind)
 
     def do_contours(self, shift):
         self.st["style"] = "contours" if self.st["style"] == "map" else "map"

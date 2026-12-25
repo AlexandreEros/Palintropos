@@ -729,6 +729,42 @@ twice, and 200 frames once for the means:
 A map on pressure costs 2 to 6 ms more than on σ. The means run at 11 to 13 frames per second,
 because every sample of the reduced coordinate is interpolated before the average.
 
+## Surfaces of constant geopotential height (#165)
+
+The same comparison at nine heights of the first and last saved states. The expected difference is the
+engine's own error on the native levels plus its error in the geopotential of the levels (0.32 m² s⁻² on
+Ben 2, 0.04 on the orographic wave) times the steepest slope between two levels.
+Raw output, with the frame times below: [`height-165.txt`](results/height-165.txt).
+
+| Largest difference | THAI Ben 2, L22, 40 levels | Expected up to | Orographic wave, L21, 4 levels | Expected up to |
+|---|---|---|---|---|
+| Temperature (K) | 0.00016 | 0.0041 | 0.000113 | 0.000110 |
+| Pressure (Pa) | 0.72 | 1.7 | 0.0021 | 0.0039 |
+| Eastward wind (m s⁻¹) | 0.00029 | 0.0034 | 0.000001 | 0.000006 |
+| Northward wind (m s⁻¹) | 0.00023 | 0.0031 | 0.000001 | 0.000006 |
+
+The temperature of the orographic wave exceeds the expected figure by 0.000003 K. That figure leaves out the rounding
+of the interpolation itself, and neighbouring single-precision numbers near 250 K are 0.000015 K apart.
+
+At most one mask per state and field differs from the reference: a sample exactly on a limit, since some of the
+heights were chosen to be the extremes of a level. A zonal-mean section agrees within 0.0001 K, every mask included.
+
+Frame times on Ben 2 as above; 200 frames per perspective twice, and 80 frames once for the means:
+
+| Perspective | Medians (ms) | Frames over 16.7 ms |
+|---|---|---|
+| `map_play_time` (σ, to compare) | 12.2 / 12.1 | 13 / 13 % |
+| `map_on_height_play_time` | 18.5 / 18.6 | 91 / 96 % |
+| `map_on_height_play_height` | 17.6 / 17.5 | 74 / 71 % |
+| `wind_speed_on_height_play_height` | 20.0 / 19.7 | 94 / 92 % |
+| `pressure_on_height_play_time` | 17.4 / 17.2 | 80 / 70 % |
+| `pressure_on_height_play_time+lines` | 20.8 / 20.9 | 100 / 100 % |
+| `zonal_mean_on_height_play_time` | 113 | 100 % |
+| `time_mean_on_height_play_height` | 58 | 100 % |
+
+A map at a height costs 5 to 8 ms more than on σ. The first change to height reads the geopotential of every
+level in every state: 0.08 s for these 25 states, 0.42 s for a Ben 2 run of 145 and 0.68 s for one of 245.
+
 ## Native Windows
 
 Everything above ran under WSL2. The same MX110 was then used from Windows

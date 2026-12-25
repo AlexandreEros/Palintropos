@@ -1166,7 +1166,7 @@
     },
     {
       "id": "tropoi.representation.visual.gpu_viewer",
-      "internal_edges": 80,
+      "internal_edges": 85,
       "modules": 26
     },
     {

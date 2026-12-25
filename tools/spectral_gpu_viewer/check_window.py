@@ -785,13 +785,37 @@ class Drive:
         self.draw()
         assert "interpolated first, then averaged" in self.text("about", "about")
         self.click("r:time:slice")
+        # height: the ground is where it lies above the surface, pressure has isobars, depth is the ground's
+        self.click("vertical:height")
+        assert "constant" in st["msg"] and s.info.vertical == "pressure"
+        self.click("q:pressure")
+        self.click("vertical:height")
+        assert s.info.vertical == "height" and self.disp()["mode"] == "frame"
+        s.value["vertical"] = 0.01 * s.heights[1]
+        self.click("lines")
+        self.draw()
+        assert "isobars every" in self.text("about", "about").lower()
+        self.click("lines")
+        self.click("q:temperature")
+        s.value["vertical"] = s.heights[0] + 10.0
+        shown, v = self.frame(), st["eng"].fetch(st["eng"].evaluate(s.selection(), st["lay"]["points"])[0])
+        code = np.where(np.isnan(v), v.view(np.uint32) & 7, 0)
+        assert np.array_equal(shown == pixel(GROUND), (code == 1)[np.ix_(st["lay"]["iy"], st["lay"]["ix"])])
+        if "ground_temperature" in s.info.grids:
+            self.click("q:ground_temperature")
+            assert s.info.vertical == "depth" and s.vertical_choices() == ("depth",)
+            self.click("vertical:height")
+            assert st["msg"] and s.info.vertical == "depth"
+        self.click("q:temperature")
+        assert s.info.vertical == "height"
         self.click("vertical:σ")
         self.click("q:" + was[0])
         s.chosen.update({c: r for c, r in was[1].items() if r != "none"})
         s.op.update(was[2])
         s.value["vertical"] = was[3]
         assert np.array_equal(self.frame(), before), "back on σ the first frame returns"
-        self.log("pressure: the picker, two colours for the masks, vorticity on σ, means after the interpolation")
+        self.log("pressure, height, depth: the picker, two colours for the masks, vorticity on σ, isobars at a height, "
+                 "means after the interpolation")
 
     def check_spectrum(self, st, s, key):
         self.click("q:u")
@@ -1050,18 +1074,20 @@ class Texts(Drive):
                     self.look(f"{k} {name}, contours and lines")
                     st.update(style="map", lines=False)
                     s.sigma_scale = "linear"
-            if "pressure" in s.vertical_choices():
-                self.click("vertical:pressure")
+            for kind in s.vertical_choices()[1:]:
+                self.click("vertical:" + kind)
                 for name, roles in views.items():
                     if roles["vertical"] != "reduce":
                         s.chosen.update(roles)
                         s.op.update(longitude="mean", time="mean")
                         st.update(lines=name == "map")
+                        s.sigma_scale = "log" if name in ("section", "series") else "linear"
                         self.press(key.F1)
-                        self.look(f"{k} on pressure, {name}")
+                        self.look(f"{k} on {kind}, {name}")
                 s.chosen.update(flat, time="reduce")
                 self.press(key.F1)
-                self.look(f"{k} on pressure, mean map")
+                self.look(f"{k} on {kind}, mean map")
+                s.sigma_scale = "linear"
                 st.update(lines=False)
                 self.click("vertical:σ")
             if k[2:] in spectral:

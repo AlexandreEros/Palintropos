@@ -6,7 +6,7 @@ One quantity, one kind of line, one switch:
   streamlines of the rotational wind r x grad ψ, which keeps larger ψ on its right.
 * divergence: streamlines of the conservative wind grad χ (chi_lm = delta_lm / lambda_l).
 * geopotential: contours labelled with the geopotential height Φ/g in km.
-* ln pₛ: isobars labelled in hPa or bar.
+* ln pₛ and air pressure: isobars labelled in hPa or bar.
 * wind speed: streamlines of the full horizontal wind.
 
 lambda_l = -l (l + 1) / a^2 is the Laplacian's eigenvalue; the l = 0 term is zero.
@@ -44,6 +44,7 @@ LINES = {
     "geopotential": Lines(CONTOURS, "Height contours", ()),
     "free_surface_geopotential": Lines(CONTOURS, "Height contours", ()),
     "ln_ps": Lines(CONTOURS, "Isobars", ()),
+    "pressure": Lines(CONTOURS, "Isobars", ()),
     "wind_speed": Lines(STREAMLINES, "Wind streamlines", ("u", "v"), "full horizontal wind"),
 }
 
@@ -78,7 +79,7 @@ def refusal(quantity: str, sel) -> str:
 
 def contour_unit(quantity: str, info, high: float):
     """(factor, unit) from SI to the unit contours are labelled in; ``high`` is the largest value."""
-    if quantity == "ln_ps":
+    if quantity in ("ln_ps", "pressure"):
         return pressure_unit(high)
     if quantity == "zeta":
         return 1e-6, "× 10⁶ m² s⁻¹"
