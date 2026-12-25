@@ -484,6 +484,18 @@ class Drive:
             assert s.quantity == "zeta" and not sent, "a click is taken, and no frame is started behind the late one"
         finally:
             frames.Frames.submit = submit
+        from types import SimpleNamespace as NS
+        flight, st["flight"], t = st["flight"], NS(done=False), time.perf_counter()
+        for k in (key.L, key.A):                   # they use the GPU: each waits its turn
+            self.press(k)
+        self.click("vertical:pressure")
+        held = time.perf_counter() - t
+        assert len(st["todo"]) == 2 and st["eng"].layout == "strided" and s.info.vertical == "σ", "nothing reaches the GPU"
+        del st["todo"][1:]                         # not the other run: switch() opens it
+        st["flight"] = flight
+        self.draw(2)
+        assert not st["todo"] and st["eng"].layout == "rearranged" and held < 2, held
+        self.press(key.L)
         assert s.play("time") == ""
         s._tpos = 0.0
         self.draw(2)

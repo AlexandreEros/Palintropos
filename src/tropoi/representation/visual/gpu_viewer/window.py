@@ -82,7 +82,7 @@ def run(infos, args: Options, start=0, drive=None, opening=None):
               sweep=None, sweep_key=None, sweep_due=0.0, drag=None, grabbed=None, carry=None, frames=[], plot=[pw, ph],
               last=time.perf_counter(), dt=0.0, pending=None, msg="", layout_key=None, lay=None, text_at=0.0,
               measure=None, flip_ms=[], draw_ms=[], split=[0, 0, 0, 0],
-              card=card.Card(cp.cuda.Device().pci_bus_id), flight=None, sent=0.0, late=0.0, slow=None)
+              card=card.Card(cp.cuda.Device().pci_bus_id), flight=None, sent=0.0, late=0.0, slow=None, todo=[])
 
     def save():
         Path(args.out).mkdir(parents=True, exist_ok=True)
@@ -126,10 +126,27 @@ def run(infos, args: Options, start=0, drive=None, opening=None):
         st["sweep"] = st["sweep_key"] = None
         win.set_caption(f"Palintropos viewer · {info.label} · {st['arch'].nbytes / 2**20:.0f} MiB on the GPU")
 
+    def arrived():
+        """Whether the last frame started is finished. The window waits for it only briefly at a time, so its
+        controls answer while the GPU does not; nothing more is started meanwhile."""
+        ready = st["flight"] is None or card.wait(lambda: st["flight"].done)
+        st["late"] = 0.0 if ready else time.perf_counter() - st["sent"]
+        return ready
+
+    def in_turn(job):
+        """``job`` uses the GPU and would block behind a frame that does not finish: it then waits in st["todo"]."""
+        def ask(*args):
+            if arrived():
+                job(*args)
+            else:
+                st["todo"].append((job, args))
+        return ask
+
     controls = Controls(st, SimpleNamespace(
-        open_archive=open_archive, log_ps=lambda: st["eng"].log_ps(),
-        level_geopotential=lambda: st["eng"].level_geopotential(), rearrange=rearrange, save=save, toggle_help=toggle_help,
-        set_layout=lambda name: st["eng"].set_layout(name, st["state"].q), quit=pyglet.app.exit))
+        open_archive=in_turn(open_archive), ready=arrived, log_ps=lambda: st["eng"].log_ps(),
+        level_geopotential=lambda: st["eng"].level_geopotential(), rearrange=in_turn(rearrange), save=save,
+        toggle_help=toggle_help, set_layout=in_turn(lambda name: st["eng"].set_layout(name, st["state"].q)),
+        quit=pyglet.app.exit))
     frames = Frames(st, controls, pw, ph)
     plot, about, bar, track, panel, status, keys, carried = (
         piece(canvas, at, controls) for piece in (Plot, About, ColourBar, Track, Panel, Status, Shortcuts, Carried))
@@ -158,13 +175,6 @@ def run(infos, args: Options, start=0, drive=None, opening=None):
         if took > card.LATE and st["card"].short():
             st["slow"] = (t + took + card.STAYS, card.notice(took, st["card"], waiting=False))
         return fr
-
-    def arrived():
-        """Whether the last frame started is finished. The window waits for it only briefly at a time, so its
-        controls answer while the GPU does not; nothing more is started meanwhile."""
-        ready = st["flight"] is None or card.wait(lambda: st["flight"].done)
-        st["late"] = 0.0 if ready else time.perf_counter() - st["sent"]
-        return ready
 
     def waiting():
         """The last picture stays; the panel and the track follow the controls."""
@@ -212,6 +222,9 @@ def run(infos, args: Options, start=0, drive=None, opening=None):
         dt = now - st["last"]                  # since the last frame shown: playback keeps its pace through a wait
         st["dt"] = min(dt, 0.1)
         ready = arrived()
+        while ready and st["todo"]:
+            job, args = st["todo"].pop(0)
+            job(*args)
         if ready and st["pending"] is None:
             st["pending"] = submit(0, now)
             ready = st["pending"] is None or arrived()

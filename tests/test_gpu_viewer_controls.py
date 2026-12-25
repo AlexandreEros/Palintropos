@@ -27,7 +27,7 @@ def c(ben2):
     asked = []
     jobs = SimpleNamespace(open_archive=lambda i: asked.append(("open", i)), rearrange=lambda: None,
                            set_layout=lambda name: asked.append(("layout", name)), save=lambda: "a.png",
-                           log_ps=lambda: (np.full(25, 11.46), np.full(25, 11.53)),
+                           ready=lambda: True, log_ps=lambda: (np.full(25, 11.46), np.full(25, 11.53)),
                            toggle_help=lambda: asked.append("help"), quit=lambda: asked.append("quit"))
     st = dict(state=State(ben2), archive=0, interp=False, smooth=False, lines=False, style="map", layout="strided",
               disp={}, edit=None, drag=None, knob=None, carry=None, msg="", pending="a frame", sweep_due=0.0,
@@ -224,3 +224,11 @@ def test_lines_say_why_they_are_not_drawn(c):
     c.s.set_role("longitude", "mean")
     c.click("lines")
     assert "maps" in c.st["msg"]
+
+
+def test_a_surface_is_not_learned_behind_a_frame_that_does_not_finish(c):
+    """Learning reads the GPU: the window would stand still with the frame."""
+    before = c.s.info.vertical
+    c.jobs.ready, c.jobs.log_ps = (lambda: False), None
+    c.click("vertical:pressure")
+    assert c.s.info.vertical == before and "has not finished" in c.st["msg"]
