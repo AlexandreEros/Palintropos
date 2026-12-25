@@ -6,8 +6,7 @@ coefficients. Each of time, sigma, latitude and longitude takes one role:
 
 - horizontal axis;
 - vertical axis;
-- play (moved by playback);
-- fixed (scrub it);
+- slice: held at one value, which you scrub or play;
 - reduced (mean, min or max), over its whole range or part of it.
 
 Maps, meridional and zonal sections, Hovmöller diagrams, time–height
@@ -22,7 +21,7 @@ unpacking it, and the directory of an unfinished or earlier run through
 
 **Gridded quantities.** From a capsule it also shows surface and ground temperature, the
 longwave and shortwave fluxes at the layer interfaces, and their net (downward positive).
-They are saved values, not synthesised: axes are the native nodes, a fixed value takes
+They are saved values, not synthesised: axes are the native nodes, a slice takes
 the nearest one, and time and the vertical are the quantity's own (depth for the ground,
 σ interfaces for the fluxes, usually fewer times than the winds). Changing quantity keeps the nearest
 time. Reductions follow the rules below, with depth weighted by layer thickness; a
@@ -40,6 +39,37 @@ The chooser opens at once and fills in while the manifests are read, the most
 recently written run first; hidden directories are skipped and identical
 copies are listed once. Type to filter by run name, path or model. S in the
 viewer saves a PNG to the current directory (`--out DIR` changes that).
+
+### Opening on a selection
+
+The command line can name the quantity and the role of each coordinate, so the window opens on
+any selection its role buttons can make:
+
+```
+tropoi viewer RUN --quantity geopotential --slice time=5d
+tropoi viewer RUN --quantity u --x latitude --y vertical --mean longitude
+tropoi viewer RUN --quantity temperature --x time --y vertical --slice latitude=30 --slice longitude=-90
+tropoi viewer RUN --quantity kinetic_energy --x degree --sum order
+```
+
+| Option | Role |
+|---|---|
+| `--quantity Q` | what is shown, by its identifier (`temperature`, `zeta`, `wind_speed`, ...); an unknown one lists those of the run |
+| `--x C`, `--y C` | an axis; time may take a range, `time=0:24` or `time=2d:5d` |
+| `--slice C[=VALUE]` | a slice, at its usual value or the one given |
+| `--mean`, `--min`, `--max` `C[=FIRST:LAST]` | a reduction, over the whole coordinate or a range |
+| `--sum C` | the sum of power over `degree` or `order` |
+
+`C` is `time`, `vertical`, `latitude` or `longitude`; `degree` and `order`, in place of the last
+two, open the spectrum. Every option but `--quantity`, `--x` and `--y` can be repeated.
+
+- A time is a saved state (`24`, or `-1` from the end) or the exact time of one (`5d`, `12h`, `3600s`),
+  as in `tropoi plot --at`. The vertical is in σ, or in metres of depth for the ground; angles are in degrees.
+- With `--x` or `--y`, every coordinate not named is a slice, so `--x latitude` alone is a line.
+  Without them the usual map (or spectrum) keeps the axes that are not given another role.
+- What the panel would refuse is refused here, with the same reason. For a run named on the
+  command line this happens before any data is loaded.
+- With several runs the selection is the first one's; A carries its roles to the others.
 
 ## Quantities
 
@@ -117,8 +147,8 @@ libraries installed by pip are found without `LD_LIBRARY_PATH`
 ## Window
 
 The right-hand panel holds the archive and quantity buttons. For each
-coordinate it has a row of role buttons (x, y, play, fixed, mean, min, max)
-and a slider. The slider sets the coordinate's value; for time on an axis or
+coordinate it has a row of role buttons (x, y, slice, mean, min, max), a play
+button and a slider. The slider sets the coordinate's value; for time on an axis or
 reduced, it has two knobs for the first and last saved state. The display
 controls are below.
 
@@ -136,7 +166,7 @@ between the archive's interfaces; for one column this is the mass-weighted
 mean, since dp = pₛ dσ. The two knobs give an arbitrary σ interval: a layer
 cut by an end counts with the part inside, and N snaps the knobs to
 interfaces. M draws a field smoothly along σ (linear in ln σ between full
-levels, as for a fixed σ) instead of one cell per layer; it changes the
+levels, as for a σ slice) instead of one cell per layer; it changes the
 display, not the values.
 
 **pₛ weights.** P weights the horizontal means by surface pressure:
@@ -151,7 +181,7 @@ enter synthesis (of ζ and δ for the winds); B restores all of them. A band
 of m = 0 alone is the zonal mean; complementary bands add up to the field.
 
 **Spectra.** D switches latitude and longitude to degree n and order m. Each
-domain keeps its own roles. A wavenumber can be an axis, fixed, played, or
+domain keeps its own roles and track. A wavenumber can be an axis, a slice, or
 reduced: a sum, minimum or maximum over n or m (of power). E switches
 between:
 
@@ -179,20 +209,30 @@ higher degrees are stored zeros and appear masked on the log scale.
 - none: the single value.
 
 Choosing x or y swaps roles with the coordinate that held it. Any other role
-leaves the axis empty. A quantity without a vertical coordinate ignores the
+leaves the axis empty. Choosing slice on a slice changes nothing. A quantity without a vertical coordinate ignores the
 vertical's role, which returns with the next quantity that has one.
 
-**Playback.** At most one coordinate has the play role, and only the role
-buttons change which one. Moving another slider, selecting a coordinate or
-stepping it leaves playback alone. Clicking play on a coordinate starts it
-there (the previous one becomes fixed); clicking it again, or Space, pauses.
-If the playing coordinate takes another role, nothing plays until play is
-assigned again.
+**Playback.** Playing is something done to a slice. One slice has the playback
+track: the one played last or, before any has been, the first in the panel's
+order (time, vertical, latitude, longitude). Its play button is lit and its label says "on track". While any coordinate is a slice, one of them has
+the track.
+
+- ▶ on a slice's row gives it the track and plays it; the other slices keep
+  their values. The same button, or Space, pauses. Space always acts on the
+  slice that has the track.
+- Moving another slider, selecting a coordinate or stepping it leaves playback alone.
+- If the slice on the track is reduced, or becomes an axis nobody held, the most
+  recently played of the slices left takes the track. If it takes an axis in use, the
+  swap includes the track: the coordinate that leaves the axis has it.
+- A track that changes hands this way is paused: a slice moves only once it is played.
+- For a quantity without a vertical coordinate, the track of a vertical slice goes to
+  another slice, if there is one. It returns, still playing, with the next quantity
+  that has levels, unless another slice was played meanwhile.
 
 **Sigma scale.** Linear by default: cells are bounded by the archive's layer
 interfaces, as in the Viewer. Logarithmic is optional. The slider and
-playback of sigma follow the same scale. The scale is display only: a fixed
-sigma surface is always interpolated linearly in ln σ.
+playback of sigma follow the same scale. The scale is display only: a slice
+at constant sigma is always interpolated linearly in ln σ.
 
 **Contours.** Filled bands with a line and labels at every multiple of the
 interval; the colour bar shows the same bands. An empty interval field picks
@@ -201,7 +241,7 @@ levels are never drawn: a finer interval is coarsened, and the window says so.
 
 **Limits.** These set the colours of a field and the value axis of a line.
 
-- *sweep:* the range over the play coordinate's values. For a field this is
+- *sweep:* the range over all values of the slice that has the track. For a field this is
   12 coarse samples, so an unsampled extreme can saturate. For a line it is
   every saved state or native level, unless that exceeds 16 M samples.
 - *frame:* the range of each frame.
@@ -214,7 +254,7 @@ archive changes.
 
 | Key | Action |
 |---|---|
-| Space | Play or pause the coordinate with the play role |
+| Space | Play or pause the slice that has the track |
 | ←/→ | Step the selected coordinate (Shift: 10 steps) |
 | ↑/↓ | Select a coordinate (or click its name) |
 | Q / Shift-Q | Next / previous quantity |
@@ -265,7 +305,7 @@ The selection rules are the existing Viewer's
   references and Parseval's identity (`tools/spectral_gpu_viewer/run.sh check`); the Viewer has none
   of them.
 - **NaN:** min and max ignore NaN; a mean propagates it.
-- **Fixed sigma:** linear in ln σ between the bracketing full levels.
+- **Sigma slice:** linear in ln σ between the bracketing full levels.
   Masked outside the outermost full levels.
 - **Wind:** latitude is clipped to ±(90 − 1e-5)°.
 
@@ -282,7 +322,7 @@ set and then reduced on the GPU.
 - **Axis resolution.** Latitude and longitude axes are sampled at pixel
   resolution (capped at 16 M samples per frame), not on the Viewer's 2°
   mesh.
-- **Snapping.** Fixed points do not snap to native nodes by default.
+- **Snapping.** Slices do not snap to native nodes by default.
 - **Time.** Time can optionally blend between saved states (I).
 - **SWE dry mask.** The SWE dry-cell mask is not applied.
 - **Contours.** The colour map never averages between samples. Contours need a
@@ -328,8 +368,16 @@ N is drawn.
 
 ## Coordinates and domains
 
-`engine.COORDINATES` names every coordinate the window can assign a role to
-(time, vertical, latitude, longitude, degree, order) and `engine.DOMAINS`
+What the window shows is a [`state.State`](state.py): the quantity, one role per coordinate,
+and the order in which slices were played, from which the owner of the track is worked
+out. The window and the command line ([`opening.py`](opening.py)) call the same methods. These
+modules and the tables they read ([`catalog.py`](catalog.py)) import no CuPy, so their rules
+are tested in CI ([`tests/test_gpu_viewer_state.py`](../../../../../tests/test_gpu_viewer_state.py)).
+`State.selection` gives the engine its own words: `fixed` for a slice, `reduce` with an `op` for a mean,
+minimum or maximum, as in Viewer 3.1's selections.
+
+`catalog.COORDINATES` names every coordinate the window can assign a role to
+(time, vertical, latitude, longitude, degree, order) and `catalog.DOMAINS`
 says which of them fill the vertical and horizontal slots in each domain:
 grid or spectral horizontally, levels vertically. The panel, the layout, the
 roles and the limits read these tables, so another spectral axis is a new

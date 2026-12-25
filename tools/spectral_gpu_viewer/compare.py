@@ -18,7 +18,8 @@ import cupy as cp
 import numpy as np
 
 from tropoi.representation.visual.gpu_viewer.archive import GpuArchive, describe
-from tropoi.representation.visual.gpu_viewer.engine import Engine, SelectionError, available, has_vertical
+from tropoi.representation.visual.gpu_viewer.catalog import SelectionError, available, has_vertical
+from tropoi.representation.visual.gpu_viewer.engine import Engine
 
 ROLES = dict(time="time", vertical="vertical", latitude="latitude", longitude="longitude")
 

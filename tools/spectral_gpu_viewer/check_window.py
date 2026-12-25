@@ -436,8 +436,9 @@ class Drive:
     def lines(self, st, s, key):
         """O and its button: each map's own lines, off by default and leaving no trace when off."""
         s.set_domain("grid")
-        s.chosen.update(time="fixed", vertical="fixed", latitude="y", longitude="x")
-        st.update(play=False, style="map", interp=False)
+        s.chosen.update(time="slice", vertical="slice", latitude="y", longitude="x")
+        s.pause()
+        st.update(style="map", interp=False)
         seen = {}
         for qid in ("zeta", "delta", "geopotential", "ln_ps", "wind_speed", "temperature"):
             self.click("q:" + qid)
@@ -458,15 +459,15 @@ class Drive:
         assert "km" in seen["geopotential"] and "hPa" in seen["ln_ps"] and "ψ" in seen["zeta"] and not seen["temperature"]
         self.click("q:zeta")                        # lines on over contours, then a quantity with streamlines
         self.press(key.O)
-        self.click("r:time:play")
         for qid, between in (("zeta", False), ("wind_speed", True), ("delta", True), ("zeta", False)):
             self.click("q:" + qid)
-            s.value["time"], s._tpos, st["play"] = 1.0, None, True
+            s.value["time"], s._tpos = 1.0, None
+            s.play("time")
             times = []
             for _ in range(8):
                 self.draw(1)
                 times.append(s.value["time"])
-            st["play"] = False
+            s.pause()
             assert max(times) > 1.0 and any(t != int(t) for t in times) == between, (qid, times)
         self.click("r:longitude:mean")             # no longer a map
         self.draw(2)
@@ -476,7 +477,7 @@ class Drive:
 
     def checks(self, st, s, key):
         log = self.log
-        assert s.sigma_scale == "linear" and s.playing == "time" and not st["play"]
+        assert s.sigma_scale == "linear" and s.track == "time" and s.playing is None
         # playback keeps its coordinate while others are moved, selected and stepped
         s.value["time"] = 0.0
         s._tpos = None
@@ -485,7 +486,7 @@ class Drive:
         for _ in range(6):                     # a short archive can wrap back to state 0
             self.draw(1)
             seen.add(s.value["time"])
-        assert st["play"] and max(seen) > 0
+        assert s.playing == "time" and max(seen) > 0
         for act in (lambda: self.slide("vertical", 0.8), lambda: self.click("c:vertical"),
                     lambda: self.press(key.RIGHT), lambda: self.press(key.UP),
                     lambda: self.fire("on_mouse_scroll", 5, 5, 0, 1)):
@@ -495,34 +496,40 @@ class Drive:
             for _ in range(8):                 # every value shown (a short archive can wrap back)
                 self.draw(1)
                 seen.add(s.value["time"])
-            assert s.playing == "time" and st["play"] and seen - {before["time"]}
+            assert s.playing == "time" and seen - {before["time"]}
             assert s.value["vertical"] == before["vertical"]
-        # handing playback over is explicit
-        self.click("r:vertical:play")
-        assert s.role["time"] == "fixed" and s.playing == "vertical" and st["play"]
+        # choosing slice on a slice changes nothing; its play button takes the track
+        self.click("r:vertical:slice")
+        assert s.playing == "time"
+        self.click("play:vertical")
+        assert s.role["time"] == "slice" and s.track == s.playing == "vertical"
         t = s.value["time"]
         v = s.value["vertical"]
         self.draw(6)
         assert s.value["time"] == t and s.value["vertical"] != v
-        self.click("r:vertical:fixed")
-        assert s.playing is None
+        self.shot("track-vertical")
+        self.click("r:vertical:mean")              # the owner is reduced: the slice left has the track, paused
+        assert s.track == "time" and s.playing is None and "time" in st["msg"]
         v = dict(s.value)
         self.draw(6)
-        assert s.value == v, "nothing plays without the play role"
+        assert s.value == v, "the slice that takes the track over waits to be played"
+        self.click("r:vertical:slice")
+        self.click("play:latitude")
+        assert "not a slice" in st["msg"] and s.track in ("time", "vertical")
+        self.click("play:time")
+        assert s.playing == "time"
         self.press(key.SPACE)
-        assert "play" in st["msg"]
-        self.click("r:time:play")
-        self.press(key.SPACE)
-        assert not st["play"]
-        log("playback: unaffected by sliders, selection, steps and wheel; follows only the play role")
+        assert s.playing is None and s.track == "time"
+        log("playback: unaffected by sliders, selection, steps and wheel; a slice's button gives it the track, "
+            "which passes to another slice, paused, when its owner is reduced")
         # quantity without a vertical keeps the vertical's chosen role
         self.click("r:vertical:y")
-        assert s.role["latitude"] == "fixed" and s.role["vertical"] == "y"
-        self.click("r:longitude:fixed")
+        assert s.role["latitude"] == "slice" and s.role["vertical"] == "y"
+        self.click("r:longitude:slice")
         self.draw()
         assert st["lay"]["kind"] == "line" and st["lay"]["y"]["coordinate"] == "vertical"
         self.shot("profile")
-        self.click("r:vertical:fixed")
+        self.click("r:vertical:slice")
         self.draw()
         assert st["lay"]["kind"] == "value"
         self.shot("value")
@@ -530,9 +537,10 @@ class Drive:
         assert float(st["eng"].fetch(v).reshape(-1)[0]) == st["last_lims"][0]
         self.click("r:time:x")
         self.draw()
-        assert st["lay"]["kind"] == "line" and st["lay"]["x"]["coordinate"] == "time" and s.playing is None
+        assert st["lay"]["kind"] == "line" and st["lay"]["x"]["coordinate"] == "time" and s.track != "time"
         self.shot("series")
-        self.click("r:time:play")
+        self.click("r:time:slice")
+        self.click("play:time")
         self.click("r:latitude:x")
         self.click("r:vertical:y")
         self.click("r:longitude:mean")
@@ -555,14 +563,14 @@ class Drive:
         self.draw()
         self.shot("section-contours-log")
         # manual limits and interval, typed; shortcuts are off while typing
-        lay, play = st["layout"], st["play"]
+        lay, play = st["layout"], s.playing
         self.type("lo", "-40", key)
         self.type("hi", "60", key)
         self.type("step", "7.5", key)
         self.draw(3)
         d = self.disp()
         assert d["mode"] == "manual" and d["manual"] == (-40.0, 60.0) and d["step"] == 7.5
-        assert st["last_lims"] == (-40.0, 60.0, 7.5) and (st["layout"], st["play"]) == (lay, play)
+        assert st["last_lims"] == (-40.0, 60.0, 7.5) and (st["layout"], s.playing) == (lay, play)
         self.shot("section-manual")
         lut = self.st["centred"][1]
         a, b = (int(contours.colour(lut, v, -40, 60)) for v in (-20.0, 20.0))
@@ -638,7 +646,7 @@ class Drive:
         self.click("r:latitude:x")
         self.click("r:longitude:mean")
         self.click("style:map")
-        st["play"] = False                     # the same frame twice
+        s.pause()                              # the same frame twice
         cells = self.frame()
         self.press(key.M)
         assert st["smooth"]
@@ -694,12 +702,12 @@ class Drive:
         assert st["lay"]["kind"] == "field" and s.selection()["order"]["role"] == "y"
         self.shot("spectrum-power-triangle")
         self.click("value:amplitude")
-        st["play"] = False
+        s.pause()
         tri = self.frame()
         assert st["lay"]["phase"] and s.spec_value == "amplitude"
         assert not s.allowed("latitude", "mean")[0], "no sum of complex coefficients"
         self.shot("spectrum-phase-triangle")
-        self.click("r:longitude:fixed")
+        self.click("r:longitude:slice")
         s.value["longitude"] = 2.0
         self.draw(3)
         assert st["lay"]["kind"] == "line" and s.selection()["order"] == dict(role="fixed", value=2)
@@ -712,8 +720,8 @@ class Drive:
         assert not s.spec_log and s.selection()["scale"] == "linear"
         self.click("log")
         assert s.spec_log
-        self.click("r:longitude:play")
-        assert s.playing == "longitude" and st["play"]
+        self.click("play:longitude")
+        assert s.playing == "longitude"
         seen = set()
         for _ in range(8):
             self.draw(1)
@@ -724,7 +732,7 @@ class Drive:
             at = s.value["longitude"]
             s.advance("longitude", 1e-3, 4.0, False)
             assert s.value["longitude"] == at, "playback goes on from where the wavenumber was put"
-        self.click("r:longitude:fixed")
+        self.click("r:longitude:slice")
         self.press(key.D)
         assert not s.spectral and s.role["latitude"] in ("x", "y") and "domain" not in s.selection()
         self.draw(3)

@@ -1,0 +1,172 @@
+"""The selection ``tropoi viewer`` opens on, from its command line (no CuPy).
+
+One option per role button of the panel: ``--x``, ``--y``, ``--slice``, ``--mean``, ``--min``, ``--max``, and
+``--sum`` for the degree n and order m of a spectrum, whose "mean" button is a sum. Each names a coordinate
+as the selection model does (``tropoi.representation.visual.selection``) and gives it that role through
+:meth:`State.set_role`, the method the button calls, so a selection is refused here exactly when the panel
+refuses it, for the same reason.
+
+``--slice C=VALUE`` says where the slice is; ``C=FIRST:LAST`` gives a reduction, or a time axis, its range.
+Naming an axis states the whole plot: every coordinate left unnamed is a slice. Without ``--x`` or ``--y``
+the axes of the usual opening view stay, except those given another role.
+"""
+from __future__ import annotations
+
+from dataclasses import dataclass
+
+import numpy as np
+
+from tropoi.representation.visual.views import parse_time
+
+from .archive import fmt_time
+from .catalog import COORDINATES, COORDS, DOMAINS, NOT_SPECTRAL, QUANTITIES, SAME, SPECTRA, unavailable
+from .state import State, here
+
+#: the options, in the order of the panel's buttons, and the button each one presses
+ROLES = {"x": "x", "y": "y", "slice": "slice", "mean": "mean", "min": "min", "max": "max", "sum": "mean"}
+SPECTRAL = DOMAINS["horizontal"]["spectral"]
+
+
+def coordinate(text: str) -> tuple[str, str | None]:
+    """``C`` or ``C=VALUE`` -> (coordinate, value or None)."""
+    name, eq, value = text.partition("=")
+    if name not in COORDINATES:
+        raise ValueError(f"no coordinate {name!r}: choose from {', '.join(COORDINATES)}")
+    if eq and not value:
+        raise ValueError(f"{text!r} has no value after '='")
+    return name, value if eq else None
+
+
+@dataclass(frozen=True)
+class Opening:
+    """A quantity (None: the run's usual one) and ``roles``: (coordinate, option, value or None), each once."""
+    quantity: str | None = None
+    roles: tuple = ()
+
+    @classmethod
+    def of(cls, quantity=None, **options):
+        """From the options by name, each a list of ``C[=VALUE]`` texts; None when nothing is asked for."""
+        roles = []
+        for option in ROLES:
+            texts = options.get(option) or ()
+            if option in ("x", "y") and len(texts) > 1:
+                raise ValueError(f"--{option} takes one coordinate, not {len(texts)}")
+            for text in texts:
+                name, value = coordinate(text)
+                roles.append((name, option, value))
+        names = [c for c, _, _ in roles]
+        for c in names:
+            if names.count(c) > 1:
+                raise ValueError(f"{c} has more than one role: {', '.join('--' + o for d, o, _ in roles if d == c)}")
+        if set(names) & set(SPECTRAL) and set(names) & {"latitude", "longitude"}:
+            raise ValueError("degree and order take the place of latitude and longitude: name one pair or the other")
+        for c, option, _ in roles:
+            if option == "sum" and c not in SPECTRAL:
+                raise ValueError(f"--sum is for degree and order, not {c}")
+            if option == "mean" and c in SPECTRAL:
+                raise ValueError(f"power is summed over {c}, not averaged: use --sum {c}")
+        return cls(quantity, tuple(roles)) if quantity or roles else None
+
+    def apply(self, state: State) -> None:
+        """Bring ``state``, as it opens, to this selection; ValueError says why the run cannot show it."""
+        spectral = any(c in SPECTRAL for c, _, _ in self.roles)
+        if self.quantity is not None:
+            state.set_quantity(self._quantity(state, spectral))
+        if spectral:
+            state.set_domain("spectral")
+        slots = {state.coord(c): c for c in COORDS}
+        if any(option in ("x", "y") for _, option, _ in self.roles):
+            for c in state.coords():
+                state.set_role(c, "slice")
+        for name, option, _ in self.roles:
+            ok, why = state.allowed(slots[name], ROLES[option])
+            if not ok:
+                raise ValueError(f"{state.q.name} has no {name} coordinate in this run"
+                                 if state.role[slots[name]] == "none" else f"--{option} {name}: {why}")
+            state.set_role(slots[name], ROLES[option])
+        for name, option, value in self.roles:
+            if value is not None:
+                try:
+                    self._place(state, slots[name], name, option, value)
+                except ValueError as err:
+                    raise ValueError(f"--{option} {name}={value}: {err}") from None
+
+    def _quantity(self, state, spectral) -> str:
+        q = QUANTITIES.get(self.quantity)
+        if q is None or not q.listed:
+            names = ["geopotential" if p.id in SAME else p.id for p in state.quantities()]
+            raise ValueError(f"no quantity {self.quantity!r}; this run has {', '.join(names)}")
+        qid = here(state.archive, q.id)
+        why = unavailable(state.archive, qid) or (
+            spectral and qid not in SPECTRA and NOT_SPECTRAL.get(qid, "it has no spectrum"))
+        if why:
+            raise ValueError(f"{q.name}: {why}")
+        return qid
+
+    @staticmethod
+    def _place(state, c, name, option, text) -> None:
+        """Put slice ``c`` at the value ``text``, or give its axis or reduction the range ``text``."""
+        if option == "slice":
+            state.value[c] = _value(state, c, name, text)
+            return
+        if name in SPECTRAL:
+            raise ValueError("a sum over n or m takes no range here: it covers the band of coefficients")
+        if option in ("x", "y") and c != "time":
+            raise ValueError("an axis shows the whole coordinate; a range is for a reduction, or for time")
+        first, colon, last = text.partition(":")
+        if not (colon and first and last):
+            raise ValueError("a range is FIRST:LAST")
+        ends = [_value(state, c, name, first, end=True), _value(state, c, name, last, end=True)]
+        if c != "longitude" and ends[0] > ends[1]:
+            raise ValueError("the first end is after the last")
+        if c == "time":
+            state.trange = [int(v) for v in ends]
+            return
+        if c == "longitude" and float(last) - float(first) == 360:
+            ends = state.full_ranges()[c]
+        state.rng[c] = ends
+        if state.range_count(c)[0] == 0:
+            raise ValueError("the run has no sample in it")
+
+
+def _value(state, c, name, text, end=False) -> float:
+    """``text`` as a value of the coordinate in slot ``c``; ``end``: of a range, which reaches the outer interfaces."""
+    info = state.info
+    if c == "time":
+        return float(_saved_state(info.times, text))
+    try:
+        v = float(text)
+    except ValueError:
+        raise ValueError(f"{text!r} is not a number") from None
+    if name in SPECTRAL:
+        lo, hi = 0, info.l_max
+        if not v.is_integer():
+            raise ValueError(f"{name} is a whole number")
+    elif c == "vertical":
+        lo, hi = state.full_ranges()[c] if end else (float(info.full_levels[0]), float(info.full_levels[-1]))
+    else:
+        lo, hi = (-90, 90) if c == "latitude" else (-180, 360)
+    if not lo <= v <= hi:
+        what = {"σ": "σ here", "depth": "the depth here (m)"}[info.vertical] if c == "vertical" else name
+        raise ValueError(f"{what} runs from {lo:.4g} to {hi:.4g}")
+    return v - 360 if c == "longitude" and v > 180 else v
+
+
+def _saved_state(times, text) -> int:
+    """The index of a saved state, given as one (negative: from the end) or as its exact time (5d, 12h, 3600s),
+    as ``tropoi plot --at`` takes it."""
+    n = len(times)
+    try:
+        i = int(text)
+    except ValueError:
+        t = parse_time(text)
+        near = int(np.argmin(np.abs(times - t)))
+        if not np.isclose(times[near], t, rtol=0.0, atol=1e-6):
+            raise ValueError(f"no saved state at that time; the nearest is {near}, at {fmt_time(times[near])}") from None
+        return near
+    if not -n <= i < n:
+        raise ValueError(f"the run has {n} saved states")
+    return i % n
+
+
+__all__ = ["Opening", "ROLES", "coordinate"]

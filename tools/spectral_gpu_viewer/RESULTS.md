@@ -375,7 +375,7 @@ stated:
   of kinetic energy, and a sum of complex coefficients over n or m.
 - The window drives the new controls (σ range drag, R, M, the pₛ button and
   P, band drag, B, D and the domain button, E, G and their buttons, order m
-  in the play role) and checks the selection and frame each produces.
+  played) and checks the selection and frame each produces.
 - Ben 2 run C stores degree 22 as zeros (its retained truncation is 21), so
   that degree is masked on the log scale.
 

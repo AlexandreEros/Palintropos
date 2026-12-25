@@ -34,7 +34,8 @@ import numpy as np
 
 from tropoi.representation.visual.gpu_viewer.archive import GpuArchive, gauss_nodes
 from tropoi.representation.visual.gpu_viewer.display import build
-from tropoi.representation.visual.gpu_viewer.engine import Engine, available
+from tropoi.representation.visual.gpu_viewer.catalog import available
+from tropoi.representation.visual.gpu_viewer.engine import Engine
 from tropoi.representation.visual.gpu_viewer.window import _stats
 
 PW, PH = 860, 560
