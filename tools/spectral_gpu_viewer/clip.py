@@ -127,7 +127,7 @@ class Film:
                 text = lambda xy, s, size, fill=TEXT, anchor="la": self.text(xy, s, size, fill, anchor, d)  # noqa: E731
                 day = np.interp(state, np.arange(self.info.times.size), self.info.times) / 86400.0
                 text((AT[0] + MAP[0], 98), f"day {day:.1f}" + (f"     σ = {sigma:.3f}" if self.levels else ""), 26, anchor="rs")
-                text((AT[0], 1052), self.want.get("subtitle", legend), 18, QUIET, "lm")
+                text((AT[0], 1052), self.want.get("subtitle", legend[:1].upper() + legend[1:]), 18, QUIET, "lm")
                 if i in stills:
                     img.save(name.with_name(f"{name.stem}-{i:04d}.png"))
                 pipe.stdin.write(img.tobytes())

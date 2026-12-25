@@ -120,11 +120,6 @@ QUANTITIES = {q.id: q for q in (
           ("net_down", "Net downward radiative flux", "net↓", "W m⁻²", True, True))),
 )}
 
-#: What the Viewer offers that this GPU path does not evaluate (stated, not hidden).
-NOT_COVERED = ("sigma_dot, mass-flux divergences, surface-pressure tendency (continuity); meridional "
-               "mass streamfunction; surface and ground temperatures of a run directory (a .trop capsule "
-               "has them); fixed pressure and height surfaces; recorded series")
-
 #: quantities that are one button: the first is the PE form, the second the SWE one
 SAME = {"geopotential": "free_surface_geopotential", "free_surface_geopotential": "geopotential"}
 

@@ -590,8 +590,8 @@ under 3 ms:
 
 ## Known limitations
 
-**Quantities not evaluated** (listed in `engine.NOT_COVERED` and shown in
-the window):
+**Quantities not evaluated** (the current list is in the
+[guide](../../src/tropoi/representation/visual/gpu_viewer/README.md#what-it-does-not-cover)):
 
 - hydrostatic geopotential and height;
 - σ̇, mass-flux divergences and the surface-pressure tendency;
@@ -651,6 +651,35 @@ the window):
 
 **Tests.** CI has no GPU: it covers finding and filtering runs and the
 command's refusals, not the kernels or the window.
+
+## The window layout of #159
+
+The same Ben 2 capsule on the MX110 under WSL, the 1360 × 760 window, 120 frames per
+perspective, before (054e188) and after (25f3cbb) in turn, twice each. The plot went from
+862 × 558 to 948 × 474 pixels (7 % fewer), so the two sides do not draw the same image.
+Raw figures: [`layout-159.json`](results/layout-159.json).
+
+| Perspective | Before: medians (ms) | p99 | After: medians (ms) | p99 |
+|---|---|---|---|---|
+| `map_play_time` | 11.3 / 11.2 | 17.2 | 11.6 / 11.4 | 20.6 |
+| `vorticity_map_play_time` | 11.3 / 11.9 | 28.4 | 11.5 / 11.8 | 21.9 |
+| `wind_speed_map_play_time` | 11.7 / 11.7 | 20.1 | 12.1 / 12.7 | 25.6 |
+| `geopotential_map_play_time` | 11.6 / 12.8 | 17.7 | 14.2 / 12.0 | 23.5 |
+| `time_height_play_longitude` | 12.6 / 12.3 | 21.0 | 12.9 / 13.8 | 26.0 |
+| `zonal_mean_play_time` | 11.4 / 13.2 | 16.9 | 11.8 / 12.4 | 25.8 |
+| `profile_play_time` | 11.2 / 14.0 | 18.7 | 11.8 / 13.6 | 20.9 |
+| `time_lat_night_mean_play_sigma` | 12.4 / 16.0 | 18.8 | 12.4 / 12.2 | 19.5 |
+| `power_vs_degree_play_time` | 12.7 / 15.6 | 19.9 | 13.8 / 13.7 | 21.9 |
+| `phase_triangle_play_time` | 15.3 / 15.6 | 19.4 | 13.2 / 12.7 | 21.5 |
+| `map_play_time+contours` | 18.3 / 17.0 | 22.4 | 13.3 / 13.5 | 19.5 |
+| `vorticity_map_play_time+lines` | 16.8 / 16.8 | 30.5 | 16.4 / 16.6 | 24.3 |
+| `wind_speed_map_play_time+lines` | 17.0 / 18.3 | 25.0 | 17.8 / 16.4 | 24.7 |
+
+Most medians agree within the scatter of the two repeats. Filled contours are faster. The
+99th percentile is higher after on most plots without lines or contours: drawing the retained
+text takes a little longer (`gl_draw` median 0.8–1.0 ms against 0.5–0.7), and frames that change
+the texts update more of them (`ui_update` 90th percentile, median over the perspectives:
+1.7 ms before, 5.1 after).
 
 ## Native Windows
 
