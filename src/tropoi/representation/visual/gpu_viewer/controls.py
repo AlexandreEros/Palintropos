@@ -19,11 +19,14 @@ LIMIT_MODES = ("sweep", "frame", "manual")
 FIELDS = dict(lo="min", hi="max", step="interval")
 #: pyglet's name of each key -> the command it gives (a method of Controls); Shift reverses Q and A
 #: and makes a step ten times as long
-KEYS = dict(SPACE="play", RIGHT="step_on", LEFT="step_back", UP="select_up", DOWN="select_down", Q="quantity",
-            A="archive", I="blend", N="snap", K="limits", W="other_side", R="whole_range", V="sigma_scale",
-            C="contours", O="lines", M="smooth", B="whole_band", P="mass", D="domain", E="phase", G="log",
-            L="layout", PLUS="faster", EQUAL="faster", NUM_ADD="faster", MINUS="slower", NUM_SUBTRACT="slower",
-            S="save", H="help", ESCAPE="quit")
+KEYS = dict(SPACE="do_play", RIGHT="do_step_on", LEFT="do_step_back", UP="do_select_up", DOWN="do_select_down",
+            Q="do_quantity", A="do_archive", I="do_blend", N="do_snap", K="do_limits", W="do_other_side",
+            R="do_whole_range", V="do_sigma_scale", C="do_contours", O="do_lines", M="do_smooth",
+            B="do_whole_band", P="do_mass", D="do_domain", E="do_phase", G="do_log", L="do_layout",
+            PLUS="do_faster", EQUAL="do_faster", NUM_ADD="do_faster", MINUS="do_slower", NUM_SUBTRACT="do_slower",
+            S="do_save", H="do_help", ESCAPE="do_quit")
+#: buttons that do what a key does
+SWITCHES = dict(lines="do_lines", smooth="do_smooth", mass="do_mass", domain="do_domain", log="do_log")
 #: the keys that end the typing of a number
 EDIT_KEYS = ("RETURN", "NUM_ENTER", "TAB", "ESCAPE")
 
@@ -56,7 +59,7 @@ class Controls:
         self.st["msg"] = ""
         command = KEYS.get(name)
         if command is not None:
-            self.st["msg"] = getattr(self, "do_" + command)(shift) or ""
+            self.st["msg"] = getattr(self, command)(shift) or ""
         self.changed()
 
     def do_play(self, shift):
@@ -199,8 +202,8 @@ class Controls:
             return self.set_mode(what)
         elif kind == "field":
             self.begin_edit(what)
-        else:                                  # lines, smooth, mass, domain, log: as their keys
-            return getattr(self, "do_" + kind)(False)
+        else:                                  # the same command as a key
+            return getattr(self, SWITCHES[kind])(False)
 
     def show_quantity(self, qid):
         s = self.s
