@@ -13,7 +13,6 @@ from pathlib import Path
 from tropoi.representation.archive.trop import is_trop
 
 from .archive import Search, candidates, describe, is_run
-from .state import State
 
 #: In a checkout; both install the window library and, on Linux, the CUDA libraries.
 INSTALL = 'uv sync --extra viewer   (or: pip install -e ".[viewer]")'
@@ -80,7 +79,7 @@ def launch(runs, options=None, opening=None) -> int:
     if paths == []:
         raise ValueError("no saved runs under " + ", ".join(map(str, roots)))
     if named and opening is not None:
-        opening.apply(State(named[0]))
+        opening.check(named[0])
     require()
     from . import picker, window
     if named:
@@ -97,7 +96,7 @@ def launch(runs, options=None, opening=None) -> int:
                              + ", ".join(map(str, roots)))
     if start is not None:
         if opening is not None and not named:
-            opening.apply(State(infos[start]))
+            opening.check(infos[start])
         window.run(infos, window.Options(**(options or {})), start=start, opening=opening)
     return 0
 

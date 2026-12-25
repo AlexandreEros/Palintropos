@@ -70,7 +70,8 @@ two, open the spectrum. Every option but `--quantity`, `--x` and `--y` can be re
 - With `--x` or `--y`, every coordinate not named is a slice, so `--x latitude` alone is a line.
   Without them the usual map (or spectrum) keeps the axes that are not given another role.
 - What the panel would refuse is refused here, with the same reason. For a run named on the
-  command line this happens before any data is loaded.
+  command line this happens before any data is loaded, except for a pressure the run never
+  reaches, which takes its surface pressure to know.
 - With several runs the selection is the first one's; A carries its roles to the others.
 
 ## Quantities
