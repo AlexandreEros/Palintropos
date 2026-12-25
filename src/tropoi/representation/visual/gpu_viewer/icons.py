@@ -12,7 +12,7 @@ from functools import lru_cache
 import numpy as np
 
 SIZE = 13                      # pixels of an icon, square
-GRIP = (6, 10)                 # the six dots of a label that can be dragged: width, height
+GRIP = (5, 9)                  # the six dots of a label that can be dragged: width, height
 _FINE = 8                      # samples per pixel along each side
 _LINE = 0.62                   # half the thickness of a line, pixels
 
@@ -58,13 +58,12 @@ def grip(across: bool = False) -> np.ndarray:
     """Two columns of three dots; ``across``, two rows of three."""
     w, h = GRIP
     out = np.zeros((h, w), np.uint8)
-    for y in range(0, h, 4):
-        for x in (0, 4):
-            out[y:y + 2, x:x + 2] = 255
+    out[[0, 1, 4, 5, 7, 8]] = 255
+    out[:, 2] = 0
     return out.T if across else out
 
 
-@lru_cache(maxsize=8)
+@lru_cache(maxsize=None)
 def dashes(w: int, h: int) -> np.ndarray:
     """The dashed outline of a place a label can be dropped on."""
     out = np.zeros((h, w), np.uint8)

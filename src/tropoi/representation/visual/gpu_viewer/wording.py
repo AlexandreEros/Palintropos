@@ -102,12 +102,28 @@ def units(s) -> str:
     return sp.power_units if s.spec_value == "power" else sp.units
 
 
+def plot_text(s) -> str:
+    """What is plotted against what."""
+    axes = {s.role[c]: s.name(c) for c in COORDS if s.role[c] in ("x", "y")}
+    return (f"{axes['y']} × {axes['x']}" if len(axes) == 2 else
+            f"profile along {axes['y']}" if "y" in axes else f"series along {axes['x']}" if axes else "single value")
+
+
+def outcome(s, after) -> str:
+    """What releasing a label gives, where ``after`` is the state it leads to. Roles only: values may be playing."""
+    role = after.role
+    if role == s.role and after.op == s.op:
+        return f"Release to put {after.name(after.track)} on the track"
+    slices = [after.name(c) for c in COORDS if role[c] == "slice"]
+    parts = [f"Release for {plot_text(after)}"]
+    if slices:
+        parts.append("sliced in " + " and ".join([", ".join(slices[:-1])] * (len(slices) > 1) + slices[-1:]))
+    return ", ".join(parts + [f"{after.name(c)} {op_text(after, c)}" for c in COORDS if role[c] == "reduce"])
+
+
 def description(s, plan) -> str:
     """The plot's axes and what the other coordinates are held or reduced to."""
-    role = s.role
-    axes = {role[c]: s.name(c) for c in COORDS if role[c] in ("x", "y")}
-    head = (f"{axes['y']} × {axes['x']}" if len(axes) == 2 else
-            f"profile along {axes['y']}" if "y" in axes else f"series along {axes['x']}" if axes else "single value")
+    role, head = s.role, plot_text(s)
     parts = [head[0].upper() + head[1:] if head[0].isascii() else head]
     for c in COORDS:
         if role[c] == "slice":
@@ -191,5 +207,5 @@ def speed_text(s, c, speed) -> str:
     return f"{speed / 200 * (180 if c == 'latitude' else 360):.3g}°/s"
 
 
-__all__ = ["axis_note", "value_text", "range_text", "reduction_text", "op_text", "title", "units",
+__all__ = ["axis_note", "plot_text", "outcome", "value_text", "range_text", "reduction_text", "op_text", "title", "units",
            "description", "samples", "run_text", "quantity_text", "row_text", "speed_text"]

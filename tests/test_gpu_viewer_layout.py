@@ -49,8 +49,7 @@ def states():
 def test_controls_are_inside_the_window_and_apart(size):
     at = Layout(*size)
     for s in states():
-        boxes = {**at.controls(s), "plot": at.plot, **{f"label {c}": b for c, b in at.chips(s).items()},
-                 **{f"slider {k}": b for k, b in at.sliders(s).items()}}
+        boxes = {**at.controls(s), "plot": at.plot, **{f"slider {k}": b for k, b in at.sliders(s).items()}}
         for k, b in boxes.items():
             assert 0 <= b.x and b.right <= at.w and 0 <= b.y and b.bottom <= at.h, (k, b)
         for (j, a), (k, b) in itertools.combinations(boxes.items(), 2):
@@ -108,7 +107,7 @@ def test_the_pointer_finds_what_it_points_at():
 
 def test_the_drawing_needs_no_window():
     code = ("import sys; sys.modules['cupy'] = None; sys.modules['pyglet'] = None\n"
-            "from tropoi.representation.visual.gpu_viewer import icons, layout, theme, wording\n")
+            "from tropoi.representation.visual.gpu_viewer import drops, icons, layout, theme, wording\n")
     done = subprocess.run([sys.executable, "-c", code], capture_output=True, text=True)
     assert done.returncode == 0, done.stderr
     assert set(SWITCHES.values()) <= set(KEYS.values())

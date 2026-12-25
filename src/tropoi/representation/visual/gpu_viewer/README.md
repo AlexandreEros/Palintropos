@@ -238,6 +238,20 @@ higher degrees are stored zeros and appear masked on the log scale.
   coordinate on y and the value on x, as in Viewer 3.1;
 - none: the single value.
 
+**Dragging.** A coordinate's label, or its name in the panel, can be dragged to another place. The
+places are outlined, and the line above the plot says what letting go gives.
+
+| Dropped on | Result |
+|---|---|
+| an axis, or the track | takes the place, and the coordinate that was there takes its role |
+| the label of another slice or reduction | the two swap roles |
+| elsewhere in the slices row | a slice |
+| anywhere else, or Esc | nothing changes |
+
+A drop is a list of clicks on the buttons below ([`drops.py`](drops.py)), tried on a copy of the state
+first. One that a role does not allow changes nothing and says why. A slice that takes the track by a
+drop waits to be played. A press that moves less than 4 pixels only selects the coordinate.
+
 Choosing x or y swaps roles with the coordinate that held it. Any other role
 leaves the axis empty. Choosing slice on a slice changes nothing. A quantity without a vertical coordinate ignores the
 vertical's role, which returns with the next quantity that has one.
@@ -404,7 +418,8 @@ out. The window and the command line ([`opening.py`](opening.py)) call the same 
 each button, key and slider does is in [`controls.py`](controls.py). These modules and the
 tables they read ([`catalog.py`](catalog.py)) import no CuPy, so their rules are tested in CI
 ([`test_gpu_viewer_state.py`](../../../../../tests/test_gpu_viewer_state.py),
-[`test_gpu_viewer_controls.py`](../../../../../tests/test_gpu_viewer_controls.py)).
+[`test_gpu_viewer_controls.py`](../../../../../tests/test_gpu_viewer_controls.py),
+[`test_gpu_viewer_drops.py`](../../../../../tests/test_gpu_viewer_drops.py)).
 Where every control is, and the box a click must hit, is in [`layout.py`](layout.py), and what the
 texts say in [`wording.py`](wording.py) and [`figures.py`](figures.py); these too are tested
 without a GPU ([`test_gpu_viewer_layout.py`](../../../../../tests/test_gpu_viewer_layout.py)).

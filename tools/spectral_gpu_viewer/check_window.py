@@ -377,6 +377,7 @@ class Drive:
         try:
             self.checks(st, st["state"], key)
             self.lines(st, st["state"], key)
+            self.drags(st, st["state"], key)
             self.switch(st, key)
         finally:
             pyglet.clock.schedule_once(lambda dt: pyglet.app.exit(), 0)
@@ -417,7 +418,7 @@ class Drive:
 
     def legend(self):
         """What the description says of the map's lines."""
-        about = self.text("plot", "about")
+        about = self.text("about", "about")
         return next((about[about.index(k):] for k in ("Lines: ", "Streamlines: ") if k in about), "")
 
     def slide(self, name, *fs):
@@ -501,6 +502,52 @@ class Drive:
         assert not self.legend() and "maps" in self.text("plot", "t:lines")
         self.press(key.O)
         self.log("lines: O and the button draw each map's own (" + "; ".join(v for v in seen.values() if v) + ")")
+
+    def carry(self, c, *spots):
+        """Press the label of ``c`` and move it to each of ``spots`` without letting go."""
+        b = self.at.controls(self.st["state"])["chip:" + c]
+        self.mouse("on_mouse_press", b.cx, b.cy)
+        for x, y in spots:
+            self.mouse("on_mouse_drag", x, y)
+
+    def drags(self, st, s, key):
+        """Labels dragged through the window's handlers: the plot changes at the drop and not before."""
+        s.set_domain("grid")
+        s.chosen.update(time="slice", vertical="y", latitude="reduce", longitude="x")
+        s.op["latitude"] = "mean"
+        s.pause()
+        self.click("q:temperature")
+        places, plot = self.at.places(), self.at.plot
+        track, nowhere = (places["track"].cx, places["track"].cy), (plot.cx, plot.cy)
+        before, roles, line = self.frame(), dict(s.role), self.text("about", "about")
+        self.carry("longitude", nowhere, track)
+        assert np.array_equal(self.frame(), before) and s.role == roles, "nothing is evaluated again before the drop"
+        assert self.text("about", "about") == "Release for σ × time, sliced in longitude, latitude mean"
+        self.shot("drag")
+        self.mouse("on_mouse_drag", *nowhere)
+        self.mouse("on_mouse_release", *nowhere)
+        assert np.array_equal(self.frame(), before) and s.role == roles and self.text("about", "about") == line
+        self.carry("longitude", track)
+        self.press(key.ESCAPE)                 # back where it was; the window stays open
+        self.mouse("on_mouse_release", *track)
+        assert s.role == roles and not self.controls.carried()
+        self.carry("longitude", track)
+        self.mouse("on_mouse_release", *track)
+        assert s.role == dict(time="x", vertical="y", latitude="reduce", longitude="slice") and s.track == "longitude"
+        assert not np.array_equal(self.frame(), before)
+        self.click("q:lw_up" if "q:lw_up" in self.at.controls(s) and "lw_up" in {q.id for q in s.quantities()} else "q:u")
+        if s.quantity == "lw_up":              # no mean over interfaces: refused, with the reason
+            on = self.at.chips(s)["latitude"]
+            self.click("r:vertical:slice")
+            self.carry("vertical", (on.cx, self.at.slices_y))
+            on, roles = self.at.chips(s)["latitude"], dict(s.role)
+            self.mouse("on_mouse_drag", on.cx, on.cy)
+            self.mouse("on_mouse_release", on.cx, on.cy)
+            assert s.role == roles and "interfaces" in st["msg"], st["msg"]
+        self.click("q:temperature")
+        self.draw(2)
+        self.log("drag: a label dropped on the track swaps roles; nothing changes before the drop, off a place, on Esc "
+                 "or where the rules refuse")
 
     def checks(self, st, s, key):
         log = self.log
@@ -687,7 +734,7 @@ class Drive:
         weighted = eng.fetch(eng.evaluate(sel, pts)[0])
         plain = eng.fetch(eng.evaluate({k: v for k, v in sel.items() if k != "weighting"}, pts)[0])
         assert st["pending"]["plan"].mass_plan is not None and not np.array_equal(plain, weighted)
-        assert "pₛ-weighted" in self.text("plot", "about")
+        assert "pₛ-weighted" in self.text("about", "about")
         self.shot("section-ps-weighted")
         self.click("r:longitude:x")
         self.click("r:latitude:y")
