@@ -291,7 +291,7 @@ def test_a_quantity_on_its_own_axes(ben2, w5):
     (["--x", "latitude", "--y", "order"], "one pair or the other"),
     (["--sum", "latitude"], "for degree and order"),
     (["--mean", "degree"], "use --sum degree"),
-    (["--quantity", "nonsense"], "this run has terrain, geopotential"),
+    (["--quantity", "nonsense"], "this run has zeta, delta"),
     (["--quantity", "psi"], "no quantity 'psi'"),
     (["--quantity", "phi"], "does not store phi"),
     (["--quantity", "u", "--x", "degree"], "not band-limited"),

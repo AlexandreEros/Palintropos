@@ -20,19 +20,15 @@ from .catalog import (COORDINATES, COORDS, DOMAINS, NO_INTERFACE_MEAN, NO_QUADRA
 ROLE_BUTTONS = ("x", "y", "slice", "mean", "min", "max")
 REDUCTIONS = ("mean", "min", "max")
 NO_SLICE = "nothing to play: no coordinate is a slice"
-#: the quantity buttons, row by row (id, label): what the planet is, what the model stores, what
-#: follows from it. The order is also the one Q steps through.
-QUANTITY_ROWS = (
-    (("terrain", "Elevation"), ("geopotential", "Geopotential Φ"), ("surface_pressure", "Surface pressure")),
-    (("temperature", "Temperature T"), ("zeta", "Vorticity ζ"), ("delta", "Divergence δ")),
-    (("ln_ps", "ln pₛ (stored)"), ("phi", "φ′ (stored)"), ("layer_depth", "Layer thickness")),
-    (("wind_speed", "Wind speed"), ("u", "Eastward u"), ("v", "Northward v")),
-    (("kinetic_energy", "Kinetic energy"), ("pressure", "Air pressure"), ("density", "Air density")),
-    (("surface_temperature", "Surface temp."), ("ground_temperature", "Ground temp.")),
-    (("lw_up", "LW↑"), ("lw_down", "LW↓"), ("sw_up", "SW↑"), ("sw_down", "SW↓"), ("sw_down_direct", "SW↓dir"),
-     ("net_down", "net↓")),
-)
-PANEL_ORDER = {q: i for i, q in enumerate(q for row in QUANTITY_ROWS for q, _ in row)}
+#: the panel's quantities, which is also the order Q steps through: what the model stores, the
+#: ground, what follows from them, and the fluxes with the arrow each one gets
+STORED = ("zeta", "delta", "temperature", "phi", "ln_ps")
+SURFACE = ("terrain", "surface_temperature", "ground_temperature")
+DERIVED = ("geopotential", "layer_depth", "wind_speed", "u", "v", "kinetic_energy", "surface_pressure", "pressure",
+           "density")
+FLUXES = (("lw_up", "↑"), ("lw_down", "↓"), ("net_down", "Net ↓"), ("sw_up", "↑"), ("sw_down", "↓"),
+          ("sw_down_direct", "Direct ↓"))
+PANEL_ORDER = {q: i for i, q in enumerate((*STORED, *SURFACE, *DERIVED, *(q for q, _ in FLUXES)))}
 
 
 def here(info, qid):
@@ -350,12 +346,6 @@ class State:
         inside = sum(int(((n >= max(n0, m)) & (n <= n1)).sum()) for m in range(m0, m1 + 1))
         return inside, (L + 1) * (L + 2) // 2
 
-    def band_text(self):
-        (n0, n1), (m0, m1) = self.band["degree"], self.band["order"]
-        k, total = self.band_count()
-        return (f"band: n {n0}–{n1} · m {m0}–{m1} · " +
-                ("all " + str(total) if k == total else f"{k} of {total}") + " coefficients")
-
     def set_band(self, c, which, f):
         L = self.info.l_max
         self.band[c][which] = int(round(min(max(f, 0.0), 1.0) * L))
@@ -511,53 +501,5 @@ class State:
             f = self.frac(c) + dt * speed / 200.0
             self.set_frac(c, f - math.floor(f) if f > 1 else f, interp)
 
-    def describe(self, plan):
-        """Plain description of the selection for the title lines."""
-        info, q = self.info, self.q
-        role = self.role
-        axes = {role[c]: c for c in COORDS if role[c] in ("x", "y")}
-        if len(axes) == 2:
-            head = f"{self.name(axes['y'])} × {self.name(axes['x'])}"
-        elif axes:
-            (a, c), = axes.items()
-            head = f"{'profile' if a == 'y' else 'series'} along {self.name(c)}"
-        else:
-            head = "single value"
-        parts = []
-        for c in COORDS:
-            r = role[c]
-            if self.coord(c) != c:
-                if r == "slice":
-                    parts.append(f"{'nm'[c == 'longitude']} = {int(round(self.value[c]))}")
-                elif r == "reduce":
-                    parts.append(f"{self.op[c].replace('mean', 'sum')} over {'nm'[c == 'longitude']} in the band")
-                continue
-            if r == "slice":
-                if c == "time":
-                    x = self.value["time"]
-                    parts.append(f"time {fmt_time(float(plan.coords['time'].positions[0]))}"
-                                 + (f" (saved state {int(round(x))})" if x == round(x) else " (blend)"))
-                elif c == "vertical":
-                    sel = self.selection()["vertical"]
-                    parts.append(f"{info.level_text(info.full_levels[sel['level']])} (native "
-                                 f"{'interface' if info.gridded and info.interfaces is None else 'level'} {sel['level'] + 1})"
-                                 if "level" in sel else f"σ = {sigma_label(self.value['vertical'])}")
-                else:
-                    at = float(plan.coords[c].positions[0]) if info.gridded else self.value[c]
-                    parts.append(f"{c} {at:.1f}°" + (" (native node)" if info.gridded else ""))
-            elif r == "reduce":
-                f = plan.coords[c].fold and not self.spectral
-                pw_ = " pₛ-weighted" if plan.mass_plan is not None and c in ("latitude", "longitude") else ""
-                parts.append(f"{self.name(c)}{pw_} {self.op[c]}" + (" (folded)" if f else "")
-                             + (f" over {self.range_text(c)}" if self.limited(c) else ""))
-        if self.spectral:
-            sp = SPECTRA[q.id]
-            what = (f"power spectrum ({sp.power_units}" if self.spec_value == "power"
-                    else f"coefficients: magnitude ({sp.units}") + (", log scale)" if self.spec_log else ")")
-            if self.spec_value != "power":
-                what += " and phase"
-            return f"{sp.name} ({sp.symbol}) {what} · {head} · " + " · ".join(parts)
-        return f"{q.name} ({q.symbol}, {q.units}) · {head} · " + " · ".join(parts)
 
-
-__all__ = ["NO_SLICE", "PANEL_ORDER", "QUANTITY_ROWS", "REDUCTIONS", "ROLE_BUTTONS", "State", "here"]
+__all__ = ["NO_SLICE", "PANEL_ORDER", "STORED", "SURFACE", "DERIVED", "FLUXES", "REDUCTIONS", "ROLE_BUTTONS", "State", "here"]

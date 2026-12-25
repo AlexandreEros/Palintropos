@@ -20,7 +20,7 @@ from tropoi.representation.visual.gpu_viewer.strokes import MESH, LineLayer
 from tropoi.representation.visual.sphere_streamlines import integrate_streamlines
 from tropoi.spatial.transforms.host_synthesis import synthesize_latlon, synthesize_wind_latlon
 
-PW, PH = 862, 558
+PW, PH = 948, 474
 
 
 def points_of(x, y, lon_on_x):
@@ -65,12 +65,12 @@ def check_archive(info, arch, log):
             sel = dict(quantity=q, time=dict(role="fixed", index=S), vertical=dict(role="fixed", level=k) if pe else dict(role="none"),
                        latitude=dict(role="y" if lon_on_x else "x"), longitude=dict(role="x" if lon_on_x else "y"))
             lay = display.build(info, sel, PW, PH)
-            rgba, tiles = cp.zeros((PH, PW), cp.uint32), cp.empty(contours.tiles_for(PW, PH) + (3,), cp.int32)
+            rgba, sheet = cp.zeros((PH, PW), cp.uint32), cp.empty(contours.sheet_shape(PW, PH), cp.int32)
             values, _ = eng.evaluate(sel, lay["points"])
-            legend, step = layer.draw(sel, lay, values, rgba, tiles)
+            legend, step = layer.draw(sel, lay, values, rgba, sheet)
             log(f" {q}, {'longitude' if lon_on_x else 'latitude'} on x: \"{legend}\"")
             if step:                                # contours: the labels against the host's field
-                t = eng.fetch(tiles).reshape(-1, 3)
+                t = eng.fetch(sheet)[..., :3].reshape(-1, 3)
                 t = t[t[:, 0] >= 0]
                 lat, lon = points_of(t[:, 0] + 0.5, t[:, 1] + 0.5, lon_on_x)
                 host = scalar(info, arch, q, S, k, lat, lon)
