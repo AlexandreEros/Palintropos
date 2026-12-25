@@ -9,13 +9,13 @@ Nodes are analysed modules; a directed edge A -> B means A has at least one stat
 * **all imports**: every static import statement, wherever it appears;
 * **import-time**: only edges with at least one import statement at module scope (executed when the importing module is imported). Edges made only of function-scope or `if TYPE_CHECKING:` imports are dropped.
 
-Edge counts by scope set: `function`: 284, `function+module`: 10, `function+type_checking`: 1, `module`: 469, `type_checking`: 6.
+Edge counts by scope set: `function`: 285, `function+module`: 10, `function+type_checking`: 1, `module`: 469, `type_checking`: 6.
 
 | Metric | all imports | import-time |
 |---|---|---|
 | Nodes \|V\| | 222 | 222 |
-| Directed edges \|E\| | 770 | 479 |
-| Density | 0.015694 | 0.009763 |
+| Directed edges \|E\| | 771 | 479 |
+| Density | 0.015715 | 0.009763 |
 | Weakly connected components | 2 | 6 |
 | WCC sizes | 220, 2 | 216, 2, 1, 1, 1, 1 |
 | Strongly connected components | 218 | 222 |
@@ -26,23 +26,23 @@ Edge counts by scope set: `function`: 284, `function+module`: 10, `function+type
 | Sources (in-degree 0) | 9 | 58 |
 | Sinks (out-degree 0) | 54 | 69 |
 | Reciprocal pairs | 1 | 0 |
-| Reciprocity | 0.002597 | 0 |
+| Reciprocity | 0.002594 | 0 |
 | In-degree min / median / max | 0 / 2 / 18 | 0 / 1 / 15 |
-| In-degree mean | 3.468468 | 2.157658 |
-| In-degree quartiles | 1, 2, 4 | 0, 1, 3 |
+| In-degree mean | 3.472973 | 2.157658 |
+| In-degree quartiles | 1, 2, 4.75 | 0, 1, 3 |
 | In-degree zeros | 9 | 58 |
 | Out-degree min / median / max | 0 / 2 / 33 | 0 / 1 / 13 |
-| Out-degree mean | 3.468468 | 2.157658 |
+| Out-degree mean | 3.472973 | 2.157658 |
 | Out-degree quartiles | 1, 2, 5 | 0, 1, 3 |
 | Out-degree zeros | 54 | 69 |
 | Condensation nodes | 218 | 222 |
-| Condensation edges | 753 | 479 |
+| Condensation edges | 754 | 479 |
 | Condensation sources / sinks | 9 / 54 | 58 / 69 |
 | Condensation longest path (edges) | 20 | 9 |
 
-In-degree histogram (all imports) {degree: modules}: 0: 9, 1: 62, 2: 41, 3: 32, 4: 23, 5: 11, 6: 13, 7: 3, 8: 11, 9: 3, 10: 4, 11: 4, 12: 3, 15: 1, 16: 1, 18: 1
+In-degree histogram (all imports) {degree: modules}: 0: 9, 1: 62, 2: 41, 3: 32, 4: 22, 5: 12, 6: 13, 7: 3, 8: 11, 9: 3, 10: 4, 11: 4, 12: 3, 15: 1, 16: 1, 18: 1
 
-Out-degree histogram (all imports) {degree: modules}: 0: 54, 1: 37, 2: 34, 3: 18, 4: 17, 5: 13, 6: 9, 7: 10, 8: 5, 9: 6, 10: 6, 11: 4, 12: 2, 13: 2, 14: 1, 15: 1, 21: 1, 23: 1, 33: 1
+Out-degree histogram (all imports) {degree: modules}: 0: 54, 1: 37, 2: 34, 3: 18, 4: 17, 5: 13, 6: 9, 7: 10, 8: 5, 9: 6, 10: 6, 11: 4, 12: 2, 13: 2, 14: 1, 15: 1, 21: 1, 24: 1, 33: 1
 
 **Top 10 fan-in (all imports)** (ties at cutoff: 4)
 
@@ -64,7 +64,7 @@ Out-degree histogram (all imports) {degree: modules}: 0: 54, 1: 37, 2: 34, 3: 18
 | Node | Degree |
 |---|---|
 | `tropoi.cli.main` | 33 |
-| `tropoi.run.experiment.models` | 23 |
+| `tropoi.run.experiment.models` | 24 |
 | `tropoi.run.radiative.model` | 21 |
 | `tropoi.representation.visual.gpu_viewer.window` | 15 |
 | `tropoi.run.custom.execute` | 14 |
@@ -218,9 +218,9 @@ Module-level import edges involved: 3.
 
 ## Call graph
 
-* Nodes (functions, methods, classes): 3118
-* Edges by kind: `call` 2392, `constructor` 110, `instantiate` 744, `override` 23, `self` 716, `super` 6
-* Call sites by resolution outcome: builtin 6309, external 4214, internal 5245, unresolved 7067
+* Nodes (functions, methods, classes): 3119
+* Edges by kind: `call` 2395, `constructor` 110, `instantiate` 745, `override` 23, `self` 716, `super` 6
+* Call sites by resolution outcome: builtin 6313, external 4214, internal 5251, unresolved 7071
 
 | Scoped graph | Roots | Depth | Nodes | Edges | Truncated nodes | Reachable (unbounded) |
 |---|---|---|---|---|---|---|
