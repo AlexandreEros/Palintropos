@@ -10,6 +10,7 @@ Index: [all packages](../index.md) · parent [`tropoi.representation`](tropoi.re
 |---|---|---|---|
 | `tropoi.representation.diagnostics` | empty | – | – |
 | `tropoi.representation.diagnostics.bve` | code | `DiagnosticsRecorder` | `grid_diagnostics`, `plot_diagnostics`, `spectral_diagnostics` |
+| `tropoi.representation.diagnostics.energy_flux` | code | – | `energy_flux`, `energy_transfer`, `vorticity_advection` |
 | `tropoi.representation.diagnostics.held_suarez_sections` | code | `Bandlimit`, `DailySeries`, `SampleSelection`, `SectionAccumulator`, `SectionError`, `SectionResult` | `daily_series`, `default_window`, `gaussian_latitudes_deg`, `load_state`, `reduce_sections`, `select_samples`, `state_grid` |
 | `tropoi.representation.diagnostics.pe` | code | `PEDiagnosticsRecorder` | `plot_pe_diagnostics` |
 | `tropoi.representation.diagnostics.pe_continuity` | code | – | `continuity_surface`, `interface_geometry`, `reconstruct_continuity` |
@@ -32,6 +33,7 @@ flowchart LR
     subgraph g_tropoi_orepresentation_odiagnostics["representation.diagnostics"]
         n_tropoi_orepresentation_odiagnostics["representation.diagnostics"]
         n_tropoi_orepresentation_odiagnostics_obve["representation.diagnostics.bve"]
+        n_tropoi_orepresentation_odiagnostics_oenergy__flux["representation.diagnostics.energy#95;flux"]
         n_tropoi_orepresentation_odiagnostics_oheld__suarez__sections["representation.diagnostics.held#95;suarez#95;sections"]
         n_tropoi_orepresentation_odiagnostics_ope["representation.diagnostics.pe"]
         n_tropoi_orepresentation_odiagnostics_ope__continuity["representation.diagnostics.pe#95;continuity"]
@@ -68,6 +70,8 @@ flowchart LR
     p_tropoi_orun_ope -->|1| n_tropoi_orepresentation_odiagnostics_ope
     p_tropoi_orun_oswe -->|1| n_tropoi_orepresentation_odiagnostics_oswe
     n_tropoi_orepresentation_odiagnostics_obve -->|2| p_tropoi_ospatial
+    n_tropoi_orepresentation_odiagnostics_oenergy__flux -->|2| p_tropoi_ospatial
+    n_tropoi_orepresentation_odiagnostics_oenergy__flux -->|2| p_tropoi_ospatial_otransforms
     n_tropoi_orepresentation_odiagnostics_oheld__suarez__sections -.->|1| p_tropoi_ospatial_ogrids
     n_tropoi_orepresentation_odiagnostics_oheld__suarez__sections -->|1| p_tropoi_ospatial_otransforms
     n_tropoi_orepresentation_odiagnostics_ope -->|1| p_tropoi_otemporal_otendencies

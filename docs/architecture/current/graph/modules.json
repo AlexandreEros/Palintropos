@@ -1254,6 +1254,38 @@
     {
       "kind": "imports",
       "scopes": [
+        "module"
+      ],
+      "source": "tropoi.representation.diagnostics.energy_flux",
+      "target": "tropoi.spatial.laplacian"
+    },
+    {
+      "kind": "imports",
+      "scopes": [
+        "module"
+      ],
+      "source": "tropoi.representation.diagnostics.energy_flux",
+      "target": "tropoi.spatial.transforms.host_gauss"
+    },
+    {
+      "kind": "imports",
+      "scopes": [
+        "module"
+      ],
+      "source": "tropoi.representation.diagnostics.energy_flux",
+      "target": "tropoi.spatial.transforms.host_synthesis"
+    },
+    {
+      "kind": "imports",
+      "scopes": [
+        "module"
+      ],
+      "source": "tropoi.representation.diagnostics.energy_flux",
+      "target": "tropoi.spatial.truncation"
+    },
+    {
+      "kind": "imports",
+      "scopes": [
         "function"
       ],
       "source": "tropoi.representation.diagnostics.held_suarez_sections",
@@ -5531,6 +5563,22 @@
     {
       "kind": "imports",
       "scopes": [
+        "module"
+      ],
+      "source": "tropoi.spatial.transforms.host_gauss",
+      "target": "tropoi.spatial.grids.quadrature"
+    },
+    {
+      "kind": "imports",
+      "scopes": [
+        "module"
+      ],
+      "source": "tropoi.spatial.transforms.host_gauss",
+      "target": "tropoi.spatial.transforms.host_synthesis"
+    },
+    {
+      "kind": "imports",
+      "scopes": [
         "function",
         "module"
       ],
@@ -6815,6 +6863,20 @@
       "third_party_imports": [
         "cupy",
         "matplotlib",
+        "numpy"
+      ]
+    },
+    {
+      "category": "code",
+      "dynamic_import_calls": 0,
+      "id": "tropoi.representation.diagnostics.energy_flux",
+      "is_package": false,
+      "path": "tropoi/representation/diagnostics/energy_flux.py",
+      "stdlib_imports": [
+        "__future__",
+        "functools"
+      ],
+      "third_party_imports": [
         "numpy"
       ]
     },
@@ -8972,6 +9034,19 @@
       "stdlib_imports": [],
       "third_party_imports": [
         "cupy"
+      ]
+    },
+    {
+      "category": "code",
+      "dynamic_import_calls": 0,
+      "id": "tropoi.spatial.transforms.host_gauss",
+      "is_package": false,
+      "path": "tropoi/spatial/transforms/host_gauss.py",
+      "stdlib_imports": [
+        "__future__"
+      ],
+      "third_party_imports": [
+        "numpy"
       ]
     },
     {

@@ -184,8 +184,8 @@
     },
     {
       "kind": "imports",
-      "module_edges": 4,
-      "runtime_module_edges": 4,
+      "module_edges": 6,
+      "runtime_module_edges": 6,
       "source": "tropoi.representation.diagnostics",
       "target": "tropoi.spatial"
     },
@@ -198,8 +198,8 @@
     },
     {
       "kind": "imports",
-      "module_edges": 3,
-      "runtime_module_edges": 3,
+      "module_edges": 5,
+      "runtime_module_edges": 5,
       "source": "tropoi.representation.diagnostics",
       "target": "tropoi.spatial.transforms"
     },
@@ -996,8 +996,8 @@
     },
     {
       "kind": "imports",
-      "module_edges": 2,
-      "runtime_module_edges": 2,
+      "module_edges": 3,
+      "runtime_module_edges": 3,
       "source": "tropoi.spatial.transforms",
       "target": "tropoi.spatial.grids"
     },
@@ -1150,7 +1150,7 @@
     {
       "id": "tropoi.representation.diagnostics",
       "internal_edges": 6,
-      "modules": 9
+      "modules": 10
     },
     {
       "id": "tropoi.representation.visual",
@@ -1244,8 +1244,8 @@
     },
     {
       "id": "tropoi.spatial.transforms",
-      "internal_edges": 1,
-      "modules": 5
+      "internal_edges": 2,
+      "modules": 6
     },
     {
       "id": "tropoi.spatial.transforms.cuda",

@@ -20,7 +20,7 @@ flowchart TD
     subgraph g_representation["layer representation"]
         n_tropoi_orepresentation["representation (1 module)"]
         n_tropoi_orepresentation_oarchive["representation.archive (15 modules)"]
-        n_tropoi_orepresentation_odiagnostics["representation.diagnostics (9 modules)"]
+        n_tropoi_orepresentation_odiagnostics["representation.diagnostics (10 modules)"]
         n_tropoi_orepresentation_ovisual["representation.visual (30 modules)"]
         n_tropoi_orepresentation_ovisual_ogpu__viewer["representation.visual.gpu#95;viewer (24 modules)"]
     end
@@ -37,7 +37,7 @@ flowchart TD
         n_tropoi_ospatial_ooperators["spatial.operators (1 module)"]
         n_tropoi_ospatial_ostates["spatial.states (3 modules)"]
         n_tropoi_ospatial_oterrain["spatial.terrain (7 modules)"]
-        n_tropoi_ospatial_otransforms["spatial.transforms (5 modules)"]
+        n_tropoi_ospatial_otransforms["spatial.transforms (6 modules)"]
         n_tropoi_ospatial_otransforms_ocuda["spatial.transforms.cuda (1 module)"]
     end
     subgraph g_physics["layer physics"]
@@ -78,9 +78,9 @@ flowchart TD
     n_tropoi_orepresentation_oarchive -->|13| n_tropoi_ospatial
     n_tropoi_orepresentation_oarchive -->|1| n_tropoi_ospatial_ogrids
     n_tropoi_orepresentation_oarchive -->|2| n_tropoi_otemporal
-    n_tropoi_orepresentation_odiagnostics -->|4| n_tropoi_ospatial
+    n_tropoi_orepresentation_odiagnostics -->|6| n_tropoi_ospatial
     n_tropoi_orepresentation_odiagnostics -->|1| n_tropoi_ospatial_ogrids
-    n_tropoi_orepresentation_odiagnostics -->|3| n_tropoi_ospatial_otransforms
+    n_tropoi_orepresentation_odiagnostics -->|5| n_tropoi_ospatial_otransforms
     n_tropoi_orepresentation_odiagnostics -->|2| n_tropoi_otemporal_otendencies
     n_tropoi_orepresentation_ovisual -->|7| n_tropoi_ophysics
     n_tropoi_orepresentation_ovisual -->|15| n_tropoi_orepresentation_oarchive
@@ -194,7 +194,7 @@ flowchart TD
     n_tropoi_ospatial_ooperators -->|1| n_tropoi_ospatial_ogrids
     n_tropoi_ospatial_ooperators -->|2| n_tropoi_ospatial_otransforms
     n_tropoi_ospatial_oterrain -.->|"1, type-only"| n_tropoi_ospatial_otransforms
-    n_tropoi_ospatial_otransforms -->|2| n_tropoi_ospatial_ogrids
+    n_tropoi_ospatial_otransforms -->|3| n_tropoi_ospatial_ogrids
     n_tropoi_ospatial_otransforms -->|3| n_tropoi_ospatial_otransforms_ocuda
     n_tropoi_otemporal -->|1| n_tropoi_onumerics_onative
     n_tropoi_otemporal -->|6| n_tropoi_ophysics

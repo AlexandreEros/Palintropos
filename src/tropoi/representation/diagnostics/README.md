@@ -12,7 +12,7 @@ There are two kinds of module:
 | Kind | Modules | When | Runs on |
 | --- | --- | --- | --- |
 | Run-time recorders | `bve.py`, `swe.py`, `pe.py` | After every accepted step | GPU, inside the runner |
-| Saved-state readers | `spectral.py`, `pe_levels.py`, `pe_surfaces.py`, `pe_structure.py`, `held_suarez_sections.py` | After a run, from saved frames | CPU (NumPy only) |
+| Saved-state readers | `spectral.py`, `energy_flux.py`, `pe_levels.py`, `pe_surfaces.py`, `pe_structure.py`, `held_suarez_sections.py` | After a run, from saved frames | CPU (NumPy only) |
 
 ## Run-time recorders
 
@@ -36,6 +36,7 @@ module docstring and [CONVENTIONS.md](../../spatial/CONVENTIONS.md).
 | Module | Produces | Used by |
 | --- | --- | --- |
 | `spectral.py` | Kinetic energy per mode `E(l, m) = (R⁴/2)(P_ζ + P_δ)/(l(l+1))` from the rotational/divergent split, plus mean degree, mean zonal wavenumber, entropy and effective mode count | Visual quantity pages |
+| `energy_flux.py` | Transfer `T(n)` of kinetic energy into degree `n` by the rotational wind of one level, and the flux `Π(n)` through `n` (positive towards smaller scales), from saved vorticity on a product grid without aliasing. It leaves out the divergent wind, vertical advection, conversion and friction, and uses every stored degree, whereas the solvers drop products above their cut | Tests; the GPU viewer's cascade panels ([#164](https://github.com/AlexandreEros/Palintropos/issues/164)) are to use it |
 | `pe_levels.py` | Temperature, pressure `σ_k p_s`, absolute Simmons–Burridge geopotential and geopotential height on native full levels, on a lat–lon display mesh | Atmosphere view, PE archive context |
 | `pe_surfaces.py` | The same fields on a fixed pressure, geopotential height or sigma surface, interpolated linearly in `ln σ`, with per-node masks for nodes where the surface is underground, above the top full level, or between the lowest full level and the ground | Atmosphere view |
 | `pe_structure.py` | A native-level column at a point, latitude × σ and longitude × σ sections, equal-weight zonal means [u], [v], [T] on the Gaussian state grid (through the Held–Suarez accumulator), and the meridional mass streamfunction integrated top-down from [pₛ v] per state | Viewer 2 vertical-structure panel |

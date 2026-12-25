@@ -3912,6 +3912,56 @@
     },
     {
       "kind": "instantiate",
+      "source": "tropoi.representation.diagnostics.energy_flux._transform",
+      "target": "tropoi.spatial.transforms.host_gauss.HostGaussTransform"
+    },
+    {
+      "kind": "call",
+      "source": "tropoi.representation.diagnostics.energy_flux.energy_transfer",
+      "target": "tropoi.representation.diagnostics.energy_flux._vorticity"
+    },
+    {
+      "kind": "call",
+      "source": "tropoi.representation.diagnostics.energy_flux.energy_transfer",
+      "target": "tropoi.representation.diagnostics.energy_flux.vorticity_advection"
+    },
+    {
+      "kind": "call",
+      "source": "tropoi.representation.diagnostics.energy_flux.energy_transfer",
+      "target": "tropoi.spatial.laplacian.laplacian_eigenvalues"
+    },
+    {
+      "kind": "call",
+      "source": "tropoi.representation.diagnostics.energy_flux.vorticity_advection",
+      "target": "tropoi.representation.diagnostics.energy_flux._transform"
+    },
+    {
+      "kind": "call",
+      "source": "tropoi.representation.diagnostics.energy_flux.vorticity_advection",
+      "target": "tropoi.representation.diagnostics.energy_flux._vorticity"
+    },
+    {
+      "kind": "call",
+      "source": "tropoi.representation.diagnostics.energy_flux.vorticity_advection",
+      "target": "tropoi.spatial.laplacian.invert_laplacian"
+    },
+    {
+      "kind": "call",
+      "source": "tropoi.representation.diagnostics.energy_flux.vorticity_advection",
+      "target": "tropoi.spatial.laplacian.laplacian_eigenvalues"
+    },
+    {
+      "kind": "call",
+      "source": "tropoi.representation.diagnostics.energy_flux.vorticity_advection",
+      "target": "tropoi.spatial.transforms.host_synthesis.sin_theta_d_theta"
+    },
+    {
+      "kind": "call",
+      "source": "tropoi.representation.diagnostics.energy_flux.vorticity_advection",
+      "target": "tropoi.spatial.truncation.gauss_grid_for_truncation"
+    },
+    {
+      "kind": "instantiate",
       "source": "tropoi.representation.diagnostics.held_suarez_sections.Bandlimit.check_longitudes",
       "target": "tropoi.representation.diagnostics.held_suarez_sections.SectionError"
     },
@@ -17741,6 +17791,36 @@
       "target": "tropoi.spatial.transforms.cuda.cuda_utils.raw_module_from_cuda"
     },
     {
+      "kind": "constructor",
+      "source": "tropoi.spatial.transforms.host_gauss.HostGaussTransform",
+      "target": "tropoi.spatial.transforms.host_gauss.HostGaussTransform.__init__"
+    },
+    {
+      "kind": "call",
+      "source": "tropoi.spatial.transforms.host_gauss.HostGaussTransform.__init__",
+      "target": "tropoi.spatial.grids.quadrature.gauss_latitude_nodes"
+    },
+    {
+      "kind": "call",
+      "source": "tropoi.spatial.transforms.host_gauss.HostGaussTransform.__init__",
+      "target": "tropoi.spatial.transforms.host_synthesis.legendre_values"
+    },
+    {
+      "kind": "self",
+      "source": "tropoi.spatial.transforms.host_gauss.HostGaussTransform.analyze",
+      "target": "tropoi.spatial.transforms.host_gauss.HostGaussTransform._sum"
+    },
+    {
+      "kind": "self",
+      "source": "tropoi.spatial.transforms.host_gauss.HostGaussTransform.synthesize",
+      "target": "tropoi.spatial.transforms.host_gauss.HostGaussTransform._sum"
+    },
+    {
+      "kind": "call",
+      "source": "tropoi.spatial.transforms.host_synthesis._order_sums",
+      "target": "tropoi.spatial.transforms.host_synthesis.legendre_values"
+    },
+    {
       "kind": "call",
       "source": "tropoi.spatial.transforms.host_synthesis.synthesize_gradient_latlon",
       "target": "tropoi.spatial.transforms.host_synthesis._metric_latitudes"
@@ -24751,6 +24831,41 @@
       "kind": "function",
       "module": "tropoi.representation.diagnostics.bve",
       "qualname": "spectral_diagnostics",
+      "type": "function"
+    },
+    {
+      "id": "tropoi.representation.diagnostics.energy_flux._transform",
+      "kind": "function",
+      "module": "tropoi.representation.diagnostics.energy_flux",
+      "qualname": "_transform",
+      "type": "function"
+    },
+    {
+      "id": "tropoi.representation.diagnostics.energy_flux._vorticity",
+      "kind": "function",
+      "module": "tropoi.representation.diagnostics.energy_flux",
+      "qualname": "_vorticity",
+      "type": "function"
+    },
+    {
+      "id": "tropoi.representation.diagnostics.energy_flux.energy_flux",
+      "kind": "function",
+      "module": "tropoi.representation.diagnostics.energy_flux",
+      "qualname": "energy_flux",
+      "type": "function"
+    },
+    {
+      "id": "tropoi.representation.diagnostics.energy_flux.energy_transfer",
+      "kind": "function",
+      "module": "tropoi.representation.diagnostics.energy_flux",
+      "qualname": "energy_transfer",
+      "type": "function"
+    },
+    {
+      "id": "tropoi.representation.diagnostics.energy_flux.vorticity_advection",
+      "kind": "function",
+      "module": "tropoi.representation.diagnostics.energy_flux",
+      "qualname": "vorticity_advection",
       "type": "function"
     },
     {
@@ -38327,6 +38442,41 @@
       "type": "function"
     },
     {
+      "id": "tropoi.spatial.transforms.host_gauss.HostGaussTransform",
+      "kind": "class",
+      "module": "tropoi.spatial.transforms.host_gauss",
+      "qualname": "HostGaussTransform",
+      "type": "class"
+    },
+    {
+      "id": "tropoi.spatial.transforms.host_gauss.HostGaussTransform.__init__",
+      "kind": "method",
+      "module": "tropoi.spatial.transforms.host_gauss",
+      "qualname": "HostGaussTransform.__init__",
+      "type": "function"
+    },
+    {
+      "id": "tropoi.spatial.transforms.host_gauss.HostGaussTransform._sum",
+      "kind": "staticmethod",
+      "module": "tropoi.spatial.transforms.host_gauss",
+      "qualname": "HostGaussTransform._sum",
+      "type": "function"
+    },
+    {
+      "id": "tropoi.spatial.transforms.host_gauss.HostGaussTransform.analyze",
+      "kind": "method",
+      "module": "tropoi.spatial.transforms.host_gauss",
+      "qualname": "HostGaussTransform.analyze",
+      "type": "function"
+    },
+    {
+      "id": "tropoi.spatial.transforms.host_gauss.HostGaussTransform.synthesize",
+      "kind": "method",
+      "module": "tropoi.spatial.transforms.host_gauss",
+      "qualname": "HostGaussTransform.synthesize",
+      "type": "function"
+    },
+    {
       "id": "tropoi.spatial.transforms.host_synthesis._metric_latitudes",
       "kind": "function",
       "module": "tropoi.spatial.transforms.host_synthesis",
@@ -38345,6 +38495,13 @@
       "kind": "function",
       "module": "tropoi.spatial.transforms.host_synthesis",
       "qualname": "_pad",
+      "type": "function"
+    },
+    {
+      "id": "tropoi.spatial.transforms.host_synthesis.legendre_values",
+      "kind": "function",
+      "module": "tropoi.spatial.transforms.host_synthesis",
+      "qualname": "legendre_values",
       "type": "function"
     },
     {
