@@ -200,6 +200,9 @@ def save_prepared_terrain(terrain: SavedTerrain, path, *,
 
 def load_prepared_terrain(path) -> SavedTerrain:
     """Read and verify a saved prepared terrain (host only)."""
+    from tropoi.representation.archive.external import refuse
+    if external := refuse(path, "take terrain from"):
+        raise PreparedTerrainError(external)
     directory = pathlib.Path(path)
     meta = directory / TERRAIN_METADATA_FILE
     if not meta.is_file():

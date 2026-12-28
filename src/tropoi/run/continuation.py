@@ -51,6 +51,7 @@ from typing import Any, Optional
 
 import numpy as np
 
+from tropoi.representation.archive.external import refuse
 from tropoi.representation.archive.trop import is_trop
 
 __all__ = ["OBSERVATION_FIELDS", "ContinuationError", "ParentCheckpoint", "numerical_difference",
@@ -151,6 +152,8 @@ class ParentCheckpoint:
                  environment: dict, allow_dirty: bool = False) -> None:
         from tropoi.run.held_suarez.checkpoint import CheckpointError, read_checkpoint
         self.path = pathlib.Path(path).resolve()
+        if external := refuse(path, "continue or fork"):
+            raise ContinuationError(external)
         if not self.path.is_file():
             raise ContinuationError(f"{path}: no such checkpoint")
         if is_trop(self.path):

@@ -10,6 +10,7 @@ import platform
 from importlib import import_module
 from pathlib import Path
 
+from tropoi.representation.archive.external import is_external
 from tropoi.representation.archive.trop import is_trop
 
 from .archive import Search, candidates, describe, is_run
@@ -25,8 +26,8 @@ def search_roots(runs) -> list[Path]:
         raise ValueError("no runs/ directory here: change to the directory holding it, or name a run "
                          "(tropoi viewer RUN)")
     for r in roots:
-        if not (r.is_dir() or is_trop(r)):
-            raise ValueError(f"no such run: {r} (a .trop capsule or a directory)")
+        if not (r.is_dir() or is_trop(r) or is_external(r)):
+            raise ValueError(f"no such run: {r} (a .trop capsule, a .gcm file or a directory)")
     return roots
 
 

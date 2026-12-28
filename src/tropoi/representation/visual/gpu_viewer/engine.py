@@ -65,7 +65,7 @@ import numpy as np
 from tropoi.spatial.laplacian import laplacian_eigenvalues
 
 from . import surfaces
-from .archive import GpuArchive, gauss_nodes, native_nodes, nearest_node, triangle
+from .archive import GpuArchive, grid_nodes, native_nodes, nearest_node, triangle
 from .catalog import (COORDS, FN_AFFINE, FN_DENSITY, NO_INTERFACE_MEAN, NO_SURFACE_MEAN, NO_QUADRATURE, NO_VERTICAL_MEAN,
                       NOT_SPECTRAL, QUANTITIES, SPECTRA, SURFACE_PRESSURE, Quantity, SelectionError, Spectrum,
                       coordinates, has_vertical, in_range, layer_weights)
@@ -937,7 +937,7 @@ def make_grid_plan(info, sel, points=None, interpolate_time=False) -> GridPlan:
     for a in ("x", "y"):
         if sum(r == a for r in roles.values()) > 1:
             raise SelectionError(f"only one coordinate can be the {a} axis")
-    lat, w_lat, lon = gauss_nodes(info.nlat, info.nlon)
+    lat, w_lat, lon = grid_nodes(info)
     nodes = dict(time=info.times, vertical=info.full_levels, latitude=lat, longitude=lon)
     coords, index, notes = {}, {}, []
     if interpolate_time and roles["time"] == "fixed":
@@ -972,7 +972,7 @@ def make_grid_plan(info, sel, points=None, interpolate_time=False) -> GridPlan:
                 idx = native_nodes(info)[c == "longitude"][1]
         elif c == "vertical" and op == "mean":
             if info.interfaces is None:
-                raise SelectionError(NO_INTERFACE_MEAN)
+                raise SelectionError(NO_LEVEL_MEAN if info.vertical == "level" else NO_INTERFACE_MEAN)
             first, last = (part["first"], part["last"]) if _limited(part) else info.interfaces[[0, -1]]
             weights = layer_weights(info.interfaces, first, last)
             idx = np.flatnonzero(weights > 0)
@@ -1167,7 +1167,7 @@ def make_plan(info, sel, points=None, interpolate_time=False, allow_fold=True) -
     # --- horizontal -------------------------------------------------------------
     lat_n = w_n = lon_n = None
     if info.quadrature:
-        lat_n, w_n, lon_n = gauss_nodes(info.nlat, info.nlon)
+        lat_n, w_n, lon_n = grid_nodes(info)
     hp, lat_w, lon_avg = {}, None, False
     for c in ("latitude", "longitude"):
         h = sel[c]
