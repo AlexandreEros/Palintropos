@@ -5,7 +5,7 @@ can show a quantity, and why not, is decided here from its metadata alone.
 """
 from __future__ import annotations
 
-from dataclasses import dataclass
+from dataclasses import dataclass, replace
 
 import numpy as np
 
@@ -59,6 +59,8 @@ NO_VERTICAL_MEAN = ("no vertical mean: this archive does not record its layer in
                     "native layer (Δσ) weights come from")
 NO_INTERFACE_MEAN = ("no vertical mean: the fluxes are saved at the layer interfaces, which have no "
                      "thickness to weight them by")
+NO_LEVEL_MEAN = ("no vertical mean: the mass of another model's layers changes from place to place, and its "
+                 "files do not give it")
 NO_SURFACE_MEAN = "no reduction over {} is defined here: its surfaces meet the ground"
 NO_QUADRATURE = "this archive's native grid is not Gaussian, so no horizontal mean rule is defined"
 #: ``sel["weighting"]``: horizontal means weighted by surface pressure (the mass of a sigma layer
@@ -132,8 +134,19 @@ QUANTITIES = {q.id: q for q in (
           ("net_down", "Net downward radiative flux", "net↓", "W m⁻²", True, True))),
 )}
 
-#: quantities that are one button: the first is the PE form, the second the SWE one
-SAME = {"geopotential": "free_surface_geopotential", "free_surface_geopotential": "geopotential"}
+#: a quantity of a run -> the same one in the output of another model, on that model's own grid
+#: (fluxes: at the top of the atmosphere only)
+TWINS = {q: "external_" + q for q in ("temperature", "u", "v", "wind_speed", "pressure", "surface_pressure",
+                                      "surface_temperature", "lw_up", "sw_up", "sw_down", "net_down")}
+_TOP = dict(lw_up="Outgoing longwave flux", sw_up="Reflected shortwave flux", sw_down="Incoming shortwave flux",
+            net_down="Net downward flux at the top")
+QUANTITIES |= {t: replace(QUANTITIES[q], id=t, grid=t, bases=(), fn=FN_FIRST, linear=False, wind=0, column=False,
+                          name=_TOP.get(q, QUANTITIES[q].name), levels=QUANTITIES[q].levels and q not in _TOP)
+               for q, t in TWINS.items()}
+
+#: quantities that are one button: of a PE run and of an SWE one, of a run and of another model's output
+SAME = {**TWINS, **{t: q for q, t in TWINS.items()},
+        "geopotential": "free_surface_geopotential", "free_surface_geopotential": "geopotential"}
 
 
 def unavailable(info, qid) -> str:
@@ -170,7 +183,7 @@ def available(info) -> list[Quantity]:
 
 
 def has_vertical(info, q: Quantity) -> bool:
-    return info.solver == "pe" and q.levels and info.nlev > 0
+    return info.solver in ("pe", "external") and q.levels and info.nlev > 0
 
 
 class SelectionError(ValueError):

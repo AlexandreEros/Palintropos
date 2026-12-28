@@ -51,6 +51,7 @@ from typing import Any, Optional
 
 import numpy as np
 
+from tropoi.representation.archive.external import refuse
 from tropoi.representation.archive.trop import is_trop
 
 __all__ = ["OBSERVATION_FIELDS", "ContinuationError", "ParentCheckpoint", "numerical_difference",
@@ -70,7 +71,8 @@ PARENT_SCHEMA = "palintropos.run-parent/1"
 OBSERVATION_FIELDS: dict[str, frozenset] = {
     "palintropos.radiative.config/1": frozenset(
         {"state_every_days", "state_every_steps", "radiation_every_steps",
-         "checkpoint_every_days", "keep_checkpoints"}),
+         "checkpoint_every_days", "keep_checkpoints", "output_precision", "save_ground",
+         "radiation_steps", "keep_final_checkpoint"}),
 }
 _NAME_FIELDS = frozenset({"experiment_id"})
 
@@ -151,6 +153,8 @@ class ParentCheckpoint:
                  environment: dict, allow_dirty: bool = False) -> None:
         from tropoi.run.held_suarez.checkpoint import CheckpointError, read_checkpoint
         self.path = pathlib.Path(path).resolve()
+        if external := refuse(path, "continue or fork"):
+            raise ContinuationError(external)
         if not self.path.is_file():
             raise ContinuationError(f"{path}: no such checkpoint")
         if is_trop(self.path):
@@ -163,11 +167,20 @@ class ParentCheckpoint:
             raise ContinuationError(str(exc)) from None
         self.run_dir = self.path.parent.parent
         cfg_file = self.run_dir / "config.json"
-        if self.path.parent.name != "checkpoints" or not cfg_file.is_file():
-            raise ContinuationError(
-                f"{self.path} is not inside a run directory "
-                "(<run>/checkpoints/checkpoint-s*.npz next to <run>/config.json)")
-        doc = json.loads(cfg_file.read_text(encoding="utf-8"))
+        #: the run's own records, which the checkpoint carries
+        self.carried: dict = self.meta.get("run") or {}
+        #: whether the checkpoint was found without its run directory
+        self.alone = self.path.parent.name != "checkpoints" or not cfg_file.is_file()
+        if self.alone:
+            if "config.json" not in self.carried:
+                raise ContinuationError(
+                    f"{self.path} is not inside a run directory "
+                    "(<run>/checkpoints/checkpoint-s*.npz next to <run>/config.json), and it "
+                    "was written before checkpoints carried their configuration")
+            self.run_dir, cfg_file = self.path.parent, self.path
+            doc = self.carried["config.json"]
+        else:
+            doc = json.loads(cfg_file.read_text(encoding="utf-8"))
         self.config = doc["config"]
         self.config_sha256 = doc["config_sha256"]
         if _canonical_sha256(self.config) != self.config_sha256:
@@ -230,12 +243,14 @@ class ParentCheckpoint:
 
     def _listing(self):
         from tropoi.run.held_suarez.checkpoint import list_checkpoints
-        return list_checkpoints(self.run_dir / "checkpoints")
+        return [] if self.alone else list_checkpoints(self.run_dir / "checkpoints")
 
     def inventory(self) -> dict:
         """The parent outputs a verified replay must be compared with: the
         SHA-256 of each checkpoint after the start, and the names of the
         state, sample and whole-run files present at admission."""
+        if self.alone:
+            return {"checkpoints": {}, "states": [], "samples": [], "finals": []}
         checkpoints = {str(s): _file_sha256(p) for s, p in self._listing() if s > self.step}
         states, samples = (sorted(f"{folder}/{p.name}"
                                   for p in (self.run_dir / folder).glob("*.npy"))
@@ -247,7 +262,10 @@ class ParentCheckpoint:
     def record(self) -> dict:
         experiment = {}
         rec = self.run_dir / "experiment.json"
-        if rec.is_file():
+        if self.alone:
+            doc = self.carried.get("experiment.json") or {}
+            experiment = {k: doc.get(k) for k in ("name", "execution_sha256") if k in doc}
+        elif rec.is_file():
             doc = json.loads(rec.read_text(encoding="utf-8"))
             experiment = {"name": doc.get("name"),
                           "execution_sha256": doc.get("execution_sha256"),
@@ -261,6 +279,16 @@ class ParentCheckpoint:
                 "radiation_first_state": self.radiation_first_state,
                 "basis": self.basis, "last_checkpoint_step": self.last_step,
                 "reference": self.inventory()}
+
+
+def _at_common_precision(a: np.ndarray, b: np.ndarray) -> tuple:
+    """Both arrays in the lower of their two floating-point precisions: a run
+    that writes 32-bit states is compared with a 64-bit parent's rounded."""
+    a, b = np.asarray(a), np.asarray(b)
+    if a.dtype != b.dtype and a.dtype.kind == b.dtype.kind and a.dtype.kind in "fc":
+        dtype = min(a.dtype, b.dtype, key=lambda d: d.itemsize)
+        a, b = a.astype(dtype), b.astype(dtype)
+    return a, b
 
 
 def _same_array(a: np.ndarray, b: np.ndarray) -> Optional[str]:
@@ -401,7 +429,7 @@ class ReferenceComparison:
             if self.required and relative in self.required_files:
                 self._missing(relative)
             return
-        problem = _same_array(np.asarray(array), np.load(ref, allow_pickle=False))
+        problem = _same_array(*_at_common_precision(array, np.load(ref, allow_pickle=False)))
         if problem:
             self._fail(relative, problem)
         self.files.append(relative)
@@ -455,7 +483,7 @@ class ReferenceComparison:
                 if set(a.files) != set(b.files):
                     self._fail(name, f"members {sorted(a.files)} vs {sorted(b.files)}")
                 for k in sorted(a.files):
-                    problem = _same_array(a[k], b[k])
+                    problem = _same_array(*_at_common_precision(a[k], b[k]))
                     if problem:
                         self._fail(f"{name}:{k}", problem)
         elif data != ref.read_bytes():

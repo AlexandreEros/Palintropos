@@ -24,6 +24,7 @@ from .archive import GpuArchive
 from .cascade import Flux
 from .controls import EDIT_KEYS, KEYS, Controls
 from .engine import MAX_LEVELS, Engine
+from .external import SOLVER
 from .figures import NARROW, WIDE, limit_text, with_unit
 from .frames import Frames
 from .layout import Layout
@@ -101,6 +102,9 @@ def run(infos, args: Options, start=0, drive=None, opening=None):
         i %= len(infos)
         info = infos[i]
         old = st["state"]
+        beside = old is not None and SOLVER in (info.solver, old.archive.solver)      # the pressures of the run are needed
+        if beside and not surfaces.refusal(old.archive, "temperature"):
+            old.learn("pressure", st["eng"])
         if st["arch"] is not None:
             st["eng"] = st["layer"] = st["flux"] = None    # the layer holds the engine, the flux the states
             st["arch"].free()
@@ -116,6 +120,8 @@ def run(infos, args: Options, start=0, drive=None, opening=None):
         kind = old.vertical if old is not None else opening.surface if opening is not None else ""
         if kind in surfaces.SURFACES and not surfaces.refusal(info, "temperature", kind):
             s.learn(kind, st["eng"])
+        if beside and not surfaces.refusal(info, "temperature"):
+            s.learn("pressure", st["eng"])
         if old is not None:
             s.keep(old)
         elif opening is not None:

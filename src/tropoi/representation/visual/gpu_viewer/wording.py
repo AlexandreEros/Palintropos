@@ -13,6 +13,8 @@ from .surfaces import SURFACES, surface
 
 DAY = 86400.0                  # seconds; a unit of display only, whatever the planet's day
 MODELS = dict(swe="Shallow water", pe="Primitive equations", bve="Barotropic vorticity")
+#: the output of another model says whose it is, and that it is not a run
+EXTERNAL = "{} output, not a run"
 #: names and symbols of the panel where the catalogue's are too long for it
 SHORT = dict(phi="Thickness anomaly", ln_ps="Log surf. pressure", delta="Divergence")
 SYMBOLS = dict(phi="φ′", ln_ps="ln pₛ", ground_temperature="Tg")
@@ -51,8 +53,9 @@ def value_text(s, c) -> tuple:
         if native:                             # the level the engine takes
             k = s.selection()["vertical"]["level"]
             v = info.full_levels[k]
-        text = f"{v:.3g} m" if info.vertical == "depth" else f"σ = {small(v)}"
-        kind = "interface" if info.gridded and info.interfaces is None else "level"
+        text = (f"{v:.3g} m" if info.vertical == "depth" else f"Near {small(v)} hPa" if info.vertical == "level" else
+                f"σ = {small(v)}")
+        kind = "interface" if info.gridded and info.interfaces is None and info.vertical != "level" else "level"
         n = info.full_levels.size
         return text, f"native {kind} {k + 1} of {n}" if native else f"level {k + 1} of {n} is nearest"
     if info.gridded:
@@ -77,7 +80,7 @@ def range_text(s, c) -> str:
         return " to ".join(periods.period_text(1 / abs(v)) + w for v, w in zip((a, b), way))
     a, b = s.rng[c]
     if c == "vertical":
-        return f"{small(a)} to {small(b)}" + (" m" if s.info.vertical == "depth" else "")
+        return f"{small(a)} to {small(b)}" + ({"depth": " m", "level": " hPa"}.get(s.info.vertical, ""))
     if c == "latitude":
         return f"{latitude_text(a)} to {latitude_text(b)}"
     return f"{longitude_text(a)} → {longitude_text(b)}" if s.limited(c) else "whole circle"
@@ -251,6 +254,9 @@ def samples(lay, sel=None) -> str:
 
 # -- the panel -----------------------------------------------------------------------
 def run_text(info) -> str:
+    if info.solver == "external":
+        return " · ".join((EXTERNAL.format(info.manifest["external"]), f"{info.nlat} × {info.nlon} × {info.nlev}",
+                           f"{info.times.size} states"))
     out = [MODELS.get(info.solver, info.solver.upper()), f"L = {info.l_max}"]
     return " · ".join(out + ([f"{info.nlev} levels"] if info.nlev else []) + [f"{info.times.size} states"])
 
@@ -284,7 +290,7 @@ def row_text(s, c) -> str:
         lv = s.info.full_levels
         if s.info.vertical in SURFACES:
             return f"{axis}, {' to '.join(surface_text(s.info.vertical, v, lv[-1]) for v in lv[[0, -1]])}"
-        return f"{axis}, {small(lv[0])} to {small(lv[-1])}" + (" m" if s.info.vertical == "depth" else "")
+        return f"{axis}, {small(lv[0])} to {small(lv[-1])}" + ({"depth": " m", "level": " hPa"}.get(s.info.vertical, ""))
     return f"{axis}, " + ("90°S to 90°N" if c == "latitude" else "180°W to 180°E")
 
 

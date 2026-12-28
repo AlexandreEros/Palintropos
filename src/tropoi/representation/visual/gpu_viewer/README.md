@@ -72,7 +72,8 @@ geopotential height (`--slice height=5km`); `degree` and `order`, in place of th
 two, open the spectrum. Every option but `--quantity`, `--x` and `--y` can be repeated.
 
 - A time is a saved state (`24`, or `-1` from the end) or the exact time of one (`5d`, `12h`, `3600s`),
-  as in `tropoi plot --at`. The vertical is in σ, or in metres of depth for the ground; a pressure is in Pa, or in the unit written after it (`hPa`,
+  as in `tropoi plot --at`. The vertical is in σ, in metres of depth for the ground, or in hPa for
+  the levels of another model (`--slice vertical=250`); a pressure is in Pa, or in the unit written after it (`hPa`,
   `kPa`, `mbar`, `bar`); a height is in m, or in `km`; angles are in degrees.
 - A frequency is given by its period (`frequency=14.5d`, `frequency=3d:60d`); along degree or order a negative
   one is westward.
@@ -335,7 +336,8 @@ east for f > 0. The variance of m = 0, which has no direction, is divided equall
 
 **What it cannot tell.**
 
-- The saved states must be evenly spaced; the fluxes of a run with a few snapshots have no frequencies, and the panel says so.
+- The saved states must be evenly spaced, to a thousandth of the spacing: times that a file rounds to whole seconds pass, and the
+  phase is then wrong by 0.2° at most. The fluxes of a run with a few snapshots have no frequencies, and the panel says so.
 - An oscillation faster than twice the interval between saved states appears at a slower, false period. Nothing in
   the saved states shows that it does.
 - A constant and a trend are removed from each window. Slower changes that are not a straight line stay, at the longest periods.
@@ -344,6 +346,18 @@ east for f > 0. The variance of m = 0, which has no direction, is divided equall
   refused, with a way to narrow it.
 
 There are no lines over a map, pₛ weights, minimum or maximum of magnitudes, or cascade with frequency.
+
+**Other climate models.** The `.gcm` files that `tropoi import-gcm` makes have frequencies too, from their values on
+their own grid: no waves by order, because there are no coefficients, and no mean over levels. The files do not hold vorticity;
+the winds, temperature and outgoing longwave show the same oscillations. To compare models, open them together:
+
+```
+tropoi viewer runs/<run>.trop exocam.gcm um.gcm --quantity u --slice pressure=250hPa --x frequency --y latitude --mean longitude --mean time
+```
+
+The arrows beside the name go from one to the next, which opens at the same pressure, latitude, longitude and
+period. A model level has no single pressure, so the nearest one is taken by its mean pressure, which is on screen. The height is kept from
+a run in σ too; from one run to another in σ, each opens at its middle level.
 
 **Plots.** The number of axes decides the plot:
 

@@ -78,6 +78,7 @@ from tropoi.run.held_suarez.experiment import (RunError, _now, code_identity,
                                                daily_sample, environment_identity)
 from tropoi.run.invocation import invocation
 from tropoi.run.radiative.config import DAY_SECONDS, RadiativeConfig
+from tropoi.run.radiative.equilibrium import SUPERSEDED
 from tropoi.run.continuation import (PARENT_RECORD, ContinuationError, ParentCheckpoint,
                                      ReferenceComparison)
 from tropoi.run.fork import FORK_RECORD, ForkCheckpoint, checkpoint_sha256, load_fork
@@ -85,6 +86,8 @@ from tropoi.run.fork import FORK_RECORD, ForkCheckpoint, checkpoint_sha256, load
 __all__ = ["RadiativeRun", "RunError", "CheckpointError", "coupling_state",
            "ground_energy_residuals"]
 
+#: Averaged over each orbit while a stopping rule is set.
+_ORBIT_FIELDS = ("toa_net_down", "olr", "absorbed_stellar", "surface_net")
 _MEAN_FIELDS = ("u", "v", "T", "usvs", "vsTs")
 _BUDGET_FIELDS = ("toa_net_down", "olr", "absorbed_stellar", "bottom_net_down", "sensible",
                   "interior", "column_energy_tendency", "surface_net")
@@ -130,6 +133,12 @@ def coupling_state(meta: dict, arrays: dict) -> dict:
     return c
 
 
+def single_precision(array: np.ndarray) -> np.ndarray:
+    """A 64-bit floating-point array as 32-bit; any other array as it is."""
+    narrower = {"f": np.float32, "c": np.complex64}.get(array.dtype.kind)
+    return array if narrower is None else array.astype(narrower, copy=False)
+
+
 class RadiativeRun:
     """One experiment directory. Construction creates or resumes; ``run``
     advances. ``physics=False`` runs the same numerics adiabatically (the
@@ -153,6 +162,9 @@ class RadiativeRun:
         if not allow_dirty and (self.code.get("git_commit") is None or self.code.get("git_dirty")):
             raise RunError("refusing to run from an unidentified or modified source tree "
                            "(pass allow_dirty for development runs)")
+        if (cfg.stop or {}).get("kind") == SUPERSEDED:
+            raise RunError(f"time.stop: {SUPERSEDED!r} is only read in the records of finished "
+                           "runs; use 'toa_balance'")
         rd = self.run_dir
         rd.mkdir(parents=True, exist_ok=True)
         cfg_file = rd / "config.json"
@@ -229,6 +241,12 @@ class RadiativeRun:
         self._substrate_prev: Optional[float] = None
         self._sample_step = 0                   # step of the previous sample
         self._radiation_first_state = 0         # ParentCheckpoint.radiation_first_state
+        # the orbit means the stopping rule reads: complete orbits, the flux
+        # integrals (J m^-2) and time (s) of the current one, and the decision
+        self._orbits: list[dict] = []
+        self._orbit_sums = {k: 0.0 for k in _ORBIT_FIELDS}
+        self._orbit_time = 0.0
+        self._stopped: Optional[dict] = None
         if cfg_file.exists() and found:
             self._resume(found[-1][1])
         elif isinstance(self.parent, ForkCheckpoint):
@@ -253,6 +271,8 @@ class RadiativeRun:
             # before the first checkpoint, so that no resumable directory
             # lacks the initial state
             self._write_states("d00000")
+            if cfg.radiation_steps and 0 in cfg.radiation_steps and self.coupling is not None:
+                self._write_radiation()
             self._write_checkpoint()
 
     def _write_start_state(self) -> None:
@@ -457,6 +477,13 @@ class RadiativeRun:
                 "environment": environment_identity(),
                 "transform": transform_identity(self.model)}
         arrays = self._arrays(c)
+        if self.cfg.stop is not None:
+            meta["orbits"] = {"complete": self._orbits, "sums": self._orbit_sums,
+                              "time": self._orbit_time, "stopped": self._stopped}
+        # the records a restart needs, so that this one file is enough for it
+        records = ((n, self.run_dir / n) for n in ("config.json", "experiment.json"))
+        meta["run"] = {n: json.loads(p.read_text(encoding="utf-8"))
+                       for n, p in records if p.is_file()}
         path = write_checkpoint(self.run_dir / "checkpoints", self.step, arrays, meta)
         if prune:
             prune_checkpoints(self.run_dir / "checkpoints", self.cfg.keep_checkpoints)
@@ -479,6 +506,8 @@ class RadiativeRun:
                "reference_pressure": self.cfg.reference_pressure}
         if self._sums is not None and self._count:
             doc.update({k: v / self._count for k, v in self._sums.items()})
+        if self.cfg.output_precision == "single":
+            doc = {k: single_precision(np.asarray(v)) for k, v in doc.items()}
         buf = io.BytesIO()
         np.savez(buf, **doc)
         atomic_write_bytes(self.run_dir / "means.npz", buf.getvalue())
@@ -542,6 +571,12 @@ class RadiativeRun:
                                        else int(meta.get("radiation_first_state", 0)))
         # checkpoints before "sample_step" were written only at samples
         self._sample_step = int(meta.get("sample_step", sd["step"]))
+        orbits = meta.get("orbits")
+        if self.cfg.stop is not None and orbits and not (fork is not None and fork.modified):
+            self._orbits = [dict(o) for o in orbits["complete"]]
+            self._orbit_sums = {k: float(orbits["sums"][k]) for k in _ORBIT_FIELDS}
+            self._orbit_time = float(orbits["time"])
+            self._stopped = None if fork is not None else orbits["stopped"]
         sums = {k[4:]: v for k, v in arrays.items() if k.startswith("sum_")}
         self._sums = sums or None
         if fork is not None and fork.new_means:
@@ -569,7 +604,8 @@ class RadiativeRun:
         sdir = self.run_dir / "states"
         sdir.mkdir(exist_ok=True)
         substrate = None
-        if self.coupling is not None and self.coupling.substrate_state is not None:
+        if self.cfg.save_ground and self.coupling is not None \
+                and self.coupling.substrate_state is not None:
             substrate = self.coupling.physics.surface.substrate.temperature(
                 self.coupling.substrate_state)
         for name, arr in (("state", self.stepper.state),
@@ -577,7 +613,7 @@ class RadiativeRun:
                            else self.coupling.surface_temperature),
                           ("substrate", substrate)):
             if arr is not None:
-                host = cp.asnumpy(arr)
+                host = self._output(cp.asnumpy(arr))
                 b = io.BytesIO()
                 np.save(b, host)
                 atomic_write_bytes(sdir / f"{name}-{tag}.npy", b.getvalue())
@@ -590,7 +626,12 @@ class RadiativeRun:
             self._save_sample(f"substrate_anomaly-{tag}", cp.asnumpy(ground.anomaly))
             self._save_sample(f"surface_anomaly-{tag}", cp.asnumpy(ground.surface_anomaly))
 
+    def _output(self, array: np.ndarray) -> np.ndarray:
+        """``array`` in the precision results are written in."""
+        return single_precision(array) if self.cfg.output_precision == "single" else array
+
     def _save_sample(self, name: str, array: np.ndarray) -> None:
+        array = self._output(array)
         folder = self.run_dir / "samples"
         folder.mkdir(exist_ok=True)
         b = io.BytesIO()
@@ -600,15 +641,60 @@ class RadiativeRun:
             self.reference.file(f"samples/{name}.npy", array)
 
     def _write_radiation(self) -> None:
-        """The interface fluxes the last step used, (variable, K+1, npts)."""
+        """The interface fluxes, (variable, K+1, npts): those the last step
+        used or, with ``radiation_steps``, those of the current state,
+        evaluated for this file alone (the run's own schedule is untouched)."""
         import cupy as cp
-        fluxes = self.coupling.physics.held_state()["fluxes"]
-        names = [n for n in ("lw_up", "lw_down", "sw_up", "sw_down", "sw_down_direct")
-                 if fluxes[n] is not None]
+        of_state = self.cfg.radiation_steps is not None
+        names = ["lw_up", "lw_down", "sw_up", "sw_down"]
+        if of_state:
+            computed = self.coupling.fluxes_of(self.stepper.state, self.step * self.cfg.dt)
+            fluxes = {n: getattr(computed, n) for n in names}
+        else:
+            fluxes = self.coupling.physics.held_state()["fluxes"]
+            names.append("sw_down_direct")
+        names = [n for n in names if fluxes[n] is not None]
         self._save_sample(f"radiation-s{self.step:07d}",
                           np.stack([cp.asnumpy(fluxes[n]) for n in names]))
         atomic_write_bytes(self.run_dir / "samples" / "radiation.json",
-                           json.dumps({"variables": names}).encode())
+                           json.dumps({"variables": names, "of_state": of_state}
+                                      if of_state else {"variables": names}).encode())
+
+    # -- the stopping rule ------------------------------------------------
+    def _advance_orbit(self, before: dict, budget_time: float) -> bool:
+        """Add the last step to the current orbit; at the orbit's end record
+        its means and evaluate ``cfg.stop``. True once the rule holds."""
+        from tropoi.run.radiative.equilibrium import ORBITS, balance, settled
+        from tropoi.temporal.schedule import step_at
+        c, stop = self.coupling, self.cfg.stop
+        for k in _ORBIT_FIELDS:
+            self._orbit_sums[k] += c.budget[k] - before[k]
+        self._orbit_time += c.budget_time - budget_time
+        period = float(self.cfg.insolation["period"])
+        orbit = round(self.step * self.cfg.dt / period)
+        if orbit < 1 or self.step != step_at(orbit * period, self.cfg.dt):
+            return False
+        row = {"orbit": orbit, "step": self.step,
+               **{k: v / self._orbit_time for k, v in self._orbit_sums.items()}}
+        if c.surface_temperature is not None:
+            row["mean_surface_temperature"] = float((c.weights * c.surface_temperature).sum())
+        self._orbits.append(row)
+        self._orbit_sums = {k: 0.0 for k in _ORBIT_FIELDS}
+        self._orbit_time = 0.0
+        if stop["kind"] == ORBITS:
+            found, holds = {}, orbit >= stop["orbits"]
+            self._event("orbit", **row)
+        else:
+            found = {"balance": balance([o["toa_net_down"] for o in self._orbits], stop)}
+            holds = settled(found["balance"], stop)
+            self._event("orbit", **row, **found, settled=holds)
+        if holds:
+            self._stopped = {"reason": stop["kind"], "orbit": orbit, "step": self.step, **found}
+            self.log(f"stopped at orbit {orbit} (day {self.day:g}/{self.cfg.days}): {stop['kind']}"
+                     + "".join(f", {k} {v['window_mean']:+.2f} +- {v['window_margin']:.2f}, next "
+                               f"{stop['hold_orbits']} orbits {v['next_mean']:+.2f} +- "
+                               f"{v['next_margin']:.2f} W/m^2" for k, v in found.items()))
+        return holds
 
     # -- the loop -------------------------------------------------------
     def run(self, until_day: Optional[int] = None, *,
@@ -619,6 +705,12 @@ class RadiativeRun:
         cfg = self.cfg
         target = cfg.days if until_day is None else min(int(until_day), cfg.days)
         end_step = cfg.step_at(target * DAY_SECONDS)
+        if self._stopped is not None:
+            end_step = self.step                # the rule already ended this run
+        elif (cfg.stop or {}).get("kind") == "orbits" and self.step >= cfg.step_at(
+                cfg.stop["orbits"] * float(cfg.insolation["period"])):
+            raise RunError(f"time.stop: this run is already past orbit {cfg.stop['orbits']} "
+                           f"(step {self.step})")
         if self.reference is not None:
             try:
                 self.reference.check_end(end_step)
@@ -629,12 +721,20 @@ class RadiativeRun:
         reached = self._days_reached(self.step)
         radiation_steps = cfg.radiation_sample_steps() if self.coupling is not None else ()
         status = "reached"
+        watch = cfg.stop is not None and self.coupling is not None
         try:
             while self.step < end_step:
+                if watch:
+                    before = dict(self.coupling.budget), self.coupling.budget_time
                 self.stepper.step()
+                if watch and self._advance_orbit(*before):
+                    end_step = self.step
+                last = self.step == cfg.total_steps or self._stopped is not None
                 if cfg.state_every_steps and self.step % cfg.state_every_steps == 0:
                     self._write_states(f"s{self.step:07d}")
-                if self.step in radiation_steps:
+                elif self._stopped is not None:
+                    self._write_states(f"s{self.step:07d}")
+                if self.step in radiation_steps or (last and radiation_steps):
                     self._write_radiation()
                 day = self._days_reached(self.step, reached)
                 if day > reached:
@@ -659,7 +759,7 @@ class RadiativeRun:
                             or self.step == end_step \
                             or (self.reference is not None
                                 and self.reference.requires_checkpoint(self.step)):
-                        self._write_checkpoint()
+                        self._write_checkpoint(prune=not (last and cfg.keep_final_checkpoint))
                         last_ckpt = self.step
                         rate = (time.perf_counter() - t_start) / max(self.step - first, 1)
                         self.log(f"day {day}/{cfg.days}  {rate:.3f} s/step  "
@@ -679,11 +779,15 @@ class RadiativeRun:
             # (SubstrateSolveError): recorded, then raised like a state error
             self._event("aborted", day=self.day, step=self.step, error=repr(exc))
             raise PrimitiveEquationsStateError(f"aborted: {exc!r}") from exc
+        ended = self.step >= cfg.total_steps or self._stopped is not None
         if self.step != last_ckpt:
-            self._write_checkpoint()
+            self._write_checkpoint(prune=not (ended and cfg.keep_final_checkpoint))
         wall = time.perf_counter() - t_start
-        if self.step >= cfg.total_steps:
-            self._event("completed", day=self.day, step=self.step)
+        result = {}
+        if ended:
+            if cfg.stop is not None:
+                result["stop"] = self._stopped or {"reason": "duration", "step": self.step}
+            self._event("completed", day=self.day, step=self.step, **result)
             status = "completed"
         return {"status": status, "day": self.day, "step": self.step, "wall_seconds": wall,
-                "seconds_per_step": wall / max(self.step - first, 1)}
+                "seconds_per_step": wall / max(self.step - first, 1), **result}

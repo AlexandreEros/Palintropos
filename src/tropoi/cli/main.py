@@ -15,7 +15,9 @@ Command tree::
     tropoi view RUN [RUN ...]   explore saved runs in a browser (Viewer 3.1)
     tropoi viewer [RUN ...]     explore saved runs on the GPU, in a window
     tropoi plot RUN_PATH        draw a saved run (maps, overlays, diagnostics)
+    tropoi import-gcm FILE...   import another climate model's output, to view and compare
     tropoi finalize RUN_DIR     make the .trop capsule of a completed run directory
+                                (RUN_DIR FORK_DIR ... --out FILE.trop: one of a run and its forks)
     tropoi gen [...]            demo planet + summary plot
     tropoi recompile [...]      clear/verify the CuPy kernel cache
 
@@ -798,7 +800,14 @@ def _cmd_inspect(args: argparse.Namespace) -> int:
     if getattr(args, "field", None) is not None and \
             getattr(args, "snapshot", None) is None:
         return _error("--field requires --snapshot INDEX")
+    from tropoi.representation.archive import external
     from tropoi.representation.archive.trop import source_of
+    if external.is_external(args.run_path):
+        try:
+            print(external.summary(args.run_path))
+        except (external.ExternalError, OSError) as err:
+            return _error(str(err))
+        return 0
     try:
         run_dir, note = _resolve_inspect_target(args.run_path)
     except ValueError as err:
@@ -1326,10 +1335,27 @@ def _window_size(text: str) -> str:
     return text
 
 
+def _cmd_import_gcm(args: argparse.Namespace) -> int:
+    from tropoi.representation.archive import external
+    try:
+        external.import_netcdf(args.netcdf, args.out, title=args.title, layout=args.layout, urls=args.url,
+                               licence=args.licence, citation=args.citation, log=print)
+        print(external.summary(args.out))
+    except (external.ExternalError, OSError) as err:
+        return _error(str(err))
+    return 0
+
+
 def _cmd_finalize(args: argparse.Namespace) -> int:
     from tropoi.representation.archive.writer import retarget_latest_pointers
     from tropoi.run.finalize import FinalizeError, finalize_run
     try:
+        if args.continued_by or args.out:
+            if not (args.continued_by and args.out):
+                return _error("a run and its continuations need both the FORK_DIRs and --out")
+            from tropoi.run.consolidate import consolidate_runs
+            consolidate_runs([args.run_dir, *args.continued_by], args.out)
+            return 0
         finalize_run(args.run_dir, keep_intermediates=args.keep_intermediates,
                      published=lambda capsule: retarget_latest_pointers(args.run_dir, capsule))
     except (FinalizeError, OSError) as err:
@@ -1485,7 +1511,7 @@ def build_parser() -> argparse.ArgumentParser:
                     "this viewer does not.",
         epilog=_VIEWER_EXAMPLES, formatter_class=argparse.RawDescriptionHelpFormatter)
     viewer_parser.add_argument("runs", nargs="*", metavar="RUN",
-                               help=".trop capsules, run directories, or directories holding either")
+                               help=".trop capsules, .gcm files, run directories, or directories holding them")
     viewer_parser.add_argument("--out", default=".", metavar="DIR",
                                help="Where the S key saves PNGs [default: the current directory]")
     viewer_parser.add_argument("--size", type=_window_size, default="1360x760", metavar="WxH",
@@ -1519,14 +1545,40 @@ def build_parser() -> argparse.ArgumentParser:
     opening.add_argument("--point", default=None, metavar="LAT,LON", help="The point coherence is with")
     viewer_parser.set_defaults(_handler=_cmd_viewer)
 
+    # tropoi import-gcm FILE... --out NAME.gcm
+    import_parser = commands.add_parser(
+        "import-gcm", help="Import another climate model's NetCDF output, to view and compare.",
+        description="Copy the published output of another climate model, every variable and\n"
+                    "attribute as it is, into one .gcm file that 'tropoi viewer' opens beside\n"
+                    "runs. It is not a run: nothing can be continued, forked or finalized from\n"
+                    "it. The files of ExoCAM, LMD-G, ROCKE-3D and the UM as published by the\n"
+                    "THAI project are understood. Needs the netCDF4 package.",
+        formatter_class=argparse.RawDescriptionHelpFormatter)
+    import_parser.add_argument("netcdf", nargs="+", metavar="FILE",
+                               help="All NetCDF files of one simulation (ROCKE-3D: aij, rij and aijl at least)")
+    import_parser.add_argument("--out", required=True, metavar="NAME.gcm", help="The file to write; never replaced")
+    import_parser.add_argument("--title", default=None, help="Its name in the viewer [default: the file's]")
+    import_parser.add_argument("--layout", default=None, metavar="MODEL",
+                               help="exocam, lmdg, rocke3d or um [default: recognized by the variables]")
+    import_parser.add_argument("--url", action="append", default=[], help="Where each file came from, in order (repeatable)")
+    import_parser.add_argument("--licence", default=None, help="The licence of the data")
+    import_parser.add_argument("--citation", default=None, help="What to cite")
+    import_parser.set_defaults(_handler=_cmd_import_gcm)
+
     # tropoi finalize RUN_DIR
     finalize_parser = commands.add_parser(
         "finalize", help="Turn the directory of a completed run into its .trop capsule.",
         description="What 'tropoi run' does by itself when a run completes, for a "
                     "completed run whose capsule could not be written then (a full disk, "
                     "for example) or whose directory was kept. The directory is deleted "
-                    "once the capsule has been verified against it.")
+                    "once the capsule has been verified against it. With FORK_DIRs, the "
+                    "completed forks that carried the run on, in order, and --out: one capsule "
+                    "of the whole trajectory; no directory is deleted then.")
     finalize_parser.add_argument("run_dir", metavar="RUN_DIR")
+    finalize_parser.add_argument("continued_by", metavar="FORK_DIR", nargs="*",
+                                 help="Completed forks of RUN_DIR's last checkpoint, in order")
+    finalize_parser.add_argument("--out", metavar="FILE.trop",
+                                 help="The capsule of RUN_DIR and its FORK_DIRs")
     add_retention_argument(finalize_parser)
     finalize_parser.set_defaults(_handler=_cmd_finalize)
 

@@ -12,6 +12,7 @@ tools/spectral_gpu_viewer/run.sh surfaces --archive RUN  # constant pressure and
 tools/spectral_gpu_viewer/run.sh overlays --archive RUN  # contours, labels and streamlines against the host
 tools/spectral_gpu_viewer/run.sh periods --archive RUN  # frequencies: maps, spectrograms, coherence against the host
 tools/spectral_gpu_viewer/run.sh waves --archive RUN    # frequencies in the window: keys, clicks, values and texts
+tools/spectral_gpu_viewer/run.sh waves --archive RUN --archive A.gcm ...  # the same pressure and period from one to the next
 tools/spectral_gpu_viewer/run.sh clip --archive RUN --selection '{"quantity": "wind_speed"}' --out DIR  # film a map (clip.py)
 tools/spectral_gpu_viewer/run.sh compare --archive DIR # same selections through the Viewer and the GPU
 tools/spectral_gpu_viewer/run.sh bench --archive DIR   # frame costs and the layout benchmark

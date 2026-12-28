@@ -23,11 +23,12 @@ from pathlib import Path
 
 import numpy as np
 
+from tropoi.representation.archive.external import is_external
 from tropoi.representation.archive.trop import Trop, is_trop
 from tropoi.representation.archive.local_resource import resource
 from tropoi.representation.archive.viewer_manifest import viewer_manifest
 
-from . import surfaces
+from . import external, surfaces
 from .figures import surface_unit
 from .terrain import Terrain, capsule_terrain, manifest_terrain
 
@@ -50,7 +51,8 @@ class GridField:
     times: np.ndarray              # s
     levels: np.ndarray | None      # what its vertical samples are at, top to bottom
     faces: np.ndarray | None       # the bounds of its layers, where it has layers
-    vertical: str                  # "σ" or "depth"
+    vertical: str                  # "σ", "depth" or "level"
+    nodes: tuple | None = None     # (latitudes, row weights, longitudes) where they are not the archive's
 
 
 @dataclass
@@ -77,10 +79,11 @@ class ArchiveInfo:
     state: dict                    # manifest["resources"]["state"]
     manifest: dict = field(repr=False, default_factory=dict)
     grids: dict = field(repr=False, default_factory=dict)       # quantity id -> GridField
-    vertical: str = "σ"            # what the vertical coordinate is: σ, depth, pressure or height
+    vertical: str = "σ"            # what the vertical coordinate is: σ, depth, level, pressure or height
     terrain: Terrain = field(repr=False, default=Terrain("not described", known=False))
     without: dict = field(repr=False, default_factory=dict)     # quantity id -> what the run does not record of it
     gridded: bool = False          # this view describes a GridField: native nodes, no synthesis
+    nodes: tuple | None = field(repr=False, default=None)      # (latitudes, row weights, longitudes) of a grid that is not Gaussian
 
     def on(self, q) -> "ArchiveInfo":
         """The axes quantity ``q`` is saved on: this archive's own for a spectral
@@ -90,9 +93,11 @@ class ArchiveInfo:
         view = self._views.get(q.id)
         if view is None:
             g = self.grids[q.id]
+            nodes = g.nodes or self.nodes
             view = self._views[q.id] = replace(
                 self, times=g.times, full_levels=g.levels, interfaces=g.faces,
-                vertical=g.vertical, gridded=True)
+                vertical=g.vertical, gridded=True, nodes=nodes,
+                **({} if nodes is None else dict(nlat=nodes[0].size, nlon=nodes[2].size)))
         return view
 
     def on_surfaces(self, kind, typical) -> "ArchiveInfo":
@@ -108,12 +113,16 @@ class ArchiveInfo:
     def vertical_label(self) -> str:
         if self.vertical == "depth":
             return "Depth (m, native layer centres)"
+        if self.vertical == external.LEVEL:
+            return "Model level at its mean pressure (hPa)"
         if self.vertical in surfaces.SURFACES:
             unit = surface_unit(self.vertical, self.full_levels[-1])[1]
             return f"Height (geopotential height, {unit})" if self.vertical == "height" else f"Pressure ({unit})"
         return "σ (native interfaces)" if self.gridded else "σ (native full levels)"
 
     def level_text(self, v: float) -> str:
+        if self.vertical == external.LEVEL:
+            return f"level near {v:.3g} hPa"
         return f"depth {v:.3g} m" if self.vertical == "depth" else f"σ = {sigma_label(v)}"
 
     @property
@@ -122,7 +131,7 @@ class ArchiveInfo:
 
     @property
     def quadrature(self) -> bool:
-        """Gaussian lat-lon state grid: the Viewer's condition for horizontal means."""
+        """A lat-lon grid with a weight for each row, which horizontal means need."""
         return self.grid == "latlon" and bool(self.nlat) and bool(self.nlon)
 
     def state_bytes(self) -> int:
@@ -130,7 +139,7 @@ class ArchiveInfo:
         return int(self.times.size * self.rows * (off[-1] + 1) * 8)
 
 
-def _label(root: Path) -> str:
+def label_of(root: Path) -> str:
     try:
         return str(root.relative_to(Path.cwd()))
     except ValueError:
@@ -186,7 +195,7 @@ def _describe_capsule(path: Path) -> ArchiveInfo:
                     grids["net_down"] = GridField(
                         "radiation", tuple((names.index(n), s) for n, s in signs.items()), *axes)
         return ArchiveInfo(
-            root=path, label=_label(path), solver=meta["solver"], fmt=meta["format"], l_max=L,
+            root=path, label=label_of(path), solver=meta["solver"], fmt=meta["format"], l_max=L,
             rows=rows, fields=fields, times=t.times("atmosphere"), full_levels=full,
             interfaces=faces, radius=float(c["radius_m"]), gravity=c["gravity_m_s2"],
             gas_constant=c["gas_constant_j_kg_k"], mean_depth=c["mean_depth_m"],
@@ -201,6 +210,8 @@ def describe(root) -> ArchiveInfo:
     """One archive from its metadata: a ``.trop`` capsule, or the directory of a run that is
     not finished or predates capsules. Raises ValueError if it has no spectral frames."""
     root = Path(root).resolve()
+    if is_external(root):
+        return external.describe_external(root)
     if is_trop(root):
         return _describe_capsule(root)
     m = viewer_manifest(root)
@@ -228,7 +239,7 @@ def describe(root) -> ArchiveInfo:
     g, p = m["geometry"], m["physics"]
     radius = g.get("dynamical_radius_m") or g.get("reference_radius_m")   # the Viewer's rule
     return ArchiveInfo(
-        root=root, label=_label(root), solver=m["source"]["solver"], fmt=str(m["source"].get("format")),
+        root=root, label=label_of(root), solver=m["source"]["solver"], fmt=str(m["source"].get("format")),
         l_max=L, rows=rows, fields=fields,
         times=np.asarray(m["time_axes"]["snapshots"]["values"], dtype=np.float64),
         full_levels=full, interfaces=faces, radius=float(radius),
@@ -239,7 +250,7 @@ def describe(root) -> ArchiveInfo:
 
 
 def is_run(path) -> bool:
-    return is_trop(path) or any((Path(path) / name).is_file() for name in ("config.json", "manifest.json"))
+    return is_trop(path) or is_external(path) or any((Path(path) / name).is_file() for name in ("config.json", "manifest.json"))
 
 
 def candidates(roots) -> list[Path]:
@@ -248,10 +259,11 @@ def candidates(roots) -> list[Path]:
     directory of a run whose capsule is beside it. Whether one holds spectral frames is not known yet."""
     found = {}
     for r in map(Path, roots):
-        for p in [r] if is_trop(r) else r.rglob("*.trop"):
-            if is_trop(p) and not any(d.startswith(".") for d in p.relative_to(r).parts):
+        one = is_trop(r) or is_external(r)
+        for p in [r] if one else [*r.rglob("*.trop"), *r.rglob("*.gcm")]:
+            if (is_trop(p) or is_external(p)) and not any(d.startswith(".") for d in p.relative_to(r).parts):
                 found[p.resolve()] = p.stat().st_mtime
-        if is_trop(r):
+        if one:
             continue
         files = ([r / "config.json", r / "manifest.json"] if is_run(r)
                  else [p for name in ("config.json", "manifest.json") for p in r.rglob(name)
@@ -336,8 +348,9 @@ class GpuArchive:
         S, R = info.times.size, info.rows
         nbytes = S * R * self.nk * 8
         free, _ = cp.cuda.runtime.memGetInfo()
-        log(f"loading {S} states x {R} rows of {info.label} -> {nbytes / 2**20:.1f} MiB "
-            f"complex64 ({free / 2**20:.0f} MiB free)")
+        if info.solver != external.SOLVER:
+            log(f"loading {S} states x {R} rows of {info.label} -> {nbytes / 2**20:.1f} MiB "
+                f"complex64 ({free / 2**20:.0f} MiB free)")
         if nbytes > 0.7 * free:
             raise MemoryError(f"{info.label} needs {nbytes / 2**20:.0f} MiB of device memory")
         t0 = time.perf_counter()
@@ -345,6 +358,10 @@ class GpuArchive:
         # the static row beside the states: surface elevation (m), zero where it is flat or unknown
         lm = info.terrain.coefficients(L)
         self.static = cp.asarray(lm[self.tri_l, self.tri_m].astype(np.complex64))
+        if info.solver == external.SOLVER:     # values on the model's own grid, read when they are shown
+            self.grids = external.ExternalGrids(info, log)
+            self.load_seconds, self.bytes_read = time.perf_counter() - t0, 0
+            return
         self.grids = {}                    # capsule array -> (time, plane, level, lat, lon) float32
         st = info.state
         shape = tuple(st.get("frame_shape", (R, L + 1, L + 1)))
@@ -461,10 +478,15 @@ def gauss_nodes(nlat: int, nlon: int):
     return lat, w, lon
 
 
+def grid_nodes(info):
+    """(latitudes, row weights, longitudes) of an archive's grid: Gaussian, or the archive's own."""
+    return info.nodes if info.nodes is not None else gauss_nodes(info.nlat, info.nlon)
+
+
 def native_nodes(info):
     """(latitudes, longitudes) of the saved grid in plotting order: south to north and from
     -180 eastward, each with the stored index of every node."""
-    lat, _, lon = gauss_nodes(info.nlat, info.nlon)
+    lat, _, lon = grid_nodes(info)
     east = (lon + 180.0) % 360.0 - 180.0
     i, j = np.argsort(lat), np.argsort(east)
     return (lat[i], i), (east[j], j)
@@ -473,7 +495,7 @@ def native_nodes(info):
 def nearest_node(info, c, degrees) -> tuple:
     """(stored index, its place in degrees, -180 to 180 for a longitude) of the saved node
     nearest to a latitude or longitude: the one a gridded quantity is read at."""
-    lat, _, lon = gauss_nodes(info.nlat, info.nlon)
+    lat, _, lon = grid_nodes(info)
     if c == "latitude":
         i = int(np.argmin(np.abs(lat - degrees)))
         return i, float(lat[i])
@@ -491,6 +513,7 @@ def sigma_label(s: float) -> str:
     return f"{s:.3g}" if s >= 1e-3 or s == 0 else f"{s:.2e}"
 
 
-__all__ = ["ArchiveInfo", "GridField", "GpuArchive", "Search", "candidates", "describe", "discover", "is_run", "gauss_nodes", "nearest_node",
+__all__ = ["ArchiveInfo", "GridField", "GpuArchive", "Search", "candidates", "describe", "discover", "is_run", "gauss_nodes", "grid_nodes",
+           "label_of", "nearest_node",
            "native_nodes", "triangle",
            "fmt_time", "sigma_label", "math"]

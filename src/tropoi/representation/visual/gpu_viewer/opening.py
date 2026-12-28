@@ -233,7 +233,7 @@ def _value(state, c, name, text, end=False) -> float:
     else:
         lo, hi = (-90, 90) if c == "latitude" else (-180, 360)
     if not lo <= v <= hi:
-        what = {"σ": "σ here", "depth": "the depth here (m)"}[info.vertical] if c == "vertical" else name
+        what = {"σ": "σ here", "depth": "the depth here (m)", "level": "the mean pressure of the levels here (hPa)"}[info.vertical] if c == "vertical" else name
         raise ValueError(f"{what} runs from {lo:.4g} to {hi:.4g}")
     return v - 360 if c == "longitude" and v > 180 else v
 

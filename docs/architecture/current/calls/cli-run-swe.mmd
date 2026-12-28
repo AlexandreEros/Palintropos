@@ -5,6 +5,9 @@ flowchart LR
         n_tropoi_ocli_omain_o__cmd__run__swe["#95;cmd#95;run#95;swe()"]
         n_tropoi_ocli_omain_orun__initial__state__command["run#95;initial#95;state#95;command()"]
     end
+    subgraph g_tropoi_orepresentation_oarchive_oexternal["representation.archive.external"]
+        n_tropoi_orepresentation_oarchive_oexternal_orefuse["refuse()"]
+    end
     subgraph g_tropoi_orepresentation_oarchive_oinitial__state["representation.archive.initial#95;state"]
         n_tropoi_orepresentation_oarchive_oinitial__state_oInitialState{{"InitialState"}}
         n_tropoi_orepresentation_oarchive_oinitial__state_oInitialStateError{{"InitialStateError"}}
@@ -167,6 +170,7 @@ flowchart LR
     n_tropoi_orepresentation_oarchive_oinitial__state_o__load__array --> n_tropoi_orepresentation_oarchive_oinitial__state_oarray__digest
     n_tropoi_orepresentation_oarchive_oinitial__state_o__require__mapping -->|instantiate| n_tropoi_orepresentation_oarchive_oinitial__state_oInitialStateError
     n_tropoi_orepresentation_oarchive_oinitial__state_oarray__digest --> n_tropoi_orepresentation_oarchive_oinitial__state_o__canonical__json
+    n_tropoi_orepresentation_oarchive_oinitial__state_oload__initial__state --> n_tropoi_orepresentation_oarchive_oexternal_orefuse
     n_tropoi_orepresentation_oarchive_oinitial__state_oload__initial__state -->|instantiate| n_tropoi_orepresentation_oarchive_oinitial__state_oInitialState
     n_tropoi_orepresentation_oarchive_oinitial__state_oload__initial__state -->|instantiate| n_tropoi_orepresentation_oarchive_oinitial__state_oInitialStateError
     n_tropoi_orepresentation_oarchive_oinitial__state_oload__initial__state --> n_tropoi_orepresentation_oarchive_oinitial__state_o__canonical__json
@@ -220,6 +224,7 @@ flowchart LR
     n_tropoi_orun_ofinalize_o__plan -->|instantiate| n_tropoi_orun_ofinalize_oFinalizeError
     n_tropoi_orun_ofinalize_o__records -->|instantiate| n_tropoi_orun_ofinalize_oFinalizeError
     n_tropoi_orun_ofinalize_o__remove -->|instantiate| n_tropoi_orun_ofinalize_oFinalizeError
+    n_tropoi_orun_ofinalize_ofinalize__run --> n_tropoi_orepresentation_oarchive_oexternal_orefuse
     n_tropoi_orun_ofinalize_ofinalize__run -->|instantiate| n_tropoi_orepresentation_oarchive_otrop_oTropWriter
     n_tropoi_orun_ofinalize_ofinalize__run -->|instantiate| n_tropoi_orun_ofinalize_oFinalizeError
     n_tropoi_orun_ofinalize_ofinalize__run --> n_tropoi_orun_ofinalize_o__compare

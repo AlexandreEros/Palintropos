@@ -4,6 +4,7 @@
 
 The host multiplies the stored coefficients by the windows' rows (periods.py) in double precision and
 synthesises the result, or synthesises every saved state first where the quantity is not linear in them.
+Of another model's output (a ``.gcm`` file) it transforms the native values themselves.
 Differences are printed as shares of the largest value; no threshold decides. Frame times follow.
 """
 from __future__ import annotations
@@ -17,11 +18,13 @@ import numpy as np
 from check_surfaces import context_of, reference, reference_height
 
 from tropoi.representation.archive.capsule import open_storage
+from tropoi.representation.archive.external import External
 from tropoi.representation.diagnostics.pe_surfaces import pressure_columns
 from tropoi.representation.visual.gpu_viewer import periods
 from tropoi.representation.visual.gpu_viewer.archive import GpuArchive
-from tropoi.representation.visual.gpu_viewer.catalog import QUANTITIES, SelectionError, available
+from tropoi.representation.visual.gpu_viewer.catalog import QUANTITIES, TWINS, SelectionError, available
 from tropoi.representation.visual.gpu_viewer.engine import Engine
+from tropoi.representation.visual.gpu_viewer.external import SOLVER
 from tropoi.representation.visual.gpu_viewer.transform import _Values
 from tropoi.spatial.transforms.host_synthesis import synthesize_latlon, synthesize_wind_latlon
 
@@ -110,6 +113,39 @@ def check_surfaces_of(eng, info, every, at, map_, log):
             want = transformed(np.stack([o[qid] for o in on[kind]]), periods.windows(info.times, sel), "amplitude")[0, 0]
             got = whole(eng, sel, dict(latitude=LAT, longitude=LON))
             log(f"  {qid} at {f'{p / 100:.0f} hPa' if kind == 'pressure' else f'{z / 1000:.0f} km'}: {misfit(got, want)}")
+
+
+def check_external(info, log):
+    """The output of another model: its native values at one level, on its own nodes and rows."""
+    arch = GpuArchive(info, log=lambda *_: None)
+    eng = Engine(arch)
+    log(f"{info.run_id}: {info.times.size} saved states {periods.spacing(info.times) / DAY:.5g} days apart")
+    names = [q for q in ("temperature", "u", "v", "wind_speed", "surface_temperature", "lw_up") if TWINS[q] in info.grids]
+    for own in names:
+        qid, grid = TWINS[own], info.grids[TWINS[own]]
+        S, dt = grid.times.size, periods.spacing(grid.times)
+        level = 0 if grid.levels is None else grid.levels.size // 2
+        with External(info.root) as z:
+            x = np.concatenate([np.array(part[:, level], dtype=np.float64) for part in z.quantity(own)])
+        rows = np.asarray(grid.nodes[1]) / np.sum(grid.nodes[1])
+        every = dict(role="reduce", op="mean", first=0, last=S - 1)
+        vertical = dict(role="none") if grid.levels is None else dict(role="fixed", level=level)
+        sel = dict(quantity=qid, time=every, frequency=dict(role="fixed", value=7.3 / (S * dt)), vertical=vertical,
+                   latitude=dict(role="y"), longitude=dict(role="x"))
+        got, want = whole(eng, sel, None), transformed(x, periods.windows(grid.times, sel), "amplitude")[0, 0]
+        ways = {(a, b): np.roll(want[::a], b, axis=1) for a in (1, -1) for b in (0, want.shape[1] // 2)}
+        log(f"  {own}, map of one frequency: {misfit(got, min(ways.values(), key=lambda w: np.abs(got - w).max()))}")
+        mean = dict(role="reduce", op="mean")
+        sel.update(frequency=dict(role="x"), latitude=mean, longitude=mean)
+        w = periods.windows(grid.times, sel)
+        want = (transformed(x, w, "power")[0].mean(axis=-1) * rows).sum(axis=-1)
+        t0 = time.perf_counter()
+        got = eng.fetch(eng.evaluate({**sel, "value": "power"})[0]).reshape(-1)
+        took = (time.perf_counter() - t0) * 1e3
+        log(f"    spectrum of its power, mean over the sphere: {misfit(got, want)}; {took:.0f} ms; "
+            f"most at {1 / w.f[got.argmax()] / DAY:.3g} days")
+    log(f"  GPU memory in the pool: {cp.get_default_memory_pool().total_bytes() / 2**20:.0f} MiB")
+    arch.free()
 
 
 def check_archive(info, log):
@@ -228,4 +264,4 @@ def check_archive(info, log):
 
 def run(infos, log=print):
     for info in infos:
-        check_archive(info, log)
+        (check_external if info.solver == SOLVER else check_archive)(info, log)

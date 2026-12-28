@@ -4,9 +4,12 @@ from __future__ import annotations
 
 import numpy as np
 
-from check_window import Texts
-from tropoi.representation.visual.gpu_viewer.catalog import QUANTITIES
+from check_window import Drive, Texts
+from tropoi.representation.visual.gpu_viewer.catalog import QUANTITIES, TWINS
+from tropoi.representation.visual.gpu_viewer.external import SOLVER
 from tropoi.representation.visual.gpu_viewer.pieces import brief
+
+DAY = 86400.0
 
 
 class Waves(Texts):
@@ -16,9 +19,10 @@ class Waves(Texts):
 
     # -- what a user does ----------------------------------------------------------------
     def interact(self, st, s, key):
-        s.set_quantity("zeta")
-        s.set_domain("spectral")                   # without frequency: limits are those of the scale, low to high
-        for value in ("power", "amplitude"):
+        external = not s.info.fields               # another model's output: no coefficients
+        s.set_quantity(TWINS["u"] if external else "zeta")
+        assert bool(s.set_domain("spectral")) == external
+        for value in () if external else ("power", "amplitude"):      # without frequency: limits are those of the scale
             self.click("value:" + value)
             for log in (True, False):
                 s.spec_log = log
@@ -105,8 +109,9 @@ class Waves(Texts):
                      series=dict(point, time="reduce", frequency="x"), value=dict(point, time="reduce", frequency="slice"))
         waves = dict(rows=dict(time="reduce", frequency="y", vertical="slice", latitude="reduce", longitude="x"),
                      degrees=dict(time="reduce", frequency="slice", vertical="slice", latitude="x", longitude="reduce"))
+        external = not s.info.fields
         s.set_domain("spectral")
-        spectral = {q.id for q in s.quantities()}
+        spectral = set() if external else {q.id for q in s.quantities()}
         s.set_domain("grid")
         long, short = None, max(s.info.times.size // 4, 8)
         for k in [k for k in self.at.controls(s) if k.startswith("q:")]:
@@ -124,7 +129,7 @@ class Waves(Texts):
                     continue
                 assert not s.set_domain(domain)
                 for name, roles in some.items():
-                    if name in ("spectrogram", "history", "sliding") and k[2:] not in ("zeta", "kinetic_energy", "surface_temperature"):
+                    if name in ("spectrogram", "history", "sliding") and k[2:] not in ("zeta", "kinetic_energy", "surface_temperature", "u"[:external]):
                         continue                   # their limits take many transforms, their texts are the same
                     for n, value in enumerate(values):       # each value once, with one or several windows
                         s.chosen.update(roles)
@@ -148,7 +153,7 @@ class Waves(Texts):
                         self.look(f"{k} on {kind} {name} {value}")
                 self.click("vertical:σ")
             s.set_frequency(False)
-        s.set_quantity("zeta")
+        s.set_quantity(TWINS["u"] if external else "zeta")
         s.set_frequency(True)
         for tag in (True, False):
             self.press(key.H)
@@ -163,6 +168,48 @@ class Waves(Texts):
             self.look(f"key {k}")
 
 
-def run(info, options, log=print):
+class Beside(Drive):
+    """Several runs one after the other, as with the arrow buttons: the spectrum of the zonal wind by latitude and the map
+    at one period. Each opens at the pressure, place and period of the one before; what it shows is printed."""
+    def checks(self, st, s, key):
+        external, count = s.archive.solver == SOLVER, len(self.infos)
+        s.set_quantity(TWINS["u"] if external else "u")
+        self.draw(2)
+        if not external:
+            self.click("vertical:pressure")
+        want = 25000.0
+        s.set_pressure(want)
+        self.press(key.F)
+        for n in range(count + 1):            # once round, back to the first
+            if n:
+                self.click("arch_next")
+            s = st["state"]
+            self.draw(3)
+            lv = s.info.full_levels * (100.0 if s.info.vertical == "level" else 1.0)
+            taken = s.pressure() if s.info.vertical != "level" else lv[np.abs(lv - s.pressure()).argmin()]
+            assert s.periodic and abs(s.pressure() / want - 1) < 1e-3, (s.archive.label, s.pressure())
+            f, v = st["dial"]
+            self.log(f"{s.archive.label}: {s.q.name} near {taken / 100:.0f} hPa, period on the track {1 / s.frequency() / DAY:.3g} days; "
+                     f"most variance per octave at {1 / f[v.argmax()] / DAY:.3g} days")
+            for name, roles in (("band", dict(frequency="x", latitude="y", longitude="reduce")),
+                                ("map", dict(frequency="slice", latitude="y", longitude="x"))):
+                s.chosen.update(time="reduce", vertical="slice", **roles)
+                s.settle()
+                s.spec_value = "power" if name == "band" else "amplitude"
+                self.draw(3)
+                self.shot(f"{n}-{s.archive.root.stem}-{name}")
+
+    def lines(self, *_):
+        """Only the runs in turn."""
+
+    drags = late = switch = lines
+
+
+def run(infos, options, log=print, shots=None):
     from tropoi.representation.visual.gpu_viewer import window
-    window.run([info], options, drive=Waves(log))
+    if len(infos) > 1:
+        beside = Beside(log, shots)
+        beside.infos = infos
+        window.run(infos, options, drive=beside)
+    else:
+        window.run(infos, options, drive=Waves(log))

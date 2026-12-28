@@ -18,10 +18,11 @@ import math
 import numpy as np
 
 from . import periods, surfaces
-from .archive import fmt_time, gauss_nodes, sigma_label
-from .catalog import (COORDINATES, COORDS, DOMAINS, NO_INTERFACE_MEAN, NO_SURFACE_MEAN, NO_QUADRATURE, NO_VERTICAL_MEAN,
+from .archive import fmt_time, grid_nodes, sigma_label
+from .catalog import (COORDINATES, COORDS, DOMAINS, NO_INTERFACE_MEAN, NO_LEVEL_MEAN, NO_SURFACE_MEAN, NO_QUADRATURE, NO_VERTICAL_MEAN,
                       QUANTITIES, SAME, SPECTRA, SURFACE_PRESSURE, available, has_vertical, in_range,
                       layer_weights, unavailable)
+from .external import LEVEL
 from .surfaces import SURFACES
 
 ROLE_BUTTONS = ("x", "y", "slice", "mean", "min", "max")
@@ -54,7 +55,7 @@ class State:
         #: with a value and the typical one of each level (m); pressure and height need them (:meth:`learn`)
         self.vertical, self.ps, self.heights = "σ", None, None
         qs, quantity = [q.id for q in available(info)], here(info, quantity)
-        self.quantity = quantity if quantity in qs else next(q for q in ("temperature", "zeta", *qs) if q in qs)
+        self.quantity = quantity if quantity in qs else next(q for q in (here(info, "temperature"), "zeta", *qs) if q in qs)
         self.domain = "grid"
         info = self.info
         S = info.times.size
@@ -136,6 +137,23 @@ class State:
         if kind == "height" and self.heights is None:
             self.heights = surfaces.typical_heights(*engine.level_geopotential()[:2], self.archive.gravity)
 
+    def pressure(self):
+        """The pressure of the slice (Pa), a typical one of its level; None where it is not known."""
+        kind, v = self.info.vertical, self.value["vertical"]
+        if self.role["vertical"] == "none" or kind == "depth" or self.info.full_levels is None:
+            return None
+        if kind == LEVEL:
+            return 100.0 * v
+        return surfaces.convert(self.archive, v, kind, "pressure", self.ps, self.heights) if self.ps is not None else None
+
+    def set_pressure(self, p):
+        """Take the slice to the pressure ``p`` (Pa), where the vertical in use can tell which level that is."""
+        info, kind = self.info, self.info.vertical
+        if p is None or self.pressure() is None:
+            return
+        v = p / 100.0 if kind == LEVEL else surfaces.convert(self.archive, p, "pressure", kind, self.ps, self.heights)
+        self.value["vertical"] = float(np.clip(v, *sorted((info.full_levels[0], info.full_levels[-1]))))
+
     def set_vertical(self, kind):
         """Make ``kind`` the vertical coordinate; a slice stays at about the same level. It holds for every
         quantity that has it; the others stay on their own and keep the choice for the next one."""
@@ -214,7 +232,7 @@ class State:
         elif not info.quadrature:
             return 0, 0
         else:
-            lat, _, lon = gauss_nodes(info.nlat, info.nlon)
+            lat, _, lon = grid_nodes(info)
             nodes = lat if c == "latitude" else lon
         return int(in_range(nodes, a, b, wrap=c == "longitude").sum()), int(len(nodes))
 
@@ -427,7 +445,8 @@ class State:
         return copy.deepcopy(self, {id(self.archive): self.archive})
 
     def keep(self, old):
-        """Take the perspective and playback of ``old``, the state of the run shown before."""
+        """Take the perspective and playback of ``old``, the state of the run shown before, and stay at its place:
+        the same latitude and longitude and, where both runs tell it, the same pressure."""
         self.chosen, self.op, self.played = dict(old.chosen), dict(old.op), list(old.played)
         self._running = old._running
         if not self.archive.quadrature:
@@ -438,6 +457,12 @@ class State:
             axes = self.info
             self.vertical = old.vertical
             self._arrive(axes)
+        elif self.archive.vertical == LEVEL:
+            self.vertical = old.vertical       # it has its own levels: the choice waits for the next run
+        self.set_pressure(old.pressure())
+        for c in ("latitude", "longitude"):
+            if not (self.spectral or old.spectral):
+                self.value[c] = old.value[c]
         self._views, self._logs = dict(old._views), copy.deepcopy(old._logs)
         self.value["frequency"], self.reference = old.value["frequency"], {**old.reference, "vertical": None}
         self.selected = old.selected if self.role[old.selected] != "none" else "time"
@@ -465,6 +490,8 @@ class State:
         """Switch the horizontal domain; returns a message when the quantity has to change."""
         if d == self.domain:
             return ""
+        if d == "spectral" and not self.archive.fields:
+            return "these are values on a grid: there are no coefficients to show"
         h, was, old = ("latitude", "longitude"), self.playing, self.info
         moving = was and self.coord(was)
         self._mem[self.domain] = dict(chosen=dict(self.chosen), op=dict(self.op), played=list(self.played),
@@ -529,7 +556,8 @@ class State:
             return False, NO_SURFACE_MEAN.format(self.info.vertical)
         if button == "mean" and c == "vertical" and (self.info.interfaces is None
                                                      or self.info.interfaces.size != self.info.nlev + 1):
-            return False, NO_INTERFACE_MEAN if self.info.gridded else NO_VERTICAL_MEAN
+            return False, (NO_LEVEL_MEAN if self.info.vertical == "level" else
+                           NO_INTERFACE_MEAN if self.info.gridded else NO_VERTICAL_MEAN)
         if button in REDUCTIONS and c in ("latitude", "longitude") and not self.info.quadrature:
             return False, NO_QUADRATURE
         return True, ""

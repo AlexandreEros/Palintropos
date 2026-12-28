@@ -31,19 +31,22 @@ from .catalog import SelectionError, coordinates
 LEAST = 8                      # saved states in the shortest window
 PLACES = 240                   # places of a window along a time axis, at most
 VALUES = ("power", "amplitude", "coherence")
-#: spacings that differ by less are taken as equal (stored times are rounded)
-EVEN = 1e-6
+#: how far a state may lie from an even axis, as a share of the spacing: stored times are rounded, some to whole
+#: seconds. The phase it is given is then wrong by pi times this at most (0.18 degrees), at the shortest period
+EVEN = 1e-3
 
 
 def spacing(times) -> float:
     """The spacing of ``times`` (s) when it is even, else a SelectionError."""
-    d = np.diff(np.asarray(times, dtype=np.float64))
+    times = np.asarray(times, dtype=np.float64)
+    d = np.diff(times)
     if d.size + 1 < LEAST:
         raise SelectionError(f"frequencies need at least {LEAST} saved states, and here are {d.size + 1}")
-    if not np.allclose(d, d[0], rtol=EVEN, atol=0):
+    step = (times[-1] - times[0]) / d.size
+    if not step > 0 or np.abs(times - times[0] - step * np.arange(times.size)).max() > EVEN * step:
         raise SelectionError("frequencies need saved states at even intervals: "
                              f"these are {d.min() / 86400:.4g} to {d.max() / 86400:.4g} days apart")
-    return float((times[-1] - times[0]) / d.size)
+    return float(step)
 
 
 def taper(n) -> np.ndarray:

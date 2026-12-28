@@ -140,7 +140,7 @@ def main(argv=None):
         return
     if args.command == "waves":
         import check_waves
-        check_waves.run(_archives(args)[0], options)
+        check_waves.run(_archives(args), options, shots=out if args.screenshot else None)
         return
     if args.command == "texts":
         import check_window

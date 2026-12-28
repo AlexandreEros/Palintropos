@@ -126,7 +126,8 @@ def invocation_record(resolved, control, code: Optional[dict]) -> dict:
                         "out": control.out,
                         "continue_from": getattr(control, "continue_from", None),
                         "fork_from": getattr(control, "fork_from", None),
-                        "keep_intermediates": getattr(control, "keep_intermediates", False)}}
+                        "keep_intermediates": getattr(control, "keep_intermediates", False),
+                        "no_capsule": getattr(control, "no_capsule", False)}}
 
 
 def write_record(run_dir, resolved, control, code: Optional[dict]) -> None:

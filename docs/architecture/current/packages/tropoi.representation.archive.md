@@ -12,6 +12,7 @@ Index: [all packages](../index.md) · parent [`tropoi.representation`](tropoi.re
 | `tropoi.representation.archive.airless` | code | `AirlessArchive`, `Segment` | `is_airless_archive` |
 | `tropoi.representation.archive.availability` | code | `NoSnapshotsError` | `statistics_only_description` |
 | `tropoi.representation.archive.capsule` | code | `CapsuleError`, `CapsuleLayoutError`, `CapsuleStorage` | `open_simulation`, `open_storage`, `read_capsule_metadata`, `resolve_run_directory` |
+| `tropoi.representation.archive.external` | code | `External`, `ExternalError`, `Reader` | `attribute`, `detect`, `import_netcdf`, `is_external`, `refuse`, `seconds`, `summary` |
 | `tropoi.representation.archive.held_suarez` | code | `HeldSuarezPlotError`, `HeldSuarezStorage` | `is_held_suarez_experiment` |
 | `tropoi.representation.archive.initial_state` | code | `InitialState`, `InitialStateError` | `array_digest`, `load_initial_state`, `save_initial_state` |
 | `tropoi.representation.archive.local_resource` | code | – | `resource` |
@@ -39,6 +40,7 @@ flowchart LR
         n_tropoi_orepresentation_oarchive_oairless["representation.archive.airless"]
         n_tropoi_orepresentation_oarchive_oavailability["representation.archive.availability"]
         n_tropoi_orepresentation_oarchive_ocapsule["representation.archive.capsule"]
+        n_tropoi_orepresentation_oarchive_oexternal["representation.archive.external"]
         n_tropoi_orepresentation_oarchive_oheld__suarez["representation.archive.held#95;suarez"]
         n_tropoi_orepresentation_oarchive_oinitial__state["representation.archive.initial#95;state"]
         n_tropoi_orepresentation_oarchive_olocal__resource["representation.archive.local#95;resource"]
@@ -77,9 +79,11 @@ flowchart LR
     n_tropoi_orepresentation_oarchive_oheld__suarez --> n_tropoi_orepresentation_oarchive_oavailability
     n_tropoi_orepresentation_oarchive_oheld__suarez --> n_tropoi_orepresentation_oarchive_ope__context
     n_tropoi_orepresentation_oarchive_oheld__suarez --> n_tropoi_orepresentation_oarchive_oschema
+    n_tropoi_orepresentation_oarchive_oinitial__state -.-> n_tropoi_orepresentation_oarchive_oexternal
     n_tropoi_orepresentation_oarchive_oinitial__state --> n_tropoi_orepresentation_oarchive_oschema
     n_tropoi_orepresentation_oarchive_oinitial__state -.-> n_tropoi_orepresentation_oarchive_otrop
     n_tropoi_orepresentation_oarchive_ope__context -.-> n_tropoi_orepresentation_oarchive_oprepared__terrain
+    n_tropoi_orepresentation_oarchive_oprepared__terrain -.-> n_tropoi_orepresentation_oarchive_oexternal
     n_tropoi_orepresentation_oarchive_oprepared__terrain --> n_tropoi_orepresentation_oarchive_oinitial__state
     n_tropoi_orepresentation_oarchive_oradiative --> n_tropoi_orepresentation_oarchive_olocal__resource
     n_tropoi_orepresentation_oarchive_oradiative --> n_tropoi_orepresentation_oarchive_ope__context
@@ -88,6 +92,7 @@ flowchart LR
     n_tropoi_orepresentation_oarchive_oviewer__diagnostics --> n_tropoi_orepresentation_oarchive_olocal__resource
     n_tropoi_orepresentation_oarchive_oviewer__manifest --> n_tropoi_orepresentation_oarchive_oairless
     n_tropoi_orepresentation_oarchive_oviewer__manifest --> n_tropoi_orepresentation_oarchive_ocapsule
+    n_tropoi_orepresentation_oarchive_oviewer__manifest --> n_tropoi_orepresentation_oarchive_oexternal
     n_tropoi_orepresentation_oarchive_oviewer__manifest --> n_tropoi_orepresentation_oarchive_olocal__resource
     n_tropoi_orepresentation_oarchive_oviewer__manifest --> n_tropoi_orepresentation_oarchive_oradiative
     n_tropoi_orepresentation_oarchive_oviewer__manifest --> n_tropoi_orepresentation_oarchive_oschema
@@ -95,6 +100,7 @@ flowchart LR
     n_tropoi_orepresentation_oarchive_oviewer__manifest --> n_tropoi_orepresentation_oarchive_oviewer__diagnostics
     p_tropoi_ocli -.->|1| n_tropoi_orepresentation_oarchive
     p_tropoi_ocli -.->|1| n_tropoi_orepresentation_oarchive_ocapsule
+    p_tropoi_ocli -.->|1| n_tropoi_orepresentation_oarchive_oexternal
     p_tropoi_ocli -.->|1| n_tropoi_orepresentation_oarchive_oprepared__terrain
     p_tropoi_ocli -.->|1| n_tropoi_orepresentation_oarchive_oschema
     p_tropoi_ocli -.->|1| n_tropoi_orepresentation_oarchive_otrop
@@ -109,13 +115,15 @@ flowchart LR
     p_tropoi_orepresentation_ovisual -->|3| n_tropoi_orepresentation_oarchive_otrop
     p_tropoi_orepresentation_ovisual -->|1| n_tropoi_orepresentation_oarchive_oviewer__manifest
     p_tropoi_orepresentation_ovisual -.->|1| n_tropoi_orepresentation_oarchive_owriter
+    p_tropoi_orepresentation_ovisual_ogpu__viewer -->|3| n_tropoi_orepresentation_oarchive_oexternal
     p_tropoi_orepresentation_ovisual_ogpu__viewer -->|2| n_tropoi_orepresentation_oarchive_olocal__resource
     p_tropoi_orepresentation_ovisual_ogpu__viewer -->|1| n_tropoi_orepresentation_oarchive_oprepared__terrain
     p_tropoi_orepresentation_ovisual_ogpu__viewer -->|3| n_tropoi_orepresentation_oarchive_otrop
     p_tropoi_orepresentation_ovisual_ogpu__viewer -->|1| n_tropoi_orepresentation_oarchive_oviewer__manifest
     p_tropoi_orun -.->|1| n_tropoi_orepresentation_oarchive_ocapsule
+    p_tropoi_orun -->|2| n_tropoi_orepresentation_oarchive_oexternal
     p_tropoi_orun -.->|1| n_tropoi_orepresentation_oarchive_oschema
-    p_tropoi_orun -->|3| n_tropoi_orepresentation_oarchive_otrop
+    p_tropoi_orun -->|4| n_tropoi_orepresentation_oarchive_otrop
     p_tropoi_orun -.->|1| n_tropoi_orepresentation_oarchive_oviewer__manifest
     p_tropoi_orun -.->|1| n_tropoi_orepresentation_oarchive_owriter
     p_tropoi_orun_obve -.->|1| n_tropoi_orepresentation_oarchive_oschema
@@ -168,7 +176,7 @@ flowchart LR
 
 ## Classes
 
-24 classes, each with the functions defined in its body (`$`: class/static method; no parentheses: property). Edges: inheritance (`<|--`) and nesting (`*--`) only.
+27 classes, each with the functions defined in its body (`$`: class/static method; no parentheses: property). Edges: inheritance (`<|--`) and nesting (`*--`) only.
 
 ```mermaid
 %% Generated by tools.architecture 2.3.0. Do not edit by hand.
@@ -227,6 +235,22 @@ classDiagram
     c_tropoi_orepresentation_oarchive_ocapsule_oCapsuleStorage : +time#95;provenance
     c_tropoi_orepresentation_oarchive_ocapsule_oCapsuleStorage : +times
     c_tropoi_orepresentation_oarchive_ocapsule_oCapsuleStorage : +view()
+    class c_tropoi_orepresentation_oarchive_oexternal_oExternal["External (representation.archive.external)"]
+    c_tropoi_orepresentation_oarchive_oexternal_oExternal : +#95;#95;enter#95;#95;()
+    c_tropoi_orepresentation_oarchive_oexternal_oExternal : +#95;#95;exit#95;#95;()
+    c_tropoi_orepresentation_oarchive_oexternal_oExternal : +#95;#95;init#95;#95;()
+    c_tropoi_orepresentation_oarchive_oexternal_oExternal : +close()
+    c_tropoi_orepresentation_oarchive_oexternal_oExternal : +verify()
+    class c_tropoi_orepresentation_oarchive_oexternal_oExternalError["ExternalError (representation.archive.external)"]
+    c_tropoi_orepresentation_oarchive_oexternal_oExternalError : external base ValueError
+    class c_tropoi_orepresentation_oarchive_oexternal_oReader["Reader (representation.archive.external)"]
+    c_tropoi_orepresentation_oarchive_oexternal_oReader : +#95;#95;init#95;#95;()
+    c_tropoi_orepresentation_oarchive_oexternal_oReader : +#95;fill()
+    c_tropoi_orepresentation_oarchive_oexternal_oReader : +#95;open()
+    c_tropoi_orepresentation_oarchive_oexternal_oReader : +#95;physical()
+    c_tropoi_orepresentation_oarchive_oexternal_oReader : +array()
+    c_tropoi_orepresentation_oarchive_oexternal_oReader : +chunks()
+    c_tropoi_orepresentation_oarchive_oexternal_oReader : +quantity()
     class c_tropoi_orepresentation_oarchive_oheld__suarez_oHeldSuarezPlotError["HeldSuarezPlotError (representation.archive.held#95;suarez)"]
     c_tropoi_orepresentation_oarchive_oheld__suarez_oHeldSuarezPlotError : external base RuntimeError
     class c_tropoi_orepresentation_oarchive_oheld__suarez_oHeldSuarezStorage["HeldSuarezStorage (representation.archive.held#95;suarez)"]
@@ -336,6 +360,7 @@ classDiagram
     class c_tropoi_orepresentation_oarchive_owriter_oRunProvenanceError["RunProvenanceError (representation.archive.writer)"]
     c_tropoi_orepresentation_oarchive_owriter_oRunProvenanceError : external base RuntimeError
     c_tropoi_orepresentation_oarchive_ocapsule_oCapsuleError <|-- c_tropoi_orepresentation_oarchive_ocapsule_oCapsuleLayoutError
+    c_tropoi_orepresentation_oarchive_oexternal_oReader <|-- c_tropoi_orepresentation_oarchive_oexternal_oExternal
     c_tropoi_orepresentation_oarchive_oinitial__state_oInitialStateError <|-- c_tropoi_orepresentation_oarchive_oprepared__terrain_oPreparedTerrainError
     c_tropoi_orepresentation_oarchive_oschema_oSchemaError <|-- c_tropoi_orepresentation_oarchive_oschema_oUnknownSchemaVersionError
     c_tropoi_orepresentation_oarchive_oschema_oSchemaError <|-- c_tropoi_orepresentation_oarchive_oschema_oUnsupportedConventionError
@@ -344,6 +369,7 @@ classDiagram
 ## Entry paths through this package
 
 * [`calls/cli-finalize.mmd`](../calls/cli-finalize.mmd)
+* [`calls/cli-import-gcm.mmd`](../calls/cli-import-gcm.mmd)
 * [`calls/cli-inspect.mmd`](../calls/cli-inspect.mmd)
 * [`calls/cli-plot.mmd`](../calls/cli-plot.mmd)
 * [`calls/cli-run-bve.mmd`](../calls/cli-run-bve.mmd)

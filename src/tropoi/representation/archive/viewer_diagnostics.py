@@ -73,8 +73,10 @@ def diagnostics(root, vertical, cfg):
                     if key in archive:
                         actual = archive[key]
                         expected = vertical[axis]
+                        # a run may write its means in single precision
+                        rtol = max(1e-12, float(np.finfo(actual.dtype).eps))
                         if actual.shape != (len(expected),) or not np.allclose(
-                                actual, expected, rtol=1e-12, atol=1e-14):
+                                actual, expected, rtol=rtol, atol=1e-14):
                             raise ValueError(f"{name}:{key} disagrees with configured vertical grid")
             if "lat" in archive:
                 lat = archive["lat"]

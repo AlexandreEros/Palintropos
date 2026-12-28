@@ -12,7 +12,7 @@ import pytest
 
 from tropoi.representation.visual.gpu_viewer import contours, display, figures, icons, theme, wording
 from tropoi.representation.visual.gpu_viewer.archive import describe, gauss_nodes
-from tropoi.representation.visual.gpu_viewer.catalog import COORDS, NATIVE, QUANTITIES
+from tropoi.representation.visual.gpu_viewer.catalog import COORDS, NATIVE, QUANTITIES, TWINS
 from tropoi.representation.visual.gpu_viewer.controls import KEYS, SWITCHES
 from tropoi.representation.visual.gpu_viewer.layout import SMALLEST, Layout
 from tropoi.representation.visual.gpu_viewer.state import ROLE_BUTTONS, State
@@ -26,7 +26,7 @@ BEFORE = {"arch_prev": "arch_prev", "arch_next": "arch_next", "lines": "lines", 
           "domain": "domain:spectral", "limits:sweep": "limits:sweep", "limits:frame": "limits:frame",
           "limits:manual": "limits:manual", "field:lo": "field:lo", "field:hi": "field:hi", "field:step": "field:step",
           **{f"c:{c}": f"c:{c}" for c in COORDS}, **{f"r:{c}:{b}": f"r:{c}:{b}" for c in COORDS for b in ROLE_BUTTONS},
-          **{f"q:{q.id}": f"q:{q.id}" for q in QUANTITIES.values() if q.listed and q.id != "free_surface_geopotential"}}
+          **{f"q:{q.id}": f"q:{q.id}" for q in QUANTITIES.values() if q.listed and q.id != "free_surface_geopotential" and q.id not in TWINS.values()}}
 #: the keys its on_key_press handled, with Z for the vertical coordinate and F for frequency, and the label of each on its tag
 KEYS_BEFORE = dict(SPACE="Space", LEFT="←", RIGHT="→", UP="↑↓", DOWN="↑↓", PLUS="+", EQUAL="+", NUM_ADD="+", MINUS="−",
                    NUM_SUBTRACT="−", ESCAPE="Esc", **{k: k for k in "QAINKWRVCOMBPDEGLSHZF"})

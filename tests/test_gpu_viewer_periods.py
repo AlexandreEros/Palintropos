@@ -6,9 +6,11 @@ oscillations, whose transform has three terms.
 """
 from __future__ import annotations
 
+import builtins
 import itertools
 import math
 import subprocess
+import symtable
 import sys
 import types
 from pathlib import Path
@@ -163,6 +165,16 @@ def test_what_has_no_frequencies():
             periods.check({**selection(T), **more})
 
 
+def test_times_rounded_to_whole_seconds_are_even():
+    """As in the output of ROCKE-3D for THAI, whose spacings are 21081 and 21082 s."""
+    exact = np.arange(250) * 21081.6
+    assert periods.spacing(np.round(exact)) == pytest.approx(21081.6, rel=1e-5)
+    one_late = exact.copy()
+    one_late[100] += 60.0
+    with pytest.raises(SelectionError, match="even intervals"):
+        periods.spacing(one_late)
+
+
 # -- the coordinate --------------------------------------------------------------------
 
 def test_a_selection_has_frequency_only_when_asked_for():
@@ -214,6 +226,58 @@ def test_a_quantity_without_even_times_loses_it_until_another_has_them():
     assert s.role["frequency"] == "none" and "frequency" not in s.selection() and "elevation" in s.set_role("frequency", "x")
     s.set_quantity("temperature")
     assert s.role["frequency"] == "slice"
+
+
+def other_model(levels):
+    """Another model's zonal wind on ``levels`` (hPa), with times rounded to whole seconds."""
+    from dataclasses import replace
+
+    from tropoi.representation.visual.gpu_viewer.archive import GridField
+    from tropoi.representation.visual.gpu_viewer.external import LEVEL, SOLVER
+    from tropoi.representation.visual.gpu_viewer.terrain import Terrain
+    lat, lon = np.linspace(-88.0, 88.0, 45), np.arange(72) * 5.0 - 180.0
+    nodes = lat, np.cos(np.radians(lat)), lon
+    field = GridField("external_u", ((0, 1),), np.round(np.arange(250) * 21081.6), levels, None, LEVEL, nodes)
+    return replace(BEN2, solver=SOLVER, fields={}, grids={"external_u": field}, times=field.times, nodes=nodes, l_max=0,
+                   full_levels=field.levels, interfaces=None, vertical=LEVEL, nlat=45, nlon=72,
+                   terrain=Terrain("not described", known=False))
+
+
+def test_the_output_of_another_model_has_frequencies():
+    """Its values are gridded and its levels have no mean: the coordinate works, and what it lacks is refused in words."""
+    s = State(other_model(np.linspace(1.0, 900.0, 40)))
+    assert s.quantity == "external_u" and not s.set_frequency(True) and s.role["frequency"] == "slice"
+    assert periods.windows(s.info.times, s.selection()).f.size == 1
+    assert not s.allowed("vertical", "mean")[0] and "layers" in s.allowed("vertical", "mean")[1]
+    s.set_role("frequency", "x")
+    w = periods.windows(s.info.times, s.selection())
+    assert w.f.size == 125 and 1 / w.f[0] == pytest.approx(250 * 21081.6, rel=1e-4)
+    assert wording.title(s) and all(wording.row_text(s, c) for c in s.coords())
+
+
+def test_the_next_run_opens_at_the_same_pressure_place_and_period():
+    """From one model to another, and back to a run in σ or on a surface of constant pressure."""
+    def after(info, old, ps=None):
+        s = State(info, old.quantity)
+        s.ps = ps
+        s.keep(old)
+        return s
+    one, two, ps = other_model(np.linspace(1.0, 900.0, 40)), other_model(np.geomspace(0.1, 1000.0, 51)), (9e4, 1.1e5, 1e5)
+    a = State(one)
+    a.set_frequency(True)
+    a.value.update(vertical=250.0, latitude=60.0, longitude=-120.0, frequency=1 / (14.7 * DAY))
+    b = after(two, a)
+    assert b.pressure() == pytest.approx(25000.0) and b.role["frequency"] == "slice" and b.frequency() == a.frequency()
+    level = b.selection()["vertical"]["level"]
+    assert level == np.abs(two.full_levels - 250.0).argmin()
+    assert (b.value["latitude"], b.value["longitude"]) == (60.0, -120.0)
+    ours = after(BEN2, b, ps)
+    assert ours.quantity == "u" and ours.info.vertical == "σ" and ours.value["vertical"] == pytest.approx(0.25, rel=0.02)
+    ours.set_vertical("pressure")
+    ours.set_pressure(3e4)
+    back = after(BEN2, after(one, ours), ps)
+    assert back.info.vertical == "pressure" and back.value["vertical"] == pytest.approx(3e4)
+    assert after(BEN2, a).pressure() is None              # not read for it: its own middle level, as before
 
 
 def test_it_goes_along_to_the_coefficients_and_back():
@@ -354,6 +418,19 @@ def test_the_command_line_says_what_it_cannot_open(words, why, capsys, monkeypat
     monkeypatch.setitem(sys.modules, "cupy", None)
     assert main(["viewer", str(EXAMPLES / "W5.trop"), *words]) != 0
     assert why in capsys.readouterr().err
+
+
+def test_every_name_the_viewer_uses_is_defined():
+    """Without CuPy the modules that draw cannot be imported here, so a name missing from an import would go unseen."""
+    def used(table):
+        yield from (n.get_name() for n in table.get_symbols() if n.is_referenced() and n.is_global())
+        for child in table.get_children():
+            yield from used(child)
+    package = Path(periods.__file__).parent
+    for path in sorted(package.glob("*.py")):
+        table = symtable.symtable(path.read_text(encoding="utf-8"), str(path), "exec")
+        own = {n.get_name() for n in table.get_symbols() if n.is_assigned() or n.is_imported() or n.is_namespace()}
+        assert not set(used(table)) - own - set(dir(builtins)) - {"__file__", "__name__"}, path.name
 
 
 def test_the_mathematics_needs_no_cupy():

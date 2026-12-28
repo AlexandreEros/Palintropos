@@ -9,7 +9,7 @@ from __future__ import annotations
 
 from typing import NamedTuple
 
-from .catalog import COORDS
+from .catalog import COORDS, TWINS
 from .controls import KEYS, LIMIT_MODES
 from .state import DERIVED, FLUXES, ROLE_BUTTONS, STORED, SURFACE
 
@@ -273,7 +273,7 @@ class Layout:
 
 
 #: the button that serves two quantities (the geopotential of either model)
-SHARED = dict(free_surface_geopotential="geopotential")
+SHARED = dict(free_surface_geopotential="geopotential", **{t: q for q, t in TWINS.items()})
 #: how a key is written on its tag, where its name will not do
 NAMES = dict(do_play="Space", do_step_on="→", do_step_back="←", do_select_up="↑↓", do_faster="+", do_slower="−")
 #: the shortcuts whose control comes and goes

@@ -853,6 +853,18 @@ Frame times in the 1360 × 760 window, medians of 100 frames of each, every fram
 A map of one frequency plays at 50 to 60 frames per second. Plots with an axis of time synthesise every window, 100 or more, in each frame. The limits of the
 whole run take 48 such frames, or 12 where another slice has the track: the window stands still for 0.3 to 0.5 s on Ben 1, and for 1.2 to 2.5 s on Williamson 5, when a plot changes to or from one of these.
 
+### Other climate models
+
+The four models of THAI Ben 1 as `.gcm` files (244 to 250 states of their own grids, up to 90 × 144 × 41), against the host in double precision
+([`periods-gcm.txt`](results/periods-gcm.txt)): maps of one frequency differ by at most 7.7 × 10⁻⁷ of the largest value, spectra of
+the power averaged over the sphere by 1.3 × 10⁻⁷. The wind speed of the UM was not compared. In the window, every quantity, role and value was shown
+for ROCKE-3D (179 views) and the UM (167), with no text cut off or overlapping. The five atmospheres in turn, 61 days of
+the eastward wind near 250 hPa: the variance per octave is largest at 15.2 days in ExoCAM and the UM, 10.2 in LMD-G, 7.6 in ROCKE-3D and
+8.8 in Palintropos. In a window of 61 days the nearest periods to 15.2 are 12.2 and 20.3.
+
+A quantity is read when it is first shown: 6 to 14 s for most, 86 s for the wind speed of the UM from a disk of Windows, and then
+stays in GPU memory until another needs the room.
+
 ## Native Windows
 
 Everything above ran under WSL2. The same MX110 was then used from Windows

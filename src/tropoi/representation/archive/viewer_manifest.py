@@ -5,6 +5,7 @@ from pathlib import Path
 from tropoi.representation.archive.airless import READER as AIRLESS_READER
 from tropoi.representation.archive.airless import AirlessArchive, is_airless_archive
 from tropoi.representation.archive.capsule import open_storage
+from tropoi.representation.archive.external import is_external
 from tropoi.representation.archive.trop import is_trop, unpacked
 from tropoi.representation.archive.local_resource import resource
 from tropoi.representation.archive.radiative import FORMAT, RadiativeStorage
@@ -157,6 +158,8 @@ def _columns_manifest(root):
 def viewer_manifest(directory):
     """Describe one explicit archive. All resource references are archive-relative."""
     root = Path(directory).resolve(strict=True)
+    if is_external(root):
+        raise ValueError(f"{root}: output of another climate model; the GPU viewer opens it (tropoi viewer {root.name})")
     if is_trop(root):
         root = unpacked(root)
     if not root.is_dir():

@@ -23,6 +23,16 @@ software, never a planetary result:
 
 ### Added
 
+- **opt-in** — **One capsule from a run and its continuation**: `tropoi finalize RUN_DIR FORK_DIR
+  --out FILE.trop` joins them, storing the state they share once and keeping the records of both.
+- **opt-in** — **A radiative run can stop itself in radiative balance**, judged on multi-orbit
+  means and their trend, **or at the end of a given orbit** (`time.stop`), write 32-bit
+  results (`output.precision`), save the fluxes of chosen states (`output.radiation_steps`), leave
+  the ground to the checkpoints (`output.ground`), keep its last checkpoint beside the rolling ones
+  (`output.keep_final_checkpoint`) and end as a directory (`--no-capsule`). Defaults, recorded
+  configuration hashes and computed states are unchanged ([README](README.md#outputs-and-saved-runs)).
+- **production** — **A radiative checkpoint is enough to restart from**: it carries its run's
+  configuration, so `--fork-from` and `--continue-from` accept the file without its directory.
 - **production** — **A completed run is one `.trop` file.** BVE, SWE, PE, Held–Suarez and
   radiative runs now end as `runs/<run>.trop`, a ZIP file with `atmosphere.npy`,
   `surface.npy` (which now holds ln pₛ), `substrate.npy` and `radiation.npy`, five axes
@@ -48,6 +58,11 @@ software, never a planetary result:
   and the physics may be changed; the grids, the ground's cells and the time step may not.
   `fork.json` and the capsule record the parent, its SHA-256, the changed fields and that the
   run is not a replay. `--continue-from` is unchanged.
+- **opt-in** — **`tropoi import-gcm`** keeps the published NetCDF output of another climate model
+  in one `.gcm` file, with every value and attribute, and `tropoi viewer` shows it on the
+  model's own grid, beside Palintropos runs. It reads ExoCAM, LMD-G, ROCKE-3D and UM output as
+  published by THAI. A `.gcm` file is not a run: no command starts, continues, forks or finalizes from it
+  ([format](docs/ARCHITECTURE.md#output-of-other-climate-models)).
 - **tooling** — **One command installs everything**: `uv sync --extra viewer`, from a lock
   file, with Python 3.13, pyglet and, on Linux, the CUDA 11.8 libraries (also alone, as the
   `cuda` extra). They are found without `LD_LIBRARY_PATH`. Python 3.14 is refused at
@@ -91,8 +106,9 @@ software, never a planetary result:
   ([guide](src/tropoi/representation/visual/gpu_viewer/README.md)).
 - **opt-in** — **Temporal frequency in the GPU viewer** (F, or `--slice frequency=14.5d`): a coordinate like the
   others, for maps of the magnitude and phase of one period, spectra, spectrograms, waves by zonal
-  wavenumber and sense, and coherence with a point, of any quantity saved at even intervals
-  ([guide](src/tropoi/representation/visual/gpu_viewer/README.md#frequency)).
+  wavenumber and sense, and coherence with a point, of any quantity saved at even intervals, in runs and in
+  `.gcm` files ([guide](src/tropoi/representation/visual/gpu_viewer/README.md#frequency)). From one model's file to the next the
+  viewer stays at the same pressure, latitude and longitude.
 
 - **opt-in** — `tropoi run EXPERIMENT --continue-from PARENT/checkpoints/checkpoint-s<step>.npz`
   (radiative models) continues another run exactly, in a new run directory, with different

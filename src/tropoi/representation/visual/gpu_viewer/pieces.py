@@ -119,7 +119,7 @@ class Plot(Piece):
         p, kind, boxes = at.plot, lay["kind"], at.controls(s)
         room = boxes["lines"].x - p.x - 20
         name, symbol = title(s)
-        t = c.text("title", p.x, 24, name, 13, TEXT, bold=True, room=room - 40, brief=brief(name))
+        t = c.text("title", p.x, 24, name, 13, TEXT, bold=True, room=room - 56, brief=brief(name))
         c.text("symbol", p.x + t.content_width + 10, 24, symbol, 13, SOFT, room=room - t.content_width - 10)
         unit = unit_text(units(s), e)
         # buttons
@@ -515,7 +515,7 @@ class Panel(Piece):
         c, at, info = self.canvas, self.at, s.archive
         y = at.run_y
         c.text("run", at.x, y[0], info.root.stem, 11, TEXT, bold=True, room=at.inner - 96, shorten=True)
-        c.text("model", at.x, y[1], run_text(info), 8, TEXT, room=at.inner)
+        c.text("model", at.x, y[1], run_text(info), 8, TEXT, room=at.inner, brief=run_text(info).rpartition(" · ")[0])
         c.text("id", at.x, y[2], info.run_id, 7.5, DIM, room=at.inner, shorten=True)
         self.button("arch_prev", self.boxes["arch_prev"], "‹", size=11, enabled=runs > 1, plain=True)
         self.button("arch_next", self.boxes["arch_next"], "›", size=11, enabled=runs > 1, plain=True)
@@ -538,9 +538,10 @@ class Panel(Piece):
             c.text("n:" + qid, box.x + 33, box.cy, name, 8, colour, room=box.w - 33)
         for k, text in ((0, "Longwave"), (3, "Shortwave")):
             box = self.boxes["q:" + FLUXES[k][0]]
-            c.text("h:" + text, box.x - 4, box.cy, text, 7.5, SOFT if FLUXES[k][0] in there else DIM, "right")
+            c.text("h:" + text, box.x - 4, box.cy, text, 7.5, SOFT if here(s.archive, FLUXES[k][0]) in there else DIM, "right")
         for qid, text in FLUXES:
-            self.button("q:" + qid, self.boxes["q:" + qid], text, qid == s.quantity, qid in there, 7.5, plain=True)
+            shown = here(s.archive, qid)
+            self.button("q:" + qid, self.boxes["q:" + qid], text, shown == s.quantity, shown in there, 7.5, plain=True)
 
     def coordinates(self, s):
         c, at, st = self.canvas, self.at, self.st
@@ -602,7 +603,10 @@ class Panel(Piece):
         now, choices = s.info.vertical, s.vertical_choices()
         self.group("vertical", [self.boxes["vertical:" + v] for v in VERTICALS])
         for v, text in zip(VERTICALS, ("σ", "Pressure", "Height", "Depth")):
-            self.button("vertical:" + v, self.boxes["vertical:" + v], text, there and now == v, v in choices, plain=True)
+            box = self.boxes["vertical:" + v]
+            if v == "σ" and s.archive.vertical == "level":      # another model's levels have its place
+                v, text = "level", "Lev"
+            self.button("vertical:" + v, box, text, there and now == v, v in choices, plain=True)
         levels = there and now not in SURFACES        # what follows is about native levels
         axis = levels and s.role["vertical"] in ("x", "y")
         self.button("sigma", self.boxes["sigma"], "Log axis", s.sigma_scale == "log" and there and now != "height", there and now != "height")
