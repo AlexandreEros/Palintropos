@@ -83,10 +83,10 @@ flowchart LR
     p_tropoi_orun_oswe -->|1| n_tropoi_orun_olifecycle
     n_tropoi_orun_oconsolidate -->|1| p_tropoi_orepresentation_oarchive
     n_tropoi_orun_oconsolidate -.->|1| p_tropoi_orun_oheld__suarez
-    n_tropoi_orun_ocontinuation -->|1| p_tropoi_orepresentation_oarchive
+    n_tropoi_orun_ocontinuation -->|2| p_tropoi_orepresentation_oarchive
     n_tropoi_orun_ocontinuation -.->|1| p_tropoi_orun_oheld__suarez
     n_tropoi_orun_ofinalize -.->|1| p_tropoi_ophysics
-    n_tropoi_orun_ofinalize -->|3| p_tropoi_orepresentation_oarchive
+    n_tropoi_orun_ofinalize -->|4| p_tropoi_orepresentation_oarchive
     n_tropoi_orun_ofinalize -.->|1| p_tropoi_orun_oheld__suarez
     n_tropoi_orun_ofinalize -.->|1| p_tropoi_orun_oradiative
     n_tropoi_orun_ofinalize -.->|1| p_tropoi_ospatial_ogrids

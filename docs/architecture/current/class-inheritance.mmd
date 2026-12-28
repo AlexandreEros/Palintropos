@@ -26,6 +26,20 @@ classDiagram
     class c_tropoi_orepresentation_oarchive_ocapsule_oCapsuleError["CapsuleError (representation.archive.capsule)"]
     c_tropoi_orepresentation_oarchive_ocapsule_oCapsuleError : external base ValueError
     class c_tropoi_orepresentation_oarchive_ocapsule_oCapsuleLayoutError["CapsuleLayoutError (representation.archive.capsule)"]
+    class c_tropoi_orepresentation_oarchive_oexternal_oExternal["External (representation.archive.external)"]
+    c_tropoi_orepresentation_oarchive_oexternal_oExternal : +#95;#95;enter#95;#95;()
+    c_tropoi_orepresentation_oarchive_oexternal_oExternal : +#95;#95;exit#95;#95;()
+    c_tropoi_orepresentation_oarchive_oexternal_oExternal : +#95;#95;init#95;#95;()
+    c_tropoi_orepresentation_oarchive_oexternal_oExternal : +close()
+    c_tropoi_orepresentation_oarchive_oexternal_oExternal : +verify()
+    class c_tropoi_orepresentation_oarchive_oexternal_oReader["Reader (representation.archive.external)"]
+    c_tropoi_orepresentation_oarchive_oexternal_oReader : +#95;#95;init#95;#95;()
+    c_tropoi_orepresentation_oarchive_oexternal_oReader : +#95;fill()
+    c_tropoi_orepresentation_oarchive_oexternal_oReader : +#95;open()
+    c_tropoi_orepresentation_oarchive_oexternal_oReader : +#95;physical()
+    c_tropoi_orepresentation_oarchive_oexternal_oReader : +array()
+    c_tropoi_orepresentation_oarchive_oexternal_oReader : +chunks()
+    c_tropoi_orepresentation_oarchive_oexternal_oReader : +quantity()
     class c_tropoi_orepresentation_oarchive_oinitial__state_oInitialStateError["InitialStateError (representation.archive.initial#95;state)"]
     c_tropoi_orepresentation_oarchive_oinitial__state_oInitialStateError : external base ValueError
     class c_tropoi_orepresentation_oarchive_oprepared__terrain_oPreparedTerrainError["PreparedTerrainError (representation.archive.prepared#95;terrain)"]
@@ -172,6 +186,7 @@ classDiagram
     c_tropoi_ophysics_oradiation_okdist_o__CorrelatedK <|-- c_tropoi_ophysics_oradiation_okdist_oCorrelatedKLongwave
     c_tropoi_ophysics_oradiation_okdist_o__CorrelatedK <|-- c_tropoi_ophysics_oradiation_okdist_oCorrelatedKShortwave
     c_tropoi_orepresentation_oarchive_ocapsule_oCapsuleError <|-- c_tropoi_orepresentation_oarchive_ocapsule_oCapsuleLayoutError
+    c_tropoi_orepresentation_oarchive_oexternal_oReader <|-- c_tropoi_orepresentation_oarchive_oexternal_oExternal
     c_tropoi_orepresentation_oarchive_oinitial__state_oInitialStateError <|-- c_tropoi_orepresentation_oarchive_oprepared__terrain_oPreparedTerrainError
     c_tropoi_orepresentation_oarchive_oschema_oSchemaError <|-- c_tropoi_orepresentation_oarchive_oschema_oUnknownSchemaVersionError
     c_tropoi_orepresentation_oarchive_oschema_oSchemaError <|-- c_tropoi_orepresentation_oarchive_oschema_oUnsupportedConventionError
