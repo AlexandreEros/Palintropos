@@ -89,6 +89,10 @@ software, never a planetary result:
   under `runs/` to choose from. Needs a CUDA GPU and the new `viewer` extra (pyglet).
   `tropoi view` (Viewer 3.1) is unchanged and still covers quantities this one does not
   ([guide](src/tropoi/representation/visual/gpu_viewer/README.md)).
+- **opt-in** — **Temporal frequency in the GPU viewer** (F, or `--slice frequency=14.5d`): a coordinate like the
+  others, for maps of the magnitude and phase of one period, spectra, spectrograms, waves by zonal
+  wavenumber and sense, and coherence with a point, of any quantity saved at even intervals
+  ([guide](src/tropoi/representation/visual/gpu_viewer/README.md#frequency)).
 
 - **opt-in** — `tropoi run EXPERIMENT --continue-from PARENT/checkpoints/checkpoint-s<step>.npz`
   (radiative models) continues another run exactly, in a new run directory, with different

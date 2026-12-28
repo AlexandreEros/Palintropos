@@ -808,6 +808,43 @@ The window went on drawing and counting. A viewer in that state cannot recover, 
 should be opened again, and closing it ends the process at once (checked with an event that never finishes, not
 in a real case).
 
+## Frequency
+
+`run.sh periods` compares each kind of plot with NumPy in double precision on the synthesis of the host, for the Williamson 5 sample
+(361 states, L63) and the 100 orbits of THAI Ben 1 (601 states, L22, 40 levels). Differences are shares of the
+largest value. Raw output, with the frame times below: [`periods.txt`](results/periods.txt).
+
+| Largest difference | Williamson 5 | Ben 1 |
+|---|---|---|
+| Maps of one frequency, from coefficients | 2.5 × 10⁻⁶ | 1.4 × 10⁻⁶ |
+| Maps of wind speed and kinetic energy | 5.7 × 10⁻⁶ | 1.0 × 10⁻⁶ |
+| Map of surface pressure | | 2.7 × 10⁻⁴ |
+| Power by time and frequency at a point | 9.5 × 10⁻⁷ | 6.2 × 10⁻⁷ |
+| Zonal mean of power by frequency and latitude | 3.0 × 10⁻⁷ | 5.2 × 10⁻⁷ |
+| Coherence with a point, 7 windows | 8.2 × 10⁻⁶ | 8.9 × 10⁻⁷ |
+| Power by order and frequency, both senses | 2.3 × 10⁻⁷ | 2.5 × 10⁻⁷ |
+
+Surface pressure is the exponential of ln pₛ in 32 bits, about 11.5, whose oscillation is 0.0016: its rounding is what remains. The power
+of the coefficients summed over orders and frequencies is the variance of the field over the sphere to the six digits
+printed, in both runs.
+
+Frame times in the 1360 × 760 window, medians of 120 frames of each, every frame a new value of what plays:
+
+| Perspective | Williamson 5 (ms) | Ben 1 (ms) |
+|---|---|---|
+| `map_play_time` (to compare) | 12.4 | 12.1 |
+| `waves_map_play_frequency` | 20.0 | 16.6 |
+| `waves_map_play_window` | 16.9 | 16.5 |
+| `waves_map_kinetic_energy_play_frequency` | 19.0 | 19.0 |
+| `order_vs_frequency_play_sigma` | | 17.4 |
+| `latitude_vs_frequency_play_longitude` | 20.6 | 19.4 |
+| `coherence_map_play_frequency` | 81 | 38 |
+| `spectrogram_play_latitude` | 179 | 60 |
+| `latitude_vs_time_play_frequency` | 263 | 48 |
+| `zonal_mean_power_vs_frequency_play_sigma` | | 73 |
+
+A map of one frequency plays at 50 to 60 frames per second. Plots with an axis of time synthesise every window, 100 or more, in each frame.
+
 ## Native Windows
 
 Everything above ran under WSL2. The same MX110 was then used from Windows
