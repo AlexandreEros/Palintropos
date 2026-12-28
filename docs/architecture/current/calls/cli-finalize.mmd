@@ -12,6 +12,10 @@ flowchart LR
         n_tropoi_orepresentation_oarchive_ocapsule_oCapsuleStorage{{"CapsuleStorage"}}
         n_tropoi_orepresentation_oarchive_ocapsule_oopen__storage["open#95;storage()"]
     end
+    subgraph g_tropoi_orepresentation_oarchive_oexternal["representation.archive.external"]
+        n_tropoi_orepresentation_oarchive_oexternal_ois__external["is#95;external()"]
+        n_tropoi_orepresentation_oarchive_oexternal_orefuse["refuse()"]
+    end
     subgraph g_tropoi_orepresentation_oarchive_olocal__resource["representation.archive.local#95;resource"]
         n_tropoi_orepresentation_oarchive_olocal__resource_oresource["resource()"]
     end
@@ -93,6 +97,7 @@ flowchart LR
     n_tropoi_orepresentation_oarchive_oviewer__manifest_o__derived__fields --> n_tropoi_orepresentation_ovisual_oquantities_oviewer__presentation
     n_tropoi_orepresentation_oarchive_oviewer__manifest_oviewer__manifest --> n_tropoi_orepresentation_oarchive_oairless_ois__airless__archive
     n_tropoi_orepresentation_oarchive_oviewer__manifest_oviewer__manifest --> n_tropoi_orepresentation_oarchive_ocapsule_oopen__storage
+    n_tropoi_orepresentation_oarchive_oviewer__manifest_oviewer__manifest --> n_tropoi_orepresentation_oarchive_oexternal_ois__external
     n_tropoi_orepresentation_oarchive_oviewer__manifest_oviewer__manifest --> n_tropoi_orepresentation_oarchive_olocal__resource_oresource
     n_tropoi_orepresentation_oarchive_oviewer__manifest_oviewer__manifest --> n_tropoi_orepresentation_oarchive_oschema_oStateSchema_ofrom__manifest__dict
     n_tropoi_orepresentation_oarchive_oviewer__manifest_oviewer__manifest --> n_tropoi_orepresentation_oarchive_otrop_ois__trop
@@ -137,6 +142,7 @@ flowchart LR
     n_tropoi_orun_ofinalize_o__state__plan --> n_tropoi_orun_ofinalize_o__nothing
     n_tropoi_orun_ofinalize_o__state__plan --> n_tropoi_orun_ofinalize_o__spectral
     n_tropoi_orun_ofinalize_o__state__plan --> n_tropoi_orun_ofinalize_o__variable
+    n_tropoi_orun_ofinalize_ofinalize__run --> n_tropoi_orepresentation_oarchive_oexternal_orefuse
     n_tropoi_orun_ofinalize_ofinalize__run -->|instantiate| n_tropoi_orepresentation_oarchive_otrop_oTropWriter
     n_tropoi_orun_ofinalize_ofinalize__run -->|instantiate| n_tropoi_orun_ofinalize_oFinalizeError
     n_tropoi_orun_ofinalize_ofinalize__run --> n_tropoi_orun_ofinalize_o__compare

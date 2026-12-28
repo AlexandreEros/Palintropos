@@ -27,6 +27,12 @@
     {
       "kind": "inherits",
       "position": 0,
+      "source": "tropoi.representation.archive.external.External",
+      "target": "tropoi.representation.archive.external.Reader"
+    },
+    {
+      "kind": "inherits",
+      "position": 0,
       "source": "tropoi.representation.archive.prepared_terrain.PreparedTerrainError",
       "target": "tropoi.representation.archive.initial_state.InitialStateError"
     },
@@ -2060,6 +2066,82 @@
     },
     {
       "decorators": [],
+      "external_bases": [],
+      "id": "tropoi.representation.archive.external.External",
+      "members": [
+        {
+          "kind": "method",
+          "name": "__enter__"
+        },
+        {
+          "kind": "method",
+          "name": "__exit__"
+        },
+        {
+          "kind": "method",
+          "name": "__init__"
+        },
+        {
+          "kind": "method",
+          "name": "close"
+        },
+        {
+          "kind": "method",
+          "name": "verify"
+        }
+      ],
+      "module": "tropoi.representation.archive.external",
+      "qualname": "External"
+    },
+    {
+      "decorators": [],
+      "external_bases": [
+        "ValueError"
+      ],
+      "id": "tropoi.representation.archive.external.ExternalError",
+      "members": [],
+      "module": "tropoi.representation.archive.external",
+      "qualname": "ExternalError"
+    },
+    {
+      "decorators": [],
+      "external_bases": [],
+      "id": "tropoi.representation.archive.external.Reader",
+      "members": [
+        {
+          "kind": "method",
+          "name": "__init__"
+        },
+        {
+          "kind": "method",
+          "name": "_fill"
+        },
+        {
+          "kind": "method",
+          "name": "_open"
+        },
+        {
+          "kind": "method",
+          "name": "_physical"
+        },
+        {
+          "kind": "method",
+          "name": "array"
+        },
+        {
+          "kind": "method",
+          "name": "chunks"
+        },
+        {
+          "kind": "method",
+          "name": "quantity"
+        }
+      ],
+      "module": "tropoi.representation.archive.external",
+      "qualname": "Reader"
+    },
+    {
+      "decorators": [],
       "external_bases": [
         "RuntimeError"
       ],
@@ -4075,6 +4157,27 @@
       ],
       "module": "tropoi.representation.visual.gpu_viewer.engine",
       "qualname": "Uploader"
+    },
+    {
+      "decorators": [],
+      "external_bases": [],
+      "id": "tropoi.representation.visual.gpu_viewer.external.ExternalGrids",
+      "members": [
+        {
+          "kind": "method",
+          "name": "__init__"
+        },
+        {
+          "kind": "method",
+          "name": "get"
+        },
+        {
+          "kind": "method",
+          "name": "values"
+        }
+      ],
+      "module": "tropoi.representation.visual.gpu_viewer.external",
+      "qualname": "ExternalGrids"
     },
     {
       "decorators": [],
