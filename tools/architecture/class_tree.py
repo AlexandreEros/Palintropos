@@ -97,7 +97,10 @@ def without_private(nodes: list[Node]) -> list[Node]:
     def private(node):
         return node is not None and node.kind == "class" and (
             node.name.startswith("_") or private(by_id.get(node.parent)))
-    return _with_classes([node for node in nodes if not private(node)])
+    public = [node for node in nodes if not private(node)]
+    # Of the files and directories, only those that this empties go: any other is for the check to find.
+    emptied = {node.id for node in _with_classes(nodes)} - {node.id for node in _with_classes(public)}
+    return [node for node in public if node.id not in emptied]
 
 
 def mermaid_id(identity: str) -> str:
