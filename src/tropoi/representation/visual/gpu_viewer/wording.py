@@ -183,7 +183,7 @@ def samples(lay, sel=None) -> str:
 # -- the panel -----------------------------------------------------------------------
 def run_text(info) -> str:
     if info.solver == "external":
-        return " · ".join((EXTERNAL.format(info.manifest["external"]), f"{info.nlat} × {info.nlon}", f"{info.nlev} levels",
+        return " · ".join((EXTERNAL.format(info.manifest["external"]), f"{info.nlat} × {info.nlon} × {info.nlev}",
                            f"{info.times.size} states"))
     out = [MODELS.get(info.solver, info.solver.upper()), f"L = {info.l_max}"]
     return " · ".join(out + ([f"{info.nlev} levels"] if info.nlev else []) + [f"{info.times.size} states"])
