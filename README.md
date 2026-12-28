@@ -370,6 +370,19 @@ diagnostics are always written, whatever `--plot` selects.
 Radiative runs save the fluxes less often than the states, every fourth saved state
 by default; `output.radiation_interval_steps = N` saves them every N steps instead.
 Fluxes are computed by the steps, so there are none at `t = 0`.
+`output.radiation_steps = [0, 122, 610]` saves instead the fluxes of the states at those steps,
+0 being the initial state, and always those of the last state.
+
+**Spin-ups.** `time.stop = {kind = "toa_equilibrium", limit_w_m2 = 1.0, hold_orbits = 10,
+window_orbits = 10, confidence = 0.95}` ends a radiative run at the first orbit whose recent
+history forecasts a balanced top of the atmosphere (a line through the last `window_orbits` orbit
+means, and its joint prediction interval for the next `hold_orbits`); `time.duration` is then the
+longest it may run. The orbit means and forecasts are in `events.jsonl`.
+`output.precision = "single"` writes everything but the checkpoints as 32-bit floats,
+`output.ground = false` leaves the ground below the skin to the checkpoints, and
+`output.keep_final_checkpoint = true` keeps the last checkpoint beside the
+`output.keep_checkpoints` rolling ones. A checkpoint carries its run's configuration, so
+`--fork-from` needs only that one file. With `--no-capsule` the result stays a directory.
 
 **Inspect a run from the shell.** This works without a GPU and never
 initializes CUDA:

@@ -355,9 +355,10 @@ def test_a_continuation_with_another_cadence_reproduces_its_parent(tmp_path, mon
     child_cfg = _tiny_run_config(state_every_steps=6, state_every_days=2,
                                  radiation_every_steps=5,
                                  checkpoint_every_days=2, keep_checkpoints=3)
+    later = {"output_precision", "save_ground", "radiation_steps", "keep_final_checkpoint"}
     assert set(numerical_difference(child_cfg.to_dict(), parent.cfg.to_dict())) == set()
     assert {k for k, v in child_cfg.to_dict().items()
-            if parent.cfg.to_dict().get(k) != v} == OBSERVATION_FIELDS[CONFIG_SCHEMA]
+            if parent.cfg.to_dict().get(k) != v} == OBSERVATION_FIELDS[CONFIG_SCHEMA] - later
     child = rx.RadiativeRun(child_cfg, tmp_path / "child", continue_from=ckpt, **quiet)
     assert child.parent.basis == "same-commit"
     assert child.run()["status"] == "completed"

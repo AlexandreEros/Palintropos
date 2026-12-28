@@ -94,6 +94,10 @@ def add_run_arguments(parser: argparse.ArgumentParser) -> None:
     parser.add_argument("--allow-dirty", action="store_true",
                         help="Run from a modified source tree (recorded in provenance).")
     add_retention_argument(parser)
+    parser.add_argument("--no-capsule", action="store_true",
+                        help="Radiative models: the completed run stays a directory "
+                             "(config.json, series.json, checkpoints/, states/, samples/) and no "
+                             ".trop is made. 'tropoi finalize' can make it later.")
     parser.add_argument("--workers", type=int, default=1,
                         help="Airless: CPU worker processes for host-side work.")
 
@@ -148,7 +152,9 @@ def run_command(argv) -> int:
                      f"{resolved.model}")
     if args.fork_from is not None and resolved.model != "radiative":
         parser.error(f"--fork-from is available for radiative models, not {resolved.model}")
-    control = RunControl(out=args.out, until=args.until, max_wall_hours=args.max_wall_hours,
+    if args.no_capsule and resolved.model != "radiative":
+        parser.error(f"--no-capsule is available for radiative models, not {resolved.model}")
+    control = RunControl(no_capsule=args.no_capsule, out=args.out, until=args.until, max_wall_hours=args.max_wall_hours,
                          allow_dirty=args.allow_dirty, workers=args.workers,
                          continue_from=args.continue_from, fork_from=args.fork_from,
                          keep_intermediates=args.keep_intermediates)
