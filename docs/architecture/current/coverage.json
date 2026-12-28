@@ -122,11 +122,12 @@
     }
   },
   "discovered": {
-    "classes": 317,
+    "classes": 321,
     "cli_handlers": {
       "cli-capsule-command": "tropoi.cli.capsule._command",
       "cli-finalize": "tropoi.cli.main._cmd_finalize",
       "cli-gen": "tropoi.cli.main._cmd_gen",
+      "cli-import-gcm": "tropoi.cli.main._cmd_import_gcm",
       "cli-inspect": "tropoi.cli.main._cmd_inspect",
       "cli-list-experiments": "tropoi.cli.main._cmd_list_experiments",
       "cli-list-models": "tropoi.cli.main._cmd_list_models",
@@ -284,16 +285,16 @@
         "tropoi.temporal.hooks.rk4_real_axis_limit"
       ]
     },
-    "functions": 2826,
-    "modules": 254,
+    "functions": 2860,
+    "modules": 256,
     "packages": 33
   },
   "limits": {
     "call_sites": {
-      "builtin": 6393,
-      "external": 4247,
-      "internal": 5313,
-      "unresolved": 7185
+      "builtin": 6481,
+      "external": 4321,
+      "internal": 5399,
+      "unresolved": 7326
     },
     "dynamic_import_sites": {
       "tropoi.representation.archive.writer": 1,
@@ -486,6 +487,15 @@
         ],
         "roots": [
           "tropoi.cli.main._cmd_gen"
+        ]
+      },
+      "cli-import-gcm": {
+        "packages": [
+          "tropoi.cli",
+          "tropoi.representation.archive"
+        ],
+        "roots": [
+          "tropoi.cli.main._cmd_import_gcm"
         ]
       },
       "cli-inspect": {
@@ -734,14 +744,14 @@
         ]
       }
     },
-    "classes": 317,
-    "classes_in_inheritance_overview": 36,
+    "classes": 321,
+    "classes_in_inheritance_overview": 38,
     "containment": {
-      "class": 317,
-      "module": 146,
+      "class": 321,
+      "module": 148,
       "package": 27
     },
-    "modules": 254,
+    "modules": 256,
     "package_pages": 33
   },
   "rules": {

@@ -624,7 +624,10 @@ def load_initial_state(path) -> InitialState:
     ``state_schema`` block (re-derived and compared), the coefficient
     conventions, and finally the identity digest.
     """
+    from tropoi.representation.archive.external import refuse
     from tropoi.representation.archive.trop import is_trop, unpacked
+    if external := refuse(path, "start a run from"):
+        raise InitialStateError(external)
     directory = pathlib.Path(path)
     if is_trop(directory):                   # a custom run: the state it started from
         directory = unpacked(directory) / "initial_state"

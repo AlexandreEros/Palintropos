@@ -46,6 +46,7 @@ src/tropoi/
 │   ├── diagnostics/         per-core recorders, CSV/NPZ records and diagnostic figures
 │   ├── archive/             capsule reader (open_simulation), versioned schema, run-directory writer,
 │   │                        the .trop capsule format (trop.py, CPU-only),
+│   │                        output of other climate models (external.py, CPU-only),
 │   │                        saved resolved initial states (initial_state.py, CPU-only),
 │   │                        saved prepared terrain (prepared_terrain.py, CPU-only),
 │   │                        Held–Suarez experiment directories (held_suarez.py, CPU-only),
@@ -407,6 +408,24 @@ The GPU viewer reads the arrays directly. Readers written for run directories
 (`TROPOI_CACHE_DIR`), removed when the process ends; its layout is that of a run directory,
 below. Airless runs are independent columns without an atmosphere and keep only their
 last cycles, so they still end as a directory.
+
+#### Output of other climate models
+
+`tropoi import-gcm FILE.nc ... --out NAME.gcm` keeps the published NetCDF output of another
+model in one `.gcm` file (`representation/archive/external.py`, format
+`palintropos.external-gcm/1`): every variable with its stored bits, dimensions and
+attributes, and for each source its size, SHA-256, address, licence and citation. It is a ZIP file of
+NumPy arrays and `external.json`. Only the byte order of the numbers may change.
+
+`display` in `external.json` says how `tropoi viewer` reads the model's own variables:
+names, units, grid, level order and area weights. It is separate from the data, and nothing is
+regridded: the viewer shows the model's own columns and levels. The layouts known are
+those of ExoCAM, LMD-G, ROCKE-3D and the UM as published by THAI. A file of another
+layout, or one that ends before its data does, is refused.
+
+A `.gcm` file is not a run. It has no configuration, spectral state or checkpoint, so
+`--continue-from`, `--fork-from`, `--initial-state` and `tropoi finalize` refuse it, and the
+viewer offers no spectral view of it.
 
 A run directory holds its evidence (configuration and manifest, saved
 states, time axis, `diagnostics/`), any image products explicitly requested

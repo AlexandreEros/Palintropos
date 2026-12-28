@@ -33,6 +33,7 @@ from typing import Callable, Iterable, Optional
 
 import numpy as np
 
+from tropoi.representation.archive.external import refuse
 from tropoi.representation.archive.trop import SUFFIX, Trop, TropError, TropWriter
 
 __all__ = ["FinalizeError", "capsule_path", "completed_capsule", "finalize_run"]
@@ -458,6 +459,8 @@ def finalize_run(run_dir, *, keep_intermediates: bool = False,
 
     ``published`` is called with the capsule once it is in place and before
     the directory goes (the run lifecycle moves its pointer there)."""
+    if external := refuse(run_dir, "finalize"):
+        raise FinalizeError(external)
     run_dir = Path(run_dir).absolute()
     target = capsule_path(run_dir)
     plan, document = _plan(run_dir)
