@@ -95,6 +95,11 @@ class Piece:
             c.rect(f"k:{name}:{k}", Box(round(box.x + f * box.w) - 3, box.cy - tall / 2, 6, tall), TEXT, 5, 3)
 
 
+def brief(name):
+    """A title without what the line under it also says, or the plot shows: a point is marked there."""
+    return re.sub(" of its oscillations| with .*", "", name)
+
+
 class Plot(Piece):
     """Title, the plot's buttons and its axes."""
     name = "plot"
@@ -114,7 +119,7 @@ class Plot(Piece):
         p, kind, boxes = at.plot, lay["kind"], at.controls(s)
         room = boxes["lines"].x - p.x - 20
         name, symbol = title(s)
-        t = c.text("title", p.x, 24, name, 13, TEXT, bold=True, room=room - 40)
+        t = c.text("title", p.x, 24, name, 13, TEXT, bold=True, room=room - 40, brief=brief(name))
         c.text("symbol", p.x + t.content_width + 10, 24, symbol, 13, SOFT, room=room - t.content_width - 10)
         unit = unit_text(units(s), e)
         # buttons
@@ -266,6 +271,9 @@ class Plot(Piece):
                 c.text("ylabel", box.cx, box.y - 9, label, 8, SOFT, turn=-90)
 
 
+SPARE = r" \(native [^)]*\)|, strength: magnitude| · interpolated first(?= · )| geopotential(?= height)"      # what a long line leaves out
+
+
 class About(Piece):
     """The line under the title: what the plot shows or, while a label is dragged, what letting go gives."""
     name = "about"
@@ -291,7 +299,7 @@ class About(Piece):
         p = self.at.plot
         text = self.line(fr, lims, e)
         self.canvas.text("about", p.x, 51, text, 8, TEXT if self.controls.carried() else SOFT, room=p.w,
-                         brief=re.sub(r" \(native [^)]*\)|, strength: magnitude", "", text))
+                         brief=re.sub(SPARE, "", text))
 
 
 class Carried(Piece):

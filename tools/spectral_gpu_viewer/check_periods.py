@@ -8,11 +8,16 @@ Differences are printed as shares of the largest value; no threshold decides. Fr
 """
 from __future__ import annotations
 
+import io
 import time
+import zipfile
 
 import cupy as cp
 import numpy as np
+from check_surfaces import context_of, reference, reference_height
 
+from tropoi.representation.archive.capsule import open_storage
+from tropoi.representation.diagnostics.pe_surfaces import pressure_columns
 from tropoi.representation.visual.gpu_viewer import periods
 from tropoi.representation.visual.gpu_viewer.archive import GpuArchive
 from tropoi.representation.visual.gpu_viewer.catalog import QUANTITIES, SelectionError, available
@@ -73,6 +78,40 @@ def whole(eng, sel, points):
     return v[0] * np.exp(1j * np.radians(v[1]))
 
 
+def check_native(eng, info, qid, log):
+    """A gridded quantity, on its nodes: the run's own array."""
+    grid = eng.info.grids[qid]
+    with (zipfile.ZipFile(eng.info.root) if eng.info.root.is_file() else open(eng.info.root)) as z:
+        array = np.load(io.BytesIO(z.read(next(n for n in z.namelist() if n.endswith(f"{grid.array}.npy")))))
+    level = 0 if grid.levels is None else grid.levels.size // 2
+    x = sum(sign * array[:, variable, level].real.astype(np.float64) for variable, sign in grid.planes)
+    sel = dict(quantity=qid, time=dict(role="reduce", op="mean", first=0, last=grid.times.size - 1), latitude=dict(role="y"),
+               longitude=dict(role="x"), frequency=dict(role="fixed", value=7.3 / (grid.times.size * periods.spacing(grid.times))),
+               vertical=dict(role="none") if grid.levels is None else dict(role="fixed", level=level))
+    want = transformed(x, periods.windows(grid.times, sel), "amplitude")[0, 0]
+    got = whole(eng, sel, None)
+    ways = {(a, b): np.roll(want[::a], b, axis=1) for a in (1, -1) for b in (0, want.shape[1] // 2)}
+    best = min(ways, key=lambda k: np.abs(got - ways[k]).max())          # the array's own order of nodes
+    log(f"  {qid}, on its nodes: {misfit(got, ways[best])}" + (f" (nodes reordered {best})" if best != (1, 0) else ""))
+
+
+def check_surfaces_of(eng, info, every, at, map_, log):
+    """On a surface of constant pressure and of constant height: every state interpolated by pe_surfaces, then transformed."""
+    storage, context = open_storage(info.root), context_of(info)
+    p, z = 250e2, 5000.0
+    on = {"pressure": [], "height": []}
+    for i in range(info.times.size):
+        columns = pressure_columns(np.asarray(storage.frame(i)), context, LAT, LON, vorticity_divergence=False)
+        on["pressure"].append(reference(columns, p, context.r_dry)[0])
+        on["height"].append(reference_height(columns, z * context.gravity, context.r_dry)[0])
+    for kind, value in (("pressure", p), ("height", z)):
+        for qid in ("temperature", "wind_speed"):
+            sel = dict(quantity=qid, time=every, frequency=at, vertical={"role": "fixed", kind: value}, **map_)
+            want = transformed(np.stack([o[qid] for o in on[kind]]), periods.windows(info.times, sel), "amplitude")[0, 0]
+            got = whole(eng, sel, dict(latitude=LAT, longitude=LON))
+            log(f"  {qid} at {f'{p / 100:.0f} hPa' if kind == 'pressure' else f'{z / 1000:.0f} km'}: {misfit(got, want)}")
+
+
 def check_archive(info, log):
     arch = GpuArchive(info, log=lambda *_: None)
     eng = Engine(arch)
@@ -100,6 +139,12 @@ def check_archive(info, log):
                 v = _Values(eng, {**sel, "value": "amplitude"}, points, w)
                 Z = eng.fetch(v.complex(slice(0, 1), slice(0, 1)))
             log(f"    synthesised first, then transformed: {misfit(Z[0, 0, 0], want)}")
+
+    for qid in ("surface_temperature", "ground_temperature"):
+        if qid in here:
+            check_native(eng, info.on(QUANTITIES[qid]), qid, log)
+    if info.interfaces is not None and S <= 100:         # the reference takes the whole column of every state
+        check_surfaces_of(eng, info, every, at, map_, log)
 
     qid = "zeta"
     x = host.field(qid)

@@ -304,7 +304,7 @@ role of time says where the window is:
 
 | Time | Windows | With frequency as a slice | With frequency as an axis |
 |---|---|---|---|
-| mean | the whole range, or shorter ones that overlap by half | a map of one oscillation | its spectrum against latitude, σ, ... |
+| mean | the whole range, or shorter ones that overlap by half (two of them by more, if they are longer than half the range) | a map of one oscillation | its spectrum against latitude, σ, ... |
 | slice | one, which slides through the run as time plays | how the map changes | how the spectrum changes |
 | axis | up to 240 along the axis | when that oscillation is present | a spectrogram |
 
@@ -400,7 +400,7 @@ levels are never drawn: a finer interval is coarsened, and the window says so.
 **Limits.** These set the colours of a field and the value axis of a line.
 
 - *Whole run:* the range over all values of the slice that has the track. For a field this is
-  12 coarse samples, so an unsampled extreme can saturate. For a line it is
+  12 coarse samples (48 of a frequency), so an unsampled extreme can saturate. For a line it is
   every saved state or native level, unless that exceeds 16 M samples.
 - *This frame:* the range of each frame.
 - *Manual:* the typed minimum and maximum. Typing either one selects this

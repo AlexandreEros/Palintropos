@@ -1,8 +1,8 @@
 """Frequencies in time: which windows of saved states a selection takes and what they are multiplied by (no CuPy).
 
 With the coordinate ``frequency`` in a selection, time says where a window of saved states lies: at one place,
-at each place along an axis, or, for a mean, at several places that cover the range and overlap by half. Each
-window x has its mean and straight-line trend removed and is multiplied by a Hann taper h; its transform is
+at each place along an axis, or, for a mean, at several places that cover the range and overlap by half (two
+overlap by more, where a third does not fit). Each window x has its mean and straight-line trend removed and is multiplied by a Hann taper h; its transform is
 X(f) = sum_j h_j x_j exp(-2 pi i f t_j). Two things are drawn from it:
 
     magnitude and phase   2 |X| / sum h, the amplitude of a steady oscillation at f, and its phase in the

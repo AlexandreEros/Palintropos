@@ -1,6 +1,6 @@
 # Measured results: GPU viewer
 
-These are the measurements behind `tropoi viewer`, taken 20–24 Dec 2026.
+These are the measurements behind `tropoi viewer`, taken 20–28 Dec 2026.
 The raw outputs are in [`results/`](results/), and every number below
 comes from those files.
 
@@ -811,39 +811,47 @@ in a real case).
 ## Frequency
 
 `run.sh periods` compares each kind of plot with NumPy in double precision on the synthesis of the host, for the Williamson 5 sample
-(361 states, L63) and the 100 orbits of THAI Ben 1 (601 states, L22, 40 levels). Differences are shares of the
+(361 states, L63), the 100 orbits of THAI Ben 1 (601 states, L22, 40 levels) and the THAI Ben 2 sample (25 states over 3 days).
+Pressure and height are compared with `pe_surfaces.py` at each state, gridded quantities with the run's own array. Differences are shares of the
 largest value. Raw output, with the frame times below: [`periods.txt`](results/periods.txt).
 
-| Largest difference | Williamson 5 | Ben 1 |
-|---|---|---|
-| Maps of one frequency, from coefficients | 2.5 × 10⁻⁶ | 1.4 × 10⁻⁶ |
-| Maps of wind speed and kinetic energy | 5.7 × 10⁻⁶ | 1.0 × 10⁻⁶ |
-| Map of surface pressure | | 2.7 × 10⁻⁴ |
-| Power by time and frequency at a point | 9.5 × 10⁻⁷ | 6.2 × 10⁻⁷ |
-| Zonal mean of power by frequency and latitude | 3.0 × 10⁻⁷ | 5.2 × 10⁻⁷ |
-| Coherence with a point, 7 windows | 8.2 × 10⁻⁶ | 8.9 × 10⁻⁷ |
-| Power by order and frequency, both senses | 2.3 × 10⁻⁷ | 2.5 × 10⁻⁷ |
+| Largest difference | Williamson 5 | Ben 1 | Ben 2 |
+|---|---|---|---|
+| Maps of one frequency, from coefficients | 2.5 × 10⁻⁶ | 1.4 × 10⁻⁶ | 3.1 × 10⁻⁵ |
+| Maps of wind speed and kinetic energy | 5.7 × 10⁻⁶ | 1.0 × 10⁻⁶ | 1.4 × 10⁻⁴ |
+| Map of surface pressure | | 2.7 × 10⁻⁴ | 0.066 |
+| Surface temperature, on its nodes | | 4.2 × 10⁻⁶ | 2.1 × 10⁻⁴ |
+| Ground temperature, on its nodes | | | 0.0051 |
+| Temperature and wind speed at 250 hPa | | | 0.0065 |
+| Temperature and wind speed at 5 km | | | 0.0016 |
+| Power by time and frequency at a point | 9.5 × 10⁻⁷ | 6.2 × 10⁻⁷ | 6.7 × 10⁻⁷ |
+| Zonal mean of power by frequency and latitude | 3.0 × 10⁻⁷ | 5.2 × 10⁻⁷ | 2.6 × 10⁻⁷ |
+| Coherence with a point | 8.2 × 10⁻⁶ | 8.9 × 10⁻⁷ | 6.7 × 10⁻⁶ |
+| Power by order and frequency, both senses | 2.3 × 10⁻⁷ | 2.5 × 10⁻⁷ | 1.9 × 10⁻⁷ |
 
-Surface pressure is the exponential of ln pₛ in 32 bits, about 11.5, whose oscillation is 0.0016: its rounding is what remains. The power
-of the coefficients summed over orders and frequencies is the variance of the field over the sphere to the six digits
-printed, in both runs.
+Coefficients are transformed as differences from the first saved state. Values that are synthesised first keep the rounding of
+the whole value in 32 bits, which shows where the oscillation is small beside it: surface pressure oscillates by 2.8 Pa of 10⁵ in the
+three days of Ben 2, with an error of 0.18 Pa, and ground temperature by 0.002 K, with one of 0.00001 K. The raw output also has the
+quantities of the first row by that second route. The power of the coefficients summed over orders and frequencies is the variance of
+the field over the sphere to the six digits printed, in the three runs.
 
-Frame times in the 1360 × 760 window, medians of 120 frames of each, every frame a new value of what plays:
+Frame times in the 1360 × 760 window, medians of 100 frames of each, every frame a new value of what plays:
 
 | Perspective | Williamson 5 (ms) | Ben 1 (ms) |
 |---|---|---|
-| `map_play_time` (to compare) | 12.4 | 12.1 |
-| `waves_map_play_frequency` | 20.0 | 16.6 |
-| `waves_map_play_window` | 16.9 | 16.5 |
-| `waves_map_kinetic_energy_play_frequency` | 19.0 | 19.0 |
-| `order_vs_frequency_play_sigma` | | 17.4 |
-| `latitude_vs_frequency_play_longitude` | 20.6 | 19.4 |
-| `coherence_map_play_frequency` | 81 | 38 |
+| `map_play_time` (to compare) | 12.5 | 13.1 |
+| `waves_map_play_frequency` | 20.1 | 16.5 |
+| `waves_map_play_window` | 16.9 | 15.6 |
+| `waves_map_kinetic_energy_play_frequency` | 19.1 | 19.8 |
+| `order_vs_frequency_play_sigma` | | 16.9 |
+| `latitude_vs_frequency_play_longitude` | 20.7 | 19.0 |
+| `coherence_map_play_frequency` | 82 | 38 |
 | `spectrogram_play_latitude` | 179 | 60 |
-| `latitude_vs_time_play_frequency` | 263 | 48 |
-| `zonal_mean_power_vs_frequency_play_sigma` | | 73 |
+| `latitude_vs_time_play_frequency` | 262 | 47 |
+| `zonal_mean_power_vs_frequency_play_sigma` | | 74 |
 
-A map of one frequency plays at 50 to 60 frames per second. Plots with an axis of time synthesise every window, 100 or more, in each frame.
+A map of one frequency plays at 50 to 60 frames per second. Plots with an axis of time synthesise every window, 100 or more, in each frame. The limits of the
+whole run take 48 such frames, or 12 where another slice has the track: the window stands still for 0.3 to 0.5 s on Ben 1, and for 1.2 to 2.5 s on Williamson 5, when a plot changes to or from one of these.
 
 ## Native Windows
 

@@ -1,4 +1,5 @@
-# run.sh periods, then run.sh view --measure (120 frames of each), MX110 under WSL. Williamson 5 sample, then the 100 orbits of THAI Ben 1
+# run.sh periods, then run.sh view --measure (100 frames of each), one process at a time, MX110 under WSL.
+# The Williamson 5 sample, the THAI Ben 2 sample, the 100 orbits of THAI Ben 1.
 
 20261223T131741Z_williamson5_rot23p93h_gl96x192_l63_dt1h_bf17418c_b1848ae7: 361 saved states 0.04167 days apart
 maps of one frequency, magnitude and phase as one complex number:
@@ -20,23 +21,61 @@ coefficients, each frequency in both senses:
   power by order and frequency: max 2.3e-07, rms 4e-09 of 6.02e-13
   its sum 7.89738e-12; the variance of the field, mean over the sphere, 7.89738e-12
 frame times (ms), each frequency new:
-  map of one frequency: first 11.4, then 4.8
-  map of its power: first 3.6, then 3.6
-  map, a window at a time: first 4.6, then 5.1
-  map of coherence: first 54.1, then 54.0
-  frequency by latitude, zonal mean of power: first 294.8, then 131.9
-  spectrogram of a point: first 89.2, then 75.3
-  map of kinetic energy's: first 409.1, then 7.0
+  map of one frequency: first 11.5, then 4.9
+  map of its power: first 3.7, then 3.6
+  map, a window at a time: first 4.5, then 5.1
+  map of coherence: first 54.2, then 54.0
+  frequency by latitude, zonal mean of power: first 291.8, then 131.7
+  spectrogram of a point: first 89.3, then 75.5
+  map of kinetic energy's: first 408.6, then 7.1
 refused as it should be: the window is as long as the range: a shorter one can move along the time axis
 in the 1360 x 760 window:
-  map_play_time                          median 12.39 ms (81 FPS) p99 24.28 ms  over 16.7 ms: 12.8%
-  waves_map_play_frequency               median 19.98 ms (50 FPS) p99 29.10 ms  over 16.7 ms: 100.0%
-  waves_map_play_window                  median 16.93 ms (59 FPS) p99 26.48 ms  over 16.7 ms: 61.5%
-  waves_map_kinetic_energy_play_frequency median 19.04 ms (53 FPS) p99 28.55 ms  over 16.7 ms: 100.0%
-  coherence_map_play_frequency           median 81.01 ms (12 FPS) p99 92.59 ms  over 16.7 ms: 100.0%
-  latitude_vs_frequency_play_longitude   median 20.62 ms (49 FPS) p99 29.22 ms  over 16.7 ms: 100.0%
-  spectrogram_play_latitude              median 179.42 ms (6 FPS) p99 188.29 ms  over 16.7 ms: 100.0%
-  latitude_vs_time_play_frequency        median 262.64 ms (4 FPS) p99 286.55 ms  over 16.7 ms: 100.0%
+  map_play_time                          median 12.49 ms (80 FPS) p99 27.15 ms  over 16.7 ms: 16.9%
+  waves_map_play_frequency               median 20.06 ms (50 FPS) p99 29.65 ms  over 16.7 ms: 100.0%
+  waves_map_play_window                  median 16.91 ms (59 FPS) p99 27.15 ms  over 16.7 ms: 61.8%
+  waves_map_kinetic_energy_play_frequency median 19.12 ms (52 FPS) p99 28.33 ms  over 16.7 ms: 98.9%
+  coherence_map_play_frequency           median 82.39 ms (12 FPS) p99 94.43 ms  over 16.7 ms: 100.0%
+  latitude_vs_frequency_play_longitude   median 20.71 ms (48 FPS) p99 28.53 ms  over 16.7 ms: 100.0%
+  spectrogram_play_latitude              median 179.40 ms (6 FPS) p99 185.74 ms  over 16.7 ms: 100.0%
+  latitude_vs_time_play_frequency        median 262.28 ms (4 FPS) p99 287.25 ms  over 16.7 ms: 100.0%
+
+dev-thai-ben2-ck-layer-linear-sand: 25 saved states 0.125 days apart
+maps of one frequency, magnitude and phase as one complex number:
+  temperature: max 1.8e-05, rms 4.5e-06 of 0.0132
+    synthesised first, then transformed: max 0.0029, rms 0.0011 of 0.0132
+  zeta: max 2.7e-05, rms 6.6e-06 of 5.52e-08
+    synthesised first, then transformed: max 7.2e-05, rms 1.7e-05 of 5.52e-08
+  delta: max 1e-05, rms 2.6e-06 of 9.158e-08
+    synthesised first, then transformed: max 3.7e-05, rms 6.2e-06 of 9.158e-08
+  u: max 3.1e-05, rms 9.6e-06 of 0.0236
+    synthesised first, then transformed: max 0.0002, rms 4.7e-05 of 0.0236
+  ln_ps: max 5.3e-06, rms 1.7e-06 of 2.732e-05
+    synthesised first, then transformed: max 0.07, rms 0.03 of 2.732e-05
+  surface_pressure: max 0.066, rms 0.03 of 2.777
+  wind_speed: max 1.1e-05, rms 2.8e-06 of 0.433
+  kinetic_energy: max 0.00014, rms 2e-05 of 1.478
+  surface_temperature, on its nodes: max 0.00021, rms 5.5e-05 of 0.0532 (nodes reordered (-1, 32))
+  ground_temperature, on its nodes: max 0.0051, rms 0.0015 of 0.001943 (nodes reordered (-1, 32))
+  temperature at 250 hPa: max 0.0065, rms 0.0015 of 0.01638
+  wind_speed at 250 hPa: max 0.0024, rms 0.00031 of 0.09301
+  temperature at 5 km: max 0.0016, rms 0.0004 of 0.03948
+  wind_speed at 5 km: max 9.7e-05, rms 2.8e-05 of 0.1032
+windows of 8 states of zeta:
+  power by time and frequency at a point: max 6.7e-07, rms 1.7e-07 of 3.985e-13
+  coherence with a point, 5 windows: max 6.7e-06, rms 1.4e-06 of 1
+  zonal mean of the power, frequency by latitude: max 2.6e-07, rms 2.8e-08 of 3.44e-11
+coefficients, each frequency in both senses:
+  power by order and frequency: max 1.9e-07, rms 1.1e-08 of 1.044e-12
+  its sum 1.73129e-11; the variance of the field, mean over the sphere, 1.73129e-11
+frame times (ms), each frequency new:
+  map of one frequency: first 4.0, then 3.3
+  map of its power: first 2.7, then 2.6
+  map, a window at a time: first 3.1, then 3.2
+  map of coherence: first 10.8, then 10.9
+  frequency by latitude, zonal mean of power: first 4.1, then 3.0
+  spectrogram of a point: first 3.4, then 3.3
+  map of kinetic energy's: first 5.9, then 2.2
+refused as it should be: the window is as long as the range: a shorter one can move along the time axis
 
 dev-thai-ben1-ck-layer-linear-sand: 601 saved states 1.017 days apart
 maps of one frequency, magnitude and phase as one complex number:
@@ -53,6 +92,7 @@ maps of one frequency, magnitude and phase as one complex number:
   surface_pressure: max 0.00027, rms 0.00011 of 162.4
   wind_speed: max 7.8e-07, rms 2.4e-07 of 1.785
   kinetic_energy: max 1e-06, rms 1.7e-07 of 20.15
+  surface_temperature, on its nodes: max 4.2e-06, rms 1.2e-06 of 4.314 (nodes reordered (-1, 32))
 windows of 150 states of zeta:
   power by time and frequency at a point: max 6.2e-07, rms 4.5e-08 of 1.365e-11
   coherence with a point, 7 windows: max 8.9e-07, rms 1.8e-07 of 1
@@ -61,22 +101,22 @@ coefficients, each frequency in both senses:
   power by order and frequency: max 2.5e-07, rms 4.5e-09 of 6.997e-13
   its sum 3.69589e-11; the variance of the field, mean over the sphere, 3.69589e-11
 frame times (ms), each frequency new:
-  map of one frequency: first 21.2, then 10.0
-  map of its power: first 7.8, then 8.4
-  map, a window at a time: first 8.3, then 2.7
-  map of coherence: first 20.6, then 21.2
-  frequency by latitude, zonal mean of power: first 47.3, then 28.1
-  spectrogram of a point: first 22.2, then 19.5
-  map of kinetic energy's: first 77.9, then 11.2
+  map of one frequency: first 21.2, then 9.7
+  map of its power: first 7.6, then 7.4
+  map, a window at a time: first 8.3, then 8.3
+  map of coherence: first 39.9, then 18.9
+  frequency by latitude, zonal mean of power: first 45.8, then 27.0
+  spectrogram of a point: first 21.0, then 19.2
+  map of kinetic energy's: first 76.9, then 11.1
 refused as it should be: the window is as long as the range: a shorter one can move along the time axis
 in the 1360 x 760 window:
-  map_play_time                          median 12.07 ms (83 FPS) p99 24.97 ms  over 16.7 ms: 12.8%
-  waves_map_play_frequency               median 16.64 ms (60 FPS) p99 25.88 ms  over 16.7 ms: 48.6%
-  waves_map_play_window                  median 16.51 ms (61 FPS) p99 34.41 ms  over 16.7 ms: 49.5%
-  waves_map_kinetic_energy_play_frequency median 18.98 ms (53 FPS) p99 30.06 ms  over 16.7 ms: 100.0%
-  coherence_map_play_frequency           median 38.00 ms (26 FPS) p99 49.06 ms  over 16.7 ms: 100.0%
-  latitude_vs_frequency_play_longitude   median 19.43 ms (51 FPS) p99 27.89 ms  over 16.7 ms: 100.0%
-  spectrogram_play_latitude              median 59.77 ms (17 FPS) p99 68.63 ms  over 16.7 ms: 100.0%
-  latitude_vs_time_play_frequency        median 47.81 ms (21 FPS) p99 72.82 ms  over 16.7 ms: 100.0%
-  zonal_mean_power_vs_frequency_play_sigma median 72.59 ms (14 FPS) p99 107.62 ms  over 16.7 ms: 100.0%
-  order_vs_frequency_play_sigma          median 17.35 ms (58 FPS) p99 30.37 ms  over 16.7 ms: 66.1%
+  map_play_time                          median 13.07 ms (77 FPS) p99 28.16 ms  over 16.7 ms: 16.9%
+  waves_map_play_frequency               median 16.45 ms (61 FPS) p99 29.26 ms  over 16.7 ms: 42.7%
+  waves_map_play_window                  median 15.60 ms (64 FPS) p99 26.87 ms  over 16.7 ms: 36.0%
+  waves_map_kinetic_energy_play_frequency median 19.83 ms (50 FPS) p99 30.65 ms  over 16.7 ms: 100.0%
+  coherence_map_play_frequency           median 38.14 ms (26 FPS) p99 50.91 ms  over 16.7 ms: 100.0%
+  latitude_vs_frequency_play_longitude   median 18.96 ms (53 FPS) p99 29.43 ms  over 16.7 ms: 100.0%
+  spectrogram_play_latitude              median 59.79 ms (17 FPS) p99 68.30 ms  over 16.7 ms: 100.0%
+  latitude_vs_time_play_frequency        median 46.88 ms (21 FPS) p99 57.98 ms  over 16.7 ms: 100.0%
+  zonal_mean_power_vs_frequency_play_sigma median 74.38 ms (13 FPS) p99 107.00 ms  over 16.7 ms: 100.0%
+  order_vs_frequency_play_sigma          median 16.93 ms (59 FPS) p99 25.65 ms  over 16.7 ms: 55.1%

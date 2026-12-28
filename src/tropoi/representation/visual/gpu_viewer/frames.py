@@ -150,7 +150,7 @@ class Frames:
         lo, hi = float(np.nanmin(mm[:, 0])), float(np.nanmax(mm[:, 1]))
         if s.periodic and s.spec_log:              # the slow drift and the fastest noise are many decades apart
             lo = max(lo, hi - DECADES)
-        elif s.waves:                              # magnitudes and shares: from none
+        elif s.periodic:                           # magnitudes and shares: from none
             lo = 0.0
         if s.q.signed and not s.waves and free is None:     # colours: zero at the centre
             a = max(abs(lo), abs(hi))

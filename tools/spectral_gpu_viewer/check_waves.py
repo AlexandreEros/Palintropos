@@ -5,6 +5,8 @@ from __future__ import annotations
 import numpy as np
 
 from check_window import Texts
+from tropoi.representation.visual.gpu_viewer.catalog import QUANTITIES
+from tropoi.representation.visual.gpu_viewer.pieces import brief
 
 
 class Waves(Texts):
@@ -15,6 +17,23 @@ class Waves(Texts):
     # -- what a user does ----------------------------------------------------------------
     def interact(self, st, s, key):
         s.set_quantity("zeta")
+        s.set_domain("spectral")                   # without frequency: limits are those of the scale, low to high
+        for value in ("power", "amplitude"):
+            self.click("value:" + value)
+            for log in (True, False):
+                s.spec_log = log
+                self.draw(2)
+                lo, hi = st["sweep"]
+                assert lo < hi and (hi < 0) == log, (value, log, lo, hi)
+            s.spec_log = True
+        s.set_domain("grid")
+        for q in QUANTITIES.values():              # titles, also of what this run has not saved
+            for tail in ("power of its oscillations", "amplitude of its oscillations", "coherence with 89.5°S 179°W"):
+                self.canvas.text("probe", 0, 0, f"{q.name}: {tail}", 13, bold=True, room=self.at.controls(s)["lines"].x
+                                 - self.at.plot.x - 60, brief=brief(f"{q.name}: {tail}"))
+                cut = {k: v for k, v in self.canvas.cut.items() if k[1] == "probe"}
+                assert not cut, cut
+        self.canvas.text("probe", 0, 0, "")
         self.draw(3)
         before = s.role
         self.press(key.F)
@@ -115,6 +134,19 @@ class Waves(Texts):
                         self.press(key.F1)
                         self.look(f"{k} {domain} {name} {value} window {s.window}")
             s.set_domain("grid")
+            for kind in s.vertical_choices()[1:] if k[2:] in ("temperature", "u") else ():
+                self.draw(2, dt=0.05)              # it is not taken while a frame is late
+                self.click("vertical:" + kind)
+                assert s.info.vertical == kind, st["msg"]
+                for n, name in enumerate(("map", "band", "series")):
+                    for value in ("amplitude", "power", "coherence"):
+                        s.chosen.update(views[name])
+                        s.op.update(longitude="mean", latitude="mean")
+                        s.window, s.spec_value = None if value != "coherence" else short, value
+                        s.settle()
+                        self.press(key.F1)
+                        self.look(f"{k} on {kind} {name} {value}")
+                self.click("vertical:σ")
             s.set_frequency(False)
         s.set_quantity("zeta")
         s.set_frequency(True)

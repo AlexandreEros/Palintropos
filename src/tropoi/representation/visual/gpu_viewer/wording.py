@@ -128,8 +128,6 @@ def title(s) -> tuple:
     """(name, symbol) of what the plot shows."""
     of = SPECTRA[s.quantity] if s.spectral else s.q
     name, symbol = of.name, SYMBOLS.get(of.id, of.symbol)
-    if s.periodic and len(name) > 30:
-        name = SHORT[of.id]
     if s.spectral:
         name += ": energy spectrum" if of.ke else ": power" if s.spec_value == "power" else ": coefficients"
         name += " of its oscillations" * s.periodic
@@ -197,8 +195,8 @@ def description(s, plan) -> str:
             where = f" over {range_text(s, c)}" if c in ("time", "frequency") or s.coord(c) != c or s.limited(c) else ""
             parts.append(f"{weights}{s.name(c)} {op_text(s, c)}{where}")
     if s.info.vertical in SURFACES and role["vertical"] != "none" and "reduce" in role.values():
-        parts.append("interpolated first, then " + "/".join(sorted({"averaged" if s.op[c] == "mean" else "reduced"
-                                                                     for c in COORDS if role[c] == "reduce"})))
+        then = "/".join(sorted({"averaged" if s.op[c] == "mean" else "reduced" for c in COORDS if role[c] == "reduce"}))
+        parts.append("interpolated first" + f", then {then}" * (not s.periodic))
     if s.periodic:
         parts += wave_notes(s)
     return " · ".join(parts)

@@ -120,6 +120,15 @@ def test_the_phase_of_a_steady_oscillation_is_that_of_every_window():
     assert w.starts.size > 50 and np.angle(amplitude[:, 0]) == pytest.approx(np.full(w.starts.size, 0.3), abs=1e-3)
 
 
+def test_the_lead_is_positive_for_what_peaks_first():
+    """cos(2 pi f (t + s)) has each crest ``s`` before cos(2 pi f t): it leads by 360 f s degrees."""
+    f, s = 10 / (24 * DT), 0.1 * 24 * DT / 10
+    w = periods.windows(T, selection(T, frequency=dict(role="fixed", value=f), window=24))
+    X, R = (transform(np.cos(2 * np.pi * f * (T + d)), w)[0][:, 0] for d in (s, 0.0))
+    lead = np.degrees(np.angle((X * R.conj()).sum()))              # the phase of coherence, as in transform.py
+    assert lead == pytest.approx(36.0, abs=0.5)
+
+
 def test_a_slice_of_time_stays_inside_the_run():
     for i in (0, 5, 50, N - 1):
         w = periods.windows(T, selection(T, dict(role="fixed", index=float(i)), window=21))
