@@ -4910,6 +4910,14 @@
         "function"
       ],
       "source": "tropoi.run.radiative.config",
+      "target": "tropoi.run.radiative.equilibrium"
+    },
+    {
+      "kind": "imports",
+      "scopes": [
+        "function"
+      ],
+      "source": "tropoi.run.radiative.config",
       "target": "tropoi.spatial.truncation"
     },
     {
@@ -4983,6 +4991,14 @@
       ],
       "source": "tropoi.run.radiative.experiment",
       "target": "tropoi.run.radiative.config"
+    },
+    {
+      "kind": "imports",
+      "scopes": [
+        "function"
+      ],
+      "source": "tropoi.run.radiative.experiment",
+      "target": "tropoi.run.radiative.equilibrium"
     },
     {
       "kind": "imports",
@@ -8681,6 +8697,22 @@
         "typing"
       ],
       "third_party_imports": []
+    },
+    {
+      "category": "code",
+      "dynamic_import_calls": 0,
+      "id": "tropoi.run.radiative.equilibrium",
+      "is_package": false,
+      "path": "tropoi/run/radiative/equilibrium.py",
+      "stdlib_imports": [
+        "__future__",
+        "math",
+        "typing"
+      ],
+      "third_party_imports": [
+        "numpy",
+        "scipy"
+      ]
     },
     {
       "category": "code",

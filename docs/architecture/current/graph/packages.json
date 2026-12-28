@@ -1206,8 +1206,8 @@
     },
     {
       "id": "tropoi.run.radiative",
-      "internal_edges": 6,
-      "modules": 4
+      "internal_edges": 8,
+      "modules": 5
     },
     {
       "id": "tropoi.run.swe",

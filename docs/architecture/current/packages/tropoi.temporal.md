@@ -133,6 +133,7 @@ classDiagram
     c_tropoi_otemporal_ocolumn__coupling_oColumnPhysicsCoupling : +#95;lowest#95;wind#95;speed()
     c_tropoi_otemporal_ocolumn__coupling_oColumnPhysicsCoupling : +budget#95;means()
     c_tropoi_otemporal_ocolumn__coupling_oColumnPhysicsCoupling : +columns()
+    c_tropoi_otemporal_ocolumn__coupling_oColumnPhysicsCoupling : +fluxes#95;of()
     c_tropoi_otemporal_ocolumn__coupling_oColumnPhysicsCoupling : +load#95;state#95;dict()
     c_tropoi_otemporal_ocolumn__coupling_oColumnPhysicsCoupling : +signature()
     c_tropoi_otemporal_ocolumn__coupling_oColumnPhysicsCoupling : +state#95;dict()

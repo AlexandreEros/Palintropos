@@ -47,6 +47,7 @@ flowchart LR
         n_tropoi_orun_ofinalize_o__Array{{"#95;Array"}}
         n_tropoi_orun_ofinalize_o__Plan{{"#95;Plan"}}
         n_tropoi_orun_ofinalize_o__compare["#95;compare()"]
+        n_tropoi_orun_ofinalize_o__events["#95;events()"]
         n_tropoi_orun_ofinalize_o__held__suarez__plan["#95;held#95;suarez#95;plan()"]
         n_tropoi_orun_ofinalize_o__invocations["#95;invocations()"]
         n_tropoi_orun_ofinalize_o__is__completed["#95;is#95;completed()"]
@@ -118,6 +119,7 @@ flowchart LR
     n_tropoi_orun_ofinalize_o__plan --> n_tropoi_orun_ofinalize_o__is__completed
     n_tropoi_orun_ofinalize_o__plan --> n_tropoi_orun_ofinalize_o__radiative__plan
     n_tropoi_orun_ofinalize_o__plan --> n_tropoi_orun_ofinalize_o__stack__plan
+    n_tropoi_orun_ofinalize_o__radiative__plan --> n_tropoi_orun_ofinalize_o__events
     n_tropoi_orun_ofinalize_o__radiative__plan --> n_tropoi_orun_ofinalize_o__state__plan
     n_tropoi_orun_ofinalize_o__radiative__plan --> n_tropoi_orun_oradiative_oconfig_oRadiativeConfig_ofrom__dict
     n_tropoi_orun_ofinalize_o__records -->|instantiate| n_tropoi_orun_ofinalize_oFinalizeError

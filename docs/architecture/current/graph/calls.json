@@ -987,6 +987,16 @@
     },
     {
       "kind": "instantiate",
+      "source": "tropoi.physics.column_model.ColumnPhysics._fluxes",
+      "target": "tropoi.physics.radiation.scheme.LowerBoundary"
+    },
+    {
+      "kind": "self",
+      "source": "tropoi.physics.column_model.ColumnPhysics.compute",
+      "target": "tropoi.physics.column_model.ColumnPhysics._fluxes"
+    },
+    {
+      "kind": "instantiate",
       "source": "tropoi.physics.column_model.ColumnPhysics.compute",
       "target": "tropoi.physics.column_model.PhysicsOutput"
     },
@@ -999,11 +1009,6 @@
       "kind": "instantiate",
       "source": "tropoi.physics.column_model.ColumnPhysics.compute",
       "target": "tropoi.physics.radiation.scheme.Column"
-    },
-    {
-      "kind": "instantiate",
-      "source": "tropoi.physics.column_model.ColumnPhysics.compute",
-      "target": "tropoi.physics.radiation.scheme.LowerBoundary"
     },
     {
       "kind": "call",
@@ -1024,6 +1029,16 @@
       "kind": "instantiate",
       "source": "tropoi.physics.column_model.ColumnPhysics.load_held_state",
       "target": "tropoi.physics.radiation.scheme.RadiativeFluxes"
+    },
+    {
+      "kind": "self",
+      "source": "tropoi.physics.column_model.ColumnPhysics.radiative_fluxes",
+      "target": "tropoi.physics.column_model.ColumnPhysics._fluxes"
+    },
+    {
+      "kind": "instantiate",
+      "source": "tropoi.physics.column_model.ColumnPhysics.radiative_fluxes",
+      "target": "tropoi.physics.radiation.scheme.Column"
     },
     {
       "kind": "constructor",
@@ -12853,6 +12868,11 @@
     {
       "kind": "call",
       "source": "tropoi.run.continuation.ReferenceComparison.file",
+      "target": "tropoi.run.continuation._at_common_precision"
+    },
+    {
+      "kind": "call",
+      "source": "tropoi.run.continuation.ReferenceComparison.file",
       "target": "tropoi.run.continuation._same_array"
     },
     {
@@ -12869,6 +12889,11 @@
       "kind": "self",
       "source": "tropoi.run.continuation.ReferenceComparison.final",
       "target": "tropoi.run.continuation.ReferenceComparison._save"
+    },
+    {
+      "kind": "call",
+      "source": "tropoi.run.continuation.ReferenceComparison.final",
+      "target": "tropoi.run.continuation._at_common_precision"
     },
     {
       "kind": "call",
@@ -14273,6 +14298,11 @@
     {
       "kind": "call",
       "source": "tropoi.run.experiment.models._radiative",
+      "target": "tropoi.run.experiment.models._count"
+    },
+    {
+      "kind": "call",
+      "source": "tropoi.run.experiment.models._radiative",
       "target": "tropoi.run.experiment.models._finalize"
     },
     {
@@ -14524,6 +14554,11 @@
       "kind": "call",
       "source": "tropoi.run.finalize._plan",
       "target": "tropoi.run.finalize._stack_plan"
+    },
+    {
+      "kind": "call",
+      "source": "tropoi.run.finalize._radiative_plan",
+      "target": "tropoi.run.finalize._events"
     },
     {
       "kind": "call",
@@ -15916,6 +15951,11 @@
       "target": "tropoi.run.radiative.config.RadiativeConfig._check_surface_layer_scheme"
     },
     {
+      "kind": "call",
+      "source": "tropoi.run.radiative.config.RadiativeConfig.__post_init__",
+      "target": "tropoi.run.radiative.equilibrium.check_stop"
+    },
+    {
       "kind": "self",
       "source": "tropoi.run.radiative.config.RadiativeConfig.canonical_json",
       "target": "tropoi.run.radiative.config.RadiativeConfig.to_dict"
@@ -16083,6 +16123,11 @@
     {
       "kind": "self",
       "source": "tropoi.run.radiative.experiment.RadiativeRun.__init__",
+      "target": "tropoi.run.radiative.experiment.RadiativeRun._write_radiation"
+    },
+    {
+      "kind": "self",
+      "source": "tropoi.run.radiative.experiment.RadiativeRun.__init__",
       "target": "tropoi.run.radiative.experiment.RadiativeRun._write_start_state"
     },
     {
@@ -16152,6 +16197,26 @@
     },
     {
       "kind": "call",
+      "source": "tropoi.run.radiative.experiment.RadiativeRun._advance_orbit",
+      "target": "tropoi.run.radiative.equilibrium.forecast"
+    },
+    {
+      "kind": "call",
+      "source": "tropoi.run.radiative.experiment.RadiativeRun._advance_orbit",
+      "target": "tropoi.run.radiative.equilibrium.settled"
+    },
+    {
+      "kind": "self",
+      "source": "tropoi.run.radiative.experiment.RadiativeRun._advance_orbit",
+      "target": "tropoi.run.radiative.experiment.RadiativeRun._event"
+    },
+    {
+      "kind": "call",
+      "source": "tropoi.run.radiative.experiment.RadiativeRun._advance_orbit",
+      "target": "tropoi.temporal.schedule.step_at"
+    },
+    {
+      "kind": "call",
       "source": "tropoi.run.radiative.experiment.RadiativeRun._days_reached",
       "target": "tropoi.temporal.schedule.last_report"
     },
@@ -16159,6 +16224,11 @@
       "kind": "call",
       "source": "tropoi.run.radiative.experiment.RadiativeRun._event",
       "target": "tropoi.run.held_suarez.experiment._now"
+    },
+    {
+      "kind": "call",
+      "source": "tropoi.run.radiative.experiment.RadiativeRun._output",
+      "target": "tropoi.run.radiative.experiment.single_precision"
     },
     {
       "kind": "call",
@@ -16224,6 +16294,11 @@
       "kind": "call",
       "source": "tropoi.run.radiative.experiment.RadiativeRun._save_sample",
       "target": "tropoi.run.held_suarez.checkpoint.atomic_write_bytes"
+    },
+    {
+      "kind": "self",
+      "source": "tropoi.run.radiative.experiment.RadiativeRun._save_sample",
+      "target": "tropoi.run.radiative.experiment.RadiativeRun._output"
     },
     {
       "kind": "call",
@@ -16342,6 +16417,11 @@
     },
     {
       "kind": "call",
+      "source": "tropoi.run.radiative.experiment.RadiativeRun._write_means",
+      "target": "tropoi.run.radiative.experiment.single_precision"
+    },
+    {
+      "kind": "call",
       "source": "tropoi.run.radiative.experiment.RadiativeRun._write_radiation",
       "target": "tropoi.run.held_suarez.checkpoint.atomic_write_bytes"
     },
@@ -16368,12 +16448,22 @@
     {
       "kind": "self",
       "source": "tropoi.run.radiative.experiment.RadiativeRun._write_states",
+      "target": "tropoi.run.radiative.experiment.RadiativeRun._output"
+    },
+    {
+      "kind": "self",
+      "source": "tropoi.run.radiative.experiment.RadiativeRun._write_states",
       "target": "tropoi.run.radiative.experiment.RadiativeRun._save_sample"
     },
     {
       "kind": "instantiate",
       "source": "tropoi.run.radiative.experiment.RadiativeRun.run",
       "target": "tropoi.run.held_suarez.experiment.RunError"
+    },
+    {
+      "kind": "self",
+      "source": "tropoi.run.radiative.experiment.RadiativeRun.run",
+      "target": "tropoi.run.radiative.experiment.RadiativeRun._advance_orbit"
     },
     {
       "kind": "self",
@@ -18736,6 +18826,11 @@
       "target": "tropoi.temporal.column_coupling._synthesize"
     },
     {
+      "kind": "self",
+      "source": "tropoi.temporal.column_coupling.ColumnPhysicsCoupling.fluxes_of",
+      "target": "tropoi.temporal.column_coupling.ColumnPhysicsCoupling.columns"
+    },
+    {
       "kind": "instantiate",
       "source": "tropoi.temporal.column_coupling.ColumnPhysicsCoupling.load_state_dict",
       "target": "tropoi.physics.substrate.SubstrateState"
@@ -20904,6 +20999,13 @@
       "type": "function"
     },
     {
+      "id": "tropoi.physics.column_model.ColumnPhysics._fluxes",
+      "kind": "method",
+      "module": "tropoi.physics.column_model",
+      "qualname": "ColumnPhysics._fluxes",
+      "type": "function"
+    },
+    {
       "id": "tropoi.physics.column_model.ColumnPhysics.adjust",
       "kind": "method",
       "module": "tropoi.physics.column_model",
@@ -20929,6 +21031,13 @@
       "kind": "method",
       "module": "tropoi.physics.column_model",
       "qualname": "ColumnPhysics.load_held_state",
+      "type": "function"
+    },
+    {
+      "id": "tropoi.physics.column_model.ColumnPhysics.radiative_fluxes",
+      "kind": "method",
+      "module": "tropoi.physics.column_model",
+      "qualname": "ColumnPhysics.radiative_fluxes",
       "type": "function"
     },
     {
@@ -34211,6 +34320,13 @@
       "type": "function"
     },
     {
+      "id": "tropoi.run.continuation._at_common_precision",
+      "kind": "function",
+      "module": "tropoi.run.continuation",
+      "qualname": "_at_common_precision",
+      "type": "function"
+    },
+    {
       "id": "tropoi.run.continuation._canonical_sha256",
       "kind": "function",
       "module": "tropoi.run.continuation",
@@ -35310,6 +35426,13 @@
       "type": "function"
     },
     {
+      "id": "tropoi.run.experiment.models._switch",
+      "kind": "function",
+      "module": "tropoi.run.experiment.models",
+      "qualname": "_switch",
+      "type": "function"
+    },
+    {
       "id": "tropoi.run.experiment.models._until_day",
       "kind": "function",
       "module": "tropoi.run.experiment.models",
@@ -35419,6 +35542,13 @@
       "kind": "function",
       "module": "tropoi.run.finalize",
       "qualname": "_compare",
+      "type": "function"
+    },
+    {
+      "id": "tropoi.run.finalize._events",
+      "kind": "function",
+      "module": "tropoi.run.finalize",
+      "qualname": "_events",
       "type": "function"
     },
     {
@@ -36696,6 +36826,27 @@
       "type": "function"
     },
     {
+      "id": "tropoi.run.radiative.equilibrium.check_stop",
+      "kind": "function",
+      "module": "tropoi.run.radiative.equilibrium",
+      "qualname": "check_stop",
+      "type": "function"
+    },
+    {
+      "id": "tropoi.run.radiative.equilibrium.forecast",
+      "kind": "function",
+      "module": "tropoi.run.radiative.equilibrium",
+      "qualname": "forecast",
+      "type": "function"
+    },
+    {
+      "id": "tropoi.run.radiative.equilibrium.settled",
+      "kind": "function",
+      "module": "tropoi.run.radiative.equilibrium",
+      "qualname": "settled",
+      "type": "function"
+    },
+    {
       "id": "tropoi.run.radiative.experiment.RadiativeRun",
       "kind": "class",
       "module": "tropoi.run.radiative.experiment",
@@ -36714,6 +36865,13 @@
       "kind": "method",
       "module": "tropoi.run.radiative.experiment",
       "qualname": "RadiativeRun._admit_fork",
+      "type": "function"
+    },
+    {
+      "id": "tropoi.run.radiative.experiment.RadiativeRun._advance_orbit",
+      "kind": "method",
+      "module": "tropoi.run.radiative.experiment",
+      "qualname": "RadiativeRun._advance_orbit",
       "type": "function"
     },
     {
@@ -36742,6 +36900,13 @@
       "kind": "method",
       "module": "tropoi.run.radiative.experiment",
       "qualname": "RadiativeRun._mean_window_start",
+      "type": "function"
+    },
+    {
+      "id": "tropoi.run.radiative.experiment.RadiativeRun._output",
+      "kind": "method",
+      "module": "tropoi.run.radiative.experiment",
+      "qualname": "RadiativeRun._output",
       "type": "function"
     },
     {
@@ -36847,6 +37012,13 @@
       "kind": "function",
       "module": "tropoi.run.radiative.experiment",
       "qualname": "ground_energy_residuals",
+      "type": "function"
+    },
+    {
+      "id": "tropoi.run.radiative.experiment.single_precision",
+      "kind": "function",
+      "module": "tropoi.run.radiative.experiment",
+      "qualname": "single_precision",
       "type": "function"
     },
     {
@@ -40018,6 +40190,13 @@
       "kind": "method",
       "module": "tropoi.temporal.column_coupling",
       "qualname": "ColumnPhysicsCoupling.columns",
+      "type": "function"
+    },
+    {
+      "id": "tropoi.temporal.column_coupling.ColumnPhysicsCoupling.fluxes_of",
+      "kind": "method",
+      "module": "tropoi.temporal.column_coupling",
+      "qualname": "ColumnPhysicsCoupling.fluxes_of",
       "type": "function"
     },
     {
