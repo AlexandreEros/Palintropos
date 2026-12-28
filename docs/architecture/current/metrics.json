@@ -1475,14 +1475,14 @@
     "package": "tropoi",
     "src": "src",
     "working_tree": {
-      "base_commit": "e909ec9958cbb4ea77dd58cb491ef691b3af23af",
+      "base_commit": "43a3b0fe031540420789eb13c85c8513a978d381",
       "generator": {
         "changes": [],
         "files": {
           "tools/architecture/__init__.py": "529b7facae038f1c4ad185f547f89a70ca4d6c4a399444ca14d10636873c79c6",
           "tools/architecture/calls.py": "fe492066691403114d3adef4eade7541d55afd75bfbd02d14c72871bfd824e92",
           "tools/architecture/class_atlas.html": "1b96f8e8ccbd1e65d0ba12973d7e68c6d9fe75220c7411f36e0267ca036c8e56",
-          "tools/architecture/class_tree.py": "276e6f71549c082571849a6b42eda06d44578c88918ebbad9bb100c1dbb58daf",
+          "tools/architecture/class_tree.py": "c3f8411ddc10f283b023f54440d715e10715b5e64c13f6a57e56c2b7d300aa5c",
           "tools/architecture/classes.py": "9436c2df4d3cf426b8893116faecd071b0a436b6b3eb1b7e4a81bb59ccdc16d1",
           "tools/architecture/coverage.py": "88a2d14e078db9ef0c71551c33e71d329c9e672f9046f431682f4c22ee681c2b",
           "tools/architecture/export.py": "0c912ab5a81b921807c1e57796c486fc2faea5e1be23103d71eea0506a29ffef",
@@ -1501,7 +1501,7 @@
           "tools/architecture/sources.py": "a528464392eba79f1ea73a9e48ac59e51d45d5493c8b79849c27fcdddaf81965",
           "tools/architecture/views.py": "a1b595a64f60367c0f6a475593d2f310d72104d0445eacec5552c63fe3aeb5d2"
         },
-        "sha256": "ad3188c66b2e8522655b363c928b7c1376971724035be19d8eb56b6d028f52d1",
+        "sha256": "bde86e5139250f197ac3d80ff89f1b133c8a5bf8f4bbe4ca974ab26f91378a32",
         "status": "clean"
       },
       "source": {
