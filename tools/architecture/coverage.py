@@ -278,8 +278,9 @@ def rendered_problems(project: Project, rendered_classes: set[str],
     return problems
 
 
-def _expected_containment(project: Project) -> list[Node]:
-    """Audit the files and ASTs without using the discovery or rendering indexes."""
+def _expected_containment(project: Project, private: bool = True) -> list[Node]:
+    """Audit the files and ASTs without using the discovery or rendering indexes. Without ``private``, a class
+    whose name starts with an underscore is left out with the classes inside it."""
     root = project.src_root / project.package
     expected = {}
     # Follow directory links, as discovery does through Path.is_dir() and iterdir().
@@ -312,16 +313,20 @@ def _expected_containment(project: Project) -> list[Node]:
                        for child in ast.iter_child_nodes(parent)}
             for cls in (node for node in parents if isinstance(node, ast.ClassDef)):
                 parts = [cls.name]
+                hidden = cls.name.startswith("_")
                 owner = module_id
                 ancestor = parents[cls]
                 while ancestor is not tree:
                     if isinstance(ancestor, ast.ClassDef):
                         parts.append(ancestor.name)
+                        hidden = hidden or ancestor.name.startswith("_")
                         if owner == module_id:
                             owner = f"c:{source}:{ancestor.lineno}"
                     elif isinstance(ancestor, (ast.FunctionDef, ast.AsyncFunctionDef)):
                         parts.extend(("<locals>", ancestor.name))
                     ancestor = parents[ancestor]
+                if hidden and not private:
+                    continue
                 path = ".".join([module, *reversed(parts)])
                 identity = f"c:{source}:{cls.lineno}"
                 expected[identity] = Node(identity, cls.name, "class", owner, path, source,
@@ -350,7 +355,7 @@ def _count_problems(expected: list, actual: list, artifact: str, item: str) -> l
 
 def containment_problems(project: Project, mermaid: str, html: str) -> list[str]:
     """Read back the serialized nodes and edges and compare with source facts."""
-    expected = _expected_containment(project)
+    expected = _expected_containment(project, private=False)
     diagram = "structure.mmd"
     declarations = []
     edges = []
@@ -401,7 +406,7 @@ def containment_problems(project: Project, mermaid: str, html: str) -> list[str]
         problems.append(f"{diagram}: {len(edges)} edges exceed Mermaid's default maxEdges "
                         f"of {class_tree.MERMAID_MAX_EDGES}")
 
-    atlas = "class-atlas.html"
+    atlas, expected = "class-atlas.html", _expected_containment(project)
     payloads = re.findall(r'<script id="tree-data" type="application/json">\s*(.*?)\s*</script>',
                           html, re.DOTALL)
     if len(payloads) != 1:
