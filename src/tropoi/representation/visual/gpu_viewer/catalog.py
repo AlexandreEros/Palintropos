@@ -9,7 +9,9 @@ from dataclasses import dataclass
 
 import numpy as np
 
-COORDS = ("time", "vertical", "latitude", "longitude")
+#: the coordinates the saved states have, and with frequency those a plot can have
+NATIVE = ("time", "vertical", "latitude", "longitude")
+COORDS = ("time", "frequency", "vertical", "latitude", "longitude")
 
 
 @dataclass(frozen=True)
@@ -23,6 +25,7 @@ class Coordinate:
 
 COORDINATES = {c.name: c for c in (
     Coordinate("time", "Elapsed time (days of 86 400 s)", "time", True),
+    Coordinate("frequency", "Period", "frequency", True),
     Coordinate("vertical", "σ (native full levels)", "σ", True),
     Coordinate("pressure", "Pressure", "pressure", False),
     Coordinate("height", "Geopotential height", "height", False),
@@ -32,18 +35,24 @@ COORDINATES = {c.name: c for c in (
     Coordinate("order", "Zonal wavenumber m (order)", "order m", True),
 )}
 
-#: The selection has four slots: time, vertical and the two horizontal ones. A domain says which
-#: coordinates a slot holds: the horizontal pair is (latitude, longitude) on the grid, or (degree n,
+#: The selection has slots for time, frequency, the vertical and the two horizontal coordinates. A domain says
+#: which coordinates a slot holds: the horizontal pair is (latitude, longitude) on the grid, or (degree n,
 #: order m) of the spherical-harmonic coefficients. A vertical spectral axis would be another
-#: domain of the vertical slot (``sel["vertical_domain"]``), not a new code path.
+#: domain of the vertical slot (``sel["vertical_domain"]``), not a new code path. Frequency is there only
+#: when it is asked for: time is then the place of the window it is found in (periods.py).
 DOMAINS = dict(horizontal=dict(grid=("latitude", "longitude"), spectral=("degree", "order")),
                vertical=dict(levels=("vertical",)))
 
 
 def coordinates(sel) -> tuple:
-    """The four coordinates of a selection, in slot order (time, vertical, horizontal pair)."""
-    return (("time",) + DOMAINS["vertical"][sel.get("vertical_domain", "levels")]
+    """The coordinates of a selection, in slot order (time, frequency if any, vertical, horizontal pair)."""
+    return (("time",) + ("frequency",) * ("frequency" in sel) + DOMAINS["vertical"][sel.get("vertical_domain", "levels")]
             + DOMAINS["horizontal"][sel.get("domain", "grid")])
+
+
+def waves(sel) -> bool:
+    """The values are power, magnitude or coherence, of coefficients or of frequencies, not those of the quantity."""
+    return sel.get("domain") == "spectral" or "frequency" in sel
 
 
 NO_VERTICAL_MEAN = ("no vertical mean: this archive does not record its layer interfaces, which the "

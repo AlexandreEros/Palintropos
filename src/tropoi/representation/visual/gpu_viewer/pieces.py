@@ -10,7 +10,7 @@ from pyglet import gl
 
 import pyglet
 
-from . import cascade, contours, display, icons, overlays
+from . import cascade, contours, display, icons, overlays, periods
 from .catalog import COORDS
 from .controls import FIELDS, LIMIT_MODES
 from .figures import WIDE, exponent, limit_text, surface_unit, unit_text, with_unit
@@ -23,6 +23,7 @@ from .wording import (axis_note, description, op_text, quantity_text, reduction_
                       title, units, value_text)
 
 PLAY = {False: "▶", True: "❚❚"}     # the button that plays a slice, by whether it is playing
+DIAL = 15                           # height of the spectrum above the track of frequency
 LIMIT_NAMES = dict(sweep="Whole run", frame="This frame", manual="Manual")
 
 
@@ -104,7 +105,7 @@ class Plot(Piece):
         return (id(fr["lay"]), title(s), tuple(s.role.values()), numbers, e, st["style"], st["lines"],
                 overlays.refusal(s.quantity, fr["sel"]),
                 got and (got["why"], got.get("limit"), got.get("done"), got.get("now") is None),
-                self.days(fr) if got else 0)
+                self.days(fr) if got else 0, repr(s.reference) if s.periodic else "")
 
     def draw(self, fr, lims, e):
         c, at, st, s, lay = self.canvas, self.at, self.st, self.controls.s, fr["lay"]
@@ -133,7 +134,7 @@ class Plot(Piece):
         for a, n in (("x", p.w), ("y", v.h)):
             spec = lay[a]
             if spec is not None:
-                ticks, label = display.ticks(spec, n), axis_note(spec)
+                ticks, label = display.ticks(spec, n, gap=38 if a == "x" else 18), axis_note(spec)
             elif kind == "line":
                 ticks = (display.log_ticks(*lims[:2], n, max(3, round(n / 55))) if log else
                          display.value_ticks(*lims[:2], n, e=e))
@@ -152,9 +153,34 @@ class Plot(Piece):
                        "center")
         if fr["flux"]:
             self.cascade(fr, lims, parts)
+        if s.periodic and s.spec_value == "coherence":
+            self.point(lay, p)
         c.text("value", p.x + p.w / 2, p.y + p.h / 2, "" if kind != "value" else
                f"10^{limit_text(lims[0])} {unit}" if log else with_unit(limit_text(lims[0], e), units(s), e),
                28, TEXT, "center")
+
+    def point(self, lay, p):
+        """A cross at the point coherence is with, on the axes the plot has of it."""
+        at = {}
+        for a in ("x", "y"):
+            spec = lay[a]
+            v = None if spec is None else self.controls.s.reference.get(spec["coordinate"])
+            if v is None:
+                continue
+            if spec["coordinate"] == "vertical":
+                v = float(np.interp(v, *(np.asarray(k)[np.argsort(spec["positions"])] for k in (spec["positions"], spec["display"]))))
+            d0, d1 = spec["range"]
+            at[a] = (v - d0) / (d1 - d0)
+        c, x, y = self.canvas, p.x + at.get("x", 0) * p.w, p.bottom - at.get("y", 0) * p.h
+        for name, size, colour in (("under", 5, BACKGROUND), ("over", 1, TEXT)):       # light on dark, on any colour
+            z, half = 6 if name == "under" else 7, size / 2
+            if len(at) == 2:
+                c.rect("px:" + name, (x - 9, y - half, 18, size), colour, z)
+                c.rect("py:" + name, (x - half, y - 9, size, 18), colour, z)
+            elif "x" in at:
+                c.rect("px:" + name, (x - half, p.y, size, p.h), colour, z, alpha=120)
+            elif "y" in at:
+                c.rect("py:" + name, (p.x, y - half, p.w, size), colour, z, alpha=120)
 
     def days(self, fr):
         """How many of the days before are drawn behind the energy."""
@@ -253,7 +279,8 @@ class About(Piece):
         if fr["contour"] and lims[2] > 0:
             about.append(f"Filled contours every {with_unit(limit_text(lims[2], e), units(s), e)}")
         if fr["lay"]["phase"]:
-            about.append("colour: phase, strength: magnitude")
+            about.append("colour: lead, strength: coherence" if s.waves and s.spec_value == "coherence" else
+                         "colour: phase, strength: magnitude")
         if fr["legend"]:
             about.append(fr["legend"] if fr["legend"].startswith("Streamlines") else "Lines: " + fr["legend"])
         return " · ".join(about)
@@ -348,12 +375,27 @@ class Track(Piece):
     """The other slices and reductions, and below them the track of the slice that plays."""
     name = "track"
 
+    def __init__(self, *args):
+        super().__init__(*args)
+        self.texture = pyglet.image.Texture.create(int(self.at.track.w), DIAL, internalformat=gl.GL_RGBA8)
+
+    def dial(self, s, track):
+        """The spectrum of the plot, above the track of frequency."""
+        mask = display.dial(*self.st["dial"], self.texture.width, DIAL, lambda v: s.frac("frequency", v))
+        white = np.full((*mask.shape, 4), 255, np.uint8)
+        white[..., 3] = mask[::-1]             # OpenGL's rows start at the bottom
+        gl.glBindTexture(self.texture.target, self.texture.id)
+        gl.glTexSubImage2D(self.texture.target, 0, 0, 0, self.texture.width, DIAL, gl.GL_RGBA, gl.GL_UNSIGNED_BYTE, white.ctypes.data)
+        self.canvas.image("dial", (track.x, track.y - 1 - DIAL, self.texture.width, DIAL), self.texture, 1,
+                          COORDINATE["frequency"], 150)
+
     def signature(self, blending):
         s, st = self.controls.s, self.st
         c = s.track
         return (id(s.info), s.quantity, tuple(s.role.values()), tuple(s.op.values()), s.playing, blending, s.domain,
-                repr(s.rng), repr(s.band), tuple(s.trange), tuple(round(v, 6) for v in s.value.values()), s.snap,
-                s.sigma_scale, c, c and st["speed"][c], st["interp"])
+                repr(s.rng), repr(s.band), tuple(s.trange), tuple(float(f"{v:.6g}") for v in s.value.values()), s.snap,
+                s.sigma_scale, c, c and st["speed"][c], st["interp"], s.window, s.spec_value,
+                c == "frequency" and (st.get("dial_key"), st.get("dial") is None))
 
     def draw(self, blending):
         c, at, s, st = self.canvas, self.at, self.controls.s, self.st
@@ -387,6 +429,8 @@ class Track(Piece):
         value, note = value_text(s, k)
         c.text("big", x + 106, y - 8, value, 13, TEXT, bold=True, room=track.x - x - 116)
         c.text("note", x + 106, y + 12, note, 8, SOFT, room=track.x - x - 116)
+        if k == "frequency" and st.get("dial") is not None:
+            self.dial(s, track)
         f = s.frac(k)
         self.slider("track", track, [(0.0, f)], [f], 24, COORDINATE[k])
         for j, (g, text) in enumerate(self.ticks(s, k)):
@@ -398,12 +442,17 @@ class Track(Piece):
         c.text("speed", (a.right + b.x) / 2, a.cy, speed_text(s, k, st["speed"][k]), 8, TEXT, "center", b.x - a.right - 4)
         box = boxes["blend"]
         c.frame("b:blend", middle(box.x, box.cy, 13, 13), ACCENT if blending else WELL, radius=2)
-        c.text("t:blend", box.x + 20, box.cy, "Blend states", 8, SOFT if k == "time" else DIM)
+        c.text("t:blend", box.x + 20, box.cy, "Blend states", 8, SOFT if k == "time" and not s.periodic else DIM)
 
     @staticmethod
     def ticks(s, k):
         """(fraction of the track, text): round values of its coordinate."""
         info = s.info
+        if k == "frequency":
+            lo, hi = s.slowest(), 0.5 / s.dt
+            spec = dict(coordinate=k, signed=s.spectral, positions=np.array([lo]),
+                        range=(-hi, hi) if s.spectral else (float(np.log(lo)), float(np.log(hi))))
+            return display.ticks(spec, 1, gap=0.085)
         if k == "time":
             t = info.times
             if t.size < 2:
@@ -432,7 +481,7 @@ class Panel(Piece):
         s, st = self.controls.s, self.st
         return (st["archive"], runs, s.quantity, s.selected, tuple(s.role.values()), tuple(s.op.values()), s.domain,
                 s.info.vertical, s.spec_value, s.spec_log, s.snap, s.sigma_scale, s.mass, st["smooth"], s.playing, s.track,
-                repr(s.rng), repr(s.band), tuple(s.trange), tuple(round(v, 6) for v in s.value.values()))
+                repr(s.rng), repr(s.band), tuple(s.trange), tuple(float(f"{v:.6g}") for v in s.value.values()), s.window)
 
     def draw(self, runs):
         c, at, s = self.canvas, self.at, self.controls.s
@@ -487,6 +536,7 @@ class Panel(Piece):
         self.group("domain", [self.boxes["domain:grid"], self.boxes["domain:spectral"]])
         for d, text in (("grid", "Grid"), ("spectral", "Spectrum")):
             self.button("domain:" + d, self.boxes["domain:" + d], text, s.domain == d, plain=True)
+        self.button("frequency", self.boxes["frequency"], "Frequency", s.periodic, not s.no_periods(), lit=COORDINATE["frequency"])
         for b in ROLE_BUTTONS:
             box = self.boxes[f"r:{COORDS[0]}:{b}"]
             c.text("role:" + b, box.cx, at.grid_y + 24, b, 7.5, DIM, "center")
@@ -499,7 +549,7 @@ class Panel(Piece):
             self.icon(k, at.x + 5, y, COORDINATE[k] if there else DIM)
             c.text("c:" + k, at.x + 17, y, s.name(k), 8.5, TEXT if there else DIM, bold=k == s.selected, room=62)
             c.rect("well:" + k, Box(at.cells, y - 10, 37 * 6, 20), WELL, 1, 4)
-            for b in ROLE_BUTTONS if there else ():
+            for b in ROLE_BUTTONS if there or k == "frequency" and not s.no_periods() else ():
                 on = role == b or role == "reduce" and s.op[k] == b
                 text = (op_text(s, k) if role == "reduce" else b) if on else "·" if s.allowed(k, b)[0] else ""
                 self.button(f"r:{k}:{b}", self.boxes[f"r:{k}:{b}"], text, on, plain=True, lit=COORDINATE[k])
@@ -518,7 +568,7 @@ class Panel(Piece):
                 else:
                     a, b = s.range_fracs(k)
                     self.slider(k, box, [(a, b)] if a <= b else [(a, 1.0), (0.0, b)], [a, b], colour=COORDINATE[k])
-            c.text("w:" + k, x, y + 20, text, 7.5, SOFT if there else DIM, room=right - x - 3)
+            c.text("w:" + k, x, y + 19, text, 7.5, SOFT if there else DIM, room=right - x - 3)
 
     def band(self, s):
         c, at, L = self.canvas, self.at, max(s.info.l_max, 1)
@@ -548,13 +598,21 @@ class Panel(Piece):
         self.button("snap", self.boxes["snap"], "Snap", s.snap and levels, levels and not s.info.gridded)
         weights = s.info.solver == "pe" and "ln_ps" in s.info.fields and now not in SURFACES
         self.button("mass", self.boxes["mass"], "pₛ-weighted", s.mass, weights)
-        if not s.spectral:
+        if not s.waves:
             return
-        self.head("spectrum", y + 53, "Spectrum")
-        self.group("value", [self.boxes["value:power"], self.boxes["value:amplitude"]])
-        for v, text in (("power", "Power"), ("amplitude", "Magnitude and phase")):
+        self.head("spectrum", y + 52, "Window" if s.periodic else "Spectrum")
+        if s.periodic:
+            box, f = at.sliders(s)["window"], s.window_frac()
+            self.slider("window", box, [(0.0, f)], [f], colour=COORDINATE["frequency"])
+            text = periods.period_text(s.states * s.dt, long=True)
+            self.canvas.text("window", box.right + 10, box.cy, text, 8, TEXT, room=self.boxes["whole:window"].x - box.right - 12)
+            self.button("whole:window", self.boxes["whole:window"], "auto", s.window is None, size=7.5)
+        values = [("power", "Power"), ("amplitude", "Magnitude and phase")] if s.spectral else [
+            ("power", "Power"), ("amplitude", "Magnitude, phase"), ("coherence", "Coherence")]
+        self.group("value", [self.boxes["value:" + v] for v, _ in values])
+        for v, text in values:
             self.button("value:" + v, self.boxes["value:" + v], text, s.spec_value == v, plain=True)
-        self.button("log", self.boxes["log"], "Log scale", s.spec_log)
+        self.button("log", self.boxes["log"], "Log scale" if s.spectral else "Log", s.spec_log and s.spec_value != "coherence", s.spec_value != "coherence")
 
 
 class Status(Piece):

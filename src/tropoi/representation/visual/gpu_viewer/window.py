@@ -1,4 +1,4 @@
-"""Interactive window: any role assignment of time, the vertical, latitude and longitude.
+"""Interactive window: any role assignment of time, frequency, the vertical, latitude and longitude.
 
 This module opens the window, runs its loop and hands its events on. What the window shows is a
 state.State and a few display settings (``st``); controls.py changes them, frames.py computes the
@@ -78,8 +78,8 @@ def run(infos, args: Options, start=0, drive=None, opening=None):
     st = dict(archive=None, arch=None, eng=None, state=None, layout=args.layout, interp=False,
               smooth=args.smooth, lines=args.lines, layer=None, flux=None, help=False,
               style="contours" if args.contours else "map", disp={}, edit=None,
-              speed=dict(time=12.0, vertical=20.0, latitude=20.0, longitude=20.0),
-              sweep=None, sweep_key=None, sweep_due=0.0, drag=None, grabbed=None, carry=None, frames=[], plot=[pw, ph],
+              speed=dict(time=12.0, frequency=10.0, vertical=20.0, latitude=20.0, longitude=20.0),
+              sweep=None, sweep_key=None, dial=None, dial_key=None, sweep_due=0.0, drag=None, grabbed=None, carry=None, frames=[], plot=[pw, ph],
               last=time.perf_counter(), dt=0.0, pending=None, msg="", layout_key=None, lay=None, text_at=0.0,
               measure=None, flip_ms=[], draw_ms=[], split=[0, 0, 0, 0],
               card=card.Card(cp.cuda.Device().pci_bus_id), flight=None, sent=0.0, late=0.0, slow=None, todo=[])
@@ -123,7 +123,7 @@ def run(infos, args: Options, start=0, drive=None, opening=None):
         st["state"] = s
         st["pending"] = None
         st["layout_key"] = None
-        st["sweep"] = st["sweep_key"] = None
+        st["sweep"] = st["sweep_key"] = st["dial"] = st["dial_key"] = None
         win.set_caption(f"Palintropos viewer · {info.label} · {st['arch'].nbytes / 2**20:.0f} MiB on the GPU")
 
     def arrived():
@@ -280,6 +280,8 @@ def run(infos, args: Options, start=0, drive=None, opening=None):
         if kind == "button" and name.partition(":")[0] in ("c", "chip"):
             return controls.lift(name, x, at.h - y)
         controls.click(name if kind == "button" else None)
+        if kind is None and at.plot.holds(x, at.h - y):
+            controls.point((x - at.plot.x) / at.plot.w, (at.plot.bottom - (at.h - y)) / at.plot.h)
         if kind == "slider":
             st["grabbed"] = at.sliders(st["state"])[name]
             controls.grab(name, (x - st["grabbed"].x) / st["grabbed"].w)

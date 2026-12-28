@@ -66,7 +66,7 @@ from tropoi.spatial.laplacian import laplacian_eigenvalues
 
 from . import surfaces
 from .archive import GpuArchive, gauss_nodes, native_nodes, nearest_node, triangle
-from .catalog import (COORDS, FN_AFFINE, FN_DENSITY, NO_INTERFACE_MEAN, NO_SURFACE_MEAN, NO_QUADRATURE, NO_VERTICAL_MEAN,
+from .catalog import (NATIVE, FN_AFFINE, FN_DENSITY, NO_INTERFACE_MEAN, NO_SURFACE_MEAN, NO_QUADRATURE, NO_VERTICAL_MEAN,
                       NOT_SPECTRAL, QUANTITIES, SPECTRA, SURFACE_PRESSURE, Quantity, SelectionError, Spectrum,
                       coordinates, has_vertical, in_range, layer_weights)
 from .contours import LABEL_BOX
@@ -942,7 +942,7 @@ def make_grid_plan(info, sel, points=None, interpolate_time=False) -> GridPlan:
     coords, index, notes = {}, {}, []
     if interpolate_time and roles["time"] == "fixed":
         notes.append("saved states of a gridded quantity are not blended")
-    for c in COORDS:
+    for c in NATIVE:
         part, role = sel.get(c) or {"role": "none"}, roles[c]
         x = nodes[c]
         if role == "none":
@@ -1007,9 +1007,9 @@ def make_plan(info, sel, points=None, interpolate_time=False, allow_fold=True) -
         raise SelectionError(f"{q.name} has a vertical coordinate: give it a role")
     if not vert and roles["vertical"] != "none":
         raise SelectionError(f"{q.name} has no vertical coordinate in this archive")
-    axes = [c for c in COORDS if roles[c] in ("x", "y")]
+    axes = [c for c in NATIVE if roles[c] in ("x", "y")]
     for a in ("x", "y"):
-        if sum(roles[c] == a for c in COORDS) > 1:
+        if sum(roles[c] == a for c in NATIVE) > 1:
             raise SelectionError(f"only one coordinate can be the {a} axis")
     band = band_mask(info, sel.get("band"))
     mass = mass_weighting(info, sel, q)
@@ -1635,11 +1635,17 @@ class Engine:
         """Returns (values, plan): values a device float32 array with one dimension
         per axis role, ordered (y, x); masked samples are NaN. On device memory
         exhaustion the memo is dropped and the evaluation retried once. A selection in the
-        spectral domain gives the coefficients' power or amplitude (see _spectrum)."""
-        if QUANTITIES[sel["quantity"]].grid is not None:
+        spectral domain gives the coefficients' power or amplitude (see _spectrum), one with
+        ``frequency`` those of the oscillations at it (transform.evaluate)."""
+        if "frequency" in sel:
+            from .transform import evaluate as transformed
+            run, args = transformed, (self, sel, points)
+        elif QUANTITIES[sel["quantity"]].grid is not None:
             return self._gridded(sel, points, interpolate_time, plan)
-        run = self._spectrum if sel.get("domain") == "spectral" else self._evaluate
-        args = (sel, interpolate_time, plan, timing) if run == self._spectrum else (sel, points, interpolate_time, plan, timing)
+        elif sel.get("domain") == "spectral":
+            run, args = self._spectrum, (sel, interpolate_time, plan, timing)
+        else:
+            run, args = self._evaluate, (sel, points, interpolate_time, plan, timing)
         try:
             return run(*args)
         except cp.cuda.memory.OutOfMemoryError:
@@ -1657,21 +1663,14 @@ class Engine:
         if held is None:
             raise SelectionError(f"{q.name}: the {g.array} array does not fit in this GPU's memory")
         data, plane = held
-        t, k, j, i = (plan.index[c] for c in COORDS)
+        t, k, j, i = (plan.index[c] for c in NATIVE)
         tco = plan.coords["time"]
         chunk = max(1, self.CHUNK_BYTES // max(k.size * j.size * i.size * 4 * len(g.planes), 1))
         out, acc = [], None
         with self.stream:
             kd, jd, idd = (cp.asarray(x) for x in (k, j, i))
             for t0 in range(0, t.size, chunk):
-                part = t[t0:t0 + chunk]               # consecutive samples: a view, no copy
-                V = None
-                for variable, sign in g.planes:
-                    p = data[int(part[0]):int(part[-1]) + 1, plane[variable]]
-                    if k.size != p.shape[1]:
-                        p = p[:, kd]
-                    p = p[:, :, jd][..., idd]
-                    V = (p if sign > 0 else -p) if V is None else V + sign * p
+                V = self._native(g, data, plane, t[t0:t0 + chunk], kd, jd, idd)
                 V = self._spatial(V, plan.coords)
                 if tco.role == "reduce":
                     acc = self._time_accumulate(acc, V, tco, t0)
@@ -1679,6 +1678,18 @@ class Engine:
                     out.append(V)
             cube = acc if acc is not None else out[0] if len(out) == 1 else cp.concatenate(out)
             return self._arrange(cube.astype(cp.float32), sel), plan
+
+    @staticmethod
+    def _native(g, data, plane, part, k, j, i):
+        """The samples of a gridded quantity at the consecutive saved states ``part``."""
+        V = None
+        for variable, sign in g.planes:
+            p = data[int(part[0]):int(part[-1]) + 1, plane[variable]]         # a view, no copy
+            if k.size != p.shape[1]:
+                p = p[:, k]
+            p = p[:, :, j][..., i]
+            V = (p if sign > 0 else -p) if V is None else V + sign * p
+        return V
 
     def _setup(self, plan):
         """Device inputs of one plan (taps, latitude tables, phases) and its chunk sizes."""
@@ -1727,8 +1738,13 @@ class Engine:
     def _chunk(self, x, t0, nt, mark):
         """V[t, k, lat, lon] of the saved-state samples t0 .. t0 + nt of a plan set up by _setup,
         before any reduction that is not folded."""
-        q, d, tables, nk, MM = x["q"], x["d"], x["tables"], self.nk, self.MM
-        nK, nB, nBo, nPhi, nLam, Mc = x["nK"], x["nB"], x["nBo"], x["nPhi"], x["nLam"], x["Mc"]
+        C = self._coefficients(x, t0, nt)
+        mark("prepare")
+        return self._synthesis(x, C, (x["ckey"], t0, nt), nt, mark)
+
+    def _coefficients(self, x, t0, nt):
+        """The coefficients (sample x level x base, packed (l, m)) of those samples, inside the band."""
+        d, nk, nK, nB = x["d"], self.nk, x["nK"], x["nB"]
         NR = nt * nK * nB
         ck = (x["ckey"], t0, nt)
         C = self.memo.get(("C",) + ck)
@@ -1740,7 +1756,15 @@ class Engine:
                             np.int32(t0), np.int32(nt), d["kptr"], d["kl"], d["kw"], np.int32(nK),
                             *d["b"], np.int32(nB), self.ilap_d, x["band"], np.int32(nk), self.arch.static, C))
             self.memo[("C",) + ck] = C          # chunks too: the LRU bounds the bytes
-        mark("prepare")
+        return C
+
+    def _synthesis(self, x, C, ck, nt, mark, still=False):
+        """V[t, k, lat, lon] of the ``nt`` samples whose coefficients are ``C``; ``ck`` names them in the memo.
+        ``still``: they are of a transform in time, which has no constant part."""
+        q, d, tables, nk, MM = x["q"], x["d"], x["tables"], self.nk, self.MM
+        nK, nB, nBo, nPhi, nLam, Mc = x["nK"], x["nB"], x["nBo"], x["nPhi"], x["nLam"], x["Mc"]
+        NR = nt * nK * nB
+        p0, p1, p2 = self._parameters(q)
         gk = ("G", ck, q.wind, x["lat_key"], Mc) + ((x["ph_key"],) if x["gemm_avg"] else ())
         G = self.memo.get(gk)
         if G is None and x["gemm_avg"]:
@@ -1783,7 +1807,7 @@ class Engine:
         rows = nt * nK * nPhi
         fargs = (G, x["Ph"], np.int32(MM), np.int32(nLam), np.int64(nt * nK), np.int32(nBo),
                  np.int32(nPhi), np.int32(nK), d["ksig"], d["kmask"], np.int32(q.fn),
-                 *(np.float32(p) for p in self._parameters(q)), np.int32(Mc), V)
+                 np.float32(0.0 if still else p0), np.float32(p1), np.float32(p2), np.int32(Mc), V)
         if nLam >= 64:
             gy, gz = _grid((rows + 15) // 16)
             bx = 128 if nLam >= 128 else 64

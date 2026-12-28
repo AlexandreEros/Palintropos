@@ -8,7 +8,9 @@ or native full levels, each drawn over its cell. The vertical is drawn
 downward, linear in sigma by default (cells bounded by the archive's layer
 interfaces, the Viewer's rule) or logarithmic (edges at midpoints in ln sigma).
 Degree and order are drawn on a logarithmic axis, one cell to each number; 0, which has
-no logarithm, has a cell of its own set before 1. Latitude and longitude are continuous: an axis along them is evaluated at
+no logarithm, has a cell of its own set before 1. Frequency is logarithmic too, with a cell to each frequency of
+the window and its ticks at round periods; that of coefficients runs from the fastest wave to the west to the
+fastest to the east and is linear. Latitude and longitude are continuous: an axis along them is evaluated at
 uniformly spaced sample centres, one per pixel unless the frame's work budget
 asks for fewer (a selection that also expands many saved states or levels).
 
@@ -25,8 +27,9 @@ import math
 
 import numpy as np
 
+from . import periods
 from .archive import native_nodes
-from .catalog import COORDINATES, QUANTITIES, coordinates, has_vertical
+from .catalog import COORDINATES, QUANTITIES, coordinates, has_vertical, waves
 from .figures import latitude_text, level_text, longitude_text, power_label, surface_unit, tick_text, tidy
 from .overlays import nice_step
 from .surfaces import SURFACES, surface
@@ -45,6 +48,10 @@ def expanded_count(info, sel, c, q):
         return 1
     if c in ("degree", "order"):
         return info.l_max + 1
+    if "frequency" in sel and c not in ("time", "frequency"):       # the mean of the power is of every sample
+        if sel.get("value", "power") != "power":
+            return 1
+        return info.nlev if c == "vertical" else info.nlat if c == "latitude" else info.nlon
     linear_fold = part.get("op", "mean") == "mean" and q.linear and not surface(sel)
     if sel.get("weighting") and c != "vertical" and has_vertical(info, q):    # p_s weights: expanded
         linear_fold = False
@@ -64,8 +71,15 @@ def axis_counts(info, sel, pixels: dict, budget: int = DEFAULT_BUDGET):
         return {}
     fixed_cost = 1
     cont = {}
+    if "frequency" in sel:                   # each transform is two fields, and a quantity not linear all its states
+        w = periods.windows(info.times, sel)
+        fixed_cost = 2 * w.starts.size * w.f.size
+        if not q.linear or surface(sel):
+            fixed_cost = max(fixed_cost, w.last - w.first + 1)
     for c in coordinates(sel):
         role = (sel.get(c) or {"role": "none"})["role"]
+        if "frequency" in sel and c in ("time", "frequency"):
+            continue
         if role in ("x", "y"):
             if c == "time":
                 fixed_cost *= sel["time"]["last"] - sel["time"]["first"] + 1
@@ -98,6 +112,16 @@ def axis_spec(info, sel, c, n=None, sigma_scale="linear"):
         first = int(c == "degree" and sel["quantity"] == "kinetic_energy")       # the wind has no degree 0
         return dict(coordinate=c, positions=pos, display=np.concatenate([[-1.5 * w], np.log(pos[1:])]), edges=edges,
                     range=(edges[first], edges[-1]), label=COORDINATES[c].label, uniform=False, apart=1)
+    if c == "frequency":
+        f = periods.windows(info.times, sel).f
+        signed = sel.get("domain") == "spectral"
+        disp = f.copy() if signed else np.log(f)
+        mid = (f[1:] + f[:-1]) / 2             # halfway between frequencies; those of the slowest waves meet at 0
+        half = (f[1] - f[0]) / 2 if f.size > 1 and f[0] * f[1] > 0 else np.abs(f).min() / 2
+        edges = np.concatenate([[f[0] - half], mid, [f[-1] + half]])
+        edges = edges if signed else np.log(edges)
+        return dict(coordinate=c, positions=f, display=disp, edges=edges, range=(edges[0], edges[-1]), label="Period",
+                    uniform=False, signed=signed)
     if info.gridded and c in ("longitude", "latitude"):
         pos, _ = native_nodes(info)[c == "longitude"]
         lo, hi = (-180.0, 180.0) if c == "longitude" else (-90.0, 90.0)
@@ -114,7 +138,8 @@ def axis_spec(info, sel, c, n=None, sigma_scale="linear"):
                     range=(-90.0, 90.0), label="Latitude (°N)", uniform=True)
     if c == "time":
         t = sel["time"]
-        secs = info.times[t["first"]:t["last"] + 1]
+        secs = (periods.windows(info.times, sel).centres if "frequency" in sel else
+                info.times[t["first"]:t["last"] + 1])
         if secs.size == 1:
             edges = np.array([secs[0] - 0.5, secs[0] + 0.5])
         else:
@@ -226,11 +251,11 @@ def build(info, sel, pw: int, ph: int, budget: int = DEFAULT_BUDGET, sigma_scale
     sx, sy = specs["x"], specs["y"]
     points = {s["coordinate"]: s["positions"] for s in (sx, sy)
               if s is not None and (s["coordinate"] in ("latitude", "longitude") or s.get("along"))}
-    spectral = sel.get("domain") == "spectral"
+    value = sel.get("value", "power")
     lay = dict(x=sx, y=sy, points=points, counts=counts,
                kind=("value", "line", "field")[(sx is not None) + (sy is not None)],
-               log=spectral and sel.get("scale", "log") == "log")
-    lay["phase"] = spectral and sel.get("value") == "amplitude" and lay["kind"] == "field"
+               log=waves(sel) and value != "coherence" and sel.get("scale", "log") == "log")
+    lay["phase"] = waves(sel) and value != "power" and lay["kind"] == "field"
     if lay["kind"] == "field":
         lay.update(ix=pixel_map(sx, pw), iy=pixel_map(sy, ph),
                    bx=pixel_bracket(sx, pw), by=pixel_bracket(sy, ph))
@@ -289,8 +314,45 @@ def wavelength_ticks(spec, npx: int, radius: float, gap: int = 62):
     return spaced(groups[:2] if len(groups[0]) + len(groups[1]) > 2 else groups, gap)
 
 
-def ticks(spec, npx: int, max_ticks: int = 8):
-    """(pixel, text) ticks along an axis."""
+def dial(f, v, w: int, h: int, frac):
+    """The spectrum ``v`` at the frequencies ``f`` as a mask (h, w) of coverage from 0 to 255, its largest value as
+    high as the mask; ``frac`` gives the place of a frequency along the width."""
+    x = np.array([frac(a) for a in f]) * w
+    c = np.arange(w) + 0.5
+    v = np.nan_to_num(np.asarray(v, dtype=np.float64))
+    top = np.interp(c, x, v)
+    np.maximum.at(top, np.clip(x.astype(int), 0, w - 1), v)       # a narrow peak between two pixels stays
+    top *= h / max(float(v.max(initial=0.0)), 1e-300)
+    up = h - 1 - np.arange(h)[:, None]
+    return np.rint(255 * np.clip(top[None, :] - up, 0.0, 1.0)).astype(np.uint8)
+
+
+def period_ticks(spec, npx: int, gap: float):
+    """(pixel, text) of round periods along an axis of frequency; of a signed one, on both sides of 0."""
+    d0, d1 = spec["range"]
+    signed = spec["signed"]
+    groups = [[], [], []]
+    longest = 1.0001 / np.abs(spec["positions"]).min()
+    for unit in (3600.0, 86400.0):
+        for e in range(6):
+            for m in (1, 2, 3, 5, 7):
+                P = m * 10 ** e * unit
+                if P > longest or unit == 3600.0 and P >= 86400 or unit == 86400.0 and P < 86400:
+                    continue
+                for sign in (1, -1) if signed else (1,):
+                    d = sign / P if signed else -math.log(P)
+                    if min(d0, d1) <= d <= max(d0, d1):
+                        groups[0 if m == 1 else 1 if m in (2, 5) else 2].append(((d - d0) / (d1 - d0) * npx, periods.period_text(P)))
+    still = -d0 / (d1 - d0) * npx if signed else 0     # the fast ones first, which lie apart
+    out = []
+    for t in (t for g in groups for t in sorted(g, key=lambda t: -abs(t[0] - still))):
+        if all(abs(t[0] - o[0]) >= gap for o in out):
+            out.append(t)
+    return sorted(out)
+
+
+def ticks(spec, npx: int, max_ticks: int = 8, gap: float = 38):
+    """(pixel, text) ticks along an axis; ``gap``: pixels between those of frequency."""
     c = spec["coordinate"]
     d0, d1 = spec["range"]
 
@@ -298,6 +360,8 @@ def ticks(spec, npx: int, max_ticks: int = 8):
         return (d - d0) / (d1 - d0) * npx
 
     out = []
+    if c == "frequency":
+        return period_ticks(spec, npx, gap)
     if c in ("longitude", "latitude"):
         step = 60 if c == "longitude" else 30
         for v in np.arange(-180, 181, step):
@@ -337,6 +401,6 @@ def ticks(spec, npx: int, max_ticks: int = 8):
     return out
 
 
-__all__ = ["build", "ticks", "value_ticks", "wavelength_ticks", "level_text", "nice_step", "axis_spec", "pixel_map",
+__all__ = ["build", "dial", "ticks", "value_ticks", "wavelength_ticks", "level_text", "nice_step", "axis_spec", "pixel_map",
            "pixel_bracket", "nearest_bracket", "line_geometry", "log_ticks", "axis_counts", "expanded_count", "SIGMA_SCALES",
            "DEFAULT_BUDGET", "has_vertical"]
