@@ -13,10 +13,10 @@ Index: [all packages](../index.md) · parent [`tropoi.representation.visual`](tr
 | `tropoi.representation.visual.gpu_viewer.canvas` | code | `Canvas` | – |
 | `tropoi.representation.visual.gpu_viewer.card` | code | `Card`, `_Memory` | `notice`, `wait` |
 | `tropoi.representation.visual.gpu_viewer.cascade` | code | `Flux` | `bars`, `by_degree`, `colours`, `earlier`, `guides`, `history`, `marks`, `paint`, `panels`, `scaled`, `shown`, `stroke`, `time_axis` |
-| `tropoi.representation.visual.gpu_viewer.catalog` | code | `Coordinate`, `Quantity`, `SelectionError`, `Spectrum` | `available`, `coordinates`, `has_vertical`, `in_range`, `layer_weights`, `unavailable` |
+| `tropoi.representation.visual.gpu_viewer.catalog` | code | `Coordinate`, `Quantity`, `SelectionError`, `Spectrum` | `available`, `coordinates`, `has_vertical`, `in_range`, `layer_weights`, `unavailable`, `waves` |
 | `tropoi.representation.visual.gpu_viewer.contours` | code | – | `bar`, `bar_ticks`, `bitmap`, `centred`, `colour`, `ink`, `sheet_shape`, `stamp` |
 | `tropoi.representation.visual.gpu_viewer.controls` | code | `Controls` | – |
-| `tropoi.representation.visual.gpu_viewer.display` | code | – | `axis_counts`, `axis_spec`, `build`, `expanded_count`, `line_geometry`, `log_ticks`, `nearest_bracket`, `pixel_bracket`, `pixel_map`, `spaced`, `ticks`, `value_ticks`, `wavelength_ticks` |
+| `tropoi.representation.visual.gpu_viewer.display` | code | – | `axis_counts`, `axis_spec`, `build`, `dial`, `expanded_count`, `line_geometry`, `log_ticks`, `nearest_bracket`, `period_ticks`, `pixel_bracket`, `pixel_map`, `spaced`, `ticks`, `value_ticks`, `wavelength_ticks` |
 | `tropoi.representation.visual.gpu_viewer.drops` | code | – | `clicks`, `follow`, `rehearse` |
 | `tropoi.representation.visual.gpu_viewer.engine` | code | `CoordPlan`, `Engine`, `GridPlan`, `Memo`, `Plan`, `SpectralPlan`, `SurfacePlan`, `Uploader` | `band_mask`, `lut_diverging`, `lut_phase`, `lut_power`, `lut_sequential`, `make_grid_plan`, `make_plan`, `make_spectral_plan`, `make_surface_plan`, `mass_weighting`, `roles_of`, `sigma_bracket`, `spectrum_of`, `time_cell_weights`, `write_png` |
 | `tropoi.representation.visual.gpu_viewer.figures` | code | – | `exponent`, `latitude_text`, `level_text`, `limit_text`, `longitude_text`, `power_label`, `pressure_unit`, `scaled`, `small`, `surface_text`, `surface_unit`, `tick_text`, `tidy`, `unit_text`, `with_unit` |
@@ -27,6 +27,7 @@ Index: [all packages](../index.md) · parent [`tropoi.representation.visual`](tr
 | `tropoi.representation.visual.gpu_viewer.measure` | code | `Measure` | – |
 | `tropoi.representation.visual.gpu_viewer.opening` | code | `Opening` | `coordinate` |
 | `tropoi.representation.visual.gpu_viewer.overlays` | code | `Lines` | `contour_unit`, `interval`, `nice_step`, `refusal`, `seeds` |
+| `tropoi.representation.visual.gpu_viewer.periods` | code | `Windows` | `between`, `chance`, `check`, `frequencies`, `period_text`, `rows`, `senses`, `spacing`, `taper`, `windows` |
 | `tropoi.representation.visual.gpu_viewer.picker` | code | – | `choose`, `detail`, `matching` |
 | `tropoi.representation.visual.gpu_viewer.pieces` | code | `About`, `Carried`, `ColourBar`, `Panel`, `Piece`, `Plot`, `Shortcuts`, `Status`, `Track` | – |
 | `tropoi.representation.visual.gpu_viewer.state` | code | `State` | `here` |
@@ -34,8 +35,9 @@ Index: [all packages](../index.md) · parent [`tropoi.representation.visual`](tr
 | `tropoi.representation.visual.gpu_viewer.surfaces` | code | – | `convert`, `field_bounds`, `height_window`, `positions`, `refusal`, `round_heights`, `round_pressures`, `sampling`, `steady`, `surface`, `typical_heights`, `typical_ps`, `view`, `window` |
 | `tropoi.representation.visual.gpu_viewer.terrain` | code | `Terrain` | `capsule_terrain`, `hydrostatic_weights`, `manifest_terrain`, `terrain_of` |
 | `tropoi.representation.visual.gpu_viewer.theme` | code | – | `pixel`, `rgb` |
+| `tropoi.representation.visual.gpu_viewer.transform` | code | `WavePlan`, `_Coefficients`, `_Fields`, `_Held`, `_Source`, `_Values` | `evaluate` |
 | `tropoi.representation.visual.gpu_viewer.window` | code | `Options` | `run` |
-| `tropoi.representation.visual.gpu_viewer.wording` | code | – | `axis_note`, `days`, `description`, `op_text`, `outcome`, `plot_text`, `quantity_text`, `range_text`, `reduction_text`, `row_text`, `run_text`, `samples`, `speed_text`, `title`, `units`, `value_text` |
+| `tropoi.representation.visual.gpu_viewer.wording` | code | – | `axis_note`, `days`, `description`, `op_text`, `outcome`, `plot_text`, `point_text`, `quantity_text`, `range_text`, `reduction_text`, `row_text`, `run_text`, `samples`, `speed_text`, `title`, `units`, `value_text`, `wave_notes`, `windows_text` |
 
 Files shipped in this directory that are **not Python and not analysed** (templates, data): `README.md`. Their contents (for example JavaScript in an HTML template) are invisible to every graph here.
 
@@ -67,6 +69,7 @@ flowchart LR
         n_tropoi_orepresentation_ovisual_ogpu__viewer_omeasure["representation.visual.gpu#95;viewer.measure"]
         n_tropoi_orepresentation_ovisual_ogpu__viewer_oopening["representation.visual.gpu#95;viewer.opening"]
         n_tropoi_orepresentation_ovisual_ogpu__viewer_ooverlays["representation.visual.gpu#95;viewer.overlays"]
+        n_tropoi_orepresentation_ovisual_ogpu__viewer_operiods["representation.visual.gpu#95;viewer.periods"]
         n_tropoi_orepresentation_ovisual_ogpu__viewer_opicker["representation.visual.gpu#95;viewer.picker"]
         n_tropoi_orepresentation_ovisual_ogpu__viewer_opieces["representation.visual.gpu#95;viewer.pieces"]
         n_tropoi_orepresentation_ovisual_ogpu__viewer_ostate["representation.visual.gpu#95;viewer.state"]
@@ -74,6 +77,7 @@ flowchart LR
         n_tropoi_orepresentation_ovisual_ogpu__viewer_osurfaces["representation.visual.gpu#95;viewer.surfaces"]
         n_tropoi_orepresentation_ovisual_ogpu__viewer_oterrain["representation.visual.gpu#95;viewer.terrain"]
         n_tropoi_orepresentation_ovisual_ogpu__viewer_otheme["representation.visual.gpu#95;viewer.theme"]
+        n_tropoi_orepresentation_ovisual_ogpu__viewer_otransform["representation.visual.gpu#95;viewer.transform"]
         n_tropoi_orepresentation_ovisual_ogpu__viewer_owindow["representation.visual.gpu#95;viewer.window"]
         n_tropoi_orepresentation_ovisual_ogpu__viewer_owording["representation.visual.gpu#95;viewer.wording"]
     end
@@ -101,12 +105,14 @@ flowchart LR
     n_tropoi_orepresentation_ovisual_ogpu__viewer_odisplay --> n_tropoi_orepresentation_ovisual_ogpu__viewer_ocatalog
     n_tropoi_orepresentation_ovisual_ogpu__viewer_odisplay --> n_tropoi_orepresentation_ovisual_ogpu__viewer_ofigures
     n_tropoi_orepresentation_ovisual_ogpu__viewer_odisplay --> n_tropoi_orepresentation_ovisual_ogpu__viewer_ooverlays
+    n_tropoi_orepresentation_ovisual_ogpu__viewer_odisplay --> n_tropoi_orepresentation_ovisual_ogpu__viewer_operiods
     n_tropoi_orepresentation_ovisual_ogpu__viewer_odisplay --> n_tropoi_orepresentation_ovisual_ogpu__viewer_osurfaces
     n_tropoi_orepresentation_ovisual_ogpu__viewer_oengine --> n_tropoi_orepresentation_ovisual_ogpu__viewer_oarchive
     n_tropoi_orepresentation_ovisual_ogpu__viewer_oengine --> n_tropoi_orepresentation_ovisual_ogpu__viewer_ocatalog
     n_tropoi_orepresentation_ovisual_ogpu__viewer_oengine --> n_tropoi_orepresentation_ovisual_ogpu__viewer_ocontours
     n_tropoi_orepresentation_ovisual_ogpu__viewer_oengine --> n_tropoi_orepresentation_ovisual_ogpu__viewer_osurfaces
     n_tropoi_orepresentation_ovisual_ogpu__viewer_oengine --> n_tropoi_orepresentation_ovisual_ogpu__viewer_oterrain
+    n_tropoi_orepresentation_ovisual_ogpu__viewer_oengine -.-> n_tropoi_orepresentation_ovisual_ogpu__viewer_otransform
     n_tropoi_orepresentation_ovisual_ogpu__viewer_oframes --> n_tropoi_orepresentation_ovisual_ogpu__viewer_oarchive
     n_tropoi_orepresentation_ovisual_ogpu__viewer_oframes --> n_tropoi_orepresentation_ovisual_ogpu__viewer_ocascade
     n_tropoi_orepresentation_ovisual_ogpu__viewer_oframes --> n_tropoi_orepresentation_ovisual_ogpu__viewer_ocatalog
@@ -125,9 +131,11 @@ flowchart LR
     n_tropoi_orepresentation_ovisual_ogpu__viewer_omeasure --> n_tropoi_orepresentation_ovisual_ogpu__viewer_ostate
     n_tropoi_orepresentation_ovisual_ogpu__viewer_oopening --> n_tropoi_orepresentation_ovisual_ogpu__viewer_oarchive
     n_tropoi_orepresentation_ovisual_ogpu__viewer_oopening --> n_tropoi_orepresentation_ovisual_ogpu__viewer_ocatalog
+    n_tropoi_orepresentation_ovisual_ogpu__viewer_oopening --> n_tropoi_orepresentation_ovisual_ogpu__viewer_operiods
     n_tropoi_orepresentation_ovisual_ogpu__viewer_oopening --> n_tropoi_orepresentation_ovisual_ogpu__viewer_ostate
     n_tropoi_orepresentation_ovisual_ogpu__viewer_oopening --> n_tropoi_orepresentation_ovisual_ogpu__viewer_osurfaces
     n_tropoi_orepresentation_ovisual_ogpu__viewer_ooverlays --> n_tropoi_orepresentation_ovisual_ogpu__viewer_ofigures
+    n_tropoi_orepresentation_ovisual_ogpu__viewer_operiods --> n_tropoi_orepresentation_ovisual_ogpu__viewer_ocatalog
     n_tropoi_orepresentation_ovisual_ogpu__viewer_opieces --> n_tropoi_orepresentation_ovisual_ogpu__viewer_ocascade
     n_tropoi_orepresentation_ovisual_ogpu__viewer_opieces --> n_tropoi_orepresentation_ovisual_ogpu__viewer_ocatalog
     n_tropoi_orepresentation_ovisual_ogpu__viewer_opieces --> n_tropoi_orepresentation_ovisual_ogpu__viewer_ocontours
@@ -137,18 +145,24 @@ flowchart LR
     n_tropoi_orepresentation_ovisual_ogpu__viewer_opieces --> n_tropoi_orepresentation_ovisual_ogpu__viewer_oicons
     n_tropoi_orepresentation_ovisual_ogpu__viewer_opieces --> n_tropoi_orepresentation_ovisual_ogpu__viewer_olayout
     n_tropoi_orepresentation_ovisual_ogpu__viewer_opieces --> n_tropoi_orepresentation_ovisual_ogpu__viewer_ooverlays
+    n_tropoi_orepresentation_ovisual_ogpu__viewer_opieces --> n_tropoi_orepresentation_ovisual_ogpu__viewer_operiods
     n_tropoi_orepresentation_ovisual_ogpu__viewer_opieces --> n_tropoi_orepresentation_ovisual_ogpu__viewer_ostate
     n_tropoi_orepresentation_ovisual_ogpu__viewer_opieces --> n_tropoi_orepresentation_ovisual_ogpu__viewer_osurfaces
     n_tropoi_orepresentation_ovisual_ogpu__viewer_opieces --> n_tropoi_orepresentation_ovisual_ogpu__viewer_otheme
     n_tropoi_orepresentation_ovisual_ogpu__viewer_opieces --> n_tropoi_orepresentation_ovisual_ogpu__viewer_owording
     n_tropoi_orepresentation_ovisual_ogpu__viewer_ostate --> n_tropoi_orepresentation_ovisual_ogpu__viewer_oarchive
     n_tropoi_orepresentation_ovisual_ogpu__viewer_ostate --> n_tropoi_orepresentation_ovisual_ogpu__viewer_ocatalog
+    n_tropoi_orepresentation_ovisual_ogpu__viewer_ostate --> n_tropoi_orepresentation_ovisual_ogpu__viewer_operiods
     n_tropoi_orepresentation_ovisual_ogpu__viewer_ostate --> n_tropoi_orepresentation_ovisual_ogpu__viewer_osurfaces
     n_tropoi_orepresentation_ovisual_ogpu__viewer_ostrokes --> n_tropoi_orepresentation_ovisual_ogpu__viewer_oengine
     n_tropoi_orepresentation_ovisual_ogpu__viewer_ostrokes --> n_tropoi_orepresentation_ovisual_ogpu__viewer_ooverlays
     n_tropoi_orepresentation_ovisual_ogpu__viewer_ostrokes --> n_tropoi_orepresentation_ovisual_ogpu__viewer_osurfaces
     n_tropoi_orepresentation_ovisual_ogpu__viewer_osurfaces --> n_tropoi_orepresentation_ovisual_ogpu__viewer_ocatalog
     n_tropoi_orepresentation_ovisual_ogpu__viewer_osurfaces --> n_tropoi_orepresentation_ovisual_ogpu__viewer_ooverlays
+    n_tropoi_orepresentation_ovisual_ogpu__viewer_otransform --> n_tropoi_orepresentation_ovisual_ogpu__viewer_ocatalog
+    n_tropoi_orepresentation_ovisual_ogpu__viewer_otransform --> n_tropoi_orepresentation_ovisual_ogpu__viewer_oengine
+    n_tropoi_orepresentation_ovisual_ogpu__viewer_otransform --> n_tropoi_orepresentation_ovisual_ogpu__viewer_operiods
+    n_tropoi_orepresentation_ovisual_ogpu__viewer_otransform --> n_tropoi_orepresentation_ovisual_ogpu__viewer_osurfaces
     n_tropoi_orepresentation_ovisual_ogpu__viewer_owindow --> n_tropoi_orepresentation_ovisual_ogpu__viewer_oarchive
     n_tropoi_orepresentation_ovisual_ogpu__viewer_owindow -.-> n_tropoi_orepresentation_ovisual_ogpu__viewer_ocanvas
     n_tropoi_orepresentation_ovisual_ogpu__viewer_owindow --> n_tropoi_orepresentation_ovisual_ogpu__viewer_ocard
@@ -168,6 +182,7 @@ flowchart LR
     n_tropoi_orepresentation_ovisual_ogpu__viewer_owording --> n_tropoi_orepresentation_ovisual_ogpu__viewer_oarchive
     n_tropoi_orepresentation_ovisual_ogpu__viewer_owording --> n_tropoi_orepresentation_ovisual_ogpu__viewer_ocatalog
     n_tropoi_orepresentation_ovisual_ogpu__viewer_owording --> n_tropoi_orepresentation_ovisual_ogpu__viewer_ofigures
+    n_tropoi_orepresentation_ovisual_ogpu__viewer_owording --> n_tropoi_orepresentation_ovisual_ogpu__viewer_operiods
     n_tropoi_orepresentation_ovisual_ogpu__viewer_owording --> n_tropoi_orepresentation_ovisual_ogpu__viewer_osurfaces
     p_tropoi_ocli -.->|1| n_tropoi_orepresentation_ovisual_ogpu__viewer_olaunch
     p_tropoi_ocli -.->|1| n_tropoi_orepresentation_ovisual_ogpu__viewer_olayout
@@ -193,7 +208,7 @@ flowchart LR
 
 ## Classes
 
-40 classes, each with the functions defined in its body (`$`: class/static method; no parentheses: property). Edges: inheritance (`<|--`) and nesting (`*--`) only.
+47 classes, each with the functions defined in its body (`$`: class/static method; no parentheses: property). Edges: inheritance (`<|--`) and nesting (`*--`) only.
 
 ```mermaid
 %% Generated by tools.architecture 2.3.0. Do not edit by hand.
@@ -273,6 +288,7 @@ classDiagram
     c_tropoi_orepresentation_ovisual_ogpu__viewer_ocontrols_oControls : +do#95;contours()
     c_tropoi_orepresentation_ovisual_ogpu__viewer_ocontrols_oControls : +do#95;domain()
     c_tropoi_orepresentation_ovisual_ogpu__viewer_ocontrols_oControls : +do#95;faster()
+    c_tropoi_orepresentation_ovisual_ogpu__viewer_ocontrols_oControls : +do#95;frequency()
     c_tropoi_orepresentation_ovisual_ogpu__viewer_ocontrols_oControls : +do#95;help()
     c_tropoi_orepresentation_ovisual_ogpu__viewer_ocontrols_oControls : +do#95;layout()
     c_tropoi_orepresentation_ovisual_ogpu__viewer_ocontrols_oControls : +do#95;limits()
@@ -304,6 +320,7 @@ classDiagram
     c_tropoi_orepresentation_ovisual_ogpu__viewer_ocontrols_oControls : +key()
     c_tropoi_orepresentation_ovisual_ogpu__viewer_ocontrols_oControls : +let#95;go()
     c_tropoi_orepresentation_ovisual_ogpu__viewer_ocontrols_oControls : +lift()
+    c_tropoi_orepresentation_ovisual_ogpu__viewer_ocontrols_oControls : +point()
     c_tropoi_orepresentation_ovisual_ogpu__viewer_ocontrols_oControls : +release()
     c_tropoi_orepresentation_ovisual_ogpu__viewer_ocontrols_oControls : +s
     c_tropoi_orepresentation_ovisual_ogpu__viewer_ocontrols_oControls : +set#95;mode()
@@ -319,11 +336,13 @@ classDiagram
     c_tropoi_orepresentation_ovisual_ogpu__viewer_oengine_oEngine : +#95;#95;init#95;#95;()
     c_tropoi_orepresentation_ovisual_ogpu__viewer_oengine_oEngine : +#95;arrange()$
     c_tropoi_orepresentation_ovisual_ogpu__viewer_oengine_oEngine : +#95;chunk()
+    c_tropoi_orepresentation_ovisual_ogpu__viewer_oengine_oEngine : +#95;coefficients()
     c_tropoi_orepresentation_ovisual_ogpu__viewer_oengine_oEngine : +#95;evaluate()
     c_tropoi_orepresentation_ovisual_ogpu__viewer_oengine_oEngine : +#95;extremes()
     c_tropoi_orepresentation_ovisual_ogpu__viewer_oengine_oEngine : +#95;gridded()
     c_tropoi_orepresentation_ovisual_ogpu__viewer_oengine_oEngine : +#95;kept()
     c_tropoi_orepresentation_ovisual_ogpu__viewer_oengine_oEngine : +#95;limits()
+    c_tropoi_orepresentation_ovisual_ogpu__viewer_oengine_oEngine : +#95;native()$
     c_tropoi_orepresentation_ovisual_ogpu__viewer_oengine_oEngine : +#95;parameters()
     c_tropoi_orepresentation_ovisual_ogpu__viewer_oengine_oEngine : +#95;red()
     c_tropoi_orepresentation_ovisual_ogpu__viewer_oengine_oEngine : +#95;setup()
@@ -333,8 +352,10 @@ classDiagram
     c_tropoi_orepresentation_ovisual_ogpu__viewer_oengine_oEngine : +#95;spectral#95;reduce()$
     c_tropoi_orepresentation_ovisual_ogpu__viewer_oengine_oEngine : +#95;spectrum()
     c_tropoi_orepresentation_ovisual_ogpu__viewer_oengine_oEngine : +#95;surface()
+    c_tropoi_orepresentation_ovisual_ogpu__viewer_oengine_oEngine : +#95;synthesis()
     c_tropoi_orepresentation_ovisual_ogpu__viewer_oengine_oEngine : +#95;tables()
     c_tropoi_orepresentation_ovisual_ogpu__viewer_oengine_oEngine : +#95;time#95;accumulate()
+    c_tropoi_orepresentation_ovisual_ogpu__viewer_oengine_oEngine : +#95;waves()
     c_tropoi_orepresentation_ovisual_ogpu__viewer_oengine_oEngine : +evaluate()
     c_tropoi_orepresentation_ovisual_ogpu__viewer_oengine_oEngine : +fetch()
     c_tropoi_orepresentation_ovisual_ogpu__viewer_oengine_oEngine : +labels()
@@ -371,6 +392,7 @@ classDiagram
     class c_tropoi_orepresentation_ovisual_ogpu__viewer_oframes_oFrames["Frames (representation.visual.gpu#95;viewer.frames)"]
     c_tropoi_orepresentation_ovisual_ogpu__viewer_oframes_oFrames : +#95;#95;init#95;#95;()
     c_tropoi_orepresentation_ovisual_ogpu__viewer_oframes_oFrames : +behind()
+    c_tropoi_orepresentation_ovisual_ogpu__viewer_oframes_oFrames : +dial()
     c_tropoi_orepresentation_ovisual_ogpu__viewer_oframes_oFrames : +label()
     c_tropoi_orepresentation_ovisual_ogpu__viewer_oframes_oFrames : +layout#95;for()
     c_tropoi_orepresentation_ovisual_ogpu__viewer_oframes_oFrames : +limits#95;for()
@@ -409,12 +431,21 @@ classDiagram
     c_tropoi_orepresentation_ovisual_ogpu__viewer_omeasure_oMeasure : +tick()
     class c_tropoi_orepresentation_ovisual_ogpu__viewer_oopening_oOpening["Opening (representation.visual.gpu#95;viewer.opening)"]
     c_tropoi_orepresentation_ovisual_ogpu__viewer_oopening_oOpening : +#95;place()$
+    c_tropoi_orepresentation_ovisual_ogpu__viewer_oopening_oOpening : +#95;point()
     c_tropoi_orepresentation_ovisual_ogpu__viewer_oopening_oOpening : +#95;quantity()
+    c_tropoi_orepresentation_ovisual_ogpu__viewer_oopening_oOpening : +#95;show()
+    c_tropoi_orepresentation_ovisual_ogpu__viewer_oopening_oOpening : +#95;window()
     c_tropoi_orepresentation_ovisual_ogpu__viewer_oopening_oOpening : +apply()
     c_tropoi_orepresentation_ovisual_ogpu__viewer_oopening_oOpening : +check()
     c_tropoi_orepresentation_ovisual_ogpu__viewer_oopening_oOpening : +of()$
     c_tropoi_orepresentation_ovisual_ogpu__viewer_oopening_oOpening : +surface
     class c_tropoi_orepresentation_ovisual_ogpu__viewer_ooverlays_oLines["Lines (representation.visual.gpu#95;viewer.overlays)"]
+    class c_tropoi_orepresentation_ovisual_ogpu__viewer_operiods_oWindows["Windows (representation.visual.gpu#95;viewer.periods)"]
+    c_tropoi_orepresentation_ovisual_ogpu__viewer_operiods_oWindows : +length
+    c_tropoi_orepresentation_ovisual_ogpu__viewer_operiods_oWindows : +overlap
+    c_tropoi_orepresentation_ovisual_ogpu__viewer_operiods_oWindows : +rows()
+    c_tropoi_orepresentation_ovisual_ogpu__viewer_operiods_oWindows : +scale()
+    c_tropoi_orepresentation_ovisual_ogpu__viewer_operiods_oWindows : +turn()
     class c_tropoi_orepresentation_ovisual_ogpu__viewer_opieces_oAbout["About (representation.visual.gpu#95;viewer.pieces)"]
     c_tropoi_orepresentation_ovisual_ogpu__viewer_opieces_oAbout : +draw()
     c_tropoi_orepresentation_ovisual_ogpu__viewer_opieces_oAbout : +line()
@@ -450,6 +481,7 @@ classDiagram
     c_tropoi_orepresentation_ovisual_ogpu__viewer_opieces_oPlot : +cascade()
     c_tropoi_orepresentation_ovisual_ogpu__viewer_opieces_oPlot : +days()
     c_tropoi_orepresentation_ovisual_ogpu__viewer_opieces_oPlot : +draw()
+    c_tropoi_orepresentation_ovisual_ogpu__viewer_opieces_oPlot : +point()
     c_tropoi_orepresentation_ovisual_ogpu__viewer_opieces_oPlot : +signature()
     class c_tropoi_orepresentation_ovisual_ogpu__viewer_opieces_oShortcuts["Shortcuts (representation.visual.gpu#95;viewer.pieces)"]
     c_tropoi_orepresentation_ovisual_ogpu__viewer_opieces_oShortcuts : +draw()
@@ -457,13 +489,19 @@ classDiagram
     class c_tropoi_orepresentation_ovisual_ogpu__viewer_opieces_oStatus["Status (representation.visual.gpu#95;viewer.pieces)"]
     c_tropoi_orepresentation_ovisual_ogpu__viewer_opieces_oStatus : +draw()
     class c_tropoi_orepresentation_ovisual_ogpu__viewer_opieces_oTrack["Track (representation.visual.gpu#95;viewer.pieces)"]
+    c_tropoi_orepresentation_ovisual_ogpu__viewer_opieces_oTrack : +#95;#95;init#95;#95;()
+    c_tropoi_orepresentation_ovisual_ogpu__viewer_opieces_oTrack : +dial()
     c_tropoi_orepresentation_ovisual_ogpu__viewer_opieces_oTrack : +draw()
     c_tropoi_orepresentation_ovisual_ogpu__viewer_opieces_oTrack : +signature()
     c_tropoi_orepresentation_ovisual_ogpu__viewer_opieces_oTrack : +ticks()$
     class c_tropoi_orepresentation_ovisual_ogpu__viewer_ostate_oState["State (representation.visual.gpu#95;viewer.state)"]
     c_tropoi_orepresentation_ovisual_ogpu__viewer_ostate_oState : +#95;#95;init#95;#95;()
     c_tropoi_orepresentation_ovisual_ogpu__viewer_ostate_oState : +#95;arrive()
+    c_tropoi_orepresentation_ovisual_ogpu__viewer_ostate_oState : +#95;fold()
+    c_tropoi_orepresentation_ovisual_ogpu__viewer_ostate_oState : +#95;level()
+    c_tropoi_orepresentation_ovisual_ogpu__viewer_ostate_oState : +#95;swap#95;places()
     c_tropoi_orepresentation_ovisual_ogpu__viewer_ostate_oState : +#95;switch()
+    c_tropoi_orepresentation_ovisual_ogpu__viewer_ostate_oState : +#95;unfold()
     c_tropoi_orepresentation_ovisual_ogpu__viewer_ostate_oState : +advance()
     c_tropoi_orepresentation_ovisual_ogpu__viewer_ostate_oState : +allowed()
     c_tropoi_orepresentation_ovisual_ogpu__viewer_ostate_oState : +at#95;frac()
@@ -471,7 +509,9 @@ classDiagram
     c_tropoi_orepresentation_ovisual_ogpu__viewer_ostate_oState : +coord()
     c_tropoi_orepresentation_ovisual_ogpu__viewer_ostate_oState : +coords()
     c_tropoi_orepresentation_ovisual_ogpu__viewer_ostate_oState : +copy()
+    c_tropoi_orepresentation_ovisual_ogpu__viewer_ostate_oState : +dt
     c_tropoi_orepresentation_ovisual_ogpu__viewer_ostate_oState : +frac()
+    c_tropoi_orepresentation_ovisual_ogpu__viewer_ostate_oState : +frequency()
     c_tropoi_orepresentation_ovisual_ogpu__viewer_ostate_oState : +full#95;band()
     c_tropoi_orepresentation_ovisual_ogpu__viewer_ostate_oState : +full#95;ranges()
     c_tropoi_orepresentation_ovisual_ogpu__viewer_ostate_oState : +handover()
@@ -483,8 +523,10 @@ classDiagram
     c_tropoi_orepresentation_ovisual_ogpu__viewer_ostate_oState : +log
     c_tropoi_orepresentation_ovisual_ogpu__viewer_ostate_oState : +mass#95;applies()
     c_tropoi_orepresentation_ovisual_ogpu__viewer_ostate_oState : +name()
+    c_tropoi_orepresentation_ovisual_ogpu__viewer_ostate_oState : +no#95;periods()
     c_tropoi_orepresentation_ovisual_ogpu__viewer_ostate_oState : +not#95;on()
     c_tropoi_orepresentation_ovisual_ogpu__viewer_ostate_oState : +pause()
+    c_tropoi_orepresentation_ovisual_ogpu__viewer_ostate_oState : +periodic
     c_tropoi_orepresentation_ovisual_ogpu__viewer_ostate_oState : +play()
     c_tropoi_orepresentation_ovisual_ogpu__viewer_ostate_oState : +playing
     c_tropoi_orepresentation_ovisual_ogpu__viewer_ostate_oState : +q
@@ -498,15 +540,25 @@ classDiagram
     c_tropoi_orepresentation_ovisual_ogpu__viewer_ostate_oState : +set#95;band()
     c_tropoi_orepresentation_ovisual_ogpu__viewer_ostate_oState : +set#95;domain()
     c_tropoi_orepresentation_ovisual_ogpu__viewer_ostate_oState : +set#95;frac()
+    c_tropoi_orepresentation_ovisual_ogpu__viewer_ostate_oState : +set#95;frequency()
     c_tropoi_orepresentation_ovisual_ogpu__viewer_ostate_oState : +set#95;quantity()
     c_tropoi_orepresentation_ovisual_ogpu__viewer_ostate_oState : +set#95;range()
     c_tropoi_orepresentation_ovisual_ogpu__viewer_ostate_oState : +set#95;role()
     c_tropoi_orepresentation_ovisual_ogpu__viewer_ostate_oState : +set#95;vertical()
+    c_tropoi_orepresentation_ovisual_ogpu__viewer_ostate_oState : +set#95;window()
+    c_tropoi_orepresentation_ovisual_ogpu__viewer_ostate_oState : +settle()
+    c_tropoi_orepresentation_ovisual_ogpu__viewer_ostate_oState : +slowest()
+    c_tropoi_orepresentation_ovisual_ogpu__viewer_ostate_oState : +span
+    c_tropoi_orepresentation_ovisual_ogpu__viewer_ostate_oState : +spec#95;log
+    c_tropoi_orepresentation_ovisual_ogpu__viewer_ostate_oState : +spec#95;value
     c_tropoi_orepresentation_ovisual_ogpu__viewer_ostate_oState : +spectral
+    c_tropoi_orepresentation_ovisual_ogpu__viewer_ostate_oState : +states
     c_tropoi_orepresentation_ovisual_ogpu__viewer_ostate_oState : +step()
     c_tropoi_orepresentation_ovisual_ogpu__viewer_ostate_oState : +toggle#95;play()
     c_tropoi_orepresentation_ovisual_ogpu__viewer_ostate_oState : +track
     c_tropoi_orepresentation_ovisual_ogpu__viewer_ostate_oState : +vertical#95;choices()
+    c_tropoi_orepresentation_ovisual_ogpu__viewer_ostate_oState : +waves
+    c_tropoi_orepresentation_ovisual_ogpu__viewer_ostate_oState : +window#95;frac()
     class c_tropoi_orepresentation_ovisual_ogpu__viewer_ostrokes_oLineLayer["LineLayer (representation.visual.gpu#95;viewer.strokes)"]
     c_tropoi_orepresentation_ovisual_ogpu__viewer_ostrokes_oLineLayer : +#95;#95;init#95;#95;()
     c_tropoi_orepresentation_ovisual_ogpu__viewer_ostrokes_oLineLayer : +contours()
@@ -520,6 +572,28 @@ classDiagram
     class c_tropoi_orepresentation_ovisual_ogpu__viewer_oterrain_oTerrain["Terrain (representation.visual.gpu#95;viewer.terrain)"]
     c_tropoi_orepresentation_ovisual_ogpu__viewer_oterrain_oTerrain : +coefficients()
     c_tropoi_orepresentation_ovisual_ogpu__viewer_oterrain_oTerrain : +flat
+    class c_tropoi_orepresentation_ovisual_ogpu__viewer_otransform_oWavePlan["WavePlan (representation.visual.gpu#95;viewer.transform)"]
+    class c_tropoi_orepresentation_ovisual_ogpu__viewer_otransform_o__Coefficients["#95;Coefficients (representation.visual.gpu#95;viewer.transform)"]
+    c_tropoi_orepresentation_ovisual_ogpu__viewer_otransform_o__Coefficients : +complex()
+    c_tropoi_orepresentation_ovisual_ogpu__viewer_otransform_o__Coefficients : +power()
+    c_tropoi_orepresentation_ovisual_ogpu__viewer_otransform_o__Coefficients : +prepare()
+    c_tropoi_orepresentation_ovisual_ogpu__viewer_otransform_o__Coefficients : +rotating()
+    c_tropoi_orepresentation_ovisual_ogpu__viewer_otransform_o__Coefficients : +triangle()
+    class c_tropoi_orepresentation_ovisual_ogpu__viewer_otransform_o__Fields["#95;Fields (representation.visual.gpu#95;viewer.transform)"]
+    c_tropoi_orepresentation_ovisual_ogpu__viewer_otransform_o__Fields : +pair()
+    c_tropoi_orepresentation_ovisual_ogpu__viewer_otransform_o__Fields : +prepare()
+    class c_tropoi_orepresentation_ovisual_ogpu__viewer_otransform_o__Held["#95;Held (representation.visual.gpu#95;viewer.transform)"]
+    class c_tropoi_orepresentation_ovisual_ogpu__viewer_otransform_o__Source["#95;Source (representation.visual.gpu#95;viewer.transform)"]
+    c_tropoi_orepresentation_ovisual_ogpu__viewer_otransform_o__Source : +#95;#95;init#95;#95;()
+    c_tropoi_orepresentation_ovisual_ogpu__viewer_otransform_o__Source : +complex()
+    c_tropoi_orepresentation_ovisual_ogpu__viewer_otransform_o__Source : +power()
+    c_tropoi_orepresentation_ovisual_ogpu__viewer_otransform_o__Source : +states()
+    c_tropoi_orepresentation_ovisual_ogpu__viewer_otransform_o__Source : +transform()
+    c_tropoi_orepresentation_ovisual_ogpu__viewer_otransform_o__Source : +turned()
+    class c_tropoi_orepresentation_ovisual_ogpu__viewer_otransform_o__Values["#95;Values (representation.visual.gpu#95;viewer.transform)"]
+    c_tropoi_orepresentation_ovisual_ogpu__viewer_otransform_o__Values : +pair()
+    c_tropoi_orepresentation_ovisual_ogpu__viewer_otransform_o__Values : +prepare()
+    c_tropoi_orepresentation_ovisual_ogpu__viewer_otransform_o__Values : +synthesised()
     class c_tropoi_orepresentation_ovisual_ogpu__viewer_owindow_oOptions["Options (representation.visual.gpu#95;viewer.window)"]
     c_tropoi_orepresentation_ovisual_ogpu__viewer_opieces_oPiece <|-- c_tropoi_orepresentation_ovisual_ogpu__viewer_opieces_oAbout
     c_tropoi_orepresentation_ovisual_ogpu__viewer_opieces_oPiece <|-- c_tropoi_orepresentation_ovisual_ogpu__viewer_opieces_oCarried
@@ -529,6 +603,9 @@ classDiagram
     c_tropoi_orepresentation_ovisual_ogpu__viewer_opieces_oPiece <|-- c_tropoi_orepresentation_ovisual_ogpu__viewer_opieces_oShortcuts
     c_tropoi_orepresentation_ovisual_ogpu__viewer_opieces_oPiece <|-- c_tropoi_orepresentation_ovisual_ogpu__viewer_opieces_oStatus
     c_tropoi_orepresentation_ovisual_ogpu__viewer_opieces_oPiece <|-- c_tropoi_orepresentation_ovisual_ogpu__viewer_opieces_oTrack
+    c_tropoi_orepresentation_ovisual_ogpu__viewer_otransform_o__Source <|-- c_tropoi_orepresentation_ovisual_ogpu__viewer_otransform_o__Coefficients
+    c_tropoi_orepresentation_ovisual_ogpu__viewer_otransform_o__Source <|-- c_tropoi_orepresentation_ovisual_ogpu__viewer_otransform_o__Fields
+    c_tropoi_orepresentation_ovisual_ogpu__viewer_otransform_o__Source <|-- c_tropoi_orepresentation_ovisual_ogpu__viewer_otransform_o__Values
 ```
 
 ## Entry paths through this package

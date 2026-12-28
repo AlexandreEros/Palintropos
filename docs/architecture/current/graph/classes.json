@@ -99,6 +99,24 @@
     {
       "kind": "inherits",
       "position": 0,
+      "source": "tropoi.representation.visual.gpu_viewer.transform._Coefficients",
+      "target": "tropoi.representation.visual.gpu_viewer.transform._Source"
+    },
+    {
+      "kind": "inherits",
+      "position": 0,
+      "source": "tropoi.representation.visual.gpu_viewer.transform._Fields",
+      "target": "tropoi.representation.visual.gpu_viewer.transform._Source"
+    },
+    {
+      "kind": "inherits",
+      "position": 0,
+      "source": "tropoi.representation.visual.gpu_viewer.transform._Values",
+      "target": "tropoi.representation.visual.gpu_viewer.transform._Source"
+    },
+    {
+      "kind": "inherits",
+      "position": 0,
       "source": "tropoi.run.fork.ForkCheckpoint",
       "target": "tropoi.run.continuation.ParentCheckpoint"
     },
@@ -3647,6 +3665,10 @@
         },
         {
           "kind": "method",
+          "name": "do_frequency"
+        },
+        {
+          "kind": "method",
           "name": "do_help"
         },
         {
@@ -3771,6 +3793,10 @@
         },
         {
           "kind": "method",
+          "name": "point"
+        },
+        {
+          "kind": "method",
           "name": "release"
         },
         {
@@ -3842,6 +3868,10 @@
         },
         {
           "kind": "method",
+          "name": "_coefficients"
+        },
+        {
+          "kind": "method",
           "name": "_evaluate"
         },
         {
@@ -3859,6 +3889,10 @@
         {
           "kind": "method",
           "name": "_limits"
+        },
+        {
+          "kind": "staticmethod",
+          "name": "_native"
         },
         {
           "kind": "method",
@@ -3898,11 +3932,19 @@
         },
         {
           "kind": "method",
+          "name": "_synthesis"
+        },
+        {
+          "kind": "method",
           "name": "_tables"
         },
         {
           "kind": "method",
           "name": "_time_accumulate"
+        },
+        {
+          "kind": "method",
+          "name": "_waves"
         },
         {
           "kind": "method",
@@ -4091,6 +4133,10 @@
         },
         {
           "kind": "method",
+          "name": "dial"
+        },
+        {
+          "kind": "method",
           "name": "label"
         },
         {
@@ -4263,7 +4309,19 @@
         },
         {
           "kind": "method",
+          "name": "_point"
+        },
+        {
+          "kind": "method",
           "name": "_quantity"
+        },
+        {
+          "kind": "method",
+          "name": "_show"
+        },
+        {
+          "kind": "method",
+          "name": "_window"
         },
         {
           "kind": "method",
@@ -4294,6 +4352,37 @@
       "members": [],
       "module": "tropoi.representation.visual.gpu_viewer.overlays",
       "qualname": "Lines"
+    },
+    {
+      "decorators": [
+        "dataclass(frozen=True)"
+      ],
+      "external_bases": [],
+      "id": "tropoi.representation.visual.gpu_viewer.periods.Windows",
+      "members": [
+        {
+          "kind": "property",
+          "name": "length"
+        },
+        {
+          "kind": "property",
+          "name": "overlap"
+        },
+        {
+          "kind": "method",
+          "name": "rows"
+        },
+        {
+          "kind": "method",
+          "name": "scale"
+        },
+        {
+          "kind": "method",
+          "name": "turn"
+        }
+      ],
+      "module": "tropoi.representation.visual.gpu_viewer.periods",
+      "qualname": "Windows"
     },
     {
       "decorators": [],
@@ -4463,6 +4552,10 @@
         },
         {
           "kind": "method",
+          "name": "point"
+        },
+        {
+          "kind": "method",
           "name": "signature"
         }
       ],
@@ -4506,6 +4599,14 @@
       "members": [
         {
           "kind": "method",
+          "name": "__init__"
+        },
+        {
+          "kind": "method",
+          "name": "dial"
+        },
+        {
+          "kind": "method",
           "name": "draw"
         },
         {
@@ -4535,7 +4636,23 @@
         },
         {
           "kind": "method",
+          "name": "_fold"
+        },
+        {
+          "kind": "method",
+          "name": "_level"
+        },
+        {
+          "kind": "method",
+          "name": "_swap_places"
+        },
+        {
+          "kind": "method",
           "name": "_switch"
+        },
+        {
+          "kind": "method",
+          "name": "_unfold"
         },
         {
           "kind": "method",
@@ -4566,8 +4683,16 @@
           "name": "copy"
         },
         {
+          "kind": "property",
+          "name": "dt"
+        },
+        {
           "kind": "method",
           "name": "frac"
+        },
+        {
+          "kind": "method",
+          "name": "frequency"
         },
         {
           "kind": "method",
@@ -4615,11 +4740,19 @@
         },
         {
           "kind": "method",
+          "name": "no_periods"
+        },
+        {
+          "kind": "method",
           "name": "not_on"
         },
         {
           "kind": "method",
           "name": "pause"
+        },
+        {
+          "kind": "property",
+          "name": "periodic"
         },
         {
           "kind": "method",
@@ -4675,6 +4808,10 @@
         },
         {
           "kind": "method",
+          "name": "set_frequency"
+        },
+        {
+          "kind": "method",
           "name": "set_quantity"
         },
         {
@@ -4690,8 +4827,36 @@
           "name": "set_vertical"
         },
         {
+          "kind": "method",
+          "name": "set_window"
+        },
+        {
+          "kind": "method",
+          "name": "settle"
+        },
+        {
+          "kind": "method",
+          "name": "slowest"
+        },
+        {
+          "kind": "property",
+          "name": "span"
+        },
+        {
+          "kind": "property",
+          "name": "spec_log"
+        },
+        {
+          "kind": "property",
+          "name": "spec_value"
+        },
+        {
           "kind": "property",
           "name": "spectral"
+        },
+        {
+          "kind": "property",
+          "name": "states"
         },
         {
           "kind": "method",
@@ -4708,6 +4873,14 @@
         {
           "kind": "method",
           "name": "vertical_choices"
+        },
+        {
+          "kind": "property",
+          "name": "waves"
+        },
+        {
+          "kind": "method",
+          "name": "window_frac"
         }
       ],
       "module": "tropoi.representation.visual.gpu_viewer.state",
@@ -4776,6 +4949,126 @@
       ],
       "module": "tropoi.representation.visual.gpu_viewer.terrain",
       "qualname": "Terrain"
+    },
+    {
+      "decorators": [
+        "dataclass"
+      ],
+      "external_bases": [],
+      "id": "tropoi.representation.visual.gpu_viewer.transform.WavePlan",
+      "members": [],
+      "module": "tropoi.representation.visual.gpu_viewer.transform",
+      "qualname": "WavePlan"
+    },
+    {
+      "decorators": [],
+      "external_bases": [],
+      "id": "tropoi.representation.visual.gpu_viewer.transform._Coefficients",
+      "members": [
+        {
+          "kind": "method",
+          "name": "complex"
+        },
+        {
+          "kind": "method",
+          "name": "power"
+        },
+        {
+          "kind": "method",
+          "name": "prepare"
+        },
+        {
+          "kind": "method",
+          "name": "rotating"
+        },
+        {
+          "kind": "method",
+          "name": "triangle"
+        }
+      ],
+      "module": "tropoi.representation.visual.gpu_viewer.transform",
+      "qualname": "_Coefficients"
+    },
+    {
+      "decorators": [],
+      "external_bases": [],
+      "id": "tropoi.representation.visual.gpu_viewer.transform._Fields",
+      "members": [
+        {
+          "kind": "method",
+          "name": "pair"
+        },
+        {
+          "kind": "method",
+          "name": "prepare"
+        }
+      ],
+      "module": "tropoi.representation.visual.gpu_viewer.transform",
+      "qualname": "_Fields"
+    },
+    {
+      "decorators": [
+        "dataclass"
+      ],
+      "external_bases": [],
+      "id": "tropoi.representation.visual.gpu_viewer.transform._Held",
+      "members": [],
+      "module": "tropoi.representation.visual.gpu_viewer.transform",
+      "qualname": "_Held"
+    },
+    {
+      "decorators": [],
+      "external_bases": [],
+      "id": "tropoi.representation.visual.gpu_viewer.transform._Source",
+      "members": [
+        {
+          "kind": "method",
+          "name": "__init__"
+        },
+        {
+          "kind": "method",
+          "name": "complex"
+        },
+        {
+          "kind": "method",
+          "name": "power"
+        },
+        {
+          "kind": "method",
+          "name": "states"
+        },
+        {
+          "kind": "method",
+          "name": "transform"
+        },
+        {
+          "kind": "method",
+          "name": "turned"
+        }
+      ],
+      "module": "tropoi.representation.visual.gpu_viewer.transform",
+      "qualname": "_Source"
+    },
+    {
+      "decorators": [],
+      "external_bases": [],
+      "id": "tropoi.representation.visual.gpu_viewer.transform._Values",
+      "members": [
+        {
+          "kind": "method",
+          "name": "pair"
+        },
+        {
+          "kind": "method",
+          "name": "prepare"
+        },
+        {
+          "kind": "method",
+          "name": "synthesised"
+        }
+      ],
+      "module": "tropoi.representation.visual.gpu_viewer.transform",
+      "qualname": "_Values"
     },
     {
       "decorators": [
