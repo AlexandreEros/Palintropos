@@ -31,14 +31,6 @@ flowchart LR
         n_tropoi_orepresentation_oarchive_ocapsule_oopen__storage["open#95;storage()"]
         n_tropoi_orepresentation_oarchive_ocapsule_oresolve__run__directory["resolve#95;run#95;directory()"]
     end
-    subgraph g_tropoi_orepresentation_oarchive_oexternal["representation.archive.external"]
-        n_tropoi_orepresentation_oarchive_oexternal_oExternal{{"External"}}
-        n_tropoi_orepresentation_oarchive_oexternal_oExternal_o____init____["External.#95;#95;init#95;#95;()"]
-        n_tropoi_orepresentation_oarchive_oexternal_oExternalError{{"ExternalError"}}
-        n_tropoi_orepresentation_oarchive_oexternal_oReader_o____init____["Reader.#95;#95;init#95;#95;()"]
-        n_tropoi_orepresentation_oarchive_oexternal_ois__external["is#95;external()"]
-        n_tropoi_orepresentation_oarchive_oexternal_osummary["summary()"]
-    end
     subgraph g_tropoi_orepresentation_oarchive_oheld__suarez["representation.archive.held#95;suarez"]
         n_tropoi_orepresentation_oarchive_oheld__suarez_oHeldSuarezStorage{{"HeldSuarezStorage"}}
         n_tropoi_orepresentation_oarchive_oheld__suarez_oHeldSuarezStorage_o____init____["HeldSuarezStorage.#95;#95;init#95;#95;()"]
@@ -141,8 +133,6 @@ flowchart LR
     n_tropoi_ocli_omain_o__cmd__inspect --> n_tropoi_ocli_omain_o__inspect__snapshot
     n_tropoi_ocli_omain_o__cmd__inspect --> n_tropoi_ocli_omain_o__names__experiment
     n_tropoi_ocli_omain_o__cmd__inspect --> n_tropoi_ocli_omain_o__resolve__inspect__target
-    n_tropoi_ocli_omain_o__cmd__inspect --> n_tropoi_orepresentation_oarchive_oexternal_ois__external
-    n_tropoi_ocli_omain_o__cmd__inspect --> n_tropoi_orepresentation_oarchive_oexternal_osummary
     n_tropoi_ocli_omain_o__cmd__inspect --> n_tropoi_orepresentation_oarchive_otrop_osource__of
     n_tropoi_ocli_omain_o__cmd__inspect --> n_tropoi_orepresentation_oarchive_oviewer__manifest_oviewer__manifest
     n_tropoi_ocli_omain_o__describe__state__fields --> n_tropoi_orepresentation_oarchive_oschema_oStateSchema_ofrom__manifest__dict
@@ -173,10 +163,6 @@ flowchart LR
     n_tropoi_orepresentation_oarchive_ocapsule_oresolve__run__directory --> n_tropoi_orepresentation_oarchive_ocapsule_oresolve__run__directory
     n_tropoi_orepresentation_oarchive_ocapsule_oresolve__run__directory --> n_tropoi_orepresentation_oarchive_otrop_ois__trop
     n_tropoi_orepresentation_oarchive_ocapsule_oresolve__run__directory --> n_tropoi_orepresentation_oarchive_otrop_ounpacked
-    n_tropoi_orepresentation_oarchive_oexternal_oExternal -->|#95;#95;init#95;#95;| n_tropoi_orepresentation_oarchive_oexternal_oExternal_o____init____
-    n_tropoi_orepresentation_oarchive_oexternal_oExternal_o____init____ -->|instantiate| n_tropoi_orepresentation_oarchive_oexternal_oExternalError
-    n_tropoi_orepresentation_oarchive_oexternal_oExternal_o____init____ -->|super| n_tropoi_orepresentation_oarchive_oexternal_oReader_o____init____
-    n_tropoi_orepresentation_oarchive_oexternal_osummary -->|instantiate| n_tropoi_orepresentation_oarchive_oexternal_oExternal
     n_tropoi_orepresentation_oarchive_oheld__suarez_oHeldSuarezStorage -->|#95;#95;init#95;#95;| n_tropoi_orepresentation_oarchive_oheld__suarez_oHeldSuarezStorage_o____init____
     n_tropoi_orepresentation_oarchive_oheld__suarez_oHeldSuarezStorage_o____init____ --> n_tropoi_orepresentation_oarchive_oheld__suarez_o__experiment__config
     n_tropoi_orepresentation_oarchive_oheld__suarez_oHeldSuarezStorage_o____init____ --> n_tropoi_orepresentation_oarchive_oheld__suarez_o__read__config
@@ -220,7 +206,6 @@ flowchart LR
     n_tropoi_orepresentation_oarchive_oviewer__manifest_o__derived__fields --> n_tropoi_orepresentation_ovisual_oquantities_oviewer__presentation
     n_tropoi_orepresentation_oarchive_oviewer__manifest_oviewer__manifest --> n_tropoi_orepresentation_oarchive_oairless_ois__airless__archive
     n_tropoi_orepresentation_oarchive_oviewer__manifest_oviewer__manifest --> n_tropoi_orepresentation_oarchive_ocapsule_oopen__storage
-    n_tropoi_orepresentation_oarchive_oviewer__manifest_oviewer__manifest --> n_tropoi_orepresentation_oarchive_oexternal_ois__external
     n_tropoi_orepresentation_oarchive_oviewer__manifest_oviewer__manifest --> n_tropoi_orepresentation_oarchive_olocal__resource_oresource
     n_tropoi_orepresentation_oarchive_oviewer__manifest_oviewer__manifest --> n_tropoi_orepresentation_oarchive_oschema_oStateSchema_ofrom__manifest__dict
     n_tropoi_orepresentation_oarchive_oviewer__manifest_oviewer__manifest --> n_tropoi_orepresentation_oarchive_otrop_ois__trop

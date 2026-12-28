@@ -6,9 +6,6 @@ flowchart LR
         n_tropoi_ocli_omain_orun__bve__command["run#95;bve#95;command()"]
         n_tropoi_ocli_omain_orun__initial__state__command["run#95;initial#95;state#95;command()"]
     end
-    subgraph g_tropoi_orepresentation_oarchive_oexternal["representation.archive.external"]
-        n_tropoi_orepresentation_oarchive_oexternal_orefuse["refuse()"]
-    end
     subgraph g_tropoi_orepresentation_oarchive_oinitial__state["representation.archive.initial#95;state"]
         n_tropoi_orepresentation_oarchive_oinitial__state_oInitialState{{"InitialState"}}
         n_tropoi_orepresentation_oarchive_oinitial__state_oInitialStateError{{"InitialStateError"}}
@@ -98,7 +95,6 @@ flowchart LR
     n_tropoi_orepresentation_oarchive_oinitial__state_o__check__block -->|instantiate| n_tropoi_orepresentation_oarchive_oinitial__state_oInitialStateError
     n_tropoi_orepresentation_oarchive_oinitial__state_o__load__array -->|instantiate| n_tropoi_orepresentation_oarchive_oinitial__state_oInitialStateError
     n_tropoi_orepresentation_oarchive_oinitial__state_o__require__mapping -->|instantiate| n_tropoi_orepresentation_oarchive_oinitial__state_oInitialStateError
-    n_tropoi_orepresentation_oarchive_oinitial__state_oload__initial__state --> n_tropoi_orepresentation_oarchive_oexternal_orefuse
     n_tropoi_orepresentation_oarchive_oinitial__state_oload__initial__state -->|instantiate| n_tropoi_orepresentation_oarchive_oinitial__state_oInitialState
     n_tropoi_orepresentation_oarchive_oinitial__state_oload__initial__state -->|instantiate| n_tropoi_orepresentation_oarchive_oinitial__state_oInitialStateError
     n_tropoi_orepresentation_oarchive_oinitial__state_oload__initial__state --> n_tropoi_orepresentation_oarchive_oinitial__state_o__canonical__json
@@ -143,7 +139,6 @@ flowchart LR
     n_tropoi_orun_ocustom_oexecute_oexecute__custom__run --> n_tropoi_orun_ocustom_oexecute_o__notes
     n_tropoi_orun_ocustom_oexecute_oexecute__custom__run --> n_tropoi_orun_ocustom_oexecute_o__resolve__base__dir
     n_tropoi_orun_ocustom_oexecute_oexecute__custom__run --> n_tropoi_orun_olifecycle_oexecute__with__provenance
-    n_tropoi_orun_ofinalize_ofinalize__run --> n_tropoi_orepresentation_oarchive_oexternal_orefuse
     n_tropoi_orun_olifecycle_oexecute__with__provenance --> n_tropoi_orepresentation_oarchive_oschema_oprovenance__blocks
     n_tropoi_orun_olifecycle_oexecute__with__provenance --> n_tropoi_orepresentation_oarchive_owriter_oatomic__write__text
     n_tropoi_orun_olifecycle_oexecute__with__provenance --> n_tropoi_orepresentation_oarchive_owriter_ocreate__run__dir

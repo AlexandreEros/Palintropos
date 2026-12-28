@@ -4,9 +4,6 @@ flowchart LR
     subgraph g_tropoi_ocli_omain["cli.main"]
         n_tropoi_ocli_omain_o__cmd__run__pe["#95;cmd#95;run#95;pe()"]
     end
-    subgraph g_tropoi_orepresentation_oarchive_oexternal["representation.archive.external"]
-        n_tropoi_orepresentation_oarchive_oexternal_orefuse["refuse()"]
-    end
     subgraph g_tropoi_orepresentation_oarchive_oinitial__state["representation.archive.initial#95;state"]
         n_tropoi_orepresentation_oarchive_oinitial__state_o__check__block["#95;check#95;block()"]
         n_tropoi_orepresentation_oarchive_oinitial__state_o__load__array["#95;load#95;array()"]
@@ -130,7 +127,6 @@ flowchart LR
     end
     n_tropoi_ocli_omain_o__cmd__run__pe --> n_tropoi_orun_ope_oconfig_oPERunConfig_oresolve
     n_tropoi_ocli_omain_o__cmd__run__pe --> n_tropoi_orun_ope_oexecution_oexecute__run
-    n_tropoi_orepresentation_oarchive_oprepared__terrain_oload__prepared__terrain --> n_tropoi_orepresentation_oarchive_oexternal_orefuse
     n_tropoi_orepresentation_oarchive_oprepared__terrain_oload__prepared__terrain --> n_tropoi_orepresentation_oarchive_oinitial__state_o__check__block
     n_tropoi_orepresentation_oarchive_oprepared__terrain_oload__prepared__terrain --> n_tropoi_orepresentation_oarchive_oinitial__state_o__load__array
     n_tropoi_orepresentation_oarchive_oprepared__terrain_oload__prepared__terrain --> n_tropoi_orepresentation_oarchive_oinitial__state_o__require__mapping
@@ -156,7 +152,6 @@ flowchart LR
     n_tropoi_orun_ofinalize_o__plan -->|instantiate| n_tropoi_orun_ofinalize_oFinalizeError
     n_tropoi_orun_ofinalize_o__records -->|instantiate| n_tropoi_orun_ofinalize_oFinalizeError
     n_tropoi_orun_ofinalize_o__remove -->|instantiate| n_tropoi_orun_ofinalize_oFinalizeError
-    n_tropoi_orun_ofinalize_ofinalize__run --> n_tropoi_orepresentation_oarchive_oexternal_orefuse
     n_tropoi_orun_ofinalize_ofinalize__run -->|instantiate| n_tropoi_orepresentation_oarchive_otrop_oTropWriter
     n_tropoi_orun_ofinalize_ofinalize__run -->|instantiate| n_tropoi_orun_ofinalize_oFinalizeError
     n_tropoi_orun_ofinalize_ofinalize__run --> n_tropoi_orun_ofinalize_o__compare

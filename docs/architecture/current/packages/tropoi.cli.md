@@ -61,10 +61,10 @@ flowchart LR
     n_tropoi_ocli_ogenerate__planet -.->|1| p_tropoi_orepresentation_ovisual
     n_tropoi_ocli_ogenerate__planet -.->|2| p_tropoi_ospatial
     n_tropoi_ocli_ogenerate__planet -.->|2| p_tropoi_ospatial_oterrain
-    n_tropoi_ocli_omain -.->|7| p_tropoi_orepresentation_oarchive
+    n_tropoi_ocli_omain -.->|6| p_tropoi_orepresentation_oarchive
     n_tropoi_ocli_omain -.->|6| p_tropoi_orepresentation_ovisual
     n_tropoi_ocli_omain -.->|3| p_tropoi_orepresentation_ovisual_ogpu__viewer
-    n_tropoi_ocli_omain -.->|2| p_tropoi_orun
+    n_tropoi_ocli_omain -.->|3| p_tropoi_orun
     n_tropoi_ocli_omain -.->|1| p_tropoi_orun_oairless
     n_tropoi_ocli_omain -->|2| p_tropoi_orun_obve
     n_tropoi_ocli_omain -.->|1| p_tropoi_orun_ocustom
@@ -101,7 +101,6 @@ No classes.
 * [`calls/cli-capsule-command.mmd`](../calls/cli-capsule-command.mmd)
 * [`calls/cli-finalize.mmd`](../calls/cli-finalize.mmd)
 * [`calls/cli-gen.mmd`](../calls/cli-gen.mmd)
-* [`calls/cli-import-gcm.mmd`](../calls/cli-import-gcm.mmd)
 * [`calls/cli-inspect.mmd`](../calls/cli-inspect.mmd)
 * [`calls/cli-list-experiments.mmd`](../calls/cli-list-experiments.mmd)
 * [`calls/cli-list-models.mmd`](../calls/cli-list-models.mmd)

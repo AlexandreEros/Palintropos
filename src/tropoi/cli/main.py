@@ -17,6 +17,7 @@ Command tree::
     tropoi plot RUN_PATH        draw a saved run (maps, overlays, diagnostics)
     tropoi import-gcm FILE...   import another climate model's output, to view and compare
     tropoi finalize RUN_DIR     make the .trop capsule of a completed run directory
+                                (RUN_DIR FORK_DIR ... --out FILE.trop: one of a run and its forks)
     tropoi gen [...]            demo planet + summary plot
     tropoi recompile [...]      clear/verify the CuPy kernel cache
 
@@ -1348,6 +1349,12 @@ def _cmd_finalize(args: argparse.Namespace) -> int:
     from tropoi.representation.archive.writer import retarget_latest_pointers
     from tropoi.run.finalize import FinalizeError, finalize_run
     try:
+        if args.continued_by or args.out:
+            if not (args.continued_by and args.out):
+                return _error("a run and its continuations need both the FORK_DIRs and --out")
+            from tropoi.run.consolidate import consolidate_runs
+            consolidate_runs([args.run_dir, *args.continued_by], args.out)
+            return 0
         finalize_run(args.run_dir, keep_intermediates=args.keep_intermediates,
                      published=lambda capsule: retarget_latest_pointers(args.run_dir, capsule))
     except (FinalizeError, OSError) as err:
@@ -1552,8 +1559,14 @@ def build_parser() -> argparse.ArgumentParser:
         description="What 'tropoi run' does by itself when a run completes, for a "
                     "completed run whose capsule could not be written then (a full disk, "
                     "for example) or whose directory was kept. The directory is deleted "
-                    "once the capsule has been verified against it.")
+                    "once the capsule has been verified against it. With FORK_DIRs, the "
+                    "completed forks that carried the run on, in order, and --out: one capsule "
+                    "of the whole trajectory; no directory is deleted then.")
     finalize_parser.add_argument("run_dir", metavar="RUN_DIR")
+    finalize_parser.add_argument("continued_by", metavar="FORK_DIR", nargs="*",
+                                 help="Completed forks of RUN_DIR's last checkpoint, in order")
+    finalize_parser.add_argument("--out", metavar="FILE.trop",
+                                 help="The capsule of RUN_DIR and its FORK_DIRs")
     add_retention_argument(finalize_parser)
     finalize_parser.set_defaults(_handler=_cmd_finalize)
 

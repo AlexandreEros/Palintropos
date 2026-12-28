@@ -75,7 +75,7 @@ def _variable(name, units, description, *, representation="grid", extent=None, o
 
 
 def _nothing(axes=(0, 0, 0, 0)) -> _Array:
-    return _Array(tuple(axes), np.dtype("<f8"), lambda: (), [], [])
+    return _Array(tuple(axes), np.dtype("<f4"), lambda: (), [], [])
 
 
 # ---------------------------------------------------------------------------
@@ -223,7 +223,9 @@ def _state_plan(run_dir: Path, cfg, model: str, scheduled, *, first_computed: in
         interval = cfg.radiation_interval
         # A run started without held fluxes computes them at its first step
         # whatever the interval: first_computed.
-        computed = [max((s - 1) // interval * interval - 1, first_computed) for s in rsteps]
+        about = json.loads((samples / "radiation.json").read_text(encoding="utf-8"))
+        computed = rsteps if about.get("of_state") else \
+            [max((s - 1) // interval * interval - 1, first_computed) for s in rsteps]
         arrays["radiation"] = _Array(
             (len(names), K + 1, cfg.nlat, cfg.nlon), _read(fluxes[rsteps[0]]).dtype,
             lambda: (_read(fluxes[s]).reshape(len(names), K + 1, cfg.nlat, cfg.nlon)
@@ -231,7 +233,8 @@ def _state_plan(run_dir: Path, cfg, model: str, scheduled, *, first_computed: in
             [_variable(v, "W m^-2", RADIATION_VARIABLES[v], extent=[cfg.nlat, cfg.nlon])
              for v in names], rsteps,
             {"state_steps": computed, "state_times_s": [s * dt for s in computed],
-             "sampling": "the fluxes in use at times_s; radiation holds them between calls, and "
+             "sampling": "the fluxes of the state at times_s" if about.get("of_state") else
+                         "the fluxes in use at times_s; radiation holds them between calls, and "
                          "state_times_s are the times of the states they were computed from"})
         consumed |= set(fluxes.values()) | {samples / "radiation.json"}
     return _Plan(arrays, model, layout, consumed)
@@ -252,16 +255,18 @@ def _radiative_plan(run_dir: Path, document: dict) -> _Plan:
                    if (run_dir / n).is_file()), None)
     record = {} if origin is None else json.loads(origin.read_text(encoding="utf-8"))
     start = record.get("step", 0)
-    total = cfg.total_steps
+    # the run's last step: cfg.total_steps, or where cfg.stop ended it
+    total = next((e["step"] for e in _events(run_dir)
+                  if e["event"] == "completed" and "step" in e), cfg.total_steps)
     atmosphere = {cfg.step_at(d * DAY_SECONDS)
                   for d in range(cfg.state_every_days, cfg.days + 1, cfg.state_every_days)}
     if cfg.state_every_steps:
         atmosphere |= set(range(cfg.state_every_steps, total + 1, cfg.state_every_steps))
     atmosphere |= {start, total}
-    radiation = cfg.radiation_sample_steps() if document.get("physics") else ()
+    radiation = cfg.radiation_sample_steps() | {total} if document.get("physics") else ()
     return _state_plan(run_dir, cfg, "radiative", {
-        "atmosphere": {s for s in atmosphere if s >= start},
-        "radiation": {s for s in radiation if s > start}},
+        "atmosphere": {s for s in atmosphere if start <= s <= total},
+        "radiation": {s for s in radiation if start < s <= total}},
         first_computed=record.get("radiation_first_state", 0))
 
 
@@ -271,6 +276,12 @@ def _held_suarez_plan(run_dir: Path, document: dict) -> _Plan:
     days = {0, *range(cfg.state_every_days, cfg.days + 1, cfg.state_every_days), cfg.days}
     return _state_plan(run_dir, cfg, "held_suarez", {
         "atmosphere": {d * cfg.steps_per_day for d in days}, "radiation": ()})
+
+
+def _events(run_dir: Path) -> list:
+    path = run_dir / "events.jsonl"
+    return [json.loads(line) for line in path.read_text(encoding="utf-8").splitlines()
+            if line] if path.is_file() else []
 
 
 def _is_completed(run_dir: Path) -> bool:

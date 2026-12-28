@@ -49,7 +49,7 @@ FORK_SCHEMA = "palintropos.run-fork/1"
 #: and the grids its arrays are on, and the spacing of its two time levels.
 STATE_FIELDS = ("schema", "l_max", "retained_truncation", "nlat", "nlon", "vertical", "dt")
 #: Fields that decide how a run ends or began, not how a state evolves.
-_WINDOW_FIELDS = frozenset({"days", "mean_last_days"})
+_WINDOW_FIELDS = frozenset({"days", "mean_last_days", "stop"})
 _INITIAL_FIELDS = frozenset({"initial", "perturbation_wind", "perturbation_lmax", "seed"})
 HELD_FLUXES = "held radiative fluxes"
 

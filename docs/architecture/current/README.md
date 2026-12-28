@@ -5,13 +5,13 @@
 
 | | |
 |---|---|
-| Source base commit | `30f51ea7bbca12a27441671bc670e3ede0859955` (clean working tree) |
+| Source base commit | `43ffe66b7cea02f71c879baf822f13ca2fe4004b` (clean working tree) |
 | Analysed package | `tropoi` under `src/` |
 | Generator | `tools.architecture` 2.3.0 |
 | Toolchain | Python 3.12, grimp 3.17, networkx 3.7 |
 | Command | `python -m tools.architecture.generate` |
 
-Source working tree: **clean**. Content SHA-256: `13cbf78cb1bbad2e018a4213238157ecc3b67ba8b2e8178c55080a8b2c1ddf60`. Generator working tree: **clean**. Per-file hashes and scoped Git status are recorded in `metrics.json`. These describe generation time; --check verifies source and generator content hashes before reusing this context across later commits. The base commit alone does not identify uncommitted source.
+Source working tree: **clean**. Content SHA-256: `ca8ff3f1a9566799891ae014696be0d6f7faeda18479294cb92439b0917e4a45`. Generator working tree: **clean**. Per-file hashes and scoped Git status are recorded in `metrics.json`. These describe generation time; --check verifies source and generator content hashes before reusing this context across later commits. The base commit alone does not identify uncommitted source.
 
 ## Reproducing
 
@@ -30,7 +30,6 @@ python -m tools.architecture.generate
 | `calls/cli-capsule-command.mmd` | Scoped static call graph (roots and depth: see *Call graphs* below). |
 | `calls/cli-finalize.mmd` | Scoped static call graph (roots and depth: see *Call graphs* below). |
 | `calls/cli-gen.mmd` | Scoped static call graph (roots and depth: see *Call graphs* below). |
-| `calls/cli-import-gcm.mmd` | Scoped static call graph (roots and depth: see *Call graphs* below). |
 | `calls/cli-inspect.mmd` | Scoped static call graph (roots and depth: see *Call graphs* below). |
 | `calls/cli-list-experiments.mmd` | Scoped static call graph (roots and depth: see *Call graphs* below). |
 | `calls/cli-list-models.mmd` | Scoped static call graph (roots and depth: see *Call graphs* below). |
@@ -105,8 +104,8 @@ Generated files contain no timestamps, absolute paths, or source line numbers, s
 
 Three generic rules decide what must be documented (`tools/architecture/coverage.py`):
 
-1. **Packages:** every analysed package gets packages/<package>.md with all of its modules, classes and public module-level functions. 33 packages, 33 pages; 254 of 254 modules and 321 of 321 classes rendered (generation fails if any is missing).
-2. **CLI handlers:** every <parser>.set_defaults(<keyword>=<function>) handler gets calls/cli-<name>.mmd. 17 discovered.
+1. **Packages:** every analysed package gets packages/<package>.md with all of its modules, classes and public module-level functions. 33 packages, 33 pages; 254 of 254 modules and 317 of 317 classes rendered (generation fails if any is missing).
+2. **CLI handlers:** every <parser>.set_defaults(<keyword>=<function>) handler gets calls/cli-<name>.mmd. 16 discovered.
 3. **Public Python entry points:** module-level functions exported through some __all__ (re-exports followed) that no analysed function calls; each must be declared as an entry path root or excluded with a reason. 44 candidates: 18 are roots of declared entry paths, 26 excluded with a reason.
 
 The declarations are read from `docs/architecture/entry-points.toml` (SHA-256 `d9ce4ad9c15351cc936f10c9fe236fbd1d7bf2002347d3b128f7f979b989b253`). Like the layer declaration, they state expectations; unlike it, a gap fails generation: an undeclared candidate, a declared root or exclusion that no longer exists, or a declared narrative page that is missing or does not link its diagram. `--check` therefore fails on any of these too.
@@ -169,7 +168,7 @@ The Mermaid tree and the offline atlas each contain every class definition, the 
 
 ### Call graphs (ast)
 
-Each call expression inside a function or method body (nested functions, lambdas, and comprehensions are attributed to the enclosing function) is classified as `internal` (resolved to an analysed definition), `external` (resolved to a name outside the package), `builtin` (an unshadowed builtin), or `unresolved`. Totals: builtin 6400, external 4300, internal 5339, unresolved 7236.
+Each call expression inside a function or method body (nested functions, lambdas, and comprehensions are attributed to the enclosing function) is classified as `internal` (resolved to an analysed definition), `external` (resolved to a name outside the package), `builtin` (an unshadowed builtin), or `unresolved`. Totals: builtin 6393, external 4247, internal 5313, unresolved 7185.
 
 | Edge kind | Syntax | What it claims |
 |---|---|---|
@@ -192,7 +191,6 @@ Scoped graphs follow edges of kinds `call`, `instantiate`, `constructor`, `self`
 | `calls/cli-capsule-command.mmd` | `tropoi.cli.capsule._command` | 4 |
 | `calls/cli-finalize.mmd` | `tropoi.cli.main._cmd_finalize` | 4 |
 | `calls/cli-gen.mmd` | `tropoi.cli.main._cmd_gen` | 4 |
-| `calls/cli-import-gcm.mmd` | `tropoi.cli.main._cmd_import_gcm` | 4 |
 | `calls/cli-inspect.mmd` | `tropoi.cli.main._cmd_inspect` | 4 |
 | `calls/cli-list-experiments.mmd` | `tropoi.cli.main._cmd_list_experiments` | 4 |
 | `calls/cli-list-models.mmd` | `tropoi.cli.main._cmd_list_models` | 4 |

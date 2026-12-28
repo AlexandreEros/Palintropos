@@ -398,6 +398,11 @@ A failure before step 3 leaves the directory as it was. After it, the same comma
 has not completed is never finalized, so it stays resumable. Checkpoints are not
 in the capsule: they only serve to resume or continue a run.
 
+`run/consolidate.py` makes one capsule of a run and the forks that carried it on unchanged. It
+requires each fork to start from the checkpoint the part before it ended with, the same bytes in
+the state both saved there, and the same earlier daily series. `segments` in `trop.json` gives the
+steps, command, code and environment of each part.
+
 The GPU viewer reads the arrays directly. Readers written for run directories
 (`open_simulation`, `tropoi view`, `plot`, `inspect`) open an unpacked copy in a cache directory
 (`TROPOI_CACHE_DIR`), removed when the process ends; its layout is that of a run directory,
