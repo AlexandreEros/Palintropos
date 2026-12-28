@@ -352,6 +352,9 @@ written, compared value by value with that directory, and only then is the direc
 deleted. `--keep-intermediates` keeps it; a run that others will continue from
 (`--continue-from`) or fork (`--fork-from`) needs its checkpoints, so keep them there. `tropoi finalize RUN_DIR`
 does the same for a completed directory. Airless runs still write a directory.
+`tropoi finalize RUN_DIR FORK_DIR --out FILE.trop` joins a run and the fork that carried it on
+unchanged from its last checkpoint into one capsule: the state they share is stored once, the
+records of both are kept, and neither directory is deleted.
 
 A run renders no images. Draw them afterwards with `tropoi plot RUN`
 (written to `RUN-assets/` beside the capsule), or ask the run for its older image products with

@@ -157,6 +157,51 @@ def test_a_spinup_stops_resumes_and_restarts_from_its_last_checkpoint_alone(
     assert on.coupling.surface_temperature.get().tobytes() \
         == other.coupling.surface_temperature.get().tobytes()
 
+    # carried on by the ordinary command, and both parts as one capsule
+    from tropoi.run.consolidate import consolidate_runs
+    from tropoi.run.finalize import FinalizeError
+    longer = cfg.with_(days=2, stop=dict(stop, limit=1e-12), mean_last_days=1)
+    part = tmp_path / "part"
+    whole = rx.RadiativeRun(cfg.with_(days=2, stop=dict(stop, limit=1e-12)), part, **quiet)
+    assert whole.run()["step"] == 144
+    end = sorted((part / "checkpoints").iterdir())[-1]
+    fork = rx.RadiativeRun(longer.with_(days=3), tmp_path / "carried", fork_from=end, **quiet)
+    assert fork.run()["step"] == 216
+    def tree(d):
+        return {p.relative_to(d): p.read_bytes() for p in d.rglob("*") if p.is_file()}
+    sources = tree(part), tree(tmp_path / "carried")
+    joined = consolidate_runs([part, tmp_path / "carried"], tmp_path / "all.trop",
+                              log=lambda s: None)
+    assert sources == (tree(part), tree(tmp_path / "carried"))
+    with Trop(joined) as t:
+        t.verify()
+        assert {a["dtype"] for a in t.arrays.values()} <= {"<f4", "<c8"}
+        steps = t.arrays["atmosphere"]["steps"]
+        assert steps == sorted({0, 144, 216, *range(5, 217, 5)})
+        assert t.arrays["radiation"]["steps"] == [0, 5, 20, 144, 216]
+        for i, frame in enumerate(t.frames("atmosphere")):
+            source = (part if steps[i] <= 144 else tmp_path / "carried") / "states"
+            name = t.metadata["directory"]["states"][i]
+            assert np.load(source / name.split("/")[1])[:-1].tobytes() == frame.tobytes()
+        assert json.loads(t.record("series.json"))["day"] == [0, 1, 2, 3]
+        assert t.record("segments/1/config.json") == (part / "config.json").read_bytes()
+        assert [(s["first_step"], s["last_step"]) for s in t.metadata["segments"]] \
+            == [(0, 144), (144, 216)]
+        assert t.metadata["fork"] is None
+    with pytest.raises(FinalizeError, match="exists"):
+        consolidate_runs([part, tmp_path / "carried"], joined)
+    with pytest.raises(FinalizeError, match="starts at step 144"):
+        consolidate_runs([rd, tmp_path / "carried"], tmp_path / "no.trop")
+    with pytest.raises(FinalizeError, match="not a fork"):
+        consolidate_runs([tmp_path / "carried", part], tmp_path / "no.trop")
+    shared = tmp_path / "carried" / "states" / "state-d00002.npy"
+    altered = np.load(shared)
+    altered[0, 1, 0] += 1
+    np.save(shared, altered)
+    with pytest.raises(FinalizeError, match="different values at their junction"):
+        consolidate_runs([part, tmp_path / "carried"], tmp_path / "no.trop")
+    assert not list(tmp_path.glob("no.trop*"))
+
     with Trop(finalize_run(rd, keep_intermediates=True, log=lambda s: None)) as t:
         t.verify()
         assert t.arrays["atmosphere"]["steps"][-1] == 90

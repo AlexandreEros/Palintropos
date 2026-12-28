@@ -74,7 +74,7 @@ def _variable(name, units, description, *, representation="grid", extent=None, o
 
 
 def _nothing(axes=(0, 0, 0, 0)) -> _Array:
-    return _Array(tuple(axes), np.dtype("<f8"), lambda: (), [], [])
+    return _Array(tuple(axes), np.dtype("<f4"), lambda: (), [], [])
 
 
 # ---------------------------------------------------------------------------
