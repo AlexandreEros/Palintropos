@@ -16313,7 +16313,7 @@
     {
       "kind": "call",
       "source": "tropoi.run.radiative.experiment.RadiativeRun._advance_orbit",
-      "target": "tropoi.run.radiative.equilibrium.forecast"
+      "target": "tropoi.run.radiative.equilibrium.balance"
     },
     {
       "kind": "call",
@@ -36976,17 +36976,17 @@
       "type": "function"
     },
     {
+      "id": "tropoi.run.radiative.equilibrium.balance",
+      "kind": "function",
+      "module": "tropoi.run.radiative.equilibrium",
+      "qualname": "balance",
+      "type": "function"
+    },
+    {
       "id": "tropoi.run.radiative.equilibrium.check_stop",
       "kind": "function",
       "module": "tropoi.run.radiative.equilibrium",
       "qualname": "check_stop",
-      "type": "function"
-    },
-    {
-      "id": "tropoi.run.radiative.equilibrium.forecast",
-      "kind": "function",
-      "module": "tropoi.run.radiative.equilibrium",
-      "qualname": "forecast",
       "type": "function"
     },
     {

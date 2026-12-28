@@ -11,7 +11,7 @@ Index: [all packages](../index.md) · parent [`tropoi.run`](tropoi.run.md)
 | `tropoi.run.radiative` | empty | – | – |
 | `tropoi.run.radiative.__main__` | code | – | `main` |
 | `tropoi.run.radiative.config` | code | `RadiativeConfig` | `earth_gray_dry`, `jupiter_schneider_liu`, `thai_dry_dev` |
-| `tropoi.run.radiative.equilibrium` | code | – | `check_stop`, `forecast`, `settled` |
+| `tropoi.run.radiative.equilibrium` | code | – | `balance`, `check_stop`, `settled` |
 | `tropoi.run.radiative.experiment` | code | `RadiativeRun` | `coupling_state`, `ground_energy_residuals`, `single_precision` |
 | `tropoi.run.radiative.model` | code | – | `build_boundary_layer`, `build_insolation`, `build_model`, `build_physics`, `build_radiation`, `build_sigma`, `build_stepper`, `build_surface`, `initial_state`, `reference_column`, `substrate_interfaces` |
 
@@ -49,7 +49,7 @@ flowchart LR
     n_tropoi_orun_oradiative_o____main____ -.-> n_tropoi_orun_oradiative_omodel
     n_tropoi_orun_oradiative_oconfig -.-> n_tropoi_orun_oradiative_oequilibrium
     n_tropoi_orun_oradiative_oexperiment --> n_tropoi_orun_oradiative_oconfig
-    n_tropoi_orun_oradiative_oexperiment -.-> n_tropoi_orun_oradiative_oequilibrium
+    n_tropoi_orun_oradiative_oexperiment --> n_tropoi_orun_oradiative_oequilibrium
     n_tropoi_orun_oradiative_oexperiment -.-> n_tropoi_orun_oradiative_omodel
     n_tropoi_orun_oradiative_omodel --> n_tropoi_orun_oradiative_oconfig
     p_tropoi_orun -.->|1| n_tropoi_orun_oradiative_oconfig

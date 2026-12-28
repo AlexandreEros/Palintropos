@@ -9,35 +9,35 @@ Nodes are analysed modules; a directed edge A -> B means A has at least one stat
 * **all imports**: every static import statement, wherever it appears;
 * **import-time**: only edges with at least one import statement at module scope (executed when the importing module is imported). Edges made only of function-scope or `if TYPE_CHECKING:` imports are dropped.
 
-Edge counts by scope set: `function`: 291, `function+module`: 10, `function+type_checking`: 1, `module`: 472, `type_checking`: 6.
+Edge counts by scope set: `function`: 290, `function+module`: 11, `function+type_checking`: 1, `module`: 472, `type_checking`: 6.
 
 | Metric | all imports | import-time |
 |---|---|---|
 | Nodes \|V\| | 225 | 225 |
-| Directed edges \|E\| | 780 | 482 |
-| Density | 0.015476 | 0.009563 |
-| Weakly connected components | 2 | 7 |
-| WCC sizes | 223, 2 | 218, 2, 1, 1, 1, 1, 1 |
+| Directed edges \|E\| | 780 | 483 |
+| Density | 0.015476 | 0.009583 |
+| Weakly connected components | 2 | 6 |
+| WCC sizes | 223, 2 | 219, 2, 1, 1, 1, 1 |
 | Strongly connected components | 221 | 225 |
 | Nontrivial SCCs | 2 | 0 |
 | Nontrivial SCC sizes | 4, 2 | - |
 | Nodes in cycles | 6 | 0 |
 | Fraction of nodes in cycles | 0.026667 | 0 |
-| Sources (in-degree 0) | 9 | 59 |
+| Sources (in-degree 0) | 9 | 58 |
 | Sinks (out-degree 0) | 56 | 71 |
 | Reciprocal pairs | 1 | 0 |
 | Reciprocity | 0.002564 | 0 |
 | In-degree min / median / max | 0 / 2 / 18 | 0 / 1 / 15 |
-| In-degree mean | 3.466667 | 2.142222 |
+| In-degree mean | 3.466667 | 2.146667 |
 | In-degree quartiles | 1, 2, 4 | 0, 1, 3 |
-| In-degree zeros | 9 | 59 |
+| In-degree zeros | 9 | 58 |
 | Out-degree min / median / max | 0 / 2 / 34 | 0 / 1 / 14 |
-| Out-degree mean | 3.466667 | 2.142222 |
+| Out-degree mean | 3.466667 | 2.146667 |
 | Out-degree quartiles | 1, 2, 5 | 0, 1, 3 |
 | Out-degree zeros | 56 | 71 |
 | Condensation nodes | 221 | 225 |
-| Condensation edges | 763 | 482 |
-| Condensation sources / sinks | 9 / 56 | 59 / 71 |
+| Condensation edges | 763 | 483 |
+| Condensation sources / sinks | 9 / 56 | 58 / 71 |
 | Condensation longest path (edges) | 20 | 9 |
 
 In-degree histogram (all imports) {degree: modules}: 0: 9, 1: 64, 2: 42, 3: 31, 4: 23, 5: 11, 6: 14, 7: 2, 8: 12, 9: 3, 10: 4, 11: 3, 12: 4, 16: 2, 18: 1
@@ -220,7 +220,7 @@ Module-level import edges involved: 3.
 
 * Nodes (functions, methods, classes): 3143
 * Edges by kind: `call` 2422, `constructor` 111, `instantiate` 752, `override` 23, `self` 726, `super` 6
-* Call sites by resolution outcome: builtin 6391, external 4247, internal 5310, unresolved 7179
+* Call sites by resolution outcome: builtin 6393, external 4247, internal 5313, unresolved 7185
 
 | Scoped graph | Roots | Depth | Nodes | Edges | Truncated nodes | Reachable (unbounded) |
 |---|---|---|---|---|---|---|

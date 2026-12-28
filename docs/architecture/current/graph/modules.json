@@ -5051,7 +5051,8 @@
     {
       "kind": "imports",
       "scopes": [
-        "function"
+        "function",
+        "module"
       ],
       "source": "tropoi.run.radiative.experiment",
       "target": "tropoi.run.radiative.equilibrium"
