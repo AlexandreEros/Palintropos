@@ -25,7 +25,8 @@ software, never a planetary result:
 
 - **opt-in** — **One capsule from a run and its continuation**: `tropoi finalize RUN_DIR FORK_DIR
   --out FILE.trop` joins them, storing the state they share once and keeping the records of both.
-- **opt-in** — **A radiative run can stop itself at equilibrium** (`time.stop`), write 32-bit
+- **opt-in** — **A radiative run can stop itself in radiative balance**, judged on multi-orbit
+  means and their trend, **or at the end of a given orbit** (`time.stop`), write 32-bit
   results (`output.precision`), save the fluxes of chosen states (`output.radiation_steps`), leave
   the ground to the checkpoints (`output.ground`), keep its last checkpoint beside the rolling ones
   (`output.keep_final_checkpoint`) and end as a directory (`--no-capsule`). Defaults, recorded

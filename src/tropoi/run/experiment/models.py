@@ -582,7 +582,8 @@ _SLAB_KEYS = {"heat_capacity_j_m2_k": "heat_capacity", "albedo": "albedo",
               "emissivity": "emissivity", "initial_temperature_k": "initial_temperature"}
 _INITIAL_KEYS = {"kind": "kind", "temperature_k": "temperature"}
 _STOP_KEYS = {"kind": "kind", "limit_w_m2": "limit", "hold_orbits": "hold_orbits",
-              "window_orbits": "window_orbits", "confidence": "confidence"}
+              "block_orbits": "block_orbits", "blocks": "blocks", "confidence": "confidence",
+              "orbits": "orbits", "window_orbits": "window_orbits"}
 
 
 #: Document names of a conductive surface's keys (``[surface]`` with

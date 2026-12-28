@@ -11,45 +11,53 @@ import pytest
 from test_continuation import CODE, _tiny_run_config, needs_cuda
 from tropoi.run.experiment import configure
 from tropoi.run.radiative.config import RadiativeConfig
-from tropoi.run.radiative.equilibrium import forecast, settled
+from tropoi.run.radiative.equilibrium import balance, settled
 
-STOP = {"kind": "toa_equilibrium", "limit": 1.0, "hold_orbits": 10, "window_orbits": 10,
+STOP = {"kind": "toa_balance", "limit": 1.0, "hold_orbits": 10, "block_orbits": 3, "blocks": 10,
         "confidence": 0.95}
+#: as recorded by the runs made before the rule averaged over blocks
+OLD = {"kind": "toa_equilibrium", "limit": 1.0, "hold_orbits": 10, "window_orbits": 10,
+       "confidence": 0.95}
 NEW = {"output_precision": "single", "save_ground": False, "radiation_steps": [0, 5, 20],
        "keep_final_checkpoint": True, "stop": STOP}
 
 
 def _first_pass(means):
     return next((n for n in range(1, len(means) + 1)
-                 if settled(forecast(means[:n], STOP), STOP)), None)
+                 if settled(balance(means[:n], STOP), STOP)), None)
 
 
-def test_the_forecast_is_the_textbook_prediction_interval():
+def test_the_margins_are_those_of_a_line_through_block_means():
     stats = pytest.importorskip("scipy.stats")
-    y = np.random.default_rng(1).normal(size=10) + 0.3 * np.arange(10)
-    x = np.arange(10.0)
-    fit = stats.linregress(x, y)
-    out = forecast([99.0, *y], STOP)            # only the window counts
-    s = np.sqrt(((y - fit.intercept - fit.slope * x) ** 2).sum() / 8)
-    q = stats.t.ppf(1 - 0.05 / 20, 8)
-    for i, at in enumerate(range(10, 20)):
-        centre = fit.intercept + fit.slope * at
-        half = q * s * np.sqrt(1 + 0.1 + (at - 4.5) ** 2 / 82.5)
-        assert out["lower"][i] == pytest.approx(centre - half, rel=1e-9)
-        assert out["upper"][i] == pytest.approx(centre + half, rel=1e-9)
+    y = np.random.default_rng(1).normal(size=30) + 0.03 * np.arange(30)
+    m, x = y.reshape(10, 3).mean(1), 1.0 + 3 * np.arange(10)       # the blocks' middle orbits
+    fit = stats.linregress(x, m)
+    s = np.sqrt(((m - fit.intercept - fit.slope * x) ** 2).sum() / 8)
+    q, middle, ahead = stats.t.ppf(0.95, 8), 34.5, 34.5 - x.mean()     # of orbits 30 to 39
+    out = balance([99.0, *y], STOP)            # only the window counts
+    assert out["window_mean"] == pytest.approx(y.mean())
+    assert out["window_margin"] == pytest.approx(q * s / np.sqrt(10))
+    assert out["trend_per_orbit"] == pytest.approx(fit.slope)
+    assert out["next_mean"] == pytest.approx(fit.intercept + fit.slope * middle)
+    assert out["next_margin"] == pytest.approx(
+        q * s * np.sqrt(3 / 10 + 1 / 10 + ahead ** 2 / ((x - x.mean()) ** 2).sum()))
+    assert balance(y[:29], STOP) is None
 
 
-def test_the_rule_waits_for_a_settled_history():
-    rng, orbits = np.random.default_rng(7), np.arange(1, 161)
-    settling = -60.0 * np.exp(-orbits / 18.0) + rng.normal(scale=0.1, size=160)
+def test_the_rule_waits_for_balance_and_sees_through_swings():
+    """The swing is Ben 1's: 2.4 orbits long and larger than the limit, so
+    that hardly two orbits in a row are inside it."""
+    rng, n = np.random.default_rng(7), np.arange(1, 161)
+    swing = 2.2 * np.sin(2 * np.pi * n / 2.4) + rng.normal(scale=0.2, size=n.size)
+    settling = -60.0 * np.exp(-n / 18.0) + swing
     stop = _first_pass(settling)
-    assert stop and np.abs(settling[stop:stop + 10]).max() < 1.0
-    assert np.abs(settling[:60]).max() > 1.0 and stop > 60
-    assert forecast(settling[:9], STOP) is None
-    assert _first_pass(np.full(40, -1.5)) is None                    # steady, out of balance
-    assert _first_pass(np.linspace(-5, 5, 41)) is None               # drifts through zero
-    assert _first_pass(rng.normal(scale=0.8, size=60)) is None       # too noisy
-    assert _first_pass(np.r_[np.zeros(3), [np.nan] * 40]) is None
+    assert stop and abs(settling[stop:stop + 10].mean()) < 1.0
+    assert abs(settling[stop - 30:stop - 20].mean()) < 5.0 and stop > 70
+    assert _first_pass(swing[:40])                                    # balanced from the start
+    assert _first_pass(swing - 1.5) is None                           # steady, out of balance
+    assert _first_pass(swing[:41] + np.linspace(-5, 5, 41)) is None   # drifts through zero
+    assert _first_pass(rng.normal(scale=4.0, size=60)) is None        # nothing can be said
+    assert _first_pass(np.r_[np.zeros(3), [np.nan] * 60]) is None
 
 
 def test_the_new_options_keep_recorded_hashes_and_round_trip():
@@ -61,12 +69,16 @@ def test_the_new_options_keep_recorded_hashes_and_round_trip():
     same = configure(
         "dev-thai-ben1-ck", 'output.precision="single"', "output.ground=false",
         "output.radiation_steps=[0, 5, 20]", "output.keep_final_checkpoint=true",
-        'time.stop={kind = "toa_equilibrium", limit_w_m2 = 1.0, hold_orbits = 10, '
-        "window_orbits = 10, confidence = 0.95}")
+        'time.stop={kind = "toa_balance", limit_w_m2 = 1.0, hold_orbits = 10, '
+        "block_orbits = 3, blocks = 10, confidence = 0.95}")
     assert same.to_dict() == cfg.to_dict()
+    assert base.with_(stop=OLD).stop == OLD                     # finished runs stay readable
+    assert configure("dev-thai-ben1-ck", 'time.stop={kind = "orbits", orbits = 12}').stop \
+        == {"kind": "orbits", "orbits": 12}
     for bad in (dict(output_precision="half"), dict(radiation_steps=[5, 5]),
                 dict(radiation_steps=[1], radiation_every_steps=2),
-                dict(stop=dict(STOP, window_orbits=2)), dict(stop={"kind": "other"}),
+                dict(stop=dict(STOP, blocks=2)), dict(stop={"kind": "other"}),
+                dict(stop=dict(STOP, window_orbits=10)), dict(stop={"kind": "orbits", "orbits": 0}),
                 dict(stop=STOP, insolation={"kind": "uniform", "flux": 1.0})):
         with pytest.raises(ValueError):
             base.with_(**bad)
@@ -87,7 +99,7 @@ def test_a_spinup_stops_resumes_and_restarts_from_its_last_checkpoint_alone(
            "spin": {"spins_per_orbit": 1, "subsolar_longitude_at_epoch_deg": 0.0}}
     plain = _tiny_run_config(days=5, state_every_steps=5, insolation=sun, dt=1200.0,
                              state_every_days=5)
-    stop = dict(STOP, window_orbits=3, limit=1e9)
+    stop = dict(STOP, block_orbits=1, blocks=3, limit=1e9)
     cfg = plain.with_(output_precision="single", save_ground=False, radiation_steps=[0, 5, 20],
                       keep_final_checkpoint=True, stop=stop, keep_checkpoints=1)
     rd = tmp_path / "run"
@@ -207,3 +219,24 @@ def test_a_spinup_stops_resumes_and_restarts_from_its_last_checkpoint_alone(
         assert t.arrays["atmosphere"]["steps"][-1] == 90
         assert t.arrays["radiation"]["steps"] == [0, 5, 20, 90] \
             == t.arrays["radiation"]["state_steps"]
+
+    # from the last checkpoint to the end of a given orbit, inside a day: day 3.75
+    # is not a whole number of days, and the states are at the fork's own cadence
+    ten = cfg.with_(days=4, mean_last_days=3, state_every_steps=6, radiation_steps=[120],
+                    stop={"kind": "orbits", "orbits": 9})
+    exact = rx.RadiativeRun(ten, tmp_path / "exact", fork_from=last, **quiet)
+    assert not exact.parent.modified
+    out = exact.run()
+    assert (out["step"], out["stop"]) == (270, {"reason": "orbits", "orbit": 9, "step": 270})
+    assert [o["orbit"] for o in exact._orbits] == list(range(1, 10))
+    while other.step < 270:
+        other.stepper.step()
+    assert exact.stepper.state.get().tobytes() == other.stepper.state.get().tobytes()
+    with Trop(finalize_run(tmp_path / "exact", keep_intermediates=True, log=lambda s: None)) as t:
+        assert t.arrays["atmosphere"]["steps"] == list(range(90, 271, 6))
+        assert t.arrays["radiation"]["steps"] == [120, 270]
+    with pytest.raises(rx.RunError, match="already past orbit 3"):
+        rx.RadiativeRun(ten.with_(stop={"kind": "orbits", "orbits": 3}), tmp_path / "late",
+                        fork_from=last, **quiet).run()
+    with pytest.raises(rx.RunError, match="finished runs"):
+        rx.RadiativeRun(cfg.with_(stop=OLD), tmp_path / "old", **quiet)

@@ -78,6 +78,7 @@ from tropoi.run.held_suarez.experiment import (RunError, _now, code_identity,
                                                daily_sample, environment_identity)
 from tropoi.run.invocation import invocation
 from tropoi.run.radiative.config import DAY_SECONDS, RadiativeConfig
+from tropoi.run.radiative.equilibrium import SUPERSEDED
 from tropoi.run.continuation import (PARENT_RECORD, ContinuationError, ParentCheckpoint,
                                      ReferenceComparison)
 from tropoi.run.fork import FORK_RECORD, ForkCheckpoint, checkpoint_sha256, load_fork
@@ -161,6 +162,9 @@ class RadiativeRun:
         if not allow_dirty and (self.code.get("git_commit") is None or self.code.get("git_dirty")):
             raise RunError("refusing to run from an unidentified or modified source tree "
                            "(pass allow_dirty for development runs)")
+        if (cfg.stop or {}).get("kind") == SUPERSEDED:
+            raise RunError(f"time.stop: {SUPERSEDED!r} is only read in the records of finished "
+                           "runs; use 'toa_balance'")
         rd = self.run_dir
         rd.mkdir(parents=True, exist_ok=True)
         cfg_file = rd / "config.json"
@@ -660,7 +664,7 @@ class RadiativeRun:
     def _advance_orbit(self, before: dict, budget_time: float) -> bool:
         """Add the last step to the current orbit; at the orbit's end record
         its means and evaluate ``cfg.stop``. True once the rule holds."""
-        from tropoi.run.radiative.equilibrium import forecast, settled
+        from tropoi.run.radiative.equilibrium import ORBITS, balance, settled
         from tropoi.temporal.schedule import step_at
         c, stop = self.coupling, self.cfg.stop
         for k in _ORBIT_FIELDS:
@@ -677,16 +681,19 @@ class RadiativeRun:
         self._orbits.append(row)
         self._orbit_sums = {k: 0.0 for k in _ORBIT_FIELDS}
         self._orbit_time = 0.0
-        prediction = forecast([o["toa_net_down"] for o in self._orbits], stop)
-        holds = settled(prediction, stop)
-        self._event("orbit", **row, forecast=prediction, settled=holds)
+        if stop["kind"] == ORBITS:
+            found, holds = {}, orbit >= stop["orbits"]
+            self._event("orbit", **row)
+        else:
+            found = {"balance": balance([o["toa_net_down"] for o in self._orbits], stop)}
+            holds = settled(found["balance"], stop)
+            self._event("orbit", **row, **found, settled=holds)
         if holds:
-            self._stopped = {"reason": stop["kind"], "orbit": orbit, "step": self.step,
-                             "forecast": prediction}
-            self.log(f"stopped at orbit {orbit} (day {self.day:g}/{self.cfg.days}): net flux at "
-                     f"the top {row['toa_net_down']:+.3f} W/m^2, next {stop['hold_orbits']} "
-                     f"orbits forecast within {min(prediction['lower']):+.2f} and "
-                     f"{max(prediction['upper']):+.2f}")
+            self._stopped = {"reason": stop["kind"], "orbit": orbit, "step": self.step, **found}
+            self.log(f"stopped at orbit {orbit} (day {self.day:g}/{self.cfg.days}): {stop['kind']}"
+                     + "".join(f", {k} {v['window_mean']:+.2f} +- {v['window_margin']:.2f}, next "
+                               f"{stop['hold_orbits']} orbits {v['next_mean']:+.2f} +- "
+                               f"{v['next_margin']:.2f} W/m^2" for k, v in found.items()))
         return holds
 
     # -- the loop -------------------------------------------------------
@@ -700,6 +707,10 @@ class RadiativeRun:
         end_step = cfg.step_at(target * DAY_SECONDS)
         if self._stopped is not None:
             end_step = self.step                # the rule already ended this run
+        elif (cfg.stop or {}).get("kind") == "orbits" and self.step >= cfg.step_at(
+                cfg.stop["orbits"] * float(cfg.insolation["period"])):
+            raise RunError(f"time.stop: this run is already past orbit {cfg.stop['orbits']} "
+                           f"(step {self.step})")
         if self.reference is not None:
             try:
                 self.reference.check_end(end_step)
