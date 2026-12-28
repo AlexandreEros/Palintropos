@@ -597,7 +597,7 @@ class Drive:
         assert s.role == roles and not self.controls.carried()
         self.carry("longitude", track)
         self.mouse("on_mouse_release", *track)
-        assert s.role == dict(time="x", vertical="y", latitude="reduce", longitude="slice") and s.track == "longitude"
+        assert s.role == dict(frequency="none", time="x", vertical="y", latitude="reduce", longitude="slice") and s.track == "longitude"
         assert not np.array_equal(self.frame(), before)
         self.click("q:lw_up" if "q:lw_up" in self.at.controls(s) and "lw_up" in {q.id for q in s.quantities()} else "q:u")
         if s.quantity == "lw_up":              # no mean over interfaces: refused, with the reason

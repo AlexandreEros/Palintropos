@@ -43,7 +43,7 @@ def main(argv=None):
     p = argparse.ArgumentParser(description=__doc__.split("\n\n")[0],
                                 formatter_class=argparse.RawDescriptionHelpFormatter, epilog=__doc__)
     p.add_argument("command", nargs="?", default="view",
-                   choices=["view", "list", "compare", "bench", "png", "check", "texts", "grids", "fields", "surfaces", "overlays", "periods", "clip"])
+                   choices=["view", "list", "compare", "bench", "png", "check", "texts", "waves", "grids", "fields", "surfaces", "overlays", "periods", "clip"])
     p.add_argument("--archive", action="append", help="archive directory (repeatable)")
     p.add_argument("--roots", nargs="*", help="directories to search (default: runs/ and docs/runs/)")
     p.add_argument("--filter", help="substring an archive path must contain")
@@ -137,6 +137,10 @@ def main(argv=None):
     if args.command == "grids":
         import check_grids
         check_grids.run(_archives(args)[0], options, shots=out if args.screenshot else None)
+        return
+    if args.command == "waves":
+        import check_waves
+        check_waves.run(_archives(args)[0], options)
         return
     if args.command == "texts":
         import check_window

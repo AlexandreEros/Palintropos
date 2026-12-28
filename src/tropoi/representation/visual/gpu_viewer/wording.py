@@ -34,7 +34,7 @@ def value_text(s, c) -> tuple:
     if c == "time" and s.periodic:             # the place of the window
         w = periods.windows(info.times, s.selection())
         a, b = (days(info.times[i]) for i in (w.starts[0], w.starts[0] + w.n - 1))
-        return f"Day {days(w.centres[0])}", f"window: days {a} to {b}"
+        return f"Day {days(w.centres[0])}", f"days {a} to {b}"
     if s.coord(c) != c:
         return f"{'nm'[c == 'longitude']} = {round(v)}", f"{s.coord(c)}, 0 to {info.l_max}"
     if c == "time":
@@ -90,7 +90,7 @@ def reduction_text(s, c) -> str:
         return text + ", the band"
     if c == "time":
         a, b = s.trange
-        return f"{text}, {windows_text(s).partition(' of ')[0] if s.periodic else f'{b - a + 1} states'}"
+        return text if s.periodic else f"{text}, {b - a + 1} states"
     if c == "frequency":
         return text if s.limited(c) else "every period of the window"
     if not s.limited(c):
@@ -128,12 +128,14 @@ def title(s) -> tuple:
     """(name, symbol) of what the plot shows."""
     of = SPECTRA[s.quantity] if s.spectral else s.q
     name, symbol = of.name, SYMBOLS.get(of.id, of.symbol)
+    if s.periodic and len(name) > 30:
+        name = SHORT[of.id]
     if s.spectral:
         name += ": energy spectrum" if of.ke else ": power" if s.spec_value == "power" else ": coefficients"
         name += " of its oscillations" * s.periodic
     elif s.periodic:
         name += {"power": ": power of its oscillations", "amplitude": ": amplitude of its oscillations",
-                 "coherence": f": coherence with {point_text(s)}"}[s.spec_value]
+                 "coherence": f": coherence with {point_text(s).partition(', ')[0]}"}[s.spec_value]
     return name, symbol
 
 
@@ -187,7 +189,7 @@ def description(s, plan) -> str:
         elif c == "time" and s.periodic:       # an axis, or the range
             text = windows_text(s)
             if role[c] == "reduce":
-                text = f"{range_text(s, c)}" + ("" if text.startswith("one") else f", {op_text(s, c)} of {text}")
+                text = f"{range_text(s, c)}" + ("" if text.startswith("one") else f", {text}")
             parts.append(text)
         elif role[c] == "reduce":
             weights = "pₛ-weighted " if plan is not None and plan.mass_plan is not None \
@@ -208,7 +210,10 @@ def wave_notes(s) -> list:
     if any(s.role[c] == "reduce" and s.op[c] == "mean" and s.coord(c) == c for c in ("vertical", "latitude", "longitude")):
         out.append("mean of the spectra" if s.spec_value == "power" else "spectrum of the mean")
     if s.spec_value == "coherence":
-        out.append(f"noise passes {periods.chance(w.starts.size, w.overlap):.2f} once in 20")
+        point = point_text(s).partition(", ")[2]
+        if point and not (s.role["vertical"] == "slice" and s.value["vertical"] == s.reference["vertical"]):
+            out.append(f"point at {point}")
+        out.append(f"chance level {periods.chance(w.starts.size, w.overlap):.2f}")
     elif s.spec_value == "amplitude":
         out.append(f"phase on day {days(w.middle)}")
     return out

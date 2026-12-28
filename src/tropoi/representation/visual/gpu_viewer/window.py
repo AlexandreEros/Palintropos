@@ -209,7 +209,7 @@ def run(infos, args: Options, start=0, drive=None, opening=None):
             st["text_at"] = now
             fps = ""
             if len(st["frames"]) >= 10:
-                fps = f"{1 / np.mean(st['frames'][-30:]):.0f} FPS · {st['split'][0]:.1f} ms waiting for the GPU"
+                fps = f"{1 / np.mean(st['frames'][-30:]):.0f} FPS · {st['split'][0]:.{1 if st['split'][0] < 100 else 0}f} ms waiting for the GPU"
             status.update(notes(fr, lims, e), samples(fr["lay"], fr["sel"]), st["layout"], fps, st["help"])
             keys.update(st["help"])
         st["split"].append((time.perf_counter() - t2) * 1e3)

@@ -5,6 +5,8 @@ Each draws one part of the canvas from the session ``st`` and the state in it, i
 """
 from __future__ import annotations
 
+import re
+
 import numpy as np
 from pyglet import gl
 
@@ -279,7 +281,7 @@ class About(Piece):
         if fr["contour"] and lims[2] > 0:
             about.append(f"Filled contours every {with_unit(limit_text(lims[2], e), units(s), e)}")
         if fr["lay"]["phase"]:
-            about.append("colour: lead, strength: coherence" if s.waves and s.spec_value == "coherence" else
+            about.append("colour: lead" if s.waves and s.spec_value == "coherence" else
                          "colour: phase, strength: magnitude")
         if fr["legend"]:
             about.append(fr["legend"] if fr["legend"].startswith("Streamlines") else "Lines: " + fr["legend"])
@@ -287,7 +289,9 @@ class About(Piece):
 
     def draw(self, fr, lims, e):
         p = self.at.plot
-        self.canvas.text("about", p.x, 51, self.line(fr, lims, e), 8, TEXT if self.controls.carried() else SOFT, room=p.w)
+        text = self.line(fr, lims, e)
+        self.canvas.text("about", p.x, 51, text, 8, TEXT if self.controls.carried() else SOFT, room=p.w,
+                         brief=re.sub(r" \(native [^)]*\)|, strength: magnitude", "", text))
 
 
 class Carried(Piece):
