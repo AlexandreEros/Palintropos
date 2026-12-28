@@ -1638,8 +1638,7 @@ class Engine:
         spectral domain gives the coefficients' power or amplitude (see _spectrum), one with
         ``frequency`` those of the oscillations at it (transform.evaluate)."""
         if "frequency" in sel:
-            from .transform import evaluate as transformed
-            run, args = transformed, (self, sel, points)
+            run, args = self._waves, (sel, points)
         elif QUANTITIES[sel["quantity"]].grid is not None:
             return self._gridded(sel, points, interpolate_time, plan)
         elif sel.get("domain") == "spectral":
@@ -1653,6 +1652,11 @@ class Engine:
             self.stream.synchronize()
             cp.get_default_memory_pool().free_all_blocks()
             return run(*args)
+
+    def _waves(self, sel, points=None):
+        """The oscillations of a quantity."""
+        from . import transform
+        return transform.evaluate(self, sel, points)
 
     def _gridded(self, sel, points=None, interpolate_time=False, plan=None):
         """A gridded quantity: its native samples, reduced and arranged like the others."""
