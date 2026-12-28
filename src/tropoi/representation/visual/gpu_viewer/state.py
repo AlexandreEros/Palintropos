@@ -14,8 +14,8 @@ import math
 import numpy as np
 
 from . import surfaces
-from .archive import fmt_time, gauss_nodes, sigma_label
-from .catalog import (COORDINATES, COORDS, DOMAINS, NO_INTERFACE_MEAN, NO_SURFACE_MEAN, NO_QUADRATURE, NO_VERTICAL_MEAN,
+from .archive import fmt_time, grid_nodes, sigma_label
+from .catalog import (COORDINATES, COORDS, DOMAINS, NO_INTERFACE_MEAN, NO_LEVEL_MEAN, NO_SURFACE_MEAN, NO_QUADRATURE, NO_VERTICAL_MEAN,
                       QUANTITIES, SAME, SPECTRA, SURFACE_PRESSURE, available, has_vertical, in_range,
                       layer_weights, unavailable)
 from .surfaces import SURFACES
@@ -50,7 +50,7 @@ class State:
         #: with a value and the typical one of each level (m); pressure and height need them (:meth:`learn`)
         self.vertical, self.ps, self.heights = "σ", None, None
         qs, quantity = [q.id for q in available(info)], here(info, quantity)
-        self.quantity = quantity if quantity in qs else next(q for q in ("temperature", "zeta", *qs) if q in qs)
+        self.quantity = quantity if quantity in qs else next(q for q in (here(info, "temperature"), "zeta", *qs) if q in qs)
         info = self.info
         S = info.times.size
         #: the role chosen for each coordinate; ``role`` is what the quantity can use of it
@@ -195,7 +195,7 @@ class State:
         elif not info.quadrature:
             return 0, 0
         else:
-            lat, _, lon = gauss_nodes(info.nlat, info.nlon)
+            lat, _, lon = grid_nodes(info)
             nodes = lat if c == "latitude" else lon
         return int(in_range(nodes, a, b, wrap=c == "longitude").sum()), int(len(nodes))
 
@@ -320,6 +320,8 @@ class State:
         """Switch the horizontal domain; returns a message when the quantity has to change."""
         if d == self.domain:
             return ""
+        if d == "spectral" and not self.archive.fields:
+            return "these are values on a grid: there are no coefficients to show"
         h, was, old = ("latitude", "longitude"), self.playing, self.info
         moving = was and self.coord(was)
         self._mem[self.domain] = dict(chosen=dict(self.chosen), op=dict(self.op), played=list(self.played),
@@ -371,7 +373,8 @@ class State:
             return False, NO_SURFACE_MEAN.format(self.info.vertical)
         if button == "mean" and c == "vertical" and (self.info.interfaces is None
                                                      or self.info.interfaces.size != self.info.nlev + 1):
-            return False, NO_INTERFACE_MEAN if self.info.gridded else NO_VERTICAL_MEAN
+            return False, (NO_LEVEL_MEAN if self.info.vertical == "level" else
+                           NO_INTERFACE_MEAN if self.info.gridded else NO_VERTICAL_MEAN)
         if button in REDUCTIONS and c in ("latitude", "longitude") and not self.info.quadrature:
             return False, NO_QUADRATURE
         return True, ""
