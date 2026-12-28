@@ -8823,6 +8823,11 @@
     {
       "kind": "call",
       "source": "tropoi.representation.visual.gpu_viewer.pieces.Plot.draw",
+      "target": "tropoi.representation.visual.gpu_viewer.pieces.brief"
+    },
+    {
+      "kind": "call",
+      "source": "tropoi.representation.visual.gpu_viewer.pieces.Plot.draw",
       "target": "tropoi.representation.visual.gpu_viewer.wording.axis_note"
     },
     {
@@ -30861,6 +30866,13 @@
       "kind": "staticmethod",
       "module": "tropoi.representation.visual.gpu_viewer.pieces",
       "qualname": "Track.ticks",
+      "type": "function"
+    },
+    {
+      "id": "tropoi.representation.visual.gpu_viewer.pieces.brief",
+      "kind": "function",
+      "module": "tropoi.representation.visual.gpu_viewer.pieces",
+      "qualname": "brief",
       "type": "function"
     },
     {
