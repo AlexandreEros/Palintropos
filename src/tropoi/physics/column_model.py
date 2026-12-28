@@ -167,6 +167,28 @@ class ColumnPhysics:
             **{name: fluxes.get(name) for name in self.HELD_FIELDS})
         self._calls = int(state["calls"])
 
+    def _fluxes(self, column, t, latitude, longitude, surface_temperature) -> RadiativeFluxes:
+        if self.surface is None:
+            boundary = LowerBoundary("closed")
+        else:
+            if surface_temperature is None:
+                raise ValueError("a surface needs surface_temperature")
+            boundary = LowerBoundary("surface", temperature=surface_temperature,
+                                     emissivity=self.surface.emissivity,
+                                     albedo=self.surface.albedo)
+        toa = mu0 = None
+        if self.insolation is not None:
+            toa, mu0 = self.insolation(latitude, longitude, t)
+        return self.radiation.fluxes(column, boundary, toa_flux=toa, mu0=mu0)
+
+    def radiative_fluxes(self, pressure_interfaces, temperature, t: float, *, latitude=None,
+                         longitude=None, surface_temperature=None) -> RadiativeFluxes:
+        """The radiative fluxes of these columns, evaluated now. The held
+        fluxes and the radiation schedule are left as they are."""
+        column = Column(pressure_interfaces, temperature, self.gravity, self.cp,
+                        latitude=latitude)
+        return self._fluxes(column, t, latitude, longitude, surface_temperature)
+
     # ------------------------------------------------------------------
     def compute(self, pressure_interfaces, temperature, t: float, *, latitude=None,
                 longitude=None, surface_temperature=None, wind_speed=None,
@@ -206,18 +228,7 @@ class ColumnPhysics:
         column = Column(pressure_interfaces, temperature, self.gravity, self.cp,
                         latitude=latitude)
         if self._cached is None or self._calls % self.radiation_interval == 0:
-            if self.surface is None:
-                boundary = LowerBoundary("closed")
-            else:
-                if surface_temperature is None:
-                    raise ValueError("a surface needs surface_temperature")
-                boundary = LowerBoundary("surface", temperature=surface_temperature,
-                                         emissivity=self.surface.emissivity,
-                                         albedo=self.surface.albedo)
-            toa = mu0 = None
-            if self.insolation is not None:
-                toa, mu0 = self.insolation(latitude, longitude, t)
-            self._cached = self.radiation.fluxes(column, boundary, toa_flux=toa, mu0=mu0)
+            self._cached = self._fluxes(column, t, latitude, longitude, surface_temperature)
         self._calls += 1
         fluxes = self._cached
         # The interface fluxes are what is held between radiation calls; the

@@ -299,6 +299,10 @@
         },
         {
           "kind": "method",
+          "name": "_fluxes"
+        },
+        {
+          "kind": "method",
           "name": "adjust"
         },
         {
@@ -312,6 +316,10 @@
         {
           "kind": "method",
           "name": "load_held_state"
+        },
+        {
+          "kind": "method",
+          "name": "radiative_fluxes"
         },
         {
           "kind": "method",
@@ -7058,6 +7066,10 @@
         },
         {
           "kind": "method",
+          "name": "_advance_orbit"
+        },
+        {
+          "kind": "method",
           "name": "_arrays"
         },
         {
@@ -7071,6 +7083,10 @@
         {
           "kind": "method",
           "name": "_mean_window_start"
+        },
+        {
+          "kind": "method",
+          "name": "_output"
         },
         {
           "kind": "method",
@@ -8609,6 +8625,10 @@
         {
           "kind": "method",
           "name": "columns"
+        },
+        {
+          "kind": "method",
+          "name": "fluxes_of"
         },
         {
           "kind": "method",

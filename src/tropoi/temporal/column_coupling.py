@@ -271,6 +271,15 @@ class ColumnPhysicsCoupling:
         self.last = out
         return tendency
 
+    def fluxes_of(self, coeffs, t: float):
+        """The radiative fluxes of the state ``coeffs`` over the current
+        surface at time ``t`` (:meth:`ColumnPhysics.radiative_fluxes`).
+        Neither the held fluxes nor their schedule changes."""
+        p_int, temperature = self.columns(coeffs)
+        return self.physics.radiative_fluxes(p_int, temperature, t, latitude=self.latitude,
+                                             longitude=self.longitude,
+                                             surface_temperature=self.surface_temperature)
+
     @property
     def substrate_state(self):
         """The conductive substrate's state, or None without one."""

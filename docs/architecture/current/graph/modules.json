@@ -303,6 +303,14 @@
         "function"
       ],
       "source": "tropoi.cli.main",
+      "target": "tropoi.run.consolidate"
+    },
+    {
+      "kind": "imports",
+      "scopes": [
+        "function"
+      ],
+      "source": "tropoi.cli.main",
       "target": "tropoi.run.custom"
     },
     {
@@ -3565,6 +3573,54 @@
       "scopes": [
         "module"
       ],
+      "source": "tropoi.run.consolidate",
+      "target": "tropoi.representation.archive.trop"
+    },
+    {
+      "kind": "imports",
+      "scopes": [
+        "function"
+      ],
+      "source": "tropoi.run.consolidate",
+      "target": "tropoi.run.continuation"
+    },
+    {
+      "kind": "imports",
+      "scopes": [
+        "module"
+      ],
+      "source": "tropoi.run.consolidate",
+      "target": "tropoi.run.finalize"
+    },
+    {
+      "kind": "imports",
+      "scopes": [
+        "function"
+      ],
+      "source": "tropoi.run.consolidate",
+      "target": "tropoi.run.fork"
+    },
+    {
+      "kind": "imports",
+      "scopes": [
+        "function"
+      ],
+      "source": "tropoi.run.consolidate",
+      "target": "tropoi.run.held_suarez.experiment"
+    },
+    {
+      "kind": "imports",
+      "scopes": [
+        "function"
+      ],
+      "source": "tropoi.run.consolidate",
+      "target": "tropoi.run.invocation"
+    },
+    {
+      "kind": "imports",
+      "scopes": [
+        "module"
+      ],
       "source": "tropoi.run.continuation",
       "target": "tropoi.representation.archive.trop"
     },
@@ -4910,6 +4966,14 @@
         "function"
       ],
       "source": "tropoi.run.radiative.config",
+      "target": "tropoi.run.radiative.equilibrium"
+    },
+    {
+      "kind": "imports",
+      "scopes": [
+        "function"
+      ],
+      "source": "tropoi.run.radiative.config",
       "target": "tropoi.spatial.truncation"
     },
     {
@@ -4983,6 +5047,15 @@
       ],
       "source": "tropoi.run.radiative.experiment",
       "target": "tropoi.run.radiative.config"
+    },
+    {
+      "kind": "imports",
+      "scopes": [
+        "function",
+        "module"
+      ],
+      "source": "tropoi.run.radiative.experiment",
+      "target": "tropoi.run.radiative.equilibrium"
     },
     {
       "kind": "imports",
@@ -8186,6 +8259,24 @@
     {
       "category": "code",
       "dynamic_import_calls": 0,
+      "id": "tropoi.run.consolidate",
+      "is_package": false,
+      "path": "tropoi/run/consolidate.py",
+      "stdlib_imports": [
+        "__future__",
+        "datetime",
+        "itertools",
+        "json",
+        "pathlib",
+        "typing"
+      ],
+      "third_party_imports": [
+        "numpy"
+      ]
+    },
+    {
+      "category": "code",
+      "dynamic_import_calls": 0,
       "id": "tropoi.run.continuation",
       "is_package": false,
       "path": "tropoi/run/continuation.py",
@@ -8681,6 +8772,22 @@
         "typing"
       ],
       "third_party_imports": []
+    },
+    {
+      "category": "code",
+      "dynamic_import_calls": 0,
+      "id": "tropoi.run.radiative.equilibrium",
+      "is_package": false,
+      "path": "tropoi/run/radiative/equilibrium.py",
+      "stdlib_imports": [
+        "__future__",
+        "math",
+        "typing"
+      ],
+      "third_party_imports": [
+        "numpy",
+        "scipy"
+      ]
     },
     {
       "category": "code",
