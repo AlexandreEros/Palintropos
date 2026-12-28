@@ -23,6 +23,16 @@ software, never a planetary result:
 
 ### Added
 
+- **opt-in** — **One capsule from a run and its continuation**: `tropoi finalize RUN_DIR FORK_DIR
+  --out FILE.trop` joins them, storing the state they share once and keeping the records of both.
+- **opt-in** — **A radiative run can stop itself in radiative balance**, judged on multi-orbit
+  means and their trend, **or at the end of a given orbit** (`time.stop`), write 32-bit
+  results (`output.precision`), save the fluxes of chosen states (`output.radiation_steps`), leave
+  the ground to the checkpoints (`output.ground`), keep its last checkpoint beside the rolling ones
+  (`output.keep_final_checkpoint`) and end as a directory (`--no-capsule`). Defaults, recorded
+  configuration hashes and computed states are unchanged ([README](README.md#outputs-and-saved-runs)).
+- **production** — **A radiative checkpoint is enough to restart from**: it carries its run's
+  configuration, so `--fork-from` and `--continue-from` accept the file without its directory.
 - **production** — **A completed run is one `.trop` file.** BVE, SWE, PE, Held–Suarez and
   radiative runs now end as `runs/<run>.trop`, a ZIP file with `atmosphere.npy`,
   `surface.npy` (which now holds ln pₛ), `substrate.npy` and `radiation.npy`, five axes

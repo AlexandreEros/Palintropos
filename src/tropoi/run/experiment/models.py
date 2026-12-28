@@ -64,6 +64,7 @@ class RunControl:
     continue_from: Optional[str] = None  # radiative: a parent run's checkpoint to continue
     fork_from: Optional[str] = None      # radiative: a checkpoint to start a new trajectory from
     keep_intermediates: bool = False    # keep the run directory beside the finished .trop
+    no_capsule: bool = False            # radiative: the run directory is the result; no .trop
 
 
 #: Configuration keys that name or place a run rather than state what it
@@ -144,6 +145,12 @@ def _number(v) -> float:
 def _count(v) -> int:
     if isinstance(v, bool) or not isinstance(v, int):
         raise ValueError(f"expected an integer, got {v!r}")
+    return v
+
+
+def _switch(v) -> bool:
+    if not isinstance(v, bool):
+        raise ValueError(f"expected true or false, got {v!r}")
     return v
 
 
@@ -583,7 +590,7 @@ def _finished(run_dir, resolved: Resolved) -> bool:
 
 
 def _finalize(run_dir, res: dict, control: RunControl) -> None:
-    if res["status"] == "completed":
+    if res["status"] == "completed" and not control.no_capsule:
         from tropoi.run.finalize import finalize_run
         res["capsule"] = str(finalize_run(run_dir,
                                           keep_intermediates=control.keep_intermediates))
@@ -614,6 +621,9 @@ _RADIATIVE_PROCESSES = ("longwave", "shortwave", "convection", "sensible", "drag
 _SLAB_KEYS = {"heat_capacity_j_m2_k": "heat_capacity", "albedo": "albedo",
               "emissivity": "emissivity", "initial_temperature_k": "initial_temperature"}
 _INITIAL_KEYS = {"kind": "kind", "temperature_k": "temperature"}
+_STOP_KEYS = {"kind": "kind", "limit_w_m2": "limit", "hold_orbits": "hold_orbits",
+              "block_orbits": "block_orbits", "blocks": "blocks", "confidence": "confidence",
+              "orbits": "orbits", "window_orbits": "window_orbits"}
 
 
 #: Document names of a conductive surface's keys (``[surface]`` with
@@ -730,6 +740,13 @@ def _radiative(document: Document, r: Reader) -> Resolved:
     r.put(kw, "output.state_interval_steps", "state_every_steps", _count)
     r.put(kw, "output.radiation_interval_steps", "radiation_every_steps", _count)
     r.put(kw, "output.keep_checkpoints", "keep_checkpoints", _count)
+    r.put(kw, "output.keep_final_checkpoint", "keep_final_checkpoint", _switch)
+    r.put(kw, "output.radiation_steps", "radiation_steps", lambda v: [_count(s) for s in v])
+    r.put(kw, "output.precision", "output_precision")
+    r.put(kw, "output.ground", "save_ground", _switch)
+    if r.has("time.stop"):
+        stop = r.get("time.stop")
+        kw["stop"] = None if stop is False else _renamed(stop, _STOP_KEYS, "time.stop")
     out = _output_directory(r)
     r.finish()
     try:

@@ -23,6 +23,12 @@ CONFIG_SCHEMA = "palintropos.radiative.config/1"
 DAY_SECONDS = 86400.0
 
 
+#: Options left out of the canonical form at their default, so that
+#: configurations that predate them keep their hash.
+_WRITTEN_WHEN_SET = ("output_precision", "save_ground", "radiation_steps",
+                     "keep_final_checkpoint", "stop")
+
+
 @dataclass(frozen=True)
 class RadiativeConfig:
     """One experiment. SI units; times in seconds unless named *_days.
@@ -110,6 +116,21 @@ class RadiativeConfig:
     #: fourth atmospheric sample (:meth:`radiation_sample_steps`).
     radiation_every_steps: int = 0
     mean_last_days: int = 0                 # 0 = second half of the run
+    #: "single" writes the states, samples and time means as 32-bit floats.
+    #: Checkpoints are always written in the precision of the model.
+    output_precision: str = "double"
+    #: False leaves the ground below the skin out of the saved states (it
+    #: stays in the checkpoints).
+    save_ground: bool = True
+    #: Steps at which the radiative fluxes of the state are saved, in place of
+    #: a regular interval; 0 is the initial state. The run's actual last step
+    #: is always added. The fluxes are evaluated on the state of that step.
+    radiation_steps: Optional[list] = None
+    #: Keep the checkpoint of the run's last step beside the
+    #: ``keep_checkpoints`` rolling ones before it.
+    keep_final_checkpoint: bool = False
+    #: Stop before ``days`` once a rule holds (tropoi.run.radiative.equilibrium).
+    stop: Optional[dict] = None
 
     def __post_init__(self):
         if not self.experiment_id or any(c in self.experiment_id for c in "/\\ "):
@@ -131,6 +152,19 @@ class RadiativeConfig:
             raise ValueError("state_every_steps must be >= 0 (0 = off)")
         if self.radiation_every_steps < 0:
             raise ValueError("radiation_every_steps must be >= 0 (0 = every fourth state)")
+        if self.output_precision not in ("double", "single"):
+            raise ValueError("output_precision must be 'double' or 'single'")
+        if self.radiation_steps is not None:
+            if self.radiation_every_steps:
+                raise ValueError("give radiation_steps or radiation_every_steps, not both")
+            steps = [int(s) for s in self.radiation_steps]
+            if steps != list(self.radiation_steps) or steps != sorted(set(steps)) \
+                    or (steps and steps[0] < 0):
+                raise ValueError("radiation_steps must be increasing step numbers >= 0")
+            object.__setattr__(self, "radiation_steps", steps)
+        if self.stop is not None:
+            from tropoi.run.radiative.equilibrium import check_stop
+            check_stop(self.stop, self.insolation)
         if self.damping_scheme not in ("lagged", "centred"):
             raise ValueError("damping_scheme must be 'lagged' or 'centred'")
         if "kind" not in self.vertical or "kind" not in self.longwave:
@@ -208,6 +242,8 @@ class RadiativeConfig:
         interface fluxes take several times the room of a spectral state),
         and always the last step."""
         total = self.total_steps
+        if self.radiation_steps is not None:
+            return frozenset(s for s in self.radiation_steps if s <= total) | {total}
         every = self.radiation_every_steps or 4 * self.state_every_steps
         if every:
             steps = range(every, total + 1, every)
@@ -235,6 +271,9 @@ class RadiativeConfig:
             del d["state_every_steps"]
         if not d["radiation_every_steps"]:
             del d["radiation_every_steps"]          # likewise
+        for name in _WRITTEN_WHEN_SET:
+            if d[name] == getattr(type(self), name):
+                del d[name]                         # likewise
         if not d["frictional_heating"]:
             # written only when set, so configurations that predate the
             # option keep their hash
