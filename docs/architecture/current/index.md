@@ -20,7 +20,7 @@ Explore dependencies, call sites, possible dispatch, runtime observations and pr
 | [`tropoi.representation.diagnostics`](packages/tropoi.representation.diagnostics.md) | 11 | 20 | 34 | `README.md` |
 | [`tropoi.representation.visual`](packages/tropoi.representation.visual.md) | 31 | 65 | 114 | `ATMOSPHERE_VIEW.md`, `HELD_SUAREZ_CLIMATE.md`, `README.md`, `sky_view.html`, `terrain_globe.html` |
 | [`tropoi.representation.visual.gpu_viewer`](packages/tropoi.representation.visual.gpu_viewer.md) | 28 | 40 | 144 | `README.md` |
-| [`tropoi.run`](packages/tropoi.run.md) | 7 | 8 | 16 | `README.md` |
+| [`tropoi.run`](packages/tropoi.run.md) | 8 | 8 | 17 | `README.md` |
 | [`tropoi.run.airless`](packages/tropoi.run.airless.md) | 4 | 2 | 17 | – |
 | [`tropoi.run.bve`](packages/tropoi.run.bve.md) | 5 | 2 | 3 | `README.md` |
 | [`tropoi.run.custom`](packages/tropoi.run.custom.md) | 7 | 12 | 15 | `INITIAL_STATES.md`, `README.md` |
@@ -80,7 +80,7 @@ Explore dependencies, call sites, possible dispatch, runtime observations and pr
 ## Coverage
 
 * Packages: 33 discovered, 33 with a page.
-* Import module records: 253 discovered (including namespace placeholders), 253 listed on a package page.
+* Import module records: 254 discovered (including namespace placeholders), 254 listed on a package page.
 * Classes: 317 discovered, 317 drawn on a package page (36 in [the inheritance overview](class-inheritance.mmd)).
 * Both containment views cover 27 directories, 146 Python files, 317 class definitions, leaving out files and directories that define no class.
 * CLI handlers: 16 discovered, each with a call graph.

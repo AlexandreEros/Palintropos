@@ -223,6 +223,11 @@
     {
       "kind": "call",
       "source": "tropoi.cli.main._cmd_finalize",
+      "target": "tropoi.run.consolidate.consolidate_runs"
+    },
+    {
+      "kind": "call",
+      "source": "tropoi.cli.main._cmd_finalize",
       "target": "tropoi.run.finalize.finalize_run"
     },
     {
@@ -12654,6 +12659,116 @@
       "kind": "instantiate",
       "source": "tropoi.run.bve.runner.run_bve",
       "target": "tropoi.temporal.tendencies.barotropic.BarotropicVorticity"
+    },
+    {
+      "kind": "call",
+      "source": "tropoi.run.consolidate._check_link",
+      "target": "tropoi.run.consolidate._json"
+    },
+    {
+      "kind": "call",
+      "source": "tropoi.run.consolidate._check_link",
+      "target": "tropoi.run.consolidate._require"
+    },
+    {
+      "kind": "call",
+      "source": "tropoi.run.consolidate._check_link",
+      "target": "tropoi.run.continuation.numerical_difference"
+    },
+    {
+      "kind": "call",
+      "source": "tropoi.run.consolidate._check_link",
+      "target": "tropoi.run.fork.checkpoint_sha256"
+    },
+    {
+      "kind": "call",
+      "source": "tropoi.run.consolidate._joined",
+      "target": "tropoi.run.consolidate._require"
+    },
+    {
+      "kind": "instantiate",
+      "source": "tropoi.run.consolidate._joined",
+      "target": "tropoi.run.finalize._Array"
+    },
+    {
+      "kind": "instantiate",
+      "source": "tropoi.run.consolidate._require",
+      "target": "tropoi.run.finalize.FinalizeError"
+    },
+    {
+      "kind": "instantiate",
+      "source": "tropoi.run.consolidate.consolidate_runs",
+      "target": "tropoi.representation.archive.trop.TropWriter"
+    },
+    {
+      "kind": "call",
+      "source": "tropoi.run.consolidate.consolidate_runs",
+      "target": "tropoi.run.consolidate._check_link"
+    },
+    {
+      "kind": "call",
+      "source": "tropoi.run.consolidate.consolidate_runs",
+      "target": "tropoi.run.consolidate._joined"
+    },
+    {
+      "kind": "call",
+      "source": "tropoi.run.consolidate.consolidate_runs",
+      "target": "tropoi.run.consolidate._json"
+    },
+    {
+      "kind": "call",
+      "source": "tropoi.run.consolidate.consolidate_runs",
+      "target": "tropoi.run.consolidate._require"
+    },
+    {
+      "kind": "instantiate",
+      "source": "tropoi.run.consolidate.consolidate_runs",
+      "target": "tropoi.run.finalize.FinalizeError"
+    },
+    {
+      "kind": "instantiate",
+      "source": "tropoi.run.consolidate.consolidate_runs",
+      "target": "tropoi.run.finalize._Plan"
+    },
+    {
+      "kind": "call",
+      "source": "tropoi.run.consolidate.consolidate_runs",
+      "target": "tropoi.run.finalize._compare"
+    },
+    {
+      "kind": "call",
+      "source": "tropoi.run.consolidate.consolidate_runs",
+      "target": "tropoi.run.finalize._events"
+    },
+    {
+      "kind": "call",
+      "source": "tropoi.run.consolidate.consolidate_runs",
+      "target": "tropoi.run.finalize._invocations"
+    },
+    {
+      "kind": "call",
+      "source": "tropoi.run.consolidate.consolidate_runs",
+      "target": "tropoi.run.finalize._metadata"
+    },
+    {
+      "kind": "call",
+      "source": "tropoi.run.consolidate.consolidate_runs",
+      "target": "tropoi.run.finalize._plan"
+    },
+    {
+      "kind": "call",
+      "source": "tropoi.run.consolidate.consolidate_runs",
+      "target": "tropoi.run.finalize._records"
+    },
+    {
+      "kind": "call",
+      "source": "tropoi.run.consolidate.consolidate_runs",
+      "target": "tropoi.run.held_suarez.experiment.code_identity"
+    },
+    {
+      "kind": "call",
+      "source": "tropoi.run.consolidate.consolidate_runs",
+      "target": "tropoi.run.invocation.invocation"
     },
     {
       "kind": "constructor",
@@ -34163,6 +34278,41 @@
       "kind": "function",
       "module": "tropoi.run.bve.runner",
       "qualname": "run_bve",
+      "type": "function"
+    },
+    {
+      "id": "tropoi.run.consolidate._check_link",
+      "kind": "function",
+      "module": "tropoi.run.consolidate",
+      "qualname": "_check_link",
+      "type": "function"
+    },
+    {
+      "id": "tropoi.run.consolidate._joined",
+      "kind": "function",
+      "module": "tropoi.run.consolidate",
+      "qualname": "_joined",
+      "type": "function"
+    },
+    {
+      "id": "tropoi.run.consolidate._json",
+      "kind": "function",
+      "module": "tropoi.run.consolidate",
+      "qualname": "_json",
+      "type": "function"
+    },
+    {
+      "id": "tropoi.run.consolidate._require",
+      "kind": "function",
+      "module": "tropoi.run.consolidate",
+      "qualname": "_require",
+      "type": "function"
+    },
+    {
+      "id": "tropoi.run.consolidate.consolidate_runs",
+      "kind": "function",
+      "module": "tropoi.run.consolidate",
+      "qualname": "consolidate_runs",
       "type": "function"
     },
     {

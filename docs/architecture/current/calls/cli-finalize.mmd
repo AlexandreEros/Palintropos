@@ -42,6 +42,18 @@ flowchart LR
     subgraph g_tropoi_orepresentation_ovisual_oquantities["representation.visual.quantities"]
         n_tropoi_orepresentation_ovisual_oquantities_oviewer__presentation["viewer#95;presentation()"]
     end
+    subgraph g_tropoi_orun_oconsolidate["run.consolidate"]
+        n_tropoi_orun_oconsolidate_o__check__link["#95;check#95;link()"]
+        n_tropoi_orun_oconsolidate_o__joined["#95;joined()"]
+        n_tropoi_orun_oconsolidate_o__json["#95;json()"]
+        n_tropoi_orun_oconsolidate_o__require["#95;require()"]
+        n_tropoi_orun_oconsolidate_oconsolidate__runs["consolidate#95;runs()"]
+    end
+    subgraph g_tropoi_orun_ocontinuation["run.continuation"]
+        n_tropoi_orun_ocontinuation_oContinuationError{{"ContinuationError"}}
+        n_tropoi_orun_ocontinuation_o__file__sha256["#95;file#95;sha256()"]
+        n_tropoi_orun_ocontinuation_onumerical__difference["numerical#95;difference()"]
+    end
     subgraph g_tropoi_orun_ofinalize["run.finalize"]
         n_tropoi_orun_ofinalize_oFinalizeError{{"FinalizeError"}}
         n_tropoi_orun_ofinalize_o__Array{{"#95;Array"}}
@@ -66,10 +78,17 @@ flowchart LR
         n_tropoi_orun_ofinalize_ofinalize__run["finalize#95;run()"]
     end
     subgraph g_tropoi_orun_ofork["run.fork"]
+        n_tropoi_orun_ofork_ocheckpoint__sha256["checkpoint#95;sha256()"]
         n_tropoi_orun_ofork_oload__fork["load#95;fork()"]
     end
     subgraph g_tropoi_orun_oheld__suarez_oconfig["run.held#95;suarez.config"]
         n_tropoi_orun_oheld__suarez_oconfig_oHeldSuarezConfig_ofrom__dict["HeldSuarezConfig.from#95;dict()"]
+    end
+    subgraph g_tropoi_orun_oheld__suarez_oexperiment["run.held#95;suarez.experiment"]
+        n_tropoi_orun_oheld__suarez_oexperiment_ocode__identity["code#95;identity()"]
+    end
+    subgraph g_tropoi_orun_oinvocation["run.invocation"]
+        n_tropoi_orun_oinvocation_oinvocation["invocation()"]
     end
     subgraph g_tropoi_orun_oradiative_oconfig["run.radiative.config"]
         n_tropoi_orun_oradiative_oconfig_oRadiativeConfig_ofrom__dict["RadiativeConfig.from#95;dict()"]
@@ -83,6 +102,7 @@ flowchart LR
     end
     n_tropoi_ocli_omain_o__cmd__finalize --> n_tropoi_ocli_omain_o__error
     n_tropoi_ocli_omain_o__cmd__finalize --> n_tropoi_orepresentation_oarchive_owriter_oretarget__latest__pointers
+    n_tropoi_ocli_omain_o__cmd__finalize --> n_tropoi_orun_oconsolidate_oconsolidate__runs
     n_tropoi_ocli_omain_o__cmd__finalize --> n_tropoi_orun_ofinalize_ofinalize__run
     n_tropoi_orepresentation_oarchive_oairless_ois__airless__archive --> n_tropoi_orepresentation_oarchive_olocal__resource_oresource
     n_tropoi_orepresentation_oarchive_ocapsule_oopen__storage -->|instantiate| n_tropoi_orepresentation_oarchive_ocapsule_oCapsuleStorage
@@ -105,6 +125,29 @@ flowchart LR
     n_tropoi_orepresentation_oarchive_oviewer__manifest_oviewer__manifest --> n_tropoi_orepresentation_ovisual_oquantities_oviewer__presentation
     n_tropoi_orepresentation_oarchive_oviewer__manifest_oviewer__manifest --> n_tropoi_ospatial_oenvironment_oPlanetaryParameters_ofrom__earth__like
     n_tropoi_orepresentation_oarchive_owriter_oretarget__latest__pointers --> n_tropoi_orepresentation_oarchive_owriter_oatomic__write__text
+    n_tropoi_orun_oconsolidate_o__check__link --> n_tropoi_orun_oconsolidate_o__json
+    n_tropoi_orun_oconsolidate_o__check__link --> n_tropoi_orun_oconsolidate_o__require
+    n_tropoi_orun_oconsolidate_o__check__link --> n_tropoi_orun_ocontinuation_onumerical__difference
+    n_tropoi_orun_oconsolidate_o__check__link --> n_tropoi_orun_ofork_ocheckpoint__sha256
+    n_tropoi_orun_oconsolidate_o__joined --> n_tropoi_orun_oconsolidate_o__require
+    n_tropoi_orun_oconsolidate_o__joined -->|instantiate| n_tropoi_orun_ofinalize_o__Array
+    n_tropoi_orun_oconsolidate_o__require -->|instantiate| n_tropoi_orun_ofinalize_oFinalizeError
+    n_tropoi_orun_oconsolidate_oconsolidate__runs -->|instantiate| n_tropoi_orepresentation_oarchive_otrop_oTropWriter
+    n_tropoi_orun_oconsolidate_oconsolidate__runs --> n_tropoi_orun_oconsolidate_o__check__link
+    n_tropoi_orun_oconsolidate_oconsolidate__runs --> n_tropoi_orun_oconsolidate_o__joined
+    n_tropoi_orun_oconsolidate_oconsolidate__runs --> n_tropoi_orun_oconsolidate_o__json
+    n_tropoi_orun_oconsolidate_oconsolidate__runs --> n_tropoi_orun_oconsolidate_o__require
+    n_tropoi_orun_oconsolidate_oconsolidate__runs -->|instantiate| n_tropoi_orun_ofinalize_oFinalizeError
+    n_tropoi_orun_oconsolidate_oconsolidate__runs -->|instantiate| n_tropoi_orun_ofinalize_o__Plan
+    n_tropoi_orun_oconsolidate_oconsolidate__runs --> n_tropoi_orun_ofinalize_o__compare
+    n_tropoi_orun_oconsolidate_oconsolidate__runs --> n_tropoi_orun_ofinalize_o__events
+    n_tropoi_orun_oconsolidate_oconsolidate__runs --> n_tropoi_orun_ofinalize_o__invocations
+    n_tropoi_orun_oconsolidate_oconsolidate__runs --> n_tropoi_orun_ofinalize_o__metadata
+    n_tropoi_orun_oconsolidate_oconsolidate__runs --> n_tropoi_orun_ofinalize_o__plan
+    n_tropoi_orun_oconsolidate_oconsolidate__runs --> n_tropoi_orun_ofinalize_o__records
+    n_tropoi_orun_oconsolidate_oconsolidate__runs --> n_tropoi_orun_oheld__suarez_oexperiment_ocode__identity
+    n_tropoi_orun_oconsolidate_oconsolidate__runs --> n_tropoi_orun_oinvocation_oinvocation
+    n_tropoi_orun_ocontinuation_onumerical__difference -->|instantiate| n_tropoi_orun_ocontinuation_oContinuationError
     n_tropoi_orun_ofinalize_o__compare -->|instantiate| n_tropoi_orepresentation_oarchive_otrop_oTrop
     n_tropoi_orun_ofinalize_o__compare -->|instantiate| n_tropoi_orun_ofinalize_oFinalizeError
     n_tropoi_orun_ofinalize_o__held__suarez__plan --> n_tropoi_orun_ofinalize_o__state__plan
@@ -147,6 +190,8 @@ flowchart LR
     n_tropoi_orun_ofinalize_ofinalize__run --> n_tropoi_orun_ofinalize_o__records
     n_tropoi_orun_ofinalize_ofinalize__run --> n_tropoi_orun_ofinalize_o__remove
     n_tropoi_orun_ofinalize_ofinalize__run --> n_tropoi_orun_ofinalize_ocapsule__path
+    n_tropoi_orun_ofork_ocheckpoint__sha256 -->|instantiate| n_tropoi_orun_ocontinuation_oContinuationError
+    n_tropoi_orun_ofork_ocheckpoint__sha256 --> n_tropoi_orun_ocontinuation_o__file__sha256
     n_tropoi_ospatial_ogrids_oquadrature_ogauss__latitude__nodes --> n_tropoi_ospatial_ogrids_oquadrature_ogauss__legendre
     classDef root stroke-width:3px
     classDef truncated stroke-dasharray:4 3

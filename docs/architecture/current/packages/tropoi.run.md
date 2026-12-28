@@ -9,6 +9,7 @@ Index: [all packages](../index.md) · parent [`tropoi`](tropoi.md) · [`tropoi.r
 | Module | Category | Classes | Public functions |
 |---|---|---|---|
 | `tropoi.run` | empty | – | – |
+| `tropoi.run.consolidate` | code | – | `consolidate_runs` |
 | `tropoi.run.continuation` | code | `ContinuationError`, `ParentCheckpoint`, `ReferenceComparison` | `environment_difference`, `numerical_difference` |
 | `tropoi.run.execution` | code | `ExecutionError` | `execution_identity`, `require_cuda`, `resolve_backend` |
 | `tropoi.run.finalize` | code | `FinalizeError`, `_Array`, `_Plan` | `capsule_path`, `completed_capsule`, `finalize_run` |
@@ -28,6 +29,7 @@ This package's modules and the import edges between them; every other package is
 flowchart LR
     subgraph g_tropoi_orun["run"]
         n_tropoi_orun["run"]
+        n_tropoi_orun_oconsolidate["run.consolidate"]
         n_tropoi_orun_ocontinuation["run.continuation"]
         n_tropoi_orun_oexecution["run.execution"]
         n_tropoi_orun_ofinalize["run.finalize"]
@@ -48,10 +50,15 @@ flowchart LR
     p_tropoi_orun_oswe["package run.swe"]
     p_tropoi_ospatial_ogrids["package spatial.grids"]
     p_tropoi_otemporal["package temporal"]
+    n_tropoi_orun_oconsolidate -.-> n_tropoi_orun_ocontinuation
+    n_tropoi_orun_oconsolidate --> n_tropoi_orun_ofinalize
+    n_tropoi_orun_oconsolidate -.-> n_tropoi_orun_ofork
+    n_tropoi_orun_oconsolidate -.-> n_tropoi_orun_oinvocation
     n_tropoi_orun_ofinalize -.-> n_tropoi_orun_ofork
     n_tropoi_orun_ofork --> n_tropoi_orun_ocontinuation
     n_tropoi_orun_olifecycle -.-> n_tropoi_orun_ofinalize
     n_tropoi_orun_olifecycle -.-> n_tropoi_orun_oinvocation
+    p_tropoi_ocli -.->|1| n_tropoi_orun_oconsolidate
     p_tropoi_ocli -.->|2| n_tropoi_orun_ofinalize
     p_tropoi_ocli -.->|1| n_tropoi_orun_oinvocation
     p_tropoi_orun_oairless -->|2| n_tropoi_orun_oexecution
@@ -74,6 +81,8 @@ flowchart LR
     p_tropoi_orun_oradiative -->|2| n_tropoi_orun_oinvocation
     p_tropoi_orun_oswe -->|1| n_tropoi_orun_oinvocation
     p_tropoi_orun_oswe -->|1| n_tropoi_orun_olifecycle
+    n_tropoi_orun_oconsolidate -->|1| p_tropoi_orepresentation_oarchive
+    n_tropoi_orun_oconsolidate -.->|1| p_tropoi_orun_oheld__suarez
     n_tropoi_orun_ocontinuation -->|1| p_tropoi_orepresentation_oarchive
     n_tropoi_orun_ocontinuation -.->|1| p_tropoi_orun_oheld__suarez
     n_tropoi_orun_ofinalize -.->|1| p_tropoi_ophysics

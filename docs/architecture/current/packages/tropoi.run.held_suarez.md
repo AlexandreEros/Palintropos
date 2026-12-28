@@ -61,6 +61,7 @@ flowchart LR
     p_tropoi_ocli -.->|1| n_tropoi_orun_oheld__suarez_oexperiment
     p_tropoi_orun -.->|1| n_tropoi_orun_oheld__suarez_ocheckpoint
     p_tropoi_orun -.->|1| n_tropoi_orun_oheld__suarez_oconfig
+    p_tropoi_orun -.->|1| n_tropoi_orun_oheld__suarez_oexperiment
     p_tropoi_orun_oairless -->|1| n_tropoi_orun_oheld__suarez_oexperiment
     p_tropoi_orun_oexperiment -.->|1| n_tropoi_orun_oheld__suarez_ocheckpoint
     p_tropoi_orun_oexperiment -.->|1| n_tropoi_orun_oheld__suarez_oconfig

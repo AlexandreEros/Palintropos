@@ -303,6 +303,14 @@
         "function"
       ],
       "source": "tropoi.cli.main",
+      "target": "tropoi.run.consolidate"
+    },
+    {
+      "kind": "imports",
+      "scopes": [
+        "function"
+      ],
+      "source": "tropoi.cli.main",
       "target": "tropoi.run.custom"
     },
     {
@@ -3559,6 +3567,54 @@
       ],
       "source": "tropoi.run.bve.runner",
       "target": "tropoi.temporal.tendencies.barotropic"
+    },
+    {
+      "kind": "imports",
+      "scopes": [
+        "module"
+      ],
+      "source": "tropoi.run.consolidate",
+      "target": "tropoi.representation.archive.trop"
+    },
+    {
+      "kind": "imports",
+      "scopes": [
+        "function"
+      ],
+      "source": "tropoi.run.consolidate",
+      "target": "tropoi.run.continuation"
+    },
+    {
+      "kind": "imports",
+      "scopes": [
+        "module"
+      ],
+      "source": "tropoi.run.consolidate",
+      "target": "tropoi.run.finalize"
+    },
+    {
+      "kind": "imports",
+      "scopes": [
+        "function"
+      ],
+      "source": "tropoi.run.consolidate",
+      "target": "tropoi.run.fork"
+    },
+    {
+      "kind": "imports",
+      "scopes": [
+        "function"
+      ],
+      "source": "tropoi.run.consolidate",
+      "target": "tropoi.run.held_suarez.experiment"
+    },
+    {
+      "kind": "imports",
+      "scopes": [
+        "function"
+      ],
+      "source": "tropoi.run.consolidate",
+      "target": "tropoi.run.invocation"
     },
     {
       "kind": "imports",
@@ -8196,6 +8252,24 @@
       ],
       "third_party_imports": [
         "cupy",
+        "numpy"
+      ]
+    },
+    {
+      "category": "code",
+      "dynamic_import_calls": 0,
+      "id": "tropoi.run.consolidate",
+      "is_package": false,
+      "path": "tropoi/run/consolidate.py",
+      "stdlib_imports": [
+        "__future__",
+        "datetime",
+        "itertools",
+        "json",
+        "pathlib",
+        "typing"
+      ],
+      "third_party_imports": [
         "numpy"
       ]
     },
