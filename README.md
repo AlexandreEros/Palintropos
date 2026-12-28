@@ -222,8 +222,9 @@ from the environment itself. In each new terminal, activate the environment agai
   Ubuntu: `sudo apt install libgl1 libglx-mesa0 libgl1-mesa-dri libx11-6 libxext6
   libxinerama1 libxrandr2 libxxf86vm1 libfontconfig1 libfreetype6`.
 - **`uv sync` installs exactly the extras you name** and removes others, so name all you use:
-  `uv sync --extra viewer --extra terrain`. `terrain` reads NetCDF
-  [elevation files](src/tropoi/spatial/terrain/IMPORT.md). For simulations without the
+  `uv sync --extra viewer --extra terrain`. `terrain` reads NetCDF:
+  [elevation files](src/tropoi/spatial/terrain/IMPORT.md) and
+  [other models' output](docs/ARCHITECTURE.md#output-of-other-climate-models). For simulations without the
   viewer, `--extra cuda` is enough; with a CUDA 11.x toolkit of your own already on
   the library path, no extra is.
 - **Without uv**, with Python 3.12 or 3.13: `python3.13 -m venv .venv`, activate it, then
@@ -306,6 +307,8 @@ tropoi view runs/<run>.trop          # explore a saved run in the browser
 tropoi viewer                        # choose a run under runs/ and explore it on the GPU
 tropoi viewer runs/<run>.trop        # the same, for one run
 tropoi viewer runs/<run>.trop --quantity u --x latitude --y vertical --mean longitude   # open on a selection
+tropoi import-gcm Ben1_ExoCAM.nc --out exocam.gcm   # another climate model's published output
+tropoi viewer runs/<run>.trop exocam.gcm            # open it beside a run
 ```
 
 A document is TOML in sections that mean the same thing for every model

@@ -48,6 +48,11 @@ software, never a planetary result:
   and the physics may be changed; the grids, the ground's cells and the time step may not.
   `fork.json` and the capsule record the parent, its SHA-256, the changed fields and that the
   run is not a replay. `--continue-from` is unchanged.
+- **opt-in** — **`tropoi import-gcm`** keeps the published NetCDF output of another climate model
+  in one `.gcm` file, with every value and attribute, and `tropoi viewer` shows it on the
+  model's own grid, beside Palintropos runs. It reads ExoCAM, LMD-G, ROCKE-3D and UM output as
+  published by THAI. A `.gcm` file is not a run: no command starts, continues, forks or finalizes from it
+  ([format](docs/ARCHITECTURE.md#output-of-other-climate-models)).
 - **tooling** — **One command installs everything**: `uv sync --extra viewer`, from a lock
   file, with Python 3.13, pyglet and, on Linux, the CUDA 11.8 libraries (also alone, as the
   `cuda` extra). They are found without `LD_LIBRARY_PATH`. Python 3.14 is refused at
