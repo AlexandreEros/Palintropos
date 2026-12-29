@@ -2,6 +2,7 @@ import warnings
 
 import cupy as cp
 
+from tropoi.spatial import curl_div_native
 from tropoi.spatial.grids.geodesic_grid import GeodesicGridGeometry
 from tropoi.spatial.laplacian import invert_laplacian, laplacian_eigenvalues
 from tropoi.spatial.transforms.optimized_geodesic_sh import GeodesicSphericalHarmonics
@@ -331,34 +332,11 @@ class SpectralOperators:
         representation error.
         """
         coslat = self._product_space.coslat
-        sh_ext, c_plus_true = self._vector_analysis_pieces()
-        n = self.l_max + 1
-
-        # One-degree-extended analyses (Bourke's construction): the
-        # half-metric components of a field built from degree-l_max
-        # potentials carry degree l_max+1 content, and the adjoint
-        # coupling for the l = l_max output row reads b_{l_max+1,m}.
-        # Analyzing at l_max only would leave that row structurally
-        # incomplete (measured as spurious top-row content).
-        a = sh_ext.transform(f_east / coslat)      # (l_max+2, l_max+2)
-        b = sh_ext.transform(f_north / coslat)
-
-        def _adjoint_ext(c_ext: cp.ndarray) -> cp.ndarray:
-            """(S^T c)_{l,m} = C+_{l,m} c_{l+1,m} + C-_{l,m} c_{l-1,m}
-            for output l, m <= l_max, with the TRUE (unclipped) C+ at
-            l = l_max reading the extended degree."""
-            out = c_plus_true * c_ext[1:n + 1, :n]
-            out[1:, :] += self._C_minus[1:, :] * c_ext[:n - 1, :n]
-            return out
-
-        a_r = a[:n, :n]
-        b_r = b[:n, :n]
-        div_lm = self.d_lambda_coeffs(a_r) + _adjoint_ext(b) / self.R
-        curl_lm = self.d_lambda_coeffs(b_r) - _adjoint_ext(a) / self.R
-        if truncate:
-            self._truncate_product(curl_lm)
-            self._truncate_product(div_lm)
-        return curl_lm, div_lm
+        sh_ext = self._vector_analysis_pieces()[0]
+        curl_lm, div_lm = self._curl_div_from_analyses(
+            sh_ext.transform(f_east / coslat)[None],
+            sh_ext.transform(f_north / coslat)[None], truncate)
+        return curl_lm[0], div_lm[0]
 
     def vector_curl_div_spectral_batch(self, f_east: cp.ndarray,
                                        f_north: cp.ndarray, *,
@@ -367,37 +345,40 @@ class SpectralOperators:
         """Level-batched :meth:`vector_curl_div_spectral`.
 
         ``f_east``/``f_north`` have shape (K, n_product). Returns
-        ``(curl_lm, div_lm)`` each (K, l_max+1, l_max+1). Same weak form;
-        the two extended analyses of all K levels run as one batched
-        transform each, and the coupling broadcasts over the levels.
-        Agrees with the per-level method to round-off (tested).
+        ``(curl_lm, div_lm)`` each (K, l_max+1, l_max+1). Same weak form and
+        the same native coupling step; the two extended analyses of all K
+        levels run as one batched transform each.
         """
         coslat = self._product_space.coslat
-        sh_ext, c_plus_true = self._vector_analysis_pieces()
-        n = self.l_max + 1
-        a = sh_ext.transform_batch(f_east / coslat)     # (K, n+1, n+1)
-        b = sh_ext.transform_batch(f_north / coslat)
+        sh_ext = self._vector_analysis_pieces()[0]
+        return self._curl_div_from_analyses(
+            sh_ext.transform_batch(f_east / coslat),
+            sh_ext.transform_batch(f_north / coslat), truncate)
 
-        def _adjoint_ext(c_ext: cp.ndarray) -> cp.ndarray:
-            out = c_plus_true * c_ext[:, 1:n + 1, :n]
-            out[:, 1:, :] += self._C_minus[1:, :] * c_ext[:, :n - 1, :n]
-            return out
+    def _curl_div_from_analyses(self, a: cp.ndarray, b: cp.ndarray, truncate: bool
+                                ) -> tuple[cp.ndarray, cp.ndarray]:
+        """Curl and divergence of K levels from their extended analyses.
 
-        div_lm = self.d_lambda_coeffs(a[:, :n, :n]) + _adjoint_ext(b) / self.R
-        curl_lm = self.d_lambda_coeffs(b[:, :n, :n]) - _adjoint_ext(a) / self.R
-        if truncate:
-            cut = product_truncation_cut(self.l_max)
-            for c in (curl_lm, div_lm):
-                c[:, cut + 1:, :] = 0.0
-                c[:, :, cut + 1:] = 0.0
-        return curl_lm, div_lm
+        ``a`` and ``b`` are the (K, l_max+2, l_max+2) analyses of
+        F_east / cos(lat) and F_north / cos(lat). They extend one degree
+        beyond the output (Bourke's construction): the half-metric components
+        of a field built from degree-l_max potentials carry degree l_max+1
+        content, and the l = l_max output row reads b_{l_max+1,m}. Analyzing
+        at l_max only would leave that row structurally incomplete (measured
+        as spurious top-row content).
+        """
+        _, zonal, c_plus, c_minus = self._vector_analysis_pieces()
+        return curl_div_native.curl_div(
+            a, b, zonal=zonal, c_plus=c_plus, c_minus=c_minus, inv_radius=1.0 / self.R,
+            cut=product_truncation_cut(self.l_max) if truncate else None)
 
     def _vector_analysis_pieces(self):
-        """(extended transform, true C+) for the vector weak form, cached.
+        """(extended transform, m/R, true C+, C-) for the vector weak form,
+        cached; the coefficients are contiguous float64.
 
         The extended transform analyzes on the SAME product points with the
         SAME quadrature weights but a basis extended by one degree
-        (l_max + 1); ``c_plus_true`` is the (l_max+1, l_max+1) meridional
+        (l_max + 1); the true C+ is the (l_max+1, l_max+1) meridional
         coupling C+_{l,m} WITHOUT the storage-truncation zeroing of the
         l = l_max row, because that row now legitimately couples to the
         extended degree.
@@ -436,8 +417,10 @@ class SpectralOperators:
             den = (2.0 * Lb + 1.0) * (2.0 * Lb + 3.0)
             c_plus = Lb * cp.sqrt(cp.maximum(num, 0.0)
                                   / cp.maximum(den, 1.0))
-            c_plus = cp.where(Mb <= Lb, c_plus, 0.0).astype(cp.complex128)
-            self._vector_analysis_cache = (sh_ext, c_plus)
+            c_plus = cp.where(Mb <= Lb, c_plus, 0.0)
+            self._vector_analysis_cache = (
+                sh_ext, cp.ascontiguousarray(self._im_m_over_R[0].imag),
+                cp.ascontiguousarray(c_plus), cp.ascontiguousarray(self._C_minus.real))
         return self._vector_analysis_cache
 
     # ------------------------------------------------------------------

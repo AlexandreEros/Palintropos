@@ -600,9 +600,10 @@ python -c "from pathlib import Path; from tropoi.representation.diagnostics.bve 
 
 ### Native code (C++)
 
-The conductive substrate's step and the column radiative transfer, with the
-numerical algorithms they use, have one canonical implementation in portable
-C++:
+The conductive substrate's step, the column radiative transfer, the
+boundary layer's implicit diffusion, the sigma-coordinate column operators
+and the coupling step of the spectral curl and divergence, with the numerical
+algorithms they use, have one canonical implementation in portable C++:
 
 * `src/tropoi/numerics/native/pt`: the portability layer, Thomas,
   safeguarded Newton, the table-lookup primitives and the canonical ordered
@@ -613,6 +614,8 @@ C++:
   correlated-k and band-Planck lookups (`pt/physics/radiation`);
 * `src/tropoi/physics/native/drivers`: the radiative transfer's column
   composition (`radiation_column.h`) and its CUDA and CPU drivers;
+* `src/tropoi/spatial/native`: the sigma-coordinate column operators and the
+  weak-form curl and divergence, with their CUDA and CPU drivers;
 * `src/tropoi/temporal/native`: the backward-Euler composition and the CUDA
   and CPU drivers.
 
@@ -639,6 +642,9 @@ headers re-identifies only the libraries that include them:
 | --- | --- | --- | --- |
 | `tropoi.numerics._native` | numerics | `numerics/native/drivers/host_driver.cpp` | the numerical algorithms on their own, for tests against independent implementations |
 | `tropoi.physics._radiation_native` | physics | `physics/native/drivers/{radiation_host.cpp,radiation_cuda.cu}` | the radiative transfer (`tropoi.physics.radiation.native`) |
+| `tropoi.physics._column_diffusion_native` | physics | `physics/native/drivers/{column_diffusion_host.cpp,column_diffusion_cuda.cu}` | the boundary layer's implicit solve (`tropoi.physics.column_diffusion`) |
+| `tropoi.spatial._sigma_native` | spatial | `spatial/native/drivers/{sigma_column_host.cpp,sigma_column_cuda.cu}` | the sigma-coordinate column operators (`tropoi.spatial.sigma_native`) |
+| `tropoi.spatial._curl_div_native` | spatial | `spatial/native/drivers/{curl_div_host.cpp,curl_div_cuda.cu}` | the coupling step of the weak-form curl and divergence (`tropoi.spatial.curl_div_native`), called by `SpectralOperators` on CuPy arrays only |
 | `tropoi.temporal._substrate_native` | temporal | `temporal/native/drivers/{host_driver.cpp,cuda_driver.cu}` | the substrate step |
 
 `Radiation.fluxes` runs the native transfer on CuPy arrays (CUDA) and on

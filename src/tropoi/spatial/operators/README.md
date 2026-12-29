@@ -21,7 +21,7 @@ on geodesic and Gauss grids.
 | `inv_laplacian` | `∇⁻² Y_lm = -R²/(l(l+1)) Y_lm`, with `l = 0` set to zero | Delegates to [`laplacian.py`](../laplacian.py), the single inversion policy |
 | `velocity_from_streamfunction` | `u = -(1/R) ∂ψ/∂φ`, `v = (1/(R cos φ)) ∂ψ/∂λ` | Synthesized on the state grid |
 | `jacobian_pseudospectral` | `J(a, b) = (a_snt b_λ - a_λ b_snt) / cos²φ`, i.e. `u_a · ∇b` | Formed pointwise on the product sampling, analyzed once, then cut to the 2/3 band |
-| `vector_curl_div_spectral` (and `_batch`) | Weak form: `(div F)_lm = -∫ ∇Y*_lm · F dΩ`, `(curl F)_lm` from the rotated field | **Production** path for PE momentum; one analysis, no derivative round trip |
+| `vector_curl_div_spectral` (and `_batch`) | Weak form: `(div F)_lm = -∫ ∇Y*_lm · F dΩ`, `(curl F)_lm` from the rotated field | **Production** path for PE momentum; one analysis, no derivative round trip. Its coupling step is native, one launch for all levels ([`curl_div.h`](../native/pt/spatial/curl_div.h)) |
 | `vector_curl_div_roundtrip` | Analyze each component, differentiate, assemble on the grid, analyze again | **Reference** path kept for comparison |
 
 The weak-form derivation, its one-degree-extended analysis and its

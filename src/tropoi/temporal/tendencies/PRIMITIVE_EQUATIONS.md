@@ -419,7 +419,10 @@ where `(S^T x)_{l,m} = C+_{l,m} x_{l+1,m} + C-_{l,m} x_{l-1,m}` is the
 TRANSPOSE (= complex adjoint; the C are real) of the synthesis-side
 `sin_theta_d_theta` coupling — implemented as
 `SpectralOperators.adjoint_sin_theta_d_theta_coeffs` and verified by an
-inner-product adjoint identity test.
+inner-product adjoint identity test. The production operator evaluates
+these two lines for all levels in one native pass
+(`tropoi/spatial/native/pt/spatial/curl_div.h`, which derives the rounding
+bound its test checks).
 
 **One-degree-extended analysis.** The half-metric components of a field
 built from degree-`l_max` potentials carry degree `l_max + 1` content, and
