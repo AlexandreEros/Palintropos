@@ -9,6 +9,7 @@ draws the result; :meth:`State.selection` is the engine's language, where a slic
 Frequency is a coordinate that has no role until it is asked for (:meth:`State.set_frequency`). It then takes
 the role time had, and time says where the window lies that the frequencies are found in: a slice is one
 place of it, an axis all of them, a mean the whole range, in one window or in several (:attr:`State.window`).
+The frequency 0 is the mean of the window, unless mean and trend are removed first (:attr:`State.detrend`).
 """
 from __future__ import annotations
 
@@ -71,6 +72,7 @@ class State:
         self.value["frequency"] = 0.5 / self.dt / math.sqrt(max(S / 2, 1.0))      # half way on its log scale (1/s)
         #: saved states in a window; None: the whole range for a mean over time, else an eighth of it
         self.window = None
+        self.detrend = False            # windows less their mean and line of best fit
         #: the point coherence is with: latitude, longitude, and the vertical (None: the level shown)
         self.reference = dict(latitude=0.0, longitude=0.0, vertical=None)
         self.trange = [0, S - 1]
@@ -97,6 +99,7 @@ class State:
         self.selected = "time"          # keyboard and wheel target; never the playback's
         self._even = None, ""           # the saved times last looked at, and why they give no frequencies
         self._tpos = None
+        self._fpos = None               # playback position of frequency, a fraction of its slider
         self._wpos = {}                          # fractional playback position per wavenumber
 
     @property
@@ -223,7 +226,7 @@ class State:
         """(native samples in the range, all native samples) of a spatial coordinate."""
         info, (a, b) = self.info, self.rng[c]
         if c == "frequency":
-            f = periods.frequencies(self.states, self.dt, self.spectral)
+            f = periods.grid(self.states, self.dt, self.selection())
             return int(periods.between(f, a, b).sum()), f.size
         if c == "vertical" and self.op[c] == "mean" and info.interfaces is not None:
             return int((layer_weights(info.interfaces, a, b) > 0).sum()), info.nlev
@@ -343,12 +346,20 @@ class State:
         return math.log(self.states / periods.LEAST) / math.log(top) if self.states > periods.LEAST else 0.0
 
     def slowest(self) -> float:
-        """The lowest frequency of the window (1/s)."""
-        return 1.0 / (self.states * self.dt)
+        """The lowest frequency looked for in the window (1/s)."""
+        return periods.slowest(self.states, self.dt, self.detrend)
+
+    @property
+    def has_mean(self) -> bool:
+        """Frequency has the value 0, the mean of the window."""
+        return not self.detrend and self.spec_value != "coherence"
 
     def frequency(self) -> float:
-        """The value of the slice, inside what the window can tell; negative (a wave to the west) only of coefficients."""
+        """The value of the slice, inside what the window can tell; negative (a wave to the west) only of coefficients;
+        0 for the mean."""
         v = self.value["frequency"]
+        if v == 0 and self.has_mean:
+            return 0.0
         size = min(max(abs(v), self.slowest()), 0.5 / self.dt)
         return math.copysign(size, v) if self.spectral else size
 
@@ -464,6 +475,7 @@ class State:
             if not (self.spectral or old.spectral):
                 self.value[c] = old.value[c]
         self._views, self._logs = dict(old._views), copy.deepcopy(old._logs)
+        self.detrend = old.detrend
         self.value["frequency"], self.reference = old.value["frequency"], {**old.reference, "vertical": None}
         self.selected = old.selected if self.role[old.selected] != "none" else "time"
 
@@ -632,6 +644,8 @@ class State:
         if self.periodic:
             if self.states < self.span:
                 sel["window"] = self.states
+            if self.detrend:
+                sel["detrend"] = True
             if self.spec_value == "coherence":
                 sel["reference"] = {c: dict(value=self.reference[c]) for c in ("latitude", "longitude")}
                 if role["vertical"] != "none":
@@ -693,11 +707,14 @@ class State:
             return v / max(info.l_max, 1)
         if c == "time":
             return v / max(info.times.size - 1, 1)
-        if c == "frequency":                   # logarithmic; of coefficients linear, west to east
+        if c == "frequency":                   # logarithmic after the mean; of coefficients linear, west to east
             lo, hi = self.slowest(), 0.5 / self.dt
             if self.spectral:
                 return min(max((v / hi + 1) / 2, 0.0), 1.0)
-            return math.log(min(max(v, lo), hi) / lo) / math.log(hi / lo) if hi > lo else 0.0
+            if v == 0 and self.has_mean:
+                return 0.0
+            f0 = periods.MEAN * self.has_mean
+            return f0 + (1 - f0) * math.log(min(max(v, lo), hi) / lo) / math.log(hi / lo) if hi > lo else f0
         if c == "vertical":
             lo, hi = float(info.full_levels[0]), float(info.full_levels[-1])
             v = min(max(v, lo), hi)          # a range end on the outer interfaces sits at the track's end
@@ -714,17 +731,20 @@ class State:
         else:
             self.value[c] = self.at_frac(c, f)
 
-    def at_frac(self, c, f):
-        """The value of a spatial coordinate at slider fraction ``f``."""
+    def at_frac(self, c, f, mean=True):
+        """The value of a spatial coordinate or of frequency at slider fraction ``f``; without ``mean``, the slowest
+        frequency stands where the mean does."""
         f, info = min(max(f, 0.0), 1.0), self.info
         if self.coord(c) != c:
             return float(round(f * info.l_max))
         if c == "frequency":
             lo, hi = self.slowest(), 0.5 / self.dt
+            mean = mean and self.has_mean
             if self.spectral:
                 v = (2 * f - 1) * hi
-                return math.copysign(max(abs(v), lo), v)
-            return lo * (hi / lo) ** f
+                return 0.0 if mean and abs(v) < lo / 2 else math.copysign(max(abs(v), lo), v)
+            f0 = periods.MEAN * self.has_mean
+            return 0.0 if mean and f < f0 / 2 else lo * (hi / lo) ** (max(f - f0, 0.0) / (1 - f0))
         if c == "vertical":
             lo, hi = float(info.full_levels[0]), float(info.full_levels[-1])
             v = lo * (hi / lo) ** f if self.log else lo + f * (hi - lo)
@@ -774,12 +794,8 @@ class State:
             k = int(np.argmin(np.abs(info.full_levels - self.value[c])))
             self.value[c] = float(info.full_levels[min(max(k + n, 0), info.nlev - 1)])
         elif c == "frequency":                 # to the next frequency of the window
-            one = self.slowest()
-            at, top = round(self.frequency() / one), round(0.5 / self.dt / one)
-            to = at + n
-            if self.spectral and (at < 0) != (to < 0) or to == 0:      # there is no 0
-                to += 1 if n > 0 else -1
-            self.value[c] = min(max(to, -top if self.spectral else 1), top) * one
+            f = periods.frequencies(self.states, self.dt, self.spectral, self.detrend, self.has_mean)
+            self.value[c] = float(f[min(max(int(np.abs(f - self.frequency()).argmin()) + n, 0), f.size - 1)])
         elif self.coord(c) != c:
             self.value[c] = float(min(max(round(self.value[c]) + n, 0), info.l_max))
         elif c == "latitude":
@@ -808,6 +824,13 @@ class State:
                 pos = 0.0
             self._wpos[c] = pos
             self.value[c] = float(min(round(pos), info.l_max))
+        elif c == "frequency":                     # through the periods; the mean is no part of them
+            pos, low = self._fpos, 0.0 if self.spectral else periods.MEAN * self.has_mean
+            if pos is None or self.at_frac(c, pos, mean=False) != self.value[c]:      # moved by hand since
+                pos = self.frac(c)
+            pos = max(pos, low) + dt * speed / 200.0
+            self._fpos = low + (pos - 1.0) % 1.0 if pos > 1 else pos
+            self.value[c] = self.at_frac(c, self._fpos, mean=False)
         else:
             f = self.frac(c) + dt * speed / 200.0
             self.set_frac(c, f - math.floor(f) if f > 1 else f, interp)

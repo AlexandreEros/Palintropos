@@ -9,7 +9,7 @@ downward, linear in sigma by default (cells bounded by the archive's layer
 interfaces, the Viewer's rule) or logarithmic (edges at midpoints in ln sigma).
 Degree and order are drawn on a logarithmic axis, one cell to each number; 0, which has
 no logarithm, has a cell of its own set before 1. Frequency is logarithmic too, with a cell to each frequency of
-the window and its ticks at round periods; that of coefficients runs from the fastest wave to the west to the
+the window, one before them for the mean, and its ticks at round periods; that of coefficients runs from the fastest wave to the west to the
 fastest to the east and is linear. Latitude and longitude are continuous: an axis along them is evaluated at
 uniformly spaced sample centres, one per pixel unless the frame's work budget
 asks for fewer (a selection that also expands many saved states or levels).
@@ -113,15 +113,23 @@ def axis_spec(info, sel, c, n=None, sigma_scale="linear"):
         return dict(coordinate=c, positions=pos, display=np.concatenate([[-1.5 * w], np.log(pos[1:])]), edges=edges,
                     range=(edges[first], edges[-1]), label=COORDINATES[c].label, uniform=False, apart=1)
     if c == "frequency":
-        f = periods.windows(info.times, sel).f
-        signed = sel.get("domain") == "spectral"
+        every = periods.windows(info.times, sel).f
+        signed, mean = sel.get("domain") == "spectral", bool((every == 0).any())
+        f = every if signed else every[every > 0]
+        if f.size == 0:                        # the range holds the mean alone
+            return dict(coordinate=c, positions=every, display=np.zeros(1), edges=np.array([-0.5, 0.5]), range=(-0.5, 0.5),
+                        label="Period", uniform=False, signed=False, mean=0.0)
         disp = f.copy() if signed else np.log(f)
         mid = (f[1:] + f[:-1]) / 2             # halfway between frequencies; those of the slowest waves meet at 0
-        half = (f[1] - f[0]) / 2 if f.size > 1 and f[0] * f[1] > 0 else np.abs(f).min() / 2
+        half = (f[1] - f[0]) / 2 if f.size > 1 and f[0] * f[1] > 0 else np.abs(f[f != 0]).min() / 2 if f.any() else 1.0
         edges = np.concatenate([[f[0] - half], mid, [f[-1] + half]])
         edges = edges if signed else np.log(edges)
-        return dict(coordinate=c, positions=f, display=disp, edges=edges, range=(edges[0], edges[-1]), label="Period",
+        if mean and not signed:                # its cell is as wide as its place on the slider
+            w = (edges[-1] - edges[0]) * periods.MEAN / (1 - periods.MEAN)
+            disp, edges = np.concatenate([[edges[0] - w / 2], disp]), np.concatenate([[edges[0] - w], edges])
+        spec = dict(coordinate=c, positions=every, display=disp, edges=edges, range=(edges[0], edges[-1]), label="Period",
                     uniform=False, signed=signed)
+        return dict(spec, mean=float(disp[every == 0][0]), apart=int(not signed)) if mean else spec
     if info.gridded and c in ("longitude", "latitude"):
         pos, _ = native_nodes(info)[c == "longitude"]
         lo, hi = (-180.0, 180.0) if c == "longitude" else (-90.0, 90.0)
@@ -321,6 +329,7 @@ def dial(f, v, w: int, h: int, frac):
     c = np.arange(w) + 0.5
     v = np.nan_to_num(np.asarray(v, dtype=np.float64))
     top = np.interp(c, x, v)
+    top[c < x[0]] = 0                          # where the mean has its place
     np.maximum.at(top, np.clip(x.astype(int), 0, w - 1), v)       # a narrow peak between two pixels stays
     top *= h / max(float(v.max(initial=0.0)), 1e-300)
     up = h - 1 - np.arange(h)[:, None]
@@ -328,11 +337,12 @@ def dial(f, v, w: int, h: int, frac):
 
 
 def period_ticks(spec, npx: int, gap: float):
-    """(pixel, text) of round periods along an axis of frequency; of a signed one, on both sides of 0."""
+    """(pixel, text) of round periods along an axis of frequency, and of the mean; of a signed one, on both sides of 0."""
     d0, d1 = spec["range"]
     signed = spec["signed"]
     groups = [[], [], []]
-    longest = 1.0001 / np.abs(spec["positions"]).min()
+    f = np.abs(spec["positions"])
+    longest = 1.0001 / f[f > 0].min() if f.any() else 0.0
     for unit in (3600.0, 86400.0):
         for e in range(6):
             for m in (1, 2, 3, 5, 7):
@@ -344,7 +354,7 @@ def period_ticks(spec, npx: int, gap: float):
                     if min(d0, d1) <= d <= max(d0, d1):
                         groups[0 if m == 1 else 1 if m in (2, 5) else 2].append(((d - d0) / (d1 - d0) * npx, periods.period_text(P)))
     still = -d0 / (d1 - d0) * npx if signed else 0     # the fast ones first, which lie apart
-    out = []
+    out = [((spec["mean"] - d0) / (d1 - d0) * npx, "mean")] if spec.get("mean") is not None else []
     for t in (t for g in groups for t in sorted(g, key=lambda t: -abs(t[0] - still))):
         if all(abs(t[0] - o[0]) >= gap for o in out):
             out.append(t)

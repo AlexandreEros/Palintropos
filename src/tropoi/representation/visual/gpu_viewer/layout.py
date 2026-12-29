@@ -212,6 +212,7 @@ class Layout:
             out["log"] = middle(left + 5, self.options_y + 75, x + self.inner - 3 - left - 5, 21)
         if s.periodic:
             out["whole:window"] = middle(x + self.inner - 30, self.options_y + 52, 30, 18)
+            out["detrend"] = middle(x + self.inner - 86, self.options_y + 52, 54, 18)
         return out
 
     @staticmethod
@@ -232,7 +233,7 @@ class Layout:
         for k, c in enumerate(("degree", "order")):
             out["band:" + c] = middle(self.x + 68, self.band_y + 20 + 18 * k, 180, 4)
         if s.periodic:
-            out["window"] = middle(self.x + 56, self.options_y + 52, 110, 4)
+            out["window"] = middle(self.x + 56, self.options_y + 52, 82, 4)
         return out
 
     def at(self, s, x, y):
@@ -253,7 +254,7 @@ class Layout:
                        do_quantity="q:" + s.quantity, do_archive="arch_next", do_blend="blend", do_snap="snap",
                        do_limits="limits:manual", do_other_side="other_side", do_whole_range="whole:" + s.selected,
                        do_sigma_scale="sigma", do_contours="style:contours", do_lines="lines", do_smooth="smooth",
-                       do_whole_band="whole_band", do_mass="mass", do_domain="domain:spectral", do_frequency="frequency",
+                       do_whole_band="whole_band", do_mass="mass", do_domain="domain:spectral", do_frequency="frequency", do_detrend="detrend",
                        do_vertical="vertical:pressure",
                        do_phase="value:amplitude", do_log="log", do_layout="layout", do_faster="faster",
                        do_slower="slower", do_save="save", do_help="help")
@@ -277,6 +278,6 @@ SHARED = dict(free_surface_geopotential="geopotential", **{t: q for q, t in TWIN
 #: how a key is written on its tag, where its name will not do
 NAMES = dict(do_play="Space", do_step_on="→", do_step_back="←", do_select_up="↑↓", do_faster="+", do_slower="−")
 #: the shortcuts whose control comes and goes
-ABSENT = dict(do_other_side="other side", do_whole_range="whole range", do_phase="phase", do_log="log scale")
+ABSENT = dict(do_other_side="other side", do_whole_range="whole range", do_phase="phase", do_log="log scale", do_detrend="detrend")
 
 __all__ = ["Box", "Layout", "SMALLEST", "SHARED"]
