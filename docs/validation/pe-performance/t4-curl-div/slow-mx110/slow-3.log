@@ -1,0 +1,13 @@
+
+complete scheme (RAW nu = 0.1): RK4 reference dt = 150.0 s (187 s)
+  SI dt = 300.0 s (23 s): zeta=5.321e-03 delta=1.800e-02 T=8.661e-04 q=2.025e-02
+  SI dt = 150.0 s (59 s): zeta=2.456e-03 delta=5.590e-03 T=2.567e-04 q=5.450e-03
+  SI dt =  75.0 s (61 s): zeta=1.229e-03 delta=2.208e-03 T=8.704e-05 q=1.449e-03
+  zeta  ratios 2.167 1.998
+  delta ratios 3.220 2.531
+  T     ratios 3.374 2.949
+  q     ratios 3.715 3.761
+.
+============================= slowest 1 durations ==============================
+330.59s call     tests/test_held_suarez_scheme.py::test_complete_scheme_convergence_is_limited_by_the_damping_lag
+1 passed in 332.52s (0:05:32)

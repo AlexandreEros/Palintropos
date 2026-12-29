@@ -64,6 +64,9 @@ From the `tests` phase on, `cand` was at `cc8db75`, which changes one test;
 - **GPU test suite** (`pytest -m "not slow"`), `main` against `native`: the same 13 tests fail
   on both and no others (`suite/phase-suite-outcomes.json` lists them); 2,840
   pass.
+- **Slow convergence tests** with `native`, on an MX110 rather than the T4: the
+  second-order tests of the centred damping, the Held–Suarez scheme (two) and the
+  semi-implicit step at T21L10 all pass (`slow-mx110/`).
 
 The first run of the gate's tests failed 7 comparisons at their own precondition
 (`gate/gate-tests.log`): on the T4 the test planet's radius did not satisfy the
