@@ -10,13 +10,15 @@ from __future__ import annotations
 import math
 import time
 
+import numpy as np
+
 from . import drops, overlays
-from .catalog import COORDS, NOT_SPECTRAL, QUANTITIES, SPECTRA, unavailable
+from .catalog import NOT_SPECTRAL, QUANTITIES, SPECTRA, unavailable
 from .figures import exponent, limit_text, scaled
 from .overlays import LINES, STREAMLINES
 from .state import here
 from .surfaces import SURFACES
-from .wording import outcome
+from .wording import outcome, point_text
 
 LIMIT_MODES = ("sweep", "frame", "manual")
 CARRY = 4                      # pixels a pressed label moves before it is dragged
@@ -26,11 +28,11 @@ FIELDS = dict(lo="min", hi="max", step="interval")
 KEYS = dict(SPACE="do_play", RIGHT="do_step_on", LEFT="do_step_back", UP="do_select_up", DOWN="do_select_down",
             Q="do_quantity", A="do_archive", I="do_blend", N="do_snap", K="do_limits", W="do_other_side",
             R="do_whole_range", V="do_sigma_scale", C="do_contours", O="do_lines", M="do_smooth",
-            B="do_whole_band", P="do_mass", D="do_domain", Z="do_vertical", E="do_phase", G="do_log", L="do_layout",
+            B="do_whole_band", P="do_mass", D="do_domain", F="do_frequency", Z="do_vertical", E="do_phase", G="do_log", L="do_layout",
             PLUS="do_faster", EQUAL="do_faster", NUM_ADD="do_faster", MINUS="do_slower", NUM_SUBTRACT="do_slower",
             S="do_save", H="do_help", ESCAPE="do_quit")
 #: buttons that do what a key does
-SWITCHES = dict(lines="do_lines", smooth="do_smooth", mass="do_mass", log="do_log", sigma="do_sigma_scale",
+SWITCHES = dict(frequency="do_frequency", lines="do_lines", smooth="do_smooth", mass="do_mass", log="do_log", sigma="do_sigma_scale",
                 snap="do_snap", other_side="do_other_side", whole_band="do_whole_band", blend="do_blend",
                 faster="do_faster", slower="do_slower", layout="do_layout", save="do_save", help="do_help")
 #: the keys that end the typing of a number
@@ -59,7 +61,7 @@ class Controls:
         """Display settings of the values drawn: a quantity's, or those of its spectrum (power or
         magnitude, linear or log), which have other units."""
         s = self.s
-        view = (s.quantity, *((s.spec_value, s.spec_log) if s.spectral else ()))
+        view = (s.quantity, *((s.spec_value, s.spec_log, s.periodic) if s.waves else ()))
         on = s.info.vertical in SURFACES
         if on:
             view += (s.info.vertical,)
@@ -70,7 +72,7 @@ class Controls:
     def exponent(self, lims, most):
         """The power of ten the values drawn between ``lims`` are shown in; log values have none."""
         s, d = self.s, self.disp()
-        d["exponent"] = 0 if s.spectral and s.spec_log else exponent(*lims[:2], d["exponent"], most)
+        d["exponent"] = 0 if s.waves and s.spec_log and s.spec_value != "coherence" else exponent(*lims[:2], d["exponent"], most)
         return d["exponent"]
 
     # -- keys ------------------------------------------------------------------------
@@ -187,8 +189,15 @@ class Controls:
         self.jobs.rearrange()
         return msg
 
+    def do_frequency(self, shift):
+        s = self.s
+        return s.set_frequency(not s.periodic)
+
     def do_phase(self, shift):
-        return self.set_value("amplitude" if self.s.spec_value == "power" else "power")
+        s = self.s
+        values = ("power", "amplitude", "coherence")[:3 if s.periodic and not s.spectral else 2]
+        at = values.index(s.spec_value) if s.spec_value in values else 0
+        return self.set_value(values[(at + 1) % len(values)])
 
     def do_log(self, shift):
         self.s.spec_log = not self.s.spec_log
@@ -237,6 +246,8 @@ class Controls:
         elif kind in ("step_on", "step_back"):
             if s.track is not None:
                 s.step(s.track, 1 if kind == "step_on" else -1, self.blending())
+        elif k == "whole:window":
+            s.window = None
         elif kind == "whole":
             self.whole_range(what)
         elif kind == "vertical":
@@ -270,21 +281,37 @@ class Controls:
         return NOT_SPECTRAL.get(qid, "no spectrum here") if s.spectral else unavailable(s.archive, qid)
 
     def set_value(self, v):
-        """Power, or magnitude and phase; reductions a complex coefficient cannot take become axes or
-        slices."""
+        """Power, magnitude and phase, or coherence; reductions these cannot take become means, axes or slices."""
         s = self.s
-        if not s.spectral:
-            return "power and magnitude/phase are views of the spectrum: press D (or spectrum) first"
-        if v == "amplitude" and SPECTRA[s.quantity].ke:
+        if not s.waves:
+            return "power and phase are of a spectrum (D) or of oscillations in time (F): choose one first"
+        if v == "amplitude" and s.spectral and SPECTRA[s.quantity].ke:
             return "kinetic energy has no phase: it is a sum of squares"
         s.spec_value = v
-        msg = ""
-        if v == "amplitude":
-            for c in COORDS:
-                if s.role[c] == "reduce" and not s.allowed(c, s.op[c])[0]:
-                    s.chosen[c] = "y" if c != "time" and "y" not in s.chosen.values() else "slice"
-                    msg = "magnitude and phase: reductions of a complex coefficient are means only"
-        return msg
+        changed = s.settle()
+        if v == "coherence":
+            return f"coherence with {point_text(s)}: click the plot to choose another point"
+        return "magnitude and phase: the only reductions of a complex number are means" if changed else ""
+
+    def point(self, fx, fy):
+        """Click the plot at these fractions of its width and height, from the lower left: with coherence, its
+        point goes there, and to the slices of the coordinates the plot does not have."""
+        s, lay = self.s, self.st.get("lay")
+        if not (s.periodic and s.spec_value == "coherence") or lay is None:
+            return
+        at = {c: s.value[c] for c in ("latitude", "longitude", "vertical")}
+        for a, f in (("x", fx), ("y", fy)):
+            spec = lay[a]
+            if spec is None or spec["coordinate"] not in at:
+                continue
+            d0, d1 = spec["range"]
+            d = d0 + f * (d1 - d0)
+            if spec["coordinate"] == "vertical":
+                d = float(spec["positions"][np.argmin(np.abs(spec["display"] - d))])
+            at[spec["coordinate"]] = float(d)
+        s.reference = at
+        self.st["msg"] = f"coherence with {point_text(s)}"
+        self.changed()
 
     # -- limits and interval ---------------------------------------------------------
     def set_mode(self, mode):
@@ -424,6 +451,10 @@ class Controls:
         if st["drag"] is None:
             return
         kind, _, c = st["drag"].partition(":")
+        if kind == "window":
+            s.set_window(f)
+            st["sweep_due"] = time.perf_counter() + 0.2
+            return self.changed()
         c = c or s.track                       # the track's own slider
         if c is None:
             return
@@ -442,7 +473,7 @@ class Controls:
         elif s.scalar(c):
             s.set_frac(c, f, self.blending())
             st["sweep_due"] = time.perf_counter() + 0.2
-        elif c == "time" or s.role[c] == "reduce":
+        elif c in ("time", "frequency") or s.role[c] == "reduce":
             if st.get("knob") is None:         # the nearer end moves for the whole drag
                 st["knob"] = nearer(*s.range_fracs(c))
             s.set_range(c, st["knob"], f)

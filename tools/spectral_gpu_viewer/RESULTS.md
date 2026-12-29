@@ -1,6 +1,6 @@
 # Measured results: GPU viewer
 
-These are the measurements behind `tropoi viewer`, taken 20–24 Dec 2026.
+These are the measurements behind `tropoi viewer`, taken 20–28 Dec 2026.
 The raw outputs are in [`results/`](results/), and every number below
 comes from those files.
 
@@ -807,6 +807,63 @@ answered "not done" at once each time, work on a new stream did not finish in 5 
 The window went on drawing and counting. A viewer in that state cannot recover, so it now says after 30 s that it
 should be opened again, and closing it ends the process at once (checked with an event that never finishes, not
 in a real case).
+
+## Frequency
+
+`run.sh periods` compares each kind of plot with NumPy in double precision on the synthesis of the host, for the Williamson 5 sample
+(361 states, L63), the 100 orbits of THAI Ben 1 (601 states, L22, 40 levels) and the THAI Ben 2 sample (25 states over 3 days).
+Pressure and height are compared with `pe_surfaces.py` at each state, gridded quantities with the run's own array. Differences are shares of the
+largest value. Raw output, with the frame times below: [`periods.txt`](results/periods.txt).
+
+| Largest difference | Williamson 5 | Ben 1 | Ben 2 |
+|---|---|---|---|
+| Maps of one frequency, from coefficients | 2.5 × 10⁻⁶ | 1.4 × 10⁻⁶ | 3.1 × 10⁻⁵ |
+| Maps of wind speed and kinetic energy | 5.7 × 10⁻⁶ | 1.0 × 10⁻⁶ | 1.4 × 10⁻⁴ |
+| Map of surface pressure | | 2.7 × 10⁻⁴ | 0.066 |
+| Surface temperature, on its nodes | | 4.2 × 10⁻⁶ | 2.1 × 10⁻⁴ |
+| Ground temperature, on its nodes | | | 0.0051 |
+| Temperature and wind speed at 250 hPa | | | 0.0065 |
+| Temperature and wind speed at 5 km | | | 0.0016 |
+| Power by time and frequency at a point | 9.5 × 10⁻⁷ | 6.2 × 10⁻⁷ | 6.7 × 10⁻⁷ |
+| Zonal mean of power by frequency and latitude | 3.0 × 10⁻⁷ | 5.2 × 10⁻⁷ | 2.6 × 10⁻⁷ |
+| Coherence with a point | 8.2 × 10⁻⁶ | 8.9 × 10⁻⁷ | 6.7 × 10⁻⁶ |
+| Power by order and frequency, both senses | 2.3 × 10⁻⁷ | 2.5 × 10⁻⁷ | 1.9 × 10⁻⁷ |
+
+Coefficients are transformed as differences from the first saved state. Values that are synthesised first keep the rounding of
+the whole value in 32 bits, which shows where the oscillation is small beside it: surface pressure oscillates by 2.8 Pa of 10⁵ in the
+three days of Ben 2, with an error of 0.18 Pa, and ground temperature by 0.002 K, with one of 0.00001 K. The raw output also has the
+quantities of the first row by that second route. The power of the coefficients summed over orders and frequencies is the variance of
+the field over the sphere to the six digits printed, in the three runs.
+
+Frame times in the 1360 × 760 window, medians of 100 frames of each, every frame a new value of what plays:
+
+| Perspective | Williamson 5 (ms) | Ben 1 (ms) |
+|---|---|---|
+| `map_play_time` (to compare) | 12.5 | 13.1 |
+| `waves_map_play_frequency` | 20.1 | 16.5 |
+| `waves_map_play_window` | 16.9 | 15.6 |
+| `waves_map_kinetic_energy_play_frequency` | 19.1 | 19.8 |
+| `order_vs_frequency_play_sigma` | | 16.9 |
+| `latitude_vs_frequency_play_longitude` | 20.7 | 19.0 |
+| `coherence_map_play_frequency` | 82 | 38 |
+| `spectrogram_play_latitude` | 179 | 60 |
+| `latitude_vs_time_play_frequency` | 262 | 47 |
+| `zonal_mean_power_vs_frequency_play_sigma` | | 74 |
+
+A map of one frequency plays at 50 to 60 frames per second. Plots with an axis of time synthesise every window, 100 or more, in each frame. The limits of the
+whole run take 48 such frames, or 12 where another slice has the track: the window stands still for 0.3 to 0.5 s on Ben 1, and for 1.2 to 2.5 s on Williamson 5, when a plot changes to or from one of these.
+
+### Other climate models
+
+The four models of THAI Ben 1 as `.gcm` files (244 to 250 states of their own grids, up to 90 × 144 × 41), against the host in double precision
+([`periods-gcm.txt`](results/periods-gcm.txt)): maps of one frequency differ by at most 7.7 × 10⁻⁷ of the largest value, spectra of
+the power averaged over the sphere by 1.3 × 10⁻⁷. The wind speed of the UM was not compared. In the window, every quantity, role and value was shown
+for ROCKE-3D (179 views) and the UM (167), with no text cut off or overlapping. The five atmospheres in turn, 61 days of
+the eastward wind near 250 hPa: the variance per octave is largest at 15.2 days in ExoCAM and the UM, 10.2 in LMD-G, 7.6 in ROCKE-3D and
+8.8 in Palintropos. In a window of 61 days the nearest periods to 15.2 are 12.2 and 20.3.
+
+A quantity is read when it is first shown: 6 to 14 s for most, 86 s for the wind speed of the UM from a disk of Windows, and then
+stays in GPU memory until another needs the room.
 
 ## Native Windows
 

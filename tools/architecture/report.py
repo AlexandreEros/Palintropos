@@ -17,7 +17,7 @@ FILE_DESCRIPTIONS = {
     "packages.mmd": "Package-level import graph, every edge drawn; boxed by declared layer "
                     "when a declaration applies (see *Package graph*).",
     "modules-cycles.mmd": "Module-level import graph restricted to modules in import cycles (nontrivial SCCs).",
-    "structure.mmd": "Every class definition, with the Python files and directories that contain it.",
+    "structure.mmd": "Every public class definition, with the Python files and directories that contain it.",
     "class-atlas.html": "Offline explorer for the class containment tree.",
     "interactive.html": "Offline architecture atlas: imports, static calls, possible dispatch, "
                         "runtime observations and proposed ownership, with source sites "

@@ -89,8 +89,8 @@ class Layout:
 
     # -- places of the text ----------------------------------------------------------
     def row_y(self, c):
-        """The height of coordinate ``c``'s row of roles; its value is 20 pixels below."""
-        return 398 + 46 * COORDS.index(c)
+        """The height of coordinate ``c``'s row of roles; its value is 19 pixels below."""
+        return 398 + 37 * COORDS.index(c)
 
     def quantity_boxes(self):
         w, out = (self.inner - 6) / 2, {}
@@ -186,6 +186,7 @@ class Layout:
         out["arch_next"] = middle(x + self.inner - 20, self.run_y[0], 20, 22)
         out.update(self.quantity_boxes())
         out.update(self.flux_boxes())
+        out["frequency"] = middle(x + 84, self.grid_y, 82, 21)
         out["domain:grid"] = middle(x + self.inner - 119, self.grid_y, 46, 21)
         out["domain:spectral"] = middle(x + self.inner - 73, self.grid_y, 70, 21)
         for c in COORDS:
@@ -194,37 +195,44 @@ class Layout:
             for k, b in enumerate(ROLE_BUTTONS):
                 out[f"r:{c}:{b}"] = middle(self.cells + 37 * k, y, 36, 20)
             if self.ranged(s, c):
-                out["whole:" + c] = middle(x + self.inner - 24, y + 20, 24, 18)
+                out["whole:" + c] = middle(x + self.inner - 24, y + 19, 24, 15)
                 if c == "longitude":
-                    out["other_side"] = middle(x + self.inner - 50, y + 20, 24, 18)
+                    out["other_side"] = middle(x + self.inner - 50, y + 19, 24, 15)
         out["whole_band"] = middle(x + self.inner - 100, self.band_y, 100, 18)
         for k, (b, w) in enumerate((("sigma", 66), ("smooth", 62), ("snap", 50), ("mass", 94))):
             out[b] = middle(x + (0, 71, 138, 193)[k], self.options_y + 26, w, 22)
         left = x + self.inner - 3 - sum(VERTICALS.values())
         for b, w in VERTICALS.items():
             out["vertical:" + b], left = middle(left, self.options_y - 1, w, 21), left + w
-        if s.spectral:
-            for k, (b, w) in enumerate((("value:power", 60), ("value:amplitude", 146), ("log", 72))):
-                out[b] = middle(x + (3, 63, 214)[k], self.options_y + 75, w, 21)
+        if s.waves:
+            wide = (("value:power", 60), ("value:amplitude", 146))
+            left = x + 3
+            for b, w in wide if s.spectral else (("value:power", 50), ("value:amplitude", 106), ("value:coherence", 72)):
+                out[b], left = middle(left, self.options_y + 75, w, 21), left + w
+            out["log"] = middle(left + 5, self.options_y + 75, x + self.inner - 3 - left - 5, 21)
+        if s.periodic:
+            out["whole:window"] = middle(x + self.inner - 30, self.options_y + 52, 30, 18)
         return out
 
     @staticmethod
     def ranged(s, c):
-        """Coordinate ``c`` covers a range that can be set: a reduction's, or time's on an axis."""
+        """Coordinate ``c`` covers a range that can be set: a reduction's, or that of time or frequency on an axis."""
         r = s.role[c]
-        return r not in ("none", "slice") and (c == "time" or r == "reduce" and s.coord(c) == c)
+        return r not in ("none", "slice") and (c in ("time", "frequency") or r == "reduce" and s.coord(c) == c)
 
     def sliders(self, s):
         """{slider: box}: "track", "slider:c" for the coordinates of the grid, "band:degree" and
-        "band:order"."""
+        "band:order", and the length of the "window" of a frequency."""
         out = {}
         if s.track is not None:
             out["track"] = self.track
         for c in COORDS:
             if s.role[c] == "slice" or self.ranged(s, c):
-                out["slider:" + c] = middle(self.x + 2, self.row_y(c) + 20, 124, 4)
+                out["slider:" + c] = middle(self.x + 2, self.row_y(c) + 19, 124, 4)
         for k, c in enumerate(("degree", "order")):
             out["band:" + c] = middle(self.x + 68, self.band_y + 20 + 18 * k, 180, 4)
+        if s.periodic:
+            out["window"] = middle(self.x + 56, self.options_y + 52, 110, 4)
         return out
 
     def at(self, s, x, y):
@@ -245,7 +253,7 @@ class Layout:
                        do_quantity="q:" + s.quantity, do_archive="arch_next", do_blend="blend", do_snap="snap",
                        do_limits="limits:manual", do_other_side="other_side", do_whole_range="whole:" + s.selected,
                        do_sigma_scale="sigma", do_contours="style:contours", do_lines="lines", do_smooth="smooth",
-                       do_whole_band="whole_band", do_mass="mass", do_domain="domain:spectral",
+                       do_whole_band="whole_band", do_mass="mass", do_domain="domain:spectral", do_frequency="frequency",
                        do_vertical="vertical:pressure",
                        do_phase="value:amplitude", do_log="log", do_layout="layout", do_faster="faster",
                        do_slower="slower", do_save="save", do_help="help")
@@ -269,6 +277,6 @@ SHARED = dict(free_surface_geopotential="geopotential", **{t: q for q, t in TWIN
 #: how a key is written on its tag, where its name will not do
 NAMES = dict(do_play="Space", do_step_on="→", do_step_back="←", do_select_up="↑↓", do_faster="+", do_slower="−")
 #: the shortcuts whose control comes and goes
-ABSENT = dict(do_other_side="other side", do_whole_range="whole range", do_phase="phase", do_log="log spectrum")
+ABSENT = dict(do_other_side="other side", do_whole_range="whole range", do_phase="phase", do_log="log scale")
 
 __all__ = ["Box", "Layout", "SMALLEST", "SHARED"]

@@ -96,6 +96,25 @@ WINDOW_PERSPECTIVES = {
                                         "temperature", "vertical", dict(vertical="height")),
     "time_mean_on_pressure_play_pressure": (dict(time="reduce", vertical="slice", latitude="y", longitude="x"),
                                             "temperature", "vertical", dict(vertical="pressure")),
+    # frequencies: every saved state in one window, or windows of a quarter of them
+    "waves_map_play_frequency": (dict(time="reduce", frequency="slice", vertical="slice", latitude="y", longitude="x"),
+                                 "zeta", "frequency", dict(value="amplitude")),
+    "waves_map_play_window": (dict(time="slice", frequency="slice", vertical="slice", latitude="y", longitude="x"),
+                              "zeta", "time", dict(value="amplitude", window=4)),
+    "waves_map_kinetic_energy_play_frequency": (dict(time="reduce", frequency="slice", vertical="slice", latitude="y", longitude="x"),
+                                                "kinetic_energy", "frequency", dict(value="amplitude")),
+    "coherence_map_play_frequency": (dict(time="reduce", frequency="slice", vertical="slice", latitude="y", longitude="x"),
+                                     "zeta", "frequency", dict(value="coherence", window=4)),
+    "latitude_vs_frequency_play_longitude": (dict(time="reduce", frequency="x", vertical="slice", latitude="y", longitude="slice"),
+                                             "zeta", "longitude"),
+    "zonal_mean_power_vs_frequency_play_sigma": (dict(time="reduce", frequency="x", vertical="slice", latitude="y", longitude="reduce"),
+                                                 "zeta", "vertical"),
+    "spectrogram_play_latitude": (dict(time="x", frequency="y", vertical="slice", latitude="slice", longitude="slice"),
+                                  "zeta", "latitude", dict(window=4)),
+    "latitude_vs_time_play_frequency": (dict(time="x", frequency="slice", vertical="slice", latitude="y", longitude="slice"),
+                                        "zeta", "frequency", dict(value="amplitude", window=4)),
+    "order_vs_frequency_play_sigma": (dict(time="reduce", frequency="y", vertical="slice", latitude="reduce", longitude="x"),
+                                      "zeta", "vertical", dict(domain="spectral")),
 }
 
 
@@ -139,16 +158,20 @@ class Measure:
         s = st["state"]
         s.learn(opt.get("vertical"), st["eng"])
         s.set_vertical("σ")
+        s.set_frequency(False)
         s.set_domain(opt.get("domain", "grid"))
         s.quantity = q = here(s.archive, q)
         s.set_vertical(opt.get("vertical", "σ"))
         s.rng = s.full_ranges()
+        s.set_frequency("frequency" in roles)
+        s.window = s.info.times.size // opt["window"] if "window" in opt else None
         s.rng.update({c: list(v) for c, v in opt.get("rng", {}).items()})
         s.chosen.update(roles)
         s.op.update(dict(longitude="mean", latitude="mean", vertical="max"), **opt.get("op", {}))
         st["smooth"] = bool(opt.get("smooth"))
         s.mass = bool(opt.get("mass"))
         s.spec_value = opt.get("value", "power")
+        s.settle()
         s.selected = play
         s.play(play)
         self.play, self.seen = play, set()

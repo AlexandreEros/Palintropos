@@ -1,0 +1,71 @@
+# run.sh periods on the four imported models (MX110). UM: u, v and temperature, then its surface quantities; its wind speed was not compared
+THAI Ben 1, ExoCAM: 244 saved states 0.25 days apart
+  temperature, map of one frequency: max 4e-07, rms 8.2e-08 of 0.7847
+    spectrum of its power, mean over the sphere: max 5.2e-08, rms 7e-09 of 0.1325; 19 ms; most at 15.2 days
+  u, map of one frequency: max 4.4e-07, rms 8e-08 of 2.287
+    spectrum of its power, mean over the sphere: max 6e-08, rms 7.3e-09 of 1.039; 13 ms; most at 61 days
+  v, map of one frequency: max 7.7e-07, rms 1.4e-07 of 0.9246
+    spectrum of its power, mean over the sphere: max 1e-07, rms 1.1e-08 of 0.6695; 45 ms; most at 61 days
+  wind_speed, map of one frequency: max 4e-07, rms 9.4e-08 of 2.289
+    spectrum of its power, mean over the sphere: max 8.1e-08, rms 1.2e-08 of 0.9701; 45 ms; most at 61 days
+  surface_temperature, map of one frequency: max 4.4e-07, rms 6.7e-08 of 3.951
+    spectrum of its power, mean over the sphere: max 5.3e-08, rms 5.3e-09 of 4.193; 41 ms; most at 15.2 days
+  lw_up, map of one frequency: max 3.8e-07, rms 5.2e-08 of 12.35
+    spectrum of its power, mean over the sphere: max 3.2e-08, rms 4.4e-09 of 27.19; 41 ms; most at 15.2 days
+  GPU memory in the pool: 685 MiB
+THAI Ben 1, LMD-G: 244 saved states 0.25 days apart
+  temperature, map of one frequency: max 4.1e-07, rms 7.6e-08 of 2.573
+    spectrum of its power, mean over the sphere: max 4.1e-08, rms 5.8e-09 of 1.314; 57 ms; most at 10.2 days
+  u, map of one frequency: max 6.4e-07, rms 1e-07 of 6.345
+    spectrum of its power, mean over the sphere: max 9.6e-08, rms 9.7e-09 of 10.48; 47 ms; most at 10.2 days
+  v, map of one frequency: max 6.6e-07, rms 9.9e-08 of 6.234
+    spectrum of its power, mean over the sphere: max 8.4e-08, rms 1e-08 of 6.47; 50 ms; most at 10.2 days
+  wind_speed, map of one frequency: max 4.3e-07, rms 1.1e-07 of 6.268
+    spectrum of its power, mean over the sphere: max 5e-08, rms 5.3e-09 of 9.228; 48 ms; most at 10.2 days
+  surface_temperature, map of one frequency: max 6.3e-07, rms 9.9e-08 of 2.849
+    spectrum of its power, mean over the sphere: max 2.9e-08, rms 3.9e-09 of 1.545; 42 ms; most at 12.2 days
+  lw_up, map of one frequency: max 7.2e-07, rms 9.9e-08 of 8.566
+    spectrum of its power, mean over the sphere: max 3.2e-08, rms 4.4e-09 of 16.3; 41 ms; most at 12.2 days
+  GPU memory in the pool: 562 MiB
+THAI Ben 1, ROCKE-3D: 250 saved states 0.244 days apart
+  temperature, map of one frequency: max 4e-07, rms 7.1e-08 of 2.483
+    spectrum of its power, mean over the sphere: max 5.2e-08, rms 6.7e-09 of 0.2272; 85 ms; most at 8.71 days
+  u, map of one frequency: max 3.8e-07, rms 8.5e-08 of 12.74
+    spectrum of its power, mean over the sphere: max 8.3e-08, rms 8.2e-09 of 11.06; 47 ms; most at 8.71 days
+  v, map of one frequency: max 3.3e-07, rms 8.4e-08 of 12.84
+    spectrum of its power, mean over the sphere: max 4.8e-08, rms 6.9e-09 of 6.283; 52 ms; most at 8.71 days
+  wind_speed, map of one frequency: max 3.7e-07, rms 8.4e-08 of 12.69
+    spectrum of its power, mean over the sphere: max 9.4e-08, rms 8.9e-09 of 10.4; 49 ms; most at 8.71 days
+  surface_temperature, map of one frequency: max 5e-07, rms 1.2e-07 of 8.463
+    spectrum of its power, mean over the sphere: max 6.4e-08, rms 8.8e-09 of 2.015; 44 ms; most at 8.71 days
+  lw_up, map of one frequency: max 3e-07, rms 5.6e-08 of 24.84
+    spectrum of its power, mean over the sphere: max 1.6e-08, rms 2.4e-09 of 16.78; 45 ms; most at 8.71 days
+  GPU memory in the pool: 563 MiB
+THAI Ben 1, UM, DSA spectral files: 244 saved states 0.25 days apart
+  temperature, map of one frequency: max 6.5e-07, rms 1.1e-07 of 1.562
+    spectrum of its power, mean over the sphere: max 8.1e-08, rms 7.8e-09 of 0.6976; 38 ms; most at 15.2 days
+  u, map of one frequency: max 3.4e-07, rms 5.4e-08 of 9.624
+    spectrum of its power, mean over the sphere: max 1.3e-07, rms 1.4e-08 of 8.889; 27 ms; most at 15.2 days
+  v, map of one frequency: max 3.8e-07, rms 6.3e-08 of 8.435
+    spectrum of its power, mean over the sphere: max 9.3e-08, rms 1.2e-08 of 6.659; 27 ms; most at 30.5 days
+  wind_speed, map of one frequency: max 4.5e-07, rms 5.8e-08 of 9.204
+    spectrum of its power, mean over the sphere: max 1.1e-07, rms 1.6e-08 of 8.415; 168 ms; most at 15.2 days
+  surface_temperature, map of one frequency: max 7.6e-07, rms 7.7e-08 of 1.08
+    spectrum of its power, mean over the sphere: max 5.1e-08, rms 5.8e-09 of 0.7159; 144 ms; most at 15.2 days
+  lw_up, map of one frequency: max 4.6e-07, rms 4.4e-08 of 6.469
+    spectrum of its power, mean over the sphere: max 4.3e-08, rms 5.2e-09 of 9.485; 143 ms; most at 15.2 days
+  GPU memory in the pool: 716 MiB
+THAI Ben 1, UM, DSA spectral files: 244 saved states 0.25 days apart
+  surface_temperature, map of one frequency: max 7.6e-07, rms 7.7e-08 of 1.08
+    spectrum of its power, mean over the sphere: max 5.1e-08, rms 5.8e-09 of 0.7159; 32 ms; most at 15.2 days
+  lw_up, map of one frequency: max 4.6e-07, rms 4.4e-08 of 6.469
+    spectrum of its power, mean over the sphere: max 4.3e-08, rms 5.2e-09 of 9.485; 24 ms; most at 15.2 days
+  GPU memory in the pool: 115 MiB
+
+# run.sh waves with the five atmospheres in turn
+ben1-equilibrated-orbits-121-130.trop: Eastward wind near 250 hPa, period on the track 5.53 days; most variance per octave at 8.75 days
+ben1-exocam.gcm: Eastward wind near 266 hPa, period on the track 5.53 days; most variance per octave at 15.2 days
+ben1-lmdg.gcm: Eastward wind near 249 hPa, period on the track 5.53 days; most variance per octave at 10.2 days
+ben1-rocke3d.gcm: Eastward wind near 241 hPa, period on the track 5.53 days; most variance per octave at 7.62 days
+ben1-um-dsa.gcm: Eastward wind near 244 hPa, period on the track 5.53 days; most variance per octave at 15.2 days
+ben1-equilibrated-orbits-121-130.trop: Eastward wind near 250 hPa, period on the track 5.53 days; most variance per octave at 8.75 days

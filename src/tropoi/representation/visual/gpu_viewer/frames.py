@@ -6,6 +6,7 @@ WSL2). Frame N + 1 is computed while frame N is drawn.
 """
 from __future__ import annotations
 
+import math
 import time
 from pathlib import Path
 
@@ -14,17 +15,18 @@ import numpy as np
 
 from . import cascade, contours, display, overlays
 from .archive import GpuArchive
-from .catalog import COORDINATES, QUANTITIES, SelectionError, coordinates
+from .catalog import COORDINATES, QUANTITIES, SelectionError, coordinates, waves
 from .engine import (Engine, fmax_reduce, fmin_reduce, lut_diverging, lut_phase, lut_power, lut_sequential,
                      write_png)
 from .surfaces import SURFACES, surface, typical_heights, typical_ps
 from .theme import ACCENT, BACKGROUND, GROUND, PLOT, pixel, rgb
 
+DECADES = 5                    # of power or amplitude shown on a log scale of frequencies, below the largest
 SWEEP_SAMPLES = 16_000_000     # samples a line's exact sweep may evaluate at once
 
 
 def options(sel):
-    """What a selection holds besides the quantity and its four coordinates (weighting, band, ...):
+    """What a selection holds besides the quantity and its coordinates (weighting, band, ...):
     part of every cache key that depends on the selection."""
     return tuple(sorted((k, repr(v)) for k, v in sel.items() if k != "quantity" and k not in COORDINATES))
 
@@ -96,6 +98,8 @@ class Frames:
         a field; for a line every saved state or level (or pixel samples), where affordable."""
         eng, s = self.st["eng"], self.st["state"]
         info = s.info
+        if sel.get("value") == "coherence":
+            return 0.0, 1.0
         cs = coordinates(sel)
         active = None if active is None else s.coord(active)
         roles = [sel[c]["role"] for c in cs]
@@ -103,13 +107,13 @@ class Frames:
         runs = None
         if active is not None and free is not None:
             ss = dict(sel)
-            ss[active] = dict(role=free, first=0, last=info.times.size - 1)
+            ss[active] = dict(role=free, first=0, last=info.times.size - 1) if active == "time" else dict(role=free)
             if active == "vertical" and info.vertical in SURFACES:
                 ss[active] = dict(role=free, along=info.vertical)
             lay = display.build(info, ss, 240, 240, budget=2_000_000)
             n = 1
             for c in cs:
-                if ss[c]["role"] == "reduce":
+                if ss[c]["role"] == "reduce" and c != "frequency":
                     n *= display.expanded_count(info, ss, c, s.q)
             for a in ("x", "y"):
                 n *= lay[a]["positions"].size if lay[a] is not None else 1
@@ -119,11 +123,13 @@ class Frames:
             lay = display.build(info, sel, 96, 64, budget=2_000_000)
             runs = [sel]
             if active is not None:
-                f = (np.arange(12) + 0.5) / 12
+                k = 48 if active == "frequency" else 12       # a resonance is narrow
+                f = (np.arange(k) + 0.5) / k
                 part = dict(time=lambda: [dict(index=float(round(x * (info.times.size - 1)))) for x in f],
                             vertical=lambda: [{info.vertical: s.at_frac("vertical", x)} for x in f]
                             if info.vertical in SURFACES else
                             [dict(level=int(k)) for k in np.unique(np.linspace(0, info.nlev - 1, 12).round())],
+                            frequency=lambda: [dict(value=s.at_frac("frequency", x)) for x in f],
                             latitude=lambda: [dict(value=-90 + 180 * x) for x in f],
                             longitude=lambda: [dict(value=-180 + 360 * x) for x in f],
                             degree=lambda: [dict(value=int(k)) for k in range(info.l_max + 1)],
@@ -132,7 +138,7 @@ class Frames:
         vals = []
         for ss in runs:
             v, _ = eng.evaluate(ss, lay["points"])
-            if ss.get("domain") == "spectral" and ss.get("value") == "amplitude":
+            if waves(ss) and ss.get("value") == "amplitude":
                 v = v[0]                       # magnitude: what the limits scale
             with eng.stream:                   # same stream as the values (non-blocking)
                 vals.append(cp.stack([fmin_reduce(v), fmax_reduce(v)]))
@@ -142,7 +148,11 @@ class Frames:
         if np.isnan(mm).all():
             return None
         lo, hi = float(np.nanmin(mm[:, 0])), float(np.nanmax(mm[:, 1]))
-        if s.q.signed and not s.spectral and free is None:     # colours: zero at the centre
+        if s.periodic and s.spec_log:              # the slow drift and the fastest noise are many decades apart
+            lo = max(lo, hi - DECADES)
+        elif s.periodic:                           # magnitudes and shares: from none
+            lo = 0.0
+        if s.q.signed and not s.waves and free is None:     # colours: zero at the centre
             a = max(abs(lo), abs(hi))
             lo, hi = -a, a
         return (lo, hi) if np.isfinite(lo) and np.isfinite(hi) else None
@@ -167,6 +177,34 @@ class Frames:
             st["sweep"] = self.sweep_limits(sel, active)
             st["sweep_key"], st["sweep_vals"] = persp, vals
         return st["sweep"]
+
+    def dial(self, sel, now):
+        """Leave in ``st["dial"]`` the spectrum of what is plotted, (frequencies, power times frequency), for the
+        track of a slice of frequency; None where there is none. Coordinates on the plot are averaged or summed,
+        slices stay. Over a logarithmic scale of frequency, equal areas are equal variances."""
+        st, s = self.st, self.st["state"]
+        if s.track != "frequency":
+            return
+
+        def every(c):                          # of the power
+            part = sel[c]
+            if part["role"] in ("x", "y"):
+                return dict(role="reduce", op="mean" if c not in ("degree", "order") else "sum",
+                            **{k: v for k, v in part.items() if k in ("first", "last")})
+            return part
+        ss = {**{k: v for k, v in sel.items() if k != "reference"}, **{c: every(c) for c in coordinates(sel)},
+              "value": "power", "scale": "linear", "frequency": dict(role="x")}
+        key = repr((st["archive"], s.info.vertical, sorted((k, repr(v)) for k, v in ss.items())))
+        if key != st.get("dial_key") and now >= st["sweep_due"]:
+            st["dial_key"], st["dial"] = key, None
+            samples = math.prod(display.expanded_count(s.info, ss, c, s.q) for c in coordinates(ss)[2:])
+            if not s.q.linear and samples * s.info.times.size > SWEEP_SAMPLES:
+                return
+            try:
+                v, plan = st["eng"].evaluate(ss)
+                st["dial"] = plan.windows.f, st["eng"].fetch(v).astype(np.float64) * np.abs(plan.windows.f)
+            except SelectionError:             # no mean over a surface, or a grid without weights
+                pass
 
     def nowhere(self, lay):
         """The pixels of a picture by degree and order where m > n: no coefficient, masked or not."""
@@ -202,15 +240,16 @@ class Frames:
         try:
             lay = self.layout_for(sel)
             lims = self.limits_for(sel, now)
+            self.dial(sel, now)
             vals, plan = eng.evaluate(sel, lay["points"], interpolate_time=blend)
             phase = lay["phase"]
             lined = st["lines"] and not overlays.refusal(s.quantity, sel)
-            if s.spectral and s.spec_value == "amplitude" and not phase:
+            if s.waves and s.spec_value != "power" and not phase:
                 vals = vals[0]                 # a line or a value: the magnitude
             contour = st["style"] == "contours" and lay["kind"] == "field" and not phase
-            signed = s.q.signed and not s.spectral
+            signed = s.q.signed and not s.waves
             lut, lut_h = "signed" if signed else "sequential", self.luts[signed]
-            if s.spectral:
+            if s.waves:
                 lut, lut_h = self.power, self.luts["power"]
             if signed and lims is not None and lims[0] != -lims[1] and lay["kind"] == "field":
                 if st.get("centred", (None,))[0] != tuple(lims):
@@ -238,7 +277,7 @@ class Frames:
                                  back=pixel(PLOT), ink=pixel(ACCENT), behind=behind, apart=lay["apart"])
             else:
                 eng.present_value(vals, rgba, back=pixel(PLOT))
-            if surface(sel) and lay["kind"] == "field":
+            if surface(sel) and lay["kind"] == "field" and not s.waves:
                 eng.present_ground(vals, lay["ix_d"], lay["iy_d"], rgba, pixel(GROUND))
             if lay["nowhere"] is not None:
                 with eng.stream:
@@ -285,13 +324,13 @@ def render_png(info, sel, out, layout="strided", size=(948, 474), sigma_scale="l
     signed, dev = plan.q.signed, lambda k: [cp.asarray(a) for a in lay[k]]
     rgba = cp.empty((ph, pw), dtype=cp.uint32)
     sheet = cp.empty(contours.sheet_shape(pw, ph), dtype=cp.int32)
-    lut_h = host_lut(signed, sel.get("domain") == "spectral")
-    if signed and sel.get("domain") != "spectral" and limits is not None:
+    lut_h = host_lut(signed, waves(sel))
+    if signed and not waves(sel) and limits is not None:
         lut_h = contours.centred(lut_h, *limits)
     lut = cp.asarray(lut_h)
     contour = contour and lay["kind"] == "field" and not lay["phase"]
-    signed = signed and sel.get("domain") != "spectral"
-    if sel.get("domain") == "spectral" and sel.get("value") == "amplitude" and not lay["phase"]:
+    signed = signed and not waves(sel)
+    if waves(sel) and sel.get("value", "power") != "power" and not lay["phase"]:
         vals = vals[0]
     if lay["phase"]:
         eng.present_phase(vals, cp.asarray(lay["ix"]), cp.asarray(lay["iy"]), rgba, limits=limits)

@@ -8,8 +8,8 @@ WELL, RAISED = "#1b1b1a", "#343432"            # fields and rows cut into the pa
 GROUND = "#4a3728"                             # samples below the ground; other masked ones are grey
 #: a colour for each kind of coordinate, beside its icon, wherever its label is; never in the plot, where
 #: colours are values. Longitude has the hue at 90 degrees of the colour wheel, that of the imaginary unit.
-#: On a light ground they are to be #4b7510, #b2352c, #4a50c4 and #1d1d1b.
-COORDINATE = dict(longitude="#aee35c", latitude="#f0837b", vertical="#9aa0ff", time="#ecebe6")
+#: On a light ground they are to be #4b7510, #b2352c, #4a50c4, #1d1d1b and #8a5f00 (frequency).
+COORDINATE = dict(longitude="#aee35c", latitude="#f0837b", vertical="#9aa0ff", time="#ecebe6", frequency="#ffc65c")
 
 
 def rgb(colour: str) -> tuple:

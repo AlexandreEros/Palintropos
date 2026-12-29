@@ -1320,7 +1320,8 @@ def _cmd_viewer(args: argparse.Namespace) -> int:
     try:
         from tropoi.representation.visual.gpu_viewer.launch import launch
         from tropoi.representation.visual.gpu_viewer.opening import ROLES, Opening
-        opening = Opening.of(args.quantity, **{role: getattr(args, "role_" + role) for role in ROLES})
+        opening = Opening.of(args.quantity, value=args.value, window=args.window, point=args.point,
+                             **{role: getattr(args, "role_" + role) for role in ROLES})
         return launch(args.runs, dict(out=args.out, size=args.size), opening)
     except (KeyError, ValueError, OSError, RuntimeError, MemoryError) as err:
         return _error(str(err))
@@ -1376,6 +1377,8 @@ examples:
   tropoi viewer RUN --quantity u --x latitude --y vertical --mean longitude
   tropoi viewer RUN --quantity temperature --x time --y vertical --slice latitude=30 --slice longitude=-90
   tropoi viewer RUN --quantity kinetic_energy --x degree --sum order
+  tropoi viewer RUN --quantity zeta --slice frequency=14.5d --mean time=400:600
+  tropoi viewer RUN --quantity zeta --x time --y frequency --window 60d --slice latitude=60
 """
 
 _TOP_EXAMPLES = """\
@@ -1515,22 +1518,31 @@ def build_parser() -> argparse.ArgumentParser:
                                help="Window size [default: 1360x760]")
     opening = viewer_parser.add_argument_group(
         "opening selection", "What the window shows first: the roles of its coordinate buttons. C is\n"
-                             "time, vertical, latitude or longitude, or degree or order for a spectrum.\n"
-                             "With --x or --y, every coordinate not named is a slice.")
+                             "time, vertical, latitude or longitude, degree or order for a spectrum, or\n"
+                             "frequency for oscillations in time, written as a period (14.5d, 6h).\n"
+                             "With --x or --y, every coordinate not named is a slice; with frequency,\n"
+                             "time not named is the whole range.")
     opening.add_argument("--quantity", default=None, metavar="Q",
                          help="e.g. temperature, zeta, wind_speed (an unknown name lists the run's)")
     for role, value, text in (
-            ("x", "C[=FIRST:LAST]", "Horizontal axis; time may be given a range"),
-            ("y", "C[=FIRST:LAST]", "Vertical axis; time may be given a range"),
+            ("x", "C[=FIRST:LAST]", "Horizontal axis; time and frequency may be given a range"),
+            ("y", "C[=FIRST:LAST]", "Vertical axis; time and frequency may be given a range"),
             ("slice", "C[=VALUE]", "Hold C at a value: a saved state (24, -1) or its time (5d, 12h); sigma, or metres "
                                    "for the ground; degrees; a wavenumber (repeatable)"),
             ("mean", "C[=FIRST:LAST]", "Average over C, or over part of it; a longitude range runs eastward "
                                        "(repeatable)"),
             ("min", "C[=FIRST:LAST]", "Minimum over C (repeatable)"),
             ("max", "C[=FIRST:LAST]", "Maximum over C (repeatable)"),
-            ("sum", "C", "Sum the power over degree or order (repeatable)")):
+            ("sum", "C[=FIRST:LAST]", "Sum the power over degree, order or frequency; the last takes a range of "
+                                      "periods (repeatable)")):
         opening.add_argument("--" + role, dest="role_" + role, metavar=value, help=text,
                              action="append", default=None)
+    opening.add_argument("--value", choices=("power", "magnitude", "coherence"), default=None,
+                         help="What a spectrum or an oscillation shows; coherence is with a point, over the windows "
+                              "of a range of time")
+    opening.add_argument("--window", default=None, metavar="T",
+                         help="Length of the window frequencies are found in: 60d, 12h or a number of saved states")
+    opening.add_argument("--point", default=None, metavar="LAT,LON", help="The point coherence is with")
     viewer_parser.set_defaults(_handler=_cmd_viewer)
 
     # tropoi import-gcm FILE... --out NAME.gcm

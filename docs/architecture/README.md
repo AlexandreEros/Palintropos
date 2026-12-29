@@ -72,16 +72,16 @@ undeclared, when a declared root or exclusion no longer exists or is no longer
 a candidate, or when a declared narrative page (`doc`) is missing or does not
 link its `calls/<name>.mmd`.
 
-The class tree and atlas each contain one node per source package directory,
-Python file, and AST class definition. Classless files and `__init__.py` get
-their own nodes. A nested class belongs to its nearest enclosing class.
+The atlas contains one node per AST class definition, and one per Python file and
+package directory that contains any; the others are left out. A nested class belongs to its nearest enclosing class.
 Function-local classes include the function scope in their qualified names.
 Source file and line identify separate definitions with the same name.
 Generation compares both serialized views against an independent filesystem
 and AST scan and checks every parent edge. The scope is the analyzed Python
 source tree. Classes created dynamically at runtime are outside that scope.
 Use the atlas to explore a subtree or search for a qualified name in a large
-snapshot. For Mermaid renderers, very large snapshots may require the host to
+snapshot. The Mermaid tree leaves out private classes (a leading underscore), which the atlas has,
+to stay within the limits of hosts such as GitHub. For Mermaid renderers, very large snapshots may require the host to
 raise [`maxTextSize` and `maxEdges`](https://mermaid.js.org/config/schema-docs/config.html).
 
 What this does **not** establish: that a diagram is readable, that a

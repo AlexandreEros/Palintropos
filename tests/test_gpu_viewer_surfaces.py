@@ -360,7 +360,7 @@ def test_it_opens_on_a_height(s, text):
 
 def test_it_opens_on_an_axis_of_pressure(s):
     Opening.of("u", x=["latitude"], y=["pressure"], mean=["longitude"]).apply(s)
-    assert s.role == dict(time="slice", vertical="y", latitude="x", longitude="reduce")
+    assert s.role == dict(frequency="none", time="slice", vertical="y", latitude="x", longitude="reduce")
     assert s.selection()["vertical"] == dict(role="y", along="pressure")
 
 
