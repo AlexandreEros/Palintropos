@@ -191,14 +191,14 @@ def check_archive(info, log):
             log(f"    synthesised first, then transformed: {misfit(Z[0, 0, 0], want)}")
 
     log("the mean of the window, and an oscillation that has done 0.6 of a cycle in it:")
-    for qid in ("temperature", "zeta", "u", "ln_ps", "layer_depth", "surface_pressure", "wind_speed"):
+    for qid in ("temperature", "zeta", "u", "ln_ps", "layer_depth", "surface_pressure", "wind_speed", "geopotential", "free_surface_geopotential"):
         if qid not in here:
             continue
         base = dict(quantity=qid, time=every, vertical=flat(qid), **map_)
         got = whole(eng, {**base, "frequency": dict(role="fixed", value=0.0)}, points)
         plain = eng.fetch(eng.evaluate(base, points)[0]).astype(np.float64)
         log(f"  {qid}: mean against the time mean {misfit(got, plain)}")
-        for value in ("amplitude", "power"):
+        for value in ("amplitude", "power") if "geopotential" not in qid else ():        # the host has none of it
             sel = {**base, "frequency": dict(role="fixed", value=0.6 / (S * dt)), "value": value}
             z, explained = least_squares(host.field(qid), 0.6)
             v = whole(eng, sel, points) if value == "amplitude" else eng.fetch(eng.evaluate(sel, points)[0]).astype(np.float64)

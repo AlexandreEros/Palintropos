@@ -79,6 +79,7 @@ class Waves(Texts):
         self.press(key.T)
         self.draw(3)
         assert s.detrend and s.frequency() == s.slowest() and s.selection()["detrend"]
+        assert "less mean and trend" in self.text("about", "about")
         gone = st["dial"]
         self.look("detrended")
         self.click("detrend")
@@ -92,9 +93,12 @@ class Waves(Texts):
             self.log(f"  {cycles} cycles in the window: largest magnitude {top:.3g}, upper limit {st['sweep'][1]:.3g}")
             assert cycles >= 2 or 0.8 < st["sweep"][1] / top < 1.01, (cycles, top, st["sweep"])     # a coarser sample of the map
         s.set_role("frequency", "x")               # a range with the mean alone
-        s.rng["frequency"] = [0.0, 0.0]
-        self.draw(3)
-        assert not st["msg"] and st["lay"]["x"]["positions"].tolist() == [0], st["msg"]
+        for last in (0.0, 0.4 * s.slowest()):
+            for mode in ("sweep", "frame"):
+                s.rng["frequency"], self.disp()["mode"] = [0.0, last], mode
+                self.draw(3)
+                assert not st["msg"] and st["lay"]["x"]["positions"].tolist() == [0], (last, mode, st["msg"])
+        self.disp()["mode"] = "sweep"
         s.rng["frequency"] = s.full_ranges()["frequency"]
         s.set_role("frequency", "slice")
         s.chosen.update(latitude="y", longitude="x")

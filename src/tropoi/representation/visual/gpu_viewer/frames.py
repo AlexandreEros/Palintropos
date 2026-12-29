@@ -109,8 +109,8 @@ class Frames:
             return 0.0, 1.0
         cs = coordinates(sel)
         mean = "frequency" in sel and sel["frequency"].get("value") == 0
-        if "frequency" in sel and s.rng["frequency"] != [0.0, 0.0]:      # limits are those of the oscillations: a mean
-            # can be far larger, and has them only where it is alone
+        if "frequency" in sel and periods.windows(info.times, sel).f.any():      # limits are those of the oscillations: a
+            # mean can be far larger, and has them only where it is alone
             sel = {**sel, "frequency": {**sel["frequency"], "least": 0.5}}
         least = 2 if sel.get("value") == "amplitude" and not s.detrend else 0.5        # see alone
         active = None if active is None or active == "frequency" and alone(sel, s) else s.coord(active)
@@ -180,7 +180,12 @@ class Frames:
         s, d = st["state"], self.controls.disp()
         if d["mode"] == "frame":                   # of the oscillations, where the mean has a cell beside them
             beside = "frequency" in sel and sel["frequency"]["role"] in ("x", "y") and periods.has_mean(sel)
-            return self.sweep_limits(sel, None) if beside else None
+            if not beside:
+                return None
+            key = repr((st["archive"], s.info.vertical, sorted((k, repr(v)) for k, v in sel.items())))
+            if key != st.get("frame_key"):
+                st["frame_lims"], st["frame_key"] = self.sweep_limits(sel, None), key
+            return st["frame_lims"]
         if d["mode"] == "manual":
             return d["manual"]
         active = s.track
