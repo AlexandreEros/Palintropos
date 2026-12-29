@@ -192,7 +192,7 @@ class Frames:
         cs = coordinates(sel)
         persp = (st["archive"], sel["quantity"], active, options(sel), s.info.vertical) + tuple(
             (c, sel[c]["role"], sel[c].get("op"), sel[c].get("first"), sel[c].get("last"),
-             c == "frequency" == active and alone(sel, s) and sel[c]["value"]) for c in cs)
+             repr(sel[c]["value"]) if c == "frequency" == active and alone(sel, s) else "") for c in cs)
         vals = tuple((sel[c].get("index"), sel[c].get("sigma"), sel[c].get("level"), sel[c].get("pressure"),
                       sel[c].get("height"), sel[c].get("value"))
                      for c in cs if c != (None if active is None else s.coord(active)))

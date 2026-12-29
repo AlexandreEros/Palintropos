@@ -85,13 +85,16 @@ class Waves(Texts):
         self.click("detrend")
         self.draw(3)
         s.spec_value = "amplitude"
-        for cycles in (0, 0.5, 1.3, 9):            # limits of its own below two cycles; above, those of the periods told apart
+        shared = []
+        for cycles in (9, 0, 9, 0.5, 1.3, 9):      # limits of its own below two cycles; above, those of the periods told apart
             s.value["frequency"] = cycles / (s.states * s.dt)
             self.draw(3)
             self.look(f"{cycles} cycles")
             top = float(np.nanmax(st["eng"].fetch(st["eng"].evaluate(s.selection(), st["lay"]["points"])[0])[0]))
             self.log(f"  {cycles} cycles in the window: largest magnitude {top:.3g}, upper limit {st['sweep'][1]:.3g}")
+            shared += [st["sweep"]] * (cycles == 9)
             assert cycles >= 2 or 0.8 < st["sweep"][1] / top < 1.01, (cycles, top, st["sweep"])     # a coarser sample of the map
+        assert shared[0] == shared[1] == shared[2], shared       # none kept from the mean or a slow one
         s.set_role("frequency", "x")               # a range with the mean alone
         for last in (0.0, 0.4 * s.slowest()):
             for mode in ("sweep", "frame"):
