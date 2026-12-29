@@ -8,6 +8,7 @@
 ``adiabatic``   mass, energy and angular momentum without forcing or damping
 ``climate``     the 1200-day experiment through the production driver
 ``bench``       whole-step time, the steppers alternated in one process
+``sustained``   whole-step time of ``--variant`` alone, with the GPU clock
 ``trace``       12 steps of ``--variant`` inside a profiler range (for nsys)
 
 All but ``climate`` start from ``--checkpoint``, a checkpoint of
@@ -223,12 +224,35 @@ def bench(run, args):
             "median_ms": {n: statistics.median(v) for n, v in ms.items()}}
 
 
+def sustained(run, args):
+    """One stepper alone: ms per step over consecutive 2 s windows, with the
+    GPU clock and power read after each."""
+    st = make_stepper(run, args.variant)
+    query = ["nvidia-smi", "--query-gpu=clocks.sm,power.draw,utilization.gpu",
+             "--format=csv,noheader,nounits"]
+    rows = []
+    for _ in range(8):
+        n, t = 0, time.perf_counter()
+        while time.perf_counter() - t < 2.0:
+            for _ in range(50):
+                st.step()
+            cp.cuda.Device().synchronize()
+            n += 50
+        ms = (time.perf_counter() - t) / n * 1e3
+        gpu = subprocess.run(query, capture_output=True, text=True).stdout.strip()
+        rows.append({"ms": ms, "clock_MHz_power_W_utilization": gpu})
+    return {"variant": args.variant, "windows": rows,
+            "median_ms": statistics.median(r["ms"] for r in rows[1:])}
+
+
 def trace(run, args):
     import cupyx.profiler
     st = make_stepper(run, args.variant)
-    for _ in range(10):
-        st.step()
-    cp.cuda.Device().synchronize()
+    t = time.perf_counter()                         # bring the GPU to its running clocks
+    while time.perf_counter() - t < 5.0:
+        for _ in range(20):
+            st.step()
+        cp.cuda.Device().synchronize()
     with cupyx.profiler.profile():
         for _ in range(12):
             st.step()
@@ -243,7 +267,7 @@ GRIDS = {"T42L20": {}, "T85L20": dict(l_max=86, retained_truncation=85, nlat=128
 def main():
     ap = argparse.ArgumentParser()
     ap.add_argument("what", choices=("budget", "steperror", "divergence", "adiabatic", "climate",
-                                     "bench", "trace"))
+                                     "bench", "sustained", "trace"))
     ap.add_argument("out")
     ap.add_argument("--checkpoint")
     ap.add_argument("--variant")

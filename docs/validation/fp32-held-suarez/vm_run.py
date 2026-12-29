@@ -4,7 +4,10 @@ Clones the branch at COMMIT, then runs the phases in order in a detached
 process: ``colab exec -f vm_run.py`` starts it, a second call prints progress.
 Timed phases (bench, loop, trace) run alone; the others two at a time. Every
 command's return code goes to ``outcomes.json``; a failure does not stop the
-rest. ``/content/up/ckpt.npz`` is checkpoint-s000144000 of hs-T42L20-prod-002.
+rest. After it has finished, a call with another COMMIT checks that commit out
+and runs the follow-up: each stepper alone for 16 s with the GPU clock, and the
+traces again after a warm-up (the first ones ran at idle clocks).
+``/content/up/ckpt.npz`` is checkpoint-s000144000 of hs-T42L20-prod-002.
 """
 import json
 import os
@@ -52,9 +55,22 @@ def phases():
             ("climate", climate, 2)]
 
 
+def followup():
+    items = []
+    for v in ["production", "cast32", "64/64/profile", "32/32/profile", "64/32/profile"]:
+        n = slug(v)
+        items += [(f"sustained-{n}", f"{M} sustained {OUT}/sustained-{n}.json {CK} --variant {v}"),
+                  (f"warm-nsys-{n}", f"nsys profile -t cuda --capture-range=cudaProfilerApi "
+                   f"--capture-range-end=stop -f true -o {W}/warm-{n} {M} trace {OUT}/warm-trace-{n}.json {CK} --variant {v}"),
+                  (f"warm-stats-{n}", f"nsys stats -q -r cuda_gpu_kern_sum -f csv -o {OUT}/warm-stats-{n} {W}/warm-{n}.nsys-rep")]
+    return [("followup", items, 1)]
+
+
 def work():
     env = dict(os.environ, PYTHONPATH="src:.")
-    done = {}
+    again = "--followup" in sys.argv
+    record = OUT / "outcomes.json"
+    done = json.loads(record.read_text()) if again else {}
 
     def one(item):
         name, cmd = item
@@ -63,8 +79,8 @@ def work():
             rc = subprocess.run(cmd, shell=True, cwd=W / "repo", env=env, stdout=log,
                                 stderr=subprocess.STDOUT).returncode
         done[name] = {"command": cmd, "returncode": rc, "seconds": round(time.time() - t, 1)}
-        (OUT / "outcomes.json").write_text(json.dumps(done, indent=1))
-    for phase, items, width in phases():
+        record.write_text(json.dumps(done, indent=1))
+    for phase, items, width in (followup() if again else phases()):
         with ThreadPoolExecutor(width) as pool:
             list(pool.map(one, items))
         (W / f"{phase}.done").touch()
@@ -88,6 +104,13 @@ if __name__ == "__main__":
         print(info)
         subprocess.Popen([sys.executable, str(script), "--work"], start_new_session=True,
                          stdout=open(W / "driver.log", "w"), stderr=subprocess.STDOUT)
+    elif COMMIT and (W / "all.done").exists() and not (W / "followup.log").exists():
+        subprocess.run(["git", "-C", str(W / "repo"), "fetch", "-q"], check=True)
+        subprocess.run(["git", "-C", str(W / "repo"), "checkout", "-q", COMMIT], check=True)
+        subprocess.Popen([sys.executable, str(W / "repo/docs/validation/fp32-held-suarez/vm_run.py"),
+                          "--work", "--followup"], start_new_session=True,
+                         stdout=open(W / "followup.log", "w"), stderr=subprocess.STDOUT)
+        print("follow-up started at", COMMIT)
     else:
         f = OUT / "outcomes.json"
         for k, v in (json.loads(f.read_text()) if f.exists() else {}).items():
