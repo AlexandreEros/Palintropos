@@ -80,6 +80,9 @@ class Frames:
                     lay[k + "_d"] = [cp.asarray(a) for a in lay[k]]
             if "smooth" in lay:
                 lay["smooth_d"] = [[cp.asarray(a) for a in b] for b in lay["smooth"]]
+            why = display.crowded(st["state"].info, sel, lay, pw, ph)
+            if why:
+                raise SelectionError(why)
             lay["panels"] = cascade.panels(sel, ph)
             lay["nowhere"] = self.nowhere(lay)
             lay["cascade"] = "flux" in lay["panels"]
@@ -107,6 +110,8 @@ class Frames:
         info = s.info
         if sel.get("value") == "coherence":
             return 0.0, 1.0
+        if "frequency" in sel:                 # nor is a sum of many periods an oscillation
+            sel = {**sel, "frequency": {k: v for k, v in sel["frequency"].items() if k != "beyond"}}
         cs = coordinates(sel)
         mean = "frequency" in sel and sel["frequency"].get("value") == 0
         if "frequency" in sel and periods.windows(info.times, sel).f.any():      # limits are those of the oscillations: a
@@ -117,7 +122,7 @@ class Frames:
         roles = [sel[c]["role"] for c in cs]
         free = next((a for a in ("y", "x") if a not in roles), None)
         runs = None
-        if active is not None and free is not None:
+        if active is not None and free is not None and not (active == "time" and s.periodic and s.states >= info.times.size):
             ss = dict(sel)
             ss[active] = dict(role=free, first=0, last=info.times.size - 1) if active == "time" else dict(role=free)
             if active == "frequency":
@@ -166,9 +171,9 @@ class Frames:
         lo, hi = float(np.nanmin(mm[:, 0])), float(np.nanmax(mm[:, 1]))
         if s.periodic and s.spec_log:              # the slow drift and the fastest noise are many decades apart
             lo = max(lo, hi - DECADES)
-        elif s.periodic and not mean:              # magnitudes and shares: from none
+        elif s.periodic and s.waves and not mean:  # magnitudes and shares: from none
             lo = 0.0
-        if s.q.signed and not s.waves and free is None:     # colours: zero at the centre
+        if s.signed and free is None:              # colours: zero at the centre
             a = max(abs(lo), abs(hi))
             lo, hi = -a, a
         return (lo, hi) if np.isfinite(lo) and np.isfinite(hi) else None
@@ -209,13 +214,7 @@ class Frames:
         if s.track != "frequency":
             return
 
-        def every(c):                          # of the power
-            part = sel[c]
-            if part["role"] in ("x", "y"):
-                return dict(role="reduce", op="mean" if c not in ("degree", "order") else "sum",
-                            **{k: v for k, v in part.items() if k in ("first", "last")})
-            return part
-        ss = {**{k: v for k, v in sel.items() if k != "reference"}, **{c: every(c) for c in coordinates(sel)},
+        ss = {**{k: v for k, v in sel.items() if k != "reference"}, **{c: self.summed(sel[c], c) for c in coordinates(sel)},
               "value": "power", "scale": "linear", "frequency": dict(role="x", least=0.5)}
         key = repr((st["archive"], s.info.vertical, sorted((k, repr(v)) for k, v in ss.items())))
         if key != st.get("dial_key") and now >= st["sweep_due"]:
@@ -228,6 +227,42 @@ class Frames:
                 st["dial"] = plan.windows.f, st["eng"].fetch(v).astype(np.float64) * np.abs(plan.windows.f)
             except SelectionError:             # no mean over a surface, or a grid without weights
                 pass
+
+    def unseen(self, sel, now):
+        """Leave in ``st["unseen"]`` what the range of an axis of frequency leaves out of the power: for the periods below and
+        above it, (their number, the furthest from the range, "slower" or "faster", share of the variance); None where nothing is."""
+        st, s = self.st, self.st["state"]
+        if "beyond" not in sel.get("frequency", ()):
+            st["unseen"] = st["unseen_key"] = None
+            return
+        ss = {**{c: self.summed(sel[c], c) if c in coordinates(sel) else sel[c] for c in sel}, "scale": "linear"}
+        key = repr((st["archive"], s.info.vertical, sorted((k, repr(v)) for k, v in ss.items())))
+        if key == st.get("unseen_key"):
+            return
+        hidden = periods.windows(s.info.times, sel).hidden
+        found = [(p, end, side) for p, end, side in zip(hidden, (0, -1), ("slower", "faster")) if p.size]
+        st["unseen"] = [(p.size, p[end], side, None) for p, end, side in found]
+        if now < st["sweep_due"]:              # the shares wait, and none of the range before stay meanwhile
+            return
+        st["unseen_key"] = key
+        samples = math.prod(display.expanded_count(s.info, ss, c, s.q) for c in coordinates(ss)[2:])
+        if not st["unseen"] or not s.q.linear and samples * s.info.times.size > SWEEP_SAMPLES:
+            return
+        try:
+            total, *part = (float(st["eng"].fetch(st["eng"].evaluate({**ss, "frequency": dict(role="reduce", op="sum", **ends)})[0]).ravel()[0])
+                            for ends in ({}, *(dict(first=p[0], last=p[-1]) for p, *_ in found)))
+        except SelectionError:                 # no mean over a surface, or a grid without weights
+            return
+        if total > 0:
+            st["unseen"] = [(p.size, p[end], side, v / total) for (p, end, side), v in zip(found, part)]
+
+    @staticmethod
+    def summed(part, c):
+        """The coordinate ``c`` of a selection of power without its axis: its mean, or its sum over degree or order."""
+        if part["role"] in ("x", "y"):
+            return dict(role="reduce", op="mean" if c not in ("degree", "order") else "sum",
+                        **{k: v for k, v in part.items() if k in ("first", "last")})
+        return part
 
     def nowhere(self, lay):
         """The pixels of a picture by degree and order where m > n: no coefficient, masked or not."""
@@ -264,13 +299,14 @@ class Frames:
             lay = self.layout_for(sel)
             lims = self.limits_for(sel, now)
             self.dial(sel, now)
+            self.unseen(sel, now)
             vals, plan = eng.evaluate(sel, lay["points"], interpolate_time=blend)
             phase = lay["phase"]
             lined = st["lines"] and not overlays.refusal(s.quantity, sel)
             if s.waves and s.spec_value != "power" and not phase:
                 vals = vals[0]                 # a line or a value: the magnitude
             contour = st["style"] == "contours" and lay["kind"] == "field" and not phase
-            signed = s.q.signed and not s.waves
+            signed = s.signed
             lut, lut_h = "signed" if signed else "sequential", self.luts[signed]
             if s.waves:
                 lut, lut_h = self.power, self.luts["power"]
@@ -297,10 +333,10 @@ class Frames:
                         rgba[...] = pixel(BACKGROUND)
                 eng.present_line(vals, lay["line_d"], part, profile=lay["y"] is not None, dots=lay["dots"],
                                  limits=lims, signed=signed, exact_limits=disp()["mode"] == "manual",
-                                 back=pixel(PLOT), ink=pixel(ACCENT), behind=behind, apart=lay["apart"])
+                                 back=pixel(PLOT), ink=pixel(ACCENT), behind=behind, apart=lay["apart"], rest=lay["rest"])
             else:
                 eng.present_value(vals, rgba, back=pixel(PLOT))
-            if surface(sel) and lay["kind"] == "field" and not s.waves:
+            if surface(sel) and lay["kind"] == "field" and not s.waves and not s.periodic:
                 eng.present_ground(vals, lay["ix_d"], lay["iy_d"], rgba, pixel(GROUND))
             if lay["nowhere"] is not None:
                 with eng.stream:
@@ -368,7 +404,7 @@ def render_png(info, sel, out, layout="strided", size=(948, 474), sigma_scale="l
     elif lay["kind"] == "line":
         eng.present_line(vals, dev("line"), rgba, profile=lay["y"] is not None, dots=lay["dots"], limits=limits,
                          signed=signed, exact_limits=limits is not None, back=pixel(PLOT), ink=pixel(ACCENT),
-                         apart=lay["apart"])
+                         apart=lay["apart"], rest=lay["rest"])
     else:
         eng.present_value(vals, rgba, back=pixel(PLOT))
     if kind and lay["kind"] == "field":

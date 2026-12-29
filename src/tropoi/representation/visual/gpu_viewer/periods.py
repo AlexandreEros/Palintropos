@@ -34,6 +34,18 @@ with the weights h; the magnitude is what the amplitude would be if the oscillat
 Detrended, as an option, a window has its mean and its straight line of best fit removed first. Then there is no mean
 to show, the longest period is T, and every frequency is a projection alone.
 
+The signal of some of the window's own frequencies is their sum as a function of time, in the units of the quantity: the
+tapered window, less its weighted mean, transformed, the frequencies chosen kept, transformed back and read in the
+middle, where the taper is 1. That is one row of weights,
+
+    s(middle) = sum_j h_j (x_j - m) (2 / n) sum_f cos(2 pi f (t_j - t_middle)),    m = sum h x / sum h
+
+for a window of an odd number of states, whose middle is one of them. All its frequencies and m, which has whatever is slower,
+add up to that state exactly. A constant and a straight line give zero to every set without the mean. The ends of a
+band are soft: an oscillation on the outermost frequency kept passes with 3/4 of its amplitude, on the next one out with 1/4.
+Cutting the transform of the whole run instead, without a taper, would join its last state to its first: of a trend
+of 30 K, a band of 10 to 20 days of two years then holds up to 6 K that no planet put there.
+
 Coherence, over K windows, is |<X R*>|^2 / (<|X|^2> <|R|^2>) with the series R of a reference point: 1 where the
 two keep their phase and amplitude ratio from window to window. K windows of unrelated noise exceed
 1 - 0.05^(1 / (K - 1)) one time in twenty (Goodman 1957; Carter 1987, Proc. IEEE 75, 236). Windows that overlap
@@ -51,7 +63,7 @@ from .catalog import SelectionError, coordinates
 MEAN = 0.04                    # share of a logarithmic scale of frequencies that the mean takes, before the slowest
 LEAST = 8                      # saved states in the shortest window
 PLACES = 240                   # places of a window along a time axis, at most
-VALUES = ("power", "amplitude", "coherence")
+VALUES = ("power", "amplitude", "coherence", "signal")
 #: how far a state may lie from an even axis, as a share of the spacing: stored times are rounded, some to whole
 #: seconds. The phase it is given is then wrong by pi times this at most (0.18 degrees), at the shortest period
 EVEN = 1e-3
@@ -91,10 +103,12 @@ def frequencies(n, dt, signed=False, detrend=False, mean=False) -> np.ndarray:
 
 def grid(n, dt, sel) -> np.ndarray:
     """The frequencies of an axis or a reduction of ``sel["frequency"]``, its range aside. The mean is on an axis only, and
-    the candidates below 1 / T are in no sum: they are not independent. ``least``: those of so many cycles in the window or more."""
-    part = sel["frequency"]
-    f = frequencies(n, dt, sel.get("domain") == "spectral", bool(sel.get("detrend")), part["role"] in ("x", "y") and has_mean(sel))
-    return f[np.abs(f) * n * dt > (1 if summed(sel) else part.get("least", 0)) - 1e-9]
+    the candidates below 1 / T are in no sum: they are not independent. A signal has both the window's own and the mean.
+    ``least``: those of so many cycles in the window or more."""
+    part, signal = sel["frequency"], sel.get("value") == "signal"
+    f = frequencies(n, dt, sel.get("domain") == "spectral", bool(sel.get("detrend")),
+                    (signal or part["role"] in ("x", "y")) and has_mean(sel))
+    return f[(np.abs(f) * n * dt > (1 if summed(sel) else part.get("least", 0)) - 1e-9) | signal & (f == 0)]
 
 
 def has_mean(sel) -> bool:
@@ -137,6 +151,16 @@ def rows(n, dt, f, kind="fit") -> np.ndarray:
     return B
 
 
+def signal_row(n, dt, f, detrend=False) -> np.ndarray:
+    """(state): the weights of the signal of the window's own frequencies ``f``, with its mean where 0 is among them, in the
+    middle of a window of an odd number ``n`` of states."""
+    h, k, own = taper(n), np.arange(n) - (n - 1) / 2, np.asarray(f, dtype=np.float64)
+    row = 2 / n * np.cos(2 * math.pi * dt * own[own != 0][:, None] * k).sum(axis=0) * h
+    if detrend:                                # cosines about the middle are even: of the line, the mean alone is left
+        return row - row.mean()
+    return row - row.sum() * h / h.sum() + (own == 0).any() * h / h.sum()
+
+
 def senses(cos, sin, f):
     """The transform of a complex series at the signed frequencies ``f`` from its products with the cos and sin
     rows: positive for a coefficient whose phase falls, a wave cos(m lon - 2 pi f t) that travels east."""
@@ -177,6 +201,7 @@ class Windows:
     middle: float                # s, the instant phases refer to
     detrend: bool = False        # less their mean and line of best fit
     summed: bool = False         # over frequency
+    hidden: tuple = ()           # the window's own frequencies below and above the range of an axis, where it adds them up
 
     @property
     def length(self) -> float:
@@ -190,9 +215,20 @@ class Windows:
 
     def kind(self, value) -> str:
         """Which of :func:`rows` give ``value``."""
+        if value == "signal":
+            return "signal, detrended" if self.detrend else "signal"
         return "detrended" if self.detrend else "fit" if value != "power" else "share" if self.summed else "explained"
 
+    def status(self) -> np.ndarray:
+        """Of each frequency: "mean", "fitted" (below 1 / T), "native" (one of the window's own) or "between" two of those."""
+        c = np.abs(self.f) * self.length
+        native = np.abs(c - np.rint(c)) < 1e-6 * np.maximum(c, 1)
+        return np.where(c == 0, "mean", np.where(c < 1 - 1e-6, "fitted", np.where(native, "native", "between")))
+
     def rows(self, value) -> np.ndarray:
+        if value == "signal":                  # one row, and none for the sine
+            row = signal_row(self.n, self.dt, self.f, self.detrend)
+            return np.stack([row, np.zeros(self.n)])[None]
         return rows(self.n, self.dt, self.f, self.kind(value))
 
     def scale(self, value) -> np.ndarray:
@@ -213,7 +249,7 @@ class Windows:
 def windows(times, sel) -> Windows:
     """What ``sel`` takes. ``sel["window"]`` is the states of a window (absent: the whole range); ``sel["frequency"]``
     is fixed at ``value`` (1/s; 0: the mean), or has ``first`` and ``last`` (absent: every frequency of the window; 0 stands
-    for the mean too). ``sel["detrend"]``: less their mean and line."""
+    for the mean too). ``sel["detrend"]``: less their mean and line. The windows of a signal have an odd number of states."""
     t, part, signed = sel["time"], sel["frequency"], sel.get("domain") == "spectral"
     S = times.size
     a, b = (0, S - 1) if t["role"] == "fixed" else (int(t.get("first", 0)), int(t.get("last", S - 1)))
@@ -223,6 +259,8 @@ def windows(times, sel) -> Windows:
     n = min(int(sel.get("window") or N), N)
     if n < LEAST:
         raise SelectionError(f"a window needs at least {LEAST} saved states")
+    signal = sel.get("value") == "signal"
+    n -= signal and 1 - n % 2                  # its middle is a saved state
     if t["role"] == "fixed":
         starts = np.array([min(max(round(float(t["index"]) - (n - 1) / 2), a), b - n + 1)])
     elif t["role"] == "reduce":                # as many as overlap by half, spread over the range; at least two, one
@@ -231,19 +269,22 @@ def windows(times, sel) -> Windows:
     else:
         if n == N:
             raise SelectionError("the window is as long as the range: a shorter one can move along the time axis")
-        starts = np.arange(a, b - n + 2, -(-(N - n + 1) // PLACES))
-    detrend, f = bool(sel.get("detrend")), grid(n, dt, sel)
+        starts = np.arange(a, b - n + 2, 1 if signal else -(-(N - n + 1) // PLACES))         # a signal is read at every state
+    detrend, f, hidden = bool(sel.get("detrend")), grid(n, dt, sel), ()
     if part["role"] == "fixed":
         v = float(part["value"])
         if v == 0 and not has_mean(sel):
             raise SelectionError("the mean is removed with the trend" if detrend else "a mean has no coherence")
         f = np.array([math.copysign(min(max(abs(v), slowest(n, dt, detrend)), 0.5 / dt), v if signed else 1.0) if v else 0.0])
     elif part.get("first") is not None:
+        if part.get("beyond"):
+            own, near = frequencies(n, dt, signed, True), 1e-9 * np.abs(f).max()
+            hidden = own[own < part["first"] - near], own[own > part["last"] + near]
         f = f[between(f, part["first"], part["last"])]
         if f.size == 0:
             raise SelectionError("no frequency of this window lies in the range: a longer window has more")
     return Windows(n, dt, a, b, starts, times[starts] + (n - 1) / 2 * dt, f, signed, float(times[a] + times[b]) / 2,
-                   detrend, summed(sel))
+                   detrend, summed(sel), hidden)
 
 
 def check(sel, linear=True) -> None:
@@ -255,6 +296,16 @@ def check(sel, linear=True) -> None:
     if sel.get("weighting"):
         raise SelectionError("pₛ weights change in time: they are not defined for frequencies")
     if value == "power":
+        return
+    if value == "signal":
+        if sel.get("domain") == "spectral":
+            raise SelectionError("a signal is of the field, not of its coefficients")
+        if role["frequency"] != "reduce" or sel["frequency"].get("op", "sum") != "sum":
+            raise SelectionError("a signal is the sum of a range of periods: give frequency its sum")
+        if role["time"] == "reduce":
+            raise SelectionError("a signal is at one time or along it: give time a slice or an axis")
+        if any(r == "reduce" and sel[c].get("op", "mean") != "mean" for c, r in role.items() if c != "frequency"):
+            raise SelectionError("of a signal only the means are taken, before it is filtered")
         return
     for c, r in role.items():
         op = sel[c].get("op", "mean")
@@ -270,4 +321,4 @@ def check(sel, linear=True) -> None:
 
 
 __all__ = ["LEAST", "MEAN", "VALUES", "Windows", "between", "chance", "check", "frequencies", "grid", "has_mean", "period_text", "rows",
-           "senses", "slowest", "spacing", "taper", "windows"]
+           "senses", "signal_row", "slowest", "spacing", "taper", "windows"]

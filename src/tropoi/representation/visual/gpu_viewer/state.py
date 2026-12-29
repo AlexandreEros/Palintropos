@@ -9,7 +9,8 @@ draws the result; :meth:`State.selection` is the engine's language, where a slic
 Frequency is a coordinate that has no role until it is asked for (:meth:`State.set_frequency`). It then takes
 the role time had, and time says where the window lies that the frequencies are found in: a slice is one
 place of it, an axis all of them, a mean the whole range, in one window or in several (:attr:`State.window`).
-The frequency 0 is the mean of the window, unless mean and trend are removed first (:attr:`State.detrend`).
+Its range chooses the periods of an axis, of a sum of power and of the signal (:attr:`State.signal`), which is the quantity
+itself with only those periods in it. The frequency 0 is the mean of the window, unless mean and trend are removed first (:attr:`State.detrend`).
 """
 from __future__ import annotations
 
@@ -86,6 +87,7 @@ class State:
         #: (magnitude as opacity, phase as hue) or coherence; and for each of them, whether in log10
         self._views = dict(grid="amplitude", spectral="power")
         self._logs = dict(grid=dict(power=True, amplitude=False, coherence=False), spectral=dict(power=True, amplitude=True))
+        self._logs["grid"]["signal"] = False
         self._mem = dict(spectral=dict(chosen=dict(time="slice", frequency="none", vertical="slice", latitude="x",
                                                    longitude="reduce"),
                                        played=list(COORDS),
@@ -306,7 +308,17 @@ class State:
     @property
     def waves(self):
         """The values are power, magnitude or coherence, not those of the quantity."""
-        return self.spectral or self.periodic
+        return self.spectral or self.periodic and not self.signal
+
+    @property
+    def signal(self):
+        """The plot shows the quantity itself, with only the periods of the range in it."""
+        return self.periodic and self.spec_value == "signal"
+
+    @property
+    def signed(self):
+        """The values lie about zero: those of the quantity do, or its mean is not in them."""
+        return not self.waves and (self.q.signed or self.signal and (self.detrend or self.rng["frequency"][0] > 0))
 
     @property
     def spec_value(self):
@@ -322,7 +334,7 @@ class State:
 
     @spec_log.setter
     def spec_log(self, on):
-        self._logs[self.domain][self.spec_value] = on and self.spec_value != "coherence"
+        self._logs[self.domain][self.spec_value] = on and self.spec_value not in ("coherence", "signal")
 
     @property
     def span(self) -> int:
@@ -335,7 +347,8 @@ class State:
         N = self.span
         whole = self.chosen["time"] == "reduce" and self.spec_value != "coherence"
         n = self.window or (N if whole else max(N // 8, 2 * periods.LEAST))
-        return max(min(n, N if whole or self.chosen["time"] == "slice" else N // 2), min(periods.LEAST, N))
+        n = max(min(n, N if whole or self.chosen["time"] == "slice" else N // 2), min(periods.LEAST, N))
+        return n - (self.spec_value == "signal" and 1 - n % 2)       # as periods.windows takes them
 
     def set_window(self, f):
         """The window at the fraction ``f`` of its slider, whose scale is logarithmic."""
@@ -360,6 +373,9 @@ class State:
         v = self.value["frequency"]
         if v == 0 and self.has_mean:
             return 0.0
+        if self.snap:                          # N: what an axis has a cell for
+            f = periods.frequencies(self.states, self.dt, self.spectral, self.detrend)
+            return float(f[np.abs(f - v).argmin()])
         size = min(max(abs(v), self.slowest()), 0.5 / self.dt)
         return math.copysign(size, v) if self.spectral else size
 
@@ -399,6 +415,12 @@ class State:
             if self.chosen["time"] in ("x", "y") and self.chosen["frequency"] == "slice":
                 self.chosen["frequency"] = self.chosen["time"]
             self.chosen["time"], self.op["time"], found = "reduce", "mean", True
+        if self.signal:                        # its periods are summed, and time takes the place they had
+            f, t = self.chosen["frequency"], self.chosen["time"]
+            if f in ("x", "y") or t == "reduce":
+                self.chosen["time"] = f if f in ("x", "y") else "slice"
+            self.chosen["frequency"], self.op["frequency"] = "reduce", "mean"
+            found = found or f != "reduce"
         for c in COORDS:
             if self.role[c] == "reduce" and not self.allowed(c, self.op[c])[0]:
                 found = True
@@ -549,7 +571,14 @@ class State:
         if self.role[c] == "none":
             why = self.no_periods() if c == "frequency" else "absent for this quantity"
             return not why, why
-        if self.periodic and self.spec_value != "power":
+        if self.signal:
+            if c == "frequency":
+                return button == "mean", "" if button == "mean" else "a signal is the sum of a range of periods"
+            if c == "time" and button in REDUCTIONS:
+                return False, "a signal is at one time or along it: a slice or an axis"
+            if button in ("min", "max"):
+                return False, "of a signal only the means are taken, before it is filtered"
+        elif self.periodic and self.spec_value != "power":
             if c == "time" and self.spec_value == "coherence" and button != "mean":
                 return False, "coherence compares windows over the range of time: that is its mean"
             if button in REDUCTIONS and (c == "frequency" or button != "mean"):
@@ -626,7 +655,7 @@ class State:
     def mass_applies(self):
         """p_s weights are on and mean something here: a sigma-level quantity of a PE archive
         with a latitude or longitude reduction."""
-        return (self.mass and not self.waves and self.info.vertical == "σ" and has_vertical(self.info, self.q) and not self.info.gridded
+        return (self.mass and not self.waves and not self.periodic and self.info.vertical == "σ" and has_vertical(self.info, self.q) and not self.info.gridded
                 and "ln_ps" in self.info.fields
                 and any(self.role[c] == "reduce" for c in ("latitude", "longitude")))
 
@@ -639,7 +668,7 @@ class State:
         if self.spectral:
             sel["domain"] = "spectral"
         S, role = self.info.times.size, self.role
-        if self.waves:
+        if self.waves or self.periodic:
             sel.update(value=self.spec_value, scale="log" if self.spec_log else "linear")
         if self.periodic:
             if self.states < self.span:
@@ -665,6 +694,8 @@ class State:
                         part["op"] = "sum" if self.op[c] == "mean" else self.op[c]
                     if self.limited(c):
                         part["first"], part["last"] = self.rng[c]
+                        if r in ("x", "y") and self.spec_value == "power":
+                            part["beyond"] = True          # what the range leaves out, summed
                 sel[c] = part
                 continue
             if self.coord(c) != c:                        # degree n or order m
