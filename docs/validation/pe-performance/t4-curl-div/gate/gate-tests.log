@@ -1,0 +1,234 @@
+.................FFFFFFF................................................ [ 55%]
+.......................................................sss               [100%]
+=================================== FAILURES ===================================
+____________ test_the_batch_is_the_per_level_operator[T21L25-False] ____________
+
+shape = 'T21L25', truncate = False
+
+    @pytest.mark.parametrize("truncate", [False, True])
+    @pytest.mark.parametrize("shape", SHAPES)
+    def test_the_batch_is_the_per_level_operator(shape, truncate):
+        cp = _cupy()
+        *grid, K = SHAPES[shape]
+>       _assert_per_level_values(cp, _operators(*grid), K, truncate)
+
+tests/test_spectral_curl_div.py:229: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+cp = <module 'cupy' from '/usr/local/lib/python3.13/dist-packages/cupy/__init__.py'>
+so = <tropoi.spatial.operators.spectral_operators.SpectralOperators object at 0x7db4bbf29550>
+K = 25, truncate = False
+
+    def _assert_per_level_values(cp, so, K, truncate):
+        """Equal values. CuPy divides a complex array by a real R as a complex
+        division, which is the multiplication by fl(1/R) exactly when
+        R * fl(1/R) == 1; at such a radius the native step reproduces the CuPy
+        operations. Values are compared, not bytes: CuPy's promoted complex
+        products give some of the zeros (curl_00, the imaginary parts at m = 0)
+        a negative sign."""
+>       assert so.R * (1.0 / so.R) == 1.0, "the comparison is exact only at such a radius"
+E       AssertionError: the comparison is exact only at such a radius
+E       assert (6367354.690444991 * (1.0 / 6367354.690444991)) == 1.0
+E        +  where 6367354.690444991 = <tropoi.spatial.operators.spectral_operators.SpectralOperators object at 0x7db4bbf29550>.R
+E        +  and   6367354.690444991 = <tropoi.spatial.operators.spectral_operators.SpectralOperators object at 0x7db4bbf29550>.R
+
+tests/test_spectral_curl_div.py:216: AssertionError
+____________ test_the_batch_is_the_per_level_operator[T21L25-True] _____________
+
+shape = 'T21L25', truncate = True
+
+    @pytest.mark.parametrize("truncate", [False, True])
+    @pytest.mark.parametrize("shape", SHAPES)
+    def test_the_batch_is_the_per_level_operator(shape, truncate):
+        cp = _cupy()
+        *grid, K = SHAPES[shape]
+>       _assert_per_level_values(cp, _operators(*grid), K, truncate)
+
+tests/test_spectral_curl_div.py:229: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+cp = <module 'cupy' from '/usr/local/lib/python3.13/dist-packages/cupy/__init__.py'>
+so = <tropoi.spatial.operators.spectral_operators.SpectralOperators object at 0x7db4ba38d590>
+K = 25, truncate = True
+
+    def _assert_per_level_values(cp, so, K, truncate):
+        """Equal values. CuPy divides a complex array by a real R as a complex
+        division, which is the multiplication by fl(1/R) exactly when
+        R * fl(1/R) == 1; at such a radius the native step reproduces the CuPy
+        operations. Values are compared, not bytes: CuPy's promoted complex
+        products give some of the zeros (curl_00, the imaginary parts at m = 0)
+        a negative sign."""
+>       assert so.R * (1.0 / so.R) == 1.0, "the comparison is exact only at such a radius"
+E       AssertionError: the comparison is exact only at such a radius
+E       assert (6367354.690444991 * (1.0 / 6367354.690444991)) == 1.0
+E        +  where 6367354.690444991 = <tropoi.spatial.operators.spectral_operators.SpectralOperators object at 0x7db4ba38d590>.R
+E        +  and   6367354.690444991 = <tropoi.spatial.operators.spectral_operators.SpectralOperators object at 0x7db4ba38d590>.R
+
+tests/test_spectral_curl_div.py:216: AssertionError
+____________ test_the_batch_is_the_per_level_operator[T21L40-False] ____________
+
+shape = 'T21L40', truncate = False
+
+    @pytest.mark.parametrize("truncate", [False, True])
+    @pytest.mark.parametrize("shape", SHAPES)
+    def test_the_batch_is_the_per_level_operator(shape, truncate):
+        cp = _cupy()
+        *grid, K = SHAPES[shape]
+>       _assert_per_level_values(cp, _operators(*grid), K, truncate)
+
+tests/test_spectral_curl_div.py:229: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+cp = <module 'cupy' from '/usr/local/lib/python3.13/dist-packages/cupy/__init__.py'>
+so = <tropoi.spatial.operators.spectral_operators.SpectralOperators object at 0x7db4ba38de50>
+K = 40, truncate = False
+
+    def _assert_per_level_values(cp, so, K, truncate):
+        """Equal values. CuPy divides a complex array by a real R as a complex
+        division, which is the multiplication by fl(1/R) exactly when
+        R * fl(1/R) == 1; at such a radius the native step reproduces the CuPy
+        operations. Values are compared, not bytes: CuPy's promoted complex
+        products give some of the zeros (curl_00, the imaginary parts at m = 0)
+        a negative sign."""
+>       assert so.R * (1.0 / so.R) == 1.0, "the comparison is exact only at such a radius"
+E       AssertionError: the comparison is exact only at such a radius
+E       assert (6367354.690444991 * (1.0 / 6367354.690444991)) == 1.0
+E        +  where 6367354.690444991 = <tropoi.spatial.operators.spectral_operators.SpectralOperators object at 0x7db4ba38de50>.R
+E        +  and   6367354.690444991 = <tropoi.spatial.operators.spectral_operators.SpectralOperators object at 0x7db4ba38de50>.R
+
+tests/test_spectral_curl_div.py:216: AssertionError
+____________ test_the_batch_is_the_per_level_operator[T21L40-True] _____________
+
+shape = 'T21L40', truncate = True
+
+    @pytest.mark.parametrize("truncate", [False, True])
+    @pytest.mark.parametrize("shape", SHAPES)
+    def test_the_batch_is_the_per_level_operator(shape, truncate):
+        cp = _cupy()
+        *grid, K = SHAPES[shape]
+>       _assert_per_level_values(cp, _operators(*grid), K, truncate)
+
+tests/test_spectral_curl_div.py:229: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+cp = <module 'cupy' from '/usr/local/lib/python3.13/dist-packages/cupy/__init__.py'>
+so = <tropoi.spatial.operators.spectral_operators.SpectralOperators object at 0x7db4b9f38180>
+K = 40, truncate = True
+
+    def _assert_per_level_values(cp, so, K, truncate):
+        """Equal values. CuPy divides a complex array by a real R as a complex
+        division, which is the multiplication by fl(1/R) exactly when
+        R * fl(1/R) == 1; at such a radius the native step reproduces the CuPy
+        operations. Values are compared, not bytes: CuPy's promoted complex
+        products give some of the zeros (curl_00, the imaginary parts at m = 0)
+        a negative sign."""
+>       assert so.R * (1.0 / so.R) == 1.0, "the comparison is exact only at such a radius"
+E       AssertionError: the comparison is exact only at such a radius
+E       assert (6367354.690444991 * (1.0 / 6367354.690444991)) == 1.0
+E        +  where 6367354.690444991 = <tropoi.spatial.operators.spectral_operators.SpectralOperators object at 0x7db4b9f38180>.R
+E        +  and   6367354.690444991 = <tropoi.spatial.operators.spectral_operators.SpectralOperators object at 0x7db4b9f38180>.R
+
+tests/test_spectral_curl_div.py:216: AssertionError
+____________ test_the_batch_is_the_per_level_operator[T42L20-False] ____________
+
+shape = 'T42L20', truncate = False
+
+    @pytest.mark.parametrize("truncate", [False, True])
+    @pytest.mark.parametrize("shape", SHAPES)
+    def test_the_batch_is_the_per_level_operator(shape, truncate):
+        cp = _cupy()
+        *grid, K = SHAPES[shape]
+>       _assert_per_level_values(cp, _operators(*grid), K, truncate)
+
+tests/test_spectral_curl_div.py:229: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+cp = <module 'cupy' from '/usr/local/lib/python3.13/dist-packages/cupy/__init__.py'>
+so = <tropoi.spatial.operators.spectral_operators.SpectralOperators object at 0x7db4b9f38b00>
+K = 20, truncate = False
+
+    def _assert_per_level_values(cp, so, K, truncate):
+        """Equal values. CuPy divides a complex array by a real R as a complex
+        division, which is the multiplication by fl(1/R) exactly when
+        R * fl(1/R) == 1; at such a radius the native step reproduces the CuPy
+        operations. Values are compared, not bytes: CuPy's promoted complex
+        products give some of the zeros (curl_00, the imaginary parts at m = 0)
+        a negative sign."""
+>       assert so.R * (1.0 / so.R) == 1.0, "the comparison is exact only at such a radius"
+E       AssertionError: the comparison is exact only at such a radius
+E       assert (6367354.690444991 * (1.0 / 6367354.690444991)) == 1.0
+E        +  where 6367354.690444991 = <tropoi.spatial.operators.spectral_operators.SpectralOperators object at 0x7db4b9f38b00>.R
+E        +  and   6367354.690444991 = <tropoi.spatial.operators.spectral_operators.SpectralOperators object at 0x7db4b9f38b00>.R
+
+tests/test_spectral_curl_div.py:216: AssertionError
+____________ test_the_batch_is_the_per_level_operator[T42L20-True] _____________
+
+shape = 'T42L20', truncate = True
+
+    @pytest.mark.parametrize("truncate", [False, True])
+    @pytest.mark.parametrize("shape", SHAPES)
+    def test_the_batch_is_the_per_level_operator(shape, truncate):
+        cp = _cupy()
+        *grid, K = SHAPES[shape]
+>       _assert_per_level_values(cp, _operators(*grid), K, truncate)
+
+tests/test_spectral_curl_div.py:229: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+cp = <module 'cupy' from '/usr/local/lib/python3.13/dist-packages/cupy/__init__.py'>
+so = <tropoi.spatial.operators.spectral_operators.SpectralOperators object at 0x7db4ba3d60f0>
+K = 20, truncate = True
+
+    def _assert_per_level_values(cp, so, K, truncate):
+        """Equal values. CuPy divides a complex array by a real R as a complex
+        division, which is the multiplication by fl(1/R) exactly when
+        R * fl(1/R) == 1; at such a radius the native step reproduces the CuPy
+        operations. Values are compared, not bytes: CuPy's promoted complex
+        products give some of the zeros (curl_00, the imaginary parts at m = 0)
+        a negative sign."""
+>       assert so.R * (1.0 / so.R) == 1.0, "the comparison is exact only at such a radius"
+E       AssertionError: the comparison is exact only at such a radius
+E       assert (6367354.690444991 * (1.0 / 6367354.690444991)) == 1.0
+E        +  where 6367354.690444991 = <tropoi.spatial.operators.spectral_operators.SpectralOperators object at 0x7db4ba3d60f0>.R
+E        +  and   6367354.690444991 = <tropoi.spatial.operators.spectral_operators.SpectralOperators object at 0x7db4ba3d60f0>.R
+
+tests/test_spectral_curl_div.py:216: AssertionError
+________ test_the_batch_on_the_geodesic_grid_is_the_per_level_operator _________
+
+    def test_the_batch_on_the_geodesic_grid_is_the_per_level_operator():
+        cp = _cupy()
+>       _assert_per_level_values(cp, _operators(10, None, None, grid_type="geodesic"), 6, True)
+
+tests/test_spectral_curl_div.py:234: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+cp = <module 'cupy' from '/usr/local/lib/python3.13/dist-packages/cupy/__init__.py'>
+so = <tropoi.spatial.operators.spectral_operators.SpectralOperators object at 0x7db4f5d42be0>
+K = 6, truncate = True
+
+    def _assert_per_level_values(cp, so, K, truncate):
+        """Equal values. CuPy divides a complex array by a real R as a complex
+        division, which is the multiplication by fl(1/R) exactly when
+        R * fl(1/R) == 1; at such a radius the native step reproduces the CuPy
+        operations. Values are compared, not bytes: CuPy's promoted complex
+        products give some of the zeros (curl_00, the imaginary parts at m = 0)
+        a negative sign."""
+>       assert so.R * (1.0 / so.R) == 1.0, "the comparison is exact only at such a radius"
+E       AssertionError: the comparison is exact only at such a radius
+E       assert (6367354.690444991 * (1.0 / 6367354.690444991)) == 1.0
+E        +  where 6367354.690444991 = <tropoi.spatial.operators.spectral_operators.SpectralOperators object at 0x7db4f5d42be0>.R
+E        +  and   6367354.690444991 = <tropoi.spatial.operators.spectral_operators.SpectralOperators object at 0x7db4f5d42be0>.R
+
+tests/test_spectral_curl_div.py:216: AssertionError
+=========================== short test summary info ============================
+FAILED tests/test_spectral_curl_div.py::test_the_batch_is_the_per_level_operator[T21L25-False]
+FAILED tests/test_spectral_curl_div.py::test_the_batch_is_the_per_level_operator[T21L25-True]
+FAILED tests/test_spectral_curl_div.py::test_the_batch_is_the_per_level_operator[T21L40-False]
+FAILED tests/test_spectral_curl_div.py::test_the_batch_is_the_per_level_operator[T21L40-True]
+FAILED tests/test_spectral_curl_div.py::test_the_batch_is_the_per_level_operator[T42L20-False]
+FAILED tests/test_spectral_curl_div.py::test_the_batch_is_the_per_level_operator[T42L20-True]
+FAILED tests/test_spectral_curl_div.py::test_the_batch_on_the_geodesic_grid_is_the_per_level_operator
+SKIPPED [1] tests/test_pe_structure.py:42: Missing archive: /content/w/cand/runs/dev-thai-ben2-ck-heated-T21L40-f44c039-layer-linear-dt600-30d
+SKIPPED [1] tests/test_pe_structure.py:42: Missing archive: /content/w/cand/runs/dev-thai-ben2-ck-heated-T21L40-f44c039-layer-linear-dt600-spongeB-120d-from-d030
+SKIPPED [1] tests/test_pe_structure.py:143: Missing archive: /content/w/cand/runs/hs-T42L20-prod-002
+7 failed, 120 passed, 3 skipped in 40.08s

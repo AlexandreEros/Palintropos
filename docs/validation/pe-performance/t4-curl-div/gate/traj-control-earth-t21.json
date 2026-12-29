@@ -1,0 +1,37 @@
+{
+ "case": "earth-t21",
+ "head": "e6c8a0d4e99033bbae54d6a2c7bcf5fbbb1e2c08",
+ "dirty": false,
+ "config_sha256": "748cec4b170c40a170cb14efbd6bac2e59618be54fafe6c7bc4a84ead23dd2be",
+ "cupy": "14.0.1",
+ "device": "Tesla T4",
+ "warm": 6,
+ "steps": 72,
+ "after_warm": {
+  "step": 6,
+  "coupling/radiation/fluxes/heating": "a4edbe8721ee3afe0c9b864aa6704c69f82fee46aef406c3e9723bb1d97749ae",
+  "coupling/radiation/fluxes/lw_down": "6a98fdc29ced1f5390dccadf51211d11c5a68c390338a5e5db892bbf60e78dc5",
+  "coupling/radiation/fluxes/lw_up": "e3eb2f3a5654acff2d683931d6c4cdad72adae2a404196c48d55cbf9bb27f5b5",
+  "coupling/radiation/fluxes/sw_down": "12fe42c4287b014e81e8737e035c20e68a6a29a652f79de59406175c43676281",
+  "coupling/radiation/fluxes/sw_down_direct": "12fe42c4287b014e81e8737e035c20e68a6a29a652f79de59406175c43676281",
+  "coupling/radiation/fluxes/sw_up": "20f78d682c9791d4d15174f11fbac2f654988abf0c314a52cc25603dc484321d",
+  "coupling/surface_temperature": "4770533d1887299f1e6033ecbf1f3d8d65ff469ed316b74b9fd9d960b315fa17",
+  "x_curr": "661886c317da7ae5fb694b9f97533c262ed21ae758d170d2598856c4f36873d2",
+  "x_prev": "2a1006ba67e493f3836367d40bebbd890e5b6e8fbe66fb4ffcf933cadbfec8bb",
+  "all": "6a165aa1d7d0ba2576286aa4c8ad135bc82255b7a6378dca4c4cdff1838f8513"
+ },
+ "after_steps": {
+  "step": 78,
+  "coupling/radiation/fluxes/heating": "0b076c4e79dae0cf27e782954e5e95de753cb4d1840bffc08852187105e10f47",
+  "coupling/radiation/fluxes/lw_down": "5aad3eb59bb7bc4c6a0807470184c782c3d73fe9098fd8348e43ceceb7174f89",
+  "coupling/radiation/fluxes/lw_up": "ee00fdc5663c9475e3f2462721e08d4907ff080bfccfd32ee38f92682791793b",
+  "coupling/radiation/fluxes/sw_down": "12fe42c4287b014e81e8737e035c20e68a6a29a652f79de59406175c43676281",
+  "coupling/radiation/fluxes/sw_down_direct": "12fe42c4287b014e81e8737e035c20e68a6a29a652f79de59406175c43676281",
+  "coupling/radiation/fluxes/sw_up": "20f78d682c9791d4d15174f11fbac2f654988abf0c314a52cc25603dc484321d",
+  "coupling/surface_temperature": "fcdbe0ff4a2bd1c9b15b7d7d90df67a7b7714dae3aee42084211707410bd763b",
+  "x_curr": "b62cb0d20e226bd9037f7efc744767c9972062fee1e98c80742beac0aead8e02",
+  "x_prev": "4f8d18d2e01dd736b54595faaf2eb0c21d61eb44d57212132c5e79deaae17135",
+  "all": "fb8e29f8d8c4545af1ced567b9a76ca6a7a8332282dedbaaa21064de83318c58"
+ },
+ "seconds": 8.18922980100001
+}

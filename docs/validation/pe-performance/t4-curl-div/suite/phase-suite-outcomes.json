@@ -1,0 +1,95 @@
+{
+ "phase": "suite",
+ "ok": true,
+ "outcomes": [
+  {
+   "tree": "main",
+   "cmd": "python -m pytest -q -m 'not slow' -p no:cacheprovider -rfE tests/test_airless_accumulate.py tests/test_atmosphere_view.py tests/test_boundary_layer.py tests/test_colab_phase_driver.py tests/test_cuda_libraries.py tests/test_custom_preparation_gpu.py tests/test_deprecated_paths.py tests/test_experiments.py tests/test_gpu_viewer_card.py tests/test_gpu_viewer_launch.py tests/test_gpu_viewer_state.py tests/test_grid_interpolation.py tests/test_held_suarez_experiment.py tests/test_held_suarez_scheme.py tests/test_interactive_streamlines.py tests/test_latlon_transform.py tests/test_mars_evolving_capsule.py tests/test_orthogonality.py tests/test_pe_initial_conditions.py tests/test_pe_prepared_terrain.py tests/test_pe_runner.py tests/test_pe_tendency.py tests/test_planet_one_airless.py tests/test_pressure_surface_view.py tests/test_r3_fine_product.py tests/test_radiation_ktable_config.py tests/test_radiative_spinup.py tests/test_saved_run_api.py tests/test_saved_run_provenance.py tests/test_sh_basis_kernel.py tests/test_sigma_surfaces.py tests/test_spectral_complexity.py tests/test_spherical_harmonics_compare.py tests/test_substrate_native.py tests/test_swe_topography.py tests/test_terrain_import_gpu.py tests/test_viewer_airless.py tests/test_viewer_density.py tests/test_viewer_links_browser.py tests/test_viewer_reskin_browser.py tests/test_viewer_streamfunction_browser.py tests/test_visualization.py",
+   "log": "suite-main-0.log",
+   "rc": 0,
+   "ok": true
+  },
+  {
+   "tree": "cand",
+   "cmd": "python -m pytest -q -m 'not slow' -p no:cacheprovider -rfE tests/test_airless_accumulate.py tests/test_atmosphere_view.py tests/test_boundary_layer.py tests/test_colab_phase_driver.py tests/test_cuda_libraries.py tests/test_custom_preparation_gpu.py tests/test_deprecated_paths.py tests/test_experiments.py tests/test_gpu_viewer_card.py tests/test_gpu_viewer_launch.py tests/test_gpu_viewer_state.py tests/test_grid_interpolation.py tests/test_held_suarez_experiment.py tests/test_held_suarez_scheme.py tests/test_interactive_streamlines.py tests/test_latlon_transform.py tests/test_mars_evolving_capsule.py tests/test_orthogonality.py tests/test_pe_initial_conditions.py tests/test_pe_prepared_terrain.py tests/test_pe_runner.py tests/test_pe_tendency.py tests/test_planet_one_airless.py tests/test_pressure_surface_view.py tests/test_r3_fine_product.py tests/test_radiation_ktable_config.py tests/test_radiative_spinup.py tests/test_saved_run_api.py tests/test_saved_run_provenance.py tests/test_sh_basis_kernel.py tests/test_sigma_surfaces.py tests/test_spectral_complexity.py tests/test_spherical_harmonics_compare.py tests/test_substrate_native.py tests/test_swe_topography.py tests/test_terrain_import_gpu.py tests/test_viewer_airless.py tests/test_viewer_density.py tests/test_viewer_links_browser.py tests/test_viewer_reskin_browser.py tests/test_viewer_streamfunction_browser.py tests/test_visualization.py",
+   "log": "suite-cand-0.log",
+   "rc": 0,
+   "ok": true
+  },
+  {
+   "tree": "main",
+   "cmd": "python -m pytest -q -m 'not slow' -p no:cacheprovider -rfE tests/test_airless_quadrature.py tests/test_backend_parity.py tests/test_boundary_layer_winds.py tests/test_column_diffusion_native.py tests/test_custom_examples.py tests/test_custom_runs.py tests/test_diagnostics.py tests/test_external_gcm.py tests/test_gpu_viewer_cascade.py tests/test_gpu_viewer_layout.py tests/test_gpu_viewer_surfaces.py tests/test_heat_capacity_laws.py tests/test_held_suarez_forcing.py tests/test_illumination_geometry.py tests/test_laplacian_eigenvalues.py tests/test_layered_maps.py tests/test_monin_obukhov.py tests/test_pe_acceptance.py tests/test_pe_orographic_rest.py tests/test_pe_pressure_surface.py tests/test_pe_snapshot_levels.py tests/test_pe_visualization.py tests/test_planet_one_heat1d.py tests/test_primitive_equations.py tests/test_r5_spectral_eta.py tests/test_radiation_native.py tests/test_readme_figure_recipe.py tests/test_saved_run_compat.py tests/test_saved_run_review_fixes.py tests/test_shallow_water.py tests/test_sky_view.py tests/test_spectral_encoding.py tests/test_steppers.py tests/test_substrate_nonlinear.py tests/test_terrain_examples.py tests/test_thai_vertical_coherence.py tests/test_viewer_ben2_acceptance.py tests/test_viewer_explorer_browser.py tests/test_viewer_local_browser.py tests/test_viewer_selection.py tests/test_viewer_wind_browser.py tests/test_w5_canonical_capsule.py",
+   "log": "suite-main-1.log",
+   "rc": 1,
+   "ok": true,
+   "expected": "pytest: tests ran and some failed",
+   "artifact_verified": true
+  },
+  {
+   "tree": "cand",
+   "cmd": "python -m pytest -q -m 'not slow' -p no:cacheprovider -rfE tests/test_airless_quadrature.py tests/test_backend_parity.py tests/test_boundary_layer_winds.py tests/test_column_diffusion_native.py tests/test_custom_examples.py tests/test_custom_runs.py tests/test_diagnostics.py tests/test_external_gcm.py tests/test_gpu_viewer_cascade.py tests/test_gpu_viewer_layout.py tests/test_gpu_viewer_surfaces.py tests/test_heat_capacity_laws.py tests/test_held_suarez_forcing.py tests/test_illumination_geometry.py tests/test_laplacian_eigenvalues.py tests/test_layered_maps.py tests/test_monin_obukhov.py tests/test_pe_acceptance.py tests/test_pe_orographic_rest.py tests/test_pe_pressure_surface.py tests/test_pe_snapshot_levels.py tests/test_pe_visualization.py tests/test_planet_one_heat1d.py tests/test_primitive_equations.py tests/test_r5_spectral_eta.py tests/test_radiation_native.py tests/test_readme_figure_recipe.py tests/test_saved_run_compat.py tests/test_saved_run_review_fixes.py tests/test_shallow_water.py tests/test_sky_view.py tests/test_spectral_encoding.py tests/test_steppers.py tests/test_substrate_nonlinear.py tests/test_terrain_examples.py tests/test_thai_vertical_coherence.py tests/test_viewer_ben2_acceptance.py tests/test_viewer_explorer_browser.py tests/test_viewer_local_browser.py tests/test_viewer_selection.py tests/test_viewer_wind_browser.py tests/test_w5_canonical_capsule.py",
+   "log": "suite-cand-1.log",
+   "rc": 1,
+   "ok": true,
+   "expected": "pytest: tests ran and some failed",
+   "artifact_verified": true
+  },
+  {
+   "tree": "main",
+   "cmd": "python -m pytest -q -m 'not slow' -p no:cacheprovider -rfE tests/test_airless_transient.py tests/test_batched_spectral_derivatives.py tests/test_bve_cli_fallback.py tests/test_conductive_surface.py tests/test_custom_initial_states.py tests/test_custom_specifications.py tests/test_energy_flux.py tests/test_fork.py tests/test_gpu_viewer_controls.py tests/test_gpu_viewer_overlays.py tests/test_gpu_viewer_terrain.py tests/test_held_suarez_climate.py tests/test_held_suarez_notebook.py tests/test_interactive_height_view.py tests/test_latlon_backend.py tests/test_layout.py tests/test_no_unreferenced_functions.py tests/test_pe_diagnostics.py tests/test_pe_orographic_thermal_wave.py tests/test_pe_retained_truncation.py tests/test_pe_snapshots.py tests/test_physics_columns.py tests/test_planet_one_view.py tests/test_provenance.py tests/test_radiation_evidence.py tests/test_radiation_twostream.py tests/test_run_directory.py tests/test_saved_run_overview.py tests/test_semi_implicit.py tests/test_sigma_column_native.py tests/test_sky_view_browser.py tests/test_spectral_operators.py tests/test_substrate.py tests/test_support_characterization.py tests/test_terrain_height_functions.py tests/test_trop_capsule.py tests/test_viewer_continuity.py tests/test_viewer_fields.py tests/test_viewer_manifest.py tests/test_viewer_selection_edges.py tests/test_viewer_wind_helmholtz.py tests/test_williamson2.py",
+   "log": "suite-main-2.log",
+   "rc": 1,
+   "ok": true,
+   "expected": "pytest: tests ran and some failed",
+   "artifact_verified": true
+  },
+  {
+   "tree": "cand",
+   "cmd": "python -m pytest -q -m 'not slow' -p no:cacheprovider -rfE tests/test_airless_transient.py tests/test_batched_spectral_derivatives.py tests/test_bve_cli_fallback.py tests/test_conductive_surface.py tests/test_custom_initial_states.py tests/test_custom_specifications.py tests/test_energy_flux.py tests/test_fork.py tests/test_gpu_viewer_controls.py tests/test_gpu_viewer_overlays.py tests/test_gpu_viewer_terrain.py tests/test_held_suarez_climate.py tests/test_held_suarez_notebook.py tests/test_interactive_height_view.py tests/test_latlon_backend.py tests/test_layout.py tests/test_no_unreferenced_functions.py tests/test_pe_diagnostics.py tests/test_pe_orographic_thermal_wave.py tests/test_pe_retained_truncation.py tests/test_pe_snapshots.py tests/test_physics_columns.py tests/test_planet_one_view.py tests/test_provenance.py tests/test_radiation_evidence.py tests/test_radiation_twostream.py tests/test_run_directory.py tests/test_saved_run_overview.py tests/test_semi_implicit.py tests/test_sigma_column_native.py tests/test_sky_view_browser.py tests/test_spectral_operators.py tests/test_substrate.py tests/test_support_characterization.py tests/test_terrain_height_functions.py tests/test_trop_capsule.py tests/test_viewer_continuity.py tests/test_viewer_fields.py tests/test_viewer_manifest.py tests/test_viewer_selection_edges.py tests/test_viewer_wind_helmholtz.py tests/test_williamson2.py",
+   "log": "suite-cand-2.log",
+   "rc": 1,
+   "ok": true,
+   "expected": "pytest: tests ran and some failed",
+   "artifact_verified": true
+  },
+  {
+   "tree": "main",
+   "cmd": "python -m pytest -q -m 'not slow' -p no:cacheprovider -rfE tests/test_atmosphere_playback_browser.py tests/test_batched_transforms.py tests/test_centred_damping.py tests/test_continuation.py tests/test_custom_preparation.py tests/test_default_discretization.py tests/test_experiment_identity.py tests/test_geometry_generalization.py tests/test_gpu_viewer_drops.py tests/test_gpu_viewer_periods.py tests/test_gray_column_cases.py tests/test_held_suarez_climate_fixture.py tests/test_held_suarez_report.py tests/test_interactive_pressure_view.py tests/test_latlon_run.py tests/test_manifest_notes_identity.py tests/test_numerics_native.py tests/test_pe_height_surface.py tests/test_pe_persistence.py tests/test_pe_run_config.py tests/test_pe_structure.py tests/test_physics_shared.py tests/test_preserved_evidence.py tests/test_published_layout.py tests/test_radiation_kdist.py tests/test_radiative_dynamical.py tests/test_run_execution.py tests/test_saved_run_plotting.py tests/test_separable_transform.py tests/test_sigma_coordinate.py tests/test_spatial_quadrature.py tests/test_spherical_backend.py tests/test_substrate_gpu.py tests/test_swe_runner.py tests/test_terrain_import.py tests/test_truncation_contract.py tests/test_viewer_continuity_browser.py tests/test_viewer_four_coordinates.py tests/test_viewer_reductions.py tests/test_viewer_server.py tests/test_viewer_wind_layer.py tests/test_williamson5.py",
+   "log": "suite-main-3.log",
+   "rc": 0,
+   "ok": true
+  },
+  {
+   "tree": "cand",
+   "cmd": "python -m pytest -q -m 'not slow' -p no:cacheprovider -rfE tests/test_atmosphere_playback_browser.py tests/test_batched_transforms.py tests/test_centred_damping.py tests/test_continuation.py tests/test_custom_preparation.py tests/test_default_discretization.py tests/test_experiment_identity.py tests/test_geometry_generalization.py tests/test_gpu_viewer_drops.py tests/test_gpu_viewer_periods.py tests/test_gray_column_cases.py tests/test_held_suarez_climate_fixture.py tests/test_held_suarez_report.py tests/test_interactive_pressure_view.py tests/test_latlon_run.py tests/test_manifest_notes_identity.py tests/test_numerics_native.py tests/test_pe_height_surface.py tests/test_pe_persistence.py tests/test_pe_run_config.py tests/test_pe_structure.py tests/test_physics_shared.py tests/test_preserved_evidence.py tests/test_published_layout.py tests/test_radiation_kdist.py tests/test_radiative_dynamical.py tests/test_run_execution.py tests/test_saved_run_plotting.py tests/test_separable_transform.py tests/test_sigma_coordinate.py tests/test_spatial_quadrature.py tests/test_spherical_backend.py tests/test_substrate_gpu.py tests/test_swe_runner.py tests/test_terrain_import.py tests/test_truncation_contract.py tests/test_viewer_continuity_browser.py tests/test_viewer_four_coordinates.py tests/test_viewer_reductions.py tests/test_viewer_server.py tests/test_viewer_wind_layer.py tests/test_williamson5.py",
+   "log": "suite-cand-3.log",
+   "rc": 0,
+   "ok": true
+  },
+  {
+   "comparison": "identical failing node IDs (main, cand)",
+   "ok": true,
+   "detail": {
+    "main": 13,
+    "cand": 13,
+    "only_main": [],
+    "only_cand": [],
+    "both": [
+     "FAILED tests/test_custom_examples.py::test_bve_example_prepares_saves_and_reloads_on_the_cpu",
+     "FAILED tests/test_custom_examples.py::test_examples_run_end_to_end[bve]",
+     "FAILED tests/test_custom_examples.py::test_examples_run_end_to_end[swe]",
+     "FAILED tests/test_monin_obukhov.py::test_a_level_below_its_roughness_length_is_lifted_to_it",
+     "FAILED tests/test_monin_obukhov.py::test_stable_option_two_joins_continuously_at_the_transition",
+     "FAILED tests/test_monin_obukhov.py::test_the_monin_obukhov_flux_matches_fhz06_in_the_neutral_limit",
+     "FAILED tests/test_monin_obukhov.py::test_the_similarity_functions_are_one_at_neutral_and_continuous",
+     "FAILED tests/test_saved_run_overview.py::test_default_plot_goes_to_the_runs_assets_and_touches_nothing_else",
+     "FAILED tests/test_saved_run_overview.py::test_psi_contours_of_a_swe_run_share_one_step_and_name_what_they_omit",
+     "FAILED tests/test_saved_run_overview.py::test_psi_for_contours_is_synthesized_exactly_on_the_view_grid",
+     "FAILED tests/test_saved_run_review_fixes.py::test_public_views_cannot_regain_write_access[False]",
+     "FAILED tests/test_terrain_examples.py::test_mars_quickstart_without_cuda_or_raw_data",
+     "FAILED tests/test_terrain_height_functions.py::test_cli_samples_without_cuda_and_explains_the_cuda_step"
+    ]
+   }
+  }
+ ]
+}

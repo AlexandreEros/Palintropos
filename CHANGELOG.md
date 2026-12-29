@@ -250,6 +250,19 @@ software, never a planetary result:
 
 ### Performance
 
+- **The spectral curl and divergence of all levels are one native launch**
+  ([#179]). The coupling step of `SpectralOperators.vector_curl_div_spectral`
+  and `_batch` is portable C++ (`pt/spatial/curl_div.h`, CPU library
+  `tropoi.spatial._curl_div_native`) in place of a Python loop over levels.
+  *Numerical change*: none at radii R with R · fl(1/R) = 1, where the values
+  equal the previous ones; the trajectories of the three T4 cases are bitwise
+  unchanged. At other radii results differ by rounding, within the bound the
+  header derives and `tests/test_spectral_curl_div.py` asserts, so an exact
+  continuation of such a run (`--continue-from`) across this change can be refused.
+  *Performance* (T4, bare step, ms): Held–Suarez T42L20 14.4 → 7.9, Earth
+  T21L25 24.6 → 17.0, THAI T21L40 109.9 → 85.4. Batching the loop in Python
+  recovers nearly all of this. Method and raw outputs are in
+  [t4-curl-div](docs/validation/pe-performance/t4-curl-div/README.md).
 - **The boundary layer synthesizes the winds of all levels in one batch**
   ([#106]). The 4K per-level scalar syntheses become one batched synthesis
   through the dynamics' `_inv_laplacian`, `_stack_derivs` and
@@ -838,3 +851,4 @@ Tagged as `v0.2.0`; no changelog was kept before v0.4.0. Versions before
 [#101]: https://github.com/AlexandreEros/Palintropos/pull/101
 [#104]: https://github.com/AlexandreEros/Palintropos/pull/104
 [#106]: https://github.com/AlexandreEros/Palintropos/pull/106
+[#179]: https://github.com/AlexandreEros/Palintropos/pull/179

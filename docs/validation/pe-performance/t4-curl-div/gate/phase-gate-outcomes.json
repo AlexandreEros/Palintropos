@@ -1,0 +1,100 @@
+{
+ "phase": "gate",
+ "ok": false,
+ "outcomes": [
+  {
+   "tree": "cand",
+   "cmd": "python -m pytest -q -p no:cacheprovider -rfEs tests/test_spectral_curl_div.py tests/test_sigma_column_native.py tests/test_batched_spectral_derivatives.py tests/test_pe_tendency.py tests/test_pe_structure.py",
+   "log": "gate-tests.log",
+   "rc": 1,
+   "ok": false
+  },
+  {
+   "tree": "main",
+   "cmd": "python ../cand/tools/colab/pe_trajectory.py /content/w/out-gate/traj-main-thai-ck-t21.json thai-ck-t21 --warm 6 --steps 72",
+   "log": "traj-main-thai-ck-t21.log",
+   "rc": 0,
+   "ok": true
+  },
+  {
+   "tree": "control",
+   "cmd": "python ../cand/tools/colab/pe_trajectory.py /content/w/out-gate/traj-control-thai-ck-t21.json thai-ck-t21 --warm 6 --steps 72",
+   "log": "traj-control-thai-ck-t21.log",
+   "rc": 0,
+   "ok": true
+  },
+  {
+   "tree": "cand",
+   "cmd": "python ../cand/tools/colab/pe_trajectory.py /content/w/out-gate/traj-cand-thai-ck-t21.json thai-ck-t21 --warm 6 --steps 72",
+   "log": "traj-cand-thai-ck-t21.log",
+   "rc": 0,
+   "ok": true
+  },
+  {
+   "tree": "main",
+   "cmd": "python ../cand/tools/colab/pe_trajectory.py /content/w/out-gate/traj-main-earth-t21.json earth-t21 --warm 6 --steps 72",
+   "log": "traj-main-earth-t21.log",
+   "rc": 0,
+   "ok": true
+  },
+  {
+   "tree": "control",
+   "cmd": "python ../cand/tools/colab/pe_trajectory.py /content/w/out-gate/traj-control-earth-t21.json earth-t21 --warm 6 --steps 72",
+   "log": "traj-control-earth-t21.log",
+   "rc": 0,
+   "ok": true
+  },
+  {
+   "tree": "cand",
+   "cmd": "python ../cand/tools/colab/pe_trajectory.py /content/w/out-gate/traj-cand-earth-t21.json earth-t21 --warm 6 --steps 72",
+   "log": "traj-cand-earth-t21.log",
+   "rc": 0,
+   "ok": true
+  },
+  {
+   "tree": "main",
+   "cmd": "python ../cand/tools/colab/pe_trajectory.py /content/w/out-gate/traj-main-hs-t42l20.json hs-t42l20 --warm 6 --steps 72",
+   "log": "traj-main-hs-t42l20.log",
+   "rc": 0,
+   "ok": true
+  },
+  {
+   "tree": "control",
+   "cmd": "python ../cand/tools/colab/pe_trajectory.py /content/w/out-gate/traj-control-hs-t42l20.json hs-t42l20 --warm 6 --steps 72",
+   "log": "traj-control-hs-t42l20.log",
+   "rc": 0,
+   "ok": true
+  },
+  {
+   "tree": "cand",
+   "cmd": "python ../cand/tools/colab/pe_trajectory.py /content/w/out-gate/traj-cand-hs-t42l20.json hs-t42l20 --warm 6 --steps 72",
+   "log": "traj-cand-hs-t42l20.log",
+   "rc": 0,
+   "ok": true
+  },
+  {
+   "comparison": "trajectories identical (6 + 72 steps; main, control, cand)",
+   "ok": true,
+   "detail": {
+    "hs-t42l20": {
+     "main": "be2aee7f8f0d94ee",
+     "control": "be2aee7f8f0d94ee",
+     "cand": "be2aee7f8f0d94ee",
+     "identical": true
+    },
+    "earth-t21": {
+     "main": "fb8e29f8d8c4545a",
+     "control": "fb8e29f8d8c4545a",
+     "cand": "fb8e29f8d8c4545a",
+     "identical": true
+    },
+    "thai-ck-t21": {
+     "main": "8e952b7a17635b5d",
+     "control": "8e952b7a17635b5d",
+     "cand": "8e952b7a17635b5d",
+     "identical": true
+    }
+   }
+  }
+ ]
+}
