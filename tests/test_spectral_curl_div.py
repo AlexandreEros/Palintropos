@@ -210,9 +210,9 @@ def _per_level(cp, so, f_east, f_north, truncate):
 
 def _assert_per_level_values(cp, so, K, truncate):
     """Equal values. CuPy divides a complex array by a real R as a complex
-    division, which is the multiplication by fl(1/R) exactly when
-    R * fl(1/R) == 1; at such a radius the native step reproduces the CuPy
-    operations. Values are compared, not bytes: CuPy's promoted complex
+    division, which was measured (CuPy 13.4.1 and 14.0.1) to equal the
+    multiplication by fl(1/R) when R * fl(1/R) == 1; at such a radius the
+    native step reproduces the CuPy operations. Values are compared, not bytes: CuPy's promoted complex
     products give some of the zeros (curl_00, the imaginary parts at m = 0)
     a negative sign."""
     assert so.R * (1.0 / so.R) == 1.0, "the comparison is exact only at such a radius"

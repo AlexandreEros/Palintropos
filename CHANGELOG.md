@@ -254,9 +254,8 @@ software, never a planetary result:
   ([#179]). The coupling step of `SpectralOperators.vector_curl_div_spectral`
   and `_batch` is portable C++ (`pt/spatial/curl_div.h`, CPU library
   `tropoi.spatial._curl_div_native`) in place of a Python loop over levels.
-  *Numerical change*: none at radii R with R · fl(1/R) = 1, where the values
-  equal the previous ones; the trajectories of the three T4 cases are bitwise
-  unchanged. At other radii results differ by rounding, within the bound the
+  *Numerical change*: none measured at radii R with R · fl(1/R) = 1; the
+  trajectories of the three T4 cases are bitwise unchanged. At other radii results differ by rounding, within the bound the
   header derives and `tests/test_spectral_curl_div.py` asserts, so an exact
   continuation of such a run (`--continue-from`) across this change can be refused.
   *Performance* (T4, bare step, ms): Held–Suarez T42L20 14.4 → 7.9, Earth

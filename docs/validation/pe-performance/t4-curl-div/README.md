@@ -5,10 +5,10 @@ This is the record for Candidate 3 in [`../README.md`](../README.md).
 **Outcome.** One model step takes about 6.8 ms less on Held–Suarez T42L20,
 7.5 ms less on Earth T21L25 and 24.7 ms less on THAI T21L40. Trajectories are
 bitwise those of `main`. **Nearly all of the gain comes from removing the Python
-loop over levels, not from C++:** the same operations batched in Python recover
-all but about 0.3 to 1.3 ms of it. The native kernel's case is one CPU-tested
-statement of the operator with a derived error bound; its extra speed is
-measurable but small.
+loop over levels, not from C++.** Against the same operations batched in Python,
+the native kernel saves a further 0.3 ms per step on Held–Suarez and 0.6 ms on
+Earth, and is not distinguishable on THAI. Its case is one CPU-tested statement
+of the operator with a derived error bound.
 
 ## The change
 
@@ -32,6 +32,10 @@ Three versions were measured:
 | `control` | `e6c8a0d` | the same CuPy operations, broadcast over levels |
 | `native` (`cand` in the file names) | `9454800` | one native launch |
 
+From the `tests` phase on, `cand` was at `cc8db75`, which changes one test;
+`src` and `tools` are those of `9454800` (empty diff in
+`tests/tests-checkout.log`).
+
 ## Numerical evidence
 
 - **Rounding bound.** Each real part of an output is within γ₄ = 4u/(1 − 4u)
@@ -40,16 +44,19 @@ Three versions were measured:
   library in exact rational arithmetic, so the reference has no error.
 - **CPU and CUDA builds** are bitwise equal at the shapes of all three cases and at T85.
 - **Against the CuPy operations.** CuPy divides a complex array by a real R as a
-  complex division. Where R · fl(1/R) = 1 this is exactly a multiplication by
-  fl(1/R), which is what the kernel does, and every value is equal; only signs
-  of zeros differ. About 13% of whole-metre radii between 1,000 and 100,000 km do
-  not satisfy the condition. There the two divisions differ by at most 1 ulp in
-  the samples tried, and results of the two versions differ by rounding.
+  complex division. At all 13 radii tried with R · fl(1/R) = 1 the quotients
+  equalled the multiplication by fl(1/R) that the kernel does, and there every
+  value of the operator is equal; only signs of zeros differ. This is an
+  observation on CuPy 13.4.1 and 14.0.1, which the tests repeat, not a property
+  CuPy promises. About 13% of whole-metre radii between 1,000 and 100,000 km do
+  not satisfy the condition. At one of them (5,000,015 m, T21L25, MX110) 21% of the
+  outputs differ, by at most 2.5 u times the sum of the magnitudes of their
+  terms; the kernel's own bound is 4 u.
 - **Whole steps.** 6 + 72 steps give the same state and coupling hashes on
   `main`, `control` and `native` for all three cases (`gate/traj-*.json`).
-- **THAI beyond 78 steps.** The profiling preset `dev-thai-ben2-ck` has no
-  sponge, and it stops by itself at step 466: its radiation refuses a layer at
-  29.7 K, below the k-table's 100 K. `main` and `native`, each stepped alone,
+- **THAI beyond 78 steps.** The profiling preset `dev-thai-ben2-ck`, which has no
+  sponge, stops at step 466: its radiation refuses a layer at 29.7 K, below the
+  k-table's 100 K. The cause was not investigated here. `main` and `native`, each stepped alone,
   stop at the same step with the same message and the same ten state hashes on
   the way (`limit/`), so this behaviour is not new. It cut short the first
   alternated THAI timing (`ab/first-attempt-thai-ck-t21.log`), which was then
@@ -59,9 +66,11 @@ Three versions were measured:
   pass.
 
 The first run of the gate's tests failed 7 comparisons at their own precondition
-(`gate/gate-tests.log`). The test planet's radius came from an oblateness formula
-that uses `pow`, whose last bit differs between math libraries, and on the T4 it
-did not satisfy the condition above. The test now sets an exact radius
+(`gate/gate-tests.log`): on the T4 the test planet's radius did not satisfy the
+condition above, and locally it did. That radius comes from an oblateness formula
+that uses `pow`. A difference in the last bit between math libraries would explain
+it (the value one bit lower fails the condition), but the T4's value was not
+recorded. The test now sets an exact radius
 (`cc8db75`, tests only) and passes: 127 passed, 3 skipped for missing run
 archives (`tests/gate-tests.log`).
 
