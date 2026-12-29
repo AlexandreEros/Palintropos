@@ -8042,6 +8042,10 @@
         },
         {
           "kind": "method",
+          "name": "_curl_div_from_analyses"
+        },
+        {
+          "kind": "method",
           "name": "_precompute_sin_theta_d_theta_coeffs"
         },
         {

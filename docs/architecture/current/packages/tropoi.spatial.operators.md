@@ -31,7 +31,7 @@ flowchart LR
     p_tropoi_ospatial_otransforms["package spatial.transforms"]
     p_tropoi_orepresentation_ovisual -->|1| n_tropoi_ospatial_ooperators_ospectral__operators
     p_tropoi_ospatial -->|1| n_tropoi_ospatial_ooperators_ospectral__operators
-    n_tropoi_ospatial_ooperators_ospectral__operators -->|3| p_tropoi_ospatial
+    n_tropoi_ospatial_ooperators_ospectral__operators -->|4| p_tropoi_ospatial
     n_tropoi_ospatial_ooperators_ospectral__operators -->|1| p_tropoi_ospatial_ogrids
     n_tropoi_ospatial_ooperators_ospectral__operators -->|2| p_tropoi_ospatial_otransforms
     classDef other fill:none,stroke-dasharray:3 3
@@ -52,6 +52,7 @@ classDiagram
     direction LR
     class c_tropoi_ospatial_ooperators_ospectral__operators_oSpectralOperators["SpectralOperators (spatial.operators.spectral#95;operators)"]
     c_tropoi_ospatial_ooperators_ospectral__operators_oSpectralOperators : +#95;#95;init#95;#95;()
+    c_tropoi_ospatial_ooperators_ospectral__operators_oSpectralOperators : +#95;curl#95;div#95;from#95;analyses()
     c_tropoi_ospatial_ooperators_ospectral__operators_oSpectralOperators : +#95;precompute#95;sin#95;theta#95;d#95;theta#95;coeffs()
     c_tropoi_ospatial_ooperators_ospectral__operators_oSpectralOperators : +#95;truncate#95;product()
     c_tropoi_ospatial_ooperators_ospectral__operators_oSpectralOperators : +#95;vector#95;analysis#95;pieces()
