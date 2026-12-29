@@ -18,7 +18,7 @@ import pytest
 from tropoi.cli.main import main
 from tropoi.representation.visual.gpu_viewer import launch
 from tropoi.representation.visual.gpu_viewer.archive import describe
-from tropoi.representation.visual.gpu_viewer.catalog import COORDS
+from tropoi.representation.visual.gpu_viewer.catalog import COORDS, NATIVE
 from tropoi.representation.visual.gpu_viewer.opening import Opening
 from tropoi.representation.visual.gpu_viewer.state import NO_SLICE, ROLE_BUTTONS, State
 
@@ -43,7 +43,7 @@ def s(ben2):
 
 def buttons(state):
     """The panel's lit button of each coordinate."""
-    return {c: state.op[c] if r == "reduce" else r for c, r in state.role.items()}
+    return {c: state.op[c] if r == "reduce" else r for c, r in state.role.items() if (c, r) != ("frequency", "none")}
 
 
 def test_the_state_needs_no_cupy():
@@ -239,13 +239,13 @@ def test_every_selection_of_the_grid_can_be_opened(ben2, domain):
             continue
         by_hand = State(ben2)
         by_hand.set_domain(domain)
-        for c in COORDS:
+        for c in NATIVE:
             by_hand.set_role(c, "slice")
-        for c, b in zip(COORDS, wanted):
+        for c, b in zip(NATIVE, wanted):
             by_hand.set_role(c, b)
         assert tuple(buttons(by_hand).values()) == wanted
         words = []
-        for c, b in zip(COORDS, wanted):
+        for c, b in zip(NATIVE, wanted):
             name = by_hand.coord(c)
             words.append(f"--{'sum' if b == 'mean' and name != c else b} {name}")
         state = opened(ben2, *words, quantity="temperature")
@@ -290,7 +290,7 @@ def test_a_quantity_on_its_own_axes(ben2, w5):
     (["--x", "time", "--x", "latitude"], "--x takes one coordinate"),
     (["--x", "latitude", "--mean", "latitude"], "more than one role: --x, --mean"),
     (["--x", "latitude", "--y", "order"], "one pair or the other"),
-    (["--sum", "latitude"], "for degree and order"),
+    (["--sum", "latitude"], "for degree and order and frequency"),
     (["--mean", "degree"], "use --sum degree"),
     (["--quantity", "nonsense"], "this run has zeta, delta"),
     (["--quantity", "psi"], "no quantity 'psi'"),

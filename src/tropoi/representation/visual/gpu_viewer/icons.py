@@ -1,4 +1,4 @@
-"""The four coordinates' icons, as masks of coverage from 0 to 255, without a window or a GPU.
+"""The coordinates' icons, as masks of coverage from 0 to 255, without a window or a GPU.
 
 Longitude and latitude are the sphere seen from the equator: meridians bend towards the poles and
 parallels are straight, so a quarter turn would make one read as the other. An icon is therefore
@@ -23,7 +23,7 @@ def _near(d):
 
 @lru_cache(maxsize=None)
 def mask(kind: str, size: int = SIZE) -> np.ndarray:
-    """The icon of "time", "vertical", "latitude" or "longitude": (size, size) of uint8, top row first."""
+    """The icon of "time", "frequency", "vertical", "latitude" or "longitude": (size, size) of uint8, top row first."""
     at = (np.arange(size * _FINE) + 0.5) / _FINE - size / 2
     x, y = at[None, :], at[:, None]            # pixels from the centre, y downwards
     r = np.hypot(x, y)
@@ -34,6 +34,10 @@ def mask(kind: str, size: int = SIZE) -> np.ndarray:
         for top in (-0.36, -0.06, 0.24):
             on |= _near(y - round(top * size) - bow)
         on &= np.abs(x) <= R
+    elif kind == "frequency":                  # one oscillation and a half
+        k, high = 3 * np.pi / (2 * R), 0.34 * size
+        slope = high * k * np.cos(k * (x + R))
+        on = (np.abs(y + high * np.sin(k * (x + R))) <= _LINE * np.hypot(1, slope)) & (np.abs(x) <= R)
     else:
         on = _near(r - R)
         inside = r <= R

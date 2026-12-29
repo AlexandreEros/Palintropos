@@ -67,6 +67,8 @@ def refusal(quantity: str, sel) -> str:
     """Why the plot of ``sel`` cannot carry its quantity's lines; empty when it can."""
     if quantity not in LINES:
         return "this quantity has no lines of its own"
+    if "frequency" in sel:
+        return "lines follow a field at one time, not its oscillations"
     if sel.get("domain") == "spectral" or {sel[c]["role"] for c in ("latitude", "longitude")} != {"x", "y"}:
         return "lines are drawn on latitude × longitude maps"
     if LINES[quantity].draws:              # ψ and the winds combine linearly; extremes do not

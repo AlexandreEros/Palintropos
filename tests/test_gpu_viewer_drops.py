@@ -13,7 +13,7 @@ import pytest
 
 from tropoi.representation.visual.gpu_viewer import drops
 from tropoi.representation.visual.gpu_viewer.archive import describe
-from tropoi.representation.visual.gpu_viewer.catalog import COORDS
+from tropoi.representation.visual.gpu_viewer.catalog import COORDS, NATIVE
 from tropoi.representation.visual.gpu_viewer.controls import Controls
 from tropoi.representation.visual.gpu_viewer.layout import SMALLEST, Layout
 from tropoi.representation.visual.gpu_viewer.state import State
@@ -46,9 +46,9 @@ def states():
                 s.spec_value = special
             elif special:
                 s.set_quantity(special)
-            if not all(role in AXES or s.allowed(c, role)[0] for c, role in zip(COORDS, roles)):
+            if not all(role in AXES or s.allowed(c, role)[0] for c, role in zip(NATIVE, roles)):
                 continue
-            for c, role in zip(COORDS, roles):
+            for c, role in zip(NATIVE, roles):
                 s.chosen[c] = "reduce" if role in ("mean", "max") else role
                 if s.chosen[c] == "reduce":
                     s.op[c] = role
@@ -147,7 +147,7 @@ def test_the_example_of_the_issue():
     c.carry(50, 50, "track")
     assert c.st["carry"]["text"] == "Release for σ × time, sliced in longitude, latitude mean"
     c.let_go()
-    assert [s.role[k] for k in COORDS] == ["x", "y", "reduce", "slice"] and s.track == "longitude"
+    assert [s.role[k] for k in NATIVE] == ["x", "y", "reduce", "slice"] and s.track == "longitude"
 
 
 def test_a_short_press_only_selects():

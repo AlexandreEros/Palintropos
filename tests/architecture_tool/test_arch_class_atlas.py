@@ -76,6 +76,17 @@ def test_lexical_containment_in_both_outputs(atlas_repo):
     assert "classes.mmd" not in files  # the containment tree is structure.mmd
 
 
+def test_private_classes_are_in_the_atlas_only(atlas_repo):
+    (atlas_repo / "atlaspkg/ns/c.py").write_text("class _Private:\n    class Inside: pass\n", encoding="utf-8")
+    (atlas_repo / "atlaspkg/ns/d.py").write_text("class Public:\n    class _Private: pass\n", encoding="utf-8")
+    files = _render(atlas_repo)
+    names = [node["name"] for node in _nodes(files["class-atlas.html"])]
+    assert names.count("_Private") == 2 and {"Inside", "Public", "c.py", "d.py"} <= set(names)
+    drawn = files["structure.mmd"]
+    assert '["Public"]' in drawn and "d.py" in drawn
+    assert not any(text in drawn for text in ("Private", '["Inside"]', "c.py"))
+
+
 def test_classless_file_from_the_builder_is_rejected(atlas_repo, monkeypatch):
     original = class_tree.build_tree
 

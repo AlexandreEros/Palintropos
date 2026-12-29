@@ -13,7 +13,8 @@ Maps, meridional and zonal sections, Hovmöller diagrams, time–height
 diagrams, profiles and series are all role assignments of a single GPU
 evaluator. In the spectral domain (D), degree n and order m take the place
 of latitude and longitude, and the stored coefficients themselves are shown:
-power, or magnitude and phase.
+power, or magnitude and phase. Temporal [frequency](#frequency) (F) is a fifth coordinate: with it the
+same roles give maps of one oscillation, spectra, spectrograms and coherence.
 
 It opens a `.trop` capsule by streaming its arrays into GPU memory, without
 unpacking it, and the directory of an unfinished or earlier run through
@@ -50,6 +51,8 @@ tropoi viewer RUN --quantity geopotential --slice time=5d
 tropoi viewer RUN --quantity u --x latitude --y vertical --mean longitude
 tropoi viewer RUN --quantity temperature --x time --y vertical --slice latitude=30 --slice longitude=-90
 tropoi viewer RUN --quantity kinetic_energy --x degree --sum order
+tropoi viewer RUN --quantity zeta --slice frequency=14.5d --mean time=420:600
+tropoi viewer RUN --quantity zeta --x time --y frequency --window 100d --slice latitude=60 --value power
 ```
 
 | Option | Role |
@@ -58,16 +61,22 @@ tropoi viewer RUN --quantity kinetic_energy --x degree --sum order
 | `--x C`, `--y C` | an axis; time may take a range, `time=0:24` or `time=2d:5d` |
 | `--slice C[=VALUE]` | a slice, at its usual value or the one given |
 | `--mean`, `--min`, `--max` `C[=FIRST:LAST]` | a reduction, over the whole coordinate or a range |
-| `--sum C` | the sum of power over `degree` or `order` |
+| `--sum C` | the sum of power over `degree`, `order` or `frequency` |
+| `--value V` | what is shown of a spectrum or of frequencies: `power`, `magnitude` (with phase) or `coherence` |
+| `--window T` | the length of the windows of time that frequencies are found in (`100d`, or a number of states) |
+| `--point LAT,LON` | the point that `coherence` is with |
 
-`C` is `time`, `vertical`, `latitude` or `longitude`; `pressure` or `height`, in place of
+`C` is `time`, `frequency`, `vertical`, `latitude` or `longitude`; `pressure` or `height`, in place of
 `vertical`, shows the quantity on surfaces of constant pressure (`--slice pressure=250hPa`) or
 geopotential height (`--slice height=5km`); `degree` and `order`, in place of the last
 two, open the spectrum. Every option but `--quantity`, `--x` and `--y` can be repeated.
 
 - A time is a saved state (`24`, or `-1` from the end) or the exact time of one (`5d`, `12h`, `3600s`),
-  as in `tropoi plot --at`. The vertical is in σ, or in metres of depth for the ground; a pressure is in Pa, or in the unit written after it (`hPa`,
+  as in `tropoi plot --at`. The vertical is in σ, in metres of depth for the ground, or in hPa for
+  the levels of another model (`--slice vertical=250`); a pressure is in Pa, or in the unit written after it (`hPa`,
   `kPa`, `mbar`, `bar`); a height is in m, or in `km`; angles are in degrees.
+- A frequency is given by its period (`frequency=14.5d`, `frequency=3d:60d`); along degree or order a negative
+  one is westward.
 - With `--x` or `--y`, every coordinate not named is a slice, so `--x latitude` alone is a line.
   Without them the usual map (or spectrum) keeps the axes that are not given another role.
 - What the panel would refuse is refused here, with the same reason. For a run named on the
@@ -161,7 +170,7 @@ The plot is a 948 × 474 frame at the default window size (1360 × 760, which is
 - **Slices:** every slice and reduction that is not on the track, each with its play button (only
   a slice can play).
 - **Track:** the slice that plays, with step and play buttons, its value, a slider, the speed and
-  blending between saved states.
+  blending between saved states. Above the slider of a frequency stands the spectrum of the plot.
 - **Bottom line:** what the last action has to say, for example why a dimmed quantity is not
   available; otherwise how the plot was sampled.
 - **Panel:** the run; its quantities, by symbol and name; for each coordinate a row of role buttons
@@ -179,6 +188,7 @@ axis, in the slices row, on the track and in the panel.
 | Latitude, or degree n | a circle with two parallels | coral |
 | Vertical: σ, pressure, height or depth | three stacked arcs | violet |
 | Time | a clock | near white |
+| Frequency | a wave | amber |
 
 The icon carries the identity, so they can be told apart without colour; it stays upright on the
 turned label of the vertical axis. The colours are never used inside the plot, where colour is a
@@ -287,6 +297,68 @@ It takes every stored coefficient whatever the band. Between two saved states it
 vorticity, and over a time mean the mean of the states' fluxes. A mean over σ, or a minimum or maximum, has
 none. The CPU computes it: the state shown at once, the rest of the run in a thread. Nothing is stored.
 
+### Frequency
+
+F, or the button above the coordinates, adds temporal frequency to the plot and takes it away again. It is
+given by its period. The values are then those of the oscillations of the quantity in a window of time, and the
+role of time says where the window is:
+
+| Time | Windows | With frequency as a slice | With frequency as an axis |
+|---|---|---|---|
+| mean | the whole range, or shorter ones that overlap by half (two of them by more, if they are longer than half the range) | a map of one oscillation | its spectrum against latitude, σ, ... |
+| slice | one, which slides through the run as time plays | how the map changes | how the spectrum changes |
+| axis | up to 240 along the axis | when that oscillation is present | a spectrogram |
+
+The slider "Window" sets the length; "auto" is the whole range, or an eighth of it where there must be
+several or they move. A longer window tells closer frequencies apart, and a shorter one tells better when they are present. E switches
+between the values:
+
+- *magnitude and phase*: a sinusoid of amplitude A gives A, drawn as opacity, and its phase, drawn as hue. The phase is
+  that at the middle of the range of time, for every window, so an oscillation that keeps its period keeps
+  its colour;
+- *power*: the variance that each frequency of the window contributes. Their sum is the variance of the
+  detrended and tapered values;
+- *coherence* with a point: how constant the phase and the ratio of amplitudes to that point are from window to window, from
+  0 to 1, drawn as opacity, and the lead over the point as hue. A click on the plot moves the point. It needs three windows
+  or more. The line above the plot gives the level that unrelated noise passes one time in twenty.
+
+G switches power and magnitude between a logarithmic and a linear scale. Limits on the logarithmic one go down to 10⁻⁵ of the largest.
+Playing the frequency goes through the periods with the map on screen; the spectrum above the slider, which
+is of the same plot, shows where there is something to see. It is drawn as power times frequency, so that equal
+areas are equal variances.
+
+**Means.** The mean of the power over latitude, longitude or σ is the mean of the spectra. The mean of magnitude and
+phase, or of coherence, is the spectrum of the mean: waves that travel round the circle vanish in it. The line above the
+plot says which.
+
+**East and west.** Along degree and order, frequencies have a sign: a wave e^{i(mλ − 2πft)} moves
+east for f > 0. The variance of m = 0, which has no direction, is divided equally between both signs.
+
+**What it cannot tell.**
+
+- The saved states must be evenly spaced, to a thousandth of the spacing: times that a file rounds to whole seconds pass, and the
+  phase is then wrong by 0.2° at most. The fluxes of a run with a few snapshots have no frequencies, and the panel says so.
+- An oscillation faster than twice the interval between saved states appears at a slower, false period. Nothing in
+  the saved states shows that it does.
+- A constant and a trend are removed from each window. Slower changes that are not a straight line stay, at the longest periods.
+- A peak in a single window has no estimate of its uncertainty.
+- Quantities that are not linear in the stored ones hold up to 400 MiB of synthesised states; a plot that needs more is
+  refused, with a way to narrow it.
+
+There are no lines over a map, pₛ weights, minimum or maximum of magnitudes, or cascade with frequency.
+
+**Other climate models.** The `.gcm` files that `tropoi import-gcm` makes have frequencies too, from their values on
+their own grid: no waves by order, because there are no coefficients, and no mean over levels. The files do not hold vorticity;
+the winds, temperature and outgoing longwave show the same oscillations. To compare models, open them together:
+
+```
+tropoi viewer runs/<run>.trop exocam.gcm um.gcm --quantity u --slice pressure=250hPa --x frequency --y latitude --mean longitude --mean time
+```
+
+The arrows beside the name go from one to the next, which opens at the same pressure, latitude, longitude and
+period. A model level has no single pressure, so the nearest one is taken by its mean pressure, which is on screen. The height is kept from
+a run in σ too; from one run to another in σ, each opens at its middle level.
+
 **Plots.** The number of axes decides the plot:
 
 - two: a field, as a colour map or as contours;
@@ -342,7 +414,7 @@ levels are never drawn: a finer interval is coarsened, and the window says so.
 **Limits.** These set the colours of a field and the value axis of a line.
 
 - *Whole run:* the range over all values of the slice that has the track. For a field this is
-  12 coarse samples, so an unsampled extreme can saturate. For a line it is
+  12 coarse samples (48 of a frequency), so an unsampled extreme can saturate. For a line it is
   every saved state or native level, unless that exceeds 16 M samples.
 - *This frame:* the range of each frame.
 - *Manual:* the typed minimum and maximum. Typing either one selects this
@@ -363,7 +435,8 @@ the archive changes. On a log scale they are powers of ten: −12 is 10⁻¹².
 | C | Colour map / contours |
 | O | The map's own lines: contours or streamlines |
 | D | Domain: grid / spectrum |
-| E | Spectrum: power / magnitude and phase |
+| F | Frequency: on / off |
+| E | Spectrum or frequency: power / magnitude and phase / coherence |
 | G | Spectrum: logarithmic / linear |
 | Z | Vertical: σ / pressure / height |
 | M | Smooth colour map along σ |
@@ -405,6 +478,12 @@ The selection rules are the existing Viewer's
 - **pₛ weighting, band and spectra (extensions):** checked against host
   references and Parseval's identity (`tools/spectral_gpu_viewer/run.sh check`); the Viewer has none
   of them.
+- **Frequency (an extension):** in [`periods.py`](periods.py). For n saved states Δt apart, less their mean and
+  line of best fit, and with a Hann taper h: X(f) = Σ h x e^{−2πift} at f = j/(nΔt) up to 1/(2Δt), or at any f for a slice. Magnitude is
+  2|X|/Σh and power 2|X|²/(nΣh²). Coherence is |⟨XR*⟩|²/(⟨|X|²⟩⟨|R|²⟩) over the windows, with R at the point.
+  The chance level is 1 − 0.05^{1/(K−1)} (Goodman 1957; Carter 1987), with K the number of windows less what their overlap
+  takes from it (Welch 1967). Power is reduced along the other coordinates after the transform, everything else before it. Checked against
+  NumPy in double precision (`tools/spectral_gpu_viewer/run.sh periods`).
 - **NaN:** min and max ignore NaN; a mean propagates it.
 - **Sigma slice:** linear in ln σ between the bracketing full levels.
   Masked outside the outermost full levels.
@@ -471,6 +550,11 @@ coefficients with their factors, scatters them into the (n, m) triangle and
 reduces with CuPy; `present_phase` maps magnitude to opacity over a light
 background and phase to a cyclic hue.
 
+A frequency ([`transform.py`](transform.py)) is one matrix product of the windows' cosines and sines with the saved
+states. For a linear quantity these are the coefficients, and the result is synthesised like any
+state. Wind speed, energy, surface pressure, gridded quantities and surfaces of pressure or height are synthesised first at
+each saved state, held on the GPU while the frequency plays, and transformed there.
+
 The frame then goes from the GPU to pinned host memory and on to an OpenGL
 texture, on every platform: WSL2 has no CUDA–OpenGL interop. Frame N+1 is computed while frame
 N is drawn.
@@ -505,6 +589,8 @@ without a GPU ([`test_gpu_viewer_layout.py`](../../../../../tests/test_gpu_viewe
 ([`test_gpu_viewer_cascade.py`](../../../../../tests/test_gpu_viewer_cascade.py)).
 [`surfaces.py`](surfaces.py) has the rules of pressure and height
 ([`test_gpu_viewer_surfaces.py`](../../../../../tests/test_gpu_viewer_surfaces.py)).
+[`periods.py`](periods.py) has the mathematics of frequencies
+([`test_gpu_viewer_periods.py`](../../../../../tests/test_gpu_viewer_periods.py)).
 [`frames.py`](frames.py) computes the frames on the GPU, [`pieces.py`](pieces.py) draws the plot's
 surroundings, the colour bar, the track and the panel, each only reading the state, and
 [`window.py`](window.py) runs the loop.
@@ -512,7 +598,7 @@ surroundings, the colour bar, the track and the panel, each only reading the sta
 minimum or maximum, as in Viewer 3.1's selections.
 
 `catalog.COORDINATES` names every coordinate the window can assign a role to
-(time, vertical, latitude, longitude, degree, order) and `catalog.DOMAINS`
+(time, frequency, vertical, latitude, longitude, degree, order) and `catalog.DOMAINS`
 says which of them fill the vertical and horizontal slots in each domain:
 grid or spectral horizontally, levels vertically. The panel, the layout, the
 roles and the limits read these tables, so another spectral axis is a new

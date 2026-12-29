@@ -74,16 +74,33 @@ def build_tree(project: Project) -> list[Node]:
              ".".join(directory.parts), directory.as_posix())
         for directory in sorted(directories)
     ]
-    # Keep the classes and the directories and files above them, plus the root.
-    tree = folders + nodes
+    return _with_classes(folders + nodes)
+
+
+def _with_classes(tree: list[Node]) -> list[Node]:
+    """The classes and the directories and files above them, plus the root."""
     by_id = {node.id: node for node in tree}
-    keep = {f"d:{root}"}
-    for node in nodes:
+    keep = {node.id for node in tree if node.parent is None}
+    for node in tree:
         if node.kind == "class":
             while node is not None and node.id not in keep:
                 keep.add(node.id)
                 node = by_id.get(node.parent)
     return [node for node in tree if node.id in keep]
+
+
+def without_private(nodes: list[Node]) -> list[Node]:
+    """The tree that is drawn: the atlas has every class, but the drawing must stay within Mermaid's limits,
+    so a class whose name starts with an underscore, and what it contains, is left out."""
+    by_id = {node.id: node for node in nodes}
+
+    def private(node):
+        return node is not None and node.kind == "class" and (
+            node.name.startswith("_") or private(by_id.get(node.parent)))
+    public = [node for node in nodes if not private(node)]
+    # Of the files and directories, only those that this empties go: any other is for the check to find.
+    emptied = {node.id for node in _with_classes(nodes)} - {node.id for node in _with_classes(public)}
+    return [node for node in public if node.id not in emptied]
 
 
 def mermaid_id(identity: str) -> str:
@@ -98,7 +115,7 @@ def mermaid_label(node: Node) -> str:
 
 def render_mermaid(nodes: list[Node]) -> str:
     lines = [HEADER, "%% Source containment. Open class-atlas.html to explore subtrees.",
-             "%% Only classes and the directories and files that contain them are drawn.",
+             "%% Only public classes and the directories and files that contain them are drawn.",
              "flowchart LR",
              "    classDef packageNode fill:#eee9fc,color:#423781,stroke:#b9abe5",
              "    classDef moduleNode fill:#e5f2ff,color:#28567c,stroke:#a5c9e8",

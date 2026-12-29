@@ -12,7 +12,7 @@ import pytest
 
 from tropoi.representation.visual.gpu_viewer import contours, display, figures, icons, theme, wording
 from tropoi.representation.visual.gpu_viewer.archive import describe, gauss_nodes
-from tropoi.representation.visual.gpu_viewer.catalog import COORDS, QUANTITIES, TWINS
+from tropoi.representation.visual.gpu_viewer.catalog import COORDS, NATIVE, QUANTITIES, TWINS
 from tropoi.representation.visual.gpu_viewer.controls import KEYS, SWITCHES
 from tropoi.representation.visual.gpu_viewer.layout import SMALLEST, Layout
 from tropoi.representation.visual.gpu_viewer.state import ROLE_BUTTONS, State
@@ -27,9 +27,9 @@ BEFORE = {"arch_prev": "arch_prev", "arch_next": "arch_next", "lines": "lines", 
           "limits:manual": "limits:manual", "field:lo": "field:lo", "field:hi": "field:hi", "field:step": "field:step",
           **{f"c:{c}": f"c:{c}" for c in COORDS}, **{f"r:{c}:{b}": f"r:{c}:{b}" for c in COORDS for b in ROLE_BUTTONS},
           **{f"q:{q.id}": f"q:{q.id}" for q in QUANTITIES.values() if q.listed and q.id != "free_surface_geopotential" and q.id not in TWINS.values()}}
-#: the keys its on_key_press handled, with Z for the vertical coordinate, and the label of each on its tag
+#: the keys its on_key_press handled, with Z for the vertical coordinate and F for frequency, and the label of each on its tag
 KEYS_BEFORE = dict(SPACE="Space", LEFT="←", RIGHT="→", UP="↑↓", DOWN="↑↓", PLUS="+", EQUAL="+", NUM_ADD="+", MINUS="−",
-                   NUM_SUBTRACT="−", ESCAPE="Esc", **{k: k for k in "QAINKWRVCOMBPDEGLSHZ"})
+                   NUM_SUBTRACT="−", ESCAPE="Esc", **{k: k for k in "QAINKWRVCOMBPDEGLSHZF"})
 
 
 def states():
@@ -41,8 +41,14 @@ def states():
                 continue
             s = State(info)
             s.set_domain(domain)
-            s.chosen.update(zip(COORDS, roles))
+            s.chosen.update(zip(NATIVE, roles))
             yield s
+            for frequency in ("x", "y", "slice", "reduce") if domain == "grid" or roles[1] == "slice" else ():
+                if frequency in roles and frequency in "xy" or s.no_periods():
+                    continue
+                other = s.copy()
+                other.chosen["frequency"] = frequency
+                yield other
 
 
 @pytest.mark.parametrize("size", [SMALLEST, (1920, 1080), (1400, 1200)])
@@ -211,7 +217,9 @@ def test_the_description_says_what_every_coordinate_does():
     for s in states():
         text = wording.description(s, None)
         for c in COORDS:
-            if s.role[c] == "reduce":
+            if c == "time" and s.periodic and s.role[c] == "reduce":
+                assert wording.range_text(s, c) in text
+            elif s.role[c] == "reduce":
                 assert f"{s.name(c)} {wording.op_text(s, c)}" in text
             elif s.role[c] in ("x", "y"):
                 assert s.name(c).lower() in text.lower()

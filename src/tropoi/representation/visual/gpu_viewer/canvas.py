@@ -83,8 +83,9 @@ class Canvas:
         self.rect(name, (x + 1, y + 1, w - 2, h - 2), colour, z + 1, max(radius - 1, 0))
 
     def text(self, name, x, y, text, size=8, colour=TEXT, anchor="left", room=None, bold=False, turn=0, z=4,
-             shorten=False):
-        """A line of text; more than ``room`` pixels of it are a fault (``cut``) unless it may be shortened."""
+             shorten=False, brief=None):
+        """A line of text; more than ``room`` pixels of it are a fault (``cut``) unless it may be shortened or has a
+        ``brief`` form."""
         x, y = round(x), round(y)              # whole pixels: glyphs blur between them
         spec = (x, y, text, colour)
         kind = f"text{size}-{anchor}-{bold}-{turn}-{z}"
@@ -105,7 +106,10 @@ class Canvas:
         if room is not None and text and label.content_width > room:
             if shorten:
                 self._shorten(label, text, room)
-            else:
+                return label
+            if brief is not None:
+                label.text = brief
+            if label.content_width > room:
                 self.cut[self._part, name] = (text, label.content_width, room)
         return label
 

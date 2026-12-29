@@ -87,11 +87,11 @@ def tidy(text) -> str:
 
 
 def limit_text(v, e=0) -> str:
-    """A limit in units of 10^e, to four digits (whole numbers in full)."""
+    """A limit in units of 10^e, to four digits (whole numbers in full, two digits below 0.001)."""
     v = v / 10.0 ** e
     if abs(v) >= 1000:
         return tidy(f"{v:.0f}")
-    text = f"{v:.4g}"
+    text = f"{v:.{4 if abs(v) >= 1e-3 else 2}g}"
     return tidy(f"{v:.6f}".rstrip("0").rstrip(".") if "e" in text else text) if v else "0"
 
 
