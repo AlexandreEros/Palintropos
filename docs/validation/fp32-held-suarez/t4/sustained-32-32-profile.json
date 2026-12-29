@@ -1,0 +1,43 @@
+{
+ "what": "sustained",
+ "commit": "fcc9fe02c4d9615dc93fa102b9c6978d0f085fc8",
+ "cupy": "14.0.1",
+ "device": "Tesla T4",
+ "seconds": 17.33604640700014,
+ "variant": "32/32/profile",
+ "windows": [
+  {
+   "ms": 0.6405908158728654,
+   "clock_MHz_power_W_utilization": "1140, 47.38, 99"
+  },
+  {
+   "ms": 0.6309921878127511,
+   "clock_MHz_power_W_utilization": "1125, 69.17, 99"
+  },
+  {
+   "ms": 0.6325054984375811,
+   "clock_MHz_power_W_utilization": "1350, 68.39, 100"
+  },
+  {
+   "ms": 0.6334564312501811,
+   "clock_MHz_power_W_utilization": "1290, 67.36, 89"
+  },
+  {
+   "ms": 0.6343734231248277,
+   "clock_MHz_power_W_utilization": "1215, 66.48, 99"
+  },
+  {
+   "ms": 0.6353247647619731,
+   "clock_MHz_power_W_utilization": "1245, 43.71, 100"
+  },
+  {
+   "ms": 0.635547603491836,
+   "clock_MHz_power_W_utilization": "1335, 64.43, 99"
+  },
+  {
+   "ms": 0.6373446904763114,
+   "clock_MHz_power_W_utilization": "1260, 66.42, 99"
+  }
+ ],
+ "median_ms": 0.6343734231248277
+}

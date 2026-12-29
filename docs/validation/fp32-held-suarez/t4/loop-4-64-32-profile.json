@@ -1,0 +1,18 @@
+{
+ "what": "climate",
+ "commit": "a2fa08d754155907ffa485428db8cdb0f2bae436",
+ "cupy": "14.0.1",
+ "device": "Tesla T4",
+ "seconds": 4.405802890999894,
+ "variant": "64/32/profile",
+ "failure": null,
+ "result": {
+  "status": "reached",
+  "day": 20.0,
+  "step": 2400,
+  "wall_seconds": 3.3275118390001808
+ },
+ "wall_seconds": 3.327529148999929,
+ "step": 2400,
+ "config": "e774a11352e52c49a3186ff9189c1e24ddcd6c9634aa4afa8e96d07e42efab69"
+}

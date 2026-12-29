@@ -1,0 +1,9 @@
+Time (%),Total Time (ns),Instances,Avg (ns),Med (ns),Min (ns),Max (ns),StdDev (ns),Name
+28.4,5357040,12,446420.0,446470.5,445815,446711,264.4,legendre_synthesis
+23.3,4402084,24,183420.2,183324.5,138749,228284,45327.2,"void vector_fft<(unsigned int)65, EPT<(unsigned int)13>, (unsigned int)16, (unsigned int)0, (padding_t)14, (twiddle_t)0, (loadstore_modifier_t)3, (layout_t)0, unsigned int, double, HostConfigPlaceholder>(kernel_arguments_t<T9>)"
+12.0,2265329,12,188777.4,188652.0,187740,190492,849.8,advance
+10.7,2012724,12,167727.0,167628.0,166333,169436,879.3,legendre_analysis
+10.6,1992118,12,166009.8,165916.0,164541,168349,1059.2,column_terms
+8.5,1595039,12,132919.9,132957.5,132605,133437,227.9,"void preprocess_kernel<double, unsigned int, (loadstore_modifier_t)2>(real_complex_args_t<T2>)"
+4.3,817904,12,68158.7,68111.0,67903,68478,207.0,"void postprocess_kernel<double, unsigned int, (loadstore_modifier_t)2>(real_complex_args_t<T2>)"
+2.2,417239,12,34769.9,34815.5,33727,35519,495.4,spectral_fields

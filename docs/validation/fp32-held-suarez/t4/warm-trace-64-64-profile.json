@@ -1,0 +1,9 @@
+{
+ "what": "trace",
+ "commit": "fcc9fe02c4d9615dc93fa102b9c6978d0f085fc8",
+ "cupy": "14.0.1",
+ "device": "Tesla T4",
+ "seconds": 10.077987141000449,
+ "variant": "64/64/profile",
+ "steps": 12
+}

@@ -161,7 +161,10 @@ each is judged on the evidence its own mathematics calls for.
 Not held back by arithmetic, and so not on this list: the substrate's launch
 target P3 (an engineering target), and audit finding 7 (architecture).
 Precision studies (FP32 intermediates) are a separate track: they change
-accuracy on purpose and need the studies the precision plan describes.
+accuracy on purpose and need the studies the precision plan describes. The first
+is the [FP32 Held–Suarez step](../fp32-held-suarez/README.md) (29 December 2026).
+It also measured that the Held–Suarez T42 step is bound by its launches from
+Python, and that fusing it gains 4.3 times in FP64.
 
 ## Owner priorities (3 December 2026)
 
