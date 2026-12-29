@@ -8182,6 +8182,11 @@
     },
     {
       "kind": "call",
+      "source": "tropoi.representation.visual.gpu_viewer.frames.Frames.sweep_limits",
+      "target": "tropoi.representation.visual.gpu_viewer.periods.windows"
+    },
+    {
+      "kind": "call",
       "source": "tropoi.representation.visual.gpu_viewer.frames.host_lut",
       "target": "tropoi.representation.visual.gpu_viewer.engine.lut_diverging"
     },
