@@ -168,7 +168,9 @@ def test_the_cpu_library_is_the_cuda_build_bitwise(host, K, n, cut):
 def _operators(l_max, nlat, nlon, grid_type="latlon"):
     from tropoi.spatial.environment import PlanetaryParameters
     from tropoi.spatial.planet import Planet
-    return Planet.generate(params=PlanetaryParameters.from_earth_like(day_hours=24.0),
+    # an exact radius: the oblate constructors derive theirs with pow, whose
+    # last bit depends on the platform's math library
+    return Planet.generate(params=PlanetaryParameters.ideal_sphere(EARTH, 86400.0),
                            grid_type=grid_type, nlat=nlat, nlon=nlon, l_max=l_max,
                            grid_resolution=3).so
 
