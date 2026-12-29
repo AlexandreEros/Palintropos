@@ -164,7 +164,8 @@ Precision studies (FP32 intermediates) are a separate track: they change
 accuracy on purpose and need the studies the precision plan describes. The first
 is the [FP32 Held–Suarez step](../fp32-held-suarez/README.md) (29 December 2026).
 It also measured that the Held–Suarez T42 step is bound by its launches from
-Python, and that fusing it gains 4.3 times in FP64.
+Python, and that a compact step, with 9 kernels and fewer transforms, is 4.3 times
+faster in FP64.
 
 ## Owner priorities (3 December 2026)
 

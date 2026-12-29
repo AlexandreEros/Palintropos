@@ -10,15 +10,17 @@ sets no acceptance criterion. The solver and the measurements are in
 1. **Changing only the type gains nothing at T42.** Production's own step run in
    FP32 takes 7.6 ms, like FP64. Its 236 kernels are launched from Python, and the
    GPU waits: it is busy for 4.6 of the 7.6 ms in FP64.
-2. **Fusing the step into 5 kernels and 2 FFTs gains 4.3 times in FP64**, with
-   production's result to rounding. **FP32 then gains a further 2.8 times**:
-   0.63 ms per step, 12 times faster than production.
+2. **A compact step of 5 kernels and 2 FFTs is 4.3 times faster in FP64**, with
+   production's result to rounding. It launches 9 GPU kernels instead of 236, and it is
+   also written with fewer transforms, so its GPU work is 2.9 times smaller. **FP32
+   then gains a further 2.8 times**: 0.63 ms per step, 12 times faster than production.
 3. **FP32 holding the full fields does not conserve mass.** The global mean of
    ln pₛ is about 11.51, where FP32 numbers are 1.1 × 10⁻⁶ apart; the real change
    per step is 2 × 10⁻⁸.
 4. **FP32 anomalies around FP64 references conserve mass and energy as FP64 does**,
    at no cost in speed.
-5. **All seven 1200-day runs completed**, five of them in FP32. As a group, the
+5. **All seven 1200-day runs completed**, five of them with FP32 grid
+   work, four of those with an FP32 state too. As a group, the
    FP32 climates are not distinguishable from the FP64 ones.
 
 ![Mass change over 1200 days, and distance from an FP64 trajectory](fp32-held-suarez.png)
@@ -43,7 +45,9 @@ of the transforms and column physics, and the reference the state is held around
 The references are FP64 constants. They enter only as differences formed in FP64
 (`solver.py` states the equations). The compact step also writes the explicit
 terms directly, where production evaluates the full tendency and subtracts the
-semi-implicit operator.
+semi-implicit operator, and takes the vorticity flux in weak form. For K levels that
+is 7K + 3 syntheses and 4K + 1 analyses per step, against 12K + 4 and 6K + 1. How the
+4.3 times divides between fewer launches and fewer transforms was not measured.
 
 **The compact step is the production scheme.** From a spun-up state, one step of
 `64/64` differs from production by 1.8 × 10⁻¹⁴ K RMS, and after 30 days (3,600
@@ -57,7 +61,7 @@ steps keep the GPU fully busy and its clock falls from 1590 to about 1300 MHz.
 *Production loop*: 20 days through `HeldSuarezRun`, with daily validation and
 statistics, two runs each.
 
-| | Alternated | Sustained | Production loop | Kernels | GPU busy (sustained trace) |
+| | Alternated | Sustained | Production loop | Kernels | GPU busy (separate warm trace) |
 | --- | --- | --- | --- | --- | --- |
 | `production` | 7.86 | 7.58 | 9.26, 9.40 | 236 | 4.57 |
 | `cast32` | 7.69 | 7.59 | 9.50, 9.21 | 236 | 2.89, at reduced clocks |
@@ -65,8 +69,9 @@ statistics, two runs each.
 | `64/32/profile` | 0.74 | 0.78 | 1.39, 1.31 | 9 | 0.64 |
 | `32/32/profile` | 0.55 | 0.63 | 1.17, 1.17 | 9 | 0.52 |
 
-A 1200-day experiment at 1.17 ms per step takes 2.8 minutes, against 22 for
-production. About half of that is now outside the step: daily statistics, validation and files.
+At these loop times a 1200-day experiment would take 2.8 minutes, against 22 for
+production. The runs below were made two at a time and took 5.1 minutes
+(`32/32/profile`) and 36 (`cast32`). About half of that is now outside the step: daily statistics, validation and files.
 
 At higher resolution the arithmetic outweighs the launches, so the cast helps
 too (alternated; timing only, no run was made at these resolutions):
@@ -142,11 +147,13 @@ error grows during spin-up and then wanders without a trend.
 ## Climate
 
 Days 200–1200, zonal means, seven new runs and the archived FP64 `hs-T42L20-prod-002`.
-None stopped, and the tail of the kinetic-energy spectrum shows no rounding
+None stopped early, and the tail of the kinetic-energy spectrum shows no rounding
 floor (degree 42: 3.10e-3 in FP64, 3.12e-3 `cast32`, 3.11e-3 `32/32/profile`).
 
-Two runs differ by chance: FP64 pairs differ by 0.5 to 1.5 m/s RMSE in zonal wind.
-So the test is on groups: the RMSE between the mean of the three FP64 runs
+Two runs differ by chance: the three FP64 pairs differ by 0.5 to 1.5 m/s RMSE in
+zonal wind. The largest difference of all is between two FP32 runs, `32/32/profile` and
+`64/32/profile`: 2.0 m/s. So the comparison is between groups (a diagnostic devised for
+this study, not a criterion): the RMSE between the mean of the three FP64 runs
 and the mean of the FP32 runs, ranked among all ways of splitting the same runs
 into groups of those sizes.
 
@@ -163,7 +170,7 @@ than the differences between runs.
 
 - **Works:** FP32 anomalies around constants or a profile; FP32 grid work under an
   FP64 state; FP32 stability at this time step, over 144,000 steps.
-- **Breaks:** mass, energy and angular momentum when FP32 holds the full ln pₛ.
+- **Breaks:** conservation of mass, energy and angular momentum when FP32 holds the full ln pₛ.
   Climate statistics do not reveal it.
 - **Does not help:** a cast without fusing the step, at T42; a
   latitude-dependent temperature reference.
@@ -172,8 +179,9 @@ than the differences between runs.
 
 ## Suggested next step
 
-Fuse the production step first. That is 4.3 times in FP64 with no loss of
-accuracy, and FP32 cannot pay at T42 without it. Then make the grid type a choice,
+Give production the compact step first, in FP64: fused kernels and the formulation
+with fewer transforms. Here that was 4.3 times faster with no loss of accuracy, and
+FP32 does not pay at T42 without it. Then make the grid type a choice,
 keeping the spectral state in FP64 with anomalies (`64/32/profile`). Against full
 FP32 it costs 0.14 ms at T42 (sustained) and 4% at T127, its temperature error per step is 8
 times smaller, and a checkpoint loses nothing.
@@ -183,7 +191,7 @@ times smaller, and a checkpoint loses nothing.
 `vm_run.py` is the whole T4 session; `t4/outcomes.json` lists every command and its
 return code (all 0). Commit `a2fa08d` made the main measurements, `fcc9fe0` the
 sustained timings and warm traces; the solver is the same in both. The first traces
-ran at idle GPU clocks and are not used. States and unused raw files are in the
-owner's `runs/fp32-held-suarez-2026-12-29/`, without the runs' states and
-checkpoints, which were not kept. `climates.json` also reads the two archived
-production runs, one of which (`prod-001`, another time step) is outside the groups.
+ran at idle GPU clocks and are not used. The raw files left out of `t4/` are in the
+owner's `runs/fp32-held-suarez-2026-12-29/`. The runs' states and checkpoints were
+not kept. `climates.json` also reads the two archived
+production runs, one of which (`prod-001`, with a 900 s time step and lagged damping) is outside the groups.
