@@ -92,10 +92,20 @@ checkpoints, has two values:
 | Earth T21L25 | 27.3 | 17.5 | 17.6 | 26.8, 27.1 | 19.8, 19.9 | 19.7, 23.7 |
 | THAI T21L40 | 109.9 | 89.6 | 85.3 | 120.5, 112.9 | 89.5, 89.9 | 97.6, 92.1 |
 
-These runs show the gain over `main` in every case. They do **not** separate
-`native` from `control`: the difference is smaller than their scatter, and in the
-production loop `native` is the slower of the two in half of the runs or more.
-Only the alternated measurement resolves it.
+These runs show the gain over `main` in every case but do not separate `native`
+from `control`: in the production loop `native` was the slower in four of the six
+pairs. That loop was therefore repeated for the two alone, six runs each,
+alternated (`prod/`; medians, with the minimum in brackets):
+
+| Case | `control` | `native` |
+| --- | --- | --- |
+| HS T42L20 | 9.27 (9.17) | 9.01 (8.88) |
+| Earth T21L25 | 21.63 (19.93) | 21.05 (19.32) |
+| THAI T21L40 | 94.86 (89.82) | 92.57 (88.37) |
+
+`native` is not slower. Its advantage has the size the alternated measurement
+gives and is smaller than the scatter of separate runs (for example 8.9 to 12.4
+ms on Held–Suarez).
 
 ## The operator alone
 
@@ -127,9 +137,12 @@ Tesla T4 on Colab, driver 580.82.07, CuPy 14.0.1, NumPy 2.4.6, Python 3.13.18,
 | `gate/`, `tests/` | trajectory hashes; the operator's tests, first run and rerun |
 | `limit/` | THAI stepped to its stop, on `main` and `native` (`thai_limit.py`) |
 | `ab/` | alternated timings, every block |
-| `perf/` | throughput runs of each tree |
+| `perf/`, `prod/` | throughput runs of each tree; the repeated production loop |
 | `fine/` | synchronized attribution (`*-sync.json`) and Nsight Systems statistics over 12 steps (`stats-*.csv`) |
 | `suite/` | outcomes of the two test suites |
+
+The Nsight Systems reports are kept outside the repository with the owner's run
+data (`runs/pe-curl-div-2026-12-29/`).
 
 ## Not done here
 

@@ -1,0 +1,258 @@
+{
+ "phase": "prod",
+ "ok": true,
+ "outcomes": [
+  {
+   "tree": "control",
+   "cmd": "python ../cand/tools/colab/pe_profile.py /content/w/out-prod/prod-control-0 throughput hs-t42l20",
+   "log": "prod-control-0-hs-t42l20.log",
+   "rc": 0,
+   "ok": true
+  },
+  {
+   "tree": "cand",
+   "cmd": "python ../cand/tools/colab/pe_profile.py /content/w/out-prod/prod-cand-1 throughput hs-t42l20",
+   "log": "prod-cand-1-hs-t42l20.log",
+   "rc": 0,
+   "ok": true
+  },
+  {
+   "tree": "cand",
+   "cmd": "python ../cand/tools/colab/pe_profile.py /content/w/out-prod/prod-cand-2 throughput hs-t42l20",
+   "log": "prod-cand-2-hs-t42l20.log",
+   "rc": 0,
+   "ok": true
+  },
+  {
+   "tree": "control",
+   "cmd": "python ../cand/tools/colab/pe_profile.py /content/w/out-prod/prod-control-3 throughput hs-t42l20",
+   "log": "prod-control-3-hs-t42l20.log",
+   "rc": 0,
+   "ok": true
+  },
+  {
+   "tree": "control",
+   "cmd": "python ../cand/tools/colab/pe_profile.py /content/w/out-prod/prod-control-4 throughput hs-t42l20",
+   "log": "prod-control-4-hs-t42l20.log",
+   "rc": 0,
+   "ok": true
+  },
+  {
+   "tree": "cand",
+   "cmd": "python ../cand/tools/colab/pe_profile.py /content/w/out-prod/prod-cand-5 throughput hs-t42l20",
+   "log": "prod-cand-5-hs-t42l20.log",
+   "rc": 0,
+   "ok": true
+  },
+  {
+   "tree": "cand",
+   "cmd": "python ../cand/tools/colab/pe_profile.py /content/w/out-prod/prod-cand-6 throughput hs-t42l20",
+   "log": "prod-cand-6-hs-t42l20.log",
+   "rc": 0,
+   "ok": true
+  },
+  {
+   "tree": "control",
+   "cmd": "python ../cand/tools/colab/pe_profile.py /content/w/out-prod/prod-control-7 throughput hs-t42l20",
+   "log": "prod-control-7-hs-t42l20.log",
+   "rc": 0,
+   "ok": true
+  },
+  {
+   "tree": "control",
+   "cmd": "python ../cand/tools/colab/pe_profile.py /content/w/out-prod/prod-control-8 throughput hs-t42l20",
+   "log": "prod-control-8-hs-t42l20.log",
+   "rc": 0,
+   "ok": true
+  },
+  {
+   "tree": "cand",
+   "cmd": "python ../cand/tools/colab/pe_profile.py /content/w/out-prod/prod-cand-9 throughput hs-t42l20",
+   "log": "prod-cand-9-hs-t42l20.log",
+   "rc": 0,
+   "ok": true
+  },
+  {
+   "tree": "cand",
+   "cmd": "python ../cand/tools/colab/pe_profile.py /content/w/out-prod/prod-cand-10 throughput hs-t42l20",
+   "log": "prod-cand-10-hs-t42l20.log",
+   "rc": 0,
+   "ok": true
+  },
+  {
+   "tree": "control",
+   "cmd": "python ../cand/tools/colab/pe_profile.py /content/w/out-prod/prod-control-11 throughput hs-t42l20",
+   "log": "prod-control-11-hs-t42l20.log",
+   "rc": 0,
+   "ok": true
+  },
+  {
+   "tree": "control",
+   "cmd": "python ../cand/tools/colab/pe_profile.py /content/w/out-prod/prod-control-0 throughput earth-t21",
+   "log": "prod-control-0-earth-t21.log",
+   "rc": 0,
+   "ok": true
+  },
+  {
+   "tree": "cand",
+   "cmd": "python ../cand/tools/colab/pe_profile.py /content/w/out-prod/prod-cand-1 throughput earth-t21",
+   "log": "prod-cand-1-earth-t21.log",
+   "rc": 0,
+   "ok": true
+  },
+  {
+   "tree": "cand",
+   "cmd": "python ../cand/tools/colab/pe_profile.py /content/w/out-prod/prod-cand-2 throughput earth-t21",
+   "log": "prod-cand-2-earth-t21.log",
+   "rc": 0,
+   "ok": true
+  },
+  {
+   "tree": "control",
+   "cmd": "python ../cand/tools/colab/pe_profile.py /content/w/out-prod/prod-control-3 throughput earth-t21",
+   "log": "prod-control-3-earth-t21.log",
+   "rc": 0,
+   "ok": true
+  },
+  {
+   "tree": "control",
+   "cmd": "python ../cand/tools/colab/pe_profile.py /content/w/out-prod/prod-control-4 throughput earth-t21",
+   "log": "prod-control-4-earth-t21.log",
+   "rc": 0,
+   "ok": true
+  },
+  {
+   "tree": "cand",
+   "cmd": "python ../cand/tools/colab/pe_profile.py /content/w/out-prod/prod-cand-5 throughput earth-t21",
+   "log": "prod-cand-5-earth-t21.log",
+   "rc": 0,
+   "ok": true
+  },
+  {
+   "tree": "cand",
+   "cmd": "python ../cand/tools/colab/pe_profile.py /content/w/out-prod/prod-cand-6 throughput earth-t21",
+   "log": "prod-cand-6-earth-t21.log",
+   "rc": 0,
+   "ok": true
+  },
+  {
+   "tree": "control",
+   "cmd": "python ../cand/tools/colab/pe_profile.py /content/w/out-prod/prod-control-7 throughput earth-t21",
+   "log": "prod-control-7-earth-t21.log",
+   "rc": 0,
+   "ok": true
+  },
+  {
+   "tree": "control",
+   "cmd": "python ../cand/tools/colab/pe_profile.py /content/w/out-prod/prod-control-8 throughput earth-t21",
+   "log": "prod-control-8-earth-t21.log",
+   "rc": 0,
+   "ok": true
+  },
+  {
+   "tree": "cand",
+   "cmd": "python ../cand/tools/colab/pe_profile.py /content/w/out-prod/prod-cand-9 throughput earth-t21",
+   "log": "prod-cand-9-earth-t21.log",
+   "rc": 0,
+   "ok": true
+  },
+  {
+   "tree": "cand",
+   "cmd": "python ../cand/tools/colab/pe_profile.py /content/w/out-prod/prod-cand-10 throughput earth-t21",
+   "log": "prod-cand-10-earth-t21.log",
+   "rc": 0,
+   "ok": true
+  },
+  {
+   "tree": "control",
+   "cmd": "python ../cand/tools/colab/pe_profile.py /content/w/out-prod/prod-control-11 throughput earth-t21",
+   "log": "prod-control-11-earth-t21.log",
+   "rc": 0,
+   "ok": true
+  },
+  {
+   "tree": "control",
+   "cmd": "python ../cand/tools/colab/pe_profile.py /content/w/out-prod/prod-control-0 throughput thai-ck-t21",
+   "log": "prod-control-0-thai-ck-t21.log",
+   "rc": 0,
+   "ok": true
+  },
+  {
+   "tree": "cand",
+   "cmd": "python ../cand/tools/colab/pe_profile.py /content/w/out-prod/prod-cand-1 throughput thai-ck-t21",
+   "log": "prod-cand-1-thai-ck-t21.log",
+   "rc": 0,
+   "ok": true
+  },
+  {
+   "tree": "cand",
+   "cmd": "python ../cand/tools/colab/pe_profile.py /content/w/out-prod/prod-cand-2 throughput thai-ck-t21",
+   "log": "prod-cand-2-thai-ck-t21.log",
+   "rc": 0,
+   "ok": true
+  },
+  {
+   "tree": "control",
+   "cmd": "python ../cand/tools/colab/pe_profile.py /content/w/out-prod/prod-control-3 throughput thai-ck-t21",
+   "log": "prod-control-3-thai-ck-t21.log",
+   "rc": 0,
+   "ok": true
+  },
+  {
+   "tree": "control",
+   "cmd": "python ../cand/tools/colab/pe_profile.py /content/w/out-prod/prod-control-4 throughput thai-ck-t21",
+   "log": "prod-control-4-thai-ck-t21.log",
+   "rc": 0,
+   "ok": true
+  },
+  {
+   "tree": "cand",
+   "cmd": "python ../cand/tools/colab/pe_profile.py /content/w/out-prod/prod-cand-5 throughput thai-ck-t21",
+   "log": "prod-cand-5-thai-ck-t21.log",
+   "rc": 0,
+   "ok": true
+  },
+  {
+   "tree": "cand",
+   "cmd": "python ../cand/tools/colab/pe_profile.py /content/w/out-prod/prod-cand-6 throughput thai-ck-t21",
+   "log": "prod-cand-6-thai-ck-t21.log",
+   "rc": 0,
+   "ok": true
+  },
+  {
+   "tree": "control",
+   "cmd": "python ../cand/tools/colab/pe_profile.py /content/w/out-prod/prod-control-7 throughput thai-ck-t21",
+   "log": "prod-control-7-thai-ck-t21.log",
+   "rc": 0,
+   "ok": true
+  },
+  {
+   "tree": "control",
+   "cmd": "python ../cand/tools/colab/pe_profile.py /content/w/out-prod/prod-control-8 throughput thai-ck-t21",
+   "log": "prod-control-8-thai-ck-t21.log",
+   "rc": 0,
+   "ok": true
+  },
+  {
+   "tree": "cand",
+   "cmd": "python ../cand/tools/colab/pe_profile.py /content/w/out-prod/prod-cand-9 throughput thai-ck-t21",
+   "log": "prod-cand-9-thai-ck-t21.log",
+   "rc": 0,
+   "ok": true
+  },
+  {
+   "tree": "cand",
+   "cmd": "python ../cand/tools/colab/pe_profile.py /content/w/out-prod/prod-cand-10 throughput thai-ck-t21",
+   "log": "prod-cand-10-thai-ck-t21.log",
+   "rc": 0,
+   "ok": true
+  },
+  {
+   "tree": "control",
+   "cmd": "python ../cand/tools/colab/pe_profile.py /content/w/out-prod/prod-control-11 throughput thai-ck-t21",
+   "log": "prod-control-11-thai-ck-t21.log",
+   "rc": 0,
+   "ok": true
+  }
+ ]
+}
