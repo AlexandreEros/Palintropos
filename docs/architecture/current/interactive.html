@@ -38061,7 +38061,7 @@ svg text{font:11px system-ui,sans-serif;fill:var(--text)}svg .nb rect{fill:#1826
 [
 [
 195,
-44,
+69,
 "alone(sel, s)",
 [
 [
@@ -150248,7 +150248,7 @@ null,
 "192":"        cs = coordinates(sel)",
 "193":"        persp = (st[\"archive\"], sel[\"quantity\"], active, options(sel), s.info.vertical) + tuple(",
 "194":"            (c, sel[c][\"role\"], sel[c].get(\"op\"), sel[c].get(\"first\"), sel[c].get(\"last\"),",
-"195":"             c == \"frequency\" == active and alone(sel, s) and sel[c][\"value\"]) for c in cs)",
+"195":"             repr(sel[c][\"value\"]) if c == \"frequency\" == active and alone(sel, s) else \"\") for c in cs)",
 "196":"        vals = tuple((sel[c].get(\"index\"), sel[c].get(\"sigma\"), sel[c].get(\"level\"), sel[c].get(\"pressure\"),",
 "197":"                      sel[c].get(\"height\"), sel[c].get(\"value\"))",
 "198":"                     for c in cs if c != (None if active is None else s.coord(active)))",
@@ -168732,7 +168732,7 @@ null,
 }
 },
 "meta":{
-"base_commit":"860e4d9806a34b026d998400e7f13a90e712ca40",
+"base_commit":"c8c65093df8349f663135307fcd3332c395d09b3",
 "call_depth":4,
 "command":"python -m tools.architecture.generate",
 "dynamic_import_sites":{
@@ -168777,7 +168777,7 @@ null,
 "max_sites":8,
 "package":"tropoi",
 "source_commit":null,
-"source_sha256":"d3c7cfcc5433683d36f261bed1f4490dcf51b3b74d5b7e703d7eed827cbf9ab6",
+"source_sha256":"c284a9046cd3b2422522b7a099c534c33b9c28c1dfcff10bf8ff06a50fcceed7",
 "source_status":"clean",
 "title":"current",
 "tool_version":"2.4.0",
@@ -399313,7 +399313,7 @@ null
 ],
 "1467":[
 {
-"builtin":5,
+"builtin":6,
 "unresolved":14
 },
 [

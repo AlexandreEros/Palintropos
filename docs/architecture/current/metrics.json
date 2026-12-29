@@ -184,7 +184,7 @@
   },
   "call_graph": {
     "call_sites": {
-      "builtin": 6662,
+      "builtin": 6663,
       "external": 4450,
       "internal": 5595,
       "unresolved": 7567
@@ -1475,7 +1475,7 @@
     "package": "tropoi",
     "src": "src",
     "working_tree": {
-      "base_commit": "860e4d9806a34b026d998400e7f13a90e712ca40",
+      "base_commit": "c8c65093df8349f663135307fcd3332c395d09b3",
       "generator": {
         "changes": [],
         "files": {
@@ -1603,7 +1603,7 @@
           "src/tropoi/representation/visual/gpu_viewer/engine.py": "18508910fd4394035c9e3102eef2e651f76afde8a023016d5e34b12df1c99e13",
           "src/tropoi/representation/visual/gpu_viewer/external.py": "e7a05253da7a14133b1c599b53c9cc2c2f04ea0115d01aa4ee58e352db83598e",
           "src/tropoi/representation/visual/gpu_viewer/figures.py": "59a80d74a6983a8ea21fed6b907421989ca507f8037dc84b5d37598c670aecdc",
-          "src/tropoi/representation/visual/gpu_viewer/frames.py": "78f4f59a7040e6aa5c435565209079888d79bbe6f2d53afbf9fb23da6e683bc2",
+          "src/tropoi/representation/visual/gpu_viewer/frames.py": "ff5451730b5ecd7a4b085181b1a4194d82921902deb1eba8f5093b3e383d42d4",
           "src/tropoi/representation/visual/gpu_viewer/icons.py": "e8eb28460d95ab8d7d717f487e2dc0da61d1a2866d6ed13ffc133f98ab04c62b",
           "src/tropoi/representation/visual/gpu_viewer/launch.py": "7766f4e031d8a05d36e940b54b042408f263e17a0165f42f1e5ca926f48d0812",
           "src/tropoi/representation/visual/gpu_viewer/layout.py": "311d03ef7e69ed2a183cc6509e1ea93cff82bbce255c8f8587f98a43e7121e4c",
@@ -1774,7 +1774,7 @@
           "src/tropoi/temporal/tendencies/primitive_equations.py": "d9be647815c62660fa92d6d90047503ed447f9c563860a51d34636e9fb18f249",
           "src/tropoi/temporal/tendencies/shallow_water.py": "7ae521f2378824e89f88bc467fc99321d1ef4224b037c865137e076a601da3c8"
         },
-        "sha256": "d3c7cfcc5433683d36f261bed1f4490dcf51b3b74d5b7e703d7eed827cbf9ab6",
+        "sha256": "c284a9046cd3b2422522b7a099c534c33b9c28c1dfcff10bf8ff06a50fcceed7",
         "status": "clean"
       }
     }
