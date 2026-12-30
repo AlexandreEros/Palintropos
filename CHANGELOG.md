@@ -250,6 +250,20 @@ software, never a planetary result:
 
 ### Performance
 
+- **The semi-implicit leapfrog step runs in native code** ([#183]).
+  Held–Suarez and radiative runs on the "fine" Gauss product grid take their steps
+  in three CUDA launches around the batched transforms
+  (`pt/temporal/leapfrog.h`, `tropoi.temporal.leapfrog_native`), with 7K + 3
+  syntheses and 4K + 1 analyses instead of 12K + 4 and 6K + 1. The scheme, the
+  configuration and the checkpoint format are unchanged.
+  *Numerical change*: results differ by rounding. After 600 steps of THAI
+  Ben 2 with all its physics the largest difference is 1.2e-12 K in a
+  temperature coefficient and 1.8e-11 K in surface temperature. An exact
+  continuation (`--continue-from`) of an earlier run therefore stops at the
+  first difference; `--fork-from` starts from the same checkpoint.
+  *Performance* (T4, median step, ms): THAI Ben 2 T21L40 65.4 → 59.0,
+  Held–Suarez T42L20 7.1 → 2.1 (least block times). Method and raw outputs are in
+  [t4-leapfrog](docs/validation/pe-performance/t4-leapfrog/README.md).
 - **The spectral curl and divergence of all levels are one native launch**
   ([#179]). The coupling step of `SpectralOperators.vector_curl_div_spectral`
   and `_batch` is portable C++ (`pt/spatial/curl_div.h`, CPU library
@@ -851,3 +865,4 @@ Tagged as `v0.2.0`; no changelog was kept before v0.4.0. Versions before
 [#104]: https://github.com/AlexandreEros/Palintropos/pull/104
 [#106]: https://github.com/AlexandreEros/Palintropos/pull/106
 [#179]: https://github.com/AlexandreEros/Palintropos/pull/179
+[#183]: https://github.com/AlexandreEros/Palintropos/pull/183

@@ -88,14 +88,15 @@ class Library:
     """One owner's native library.
 
     ``module``: the CPU extension (``tropoi.<layer>._<name>``); ``host``: its
-    driver (.cpp, which defines ``PyInit_<name>``); ``device``: the CUDA
-    driver (.cu) or None; ``prefix``: the C symbol prefix of the identity
-    exports ``<prefix>_abi_version``, ``<prefix>_build_digest`` and
+    driver (.cpp, which defines ``PyInit_<name>``), or None for a library that
+    runs on the GPU only; ``device``: the CUDA driver (.cu) or None;
+    ``prefix``: the C symbol prefix of the identity exports
+    ``<prefix>_abi_version``, ``<prefix>_build_digest`` and
     ``<prefix>_build_flags``; ``abi``: the ABI version the Python side
     expects (bumped whenever an exported signature changes)."""
 
     module: str
-    host: pathlib.Path
+    host: pathlib.Path | None
     prefix: str
     abi: int
     device: pathlib.Path | None = None
@@ -109,7 +110,7 @@ class Library:
         the host or device driver, and the host flags or device options."""
         driver, flags = (self.device, DEVICE_OPTIONS) if device else (self.host, HOST_FLAGS)
         if driver is None:
-            raise ValueError(f"{self.module} has no device driver")
+            raise ValueError(f"{self.module} has no {'device' if device else 'host'} driver")
         h = hashlib.sha256()
         for p in self.sources(driver):
             h.update(p.relative_to(TROPOI).as_posix().encode() + b"\0")

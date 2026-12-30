@@ -600,8 +600,8 @@ python -c "from pathlib import Path; from tropoi.representation.diagnostics.bve 
 
 ### Native code (C++)
 
-The conductive substrate's step, the column radiative transfer, the
-boundary layer's implicit diffusion, the sigma-coordinate column operators
+The conductive substrate's step, the semi-implicit leapfrog step, the column
+radiative transfer, the boundary layer's implicit diffusion, the sigma-coordinate column operators
 and the coupling step of the spectral curl and divergence, with the numerical
 algorithms they use, have one canonical implementation in portable C++:
 
@@ -617,7 +617,7 @@ algorithms they use, have one canonical implementation in portable C++:
 * `src/tropoi/spatial/native`: the sigma-coordinate column operators and the
   weak-form curl and divergence, with their CUDA and CPU drivers;
 * `src/tropoi/temporal/native`: the backward-Euler composition and the CUDA
-  and CPU drivers.
+  and CPU drivers; the semi-implicit leapfrog step and its CUDA driver.
 
 Python composes and configures; `tropoi.temporal.substrate_native` launches
 the native code. One launch per step validates the forcing, forms the
@@ -646,6 +646,7 @@ headers re-identifies only the libraries that include them:
 | `tropoi.spatial._sigma_native` | spatial | `spatial/native/drivers/{sigma_column_host.cpp,sigma_column_cuda.cu}` | the sigma-coordinate column operators (`tropoi.spatial.sigma_native`) |
 | `tropoi.spatial._curl_div_native` | spatial | `spatial/native/drivers/{curl_div_host.cpp,curl_div_cuda.cu}` | the coupling step of the weak-form curl and divergence (`tropoi.spatial.curl_div_native`), called by `SpectralOperators` on CuPy arrays only |
 | `tropoi.temporal._substrate_native` | temporal | `temporal/native/drivers/{host_driver.cpp,cuda_driver.cu}` | the substrate step |
+| `LEAPFROG` (no CPU library) | temporal | `temporal/native/drivers/leapfrog_cuda.cu` | the semi-implicit leapfrog step of the primitive equations (`tropoi.temporal.leapfrog_native`), around the model's batched transforms |
 
 `Radiation.fluxes` runs the native transfer on CuPy arrays (CUDA) and on
 NumPy arrays (the CPU library); there is no Python fallback, so CPU radiation
