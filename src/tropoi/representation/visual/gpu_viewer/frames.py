@@ -16,10 +16,9 @@ import numpy as np
 from . import cascade, contours, display, overlays, periods
 from .archive import GpuArchive
 from .catalog import COORDINATES, QUANTITIES, SelectionError, coordinates, waves
-from .engine import (Engine, fmax_reduce, fmin_reduce, lut_diverging, lut_phase, lut_power, lut_sequential,
-                     write_png)
+from .engine import Engine, fmax_reduce, fmin_reduce, write_png
 from .surfaces import SURFACES, surface, typical_heights, typical_ps
-from .theme import ACCENT, BACKGROUND, GROUND, PLOT, pixel, rgb
+from .theme import ACCENT, BACKGROUND, GROUND, MAPS, PALE, PLOT, colour_map, pixel
 
 DECADES = 5                    # of power or amplitude shown on a log scale of frequencies, below the largest
 SWEEP_SAMPLES = 16_000_000     # samples a line's exact sweep may evaluate at once
@@ -31,8 +30,9 @@ def options(sel):
     return tuple(sorted((k, repr(v)) for k, v in sel.items() if k != "quantity" and k not in COORDINATES))
 
 
-def host_lut(signed, spectral=False):
-    return (lut_power(rgb(PLOT)) if spectral else lut_diverging() if signed else lut_sequential()).astype(np.uint32)
+def colours(quantity, signed, spectral=False) -> str:
+    """The map of a quantity's values (theme.colour_map): of power, of values about zero, or its own."""
+    return "power" if spectral else "signed" if signed else QUANTITIES[quantity].colours
 
 
 def alone(sel, s):
@@ -47,10 +47,7 @@ class Frames:
 
     def __init__(self, st, controls, pw, ph):
         self.st, self.controls, self.pw, self.ph = st, controls, pw, ph
-        self.luts = {signed: host_lut(signed) for signed in (True, False)}
-        self.luts["phase"] = lut_phase().astype(np.uint32)
-        self.luts["power"] = host_lut(False, True)
-        self.power = cp.asarray(self.luts["power"])
+        self.luts = {name: cp.asarray(colour_map(name)) for name in MAPS}
         self.plot = None                       # what tidy last ran for
         self.resize(pw, ph)
 
@@ -326,16 +323,15 @@ class Frames:
                 vals = vals[0]                 # a line or a value: the magnitude
             contour = st["style"] == "contours" and lay["kind"] == "field" and not phase
             signed = s.signed
-            lut, lut_h = "signed" if signed else "sequential", self.luts[signed]
-            if s.waves:
-                lut, lut_h = self.power, self.luts["power"]
+            name = colours(s.quantity, signed, s.waves)
+            lut, lut_h = self.luts[name], colour_map(name)
             if signed and lims is not None and lims[0] != -lims[1] and lay["kind"] == "field":
                 if st.get("centred", (None,))[0] != tuple(lims):
                     h = contours.centred(lut_h, *lims)
                     st["centred"] = (tuple(lims), h, cp.asarray(h))
                 _, lut_h, lut = st["centred"]
             if phase:
-                eng.present_phase(vals, lay["ix_d"], lay["iy_d"], rgba, limits=lims)
+                eng.present_phase(vals, lay["ix_d"], lay["iy_d"], rgba, self.luts["argument"], PALE, limits=lims)
             elif contour:
                 eng.present_contours(vals, lay["bx_d"], lay["by_d"], rgba, None if lined else self.sheet, lut=lut,
                                      limits=lims, signed=signed, interval=disp()["step"])
@@ -403,7 +399,7 @@ def render_png(info, sel, out, layout="strided", size=(948, 474), sigma_scale="l
     signed, dev = plan.q.signed, lambda k: [cp.asarray(a) for a in lay[k]]
     rgba = cp.empty((ph, pw), dtype=cp.uint32)
     sheet = cp.empty(contours.sheet_shape(pw, ph), dtype=cp.int32)
-    lut_h = host_lut(signed, waves(sel))
+    lut_h = colour_map(colours(sel["quantity"], signed, waves(sel)))
     if signed and not waves(sel) and limits is not None:
         lut_h = contours.centred(lut_h, *limits)
     lut = cp.asarray(lut_h)
@@ -412,7 +408,7 @@ def render_png(info, sel, out, layout="strided", size=(948, 474), sigma_scale="l
     if waves(sel) and sel.get("value", "power") != "power" and not lay["phase"]:
         vals = vals[0]
     if lay["phase"]:
-        eng.present_phase(vals, cp.asarray(lay["ix"]), cp.asarray(lay["iy"]), rgba, limits=limits)
+        eng.present_phase(vals, cp.asarray(lay["ix"]), cp.asarray(lay["iy"]), rgba, cp.asarray(colour_map("argument")), PALE, limits=limits)
     elif contour:
         eng.present_contours(vals, dev("bx"), dev("by"), rgba, sheet, lut=lut, limits=limits, signed=signed,
                              interval=interval)
@@ -442,4 +438,4 @@ def render_png(info, sel, out, layout="strided", size=(948, 474), sigma_scale="l
     return name
 
 
-__all__ = ["Frames", "render_png", "host_lut", "options", "SWEEP_SAMPLES"]
+__all__ = ["Frames", "render_png", "colours", "options", "SWEEP_SAMPLES"]

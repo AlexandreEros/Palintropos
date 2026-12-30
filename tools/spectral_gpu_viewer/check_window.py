@@ -21,7 +21,8 @@ from tropoi.representation.visual.gpu_viewer import display
 from tropoi.representation.visual.gpu_viewer import globe, menus
 from tropoi.representation.visual.gpu_viewer.archive import GpuArchive, Search, gauss_nodes, triangle
 from tropoi.representation.visual.gpu_viewer.dimensions import EIGHT, SPECTRAL
-from tropoi.representation.visual.gpu_viewer.engine import QUANTITIES, Engine, SelectionError, in_range, layer_weights, lut_phase, make_plan
+from tropoi.representation.visual.gpu_viewer.engine import QUANTITIES, Engine, SelectionError, in_range, layer_weights, make_plan
+from tropoi.representation.visual.gpu_viewer.theme import PALE, SIZE, colour_map
 
 
 def check_display(info, log):
@@ -59,10 +60,11 @@ def check_kernels(eng, log):
     out = cp.empty((ph, pw), cp.uint32)
     sheet = cp.empty(contours.sheet_shape(pw, ph), cp.int32)
     lims, step = (5.0, 45.0), 10.0
-    eng.present_contours(cp.asarray(f), ident(pw), ident(ph), out, sheet, limits=lims, interval=step)
+    lut = colour_map("magnitude")
+    lut_d = cp.asarray(lut)
+    eng.present_contours(cp.asarray(f), ident(pw), ident(ph), out, sheet, lut_d, limits=lims, interval=step)
     got, used = eng.fetch(out), eng.fetch(eng.lim)
     assert used[2] == step
-    lut = np.asarray(eng.fetch(eng.lut["sequential"]))
     near = np.rint(f / step) * step
     dist = np.abs(f - near) * 4.0                      # exact distance to the circle, pixels
     drawn = (near >= lims[0]) & (near <= lims[1])
@@ -86,16 +88,20 @@ def check_kernels(eng, log):
         assert (under == masked[part])[~edge[part]].all(), "the field's own colours under a label"
     assert len(t) and (np.abs(f[t[:, 1], t[:, 0]] - t[:, 2] * step) * 4 < 0.8).all(), "labels on their lines"
     log(f"contours: bands, lines, mask and {len(t)} label anchors agree with exact circles")
-    eng.present_contours(cp.asarray(f), ident(pw), ident(ph), out, None, limits=lims, interval=1e-3)
+    eng.present_contours(cp.asarray(f), ident(pw), ident(ph), out, None, lut_d, limits=lims, interval=1e-3)
     n = float(np.diff(lims)[0]) / float(eng.fetch(eng.lim)[2])
     assert n <= 200, "too fine an interval is coarsened"
-    eng.present_contours(cp.asarray(np.full_like(f, 0.0)), ident(pw), ident(ph), out, sheet, limits=(-1.0, 1.0),
+    eng.present_contours(cp.asarray(np.full_like(f, 0.0)), ident(pw), ident(ph), out, sheet, lut_d, limits=(-1.0, 1.0),
                          interval=1.0)
     assert len(np.unique(eng.fetch(out))) == 1 and (eng.fetch(sheet)[..., 0] < 0).all(), "no line in a uniform field"
     # complex values: the key beside the plot has the colours the kernel gives (magnitude up, argument along)
-    m, a = np.meshgrid((np.arange(ph) + 0.5) / ph, (np.arange(pw) + 0.25) / pw * 360 - 180, indexing="ij")
-    eng.present_phase(cp.asarray(np.stack([m, a]).astype(np.float32)), *(cp.arange(k, dtype=cp.int32) for k in (pw, ph)), out, limits=(0.0, 1.0))
-    key = display.phase_key(lut_phase(), ph, pw)
+    hues = colour_map("argument")
+    anchors = np.degrees(np.angle(np.exp(2j * np.pi / 3 * np.arange(3))))          # 0, 2 pi / 3 and 4 pi / 3, as the engine gives them
+    turn = np.concatenate([(np.arange(pw - 3) + 0.25) / (pw - 3) * 360 - 180, anchors])
+    m, a = np.meshgrid((np.arange(ph) + 0.5) / ph, turn, indexing="ij")
+    eng.present_phase(cp.asarray(np.stack([m, a]).astype(np.float32)), *(cp.arange(k, dtype=cp.int32) for k in (pw, ph)), out, cp.asarray(hues), PALE, limits=(0.0, 1.0))
+    red, green, blue = (hues[(SIZE // 2 + k * SIZE // 3) % SIZE] for k in range(3))
+    key = display.phase_key(np.concatenate([hues[((turn[:-3] + 180) / 360 * SIZE).astype(int)], [red, green, blue]]), ph)
     off = max(int(np.abs((eng.fetch(out) >> k & 255).astype(int) - (key >> k & 255).astype(int)).max()) for k in (0, 8, 16))
     log(f"complex values: the key beside the plot against the kernel: largest difference {off} of 255 in any channel")
     v = np.sin(np.linspace(0, 6, 40)).astype(np.float32)

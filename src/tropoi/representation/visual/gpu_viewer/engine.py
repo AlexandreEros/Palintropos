@@ -1528,8 +1528,6 @@ class Engine:
         a = self.info.radius
         self.ilap_d = cp.asarray((_inverse_laplacian(self.info)[arch.tri_l] / a).astype(np.float32))
         self.band_all = cp.ones(arch.nk, dtype=cp.float32)
-        self.lut = {"signed": cp.asarray(lut_diverging()), "sequential": cp.asarray(lut_sequential()),
-                    "phase": cp.asarray(lut_phase())}
         self.lim = cp.zeros(4, dtype=cp.float32)      # low, high, contour interval (0 = none)
         self.field = None                             # per-pixel field of the contour display
         self.up = Uploader(self.stream)
@@ -2129,9 +2127,9 @@ class Engine:
         return cp.ascontiguousarray(arr)
 
     # -- display -----------------------------------------------------------------
-    def present(self, values, ix, iy, out, lut="sequential", limits=None, signed=False,
+    def present(self, values, ix, iy, out, lut, limits=None, signed=False,
                 nan_rgba=0xFF505050):
-        """Colour-map ``values`` (ny, nx) into ``out`` (ph, pw) RGBA through pixel maps."""
+        """``values`` (ny, nx) into ``out`` (ph, pw) RGBA through pixel maps and the device table ``lut``."""
         with self.stream:
             if limits is None:          # per frame, on the device, no host sync
                 lo, hi = fmin_reduce(values), fmax_reduce(values)
@@ -2144,10 +2142,9 @@ class Engine:
             else:
                 self.lim[...] = self.up(np.asarray([*limits, 0, 0], dtype=np.float32))[0]
             ph, pw = out.shape
-            table = self.lut[lut] if isinstance(lut, str) else lut
             self.k_present(((pw + 127) // 128, ph), (128,),
                            (values, np.int32(values.shape[-1]), ix, iy, np.int32(pw), np.int32(ph),
-                            table, np.int32(table.size), self.lim, np.uint32(nan_rgba), out))
+                            lut, np.int32(lut.size), self.lim, np.uint32(nan_rgba), out))
 
     def present_ground(self, values, ix, iy, out, colour):
         """Colour the pixels of a field whose samples lie below the ground."""
@@ -2166,7 +2163,7 @@ class Engine:
                                           np.float32(pad), np.float32(interval), np.int32(AUTO_BANDS),
                                           np.int32(MAX_LEVELS)))
 
-    def present_contours(self, values, bx, by, out, sheet=None, lut="sequential", limits=None,
+    def present_contours(self, values, bx, by, out, sheet, lut, limits=None,
                          signed=False, interval=None, nan_rgba=0xFF505050):
         """Filled contours of ``values`` (ny, nx) into ``out``; ``bx``/``by`` are device
         (i0, i1, w) brackets (display.pixel_bracket). ``interval`` None picks a round one.
@@ -2179,11 +2176,10 @@ class Engine:
                 self.field = cp.empty((ph, pw), dtype=cp.float32)
             grid, w, h = ((pw + 127) // 128, ph), np.int32(pw), np.int32(ph)
             self.k_resample(grid, (128,), (values, np.int32(values.shape[-1]), *bx, *by, w, h, self.field))
-            table = self.lut[lut] if isinstance(lut, str) else lut
-            self.k_contour_shade(grid, (128,), (self.field, w, h, table, np.int32(table.size), self.lim,
+            self.k_contour_shade(grid, (128,), (self.field, w, h, lut, np.int32(lut.size), self.lim,
                                                 np.uint32(nan_rgba), out))
             if sheet is not None:
-                self.labels(self.field, self.lim, sheet, table, nan_rgba=nan_rgba)
+                self.labels(self.field, self.lim, sheet, lut, nan_rgba=nan_rgba)
 
     def labels(self, field, lim, sheet, table=None, frame=None, nan_rgba=0):
         """Find the labels of ``field``'s contours and what lies under them: ``frame``, whose lines
@@ -2199,7 +2195,7 @@ class Engine:
             none if table is None else table, np.int32(0 if table is None else table.size), lim,
             np.uint32(nan_rgba), np.int32(tx), mx, my, np.int32(size), sheet))
 
-    def present_smooth(self, values, bx, by, out, lut="sequential", limits=None, signed=False,
+    def present_smooth(self, values, bx, by, out, lut, limits=None, signed=False,
                        nan_rgba=0xFF505050):
         """Colour map of ``values`` interpolated per pixel through the brackets ``bx``/``by``
         (display.build's ``smooth``: linear in ln sigma along the vertical, cells elsewhere)."""
@@ -2210,8 +2206,7 @@ class Engine:
                 self.field = cp.empty((ph, pw), dtype=cp.float32)
             grid, w, h = ((pw + 127) // 128, ph), np.int32(pw), np.int32(ph)
             self.k_resample(grid, (128,), (values, np.int32(values.shape[-1]), *bx, *by, w, h, self.field))
-            table = self.lut[lut] if isinstance(lut, str) else lut
-            self.k_contour_shade(grid, (128,), (self.field, w, h, table, np.int32(table.size), self.lim,
+            self.k_contour_shade(grid, (128,), (self.field, w, h, lut, np.int32(lut.size), self.lim,
                                                 np.uint32(nan_rgba), out))
 
     def present_line(self, values, geometry, out, profile=False, dots=False, limits=None, signed=False,
@@ -2231,13 +2226,12 @@ class Engine:
                                      np.float32(2.4 if k == len(behind) else 0.0), np.int32(apart), np.int32(rest), np.int32(k > 0), np.int32(pw), np.int32(ph), self.lim,
                                      np.uint32(back), np.uint32(colour), out))
 
-    def present_phase(self, values, ix, iy, out, limits=None, back=0xFFF2F2F2, nan_rgba=0xFF505050):
-        """Magnitude and phase ``values`` (2, ny, nx) as hue (phase) and opacity (magnitude) over a
-        light background, so that a faint coefficient stays distinct from a masked one."""
+    def present_phase(self, values, ix, iy, out, hue, back, limits=None, nan_rgba=0xFF505050):
+        """Magnitude and phase ``values`` (2, ny, nx) as hue (phase, the table ``hue``) and opacity
+        (magnitude) over the light colour ``back``, so that a faint coefficient stays distinct from a masked one."""
         with self.stream:
             self._limits(values[0], limits, interval=-1.0)
             ph, pw = out.shape
-            hue = self.lut["phase"]
             self.k_present_phase(((pw + 127) // 128, ph), (128,),
                                  (values[0], values[1], np.int32(values.shape[-1]), ix, iy, np.int32(pw), np.int32(ph),
                                   hue, np.int32(hue.size), self.lim, np.uint32(back), np.uint32(nan_rgba), out))
@@ -2253,49 +2247,6 @@ class Engine:
 # ----------------------------------------------------------------------------
 # Colour maps and PNG
 # ----------------------------------------------------------------------------
-
-def _pack(stops, n=256):
-    stops = np.asarray(stops, dtype=float)
-    t = np.linspace(0, 1, n)
-    rgb = np.stack([np.interp(t, stops[:, 0], stops[:, i]) for i in (1, 2, 3)], -1)
-    rgb8 = np.round(rgb * 255).astype(np.uint32)
-    return rgb8[:, 0] | (rgb8[:, 1] << 8) | (rgb8[:, 2] << 16) | (np.uint32(255) << 24)
-
-
-def lut_diverging(n=256):
-    """Dark blue - white - dark red, for signed quantities (zero at the centre)."""
-    return _pack([[0.00, 0.020, 0.188, 0.380], [0.15, 0.129, 0.400, 0.674], [0.30, 0.263, 0.576, 0.765],
-                  [0.42, 0.573, 0.773, 0.871], [0.50, 0.969, 0.969, 0.969], [0.58, 0.992, 0.859, 0.780],
-                  [0.70, 0.957, 0.647, 0.510], [0.85, 0.839, 0.376, 0.302], [1.00, 0.404, 0.000, 0.122]], n)
-
-
-def lut_sequential(n=256):
-    """A monotone-lightness dark violet - teal - yellow ramp for positive quantities."""
-    return _pack([[0.00, 0.050, 0.030, 0.230], [0.15, 0.230, 0.090, 0.450], [0.32, 0.250, 0.300, 0.560],
-                  [0.50, 0.130, 0.520, 0.560], [0.68, 0.180, 0.700, 0.470], [0.84, 0.560, 0.840, 0.270],
-                  [1.00, 0.990, 0.910, 0.150]], n)
-
-
-def lut_power(back, n=256):
-    """The sequential ramp fading into the colour ``back`` (r, g, b) at its low end, so that weak spectral
-    coefficients recede; a masked one has a colour of its own."""
-    seq, t = lut_sequential(n), np.minimum(np.linspace(0, 1.25, n), 1.0)
-    out = np.full(n, 0xFF000000, dtype=np.uint32)
-    for s, b in zip((0, 8, 16), back):
-        out |= np.round(b + t * ((seq >> s & 255).astype(float) - b)).astype(np.uint32) << np.uint32(s)
-    return out
-
-
-def lut_phase(n=256):
-    """A cyclic hue wheel for phases from -180 to 180 degrees (equal lightness steps are not
-    attempted: the hue alone carries the phase, the opacity the magnitude)."""
-    h = np.arange(n) / n
-    k = lambda s: (s + h * 6.0) % 6.0                       # noqa: E731
-    f = lambda s: 1.0 - 0.8 * np.clip(np.minimum(k(s), 4.0 - k(s)), 0.0, 1.0)   # noqa: E731
-    rgb = np.stack([f(5.0), f(3.0), f(1.0)], -1)
-    rgb8 = np.round(rgb * 255).astype(np.uint32)
-    return rgb8[:, 0] | (rgb8[:, 1] << 8) | (rgb8[:, 2] << 16) | (np.uint32(255) << 24)
-
 
 def write_png(path, rgba_u32: np.ndarray, flip=True):
     """``rgba_u32`` (H, W) packed RGBA8 with row 0 at the bottom; writes a PNG."""

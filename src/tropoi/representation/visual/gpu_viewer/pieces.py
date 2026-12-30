@@ -16,7 +16,7 @@ from .figures import WIDE, exponent, latitude_text, limit_text, longitude_text, 
 from .layout import Box, chip_width
 from .overlays import LINES
 from .surfaces import SURFACES
-from .theme import ACCENT, BACKGROUND, BORDER, COORDINATE, DIM, ON_ACCENT, PANEL, PLOT, RAISED, SOFT, TEXT, WELL
+from .theme import ACCENT, BACKGROUND, BORDER, COORDINATE, DIM, ON_ACCENT, PANEL, PLOT, RAISED, SIZE, SOFT, TEXT, WELL, colour_map
 from .wording import (axis_note, description, part_text, plot_text, quantity_text, range_text, reduction_note, reduction_text, run_text, shown_text,
                       speed_text, title, units, unseen_text, value_text)
 
@@ -373,11 +373,11 @@ class ColourBar(Piece):
     """The colours of the values beside the plot, their limits at both ends; of complex values, magnitude and argument."""
     name = "bar"
 
-    def signature(self, fr, lims, e, luts):
+    def signature(self, fr, lims, e):
         st, d, s = self.st, self.controls.disp(), self.controls.s
         return (id(fr["lay"]), self.at.bar, fr["contour"], lims, e, d["mode"], d["step"], st["edit"], units(s), id(fr["lut"]))
 
-    def draw(self, fr, lims, e, luts):
+    def draw(self, fr, lims, e):
         c, at, st, lay = self.canvas, self.at, self.st, fr["lay"]
         boxes, bar, kind, phase = at.controls(self.controls.s), at.bar, lay["kind"], lay["phase"]
         shown = dict(lo=limit_text(lims[0], e), hi=limit_text(lims[1], e) if kind != "value" else "")
@@ -397,10 +397,11 @@ class ColourBar(Piece):
             c.raster(name, Box(x, bar.y, 17 if not phase else 13, n), rows, rows.tobytes())
 
         if phase:                              # both, since the plot has the one as strength and the other as hue
-            hues = luts["phase"][np.arange(n) * luts["phase"].size // n]
-            strip("magnitude", bar.x, display.phase_key(luts["phase"], n, 13))
-            strip("argument", bar.x + 32, hues[:, None])
-            for k, (f, text) in enumerate(((0.0, "−180°"), (0.25, "−90°"), (0.5, "0°"), (0.75, "90°"), (1.0, "180°"))):
+            hues = np.roll(colour_map("argument"), -SIZE // 2)             # from 0 to 2 pi
+            anchors = hues[[0, SIZE // 3, 2 * SIZE // 3]]
+            strip("magnitude", bar.x, display.phase_key(np.repeat(anchors, (4, 5, 4)), n))
+            strip("argument", bar.x + 32, hues[np.arange(n) * SIZE // n][:, None])
+            for k, (f, text) in enumerate((i / 6, t) for i, t in enumerate(("0", "π/3", "2π/3", "π", "4π/3", "5π/3", "2π"))):
                 y = bar.bottom - f * (n - 1)
                 c.rect(f"m{k}", (bar.x + 45, y, 3, 1), DIM)
                 c.text(f"mt{k}", bar.x + 50, min(max(y, bar.y + 5), bar.bottom - 5), text, 7, SOFT, room=at.px - bar.x - 52)

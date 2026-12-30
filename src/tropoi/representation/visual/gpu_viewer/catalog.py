@@ -85,6 +85,7 @@ class Quantity:
     grid: str | None = None      # a gridded field of a capsule (ArchiveInfo.grids), not synthesised
     column: bool = False         # its first row is the hydrostatic sum over the levels below
     listed: bool = True          # offered as a quantity of its own (False: only as an overlay)
+    colours: str = "magnitude"   # the map of its values (theme.colour_map) where they do not lie about zero
 
 
 #: Helmholtz parts of the wind (psi from zeta; chi from delta, zero in a BVE archive).
@@ -95,34 +96,34 @@ CONSERVATIVE = (("psi", ""), ("chi", "delta"))
 ELEVATION = ("static", "terrain")
 
 QUANTITIES = {q.id: q for q in (
-    Quantity("terrain", "Elevation", "hₛ", "m", (ELEVATION,), FN_FIRST, True, False),
-    Quantity("temperature", "Air temperature", "T", "K", (("scalar", "temperature"),), FN_FIRST, True, True),
+    Quantity("terrain", "Elevation", "hₛ", "m", (ELEVATION,), FN_FIRST, True, False, colours="elevation"),
+    Quantity("temperature", "Air temperature", "T", "K", (("scalar", "temperature"),), FN_FIRST, True, True, colours="temperature"),
     Quantity("zeta", "Relative vorticity", "ζ", "s⁻¹", (("scalar", "zeta"),), FN_FIRST, True, True, True),
     Quantity("delta", "Horizontal divergence", "δ", "s⁻¹", (("scalar", "delta"),), FN_FIRST, True, True, True),
     Quantity("u", "Eastward wind", "u", "m s⁻¹", WIND, FN_FIRST, True, True, True, 1),
     Quantity("v", "Northward wind", "v", "m s⁻¹", WIND, FN_FIRST, True, True, True, 2),
     Quantity("wind_speed", "Wind speed", "|V|", "m s⁻¹", WIND, FN_HYPOT, False, True, False, 3),
     Quantity("kinetic_energy", "Kinetic energy", "K", "m² s⁻²", WIND, FN_KE, False, True, False, 3),
-    Quantity("ln_ps", "Log surface pressure", "ln(pₛ / Pa)", "1", (("scalar", "ln_ps"),), FN_FIRST, True, False),
-    Quantity("surface_pressure", "Surface pressure", "pₛ", "Pa", (("scalar", "ln_ps"),), FN_EXP, False, False),
-    Quantity("pressure", "Air pressure", "p", "Pa", (("scalar", "ln_ps"),), FN_PRESSURE, False, True),
+    Quantity("ln_ps", "Log surface pressure", "ln(pₛ / Pa)", "1", (("scalar", "ln_ps"),), FN_FIRST, True, False, colours="mass"),
+    Quantity("surface_pressure", "Surface pressure", "pₛ", "Pa", (("scalar", "ln_ps"),), FN_EXP, False, False, colours="mass"),
+    Quantity("pressure", "Air pressure", "p", "Pa", (("scalar", "ln_ps"),), FN_PRESSURE, False, True, colours="mass"),
     Quantity("density", "Air density", "ρ", "kg m⁻³", (("scalar", "temperature"), ("scalar", "ln_ps")),
-             FN_DENSITY, False, True),
+             FN_DENSITY, False, True, colours="mass"),
     Quantity("phi", "Layer-thickness geopotential anomaly", "φ", "m² s⁻²", (("scalar", "phi"),), FN_FIRST,
              True, False, True),
-    Quantity("layer_depth", "Layer thickness", "h", "m", (("scalar", "phi"),), FN_AFFINE, True, False),
+    Quantity("layer_depth", "Layer thickness", "h", "m", (("scalar", "phi"),), FN_AFFINE, True, False, colours="mass"),
     # one diagnostic, the work per unit mass from the reference sphere, on each model's own surface:
     # the sigma level (hydrostatic) of a PE archive, the free surface g (h_s + h) of an SWE one
     Quantity("geopotential", "Geopotential", "Φ", "m² s⁻²", (("scalar", "temperature"), ELEVATION), FN_SUM,
-             True, True, column=True),
+             True, True, column=True, colours="mass"),
     Quantity("free_surface_geopotential", "Geopotential", "Φ", "m² s⁻²", (("scalar", "phi"), ELEVATION), FN_SUM,
-             True, False),
+             True, False, colours="mass"),
     Quantity("psi", "Streamfunction", "ψ", "m² s⁻¹", (("psi", "zeta"),), FN_SUM, True, True, True, listed=False),
     Quantity("chi", "Velocity potential", "χ", "m² s⁻¹", (("chi", "delta"),), FN_SUM, True, True, True, listed=False),
     # the conservative wind grad chi: the wind stage with an absent, hence zero, streamfunction
     Quantity("u_div", "Eastward conservative wind", "u", "m s⁻¹", CONSERVATIVE, FN_FIRST, True, True, True, 1, listed=False),
     Quantity("v_div", "Northward conservative wind", "v", "m s⁻¹", CONSERVATIVE, FN_FIRST, True, True, True, 2, listed=False),
-    *(Quantity(i, name, symbol, units, (), FN_FIRST, False, levels, signed, grid=i)
+    *(Quantity(i, name, symbol, units, (), FN_FIRST, False, levels, signed, grid=i, colours="temperature" if units == "K" else "magnitude")
       for i, name, symbol, units, levels, signed in (
           ("surface_temperature", "Surface temperature", "Tₛ", "K", False, False),
           ("ground_temperature", "Ground temperature", "T_g", "K", True, False),

@@ -35,6 +35,7 @@ from .clock import Clock
 from .figures import latitude_text, level_text, longitude_text, power_label, surface_unit, tick_text, tidy, unit_text
 from .overlays import nice_step
 from .surfaces import SURFACES, surface
+from .theme import PALE
 
 #: evaluated points (time x level x latitude x longitude) one frame may cost
 DEFAULT_BUDGET = 16_000_000
@@ -380,14 +381,15 @@ def dial(f, v, w: int, h: int, frac, slowest: float = 0.0):
     return np.rint(255 * np.clip(top[None, :] - up, 0.0, 1.0)).astype(np.uint8)
 
 
-def phase_key(hues, n, width) -> np.ndarray:
+def phase_key(hues, n) -> np.ndarray:
     """The colours of complex values (engine.present_phase): magnitude from the least at the bottom row to the greatest at the
-    top, every argument from -180 to 180 degrees along the row; (n, width) RGBA words, the first row the lowest."""
+    top, in a column for each of ``hues``; (n, len(hues)) RGBA words, the first row the lowest."""
     a = ((np.arange(n) + 0.5) / n)[:, None]
-    hue, out = np.asarray(hues)[np.arange(width) * len(hues) // width], np.uint32(0xFF000000)
+    hue, out = np.asarray(hues), np.uint32(0xFF000000)
     for shift in (0, 8, 16):
         full = (hue >> shift & 255).astype(float)
-        out = out | (242 + a * (full - 242) + 0.5).astype(np.uint32) << np.uint32(shift)
+        pale = PALE >> shift & 255
+        out = out | (pale + a * (full - pale) + 0.5).astype(np.uint32) << np.uint32(shift)
     return out
 
 
