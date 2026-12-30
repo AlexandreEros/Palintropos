@@ -83163,7 +83163,7 @@ svg text{font:11px system-ui,sans-serif;fill:var(--text)}svg .nb rect{fill:#1826
 [],
 [
 [
-158,
+162,
 8,
 "super().__init__(geometry, sh)",
 [
@@ -83180,7 +83180,7 @@ svg text{font:11px system-ui,sans-serif;fill:var(--text)}svg .nb rect{fill:#1826
 ],
 [
 [
-172,
+176,
 24,
 "GeodesicGridGeometry(self.geometry.resolution + 1, self.geometry.radius)",
 [
@@ -83197,13 +83197,13 @@ svg text{font:11px system-ui,sans-serif;fill:var(--text)}svg .nb rect{fill:#1826
 ],
 [
 [
-165,
+169,
 19,
 "ProductSpace(sh=self.sh, coslat=self._coarse_coslat(), geometry=None, label=f'geodesic-res{self.geometry.resolution}-state')",
 []
 ],
 [
-176,
+180,
 15,
 "ProductSpace(sh=fine_sh, coslat=cp.maximum(cp.asarray(fine_geometry.coslat), _COSLAT_FLOOR), geometry=fine_geometry, label=f'geodesic-res{fine_geometry.resolution}-voronoi')",
 []
@@ -83211,7 +83211,7 @@ svg text{font:11px system-ui,sans-serif;fill:var(--text)}svg .nb rect{fill:#1826
 ],
 [
 [
-167,
+171,
 23,
 "self._coarse_coslat()",
 []
@@ -83219,7 +83219,7 @@ svg text{font:11px system-ui,sans-serif;fill:var(--text)}svg .nb rect{fill:#1826
 ],
 [
 [
-174,
+178,
 18,
 "GeodesicSphericalHarmonics(fine_geometry, self.l_max, weights='voronoi')",
 [
@@ -83241,7 +83241,7 @@ svg text{font:11px system-ui,sans-serif;fill:var(--text)}svg .nb rect{fill:#1826
 [],
 [
 [
-199,
+203,
 8,
 "super().__init__(geometry, sh)",
 [
@@ -83258,7 +83258,7 @@ svg text{font:11px system-ui,sans-serif;fill:var(--text)}svg .nb rect{fill:#1826
 ],
 [
 [
-216,
+220,
 24,
 "GaussLatLonGridGeometry(nlat_f, nlon_f, g.radius)",
 [
@@ -83279,7 +83279,7 @@ svg text{font:11px system-ui,sans-serif;fill:var(--text)}svg .nb rect{fill:#1826
 ],
 [
 [
-221,
+225,
 18,
 "GaussLatLonSphericalHarmonics(fine_geometry, self.l_max, transform_backend=getattr(self.sh, 'transform_backend', None))",
 [
@@ -83300,21 +83300,21 @@ svg text{font:11px system-ui,sans-serif;fill:var(--text)}svg .nb rect{fill:#1826
 ],
 [
 [
-207,
+211,
 19,
 "ProductSpace(sh=self.sh, coslat=self._coarse_coslat(), geometry=None, label=f'latlon-gauss-{g.nlat}x{g.nlon}-state')",
 []
 ],
 [
-224,
+228,
 15,
-"ProductSpace(sh=fine_sh, coslat=cp.maximum(cp.asarray(fine_geometry.coslat), _COSLAT_FLOOR), geometry=fine_geometry, label=f'latlon-gauss-{nlat_f}x{nlon_f}-3/2rule')",
+"ProductSpace(sh=fine_sh, coslat=cp.maximum(cp.asarray(fine_geometry.coslat), _COSLAT_FLOOR), geometry=fine_geometry, label=f'latlon-gauss-{nlat_f}x{nlon_f}-3/2rule', exact_products=True)",
 []
 ]
 ],
 [
 [
-209,
+213,
 23,
 "self._coarse_coslat()",
 []
@@ -83323,7 +83323,7 @@ svg text{font:11px system-ui,sans-serif;fill:var(--text)}svg .nb rect{fill:#1826
 [],
 [
 [
-245,
+250,
 15,
 "ProductSpace(sh=self.sh, coslat=self._coarse_coslat(), geometry=None, label='point-set-state')",
 []
@@ -83331,7 +83331,7 @@ svg text{font:11px system-ui,sans-serif;fill:var(--text)}svg .nb rect{fill:#1826
 ],
 [
 [
-247,
+252,
 19,
 "self._coarse_coslat()",
 []
@@ -83340,7 +83340,7 @@ svg text{font:11px system-ui,sans-serif;fill:var(--text)}svg .nb rect{fill:#1826
 [],
 [
 [
-116,
+120,
 30,
 "self.product_space('coarse')",
 [
@@ -83351,7 +83351,7 @@ svg text{font:11px system-ui,sans-serif;fill:var(--text)}svg .nb rect{fill:#1826
 ]
 ],
 [
-118,
+122,
 32,
 "self.product_space(product_quadrature)",
 [
@@ -83364,7 +83364,7 @@ svg text{font:11px system-ui,sans-serif;fill:var(--text)}svg .nb rect{fill:#1826
 ],
 [
 [
-99,
+103,
 41,
 "self._build_product_space(mode)",
 [
@@ -83377,13 +83377,13 @@ svg text{font:11px system-ui,sans-serif;fill:var(--text)}svg .nb rect{fill:#1826
 ],
 [
 [
-92,
+96,
 23,
 "self.supported_product_quadratures()",
 []
 ],
 [
-95,
+99,
 19,
 "self.supported_product_quadratures()",
 []
@@ -83391,7 +83391,7 @@ svg text{font:11px system-ui,sans-serif;fill:var(--text)}svg .nb rect{fill:#1826
 ],
 [
 [
-99,
+103,
 41,
 "self._build_product_space(mode)",
 [
@@ -83404,13 +83404,13 @@ svg text{font:11px system-ui,sans-serif;fill:var(--text)}svg .nb rect{fill:#1826
 ],
 [
 [
-92,
+96,
 23,
 "self.supported_product_quadratures()",
 []
 ],
 [
-95,
+99,
 19,
 "self.supported_product_quadratures()",
 []
@@ -83418,7 +83418,7 @@ svg text{font:11px system-ui,sans-serif;fill:var(--text)}svg .nb rect{fill:#1826
 ],
 [
 [
-99,
+103,
 41,
 "self._build_product_space(mode)",
 [
@@ -83431,13 +83431,13 @@ svg text{font:11px system-ui,sans-serif;fill:var(--text)}svg .nb rect{fill:#1826
 ],
 [
 [
-92,
+96,
 23,
 "self.supported_product_quadratures()",
 []
 ],
 [
-95,
+99,
 19,
 "self.supported_product_quadratures()",
 []
@@ -83445,7 +83445,7 @@ svg text{font:11px system-ui,sans-serif;fill:var(--text)}svg .nb rect{fill:#1826
 ],
 [
 [
-99,
+103,
 41,
 "self._build_product_space(mode)",
 [
@@ -83463,7 +83463,7 @@ svg text{font:11px system-ui,sans-serif;fill:var(--text)}svg .nb rect{fill:#1826
 ],
 [
 [
-92,
+96,
 23,
 "self.supported_product_quadratures()",
 [],
@@ -83474,7 +83474,7 @@ svg text{font:11px system-ui,sans-serif;fill:var(--text)}svg .nb rect{fill:#1826
 ]
 ],
 [
-95,
+99,
 19,
 "self.supported_product_quadratures()",
 [],
@@ -83487,7 +83487,7 @@ svg text{font:11px system-ui,sans-serif;fill:var(--text)}svg .nb rect{fill:#1826
 ],
 [
 [
-256,
+261,
 15,
 "GeodesicBackend(geometry, sh)",
 [
@@ -83504,7 +83504,7 @@ svg text{font:11px system-ui,sans-serif;fill:var(--text)}svg .nb rect{fill:#1826
 ],
 [
 [
-258,
+263,
 15,
 "LatLonBackend(geometry, sh)",
 [
@@ -83521,7 +83521,7 @@ svg text{font:11px system-ui,sans-serif;fill:var(--text)}svg .nb rect{fill:#1826
 ],
 [
 [
-259,
+264,
 11,
 "PointSetBackend(geometry, sh)",
 [
@@ -87857,7 +87857,7 @@ svg text{font:11px system-ui,sans-serif;fill:var(--text)}svg .nb rect{fill:#1826
 [],
 [
 [
-511,
+512,
 33,
 "complete_tendency(tendency, self.explicit_terms, self.dampers)",
 [
@@ -87878,7 +87878,7 @@ svg text{font:11px system-ui,sans-serif;fill:var(--text)}svg .nb rect{fill:#1826
 ],
 [
 [
-517,
+518,
 31,
 "self._stable_startup_substeps()",
 []
@@ -87899,7 +87899,7 @@ svg text{font:11px system-ui,sans-serif;fill:var(--text)}svg .nb rect{fill:#1826
 ],
 [
 [
-513,
+514,
 22,
 "SemiImplicitSolver(operator, self.dt, dampers=self.dampers if self.damping_scheme == 'centred' else ())",
 [
@@ -119300,28 +119300,35 @@ null,
 "Any",
 null,
 null,
-66
+69
 ],
 [
 "coslat",
 "cp.ndarray",
 null,
 null,
-67
+70
 ],
 [
 "geometry",
 "GridGeometry | None",
 null,
 null,
-68
+71
 ],
 [
 "label",
 "str",
 null,
 null,
-69
+72
+],
+[
+"exact_products",
+"bool",
+"False",
+null,
+73
 ]
 ],
 "3078":[
@@ -166284,109 +166291,114 @@ null,
 "641":"        if self.grid == \"latlon\":"
 },
 "tropoi/spatial/spherical_backend.py":{
-"100":"        return self._product_spaces[mode]",
-"101":"",
-"102":"    @abstractmethod",
-"103":"    def _build_product_space(self, mode: str) -\u003e ProductSpace:",
-"104":"        \"\"\"Construct the product space for a supported `mode` (called once).\"\"\"",
-"106":"    def describe(self, product_quadrature: str) -\u003e dict:",
-"107":"        \"\"\"JSON-serializable numerics provenance for run manifests.",
-"114":"            \"backend\": type(self).__name__,",
-"115":"            \"grid\": type(self.geometry).__name__,",
-"116":"            \"state_sampling\": self.product_space(\"coarse\").label,",
-"117":"            \"product_quadrature\": product_quadrature,",
-"118":"            \"product_sampling\": self.product_space(product_quadrature).label,",
-"119":"            \"transform\": type(self.sh).__name__,",
-"120":"            \"l_max\": int(self.l_max),",
-"137":"    def _coarse_coslat(self) -\u003e cp.ndarray:",
-"138":"        coslat = getattr(self.geometry, \"coslat\", None)",
-"144":"class GeodesicBackend(SphericalGridBackend):",
-"153":"    def __init__(self, geometry: GeodesicGridGeometry, sh: Any):",
-"154":"        if not isinstance(geometry, GeodesicGridGeometry):",
-"156":"                f\"GeodesicBackend requires a GeodesicGridGeometry, got \"",
-"157":"                f\"{type(geometry).__name__}\")",
-"158":"        super().__init__(geometry, sh)",
-"159":"",
-"160":"    def supported_product_quadratures(self) -\u003e tuple[str, ...]:",
-"161":"        return (\"coarse\", \"fine\")",
-"163":"    def _build_product_space(self, mode: str) -\u003e ProductSpace:",
-"164":"        if mode == \"coarse\":",
-"165":"            return ProductSpace(",
-"166":"                sh=self.sh,",
-"167":"                coslat=self._coarse_coslat(),",
-"168":"                geometry=None,",
-"169":"                label=f\"geodesic-res{self.geometry.resolution}-state\",",
-"170":"            )",
-"171":"        # mode == \"fine\"",
-"172":"        fine_geometry = GeodesicGridGeometry(",
-"173":"            self.geometry.resolution + 1, self.geometry.radius)",
-"174":"        fine_sh = GeodesicSphericalHarmonics(",
-"175":"            fine_geometry, self.l_max, weights=\"voronoi\")",
-"176":"        return ProductSpace(",
-"177":"            sh=fine_sh,",
-"178":"            coslat=cp.maximum(cp.asarray(fine_geometry.coslat), _COSLAT_FLOOR),",
-"179":"            geometry=fine_geometry,",
-"180":"            label=f\"geodesic-res{fine_geometry.resolution}-voronoi\",",
-"181":"        )",
-"182":"",
-"183":"",
-"184":"class LatLonBackend(SphericalGridBackend):",
-"194":"    def __init__(self, geometry: GaussLatLonGridGeometry, sh: Any):",
-"195":"        if not isinstance(geometry, GaussLatLonGridGeometry):",
-"197":"                f\"LatLonBackend requires a GaussLatLonGridGeometry, got \"",
-"198":"                f\"{type(geometry).__name__}\")",
-"199":"        super().__init__(geometry, sh)",
-"200":"",
-"201":"    def supported_product_quadratures(self) -\u003e tuple[str, ...]:",
-"202":"        return (\"coarse\", \"fine\")",
-"204":"    def _build_product_space(self, mode: str) -\u003e ProductSpace:",
-"205":"        g = self.geometry",
-"206":"        if mode == \"coarse\":",
-"207":"            return ProductSpace(",
-"208":"                sh=self.sh,",
-"209":"                coslat=self._coarse_coslat(),",
-"210":"                geometry=None,",
-"211":"                label=f\"latlon-gauss-{g.nlat}x{g.nlon}-state\",",
-"212":"            )",
-"213":"        # mode == \"fine\": 3/2-rule product grid — exact for quadratic products.",
-"214":"        nlat_f = max((3 * self.l_max) // 2 + 1, g.nlat)",
-"215":"        nlon_f = max(3 * self.l_max + 1, g.nlon)",
-"216":"        fine_geometry = GaussLatLonGridGeometry(nlat_f, nlon_f, g.radius)",
-"217":"        # The product transform must use the same evaluator as the state",
-"218":"        # transform: it is the one that dominates a tendency (it carries",
-"219":"        # ~12 K rows of synthesis per call), so leaving it on the dense path",
-"220":"        # would forfeit most of the benefit of choosing the separable one.",
-"221":"        fine_sh = GaussLatLonSphericalHarmonics(",
-"222":"            fine_geometry, self.l_max,",
-"223":"            transform_backend=getattr(self.sh, \"transform_backend\", None))",
-"224":"        return ProductSpace(",
-"225":"            sh=fine_sh,",
-"226":"            coslat=cp.maximum(cp.asarray(fine_geometry.coslat), _COSLAT_FLOOR),",
-"227":"            geometry=fine_geometry,",
-"228":"            label=(f\"latlon-gauss-{nlat_f}x{nlon_f}-3/2rule\"),",
-"229":"        )",
-"230":"",
-"231":"",
-"232":"class PointSetBackend(SphericalGridBackend):",
-"241":"    def supported_product_quadratures(self) -\u003e tuple[str, ...]:",
-"242":"        return (\"coarse\",)",
-"243":"",
-"244":"    def _build_product_space(self, mode: str) -\u003e ProductSpace:",
-"245":"        return ProductSpace(",
-"246":"            sh=self.sh,",
-"247":"            coslat=self._coarse_coslat(),",
-"248":"            geometry=None,",
-"249":"            label=\"point-set-state\",",
-"250":"        )",
-"251":"",
-"252":"",
-"253":"def make_backend(geometry: GridGeometry, sh: Any) -\u003e SphericalGridBackend:",
-"254":"    \"\"\"Infer the appropriate backend for a geometry/transform pairing.\"\"\"",
-"255":"    if isinstance(geometry, GeodesicGridGeometry):",
-"256":"        return GeodesicBackend(geometry, sh)",
-"257":"    if isinstance(geometry, GaussLatLonGridGeometry):",
-"258":"        return LatLonBackend(geometry, sh)",
-"259":"    return PointSetBackend(geometry, sh)",
+"100":"                f\"(backend {type(self).__name__}; no silent fallback)\"",
+"101":"            )",
+"102":"        if mode not in self._product_spaces:",
+"103":"            self._product_spaces[mode] = self._build_product_space(mode)",
+"104":"        return self._product_spaces[mode]",
+"105":"",
+"106":"    @abstractmethod",
+"107":"    def _build_product_space(self, mode: str) -\u003e ProductSpace:",
+"108":"        \"\"\"Construct the product space for a supported `mode` (called once).\"\"\"",
+"110":"    def describe(self, product_quadrature: str) -\u003e dict:",
+"111":"        \"\"\"JSON-serializable numerics provenance for run manifests.",
+"118":"            \"backend\": type(self).__name__,",
+"119":"            \"grid\": type(self.geometry).__name__,",
+"120":"            \"state_sampling\": self.product_space(\"coarse\").label,",
+"121":"            \"product_quadrature\": product_quadrature,",
+"122":"            \"product_sampling\": self.product_space(product_quadrature).label,",
+"123":"            \"transform\": type(self.sh).__name__,",
+"124":"            \"l_max\": int(self.l_max),",
+"141":"    def _coarse_coslat(self) -\u003e cp.ndarray:",
+"142":"        coslat = getattr(self.geometry, \"coslat\", None)",
+"148":"class GeodesicBackend(SphericalGridBackend):",
+"157":"    def __init__(self, geometry: GeodesicGridGeometry, sh: Any):",
+"158":"        if not isinstance(geometry, GeodesicGridGeometry):",
+"160":"                f\"GeodesicBackend requires a GeodesicGridGeometry, got \"",
+"161":"                f\"{type(geometry).__name__}\")",
+"162":"        super().__init__(geometry, sh)",
+"163":"",
+"164":"    def supported_product_quadratures(self) -\u003e tuple[str, ...]:",
+"165":"        return (\"coarse\", \"fine\")",
+"167":"    def _build_product_space(self, mode: str) -\u003e ProductSpace:",
+"168":"        if mode == \"coarse\":",
+"169":"            return ProductSpace(",
+"170":"                sh=self.sh,",
+"171":"                coslat=self._coarse_coslat(),",
+"172":"                geometry=None,",
+"173":"                label=f\"geodesic-res{self.geometry.resolution}-state\",",
+"174":"            )",
+"175":"        # mode == \"fine\"",
+"176":"        fine_geometry = GeodesicGridGeometry(",
+"177":"            self.geometry.resolution + 1, self.geometry.radius)",
+"178":"        fine_sh = GeodesicSphericalHarmonics(",
+"179":"            fine_geometry, self.l_max, weights=\"voronoi\")",
+"180":"        return ProductSpace(",
+"181":"            sh=fine_sh,",
+"182":"            coslat=cp.maximum(cp.asarray(fine_geometry.coslat), _COSLAT_FLOOR),",
+"183":"            geometry=fine_geometry,",
+"184":"            label=f\"geodesic-res{fine_geometry.resolution}-voronoi\",",
+"185":"        )",
+"186":"",
+"187":"",
+"188":"class LatLonBackend(SphericalGridBackend):",
+"198":"    def __init__(self, geometry: GaussLatLonGridGeometry, sh: Any):",
+"199":"        if not isinstance(geometry, GaussLatLonGridGeometry):",
+"201":"                f\"LatLonBackend requires a GaussLatLonGridGeometry, got \"",
+"202":"                f\"{type(geometry).__name__}\")",
+"203":"        super().__init__(geometry, sh)",
+"204":"",
+"205":"    def supported_product_quadratures(self) -\u003e tuple[str, ...]:",
+"206":"        return (\"coarse\", \"fine\")",
+"208":"    def _build_product_space(self, mode: str) -\u003e ProductSpace:",
+"209":"        g = self.geometry",
+"210":"        if mode == \"coarse\":",
+"211":"            return ProductSpace(",
+"212":"                sh=self.sh,",
+"213":"                coslat=self._coarse_coslat(),",
+"214":"                geometry=None,",
+"215":"                label=f\"latlon-gauss-{g.nlat}x{g.nlon}-state\",",
+"216":"            )",
+"217":"        # mode == \"fine\": 3/2-rule product grid — exact for quadratic products.",
+"218":"        nlat_f = max((3 * self.l_max) // 2 + 1, g.nlat)",
+"219":"        nlon_f = max(3 * self.l_max + 1, g.nlon)",
+"220":"        fine_geometry = GaussLatLonGridGeometry(nlat_f, nlon_f, g.radius)",
+"221":"        # The product transform must use the same evaluator as the state",
+"222":"        # transform: it is the one that dominates a tendency (it carries",
+"223":"        # ~12 K rows of synthesis per call), so leaving it on the dense path",
+"224":"        # would forfeit most of the benefit of choosing the separable one.",
+"225":"        fine_sh = GaussLatLonSphericalHarmonics(",
+"226":"            fine_geometry, self.l_max,",
+"227":"            transform_backend=getattr(self.sh, \"transform_backend\", None))",
+"228":"        return ProductSpace(",
+"229":"            sh=fine_sh,",
+"230":"            coslat=cp.maximum(cp.asarray(fine_geometry.coslat), _COSLAT_FLOOR),",
+"231":"            geometry=fine_geometry,",
+"232":"            label=(f\"latlon-gauss-{nlat_f}x{nlon_f}-3/2rule\"),",
+"233":"            exact_products=True,",
+"234":"        )",
+"235":"",
+"236":"",
+"237":"class PointSetBackend(SphericalGridBackend):",
+"246":"    def supported_product_quadratures(self) -\u003e tuple[str, ...]:",
+"247":"        return (\"coarse\",)",
+"248":"",
+"249":"    def _build_product_space(self, mode: str) -\u003e ProductSpace:",
+"250":"        return ProductSpace(",
+"251":"            sh=self.sh,",
+"252":"            coslat=self._coarse_coslat(),",
+"253":"            geometry=None,",
+"254":"            label=\"point-set-state\",",
+"255":"        )",
+"256":"",
+"257":"",
+"258":"def make_backend(geometry: GridGeometry, sh: Any) -\u003e SphericalGridBackend:",
+"259":"    \"\"\"Infer the appropriate backend for a geometry/transform pairing.\"\"\"",
+"260":"    if isinstance(geometry, GeodesicGridGeometry):",
+"261":"        return GeodesicBackend(geometry, sh)",
+"262":"    if isinstance(geometry, GaussLatLonGridGeometry):",
+"263":"        return LatLonBackend(geometry, sh)",
+"264":"    return PointSetBackend(geometry, sh)",
 "36":"",
 "37":"from tropoi.spatial.grids.geodesic_grid import GeodesicGridGeometry",
 "38":"from tropoi.spatial.grids.grid_base import GridGeometry",
@@ -166395,22 +166407,18 @@ null,
 "41":"",
 "43":"@dataclass(frozen=True)",
 "44":"class ProductSpace:",
-"75":"class SphericalGridBackend(ABC):",
-"78":"    def __init__(self, geometry: GridGeometry, sh: Any):",
-"79":"        self.geometry = geometry",
-"86":"    @abstractmethod",
-"87":"    def supported_product_quadratures(self) -\u003e tuple[str, ...]:",
-"88":"        \"\"\"Modes accepted by product_space(); must include 'coarse'.\"\"\"",
-"90":"    def product_space(self, mode: str) -\u003e ProductSpace:",
-"91":"        \"\"\"Return the (cached) product space for `mode`; raise on unsupported.\"\"\"",
-"92":"        if mode not in self.supported_product_quadratures():",
-"93":"            raise ValueError(",
-"94":"                f\"product_quadrature must be one of \"",
-"95":"                f\"{self.supported_product_quadratures()}, got {mode!r} \"",
-"96":"                f\"(backend {type(self).__name__}; no silent fallback)\"",
-"97":"            )",
-"98":"        if mode not in self._product_spaces:",
-"99":"            self._product_spaces[mode] = self._build_product_space(mode)"
+"79":"class SphericalGridBackend(ABC):",
+"82":"    def __init__(self, geometry: GridGeometry, sh: Any):",
+"83":"        self.geometry = geometry",
+"90":"    @abstractmethod",
+"91":"    def supported_product_quadratures(self) -\u003e tuple[str, ...]:",
+"92":"        \"\"\"Modes accepted by product_space(); must include 'coarse'.\"\"\"",
+"94":"    def product_space(self, mode: str) -\u003e ProductSpace:",
+"95":"        \"\"\"Return the (cached) product space for `mode`; raise on unsupported.\"\"\"",
+"96":"        if mode not in self.supported_product_quadratures():",
+"97":"            raise ValueError(",
+"98":"                f\"product_quadrature must be one of \"",
+"99":"                f\"{self.supported_product_quadratures()}, got {mode!r} \""
 },
 "tropoi/spatial/states/barotropic.py":{
 "12":"@dataclass",
@@ -168720,28 +168728,28 @@ null,
 "442":"        out = xp.empty_like(x_prev)",
 "446":"            n_t - d[\"mask3\"] * xp.einsum(\"ij,jlm-\u003eilm\", d[\"tau\"], d_bar) - c[\"rt\"] * t_prev)",
 "452":"class SemiImplicitLeapfrogStepper:",
-"484":"    def __init__(self, tendency: Callable, operator: SemiImplicitOperator,",
-"485":"                 dt: float, *, raw_nu: float = 0.1, raw_alpha: float = 0.53,",
-"486":"                 startup_substeps: Optional[int] = None,",
-"487":"                 stage_validator: Optional[Callable] = None,",
-"488":"                 explicit_terms: Sequence[Callable] = (),",
-"489":"                 dampers: Sequence[Any] = (),",
-"490":"                 damping_scheme: str = \"lagged\",",
-"491":"                 lagged_terms: Sequence[Callable] = (), model=None):",
-"492":"        if not (math.isfinite(dt) and dt \u003e 0):",
-"509":"        self.dampers = tuple(dampers)",
-"510":"        self.lagged_terms = tuple(lagged_terms)",
-"511":"        self._startup_tendency = complete_tendency(",
-"512":"            tendency, self.explicit_terms, self.dampers)",
-"513":"        self.solver = SemiImplicitSolver(",
-"514":"            operator, self.dt,",
-"515":"            dampers=self.dampers if self.damping_scheme == \"centred\" else ())",
-"516":"        if startup_substeps is None:",
-"517":"            startup_substeps = self._stable_startup_substeps()",
-"518":"        elif not (isinstance(startup_substeps, int) and startup_substeps \u003e= 1):",
-"519":"            raise ValueError(",
-"523":"        if model is not None and model.batched_transforms \\",
-"524":"                and model.so.product_quadrature == \"fine\":",
+"485":"    def __init__(self, tendency: Callable, operator: SemiImplicitOperator,",
+"486":"                 dt: float, *, raw_nu: float = 0.1, raw_alpha: float = 0.53,",
+"487":"                 startup_substeps: Optional[int] = None,",
+"488":"                 stage_validator: Optional[Callable] = None,",
+"489":"                 explicit_terms: Sequence[Callable] = (),",
+"490":"                 dampers: Sequence[Any] = (),",
+"491":"                 damping_scheme: str = \"lagged\",",
+"492":"                 lagged_terms: Sequence[Callable] = (), model=None):",
+"493":"        if not (math.isfinite(dt) and dt \u003e 0):",
+"510":"        self.dampers = tuple(dampers)",
+"511":"        self.lagged_terms = tuple(lagged_terms)",
+"512":"        self._startup_tendency = complete_tendency(",
+"513":"            tendency, self.explicit_terms, self.dampers)",
+"514":"        self.solver = SemiImplicitSolver(",
+"515":"            operator, self.dt,",
+"516":"            dampers=self.dampers if self.damping_scheme == \"centred\" else ())",
+"517":"        if startup_substeps is None:",
+"518":"            startup_substeps = self._stable_startup_substeps()",
+"519":"        elif not (isinstance(startup_substeps, int) and startup_substeps \u003e= 1):",
+"520":"            raise ValueError(",
+"523":"        self._native, self._native_terms = None, ()",
+"524":"        if model is not None and model.batched_transforms and model._ps.exact_products:",
 "525":"            self._use_native(model)",
 "526":"        self._x_prev = None",
 "527":"        self._x_curr = None",
@@ -170038,7 +170046,7 @@ null,
 }
 },
 "meta":{
-"base_commit":"a65130260b2896beea4bf3b0337e471b8c4df254",
+"base_commit":"4a3b0c5124570c5f7e0b2e6cb711a36b2df3b26c",
 "call_depth":4,
 "command":"python -m tools.architecture.generate",
 "dynamic_import_sites":{
@@ -170083,7 +170091,7 @@ null,
 "max_sites":8,
 "package":"tropoi",
 "source_commit":null,
-"source_sha256":"fc3830698633136f4f427511fb22dd8d31bfd0ff24abffbca47156cba2d61314",
+"source_sha256":"763a9c7325bdd3028d7be6c979a43c13da5f48de30ac9ff0f9f0249912bee664",
 "source_status":"clean",
 "title":"current",
 "tool_version":"2.4.0",
@@ -189081,67 +189089,67 @@ null,
 [
 "class",
 3055,
-144,
+148,
 2787
 ],
 [
 "method",
 3055,
-153,
+157,
 2787
 ],
 [
 "method",
 3055,
-163,
+167,
 2787
 ],
 [
 "method",
 3055,
-160,
+164,
 2787
 ],
 [
 "class",
 3055,
-184,
+188,
 2787
 ],
 [
 "method",
 3055,
-194,
+198,
 2787
 ],
 [
 "method",
 3055,
-204,
+208,
 2787
 ],
 [
 "method",
 3055,
-201,
+205,
 2787
 ],
 [
 "class",
 3055,
-232,
+237,
 2787
 ],
 [
 "method",
 3055,
-244,
+249,
 2787
 ],
 [
 "method",
 3055,
-241,
+246,
 2787
 ],
 [
@@ -189153,49 +189161,49 @@ null,
 [
 "class",
 3055,
-75,
+79,
 2787
 ],
 [
 "method",
 3055,
-78,
+82,
 2787
 ],
 [
 "method",
 3055,
-103,
+107,
 2787
 ],
 [
 "method",
 3055,
-137,
+141,
 2787
 ],
 [
 "method",
 3055,
-106,
+110,
 2787
 ],
 [
 "method",
 3055,
-90,
+94,
 2787
 ],
 [
 "method",
 3055,
-87,
+91,
 2787
 ],
 [
 "function",
 3055,
-253,
+258,
 2787
 ],
 [
@@ -190905,7 +190913,7 @@ null,
 [
 "method",
 3341,
-484,
+485,
 3257
 ],
 [
@@ -248722,7 +248730,7 @@ null
 null,
 "Icosahedral-geodesic backend.",
 [],
-181,
+185,
 [
 "SphericalGridBackend"
 ]
@@ -248752,7 +248760,7 @@ null
 null,
 "",
 [],
-158
+162
 ],
 "3058":[
 "_build_product_space",
@@ -248773,7 +248781,7 @@ null
 "ProductSpace",
 "",
 [],
-181
+185
 ],
 "3059":[
 "supported_product_quadratures",
@@ -248788,7 +248796,7 @@ null
 "tuple[str, ...]",
 "",
 [],
-161
+165
 ],
 "306":[
 "KeplerOrbit",
@@ -248807,7 +248815,7 @@ null,
 null,
 "Structured Gauss-Legendre lat-lon backend.",
 [],
-229,
+234,
 [
 "SphericalGridBackend"
 ]
@@ -248837,7 +248845,7 @@ null
 null,
 "",
 [],
-199
+203
 ],
 "3062":[
 "_build_product_space",
@@ -248858,7 +248866,7 @@ null
 "ProductSpace",
 "",
 [],
-229
+234
 ],
 "3063":[
 "supported_product_quadratures",
@@ -248873,7 +248881,7 @@ null
 "tuple[str, ...]",
 "",
 [],
-202
+206
 ],
 "3064":[
 "PointSetBackend",
@@ -248881,7 +248889,7 @@ null
 null,
 "Fallback backend for arbitrary point sets / non-geodesic geometries.",
 [],
-250,
+255,
 [
 "SphericalGridBackend"
 ]
@@ -248905,7 +248913,7 @@ null
 "ProductSpace",
 "",
 [],
-250
+255
 ],
 "3066":[
 "supported_product_quadratures",
@@ -248920,7 +248928,7 @@ null
 "tuple[str, ...]",
 "",
 [],
-242
+247
 ],
 "3067":[
 "ProductSpace",
@@ -248930,7 +248938,7 @@ null,
 [
 "dataclass(frozen=True)"
 ],
-69,
+73,
 []
 ],
 "3068":[
@@ -248939,7 +248947,7 @@ null,
 null,
 "Pairing of a grid geometry with an SH transform, plus product spaces.",
 [],
-141,
+145,
 [
 "ABC"
 ]
@@ -248969,7 +248977,7 @@ null
 null,
 "",
 [],
-82
+86
 ],
 "307":[
 "__post_init__",
@@ -249007,7 +249015,7 @@ null
 [
 "abstractmethod"
 ],
-104
+108
 ],
 "3071":[
 "_coarse_coslat",
@@ -249022,7 +249030,7 @@ null
 "cp.ndarray",
 "",
 [],
-141
+145
 ],
 "3072":[
 "describe",
@@ -249043,7 +249051,7 @@ null
 "dict",
 "JSON-serializable numerics provenance for run manifests.",
 [],
-133
+137
 ],
 "3073":[
 "product_space",
@@ -249064,7 +249072,7 @@ null
 "ProductSpace",
 "Return the (cached) product space for `mode`; raise on unsupported.",
 [],
-100
+104
 ],
 "3074":[
 "supported_product_quadratures",
@@ -249081,7 +249089,7 @@ null
 [
 "abstractmethod"
 ],
-88
+92
 ],
 "3075":[
 "make_backend",
@@ -249102,7 +249110,7 @@ null
 "SphericalGridBackend",
 "Infer the appropriate backend for a geometry/transform pairing.",
 [],
-259
+264
 ],
 "3078":[
 "BarotropicState",
