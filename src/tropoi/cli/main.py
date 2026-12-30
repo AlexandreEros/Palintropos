@@ -1520,7 +1520,8 @@ def build_parser() -> argparse.ArgumentParser:
                                help="Window size [default: 1360x760]")
     opening = viewer_parser.add_argument_group(
         "opening selection", "What the window shows first: the roles of its coordinate buttons. C is\n"
-                             "time, vertical, latitude or longitude, degree or order for a spectrum, or\n"
+                             "time, vertical, latitude or longitude, degree or order for a spectrum, order\n"
+                             "with latitude for the waves round each parallel, or\n"
                              "frequency for oscillations in time, written as a period (2.4T_sid, 6h).\n"
                              "Times are in sidereal days of the planet (T_sid), orbits (T_orb), days of\n"
                              "86 400 s (earthd), hours (h) or seconds (s); a bare d is refused.\n"

@@ -46,7 +46,7 @@ def value_text(s, c) -> tuple:
         f = s.frequency()
         if f == 0:
             return "Mean", "of the window"
-        way = "" if not s.spectral else "eastward, " if f > 0 else "westward, "
+        way = "" if not s.directed else "eastward, " if f > 0 else "westward, "
         status = status_text(s, f)
         return s.clock.length(1 / abs(f), long=True), way + (status.replace("between ", "").replace(" and ", " to ") if way else status)
     if c == "time" and s.periodic:             # the place of the window
@@ -93,8 +93,8 @@ def unseen_text(s, unseen) -> str:
     """What the range of an axis of power leaves out, from frames.Frames.unseen: up to the last period the window has."""
     out = []
     for n, end, side, share in unseen:
-        way = (" W" if end < 0 else " E") if s.spectral else ""
-        out.append(("" if share is None else f"{percent(share)} in ") + f"{n} {'' if s.spectral else side + ' '}period{'s' * (n > 1)} to "
+        way = (" W" if end < 0 else " E") if s.directed else ""
+        out.append(("" if share is None else f"{percent(share)} in ") + f"{n} {'' if s.directed else side + ' '}period{'s' * (n > 1)} to "
                    + s.clock.length(1 / abs(end)) + way)
     return "power not shown: " + ", ".join(out)
 
@@ -117,7 +117,7 @@ def range_text(s, c) -> str:
             return "every period"
         shown = s.has_mean and (s.role[c] in ("x", "y") or s.signal)
         a, b = (v if v or shown else s.slowest() for v in s.rng[c])
-        way = [" W" if v < 0 else " E" for v in (a, b)] if s.spectral else ["", ""]
+        way = [" W" if v < 0 else " E" for v in (a, b)] if s.directed else ["", ""]
         ends = [s.clock.length(1 / abs(v), bare=True) + w if v else "mean" for v, w in zip((a, b), way)]
         return " to ".join(ends) + f" {s.clock.unit.short}" * bool(a or b)
     a, b = s.rng[c]
@@ -177,11 +177,11 @@ def point_text(s) -> str:
 # -- the plot ------------------------------------------------------------------------
 def title(s) -> tuple:
     """(name, symbol) of what the plot shows."""
-    of = SPECTRA[s.quantity] if s.spectral else s.q
+    of, ke = SPECTRA[s.quantity] if s.spectral else s.q, s.quantity == "kinetic_energy"
     name, symbol = of.name, SYMBOLS.get(of.id, of.symbol)
     what = " of its temporal mean" if s.role["frequency"] == "slice" and s.frequency() == 0 else " of its oscillations"
-    if s.spectral:
-        name += ": energy spectrum" if of.ke else ": power" if s.spec_value == "power" else ": coefficients"
+    if s.directed:
+        name += ": energy spectrum" if ke else ": power" if s.spec_value == "power" else ": coefficients"
         name += what * s.periodic
     elif s.signal:
         name += f", {range_text(s, 'frequency') if s.limited('frequency') else 'every period'}"
@@ -203,8 +203,9 @@ def shown_text(s, phase=False) -> str:
     if s.spec_value == "coherence":
         return f"Coherence with {point_text(s).partition(', ')[0]}"
     if s.spec_value == "power":
-        return ("Energy of its coefficients" if s.quantity == "kinetic_energy" else "Power of its coefficients" if s.spectral else "Power") + of
-    return ("Temporal mean" if "mean" in of else "Complex coefficients" if s.spectral else "Complex amplitude") + (": magnitude, phase" if phase else ": magnitude")
+        whose = "" if not s.directed else " of its coefficients" if s.spectral else " of waves" + " round parallels" * (not s.periodic)
+        return ("Energy" if s.quantity == "kinetic_energy" and whose else "Power") + whose + of
+    return ("Temporal mean" if "mean" in of else "Complex coefficients" if s.spectral else "Waves round parallels" if s.directed else "Complex amplitude") + (": magnitude, phase" if phase else ": magnitude")
 
 
 def units(s) -> str:
@@ -213,6 +214,7 @@ def units(s) -> str:
         return s.q.units
     if not s.spectral:
         return "1" if s.spec_value == "coherence" else s.q.units if s.spec_value == "amplitude" or s.q.units == "1" \
+            or s.directed and s.quantity == "kinetic_energy" \
             else f"({s.q.units})²"
     sp = SPECTRA[s.quantity]
     return sp.power_units if s.spec_value == "power" else sp.units
@@ -244,7 +246,7 @@ def description(s, plan, head=True) -> str:
     for c in COORDS:
         if role[c] == "slice":
             text, note = value_text(s, c)
-            parts.append(text if c == "time" else "temporal mean" if text == "Mean" else f"period {text.replace(s.clock.unit.name, s.clock.unit.short)}" + ", " * s.spectral + note.partition(",")[0] * s.spectral
+            parts.append(text if c == "time" else "temporal mean" if text == "Mean" else f"period {text.replace(s.clock.unit.name, s.clock.unit.short)}" + ", " * s.directed + note.partition(",")[0] * s.directed
                          if c == "frequency" else text)
             if c == "time" and s.periodic:
                 parts[-1] += f" ({note})"
@@ -289,7 +291,7 @@ def wave_notes(s) -> list:
         out.append("no chance level" if slow.all() else      # its count of windows is not that of slower oscillations
                    f"chance {level} to {s.clock.length(w.length / 2)}" if slow.any() else f"chance level {level}")
     elif w.f.size == 1 and w.f[0] == 0:
-        out += ["phase 0° where positive, 180° where negative"] * (s.spec_value == "amplitude" and not s.spectral)
+        out += ["phase 0° where positive, 180° where negative"] * (s.spec_value == "amplitude" and not s.directed)
     elif s.spec_value == "amplitude":
         out.append(f"phase at {s.clock.text(w.middle)}")
     if s.detrend:

@@ -180,12 +180,12 @@ def _coordinate(out, controls, c, boxes, rows):
     if c == "frequency" and s.periodic:
         if s.role[c] == "slice" and s.frequency():
             f = s.frequency()
-            out.text(f"Period {s.clock.length(1 / abs(f))}: frequency {'−' if f < 0 else '+' if s.spectral else ''}"
-                     f"{abs(f) * s.clock.unit.seconds:.3g} per {s.clock.length(s.clock.unit.seconds)[2:]}" + (", westward" if f < 0 else ", eastward") * s.spectral + ".", TEXT)
+            out.text(f"Period {s.clock.length(1 / abs(f))}: frequency {'−' if f < 0 else '+' if s.directed else ''}"
+                     f"{abs(f) * s.clock.unit.seconds:.3g} per {s.clock.length(s.clock.unit.seconds)[2:]}" + (", westward" if f < 0 else ", eastward") * s.directed + ".", TEXT)
         f = s.window_frac()
         out.slider("window", "Window", s.clock.length(s.states * s.dt), [(0.0, f)], [f], COORDINATE[c])
         out.row(("whole:window", 110, Button("Automatic", s.window is None)), ("detrend", 170, Button("Remove mean and trend", s.detrend)))
-        if s.spectral:
+        if s.directed:
             out.text("Positive frequency: the wave travels eastward (E). Negative: westward (W). Order m is never negative here.")
         else:
             out.text("At one place an oscillation has no direction of travel, so its frequency has no sign. Coefficients have one.")
@@ -246,7 +246,7 @@ def _quantity(out, controls):
         out.words.append((PAD + 8, top, f"Nothing here is called “{st['find']}”", TEXT, False, 400))
         heights[0] += 20
     out.at = max(heights) - 14
-    out.text("Dimmed: this run does not have it, or it has no coefficients of its own." if s.spectral else "Dimmed: this run does not have it.", DIM)
+    out.text("Dimmed: this run does not have it, or it has no coefficients of its own." if s.directed else "Dimmed: this run does not have it.", DIM)
     return out
 
 
@@ -263,8 +263,8 @@ def _limits(out, controls):
 def _shows(out, controls):
     s = controls.s
     now = s.spec_value
-    if s.spectral:
-        out.head("Of each complex coefficient")
+    if s.directed:
+        out.head("Of each complex coefficient" if s.spectral else "Of each wave round a parallel")
         ke = s.quantity == "kinetic_energy"
         out.row(("value:power", 110, Button("Power", now == "power", plain=True)),
                 ("value:amplitude", 170, Button("Magnitude and phase", now == "amplitude", not ke, plain=True)), joined=True)
@@ -280,7 +280,7 @@ def _shows(out, controls):
                   "amplitude": "The Fourier coefficient of a period, a complex number: its magnitude, and its phase where the plot has colours for it.",
                   "coherence": "How steadily each place keeps its phase to a point, from 0 to 1. Click the plot to choose the point.",
                   "signal": "The quantity itself at each time, rebuilt from the periods of a range and with nothing else in it."}[now])
-    if s.spectral and s.periodic:
+    if s.directed and s.periodic:
         out.text(f"In time, over windows: {op_text(s, 'frequency') if s.role['frequency'] == 'reduce' else 'each period on its own'}.")
     out.row(("log", 130, Button("Logarithmic", s.spec_log, now not in ("coherence", "signal"))))
     return out

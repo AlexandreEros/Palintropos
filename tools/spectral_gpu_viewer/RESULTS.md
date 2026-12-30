@@ -865,6 +865,29 @@ the eastward wind near 250 hPa: the variance per octave is largest at 15.2 days 
 A quantity is read when it is first shown: 6 to 14 s for most, 86 s for the wind speed of the UM from a disk of Windows, and then
 stays in GPU memory until another needs the room.
 
+## Waves round each parallel
+
+`run.sh parallels` compares latitude × order with NumPy's Fourier transform of the field synthesised in double precision, for the
+Williamson 5 sample (361 states, L63) and the THAI Ben 2 sample (25 states, L22, 40 levels). Differences are shares of the largest value; there is
+no threshold. Raw output: [`parallels.txt`](results/parallels.txt).
+
+| Largest difference | Williamson 5 | Ben 2 |
+|---|---|---|
+| Power by latitude and order | 1.1 × 10⁻⁶ | 8.9 × 10⁻⁷ |
+| The same, of the waves m > 0 | 6.7 × 10⁻⁷ | 4.1 × 10⁻⁷ |
+| Magnitude | 5.6 × 10⁻⁷ | 4.4 × 10⁻⁷ |
+| Phase, where the magnitude is above a thousandth of the largest | 1.7 × 10⁻⁴ ° | 1.4 × 10⁻⁴ ° |
+| Mean of the power over latitude, whole or in part | 2.9 × 10⁻⁷ | 2.5 × 10⁻⁷ |
+| Minimum and maximum of the power over latitude, whole or in part | 1.2 × 10⁻⁶ | 3.5 × 10⁻⁶ |
+| Mean of the complex value over latitude, whole or in part | 4.1 × 10⁻⁷ | 2.4 × 10⁻⁷ |
+| Power by order and frequency at a latitude, both senses | 1.2 × 10⁻⁶ | 3.2 × 10⁻⁷ |
+| Sum of the power over order, against the zonal mean of the square | 3.5 × 10⁻⁷ | 1.2 × 10⁻⁶ |
+| Mean of the power over latitude, against the coefficients' power summed over degree (share of each order) | 3.5 × 10⁻⁷ | 2.3 × 10⁻⁷ |
+
+The engine takes about 3 ms a frame. In the 1360 × 760 window on Ben 2, medians: `latitude_vs_order_play_time` 17.5 ms,
+`latitude_vs_order_play_sigma` 17.4, `order_vs_frequency_play_latitude` 23.4; to compare, `map_play_time` 12.2 and
+`order_vs_frequency_play_sigma` 17.5.
+
 ## Native Windows
 
 Everything above ran under WSL2. The same MX110 was then used from Windows

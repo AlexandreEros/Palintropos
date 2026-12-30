@@ -135,6 +135,12 @@
     {
       "kind": "inherits",
       "position": 0,
+      "source": "tropoi.representation.visual.gpu_viewer.transform._Parallels",
+      "target": "tropoi.representation.visual.gpu_viewer.transform._Source"
+    },
+    {
+      "kind": "inherits",
+      "position": 0,
       "source": "tropoi.representation.visual.gpu_viewer.transform._Values",
       "target": "tropoi.representation.visual.gpu_viewer.transform._Source"
     },
@@ -4123,6 +4129,10 @@
         },
         {
           "kind": "method",
+          "name": "_coefficients_shown"
+        },
+        {
+          "kind": "method",
           "name": "_evaluate"
         },
         {
@@ -4144,6 +4154,14 @@
         {
           "kind": "staticmethod",
           "name": "_native"
+        },
+        {
+          "kind": "method",
+          "name": "_orders"
+        },
+        {
+          "kind": "method",
+          "name": "_parallels"
         },
         {
           "kind": "method",
@@ -4196,6 +4214,10 @@
         {
           "kind": "method",
           "name": "_waves"
+        },
+        {
+          "kind": "method",
+          "name": "_waves_round"
         },
         {
           "kind": "method",
@@ -5076,6 +5098,10 @@
         },
         {
           "kind": "method",
+          "name": "_phaseless"
+        },
+        {
+          "kind": "method",
           "name": "_places"
         },
         {
@@ -5093,6 +5119,10 @@
         {
           "kind": "method",
           "name": "_unfold"
+        },
+        {
+          "kind": "property",
+          "name": "_values"
         },
         {
           "kind": "method",
@@ -5125,6 +5155,10 @@
         {
           "kind": "method",
           "name": "copy"
+        },
+        {
+          "kind": "property",
+          "name": "directed"
         },
         {
           "kind": "property",
@@ -5345,6 +5379,10 @@
         {
           "kind": "method",
           "name": "window_frac"
+        },
+        {
+          "kind": "method",
+          "name": "without_waves"
         }
       ],
       "module": "tropoi.representation.visual.gpu_viewer.state",
@@ -5479,6 +5517,31 @@
       "members": [],
       "module": "tropoi.representation.visual.gpu_viewer.transform",
       "qualname": "_Held"
+    },
+    {
+      "decorators": [],
+      "external_bases": [],
+      "id": "tropoi.representation.visual.gpu_viewer.transform._Parallels",
+      "members": [
+        {
+          "kind": "method",
+          "name": "complex"
+        },
+        {
+          "kind": "method",
+          "name": "cube"
+        },
+        {
+          "kind": "method",
+          "name": "power"
+        },
+        {
+          "kind": "method",
+          "name": "prepare"
+        }
+      ],
+      "module": "tropoi.representation.visual.gpu_viewer.transform",
+      "qualname": "_Parallels"
     },
     {
       "decorators": [],

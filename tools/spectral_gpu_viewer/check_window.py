@@ -720,7 +720,21 @@ class Drive:
         self.click("swap:latitude")                # one dimension in its other view: roles go with it
         assert (s.spectral, s.role["latitude"], s.role["longitude"]) == (True, "y", "x") and "comes with it" in st["msg"], st["msg"]
         self.click("swap:longitude")
-        assert not s.spectral and np.array_equal(self.frame(), whole), "and back again"
+        assert not s.directed and np.array_equal(self.frame(), whole), "and back again"
+        for q in ("temperature", "u"):             # an order alone: latitude stays as it was
+            self.click("q:" + q)
+            whole = self.frame()
+            self.click("swap:longitude")
+            assert (s.domain, s.quantity, s.role["latitude"], s.role["longitude"], st["msg"]) == ("parallels", q, "y", "x", ""), st["msg"]
+            waves = self.frame()
+            assert not np.array_equal(waves, whole) and st["lay"]["kind"] == "field"
+            self.shot("parallels-" + q)
+            self.click("value:amplitude")
+            assert not np.array_equal(self.frame(), waves) and st["lay"]["phase"]
+            self.click("value:power")
+            self.click("swap:longitude")
+            assert s.domain == "grid" and np.array_equal(self.frame(), whole), "and back again"
+        self.click("q:temperature")
         self.log("panel, globe, menus and units: each does its own and leaves the plot as it was")
 
     def carry(self, c, *spots):
@@ -1388,6 +1402,22 @@ class Texts(Drive):
                 self.look(f"{k} spectrum, shortcuts")
                 self.press(key.H)
                 self.click("domain:grid")
+            if k[2:] in ("terrain", "zeta", "u", "geopotential", "kinetic_energy"):       # round each parallel: the others say the same
+                s.chosen.update(flat)
+                self.click("swap:longitude")
+                for roles in (flat, dict(flat, latitude="reduce"), dict(flat, latitude="slice", longitude="slice"), dict(flat, latitude="slice", longitude="reduce")):
+                    s.chosen.update(roles)
+                    for value, log in (("power", True), ("power", False), ("amplitude", True)):
+                        s.op.update(latitude="mean", longitude="mean")
+                        self.click("value:" + value)
+                        s.spec_log = log
+                        s.settle()
+                        self.press(key.F1)
+                        self.look(f"{k} round parallels {roles} {value}, log {log}")
+                if k[2:] == "u":
+                    self.menus(f"{k} round parallels")
+                s.set_domain("grid")
+                s.chosen.update(flat)
         s.chosen.update(flat, longitude="reduce", latitude="reduce")
         self.press(key.H)
         self.look("shortcuts")

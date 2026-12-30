@@ -320,8 +320,8 @@ class Waves(Texts):
                     assert value != "signal" or s.signal and not st["msg"], (k, name, s.role, st["msg"])
                 s.rng["frequency"], s.spec_value = s.full_ranges()["frequency"], "amplitude"
             for domain, some, values in (("grid", views, ("amplitude", "power", "coherence")),
-                                         ("spectral", waves, ("power", "amplitude"))):
-                if domain == "spectral" and k[2:] not in spectral:
+                                         ("spectral", waves, ("power", "amplitude")), ("parallels", waves, ("power", "amplitude"))):
+                if domain == "spectral" and k[2:] not in spectral or domain == "parallels" and k[2:] not in ("zeta", "u", "kinetic_energy")[:3 * bool(s.archive.fields)]:
                     continue
                 assert not s.set_domain(domain)
                 for name, roles in some.items():
