@@ -5,8 +5,8 @@ code, in FP64. The form it evaluates is derived in
 [SEMI_IMPLICIT.md §10](../../../../src/tropoi/temporal/SEMI_IMPLICIT.md#10-the-native-step).
 
 **Outcome.** A step of THAI Ben 2 (T21L40, all physics on) takes 59.0 ms instead
-of 65.4 (median; 10% less). A step of Held–Suarez T42L20 takes 2.2 ms instead of
-8.1 (3.7×). Results agree with the previous step to rounding, not bit for bit.
+of 65.4 (median; 10% less). A step of Held–Suarez T42L20 takes 2.1 ms instead of
+7.1 (least block times; 3.4×). Results agree with the previous step to rounding, not bit for bit.
 Ben 2 gains less because its step is mostly radiation and boundary layer, which
 this change does not touch.
 
@@ -20,14 +20,19 @@ this change does not touch.
 | THAI Ben 2 (run C), T21L40 | 65.4 (64.7–70.5; 63.9) | 59.0 (58.5–60.1; 58.2) | 5.7 |
 | Held–Suarez T42L20 | 8.12 (7.28–9.97; 7.10) | 2.20 (2.11–2.25; 2.09) | 5.9 |
 
-The runtime had slow spells (Held–Suarez blocks 3–10 of the previous form, single
-blocks of Ben 2); all blocks are in the files. Comparing the least times gives
+In rounds 3–10 of Held–Suarez the previous form took 8.6–10.5 ms, and 7.1–7.7 in the
+others, while the native step stayed at 2.1–2.3. The cause was not determined, so the
+median overstates the gain there. Some blocks of Ben 2 were slow in either form. All
+blocks are in the files. Comparing the least times gives
 63.9 → 58.2 ms (9% less) for Ben 2 and 7.1 → 2.1 ms (3.4×) for Held–Suarez.
 
 Whole runs through the public command line, days 915–920 of Ben 2 (600 steps with
 sampling and checkpoints, time per step as the run reports it): `main` 89.0 ms,
 then 71.4; the branch 70.7 ms, then 65.2, in the order main, branch, main, branch.
 The first run of each compiled its kernels, so the second pair is the comparison.
+
+The command-line runs are the end-to-end evidence. `leapfrog_ab.py` is a diagnostic
+that drives the same run classes from Python.
 
 ## Numerical agreement
 
@@ -46,6 +51,11 @@ sponge and conductive ground. Largest differences between their checkpoints at s
 | surface temperature | 1.8e-11 K | 3.4e2 K |
 | ground temperature anomaly | 2.0e-11 K | 1.2e2 K |
 | longwave flux, upward | 4.9e-11 W m⁻² | 7.3e2 W m⁻² |
+
+The runs' own daily diagnostics (40 series; the last six samples are in
+`raw/series-days-915-920.json`) have the same fields. Three
+substrate residuals are rounding noise in both runs (at most 1e-10 in magnitude); every
+other series agrees to 1e-10 relative or better, energy budgets included.
 
 Each fork repeated in a second process is bitwise its first run. The parent
 checkpoint was only read; each fork records it in its `fork.json`.

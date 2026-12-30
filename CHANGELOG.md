@@ -262,7 +262,7 @@ software, never a planetary result:
   continuation (`--continue-from`) of an earlier run therefore stops at the
   first difference; `--fork-from` starts from the same checkpoint.
   *Performance* (T4, median step, ms): THAI Ben 2 T21L40 65.4 → 59.0,
-  Held–Suarez T42L20 8.1 → 2.2. Method and raw outputs are in
+  Held–Suarez T42L20 7.1 → 2.1 (least block times). Method and raw outputs are in
   [t4-leapfrog](docs/validation/pe-performance/t4-leapfrog/README.md).
 - **The spectral curl and divergence of all levels are one native launch**
   ([#179]). The coupling step of `SpectralOperators.vector_curl_div_spectral`

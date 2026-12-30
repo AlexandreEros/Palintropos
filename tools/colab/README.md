@@ -23,6 +23,9 @@ links the resulting evidence.
   sites, NVTX capture of the measured steps for Nsight Systems; Held–Suarez,
   Earth and THAI cases). Results:
   [docs/validation/pe-performance](../../docs/validation/pe-performance/README.md).
+* [leapfrog_ab.py](leapfrog_ab.py): the native leapfrog step against its array
+  form from a saved state: growth of the difference, conservation, step time.
+  Results: [t4-leapfrog](../../docs/validation/pe-performance/t4-leapfrog/README.md).
 * [atmosphere_baseline.py](atmosphere_baseline.py): the atmospheric step by
   component (throughput, synchronized components, cProfile, NVTX for Nsight).
 * [bl_thomas_equivalence.py](bl_thomas_equivalence.py): the D3 study of the
