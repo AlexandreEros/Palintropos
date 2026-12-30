@@ -39,8 +39,8 @@
     {
       "direction": "down",
       "kind": "imports",
-      "module_edges": 7,
-      "package_edges": 1,
+      "module_edges": 8,
+      "package_edges": 2,
       "source": "representation",
       "target": "physics",
       "type_checking_only_package_edges": 0
@@ -190,7 +190,7 @@
       "depth": 2,
       "id": "representation",
       "internal_package_edges": 8,
-      "modules": 87,
+      "modules": 91,
       "packages": 5
     },
     {
