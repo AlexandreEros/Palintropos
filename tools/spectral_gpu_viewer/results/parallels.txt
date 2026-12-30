@@ -1,0 +1,95 @@
+20261223T131741Z_williamson5_rot23p93h_gl96x192_l63_dt1h_bf17418c_b1848ae7: 361 saved states, L = 63, 0 levels
+  offered: terrain, zeta, delta, u, v, kinetic_energy, phi, layer_depth, free_surface_geopotential
+power, magnitude and phase by latitude and order, against the host:
+  zeta: power 4.7e-07; of the waves m > 0 alone 4.7e-07; magnitude 2.3e-07, phase 4.3e-05° at most
+  delta: power 6.7e-07; of the waves m > 0 alone 6.7e-07; magnitude 4.3e-07, phase 6.7e-05° at most
+  u: power 5.5e-07; of the waves m > 0 alone 2.9e-07; magnitude 2.7e-07, phase 8.1e-05° at most
+  v: power 3.2e-07; of the waves m > 0 alone 3.2e-07; magnitude 2.1e-07, phase 1.6e-04° at most
+  kinetic_energy: power 5.6e-07; of the waves m > 0 alone 2.1e-07
+  phi: power 1.1e-06; of the waves m > 0 alone 6.3e-07; magnitude 5.6e-07, phase 1.7e-04° at most
+  layer_depth: power 2.3e-07; of the waves m > 0 alone 6.3e-07; magnitude 8.8e-08, phase 1.7e-04° at most
+the powers of a parallel, summed over order, against the zonal mean of the square; the means over latitude against the coefficients:
+  terrain: sum 2.9e-07
+  zeta: sum 3.3e-07; mean over latitude by order 1.9e-07 of each order
+  delta: sum 3.3e-07; mean over latitude by order 2.3e-07 of each order
+  u: sum 1.4e-07
+  v: sum 3.5e-07
+  kinetic_energy: sum 2.2e-07; mean over latitude by order 2.1e-07 of each order
+  phi: sum 2.3e-07; mean over latitude by order 3.5e-07 of each order
+  layer_depth: sum 1.6e-07
+  free_surface_geopotential: sum 1.3e-07
+a band of degrees 2 to 31 and orders 1 to 5, zeta: 2.7e-07; other orders are masked
+reductions over latitude against the same latitudes on the host; a mean of the complex value by its magnitude and phase:
+  zeta: whole mean 7.1e-08; whole min 1.2e-06; whole max 4.4e-07; whole complex mean 9.0e-08; 30°S to 30°N mean 1.3e-07; 30°S to 30°N min 2.0e-07; 30°S to 30°N max 1.5e-07; 30°S to 30°N complex mean 1.8e-07; 40°N to 90°N mean 1.8e-07; 40°N to 90°N min 4.4e-07; 40°N to 90°N max 2.7e-07; 40°N to 90°N complex mean 9.1e-08
+  u: whole mean 7.9e-08; whole min 1.3e-07; whole max 3.3e-08; whole complex mean 3.2e-07; 30°S to 30°N mean 1.3e-07; 30°S to 30°N min 2.4e-07; 30°S to 30°N max 3.3e-08; 30°S to 30°N complex mean 6.4e-08; 40°N to 90°N mean 2.9e-07; 40°N to 90°N min 1.7e-07; 40°N to 90°N max 2.5e-07; 40°N to 90°N complex mean 4.1e-07
+  kinetic_energy: whole mean 8.9e-08; whole min 5.1e-07; whole max 4.0e-08; 30°S to 30°N mean 3.9e-08; 30°S to 30°N min 2.1e-07; 30°S to 30°N max 3.7e-08; 40°N to 90°N mean 2.7e-07; 40°N to 90°N min 3.4e-07; 40°N to 90°N max 2.3e-07
+  layer_depth: whole mean 7.6e-08; whole min 1.9e-07; whole max 7.4e-08; whole complex mean 2.9e-08; 30°S to 30°N mean 9.0e-09; 30°S to 30°N min 5.2e-08; 30°S to 30°N max 7.4e-08; 30°S to 30°N complex mean 1.9e-08; 40°N to 90°N mean 1.3e-07; 40°N to 90°N min 4.1e-08; 40°N to 90°N max 8.5e-08; 40°N to 90°N complex mean 2.0e-08
+oscillations by order, each frequency in both senses:
+  zeta, power at -44°: 1.2e-06; of the mean 1.7e-07
+  zeta, amplitude at -44°: 7.3e-07; of the mean 7.5e-08
+  u, power at -44°: 4.3e-07; of the mean 5.5e-07
+  u, amplitude at -44°: 2.7e-07; of the mean 2.6e-07
+  kinetic_energy, power at -44°: 3.7e-07; of the mean 5.6e-07
+  layer_depth, power at -44°: 4.8e-07; of the mean 1.1e-08
+  layer_depth, amplitude at -44°: 3.2e-07; of the mean 1.6e-08
+  mean over latitude against the coefficients, by order and frequency with its sense: zeta 2.2e-07, kinetic_energy 4.6e-07
+  refused: Wind speed: wind speed is not a spectral field: see kinetic energy
+  refused: Relative vorticity: waves round a parallel are of the σ levels
+  refused: pₛ weights are of the field, not of its waves
+  refused: a sum, min or max over order is defined for power, not for a complex coefficient
+  refused: latitude max of a complex coefficient is not defined (a mean is)
+  refused: kinetic energy has no phase: it is a sum of squares (show its power)
+  refused: a signal is of the field, not of its coefficients
+frame times (ms), each time or latitude new; median of 40:
+  latitude x order: 3.2
+  the same of the energy: 3.2
+  magnitude and phase of u: 3.0
+  order x time at a latitude: 2.5
+dev-thai-ben2-ck-layer-linear-sand: 25 saved states, L = 22, 40 levels
+  offered: terrain, temperature, zeta, delta, u, v, kinetic_energy, ln_ps, geopotential
+power, magnitude and phase by latitude and order, against the host:
+  temperature: power 4.8e-07; of the waves m > 0 alone 2.7e-07; magnitude 2.3e-07, phase 3.6e-05° at most
+  zeta: power 1.1e-07; of the waves m > 0 alone 2.4e-07; magnitude 1.1e-07, phase 1.4e-04° at most
+  delta: power 2.8e-07; of the waves m > 0 alone 2.2e-07; magnitude 1.2e-07, phase 6.7e-05° at most
+  u: power 3.0e-07; of the waves m > 0 alone 3.0e-07; magnitude 1.7e-07, phase 1.1e-04° at most
+  v: power 2.9e-07; of the waves m > 0 alone 2.9e-07; magnitude 3.1e-07, phase 1.1e-04° at most
+  kinetic_energy: power 3.3e-07; of the waves m > 0 alone 3.3e-07
+  ln_ps: power 8.9e-07; of the waves m > 0 alone 4.1e-07; magnitude 4.4e-07, phase 2.2e-05° at most
+the powers of a parallel, summed over order, against the zonal mean of the square; the means over latitude against the coefficients:
+  temperature: sum 1.2e-07; mean over latitude by order 2.3e-07 of each order
+  zeta: sum 1.1e-06; mean over latitude by order 2.2e-07 of each order
+  delta: sum 1.2e-06; mean over latitude by order 2.3e-07 of each order
+  u: sum 1.8e-07
+  v: sum 2.2e-07
+  kinetic_energy: sum 1.8e-07; mean over latitude by order 2.0e-07 of each order
+  ln_ps: sum 1.5e-07; mean over latitude by order 2.2e-07 of each order
+  geopotential: sum 1.4e-07
+a band of degrees 2 to 11 and orders 1 to 5, temperature: 1.7e-07; other orders are masked
+mean over σ of the power against its levels: 1.2e-07
+reductions over latitude against the same latitudes on the host; a mean of the complex value by its magnitude and phase:
+  temperature: whole mean 8.4e-08; whole min 8.3e-10; whole max 5.1e-07; whole complex mean 4.5e-08; 30°S to 30°N mean 6.5e-09; 30°S to 30°N min 8.3e-10; 30°S to 30°N max 4.0e-07; 30°S to 30°N complex mean 3.4e-08; 40°N to 90°N mean 6.0e-09; 40°N to 90°N min 8.7e-08; 40°N to 90°N max 2.7e-07; 40°N to 90°N complex mean 2.3e-07
+  zeta: whole mean 2.6e-08; whole min 2.2e-07; whole max 7.9e-08; whole complex mean 2.0e-07; 30°S to 30°N mean 1.7e-07; 30°S to 30°N min 2.3e-07; 30°S to 30°N max 5.0e-07; 30°S to 30°N complex mean 2.1e-07; 40°N to 90°N mean 4.8e-08; 40°N to 90°N min 2.8e-07; 40°N to 90°N max 7.9e-08; 40°N to 90°N complex mean 6.4e-08
+  u: whole mean 7.5e-08; whole min 3.5e-06; whole max 1.6e-07; whole complex mean 2.4e-07; 30°S to 30°N mean 4.1e-08; 30°S to 30°N min 4.7e-08; 30°S to 30°N max 1.6e-07; 30°S to 30°N complex mean 1.5e-07; 40°N to 90°N mean 2.3e-07; 40°N to 90°N min 5.4e-08; 40°N to 90°N max 8.9e-08; 40°N to 90°N complex mean 9.7e-08
+  kinetic_energy: whole mean 5.3e-08; whole min 1.0e-07; whole max 1.9e-07; 30°S to 30°N mean 4.1e-08; 30°S to 30°N min 3.7e-09; 30°S to 30°N max 1.9e-07; 40°N to 90°N mean 2.5e-07; 40°N to 90°N min 1.2e-07; 40°N to 90°N max 1.9e-07
+oscillations by order, each frequency in both senses:
+  temperature, power at -44°: 3.2e-07; of the mean 5.4e-07
+  temperature, amplitude at -44°: 8.4e-08; of the mean 2.6e-07
+  zeta, power at -44°: 2.3e-07; of the mean 9.7e-08
+  zeta, amplitude at -44°: 3.2e-07; of the mean 8.1e-08
+  u, power at -44°: 2.1e-07; of the mean 1.2e-07
+  u, amplitude at -44°: 1.9e-07; of the mean 5.9e-08
+  kinetic_energy, power at -44°: 2.1e-07; of the mean 1.1e-07
+  mean over latitude against the coefficients, by order and frequency with its sense: temperature 1.1e-07, zeta 1.7e-07, kinetic_energy 1.6e-07
+  refused: Wind speed: wind speed is not a spectral field: see kinetic energy
+  refused: Relative vorticity: waves round a parallel are of the σ levels
+  refused: pₛ weights are of the field, not of its waves
+  refused: a sum, min or max over order is defined for power, not for a complex coefficient
+  refused: latitude max of a complex coefficient is not defined (a mean is)
+  refused: kinetic energy has no phase: it is a sum of squares (show its power)
+  refused: a signal is of the field, not of its coefficients
+frame times (ms), each time or latitude new; median of 40:
+  latitude x order: 2.9
+  the same of the energy: 3.0
+  magnitude and phase of u: 2.9
+  order x σ at a latitude: 2.9
+  order x time at a latitude: 3.1

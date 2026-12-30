@@ -15,7 +15,7 @@ import numpy as np
 
 from . import dimensions as dim
 from . import drops, globe, overlays
-from .catalog import NOT_SPECTRAL, QUANTITIES, SPECTRA, unavailable
+from .catalog import QUANTITIES, unavailable
 from .figures import exponent, limit_text, scaled
 from .overlays import LINES, STREAMLINES
 from .cascade import Earlier
@@ -202,7 +202,7 @@ class Controls:
             return "pₛ weights with a time mean synthesise every saved state on every native longitude: slow"
 
     def do_domain(self, shift):
-        msg = self.s.set_domain("grid" if self.s.spectral else "spectral")
+        msg = self.s.set_domain("grid" if self.s.directed else "spectral")
         self.jobs.rearrange()
         return msg
 
@@ -220,9 +220,9 @@ class Controls:
     def do_phase(self, shift):
         """The next value; with shift the signal, and back to the amplitudes it is made of."""
         s = self.s
-        if shift and s.periodic and not s.spectral:
+        if shift and s.periodic and not s.directed:
             return self.set_value("amplitude" if s.signal else "signal")
-        values = ("power", "amplitude", "coherence")[:3 if s.periodic and not s.spectral else 2]
+        values = ("power", "amplitude", "coherence")[:3 if s.periodic and not s.directed else 2]
         at = values.index(s.spec_value) if s.spec_value in values else 0
         return self.set_value(values[(at + 1) % len(values)])
 
@@ -356,14 +356,14 @@ class Controls:
     def why_not(self, qid):
         """Why the run shown cannot give a quantity in the current domain."""
         s = self.s
-        return NOT_SPECTRAL.get(qid, "no spectrum here") if s.spectral else unavailable(s.archive, qid)
+        return s.directed and s.without_waves(qid) or unavailable(s.archive, qid)
 
     def set_value(self, v):
         """Power, magnitude and phase, coherence, or the signal; reductions these cannot take become means, axes or slices."""
         s = self.s
         if not s.waves and not s.periodic:
             return "power and phase are of a spectrum (D) or of oscillations in time (F): choose one first"
-        if v == "amplitude" and s.spectral and SPECTRA[s.quantity].ke:
+        if v == "amplitude" and s.directed and s.quantity == "kinetic_energy":
             return "kinetic energy has no phase: it is a sum of squares"
         s.spec_value = v
         changed = s.settle()
@@ -383,7 +383,7 @@ class Controls:
             s.reference.update(latitude=lat, longitude=lon)
             self.st["msg"] = f"coherence with {point_text(s)}"
         else:
-            there = [c for c in ("latitude", "longitude") if s.role[c] == "slice"]
+            there = [c for c in ("latitude", "longitude") if s.role[c] == "slice" and s.coord(c) == c]
             for c, v in (("latitude", lat), ("longitude", lon)):
                 if c in there:
                     s.value[c] = float(v)

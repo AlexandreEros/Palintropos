@@ -24,6 +24,7 @@ from dataclasses import dataclass
 
 import numpy as np
 
+from .catalog import directed
 from .figures import pressure_unit
 
 CONTOURS, STREAMLINES = "contours", "streamlines"
@@ -69,7 +70,7 @@ def refusal(quantity: str, sel) -> str:
         return "this quantity has no lines of its own"
     if "frequency" in sel:
         return "lines follow a field at one time, not its oscillations"
-    if sel.get("domain") == "spectral" or {sel[c]["role"] for c in ("latitude", "longitude")} != {"x", "y"}:
+    if directed(sel) or {sel[c]["role"] for c in ("latitude", "longitude")} != {"x", "y"}:
         return "lines are drawn on latitude × longitude maps"
     if LINES[quantity].draws:              # ψ and the winds combine linearly; extremes do not
         for c, name in (("time", "time"), ("vertical", "σ")):

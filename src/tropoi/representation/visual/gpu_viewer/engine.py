@@ -66,9 +66,9 @@ from tropoi.spatial.laplacian import laplacian_eigenvalues
 
 from . import surfaces
 from .archive import GpuArchive, grid_nodes, native_nodes, nearest_node, triangle
-from .catalog import (NATIVE, FN_AFFINE, FN_DENSITY, NO_INTERFACE_MEAN, NO_LEVEL_MEAN, NO_SURFACE_MEAN, NO_QUADRATURE, NO_VERTICAL_MEAN,
+from .catalog import (NATIVE, FN_AFFINE, FN_DENSITY, FN_KE, FN_SUM, NO_INTERFACE_MEAN, NO_LEVEL_MEAN, NO_SURFACE_MEAN, NO_QUADRATURE, NO_VERTICAL_MEAN,
                       NOT_SPECTRAL, QUANTITIES, SPECTRA, SURFACE_PRESSURE, Quantity, SelectionError, Spectrum,
-                      coordinates, has_vertical, in_range, layer_weights)
+                      coordinates, has_vertical, in_range, layer_weights, round_parallels)
 from .contours import LABEL_BOX
 from .terrain import hydrostatic_weights
 
@@ -1388,10 +1388,10 @@ class SpectralPlan:
     sp: Spectrum
     value: str                    # power or amplitude
     log: bool
-    taps: Plan                    # time and vertical taps (horizontal parts unused)
-    coords: dict                  # time, vertical (from taps), degree, order: CoordPlan
+    taps: Plan                    # time and vertical taps; of waves round parallels also the latitudes
+    coords: dict                  # time, vertical (from taps), degree or latitude, order: CoordPlan
     index: dict                   # degree/order: fixed index, or None
-    keep: np.ndarray              # packed coefficients in the band
+    keep: np.ndarray              # packed coefficients in the band; of waves round parallels the orders in it
     notes: list = field(default_factory=list)
     mass_plan: None = None
 
@@ -1412,38 +1412,7 @@ def make_spectral_plan(info, sel, interpolate_time=False) -> SpectralPlan:
     if value == "amplitude" and sp.ke:
         raise SelectionError("kinetic energy has no phase: it is a sum of squares (show its power)")
     L = info.l_max
-    roles = roles_of(sel)
-    for a in ("x", "y"):
-        if sum(r == a for r in roles.values()) > 1:
-            raise SelectionError(f"only one coordinate can be the {a} axis")
-    coords, index = {}, {}
-    for c in ("degree", "order"):
-        part = sel.get(c) or {}
-        r = part.get("role")
-        if r == "fixed":
-            k = int(part["value"])
-            if not 0 <= k <= L:
-                raise SelectionError(f"{c} {k} is outside 0..{L}")
-            index[c] = k
-            coords[c] = CoordPlan("fixed", positions=np.array([float(k)]))
-        elif r in ("x", "y"):
-            index[c] = None
-            coords[c] = CoordPlan(r, n=L + 1, positions=np.arange(L + 1, dtype=float))
-        elif r == "reduce":
-            op = part.get("op", "sum")
-            if value == "amplitude":
-                raise SelectionError(f"a sum, min or max over {c} is defined for power, not for a complex coefficient")
-            if op not in ("sum", "min", "max"):
-                raise SelectionError(f"{c} reduces by sum, min or max of power, not {op}")
-            index[c] = None
-            coords[c] = CoordPlan("reduce", op=op, n=L + 1)
-        else:
-            raise SelectionError(f"{c} needs a role")
-    if value == "amplitude":
-        for c in ("time", "vertical"):
-            part = sel.get(c) or {}
-            if part.get("role") == "reduce" and part.get("op", "mean") != "mean":
-                raise SelectionError(f"{c} {part['op']} of a complex coefficient is not defined (a mean is)")
+    coords, index = _wavenumbers(sel, ("degree", "order"), L, value)
     # the time and vertical taps from the grid plan of a field with the same vertical; power is
     # quadratic, so its means are taken of the power (no fold), amplitude's of the coefficients
     base = "zeta" if sp.ke else sp.id
@@ -1471,6 +1440,81 @@ def make_spectral_plan(info, sel, interpolate_time=False) -> SpectralPlan:
         notes.append(f"degrees above {int(kept)} lie beyond the retained truncation (stored as zeros)")
     return SpectralPlan(sp=sp, value=value, log=sel.get("scale", "log") == "log", taps=taps, coords=coords,
                         index=index, keep=keep, notes=notes)
+
+
+def make_parallel_plan(info, sel, points=None, interpolate_time=False) -> SpectralPlan:
+    """``sel``: domain "parallels", the waves round each circle of latitude: order as in :func:`make_spectral_plan`; time,
+    vertical and latitude as on the grid. There is no longitude: the waves are made of it."""
+    q = QUANTITIES[sel["quantity"]]
+    why = round_parallels(q.id) or (surfaces.surface(sel) and "waves round a parallel are of the σ levels")
+    if why:
+        raise SelectionError(f"{q.name}: {why}")
+    if sel.get("weighting"):
+        raise SelectionError("pₛ weights are of the field, not of its waves")
+    value = sel.get("value", "power")
+    if value not in SPECTRAL_VALUES:
+        raise SelectionError(f"unknown spectral value {value!r}")
+    if value == "amplitude" and q.fn == FN_KE:
+        raise SelectionError("kinetic energy has no phase: it is a sum of squares (show its power)")
+    coords, index = _wavenumbers(sel, ("order",), info.l_max, value, ("latitude",))
+    taps = make_plan(info, one_meridian(sel), points, interpolate_time, allow_fold=value == "amplitude")
+    coords.update({c: taps.coords[c] for c in ("time", "vertical", "latitude")})
+    _, _, tm = triangle(info.l_max)
+    keep = np.ones(info.l_max + 1, bool)
+    if taps.band is not None:
+        keep[:] = False
+        keep[tm[taps.band > 0]] = True
+    notes = [n for n in taps.notes if not n.startswith("folded")]
+    kept = (info.manifest.get("axes", {}).get("support") or {}).get("retained_truncation")
+    if kept is not None and int(kept) < info.l_max:
+        keep[int(kept) + 1:] = False
+        notes.append(f"orders above {int(kept)} lie beyond the retained truncation (stored as zeros): masked")
+    notes.append(f"power: each order's share of the mean {'of K' if q.fn == FN_KE else f'square of {q.symbol}'} round the parallel; means are of the power"
+                 if value == "power" else "hue: phase of the wave at longitude 0°; opacity: its magnitude, √(power)")
+    return SpectralPlan(sp=Spectrum(q.id, q.name, q.symbol, q.units, (), ke=q.fn == FN_KE), value=value,
+                        log=sel.get("scale", "log") == "log", taps=taps, coords=coords, index=index, keep=keep, notes=notes)
+
+
+def one_meridian(sel) -> dict:
+    """The selection on the grid that has the time, levels and latitudes of one of waves round the parallels."""
+    return {**{k: v for k, v in sel.items() if k not in ("domain", "order", "value", "scale")}, "longitude": dict(role="fixed", value=0.0)}
+
+
+def _wavenumbers(sel, which, L, value, others=()):
+    """(coords, index) of the wavenumbers ``which`` of a selection of coefficients; ``others``: more that are reduced."""
+    roles = roles_of(sel)
+    for a in ("x", "y"):
+        if sum(r == a for r in roles.values()) > 1:
+            raise SelectionError(f"only one coordinate can be the {a} axis")
+    coords, index = {}, {}
+    for c in which:
+        part = sel.get(c) or {}
+        r = part.get("role")
+        if r == "fixed":
+            k = int(part["value"])
+            if not 0 <= k <= L:
+                raise SelectionError(f"{c} {k} is outside 0..{L}")
+            index[c] = k
+            coords[c] = CoordPlan("fixed", positions=np.array([float(k)]))
+        elif r in ("x", "y"):
+            index[c] = None
+            coords[c] = CoordPlan(r, n=L + 1, positions=np.arange(L + 1, dtype=float))
+        elif r == "reduce":
+            op = part.get("op", "sum")
+            if value == "amplitude":
+                raise SelectionError(f"a sum, min or max over {c} is defined for power, not for a complex coefficient")
+            if op not in ("sum", "min", "max"):
+                raise SelectionError(f"{c} reduces by sum, min or max of power, not {op}")
+            index[c] = None
+            coords[c] = CoordPlan("reduce", op=op, n=L + 1)
+        else:
+            raise SelectionError(f"{c} needs a role")
+    if value == "amplitude":
+        for c in ("time", "vertical", *others):
+            part = sel.get(c) or {}
+            if part.get("role") == "reduce" and part.get("op", "mean") != "mean":
+                raise SelectionError(f"{c} {part['op']} of a complex coefficient is not defined (a mean is)")
+    return coords, index
 
 
 # ----------------------------------------------------------------------------
@@ -1647,6 +1691,8 @@ class Engine:
             return self._gridded(sel, points, interpolate_time, plan)
         elif sel.get("domain") == "spectral":
             run, args = self._spectrum, (sel, interpolate_time, plan, timing)
+        elif sel.get("domain") == "parallels":
+            run, args = self._parallels, (sel, points, interpolate_time, plan, timing)
         else:
             run, args = self._evaluate, (sel, points, interpolate_time, plan, timing)
         try:
@@ -1769,10 +1815,32 @@ class Engine:
     def _synthesis(self, x, C, ck, nt, mark, still=False):
         """V[t, k, lat, lon] of the ``nt`` samples whose coefficients are ``C``; ``ck`` names them in the memo.
         ``still``: they are of a transform in time, which has no constant part."""
-        q, d, tables, nk, MM = x["q"], x["d"], x["tables"], self.nk, self.MM
-        nK, nB, nBo, nPhi, nLam, Mc = x["nK"], x["nB"], x["nBo"], x["nPhi"], x["nLam"], x["Mc"]
-        NR = nt * nK * nB
+        q, d, MM = x["q"], x["d"], self.MM
+        nK, nBo, nPhi, nLam, Mc = x["nK"], x["nBo"], x["nPhi"], x["nLam"], x["Mc"]
         p0, p1, p2 = self._parameters(q)
+        G = self._orders(x, C, ck, nt)
+        mark("legendre")
+        V = cp.empty((nt * nK * nPhi, nLam), dtype=cp.float32)
+        rows = nt * nK * nPhi
+        fargs = (G, x["Ph"], np.int32(MM), np.int32(nLam), np.int64(nt * nK), np.int32(nBo),
+                 np.int32(nPhi), np.int32(nK), d["ksig"], d["kmask"], np.int32(q.fn),
+                 np.float32(0.0 if still else p0), np.float32(p1), np.float32(p2), np.int32(Mc), V)
+        if nLam >= 64:
+            gy, gz = _grid((rows + 15) // 16)
+            bx = 128 if nLam >= 128 else 64
+            self.k_fourier(((nLam + bx - 1) // bx, gy, gz), (bx,), fargs, shared_mem=16 * nBo * MM * 8)
+        else:                                 # few columns: one thread per (row, lam)
+            gx, gy = _flat(rows * nLam, 128)
+            self.k_fourier_rows((gx, gy), (128,), fargs)
+        mark("fourier")
+        return V.reshape(nt, nK, nPhi, nLam)
+
+    def _orders(self, x, C, ck, nt):
+        """G[(t, k, base), lat; m]: the sums over degree of the ``nt`` samples whose coefficients are ``C``, the Fourier
+        coefficients along longitude at each latitude."""
+        q, tables, nk = x["q"], x["tables"], self.nk
+        nK, nB, nBo, nPhi, Mc = x["nK"], x["nB"], x["nBo"], x["nPhi"], x["Mc"]
+        NR = nt * nK * nB
         gk = ("G", ck, q.wind, x["lat_key"], Mc) + ((x["ph_key"],) if x["gemm_avg"] else ())
         G = self.memo.get(gk)
         if G is None and x["gemm_avg"]:
@@ -1810,21 +1878,30 @@ class Engine:
                 kl(grid, block, (C, tables[0], self.off_d, np.int32(self.L), np.int32(nk),
                                  np.int64(NR), np.int32(nPhi), np.int32(Mc), G))
             self.memo[gk] = G
-        mark("legendre")
-        V = cp.empty((nt * nK * nPhi, nLam), dtype=cp.float32)
-        rows = nt * nK * nPhi
-        fargs = (G, x["Ph"], np.int32(MM), np.int32(nLam), np.int64(nt * nK), np.int32(nBo),
-                 np.int32(nPhi), np.int32(nK), d["ksig"], d["kmask"], np.int32(q.fn),
-                 np.float32(0.0 if still else p0), np.float32(p1), np.float32(p2), np.int32(Mc), V)
-        if nLam >= 64:
-            gy, gz = _grid((rows + 15) // 16)
-            bx = 128 if nLam >= 128 else 64
-            self.k_fourier(((nLam + bx - 1) // bx, gy, gz), (bx,), fargs, shared_mem=16 * nBo * MM * 8)
-        else:                                 # few columns: one thread per (row, lam)
-            gx, gy = _flat(rows * nLam, 128)
-            self.k_fourier_rows((gx, gy), (128,), fargs)
-        mark("fourier")
-        return V.reshape(nt, nK, nPhi, nLam)
+        return G
+
+    def _waves_round(self, x, G, nt, keep, power, constant=None):
+        """(t, k, lat, m) of the sums ``G`` over degree: the power of each order, or its complex amplitude, |.| = sqrt(power).
+
+        On a parallel f = sum_m w_m Re(G_m e^{i m lon}), w_0 = 1, w_m = 2, so the mean of f^2 round it is
+        G_0^2 + sum_{m > 0} 4 |G_m|^2 / 2 = sum_m w_m |G_m|^2; of ½ (u^2 + v^2) it is half that of both. What the Fourier
+        kernel does to the values, a linear map, is done here to their coefficients, the constant to m = 0 alone and
+        ``constant`` times, one factor for each sample (None: 1). Orders outside ``keep`` and levels without a value are NaN."""
+        q, (p0, p1, p2) = x["q"], self._parameters(x["q"])
+        G = G.reshape(nt, x["nK"], x["nBo"], x["nPhi"], self.MM)
+        w = cp.where(cp.arange(self.MM) == 0, 1.0, 2.0).astype(cp.float32)
+        w = cp.where(self.up(np.asarray(keep))[0], w, cp.nan)
+        w = cp.where(x["d"]["kmask"][:, None, None] != 0, cp.nan, w)
+        if q.fn == FN_KE:
+            return 0.5 * w * (G.real ** 2 + G.imag ** 2).sum(axis=2)
+        Z = G[:, :, 0]
+        if q.fn in (FN_AFFINE, FN_SUM):
+            Z = Z * np.float32(p1)
+            if x["nBo"] == 2:
+                Z += np.float32(p2) * G[:, :, 1]
+            if p0:
+                Z[..., 0] += np.float32(p0) if constant is None else self.up((p0 * np.asarray(constant)).astype(np.float32))[0][:, None, None]
+        return w * (Z.real ** 2 + Z.imag ** 2) if power else cp.sqrt(w) * Z
 
     def log_ps(self):
         """(least, greatest, lower bound, upper bound) of ln p_s of each saved state (:meth:`_extremes`)."""
@@ -1954,6 +2031,7 @@ class Engine:
         arranged like a grid selection. Power: (y, x) float32 (log10 when plan.log); amplitude:
         (2, y, x), magnitude (log10 when plan.log) and phase in degrees."""
         plan = plan or make_spectral_plan(self.info, sel, interpolate_time)
+        t_start = time.perf_counter() if timing else None
         g, co, sp, info = plan.taps, plan.coords, plan.sp, self.info
         L, nk, st = self.L, self.nk, self.stream
         src, ss, sr, rowbase = self._source(QUANTITIES[sp.of or sp.id])
@@ -1965,17 +2043,14 @@ class Engine:
         power = plan.value == "power"
         per_t = nK * (nB * nk * 8 + (L + 1) ** 2 * 8 * 2)
         chunk = max(1, min(nT, self.CHUNK_BYTES // max(per_t, 1)))
-        t_start = time.perf_counter() if timing else None
         with st:
             up = self.up(g.tptr, g.ts, g.tw, g.kptr, g.kl, g.kw, *(np.asarray(x, np.int32) for x in (bkind, brow0, bper)))
             tptr, ts, tw, kptr, kl, kw = up[:6]
             fac, idx_l, idx_m = self._spectral_factors(sp, plan.keep, power)
             keep_d = self._kept(plan.keep)
             ckey = _key("spectrum", sp.id, self.layout, g.tptr, g.ts, g.tw, g.kptr, g.kl, g.kw)
-            out, acc = None, None
-            tco = co["time"]
-            for t0 in range(0, nT, chunk):
-                nt = min(chunk, nT - t0)
+
+            def cube(t0, nt):
                 NR = nt * nK * nB
                 C = self.memo.get(("C",) + (ckey, t0, nt))
                 if C is None:
@@ -1994,30 +2069,51 @@ class Engine:
                     vals = Cb[:, :, 0] * fac
                     tri = cp.full((nt, nK, L + 1, L + 1), cp.nan + 0j, dtype=cp.complex64)
                 tri[:, :, idx_l, idx_m] = vals
-                tri = self._spectral_reduce(tri, plan)
-                tri = self._spatial(tri, co, ("vertical",))
-                if tco.role == "reduce" and not tco.fold:
-                    acc = self._time_accumulate(acc, tri, tco, t0)
-                elif nt == nT:
-                    out = tri
-                else:
-                    if out is None:
-                        out = cp.empty((nT,) + tri.shape[1:], dtype=tri.dtype)
-                    out[t0:t0 + nt] = tri
-            if acc is not None:
-                out = acc
-            v = self._arrange(out, sel)
-            if power:
-                values = cp.where(v > 0, cp.log10(cp.maximum(v, 1e-38)), cp.nan).astype(cp.float32) if plan.log else v
+                return tri
+
+            return self._coefficients_shown(sel, plan, cube, nT, chunk, t_start), plan
+
+    def _parallels(self, sel, points=None, interpolate_time=False, plan=None, timing=False):
+        """Values over (time, vertical, latitude, order) of the waves round each parallel, reduced and arranged like the
+        others; in the same two forms as :meth:`_spectrum`."""
+        plan = plan or make_parallel_plan(self.info, sel, points, interpolate_time)
+        t_start = time.perf_counter() if timing else None
+        with self.stream:
+            x = self._setup(plan.taps)
+            nT = x["nT"]
+            chunk = max(1, min(nT, self.CHUNK_BYTES // max(x["per_t"] + x["nK"] * x["nPhi"] * self.MM * 16, 1)))
+
+            def cube(t0, nt):
+                G = self._orders(x, self._coefficients(x, t0, nt), (x["ckey"], t0, nt), nt)
+                return self._waves_round(x, G, nt, plan.keep, plan.value == "power")
+
+            return self._coefficients_shown(sel, plan, cube, nT, chunk, t_start), plan
+
+    def _coefficients_shown(self, sel, plan, cube, nT, chunk, t_start):
+        """The values of ``cube(t0, nt)``, (time, vertical, degree or latitude, order), with every reduction made: power, or
+        magnitude and phase; ``t_start``: when a timed evaluation began."""
+        out, acc, tco = None, None, plan.coords["time"]
+        for t0 in range(0, nT, chunk):
+            nt = min(chunk, nT - t0)
+            V = self._spatial(self._spectral_reduce(cube(t0, nt), plan), plan.coords, ("latitude", "vertical"))
+            if tco.role == "reduce" and not tco.fold:
+                acc = self._time_accumulate(acc, V, tco, t0)
+            elif nt == nT:
+                out = V
             else:
-                mag = cp.abs(v).astype(cp.float32)
-                if plan.log:
-                    mag = cp.where(mag > 0, cp.log10(cp.maximum(mag, 1e-38)), cp.nan).astype(cp.float32)
-                values = cp.ascontiguousarray(cp.stack([mag, cp.degrees(cp.angle(v)).astype(cp.float32)]))
-        if timing:
-            st.synchronize()
+                if out is None:
+                    out = cp.empty((nT,) + V.shape[1:], dtype=V.dtype)
+                out[t0:t0 + nt] = V
+        v = self._arrange(out if acc is None else acc, sel)
+        power = plan.value == "power"
+        mag = v if power else cp.abs(v).astype(cp.float32)
+        if plan.log:                          # towards the poles an order vanishes, which is not to be masked
+            mag = cp.where(mag >= 0 if "latitude" in plan.coords else mag > 0, cp.log10(cp.maximum(mag, 1e-38)), cp.nan).astype(cp.float32)
+        values = mag if power else cp.ascontiguousarray(cp.stack([mag, cp.degrees(cp.angle(v)).astype(cp.float32)]))
+        if t_start is not None:
+            self.stream.synchronize()
             self.timing = dict(spectrum=(time.perf_counter() - t_start) * 1e3)
-        return values, plan
+        return values
 
     def _kept(self, keep):
         key = ("kept", keep.tobytes())
@@ -2047,9 +2143,9 @@ class Engine:
 
     @staticmethod
     def _spectral_reduce(tri, plan):
-        """Order (axis 3), then degree (axis 2): a fixed index, an axis, or a reduction of power
+        """Order (axis 3), then degree (axis 2) where there is one: a fixed index, an axis, or a reduction of power
         over the band (a sum over no kept coefficient is NaN)."""
-        for c, ax in (("order", 3), ("degree", 2)):
+        for c, ax in (("order", 3), ("degree", 2))[:len(plan.index)]:
             p, i = plan.coords[c], plan.index[c]
             if i is not None:
                 tri = tri[(slice(None),) * ax + (slice(i, i + 1),)]

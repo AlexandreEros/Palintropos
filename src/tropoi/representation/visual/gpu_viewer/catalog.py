@@ -36,11 +36,13 @@ COORDINATES = {c.name: c for c in (
 )}
 
 #: The selection has slots for time, frequency, the vertical and the two horizontal coordinates. A domain says
-#: which coordinates a slot holds: the horizontal pair is (latitude, longitude) on the grid, or (degree n,
-#: order m) of the spherical-harmonic coefficients. A vertical spectral axis would be another
+#: which coordinates a slot holds: the horizontal pair is (latitude, longitude) on the grid, (degree n,
+#: order m) of the spherical-harmonic coefficients, or (latitude, order m) of the Fourier series round each
+#: parallel. There is no (degree, longitude): the Legendre function of a degree is another one for each order.
+#: A vertical spectral axis would be another
 #: domain of the vertical slot (``sel["vertical_domain"]``), not a new code path. Frequency is there only
 #: when it is asked for: time is then the place of the window it is found in (periods.py).
-DOMAINS = dict(horizontal=dict(grid=("latitude", "longitude"), spectral=("degree", "order")),
+DOMAINS = dict(horizontal=dict(grid=("latitude", "longitude"), spectral=("degree", "order"), parallels=("latitude", "order")),
                vertical=dict(levels=("vertical",)))
 
 
@@ -50,9 +52,14 @@ def coordinates(sel) -> tuple:
             + DOMAINS["horizontal"][sel.get("domain", "grid")])
 
 
+def directed(sel) -> bool:
+    """The values are of waves with an order m, complex coefficients: their frequencies have a sense, east or west."""
+    return "order" in coordinates(sel)
+
+
 def waves(sel) -> bool:
     """The values are power, magnitude or coherence, of coefficients or of frequencies, not those of the quantity."""
-    return sel.get("domain") == "spectral" or "frequency" in sel and sel.get("value") != "signal"
+    return directed(sel) or "frequency" in sel and sel.get("value") != "signal"
 
 
 NO_VERTICAL_MEAN = ("no vertical mean: this archive does not record its layer interfaces, which the "
@@ -258,3 +265,14 @@ NOT_SPECTRAL = dict(
     **{q.id: "saved on the grid, not as spherical-harmonic coefficients"
        for q in QUANTITIES.values() if q.grid is not None},
 )
+
+
+def round_parallels(qid) -> str:
+    """Why a quantity has no waves round a parallel here; empty when it has: its Fourier coefficients along longitude follow from
+    the stored ones where it is linear in them, the wind's two components included, and so does the kinetic energy of each order."""
+    q = QUANTITIES[qid]
+    if q.grid is not None:
+        return NOT_SPECTRAL[qid]
+    if q.linear or q.fn == FN_KE:
+        return ""
+    return {"wind_speed": NOT_SPECTRAL["wind_speed"], "density": "density is not linear in the stored coefficients"}.get(qid) or NOT_SPECTRAL[qid]

@@ -550,8 +550,9 @@ def test_it_takes_the_role_of_time_and_gives_it_back(role):
 
 
 def test_every_assignment_of_roles_is_valid_or_refused_with_a_reason():
-    """Any three presses, in both domains and with any value: what the state offers, the windows accept."""
-    for domain, value in (("grid", "power"), ("grid", "amplitude"), ("grid", "coherence"), ("spectral", "power")):
+    """Any three presses, in every domain and with any value: what the state offers, the windows accept."""
+    for domain, value in (("grid", "power"), ("grid", "amplitude"), ("grid", "coherence"), ("spectral", "power"), ("parallels", "power"),
+                          ("parallels", "amplitude")):
         for presses in itertools.product(itertools.product(("time", "frequency", "latitude"), ROLE_BUTTONS), repeat=2):
             s = State(W5)
             s.set_domain(domain)

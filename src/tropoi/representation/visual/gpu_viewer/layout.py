@@ -65,7 +65,7 @@ def chip_width(name):
 
 
 def is_map(s) -> bool:
-    return not s.spectral and s.role["longitude"] == "x" and s.role["latitude"] == "y"
+    return not s.directed and s.role["longitude"] == "x" and s.role["latitude"] == "y"
 
 
 class Layout:

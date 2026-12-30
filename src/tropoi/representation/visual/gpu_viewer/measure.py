@@ -115,6 +115,13 @@ WINDOW_PERSPECTIVES = {
                                         "zeta", "frequency", dict(value="amplitude", window=4)),
     "order_vs_frequency_play_sigma": (dict(time="reduce", frequency="y", vertical="slice", latitude="reduce", longitude="x"),
                                       "zeta", "vertical", dict(domain="spectral")),
+    # waves round each parallel
+    "latitude_vs_order_play_time": (dict(time="slice", vertical="slice", latitude="y", longitude="x"),
+                                    "u", "time", dict(domain="parallels")),
+    "latitude_vs_order_play_sigma": (dict(time="slice", vertical="slice", latitude="y", longitude="x"),
+                                     "u", "vertical", dict(domain="parallels", value="amplitude")),
+    "order_vs_frequency_play_latitude": (dict(time="reduce", frequency="y", vertical="slice", latitude="slice", longitude="x"),
+                                         "u", "latitude", dict(domain="parallels")),
 }
 
 

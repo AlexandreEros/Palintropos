@@ -18,7 +18,7 @@ from dataclasses import dataclass
 import numpy as np
 
 from . import periods
-from .catalog import COORDINATES, COORDS, DOMAINS, NOT_SPECTRAL, QUANTITIES, SAME, SPECTRA, unavailable
+from .catalog import COORDINATES, COORDS, DOMAINS, NOT_SPECTRAL, QUANTITIES, SAME, SPECTRA, round_parallels, unavailable
 from .clock import read_time
 from .state import State, here
 from .surfaces import SURFACES
@@ -28,7 +28,8 @@ ROLES = {"x": "x", "y": "y", "slice": "slice", "mean": "mean", "min": "min", "ma
 #: units a pressure or a height can be given in, the longer names first; Pa or m without one
 PRESSURES = dict(hPa=100.0, mbar=100.0, kPa=1000.0, bar=1.0e5, Pa=1.0)
 HEIGHTS = dict(km=1000.0, m=1.0)
-SPECTRAL = DOMAINS["horizontal"]["spectral"]
+HORIZONTAL = DOMAINS["horizontal"]
+SPECTRAL = HORIZONTAL["spectral"]
 #: what the values of a spectrum or of oscillations are, by the name an option gives it
 VALUES = dict(power="power", magnitude="amplitude", coherence="coherence", signal="signal")
 
@@ -70,8 +71,8 @@ class Opening:
                 raise ValueError(f"{c} has more than one role: {', '.join('--' + o for d, o, _ in roles if d == c)}")
         if len(set(names) & {"vertical", *SURFACES}) > 1:
             raise ValueError("pressure and height take the place of vertical (σ or depth): name one of them")
-        if set(names) & set(SPECTRAL) and set(names) & {"latitude", "longitude"}:
-            raise ValueError("degree and order take the place of latitude and longitude: name one pair or the other")
+        if not any(set(names) & {*HORIZONTAL["grid"], *SPECTRAL} <= set(pair) for pair in HORIZONTAL.values()):
+            raise ValueError("degree and order take the place of latitude and longitude: name one pair or the other, or latitude and order")
         for c, option, _ in roles:
             if option == "sum" and c not in (*SPECTRAL, "frequency"):
                 raise ValueError(f"--sum is for degree and order and frequency, not {c}")
@@ -94,11 +95,12 @@ class Opening:
 
     def apply(self, state: State) -> None:
         """Bring ``state``, as it opens, to this selection; ValueError says why the run cannot show it."""
-        spectral = any(c in SPECTRAL for c, _, _ in self.roles)
+        named = {c for c, _, _ in self.roles}
+        domain = "grid" if not named & set(SPECTRAL) else "parallels" if "latitude" in named else "spectral"
         if self.quantity is not None:
-            state.set_quantity(self._quantity(state, spectral))
-        if spectral:
-            state.set_domain("spectral")
+            state.set_quantity(self._quantity(state, domain))
+        if domain != "grid":
+            state.set_domain(domain)
         if "frequency" in (c for c, _, _ in self.roles):
             if state.no_periods():
                 raise ValueError(f"{state.q.name}: {state.no_periods()}")
@@ -145,9 +147,9 @@ class Opening:
         v = VALUES[self.value]
         if not state.waves and not state.periodic:
             raise ValueError(f"--value {self.value} is of a spectrum (degree, order) or of oscillations (frequency)")
-        if state.spectral and v == "signal":
+        if state.directed and v == "signal":
             raise ValueError("a signal is of the field, not of its coefficients")
-        if state.spectral and (v == "coherence" or v == "amplitude" and SPECTRA[state.quantity].ke):
+        if state.directed and (v == "coherence" or v == "amplitude" and state.quantity == "kinetic_energy"):
             raise ValueError("coherence with a point is of the field, not of its coefficients" if v == "coherence" else
                              "kinetic energy has no phase: it is a sum of squares")
         state.spec_value = v
@@ -171,14 +173,14 @@ class Opening:
         state.reference = dict(state.reference, latitude=_value(state, "latitude", "latitude", str(lat)),
                                longitude=_value(state, "longitude", "longitude", str(lon)))
 
-    def _quantity(self, state, spectral) -> str:
+    def _quantity(self, state, domain) -> str:
         q = QUANTITIES.get(self.quantity)
         if q is None or not q.listed:
             names = ["geopotential" if p.id in SAME else p.id for p in state.quantities()]
             raise ValueError(f"no quantity {self.quantity!r}; this run has {', '.join(names)}")
         qid = here(state.archive, q.id)
-        why = unavailable(state.archive, qid) or (
-            spectral and qid not in SPECTRA and NOT_SPECTRAL.get(qid, "it has no spectrum"))
+        why = unavailable(state.archive, qid) or (round_parallels(qid) if domain == "parallels" else
+                                                  domain == "spectral" and qid not in SPECTRA and NOT_SPECTRAL.get(qid, "it has no spectrum"))
         if why:
             raise ValueError(f"{q.name}: {why}")
         return qid
@@ -255,7 +257,7 @@ def _frequency(state, text) -> float:
         raise ValueError(f"not a period: {err}; mean is the mean of the window") from None
     if P == 0:
         raise ValueError("a period is longer than nothing; the mean of the window is written mean")
-    if west and not state.spectral:
+    if west and not state.directed:
         raise ValueError("a wave has a sense, a minus sign for west, only by degree and order")
     longest = 1 / periods.slowest(state.span, state.dt, state.detrend)
     if not 2 * state.dt * (1 - 1e-9) <= P <= longest * (1 + 1e-9):
