@@ -355,7 +355,7 @@ the complex value is a mean of G_m; its minimum, maximum and sum are refused. Th
 coefficients, so for u and v too, which have no spectrum by degree, and for the elevation. Wind speed, pressure and density are not linear in them, the
 gridded quantities have no coefficients, and surfaces of constant pressure or height mix them from place to place: these are refused, with the reason.
 
-An order m vanishes towards the poles as cos^m φ (for u and v as cos^{m−1} φ), which is why the picture narrows towards both poles. On a logarithmic scale
+An order m > 0 vanishes towards the poles as cos^m φ (for u and v as cos^{m−1} φ, so m = 1 of the winds does not), which is why the picture narrows towards both poles. On a logarithmic scale
 the colours cover five decades below the largest wave with m > 0, and whatever is weaker has the last colour. Only orders without data are grey.
 
 ### Frequency

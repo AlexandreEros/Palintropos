@@ -18,7 +18,7 @@ import numpy as np
 from check_fields import frame
 
 from tropoi.representation.visual.gpu_viewer import periods
-from tropoi.representation.visual.gpu_viewer.archive import GpuArchive
+from tropoi.representation.visual.gpu_viewer.archive import GpuArchive, gauss_nodes
 from tropoi.representation.visual.gpu_viewer.catalog import QUANTITIES, SPECTRA, SelectionError, available, has_vertical, round_parallels
 from tropoi.representation.visual.gpu_viewer.engine import Engine
 from tropoi.spatial.transforms.host_synthesis import synthesize_latlon, synthesize_wind_latlon
@@ -29,7 +29,7 @@ SUM, X, Y = dict(role="reduce", op="sum"), dict(role="x"), dict(role="y")
 
 def misfit(got, want) -> str:
     """The largest difference as a share of the largest value."""
-    return f"{np.nanmax(np.abs(np.asarray(got, np.float64) - want)) / np.nanmax(np.abs(want)):.1e}"
+    return f"{np.nanmax(np.abs(np.asarray(got, np.result_type(got, np.float64)) - want)) / np.nanmax(np.abs(want)):.1e}"
 
 
 class Host:
@@ -43,7 +43,7 @@ class Host:
         a = frame(self.arch, name, state)
         return a[self.level if self.info.fields[name]["levels"] else 0]
 
-    def fields(self, qid, state):
+    def fields(self, qid, state, LAT=LAT):
         """The fields whose waves ``qid`` has: itself, or the two components of the wind for its energy."""
         info = self.info
         if QUANTITIES[qid].wind:
@@ -55,11 +55,11 @@ class Host:
             return [info.mean_depth + synthesize_latlon(self.rows("phi", state), LAT, self.lon) / info.gravity]
         return [synthesize_latlon(self.rows(qid, state), LAT, self.lon)]
 
-    def waves(self, qid, state):
+    def waves(self, qid, state, LAT=LAT):
         """(field, latitude, order): complex amplitudes whose squared magnitudes are the shares of the mean square."""
         L = self.arch.L
         w = np.sqrt(np.where(np.arange(L + 1) == 0, 1.0, 2.0))
-        return np.stack([np.fft.rfft(f, axis=-1)[:, :L + 1] / self.lon.size * w for f in self.fields(qid, state)])
+        return np.stack([np.fft.rfft(f, axis=-1)[:, :L + 1] / self.lon.size * w for f in self.fields(qid, state, LAT)])
 
 
 def check(info, log):
@@ -129,6 +129,8 @@ def check(info, log):
         below = get(waves(qid, vertical=dict(role="fixed", sigma=1.0)))
         assert np.isnan(below).all(), "below the lowest full level there is no value"
 
+    if info.quadrature:
+        reductions(host, info, here, get, waves, S, log)
     oscillations(eng, host, info, here, vertical, get, log)
     refused(eng, here, waves, log)
     log("frame times (ms), each time or latitude new; median of 40:")
@@ -153,6 +155,26 @@ def check(info, log):
     del eng
     arch.free()
     cp.get_default_memory_pool().free_all_blocks()
+
+
+def reductions(host, info, here, get, waves, S, log):
+    """Means, minima and maxima over latitude, all of it and a part: over the native latitudes, with the weights of Gauss."""
+    log("reductions over latitude against the same latitudes on the host; a mean of the complex value by its magnitude and phase:")
+    lat, weights = (np.asarray(a, np.float64) for a in gauss_nodes(info.nlat, info.nlon)[:2])
+    for qid in [q for q in ("temperature", "zeta", "u", "kinetic_energy", "layer_depth") if q in here]:
+        Z, said = host.waves(qid, S - 1, lat), []
+        P = (np.abs(Z) ** 2).sum(axis=0)
+        for name, ends in (("whole", {}), ("30°S to 30°N", dict(first=-30.0, last=30.0)), ("40°N to 90°N", dict(first=40.0, last=90.0))):
+            on = np.ones(lat.size, bool) if not ends else (lat >= ends["first"]) & (lat <= ends["last"])
+            w = weights[on] / weights[on].sum()
+            for op, want in (("mean", w @ P[on]), ("min", P[on].min(axis=0)), ("max", P[on].max(axis=0))):
+                got = get(waves(qid, latitude=dict(role="reduce", op=op, **ends))).ravel()
+                said.append(f"{name} {op} {misfit(got, want)}")
+            if qid != "kinetic_energy":
+                want = w @ Z[0][on]
+                m, a = (x.ravel() for x in get(waves(qid, value="amplitude", latitude=dict(role="reduce", op="mean", **ends))))
+                said.append(f"{name} complex mean {misfit(m * np.exp(1j * np.radians(a)), want)}")
+        log(f"  {qid}: " + "; ".join(said))
 
 
 def oscillations(eng, host, info, here, vertical, get, log):
