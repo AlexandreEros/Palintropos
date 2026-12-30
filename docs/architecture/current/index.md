@@ -38,7 +38,7 @@ Explore dependencies, call sites, possible dispatch, runtime observations and pr
 | [`tropoi.spatial.terrain`](packages/tropoi.spatial.terrain.md) | 8 | 10 | 10 | `IMPORT.md`, `README.md` |
 | [`tropoi.spatial.transforms`](packages/tropoi.spatial.transforms.md) | 7 | 6 | 7 | `README.md` |
 | [`tropoi.spatial.transforms.cuda`](packages/tropoi.spatial.transforms.cuda.md) | 2 | 0 | 2 | `README.md`, `legendre_stages.cu`, `sh_matrix.cu` |
-| [`tropoi.temporal`](packages/tropoi.temporal.md) | 11 | 18 | 35 | `README.md`, `SAVED_RUNS.md`, `SEMI_IMPLICIT.md` |
+| [`tropoi.temporal`](packages/tropoi.temporal.md) | 12 | 19 | 35 | `README.md`, `SAVED_RUNS.md`, `SEMI_IMPLICIT.md` |
 | [`tropoi.temporal.native`](packages/tropoi.temporal.native.md) | 2 | 0 | 0 | – |
 | [`tropoi.temporal.tendencies`](packages/tropoi.temporal.tendencies.md) | 7 | 8 | 9 | `PRIMITIVE_EQUATIONS.md`, `README.md`, `RETAINED_TRUNCATION.md`, `SHALLOW_WATER.md` |
 
@@ -81,9 +81,9 @@ Explore dependencies, call sites, possible dispatch, runtime observations and pr
 ## Coverage
 
 * Packages: 33 discovered, 33 with a page.
-* Import module records: 259 discovered (including namespace placeholders), 259 listed on a package page.
-* Classes: 328 discovered, 328 drawn on a package page (42 in [the inheritance overview](class-inheritance.mmd)).
-* Both containment views cover 27 directories, 150 Python files, 328 class definitions, leaving out files and directories that define no class.
+* Import module records: 260 discovered (including namespace placeholders), 260 listed on a package page.
+* Classes: 329 discovered, 329 drawn on a package page (42 in [the inheritance overview](class-inheritance.mmd)).
+* Both containment views cover 27 directories, 151 Python files, 329 class definitions, leaving out files and directories that define no class.
 * CLI handlers: 17 discovered, each with a call graph.
 * Public Python entry-point candidates: 44; 18 are roots of declared paths, 26 excluded with a reason.
 

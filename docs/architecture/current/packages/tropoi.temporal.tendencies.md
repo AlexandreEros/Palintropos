@@ -66,6 +66,7 @@ flowchart LR
     p_tropoi_orun_oswe -->|1| n_tropoi_otemporal_otendencies_oshallow__water
     p_tropoi_ospatial_oinitialization -.->|1| n_tropoi_otemporal_otendencies_oprimitive__equations
     p_tropoi_ospatial_oinitialization -.->|1| n_tropoi_otemporal_otendencies_oshallow__water
+    p_tropoi_otemporal -.->|1| n_tropoi_otemporal_otendencies_oheld__suarez
     p_tropoi_otemporal -.->|1| n_tropoi_otemporal_otendencies_oprimitive__equations
     p_tropoi_otemporal -.->|1| n_tropoi_otemporal_otendencies_oshallow__water
     n_tropoi_otemporal_otendencies_obarotropic -->|2| p_tropoi_ospatial
