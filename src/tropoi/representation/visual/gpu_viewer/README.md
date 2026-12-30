@@ -21,11 +21,12 @@ Each coordinate takes one role, wherever that has a meaning:
 Maps, meridional and zonal sections, Hovmöller diagrams, time–height
 diagrams, profiles and series are all role assignments of a single GPU
 evaluator. Along degree n and order m the stored coefficients themselves are shown:
-power, or magnitude and phase. With temporal frequency the
+power, or magnitude and phase. An order can also stand beside latitude, for the
+[waves round each parallel](#waves-round-each-parallel). With temporal frequency the
 same roles give maps of one oscillation, spectra, spectrograms and coherence.
 
-Two combinations are not computed yet and say so: vertical modes, and degree or order alone, without the other
-(order against latitude, for example).
+Vertical modes are not computed yet, and choosing one says so. Degree has no meaning beside longitude, since the Legendre
+function of a degree is another one for each order.
 
 It opens a `.trop` capsule by streaming its arrays into GPU memory, without
 unpacking it, and the directory of an unfinished or earlier run through
@@ -62,6 +63,7 @@ tropoi viewer RUN --quantity geopotential --slice time=5T_sid
 tropoi viewer RUN --quantity u --x latitude --y vertical --mean longitude
 tropoi viewer RUN --quantity temperature --x time --y vertical --slice latitude=30 --slice longitude=-90
 tropoi viewer RUN --quantity kinetic_energy --x degree --sum order
+tropoi viewer RUN --quantity v --x order --y latitude
 tropoi viewer RUN --quantity zeta --slice frequency=2.4T_sid --mean time=420:600
 tropoi viewer RUN --quantity zeta --x time --y frequency --window 16T_sid --slice latitude=60 --value power
 tropoi viewer RUN --quantity temperature --value signal --sum frequency=1.6T_sid:3.3T_sid --window 20T_sid
@@ -82,7 +84,7 @@ tropoi viewer RUN --quantity temperature --value signal --sum frequency=1.6T_sid
 `C` is `time`, `frequency`, `vertical`, `latitude` or `longitude`; `pressure` or `height`, in place of
 `vertical`, shows the quantity on surfaces of constant pressure (`--slice pressure=250hPa`) or
 geopotential height (`--slice height=5km`); `degree` and `order`, in place of the last
-two, open the spectrum. Every option but `--quantity`, `--x` and `--y` can be repeated.
+two, open the spectrum, and `order` with `latitude` the waves round each parallel. Every option but `--quantity`, `--x` and `--y` can be repeated.
 
 - A time is a saved state (`24`, or `-1` from the end) or the exact time of one, with a [unit](#units-of-time)
   (`5T_sid`, `12h`, `3600s`, `2earthd`). The vertical is in σ, in metres of depth for the ground, or in hPa for
@@ -201,9 +203,9 @@ every other plot fills the room there is.
 - **Last line:** what the last action has to say; otherwise how the plot was sampled.
 
 **The eight coordinates.** Click one for its menu: its role, and its range, window or unit. ⇄ exchanges a coordinate for its partner,
-which takes over its role. Degree and order come together, since neither is computed without the other yet; the one you did not ask for keeps the axis its partner
-had, or enters as a sum. A slice keeps its value while its coordinate is away, and returns to it. A spectral slice that appears for the first
-time says at which value it starts. D switches both horizontal dimensions at once, each view with the roles it had.
+which takes over its role. Order takes longitude's place alone, and latitude stays as it was. Degree brings order along, and longitude brings
+latitude back; the one you did not ask for keeps the axis its partner had, or enters as a sum or a mean. A slice keeps its value while its coordinate is away, and returns to it. A spectral slice that appears for the first
+time says at which value it starts. D switches both horizontal dimensions at once, between the map and the spectrum, each view with the roles it had.
 
 **The globe** shows where on the planet the plot is: the map on its shell, the parallel, meridian or place of a
 section or a slice, a section as an upright wall, or, for spectra, the shape of a harmonic. Where the plot covers many harmonics, the one shown is an example and says so.
@@ -340,6 +342,22 @@ It takes every stored coefficient whatever the band. Between two saved states it
 vorticity, and over a time mean the mean of the states' fluxes. A mean over σ, or a minimum or maximum, has
 none. The CPU computes it: the state shown at once, the rest of the run in a thread. Nothing is stored.
 
+### Waves round each parallel
+
+On a parallel φ a field is a Fourier series in longitude, Σ w_m Re(G_m(φ) e^{imλ}), with w_0 = 1, w_m = 2 for m > 0 and
+G_m(φ) = Σ_n c_nm P_nm(sin φ). Order beside latitude shows its terms, evaluated from the stored coefficients at any latitude:
+
+- *power*: w_m |G_m|². Its sum over m is the zonal mean of the field squared. For kinetic energy it is ½ w_m (|U_m|² + |V_m|²);
+- *magnitude and phase*: √w_m G_m, as opacity and hue.
+
+A mean over latitude has Gauss weights. That of the power of order m is the sum over degree of the spectrum's power at that m. A mean of
+the complex value is a mean of G_m; its minimum, maximum and sum are refused. This view exists for every quantity that is linear in the
+coefficients, so for u and v too, which have no spectrum by degree, and for the elevation. Wind speed, pressure and density are not linear in them, the
+gridded quantities have no coefficients, and surfaces of constant pressure or height mix them from place to place: these are refused, with the reason.
+
+An order m vanishes towards the poles as cos^m φ (for u and v as cos^{m−1} φ), which is why the picture narrows towards both poles. On a logarithmic scale
+the colours cover five decades below the largest wave with m > 0, and whatever is weaker has the last colour. Only orders without data are grey.
+
 ### Frequency
 
 F, or ⇄ between time and frequency, adds temporal frequency to the plot and takes it away again. It is
@@ -436,7 +454,7 @@ a drift. The mean then has no place, and the longest period is T.
 phase, or of coherence, is the spectrum of the mean: waves that travel round the circle vanish in it. The line above the
 plot says which.
 
-**East and west.** Along degree and order, frequencies have a sign: a wave e^{i(mλ − 2πft)} moves
+**East and west.** Along degree and order, and at a latitude for one order, frequencies have a sign: a wave e^{i(mλ − 2πft)} moves
 east for f > 0. The variance of m = 0, which has no direction, is divided equally between both signs.
 
 **What it cannot tell.**
@@ -612,6 +630,9 @@ The selection rules are the existing Viewer's
   takes from it (Welch 1967). The signal of the frequencies j in B, at the middle state c of a window of odd n, is x̄ (if 0 is in B) + Σ_{j∈B} (2/n) Re[X_j e^{2πijc/n}],
   with X the transform of h(x − x̄), x̄ = Σhx/Σh and h(c) = 1. Power is reduced along the other coordinates after the transform, everything else before it. Checked against
   NumPy in double precision (`tools/spectral_gpu_viewer/run.sh periods`).
+- **Waves round a parallel (an extension):** the Legendre sums of the synthesis, without its sum over m. Checked against NumPy's Fourier transform
+  of the synthesised field in double precision, against its zonal mean square, and, averaged over latitude, against the power by degree
+  summed over n (`tools/spectral_gpu_viewer/run.sh parallels`).
 - **NaN:** min and max ignore NaN; a mean propagates it.
 - **Sigma slice:** linear in ln σ between the bracketing full levels.
   Masked outside the outermost full levels.
@@ -728,7 +749,7 @@ minimum or maximum, as in Viewer 3.1's selections.
 `catalog.COORDINATES` names every coordinate the window can assign a role to
 (time, frequency, vertical, latitude, longitude, degree, order) and `catalog.DOMAINS`
 says which of them fill the vertical and horizontal slots in each domain:
-grid or spectral horizontally, levels vertically. The panel, the layout, the
+grid (latitude, longitude), spectral (degree, order) or parallels (latitude, order) horizontally, levels vertically. The panel, the layout, the
 roles and the limits read these tables, so another spectral axis is a new
 coordinate and domain entry plus its evaluation, not a new window.
 

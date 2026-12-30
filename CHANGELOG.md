@@ -96,6 +96,9 @@ software, never a planetary result:
 - **opt-in** — `tropoi viewer` draws spectra on logarithmic axes of degree and order, with the
   wavelength above. Kinetic energy by degree also shows its divergent part, earlier states or means of intervals (how many,
   how far apart, or none) and two slopes to compare with, and below it the energy flux between scales, now and through the run.
+- **opt-in** — `tropoi viewer` shows the waves round each parallel: order m beside latitude (`--x order --y latitude`, or ⇄ on
+  longitude), as power or as magnitude and phase, also against σ, time and frequency. Unlike the spectrum by degree it exists for
+  the winds u and v. An order now takes longitude's place alone; before, it brought degree along.
 - **opt-in** — `tropoi viewer` gives each kind of coordinate one icon and one colour on every label,
   and a label can be dragged to an axis, the timeline, the rows of slices or another slice. The line above
   the plot says what letting go gives. Every drop is also a few clicks in the menus.
