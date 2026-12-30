@@ -122,6 +122,11 @@ WINDOW_PERSPECTIVES = {
                                      "u", "vertical", dict(domain="parallels", value="amplitude")),
     "order_vs_frequency_play_latitude": (dict(time="reduce", frequency="y", vertical="slice", latitude="slice", longitude="x"),
                                          "u", "latitude", dict(domain="parallels")),
+    # vertical modes: a linear quantity takes them from the coefficients, wind speed from every level of the map
+    "mode_map_play_time": (dict(time="slice", vertical="slice", latitude="y", longitude="x"), "temperature", "time", dict(modes=True, value="amplitude")),
+    "mode_map_play_mode": (dict(time="slice", vertical="slice", latitude="y", longitude="x"), "temperature", "vertical", dict(modes=True, value="amplitude")),
+    "mode_map_wind_speed_play_time": (dict(time="slice", vertical="slice", latitude="y", longitude="x"), "wind_speed", "time", dict(modes=True, value="amplitude")),
+    "mode_vs_latitude_play_time": (dict(time="slice", vertical="y", latitude="x", longitude="reduce"), "u", "time", dict(modes=True, value="amplitude")),
 }
 
 
@@ -164,6 +169,7 @@ class Measure:
         opt = opt[0] if opt else {}
         s = st["state"]
         s.learn(opt.get("vertical"), st["eng"])
+        s.set_modes(False)
         s.set_vertical("σ")
         s.set_frequency(False)
         s.set_domain(opt.get("domain", "grid"))
@@ -173,6 +179,8 @@ class Measure:
         s.set_frequency("frequency" in roles)
         s.window = s.info.times.size // opt["window"] if "window" in opt else None
         s.rng.update({c: list(v) for c, v in opt.get("rng", {}).items()})
+        s.set_modes(opt.get("modes", False))
+        s.value["mode"] = 1.0
         s.chosen.update(roles)
         s.op.update(dict(longitude="mean", latitude="mean", vertical="max"), **opt.get("op", {}))
         st["smooth"] = bool(opt.get("smooth"))
@@ -196,7 +204,7 @@ class Measure:
         self.times.append(now)
         self.parts.append(list(split[:4]) + [0] * (4 - len(split[:4])))
         self.count += 1
-        self.seen.add(self.st["state"].value[self.play])
+        self.seen.add(self.st["state"].value[self.st["state"].held(self.play)])
         if self.count == self.n:
             if self.shot:
                 buf = self.pyglet.image.get_buffer_manager().get_color_buffer()
