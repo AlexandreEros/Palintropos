@@ -1,0 +1,20 @@
+
+RK4 reference dt = 150.0 s (73 s)
+  centred, RAW nu=0.0 alpha=0.53, SI dt = 300.0 s (29 s): zeta=3.448e-03 delta=1.555e-02 T=7.848e-04 q=1.948e-02
+  centred, RAW nu=0.0 alpha=0.53, SI dt = 150.0 s (42 s): zeta=9.154e-04 delta=3.765e-03 T=2.069e-04 q=5.186e-03
+  centred, RAW nu=0.0 alpha=0.53, SI dt =  75.0 s (118 s): zeta=2.323e-04 delta=9.268e-04 T=5.247e-05 q=1.318e-03
+  zeta  ratios 3.766 3.940
+  delta ratios 4.131 4.062
+  T     ratios 3.792 3.944
+  q     ratios 3.756 3.934
+  centred, RAW nu=0.1 alpha=0.53, SI dt = 300.0 s (17 s): zeta=3.958e-03 delta=1.689e-02 T=8.191e-04 q=2.005e-02
+  centred, RAW nu=0.1 alpha=0.53, SI dt = 150.0 s (52 s): zeta=1.175e-03 delta=4.373e-03 T=2.202e-04 q=5.314e-03
+  centred, RAW nu=0.1 alpha=0.53, SI dt =  75.0 s (171 s): zeta=4.032e-04 delta=1.244e-03 T=5.972e-05 q=1.356e-03
+  zeta  ratios 3.368 2.915
+  delta ratios 3.863 3.517
+  T     ratios 3.719 3.687
+  q     ratios 3.773 3.920
+.
+============================= slowest 1 durations ==============================
+502.92s call     tests/test_centred_damping.py::test_centred_complete_scheme_converges_second_order_on_t21_l10
+1 passed in 505.07s (0:08:25)

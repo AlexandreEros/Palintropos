@@ -1,0 +1,19 @@
+Time (%),Total Time (ns),Instances,Avg (ns),Med (ns),Min (ns),Max (ns),StdDev (ns),Style,Range
+40.7,266398670,12,22199889.2,22012212.0,20755911,26254349,1458595.2,PushPop,:step
+19.7,129075994,12,10756332.8,10667838.0,10093096,12981173,758802.0,PushPop,:term.column_physics_coupling
+9.4,61216573,12,5101381.1,5012768.0,4484420,6130943,543245.6,PushPop,:dynamics.tendency
+6.2,40758447,12,3396537.3,3346685.5,3033244,4324651,353344.1,PushPop,:physics.radiation_and_boundary
+5.8,37779882,12,3148323.5,3073002.0,2961764,3761075,216071.9,PushPop,:physics.convection
+4.4,28775857,12,2397988.1,2344118.5,2134299,3180415,275389.8,PushPop,:term.momentum_sink_heating
+4.2,27140589,12,2261715.8,2213303.5,2076304,2723153,207781.6,PushPop,:dynamics.implicit_solve
+3.2,21054645,12,1754553.8,1682443.0,1591401,2183478,181463.9,PushPop,:physics.radiation.fluxes
+2.5,16270656,60,271177.6,250546.0,220113,456384,55547.1,PushPop,:transform.synthesis.scalar@term.column_physics_coupling
+1.4,9190299,12,765858.3,720572.0,649841,1029983,118730.2,PushPop,:transform.vector_curl_div@dynamics.tendency
+0.6,3684536,12,307044.7,272366.5,257433,499855,73526.0,PushPop,:transform.synthesis.batch@dynamics.tendency
+0.5,3272681,12,272723.4,253953.0,225194,373224,53758.1,PushPop,:transform.synthesis.batch@term.column_physics_coupling
+0.5,3177749,12,264812.4,260056.0,233898,310093,22028.4,PushPop,:transform.synthesis.batch@term.momentum_sink_heating
+0.3,1684764,12,140397.0,134938.0,122630,181189,17848.2,PushPop,:transform.analysis.batch@dynamics.tendency
+0.3,1635005,12,136250.4,131108.5,125157,176638,14554.3,PushPop,:transform.analysis.batch@term.column_physics_coupling
+0.2,1552520,12,129376.7,130568.5,121668,138456,6276.5,PushPop,:transform.analysis.batch@term.momentum_sink_heating
+0.2,1051681,96,10955.0,10487.0,9154,16716,1515.4,PushPop,CCCL:cub::DeviceReduce::Sum
+0.0,267759,12,22313.3,17161.5,16143,63308,13386.8,PushPop,CCCL:cub::DeviceSegmentedReduce::Sum

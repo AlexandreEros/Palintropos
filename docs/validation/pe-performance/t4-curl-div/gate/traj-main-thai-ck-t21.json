@@ -1,0 +1,37 @@
+{
+ "case": "thai-ck-t21",
+ "head": "e6ec5aa0e00bb6591f6949991d2fdca81e4ed363",
+ "dirty": false,
+ "config_sha256": "a963e4a71d599972a59e6aaa6449f7be53e0a4cbc570c3fd48983f8547a89a06",
+ "cupy": "14.0.1",
+ "device": "Tesla T4",
+ "warm": 6,
+ "steps": 72,
+ "after_warm": {
+  "step": 6,
+  "coupling/radiation/fluxes/heating": "6138cf0bee91137b09acfe97c0f2c344131137afacd5d369d765ee68122ae7b8",
+  "coupling/radiation/fluxes/lw_down": "555bd6cbe5a4cee4dd43516f8857e1e27881f8f879299c27d5d8519ad950a931",
+  "coupling/radiation/fluxes/lw_up": "3ce457cbeef128e2a946cb71b65185098baac1a3aea1aba74f8b9b4c4cf6e514",
+  "coupling/radiation/fluxes/sw_down": "58c3f66df30ec7a1d4fe832ae94d84f0a946018d6f1b8bd6bbbe933da9a31ba9",
+  "coupling/radiation/fluxes/sw_down_direct": "58c3f66df30ec7a1d4fe832ae94d84f0a946018d6f1b8bd6bbbe933da9a31ba9",
+  "coupling/radiation/fluxes/sw_up": "d52dd39b74d2df507c1a9921135b11d7b8e8bdc31bd36ce99da47c06bb2f2ea7",
+  "coupling/surface_temperature": "62377201fa470382099e2b5b11400392672a37e62c715b432d94be13ef94dde9",
+  "x_curr": "cd0712b4feac25e43b72c2e8c711c1ecc6d440f5fff83ed01169fb1a9eebfb4e",
+  "x_prev": "6c0265d16d47aa1b0377b6ce6ac5c2e5fed027e10b596b8929fa3e6027036e0e",
+  "all": "1f8149f15733a62240af811f76995815eda8e73851b9b2e149ae0cae237aca12"
+ },
+ "after_steps": {
+  "step": 78,
+  "coupling/radiation/fluxes/heating": "f73d48c76f400f74dc7793451712b762bf414a57c57e0c50208c7bc6cc82034b",
+  "coupling/radiation/fluxes/lw_down": "9ce96c7eb031ffb39944718611b9d34be6bd5cabebb2513efa9818a3f9105281",
+  "coupling/radiation/fluxes/lw_up": "679b588be89c1e4217ca09196b02f41277dee80801979fad679434a21f1b6e19",
+  "coupling/radiation/fluxes/sw_down": "d99956b2dde97da93e21057ff5a32d2e9aa1dba65e7e66184e29b5a557bc075f",
+  "coupling/radiation/fluxes/sw_down_direct": "d99956b2dde97da93e21057ff5a32d2e9aa1dba65e7e66184e29b5a557bc075f",
+  "coupling/radiation/fluxes/sw_up": "8a51af7815f21dcc86b2f9dfd747203c05c62e04578580a1a9a133cf9f1a691e",
+  "coupling/surface_temperature": "a74989c489dae39710d6d257f17a08624981ad9b06fb13d72112020335013eb6",
+  "x_curr": "a9bfb5caf53b771494e8067ac389e733636358602f1bd5d84d0e7d29feb3626d",
+  "x_prev": "3ebe2ef94f82462227841d41298b28c71ddbe4c8356afff363dbf341c6df9f97",
+  "all": "8e952b7a17635b5da3b2343952d851e7f50e39766244076f9b09771a9b2a025f"
+ },
+ "seconds": 28.222582938000016
+}

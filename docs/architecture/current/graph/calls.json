@@ -18321,6 +18321,31 @@
       "target": "tropoi.temporal.integration.validate_snapshot_schedule"
     },
     {
+      "kind": "call",
+      "source": "tropoi.spatial.curl_div_native._check",
+      "target": "tropoi.spatial.curl_div_native._is_cupy"
+    },
+    {
+      "kind": "call",
+      "source": "tropoi.spatial.curl_div_native.curl_div",
+      "target": "tropoi.spatial.curl_div_native._check"
+    },
+    {
+      "kind": "call",
+      "source": "tropoi.spatial.curl_div_native.curl_div",
+      "target": "tropoi.spatial.curl_div_native._is_cupy"
+    },
+    {
+      "kind": "call",
+      "source": "tropoi.spatial.curl_div_native.curl_div",
+      "target": "tropoi.spatial.curl_div_native._kernel"
+    },
+    {
+      "kind": "call",
+      "source": "tropoi.spatial.curl_div_native.curl_div",
+      "target": "tropoi.spatial.curl_div_native.host_library"
+    },
+    {
       "kind": "self",
       "source": "tropoi.spatial.environment.PlanetaryParameters.__post_init__",
       "target": "tropoi.spatial.environment.PlanetaryParameters._calculate_oblateness"
@@ -18662,6 +18687,21 @@
     },
     {
       "kind": "call",
+      "source": "tropoi.spatial.operators.spectral_operators.SpectralOperators._curl_div_from_analyses",
+      "target": "tropoi.spatial.curl_div_native.curl_div"
+    },
+    {
+      "kind": "self",
+      "source": "tropoi.spatial.operators.spectral_operators.SpectralOperators._curl_div_from_analyses",
+      "target": "tropoi.spatial.operators.spectral_operators.SpectralOperators._vector_analysis_pieces"
+    },
+    {
+      "kind": "call",
+      "source": "tropoi.spatial.operators.spectral_operators.SpectralOperators._curl_div_from_analyses",
+      "target": "tropoi.spatial.truncation.product_truncation_cut"
+    },
+    {
+      "kind": "call",
       "source": "tropoi.spatial.operators.spectral_operators.SpectralOperators._truncate_product",
       "target": "tropoi.spatial.truncation.product_truncation_cut"
     },
@@ -18708,7 +18748,7 @@
     {
       "kind": "self",
       "source": "tropoi.spatial.operators.spectral_operators.SpectralOperators.vector_curl_div_spectral",
-      "target": "tropoi.spatial.operators.spectral_operators.SpectralOperators._truncate_product"
+      "target": "tropoi.spatial.operators.spectral_operators.SpectralOperators._curl_div_from_analyses"
     },
     {
       "kind": "self",
@@ -18717,23 +18757,13 @@
     },
     {
       "kind": "self",
-      "source": "tropoi.spatial.operators.spectral_operators.SpectralOperators.vector_curl_div_spectral",
-      "target": "tropoi.spatial.operators.spectral_operators.SpectralOperators.d_lambda_coeffs"
-    },
-    {
-      "kind": "self",
       "source": "tropoi.spatial.operators.spectral_operators.SpectralOperators.vector_curl_div_spectral_batch",
-      "target": "tropoi.spatial.operators.spectral_operators.SpectralOperators._truncate_product"
+      "target": "tropoi.spatial.operators.spectral_operators.SpectralOperators._curl_div_from_analyses"
     },
     {
       "kind": "self",
       "source": "tropoi.spatial.operators.spectral_operators.SpectralOperators.vector_curl_div_spectral_batch",
       "target": "tropoi.spatial.operators.spectral_operators.SpectralOperators._vector_analysis_pieces"
-    },
-    {
-      "kind": "self",
-      "source": "tropoi.spatial.operators.spectral_operators.SpectralOperators.vector_curl_div_spectral_batch",
-      "target": "tropoi.spatial.operators.spectral_operators.SpectralOperators.d_lambda_coeffs"
     },
     {
       "kind": "self",
@@ -39562,6 +39592,41 @@
       "type": "function"
     },
     {
+      "id": "tropoi.spatial.curl_div_native._check",
+      "kind": "function",
+      "module": "tropoi.spatial.curl_div_native",
+      "qualname": "_check",
+      "type": "function"
+    },
+    {
+      "id": "tropoi.spatial.curl_div_native._is_cupy",
+      "kind": "function",
+      "module": "tropoi.spatial.curl_div_native",
+      "qualname": "_is_cupy",
+      "type": "function"
+    },
+    {
+      "id": "tropoi.spatial.curl_div_native._kernel",
+      "kind": "function",
+      "module": "tropoi.spatial.curl_div_native",
+      "qualname": "_kernel",
+      "type": "function"
+    },
+    {
+      "id": "tropoi.spatial.curl_div_native.curl_div",
+      "kind": "function",
+      "module": "tropoi.spatial.curl_div_native",
+      "qualname": "curl_div",
+      "type": "function"
+    },
+    {
+      "id": "tropoi.spatial.curl_div_native.host_library",
+      "kind": "function",
+      "module": "tropoi.spatial.curl_div_native",
+      "qualname": "host_library",
+      "type": "function"
+    },
+    {
       "id": "tropoi.spatial.environment.PlanetaryParameters",
       "kind": "class",
       "module": "tropoi.spatial.environment",
@@ -40476,6 +40541,13 @@
       "kind": "method",
       "module": "tropoi.spatial.operators.spectral_operators",
       "qualname": "SpectralOperators.__init__",
+      "type": "function"
+    },
+    {
+      "id": "tropoi.spatial.operators.spectral_operators.SpectralOperators._curl_div_from_analyses",
+      "kind": "method",
+      "module": "tropoi.spatial.operators.spectral_operators",
+      "qualname": "SpectralOperators._curl_div_from_analyses",
       "type": "function"
     },
     {

@@ -9,40 +9,40 @@ Nodes are analysed modules; a directed edge A -> B means A has at least one stat
 * **all imports**: every static import statement, wherever it appears;
 * **import-time**: only edges with at least one import statement at module scope (executed when the importing module is imported). Edges made only of function-scope or `if TYPE_CHECKING:` imports are dropped.
 
-Edge counts by scope set: `function`: 295, `function+module`: 11, `function+type_checking`: 1, `module`: 494, `type_checking`: 6.
+Edge counts by scope set: `function`: 295, `function+module`: 11, `function+type_checking`: 1, `module`: 496, `type_checking`: 6.
 
 | Metric | all imports | import-time |
 |---|---|---|
-| Nodes \|V\| | 229 | 229 |
-| Directed edges \|E\| | 807 | 505 |
-| Density | 0.015456 | 0.009672 |
+| Nodes \|V\| | 230 | 230 |
+| Directed edges \|E\| | 809 | 507 |
+| Density | 0.01536 | 0.009626 |
 | Weakly connected components | 2 | 6 |
-| WCC sizes | 227, 2 | 223, 2, 1, 1, 1, 1 |
-| Strongly connected components | 223 | 229 |
+| WCC sizes | 228, 2 | 224, 2, 1, 1, 1, 1 |
+| Strongly connected components | 224 | 230 |
 | Nontrivial SCCs | 4 | 0 |
 | Nontrivial SCC sizes | 4, 2, 2, 2 | - |
 | Nodes in cycles | 10 | 0 |
-| Fraction of nodes in cycles | 0.043668 | 0 |
+| Fraction of nodes in cycles | 0.043478 | 0 |
 | Sources (in-degree 0) | 9 | 59 |
 | Sinks (out-degree 0) | 57 | 72 |
 | Reciprocal pairs | 3 | 0 |
-| Reciprocity | 0.007435 | 0 |
+| Reciprocity | 0.007417 | 0 |
 | In-degree min / median / max | 0 / 2 / 18 | 0 / 1 / 15 |
-| In-degree mean | 3.524017 | 2.20524 |
-| In-degree quartiles | 1, 2, 5 | 0, 1, 3 |
+| In-degree mean | 3.517391 | 2.204348 |
+| In-degree quartiles | 1, 2, 4.75 | 0, 1, 3 |
 | In-degree zeros | 9 | 59 |
 | Out-degree min / median / max | 0 / 2 / 35 | 0 / 1 / 15 |
-| Out-degree mean | 3.524017 | 2.20524 |
+| Out-degree mean | 3.517391 | 2.204348 |
 | Out-degree quartiles | 1, 2, 5 | 0, 1, 3 |
 | Out-degree zeros | 57 | 72 |
-| Condensation nodes | 223 | 229 |
-| Condensation edges | 780 | 505 |
+| Condensation nodes | 224 | 230 |
+| Condensation edges | 782 | 507 |
 | Condensation sources / sinks | 9 / 57 | 59 / 72 |
 | Condensation longest path (edges) | 20 | 10 |
 
-In-degree histogram (all imports) {degree: modules}: 0: 9, 1: 65, 2: 41, 3: 32, 4: 24, 5: 11, 6: 14, 7: 3, 8: 11, 9: 5, 10: 3, 11: 2, 12: 5, 13: 1, 16: 2, 18: 1
+In-degree histogram (all imports) {degree: modules}: 0: 9, 1: 65, 2: 42, 3: 32, 4: 24, 5: 11, 6: 14, 7: 3, 8: 11, 9: 5, 10: 3, 11: 2, 12: 5, 13: 1, 16: 2, 18: 1
 
-Out-degree histogram (all imports) {degree: modules}: 0: 57, 1: 38, 2: 33, 3: 17, 4: 16, 5: 16, 6: 11, 7: 10, 8: 5, 9: 5, 10: 8, 11: 3, 12: 2, 13: 2, 14: 2, 17: 1, 21: 1, 23: 1, 35: 1
+Out-degree histogram (all imports) {degree: modules}: 0: 57, 1: 39, 2: 33, 3: 17, 4: 16, 5: 16, 6: 10, 7: 11, 8: 5, 9: 5, 10: 8, 11: 3, 12: 2, 13: 2, 14: 2, 17: 1, 21: 1, 23: 1, 35: 1
 
 **Top 10 fan-in (all imports)** (ties at cutoff: 2)
 
@@ -222,9 +222,9 @@ Module-level import edges involved: 3.
 
 ## Call graph
 
-* Nodes (functions, methods, classes): 3285
-* Edges by kind: `call` 2551, `constructor` 118, `instantiate` 783, `override` 23, `self` 790, `super` 8
-* Call sites by resolution outcome: builtin 6697, external 4490, internal 5623, unresolved 7615
+* Nodes (functions, methods, classes): 3291
+* Edges by kind: `call` 2558, `constructor` 118, `instantiate` 783, `override` 23, `self` 789, `super` 8
+* Call sites by resolution outcome: builtin 6709, external 4501, internal 5627, unresolved 7625
 
 | Scoped graph | Roots | Depth | Nodes | Edges | Truncated nodes | Reachable (unbounded) |
 |---|---|---|---|---|---|---|

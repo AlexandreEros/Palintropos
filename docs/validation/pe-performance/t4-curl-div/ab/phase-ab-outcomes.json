@@ -1,0 +1,27 @@
+{
+ "phase": "ab",
+ "ok": false,
+ "outcomes": [
+  {
+   "tree": "cand",
+   "cmd": "python tools/colab/curl_div_ab.py /content/w/out-ab/ab-hs-t42l20.json hs-t42l20 main=../main/src/tropoi/spatial/operators/spectral_operators.py control=../control/src/tropoi/spatial/operators/spectral_operators.py native=../cand/src/tropoi/spatial/operators/spectral_operators.py",
+   "log": "ab-hs-t42l20.log",
+   "rc": 0,
+   "ok": true
+  },
+  {
+   "tree": "cand",
+   "cmd": "python tools/colab/curl_div_ab.py /content/w/out-ab/ab-earth-t21.json earth-t21 main=../main/src/tropoi/spatial/operators/spectral_operators.py control=../control/src/tropoi/spatial/operators/spectral_operators.py native=../cand/src/tropoi/spatial/operators/spectral_operators.py",
+   "log": "ab-earth-t21.log",
+   "rc": 0,
+   "ok": true
+  },
+  {
+   "tree": "cand",
+   "cmd": "python tools/colab/curl_div_ab.py /content/w/out-ab/ab-thai-ck-t21.json thai-ck-t21 main=../main/src/tropoi/spatial/operators/spectral_operators.py control=../control/src/tropoi/spatial/operators/spectral_operators.py native=../cand/src/tropoi/spatial/operators/spectral_operators.py",
+   "log": "ab-thai-ck-t21.log",
+   "rc": 1,
+   "ok": false
+  }
+ ]
+}

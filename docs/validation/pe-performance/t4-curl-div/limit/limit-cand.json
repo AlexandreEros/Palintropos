@@ -1,0 +1,17 @@
+{
+ "head": "cc8db75e6ef1c300cfe2d9c3743eb6b663f47f39",
+ "stopped_at_step": 466,
+ "states": {
+  "50": "fd283c76ea03c80276c27e6cef339669d5692e6000fdb0fe76996e4644381c9c",
+  "100": "ecf282aa4db204983d761bf9fac935d9104e7912fb99883aeef16c14369864b9",
+  "150": "001f5de5e42b9a1ad63d33c4ace37c5282768a35d0aaf70457bf8df078af054a",
+  "200": "4fad124549ed634a1cc21fc498f810cdd488353862e1a467a0cd2b2ddf778cad",
+  "250": "786ba7a7b3ac87ac6e61692617be5ee22aaf1e4c62d96d6b49a82d0061c34493",
+  "300": "0241a4bd3e326e79a34e6b4e15d4821f9f5ebdf89592b43c45dc06526f7ab4cf",
+  "350": "99d06dcc2bd3d54fe5599159b532bef553bd5327e36461ae033ee307fcbb5f32",
+  "400": "ebc24db2624d8aa7323275dd1de2c2a6a24b9d44d4080a67bbe8f18062c33d2b",
+  "450": "fee96ccbf9396ed239c770672132bd40a2e324a360b86b4ab6f75a9117596354",
+  "before 466": "ed8cc4d6a434b92f5d085bdf09fa32e04e2e906eddf3110fda52dc9d30ed3211"
+ },
+ "message": "6 layer states lie outside the k-table of 'thai_ben2' (valid: p in [1, 1e+06] Pa, T in [100, 400] K; asked: p in [1.96, 9.79e+04] Pa, T in [29.66, 334] K). Extend the table or pass bounds='clamp' to hold the edge value."
+}
