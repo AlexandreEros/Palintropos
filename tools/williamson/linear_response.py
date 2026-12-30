@@ -8,11 +8,14 @@ tendency ``r = F(y0)`` is small but not zero. While the departure ``d`` is
 small it obeys ``d' = J d + r`` with ``J = dF/dy`` at ``y0``, so
 ``d(t) = integral(0..t) exp(J s) ds r``. This tool measures ``J`` from the
 model by central differences, evaluates that solution and compares it with the
-saved departure. The eigenvalues of ``J`` are the free modes of the flow.
+saved departure: once exactly in time, and once as RK4 integrates it, with the
+exponential replaced by RK4's polynomial over the recorded time steps. The
+eigenvalues of ``J`` are the free modes of the flow.
 """
 from __future__ import annotations
 
 import argparse
+import csv
 import io
 import json
 import zipfile
@@ -34,6 +37,8 @@ def main(argv=None):
     with zipfile.ZipFile(args.capsule) as z:
         config = json.loads(z.read("run/config.json"))
         saved = np.load(io.BytesIO(z.read("atmosphere.npy")))[:, :, 0]
+        steps = np.array([float(r["time_s"]) for r in csv.DictReader(io.StringIO(
+            z.read("run/diagnostics/timeseries.csv").decode()))])
     if np.abs(saved[:, :, :, 1:]).max() > 0 and config.get("axis_angle_deg", 0.0):
         raise SystemExit("needs a zonal flow on an untilted axis")
     times = np.asarray(config["snapshot_times"])
@@ -62,23 +67,41 @@ def main(argv=None):
     # exp of the augmented matrix gives the propagator and its integral together.
     augmented = np.zeros((3 * n + 1, 3 * n + 1))
     augmented[:-1, :-1], augmented[:-1, -1] = j, tendency(y0)
-    step = expm(augmented * times[1])
-    x, predicted = np.append(np.zeros(3 * n), 1.0), [np.zeros(3 * n)]
-    for _ in times[1:]:
-        x = step @ x
-        predicted.append(x[:-1].copy())
-    predicted, actual = np.array(predicted), series - y0
+    exact, rk4 = expm(augmented * times[1]), []
+    for start, end in zip(times[:-1], times[1:]):
+        inside = steps[(steps > start - 1e-6) & (steps < end + 1e-6)]
+        rk4.append(np.eye(3 * n + 1))
+        for dt in np.diff(inside):
+            z = augmented * dt
+            rk4[-1] = (np.eye(3 * n + 1) + z @ (np.eye(3 * n + 1) + z @ (
+                np.eye(3 * n + 1) + z @ (np.eye(3 * n + 1) + z / 4) / 3) / 2)) @ rk4[-1]
+
+    def respond(propagators):
+        x, out = np.append(np.zeros(3 * n), 1.0), [np.zeros(3 * n)]
+        for p in propagators:
+            x = p @ x
+            out.append(x[:-1].copy())
+        return np.array(out)
+
+    responses = {"exact": respond([exact] * len(rk4)), "rk4": respond(rk4)}
+    actual = series - y0
     waves = np.linalg.eigvals(j)
     periods = 2 * np.pi / waves.imag[waves.imag > 1e-7] / 3600
     out = {"run": config["run_id"], "retained_degree": n,
            "free_mode_periods_h": [float(periods.min()), float(periods.max())],
            "largest_growth_rate_per_day": float(waves.real.max() * 86400)}
     for i, name in enumerate(("vorticity", "divergence", "height")):
-        a, p = (v[:, i * n:(i + 1) * n] for v in (actual, predicted))
-        out[name] = {"departure_rms_over_state": float(np.sqrt((a[1:] ** 2).sum(1).mean())
-                                                       / np.linalg.norm(y0[i * n:(i + 1) * n] if i != 1 else y0[:n])),
-                     "unexplained_share": float(np.linalg.norm(a - p) / np.linalg.norm(a)),
-                     "correlation": float((a * p).sum() / np.linalg.norm(a) / np.linalg.norm(p))}
+        part = slice(i * n, (i + 1) * n)
+        a = actual[:, part]
+        # Divergence starts at zero, so it is set against the vorticity.
+        scale = np.linalg.norm(y0[part] if name != "divergence" else y0[:n])
+        out[name] = {"departure_rms_over_state":
+                     float(np.sqrt((a[1:] ** 2).sum(1).mean()) / scale)}
+        for kind, response in responses.items():
+            p = response[:, part]
+            out[name][kind] = {
+                "unexplained_share": float(np.linalg.norm(a - p) / np.linalg.norm(a)),
+                "correlation": float((a * p).sum() / np.linalg.norm(a) / np.linalg.norm(p))}
     text = json.dumps(out, indent=1)
     if args.json:
         with open(args.json, "w") as f:
