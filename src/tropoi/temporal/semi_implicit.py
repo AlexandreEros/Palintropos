@@ -465,6 +465,13 @@ class SemiImplicitLeapfrogStepper:
     ``dampers`` (:class:`~tropoi.temporal.hooks.DiagonalDamping`) multiply
     ``X^{n+1}`` by ``1 / (1 + 2 dt r)`` after the SI solve, in order, before
     the RAW filter. The startup integrates the complete right-hand side.
+
+    With ``model`` (the :class:`~tropoi.temporal.tendencies.
+    primitive_equations.PrimitiveEquationsModel` whose tendency this is), the
+    leapfrog steps run in the native code of
+    :mod:`tropoi.temporal.leapfrog_native`: the same scheme, equal to rounding.
+    Models without batched transforms, and steppers without ``model``, use the
+    array form below, which is its reference.
     """
 
     scheme = "si_leapfrog"
@@ -480,7 +487,7 @@ class SemiImplicitLeapfrogStepper:
                  explicit_terms: Sequence[Callable] = (),
                  dampers: Sequence[Any] = (),
                  damping_scheme: str = "lagged",
-                 lagged_terms: Sequence[Callable] = ()):
+                 lagged_terms: Sequence[Callable] = (), model=None):
         if not (math.isfinite(dt) and dt > 0):
             raise ValueError(f"dt must be finite and > 0, got {dt}")
         if not (0.0 <= raw_nu < 1.0):
@@ -511,10 +518,26 @@ class SemiImplicitLeapfrogStepper:
             raise ValueError(
                 f"startup_substeps must be a positive int, got {startup_substeps!r}")
         self.startup_substeps = int(startup_substeps)
+        self._native, self._native_terms = None, ()
+        if model is not None and model.batched_transforms:
+            self._use_native(model)
         self._x_prev = None
         self._x_curr = None
         self._t = 0.0
         self._n = 0
+
+    def _use_native(self, model) -> None:
+        """Take the leapfrog steps in native code. A Held-Suarez relaxation is
+        evaluated inside it; ``_native_terms`` are the other explicit terms."""
+        from tropoi.temporal.leapfrog_native import NativeLeapfrog
+        from tropoi.temporal.tendencies.held_suarez import NewtonianRelaxation
+        relaxation = next((t for t in self.explicit_terms
+                           if isinstance(t, NewtonianRelaxation)), None)
+        self._native_terms = tuple(t for t in self.explicit_terms if t is not relaxation)
+        self._native = NativeLeapfrog(
+            model, self.solver, raw_nu=self.raw_nu, raw_alpha=self.raw_alpha,
+            dampers=self.dampers if self.damping_scheme == "lagged" else (),
+            relaxation=relaxation)
 
     def _stable_startup_substeps(self) -> int:
         """Smallest n_sub with |R_4(i omega_max dt / n_sub)| <= 1 and, with
@@ -578,6 +601,16 @@ class SemiImplicitLeapfrogStepper:
     def _leapfrog(self) -> None:
         x_prev = self._x_prev
         x_curr = self._x_curr
+        if self._native is not None:
+            extra = None
+            for term in self._native_terms:
+                value = term(x_curr)
+                extra = value if extra is None else extra + value
+            for term in self.lagged_terms:
+                value = term(x_prev, self._t - self.dt, 2.0 * self.dt)
+                extra = value if extra is None else extra + value
+            self._x_prev, self._x_curr = self._native.step(x_prev, x_curr, extra)
+            return
         explicit = self.tendency(x_curr)
         for term in self.explicit_terms:
             explicit = explicit + term(x_curr)

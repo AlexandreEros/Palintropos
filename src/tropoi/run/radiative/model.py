@@ -367,7 +367,7 @@ def build_stepper(cfg: RadiativeConfig, model, coupling, *,
     return SemiImplicitLeapfrogStepper(
         model.tendency, op, cfg.dt, raw_nu=cfg.raw_nu, raw_alpha=cfg.raw_alpha,
         stage_validator=stage_validator, explicit_terms=explicit, dampers=dampers + (hyper,),
-        damping_scheme=cfg.damping_scheme, lagged_terms=lagged)
+        damping_scheme=cfg.damping_scheme, lagged_terms=lagged, model=model)
 
 
 def initial_state(cfg: RadiativeConfig):
