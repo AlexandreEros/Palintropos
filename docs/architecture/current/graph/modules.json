@@ -1986,6 +1986,14 @@
       "scopes": [
         "module"
       ],
+      "source": "tropoi.representation.visual.gpu_viewer.display",
+      "target": "tropoi.representation.visual.gpu_viewer.theme"
+    },
+    {
+      "kind": "imports",
+      "scopes": [
+        "module"
+      ],
       "source": "tropoi.representation.visual.gpu_viewer.drops",
       "target": "tropoi.representation.visual.gpu_viewer.dimensions"
     },
@@ -8358,9 +8366,12 @@
       "is_package": false,
       "path": "tropoi/representation/visual/gpu_viewer/theme.py",
       "stdlib_imports": [
-        "__future__"
+        "__future__",
+        "functools"
       ],
-      "third_party_imports": []
+      "third_party_imports": [
+        "numpy"
+      ]
     },
     {
       "category": "code",

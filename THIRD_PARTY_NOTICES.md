@@ -47,6 +47,16 @@ in [docs/LICENSING-HISTORY.md](docs/LICENSING-HISTORY.md).
   license. CIE provides the data without warranty and does not endorse this
   project.
 
+### Colour maps "inferno" and "viridis" — CC0 1.0
+
+- File: `src/tropoi/representation/visual/gpu_viewer/theme.py`, 33 colours of
+  each map (`_STOPS`), of inferno without its darkest ones.
+- Source: mpl-colormaps by Nathaniel J. Smith and Stéfan van der Walt, viridis
+  with Eric Firing, <https://github.com/BIDS/colormap>, also in Matplotlib. Its
+  authors waive their rights under
+  [CC0 1.0](https://creativecommons.org/publicdomain/zero/1.0/) and would
+  appreciate credit.
+
 ### THAI model output and tables — CC BY 4.0
 
 Repository only; not in the installed package. The raw archive files are not

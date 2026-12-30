@@ -19,7 +19,7 @@ import numpy as np
 
 from . import dimensions as dim
 from .figures import latitude_text, longitude_text
-from .theme import COORDINATE, PLOT, STAR, TEXT, rgb
+from .theme import COORDINATE, PLOT, STAR, TEXT, channels, colour_map, rgb
 
 AIR = 0.3                      # thickness of the atmosphere drawn, in radii
 GRID = 30                      # degrees between the lines of the graticule
@@ -174,9 +174,8 @@ def harmonic(n, m, lat, lon):
 
 
 def _wave(v):
-    """Blue to red through near white."""
-    ends = np.where((v > 0)[..., None], (190, 62, 48), (46, 98, 176))
-    return 240 + np.abs(v)[..., None] ** 0.8 * (ends - 240)
+    """The colours of values from -1 to 1."""
+    return channels(colour_map("signed"))[np.clip((v + 1) * 128, 0, 255).astype(int)]
 
 
 def draw(size, view, scene, picture=None) -> np.ndarray:

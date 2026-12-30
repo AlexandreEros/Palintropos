@@ -191,7 +191,7 @@ every other plot fills the room there is.
 - **Buttons above the plot:** what is shown of coefficients or oscillations, or the lines of a map; continuous colours or
   filled contours; how the limits are chosen; the run, with its record.
 - **Colours:** to the right of the plot, with the two limits at their ends, which can be typed. Complex values have two bars, for magnitude and
-  argument. A quantity with very large or small values is shown in a power of ten of its unit, for
+  argument (0 to 2π). A quantity with very large or small values is shown in a power of ten of its unit, for
   example 10⁻⁵ s⁻¹, on the limits, the ticks and the contour labels alike. What you type is read in that unit too.
 - **Slices:** below the plot, a row for every slice and reduction: play button, value, slider. Above the slider of a frequency stands the
   spectrum of the plot.
@@ -516,6 +516,24 @@ field's own colours. A map that carries its own lines (O) is labelled with those
 a round step (1, 2, 2.5 or 5 × 10ⁿ) giving at most 12 bands. More than 200
 levels are never drawn: a finer interval is coarsened, and the window says so.
 
+**Maps of colours.** The map says what kind of quantity it shows ([`theme.py`](theme.py); each quantity names its own in
+[`catalog.py`](catalog.py)):
+
+| Values | Map | Evenness |
+|---|---|---|
+| about zero: ζ, δ, φ, u, v, net flux, the signal of a band | blue, near white at zero, red | 1.4 |
+| temperature: T, Tₛ, T_g | dark violet, orange, pale yellow | 1.4 |
+| magnitudes: wind speed, kinetic energy, one-way fluxes; power and coherence, which fade into the plot | dark violet, green, yellow | 1.3 |
+| mass and depth: ln pₛ, pₛ, p, ρ, Φ, h | dark to pale blue | 1.3 |
+| elevation: hₛ | dark brown to cream | 1.3 |
+| argument of complex values | red at 0, green at 2π/3, blue at 4π/3 | 1.8 |
+
+Evenness is the largest over the smallest colour step in OKLab across 16 equal steps of value: 1 is perfectly even. The two signs
+have nearly the same lightness at the same distance from zero, and a greater value is lighter in the others. Every argument has one
+lightness, 0.69, so that equal magnitudes look equally strong; its red, green and blue are those that exist there, and its hue
+still moves a little faster in some sectors. Magnitude is the strength of the hue over near white, and its bar shows the
+three hues side by side.
+
 **Limits.** These set the colours of a field and the value axis of a line.
 
 - *Whole run:* the range over all values of the slice that has the track. For a field this is
@@ -658,7 +676,7 @@ when height is first chosen.
 A spectrum runs `prepare` alone, then takes |c|² (or c) of the kept
 coefficients with their factors, scatters them into the (n, m) triangle and
 reduces with CuPy; `present_phase` maps magnitude to opacity over a light
-background and phase to a cyclic hue.
+background and phase to a cyclic hue. The engine is given its tables of colours by whoever draws.
 
 A frequency ([`transform.py`](transform.py)) is one matrix product of the windows' cosines and sines with the saved
 states. For a linear quantity these are the coefficients, and the result is synthesised like any

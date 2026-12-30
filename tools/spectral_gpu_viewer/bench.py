@@ -36,7 +36,9 @@ from tropoi.representation.visual.gpu_viewer.archive import GpuArchive, gauss_no
 from tropoi.representation.visual.gpu_viewer.display import build
 from tropoi.representation.visual.gpu_viewer.catalog import available
 from tropoi.representation.visual.gpu_viewer.engine import Engine
+from tropoi.representation.visual.gpu_viewer.frames import colours
 from tropoi.representation.visual.gpu_viewer.measure import _stats
+from tropoi.representation.visual.gpu_viewer.theme import colour_map
 
 PW, PH = 948, 474
 
@@ -140,7 +142,7 @@ class FrameRunner:
         vals, plan = self.eng.evaluate(sel, lay["points"])
         q = plan.q
         self.eng.present(vals, lay["ix_d"], lay["iy_d"], self.rgba,
-                         lut="signed" if q.signed else "sequential", signed=q.signed)
+                         lut=cp.asarray(colour_map(colours(q.id, q.signed))), signed=q.signed)
         self.rgba.get(stream=self.eng.stream, out=self.host, blocking=False)
         self.eng.stream.synchronize()
         return lay
@@ -257,11 +259,12 @@ def bench_display(arch, frames=60, log=print):
         d = {k: [cp.asarray(a) for a in lay[k]] for k in ("bx", "by", "line") if k in lay}
         vals, plan = eng.evaluate(sel, lay["points"])
         signed = plan.q.signed
+        lut = cp.asarray(colour_map(colours(plan.q.id, signed)))
         if lay["kind"] == "field":
             ix, iy = cp.asarray(lay["ix"]), cp.asarray(lay["iy"])
-            cases = {"colour map": lambda: eng.present(vals, ix, iy, rgba, signed=signed),
-                     "contours, no labels": lambda: eng.present_contours(vals, d["bx"], d["by"], rgba, signed=signed),
-                     "contours": lambda: eng.present_contours(vals, d["bx"], d["by"], rgba, sheet, signed=signed)}
+            cases = {"colour map": lambda: eng.present(vals, ix, iy, rgba, lut, signed=signed),
+                     "contours, no labels": lambda: eng.present_contours(vals, d["bx"], d["by"], rgba, None, lut, signed=signed),
+                     "contours": lambda: eng.present_contours(vals, d["bx"], d["by"], rgba, sheet, lut, signed=signed)}
         else:
             cases = {"line": lambda: eng.present_line(vals, d["line"], rgba, profile=lay["y"] is not None,
                                                       dots=lay["dots"], signed=signed)}
