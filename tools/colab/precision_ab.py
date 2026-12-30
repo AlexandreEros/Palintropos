@@ -19,6 +19,9 @@ is a modified fork and restarts the same held fluxes and budgets. Parts:
 ``free``      mass, energy and axial angular momentum without forcing or damping
 ``time``      ms per step of whole models, alternated in synchronized blocks, and of the
               native step alone
+``sustained`` each model alone for 16 s, in 2 s windows, with the GPU's clock and power
+``trace``     12 steps of the native step of ``--mode`` alone inside a profiler range,
+              for ``nsys profile --capture-range=cudaProfilerApi``; not in the default parts
 
 It judges nothing.
 """
@@ -215,7 +218,51 @@ def timing(args, runs):
     return out
 
 
-PARTS = {"step": step_error, "distance": distance, "free": free, "time": timing}
+def sustained(args, runs):
+    import cupy as cp
+    query = ["nvidia-smi", "--query-gpu=clocks.sm,power.draw,utilization.gpu",
+             "--format=csv,noheader,nounits"]
+    out = {}
+    for n in (n for n in MODES if n in runs):
+        rows = []
+        for _ in range(8):
+            count, t = 0, time.perf_counter()
+            while time.perf_counter() - t < 2.0:
+                for _ in range(args.block):
+                    runs[n].stepper.step()
+                cp.cuda.Device().synchronize()
+                count += args.block
+            ms = 1e3 * (time.perf_counter() - t) / count
+            gpu = subprocess.run(query, capture_output=True, text=True).stdout.strip()
+            rows.append({"ms": ms, "clock_MHz_power_W_utilization": gpu})
+        out[n] = {"windows": rows, "median_ms": statistics.median(r["ms"] for r in rows[1:])}
+        print("sustained", n, out[n]["median_ms"], flush=True)
+    return out
+
+
+def trace(args, runs):
+    import cupy as cp
+    import cupyx.profiler
+    st = runs[args.mode].stepper
+    extra = None if args.case == "hs" else cp.zeros(st.state.shape, cp.complex128)
+    levels = st._x_prev, st._x_curr
+    t = time.perf_counter()
+    while time.perf_counter() - t < 5.0:            # bring the GPU to its running clocks
+        for _ in range(20):
+            st._native.step(*levels, extra)
+        cp.cuda.Device().synchronize()
+    with cupyx.profiler.profile():
+        for _ in range(12):
+            st._native.step(*levels, extra)
+        cp.cuda.Device().synchronize()
+    return {"mode": args.mode, "steps": 12}
+
+
+PARTS = {"step": step_error, "distance": distance, "free": free, "time": timing,
+         "sustained": sustained, "trace": trace}
+#: the runs each part builds
+NEEDS = {"distance": (*MODES, "start"), "time": ("double", "mixed", "single"),
+         "sustained": ("double", "mixed", "single")}
 
 
 def main(argv=None) -> int:
@@ -224,7 +271,8 @@ def main(argv=None) -> int:
     ap.add_argument("case", choices=("ben2", "hs"))
     ap.add_argument("checkpoint")
     ap.add_argument("argv", nargs="?")
-    ap.add_argument("--parts", default=",".join(PARTS))
+    ap.add_argument("--parts", default="step,distance,free,time,sustained")
+    ap.add_argument("--mode", default="double", choices=MODES)
     ap.add_argument("--steps", type=int, default=600, help="distance: length")
     ap.add_argument("--samples", type=int, default=20)
     ap.add_argument("--apart", type=int, default=40)
@@ -242,10 +290,9 @@ def main(argv=None) -> int:
         # each part starts again from the checkpoint
         with tempfile.TemporaryDirectory() as tmp:
             t = time.perf_counter()
-            names = MODES + (("start",) if part == "distance" else ())
-            runs = {n: build(args, n, pathlib.Path(tmp)) for n in names
-                    if part != "time" or n != "control"}
-            first = runs["double"]
+            names = (args.mode,) if part == "trace" else NEEDS.get(part, MODES)
+            runs = {n: build(args, n, pathlib.Path(tmp)) for n in names}
+            first = next(iter(runs.values()))
             doc.update(experiment_id=first.cfg.experiment_id, levels=first.model.nlev,
                        retained=first.model.retained_truncation, dt=first.stepper.dt)
             if "start" in runs:
