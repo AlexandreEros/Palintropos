@@ -163,8 +163,10 @@ class Frames:
             v, _ = eng.evaluate(ss, lay["points"])
             if waves(ss) and ss.get("value") == "amplitude":
                 v = v[0]                       # magnitude: what the limits scale
-            part = ss["order"]["role"] if s.domain == "parallels" else ""      # the waves m > 0: a mean round the parallel, of a
-            moving = v[..., 1:] if part == "x" else v[1:] if part == "y" else v      # temperature, can be far larger
+            part = ss["order"] if s.domain == "parallels" else dict(role="")    # the waves m > 0: a mean round the parallel, of a
+            moving = v[..., 1:] if part["role"] == "x" else v[1:] if part["role"] == "y" else v      # temperature, can be far larger
+            if active == "order" and part.get("value") == 0:
+                moving = v * cp.nan
             with eng.stream:                   # same stream as the values (non-blocking)
                 vals.append(cp.stack([fmin_reduce(v), fmax_reduce(v), fmax_reduce(moving)]))
         with eng.stream:
