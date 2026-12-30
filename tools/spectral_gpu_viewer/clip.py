@@ -20,7 +20,8 @@ from tropoi.representation.visual.gpu_viewer.archive import GpuArchive
 from tropoi.representation.visual.gpu_viewer.clock import Clock
 from tropoi.representation.visual.gpu_viewer.engine import QUANTITIES, Engine, has_vertical
 from tropoi.representation.visual.gpu_viewer.strokes import LineLayer
-from tropoi.representation.visual.gpu_viewer.frames import host_lut
+from tropoi.representation.visual.gpu_viewer.frames import colours
+from tropoi.representation.visual.gpu_viewer.theme import colour_map
 
 SIZE, MAP, AT, FPS = (1920, 1080), (1740, 870), (100, 118), 30
 GROUND, TEXT, QUIET = "#0b1117", "#f1eee1", "#93a7ae"
@@ -38,7 +39,8 @@ class Film:
         self.sigma = want.get("sigma", 0.5)
         self.lay = display.build(info, self.selection(0.0, self.sigma), *MAP)
         self.at = [cp.asarray(self.lay[k]) for k in ("ix", "iy")]
-        self.lut = host_lut(self.q.signed)
+        self.lut = colour_map(colours(self.q.id, self.q.signed))
+        self.lut_d = cp.asarray(self.lut)
         self.hill = None
         if info.terrain.known and not info.terrain.flat:
             ground = dict(self.selection(0.0, self.sigma), quantity="terrain", vertical=dict(role="none"))
@@ -72,7 +74,7 @@ class Film:
     def frame(self, state, sigma, limits):
         sel = self.selection(state, sigma)
         values, _ = self.eng.evaluate(sel, self.lay["points"], interpolate_time=True)
-        self.eng.present(values, *self.at, self.rgba, lut="signed" if self.q.signed else "sequential",
+        self.eng.present(values, *self.at, self.rgba, lut=self.lut_d,
                          limits=limits, signed=self.q.signed)
         if self.hill:
             self.layer.contours(self.hill[1], 1.0, 500.0, self.hill[0], self.lay, self.rgba, self.sheet)
@@ -99,7 +101,7 @@ class Film:
             d.line((x0 - 6, y, x0, y), fill=QUIET)
             text((x0 - 12, y), f"{abs(lat)}°" + ("" if lat == 0 else "N" if lat > 0 else "S"), 17, QUIET, "rm")
         n, (lo, hi) = 420, limits
-        bar = self.lut[np.linspace(0, self.lut.size - 1, n).round().astype(int)].astype(np.uint32)
+        bar = self.lut[np.linspace(0, self.lut.size - 1, n).round().astype(int)]
         rgb = np.stack([bar & 255, bar >> 8 & 255, bar >> 16 & 255], -1).astype(np.uint8)
         x = x0 + w - n
         img.paste(Image.fromarray(np.repeat(rgb[None], 12, 0)), (x, 1046))

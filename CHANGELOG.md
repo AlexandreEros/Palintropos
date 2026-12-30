@@ -81,7 +81,9 @@ software, never a planetary result:
   name and unit, the colours and their limits beside the plot, a row for each slice, and the timeline below them. A panel, which
   folds away, shows a globe that says where on the planet the plot is, the orbit where the run records one, and eight
   coordinates: longitude, latitude, vertical and time, each with its spectral partner. Every coordinate has a menu for its role
-  and range, and a slice keeps its value while its coordinate is away. Numbers use a power of ten in the unit instead of e-notation, contour labels sit in a gap
+  and range, and a slice keeps its value while its coordinate is away. The colours say what kind of quantity is shown: values
+  about zero, temperature, magnitudes, mass and depth, and elevation each have a map of nearly even steps, and the argument of
+  complex values is red at 0, green at 2π/3 and blue at 4π/3, all equally light. Numbers use a power of ten in the unit instead of e-notation, contour labels sit in a gap
   of their line, and H shows the keys. The smallest window is now 1360 × 760.
   Whole-run limits for the magnitude spectrum of a signed field no longer straddle zero, which had
   washed out its triangle.

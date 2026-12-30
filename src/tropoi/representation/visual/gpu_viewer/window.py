@@ -230,7 +230,7 @@ def run(infos, args: Options, start=0, drive=None, opening=None):
             st["shown"] = fr["lay"]
             plot.update(fr, lims, e)           # a line's value axis must match its own frame
             about.update(fr, lims, e)
-            bar.update(fr, lims, e, frames.luts)
+            bar.update(fr, lims, e)
         if due:
             st["text_at"] = now
             fps = ""
