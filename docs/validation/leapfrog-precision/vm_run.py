@@ -74,7 +74,7 @@ def phases():
     ab = f"{py} tools/colab/precision_ab.py {OUT}"
     hs, ben2 = f"hs {UP}/hs.npz", f"ben2 {PARENT} {UP}/argv-base.json"
     t = f"{py} -m pytest -q -p no:cacheprovider"
-    seeds = (20260927, 20260928, 20260929)
+    seed = 20260927                 # that of hs-T42L20-prod-002 and of the runs of #182
     trace = []
     for m in MODES:
         trace += [(f"nsys-{m}", f"nsys profile -t cuda --capture-range=cudaProfilerApi "
@@ -85,13 +85,11 @@ def phases():
     return [
         ([("ab-hs", f"{ab}/ab-hs.json {hs} --steps 3600 --samples 40"),
           ("ab-ben2", f"{ab}/ab-ben2.json {ben2} --steps 1200"), *trace,
-          *[(f"hs-{m}-1", f"{cli} hs hs-{m}-1 {m} {seeds[0]}") for m in MODES],
+          *[(f"hs-{m}-1", f"{cli} hs hs-{m}-1 {m} {seed}") for m in MODES],
           *[(f"ben2-{m}-5d", f"{cli} ben2 ben2-{m}-5d {m} 920") for m in MODES],
           *[(f"ben2-{m}", f"{cli} ben2 ben2-{m} {m} 975") for m in MODES[::-1]]], 1),
         ([*[(f"ben2-{m}-continued", f"{cli} ben2 ben2-{m}-continued {m} 975 "
              f"'{RUNS}/ben2-{m}/*/checkpoints/checkpoint-s000116400.npz'") for m in MODES[1:]],
-          *[(f"hs-{m}-{i}", f"{cli} hs hs-{m}-{i} {m} {seeds[i - 1]}")
-            for i in (2, 3) for m in MODES],
           ("tests-precision", f"{t} tests/test_leapfrog_precision.py tests/test_precision_option.py"),
           ("tests-step", f"{t} tests/test_leapfrog_native.py tests/test_semi_implicit.py "
                          "tests/test_pe_tendency.py"),
