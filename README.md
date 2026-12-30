@@ -554,8 +554,9 @@ configurations. They are not analytic guarantees. Conservation is measured, not
 proven: the saved state keeps modes above the cut at which nonlinear tendencies
 are truncated.
 
-They are historical evidence about the implementation and execution path that
-produced them. None yet validates the current general simulator in the sense of
+Except for the Williamson suite, which was run through the current framework
+from commands that state every input, they are historical evidence about the
+implementation and execution path that produced them, and none of them yet validates the current general simulator in the sense of
 the [reproducibility policy](docs/REPRODUCIBILITY.md): see the
 [audit](docs/validation/REPRODUCIBILITY-AUDIT.md).
 
@@ -564,6 +565,7 @@ the [reproducibility policy](docs/REPRODUCIBILITY.md): see the
 | Williamson 5 vs the MRI-JMA reference model, day-0 check with tolerances fixed in advance (T42, T63) | **passed** by 3–4 orders of magnitude | commit `668e6c9a`, 2026-07-30; Gauss grid; NVIDIA RTX PRO 6000 Blackwell on Google Colab |
 | Williamson 5, 15-day inviscid runs (T42, T63) | completed; mass drift **0.0** (bit-identical); energy drift **+3.4 × 10⁻⁷ / −7.9 × 10⁻⁷** | same |
 | Williamson 5, day-15 free surface vs MRI-JMA | weighted RMS difference **5.6 m / 4.7 m**, on a layer about 5620 m deep | same |
+| Williamson (1992) cases 1–7 against exact solutions, MRI-JMA and NCAR | measured, no verdict: the paper sets no tolerances ([numbers](docs/validation/williamson-suite.md)) | commits `a7c6175` and `3c1726a`, 2026-12-30; MX110 |
 | RH4, 5 days, matched timestep | relative energy drift: geodesic **−4.46 × 10⁻⁴**, Gauss **−1.34 × 10⁻¹⁰** | `feat/latlon-grid` review, 2026-07-12; MX110 |
 | Held–Suarez forced climate, 1200 days, T42L20, semi-implicit, criteria fixed in advance (run `hs-T42L20-prod-002`) | **A PASS, B PASS, C PASS** | solver `a52ea20`, 2026-10-03/04; Colab Tesla T4; 1200 days in 9.9 h wall |
 | Held–Suarez, the earlier run `hs-T42L20-prod-001` (lagged damping, Δt 900 s) | A PASS, **B FAIL** (B2 only; cause measured), C PASS | solver `206ef25`, 2026-09-30/10-01. Kept in the record: verdicts as reported, never edited |
