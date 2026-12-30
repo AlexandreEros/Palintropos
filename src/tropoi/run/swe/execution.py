@@ -124,7 +124,8 @@ def _execute_solver(cfg: "SWERunConfig", run_dir, run_config: dict) -> None:
     """Heavy numerical portion of a run: build planet + model, drive the solver."""
     from tropoi.representation.archive.writer import (
         RUN_STATUS_RUNNING, write_run_manifest)
-    from tropoi.spatial.initialization.swe import make_swe_ic
+    from tropoi.spatial.initialization.swe import flow_state, make_swe_ic
+    from tropoi.spatial.truncation import product_truncation_cut
     from tropoi.run.swe.runner import run_swe
     from tropoi.representation.archive.schema import provenance_blocks
 
@@ -132,7 +133,16 @@ def _execute_solver(cfg: "SWERunConfig", run_dir, run_config: dict) -> None:
     model = build_swe_model(run_config)
     planet = model.planet
     topography = model.topography if model.has_topography else None
-    state0 = make_swe_ic(cfg.scenario, model)
+    notes = _manifest_notes(cfg, topography)
+    if cfg.initial_parameters is None:
+        state0 = make_swe_ic(cfg.scenario, model)
+    else:
+        state0, error = flow_state(cfg.scenario, model, dict(cfg.initial_parameters))
+        notes["initial_state"] = (
+            "analytic flow truncated at the retained degree "
+            f"{product_truncation_cut(cfg.lmax)}; relative L2 truncation error "
+            f"{error['height']:.3e} (height), {error['wind']:.3e} (wind)")
+        print(f"Initial state: {notes['initial_state']}")
 
     # Rewrite manifest now that we know the backend/product-sampling
     # provenance (and, for W5, the measured terrain projection). Status
@@ -141,7 +151,7 @@ def _execute_solver(cfg: "SWERunConfig", run_dir, run_config: dict) -> None:
                        run_id=run_dir.run_id, experiment=cfg.experiment,
                        numerics=planet.so.backend.describe("fine"),
                        status=RUN_STATUS_RUNNING,
-                       notes=_manifest_notes(cfg, topography),
+                       notes=notes,
                        **provenance_blocks("swe", run_config))
 
     run_swe(model=model,
@@ -153,7 +163,8 @@ def _execute_solver(cfg: "SWERunConfig", run_dir, run_config: dict) -> None:
             snapshot_times=cfg.snapshot_times_seconds(),
             plots=cfg.plots,
             snapshot_mode=cfg.snapshot_mode,
-            scenario=cfg.scenario)
+            scenario=cfg.scenario,
+            cfl_number=cfg.cfl_number)
 
 
 def execute_run(cfg: "SWERunConfig", experiment_record: Optional[dict] = None,

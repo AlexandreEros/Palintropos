@@ -44,6 +44,7 @@ Design rules for this module:
 from __future__ import annotations
 
 import argparse
+import math
 import sys
 from typing import Optional, Sequence
 
@@ -239,7 +240,10 @@ _INITIAL_STATE_CONFLICTS = {
             "mountain_height_m": "--mountain-height-m",
             "mountain_lat_deg": "--mountain-lat-deg",
             "mountain_lon_deg": "--mountain-lon-deg",
-            "mountain_width_deg": "--mountain-width-deg"},
+            "mountain_width_deg": "--mountain-width-deg",
+            "radius_m": "--radius-m", "rotation_rate": "--rotation-rate",
+            "axis_angle_deg": "--axis-angle-deg", "initial_parameters": "--initial",
+            "wind": "--wind", "forcing": "--forcing"},
 }
 #: Grid options that may override the state's recorded discretization.
 _DISCRETIZATION_OVERRIDES = ("lmax", "grid", "resolution", "nlat", "nlon",
@@ -292,6 +296,8 @@ def run_initial_state_command(solver: str, args: argparse.Namespace,
                                                 **overrides)
                             if overrides else None),
             viscosity=getattr(args, "viscosity", None),
+            hyperdiffusion_m4_s=getattr(args, "hyperdiffusion_m4_s", None),
+            cfl_number=getattr(args, "cfl_number", None),
             plots=[] if args.no_plots else args.plots,
             out=args.out or BASE_DEFAULTS["out"],
             experiment=args.experiment, overwrite=bool(args.overwrite))
@@ -321,14 +327,29 @@ examples:
   tropoi run swe --topography mountain --mountain-height-m 2000 --days 2
   tropoi run swe --scenario williamson5 --backend gauss-latlon --nlat 64 \
                  --nlon 128 --l-max 42 --days 15 --n-snapshots 4
+  tropoi run swe --scenario solid_body --radius-m 6.37122e6 --rotation-rate 7.292e-5 \
+                 --axis-angle-deg 45 --initial gh0=2.94e4 --l-max 63 --days 5
+  tropoi run swe --scenario rossby_haurwitz --initial R=5 --l-max 63 --days 14
   tropoi run swe --initial-state states/mars_jet --days 2
+Scenario parameters (--initial NAME=VALUE) and their defaults: tropoi list scenarios
 """
+
+
+def _name_value(text: str) -> tuple[str, float]:
+    name, sep, value = text.partition("=")
+    try:
+        if not sep or not name:
+            raise ValueError
+        return name.strip(), float(value)
+    except ValueError:
+        raise argparse.ArgumentTypeError(
+            f"expected NAME=NUMBER, got {text!r}") from None
 
 
 def add_swe_arguments(parser: argparse.ArgumentParser) -> None:
     """All `run swe` options. Every default is None (resolution applies them)."""
     from tropoi.run.swe.config import (  # import-light
-        SWE_PLOT_TYPES, SWE_SCENARIOS, SWE_TOPOGRAPHIES)
+        SWE_FORCINGS, SWE_PLOT_TYPES, SWE_SCENARIOS, SWE_TOPOGRAPHIES, SWE_WINDS)
 
     _add_initial_state_argument(parser, "swe")
     parser.add_argument(
@@ -384,6 +405,37 @@ def add_swe_arguments(parser: argparse.ArgumentParser) -> None:
         "--scenario", choices=sorted(SWE_SCENARIOS), default=None,
         help="Initial-condition scenario [default: williamson2].")
     parser.add_argument(
+        "--initial", dest="initial_parameters", action="append", type=_name_value,
+        metavar="NAME=VALUE", default=None,
+        help="A parameter of the scenario's flow, in SI units; repeatable. "
+             "'tropoi list scenarios' gives the names and defaults.")
+    parser.add_argument(
+        "--radius-m", type=float, metavar="METERS", default=None,
+        help="Radius of an exactly spherical planet (instead of "
+             "--radius-earth-units, which adds rotational flattening).")
+    parser.add_argument(
+        "--rotation-rate", type=float, metavar="RAD_PER_S", default=None,
+        help="Rotation rate in rad/s, instead of --day-hours; 0 = not rotating.")
+    parser.add_argument(
+        "--axis-angle-deg", type=float, metavar="DEG", default=None,
+        help="Angle between the pole of the coordinates and the axis the planet "
+             "(and a scenario's flow) turns about [default: 0].")
+    parser.add_argument(
+        "--wind", choices=SWE_WINDS, default=None,
+        help="'prescribed' holds the initial wind and lets it carry the "
+             "thickness: pure advection [default: evolving].")
+    parser.add_argument(
+        "--forcing", choices=SWE_FORCINGS, default=None,
+        help="Forcing added to the equations: 'translating_low' makes that "
+             "scenario an exact solution [default: none].")
+    parser.add_argument(
+        "--hyperdiffusion", dest="hyperdiffusion_m4_s", type=float,
+        metavar="M4_PER_S", default=None,
+        help="Coefficient of -nu del^4 damping [default: 0, inviscid].")
+    parser.add_argument(
+        "--cfl", dest="cfl_number", type=float, metavar="NUMBER", default=None,
+        help="CFL number that sets the adaptive time step [default: 0.5].")
+    parser.add_argument(
         "--topography", choices=sorted(SWE_TOPOGRAPHIES), default=None,
         help="Fixed bottom topography [default: flat]. 'mountain' is one "
              "smooth Gaussian mountain, band-limited at the model "
@@ -438,7 +490,9 @@ _SWE_EXPLICIT_KEYS = (
     "radius_earth_units", "duration_days", "gravity", "mean_depth_m",
     "scenario", "topography", "mountain_height_m", "mountain_lat_deg",
     "mountain_lon_deg", "mountain_width_deg", "n_snapshots", "dt_snapshots",
-    "plots", "no_plots", "out", "experiment", "overwrite")
+    "plots", "no_plots", "out", "experiment", "overwrite", "radius_m",
+    "axis_angle_deg", "initial_parameters", "wind", "forcing",
+    "hyperdiffusion_m4_s", "cfl_number")
 
 
 def _cmd_run_swe(args: argparse.Namespace) -> int:
@@ -447,6 +501,17 @@ def _cmd_run_swe(args: argparse.Namespace) -> int:
     if getattr(args, "initial_state", None) is not None:
         return run_initial_state_command("swe", args, args._parser)
     explicit = {k: getattr(args, k, None) for k in _SWE_EXPLICIT_KEYS}
+    names = [name for name, _ in explicit["initial_parameters"] or ()]
+    if len(set(names)) != len(names):
+        args._parser.error("--initial gives a parameter twice")
+    rate = getattr(args, "rotation_rate", None)
+    if rate is not None:
+        if explicit["day_hours"] is not None:
+            args._parser.error("give --rotation-rate or --day-hours, not both")
+        if not (math.isfinite(rate) and rate >= 0.0):
+            args._parser.error("--rotation-rate must be finite and >= 0")
+        explicit["day_hours"] = (math.inf if rate == 0.0
+                                 else 2.0 * math.pi / rate / 3600.0)
     try:
         cfg = SWERunConfig.resolve(explicit)
     except ValueError as err:
@@ -680,6 +745,7 @@ def _cmd_list_models(args: argparse.Namespace) -> int:
 def _cmd_list_scenarios(args: argparse.Namespace) -> int:
     from tropoi.run.swe.config import SWE_SCENARIOS  # import-light
     from tropoi.run.pe.config import PE_SCENARIOS  # import-light
+    from tropoi.spatial.williamson_flows import FLOWS  # NumPy only
 
     for title, catalog in (("bve", SCENARIOS), ("swe", SWE_SCENARIOS),
                            ("pe", PE_SCENARIOS)):
@@ -687,6 +753,11 @@ def _cmd_list_scenarios(args: argparse.Namespace) -> int:
         width = max(len(name) for name in catalog)
         for name in sorted(catalog):
             print(f"  {name:<{width}}  {catalog[name]}")
+            if title == "swe" and name in FLOWS:
+                for key, (unit, default, meaning) in FLOWS[name].parameters.items():
+                    value = "" if callable(default) else f" [default: {default:.7g}]"
+                    print(f"  {'':<{width}}    --initial {key}=VALUE  "
+                          f"{meaning}, {unit}{value}")
     return 0
 
 

@@ -95,9 +95,8 @@ def count_snapshot_times(n_snapshots: int, t_end: float) -> list[float]:
     return times
 
 
-#: Frozen CFL safety factor for the advective condition (dt = C * L / |u|).
-#: Deliberately not a CLI/config field: this feature controls only the
-#: advective CFL number, and exposing it would widen the run-identity schema.
+#: Default CFL number of the advective condition (dt = C * L / |u|). ``tropoi run
+#: swe --cfl`` overrides it, which a time-step convergence study needs.
 CFL_NUMBER = 0.5
 
 #: Fallback advective timestep (seconds) when the CFL condition cannot be
@@ -384,7 +383,8 @@ def validate_snapshot_schedule(times: Sequence[float], t_end: float) -> list[flo
 
 
 def integrate(scheduler: IntegrationScheduler, dt_cfl: float,
-              length_scale: Optional[float], *, on_step, on_store) -> tuple:
+              length_scale: Optional[float], *, on_step, on_store,
+              cfl_number: float = CFL_NUMBER) -> tuple:
     """Drive an IntegrationScheduler with state-adaptive advective-CFL stepping.
 
     Physics-agnostic control seam (kept separate so it is CPU-testable with
@@ -411,12 +411,12 @@ def integrate(scheduler: IntegrationScheduler, dt_cfl: float,
             step += 1
             max_speed = on_step(t, event_time, dt_step, step)
             t = event_time
-            dt_cfl = advective_cfl_timestep(length_scale, max_speed)
+            dt_cfl = advective_cfl_timestep(length_scale, max_speed, cfl_number=cfl_number)
     return t, step
 
 
 def rk4_step_array(tendency, y, t: float, dt: float, *,
-                   stage_validator=None):
+                   stage_validator=None, forcing=None):
     """Classical RK4 step for a state stored as one array of coefficients.
 
     ``tendency(y)`` must return an array of the same shape. Used by the
@@ -430,14 +430,21 @@ def rk4_step_array(tendency, y, t: float, dt: float, *,
     stage can pass through an invalid region (e.g. negative fluid depth) and
     still return an apparently valid final state — the failure must be
     explicit, not laundered through the final linear combination.
+
+    ``forcing(t)``, when given, is an explicit function of time added to the
+    tendency; it is evaluated at the time of each stage.
     """
+    def _rate(y_stage, t_stage):
+        k = tendency(y_stage)
+        return k if forcing is None else k + forcing(t_stage)
+
     def _stage(y_stage):
         if stage_validator is not None:
             stage_validator(y_stage)
         return y_stage
 
-    k1 = tendency(y)
-    k2 = tendency(_stage(y + 0.5 * dt * k1))
-    k3 = tendency(_stage(y + 0.5 * dt * k2))
-    k4 = tendency(_stage(y + dt * k3))
+    k1 = _rate(y, t)
+    k2 = _rate(_stage(y + 0.5 * dt * k1), t + 0.5 * dt)
+    k3 = _rate(_stage(y + 0.5 * dt * k2), t + 0.5 * dt)
+    k4 = _rate(_stage(y + dt * k3), t + dt)
     return y + (dt / 6.0) * (k1 + 2.0 * k2 + 2.0 * k3 + k4)

@@ -525,11 +525,11 @@ def test_w5_cli_end_to_end_provenance_and_inspect(tmp_path, capsys):
 # ===========================================================================
 
 def test_w5_scenario_registry_in_sync():
-    from tropoi.run.swe.config import SWE_SCENARIOS
+    from tropoi.run.swe.config import SWE_FLOW_SCENARIOS, SWE_SCENARIOS
     if not _has_cuda():
         pytest.skip("CUDA/CuPy not available")
     from tropoi.spatial.initialization.swe import SWE_INITIAL_CONDITIONS
-    assert set(SWE_SCENARIOS) == set(SWE_INITIAL_CONDITIONS)
+    assert set(SWE_SCENARIOS) == set(SWE_INITIAL_CONDITIONS) | set(SWE_FLOW_SCENARIOS)
     assert "williamson5" in SWE_SCENARIOS
 
 

@@ -9,7 +9,8 @@ plotting (which reads the CSV afterwards). Definitions:
                          geopotential maximum taken over every model
                          sampling (state and product grids) — the model's
                          characteristic speed; this (not sqrt(phi)) drives
-                         the adaptive CFL ceiling
+                         the adaptive CFL ceiling (max|u| alone when the
+                         wind is prescribed: no gravity waves then)
 * ``cfl``                max_char_speed * dt / cfl_length_scale
 * ``phi_total_min/max``  extrema of the total geopotential Phi0 + phi over
                          every model sampling (state and product grids)
@@ -101,8 +102,7 @@ def potential_enstrophy(model: ShallowWaterModel,
     other diagnostics (an overall constant does not affect drift ratios).
     """
     zeta_g = model.sh.inv_transform(state.coeffs[0]).real
-    f_g = 2.0 * model.Omega * cp.sin(
-        cp.asarray(model.grid.point_latitudes, dtype=cp.float64))
+    f_g = model.coriolis_on_state_grid()
     h_g = (model.phi0 + model.sh.inv_transform(state.coeffs[2]).real
            ) / model.gravity
     if not bool(cp.all(h_g > 0.0)):
@@ -157,7 +157,7 @@ class SWEDiagnosticsRecorder:
         # Same envelope/definition as the model's CFL estimate: max wind plus
         # the gravity-wave speed of the total-geopotential maximum over every
         # model sampling (state and product grids).
-        max_char = max_wind + float(np.sqrt(max(phi_max, 0.0)))
+        max_char = max_wind + model.wave_speed(phi_max)
         cfl = (max_char * dt / self.length_scale
                if (self.length_scale and dt > 0) else np.nan)
 

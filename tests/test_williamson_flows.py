@@ -11,6 +11,8 @@ import math
 import numpy as np
 import pytest
 
+from tropoi.run.swe.config import SWE_FLOW_SCENARIOS, SWE_SCENARIOS, SWERunConfig
+from tropoi.spatial.truncation import product_truncation_cut
 from tropoi.spatial.williamson_flows import (FLOWS, Sphere, coriolis, mean_height,
                                              resolve_parameters, translating_low_forcing)
 
@@ -102,3 +104,148 @@ def test_mean_heights_match_independent_values():
 def test_bad_parameters_are_refused(name, given, message):
     with pytest.raises(ValueError, match=message):
         resolve_parameters(name, given, _sphere())
+
+
+# -- configuration -------------------------------------------------------------------------
+
+def test_the_catalogues_agree():
+    assert set(SWE_FLOW_SCENARIOS) == set(FLOWS)
+    assert set(FLOWS) < set(SWE_SCENARIOS)
+
+
+NEW_KEYS = {"planet", "initial_parameters", "axis_angle_deg", "wind", "forcing",
+            "hyperdiffusion_m4_s", "cfl_number"}
+
+
+@pytest.mark.parametrize("explicit", [{}, {"scenario": "williamson5"}, {"topography": "mountain"}])
+def test_runs_that_do_not_use_the_new_inputs_record_none(explicit):
+    assert not NEW_KEYS & set(SWERunConfig.resolve(explicit).to_run_config_dict())
+
+
+def test_a_flow_records_every_parameter_and_the_depth_it_implies():
+    config = SWERunConfig.resolve({
+        "scenario": "solid_body", "radius_m": RADIUS, "axis_angle_deg": 45.0,
+        "initial_parameters": {"gh0": 3.0e4}, "cfl_number": 0.25}).to_run_config_dict()
+    assert config["initial_parameters"].keys() == {"u0", "gh0"}
+    assert config["initial_parameters"]["gh0"] == 3.0e4
+    assert config["planet"]["derived"]["dynamical_radius_m"] == RADIUS
+    assert "radius_earth_units" not in config
+    assert config["axis_angle_deg"] == 45.0 and config["cfl_number"] == 0.25
+    assert config["mean_depth_m"] < 3.0e4 / GRAVITY
+
+
+@pytest.mark.parametrize("explicit,message", [
+    ({"scenario": "solid_body", "mean_depth_m": 3000.0}, "mean depth follows"),
+    ({"scenario": "solid_body", "topography": "mountain"}, "flat bottom"),
+    ({"scenario": "rest", "initial_parameters": {"u0": 1.0}}, "takes no --initial"),
+    ({"scenario": "solid_body", "forcing": "translating_low"}, "maintains the scenario"),
+    ({"scenario": "translating_low", "axis_angle_deg": 1.0}, "coordinate axis only"),
+    ({"scenario": "williamson5", "axis_angle_deg": 1.0}, "williamson5"),
+    ({"scenario": "williamson2", "axis_angle_deg": 1.0}, "solid_body"),
+    ({"radius_m": 1e6, "radius_earth_units": 1.0}, "not both"),
+    ({"wind": "calm"}, "wind must be"),
+    ({"hyperdiffusion_m4_s": -1.0}, "hyperdiffusion"),
+])
+def test_contradictory_inputs_are_refused(explicit, message):
+    with pytest.raises(ValueError, match=message):
+        SWERunConfig.resolve(explicit)
+
+
+def _swe_parser_error(capsys, *flags):
+    from tropoi.cli.main import main
+    with pytest.raises(SystemExit) as stop:
+        main(["run", "swe", *flags])
+    assert stop.value.code == 2
+    return capsys.readouterr().err
+
+
+@pytest.mark.parametrize("flags,message", [
+    (("--scenario", "solid_body", "--initial", "u0"), "NAME=NUMBER"),
+    (("--scenario", "solid_body", "--initial", "u0=1", "--initial", "u0=2"), "twice"),
+    (("--rotation-rate", "1e-4", "--day-hours", "24"), "not both"),
+    (("--rotation-rate", "-1"), "rotation-rate"),
+    (("--initial-state", "somewhere", "--wind", "prescribed"), "--wind"),
+])
+def test_command_line_errors(flags, message, capsys):
+    assert message in _swe_parser_error(capsys, *flags)
+
+
+# -- the solver (CUDA) -----------------------------------------------------------------------
+
+def _has_cuda():
+    try:
+        import cupy as cp
+        return cp.is_available()
+    except Exception:
+        return False
+
+
+cuda = pytest.mark.skipif(not _has_cuda(), reason="CUDA/CuPy not available")
+
+
+def _model(scenario, lmax, **explicit):
+    from tropoi.spatial.initialization.swe import flow_state
+    from tropoi.temporal.models import build_swe_model
+
+    config = SWERunConfig.resolve({
+        "scenario": scenario, "lmax": lmax, "radius_m": RADIUS,
+        "day_hours": 2 * math.pi / OMEGA / 3600.0, **explicit}).to_run_config_dict()
+    model = build_swe_model(config)
+    state, error = flow_state(scenario, model, config["initial_parameters"])
+    return model, state, error, config
+
+
+@cuda
+def test_the_tilted_coriolis_parameter():
+    import cupy as cp
+
+    model, *_ = _model("solid_body", 10, axis_angle_deg=60.0)
+    lon = cp.asnumpy(model.grid.point_longitudes)
+    lat = cp.asnumpy(model.grid.point_latitudes)
+    expected = coriolis(lon, lat, _sphere(math.radians(60.0)))
+    for found in (model.sh.inv_transform(model.f_lm).real, model.coriolis_on_state_grid()):
+        np.testing.assert_allclose(cp.asnumpy(found), expected, atol=1e-17)
+
+
+@cuda
+@pytest.mark.parametrize("angle", [0.0, 60.0])
+def test_the_balanced_jet_converges_to_a_steady_state(angle):
+    import cupy as cp
+
+    size = [float(cp.abs(m.tendency(s.coeffs)[1]).max()) for m, s, *_ in
+            (_model("compact_jet", n, axis_angle_deg=angle) for n in (21, 42))]
+    assert size[1] < size[0] / 10
+
+
+@cuda
+def test_prescribed_advection_is_rk4_of_a_pure_rotation():
+    """alpha = 0: every retained coefficient turns at m u0 / a, whatever its degree,
+    and one step multiplies it by RK4's amplification factor."""
+    import cupy as cp
+    from tropoi.temporal.integration import rk4_step_array
+
+    model, state, _, config = _model("cosine_bell", 30, wind="prescribed")
+    dt = 1800.0
+    z = -1j * np.arange(31) * config["initial_parameters"]["u0"] / RADIUS * dt
+    factor = 1 + z + z ** 2 / 2 + z ** 3 / 6 + z ** 4 / 24
+    before = cp.asnumpy(state.coeffs)
+    after = cp.asnumpy(rk4_step_array(model.tendency, state.coeffs, 0.0, dt))
+    np.testing.assert_array_equal(after[:2], before[:2])
+    np.testing.assert_allclose(after[2], before[2] * factor, atol=1e-13 * np.abs(before[2]).max())
+    assert not before[2][product_truncation_cut(30) + 1:].any()
+
+
+@cuda
+def test_the_forcing_follows_the_low():
+    """The forcing at a later time is the pattern re-evaluated there."""
+    import cupy as cp
+
+    model, _, _, config = _model("translating_low", 42, forcing="translating_low")
+    p = config["initial_parameters"]
+    t = 1.0e5
+    moved = dict(p, lon_deg=p["lon_deg"] + math.degrees(p["u0"] * t / RADIUS))
+    from tropoi.spatial.initialization.swe import translating_low_tendency
+    expected = cp.asnumpy(translating_low_tendency(model, moved))
+    found = cp.asnumpy(model.forcing(t))
+    for a, b in zip(found, expected):
+        np.testing.assert_allclose(a, b, atol=1e-6 * np.abs(b).max())

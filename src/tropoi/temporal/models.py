@@ -21,6 +21,7 @@ a builder is called, so importing this module stays free.
 """
 from __future__ import annotations
 
+import math
 from typing import Mapping
 
 # These builders take no evaluator parameter. The spherical-harmonic
@@ -193,7 +194,18 @@ def build_swe_model(run_config: Mapping, *, topography_lm=None):
             f"unknown topography {topography_kind!r} in the run configuration")
     model = ShallowWaterModel(planet, gravity=float(run_config["gravity"]),
                               mean_depth=float(run_config["mean_depth_m"]),
-                              topography=topography)
+                              topography=topography,
+                              hyperdiffusion_nu4=float(
+                                  run_config.get("hyperdiffusion_m4_s", 0.0)),
+                              axis_angle=math.radians(
+                                  run_config.get("axis_angle_deg", 0.0)),
+                              wind=run_config.get("wind", "evolving"))
+    if run_config.get("forcing", "none") == "translating_low":
+        from tropoi.spatial.initialization.swe import translating_low_tendency
+        from tropoi.temporal.tendencies.shallow_water import TravellingForcing
+        parameters = run_config["initial_parameters"]
+        model.forcing = TravellingForcing(translating_low_tendency(model, parameters),
+                                          rate=parameters["u0"] / model.R)
     return model
 
 

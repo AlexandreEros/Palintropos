@@ -124,6 +124,14 @@ SWE_SCENARIO_SUPPORT = {
     "gravity_wave": (4, None),
     "williamson2": (2, 2),
     "williamson5": (2, None),
+    # The analytic flows are projected onto the retained degrees and the run
+    # reports the truncation error, so they need only their balance: degree 2
+    # inside the cut, as williamson2.
+    "cosine_bell": (2, 2),
+    "solid_body": (2, 2),
+    "compact_jet": (2, 2),
+    "translating_low": (2, 2),
+    "rossby_haurwitz": (2, 2),
 }
 
 
