@@ -1478,7 +1478,7 @@
     "package": "tropoi",
     "src": "src",
     "working_tree": {
-      "base_commit": "a89738e4b15d065342f3ca04584c55a6577e9e5e",
+      "base_commit": "2b3bf0d8a4136848e30b4d10e67613fe8d9dacdc",
       "generator": {
         "changes": [],
         "files": {
@@ -1620,7 +1620,7 @@
           "src/tropoi/representation/visual/gpu_viewer/periods.py": "6176077e4ae4559fd35e1be770df5ce150e146765d230a6a31630c2b597e634d",
           "src/tropoi/representation/visual/gpu_viewer/picker.py": "332f2630eaeacad8190f51405f1e2059e78d71fa291ebfe0b748ee4e832e2d9b",
           "src/tropoi/representation/visual/gpu_viewer/pieces.py": "ce70fd53c7e37445d42fdbe6bad7a2af49bb354c976a7a334ce1a102b839a114",
-          "src/tropoi/representation/visual/gpu_viewer/state.py": "c642e4c98b69f7538b5664cbaf9a8a9c5f61c58a40856bfa074c1c73342ec163",
+          "src/tropoi/representation/visual/gpu_viewer/state.py": "1f7d2a5d8af29d246f052e6258554a344b71ee6e8528f786e3d374f6af68f7e6",
           "src/tropoi/representation/visual/gpu_viewer/strokes.py": "5e8afc71c5ec7dc4c8205b3773e50caf8f1ad6a513dbc677512d889d71d5cd64",
           "src/tropoi/representation/visual/gpu_viewer/surfaces.py": "367179ca67da1512e12611b0cd030110f60f3b99302ab451c1f7295517b2e4be",
           "src/tropoi/representation/visual/gpu_viewer/terrain.py": "d5cf6310a4d89f482514e8d607ea6b436c4b54e227af7f38da83dd9710aaf54b",
@@ -1787,7 +1787,7 @@
           "src/tropoi/temporal/tendencies/primitive_equations.py": "d9be647815c62660fa92d6d90047503ed447f9c563860a51d34636e9fb18f249",
           "src/tropoi/temporal/tendencies/shallow_water.py": "7ae521f2378824e89f88bc467fc99321d1ef4224b037c865137e076a601da3c8"
         },
-        "sha256": "7124ccbc07d0b5fa0519cb99c1da3f01cbece7682dc73cd67435f69bb5e32329",
+        "sha256": "16965a3b0a607c9ca975fa33a4aa74d9c9ed769692fc96b5d09940b221dc0e6d",
         "status": "clean"
       }
     }
