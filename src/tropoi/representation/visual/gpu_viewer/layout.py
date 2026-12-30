@@ -204,10 +204,10 @@ class Layout:
         left = x + self.inner - 3 - sum(VERTICALS.values())
         for b, w in VERTICALS.items():
             out["vertical:" + b], left = middle(left, self.options_y - 1, w, 21), left + w
-        if s.waves:
+        if s.waves or s.periodic:
             wide = (("value:power", 60), ("value:amplitude", 146))
             left = x + 3
-            for b, w in wide if s.spectral else (("value:power", 50), ("value:amplitude", 106), ("value:coherence", 72)):
+            for b, w in wide if s.spectral else (("value:power", 50), ("value:amplitude", 72), ("value:coherence", 72), ("value:signal", 48)):
                 out[b], left = middle(left, self.options_y + 75, w, 21), left + w
             out["log"] = middle(left + 5, self.options_y + 75, x + self.inner - 3 - left - 5, 21)
         if s.periodic:

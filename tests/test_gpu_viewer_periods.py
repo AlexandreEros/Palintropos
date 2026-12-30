@@ -7,6 +7,7 @@ oscillations, whose transform has three terms. What is fitted at each frequency 
 from __future__ import annotations
 
 import builtins
+import dataclasses
 import itertools
 import math
 import subprocess
@@ -329,6 +330,179 @@ def test_noise_passes_the_chance_level_one_time_in_twenty():
     assert periods.chance(1, 0.0) == 1.0 and periods.chance(5, 0.0) == pytest.approx(1 - 0.05 ** 0.25)
 
 
+# -- the signal of a band ---------------------------------------------------------------
+
+def signal(x, first=None, last=None, time=None, **more):
+    """(windows, signal in the middle of each) of the periods between the frequencies ``first`` and ``last``."""
+    ends = {} if first is None else dict(first=first, last=last)
+    w = periods.windows(T, selection(T, time or dict(role="x", first=0, last=N - 1), dict(role="reduce", op="sum", **ends),
+                                     value="signal", **more))
+    row = w.rows("signal")
+    assert row.shape == (1, 2, w.n) and w.n % 2 == 1 and not row[0, 1].any()
+    return w, np.array([row[0, 0] @ x[s:s + w.n] for s in w.starts])
+
+
+@pytest.mark.parametrize("window", [41, 40, 9])
+def test_bands_add_up_to_the_saved_states(window):
+    x = 250 + np.random.default_rng(3).normal(size=N) + 0.3 * np.arange(N)
+    w, whole = signal(x, window=window)
+    assert w.n == window - 1 + window % 2 and w.centres == pytest.approx(T[w.starts + w.n // 2])
+    assert whole == pytest.approx(x[w.starts + w.n // 2], abs=1e-10), "every period and the mean: the states themselves"
+    a, b = 1.5 / w.length, 3.5 / w.length
+    parts = [signal(x, first, last, window=window)[1] for first, last in ((0.0, a), (a, b), (b, 1.0))]
+    assert sum(parts) == pytest.approx(whole, abs=1e-10)
+
+
+@pytest.mark.parametrize("detrend", [False, True])
+def test_a_band_holds_nothing_of_a_constant_or_a_trend(detrend):
+    for x in (np.full(N, 250.0), 250 + 0.3 * np.arange(N)):
+        assert np.abs(signal(x, 1 / (40 * DT), 1.0, window=41, detrend=detrend)[1]).max() < 1e-10
+
+
+def test_a_band_keeps_its_oscillation_and_no_other():
+    n = 41
+    gain = {}
+    for j in (3, 4, 5, 6, 7, 8, 9):
+        x = np.cos(2 * np.pi * j * np.arange(N) / n + 0.7)
+        w, y = signal(x, 5 / (n * DT), 7 / (n * DT), window=n)
+        gain[j] = np.linalg.lstsq(x[w.starts + n // 2][:, None], y, rcond=None)[0][0]
+        assert y == pytest.approx(gain[j] * x[w.starts + n // 2], abs=1e-10), "no shift in time"
+    assert list(gain.values()) == pytest.approx([0, 0.25, 0.75, 1, 0.75, 0.25, 0], abs=1e-10)       # three terms of a Hann window
+
+
+def test_a_signal_on_too_few_pixels_is_refused():
+    def why(pixels, first, last):
+        sel = selection(T, dict(role="x", first=0, last=N - 1), dict(role="reduce", op="sum", first=first, last=last), value="signal", window=9)
+        info = types.SimpleNamespace(times=T)
+        return display.crowded(info, sel, dict(x=dict(coordinate="time"), y=None), pixels, 100)
+    fast, slow = (0.4 / DT, 0.5 / DT), (0.0, 0.1 / DT)
+    assert not why(200, *fast) and not why(200, *slow)
+    assert "slower ones" in why(60, *fast) and not why(60, *slow)
+
+
+def test_the_shortest_window_a_slider_offers_has_a_signal():
+    s = State(BEN2)
+    s.set_frequency(True)
+    s.spec_value = "signal"
+    s.settle()
+    for how in (lambda: s.set_window(0.0), lambda: setattr(s, "window", periods.LEAST)):
+        s.window = None
+        how()
+        w = periods.windows(BEN2.times, s.selection())
+        assert w.n == s.states == periods.LEAST - 1 and w.f.size
+    with pytest.raises(SelectionError, match="at least"):
+        periods.windows(BEN2.times, {**s.selection(), "window": periods.LEAST - 2})
+    with pytest.raises(SelectionError, match="at least"):      # what is no signal keeps its own
+        periods.windows(BEN2.times, {**s.selection(), "value": "power", "window": periods.LEAST - 1})
+
+
+def test_the_signal_takes_the_place_of_the_quantity():
+    s = State(BEN2)
+    before = s.selection()
+    s.set_frequency(True)
+    s.spec_value = "signal"
+    assert s.settle() and s.role["frequency"] == "reduce" and s.role["time"] == "slice" and s.track == "time"
+    assert not s.waves and not s.signed and wording.units(s) == s.q.units, "with its mean, a temperature is positive"
+    s.quantity = "temperature"
+    f = periods.frequencies(s.states, s.dt, detrend=True)
+    s.rng["frequency"] = [f[2], f[4]]
+    assert s.signed and wording.title(s)[0].startswith("Air temperature, ") and " to " in wording.title(s)[0]
+    sel = s.selection()
+    assert sel["value"] == "signal" and sel["frequency"] == dict(role="reduce", op="sum", first=f[2], last=f[4])
+    assert periods.windows(BEN2.times, sel).f == pytest.approx(f[2:5]) and s.states % 2 == 1
+    assert not s.allowed("frequency", "x")[0] and not s.allowed("time", "mean")[0] and not s.allowed("longitude", "max")[0]
+    assert s.allowed("time", "x")[0] and s.allowed("longitude", "mean")[0]
+    lay = display.build(BEN2, sel, 948, 474)
+    assert lay["kind"] == "field" and not lay["phase"] and not lay["log"]
+    s.set_frequency(False)
+    assert {k: v for k, v in s.selection().items() if k != "quantity"} == {k: v for k, v in before.items() if k != "quantity"}
+    s.set_frequency(True)                      # F alone compares the two
+    assert s.signal and s.selection() == sel
+    for change, why in ((dict(time=dict(role="reduce", first=0, last=5)), "slice or an axis"), (dict(frequency=dict(role="x")), "its sum"),
+                        (dict(longitude=dict(role="reduce", op="max")), "only the means"), (dict(domain="spectral"), "coefficients")):
+        with pytest.raises(SelectionError, match=why):
+            periods.check({**sel, **change})
+
+
+# -- what a range leaves out -------------------------------------------------------------
+
+@pytest.mark.parametrize("domain", ["grid", "spectral"])
+@pytest.mark.parametrize("detrend", [False, True])
+@pytest.mark.parametrize("time", [dict(role="reduce", op="mean", first=0, last=N - 1), dict(role="x", first=0, last=N - 1)])
+def test_what_lies_beyond_a_range_completes_the_sum(domain, detrend, time):
+    rng = np.random.default_rng(5)
+    x = 250 + rng.normal(size=N) + 0.1 * np.arange(N) + 1j * rng.normal(size=N) * (domain == "spectral")
+    more = dict(window=32, domain=domain, detrend=detrend)
+    first, last = 3.5 / (32 * DT), 7.5 / (32 * DT)
+    axis = periods.windows(T, selection(T, time, dict(role="x", first=first, last=last, beyond=True), **more))
+    whole = periods.windows(T, selection(T, time, dict(role="reduce", op="sum"), **more))
+    shown = periods.windows(T, selection(T, time, dict(role="reduce", op="sum", first=first, last=last), **more))
+    low, high = axis.hidden
+    assert sorted([*low, *shown.f, *high]) == pytest.approx(whole.f), "each of the window's own once, no fit and no mean"
+    parts = [transform(x, dataclasses.replace(whole, f=f, hidden=()))[1].sum(axis=1) for f in (low, shown.f, high)]
+    assert sum(parts) == pytest.approx(transform(x, whole)[1].sum(axis=1), rel=1e-12)
+    assert transform(x, axis)[1].sum(axis=1) == pytest.approx(parts[1], rel=1e-12), "nor do the cells between change"
+
+
+def test_the_axis_of_a_range_has_a_cell_to_each_side():
+    s = State(W5)
+    s.set_frequency(True)
+    s.set_role("frequency", "x")
+    s.spec_value = "power"
+    assert "beyond" not in s.selection()["frequency"]
+    f = periods.frequencies(s.states, s.dt, detrend=True)
+
+    def axis(first, last):
+        s.rng["frequency"] = [first, last]
+        return display.build(W5, s.selection(), 948, 474)["x"]
+    both = axis(f[2], f[9])
+    assert np.isnan(both["positions"][[0, -1]]).all() and both["positions"][1:-1] == pytest.approx(f[2:10])
+    assert (np.diff(both["edges"]) > 0).all() and len(both["cuts"]) == 2 and (both["apart"], both["rest"]) == (1, 1)
+    names = [t for _, t in display.ticks(both, 948)]
+    assert names[0] == "slower" and names[-1] == "faster" and "mean" not in names
+    assert wording.samples(dict(x=both, y=None), s.selection()) == "8 periods"
+    fast = axis(0.0, f[9])                         # the mean and the fit are on it: nothing slower is left out
+    assert fast["positions"][0] == 0 and np.isnan(fast["positions"][-1]) and (fast["apart"], fast["rest"]) == (2, 1)
+    assert not np.isnan(axis(0.0, s.full_ranges()["frequency"][1])["positions"]).any()
+    s.spec_value = "amplitude"
+    assert not np.isnan(axis(f[2], f[9])["positions"]).any(), "magnitudes do not add up"
+    text = wording.unseen_text(s, [(2, f[0], "slower", 0.624), (1, f[10], "faster", None)])
+    assert text.startswith("power not shown: 62% in 2 slower periods to ") and ", 1 faster period to " in text
+
+
+# -- what a period is ----------------------------------------------------------------------
+
+def test_the_slice_says_what_its_period_is_and_snaps():
+    s = State(BEN2)
+    s.set_frequency(True)
+    one = 1 / (s.states * s.dt)
+    for cycles, status, text in ((0, "mean", "of the window"), (0.6, "fitted", "fitted: 0.6 cycle seen"), (3, "native", f"native 3 of {s.states // 2}"),
+                                 (3.4, "between", "between native 3 and 4")):
+        s.value["frequency"] = cycles * one
+        assert wording.value_text(s, "frequency")[1] == text
+        assert periods.windows(s.info.times, s.selection()).status().tolist() == [status]
+    s.snap = True
+    for cycles, near in ((0, 0), (0.6, 0.5), (0.9, 1), (3.4, 3), (3.6, 4)):
+        s.value["frequency"] = cycles * one
+        assert s.frequency() * s.states * s.dt == pytest.approx(near)
+        assert s.selection()["frequency"]["value"] == s.frequency()
+    s.value["frequency"] = one
+    s.play("frequency")
+    seen = set()
+    for _ in range(300):
+        s.advance("frequency", 0.05, 10.0, False)
+        seen.add(round(s.frequency() * s.states * s.dt, 9))
+    assert seen <= {0.5, *map(float, range(1, s.states // 2 + 1))} and len(seen) > 5, "it plays from one to the next"
+
+
+def test_the_fit_stands_alone_on_the_track():
+    f = np.array([0.5, 1, 2, 3, 4])
+    mask = display.dial(f, [4.0, 4, 4, 4, 4], 400, 15, lambda v: v / 4, slowest=1.0)
+    filled = mask[-1] > 0
+    assert filled[100:399].all() and filled[48:52].any() and not filled[56:96].any() and not filled[:44].any()
+    assert display.dial(f, [4.0, 4, 4, 4, 4], 400, 15, lambda v: v / 4)[-1][50:].all()
+
+
 def test_what_has_no_frequencies():
     uneven = np.delete(T, 7)
     for times, sel, why in ((uneven, selection(uneven), "even intervals"), (T[:5], selection(T[:5]), "at least"),
@@ -541,7 +715,7 @@ def test_the_axis_has_a_cell_to_each_frequency_and_round_periods():
     assert set(range(count)) >= set(lay["ix"].tolist()) and lay["ix"].min() == 0
     assert (lay["ix"] == 0).sum() == pytest.approx(periods.MEAN * 948, abs=1), "the mean has a cell of its own"
     names = [t for _, t in display.ticks(lay["x"], 948)]
-    assert {"mean", "20 d", "10 d", "1 d", "5 h"} <= set(names) and "50 d" not in names and names[0] == "mean"
+    assert {"mean", "fitted", "10 d", "1 d", "5 h"} <= set(names) and "20 d" not in names and names[:2] == ["mean", "fitted"]
     at = [x for x, _ in display.ticks(lay["x"], 948)]
     assert np.diff(at).min() >= 38
     assert (np.diff(lay["x"]["edges"]) > 0).all() and (np.diff(lay["x"]["display"]) > 0).all()
@@ -648,6 +822,15 @@ def test_the_command_line_opens_a_spectrogram(seen):
     sel = s.selection()
     assert sel["window"] == 96 and sel["time"]["role"] == "x" and s.role["longitude"] == "slice"
     assert (sel["frequency"]["first"], sel["frequency"]["last"]) == (pytest.approx(1 / (3 * DAY)), pytest.approx(1 / (6 * HOUR)))
+
+
+def test_the_command_line_opens_the_signal_of_a_band(seen):
+    assert main(["viewer", str(EXAMPLES / "W5.trop"), "--quantity", "zeta", "--value", "signal", "--sum", "frequency=1d:3d",
+                 "--window", "8d"]) == 0
+    s = seen["state"]
+    assert s.signal and s.role["time"] == "slice" and s.states % 2 == 1
+    sel = s.selection()
+    assert sel["value"] == "signal" and sel["frequency"]["first"] == pytest.approx(1 / (3 * DAY))
 
 
 def test_the_command_line_opens_coherence_and_waves(seen):

@@ -9,7 +9,8 @@ downward, linear in sigma by default (cells bounded by the archive's layer
 interfaces, the Viewer's rule) or logarithmic (edges at midpoints in ln sigma).
 Degree and order are drawn on a logarithmic axis, one cell to each number; 0, which has
 no logarithm, has a cell of its own set before 1. Frequency is logarithmic too, with a cell to each frequency of
-the window, one before them for the mean, and its ticks at round periods; that of coefficients runs from the fastest wave to the west to the
+the window and its ticks at round periods. Cells that are no frequency of the window have their names for ticks and a line where they end:
+the mean, the oscillation fitted at half a cycle, and at the ends of a range of power the sums of what lies beyond it; that of coefficients runs from the fastest wave to the west to the
 fastest to the east and is linear. Latitude and longitude are continuous: an axis along them is evaluated at
 uniformly spaced sample centres, one per pixel unless the frame's work budget
 asks for fewer (a selection that also expands many saved states or levels).
@@ -73,7 +74,7 @@ def axis_counts(info, sel, pixels: dict, budget: int = DEFAULT_BUDGET):
     cont = {}
     if "frequency" in sel:                   # each transform is two fields, and a quantity not linear all its states
         w = periods.windows(info.times, sel)
-        fixed_cost = 2 * w.starts.size * w.f.size
+        fixed_cost = 2 * w.starts.size * (1 if sel.get("value") == "signal" else w.f.size)
         if not q.linear or surface(sel):
             fixed_cost = max(fixed_cost, w.last - w.first + 1)
     for c in coordinates(sel):
@@ -111,25 +112,10 @@ def axis_spec(info, sel, c, n=None, sigma_scale="linear"):
         edges = np.concatenate([[-2 * w, -w], np.log(pos[1:] + 0.5)])
         first = int(c == "degree" and sel["quantity"] == "kinetic_energy")       # the wind has no degree 0
         return dict(coordinate=c, positions=pos, display=np.concatenate([[-1.5 * w], np.log(pos[1:])]), edges=edges,
-                    range=(edges[first], edges[-1]), label=COORDINATES[c].label, uniform=False, apart=1)
+                    range=(edges[first], edges[-1]), label=COORDINATES[c].label, uniform=False, apart=1,
+                    cuts=[] if first else [(edges[1], w)])
     if c == "frequency":
-        every = periods.windows(info.times, sel).f
-        signed, mean = sel.get("domain") == "spectral", bool((every == 0).any())
-        f = every if signed else every[every > 0]
-        if f.size == 0:                        # the range holds the mean alone
-            return dict(coordinate=c, positions=every, display=np.zeros(1), edges=np.array([-0.5, 0.5]), range=(-0.5, 0.5),
-                        label="Period", uniform=False, signed=False, mean=0.0)
-        disp = f.copy() if signed else np.log(f)
-        mid = (f[1:] + f[:-1]) / 2             # halfway between frequencies; those of the slowest waves meet at 0
-        half = (f[1] - f[0]) / 2 if f.size > 1 and f[0] * f[1] > 0 else np.abs(f[f != 0]).min() / 2 if f.any() else 1.0
-        edges = np.concatenate([[f[0] - half], mid, [f[-1] + half]])
-        edges = edges if signed else np.log(edges)
-        if mean and not signed:                # its cell is as wide as its place on the slider
-            w = (edges[-1] - edges[0]) * periods.MEAN / (1 - periods.MEAN)
-            disp, edges = np.concatenate([[edges[0] - w / 2], disp]), np.concatenate([[edges[0] - w], edges])
-        spec = dict(coordinate=c, positions=every, display=disp, edges=edges, range=(edges[0], edges[-1]), label="Period",
-                    uniform=False, signed=signed)
-        return dict(spec, mean=float(disp[every == 0][0]), apart=int(not signed)) if mean else spec
+        return frequency_spec(periods.windows(info.times, sel))
     if info.gridded and c in ("longitude", "latitude"):
         pos, _ = native_nodes(info)[c == "longitude"]
         lo, hi = (-180.0, 180.0) if c == "longitude" else (-90.0, 90.0)
@@ -184,6 +170,56 @@ def axis_spec(info, sel, c, n=None, sigma_scale="linear"):
                 range=(edges[-1], edges[0]),          # downward: largest sigma at the bottom
                 label=info.vertical_label[:-1] + (", log scale)" if sigma_scale == "log" else ")"),
                 uniform=False, scale=sigma_scale, linear=info.gridded)
+
+
+def frequency_spec(w):
+    """The axis of the frequencies of the windows ``w``. ``positions`` is NaN for a sum of what lies beyond the range;
+    ``cuts``: where cells of another kind begin, with the width of the narrower neighbour; ``names``: what they are."""
+    every, signed, kind = w.f, w.signed, w.status()
+    mean = bool((every == 0).any())
+    f = every if signed else every[every > 0]
+    if f.size == 0:                            # the range holds the mean alone
+        disp, edges = np.zeros(1), np.array([-0.5, 0.5])
+    else:
+        disp = f.copy() if signed else np.log(f)
+        mid = (f[1:] + f[:-1]) / 2             # halfway between frequencies; those of the slowest waves meet at 0
+        half = (f[1] - f[0]) / 2 if f.size > 1 and f[0] * f[1] > 0 else np.abs(f[f != 0]).min() / 2 if f.any() else 1.0
+        edges = np.concatenate([[f[0] - half], mid, [f[-1] + half]])
+        edges = edges if signed else np.log(edges)
+    wide = (edges[-1] - edges[0]) * periods.MEAN / (1 - periods.MEAN)        # as the mean has on the slider
+    low, high = ([p.size > 0 for p in w.hidden] or [False, False])
+    for there, of in ((mean and not signed and f.size > 0, None), (low, "beyond")):
+        if there:
+            disp, edges = np.concatenate([[edges[0] - wide / 2], disp]), np.concatenate([[edges[0] - wide], edges])
+        if there and of:
+            every, kind = np.concatenate([[np.nan], every]), np.concatenate([[of], kind])
+    if high:
+        disp, edges = np.concatenate([disp, [edges[-1] + wide / 2]]), np.concatenate([edges, [edges[-1] + wide]])
+        every, kind = np.concatenate([every, [np.nan]]), np.concatenate([kind, ["beyond"]])
+    own, size = kind == "native", np.diff(edges)
+    names = [(float(disp[i]), "mean" if kind[i] == "mean" else "fitted" if kind[i] == "fitted" else
+              "rest" if signed else "slower" if i == 0 else "faster")
+             for i in np.flatnonzero(~own) if kind[i] in ("mean", "beyond") or not signed]
+    out = dict(coordinate="frequency", positions=every, display=disp, edges=edges, range=(edges[0], edges[-1]), label="Period",
+               uniform=False, signed=signed, names=names, longest=float(1 / np.abs(every[own]).min()) if own.any() else 0.0,
+               shortest=float(1 / np.abs(every[own]).max()) if own.any() else 0.0,
+               cuts=[(float(edges[i + 1]), float(min(size[i], size[i + 1]))) for i in np.flatnonzero(kind[1:] != kind[:-1])])
+    first = int(own.argmax()) if own.any() else own.size
+    return dict(out, apart=0 if signed else first, rest=int(high)) | (dict(apart=int(low)) if signed else {})
+
+
+def crowded(info, sel, lay, pw: int, ph: int) -> str:
+    """Why a signal cannot be drawn along time here: more states than pixels, and oscillations too fast for the pixels to tell,
+    which would show as slower ones. Empty when it can."""
+    a = next((a for a in ("x", "y") if lay[a] is not None and lay[a]["coordinate"] == "time"), None)
+    if sel.get("value") != "signal" or a is None:
+        return ""
+    w, n = periods.windows(info.times, sel), pw if a == "x" else ph
+    every = w.starts.size / n * w.dt           # between the states two pixels show
+    if every <= w.dt or 2 * every * (np.abs(w.f).max() + 2 / w.length) < 1:
+        return ""
+    return (f"{w.starts.size} states on {n} pixels would show these oscillations as slower ones: choose a shorter range of time, "
+            "or leave out the fastest periods")
 
 
 def pixel_map(spec, npx: int) -> np.ndarray:
@@ -273,7 +309,7 @@ def build(info, sel, pw: int, ph: int, budget: int = DEFAULT_BUDGET, sigma_scale
     elif lay["kind"] == "line":
         spec, npx = (sx, pw) if sx is not None else (sy, ph)
         lay["line"] = line_geometry(spec, npx)
-        lay["apart"] = spec.get("apart", 0)
+        lay["apart"], lay["rest"] = spec.get("apart", 0), spec.get("rest", 0)
         n = spec["positions"].size                 # mark the discrete samples when they are few
         lay["dots"] = COORDINATES[spec["coordinate"]].discrete and not spec.get("along") and n <= 200
     return lay
@@ -322,14 +358,21 @@ def wavelength_ticks(spec, npx: int, radius: float, gap: int = 62):
     return spaced(groups[:2] if len(groups[0]) + len(groups[1]) > 2 else groups, gap)
 
 
-def dial(f, v, w: int, h: int, frac):
+def dial(f, v, w: int, h: int, frac, slowest: float = 0.0):
     """The spectrum ``v`` at the frequencies ``f`` as a mask (h, w) of coverage from 0 to 255, its largest value as
-    high as the mask; ``frac`` gives the place of a frequency along the width."""
+    high as the mask; ``frac`` gives the place of a frequency along the width. What is fitted below ``slowest``, the first
+    of the window's own, stands alone: nothing is drawn from one to the other."""
     x = np.array([frac(a) for a in f]) * w
     c = np.arange(w) + 0.5
     v = np.nan_to_num(np.asarray(v, dtype=np.float64))
     top = np.interp(c, x, v)
     top[c < x[0]] = 0                          # where the mean has its place
+    fitted = np.abs(f) < slowest * (1 - 1e-6)
+    for i in np.flatnonzero(fitted):           # a bar of three pixels
+        near = [x[j] for j in (i - 1, i + 1) if 0 <= j < x.size]
+        top[(c > min(x[i], *near)) & (c < max(x[i], *near))] = 0
+    for i in np.flatnonzero(fitted):
+        top[np.abs(c - x[i]) <= 1.5] = v[i]
     np.maximum.at(top, np.clip(x.astype(int), 0, w - 1), v)       # a narrow peak between two pixels stays
     top *= h / max(float(v.max(initial=0.0)), 1e-300)
     up = h - 1 - np.arange(h)[:, None]
@@ -337,24 +380,26 @@ def dial(f, v, w: int, h: int, frac):
 
 
 def period_ticks(spec, npx: int, gap: float):
-    """(pixel, text) of round periods along an axis of frequency, and of the mean; of a signed one, on both sides of 0."""
+    """(pixel, text) of round periods along an axis of frequency and of the ``names`` on it; of a signed one, on both sides of 0."""
     d0, d1 = spec["range"]
     signed = spec["signed"]
     groups = [[], [], []]
-    f = np.abs(spec["positions"])
-    longest = 1.0001 / f[f > 0].min() if f.any() else 0.0
     for unit in (3600.0, 86400.0):
         for e in range(6):
             for m in (1, 2, 3, 5, 7):
                 P = m * 10 ** e * unit
-                if P > longest or unit == 3600.0 and P >= 86400 or unit == 86400.0 and P < 86400:
+                if not 0.9999 * spec["shortest"] <= P <= 1.0001 * spec["longest"] or unit == 3600.0 and P >= 86400 or unit == 86400.0 and P < 86400:
                     continue
                 for sign in (1, -1) if signed else (1,):
                     d = sign / P if signed else -math.log(P)
                     if min(d0, d1) <= d <= max(d0, d1):
                         groups[0 if m == 1 else 1 if m in (2, 5) else 2].append(((d - d0) / (d1 - d0) * npx, periods.period_text(P)))
     still = -d0 / (d1 - d0) * npx if signed else 0     # the fast ones first, which lie apart
-    out = [((spec["mean"] - d0) / (d1 - d0) * npx, "mean")] if spec.get("mean") is not None else []
+    out = []
+    for d, text in sorted(spec["names"], key=lambda n: n[1] == "fitted"):
+        x = (d - d0) / (d1 - d0) * npx
+        if all(abs(x - o[0]) >= gap for o in out):
+            out.append((x, text))
     for t in (t for g in groups for t in sorted(g, key=lambda t: -abs(t[0] - still))):
         if all(abs(t[0] - o[0]) >= gap for o in out):
             out.append(t)
@@ -411,6 +456,6 @@ def ticks(spec, npx: int, max_ticks: int = 8, gap: float = 38):
     return out
 
 
-__all__ = ["build", "dial", "ticks", "value_ticks", "wavelength_ticks", "level_text", "nice_step", "axis_spec", "pixel_map",
+__all__ = ["build", "crowded", "dial", "frequency_spec", "ticks", "value_ticks", "wavelength_ticks", "level_text", "nice_step", "axis_spec", "pixel_map",
            "pixel_bracket", "nearest_bracket", "line_geometry", "log_ticks", "axis_counts", "expanded_count", "SIGMA_SCALES",
            "DEFAULT_BUDGET", "has_vertical"]

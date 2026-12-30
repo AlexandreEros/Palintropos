@@ -32,7 +32,7 @@ PRESSURES = dict(hPa=100.0, mbar=100.0, kPa=1000.0, bar=1.0e5, Pa=1.0)
 HEIGHTS = dict(km=1000.0, m=1.0)
 SPECTRAL = DOMAINS["horizontal"]["spectral"]
 #: what the values of a spectrum or of oscillations are, by the name an option gives it
-VALUES = dict(power="power", magnitude="amplitude", coherence="coherence")
+VALUES = dict(power="power", magnitude="amplitude", coherence="coherence", signal="signal")
 
 
 def coordinate(text: str) -> tuple[str, str | None]:
@@ -145,8 +145,10 @@ class Opening:
     def _show(self, state) -> None:
         """Bring the values, the window and the point to those asked for."""
         v = VALUES[self.value]
-        if not state.waves:
+        if not state.waves and not state.periodic:
             raise ValueError(f"--value {self.value} is of a spectrum (degree, order) or of oscillations (frequency)")
+        if state.spectral and v == "signal":
+            raise ValueError("a signal is of the field, not of its coefficients")
         if state.spectral and (v == "coherence" or v == "amplitude" and SPECTRA[state.quantity].ke):
             raise ValueError("coherence with a point is of the field, not of its coefficients" if v == "coherence" else
                              "kinetic energy has no phase: it is a sum of squares")

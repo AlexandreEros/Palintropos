@@ -1380,6 +1380,7 @@ examples:
   tropoi viewer RUN --quantity kinetic_energy --x degree --sum order
   tropoi viewer RUN --quantity zeta --slice frequency=14.5d --mean time=400:600
   tropoi viewer RUN --quantity zeta --x time --y frequency --window 60d --slice latitude=60
+  tropoi viewer RUN --quantity zeta --value signal --sum frequency=10d:20d
 """
 
 _TOP_EXAMPLES = """\
@@ -1534,13 +1535,13 @@ def build_parser() -> argparse.ArgumentParser:
                                        "(repeatable)"),
             ("min", "C[=FIRST:LAST]", "Minimum over C (repeatable)"),
             ("max", "C[=FIRST:LAST]", "Maximum over C (repeatable)"),
-            ("sum", "C[=FIRST:LAST]", "Sum the power over degree, order or frequency; the last takes a range of "
-                                      "periods (repeatable)")):
+            ("sum", "C[=FIRST:LAST]", "Sum the power, or the signal, over degree, order or frequency; the last takes a "
+                                      "range of periods (repeatable)")):
         opening.add_argument("--" + role, dest="role_" + role, metavar=value, help=text,
                              action="append", default=None)
-    opening.add_argument("--value", choices=("power", "magnitude", "coherence"), default=None,
+    opening.add_argument("--value", choices=("power", "magnitude", "coherence", "signal"), default=None,
                          help="What a spectrum or an oscillation shows; coherence is with a point, over the windows "
-                              "of a range of time")
+                              "of a range of time; signal is the quantity itself with only the periods of --sum frequency in it")
     opening.add_argument("--window", default=None, metavar="T",
                          help="Length of the window frequencies are found in: 60d, 12h or a number of saved states")
     opening.add_argument("--detrend", action="store_true",

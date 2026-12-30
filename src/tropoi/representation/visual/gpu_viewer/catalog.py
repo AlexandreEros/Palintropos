@@ -52,7 +52,7 @@ def coordinates(sel) -> tuple:
 
 def waves(sel) -> bool:
     """The values are power, magnitude or coherence, of coefficients or of frequencies, not those of the quantity."""
-    return sel.get("domain") == "spectral" or "frequency" in sel
+    return sel.get("domain") == "spectral" or "frequency" in sel and sel.get("value") != "signal"
 
 
 NO_VERTICAL_MEAN = ("no vertical mean: this archive does not record its layer interfaces, which the "

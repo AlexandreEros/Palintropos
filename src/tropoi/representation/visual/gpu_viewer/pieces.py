@@ -22,7 +22,7 @@ from .state import DERIVED, FLUXES, ROLE_BUTTONS, STORED, SURFACE, here
 from .surfaces import SURFACES
 from .theme import ACCENT, BACKGROUND, BORDER, COORDINATE, DIM, ON_ACCENT, PANEL, PLOT, RAISED, SOFT, TEXT, WELL
 from .wording import (axis_note, description, op_text, quantity_text, reduction_text, row_text, run_text, speed_text,
-                      title, units, value_text)
+                      title, units, unseen_text, value_text)
 
 PLAY = {False: "▶", True: "❚❚"}     # the button that plays a slice, by whether it is playing
 DIAL = 15                           # height of the spectrum above the track of frequency
@@ -97,7 +97,7 @@ class Piece:
 
 def brief(name):
     """A title without what the line under it also says, or the plot shows: a point is marked there."""
-    return re.sub(" of its (oscillations|temporal mean)| with .*", "", name)
+    return re.sub(r", .*\d [dh]\b.*", ", filtered", re.sub(" of its (oscillations|temporal mean)| with .*", "", name))
 
 
 class Plot(Piece):
@@ -150,9 +150,11 @@ class Plot(Piece):
                 ticks, label = [], ""
             c_ = next((k for k, role in s.role.items() if role == a), None) if spec is not None else None
             self.axis(a, ticks, label, kind == "line", c_, parts)
-            if spec is not None and spec.get("apart") and spec["range"][0] == spec["edges"][0]:    # where the cell of 0 ends
-                cut = (spec["edges"][1] - spec["range"][0]) / (spec["range"][1] - spec["range"][0]) * n
-                c.rect("cut:" + a, (p.x + cut, v.y, 1, v.h) if a == "x" else (p.x, v.bottom - cut, p.w, 1), SOFT, 5)
+            for i, (at_, wide) in enumerate(spec.get("cuts", ()) if spec is not None else ()):      # where cells of another kind begin
+                scale = n / (spec["range"][1] - spec["range"][0])
+                cut = (at_ - spec["range"][0]) * scale
+                if wide * scale >= 4:          # not among cells as thin as the line
+                    c.rect(f"cut:{a}{i}", (p.x + cut - 1, v.y, 3, v.h) if a == "x" else (p.x, v.bottom - cut - 1, p.w, 3), BACKGROUND, 5)
         if lay["panels"]:
             for k, (x, text) in enumerate(display.wavelength_ticks(lay["x"], p.w, s.info.radius)):
                 c.rect(f"l{k}", (p.x + x, v.y - 5, 1, 4), DIM)
@@ -271,7 +273,9 @@ class Plot(Piece):
                 c.text("ylabel", box.cx, box.y - 9, label, 8, SOFT, turn=-90)
 
 
-SPARE = r" \(native [^)]*\)|, strength: magnitude| · interpolated first(?= · )| geopotential(?= height)"      # what a long line leaves out
+# what a long line leaves out
+SPARE = (r" \(native [^)]*\)|(?:(?<=er period)|(?<=er periods)) to [\d.]+ [dh]|, strength: magnitude| · interpolated first(?= · )"
+         r"| geopotential(?= height)|(?:no chance level · )?fitted: (?=\S+ cycle seen)|power (?=not shown)")
 
 
 class About(Piece):
@@ -291,6 +295,8 @@ class About(Piece):
         if fr["lay"]["phase"]:
             about.append("colour: lead" if s.waves and s.spec_value == "coherence" else
                          "colour: phase, strength: magnitude")
+        if self.st.get("unseen") and fr["lay"]["kind"] != "value":
+            about.append(unseen_text(s, self.st["unseen"]))
         if fr["legend"]:
             about.append(fr["legend"] if fr["legend"].startswith("Streamlines") else "Lines: " + fr["legend"])
         return " · ".join(about)
@@ -393,7 +399,7 @@ class Track(Piece):
 
     def dial(self, s, track):
         """The spectrum of the plot, above the track of frequency."""
-        mask = display.dial(*self.st["dial"], self.texture.width, DIAL, lambda v: s.frac("frequency", v))
+        mask = display.dial(*self.st["dial"], self.texture.width, DIAL, lambda v: s.frac("frequency", v), 1 / (s.states * s.dt))
         white = np.full((*mask.shape, 4), 255, np.uint8)
         white[..., 3] = mask[::-1]             # OpenGL's rows start at the bottom
         gl.glBindTexture(self.texture.target, self.texture.id)
@@ -440,11 +446,14 @@ class Track(Piece):
         self.chip(k, chips[k], s.name(k))
         value, note = value_text(s, k)
         c.text("big", x + 106, y - 8, value, 13, TEXT, bold=True, room=track.x - x - 116)
-        c.text("note", x + 106, y + 12, note, 8, SOFT, room=track.x - x - 116)
+        c.text("note", x + 106, y + 12, note, 8, SOFT, room=track.x - x - 116,
+               brief=re.sub(r"(?<=st)ward|(?<=between) native|(?<=cycle) seen", "", note))
         if k == "frequency" and st.get("dial") is not None:
             self.dial(s, track)
-        f = s.frac(k)
+        f = s.frac(k, s.frequency() if k == "frequency" else None)
         self.slider("track", track, [(0.0, f)], [f], 24, COORDINATE[k])
+        if k == "frequency" and not s.spectral and not s.detrend:       # where the window's own frequencies begin
+            c.rect("own", (track.x + s.frac(k, 1 / (s.states * s.dt)) * track.w - 3, track.y - 2, 4, track.h + 4), PANEL, 4)
         for j, (g, text) in enumerate(self.ticks(s, k)):
             c.rect(f"m{j}", (track.x + g * track.w, track.bottom + 5, 1, 4), DIM)
             c.text(f"mt{j}", track.x + g * track.w, track.bottom + 18, text, 7.5, SOFT, "center")
@@ -461,12 +470,14 @@ class Track(Piece):
         """(fraction of the track, text): round values of its coordinate."""
         info = s.info
         if k == "frequency":
-            lo, hi = s.slowest(), 0.5 / s.dt
+            lo, hi, one = s.slowest(), 0.5 / s.dt, 1 / (s.states * s.dt)
             d0, d1 = (-hi, hi) if s.spectral else (float(np.log(lo)), float(np.log(hi)))
             if s.has_mean and not s.spectral:
                 d0 -= (d1 - d0) * periods.MEAN / (1 - periods.MEAN)
-            spec = dict(coordinate=k, signed=s.spectral, positions=np.array([lo]), range=(d0, d1),
-                        mean=(0.0 if s.spectral else d0) if s.has_mean else None)
+            names = [(0.0 if s.spectral else d0, "mean")] * s.has_mean
+            if lo < one and not s.spectral:
+                names.append((float(np.log(lo * one)) / 2, "fitted"))
+            spec = dict(coordinate=k, signed=s.spectral, longest=1 / one, shortest=1 / hi, range=(d0, d1), names=names)
             return display.ticks(spec, 1, gap=0.085)
         if k == "time":
             t = info.times
@@ -615,10 +626,11 @@ class Panel(Piece):
         axis = levels and s.role["vertical"] in ("x", "y")
         self.button("sigma", self.boxes["sigma"], "Log axis", s.sigma_scale == "log" and there and now != "height", there and now != "height")
         self.button("smooth", self.boxes["smooth"], "Smooth", st["smooth"] and levels, axis)
-        self.button("snap", self.boxes["snap"], "Snap", s.snap and levels, levels and not s.info.gridded)
+        can = levels and not s.info.gridded or s.role["frequency"] == "slice"
+        self.button("snap", self.boxes["snap"], "Snap", s.snap and can, can)
         weights = s.info.solver == "pe" and "ln_ps" in s.info.fields and now not in SURFACES
         self.button("mass", self.boxes["mass"], "pₛ-weighted", s.mass, weights)
-        if not s.waves:
+        if not s.waves and not s.periodic:
             return
         self.head("spectrum", y + 52, "Window" if s.periodic else "Spectrum")
         if s.periodic:
@@ -629,11 +641,11 @@ class Panel(Piece):
             self.button("detrend", self.boxes["detrend"], "Detrend", s.detrend, size=7.5)
             self.button("whole:window", self.boxes["whole:window"], "auto", s.window is None, size=7.5)
         values = [("power", "Power"), ("amplitude", "Magnitude and phase")] if s.spectral else [
-            ("power", "Power"), ("amplitude", "Magnitude, phase"), ("coherence", "Coherence")]
+            ("power", "Power"), ("amplitude", "Magnitude"), ("coherence", "Coherence"), ("signal", "Signal")]
         self.group("value", [self.boxes["value:" + v] for v, _ in values])
         for v, text in values:
             self.button("value:" + v, self.boxes["value:" + v], text, s.spec_value == v, plain=True)
-        self.button("log", self.boxes["log"], "Log scale" if s.spectral else "Log", s.spec_log and s.spec_value != "coherence", s.spec_value != "coherence")
+        self.button("log", self.boxes["log"], "Log scale" if s.spectral else "Log", s.spec_log, s.spec_value not in ("coherence", "signal"))
 
 
 class Status(Piece):
