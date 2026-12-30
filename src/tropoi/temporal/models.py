@@ -186,7 +186,11 @@ def build_swe_model(run_config: Mapping, *, topography_lm=None):
             lon_deg=float(run_config["mountain_lon_deg"]),
             width_deg=float(run_config["mountain_width_deg"]))
     elif topography_kind == "williamson5_cone":
-        topography = Topography.williamson5_cone(planet)
+        cone = {name: float(run_config[key]) for name, key in (
+            ("height_m", "w5_cone_height_m"), ("lat_deg", "w5_cone_lat_deg"),
+            ("lon_deg", "w5_cone_lon_deg"), ("radius_rad", "w5_cone_radius_rad"))
+            if key in run_config}
+        topography = Topography.williamson5_cone(planet, **cone)
     elif topography_kind == "flat":
         topography = None
     else:

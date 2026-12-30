@@ -152,9 +152,12 @@ def _require(name: str, value, *, lo: float | None = None,
 
 
 def williamson5_cone_elevation(lat: cp.ndarray, lon: cp.ndarray, *,
-                               height_m: float = W5_CONE_HEIGHT_M
+                               height_m: float = W5_CONE_HEIGHT_M,
+                               lat_rad: float = W5_CONE_LAT_RAD,
+                               lon_rad: float = W5_CONE_LON_RAD,
+                               radius_rad: float = W5_CONE_RADIUS_RAD
                                ) -> cp.ndarray:
-    """Analytic Williamson-5 cone elevation (m) at (lat, lon) radians.
+    """Analytic cone elevation (m) at (lat, lon) radians; Williamson 5's by default.
 
     The published definition (Williamson et al. 1992, case 5) uses the
     COORDINATE-PLANE angular distance — NOT great-circle distance —
@@ -170,10 +173,10 @@ def williamson5_cone_elevation(lat: cp.ndarray, lon: cp.ndarray, *,
     """
     lat = cp.asarray(lat, dtype=cp.float64)
     lon = cp.asarray(lon, dtype=cp.float64)
-    dlam = (lon - W5_CONE_LON_RAD + math.pi) % (2.0 * math.pi) - math.pi
-    r = cp.minimum(W5_CONE_RADIUS_RAD,
-                   cp.sqrt(dlam * dlam + (lat - W5_CONE_LAT_RAD) ** 2))
-    return float(height_m) * (1.0 - r / W5_CONE_RADIUS_RAD)
+    dlam = (lon - lon_rad + math.pi) % (2.0 * math.pi) - math.pi
+    r = cp.minimum(radius_rad,
+                   cp.sqrt(dlam * dlam + (lat - lat_rad) ** 2))
+    return float(height_m) * (1.0 - r / radius_rad)
 
 
 def _analyze_elevation(sh, analytic: cp.ndarray, *,
@@ -291,8 +294,13 @@ class Topography:
             residual = p.get("projection_residual")
             measured = ("" if residual is None
                         else f"; projection residual {residual:.3f}")
-            return (f"Williamson-5 cone (hs0={p.get('height_m'):g} m at "
-                    f"lat 30°, lon -90°, R0=pi/9{measured})")
+            place = ("lat 30°, lon -90°, R0=pi/9"
+                     if (p.get("lat_center_deg", 30.0), p.get("lon_center_deg", -90.0),
+                         p.get("radius_rad", W5_CONE_RADIUS_RAD))
+                     == (30.0, -90.0, W5_CONE_RADIUS_RAD)
+                     else f"lat {p['lat_center_deg']:g}°, lon {p['lon_center_deg']:g}°, "
+                          f"R0={p['radius_rad']:g} rad")
+            return f"Williamson-5 cone (hs0={p.get('height_m'):g} m at {place}{measured})"
         if self._preset == "imported":
             p = self._parameters
             sha = str(p.get("source_sha256") or "")[:12]
@@ -519,14 +527,15 @@ class Topography:
 
     @classmethod
     def williamson5_cone(cls, planet, *,
-                         height_m: float = W5_CONE_HEIGHT_M) -> "Topography":
-        """The canonical Williamson et al. (1992) case-5 conical mountain.
+                         height_m: float = W5_CONE_HEIGHT_M,
+                         lat_deg: float = 30.0, lon_deg: float = -90.0,
+                         radius_rad: float = W5_CONE_RADIUS_RAD) -> "Topography":
+        """A conical mountain; by default that of Williamson et al. (1992) case 5.
 
-        Geometry is fixed at the published values (hs0 = 2000 m, R0 = pi/9,
-        center (pi/6, 3*pi/2), coordinate-plane distance, wrapped longitude
-        — see :func:`williamson5_cone_elevation`); only the peak height is
-        overridable, for characterization runs (a zero-height experiment
-        uses :meth:`flat` instead).
+        The published values are hs0 = 2000 m, R0 = pi/9 and center
+        (pi/6, 3*pi/2), with coordinate-plane distance and wrapped longitude
+        (see :func:`williamson5_cone_elevation`). ``tropoi run swe --topography
+        cone`` sets all four.
 
         Projection policy: the analytic cone is evaluated at the planet's
         state-grid points and analyzed ONCE with the backend's own
@@ -549,7 +558,10 @@ class Topography:
         grid = planet.grid
         lat = cp.asarray(grid.point_latitudes, dtype=cp.float64)
         lon = cp.asarray(grid.point_longitudes, dtype=cp.float64)
-        analytic = williamson5_cone_elevation(lat, lon, height_m=height)
+        analytic = williamson5_cone_elevation(
+            lat, lon, height_m=height, radius_rad=radius_rad,
+            lat_rad=W5_CONE_LAT_RAD if lat_deg == 30.0 else math.radians(lat_deg),
+            lon_rad=W5_CONE_LON_RAD if lon_deg == -90.0 else math.radians(lon_deg))
 
         coeffs, synthesized, rel = _analyze_elevation(sh, analytic)
         if not (rel <= W5_CONE_MAX_PROJECTION_RESIDUAL):
@@ -565,9 +577,9 @@ class Topography:
         elev_max = float(synthesized.max())
         parameters = {
             "height_m": height,
-            "radius_rad": W5_CONE_RADIUS_RAD,
-            "lat_center_deg": 30.0,
-            "lon_center_deg": -90.0,
+            "radius_rad": radius_rad,
+            "lat_center_deg": lat_deg,
+            "lon_center_deg": lon_deg,
             "projection_residual": rel,
             "elevation_min_m": elev_min,
             "elevation_max_m": elev_max,

@@ -1,0 +1,36 @@
+schema = "palintropos.experiment/1"
+model = "swe"
+description = "Williamson et al. (1992) case 4: a low carried along a jet by an analytic forcing, u0 = 20 m/s."
+
+[planet]
+geometry = "ideal_sphere"
+radius_m = 6371220.0
+angular_velocity_rad_s = 7.292e-5
+gravity_m_s2 = 9.80616
+axis_angle_deg = 0.0
+
+[initial]
+scenario = "translating_low"
+
+[initial.parameters]
+u0 = 20.0
+gh0 = 100000.0
+depth = -0.03
+sigma = 162.3697771536
+lon_deg = -105.0
+lat_deg = 45.0
+
+[physics]
+forcing = "translating_low"
+
+[discretization]
+grid = "latlon"
+l_max = 63
+nlat = 96
+nlon = 192
+
+[time]
+duration = "5 d"
+
+[output]
+snapshot_interval = "1 h"

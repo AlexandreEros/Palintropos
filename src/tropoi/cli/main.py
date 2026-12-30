@@ -439,8 +439,10 @@ def add_swe_arguments(parser: argparse.ArgumentParser) -> None:
         "--topography", choices=sorted(SWE_TOPOGRAPHIES), default=None,
         help="Fixed bottom topography [default: flat]. 'mountain' is one "
              "smooth Gaussian mountain, band-limited at the model "
-             "truncation; its resolved parameters participate in the "
-             "scientific run identity.")
+             "truncation; 'cone' is Williamson case 5's sharp cone, with "
+             "--mountain-width-deg its radius. Both take the four "
+             "--mountain-* parameters, which participate in the scientific "
+             "run identity.")
     parser.add_argument(
         "--mountain-height-m", dest="mountain_height_m", type=float,
         metavar="METERS", default=None,
@@ -998,9 +1000,11 @@ def _cmd_inspect(args: argparse.Namespace) -> int:
             if "w5_cone_height_m" in run_config:
                 show("topography",
                      f"Williamson-5 cone (hs0={run_config.get('w5_cone_height_m')}"
-                     f" m, R0=pi/9 at lat {run_config.get('w5_cone_lat_deg')} deg,"
+                     f" m, R0={run_config.get('w5_cone_radius_rad')} rad"
+                     f" at lat {run_config.get('w5_cone_lat_deg')} deg,"
                      f" lon {run_config.get('w5_cone_lon_deg')} deg)")
-                show("Williamson 5", tag)
+                if tag:
+                    show("Williamson 5", tag)
             else:  # a saved initial state's resolved cone (custom run)
                 params = run_config.get("topography_parameters") or {}
                 show("topography",

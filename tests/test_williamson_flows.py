@@ -151,6 +151,40 @@ def test_contradictory_inputs_are_refused(explicit, message):
         SWERunConfig.resolve(explicit)
 
 
+CASE_5 = {"scenario": "solid_body", "topography": "cone", "mountain_height_m": 2000.0,
+          "mountain_lat_deg": 30.0, "mountain_lon_deg": -90.0, "mountain_width_deg": 20.0,
+          "radius_m": RADIUS, "day_hours": 2 * math.pi / OMEGA / 3600.0,
+          "initial_parameters": {"u0": 20.0, "gh0": 5960.0 * GRAVITY}}
+
+
+def test_case_5_can_be_composed_from_explicit_inputs():
+    composed = SWERunConfig.resolve(CASE_5).to_run_config_dict()
+    named = SWERunConfig.resolve({"scenario": "williamson5"}).to_run_config_dict()
+    for key in ("topography", "w5_cone_height_m", "w5_cone_radius_rad", "w5_cone_lat_deg",
+                "w5_cone_lon_deg", "w5_projection", "day_hours", "gravity"):
+        assert composed[key] == named[key], key
+    assert composed["mean_depth_m"] == pytest.approx(named["mean_depth_m"], rel=1e-14)
+
+
+@pytest.mark.parametrize("name,scenario", [
+    ("williamson1", "cosine_bell"), ("williamson2-tilted", "solid_body"),
+    ("williamson3", "compact_jet"), ("williamson4", "translating_low"),
+    ("williamson6", "rossby_haurwitz")])
+def test_the_documents_state_the_published_cases(name, scenario):
+    from tropoi.run.experiment import resolve
+    config = resolve(name)[1].config
+    published = resolve_parameters(scenario, {}, _sphere())
+    assert config.scenario == scenario
+    assert dict(config.initial_parameters) == pytest.approx(published, rel=1e-15)
+    assert config.radius_m == RADIUS and config.gravity == GRAVITY
+    assert 2 * math.pi / (config.day_hours * 3600) == pytest.approx(OMEGA, rel=1e-15)
+
+
+def test_the_cone_stays_clear_of_the_poles():
+    with pytest.raises(ValueError, match="pole"):
+        SWERunConfig.resolve({**CASE_5, "mountain_lat_deg": 75.0})
+
+
 def _swe_parser_error(capsys, *flags):
     from tropoi.cli.main import main
     with pytest.raises(SystemExit) as stop:
@@ -233,6 +267,23 @@ def test_prescribed_advection_is_rk4_of_a_pure_rotation():
     np.testing.assert_array_equal(after[:2], before[:2])
     np.testing.assert_allclose(after[2], before[2] * factor, atol=1e-13 * np.abs(before[2]).max())
     assert not before[2][product_truncation_cut(30) + 1:].any()
+
+
+@cuda
+def test_the_composed_case_5_is_the_named_one():
+    import cupy as cp
+    from tropoi.spatial.initialization.swe import flow_state, make_swe_ic
+    from tropoi.temporal.models import build_swe_model
+
+    config = SWERunConfig.resolve({**CASE_5, "lmax": 42}).to_run_config_dict()
+    model = build_swe_model(config)
+    state, _ = flow_state("solid_body", model, config["initial_parameters"])
+    named = build_swe_model(SWERunConfig.resolve(
+        {"scenario": "williamson5", "lmax": 42}).to_run_config_dict())
+    expected = make_swe_ic("williamson5", named)
+    assert bool((model.phi_s_anom_lm == named.phi_s_anom_lm).all())
+    for a, b in zip(state.coeffs, expected.coeffs):
+        assert float(cp.abs(a - b).max()) <= 1e-12 * float(cp.abs(expected.coeffs).max())
 
 
 @cuda

@@ -122,7 +122,11 @@ SWE_TOPOGRAPHIES = {
             "flat-bottom solver).",
     "mountain": "One smooth isolated Gaussian mountain, band-limited at "
                 "the model truncation.",
+    "cone": "One cone with a sharp summit and base, at the full model "
+            "truncation: Williamson case 5's mountain, with any height, "
+            "place and radius (--mountain-width-deg).",
 }
+_MOUNTAINS = ("mountain", "cone")
 
 #: Default Gaussian-mountain parameters, applied when --topography mountain
 #: is selected and a parameter is not given explicitly.
@@ -277,7 +281,7 @@ class SWERunConfig:
                 "scenario 'williamson5' owns its terrain (the canonical "
                 f"cone {W5_TOPOGRAPHY!r}); SWERunConfig.resolve wires it "
                 "automatically")
-        if self.topography != "mountain":
+        if self.topography not in _MOUNTAINS:
             given = [name for name in _MOUNTAIN_PARAM_FIELDS
                      if getattr(self, name) is not None]
             if given:
@@ -313,6 +317,9 @@ class SWERunConfig:
             if not -360.0 <= lon <= 360.0:
                 raise ValueError(
                     f"mountain_lon_deg must be in [-360, 360], got {lon}")
+            if self.topography == "cone" and abs(lat) + self.mountain_width_deg > 90.0:
+                raise ValueError("a cone must not reach a pole: |mountain_lat_deg| + "
+                                 "mountain_width_deg must be <= 90")
 
         duration = _require_finite_positive("duration_days", self.duration_days)
         t_end = duration * SECONDS_PER_DAY
@@ -419,12 +426,6 @@ class SWERunConfig:
             if "mean_depth_m" not in explicit:
                 settings["mean_depth_m"] = W5_MEAN_DEPTH_M
 
-        if settings["scenario"] in SWE_FLOW_SCENARIOS:
-            cls._resolve_flow(settings, explicit)
-        elif settings["initial_parameters"]:
-            raise ValueError(
-                f"scenario {settings['scenario']!r} takes no --initial parameters; "
-                f"{sorted(SWE_FLOW_SCENARIOS)} do")
         if settings["radius_m"] is not None and "radius_earth_units" in explicit:
             raise ValueError("give the radius as radius_m (an exact sphere) or as "
                              "radius_earth_units, not both")
@@ -433,7 +434,7 @@ class SWERunConfig:
         # mountain preset is selected; supplying them with a flat bottom is
         # an error (caught by __post_init__, with an early clear message
         # here for the common CLI path).
-        if settings["topography"] == "mountain":
+        if settings["topography"] in _MOUNTAINS:
             mountain_defaults = {
                 "mountain_height_m": DEFAULT_MOUNTAIN_HEIGHT_M,
                 "mountain_lat_deg": DEFAULT_MOUNTAIN_LAT_DEG,
@@ -449,7 +450,14 @@ class SWERunConfig:
             if given:
                 raise ValueError(
                     f"mountain parameter(s) {given} require "
-                    "--topography mountain")
+                    "--topography mountain or cone")
+
+        if settings["scenario"] in SWE_FLOW_SCENARIOS:
+            cls._resolve_flow(settings, explicit)
+        elif settings["initial_parameters"]:
+            raise ValueError(
+                f"scenario {settings['scenario']!r} takes no --initial parameters; "
+                f"{sorted(SWE_FLOW_SCENARIOS)} do")
 
         duration_days = _require_finite_positive(
             "duration_days", settings["duration_days"])
@@ -495,14 +503,21 @@ class SWERunConfig:
             raise ValueError(
                 f"scenario {name!r} prescribes the height itself, so the mean depth "
                 "follows from it; set the scenario's gh0 or h0 instead of --mean-depth")
-        if settings["topography"] != "flat":
-            raise ValueError(f"scenario {name!r} needs a flat bottom")
+        if settings["topography"] not in ("flat", "cone") or (
+                settings["topography"] == "cone" and name != "solid_body"):
+            raise ValueError(f"scenario {name!r} needs a flat bottom"
+                             + (" or a cone" if name == "solid_body" else ""))
         _require_finite_positive("gravity", settings["gravity"])
         sphere = flow_sphere(settings)
         p = resolve_parameters(name, dict(settings["initial_parameters"] or {}), sphere)
         settings["initial_parameters"] = tuple(sorted(p.items()))
+        depth = mean_height(name, p, sphere)
+        if settings["topography"] == "cone":        # the flow's height is the free surface
+            depth -= _w5_cone_mean_height_m(
+                float(settings["mountain_height_m"]), float(settings["mountain_lat_deg"]),
+                math.radians(settings["mountain_width_deg"]))
         settings["mean_depth_m"] = _require_finite_positive(
-            f"mean depth of scenario {name!r}", mean_height(name, p, sphere))
+            f"mean depth of scenario {name!r}", depth)
 
     @staticmethod
     def _resolve_plots(requested, no_plots, *,
@@ -598,6 +613,16 @@ class SWERunConfig:
                      "cfl_number"):
             if getattr(self, name) != SWE_BASE_DEFAULTS[name]:
                 config[name] = getattr(self, name)
+        if self.topography == "cone":
+            # Recorded as the format's one cone kind, which saved-run readers
+            # rebuild from these parameters.
+            config.update({
+                "topography": W5_TOPOGRAPHY,
+                "w5_cone_height_m": self.mountain_height_m,
+                "w5_cone_lat_deg": self.mountain_lat_deg,
+                "w5_cone_lon_deg": self.mountain_lon_deg,
+                "w5_cone_radius_rad": math.radians(self.mountain_width_deg),
+                "w5_projection": W5_PROJECTION_POLICY})
         if self.topography == "mountain":
             config["topography"] = self.topography
             config["mountain_height_m"] = self.mountain_height_m
@@ -641,8 +666,8 @@ class SWERunConfig:
         else:
             lines.append(f"  nlat x nlon         {self.nlat} x {self.nlon} "
                          "(Gauss-Legendre latitudes x uniform longitudes)")
-        if self.topography == "mountain":
-            topo = (f"mountain (h={self.mountain_height_m:g} m at "
+        if self.topography in _MOUNTAINS:
+            topo = (f"{self.topography} (h={self.mountain_height_m:g} m at "
                     f"lat {self.mountain_lat_deg:g} deg, "
                     f"lon {self.mountain_lon_deg:g} deg, "
                     f"width {self.mountain_width_deg:g} deg)")

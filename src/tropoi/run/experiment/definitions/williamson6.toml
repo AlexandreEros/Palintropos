@@ -1,0 +1,31 @@
+schema = "palintropos.experiment/1"
+model = "swe"
+description = "Williamson et al. (1992) case 6: a wavenumber-4 Rossby-Haurwitz wave for 14 days."
+
+[planet]
+geometry = "ideal_sphere"
+radius_m = 6371220.0
+angular_velocity_rad_s = 7.292e-5
+gravity_m_s2 = 9.80616
+axis_angle_deg = 0.0
+
+[initial]
+scenario = "rossby_haurwitz"
+
+[initial.parameters]
+omega = 7.848e-06
+K = 7.848e-06
+R = 4.0
+h0 = 8000.0
+
+[discretization]
+grid = "latlon"
+l_max = 63
+nlat = 96
+nlon = 192
+
+[time]
+duration = "14 d"
+
+[output]
+snapshot_interval = "1 h"
