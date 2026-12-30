@@ -20,10 +20,10 @@ Index: [all packages](../index.md) · parent [`tropoi.representation.visual`](tr
 | `tropoi.representation.visual.gpu_viewer.dimensions` | code | – | `allowed`, `assign`, `button`, `capital`, `exchange`, `first_places`, `name`, `part`, `parts`, `slot` |
 | `tropoi.representation.visual.gpu_viewer.display` | code | – | `axis_counts`, `axis_spec`, `build`, `crowded`, `dial`, `expanded_count`, `frequency_spec`, `line_geometry`, `log_ticks`, `nearest_bracket`, `period_ticks`, `phase_key`, `pixel_bracket`, `pixel_map`, `spaced`, `ticks`, `time_power`, `value_ticks`, `wavelength_ticks` |
 | `tropoi.representation.visual.gpu_viewer.drops` | code | – | `clicks`, `follow`, `rehearse` |
-| `tropoi.representation.visual.gpu_viewer.engine` | code | `CoordPlan`, `Engine`, `GridPlan`, `Memo`, `Plan`, `SpectralPlan`, `SurfacePlan`, `Uploader` | `band_mask`, `lut_diverging`, `lut_phase`, `lut_power`, `lut_sequential`, `make_grid_plan`, `make_plan`, `make_spectral_plan`, `make_surface_plan`, `mass_weighting`, `roles_of`, `sigma_bracket`, `spectrum_of`, `time_cell_weights`, `write_png` |
+| `tropoi.representation.visual.gpu_viewer.engine` | code | `CoordPlan`, `Engine`, `GridPlan`, `Memo`, `Plan`, `SpectralPlan`, `SurfacePlan`, `Uploader` | `band_mask`, `make_grid_plan`, `make_plan`, `make_spectral_plan`, `make_surface_plan`, `mass_weighting`, `roles_of`, `sigma_bracket`, `spectrum_of`, `time_cell_weights`, `write_png` |
 | `tropoi.representation.visual.gpu_viewer.external` | code | `ExternalGrids` | `describe_external` |
 | `tropoi.representation.visual.gpu_viewer.figures` | code | – | `exponent`, `latitude_text`, `level_text`, `limit_text`, `longitude_text`, `power_label`, `pressure_unit`, `scaled`, `small`, `surface_text`, `surface_unit`, `tick_text`, `tidy`, `unit_text`, `with_unit` |
-| `tropoi.representation.visual.gpu_viewer.frames` | code | `Frames` | `alone`, `host_lut`, `options`, `render_png` |
+| `tropoi.representation.visual.gpu_viewer.frames` | code | `Frames` | `alone`, `colours`, `options`, `render_png` |
 | `tropoi.representation.visual.gpu_viewer.globe` | code | `Scene` | `draw`, `harmonic`, `height`, `orbit`, `place`, `scale`, `scene`, `star`, `under`, `vector` |
 | `tropoi.representation.visual.gpu_viewer.icons` | code | – | `dashes`, `grip`, `mask` |
 | `tropoi.representation.visual.gpu_viewer.launch` | code | – | `launch`, `require`, `search_roots` |
@@ -39,7 +39,7 @@ Index: [all packages](../index.md) · parent [`tropoi.representation.visual`](tr
 | `tropoi.representation.visual.gpu_viewer.strokes` | code | `LineLayer` | `inks` |
 | `tropoi.representation.visual.gpu_viewer.surfaces` | code | – | `convert`, `field_bounds`, `height_window`, `positions`, `refusal`, `round_heights`, `round_pressures`, `sampling`, `steady`, `surface`, `typical_heights`, `typical_ps`, `view`, `window` |
 | `tropoi.representation.visual.gpu_viewer.terrain` | code | `Terrain` | `capsule_terrain`, `hydrostatic_weights`, `manifest_terrain`, `terrain_of` |
-| `tropoi.representation.visual.gpu_viewer.theme` | code | – | `pixel`, `rgb` |
+| `tropoi.representation.visual.gpu_viewer.theme` | code | – | `channels`, `colour_map`, `oklab`, `pixel`, `rgb` |
 | `tropoi.representation.visual.gpu_viewer.transform` | code | `WavePlan`, `_Coefficients`, `_Fields`, `_Held`, `_Source`, `_Values` | `evaluate` |
 | `tropoi.representation.visual.gpu_viewer.window` | code | `Options` | `run` |
 | `tropoi.representation.visual.gpu_viewer.wording` | code | – | `axis_note`, `description`, `found`, `op_text`, `outcome`, `part_text`, `percent`, `plot_text`, `point_text`, `quantity_text`, `range_text`, `reduction_note`, `reduction_text`, `run_text`, `samples`, `shown_text`, `speed_text`, `status_text`, `title`, `units`, `unseen_text`, `value_text`, `wave_notes`, `windows_text` |
@@ -126,6 +126,7 @@ flowchart LR
     n_tropoi_orepresentation_ovisual_ogpu__viewer_odisplay --> n_tropoi_orepresentation_ovisual_ogpu__viewer_ooverlays
     n_tropoi_orepresentation_ovisual_ogpu__viewer_odisplay --> n_tropoi_orepresentation_ovisual_ogpu__viewer_operiods
     n_tropoi_orepresentation_ovisual_ogpu__viewer_odisplay --> n_tropoi_orepresentation_ovisual_ogpu__viewer_osurfaces
+    n_tropoi_orepresentation_ovisual_ogpu__viewer_odisplay --> n_tropoi_orepresentation_ovisual_ogpu__viewer_otheme
     n_tropoi_orepresentation_ovisual_ogpu__viewer_odrops --> n_tropoi_orepresentation_ovisual_ogpu__viewer_odimensions
     n_tropoi_orepresentation_ovisual_ogpu__viewer_oengine --> n_tropoi_orepresentation_ovisual_ogpu__viewer_oarchive
     n_tropoi_orepresentation_ovisual_ogpu__viewer_oengine --> n_tropoi_orepresentation_ovisual_ogpu__viewer_ocatalog
