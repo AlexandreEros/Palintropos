@@ -19,6 +19,10 @@ equations in FP32 around FP64 references, T' = T - Tb(sigma), q' = ln p_s - qb:
   column terms are FP32;
 * ``"single"``: the two time levels are FP32 too, held as :class:`Anomalies`.
 
+Both hold the atmosphere's mass: after each step the global mean of ln p_s is
+shifted so that the area mean of p_s is the one recorded with the reference
+(:class:`_MassFixer`).
+
 The explicit and lagged terms always read the full state in FP64 and return
 FP64 tendencies.
 """
@@ -40,6 +44,7 @@ __all__ = ["Anomalies", "NativeLeapfrog", "PRECISIONS"]
 PRECISIONS = {"double": (np.float64, np.float64), "mixed": (np.float64, np.float32),
               "single": (np.float32, np.float32), "control": (np.float64, np.float64)}
 _NUMBER = {np.float64: "pt::real", np.float32: "pt::single"}
+_FIXES_MASS = ("mixed", "single")     # "control" stays comparable with "double"
 _Y00 = math.sqrt(4.0 * math.pi)       # a uniform field f has the (0, 0) coefficient f * _Y00
 
 _BLOCK = 128
@@ -82,6 +87,35 @@ class Anomalies:
             x[-self.mean.size:, 0, 0] += self.mean
             self._full = x
         return self._full
+
+
+class _MassFixer:
+    """Scales p_s by ``M0 / M``, uniformly: ``ln(M0 / M)`` added to the global
+    mean of ln p_s, no other coefficient. ``M``: the area mean of p_s on the
+    model's grid in FP64, as the runs report it."""
+
+    def __init__(self, model):
+        import cupy as cp
+        self._sh = model.sh
+        w = cp.asarray(model.grid.cell_areas, dtype=cp.float64).ravel()
+        self._weights = w / w.sum()
+        self._log_mean = cp.ReductionKernel(
+            "float64 q, float64 w", "float64 y", "exp(q) * w", "a + b", "y = log(a)", "0",
+            "pt_log_mean_exp")
+        # one launch; the sum is formed in FP64 and rounded once
+        self._shift = cp.ElementwiseKernel(
+            "T x, float64 log_mean, float64 target, float64 y00", "T y",
+            "y = T(x.real() + (target - log_mean) * y00, x.imag())", "pt_shift_mean")
+
+    def log_mean(self, ln_ps):
+        """``ln <exp(field)>`` of the (n, n) coefficients ``ln_ps``, on the device."""
+        return self._log_mean(self._sh.inv_transform(ln_ps.astype(np.complex128)).ravel(),
+                              self._weights)
+
+    def apply(self, ln_ps, log_target: float) -> None:
+        """Give ``ln_ps`` (modified) the mean ``exp(log_target)``."""
+        mean = ln_ps[0, 0]
+        self._shift(mean, self.log_mean(ln_ps), log_target, _Y00, mean)
 
 
 class NativeLeapfrog:
@@ -145,6 +179,7 @@ class NativeLeapfrog:
         self._forcing = relaxation
         self._reference: Optional[dict] = None
         self._mean = _ABSENT
+        self._mass = _MassFixer(model) if precision in _FIXES_MASS else None
         if precision != "double":
             self._relaxation = None        # needs the reference (set_reference)
         else:
@@ -204,8 +239,9 @@ class NativeLeapfrog:
     # -- the reference of the anomalies ------------------------------------------
     @property
     def reference(self) -> Optional[dict]:
-        """``{"temperature": [K values], "ln_ps": value}`` in FP64, or None
-        before the first step and in double precision."""
+        """``{"temperature": [K values], "ln_ps": value}`` in FP64, and
+        ``"log_mean_ps"``, the logarithm of the area mean of p_s that the step
+        holds; None before the first step and in double precision."""
         return self._reference
 
     def set_reference(self, reference: Optional[dict]) -> None:
@@ -223,6 +259,8 @@ class NativeLeapfrog:
         tb, qb = np.array(reference["temperature"], dtype=np.float64), float(reference["ln_ps"])
         if tb.shape != (K,) or not (np.isfinite(tb).all() and math.isfinite(qb)):
             raise ValueError(f"the reference needs {K} finite temperatures and a finite ln p_s")
+        if self._mass is not None and not math.isfinite(reference.get("log_mean_ps", math.nan)):
+            raise ValueError("the reference has no mass (log_mean_ps) for the step to hold")
         table = lambda a: cp.asarray(np.ascontiguousarray(a), dtype=self._grid)       # noqa: E731
         self._levels = table(np.concatenate([
             *self._column_levels, tb - self._t_ref, np.diff(tb, prepend=tb[0]), np.zeros(K)]))
@@ -241,11 +279,14 @@ class NativeLeapfrog:
         self._relaxation = (tables, self._grid(kappa), np.int32(nlat), np.int32(self._nlon))
         self._mean = cp.asarray(np.append(tb, qb) * _Y00)
         self._reference = {"temperature": [float(t) for t in tb], "ln_ps": qb}
+        if self._mass is not None:
+            self._reference["log_mean_ps"] = log_mass = float(reference["log_mean_ps"])
+            self._log_target = log_mass - (qb if self.precision == "single" else 0.0)
 
     def _choose_reference(self, x) -> None:
         """T: with a Newtonian relaxation, the area mean of its equilibrium
         temperature at the mean ln p_s; otherwise the mean of ``x`` on each
-        level. ln p_s: the mean of ``x``."""
+        level. ln p_s: the mean of ``x``. The mass: that of ``x``."""
         K = self.model.nlev
         mean = (x[2 * K:, 0, 0].real / _Y00).get()
         tb, qb = mean[:K], float(mean[K])
@@ -255,7 +296,10 @@ class NativeLeapfrog:
             t_eq = equilibrium_temperature(np.arcsin(y)[None, :], self._full_levels[:, None]
                                            * math.exp(qb), self._forcing.params)
             tb = (t_eq * w).sum(axis=1) / 2.0
-        self.set_reference({"temperature": tb, "ln_ps": qb})
+        reference = {"temperature": tb, "ln_ps": qb}
+        if self._mass is not None:
+            reference["log_mean_ps"] = float(self._mass.log_mean(x[3 * K]))
+        self.set_reference(reference)
 
     def anomalies(self, full, exact) -> Anomalies:
         """The FP32 level that ``full`` and ``exact`` (:attr:`Anomalies.exact`)
@@ -289,6 +333,8 @@ class NativeLeapfrog:
         self._launch("advance", nn, x_prev, x_curr, a,
                      _ABSENT if extra is None else extra, self._zonal, self._c_plus,
                      self._c_minus, self._inv_radius, *self._implicit, new_prev, new_curr)
+        if self._mass is not None:
+            self._mass.apply(new_curr[3 * K], self._log_target)
         if self.precision == "single":
             return Anomalies(new_prev, self._mean), Anomalies(new_curr, self._mean)
         return new_prev, new_curr

@@ -19,7 +19,7 @@ if not cp.is_available():
 
 from test_leapfrog_native import (CUT, DT, K, L_MAX, U64, _difference, _Lagged,   # noqa: E402
                                   _model, _random)
-from tropoi.temporal.leapfrog_native import Anomalies                             # noqa: E402
+from tropoi.temporal.leapfrog_native import Anomalies, _MassFixer                  # noqa: E402
 from tropoi.temporal.semi_implicit import (SemiImplicitLeapfrogStepper,           # noqa: E402
                                            SemiImplicitOperator)
 from tropoi.temporal.tendencies import held_suarez as hs                          # noqa: E402
@@ -68,6 +68,20 @@ def _stepper(precision, *, damping="centred", physics=True, relaxation=False, mo
     return st
 
 
+def _fixed_fp64(**case):
+    """The FP64 step with the mass fixer of the FP32 modes."""
+    st = _stepper("control", **case)
+    st._native._mass = _MassFixer(st._native.model)
+    return st
+
+
+def _mean_ps(st, x=None):
+    """The area mean of p_s that runs report."""
+    from tropoi.temporal.column_coupling import global_energy
+    return global_energy(st._native.model, st.state if x is None else x, 9.8)[
+        "mean_surface_pressure"]
+
+
 def _anomalous(x):
     """The coefficients without the global means of T and ln p_s."""
     x = x.copy()
@@ -89,8 +103,9 @@ def test_the_anomaly_form_is_the_default_step(case):
 @pytest.mark.parametrize("case", CASES, ids=_case_name)
 def test_an_fp32_step_differs_by_fp32_rounding(case, mode):
     """The bound of the default step's test with the FP32 unit of rounding,
-    relative to the largest coefficient of the anomalies."""
-    default, st = _stepper("double", **case), _stepper(mode, **case)
+    relative to the largest coefficient of the anomalies; the FP64 step holds
+    the mass too."""
+    default, st = _fixed_fp64(**case), _stepper(mode, **case)
     for _ in range(3):
         default.step()
         st.step()
@@ -157,23 +172,78 @@ def test_the_global_means_are_carried_beside_an_fp64_reference():
     assert bool((error <= U32 * size + 2 * U64 * cp.abs(mean)).all())
 
 
+def _mass_bound(st):
+    """Relative rounding of the mass that the fixer leaves: 32 FP64 units of
+    ln p_s for the transform, the sum and the logarithm, and the rounding of
+    the FP32 mean anomaly with "single". It does not grow with the steps."""
+    bound = 32 * U64 * np.log(1e5)
+    if st.precision == "single":
+        bound += 2 * U32 * abs(st._x_curr.exact[-1]) / np.sqrt(4 * np.pi)
+    return bound
+
+
 @pytest.mark.parametrize("mode", MODES)
-def test_mass_and_energy_change_as_in_fp64(mode):
-    """Without forcing or damping, 150 steps. FP32 full fields would round the
-    global means at every step; here the accumulated difference from FP64 stays
-    below one such rounding."""
+@pytest.mark.parametrize("case", [*CASES, dict(free=True)], ids=_case_name)
+def test_every_step_holds_the_mass(mode, case):
+    st = _stepper(mode, **case)
+    start = _mean_ps(st)
+    for _ in range(20):
+        st.step()
+        assert abs(_mean_ps(st) / start - 1.0) < _mass_bound(st)
+
+
+@pytest.mark.parametrize("mode", MODES)
+def test_mass_is_held_and_energy_changes_as_in_fp64(mode):
+    """Without forcing or damping, 150 steps. The energy is compared with FP64
+    that holds the mass too: the difference stays below one FP32 rounding."""
     from tropoi.temporal.column_coupling import global_energy
     change = {}
-    for precision in ("double", mode):
-        st = _stepper(precision, free=True)
+    for st in (_fixed_fp64(free=True), _stepper(mode, free=True)):
         start = global_energy(st._native.model, st.state, 9.8)
         for _ in range(150):
             st.step()
         end = global_energy(st._native.model, st.state, 9.8)
         assert bool(cp.isfinite(st.state).all())
-        change[precision] = {k: end[k] / start[k] - 1.0 for k in ("mean_surface_pressure", "total")}
-    for k in ("mean_surface_pressure", "total"):
-        assert abs(change[mode][k] - change["double"][k]) < U32, change
+        assert abs(end["mean_surface_pressure"] / start["mean_surface_pressure"] - 1.0) \
+            < _mass_bound(st)
+        change[st.precision] = end["total"] / start["total"] - 1.0
+    assert abs(change[mode] - change["control"]) < U32, change
+
+
+def test_the_fixer_shifts_the_global_mean_of_ln_ps_alone():
+    st = _stepper("mixed")
+    fixer, before = st._native._mass, st.state[3 * K].copy()
+    target = float(fixer.log_mean(before)) + 1e-3
+    after = before.copy()
+    fixer.apply(after, target)
+    change = after - before
+    assert float(change[0, 0].real) == pytest.approx(1e-3 * np.sqrt(4 * np.pi), rel=1e-10)
+    change[0, 0] = 0.0
+    assert not cp.any(change)
+    assert np.log(_mean_ps(st, cp.concatenate([st.state[:3 * K], after[None]]))) \
+        == pytest.approx(target, abs=32 * U64 * target)
+
+
+@pytest.mark.parametrize("mode", MODES)
+def test_the_mass_held_is_the_recorded_one_and_not_the_current_one(mode):
+    """A continuation takes the mass from the checkpoint, and refuses a
+    checkpoint without one."""
+    a = _stepper(mode)
+    a.step()
+    start = np.exp(a.state_dict()["precision"]["reference"]["log_mean_ps"])
+    saved = _through_a_checkpoint(a)
+    saved["precision"]["reference"]["log_mean_ps"] += 1e-4
+    b = _stepper(mode)
+    b.load_state_dict(saved)
+    b.step()
+    assert _mean_ps(b) / start == pytest.approx(np.exp(1e-4), abs=_mass_bound(b))
+    del saved["precision"]["reference"]["log_mean_ps"]
+    with pytest.raises(ValueError, match="log_mean_ps"):
+        _stepper(mode).load_state_dict(saved)
+
+
+def test_double_and_control_have_no_fixer():
+    assert all(_stepper(p)._native._mass is None for p in ("double", "control"))
 
 
 def test_no_circulation_or_mean_divergence_appears():
