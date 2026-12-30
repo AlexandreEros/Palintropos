@@ -8016,6 +8016,7 @@
       "path": "tropoi/representation/visual/gpu_viewer/transform.py",
       "stdlib_imports": [
         "__future__",
+        "copy",
         "dataclasses"
       ],
       "third_party_imports": [

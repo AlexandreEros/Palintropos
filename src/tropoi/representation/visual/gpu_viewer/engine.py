@@ -716,11 +716,12 @@ __global__ void label_ground(const unsigned int* __restrict__ frame, const float
 }
 
 // A line plot: samples joined by straight segments, broken at NaN, with a dot per sample when
-// `dot` > 0. profile = 1 puts the coordinate on y and the value on x. pos: sample positions in
+// `dot` > 0. The first `apart` samples and the last `rest` are joined to nothing and have a dot `lone`, or
+// a stroke at the edge when they are off the scale. profile = 1 puts the coordinate on y and the value on x. pos: sample positions in
 // pixels along the coordinate; first/last: the segments that can touch each pixel.
 __global__ void present_line(const float* __restrict__ V, const float* __restrict__ pos, int n,
                              const int* __restrict__ first, const int* __restrict__ last, int profile,
-                             float dot, int apart, int over, int pw, int ph, const float* __restrict__ lim,
+                             float some, float lone, int apart, int rest, int over, int pw, int ph, const float* __restrict__ lim,
                              unsigned int back, unsigned int ink, unsigned int* __restrict__ out)
 {
     int px = blockIdx.x * blockDim.x + threadIdx.x, py = blockIdx.y;
@@ -730,12 +731,17 @@ __global__ void present_line(const float* __restrict__ V, const float* __restric
     float lo = lim[0], s = nv / fmaxf(lim[1] - lo, 1e-30f), a = 0.f;
     for (int i = first[c]; i <= last[c] || (n == 1 && i == 0); ++i) {
         float xa = pos[i], ya = (V[i] - lo) * s;
+        float dot = i < apart || i >= n - rest ? lone : some, next = i + 1 < apart || i + 1 >= n - rest ? lone : some;
+        if ((i < apart || i >= n - rest) && lone > 0.f && (ya > nv || ya < 0.f) && fabsf(x - xa) < 1.5f)
+            a = fmaxf(a, (ya > nv ? y > nv - 10.f : y < 10.f) ? 1.f : 0.f);
         if (dot > 0.f && !isnan(ya)) a = fmaxf(a, dot + 0.5f - hypotf(x - xa, y - ya));
         if (i + 1 >= n) break;
         float xb = pos[i + 1], yb = (V[i + 1] - lo) * s;
         if (isnan(yb)) continue;
-        if (dot > 0.f) a = fmaxf(a, dot + 0.5f - hypotf(x - xb, y - yb));
-        if (isnan(ya) || i < apart) continue;
+        if ((i + 1 < apart || i + 1 >= n - rest) && lone > 0.f && (yb > nv || yb < 0.f) && fabsf(x - xb) < 1.5f)
+            a = fmaxf(a, (yb > nv ? y > nv - 10.f : y < 10.f) ? 1.f : 0.f);
+        if (next > 0.f) a = fmaxf(a, next + 0.5f - hypotf(x - xb, y - yb));
+        if (isnan(ya) || i < apart || i + 1 >= n - rest) continue;
         float dx = xb - xa, dy = yb - ya, q = dx * dx + dy * dy;
         float t = q > 0.f ? fminf(fmaxf(((x - xa) * dx + (y - ya) * dy) / q, 0.f), 1.f) : 0.f;
         a = fmaxf(a, 1.4f - hypotf(x - xa - t * dx, y - ya - t * dy));
@@ -2209,11 +2215,11 @@ class Engine:
                                                 np.uint32(nan_rgba), out))
 
     def present_line(self, values, geometry, out, profile=False, dots=False, limits=None, signed=False,
-                     exact_limits=False, back=0xFF1C1816, ink=0xFFFFC070, behind=(), apart=0):
+                     exact_limits=False, back=0xFF1C1816, ink=0xFFFFC070, behind=(), apart=0, rest=0):
         """A line plot of a 1-D result; ``geometry`` is display.line_geometry on the device.
         The value axis is widened by 5 % unless ``exact_limits``. ``behind`` holds other lines on the
-        same axes, (values, ink), drawn first and without dots; the first ``apart`` samples are joined
-        to nothing."""
+        same axes, (values, ink), drawn first and without dots; the first ``apart`` samples and the last
+        ``rest`` are joined to nothing and always have a dot, or off the scale a stroke at its edge."""
         with self.stream:
             self._limits(values, limits, line=not exact_limits, zero=signed, pad=0.05)
             ph, pw = out.shape
@@ -2222,7 +2228,7 @@ class Engine:
                 dot = 2.4 if dots and k == len(behind) else 0.0
                 self.k_present_line(((pw + 127) // 128, ph), (128,),
                                     (v, pos, np.int32(v.size), first, last, np.int32(profile), np.float32(dot),
-                                     np.int32(apart), np.int32(k > 0), np.int32(pw), np.int32(ph), self.lim,
+                                     np.float32(2.4 if k == len(behind) else 0.0), np.int32(apart), np.int32(rest), np.int32(k > 0), np.int32(pw), np.int32(ph), self.lim,
                                      np.uint32(back), np.uint32(colour), out))
 
     def present_phase(self, values, ix, iy, out, limits=None, back=0xFFF2F2F2, nan_rgba=0xFF505050):

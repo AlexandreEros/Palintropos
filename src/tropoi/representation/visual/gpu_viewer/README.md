@@ -53,6 +53,7 @@ tropoi viewer RUN --quantity temperature --x time --y vertical --slice latitude=
 tropoi viewer RUN --quantity kinetic_energy --x degree --sum order
 tropoi viewer RUN --quantity zeta --slice frequency=14.5d --mean time=420:600
 tropoi viewer RUN --quantity zeta --x time --y frequency --window 100d --slice latitude=60 --value power
+tropoi viewer RUN --quantity temperature --value signal --sum frequency=10d:20d --window 120d
 ```
 
 | Option | Role |
@@ -61,8 +62,8 @@ tropoi viewer RUN --quantity zeta --x time --y frequency --window 100d --slice l
 | `--x C`, `--y C` | an axis; time may take a range, `time=0:24` or `time=2d:5d` |
 | `--slice C[=VALUE]` | a slice, at its usual value or the one given |
 | `--mean`, `--min`, `--max` `C[=FIRST:LAST]` | a reduction, over the whole coordinate or a range |
-| `--sum C` | the sum of power over `degree`, `order` or `frequency` |
-| `--value V` | what is shown of a spectrum or of frequencies: `power`, `magnitude` (with phase) or `coherence` |
+| `--sum C[=FIRST:LAST]` | the sum of power, or of the signal, over `degree`, `order` or `frequency`; the last takes a range of periods |
+| `--value V` | what is shown of a spectrum or of frequencies: `power`, `magnitude` (with phase), `coherence` or `signal` |
 | `--window T` | the length of the windows of time that frequencies are found in (`100d`, or a number of states) |
 | `--detrend` | removes the mean and the straight-line trend of each window first |
 | `--point LAT,LON` | the point that `coherence` is with |
@@ -321,12 +322,52 @@ between the values:
   tapered values about their mean;
 - *coherence* with a point: how constant the phase and the ratio of amplitudes to that point are from window to window, from
   0 to 1, drawn as opacity, and the lead over the point as hue. A click on the plot moves the point. It needs three windows
-  or more. The line above the plot gives the level that unrelated noise passes one time in twenty.
+  or more. The line above the plot gives the level that unrelated noise passes one time in twenty;
+- *signal*: the quantity itself, in its own units, with only the periods of a range in it (below).
 
 G switches power and magnitude between a logarithmic and a linear scale. Limits on the logarithmic one go down to 10⁻⁵ of the largest.
 Playing the frequency goes through the periods with the map on screen; the spectrum above the slider, which
 is of the same plot, shows where there is something to see. It is drawn as power times frequency, so that equal
 areas are equal variances, up to periods of T / 2.
+
+**What a period is.** With T the length of the window and Δt the interval between saved states, a period is one of these, and the
+viewer marks which:
+
+| | Periods | Marked |
+|---|---|---|
+| native | T, T/2, T/3, ... to 2Δt. What the window measures: a sum of power over them is the variance | a tick with the period; "native 50 of 360" |
+| between two native ones | any other from T to 2Δt. A true value of the transform there, but not another independent one | "between native 50 and 51" |
+| fitted | above T to 2T: less than a cycle was seen, and a sinusoid is fitted to it | "fitted", past a gap in the slider and a line on an axis; with east and west, the cells between lines beside the mean |
+| mean | the constant part | "mean", past another line |
+| hidden | native, but outside the range chosen for an axis | "slower" and "faster", cells of their own; "rest" with east and west |
+| unresolved | above 2T, and below 2Δt | nowhere: the saved states cannot tell |
+
+*Snap* (N) keeps a slice of frequency, moved or playing, on the native periods, the mean and the fit at 2T: the ones an axis has a cell for.
+Without it the slice is evaluated at exactly the period chosen. Degree and order are whole numbers in either case, since there is no
+harmonic between two. A slice of latitude or longitude is evaluated from the coefficients exactly where it is, so no place is more native than another.
+In time the counterpart is "Blend states" (I): without it the plot shows saved states only.
+
+**Beyond a range.** An axis of power with a limited range has a cell at each end for the native periods it leaves out, with
+the sum of their power in the same windows. With the sum of power over the range they add up to the variance, and so with the cells of the
+range, unless T is one of them: an axis shows more there than its own share. They hold neither the mean nor the
+fit, and there is none where nothing is hidden. The limits of colour are those of the periods in the range. The
+line above the plot gives their number, their share of the variance and, where there is room, how far they reach: "to 2.04 d" is the end of what was saved, not of what there is.
+Beyond an eastward range lie all the westward periods too. A mean or a fit outside the range has no cell; only the range says so.
+Magnitudes and coherences do not add up, and have no such cells. Such an axis takes as long to compute as the whole one.
+
+**The signal of a range of periods.** Choose Signal, and the periods with the ends of the range under frequency. The plot is the quantity as
+the sum of those periods alone, with time as a slice that plays or as an axis:
+
+- Each moment is the middle of its own window, whose tapered transform is cut to the range and put back there. So the states of the first and last
+  half window have no signal: there is nothing on one of their sides. The window is an odd number of states.
+- The signals of ranges that share no period and leave none out add up to the saved states, mean included. The mean belongs to a range that reaches it.
+- The edges of a range are not sharp. With native periods T/j, a steady oscillation at the outermost one kept has 0.75 of its amplitude,
+  the next one outside it 0.25, and those further in or out all or nothing. A longer window has sharper edges, and blurs in time what comes and goes.
+- Neither a constant nor a straight-line trend enters a range without the mean. A trend that bends does, at the slowest periods.
+- Every saved state is read, never one in several. Along an axis of time with fewer pixels than states, a range too fast to be drawn is refused, not drawn as a slower one.
+- Values are of single precision, so a narrow range of a quantity with a large mean loses digits: of ln pₛ over 9 states of the Ben 2 sample, a range
+  4·10⁴ times smaller than the mean is off by up to 0.9%.
+- It has means over latitude, longitude and σ, but no mean over time, minimum, maximum or lines over the map.
 
 **The mean and the slowest changes.** The mean of the window has its own place, "mean", at the end of the slider, in a cell before the
 logarithmic axis, or between east and west; `--slice frequency=mean` opens it. It is the plain mean of the saved states: with one
@@ -334,7 +375,7 @@ window, the map of the time mean. Its power is its square, and its phase is 0° 
 those of the oscillations, so a mean far larger than they are, as of temperature, only fills its cell: its slice has limits of its own. So has a map of the magnitude of a period above T / 2.
 Playing goes through the periods and leaves the mean out.
 
-The longest period is twice the window, T: half a cycle. A trend, a run that settles and an oscillation longer than the run show there.
+The longest period is twice the window: half a cycle. A trend, a run that settles and an oscillation longer than the run show there.
 What the window can say of them is limited:
 
 - Periods longer than T are not more independent frequencies. They overlap each other and T, and tell no closer periods
@@ -460,7 +501,7 @@ the archive changes. On a log scale they are powers of ten: −12 is 10⁻¹².
 | D | Domain: grid / spectrum |
 | F | Frequency: on / off |
 | T | Frequency: windows as they are / less their mean and trend |
-| E | Spectrum or frequency: power / magnitude and phase / coherence |
+| E / Shift-E | Spectrum or frequency: power / magnitude and phase / coherence; Shift: the signal of the periods, and back |
 | G | Spectrum: logarithmic / linear |
 | Z | Vertical: σ / pressure / height |
 | M | Smooth colour map along σ |
@@ -470,7 +511,7 @@ the archive changes. On a log scale they are powers of ten: −12 is 10⁻¹².
 | W | Swap the ends of a longitude range (the other side of the planet) |
 | R | Whole range of the selected coordinate |
 | I | Blend linearly between saved states (off by default) |
-| N | Snap sigma to native levels |
+| N | Snap: slices of σ to native levels, of frequency to the periods an axis has a cell for |
 | L | GPU memory layout: strided / rearranged |
 | +/− | Playback speed |
 | S | Save a PNG |
@@ -509,7 +550,8 @@ The selection rules are the existing Viewer's
   variance that a and b explain: both are the same as above from there on. Elsewhere c only keeps the mean from leaking between the window's own frequencies. Detrended, the states are taken
   less their mean and line of best fit, without the fit and from 1/(nΔt) on. Coherence is |⟨XR*⟩|²/(⟨|X|²⟩⟨|R|²⟩) over the windows, with R at the point.
   The chance level is 1 − 0.05^{1/(K−1)} (Goodman 1957; Carter 1987), with K the number of windows less what their overlap
-  takes from it (Welch 1967). Power is reduced along the other coordinates after the transform, everything else before it. Checked against
+  takes from it (Welch 1967). The signal of the frequencies j in B, at the middle state c of a window of odd n, is x̄ (if 0 is in B) + Σ_{j∈B} (2/n) Re[X_j e^{2πijc/n}],
+  with X the transform of h(x − x̄), x̄ = Σhx/Σh and h(c) = 1. Power is reduced along the other coordinates after the transform, everything else before it. Checked against
   NumPy in double precision (`tools/spectral_gpu_viewer/run.sh periods`).
 - **NaN:** min and max ignore NaN; a mean propagates it.
 - **Sigma slice:** linear in ln σ between the bracketing full levels.
@@ -529,7 +571,7 @@ set and then reduced on the GPU.
 - **Axis resolution.** Latitude and longitude axes are sampled at pixel
   resolution (capped at 16 M samples per frame), not on the Viewer's 2°
   mesh.
-- **Snapping.** Slices do not snap to native nodes by default.
+- **Snapping.** Slices do not snap to native levels or periods by default.
 - **Time.** Time can optionally blend between saved states (I).
 - **SWE dry mask.** The SWE dry-cell mask is not applied.
 - **Contours.** The colour map never averages between samples. Contours need a

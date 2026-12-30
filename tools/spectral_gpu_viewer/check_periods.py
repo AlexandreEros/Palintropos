@@ -3,7 +3,8 @@
     tools/spectral_gpu_viewer/run.sh periods --archive RUN.trop
 
 The host multiplies the stored coefficients by the windows' rows (periods.py) in double precision and
-synthesises the result, or synthesises every saved state first where the quantity is not linear in them. The mean of
+synthesises the result, or synthesises every saved state first where the quantity is not linear in them. Signals are compared with
+the saved states drawn without frequencies, and what lies beyond a range with the sum over every period. The mean of
 the window is compared with the time mean the viewer draws without frequencies, and an oscillation longer than the window
 with NumPy's least squares, neither of which uses those rows.
 Of another model's output (a ``.gcm`` file) it transforms the native values themselves.
@@ -129,6 +130,57 @@ def check_surfaces_of(eng, info, every, at, map_, log):
             log(f"  {qid} at {f'{p / 100:.0f} hPa' if kind == 'pressure' else f'{z / 1000:.0f} km'}: {misfit(got, want)}")
 
 
+def check_signal(eng, info, here, flat, map_, points, log):
+    """The signals of three bands add up to the map the viewer draws of the saved state, by another route; and one band against
+    the saved states, taken from the engine, filtered in double precision by numpy.fft."""
+    S = info.times.size
+    n = max(S // 4, periods.LEAST + 1)
+    n -= 1 - n % 2
+    f = periods.frequencies(n, periods.spacing(info.times), detrend=True)
+    a, b = (f[0] + f[1]) / 2, (f[2] + f[3]) / 2
+    middle = S // 3 + n // 2
+    log(f"signals in windows of {n} states, about state {middle}:")
+    cases = [(q, flat(q)) for q in ("temperature", "zeta", "u", "ln_ps", "layer_depth", "surface_pressure", "wind_speed", "geopotential",
+                                    "free_surface_geopotential", "surface_temperature", "ground_temperature") if q in here]
+    if "temperature" in here:
+        cases += [("temperature", dict(role="fixed", pressure=250e2)), ("wind_speed", dict(role="fixed", height=5000.0))]
+    for qid, vertical in cases:
+        if not info.on(QUANTITIES[qid]).nlev or not QUANTITIES[qid].levels:
+            vertical = dict(role="none")
+        base = dict(quantity=qid, vertical=vertical, **map_)
+        time_ = dict(role="fixed", index=middle)
+        part = lambda *ends: eng.fetch(eng.evaluate({**base, "time": time_, "value": "signal", "window": n, "frequency": dict(      # noqa: E731
+            role="reduce", op="sum", **dict(zip(("first", "last"), ends)))}, points)[0]).astype(np.float64)
+        plain = eng.fetch(eng.evaluate({**base, "time": time_}, points)[0]).astype(np.float64)
+        low, band, high = part(0.0, a), part(a, b), part(b, 1.0)
+        name = f"  {qid}" + (" on a surface" if {"pressure", "height"} & set(vertical) else "")
+        log(f"{name}: three bands against the saved state {misfit(low + band + high, plain)}; all periods {misfit(part(), plain)}")
+        x = np.stack([eng.fetch(eng.evaluate({**base, "time": dict(role="fixed", index=middle - n // 2 + i)}, points)[0]) for i in range(n)])
+        h = periods.taper(n)[:, None, None]
+        X = np.fft.rfft(h * (x.astype(np.float64) - (h * x).sum(axis=0) / h.sum()), axis=0)
+        k = np.fft.rfftfreq(n, periods.spacing(info.times))
+        X[(k < a) | (k > b)] = 0
+        log(f"    the band against numpy.fft {misfit(band, np.fft.irfft(X, n, axis=0)[n // 2])}")
+
+
+def check_beyond(eng, info, vert, every, points, log):
+    """The cells beyond a range of power, with its sum, against the sum over every period of the window."""
+    S, dt = info.times.size, periods.spacing(info.times)
+    log("power beyond a range, with the sum over it, against the sum of every period:")
+    n = max(S // 4, periods.LEAST)
+    first, last = 1.5 / (n * dt), 3.5 / (n * dt)
+    for name, more in (("several windows", dict(time=every)), ("along time", dict(time=dict(role="x", first=0, last=S - 1))),
+                       ("detrended", dict(time=every, detrend=True)), ("by order", dict(time=every, domain="spectral"))):
+        place = (dict(degree=dict(role="reduce", op="sum"), order=dict(role="reduce", op="sum")) if "domain" in more else
+                 dict(latitude=dict(role="fixed", value=LAT[22]), longitude=dict(role="fixed", value=LON[7])))
+        sel = dict(quantity="zeta", vertical=vert, value="power", window=n, **more, **place)
+        get = lambda **f: eng.fetch(eng.evaluate({**sel, "frequency": f}, points)[0]).astype(np.float64)      # noqa: E731
+        axis, ends = get(role="y", first=first, last=last, beyond=True), dict(first=first, last=last)
+        shown, whole_ = get(role="reduce", op="sum", **ends), get(role="reduce", op="sum")
+        log(f"  {name}: {misfit((axis[0] + axis[-1]).ravel() + shown.ravel(), whole_.ravel())}; "
+            f"the cells between unchanged: {np.array_equal(axis[1:-1], get(role='y', **ends))}")
+
+
 def check_external(info, log):
     """The output of another model: its native values at one level, on its own nodes and rows."""
     arch = GpuArchive(info, log=lambda *_: None)
@@ -210,6 +262,9 @@ def check_archive(info, log):
             sel = dict(quantity=qid, time=every, frequency=at, vertical=flat(qid), detrend=True, **map_)
             log(f"  {qid}: {misfit(whole(eng, sel, points), transformed(host.field(qid), periods.windows(info.times, sel), 'amplitude')[0, 0])}")
 
+    check_signal(eng, info, here, flat, map_, points, log)
+    check_beyond(eng, info, vert, every, points, log)
+
     for qid in ("surface_temperature", "ground_temperature"):
         if qid in here:
             check_native(eng, info.on(QUANTITIES[qid]), qid, log)
@@ -268,10 +323,16 @@ def check_archive(info, log):
     cases = [("map of one frequency", dict(quantity=qid, vertical=vert, time=every, **map_), big, "amplitude"),
              ("map of its power", dict(quantity=qid, vertical=vert, time=every, **map_), big, "power"),
              ("map, a window at a time", dict(quantity=qid, vertical=vert, window=half, time=dict(role="fixed", index=S // 2), **map_), big, "amplitude"),
+             ("map of a signal", dict(quantity=qid, vertical=vert, window=half, time=dict(role="fixed", index=S // 2),
+                                      frequency=dict(role="reduce", op="sum", first=3 / (half * dt), last=6 / (half * dt)), **map_), big, "signal"),
              ("map of coherence", dict(quantity=qid, vertical=vert, window=half, time=every, **map_,
                                        reference=dict(latitude=dict(value=60.0), longitude=dict(value=0.0), vertical=dict(level=k))), big, "coherence"),
              ("frequency by latitude, zonal mean of power", dict(quantity=qid, vertical=vert, time=every, frequency=dict(role="x"),
                                                                 latitude=dict(role="y"), longitude=dict(role="reduce", op="mean")), big, "power"),
+             ("the same of a range", dict(quantity=qid, vertical=vert, time=every, latitude=dict(role="y"), longitude=dict(role="reduce", op="mean"),
+                                          frequency=dict(role="x", first=0.05 / dt, last=0.1 / dt)), big, "power"),
+             ("the same with what lies beyond", dict(quantity=qid, vertical=vert, time=every, latitude=dict(role="y"), longitude=dict(role="reduce", op="mean"),
+                                                     frequency=dict(role="x", first=0.05 / dt, last=0.1 / dt, beyond=True)), big, "power"),
              ("spectrogram of a point", dict(quantity=qid, vertical=vert, window=half, time=dict(role="x", first=0, last=S - 1),
                                              frequency=dict(role="y"), latitude=dict(role="fixed", value=60.0), longitude=dict(role="fixed", value=0.0)), big, "power")]
     if "kinetic_energy" in here:
