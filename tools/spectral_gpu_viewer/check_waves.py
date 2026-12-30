@@ -13,6 +13,7 @@ from tropoi.representation.visual.gpu_viewer.external import SOLVER
 class Waves(Texts):
     def every(self, st, s, key):
         self.interact(st, s, key)
+        self.modes(st, s, key)
         self.views_of(st, s, key)
 
     # -- what a user does ----------------------------------------------------------------
@@ -209,6 +210,42 @@ class Waves(Texts):
         self.draw(3)
         assert st["unseen"][0][3] is not None
         s.rng["frequency"] = s.full_ranges()["frequency"]
+        self.draw(2)
+
+    def modes(self, st, s, key):
+        """With mode j on an axis, the spectrum on the track and the shares of what a range leaves out are those with σ there: the
+        squares of a column's modes add up to the mean of its square."""
+        s.set_domain("grid")
+        s.set_quantity("temperature" if s.info.fields else s.quantity)
+        if s.no_modes():
+            return
+        one, found = 1 / (s.states * s.dt), []
+        s.set_frequency(True)
+        s.window, s.spec_value = None, "power"
+        for modal in (False, True):
+            s.set_modes(modal)
+            s.chosen.update(time="reduce", frequency="slice", longitude="slice", latitude="x", vertical="y")
+            s.settle()
+            s.play("frequency")                    # it takes the track
+            self.press(key.SPACE)
+            assert s.track == "frequency" and s.playing is None
+            st["dial"] = st["dial_key"] = None     # none left from the view before, and no wait for the next
+            st["sweep_due"] = 0.0
+            self.draw(4)
+            assert st["dial"] is not None, f"no spectrum on the track, by {'mode' if modal else 'σ'}"
+            v = st["dial"][1]
+            s.chosen.update(frequency="x", latitude="slice")
+            s.settle()
+            s.rng["frequency"] = [1.5 * one, 3.5 * one]
+            self.draw(4)
+            assert len(st["unseen"]) == 2 and all(u[3] is not None for u in st["unseen"]), (modal, st["unseen"])
+            found.append((v, np.array([u[3] for u in st["unseen"]])))
+            s.rng["frequency"] = s.full_ranges()["frequency"]
+        (level, left), (mode, gone) = found
+        self.log(f"by mode against by σ: the spectrum on the track differs by {np.abs(mode - level).max() / level.max():.2g} of its largest, "
+                 f"the shares {gone} of what a range leaves out by {np.abs(gone - left).max():.2g}")
+        s.set_modes(False)
+        s.set_frequency(False)
         self.draw(2)
 
     def senses(self, st, s, key):

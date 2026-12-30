@@ -278,9 +278,9 @@ class Frames:
 
     @staticmethod
     def summed(part, c):
-        """The coordinate ``c`` of a selection of power without its axis: its mean, or its sum over degree or order."""
+        """The coordinate ``c`` of a selection of power without its axis: its mean, or its sum over degree, order or mode."""
         if part["role"] in ("x", "y"):
-            return dict(role="reduce", op="mean" if c not in ("degree", "order") else "sum",
+            return dict(role="reduce", op="sum" if c in ("degree", "order", "mode") else "mean",
                         **{k: v for k, v in part.items() if k in ("first", "last")})
         return part
 

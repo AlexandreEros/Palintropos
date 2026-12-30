@@ -906,6 +906,7 @@ shares of the largest value; there is no threshold. Raw output: [`modes.txt`](re
 | Oscillations of the modes, power and magnitude | 5.9 × 10⁻⁷ to 6.2 × 10⁻⁶ |
 | Signal of a band of periods, against that of the levels | 5.4 × 10⁻⁷ and 1.6 × 10⁻⁵ |
 | Coherence with a mode at a point, 5 windows (absolute) | 1.6 × 10⁻³ |
+| Spectrum on the frequency track with mode j on an axis, against the same with σ there (`run.sh waves`) | 3.4 × 10⁻⁶ |
 
 **High modes are small differences of large terms.** The engine adds in FP32, so a mode's error is a share of the column's size, not of its own. As a share of
 its own largest value it is at most 2.9 × 10⁻⁵ for temperature, 1.7 × 10⁻⁶ for the winds and 2.2 × 10⁻⁴ for geopotential. Pressure is pₛσ, which has no mode above 1: what
