@@ -8180,7 +8180,8 @@
         "importlib",
         "os",
         "pathlib",
-        "platform"
+        "platform",
+        "sys"
       ],
       "third_party_imports": [
         "cupy"

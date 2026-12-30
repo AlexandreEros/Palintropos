@@ -4719,6 +4719,10 @@
           "name": "check"
         },
         {
+          "kind": "method",
+          "name": "note"
+        },
+        {
           "kind": "classmethod",
           "name": "of"
         },
