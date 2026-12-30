@@ -5,7 +5,8 @@
 REFERENCE is one of the names, or ``parent``: the archived FP64 run C, which did not
 restart its held fluxes and budgets at the fork. For each daily series and run, over the
 days from the fork to the run's last: the means of the run and of the reference, the
-reference's standard deviation in time, and the largest difference. It judges nothing.
+reference's standard deviation in time, the largest difference, and the slope per day of a
+line fitted to the difference. It judges nothing.
 """
 import json
 import pathlib
@@ -39,7 +40,9 @@ def main(out, parent, reference, *named):
             assert len(a) == len(b) == last - start, (n, k, len(a), len(b))
             rows[k] = {"mean": float(a.mean()), "reference_mean": float(b.mean()),
                        "reference_std": float(b.std()),
-                       "max_difference": float(np.abs(a - b).max())}
+                       "max_difference": float(np.abs(a - b).max()),
+                       "trend_of_difference_per_day": float(
+                           np.polyfit(np.arange(len(a)), a - b, 1)[0])}
         doc["runs"][n] = {"days": [start, last], "restarted": fork["restarted"],
                           "config_differences": fork["config_differences"], "series": rows}
         print(n, start, last)
