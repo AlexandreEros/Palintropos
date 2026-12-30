@@ -118,6 +118,11 @@ classDiagram
     class c_tropoi_orepresentation_ovisual_ogpu__viewer_otransform_o__Fields["#95;Fields (representation.visual.gpu#95;viewer.transform)"]
     c_tropoi_orepresentation_ovisual_ogpu__viewer_otransform_o__Fields : +pair()
     c_tropoi_orepresentation_ovisual_ogpu__viewer_otransform_o__Fields : +prepare()
+    class c_tropoi_orepresentation_ovisual_ogpu__viewer_otransform_o__Parallels["#95;Parallels (representation.visual.gpu#95;viewer.transform)"]
+    c_tropoi_orepresentation_ovisual_ogpu__viewer_otransform_o__Parallels : +complex()
+    c_tropoi_orepresentation_ovisual_ogpu__viewer_otransform_o__Parallels : +cube()
+    c_tropoi_orepresentation_ovisual_ogpu__viewer_otransform_o__Parallels : +power()
+    c_tropoi_orepresentation_ovisual_ogpu__viewer_otransform_o__Parallels : +prepare()
     class c_tropoi_orepresentation_ovisual_ogpu__viewer_otransform_o__Source["#95;Source (representation.visual.gpu#95;viewer.transform)"]
     c_tropoi_orepresentation_ovisual_ogpu__viewer_otransform_o__Source : +#95;#95;init#95;#95;()
     c_tropoi_orepresentation_ovisual_ogpu__viewer_otransform_o__Source : +at()
@@ -238,6 +243,7 @@ classDiagram
     c_tropoi_orepresentation_ovisual_ogpu__viewer_opieces_oPiece <|-- c_tropoi_orepresentation_ovisual_ogpu__viewer_opieces_oTrack
     c_tropoi_orepresentation_ovisual_ogpu__viewer_otransform_o__Source <|-- c_tropoi_orepresentation_ovisual_ogpu__viewer_otransform_o__Coefficients
     c_tropoi_orepresentation_ovisual_ogpu__viewer_otransform_o__Source <|-- c_tropoi_orepresentation_ovisual_ogpu__viewer_otransform_o__Fields
+    c_tropoi_orepresentation_ovisual_ogpu__viewer_otransform_o__Source <|-- c_tropoi_orepresentation_ovisual_ogpu__viewer_otransform_o__Parallels
     c_tropoi_orepresentation_ovisual_ogpu__viewer_otransform_o__Source <|-- c_tropoi_orepresentation_ovisual_ogpu__viewer_otransform_o__Values
     c_tropoi_orun_ocontinuation_oParentCheckpoint <|-- c_tropoi_orun_ofork_oForkCheckpoint
     c_tropoi_ospatial_ogrids_ogrid__base_oGridGeometry <|-- c_tropoi_ospatial_ogrids_ogeodesic__grid_oGeodesicGridGeometry

@@ -6792,6 +6792,16 @@
     },
     {
       "kind": "call",
+      "source": "tropoi.representation.visual.gpu_viewer.catalog.directed",
+      "target": "tropoi.representation.visual.gpu_viewer.catalog.coordinates"
+    },
+    {
+      "kind": "call",
+      "source": "tropoi.representation.visual.gpu_viewer.catalog.waves",
+      "target": "tropoi.representation.visual.gpu_viewer.catalog.directed"
+    },
+    {
+      "kind": "call",
       "source": "tropoi.representation.visual.gpu_viewer.clock.Clock.length",
       "target": "tropoi.representation.visual.gpu_viewer.figures.tidy"
     },
@@ -7656,6 +7666,26 @@
       "target": "tropoi.representation.visual.gpu_viewer.engine._grid"
     },
     {
+      "kind": "self",
+      "source": "tropoi.representation.visual.gpu_viewer.engine.Engine._coefficients_shown",
+      "target": "tropoi.representation.visual.gpu_viewer.engine.Engine._arrange"
+    },
+    {
+      "kind": "self",
+      "source": "tropoi.representation.visual.gpu_viewer.engine.Engine._coefficients_shown",
+      "target": "tropoi.representation.visual.gpu_viewer.engine.Engine._spatial"
+    },
+    {
+      "kind": "self",
+      "source": "tropoi.representation.visual.gpu_viewer.engine.Engine._coefficients_shown",
+      "target": "tropoi.representation.visual.gpu_viewer.engine.Engine._spectral_reduce"
+    },
+    {
+      "kind": "self",
+      "source": "tropoi.representation.visual.gpu_viewer.engine.Engine._coefficients_shown",
+      "target": "tropoi.representation.visual.gpu_viewer.engine.Engine._time_accumulate"
+    },
+    {
       "kind": "instantiate",
       "source": "tropoi.representation.visual.gpu_viewer.engine.Engine._evaluate",
       "target": "tropoi.representation.visual.gpu_viewer.catalog.SelectionError"
@@ -7782,6 +7812,46 @@
     },
     {
       "kind": "self",
+      "source": "tropoi.representation.visual.gpu_viewer.engine.Engine._orders",
+      "target": "tropoi.representation.visual.gpu_viewer.engine.Engine.legendre_shape"
+    },
+    {
+      "kind": "call",
+      "source": "tropoi.representation.visual.gpu_viewer.engine.Engine._orders",
+      "target": "tropoi.representation.visual.gpu_viewer.engine._flat"
+    },
+    {
+      "kind": "self",
+      "source": "tropoi.representation.visual.gpu_viewer.engine.Engine._parallels",
+      "target": "tropoi.representation.visual.gpu_viewer.engine.Engine._coefficients"
+    },
+    {
+      "kind": "self",
+      "source": "tropoi.representation.visual.gpu_viewer.engine.Engine._parallels",
+      "target": "tropoi.representation.visual.gpu_viewer.engine.Engine._coefficients_shown"
+    },
+    {
+      "kind": "self",
+      "source": "tropoi.representation.visual.gpu_viewer.engine.Engine._parallels",
+      "target": "tropoi.representation.visual.gpu_viewer.engine.Engine._orders"
+    },
+    {
+      "kind": "self",
+      "source": "tropoi.representation.visual.gpu_viewer.engine.Engine._parallels",
+      "target": "tropoi.representation.visual.gpu_viewer.engine.Engine._setup"
+    },
+    {
+      "kind": "self",
+      "source": "tropoi.representation.visual.gpu_viewer.engine.Engine._parallels",
+      "target": "tropoi.representation.visual.gpu_viewer.engine.Engine._waves_round"
+    },
+    {
+      "kind": "call",
+      "source": "tropoi.representation.visual.gpu_viewer.engine.Engine._parallels",
+      "target": "tropoi.representation.visual.gpu_viewer.engine.make_parallel_plan"
+    },
+    {
+      "kind": "self",
       "source": "tropoi.representation.visual.gpu_viewer.engine.Engine._setup",
       "target": "tropoi.representation.visual.gpu_viewer.engine.Engine._source"
     },
@@ -7823,7 +7893,7 @@
     {
       "kind": "self",
       "source": "tropoi.representation.visual.gpu_viewer.engine.Engine._spectrum",
-      "target": "tropoi.representation.visual.gpu_viewer.engine.Engine._arrange"
+      "target": "tropoi.representation.visual.gpu_viewer.engine.Engine._coefficients_shown"
     },
     {
       "kind": "self",
@@ -7838,22 +7908,7 @@
     {
       "kind": "self",
       "source": "tropoi.representation.visual.gpu_viewer.engine.Engine._spectrum",
-      "target": "tropoi.representation.visual.gpu_viewer.engine.Engine._spatial"
-    },
-    {
-      "kind": "self",
-      "source": "tropoi.representation.visual.gpu_viewer.engine.Engine._spectrum",
       "target": "tropoi.representation.visual.gpu_viewer.engine.Engine._spectral_factors"
-    },
-    {
-      "kind": "self",
-      "source": "tropoi.representation.visual.gpu_viewer.engine.Engine._spectrum",
-      "target": "tropoi.representation.visual.gpu_viewer.engine.Engine._spectral_reduce"
-    },
-    {
-      "kind": "self",
-      "source": "tropoi.representation.visual.gpu_viewer.engine.Engine._spectrum",
-      "target": "tropoi.representation.visual.gpu_viewer.engine.Engine._time_accumulate"
     },
     {
       "kind": "call",
@@ -7883,12 +7938,12 @@
     {
       "kind": "self",
       "source": "tropoi.representation.visual.gpu_viewer.engine.Engine._synthesis",
-      "target": "tropoi.representation.visual.gpu_viewer.engine.Engine._parameters"
+      "target": "tropoi.representation.visual.gpu_viewer.engine.Engine._orders"
     },
     {
       "kind": "self",
       "source": "tropoi.representation.visual.gpu_viewer.engine.Engine._synthesis",
-      "target": "tropoi.representation.visual.gpu_viewer.engine.Engine.legendre_shape"
+      "target": "tropoi.representation.visual.gpu_viewer.engine.Engine._parameters"
     },
     {
       "kind": "call",
@@ -7914,6 +7969,11 @@
       "kind": "call",
       "source": "tropoi.representation.visual.gpu_viewer.engine.Engine._waves",
       "target": "tropoi.representation.visual.gpu_viewer.transform.evaluate"
+    },
+    {
+      "kind": "self",
+      "source": "tropoi.representation.visual.gpu_viewer.engine.Engine._waves_round",
+      "target": "tropoi.representation.visual.gpu_viewer.engine.Engine._parameters"
     },
     {
       "kind": "self",
@@ -7986,6 +8046,21 @@
       "target": "tropoi.spatial.laplacian.laplacian_eigenvalues"
     },
     {
+      "kind": "instantiate",
+      "source": "tropoi.representation.visual.gpu_viewer.engine._wavenumbers",
+      "target": "tropoi.representation.visual.gpu_viewer.catalog.SelectionError"
+    },
+    {
+      "kind": "instantiate",
+      "source": "tropoi.representation.visual.gpu_viewer.engine._wavenumbers",
+      "target": "tropoi.representation.visual.gpu_viewer.engine.CoordPlan"
+    },
+    {
+      "kind": "call",
+      "source": "tropoi.representation.visual.gpu_viewer.engine._wavenumbers",
+      "target": "tropoi.representation.visual.gpu_viewer.engine.roles_of"
+    },
+    {
       "kind": "call",
       "source": "tropoi.representation.visual.gpu_viewer.engine.band_mask",
       "target": "tropoi.representation.visual.gpu_viewer.archive.triangle"
@@ -8054,6 +8129,51 @@
       "kind": "call",
       "source": "tropoi.representation.visual.gpu_viewer.engine.make_grid_plan",
       "target": "tropoi.representation.visual.gpu_viewer.engine.time_cell_weights"
+    },
+    {
+      "kind": "call",
+      "source": "tropoi.representation.visual.gpu_viewer.engine.make_parallel_plan",
+      "target": "tropoi.representation.visual.gpu_viewer.archive.triangle"
+    },
+    {
+      "kind": "instantiate",
+      "source": "tropoi.representation.visual.gpu_viewer.engine.make_parallel_plan",
+      "target": "tropoi.representation.visual.gpu_viewer.catalog.SelectionError"
+    },
+    {
+      "kind": "instantiate",
+      "source": "tropoi.representation.visual.gpu_viewer.engine.make_parallel_plan",
+      "target": "tropoi.representation.visual.gpu_viewer.catalog.Spectrum"
+    },
+    {
+      "kind": "call",
+      "source": "tropoi.representation.visual.gpu_viewer.engine.make_parallel_plan",
+      "target": "tropoi.representation.visual.gpu_viewer.catalog.round_parallels"
+    },
+    {
+      "kind": "instantiate",
+      "source": "tropoi.representation.visual.gpu_viewer.engine.make_parallel_plan",
+      "target": "tropoi.representation.visual.gpu_viewer.engine.SpectralPlan"
+    },
+    {
+      "kind": "call",
+      "source": "tropoi.representation.visual.gpu_viewer.engine.make_parallel_plan",
+      "target": "tropoi.representation.visual.gpu_viewer.engine._wavenumbers"
+    },
+    {
+      "kind": "call",
+      "source": "tropoi.representation.visual.gpu_viewer.engine.make_parallel_plan",
+      "target": "tropoi.representation.visual.gpu_viewer.engine.make_plan"
+    },
+    {
+      "kind": "call",
+      "source": "tropoi.representation.visual.gpu_viewer.engine.make_parallel_plan",
+      "target": "tropoi.representation.visual.gpu_viewer.engine.one_meridian"
+    },
+    {
+      "kind": "call",
+      "source": "tropoi.representation.visual.gpu_viewer.engine.make_parallel_plan",
+      "target": "tropoi.representation.visual.gpu_viewer.surfaces.surface"
     },
     {
       "kind": "call",
@@ -8148,12 +8268,12 @@
     {
       "kind": "instantiate",
       "source": "tropoi.representation.visual.gpu_viewer.engine.make_spectral_plan",
-      "target": "tropoi.representation.visual.gpu_viewer.engine.CoordPlan"
+      "target": "tropoi.representation.visual.gpu_viewer.engine.SpectralPlan"
     },
     {
-      "kind": "instantiate",
+      "kind": "call",
       "source": "tropoi.representation.visual.gpu_viewer.engine.make_spectral_plan",
-      "target": "tropoi.representation.visual.gpu_viewer.engine.SpectralPlan"
+      "target": "tropoi.representation.visual.gpu_viewer.engine._wavenumbers"
     },
     {
       "kind": "call",
@@ -8164,11 +8284,6 @@
       "kind": "call",
       "source": "tropoi.representation.visual.gpu_viewer.engine.make_spectral_plan",
       "target": "tropoi.representation.visual.gpu_viewer.engine.make_plan"
-    },
-    {
-      "kind": "call",
-      "source": "tropoi.representation.visual.gpu_viewer.engine.make_spectral_plan",
-      "target": "tropoi.representation.visual.gpu_viewer.engine.roles_of"
     },
     {
       "kind": "call",
@@ -9313,6 +9428,11 @@
     {
       "kind": "call",
       "source": "tropoi.representation.visual.gpu_viewer.opening.Opening._quantity",
+      "target": "tropoi.representation.visual.gpu_viewer.catalog.round_parallels"
+    },
+    {
+      "kind": "call",
+      "source": "tropoi.representation.visual.gpu_viewer.opening.Opening._quantity",
       "target": "tropoi.representation.visual.gpu_viewer.catalog.unavailable"
     },
     {
@@ -9406,6 +9526,11 @@
       "target": "tropoi.representation.visual.gpu_viewer.overlays.nice_step"
     },
     {
+      "kind": "call",
+      "source": "tropoi.representation.visual.gpu_viewer.overlays.refusal",
+      "target": "tropoi.representation.visual.gpu_viewer.catalog.directed"
+    },
+    {
       "kind": "self",
       "source": "tropoi.representation.visual.gpu_viewer.periods.Windows.rows",
       "target": "tropoi.representation.visual.gpu_viewer.periods.Windows.kind"
@@ -9442,8 +9567,18 @@
     },
     {
       "kind": "call",
+      "source": "tropoi.representation.visual.gpu_viewer.periods.check",
+      "target": "tropoi.representation.visual.gpu_viewer.catalog.directed"
+    },
+    {
+      "kind": "call",
       "source": "tropoi.representation.visual.gpu_viewer.periods.frequencies",
       "target": "tropoi.representation.visual.gpu_viewer.periods.slowest"
+    },
+    {
+      "kind": "call",
+      "source": "tropoi.representation.visual.gpu_viewer.periods.grid",
+      "target": "tropoi.representation.visual.gpu_viewer.catalog.directed"
     },
     {
       "kind": "call",
@@ -9479,6 +9614,11 @@
       "kind": "instantiate",
       "source": "tropoi.representation.visual.gpu_viewer.periods.windows",
       "target": "tropoi.representation.visual.gpu_viewer.catalog.SelectionError"
+    },
+    {
+      "kind": "call",
+      "source": "tropoi.representation.visual.gpu_viewer.periods.windows",
+      "target": "tropoi.representation.visual.gpu_viewer.catalog.directed"
     },
     {
       "kind": "instantiate",
@@ -10382,6 +10522,11 @@
     },
     {
       "kind": "self",
+      "source": "tropoi.representation.visual.gpu_viewer.state.State._switch",
+      "target": "tropoi.representation.visual.gpu_viewer.state.State._phaseless"
+    },
+    {
+      "kind": "self",
       "source": "tropoi.representation.visual.gpu_viewer.state.State._unfold",
       "target": "tropoi.representation.visual.gpu_viewer.state.State._swap_places"
     },
@@ -10409,6 +10554,11 @@
       "kind": "self",
       "source": "tropoi.representation.visual.gpu_viewer.state.State.advance",
       "target": "tropoi.representation.visual.gpu_viewer.state.State.set_frac"
+    },
+    {
+      "kind": "self",
+      "source": "tropoi.representation.visual.gpu_viewer.state.State.allowed",
+      "target": "tropoi.representation.visual.gpu_viewer.state.State.coord"
     },
     {
       "kind": "self",
@@ -10464,6 +10614,11 @@
       "kind": "self",
       "source": "tropoi.representation.visual.gpu_viewer.state.State.keep",
       "target": "tropoi.representation.visual.gpu_viewer.state.State._arrive"
+    },
+    {
+      "kind": "self",
+      "source": "tropoi.representation.visual.gpu_viewer.state.State.keep",
+      "target": "tropoi.representation.visual.gpu_viewer.state.State.coord"
     },
     {
       "kind": "self",
@@ -10534,6 +10689,11 @@
       "kind": "call",
       "source": "tropoi.representation.visual.gpu_viewer.state.State.quantities",
       "target": "tropoi.representation.visual.gpu_viewer.catalog.available"
+    },
+    {
+      "kind": "self",
+      "source": "tropoi.representation.visual.gpu_viewer.state.State.quantities",
+      "target": "tropoi.representation.visual.gpu_viewer.state.State.without_waves"
     },
     {
       "kind": "call",
@@ -10639,6 +10799,11 @@
       "kind": "self",
       "source": "tropoi.representation.visual.gpu_viewer.state.State.set_domain",
       "target": "tropoi.representation.visual.gpu_viewer.state.State._fold"
+    },
+    {
+      "kind": "self",
+      "source": "tropoi.representation.visual.gpu_viewer.state.State.set_domain",
+      "target": "tropoi.representation.visual.gpu_viewer.state.State._phaseless"
     },
     {
       "kind": "self",
@@ -10804,6 +10969,11 @@
       "kind": "self",
       "source": "tropoi.representation.visual.gpu_viewer.state.State.vertical_choices",
       "target": "tropoi.representation.visual.gpu_viewer.state.State.not_on"
+    },
+    {
+      "kind": "call",
+      "source": "tropoi.representation.visual.gpu_viewer.state.State.without_waves",
+      "target": "tropoi.representation.visual.gpu_viewer.catalog.round_parallels"
     },
     {
       "kind": "call",
@@ -11118,6 +11288,56 @@
     {
       "kind": "self",
       "source": "tropoi.representation.visual.gpu_viewer.transform._Fields.prepare",
+      "target": "tropoi.representation.visual.gpu_viewer.transform._Source.states"
+    },
+    {
+      "kind": "constructor",
+      "source": "tropoi.representation.visual.gpu_viewer.transform._Parallels",
+      "target": "tropoi.representation.visual.gpu_viewer.transform._Source.__init__"
+    },
+    {
+      "kind": "self",
+      "source": "tropoi.representation.visual.gpu_viewer.transform._Parallels.complex",
+      "target": "tropoi.representation.visual.gpu_viewer.transform._Parallels.cube"
+    },
+    {
+      "kind": "self",
+      "source": "tropoi.representation.visual.gpu_viewer.transform._Parallels.complex",
+      "target": "tropoi.representation.visual.gpu_viewer.transform._Source.turned"
+    },
+    {
+      "kind": "call",
+      "source": "tropoi.representation.visual.gpu_viewer.transform._Parallels.cube",
+      "target": "tropoi.representation.visual.gpu_viewer.periods.senses"
+    },
+    {
+      "kind": "self",
+      "source": "tropoi.representation.visual.gpu_viewer.transform._Parallels.cube",
+      "target": "tropoi.representation.visual.gpu_viewer.transform._Source.transform"
+    },
+    {
+      "kind": "self",
+      "source": "tropoi.representation.visual.gpu_viewer.transform._Parallels.power",
+      "target": "tropoi.representation.visual.gpu_viewer.transform._Parallels.cube"
+    },
+    {
+      "kind": "call",
+      "source": "tropoi.representation.visual.gpu_viewer.transform._Parallels.prepare",
+      "target": "tropoi.representation.visual.gpu_viewer.engine.make_parallel_plan"
+    },
+    {
+      "kind": "call",
+      "source": "tropoi.representation.visual.gpu_viewer.transform._Parallels.prepare",
+      "target": "tropoi.representation.visual.gpu_viewer.engine.make_plan"
+    },
+    {
+      "kind": "call",
+      "source": "tropoi.representation.visual.gpu_viewer.transform._Parallels.prepare",
+      "target": "tropoi.representation.visual.gpu_viewer.engine.one_meridian"
+    },
+    {
+      "kind": "self",
+      "source": "tropoi.representation.visual.gpu_viewer.transform._Parallels.prepare",
       "target": "tropoi.representation.visual.gpu_viewer.transform._Source.states"
     },
     {
@@ -30716,6 +30936,13 @@
       "type": "function"
     },
     {
+      "id": "tropoi.representation.visual.gpu_viewer.catalog.directed",
+      "kind": "function",
+      "module": "tropoi.representation.visual.gpu_viewer.catalog",
+      "qualname": "directed",
+      "type": "function"
+    },
+    {
       "id": "tropoi.representation.visual.gpu_viewer.catalog.has_vertical",
       "kind": "function",
       "module": "tropoi.representation.visual.gpu_viewer.catalog",
@@ -30734,6 +30961,13 @@
       "kind": "function",
       "module": "tropoi.representation.visual.gpu_viewer.catalog",
       "qualname": "layer_weights",
+      "type": "function"
+    },
+    {
+      "id": "tropoi.representation.visual.gpu_viewer.catalog.round_parallels",
+      "kind": "function",
+      "module": "tropoi.representation.visual.gpu_viewer.catalog",
+      "qualname": "round_parallels",
       "type": "function"
     },
     {
@@ -31724,6 +31958,13 @@
       "type": "function"
     },
     {
+      "id": "tropoi.representation.visual.gpu_viewer.engine.Engine._coefficients_shown",
+      "kind": "method",
+      "module": "tropoi.representation.visual.gpu_viewer.engine",
+      "qualname": "Engine._coefficients_shown",
+      "type": "function"
+    },
+    {
       "id": "tropoi.representation.visual.gpu_viewer.engine.Engine._evaluate",
       "kind": "method",
       "module": "tropoi.representation.visual.gpu_viewer.engine",
@@ -31763,6 +32004,20 @@
       "kind": "staticmethod",
       "module": "tropoi.representation.visual.gpu_viewer.engine",
       "qualname": "Engine._native",
+      "type": "function"
+    },
+    {
+      "id": "tropoi.representation.visual.gpu_viewer.engine.Engine._orders",
+      "kind": "method",
+      "module": "tropoi.representation.visual.gpu_viewer.engine",
+      "qualname": "Engine._orders",
+      "type": "function"
+    },
+    {
+      "id": "tropoi.representation.visual.gpu_viewer.engine.Engine._parallels",
+      "kind": "method",
+      "module": "tropoi.representation.visual.gpu_viewer.engine",
+      "qualname": "Engine._parallels",
       "type": "function"
     },
     {
@@ -31854,6 +32109,13 @@
       "kind": "method",
       "module": "tropoi.representation.visual.gpu_viewer.engine",
       "qualname": "Engine._waves",
+      "type": "function"
+    },
+    {
+      "id": "tropoi.representation.visual.gpu_viewer.engine.Engine._waves_round",
+      "kind": "method",
+      "module": "tropoi.representation.visual.gpu_viewer.engine",
+      "qualname": "Engine._waves_round",
       "type": "function"
     },
     {
@@ -32130,6 +32392,13 @@
       "type": "function"
     },
     {
+      "id": "tropoi.representation.visual.gpu_viewer.engine._wavenumbers",
+      "kind": "function",
+      "module": "tropoi.representation.visual.gpu_viewer.engine",
+      "qualname": "_wavenumbers",
+      "type": "function"
+    },
+    {
       "id": "tropoi.representation.visual.gpu_viewer.engine.band_mask",
       "kind": "function",
       "module": "tropoi.representation.visual.gpu_viewer.engine",
@@ -32141,6 +32410,13 @@
       "kind": "function",
       "module": "tropoi.representation.visual.gpu_viewer.engine",
       "qualname": "make_grid_plan",
+      "type": "function"
+    },
+    {
+      "id": "tropoi.representation.visual.gpu_viewer.engine.make_parallel_plan",
+      "kind": "function",
+      "module": "tropoi.representation.visual.gpu_viewer.engine",
+      "qualname": "make_parallel_plan",
       "type": "function"
     },
     {
@@ -32169,6 +32445,13 @@
       "kind": "function",
       "module": "tropoi.representation.visual.gpu_viewer.engine",
       "qualname": "mass_weighting",
+      "type": "function"
+    },
+    {
+      "id": "tropoi.representation.visual.gpu_viewer.engine.one_meridian",
+      "kind": "function",
+      "module": "tropoi.representation.visual.gpu_viewer.engine",
+      "qualname": "one_meridian",
       "type": "function"
     },
     {
@@ -33873,6 +34156,13 @@
       "type": "function"
     },
     {
+      "id": "tropoi.representation.visual.gpu_viewer.state.State._phaseless",
+      "kind": "method",
+      "module": "tropoi.representation.visual.gpu_viewer.state",
+      "qualname": "State._phaseless",
+      "type": "function"
+    },
+    {
       "id": "tropoi.representation.visual.gpu_viewer.state.State._places",
       "kind": "method",
       "module": "tropoi.representation.visual.gpu_viewer.state",
@@ -33905,6 +34195,13 @@
       "kind": "method",
       "module": "tropoi.representation.visual.gpu_viewer.state",
       "qualname": "State._unfold",
+      "type": "function"
+    },
+    {
+      "id": "tropoi.representation.visual.gpu_viewer.state.State._values",
+      "kind": "property",
+      "module": "tropoi.representation.visual.gpu_viewer.state",
+      "qualname": "State._values",
       "type": "function"
     },
     {
@@ -33961,6 +34258,13 @@
       "kind": "method",
       "module": "tropoi.representation.visual.gpu_viewer.state",
       "qualname": "State.copy",
+      "type": "function"
+    },
+    {
+      "id": "tropoi.representation.visual.gpu_viewer.state.State.directed",
+      "kind": "property",
+      "module": "tropoi.representation.visual.gpu_viewer.state",
+      "qualname": "State.directed",
       "type": "function"
     },
     {
@@ -34346,6 +34650,13 @@
       "kind": "method",
       "module": "tropoi.representation.visual.gpu_viewer.state",
       "qualname": "State.window_frac",
+      "type": "function"
+    },
+    {
+      "id": "tropoi.representation.visual.gpu_viewer.state.State.without_waves",
+      "kind": "method",
+      "module": "tropoi.representation.visual.gpu_viewer.state",
+      "qualname": "State.without_waves",
       "type": "function"
     },
     {
@@ -34739,6 +35050,41 @@
       "module": "tropoi.representation.visual.gpu_viewer.transform",
       "qualname": "_Held",
       "type": "class"
+    },
+    {
+      "id": "tropoi.representation.visual.gpu_viewer.transform._Parallels",
+      "kind": "class",
+      "module": "tropoi.representation.visual.gpu_viewer.transform",
+      "qualname": "_Parallels",
+      "type": "class"
+    },
+    {
+      "id": "tropoi.representation.visual.gpu_viewer.transform._Parallels.complex",
+      "kind": "method",
+      "module": "tropoi.representation.visual.gpu_viewer.transform",
+      "qualname": "_Parallels.complex",
+      "type": "function"
+    },
+    {
+      "id": "tropoi.representation.visual.gpu_viewer.transform._Parallels.cube",
+      "kind": "method",
+      "module": "tropoi.representation.visual.gpu_viewer.transform",
+      "qualname": "_Parallels.cube",
+      "type": "function"
+    },
+    {
+      "id": "tropoi.representation.visual.gpu_viewer.transform._Parallels.power",
+      "kind": "method",
+      "module": "tropoi.representation.visual.gpu_viewer.transform",
+      "qualname": "_Parallels.power",
+      "type": "function"
+    },
+    {
+      "id": "tropoi.representation.visual.gpu_viewer.transform._Parallels.prepare",
+      "kind": "method",
+      "module": "tropoi.representation.visual.gpu_viewer.transform",
+      "qualname": "_Parallels.prepare",
+      "type": "function"
     },
     {
       "id": "tropoi.representation.visual.gpu_viewer.transform._Source",
