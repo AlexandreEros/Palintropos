@@ -22,6 +22,7 @@ implementation paths or fixed timesteps as current API guidance.
 | [Derived surfaces](derived_surfaces_2026-11-08/README.md) | Geopotential-height/sigma surfaces and vorticity/divergence measurements |
 | [Substrate consolidation audit](CONSOLIDATION-AUDIT.md) | T4 substrate baseline, kernel census, compiled-Thomas and device-resident Newton feasibility (bitwise), ownership audit and plan; [evidence](consolidation-evidence/) |
 | [Atmospheric T4 baseline](atmosphere-baseline/README.md) | The complete primitive-equation step by component after the substrate consolidation; the D3 boundary-layer solve study; proposed native-migration priorities (superseded on 3 December 2026) |
+| [Precision of the leapfrog step](leapfrog-precision/README.md) | **Experimental.** FP32 anomalies around FP64 references in the native step: accuracy, conservation, restart, climates and step times of Held–Suarez and THAI Ben 2 on a T4 |
 | [PE performance after R2](pe-performance/README.md) | **Active record for performance and portable C++ work.** The owner's 3 December 2026 priorities (Stage H deferred); the T4 baseline of Held–Suarez, Earth and THAI steps (launch-bound dynamical core); ranked candidates; the proposal for approval |
 | [Viewer 3 selection model](viewer3/README.md) | Byte-identical maps and exactly equal columns, sections and zonal means against Viewer 2 on four atmospheric archives; airless archives read at native levels with verified sample times, cadences and bounded memory |
 
