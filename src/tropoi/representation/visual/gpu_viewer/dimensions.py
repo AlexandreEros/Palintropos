@@ -7,8 +7,9 @@ functions here say what each of the eight does in a state (:func:`part`), whethe
 (:func:`allowed`), and give it one (:func:`assign`), through the state's own methods (state.State). Time is the
 exception: while frequency has a role, time says where the window lies that the frequencies are found in.
 
-What cannot be drawn yet is refused with the reason, never replaced by something else. An order without its degrees
-and vertical modes need numbers the engine does not compute; latitude and longitude therefore change together.
+An order may take longitude's place alone: round each parallel a field is a Fourier series. A degree may not take latitude's
+alone, since the Legendre function of a degree is another one for each order: it brings the order along, and longitude, when it
+returns, brings latitude. What cannot be drawn yet, vertical modes, is refused with the reason, never replaced by something else.
 """
 from __future__ import annotations
 
@@ -84,22 +85,24 @@ def allowed(s, c, role) -> tuple:
     if c == "frequency" and s.no_periods():
         return False, s.no_periods()
     if c == "frequency" and role == FILTER:
-        return not s.spectral, "coefficients of a filtered field are not computed: filter it on the grid" if s.spectral else ""
+        return not s.directed, "coefficients of a filtered field are not computed: filter it on the grid" if s.directed else ""
     if role == REST:
         return c in SPECTRAL, "" if c in SPECTRAL else "a physical coordinate has a role, or its spectral partner has"
     if slot(s, c) is None:
-        if c in DOMAINS["horizontal"]["spectral"] and not s.archive.fields:
+        if c in SPECTRAL and not s.archive.fields:
             return False, "these are values on a grid: there are no coefficients to show"
         after = s.copy()
-        after.set_domain(_domain(c))
+        after.set_domain(_domain(s, c))
         return after.allowed(SLOTS[c], button(role))
     if c == "frequency" and (s.signal or button(role) in REDUCTIONS and s.spec_value != "power"):
         return True, ""                            # of its power, which it then shows
     return s.allowed(slot(s, c), button(role))
 
 
-def _domain(c) -> str:
-    return "spectral" if c in SPECTRAL else "grid"
+def _domain(s, c) -> str:
+    """The domain that has ``c``, and beside it the coordinate that is there now where the two go together."""
+    slots = tuple(c if SLOTS[c] == h else s.coord(h) for h in ("latitude", "longitude"))
+    return next((d for d, pair in DOMAINS["horizontal"].items() if pair == slots), "spectral" if c in SPECTRAL else "grid")
 
 
 def assign(s, c, role) -> str:
@@ -141,17 +144,20 @@ def _assign(s, c, role) -> str:
 
 def _enter(s, c, role) -> str:
     """Show the horizontal dimensions in the domain of ``c``, with ``c`` in ``role``. The other dimensions keep their
-    roles; the coordinate that comes with ``c`` takes what its partner had: an axis, or a slice where a place in it has been
+    roles; a coordinate that has to come with ``c`` takes what its partner had: an axis, or a slice where a place in it has been
     chosen before, else all of it."""
-    was, op, quantity = dict(s.chosen), dict(s.op), s.q.name
-    said = s.set_domain(_domain(c))
-    here = SLOTS[c]
+    was, op, here = dict(s.chosen), dict(s.op), SLOTS[c]
     mate = "longitude" if here == "latitude" else "latitude"
+    beside = s.coord(mate)
+    said = s.set_domain(_domain(s, c))
     for k in ("time", "frequency", "vertical"):
         s.chosen[k], s.op[k] = was[k], op[k]
     other = s.coord(mate)
-    keep = was[mate] in AXES or was[mate] == "slice" and (other not in SPECTRAL or other in s.placed)
-    s.chosen[mate], s.op[mate] = was[mate] if keep else "reduce", "mean"
+    if other == beside:
+        s.chosen[mate], s.op[mate] = was[mate], op[mate]
+    else:
+        keep = was[mate] in AXES or was[mate] == "slice" and (other not in SPECTRAL or other in s.placed)
+        s.chosen[mate], s.op[mate] = was[mate] if keep else "reduce", "mean"
     given = was[here]
     if role in AXES:
         holder = next((k for k in s.chosen if k != here and s.chosen[k] == role), None)
@@ -169,9 +175,7 @@ def _enter(s, c, role) -> str:
     s.pause()
     if s.selected not in s.coords():
         s.selected = "time"
-    with_it = f"{name(s, other)} comes with it: " + ("an order without its degrees is not computed yet" if c == "order" else
-                                                    "degrees need their orders" if c == "degree" else
-                                                    "coefficients have both degree and order")
+    with_it = f"{name(s, other)} comes with it: a degree has another Legendre function for each order" if other != beside else ""
     return "; ".join(filter(None, (said, with_it)))
 
 

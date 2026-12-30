@@ -219,18 +219,18 @@ def test_another_run_keeps_the_perspective_and_the_track(s, w5, ben2):
 
 # -- the opening selection -----------------------------------------------------------
 
-def opened(info, *argv, quantity=None):
+def opened(info, *argv, quantity=None, value=None):
     options = {}
     for word in argv:
         option, _, text = word.partition(" ")
         options.setdefault(option.lstrip("-"), []).append(text)
-    state, opening = State(info), Opening.of(quantity, **options)
+    state, opening = State(info), Opening.of(quantity, value, **options)
     if opening is not None:
         opening.apply(state)
     return state
 
 
-@pytest.mark.parametrize("domain", ["grid", "spectral"])
+@pytest.mark.parametrize("domain", ["grid", "spectral", "parallels"])
 def test_every_selection_of_the_grid_can_be_opened(ben2, domain):
     """Each assignment of roles the panel's buttons reach, spelt as options, opens that selection."""
     reached = 0
@@ -271,6 +271,14 @@ def test_values_and_ranges(ben2, w5):
     assert s.spectral and s.selection()["order"] == dict(role="fixed", value=3)
 
 
+def test_order_with_latitude_and_with_degree(ben2):
+    s = opened(ben2, "--y latitude", "--x order", quantity="u", value="magnitude")
+    assert s.domain == "parallels" and s.quantity == "u" and s.selection()["value"] == "amplitude"
+    s = opened(ben2, "--slice order=3", "--x frequency", "--mean latitude=-30:30", quantity="temperature")
+    assert s.selection()["order"] == dict(role="fixed", value=3) and s.selection()["latitude"] == dict(role="reduce", op="mean", first=-30.0, last=30.0)
+    assert opened(ben2, "--sum order").domain == "spectral", "without latitude the order has its degrees, as before"
+
+
 def test_naming_an_axis_states_the_plot(ben2):
     assert buttons(opened(ben2, "--x latitude")) == dict(time="slice", vertical="slice", latitude="x", longitude="slice")
     assert buttons(opened(ben2, "--mean longitude")) == dict(time="slice", vertical="slice", latitude="y", longitude="mean")
@@ -289,7 +297,9 @@ def test_a_quantity_on_its_own_axes(ben2, w5):
     (["--x", "altitude"], "no coordinate 'altitude'"),
     (["--x", "time", "--x", "latitude"], "--x takes one coordinate"),
     (["--x", "latitude", "--mean", "latitude"], "more than one role: --x, --mean"),
-    (["--x", "latitude", "--y", "order"], "one pair or the other"),
+    (["--x", "latitude", "--y", "degree"], "one pair or the other"),
+    (["--x", "longitude", "--y", "order"], "one pair or the other"),
+    (["--quantity", "wind_speed", "--x", "latitude", "--y", "order"], "not a spectral field"),
     (["--sum", "latitude"], "for degree and order and frequency"),
     (["--mean", "degree"], "use --sum degree"),
     (["--quantity", "nonsense"], "this run has zeta, delta"),

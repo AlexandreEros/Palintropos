@@ -32,10 +32,10 @@ def session(s):
 
 
 def states():
-    """Roles, reductions and playing slices of both runs and domains."""
+    """Roles, reductions and playing slices of both runs and every domain."""
     k = 0
-    views = [(info, "grid", None) for info in RUNS] + [(info, "spectral", None) for info in RUNS] + [
-        (RUNS[1], "grid", "lw_up"), (RUNS[1], "spectral", "amplitude")]      # no mean over interfaces; no sum of phases
+    views = [(info, "grid", None) for info in RUNS] + [(info, d, None) for d in ("spectral", "parallels") for info in RUNS] + [
+        (RUNS[1], "grid", "lw_up"), (RUNS[1], "spectral", "amplitude"), (RUNS[1], "parallels", "amplitude")]      # no mean over interfaces; no sum of phases
     for info, domain, special in views:
         for roles in itertools.product(("x", "y", "slice", "mean", "max"), repeat=4):
             k += 1

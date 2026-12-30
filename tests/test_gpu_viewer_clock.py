@@ -103,7 +103,7 @@ def values(s):
 
 
 def test_each_dimension_is_on_the_plot_in_one_view():
-    for info, domain in itertools.product(RUNS.values(), ("grid", "spectral")):
+    for info, domain in itertools.product(RUNS.values(), ("grid", "spectral", "parallels")):
         s = State(info)
         s.set_domain(domain)
         for on in (False, True):
@@ -114,24 +114,89 @@ def test_each_dimension_is_on_the_plot_in_one_view():
                     assert (p[a] == dim.OVER) == (p[b] != dim.REST), (a, p)
 
 
-@pytest.mark.parametrize("c, role", [("degree", "x"), ("degree", "y"), ("order", "x"), ("order", "slice"), ("degree", "sum")])
-def test_a_spectral_role_brings_its_partner_and_leaves_the_others(c, role):
+@pytest.mark.parametrize("c, role", [("degree", "x"), ("degree", "y"), ("degree", "sum")])
+def test_a_degree_brings_the_order_and_leaves_the_others(c, role):
     s = State(BEN2)
     s.set_role("vertical", "x")                    # longitude is a slice now, latitude y
     said = dim.assign(s, c, role)
     p = dim.parts(s)
     assert s.spectral and p[c] == role and "comes with it" in said
     assert p["latitude"] == p["longitude"] == dim.OVER and p["time"] == "slice"
-    assert p["vertical"] == ("x" if role != "x" else "y" if c == "degree" else "slice"), "it gets what the partner gave up"
+    assert p["vertical"] == ("x" if role != "x" else "y"), "it gets what the partner gave up"
     assert [r for r in p.values()].count("x") <= 1 and [r for r in p.values()].count("y") <= 1
     s.selection()
+
+
+@pytest.mark.parametrize("role", ["x", "y", "slice", "sum", "max"])
+def test_an_order_takes_the_place_of_longitude_alone(role):
+    s = State(BEN2)
+    s.set_role("vertical", "x")                    # longitude is a slice now, latitude y
+    s.value["latitude"] = 35.0
+    s.set_range("latitude", 0, 0.25)
+    said = dim.assign(s, "order", role)
+    p = dim.parts(s)
+    assert s.domain == "parallels" and not said and p["order"] == role
+    assert (p["longitude"], p["degree"], p["time"]) == (dim.OVER, dim.REST, "slice")
+    assert (p["latitude"], p["vertical"]) == dict(x=("y", "slice"), y=("slice", "x")).get(role, ("y", "x"))
+    assert s.value["latitude"] == 35.0 and s.rng["latitude"] == [-45.0, 90.0], "nothing of latitude has changed"
+    sel = s.selection()
+    assert sel["domain"] == "parallels" and "longitude" not in sel and sel["latitude"]["role"] in ("y", "fixed")
+
+
+def test_the_way_round_the_horizontal_views():
+    """Longitude, order, degree and back: a coordinate that stays keeps its role and place, and nothing is chosen unasked."""
+    s = State(BEN2)
+    s.value["latitude"] = 35.0
+    assert not dim.exchange(s, "longitude") and s.domain == "parallels" and (dim.part(s, "latitude"), dim.part(s, "order")) == ("y", "x")
+    dim.assign(s, "order", "slice")
+    s.set_frac("longitude", 3 / s.info.l_max)
+    s.spec_value = "amplitude"
+    assert not dim.exchange(s, "latitude") and s.domain == "spectral", "the order is there already"
+    assert (dim.part(s, "degree"), dim.part(s, "order"), s.value["longitude"], s.spec_value) == ("y", "slice", 3.0, "amplitude")
+    assert not dim.exchange(s, "degree") and s.domain == "parallels" and s.value["latitude"] == 35.0 and dim.part(s, "latitude") == "y"
+    dim.exchange(s, "latitude")
+    assert "latitude comes with it" in dim.exchange(s, "order") and s.domain == "grid"
+    assert (dim.part(s, "latitude"), s.value["latitude"]) == ("y", 35.0)
+
+
+def test_a_wave_keeps_its_period_and_sense_by_degree_and_by_latitude():
+    s = State(BEN2)
+    s.set_frequency(True)
+    dim.assign(s, "order", "x")
+    s.value["frequency"] = -abs(s.value["frequency"])
+    s.set_range("frequency", 0, 0.2)
+    f, ends = s.frequency(), list(s.rng["frequency"])
+    assert f < 0 and ends[0] < 0 and s.directed
+    dim.exchange(s, "latitude")
+    assert (s.domain, s.frequency(), s.rng["frequency"]) == ("spectral", f, ends)
+    dim.exchange(s, "order")
+    assert s.frequency() > 0 and s.rng["frequency"][0] == 0, "one place has no sense of travel"
+
+
+def test_the_quantities_that_have_waves_round_a_parallel():
+    s = State(BEN2, "u")
+    assert not dim.assign(s, "order", "x") and s.quantity == "u" and wording.units(s) == "(m s⁻¹)²"
+    here = {q.id for q in s.quantities()}
+    assert {"u", "v", "temperature", "geopotential", "ln_ps", "kinetic_energy", "terrain"} <= here
+    assert not here & {"wind_speed", "pressure", "surface_pressure", "density", "lw_up", "surface_temperature"}
+    s.spec_value = "amplitude"
+    assert "showing Kinetic energy" in dim.exchange(s, "latitude") and s.spec_value == "power", "an energy has no phase"
+    assert "back to Eastward wind" in dim.exchange(s, "degree") and s.quantity == "u"
+    s.set_quantity("kinetic_energy")
+    assert wording.units(s) == "m² s⁻²" and "Energy of waves" in wording.shown_text(s)
+    fast = State(BEN2, "wind_speed")
+    assert "no waves round a parallel here: showing Kinetic energy" in dim.assign(fast, "order", "x")
+    s.set_vertical("pressure")
+    assert s.info.vertical == "σ"
+    assert not s.allowed("latitude", "mean")[1]
+    s.set_quantity("u")
+    s.spec_value = "amplitude"
+    assert s.allowed("latitude", "mean")[0] and not s.allowed("latitude", "max")[0] and not s.allowed("longitude", "mean")[0]
 
 
 def test_no_role_is_given_twice_whatever_is_asked():
     for info in RUNS.values():
         for first, second in itertools.product(itertools.product(dim.EIGHT, ("x", "y", "slice", "mean", "sum", "rest", "filter")), repeat=2):
-            if hash((first, second)) % 3:
-                continue
             s = State(info)
             for c, role in (first, second):
                 before, kept = dim.parts(s), s.selection()

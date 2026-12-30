@@ -40,10 +40,10 @@ KEYS_BEFORE = dict(T="T", SPACE="Space", LEFT="←", RIGHT="→", UP="↑↓", D
 
 
 def states():
-    """Every combination of roles the two runs allow, in both domains."""
+    """Every combination of roles the two runs allow, in every domain."""
     for info in RUNS.values():
-        for domain, roles in itertools.product(("grid", "spectral"), itertools.product(("x", "y", "slice", "reduce"),
-                                                                                       repeat=4)):
+        for domain, roles in itertools.product(("grid", "spectral", "parallels"), itertools.product(("x", "y", "slice", "reduce"),
+                                                                                                    repeat=4)):
             if roles.count("x") > 1 or roles.count("y") > 1:
                 continue
             s = State(info)

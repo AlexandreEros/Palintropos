@@ -66,9 +66,10 @@ def evaluate(eng, sel, points=None):
             cube = cp.concatenate([*low, cube, *high], axis=1)
         v = eng._arrange(cube, sel)
         log = value not in ("coherence", "signal") and sel.get("scale", "linear") == "log"
+        polar = sel.get("domain") == "parallels"         # an order vanishes at the poles, which is not to be masked
 
         def scaled(a):
-            return cp.where(a > 0, cp.log10(cp.maximum(a, 1e-38)), cp.nan).astype(cp.float32) if log else a.astype(cp.float32)
+            return cp.where(a >= 0 if polar else a > 0, cp.log10(cp.maximum(a, 1e-38)), cp.nan).astype(cp.float32) if log else a.astype(cp.float32)
 
         if value in ("power", "signal"):
             out = cp.ascontiguousarray(scaled(v))

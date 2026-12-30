@@ -369,6 +369,7 @@ def scene(s, drawn=True) -> tuple:
         if m > n:
             return Scene(air), f"No harmonic has m = {m} above n = {n}"
         return Scene(air, "wave", degree=n, order=m), ("The shape of the harmonic" if said else "For example, the shape of the harmonic") + f" n = {n}, m = {m}"
+    drawn = drawn and not s.directed               # powers of waves are not values at places
     v = parts["vertical"] if air and s.role["vertical"] != "none" and s.info.vertical != "depth" else "none"
     level = height(s) if v == "slice" else None
     layer = None
@@ -390,7 +391,10 @@ def scene(s, drawn=True) -> tuple:
     if drawn and v in where and lon in where and lat == "slice" and abs(at["latitude"]) < 80:
         return Scene(air, wall="parallel", across=v == "x", star=sky, **at), f"The parallel {latitude_text(at['latitude'], 1)}, upright"
     said = []
-    if lat == lon == "slice":
+    if s.directed:
+        said.append(f"Waves round {latitude_text(at['latitude'], 1)}" if lat == "slice" else
+                    "Waves round every parallel" if lat in where else f"Waves, {lat} over latitude")
+    elif lat == lon == "slice":
         said.append(f"The place {latitude_text(at['latitude'], 1)} {longitude_text(at['longitude'], 1)}")
     else:
         if lat == "slice":

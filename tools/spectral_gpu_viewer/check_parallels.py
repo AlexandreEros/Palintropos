@@ -89,6 +89,8 @@ def check(info, log):
         want, said = (np.abs(Z) ** 2).sum(axis=0), [f"power {misfit(got := get(waves(qid)), (np.abs(Z) ** 2).sum(axis=0))}"]
         moving = slice(1, None)
         said.append(f"of the waves m > 0 alone {misfit(got[:, moving], want[:, moving])}")
+        masked = np.isnan(got).all(axis=0)
+        assert not np.isnan(got[:, ~masked]).any() and np.abs(want[:, masked]).max(initial=0) <= 1e-20 * want.max(), "only orders without data are masked"
         if not ke:
             m, a = get(waves(qid, value="amplitude"))
             strong = np.abs(Z[0]) > 1e-3 * np.abs(Z[0][:, 1:]).max()

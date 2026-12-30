@@ -488,7 +488,7 @@ class Track(Piece):
 
     def own(self, s, track):
         """A gap in the track where the window's own frequencies begin."""
-        if not s.spectral and not s.detrend:
+        if not s.directed and not s.detrend:
             self.canvas.rect("own", (track.x + s.frac("frequency", 1 / (s.states * s.dt)) * track.w - 3, track.y - 2, 4, track.h + 4), PANEL, 4)
 
     def marks(self, s, k, track, near, far):
@@ -553,13 +553,13 @@ class Track(Piece):
         info = s.info
         if k == "frequency":
             lo, hi, one = s.slowest(), 0.5 / s.dt, 1 / (s.states * s.dt)
-            d0, d1 = (-hi, hi) if s.spectral else (float(np.log(lo)), float(np.log(hi)))
-            if s.has_mean and not s.spectral:
+            d0, d1 = (-hi, hi) if s.directed else (float(np.log(lo)), float(np.log(hi)))
+            if s.has_mean and not s.directed:
                 d0 -= (d1 - d0) * periods.MEAN / (1 - periods.MEAN)
-            names = [(0.0 if s.spectral else d0, "mean")] * s.has_mean
-            if lo < one and not s.spectral:
+            names = [(0.0 if s.directed else d0, "mean")] * s.has_mean
+            if lo < one and not s.directed:
                 names.append((float(np.log(lo * one)) / 2, "fitted"))
-            spec = dict(coordinate=k, signed=s.spectral, longest=1 / one, shortest=1 / hi, range=(d0, d1), names=names)
+            spec = dict(coordinate=k, signed=s.directed, longest=1 / one, shortest=1 / hi, range=(d0, d1), names=names)
             return display.ticks(spec, 1, gap=0.085 if s.clock.unit.id != "s" else 0.11, clock=s.clock)
         if k == "time":
             t = info.times

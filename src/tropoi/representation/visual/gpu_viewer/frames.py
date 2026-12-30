@@ -20,7 +20,7 @@ from .engine import Engine, fmax_reduce, fmin_reduce, write_png
 from .surfaces import SURFACES, surface, typical_heights, typical_ps
 from .theme import ACCENT, BACKGROUND, GROUND, MAPS, PALE, PLOT, colour_map, pixel
 
-DECADES = 5                    # of power or amplitude shown on a log scale of frequencies, below the largest
+DECADES = 5                    # of power or amplitude shown on a log scale of frequencies or of waves round parallels, below the largest
 SWEEP_SAMPLES = 16_000_000     # samples a line's exact sweep may evaluate at once
 
 
@@ -163,16 +163,20 @@ class Frames:
             v, _ = eng.evaluate(ss, lay["points"])
             if waves(ss) and ss.get("value") == "amplitude":
                 v = v[0]                       # magnitude: what the limits scale
+            part = ss["order"]["role"] if s.domain == "parallels" else ""      # the waves m > 0: a mean round the parallel, of a
+            moving = v[..., 1:] if part == "x" else v[1:] if part == "y" else v      # temperature, can be far larger
             with eng.stream:                   # same stream as the values (non-blocking)
-                vals.append(cp.stack([fmin_reduce(v), fmax_reduce(v)]))
+                vals.append(cp.stack([fmin_reduce(v), fmax_reduce(v), fmax_reduce(moving)]))
         with eng.stream:
             mm = cp.stack(vals)
         mm = eng.fetch(mm)
         if np.isnan(mm).all():
             return None
         lo, hi = float(np.nanmin(mm[:, 0])), float(np.nanmax(mm[:, 1]))
-        if s.periodic and s.spec_log:              # the slow drift and the fastest noise are many decades apart
-            lo = max(lo, hi - DECADES)
+        if s.spec_log and (s.periodic or s.domain == "parallels"):      # the slow drift and the fastest noise are many
+            # decades apart, and so are an order at the equator and near a pole, where it goes as the cosine to the power m
+            most = float(np.nanmax(mm[:, 2])) if np.isfinite(mm[:, 2]).any() else hi
+            lo = max(lo, (most if most > -30 else hi) - DECADES)
         elif s.periodic and s.waves and not mean:  # magnitudes and shares: from none
             lo = 0.0
         if s.signed and free is None:              # colours: zero at the centre
@@ -187,7 +191,7 @@ class Frames:
         s, d = st["state"], self.controls.disp()
         if d["mode"] == "frame":                   # of the oscillations shown, where the mean or hidden power has a cell beside them
             f = sel.get("frequency", {})
-            beside = f.get("role") in ("x", "y") and (periods.has_mean(sel) or "beyond" in f)
+            beside = f.get("role") in ("x", "y") and (periods.has_mean(sel) or "beyond" in f) or s.domain == "parallels" and s.spec_log
             if not beside:
                 return None
             key = repr((st["archive"], s.info.vertical, sorted((k, repr(v)) for k, v in sel.items())))

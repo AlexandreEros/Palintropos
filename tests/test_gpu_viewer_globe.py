@@ -94,7 +94,7 @@ def test_the_orbit_turns_anticlockwise_and_its_day_side_faces_the_star():
 
 def test_every_state_has_a_scene_and_a_sentence():
     for info in (W5, BEN2):
-        for domain, roles in itertools.product(("grid", "spectral"), itertools.product(("x", "y", "slice", "reduce"), repeat=4)):
+        for domain, roles in itertools.product(("grid", "spectral", "parallels"), itertools.product(("x", "y", "slice", "reduce"), repeat=4)):
             if roles.count("x") > 1 or roles.count("y") > 1:
                 continue
             s = State(info)
