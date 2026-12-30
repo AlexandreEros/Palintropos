@@ -2403,14 +2403,6 @@
         "module"
       ],
       "source": "tropoi.representation.visual.gpu_viewer.pieces",
-      "target": "tropoi.representation.visual.gpu_viewer.catalog"
-    },
-    {
-      "kind": "imports",
-      "scopes": [
-        "module"
-      ],
-      "source": "tropoi.representation.visual.gpu_viewer.pieces",
       "target": "tropoi.representation.visual.gpu_viewer.contours"
     },
     {
@@ -8279,8 +8271,7 @@
         "textwrap"
       ],
       "third_party_imports": [
-        "numpy",
-        "pyglet"
+        "numpy"
       ]
     },
     {
