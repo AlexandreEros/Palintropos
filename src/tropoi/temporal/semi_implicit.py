@@ -676,7 +676,7 @@ class SemiImplicitLeapfrogStepper:
 
     def state_dict(self) -> dict[str, Any]:
         x_prev, x_curr = self.x_prev, self.state
-        out = {"scheme": self.scheme, "dt": self.dt, "t": self._t,
+        data = {"scheme": self.scheme, "dt": self.dt, "t": self._t,
                 "step": self._n,
                 "raw_nu": self.raw_nu, "raw_alpha": self.raw_alpha,
                 "damping_scheme": self.damping_scheme,
@@ -689,11 +689,11 @@ class SemiImplicitLeapfrogStepper:
         if self.precision != "double":
             # FP32 levels are saved as full fields and the anomalies' own global
             # means, which give back their bits (Anomalies.of)
-            out["precision"] = {
+            data["precision"] = {
                 "name": self.precision, "reference": self._native.reference,
                 "means": {k: getattr(x, "exact", None) for k, x in (
                     ("x_prev", self._x_prev), ("x_curr", self._x_curr))}}
-        return out
+        return data
 
     def load_state_dict(self, d: dict[str, Any]) -> None:
         if d.get("scheme") != self.scheme:
