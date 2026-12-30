@@ -32,7 +32,7 @@ PRESSURES = dict(hPa=100.0, mbar=100.0, kPa=1000.0, bar=1.0e5, Pa=1.0)
 HEIGHTS = dict(km=1000.0, m=1.0)
 SPECTRAL = DOMAINS["horizontal"]["spectral"]
 #: what the values of a spectrum or of oscillations are, by the name an option gives it
-VALUES = dict(power="power", magnitude="amplitude", coherence="coherence")
+VALUES = dict(power="power", magnitude="amplitude", coherence="coherence", signal="signal")
 
 
 def coordinate(text: str) -> tuple[str, str | None]:
@@ -53,9 +53,10 @@ class Opening:
     value: str | None = None         # one of VALUES
     window: str | None = None        # a length of time, or a number of saved states
     point: str | None = None         # LATITUDE,LONGITUDE of the point coherence is with
+    detrend: bool = False            # windows less their mean and trend
 
     @classmethod
-    def of(cls, quantity=None, value=None, window=None, point=None, **options):
+    def of(cls, quantity=None, value=None, window=None, point=None, detrend=False, **options):
         """From the options by name, each a list of ``C[=VALUE]`` texts; None when nothing is asked for."""
         roles = []
         for option in ROLES:
@@ -78,7 +79,8 @@ class Opening:
                 raise ValueError(f"--sum is for degree and order and frequency, not {c}")
             if option == "mean" and c in (*SPECTRAL, "frequency"):
                 raise ValueError(f"power is summed over {c}, not averaged: use --sum {c}")
-        return cls(quantity, tuple(roles), value, window, point) if quantity or roles or value or window or point else None
+        return cls(quantity, tuple(roles), value, window, point, detrend) if (
+            quantity or roles or value or window or point or detrend) else None
 
     @property
     def surface(self) -> str:
@@ -103,8 +105,9 @@ class Opening:
             if state.no_periods():
                 raise ValueError(f"{state.q.name}: {state.no_periods()}")
             state.set_frequency(True)
-        elif self.window or self.point:
-            raise ValueError("--window and --point are for oscillations: give frequency a role")
+        elif self.window or self.point or self.detrend:
+            raise ValueError("--window, --point and --detrend are for oscillations: give frequency a role")
+        state.detrend = self.detrend
         if self.value is not None:
             self._show(state)
         kind = self.surface
@@ -142,8 +145,10 @@ class Opening:
     def _show(self, state) -> None:
         """Bring the values, the window and the point to those asked for."""
         v = VALUES[self.value]
-        if not state.waves:
+        if not state.waves and not state.periodic:
             raise ValueError(f"--value {self.value} is of a spectrum (degree, order) or of oscillations (frequency)")
+        if state.spectral and v == "signal":
+            raise ValueError("a signal is of the field, not of its coefficients")
         if state.spectral and (v == "coherence" or v == "amplitude" and SPECTRA[state.quantity].ke):
             raise ValueError("coherence with a point is of the field, not of its coefficients" if v == "coherence" else
                              "kinetic energy has no phase: it is a sum of squares")
@@ -239,17 +244,21 @@ def _value(state, c, name, text, end=False) -> float:
 
 
 def _frequency(state, text) -> float:
-    """The frequency (1/s) of a period: 14.5d or 6h; of coefficients -14.5d is a wave to the west."""
+    """The frequency (1/s) of a period: 14.5d or 6h; of coefficients -14.5d is a wave to the west. ``mean`` is 0."""
+    if text == "mean":
+        if not state.has_mean:
+            raise ValueError("--detrend removes the mean" if state.detrend else "a mean has no coherence")
+        return 0.0
     west = text.startswith("-")
     try:
         P = parse_time(text.removeprefix("-"))
     except ValueError:
-        raise ValueError(f"{text!r} is not a period: write 14.5d or 6h") from None
+        raise ValueError(f"{text!r} is not a period: write 14.5d or 6h, or mean") from None
     if west and not state.spectral:
         raise ValueError("a wave has a sense, -14.5d for west, only by degree and order")
-    if not 2 * state.dt * (1 - 1e-9) <= P <= state.span * state.dt * (1 + 1e-9):
-        raise ValueError(f"these states tell periods of {periods.period_text(2 * state.dt)} to "
-                         f"{periods.period_text(state.span * state.dt)}")
+    longest = 1 / periods.slowest(state.span, state.dt, state.detrend)
+    if not 2 * state.dt * (1 - 1e-9) <= P <= longest * (1 + 1e-9):
+        raise ValueError(f"these states tell periods of {periods.period_text(2 * state.dt)} to {periods.period_text(longest)}")
     return (-1 if west else 1) / P
 
 

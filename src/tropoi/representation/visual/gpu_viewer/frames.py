@@ -13,7 +13,7 @@ from pathlib import Path
 import cupy as cp
 import numpy as np
 
-from . import cascade, contours, display, overlays
+from . import cascade, contours, display, overlays, periods
 from .archive import GpuArchive
 from .catalog import COORDINATES, QUANTITIES, SelectionError, coordinates, waves
 from .engine import (Engine, fmax_reduce, fmin_reduce, lut_diverging, lut_phase, lut_power, lut_sequential,
@@ -33,6 +33,13 @@ def options(sel):
 
 def host_lut(signed, spectral=False):
     return (lut_power(rgb(PLOT)) if spectral else lut_diverging() if signed else lut_sequential()).astype(np.uint32)
+
+
+def alone(sel, s):
+    """A slice of frequency whose limits are its own: the mean, and a magnitude slower than two cycles in the window, which is what
+    the amplitude would be at that period. Either can be far larger than the oscillations the window tells apart."""
+    f = sel["frequency"].get("value") if "frequency" in sel else None
+    return f is not None and (f == 0 or sel["value"] == "amplitude" and not s.detrend and abs(f) * s.states * s.dt < 2 - 1e-9)
 
 
 class Frames:
@@ -73,6 +80,9 @@ class Frames:
                     lay[k + "_d"] = [cp.asarray(a) for a in lay[k]]
             if "smooth" in lay:
                 lay["smooth_d"] = [[cp.asarray(a) for a in b] for b in lay["smooth"]]
+            why = display.crowded(st["state"].info, sel, lay, pw, ph)
+            if why:
+                raise SelectionError(why)
             lay["panels"] = cascade.panels(sel, ph)
             lay["nowhere"] = self.nowhere(lay)
             lay["cascade"] = "flux" in lay["panels"]
@@ -100,14 +110,23 @@ class Frames:
         info = s.info
         if sel.get("value") == "coherence":
             return 0.0, 1.0
+        if "frequency" in sel:                 # nor is a sum of many periods an oscillation
+            sel = {**sel, "frequency": {k: v for k, v in sel["frequency"].items() if k != "beyond"}}
         cs = coordinates(sel)
-        active = None if active is None else s.coord(active)
+        mean = "frequency" in sel and sel["frequency"].get("value") == 0
+        if "frequency" in sel and periods.windows(info.times, sel).f.any():      # limits are those of the oscillations: a
+            # mean can be far larger, and has them only where it is alone
+            sel = {**sel, "frequency": {**sel["frequency"], "least": 0.5}}
+        least = 2 if sel.get("value") == "amplitude" and not s.detrend else 0.5        # see alone
+        active = None if active is None or active == "frequency" and alone(sel, s) else s.coord(active)
         roles = [sel[c]["role"] for c in cs]
         free = next((a for a in ("y", "x") if a not in roles), None)
         runs = None
-        if active is not None and free is not None:
+        if active is not None and free is not None and not (active == "time" and s.periodic and s.states >= info.times.size):
             ss = dict(sel)
             ss[active] = dict(role=free, first=0, last=info.times.size - 1) if active == "time" else dict(role=free)
+            if active == "frequency":
+                ss[active]["least"] = least
             if active == "vertical" and info.vertical in SURFACES:
                 ss[active] = dict(role=free, along=info.vertical)
             lay = display.build(info, ss, 240, 240, budget=2_000_000)
@@ -129,11 +148,13 @@ class Frames:
                             vertical=lambda: [{info.vertical: s.at_frac("vertical", x)} for x in f]
                             if info.vertical in SURFACES else
                             [dict(level=int(k)) for k in np.unique(np.linspace(0, info.nlev - 1, 12).round())],
-                            frequency=lambda: [dict(value=s.at_frac("frequency", x)) for x in f],
+                            frequency=lambda: [dict(value=s.at_frac("frequency", x, mean=False)) for x in f],
                             latitude=lambda: [dict(value=-90 + 180 * x) for x in f],
                             longitude=lambda: [dict(value=-180 + 360 * x) for x in f],
                             degree=lambda: [dict(value=int(k)) for k in range(info.l_max + 1)],
                             order=lambda: [dict(value=int(k)) for k in range(info.l_max + 1)])[active]()
+                if active == "frequency":
+                    part = [v for v in part if abs(v["value"]) * s.states * s.dt >= least]
                 runs = [{**sel, active: dict(role="fixed", **v)} for v in part]
         vals = []
         for ss in runs:
@@ -150,9 +171,9 @@ class Frames:
         lo, hi = float(np.nanmin(mm[:, 0])), float(np.nanmax(mm[:, 1]))
         if s.periodic and s.spec_log:              # the slow drift and the fastest noise are many decades apart
             lo = max(lo, hi - DECADES)
-        elif s.periodic:                           # magnitudes and shares: from none
+        elif s.periodic and s.waves and not mean:  # magnitudes and shares: from none
             lo = 0.0
-        if s.q.signed and not s.waves and free is None:     # colours: zero at the centre
+        if s.signed and free is None:              # colours: zero at the centre
             a = max(abs(lo), abs(hi))
             lo, hi = -a, a
         return (lo, hi) if np.isfinite(lo) and np.isfinite(hi) else None
@@ -162,14 +183,22 @@ class Frames:
         perspective changes (at once) or another slice's value changes (debounced)."""
         st = self.st
         s, d = st["state"], self.controls.disp()
-        if d["mode"] == "frame":
-            return None
+        if d["mode"] == "frame":                   # of the oscillations shown, where the mean or hidden power has a cell beside them
+            f = sel.get("frequency", {})
+            beside = f.get("role") in ("x", "y") and (periods.has_mean(sel) or "beyond" in f)
+            if not beside:
+                return None
+            key = repr((st["archive"], s.info.vertical, sorted((k, repr(v)) for k, v in sel.items())))
+            if key != st.get("frame_key"):
+                st["frame_lims"], st["frame_key"] = self.sweep_limits(sel, None), key
+            return st["frame_lims"]
         if d["mode"] == "manual":
             return d["manual"]
         active = s.track
         cs = coordinates(sel)
         persp = (st["archive"], sel["quantity"], active, options(sel), s.info.vertical) + tuple(
-            (c, sel[c]["role"], sel[c].get("op"), sel[c].get("first"), sel[c].get("last")) for c in cs)
+            (c, sel[c]["role"], sel[c].get("op"), sel[c].get("first"), sel[c].get("last"),
+             repr(sel[c]["value"]) if c == "frequency" == active and alone(sel, s) else "") for c in cs)
         vals = tuple((sel[c].get("index"), sel[c].get("sigma"), sel[c].get("level"), sel[c].get("pressure"),
                       sel[c].get("height"), sel[c].get("value"))
                      for c in cs if c != (None if active is None else s.coord(active)))
@@ -181,19 +210,13 @@ class Frames:
     def dial(self, sel, now):
         """Leave in ``st["dial"]`` the spectrum of what is plotted, (frequencies, power times frequency), for the
         track of a slice of frequency; None where there is none. Coordinates on the plot are averaged or summed,
-        slices stay. Over a logarithmic scale of frequency, equal areas are equal variances."""
+        slices stay. Over a logarithmic scale of frequency, equal areas are equal variances, up to periods of half a window."""
         st, s = self.st, self.st["state"]
         if s.track != "frequency":
             return
 
-        def every(c):                          # of the power
-            part = sel[c]
-            if part["role"] in ("x", "y"):
-                return dict(role="reduce", op="mean" if c not in ("degree", "order") else "sum",
-                            **{k: v for k, v in part.items() if k in ("first", "last")})
-            return part
-        ss = {**{k: v for k, v in sel.items() if k != "reference"}, **{c: every(c) for c in coordinates(sel)},
-              "value": "power", "scale": "linear", "frequency": dict(role="x")}
+        ss = {**{k: v for k, v in sel.items() if k != "reference"}, **{c: self.summed(sel[c], c) for c in coordinates(sel)},
+              "value": "power", "scale": "linear", "frequency": dict(role="x", least=0.5)}
         key = repr((st["archive"], s.info.vertical, sorted((k, repr(v)) for k, v in ss.items())))
         if key != st.get("dial_key") and now >= st["sweep_due"]:
             st["dial_key"], st["dial"] = key, None
@@ -205,6 +228,42 @@ class Frames:
                 st["dial"] = plan.windows.f, st["eng"].fetch(v).astype(np.float64) * np.abs(plan.windows.f)
             except SelectionError:             # no mean over a surface, or a grid without weights
                 pass
+
+    def unseen(self, sel, now):
+        """Leave in ``st["unseen"]`` what the range of an axis of frequency leaves out of the power: for the periods below and
+        above it, (their number, the furthest from the range, "slower" or "faster", share of the variance); None where nothing is."""
+        st, s = self.st, self.st["state"]
+        if "beyond" not in sel.get("frequency", ()):
+            st["unseen"] = st["unseen_key"] = None
+            return
+        ss = {**{c: self.summed(sel[c], c) if c in coordinates(sel) else sel[c] for c in sel}, "scale": "linear"}
+        key = repr((st["archive"], s.info.vertical, sorted((k, repr(v)) for k, v in ss.items())))
+        if key == st.get("unseen_key"):
+            return
+        hidden = periods.windows(s.info.times, sel).hidden
+        found = [(p, end, side) for p, end, side in zip(hidden, (0, -1), ("slower", "faster")) if p.size]
+        st["unseen"] = [(p.size, p[end], side, None) for p, end, side in found]
+        if now < st["sweep_due"]:              # the shares wait, and none of the range before stay meanwhile
+            return
+        st["unseen_key"] = key
+        samples = math.prod(display.expanded_count(s.info, ss, c, s.q) for c in coordinates(ss)[2:])
+        if not st["unseen"] or not s.q.linear and samples * s.info.times.size > SWEEP_SAMPLES:
+            return
+        try:
+            total, *part = (float(st["eng"].fetch(st["eng"].evaluate({**ss, "frequency": dict(role="reduce", op="sum", **ends)})[0]).ravel()[0])
+                            for ends in ({}, *(dict(first=p[0], last=p[-1]) for p, *_ in found)))
+        except SelectionError:                 # no mean over a surface, or a grid without weights
+            return
+        if total > 0:
+            st["unseen"] = [(p.size, p[end], side, v / total) for (p, end, side), v in zip(found, part)]
+
+    @staticmethod
+    def summed(part, c):
+        """The coordinate ``c`` of a selection of power without its axis: its mean, or its sum over degree or order."""
+        if part["role"] in ("x", "y"):
+            return dict(role="reduce", op="mean" if c not in ("degree", "order") else "sum",
+                        **{k: v for k, v in part.items() if k in ("first", "last")})
+        return part
 
     def nowhere(self, lay):
         """The pixels of a picture by degree and order where m > n: no coefficient, masked or not."""
@@ -241,13 +300,14 @@ class Frames:
             lay = self.layout_for(sel)
             lims = self.limits_for(sel, now)
             self.dial(sel, now)
+            self.unseen(sel, now)
             vals, plan = eng.evaluate(sel, lay["points"], interpolate_time=blend)
             phase = lay["phase"]
             lined = st["lines"] and not overlays.refusal(s.quantity, sel)
             if s.waves and s.spec_value != "power" and not phase:
                 vals = vals[0]                 # a line or a value: the magnitude
             contour = st["style"] == "contours" and lay["kind"] == "field" and not phase
-            signed = s.q.signed and not s.waves
+            signed = s.signed
             lut, lut_h = "signed" if signed else "sequential", self.luts[signed]
             if s.waves:
                 lut, lut_h = self.power, self.luts["power"]
@@ -274,10 +334,10 @@ class Frames:
                         rgba[...] = pixel(BACKGROUND)
                 eng.present_line(vals, lay["line_d"], part, profile=lay["y"] is not None, dots=lay["dots"],
                                  limits=lims, signed=signed, exact_limits=disp()["mode"] == "manual",
-                                 back=pixel(PLOT), ink=pixel(ACCENT), behind=behind, apart=lay["apart"])
+                                 back=pixel(PLOT), ink=pixel(ACCENT), behind=behind, apart=lay["apart"], rest=lay["rest"])
             else:
                 eng.present_value(vals, rgba, back=pixel(PLOT))
-            if surface(sel) and lay["kind"] == "field" and not s.waves:
+            if surface(sel) and lay["kind"] == "field" and not s.waves and not s.periodic:
                 eng.present_ground(vals, lay["ix_d"], lay["iy_d"], rgba, pixel(GROUND))
             if lay["nowhere"] is not None:
                 with eng.stream:
@@ -345,7 +405,7 @@ def render_png(info, sel, out, layout="strided", size=(948, 474), sigma_scale="l
     elif lay["kind"] == "line":
         eng.present_line(vals, dev("line"), rgba, profile=lay["y"] is not None, dots=lay["dots"], limits=limits,
                          signed=signed, exact_limits=limits is not None, back=pixel(PLOT), ink=pixel(ACCENT),
-                         apart=lay["apart"])
+                         apart=lay["apart"], rest=lay["rest"])
     else:
         eng.present_value(vals, rgba, back=pixel(PLOT))
     if kind and lay["kind"] == "field":

@@ -2067,6 +2067,14 @@
         "module"
       ],
       "source": "tropoi.representation.visual.gpu_viewer.frames",
+      "target": "tropoi.representation.visual.gpu_viewer.periods"
+    },
+    {
+      "kind": "imports",
+      "scopes": [
+        "module"
+      ],
+      "source": "tropoi.representation.visual.gpu_viewer.frames",
       "target": "tropoi.representation.visual.gpu_viewer.surfaces"
     },
     {
@@ -5622,14 +5630,6 @@
       "scopes": [
         "module"
       ],
-      "source": "tropoi.spatial.curl_div_native",
-      "target": "tropoi.spatial.native.library"
-    },
-    {
-      "kind": "imports",
-      "scopes": [
-        "module"
-      ],
       "source": "tropoi.spatial.grids.geodesic_grid",
       "target": "tropoi.spatial.grids.cartesian_to_spherical"
     },
@@ -5768,14 +5768,6 @@
       ],
       "source": "tropoi.spatial.native.library",
       "target": "tropoi.numerics.native.build"
-    },
-    {
-      "kind": "imports",
-      "scopes": [
-        "module"
-      ],
-      "source": "tropoi.spatial.operators.spectral_operators",
-      "target": "tropoi.spatial.curl_div_native"
     },
     {
       "kind": "imports",
@@ -8024,6 +8016,7 @@
       "path": "tropoi/representation/visual/gpu_viewer/transform.py",
       "stdlib_imports": [
         "__future__",
+        "copy",
         "dataclasses"
       ],
       "third_party_imports": [
@@ -9168,21 +9161,6 @@
         "__future__",
         "pathlib",
         "typing"
-      ],
-      "third_party_imports": [
-        "cupy",
-        "numpy"
-      ]
-    },
-    {
-      "category": "code",
-      "dynamic_import_calls": 0,
-      "id": "tropoi.spatial.curl_div_native",
-      "is_package": false,
-      "path": "tropoi/spatial/curl_div_native.py",
-      "stdlib_imports": [
-        "__future__",
-        "ctypes"
       ],
       "third_party_imports": [
         "cupy",

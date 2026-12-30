@@ -3747,6 +3747,10 @@
         },
         {
           "kind": "method",
+          "name": "do_detrend"
+        },
+        {
+          "kind": "method",
           "name": "do_domain"
         },
         {
@@ -4267,12 +4271,20 @@
           "name": "submit"
         },
         {
+          "kind": "staticmethod",
+          "name": "summed"
+        },
+        {
           "kind": "method",
           "name": "sweep_limits"
         },
         {
           "kind": "method",
           "name": "tidy"
+        },
+        {
+          "kind": "method",
+          "name": "unseen"
         }
       ],
       "module": "tropoi.representation.visual.gpu_viewer.frames",
@@ -4472,6 +4484,10 @@
       "id": "tropoi.representation.visual.gpu_viewer.periods.Windows",
       "members": [
         {
+          "kind": "method",
+          "name": "kind"
+        },
+        {
           "kind": "property",
           "name": "length"
         },
@@ -4486,6 +4502,10 @@
         {
           "kind": "method",
           "name": "scale"
+        },
+        {
+          "kind": "method",
+          "name": "status"
         },
         {
           "kind": "method",
@@ -4819,6 +4839,10 @@
         },
         {
           "kind": "property",
+          "name": "has_mean"
+        },
+        {
+          "kind": "property",
           "name": "info"
         },
         {
@@ -4952,6 +4976,14 @@
         {
           "kind": "method",
           "name": "settle"
+        },
+        {
+          "kind": "property",
+          "name": "signal"
+        },
+        {
+          "kind": "property",
+          "name": "signed"
         },
         {
           "kind": "method",
@@ -5146,7 +5178,19 @@
         },
         {
           "kind": "method",
+          "name": "at"
+        },
+        {
+          "kind": "method",
           "name": "complex"
+        },
+        {
+          "kind": "method",
+          "name": "means"
+        },
+        {
+          "kind": "method",
+          "name": "name"
         },
         {
           "kind": "method",
@@ -8039,10 +8083,6 @@
         {
           "kind": "method",
           "name": "__init__"
-        },
-        {
-          "kind": "method",
-          "name": "_curl_div_from_analyses"
         },
         {
           "kind": "method",

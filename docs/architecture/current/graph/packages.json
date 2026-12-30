@@ -912,8 +912,8 @@
     },
     {
       "kind": "imports",
-      "module_edges": 2,
-      "runtime_module_edges": 2,
+      "module_edges": 1,
+      "runtime_module_edges": 1,
       "source": "tropoi.spatial",
       "target": "tropoi.spatial.native"
     },
@@ -975,8 +975,8 @@
     },
     {
       "kind": "imports",
-      "module_edges": 4,
-      "runtime_module_edges": 4,
+      "module_edges": 3,
+      "runtime_module_edges": 3,
       "source": "tropoi.spatial.operators",
       "target": "tropoi.spatial"
     },
@@ -1166,7 +1166,7 @@
     },
     {
       "id": "tropoi.representation.visual.gpu_viewer",
-      "internal_edges": 103,
+      "internal_edges": 104,
       "modules": 30
     },
     {
@@ -1217,7 +1217,7 @@
     {
       "id": "tropoi.spatial",
       "internal_edges": 6,
-      "modules": 12
+      "modules": 11
     },
     {
       "id": "tropoi.spatial.grids",

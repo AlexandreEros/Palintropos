@@ -30,9 +30,9 @@ KEYS = dict(SPACE="do_play", RIGHT="do_step_on", LEFT="do_step_back", UP="do_sel
             R="do_whole_range", V="do_sigma_scale", C="do_contours", O="do_lines", M="do_smooth",
             B="do_whole_band", P="do_mass", D="do_domain", F="do_frequency", Z="do_vertical", E="do_phase", G="do_log", L="do_layout",
             PLUS="do_faster", EQUAL="do_faster", NUM_ADD="do_faster", MINUS="do_slower", NUM_SUBTRACT="do_slower",
-            S="do_save", H="do_help", ESCAPE="do_quit")
+            S="do_save", T="do_detrend", H="do_help", ESCAPE="do_quit")
 #: buttons that do what a key does
-SWITCHES = dict(frequency="do_frequency", lines="do_lines", smooth="do_smooth", mass="do_mass", log="do_log", sigma="do_sigma_scale",
+SWITCHES = dict(frequency="do_frequency", detrend="do_detrend", lines="do_lines", smooth="do_smooth", mass="do_mass", log="do_log", sigma="do_sigma_scale",
                 snap="do_snap", other_side="do_other_side", whole_band="do_whole_band", blend="do_blend",
                 faster="do_faster", slower="do_slower", layout="do_layout", save="do_save", help="do_help")
 #: the keys that end the typing of a number
@@ -61,7 +61,7 @@ class Controls:
         """Display settings of the values drawn: a quantity's, or those of its spectrum (power or
         magnitude, linear or log), which have other units."""
         s = self.s
-        view = (s.quantity, *((s.spec_value, s.spec_log, s.periodic) if s.waves else ()))
+        view = (s.quantity, *((s.spec_value, s.spec_log, s.periodic) if s.waves else ("signal", s.signed) if s.signal else ()))
         on = s.info.vertical in SURFACES
         if on:
             view += (s.info.vertical,)
@@ -193,8 +193,18 @@ class Controls:
         s = self.s
         return s.set_frequency(not s.periodic)
 
-    def do_phase(self, shift):
+    def do_detrend(self, shift):
+        """Windows as they are, or less their mean and line of best fit."""
         s = self.s
+        if not s.periodic:
+            return "a mean and a trend are removed from windows of oscillations in time (F)"
+        s.detrend = not s.detrend
+
+    def do_phase(self, shift):
+        """The next value; with shift the signal, and back to the amplitudes it is made of."""
+        s = self.s
+        if shift and s.periodic and not s.spectral:
+            return self.set_value("amplitude" if s.signal else "signal")
         values = ("power", "amplitude", "coherence")[:3 if s.periodic and not s.spectral else 2]
         at = values.index(s.spec_value) if s.spec_value in values else 0
         return self.set_value(values[(at + 1) % len(values)])
@@ -281,9 +291,9 @@ class Controls:
         return NOT_SPECTRAL.get(qid, "no spectrum here") if s.spectral else unavailable(s.archive, qid)
 
     def set_value(self, v):
-        """Power, magnitude and phase, or coherence; reductions these cannot take become means, axes or slices."""
+        """Power, magnitude and phase, coherence, or the signal; reductions these cannot take become means, axes or slices."""
         s = self.s
-        if not s.waves:
+        if not s.waves and not s.periodic:
             return "power and phase are of a spectrum (D) or of oscillations in time (F): choose one first"
         if v == "amplitude" and s.spectral and SPECTRA[s.quantity].ke:
             return "kinetic energy has no phase: it is a sum of squares"
@@ -291,6 +301,9 @@ class Controls:
         changed = s.settle()
         if v == "coherence":
             return f"coherence with {point_text(s)}: click the plot to choose another point"
+        if v == "signal":
+            s.selected = s.track or s.selected
+            return "" if s.limited("frequency") else "every period, which is the field itself: choose some with the ends of the range under frequency"
         return "magnitude and phase: the only reductions of a complex number are means" if changed else ""
 
     def point(self, fx, fy):
