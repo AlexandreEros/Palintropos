@@ -18,7 +18,7 @@ import cupy as cp
 import numpy as np
 
 from . import periods, surfaces
-from .catalog import QUANTITIES, SelectionError
+from .catalog import QUANTITIES, SelectionError, modal, vertical
 from .engine import (CoordPlan, _key, fmax_reduce, fmin_reduce, make_grid_plan, make_parallel_plan, make_plan, make_spectral_plan,
                      make_surface_plan, one_meridian)
 
@@ -54,7 +54,7 @@ def evaluate(eng, sel, points=None):
                 raise SelectionError(f"coherence needs three windows or more, and here is {w.starts.size}: "
                                      "choose a shorter window")
             at = {**sel, "value": "amplitude", **{c: dict(role="fixed", **p) for c, p in sel["reference"].items()}}
-            if sel["vertical"]["role"] == "none":
+            if not modal(sel) and sel["vertical"]["role"] == "none":
                 at["vertical"] = sel["vertical"]
             single = _Fields if isinstance(source, _Fields) else _Values
             reference = single(eng, at, None, w).complex(slice(None), slice(None)).reshape(w.starts.size, w.f.size)
@@ -262,7 +262,7 @@ class _Values(_Source):
             else:
                 plan = make_plan(info, sel, points, allow_fold=mean)
                 setups = [eng._setup(plan)]
-                levels = setups[0]["nK"]
+                levels = setups[0]["nK"] if plan.project is None else plan.project.shape[0]
 
                 def chunks(t0, nt):
                     return eng._chunk(setups[0], t0, nt, lambda name: None)
@@ -306,7 +306,7 @@ class _Coefficients(_Source):
         plan = make_spectral_plan(info, {**still, "time": dict(role="fixed", index=self.w.first)})
         sp, fold = plan.sp, plan.value != "power"
         base = dict(quantity="zeta" if sp.ke else sp.id, time=self.states(sel)["time"],
-                    vertical=sel.get("vertical") or dict(role="none"),
+                    **vertical(sel),
                     latitude=dict(role="fixed", value=0.0), longitude=dict(role="fixed", value=0.0))
         g = make_plan(info, base, allow_fold=fold)
         fields = [dict(name=f, x=eng._setup(make_plan(info, {**base, "quantity": f}, allow_fold=fold))) for f in sp.fields]
