@@ -93,7 +93,7 @@
     {
       "direction": "down",
       "kind": "imports",
-      "module_edges": 56,
+      "module_edges": 57,
       "package_edges": 20,
       "source": "run",
       "target": "spatial",

@@ -57,7 +57,7 @@ flowchart LR
     p_tropoi_orun_oexperiment -.->|1| n_tropoi_orun_oswe_oconfig
     p_tropoi_orun_ope -->|1| n_tropoi_orun_oswe_oconfig
     n_tropoi_orun_oswe_oconfig -->|1| p_tropoi_orun_obve
-    n_tropoi_orun_oswe_oconfig -->|4| p_tropoi_ospatial
+    n_tropoi_orun_oswe_oconfig -->|5| p_tropoi_ospatial
     n_tropoi_orun_oswe_oconfig -->|1| p_tropoi_otemporal
     n_tropoi_orun_oswe_oexecution -.->|2| p_tropoi_orepresentation_oarchive
     n_tropoi_orun_oswe_oexecution -->|2| p_tropoi_orun

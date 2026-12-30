@@ -10,7 +10,7 @@ Index: [all packages](../index.md) · parent [`tropoi`](tropoi.md) · [`tropoi.s
 |---|---|---|---|
 | `tropoi.spatial` | empty | – | – |
 | `tropoi.spatial.curl_div_native` | code | – | `curl_div`, `host_library` |
-| `tropoi.spatial.environment` | code | `PlanetaryParameters` | – |
+| `tropoi.spatial.environment` | code | `PlanetaryParameters`, `Sphere` | – |
 | `tropoi.spatial.laplacian` | code | – | `invert_laplacian`, `laplacian_eigenvalues` |
 | `tropoi.spatial.modes` | code | `FieldSpec`, `SpectralConventionError`, `SpectralModes`, `SpectralState` | – |
 | `tropoi.spatial.planet` | code | `Planet` | – |
@@ -21,7 +21,7 @@ Index: [all packages](../index.md) · parent [`tropoi`](tropoi.md) · [`tropoi.s
 | `tropoi.spatial.truncation` | code | – | `gauss_grid_for_truncation`, `product_truncation_cut`, `require_scenario_support`, `require_thermal_wave_support` |
 | `tropoi.spatial.vertical` | code | – | `geometric_interfaces`, `stratified_interfaces` |
 | `tropoi.spatial.williamson5` | code | – | – |
-| `tropoi.spatial.williamson_flows` | code | `Flow`, `Sphere` | `coriolis`, `mean_height`, `resolve_parameters`, `translating_low_forcing` |
+| `tropoi.spatial.williamson_flows` | code | `_Flow` | `coriolis`, `mean_height`, `resolve_parameters`, `translating_low_forcing` |
 
 Files shipped in this directory that are **not Python and not analysed** (templates, data): `CONVENTIONS.md`, `README.md`. Their contents (for example JavaScript in an HTML template) are invisible to every graph here.
 
@@ -75,6 +75,7 @@ flowchart LR
     n_tropoi_ospatial_osigma__native --> n_tropoi_ospatial_osigma__coordinate
     n_tropoi_ospatial_ospecification -.-> n_tropoi_ospatial_oenvironment
     n_tropoi_ospatial_ospecification --> n_tropoi_ospatial_owilliamson5
+    n_tropoi_ospatial_owilliamson__flows --> n_tropoi_ospatial_oenvironment
     p_tropoi_ocli -.->|1| n_tropoi_ospatial_oenvironment
     p_tropoi_ocli -.->|1| n_tropoi_ospatial_omodes
     p_tropoi_ocli -.->|1| n_tropoi_ospatial_oplanet
@@ -115,10 +116,12 @@ flowchart LR
     p_tropoi_orun_oradiative -->|1| n_tropoi_ospatial_osigma__coordinate
     p_tropoi_orun_oradiative -.->|1| n_tropoi_ospatial_otruncation
     p_tropoi_orun_oradiative -.->|1| n_tropoi_ospatial_overtical
+    p_tropoi_orun_oswe -.->|1| n_tropoi_ospatial_oenvironment
     p_tropoi_orun_oswe -.->|1| n_tropoi_ospatial_ospecification
     p_tropoi_orun_oswe -->|2| n_tropoi_ospatial_otruncation
     p_tropoi_orun_oswe -->|1| n_tropoi_ospatial_owilliamson5
     p_tropoi_orun_oswe -.->|1| n_tropoi_ospatial_owilliamson__flows
+    p_tropoi_ospatial_oinitialization -.->|1| n_tropoi_ospatial_oenvironment
     p_tropoi_ospatial_oinitialization -->|1| n_tropoi_ospatial_oplanet
     p_tropoi_ospatial_oinitialization -->|2| n_tropoi_ospatial_otruncation
     p_tropoi_ospatial_oinitialization -->|1| n_tropoi_ospatial_owilliamson5
@@ -186,6 +189,7 @@ classDiagram
     c_tropoi_ospatial_oenvironment_oPlanetaryParameters : +from#95;earth#95;like()$
     c_tropoi_ospatial_oenvironment_oPlanetaryParameters : +from#95;si()$
     c_tropoi_ospatial_oenvironment_oPlanetaryParameters : +ideal#95;sphere()$
+    class c_tropoi_ospatial_oenvironment_oSphere["Sphere (spatial.environment)"]
     class c_tropoi_ospatial_omodes_oFieldSpec["FieldSpec (spatial.modes)"]
     c_tropoi_ospatial_omodes_oFieldSpec : +#95;#95;post#95;init#95;#95;()
     c_tropoi_ospatial_omodes_oFieldSpec : +dimensions
@@ -299,8 +303,7 @@ classDiagram
     c_tropoi_ospatial_ospherical__backend_oSphericalGridBackend : +product#95;space()
     c_tropoi_ospatial_ospherical__backend_oSphericalGridBackend : +supported#95;product#95;quadratures()
     c_tropoi_ospatial_ospherical__backend_oSphericalGridBackend : external base abc.ABC
-    class c_tropoi_ospatial_owilliamson__flows_oFlow["Flow (spatial.williamson#95;flows)"]
-    class c_tropoi_ospatial_owilliamson__flows_oSphere["Sphere (spatial.williamson#95;flows)"]
+    class c_tropoi_ospatial_owilliamson__flows_o__Flow["#95;Flow (spatial.williamson#95;flows)"]
     c_tropoi_ospatial_ospherical__backend_oSphericalGridBackend <|-- c_tropoi_ospatial_ospherical__backend_oGeodesicBackend
     c_tropoi_ospatial_ospherical__backend_oSphericalGridBackend <|-- c_tropoi_ospatial_ospherical__backend_oLatLonBackend
     c_tropoi_ospatial_ospherical__backend_oSphericalGridBackend <|-- c_tropoi_ospatial_ospherical__backend_oPointSetBackend

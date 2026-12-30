@@ -7988,6 +7988,16 @@
       "qualname": "PlanetaryParameters"
     },
     {
+      "decorators": [
+        "dataclass(frozen=True)"
+      ],
+      "external_bases": [],
+      "id": "tropoi.spatial.environment.Sphere",
+      "members": [],
+      "module": "tropoi.spatial.environment",
+      "qualname": "Sphere"
+    },
+    {
       "decorators": [],
       "external_bases": [],
       "id": "tropoi.spatial.grids.geodesic_grid.GeodesicGridGeometry",
@@ -9400,20 +9410,10 @@
         "dataclass(frozen=True)"
       ],
       "external_bases": [],
-      "id": "tropoi.spatial.williamson_flows.Flow",
+      "id": "tropoi.spatial.williamson_flows._Flow",
       "members": [],
       "module": "tropoi.spatial.williamson_flows",
-      "qualname": "Flow"
-    },
-    {
-      "decorators": [
-        "dataclass(frozen=True)"
-      ],
-      "external_bases": [],
-      "id": "tropoi.spatial.williamson_flows.Sphere",
-      "members": [],
-      "module": "tropoi.spatial.williamson_flows",
-      "qualname": "Sphere"
+      "qualname": "_Flow"
     },
     {
       "decorators": [],
@@ -10462,23 +10462,6 @@
       ],
       "module": "tropoi.temporal.tendencies.shallow_water",
       "qualname": "ShallowWaterModel"
-    },
-    {
-      "decorators": [],
-      "external_bases": [],
-      "id": "tropoi.temporal.tendencies.shallow_water.TravellingForcing",
-      "members": [
-        {
-          "kind": "method",
-          "name": "__call__"
-        },
-        {
-          "kind": "method",
-          "name": "__init__"
-        }
-      ],
-      "module": "tropoi.temporal.tendencies.shallow_water",
-      "qualname": "TravellingForcing"
     }
   ]
 }

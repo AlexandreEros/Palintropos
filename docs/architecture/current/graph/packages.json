@@ -884,8 +884,8 @@
     },
     {
       "kind": "imports",
-      "module_edges": 5,
-      "runtime_module_edges": 5,
+      "module_edges": 6,
+      "runtime_module_edges": 6,
       "source": "tropoi.run.swe",
       "target": "tropoi.spatial"
     },
@@ -954,8 +954,8 @@
     },
     {
       "kind": "imports",
-      "module_edges": 5,
-      "runtime_module_edges": 5,
+      "module_edges": 6,
+      "runtime_module_edges": 6,
       "source": "tropoi.spatial.initialization",
       "target": "tropoi.spatial"
     },
@@ -1237,7 +1237,7 @@
     },
     {
       "id": "tropoi.spatial",
-      "internal_edges": 6,
+      "internal_edges": 7,
       "modules": 13
     },
     {

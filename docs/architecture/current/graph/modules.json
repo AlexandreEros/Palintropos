@@ -5711,6 +5711,14 @@
         "function"
       ],
       "source": "tropoi.run.swe.config",
+      "target": "tropoi.spatial.environment"
+    },
+    {
+      "kind": "imports",
+      "scopes": [
+        "function"
+      ],
+      "source": "tropoi.run.swe.config",
       "target": "tropoi.spatial.specification"
     },
     {
@@ -5984,6 +5992,14 @@
       ],
       "source": "tropoi.spatial.initialization.pe",
       "target": "tropoi.temporal.tendencies.primitive_equations"
+    },
+    {
+      "kind": "imports",
+      "scopes": [
+        "function"
+      ],
+      "source": "tropoi.spatial.initialization.swe",
+      "target": "tropoi.spatial.environment"
     },
     {
       "kind": "imports",
@@ -6362,6 +6378,14 @@
       ],
       "source": "tropoi.spatial.transforms.spherical_harmonics",
       "target": "tropoi.spatial.transforms.cuda.cuda_utils"
+    },
+    {
+      "kind": "imports",
+      "scopes": [
+        "module"
+      ],
+      "source": "tropoi.spatial.williamson_flows",
+      "target": "tropoi.spatial.environment"
     },
     {
       "kind": "imports",
@@ -10449,6 +10473,7 @@
       "path": "tropoi/temporal/tendencies/shallow_water.py",
       "stdlib_imports": [
         "__future__",
+        "collections",
         "math"
       ],
       "third_party_imports": [

@@ -108,6 +108,7 @@ flowchart LR
     end
     subgraph g_tropoi_ospatial_oenvironment["spatial.environment"]
         n_tropoi_ospatial_oenvironment_oPlanetaryParameters_ofrom__earth__like["PlanetaryParameters.from#95;earth#95;like()"]
+        n_tropoi_ospatial_oenvironment_oSphere{{"Sphere"}}
     end
     subgraph g_tropoi_ospatial_oinitialization_oswe["spatial.initialization.swe"]
         n_tropoi_ospatial_oinitialization_oswe_o__product__points["#95;product#95;points()"]
@@ -149,7 +150,6 @@ flowchart LR
         n_tropoi_ospatial_owilliamson5_o__w5__cone__mean__height__m["#95;w5#95;cone#95;mean#95;height#95;m()"]
     end
     subgraph g_tropoi_ospatial_owilliamson__flows["spatial.williamson#95;flows"]
-        n_tropoi_ospatial_owilliamson__flows_oSphere{{"Sphere"}}
         n_tropoi_ospatial_owilliamson__flows_omean__height["mean#95;height()"]
         n_tropoi_ospatial_owilliamson__flows_oresolve__parameters["resolve#95;parameters()"]
     end
@@ -173,7 +173,7 @@ flowchart LR
     end
     subgraph g_tropoi_otemporal_otendencies_oshallow__water["temporal.tendencies.shallow#95;water"]
         n_tropoi_otemporal_otendencies_oshallow__water_oShallowWaterModel{{"ShallowWaterModel"}}
-        n_tropoi_otemporal_otendencies_oshallow__water_oTravellingForcing{{"TravellingForcing"}}
+        n_tropoi_otemporal_otendencies_oshallow__water_otravelling__forcing["travelling#95;forcing()"]
     end
     n_tropoi_ocli_omain_o__cmd__run__swe --> n_tropoi_ocli_omain_orun__initial__state__command
     n_tropoi_ocli_omain_o__cmd__run__swe --> n_tropoi_orun_oswe_oconfig_oSWERunConfig_oresolve
@@ -267,10 +267,10 @@ flowchart LR
     n_tropoi_orun_oswe_oconfig_oSWERunConfig_oresolve -.->|self| n_tropoi_orun_oswe_oconfig_oSWERunConfig_o__resolve__plots
     n_tropoi_orun_oswe_oconfig_oSWERunConfig_oresolve --> n_tropoi_otemporal_ointegration_o__require__finite__positive
     n_tropoi_orun_oswe_oconfig_oSWERunConfig_oresolve --> n_tropoi_otemporal_ointegration_orequire__both__ends
+    n_tropoi_orun_oswe_oconfig_oflow__sphere -->|instantiate| n_tropoi_ospatial_oenvironment_oSphere
     n_tropoi_orun_oswe_oconfig_oflow__sphere --> n_tropoi_ospatial_ospecification_oPlanetSpec_oearth__like
     n_tropoi_orun_oswe_oconfig_oflow__sphere --> n_tropoi_ospatial_ospecification_oPlanetSpec_ofrom__dict
     n_tropoi_orun_oswe_oconfig_oflow__sphere --> n_tropoi_ospatial_ospecification_oPlanetSpec_oideal__sphere
-    n_tropoi_orun_oswe_oconfig_oflow__sphere -->|instantiate| n_tropoi_ospatial_owilliamson__flows_oSphere
     n_tropoi_orun_oswe_oexecution_o__clean__overwrite__artifacts -->|instantiate| n_tropoi_orun_obve_oexecution_oOverwriteCleanupError
     n_tropoi_orun_oswe_oexecution_o__execute__solver --> n_tropoi_orepresentation_oarchive_oschema_oprovenance__blocks
     n_tropoi_orun_oswe_oexecution_o__execute__solver --> n_tropoi_orepresentation_oarchive_owriter_owrite__run__manifest
@@ -297,14 +297,14 @@ flowchart LR
     n_tropoi_orun_oswe_orunner_orun__swe --> n_tropoi_otemporal_ointegration_ointegrate
     n_tropoi_orun_oswe_orunner_orun__swe --> n_tropoi_otemporal_ointegration_ork4__step__array
     n_tropoi_orun_oswe_orunner_orun__swe --> n_tropoi_otemporal_ointegration_ovalidate__snapshot__schedule
+    n_tropoi_ospatial_oinitialization_oswe_oflow__state -->|instantiate| n_tropoi_ospatial_oenvironment_oSphere
     n_tropoi_ospatial_oinitialization_oswe_oflow__state --> n_tropoi_ospatial_oinitialization_oswe_o__product__points
     n_tropoi_ospatial_oinitialization_oswe_oflow__state --> n_tropoi_ospatial_ostates_oshallow__water_oShallowWaterState_ofrom__fields
     n_tropoi_ospatial_oinitialization_oswe_oflow__state --> n_tropoi_ospatial_otruncation_oproduct__truncation__cut
-    n_tropoi_ospatial_oinitialization_oswe_oflow__state -->|instantiate| n_tropoi_ospatial_owilliamson__flows_oSphere
     n_tropoi_ospatial_oinitialization_oswe_omake__swe__ic --> n_tropoi_ospatial_otruncation_orequire__scenario__support
+    n_tropoi_ospatial_oinitialization_oswe_otranslating__low__tendency -->|instantiate| n_tropoi_ospatial_oenvironment_oSphere
     n_tropoi_ospatial_oinitialization_oswe_otranslating__low__tendency --> n_tropoi_ospatial_oinitialization_oswe_o__product__points
     n_tropoi_ospatial_oinitialization_oswe_otranslating__low__tendency --> n_tropoi_ospatial_otruncation_oproduct__truncation__cut
-    n_tropoi_ospatial_oinitialization_oswe_otranslating__low__tendency -->|instantiate| n_tropoi_ospatial_owilliamson__flows_oSphere
     n_tropoi_ospatial_ospecification_oDiscretizationSpec_ofrom__dict -->|instantiate| n_tropoi_ospatial_ospecification_oSpecificationError
     n_tropoi_ospatial_ospecification_oDiscretizationSpec_ofrom__dict --> n_tropoi_ospatial_ospecification_o__check__document
     n_tropoi_ospatial_ospecification_oFluidLayerSpec_ofrom__dict -->|instantiate| n_tropoi_ospatial_ospecification_oSpecificationError
@@ -318,7 +318,7 @@ flowchart LR
     n_tropoi_ospatial_ospecification_o__check__document -->|instantiate| n_tropoi_ospatial_ospecification_oSpecificationError
     n_tropoi_ospatial_ospecification_o__check__statement -->|instantiate| n_tropoi_ospatial_ospecification_oSpecificationError
     n_tropoi_ospatial_otruncation_orequire__scenario__support --> n_tropoi_ospatial_otruncation_oproduct__truncation__cut
-    n_tropoi_ospatial_owilliamson__flows_omean__height -->|instantiate| n_tropoi_ospatial_owilliamson__flows_oSphere
+    n_tropoi_ospatial_owilliamson__flows_omean__height -->|instantiate| n_tropoi_ospatial_oenvironment_oSphere
     n_tropoi_otemporal_ointegration_o__require__finite__nonneg --> n_tropoi_otemporal_ointegration_o__require__finite__number
     n_tropoi_otemporal_ointegration_o__require__finite__positive --> n_tropoi_otemporal_ointegration_o__require__finite__number
     n_tropoi_otemporal_ointegration_oadvective__cfl__timestep --> n_tropoi_otemporal_ointegration_o__require__finite__nonneg
@@ -333,7 +333,7 @@ flowchart LR
     n_tropoi_otemporal_omodels_obuild__swe__model --> n_tropoi_otemporal_omodels_o__legacy__grid__type
     n_tropoi_otemporal_omodels_obuild__swe__model --> n_tropoi_otemporal_omodels_o__w5__planet__params
     n_tropoi_otemporal_omodels_obuild__swe__model -->|instantiate| n_tropoi_otemporal_otendencies_oshallow__water_oShallowWaterModel
-    n_tropoi_otemporal_omodels_obuild__swe__model -->|instantiate| n_tropoi_otemporal_otendencies_oshallow__water_oTravellingForcing
+    n_tropoi_otemporal_omodels_obuild__swe__model --> n_tropoi_otemporal_otendencies_oshallow__water_otravelling__forcing
     classDef root stroke-width:3px
     classDef truncated stroke-dasharray:4 3
     class n_tropoi_ocli_omain_o__cmd__run__swe root
@@ -360,4 +360,3 @@ flowchart LR
     class n_tropoi_otemporal_ointegration_oIntegrationScheduler truncated
     class n_tropoi_otemporal_omodels_o__w5__planet__params truncated
     class n_tropoi_otemporal_otendencies_oshallow__water_oShallowWaterModel truncated
-    class n_tropoi_otemporal_otendencies_oshallow__water_oTravellingForcing truncated

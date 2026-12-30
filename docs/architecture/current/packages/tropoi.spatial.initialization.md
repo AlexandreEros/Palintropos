@@ -47,7 +47,7 @@ flowchart LR
     n_tropoi_ospatial_oinitialization_ope -->|1| p_tropoi_ospatial
     n_tropoi_ospatial_oinitialization_ope -->|1| p_tropoi_ospatial_ostates
     n_tropoi_ospatial_oinitialization_ope -.->|1| p_tropoi_otemporal_otendencies
-    n_tropoi_ospatial_oinitialization_oswe -->|3| p_tropoi_ospatial
+    n_tropoi_ospatial_oinitialization_oswe -->|4| p_tropoi_ospatial
     n_tropoi_ospatial_oinitialization_oswe -->|1| p_tropoi_ospatial_ostates
     n_tropoi_ospatial_oinitialization_oswe -.->|1| p_tropoi_otemporal_otendencies
     classDef other fill:none,stroke-dasharray:3 3
