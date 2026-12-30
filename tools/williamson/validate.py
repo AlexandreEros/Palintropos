@@ -8,8 +8,8 @@ measurement: the suite defines error norms, not tolerances. Equation numbers
 are the paper's.
 
 ``--reference`` compares a run that has no analytic solution with another
-model's netCDF output (variables ``time`` in hours, ``lat``, ``lon``, ``h``,
-``u``, ``v``), at the times both have.
+model's netCDF output (variables ``time`` in hours, ``lat``, ``lon``, ``h``
+(free surface), ``u``, ``v``), at the times both have.
 """
 from __future__ import annotations
 
@@ -54,6 +54,13 @@ class Run:
         self.zeta, self.delta = state[:, 0], state[:, 1]
         self.h = state[:, 2] / c["gravity"]
         self.h[:, 0, 0] += c["mean_depth_m"] * math.sqrt(4 * math.pi)
+        # ``h`` is the depth of the layer; the free surface stands on the terrain.
+        self.terrain = np.zeros_like(self.h[0])
+        if c.get("topography") == "williamson5_cone":
+            from tropoi.representation.visual.viewer_fields import cone_coefficients
+            self.terrain = cone_coefficients(c, c, self.l_max)
+        elif c.get("topography", "flat") != "flat":
+            raise SystemExit(f"{path}: terrain {c['topography']!r} is not supported")
         self.scenario = c["scenario"]
         self.parameters = c.get("initial_parameters")
         self.step_time = np.array([float(r["time_s"]) for r in rows])
@@ -102,11 +109,12 @@ def invariants(run):
     global means of vorticity and divergence (147-148), at every saved time."""
     out = []
     f, g = coriolis(run.lon, run.lat, run.sphere), run.sphere.gravity
+    ground = run.grid.field(run.terrain)
     for k in range(len(run.times)):
         u, v, h = run.fields(k)
         z = run.grid.field(run.zeta[k])
         m = run.grid.mean
-        out.append([m(h), m(0.5 * h * (u * u + v * v) + 0.5 * g * h * h),
+        out.append([m(h), m(0.5 * h * (u * u + v * v) + g * h * (0.5 * h + ground)),
                     m(0.5 * (z + f) ** 2 / h)])
     out = np.array(out)
     return out / out[0] - 1.0
@@ -232,7 +240,7 @@ def against_reference(run, path):
             if abs(run.times[k] - t) > 1.0:
                 continue
             h, u, v = (np.asarray(d[n][i, ::row, ::col], float) for n in "huv")
-            hm = grid.field(run.h[k])
+            hm = grid.field(run.h[k] + run.terrain)
             um, vm = grid.wind(run.zeta[k], run.delta[k], run.sphere.radius)
             rows.append([t / DAY, *norms(grid.mean, [hm - h], [h]),
                          *norms(grid.mean, [um - u, vm - v], [u, v]),
@@ -264,7 +272,8 @@ def measure(path, reference=None):
            "retained_degree": run.cut, "days": float(run.times[-1] / DAY),
            "states": len(run.times), "steps": len(run.step_time) - 1,
            "axis_angle_deg": run.config.get("axis_angle_deg", 0.0)}
-    exact = run.scenario in FLOWS and run.scenario != "rossby_haurwitz"
+    exact = (run.scenario in FLOWS and run.scenario != "rossby_haurwitz"
+             and not run.terrain.any())
     if exact:
         background = None
         if run.scenario == "translating_low":
@@ -281,7 +290,7 @@ def measure(path, reference=None):
         out["rotation"] = rotation_spectrum(run)
     else:
         out["mass_energy_enstrophy"] = _worst_and_last(invariants(run))
-    if run.scenario in ("solid_body", "compact_jet"):
+    if run.scenario in ("solid_body", "compact_jet") and not run.terrain.any():
         out["variability"] = variability(run)
     if run.scenario == "rossby_haurwitz":
         out["wave"] = wave_motion(run)
