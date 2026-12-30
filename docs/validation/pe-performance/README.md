@@ -6,6 +6,15 @@ and the stage sequence in `docs/validation/CONSOLIDATION-AUDIT.md` §15-17 as
 the guide to what comes next. Those documents keep their evidence and
 rulings, each with a dated note pointing here.
 
+## Update (30 December 2026): the native leapfrog step
+
+The semi-implicit step runs in three native launches around the batched
+transforms, and writes the explicit part directly instead of subtracting L X
+from the full tendency ([`t4-leapfrog/`](t4-leapfrog/README.md)). Medians on the
+T4: THAI Ben 2 T21L40 with all its physics 65.4 → 59.0 ms, Held–Suarez T42L20
+8.1 → 2.2 ms. Results agree to rounding. What remains of a Ben 2 step is mostly
+radiation and boundary layer.
+
 ## Update (29 December 2026): Candidate 3, the spectral curl and divergence
 
 The per-level coupling loop of `vector_curl_div_spectral_batch` is replaced by

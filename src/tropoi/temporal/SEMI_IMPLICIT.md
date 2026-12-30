@@ -315,5 +315,5 @@ inputs.
 **What it changes.** Results agree with the array form to rounding, not bit for bit
 (`tests/test_leapfrog_native.py`). The checkpoint's stepper state is unchanged and loads in either
 form. A continuation of a run made before this step (`--continue-from`) therefore finds arrays that
-differ in the last digits and is refused, as for any numerical change; `--fork-from` starts from the
+differ in the last digits and stops there, as after any numerical change; `--fork-from` starts from the
 same checkpoint.
