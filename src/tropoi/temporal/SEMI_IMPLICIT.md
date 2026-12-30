@@ -288,7 +288,8 @@ The measured stability bound and the T21 L10 convergence of the option are in [D
 Held–Suarez and radiative runs take their leapfrog steps in native code
 (`leapfrog_native.py`; arithmetic in `native/pt/temporal/leapfrog.h`): the scheme of §3, §4, §8 and
 §9, evaluated differently. `SemiImplicitLeapfrogStepper` uses it when it is given the `model` and
-that model has batched transforms and the "fine" product grid. The array form of the stepper remains as its reference; the RK4
+that model has batched transforms and an exact product grid (`ProductSpace.exact_products`: the "fine"
+Gauss latitude–longitude grid). The array form of the stepper remains as its reference; the RK4
 startup always uses `model.tendency`.
 
 **The explicit part without the subtraction.** N = tendency − L X is written out, with
@@ -302,8 +303,8 @@ F = −(ζ + f) k×V − σ̇ ∂V/∂σ − R T′ ∇ln p_s:
 The parts linear in δ, T and ln p_s cancel exactly, because (ω/p)(G, A) is linear in (G, A) and
 τ δ = −κ T_ref (ω/p)(δ, 0). All of F goes through one weak-form curl and divergence. The full tendency
 instead expands (ζ + f) k×V pointwise; the two agree because every quadratic term is integrated
-exactly on the "fine" product grid; on a "coarse" grid they could differ by aliasing, so such a model keeps
-the array form. This takes 7K + 3 syntheses and 4K + 1 analyses, against 12K + 4 and
+exactly on that product grid. On a "coarse" or a geodesic grid they would differ by quadrature error, so
+such a model keeps the array form. This takes 7K + 3 syntheses and 4K + 1 analyses, against 12K + 4 and
 6K + 1.
 
 **Stages.** State → coefficients of the 7K + 3 fields; synthesis; the column terms; analysis; then, per

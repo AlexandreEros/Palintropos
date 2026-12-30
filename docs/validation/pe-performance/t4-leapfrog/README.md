@@ -90,7 +90,8 @@ and 30 days of Held–Suarez.
 ## Tests
 
 On the T4 at `eb8e139`: 191 passed and 2 skipped (`tests-*.log`). `b9d0910` adds the
-rule that only models on the "fine" product grid use the native step. There the 12
+rule that only models on the "fine" product grid use the native step (later narrowed
+to the Gauss grid, which these runs use). There the 12
 tests of the native step pass, and a third Ben 2 fork is bitwise the branch's first
 (`raw/forks-head-branch.json`).
 

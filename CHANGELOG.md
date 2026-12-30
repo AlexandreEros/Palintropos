@@ -251,7 +251,7 @@ software, never a planetary result:
 ### Performance
 
 - **The semi-implicit leapfrog step runs in native code** ([#183]).
-  Held–Suarez and radiative runs on the "fine" product grid take their steps
+  Held–Suarez and radiative runs on the "fine" Gauss product grid take their steps
   in three CUDA launches around the batched transforms
   (`pt/temporal/leapfrog.h`, `tropoi.temporal.leapfrog_native`), with 7K + 3
   syntheses and 4K + 1 analyses instead of 12K + 4 and 6K + 1. The scheme, the

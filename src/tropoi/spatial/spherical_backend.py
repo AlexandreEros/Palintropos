@@ -61,12 +61,16 @@ class ProductSpace:
     label : str
         Human-readable provenance (e.g. ``"geodesic-res5-voronoi"``), for
         manifests and error messages.
+    exact_products : bool
+        The analysis integrates the product of any two fields of degree
+        <= l_max exactly, up to rounding, at every degree <= l_max.
     """
 
     sh: Any
     coslat: cp.ndarray
     geometry: GridGeometry | None
     label: str
+    exact_products: bool = False
 
 
 _COSLAT_FLOOR = 1e-8  # matches the historical divide-by-zero guard
@@ -226,6 +230,7 @@ class LatLonBackend(SphericalGridBackend):
             coslat=cp.maximum(cp.asarray(fine_geometry.coslat), _COSLAT_FLOOR),
             geometry=fine_geometry,
             label=(f"latlon-gauss-{nlat_f}x{nlon_f}-3/2rule"),
+            exact_products=True,
         )
 
 

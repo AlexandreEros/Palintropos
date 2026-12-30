@@ -144,9 +144,16 @@ def test_a_step_makes_new_arrays_and_keeps_its_inputs():
     assert bool((prev == before[0]).all()) and bool((curr == before[1]).all())
 
 
-def test_a_coarse_product_grid_keeps_the_array_form():
-    """There quadratic products may alias, differently in the two forms."""
-    model = _model(False, True, "coarse")
+@pytest.mark.parametrize("grid", ["coarse", "geodesic"])
+def test_an_inexact_product_grid_keeps_the_array_form(grid):
+    """There the quadrature error of a product differs between the two forms."""
+    if grid == "coarse":
+        model = _model(False, True, "coarse")
+    else:
+        planet = Planet.generate(params=PlanetaryParameters.ideal_sphere(6.0e6, 86400.0),
+                                 grid_type="geodesic", grid_resolution=3, l_max=10)
+        model = PrimitiveEquationsModel(planet, SigmaGrid.uniform(K), batched_transforms=True)
+        assert model.so.product_quadrature == "fine"
     stepper = SemiImplicitLeapfrogStepper(
         model.tendency, SemiImplicitOperator.from_model(model, t_ref=300.0), DT, model=model)
     assert stepper._native is None
