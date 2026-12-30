@@ -9,7 +9,7 @@ exception: while frequency has a role, time says where the window lies that the 
 
 An order may take longitude's place alone: round each parallel a field is a Fourier series. A degree may not take latitude's
 alone, since the Legendre function of a degree is another one for each order: it brings the order along, and longitude, when it
-returns, brings latitude. What cannot be drawn yet, vertical modes, is refused with the reason, never replaced by something else.
+returns, brings latitude. What cannot be drawn is refused with the reason, never replaced by something else.
 """
 from __future__ import annotations
 
@@ -20,12 +20,12 @@ PARTNERS = dict(longitude="order", latitude="degree", vertical="mode", time="fre
 PHYSICAL, SPECTRAL = tuple(PARTNERS), tuple(PARTNERS.values())
 EIGHT = PHYSICAL + SPECTRAL
 OTHER = {**PARTNERS, **{b: a for a, b in PARTNERS.items()}}
-#: the slot of state.State that holds each of the horizontal ones
-SLOTS = dict(latitude="latitude", longitude="longitude", degree="latitude", order="longitude")
+#: the slot of state.State that holds each of the horizontal ones and the vertical mode
+SLOTS = dict(latitude="latitude", longitude="longitude", degree="latitude", order="longitude", mode="vertical")
 #: what a coordinate can be besides an axis, a slice and a reduction
 REST, OVER, FILTER, WINDOW, NONE = "rest", "over", "filter", "window", "none"
 AXES, REDUCTIONS = ("x", "y"), ("mean", "min", "max")
-NO_MODES = "vertical modes are not computed yet"
+SQUARES = "shown as power: a sum over the vertical modes is of their squares"
 NAMES = dict(longitude="longitude", latitude="latitude", time="time", order="order m", degree="degree n", mode="mode j",
              frequency="frequency")
 
@@ -42,9 +42,8 @@ def capital(text) -> str:
 
 def slot(s, c) -> str | None:
     """Where the state holds ``c`` now, or None while its partner is in its place."""
-    if c in SLOTS:
-        return SLOTS[c] if s.coord(SLOTS[c]) == c else None
-    return None if c == "mode" else c
+    at = SLOTS.get(c, c)
+    return at if s.coord(at) == c else None
 
 
 def part(s, c) -> str:
@@ -78,8 +77,8 @@ def allowed(s, c, role) -> tuple:
     """(whether ``c`` can take ``role``, why not)."""
     if part(s, c) == NONE:
         return False, "this quantity has no vertical coordinate" if s.archive.nlev else "this run has no vertical coordinate"
-    if c == "mode":
-        return role == REST, "" if role == REST else NO_MODES
+    if c == "mode" and role != REST and s.no_modes():
+        return False, s.no_modes()
     if c == "frequency" and role == REST:
         return True, ""
     if c == "frequency" and s.no_periods():
@@ -88,6 +87,12 @@ def allowed(s, c, role) -> tuple:
         return not s.directed, "coefficients of a filtered field are not computed: filter it on the grid" if s.directed else ""
     if role == REST:
         return c in SPECTRAL, "" if c in SPECTRAL else "a physical coordinate has a role, or its spectral partner has"
+    if c == "mode" and button(role) in REDUCTIONS:
+        return True, ""                            # of their squares, which it then shows
+    if slot(s, c) is None and c in ("vertical", "mode"):
+        after = s.copy()
+        after.set_modes(c == "mode")
+        return after.allowed("vertical", role)
     if slot(s, c) is None:
         if c in SPECTRAL and not s.archive.fields:
             return False, "these are values on a grid: there are no coefficients to show"
@@ -110,7 +115,7 @@ def assign(s, c, role) -> str:
     order that has to leave its axis becomes a sum over all, unless a place in it has been chosen before."""
     before = parts(s)
     said = _assign(s, c, role)
-    for d in ("degree", "order"):
+    for d in ("degree", "order", "mode"):
         if d != c and before[d] != "slice" and part(s, d) == "slice" and d not in s.placed and s.allowed(SLOTS[d], "mean")[0]:
             s.chosen[SLOTS[d]], s.op[SLOTS[d]] = "reduce", "mean"
             said = "; ".join(filter(None, (said, f"{name(s, d)}: the sum over all of them")))
@@ -137,9 +142,23 @@ def _assign(s, c, role) -> str:
             said = "" if s.signal else "shown as power: a sum over periods is of power, not of magnitudes or coherence"
             s.spec_value = "power"
         return s.set_role(c, button(role)) or said
+    if c == "mode" or c == "vertical" and s.modal:
+        return _upright(s, c, button(role))
     if slot(s, c) is not None:
         return s.set_role(slot(s, c), button(role))
     return _enter(s, c, button(role))
+
+
+def _upright(s, c, role) -> str:
+    """Give the vertical ``role`` and show it as ``c``, by its levels or by its modes. A reduction over modes is of their squares."""
+    was, power = s.playing, s.spec_value == "power" and (s.waves or s.periodic)
+    if role in REDUCTIONS:                         # another one on each side: it is not carried over
+        s.chosen["vertical"], s.op["vertical"] = "reduce", role
+        said = s.set_modes(c == "mode")
+        s._phaseless()
+        return s.handover(was) or said or SQUARES * (c == "mode" and not power)
+    said = s.set_role("vertical", role)
+    return s.set_modes(c == "mode") or said
 
 
 def _enter(s, c, role) -> str:
@@ -186,8 +205,6 @@ def exchange(s, c) -> str:
     b = PARTNERS[a]
     if a == "time":
         return s.set_frequency(not s.periodic)
-    if a == "vertical":
-        return f"{name(s, b)}: {allowed(s, b, 'x')[1]}"
     new = a if part(s, a) == OVER else b
     role = part(s, OTHER[new])
     if role == "slice" and new in SPECTRAL and new not in s.placed:
@@ -206,7 +223,7 @@ def first_places(s, before) -> str:
     """What to say of spectral slices that have just appeared, and at values nobody has chosen: a mode is never picked in
     silence. ``before``: the parts of the eight before the change."""
     out = []
-    for c in ("degree", "order", "frequency"):
+    for c in ("degree", "order", "mode", "frequency"):
         if part(s, c) != "slice" or before.get(c) == "slice" or c in s.placed:
             continue
         s.placed.add(c)
@@ -214,7 +231,7 @@ def first_places(s, before) -> str:
             f = s.frequency()
             at = f"a period of {s.clock.length(1 / abs(f))}, the middle of its range" if f else "the mean"
         else:
-            at = f"{'n' if c == 'degree' else 'm'} = {round(s.value[SLOTS[c]])}"
+            at = f"{dict(degree='n', order='m', mode='j')[c]} = {s.number(SLOTS[c])}" + ", the mean of the column" * (c == "mode" and not s.number("vertical"))
         out.append(f"{name(s, c)} starts at {at}")
     return "; ".join(out) + (": drag its slider to choose" if out else "")
 

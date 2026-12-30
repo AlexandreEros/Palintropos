@@ -335,6 +335,19 @@ class Waves(Texts):
                         self.press(key.F1)
                         self.look(f"{k} {domain} {name} {value} window {s.window}")
             s.set_domain("grid")
+            if k[2:] in ("temperature", "u") and not s.no_modes():     # by vertical mode
+                s.set_modes(True)
+                for name, roles in (("map", views["map"]), ("mode x frequency", dict(point, vertical="y", frequency="x", time="reduce")),
+                                    ("latitude x mode", dict(flat, longitude="slice", latitude="x", vertical="y", frequency="slice", time="reduce"))):
+                    for value in ("amplitude", "power", "coherence", "signal"):
+                        s.chosen.update(roles)
+                        s.op.update(longitude="mean", vertical="mean", latitude="mean")
+                        s.window, s.spec_value = None if value in ("amplitude", "power") else short, value
+                        s.settle()
+                        self.press(key.F1)
+                        self.look(f"{k} modes {name} {value}")
+                s.set_modes(False)
+                s.set_frequency(True)
             for kind in s.vertical_choices()[1:] if k[2:] in ("temperature", "u") else ():
                 self.draw(2, dt=0.05)              # it is not taken while a frame is late
                 self.click("vertical:" + kind)

@@ -1114,7 +1114,7 @@ def make_plan(info, sel, points=None, interpolate_time=False, allow_fold=True) -
         if js.size == 0:
             raise SelectionError(f"the vertical modes are 0 to {K - 1}")
         W = P[js] * w                          # a_j = sum_k w_k p_j(sigma_k) f_k
-        if q.linear:                           # a sample of the vertical like any other: weighted native levels
+        if q.linear or sel.get("components"):  # a sample of the vertical like any other: weighted native levels
             for row in W:
                 kl += range(K)
                 kw += row.tolist()
@@ -1509,8 +1509,10 @@ def make_parallel_plan(info, sel, points=None, interpolate_time=False) -> Spectr
 
 
 def one_meridian(sel) -> dict:
-    """The selection on the grid that has the time, levels and latitudes of one of waves round the parallels."""
-    return {**{k: v for k, v in sel.items() if k not in ("domain", "order", "value", "scale")}, "longitude": dict(role="fixed", value=0.0)}
+    """The selection on the grid that has the time, levels and latitudes of one of waves round the parallels. ``components``: its
+    vertical modes are those of what is synthesised, which for kinetic energy is the wind, squared only afterwards."""
+    return {**{k: v for k, v in sel.items() if k not in ("domain", "order", "value", "scale")}, "longitude": dict(role="fixed", value=0.0),
+            "components": True}
 
 
 def _wavenumbers(sel, which, L, value, others=()):

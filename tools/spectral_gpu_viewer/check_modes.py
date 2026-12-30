@@ -116,6 +116,13 @@ def check(info, log):
         m, a = get({**sel, "value": "amplitude"}, dict(latitude=LAT))
         zone = m * np.exp(1j * np.radians(a))
         log(f"  {qid} at {LAT[11]:g}°: power {each(np.nan_to_num(get(sel, dict(latitude=LAT)).T), np.abs(Z[:, 11]) ** 2)}; complex value {np.nanmax(np.abs(zone.T - Z[:, 11])) / np.abs(Z[:, 11]).max():.1e}")
+    if "kinetic_energy" in here:
+        Z = np.tensordot(W, np.array([h.waves("kinetic_energy", S - 1) for h in hosts]), 1)           # mode, component, latitude, order
+        want = (np.abs(Z[:, :, 11]) ** 2).sum(axis=1)
+        sel = {**{k: v for k, v in modes("kinetic_energy").items() if k != "longitude"}, "domain": "parallels", "value": "power", "latitude": at, "order": Y}
+        got = np.nan_to_num(get(sel, dict(latitude=LAT)).T)
+        level = np.nan_to_num(get({**{k: v for k, v in sel.items() if k not in ("mode", "vertical_domain")}, "vertical": dict(role="reduce", op="mean")}, dict(latitude=LAT)))
+        log(f"  kinetic energy at {LAT[11]:g}°, of the wind's modes: {each(got, want)}; summed over the modes against its mean over σ {misfit(got.sum(axis=0), level.ravel())}")
     oscillations(eng, info, hosts, W, here, modes, get, log)
     refused(eng, info, log)
     log("frame times (ms), each time new; median of 40:")
@@ -141,6 +148,12 @@ def oscillations(eng, info, hosts, W, here, modes, get, log):
     """Modes by frequency, at a point and by order."""
     log("oscillations by mode, against the host's modes of every saved state:")
     n = min(info.times.size, 48)
+    if "kinetic_energy" in here:
+        for domain, other in (("spectral", dict(degree=Y, order=SUM)), ("parallels", dict(latitude=dict(role="fixed", value=float(LAT[11])), order=Y))):
+            sel = {**{k: v for k, v in modes("kinetic_energy").items() if k not in ("latitude", "longitude")}, **other, "domain": domain, "value": "power", "mode": SUM,
+                   "time": dict(role="reduce", op="mean", first=0, last=n - 1), "frequency": X}
+            level = {**{k: v for k, v in sel.items() if k not in ("mode", "vertical_domain")}, "vertical": dict(role="reduce", op="mean")}
+            log(f"  kinetic energy, {domain}, power summed over the modes of the wind against its mean over σ: {misfit(*(np.nan_to_num(get(s)) for s in (sel, level)))}")
     every, at = dict(role="reduce", op="mean", first=0, last=n - 1), dict(role="fixed", value=float(LAT[11]))
     for qid in [q for q in ("temperature", "wind_speed") if q in here]:
         sel = modes(qid, time=every, frequency=Y, latitude=at, value="power")
@@ -161,6 +174,20 @@ def oscillations(eng, info, hosts, W, here, modes, get, log):
         total = get({**sel, "mode": SUM}).ravel()
         mean = get(dict(quantity=qid, scale="linear", value="power", time=every, frequency=Y, vertical=dict(role="reduce", op="mean"), latitude=at, longitude=sel["longitude"])).ravel()
         log(f"  {qid}, power summed over the modes against its mean over σ: {misfit(total[~still], mean[~still])}")
+        k = 3
+        short = {**sel, "window": max(n // 4, periods.LEAST), "value": "coherence", "frequency": X, "mode": Y,
+                 "reference": dict(latitude=dict(value=at["value"]), longitude=dict(value=sel["longitude"]["value"]), mode=dict(value=k))}
+        w = periods.windows(info.times, short)
+        Z = np.array([np.tensordot(w.rows("coherence"), a[i:i + w.n], axes=(2, 0)) for i in w.starts])       # window, frequency, cos or sin, mode
+        Z = Z[:, :, 0] - 1j * Z[:, :, 1]
+        cross = np.abs((Z * Z[:, :, k:k + 1].conj()).sum(axis=0)) ** 2 / ((np.abs(Z) ** 2).sum(axis=0) * (np.abs(Z[:, :, k:k + 1]) ** 2).sum(axis=0))
+        log(f"  {qid}, coherence of each mode with mode {k} at the same point, {w.starts.size} windows: {misfit(get(short)[0], cross.T)} "
+            f"(modes 0 to 9: {misfit(get(short)[0][:10], cross.T[:10])})")
+        band = dict(role="reduce", op="sum", first=float(win.f[2]), last=float(win.f[4]))
+        part = {**{c: v for c, v in sel.items() if c not in ("mode", "vertical_domain")}, "value": "signal", "frequency": band, "time": dict(role="fixed", index=n // 2),
+                "window": n - 1 + n % 2}
+        levels = get({**part, "vertical": X}).ravel()
+        log(f"  {qid}, the signal of a band by mode against that of the levels: {misfit(get({**part, 'vertical_domain': 'modes', 'mode': X}).ravel(), W @ levels)}")
 
 
 def refused(eng, info, log):

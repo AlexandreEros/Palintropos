@@ -35,6 +35,11 @@ def colours(quantity, signed, spectral=False) -> str:
     return "power" if spectral else "signed" if signed else QUANTITIES[quantity].colours
 
 
+def mean_alone(sel, s):
+    """A slice at mode 0 whose limits are its own (State.apart)."""
+    return s.apart and sel["mode"].get("value") == 0
+
+
 def alone(sel, s):
     """A slice of frequency whose limits are its own: the mean, and a magnitude slower than two cycles in the window, which is what
     the amplitude would be at that period. Either can be far larger than the oscillations the window tells apart."""
@@ -121,6 +126,8 @@ class Frames:
             sel = {**sel, "frequency": {**sel["frequency"], "least": 0.5}}
         least = 2 if sel.get("value") == "amplitude" and not s.detrend else 0.5        # see alone
         active = None if active is None or active == "frequency" and alone(sel, s) else s.coord(active)
+        if active == "mode" and mean_alone(sel, s):
+            active = None
         roles = [sel[c]["role"] for c in cs]
         free = next((a for a in ("y", "x") if a not in roles), None)
         runs = None
@@ -146,6 +153,7 @@ class Frames:
             if active is not None:
                 k = 48 if active == "frequency" else 12       # a resonance is narrow
                 f = (np.arange(k) + 0.5) / k
+                numbers = range(info.l_max + 1) if active != "mode" else range(1, info.nlev) if s.apart else range(info.nlev)
                 part = dict(time=lambda: [dict(index=float(round(x * (info.times.size - 1)))) for x in f],
                             vertical=lambda: [{info.vertical: s.at_frac("vertical", x)} for x in f]
                             if info.vertical in SURFACES else
@@ -153,8 +161,7 @@ class Frames:
                             frequency=lambda: [dict(value=s.at_frac("frequency", x, mean=False)) for x in f],
                             latitude=lambda: [dict(value=-90 + 180 * x) for x in f],
                             longitude=lambda: [dict(value=-180 + 360 * x) for x in f],
-                            degree=lambda: [dict(value=int(k)) for k in range(info.l_max + 1)],
-                            order=lambda: [dict(value=int(k)) for k in range(info.l_max + 1)])[active]()
+                            **{c: lambda: [dict(value=int(k)) for k in numbers] for c in ("degree", "order", "mode")})[active]()
                 if active == "frequency":
                     part = [v for v in part if abs(v["value"]) * s.states * s.dt >= least]
                 runs = [{**sel, active: dict(role="fixed", **v)} for v in part]
@@ -163,6 +170,9 @@ class Frames:
             v, _ = eng.evaluate(ss, lay["points"])
             if waves(ss) and ss.get("value") == "amplitude":
                 v = v[0]                       # magnitude: what the limits scale
+            along = ss.get("mode", {}).get("role") if s.apart else ""
+            if along in ("x", "y"):
+                v = v[..., 1:] if along == "x" else v[1:]
             part = ss["order"] if s.domain == "parallels" else dict(role="")    # the waves m > 0: a mean round the parallel, of a
             moving = v[..., 1:] if part["role"] == "x" else v[1:] if part["role"] == "y" else v      # temperature, can be far larger
             if active == "order" and part.get("value") == 0:
@@ -175,7 +185,7 @@ class Frames:
         if np.isnan(mm).all():
             return None
         lo, hi = float(np.nanmin(mm[:, 0])), float(np.nanmax(mm[:, 1]))
-        if s.spec_log and (s.periodic or s.domain == "parallels"):      # the slow drift and the fastest noise are many
+        if s.spec_log and (s.periodic or s.modal or s.domain == "parallels"):      # the slow drift and the fastest noise are many
             # decades apart, and so are an order at the equator and near a pole, where it goes as the cosine to the power m
             most = float(np.nanmax(mm[:, 2])) if np.isfinite(mm[:, 2]).any() else hi
             lo = max(lo, (most if most > -30 else hi) - DECADES)
@@ -193,7 +203,8 @@ class Frames:
         s, d = st["state"], self.controls.disp()
         if d["mode"] == "frame":                   # of the oscillations shown, where the mean or hidden power has a cell beside them
             f = sel.get("frequency", {})
-            beside = f.get("role") in ("x", "y") and (periods.has_mean(sel) or "beyond" in f) or s.domain == "parallels" and s.spec_log
+            beside = f.get("role") in ("x", "y") and (periods.has_mean(sel) or "beyond" in f) or (s.domain == "parallels" or s.modal) and s.spec_log \
+                or s.apart and sel["mode"]["role"] in ("x", "y")
             if not beside:
                 return None
             key = repr((st["archive"], s.info.vertical, sorted((k, repr(v)) for k, v in sel.items())))
@@ -206,7 +217,7 @@ class Frames:
         cs = coordinates(sel)
         persp = (st["archive"], sel["quantity"], active, options(sel), s.info.vertical) + tuple(
             (c, sel[c]["role"], sel[c].get("op"), sel[c].get("first"), sel[c].get("last"),
-             repr(sel[c]["value"]) if c == "frequency" == active and alone(sel, s) else "") for c in cs)
+             repr(sel[c]["value"]) if c == "frequency" == active and alone(sel, s) else c == "mode" and mean_alone(sel, s)) for c in cs)
         vals = tuple((sel[c].get("index"), sel[c].get("sigma"), sel[c].get("level"), sel[c].get("pressure"),
                       sel[c].get("height"), sel[c].get("value"))
                      for c in cs if c != (None if active is None else s.coord(active)))

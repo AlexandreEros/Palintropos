@@ -17,6 +17,7 @@ import numpy as np
 from tropoi.representation.diagnostics.energy_flux import energy_flux, energy_transfer
 
 from . import display
+from .catalog import modal
 from .theme import BACKGROUND, DIM, PLOT, TEXT, pixel, rgb
 
 DOWNSCALE, UPSCALE, DIVERGENT, FAINT = "#e8835f", "#64a8d8", "#d9b344", "#4c4c48"
@@ -27,14 +28,14 @@ SLOPES = ((-5 / 3, "n⁻⁵ᐟ³"), (-3, "n⁻³"))
 
 def shown(sel) -> bool:
     """The selection is the energy by degree: power, summed over m, and nothing on the y axis."""
-    return (sel["quantity"] == "kinetic_energy" and "frequency" not in sel and by_degree(sel) and sel["order"]["role"] == "reduce"
+    return (sel["quantity"] == "kinetic_energy" and "frequency" not in sel and not modal(sel) and by_degree(sel) and sel["order"]["role"] == "reduce"
             and sel["order"].get("op", "sum") == "sum")
 
 
 def by_degree(sel) -> bool:
     """A line plot along the degree."""
     return sel.get("domain") == "spectral" and sel["degree"]["role"] == "x" and not any(
-        (sel.get(c) or {}).get("role") == "y" for c in ("time", "frequency", "vertical", "order"))
+        (sel.get(c) or {}).get("role") == "y" for c in ("time", "frequency", "vertical", "mode", "order"))
 
 
 def panels(sel, ph) -> dict:

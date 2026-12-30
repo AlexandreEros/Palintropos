@@ -69,14 +69,14 @@ class Opening:
         for c in names:
             if names.count(c) > 1:
                 raise ValueError(f"{c} has more than one role: {', '.join('--' + o for d, o, _ in roles if d == c)}")
-        if len(set(names) & {"vertical", *SURFACES}) > 1:
-            raise ValueError("pressure and height take the place of vertical (σ or depth): name one of them")
+        if len(set(names) & {"vertical", "mode", *SURFACES}) > 1:
+            raise ValueError("pressure, height and mode take the place of vertical (σ or depth): name one of them")
         if not any(set(names) & {*HORIZONTAL["grid"], *SPECTRAL} <= set(pair) for pair in HORIZONTAL.values()):
             raise ValueError("degree and order take the place of latitude and longitude: name one pair or the other, or latitude and order")
         for c, option, _ in roles:
-            if option == "sum" and c not in (*SPECTRAL, "frequency"):
-                raise ValueError(f"--sum is for degree and order and frequency, not {c}")
-            if option == "mean" and c in (*SPECTRAL, "frequency"):
+            if option == "sum" and c not in (*SPECTRAL, "mode", "frequency"):
+                raise ValueError(f"--sum is for degree, order, mode and frequency, not {c}")
+            if option == "mean" and c in (*SPECTRAL, "mode", "frequency"):
                 raise ValueError(f"power is summed over {c}, not averaged: use --sum {c}")
         return cls(quantity, tuple(roles), value, window, point, detrend) if (
             quantity or roles or value or window or point or detrend) else None
@@ -108,8 +108,16 @@ class Opening:
         elif self.window or self.point or self.detrend:
             raise ValueError("--window, --point and --detrend are for oscillations: give frequency a role")
         state.detrend = self.detrend
-        if self.value is not None:
-            self._show(state)
+        summed = False
+        if "mode" in named:
+            if state.no_modes():
+                raise ValueError(f"{state.q.name} has no vertical modes: {state.no_modes()}")
+            state.set_modes(True)
+            summed = any(c == "mode" and option in ("sum", "min", "max") for c, option, _ in self.roles)
+            if summed and self.value not in (None, "power"):
+                raise ValueError(f"a sum, minimum or maximum over the vertical modes is of their squares: --value power, not {self.value}")
+        if self.value is not None or summed:
+            self._show(state, self.value or "power")
         kind = self.surface
         if kind:
             why = state.not_on(kind) or ("" if state.knows(kind) else "the run has not been read for it")
@@ -142,11 +150,14 @@ class Opening:
                 except ValueError as err:
                     raise ValueError(f"--{option} {name}={value}: {err}") from None
 
-    def _show(self, state) -> None:
-        """Bring the values, the window and the point to those asked for."""
-        v = VALUES[self.value]
-        if not state.waves and not state.periodic:
-            raise ValueError(f"--value {self.value} is of a spectrum (degree, order) or of oscillations (frequency)")
+    @staticmethod
+    def _show(state, value) -> None:
+        """Bring the values to those asked for."""
+        v = VALUES[value]
+        if not state.waves and not state.periodic and not state.modal:
+            raise ValueError(f"--value {value} is of a spectrum (degree, order), of vertical modes or of oscillations (frequency)")
+        if not state.directed and not state.periodic and v in ("coherence", "signal"):
+            raise ValueError(f"--value {value} is of oscillations: give frequency a role")
         if state.directed and v == "signal":
             raise ValueError("a signal is of the field, not of its coefficients")
         if state.directed and (v == "coherence" or v == "amplitude" and state.quantity == "kinetic_energy"):
@@ -189,14 +200,19 @@ class Opening:
     def _place(state, c, name, option, text) -> None:
         """Put slice ``c`` at the value ``text``, or give its axis or reduction the range ``text``."""
         if option == "slice":
-            state.value[c] = _value(state, c, name, text)
+            state.value[state.held(c)] = _value(state, c, name, text)
             state.placed.add(name)
             return
         if name in SPECTRAL:
             raise ValueError("a sum over n or m takes no range here: it covers the band of coefficients")
+        first, colon, last = text.partition(":")
+        if name == "mode" and option not in ("x", "y"):
+            if not (colon and first and last):
+                raise ValueError("a range is FIRST:LAST")
+            state.band["mode"] = sorted(int(_value(state, c, name, v)) for v in (first, last))
+            return
         if option in ("x", "y") and c not in ("time", "frequency"):
             raise ValueError("an axis shows the whole coordinate; a range is for a reduction, or for time or frequency")
-        first, colon, last = text.partition(":")
         if not (colon and first and last):
             raise ValueError("a range is FIRST:LAST")
         if c == "frequency":
@@ -230,8 +246,8 @@ def _value(state, c, name, text, end=False) -> float:
         v = float(text)
     except ValueError:
         raise ValueError(f"{text!r} is not a number") from None
-    if name in SPECTRAL:
-        lo, hi = 0, info.l_max
+    if name in (*SPECTRAL, "mode"):
+        lo, hi = 0, state.full_band()[name][1]
         if not v.is_integer():
             raise ValueError(f"{name} is a whole number")
     elif c == "vertical":
@@ -239,7 +255,7 @@ def _value(state, c, name, text, end=False) -> float:
     else:
         lo, hi = (-90, 90) if c == "latitude" else (-180, 360)
     if not lo <= v <= hi:
-        what = {"σ": "σ here", "depth": "the depth here (m)", "level": "the mean pressure of the levels here (hPa)"}[info.vertical] if c == "vertical" else name
+        what = name if name == "mode" else {"σ": "σ here", "depth": "the depth here (m)", "level": "the mean pressure of the levels here (hPa)"}[info.vertical] if c == "vertical" else name
         raise ValueError(f"{what} runs from {lo:.4g} to {hi:.4g}")
     return v - 360 if c == "longitude" and v > 180 else v
 

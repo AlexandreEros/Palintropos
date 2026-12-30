@@ -70,7 +70,7 @@ class Controls:
         """Display settings of the values drawn: a quantity's, or those of its spectrum (power or
         magnitude, linear or log), which have other units."""
         s = self.s
-        view = (s.quantity, *((s.spec_value, s.spec_log, s.periodic) if s.waves else ("signal", s.signed) if s.signal else ()))
+        view = (s.quantity, *((s.spec_value, s.spec_log, s.periodic) if s.waves else ("signal", s.signed) if s.signal else ()), *("mode", s.signed)[:2 * s.modal])
         on = s.info.vertical in SURFACES
         if on:
             view += (s.info.vertical,)
@@ -361,8 +361,10 @@ class Controls:
     def set_value(self, v):
         """Power, magnitude and phase, coherence, or the signal; reductions these cannot take become means, axes or slices."""
         s = self.s
-        if not s.waves and not s.periodic:
+        if not s.waves and not s.periodic and not s.modal:
             return "power and phase are of a spectrum (D) or of oscillations in time (F): choose one first"
+        if v in ("coherence", "signal") and (s.directed or not s.periodic):
+            return f"{'coherence' if v == 'coherence' else 'a rebuilt field'} is of oscillations in time, on the grid"
         if v == "amplitude" and s.directed and s.quantity == "kinetic_energy":
             return "kinetic energy has no phase: it is a sum of squares"
         s.spec_value = v
@@ -372,6 +374,8 @@ class Controls:
         if v == "signal":
             s.selected = s.track or s.selected
             return "" if s.limited("frequency") else "every period, which is the field itself: choose some with the ends of the range under frequency"
+        if changed and s.modal and not s.periodic and not s.directed:
+            return "an amplitude is of one mode: only their squares are summed"
         return "magnitude and phase: the only reductions of a complex number are means" if changed else ""
 
     def place(self, lat, lon):
@@ -404,10 +408,13 @@ class Controls:
         at = {c: s.value[c] for c in ("latitude", "longitude", "vertical")}
         for a, f in (("x", fx), ("y", fy)):
             spec = lay[a]
-            if spec is None or spec["coordinate"] not in at:
+            if spec is None or spec["coordinate"] not in (*at, "mode"):
                 continue
             d0, d1 = spec["range"]
             d = d0 + f * (d1 - d0)
+            if spec["coordinate"] == "mode":
+                s.set_frac("vertical", round(d) / max(s.last("vertical"), 1))
+                continue
             if spec["coordinate"] == "vertical":
                 d = float(spec["positions"][np.argmin(np.abs(spec["display"] - d))])
             at[spec["coordinate"]] = float(d)
@@ -606,7 +613,7 @@ class Controls:
             return 0 if abs(f - a) <= abs(f - b) else 1
 
         def band():
-            return (v / max(s.info.l_max, 1) for v in s.band[c])
+            return (v / max(s.full_band()[c][1], 1) for v in s.band[c])
 
         if kind == "band":
             if st.get("knob") is None:

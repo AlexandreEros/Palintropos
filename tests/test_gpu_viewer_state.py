@@ -293,6 +293,18 @@ def test_a_quantity_on_its_own_axes(ben2, w5):
     assert buttons(opened(ben2, "--x latitude", quantity="ln_ps"))["vertical"] == "none"
 
 
+def test_the_command_line_opens_on_vertical_modes(ben2):
+    s = opened(ben2, "--slice mode=3", quantity="u")
+    assert s.selection()["mode"] == dict(role="fixed", value=3) and s.placed == {"mode"} and s.spec_value == "amplitude"
+    s = opened(ben2, "--x longitude", "--y latitude", "--sum mode=1:39", quantity="temperature")
+    sel = s.selection()
+    assert sel["mode"] == dict(role="reduce", op="sum", first=1, last=39) and sel["value"] == "power"
+    sel = opened(ben2, "--x degree", "--y mode", "--sum order", quantity="kinetic_energy").selection()
+    assert sel["domain"] == "spectral" and sel["vertical_domain"] == "modes" and sel["mode"] == dict(role="y")
+    sel = opened(ben2, "--x frequency", "--y mode", "--slice latitude=10", value="power").selection()
+    assert sel["mode"] == dict(role="y") and sel["frequency"]["role"] == "x" and sel["value"] == "power"
+
+
 @pytest.mark.parametrize("words, why", [
     (["--x", "altitude"], "no coordinate 'altitude'"),
     (["--x", "time", "--x", "latitude"], "--x takes one coordinate"),
@@ -300,8 +312,15 @@ def test_a_quantity_on_its_own_axes(ben2, w5):
     (["--x", "latitude", "--y", "degree"], "one pair or the other"),
     (["--x", "longitude", "--y", "order"], "one pair or the other"),
     (["--quantity", "wind_speed", "--x", "latitude", "--y", "order"], "not a spectral field"),
-    (["--sum", "latitude"], "for degree and order and frequency"),
+    (["--sum", "latitude"], "for degree, order, mode and frequency"),
     (["--mean", "degree"], "use --sum degree"),
+    (["--mean", "mode"], "use --sum mode"),
+    (["--slice", "mode=40"], "mode runs from 0 to 39"),
+    (["--slice", "mode=1", "--mean", "vertical"], "name one of them"),
+    (["--sum", "mode", "--value", "magnitude"], "of their squares"),
+    (["--slice", "mode=1", "--value", "coherence"], "give frequency a role"),
+    (["--quantity", "ln_ps", "--slice", "mode=1"], "no vertical coordinate"),
+    (["--quantity", "lw_up", "--slice", "mode=1"], "on the σ levels"),
     (["--quantity", "nonsense"], "this run has zeta, delta"),
     (["--quantity", "psi"], "no quantity 'psi'"),
     (["--quantity", "phi"], "does not store phi"),

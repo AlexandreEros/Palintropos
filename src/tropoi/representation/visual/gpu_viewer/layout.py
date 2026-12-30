@@ -187,7 +187,7 @@ class Layout:
         if "x" in s.role.values() and "y" in s.role.values():
             put("style:contours", 80, 0)
             put("style:map", 86)
-        put("menu:shows" if s.waves or s.periodic else "lines", 152)
+        put("menu:shows" if s.waves or s.periodic or s.modal else "lines", 152)
         if self.earlier(s):
             put("menu:earlier", 180)
         return out
@@ -208,7 +208,7 @@ class Layout:
         for c, b in self.slice_boxes(s).items():
             if s.role[c] == "slice":
                 out["play:" + c] = middle(b.x, b.cy, 28, 28)
-                if c in ("vertical", "frequency") and not snap:
+                if s.coord(c) in ("vertical", "frequency") and not snap:
                     snap, out["snap"] = True, middle(b.right - 54, b.cy, 54, 26)
             else:
                 out["whole:" + self.ranged_name(s, c)] = middle(b.right - 40, b.cy, 40, 26)

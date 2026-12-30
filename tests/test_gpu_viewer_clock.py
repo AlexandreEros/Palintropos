@@ -5,6 +5,7 @@ import itertools
 import math
 from dataclasses import replace
 from pathlib import Path
+from types import SimpleNamespace
 
 import numpy as np
 import pytest
@@ -13,6 +14,7 @@ from tropoi.cli.main import main
 from tropoi.representation.visual.gpu_viewer import dimensions as dim
 from tropoi.representation.visual.gpu_viewer import wording
 from tropoi.representation.visual.gpu_viewer.archive import describe
+from tropoi.representation.visual.gpu_viewer.catalog import vertical_modes, waves
 from tropoi.representation.visual.gpu_viewer.clock import Clock, Sky, read_time, sky_of
 from tropoi.representation.visual.gpu_viewer.opening import Opening
 from tropoi.representation.visual.gpu_viewer.state import State
@@ -103,9 +105,10 @@ def values(s):
 
 
 def test_each_dimension_is_on_the_plot_in_one_view():
-    for info, domain in itertools.product(RUNS.values(), ("grid", "spectral", "parallels")):
+    for info, domain, modes in itertools.product(RUNS.values(), ("grid", "spectral", "parallels"), (False, True)):
         s = State(info)
         s.set_domain(domain)
+        s.set_modes(modes)
         for on in (False, True):
             s.set_frequency(on)
             p = dim.parts(s)
@@ -212,11 +215,99 @@ def test_no_role_is_given_twice_whatever_is_asked():
                 s.selection()
 
 
-def test_modes_are_refused_with_the_reason():
-    s = State(BEN2)
+@pytest.mark.parametrize("quantity, why", [("ln_ps", "no vertical coordinate"), ("ground_temperature", "the ground has depths"),
+                                           ("lw_up", "on the σ levels")])
+def test_what_has_no_modes_says_why(quantity, why):
+    s = State(BEN2, quantity)
     before = s.selection()
-    for said in (dim.assign(s, "mode", "x"), dim.exchange(s, "vertical"), dim.exchange(s, "mode")):
-        assert dim.NO_MODES in said and s.selection() == before
+    for said in (dim.assign(s, "mode", "x"), dim.exchange(s, "vertical"), dim.exchange(s, "mode"), dim.assign(s, "mode", "sum")):
+        assert why in said and s.selection() == before
+
+
+@pytest.mark.parametrize("domain", ["grid", "spectral", "parallels"])
+@pytest.mark.parametrize("role", ["x", "y", "slice", "sum", "max"])
+def test_a_mode_takes_the_place_of_the_levels_alone(domain, role):
+    s = State(BEN2)
+    s.set_domain(domain)
+    s.value["vertical"], kept = 0.3, {c: s.chosen[c] for c in ("time", "latitude", "longitude")}
+    said = dim.assign(s, "mode", role)
+    p, sel = dim.parts(s), s.selection()
+    assert p["mode"] == role and p["vertical"] == dim.OVER and s.domain == domain and s.info.vertical == "σ"
+    assert sel["vertical_domain"] == "modes" and "vertical" not in sel and waves(sel) == s.waves
+    if role in ("sum", "max"):
+        assert sel["value"] == "power" and sel["mode"] == dict(role="reduce", op=role)
+        assert (said == dim.SQUARES) == (domain == "grid")
+    if role not in ("x", "y"):
+        assert {c: s.chosen[c] for c in kept} == kept
+    assert not dim.assign(s, "vertical", "slice") and s.value["vertical"] == 0.3 and "vertical_domain" not in s.selection()
+
+
+def test_an_exchange_of_the_vertical_selects_no_mode_by_itself():
+    s = State(BEN2)
+    said = dim.exchange(s, "vertical")
+    assert dim.part(s, "mode") == "sum" and said == dim.SQUARES and s.spec_value == "power"
+    before = dim.parts(s)
+    dim.assign(s, "mode", "slice")
+    assert "mode j starts at j = 0, the mean of the column" in dim.first_places(s, before)
+    s.set_frac("vertical", 3 / 39)
+    assert s.selection()["mode"] == dict(role="fixed", value=3)
+    dim.exchange(s, "mode")
+    assert dim.part(s, "vertical") == "slice" and not s.waves
+    dim.exchange(s, "vertical")
+    assert s.selection()["mode"] == dict(role="fixed", value=3)
+
+
+def test_modes_leave_pressure_and_return_to_it():
+    s = State(BEN2)
+    s.learn("pressure", SimpleNamespace(log_ps=lambda: (np.full(25, 11.46), np.full(25, 11.53))))
+    s.set_vertical("pressure")
+    p = s.value["vertical"]
+    dim.assign(s, "mode", "slice")
+    assert s.info.vertical == "σ" and s.selection()["mode"]["value"] == 0
+    assert "belong to σ" in s.set_vertical("pressure")
+    dim.assign(s, "vertical", "slice")
+    assert s.info.vertical == "pressure" and s.value["vertical"] == p
+
+
+def test_a_quantity_without_modes_keeps_the_choice_for_the_next():
+    s = State(BEN2)
+    dim.assign(s, "mode", "y")
+    s.set_quantity("ln_ps")
+    assert dim.part(s, "mode") == dim.NONE and "mode" not in s.selection()
+    s.set_quantity("ground_temperature")
+    assert dim.part(s, "vertical") == "y" and dim.part(s, "mode") == dim.REST
+    s.set_quantity("u")
+    assert dim.part(s, "mode") == "y"
+
+
+def test_amplitudes_have_signs_and_squares_a_logarithm():
+    s = State(BEN2)
+    dim.assign(s, "mode", "slice")
+    assert not s.signed and s.selection()["scale"] == "linear", "mode 0 of a temperature is its mean"
+    s.step("vertical", 1)
+    assert s.signed and wording.units(s) == "K" and "vertical mode 1" in wording.title(s)[0] and "Amplitude" in wording.shown_text(s)
+    s.spec_value = "power"
+    assert not s.signed and wording.units(s) == "(K)²" and s.selection()["scale"] == "log" and "Power" in wording.shown_text(s)
+    s.set_role("vertical", "mean")
+    s.set_band("mode", 0, 1 / 39)
+    assert s.selection()["mode"] == dict(role="reduce", op="sum", first=1, last=39) and "band" not in s.selection()
+    s.spec_value = "amplitude"
+    s.settle()
+    assert dim.part(s, "mode") in ("slice", "y"), "amplitudes are not summed"
+
+
+def test_the_modes_are_orthonormal_over_the_mass_and_complete():
+    P, w = vertical_modes(BEN2)
+    assert np.abs((P * w) @ P.T - np.eye(40)).max() < 1e-13 and np.abs(P.T @ P * w - np.eye(40)).max() < 1e-13
+    assert np.allclose(P[0], 1) and (P[:25, -1] > 0).all() and np.isclose(w.sum(), 1)
+    assert [int((np.diff(np.sign(P[j])) != 0).sum()) for j in range(20)] == list(range(20)), "a sign change more each"
+    sigma = BEN2.full_levels
+    assert np.allclose(P[1], np.polyval(np.polyfit(sigma, P[1], 1), sigma)), "a straight line"
+    faces = np.linspace(0, 1, 401)                # many thin layers: the polynomials of Legendre
+    P, _ = vertical_modes(SimpleNamespace(interfaces=faces, full_levels=(faces[1:] + faces[:-1]) / 2))
+    x = faces[1:] + faces[:-1] - 1
+    for j in range(6):
+        assert np.abs(P[j] - np.sqrt(2 * j + 1) * np.polynomial.legendre.legval(x, [0] * j + [1])).max() < 2e-3
 
 
 def test_an_exchange_selects_no_mode_by_itself():
@@ -301,7 +392,7 @@ def test_the_unit_and_the_choices_go_to_the_next_run():
     new = State(RUNS["W5"])
     new.keep(old)
     assert new.clock.unit.id == "h" and new.clock.sky is RUNS["W5"].sky
-    assert new.rng["latitude"] == old.rng["latitude"] and new.band == dict(degree=[2, 15], order=[0, RUNS["W5"].l_max])
+    assert new.rng["latitude"] == old.rng["latitude"] and new.band == dict(degree=[2, 15], order=[0, RUNS["W5"].l_max], mode=[0, 0])
     old.clock = old.clock.using("orbit")
     new.keep(old)
     assert new.clock.unit.id == "sidereal", "W5 has no orbit on record"

@@ -430,7 +430,9 @@ class Drive:
         if head == "r":
             slot, role = rest.split(":")
             menu = "at:" + s.coord(slot)
-            k = f"e:{s.coord(slot)}:{'sum' if role == 'mean' and s.coord(slot) in SPECTRAL else role}"
+            k = f"e:{s.coord(slot)}:{'sum' if role == 'mean' and s.coord(slot) in (*SPECTRAL, "mode") else role}"
+        elif head == "e":                      # a role of one of the eight, whichever has its slot now
+            menu = "at:" + rest.partition(":")[0]
         elif k in ("field:step", "field:count", "field:every"):
             menu = "limits" if k == "field:step" else "earlier"
         elif head in ("whole", "band", "slider"):
@@ -721,6 +723,30 @@ class Drive:
         assert (s.spectral, s.role["latitude"], s.role["longitude"]) == (True, "y", "x") and "comes with it" in st["msg"], st["msg"]
         self.click("swap:longitude")
         assert not s.directed and np.array_equal(self.frame(), whole), "and back again"
+        self.click("e:mode:slice")                 # the vertical by its modes: 0 is the mean of the column
+        assert "j = 0, the mean of the column" in st["msg"] and not s.signed, st["msg"]
+        mean = self.frame()
+        s.selected = "vertical"
+        self.press(key.RIGHT)
+        assert s.selection()["mode"]["value"] == 1 and s.signed and not np.array_equal(self.frame(), mean)
+        self.shot("mode-1")
+        self.click("e:mode:sum")
+        assert s.spec_value == "power" and "of their squares" in st["msg"], st["msg"]
+        assert not np.array_equal(self.frame(), mean) and st["lay"]["log"]
+        self.click("e:mode:y")
+        self.click("value:amplitude")
+        assert st["msg"] == "" and (s.role["vertical"], s.role["latitude"]) == ("y", "reduce"), "the two have changed roles"
+        self.click("e:latitude:x")
+        self.frame()
+        low, high = st["last_lims"][:2]
+        shapes = st["eng"].fetch(st["eng"].evaluate(s.selection(), st["lay"]["points"])[0])
+        assert high < np.abs(shapes[0]).min(), "the limits are those of modes 1 and up"
+        assert high >= np.abs(shapes[1:]).max() * (1 - 1e-3), (high, np.abs(shapes[1:]).max())
+        self.shot("latitude-mode")
+        self.click("e:vertical:slice")
+        s.chosen.update(time="slice", vertical="slice", latitude="y", longitude="x")
+        s.selected = "time"
+        assert np.array_equal(self.frame(), whole), "and the levels again, where they were"
         for q in ("temperature", "u"):             # an order alone: latitude stays as it was
             self.click("q:" + q)
             whole = self.frame()
@@ -1417,6 +1443,30 @@ class Texts(Drive):
                 if k[2:] == "u":
                     self.menus(f"{k} round parallels")
                 s.set_domain("grid")
+                s.chosen.update(flat)
+            if k[2:] in ("temperature", "u", "kinetic_energy", "geopotential") and not s.no_modes():     # the vertical by its modes
+                for domain in ("grid", "spectral", "parallels"):
+                    if domain != "grid" and k[2:] not in {q.id for q in s.quantities()} | {"kinetic_energy"} or domain == "spectral" and k[2:] not in spectral:
+                        continue
+                    s.set_domain(domain)
+                    if s.quantity != k[2:]:
+                        s.set_domain("grid")
+                        continue
+                    s.set_modes(True)
+                    for roles in (dict(latitude="y", longitude="x", vertical="slice"), dict(latitude="y", longitude="x", vertical="reduce"),
+                                  dict(latitude="x", longitude="slice", vertical="y"), dict(latitude="slice", longitude="slice", vertical="x")):
+                        for value, log in (("power", True), ("power", False), ("amplitude", False)):
+                            s.chosen.update(roles, time="slice")
+                            s.op.update(vertical="mean", latitude="mean", longitude="mean")
+                            self.click("value:" + value)
+                            s.spec_log = log
+                            self.press(key.F1)
+                            self.look(f"{k} {domain} modes {roles} {value}, log {log}")
+                    if k[2:] == "u":
+                        self.menus(f"{k} {domain} modes")
+                    s.set_modes(False)
+                s.set_domain("grid")
+                s.spec_value = "amplitude"
                 s.chosen.update(flat)
         s.chosen.update(flat, longitude="reduce", latitude="reduce")
         self.press(key.H)
