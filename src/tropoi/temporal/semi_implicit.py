@@ -470,8 +470,9 @@ class SemiImplicitLeapfrogStepper:
     primitive_equations.PrimitiveEquationsModel` whose tendency this is), the
     leapfrog steps run in the native code of
     :mod:`tropoi.temporal.leapfrog_native`: the same scheme, equal to rounding.
-    Models without batched transforms, and steppers without ``model``, use the
-    array form below, which is its reference.
+    That holds on the "fine" product grid, which integrates quadratic products
+    exactly. Models on the "coarse" one or without batched transforms, and
+    steppers without ``model``, use the array form below, the reference.
     """
 
     scheme = "si_leapfrog"
@@ -519,7 +520,8 @@ class SemiImplicitLeapfrogStepper:
                 f"startup_substeps must be a positive int, got {startup_substeps!r}")
         self.startup_substeps = int(startup_substeps)
         self._native, self._native_terms = None, ()
-        if model is not None and model.batched_transforms:
+        if model is not None and model.batched_transforms \
+                and model.so.product_quadrature == "fine":
             self._use_native(model)
         self._x_prev = None
         self._x_curr = None

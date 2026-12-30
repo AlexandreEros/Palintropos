@@ -39,10 +39,10 @@ def _random(rng, rows, scale, cut, slope=1.5):
     return c
 
 
-def _model(mountain, retained):
+def _model(mountain, retained, quadrature="fine"):
     planet = Planet.generate(params=PlanetaryParameters.ideal_sphere(6.0e6, 86400.0),
                              grid_type="latlon", nlat=32, nlon=64, l_max=L_MAX,
-                             product_quadrature="fine")
+                             product_quadrature=quadrature)
     surface = None
     if mountain:
         surface = cp.asarray(_random(np.random.default_rng(3), 1, 4.0e3,
@@ -142,6 +142,14 @@ def test_a_step_makes_new_arrays_and_keeps_its_inputs():
     before = prev.copy(), curr.copy()
     native.step()
     assert bool((prev == before[0]).all()) and bool((curr == before[1]).all())
+
+
+def test_a_coarse_product_grid_keeps_the_array_form():
+    """There quadratic products may alias, differently in the two forms."""
+    model = _model(False, True, "coarse")
+    stepper = SemiImplicitLeapfrogStepper(
+        model.tendency, SemiImplicitOperator.from_model(model, t_ref=300.0), DT, model=model)
+    assert stepper._native is None
 
 
 def test_checkpoints_pass_between_the_two_forms():

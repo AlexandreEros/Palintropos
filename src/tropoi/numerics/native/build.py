@@ -89,8 +89,9 @@ class Library:
 
     ``module``: the CPU extension (``tropoi.<layer>._<name>``); ``host``: its
     driver (.cpp, which defines ``PyInit_<name>``), or None for a library that
-    runs on the GPU only; ``device``: the CUDA driver (.cu) or None; ``prefix``: the C symbol prefix of the identity
-    exports ``<prefix>_abi_version``, ``<prefix>_build_digest`` and
+    runs on the GPU only; ``device``: the CUDA driver (.cu) or None;
+    ``prefix``: the C symbol prefix of the identity exports
+    ``<prefix>_abi_version``, ``<prefix>_build_digest`` and
     ``<prefix>_build_flags``; ``abi``: the ABI version the Python side
     expects (bumped whenever an exported signature changes)."""
 
