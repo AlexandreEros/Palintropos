@@ -9,6 +9,7 @@ Index: [all packages](../index.md) · parent [`tropoi`](tropoi.md) · [`tropoi.s
 | Module | Category | Classes | Public functions |
 |---|---|---|---|
 | `tropoi.spatial` | empty | – | – |
+| `tropoi.spatial.curl_div_native` | code | – | `curl_div`, `host_library` |
 | `tropoi.spatial.environment` | code | `PlanetaryParameters` | – |
 | `tropoi.spatial.laplacian` | code | – | `invert_laplacian`, `laplacian_eigenvalues` |
 | `tropoi.spatial.modes` | code | `FieldSpec`, `SpectralConventionError`, `SpectralModes`, `SpectralState` | – |
@@ -33,6 +34,7 @@ This package's modules and the import edges between them; every other package is
 flowchart LR
     subgraph g_tropoi_ospatial["spatial"]
         n_tropoi_ospatial["spatial"]
+        n_tropoi_ospatial_ocurl__div__native["spatial.curl#95;div#95;native"]
         n_tropoi_ospatial_oenvironment["spatial.environment"]
         n_tropoi_ospatial_olaplacian["spatial.laplacian"]
         n_tropoi_ospatial_omodes["spatial.modes"]
@@ -115,6 +117,7 @@ flowchart LR
     p_tropoi_ospatial_oinitialization -->|1| n_tropoi_ospatial_oplanet
     p_tropoi_ospatial_oinitialization -->|2| n_tropoi_ospatial_otruncation
     p_tropoi_ospatial_oinitialization -->|1| n_tropoi_ospatial_owilliamson5
+    p_tropoi_ospatial_ooperators -->|1| n_tropoi_ospatial_ocurl__div__native
     p_tropoi_ospatial_ooperators -->|1| n_tropoi_ospatial_olaplacian
     p_tropoi_ospatial_ooperators -.->|1| n_tropoi_ospatial_ospherical__backend
     p_tropoi_ospatial_ooperators -->|1| n_tropoi_ospatial_otruncation
@@ -131,6 +134,7 @@ flowchart LR
     p_tropoi_otemporal_otendencies -->|2| n_tropoi_ospatial_osigma__coordinate
     p_tropoi_otemporal_otendencies -->|1| n_tropoi_ospatial_osigma__native
     p_tropoi_otemporal_otendencies -->|2| n_tropoi_ospatial_otruncation
+    n_tropoi_ospatial_ocurl__div__native -->|1| p_tropoi_ospatial_onative
     n_tropoi_ospatial_oplanet -->|3| p_tropoi_ospatial_ogrids
     n_tropoi_ospatial_oplanet -->|1| p_tropoi_ospatial_ooperators
     n_tropoi_ospatial_oplanet -->|3| p_tropoi_ospatial_oterrain

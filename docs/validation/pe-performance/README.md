@@ -6,6 +6,15 @@ and the stage sequence in `docs/validation/CONSOLIDATION-AUDIT.md` §15-17 as
 the guide to what comes next. Those documents keep their evidence and
 rulings, each with a dated note pointing here.
 
+## Update (29 December 2026): Candidate 3, the spectral curl and divergence
+
+The per-level coupling loop of `vector_curl_div_spectral_batch` is replaced by
+one native launch for all levels ([`t4-curl-div/`](t4-curl-div/README.md)).
+Bare step on the T4, medians: Held–Suarez T42L20 14.4 → 7.9 ms, Earth T21L25
+24.6 → 17.0 ms, THAI T21L40 109.9 → 85.4 ms, with trajectories bitwise
+unchanged. A Python-batched control recovers nearly all of the gain; the native
+kernel adds 0.3 ms (Held–Suarez) and 0.6 ms (Earth), not distinguishable on THAI.
+
 ## Update (7 December 2026): Stage H measured end to end on the T4
 
 Exploratory characterization of production performance after Stage H. It is

@@ -1,0 +1,42 @@
+Traceback (most recent call last):
+  File "/content/w/cand/tools/colab/curl_div_ab.py", line 143, in <module>
+    sys.exit(main())
+             ~~~~^^
+  File "/content/w/cand/tools/colab/curl_div_ab.py", line 103, in main
+    run.stepper.step()
+    ~~~~~~~~~~~~~~~~^^
+  File "/content/w/cand/src/tropoi/temporal/semi_implicit.py", line 552, in step
+    self._leapfrog()
+    ~~~~~~~~~~~~~~^^
+  File "/content/w/cand/src/tropoi/temporal/semi_implicit.py", line 585, in _leapfrog
+    explicit = explicit + term(x_prev, self._t - self.dt, 2.0 * self.dt)
+                          ~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/content/w/cand/src/tropoi/temporal/column_coupling.py", line 225, in __call__
+    out = self.physics.compute(p_int, temperature, t, latitude=self.latitude,
+                               longitude=self.longitude,
+                               surface_temperature=self.surface_temperature,
+                               wind_speed=wind, exchange_window=window,
+                               surface_step=self.dt)
+  File "/content/w/cand/src/tropoi/physics/column_model.py", line 231, in compute
+    self._cached = self._fluxes(column, t, latitude, longitude, surface_temperature)
+                   ~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/content/w/cand/src/tropoi/physics/column_model.py", line 182, in _fluxes
+    return self.radiation.fluxes(column, boundary, toa_flux=toa, mu0=mu0)
+           ~~~~~~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/content/w/cand/src/tropoi/physics/radiation/scheme.py", line 231, in fluxes
+    sw_up, sw_down, sw_direct, lw_up, lw_down = self._native.fluxes(
+                                                ~~~~~~~~~~~~~~~~~~~^
+        column, boundary, toa_flux, mu0, xp)
+        ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/content/w/cand/src/tropoi/physics/radiation/native.py", line 268, in fluxes
+    run.check_tables()
+    ~~~~~~~~~~~~~~~~^^
+  File "/content/w/cand/src/tropoi/physics/radiation/native.py", line 397, in check_tables
+    self.nt._check_tables(self.counts.get(), self.column)
+    ~~~~~~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/content/w/cand/src/tropoi/physics/radiation/native.py", line 281, in _check_tables
+    prov.refuse_outside(column)
+    ~~~~~~~~~~~~~~~~~~~^^^^^^^^
+  File "/content/w/cand/src/tropoi/physics/radiation/kdist.py", line 350, in refuse_outside
+    raise _outside(table, n_out, ln_p, t, xp)
+ValueError: 6 layer states lie outside the k-table of 'thai_ben2' (valid: p in [1, 1e+06] Pa, T in [100, 400] K; asked: p in [1.96, 9.79e+04] Pa, T in [29.66, 334] K). Extend the table or pass bounds='clamp' to hold the edge value.

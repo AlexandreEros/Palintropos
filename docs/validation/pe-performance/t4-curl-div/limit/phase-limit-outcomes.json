@@ -1,0 +1,34 @@
+{
+ "phase": "limit",
+ "ok": true,
+ "outcomes": [
+  {
+   "tree": "main",
+   "cmd": "python /content/thai_limit.py /content/w/out-limit/limit-main.json",
+   "log": "limit-main.log",
+   "rc": 0,
+   "ok": true
+  },
+  {
+   "tree": "cand",
+   "cmd": "python /content/thai_limit.py /content/w/out-limit/limit-cand.json",
+   "log": "limit-cand.log",
+   "rc": 0,
+   "ok": true
+  },
+  {
+   "comparison": "the case stops at the same step in the same state",
+   "ok": true,
+   "detail": {
+    "main": {
+     "stopped_at_step": 466,
+     "message": "6 layer states lie outside the k-table of 'thai_ben2' (valid: p in [1, 1e+06] Pa, T in [100, 400] K; asked: p in [1.96, 9.79e+04] Pa, T in [29.66, 334] K). Extend the table or pass bounds='clamp' to hold the edge value."
+    },
+    "cand": {
+     "stopped_at_step": 466,
+     "message": "6 layer states lie outside the k-table of 'thai_ben2' (valid: p in [1, 1e+06] Pa, T in [100, 400] K; asked: p in [1.96, 9.79e+04] Pa, T in [29.66, 334] K). Extend the table or pass bounds='clamp' to hold the edge value."
+    }
+   }
+  }
+ ]
+}

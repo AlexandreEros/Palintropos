@@ -1,0 +1,8 @@
+SI dt=  2400 s: relative error 1.064e-01 (4.4 s)
+SI dt=  1200 s: relative error 2.446e-02 (5.8 s)
+SI dt=   600 s: relative error 5.696e-03 (11.1 s)
+RK4 reference dt=300.0 s took 41.6 s; error ratios 4.349, 4.295
+.
+============================= slowest 1 durations ==============================
+64.45s call     tests/test_semi_implicit.py::test_si_converges_second_order_to_rk4_on_t21_l10
+1 passed in 65.68s (0:01:05)

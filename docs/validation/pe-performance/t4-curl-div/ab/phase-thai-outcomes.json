@@ -1,0 +1,13 @@
+{
+ "phase": "thai",
+ "ok": true,
+ "outcomes": [
+  {
+   "tree": "cand",
+   "cmd": "python tools/colab/curl_div_ab.py /content/w/out-thai/ab-thai-ck-t21.json thai-ck-t21 main=../main/src/tropoi/spatial/operators/spectral_operators.py control=../control/src/tropoi/spatial/operators/spectral_operators.py native=../cand/src/tropoi/spatial/operators/spectral_operators.py --rounds 16 --block 6",
+   "log": "ab-thai-ck-t21.log",
+   "rc": 0,
+   "ok": true
+  }
+ ]
+}

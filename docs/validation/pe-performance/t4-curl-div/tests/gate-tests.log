@@ -1,0 +1,7 @@
+........................................................................ [ 55%]
+.......................................................sss               [100%]
+=========================== short test summary info ============================
+SKIPPED [1] tests/test_pe_structure.py:42: Missing archive: /content/w/cand/runs/dev-thai-ben2-ck-heated-T21L40-f44c039-layer-linear-dt600-30d
+SKIPPED [1] tests/test_pe_structure.py:42: Missing archive: /content/w/cand/runs/dev-thai-ben2-ck-heated-T21L40-f44c039-layer-linear-dt600-spongeB-120d-from-d030
+SKIPPED [1] tests/test_pe_structure.py:143: Missing archive: /content/w/cand/runs/hs-T42L20-prod-002
+127 passed, 3 skipped in 10.33s

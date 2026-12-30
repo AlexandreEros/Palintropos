@@ -1,0 +1,42 @@
+{
+ "bare_seconds_per_step": 0.011585056000058103,
+ "bare_seconds_per_step_repeats": [
+  0.012700184999933603,
+  0.011437925000033525,
+  0.011585056000058103
+ ],
+ "case": "hs-t42l20",
+ "code": {
+  "git_commit": "cc8db75e6ef1c300cfe2d9c3743eb6b663f47f39",
+  "git_dirty": false
+ },
+ "config_sha256": "d1fa645db12038f21725bb40fa1f89e036b115ea4b752401a6e24e33f97d381c",
+ "device": {
+  "cupy": "14.0.1",
+  "name": "Tesla T4",
+  "nvidia_smi": "Tesla T4, 580.82.07, 15360 MiB",
+  "total_memory_gb": 14.56317138671875
+ },
+ "dt": 720.0,
+ "experiment_id": "hs-T42L20-prod-002",
+ "l_max": 43,
+ "memory_pool_total_bytes": 148037632,
+ "memory_pool_used_bytes": 38240256,
+ "mode": "throughput",
+ "nlat": 64,
+ "nlev": 20,
+ "nlon": 128,
+ "production_loop": {
+  "days": 1,
+  "seconds_per_step": 0.009894824991666459,
+  "steps": 120
+ },
+ "retained": 42,
+ "steps": 3,
+ "steps_per_day": 120,
+ "synced_per_step_seconds": [
+  0.011005556000327488,
+  0.011370846999852802,
+  0.011275671000021248
+ ]
+}
