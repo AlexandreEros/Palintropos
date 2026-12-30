@@ -568,7 +568,9 @@ def _checkpointed_summary(cfg) -> list:
     return [f"experiment: {cfg.experiment_id}",
             f"config sha256: {cfg.sha256()}",
             f"duration: {cfg.days} d at dt = {cfg.dt:g} s ({cfg.total_steps} steps)",
-            f"resolution: l_max {cfg.l_max}, {cfg.nlat}x{cfg.nlon}"]
+            f"resolution: l_max {cfg.l_max}, {cfg.nlat}x{cfg.nlon}",
+            *([] if cfg.precision == "double" else
+              [f"precision of the leapfrog steps: {cfg.precision} (experimental)"])]
 
 
 # -- Radiative ---------------------------------------------------------------------------
