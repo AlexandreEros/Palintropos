@@ -15,7 +15,7 @@ from __future__ import annotations
 
 from tropoi.numerics.native.build import TROPOI, Library
 
-__all__ = ["LEAPFROG", "LIBRARY"]
+__all__ = ["LEAPFROG", "LIBRARIES", "LIBRARY"]
 
 _DRIVERS = TROPOI / "temporal" / "native" / "drivers"
 LIBRARY = Library(module="tropoi.temporal._substrate_native",
@@ -23,3 +23,4 @@ LIBRARY = Library(module="tropoi.temporal._substrate_native",
                   prefix="pt_substrate", abi=4)
 LEAPFROG = Library(module="tropoi.temporal.leapfrog_native", host=None,
                    device=_DRIVERS / "leapfrog_cuda.cu", prefix="pt_leapfrog", abi=1)
+LIBRARIES = (LIBRARY, LEAPFROG)
