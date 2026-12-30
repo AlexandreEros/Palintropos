@@ -361,8 +361,8 @@ uniformly by M_0 / M, which changes one coefficient of the new time level:
 
     (ln p_s)_00 ← (ln p_s)_00 + √(4π) ln(M_0 / M)
 
-This is the global mass correction of GFDL's spectral core and of ECMWF's OpenIFS (`LMASCOR`). Both take the mass
-to restore from before the step; here M_0 is fixed when the reference is chosen and stored with it, so what one step
+This is the global mass correction of GFDL's spectral core; ECMWF's OpenIFS has the same kind of fixer
+(`LMASCOR`). Both restore the mass from before the step; here M_0 is fixed when the reference is chosen and stored with it, so what one step
 leaves does not add up. M is the mean that runs report, computed in FP64 on the model's grid. Winds, T and the
 pattern of ln p_s are not touched, and the energy scales with the mass. What remains is one rounding of the
 coefficient. No term of these models adds or removes atmosphere; one that did would have to change M_0 too.

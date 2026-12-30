@@ -15,7 +15,8 @@ ln pₛ in Ben 2.
 ## Result
 
 1. **Held–Suarez T42L20 gains 2.5× (`mixed`) and 3.6× (`single`) per step** over the compact FP64
-   step; whole 1200-day runs gain 1.8× and 2.2×.
+   step; whole 1200-day runs gain 1.8× and 2.2×. That is without the mass fixer. With it, an estimate, not a T4
+   measurement, is 2.0× and 2.7× per step, 1.6× and 1.9× per run.
 2. **THAI Ben 2 gains nothing measurable.** The step this changes is 2.0 of its 61.5 ms. Radiation,
    boundary layer and ground stay in FP64 and take the rest.
 3. **Both modes hold the atmosphere's mass**: mean surface pressure stays within 2e-10 Pa (`mixed`) and
@@ -92,7 +93,14 @@ FP32 anomalies.
 
 The mass fixer adds one FP64 synthesis of ln pₛ and one sum to each step. On an MX110 a Held–Suarez step takes
 8.8 instead of 8.6 ms in `mixed` and 7.2 instead of 7.0 in `single` (`raw/mass-fixer/hs-step-time-*.json`). It
-was not timed on the T4, where its share may be larger, so the T4's gains are upper estimates for the present code.
+was not timed on the T4. If it costs the same 0.2 ms there, the Held–Suarez figures above become:
+
+| Estimate with the fixer | `mixed` | `single` |
+| --- | --- | --- |
+| Step, ms | 1.08 (2.0×) | 0.81 (2.7×) |
+| 1200-day run, s | 260 (1.6×) | 216 (1.9×) |
+
+and `single` about 9× the step before #183.
 
 ## Conservation
 
@@ -146,7 +154,8 @@ in Pa of 1e5:
 | `mixed` | 1.9e-5 | 5.7e-5 | 1.1e-4 | | | 3.8e-6 |
 | `single` | 7.2e-5 | 1.8e-4 | 4.1e-4 | 6.0e-4 | 8.2e-4 | 1.3e-5 |
 
-The difference grows steadily, unlike the trajectories, which separate irregularly. Rounding the start once does
+Per step that is 3e-13 (`mixed`) and 1.1e-12 (`single`) in ln pₛ, less than the error of its mean in one step under
+[Accuracy](#accuracy). The difference grows steadily, unlike the trajectories, which separate irregularly. Rounding the start once does
 not cause it (`start` stays within 1e-12 of `double` in ln pₛ over 1200 steps). It is a small error of FP32 in each
 step. For scale, run C itself loses 1.7e-6 Pa per day over these days and 4.5e-6 on average since day 0, so
 `single` turns the FP64 scheme's slow loss into a gain about 8 times as large. At this rate it would reach 0.013 Pa
