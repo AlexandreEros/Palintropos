@@ -181,8 +181,10 @@ def oscillations(eng, info, hosts, W, here, modes, get, log):
         Z = np.array([np.tensordot(w.rows("coherence"), a[i:i + w.n], axes=(2, 0)) for i in w.starts])       # window, frequency, cos or sin, mode
         Z = Z[:, :, 0] - 1j * Z[:, :, 1]
         cross = np.abs((Z * Z[:, :, k:k + 1].conj()).sum(axis=0)) ** 2 / ((np.abs(Z) ** 2).sum(axis=0) * (np.abs(Z[:, :, k:k + 1]) ** 2).sum(axis=0))
-        log(f"  {qid}, coherence of each mode with mode {k} at the same point, {w.starts.size} windows: {misfit(get(short)[0], cross.T)} "
-            f"(modes 0 to 9: {misfit(get(short)[0][:10], cross.T[:10])})")
+        size = np.sqrt((np.abs(Z) ** 2).mean(axis=0) * np.minimum(1, (np.abs(Z[:, :, k:k + 1]) ** 2).mean(axis=0) / (np.abs(Z) ** 2).mean(axis=0))).T
+        off, size = np.abs(get(short)[0] - cross.T), size * float(w.scale("amplitude").max()) / np.abs(a).max()       # the weaker of the two series
+        log(f"  {qid}, coherence of each mode with mode {k} at the same point, {w.starts.size} windows, by the magnitude of the weaker oscillation as a share of "
+            "the largest amplitude: " + ", ".join(f"above {least:g} {off[size > least].max():.1e} ({(size > least).sum()} of {off.size})" for least in (0, 1e-6, 1e-5, 1e-4) if (size > least).any()))
         band = dict(role="reduce", op="sum", first=float(win.f[2]), last=float(win.f[4]))
         part = {**{c: v for c, v in sel.items() if c not in ("mode", "vertical_domain")}, "value": "signal", "frequency": band, "time": dict(role="fixed", index=n // 2),
                 "window": n - 1 + n % 2}

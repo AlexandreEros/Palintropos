@@ -909,7 +909,8 @@ shares of the largest value; there is no threshold. Raw output: [`modes.txt`](re
 
 **High modes are small differences of large terms.** The engine adds in FP32, so a mode's error is a share of the column's size, not of its own. As a share of
 its own largest value it is at most 2.9 × 10⁻⁵ for temperature, 1.7 × 10⁻⁶ for the winds and 2.2 × 10⁻⁴ for geopotential. Pressure is pₛσ, which has no mode above 1: what
-modes 2 and up show of it is rounding, about 10⁻⁷ of the pressure. The largest differences of coherence belong to oscillations as weak as that rounding.
+modes 2 and up show of it is rounding, about 10⁻⁷ of the pressure. Coherence, a ratio, suffers most from it:
+where both oscillations have more than 10⁻⁴ of the largest amplitude it differs by at most 1.6 × 10⁻⁴, and by ten times that among the weaker ones.
 
 **The basis is orthonormal and complete on the levels**, both to 10⁻¹⁵, and departs from Legendre's polynomials as j grows (rms over the mass, where the polynomial
 itself has 1):

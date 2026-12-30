@@ -35,12 +35,12 @@ oscillations by mode, against the host's modes of every saved state:
   temperature, power: 3.7e-06; of the mean 3.0e-08
   temperature, amplitude: 6.2e-06; of the mean 8.4e-09
   temperature, power summed over the modes against its mean over σ: 7.6e-07
-  temperature, coherence of each mode with mode 3 at the same point, 5 windows: 1.6e-03 (modes 0 to 9: 1.6e-03)
+  temperature, coherence of each mode with mode 3 at the same point, 5 windows, by the magnitude of the weaker oscillation as a share of the largest amplitude: above 0 1.6e-03 (200 of 200), above 1e-06 1.6e-03 (181 of 200), above 1e-05 1.6e-03 (142 of 200), above 0.0001 1.6e-04 (77 of 200)
   temperature, the signal of a band by mode against that of the levels: 1.6e-05
   wind_speed, power: 6.7e-07; of the mean 9.2e-08
   wind_speed, amplitude: 5.9e-07; of the mean 1.9e-08
   wind_speed, power summed over the modes against its mean over σ: 1.8e-07
-  wind_speed, coherence of each mode with mode 3 at the same point, 5 windows: 1.6e-03 (modes 0 to 9: 3.1e-05)
+  wind_speed, coherence of each mode with mode 3 at the same point, 5 windows, by the magnitude of the weaker oscillation as a share of the largest amplitude: above 0 1.6e-03 (200 of 200), above 1e-06 2.6e-04 (195 of 200), above 1e-05 2.6e-04 (184 of 200), above 0.0001 9.3e-05 (167 of 200)
   wind_speed, the signal of a band by mode against that of the levels: 5.4e-07
   refused: Log surface pressure: it has no vertical coordinate
   refused: Ground temperature: a mode is a polynomial in σ, and the ground has depths
@@ -50,9 +50,9 @@ oscillations by mode, against the host's modes of every saved state:
   refused: the vertical modes are 0 to 39
   refused: pₛ weights are of values at places, not of vertical modes
 frame times (ms), each time new; median of 40:
-  map of mode 1, temperature: 2.0
+  map of mode 1, temperature: 2.2
   map of mode 1, wind speed: 38.6
   latitude x mode, temperature: 3.5
   latitude x mode, wind speed: 2.1
-  latitude x mode, power of the zonal wind round each parallel: 7.5
-  degree x mode, temperature: 2.4
+  latitude x mode, power of the zonal wind round each parallel: 7.6
+  degree x mode, temperature: 2.2
