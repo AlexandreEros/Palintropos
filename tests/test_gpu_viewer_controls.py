@@ -10,7 +10,7 @@ import numpy as np
 import pytest
 
 from tropoi.representation.visual.gpu_viewer.archive import describe
-from tropoi.representation.visual.gpu_viewer.controls import KEYS, LIMIT_MODES, Controls
+from tropoi.representation.visual.gpu_viewer.controls import KEYS, LIMIT_MODES, Controls, session
 from tropoi.representation.visual.gpu_viewer.state import State
 
 EXAMPLES = Path(__file__).resolve().parents[1] / "examples"
@@ -29,7 +29,7 @@ def c(ben2):
                            set_layout=lambda name: asked.append(("layout", name)), save=lambda: "a.png",
                            ready=lambda: True, log_ps=lambda: (np.full(25, 11.46), np.full(25, 11.53)),
                            toggle_help=lambda: asked.append("help"), quit=lambda: asked.append("quit"))
-    st = dict(state=State(ben2), archive=0, interp=False, smooth=False, lines=False, style="map", layout="strided",
+    st = dict(session(), state=State(ben2), archive=0, interp=False, smooth=False, lines=False, style="map", layout="strided",
               disp={}, edit=None, drag=None, knob=None, carry=None, msg="", pending="a frame", sweep_due=0.0,
               speed=dict(time=12.0, vertical=20.0, latitude=20.0, longitude=20.0))
     controls = Controls(st, jobs)
@@ -203,11 +203,16 @@ def test_the_track_has_its_own_buttons_and_slider(c):
     assert c.s.playing == "time"
     c.click("play:vertical")
     assert c.s.playing == c.s.track == "vertical"
-    c.grab("track", 0.0)
-    assert c.held("vertical") and not c.held("time")
-    assert c.s.value["vertical"] == pytest.approx(c.s.info.full_levels[0])
+    c.grab("track", 0.0)                       # the timeline stays time's
+    assert c.held("time") and not c.held("vertical") and c.s.value["time"] == 0
+    c.release()
+    c.grab("slider:vertical", 0.0)
+    assert c.held("vertical") and c.s.value["vertical"] == pytest.approx(c.s.info.full_levels[0])
     c.release()
     assert not c.held("vertical")
+    c.s.set_role("time", "x")
+    c.click("play")
+    assert c.s.playing is None and c.s.base == "vertical", "without time the slice played last has the lowest row"
 
 
 def test_a_range_goes_back_to_the_whole(c):
@@ -232,3 +237,88 @@ def test_a_surface_is_not_learned_behind_a_frame_that_does_not_finish(c):
     c.jobs.ready, c.jobs.log_ps = (lambda: False), None
     c.click("vertical:pressure")
     assert c.s.info.vertical == before and "has not finished" in c.st["msg"]
+
+
+# -- menus, units, earlier lines and the globe ---------------------------------------------
+
+def test_a_menu_opens_closes_and_gives_way_to_escape(c):
+    c.click("menu:limits")
+    assert c.st["menu"] == "limits"
+    c.key("ESCAPE")
+    assert c.st["menu"] is None and "quit" not in c.asked
+    c.click("c:degree")
+    assert c.st["menu"] == "at:degree" and c.s.selected == "time", "a coordinate at rest is not moved by the keys"
+    c.click("c:latitude")
+    assert c.st["menu"] == "at:latitude" and c.s.selected == "latitude"
+    c.click("c:latitude")
+    assert c.st["menu"] is None
+
+
+def test_a_quantity_is_found_by_typing(c):
+    c.click("menu:quantity")
+    c.type("eastw")
+    assert c.st["find"] == "eastw"
+    c.end_edit("RETURN")
+    assert c.s.quantity == "u" and c.st["menu"] is None and c.st["edit"] is None
+    c.click("menu:quantity")
+    c.type("ζ")
+    c.end_edit("RETURN")
+    assert c.s.quantity == "zeta"
+    c.click("menu:quantity")
+    c.type("qqq")
+    c.backspace()
+    assert c.st["find"] == "qq"
+    c.end_edit("RETURN")
+    assert c.s.quantity == "zeta" and "qq" in c.st["msg"]
+    c.click("menu:quantity")
+    c.type("temp")
+    c.end_edit("ESCAPE")
+    assert c.s.quantity == "zeta" and c.st["menu"] is None
+
+
+def test_the_unit_of_time_changes_words_and_nothing_else(c):
+    before = c.s.selection()
+    c.click("clock:h")
+    assert c.s.clock.unit.id == "h" and c.s.selection() == before
+
+
+def test_the_earlier_lines_are_chosen(c):
+    for button in ("earlier:mean", "every:h"):
+        c.click(button)
+    for field, text in (("count", "12"), ("every", "6")):
+        c.click("field:" + field)
+        c.type(text)
+        c.end_edit("RETURN")
+    spec = c.st["earlier"]
+    assert (spec.on, spec.count, spec.every, spec.unit, spec.mean) == (True, 12, 6.0, "h", True)
+    assert spec.spacing(c.s.clock, c.s.dt) == 6 * 3600
+    c.click("earlier:on")
+    c.click("earlier:state")
+    assert not c.st["earlier"].on and not c.st["earlier"].mean
+    for field, text, why in (("count", "2.5", "whole"), ("count", "400", "up to"), ("every", "-1", "positive")):
+        c.click("field:" + field)
+        c.type(text)
+        c.end_edit("RETURN")
+        assert why in c.st["msg"] and (c.st["earlier"].count, c.st["earlier"].every) == (12, 6.0)
+
+
+def test_a_click_on_the_globe_moves_slices(c):
+    c.place(10.0, 20.0)
+    assert "none" in c.st["msg"] and c.s.value["latitude"] == 0.0
+    c.s.set_role("vertical", "y")
+    c.s.set_role("latitude", "slice")
+    c.place(10.0, 20.0)
+    assert c.s.value["latitude"] == 10.0
+    c.turn(500.0, 100.0)
+    lat, lon = c.st["view"]
+    assert lat == 90.0 and -180 <= lon < 180
+    c.click("turn_back")
+    assert c.st["view"] == session()["view"]
+
+
+def test_an_exchange_says_where_a_first_slice_starts(c):
+    c.click("swap:time")
+    assert "a period of" in c.st["msg"] and c.s.periodic
+    c.click("swap:time")
+    c.click("swap:time")
+    assert "a period of" not in c.st["msg"], "said once"

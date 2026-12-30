@@ -11,10 +11,11 @@ from types import SimpleNamespace
 
 import pytest
 
+from tropoi.representation.visual.gpu_viewer import dimensions as dim
 from tropoi.representation.visual.gpu_viewer import drops
 from tropoi.representation.visual.gpu_viewer.archive import describe
 from tropoi.representation.visual.gpu_viewer.catalog import COORDS, NATIVE
-from tropoi.representation.visual.gpu_viewer.controls import Controls
+from tropoi.representation.visual.gpu_viewer.controls import Controls, session as fresh
 from tropoi.representation.visual.gpu_viewer.layout import SMALLEST, Layout
 from tropoi.representation.visual.gpu_viewer.state import State
 
@@ -26,7 +27,7 @@ AXES = ("x", "y")
 
 def session(s):
     jobs = SimpleNamespace(open_archive=None, rearrange=lambda: None)
-    return Controls(dict(state=s, interp=False, lines=False, disp={}, edit=None, drag=None, knob=None, carry=None, msg="",
+    return Controls(dict(fresh(), state=s, interp=False, lines=False, disp={}, edit=None, drag=None, knob=None, carry=None, msg="",
                          pending="a frame", sweep_due=0.0), jobs)
 
 
@@ -80,7 +81,7 @@ def expected(s, c, place):
     if place == "slices":
         other = None
     elif place == "track":
-        other = s.track
+        other = s.base
     elif place in AXES:
         other = next((k for k in now if now[k] == place), None)
     else:
@@ -177,6 +178,20 @@ def test_a_key_ends_a_drag():
         assert c.s.role["time"] == "slice" and c.st["interp"] == (key == "I")
 
 
+def test_a_coordinate_at_rest_can_be_dropped_too():
+    c = session(State(RUNS[1]))
+    c.lift("c:degree", 0, 0)
+    c.carry(50, 0, "x")
+    assert c.st["carry"]["text"].startswith("Release for") and not c.s.spectral
+    c.let_go()
+    assert c.s.spectral and dim.part(c.s, "degree") == "x" and dim.part(c.s, "time") == "slice" and "comes with it" in c.st["msg"]
+    c.lift("c:mode", 0, 0)
+    c.carry(50, 0, "y")
+    before = repr(view(c.s))
+    c.let_go()
+    assert dim.NO_MODES in c.st["msg"] and repr(view(c.s)) == before
+
+
 def test_an_absent_vertical_cannot_be_dragged():
     c = session(State(RUNS[0]))
     c.lift("c:vertical", 0, 0)
@@ -186,11 +201,11 @@ def test_an_absent_vertical_cannot_be_dragged():
 
 def test_the_pointer_finds_each_place():
     for s in itertools.islice(states(), 0, None, 5):
-        boxes = AT.places()
+        boxes = AT.arrange(s).places()
+        chips = AT.chips(s)
         for a, b in itertools.combinations(boxes.values(), 2):
             assert not a.meets(b)
         for c in s.coords():
-            chips = AT.chips(s)
             for k, b in boxes.items():
                 assert 0 <= b.x and b.right <= AT.w and 0 <= b.y and b.bottom <= AT.h
                 assert AT.place(s, c, b.x + 1, b.y + 1) == k

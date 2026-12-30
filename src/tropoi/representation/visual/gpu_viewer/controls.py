@@ -9,16 +9,19 @@ from __future__ import annotations
 
 import math
 import time
+from dataclasses import replace
 
 import numpy as np
 
-from . import drops, overlays
+from . import dimensions as dim
+from . import drops, globe, overlays
 from .catalog import NOT_SPECTRAL, QUANTITIES, SPECTRA, unavailable
 from .figures import exponent, limit_text, scaled
 from .overlays import LINES, STREAMLINES
-from .state import here
+from .cascade import Earlier
+from .state import DERIVED, FLUXES, STORED, SURFACE, here
 from .surfaces import SURFACES
-from .wording import outcome, point_text
+from .wording import found, outcome, point_text
 
 LIMIT_MODES = ("sweep", "frame", "manual")
 CARRY = 4                      # pixels a pressed label moves before it is dragged
@@ -30,11 +33,17 @@ KEYS = dict(SPACE="do_play", RIGHT="do_step_on", LEFT="do_step_back", UP="do_sel
             R="do_whole_range", V="do_sigma_scale", C="do_contours", O="do_lines", M="do_smooth",
             B="do_whole_band", P="do_mass", D="do_domain", F="do_frequency", Z="do_vertical", E="do_phase", G="do_log", L="do_layout",
             PLUS="do_faster", EQUAL="do_faster", NUM_ADD="do_faster", MINUS="do_slower", NUM_SUBTRACT="do_slower",
-            S="do_save", T="do_detrend", H="do_help", ESCAPE="do_quit")
+            S="do_save", U="do_panel", T="do_detrend", H="do_help", ESCAPE="do_quit")
 #: buttons that do what a key does
 SWITCHES = dict(frequency="do_frequency", detrend="do_detrend", lines="do_lines", smooth="do_smooth", mass="do_mass", log="do_log", sigma="do_sigma_scale",
                 snap="do_snap", other_side="do_other_side", whole_band="do_whole_band", blend="do_blend",
-                faster="do_faster", slower="do_slower", layout="do_layout", save="do_save", help="do_help")
+                faster="do_faster", slower="do_slower", layout="do_layout", panel="do_panel", save="do_save", help="do_help")
+#: what the session holds of the window itself: the open menu, the text the quantities are searched for, whether the panel is
+#: unfolded, the lines of earlier times, and the globe
+def session() -> dict:
+    return dict(menu=None, find="", open=True, earlier=Earlier(), view=globe.VIEW, on_globe=True, orbit=True)
+
+
 #: the keys that end the typing of a number
 EDIT_KEYS = ("RETURN", "NUM_ENTER", "TAB", "ESCAPE")
 
@@ -83,10 +92,18 @@ class Controls:
             if name == "ESCAPE":
                 return
         self.st["msg"] = ""
+        if name == "ESCAPE" and self.st["menu"]:
+            self.st["menu"] = None
+            return
         command = KEYS.get(name)
         if command is not None:
-            self.st["msg"] = getattr(self, command)(shift) or ""
+            before = dim.parts(self.s)
+            self.st["msg"] = self.told(before, getattr(self, command)(shift))
         self.changed()
+
+    def told(self, before, said) -> str:
+        """``said``, and where spectral slices that nobody has placed have started."""
+        return "; ".join(filter(None, (said, dim.first_places(self.s, before))))
 
     def do_play(self, shift):
         return self.s.toggle_play()
@@ -212,6 +229,10 @@ class Controls:
     def do_log(self, shift):
         self.s.spec_log = not self.s.spec_log
 
+    def do_panel(self, shift):
+        """Fold the planet and the coordinates away, or show them again."""
+        self.st["open"] = not self.st["open"]
+
     def do_layout(self, shift):
         self.st["layout"] = "rearranged" if self.st["layout"] == "strided" else "strided"
         self.jobs.set_layout(self.st["layout"])
@@ -237,7 +258,8 @@ class Controls:
         self.st["msg"] = ""
         self.commit()                          # leaving a number field applies it
         if k is not None:
-            self.st["msg"] = self._click(k) or self.st["msg"]
+            before = dim.parts(self.s)
+            self.st["msg"] = self.told(before, self._click(k)) or self.st["msg"]
         self.changed()
 
     def _click(self, k):
@@ -245,19 +267,44 @@ class Controls:
         if kind in ("arch_prev", "arch_next"):
             return self.do_archive(kind == "arch_prev")
         if kind == "q":
+            self.st["menu"] = None
             return self.show_quantity(what)
-        if kind in ("c", "chip"):              # a coordinate's name, in the grid or on its label
-            if s.role[what] != "none":
-                s.selected = what
+        if kind == "menu":
+            return self.open_menu(what)
+        if kind in ("c", "chip"):              # one of the eight, in the panel; or the label of a slot
+            c = what if kind == "c" else s.coord(what)
+            if dim.part(s, c) == dim.NONE:
+                return dim.allowed(s, c, "x")[1]
+            if dim.slot(s, c) and s.role[dim.slot(s, c)] != "none":
+                s.selected = dim.slot(s, c)
+            return self.open_menu("at:" + c)
+        elif kind == "e":                      # a role for one of the eight
+            return self.with_domain(lambda: dim.assign(s, *what.split(":")))
+        elif kind == "swap":
+            return self.with_domain(lambda: dim.exchange(s, what))
+        elif kind == "clock":
+            s.clock = s.clock.using(what)
+        elif kind == "every":
+            spec = self.st["earlier"]
+            self.st["earlier"] = replace(spec, unit=what, every=spec.every or 1.0)
+        elif kind == "earlier":
+            spec = self.st["earlier"]
+            self.st["earlier"] = replace(spec, on=not spec.on) if what == "on" else replace(spec, mean=what == "mean")
+        elif kind in ("on_globe", "orbit"):
+            self.st[kind] = not self.st[kind]
+        elif kind == "turn_back":
+            self.st["view"] = globe.VIEW
         elif kind == "r":
             return s.set_role(*what.split(":"))
         elif kind == "play":                   # a slice of the slices row, or the track's
-            return s.toggle_play(what or None)
+            return s.toggle_play(what or s.base)
         elif kind in ("step_on", "step_back"):
-            if s.track is not None:
-                s.step(s.track, 1 if kind == "step_on" else -1, self.blending())
+            if s.base is not None and s.scalar(s.base):
+                s.step(s.base, 1 if kind == "step_on" else -1, self.blending())
         elif k == "whole:window":
             s.window = None
+        elif what in s.band:                   # all degrees, or all orders
+            s.band[what] = s.full_band()[what]
         elif kind == "whole":
             self.whole_range(what)
         elif kind == "vertical":
@@ -275,6 +322,27 @@ class Controls:
             self.begin_edit(what)
         else:                                  # the same command as a key
             return getattr(self, SWITCHES[kind])(False)
+
+    def with_domain(self, change):
+        """Do ``change``, which may show coefficients in place of a grid."""
+        was, before = self.s.playing, self.s.domain
+        msg = change()
+        if self.s.domain != before:
+            self.jobs.rearrange()
+        return msg or self.s.handover(was)
+
+    def open_menu(self, name):
+        """Open a menu, or close it where it is open; the one of the quantities starts with a search."""
+        st = self.st
+        st["menu"] = None if st["menu"] == name else name
+        if st["menu"] == "quantity":
+            st["find"], st["edit"] = "", ("find", "")
+
+    def outside(self):
+        """The pointer is pressed beside the open menu: it closes."""
+        if self.st["menu"] and self.st["edit"] is not None:
+            self.commit()
+        self.st["menu"] = None
 
     def show_quantity(self, qid):
         s = self.s
@@ -305,6 +373,27 @@ class Controls:
             s.selected = s.track or s.selected
             return "" if s.limited("frequency") else "every period, which is the field itself: choose some with the ends of the range under frequency"
         return "magnitude and phase: the only reductions of a complex number are means" if changed else ""
+
+    def place(self, lat, lon):
+        """Click the globe: slices of latitude and longitude, or the point coherence is with, go there."""
+        s = self.s
+        if s.spectral:
+            self.st["msg"] = "a harmonic is everywhere on the sphere: it has no place to choose"
+        elif s.periodic and s.spec_value == "coherence":
+            s.reference.update(latitude=lat, longitude=lon)
+            self.st["msg"] = f"coherence with {point_text(s)}"
+        else:
+            there = [c for c in ("latitude", "longitude") if s.role[c] == "slice"]
+            for c, v in (("latitude", lat), ("longitude", lon)):
+                if c in there:
+                    s.value[c] = float(v)
+            self.st["msg"] = "" if there else "a click on the globe moves slices of latitude and longitude: there are none"
+        self.changed()
+
+    def turn(self, dx, dy):
+        """Drag the globe by (dx, dy) degrees."""
+        lat, lon = self.st["view"]
+        self.st["view"] = min(max(lat + dy, -90.0), 90.0), (lon - dx + 180) % 360 - 180
 
     def point(self, fx, fy):
         """Click the plot at these fractions of its width and height, from the lower left: with coherence, its
@@ -340,6 +429,12 @@ class Controls:
         d["mode"] = mode
 
     def begin_edit(self, f):
+        if f == "find":
+            self.st["edit"] = "find", self.st["find"]
+            return
+        if f in ("count", "every"):
+            self.st["edit"] = f, ""
+            return
         d = self.disp()
         v = d["step"] if f == "step" else d["manual"][f == "hi"] if d["mode"] == "manual" else None
         self.st["edit"] = (f, "" if v is None else f"{scaled(v, d['exponent'] or 0):g}")
@@ -347,6 +442,10 @@ class Controls:
     def type(self, text):
         if self.st["edit"] is not None:
             f, old = self.st["edit"]
+            if f == "find":
+                self.st["find"] = (old + "".join(ch for ch in text if ch.isprintable()))[:40]
+                self.st["edit"] = f, self.st["find"]
+                return
             new = "".join(ch for ch in text.replace("−", "-").replace(",", ".") if ch in "0123456789.+-eE")
             self.st["edit"] = (f, (old + new)[:14])
             self.changed()
@@ -354,6 +453,9 @@ class Controls:
     def backspace(self):
         if self.st["edit"] is not None:
             self.st["edit"] = (self.st["edit"][0], self.st["edit"][1][:-1])
+            if self.st["edit"][0] == "find":
+                self.st["find"] = self.st["edit"][1]
+                return
             self.changed()
 
     def end_edit(self, name):
@@ -361,10 +463,18 @@ class Controls:
         leaves it; the other keys only type."""
         self.st["msg"] = ""
         f = self.st["edit"][0]
-        if name in EDIT_KEYS and name != "ESCAPE":
+        if f == "find" and name in EDIT_KEYS:  # Enter takes the first quantity found
+            self.st["edit"], text = None, self.st["find"]
+            if name != "ESCAPE" and text.strip():
+                there = {q.id for q in self.s.quantities()}
+                first = next((q for q in (*STORED, *SURFACE, *DERIVED, *(q for q, _ in FLUXES)) if here(self.s.archive, q) in there
+                              and (found(here(self.s.archive, q), text) or found(q, text))), None)
+                self.st["msg"] = f"no quantity of this run is called {text!r}" if first is None else self.show_quantity(first)
+            self.st["menu"] = None
+        elif name in EDIT_KEYS and name != "ESCAPE":
             self.commit()
             if name == "TAB":
-                names = list(FIELDS)
+                names = ["count", "every"] if f in ("count", "every") else ["lo", "hi"] if self.st["menu"] != "limits" else list(FIELDS)
                 self.begin_edit(names[(names.index(f) + 1) % len(names)])
         elif name == "ESCAPE":
             self.st["edit"] = None
@@ -377,6 +487,8 @@ class Controls:
             return
         f, text = st["edit"]
         st["edit"] = None
+        if f == "find":
+            return
         d = self.disp()
         e = d["exponent"] or 0                 # typed in the unit shown
         try:
@@ -386,7 +498,15 @@ class Controls:
         except ValueError:
             st["msg"] = f"{text!r} is not a number"
             return
-        if f == "step":
+        if f in ("count", "every"):
+            if v is None:
+                return
+            if v <= 0 or f == "count" and (v != int(v) or v > Earlier.MOST):
+                st["msg"] = f"the number of lines is a whole one, up to {Earlier.MOST}" if f == "count" else "the time between lines must be positive"
+                return
+            st["earlier"] = replace(st["earlier"], count=int(v)) if f == "count" else replace(
+                st["earlier"], every=v, unit=self.s.clock.using(st["earlier"].unit).unit.id)
+        elif f == "step":
             if v is not None and v <= 0:
                 st["msg"] = "the contour interval must be positive"
                 return
@@ -406,14 +526,17 @@ class Controls:
 
     def held(self, c):
         """Coordinate ``c`` is being dragged: playback waits."""
-        return self.st["drag"] == "slider:" + c or self.st["drag"] == "track" and c == self.s.track
+        return self.st["drag"] == "slider:" + c or self.st["drag"] == "track" and c == self.s.base
 
     # -- labels ----------------------------------------------------------------------
     def lift(self, button, x, y):
         """Press the label or name of a coordinate (``button``): it may become a drag."""
         if self.st["edit"] is not None:
             self.click(None)
-        self.st["carry"] = dict(button=button, c=button.partition(":")[2], start=(x, y), at=(x, y), moving=False,
+        kind, _, c = button.partition(":")
+        if kind == "c" and dim.slot(self.s, c):          # by the slot its roles are kept in; one at rest by its own name
+            c = dim.slot(self.s, c)
+        self.st["carry"] = dict(button=button, c=c, start=(x, y), at=(x, y), moving=False,
                                 place=None, after=None, text="")
 
     def carried(self):
@@ -424,7 +547,7 @@ class Controls:
     def carry(self, x, y, place):
         """The pointer has moved to (x, y), over ``place``; what a drop would give is tried on a copy."""
         carry = self.st["carry"]
-        if carry is None or self.s.role[carry["c"]] == "none":
+        if carry is None or carry["c"] == "vertical" and self.s.role["vertical"] == "none":
             return
         carry["at"] = x, y
         first = not carry["moving"]
@@ -435,7 +558,11 @@ class Controls:
             after, why = drops.rehearse(self.s, carry["c"], place) if place else (None, "")
             carry.update(place=place, after=after, refused=why, text=why or (
                 outcome(self.s, after) if after else
-                f"Drop {self.s.name(carry['c'])} on an axis, on the track or in the row of slices"))
+                f"Drop {self.called(carry['c'])} on an axis, on the timeline or among the slices"))
+
+    def called(self, c) -> str:
+        """The name of a slot, or of a coordinate at rest."""
+        return self.s.name(c) if c in self.s.role else dim.name(self.s, c)
 
     def let_go(self):
         """Release: a press that has not moved selects the coordinate, a drag drops it."""
@@ -445,7 +572,10 @@ class Controls:
         if not carry["moving"]:
             self.click(carry["button"])
         elif carry["after"] is not None:
+            before = self.s.domain
             self.st["msg"] = drops.follow(self.s, drops.clicks(self.s, carry["c"], carry["place"]))[1]
+            if self.s.domain != before:
+                self.jobs.rearrange()
             self.changed()
         elif carry["refused"]:
             self.st["msg"] = carry["refused"]
@@ -468,7 +598,7 @@ class Controls:
             s.set_window(f)
             st["sweep_due"] = time.perf_counter() + 0.2
             return self.changed()
-        c = c or s.track                       # the track's own slider
+        c = c or s.base                        # the timeline's own slider
         if c is None:
             return
 
@@ -506,4 +636,4 @@ class Controls:
         self.changed()
 
 
-__all__ = ["Controls", "KEYS", "EDIT_KEYS", "LIMIT_MODES", "FIELDS"]
+__all__ = ["Controls", "session", "KEYS", "EDIT_KEYS", "LIMIT_MODES", "FIELDS"]

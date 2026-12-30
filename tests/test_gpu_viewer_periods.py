@@ -567,7 +567,7 @@ def test_every_assignment_of_roles_is_valid_or_refused_with_a_reason():
             assert w.n == s.states and (value != "coherence" or w.starts.size >= 3)
             wording.description(s, None), wording.title(s), wording.units(s)
             for c in s.coords():
-                assert wording.row_text(s, c)
+                assert wording.part_text(s, s.coord(c))
 
 
 def test_a_quantity_without_even_times_loses_it_until_another_has_them():
@@ -603,7 +603,7 @@ def test_the_output_of_another_model_has_frequencies():
     s.set_role("frequency", "x")
     w = periods.windows(s.info.times, s.selection())
     assert w.f.size == 127 and w.f[0] == 0 and 1 / w.f[1:3] == pytest.approx(np.array([500, 250]) * 21081.6, rel=1e-4)
-    assert wording.title(s) and all(wording.row_text(s, c) for c in s.coords())
+    assert wording.title(s) and all(wording.part_text(s, s.coord(c)) for c in s.coords())
 
 
 def test_the_next_run_opens_at_the_same_pressure_place_and_period():
@@ -681,7 +681,7 @@ def test_the_slider_has_the_mean_at_its_end(detrend):
     s.detrend = detrend
     s.set_frac("frequency", 0.0)
     assert (s.frequency() == 0) != detrend and s.frac("frequency") == 0
-    assert wording.value_text(s, "frequency")[0] == ("15 days" if detrend else "Mean")
+    assert wording.value_text(s, "frequency")[0] == ("15.1 sidereal days" if detrend else "Mean")
     for f in np.linspace(periods.MEAN, 1, 23):
         s.set_frac("frequency", f)
         assert s.frequency() >= s.slowest() and s.frac("frequency") == pytest.approx(f)
@@ -715,7 +715,8 @@ def test_the_axis_has_a_cell_to_each_frequency_and_round_periods():
     assert set(range(count)) >= set(lay["ix"].tolist()) and lay["ix"].min() == 0
     assert (lay["ix"] == 0).sum() == pytest.approx(periods.MEAN * 948, abs=1), "the mean has a cell of its own"
     names = [t for _, t in display.ticks(lay["x"], 948)]
-    assert {"mean", "fitted", "10 d", "1 d", "5 h"} <= set(names) and "20 d" not in names and names[:2] == ["mean", "fitted"]
+    names = [t for _, t in display.ticks(lay["x"], 948, clock=s.clock)]
+    assert {"mean", "fitted", "10", "1", "0.5"} <= set(names) and "20" not in names and names[:2] == ["mean", "fitted"]
     at = [x for x, _ in display.ticks(lay["x"], 948)]
     assert np.diff(at).min() >= 38
     assert (np.diff(lay["x"]["edges"]) > 0).all() and (np.diff(lay["x"]["display"]) > 0).all()
@@ -787,7 +788,7 @@ def seen(monkeypatch):
 
 
 def test_the_command_line_opens_a_map_of_one_period(seen):
-    assert main(["viewer", str(EXAMPLES / "W5.trop"), "--quantity", "zeta", "--slice", "frequency=5d", "--mean", "time=48:-1"]) == 0
+    assert main(["viewer", str(EXAMPLES / "W5.trop"), "--quantity", "zeta", "--slice", "frequency=5earthd", "--mean", "time=48:-1"]) == 0
     sel = seen["state"].selection()
     assert sel["frequency"] == dict(role="fixed", value=pytest.approx(1 / (5 * DAY))) and sel["value"] == "amplitude"
     assert sel["time"] == dict(role="reduce", op="mean", first=48, last=360) and sel["latitude"] == dict(role="y")
@@ -798,26 +799,26 @@ def test_the_command_line_opens_the_mean_and_what_is_longer_than_the_run(seen):
     assert main([*run, "frequency=mean"]) == 0
     s = seen["state"]
     assert s.selection()["frequency"] == dict(role="fixed", value=0.0) and "detrend" not in s.selection()
-    assert wording.title(s)[0].endswith("magnitude of its temporal mean") and wording.row_text(s, "frequency").startswith("Mean")
-    assert main([*run, "frequency=25d"]) == 0
+    assert wording.title(s)[0].endswith("magnitude of its temporal mean") and wording.value_text(s, "frequency")[0] == "Mean"
+    assert main([*run, "frequency=25earthd"]) == 0
     assert seen["state"].selection()["frequency"]["value"] == pytest.approx(1 / (25 * DAY))
     assert "0.6 cycle seen" in wording.description(seen["state"], None)
-    assert main([*run, "frequency=5d", "--detrend"]) == 0
+    assert main([*run, "frequency=5earthd", "--detrend"]) == 0
     assert seen["state"].selection()["detrend"] is True
 
 
 def test_the_chance_level_is_told_where_it_is_known(seen):
-    run = ["viewer", str(EXAMPLES / "W5.trop"), "--quantity", "zeta", "--value", "coherence", "--window", "4d", "--slice"]
-    for period, text in (("1d", "chance level 0."), ("3d", "no chance level")):
+    run = ["viewer", str(EXAMPLES / "W5.trop"), "--quantity", "zeta", "--value", "coherence", "--window", "4earthd", "--slice"]
+    for period, text in (("1earthd", "chance level 0."), ("3earthd", "no chance level")):
         assert main([*run, f"frequency={period}"]) == 0
         assert text in wording.description(seen["state"], None)
     seen["state"].set_role("frequency", "x")
-    assert " to 2 d" in wording.description(seen["state"], None)
+    assert " to 2.01 sidereal d" in wording.description(seen["state"], None)
 
 
 def test_the_command_line_opens_a_spectrogram(seen):
-    assert main(["viewer", str(EXAMPLES / "W5.trop"), "--quantity", "zeta", "--x", "time", "--y", "frequency=6h:3d", "--window",
-                 "4d", "--slice", "latitude=50", "--value", "power"]) == 0
+    assert main(["viewer", str(EXAMPLES / "W5.trop"), "--quantity", "zeta", "--x", "time", "--y", "frequency=6h:3earthd", "--window",
+                 "4earthd", "--slice", "latitude=50", "--value", "power"]) == 0
     s = seen["state"]
     sel = s.selection()
     assert sel["window"] == 96 and sel["time"]["role"] == "x" and s.role["longitude"] == "slice"
@@ -825,8 +826,8 @@ def test_the_command_line_opens_a_spectrogram(seen):
 
 
 def test_the_command_line_opens_the_signal_of_a_band(seen):
-    assert main(["viewer", str(EXAMPLES / "W5.trop"), "--quantity", "zeta", "--value", "signal", "--sum", "frequency=1d:3d",
-                 "--window", "8d"]) == 0
+    assert main(["viewer", str(EXAMPLES / "W5.trop"), "--quantity", "zeta", "--value", "signal", "--sum", "frequency=1earthd:3earthd",
+                 "--window", "8earthd"]) == 0
     s = seen["state"]
     assert s.signal and s.role["time"] == "slice" and s.states % 2 == 1
     sel = s.selection()
@@ -835,22 +836,22 @@ def test_the_command_line_opens_the_signal_of_a_band(seen):
 
 def test_the_command_line_opens_coherence_and_waves(seen):
     run = ["viewer", str(EXAMPLES / "W5.trop"), "--quantity", "zeta"]
-    assert main([*run, "--slice", "frequency=2d", "--value", "coherence", "--point", "45,-90", "--window", "4d"]) == 0
+    assert main([*run, "--slice", "frequency=2earthd", "--value", "coherence", "--point", "45,-90", "--window", "4earthd"]) == 0
     assert seen["state"].selection()["reference"] == dict(latitude=dict(value=45.0), longitude=dict(value=-90.0))
-    assert main([*run, "--x", "order", "--sum", "degree", "--slice", "frequency=-2d"]) == 0
+    assert main([*run, "--x", "order", "--sum", "degree", "--slice", "frequency=-2earthd"]) == 0
     assert seen["state"].selection()["frequency"]["value"] == pytest.approx(-1 / (2 * DAY))
 
 
 @pytest.mark.parametrize("words, why", [
     (["--slice", "frequency=fast"], "not a period"), (["--slice", "frequency=1h"], "tell periods of"),
-    (["--slice", "frequency=-2d"], "has a sense"), (["--window", "2d"], "give frequency a role"),
+    (["--slice", "frequency=-2earthd"], "has a sense"), (["--window", "2earthd"], "give frequency a role"),
     (["--mean", "frequency"], "use --sum frequency"), (["--quantity", "terrain", "--x", "frequency"], "does not change"),
     (["--x", "frequency", "--window", "2h"], "saved states: it can have"), (["--value", "power"], "of a spectrum"),
     (["--x", "frequency", "--point", "1,2"], "add --value coherence"),
     (["--x", "frequency", "--value", "coherence", "--point", "north"], "LATITUDE,LONGITUDE"),
     (["--sum", "frequency", "--value", "magnitude"], "taken of power"), (["--detrend"], "give frequency a role"),
-    (["--slice", "frequency=mean", "--detrend"], "removes the mean"), (["--slice", "frequency=25d", "--detrend"], "tell periods of"),
-    (["--slice", "frequency=40d"], "tell periods of"), (["--slice", "frequency=mean", "--value", "coherence"], "no coherence"),
+    (["--slice", "frequency=mean", "--detrend"], "removes the mean"), (["--slice", "frequency=25earthd", "--detrend"], "tell periods of"),
+    (["--slice", "frequency=40earthd"], "tell periods of"), (["--slice", "frequency=mean", "--value", "coherence"], "no coherence"),
 ])
 def test_the_command_line_says_what_it_cannot_open(words, why, capsys, monkeypatch):
     monkeypatch.setitem(sys.modules, "cupy", None)

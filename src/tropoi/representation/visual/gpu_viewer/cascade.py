@@ -1,7 +1,7 @@
 """The spectrum of kinetic energy by degree, and below it the flux of energy between the degrees.
 
 When kinetic energy is plotted against the degree n, summed over the order m, its picture has three panels
-on one axis: the energy, with its divergent part and the last days behind it; the flux Pi(n) of the
+on one axis: the energy, with its divergent part and, if wanted, earlier states behind it (:class:`Earlier`); the flux Pi(n) of the
 rotational wind (representation.diagnostics.energy_flux) at the time shown; and the same flux through the
 whole run. The energy is the engine's. The flux is computed here on the CPU from the vorticity of the level
 shown: the frame's own state at once, the rest of the run in a thread while the window goes on.
@@ -10,6 +10,7 @@ from __future__ import annotations
 
 import math
 import threading
+from dataclasses import dataclass
 
 import numpy as np
 
@@ -20,7 +21,6 @@ from .theme import BACKGROUND, DIM, PLOT, TEXT, pixel, rgb
 
 DOWNSCALE, UPSCALE, DIVERGENT, FAINT = "#e8835f", "#64a8d8", "#d9b344", "#4c4c48"
 HEAD = 22                      # pixels above a spectrum by degree, for the wavelengths
-DAYS, DAY = 7, 86400.0         # the spectra behind the energy, one for each of the days before
 BATCH = 8                      # states of the run computed between two looks at whether they are still wanted
 SLOPES = ((-5 / 3, "n⁻⁵ᐟ³"), (-3, "n⁻³"))
 
@@ -50,11 +50,51 @@ def panels(sel, ph) -> dict:
     return dict(values=(HEAD, values), flux=(HEAD + values + gap, flux), run=(ph - run, run))
 
 
-def earlier(times, i) -> list:
-    """The saved states nearest to 1, 2, ... DAYS days before state ``i``, oldest first."""
-    ago = times[i] - DAY * np.arange(DAYS, 0, -1)
-    near = np.abs(times[:, None] - ago[None, ago >= times[0]]).argmin(axis=0) if times.size else ()
-    return sorted({int(k) for k in near} - {i})
+@dataclass(frozen=True)
+class Earlier:
+    """The spectra of earlier times behind the energy: whether there are any, how many, and how far apart."""
+    on: bool = True
+    count: int = 7
+    every: float | None = None     # in ``unit``; None: a sidereal day, or without one the time between saved states
+    unit: str = ""                 # one of clock.Clock.units; "" the first of them
+    mean: bool = False             # each is the mean over its interval, not the state at its start
+
+    MOST = 30                      # lines that can still be told apart, and are quick to compute
+
+    def spacing(self, clock, dt) -> float:
+        """The time between two of them (s)."""
+        if self.every is not None:
+            return self.every * clock.using(self.unit).unit.seconds
+        return clock.sky.day or dt
+
+    def groups(self, times, i, spacing) -> list:
+        """The saved states of each line behind state ``i``, oldest first: the one nearest to 1, 2, ... spacings
+        before it or, of a mean, all from k to k - 1 spacings before it. Only what lies in the run; a state that is
+        nearest to two of the times is there once."""
+        if not self.on or times.size < 2 or not spacing > 0:
+            return []
+        slack, out = 1e-9 * max(spacing, abs(times[i])), []
+        for k in range(self.count, 0, -1):
+            start = times[i] - k * spacing
+            if start < times[0] - slack:
+                continue
+            if self.mean:
+                found = np.flatnonzero((times >= start - slack) & (times < start + spacing - slack))
+            else:
+                found = np.abs(times - start).argmin(keepdims=True)
+            group = [int(j) for j in found]
+            if group and group != [i] and group not in out:
+                out.append(group)
+        return out
+
+    def text(self, clock, dt, found) -> str:
+        """What the lines are, where ``found`` of them lie in the run."""
+        every = clock.using(self.unit or clock.chosen).length(self.spacing(clock, dt))
+        if not found:
+            return f"No saved state lies {every} before this one"
+        what = (f"mean{'s' * (found > 1)} over {'each of ' * (found > 1)}the {found if found > 1 else ''} interval{'s' * (found > 1)} of {every} before"
+                if self.mean else f"{found} earlier state{'s' * (found > 1)}, {every} apart" if found > 1 else f"the state {every} before").replace("  ", " ")
+        return f"Faint: {what}" + (f" ({found} of {self.count} in the run)" if found < self.count else "")
 
 
 # -- the flux ------------------------------------------------------------------------
@@ -245,5 +285,5 @@ def paint(host, fr, lims, info, kept):
         run[y:y + 2] = pixel(TEXT)
 
 
-__all__ = ["Flux", "shown", "by_degree", "panels", "earlier", "paint", "guides", "marks", "time_axis", "scaled",
-           "colours", "bars", "history", "DOWNSCALE", "UPSCALE", "DIVERGENT", "FAINT", "DAYS", "SLOPES"]
+__all__ = ["Flux", "shown", "by_degree", "panels", "Earlier", "paint", "guides", "marks", "time_axis", "scaled",
+           "colours", "bars", "history", "DOWNSCALE", "UPSCALE", "DIVERGENT", "FAINT", "SLOPES"]

@@ -19,10 +19,10 @@ from types import SimpleNamespace
 import cupy as cp
 import numpy as np
 
-from . import card, surfaces
+from . import card, globe, menus, surfaces
 from .archive import GpuArchive
 from .cascade import Flux
-from .controls import EDIT_KEYS, KEYS, Controls
+from .controls import EDIT_KEYS, KEYS, Controls, session
 from .engine import MAX_LEVELS, Engine
 from .external import SOLVER
 from .figures import NARROW, WIDE, limit_text, with_unit
@@ -60,28 +60,21 @@ def run(infos, args: Options, start=0, drive=None, opening=None):
     from pyglet import gl
 
     from .canvas import Canvas
-    from .pieces import About, Carried, ColourBar, Panel, Plot, Shortcuts, Status, Track
+    from .pieces import About, Carried, ColourBar, Header, Menu, Panel, Planet, Plot, Shortcuts, Status, Track
 
     if not infos:
         raise SystemExit("no spectral archives found")
     at = Layout(*(int(v) for v in args.size.lower().split("x")))
-    pw, ph = int(at.plot.w), int(at.plot.h)
     win = pyglet.window.Window(at.w, at.h, caption="Palintropos viewer", vsync=False, resizable=False)
     gl.glClearColor(*(v / 255 for v in rgb(BACKGROUND)), 1.0)
     canvas = Canvas(at.h)
-    picture = pyglet.image.Texture.create(pw, ph, internalformat=gl.GL_RGBA8)
-    gl.glBindTexture(picture.target, picture.id)
-    for side in (gl.GL_TEXTURE_MIN_FILTER, gl.GL_TEXTURE_MAG_FILTER):
-        gl.glTexParameteri(picture.target, side, gl.GL_NEAREST)
-    with canvas.part("picture"):
-        canvas.image("picture", at.plot, picture, 3)
 
-    st = dict(archive=None, arch=None, eng=None, state=None, layout=args.layout, interp=False,
+    st = dict(session(), archive=None, arch=None, eng=None, state=None, layout=args.layout, interp=False,
               smooth=args.smooth, lines=args.lines, layer=None, flux=None, help=False,
               style="contours" if args.contours else "map", disp={}, edit=None,
               speed=dict(time=12.0, frequency=10.0, vertical=20.0, latitude=20.0, longitude=20.0),
-              sweep=None, sweep_key=None, dial=None, dial_key=None, sweep_due=0.0, drag=None, grabbed=None, carry=None, frames=[], plot=[pw, ph],
-              last=time.perf_counter(), dt=0.0, pending=None, msg="", layout_key=None, lay=None, text_at=0.0,
+              sweep=None, sweep_key=None, dial=None, dial_key=None, sweep_due=0.0, drag=None, grabbed=None, spin=None, carry=None, frames=[], plot=[0, 0],
+              last=time.perf_counter(), dt=0.0, pending=None, msg="", layout_key=None, lay=None, text_at=0.0, globe_at=0.0,
               measure=None, flip_ms=[], draw_ms=[], split=[0, 0, 0, 0],
               card=card.Card(cp.cuda.Device().pci_bus_id), flight=None, sent=0.0, late=0.0, slow=None, todo=[])
 
@@ -112,7 +105,6 @@ def run(infos, args: Options, start=0, drive=None, opening=None):
             cp.get_default_memory_pool().free_all_blocks()
         st["arch"] = GpuArchive(info)
         st["eng"] = Engine(st["arch"], layout=st["layout"])
-        st["layer"] = LineLayer(st["eng"], pw, ph)
         st["flux"] = Flux(st["arch"])
         st["archive"] = i
         s = State(info, old.quantity if old else None)     # the quantity, where it has it
@@ -127,6 +119,7 @@ def run(infos, args: Options, start=0, drive=None, opening=None):
         elif opening is not None:
             opening.apply(s)
         st["state"] = s
+        st["plot"] = [0, 0]                    # the lines are drawn by the engine of the run
         st["pending"] = None
         st["layout_key"] = None
         st["sweep"] = st["sweep_key"] = st["dial"] = st["dial_key"] = None
@@ -153,16 +146,44 @@ def run(infos, args: Options, start=0, drive=None, opening=None):
         level_geopotential=lambda: st["eng"].level_geopotential(), rearrange=in_turn(rearrange), save=save,
         toggle_help=toggle_help, set_layout=in_turn(lambda name: st["eng"].set_layout(name, st["state"].q)),
         quit=pyglet.app.exit))
-    frames = Frames(st, controls, pw, ph)
-    plot, about, bar, track, panel, status, keys, carried = (
-        piece(canvas, at, controls) for piece in (Plot, About, ColourBar, Track, Panel, Status, Shortcuts, Carried))
+    frames = Frames(st, controls, int(at.plot.w), int(at.plot.h))
+    header, plot, about, bar, track, planet, panel, menu, status, keys, carried = (
+        piece(canvas, at, controls) for piece in (Header, Plot, About, ColourBar, Track, Planet, Panel, Menu, Status, Shortcuts, Carried))
+
+    def fit():
+        """Lay the window out for the state; a plot of another size needs other buffers. No frame may be under way."""
+        at.arrange(st["state"], st["open"])
+        size = [int(at.plot.w), int(at.plot.h)]
+        if size == st["plot"]:
+            return
+        if size != [frames.pw, frames.ph]:
+            frames.resize(*size)
+        st["layer"] = LineLayer(st["eng"], *size)
+        st["plot"], st["pending"], st["layout_key"] = size, None, None
+
+    def sheet():
+        """The open menu; it closes with the button it belongs to."""
+        found = menus.sheet(at, controls)
+        if found is None:
+            st["menu"] = None
+        return found
+
+    def follow(fr=None):
+        """Draw what follows the controls and not the frame."""
+        header.update(len(infos), fr)
+        track.update(controls.blending())
+        now = time.perf_counter()
+        if st["drag"] is None or now - st["globe_at"] > 0.1:       # it takes 10 ms: not with every frame of a drag
+            st["globe_at"] = now
+            planet.update(fr, None if fr is None else frames.hosts[fr["slot"]])
+        panel.update()
 
     def notes(fr, lims, e):
         """What the bottom line says: the last action's message, else what the frame has to say."""
         if st["msg"]:
             return st["msg"]
         if st["help"]:
-            return at.tags(st["state"])[1]
+            return ""
         if st["slow"] and time.perf_counter() < st["slow"][0]:
             return st["slow"][1]
         if fr["contour"] and fr["step"] and lims[2] > fr["step"] * 1.0001:
@@ -183,9 +204,9 @@ def run(infos, args: Options, start=0, drive=None, opening=None):
         return fr
 
     def waiting():
-        """The last picture stays; the panel and the track follow the controls."""
-        panel.update(len(infos))
+        """The last picture stays; the rest of the window follows the controls."""
         track.update(controls.blending())
+        panel.update()
         text = card.notice(st["late"], st["card"]) if st["late"] > card.LATE else st["msg"]
         if text:
             status.update(text, "", st["layout"], "", st["help"])
@@ -196,16 +217,15 @@ def run(infos, args: Options, start=0, drive=None, opening=None):
         # fewer digits fit beside a value axis than along the colour bar
         e = controls.exponent(lims, NARROW if fr["lay"]["kind"] == "line" else WIDE)
         frames.label(fr, lims, e)
-        gl.glBindTexture(picture.target, picture.id)
-        gl.glTexSubImage2D(picture.target, 0, 0, 0, pw, ph, gl.GL_RGBA, gl.GL_UNSIGNED_BYTE,
-                           frames.hosts[fr["slot"]].ctypes.data)
+        st["shot"] = st.get("shot", 0) + 1
+        with canvas.part("picture"):           # the frame's first row is the lowest
+            canvas.raster("picture", at.plot, frames.hosts[fr["slot"]][::-1].view(np.uint8).reshape(frames.ph, frames.pw, 4), st["shot"], 3)
         t2 = time.perf_counter()
         st["split"] = [(t1 - t0) * 1e3, (t2 - t1) * 1e3, (t1 - fr["submitted"]) * 1e3]
         st["last_lims"], st["last_kind"] = lims, fr["lay"]["kind"]
         due = now - st["text_at"] > 1 / 12 or st["state"].playing is None      # texts are slow to lay out
         if due:
-            panel.update(len(infos))
-            track.update(controls.blending())
+            follow(fr)
         if due or fr["lay"]["kind"] != "field" or fr["lay"] is not st.get("shown"):
             st["shown"] = fr["lay"]
             plot.update(fr, lims, e)           # a line's value axis must match its own frame
@@ -231,6 +251,8 @@ def run(infos, args: Options, start=0, drive=None, opening=None):
         while ready and st["todo"]:
             job, args = st["todo"].pop(0)
             job(*args)
+        if ready:
+            fit()
         if ready and st["pending"] is None:
             st["pending"] = submit(0, now)
             ready = st["pending"] is None or arrived()
@@ -247,10 +269,10 @@ def run(infos, args: Options, start=0, drive=None, opening=None):
                 s.advance(p, dt, st["speed"][p], controls.blending())
             st["pending"] = submit(1 - fr["slot"], now)
         else:                                  # the engine refused the selection
-            panel.update(len(infos))
-            track.update(controls.blending())
+            follow()
             about.update(None, None, None)
             status.update(st["msg"], "", st["layout"], "", st["help"])
+        menu.update(sheet())
         carried.update()
         t3 = time.perf_counter()
         win.clear()
@@ -282,25 +304,48 @@ def run(infos, args: Options, start=0, drive=None, opening=None):
 
     @win.event
     def on_mouse_press(x, y, button, mod):
-        kind, name = at.at(st["state"], x, at.h - y)
+        shown = sheet()
+        kind, name = at.at(st["state"], x, at.h - y, shown)
+        if shown is not None and not shown.box.holds(x, at.h - y):
+            if name != "menu:" + shown.name and name != "c:" + shown.name.partition(":")[2]:       # those close it themselves
+                controls.outside()
+        if kind == "menu":
+            return
+        if kind == "globe":
+            st["spin"] = x, y, 0.0
+            return
         if kind == "button" and name.partition(":")[0] in ("c", "chip"):
             return controls.lift(name, x, at.h - y)
         controls.click(name if kind == "button" else None)
         if kind is None and at.plot.holds(x, at.h - y):
             controls.point((x - at.plot.x) / at.plot.w, (at.plot.bottom - (at.h - y)) / at.plot.h)
         if kind == "slider":
-            st["grabbed"] = at.sliders(st["state"])[name]
+            inside = shown is not None and name in shown.sliders and shown.box.holds(x, at.h - y)
+            st["grabbed"] = (shown.sliders if inside else at.sliders(st["state"]))[name]
             controls.grab(name, (x - st["grabbed"].x) / st["grabbed"].w)
 
     @win.event
     def on_mouse_drag(x, y, dx, dy, button, mod):
         if st["carry"] is not None:
             controls.carry(x, at.h - y, at.place(st["state"], st["carry"]["c"], x, at.h - y))
+            if controls.carried() is not None:
+                st["menu"] = None              # the places to drop it on must be in sight
+        elif st["spin"] is not None:
+            x0, y0, far = st["spin"]
+            st["spin"] = x, y, far + abs(x - x0) + abs(y - y0)
+            if st["spin"][2] >= 4:
+                controls.turn(0.5 * (x - x0), 0.5 * (y0 - y))
         elif st["drag"] is not None:
             controls.drag((x - st["grabbed"].x) / st["grabbed"].w)
 
     @win.event
     def on_mouse_release(x, y, button, mod):
+        spin, st["spin"] = st["spin"], None
+        if spin is not None and spin[2] < 4:   # a click: the place under it
+            g, s = at.globe, st["state"]
+            there = globe.under(int(g.w), globe.scene(s, st["on_globe"])[0], st["view"], x - g.x, at.h - y - g.y)
+            if there is not None:
+                controls.place(*there)
         controls.let_go()
         controls.release()
 
@@ -310,7 +355,7 @@ def run(infos, args: Options, start=0, drive=None, opening=None):
 
     open_archive(start)
     if drive is not None:                 # tests: run a script against the live handlers
-        drive(dict(st=st, win=win, at=at, canvas=canvas, disp=controls.disp, controls=controls, hosts=frames.hosts))
+        drive(dict(st=st, win=win, at=at, canvas=canvas, disp=controls.disp, controls=controls, frames=frames, sheet=sheet))
     if args.measure:
         st["measure"] = Measure(args, st, open_archive, win, pyglet)
     pyglet.app.run(interval=0 if args.fps <= 0 else 1.0 / args.fps)

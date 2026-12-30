@@ -66,6 +66,7 @@ flowchart LR
     p_tropoi_ophysics_onative["package physics.native"]
     p_tropoi_ophysics_oradiation["package physics.radiation"]
     p_tropoi_orepresentation_ovisual["package representation.visual"]
+    p_tropoi_orepresentation_ovisual_ogpu__viewer["package representation.visual.gpu#95;viewer"]
     p_tropoi_orun["package run"]
     p_tropoi_orun_oairless["package run.airless"]
     p_tropoi_orun_oexperiment["package run.experiment"]
@@ -113,6 +114,7 @@ flowchart LR
     p_tropoi_orepresentation_ovisual -->|1| n_tropoi_ophysics_orayleigh
     p_tropoi_orepresentation_ovisual -->|1| n_tropoi_ophysics_ospecies
     p_tropoi_orepresentation_ovisual -->|1| n_tropoi_ophysics_ostar
+    p_tropoi_orepresentation_ovisual_ogpu__viewer -->|1| n_tropoi_ophysics_oinsolation
     p_tropoi_orun -.->|1| n_tropoi_ophysics_osubstrate
     p_tropoi_orun_oairless -->|1| n_tropoi_ophysics_oconstants
     p_tropoi_orun_oairless -->|1| n_tropoi_ophysics_oinsolation
@@ -144,6 +146,7 @@ flowchart LR
     class p_tropoi_ophysics_onative other
     class p_tropoi_ophysics_oradiation other
     class p_tropoi_orepresentation_ovisual other
+    class p_tropoi_orepresentation_ovisual_ogpu__viewer other
     class p_tropoi_orun other
     class p_tropoi_orun_oairless other
     class p_tropoi_orun_oexperiment other
@@ -402,6 +405,7 @@ classDiagram
 ## Entry paths through this package
 
 * [`calls/airless-mercury.mmd`](../calls/airless-mercury.mmd)
+* [`calls/cli-viewer.mmd`](../calls/cli-viewer.mmd)
 * [`calls/sky-hypothetical.mmd`](../calls/sky-hypothetical.mmd)
 * [`calls/sky-numpy-reference.mmd`](../calls/sky-numpy-reference.mmd)
 * [`calls/sky-saved-column.mmd`](../calls/sky-saved-column.mmd)

@@ -78,7 +78,7 @@ def spacing(times) -> float:
     step = (times[-1] - times[0]) / d.size
     if not step > 0 or np.abs(times - times[0] - step * np.arange(times.size)).max() > EVEN * step:
         raise SelectionError("frequencies need saved states at even intervals: "
-                             f"these are {d.min() / 86400:.4g} to {d.max() / 86400:.4g} days apart")
+                             f"these are {d.min():.6g} to {d.max():.6g} s apart")
     return float(step)
 
 
@@ -165,13 +165,6 @@ def senses(cos, sin, f):
     """The transform of a complex series at the signed frequencies ``f`` from its products with the cos and sin
     rows: positive for a coefficient whose phase falls, a wave cos(m lon - 2 pi f t) that travels east."""
     return cos + 1j * np.sign(f) * sin
-
-
-def period_text(seconds, long=False) -> str:
-    """A period or a length of time, to three digits, in days or, below one, hours."""
-    v, unit = (seconds / 86400, ("day", "d")) if seconds >= 86400 * 0.9995 else (seconds / 3600, ("hour", "h"))
-    text = f"{v:.0f}" if v >= 99.95 else f"{v:.3g}"
-    return f"{text} {unit[0] + 's' * (text != '1') if long else unit[1]}"
 
 
 def chance(windows, overlap) -> float:
@@ -320,5 +313,5 @@ def check(sel, linear=True) -> None:
             raise SelectionError("coherence needs a reference point")
 
 
-__all__ = ["LEAST", "MEAN", "VALUES", "Windows", "between", "chance", "check", "frequencies", "grid", "has_mean", "period_text", "rows",
+__all__ = ["LEAST", "MEAN", "VALUES", "Windows", "between", "chance", "check", "frequencies", "grid", "has_mean", "rows",
            "senses", "signal_row", "slowest", "spacing", "taper", "windows"]

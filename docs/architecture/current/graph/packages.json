@@ -282,6 +282,13 @@
     },
     {
       "kind": "imports",
+      "module_edges": 1,
+      "runtime_module_edges": 1,
+      "source": "tropoi.representation.visual.gpu_viewer",
+      "target": "tropoi.physics"
+    },
+    {
+      "kind": "imports",
       "module_edges": 10,
       "runtime_module_edges": 10,
       "source": "tropoi.representation.visual.gpu_viewer",
@@ -296,8 +303,8 @@
     },
     {
       "kind": "imports",
-      "module_edges": 2,
-      "runtime_module_edges": 2,
+      "module_edges": 1,
+      "runtime_module_edges": 1,
       "source": "tropoi.representation.visual.gpu_viewer",
       "target": "tropoi.representation.visual"
     },
@@ -1173,8 +1180,8 @@
     },
     {
       "id": "tropoi.representation.visual.gpu_viewer",
-      "internal_edges": 104,
-      "modules": 30
+      "internal_edges": 131,
+      "modules": 34
     },
     {
       "id": "tropoi.run",
