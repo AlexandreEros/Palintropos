@@ -21,6 +21,7 @@ a builder is called, so importing this module stays free.
 """
 from __future__ import annotations
 
+import math
 from typing import Mapping
 
 # These builders take no evaluator parameter. The spherical-harmonic
@@ -185,7 +186,11 @@ def build_swe_model(run_config: Mapping, *, topography_lm=None):
             lon_deg=float(run_config["mountain_lon_deg"]),
             width_deg=float(run_config["mountain_width_deg"]))
     elif topography_kind == "williamson5_cone":
-        topography = Topography.williamson5_cone(planet)
+        cone = {name: float(run_config[key]) for name, key in (
+            ("height_m", "w5_cone_height_m"), ("lat_deg", "w5_cone_lat_deg"),
+            ("lon_deg", "w5_cone_lon_deg"), ("radius_rad", "w5_cone_radius_rad"))
+            if key in run_config}
+        topography = Topography.williamson5_cone(planet, **cone)
     elif topography_kind == "flat":
         topography = None
     else:
@@ -193,7 +198,18 @@ def build_swe_model(run_config: Mapping, *, topography_lm=None):
             f"unknown topography {topography_kind!r} in the run configuration")
     model = ShallowWaterModel(planet, gravity=float(run_config["gravity"]),
                               mean_depth=float(run_config["mean_depth_m"]),
-                              topography=topography)
+                              topography=topography,
+                              hyperdiffusion_nu4=float(
+                                  run_config.get("hyperdiffusion_m4_s", 0.0)),
+                              axis_angle=math.radians(
+                                  run_config.get("axis_angle_deg", 0.0)),
+                              wind=run_config.get("wind", "evolving"))
+    if run_config.get("forcing", "none") == "translating_low":
+        from tropoi.spatial.initialization.swe import translating_low_tendency
+        from tropoi.temporal.tendencies.shallow_water import travelling_forcing
+        parameters = run_config["initial_parameters"]
+        model.forcing = travelling_forcing(translating_low_tendency(model, parameters),
+                                          rate=parameters["u0"] / model.R)
     return model
 
 

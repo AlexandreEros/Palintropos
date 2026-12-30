@@ -9,6 +9,7 @@ implementation paths or fixed timesteps as current API guidance.
 | --- | --- |
 | [Reproducibility audit](REPRODUCIBILITY-AUDIT.md) | How each advertised benchmark stands against the reproducibility policy; nothing re-run |
 | [Historical run preservation](run_archive_2026-11-12/README.md) | Full-cloud checksums, published cores, source matching and rescued interactive evidence |
+| [Williamson suite](williamson-suite.md) | All seven shallow-water cases of 1992 through the public command line: errors, convergence, harmonic phase speeds, variability of the steady cases; [commands](williamson-suite/commands.sh) and [numbers](williamson-suite/results.json) |
 | [Williamson 5 vs MRI-JMA](williamson5_mri_2026-07-30.md) | Day-zero contract, 15-day model intercomparison, figures and external artifact checksums |
 | [Gauss/geodesic comparison](latlon_backend_review.md) | Quadratic quadrature derivation and matched-timestep RH4 measurements |
 | [Fine-product characterization](r3_characterization.md) | Factorized experiments, preregistered predictions, corrected attribution and residual band mismatch |

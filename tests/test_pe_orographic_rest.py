@@ -108,7 +108,8 @@ def test_pe_topography_vocabulary_mirrors_swe():
     from tropoi.run.pe.config import PE_TOPOGRAPHIES
     from tropoi.run.swe.config import SWE_TOPOGRAPHIES
 
-    assert sorted(PE_TOPOGRAPHIES) == sorted(SWE_TOPOGRAPHIES)
+    # Williamson case 5's cone with free parameters is a shallow-water input only.
+    assert sorted([*PE_TOPOGRAPHIES, "cone"]) == sorted(SWE_TOPOGRAPHIES)
 
 
 def test_flat_pe_config_keeps_historical_schema_and_hash():

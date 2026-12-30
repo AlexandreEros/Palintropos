@@ -150,7 +150,7 @@ the long forced runs ([SEMI_IMPLICIT.md](src/tropoi/temporal/SEMI_IMPLICIT.md)).
 | Core | Command | Prognostic state | Evidence so far | Limits |
 |---|---|---|---|---|
 | **Barotropic vorticity (BVE)** | `tropoi run bve` | relative vorticity | RH4 traveling wave on both grids; conservation and rotation-equivalence tests | Single layer, non-divergent. Optional Laplacian viscosity has no stability control of its own |
-| **Rotating shallow water (SWE)** | `tropoi run swe` | vorticity, divergence, perturbation thickness geopotential | Linear gravity-wave dispersion, Williamson 2, exact lake at rest over terrain, Williamson 5 compared with an external model | Inviscid, single layer. Terrain is an analytic Gaussian mountain, the benchmark cone, or imported from an elevation file through a saved initial state ([TERRAIN_IMPORT.md](src/tropoi/spatial/terrain/IMPORT.md)) |
+| **Rotating shallow water (SWE)** | `tropoi run swe` | vorticity, divergence, perturbation thickness geopotential | Linear gravity-wave dispersion, Williamson 2, exact lake at rest over terrain, Williamson 5 compared with an external model; [cases 1–7 measured](docs/validation/williamson-suite.md) | Single layer; optional ∇⁴ damping. Terrain is an analytic Gaussian mountain, the benchmark cone, or imported from an elevation file through a saved initial state ([TERRAIN_IMPORT.md](src/tropoi/spatial/terrain/IMPORT.md)) |
 | **Dry hydrostatic primitive equations (PE)** | `tropoi run pe` (RK4); `python -m tropoi.run.held_suarez` (HS experiment) | per-level vorticity, divergence, temperature; ln surface pressure | Exact rest; smooth short evolution; analytic orographic balance (to roundoff on the Gauss grid); Held–Suarez forced climate, 1200 days at T42L20: all three acceptance tiers passed with the benchmark-specific driver ([STATUS.md](docs/held_suarez/STATUS.md)); not yet evaluated through the general framework ([reproducibility audit](docs/validation/REPRODUCIBILITY-AUDIT.md)) | Fixed user-chosen step, no CFL controller, no energy-conservation claim. Forcing is Held–Suarez only (Newtonian relaxation + Rayleigh friction, ∇⁸ hyperdiffusion); no moisture; radiation only through the radiative experiment driver |
 
 Two further drivers build on these cores and on the shared physics:
@@ -299,7 +299,7 @@ extends another:
 tropoi list experiments              # what can be run: BVE, SWE, PE, Held–Suarez, radiative, airless
 tropoi inspect earth-gray-dry        # the resolved configuration, before anything runs (no CUDA)
 tropoi run rh4                       # one-day Rossby–Haurwitz wave-4 validation configuration
-tropoi run williamson5               # Williamson 5 at T42
+tropoi run williamson5               # Williamson 5 at T42; williamson1, 2-tilted, 3, 4 and 6 are there too
 tropoi run earth-gray-dry --duration "10 d"              # gray-radiation dry Earth, checkpointed
 tropoi run rh4 --set planet.rotation_period="12 h"       # change one physical input
 tropoi run my_planet.toml            # a document of your own (extends = "earth-gray-dry", ...)
@@ -554,16 +554,21 @@ configurations. They are not analytic guarantees. Conservation is measured, not
 proven: the saved state keeps modes above the cut at which nonlinear tendencies
 are truncated.
 
-They are historical evidence about the implementation and execution path that
-produced them. None yet validates the current general simulator in the sense of
-the [reproducibility policy](docs/REPRODUCIBILITY.md): see the
-[audit](docs/validation/REPRODUCIBILITY-AUDIT.md).
+Except for the Williamson suite, they are historical evidence about the
+implementation and execution path that produced them, and none of them yet
+validates the current general simulator in the sense of the
+[reproducibility policy](docs/REPRODUCIBILITY.md): see the
+[audit](docs/validation/REPRODUCIBILITY-AUDIT.md). The suite's cases 1–6 ran
+through the current framework from commands that state every input
+([what was checked](docs/validation/williamson-suite.md#is-each-run-composable-by-an-ordinary-user));
+case 7 also needs an external file. The audit does not classify the suite yet.
 
 | Evidence | Result | When and where |
 |---|---|---|
 | Williamson 5 vs the MRI-JMA reference model, day-0 check with tolerances fixed in advance (T42, T63) | **passed** by 3–4 orders of magnitude | commit `668e6c9a`, 2026-07-30; Gauss grid; NVIDIA RTX PRO 6000 Blackwell on Google Colab |
 | Williamson 5, 15-day inviscid runs (T42, T63) | completed; mass drift **0.0** (bit-identical); energy drift **+3.4 × 10⁻⁷ / −7.9 × 10⁻⁷** | same |
 | Williamson 5, day-15 free surface vs MRI-JMA | weighted RMS difference **5.6 m / 4.7 m**, on a layer about 5620 m deep | same |
+| Williamson (1992) cases 1–7 against exact solutions, MRI-JMA and NCAR | measured, no verdict: the paper sets no tolerances ([numbers](docs/validation/williamson-suite.md)) | commits `a7c6175` and `3c1726a`, 2026-12-30; MX110 |
 | RH4, 5 days, matched timestep | relative energy drift: geodesic **−4.46 × 10⁻⁴**, Gauss **−1.34 × 10⁻¹⁰** | `feat/latlon-grid` review, 2026-07-12; MX110 |
 | Held–Suarez forced climate, 1200 days, T42L20, semi-implicit, criteria fixed in advance (run `hs-T42L20-prod-002`) | **A PASS, B PASS, C PASS** | solver `a52ea20`, 2026-10-03/04; Colab Tesla T4; 1200 days in 9.9 h wall |
 | Held–Suarez, the earlier run `hs-T42L20-prod-001` (lagged damping, Δt 900 s) | A PASS, **B FAIL** (B2 only; cause measured), C PASS | solver `206ef25`, 2026-09-30/10-01. Kept in the record: verdicts as reported, never edited |

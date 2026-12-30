@@ -11,6 +11,9 @@ regenerated against current source.
 [`held_suarez/`](held_suarez/README.md) contains evidence/recovery/reference tools for the
 [HS experiment](../docs/held_suarez/README.md): reference extraction, run
 comparison, mass budgets, tier-A evidence and compact climate fixtures.
+`williamson/` measures shallow-water capsules against the
+[Williamson suite](../docs/validation/williamson-suite.md)'s exact solutions and
+converts NCAR's case 7 state; it runs on the CPU, except `linear_response.py`.
 [`radiation/`](radiation/README.md) reduces and analyzes saved radiative runs.
 [`colab/`](colab/README.md) contains the timing pilot and notebook builder.
 [`spectral_gpu_viewer/`](spectral_gpu_viewer/README.md) checks, benchmarks and

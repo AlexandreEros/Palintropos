@@ -108,10 +108,18 @@ def initial_state_from_config(cfg, *, label: Optional[str] = None,
             provenance=provenance)
     if isinstance(cfg, SWERunConfig):
         from tropoi.run.swe.model import build_swe_model
-        from tropoi.spatial.initialization.swe import make_swe_ic
+        from tropoi.spatial.initialization.swe import flow_state, make_swe_ic
 
+        if cfg.axis_angle_deg or cfg.wind != "evolving" or cfg.forcing != "none":
+            raise ValueError("a saved initial state holds fields and a planet turning about "
+                             "its pole: it cannot carry an axis angle, a prescribed wind or "
+                             "a forcing")
         model = build_swe_model(run_config)
-        state0 = make_swe_ic(cfg.scenario, model)
+        if cfg.initial_parameters is None:
+            state0 = make_swe_ic(cfg.scenario, model)
+        else:
+            state0, _ = flow_state(cfg.scenario, model, dict(cfg.initial_parameters))
+            provenance["initial_parameters"] = dict(cfg.initial_parameters)
         topography_lm = None
         if model.has_topography:
             topography_lm = cp.asnumpy(model.topography.elevation_lm)

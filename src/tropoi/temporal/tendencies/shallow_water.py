@@ -84,6 +84,7 @@ the two definitions coincide bit-for-bit.
 from __future__ import annotations
 
 import math
+from collections.abc import Callable
 
 import cupy as cp
 
@@ -96,6 +97,22 @@ from tropoi.spatial.truncation import product_truncation_cut
 
 #: Standard gravity used by the Williamson et al. (1992) test suite (m/s^2).
 WILLIAMSON_GRAVITY = 9.80616
+
+#: What happens to the wind: it evolves with the momentum equation, or keeps its
+#: initial value while the thickness is carried by it (pure advection).
+WINDS = ("evolving", "prescribed")
+
+
+def travelling_forcing(coeffs: cp.ndarray, rate: float) -> Callable[[float], cp.ndarray]:
+    """A forcing pattern that turns about the coordinate axis at a constant rate, as a
+    function of time (s).
+
+    ``coeffs`` is the (3, L+1, L+1) tendency added to (zeta, delta, phi) at t = 0
+    and ``rate`` its angular speed (rad/s, positive eastward), so that order m
+    acquires the phase ``exp(-i m rate t)``.
+    """
+    order = cp.arange(coeffs.shape[-1], dtype=cp.float64)
+    return lambda t: coeffs * cp.exp(-1j * float(rate) * t * order)
 
 
 class ShallowWaterModel:
@@ -124,13 +141,28 @@ class ShallowWaterModel:
         The topography's spectral coefficients live on the GPU for the
         model's lifetime; the per-step tendency adds one precomputed
         device-array term and performs no host-device transfers.
+    axis_angle : float
+        Angle (rad) from the pole of the coordinates to the axis the planet
+        rotates about, tilted towards longitude 180:
+        ``f = 2 Omega (sin(lat) cos(angle) - cos(lon) cos(lat) sin(angle))``
+        (Williamson et al. 1992, eq. 96). Default 0.
+    wind : str
+        ``"evolving"`` (default), or ``"prescribed"``: zeta and delta keep their
+        initial values and only the thickness equation is integrated. The
+        thickness then has no effect on the flow, so it may be zero or slightly
+        negative and gravity waves do not limit the time step.
     """
 
     def __init__(self, planet: Planet, *,
                  gravity: float = WILLIAMSON_GRAVITY,
                  mean_depth: float,
                  hyperdiffusion_nu4: float = 0.0,
-                 topography: Topography | None = None):
+                 topography: Topography | None = None,
+                 axis_angle: float = 0.0, wind: str = "evolving"):
+        if wind not in WINDS:
+            raise ValueError(f"wind must be one of {WINDS}, got {wind!r}")
+        if not math.isfinite(axis_angle):
+            raise ValueError(f"axis_angle must be finite, got {axis_angle}")
         if not (math.isfinite(gravity) and gravity > 0):
             raise ValueError(f"gravity must be finite and > 0, got {gravity}")
         if not (math.isfinite(mean_depth) and mean_depth > 0):
@@ -159,6 +191,16 @@ class ShallowWaterModel:
         self.f_lm = cp.zeros((self.l_max + 1, self.l_max + 1),
                              dtype=cp.complex128)
         self.f_lm[1, 0] = 2.0 * self.Omega * math.sqrt(4.0 * math.pi / 3.0)
+        self.axis_angle = float(axis_angle)
+        if self.axis_angle != 0.0:
+            # cos(lon) cos(lat) = -sqrt(8 pi / 3) Re(Y_1^1) with the
+            # Condon-Shortley phase, and a real field is a_10 Y_1^0 + 2 Re(a_11 Y_1^1).
+            self.f_lm[1, 0] *= math.cos(self.axis_angle)
+            self.f_lm[1, 1] = (self.Omega * math.sin(self.axis_angle)
+                               * math.sqrt(8.0 * math.pi / 3.0))
+        self.wind = wind
+        #: Set by the run's model builder: called with t (s), returns a tendency.
+        self.forcing: Callable[[float], cp.ndarray] | None = None
 
         # Laplacian eigenvalues -l(l+1)/R^2 (l=0 entry exactly 0) and the
         # inverse used by the Helmholtz solves (l=0 result pinned to zero,
@@ -316,6 +358,9 @@ class ShallowWaterModel:
         sh_p = ps.sh
         coslat = ps.coslat
 
+        if self.wind == "prescribed":
+            return self._thickness_tendency(coeffs, psi_c, chi_c)
+
         # Velocity and scalar fields on the product sampling (direct basis
         # evaluation at the product points; no interpolation).
         u, v = self._wind_from(sh_p, coslat, psi_c, chi_c)
@@ -370,6 +415,34 @@ class ShallowWaterModel:
         # the perturbation-geopotential monopole (i.e. total mass) exactly.
         out[:, 0, :] = 0.0
         return out
+
+    def _thickness_tendency(self, coeffs: cp.ndarray, psi_c: cp.ndarray,
+                            chi_c: cp.ndarray) -> cp.ndarray:
+        """The continuity equation alone, with the wind held (``wind="prescribed"``)."""
+        ps = self._ps
+        u, v = self._wind_from(ps.sh, ps.coslat, psi_c, chi_c)
+        phi_lam, phi_snt = self._deriv_fields(ps.sh, coeffs[PHI])
+        flux = ((u * phi_lam - v * phi_snt) / ps.coslat
+                + ps.sh.inv_transform(coeffs[PHI]).real
+                * ps.sh.inv_transform(coeffs[DELTA]).real)
+        out = cp.zeros_like(coeffs)
+        out[PHI] = (self._truncate(ps.sh.transform(-flux))
+                    - self.phi0 * coeffs[DELTA])
+        if self.nu4 > 0.0:
+            out[PHI] -= self.nu4 * (self.lap_eigs[:, None] ** 2) * coeffs[PHI]
+            if self._nu4_lap2_phi_s is not None:
+                out[PHI] -= self._nu4_lap2_phi_s
+        out[PHI, 0, :] = 0.0
+        return out
+
+    def coriolis_on_state_grid(self) -> cp.ndarray:
+        """The Coriolis parameter (1/s) on the state sampling."""
+        lat = cp.asarray(self.grid.point_latitudes, dtype=cp.float64)
+        if self.axis_angle == 0.0:
+            return 2.0 * self.Omega * cp.sin(lat)
+        lon = cp.asarray(self.grid.point_longitudes, dtype=cp.float64)
+        return 2.0 * self.Omega * (cp.sin(lat) * math.cos(self.axis_angle)
+                                   - cp.cos(lon) * cp.cos(lat) * math.sin(self.axis_angle))
 
     def tendency_state(self, state: ShallowWaterState) -> ShallowWaterState:
         """Dataclass-in, dataclass-out convenience wrapper over tendency()."""
@@ -435,7 +508,11 @@ class ShallowWaterModel:
         """
         fields = self.characteristic_fields(state)
         _, phi_max = fields["phi_total_extrema"]
-        return float(fields["wind_speed"].max()) + math.sqrt(max(phi_max, 0.0))
+        return float(fields["wind_speed"].max()) + self.wave_speed(phi_max)
+
+    def wave_speed(self, phi_max: float) -> float:
+        """Fastest gravity wave (m/s); zero when the wind is prescribed."""
+        return 0.0 if self.wind == "prescribed" else math.sqrt(max(phi_max, 0.0))
 
     # ------------------------------------------------------------------
     # Validation
@@ -476,6 +553,8 @@ class ShallowWaterModel:
                     + (" (the mean geopotential is represented by Phi0, not "
                        "the prognostic phi)" if name == "phi" else ""))
 
+        if self.wind == "prescribed":
+            return      # the thickness is a passive tracer and may reach zero
         phi_total_min, _ = self.total_geopotential_extrema(state)
         if not (phi_total_min > 0.0):
             terrain = ""

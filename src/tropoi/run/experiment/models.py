@@ -313,12 +313,16 @@ def _earth_unit_planet(r: Reader, explicit: dict, model: str) -> None:
     """Radius and rotation of the BVE/SWE/PE planets, which are built as
     ``from_earth_like`` oblate planets (the radius is the equatorial one)."""
     geometry = r.get("planet.geometry", "oblate_volumetric_mean")
-    if geometry != "oblate_volumetric_mean":
+    exact = model == "swe" and geometry == "ideal_sphere"
+    if geometry != "oblate_volumetric_mean" and not exact:
         raise DocumentError(f"planet.geometry: the {model} model builds its planet from an "
                             "equatorial radius (oblate_volumetric_mean); a saved custom "
                             "planet (tropoi run --initial-state) can be an ideal sphere")
-    r.put(explicit, "planet.radius_m", "radius_earth_units",
-          lambda v: _number(v) / _EARTH_RADIUS_M)
+    if exact:
+        r.put(explicit, "planet.radius_m", "radius_m", _number)
+    else:
+        r.put(explicit, "planet.radius_m", "radius_earth_units",
+              lambda v: _number(v) / _EARTH_RADIUS_M)
     key = r.one_of("planet.rotation_period", "planet.angular_velocity_rad_s")
     if key == "planet.rotation_period":
         explicit["day_hours"] = r.get(key, convert=lambda v: duration_in(v, "h"))
@@ -388,6 +392,13 @@ def _flag_core(model: str, document: Document, r: Reader) -> Resolved:
     elif model == "swe":
         from tropoi.run.swe.config import SWERunConfig
         _adaptive_step(r, model)
+        r.put(explicit, "integration.cfl_number", "cfl_number", _number)
+        r.put(explicit, "planet.axis_angle_deg", "axis_angle_deg", _number)
+        r.put(explicit, "initial.parameters", "initial_parameters",
+              lambda v: {k: _number(x) for k, x in v.items()})
+        r.put(explicit, "physics.wind", "wind")
+        r.put(explicit, "physics.forcing", "forcing")
+        r.put(explicit, "physics.hyperdiffusion_m4_s", "hyperdiffusion_m4_s", _number)
         r.put(explicit, "planet.gravity_m_s2", "gravity", _number)
         r.put(explicit, "atmosphere.mean_depth_m", "mean_depth_m", _number)
         r.put(explicit, "initial.scenario", "scenario")

@@ -85,3 +85,17 @@ class PlanetaryParameters:
         p.volume = 4.0 / 3.0 * np.pi * float(radius_m) ** 3
         p.density = p.mass / p.volume
         return p
+
+
+@dataclass(frozen=True)
+class Sphere:
+    """An exactly spherical rotating planet, as an analytic flow needs it (SI units).
+
+    ``alpha`` (rad) tilts the rotation axis from the pole of the coordinates
+    towards longitude 180.
+    """
+
+    radius: float
+    omega: float
+    gravity: float
+    alpha: float = 0.0

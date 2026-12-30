@@ -1,0 +1,38 @@
+schema = "palintropos.experiment/1"
+model = "swe"
+description = "Williamson et al. (1992) case 1: a cosine bell carried once around the sphere by a fixed solid-body wind, near the poles (alpha = pi/2 - 0.05)."
+
+[planet]
+geometry = "ideal_sphere"
+radius_m = 6371220.0
+angular_velocity_rad_s = 7.292e-5
+gravity_m_s2 = 9.80616
+axis_angle_deg = 87.13521102434588
+
+[initial]
+scenario = "cosine_bell"
+
+[initial.parameters]
+u0 = 38.61068276698372
+h0 = 1000.0
+radius_rad = 0.3333333333333333
+lon_deg = -90.0
+lat_deg = 0.0
+
+[physics]
+wind = "prescribed"
+
+[discretization]
+grid = "latlon"
+l_max = 63
+nlat = 96
+nlon = 192
+
+[integration]
+cfl_number = 0.1
+
+[time]
+duration = "12 d"
+
+[output]
+snapshot_interval = "1 h"

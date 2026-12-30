@@ -14,7 +14,7 @@ Index: [all packages](../index.md) · parent [`tropoi.temporal`](tropoi.temporal
 | `tropoi.temporal.tendencies.drag` | code | `LatitudeDependentRayleighDrag`, `MomentumSinkHeating` | `rayleigh_sponge_damping`, `schneider_liu_drag_profile` |
 | `tropoi.temporal.tendencies.held_suarez` | code | `HeldSuarezParameters`, `NewtonianRelaxation` | `equilibrium_temperature`, `hyperdiffusion_coefficient`, `hyperdiffusion_damping`, `newtonian_rate`, `newtonian_tendency_grid`, `rayleigh_drag_damping`, `rayleigh_rate` |
 | `tropoi.temporal.tendencies.primitive_equations` | code | `PrimitiveEquationsModel` | – |
-| `tropoi.temporal.tendencies.shallow_water` | code | `ShallowWaterModel` | – |
+| `tropoi.temporal.tendencies.shallow_water` | code | `ShallowWaterModel` | `travelling_forcing` |
 
 Files shipped in this directory that are **not Python and not analysed** (templates, data): `PRIMITIVE_EQUATIONS.md`, `README.md`, `RETAINED_TRUNCATION.md`, `SHALLOW_WATER.md`. Their contents (for example JavaScript in an HTML template) are invisible to every graph here.
 
@@ -165,9 +165,11 @@ classDiagram
     c_tropoi_otemporal_otendencies_oshallow__water_oShallowWaterModel : +#95;#95;init#95;#95;()
     c_tropoi_otemporal_otendencies_oshallow__water_oShallowWaterModel : +#95;deriv#95;fields()
     c_tropoi_otemporal_otendencies_oshallow__water_oShallowWaterModel : +#95;inv#95;laplacian()
+    c_tropoi_otemporal_otendencies_oshallow__water_oShallowWaterModel : +#95;thickness#95;tendency()
     c_tropoi_otemporal_otendencies_oshallow__water_oShallowWaterModel : +#95;truncate()
     c_tropoi_otemporal_otendencies_oshallow__water_oShallowWaterModel : +#95;wind#95;from()
     c_tropoi_otemporal_otendencies_oshallow__water_oShallowWaterModel : +characteristic#95;fields()
+    c_tropoi_otemporal_otendencies_oshallow__water_oShallowWaterModel : +coriolis#95;on#95;state#95;grid()
     c_tropoi_otemporal_otendencies_oshallow__water_oShallowWaterModel : +helmholtz()
     c_tropoi_otemporal_otendencies_oshallow__water_oShallowWaterModel : +max#95;characteristic#95;speed()
     c_tropoi_otemporal_otendencies_oshallow__water_oShallowWaterModel : +surface#95;geopotential#95;on#95;state#95;grid()
@@ -175,6 +177,7 @@ classDiagram
     c_tropoi_otemporal_otendencies_oshallow__water_oShallowWaterModel : +tendency#95;state()
     c_tropoi_otemporal_otendencies_oshallow__water_oShallowWaterModel : +total#95;geopotential#95;extrema()
     c_tropoi_otemporal_otendencies_oshallow__water_oShallowWaterModel : +validate#95;state()
+    c_tropoi_otemporal_otendencies_oshallow__water_oShallowWaterModel : +wave#95;speed()
     c_tropoi_otemporal_otendencies_oshallow__water_oShallowWaterModel : +wind#95;on#95;state#95;grid()
 ```
 

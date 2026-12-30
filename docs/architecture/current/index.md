@@ -28,10 +28,10 @@ Explore dependencies, call sites, possible dispatch, runtime observations and pr
 | [`tropoi.run.held_suarez`](packages/tropoi.run.held_suarez.md) | 8 | 5 | 37 | `README.md` |
 | [`tropoi.run.pe`](packages/tropoi.run.pe.md) | 5 | 1 | 2 | `GUIDE.md`, `README.md` |
 | [`tropoi.run.radiative`](packages/tropoi.run.radiative.md) | 6 | 2 | 21 | `README.md` |
-| [`tropoi.run.swe`](packages/tropoi.run.swe.md) | 5 | 1 | 2 | `README.md` |
-| [`tropoi.spatial`](packages/tropoi.spatial.md) | 13 | 18 | 28 | `CONVENTIONS.md`, `README.md` |
+| [`tropoi.run.swe`](packages/tropoi.run.swe.md) | 5 | 1 | 3 | `README.md` |
+| [`tropoi.spatial`](packages/tropoi.spatial.md) | 14 | 20 | 32 | `CONVENTIONS.md`, `README.md` |
 | [`tropoi.spatial.grids`](packages/tropoi.spatial.grids.md) | 9 | 6 | 9 | `README.md` |
-| [`tropoi.spatial.initialization`](packages/tropoi.spatial.initialization.md) | 4 | 0 | 4 | `README.md` |
+| [`tropoi.spatial.initialization`](packages/tropoi.spatial.initialization.md) | 4 | 0 | 6 | `README.md` |
 | [`tropoi.spatial.native`](packages/tropoi.spatial.native.md) | 2 | 0 | 0 | – |
 | [`tropoi.spatial.operators`](packages/tropoi.spatial.operators.md) | 2 | 1 | 0 | `README.md` |
 | [`tropoi.spatial.states`](packages/tropoi.spatial.states.md) | 4 | 5 | 1 | `README.md` |
@@ -40,7 +40,7 @@ Explore dependencies, call sites, possible dispatch, runtime observations and pr
 | [`tropoi.spatial.transforms.cuda`](packages/tropoi.spatial.transforms.cuda.md) | 2 | 0 | 2 | `README.md`, `legendre_stages.cu`, `legendre_stages_single.cu`, `sh_matrix.cu` |
 | [`tropoi.temporal`](packages/tropoi.temporal.md) | 12 | 21 | 35 | `README.md`, `SAVED_RUNS.md`, `SEMI_IMPLICIT.md` |
 | [`tropoi.temporal.native`](packages/tropoi.temporal.native.md) | 2 | 0 | 0 | – |
-| [`tropoi.temporal.tendencies`](packages/tropoi.temporal.tendencies.md) | 7 | 8 | 9 | `PRIMITIVE_EQUATIONS.md`, `README.md`, `RETAINED_TRUNCATION.md`, `SHALLOW_WATER.md` |
+| [`tropoi.temporal.tendencies`](packages/tropoi.temporal.tendencies.md) | 7 | 8 | 10 | `PRIMITIVE_EQUATIONS.md`, `README.md`, `RETAINED_TRUNCATION.md`, `SHALLOW_WATER.md` |
 
 ## Entry paths
 
@@ -81,11 +81,11 @@ Explore dependencies, call sites, possible dispatch, runtime observations and pr
 ## Coverage
 
 * Packages: 33 discovered, 33 with a page.
-* Import module records: 265 discovered (including namespace placeholders), 265 listed on a package page.
-* Classes: 342 discovered, 342 drawn on a package page (45 in [the inheritance overview](class-inheritance.mmd)).
-* Both containment views cover 27 directories, 155 Python files, 342 class definitions, leaving out files and directories that define no class.
+* Import module records: 266 discovered (including namespace placeholders), 266 listed on a package page.
+* Classes: 344 discovered, 344 drawn on a package page (45 in [the inheritance overview](class-inheritance.mmd)).
+* Both containment views cover 27 directories, 156 Python files, 344 class definitions, leaving out files and directories that define no class.
 * CLI handlers: 17 discovered, each with a call graph.
-* Public Python entry-point candidates: 44; 18 are roots of declared paths, 26 excluded with a reason.
+* Public Python entry-point candidates: 45; 18 are roots of declared paths, 27 excluded with a reason.
 
 **Deliberate exclusions**
 
@@ -114,6 +114,7 @@ Explore dependencies, call sites, possible dispatch, runtime observations and pr
 * `tropoi.run.radiative.config.earth_gray_dry`: reached by name through the run.radiative.config.PRESETS registry (a dict lookup static analysis does not follow)
 * `tropoi.run.radiative.config.jupiter_schneider_liu`: reached by name through the run.radiative.config.PRESETS registry (a dict lookup static analysis does not follow)
 * `tropoi.run.radiative.config.thai_dry_dev`: reached by name through the run.radiative.config.PRESETS registry (a dict lookup static analysis does not follow)
+* `tropoi.spatial.williamson_flows.coriolis`: f of a tilted planet on given points, used by tools/williamson and the tests to check the flows; the model builds its own from two harmonics
 * `tropoi.temporal.hooks.rk4_real_axis_limit`: numerical helper (RK4 stability limit on the real axis) used by a stability test; no workflow starts here
 
 **Static-analysis limits** (counts in `coverage.json`): calls through objects, `getattr`, callbacks and decorators are not edges; dynamic imports are counted, not followed; function-local classes are recorded only in the containment views; non-Python files are listed, never read. A missing edge does not mean "never called".

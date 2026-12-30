@@ -48,6 +48,23 @@ fluid layer is rejected here, before integration.
 | `williamson2` | Case 2 zonal flow, `u0 = 2πa / 12 days`; steady only over a flat bottom |
 | `williamson5` | Case 5: `u0 = 20 m/s` over the canonical conical mountain; canonical constants are resolved automatically |
 
+The other scenarios are families of analytic flows with parameters
+(`--initial NAME=VALUE`), written in
+[`williamson_flows.py`](../williamson_flows.py) as plain NumPy functions of
+longitude, latitude and time. Their defaults are the published cases:
+
+| Scenario | Flow |
+| --- | --- |
+| `cosine_bell` | Case 1, with `--wind prescribed`: a bell carried by solid-body rotation |
+| `solid_body` | Case 2, about an axis of any angle; over `--topography cone` it is case 5 |
+| `compact_jet` | Case 3: a balanced jet that is exactly zero outside a latitude band |
+| `translating_low` | Case 4, with `--forcing translating_low` |
+| `rossby_haurwitz` | Case 6: any wavenumber, with the balanced height |
+
+`flow_state` samples the wind and height on the product grid and keeps the
+degrees up to `floor(2L/3)` only, because nothing advects a coefficient above
+that cut. The run prints and records the truncation error this leaves.
+
 Derivations, and why Williamson 2 over a mountain is a mountain-flow
 experiment rather than a steady test, are in the
 [SWE formulation](../../temporal/tendencies/SHALLOW_WATER.md).

@@ -23,6 +23,12 @@ software, never a planetary result:
 
 ### Added
 
+- **opt-in** — **The rest of the Williamson (1992) shallow-water suite**: `tropoi run swe` takes
+  parameterized flows (`cosine_bell`, `solid_body`, `compact_jet`, `translating_low`,
+  `rossby_haurwitz` with `--initial NAME=VALUE`), a tilted rotation axis, a prescribed wind,
+  case 4's forcing, a cone of any size, an exact sphere (`--radius-m`), `--rotation-rate`,
+  `--hyperdiffusion` and `--cfl`. Runs that use none of them compute and record what they did
+  before ([measurements](docs/validation/williamson-suite.md)).
 - **opt-in** — **Experimental FP32 arithmetic for the native leapfrog step** of Held–Suarez and
   radiative runs: `integration.precision = "mixed"` (FP32 transforms and column terms) or `"single"`
   (FP32 state too), around FP64 references, with the atmosphere's mass held. The default, `"double"`, is bitwise unchanged

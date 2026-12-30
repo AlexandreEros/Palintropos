@@ -19,7 +19,7 @@ import cupy as cp
 
 from tropoi.temporal.tendencies.shallow_water import (ShallowWaterModel,
                                                      ShallowWaterState)
-from tropoi.temporal.integration import (IntegrationScheduler, advective_cfl_timestep,
+from tropoi.temporal.integration import (CFL_NUMBER, IntegrationScheduler, advective_cfl_timestep,
                       integrate, rk4_step_array, validate_snapshot_schedule)
 from tropoi.run.swe.config import SWE_DEFAULT_PLOTS
 from tropoi.representation.diagnostics.swe import SWEDiagnosticsRecorder, plot_swe_diagnostics
@@ -35,7 +35,7 @@ def run_swe(model: ShallowWaterModel,
             snapshot_times: Sequence[float] | None = None,
             plots: Sequence[str] | None = None,
             snapshot_mode: str | None = None,
-            scenario: str = "swe") -> int:
+            scenario: str = "swe", cfl_number: float = CFL_NUMBER) -> int:
     """Integrate the shallow-water equations and persist outputs.
 
     Snapshot semantics are identical to ``run_bve`` (count mode with exact
@@ -74,7 +74,8 @@ def run_swe(model: ShallowWaterModel,
     recorder = SWEDiagnosticsRecorder(model, out_dir)
     initial_row = recorder.record(0.0, state, dt=0.0, step=0)
     dt_cfl = advective_cfl_timestep(length_scale,
-                                    initial_row["max_char_speed_ms"])
+                                    initial_row["max_char_speed_ms"],
+                                    cfl_number=cfl_number)
 
     step = 0
     snapshots: list[np.ndarray] = []
@@ -100,7 +101,7 @@ def run_swe(model: ShallowWaterModel,
         nonlocal state, step
         state = ShallowWaterState(
             rk4_step_array(model.tendency, state.coeffs, t_before, dt_step,
-                           stage_validator=validate_stage))
+                           stage_validator=validate_stage, forcing=model.forcing))
         step = step_index
         # Hard validation after every accepted step: NaN/Inf, monopole
         # conservation, and positive fluid depth fail loudly, not silently.
@@ -114,7 +115,7 @@ def run_swe(model: ShallowWaterModel,
         snapshot_times=snapshot_times, dt_snapshots=dt_snapshots)
     try:
         integrate(scheduler, dt_cfl, length_scale,
-                  on_step=on_step, on_store=on_store)
+                  on_step=on_step, on_store=on_store, cfl_number=cfl_number)
     finally:
         recorder.close()
 

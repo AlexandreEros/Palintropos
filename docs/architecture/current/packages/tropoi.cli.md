@@ -71,7 +71,7 @@ flowchart LR
     n_tropoi_ocli_omain -.->|2| p_tropoi_orun_oexperiment
     n_tropoi_ocli_omain -.->|2| p_tropoi_orun_ope
     n_tropoi_ocli_omain -.->|2| p_tropoi_orun_oswe
-    n_tropoi_ocli_omain -.->|1| p_tropoi_ospatial
+    n_tropoi_ocli_omain -.->|2| p_tropoi_ospatial
     n_tropoi_ocli_oterrain -.->|1| p_tropoi_orepresentation_oarchive
     n_tropoi_ocli_oterrain -.->|1| p_tropoi_orun_ocustom
     n_tropoi_ocli_oterrain -.->|2| p_tropoi_ospatial_oterrain

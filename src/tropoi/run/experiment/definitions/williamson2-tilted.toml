@@ -1,0 +1,29 @@
+schema = "palintropos.experiment/1"
+model = "swe"
+description = "Williamson et al. (1992) case 2: steady nonlinear zonal geostrophic flow about an axis near the equator (alpha = pi/2 - 0.05)."
+
+[planet]
+geometry = "ideal_sphere"
+radius_m = 6371220.0
+angular_velocity_rad_s = 7.292e-5
+gravity_m_s2 = 9.80616
+axis_angle_deg = 87.13521102434588
+
+[initial]
+scenario = "solid_body"
+
+[initial.parameters]
+u0 = 38.61068276698372
+gh0 = 29400.0
+
+[discretization]
+grid = "latlon"
+l_max = 63
+nlat = 96
+nlon = 192
+
+[time]
+duration = "5 d"
+
+[output]
+snapshot_interval = "15 min"

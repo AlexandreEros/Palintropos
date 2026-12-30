@@ -154,7 +154,8 @@ def _integrate(cfg: CustomRunConfig, run_dir, run_config: dict) -> None:
             snapshot_times=cfg.snapshot_times_seconds(),
             plots=cfg.plots,
             snapshot_mode=cfg.snapshot_mode,
-            scenario=cfg.scenario)
+            scenario=cfg.scenario,
+            cfl_number=cfg.cfl_number)
 
 
 def execute_custom_run(cfg: CustomRunConfig, *,
@@ -178,6 +179,8 @@ def run_initial_state(initial_state, *,
                       snapshot_interval_s: Optional[float] = None,
                       discretization: Optional[DiscretizationSpec] = None,
                       viscosity: Optional[float] = None,
+                      hyperdiffusion_m4_s: Optional[float] = None,
+                      cfl_number: Optional[float] = None,
                       plots: Optional[Sequence[str]] = None,
                       out: str = "runs",
                       experiment: Optional[str] = None,
@@ -197,6 +200,7 @@ def run_initial_state(initial_state, *,
     cfg = CustomRunConfig.resolve(
         initial_state, duration_days=duration_days, n_snapshots=n_snapshots,
         snapshot_interval_s=snapshot_interval_s,
-        discretization=discretization, viscosity=viscosity, plots=plots,
+        discretization=discretization, viscosity=viscosity,
+        hyperdiffusion_m4_s=hyperdiffusion_m4_s, cfl_number=cfl_number, plots=plots,
         out=out, experiment=experiment, overwrite=overwrite)
     return execute_custom_run(cfg, keep_intermediates=keep_intermediates)

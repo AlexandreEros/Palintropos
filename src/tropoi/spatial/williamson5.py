@@ -42,8 +42,10 @@ W5_CONE_LAT_DEG = 30.0
 W5_CONE_LON_DEG = -90.0
 
 
-def _w5_cone_mean_height_m() -> float:
-    """Exact spherical mean of the analytic Williamson-5 cone (metres).
+def _w5_cone_mean_height_m(height_m: float = W5_CONE_HEIGHT_M,
+                           lat_deg: float = W5_CONE_LAT_DEG,
+                           radius_rad: float = W5_CONE_RADIUS_RAD) -> float:
+    """Exact spherical mean of an analytic cone, by default Williamson 5's (metres).
 
     hbar = (1/4pi) * integral of hs0*(1 - r/R0)*cos(lat) over the
     coordinate-plane disk r = sqrt(dlon^2 + dlat^2) <= R0 centered at
@@ -64,7 +66,7 @@ def _w5_cone_mean_height_m() -> float:
     5619.9259 m (STDOUT of Williamson5/N959_1920x960/sh; see
     notebooks/W5_MRI_SEMANTIC_AUDIT.md).
     """
-    r0sq = W5_CONE_RADIUS_RAD * W5_CONE_RADIUS_RAD
+    r0sq = radius_rad * radius_rad
     total = 0.0
     k = 0
     power = r0sq            # R0^(2k+2)
@@ -79,8 +81,7 @@ def _w5_cone_mean_height_m() -> float:
         k += 1
         power *= r0sq
         factorial *= k
-    return 0.5 * W5_CONE_HEIGHT_M * math.cos(
-        math.radians(W5_CONE_LAT_DEG)) * total
+    return 0.5 * height_m * math.cos(math.radians(lat_deg)) * total
 
 
 #: Exact spherical mean of the analytic cone (~17.427 m): the terrain

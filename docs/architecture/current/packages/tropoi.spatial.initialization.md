@@ -11,7 +11,7 @@ Index: [all packages](../index.md) · parent [`tropoi.spatial`](tropoi.spatial.m
 | `tropoi.spatial.initialization` | empty | – | – |
 | `tropoi.spatial.initialization.bve` | code | – | `make_ic` |
 | `tropoi.spatial.initialization.pe` | code | – | `make_pe_ic`, `thermal_wave_peak` |
-| `tropoi.spatial.initialization.swe` | code | – | `make_swe_ic` |
+| `tropoi.spatial.initialization.swe` | code | – | `flow_state`, `make_swe_ic`, `translating_low_tendency` |
 
 Files shipped in this directory that are **not Python and not analysed** (templates, data): `README.md`. Their contents (for example JavaScript in an HTML template) are invisible to every graph here.
 
@@ -35,17 +35,19 @@ flowchart LR
     p_tropoi_orun_oswe["package run.swe"]
     p_tropoi_ospatial["package spatial"]
     p_tropoi_ospatial_ostates["package spatial.states"]
+    p_tropoi_otemporal["package temporal"]
     p_tropoi_otemporal_otendencies["package temporal.tendencies"]
     p_tropoi_orun_obve -.->|1| n_tropoi_ospatial_oinitialization_obve
     p_tropoi_orun_ocustom -.->|1| n_tropoi_ospatial_oinitialization_obve
     p_tropoi_orun_ocustom -.->|1| n_tropoi_ospatial_oinitialization_oswe
     p_tropoi_orun_ope -.->|1| n_tropoi_ospatial_oinitialization_ope
     p_tropoi_orun_oswe -.->|1| n_tropoi_ospatial_oinitialization_oswe
+    p_tropoi_otemporal -.->|1| n_tropoi_ospatial_oinitialization_oswe
     n_tropoi_ospatial_oinitialization_obve -->|1| p_tropoi_ospatial
     n_tropoi_ospatial_oinitialization_ope -->|1| p_tropoi_ospatial
     n_tropoi_ospatial_oinitialization_ope -->|1| p_tropoi_ospatial_ostates
     n_tropoi_ospatial_oinitialization_ope -.->|1| p_tropoi_otemporal_otendencies
-    n_tropoi_ospatial_oinitialization_oswe -->|2| p_tropoi_ospatial
+    n_tropoi_ospatial_oinitialization_oswe -->|4| p_tropoi_ospatial
     n_tropoi_ospatial_oinitialization_oswe -->|1| p_tropoi_ospatial_ostates
     n_tropoi_ospatial_oinitialization_oswe -.->|1| p_tropoi_otemporal_otendencies
     classDef other fill:none,stroke-dasharray:3 3
@@ -55,6 +57,7 @@ flowchart LR
     class p_tropoi_orun_oswe other
     class p_tropoi_ospatial other
     class p_tropoi_ospatial_ostates other
+    class p_tropoi_otemporal other
     class p_tropoi_otemporal_otendencies other
 ```
 

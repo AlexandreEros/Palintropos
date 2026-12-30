@@ -18,6 +18,10 @@ four ``mountain_*`` parameters) ONLY when the resolved topography is not
 config dict — and thus exactly the historical scientific hash and run id —
 while any non-flat terrain participates fully in the scientific identity.
 Old manifests without a ``topography`` key are unambiguously flat.
+
+The other optional inputs follow the same rule: ``planet``,
+``initial_parameters``, ``axis_angle_deg``, ``wind``, ``forcing``,
+``hyperdiffusion_m4_s`` and ``cfl_number`` appear only when they are used.
 """
 from __future__ import annotations
 
@@ -25,7 +29,7 @@ import math
 from dataclasses import dataclass
 from typing import Mapping, Optional
 
-from tropoi.temporal.integration import (SECONDS_PER_DAY, _require_finite_number,
+from tropoi.temporal.integration import (CFL_NUMBER, SECONDS_PER_DAY, _require_finite_nonneg, _require_finite_number,
                       _require_finite_positive, count_snapshot_times,
                       interval_snapshot_times, require_both_ends)
 from tropoi.run.bve.config import (GRID_TYPES, MIN_NLAT, MIN_NLON,
@@ -88,6 +92,28 @@ SWE_SCENARIOS = {
 
 
 
+#: Scenarios whose flow is a parameterized analytic family
+#: (tropoi.spatial.williamson_flows, which holds each one's parameters).
+SWE_FLOW_SCENARIOS = {
+    "cosine_bell": "Cosine bell carried by solid-body rotation (Williamson "
+                   "case 1 with --wind prescribed).",
+    "solid_body": "Zonal flow in nonlinear geostrophic balance about an axis "
+                  "of any tilt (Williamson case 2).",
+    "compact_jet": "Balanced zonal jet confined to a latitude band "
+                   "(Williamson case 3).",
+    "translating_low": "Low carried along a mid-latitude jet (Williamson "
+                       "case 4 with --forcing translating_low).",
+    "rossby_haurwitz": "Rossby-Haurwitz wave with a balanced height "
+                       "(Williamson case 6).",
+}
+SWE_SCENARIOS.update(SWE_FLOW_SCENARIOS)
+
+#: Whether the wind evolves, or keeps its initial value and only carries the
+#: thickness (tropoi.temporal.tendencies.shallow_water.WINDS).
+SWE_WINDS = ("evolving", "prescribed")
+#: Explicit functions of time added to the equations.
+SWE_FORCINGS = ("none", "translating_low")
+
 #: Available bottom-topography presets (must match
 #: spatial/terrain/topography.TOPOGRAPHY_PRESETS; duplicated here because that
 #: module imports CuPy at import time).
@@ -96,7 +122,11 @@ SWE_TOPOGRAPHIES = {
             "flat-bottom solver).",
     "mountain": "One smooth isolated Gaussian mountain, band-limited at "
                 "the model truncation.",
+    "cone": "One cone with a sharp summit and base, at the full model "
+            "truncation: Williamson case 5's mountain, with any height, "
+            "place and radius (--mountain-width-deg).",
 }
+_MOUNTAINS = ("mountain", "cone")
 
 #: Default Gaussian-mountain parameters, applied when --topography mountain
 #: is selected and a parameter is not given explicitly.
@@ -135,10 +165,34 @@ SWE_BASE_DEFAULTS: dict = {
     "mountain_lat_deg": None,
     "mountain_lon_deg": None,
     "mountain_width_deg": None,
+    "radius_m": None,
+    "axis_angle_deg": 0.0,
+    "initial_parameters": None,
+    "wind": "evolving",
+    "forcing": "none",
+    "hyperdiffusion_m4_s": 0.0,
+    "cfl_number": CFL_NUMBER,
     "out": "runs",
     "experiment": None,
     "overwrite": False,
 }
+
+
+def flow_sphere(settings: Mapping):
+    """The :class:`~tropoi.spatial.environment.Sphere` of resolved settings,
+    with the radius and rotation the model itself will use."""
+    from tropoi.spatial.specification import PlanetSpec
+    from tropoi.spatial.environment import Sphere
+
+    if settings.get("planet") is not None:
+        spec = PlanetSpec.from_dict(settings["planet"])
+    elif settings.get("radius_m") is not None:
+        spec = PlanetSpec.ideal_sphere(settings["radius_m"], settings["day_hours"] * 3600.0)
+    else:
+        spec = PlanetSpec.earth_like(settings["day_hours"], settings["radius_earth_units"])
+    return Sphere(spec.dynamical_radius_m, spec.angular_velocity_rad_s,
+                  float(settings["gravity"]),
+                  math.radians(settings.get("axis_angle_deg", 0.0)))
 
 
 @dataclass(frozen=True)
@@ -161,6 +215,15 @@ class SWERunConfig:
     mountain_lat_deg: Optional[float] = None
     mountain_lon_deg: Optional[float] = None
     mountain_width_deg: Optional[float] = None
+    #: Radius (m) of an exactly spherical planet; None = radius_earth_units.
+    radius_m: Optional[float] = None
+    axis_angle_deg: float = 0.0
+    #: Resolved ``(name, value)`` pairs of a flow scenario; None for the others.
+    initial_parameters: Optional[tuple] = None
+    wind: str = "evolving"
+    forcing: str = "none"
+    hyperdiffusion_m4_s: float = 0.0
+    cfl_number: float = CFL_NUMBER
     dt_snapshots: Optional[float] = None
     snapshot_mode: str = "count"
     n_snapshots: Optional[int] = DEFAULT_N_SNAPSHOTS
@@ -218,7 +281,7 @@ class SWERunConfig:
                 "scenario 'williamson5' owns its terrain (the canonical "
                 f"cone {W5_TOPOGRAPHY!r}); SWERunConfig.resolve wires it "
                 "automatically")
-        if self.topography != "mountain":
+        if self.topography not in _MOUNTAINS:
             given = [name for name in _MOUNTAIN_PARAM_FIELDS
                      if getattr(self, name) is not None]
             if given:
@@ -254,6 +317,9 @@ class SWERunConfig:
             if not -360.0 <= lon <= 360.0:
                 raise ValueError(
                     f"mountain_lon_deg must be in [-360, 360], got {lon}")
+            if self.topography == "cone" and abs(lat) + self.mountain_width_deg > 90.0:
+                raise ValueError("a cone must not reach a pole: |mountain_lat_deg| + "
+                                 "mountain_width_deg must be <= 90")
 
         duration = _require_finite_positive("duration_days", self.duration_days)
         t_end = duration * SECONDS_PER_DAY
@@ -266,6 +332,8 @@ class SWERunConfig:
         _require_finite_positive("mean_depth_m", self.mean_depth_m)
         if self.day_hours != math.inf:
             _require_finite_positive("day_hours", self.day_hours)
+
+        self._check_physics()
 
         if self.snapshot_mode == "interval":
             if self.dt_snapshots is None:
@@ -291,6 +359,34 @@ class SWERunConfig:
             raise ValueError(f"unknown plot types: {sorted(unknown_plots)}")
         if list(self.plots) != [p for p in SWE_PLOT_TYPES if p in self.plots]:
             raise ValueError("plots must be deduplicated and in canonical order")
+
+    def _check_physics(self) -> None:
+        if self.radius_m is not None:
+            _require_finite_positive("radius_m", self.radius_m)
+        _require_finite_number("axis_angle_deg", self.axis_angle_deg)
+        _require_finite_nonneg("hyperdiffusion_m4_s", self.hyperdiffusion_m4_s)
+        _require_finite_positive("cfl_number", self.cfl_number)
+        if self.wind not in SWE_WINDS:
+            raise ValueError(f"wind must be one of {SWE_WINDS}, got {self.wind!r}")
+        if self.forcing not in SWE_FORCINGS:
+            raise ValueError(
+                f"forcing must be one of {SWE_FORCINGS}, got {self.forcing!r}")
+        if (self.scenario in SWE_FLOW_SCENARIOS) != (self.initial_parameters is not None):
+            raise ValueError(
+                f"initial parameters belong to the scenarios {sorted(SWE_FLOW_SCENARIOS)}; "
+                "SWERunConfig.resolve fills them in")
+        if self.forcing == "translating_low" and self.scenario != "translating_low":
+            raise ValueError("forcing 'translating_low' maintains the scenario of the same "
+                             "name and takes its parameters")
+        if self.forcing != "none" and self.wind == "prescribed":
+            raise ValueError("a forcing needs an evolving wind")
+        if self.scenario == "williamson5" and (self.radius_m is not None
+                                               or self.axis_angle_deg != 0.0):
+            raise ValueError("scenario 'williamson5' fixes its own sphere and axis; scale the "
+                             "sphere with radius_earth_units")
+        if self.axis_angle_deg != 0.0 and self.scenario in ("williamson2",):
+            raise ValueError("scenario 'williamson2' is the alpha = 0 flow; use 'solid_body' "
+                             "for a tilted axis")
 
     # ------------------------------------------------------------------
 
@@ -330,11 +426,15 @@ class SWERunConfig:
             if "mean_depth_m" not in explicit:
                 settings["mean_depth_m"] = W5_MEAN_DEPTH_M
 
+        if settings["radius_m"] is not None and "radius_earth_units" in explicit:
+            raise ValueError("give the radius as radius_m (an exact sphere) or as "
+                             "radius_earth_units, not both")
+
         # Resolve the mountain parameters: defaults apply only when the
         # mountain preset is selected; supplying them with a flat bottom is
         # an error (caught by __post_init__, with an early clear message
         # here for the common CLI path).
-        if settings["topography"] == "mountain":
+        if settings["topography"] in _MOUNTAINS:
             mountain_defaults = {
                 "mountain_height_m": DEFAULT_MOUNTAIN_HEIGHT_M,
                 "mountain_lat_deg": DEFAULT_MOUNTAIN_LAT_DEG,
@@ -350,7 +450,14 @@ class SWERunConfig:
             if given:
                 raise ValueError(
                     f"mountain parameter(s) {given} require "
-                    "--topography mountain")
+                    "--topography mountain or cone")
+
+        if settings["scenario"] in SWE_FLOW_SCENARIOS:
+            cls._resolve_flow(settings, explicit)
+        elif settings["initial_parameters"]:
+            raise ValueError(
+                f"scenario {settings['scenario']!r} takes no --initial parameters; "
+                f"{sorted(SWE_FLOW_SCENARIOS)} do")
 
         duration_days = _require_finite_positive(
             "duration_days", settings["duration_days"])
@@ -385,6 +492,32 @@ class SWERunConfig:
 
         return cls(dt_snapshots=dt, snapshot_mode=snapshot_mode,
                    n_snapshots=n, plots=plots, **settings)
+
+    @staticmethod
+    def _resolve_flow(settings: dict, explicit: Mapping) -> None:
+        """Fill in a flow scenario's parameters and the mean depth they imply."""
+        from tropoi.spatial.williamson_flows import mean_height, resolve_parameters
+
+        name = settings["scenario"]
+        if "mean_depth_m" in explicit:
+            raise ValueError(
+                f"scenario {name!r} prescribes the height itself, so the mean depth "
+                "follows from it; set the scenario's gh0 or h0 instead of --mean-depth")
+        if settings["topography"] not in ("flat", "cone") or (
+                settings["topography"] == "cone" and name != "solid_body"):
+            raise ValueError(f"scenario {name!r} needs a flat bottom"
+                             + (" or a cone" if name == "solid_body" else ""))
+        _require_finite_positive("gravity", settings["gravity"])
+        sphere = flow_sphere(settings)
+        p = resolve_parameters(name, dict(settings["initial_parameters"] or {}), sphere)
+        settings["initial_parameters"] = tuple(sorted(p.items()))
+        depth = mean_height(name, p, sphere)
+        if settings["topography"] == "cone":        # the flow's height is the free surface
+            depth -= _w5_cone_mean_height_m(
+                float(settings["mountain_height_m"]), float(settings["mountain_lat_deg"]),
+                math.radians(settings["mountain_width_deg"]))
+        settings["mean_depth_m"] = _require_finite_positive(
+            f"mean depth of scenario {name!r}", depth)
 
     @staticmethod
     def _resolve_plots(requested, no_plots, *,
@@ -469,6 +602,27 @@ class SWERunConfig:
             "snapshot_times": self.snapshot_times_seconds(),
             "plots": list(self.plots),
         }
+        if self.radius_m is not None:
+            from tropoi.spatial.specification import PlanetSpec
+            del config["radius_earth_units"]
+            config["planet"] = PlanetSpec.ideal_sphere(
+                self.radius_m, self.day_hours * 3600.0).to_dict()
+        if self.initial_parameters is not None:
+            config["initial_parameters"] = dict(self.initial_parameters)
+        for name in ("axis_angle_deg", "wind", "forcing", "hyperdiffusion_m4_s",
+                     "cfl_number"):
+            if getattr(self, name) != SWE_BASE_DEFAULTS[name]:
+                config[name] = getattr(self, name)
+        if self.topography == "cone":
+            # Recorded as the format's one cone kind, which saved-run readers
+            # rebuild from these parameters.
+            config.update({
+                "topography": W5_TOPOGRAPHY,
+                "w5_cone_height_m": self.mountain_height_m,
+                "w5_cone_lat_deg": self.mountain_lat_deg,
+                "w5_cone_lon_deg": self.mountain_lon_deg,
+                "w5_cone_radius_rad": math.radians(self.mountain_width_deg),
+                "w5_projection": W5_PROJECTION_POLICY})
         if self.topography == "mountain":
             config["topography"] = self.topography
             config["mountain_height_m"] = self.mountain_height_m
@@ -512,8 +666,8 @@ class SWERunConfig:
         else:
             lines.append(f"  nlat x nlon         {self.nlat} x {self.nlon} "
                          "(Gauss-Legendre latitudes x uniform longitudes)")
-        if self.topography == "mountain":
-            topo = (f"mountain (h={self.mountain_height_m:g} m at "
+        if self.topography in _MOUNTAINS:
+            topo = (f"{self.topography} (h={self.mountain_height_m:g} m at "
                     f"lat {self.mountain_lat_deg:g} deg, "
                     f"lon {self.mountain_lon_deg:g} deg, "
                     f"width {self.mountain_width_deg:g} deg)")
@@ -528,7 +682,9 @@ class SWERunConfig:
             f"  scenario            {self.scenario}",
             f"  topography          {topo}",
             f"  day length          {day}",
-            f"  radius              {self.radius_earth_units:g} Earth radii",
+            (f"  radius              {self.radius_earth_units:g} Earth radii"
+             if self.radius_m is None else
+             f"  radius              {self.radius_m:.10g} m (exact sphere)"),
             f"  gravity             {self.gravity:g} m/s^2",
             f"  mean depth          {self.mean_depth_m:g} m "
             f"(Phi0 = {self.gravity * self.mean_depth_m:g} m^2/s^2)",
@@ -537,6 +693,20 @@ class SWERunConfig:
             f"  plots               {', '.join(self.plots) if self.plots else 'none'}",
             f"  output base         {out}",
         ]
+        if self.initial_parameters is not None:
+            lines.insert(lines.index(f"  topography          {topo}"),
+                         "  initial parameters  " + ", ".join(
+                             f"{k}={v!r}" for k, v in self.initial_parameters))
+        if self.axis_angle_deg:
+            lines.append(f"  axis angle          {self.axis_angle_deg!r} deg from the pole")
+        if self.wind != "evolving":
+            lines.append("  wind                prescribed (only the thickness evolves)")
+        if self.forcing != "none":
+            lines.append(f"  forcing             {self.forcing}")
+        if self.hyperdiffusion_m4_s:
+            lines.append(f"  hyperdiffusion      {self.hyperdiffusion_m4_s:g} m^4/s")
+        if self.cfl_number != CFL_NUMBER:
+            lines.append(f"  CFL number          {self.cfl_number:g}")
         if self.scenario == "williamson5":
             # Effective free-surface reference h0 = H + C/(3g) + mean(h_s)
             # with C from the RESOLVED planet (radius scaling, rotation), so

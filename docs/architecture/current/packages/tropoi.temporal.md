@@ -59,6 +59,7 @@ flowchart LR
     p_tropoi_orun_oradiative["package run.radiative"]
     p_tropoi_orun_oswe["package run.swe"]
     p_tropoi_ospatial["package spatial"]
+    p_tropoi_ospatial_oinitialization["package spatial.initialization"]
     p_tropoi_ospatial_ostates["package spatial.states"]
     p_tropoi_ospatial_oterrain["package spatial.terrain"]
     p_tropoi_ospatial_otransforms["package spatial.transforms"]
@@ -95,6 +96,7 @@ flowchart LR
     n_tropoi_otemporal_oleapfrog__native -->|1| p_tropoi_otemporal_onative
     n_tropoi_otemporal_oleapfrog__native -.->|1| p_tropoi_otemporal_otendencies
     n_tropoi_otemporal_omodels -.->|5| p_tropoi_ospatial
+    n_tropoi_otemporal_omodels -.->|1| p_tropoi_ospatial_oinitialization
     n_tropoi_otemporal_omodels -.->|1| p_tropoi_ospatial_oterrain
     n_tropoi_otemporal_omodels -.->|2| p_tropoi_otemporal_otendencies
     n_tropoi_otemporal_osemi__implicit -->|3| p_tropoi_ospatial
@@ -119,6 +121,7 @@ flowchart LR
     class p_tropoi_orun_oradiative other
     class p_tropoi_orun_oswe other
     class p_tropoi_ospatial other
+    class p_tropoi_ospatial_oinitialization other
     class p_tropoi_ospatial_ostates other
     class p_tropoi_ospatial_oterrain other
     class p_tropoi_ospatial_otransforms other

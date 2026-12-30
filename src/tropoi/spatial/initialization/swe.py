@@ -32,11 +32,12 @@ from __future__ import annotations
 import math
 
 import cupy as cp
+import numpy as np
 
 from typing import TYPE_CHECKING
 
 from tropoi.spatial.states.shallow_water import ShallowWaterState
-from tropoi.spatial.truncation import require_scenario_support
+from tropoi.spatial.truncation import product_truncation_cut, require_scenario_support
 from tropoi.spatial.williamson5 import W5_U0_MS
 
 if TYPE_CHECKING:  # annotation only: the factories read model attributes
@@ -169,6 +170,77 @@ def _williamson5(model: ShallowWaterModel) -> ShallowWaterState:
     return state
 
 
+# ---------------------------------------------------------------------------
+# Analytic flow families (tropoi.spatial.williamson_flows)
+# ---------------------------------------------------------------------------
+
+def _product_points(model: ShallowWaterModel):
+    sh = model.so.backend.product_space(model.so.product_quadrature).sh
+    return sh, cp.asnumpy(sh.longitudes), cp.asnumpy(sh.latitudes)
+
+
+def flow_state(name: str, model: ShallowWaterModel, parameters,
+               t: float = 0.0) -> tuple[ShallowWaterState, dict]:
+    """A flow family's state at time ``t``, and its truncation error.
+
+    The analytic wind and height are sampled on the product grid and analyzed
+    through the retained degree of nonlinear products (the 2/3 cut) only.
+    Nothing advects a coefficient above that cut, so one left there would stay
+    in place for the whole run. The error is the relative L2 distance between
+    the analytic fields and the state, on the product grid.
+    """
+    from tropoi.spatial.environment import Sphere
+    from tropoi.spatial.williamson_flows import FLOWS
+
+    sh, lon, lat = _product_points(model)
+    sphere = Sphere(model.R, model.Omega, model.gravity, model.axis_angle)
+    u, v, h = (cp.asarray(x) for x in FLOWS[name].fields(lon, lat, t, parameters, sphere))
+    zeta, delta = model.so.vector_curl_div_spectral(u, v)
+    phi = model.gravity * sh.transform(h - model.mean_depth)
+    cut = product_truncation_cut(model.l_max)
+    phi[cut + 1:, :] = 0.0
+    phi[:, cut + 1:] = 0.0
+    state = ShallowWaterState.from_fields(zeta, delta, phi)
+    state.coeffs[:, 0, 0] = 0.0
+    w = cp.asarray(sh.weights)
+    coslat = cp.maximum(cp.asarray(np.cos(lat)), 1e-8)
+    us, vs = model._wind_from(sh, coslat, *model.helmholtz(state))
+    hs = model.mean_depth + sh.inv_transform(state.coeffs[2]).real / model.gravity
+
+    def norm(*fields):
+        return float(cp.sqrt(sum(cp.sum(w * f * f) for f in fields)))
+
+    error = {"height": norm(hs - h) / norm(h),
+             "wind": norm(us - u, vs - v) / max(norm(u, v), 1e-300)}
+    if model.has_topography:
+        state.coeffs[2] -= model.phi_s_anom_lm
+    model.validate_state(state, context=f"{name} initial condition")
+    return state, error
+
+
+def translating_low_tendency(model: ShallowWaterModel, parameters) -> cp.ndarray:
+    """The translating low's forcing at t = 0 as a (3, L+1, L+1) tendency.
+
+    The momentum forcing is evaluated from its analytic expressions on the
+    product grid, as the paper asks, and only then turned into vorticity and
+    divergence.
+    """
+    from tropoi.spatial.environment import Sphere
+    from tropoi.spatial.williamson_flows import translating_low_forcing
+
+    sh, lon, lat = _product_points(model)
+    sphere = Sphere(model.R, model.Omega, model.gravity)
+    fu, fv, fphi = (cp.asarray(x) for x in
+                    translating_low_forcing(lon, lat, 0.0, parameters, sphere))
+    curl, div = model.so.vector_curl_div_spectral(fu, fv)
+    out = cp.stack([curl, div, sh.transform(fphi)])
+    cut = product_truncation_cut(model.l_max)
+    out[:, cut + 1:, :] = 0.0
+    out[:, :, cut + 1:] = 0.0
+    out[:, 0, :] = 0.0
+    return out
+
+
 SWE_INITIAL_CONDITIONS = {
     "rest": _rest,
     "gravity_wave": _gravity_wave,
@@ -178,6 +250,7 @@ SWE_INITIAL_CONDITIONS = {
 
 
 def make_swe_ic(name: str, model: ShallowWaterModel) -> ShallowWaterState:
+    """A fixed scenario's state; the parameterized flows are :func:`flow_state`'s."""
     if name not in SWE_INITIAL_CONDITIONS:
         raise ValueError(
             f"Unknown swe initial condition: {name}. "

@@ -34,7 +34,7 @@ from tropoi.representation.archive.initial_state import InitialState
 from tropoi.run.bve.config import (DEFAULT_N_SNAPSHOTS, BVERunConfig,
                                    scientific_config_subset)
 from tropoi.spatial.specification import DiscretizationSpec
-from tropoi.temporal.integration import (SECONDS_PER_DAY,
+from tropoi.temporal.integration import (CFL_NUMBER, SECONDS_PER_DAY,
                                          _require_finite_nonneg,
                                          _require_finite_positive,
                                          count_snapshot_times,
@@ -60,6 +60,8 @@ class CustomRunConfig:
     n_snapshots: Optional[int]
     dt_snapshots: Optional[float]
     viscosity: float = 0.0
+    hyperdiffusion_m4_s: float = 0.0
+    cfl_number: float = CFL_NUMBER
     plots: tuple[str, ...] = ()
     out: str = "runs"
     experiment: Optional[str] = None
@@ -80,6 +82,8 @@ class CustomRunConfig:
                 snapshot_interval_s: Optional[float] = None,
                 discretization: Optional[DiscretizationSpec] = None,
                 viscosity: Optional[float] = None,
+                hyperdiffusion_m4_s: Optional[float] = None,
+                cfl_number: Optional[float] = None,
                 plots: Optional[Sequence[str]] = None,
                 out: str = "runs",
                 experiment: Optional[str] = None,
@@ -91,7 +95,9 @@ class CustomRunConfig:
         (no silent truncation or padding). ``n_snapshots`` (count mode,
         default 5) and ``snapshot_interval_s`` (interval mode) are mutually
         exclusive, with the preset semantics. ``viscosity`` (m^2/s) is the
-        BVE's optional Laplacian viscosity and is rejected for the SWE.
+        BVE's optional Laplacian viscosity and is rejected for the SWE;
+        ``hyperdiffusion_m4_s`` (-nu del^4) and ``cfl_number`` are the SWE's
+        and are rejected for the BVE.
         ``plots`` selects image products (``"diagnostics"``,
         ``"snapshots"``, ``"summary"`` or ``"all"``); none by default.
         """
@@ -119,8 +125,16 @@ class CustomRunConfig:
         if initial_state.solver == "swe" and viscosity != 0.0:
             raise ValueError(
                 "viscosity applies to the BVE only; the shallow-water runs "
-                "are inviscid")
+                "take hyperdiffusion_m4_s")
         viscosity = float(_require_finite_nonneg("viscosity", viscosity))
+        if initial_state.solver != "swe" and not (
+                hyperdiffusion_m4_s is None and cfl_number is None):
+            raise ValueError("hyperdiffusion_m4_s and cfl_number apply to the "
+                             "shallow-water runs only")
+        nu4 = _require_finite_nonneg(
+            "hyperdiffusion_m4_s", 0.0 if hyperdiffusion_m4_s is None else hyperdiffusion_m4_s)
+        cfl = _require_finite_positive(
+            "cfl_number", CFL_NUMBER if cfl_number is None else cfl_number)
 
         duration = _require_finite_positive("duration_days", duration_days)
         t_end = duration * SECONDS_PER_DAY
@@ -157,6 +171,7 @@ class CustomRunConfig:
         return cls(initial_state=initial_state, discretization=discretization,
                    duration_days=duration, snapshot_mode=mode, n_snapshots=n,
                    dt_snapshots=dt, viscosity=viscosity,
+                   hyperdiffusion_m4_s=float(nu4), cfl_number=float(cfl),
                    plots=resolved_plots, out=str(out), experiment=experiment,
                    overwrite=bool(overwrite))
 
@@ -185,6 +200,10 @@ class CustomRunConfig:
         })
         if self.solver == "bve":
             config["viscosity"] = self.viscosity
+        if self.hyperdiffusion_m4_s:
+            config["hyperdiffusion_m4_s"] = self.hyperdiffusion_m4_s
+        if self.cfl_number != CFL_NUMBER:
+            config["cfl_number"] = self.cfl_number
         return config
 
     def scientific_config_dict(self) -> dict:
@@ -204,6 +223,10 @@ class CustomRunConfig:
                 f"  fluid layer         g = {state.fluid.gravity_m_s2:g} m/s^2,"
                 f" H = {state.fluid.mean_depth_m:g} m")
             lines.append(f"  topography          {state.topography.preset}")
+            if self.hyperdiffusion_m4_s:
+                lines.append(f"  hyperdiffusion      {self.hyperdiffusion_m4_s:g} m^4/s")
+            if self.cfl_number != CFL_NUMBER:
+                lines.append(f"  CFL number          {self.cfl_number:g}")
         else:
             lines.append(f"  viscosity           {self.viscosity:g} m^2/s")
         return lines

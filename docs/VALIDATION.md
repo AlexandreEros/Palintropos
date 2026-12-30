@@ -1,19 +1,22 @@
 # Validation
 
 This document collects Palintropos's current validation evidence: the Rossby–Haurwitz
-backend comparison, the Williamson-5 shallow-water intercomparison against an
-external reference model, conservation diagnostics, the geodesic-vs-Gauss
+backend comparison, the Williamson (1992) shallow-water suite, the Williamson-5
+intercomparison against an external reference model, conservation diagnostics, the geodesic-vs-Gauss
 quadrature discussion, orientation/rotation-equivalence tests, and the known
 numerical risks that remain open.
 
-> **Standing under the reproducibility policy.** Every result on this page
+> **Standing under the reproducibility policy.** The
+> [Williamson suite](#williamson-1992-shallow-water-suite)'s cases 1–6 ran through the
+> current framework from commands that state every input; case 7 also needs an external
+> file, and the audit does not classify the suite yet. Every other result on this page
 > is historical evidence about the implementation and execution path that
 > produced it. Under the [reproducibility policy](REPRODUCIBILITY.md) of
-> 11 December 2026, none of these results yet validates the current general
-> simulator. No capsule records a fully expanded canonical invocation, and
+> 11 December 2026, none of those yet validates the current general
+> simulator. No capsule of theirs records a fully expanded canonical invocation, and
 > Held–Suarez, radiative and airless runs went through model-specific
 > programs. The [audit](validation/REPRODUCIBILITY-AUDIT.md) classifies each
-> claim. The current framework has not been evaluated against these
+> claim. The current framework has not been evaluated against those
 > benchmarks.
 
 > **Reading guide.** The **Gauss latitude–longitude backend is the stronger
@@ -85,6 +88,23 @@ grid, backend-native 32-step sequence. Both use `L=21`, 24 h rotation,
 `ν=0`, one day, 6 h snapshots. These are not the matched-timestep five-day
 numbers in the table; full manifests are preserved in
 [figure provenance](assets/provenance.json).*
+
+## Williamson (1992) shallow-water suite
+
+All seven cases run through `tropoi run swe`, on the paper's exact sphere, at
+several resolutions. The paper defines error norms and no tolerances, so these are
+measurements without a verdict.
+[**Report, commands and numbers**](validation/williamson-suite.md).
+
+| Case | Compared with | At the T63 grid |
+|---|---|---|
+| 1. Advected cosine bell | exact | harmonics turn at −*m* u₀/*a* for every degree; the frequency error (≤ 2.6×10⁻⁶) is RK4's own |
+| 2. Steady zonal flow | exact | height ℓ₂ ≤ 1.5×10⁻¹⁴ after 5 days, at four angles |
+| 3. Steady compact jet | exact | height ℓ₂ 5.2×10⁻¹⁰ after 5 days; spectral convergence |
+| 4. Forced translating low | exact | height ℓ₂ 2.2×10⁻⁴ and 2.4×10⁻⁴ after 5 days; about 10⁻⁸ or less at L95 |
+| 5. Isolated mountain | MRI-JMA | see the next section; reproduced from composed inputs |
+| 6. Rossby–Haurwitz wave | MRI-JMA | within the reference's own spread to day 6; not converged after day 7 |
+| 7. Analysed 500 hPa state | NCAR T42 | 1.39 m rms at day 1; no external reference after that |
 
 ## Williamson test case 5 — MRI-JMA intercomparison
 
