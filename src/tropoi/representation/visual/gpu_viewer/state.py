@@ -611,7 +611,7 @@ class State:
                 self.rng[c] = list(old.rng[c])
         top, whole = self.full_band(), old.full_band()
         self.band = {c: top[c] if v == whole[c] else [min(k, top[c][1]) for k in v] for c, v in old.band.items()}
-        self.value["mode"] = float(min(old.value["mode"], top["mode"][1]))
+        self.value["mode"] = float(min(old.value["mode"], top["mode"][1])) if self.archive.nlev else old.value["mode"]      # for the next run
         self.placed = set(old.placed)
         self._views, self._logs = dict(old._views), copy.deepcopy(old._logs)
         self.detrend, self.clock = old.detrend, self.clock.using(old.clock.chosen)

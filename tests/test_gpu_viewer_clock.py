@@ -280,6 +280,17 @@ def test_a_quantity_without_modes_keeps_the_choice_for_the_next():
     assert dim.part(s, "mode") == "y"
 
 
+def test_a_mode_goes_to_the_next_run_and_past_one_without_levels():
+    s = State(BEN2)
+    dim.assign(s, "mode", "slice")
+    s.set_frac("vertical", 3 / 39)
+    flat, back = State(RUNS["W5"]), State(BEN2)
+    flat.keep(s)
+    assert not flat.modal and "vertical_domain" not in flat.selection()
+    back.keep(flat)
+    assert back.selection()["mode"] == dict(role="fixed", value=3) and "mode" in back.placed
+
+
 def test_amplitudes_have_signs_and_squares_a_logarithm():
     s = State(BEN2)
     dim.assign(s, "mode", "slice")
