@@ -21,7 +21,7 @@ from tropoi.representation.visual.gpu_viewer import display
 from tropoi.representation.visual.gpu_viewer import globe, menus
 from tropoi.representation.visual.gpu_viewer.archive import GpuArchive, Search, gauss_nodes, triangle
 from tropoi.representation.visual.gpu_viewer.dimensions import EIGHT, SPECTRAL
-from tropoi.representation.visual.gpu_viewer.engine import QUANTITIES, Engine, SelectionError, in_range, layer_weights, make_plan
+from tropoi.representation.visual.gpu_viewer.engine import QUANTITIES, Engine, SelectionError, in_range, layer_weights, lut_phase, make_plan
 
 
 def check_display(info, log):
@@ -92,6 +92,12 @@ def check_kernels(eng, log):
     eng.present_contours(cp.asarray(np.full_like(f, 0.0)), ident(pw), ident(ph), out, sheet, limits=(-1.0, 1.0),
                          interval=1.0)
     assert len(np.unique(eng.fetch(out))) == 1 and (eng.fetch(sheet)[..., 0] < 0).all(), "no line in a uniform field"
+    # complex values: the key beside the plot has the colours the kernel gives (magnitude up, argument along)
+    m, a = np.meshgrid((np.arange(ph) + 0.5) / ph, (np.arange(pw) + 0.25) / pw * 360 - 180, indexing="ij")
+    eng.present_phase(cp.asarray(np.stack([m, a]).astype(np.float32)), *(cp.arange(k, dtype=cp.int32) for k in (pw, ph)), out, limits=(0.0, 1.0))
+    key = display.phase_key(lut_phase(), ph, pw)
+    off = max(int(np.abs((eng.fetch(out) >> k & 255).astype(int) - (key >> k & 255).astype(int)).max()) for k in (0, 8, 16))
+    log(f"complex values: the key beside the plot against the kernel: largest difference {off} of 255 in any channel")
     v = np.sin(np.linspace(0, 6, 40)).astype(np.float32)
     v[20] = np.nan
     pos = ((np.arange(40) + 0.5) * pw / 40).astype(np.float32)
@@ -1243,6 +1249,8 @@ class Texts(Drive):
         words = {**dict.fromkeys(self.canvas.boxes(), "an icon"), **self.canvas.words()}
         for k, (text, width, room) in self.canvas.cut.items():
             self.faults.setdefault(f"{'/'.join(k)} needs {width} of {room:.0f} px: {text!r}", where)
+        for k in self.canvas.twice:
+            self.faults.setdefault(f"{'/'.join(k)} is the name of two things: only the last is on screen", where)
         at = {k: Box(*b) for k, b in self.canvas.boxes().items()}
         menu = self.sheet()
         if menu is not None:                        # it lies over what is under it
@@ -1267,7 +1275,46 @@ class Texts(Drive):
                 self.look(f"{where}, {k}")
                 self.shut()
 
+    def units(self, st, s, key):
+        """Times in every unit, on the timeline, on axes, in the line above the plot and in the menus."""
+        flat, quantity = dict(vertical="slice", latitude="y", longitude="x"), s.quantity
+        for unit in s.clock.units():
+            s.clock = s.clock.using(unit.id)
+            for periodic in (False, True):
+                if s.set_frequency(periodic) or s.periodic != periodic:
+                    continue
+                views = (dict(flat, time="reduce", frequency="slice"), dict(flat, time="slice", frequency="slice"),
+                         dict(time="reduce", frequency="x", vertical="slice", latitude="y", longitude="reduce"),
+                         dict(time="x", frequency="y", vertical="slice", latitude="slice", longitude="slice")) if periodic else (
+                         dict(flat, time="slice"), dict(flat, time="reduce"), dict(time="x", vertical="slice", latitude="y", longitude="slice"),
+                         dict(time="y", vertical="slice", latitude="slice", longitude="x"), dict(time="x", vertical="slice", latitude="slice", longitude="slice"))
+                for roles in views:
+                    s.chosen.update(roles)
+                    s.settle()
+                    self.press(key.F1)
+                    self.look(f"in {unit.name}, {roles}")
+                self.menus(f"in {unit.name}")
+            s.set_frequency(False)
+            if s.archive.fields and "zeta" in s.archive.fields:
+                s.set_quantity("kinetic_energy")
+                s.set_domain("spectral")
+                s.chosen.update(time="slice", vertical="slice", latitude="x", longitude="reduce")
+                s.op["longitude"] = "mean"
+                s.settle()
+                for _ in range(3):
+                    self.look(f"in {unit.name}, the cascade")
+                self.menus(f"in {unit.name}, the cascade")
+                s.set_domain("grid")
+                s.set_quantity(quantity)
+        s.clock = s.clock.using("")
+
     def every(self, st, s, key):
+        if self.part in ("", "units"):
+            self.units(st, s, key)
+        if self.part != "units":
+            self.each(st, s, key)
+
+    def each(self, st, s, key):
         self.click("domain:spectral")
         spectral = {q.id for q in s.quantities()}
         self.click("domain:grid")

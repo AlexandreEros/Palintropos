@@ -10,7 +10,8 @@ from . import periods
 from .archive import nearest_node
 from .catalog import COORDS, QUANTITIES, SPECTRA
 from .clock import Clock
-from .figures import latitude_text, longitude_text, small, surface_text
+from .display import time_power
+from .figures import latitude_text, longitude_text, small, surface_text, unit_text
 from .surfaces import SURFACES, surface
 
 MODELS = dict(swe="Shallow water", pe="Primitive equations", bve="Barotropic vorticity")
@@ -46,7 +47,8 @@ def value_text(s, c) -> tuple:
         if f == 0:
             return "Mean", "of the window"
         way = "" if not s.spectral else "eastward, " if f > 0 else "westward, "
-        return s.clock.length(1 / abs(f), long=True), way + status_text(s, f)
+        status = status_text(s, f)
+        return s.clock.length(1 / abs(f), long=True), way + (status.replace("between ", "").replace(" and ", " to ") if way else status)
     if c == "time" and s.periodic:             # the place of the window
         w = periods.windows(info.times, s.selection())
         a, b = (s.clock.number(info.times[i]) for i in (w.starts[0], w.starts[0] + w.n - 1))
@@ -307,7 +309,7 @@ def axis_note(spec, clock=Clock()) -> str:
         return (f"← westward (−) · period, {clock.unit.short} · eastward (+) →" if spec["signed"] else
                 f"as period, {unit}, logarithmic")
     if c == "time":
-        return clock.unit.name
+        return unit_text(clock.unit.name, time_power(spec, clock))
     if c in ("degree", "order"):
         return ("total" if c == "degree" else "zonal") + " wavenumber, logarithmic"
     return spec["label"].partition("(")[2].rstrip(")")

@@ -32,7 +32,7 @@ from . import periods
 from .archive import native_nodes
 from .catalog import COORDINATES, QUANTITIES, coordinates, has_vertical, waves
 from .clock import Clock
-from .figures import latitude_text, level_text, longitude_text, power_label, surface_unit, tick_text, tidy
+from .figures import latitude_text, level_text, longitude_text, power_label, surface_unit, tick_text, tidy, unit_text
 from .overlays import nice_step
 from .surfaces import SURFACES, surface
 
@@ -380,6 +380,17 @@ def dial(f, v, w: int, h: int, frac, slowest: float = 0.0):
     return np.rint(255 * np.clip(top[None, :] - up, 0.0, 1.0)).astype(np.uint8)
 
 
+def phase_key(hues, n, width) -> np.ndarray:
+    """The colours of complex values (engine.present_phase): magnitude from the least at the bottom row to the greatest at the
+    top, every argument from -180 to 180 degrees along the row; (n, width) RGBA words, the first row the lowest."""
+    a = ((np.arange(n) + 0.5) / n)[:, None]
+    hue, out = np.asarray(hues)[np.arange(width) * len(hues) // width], np.uint32(0xFF000000)
+    for shift in (0, 8, 16):
+        full = (hue >> shift & 255).astype(float)
+        out = out | (242 + a * (full - 242) + 0.5).astype(np.uint32) << np.uint32(shift)
+    return out
+
+
 def period_ticks(spec, npx: int, gap: float, clock=Clock()):
     """(pixel, text) of round periods, in the unit of ``clock``, along an axis of frequency and of the ``names`` on it; of a signed
     one, on both sides of 0."""
@@ -397,6 +408,8 @@ def period_ticks(spec, npx: int, gap: float, clock=Clock()):
                 d = sign / P if signed else -math.log(P)
                 if min(d0, d1) <= d <= max(d0, d1):
                     groups[0 if m == 1 else 1 if m in (2, 5) else 2].append(((d - d0) / (d1 - d0) * npx, clock.length(P, bare=True) + (" E" if sign > 0 else " W") * signed))
+    if clock.unit.id == "s" and gap > 30:              # side by side, "3 × 10⁵" is wider than a number of days
+        gap *= 1.4
     still = -d0 / (d1 - d0) * npx if signed else 0     # the fast ones first, which lie apart
     out = []
     for d, text in sorted(spec["names"], key=lambda n: n[1] == "fitted"):
@@ -409,9 +422,15 @@ def period_ticks(spec, npx: int, gap: float, clock=Clock()):
     return sorted(out)
 
 
-def ticks(spec, npx: int, max_ticks: int = 8, gap: float = 38, clock=Clock()):
-    """(pixel, text) ticks along an axis; ``gap``: pixels between those of frequency;
-    times are in the unit of ``clock``."""
+def time_power(spec, clock) -> int:
+    """The power of ten that the ticks of an axis of time are in: 0, or a multiple of 3 for numbers of six digits and more."""
+    top = max(abs(d) for d in spec["range"]) / clock.unit.seconds
+    return 3 * math.floor(math.log10(top) / 3) if top >= 1e5 else 0
+
+
+def ticks(spec, npx: int, max_ticks: int = 8, gap: float = 38, clock=Clock(), alone=False):
+    """(pixel, text) ticks along an axis; ``gap``: pixels between those of frequency; times are in the unit of ``clock``, and
+    in the power of ten that stands beside the axis (wording.axis_note), or with it where they are ``alone``."""
     c = spec["coordinate"]
     d0, d1 = spec["range"]
 
@@ -433,10 +452,12 @@ def ticks(spec, npx: int, max_ticks: int = 8, gap: float = 38, clock=Clock()):
                 groups[{0: 0, 1: 0, 2: 1, 5: 1, 3: 2, 7: 2}.get(int(str(n)[0]), 3)].append((px(d), f"{n}"))
         out += spaced(groups, 26)
     elif c == "time":
-        unit = clock.unit.seconds
+        e = time_power(spec, clock)
+        unit = clock.unit.seconds * 10.0 ** e
+        after = f" × {unit_text('', e)}" if e and alone else ""
         t0, t1 = d0 / unit, d1 / unit
-        step = nice_step(max(t1 - t0, 1e-9) / max_ticks)
-        out += [(px(k * step * unit), tick_text(k * step, step))
+        step = nice_step(max(t1 - t0, 1e-9 / 10.0 ** e) / max_ticks)
+        out += [(px(k * step * unit), tick_text(k * step, step) + after * bool(k))
                 for k in range(math.ceil(t0 / step - 1e-9), math.floor(t1 / step + 1e-9) + 1)]
     elif spec["scale"] == "linear":
         lo, hi = sorted((d0, d1))
@@ -456,6 +477,6 @@ def ticks(spec, npx: int, max_ticks: int = 8, gap: float = 38, clock=Clock()):
     return out
 
 
-__all__ = ["build", "crowded", "dial", "frequency_spec", "ticks", "value_ticks", "wavelength_ticks", "level_text", "nice_step", "axis_spec", "pixel_map",
+__all__ = ["build", "crowded", "dial", "frequency_spec", "ticks", "time_power", "value_ticks", "wavelength_ticks", "level_text", "nice_step", "axis_spec", "pixel_map",
            "pixel_bracket", "nearest_bracket", "line_geometry", "log_ticks", "axis_counts", "expanded_count", "SIGMA_SCALES",
            "DEFAULT_BUDGET", "has_vertical"]

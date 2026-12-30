@@ -9,8 +9,6 @@ from tropoi.representation.visual.gpu_viewer import display, periods, wording
 from tropoi.representation.visual.gpu_viewer.catalog import TWINS
 from tropoi.representation.visual.gpu_viewer.external import SOLVER
 
-DAY = 86400.0
-
 
 class Waves(Texts):
     def every(self, st, s, key):
@@ -48,7 +46,7 @@ class Waves(Texts):
         w = np.cos(np.radians(np.linspace(90, -90, power.shape[0])))
         mean = float((np.nanmean(power, 1) * w).sum() / w.sum()) * f[k]
         assert abs(mean / v[k] - 1) < 0.01, (mean, v[k])       # pixels against quadrature: a diagnostic of the same thing
-        self.log(f"the spectrum on the track peaks at {1 / f[k] / 86400:.3g} days; the map there has {mean / v[k]:.4f} of it")
+        self.log(f"the spectrum on the track peaks at {s.clock.length(1 / f[k])}; the map there has {mean / v[k]:.4f} of it")
 
         for f0, f1 in ((0.2, 0.8), (0.9, 0.5)):    # the track follows the pointer
             self.slide("slider:frequency", f0, f1)
@@ -388,8 +386,8 @@ class Beside(Drive):
             taken = s.pressure() if s.info.vertical != "level" else lv[np.abs(lv - s.pressure()).argmin()]
             assert s.periodic and abs(s.pressure() / want - 1) < 1e-3, (s.archive.label, s.pressure())
             f, v = st["dial"]
-            self.log(f"{s.archive.label}: {s.q.name} near {taken / 100:.0f} hPa, period on the track {1 / s.frequency() / DAY:.3g} days; "
-                     f"most variance per octave at {1 / f[v.argmax()] / DAY:.3g} days")
+            self.log(f"{s.archive.label}: {s.q.name} near {taken / 100:.0f} hPa, period on the track {s.clock.length(1 / s.frequency())}; "
+                     f"most variance per octave at {s.clock.length(1 / f[v.argmax()])}")
             for name, roles in (("band", dict(frequency="x", latitude="y", longitude="reduce")),
                                 ("map", dict(frequency="slice", latitude="y", longitude="x"))):
                 s.chosen.update(time="reduce", vertical="slice", **roles)

@@ -6,6 +6,7 @@ import math
 from dataclasses import replace
 from pathlib import Path
 
+import numpy as np
 import pytest
 
 from tropoi.cli.main import main
@@ -240,3 +241,15 @@ def test_the_unit_and_the_choices_go_to_the_next_run():
     new.keep(old)
     assert new.clock.unit.id == "sidereal", "W5 has no orbit on record"
     assert replace(new.clock, chosen="s").unit.id == "s"
+
+
+def test_long_times_in_seconds_have_their_power_beside_the_axis():
+    from tropoi.representation.visual.gpu_viewer import display, wording
+    s = State(BEN2)
+    seconds, axis = s.clock.using("s"), dict(coordinate="time", range=(s.info.times[0], s.info.times[-1]))
+    marks = display.ticks(axis, 700, clock=seconds)
+    assert wording.axis_note(axis, seconds) == "10⁶ seconds" and len(marks) > 3
+    for x, text in marks:
+        assert float(text) * 1e6 == pytest.approx(np.interp(x, (0, 700), axis["range"]), rel=1e-6)
+    assert all(text.endswith(" × 10⁶") for _, text in display.ticks(axis, 700, clock=seconds, alone=True) if text != "0")
+    assert wording.axis_note(axis, s.clock) == "sidereal days" and max(float(t) for _, t in display.ticks(axis, 700, clock=s.clock)) < 160

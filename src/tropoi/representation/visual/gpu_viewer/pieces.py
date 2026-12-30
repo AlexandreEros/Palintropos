@@ -265,7 +265,7 @@ class Plot(Piece):
             for y, text in ((flux.y + 6, "+"), (flux.cy, "0"), (flux.bottom - 6, "−")):
                 c.text("sign" + text, flux.x - 7, y, text, 8, SOFT, "right")
         states = s.info.times.size
-        c.text("run", run.x, run.y - 12, f"The same flux through the run, {s.clock.unit.name}" + (
+        c.text("run", run.x, run.y - 12, f"The same flux through the run, {axis_note(cascade.time_axis(s.info), s.clock)}" + (
             f": {got['done']} of {states} states computed" if got.get("done", states) < states else ""), 8, SOFT,
             room=run.w)
         for k, (y, text) in enumerate(display.ticks(cascade.time_axis(s.info), run.h, 3, clock=s.clock)):
@@ -393,22 +393,20 @@ class ColourBar(Piece):
 
         def strip(name, x, colours):
             """Colours from the bottom up, as RGBA words."""
-            rows = np.ascontiguousarray(colours.astype(np.uint32))[::-1, None].view(np.uint8).reshape(-1, 1, 4)
+            rows = np.ascontiguousarray(colours.astype(np.uint32)[::-1]).view(np.uint8).reshape(len(colours), -1, 4)
             c.raster(name, Box(x, bar.y, 17 if not phase else 13, n), rows, rows.tobytes())
 
         if phase:                              # both, since the plot has the one as strength and the other as hue
             hues = luts["phase"][np.arange(n) * luts["phase"].size // n]
-            a = (np.arange(n) + 0.5)[:, None] / n
-            grey = np.rint(np.array([242, 242, 242]) * (1 - a) + 70 * a).astype(np.uint32)
-            strip("magnitude", bar.x, 0xFF000000 | grey[:, 2] << 16 | grey[:, 1] << 8 | grey[:, 0])
-            strip("argument", bar.x + 32, hues)
+            strip("magnitude", bar.x, display.phase_key(luts["phase"], n, 13))
+            strip("argument", bar.x + 32, hues[:, None])
             for k, (f, text) in enumerate(((0.0, "−180°"), (0.25, "−90°"), (0.5, "0°"), (0.75, "90°"), (1.0, "180°"))):
                 y = bar.bottom - f * (n - 1)
                 c.rect(f"m{k}", (bar.x + 45, y, 3, 1), DIM)
                 c.text(f"mt{k}", bar.x + 50, min(max(y, bar.y + 5), bar.bottom - 5), text, 7, SOFT, room=at.px - bar.x - 52)
-            c.text("magnitude", bar.x + 23, bar.cy, "magnitude", 7.5, SOFT, "center", turn=-90)
+            c.text("of magnitude", bar.x + 23, bar.cy, "magnitude", 7.5, SOFT, "center", turn=-90)
             return
-        strip("colours", bar.x, contours.bar(fr["lut"], lims, n))
+        strip("colours", bar.x, contours.bar(fr["lut"], lims, n)[:, None])
         if fr["contour"]:
             ticks = contours.bar_ticks(lims, n, e=e)
         elif lay.get("log"):
@@ -517,7 +515,7 @@ class Track(Piece):
             value = value.removesuffix(" " + s.clock.unit.short)
             self.button("menu:clock", boxes["menu:clock"], s.clock.unit.name + " ▾", st["menu"] == "clock")
             c.text("big", x + 4, y - 11, value, 12.5, TEXT, bold=True, room=track.x - x - 20, shorten=True)
-            c.text("note", x + 112, y + 13, note, 7.5, SOFT, room=track.x - x - 126, brief=re.sub("window from |saved ", "", note), shorten=True)
+            c.text("note", x + 112, y + 13, note, 7.5, SOFT, room=track.x - x - 140, brief=re.sub("window from |saved ", "", note), shorten=True)
         else:
             c.text("big", x + 4, y - 11, ("Period " if k == "frequency" and sliced and value != "Mean" else "") + value, 12.5, TEXT, bold=True,
                    room=track.x - x - 20, shorten=True)
@@ -561,14 +559,14 @@ class Track(Piece):
             if lo < one and not s.spectral:
                 names.append((float(np.log(lo * one)) / 2, "fitted"))
             spec = dict(coordinate=k, signed=s.spectral, longest=1 / one, shortest=1 / hi, range=(d0, d1), names=names)
-            return display.ticks(spec, 1, gap=0.085, clock=s.clock)
+            return display.ticks(spec, 1, gap=0.085 if s.clock.unit.id != "s" else 0.11, clock=s.clock)
         if k == "time":
             t = info.times
             if t.size < 2:
                 return []
             spec = dict(coordinate="time", range=(t[0], t[-1]))
             return [(float(np.interp(t[0] + x * (t[-1] - t[0]), t, np.arange(t.size))) / (t.size - 1), text)
-                    for x, text in display.ticks(spec, 1, clock=s.clock)]
+                    for x, text in display.ticks(spec, 1, clock=s.clock, alone=True)]
         if s.coord(k) != k:
             return [(s.frac(k, v), str(v)) for v in range(0, info.l_max + 1, max(1, -(-info.l_max // 7)))]
         if k == "vertical":
@@ -604,14 +602,17 @@ class Planet(Piece):
         t = s.info.times
         return float(np.interp(s.value["time"], np.arange(t.size), t)) if s.role["time"] == "slice" and not s.periodic else None
 
-    def phase(self, s):
-        t = self.time(s)
+    @classmethod
+    def phase(cls, s):
+        """Orbits since t = 0 at the time shown, or None."""
+        t = cls.time(s)
         p = None if t is None else s.archive.sky.phase(t)
         return None if p is None else round(p, 3)
 
-    def sky_text(self, s) -> tuple:
+    @classmethod
+    def sky_text(cls, s) -> tuple:
         """What is on record of the star and the orbit."""
-        sky, phase, out = s.archive.sky, self.phase(s), []
+        sky, phase, out = s.archive.sky, cls.phase(s), []
         if sky.orbit is None:
             out.append("No orbit is on record")
         elif phase is not None:
@@ -630,7 +631,7 @@ class Planet(Piece):
         if not sky.day:
             out.append("It does not rotate" if sky.still else "No rotation on record")
         elif sky.backwards:
-            out.append("It rotates westward")
+            out.append("Retrograde rotation")
         return (*out, "Not to scale")
 
     def draw(self, fr, picture):

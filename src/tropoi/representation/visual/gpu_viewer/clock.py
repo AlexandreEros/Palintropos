@@ -37,7 +37,7 @@ class Sky:
     """What a run says of its planet's motion."""
     day: float | None = None           # the sidereal day (s); None: not recorded, or no rotation
     still: bool = False                # the run says that the planet does not rotate
-    backwards: bool = False            # it rotates to the west
+    backwards: bool = False            # it turns against its orbit
     light: object = None               # physics.insolation.StellarIllumination, or None without a star on record
     turning: bool = False              # the light says where the star stands, not only its mean over a day
     note: str = ""
@@ -81,7 +81,9 @@ def sky_of(configuration) -> Sky:
             spin = light.rotation.angular_speed
             if turning and omega is not None and abs(spin - omega) > 1e-6 * max(abs(omega), abs(spin)):
                 note = "the star is lit with another rotation than the dynamics have"
-    return Sky(2 * math.pi / abs(omega) if omega else None, omega == 0.0, bool(omega and omega < 0), light, turning, note)
+    # physics.rotation records a retrograde spin as an axis tilted by more than 90 degrees
+    backwards = bool(omega) and (omega < 0) != (light is not None and light.obliquity_deg > 90)
+    return Sky(2 * math.pi / abs(omega) if omega else None, omega == 0.0, backwards, light, turning, note)
 
 
 def configuration_of(root, geometry) -> dict:

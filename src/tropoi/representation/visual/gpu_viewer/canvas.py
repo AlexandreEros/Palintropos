@@ -27,6 +27,7 @@ class Canvas:
         self.groups = {}
         self.items = {}                        # (part, name) -> [kind, spec, object]
         self.cut = {}                          # texts that did not fit: name -> (text, width, room)
+        self.twice = set()                     # names two things of one part had in one drawing: the first is lost
         self.textures = {}                     # id of a mask -> (its texture, the mask)
         self.rasters = {}                      # (part, name) -> [texture, key of what is in it]
         self._part, self._drawn, self._above = "", set(), 0
@@ -47,6 +48,8 @@ class Canvas:
     def _item(self, name, kind, spec, make):
         """The object of an item, and its previous spec (None: draw it whole)."""
         k = (self._part, name)
+        if k in self._drawn:
+            self.twice.add(k)
         self._drawn.add(k)
         item = self.items.get(k)
         if item is not None and item[0] != kind:

@@ -3,14 +3,18 @@ from __future__ import annotations
 
 import itertools
 import math
+from dataclasses import replace
 from pathlib import Path
 
 import numpy as np
 import pytest
 
+from tropoi.physics.insolation import illumination_from_spec
 from tropoi.representation.visual.gpu_viewer import dimensions as dim
 from tropoi.representation.visual.gpu_viewer import globe, wording
 from tropoi.representation.visual.gpu_viewer.archive import describe
+from tropoi.representation.visual.gpu_viewer.clock import sky_of
+from tropoi.representation.visual.gpu_viewer.pieces import Planet
 from tropoi.representation.visual.gpu_viewer.state import State
 
 EXAMPLES = Path(__file__).resolve().parents[1] / "examples"
@@ -141,3 +145,42 @@ def test_the_star_is_only_where_it_is_on_record():
     assert globe.star(s) == (0.0, 0.0)
     s.set_role("time", "x")
     assert globe.star(s) == pytest.approx((0.0, 0.0), abs=1e-6), "locked: it stands still at any time"
+
+
+# -- skies that turn: the place of the star against physics.insolation itself ---------------------
+
+DAY = 86400.0
+SKIES = dict(eccentric=dict(period=20 * DAY, eccentricity=0.3, time_of_perihelion=3 * DAY, spin=dict(sidereal_period=DAY)),
+             oblique=dict(period=50 * DAY, obliquity_deg=30.0, spin=dict(sidereal_period=2 * DAY)),
+             retrograde=dict(period=50 * DAY, obliquity_deg=177.0, spin=dict(sidereal_period=5 * DAY)),
+             locked_eccentric=dict(period=6 * DAY, eccentricity=0.2, spin=dict(spins_per_orbit=1)))
+
+
+@pytest.mark.parametrize("name", SKIES)
+def test_the_star_and_the_orbit_of_a_planet_that_is_not_locked_on_a_circle(name):
+    spec = dict(SKIES[name], kind="orbital", stellar_constant=1000.0)
+    light = illumination_from_spec(spec)
+    sky = sky_of(dict(omega=light.rotation.angular_speed, insolation=spec))
+    assert sky.turning and not sky.note and sky.orbit == light.period_s and sky.backwards == (name == "retrograde")
+    s = State(replace(BEN2, sky=sky))
+    seen = set()
+    for i in range(0, s.info.times.size, 5):
+        s.value["time"] = float(i)
+        t = float(s.info.times[i])
+        lat, lon = (math.degrees(v) for v in light.subsolar_point(t))
+        got = globe.star(s)
+        assert got[0] == pytest.approx(lat, abs=0.006) and (got[1] - lon + 180) % 360 - 180 == pytest.approx(0, abs=0.006)
+        seen.add(got)
+        phase = Planet.phase(s)
+        turned = Planet.angle(sky, phase)
+        travelled = light.true_anomaly(t) - light.true_anomaly(0.0)
+        assert (turned is None) == (light.eccentricity == 0)
+        assert turned is None or math.cos(2 * math.pi * turned - travelled) == pytest.approx(1, abs=1e-4)
+        assert globe.orbit(72, phase, got[1], turned).shape == (72, 72, 4)
+        text = Planet.sky_text(s)
+        assert text[0].startswith("Phase") and text[1].startswith("Substellar") and text[-1] == "Not to scale"
+        assert ("Retrograde rotation" in text) == sky.backwards
+        assert globe.draw(SIZE, (18.0, 25.0), *globe.scene(s, False)[:1], None).shape == (SIZE, SIZE, 4)
+    assert len(seen) > 1, "it moves"
+    s.set_role("time", "x")
+    assert globe.star(s) is None and "Substellar point: at one time only" in Planet.sky_text(s)

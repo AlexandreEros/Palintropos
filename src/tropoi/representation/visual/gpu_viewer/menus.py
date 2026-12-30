@@ -112,7 +112,7 @@ def sheet(at, controls):
         return None                            # its button is not there any more
     if kind == "at":
         below = at.cells[what] if at.open else at.chips(s).get(dim.slot(s, what)) or at.header(s)["panel"]
-        out = _coordinate(Sheet(name, 0, 0, 392), controls, what, boxes, at.sliders(s))
+        out = _coordinate(Sheet(name, 0, 0, 412), controls, what, boxes, at.sliders(s))
     else:
         below = boxes["menu:" + kind]
         width = dict(quantity=880, limits=300, shows=392, earlier=392, clock=260, run=420)[kind]
