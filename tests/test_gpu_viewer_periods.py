@@ -380,6 +380,22 @@ def test_a_signal_on_too_few_pixels_is_refused():
     assert "slower ones" in why(60, *fast) and not why(60, *slow)
 
 
+def test_the_shortest_window_a_slider_offers_has_a_signal():
+    s = State(BEN2)
+    s.set_frequency(True)
+    s.spec_value = "signal"
+    s.settle()
+    for how in (lambda: s.set_window(0.0), lambda: setattr(s, "window", periods.LEAST)):
+        s.window = None
+        how()
+        w = periods.windows(BEN2.times, s.selection())
+        assert w.n == s.states == periods.LEAST - 1 and w.f.size
+    with pytest.raises(SelectionError, match="at least"):
+        periods.windows(BEN2.times, {**s.selection(), "window": periods.LEAST - 2})
+    with pytest.raises(SelectionError, match="at least"):      # what is no signal keeps its own
+        periods.windows(BEN2.times, {**s.selection(), "value": "power", "window": periods.LEAST - 1})
+
+
 def test_the_signal_takes_the_place_of_the_quantity():
     s = State(BEN2)
     before = s.selection()

@@ -257,9 +257,9 @@ def windows(times, sel) -> Windows:
         raise SelectionError("saved time range out of range")
     dt, N = spacing(times[a:b + 1]), b - a + 1
     n = min(int(sel.get("window") or N), N)
-    if n < LEAST:
-        raise SelectionError(f"a window needs at least {LEAST} saved states")
     signal = sel.get("value") == "signal"
+    if n < LEAST - signal:                     # the shortest, less the state that makes its number odd
+        raise SelectionError(f"a window needs at least {LEAST} saved states")
     n -= signal and 1 - n % 2                  # its middle is a saved state
     if t["role"] == "fixed":
         starts = np.array([min(max(round(float(t["index"]) - (n - 1) / 2), a), b - n + 1)])

@@ -199,6 +199,13 @@ class Waves(Texts):
                      f"{np.nanmax(np.abs(v.sum(axis=1) - total.ravel())) / np.nanmax(total):.2g} of the largest; shares {st['unseen']}")
             assert "not shown" in self.text("about", "about") and {"slower", "faster"} <= {t for _, t in display.ticks(st["lay"]["x"], 948)}
             limits.append(st["sweep"])
+        for s.detrend in (False, True):            # the limits of one frame are of the range too, with a mean or without
+            self.disp()["mode"], st["frame_lims"] = "frame", None
+            self.draw(3)
+            top = np.nanmax(self.values(st, s)[:, 1:-1])
+            assert st["frame_lims"] and 0.8 < st["frame_lims"][1] / top < 1.01, (s.detrend, st["frame_lims"], top)
+            self.disp()["mode"] = "sweep"
+        s.detrend = False
         s.rng["frequency"] = s.full_ranges()["frequency"]
         self.draw(2)
         assert not st["unseen"] and "not shown" not in self.text("about", "about")
@@ -311,7 +318,8 @@ class Waves(Texts):
                 continue
             if not external or k[2:] == TWINS["u"]:      # a range, with what it leaves out and as a signal
                 for name, roles, value in (("band", views["band"], "power"), ("series", views["series"], "power"),
-                                           ("signal", dict(flat, time="slice"), "signal"), ("signal", dict(point, time="x"), "signal")):
+                                           ("signal", dict(flat, time="slice", frequency="reduce"), "signal"),
+                                           ("signal in time", dict(point, time="x", frequency="reduce"), "signal")):
                     s.spec_value, s.window = value, None if value == "power" else short
                     s.chosen.update(roles)
                     s.settle()
@@ -319,6 +327,7 @@ class Waves(Texts):
                     s.rng["frequency"] = [f[1], f[2]]
                     self.press(key.F1)
                     self.look(f"{k} {name} {value} of a range")
+                    assert value != "signal" or s.signal and not st["msg"], (k, name, s.role, st["msg"])
                 s.rng["frequency"], s.spec_value = s.full_ranges()["frequency"], "amplitude"
             for domain, some, values in (("grid", views, ("amplitude", "power", "coherence")),
                                          ("spectral", waves, ("power", "amplitude"))):

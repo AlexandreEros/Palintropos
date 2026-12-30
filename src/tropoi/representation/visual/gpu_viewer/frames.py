@@ -183,8 +183,9 @@ class Frames:
         perspective changes (at once) or another slice's value changes (debounced)."""
         st = self.st
         s, d = st["state"], self.controls.disp()
-        if d["mode"] == "frame":                   # of the oscillations, where the mean has a cell beside them
-            beside = "frequency" in sel and sel["frequency"]["role"] in ("x", "y") and periods.has_mean(sel)
+        if d["mode"] == "frame":                   # of the oscillations shown, where the mean or hidden power has a cell beside them
+            f = sel.get("frequency", {})
+            beside = f.get("role") in ("x", "y") and (periods.has_mean(sel) or "beyond" in f)
             if not beside:
                 return None
             key = repr((st["archive"], s.info.vertical, sorted((k, repr(v)) for k, v in sel.items())))
