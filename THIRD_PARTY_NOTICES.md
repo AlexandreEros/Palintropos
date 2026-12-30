@@ -118,7 +118,10 @@ uses add no license condition.
   depth between levels. Interpolating linearly in the Richardson number, and
   using the lowest level when nothing crosses, is the method of Isca's
   `pbl_depth`; the code for it here is a vectorized search with its own
-  structure, not a translation.
+  structure, not a translation. The mass correction of the FP32 leapfrog
+  modes (`src/tropoi/temporal/leapfrog_native.py`) was written after reading
+  `compute_corrections` in Isca's copy of GFDL's spectral core: the method,
+  p_s scaled uniformly by a ratio of global means, is the same; the code is not.
   Methods and formulas are not copyrightable expression, which is why this is
   listed here and not as incorporated material.
 - **Dinosaur** (Apache-2.0): `docs/runs/hs-reference-dinosaur-T42L20-001/` and

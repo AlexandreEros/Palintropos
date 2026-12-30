@@ -1,0 +1,7 @@
+{} d77cd83658e611efa3415ec719d514271a241e12e4ea12d76dea9e6b549f78fc
+{'damping': 'lagged'} 5606bb01b01ea5a4272d59fed280041ab7f04da0424fb4b98872a5cca7b6e5a1
+{'mountain': True} c84bf023e8aa447f3325c9c54235182471d4825d3048126edf1f0b27bab10233
+{'relaxation': True, 'physics': False} b92a0cab5885dfe142e0586a49dc4693e42939e7d4e84ab53419e6e0ef0bf53a
+{'relaxation': True, 'damping': 'lagged', 'mountain': True} 5786dff61afc9f39ad2fae4f1ee89f7c3d8424b9ea2d2a1fa5ab19b58c7cc0e0
+{'physics': False} 88a2ad44a95c419949b095e7dd34e68880bc267d084c3263d4921133c57fe999
+{'retained': False} a2cf8d85272f4f9333a57b01e61c710adcafe3c7a06728b31b43cd9c12f3d3aa

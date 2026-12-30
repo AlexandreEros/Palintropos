@@ -20047,6 +20047,26 @@
     },
     {
       "kind": "constructor",
+      "source": "tropoi.spatial.transforms.single_gauss_sh.SingleGaussTransform",
+      "target": "tropoi.spatial.transforms.single_gauss_sh.SingleGaussTransform.__init__"
+    },
+    {
+      "kind": "call",
+      "source": "tropoi.spatial.transforms.single_gauss_sh.SingleGaussTransform.__init__",
+      "target": "tropoi.spatial.transforms.cuda.cuda_utils.raw_module_from_cuda"
+    },
+    {
+      "kind": "self",
+      "source": "tropoi.spatial.transforms.single_gauss_sh.SingleGaussTransform.analyze",
+      "target": "tropoi.spatial.transforms.single_gauss_sh.SingleGaussTransform._check"
+    },
+    {
+      "kind": "self",
+      "source": "tropoi.spatial.transforms.single_gauss_sh.SingleGaussTransform.synthesize",
+      "target": "tropoi.spatial.transforms.single_gauss_sh.SingleGaussTransform._check"
+    },
+    {
+      "kind": "constructor",
       "source": "tropoi.spatial.transforms.spherical_harmonics.LatLonSphericalHarmonics",
       "target": "tropoi.spatial.transforms.spherical_harmonics.LatLonSphericalHarmonics.__init__"
     },
@@ -20317,13 +20337,83 @@
     },
     {
       "kind": "constructor",
+      "source": "tropoi.temporal.leapfrog_native.Anomalies",
+      "target": "tropoi.temporal.leapfrog_native.Anomalies.__init__"
+    },
+    {
+      "kind": "constructor",
       "source": "tropoi.temporal.leapfrog_native.NativeLeapfrog",
       "target": "tropoi.temporal.leapfrog_native.NativeLeapfrog.__init__"
+    },
+    {
+      "kind": "instantiate",
+      "source": "tropoi.temporal.leapfrog_native.NativeLeapfrog.__init__",
+      "target": "tropoi.spatial.transforms.single_gauss_sh.SingleGaussTransform"
+    },
+    {
+      "kind": "instantiate",
+      "source": "tropoi.temporal.leapfrog_native.NativeLeapfrog.__init__",
+      "target": "tropoi.temporal.leapfrog_native._MassFixer"
+    },
+    {
+      "kind": "self",
+      "source": "tropoi.temporal.leapfrog_native.NativeLeapfrog._choose_reference",
+      "target": "tropoi.temporal.leapfrog_native.NativeLeapfrog.set_reference"
+    },
+    {
+      "kind": "call",
+      "source": "tropoi.temporal.leapfrog_native.NativeLeapfrog._choose_reference",
+      "target": "tropoi.temporal.tendencies.held_suarez.equilibrium_temperature"
+    },
+    {
+      "kind": "call",
+      "source": "tropoi.temporal.leapfrog_native.NativeLeapfrog._level",
+      "target": "tropoi.temporal.leapfrog_native.Anomalies.of"
+    },
+    {
+      "kind": "self",
+      "source": "tropoi.temporal.leapfrog_native.NativeLeapfrog._level",
+      "target": "tropoi.temporal.leapfrog_native.NativeLeapfrog._checked"
+    },
+    {
+      "kind": "call",
+      "source": "tropoi.temporal.leapfrog_native.NativeLeapfrog.anomalies",
+      "target": "tropoi.temporal.leapfrog_native.Anomalies.of"
+    },
+    {
+      "kind": "instantiate",
+      "source": "tropoi.temporal.leapfrog_native.NativeLeapfrog.step",
+      "target": "tropoi.temporal.leapfrog_native.Anomalies"
+    },
+    {
+      "kind": "self",
+      "source": "tropoi.temporal.leapfrog_native.NativeLeapfrog.step",
+      "target": "tropoi.temporal.leapfrog_native.NativeLeapfrog._checked"
+    },
+    {
+      "kind": "self",
+      "source": "tropoi.temporal.leapfrog_native.NativeLeapfrog.step",
+      "target": "tropoi.temporal.leapfrog_native.NativeLeapfrog._choose_reference"
     },
     {
       "kind": "self",
       "source": "tropoi.temporal.leapfrog_native.NativeLeapfrog.step",
       "target": "tropoi.temporal.leapfrog_native.NativeLeapfrog._launch"
+    },
+    {
+      "kind": "self",
+      "source": "tropoi.temporal.leapfrog_native.NativeLeapfrog.step",
+      "target": "tropoi.temporal.leapfrog_native.NativeLeapfrog._level"
+    },
+    {
+      "kind": "constructor",
+      "source": "tropoi.temporal.leapfrog_native._MassFixer",
+      "target": "tropoi.temporal.leapfrog_native._MassFixer.__init__"
+    },
+    {
+      "kind": "self",
+      "source": "tropoi.temporal.leapfrog_native._MassFixer.apply",
+      "target": "tropoi.temporal.leapfrog_native._MassFixer.log_mean"
     },
     {
       "kind": "call",
@@ -20516,6 +20606,11 @@
       "target": "tropoi.temporal.semi_implicit.SemiImplicitLeapfrogStepper._hook_signatures"
     },
     {
+      "kind": "call",
+      "source": "tropoi.temporal.semi_implicit.SemiImplicitLeapfrogStepper.state",
+      "target": "tropoi.temporal.semi_implicit._full_fields"
+    },
+    {
       "kind": "self",
       "source": "tropoi.temporal.semi_implicit.SemiImplicitLeapfrogStepper.state_dict",
       "target": "tropoi.temporal.semi_implicit.SemiImplicitLeapfrogStepper._hook_signatures"
@@ -20529,6 +20624,11 @@
       "kind": "self",
       "source": "tropoi.temporal.semi_implicit.SemiImplicitLeapfrogStepper.step",
       "target": "tropoi.temporal.semi_implicit.SemiImplicitLeapfrogStepper._startup"
+    },
+    {
+      "kind": "call",
+      "source": "tropoi.temporal.semi_implicit.SemiImplicitLeapfrogStepper.x_prev",
+      "target": "tropoi.temporal.semi_implicit._full_fields"
     },
     {
       "kind": "constructor",
@@ -42467,6 +42567,41 @@
       "type": "function"
     },
     {
+      "id": "tropoi.spatial.transforms.single_gauss_sh.SingleGaussTransform",
+      "kind": "class",
+      "module": "tropoi.spatial.transforms.single_gauss_sh",
+      "qualname": "SingleGaussTransform",
+      "type": "class"
+    },
+    {
+      "id": "tropoi.spatial.transforms.single_gauss_sh.SingleGaussTransform.__init__",
+      "kind": "method",
+      "module": "tropoi.spatial.transforms.single_gauss_sh",
+      "qualname": "SingleGaussTransform.__init__",
+      "type": "function"
+    },
+    {
+      "id": "tropoi.spatial.transforms.single_gauss_sh.SingleGaussTransform._check",
+      "kind": "staticmethod",
+      "module": "tropoi.spatial.transforms.single_gauss_sh",
+      "qualname": "SingleGaussTransform._check",
+      "type": "function"
+    },
+    {
+      "id": "tropoi.spatial.transforms.single_gauss_sh.SingleGaussTransform.analyze",
+      "kind": "method",
+      "module": "tropoi.spatial.transforms.single_gauss_sh",
+      "qualname": "SingleGaussTransform.analyze",
+      "type": "function"
+    },
+    {
+      "id": "tropoi.spatial.transforms.single_gauss_sh.SingleGaussTransform.synthesize",
+      "kind": "method",
+      "module": "tropoi.spatial.transforms.single_gauss_sh",
+      "qualname": "SingleGaussTransform.synthesize",
+      "type": "function"
+    },
+    {
       "id": "tropoi.spatial.transforms.spherical_harmonics.LatLonSphericalHarmonics",
       "kind": "class",
       "module": "tropoi.spatial.transforms.spherical_harmonics",
@@ -42985,6 +43120,41 @@
       "type": "function"
     },
     {
+      "id": "tropoi.temporal.leapfrog_native.Anomalies",
+      "kind": "class",
+      "module": "tropoi.temporal.leapfrog_native",
+      "qualname": "Anomalies",
+      "type": "class"
+    },
+    {
+      "id": "tropoi.temporal.leapfrog_native.Anomalies.__init__",
+      "kind": "method",
+      "module": "tropoi.temporal.leapfrog_native",
+      "qualname": "Anomalies.__init__",
+      "type": "function"
+    },
+    {
+      "id": "tropoi.temporal.leapfrog_native.Anomalies.exact",
+      "kind": "property",
+      "module": "tropoi.temporal.leapfrog_native",
+      "qualname": "Anomalies.exact",
+      "type": "function"
+    },
+    {
+      "id": "tropoi.temporal.leapfrog_native.Anomalies.full",
+      "kind": "property",
+      "module": "tropoi.temporal.leapfrog_native",
+      "qualname": "Anomalies.full",
+      "type": "function"
+    },
+    {
+      "id": "tropoi.temporal.leapfrog_native.Anomalies.of",
+      "kind": "classmethod",
+      "module": "tropoi.temporal.leapfrog_native",
+      "qualname": "Anomalies.of",
+      "type": "function"
+    },
+    {
       "id": "tropoi.temporal.leapfrog_native.NativeLeapfrog",
       "kind": "class",
       "module": "tropoi.temporal.leapfrog_native",
@@ -42999,6 +43169,20 @@
       "type": "function"
     },
     {
+      "id": "tropoi.temporal.leapfrog_native.NativeLeapfrog._checked",
+      "kind": "method",
+      "module": "tropoi.temporal.leapfrog_native",
+      "qualname": "NativeLeapfrog._checked",
+      "type": "function"
+    },
+    {
+      "id": "tropoi.temporal.leapfrog_native.NativeLeapfrog._choose_reference",
+      "kind": "method",
+      "module": "tropoi.temporal.leapfrog_native",
+      "qualname": "NativeLeapfrog._choose_reference",
+      "type": "function"
+    },
+    {
       "id": "tropoi.temporal.leapfrog_native.NativeLeapfrog._launch",
       "kind": "method",
       "module": "tropoi.temporal.leapfrog_native",
@@ -43006,10 +43190,66 @@
       "type": "function"
     },
     {
+      "id": "tropoi.temporal.leapfrog_native.NativeLeapfrog._level",
+      "kind": "method",
+      "module": "tropoi.temporal.leapfrog_native",
+      "qualname": "NativeLeapfrog._level",
+      "type": "function"
+    },
+    {
+      "id": "tropoi.temporal.leapfrog_native.NativeLeapfrog.anomalies",
+      "kind": "method",
+      "module": "tropoi.temporal.leapfrog_native",
+      "qualname": "NativeLeapfrog.anomalies",
+      "type": "function"
+    },
+    {
+      "id": "tropoi.temporal.leapfrog_native.NativeLeapfrog.reference",
+      "kind": "property",
+      "module": "tropoi.temporal.leapfrog_native",
+      "qualname": "NativeLeapfrog.reference",
+      "type": "function"
+    },
+    {
+      "id": "tropoi.temporal.leapfrog_native.NativeLeapfrog.set_reference",
+      "kind": "method",
+      "module": "tropoi.temporal.leapfrog_native",
+      "qualname": "NativeLeapfrog.set_reference",
+      "type": "function"
+    },
+    {
       "id": "tropoi.temporal.leapfrog_native.NativeLeapfrog.step",
       "kind": "method",
       "module": "tropoi.temporal.leapfrog_native",
       "qualname": "NativeLeapfrog.step",
+      "type": "function"
+    },
+    {
+      "id": "tropoi.temporal.leapfrog_native._MassFixer",
+      "kind": "class",
+      "module": "tropoi.temporal.leapfrog_native",
+      "qualname": "_MassFixer",
+      "type": "class"
+    },
+    {
+      "id": "tropoi.temporal.leapfrog_native._MassFixer.__init__",
+      "kind": "method",
+      "module": "tropoi.temporal.leapfrog_native",
+      "qualname": "_MassFixer.__init__",
+      "type": "function"
+    },
+    {
+      "id": "tropoi.temporal.leapfrog_native._MassFixer.apply",
+      "kind": "method",
+      "module": "tropoi.temporal.leapfrog_native",
+      "qualname": "_MassFixer.apply",
+      "type": "function"
+    },
+    {
+      "id": "tropoi.temporal.leapfrog_native._MassFixer.log_mean",
+      "kind": "method",
+      "module": "tropoi.temporal.leapfrog_native",
+      "qualname": "_MassFixer.log_mean",
       "type": "function"
     },
     {
@@ -43346,6 +43586,13 @@
       "kind": "function",
       "module": "tropoi.temporal.semi_implicit",
       "qualname": "_array_module",
+      "type": "function"
+    },
+    {
+      "id": "tropoi.temporal.semi_implicit._full_fields",
+      "kind": "function",
+      "module": "tropoi.temporal.semi_implicit",
+      "qualname": "_full_fields",
       "type": "function"
     },
     {

@@ -1,0 +1,118 @@
+{
+ "checkpoint": "checkpoint-s000110400.npz",
+ "a": "ben2-single-5d",
+ "b": "ben2-double-5d",
+ "bitwise_equal": false,
+ "arrays": {
+  "radiation_heating": {
+   "max_difference": 2.615023642722411e-09,
+   "max_value": 0.0015028679123216758,
+   "relative": 1.7400222742680315e-06
+  },
+  "radiation_lw_down": {
+   "max_difference": 0.00035018118921925634,
+   "max_value": 437.33626682930907,
+   "relative": 8.007138117267803e-07
+  },
+  "radiation_lw_up": {
+   "max_difference": 0.00033121253233048265,
+   "max_value": 728.3264773019486,
+   "relative": 4.5475832974992756e-07
+  },
+  "radiation_sw_down": {
+   "max_difference": 1.4419523495234898e-05,
+   "max_value": 898.9492528741538,
+   "relative": 1.6040419911504752e-08
+  },
+  "radiation_sw_down_direct": {
+   "max_difference": 1.4419523495234898e-05,
+   "max_value": 898.9492528741538,
+   "relative": 1.6040419911504752e-08
+  },
+  "radiation_sw_up": {
+   "max_difference": 2.2945650925976224e-06,
+   "max_value": 191.31547395150895,
+   "relative": 1.199361998904075e-08
+  },
+  "substrate_anomaly": {
+   "max_difference": 5.666879560806137e-05,
+   "max_value": 115.09723450761018,
+   "relative": 4.923558402640374e-07
+  },
+  "substrate_surface_anomaly": {
+   "max_difference": 5.7727216791647606e-05,
+   "max_value": 114.88527339278359,
+   "relative": 5.024770807158447e-07
+  },
+  "sum_T": {
+   "max_difference": 7.859318657210679e-05,
+   "max_value": 1378.5755668245336,
+   "relative": 5.701043052223934e-08
+  },
+  "sum_u": {
+   "max_difference": 0.00017960387151561008,
+   "max_value": 258.2086834033418,
+   "relative": 6.955764196165899e-07
+  },
+  "sum_usvs": {
+   "max_difference": 0.0036639056473859455,
+   "max_value": 1183.5770592917665,
+   "relative": 3.0956207021943864e-06
+  },
+  "sum_v": {
+   "max_difference": 0.00010842696269541818,
+   "max_value": 22.259444849412667,
+   "relative": 4.871054216712827e-06
+  },
+  "sum_vsTs": {
+   "max_difference": 0.0010828687741195608,
+   "max_value": 2644.8105648990922,
+   "relative": 4.094315065475684e-07
+  },
+  "surface_temperature": {
+   "max_difference": 5.772721678454218e-05,
+   "max_value": 337.0069125036934,
+   "relative": 1.7129386562333354e-07
+  },
+  "x_curr.zeta": {
+   "max_difference": 1.0864164582807514e-10,
+   "max_value": 4.85640930125331e-05,
+   "relative": 2.2370776244094094e-06
+  },
+  "x_curr.delta": {
+   "max_difference": 1.499737028670676e-10,
+   "max_value": 2.642051588315704e-05,
+   "relative": 5.67641084414537e-06
+  },
+  "x_curr.T": {
+   "max_difference": 2.3870477296971074e-05,
+   "max_value": 937.7675675663095,
+   "relative": 2.5454577576104108e-08
+  },
+  "x_curr.ln_ps": {
+   "max_difference": 1.0992414764123018e-08,
+   "max_value": 40.81165853593183,
+   "relative": 2.693449655922452e-10
+  },
+  "x_prev.zeta": {
+   "max_difference": 1.0769159263261285e-10,
+   "max_value": 4.857065388222752e-05,
+   "relative": 2.217215211756049e-06
+  },
+  "x_prev.delta": {
+   "max_difference": 1.5132063060057951e-10,
+   "max_value": 2.6420928204213694e-05,
+   "relative": 5.727301835536816e-06
+  },
+  "x_prev.T": {
+   "max_difference": 2.430201396457029e-05,
+   "max_value": 937.7696155015959,
+   "relative": 2.591469542502887e-08
+  },
+  "x_prev.ln_ps": {
+   "max_difference": 1.1840854634966028e-08,
+   "max_value": 40.81165891248998,
+   "relative": 2.9013411732063307e-10
+  }
+ }
+}

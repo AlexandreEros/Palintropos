@@ -1,0 +1,1057 @@
+{
+ "reference": "parent",
+ "runs": {
+  "mixed": {
+   "days": [
+    915,
+    945
+   ],
+   "restarted": [
+    "held radiative fluxes",
+    "budgets since the last sample",
+    "time means"
+   ],
+   "config_differences": {
+    "days": [
+     976,
+     975
+    ],
+    "precision": [
+     null,
+     "mixed"
+    ],
+    "surface": [
+     {
+      "albedo": 0.3,
+      "emissivity": 1.0,
+      "geothermal_flux": 0.0,
+      "initial_temperature": 300.0,
+      "kind": "conductive",
+      "max_iterations": 50,
+      "mesh": {
+       "kind": "stratified",
+       "max_stretch": 1.2,
+       "top_thickness": 0.02
+      },
+      "strata": [
+       {
+        "bottom": 3.0,
+        "contact_conductivity": 2.0,
+        "density": 1.0,
+        "heat_capacity": {
+         "center": 0.0,
+         "coefficients": [
+          2000000.0
+         ],
+         "factor": 1.0,
+         "law": "polynomial",
+         "scale": 1.0
+        },
+        "heat_capacity_range": null,
+        "name": "THAI sand",
+        "radiative_coefficient": 0.0,
+        "radiative_reference_temperature": null,
+        "source": "THAI protocol surface (Fauchez et al. 2020, Table 2) as recorded by the owner on 2026-12-09: C = 2e6 J m^-3 K^-1, I = 2000 J m^-2 K^-1 s^-1/2; k = I^2 / C derived"
+       }
+      ]
+     },
+     {
+      "albedo": 0.3,
+      "emissivity": 1.0,
+      "geothermal_flux": 0.0,
+      "initial_temperature": 300.0,
+      "kind": "conductive",
+      "max_iterations": 51,
+      "mesh": {
+       "kind": "stratified",
+       "max_stretch": 1.2,
+       "top_thickness": 0.02
+      },
+      "strata": [
+       {
+        "bottom": 3.0,
+        "contact_conductivity": 2.0,
+        "density": 1.0,
+        "heat_capacity": {
+         "center": 0.0,
+         "coefficients": [
+          2000000.0
+         ],
+         "factor": 1.0,
+         "law": "polynomial",
+         "scale": 1.0
+        },
+        "heat_capacity_range": null,
+        "name": "THAI sand",
+        "radiative_coefficient": 0.0,
+        "radiative_reference_temperature": null,
+        "source": "THAI protocol surface (Fauchez et al. 2020, Table 2) as recorded by the owner on 2026-12-09: C = 2e6 J m^-3 K^-1, I = 2000 J m^-2 K^-1 s^-1/2; k = I^2 / C derived"
+       }
+      ]
+     }
+    ]
+   },
+   "series": {
+    "absorbed_stellar": {
+     "mean": 182.12052598147523,
+     "reference_mean": 182.12052651455303,
+     "reference_std": 0.003415184891917806,
+     "max_difference": 5.298737164594058e-06,
+     "trend_of_difference_per_day": -5.7830607141156936e-08
+    },
+    "bl_kinetic_sink": {
+     "mean": -3.0298277453129754,
+     "reference_mean": -3.0297790665744464,
+     "reference_std": 0.2777640603041908,
+     "max_difference": 0.0010624445949183325,
+     "trend_of_difference_per_day": -7.824768265851595e-06
+    },
+    "bl_max_depth": {
+     "mean": 10753.423751366732,
+     "reference_mean": 10758.292463768445,
+     "reference_std": 404.3287165320685,
+     "max_difference": 140.81223286928798,
+     "trend_of_difference_per_day": -0.19353825305157407
+    },
+    "bottom_net_down": {
+     "mean": 38.66474901738979,
+     "reference_mean": 38.66471414862462,
+     "reference_std": 0.22000111784387194,
+     "max_difference": 0.0005606412670076111,
+     "trend_of_difference_per_day": 6.421206487134396e-06
+    },
+    "column_energy_tendency": {
+     "mean": 0.2883225438022966,
+     "reference_mean": 0.288353771115432,
+     "reference_std": 0.4406372043436174,
+     "max_difference": 0.0012186817091517366,
+     "trend_of_difference_per_day": -6.661041771761815e-06
+    },
+    "comp_mode": {
+     "mean": 0.006807315047357679,
+     "reference_mean": 0.006806466454526491,
+     "reference_std": 0.00040625778663302037,
+     "max_difference": 1.1102789300823299e-05,
+     "trend_of_difference_per_day": 6.577266840022622e-08
+    },
+    "energy_enthalpy": {
+     "mean": 2157044249.4021063,
+     "reference_mean": 2157044252.9845767,
+     "reference_std": 188175.33760284295,
+     "max_difference": 97.41308546066284,
+     "trend_of_difference_per_day": 0.20253924008073482
+    },
+    "energy_kinetic": {
+     "mean": 4758053.115448665,
+     "reference_mean": 4758054.785948889,
+     "reference_std": 46912.22675158631,
+     "max_difference": 84.03363736905158,
+     "trend_of_difference_per_day": -0.7913860994290659
+    },
+    "energy_mean_surface_pressure": {
+     "mean": 99999.99575875742,
+     "reference_mean": 99999.99569852989,
+     "reference_std": 3.262218580314538e-05,
+     "max_difference": 0.00011237943544983864,
+     "trend_of_difference_per_day": 3.7793025402383295e-06
+    },
+    "energy_rate": {
+     "mean": 0.20758752192869603,
+     "reference_mean": 0.20762551560777207,
+     "reference_std": 0.44122296627778435,
+     "max_difference": 0.0012210092610783208,
+     "trend_of_difference_per_day": -7.049215879634346e-06
+    },
+    "energy_residual": {
+     "mean": -0.08073502187360061,
+     "reference_mean": -0.08072825550765993,
+     "reference_std": 0.00756939320790078,
+     "max_difference": 3.963274295307184e-05,
+     "trend_of_difference_per_day": -3.8817410787248145e-07
+    },
+    "energy_surface_potential": {
+     "mean": 0.0,
+     "reference_mean": 0.0,
+     "reference_std": 0.0,
+     "max_difference": 0.0,
+     "trend_of_difference_per_day": 0.0
+    },
+    "energy_total": {
+     "mean": 2161802302.5175548,
+     "reference_mean": 2161802307.7705255,
+     "reference_std": 171929.86458923083,
+     "max_difference": 141.26364374160767,
+     "trend_of_difference_per_day": -0.5888468577944002
+    },
+    "interior": {
+     "mean": 0.0,
+     "reference_mean": 0.0,
+     "reference_std": 0.0,
+     "max_difference": 0.0,
+     "trend_of_difference_per_day": 0.0
+    },
+    "max_abs_u": {
+     "mean": 85.81241532240651,
+     "reference_mean": 85.81256672393953,
+     "reference_std": 2.0598535794649537,
+     "max_difference": 0.017001062025016722,
+     "trend_of_difference_per_day": 1.8147838908367287e-05
+    },
+    "max_wind_bottom": {
+     "mean": 19.174249063282193,
+     "reference_mean": 19.173664837627275,
+     "reference_std": 1.0646033423366008,
+     "max_difference": 0.02375982962796286,
+     "trend_of_difference_per_day": 0.0001602956528201538
+    },
+    "mean_ps": {
+     "mean": 99999.99575875742,
+     "reference_mean": 99999.99569852986,
+     "reference_std": 3.262218224515559e-05,
+     "max_difference": 0.00011237942089792341,
+     "trend_of_difference_per_day": 3.7793019251406897e-06
+    },
+    "mean_surface_temperature": {
+     "mean": 238.98794244502452,
+     "reference_mean": 238.9879378390834,
+     "reference_std": 0.06900059431263973,
+     "max_difference": 0.00014700263699296556,
+     "trend_of_difference_per_day": 1.2086965271500497e-06
+    },
+    "olr": {
+     "mean": 181.98590601541858,
+     "reference_mean": 181.985905412961,
+     "reference_std": 0.07873355784693715,
+     "max_difference": 0.0002373442543444071,
+     "trend_of_difference_per_day": 6.682640712981971e-07
+    },
+    "sensible": {
+     "mean": 38.818451595135436,
+     "reference_mean": 38.818446818148075,
+     "reference_std": 0.48918485117202526,
+     "max_difference": 0.0011471744938589268,
+     "trend_of_difference_per_day": 4.862593979607905e-07
+    },
+    "substrate_energy": {
+     "mean": -365648593.88192934,
+     "reference_mean": -365648595.76511264,
+     "reference_std": 130478.16467989441,
+     "max_difference": 124.32227510213852,
+     "trend_of_difference_per_day": 0.6366660802064672
+    },
+    "substrate_energy_rate": {
+     "mean": -0.15370257774565693,
+     "reference_mean": -0.15373266952346876,
+     "reference_std": 0.3835965151487108,
+     "max_difference": 0.001130344762156399,
+     "trend_of_difference_per_day": 5.934947087709131e-06
+    },
+    "substrate_energy_residual": {
+     "mean": -2.07010334799899e-14,
+     "reference_mean": -2.0139908259627267e-14,
+     "reference_std": 4.644102906885147e-13,
+     "max_difference": 1.3084255900963626e-12,
+     "trend_of_difference_per_day": -1.4286927839025076e-15
+    },
+    "substrate_energy_tendency": {
+     "mean": -0.15370257774563578,
+     "reference_mean": -0.1537326695234499,
+     "reference_std": 0.38359651514870596,
+     "max_difference": 0.0011303447628390195,
+     "trend_of_difference_per_day": 5.934947089704297e-06
+    },
+    "substrate_max_abs_residual": {
+     "mean": 4.145173526800237e-11,
+     "reference_mean": 4.064074177558864e-11,
+     "reference_std": 1.3825580362071262e-12,
+     "max_difference": 7.157909681643204e-12,
+     "trend_of_difference_per_day": -3.5150463462201587e-14
+    },
+    "substrate_max_iterations": {
+     "mean": 1.0,
+     "reference_mean": 1.0,
+     "reference_std": 0.0,
+     "max_difference": 0.0,
+     "trend_of_difference_per_day": 0.0
+    },
+    "substrate_max_residual_ratio": {
+     "mean": 0.010143296213812956,
+     "reference_mean": 0.010143615977341099,
+     "reference_std": 1.2777936085085018e-06,
+     "max_difference": 4.730027893199568e-06,
+     "trend_of_difference_per_day": -6.994445518070125e-08
+    },
+    "substrate_newton_residual": {
+     "mean": 4.109567550901412e-16,
+     "reference_mean": -1.2938991275406574e-15,
+     "reference_std": 1.5289438702007566e-14,
+     "max_difference": 8.558791201820911e-14,
+     "trend_of_difference_per_day": 5.674168067540125e-16
+    },
+    "substrate_skin_max": {
+     "mean": 337.9075238491534,
+     "reference_mean": 337.9078768127391,
+     "reference_std": 1.2124889366881746,
+     "max_difference": 0.008129674236556639,
+     "trend_of_difference_per_day": -6.806676371057962e-05
+    },
+    "substrate_skin_min": {
+     "mean": 185.04859830197668,
+     "reference_mean": 185.04859093986187,
+     "reference_std": 0.12504748768959278,
+     "max_difference": 7.065159769581442e-05,
+     "trend_of_difference_per_day": 1.4147907465641636e-06
+    },
+    "substrate_t_max": {
+     "mean": 338.01783450847404,
+     "reference_mean": 338.0182203796821,
+     "reference_std": 1.0747886063003727,
+     "max_difference": 0.008129674236556639,
+     "trend_of_difference_per_day": -6.889041948602908e-05
+    },
+    "substrate_t_min": {
+     "mean": 184.93647224617416,
+     "reference_mean": 184.9364644640721,
+     "reference_std": 0.05903343340929446,
+     "max_difference": 7.065159769581442e-05,
+     "trend_of_difference_per_day": 1.3802547516585563e-06
+    },
+    "surface_net": {
+     "mean": -0.15370257774563623,
+     "reference_mean": -0.15373266952344858,
+     "reference_std": 0.3835965151487079,
+     "max_difference": 0.0011303447628261687,
+     "trend_of_difference_per_day": 5.934947089137824e-06
+    },
+    "system_energy_residual": {
+     "mean": -0.0807350218736213,
+     "reference_mean": -0.08072825550768006,
+     "reference_std": 0.007569393207929639,
+     "max_difference": 3.963274257343108e-05,
+     "trend_of_difference_per_day": -3.8817410930105705e-07
+    },
+    "t_max": {
+     "mean": 325.34901598115624,
+     "reference_mean": 325.3490775262056,
+     "reference_std": 0.6284576999905971,
+     "max_difference": 0.004217975179471978,
+     "trend_of_difference_per_day": -2.523377056521196e-05
+    },
+    "t_min": {
+     "mean": 159.96822850542955,
+     "reference_mean": 159.9681077887308,
+     "reference_std": 0.25208493889988837,
+     "max_difference": 0.003667446553180298,
+     "trend_of_difference_per_day": 2.62719410665676e-05
+    },
+    "toa_net_down": {
+     "mean": 0.13461996605666054,
+     "reference_mean": 0.13462110159198334,
+     "reference_std": 0.0777828068727032,
+     "max_difference": 0.00023339173827567616,
+     "trend_of_difference_per_day": -7.260946826393247e-07
+    }
+   }
+  },
+  "single": {
+   "days": [
+    915,
+    975
+   ],
+   "restarted": [
+    "held radiative fluxes",
+    "budgets since the last sample",
+    "time means"
+   ],
+   "config_differences": {
+    "days": [
+     976,
+     975
+    ],
+    "precision": [
+     null,
+     "single"
+    ],
+    "surface": [
+     {
+      "albedo": 0.3,
+      "emissivity": 1.0,
+      "geothermal_flux": 0.0,
+      "initial_temperature": 300.0,
+      "kind": "conductive",
+      "max_iterations": 50,
+      "mesh": {
+       "kind": "stratified",
+       "max_stretch": 1.2,
+       "top_thickness": 0.02
+      },
+      "strata": [
+       {
+        "bottom": 3.0,
+        "contact_conductivity": 2.0,
+        "density": 1.0,
+        "heat_capacity": {
+         "center": 0.0,
+         "coefficients": [
+          2000000.0
+         ],
+         "factor": 1.0,
+         "law": "polynomial",
+         "scale": 1.0
+        },
+        "heat_capacity_range": null,
+        "name": "THAI sand",
+        "radiative_coefficient": 0.0,
+        "radiative_reference_temperature": null,
+        "source": "THAI protocol surface (Fauchez et al. 2020, Table 2) as recorded by the owner on 2026-12-09: C = 2e6 J m^-3 K^-1, I = 2000 J m^-2 K^-1 s^-1/2; k = I^2 / C derived"
+       }
+      ]
+     },
+     {
+      "albedo": 0.3,
+      "emissivity": 1.0,
+      "geothermal_flux": 0.0,
+      "initial_temperature": 300.0,
+      "kind": "conductive",
+      "max_iterations": 51,
+      "mesh": {
+       "kind": "stratified",
+       "max_stretch": 1.2,
+       "top_thickness": 0.02
+      },
+      "strata": [
+       {
+        "bottom": 3.0,
+        "contact_conductivity": 2.0,
+        "density": 1.0,
+        "heat_capacity": {
+         "center": 0.0,
+         "coefficients": [
+          2000000.0
+         ],
+         "factor": 1.0,
+         "law": "polynomial",
+         "scale": 1.0
+        },
+        "heat_capacity_range": null,
+        "name": "THAI sand",
+        "radiative_coefficient": 0.0,
+        "radiative_reference_temperature": null,
+        "source": "THAI protocol surface (Fauchez et al. 2020, Table 2) as recorded by the owner on 2026-12-09: C = 2e6 J m^-3 K^-1, I = 2000 J m^-2 K^-1 s^-1/2; k = I^2 / C derived"
+       }
+      ]
+     }
+    ]
+   },
+   "series": {
+    "absorbed_stellar": {
+     "mean": 182.12310853026307,
+     "reference_mean": 182.12305392694887,
+     "reference_std": 0.004550527838313182,
+     "max_difference": 0.0004488697291549215,
+     "trend_of_difference_per_day": 4.14770906143766e-06
+    },
+    "bl_kinetic_sink": {
+     "mean": -3.002131786751644,
+     "reference_mean": -3.004139927514325,
+     "reference_std": 0.3329382366793337,
+     "max_difference": 0.08465695743233015,
+     "trend_of_difference_per_day": 0.00017668974303194213
+    },
+    "bl_max_depth": {
+     "mean": 10814.872085938838,
+     "reference_mean": 10827.89134393363,
+     "reference_std": 360.27421052367754,
+     "max_difference": 571.6366262826195,
+     "trend_of_difference_per_day": -1.227064863769698
+    },
+    "bottom_net_down": {
+     "mean": 38.6096488337461,
+     "reference_mean": 38.613155358219494,
+     "reference_std": 0.2628301174970896,
+     "max_difference": 0.06630705282355365,
+     "trend_of_difference_per_day": -0.00028040252297288946
+    },
+    "column_energy_tendency": {
+     "mean": 0.20218002714854974,
+     "reference_mean": 0.20033893170831474,
+     "reference_std": 0.5079828779167973,
+     "max_difference": 0.07281246707314804,
+     "trend_of_difference_per_day": 0.000135288615145308
+    },
+    "comp_mode": {
+     "mean": 0.006840739352307134,
+     "reference_mean": 0.0068228564674332115,
+     "reference_std": 0.00035421860948813477,
+     "max_difference": 0.0004655779785665377,
+     "trend_of_difference_per_day": 1.1445296949438267e-06
+    },
+    "energy_enthalpy": {
+     "mean": 2157108418.7246594,
+     "reference_mean": 2157107066.5648317,
+     "reference_std": 159601.71668135666,
+     "max_difference": 18147.77049970627,
+     "trend_of_difference_per_day": 124.7502013896896
+    },
+    "energy_kinetic": {
+     "mean": 4827108.170214935,
+     "reference_mean": 4827092.935965154,
+     "reference_std": 83269.99277484594,
+     "max_difference": 9037.503741655499,
+     "trend_of_difference_per_day": 13.561148081053053
+    },
+    "energy_mean_surface_pressure": {
+     "mean": 99999.99607307742,
+     "reference_mean": 99999.9956716181,
+     "reference_std": 3.797965102647732e-05,
+     "max_difference": 0.0008162597077898681,
+     "trend_of_difference_per_day": 1.3399096040377848e-05
+    },
+    "energy_rate": {
+     "mean": 0.12206848782549304,
+     "reference_mean": 0.12019590134421985,
+     "reference_std": 0.5074598852481885,
+     "max_difference": 0.07261726972681501,
+     "trend_of_difference_per_day": 0.0001376634643088904
+    },
+    "energy_residual": {
+     "mean": -0.08011153932305673,
+     "reference_mean": -0.08014303036409488,
+     "reference_std": 0.008467797267924564,
+     "max_difference": 0.0019048825805854236,
+     "trend_of_difference_per_day": 2.374849163582419e-06
+    },
+    "energy_surface_potential": {
+     "mean": 0.0,
+     "reference_mean": 0.0,
+     "reference_std": 0.0,
+     "max_difference": 0.0,
+     "trend_of_difference_per_day": 0.0
+    },
+    "energy_total": {
+     "mean": 2161935526.894874,
+     "reference_mean": 2161934159.5007963,
+     "reference_std": 195566.75838843719,
+     "max_difference": 16193.374202728271,
+     "trend_of_difference_per_day": 138.3113494710878
+    },
+    "interior": {
+     "mean": 0.0,
+     "reference_mean": 0.0,
+     "reference_std": 0.0,
+     "max_difference": 0.0,
+     "trend_of_difference_per_day": 0.0
+    },
+    "max_abs_u": {
+     "mean": 85.76813472133645,
+     "reference_mean": 85.76552981044445,
+     "reference_std": 1.8834951796664121,
+     "max_difference": 0.7581806280113881,
+     "trend_of_difference_per_day": 0.0005977378262733537
+    },
+    "max_wind_bottom": {
+     "mean": 19.149155579193728,
+     "reference_mean": 19.15286683477236,
+     "reference_std": 1.0634079050299505,
+     "max_difference": 0.2622804666268692,
+     "trend_of_difference_per_day": -0.0003966067751579411
+    },
+    "mean_ps": {
+     "mean": 99999.99607307742,
+     "reference_mean": 99999.9956716181,
+     "reference_std": 3.797965017164282e-05,
+     "max_difference": 0.0008162596786860377,
+     "trend_of_difference_per_day": 1.3399095957894083e-05
+    },
+    "mean_surface_temperature": {
+     "mean": 238.99316844888622,
+     "reference_mean": 238.99397268280444,
+     "reference_std": 0.08365889853744148,
+     "max_difference": 0.01461949051892475,
+     "trend_of_difference_per_day": -6.930449877089007e-05
+    },
+    "olr": {
+     "mean": 182.0228597879105,
+     "reference_mean": 182.02320027035458,
+     "reference_std": 0.10367679730802883,
+     "max_difference": 0.01652379859467601,
+     "trend_of_difference_per_day": -3.087229203313318e-05
+    },
+    "sensible": {
+     "mean": 38.711580118542074,
+     "reference_mean": 38.713640633333476,
+     "reference_std": 0.5719883469253727,
+     "max_difference": 0.10476866317063838,
+     "trend_of_difference_per_day": -0.00018013390892117863
+    },
+    "substrate_energy": {
+     "mean": -365745768.1408492,
+     "reference_mean": -365744555.8566774,
+     "reference_std": 149908.87089611994,
+     "max_difference": 14182.505787909031,
+     "trend_of_difference_per_day": -119.59672195781904
+    },
+    "substrate_energy_rate": {
+     "mean": -0.10193128479598665,
+     "reference_mean": -0.10048527511401262,
+     "reference_std": 0.43948188990730463,
+     "max_difference": 0.06505420598511895,
+     "trend_of_difference_per_day": -0.00010026861405073506
+    },
+    "substrate_energy_residual": {
+     "mean": -1.137484204050132e-14,
+     "reference_mean": -2.330463657699659e-14,
+     "reference_std": 4.826985995568635e-13,
+     "max_difference": 1.4095391520640987e-12,
+     "trend_of_difference_per_day": 1.0150689111535266e-15
+    },
+    "substrate_energy_tendency": {
+     "mean": -0.10193128479597438,
+     "reference_mean": -0.10048527511399087,
+     "reference_std": 0.43948188990729115,
+     "max_difference": 0.0650542059855807,
+     "trend_of_difference_per_day": -0.00010026861405161934
+    },
+    "substrate_max_abs_residual": {
+     "mean": 4.130266201751373e-11,
+     "reference_mean": 4.057184938397803e-11,
+     "reference_std": 1.354483640586473e-12,
+     "max_difference": 4.459998342865035e-12,
+     "trend_of_difference_per_day": -5.220044068057272e-15
+    },
+    "substrate_max_iterations": {
+     "mean": 1.0,
+     "reference_mean": 1.0,
+     "reference_std": 0.0,
+     "max_difference": 0.0,
+     "trend_of_difference_per_day": 0.0
+    },
+    "substrate_max_residual_ratio": {
+     "mean": 0.010143600940083316,
+     "reference_mean": 0.01014348105992845,
+     "reference_std": 1.4121072176702993e-06,
+     "max_difference": 4.484324837039991e-06,
+     "trend_of_difference_per_day": 9.800970203345782e-09
+    },
+    "substrate_newton_residual": {
+     "mean": 8.664419970452006e-16,
+     "reference_mean": -1.5585413561554148e-15,
+     "reference_std": 1.781442267599211e-14,
+     "max_difference": 6.715681877130106e-14,
+     "trend_of_difference_per_day": 1.3159493096560416e-16
+    },
+    "substrate_skin_max": {
+     "mean": 338.07462374927815,
+     "reference_mean": 338.0508027909704,
+     "reference_std": 1.477272449434881,
+     "max_difference": 0.42858113688947697,
+     "trend_of_difference_per_day": 0.0015120099933733312
+    },
+    "substrate_skin_min": {
+     "mean": 185.1192943248416,
+     "reference_mean": 185.11914292328888,
+     "reference_std": 0.1599529936468822,
+     "max_difference": 0.015187817134972192,
+     "trend_of_difference_per_day": 6.685195583887483e-06
+    },
+    "substrate_t_max": {
+     "mean": 338.21363302916257,
+     "reference_mean": 338.1859579415821,
+     "reference_std": 1.3552119479043034,
+     "max_difference": 0.3129660435306505,
+     "trend_of_difference_per_day": 0.0020435883593320817
+    },
+    "substrate_t_min": {
+     "mean": 185.02631233314978,
+     "reference_mean": 185.02617598954475,
+     "reference_std": 0.1199011833090813,
+     "max_difference": 0.015187817134972192,
+     "trend_of_difference_per_day": 1.1006323567688947e-05
+    },
+    "surface_net": {
+     "mean": -0.10193128479597527,
+     "reference_mean": -0.10048527511398933,
+     "reference_std": 0.4394818899072926,
+     "max_difference": 0.06505420598559157,
+     "trend_of_difference_per_day": -0.00010026861405175012
+    },
+    "system_energy_residual": {
+     "mean": -0.0801115393230681,
+     "reference_mean": -0.08014303036411817,
+     "reference_std": 0.008467797267965633,
+     "max_difference": 0.0019048825802599062,
+     "trend_of_difference_per_day": 2.3748491645976505e-06
+    },
+    "t_max": {
+     "mean": 325.5236638787987,
+     "reference_mean": 325.5216294027661,
+     "reference_std": 0.5707764219686076,
+     "max_difference": 0.363284404576234,
+     "trend_of_difference_per_day": 2.937420763344258e-05
+    },
+    "t_min": {
+     "mean": 159.97779783245466,
+     "reference_mean": 159.98303734588256,
+     "reference_std": 0.20067788175084056,
+     "max_difference": 0.15283954270637423,
+     "trend_of_difference_per_day": -0.00047868982930983773
+    },
+    "toa_net_down": {
+     "mean": 0.10024874235257455,
+     "reference_mean": 0.09985365659432532,
+     "reference_std": 0.10133265552947286,
+     "max_difference": 0.016309821956757224,
+     "trend_of_difference_per_day": 3.502000109355702e-05
+    }
+   }
+  },
+  "double5d": {
+   "days": [
+    915,
+    920
+   ],
+   "restarted": [
+    "held radiative fluxes",
+    "budgets since the last sample",
+    "time means"
+   ],
+   "config_differences": {
+    "days": [
+     976,
+     920
+    ],
+    "surface": [
+     {
+      "albedo": 0.3,
+      "emissivity": 1.0,
+      "geothermal_flux": 0.0,
+      "initial_temperature": 300.0,
+      "kind": "conductive",
+      "max_iterations": 50,
+      "mesh": {
+       "kind": "stratified",
+       "max_stretch": 1.2,
+       "top_thickness": 0.02
+      },
+      "strata": [
+       {
+        "bottom": 3.0,
+        "contact_conductivity": 2.0,
+        "density": 1.0,
+        "heat_capacity": {
+         "center": 0.0,
+         "coefficients": [
+          2000000.0
+         ],
+         "factor": 1.0,
+         "law": "polynomial",
+         "scale": 1.0
+        },
+        "heat_capacity_range": null,
+        "name": "THAI sand",
+        "radiative_coefficient": 0.0,
+        "radiative_reference_temperature": null,
+        "source": "THAI protocol surface (Fauchez et al. 2020, Table 2) as recorded by the owner on 2026-12-09: C = 2e6 J m^-3 K^-1, I = 2000 J m^-2 K^-1 s^-1/2; k = I^2 / C derived"
+       }
+      ]
+     },
+     {
+      "albedo": 0.3,
+      "emissivity": 1.0,
+      "geothermal_flux": 0.0,
+      "initial_temperature": 300.0,
+      "kind": "conductive",
+      "max_iterations": 51,
+      "mesh": {
+       "kind": "stratified",
+       "max_stretch": 1.2,
+       "top_thickness": 0.02
+      },
+      "strata": [
+       {
+        "bottom": 3.0,
+        "contact_conductivity": 2.0,
+        "density": 1.0,
+        "heat_capacity": {
+         "center": 0.0,
+         "coefficients": [
+          2000000.0
+         ],
+         "factor": 1.0,
+         "law": "polynomial",
+         "scale": 1.0
+        },
+        "heat_capacity_range": null,
+        "name": "THAI sand",
+        "radiative_coefficient": 0.0,
+        "radiative_reference_temperature": null,
+        "source": "THAI protocol surface (Fauchez et al. 2020, Table 2) as recorded by the owner on 2026-12-09: C = 2e6 J m^-3 K^-1, I = 2000 J m^-2 K^-1 s^-1/2; k = I^2 / C derived"
+       }
+      ]
+     }
+    ]
+   },
+   "series": {
+    "absorbed_stellar": {
+     "mean": 182.11634066503967,
+     "reference_mean": 182.11634066503967,
+     "reference_std": 0.0018887910578610557,
+     "max_difference": 0.0,
+     "trend_of_difference_per_day": 0.0
+    },
+    "bl_kinetic_sink": {
+     "mean": -3.099205263620276,
+     "reference_mean": -3.0992052636202447,
+     "reference_std": 0.14381337791080365,
+     "max_difference": 4.929390229335695e-14,
+     "trend_of_difference_per_day": -4.6185277824406474e-15
+    },
+    "bl_max_depth": {
+     "mean": 11022.715134489545,
+     "reference_mean": 11022.715134489563,
+     "reference_std": 311.21934377953465,
+     "max_difference": 6.548361852765083e-11,
+     "trend_of_difference_per_day": -1.127773430198431e-11
+    },
+    "bottom_net_down": {
+     "mean": 38.63172085881898,
+     "reference_mean": 38.63172085881895,
+     "reference_std": 0.091405442416194,
+     "max_difference": 9.947598300641403e-14,
+     "trend_of_difference_per_day": 1.634248292248231e-14
+    },
+    "column_energy_tendency": {
+     "mean": 0.6235666251909234,
+     "reference_mean": 0.6235666251909023,
+     "reference_std": 0.4051128521267967,
+     "max_difference": 1.0480505352461478e-13,
+     "trend_of_difference_per_day": 6.050715484207041e-16
+    },
+    "comp_mode": {
+     "mean": 0.006969035623670747,
+     "reference_mean": 0.006969035623670706,
+     "reference_std": 0.00014308670596134866,
+     "max_difference": 1.6566609195578508e-16,
+     "trend_of_difference_per_day": 1.0408340855860835e-17
+    },
+    "energy_enthalpy": {
+     "mean": 2156780845.689326,
+     "reference_mean": 2156780845.6893253,
+     "reference_std": 73342.95764140165,
+     "max_difference": 9.5367431640625e-07,
+     "trend_of_difference_per_day": 9.536743164062499e-08
+    },
+    "energy_kinetic": {
+     "mean": 4788487.208782917,
+     "reference_mean": 4788487.208782943,
+     "reference_std": 22502.69062360514,
+     "max_difference": 5.960464477539063e-08,
+     "trend_of_difference_per_day": -1.7415732145309454e-08
+    },
+    "energy_mean_surface_pressure": {
+     "mean": 99999.99574271121,
+     "reference_mean": 99999.99574271121,
+     "reference_std": 2.4842713374734458e-05,
+     "max_difference": 2.9103830456733704e-11,
+     "trend_of_difference_per_day": 1.4551915228366863e-12
+    },
+    "energy_rate": {
+     "mean": 0.5421771774115387,
+     "reference_mean": 0.5421771774115386,
+     "reference_std": 0.4031835611082129,
+     "max_difference": 1.1037899760868441e-11,
+     "trend_of_difference_per_day": -1.655688086632523e-12
+    },
+    "energy_residual": {
+     "mean": -0.08138944777938484,
+     "reference_mean": -0.08138944777936377,
+     "reference_std": 0.005064987543002207,
+     "max_difference": 1.1089448803680568e-11,
+     "trend_of_difference_per_day": -1.6562945459597242e-12
+    },
+    "energy_surface_potential": {
+     "mean": 0.0,
+     "reference_mean": 0.0,
+     "reference_std": 0.0,
+     "max_difference": 0.0,
+     "trend_of_difference_per_day": 0.0
+    },
+    "energy_total": {
+     "mean": 2161569332.8981085,
+     "reference_mean": 2161569332.8981085,
+     "reference_std": 89778.71792102672,
+     "max_difference": 9.5367431640625e-07,
+     "trend_of_difference_per_day": 9.536743164062499e-08
+    },
+    "interior": {
+     "mean": 0.0,
+     "reference_mean": 0.0,
+     "reference_std": 0.0,
+     "max_difference": 0.0,
+     "trend_of_difference_per_day": 0.0
+    },
+    "max_abs_u": {
+     "mean": 86.34068822181399,
+     "reference_mean": 86.34068822181368,
+     "reference_std": 1.5948184770220004,
+     "max_difference": 6.821210263296962e-13,
+     "trend_of_difference_per_day": 1.7337242752546444e-13
+    },
+    "max_wind_bottom": {
+     "mean": 19.86320943553112,
+     "reference_mean": 19.863209435531072,
+     "reference_std": 0.786110155628155,
+     "max_difference": 1.8829382497642655e-13,
+     "trend_of_difference_per_day": 1.9895196601282813e-14
+    },
+    "mean_ps": {
+     "mean": 99999.99574271121,
+     "reference_mean": 99999.99574271118,
+     "reference_std": 2.48427133747319e-05,
+     "max_difference": 4.3655745685100555e-11,
+     "trend_of_difference_per_day": 2.91038304567337e-12
+    },
+    "mean_surface_temperature": {
+     "mean": 238.98502689671113,
+     "reference_mean": 238.98502689671113,
+     "reference_std": 0.06185224506113028,
+     "max_difference": 5.684341886080802e-14,
+     "trend_of_difference_per_day": -1.1368683772161604e-14
+    },
+    "olr": {
+     "mean": 181.94156023228666,
+     "reference_mean": 181.9415602322866,
+     "reference_std": 0.10321140334969546,
+     "max_difference": 5.684341886080802e-14,
+     "trend_of_difference_per_day": 5.684341886080802e-15
+    },
+    "sensible": {
+     "mean": 39.08050705125691,
+     "reference_mean": 39.080507051256845,
+     "reference_std": 0.42201513519146167,
+     "max_difference": 1.3500311979441904e-13,
+     "trend_of_difference_per_day": 1.84741111297626e-14
+    },
+    "substrate_energy": {
+     "mean": -365474378.31299573,
+     "reference_mean": -365474378.31299573,
+     "reference_std": 72402.87495277768,
+     "max_difference": 5.960464477539063e-08,
+     "trend_of_difference_per_day": 1.1920928955078126e-08
+    },
+    "substrate_energy_rate": {
+     "mean": -0.44878619243797874,
+     "reference_mean": -0.4487861924381168,
+     "reference_std": 0.338620287051609,
+     "max_difference": 6.898717708203606e-13,
+     "trend_of_difference_per_day": 1.3797435416407212e-13
+    },
+    "substrate_energy_residual": {
+     "mean": -5.1510185006264917e-14,
+     "reference_mean": -2.1641438641140097e-13,
+     "reference_std": 2.319447199909623e-13,
+     "max_difference": 7.556316683476894e-13,
+     "trend_of_difference_per_day": 1.4077905508003142e-13
+    },
+    "substrate_energy_tendency": {
+     "mean": -0.44878619243792606,
+     "reference_mean": -0.44878619243789786,
+     "reference_std": 0.3386202870517901,
+     "max_difference": 8.959499808725013e-14,
+     "trend_of_difference_per_day": -4.642120021713932e-15
+    },
+    "substrate_max_abs_residual": {
+     "mean": 4.037502142513472e-11,
+     "reference_mean": 4.0683691745341256e-11,
+     "reference_std": 9.996262853423474e-13,
+     "max_difference": 2.4269089342332517e-12,
+     "trend_of_difference_per_day": -8.71900208282428e-14
+    },
+    "substrate_max_iterations": {
+     "mean": 1.0,
+     "reference_mean": 1.0,
+     "reference_std": 0.0,
+     "max_difference": 0.0,
+     "trend_of_difference_per_day": 0.0
+    },
+    "substrate_max_residual_ratio": {
+     "mean": 0.010143354760507654,
+     "reference_mean": 0.010143354760507654,
+     "reference_std": 1.258097060115076e-06,
+     "max_difference": 0.0,
+     "trend_of_difference_per_day": 0.0
+    },
+    "substrate_newton_residual": {
+     "mean": 1.1508044917446985e-15,
+     "reference_mean": 2.4019799818301025e-15,
+     "reference_std": 2.2140026757440628e-14,
+     "max_difference": 6.983026101803967e-15,
+     "trend_of_difference_per_day": -1.83239262815693e-15
+    },
+    "substrate_skin_max": {
+     "mean": 337.26935639769056,
+     "reference_mean": 337.26935639769073,
+     "reference_std": 0.26053376659321764,
+     "max_difference": 2.2737367544323206e-13,
+     "trend_of_difference_per_day": 6.849405983503758e-30
+    },
+    "substrate_skin_min": {
+     "mean": 185.0750940989282,
+     "reference_mean": 185.0750940989282,
+     "reference_std": 0.09760009024551868,
+     "max_difference": 2.842170943040401e-14,
+     "trend_of_difference_per_day": 2.842170943040401e-15
+    },
+    "substrate_t_max": {
+     "mean": 337.3420299831481,
+     "reference_mean": 337.3420299831483,
+     "reference_std": 0.24331631221785713,
+     "max_difference": 2.2737367544323206e-13,
+     "trend_of_difference_per_day": 6.849405983503758e-30
+    },
+    "substrate_t_min": {
+     "mean": 184.84444385252849,
+     "reference_mean": 184.84444385252849,
+     "reference_std": 0.036039794937939434,
+     "max_difference": 0.0,
+     "trend_of_difference_per_day": 0.0
+    },
+    "surface_net": {
+     "mean": -0.44878619243792733,
+     "reference_mean": -0.4487861924379003,
+     "reference_std": 0.3386202870518083,
+     "max_difference": 8.915090887740007e-14,
+     "trend_of_difference_per_day": -2.8047009159592985e-15
+    },
+    "system_energy_residual": {
+     "mean": -0.08138944777943635,
+     "reference_mean": -0.08138944777958018,
+     "reference_std": 0.005064987542875039,
+     "max_difference": 1.0333817135332879e-11,
+     "trend_of_difference_per_day": -1.5155154908796934e-12
+    },
+    "t_max": {
+     "mean": 324.8454411153174,
+     "reference_mean": 324.8454411153175,
+     "reference_std": 0.8465337980036621,
+     "max_difference": 2.2737367544323206e-13,
+     "trend_of_difference_per_day": -1.1368683772161597e-14
+    },
+    "t_min": {
+     "mean": 159.96113656770498,
+     "reference_mean": 159.96113656770513,
+     "reference_std": 0.15862216410645963,
+     "max_difference": 5.115907697472721e-13,
+     "trend_of_difference_per_day": 4.5474735088646414e-14
+    },
+    "toa_net_down": {
+     "mean": 0.17478043275299618,
+     "reference_mean": 0.17478043275300142,
+     "reference_std": 0.10264043326421421,
+     "max_difference": 1.609823385706477e-14,
+     "trend_of_difference_per_day": -2.2138541000416013e-15
+    }
+   }
+  }
+ }
+}

@@ -71,6 +71,10 @@ class HeldSuarezConfig:
     grid: str = "latlon"
     product_quadrature: str = "fine"
     batched_transforms: bool = True
+    # arithmetic of the leapfrog steps: "double", or the experimental "mixed"
+    # (FP32 transforms and column terms) and "single" (FP32 state too), around
+    # FP64 references (SEMI_IMPLICIT.md §11); in the canonical form only when set
+    precision: str = "double"
     # output cadence
     checkpoint_every_days: int = 10
     keep_checkpoints: int = 3
@@ -107,6 +111,13 @@ class HeldSuarezConfig:
             raise ValueError("hyperdiffusion_reference_degree must be in [1, l_max]")
         if self.damping_scheme not in ("lagged", "centred"):
             raise ValueError(f"damping_scheme must be 'lagged' or 'centred', got {self.damping_scheme!r}")
+        if self.precision not in ("double", "mixed", "single"):
+            raise ValueError("precision must be 'double', 'mixed' or 'single', "
+                             f"got {self.precision!r}")
+        if self.precision != "double" and not (self.batched_transforms
+                                               and self.product_quadrature == "fine"):
+            raise ValueError("precision 'mixed' and 'single' need batched_transforms and "
+                             "product_quadrature = 'fine'")
         if self.startup_substeps is not None and int(self.startup_substeps) < 1:
             raise ValueError("startup_substeps must be >= 1")
         if isinstance(self.forcing, dict):
@@ -154,6 +165,8 @@ class HeldSuarezConfig:
 
     def to_dict(self) -> dict[str, Any]:
         d = asdict(self)
+        if d["precision"] == "double":
+            del d["precision"]          # configurations that predate it keep their hash
         d["schema"] = CONFIG_SCHEMA
         return d
 

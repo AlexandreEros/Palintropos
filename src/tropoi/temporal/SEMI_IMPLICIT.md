@@ -318,3 +318,62 @@ inputs.
 form. A continuation of a run made before this step (`--continue-from`) therefore finds arrays that
 differ in the last digits and stops there, as after any numerical change; `--fork-from` starts from the
 same checkpoint.
+
+## 11. The native step in FP32 (experimental)
+
+`integration.precision` chooses the arithmetic of the native step. `"double"` is the default and is
+left out of a configuration's canonical form, so recorded hashes stand.
+
+| `precision` | Spectral state, implicit solve, damping, filter | Transforms and column terms |
+| --- | --- | --- |
+| `"double"` | FP64 | FP64 |
+| `"mixed"` | FP64 | FP32 |
+| `"single"` | FP32 | FP32 |
+
+The RK4 startup, every explicit or lagged term that is a callable (radiation, boundary layer, ground,
+frictional heating, sponge heating) and all diagnostics read the full state in FP64 in every mode.
+
+**Anomalies.** FP32 numbers near ln p_s = 11.5 are 1e-6 apart, about 50 times the global mean's change in a
+Held–Suarez step, so FP32 that holds the full field does not conserve mass. The FP32 fields are therefore
+
+    T' = T − T̄(σ),   q' = ln p_s − q̄
+
+with T̄ and q̄ uniform on each level and constant in time, held in FP64. Only their (0, 0) coefficient
+differs from the full field, and no horizontal derivative sees them. They enter the column terms
+through two differences formed in FP64 before rounding: T̄ − T_ref (in T − T_ref) and T̄_k − T̄_{k−1} (in
+σ̇ ∂T/∂σ). With `"mixed"` the reference is subtracted from the FP64 state just before the coefficients of
+the fields are rounded. With `"single"` the two time levels are stored as anomalies; §3's update is linear
+in T and ln p_s, and their global means are neither damped nor differentiated, so it applies to the
+anomalies unchanged. A damping of the global mean of T or ln p_s is refused.
+
+The Held–Suarez equilibrium temperature is evaluated as T_eq − T̄. With e = expm1(κ q'),
+r_k = σ_k e^{q̄} / p_0, b = Δθ_z cos²φ r_k^κ and a = (T_max − ΔT_y sin²φ − Δθ_z cos²φ ln r_k) r_k^κ:
+
+    T_eq − T̄ = max(T_min − T̄, (a − T̄) + a e − b q' (1 + e))
+
+**The reference** is chosen at the first leapfrog step of the mode: q̄ is the mean of ln p_s; T̄ is the area
+mean of T_eq where there is a Newtonian relaxation, and otherwise the state's own mean on each level. It
+then stays fixed. Checkpoints store it, with M_0; one without M_0 is refused.
+
+**The mass is held.** The equations conserve the area mean M of p_s; a step that predicts ln p_s keeps it only
+to its truncation error, plus rounding in FP32. After each step of `"mixed"` and `"single"`, p_s is scaled
+uniformly by M_0 / M, which changes one coefficient of the new time level:
+
+    (ln p_s)_00 ← (ln p_s)_00 + √(4π) ln(M_0 / M)
+
+This is the global mass correction of GFDL's spectral core; ECMWF's OpenIFS has the same kind of fixer
+(`LMASCOR`). Both restore the mass from before the step; here M_0 is fixed when the reference is chosen and stored with it, so what one step
+leaves does not add up. M is the mean that runs report, computed in FP64 on the model's grid. Winds, T and the
+pattern of ln p_s are not touched, and the energy scales with the mass. What remains is one rounding of the
+coefficient. No term of these models adds or removes atmosphere; one that did would have to change M_0 too.
+The correction covers any error in the mass, whatever its cause. `"double"` has none and keeps its own drift.
+
+**Checkpoints** hold the full state in FP64 in every mode. That is all of a `"mixed"` state. A `"single"`
+checkpoint also stores the anomalies' own global means, because subtracting the reference from the full
+field does not return their last bits when they are small. Both modes resume and continue bit for bit. A
+checkpoint of one precision does not resume in another; `--fork-from` starts either mode from any
+checkpoint, which stays unrounded until the first step.
+
+**Where it applies.** Only where the native step does (§10) and with the separable evaluator, whose FP32 form
+is `spatial/transforms/single_gauss_sh.py`. Anything else is refused, never run in FP64 instead.
+Measurements: [docs/validation/leapfrog-precision](../../../docs/validation/leapfrog-precision/README.md).

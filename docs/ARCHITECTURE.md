@@ -646,7 +646,7 @@ headers re-identifies only the libraries that include them:
 | `tropoi.spatial._sigma_native` | spatial | `spatial/native/drivers/{sigma_column_host.cpp,sigma_column_cuda.cu}` | the sigma-coordinate column operators (`tropoi.spatial.sigma_native`) |
 | `tropoi.spatial._curl_div_native` | spatial | `spatial/native/drivers/{curl_div_host.cpp,curl_div_cuda.cu}` | the coupling step of the weak-form curl and divergence (`tropoi.spatial.curl_div_native`), called by `SpectralOperators` on CuPy arrays only |
 | `tropoi.temporal._substrate_native` | temporal | `temporal/native/drivers/{host_driver.cpp,cuda_driver.cu}` | the substrate step |
-| `LEAPFROG` (no CPU library) | temporal | `temporal/native/drivers/leapfrog_cuda.cu` | the semi-implicit leapfrog step of the primitive equations (`tropoi.temporal.leapfrog_native`), around the model's batched transforms |
+| `LEAPFROG` (no CPU library) | temporal | `temporal/native/drivers/leapfrog_cuda.cu` | the semi-implicit leapfrog step of the primitive equations (`tropoi.temporal.leapfrog_native`), around the model's batched transforms; templated on its number type (`pt::real`, and `pt::single` for the experimental FP32 modes, SEMI_IMPLICIT.md §11) |
 
 `Radiation.fluxes` runs the native transfer on CuPy arrays (CUDA) and on
 NumPy arrays (the CPU library); there is no Python fallback, so CPU radiation

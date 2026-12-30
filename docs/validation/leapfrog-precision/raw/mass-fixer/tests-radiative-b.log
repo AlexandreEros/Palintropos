@@ -1,0 +1,12 @@
+........................                                                 [100%]
+=============================== warnings summary ===============================
+tests/test_fork.py::test_a_fork_runs_a_changed_experiment_from_the_saved_state
+  ~/.cache/leapfrog-scratch/run/src/tropoi/spatial/planet.py:140: DeprecationWarning: DEPRECATED: the dense basis-matrix evaluator (transform_backend='dense') is deprecated on Gauss lat-lon grids. It builds an n_points x n_basis complex matrix and spends one GEMM per transform, which measured ~96% of a synchronized T42 step; the separable FFT+Legendre evaluator is the default and ~16x faster on the same step. Dense is kept as the numerical reference and as the fallback for grids that cannot factorize; the two agree to round-off but not bit-for-bit, so a run that must reproduce bit-for-bit is reproduced from the commit its manifest records.
+    sh = GaussLatLonSphericalHarmonics(
+
+tests/test_fork.py::test_a_fork_runs_a_changed_experiment_from_the_saved_state
+  ~/.cache/leapfrog-scratch/run/src/tropoi/spatial/spherical_backend.py:225: DeprecationWarning: DEPRECATED: the dense basis-matrix evaluator (transform_backend='dense') is deprecated on Gauss lat-lon grids. It builds an n_points x n_basis complex matrix and spends one GEMM per transform, which measured ~96% of a synchronized T42 step; the separable FFT+Legendre evaluator is the default and ~16x faster on the same step. Dense is kept as the numerical reference and as the fallback for grids that cannot factorize; the two agree to round-off but not bit-for-bit, so a run that must reproduce bit-for-bit is reproduced from the commit its manifest records.
+    fine_sh = GaussLatLonSphericalHarmonics(
+
+-- Docs: https://docs.pytest.org/en/stable/how-to/capture-warnings.html
+24 passed, 2 warnings in 240.55s (0:04:00)
