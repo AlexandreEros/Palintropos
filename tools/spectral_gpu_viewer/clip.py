@@ -17,6 +17,7 @@ import numpy as np
 
 from tropoi.representation.visual.gpu_viewer import contours, display, overlays
 from tropoi.representation.visual.gpu_viewer.archive import GpuArchive
+from tropoi.representation.visual.gpu_viewer.clock import Clock
 from tropoi.representation.visual.gpu_viewer.engine import QUANTITIES, Engine, has_vertical
 from tropoi.representation.visual.gpu_viewer.strokes import LineLayer
 from tropoi.representation.visual.gpu_viewer.frames import host_lut
@@ -27,7 +28,7 @@ GROUND, TEXT, QUIET = "#0b1117", "#f1eee1", "#93a7ae"
 
 class Film:
     def __init__(self, info, want):
-        self.info, self.want, self.q = info, want, QUANTITIES[want["quantity"]]
+        self.info, self.want, self.q, self.clock = info, want, QUANTITIES[want["quantity"]], Clock(info.sky)
         self.arch = GpuArchive(info, log=lambda *_: None)
         self.eng = Engine(self.arch)
         self.layer = LineLayer(self.eng, *MAP, scale=1.6)
@@ -125,8 +126,8 @@ class Film:
                 img.paste(Image.fromarray(np.ascontiguousarray(host).view(np.uint8).reshape(*host.shape, 4)[..., :3]), AT)
                 d = ImageDraw.Draw(img)
                 text = lambda xy, s, size, fill=TEXT, anchor="la": self.text(xy, s, size, fill, anchor, d)  # noqa: E731
-                day = np.interp(state, np.arange(self.info.times.size), self.info.times) / 86400.0
-                text((AT[0] + MAP[0], 98), f"day {day:.1f}" + (f"     σ = {sigma:.3f}" if self.levels else ""), 26, anchor="rs")
+                at = np.interp(state, np.arange(self.info.times.size), self.info.times)
+                text((AT[0] + MAP[0], 98), self.clock.text(at) + (f"     σ = {sigma:.3f}" if self.levels else ""), 26, anchor="rs")
                 text((AT[0], 1052), self.want.get("subtitle", legend[:1].upper() + legend[1:]), 18, QUIET, "lm")
                 if i in stills:
                     img.save(name.with_name(f"{name.stem}-{i:04d}.png"))

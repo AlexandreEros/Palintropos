@@ -298,9 +298,8 @@ def test_no_command_takes_it_for_a_state(tmp_path, cli):
 # -- in the viewer (no GPU) --------------------------------------------------------------
 
 def test_the_viewer_describes_every_layout_as_values_on_its_own_grid(made):
-    from tropoi.representation.visual.gpu_viewer import archive, display, wording
+    from tropoi.representation.visual.gpu_viewer import archive, display, menus, wording
     from tropoi.representation.visual.gpu_viewer.catalog import COORDS, TWINS
-    from tropoi.representation.visual.gpu_viewer.layout import SMALLEST, Layout
     from tropoi.representation.visual.gpu_viewer.state import State
     name, _, out, meta = made
     info = archive.describe(out)
@@ -311,16 +310,16 @@ def test_the_viewer_describes_every_layout_as_values_on_its_own_grid(made):
     assert "not a run" in wording.run_text(info)
     assert s.set_domain("spectral") and s.domain == "grid"             # refused, with a reason
     assert not s.allowed("vertical", "mean")[0] and s.allowed("latitude", "mean")[0]
-    at = Layout(*SMALLEST)
+    listed = {"q:" + q for _, _, ids in menus.groups() for q in ids}
     for q in s.quantities():
         s.set_quantity(q.id)
         native = meta["display"]["grids"][meta["display"]["quantities"][q.id.removeprefix("external_")]["grid"]]
         assert s.info.nlat == len(native["latitudes"]) and s.info.nlon == native["columns"]
-        assert "q:" + q.id.removeprefix("external_") in at.controls(s)
+        assert "q:" + q.id.removeprefix("external_") in listed
         for role in ("slice", "mean"):
             s.set_role("latitude", role)
             sel = s.selection()
-            assert all(wording.row_text(s, c) for c in COORDS)
+            assert all(wording.part_text(s, s.coord(c)) for c in COORDS)
             assert s.role["vertical"] == "none" or "hPa" in wording.value_text(s, "vertical")[0]
             np.testing.assert_allclose(archive.grid_nodes(s.info)[1], native["row_weights"])
             assert sel["latitude"]["role"] == ("reduce" if role == "mean" else "fixed")

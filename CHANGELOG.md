@@ -83,10 +83,12 @@ software, never a planetary result:
 - **opt-in** — `tropoi viewer` shows the elevation of the surface and the geopotential: the
   hydrostatic Φ of a σ level, or the free surface of a shallow-water run. The stored logarithm of
   surface pressure and surface pressure itself are now two quantities.
-- **opt-in** — `tropoi viewer` has a new window: a map of exactly 2:1, a horizontal colour bar with
-  its limits beside it, a row for the slices and a track below it, and quantities by symbol and
-  name. Numbers use a power of ten in the unit instead of e-notation, contour labels sit in a gap
-  of their line, and H shows every key beside its control. The smallest window is now 1360 × 760.
+- **opt-in** — `tropoi viewer` has a new window, with the plot at its centre: one searchable menu of quantities by symbol,
+  name and unit, the colours and their limits beside the plot, a row for each slice, and the timeline below them. A panel, which
+  folds away, shows a globe that says where on the planet the plot is, the orbit where the run records one, and eight
+  coordinates: longitude, latitude, vertical and time, each with its spectral partner. Every coordinate has a menu for its role
+  and range, and a slice keeps its value while its coordinate is away. Numbers use a power of ten in the unit instead of e-notation, contour labels sit in a gap
+  of their line, and H shows the keys. The smallest window is now 1360 × 760.
   Whole-run limits for the magnitude spectrum of a signed field no longer straddle zero, which had
   washed out its triangle.
 - **opt-in** — `representation.diagnostics.energy_flux`: how the rotational wind moves kinetic energy
@@ -96,11 +98,14 @@ software, never a planetary result:
   between levels, as in `pe_surfaces`, with separate colours below the ground and outside the levels.
   Geopotential height is a third choice (`--slice height=5km`), with isobars for pressure.
 - **opt-in** — `tropoi viewer` draws spectra on logarithmic axes of degree and order, with the
-  wavelength above. Kinetic energy by degree also shows its divergent part, the days before and
-  two slopes to compare with, and below it the energy flux between scales, now and through the run.
+  wavelength above. Kinetic energy by degree also shows its divergent part, earlier states or means of intervals (how many,
+  how far apart, or none) and two slopes to compare with, and below it the energy flux between scales, now and through the run.
 - **opt-in** — `tropoi viewer` gives each kind of coordinate one icon and one colour on every label,
-  and a label can be dragged to an axis, the track, the slices row or another slice. The line above
-  the plot says what letting go gives. Every drop is also a few clicks in the panel.
+  and a label can be dragged to an axis, the timeline, the rows of slices or another slice. The line above
+  the plot says what letting go gives. Every drop is also a few clicks in the menus.
+- **opt-in** — `tropoi viewer` writes times in the planet's sidereal days, or in orbits, hours, seconds or Earth days, and in
+  seconds where the run records no rotation. A typed time needs a unit (`5T_sid`, `12h`, `2earthd`): a bare `d` is refused, with the
+  reason. Other commands read times as before.
 - **opt-in** — `tropoi viewer` draws lines over its maps (O): oriented streamfunction contours for
   vorticity, streamlines of the conservative wind for divergence, geopotential height in km,
   isobars in hPa or bar for ln pₛ, and moving streamlines of the full wind for wind speed.
@@ -114,7 +119,7 @@ software, never a planetary result:
   under `runs/` to choose from. Needs a CUDA GPU and the new `viewer` extra (pyglet).
   `tropoi view` (Viewer 3.1) is unchanged and still covers quantities this one does not
   ([guide](src/tropoi/representation/visual/gpu_viewer/README.md)).
-- **opt-in** — **Temporal frequency in the GPU viewer** (F, or `--slice frequency=14.5d`): a coordinate like the
+- **opt-in** — **Temporal frequency in the GPU viewer** (F, or `--slice frequency=2.4T_sid`): a coordinate like the
   others, for maps of the magnitude and phase of one period, spectra, spectrograms, waves by zonal
   wavenumber and sense, and coherence with a point, of any quantity saved at even intervals, in runs and in
   `.gcm` files ([guide](src/tropoi/representation/visual/gpu_viewer/README.md#frequency)). From one model's file to the next the

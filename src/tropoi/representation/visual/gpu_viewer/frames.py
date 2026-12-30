@@ -52,6 +52,11 @@ class Frames:
         self.luts["power"] = host_lut(False, True)
         self.power = cp.asarray(self.luts["power"])
         self.plot = None                       # what tidy last ran for
+        self.resize(pw, ph)
+
+    def resize(self, pw, ph):
+        """Frames of another size from now on; none may be under way."""
+        self.pw, self.ph = pw, ph
         self.kept = {}                         # the last picture of the flux through the run
         self.rgba = cp.empty((ph, pw), dtype=cp.uint32)
         self.sheet = cp.empty(contours.sheet_shape(pw, ph), dtype=cp.int32)      # the contour labels
@@ -68,7 +73,7 @@ class Frames:
     def layout_for(self, sel):
         st, pw, ph = self.st, self.pw, self.ph
         scale = st["state"].sigma_scale
-        key = (sel["quantity"], scale, options(sel), st["state"].info.vertical) + tuple(
+        key = (sel["quantity"], pw, ph, scale, options(sel), st["state"].info.vertical) + tuple(
             (c, sel[c]["role"], sel[c].get("first"), sel[c].get("last"), sel[c].get("op")) for c in coordinates(sel))
         if key != st["layout_key"]:
             lay = display.build(st["state"].info, sel, pw, ph, sigma_scale=scale)
@@ -273,16 +278,29 @@ class Frames:
         shape = dict(x=(None, slice(None)), y=(slice(None), None))
         return cp.asarray(lay["i" + m][shape[m]] > lay["i" + n][shape[n]])
 
+    def earlier(self, sel) -> list:
+        """The saved states of each earlier line behind the energy of the selection."""
+        s, info = self.st["state"], self.st["state"].info
+        if sel["time"]["role"] != "fixed":
+            return []
+        spec = self.st["earlier"]
+        return spec.groups(info.times, int(round(sel["time"]["index"])), spec.spacing(s.clock, s.dt))
+
     def behind(self, sel, lay):
-        """The lines behind the energy by degree: each of the days before, and the divergent part."""
+        """The lines behind the energy by degree: those of earlier times, and the divergent part."""
         eng, info, out = self.st["eng"], self.st["state"].info, []
         if not lay["cascade"]:
             return out
-        if sel["time"]["role"] == "fixed":
-            days = cascade.earlier(info.times, int(round(sel["time"]["index"])))
-            if days:
-                table, _ = eng.evaluate({**sel, "time": dict(role="y", first=days[0], last=days[-1])}, {})
-                out += [(table[k - days[0]], pixel(cascade.FAINT)) for k in days]
+        groups = self.earlier(sel)
+        if groups:
+            first, last = groups[0][0], groups[-1][-1]
+            mean, log = self.st["earlier"].mean, lay["log"]
+            part = {**sel, "time": dict(role="y", first=first, last=last)}
+            table, _ = eng.evaluate({**part, "scale": "linear"} if mean else part, {})
+            with eng.stream:
+                for group in groups:           # the mean of the energies, not of their logarithms
+                    line = table[group[0] - first:group[-1] - first + 1].mean(axis=0) if mean else table[group[0] - first]
+                    out.append((cp.log10(line) if mean and log else line, pixel(cascade.FAINT)))
         if "delta" in info.fields:
             part, _ = eng.evaluate({**sel, "spectrum": "divergent_energy"}, {},
                                    interpolate_time=self.controls.blending())
@@ -326,7 +344,7 @@ class Frames:
             elif lay["kind"] == "field":
                 eng.present(vals, lay["ix_d"], lay["iy_d"], rgba, lut=lut, limits=lims, signed=signed)
             elif lay["kind"] == "line":
-                part, behind = rgba, self.behind(sel, lay)
+                part, behind, earlier = rgba, self.behind(sel, lay), len(self.earlier(sel)) if lay["cascade"] else 0
                 if lay["panels"]:
                     top, h = lay["panels"]["values"]
                     part = rgba[self.ph - top - h:self.ph - top]
@@ -342,6 +360,7 @@ class Frames:
             if lay["nowhere"] is not None:
                 with eng.stream:
                     cp.putmask(rgba, lay["nowhere"], cp.uint32(pixel(BACKGROUND)))
+            earlier = earlier if lay["kind"] == "line" else 0
             legend, line_step = "", None
             if lined:                          # one set of labels: the lines', where they have them
                 legend, line_step = st["layer"].draw(sel, lay, vals, rgba, self.sheet, blend, st["dt"])
@@ -356,7 +375,7 @@ class Frames:
             return None
         return dict(ev=ev, slot=slot, plan=plan, lay=lay, sel=sel, submitted=time.perf_counter(),
                     contour=contour, lut=lut_h, step=disp()["step"], legend=legend, line_step=line_step, lined=lined,
-                    flux=flux)
+                    flux=flux, earlier=earlier)
 
     def label(self, fr, lims, e):
         """Write the contour labels of the finished frame ``fr`` into its host buffer; the bands' are

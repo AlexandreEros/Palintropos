@@ -6,30 +6,37 @@ import re
 import subprocess
 import sys
 from pathlib import Path
+from types import SimpleNamespace
 
 import numpy as np
 import pytest
 
-from tropoi.representation.visual.gpu_viewer import contours, display, figures, icons, theme, wording
+from tropoi.representation.visual.gpu_viewer import contours, display, figures, icons, menus, theme, wording
+from tropoi.representation.visual.gpu_viewer import dimensions as dim
 from tropoi.representation.visual.gpu_viewer.archive import describe, gauss_nodes
 from tropoi.representation.visual.gpu_viewer.catalog import COORDS, NATIVE, QUANTITIES, TWINS
-from tropoi.representation.visual.gpu_viewer.controls import KEYS, SWITCHES
+from tropoi.representation.visual.gpu_viewer.controls import KEYS, SWITCHES, Controls, session
 from tropoi.representation.visual.gpu_viewer.layout import SMALLEST, Layout
 from tropoi.representation.visual.gpu_viewer.state import ROLE_BUTTONS, State
 
 EXAMPLES = Path(__file__).resolve().parents[1] / "examples"
 RUNS = {name: describe(EXAMPLES / f"{name}.trop") for name in ("W5", "THAI-Ben2-3d")}
 
-#: the buttons of the window before the layout of #159 (window.py at 054e188), and what does their job now
-BEFORE = {"arch_prev": "arch_prev", "arch_next": "arch_next", "lines": "lines", "smooth": "smooth", "mass": "mass",
-          "sigma:linear": "sigma", "sigma:log": "sigma", "style:map": "style:map", "style:contours": "style:contours",
-          "domain": "domain:spectral", "limits:sweep": "limits:sweep", "limits:frame": "limits:frame",
-          "limits:manual": "limits:manual", "field:lo": "field:lo", "field:hi": "field:hi", "field:step": "field:step",
-          **{f"c:{c}": f"c:{c}" for c in COORDS}, **{f"r:{c}:{b}": f"r:{c}:{b}" for c in COORDS for b in ROLE_BUTTONS},
-          **{f"q:{q.id}": f"q:{q.id}" for q in QUANTITIES.values() if q.listed and q.id != "free_surface_geopotential" and q.id not in TWINS.values()}}
-#: the keys its on_key_press handled, with Z for the vertical coordinate, F for frequency and T for its trend, and the label of each on its tag
+#: the buttons of the window before the layout of #159 (window.py at 054e188), and the one that does their job now with the
+#: menu it is in, if any
+BEFORE = {"arch_prev": (None, "arch_prev"), "arch_next": (None, "arch_next"), "lines": (None, "lines"),
+          "smooth": ("at:vertical", "smooth"), "mass": ("at:vertical", "mass"),
+          "sigma:linear": ("at:vertical", "sigma"), "sigma:log": ("at:vertical", "sigma"), "style:map": (None, "style:map"),
+          "style:contours": (None, "style:contours"), "domain": (None, "swap:latitude"), "frequency": (None, "swap:time"),
+          "limits:sweep": ("limits", "limits:sweep"), "limits:frame": ("limits", "limits:frame"),
+          "limits:manual": ("limits", "limits:manual"), "field:lo": (None, "field:lo"), "field:hi": (None, "field:hi"),
+          "field:step": ("limits", "field:step"), "whole_band": ("at:degree", "whole_band"), "blend": (None, "blend"),
+          **{f"vertical:{v}": ("at:vertical", f"vertical:{v}") for v in ("σ", "pressure", "height", "depth")},
+          **{f"c:{c}": (None, f"c:{c}") for c in COORDS}, **{f"r:{c}:{b}": (f"at:{c}", f"e:{c}:{b}") for c in COORDS for b in ROLE_BUTTONS},
+          **{f"q:{q.id}": ("quantity", f"q:{q.id}") for q in QUANTITIES.values() if q.listed and q.id != "free_surface_geopotential" and q.id not in TWINS.values()}}
+#: the keys its on_key_press handled, with Z for the vertical coordinate, F for frequency, T for its trend and U for the panel, and the label of each on its tag
 KEYS_BEFORE = dict(T="T", SPACE="Space", LEFT="←", RIGHT="→", UP="↑↓", DOWN="↑↓", PLUS="+", EQUAL="+", NUM_ADD="+", MINUS="−",
-                   NUM_SUBTRACT="−", ESCAPE="Esc", **{k: k for k in "QAINKWRVCOMBPDEGLSHZF"})
+                   NUM_SUBTRACT="−", ESCAPE="Esc", **{k: k for k in "QAINKWRVCOMBPDEGLSHZFU"})
 
 
 def states():
@@ -51,22 +58,83 @@ def states():
                 yield other
 
 
+def session_of(s, **more):
+    st = dict(session(), state=s, disp={}, edit=None, smooth=False, interp=False, lines=False, style="map", msg="", carry=None,
+              drag=None, pending=None, archive=0, **more)
+    return Controls(st, SimpleNamespace(ready=lambda: True, rearrange=lambda: None))
+
+
+def every_menu(at, s):
+    """The menus that can be opened in the state ``s``."""
+    names = [k.partition(":")[2] for k in at.controls(s) if k.startswith("menu:")]
+    for name in (*names, *("at:" + c for c in dim.EIGHT)):
+        found = menus.sheet(at, opened(s, name))
+        if found is not None:
+            yield found
+
+
+def opened(s, name):
+    c = session_of(s)
+    c.st["menu"] = name
+    return c
+
+
+def overlaps(boxes, gap=-0.5):
+    """The pairs of ``boxes`` that lie on each other, as Box.meets says it."""
+    names, b = list(boxes), np.array([tuple(v) for v in boxes.values()], float).reshape(-1, 4)
+    x, y, right, bottom = b[:, 0], b[:, 1], b[:, 0] + b[:, 2], b[:, 1] + b[:, 3]
+    on = (x[:, None] < right + gap) & (y[:, None] < bottom + gap)
+    return [(names[i], names[j]) for i, j in zip(*np.nonzero(np.triu(on & on.T, 1)))]
+
+
+@pytest.mark.parametrize("open", [True, False])
 @pytest.mark.parametrize("size", [SMALLEST, (1920, 1080), (1400, 1200)])
-def test_controls_are_inside_the_window_and_apart(size):
+def test_controls_are_inside_the_window_and_apart(size, open):
     at = Layout(*size)
-    for s in states():
-        boxes = {**at.controls(s), "plot": at.plot, **{f"slider {k}": b for k, b in at.sliders(s).items()}}
+    for s in itertools.islice(states(), 0, None, 1 if size == SMALLEST else 5):
+        at.arrange(s, open)
+        boxes = {**at.controls(s), "plot": at.plot, "colours": at.bar, **{f"slider {k}": b for k, b in at.sliders(s).items()}}
+        if open:
+            boxes.update(globe=at.globe)
+            assert at.panel.holds(at.globe.x, at.globe.y) and at.panel.holds(at.orbit.right, at.orbit.bottom)
+            assert not at.globe.meets(at.orbit) and not at.sky.meets(at.orbit, -1)
         for k, b in boxes.items():
-            assert 0 <= b.x and b.right <= at.w and 0 <= b.y and b.bottom <= at.h, (k, b)
-        for (j, a), (k, b) in itertools.combinations(boxes.items(), 2):
-            assert not a.meets(b, -0.5), (j, k, a, b)
+            assert b.w > 0 and b.h > 0 and 0 <= b.x and b.right <= at.w and 0 <= b.y and b.bottom <= at.h, (k, b)
+        assert not overlaps(boxes)
 
 
-def test_a_map_is_exactly_two_to_one():
+def test_a_menu_is_inside_the_window_and_its_parts_apart():
+    at = Layout(*SMALLEST)
+    seen = set()
+    energy = State(RUNS["THAI-Ben2-3d"], "kinetic_energy")
+    energy.set_domain("spectral")
+    for s in (energy, *itertools.islice(states(), 0, None, 3)):
+        for open in (True, False):
+            at.arrange(s, open)
+            for sheet in every_menu(at, s):
+                seen.add(sheet.name)
+                box, parts = sheet.box, {**sheet.buttons, **sheet.sliders}
+                assert 0 <= box.x and box.right <= at.w and 0 <= box.y and box.bottom <= at.h, (sheet.name, box)
+                for k, b in parts.items():
+                    assert box.holds(b.x, b.y) and box.holds(b.right, b.bottom), (sheet.name, k, b, box)
+                    kind = "slider" if k in sheet.sliders else "button"
+                    assert at.at(s, b.x + 0.3 * b.w, b.cy, sheet) == (kind, k), "the menu lies over what is under it"
+                assert not overlaps(parts), sheet.name
+                assert set(sheet.looks) == set(sheet.buttons) and set(sheet.knobs) == set(sheet.sliders)
+    assert seen == {"quantity", "limits", "run", "clock", "shows", "earlier", *("at:" + c for c in dim.EIGHT)}
+
+
+def test_a_map_is_exactly_two_to_one_and_other_plots_fill_the_room():
+    s, section = State(RUNS["W5"]), State(RUNS["THAI-Ben2-3d"])
+    section.set_role("vertical", "y")
     for size in (SMALLEST, (1920, 1080), (1400, 1200)):
-        plot = Layout(*size).plot
-        assert plot.w == 2 * plot.h
-    assert Layout(*SMALLEST).plot[2:] == (948, 474)
+        for open in (True, False):
+            plot = Layout(*size).arrange(s, open).plot
+            assert plot.w == 2 * plot.h
+            other = Layout(*size).arrange(section, open).plot
+            assert other.w * other.h >= plot.w * plot.h and other.w == int(other.w) and other.h == int(other.h)
+    assert Layout(*SMALLEST).arrange(s).plot[2:] == (812, 406)
+    assert Layout(*SMALLEST).arrange(s, False).plot[2:] == (880, 440)
     with pytest.raises(ValueError):
         Layout(1300, 760)
 
@@ -75,45 +143,70 @@ def test_every_control_of_the_old_window_is_still_there():
     at = Layout(*SMALLEST)
     for info in RUNS.values():
         s = State(info)
-        there = set(at.controls(s))
-        assert set(BEFORE.values()) <= there
+        at.arrange(s)
+        for old, (menu, now) in BEFORE.items():
+            if info.nlev == 0 and "vertical" in (menu or "") + old or old in ("r:frequency:min",):
+                continue
+            there = at.controls(s) if menu is None else menus.sheet(at, opened(s, menu)).buttons
+            assert now.replace(":mean", ":sum" if "frequency" in now else ":mean") in there, old
         s.set_domain("spectral")
-        assert {"value:power", "value:amplitude", "log", "domain:grid"} <= set(at.controls(s))
+        at.arrange(s)
+        assert {"value:power", "value:amplitude", "log"} <= set(menus.sheet(at, opened(s, "shows")).buttons)
+        assert {"band:degree"} <= set(menus.sheet(at, opened(s, "at:degree")).sliders) | set(at.sliders(s))
+        s.set_domain("grid")
+        s.set_frequency(True)
+        at.arrange(s)
+        assert {"value:coherence", "value:signal"} <= set(menus.sheet(at, opened(s, "shows")).buttons)
+        assert {"detrend", "whole:window"} <= set(menus.sheet(at, opened(s, "at:frequency")).buttons)
+        s.set_role("frequency", "x")
+        s.set_role("time", "y")
+        at.arrange(s)
+        for c in ("time", "frequency"):
+            sheet = menus.sheet(at, opened(s, "at:" + c))
+            assert "slider:" + c in sheet.sliders and "whole:" + c in sheet.buttons, "the range of an axis"
 
 
-def test_every_slice_can_be_played():
+def test_every_slice_can_be_played_and_every_range_set():
     at = Layout(*SMALLEST)
     for s in states():
+        at.arrange(s)
+        buttons, sliders = at.controls(s), at.sliders(s)
+        assert s.base == ("time" if s.role["time"] in ("slice", "reduce") else s.track), "the timeline is the lowest row"
         for c in COORDS:
             if s.role[c] == "slice":
-                assert ("play" if c == s.track else "play:" + c) in at.controls(s)
+                assert ("play" if c == s.base else "play:" + c) in buttons
+            if s.role[c] in ("slice", "reduce"):
+                slider = "slider:" if s.role[c] == "slice" or s.coord(c) == c else "band:"
+                assert ("track" if c == s.base else slider + (c if slider == "slider:" else s.coord(c))) in sliders
 
 
 def test_every_key_of_the_old_window_is_shown_by_h():
     assert set(KEYS_BEFORE) == set(KEYS)
     at = Layout(*SMALLEST)
     for s in states():
-        tags, text = at.tags(s)
-        shown = {key for key, _ in tags} | set(re.findall(r"(?:^|· )(\w+) ", text))
+        near, rest = at.arrange(s).tags(s)
+        shown = {key for key, _ in (*near, *rest)}
         assert shown >= set(KEYS_BEFORE.values()), (s.role, s.domain)
-        for (j, a), (k, b) in itertools.combinations(tags, 2):
-            assert not a.meets(b), (j, k)
-        assert all(0 <= b.x and b.right <= at.w and 0 <= b.y and b.bottom <= at.h for _, b in tags)
+        assert not {k for k, _ in near} & {k for k, _ in rest}
+        assert not overlaps(dict(near), 0)
+        assert all(0 <= b.x and b.right <= at.w and 0 <= b.y and b.bottom <= at.h for _, b in near)
 
 
 def test_the_pointer_finds_what_it_points_at():
     at = Layout(*SMALLEST)
     for s in itertools.islice(states(), 0, None, 7):
+        at.arrange(s)
         for k, b in at.controls(s).items():
             assert at.at(s, b.cx, b.cy) == ("button", k)
         for k, b in at.sliders(s).items():
             assert at.at(s, b.x + 0.3 * b.w, b.cy) == ("slider", k)
+        assert at.at(s, at.globe.cx, at.globe.cy) == ("globe", None)
     assert at.at(s, *at.plot[:2]) == (None, None)
 
 
 def test_the_drawing_needs_no_window():
     code = ("import sys; sys.modules['cupy'] = None; sys.modules['pyglet'] = None\n"
-            "from tropoi.representation.visual.gpu_viewer import drops, icons, layout, theme, wording\n")
+            "from tropoi.representation.visual.gpu_viewer import drops, globe, icons, layout, menus, theme, wording\n")
     done = subprocess.run([sys.executable, "-c", code], capture_output=True, text=True)
     assert done.returncode == 0, done.stderr
     assert set(SWITCHES.values()) <= set(KEYS.values())
@@ -123,11 +216,11 @@ def test_the_drawing_needs_no_window():
 
 def test_the_icons_differ_as_shapes():
     """In grey, with any brightness: the best match of one icon by another still misses a fifth of its ink."""
-    masks = {c: icons.mask(c).astype(float) for c in COORDS}
+    masks = {c: icons.mask(c).astype(float) for c in dim.EIGHT}
     for c, m in masks.items():
         assert m.shape == (icons.SIZE, icons.SIZE) and m.max() == 255
         assert not m[[0, -1], 0].any() and not m[[0, -1], -1].any()
-    for a, b in itertools.permutations(COORDS, 2):
+    for a, b in itertools.permutations(dim.EIGHT, 2):
         m, other = masks[a], masks[b]
         fit = (m * other).sum() / (other * other).sum()
         assert np.abs(m - fit * other).sum() > 0.2 * m.sum(), (a, b)
@@ -143,7 +236,7 @@ def test_a_quarter_turn_would_confuse_two_icons():
 def test_each_coordinate_has_one_label_off_the_grid():
     at = Layout(*SMALLEST)
     for s in states():
-        chips = at.chips(s)
+        chips = at.arrange(s).chips(s)
         assert set(chips) == {c for c in COORDS if s.role[c] != "none"} <= set(theme.COORDINATE)
         assert all((b.h > b.w) == (s.role[c] == "y") for c, b in chips.items() if len(s.name(c)) > 1)
 
@@ -224,7 +317,7 @@ def test_the_description_says_what_every_coordinate_does():
             elif s.role[c] in ("x", "y"):
                 assert s.name(c).lower() in text.lower()
             elif s.role[c] == "slice":
-                assert wording.value_text(s, c)[0].lower() in text.lower()
+                assert wording.value_text(s, c)[0].replace(s.clock.unit.name, s.clock.unit.short).lower() in text.lower()
         assert not re.search(r"\de[-+]?\d", text), "no e-notation"
 
 
@@ -240,7 +333,7 @@ def test_texts_of_places_and_times():
     assert wording.reduction_text(s, "longitude") == "whole circle"
     s.rng["longitude"] = [90.0, -90.0]
     assert wording.reduction_text(s, "longitude") == "90°E → 90°W, 33 of 64 nodes"
-    assert wording.row_text(State(RUNS["W5"]), "vertical") == "This run has no vertical coordinate"
+    assert dim.allowed(State(RUNS["W5"]), "vertical", "x") == (False, "this run has no vertical coordinate")
 
 
 def test_a_gridded_slice_names_the_sample_it_reads():

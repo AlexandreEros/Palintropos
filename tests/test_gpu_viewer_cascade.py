@@ -4,10 +4,13 @@ from __future__ import annotations
 import math
 from types import SimpleNamespace as NS
 
+from dataclasses import replace
+
 import numpy as np
 import pytest
 
 from tropoi.representation.diagnostics.energy_flux import energy_flux, energy_transfer
+from tropoi.representation.visual.gpu_viewer.clock import Clock, Sky
 from tropoi.representation.visual.gpu_viewer import cascade, display
 from tropoi.representation.visual.gpu_viewer.archive import triangle
 from tropoi.representation.visual.gpu_viewer.theme import BACKGROUND, PLOT, pixel
@@ -88,12 +91,31 @@ def test_the_panels_share_the_plot(ph):
     assert all(a + h + 20 <= b for (a, h), (b, _) in zip(boxes, boxes[1:])), "room for a line of text between them"
 
 
-def test_the_days_before_are_the_nearest_saved_states():
-    hourly = np.arange(0, 15 * 24 + 1) * 3600.0
-    assert cascade.earlier(hourly, 240) == [240 - 24 * k for k in range(7, 0, -1)]
-    assert cascade.earlier(hourly, 60) == [12, 36] and cascade.earlier(hourly, 0) == []
-    assert cascade.earlier(np.arange(6) * 5 * DAY, 3) == [2], "saved every five days: each state once"
-    assert cascade.earlier(np.array([0.0]), 0) == []
+def test_the_earlier_lines_are_the_nearest_saved_states():
+    hourly, spec = np.arange(0, 15 * 24 + 1) * 3600.0, cascade.Earlier()
+    assert spec.groups(hourly, 240, DAY) == [[240 - 24 * k] for k in range(7, 0, -1)]
+    assert spec.groups(hourly, 60, DAY) == [[12], [36]] and spec.groups(hourly, 0, DAY) == []
+    assert spec.groups(np.arange(6) * 5 * DAY, 3, DAY) == [[2]], "saved every five days: each state once"
+    assert spec.groups(np.array([0.0]), 0, DAY) == []
+    assert replace(spec, on=False).groups(hourly, 240, DAY) == []
+
+
+def test_an_earlier_mean_takes_every_state_of_its_interval_once():
+    hourly, spec = np.arange(0, 15 * 24 + 1) * 3600.0, cascade.Earlier(count=3, mean=True)
+    groups = spec.groups(hourly, 240, DAY)
+    assert groups == [list(range(168, 192)), list(range(192, 216)), list(range(216, 240))]
+    assert spec.groups(hourly, 60, DAY) == [list(range(12, 36)), list(range(36, 60))], "an interval cut by the start is left out"
+
+
+def test_the_earlier_lines_say_what_they_are():
+    day = Clock(Sky(day=527040.0))
+    spec = cascade.Earlier()
+    assert spec.spacing(day, 3600.0) == 527040.0 and spec.spacing(Clock(), 3600.0) == 3600.0
+    assert spec.text(day, 3600.0, 7) == "Faint: 7 earlier states, 1 sidereal d apart"
+    assert spec.text(day, 3600.0, 2) == "Faint: 2 earlier states, 1 sidereal d apart (2 of 7 in the run)"
+    assert spec.text(day, 3600.0, 0) == "No saved state lies 1 sidereal d before this one"
+    mean = cascade.Earlier(count=3, every=12.0, unit="h", mean=True)
+    assert mean.spacing(day, 1.0) == 43200.0 and mean.text(day, 1.0, 3) == "Faint: means over each of the 3 intervals of 12 h before"
 
 
 def test_the_guides_have_the_slopes_they_name():
