@@ -26,9 +26,19 @@ COMMIT = os.environ.get("COMMIT")
 
 
 def fork(tree):
-    """Days 915-920 through the public command line, all physics on."""
-    return (f"cd {W}/{tree} && {sys.executable} -u -m tropoi.cli.main $(python {W}/args.py) "
-            f"--set time.duration='\"920 d\"' --no-capsule --fork-from {PARENT} --out {W}/run-{tree}")
+    """Days 915-920 through the public command line, all physics on (the log
+    starts with the full command)."""
+    return f"cd {W}/{tree} && {sys.executable} {W}/fork.py {W}/run-{tree}"
+
+
+FORK = f"""import json, os, shlex, sys
+a = json.load(open('{UP}/argv-base.json'))
+a[a.index('time.duration="976 d"')] = 'time.duration="920 d"'
+a = [sys.executable, '-u', '-m', 'tropoi.cli.main', *a, '--no-capsule',
+     '--fork-from', '{PARENT}', '--out', sys.argv[1]]
+print(shlex.join(a), flush=True)
+os.execv(a[0], a)
+"""
 
 
 def phases():
@@ -57,9 +67,7 @@ def setup():
     for tree, commit in (("main", "0f90889"), ("branch", COMMIT)):
         sh(f"git -C {W}/repo worktree add -q --detach {W}/{tree} {commit} && cd {W}/{tree} && "
            f"{sys.executable} setup.py -q build_ext --inplace > {W}/build-{tree}.log 2>&1")
-    (W / "args.py").write_text(
-        "import json, shlex\n"
-        f"print(shlex.join(json.load(open('{UP}/argv-base.json'))))\n")
+    (W / "fork.py").write_text(FORK)
     sh(f"(sha256sum {PARENT} {UP}/hs.npz; git -C {W}/main rev-parse HEAD; git -C {W}/branch rev-parse HEAD;"
        "nvidia-smi --query-gpu=name,driver_version --format=csv,noheader;"
        f"{sys.executable} -c 'import cupy,numpy,sys;print(cupy.__version__,numpy.__version__,sys.version)')"
