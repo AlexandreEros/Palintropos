@@ -353,7 +353,20 @@ r_k = σ_k e^{q̄} / p_0, b = Δθ_z cos²φ r_k^κ and a = (T_max − ΔT_y sin
 
 **The reference** is chosen at the first leapfrog step of the mode: q̄ is the mean of ln p_s; T̄ is the area
 mean of T_eq where there is a Newtonian relaxation, and otherwise the state's own mean on each level. It
-then stays fixed. Checkpoints store it.
+then stays fixed. Checkpoints store it, with M_0; one without M_0 is refused.
+
+**The mass is held.** The equations conserve the area mean M of p_s; a step that predicts ln p_s keeps it only
+to its truncation error, plus rounding in FP32. After each step of `"mixed"` and `"single"`, p_s is scaled
+uniformly by M_0 / M, which changes one coefficient of the new time level:
+
+    (ln p_s)_00 ← (ln p_s)_00 + √(4π) ln(M_0 / M)
+
+This is the global mass correction of GFDL's spectral core and of ECMWF's OpenIFS (`LMASCOR`). Both take the mass
+to restore from before the step; here M_0 is fixed when the reference is chosen and stored with it, so what one step
+leaves does not add up. M is the mean that runs report, computed in FP64 on the model's grid. Winds, T and the
+pattern of ln p_s are not touched, and the energy scales with the mass. What remains is one rounding of the
+coefficient. No term of these models adds or removes atmosphere; one that did would have to change M_0 too.
+The correction covers any error in the mass, whatever its cause. `"double"` has none and keeps its own drift.
 
 **Checkpoints** hold the full state in FP64 in every mode. That is all of a `"mixed"` state. A `"single"`
 checkpoint also stores the anomalies' own global means, because subtracting the reference from the full

@@ -1,10 +1,16 @@
 # The native leapfrog step in FP32 (T4, 30 December 2026)
 
 **Experimental and opt-in.** `integration.precision` = `"mixed"` or `"single"` runs the native
-leapfrog step in FP32, holding T and ln pₛ as anomalies around FP64 references. The equations are in
+leapfrog step in FP32, holding T and ln pₛ as anomalies around FP64 references, and holds the atmosphere's
+mass. The equations are in
 [SEMI_IMPLICIT.md §11](../../../src/tropoi/temporal/SEMI_IMPLICIT.md#11-the-native-step-in-fp32-experimental).
 The default, `"double"`, is the step of `main` (`f12f15c`), bit for bit: 40 steps in each of seven test
 configurations on an MX110 ([`default_bitwise.py`](default_bitwise.py), `raw/default-bitwise-*.txt`).
+
+**Two versions of the code.** The mass fixer is measured under
+[Conservation](#conservation), on an MX110. Everything from the T4 (step times, accuracy, climates, longer forks) was
+made without it, at `c457266`, and was not repeated. The fixer changes one coefficient per step, by about 1e-12 in
+ln pₛ in Ben 2.
 
 ## Result
 
@@ -12,9 +18,10 @@ configurations on an MX110 ([`default_bitwise.py`](default_bitwise.py), `raw/def
    step; whole 1200-day runs gain 1.8× and 2.2×.
 2. **THAI Ben 2 gains nothing measurable.** The step this changes is 2.0 of its 61.5 ms. Radiation,
    boundary layer and ground stay in FP64 and take the rest.
-3. **Held–Suarez conserves mass, energy and angular momentum as in FP64** without forcing. **In Ben 2 both
-   modes gain mass steadily relative to FP64**: 1.3e-5 Pa per day in `single` and 3.8e-6 in `mixed`, of
-   1e5 Pa. The cause was not determined.
+3. **Both modes hold the atmosphere's mass**: mean surface pressure stays within 2e-10 Pa (`mixed`) and
+   2e-8 Pa (`single`) of 1e5 Pa over two days of Ben 2. Without the fixer both gained mass relative to FP64, by
+   3.8e-6 and 1.3e-5 Pa per day; that error of FP32 is corrected, not explained. Unforced Held–Suarez changes
+   energy and angular momentum as in FP64, apart from the mass that FP64 itself loses.
 4. **Both restart bit for bit**, with all of Ben 2's physics on.
 5. **Neither changes the Held–Suarez climate detectably.** Ben 2's mean energy budget and surface temperature
    stay well within their day-to-day variation over the days compared.
@@ -83,9 +90,39 @@ FP32 anomalies.
 | 1200 | 1.4e-5 K | 1.8e-5 K | 2.2e-7 K | 1.7e-4 K | 6.4e-4 K | 3.6e-6 K |
 | 3600 | 8.8e-4 K | 1.0e-3 K | 1.2e-5 K | – | – | – |
 
+The mass fixer adds one FP64 synthesis of ln pₛ and one sum to each step. On an MX110 a Held–Suarez step takes
+8.8 instead of 8.6 ms in `mixed` and 7.2 instead of 7.0 in `single` (`raw/mass-fixer/hs-step-time-*.json`). It
+was not timed on the T4, where its share may be larger, so the T4's gains are upper estimates for the present code.
+
 ## Conservation
 
-The same states continued for 10 days (1200 steps) without forcing, damping or physics; relative change:
+**The mass fixer** ([equations](../../../src/tropoi/temporal/SEMI_IMPLICIT.md#11-the-native-step-in-fp32-experimental))
+scales pₛ after each step to the mass recorded when the mode starts. Ben 2 with all its physics, forked from
+day 915 through the public command line; change of mean surface pressure in Pa of 1e5:
+
+| | Day 916 | Day 917 |
+| --- | --- | --- |
+| Run C (FP64, no fixer) | −1.6e-5 | −1.4e-5 |
+| `mixed` without the fixer | −1.2e-5 | −7.2e-6 |
+| `single` without the fixer | 7.0e-7 | 2.9e-5 |
+| `mixed` | −1.5e-11 | 1.7e-10 |
+| `single` | 6.5e-9 | 2.1e-8 |
+
+What is left is the rounding of the coefficient, which the tests bound for every step. The energy residual differs from run
+C's by at most 6.4e-6 W m⁻² (`raw/mass-fixer/ben2-mass.json`). `--continue-from` replayed day 917 of both forks bit for
+bit (`raw/mass-fixer/ben2-*-continued.verification.json`).
+
+Held–Suarez continued for 10 days (1200 steps) without forcing or damping, relative change:
+
+| | Mass | Total energy | Axial angular momentum |
+| --- | --- | --- | --- |
+| `double` | −7.97e-8 | −2.878e-6 | 8.311e-6 |
+| `mixed` | −3e-15 | −2.799e-6 | 8.390e-6 |
+| `single` | −6e-12 | −2.799e-6 | 8.394e-6 |
+
+Energy and angular momentum end 8e-8 above `double`'s: that is the mass `double` loses, which carries both.
+
+**Without the fixer**, the measurements that led to it follow. The same states continued for 10 days (1200 steps) without forcing, damping or physics; relative change:
 
 | | Mass | Total energy | Axial angular momentum |
 | --- | --- | --- | --- |
@@ -100,7 +137,7 @@ The same states continued for 10 days (1200 steps) without forcing, damping or p
 Ben 2 without its damping is so sensitive that two FP64 forms differ by 8% in mass, more than FP32 does.
 That test therefore cannot show a small error of FP32 there. The runs with physics can.
 
-**Mass in Ben 2 with all its physics.** Mean surface pressure of each fork less that of run C (FP64) on the same day,
+Mass in Ben 2 with all its physics, without the fixer: mean surface pressure of each fork less that of run C (FP64) on the same day,
 in Pa of 1e5:
 
 | Day | 920 | 930 | 945 | 960 | 975 | Trend per day |
@@ -171,7 +208,8 @@ checkpoint, every state, flux and ground sample on the way, the series and the m
 
 - **The Ben 2 evidence is not a climate comparison.** It is one starting state, 60 days for `single` and 30
   for `mixed`.
-- Ben 2's gain of mass in FP32 is measured but not explained, and nothing longer than 60 days was run.
+- Why FP32 gains mass in Ben 2 is not known. The fixer corrects the global mean only: if the error has a
+  pattern, the pattern remains. With the fixer, nothing longer than two days of Ben 2 was run.
 - The `mixed` 60-day fork was stopped by hand after day 945 and a `double` one at its start: neither
   could change the outcome, and run C is the FP64 reference. `raw/outcomes.json` shows both (−15), and six
   cancelled Held–Suarez seeds (75).
@@ -188,14 +226,15 @@ Ben 2 needs faster radiation and boundary layer.
 ## Tests and reproduction
 
 On the T4: 238 passed, 2 skipped (`raw/tests-*.log`), of which 44 cover the new modes
-(`tests/test_leapfrog_precision.py`, `tests/test_precision_option.py`).
+(`tests/test_leapfrog_precision.py`, `tests/test_precision_option.py`), at `c457266`. With the mass fixer, at `47c334c`
+on an MX110: 258 pass (`raw/mass-fixer/tests-*.log`), 55 of them in `tests/test_leapfrog_precision.py`. Six of the 258 need
+the compiled CPU library or the THAI tables and ran in another checkout of the same source (`tests-rest.log`).
 
 [`vm_run.py`](vm_run.py) states the plan as it was reduced during the session. What ran is its version at `c457266`,
 with the command-line wrapper it writes (`cli.py`) changed twice on the VM: to skip the runs listed as cancelled, and
 to continue the `mixed` fork from step 112800 until day 945. `raw/outcomes.json` therefore still names step 116400
-for `ben2-mixed-continued`; the first line of its log is the command that ran. Later commits change no
-arithmetic. Every
-`raw/hs-*.log` and `raw/ben2-*.log` starts with the complete command. [`forks.py`](forks.py) wrote
+for `ben2-mixed-continued`; the first line of its log is the command that ran. Every
+`raw/hs-*.log`, `raw/ben2-*.log` and `raw/mass-fixer/ben2-*.log` starts with the complete command. [`forks.py`](forks.py) wrote
 `raw/forks-*.json`; `../pe-performance/t4-leapfrog/compare_forks.py` wrote `raw/checkpoints-*.json`.
 `precision_ab.py` is a diagnostic that drives the same run classes from Python; the command-line runs are the
 end-to-end evidence. Checkpoints and capsules are in the owner's `runs/leapfrog-precision-2026-12-30/`.

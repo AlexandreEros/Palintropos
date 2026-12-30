@@ -1,0 +1,57 @@
+................sssssF................................                   [100%]
+=================================== FAILURES ===================================
+_______ test_reference_column_of_the_jupiter_preset_is_in_energy_balance _______
+
+    def test_reference_column_of_the_jupiter_preset_is_in_energy_balance():
+>       ref = reference_column(PRESETS["jupiter-schneider-liu"](), tolerance=1e-3)
+              ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+
+tests/test_radiative_dynamical.py:266: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+src/tropoi/run/radiative/model.py:251: in reference_column
+    result = col.equilibrate(tolerance=tolerance)
+             ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+src/tropoi/physics/column_model.py:390: in equilibrate
+    dt_stable = self._stable_step()
+                ^^^^^^^^^^^^^^^^^^^
+src/tropoi/physics/column_model.py:352: in _stable_step
+    base = self.evaluate().heating
+           ^^^^^^^^^^^^^^^
+src/tropoi/physics/column_model.py:326: in evaluate
+    return self.physics.compute(self.pressure_interfaces, self.temperature, self.time,
+src/tropoi/physics/column_model.py:231: in compute
+    self._cached = self._fluxes(column, t, latitude, longitude, surface_temperature)
+                   ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+src/tropoi/physics/column_model.py:182: in _fluxes
+    return self.radiation.fluxes(column, boundary, toa_flux=toa, mu0=mu0)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+src/tropoi/physics/radiation/scheme.py:231: in fluxes
+    sw_up, sw_down, sw_direct, lw_up, lw_down = self._native.fluxes(
+src/tropoi/physics/radiation/native.py:251: in fluxes
+    run = _Cuda(self, xp, column, per_point) if xp is not np else _Host(self, column)
+                                                                  ^^^^^^^^^^^^^^^^^^^
+src/tropoi/physics/radiation/native.py:405: in __init__
+    self.lib = host_library()
+               ^^^^^^^^^^^^^^
+src/tropoi/physics/radiation/native.py:155: in host_library
+    lib = LIBRARY.load((("pt_radiation_layer_capacity", ctypes.c_int),
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+self = Library(module='tropoi.physics._radiation_native', host=PosixPath('~/.cache/leapfrog-scratch/run/src/tropoi/p... abi=1, device=PosixPath('~/.cache/leapfrog-scratch/run/src/tropoi/physics/native/drivers/radiation_cuda.cu'))
+exports = (('pt_radiation_layer_capacity', <class 'ctypes.c_int'>), ('pt_radiation_max_tables', <class 'ctypes.c_int'>), ('pt_radiation_thermal', <class 'ctypes.c_long'>), ('pt_radiation_stellar', <class 'ctypes.c_long'>))
+
+    def load(self, exports=()) -> ctypes.CDLL:
+        """The verified CPU library. ``exports``: (name, restype) pairs to
+        declare once identity is established (a library from other sources
+        may lack later exports). Raises NativeLibraryUnavailable."""
+        spec = importlib.util.find_spec(self.module)
+        if spec is None or not spec.origin:
+>           raise NativeLibraryUnavailable(f"the native CPU library {self.module} is not built; "
+                                     f"{REBUILD}")
+E           tropoi.numerics.native.build.NativeLibraryUnavailable: the native CPU library tropoi.physics._radiation_native is not built; build it with a C++ compiler (GCC or Clang): `pip install -e .` from the repository, or `python setup.py build_ext --inplace` for a source tree used through PYTHONPATH
+
+src/tropoi/numerics/native/build.py:144: NativeLibraryUnavailable
+=========================== short test summary info ============================
+SKIPPED [2] tests/test_radiative_dynamical.py:260: k-table 'thai-ben1-sp-lw-15-dsa-ar10bar.npz' not found in ['~/.cache/leapfrog-scratch/run/opacity_cache/tables']. Build or fetch it (docs/radiation/OPACITY.md) or point TROPOI_OPACITY_PATH at its directory.
+SKIPPED [3] tests/test_radiative_dynamical.py:260: k-table 'thai-ben2-sp-lw-17-dsa-mars.npz' not found in ['~/.cache/leapfrog-scratch/run/opacity_cache/tables']. Build or fetch it (docs/radiation/OPACITY.md) or point TROPOI_OPACITY_PATH at its directory.
+1 failed, 48 passed, 5 skipped in 255.13s (0:04:15)
