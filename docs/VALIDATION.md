@@ -7,8 +7,9 @@ quadrature discussion, orientation/rotation-equivalence tests, and the known
 numerical risks that remain open.
 
 > **Standing under the reproducibility policy.** The
-> [Williamson suite](#williamson-1992-shallow-water-suite) was run through the
-> current framework from commands that state every input. Every other result on this page
+> [Williamson suite](#williamson-1992-shallow-water-suite)'s cases 1–6 ran through the
+> current framework from commands that state every input; case 7 also needs an external
+> file, and the audit does not classify the suite yet. Every other result on this page
 > is historical evidence about the implementation and execution path that
 > produced it. Under the [reproducibility policy](REPRODUCIBILITY.md) of
 > 11 December 2026, none of those yet validates the current general

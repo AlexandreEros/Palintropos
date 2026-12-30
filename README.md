@@ -554,11 +554,14 @@ configurations. They are not analytic guarantees. Conservation is measured, not
 proven: the saved state keeps modes above the cut at which nonlinear tendencies
 are truncated.
 
-Except for the Williamson suite, which was run through the current framework
-from commands that state every input, they are historical evidence about the
-implementation and execution path that produced them, and none of them yet validates the current general simulator in the sense of
-the [reproducibility policy](docs/REPRODUCIBILITY.md): see the
-[audit](docs/validation/REPRODUCIBILITY-AUDIT.md).
+Except for the Williamson suite, they are historical evidence about the
+implementation and execution path that produced them, and none of them yet
+validates the current general simulator in the sense of the
+[reproducibility policy](docs/REPRODUCIBILITY.md): see the
+[audit](docs/validation/REPRODUCIBILITY-AUDIT.md). The suite's cases 1–6 ran
+through the current framework from commands that state every input
+([what was checked](docs/validation/williamson-suite.md#is-each-run-composable-by-an-ordinary-user));
+case 7 also needs an external file. The audit does not classify the suite yet.
 
 | Evidence | Result | When and where |
 |---|---|---|

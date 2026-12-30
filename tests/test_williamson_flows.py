@@ -304,6 +304,34 @@ def test_the_forcing_follows_the_low():
         np.testing.assert_allclose(a, b, atol=1e-6 * np.abs(b).max())
 
 
+# Printed by NCAR's STSWM (Hack and Jakob 1992, single precision) for its 64 x 128 Gauss grid:
+# largest wind (m/s), then smallest, largest, mean and variance of the height (m, m^2). Its case 3
+# is tilted by pi/2 - 0.05 and its case 4 starts the low at longitude 0, the paper's at -7 pi/12.
+NCAR = {
+    "cosine_bell": (0.0, {}, (38.59923553, 0.0, 986.8870850, 8.224093437, 4706.853027)),
+    "solid_body": (0.0, {}, (38.59923553, 1095.480347, 2996.985840, 2363.036133, 322669.5938)),
+    "compact_jet": (math.pi / 2 - 0.05, {},
+                    (38.61068726, 2097.862793, 2998.168701, 2791.804443, 110703.3281)),
+    "translating_low": (0.0, {"lon_deg": 0.0},
+                        (39.70940399, 10081.57910, 10644.68848, 10514.60547, 31612.80469)),
+}
+
+
+@pytest.mark.parametrize("name", NCAR)
+def test_the_flows_have_the_statistics_of_ncars_own_code(name):
+    """An implementation that shares nothing with this one, so a misread parameter shows."""
+    alpha, parameters, expected = NCAR[name]
+    x, w = np.polynomial.legendre.leggauss(64)
+    lon, lat = np.meshgrid(2 * np.pi * np.arange(128) / 128, np.arcsin(x))
+    weight = w[:, None] / 256
+    s = _sphere(alpha)
+    u, v, h = FLOWS[name].fields(lon, lat, 0.0, resolve_parameters(name, parameters, s), s)
+    mean = (h * weight).sum()
+    found = (np.hypot(u, v).max(), h.min(), h.max(), mean, ((h - mean) ** 2 * weight).sum())
+    # Its sums over 8192 points in single precision (eps 1.2e-7) carry errors of about 1e-5.
+    np.testing.assert_allclose(found, expected, rtol=5e-5, atol=1e-9)
+
+
 def test_the_validator_reads_the_planet_of_the_named_case_5():
     """``williamson5`` implies the paper's sphere, which its record does not repeat; mass
     and energy then keep the change the run's own report gives over 15 days."""

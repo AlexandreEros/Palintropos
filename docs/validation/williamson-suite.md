@@ -119,7 +119,9 @@ rounding is left to move. At α = π/2 − 0.05 the height ℓ₂ at day 5 is 1.
   was not examined.
 - At α = 0 all of it is deterministic: the linear response described under
   case 3, started by the rounding error in the first tendency, reproduces the
-  saved height to 1.3%, vorticity to 0.5% and divergence to 0.4%.
+  saved height to 1.3%, vorticity to 0.5% and divergence to 0.4%. (That response is
+  computed for order 0; other orders hold less than 2×10⁻⁷ of the departure's power, and
+  less than 10⁻¹³ in case 3.)
 
 ## Case 3: steady jet with compact support
 
@@ -282,7 +284,7 @@ Both start from the same T42 analysis and use the same damping.
 
 [The policy](../REPRODUCIBILITY.md) asks that the canonical command work without
 the project's named definitions, and that a changed input change the result.
-For one run of each of cases 1–6 the command was run for one day in a checkout with
+For one low-resolution run of each of cases 1–6 the command was run for one day in a checkout with
 every experiment definition deleted, then again with a single input changed
 (`u0`, the axis angle, `xe`, the rotation rate, the mountain's height, `K`).
 Without the definitions the state at day 1 matched the original run's in every field to
@@ -304,8 +306,13 @@ python -m tools.williamson.validate CAPSULE.trop [--reference data.nc] [--json O
 python -m tools.williamson.linear_response CAPSULE.trop        # case 3, needs CUDA
 ```
 
-The validator evaluates the exact solutions with its own NumPy transform, not the
-solver's. The convenience documents `tropoi run williamson1`, `2-tilted`, `3`, `4`,
+The validator has its own NumPy transform, not the solver's, but it evaluates the exact
+flows with the functions that also build the initial states. Two checks in
+`tests/test_williamson_flows.py` cover those functions: finite differences show that they solve the
+equations, and NCAR's own code (STSWM, 1992) prints the same largest wind and the
+same smallest, largest and mean height and variance for cases 1–4 on its 64 × 128 grid, to 2×10⁻⁵
+or better, in single precision. (It starts case 4's low at longitude 0, the paper at −105°; the case is
+symmetric in longitude.) NCAR's T42 height error for the bell is 6.1×10⁻³ after its first step, as here. The convenience documents `tropoi run williamson1`, `2-tilted`, `3`, `4`,
 `5` and `6` start one representative of each case; case 7 has none, because its
 initial state is an external file.
 
