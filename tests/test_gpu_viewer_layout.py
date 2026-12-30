@@ -50,6 +50,10 @@ def states():
             s.set_domain(domain)
             s.chosen.update(zip(NATIVE, roles))
             yield s
+            if not s.no_modes():
+                other = s.copy()
+                other.set_modes(True)
+                yield other
             for frequency in ("x", "y", "slice", "reduce") if domain == "grid" or roles[1] == "slice" else ():
                 if frequency in roles and frequency in "xy" or s.no_periods():
                     continue

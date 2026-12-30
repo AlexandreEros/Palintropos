@@ -14,6 +14,8 @@ from .display import time_power
 from .figures import latitude_text, longitude_text, small, surface_text, unit_text
 from .surfaces import SURFACES, surface
 
+LETTERS = dict(degree="n", order="m", mode="j")
+
 MODELS = dict(swe="Shallow water", pe="Primitive equations", bve="Barotropic vorticity")
 #: the output of another model says whose it is, and that it is not a run
 EXTERNAL = "{} output, not a run"
@@ -41,7 +43,7 @@ def found(qid, text) -> bool:
 
 def value_text(s, c) -> tuple:
     """(value, note) of slice ``c`` of the state ``s``."""
-    info, v = s.info, s.value[c]
+    info, v = s.info, s.value[s.held(c)]
     if c == "frequency":
         f = s.frequency()
         if f == 0:
@@ -53,8 +55,9 @@ def value_text(s, c) -> tuple:
         w = periods.windows(info.times, s.selection())
         a, b = (s.clock.number(info.times[i]) for i in (w.starts[0], w.starts[0] + w.n - 1))
         return s.clock.text(w.centres[0]), f"window from {a} to {b}"
-    if s.coord(c) != c:
-        return f"{'nm'[c == 'longitude']} = {round(v)}", f"{s.coord(c)}, 0 to {info.l_max}"
+    if s.counted(c):
+        k = s.number(c)
+        return f"{LETTERS[s.coord(c)]} = {k}", "the mean of the column" if s.coord(c) == "mode" and k == 0 else f"{s.coord(c)}, 0 to {s.last(c)}"
     if c == "time":
         i, last = float(round(v) if info.gridded else v), info.times.size - 1      # those are not blended
         t = float(np.interp(i, np.arange(last + 1), info.times))
@@ -132,7 +135,7 @@ def reduction_text(s, c) -> str:
     """What a reduction covers, with the number of native samples of a limited one."""
     text = range_text(s, c)
     if s.coord(c) != c:
-        return text + ", the band"
+        return "every mode" if s.coord(c) == "mode" and not s.limited(c) else text + ", the band" * (s.coord(c) != "mode")
     if c == "time":
         a, b = s.trange
         return text if s.periodic else f"{text}, {b - a + 1} states"
@@ -167,6 +170,8 @@ def point_text(s) -> str:
     """The point coherence is with."""
     at = s.reference
     text = f"{latitude_text(at['latitude'])} {longitude_text(at['longitude'])}"
+    if s.modal:
+        return f"{text}, j = {s.number('vertical')}"
     if s.role["vertical"] == "none" or at["vertical"] is None:
         return text
     kind, v = s.info.vertical, at["vertical"]
@@ -188,6 +193,10 @@ def title(s) -> tuple:
     elif s.periodic:
         name += {"power": f": power{what}", "amplitude": f": {'magnitude' if 'mean' in what else 'amplitude'}{what}",
                  "coherence": f": coherence with {point_text(s).partition(', ')[0]}"}[s.spec_value]
+    elif s.modal and s.waves:
+        name += ": power"
+    if s.modal:
+        name += f", vertical mode {s.number('vertical')}" if s.scalar("vertical") else ", vertical modes"
     return name, symbol
 
 
@@ -197,6 +206,10 @@ def shown_text(s, phase=False) -> str:
     part = f" from {k} of {total} coefficients" if k != total and not s.info.gridded else ""
     if s.signal:
         return "Rebuilt field, " + (range_text(s, "frequency") if s.limited("frequency") else "every period") + part.replace(" from", ",")
+    if s.modal and not s.periodic and not s.directed:
+        j = s.scalar("vertical")
+        what = "Mean of the column" if j and s.number("vertical") == 0 else f"Amplitude of {'a vertical mode' if j else 'vertical modes'}"
+        return (("Power of " + ("a vertical mode" if j else "vertical modes") if s.waves else what) + part.replace(" from", ","))
     if not s.waves:
         return f"Field rebuilt{part}" if part else "The field itself"
     of = "" if not s.periodic else " · temporal mean" if s.role["frequency"] == "slice" and s.frequency() == 0 else " · oscillations"
@@ -285,7 +298,7 @@ def wave_notes(s) -> list:
         out.append("mean of the spectra" if s.spec_value == "power" else "spectrum of the mean")
     if s.spec_value == "coherence":
         point = point_text(s).partition(", ")[2]
-        if point and not (s.role["vertical"] == "slice" and s.value["vertical"] == s.reference["vertical"]):
+        if point and not (s.modal and s.scalar("vertical")) and not (s.role["vertical"] == "slice" and s.value["vertical"] == s.reference["vertical"]):
             out.append(f"point at {point}")
         level, slow = f"{periods.chance(w.starts.size, w.overlap):.2f}", np.abs(w.f) * w.length < 2 - 1e-9
         out.append("no chance level" if slow.all() else      # its count of windows is not that of slower oscillations
@@ -314,6 +327,8 @@ def axis_note(spec, clock=Clock()) -> str:
         return unit_text(clock.unit.name, time_power(spec, clock))
     if c in ("degree", "order"):
         return ("total" if c == "degree" else "zonal") + " wavenumber, logarithmic"
+    if c == "mode":
+        return "polynomials in σ"
     return spec["label"].partition("(")[2].rstrip(")")
 
 
@@ -323,7 +338,8 @@ def samples(lay, sel=None) -> str:
     if not specs:
         return "One value"
     waves = sel is not None and "frequency" in sel
-    kinds = dict(time="windows" if waves else "saved states", frequency="periods", vertical="native levels", degree="degrees", order="orders")
+    kinds = dict(time="windows" if waves else "saved states", frequency="periods", vertical="native levels", degree="degrees", order="orders",
+                 mode="modes")
     of = [sp["along"] + "s" if sp.get("along") else kinds.get(sp["coordinate"], "native nodes" if sp.get("native") else "")
           for sp in specs]
     n = [str(sp["positions"].size if sp["coordinate"] != "frequency" else int((np.abs(sp["positions"]) > 0).sum())) for sp in specs]

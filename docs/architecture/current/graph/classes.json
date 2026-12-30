@@ -4703,7 +4703,7 @@
           "name": "_quantity"
         },
         {
-          "kind": "method",
+          "kind": "staticmethod",
           "name": "_show"
         },
         {
@@ -5133,6 +5133,10 @@
           "name": "allowed"
         },
         {
+          "kind": "property",
+          "name": "apart"
+        },
+        {
           "kind": "method",
           "name": "at_frac"
         },
@@ -5155,6 +5159,10 @@
         {
           "kind": "method",
           "name": "copy"
+        },
+        {
+          "kind": "method",
+          "name": "counted"
         },
         {
           "kind": "property",
@@ -5189,6 +5197,10 @@
           "name": "has_mean"
         },
         {
+          "kind": "method",
+          "name": "held"
+        },
+        {
           "kind": "property",
           "name": "info"
         },
@@ -5199,6 +5211,10 @@
         {
           "kind": "method",
           "name": "knows"
+        },
+        {
+          "kind": "method",
+          "name": "last"
         },
         {
           "kind": "method",
@@ -5217,8 +5233,16 @@
           "name": "mass_applies"
         },
         {
+          "kind": "property",
+          "name": "modal"
+        },
+        {
           "kind": "method",
           "name": "name"
+        },
+        {
+          "kind": "method",
+          "name": "no_modes"
         },
         {
           "kind": "method",
@@ -5227,6 +5251,10 @@
         {
           "kind": "method",
           "name": "not_on"
+        },
+        {
+          "kind": "method",
+          "name": "number"
         },
         {
           "kind": "method",
@@ -5295,6 +5323,10 @@
         {
           "kind": "method",
           "name": "set_frequency"
+        },
+        {
+          "kind": "method",
+          "name": "set_modes"
         },
         {
           "kind": "method",

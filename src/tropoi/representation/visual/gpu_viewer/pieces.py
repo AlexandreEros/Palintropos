@@ -62,7 +62,7 @@ class Piece:
 
     def icon(self, c, x, y, colour=None, z=4):
         """The icon of the coordinate in slot ``c``, upright, centred at (x, y)."""
-        self.canvas.stencil("icon:" + c, x - icons.SIZE // 2, y - icons.SIZE // 2, icons.mask(c),
+        self.canvas.stencil("icon:" + c, x - icons.SIZE // 2, y - icons.SIZE // 2, icons.mask(self.controls.s.coord(c)),
                             colour or COORDINATE[c], z)
 
     def chip(self, c, box, text, turned=False, held=False):
@@ -102,7 +102,7 @@ class Header(Piece):
     def signature(self, runs, fr):
         s, st = self.controls.s, self.st
         kind = None if fr is None else (fr["lay"]["kind"], fr["lay"]["phase"])
-        return (self.at.open, st["archive"], runs, s.quantity, tuple(s.role.values()), tuple(s.op.values()), s.domain, s.info.vertical, s.spec_value, s.spec_log,
+        return (self.at.open, st["archive"], runs, s.quantity, tuple(s.role.values()), tuple(s.op.values()), s.domain, s.modal, s.info.vertical, s.spec_value, s.spec_log,
                 self.controls.disp()["mode"], self.controls.disp()["exponent"], st["style"], st["lines"], kind, st["menu"], st["earlier"],
                 shown_text(s), overlays.refusal(s.quantity, s.selection()), s.clock.unit.id, title(s))
 
@@ -130,7 +130,7 @@ class Header(Piece):
             every = s.clock.using(spec.unit or s.clock.chosen).length(spec.spacing(s.clock, s.dt))
             self.button("menu:earlier", boxes["menu:earlier"], f"Earlier: {spec.count} × {every}" if spec.on else "Earlier: none", st["menu"] == "earlier")
         if "menu:shows" in boxes:
-            text = dict(power="energy" if s.quantity == "kinetic_energy" else "power", amplitude="complex value" if phase else "magnitude", coherence="coherence", signal="rebuilt field")[s.spec_value]
+            text = dict(power="energy" if s.quantity == "kinetic_energy" else "power", amplitude="complex value" if phase else "magnitude" if s.waves else "amplitude", coherence="coherence", signal="rebuilt field")[s.spec_value]
             self.button("menu:shows", boxes["menu:shows"], "Shows: " + text, st["menu"] == "shows")
         if "lines" in boxes:
             why = overlays.refusal(s.quantity, s.selection())
@@ -209,7 +209,8 @@ class Plot(Piece):
         at = {}
         for a in ("x", "y"):
             spec = lay[a]
-            v = None if spec is None else self.controls.s.reference.get(spec["coordinate"])
+            s = self.controls.s
+            v = None if spec is None else s.number("vertical") if spec["coordinate"] == "mode" else s.reference.get(spec["coordinate"])
             if v is None:
                 continue
             if spec["coordinate"] == "vertical":
@@ -328,6 +329,8 @@ class About(Piece):
                          "colour: phase, strength: magnitude")
         if self.st.get("unseen") and fr["lay"]["kind"] != "value":
             about.append(unseen_text(s, self.st["unseen"]))
+        if s.apart and s.role["vertical"] in ("x", "y") and self.controls.disp()["mode"] != "manual" and s.spec_value != "coherence":
+            about.append("limits of modes 1 and up")
         if fr["legend"]:
             about.append(fr["legend"] if fr["legend"].startswith("Streamlines") else "Lines: " + fr["legend"])
         return " · ".join(about)
@@ -437,7 +440,7 @@ class Track(Piece):
 
     def signature(self, blending):
         s, st = self.controls.s, self.st
-        return (id(s.info), self.at.strip, self.at.px, s.quantity, tuple(s.role.values()), tuple(s.op.values()), s.playing, blending, s.domain,
+        return (id(s.info), self.at.strip, self.at.px, s.quantity, tuple(s.role.values()), tuple(s.op.values()), s.playing, blending, s.domain, s.modal,
                 repr(s.rng), repr(s.band), tuple(s.trange), tuple(float(f"{v:.6g}") for v in s.value.values()), s.snap,
                 s.sigma_scale, s.track, s.track and st["speed"][s.track], st["interp"], s.window, s.spec_value, s.detrend, s.clock, st["menu"] == "clock",
                 s.role["frequency"] == "slice" and (st.get("dial_key"), st.get("dial") is None))
@@ -445,7 +448,7 @@ class Track(Piece):
     def reduced(self, s, k):
         """(spans, knobs) of the range the slot ``k`` covers."""
         if s.coord(k) != k:
-            a, b = (v / max(s.info.l_max, 1) for v in s.band[s.coord(k)])
+            a, b = (v / max(s.last(k), 1) for v in s.band[s.coord(k)])
         else:
             a, b = s.range_fracs(k)
         return [(a, b)] if a <= b else [(a, 1.0), (0.0, b)], [a, b]
@@ -568,8 +571,8 @@ class Track(Piece):
             spec = dict(coordinate="time", range=(t[0], t[-1]))
             return [(float(np.interp(t[0] + x * (t[-1] - t[0]), t, np.arange(t.size))) / (t.size - 1), text)
                     for x, text in display.ticks(spec, 1, clock=s.clock, alone=True)]
-        if s.coord(k) != k:
-            return [(s.frac(k, v), str(v)) for v in range(0, info.l_max + 1, max(1, -(-info.l_max // 7)))]
+        if s.counted(k):
+            return [(s.frac(k, v), str(v)) for v in range(0, s.last(k) + 1, max(1, -(-s.last(k) // 7)))]
         if k == "vertical":
             lv = info.full_levels
             if info.vertical in SURFACES:
@@ -695,7 +698,7 @@ class Panel(Piece):
             c.text("does:" + k, box.right - 9, box.cy, text, 8.5, DIM if rest else colour, "right", bold=True)
         for k in dim.PHYSICAL:
             box = boxes["swap:" + k]
-            c.text("swap:" + k, box.cx, box.cy, "⇄", 11, TEXT if dim.part(s, k) != dim.NONE and k != "vertical" else DIM, "center")
+            c.text("swap:" + k, box.cx, box.cy, "⇄", 11, TEXT if dim.part(s, k) != dim.NONE and not (k == "vertical" and s.no_modes()) else DIM, "center")
 
 
 class Menu(Piece):
@@ -764,7 +767,7 @@ class Shortcuts(Piece):
 
     def signature(self, on):
         s = self.controls.s
-        return (on, self.at.plot, self.at.px, s.quantity, s.selected, tuple(s.role.values()), s.domain, s.base) if on else (on,)
+        return (on, self.at.plot, self.at.px, s.quantity, s.selected, tuple(s.role.values()), s.domain, s.modal, s.base) if on else (on,)
 
     def draw(self, on):
         if not on:

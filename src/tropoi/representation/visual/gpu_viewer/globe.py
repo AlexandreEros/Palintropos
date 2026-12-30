@@ -377,12 +377,13 @@ def scene(s, drawn=True) -> tuple:
         ends = [height(s, x) for x in s.rng["vertical"]]
         layer = min(ends), max(ends)
     lat, lon = parts["latitude"], parts["longitude"]
+    mode = f"mode {s.number('vertical')} of the column" if parts["mode"] == "slice" else "vertical modes" if parts["mode"] not in (dim.REST, dim.NONE) else ""
     at = dict(latitude=s.value["latitude"] if lat == "slice" else None, longitude=s.value["longitude"] if lon == "slice" else None,
               latitudes=tuple(s.rng["latitude"]) if lat in ("mean", "min", "max") and s.limited("latitude") else None,
               longitudes=tuple(s.rng["longitude"]) if lon in ("mean", "min", "max") and s.limited("longitude") else None)
     where = {"x", "y"}
     if {lat, lon} == where:
-        text = "The whole sphere" + (", on a shell" if level is not None else f", {v} over the column" if layer else "")
+        text = "The whole sphere" + (", on a shell" if level is not None else f", {v} over the column" if layer else f", {mode}" if mode else "")
         return Scene(air, ("map" if lon == "x" else "turned") if drawn else "", level=level, layer=layer, star=sky), text
     if drawn and v in where and lat in where:
         if lon == "slice":

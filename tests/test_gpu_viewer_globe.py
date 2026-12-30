@@ -94,12 +94,14 @@ def test_the_orbit_turns_anticlockwise_and_its_day_side_faces_the_star():
 
 def test_every_state_has_a_scene_and_a_sentence():
     for info in (W5, BEN2):
-        for domain, roles in itertools.product(("grid", "spectral", "parallels"), itertools.product(("x", "y", "slice", "reduce"), repeat=4)):
+        for modes, domain, roles in itertools.product((False, True)[:1 + (info is BEN2)], ("grid", "spectral", "parallels"),
+                                                      itertools.product(("x", "y", "slice", "reduce"), repeat=4)):
             if roles.count("x") > 1 or roles.count("y") > 1:
                 continue
             s = State(info)
             s.set_domain(domain)
             s.chosen.update(zip(("longitude", "latitude", "vertical", "time"), roles))
+            s.set_modes(modes)
             for drawn in (True, False):
                 scene, text = globe.scene(s, drawn)
                 assert text and text == dim.capital(text)

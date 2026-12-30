@@ -8,7 +8,7 @@ coefficients. There are four dimensions, and each has a physical and a spectral 
 |---|---|
 | longitude | order m |
 | latitude | degree n |
-| vertical: σ, pressure, height or depth | vertical mode (not computed yet) |
+| vertical: σ, pressure, height or depth | [vertical mode j](#vertical-modes) |
 | time | [frequency](#frequency) |
 
 Each coordinate takes one role, wherever that has a meaning:
@@ -25,7 +25,7 @@ power, or magnitude and phase. An order can also stand beside latitude, for the
 [waves round each parallel](#waves-round-each-parallel). With temporal frequency the
 same roles give maps of one oscillation, spectra, spectrograms and coherence.
 
-Vertical modes are not computed yet, and choosing one says so. Degree has no meaning beside longitude, since the Legendre
+Degree has no meaning beside longitude, since the Legendre
 function of a degree is another one for each order.
 
 It opens a `.trop` capsule by streaming its arrays into GPU memory, without
@@ -64,6 +64,7 @@ tropoi viewer RUN --quantity u --x latitude --y vertical --mean longitude
 tropoi viewer RUN --quantity temperature --x time --y vertical --slice latitude=30 --slice longitude=-90
 tropoi viewer RUN --quantity kinetic_energy --x degree --sum order
 tropoi viewer RUN --quantity v --x order --y latitude
+tropoi viewer RUN --quantity temperature --x longitude --y latitude --slice mode=1
 tropoi viewer RUN --quantity zeta --slice frequency=2.4T_sid --mean time=420:600
 tropoi viewer RUN --quantity zeta --x time --y frequency --window 16T_sid --slice latitude=60 --value power
 tropoi viewer RUN --quantity temperature --value signal --sum frequency=1.6T_sid:3.3T_sid --window 20T_sid
@@ -75,7 +76,7 @@ tropoi viewer RUN --quantity temperature --value signal --sum frequency=1.6T_sid
 | `--x C`, `--y C` | an axis; time may take a range, `time=0:24` or `time=2T_sid:5T_sid` |
 | `--slice C[=VALUE]` | a slice, at its usual value or the one given |
 | `--mean`, `--min`, `--max` `C[=FIRST:LAST]` | a reduction, over the whole coordinate or a range |
-| `--sum C[=FIRST:LAST]` | the sum of power, or of the signal, over `degree`, `order` or `frequency`; the last takes a range of periods |
+| `--sum C[=FIRST:LAST]` | the sum of power, or of the signal, over `degree`, `order`, `mode` or `frequency`; a mode takes a range (`mode=1:39`), a frequency one of periods |
 | `--value V` | what is shown of a spectrum or of frequencies: `power`, `magnitude` (with phase), `coherence` or `signal` |
 | `--window T` | the length of the windows of time that frequencies are found in (`16T_sid`, or a number of states) |
 | `--detrend` | removes the mean and the straight-line trend of each window first |
@@ -84,7 +85,8 @@ tropoi viewer RUN --quantity temperature --value signal --sum frequency=1.6T_sid
 `C` is `time`, `frequency`, `vertical`, `latitude` or `longitude`; `pressure` or `height`, in place of
 `vertical`, shows the quantity on surfaces of constant pressure (`--slice pressure=250hPa`) or
 geopotential height (`--slice height=5km`); `degree` and `order`, in place of the last
-two, open the spectrum, and `order` with `latitude` the waves round each parallel. Every option but `--quantity`, `--x` and `--y` can be repeated.
+two, open the spectrum, and `order` with `latitude` the waves round each parallel; `mode`, in place of
+`vertical`, shows the vertical modes. Every option but `--quantity`, `--x` and `--y` can be repeated.
 
 - A time is a saved state (`24`, or `-1` from the end) or the exact time of one, with a [unit](#units-of-time)
   (`5T_sid`, `12h`, `3600s`, `2earthd`). The vertical is in σ, in metres of depth for the ground, or in hPa for
@@ -357,6 +359,38 @@ gridded quantities have no coefficients, and surfaces of constant pressure or he
 
 An order m > 0 vanishes towards the poles as cos^m φ (for u and v as cos^{m−1} φ, so m = 1 of the winds does not), which is why the picture narrows towards both poles. On a logarithmic scale
 the colours cover five decades below the largest wave with m > 0, and whatever is weaker has the last colour. Only orders without data are grey.
+
+### Vertical modes
+
+Mode j is a polynomial p_j of degree j in σ. The p_j are the Legendre polynomials made orthonormal over the mass of the layers, with
+Δσ_k in place of the integral: Σ_k w_k p_i(σ_k) p_j(σ_k) = δ_ij, where w_k is layer k's share of the column's mass. Each is positive at the ground.
+The amplitude of a column f is a_j = Σ_k w_k p_j(σ_k) f_k, in the units of f. K levels have K modes, 0 to K − 1.
+
+- Mode 0 is the mean of the column, mode 1 its tilt, and each next one adds a sign change.
+- The sum of a_j p_j(σ_k) over all modes gives every level back.
+- Σ_j a_j² is the mean of f² over the mass of the column. From mode 1 up it is the variance through the column.
+
+The basis is **provisional**. It describes shape, and has no wave speed or equivalent depth of its own. It belongs to the viewer: the solver's
+vertical discretization is what it was, and nothing is stored. It is defined in σ only, not in pressure or height. Another basis would replace
+`catalog.vertical_modes` and leave the controls as they are.
+
+Only the first modes look like Legendre's polynomials; the high ones follow the layers. On the 40 levels of Ben 2 the difference is 0.1 % of the size of the
+polynomial for mode 1, 2 % for mode 3, 10 % for mode 5 and 42 % for mode 8. Modes from about 30 up lie almost wholly in the 14 layers
+above σ = 0.01, which have 1 % of the mass. Large values there say something of the levels as much as of the atmosphere.
+
+⇄ beside σ exchanges the levels for the modes, in the same role; each keeps its own place for the way back. Modes go with every horizontal view and with frequency.
+
+- *A slice, or an axis*, on the grid: the amplitude, which has a sign, or its square (power).
+- *Sum, minimum and maximum* are of the squares. The two knobs choose the modes: from 1 up, a sum is the variance.
+- *With degree and order, or round a parallel*: the coefficients of a_j, as power or as magnitude and phase. A mode is taken before any square, so
+  kinetic energy is there that of mode j of the wind, and its sum over j is the energy's mean through the column.
+- *With frequency*: the oscillations of a_j. Coherence is with the chosen mode at the point.
+
+On the grid the modes of wind speed, pressure, density and kinetic energy are those of the values themselves, found from every level of each column: a_j of
+½(u² + v²) is not the energy of mode j of the wind. A map of one takes as long as one of all levels.
+
+Where the quantity has one sign, as temperature, mode 0 is far larger than the others, and the limits are those of modes 1 and up; the caption says so. Fluxes at the
+interfaces, the ground, the levels of another model and archives without layer interfaces have no modes: these are refused, with the reason.
 
 ### Frequency
 
@@ -747,17 +781,14 @@ surroundings, the colour bar, the track and the panel, each only reading the sta
 minimum or maximum, as in Viewer 3.1's selections.
 
 `catalog.COORDINATES` names every coordinate the window can assign a role to
-(time, frequency, vertical, latitude, longitude, degree, order) and `catalog.DOMAINS`
+(time, frequency, vertical, latitude, longitude, degree, order, mode) and `catalog.DOMAINS`
 says which of them fill the vertical and horizontal slots in each domain:
-grid (latitude, longitude), spectral (degree, order) or parallels (latitude, order) horizontally, levels vertically. The panel, the layout, the
+grid (latitude, longitude), spectral (degree, order) or parallels (latitude, order) horizontally, levels or modes vertically. The panel, the layout, the
 roles and the limits read these tables, so another spectral axis is a new
 coordinate and domain entry plus its evaluation, not a new window.
 
-A vertical spectral axis is not offered. The archives store values on σ
-levels whose interfaces are not Gauss–Legendre nodes, so Legendre
-coefficients in σ would be a fitted representation, not the native one.
-Whether to adopt Gauss–Legendre nodes as native levels in a future
-experiment, and what vertical synthesis would then mean, is left to a
-dedicated investigation.
+The [vertical modes](#vertical-modes) are a diagnostic of values stored on σ levels, not a spectral representation of the model: the levels are
+not Gauss–Legendre nodes, and only the discrete orthogonality above holds exactly. Whether to adopt such nodes as native levels in a
+future experiment, and what vertical synthesis would then mean, is left to a dedicated investigation.
 
 Measured differences and frame times: [RESULTS.md](../../../../../tools/spectral_gpu_viewer/RESULTS.md).

@@ -24,7 +24,7 @@ from dataclasses import dataclass
 
 import numpy as np
 
-from .catalog import directed
+from .catalog import directed, modal
 from .figures import pressure_unit
 
 CONTOURS, STREAMLINES = "contours", "streamlines"
@@ -68,6 +68,8 @@ def refusal(quantity: str, sel) -> str:
     """Why the plot of ``sel`` cannot carry its quantity's lines; empty when it can."""
     if quantity not in LINES:
         return "this quantity has no lines of its own"
+    if modal(sel):
+        return "lines follow the field, not its vertical modes"
     if "frequency" in sel:
         return "lines follow a field at one time, not its oscillations"
     if directed(sel) or {sel[c]["role"] for c in ("latitude", "longitude")} != {"x", "y"}:

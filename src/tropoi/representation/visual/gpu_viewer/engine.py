@@ -68,7 +68,7 @@ from . import surfaces
 from .archive import GpuArchive, grid_nodes, native_nodes, nearest_node, triangle
 from .catalog import (NATIVE, FN_AFFINE, FN_DENSITY, FN_KE, FN_SUM, NO_INTERFACE_MEAN, NO_LEVEL_MEAN, NO_SURFACE_MEAN, NO_QUADRATURE, NO_VERTICAL_MEAN,
                       NOT_SPECTRAL, QUANTITIES, SPECTRA, SURFACE_PRESSURE, Quantity, SelectionError, Spectrum,
-                      coordinates, has_vertical, in_range, layer_weights, round_parallels)
+                      check_modes, coordinates, has_vertical, in_range, layer_weights, modal, round_parallels, vertical, vertical_modes)
 from .contours import LABEL_BOX
 from .terrain import hydrostatic_weights
 
@@ -187,7 +187,7 @@ __device__ __forceinline__ float2 tapsum(const float2* __restrict__ A, long long
 
 // C[r][k], r = (it * nK + ik) * nB + b, it relative to t0.
 // kind 0: the stored field; 1: psi/a from zeta; 2: chi/a from delta (zero without delta);
-// 3: the static row S (surface elevation), the same for every state and level.
+// 3: the static row S (surface elevation), the same for every state and, but for the factor flat[ik], level.
 // psi_lm / a = ilap_l zeta_lm with ilap_l = -a / (l (l + 1)), 0 for l = 0.
 // band[k]: 1 for a coefficient kept, 0 for one outside the selected band (all ones by default).
 __global__ void prepare(const float2* __restrict__ A, long long ss, long long sr,
@@ -196,7 +196,7 @@ __global__ void prepare(const float2* __restrict__ A, long long ss, long long sr
         const int* __restrict__ kptr, const int* __restrict__ kl, const float* __restrict__ kw, int nK,
         const int* __restrict__ bkind, const int* __restrict__ brow0, const int* __restrict__ bper, int nB,
         const float* __restrict__ ilap, const float* __restrict__ band, int nk,
-        const float2* __restrict__ S, float2* __restrict__ C)
+        const float2* __restrict__ S, const float* __restrict__ flat, float2* __restrict__ C)
 {
     int k = blockIdx.x * blockDim.x + threadIdx.x;
     long long r = blockIdx.y + (long long)gridDim.y * blockIdx.z;
@@ -205,7 +205,7 @@ __global__ void prepare(const float2* __restrict__ A, long long ss, long long sr
     int kind = bkind[b], r0 = brow0[b];
     float2 out = make_float2(0.f, 0.f);
     if (kind == 3) {
-        out.x = S[k].x * band[k]; out.y = S[k].y * band[k];
+        out.x = S[k].x * band[k] * flat[ik]; out.y = S[k].y * band[k] * flat[ik];
     } else if (r0 >= 0) {
         out = tapsum(A, ss, sr, k, r0, bper[b], tptr[it], tptr[it + 1], ts, tw, kptr[ik], kptr[ik + 1], kl, kw);
         float f = band[k];
@@ -883,6 +883,8 @@ class Plan:
     band: np.ndarray | None = None    # per packed coefficient: 1 kept, 0 outside the band (None: all)
     notes: list = field(default_factory=list)
     mass_plan: "Plan | None" = None   # p_s on the same samples: horizontal means <p_s X> / <p_s>
+    flat: np.ndarray | None = None    # per vertical sample: what it has of a column that is 1 everywhere (None: 1)
+    project: np.ndarray | None = None  # (mode, level) weights the synthesised levels are summed with, where that is not in kw
 
 
 def sigma_bracket(full, s):
@@ -915,7 +917,8 @@ def _limited(part):
 
 
 def roles_of(sel):
-    return {c: (sel.get(c) or {"role": "none"})["role"] for c in coordinates(sel)}
+    """The roles by slot: that of the vertical modes stands under "vertical"."""
+    return {"vertical" if c == "mode" else c: (sel.get(c) or {"role": "none"})["role"] for c in coordinates(sel)}
 
 
 @dataclass
@@ -938,6 +941,8 @@ def make_grid_plan(info, sel, points=None, interpolate_time=False) -> GridPlan:
     roles, vert = roles_of(sel), has_vertical(info, q)
     if sel.get("domain") == "spectral":
         raise SelectionError(f"{q.name}: {NOT_SPECTRAL[q.id]}")
+    if modal(sel):
+        check_modes(info, sel)
     if vert != (roles["vertical"] != "none"):
         raise SelectionError(f"{q.name} has {'a' if vert else 'no'} vertical coordinate")
     for a in ("x", "y"):
@@ -1004,7 +1009,8 @@ def make_plan(info, sel, points=None, interpolate_time=False, allow_fold=True) -
     ``value`` (deg); axis/reduce time ``first``/``last``; reduce ``op``; reduce vertical,
     latitude or longitude ``first``/``last`` (sigma or degrees, optional).
     ``points`` gives lat/lon axis sample positions (deg). ``weighting`` =
-    ``SURFACE_PRESSURE`` weights the latitude and longitude means by p_s."""
+    ``SURFACE_PRESSURE`` weights the latitude and longitude means by p_s. With ``vertical_domain`` "modes" the vertical is ``mode``:
+    fixed (``value``, an integer), an axis, or reduced (``first``/``last``, integers)."""
     q = QUANTITIES[sel["quantity"]]
     points = points or {}
     roles = roles_of(sel)
@@ -1013,7 +1019,6 @@ def make_plan(info, sel, points=None, interpolate_time=False, allow_fold=True) -
         raise SelectionError(f"{q.name} has a vertical coordinate: give it a role")
     if not vert and roles["vertical"] != "none":
         raise SelectionError(f"{q.name} has no vertical coordinate in this archive")
-    axes = [c for c in NATIVE if roles[c] in ("x", "y")]
     for a in ("x", "y"):
         if sum(roles[c] == a for c in NATIVE) > 1:
             raise SelectionError(f"only one coordinate can be the {a} axis")
@@ -1025,6 +1030,9 @@ def make_plan(info, sel, points=None, interpolate_time=False, allow_fold=True) -
     fold, expanded_seen = {}, False
     for c in ORDER:
         if roles[c] != "reduce":
+            continue
+        if c == "vertical" and modal(sel):     # of the squares: what comes later in the order is of them too
+            fold[c], expanded_seen = False, True
             continue
         op = sel[c].get("op", "mean")
         if mass and (c in ("latitude", "longitude") or c == "time"):
@@ -1093,7 +1101,32 @@ def make_plan(info, sel, points=None, interpolate_time=False, allow_fold=True) -
     # --- vertical -------------------------------------------------------------
     v = sel.get("vertical") or {"role": "none"}
     kp, kl, kw, ksig, kmask = [0], [], [], [], []
-    if v["role"] == "none":
+    flat = project = None
+    if modal(sel):
+        part, K = sel["mode"], info.nlev
+        check_modes(info, dict(quantity=q.id, vertical_domain="modes"))
+        P, w = vertical_modes(info)
+        js = np.arange(K)
+        if part["role"] == "fixed":
+            js = js[js == int(part["value"])]
+        elif part["role"] == "reduce" and _limited(part):
+            js = js[in_range(js, *sorted((float(part["first"]), float(part["last"]))))]
+        if js.size == 0:
+            raise SelectionError(f"the vertical modes are 0 to {K - 1}")
+        W = P[js] * w                          # a_j = sum_k w_k p_j(sigma_k) f_k
+        if q.linear or sel.get("components"):  # a sample of the vertical like any other: weighted native levels
+            for row in W:
+                kl += range(K)
+                kw += row.tolist()
+                kp.append(len(kl))
+            ksig, kmask, flat = [1.0] * js.size, [0] * js.size, (js == 0).astype(np.float32)
+        else:                                  # each level is synthesised, and the column projected
+            kp, kl, kw, project = list(range(K + 1)), list(range(K)), [1.0] * K, W
+            ksig, kmask = info.full_levels.tolist(), [0] * K
+        coords["vertical"] = CoordPlan(part["role"], op=part.get("op", "sum") if part["role"] == "reduce" else None, n=js.size,
+                                       positions=js.astype(float))
+        notes.append(f"vertical mode j: polynomial of degree j in σ, orthonormal over the mass of the {K} layers (Δσ)")
+    elif v["role"] == "none":
         kp.append(0)
         ksig.append(1.0)
         kmask.append(0)
@@ -1223,7 +1256,7 @@ def make_plan(info, sel, points=None, interpolate_time=False, allow_fold=True) -
                 lat_fold_w=lat_w if coords["latitude"].fold else None,
                 lon_rad=np.radians(hp["longitude"]), lon_fold=coords["longitude"].fold and not lon_avg,
                 lon_avg=lon_avg,
-                notes=notes)
+                notes=notes, flat=flat, project=project)
     for c in ("vertical", "latitude", "longitude"):
         p = sel.get(c) or {}
         if p.get("role") == "reduce" and _limited(p) and not (c == "vertical" and coords[c].op == "mean"):
@@ -1416,7 +1449,7 @@ def make_spectral_plan(info, sel, interpolate_time=False) -> SpectralPlan:
     # the time and vertical taps from the grid plan of a field with the same vertical; power is
     # quadratic, so its means are taken of the power (no fold), amplitude's of the coefficients
     base = "zeta" if sp.ke else sp.id
-    gsel = dict(quantity=base, time=sel["time"], vertical=sel.get("vertical") or {"role": "none"},
+    gsel = dict(quantity=base, time=sel["time"], **vertical(sel),
                 latitude=dict(role="fixed", value=0.0), longitude=dict(role="fixed", value=0.0))
     taps = make_plan(info, gsel, interpolate_time=interpolate_time, allow_fold=value == "amplitude")
     coords.update(time=taps.coords["time"], vertical=taps.coords["vertical"])
@@ -1476,8 +1509,10 @@ def make_parallel_plan(info, sel, points=None, interpolate_time=False) -> Spectr
 
 
 def one_meridian(sel) -> dict:
-    """The selection on the grid that has the time, levels and latitudes of one of waves round the parallels."""
-    return {**{k: v for k, v in sel.items() if k not in ("domain", "order", "value", "scale")}, "longitude": dict(role="fixed", value=0.0)}
+    """The selection on the grid that has the time, levels and latitudes of one of waves round the parallels. ``components``: its
+    vertical modes are those of what is synthesised, which for kinetic energy is the wind, squared only afterwards."""
+    return {**{k: v for k, v in sel.items() if k not in ("domain", "order", "value", "scale")}, "longitude": dict(role="fixed", value=0.0),
+            "components": True}
 
 
 def _wavenumbers(sel, which, L, value, others=()):
@@ -1510,7 +1545,7 @@ def _wavenumbers(sel, which, L, value, others=()):
         else:
             raise SelectionError(f"{c} needs a role")
     if value == "amplitude":
-        for c in ("time", "vertical", *others):
+        for c in ("time", "vertical", "mode", *others):
             part = sel.get(c) or {}
             if part.get("role") == "reduce" and part.get("op", "mean") != "mean":
                 raise SelectionError(f"{c} {part['op']} of a complex coefficient is not defined (a mean is)")
@@ -1684,7 +1719,10 @@ class Engine:
         per axis role, ordered (y, x); masked samples are NaN. On device memory
         exhaustion the memo is dropped and the evaluation retried once. A selection in the
         spectral domain gives the coefficients' power or amplitude (see _spectrum), one with
-        ``frequency`` those of the oscillations at it (transform.evaluate)."""
+        ``frequency`` those of the oscillations at it (transform.evaluate). Of the vertical modes on the grid it gives the
+        amplitude, which has a sign, or with ``value`` power its square."""
+        if modal(sel):
+            check_modes(self.info, sel)
         if "frequency" in sel:
             run, args = self._waves, (sel, points)
         elif QUANTITIES[sel["quantity"]].grid is not None:
@@ -1768,7 +1806,10 @@ class Engine:
         per_t = nK * (nB * nk * 8 + nBo * nPhi * Mc * 8) + nK * nPhi * nLam * 8
         up = self.up(plan.tptr, plan.ts, plan.tw, plan.kptr, plan.kl, plan.kw, plan.ksig, plan.kmask,
                      *(np.asarray(x, np.int32) for x in (bkind, brow0, bper)))
-        d = dict(zip(("tptr", "ts", "tw", "kptr", "kl", "kw", "ksig", "kmask"), up[:8]), b=up[8:])
+        flat = np.ones(nK, np.float32) if plan.flat is None else plan.flat
+        weights = None if plan.project is None else plan.project.astype(np.float32)
+        d = dict(zip(("tptr", "ts", "tw", "kptr", "kl", "kw", "ksig", "kmask"), up[:8]), b=up[8:], flat=self.up(flat)[0],
+                 project=None if weights is None else self.up(weights)[0])
         lat_key, tables = self._tables(plan, bool(q.wind))
         ph_key = _key(plan.lon_rad, plan.lon_fold, plan.lon_avg)
         Ph = self.memo.get(("Ph", ph_key))
@@ -1782,7 +1823,7 @@ class Engine:
             Ph = self.memo.get(("Ph0",))
             if Ph is None:
                 Ph = self.memo[("Ph0",)] = self.phases(plan.lon_rad, True)
-        ckey = _key(q.bases, self.layout, plan.tptr, plan.ts, plan.tw, plan.kptr, plan.kl, plan.kw,
+        ckey = _key(q.bases, self.layout, plan.tptr, plan.ts, plan.tw, plan.kptr, plan.kl, plan.kw, flat,
                     np.zeros(0) if plan.band is None else plan.band)
         band = self.band_all if plan.band is None else self.up(plan.band)[0]
         return dict(band=band, plan=plan, q=q, src=src, ss=ss, sr=sr, nB=nB, nBo=nBo, nT=nT, nK=nK, nPhi=nPhi, nLam=nLam,
@@ -1794,7 +1835,11 @@ class Engine:
         before any reduction that is not folded."""
         C = self._coefficients(x, t0, nt)
         mark("prepare")
-        return self._synthesis(x, C, (x["ckey"], t0, nt), nt, mark)
+        V = self._synthesis(x, C, (x["ckey"], t0, nt), nt, mark)
+        W = x["d"]["project"]
+        if W is not None:                     # the modes of each column, before any reduction
+            V = cp.matmul(W, V.reshape(nt, x["nK"], -1)).reshape(nt, W.shape[0], *V.shape[2:])
+        return V
 
     def _coefficients(self, x, t0, nt):
         """The coefficients (sample x level x base, packed (l, m)) of those samples, inside the band."""
@@ -1808,7 +1853,7 @@ class Engine:
             self.k_prepare(((nk + 127) // 128, gy, gz), (128,),
                            (x["src"], np.int64(x["ss"]), np.int64(x["sr"]), d["tptr"], d["ts"], d["tw"],
                             np.int32(t0), np.int32(nt), d["kptr"], d["kl"], d["kw"], np.int32(nK),
-                            *d["b"], np.int32(nB), self.ilap_d, x["band"], np.int32(nk), self.arch.static, C))
+                            *d["b"], np.int32(nB), self.ilap_d, x["band"], np.int32(nk), self.arch.static, d["flat"], C))
             self.memo[("C",) + ck] = C          # chunks too: the LRU bounds the bytes
         return C
 
@@ -1957,6 +2002,7 @@ class Engine:
         return V
 
     def _evaluate(self, sel, points=None, interpolate_time=False, plan=None, timing=False):
+        squares = modal(sel) and sel.get("value") == "power"
         if plan is None:
             kind = surfaces.surface(sel)
             why = kind and surfaces.refusal(self.info, sel["quantity"], kind)
@@ -1964,7 +2010,7 @@ class Engine:
                 raise SelectionError(f"{QUANTITIES[sel['quantity']].name}: {why}")
             plan = (make_surface_plan(self.info, sel, (self.log_ps() if kind == "pressure" else self.level_geopotential())[2:],
                                       points, interpolate_time) if kind
-                    else make_plan(self.info, sel, points, interpolate_time))
+                    else make_plan(self.info, sel, points, interpolate_time, allow_fold=not squares))
         surface = isinstance(plan, SurfacePlan)
         co = plan.coords
         st = self.stream
@@ -1990,6 +2036,8 @@ class Engine:
             for t0 in range(0, nT, chunk):
                 nt = min(chunk, nT - t0)
                 V = self._surface(setups, plan, t0, nt, mark) if surface else self._chunk(x, t0, nt, mark)
+                if squares:
+                    V = V * V
                 if xp is None:
                     if reduced:
                         G = self._spatial((V.view(cp.uint32) == (surfaces.NAN | surfaces.BELOW_GROUND)).astype(cp.float32), most)
@@ -2016,6 +2064,8 @@ class Engine:
             if reduced:
                 cp.putmask(out.view(cp.uint32), cp.isnan(out) & (below > 0), cp.uint32(surfaces.NAN | surfaces.BELOW_GROUND))
             values = self._arrange(out, sel)
+            if squares and sel.get("scale", "linear") == "log":
+                values = cp.where(values > 0, cp.log10(cp.maximum(values, 1e-38)), cp.nan).astype(cp.float32)
             mark("arrange")
         if timing:
             st.synchronize()
@@ -2044,7 +2094,7 @@ class Engine:
         per_t = nK * (nB * nk * 8 + (L + 1) ** 2 * 8 * 2)
         chunk = max(1, min(nT, self.CHUNK_BYTES // max(per_t, 1)))
         with st:
-            up = self.up(g.tptr, g.ts, g.tw, g.kptr, g.kl, g.kw, *(np.asarray(x, np.int32) for x in (bkind, brow0, bper)))
+            up = self.up(g.tptr, g.ts, g.tw, g.kptr, g.kl, g.kw, *(np.asarray(x, np.int32) for x in (bkind, brow0, bper)), np.ones(nK, np.float32))
             tptr, ts, tw, kptr, kl, kw = up[:6]
             fac, idx_l, idx_m = self._spectral_factors(sp, plan.keep, power)
             keep_d = self._kept(plan.keep)
@@ -2058,8 +2108,8 @@ class Engine:
                     gy, gz = _grid(NR)
                     self.k_prepare(((nk + 127) // 128, gy, gz), (128,),
                                    (src, np.int64(ss), np.int64(sr), tptr, ts, tw, np.int32(t0), np.int32(nt),
-                                    kptr, kl, kw, np.int32(nK), *up[6:], np.int32(nB), self.ilap_d, self.band_all,
-                                    np.int32(nk), self.arch.static, C))
+                                    kptr, kl, kw, np.int32(nK), *up[6:9], np.int32(nB), self.ilap_d, self.band_all,
+                                    np.int32(nk), self.arch.static, up[9], C))
                     self.memo[("C",) + (ckey, t0, nt)] = C
                 Cb = C.reshape(nt, nK, nB, nk)[..., keep_d]
                 if power:                    # share of the global mean square, per coefficient
@@ -2187,6 +2237,8 @@ class Engine:
             Vm = cp.moveaxis(V, axis, -1)
             out = cp.ascontiguousarray(Vm).reshape(-1, n) @ w
             return cp.expand_dims(out.reshape(Vm.shape[:-1]), axis)
+        if op == "sum":                       # over the vertical modes, of their squares
+            return V.sum(axis=axis, keepdims=True)
         f = fmin_reduce if op == "min" else fmax_reduce
         return f(V, axis=axis, keepdims=True)
 

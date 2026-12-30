@@ -1803,6 +1803,14 @@
         "module"
       ],
       "source": "tropoi.representation.visual.gpu_viewer.cascade",
+      "target": "tropoi.representation.visual.gpu_viewer.catalog"
+    },
+    {
+      "kind": "imports",
+      "scopes": [
+        "module"
+      ],
+      "source": "tropoi.representation.visual.gpu_viewer.cascade",
       "target": "tropoi.representation.visual.gpu_viewer.display"
     },
     {

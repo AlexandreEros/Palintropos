@@ -51,6 +51,8 @@ def expanded_count(info, sel, c, q):
         return 1
     if c in ("degree", "order"):
         return info.l_max + 1
+    if c == "mode":
+        return info.nlev
     if "frequency" in sel and c not in ("time", "frequency"):       # the mean of the power is of every sample
         if sel.get("value", "power") != "power":
             return 1
@@ -92,6 +94,8 @@ def axis_counts(info, sel, pixels: dict, budget: int = DEFAULT_BUDGET):
                 fixed_cost *= info.nlev
             elif c in ("degree", "order"):
                 fixed_cost *= info.l_max + 1
+            elif c == "mode":
+                fixed_cost *= info.nlev
             else:
                 cont[c] = pixels[role]
         else:
@@ -116,6 +120,10 @@ def axis_spec(info, sel, c, n=None, sigma_scale="linear"):
         return dict(coordinate=c, positions=pos, display=np.concatenate([[-1.5 * w], np.log(pos[1:])]), edges=edges,
                     range=(edges[first], edges[-1]), label=COORDINATES[c].label, uniform=False, apart=1,
                     cuts=[] if first else [(edges[1], w)])
+    if c == "mode":                          # one cell each; the mean of the column stands apart from the shapes about it
+        pos = np.arange(info.nlev, dtype=np.float64)
+        return dict(coordinate=c, positions=pos, display=pos, edges=np.arange(info.nlev + 1) - 0.5, range=(-0.5, info.nlev - 0.5),
+                    label=COORDINATES[c].label, uniform=False, apart=1, cuts=[(0.5, 1.0)])
     if c == "frequency":
         return frequency_spec(periods.windows(info.times, sel))
     if info.gridded and c in ("longitude", "latitude"):
@@ -453,6 +461,9 @@ def ticks(spec, npx: int, max_ticks: int = 8, gap: float = 38, clock=Clock(), al
             if d >= d0 and not int(str(n)[1:] or 0):       # one digit and zeros
                 groups[{0: 0, 1: 0, 2: 1, 5: 1, 3: 2, 7: 2}.get(int(str(n)[0]), 3)].append((px(d), f"{n}"))
         out += spaced(groups, 26)
+    elif c == "mode":
+        step = max(int(nice_step((d1 - d0) / max_ticks) + 0.5), 1)
+        out += [(px(k), f"{k}") for k in range(0, spec["positions"].size, step)]
     elif c == "time":
         e = time_power(spec, clock)
         unit = clock.unit.seconds * 10.0 ** e

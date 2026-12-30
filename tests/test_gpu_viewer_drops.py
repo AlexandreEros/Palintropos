@@ -187,9 +187,8 @@ def test_a_coordinate_at_rest_can_be_dropped_too():
     assert c.s.spectral and dim.part(c.s, "degree") == "x" and dim.part(c.s, "time") == "slice" and "comes with it" in c.st["msg"]
     c.lift("c:mode", 0, 0)
     c.carry(50, 0, "y")
-    before = repr(view(c.s))
     c.let_go()
-    assert dim.NO_MODES in c.st["msg"] and repr(view(c.s)) == before
+    assert dim.part(c.s, "mode") == "y" and dim.part(c.s, "vertical") == dim.OVER and c.s.spectral
 
 
 def test_an_absent_vertical_cannot_be_dragged():

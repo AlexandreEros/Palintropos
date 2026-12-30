@@ -33,17 +33,17 @@ COORDINATES = {c.name: c for c in (
     Coordinate("longitude", "Longitude (°E)", "longitude", False),
     Coordinate("degree", "Total wavenumber n (degree)", "degree n", True),
     Coordinate("order", "Zonal wavenumber m (order)", "order m", True),
+    Coordinate("mode", "Vertical mode j", "mode j", True),
 )}
 
 #: The selection has slots for time, frequency, the vertical and the two horizontal coordinates. A domain says
 #: which coordinates a slot holds: the horizontal pair is (latitude, longitude) on the grid, (degree n,
 #: order m) of the spherical-harmonic coefficients, or (latitude, order m) of the Fourier series round each
 #: parallel. There is no (degree, longitude): the Legendre function of a degree is another one for each order.
-#: A vertical spectral axis would be another
-#: domain of the vertical slot (``sel["vertical_domain"]``), not a new code path. Frequency is there only
+#: The vertical (``sel["vertical_domain"]``) is that of the levels, or mode j of a polynomial in σ (:func:`vertical_modes`). Frequency is there only
 #: when it is asked for: time is then the place of the window it is found in (periods.py).
 DOMAINS = dict(horizontal=dict(grid=("latitude", "longitude"), spectral=("degree", "order"), parallels=("latitude", "order")),
-               vertical=dict(levels=("vertical",)))
+               vertical=dict(levels=("vertical",), modes=("mode",)))
 
 
 def coordinates(sel) -> tuple:
@@ -59,7 +59,17 @@ def directed(sel) -> bool:
 
 def waves(sel) -> bool:
     """The values are power, magnitude or coherence, of coefficients or of frequencies, not those of the quantity."""
-    return directed(sel) or "frequency" in sel and sel.get("value") != "signal"
+    return directed(sel) or ("frequency" in sel and sel.get("value") != "signal" or modal(sel) and sel.get("value") == "power")
+
+
+def modal(sel) -> bool:
+    """The vertical slot holds the modes of the column, not places in it."""
+    return sel.get("vertical_domain") == "modes"
+
+
+def vertical(sel) -> dict:
+    """What a selection says of its vertical slot, to give another selection the same one."""
+    return {k: sel[k] for k in ("vertical_domain", "vertical", "mode") if k in sel} or dict(vertical=dict(role="none"))
 
 
 NO_VERTICAL_MEAN = ("no vertical mean: this archive does not record its layer interfaces, which the "
@@ -219,6 +229,54 @@ def layer_weights(faces, first, last):
     faces = np.asarray(faces, dtype=np.float64)
     lo, hi = sorted((float(first), float(last)))
     return np.clip(np.minimum(faces[1:], hi) - np.maximum(faces[:-1], lo), 0.0, None)
+
+
+def vertical_modes(info):
+    """(P, w): the polynomials in σ, P[j, k] = p_j(σ_k), and the share w[k] of the column's mass in each layer. p_j has degree j and
+    they are orthonormal over that mass, sum_k w_k p_i(σ_k) p_j(σ_k) = δ_ij, each positive at the ground: Legendre polynomials,
+    but for the sum over layers in place of the integral. There are as many as levels, so that a column is the sum of a_j p_j with
+    a_j = sum_k w_k p_j(σ_k) f_k, and the squares of the a_j add up to the mean of f² over its mass. By the recurrence x p_j less
+    its part along those before, taken off twice."""
+    faces, full = np.asarray(info.interfaces, dtype=np.float64), np.asarray(info.full_levels, dtype=np.float64)
+    depth = faces[-1] - faces[0]
+    w, x, P = np.diff(faces) / depth, (2 * full - faces[0] - faces[-1]) / depth, np.zeros((full.size, full.size))
+    P[0] = 1.0
+    for j in range(1, full.size):
+        v = x * P[j - 1]
+        for _ in range(2):
+            v = v - P[:j].T @ (P[:j] @ (w * v))
+        P[j] = v / np.sqrt(w @ v**2)
+    return P, w
+
+
+def no_modes(info, q) -> str:
+    """Why ``q`` has no vertical modes on the axes of ``info``; empty when it has."""
+    if not has_vertical(info, q):
+        return "it has no vertical coordinate"
+    if info.vertical == "depth":
+        return "a mode is a polynomial in σ, and the ground has depths"
+    if info.vertical != "σ" or q.grid is not None:
+        return "a mode is a polynomial in σ, of quantities on the σ levels"
+    if info.interfaces is None or info.interfaces.size != info.nlev + 1:
+        return "this archive does not record its layer interfaces, which the weights (Δσ) of the modes come from"
+    return ""
+
+
+def check_modes(info, sel) -> None:
+    """What is not defined of the vertical modes, before anything is computed."""
+    q, part = QUANTITIES[sel["quantity"]], sel.get("mode") or {}
+    why = no_modes(info.on(q), q)
+    if why:
+        raise SelectionError(f"{q.name}: {why}")
+    if sel.get("weighting"):
+        raise SelectionError("pₛ weights are of values at places, not of vertical modes")
+    if part.get("role") == "reduce":
+        if part.get("op", "sum") not in ("sum", "min", "max"):
+            raise SelectionError(f"vertical modes reduce by sum, min or max of their squares, not {part['op']}")
+        if sel.get("value", "power" if directed(sel) or "frequency" in sel else "amplitude") != "power":
+            raise SelectionError("a sum, min or max over the vertical modes is of their squares (power)")
+    if not waves(sel) and sel.get("value", "amplitude") not in ("amplitude", "signal"):
+        raise SelectionError(f"unknown value {sel['value']!r} of vertical modes: amplitude or power")
 
 
 @dataclass(frozen=True)

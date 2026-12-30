@@ -129,7 +129,8 @@ def sheet(at, controls):
 ROLES = (("x", "x axis"), ("y", "y axis"), ("slice", "Slice"), ("mean", "Mean"), ("min", "Min"), ("max", "Max"))
 SAYS = dict(
     order="Waves round a parallel, m of them.", degree="The total wavenumber n of a spherical harmonic: the larger, the finer.",
-    mode="Shapes along the vertical.", frequency="Oscillations in time, written as their period: a slow one has a long period and a "
+    mode="Shapes through the column: mode j is a polynomial of degree j in σ, a Legendre polynomial made orthogonal over the mass "
+    "of the layers. Mode 0 is the mean of the column, mode 1 its tilt, and each next one adds a sign change.", frequency="Oscillations in time, written as their period: a slow one has a long period and a "
     "low frequency.")
 
 
@@ -137,10 +138,6 @@ def _coordinate(out, controls, c, boxes, rows):
     s, st = controls.s, controls.st
     now, spectral, at = dim.part(s, c), c in dim.SPECTRAL, dim.slot(s, c)
     out.head(dim.capital(dim.name(s, c)))
-    if c == "mode":
-        out.text(SAYS[c])
-        out.text("Not computed yet. All of them enter.")
-        return out
     buttons = []
     for role, text in ROLES:
         role = "sum" if spectral and role == "mean" else role
@@ -153,6 +150,9 @@ def _coordinate(out, controls, c, boxes, rows):
             more.append((f"e:{c}:filter", 190, Button("Filter: rebuild the field", now == dim.FILTER, dim.allowed(s, c, dim.FILTER)[0], COORDINATE[c])))
         out.row(*more)
         out.text(SAYS[c])
+        if c == "mode":
+            out.text("The squares of modes 1 and up add up to the variance through the column. A provisional basis: it describes shape, and "
+                     "has no wave speed or equivalent depth of its own. High modes follow the layers more than Legendre's polynomials.")
     if c in ("degree", "order"):
         a, b = s.band[c]
         L = max(s.info.l_max, 1)
@@ -170,8 +170,8 @@ def _coordinate(out, controls, c, boxes, rows):
         out.head("Vertical coordinate")
         out.row(*(("vertical:" + v, 70, Button(text, s.info.vertical == v, v in choices, plain=True)) for v, text in VERTICALS.items()
                   if v != ("σ" if s.archive.vertical == "level" else "level")), joined=True)
-        axis = level and s.role["vertical"] in ("x", "y")
-        weights = s.info.solver == "pe" and "ln_ps" in s.info.fields and level
+        axis = level and at is not None and s.role["vertical"] in ("x", "y")
+        weights = s.info.solver == "pe" and "ln_ps" in s.info.fields and level and at is not None
         out.row(("sigma", 110, Button("Log axis", s.sigma_scale == "log" and s.info.vertical != "height", s.info.vertical != "height")),
                 ("smooth", 90, Button("Smooth", st["smooth"] and level, axis)),
                 ("mass", 130, Button("pₛ-weighted means", s.mass, weights)))
@@ -272,6 +272,15 @@ def _shows(out, controls):
                  "itself, which cannot: of it only means are taken." if now == "power" else
                  "The coefficient itself: a complex number. Sums, minima and maxima are of power.")
         out.text("A field rebuilt from some coefficients is a map with fewer of them: set their range in the menus of n and m, on a map.")
+    elif s.modal and not s.periodic:
+        out.head("Of each vertical mode")
+        out.row(("value:power", 110, Button("Power", now == "power", plain=True)),
+                ("value:amplitude", 110, Button("Amplitude", now == "amplitude", plain=True)), joined=True)
+        out.text("The square of the amplitude, which can be summed: over all modes it is the mean of the squared values through the column."
+                 if now == "power" else "How much of the shape there is, in the units of the quantity. Its sign says which way: positive where the "
+                 "polynomial, positive at the ground, stands as it is.")
+        out.row(("log", 130, Button("Logarithmic", s.spec_log, now == "power")))
+        return out
     else:
         out.head("Of the oscillations")
         out.row(*(("value:" + v, 88, Button(text, now == v, plain=True)) for v, text in

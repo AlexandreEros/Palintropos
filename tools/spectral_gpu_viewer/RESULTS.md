@@ -888,6 +888,44 @@ The engine takes about 3 ms a frame. In the 1360 × 760 window on Ben 2, medians
 `latitude_vs_order_play_sigma` 17.4, `order_vs_frequency_play_latitude` 23.4; to compare, `map_play_time` 12.2 and
 `order_vs_frequency_play_sigma` 17.5.
 
+## Vertical modes
+
+`run.sh modes` on the THAI Ben 2 sample (25 states, L22, 40 levels). The reference projects the levels in double precision, from fields
+synthesised on the host; for geopotential, pressure and density the levels are the viewer's own, so only the projection is tested there. Differences are
+shares of the largest value; there is no threshold. Raw output: [`modes.txt`](results/modes.txt).
+
+| Largest difference | Ben 2 |
+|---|---|
+| Amplitude by latitude and mode, ten quantities | 8.5 × 10⁻⁸ to 5.2 × 10⁻⁷ |
+| Its square | 1.9 × 10⁻⁷ to 1.1 × 10⁻⁶ |
+| Sum of the squares over the modes, against the mean of the square through the column | 1.3 × 10⁻⁷ to 1.2 × 10⁻⁶ |
+| The levels, from all modes | 1.3 × 10⁻⁷ to 6.0 × 10⁻⁷ |
+| Maps of one mode, temperature and wind speed | 1.9 × 10⁻⁷ to 3.6 × 10⁻⁶ |
+| Power by degree or by order, and mode | 2.1 × 10⁻⁸ to 7.8 × 10⁻⁸ |
+| Round a parallel, temperature, u and kinetic energy | 5.5 × 10⁻⁸ to 3.6 × 10⁻⁷ |
+| Oscillations of the modes, power and magnitude | 5.9 × 10⁻⁷ to 6.2 × 10⁻⁶ |
+| Signal of a band of periods, against that of the levels | 5.4 × 10⁻⁷ and 1.6 × 10⁻⁵ |
+| Coherence with a mode at a point, 5 windows (absolute) | 1.6 × 10⁻³ |
+| Spectrum on the frequency track with mode j on an axis, against the same with σ there (`run.sh waves`) | 3.4 × 10⁻⁶ |
+
+**High modes are small differences of large terms.** The engine adds in FP32, so a mode's error is a share of the column's size, not of its own. As a share of
+its own largest value it is at most 2.9 × 10⁻⁵ for temperature, 1.7 × 10⁻⁶ for the winds and 2.2 × 10⁻⁴ for geopotential. Pressure is pₛσ, which has no mode above 1: what
+modes 2 and up show of it is rounding, about 10⁻⁷ of the pressure. Coherence, a ratio, suffers most from it:
+where both oscillations have more than 10⁻⁴ of the largest amplitude it differs by at most 1.6 × 10⁻⁴, and by ten times that among the weaker ones.
+
+**The basis is orthonormal and complete on the levels**, both to 10⁻¹⁵, and departs from Legendre's polynomials as j grows (rms over the mass, where the polynomial
+itself has 1):
+
+| Mode | 1 | 2 | 3 | 4 | 5 | 6 | 8 | 10 | 20 |
+|---|---|---|---|---|---|---|---|---|---|
+| Distance | 0.0011 | 0.0058 | 0.020 | 0.049 | 0.10 | 0.18 | 0.42 | 0.74 | 1.4 |
+
+Modes 30 to 39 have 99 to 100 % of their square in the 14 layers above σ = 0.01.
+
+A frame takes the engine 2 to 4 ms for a quantity that is linear in the coefficients, and 39 ms for a map of wind speed, which needs the 40 levels of every
+column. In the 1360 × 760 window, medians of one run: `mode_map_play_time` 16.9 ms, `mode_map_play_mode` 17.0, `mode_vs_latitude_play_time` 13.9 and
+`mode_map_wind_speed_play_time` 46.6; to compare, `map_play_time` 15.8.
+
 ## Native Windows
 
 Everything above ran under WSL2. The same MX110 was then used from Windows

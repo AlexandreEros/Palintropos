@@ -23,7 +23,7 @@ from . import periods, surfaces
 from .archive import grid_nodes, sigma_label
 from .catalog import (COORDINATES, COORDS, DOMAINS, NO_INTERFACE_MEAN, NO_LEVEL_MEAN, NO_SURFACE_MEAN, NO_QUADRATURE, NO_VERTICAL_MEAN,
                       NOT_SPECTRAL, QUANTITIES, SAME, SPECTRA, SURFACE_PRESSURE, available, has_vertical, in_range,
-                      layer_weights, round_parallels, unavailable)
+                      layer_weights, no_modes, round_parallels, unavailable)
 from .clock import Clock
 from .external import LEVEL
 from .surfaces import SURFACES
@@ -58,6 +58,7 @@ class State:
         #: greatest and typical surface pressure of the run (Pa), and ``heights``: the least and greatest height
         #: with a value and the typical one of each level (m); pressure and height need them (:meth:`learn`)
         self.vertical, self.ps, self.heights = "σ", None, None
+        self.modes = False              # the vertical slot holds mode j where the quantity has modes (``modal``)
         qs, quantity = [q.id for q in available(info)], here(info, quantity)
         self.quantity = quantity if quantity in qs else next(q for q in (here(info, "temperature"), "zeta", *qs) if q in qs)
         self.domain = "grid"
@@ -71,7 +72,7 @@ class State:
         self.op = dict(time="mean", frequency="mean", vertical="max", latitude="mean", longitude="mean")
         self.value = dict(time=float(S - 1),
                           vertical=float(info.full_levels[info.nlev // 2]) if info.nlev else 1.0,
-                          latitude=0.0, longitude=0.0)
+                          latitude=0.0, longitude=0.0, mode=0.0)
         self.value["frequency"] = 0.5 / self.dt / math.sqrt(max(S / 2, 1.0))      # half way on its log scale (1/s)
         #: saved states in a window; None: the whole range for a mean over time, else an eighth of it
         self.window = None
@@ -88,16 +89,17 @@ class State:
         #: for each domain, the values where they are not the quantity's own (``waves``): power, amplitude
         #: (magnitude as opacity, phase as hue) or coherence; and for each of them, whether in log10
         #: (coefficients have one choice, whether by degree or by latitude)
-        self._views = dict(grid="amplitude", spectral="power")
+        self._views = dict(grid="amplitude", spectral="power", modes="amplitude")
         self._logs = dict(grid=dict(power=True, amplitude=False, coherence=False), spectral=dict(power=True, amplitude=True))
         self._logs["grid"]["signal"] = False
+        self._logs["modes"] = dict(power=True, amplitude=False)      # of the modes of a field: their amplitudes have signs
         self._mem = {d: dict(chosen=dict(time="slice", frequency="none", vertical="slice", **roles), played=list(COORDS),
                              op=dict.fromkeys(COORDS, "mean"))
                      for d, roles in (("spectral", dict(latitude="x", longitude="reduce")), ("parallels", dict(latitude="y", longitude="x")))}
         self._at = {}
         self.mass = False               # horizontal means weighted by surface pressure (P)
         #: spherical-harmonic coefficients kept (inclusive degree and order ranges), for synthesis
-        #: and for the spectrum alike
+        #: and for the spectrum alike; and the vertical modes that a reduction over them takes
         self.band = self.full_band()
         self.sigma_scale = "linear"
         self.selected = "time"          # keyboard and wheel target; never the playback's
@@ -128,7 +130,7 @@ class State:
     def not_on(self, kind) -> str:
         """Why the current plot cannot have the vertical coordinate ``kind``; empty when it can."""
         if kind in SURFACES:
-            return "coefficients belong to σ surfaces" if self.directed else surfaces.refusal(self.archive, self.quantity, kind)
+            return "coefficients belong to σ surfaces" if self.directed else "vertical modes belong to σ" if self.modal else surfaces.refusal(self.archive, self.quantity, kind)
         own = self.archive.on(self.q)
         if not has_vertical(own, self.q):
             return "it has no vertical coordinate"
@@ -183,9 +185,35 @@ class State:
         self._arrive(old)
 
     def _phaseless(self):
-        """The energy of coefficients is a sum of squares: it is shown as power."""
-        if self.directed and self.quantity == "kinetic_energy":
+        """The energy of coefficients is a sum of squares, and so is a reduction over the vertical modes: they are shown as power."""
+        if self.directed and self.quantity == "kinetic_energy" or self.modal and self.role["vertical"] == "reduce":
             self.spec_value = "power"
+
+    # -- vertical modes --------------------------------------------------------------
+    def no_modes(self) -> str:
+        """Why the quantity has no vertical modes; empty when it has."""
+        return no_modes(self.archive.on(self.q), self.q)
+
+    @property
+    def modal(self):
+        """The vertical slot holds mode j: it was asked for, and the quantity has modes. The others stay on their levels and
+        keep the choice for the next one."""
+        return self.modes and not self.no_modes()
+
+    def set_modes(self, on) -> str:
+        """Show the vertical by its modes, in the role the levels have, or by its levels again. Each keeps its own place."""
+        if on and self.no_modes():
+            return f"{self.q.name}: {self.no_modes()}"
+        old, was, now = self.info, self.playing, self.modal
+        self.modes = on
+        if self.modal == now:
+            return ""
+        self._phaseless()
+        self._arrive(old)
+        if was != "vertical":
+            return ""
+        self.pause()                           # σ and j are other coordinates
+        return f"paused: {self.name('vertical')} waits to be played" if self.scalar("vertical") else ""
 
     def _arrive(self, old):
         """After a change from the axes ``old``: stay at the nearest time and, between σ, pressure and height, at
@@ -282,6 +310,8 @@ class State:
 
     def limited(self, c):
         """A reduction of ``c`` restricted to part of its range."""
+        if self.coord(c) == "mode":
+            return self.band["mode"] != self.full_band()["mode"]
         return c != "time" and self.rng[c] != self.full_ranges()[c]
 
     def range_count(self, c):
@@ -367,8 +397,8 @@ class State:
 
     @property
     def waves(self):
-        """The values are power, magnitude or coherence, not those of the quantity."""
-        return self.directed or self.periodic and not self.signal
+        """The values are power, magnitude or coherence, not those of the quantity (catalog.waves)."""
+        return self.directed or self.periodic and not self.signal or self.modal and self.spec_value == "power"
 
     @property
     def signal(self):
@@ -377,8 +407,17 @@ class State:
 
     @property
     def signed(self):
-        """The values lie about zero: those of the quantity do, or its mean is not in them."""
+        """The values lie about zero: those of the quantity do, or its mean is not in them. Every vertical mode but the first,
+        the mean of the column, has both signs."""
+        if self.modal and not self.waves and not (self.scalar("vertical") and self.number("vertical") == 0):
+            return True
         return not self.waves and (self.q.signed or self.signal and (self.detrend or self.rng["frequency"][0] > 0))
+
+    @property
+    def apart(self):
+        """Mode 0 is far larger than the shapes about it: the mean of a column of a quantity that has one sign. The limits are
+        those of the others, except where it is alone, as for the mean of a window of time."""
+        return self.modal and not self.q.signed
 
     @property
     def spec_value(self):
@@ -390,7 +429,7 @@ class State:
 
     @property
     def _values(self):
-        return "spectral" if self.directed else "grid"
+        return "spectral" if self.directed else "modes" if self.modal and not self.periodic else "grid"
 
     @property
     def spec_log(self):
@@ -398,7 +437,7 @@ class State:
 
     @spec_log.setter
     def spec_log(self, on):
-        self._logs[self._values][self.spec_value] = on and self.spec_value not in ("coherence", "signal")
+        self._logs[self._values][self.spec_value] = on and self.spec_value not in ("coherence", "signal") and self.waves
 
     @property
     def span(self) -> int:
@@ -464,6 +503,7 @@ class State:
             self.chosen.update(frequency="slice" if t == "reduce" else t, time="reduce")
             self._swap_places()
         self.op["time"] = "mean"
+        self._phaseless()
         self.settle()
 
     def _fold(self):
@@ -471,6 +511,7 @@ class State:
         if self.chosen["time"] == "reduce":
             self.chosen["time"] = "slice" if f == "reduce" else f
             self._swap_places()
+        self._phaseless()
 
     def settle(self) -> bool:
         """Reductions the values shown cannot take become means, or slices; whether any did."""
@@ -551,6 +592,7 @@ class State:
         the same latitude and longitude and, where both runs tell it, the same pressure."""
         self.chosen, self.op, self.played = dict(old.chosen), dict(old.op), list(old.played)
         self._running = old._running
+        self.modes = old.modes
         if not self.archive.quadrature:
             for c in ("latitude", "longitude"):
                 if self.chosen[c] == "reduce":
@@ -567,12 +609,14 @@ class State:
                 self.value[c] = old.value[c] if self.coord(c) == c else float(min(old.value[c], self.info.l_max))
             if self.archive.quadrature:
                 self.rng[c] = list(old.rng[c])
-        L, whole = self.info.l_max, old.full_band()
-        self.band = {c: [0, L] if v == whole[c] else [min(k, L) for k in v] for c, v in old.band.items()}
+        top, whole = self.full_band(), old.full_band()
+        self.band = {c: top[c] if v == whole[c] else [min(k, top[c][1]) for k in v] for c, v in old.band.items()}
+        self.value["mode"] = float(min(old.value["mode"], top["mode"][1])) if self.archive.nlev else old.value["mode"]      # for the next run
         self.placed = set(old.placed)
         self._views, self._logs = dict(old._views), copy.deepcopy(old._logs)
         self.detrend, self.clock = old.detrend, self.clock.using(old.clock.chosen)
         self.value["frequency"], self.reference = old.value["frequency"], {**old.reference, "vertical": None}
+        self._phaseless()
         self.selected = old.selected if self.role[old.selected] != "none" else "time"
 
     # -- domains -------------------------------------------------------------------
@@ -591,10 +635,26 @@ class State:
         """The coordinate slot ``c`` holds in the current domain (engine name)."""
         if c in ("latitude", "longitude"):
             return DOMAINS["horizontal"][self.domain][("latitude", "longitude").index(c)]
-        return c
+        return "mode" if c == "vertical" and self.modal else c
+
+    def counted(self, c) -> bool:
+        """Slot ``c`` holds a wavenumber or the number of a mode: whole numbers from 0 to ``last(c)``."""
+        return self.coord(c) != c
+
+    def last(self, c) -> int:
+        """The greatest of the whole numbers slot ``c`` goes through."""
+        return self.full_band()[self.coord(c)][1]
+
+    def held(self, c) -> str:
+        """The key of ``value`` that has the place of slot ``c``: σ and j are kept apart, so that neither is lost."""
+        return "mode" if self.coord(c) == "mode" else c
+
+    def number(self, c) -> int:
+        """The wavenumber or mode a slice is at."""
+        return int(round(self.value[self.held(c)]))
 
     def name(self, c):
-        return self.info.vertical if c == "vertical" else COORDINATES[self.coord(c)].short
+        return self.info.vertical if self.coord(c) == "vertical" else COORDINATES[self.coord(c)].short
 
     def quantities(self):
         """Quantities of the current domain: a spectrum by degree needs stored coefficients, waves round a parallel what is
@@ -613,10 +673,10 @@ class State:
         if d != "grid" and not self.archive.fields:
             return "these are values on a grid: there are no coefficients to show"
         h, was, old = ("latitude", "longitude"), self.playing, self.info
-        moving, senses = was and self.coord(was), self._values
+        moving, senses = was and self.coord(was), self.directed
         self._at.update({self.coord(c): self.value[c] for c in h})
         self._mem[self.domain] = dict(chosen=dict(self.chosen), op=dict(self.op), played=list(self.played))
-        self._mem[senses + " periods"] = list(self.rng["frequency"]), 0.5 / self.dt
+        self._mem[senses, "periods"] = list(self.rng["frequency"]), 0.5 / self.dt
         on, m = self.chosen["frequency"] != "none", self._mem.get(d)
         if m is not None:
             self.chosen, self.op, self.played = dict(m["chosen"]), dict(m["op"]), list(m["played"])
@@ -624,8 +684,8 @@ class State:
         self.value.update({c: self._at.get(self.coord(c), 0.0) for c in h})
         if on != (self.chosen["frequency"] != "none"):       # it goes with the plot to the other domain
             self._unfold() if on else self._fold()
-        if self._values != senses:              # its own range: only that of coefficients tells the two senses apart
-            kept = self._mem.get(self._values + " periods")
+        if self.directed != senses:             # its own range: only that of coefficients tells the two senses apart
+            kept = self._mem.get((self.directed, "periods"))
             self.rng["frequency"] = self._clipped(*kept) if kept else self.full_ranges()["frequency"]
         msg = ""
         ids = [q.id for q in self.quantities()]
@@ -666,6 +726,9 @@ class State:
         if self.role[c] == "none":
             why = self.no_periods() if c == "frequency" else "absent for this quantity"
             return not why, why
+        if self.coord(c) == "mode":
+            why = "a sum, minimum or maximum over the vertical modes is of their squares (power)"
+            return (False, why) if button in REDUCTIONS and self.spec_value != "power" else (True, "")
         if self.signal:
             if c == "frequency":
                 return button == "mean", "" if button == "mean" else "a signal is the sum of a range of periods"
@@ -733,7 +796,7 @@ class State:
         return msg
 
     def full_band(self):
-        return dict(degree=[0, self.info.l_max], order=[0, self.info.l_max])
+        return dict(degree=[0, self.info.l_max], order=[0, self.info.l_max], mode=[0, max(self.archive.nlev - 1, 0)])
 
     def band_count(self):
         """(coefficients in the band, all coefficients) of the triangle m <= n <= L."""
@@ -743,27 +806,28 @@ class State:
         return inside, (L + 1) * (L + 2) // 2
 
     def set_band(self, c, which, f):
-        L = self.info.l_max
-        self.band[c][which] = int(round(min(max(f, 0.0), 1.0) * L))
+        self.band[c][which] = int(round(min(max(f, 0.0), 1.0) * self.full_band()[c][1]))
         self.band[c].sort()
 
     def mass_applies(self):
         """p_s weights are on and mean something here: a sigma-level quantity of a PE archive
         with a latitude or longitude reduction."""
-        return (self.mass and not self.waves and not self.periodic and self.info.vertical == "σ" and has_vertical(self.info, self.q) and not self.info.gridded
+        return (self.mass and not self.waves and not self.periodic and not self.modal and self.info.vertical == "σ" and has_vertical(self.info, self.q) and not self.info.gridded
                 and "ln_ps" in self.info.fields
                 and any(self.role[c] == "reduce" for c in ("latitude", "longitude")))
 
     def selection(self):
         sel = {"quantity": self.quantity}
-        if self.band != self.full_band():
-            sel["band"] = {c: list(v) for c, v in self.band.items()}
+        if any(self.band[c] != self.full_band()[c] for c in ("degree", "order")):
+            sel["band"] = {c: list(self.band[c]) for c in ("degree", "order")}
         if self.mass_applies():
             sel["weighting"] = SURFACE_PRESSURE
         if self.directed:
             sel["domain"] = self.domain
         S, role = self.info.times.size, self.role
-        if self.waves or self.periodic:
+        if self.modal:
+            sel["vertical_domain"] = "modes"
+        if self.waves or self.periodic or self.modal:
             sel.update(value=self.spec_value, scale="log" if self.spec_log else "linear")
         if self.periodic:
             if self.states < self.span:
@@ -772,7 +836,9 @@ class State:
                 sel["detrend"] = True
             if self.spec_value == "coherence":
                 sel["reference"] = {c: dict(value=self.reference[c]) for c in ("latitude", "longitude")}
-                if role["vertical"] != "none":
+                if self.modal:
+                    sel["reference"]["mode"] = dict(value=self.number("vertical"))
+                elif role["vertical"] != "none":
                     sel["reference"]["vertical"] = self._level(self.reference["vertical"])
         for c in COORDS:
             r = role[c]
@@ -793,11 +859,13 @@ class State:
                             part["beyond"] = True          # what the range leaves out, summed
                 sel[c] = part
                 continue
-            if self.coord(c) != c:                        # degree n or order m
+            if self.counted(c):                           # degree n, order m or mode j
                 if r == "slice":
-                    part["value"] = int(round(self.value[c]))
+                    part["value"] = self.number(c)
                 elif r == "reduce":
                     part["op"] = "sum" if self.op[c] == "mean" else self.op[c]
+                    if self.coord(c) == "mode" and self.limited(c):
+                        part["first"], part["last"] = self.band["mode"]
                 sel[self.coord(c)] = part
                 continue
             if c == "time" and r != "slice":
@@ -828,11 +896,11 @@ class State:
 
     # slider fraction <-> value
     def frac(self, c, v=None):
-        v, info = self.value[c] if v is None else v, self.info
+        v, info = self.value[self.held(c)] if v is None else v, self.info
         if c == "frequency" and not self.directed:       # its sense waits for the coefficients
             v = abs(v)
-        if self.coord(c) != c:
-            return v / max(info.l_max, 1)
+        if self.counted(c):
+            return v / max(self.last(c), 1)
         if c == "time":
             return v / max(info.times.size - 1, 1)
         if c == "frequency":                   # logarithmic after the mean; of coefficients linear, west to east
@@ -858,14 +926,14 @@ class State:
             x = f * (self.info.times.size - 1)
             self.value[c] = self._tpos = x if interp else float(round(x))
         else:
-            self.value[c] = self.at_frac(c, f)
+            self.value[self.held(c)] = self.at_frac(c, f)
 
     def at_frac(self, c, f, mean=True):
         """The value of a spatial coordinate or of frequency at slider fraction ``f``; without ``mean``, the slowest
         frequency stands where the mean does."""
         f, info = min(max(f, 0.0), 1.0), self.info
-        if self.coord(c) != c:
-            return float(round(f * info.l_max))
+        if self.counted(c):
+            return float(round(f * self.last(c)))
         if c == "frequency":
             lo, hi = self.slowest(), 0.5 / self.dt
             mean = mean and self.has_mean
@@ -920,14 +988,14 @@ class State:
         if c == "time":
             S = info.times.size
             self.value[c] = self._tpos = float((round(self.value[c]) + n) % S)
+        elif self.counted(c):
+            self.value[self.held(c)] = float(min(max(self.number(c) + n, 0), self.last(c)))
         elif c == "vertical":
             k = int(np.argmin(np.abs(info.full_levels - self.value[c])))
             self.value[c] = float(info.full_levels[min(max(k + n, 0), info.nlev - 1)])
         elif c == "frequency":                 # to the next frequency of the window
             f = periods.frequencies(self.states, self.dt, self.directed, self.detrend, self.has_mean)
             self.value[c] = float(f[min(max(int(np.abs(f - self.frequency()).argmin()) + n, 0), f.size - 1)])
-        elif self.coord(c) != c:
-            self.value[c] = float(min(max(round(self.value[c]) + n, 0), info.l_max))
         elif c == "latitude":
             self.value[c] = min(max(self.value[c] + n, -90.0), 90.0)
         else:
@@ -945,15 +1013,16 @@ class State:
                 pos = 0.0
             self._tpos = pos
             self.value["time"] = min(pos, S - 1) if interp else float(min(math.floor(pos), S - 1))
-        elif self.coord(c) != c:                   # wavenumbers: speed / 4 per second, wrapping
-            pos = self._wpos.get(c, self.value[c])
-            if min(round(pos), info.l_max) != self.value[c]:    # moved by hand since: go on from there
-                pos = self.value[c]
+        elif self.counted(c):                      # wavenumbers and modes: speed / 4 per second, wrapping
+            k, top = self.held(c), self.last(c)
+            pos = self._wpos.get(k, self.value[k])
+            if min(round(pos), top) != self.value[k]:           # moved by hand since: go on from there
+                pos = self.value[k]
             pos += dt * speed / 4.0
-            if pos > info.l_max + 0.5:
+            if pos > top + 0.5:
                 pos = 0.0
-            self._wpos[c] = pos
-            self.value[c] = float(min(round(pos), info.l_max))
+            self._wpos[k] = pos
+            self.value[k] = float(min(round(pos), top))
         elif c == "frequency":                     # through the periods; the mean is no part of them
             pos, low = self._fpos, 0.0 if self.directed else periods.MEAN * self.has_mean
             if pos is None or self.at_frac(c, pos, mean=False) != self.value[c]:      # moved by hand since

@@ -1378,6 +1378,7 @@ examples:
   tropoi viewer RUN --quantity u --x latitude --y vertical --mean longitude
   tropoi viewer RUN --quantity temperature --x time --y vertical --slice latitude=30 --slice longitude=-90
   tropoi viewer RUN --quantity kinetic_energy --x degree --sum order
+  tropoi viewer RUN --quantity temperature --x longitude --y latitude --slice mode=1
   tropoi viewer RUN --quantity zeta --slice frequency=2.4T_sid --mean time=400:600
   tropoi viewer RUN --quantity zeta --x time --y frequency --window 10T_sid --slice latitude=60
   tropoi viewer RUN --quantity zeta --value signal --sum frequency=1.6T_sid:3.3T_sid
@@ -1521,7 +1522,8 @@ def build_parser() -> argparse.ArgumentParser:
     opening = viewer_parser.add_argument_group(
         "opening selection", "What the window shows first: the roles of its coordinate buttons. C is\n"
                              "time, vertical, latitude or longitude, degree or order for a spectrum, order\n"
-                             "with latitude for the waves round each parallel, or\n"
+                             "with latitude for the waves round each parallel, mode for the vertical modes\n"
+                             "(polynomials in sigma, mode 0 the mean of the column), or\n"
                              "frequency for oscillations in time, written as a period (2.4T_sid, 6h).\n"
                              "Times are in sidereal days of the planet (T_sid), orbits (T_orb), days of\n"
                              "86 400 s (earthd), hours (h) or seconds (s); a bare d is refused.\n"
