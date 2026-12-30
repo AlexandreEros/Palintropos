@@ -1,4 +1,4 @@
-"""The pieces of the window: plot, colour bar, slices and track, panel, bottom line and shortcuts.
+"""The pieces of the window: header, plot, colours, slices and timeline, planet, coordinates, menus, last line and shortcuts.
 
 Each draws one part of the canvas from the session ``st`` and the state in it, in the boxes of
 ``layout``, and changes nothing but the canvas. Clicks reach ``controls`` through the same boxes.
@@ -6,27 +6,26 @@ Each draws one part of the canvas from the session ``st`` and the state in it, i
 from __future__ import annotations
 
 import re
+import textwrap
 
 import numpy as np
 from pyglet import gl
 
 import pyglet
 
-from . import cascade, contours, display, icons, overlays, periods
+from . import cascade, contours, display, globe, icons, menus, overlays, periods
+from . import dimensions as dim
 from .catalog import COORDS
-from .controls import FIELDS, LIMIT_MODES
-from .figures import WIDE, exponent, limit_text, surface_unit, unit_text, with_unit
-from .layout import VERTICALS, Box, chip_width, middle
+from .figures import WIDE, exponent, latitude_text, limit_text, longitude_text, surface_unit, unit_text, with_unit
+from .layout import Box, chip_width, middle
 from .overlays import LINES
-from .state import DERIVED, FLUXES, ROLE_BUTTONS, STORED, SURFACE, here
 from .surfaces import SURFACES
 from .theme import ACCENT, BACKGROUND, BORDER, COORDINATE, DIM, ON_ACCENT, PANEL, PLOT, RAISED, SOFT, TEXT, WELL
-from .wording import (axis_note, description, op_text, quantity_text, reduction_text, row_text, run_text, speed_text,
-                      title, units, unseen_text, value_text)
+from .wording import (axis_note, description, part_text, plot_text, quantity_text, range_text, reduction_note, reduction_text, run_text, shown_text,
+                      speed_text, title, units, unseen_text, value_text)
 
 PLAY = {False: "▶", True: "❚❚"}     # the button that plays a slice, by whether it is playing
 DIAL = 15                           # height of the spectrum above the track of frequency
-LIMIT_NAMES = dict(sweep="Whole run", frame="This frame", manual="Manual")
 
 
 class Piece:
@@ -56,7 +55,7 @@ class Piece:
         if on:
             c.rect("b:" + name, box, lit, 3, 4)
         elif not plain:
-            c.frame("b:" + name, box, PANEL if self.name != "plot" else BACKGROUND, z=1, radius=4)
+            c.frame("b:" + name, box, PANEL if self.name not in ("header", "plot") else BACKGROUND, z=1, radius=4)
         c.text("t:" + name, round(box.cx), round(box.cy), text, size,
                ON_ACCENT if on else TEXT if enabled else DIM, "center", box.w - 4)
 
@@ -73,7 +72,7 @@ class Piece:
     def chip(self, c, box, text, turned=False, held=False):
         """The label of the coordinate in slot ``c``: a grip, its icon and its name in a frame of its colour,
         filled with it while it is ``held``."""
-        canvas, room, colour, z = self.canvas, max(box.w, box.h) - 36, COORDINATE[c], 9 if held else 1
+        canvas, room, colour, z = self.canvas, max(box.w, box.h) - 38, COORDINATE[c], 9 if held else 1
         ink, dots = (ON_ACCENT, ON_ACCENT) if held else (TEXT, DIM)
         canvas.frame("chip:" + c, box, colour if held else WELL, TEXT if held else colour, z)
         w, h = icons.GRIP
@@ -97,11 +96,67 @@ class Piece:
 
 def brief(name):
     """A title without what the line under it also says, or the plot shows: a point is marked there."""
-    return re.sub(r", .*\d [dh]\b.*", ", filtered", re.sub(" of its (oscillations|temporal mean)| with .*", "", name))
+    return re.sub(" of its (oscillations|temporal mean)| with .*", "", name)
+
+
+class Header(Piece):
+    """What the plot shows: the quantity, its axes and its values; the buttons of the plot, and the run."""
+    name = "header"
+
+    def signature(self, runs, fr):
+        s, st = self.controls.s, self.st
+        kind = None if fr is None else (fr["lay"]["kind"], fr["lay"]["phase"])
+        return (self.at.open, st["archive"], runs, s.quantity, tuple(s.role.values()), tuple(s.op.values()), s.domain, s.info.vertical, s.spec_value, s.spec_log,
+                self.controls.disp()["mode"], self.controls.disp()["exponent"], st["style"], st["lines"], kind, st["menu"], st["earlier"],
+                shown_text(s), overlays.refusal(s.quantity, s.selection()), s.clock.unit.id, title(s))
+
+    def draw(self, runs, fr):
+        c, at, st, s = self.canvas, self.at, self.st, self.controls.s
+        boxes, b = at.header(s), at.selector
+        phase = fr is not None and fr["lay"]["phase"]
+        # the quantity
+        symbol, name = quantity_text(s.quantity)
+        c.text("label", b.x + 2, 15, "Field or diagnostic", 8, SOFT)
+        c.frame("selector", b, WELL, ACCENT if st["menu"] == "quantity" else "#6b6a65", radius=6)
+        unit = unit_text(s.q.units, (self.controls.disp()["exponent"] or 0) if not s.waves else 0)
+        c.text("symbol", b.x + 13, b.cy, symbol, 11 if len(symbol) < 5 else 8, TEXT, bold=True, room=47)
+        c.text("name", b.x + 61, b.cy, name, 10, TEXT, bold=True, room=b.w - 61 - 26 - (12 + 6.2 * len(unit) if unit else 0), shorten=True)
+        c.text("unit", b.right - 26, b.cy, unit, 8, SOFT, "right", 72)
+        c.text("open", b.right - 14, b.cy, "▾", 9, TEXT, "center")
+        # what is drawn
+        room = min(v.x for v in boxes.values()) - at.heading - 14
+        text = plot_text(s)
+        c.text("axes", at.heading, 36, dim.capital(text), 12.5, TEXT, bold=True, room=room, brief=dim.capital(text.replace("frequency", "freq.")))
+        c.text("shown", at.heading, 57, shown_text(s, phase), 8, SOFT, room=room)
+        # the buttons
+        if "menu:earlier" in boxes:
+            spec = st["earlier"]
+            every = s.clock.using(spec.unit or s.clock.chosen).length(spec.spacing(s.clock, s.dt))
+            self.button("menu:earlier", boxes["menu:earlier"], f"Earlier: {spec.count} × {every}" if spec.on else "Earlier: none", st["menu"] == "earlier")
+        if "menu:shows" in boxes:
+            text = dict(power="energy" if s.quantity == "kinetic_energy" else "power", amplitude="complex value" if phase else "magnitude", coherence="coherence", signal="rebuilt field")[s.spec_value]
+            self.button("menu:shows", boxes["menu:shows"], "Shows: " + text, st["menu"] == "shows")
+        if "lines" in boxes:
+            why = overlays.refusal(s.quantity, s.selection())
+            text = LINES[s.quantity].button if s.quantity in LINES else "No lines of its own"
+            self.button("lines", boxes["lines"], text if not why or s.quantity not in LINES else "Lines: on maps only", st["lines"] and not why, not why)
+        if "style:map" in boxes:
+            for style, text in (("map", "Continuous"), ("contours", "Contours")):
+                self.button("style:" + style, boxes["style:" + style], text, st["style"] == style and not phase, not phase)
+        self.button("menu:limits", boxes["menu:limits"], "Limits: " + menus.LIMITS[self.controls.disp()["mode"]].lower(), st["menu"] == "limits")
+        self.button("panel", boxes["panel"], "Planet", at.open)
+        # the run
+        info, b = s.archive, boxes["menu:run"]
+        c.text("run", b.x, 42, info.root.stem, 10.5, TEXT, bold=True, room=b.w, shorten=True)
+        c.text("model", b.x, 60, run_text(info).partition(" · ")[2].rpartition(" · ")[0], 7.5, SOFT, room=b.w, shorten=True)
+        a, z = boxes["arch_prev"], boxes["arch_next"]
+        self.button("arch_prev", a, "‹", size=11, enabled=runs > 1)
+        self.button("arch_next", z, "›", size=11, enabled=runs > 1)
+        c.text("runs", (a.right + z.x) / 2, a.cy, f"{st['archive'] + 1}/{runs}", 8, SOFT, "center", 30)
 
 
 class Plot(Piece):
-    """Title, the plot's buttons and its axes."""
+    """The plot's axes, and the words in it."""
     name = "plot"
 
     def signature(self, fr, lims, e):
@@ -109,29 +164,14 @@ class Plot(Piece):
         contour = fr["contour"] and lims[2]
         numbers = lims if fr["lay"]["kind"] != "field" else contour
         got = fr["flux"]
-        return (id(fr["lay"]), title(s), tuple(s.role.values()), numbers, e, st["style"], st["lines"],
-                overlays.refusal(s.quantity, fr["sel"]),
+        return (id(fr["lay"]), self.at.plot, tuple(s.role.values()), numbers, e, s.clock.unit.id, title(s)[1],
                 got and (got["why"], got.get("limit"), got.get("done"), got.get("now") is None),
-                self.days(fr) if got else 0, repr(s.reference) if s.periodic else "")
+                fr["earlier"], st["earlier"], repr(s.reference) if s.periodic else "")
 
     def draw(self, fr, lims, e):
-        c, at, st, s, lay = self.canvas, self.at, self.st, self.controls.s, fr["lay"]
-        p, kind, boxes = at.plot, lay["kind"], at.controls(s)
-        room = boxes["lines"].x - p.x - 20
-        name, symbol = title(s)
-        t = c.text("title", p.x, 24, name, 13, TEXT, bold=True, room=room - 56, brief=brief(name))
-        c.text("symbol", p.x + t.content_width + 10, 24, symbol, 13, SOFT, room=room - t.content_width - 10)
+        c, at, s, lay = self.canvas, self.at, self.controls.s, fr["lay"]
+        p, kind, symbol = at.plot, lay["kind"], title(s)[1]
         unit = unit_text(units(s), e)
-        # buttons
-        why = overlays.refusal(s.quantity, fr["sel"])
-        text = LINES[s.quantity].button if s.quantity in LINES else "No lines of its own"
-        self.button("lines", boxes["lines"], text if not why or s.quantity not in LINES else "Lines: on maps only",
-                    st["lines"] and not why, not why)
-        self.group("style", [boxes["style:map"], boxes["style:contours"]])
-        for style, text in (("map", "Continuous"), ("contours", "Filled contours")):
-            self.button("style:" + style, boxes["style:" + style], text, st["style"] == style, kind == "field" and
-                        not lay["phase"], plain=True)
-        # axes
         parts = {k: Box(p.x, p.y + top, p.w, h) for k, (top, h) in lay["panels"].items()} or dict(values=p)
         for k, b in parts.items():
             c.frame("edge:" + k, Box(b.x - 1, b.y - 1, b.w + 2, b.h + 2), PLOT, BORDER, z=0, radius=0)
@@ -141,7 +181,7 @@ class Plot(Piece):
         for a, n in (("x", p.w), ("y", v.h)):
             spec = lay[a]
             if spec is not None:
-                ticks, label = display.ticks(spec, n, gap=38 if a == "x" else 18), axis_note(spec)
+                ticks, label = display.ticks(spec, n, gap=38 if a == "x" else 18, clock=s.clock), axis_note(spec, s.clock)
             elif kind == "line":
                 ticks = (display.log_ticks(*lims[:2], n, max(3, round(n / 55))) if log else
                          display.value_ticks(*lims[:2], n, e=e))
@@ -191,20 +231,15 @@ class Plot(Piece):
             elif "y" in at:
                 c.rect("py:" + name, (p.x, y - half, p.w, size), colour, z, alpha=120)
 
-    def days(self, fr):
-        """How many of the days before are drawn behind the energy."""
-        t = fr["sel"]["time"]
-        return len(cascade.earlier(self.controls.s.info.times, int(round(t["index"])))) if t["role"] == "fixed" else 0
-
     def cascade(self, fr, lims, parts):
         """The words of the energy by degree and of the two panels of its flux."""
-        c, s, got, days = self.canvas, self.controls.s, fr["flux"], self.days(fr)
+        c, s, got = self.canvas, self.controls.s, fr["flux"]
         v, flux, run = parts["values"], parts["flux"], parts["run"]
         lines = [("Kinetic energy of each degree", ACCENT)]
         if "delta" in s.info.fields:
             lines.append(("of which divergent wind", cascade.DIVERGENT))
-        if days:
-            lines.append((f"Faint: {days} earlier days" if days > 1 else "Faint: the day before", SOFT))
+        if self.st["earlier"].on:
+            lines.append((self.st["earlier"].text(s.clock, s.dt, fr["earlier"]), SOFT))
         if fr["lay"]["log"]:
             lines.append(("Dashed: slopes to compare with, not fits", DIM))
             for name, y in cascade.guides(fr["lay"]["x"], int(v.w), int(v.h), lims):
@@ -218,11 +253,11 @@ class Plot(Piece):
             else:
                 c.text(f"line{k}", v.right - 10, v.y + 13 + 15 * k, text, 8, colour, "right", z=6)
         # the flux
-        head = "Flux Π(n) through each degree, rotational wind only"
+        head = "Flux Π(n), rotational wind"
         if not got["why"]:
             e = exponent(0.0, got["limit"], most=WIDE)
             head += f": square-root scale to ±{with_unit(limit_text(got['limit'], e), 'm² s⁻³', e)}"
-            head += " · not in it: divergent wind, vertical advection, conversion"
+            head += " · without divergent wind, vertical advection, conversion"
             if s.band != s.full_band():
                 head += " · whole band"
         c.text("flux", flux.x, flux.y - 12, head, 8, SOFT, room=flux.w)
@@ -234,13 +269,13 @@ class Plot(Piece):
             for y, text in ((flux.y + 6, "+"), (flux.cy, "0"), (flux.bottom - 6, "−")):
                 c.text("sign" + text, flux.x - 7, y, text, 8, SOFT, "right")
         states = s.info.times.size
-        c.text("run", run.x, run.y - 12, "The same flux through the run" + (
+        c.text("run", run.x, run.y - 12, f"The same flux through the run, {s.clock.unit.name}" + (
             f": {got['done']} of {states} states computed" if got.get("done", states) < states else ""), 8, SOFT,
             room=run.w)
-        for k, (y, text) in enumerate(display.ticks(cascade.time_axis(s.info), run.h, 3)):
+        for k, (y, text) in enumerate(display.ticks(cascade.time_axis(s.info), run.h, 3, clock=s.clock)):
             c.rect(f"d{k}", (run.x - 5, run.bottom - y, 4, 1), DIM)
-            c.text(f"dt{k}", run.x - 7, min(max(run.bottom - y, run.y + 5), run.bottom - 5), f"d {text}", 8, SOFT,
-                   "right", run.x - 22)
+            c.text(f"dt{k}", run.x - 7, min(max(run.bottom - y, run.y + 5), run.bottom - 5), text, 8, SOFT,
+                   "right", 44)
 
     def axis(self, a, ticks, label, grid, k, parts):
         """Ticks and label of axis ``a``: the coordinate ``k`` with a note, or the values of a line. The lines of
@@ -259,22 +294,22 @@ class Plot(Piece):
             if box is None:
                 c.text("xlabel", p.cx, at.xlabel_y, label, 8.5, TEXT, "center")
             else:
-                c.text("xlabel", box.right + 9, at.xlabel_y, label, 8, SOFT)
+                c.text("xlabel", box.right + 9, at.xlabel_y, label, 8, SOFT, room=p.right - box.right)
         else:
             for k, (y, text) in enumerate(ticks):
                 y = v.bottom - y
                 c.rect(f"y{k}", (p.x - 5, y, 4, 1), DIM)
                 if grid:
                     c.rect(f"yg{k}", (p.x, y, p.w, 1), SOFT, 5, alpha=40)
-                c.text(f"yt{k}", p.x - 7, min(max(y, v.y + 5), v.bottom - 5), text, 8, SOFT, "right", p.x - 22)
+                c.text(f"yt{k}", p.x - 7, min(max(y, v.y + 5), v.bottom - 5), text, 8, SOFT, "right", 44)
             if box is None:
-                c.text("ylabel", at.ylabel_x, v.cy, label, 8.5, TEXT, "center", turn=-90)
+                c.text("ylabel", at.ylabel_x + 12, v.cy, label, 8.5, TEXT, "center", turn=-90)
             else:                              # above the name, as it reads upwards
-                c.text("ylabel", box.cx, box.y - 9, label, 8, SOFT, turn=-90)
+                c.text("ylabel", box.cx, box.y - 9, label, 8, SOFT, turn=-90, room=box.y - 9 - p.y, brief="← W (−) · E (+) →" if "ward" in label else label.rpartition(", ")[2])
 
 
 # what a long line leaves out
-SPARE = (r" \(native [^)]*\)|(?:(?<=er period)|(?<=er periods)) to [\d.]+ [dh]|, strength: magnitude| · interpolated first(?= · )"
+SPARE = (r" \(native [^)]*\)|(?:(?<=er period)|(?<=er periods)) to [\d.]+ (?:sidereal d|Earth d|[a-z]+)|, strength: magnitude| · interpolated first(?= · )"
          r"| geopotential(?= height)|(?:no chance level · )?fitted: (?=\S+ cycle seen)|power (?=not shown)")
 
 
@@ -283,13 +318,13 @@ class About(Piece):
     name = "about"
 
     def signature(self, fr, lims, e):
-        return self.line(fr, lims, e)
+        return self.at.px, self.line(fr, lims, e)
 
     def line(self, fr, lims, e):
         carried, s = self.controls.carried(), self.controls.s
         if carried is not None or fr is None:
             return carried["text"] if carried else ""
-        about = [description(s, fr["plan"])]
+        about = [text] if (text := description(s, fr["plan"], head=False)) else []
         if fr["contour"] and lims[2] > 0:
             about.append(f"Filled contours every {with_unit(limit_text(lims[2], e), units(s), e)}")
         if fr["lay"]["phase"]:
@@ -302,9 +337,8 @@ class About(Piece):
         return " · ".join(about)
 
     def draw(self, fr, lims, e):
-        p = self.at.plot
         text = self.line(fr, lims, e)
-        self.canvas.text("about", p.x, 51, text, 8, TEXT if self.controls.carried() else SOFT, room=p.w,
+        self.canvas.text("about", 18, self.at.about_y, text, 8, TEXT if self.controls.carried() else SOFT, room=self.at.px - 30,
                          brief=re.sub(SPARE, "", text))
 
 
@@ -321,7 +355,8 @@ class Carried(Piece):
         if carry is None:
             return
         chips, place, can = at.chips(s), carry["place"], carry["after"] is not None
-        boxes = {**at.places(), **{"on:" + d: chips[d] for d in at.others(s) if d != carry["c"]}}
+        carried, z = carry["c"], 7
+        boxes = {**at.places(), **{"on:" + d: chips[d] for d in at.others(s) if d != carried}}
         for k, box in boxes.items():
             lit = k == place and can
             if k.startswith("on:"):
@@ -330,140 +365,192 @@ class Carried(Piece):
                 box = Box(box.x - 3, box.y - 3, box.w + 6, box.h + 6)
             if lit:
                 c.rect("lit:" + k, box, ACCENT, 6, alpha=50)
-            c.stencil("place:" + k, box.x, box.y, icons.dashes(int(box.w), int(box.h)), ACCENT if lit else DIM, 7)
-        c.rect("from", chips[carry["c"]], BACKGROUND, 6, alpha=170)      # where it is now, faded
-        w, (x, y) = chip_width(s.name(carry["c"])), carry["at"]
-        self.chip(carry["c"], Box(min(max(x - w / 2, 0), at.w - w), min(max(y - 11, 0), at.h - 22), w, 22),
-                  s.name(carry["c"]), held=True)
+            c.stencil("place:" + k, box.x, box.y, icons.dashes(int(box.w), int(box.h)), ACCENT if lit else DIM, z)
+        c.rect("from", at.whence(s, carried), BACKGROUND, 6, alpha=170)      # where it is now, faded
+        name = self.controls.called(carried)
+        w, (x, y) = chip_width(name), carry["at"]
+        self.chip(carried, Box(min(max(x - w / 2, 0), at.w - w), min(max(y - 11, 0), at.h - 22), w, 22),
+                  name, held=True)
 
 
 class ColourBar(Piece):
-    """How the limits are chosen, the limits, the colours between them and the contour interval."""
+    """The colours of the values beside the plot, their limits at both ends; of complex values, magnitude and argument."""
     name = "bar"
-
-    def __init__(self, *args):
-        super().__init__(*args)
-        self.texture = pyglet.image.Texture.create(int(self.at.bar.w), 1, internalformat=gl.GL_RGBA8)
 
     def signature(self, fr, lims, e, luts):
         st, d, s = self.st, self.controls.disp(), self.controls.s
-        return (id(fr["lay"]), fr["contour"], lims, e, d["mode"], d["step"], st["edit"], units(s), id(fr["lut"]))
+        return (id(fr["lay"]), self.at.bar, fr["contour"], lims, e, d["mode"], d["step"], st["edit"], units(s), id(fr["lut"]))
 
     def draw(self, fr, lims, e, luts):
-        c, at, d, st, lay = self.canvas, self.at, self.controls.disp(), self.st, fr["lay"]
+        c, at, st, lay = self.canvas, self.at, self.st, fr["lay"]
         boxes, bar, kind, phase = at.controls(self.controls.s), at.bar, lay["kind"], lay["phase"]
-        self.group("limits", [boxes["limits:" + m] for m in LIMIT_MODES])
-        for m in LIMIT_MODES:
-            self.button("limits:" + m, boxes["limits:" + m], LIMIT_NAMES[m], d["mode"] == m, plain=True)
-        shown = dict(lo=limit_text(lims[0], e), hi=limit_text(lims[1], e) if kind != "value" else "",
-                     step="auto" if d["step"] is None else limit_text(d["step"], e))
-        for f in FIELDS:
+        shown = dict(lo=limit_text(lims[0], e), hi=limit_text(lims[1], e) if kind != "value" else "")
+        for f in shown:
             box, typing = boxes["field:" + f], st["edit"] is not None and st["edit"][0] == f
             c.frame("f:" + f, box, WELL, ACCENT if typing else BORDER, radius=4)
-            c.text("ft:" + f, round(box.cx), round(box.cy), st["edit"][1] + "|" if typing else shown[f], 8,
-                   TEXT if f != "step" or d["step"] else SOFT, "center", box.w - 4, shorten=typing)
-        c.text("interval", boxes["field:step"].x - 7, at.bar_y, "Interval", 8, SOFT, "right")
+            c.text("ft:" + f, box.x + 7, round(box.cy), st["edit"][1] + "|" if typing else shown[f], 8.5, TEXT, room=box.w - 9, shorten=typing)
         unit = unit_text(units(self.controls.s), e)
-        c.text("units", boxes["field:hi"].right + 8, at.bar_y, "log₁₀ " + unit if lay.get("log") else unit, 8, TEXT,
-               room=boxes["field:step"].x - boxes["field:hi"].right - 68)
+        c.text("units", bar.x + 2, at.plot.bottom + 13, "log₁₀ " + unit if lay.get("log") else unit, 7.5, SOFT, room=at.px - bar.x - 4)
         if kind != "field":
-            c.text("none", bar.cx, at.bar_y, "limits of the value axis" if kind == "line" else "no colours: a single value",
-                   8, DIM, "center")
             return
-        n = int(bar.w)
-        colours = luts["phase"][np.arange(n) * luts["phase"].size // n] if phase else contours.bar(fr["lut"], lims, n)
-        row = np.ascontiguousarray(colours.astype(np.uint32))
-        gl.glBindTexture(self.texture.target, self.texture.id)
-        gl.glTexSubImage2D(self.texture.target, 0, 0, 0, n, 1, gl.GL_RGBA, gl.GL_UNSIGNED_BYTE, row.ctypes.data)
-        c.image("colours", bar, self.texture)
-        if phase:
-            ticks = [((v + 180) / 360 * n, f"{v}°".replace("-", "−")) for v in (-180, -90, 0, 90, 180)]
-        elif fr["contour"]:
+        n = int(bar.h)
+
+        def strip(name, x, colours):
+            """Colours from the bottom up, as RGBA words."""
+            rows = np.ascontiguousarray(colours.astype(np.uint32))[::-1, None].view(np.uint8).reshape(-1, 1, 4)
+            c.raster(name, Box(x, bar.y, 17 if not phase else 13, n), rows, rows.tobytes())
+
+        if phase:                              # both, since the plot has the one as strength and the other as hue
+            hues = luts["phase"][np.arange(n) * luts["phase"].size // n]
+            a = (np.arange(n) + 0.5)[:, None] / n
+            grey = np.rint(np.array([242, 242, 242]) * (1 - a) + 70 * a).astype(np.uint32)
+            strip("magnitude", bar.x, 0xFF000000 | grey[:, 2] << 16 | grey[:, 1] << 8 | grey[:, 0])
+            strip("argument", bar.x + 32, hues)
+            for k, (f, text) in enumerate(((0.0, "−180°"), (0.25, "−90°"), (0.5, "0°"), (0.75, "90°"), (1.0, "180°"))):
+                y = bar.bottom - f * (n - 1)
+                c.rect(f"m{k}", (bar.x + 45, y, 3, 1), DIM)
+                c.text(f"mt{k}", bar.x + 50, min(max(y, bar.y + 5), bar.bottom - 5), text, 7, SOFT, room=at.px - bar.x - 52)
+            c.text("magnitude", bar.x + 23, bar.cy, "magnitude", 7.5, SOFT, "center", turn=-90)
+            return
+        strip("colours", bar.x, contours.bar(fr["lut"], lims, n))
+        if fr["contour"]:
             ticks = contours.bar_ticks(lims, n, e=e)
         elif lay.get("log"):
             ticks = display.log_ticks(*lims[:2], n, 7)
         else:
             ticks = display.value_ticks(*lims[:2], n, 7, e)
+        last = None
         for k, (x, text) in enumerate(ticks):
-            c.rect(f"m{k}", (bar.x + min(x, n - 1), bar.bottom, 1, 4), DIM)
-            c.text(f"mt{k}", bar.x + x, at.bar_ticks_y, text, 7.5, SOFT, "center")
+            y = bar.bottom - min(x, n - 1)
+            c.rect(f"m{k}", (bar.right, y, 4, 1), DIM)
+            if last is None or abs(y - last) >= 13:
+                last = y
+                c.text(f"mt{k}", bar.right + 7, min(max(y, bar.y + 5), bar.bottom - 5), text, 7.5, SOFT, room=at.px - bar.right - 8)
 
 
 class Track(Piece):
-    """The other slices and reductions, and below them the track of the slice that plays."""
+    """A row for each slice and reduction, and below them the timeline."""
     name = "track"
-
-    def __init__(self, *args):
-        super().__init__(*args)
-        self.texture = pyglet.image.Texture.create(int(self.at.track.w), DIAL, internalformat=gl.GL_RGBA8)
 
     def dial(self, s, track):
         """The spectrum of the plot, above the track of frequency."""
-        mask = display.dial(*self.st["dial"], self.texture.width, DIAL, lambda v: s.frac("frequency", v), 1 / (s.states * s.dt))
+        mask = display.dial(*self.st["dial"], int(track.w), DIAL, lambda v: s.frac("frequency", v), 1 / (s.states * s.dt))
         white = np.full((*mask.shape, 4), 255, np.uint8)
-        white[..., 3] = mask[::-1]             # OpenGL's rows start at the bottom
-        gl.glBindTexture(self.texture.target, self.texture.id)
-        gl.glTexSubImage2D(self.texture.target, 0, 0, 0, self.texture.width, DIAL, gl.GL_RGBA, gl.GL_UNSIGNED_BYTE, white.ctypes.data)
-        self.canvas.image("dial", (track.x, track.y - 1 - DIAL, self.texture.width, DIAL), self.texture, 1,
-                          COORDINATE["frequency"], 150)
+        white[..., 3] = mask
+        self.canvas.raster("dial", Box(track.x, track.y - 1 - DIAL, int(track.w), DIAL), white, (self.st["dial_key"], track), 1,
+                           COORDINATE["frequency"], 150)
 
     def signature(self, blending):
         s, st = self.controls.s, self.st
-        c = s.track
-        return (id(s.info), s.quantity, tuple(s.role.values()), tuple(s.op.values()), s.playing, blending, s.domain,
+        return (id(s.info), self.at.strip, self.at.px, s.quantity, tuple(s.role.values()), tuple(s.op.values()), s.playing, blending, s.domain,
                 repr(s.rng), repr(s.band), tuple(s.trange), tuple(float(f"{v:.6g}") for v in s.value.values()), s.snap,
-                s.sigma_scale, c, c and st["speed"][c], st["interp"], s.window, s.spec_value, s.detrend,
-                c == "frequency" and (st.get("dial_key"), st.get("dial") is None))
+                s.sigma_scale, s.track, s.track and st["speed"][s.track], st["interp"], s.window, s.spec_value, s.detrend, s.clock, st["menu"] == "clock",
+                s.role["frequency"] == "slice" and (st.get("dial_key"), st.get("dial") is None))
+
+    def reduced(self, s, k):
+        """(spans, knobs) of the range the slot ``k`` covers."""
+        if s.coord(k) != k:
+            a, b = (v / max(s.info.l_max, 1) for v in s.band[s.coord(k)])
+        else:
+            a, b = s.range_fracs(k)
+        return [(a, b)] if a <= b else [(a, 1.0), (0.0, b)], [a, b]
 
     def draw(self, blending):
         c, at, s, st = self.canvas, self.at, self.controls.s, self.st
-        p, boxes, track = at.plot, at.controls(s), at.track
-        c.rect("ground", (0, at.strip, at.px, at.status - at.strip), PANEL, 0)
-        c.rect("rule", (0, at.strip, at.px, 1), BORDER, 1)
-        rows, chips = at.slice_boxes(s), at.chips(s)
+        boxes, chips, sliders = at.controls(s), at.chips(s), at.sliders(s)
+        c.rect("ground", (0, at.strip, at.w, at.status - at.strip), PANEL, 0)
+        c.rect("rule", (0, at.strip, at.w, 1), BORDER, 1)
+        rows = at.slice_boxes(s)
         for k, box in rows.items():
-            can = s.role[k] == "slice"
-            self.button("play:" + k, boxes["play:" + k], PLAY[False], enabled=can, plain=True)
+            can, x = s.role[k] == "slice", box.x + 156
+            if can:
+                self.button("play:" + k, boxes["play:" + k], PLAY[s.playing == k], s.playing == k, lit=COORDINATE[k])
             self.chip(k, chips[k], s.name(k))
-            x = chips[k].right + 6
-            text = value_text(s, k)[0] if can else f"{op_text(s, k)}, {reduction_text(s, k)}"
-            c.text("what:" + k, x, box.cy, text, 7.5, SOFT, room=box.right - x)
+            text, note = value_text(s, k) if can else (range_text(s, k) if s.limited(k) or s.coord(k) != k else reduction_text(s, k), reduction_note(s, k))
+            if can and k == "frequency" and text != "Mean":
+                text = "Period " + text
+            c.text("what:" + k, x, box.cy - 8, text, 8.5, TEXT, room=166, shorten=True)
+            c.text("note:" + k, x, box.cy + 9, note, 7.5, SOFT, room=166, shorten=True)
+            f = s.frac(k, s.frequency() if k == "frequency" else None) if can else None
+            spans, knobs = ([(0.0, f)], [f]) if can else self.reduced(s, k)
+            name = next(n for n in sliders if n in ("slider:" + k, "band:" + s.coord(k)))
+            if k == "frequency" and can and st.get("dial") is not None:
+                self.dial(s, sliders[name])
+            self.slider("row:" + k, sliders[name], spans, knobs, 18, COORDINATE[k])
+            if k == "frequency" and can:
+                self.own(s, sliders[name])
+                if sliders[name].w > 500:
+                    self.marks(s, k, sliders[name], 5, 14)
+            if "whole:" + s.coord(k) in boxes and not can:
+                self.button("whole:" + k, boxes["whole:" + s.coord(k)], "All")
+        if "other_side" in boxes:
+            self.button("other_side", boxes["other_side"], "↔", size=9)
+        if "snap" in boxes:
+            self.button("snap", boxes["snap"], "Snap", s.snap, "vertical" not in rows or not s.info.gridded)
         if not rows:
-            c.text("others", p.x, at.slices_y, "Every other coordinate is on the plot: drop one here for a second slice", 8, DIM)
-        # the track
-        k = s.track
-        self.button("step_back", boxes["step_back"], "‹", enabled=k is not None, size=14, plain=True)
-        self.button("step_on", boxes["step_on"], "›", enabled=k is not None, size=14, plain=True)
-        c.rect("b:play", boxes["play"], ACCENT if k else RAISED, 2, 8)
-        c.text("t:play", boxes["play"].cx, boxes["play"].cy, PLAY[s.playing is not None], 14,
-               ON_ACCENT if k else DIM, "center")
-        y, x = at.track_y, p.x + 70
+            c.text("others", 54, at.track_y - 48, "Every other coordinate is on the plot: drop one here to slice it", 8, DIM)
+        self.timeline(s, boxes, chips, blending)
+
+    def own(self, s, track):
+        """A gap in the track where the window's own frequencies begin."""
+        if not s.spectral and not s.detrend:
+            self.canvas.rect("own", (track.x + s.frac("frequency", 1 / (s.states * s.dt)) * track.w - 3, track.y - 2, 4, track.h + 4), PANEL, 4)
+
+    def marks(self, s, k, track, near, far):
+        """The ticks below a track and their values."""
+        for j, (g, text) in enumerate(self.ticks(s, k)):
+            self.canvas.rect(f"m:{k}{j}", (track.x + g * track.w, track.bottom + near, 1, 4), DIM)
+            self.canvas.text(f"mt:{k}{j}", track.x + g * track.w, track.bottom + far, text, 7.5, SOFT, "center")
+
+    def timeline(self, s, boxes, chips, blending):
+        c, at, st, k, track = self.canvas, self.at, self.st, s.base, self.at.track
+        sliced = k is not None and s.role[k] == "slice"
+        self.button("step_back", boxes["step_back"], "‹", enabled=sliced, size=12)
+        self.button("step_on", boxes["step_on"], "›", enabled=sliced, size=12)
+        c.rect("b:play", boxes["play"], ACCENT if sliced else RAISED, 2, 8)
+        c.text("t:play", boxes["play"].cx, boxes["play"].cy, PLAY[s.playing is not None and s.playing == k], 14, ON_ACCENT if sliced else DIM, "center")
+        y, x = at.track_y, 252
         if k is None:
-            c.text("big", x, y - 8, "No slice", 13, TEXT, bold=True)
-            c.text("note", x, y + 12, "Drop a coordinate here to slice it", 8, SOFT)
+            c.text("big", 136, y - 9, "No slice", 12, TEXT, bold=True)
+            c.text("note", 136, y + 12, "All are on the plot or reduced: drop one here to slice it", 8, SOFT, room=370)
             c.rect("line", track, BORDER, 2)
             return
         self.chip(k, chips[k], s.name(k))
-        value, note = value_text(s, k)
-        c.text("big", x + 106, y - 8, value, 13, TEXT, bold=True, room=track.x - x - 116)
-        c.text("note", x + 106, y + 12, note, 8, SOFT, room=track.x - x - 116,
-               brief=re.sub(r"(?<=st)ward|(?<=between) native|(?<=cycle) seen", "", note))
-        if k == "frequency" and st.get("dial") is not None:
+        value, note = value_text(s, k) if sliced else (range_text(s, k), "window" if s.periodic and k == "time" else reduction_note(s, k))
+        if k == "time":                        # its unit is a button
+            value = value.removesuffix(" " + s.clock.unit.short)
+            self.button("menu:clock", boxes["menu:clock"], s.clock.unit.name + " ▾", st["menu"] == "clock")
+            c.text("big", x + 4, y - 11, value, 12.5, TEXT, bold=True, room=track.x - x - 20, shorten=True)
+            c.text("note", x + 112, y + 13, note, 7.5, SOFT, room=track.x - x - 126, brief=re.sub("window from |saved ", "", note), shorten=True)
+        else:
+            c.text("big", x + 4, y - 11, ("Period " if k == "frequency" and sliced and value != "Mean" else "") + value, 12.5, TEXT, bold=True,
+                   room=track.x - x - 20, shorten=True)
+            c.text("note", x + 4, y + 13, note, 8, SOFT, room=track.x - x - 20, shorten=True)
+        if k == "frequency" and sliced and st.get("dial") is not None:
             self.dial(s, track)
-        f = s.frac(k, s.frequency() if k == "frequency" else None)
-        self.slider("track", track, [(0.0, f)], [f], 24, COORDINATE[k])
-        if k == "frequency" and not s.spectral and not s.detrend:       # where the window's own frequencies begin
-            c.rect("own", (track.x + s.frac(k, 1 / (s.states * s.dt)) * track.w - 3, track.y - 2, 4, track.h + 4), PANEL, 4)
-        for j, (g, text) in enumerate(self.ticks(s, k)):
-            c.rect(f"m{j}", (track.x + g * track.w, track.bottom + 5, 1, 4), DIM)
-            c.text(f"mt{j}", track.x + g * track.w, track.bottom + 18, text, 7.5, SOFT, "center")
-        self.button("slower", boxes["slower"], "−", size=9)
-        self.button("faster", boxes["faster"], "+", size=9)
-        a, b = boxes["slower"], boxes["faster"]
-        c.text("speed", (a.right + b.x) / 2, a.cy, speed_text(s, k, st["speed"][k]), 8, TEXT, "center", b.x - a.right - 4)
-        box = boxes["blend"]
-        c.frame("b:blend", middle(box.x, box.cy, 13, 13), ACCENT if blending else WELL, radius=2)
-        c.text("t:blend", box.x + 20, box.cy, "Blend states", 8, SOFT if k == "time" and not s.periodic else DIM)
+        if sliced:
+            f = s.frac(k, s.frequency() if k == "frequency" else None)
+            spans, knobs = [(0.0, f)], [f]
+        else:
+            spans, knobs = self.reduced(s, k)
+        self.slider("track", track, spans, knobs, 22, COORDINATE[k])
+        if k == "frequency":
+            self.own(s, track)
+        self.marks(s, k, track, 5, 18)
+        # the speed is that of the slice played last, wherever its row is
+        self.button("slower", boxes["slower"], "−", size=10)
+        self.button("faster", boxes["faster"], "+", size=10)
+        a, b, runs = boxes["slower"], boxes["faster"], s.track
+        if runs is not None:
+            own = runs == k
+            if not own:
+                self.canvas.stencil("icon:speed", a.right + 4, a.cy - icons.SIZE // 2, icons.mask(s.coord(runs)), COORDINATE[runs])
+            c.text("speed", (a.right + b.x) / 2 + (0 if own else 9), a.cy, speed_text(s, runs, st["speed"][runs]), 7.5, TEXT, "center",
+                   b.x - a.right - (4 if own else 22), shorten=True)
+        if "blend" in boxes:
+            self.button("blend", boxes["blend"], "Blend states", blending, k == "time" and not s.periodic)
+        else:
+            self.button("whole:track", boxes["whole:" + s.coord(k)], "Whole range")
 
     @staticmethod
     def ticks(s, k):
@@ -478,14 +565,14 @@ class Track(Piece):
             if lo < one and not s.spectral:
                 names.append((float(np.log(lo * one)) / 2, "fitted"))
             spec = dict(coordinate=k, signed=s.spectral, longest=1 / one, shortest=1 / hi, range=(d0, d1), names=names)
-            return display.ticks(spec, 1, gap=0.085)
+            return display.ticks(spec, 1, gap=0.085, clock=s.clock)
         if k == "time":
             t = info.times
             if t.size < 2:
                 return []
             spec = dict(coordinate="time", range=(t[0], t[-1]))
             return [(float(np.interp(t[0] + x * (t[-1] - t[0]), t, np.arange(t.size))) / (t.size - 1), text)
-                    for x, text in display.ticks(spec, 1)]
+                    for x, text in display.ticks(spec, 1, clock=s.clock)]
         if s.coord(k) != k:
             return [(s.frac(k, v), str(v)) for v in range(0, info.l_max + 1, max(1, -(-info.l_max // 7)))]
         if k == "vertical":
@@ -499,187 +586,204 @@ class Track(Piece):
         return display.ticks(dict(coordinate=k, range=(lo, hi)), 1)
 
 
+class Planet(Piece):
+    """The globe that shows where on the planet the plot is, and the orbit."""
+    name = "planet"
+
+    def signature(self, fr, picture):
+        s, st, at = self.controls.s, self.st, self.at
+        if not at.open:
+            return None
+        lay = fr["lay"] if fr is not None else None
+        drawn = st["on_globe"] and lay is not None and lay["kind"] == "field" and not lay["panels"] and fr["sel"]["quantity"] == s.quantity
+        scene, text = globe.scene(s, drawn)
+        key = None
+        if drawn and (scene.surface in ("map", "turned") or scene.wall):
+            key = repr(fr["sel"]), st.get("last_lims"), st["style"], st["lines"], st["smooth"]
+        return at.panel, at.globe, tuple(round(v, 1) for v in st["view"]), scene, text, key, st["on_globe"], st["orbit"], self.sky_text(s), self.phase(s)
+
+    @staticmethod
+    def time(s):
+        """The time shown (s), or None where the plot has more than one."""
+        t = s.info.times
+        return float(np.interp(s.value["time"], np.arange(t.size), t)) if s.role["time"] == "slice" and not s.periodic else None
+
+    def phase(self, s):
+        t = self.time(s)
+        p = None if t is None else s.archive.sky.phase(t)
+        return None if p is None else round(p, 3)
+
+    def sky_text(self, s) -> tuple:
+        """What is on record of the star and the orbit."""
+        sky, phase, out = s.archive.sky, self.phase(s), []
+        if sky.orbit is None:
+            out.append("No orbit is on record")
+        elif phase is not None:
+            out.append(f"Phase {phase % 1:.2f}, orbit {int(phase // 1)}")
+        else:
+            a, b = (sky.phase(s.info.times[i]) for i in s.trange)
+            out.append(f"Orbits {a:.4g} to {b:.4g}")
+        star = globe.star(s)
+        if star is not None:
+            out.append(f"Substellar {latitude_text(star[0], 1)}, {longitude_text(star[1], 1)}")
+        elif sky.orbit is not None:
+            out.append("Substellar point: at one time only" if sky.turning else "Lit by the mean over a day")
+        if sky.orbit and sky.day:
+            spins = sky.orbit / sky.day
+            out.append("One spin per orbit" if abs(spins - 1) < 1e-6 else f"{spins:.4g} spins per orbit")
+        if not sky.day:
+            out.append("It does not rotate" if sky.still else "No rotation on record")
+        elif sky.backwards:
+            out.append("It rotates westward")
+        return (*out, "Not to scale")
+
+    def draw(self, fr, picture):
+        c, at, s, st = self.canvas, self.at, self.controls.s, self.st
+        if not at.open:
+            return
+        _, _, view, scene, text, key, *_ = self.seen
+        boxes = at.controls(s)
+        c.frame("ground", at.panel, PANEL, radius=8, z=0)
+        for k, line in enumerate(textwrap.wrap(text.replace(" = ", "\xa0=\xa0"), 29)[:2]):
+            c.text(f"title{k}", at.panel.x + 13, at.panel.y + (26 if len(text) <= 29 else 19 + 16 * k), line, 8.5, TEXT, bold=True, room=boxes["on_globe"].x - at.panel.x - 18)
+        self.button("on_globe", boxes["on_globe"], "Field", st["on_globe"])
+        self.button("turn_back", boxes["turn_back"], "↺", size=10)
+        self.button("orbit", boxes["orbit"], "Orbit", st["orbit"])
+        c.raster("globe", at.globe, globe.draw(int(at.globe.w), view, scene, picture if key is not None else None), (at.globe, view, scene, key))
+        if not st["orbit"]:
+            return
+        sky, star = s.archive.sky, globe.star(s)
+        if sky.orbit is not None:
+            phase = self.phase(s)
+            c.raster("orbit", at.orbit, globe.orbit(int(at.orbit.w), phase, None if star is None else star[1], self.angle(sky, phase)), (at.orbit, phase, star))
+        y = at.sky.y + 6
+        for k, text in enumerate(self.sky_text(s)):
+            for i, line in enumerate((text if len(text) * 6.2 < at.sky.w else text.replace(", orbit", "\norbit")).splitlines() if ", orbit" in text else textwrap.wrap(text, int(at.sky.w / 6.1))):
+                c.text(f"sky{k}:{i}", at.sky.x, y, line, 8, TEXT if k == 0 else SOFT, room=at.sky.w)
+                y += 15
+
+    @staticmethod
+    def angle(sky, phase):
+        """The angle travelled since t = 0, in turns: on an orbit that is not a circle, not the share of the period."""
+        if phase is None or not sky.light.eccentricity:
+            return None
+        a, b = (float(sky.light.true_anomaly(t)) for t in (phase * sky.orbit, 0.0))
+        return (a - b) / (2 * np.pi) % 1
+
+
 class Panel(Piece):
-    """The run, its quantities, the roles of the coordinates, the band and the options."""
+    """The eight coordinates: each dimension in its physical and its spectral view, and what each of them does."""
     name = "panel"
 
-    def signature(self, runs):
-        s, st = self.controls.s, self.st
-        return (st["archive"], runs, s.quantity, s.selected, tuple(s.role.values()), tuple(s.op.values()), s.domain,
-                s.info.vertical, s.spec_value, s.spec_log, s.snap, s.sigma_scale, s.mass, st["smooth"], s.playing, s.track,
-                repr(s.rng), repr(s.band), tuple(s.trange), tuple(float(f"{v:.6g}") for v in s.value.values()), s.window,
-                s.detrend)
+    def signature(self):
+        s = self.controls.s
+        return self.at.open and (self.at.panel, tuple(part_text(s, c) for c in dim.EIGHT), s.info.vertical, s.coord("latitude"), s.selected, self.st["menu"])
 
-    def draw(self, runs):
+    def draw(self):
         c, at, s = self.canvas, self.at, self.controls.s
-        self.boxes = at.controls(s)
-        c.rect("ground", (at.px, 0, at.w - at.px, at.h), PANEL, 0)
-        c.rect("side", (at.px, 0, 1, at.h), BORDER, 1)
-        for k, y in enumerate(at.rules):
-            c.rect(f"rule{k}", (at.px, y, at.w - at.px, 1), BORDER, 1)
-        self.run(s, runs)
-        self.quantities(s)
-        self.coordinates(s)
-        self.band(s)
-        self.options(s)
-
-    def head(self, name, y, text):
-        self.canvas.text("h:" + name, self.at.x, y, text, 8, SOFT, bold=True)
-
-    def run(self, s, runs):
-        c, at, info = self.canvas, self.at, s.archive
-        y = at.run_y
-        c.text("run", at.x, y[0], info.root.stem, 11, TEXT, bold=True, room=at.inner - 96, shorten=True)
-        c.text("model", at.x, y[1], run_text(info), 8, TEXT, room=at.inner, brief=run_text(info).rpartition(" · ")[0])
-        c.text("id", at.x, y[2], info.run_id, 7.5, DIM, room=at.inner, shorten=True)
-        self.button("arch_prev", self.boxes["arch_prev"], "‹", size=11, enabled=runs > 1, plain=True)
-        self.button("arch_next", self.boxes["arch_next"], "›", size=11, enabled=runs > 1, plain=True)
-        c.text("runs", at.x + at.inner - 44, y[0], f"{self.st['archive'] + 1}/{runs}", 8, SOFT, "center", 46)
-
-    def quantities(self, s):
-        c, at, there = self.canvas, self.at, {q.id for q in s.quantities()}
-        y = at.quantities_y
-        self.head("stored", y, "Stored in the run")
-        c.text("h:derived", self.boxes["q:" + DERIVED[0]].x + 6, y, "Derived", 8, SOFT, bold=True)
-        self.head("surface", self.boxes["q:" + SURFACE[0]].cy - 21.5, "Surface")
-        for qid in (*STORED, *SURFACE, *DERIVED):
-            box, shown = self.boxes["q:" + qid], here(s.archive, qid)
-            on = shown == s.quantity
-            colour = ON_ACCENT if on else TEXT if shown in there else DIM
-            if on:
-                c.rect("b:" + qid, box, ACCENT, 2, 4)
-            symbol, name = quantity_text(shown)
-            c.text("s:" + qid, box.x + 6, box.cy, symbol, 8, colour, room=27)
-            c.text("n:" + qid, box.x + 33, box.cy, name, 8, colour, room=box.w - 33)
-        for k, text in ((0, "Longwave"), (3, "Shortwave")):
-            box = self.boxes["q:" + FLUXES[k][0]]
-            c.text("h:" + text, box.x - 4, box.cy, text, 7.5, SOFT if here(s.archive, FLUXES[k][0]) in there else DIM, "right")
-        for qid, text in FLUXES:
-            shown = here(s.archive, qid)
-            self.button("q:" + qid, self.boxes["q:" + qid], text, shown == s.quantity, shown in there, 7.5, plain=True)
-
-    def coordinates(self, s):
-        c, at, st = self.canvas, self.at, self.st
-        self.head("grid", at.grid_y, "Coordinates")
-        self.group("domain", [self.boxes["domain:grid"], self.boxes["domain:spectral"]])
-        for d, text in (("grid", "Grid"), ("spectral", "Spectrum")):
-            self.button("domain:" + d, self.boxes["domain:" + d], text, s.domain == d, plain=True)
-        self.button("frequency", self.boxes["frequency"], "Frequency", s.periodic, not s.no_periods(), lit=COORDINATE["frequency"])
-        for b in ROLE_BUTTONS:
-            box = self.boxes[f"r:{COORDS[0]}:{b}"]
-            c.text("role:" + b, box.cx, at.grid_y + 24, b, 7.5, DIM, "center")
-        sliders = at.sliders(s)
-        for k in COORDS:
-            role, there = s.role[k], s.role[k] != "none"
-            y, name = at.row_y(k), self.boxes["c:" + k]
-            if k == s.selected and there:
-                c.rect("b:c:" + k, name, RAISED, 1, 4)
-            self.icon(k, at.x + 5, y, COORDINATE[k] if there else DIM)
-            c.text("c:" + k, at.x + 17, y, s.name(k), 8.5, TEXT if there else DIM, bold=k == s.selected, room=62)
-            c.rect("well:" + k, Box(at.cells, y - 10, 37 * 6, 20), WELL, 1, 4)
-            for b in ROLE_BUTTONS if there or k == "frequency" and not s.no_periods() else ():
-                on = role == b or role == "reduce" and s.op[k] == b
-                text = (op_text(s, k) if role == "reduce" else b) if on else "·" if s.allowed(k, b)[0] else ""
-                self.button(f"r:{k}:{b}", self.boxes[f"r:{k}:{b}"], text, on, plain=True, lit=COORDINATE[k])
-            text, box = row_text(s, k), sliders.get("slider:" + k)
-            right = self.boxes["whole:" + k].x if "whole:" + k in self.boxes else at.x + at.inner
-            if k == "longitude" and "other_side" in self.boxes:
-                right = self.boxes["other_side"].x
-                self.button("other_side", self.boxes["other_side"], "↔", size=8)
-            if "whole:" + k in self.boxes:
-                self.button("whole:" + k, self.boxes["whole:" + k], "all", size=7.5)
-            x = at.x
-            if box is not None:
-                x = box.right + 9
-                if role == "slice":
-                    self.slider(k, box, (), [s.frac(k)])
-                else:
-                    a, b = s.range_fracs(k)
-                    self.slider(k, box, [(a, b)] if a <= b else [(a, 1.0), (0.0, b)], [a, b], colour=COORDINATE[k])
-            c.text("w:" + k, x, y + 19, text, 7.5, SOFT if there else DIM, room=right - x - 3)
-
-    def band(self, s):
-        c, at, L = self.canvas, self.at, max(s.info.l_max, 1)
-        self.head("band", at.band_y, "Band of coefficients")
-        k, total = s.band_count()
-        box = self.boxes["whole_band"]
-        c.text("t:whole_band", box.right, box.cy, f"all {total}" if k == total else f"{k} of {total}", 8,
-               SOFT if k == total else TEXT, "right", box.w)
-        for n, w in (("degree", "n"), ("order", "m")):
-            box, (a, b) = at.sliders(s)["band:" + n], s.band[n]
-            c.text("band:" + n, at.x, box.cy, f"{n} {w}", 8, TEXT)
-            self.slider(n, box, [(a / L, b / L)], [a / L, b / L])
-            c.text("range:" + n, at.x + at.inner, box.cy, f"{a}–{b}", 8, SOFT, "right")
-
-    def options(self, s):
-        at, st, there = self.at, self.st, s.role["vertical"] != "none"
-        y = at.options_y
-        self.head("vertical", y, "Vertical")
-        now, choices = s.info.vertical, s.vertical_choices()
-        self.group("vertical", [self.boxes["vertical:" + v] for v in VERTICALS])
-        for v, text in zip(VERTICALS, ("σ", "Pressure", "Height", "Depth")):
-            box = self.boxes["vertical:" + v]
-            if v == "σ" and s.archive.vertical == "level":      # another model's levels have its place
-                v, text = "level", "Lev"
-            self.button("vertical:" + v, box, text, there and now == v, v in choices, plain=True)
-        levels = there and now not in SURFACES        # what follows is about native levels
-        axis = levels and s.role["vertical"] in ("x", "y")
-        self.button("sigma", self.boxes["sigma"], "Log axis", s.sigma_scale == "log" and there and now != "height", there and now != "height")
-        self.button("smooth", self.boxes["smooth"], "Smooth", st["smooth"] and levels, axis)
-        can = levels and not s.info.gridded or s.role["frequency"] == "slice"
-        self.button("snap", self.boxes["snap"], "Snap", s.snap and can, can)
-        weights = s.info.solver == "pe" and "ln_ps" in s.info.fields and now not in SURFACES
-        self.button("mass", self.boxes["mass"], "pₛ-weighted", s.mass, weights)
-        if not s.waves and not s.periodic:
+        if not at.open:
             return
-        self.head("spectrum", y + 52, "Window" if s.periodic else "Spectrum")
-        if s.periodic:
-            box, f = at.sliders(s)["window"], s.window_frac()
-            self.slider("window", box, [(0.0, f)], [f], colour=COORDINATE["frequency"])
-            text = periods.period_text(s.states * s.dt, long=True)
-            self.canvas.text("window", box.right + 10, box.cy, text, 8, TEXT, room=self.boxes["detrend"].x - box.right - 12)
-            self.button("detrend", self.boxes["detrend"], "Detrend", s.detrend, size=7.5)
-            self.button("whole:window", self.boxes["whole:window"], "auto", s.window is None, size=7.5)
-        values = [("power", "Power"), ("amplitude", "Magnitude and phase")] if s.spectral else [
-            ("power", "Power"), ("amplitude", "Magnitude"), ("coherence", "Coherence"), ("signal", "Signal")]
-        self.group("value", [self.boxes["value:" + v] for v, _ in values])
-        for v, text in values:
-            self.button("value:" + v, self.boxes["value:" + v], text, s.spec_value == v, plain=True)
-        self.button("log", self.boxes["log"], "Log scale" if s.spectral else "Log", s.spec_log, s.spec_value not in ("coherence", "signal"))
+        boxes, chosen = at.controls(s), self.st["menu"]
+        c.text("physical", at.cells["longitude"].x + 1, at.heads_y, "Physical", 8, SOFT)
+        c.text("spectral", at.cells["order"].x + 1, at.heads_y, "Spectral", 8, SOFT)
+        for k in dim.EIGHT:
+            box, does, colour = at.cells[k], dim.part(s, k), COORDINATE[k]
+            rest = does in (dim.OVER, dim.REST, dim.NONE) and part_text(s, k)[:1] not in "0123456789"
+            on = chosen == "at:" + k or dim.slot(s, k) == s.selected and not rest
+            c.frame("cell:" + k, box, RAISED if on else WELL, BORDER if rest else colour, radius=5)
+            c.stencil("icon:" + k, box.x + 8, box.cy - icons.SIZE // 2, icons.mask(k), colour, 4, 130 if rest else 255)
+            text = part_text(s, k)
+            c.text("name:" + k, box.x + 28, box.cy, dim.name(s, k), 8.5, DIM if rest else TEXT, room=box.w - 32 - 7 * len(text))
+            c.text("does:" + k, box.right - 9, box.cy, text, 8.5, DIM if rest else colour, "right", bold=True)
+        for k in dim.PHYSICAL:
+            box = boxes["swap:" + k]
+            c.text("swap:" + k, box.cx, box.cy, "⇄", 11, TEXT if dim.part(s, k) != dim.NONE and k != "vertical" else DIM, "center")
+
+
+class Menu(Piece):
+    """The open menu, over everything else."""
+    name = "menu"
+
+    def signature(self, sheet):
+        return sheet and (sheet.name, sheet.box, repr(sheet.looks), sheet.words, repr(sheet.knobs), sheet.fields, self.st["edit"])
+
+    def draw(self, sheet):
+        c, st = self.canvas, self.st
+        if sheet is None:
+            return
+        c.rect("shade", Box(sheet.x - 3, sheet.y - 3, sheet.w + 6, sheet.box.h + 6), BACKGROUND, -2, 9, alpha=150)
+        c.frame("ground", sheet.box, PANEL, "#6b6a65", z=-1, radius=8)
+        for k, (x, y, text, colour, bold, room) in enumerate(sheet.words):
+            c.text(f"word{k}", x, y, text, 8, colour, bold=bold, room=room, shorten=sheet.name == "run")
+        for k, box in enumerate(sheet.groups):
+            c.frame(f"group{k}", Box(box.x - 2, box.y - 2, box.w + 4, box.h + 4), WELL, z=1, radius=6)
+        for name, box in sheet.buttons.items():
+            look = sheet.looks[name]
+            if look is None:                   # a number or a text that is typed
+                f = name.partition(":")[2]
+                typing = st["edit"] is not None and st["edit"][0] == f
+                c.frame("f:" + f, box, WELL, ACCENT if typing else BORDER, z=2, radius=4)
+                text = (st["edit"][1] + "|") if typing else sheet.fields[f]
+                c.text("ft:" + f, box.x + 8, box.cy, text if text != "|" or f != "find" else "|  Find by name or symbol", 8.5, TEXT if text != "|" else DIM, room=box.w - 12, shorten=True)
+            elif look.left is not None:        # an entry of the list of quantities
+                colour = ON_ACCENT if look.on else TEXT if look.enabled else DIM
+                if look.on:
+                    c.rect("b:" + name, box, ACCENT, 3, 4)
+                symbol, unit = look.left
+                c.text("s:" + name, box.x + 8, box.cy, symbol, 8, colour, bold=True, room=47)
+                c.text("n:" + name, box.x + 57, box.cy, look.text, 8.5, colour, room=box.w - 57 - 12 - 6 * len(unit), shorten=True)
+                c.text("u:" + name, box.right - 8, box.cy, unit, 7.5, colour if look.on or not look.enabled else SOFT, "right", 72)
+            else:
+                self.button(name, box, look.text, look.on, look.enabled, 8, look.plain, look.lit or ACCENT)
+        for name, box in sheet.sliders.items():
+            spans, knobs, colour = sheet.knobs[name]
+            self.slider(name, box, spans, knobs, 16, colour or ACCENT)
 
 
 class Status(Piece):
-    """The bottom line: what the last action said, or how the plot was computed."""
+    """The last line: what the last action said, or how the plot was computed."""
     name = "status"
 
     def draw(self, message, how, layout, fps, helping):
         c, at = self.canvas, self.at
         boxes = at.controls(self.controls.s)
-        c.rect("rule", (0, at.status, at.px, 1), BORDER, 1)
-        c.rect("ground", (0, at.status, at.px, at.h - at.status), PANEL, 0)
+        c.rect("rule", (0, at.status, at.w, 1), BORDER, 1)
+        c.rect("ground", (0, at.status, at.w, at.h - at.status), BACKGROUND, 0)
         box = boxes["layout"]
         if message:
-            c.text("message", 20, at.status_y, message, 8, TEXT, room=box.x - 24)
+            c.text("message", 18, at.status_y, message, 8, TEXT, room=box.x - 24, shorten=True)
         else:
-            c.text("how", 20, at.status_y, how, 8, SOFT, room=box.x - 260)
-            c.text("fps", box.x - 14, at.status_y, fps, 8, SOFT, "right", 220)
-        c.text("t:layout", box.x + 4, box.cy, f"Layout: {layout}", 8, SOFT, room=box.w - 4)
+            c.text("how", 18, at.status_y, how, 8, SOFT, room=box.x - 260)
+            c.text("fps", box.x - 14, at.status_y, fps, 8, SOFT, "right", 230)
+        self.button("layout", box, f"Layout: {layout}", plain=True)
         self.button("save", boxes["save"], "Save PNG", plain=True)
-        self.button("help", boxes["help"], "Shortcuts", helping, plain=True)
+        self.button("help", boxes["help"], "Shortcuts", helping)
 
 
 class Shortcuts(Piece):
-    """H: every key beside its control."""
+    """H: every key, beside its control where that is in sight, the others in a list."""
     name = "keys"
 
     def signature(self, on):
         s = self.controls.s
-        return (on, s.quantity, s.selected, tuple(s.role.values()), s.domain) if on else (on,)
+        return (on, self.at.plot, self.at.px, s.quantity, s.selected, tuple(s.role.values()), s.domain, s.base) if on else (on,)
 
     def draw(self, on):
-        for key, box in self.at.tags(self.controls.s)[0] if on else ():
-            self.canvas.frame("k:" + key, box, TEXT, BACKGROUND, z=8, radius=3)
-            self.canvas.text("t:" + key, round(box.cx), round(box.cy), key, 7.5, BACKGROUND, "center", bold=True, z=10)
+        if not on:
+            return
+        c, at = self.canvas, self.at
+        near, rest = at.tags(self.controls.s)
+        for key, box in near:
+            c.frame("k:" + key, box, TEXT, BACKGROUND, z=8, radius=3)
+            c.text("t:" + key, round(box.cx), round(box.cy), key, 7.5, BACKGROUND, "center", bold=True, z=10)
+        half = -(-len(rest) // 2)
+        box = Box(at.plot.x + 20, at.plot.y + 20, 560, 44 + 20 * half)
+        c.frame("list", box, PANEL, "#6b6a65", z=6, radius=8)
+        c.text("head", box.x + 14, box.y + 18, "More shortcuts", 8.5, TEXT, bold=True, z=10)
+        for k, (key, what) in enumerate(rest):
+            x, y = box.x + 14 + k // half * 280, box.y + 42 + 20 * (k % half)
+            c.text("r:" + key, x + 66, y, key, 7.5, TEXT, "right", bold=True, z=10, room=74)
+            c.text("w:" + key, x + 76, y, what, 8, SOFT, room=200, z=10)
 
 
-__all__ = ["Plot", "About", "Carried", "ColourBar", "Track", "Panel", "Status", "Shortcuts"]
+__all__ = ["Header", "Plot", "About", "Carried", "ColourBar", "Track", "Planet", "Panel", "Menu", "Status", "Shortcuts"]

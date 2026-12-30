@@ -11,8 +11,13 @@ from contextlib import contextmanager
 
 import numpy as np
 import pyglet
+from pyglet import gl
 
 from .theme import BORDER, TEXT, rgb
+
+
+#: parts that lie over all the others
+ABOVE = dict(menu=20, keys=40, carried=40)
 
 
 class Canvas:
@@ -23,14 +28,16 @@ class Canvas:
         self.items = {}                        # (part, name) -> [kind, spec, object]
         self.cut = {}                          # texts that did not fit: name -> (text, width, room)
         self.textures = {}                     # id of a mask -> (its texture, the mask)
-        self._part, self._drawn = "", set()
+        self.rasters = {}                      # (part, name) -> [texture, key of what is in it]
+        self._part, self._drawn, self._above = "", set(), 0
 
     def group(self, z):
+        z += self._above
         return self.groups.setdefault(z, pyglet.graphics.Group(z))
 
     @contextmanager
     def part(self, name):
-        self._part, self._drawn = name, set()
+        self._part, self._drawn, self._above = name, set(), ABOVE.get(name, 0)
         self.cut = {k: v for k, v in self.cut.items() if k[0] != name}
         yield self
         for k, item in self.items.items():
@@ -69,7 +76,7 @@ class Canvas:
         shape, old = self._item(name, kind, spec, make)
         if old == spec:
             return
-        if old is None or old[:2] != spec[:2]:
+        if old is None or old[:4] != spec[:4]:         # its place is that of its lower edge
             shape.position = at["x"], at["y"]
         if not radius and (old is None or old[2:4] != spec[2:4]):
             shape.width, shape.height = w, h
@@ -145,6 +152,21 @@ class Canvas:
             texture = pyglet.image.ImageData(w, h, "RGBA", white.tobytes()).get_texture()
             self.textures[id(mask)] = texture, mask      # with the mask, whose id must stay its own
         self.image(name, (round(x), round(y), w, h), self.textures[id(mask)][0], z, colour, alpha)
+
+    def raster(self, name, box, rgba, key, z=1, colour=None, alpha=255):
+        """Pixels (height, width, 4), the first row at the top, stretched over ``box``; sent when ``key`` has changed."""
+        k, (h, w) = (self._part, name), rgba.shape[:2]
+        held = self.rasters.get(k)
+        if held is None or (held[0].width, held[0].height) != (w, h):
+            held = self.rasters[k] = [pyglet.image.ImageData(w, h, "RGBA", bytes(4 * w * h)).get_texture(), None]
+            for side in (gl.GL_TEXTURE_MIN_FILTER, gl.GL_TEXTURE_MAG_FILTER):
+                gl.glTexParameteri(held[0].target, side, gl.GL_NEAREST)
+        if held[1] != key:
+            data = np.ascontiguousarray(rgba[::-1])
+            gl.glBindTexture(held[0].target, held[0].id)
+            gl.glTexSubImage2D(held[0].target, 0, 0, 0, w, h, gl.GL_RGBA, gl.GL_UNSIGNED_BYTE, data.ctypes.data)
+            held[1] = key
+        self.image(name, box, held[0], z, colour, alpha)
 
     def words(self):
         """{(part, name): text} of the texts on screen."""

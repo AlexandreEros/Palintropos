@@ -18,7 +18,9 @@ import numpy as np
 
 from tropoi.representation.visual.gpu_viewer import contours
 from tropoi.representation.visual.gpu_viewer import display
+from tropoi.representation.visual.gpu_viewer import globe, menus
 from tropoi.representation.visual.gpu_viewer.archive import GpuArchive, Search, gauss_nodes, triangle
+from tropoi.representation.visual.gpu_viewer.dimensions import EIGHT, SPECTRAL
 from tropoi.representation.visual.gpu_viewer.engine import QUANTITIES, Engine, SelectionError, in_range, layer_weights, make_plan
 
 
@@ -366,8 +368,14 @@ def check_spectra(eng, info, log):
 
 
 class Drive:
-    def __init__(self, log, shots=None):
-        self.log, self.shots = log, shots
+    def __init__(self, log, shots=None, part=""):
+        self.log, self.shots, self.part = log, shots, part
+
+    def quantities(self):
+        """The buttons of the quantities, or of the share this run looks at."""
+        every = ["q:" + q for _, _, ids in menus.groups() for q in ids]
+        k, n = (int(v) for v in (self.part or "1/1").split("/"))
+        return every[k - 1::n]
 
     def __call__(self, h):
         import pyglet
@@ -375,11 +383,9 @@ class Drive:
         self.__dict__.update(h)
         st, win = self.st, self.win
         try:
-            self.checks(st, st["state"], key)
-            self.lines(st, st["state"], key)
-            self.drags(st, st["state"], key)
-            self.late(st, st["state"], key)
-            self.switch(st, key)
+            for name in ("checks", "lines", "drags", "focus", "late", "switch"):
+                if self.part in ("", "window", name):
+                    getattr(self, name)(st, st["state"], key)
         finally:
             pyglet.clock.schedule_once(lambda dt: pyglet.app.exit(), 0)
         win.switch_to()
@@ -398,10 +404,58 @@ class Drive:
             self.fire("on_draw")
             self.win.flip()
 
-    def click(self, k):
-        b = self.at.controls(self.st["state"])[k]
+    #: the menu a control is in, by the first part of its name
+    MENUS = dict(q="quantity", limits="limits", value="shows", log="shows", vertical="at:vertical", smooth="at:vertical",
+                 mass="at:vertical", sigma="at:vertical", snap="at:vertical", whole_band="at:degree", detrend="at:frequency",
+                 window="at:frequency", clock="clock", earlier="earlier", every="earlier")
+
+    def reach(self, k):
+        """Find a control as a user does: the box of ``k``, after opening the menu it is in where it is not in sight.
+        "r:<slot>:<role>" is a role of the coordinate that has the slot."""
+        s, st = self.st["state"], self.st
+        self.at.arrange(s, st["open"])
+        head, _, rest = k.partition(":")
+        if head == "r":
+            slot, role = rest.split(":")
+            menu = "at:" + s.coord(slot)
+            k = f"e:{s.coord(slot)}:{'sum' if role == 'mean' and s.coord(slot) in SPECTRAL else role}"
+        elif k in ("field:step", "field:count", "field:every"):
+            menu = "limits" if k == "field:step" else "earlier"
+        elif head in ("whole", "band", "slider"):
+            menu = "at:frequency" if rest == "window" else "at:" + rest
+        else:
+            menu = self.MENUS.get(head)
+        self.shut()
+        there = {**self.at.controls(s), **self.at.sliders(s)}
+        if k in there or menu is None:
+            return there[k]
+        self.tap(there["c:" + menu[3:] if menu.startswith("at:") else "menu:" + menu])
+        found = self.sheet()
+        assert found is not None and found.name == menu, (k, menu, st["menu"], st["msg"])
+        return {**found.buttons, **found.sliders}[k]
+
+    def shut(self):
+        """Close the open menu."""
+        if self.st["menu"]:
+            import pyglet
+            self.press(pyglet.window.key.ESCAPE)
+            assert not self.st["menu"]
+
+    def tap(self, b):
         self.mouse("on_mouse_press", b.cx, b.cy)
         self.mouse("on_mouse_release", b.cx, b.cy)
+
+    def click(self, k):
+        if k.startswith("domain:"):
+            import pyglet
+            if k != "domain:" + self.st["state"].domain:
+                self.press(pyglet.window.key.D)     # each domain with its own roles, unlike an exchange of one dimension
+            return
+        self.tap(self.reach(k))
+        if not k.startswith(("field:", "menu:", "c:")):
+            said = self.st["msg"]
+            self.shut()
+            self.st["msg"] = said                   # what the click said, not the closing of the menu
 
     def mouse(self, what, x, y):
         """A press, drag or release at (x, y) from the top left corner."""
@@ -413,8 +467,8 @@ class Drive:
         return self.canvas.words().get((part, name), "")
 
     def play(self, c):
-        """The play button of slice ``c``: the big one when it has the track."""
-        self.click("play" if self.st["state"].track == c else "play:" + c)
+        """The play button of slice ``c``: the big one when it has the timeline."""
+        self.click("play" if self.st["state"].base == c else "play:" + c)
 
     def press(self, sym, mod=0):
         self.fire("on_key_press", sym, mod)
@@ -426,10 +480,12 @@ class Drive:
 
     def slide(self, name, *fs):
         """Press a slider at the first fraction, drag it to the others and let go."""
-        b = self.at.sliders(self.st["state"])[name]
+        s = self.st["state"]
+        b = self.reach("track" if s.base is not None and name in ("slider:" + s.base, "band:" + s.coord(s.base)) else name)
         for k, f in enumerate(fs):
             self.mouse("on_mouse_drag" if k else "on_mouse_press", b.x + f * b.w + 0.5, b.cy)
         self.mouse("on_mouse_release", b.x + fs[-1] * b.w + 0.5, b.cy)
+        self.shut()
 
     def type(self, field, text, key):
         self.click("field:" + field)
@@ -439,6 +495,7 @@ class Drive:
             self.press(sym)
             self.fire("on_text", ch)
         self.press(key.RETURN)
+        self.shut()
 
     def shot(self, name):
         if self.shots:
@@ -449,7 +506,7 @@ class Drive:
     def frame(self):
         """The frame last shown (the other slot is still being computed)."""
         self.draw(3)
-        return self.hosts[1 - self.st["pending"]["slot"]].copy()
+        return self.frames.hosts[1 - self.st["pending"]["slot"]].copy()
 
     def stalled(self, full=True):
         """Draw once as while a frame sent 7 s ago has not finished, on a card that is full or not."""
@@ -512,7 +569,7 @@ class Drive:
         assert not st["late"] and self.text("status", "message") == "" and not np.array_equal(before, after)
         self.log(f"a late frame: the window drew again after {took:.2f} s, took a click and then showed the new map")
 
-    def switch(self, st, key):
+    def switch(self, st, s, key):
         """Opening a run lets go of the previous one first: both may not fit on the GPU."""
         from tropoi.representation.visual.gpu_viewer import window
         old, held, load = weakref.ref(st["eng"]), [], window.GpuArchive
@@ -563,9 +620,96 @@ class Drive:
             assert max(times) > 1.0 and any(t != int(t) for t in times) == between, (qid, times)
         self.click("r:longitude:mean")             # no longer a map
         self.draw(2)
-        assert not self.legend() and "maps" in self.text("plot", "t:lines")
+        assert not self.legend() and "maps" in self.text("header", "t:lines")
         self.press(key.O)
         self.log("lines: O and the button draw each map's own (" + "; ".join(v for v in seen.values() if v) + ")")
+
+    def focus(self, st, s, key):
+        """The panel, the globe, the menus and the units: what they change, and that nothing else does."""
+        s.set_domain("grid")
+        s.chosen.update(time="slice", vertical="slice", latitude="y", longitude="x")
+        s.pause()
+        self.click("q:temperature")
+        whole, lims = self.frame(), st["last_lims"]
+        for k in ("menu:quantity", "menu:limits", "c:vertical", "c:order"):
+            self.click(k)
+            same = self.frame()
+            assert st["menu"] and same.shape == whole.shape and np.array_equal(same, whole), (k, st["menu"], same.shape, st["last_lims"], lims)
+            self.shot("menu-" + k.partition(":")[2])
+        self.shut()
+        size = whole.shape
+        self.press(key.U)
+        wide = self.frame()
+        assert wide.shape[1] == 2 * wide.shape[0] > size[1], (size, wide.shape)
+        self.shot("no-panel")
+        self.click("panel")
+        assert np.array_equal(self.frame(), whole), "the same picture once the panel is back"
+        g, view = self.at.globe, st["view"]
+        self.mouse("on_mouse_press", g.cx, g.cy)
+        for dx in (10, 30, 60):
+            self.mouse("on_mouse_drag", g.cx + dx, g.cy)
+        self.mouse("on_mouse_release", g.cx + 60, g.cy)
+        assert st["view"][1] != view[1] and np.array_equal(self.frame(), whole), "the globe turns, the plot stays"
+        self.click("turn_back")
+        assert st["view"] == view
+        self.click("r:longitude:slice")
+        self.click("r:latitude:slice")
+        self.click("r:time:x")
+        self.draw(2)
+        g = self.at.globe                           # another row below: the panel has less room
+        there = globe.under(int(g.w), globe.scene(s, True)[0], st["view"], 0.6 * g.w, 0.4 * g.h)
+        self.mouse("on_mouse_press", g.x + 0.6 * g.w, g.y + 0.4 * g.h)
+        self.mouse("on_mouse_release", g.x + 0.6 * g.w, g.y + 0.4 * g.h)
+        off = abs(s.value["latitude"] - there[0]), abs(s.value["longitude"] - there[1])
+        assert max(off) < 2, ("a click on the globe moves the slices there (whole pixels)", there, s.value, st["msg"], s.role)
+        sel = s.selection()
+        self.click("menu:quantity")
+        for ch in "vortic":
+            self.press(ord(ch))
+            self.fire("on_text", ch)
+        self.press(key.RETURN)
+        assert s.quantity == "zeta" and st["layout"] == "strided", "found by its name; letters typed are no shortcuts"
+        self.click("q:temperature")
+        assert s.selection() == sel
+        for unit in [u.id for u in s.clock.units()]:
+            self.click("r:time:slice")
+            self.click("clock:" + unit)
+            self.draw(2)
+            assert s.clock.unit.id == unit and s.clock.unit.name in self.text("track", "t:menu:clock")
+        s.clock = s.clock.using("")
+        self.click("q:kinetic_energy")
+        self.click("domain:spectral")
+        self.click("r:latitude:x")
+        self.click("r:longitude:mean")
+        self.click("r:time:slice")
+        s.value["time"], s._tpos = float(s.info.times.size - 1), None
+        self.draw(3)
+        shown = {}
+        for name in ("on", "off", "states", "means"):
+            if name in ("off", "states"):
+                self.click("earlier:on")
+            if name == "states":
+                self.click("every:h")
+                for field, text in (("count", "3"), ("every", "8")):
+                    self.type(field, text, key)
+            if name == "means":
+                self.click("earlier:mean")
+            self.frame()
+            self.draw(2)
+            shown[name] = self.frame()
+            self.shot("earlier-" + name)
+        assert all(not np.array_equal(shown[a], shown[b]) for a, b in (("off", "states"), ("states", "means")))
+        if np.ptp(s.info.times) >= s.clock.unit.seconds:    # by default one every sidereal day: the run must have one
+            assert not np.array_equal(shown["on"], shown["off"])
+        self.click("domain:grid")
+        s.chosen.update(time="slice", vertical="slice", latitude="y", longitude="x")
+        self.click("q:temperature")
+        whole = self.frame()
+        self.click("swap:latitude")                # one dimension in its other view: roles go with it
+        assert (s.spectral, s.role["latitude"], s.role["longitude"]) == (True, "y", "x") and "comes with it" in st["msg"], st["msg"]
+        self.click("swap:longitude")
+        assert not s.spectral and np.array_equal(self.frame(), whole), "and back again"
+        self.log("panel, globe, menus and units: each does its own and leaves the plot as it was")
 
     def carry(self, c, *spots):
         """Press the label of ``c`` and move it to each of ``spots`` without letting go."""
@@ -599,11 +743,11 @@ class Drive:
         self.mouse("on_mouse_release", *track)
         assert s.role == dict(frequency="none", time="x", vertical="y", latitude="reduce", longitude="slice") and s.track == "longitude"
         assert not np.array_equal(self.frame(), before)
-        self.click("q:lw_up" if "q:lw_up" in self.at.controls(s) and "lw_up" in {q.id for q in s.quantities()} else "q:u")
+        self.click("q:lw_up" if "lw_up" in {q.id for q in s.quantities()} else "q:u")
         if s.quantity == "lw_up":              # no mean over interfaces: refused, with the reason
             on = self.at.chips(s)["latitude"]
             self.click("r:vertical:slice")
-            self.carry("vertical", (on.cx, self.at.slices_y))
+            self.carry("vertical", (on.cx, self.at.strip + 5))
             on, roles = self.at.chips(s)["latitude"], dict(s.role)
             self.mouse("on_mouse_drag", on.cx, on.cy)
             self.mouse("on_mouse_release", on.cx, on.cy)
@@ -746,7 +890,7 @@ class Drive:
         self.press(key.W)
         assert s.selection()["longitude"]["first"] == 90.0 and s.selection()["longitude"]["last"] == -90.0
         assert not np.array_equal(self.frame(), day), "the night side is drawn"
-        assert "33 of 64" in self.text("track", "what:longitude") or s.info.nlon != 64
+        assert "33 of 64" in self.text("track", "note:longitude") or s.info.nlon != 64
         self.shot("night-mean")
         self.click("r:latitude:mean")
         self.slide("slider:latitude", 0.0, 0.5)
@@ -770,7 +914,7 @@ class Drive:
         self.slide("slider:vertical", 1.0, 0.5)
         self.draw()
         sv = s.selection()["vertical"]
-        assert sv["first"] == faces[0] and 0 < sv["last"] < 1 and "layers" in self.text("track", "what:vertical")
+        assert sv["first"] == faces[0] and 0 < sv["last"] < 1 and "layers" in self.text("track", "note:vertical")
         self.shot("column-mean-upper")
         self.click("c:vertical")
         self.press(key.R)
@@ -810,7 +954,7 @@ class Drive:
         self.slide("band:degree", 1.0, 0.25)
         L = s.info.l_max
         assert s.selection()["band"] == dict(degree=[0, round(0.25 * L)], order=[0, L])
-        assert not np.array_equal(self.frame(), whole) and " of " in self.text("panel", "t:whole_band")
+        assert not np.array_equal(self.frame(), whole) and " of " in self.text("header", "shown")
         self.shot("map-band-low-degrees")
         self.press(key.B)
         assert "band" not in s.selection() and np.array_equal(self.frame(), whole)
@@ -828,7 +972,7 @@ class Drive:
         self.click("vertical:pressure")
         self.st["text_at"] = 0.0
         self.draw()
-        assert s.info.vertical == "pressure" and "hPa" in self.text("panel", "w:vertical")
+        assert s.info.vertical == "pressure" and "hPa" in self.text("track", "what:vertical")
         self.slide("slider:vertical", 0.97)
         assert abs(s.value["vertical"] / s.at_frac("vertical", 0.97) - 1) < 0.1, "the slider is one of pressure"
         s.value["vertical"] = 0.98 * s.ps[2]
@@ -888,7 +1032,7 @@ class Drive:
         sel = s.selection()
         assert sel["domain"] == "spectral" and sel["degree"]["role"] == "x" and sel["order"] == dict(role="reduce", op="sum")
         self.draw(3)
-        assert st["lay"]["kind"] == "line" and st["lay"]["log"] and "energy spectrum" in self.text("plot", "title")
+        assert st["lay"]["kind"] == "line" and st["lay"]["log"] and self.text("header", "shown").startswith("Energy")
         self.shot("spectrum-ke-line")
         self.click("q:temperature")
         self.click("r:longitude:y")
@@ -1100,6 +1244,9 @@ class Texts(Drive):
         for k, (text, width, room) in self.canvas.cut.items():
             self.faults.setdefault(f"{'/'.join(k)} needs {width} of {room:.0f} px: {text!r}", where)
         at = {k: Box(*b) for k, b in self.canvas.boxes().items()}
+        menu = self.sheet()
+        if menu is not None:                        # it lies over what is under it
+            at = {k: b for k, b in at.items() if k[0] == "menu" or not b.meets(menu.box)}
         for tags in (False, True):                  # a shortcut's tag lies on its control
             these = sorted((k, b) for k, b in at.items() if (k[0] == "keys") == tags)
             for i, (k, a) in enumerate(these):
@@ -1108,6 +1255,17 @@ class Texts(Drive):
                 for j, b in these[i + 1:]:
                     if a.meets(b, -1):
                         self.faults.setdefault(f"{words[k]!r} on {words[j]!r}", where)
+
+    def menus(self, where):
+        """Every menu of the state shown, one after the other."""
+        s = self.st["state"]
+        self.at.arrange(s, self.st["open"])
+        names = [k for k in self.at.controls(s) if k.startswith("menu:")] + ["c:" + c for c in EIGHT]
+        for k in names:
+            self.tap(self.at.controls(s)[k])
+            if self.st["menu"]:
+                self.look(f"{where}, {k}")
+                self.shut()
 
     def every(self, st, s, key):
         self.click("domain:spectral")
@@ -1121,7 +1279,7 @@ class Texts(Drive):
                      rows=dict(time="slice", vertical="slice", latitude="x", longitude="reduce"),
                      series=dict(time="x", vertical="slice", latitude="slice", longitude="slice"),
                      value=dict.fromkeys(flat, "slice"))
-        for k in [k for k in self.at.controls(s) if k.startswith("q:")]:
+        for k in self.quantities():
             self.click(k)
             self.look(f"{k} clicked")
             if st["msg"]:
@@ -1132,6 +1290,11 @@ class Texts(Drive):
                 s.rng.update(s.full_ranges(), longitude=[95.0, -175.0])
                 self.press(key.F1)
                 self.look(f"{k} {name}")
+                if k[2:] in ("temperature", "zeta", "net_down"):
+                    self.menus(f"{k} {name}")
+                    self.press(key.U)               # the panel folded away
+                    self.look(f"{k} {name}, no panel")
+                    self.press(key.U)
                 if name in ("map", "section"):
                     st.update(style="contours", lines=True)
                     s.sigma_scale = "log"
@@ -1165,6 +1328,9 @@ class Texts(Drive):
                         s.spec_log = log
                         self.press(key.F1)
                         self.look(f"{k} spectrum {roles} {value}, log {log}")
+                if k[2:] in ("zeta", "kinetic_energy"):
+                    s.chosen.update(latitude="x", longitude="reduce")
+                    self.menus(f"{k} spectrum")
                 self.press(key.H)
                 self.look(f"{k} spectrum, shortcuts")
                 self.press(key.H)
@@ -1175,8 +1341,9 @@ class Texts(Drive):
         self.press(key.H)
         for c in s.role:                            # the messages of refused and unusual requests
             for b in ("mean", "min", "x", "slice"):
-                self.click(f"r:{c}:{b}")
-                self.look(f"r:{c}:{b}")
+                k = "c:vertical" if (c, s.role[c]) == ("vertical", "none") else f"r:{c}:{b}"      # not there: it says so
+                self.click(k)
+                self.look(k)
         for k in (key.W, key.E, key.P, key.P, key.K, key.K, key.K, key.O, key.O):
             self.press(k)
             self.look(f"key {k}")
@@ -1184,9 +1351,9 @@ class Texts(Drive):
         self.look("a late frame", draw=False)
 
 
-def run_texts(info, options, shots=None, log=print):
+def run_texts(info, options, shots=None, log=print, part=""):
     from tropoi.representation.visual.gpu_viewer import window
-    window.run([info], options, drive=Texts(log, shots))
+    window.run([info], options, drive=Texts(log, shots, part))
 
 
 def check_leaving(info, log):
@@ -1211,12 +1378,22 @@ print("came back")
     log("closing on a frame that does not finish ends the process")
 
 
-def run(info, options, shots=None, log=print):
+def run(info, options, shots=None, log=print, part=""):
     from tropoi.representation.visual.gpu_viewer import window
     if info.solver != "pe" or not info.quadrature or "temperature" not in info.fields:
         raise SystemExit("check needs a PE archive on a Gaussian grid")
+    if part in ("", "engine"):
+        run_engine(info, log)
+    if part != "engine":
+        check_picker(info, log)
+        window.run([info], options, drive=Drive(log, shots, part))
+        if part in ("", "window"):
+            check_leaving(info, log)
+    log("all checks passed")
+
+
+def run_engine(info, log):
     check_display(info, log)
-    check_picker(info, log)
     arch = GpuArchive(info, log=lambda *_: None)
     eng = Engine(arch)
     check_kernels(eng, log)
@@ -1231,6 +1408,3 @@ def run(info, options, shots=None, log=print):
     del eng
     arch.free()
     cp.get_default_memory_pool().free_all_blocks()
-    window.run([info], options, drive=Drive(log, shots))
-    check_leaving(info, log)
-    log("all checks passed")

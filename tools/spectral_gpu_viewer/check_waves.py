@@ -6,9 +6,8 @@ import numpy as np
 
 from check_window import Drive, Texts
 from tropoi.representation.visual.gpu_viewer import display, periods, wording
-from tropoi.representation.visual.gpu_viewer.catalog import QUANTITIES, TWINS
+from tropoi.representation.visual.gpu_viewer.catalog import TWINS
 from tropoi.representation.visual.gpu_viewer.external import SOLVER
-from tropoi.representation.visual.gpu_viewer.pieces import brief
 
 DAY = 86400.0
 
@@ -32,13 +31,6 @@ class Waves(Texts):
                 assert lo < hi and (hi < 0) == log, (value, log, lo, hi)
             s.spec_log = True
         s.set_domain("grid")
-        for q in QUANTITIES.values():              # titles, also of what this run has not saved
-            for tail in ("power of its oscillations", "amplitude of its oscillations", "coherence with 89.5°S 179°W"):
-                self.canvas.text("probe", 0, 0, f"{q.name}: {tail}", 13, bold=True, room=self.at.controls(s)["lines"].x
-                                 - self.at.plot.x - 60, brief=brief(f"{q.name}: {tail}"))
-                cut = {k: v for k, v in self.canvas.cut.items() if k[1] == "probe"}
-                assert not cut, cut
-        self.canvas.text("probe", 0, 0, "")
         self.draw(3)
         before = s.role
         self.press(key.F)
@@ -59,7 +51,7 @@ class Waves(Texts):
         self.log(f"the spectrum on the track peaks at {1 / f[k] / 86400:.3g} days; the map there has {mean / v[k]:.4f} of it")
 
         for f0, f1 in ((0.2, 0.8), (0.9, 0.5)):    # the track follows the pointer
-            self.slide("track", f0, f1)
+            self.slide("slider:frequency", f0, f1)
             self.draw(1)
             assert abs(s.frac("frequency") - f1) < 0.02
         self.play("frequency")
@@ -69,7 +61,7 @@ class Waves(Texts):
         self.press(key.SPACE)
         assert s.playing is None
 
-        self.slide("track", 0.5, 0.0)              # the mean, at the end of the track, against the time mean
+        self.slide("slider:frequency", 0.5, 0.0)              # the mean, at the end of the track, against the time mean
         self.draw(3)
         assert s.frequency() == 0 and st["msg"] == ""
         sel = s.selection()
@@ -273,7 +265,7 @@ class Waves(Texts):
         self.log(f"every period and the mean: the saved state within {np.nanmax(np.abs(self.values(st, s) - want)) / np.nanmax(np.abs(want)):.2g}")
         s.rng["frequency"] = [1.5 * one, 3.5 * one]
         self.draw(3)
-        assert st["sweep"][0] < 0 < st["sweep"][1] and wording.range_text(s, "frequency") in self.text("plot", "title"), (st["sweep"], self.text("plot", "title"))
+        assert st["sweep"][0] < 0 < st["sweep"][1] and wording.range_text(s, "frequency") in self.text("header", "shown"), (st["sweep"], self.text("header", "shown"))
         self.look("signal, a map")
         self.play("time")
         self.draw(6, dt=0.05)
@@ -282,7 +274,7 @@ class Waves(Texts):
             s.value["time"] = t
             self.draw(2)
             w = periods.windows(s.info.times, s.selection())
-            assert wording.value_text(s, "time")[0] == "Day " + wording.days(w.centres[0]), (wording.value_text(s, "time"), w.centres)
+            assert wording.value_text(s, "time")[0] == s.clock.text(w.centres[0]), (wording.value_text(s, "time"), w.centres)
         self.click("r:time:x")
         self.draw(3)
         self.look("signal along time")
@@ -307,7 +299,7 @@ class Waves(Texts):
         spectral = set() if external else {q.id for q in s.quantities()}
         s.set_domain("grid")
         long, short = None, max(s.info.times.size // 4, 8)
-        for k in [k for k in self.at.controls(s) if k.startswith("q:")]:
+        for k in self.quantities():
             self.click(k)
             if st["msg"]:
                 continue
@@ -361,12 +353,13 @@ class Waves(Texts):
             s.set_frequency(False)
         s.set_quantity(TWINS["u"] if external else "zeta")
         s.set_frequency(True)
+        self.menus("frequency")
         for tag in (True, False):
             self.press(key.H)
             self.look(f"shortcuts {tag}")
         for c in s.role:
             for b in ("mean", "sum", "min", "x", "slice"):
-                if f"r:{c}:{b}" in self.at.controls(s):
+                if s.role[c] != "none" and (b != "sum" or c == "frequency"):
                     self.click(f"r:{c}:{b}")
                     self.look(f"r:{c}:{b}")
         for k in (key.E, key.E, key.E, key.W, key.P, key.K, key.O):
@@ -408,14 +401,14 @@ class Beside(Drive):
     def lines(self, *_):
         """Only the runs in turn."""
 
-    drags = late = switch = lines
+    drags = focus = late = switch = lines
 
 
-def run(infos, options, log=print, shots=None):
+def run(infos, options, log=print, shots=None, part=""):
     from tropoi.representation.visual.gpu_viewer import window
     if len(infos) > 1:
         beside = Beside(log, shots)
         beside.infos = infos
         window.run(infos, options, drive=beside)
     else:
-        window.run(infos, options, drive=Waves(log, shots))
+        window.run(infos, options, drive=Waves(log, shots, part))

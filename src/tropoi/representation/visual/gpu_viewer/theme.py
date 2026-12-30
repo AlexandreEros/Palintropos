@@ -10,6 +10,9 @@ GROUND = "#4a3728"                             # samples below the ground; other
 #: colours are values. Longitude has the hue at 90 degrees of the colour wheel, that of the imaginary unit.
 #: On a light ground they are to be #4b7510, #b2352c, #4a50c4, #1d1d1b and #8a5f00 (frequency).
 COORDINATE = dict(longitude="#aee35c", latitude="#f0837b", vertical="#9aa0ff", time="#ecebe6", frequency="#ffc65c")
+COORDINATE.update(order=COORDINATE["longitude"], degree=COORDINATE["latitude"], mode=COORDINATE["vertical"])
+
+STAR = "#ffd98a"                               # the star, and what points to it
 
 
 def rgb(colour: str) -> tuple:
@@ -23,4 +26,4 @@ def pixel(colour: str) -> int:
 
 
 __all__ = ["BACKGROUND", "PANEL", "PLOT", "BORDER", "TEXT", "SOFT", "DIM", "ACCENT", "ON_ACCENT", "WELL", "RAISED", "GROUND",
-           "COORDINATE", "rgb", "pixel"]
+           "COORDINATE", "STAR", "rgb", "pixel"]

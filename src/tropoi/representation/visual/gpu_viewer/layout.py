@@ -1,25 +1,27 @@
 """Where everything in the window is, without a window or a GPU.
 
-Boxes are (x, y, width, height) in pixels from the top left corner, y downwards. ``Layout`` holds
-the places that depend only on the window's size; ``Layout.controls`` gives the box of every button
-that can be clicked in the state shown, and ``Layout.sliders`` that of every slider. The pieces that
-draw (plot, colour bar, track, panel) and the mouse read the same boxes.
+Boxes are (x, y, width, height) in pixels from the top left corner, y downwards. The plot has the middle; above it are
+the quantity and what is shown of it, beside it its colours, below it a row for each slice and, lowest, the timeline. At
+the right, unless it is folded away, are the planet and the eight coordinates. ``Layout.arrange`` finds the places for a
+state: a map is 2:1, other plots fill the room, and the rows take what they need. ``controls`` gives the box of every
+button that can be clicked and ``sliders`` that of every slider; what a menu holds is in menus.py. The pieces that draw and
+the mouse read the same boxes.
 """
 from __future__ import annotations
 
 from typing import NamedTuple
 
-from .catalog import COORDS, TWINS
-from .controls import KEYS, LIMIT_MODES
-from .state import DERIVED, FLUXES, ROLE_BUTTONS, STORED, SURFACE
+from . import cascade
+from . import dimensions as dim
+from .catalog import COORDS
+from .controls import KEYS
 
-#: the choices of the vertical coordinate and the widths of their buttons
-VERTICALS = {"σ": 30, "pressure": 68, "height": 56, "depth": 52}
-
-#: the smallest window: a map of 948 x 474 pixels, exactly 2:1, beside the panel
+#: the smallest window
 SMALLEST = (1360, 760)
-PANEL, LEFT, TOP = 336, 62, 70
-RIGHT, BELOW = 14, 216                         # beside and below the plot
+EDGE, PANEL, TOP = 16, 352, 98                 # around everything; the panel's width; the plot's top
+LEFT, BELOW, BESIDE = 78, 62, 102              # room beside the plot for its axis, below it, and for its colours
+ROW, BASE, BOTTOM = 37, 86, 37                 # a row of a slice, the timeline and the last line
+CELL = (145, 30, 34)                           # a coordinate of the panel: width, height, distance of the rows
 
 
 class Box(NamedTuple):
@@ -62,78 +64,100 @@ def chip_width(name):
     return 42 + 7 * len(name)
 
 
+def is_map(s) -> bool:
+    return not s.spectral and s.role["longitude"] == "x" and s.role["latitude"] == "y"
+
+
 class Layout:
     def __init__(self, w, h):
         if w < SMALLEST[0] or h < SMALLEST[1]:
             raise ValueError("the window needs at least {} x {} pixels".format(*SMALLEST))
         self.w, self.h = w, h
-        self.px = w - PANEL                    # the panel's left edge
-        ph = min(h - TOP - BELOW, (self.px - LEFT - RIGHT) // 2)
-        self.plot = Box(LEFT, TOP, 2 * ph, ph)
-        under = self.plot.bottom
-        self.ticks_y, self.xlabel_y, self.ylabel_x = under + 13, under + 31, 8
-        self.bar_y = under + 60                # limits and colour bar, their ticks below
-        self.bar = Box(LEFT + 296, self.bar_y - 7, self.plot.w - 296 - 277, 14)
-        self.bar_ticks_y = self.bar_y + 17
-        self.strip = under + 93                # slices and track, on the panel's colour
-        self.slices_y, self.track_y = under + 112, under + 152
-        self.track = Box(LEFT + 344, self.track_y - 11, self.plot.w - 344 - 154, 4)
-        self.status = h - 26
-        self.status_y = h - 13
-        x = self.px + 20                       # the panel, from the top
-        self.x, self.inner = x, PANEL - 33
-        self.run_y, self.quantities_y = (24, 47, 63), 97
-        self.grid_y, self.band_y, self.options_y = 355, 592, 664
-        self.rules = (80, 336, 577, 648)       # lines between the panel's parts
-        self.cells = x + 82
+        self.status = h - BOTTOM
+        self.status_y = h - BOTTOM / 2
+        self.track_y = self.status - 47
+        self.track = Box(520, self.track_y - 3, w - 154 - 520, 4)
+        self.selector = Box(EDGE, 26, 272, 38)
+        self.heading, self.about_y = 304, 82
+        self.arrange()
 
-    # -- places of the text ----------------------------------------------------------
-    def row_y(self, c):
-        """The height of coordinate ``c``'s row of roles; its value is 19 pixels below."""
-        return 398 + 37 * COORDS.index(c)
+    def arrange(self, s=None, open=True):
+        """Find the places for the state ``s`` (without one, a map) and the panel, ``open`` or folded away."""
+        self.open = open
+        self.px = self.w - EDGE - PANEL if open else self.w - EDGE + 10
+        self.strip = self.status - BASE - ROW * (1 if s is None else self.rows(s))
+        room = Box(LEFT, TOP, self.px - BESIDE - LEFT, self.strip - BELOW - TOP)
+        if s is None or is_map(s):
+            ph = int(min(room.h, room.w // 2))
+            self.plot = Box(LEFT + (room.w - 2 * ph) // 2, TOP + (room.h - ph) // 2, 2 * ph, ph)
+        else:
+            self.plot = room
+        p = self.plot
+        self.ticks_y, self.xlabel_y, self.ylabel_x = p.bottom + 13, p.bottom + 34, p.x - 74
+        self.bar = Box(p.right + 18, p.y + 32, 17, p.h - 64)
+        self.panel = Box(self.px, 72, PANEL, self.strip - 82)
+        self._planet()
+        return self
 
-    def quantity_boxes(self):
-        w, out = (self.inner - 6) / 2, {}
-        for col, groups in enumerate(((STORED, SURFACE), (DERIVED,))):
-            y = self.quantities_y + 21
-            for group in groups:
-                for qid in group:
-                    out["q:" + qid] = middle(self.x - 6 + col * (w + 8), y, w + 4, 21)
-                    y += 21.5
-                y += 21.5                      # the next group's heading
-        return out
+    def _planet(self):
+        """The parts of the panel: the globe, the orbit, and the eight coordinates below them."""
+        p, (w, h, step) = self.panel, CELL
+        first = p.bottom - 12 - 4 * step + (step - h)
+        self.cells = {}
+        for k, (a, b) in enumerate(dim.PARTNERS.items()):
+            self.cells[a] = Box(p.x + 13, first + k * step, w, h)
+            self.cells[b] = Box(p.right - 13 - w, first + k * step, w, h)
+        self.heads_y = first - 12
+        room = Box(p.x + 12, p.y + 46, p.w - 24, first - 24 - p.y - 46)
+        if room.h >= 330:                      # the orbit below the globe, or beside it
+            size = int(min(room.w, room.h - 92))
+            self.globe = Box(round(p.cx - size / 2), room.y + (room.h - 84 - size) // 2, size, size)
+            self.orbit = Box(p.x + 14, room.bottom - 80, 72, 72)
+            self.sky = Box(p.x + 104, room.bottom - 78, p.w - 118, 68)
+        else:
+            size = int(min(204, room.h))
+            self.globe = Box(p.x + 8, room.y + (room.h - size) // 2, size, size)
+            self.orbit = Box(self.globe.right + 18, room.cy - 86, 72, 72)
+            self.sky = Box(self.globe.right + 14, room.cy + 2, p.right - self.globe.right - 24, 68)
 
-    def flux_boxes(self):
-        y, out = self.rules[1] - 15, {}
-        w = dict(zip((q for q, _ in FLUXES), (20, 20, 40, 20, 20, 56)))
-        for start, part in ((54, FLUXES[:3]), (200, FLUXES[3:])):
-            x = self.x + start
-            for qid, _ in part:
-                out["q:" + qid] = middle(x, y, w[qid], 19)
-                x += w[qid] + 2
-        return out
+    # -- the rows below the plot -------------------------------------------------------
+    def others(self, s):
+        """The coordinates with a row above the timeline: every slice and reduction but the lowest one's."""
+        return [c for c in COORDS if s.role[c] in ("slice", "reduce") and c != s.base]
 
+    def rows(self, s) -> int:
+        return min(max(len(self.others(s)), 1), 2)
+
+    def slice_boxes(self, s):
+        """The rows of the slices: {coordinate: box}, two beside each other where there are more than two."""
+        cs, rows = self.others(s), self.rows(s)
+        columns = max(-(-len(cs) // rows), 1)
+        w = (self.w - 2 * EDGE + 24) / columns
+        return {c: middle(EDGE + k % columns * w, self.track_y - 48 - ROW * (rows - 1 - k // columns), w - 24, 34)
+                for k, c in enumerate(cs)}
+
+    # -- labels ----------------------------------------------------------------------
     def chips(self, s):
-        """{coordinate: box} of the labels with an icon: an axis's, those of the slices row and the track's."""
-        p, out = self.plot, {}
+        """{coordinate: box} of the labels with an icon: an axis's, those of the rows and the timeline's."""
+        p, out, rows = self.plot, {}, self.slice_boxes(s)
         for c in COORDS:
             role, w = s.role[c], chip_width(s.name(c))
             if role == "x":
-                out[c] = Box(round(p.cx - w / 2), self.xlabel_y - 10, w, 20)
+                out[c] = Box(round(p.cx - w / 2), self.xlabel_y - 12, w, 24)
             elif role == "y":                  # turned: it reads upwards
-                out[c] = Box(1, round(p.cy - w / 2), 20, w)
-            elif c == s.track:
-                out[c] = middle(LEFT + 64, self.track_y, w, 22)
+                out[c] = Box(self.ylabel_x, round(p.cy - w / 2), 24, w)
+            elif c == s.base:
+                out[c] = middle(136, self.track_y, w, 24)
             elif role != "none":
-                out[c] = middle(self.slice_boxes(s)[c].x + 25, self.slices_y, w, 20)
+                out[c] = middle(rows[c].x + 38, rows[c].cy, w, 24)
         return out
 
     def places(self):
-        """{place: box}: where a label can be dropped (drops.py), besides the labels of the slices row."""
+        """{place: box}: where a label can be dropped (drops.py), besides the labels of the rows."""
         p = self.plot
-        return dict(x=Box(p.x, p.bottom + 3, p.w, 42), y=Box(1, p.y, p.x - 5, p.h),
-                    slices=Box(2, self.strip + 2, self.px - 4, 32),
-                    track=Box(2, self.strip + 36, self.px - 4, self.status - self.strip - 38))
+        return dict(x=Box(p.x, p.bottom + 3, p.w, 56), y=Box(self.ylabel_x - 3, p.y, 72, p.h),
+                    slices=Box(2, self.strip + 2, self.w - 4, self.status - BASE - self.strip + 2),
+                    track=Box(2, self.status - BASE + 6, self.w - 4, BASE - 8))
 
     def place(self, s, c, x, y):
         """The place under the pointer for the label of ``c``, or None."""
@@ -141,143 +165,150 @@ class Layout:
         on = next((d for d in self.others(s) if d != c and chips[d].holds(x, y)), None)
         return "on:" + on if on else next((k for k, b in self.places().items() if b.holds(x, y)), None)
 
-    # -- what can be clicked -----------------------------------------------------------
-    def others(self, s):
-        """The coordinates of the slices row: every slice and reduction but the track's."""
-        return [c for c in COORDS if s.role[c] in ("slice", "reduce") and c != s.track]
+    def whence(self, s, c):
+        """Where the label or name of ``c`` is that a drag starts from."""
+        return self.chips(s).get(c) or self.cells[c]
 
-    def slice_boxes(self, s):
-        """Where the parts of the slices row start: {coordinate: box}."""
-        w = self.plot.right - 14
-        n = max(len(self.others(s)), 2)
-        return {c: middle(14 + k * w / n, self.slices_y, w / n - 4, 24) for k, c in enumerate(self.others(s))}
+    # -- what can be clicked -----------------------------------------------------------
+    def header(self, s):
+        """The buttons above the plot, from the right."""
+        right, out = self.w - EDGE, {}
+
+        def put(name, w, gap=8):
+            nonlocal right
+            out[name] = middle(right - w, 50, w, 28)
+            right -= w + gap
+
+        put("panel", 63, 14)
+        put("arch_next", 28, 31)
+        put("arch_prev", 28, 6)
+        put("menu:run", 130)
+        put("menu:limits", 134)
+        if "x" in s.role.values() and "y" in s.role.values():
+            put("style:contours", 80, 0)
+            put("style:map", 86)
+        put("menu:shows" if s.waves or s.periodic else "lines", 152)
+        if self.earlier(s):
+            put("menu:earlier", 180)
+        return out
+
+    @staticmethod
+    def earlier(s) -> bool:
+        """The plot is the energy by degree at one time, which can have earlier ones behind it."""
+        return s.role["time"] == "slice" and cascade.shown(s.selection())
 
     def controls(self, s):
-        """{button: box} of all that can be clicked in the state ``s``."""
-        p, x, out = self.plot, self.x, {}
-        out["style:contours"] = Box(p.right - 101, 14, 98, 22)
-        out["style:map"] = Box(p.right - 181, 14, 78, 22)
-        out["lines"] = Box(p.right - 368, 12, 176, 26)
-        # limits
-        at = LEFT + 3
-        for mode, w in zip(LIMIT_MODES, (72, 74, 56)):
-            out["limits:" + mode] = middle(at, self.bar_y, w, 21)
-            at += w
-        out["field:lo"] = middle(self.bar.x - 73, self.bar_y, 66, 22)
-        out["field:hi"] = middle(self.bar.right + 7, self.bar_y, 66, 22)
-        out["field:step"] = middle(p.right - 50, self.bar_y, 50, 22)
-        # slices and track
+        """{button: box} of all that can be clicked in the state ``s`` while no menu is open."""
+        p, out = self.plot, self.header(s)
+        out["menu:quantity"] = self.selector
+        out["field:hi"] = Box(self.bar.x, p.y, 74, 24)
+        out["field:lo"] = Box(self.bar.x, p.bottom - 24, 74, 24)
         out.update({"chip:" + c: b for c, b in self.chips(s).items()})
+        snap = False
         for c, b in self.slice_boxes(s).items():
-            out["play:" + c] = Box(b.x, b.y + 1, 24, 22)
-        y = self.track_y
-        out["step_back"] = middle(LEFT - 40, y, 22, 30)
-        out["play"] = middle(LEFT - 14, y, 44, 44)
-        out["step_on"] = middle(LEFT + 34, y, 22, 30)
-        out["slower"] = middle(self.track.right + 24, y - 13, 22, 20)
-        out["faster"] = middle(p.right - 22, y - 13, 22, 20)
-        out["blend"] = middle(self.track.right + 24, y + 11, 110, 20)
-        # bottom line
-        out["help"] = middle(self.px - 86, self.status_y, 74, 20)
-        out["save"] = middle(self.px - 164, self.status_y, 72, 20)
-        out["layout"] = middle(self.px - 296, self.status_y, 126, 20)
-        # panel
-        out["arch_prev"] = middle(x + self.inner - 88, self.run_y[0], 20, 22)
-        out["arch_next"] = middle(x + self.inner - 20, self.run_y[0], 20, 22)
-        out.update(self.quantity_boxes())
-        out.update(self.flux_boxes())
-        out["frequency"] = middle(x + 84, self.grid_y, 82, 21)
-        out["domain:grid"] = middle(x + self.inner - 119, self.grid_y, 46, 21)
-        out["domain:spectral"] = middle(x + self.inner - 73, self.grid_y, 70, 21)
-        for c in COORDS:
-            y = self.row_y(c)
-            out["c:" + c] = middle(x - 6, y, 84, 21)
-            for k, b in enumerate(ROLE_BUTTONS):
-                out[f"r:{c}:{b}"] = middle(self.cells + 37 * k, y, 36, 20)
-            if self.ranged(s, c):
-                out["whole:" + c] = middle(x + self.inner - 24, y + 19, 24, 15)
-                if c == "longitude":
-                    out["other_side"] = middle(x + self.inner - 50, y + 19, 24, 15)
-        out["whole_band"] = middle(x + self.inner - 100, self.band_y, 100, 18)
-        for k, (b, w) in enumerate((("sigma", 66), ("smooth", 62), ("snap", 50), ("mass", 94))):
-            out[b] = middle(x + (0, 71, 138, 193)[k], self.options_y + 26, w, 22)
-        left = x + self.inner - 3 - sum(VERTICALS.values())
-        for b, w in VERTICALS.items():
-            out["vertical:" + b], left = middle(left, self.options_y - 1, w, 21), left + w
-        if s.waves or s.periodic:
-            wide = (("value:power", 60), ("value:amplitude", 146))
-            left = x + 3
-            for b, w in wide if s.spectral else (("value:power", 50), ("value:amplitude", 72), ("value:coherence", 72), ("value:signal", 48)):
-                out[b], left = middle(left, self.options_y + 75, w, 21), left + w
-            out["log"] = middle(left + 5, self.options_y + 75, x + self.inner - 3 - left - 5, 21)
-        if s.periodic:
-            out["whole:window"] = middle(x + self.inner - 30, self.options_y + 52, 30, 18)
-            out["detrend"] = middle(x + self.inner - 86, self.options_y + 52, 54, 18)
+            if s.role[c] == "slice":
+                out["play:" + c] = middle(b.x, b.cy, 28, 28)
+                if c in ("vertical", "frequency") and not snap:
+                    snap, out["snap"] = True, middle(b.right - 54, b.cy, 54, 26)
+            else:
+                out["whole:" + self.ranged_name(s, c)] = middle(b.right - 40, b.cy, 40, 26)
+                if c == "longitude" and s.coord(c) == c:
+                    out["other_side"] = middle(b.right - 80, b.cy, 34, 26)
+        y, k = self.track_y, s.base
+        out["step_back"] = middle(16, y, 28, 28)
+        out["play"] = middle(48, y, 44, 44)
+        out["step_on"] = middle(96, y, 28, 28)
+        if k == "time":
+            out["menu:clock"] = middle(252, y + 13, 104, 22)
+        out["slower"] = middle(self.w - EDGE - 126, y - 14, 28, 26)
+        out["faster"] = middle(self.w - EDGE - 28, y - 14, 28, 26)
+        if k is not None and s.role[k] == "reduce":
+            out["whole:" + self.ranged_name(s, k)] = middle(self.w - EDGE - 126, y + 16, 126, 24)
+        else:
+            out["blend"] = middle(self.w - EDGE - 126, y + 16, 126, 24)
+        out["help"] = middle(self.w - EDGE - 84, self.status_y, 84, 26)
+        out["save"] = middle(self.w - EDGE - 178, self.status_y, 86, 26)
+        out["layout"] = middle(self.w - EDGE - 322, self.status_y, 136, 26)
+        if self.open:
+            q = self.panel
+            out["orbit"] = Box(q.right - 60, q.y + 12, 48, 28)
+            out["turn_back"] = Box(q.right - 94, q.y + 12, 28, 28)
+            out["on_globe"] = Box(q.right - 148, q.y + 12, 48, 28)
+            for c, b in self.cells.items():
+                out["c:" + c] = b
+            for a in dim.PHYSICAL:
+                b = self.cells[a]
+                out["swap:" + a] = Box(b.right + 2, b.y, self.cells[dim.PARTNERS[a]].x - b.right - 4, b.h)
         return out
+
+    @staticmethod
+    def ranged_name(s, c) -> str:
+        """The range of the slot ``c``: over degree or order it is the band of coefficients."""
+        return s.coord(c)
 
     @staticmethod
     def ranged(s, c):
         """Coordinate ``c`` covers a range that can be set: a reduction's, or that of time or frequency on an axis."""
         r = s.role[c]
-        return r not in ("none", "slice") and (c in ("time", "frequency") or r == "reduce" and s.coord(c) == c)
+        return r not in ("none", "slice") and (c in ("time", "frequency") or r == "reduce")
 
     def sliders(self, s):
-        """{slider: box}: "track", "slider:c" for the coordinates of the grid, "band:degree" and
-        "band:order", and the length of the "window" of a frequency."""
-        out = {}
-        if s.track is not None:
-            out["track"] = self.track
-        for c in COORDS:
-            if s.role[c] == "slice" or self.ranged(s, c):
-                out["slider:" + c] = middle(self.x + 2, self.row_y(c) + 19, 124, 4)
-        for k, c in enumerate(("degree", "order")):
-            out["band:" + c] = middle(self.x + 68, self.band_y + 20 + 18 * k, 180, 4)
-        if s.periodic:
-            out["window"] = middle(self.x + 56, self.options_y + 52, 82, 4)
+        """{slider: box}: the "track" of the timeline, and "slider:c", or "band:degree" and "band:order", of the rows."""
+        out = {"track": self.track} if s.base is not None else {}
+        for c, b in self.slice_boxes(s).items():
+            reduced = s.role[c] == "reduce"
+            end = 94 if reduced and s.coord(c) == "longitude" else 68
+            name = "band:" + s.coord(c) if reduced and s.coord(c) != c else "slider:" + c
+            out[name] = middle(b.x + 330, b.cy, b.w - 330 - end, 4)
         return out
 
-    def at(self, s, x, y):
-        """("button" or "slider", name) under the pointer, or (None, None)."""
-        for k, b in self.controls(s).items():
+    def at(self, s, x, y, sheet=None):
+        """("button" or "slider", name) under the pointer, ("menu", None) on the open menu ``sheet`` beside its parts,
+        ("globe", None), or (None, None)."""
+        inside = sheet is not None and sheet.box.holds(x, y)
+        buttons, sliders = (sheet.buttons, sheet.sliders) if inside else (self.controls(s), self.sliders(s))
+        for k, b in buttons.items():
             if b.holds(x, y):
                 return "button", k
-        near = [(abs(y - b.cy), k) for k, b in self.sliders(s).items()
-                if b.x - 8 <= x <= b.right + 8 and abs(y - b.cy) <= (16 if k == "track" else 9)]
-        return ("slider", min(near)[1]) if near else (None, None)
+        near = [(abs(y - b.cy), k) for k, b in sliders.items()
+                if b.x - 8 <= x <= b.right + 8 and abs(y - b.cy) <= (16 if k == "track" else 12)]
+        if near:
+            return "slider", min(near)[1]
+        return ("menu", None) if inside else ("globe", None) if self.open and self.globe.holds(x, y) else (None, None)
 
     # -- shortcuts -------------------------------------------------------------------
     def tags(self, s):
-        """[(key, box)]: every shortcut beside its control, and the text for those whose control is
-        not there now."""
+        """([(key, box)], [(key, what it does)]): the shortcuts whose control is in sight, beside it, and the others."""
         boxes = self.controls(s)
-        control = dict(do_play="play", do_step_on="step_on", do_step_back="step_back", do_select_up="c:" + s.selected,
-                       do_quantity="q:" + s.quantity, do_archive="arch_next", do_blend="blend", do_snap="snap",
-                       do_limits="limits:manual", do_other_side="other_side", do_whole_range="whole:" + s.selected,
-                       do_sigma_scale="sigma", do_contours="style:contours", do_lines="lines", do_smooth="smooth",
-                       do_whole_band="whole_band", do_mass="mass", do_domain="domain:spectral", do_frequency="frequency", do_detrend="detrend",
-                       do_vertical="vertical:pressure",
-                       do_phase="value:amplitude", do_log="log", do_layout="layout", do_faster="faster",
-                       do_slower="slower", do_save="save", do_help="help")
-        control["do_quantity"] = next((k for k in ("q:" + s.quantity, "q:" + SHARED.get(s.quantity, "")) if k in boxes),
-                                      "q:temperature")
-        out, absent = [], []
-        for command, name in control.items():
+        control = dict(do_play="play", do_step_on="step_on", do_step_back="step_back", do_quantity="menu:quantity", do_archive="arch_next",
+                       do_blend="blend", do_snap="snap", do_limits="menu:limits", do_other_side="other_side", do_contours="style:contours",
+                       do_lines="lines", do_phase="menu:shows", do_layout="layout", do_faster="faster", do_slower="slower",
+                       do_save="save", do_help="help", do_panel="panel", do_frequency="swap:time")
+        near, rest = [], []
+        for command, what in WHAT.items():
             key = NAMES.get(command) or next(k for k, v in KEYS.items() if v == command)
-            if name in boxes:
-                b = boxes[name]
-                w = 10 + 8 * len(key)
-                place = (b.cx - w / 2, b.bottom - 8) if name == "play" else (min(b.right - w / 2, self.w - w - 1), b.y - 9)
-                out.append((key, Box(*place, w, 16)))
-            else:
-                absent.append(f"{key} {ABSENT[command]}")
-        return out, " · ".join([*absent, "Shift+Q, A back", "Shift+←, → ten steps", "Esc quit"])
+            b = boxes.get(control.get(command))
+            if b is None:
+                rest.append((key, what))
+                continue
+            w = 10 + 8 * len(key)
+            near.append((key, Box(b.cx - w / 2, b.bottom - 8, w, 16) if command == "do_play" else
+                         Box(min(b.right - w / 2, self.w - w - 1), b.y - 9, w, 16)))
+        return near, rest + MORE
 
 
-#: the button that serves two quantities (the geopotential of either model)
-SHARED = dict(free_surface_geopotential="geopotential", **{t: q for q, t in TWINS.items()})
+#: what each shortcut does
+WHAT = dict(do_play="play or pause", do_step_on="a step on", do_step_back="a step back", do_select_up="select a coordinate",
+            do_quantity="next quantity", do_archive="next run", do_blend="blend saved states", do_snap="snap to native values",
+            do_limits="how limits are chosen", do_other_side="other side of a longitude range", do_whole_range="whole range of the selected",
+            do_sigma_scale="logarithmic vertical", do_vertical="σ, pressure or height", do_smooth="interpolate between levels",
+            do_mass="weight means by pₛ", do_contours="contours", do_lines="lines on a map", do_whole_band="all coefficients",
+            do_domain="grid or coefficients", do_frequency="time or frequency", do_detrend="remove mean and trend",
+            do_phase="power, magnitude, coherence", do_log="logarithmic values", do_panel="show or fold the panel",
+            do_layout="layout of the GPU data", do_faster="faster", do_slower="slower", do_save="save a PNG", do_help="these shortcuts")
 #: how a key is written on its tag, where its name will not do
 NAMES = dict(do_play="Space", do_step_on="→", do_step_back="←", do_select_up="↑↓", do_faster="+", do_slower="−")
-#: the shortcuts whose control comes and goes
-ABSENT = dict(do_other_side="other side", do_whole_range="whole range", do_phase="phase", do_log="log scale", do_detrend="detrend")
+MORE = [("Shift+Q, A", "the quantity or run before"), ("Shift+E", "the filtered field"), ("Shift+←, →", "ten steps"),
+        ("Esc", "close a menu; quit")]
 
-__all__ = ["Box", "Layout", "SMALLEST", "SHARED"]
+__all__ = ["Box", "Layout", "SMALLEST", "chip_width", "is_map", "middle"]

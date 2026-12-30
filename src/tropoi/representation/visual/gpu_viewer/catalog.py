@@ -24,7 +24,7 @@ class Coordinate:
 
 
 COORDINATES = {c.name: c for c in (
-    Coordinate("time", "Elapsed time (days of 86 400 s)", "time", True),
+    Coordinate("time", "Elapsed time", "time", True),
     Coordinate("frequency", "Period", "frequency", True),
     Coordinate("vertical", "σ (native full levels)", "σ", True),
     Coordinate("pressure", "Pressure", "pressure", False),
