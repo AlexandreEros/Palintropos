@@ -4,6 +4,7 @@
 sides using spatial resources. `integration.py` owns RK4 and event/snapshot
 scheduling; `steppers.py`, `semi_implicit.py` and `hooks.py` provide PE
 semi-implicit integration, RAW and opt-in forcing/damping.
+`leapfrog_native.py` takes the semi-implicit steps of production runs in native code.
 [SEMI_IMPLICIT.md](SEMI_IMPLICIT.md) derives that scheme and its limits.
 `models.py` builds resources from resolved configuration mappings; it does
 not own CLI validation.

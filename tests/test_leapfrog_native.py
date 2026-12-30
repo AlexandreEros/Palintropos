@@ -125,6 +125,16 @@ def test_the_native_step_is_the_reference_step(case):
     assert not cp.any(x[:, cut + 1:])
 
 
+def test_isothermal_rest_is_preserved_bit_for_bit():
+    from tropoi.spatial.states.primitive_equations import isothermal_rest_state
+    _, native = _steppers(physics=False)
+    rest = isothermal_rest_state(L_MAX, K, temperature=280.0, surface_pressure=1e5).coeffs
+    native._x_prev, native._x_curr = rest.copy(), rest.copy()
+    for _ in range(3):
+        native.step()
+    assert bool((native.state == rest).all()) and bool((native.x_prev == rest).all())
+
+
 def test_a_step_makes_new_arrays_and_keeps_its_inputs():
     """Recorders and physics may hold the arrays of a step."""
     _, native = _steppers()
