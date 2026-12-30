@@ -214,17 +214,17 @@ Module-level import edges involved: 3.
 
 ## Class graph
 
-* Classes: 331
-* Classes in at least one `inherits` edge (drawn in `class-inheritance.mmd`): 42; with neither an analysed base nor an analysed subclass: 289
+* Classes: 332
+* Classes in at least one `inherits` edge (drawn in `class-inheritance.mmd`): 42; with neither an analysed base nor an analysed subclass: 290
 * `inherits` edges between analysed classes: 29
 * `nests` edges (class defined in a class body): 0
 * Bases outside the analysed package: `ArithmeticError` x1, `RuntimeError` x12, `UserWarning` x1, `ValueError` x27, `abc.ABC` x2, `collections.abc.Mapping` x1, `ctypes.Structure` x4, `enum.Enum` x2, `http.server.BaseHTTPRequestHandler` x1, `http.server.ThreadingHTTPServer` x1, `str` x2, `typing.NamedTuple` x3, `typing.Protocol` x3
 
 ## Call graph
 
-* Nodes (functions, methods, classes): 3313
-* Edges by kind: `call` 2564, `constructor` 121, `instantiate` 786, `override` 23, `self` 798, `super` 8
-* Call sites by resolution outcome: builtin 6747, external 4578, internal 5648, unresolved 7694
+* Nodes (functions, methods, classes): 3317
+* Edges by kind: `call` 2564, `constructor` 122, `instantiate` 787, `override` 23, `self` 799, `super` 8
+* Call sites by resolution outcome: builtin 6750, external 4582, internal 5650, unresolved 7704
 
 | Scoped graph | Roots | Depth | Nodes | Edges | Truncated nodes | Reachable (unbounded) |
 |---|---|---|---|---|---|---|

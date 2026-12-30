@@ -20331,6 +20331,11 @@
       "target": "tropoi.spatial.transforms.single_gauss_sh.SingleGaussTransform"
     },
     {
+      "kind": "instantiate",
+      "source": "tropoi.temporal.leapfrog_native.NativeLeapfrog.__init__",
+      "target": "tropoi.temporal.leapfrog_native._MassFixer"
+    },
+    {
       "kind": "self",
       "source": "tropoi.temporal.leapfrog_native.NativeLeapfrog._choose_reference",
       "target": "tropoi.temporal.leapfrog_native.NativeLeapfrog.set_reference"
@@ -20379,6 +20384,16 @@
       "kind": "self",
       "source": "tropoi.temporal.leapfrog_native.NativeLeapfrog.step",
       "target": "tropoi.temporal.leapfrog_native.NativeLeapfrog._level"
+    },
+    {
+      "kind": "constructor",
+      "source": "tropoi.temporal.leapfrog_native._MassFixer",
+      "target": "tropoi.temporal.leapfrog_native._MassFixer.__init__"
+    },
+    {
+      "kind": "self",
+      "source": "tropoi.temporal.leapfrog_native._MassFixer.apply",
+      "target": "tropoi.temporal.leapfrog_native._MassFixer.log_mean"
     },
     {
       "kind": "call",
@@ -43180,6 +43195,34 @@
       "kind": "method",
       "module": "tropoi.temporal.leapfrog_native",
       "qualname": "NativeLeapfrog.step",
+      "type": "function"
+    },
+    {
+      "id": "tropoi.temporal.leapfrog_native._MassFixer",
+      "kind": "class",
+      "module": "tropoi.temporal.leapfrog_native",
+      "qualname": "_MassFixer",
+      "type": "class"
+    },
+    {
+      "id": "tropoi.temporal.leapfrog_native._MassFixer.__init__",
+      "kind": "method",
+      "module": "tropoi.temporal.leapfrog_native",
+      "qualname": "_MassFixer.__init__",
+      "type": "function"
+    },
+    {
+      "id": "tropoi.temporal.leapfrog_native._MassFixer.apply",
+      "kind": "method",
+      "module": "tropoi.temporal.leapfrog_native",
+      "qualname": "_MassFixer.apply",
+      "type": "function"
+    },
+    {
+      "id": "tropoi.temporal.leapfrog_native._MassFixer.log_mean",
+      "kind": "method",
+      "module": "tropoi.temporal.leapfrog_native",
+      "qualname": "_MassFixer.log_mean",
       "type": "function"
     },
     {
