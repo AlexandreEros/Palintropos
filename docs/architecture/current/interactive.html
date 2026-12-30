@@ -10764,7 +10764,7 @@ svg text{font:11px system-ui,sans-serif;fill:var(--text)}svg .nb rect{fill:#1826
 ],
 [
 [
-1762,
+1763,
 15,
 "experiment_cli.run_command(argv[1:])",
 [
@@ -10777,7 +10777,7 @@ svg text{font:11px system-ui,sans-serif;fill:var(--text)}svg .nb rect{fill:#1826
 ],
 [
 [
-1763,
+1764,
 13,
 "build_parser()",
 []
@@ -11140,7 +11140,7 @@ svg text{font:11px system-ui,sans-serif;fill:var(--text)}svg .nb rect{fill:#1826
 ],
 [
 [
-1740,
+1741,
 4,
 "clear_cache.add_arguments(recompile_parser)",
 [
@@ -11153,7 +11153,7 @@ svg text{font:11px system-ui,sans-serif;fill:var(--text)}svg .nb rect{fill:#1826
 ],
 [
 [
-1588,
+1589,
 4,
 "add_retention_argument(finalize_parser)",
 [
@@ -11166,7 +11166,7 @@ svg text{font:11px system-ui,sans-serif;fill:var(--text)}svg .nb rect{fill:#1826
 ],
 [
 [
-1604,
+1605,
 4,
 "add_source_arguments(inspect_parser)",
 [
@@ -11179,7 +11179,7 @@ svg text{font:11px system-ui,sans-serif;fill:var(--text)}svg .nb rect{fill:#1826
 ],
 [
 [
-1731,
+1732,
 4,
 "generate_planet.add_arguments(gen_parser)",
 [
@@ -11231,7 +11231,7 @@ svg text{font:11px system-ui,sans-serif;fill:var(--text)}svg .nb rect{fill:#1826
 ],
 [
 [
-1725,
+1726,
 4,
 "terrain_cli.add_arguments(terrain_parser)",
 [
@@ -11257,7 +11257,7 @@ svg text{font:11px system-ui,sans-serif;fill:var(--text)}svg .nb rect{fill:#1826
 ],
 [
 [
-1755,
+1756,
 15,
 "_dispatch(argv)",
 [
@@ -11270,7 +11270,7 @@ svg text{font:11px system-ui,sans-serif;fill:var(--text)}svg .nb rect{fill:#1826
 ],
 [
 [
-1754,
+1755,
 9,
 "command_line(['tropoi', *argv])",
 [
@@ -133092,7 +133092,7 @@ null,
 "from tropoi.cli import experiment as experiment_cli"
 ],
 [
-1603,
+1604,
 "function",
 [
 "add_source_arguments"
@@ -133100,7 +133100,7 @@ null,
 "from tropoi.cli.experiment import add_source_arguments"
 ],
 [
-1761,
+1762,
 "function",
 [
 "experiment as experiment_cli"
@@ -133480,7 +133480,7 @@ null,
 ],
 [
 [
-1753,
+1754,
 "function",
 [
 "command_line"
@@ -147955,52 +147955,52 @@ null,
 "1470":"    add_airless_arguments(airless_parser)",
 "1471":"    airless_parser.add_argument(\"--show-config\", action=\"store_true\",",
 "1472":"                                help=\"print the configuration and run plan, and run nothing\")",
-"1586":"    finalize_parser.add_argument(\"--out\", metavar=\"FILE.trop\",",
-"1587":"                                 help=\"The capsule of RUN_DIR and its FORK_DIRs\")",
-"1588":"    add_retention_argument(finalize_parser)",
-"1589":"    finalize_parser.set_defaults(_handler=_cmd_finalize)",
-"1590":"",
-"1602":"             \"(e.g. 'runs').\")",
-"1603":"    from tropoi.cli.experiment import add_source_arguments",
-"1604":"    add_source_arguments(inspect_parser)",
-"1605":"    inspect_parser.add_argument(\"--json\", action=\"store_true\",",
-"1606":"                                help=\"Experiments: the resolved document and \"",
-"1723":"        description=\"Terrain preparation. 'tropoi terrain prepare --help' \"",
-"1724":"                    \"lists the options.\")",
-"1725":"    terrain_cli.add_arguments(terrain_parser)",
-"1726":"",
-"1727":"    # tropoi gen",
-"1729":"        \"gen\", help=\"Generate a demo planet and save a summary plot.\",",
-"1730":"        description=\"Generate a demo planet and save a summary plot.\")",
-"1731":"    generate_planet.add_arguments(gen_parser)",
-"1732":"    gen_parser.set_defaults(_handler=_cmd_gen)",
-"1733":"",
-"1738":"        description=\"Clear CuPy's kernel cache and verify that the \"",
-"1739":"                    \"spherical-harmonics kernel recompiles.\")",
-"1740":"    clear_cache.add_arguments(recompile_parser)",
-"1741":"    recompile_parser.set_defaults(_handler=_cmd_recompile)",
-"1742":"",
-"1746":"def main(argv: Optional[Sequence[str]] = None) -\u003e int:",
-"1747":"    # Python shows DeprecationWarning only from __main__, which would hide",
-"1748":"    # the deprecated geodesic grid and dense evaluator from exactly the",
-"1749":"    # people running them. \"default\" prints each distinct one once.",
-"1750":"    import warnings",
-"1752":"    argv = list(sys.argv[1:] if argv is None else argv)",
-"1753":"    from tropoi.run.invocation import command_line",
-"1754":"    with command_line([\"tropoi\", *argv]):",
-"1755":"        return _dispatch(argv)",
-"1756":"",
+"1587":"    finalize_parser.add_argument(\"--out\", metavar=\"FILE.trop\",",
+"1588":"                                 help=\"The capsule of RUN_DIR and its FORK_DIRs\")",
+"1589":"    add_retention_argument(finalize_parser)",
+"1590":"    finalize_parser.set_defaults(_handler=_cmd_finalize)",
+"1591":"",
+"1603":"             \"(e.g. 'runs').\")",
+"1604":"    from tropoi.cli.experiment import add_source_arguments",
+"1605":"    add_source_arguments(inspect_parser)",
+"1606":"    inspect_parser.add_argument(\"--json\", action=\"store_true\",",
+"1607":"                                help=\"Experiments: the resolved document and \"",
+"1724":"        description=\"Terrain preparation. 'tropoi terrain prepare --help' \"",
+"1725":"                    \"lists the options.\")",
+"1726":"    terrain_cli.add_arguments(terrain_parser)",
+"1727":"",
+"1728":"    # tropoi gen",
+"1730":"        \"gen\", help=\"Generate a demo planet and save a summary plot.\",",
+"1731":"        description=\"Generate a demo planet and save a summary plot.\")",
+"1732":"    generate_planet.add_arguments(gen_parser)",
+"1733":"    gen_parser.set_defaults(_handler=_cmd_gen)",
+"1734":"",
+"1739":"        description=\"Clear CuPy's kernel cache and verify that the \"",
+"1740":"                    \"spherical-harmonics kernel recompiles.\")",
+"1741":"    clear_cache.add_arguments(recompile_parser)",
+"1742":"    recompile_parser.set_defaults(_handler=_cmd_recompile)",
+"1743":"",
+"1747":"def main(argv: Optional[Sequence[str]] = None) -\u003e int:",
+"1748":"    # Python shows DeprecationWarning only from __main__, which would hide",
+"1749":"    # the deprecated geodesic grid and dense evaluator from exactly the",
+"1750":"    # people running them. \"default\" prints each distinct one once.",
+"1751":"    import warnings",
+"1753":"    argv = list(sys.argv[1:] if argv is None else argv)",
+"1754":"    from tropoi.run.invocation import command_line",
+"1755":"    with command_line([\"tropoi\", *argv]):",
+"1756":"        return _dispatch(argv)",
 "1757":"",
-"1758":"def _dispatch(argv: list) -\u003e int:",
-"1759":"    if len(argv) \u003e= 2 and argv[0] == \"run\" and argv[1] not in _SOLVERS \\",
-"1760":"            and not argv[1].startswith(\"-\"):",
-"1761":"        from tropoi.cli import experiment as experiment_cli",
-"1762":"        return experiment_cli.run_command(argv[1:])",
-"1763":"    parser = build_parser()",
-"1764":"    args = parser.parse_args(argv)",
-"1765":"    handler = getattr(args, \"_handler\", None)",
-"1767":"        parser.print_help()",
-"1769":"    return int(handler(args) or 0)",
+"1758":"",
+"1759":"def _dispatch(argv: list) -\u003e int:",
+"1760":"    if len(argv) \u003e= 2 and argv[0] == \"run\" and argv[1] not in _SOLVERS \\",
+"1761":"            and not argv[1].startswith(\"-\"):",
+"1762":"        from tropoi.cli import experiment as experiment_cli",
+"1763":"        return experiment_cli.run_command(argv[1:])",
+"1764":"    parser = build_parser()",
+"1765":"    args = parser.parse_args(argv)",
+"1766":"    handler = getattr(args, \"_handler\", None)",
+"1768":"        parser.print_help()",
+"1770":"    return int(handler(args) or 0)",
 "198":"        \"--experiment\", type=str, default=None,",
 "199":"        help=\"Optional grouping name; runs go to \u003cout\u003e/\u003cexperiment\u003e/\u003crun_id\u003e/.\")",
 "200":"    add_retention_argument(parser)",
@@ -179145,7 +179145,7 @@ null,
 }
 },
 "meta":{
-"base_commit":"8478891346d9c5504831db4324a5df518b336a9d",
+"base_commit":"1b26d5639af492d85f248030e1f51a208c9a1d52",
 "call_depth":4,
 "command":"python -m tools.architecture.generate",
 "dynamic_import_sites":{
@@ -179190,7 +179190,7 @@ null,
 "max_sites":8,
 "package":"tropoi",
 "source_commit":null,
-"source_sha256":"ec9a1c224758e522d6dab6c4b29d1366d754f12ead907602b711ecfdaae4de6f",
+"source_sha256":"ad130c63d2a59918ea3ab029825d0ef93940a5eed7f22111b62528a7c9e82bf2",
 "source_status":"clean",
 "title":"current",
 "tool_version":"2.4.0",
@@ -179576,7 +179576,7 @@ null,
 [
 "function",
 38,
-1758,
+1759,
 1
 ],
 [
@@ -179672,7 +179672,7 @@ null,
 [
 "function",
 38,
-1746,
+1747,
 1
 ],
 [
@@ -279426,7 +279426,7 @@ null
 "int",
 "",
 [],
-1769
+1770
 ],
 "580":[
 "ThermoRecord",
@@ -282665,7 +282665,7 @@ null
 "argparse.ArgumentParser",
 "",
 [],
-1743
+1744
 ],
 "730":[
 "_check_block",
@@ -282883,7 +282883,7 @@ null
 "int",
 "",
 [],
-1755
+1756
 ],
 "740":[
 "save_initial_state",
@@ -400327,22 +400327,22 @@ null
 },
 [
 [
-1760,
+1761,
 "unresolved",
 "argv[1].startswith"
 ],
 [
-1764,
+1765,
 "unresolved",
 "parser.parse_args"
 ],
 [
-1767,
+1768,
 "unresolved",
 "parser.print_help"
 ],
 [
-1769,
+1770,
 "unresolved",
 "handler"
 ]

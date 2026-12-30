@@ -1478,7 +1478,7 @@
     "package": "tropoi",
     "src": "src",
     "working_tree": {
-      "base_commit": "8478891346d9c5504831db4324a5df518b336a9d",
+      "base_commit": "1b26d5639af492d85f248030e1f51a208c9a1d52",
       "generator": {
         "changes": [],
         "files": {
@@ -1516,7 +1516,7 @@
           "src/tropoi/cli/clear_cache.py": "9f214cd2654208e4478b65ee537d4bc7c7ccbb2b3ed3f87bc897d1ead0bbbbc4",
           "src/tropoi/cli/experiment.py": "38e808ab032dfafd2777a29316365e01c69fa335ed9f70a9e0a7dc9df051aee6",
           "src/tropoi/cli/generate_planet.py": "42e574c43ee331603bc9289b1422173b341139482c9261f300963f3d66444e9a",
-          "src/tropoi/cli/main.py": "18b4cef84c8073bce10d95ef8032d3031b20cef55a5b35e75643fb1d3fb5f1e9",
+          "src/tropoi/cli/main.py": "e9f42bae161eed274efbf327dc01cb11ee502e8cbba6ad4942d63efb53117ea3",
           "src/tropoi/cli/terrain.py": "040ca209c2096d99704976279d9d78e35f39e7f3070d8de7c66b9e2867ee3ae6",
           "src/tropoi/numerics/__init__.py": "5e943d348e1542e0569bc0af956ea6d41f3ac8a5ac1b3ee62086187c852af76b",
           "src/tropoi/numerics/cuda_libraries.py": "3f49ccd6f6409833b41714d55d3bfc57e69b07c4b4d86f73976a1c7bdeb7ae1b",
@@ -1787,7 +1787,7 @@
           "src/tropoi/temporal/tendencies/primitive_equations.py": "d9be647815c62660fa92d6d90047503ed447f9c563860a51d34636e9fb18f249",
           "src/tropoi/temporal/tendencies/shallow_water.py": "7ae521f2378824e89f88bc467fc99321d1ef4224b037c865137e076a601da3c8"
         },
-        "sha256": "ec9a1c224758e522d6dab6c4b29d1366d754f12ead907602b711ecfdaae4de6f",
+        "sha256": "ad130c63d2a59918ea3ab029825d0ef93940a5eed7f22111b62528a7c9e82bf2",
         "status": "clean"
       }
     }
