@@ -333,6 +333,7 @@ classDiagram
     c_tropoi_orepresentation_ovisual_ogpu__viewer_oclock_oClock : +using()
     c_tropoi_orepresentation_ovisual_ogpu__viewer_oclock_oClock : +why#95;seconds
     class c_tropoi_orepresentation_ovisual_ogpu__viewer_oclock_oSky["Sky (representation.visual.gpu#95;viewer.clock)"]
+    c_tropoi_orepresentation_ovisual_ogpu__viewer_oclock_oSky : +locked
     c_tropoi_orepresentation_ovisual_ogpu__viewer_oclock_oSky : +orbit
     c_tropoi_orepresentation_ovisual_ogpu__viewer_oclock_oSky : +phase()
     c_tropoi_orepresentation_ovisual_ogpu__viewer_oclock_oSky : +star()

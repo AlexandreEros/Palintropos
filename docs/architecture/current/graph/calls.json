@@ -30806,6 +30806,13 @@
       "type": "class"
     },
     {
+      "id": "tropoi.representation.visual.gpu_viewer.clock.Sky.locked",
+      "kind": "property",
+      "module": "tropoi.representation.visual.gpu_viewer.clock",
+      "qualname": "Sky.locked",
+      "type": "function"
+    },
+    {
       "id": "tropoi.representation.visual.gpu_viewer.clock.Sky.orbit",
       "kind": "property",
       "module": "tropoi.representation.visual.gpu_viewer.clock",

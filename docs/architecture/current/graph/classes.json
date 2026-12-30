@@ -3781,6 +3781,10 @@
       "members": [
         {
           "kind": "property",
+          "name": "locked"
+        },
+        {
+          "kind": "property",
           "name": "orbit"
         },
         {
