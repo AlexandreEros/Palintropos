@@ -6827,7 +6827,7 @@
     },
     {
       "kind": "call",
-      "source": "tropoi.representation.visual.gpu_viewer.clock.read_time",
+      "source": "tropoi.representation.visual.gpu_viewer.clock.day_note",
       "target": "tropoi.representation.visual.gpu_viewer.figures.tidy"
     },
     {
@@ -9478,6 +9478,16 @@
     {
       "kind": "instantiate",
       "source": "tropoi.representation.visual.gpu_viewer.opening.Opening.check",
+      "target": "tropoi.representation.visual.gpu_viewer.state.State"
+    },
+    {
+      "kind": "call",
+      "source": "tropoi.representation.visual.gpu_viewer.opening.Opening.note",
+      "target": "tropoi.representation.visual.gpu_viewer.clock.day_note"
+    },
+    {
+      "kind": "instantiate",
+      "source": "tropoi.representation.visual.gpu_viewer.opening.Opening.note",
       "target": "tropoi.representation.visual.gpu_viewer.state.State"
     },
     {
@@ -31097,6 +31107,13 @@
       "type": "function"
     },
     {
+      "id": "tropoi.representation.visual.gpu_viewer.clock.day_note",
+      "kind": "function",
+      "module": "tropoi.representation.visual.gpu_viewer.clock",
+      "qualname": "day_note",
+      "type": "function"
+    },
+    {
       "id": "tropoi.representation.visual.gpu_viewer.clock.read_time",
       "kind": "function",
       "module": "tropoi.representation.visual.gpu_viewer.clock",
@@ -33432,6 +33449,13 @@
       "kind": "method",
       "module": "tropoi.representation.visual.gpu_viewer.opening",
       "qualname": "Opening.check",
+      "type": "function"
+    },
+    {
+      "id": "tropoi.representation.visual.gpu_viewer.opening.Opening.note",
+      "kind": "method",
+      "module": "tropoi.representation.visual.gpu_viewer.opening",
+      "qualname": "Opening.note",
       "type": "function"
     },
     {

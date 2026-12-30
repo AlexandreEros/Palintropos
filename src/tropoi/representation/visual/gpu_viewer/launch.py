@@ -7,6 +7,7 @@ from __future__ import annotations
 
 import os
 import platform
+import sys
 from importlib import import_module
 from pathlib import Path
 
@@ -98,6 +99,9 @@ def launch(runs, options=None, opening=None) -> int:
     if start is not None:
         if opening is not None and not named:
             opening.check(infos[start])
+        note = opening.note(infos[start]) if opening is not None else ""
+        if note:
+            print(f"warning: {note}", file=sys.stderr, flush=True)
         window.run(infos, window.Options(**(options or {})), start=start, opening=opening)
     return 0
 

@@ -103,8 +103,8 @@ software, never a planetary result:
   and a label can be dragged to an axis, the timeline, the rows of slices or another slice. The line above
   the plot says what letting go gives. Every drop is also a few clicks in the menus.
 - **opt-in** — `tropoi viewer` writes times in the planet's sidereal days, or in orbits, hours, seconds or Earth days, and in
-  seconds where the run records no rotation. A typed time needs a unit (`5T_sid`, `12h`, `2earthd`): a bare `d` is refused, with the
-  reason. Other commands read times as before.
+  seconds where the run records no rotation. A typed time needs a unit (`5T_sid`, `12h`, `2earthd`); a plain `d` is the
+  planet's sidereal day, with a warning that says how long it is. Other commands read times as before.
 - **opt-in** — `tropoi viewer` draws lines over its maps (O): oriented streamfunction contours for
   vorticity, streamlines of the conservative wind for divergence, geopotential height in km,
   isobars in hPa or bar for ln pₛ, and moving streamlines of the full wind for wind speed.

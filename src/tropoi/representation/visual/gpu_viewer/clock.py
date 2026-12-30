@@ -2,7 +2,7 @@
 
 A planet has no day of 86 400 seconds. Times are written in sidereal days of the planet shown, T_sid = 2 pi / omega,
 or in a unit chosen in the window; where the run records no rotation, or its planet does not rotate, in seconds. A
-typed ``5d`` does not say whose day it means, and is refused with the ways of writing it that do (:func:`read_time`).
+typed ``5d`` is five sidereal days, as ``5T_sid`` is; :func:`day_note` tells the user, who may have meant 86 400 s.
 ``tropoi plot --at 5d`` is another command with a convention of its own (views.parse_time), which stays.
 
 The rotation is that of the dynamics: ``omega``, else the sidereal period of the planet. The place of the star is
@@ -162,22 +162,20 @@ class Clock:
 
 
 _TIME = re.compile(r"^\s*([-+]?(?:\d+\.?\d*|\.\d+)(?:[eE][-+]?\d+)?)\s*([A-Za-z_]*)\s*$")
+DAYS = ("d", "day", "days")         # the sidereal day, as T_sid
 
 
 def read_time(text, clock) -> float:
     """``2.5T_sid`` (sidereal days of this planet), ``3T_orb`` (its orbits), ``14.5earthd`` (86 400 s), ``12h``, ``3600s``
-    or ``3600`` in seconds. ``5d`` is refused: it does not say whose day."""
+    or ``3600`` in seconds. ``5d`` is ``5T_sid``."""
     match = _TIME.match(str(text))
     number, name = (match.group(1), match.group(2)) if match else ("", "")
     unit = name.lower()
-    if match and unit in ("d", "day", "days"):
-        v = float(number)
-        own = (f"{number}T_sid for sidereal days of this planet ({tidy(f'{clock.sky.day / HOUR:.4g}')} h each)" if clock.sky.day
-               else f"seconds or hours ({clock.why_seconds})")
-        raise ValueError(f"{text!r} does not say whose day it is: write {own}, {number}earthd for days of 86 400 s, "
-                         f"or {v * 24:g}h for the same in hours")
+    if match and unit in DAYS:
+        unit = "t_sid"
     if match and unit == "t_sid" and not clock.sky.day:
-        raise ValueError(f"{clock.why_seconds}, so it has no sidereal day: write the time in seconds, 3600s, or hours, 12h")
+        raise ValueError(f"{clock.why_seconds}, so it has no sidereal day: write the time in seconds, 3600s, hours, 12h, "
+                         f"or days of 86 400 s, {number}earthd")
     if match and unit == "t_orb" and not clock.sky.orbit:
         raise ValueError("this run does not record an orbit: write the time in seconds, 3600s, or hours, 12h")
     known = {u.typed.lower(): u.seconds for u in clock.units()} | {"": 1.0}
@@ -186,4 +184,12 @@ def read_time(text, clock) -> float:
     return float(number) * known[unit]
 
 
-__all__ = ["Clock", "Sky", "Unit", "configuration_of", "read_time", "sky_of"]
+def day_note(texts, clock) -> str:
+    """What to know when one of the times ``texts`` is typed with a plain d; empty when none is."""
+    matches = [_TIME.match(text) for text in texts]
+    if not clock.sky.day or not any(m and m.group(2).lower() in DAYS for m in matches):
+        return ""
+    return f"d is read as this planet's sidereal day (T_sid), {tidy(f'{clock.sky.day / HOUR:.4g}')} h; for days of 86 400 s write earthd"
+
+
+__all__ = ["Clock", "Sky", "Unit", "configuration_of", "day_note", "read_time", "sky_of"]
