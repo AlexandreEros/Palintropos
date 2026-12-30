@@ -150,7 +150,7 @@ the long forced runs ([SEMI_IMPLICIT.md](src/tropoi/temporal/SEMI_IMPLICIT.md)).
 | Core | Command | Prognostic state | Evidence so far | Limits |
 |---|---|---|---|---|
 | **Barotropic vorticity (BVE)** | `tropoi run bve` | relative vorticity | RH4 traveling wave on both grids; conservation and rotation-equivalence tests | Single layer, non-divergent. Optional Laplacian viscosity has no stability control of its own |
-| **Rotating shallow water (SWE)** | `tropoi run swe` | vorticity, divergence, perturbation thickness geopotential | Linear gravity-wave dispersion, Williamson 2, exact lake at rest over terrain, Williamson 5 compared with an external model | Inviscid, single layer. Terrain is an analytic Gaussian mountain, the benchmark cone, or imported from an elevation file through a saved initial state ([TERRAIN_IMPORT.md](src/tropoi/spatial/terrain/IMPORT.md)) |
+| **Rotating shallow water (SWE)** | `tropoi run swe` | vorticity, divergence, perturbation thickness geopotential | Linear gravity-wave dispersion, Williamson 2, exact lake at rest over terrain, Williamson 5 compared with an external model; [cases 1–7 measured](docs/validation/williamson-suite.md) | Single layer; optional ∇⁴ damping. Terrain is an analytic Gaussian mountain, the benchmark cone, or imported from an elevation file through a saved initial state ([TERRAIN_IMPORT.md](src/tropoi/spatial/terrain/IMPORT.md)) |
 | **Dry hydrostatic primitive equations (PE)** | `tropoi run pe` (RK4); `python -m tropoi.run.held_suarez` (HS experiment) | per-level vorticity, divergence, temperature; ln surface pressure | Exact rest; smooth short evolution; analytic orographic balance (to roundoff on the Gauss grid); Held–Suarez forced climate, 1200 days at T42L20: all three acceptance tiers passed with the benchmark-specific driver ([STATUS.md](docs/held_suarez/STATUS.md)); not yet evaluated through the general framework ([reproducibility audit](docs/validation/REPRODUCIBILITY-AUDIT.md)) | Fixed user-chosen step, no CFL controller, no energy-conservation claim. Forcing is Held–Suarez only (Newtonian relaxation + Rayleigh friction, ∇⁸ hyperdiffusion); no moisture; radiation only through the radiative experiment driver |
 
 Two further drivers build on these cores and on the shared physics:
@@ -299,7 +299,7 @@ extends another:
 tropoi list experiments              # what can be run: BVE, SWE, PE, Held–Suarez, radiative, airless
 tropoi inspect earth-gray-dry        # the resolved configuration, before anything runs (no CUDA)
 tropoi run rh4                       # one-day Rossby–Haurwitz wave-4 validation configuration
-tropoi run williamson5               # Williamson 5 at T42
+tropoi run williamson5               # Williamson 5 at T42; williamson1, 2-tilted, 3, 4 and 6 are there too
 tropoi run earth-gray-dry --duration "10 d"              # gray-radiation dry Earth, checkpointed
 tropoi run rh4 --set planet.rotation_period="12 h"       # change one physical input
 tropoi run my_planet.toml            # a document of your own (extends = "earth-gray-dry", ...)

@@ -1,6 +1,6 @@
 # The Rotating Shallow-Water Core
 
-This document describes the inviscid rotating shallow-water dynamical core
+This document describes the rotating shallow-water dynamical core
 implemented in `temporal/tendencies/shallow_water.py` + `run/swe/`, including its optional
 fixed bottom topography (`spatial/terrain/topography.py`). It coexists with the
 barotropic-vorticity (BVE) core: both share the spherical-harmonic
@@ -73,8 +73,8 @@ transports the fluid thickness. Since `φ_s` is time-independent and
 band-limited, `−∇²φ_s` is a constant, exact, diagonal spectral term that is
 precomputed once — the flat-bottom code path is bit-for-bit unchanged.
 
-An optional scale-selective hyperdiffusion `−ν₄∇⁴` (constructor parameter,
-default 0, not exposed on the CLI) may be applied to all three prognostics;
+An optional scale-selective hyperdiffusion `−ν₄∇⁴` (`--hyperdiffusion`,
+default 0) may be applied to all three prognostics;
 its eigenvalue `−ν₄ (l(l+1)/a²)²` is exactly zero at l = 0, so it can never
 modify the conserved monopoles. With a non-flat bottom the φ component
 damps the **free-surface anomaly** `φ + φ_s'` (φ_s' = mean-removed φ_s)
@@ -219,8 +219,8 @@ scheduler.
 ## Adaptive timestep (CFL)
 
 The timestep controller is unchanged and model-independent
-(`temporal/integration.py::advective_cfl_timestep`, ceiling `0.5·L/s_max` with the
-geometry-owned length scale `L`); only the characteristic-speed estimate is
+(`temporal/integration.py::advective_cfl_timestep`, ceiling `C·L/s_max` with the
+geometry-owned length scale `L` and `C` = 0.5 unless `--cfl` changes it); only the characteristic-speed estimate is
 model-specific. The shallow-water model supplies
 
 ```
@@ -353,8 +353,10 @@ tropoi run swe --scenario williamson5 --backend gauss-latlon `
                --nlat 64 --nlon 128 --l-max 42 --days 15 --n-snapshots 4
 ```
 
-The run is inviscid (no hidden damping; the SWE CLI exposes no
-hyperdiffusion). Validation layers: exact spectral setup tests, projection
+The same case can be composed from explicit inputs, `--scenario solid_body`
+over `--topography cone` ([command](../../../../docs/validation/williamson-suite.md)).
+
+The run is inviscid. Validation layers: exact spectral setup tests, projection
 characterization, short-run conservation envelopes (measured for the
 canonical 2026-07-29 IC: 6 h GL `l_max=21` energy drift `-4.6e-9`,
 potential enstrophy `-1.0e-6`; geodesic 3 h `+1.1e-7` / `-8.2e-8`), and
@@ -467,17 +469,35 @@ historical invariant-drift, CFL, and norm figures.
   a mountain-flow run; 4th-order timestep convergence of a mountain-flow
   case; no host-device topography transfers in the tendency loop.
 
+## Tilted axis, prescribed wind and forcing
+
+- **Axis.** With the planet's axis at an angle `α` from the coordinate pole,
+  towards longitude 180, `f = 2Ω(sin φ cos α − cos λ cos φ sin α)`, held
+  exactly as `f_10 = 2Ω cos α √(4π/3)` and `f_11 = Ω sin α √(8π/3)`.
+  The physics does not change; the grid and the truncation see the same flow
+  from another side.
+- **Prescribed wind.** `ζ` and `δ` keep their initial values and only
+  `∂φ/∂t = −v·∇φ − (Φ₀ + φ)δ` is integrated. The thickness acts on nothing,
+  so its positivity is not required and `sqrt(Φ)` is left out of the CFL speed.
+- **Forcing.** An explicit function of time added to the tendency and
+  evaluated at the time of each RK4 stage. `translating_low` is the forcing
+  of Williamson case 4: evaluated from analytic expressions in momentum form,
+  turned once into vorticity and divergence, and then carried east by the
+  phase `exp(−i m u₀ t / a)`.
+
 ## Current limitations
 
-- The core is single-layer, inviscid and unforced; explicit RK4 includes a
+- The core is single-layer. It is inviscid unless `--hyperdiffusion` is set,
+  and its only forcing is that of Williamson case 4. Explicit RK4 includes a
   gravity-wave CFL ceiling but has no semi-implicit gravity-wave treatment.
 - Terrain is fixed and band-limited. Flat, Gaussian, Williamson-5 conical,
   imported raster and sampled/function terrain are supported. Narrow or
   underresolved terrain may fail the projection gate; spectral ripples are
   measured rather than hidden. PE also supports terrain, with a different
   band-limit rule ([PE guide](../../run/pe/GUIDE.md#surface-topography)).
-- Williamson cases 2 and 5 are implemented. Cases 1, 3, 4, 6, 7 and the
-  Galewsky unstable-jet benchmark are not claimed as completed validation.
+- The [Williamson suite](../../../../docs/validation/williamson-suite.md)
+  records what has been measured for cases 1 to 7. The Galewsky unstable-jet
+  benchmark has not been run.
 - The Gauss backend is the quadrature reference; geodesic residuals are set
   by approximate quadrature. Stored-state/nonlinear-cut mismatch prevents a
   general invariant-conservation guarantee.
