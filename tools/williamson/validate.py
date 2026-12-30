@@ -47,8 +47,14 @@ class Run:
         self.path, self.config, self.commit = path, c, head["code"]["commit"]
         self.l_max, self.cut = c["lmax"], 2 * c["lmax"] // 3
         from tropoi.spatial.specification import PlanetSpec
-        planet = (PlanetSpec.from_dict(c["planet"]) if "planet" in c
-                  else PlanetSpec.earth_like(c["day_hours"], c["radius_earth_units"]))
+        if "planet" in c:
+            planet = PlanetSpec.from_dict(c["planet"])
+        elif c["scenario"] == "williamson5":       # the scenario implies the paper's sphere
+            from tropoi.spatial.williamson5 import W5_RADIUS_M
+            planet = PlanetSpec.ideal_sphere(c["radius_earth_units"] * W5_RADIUS_M,
+                                             c["day_hours"] * 3600.0)
+        else:
+            planet = PlanetSpec.earth_like(c["day_hours"], c["radius_earth_units"])
         self.sphere = Sphere(planet.dynamical_radius_m, planet.angular_velocity_rad_s,
                              c["gravity"], math.radians(c.get("axis_angle_deg", 0.0)))
         self.zeta, self.delta = state[:, 0], state[:, 1]

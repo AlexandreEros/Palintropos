@@ -7,6 +7,7 @@ wrong sign, a wrong rotation or a dropped forcing term shows up at O(1).
 from __future__ import annotations
 
 import math
+from pathlib import Path
 
 import numpy as np
 import pytest
@@ -16,6 +17,7 @@ from tropoi.spatial.truncation import product_truncation_cut
 from tropoi.spatial.williamson_flows import (FLOWS, Sphere, coriolis, mean_height,
                                              resolve_parameters, translating_low_forcing)
 
+ROOT = Path(__file__).resolve().parents[1]
 RADIUS, OMEGA, GRAVITY = 6.37122e6, 7.292e-5, 9.80616
 _WEIGHTS = {1: 4 / 5, 2: -1 / 5, 3: 4 / 105, 4: -1 / 280}
 
@@ -300,3 +302,18 @@ def test_the_forcing_follows_the_low():
     found = cp.asnumpy(model.forcing(t))
     for a, b in zip(found, expected):
         np.testing.assert_allclose(a, b, atol=1e-6 * np.abs(b).max())
+
+
+def test_the_validator_reads_the_planet_of_the_named_case_5():
+    """``williamson5`` implies the paper's sphere, which its record does not repeat; mass
+    and energy then keep the change the run's own report gives over 15 days."""
+    from tools.williamson.validate import Run, invariants
+
+    run = Run(ROOT / "examples" / "W5.trop")
+    assert run.sphere.radius == 6.37122e6
+    assert run.sphere.omega == pytest.approx(7.292e-5, rel=1e-15)
+    keep = [0, -1]
+    run.times, run.zeta, run.delta, run.h = (x[keep] for x in (run.times, run.zeta, run.delta, run.h))
+    mass, energy, _ = invariants(run)[-1]
+    assert abs(mass) < 1e-14
+    assert energy == pytest.approx(-7.92e-7, rel=0.01)
