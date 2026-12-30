@@ -30,7 +30,7 @@ flowchart TD
         n_tropoi_otemporal_otendencies["temporal.tendencies (6 modules)"]
     end
     subgraph g_spatial["layer spatial"]
-        n_tropoi_ospatial["spatial (11 modules)"]
+        n_tropoi_ospatial["spatial (12 modules)"]
         n_tropoi_ospatial_ogrids["spatial.grids (8 modules)"]
         n_tropoi_ospatial_oinitialization["spatial.initialization (3 modules)"]
         n_tropoi_ospatial_onative["spatial.native (1 module)"]
@@ -182,7 +182,7 @@ flowchart TD
     n_tropoi_orun_oswe -->|3| n_tropoi_otemporal
     n_tropoi_orun_oswe -->|1| n_tropoi_otemporal_otendencies
     n_tropoi_ospatial -->|6| n_tropoi_ospatial_ogrids
-    n_tropoi_ospatial -->|1| n_tropoi_ospatial_onative
+    n_tropoi_ospatial -->|2| n_tropoi_ospatial_onative
     n_tropoi_ospatial -->|1| n_tropoi_ospatial_ooperators
     n_tropoi_ospatial -->|3| n_tropoi_ospatial_oterrain
     n_tropoi_ospatial -->|2| n_tropoi_ospatial_otransforms
@@ -191,7 +191,7 @@ flowchart TD
     n_tropoi_ospatial_oinitialization -->|2| n_tropoi_ospatial_ostates
     n_tropoi_ospatial_oinitialization -.->|"2 up, type-only"| n_tropoi_otemporal_otendencies
     n_tropoi_ospatial_onative -->|1| n_tropoi_onumerics_onative
-    n_tropoi_ospatial_ooperators -->|3| n_tropoi_ospatial
+    n_tropoi_ospatial_ooperators -->|4| n_tropoi_ospatial
     n_tropoi_ospatial_ooperators -->|1| n_tropoi_ospatial_ogrids
     n_tropoi_ospatial_ooperators -->|2| n_tropoi_ospatial_otransforms
     n_tropoi_ospatial_oterrain -.->|"1, type-only"| n_tropoi_ospatial_otransforms

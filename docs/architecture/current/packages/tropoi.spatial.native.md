@@ -25,7 +25,7 @@ flowchart LR
     end
     p_tropoi_onumerics_onative["package numerics.native"]
     p_tropoi_ospatial["package spatial"]
-    p_tropoi_ospatial -->|1| n_tropoi_ospatial_onative_olibrary
+    p_tropoi_ospatial -->|2| n_tropoi_ospatial_onative_olibrary
     n_tropoi_ospatial_onative_olibrary -->|1| p_tropoi_onumerics_onative
     classDef other fill:none,stroke-dasharray:3 3
     class p_tropoi_onumerics_onative other
