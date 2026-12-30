@@ -1,0 +1,69 @@
+{
+ "basis": "fork",
+ "checkpoint": "/content/w/parent/dev-thai-ben2-ck-layer-linear-sand-9899fb49/checkpoints/checkpoint-s000109800.npz",
+ "checkpoint_sha256": "01d0db003ee7ec0196f95e173a769aff674b5ca9f991361773fca109f3c676d8",
+ "classification": "new trajectory (fork)",
+ "code": {
+  "git_commit": "eb8e139d1548edc9bf4d24e3cfdd025c7341e47d",
+  "git_dirty": false
+ },
+ "config_differences": {
+  "days": [
+   976,
+   920
+  ]
+ },
+ "config_sha256": "9995318a7b9d9e86e8a4d924fea5866f2e8605fe3da6ee310b60475c5d3e2435",
+ "day": 915.0,
+ "environment": {
+  "cuda_driver": 13000,
+  "cuda_runtime": 13000,
+  "cupy": "14.0.1",
+  "device": "Tesla T4",
+  "numpy": "2.4.6",
+  "platform": "Linux-6.6.159+-x86_64-with-glibc2.39",
+  "python": "3.13.18"
+ },
+ "environment_differences": [],
+ "experiment": {
+  "execution_sha256": "9899fb49c596c0c41c435bb7c44e4f5dfb7097a7a501d67c662c916f797eb54f",
+  "name": "dev-thai-ben2-ck-layer-linear-sand",
+  "record_sha256": "f728ec4bb06fd53815849aa70404c3b685e309a5acb464534a5d1580a4a01546"
+ },
+ "last_checkpoint_step": 110400,
+ "meta_sha256": "310b742659f87fe29e3b6dab2fd2cd6510d0e3980ad36cbf7544c3d3260cfe9b",
+ "not_in_parent": [
+  "coupling/budget/substrate_geothermal"
+ ],
+ "note": "A new trajectory from the parent's restart state. It is not a replay and was not compared with the parent's later outputs. The daily series before this step are the parent's, and so is what the time means had accumulated by then unless 'restarted' lists them.",
+ "parent_code": {
+  "git_commit": "d85f607f9c3f9e929f31313a0a3351d1e4b49f7c",
+  "git_dirty": false
+ },
+ "parent_environment": {
+  "cuda_driver": 13000,
+  "cuda_runtime": 13000,
+  "cupy": "14.0.1",
+  "device": "Tesla T4",
+  "numpy": "2.4.6",
+  "platform": "Linux-6.6.159+-x86_64-with-glibc2.39",
+  "python": "3.13.18"
+ },
+ "parent_transform": {
+  "transform_backend": "separable",
+  "transform_evaluator": "SeparableGaussSphericalHarmonics"
+ },
+ "radiation_first_state": 0,
+ "restarted": [
+  "time means"
+ ],
+ "run_dir": "/content/w/parent/dev-thai-ben2-ck-layer-linear-sand-9899fb49",
+ "run_name": "dev-thai-ben2-ck-layer-linear-sand-9899fb49",
+ "schema": "palintropos.run-fork/1",
+ "step": 109800,
+ "transform": {
+  "transform_backend": "separable",
+  "transform_evaluator": "SeparableGaussSphericalHarmonics"
+ },
+ "verified_replay": false
+}
