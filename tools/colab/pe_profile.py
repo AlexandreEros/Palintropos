@@ -205,6 +205,8 @@ def instrument(run, rec) -> list:
         done.append("so.vector_curl_div_spectral_batch")
     rec.patch(stepper, "tendency", "dynamics.tendency")
     rec.patch(stepper.solver, "advance", "dynamics.implicit_solve")
+    if getattr(stepper, "_native", None) is not None:      # instead of the two above
+        rec.patch(stepper._native, "step", "dynamics.native_step")
     coupling = getattr(run, "coupling", None)
     if coupling is not None:
         rec.patch(coupling.physics, "compute", "physics.radiation_and_boundary")
