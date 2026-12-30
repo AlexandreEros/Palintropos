@@ -4,6 +4,7 @@ from __future__ import annotations
 import itertools
 import math
 from dataclasses import replace
+from types import SimpleNamespace
 from pathlib import Path
 
 import numpy as np
@@ -184,3 +185,24 @@ def test_the_star_and_the_orbit_of_a_planet_that_is_not_locked_on_a_circle(name)
     assert len(seen) > 1, "it moves"
     s.set_role("time", "x")
     assert globe.star(s) is None and "Substellar point: at one time only" in Planet.sky_text(s)
+
+
+def test_a_star_that_comes_back_to_the_same_places_is_not_still():
+    """101 spins per orbit: at whole hundredths of the orbit the star is always over the same point."""
+    for spins, still in ((101, False), (1, True)):
+        spec = dict(kind="orbital", stellar_constant=1000.0, period=100 * DAY, spin=dict(spins_per_orbit=spins, subsolar_longitude_at_epoch_deg=0.0))
+        s = State(replace(BEN2, sky=sky_of(dict(omega=2 * math.pi * spins / (100 * DAY), insolation=spec))))
+        s.set_role("time", "x")
+        assert (globe.star(s) is not None) == still
+
+
+def test_the_globe_is_drawn_again_for_another_run():
+    """Two runs of one planet, with the same times, selection and limits."""
+    s, lay = State(BEN2), dict(kind="field", panels=None)
+    st = dict(on_globe=True, last_lims=(0.0, 1.0), style="fill", lines=False, smooth=False, view=(20.0, 30.0), orbit=True, archive=0)
+    piece = Planet(None, SimpleNamespace(open=True, panel=None, globe=None), SimpleNamespace(s=s, st=st))
+    fr = dict(lay=lay, sel=s.selection())
+    first = piece.signature(fr, None)
+    assert piece.signature(fr, None) == first
+    st["archive"] = 1
+    assert piece.signature(fr, None) != first

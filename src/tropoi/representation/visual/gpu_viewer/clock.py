@@ -47,6 +47,13 @@ class Sky:
         """The period of the orbit (s), or None."""
         return self.light.period_s if self.light is not None else None
 
+    @property
+    def locked(self) -> bool:
+        """The star stands still over one point: a circular orbit in the plane of the equator, and one spin in each orbit."""
+        if not self.turning or self.light.eccentricity or self.light.obliquity_deg:
+            return False
+        return abs(self.light.rotation.angular_speed / self.light.mean_motion - 1) < 1e-9
+
     def star(self, t) -> tuple | None:
         """(latitude, longitude) in degrees of the point below the star at ``t`` seconds; None where that is unknown."""
         if not self.turning:

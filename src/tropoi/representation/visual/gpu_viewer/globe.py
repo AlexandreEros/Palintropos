@@ -354,8 +354,7 @@ def star(s) -> tuple | None:
     if s.role["time"] == "slice" and not s.periodic:
         t = s.info.times
         return tuple(round(v, 2) for v in sky.star(float(np.interp(s.value["time"], np.arange(t.size), t))))
-    first, *later = (sky.star(x * sky.orbit) for x in (0, 0.21, 0.55))
-    return first if all(np.allclose(first, other, atol=1e-6) for other in later) else None
+    return sky.star(0) if sky.locked else None
 
 
 def scene(s, drawn=True) -> tuple:

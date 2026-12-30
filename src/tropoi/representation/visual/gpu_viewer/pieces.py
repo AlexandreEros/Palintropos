@@ -593,7 +593,7 @@ class Planet(Piece):
         scene, text = globe.scene(s, drawn)
         key = None
         if drawn and (scene.surface in ("map", "turned") or scene.wall):
-            key = repr(fr["sel"]), st.get("last_lims"), st["style"], st["lines"], st["smooth"]
+            key = st["archive"], repr(fr["sel"]), st.get("last_lims"), st["style"], st["lines"], st["smooth"]
         return at.panel, at.globe, tuple(round(v, 1) for v in st["view"]), scene, text, key, st["on_globe"], st["orbit"], self.sky_text(s), self.phase(s)
 
     @staticmethod
