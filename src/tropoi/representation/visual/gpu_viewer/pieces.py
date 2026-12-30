@@ -9,15 +9,11 @@ import re
 import textwrap
 
 import numpy as np
-from pyglet import gl
-
-import pyglet
 
 from . import cascade, contours, display, globe, icons, menus, overlays, periods
 from . import dimensions as dim
-from .catalog import COORDS
 from .figures import WIDE, exponent, latitude_text, limit_text, longitude_text, surface_unit, unit_text, with_unit
-from .layout import Box, chip_width, middle
+from .layout import Box, chip_width
 from .overlays import LINES
 from .surfaces import SURFACES
 from .theme import ACCENT, BACKGROUND, BORDER, COORDINATE, DIM, ON_ACCENT, PANEL, PLOT, RAISED, SOFT, TEXT, WELL
