@@ -31,6 +31,8 @@ def value_text(s, c) -> tuple:
     info, v = s.info, s.value[c]
     if c == "frequency":
         f = s.frequency()
+        if f == 0:
+            return "Mean", "of the window"
         way = "" if not s.spectral else "eastward, " if f > 0 else "westward, "
         return periods.period_text(1 / abs(f), long=True), f"{way}{small(abs(f) * DAY)} per day"
     if c == "time" and s.periodic:             # the place of the window
@@ -75,9 +77,10 @@ def range_text(s, c) -> str:
     if c == "frequency":
         if not s.limited(c):
             return "every period"
-        a, b = (v if v else s.slowest() for v in s.rng[c])
+        shown = s.has_mean and s.role[c] in ("x", "y")
+        a, b = (v if v or shown else s.slowest() for v in s.rng[c])
         way = [" W" if v < 0 else " E" for v in (a, b)] if s.spectral else ["", ""]
-        return " to ".join(periods.period_text(1 / abs(v)) + w for v, w in zip((a, b), way))
+        return " to ".join(periods.period_text(1 / abs(v)) + w if v else "mean" for v, w in zip((a, b), way))
     a, b = s.rng[c]
     if c == "vertical":
         return f"{small(a)} to {small(b)}" + ({"depth": " m", "level": " hPa"}.get(s.info.vertical, ""))
@@ -131,11 +134,12 @@ def title(s) -> tuple:
     """(name, symbol) of what the plot shows."""
     of = SPECTRA[s.quantity] if s.spectral else s.q
     name, symbol = of.name, SYMBOLS.get(of.id, of.symbol)
+    what = " of its temporal mean" if s.role["frequency"] == "slice" and s.frequency() == 0 else " of its oscillations"
     if s.spectral:
         name += ": energy spectrum" if of.ke else ": power" if s.spec_value == "power" else ": coefficients"
-        name += " of its oscillations" * s.periodic
+        name += what * s.periodic
     elif s.periodic:
-        name += {"power": ": power of its oscillations", "amplitude": ": amplitude of its oscillations",
+        name += {"power": f": power{what}", "amplitude": f": {'magnitude' if 'mean' in what else 'amplitude'}{what}",
                  "coherence": f": coherence with {point_text(s).partition(', ')[0]}"}[s.spec_value]
     return name, symbol
 
@@ -177,7 +181,7 @@ def description(s, plan) -> str:
     for c in COORDS:
         if role[c] == "slice":
             text, note = value_text(s, c)
-            parts.append(text[0].lower() + text[1:] if c == "time" else f"period {text}" + ", " * s.spectral + note.partition(",")[0] * s.spectral
+            parts.append(text[0].lower() + text[1:] if c == "time" else "temporal mean" if text == "Mean" else f"period {text}" + ", " * s.spectral + note.partition(",")[0] * s.spectral
                          if c == "frequency" else text)
             if c == "time" and s.periodic:
                 parts[-1] += f" ({note})"
@@ -214,9 +218,17 @@ def wave_notes(s) -> list:
         point = point_text(s).partition(", ")[2]
         if point and not (s.role["vertical"] == "slice" and s.value["vertical"] == s.reference["vertical"]):
             out.append(f"point at {point}")
-        out.append(f"chance level {periods.chance(w.starts.size, w.overlap):.2f}")
+        level, slow = f"{periods.chance(w.starts.size, w.overlap):.2f}", np.abs(w.f) * w.length < 2 - 1e-9
+        out.append("no chance level" if slow.all() else      # its count of windows is not that of slower oscillations
+                   f"chance {level} to {periods.period_text(w.length / 2)}" if slow.any() else f"chance level {level}")
+    elif w.f.size == 1 and w.f[0] == 0:
+        out += ["phase 0° where positive, 180° where negative"] * (s.spec_value == "amplitude" and not s.spectral)
     elif s.spec_value == "amplitude":
         out.append(f"phase on day {days(w.middle)}")
+    if s.detrend:
+        out.append("less mean and trend")
+    elif s.role["frequency"] == "slice" and 0 < abs(w.f[0]) * w.length < 1 - 1e-9:
+        out.append(f"{abs(w.f[0]) * w.length:.2g} cycle seen")
     return out
 
 
@@ -241,7 +253,7 @@ def samples(lay, sel=None) -> str:
     kinds = dict(time="windows" if waves else "saved states", frequency="periods", vertical="native levels", degree="degrees", order="orders")
     of = [sp["along"] + "s" if sp.get("along") else kinds.get(sp["coordinate"], "native nodes" if sp.get("native") else "")
           for sp in specs]
-    n = [str(sp["positions"].size) for sp in specs]
+    n = [str(sp["positions"].size - (sp.get("mean") is not None)) for sp in specs]
     if sel is not None and surface(sel):
         return f"{' × '.join(n)} samples, linear in ln σ" + (
             " · grey: outside the levels · brown: underground" if len(specs) == 2 else "")
@@ -277,13 +289,14 @@ def row_text(s, c) -> str:
         return ("This quantity" if s.archive.nlev else "This run") + " has no vertical coordinate"
     if role == "slice":
         text, note = value_text(s, c)
-        way = f" {note[0].upper()}" if c == "frequency" and s.spectral else ""       # E or W
+        way = f" {note[0].upper()}" if c == "frequency" and s.spectral and s.frequency() else ""       # E or W
+        text = "Mean of the window" if text == "Mean" else text
         return text + way + ("" if s.track != c else ", playing" if s.playing == c else ", on track")
     if role == "reduce" or c == "time":
         return range_text(s, c)
     axis = "Horizontal axis" if role == "x" else "Vertical axis"
     if c == "frequency":
-        return range_text(s, c) if s.limited(c) else f"Every period to {periods.period_text(1 / s.slowest())}"
+        return range_text(s, c) if s.limited(c) else "Mean, periods" * s.has_mean + "Every period" * (not s.has_mean) + f" to {periods.period_text(1 / s.slowest())}"
     if s.coord(c) != c:
         return f"{axis}, {int(s.quantity == 'kinetic_energy' and s.coord(c) == 'degree')} to {s.info.l_max}"
     if c == "vertical":

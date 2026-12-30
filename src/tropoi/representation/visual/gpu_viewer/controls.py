@@ -30,9 +30,9 @@ KEYS = dict(SPACE="do_play", RIGHT="do_step_on", LEFT="do_step_back", UP="do_sel
             R="do_whole_range", V="do_sigma_scale", C="do_contours", O="do_lines", M="do_smooth",
             B="do_whole_band", P="do_mass", D="do_domain", F="do_frequency", Z="do_vertical", E="do_phase", G="do_log", L="do_layout",
             PLUS="do_faster", EQUAL="do_faster", NUM_ADD="do_faster", MINUS="do_slower", NUM_SUBTRACT="do_slower",
-            S="do_save", H="do_help", ESCAPE="do_quit")
+            S="do_save", T="do_detrend", H="do_help", ESCAPE="do_quit")
 #: buttons that do what a key does
-SWITCHES = dict(frequency="do_frequency", lines="do_lines", smooth="do_smooth", mass="do_mass", log="do_log", sigma="do_sigma_scale",
+SWITCHES = dict(frequency="do_frequency", detrend="do_detrend", lines="do_lines", smooth="do_smooth", mass="do_mass", log="do_log", sigma="do_sigma_scale",
                 snap="do_snap", other_side="do_other_side", whole_band="do_whole_band", blend="do_blend",
                 faster="do_faster", slower="do_slower", layout="do_layout", save="do_save", help="do_help")
 #: the keys that end the typing of a number
@@ -192,6 +192,13 @@ class Controls:
     def do_frequency(self, shift):
         s = self.s
         return s.set_frequency(not s.periodic)
+
+    def do_detrend(self, shift):
+        """Windows as they are, or less their mean and line of best fit."""
+        s = self.s
+        if not s.periodic:
+            return "a mean and a trend are removed from windows of oscillations in time (F)"
+        s.detrend = not s.detrend
 
     def do_phase(self, shift):
         s = self.s

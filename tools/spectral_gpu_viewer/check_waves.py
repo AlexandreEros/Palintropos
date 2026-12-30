@@ -68,6 +68,47 @@ class Waves(Texts):
         self.press(key.SPACE)
         assert s.playing is None
 
+        self.slide("track", 0.5, 0.0)              # the mean, at the end of the track, against the time mean
+        self.draw(3)
+        assert s.frequency() == 0 and st["msg"] == ""
+        sel = s.selection()
+        got = st["eng"].fetch(st["eng"].evaluate({**sel, "scale": "linear"}, st["lay"]["points"])[0]).astype(float)
+        plain = {k: v for k, v in sel.items() if k not in ("frequency", "value", "scale")}
+        want = st["eng"].fetch(st["eng"].evaluate(plain, st["lay"]["points"])[0]).astype(float) ** 2
+        self.log(f"the mean at the end of the track: its power is the time mean's square to {np.nanmax(np.abs(got - want)) / np.nanmax(want):.2g}")
+        self.press(key.T)
+        self.draw(3)
+        assert s.detrend and s.frequency() == s.slowest() and s.selection()["detrend"]
+        assert "less mean and trend" in self.text("about", "about")
+        gone = st["dial"]
+        self.look("detrended")
+        self.click("detrend")
+        self.draw(3)
+        s.spec_value = "amplitude"
+        shared = []
+        for cycles in (9, 0, 9, 0.5, 1.3, 9):      # limits of its own below two cycles; above, those of the periods told apart
+            s.value["frequency"] = cycles / (s.states * s.dt)
+            self.draw(3)
+            self.look(f"{cycles} cycles")
+            top = float(np.nanmax(st["eng"].fetch(st["eng"].evaluate(s.selection(), st["lay"]["points"])[0])[0]))
+            self.log(f"  {cycles} cycles in the window: largest magnitude {top:.3g}, upper limit {st['sweep'][1]:.3g}")
+            shared += [st["sweep"]] * (cycles == 9)
+            assert cycles >= 2 or 0.8 < st["sweep"][1] / top < 1.01, (cycles, top, st["sweep"])     # a coarser sample of the map
+        assert shared[0] == shared[1] == shared[2], shared       # none kept from the mean or a slow one
+        s.set_role("frequency", "x")               # a range with the mean alone
+        for last in (0.0, 0.4 * s.slowest()):
+            for mode in ("sweep", "frame"):
+                s.rng["frequency"], self.disp()["mode"] = [0.0, last], mode
+                self.draw(3)
+                assert not st["msg"] and st["lay"]["x"]["positions"].tolist() == [0], (last, mode, st["msg"])
+        self.disp()["mode"] = "sweep"
+        s.rng["frequency"] = s.full_ranges()["frequency"]
+        s.set_role("frequency", "slice")
+        s.chosen.update(latitude="y", longitude="x")
+        self.draw(3)
+        assert not s.detrend and st["dial"][0].size == gone[0].size + 1
+        s.set_frac("frequency", 0.5)
+
         self.slide("window", 0.9, 0.3)             # a shorter window: several of them, or one that slides
         self.draw(2)
         n = s.states

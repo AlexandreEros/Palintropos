@@ -2,7 +2,7 @@
 GPU or CuPy. The transforms on the GPU: ``tools/spectral_gpu_viewer/run.sh periods``.
 
 The tolerances are of rounding in double precision; the identities are those of a Hann window of period-sampled
-oscillations, whose transform has three terms.
+oscillations, whose transform has three terms. What is fitted at each frequency is compared with NumPy's least squares.
 """
 from __future__ import annotations
 
@@ -40,9 +40,28 @@ def selection(times, time=None, frequency=None, **more):
 
 def transform(x, w):
     """(window, frequency) of the series ``x``: complex amplitude and power, as the GPU does it."""
-    P = np.stack([w.rows() @ x[s - w.first:s - w.first + w.n] for s in w.starts])
-    Z = periods.senses(P[:, :, 0], P[:, :, 1], w.f) if w.signed else P[:, :, 0] - 1j * P[:, :, 1]
-    return Z * w.scale("amplitude") * w.turn(), np.abs(Z) ** 2 * w.scale("power")
+    out = []
+    for value in ("amplitude", "power"):
+        P = np.stack([w.rows(value) @ x[s - w.first:s - w.first + w.n] for s in w.starts])
+        Z = periods.senses(P[:, :, 0], P[:, :, 1], w.f) if w.signed else P[:, :, 0] - 1j * P[:, :, 1]
+        out.append(Z * w.scale("amplitude") * w.turn() if value == "amplitude" else np.abs(Z) ** 2 * w.scale("power"))
+    return out
+
+
+def at(w, cycles):
+    """Where the frequency of ``cycles`` in a window is."""
+    return int(np.abs(w.f * w.length - cycles).argmin())
+
+
+def fitted(x, cycles):
+    """Least squares with the weights h of a constant and an oscillation, by NumPy: its amplitude and phase in the middle of
+    the window, and 2/3 of the weighted variance it explains beyond a constant."""
+    h, a = periods.taper(x.size), 2 * np.pi * cycles * (np.arange(x.size) - (x.size - 1) / 2) / x.size
+    A, root = np.stack([np.ones(x.size), np.cos(a), np.sin(a)], axis=1), np.sqrt(h)
+    c = np.linalg.lstsq(A * root[:, None], x * root, rcond=None)[0]
+    y = x - (h * x).sum() / h.sum()
+    explained = ((h * y ** 2).sum() - (h * (x - A @ c) ** 2).sum()) / h.sum()
+    return c[1] - 1j * c[2], 2 / 3 * explained
 
 
 T = 40 * DAY + np.arange(N) * DT               # a run need not start at 0
@@ -50,19 +69,177 @@ T = 40 * DAY + np.arange(N) * DT               # a run need not start at 0
 
 # -- one window ----------------------------------------------------------------------
 
-def test_a_steady_oscillation_has_its_amplitude_and_phase():
-    w = periods.windows(T, selection(T))
-    j = 12
-    f = w.f[j - 1]
-    assert f == pytest.approx(j / (N * DT))
+@pytest.mark.parametrize("detrend, off", [(False, 1e-12), (True, 2e-4)])           # a trend takes a little of it
+def test_a_steady_oscillation_has_its_amplitude_and_phase(detrend, off):
+    w = periods.windows(T, selection(T, detrend=detrend))
+    j = at(w, 12)
+    f = w.f[j]
+    assert f == pytest.approx(12 / (N * DT))
     amplitude, power = transform(3.0 * np.cos(2 * np.pi * f * (T - w.middle) + 0.7), w)
-    assert amplitude[0, j - 1] == pytest.approx(3.0 * np.exp(0.7j), rel=2e-4)       # the trend takes a little of it
-    assert power[0, j - 2:j + 1] == pytest.approx(np.array([9 / 12, 9 / 3, 9 / 12]), rel=2e-3)
-    assert power.sum() == pytest.approx(9 / 2, rel=1e-3)
+    assert amplitude[0, j] == pytest.approx(3.0 * np.exp(0.7j), rel=off)
+    assert power[0, j - 1:j + 2] == pytest.approx(np.array([9 / 12, 9 / 3, 9 / 12]), rel=10 * off)
+    assert power[0, at(w, 2):].sum() == pytest.approx(9 / 2, rel=5 * off)
 
+
+# the mean, the trend and what is slower than the window
+
+@pytest.mark.parametrize("domain", ["grid", "spectral"])
+def test_a_constant_is_the_mean_and_nothing_else(domain):
+    """Also between the window's own frequencies and below them: 250 K are no oscillation of 250 K and the period T."""
+    w = periods.windows(T, selection(T, domain=domain))
+    zero = w.f == 0
+    assert zero.sum() == 1
+    amplitude, power = transform(np.full(N, -250.0), w)
+    assert amplitude[0, zero][0] == pytest.approx(-250.0) and power[0, zero][0] == pytest.approx(250.0 ** 2)
+    assert np.abs(amplitude[0, ~zero]).max() < 1e-10 and power[0, ~zero].max() < 1e-20
+    for cycles in (0.5, 0.63, 0.98, 1.4, 2.5, 7.4):
+        w = periods.windows(T, selection(T, frequency=dict(role="fixed", value=cycles / (N * DT)), domain=domain))
+        assert np.abs(transform(np.full(N, 250.0), w)[0]).max() < 1e-10
+
+
+def test_the_mean_is_that_of_the_states():
+    """Of each window, whatever oscillates or drifts in it: the same number as the mean over time without frequency."""
+    x = np.random.default_rng(5).normal(size=N) + 280 + np.linspace(0, 9, N)
+    w = periods.windows(T, selection(T, window=24))
+    amplitude, power = transform(x, w)
+    means = np.array([x[s:s + 24].mean() for s in w.starts])
+    assert w.f[0] == 0 and amplitude[:, 0] == pytest.approx(means) and power[:, 0] == pytest.approx(means ** 2)
+
+
+def test_without_detrending_the_transform_is_of_the_series_itself():
+    """From 2 / T on, at the window's own frequencies: the plain tapered sum, though nothing was removed."""
+    x = np.random.default_rng(6).normal(size=N) + 280 + np.linspace(0, 9, N)
+    w = periods.windows(T, selection(T))
+    h, own = periods.taper(N), w.f * w.length > 2 - 1e-9
+    X = np.exp(-2j * np.pi * w.f[own][:, None] * (T - w.middle)) @ (h * x)
+    amplitude, power = transform(x, w)
+    both = np.where(np.isclose(w.f[own] * 2 * DT, 1), 1, 2)
+    assert np.abs(amplitude[0, own][:-1] - 2 * X[:-1] / h.sum()).max() < 1e-12 * 280
+    assert np.abs(power[0, own] - both * np.abs(X) ** 2 / (N * (h ** 2).sum())).max() < 1e-12 * 280
+
+
+def test_a_trend_is_heard_at_the_longest_periods():
+    """A straight line has most power at half a cycle, falls from there on, and is gone only when it is removed."""
+    line = 280 + 6.0 * np.linspace(-0.5, 0.5, N)
+    w = periods.windows(T, selection(T))
+    amplitude, power = transform(line, w)
+    slow = power[0, 1:]
+    assert w.f[1] == pytest.approx(0.5 / (N * DT)) and (np.diff(slow[:12]) < 0).all() and slow[0] > 20 * slow[2]
+    h, y = periods.taper(N), line - 280
+    assert 0.98 < slow[0] / (2 / 3 * (h * y ** 2).sum() / h.sum()) < 1, "nearly all of its variance"
+    assert np.angle(amplitude[0, 1]) == pytest.approx(-np.pi / 2), "it rises through the middle, as a sine does"
+    less = periods.windows(T, selection(T, detrend=True))
+    assert np.abs(transform(line, less)[0]).max() < 1e-10
+
+
+@pytest.mark.parametrize("cycles", [0.5, 0.63, 0.8, 1.0, 1.37])
+@pytest.mark.parametrize("phase", [0.0, 0.7, np.pi / 2, 2.5])
+def test_an_oscillation_longer_than_the_window_has_its_amplitude_and_phase(cycles, phase):
+    """Whatever part of the cycle is seen, and whatever the mean."""
+    f = cycles / (N * DT)
+    x = 280 + 3 * np.cos(2 * np.pi * f * (T - (T[0] + T[-1]) / 2) + phase)
+    w = periods.windows(T, selection(T, frequency=dict(role="fixed", value=f)))
+    amplitude, power = transform(x, w)
+    assert w.f.tolist() == [f] and amplitude[0, 0] == pytest.approx(3 * np.exp(1j * phase), rel=1e-9)
+    h = periods.taper(N)
+    y = x - (h * x).sum() / h.sum()
+    most = 2 / 3 * (h * y ** 2).sum() / h.sum()
+    assert power[0, 0] == pytest.approx(most, rel=1e-9), "it explains the whole variance"
+    for other in np.array([0.5, 0.63, 0.8, 1.0, 1.37]) / (N * DT):
+        if other != f:
+            there = transform(x, periods.windows(T, selection(T, frequency=dict(role="fixed", value=other))))[1][0, 0]
+            assert there < power[0, 0], "power peaks at the period it has"
+
+
+@pytest.mark.parametrize("cycles", [0.5, 0.75, 1.0, 1.5, 1.99, 2.0, 5.0])
+def test_what_is_fitted_is_the_least_squares_of_numpy(cycles):
+    rng = np.random.default_rng(7)
+    drift = 280 + np.cumsum(rng.normal(size=N)) + 5 * np.linspace(0, 1, N) ** 2          # slow, and no oscillation
+    w = periods.windows(T, selection(T, frequency=dict(role="fixed", value=cycles / (N * DT))))
+    amplitude, power = transform(drift, w)
+    want = fitted(drift, cycles)
+    assert amplitude[0, 0] == pytest.approx(want[0], rel=1e-9) and power[0, 0] == pytest.approx(want[1], rel=1e-9)
+
+
+def test_a_slow_change_belongs_to_the_slow_periods():
+    """Half a cycle that ends, as in a run that settles: the power is at the periods from T / 2 on, not at the short ones."""
+    x = 280 + 4 * np.exp(-(T - T[0]) / (0.4 * N * DT))
+    w = periods.windows(T, selection(T))
+    power = transform(x, w)[1][0]
+    assert power[1:].argmax() == 0 and power[at(w, 5):].sum() < 1e-3 * power[1]
+    assert transform(x, periods.windows(T, selection(T, detrend=True)))[1].sum() < 0.5 * power[1], "a trend takes most of it"
+
+
+@pytest.mark.parametrize("sense", [1, -1])
+def test_a_wave_longer_than_the_window_keeps_its_sense(sense):
+    f = 0.5 / (N * DT)
+    w = periods.windows(T, selection(T, domain="spectral"))
+    amplitude, power = transform(7.0 + 2 * np.exp(-2j * np.pi * sense * f * (T - w.middle)), w)
+    here, there = (int(np.isclose(w.f, s * sense * f).argmax()) for s in (1, -1))
+    assert amplitude[0, here] == pytest.approx(2.0) and abs(amplitude[0, there]) < 1e-9
+    assert power[0, there] < 0.3 * power[0, here], "the variance itself is less well told apart in half a cycle"
+
+
+def test_steps_and_axes_hold_each_period_once():
+    w, less = (periods.windows(T, selection(T, detrend=d)) for d in (False, True))
+    assert w.f * w.length == pytest.approx(np.r_[0, 0.5, 1:N // 2 + 1]) and less.f * less.length == pytest.approx(np.r_[1:N // 2 + 1])
+    f = periods.windows(T, selection(T, domain="spectral")).f
+    assert np.array_equal(f, -f[::-1]) and (np.diff(f) > 0).all()
+
+
+def test_limits_can_be_asked_of_part_of_the_frequencies():
+    """What the colour limits are taken from: without the mean, or of two cycles and more."""
+    for domain, least, first in itertools.product(("grid", "spectral"), (0.5, 2), (None, 0.0)):
+        part = dict(role="x", least=least, **({} if first is None else dict(first=first, last=1.0)))
+        w = periods.windows(T, selection(T, frequency=part, domain=domain))
+        assert np.abs(w.f).min() * w.length == pytest.approx(least)
+
+
+def test_the_mean_and_the_candidates_are_in_no_sum():
+    """Parseval's sum is over the window's own frequencies: the variance of the tapered series about its weighted mean."""
+    x = 280 + np.random.default_rng(1).normal(size=N) + 4 * np.linspace(0, 1, N)
+    whole = dict(role="reduce", op="sum")
+    h = periods.taper(N)
+    variance = (h ** 2 * (x - (h * x).sum() / h.sum()) ** 2).sum() / (h ** 2).sum()
+    for domain in ("grid", "spectral"):
+        w = periods.windows(T, selection(T, frequency=whole, domain=domain))
+        assert np.abs(w.f).min() * w.length == pytest.approx(1)
+        assert transform(x, w)[1].sum() == pytest.approx(variance, rel=1e-12)
+    shown = periods.windows(T, selection(T))
+    power = transform(x, shown)[1][0]
+    assert power[1:].sum() > 1.2 * variance, "what an axis shows overlaps, and is not to be added"
+    assert power[at(shown, 2):] == pytest.approx(transform(x, periods.windows(T, selection(T, frequency=whole)))[1][0, 1:])
+    slow = dict(whole, first=0.4 / (N * DT), last=0.9 / (N * DT))
+    with pytest.raises(SelectionError, match="longer window"):
+        periods.windows(T, selection(T, frequency=slow))
+    most = periods.windows(T, selection(T, frequency=dict(role="reduce", op="max")))
+    assert most.f[0] * most.length == pytest.approx(0.5), "a maximum over the periods takes the candidate, never the mean"
+
+
+def test_noise_reads_higher_in_the_magnitude_of_half_a_cycle():
+    """The cost of telling an oscillation from a constant in half a cycle, which the guide states: 5.5 in the square."""
+    noise = {}
+    for cycles in (0.5, 1.0, 12.0):
+        for value in ("amplitude", "power"):
+            w = periods.windows(T, selection(T, frequency=dict(role="fixed", value=cycles / (N * DT))))
+            noise[cycles, value] = (w.rows(value) ** 2).sum() * w.scale(value)[0] ** (1 if value == "power" else 2)
+    assert noise[0.5, "amplitude"] / noise[12.0, "amplitude"] == pytest.approx(5.5, abs=0.1)
+    assert noise[0.5, "power"] < noise[1.0, "power"] < noise[12.0, "power"]
+
+
+def test_a_mean_has_no_coherence_and_a_detrended_window_no_mean():
+    mean = dict(role="fixed", value=0.0)
+    assert periods.windows(T, selection(T, frequency=mean)).f.tolist() == [0]
+    for more, why in ((dict(detrend=True), "removed"), (dict(value="coherence"), "coherence")):
+        with pytest.raises(SelectionError, match=why):
+            periods.windows(T, selection(T, frequency=mean, **more))
+        assert 0 not in periods.windows(T, selection(T, **more)).f
+
+
+# detrended
 
 def test_a_constant_and_a_trend_have_no_oscillation():
-    w = periods.windows(T, selection(T))
+    w = periods.windows(T, selection(T, detrend=True))
     amplitude, power = transform(2.5e2 + 3e-5 * (T - T[0]), w)
     assert np.abs(amplitude).max() < 1e-11 * 2.5e2
 
@@ -70,12 +247,12 @@ def test_a_constant_and_a_trend_have_no_oscillation():
 def test_power_adds_up_to_the_variance():
     """Parseval, for the detrended and tapered series, whose mean is what is left out."""
     x = np.random.default_rng(1).normal(size=N)
-    w = periods.windows(T, selection(T))
+    w = periods.windows(T, selection(T, detrend=True))
     h = periods.taper(N)
     y = h * (x - np.polyval(np.polyfit(T - T[0], x, 1), T - T[0]))
     _, power = transform(x, w)
     assert power.sum() == pytest.approx(((y ** 2).sum() - y.sum() ** 2 / N) / (h ** 2).sum(), rel=1e-12)
-    both = periods.windows(T, selection(T, domain="spectral"))
+    both = periods.windows(T, selection(T, domain="spectral", detrend=True))
     assert transform(x, both)[1].sum() == pytest.approx(power.sum(), rel=1e-12), "half in each sense"
 
 
@@ -91,8 +268,8 @@ def test_a_wave_to_the_east_has_a_positive_frequency(sense):
     assert np.sign(moved) == sense
     _, power = transform(a, w)
     assert w.f[power[0].argmax()] == pytest.approx(sense * f)
-    other = power[0][(w.f * sense < 0) & (np.abs(w.f) > 3 / (N * DT))]        # the slowest have what the trend took
-    assert other.max() < 1e-6 * power.max()
+    own = np.abs(w.f) * w.length > 0.75        # half a cycle is none of the window's own: it has a sidelobe of the taper
+    assert power[0][own & (w.f * sense < 0)].max() < 1e-20 * power.max() and power[0][~own].max() < 1e-6 * power.max()
 
 
 def test_between_two_frequencies_the_slice_is_exact():
@@ -100,7 +277,7 @@ def test_between_two_frequencies_the_slice_is_exact():
     f = 7.4 / (N * DT)
     w = periods.windows(T, selection(T, frequency=dict(role="fixed", value=f)))
     assert w.f.tolist() == [f]
-    amplitude, _ = transform(np.cos(2 * np.pi * f * (T - w.middle)), w)
+    amplitude, _ = transform(280 + np.cos(2 * np.pi * f * (T - w.middle)), w)
     assert amplitude[0, 0] == pytest.approx(1.0, rel=2e-3)
 
 
@@ -251,7 +428,7 @@ def test_the_output_of_another_model_has_frequencies():
     assert not s.allowed("vertical", "mean")[0] and "layers" in s.allowed("vertical", "mean")[1]
     s.set_role("frequency", "x")
     w = periods.windows(s.info.times, s.selection())
-    assert w.f.size == 125 and 1 / w.f[0] == pytest.approx(250 * 21081.6, rel=1e-4)
+    assert w.f.size == 127 and w.f[0] == 0 and 1 / w.f[1:3] == pytest.approx(np.array([500, 250]) * 21081.6, rel=1e-4)
     assert wording.title(s) and all(wording.row_text(s, c) for c in s.coords())
 
 
@@ -297,18 +474,60 @@ def test_it_goes_along_to_the_coefficients_and_back():
 def test_steps_go_through_the_frequencies_of_the_window():
     s = State(W5)
     s.set_frequency(True)
-    s.value["frequency"] = 5 * s.slowest()
+    one = 1 / (s.states * s.dt)
+    s.value["frequency"] = 5 * one
     s.step("frequency", 1)
-    assert s.frequency() == pytest.approx(6 * s.slowest())
-    s.step("frequency", -10)
-    assert s.frequency() == pytest.approx(s.slowest())
+    assert s.frequency() == pytest.approx(6 * one)
+    seen = []
+    for _ in range(8):
+        s.step("frequency", -1)
+        seen.append(s.frequency() / one)
+    assert seen == pytest.approx([5, 4, 3, 2, 1, 0.5, 0, 0]), "to half a cycle, then the mean"
+    s.detrend = True
+    assert s.frequency() == pytest.approx(one) == s.slowest(), "which has gone with the trend"
     s.set_domain("spectral")
-    s.value["frequency"] = s.slowest()
+    s.value["frequency"] = one
     s.step("frequency", -1)
-    assert s.frequency() == pytest.approx(-s.slowest()), "there is no 0"
+    assert s.frequency() == pytest.approx(-one)
+    s.detrend = False
+    seen = []
+    for _ in range(3):
+        s.step("frequency", 1)
+        seen.append(s.frequency() / one)
+    assert seen == pytest.approx([-0.5, 0, 0.5])
     for f in np.linspace(0, 1, 23):
         s.set_frac("frequency", f)
-        assert abs(s.frequency()) >= s.slowest() and s.frac("frequency") == pytest.approx(f, abs=1 / s.states)
+        assert s.frac("frequency") == pytest.approx(f, abs=1 / s.states)
+
+
+@pytest.mark.parametrize("detrend", [False, True])
+def test_the_slider_has_the_mean_at_its_end(detrend):
+    s = State(W5)
+    s.set_frequency(True)
+    s.detrend = detrend
+    s.set_frac("frequency", 0.0)
+    assert (s.frequency() == 0) != detrend and s.frac("frequency") == 0
+    assert wording.value_text(s, "frequency")[0] == ("15 days" if detrend else "Mean")
+    for f in np.linspace(periods.MEAN, 1, 23):
+        s.set_frac("frequency", f)
+        assert s.frequency() >= s.slowest() and s.frac("frequency") == pytest.approx(f)
+    s.value["frequency"] = 0.0
+    s.spec_value = "coherence"
+    s.settle()
+    assert s.frequency() == s.slowest(), "a mean has no coherence"
+
+
+@pytest.mark.parametrize("domain", ["grid", "spectral"])
+def test_playing_goes_through_the_periods_without_the_mean(domain):
+    s = State(W5)
+    s.set_domain(domain)
+    s.set_frequency(True)
+    s.value["frequency"], seen = 0.0, []
+    for _ in range(3000):                          # small steps, as at a high frame rate, and twice round
+        s.advance("frequency", 0.01, 10.0, False)
+        seen.append(s.value["frequency"])
+    assert s.slowest() <= min(np.abs(seen)) < 1.01 * s.slowest() and max(seen) > 0.49 / s.dt
+    assert (np.diff(seen) < 0).sum() >= 1 and len(set(seen)) > 1000, "it does not stay at the slowest"
 
 
 def test_the_axis_has_a_cell_to_each_frequency_and_round_periods():
@@ -317,15 +536,23 @@ def test_the_axis_has_a_cell_to_each_frequency_and_round_periods():
     s.set_role("frequency", "x")
     s.spec_value = "power"
     lay = display.build(W5, s.selection(), 948, 474)
-    assert lay["x"]["positions"].size == W5.times.size // 2 and lay["log"] and not lay["phase"]
-    assert set(range(W5.times.size // 2)) >= set(lay["ix"].tolist()) and lay["ix"].min() == 0
+    count = W5.times.size // 2 + 2                 # the mean and half a cycle before the window's own
+    assert lay["x"]["positions"].size == count and lay["log"] and not lay["phase"]
+    assert set(range(count)) >= set(lay["ix"].tolist()) and lay["ix"].min() == 0
+    assert (lay["ix"] == 0).sum() == pytest.approx(periods.MEAN * 948, abs=1), "the mean has a cell of its own"
     names = [t for _, t in display.ticks(lay["x"], 948)]
-    assert {"10 d", "1 d", "5 h"} <= set(names) and "20 d" not in names
+    assert {"mean", "20 d", "10 d", "1 d", "5 h"} <= set(names) and "50 d" not in names and names[0] == "mean"
     at = [x for x, _ in display.ticks(lay["x"], 948)]
     assert np.diff(at).min() >= 38
+    assert (np.diff(lay["x"]["edges"]) > 0).all() and (np.diff(lay["x"]["display"]) > 0).all()
+    s.detrend = True
+    less = display.build(W5, s.selection(), 948, 474)["x"]
+    assert less["positions"].size == count - 2 and "mean" not in [t for _, t in display.ticks(less, 948)]
+    s.detrend = False
     s.set_domain("spectral")
     s.set_role("frequency", "y")
     spec = display.build(W5, s.selection(), 948, 474)["y"]
+    assert "mean" in [t for _, t in display.ticks(spec, 474)] and (spec["positions"] == 0).sum() == 1
     assert spec["signed"] and spec["range"][0] == pytest.approx(-spec["range"][1]) and (np.diff(spec["edges"]) > 0).all()
 
 
@@ -355,7 +582,11 @@ def test_the_keys_and_a_click_on_the_plot():
     c.grab("window", 0.0)
     assert s.window == periods.LEAST and s.states == periods.LEAST
     c.key("E")
-    assert s.spec_value == "power"
+    assert s.spec_value == "power" and not s.detrend and "detrend" not in s.selection()
+    c.key("T")
+    assert s.selection()["detrend"] and "less mean and trend" in wording.description(s, None)
+    c.click("detrend")
+    assert not s.detrend
     c.key("F")
     assert not s.periodic and st["msg"] == ""
 
@@ -388,6 +619,28 @@ def test_the_command_line_opens_a_map_of_one_period(seen):
     assert sel["time"] == dict(role="reduce", op="mean", first=48, last=360) and sel["latitude"] == dict(role="y")
 
 
+def test_the_command_line_opens_the_mean_and_what_is_longer_than_the_run(seen):
+    run = ["viewer", str(EXAMPLES / "W5.trop"), "--quantity", "zeta", "--slice"]
+    assert main([*run, "frequency=mean"]) == 0
+    s = seen["state"]
+    assert s.selection()["frequency"] == dict(role="fixed", value=0.0) and "detrend" not in s.selection()
+    assert wording.title(s)[0].endswith("magnitude of its temporal mean") and wording.row_text(s, "frequency").startswith("Mean")
+    assert main([*run, "frequency=25d"]) == 0
+    assert seen["state"].selection()["frequency"]["value"] == pytest.approx(1 / (25 * DAY))
+    assert "0.6 cycle seen" in wording.description(seen["state"], None)
+    assert main([*run, "frequency=5d", "--detrend"]) == 0
+    assert seen["state"].selection()["detrend"] is True
+
+
+def test_the_chance_level_is_told_where_it_is_known(seen):
+    run = ["viewer", str(EXAMPLES / "W5.trop"), "--quantity", "zeta", "--value", "coherence", "--window", "4d", "--slice"]
+    for period, text in (("1d", "chance level 0."), ("3d", "no chance level")):
+        assert main([*run, f"frequency={period}"]) == 0
+        assert text in wording.description(seen["state"], None)
+    seen["state"].set_role("frequency", "x")
+    assert " to 2 d" in wording.description(seen["state"], None)
+
+
 def test_the_command_line_opens_a_spectrogram(seen):
     assert main(["viewer", str(EXAMPLES / "W5.trop"), "--quantity", "zeta", "--x", "time", "--y", "frequency=6h:3d", "--window",
                  "4d", "--slice", "latitude=50", "--value", "power"]) == 0
@@ -412,7 +665,9 @@ def test_the_command_line_opens_coherence_and_waves(seen):
     (["--x", "frequency", "--window", "2h"], "saved states: it can have"), (["--value", "power"], "of a spectrum"),
     (["--x", "frequency", "--point", "1,2"], "add --value coherence"),
     (["--x", "frequency", "--value", "coherence", "--point", "north"], "LATITUDE,LONGITUDE"),
-    (["--sum", "frequency", "--value", "magnitude"], "taken of power"),
+    (["--sum", "frequency", "--value", "magnitude"], "taken of power"), (["--detrend"], "give frequency a role"),
+    (["--slice", "frequency=mean", "--detrend"], "removes the mean"), (["--slice", "frequency=25d", "--detrend"], "tell periods of"),
+    (["--slice", "frequency=40d"], "tell periods of"), (["--slice", "frequency=mean", "--value", "coherence"], "no coherence"),
 ])
 def test_the_command_line_says_what_it_cannot_open(words, why, capsys, monkeypatch):
     monkeypatch.setitem(sys.modules, "cupy", None)
