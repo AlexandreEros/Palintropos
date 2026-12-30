@@ -9027,6 +9027,31 @@
     {
       "decorators": [],
       "external_bases": [],
+      "id": "tropoi.spatial.transforms.single_gauss_sh.SingleGaussTransform",
+      "members": [
+        {
+          "kind": "method",
+          "name": "__init__"
+        },
+        {
+          "kind": "staticmethod",
+          "name": "_check"
+        },
+        {
+          "kind": "method",
+          "name": "analyze"
+        },
+        {
+          "kind": "method",
+          "name": "synthesize"
+        }
+      ],
+      "module": "tropoi.spatial.transforms.single_gauss_sh",
+      "qualname": "SingleGaussTransform"
+    },
+    {
+      "decorators": [],
+      "external_bases": [],
       "id": "tropoi.spatial.transforms.spherical_harmonics.LatLonSphericalHarmonics",
       "members": [
         {
@@ -9200,6 +9225,31 @@
     {
       "decorators": [],
       "external_bases": [],
+      "id": "tropoi.temporal.leapfrog_native.Anomalies",
+      "members": [
+        {
+          "kind": "method",
+          "name": "__init__"
+        },
+        {
+          "kind": "property",
+          "name": "exact"
+        },
+        {
+          "kind": "property",
+          "name": "full"
+        },
+        {
+          "kind": "classmethod",
+          "name": "of"
+        }
+      ],
+      "module": "tropoi.temporal.leapfrog_native",
+      "qualname": "Anomalies"
+    },
+    {
+      "decorators": [],
+      "external_bases": [],
       "id": "tropoi.temporal.leapfrog_native.NativeLeapfrog",
       "members": [
         {
@@ -9208,7 +9258,31 @@
         },
         {
           "kind": "method",
+          "name": "_checked"
+        },
+        {
+          "kind": "method",
+          "name": "_choose_reference"
+        },
+        {
+          "kind": "method",
           "name": "_launch"
+        },
+        {
+          "kind": "method",
+          "name": "_level"
+        },
+        {
+          "kind": "method",
+          "name": "anomalies"
+        },
+        {
+          "kind": "property",
+          "name": "reference"
+        },
+        {
+          "kind": "method",
+          "name": "set_reference"
         },
         {
           "kind": "method",

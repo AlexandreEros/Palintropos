@@ -449,6 +449,8 @@ flowchart LR
     nH5NVGBWK6BNZI["separable#95;gauss#95;sh.py"]:::moduleNode
     nQKWSN2QA5TIZ6["SeparableStructureError"]:::classNode
     nL7P2EU2VRYVYQ["SeparableGaussSphericalHarmonics"]:::classNode
+    n6FDYI3I2HDIQA["single#95;gauss#95;sh.py"]:::moduleNode
+    nKNJSBJMLYYSXU["SingleGaussTransform"]:::classNode
     nLSDGJEGXCDEQY["spherical#95;harmonics.py"]:::moduleNode
     n4UB7ULPHEOPCO["LatLonSphericalHarmonics"]:::classNode
     nVHLEQO5BKBHCQ["column#95;coupling.py"]:::moduleNode
@@ -459,11 +461,12 @@ flowchart LR
     nJKIYWVG7E36DU["integration.py"]:::moduleNode
     nX43QQOYTYYZTY["IntegrationScheduler"]:::classNode
     n4WMFUDD2TDCS6["leapfrog#95;native.py"]:::moduleNode
-    nLPSYU3VGEVJC6["NativeLeapfrog"]:::classNode
+    nHSNA3NDDOPRCI["Anomalies"]:::classNode
+    nG7Z5XTOMQIEKC["NativeLeapfrog"]:::classNode
     nCEDHVL3CCNXAG["semi#95;implicit.py"]:::moduleNode
-    nVSLKQYCBUQWNQ["SemiImplicitOperator"]:::classNode
-    nWXEGRACVOPM7A["SemiImplicitSolver"]:::classNode
-    n53ACB5VMKRQN6["SemiImplicitLeapfrogStepper"]:::classNode
+    nYKPN46GHA6MLQ["SemiImplicitOperator"]:::classNode
+    nTNMHUOIUGWAAW["SemiImplicitSolver"]:::classNode
+    nBNOR3ZOSCVAO6["SemiImplicitLeapfrogStepper"]:::classNode
     nCAVCQD4ESIZXO["simulation.py"]:::moduleNode
     nKT5BVAXDHLBV4["SnapshotStorage"]:::classNode
     nDYQAX2K76B7T6["Snapshot"]:::classNode
@@ -932,6 +935,8 @@ flowchart LR
     nDZNKIG56YF4Q2 --> nH5NVGBWK6BNZI
     nH5NVGBWK6BNZI --> nQKWSN2QA5TIZ6
     nH5NVGBWK6BNZI --> nL7P2EU2VRYVYQ
+    nDZNKIG56YF4Q2 --> n6FDYI3I2HDIQA
+    n6FDYI3I2HDIQA --> nKNJSBJMLYYSXU
     nDZNKIG56YF4Q2 --> nLSDGJEGXCDEQY
     nLSDGJEGXCDEQY --> n4UB7ULPHEOPCO
     n26OGEY2QQJ23S --> nVHLEQO5BKBHCQ
@@ -942,11 +947,12 @@ flowchart LR
     n26OGEY2QQJ23S --> nJKIYWVG7E36DU
     nJKIYWVG7E36DU --> nX43QQOYTYYZTY
     n26OGEY2QQJ23S --> n4WMFUDD2TDCS6
-    n4WMFUDD2TDCS6 --> nLPSYU3VGEVJC6
+    n4WMFUDD2TDCS6 --> nHSNA3NDDOPRCI
+    n4WMFUDD2TDCS6 --> nG7Z5XTOMQIEKC
     n26OGEY2QQJ23S --> nCEDHVL3CCNXAG
-    nCEDHVL3CCNXAG --> nVSLKQYCBUQWNQ
-    nCEDHVL3CCNXAG --> nWXEGRACVOPM7A
-    nCEDHVL3CCNXAG --> n53ACB5VMKRQN6
+    nCEDHVL3CCNXAG --> nYKPN46GHA6MLQ
+    nCEDHVL3CCNXAG --> nTNMHUOIUGWAAW
+    nCEDHVL3CCNXAG --> nBNOR3ZOSCVAO6
     n26OGEY2QQJ23S --> nCAVCQD4ESIZXO
     nCAVCQD4ESIZXO --> nKT5BVAXDHLBV4
     nCAVCQD4ESIZXO --> nDYQAX2K76B7T6
