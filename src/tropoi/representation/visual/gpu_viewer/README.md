@@ -2,19 +2,30 @@
 
 `tropoi viewer` loads every saved state of a run (BVE, SWE or PE) into GPU
 memory as complex64 and evaluates what the window shows from the stored
-coefficients. Each of time, sigma, latitude and longitude takes one role:
+coefficients. There are four dimensions, and each has a physical and a spectral coordinate:
+
+| Physical | Spectral |
+|---|---|
+| longitude | order m |
+| latitude | degree n |
+| vertical: σ, pressure, height or depth | vertical mode (not computed yet) |
+| time | [frequency](#frequency) |
+
+Each coordinate takes one role, wherever that has a meaning:
 
 - horizontal axis;
 - vertical axis;
 - slice: held at one value, which you scrub or play;
-- reduced (mean, min or max), over its whole range or part of it.
+- reduced (mean, min or max; over a spectral coordinate a sum), over its whole range or part of it.
 
 Maps, meridional and zonal sections, Hovmöller diagrams, time–height
 diagrams, profiles and series are all role assignments of a single GPU
-evaluator. In the spectral domain (D), degree n and order m take the place
-of latitude and longitude, and the stored coefficients themselves are shown:
-power, or magnitude and phase. Temporal [frequency](#frequency) (F) is a fifth coordinate: with it the
+evaluator. Along degree n and order m the stored coefficients themselves are shown:
+power, or magnitude and phase. With temporal frequency the
 same roles give maps of one oscillation, spectra, spectrograms and coherence.
+
+Two combinations are not computed yet and say so: vertical modes, and degree or order alone, without the other
+(order against latitude, for example).
 
 It opens a `.trop` capsule by streaming its arrays into GPU memory, without
 unpacking it, and the directory of an unfinished or earlier run through
@@ -47,24 +58,24 @@ The command line can name the quantity and the role of each coordinate, so the w
 any selection its role buttons can make:
 
 ```
-tropoi viewer RUN --quantity geopotential --slice time=5d
+tropoi viewer RUN --quantity geopotential --slice time=5T_sid
 tropoi viewer RUN --quantity u --x latitude --y vertical --mean longitude
 tropoi viewer RUN --quantity temperature --x time --y vertical --slice latitude=30 --slice longitude=-90
 tropoi viewer RUN --quantity kinetic_energy --x degree --sum order
-tropoi viewer RUN --quantity zeta --slice frequency=14.5d --mean time=420:600
-tropoi viewer RUN --quantity zeta --x time --y frequency --window 100d --slice latitude=60 --value power
-tropoi viewer RUN --quantity temperature --value signal --sum frequency=10d:20d --window 120d
+tropoi viewer RUN --quantity zeta --slice frequency=2.4T_sid --mean time=420:600
+tropoi viewer RUN --quantity zeta --x time --y frequency --window 16T_sid --slice latitude=60 --value power
+tropoi viewer RUN --quantity temperature --value signal --sum frequency=1.6T_sid:3.3T_sid --window 20T_sid
 ```
 
 | Option | Role |
 |---|---|
 | `--quantity Q` | what is shown, by its identifier (`temperature`, `zeta`, `wind_speed`, ...); an unknown one lists those of the run |
-| `--x C`, `--y C` | an axis; time may take a range, `time=0:24` or `time=2d:5d` |
+| `--x C`, `--y C` | an axis; time may take a range, `time=0:24` or `time=2T_sid:5T_sid` |
 | `--slice C[=VALUE]` | a slice, at its usual value or the one given |
 | `--mean`, `--min`, `--max` `C[=FIRST:LAST]` | a reduction, over the whole coordinate or a range |
 | `--sum C[=FIRST:LAST]` | the sum of power, or of the signal, over `degree`, `order` or `frequency`; the last takes a range of periods |
 | `--value V` | what is shown of a spectrum or of frequencies: `power`, `magnitude` (with phase), `coherence` or `signal` |
-| `--window T` | the length of the windows of time that frequencies are found in (`100d`, or a number of states) |
+| `--window T` | the length of the windows of time that frequencies are found in (`16T_sid`, or a number of states) |
 | `--detrend` | removes the mean and the straight-line trend of each window first |
 | `--point LAT,LON` | the point that `coherence` is with |
 
@@ -73,18 +84,28 @@ tropoi viewer RUN --quantity temperature --value signal --sum frequency=10d:20d 
 geopotential height (`--slice height=5km`); `degree` and `order`, in place of the last
 two, open the spectrum. Every option but `--quantity`, `--x` and `--y` can be repeated.
 
-- A time is a saved state (`24`, or `-1` from the end) or the exact time of one (`5d`, `12h`, `3600s`),
-  as in `tropoi plot --at`. The vertical is in σ, in metres of depth for the ground, or in hPa for
+- A time is a saved state (`24`, or `-1` from the end) or the exact time of one, with a [unit](#units-of-time)
+  (`5T_sid`, `12h`, `3600s`, `2earthd`). The vertical is in σ, in metres of depth for the ground, or in hPa for
   the levels of another model (`--slice vertical=250`); a pressure is in Pa, or in the unit written after it (`hPa`,
   `kPa`, `mbar`, `bar`); a height is in m, or in `km`; angles are in degrees.
-- A frequency is given by its period (`frequency=14.5d`, `frequency=3d:60d`) or is the `mean`; along degree or order a negative
+- A frequency is given by its period (`frequency=2.4T_sid`, `frequency=0.5T_sid:10T_sid`) or is the `mean`; along degree or order a negative
   one is westward.
 - With `--x` or `--y`, every coordinate not named is a slice, so `--x latitude` alone is a line.
   Without them the usual map (or spectrum) keeps the axes that are not given another role.
-- What the panel would refuse is refused here, with the same reason. For a run named on the
+- What the window would refuse is refused here, with the same reason. For a run named on the
   command line this happens before any data is loaded, except for a pressure or height the
   run never reaches, which takes its surface pressure or its levels' geopotential to know.
 - With several runs the selection is the first one's; A carries its roles to the others.
+
+### Units of time
+
+Times are written in sidereal days of the planet, from the rotation that the run records. The menu beside the time
+changes the unit: orbits where an orbital period is on record, hours, seconds, or Earth days of 86 400 s, which are always called that.
+A run that records no rotation, or does not rotate, is shown in seconds, and the menu says why. The choice changes what is
+written and nothing else.
+
+A typed time needs its unit: `T_sid`, `T_orb`, `earthd`, `h` or `s`. A bare `d` is refused, because it does not say
+whose day it is. This is the viewer's own rule; other commands read times as before.
 
 ## Quantities
 
@@ -108,7 +129,7 @@ and Φ at a σ between two levels is linear in ln σ.
 
 ## Lines over a map
 
-O, or the button above the plot, draws a map's own lines over its colours. They are
+O, or the button above the plot that names them, draws a map's own lines over its colours. They are
 off by default, and each quantity has one kind ([`overlays.py`](overlays.py)):
 
 | Map | Lines |
@@ -156,39 +177,55 @@ libraries installed by pip are found without `LD_LIBRARY_PATH`
 - the meridional streamfunction;
 - surface and ground temperatures of a run directory (a capsule has them here);
 - recorded series;
-- the 3D globe and airless runs.
+- the elevation of the ground on a globe, and airless runs.
 
 ## Window
 
-The plot is a 948 × 474 frame at the default window size (1360 × 760, which is also the smallest;
-`--size` makes a larger one), so a longitude–latitude map is exactly 2:1. Around it:
+The smallest window is 1360 × 760, which is also the default (`--size` makes a larger one). A longitude–latitude map is exactly 2:1;
+every other plot fills the room there is.
 
-- **Above:** the quantity, one line that says what every coordinate does and which contours and
-  lines are drawn, and the buttons for the lines and for continuous colours or filled contours.
-- **Below:** how the limits are chosen, the two limits, the colours between them and the contour
-  interval. A quantity with very large or small values is shown in a power of ten of its unit, for
-  example 10⁻⁵ s⁻¹, on the limits, the ticks and the contour labels alike. What you type is read
-  in that unit too.
-- **Slices:** every slice and reduction that is not on the track, each with its play button (only
-  a slice can play).
-- **Track:** the slice that plays, with step and play buttons, its value, a slider, the speed and
-  blending between saved states. Above the slider of a frequency stands the spectrum of the plot.
-- **Bottom line:** what the last action has to say, for example why a dimmed quantity is not
-  available; otherwise how the plot was sampled.
-- **Panel:** the run; its quantities, by symbol and name; for each coordinate a row of role buttons
-  (x, y, slice, mean, min, max) with a slider for its value or range; the band of coefficients;
-  options of the vertical and, in the spectral domain, of the spectrum.
+- **Quantity:** at the top left, by symbol, name and unit. Its menu lists every quantity and finds one as you type its name or
+  symbol; what the run does not have is dimmed, and says why.
+- **Title:** the axes, and below them what the values are: the field itself, a field rebuilt from some of its coefficients or
+  periods, power, complex numbers, or coherence. The line above the plot says what every other coordinate does and which contours and lines are drawn.
+- **Buttons above the plot:** what is shown of coefficients or oscillations, or the lines of a map; continuous colours or
+  filled contours; how the limits are chosen; the run, with its record.
+- **Colours:** to the right of the plot, with the two limits at their ends, which can be typed. Complex values have two bars, for magnitude and
+  argument. A quantity with very large or small values is shown in a power of ten of its unit, for
+  example 10⁻⁵ s⁻¹, on the limits, the ticks and the contour labels alike. What you type is read in that unit too.
+- **Slices:** below the plot, a row for every slice and reduction: play button, value, slider. Above the slider of a frequency stands the
+  spectrum of the plot.
+- **Timeline:** the lowest row is that of time while time is a slice or reduced, otherwise that of the slice played last. It has the step and
+  play buttons and the unit of time. The speed is that of the slice played last, whose icon stands beside it when it is not the timeline's.
+- **Panel:** the globe, the orbit and the eight coordinates, each with what it does. "Planet" (U) folds it away and gives the plot its room.
+- **Last line:** what the last action has to say; otherwise how the plot was sampled.
 
-H shows every key beside its control.
+**The eight coordinates.** Click one for its menu: its role, and its range, window or unit. ⇄ exchanges a coordinate for its partner,
+which takes over its role. Degree and order come together, since neither is computed without the other yet; the one you did not ask for keeps the axis its partner
+had, or enters as a sum. A slice keeps its value while its coordinate is away, and returns to it. A spectral slice that appears for the first
+time says at which value it starts. D switches both horizontal dimensions at once, each view with the roles it had.
+
+**The globe** shows where on the planet the plot is: the map on its shell, the parallel, meridian or place of a
+section or a slice, a section as an upright wall, or, for spectra, the shape of a harmonic. Where the plot covers many harmonics, the one shown is an example and says so.
+Heights above the surface are exaggerated. Drag it to turn it, ↺ turns it back; a click moves the slices of latitude and longitude there,
+or the point of coherence. "Field" takes the values off it. The substellar point and the terminator are drawn where the run records its star.
+
+**The orbit** is that of the run's own record, seen from the north and not to scale, with the phase counted from t = 0. A run
+without one says "No orbit is on record"; nothing is assumed.
+
+H shows the keys, beside their controls where these are in sight.
 
 **Coordinates.** Each kind of coordinate has one icon and one colour wherever its label is: on an
-axis, in the slices row, on the track and in the panel.
+axis, in the rows below the plot and in the panel.
 
 | Coordinate | Icon | Colour |
 |---|---|---|
-| Longitude, or order m | a circle with two meridians | yellow-green |
-| Latitude, or degree n | a circle with two parallels | coral |
+| Longitude | a circle with two meridians | yellow-green |
+| Order m | a circle cut in sectors | yellow-green |
+| Latitude | a circle with two parallels | coral |
+| Degree n | a circle in cells | coral |
 | Vertical: σ, pressure, height or depth | three stacked arcs | violet |
+| Vertical mode | an upright wave | violet |
 | Time | a clock | near white |
 | Frequency | a wave | amber |
 
@@ -198,13 +235,13 @@ value. Icons are in [`icons.py`](icons.py), colours in [`theme.py`](theme.py).
 
 **Ranges.** A reduced σ, latitude or longitude also has two knobs: the mean,
 minimum or maximum covers only the native samples between them (ends
-included), and the coloured part of the slider shows which. The slices row gives the
+included), and the coloured part of the slider shows which. The row gives the
 count, e.g. "33 of 64 nodes". A longitude range runs eastward from the
 first knob to the second and wraps across 180° when the second is further
 west, so W, which swaps the ends, turns the day side (−90° → 90° E, on Ben 2)
 into the night side (90° → −90° E). Latitude ends snap to whole degrees and
 longitude ends to 5°. R gives the selected coordinate its whole range back. Buttons beside the
-range (↔ and "all") do the same.
+range (↔ and "All") do the same.
 
 **Vertical means.** A σ mean is weighted by each layer's thickness Δσ
 between the archive's interfaces; for one column this is the mass-weighted
@@ -214,7 +251,7 @@ interfaces. M draws a field smoothly along σ (linear in ln σ between full
 levels, as for a σ slice) instead of one cell per layer; it changes the
 display, not the values.
 
-**Pressure and height.** The picker beside "Vertical" (or Z) puts pressure or height in the place of σ, for a
+**Pressure and height.** The menu of the vertical (or Z) puts pressure or height in the place of σ, for a
 slice or an axis. The slice stays at about the same level of the run's typical column. The values are those of
 [`pe_surfaces.py`](../../diagnostics/pe_surfaces.py), computed for each sample of the plot:
 
@@ -251,7 +288,7 @@ quantities on σ levels and refused next to a horizontal minimum or maximum.
 A time mean then synthesises every state in range (seconds over 960
 states; the window says so).
 
-**Band.** Two sliders choose the degrees n and orders m whose coefficients
+**Band.** The sliders in the menus of degree and order choose the degrees n and orders m whose coefficients
 enter synthesis (of ζ and δ for the winds); B restores all of them. A band
 of m = 0 alone is the zonal mean; complementary bands add up to the field.
 
@@ -285,12 +322,16 @@ weak coefficients fade into the plot, masked ones are grey, and places with m > 
 ([`cascade.py`](cascade.py)):
 
 - the energy of each degree, the part of it in the divergent wind, and faintly behind them the saved states
-  nearest to 1 to 7 days before (of 86 400 s). On the logarithmic scale two dashed lines have the slopes
+  before it (below). On the logarithmic scale two dashed lines have the slopes
   n⁻⁵ᐟ³ and n⁻³. They are guides placed at a fixed height, fitted to nothing;
 - the flux Π(n) of kinetic energy through each degree at the time shown: up and orange to smaller scales, down
   and blue to larger ones;
 - the same flux through the whole run, in the same colours. A line marks the time shown, or two the ends of a
   mean.
+
+**Earlier lines.** "Earlier" above the plot sets the faint lines behind the energy: whether there are any, how many (up to 30), how far
+apart and in which unit, and whether each is the nearest saved state or the mean of the states in the interval around that time. By default they are 7, one
+sidereal day apart. The plot says how many the run has.
 
 Both flux panels have a square-root scale to the largest |Π| of the run at that level, which stands above
 them. The flux is that of [`diagnostics.energy_flux`](../../diagnostics/energy_flux.py): advection by the
@@ -301,7 +342,7 @@ none. The CPU computes it: the state shown at once, the rest of the run in a thr
 
 ### Frequency
 
-F, or the button above the coordinates, adds temporal frequency to the plot and takes it away again. It is
+F, or ⇄ between time and frequency, adds temporal frequency to the plot and takes it away again. It is
 given by its period. The values are then those of the oscillations of the quantity in a window of time, and of its mean there;
 nothing is removed from it first. The role of time says where the window is:
 
@@ -311,7 +352,7 @@ nothing is removed from it first. The role of time says where the window is:
 | slice | one, which slides through the run as time plays | how the map changes | how the spectrum changes |
 | axis | up to 240 along the axis | when that oscillation is present | a spectrogram |
 
-The slider "Window" sets the length; "auto" is the whole range, or an eighth of it where there must be
+The slider "Window" in the menu of frequency sets the length; "Automatic" is the whole range, or an eighth of it where there must be
 several or they move. A longer window tells closer frequencies apart, and a shorter one tells better when they are present. E switches
 between the values:
 
@@ -323,7 +364,7 @@ between the values:
 - *coherence* with a point: how constant the phase and the ratio of amplitudes to that point are from window to window, from
   0 to 1, drawn as opacity, and the lead over the point as hue. A click on the plot moves the point. It needs three windows
   or more. The line above the plot gives the level that unrelated noise passes one time in twenty;
-- *signal*: the quantity itself, in its own units, with only the periods of a range in it (below).
+- *field* (`signal` on the command line): the quantity itself, in its own units, with only the periods of a range in it (below).
 
 G switches power and magnitude between a logarithmic and a linear scale. Limits on the logarithmic one go down to 10⁻⁵ of the largest.
 Playing the frequency goes through the periods with the map on screen; the spectrum above the slider, which
@@ -351,11 +392,11 @@ In time the counterpart is "Blend states" (I): without it the plot shows saved s
 the sum of their power in the same windows. With the sum of power over the range they add up to the variance, and so with the cells of the
 range, unless T is one of them: an axis shows more there than its own share. They hold neither the mean nor the
 fit, and there is none where nothing is hidden. The limits of colour are those of the periods in the range. The
-line above the plot gives their number, their share of the variance and, where there is room, how far they reach: "to 2.04 d" is the end of what was saved, not of what there is.
+line above the plot gives their number, their share of the variance and, where there is room, how far they reach: "to 2.04 sidereal d" is the end of what was saved, not of what there is.
 Beyond an eastward range lie all the westward periods too. A mean or a fit outside the range has no cell; only the range says so.
 Magnitudes and coherences do not add up, and have no such cells. Such an axis takes as long to compute as the whole one.
 
-**The signal of a range of periods.** Choose Signal, and the periods with the ends of the range under frequency. The plot is the quantity as
+**The signal of a range of periods.** Choose "Filter: rebuild the field" in the menu of frequency, and the periods with the ends of its range. The plot is the quantity as
 the sum of those periods alone, with time as a slice that plays or as an axis:
 
 - Each moment is the middle of its own window, whose tapered transform is cut to the range and put back there. So the states of the first and last
@@ -388,7 +429,7 @@ What the window can say of them is limited:
   can read 2.9 at 2T. Noise reads 2.3 times as high at 2T as at short periods.
 - The line above the plot says how much of a cycle was seen. Coherence has no chance level for periods above T / 2.
 
-"Detrend" (T, or `--detrend`) removes from each window its mean and its line of best fit first, to isolate an oscillation from
+"Remove mean and trend" (T, or `--detrend`) removes from each window its mean and its line of best fit first, to isolate an oscillation from
 a drift. The mean then has no place, and the longest period is T.
 
 **Means.** The mean of the power over latitude, longitude or σ is the mean of the spectra. The mean of magnitude and

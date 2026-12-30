@@ -29,6 +29,7 @@ from tropoi.representation.archive.local_resource import resource
 from tropoi.representation.archive.viewer_manifest import viewer_manifest
 
 from . import external, surfaces
+from .clock import Sky, configuration_of, sky_of
 from .figures import surface_unit
 from .terrain import Terrain, capsule_terrain, manifest_terrain
 
@@ -84,6 +85,7 @@ class ArchiveInfo:
     without: dict = field(repr=False, default_factory=dict)     # quantity id -> what the run does not record of it
     gridded: bool = False          # this view describes a GridField: native nodes, no synthesis
     nodes: tuple | None = field(repr=False, default=None)      # (latitudes, row weights, longitudes) of a grid that is not Gaussian
+    sky: Sky = field(repr=False, default=Sky())                 # its rotation, orbit and star, as far as they are recorded
 
     def on(self, q) -> "ArchiveInfo":
         """The axes quantity ``q`` is saved on: this archive's own for a spectral
@@ -203,7 +205,8 @@ def _describe_capsule(path: Path) -> ArchiveInfo:
             run_id=str(meta["run_id"] or path.stem), state={},
             manifest={"axes": {"support": {"l_max": L, "retained_truncation":
                                            horizontal["retained_truncation"]}}}, grids=grids, without=without,
-            terrain=capsule_terrain(t, meta["solver"], meta["configuration"], horizontal))
+            terrain=capsule_terrain(t, meta["solver"], meta["configuration"], horizontal),
+            sky=sky_of(meta["configuration"]))
 
 
 def describe(root) -> ArchiveInfo:
@@ -246,7 +249,7 @@ def describe(root) -> ArchiveInfo:
         gravity=p.get("gravity"), gas_constant=p.get("r_dry", p.get("gas_constant")),
         mean_depth=p.get("mean_depth_m"), grid=g.get("grid"), nlat=g.get("nlat"),
         nlon=g.get("nlon"), run_id=str(m["source"].get("run_id") or root.name), state=st,
-        manifest=m, terrain=manifest_terrain(root, m))
+        manifest=m, terrain=manifest_terrain(root, m), sky=sky_of(configuration_of(root, g)))
 
 
 def is_run(path) -> bool:
@@ -503,12 +506,6 @@ def nearest_node(info, c, degrees) -> tuple:
     return i, float((lon[i] + 180.0) % 360.0 - 180.0)
 
 
-def fmt_time(seconds: float) -> str:
-    """Elapsed time in seconds, labelled in days of 86 400 s (a display unit only)."""
-    d = seconds / 86400.0
-    return f"{d:.4g} d" if abs(d) >= 1e-3 or d == 0 else f"{seconds:.4g} s"
-
-
 def sigma_label(s: float) -> str:
     return f"{s:.3g}" if s >= 1e-3 or s == 0 else f"{s:.2e}"
 
@@ -516,4 +513,4 @@ def sigma_label(s: float) -> str:
 __all__ = ["ArchiveInfo", "GridField", "GpuArchive", "Search", "candidates", "describe", "discover", "is_run", "gauss_nodes", "grid_nodes",
            "label_of", "nearest_node",
            "native_nodes", "triangle",
-           "fmt_time", "sigma_label", "math"]
+           "sigma_label", "math"]

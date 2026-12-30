@@ -23,7 +23,7 @@ def _near(d):
 
 @lru_cache(maxsize=None)
 def mask(kind: str, size: int = SIZE) -> np.ndarray:
-    """The icon of "time", "frequency", "vertical", "latitude" or "longitude": (size, size) of uint8, top row first."""
+    """The icon of one of the eight coordinates: (size, size) of uint8, top row first."""
     at = (np.arange(size * _FINE) + 0.5) / _FINE - size / 2
     x, y = at[None, :], at[:, None]            # pixels from the centre, y downwards
     r = np.hypot(x, y)
@@ -34,6 +34,10 @@ def mask(kind: str, size: int = SIZE) -> np.ndarray:
         for top in (-0.36, -0.06, 0.24):
             on |= _near(y - round(top * size) - bow)
         on &= np.abs(x) <= R
+    elif kind == "mode":                       # one oscillation and a half, upwards
+        k, high = 3 * np.pi / (2 * R), 0.3 * size
+        slope = high * k * np.cos(k * (y + R))
+        on = (np.abs(x + high * np.sin(k * (y + R))) <= _LINE * np.hypot(1, slope)) & (np.abs(y) <= R)
     elif kind == "frequency":                  # one oscillation and a half
         k, high = 3 * np.pi / (2 * R), 0.34 * size
         slope = high * k * np.cos(k * (x + R))
@@ -47,6 +51,11 @@ def mask(kind: str, size: int = SIZE) -> np.ndarray:
         elif kind == "latitude":
             for k in (-1, 1):                  # two parallels, each on one row of pixels
                 on |= inside & _near(y - k * round(0.4 * R))
+        elif kind == "order":                  # the lines where a wave round the parallels is zero, seen from the pole
+            for a in np.radians((0, 60, 120)):
+                on |= inside & _near(x * np.cos(a) - y * np.sin(a))
+        elif kind == "degree":                 # the sphere in cells
+            on |= inside & (_near(x) | _near(y))
         elif kind == "time":                   # hands at four o'clock
             on |= _near(x) & (y <= _LINE) & (y >= -0.62 * R)
             along, off = x * 0.866 + y * 0.5, x * 0.5 - y * 0.866

@@ -1374,13 +1374,13 @@ def _cmd_recompile(args: argparse.Namespace) -> int:
 
 _VIEWER_EXAMPLES = """\
 examples:
-  tropoi viewer RUN --quantity geopotential --slice time=5d
+  tropoi viewer RUN --quantity geopotential --slice time=5T_sid
   tropoi viewer RUN --quantity u --x latitude --y vertical --mean longitude
   tropoi viewer RUN --quantity temperature --x time --y vertical --slice latitude=30 --slice longitude=-90
   tropoi viewer RUN --quantity kinetic_energy --x degree --sum order
-  tropoi viewer RUN --quantity zeta --slice frequency=14.5d --mean time=400:600
-  tropoi viewer RUN --quantity zeta --x time --y frequency --window 60d --slice latitude=60
-  tropoi viewer RUN --quantity zeta --value signal --sum frequency=10d:20d
+  tropoi viewer RUN --quantity zeta --slice frequency=2.4T_sid --mean time=400:600
+  tropoi viewer RUN --quantity zeta --x time --y frequency --window 10T_sid --slice latitude=60
+  tropoi viewer RUN --quantity zeta --value signal --sum frequency=1.6T_sid:3.3T_sid
 """
 
 _TOP_EXAMPLES = """\
@@ -1521,7 +1521,9 @@ def build_parser() -> argparse.ArgumentParser:
     opening = viewer_parser.add_argument_group(
         "opening selection", "What the window shows first: the roles of its coordinate buttons. C is\n"
                              "time, vertical, latitude or longitude, degree or order for a spectrum, or\n"
-                             "frequency for oscillations in time, written as a period (14.5d, 6h).\n"
+                             "frequency for oscillations in time, written as a period (2.4T_sid, 6h).\n"
+                             "Times are in sidereal days of the planet (T_sid), orbits (T_orb), days of\n"
+                             "86 400 s (earthd), hours (h) or seconds (s); a bare d is refused.\n"
                              "With --x or --y, every coordinate not named is a slice; with frequency,\n"
                              "time not named is the whole range.")
     opening.add_argument("--quantity", default=None, metavar="Q",
@@ -1529,7 +1531,7 @@ def build_parser() -> argparse.ArgumentParser:
     for role, value, text in (
             ("x", "C[=FIRST:LAST]", "Horizontal axis; time and frequency may be given a range"),
             ("y", "C[=FIRST:LAST]", "Vertical axis; time and frequency may be given a range"),
-            ("slice", "C[=VALUE]", "Hold C at a value: a saved state (24, -1) or its time (5d, 12h); sigma, or metres "
+            ("slice", "C[=VALUE]", "Hold C at a value: a saved state (24, -1) or its time (2.5T_sid, 12h); sigma, or metres "
                                    "for the ground; degrees; a wavenumber (repeatable)"),
             ("mean", "C[=FIRST:LAST]", "Average over C, or over part of it; a longitude range runs eastward "
                                        "(repeatable)"),
@@ -1543,7 +1545,7 @@ def build_parser() -> argparse.ArgumentParser:
                          help="What a spectrum or an oscillation shows; coherence is with a point, over the windows "
                               "of a range of time; signal is the quantity itself with only the periods of --sum frequency in it")
     opening.add_argument("--window", default=None, metavar="T",
-                         help="Length of the window frequencies are found in: 60d, 12h or a number of saved states")
+                         help="Length of the window frequencies are found in: 10T_sid, 12h or a number of saved states")
     opening.add_argument("--detrend", action="store_true",
                          help="Remove the mean and the straight-line trend of each window before frequencies are found")
     opening.add_argument("--point", default=None, metavar="LAT,LON", help="The point coherence is with")

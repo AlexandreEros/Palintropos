@@ -259,7 +259,7 @@ def test_values_and_ranges(ben2, w5):
     assert buttons(s) == dict(time="slice", vertical="slice", latitude="y", longitude="x")
     assert s.selection()["time"]["index"] == 0 and s.selection()["vertical"]["sigma"] == 0.25
     assert opened(ben2, "--slice time=-2").value["time"] == 23
-    assert opened(w5, "--slice time=5d").value["time"] == opened(w5, "--slice time=120h").value["time"] == 120
+    assert opened(w5, "--slice time=5earthd").value["time"] == opened(w5, "--slice time=120h").value["time"] == 120
     s = opened(ben2, "--y vertical", "--mean longitude=90:-90", "--max latitude=-30:30", "--x time=2:10")
     assert s.selection()["longitude"] == dict(role="reduce", op="mean", first=90.0, last=-90.0)
     assert s.selection()["latitude"] == dict(role="reduce", op="max", first=-30.0, last=30.0)
@@ -299,7 +299,7 @@ def test_a_quantity_on_its_own_axes(ben2, w5):
     (["--quantity", "ln_ps", "--slice", "vertical"], "no vertical coordinate"),
     (["--quantity", "lw_up", "--mean", "vertical"], "no thickness"),
     (["--slice", "time=25"], "25 saved states"),
-    (["--slice", "time=1.23d"], "the nearest is"),
+    (["--slice", "time=1.23earthd"], "the nearest is"),
     (["--slice", "vertical=2"], "σ here runs from"),
     (["--slice", "vertical="], "no value after"),
     (["--slice", "latitude=91"], "runs from -90 to 90"),
@@ -359,7 +359,7 @@ def test_the_command_line_opens_on_a_pressure(seen, capsys):
 
 def test_the_command_line_reaches_the_window(seen):
     assert main(["viewer", str(BEN2), "--quantity", "u", "--x", "latitude", "--y", "vertical", "--mean",
-                 "longitude", "--slice", "time=970.5d"]) == 0
+                 "longitude", "--slice", "time=970.5earthd"]) == 0
     s = seen["state"]
     assert buttons(s) == dict(time="slice", vertical="y", latitude="x", longitude="mean")
     assert s.quantity == "u" and s.info.times[int(s.value["time"])] == pytest.approx(970.5 * 86400)

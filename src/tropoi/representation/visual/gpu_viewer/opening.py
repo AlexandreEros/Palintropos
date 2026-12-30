@@ -17,11 +17,9 @@ from dataclasses import dataclass
 
 import numpy as np
 
-from tropoi.representation.visual.views import parse_time
-
 from . import periods
-from .archive import fmt_time
 from .catalog import COORDINATES, COORDS, DOMAINS, NOT_SPECTRAL, QUANTITIES, SAME, SPECTRA, unavailable
+from .clock import read_time
 from .state import State, here
 from .surfaces import SURFACES
 
@@ -158,9 +156,9 @@ class Opening:
     def _window(self, state) -> None:
         text = self.window
         try:
-            n = int(text) if text.isdigit() else round(parse_time(text) / state.dt)
-        except ValueError:
-            raise ValueError(f"--window {text}: write a length of time, 60d or 12h, or a number of saved states") from None
+            n = int(text) if text.isdigit() else round(read_time(text, state.clock) / state.dt)
+        except ValueError as err:
+            raise ValueError(f"--window {text}: {err}; a whole number alone is a number of saved states") from None
         if not periods.LEAST <= n <= state.span:
             raise ValueError(f"--window {text} is {n} saved states: it can have {periods.LEAST} to {state.span}")
         state.window = n
@@ -190,6 +188,7 @@ class Opening:
         """Put slice ``c`` at the value ``text``, or give its axis or reduction the range ``text``."""
         if option == "slice":
             state.value[c] = _value(state, c, name, text)
+            state.placed.add(name)
             return
         if name in SPECTRAL:
             raise ValueError("a sum over n or m takes no range here: it covers the band of coefficients")
@@ -220,7 +219,7 @@ def _value(state, c, name, text, end=False) -> float:
     """``text`` as a value of the coordinate in slot ``c``; ``end``: of a range, which reaches the outer interfaces."""
     info = state.info
     if c == "time":
-        return float(_saved_state(info.times, text))
+        return float(_saved_state(info.times, text, state.clock))
     if c == "frequency":
         return _frequency(state, text)
     if name in SURFACES:
@@ -244,21 +243,23 @@ def _value(state, c, name, text, end=False) -> float:
 
 
 def _frequency(state, text) -> float:
-    """The frequency (1/s) of a period: 14.5d or 6h; of coefficients -14.5d is a wave to the west. ``mean`` is 0."""
+    """The frequency (1/s) of a period: 2.4T_sid or 6h; of coefficients -2.4T_sid is a wave to the west. ``mean`` is 0."""
     if text == "mean":
         if not state.has_mean:
             raise ValueError("--detrend removes the mean" if state.detrend else "a mean has no coherence")
         return 0.0
     west = text.startswith("-")
     try:
-        P = parse_time(text.removeprefix("-"))
-    except ValueError:
-        raise ValueError(f"{text!r} is not a period: write 14.5d or 6h, or mean") from None
+        P = read_time(text.removeprefix("-"), state.clock)
+    except ValueError as err:
+        raise ValueError(f"not a period: {err}; mean is the mean of the window") from None
+    if P == 0:
+        raise ValueError("a period is longer than nothing; the mean of the window is written mean")
     if west and not state.spectral:
-        raise ValueError("a wave has a sense, -14.5d for west, only by degree and order")
+        raise ValueError("a wave has a sense, a minus sign for west, only by degree and order")
     longest = 1 / periods.slowest(state.span, state.dt, state.detrend)
     if not 2 * state.dt * (1 - 1e-9) <= P <= longest * (1 + 1e-9):
-        raise ValueError(f"these states tell periods of {periods.period_text(2 * state.dt)} to {periods.period_text(longest)}")
+        raise ValueError(f"these states tell periods of {state.clock.length(2 * state.dt)} to {state.clock.length(longest)}")
     return (-1 if west else 1) / P
 
 
@@ -276,17 +277,17 @@ def _surface(kind, levels, text) -> float:
     return v
 
 
-def _saved_state(times, text) -> int:
-    """The index of a saved state, given as one (negative: from the end) or as its exact time (5d, 12h, 3600s),
-    as ``tropoi plot --at`` takes it."""
+def _saved_state(times, text, clock) -> int:
+    """The index of a saved state, given as one (negative: from the end) or as its exact time
+    (2.5T_sid, 12h, 3600s)."""
     n = len(times)
     try:
         i = int(text)
     except ValueError:
-        t = parse_time(text)
+        t = read_time(text, clock)
         near = int(np.argmin(np.abs(times - t)))
-        if not np.isclose(times[near], t, rtol=0.0, atol=1e-6):
-            raise ValueError(f"no saved state at that time; the nearest is {near}, at {fmt_time(times[near])}") from None
+        if not np.isclose(times[near], t, rtol=0.0, atol=max(1e-6, 1e-12 * abs(t))):
+            raise ValueError(f"no saved state at that time; the nearest is {near}, at {clock.text(times[near], 4)} = {times[near]:.10g} s") from None
         return near
     if not -n <= i < n:
         raise ValueError(f"the run has {n} saved states")
