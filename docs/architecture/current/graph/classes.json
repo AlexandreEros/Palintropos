@@ -9200,6 +9200,27 @@
     {
       "decorators": [],
       "external_bases": [],
+      "id": "tropoi.temporal.leapfrog_native.NativeLeapfrog",
+      "members": [
+        {
+          "kind": "method",
+          "name": "__init__"
+        },
+        {
+          "kind": "method",
+          "name": "_launch"
+        },
+        {
+          "kind": "method",
+          "name": "step"
+        }
+      ],
+      "module": "tropoi.temporal.leapfrog_native",
+      "qualname": "NativeLeapfrog"
+    },
+    {
+      "decorators": [],
+      "external_bases": [],
       "id": "tropoi.temporal.semi_implicit.SemiImplicitLeapfrogStepper",
       "members": [
         {
@@ -9221,6 +9242,10 @@
         {
           "kind": "method",
           "name": "_startup"
+        },
+        {
+          "kind": "method",
+          "name": "_use_native"
         },
         {
           "kind": "method",

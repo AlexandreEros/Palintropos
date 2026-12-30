@@ -266,7 +266,8 @@ def test_every_native_source_belongs_to_a_library():
     would be shipped but neither built nor identified)."""
     covered = set()
     for lib in _libraries():
-        covered.update(lib.sources(lib.host))
+        if lib.host is not None:
+            covered.update(lib.sources(lib.host))
         if lib.device is not None:
             covered.update(lib.sources(lib.device))
     shipped = {p.resolve() for root in build.INCLUDE_DIRS for p in root.rglob("*")

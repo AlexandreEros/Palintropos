@@ -1,0 +1,52 @@
+{
+ "fork-main": {
+  "command": "cd /content/w/main && /usr/bin/python3 /content/w/fork.py /content/w/run-main",
+  "returncode": 0,
+  "seconds": 65.1
+ },
+ "fork-branch": {
+  "command": "cd /content/w/branch && /usr/bin/python3 /content/w/fork.py /content/w/run-branch",
+  "returncode": 0,
+  "seconds": 48.0
+ },
+ "ab-hs": {
+  "command": "cd /content/w/branch && /usr/bin/python3 -W ignore tools/colab/leapfrog_ab.py /content/w/out/ab-hs.json hs /content/up/hs.npz --steps 3600",
+  "returncode": 0,
+  "seconds": 74.5
+ },
+ "ab-ben2": {
+  "command": "cd /content/w/branch && /usr/bin/python3 -W ignore tools/colab/leapfrog_ab.py /content/w/out/ab-ben2.json ben2 /content/w/parent/dev-thai-ben2-ck-layer-linear-sand-9899fb49/checkpoints/checkpoint-s000109800.npz /content/up/argv-base.json --steps 600",
+  "returncode": 0,
+  "seconds": 186.5
+ },
+ "fork-main-2": {
+  "command": "cd /content/w/main && /usr/bin/python3 /content/w/fork.py /content/w/run-main-2",
+  "returncode": 0,
+  "seconds": 46.8
+ },
+ "fork-branch-2": {
+  "command": "cd /content/w/branch && /usr/bin/python3 /content/w/fork.py /content/w/run-branch-2",
+  "returncode": 0,
+  "seconds": 42.0
+ },
+ "tests-leapfrog": {
+  "command": "cd /content/w/branch && /usr/bin/python3 -W ignore -m pytest -q -p no:cacheprovider tests/test_leapfrog_native.py",
+  "returncode": 0,
+  "seconds": 11.7
+ },
+ "tests-pe": {
+  "command": "cd /content/w/branch && /usr/bin/python3 -W ignore -m pytest -q -p no:cacheprovider tests/test_semi_implicit.py tests/test_pe_tendency.py",
+  "returncode": 0,
+  "seconds": 41.0
+ },
+ "tests-hs": {
+  "command": "cd /content/w/branch && /usr/bin/python3 -W ignore -m pytest -q -p no:cacheprovider tests/test_held_suarez_experiment.py tests/test_held_suarez_scheme.py tests/test_held_suarez_forcing.py",
+  "returncode": 0,
+  "seconds": 223.6
+ },
+ "tests-radiative": {
+  "command": "cd /content/w/branch && /usr/bin/python3 -W ignore -m pytest -q -p no:cacheprovider tests/test_radiative_dynamical.py tests/test_radiative_spinup.py tests/test_continuation.py tests/test_fork.py",
+  "returncode": 0,
+  "seconds": 219.5
+ }
+}

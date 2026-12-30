@@ -6134,6 +6134,14 @@
     {
       "kind": "imports",
       "scopes": [
+        "module"
+      ],
+      "source": "tropoi.temporal.leapfrog_native",
+      "target": "tropoi.temporal.native.library"
+    },
+    {
+      "kind": "imports",
+      "scopes": [
         "function"
       ],
       "source": "tropoi.temporal.models",
@@ -6242,6 +6250,22 @@
       ],
       "source": "tropoi.temporal.semi_implicit",
       "target": "tropoi.temporal.integration"
+    },
+    {
+      "kind": "imports",
+      "scopes": [
+        "function"
+      ],
+      "source": "tropoi.temporal.semi_implicit",
+      "target": "tropoi.temporal.leapfrog_native"
+    },
+    {
+      "kind": "imports",
+      "scopes": [
+        "function"
+      ],
+      "source": "tropoi.temporal.semi_implicit",
+      "target": "tropoi.temporal.tendencies.held_suarez"
     },
     {
       "kind": "imports",
@@ -9835,6 +9859,21 @@
         "typing"
       ],
       "third_party_imports": []
+    },
+    {
+      "category": "code",
+      "dynamic_import_calls": 0,
+      "id": "tropoi.temporal.leapfrog_native",
+      "is_package": false,
+      "path": "tropoi/temporal/leapfrog_native.py",
+      "stdlib_imports": [
+        "__future__",
+        "typing"
+      ],
+      "third_party_imports": [
+        "cupy",
+        "numpy"
+      ]
     },
     {
       "category": "code",

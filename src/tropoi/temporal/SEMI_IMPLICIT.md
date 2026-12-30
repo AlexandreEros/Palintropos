@@ -282,3 +282,39 @@ exactly 0.0 on the rest rows). Config: `HeldSuarezConfig.damping_scheme` (defaul
 canonical JSON, hence `config_sha256`, changes for every preset by the added field).
 
 The measured stability bound and the T21 L10 convergence of the option are in [DEVLOG](../../../docs/held_suarez/DEVLOG.md) (2026-09-28).
+
+## 10. The native step
+
+Held–Suarez and radiative runs take their leapfrog steps in native code
+(`leapfrog_native.py`; arithmetic in `native/pt/temporal/leapfrog.h`): the scheme of §3, §4, §8 and
+§9, evaluated differently. `SemiImplicitLeapfrogStepper` uses it when it is given the `model` and
+that model has batched transforms and an exact product grid (`ProductSpace.exact_products`: the "fine"
+Gauss latitude–longitude grid). The array form of the stepper remains as its reference; the RK4
+startup always uses `model.tendency`.
+
+**The explicit part without the subtraction.** N = tendency − L X is written out, with
+T′ = T − T_ref, A = V·∇ln p_s, G = δ + A, (ω/p)(G, A) the Simmons–Burridge operator and
+F = −(ζ + f) k×V − σ̇ ∂V/∂σ − R T′ ∇ln p_s:
+
+    N_ζ = k·curl F,   N_δ = div F − ∇²(|V|²/2 + Φ_s)
+    N_T = −V·∇T − σ̇ ∂T/∂σ + κ [ T′ (ω/p)(G, A) + T_ref (ω/p)(A, A) ]
+    N_q = −Σ_k A_k Δσ_k
+
+The parts linear in δ, T and ln p_s cancel exactly, because (ω/p)(G, A) is linear in (G, A) and
+τ δ = −κ T_ref (ω/p)(δ, 0). All of F goes through one weak-form curl and divergence. The full tendency
+instead expands (ζ + f) k×V pointwise; the two agree because every quadratic term is integrated
+exactly on that product grid. On a "coarse" or a geodesic grid they would differ by quadrature error, so
+such a model keeps the array form. This takes 7K + 3 syntheses and 4K + 1 analyses, against 12K + 4 and
+6K + 1.
+
+**Stages.** State → coefficients of the 7K + 3 fields; synthesis; the column terms; analysis; then, per
+(l, m), curl and divergence, the reduced solve, the damping and the RAW filter. The Held–Suarez
+relaxation is evaluated with the column terms. Every other explicit term, and every lagged term, is a
+callable as before, and its tendency is added to N. A step returns new arrays and does not write to its
+inputs.
+
+**What it changes.** Results agree with the array form to rounding, not bit for bit
+(`tests/test_leapfrog_native.py`). The checkpoint's stepper state is unchanged and loads in either
+form. A continuation of a run made before this step (`--continue-from`) therefore finds arrays that
+differ in the last digits and stops there, as after any numerical change; `--fork-from` starts from the
+same checkpoint.
