@@ -1,0 +1,143 @@
+{
+ "basis": "fork",
+ "checkpoint": "/content/w/parent/dev-thai-ben2-ck-layer-linear-sand-9899fb49/checkpoints/checkpoint-s000109800.npz",
+ "checkpoint_sha256": "01d0db003ee7ec0196f95e173a769aff674b5ca9f991361773fca109f3c676d8",
+ "classification": "new trajectory (fork)",
+ "code": {
+  "git_commit": "c4572661353d10fa9e2b2ffc9224beb35010c9cd",
+  "git_dirty": false
+ },
+ "config_differences": {
+  "days": [
+   976,
+   920
+  ],
+  "precision": [
+   null,
+   "single"
+  ],
+  "surface": [
+   {
+    "albedo": 0.3,
+    "emissivity": 1.0,
+    "geothermal_flux": 0.0,
+    "initial_temperature": 300.0,
+    "kind": "conductive",
+    "max_iterations": 50,
+    "mesh": {
+     "kind": "stratified",
+     "max_stretch": 1.2,
+     "top_thickness": 0.02
+    },
+    "strata": [
+     {
+      "bottom": 3.0,
+      "contact_conductivity": 2.0,
+      "density": 1.0,
+      "heat_capacity": {
+       "center": 0.0,
+       "coefficients": [
+        2000000.0
+       ],
+       "factor": 1.0,
+       "law": "polynomial",
+       "scale": 1.0
+      },
+      "heat_capacity_range": null,
+      "name": "THAI sand",
+      "radiative_coefficient": 0.0,
+      "radiative_reference_temperature": null,
+      "source": "THAI protocol surface (Fauchez et al. 2020, Table 2) as recorded by the owner on 2026-12-09: C = 2e6 J m^-3 K^-1, I = 2000 J m^-2 K^-1 s^-1/2; k = I^2 / C derived"
+     }
+    ]
+   },
+   {
+    "albedo": 0.3,
+    "emissivity": 1.0,
+    "geothermal_flux": 0.0,
+    "initial_temperature": 300.0,
+    "kind": "conductive",
+    "max_iterations": 51,
+    "mesh": {
+     "kind": "stratified",
+     "max_stretch": 1.2,
+     "top_thickness": 0.02
+    },
+    "strata": [
+     {
+      "bottom": 3.0,
+      "contact_conductivity": 2.0,
+      "density": 1.0,
+      "heat_capacity": {
+       "center": 0.0,
+       "coefficients": [
+        2000000.0
+       ],
+       "factor": 1.0,
+       "law": "polynomial",
+       "scale": 1.0
+      },
+      "heat_capacity_range": null,
+      "name": "THAI sand",
+      "radiative_coefficient": 0.0,
+      "radiative_reference_temperature": null,
+      "source": "THAI protocol surface (Fauchez et al. 2020, Table 2) as recorded by the owner on 2026-12-09: C = 2e6 J m^-3 K^-1, I = 2000 J m^-2 K^-1 s^-1/2; k = I^2 / C derived"
+     }
+    ]
+   }
+  ]
+ },
+ "config_sha256": "9995318a7b9d9e86e8a4d924fea5866f2e8605fe3da6ee310b60475c5d3e2435",
+ "day": 915.0,
+ "environment": {
+  "cuda_driver": 13000,
+  "cuda_runtime": 13000,
+  "cupy": "14.0.1",
+  "device": "Tesla T4",
+  "numpy": "2.4.6",
+  "platform": "Linux-6.6.159+-x86_64-with-glibc2.39",
+  "python": "3.13.18"
+ },
+ "environment_differences": [],
+ "experiment": {
+  "execution_sha256": "9899fb49c596c0c41c435bb7c44e4f5dfb7097a7a501d67c662c916f797eb54f",
+  "name": "dev-thai-ben2-ck-layer-linear-sand",
+  "record_sha256": "f728ec4bb06fd53815849aa70404c3b685e309a5acb464534a5d1580a4a01546"
+ },
+ "last_checkpoint_step": 117120,
+ "meta_sha256": "310b742659f87fe29e3b6dab2fd2cd6510d0e3980ad36cbf7544c3d3260cfe9b",
+ "not_in_parent": [],
+ "note": "A new trajectory from the parent's restart state. It is not a replay and was not compared with the parent's later outputs. The daily series before this step are the parent's, and so is what the time means had accumulated by then unless 'restarted' lists them.",
+ "parent_code": {
+  "git_commit": "d85f607f9c3f9e929f31313a0a3351d1e4b49f7c",
+  "git_dirty": false
+ },
+ "parent_environment": {
+  "cuda_driver": 13000,
+  "cuda_runtime": 13000,
+  "cupy": "14.0.1",
+  "device": "Tesla T4",
+  "numpy": "2.4.6",
+  "platform": "Linux-6.6.159+-x86_64-with-glibc2.39",
+  "python": "3.13.18"
+ },
+ "parent_transform": {
+  "transform_backend": "separable",
+  "transform_evaluator": "SeparableGaussSphericalHarmonics"
+ },
+ "radiation_first_state": 109799,
+ "restarted": [
+  "held radiative fluxes",
+  "budgets since the last sample",
+  "time means"
+ ],
+ "run_dir": "/content/w/parent/dev-thai-ben2-ck-layer-linear-sand-9899fb49",
+ "run_name": "dev-thai-ben2-ck-layer-linear-sand-9899fb49",
+ "schema": "palintropos.run-fork/1",
+ "step": 109800,
+ "transform": {
+  "transform_backend": "separable",
+  "transform_evaluator": "SeparableGaussSphericalHarmonics"
+ },
+ "verified_replay": false
+}

@@ -1,0 +1,118 @@
+{
+ "checkpoint": "checkpoint-s000113400.npz",
+ "a": "ben2-mixed-continued",
+ "b": "ben2-mixed",
+ "bitwise_equal": true,
+ "arrays": {
+  "radiation_heating": {
+   "max_difference": 0.0,
+   "max_value": 0.0014943405244813132,
+   "relative": 0.0
+  },
+  "radiation_lw_down": {
+   "max_difference": 0.0,
+   "max_value": 444.44178625355704,
+   "relative": 0.0
+  },
+  "radiation_lw_up": {
+   "max_difference": 0.0,
+   "max_value": 725.1647903552341,
+   "relative": 0.0
+  },
+  "radiation_sw_down": {
+   "max_difference": 0.0,
+   "max_value": 898.9492528741539,
+   "relative": 0.0
+  },
+  "radiation_sw_down_direct": {
+   "max_difference": 0.0,
+   "max_value": 898.9492528741539,
+   "relative": 0.0
+  },
+  "radiation_sw_up": {
+   "max_difference": 0.0,
+   "max_value": 191.35737781978034,
+   "relative": 0.0
+  },
+  "substrate_anomaly": {
+   "max_difference": 0.0,
+   "max_value": 114.91804948578987,
+   "relative": 0.0
+  },
+  "substrate_surface_anomaly": {
+   "max_difference": 0.0,
+   "max_value": 114.87081500438123,
+   "relative": 0.0
+  },
+  "sum_T": {
+   "max_difference": 0.0,
+   "max_value": 8263.914555335059,
+   "relative": 0.0
+  },
+  "sum_u": {
+   "max_difference": 0.0,
+   "max_value": 1520.4681985111902,
+   "relative": 0.0
+  },
+  "sum_usvs": {
+   "max_difference": 0.0,
+   "max_value": 7085.799283902562,
+   "relative": 0.0
+  },
+  "sum_v": {
+   "max_difference": 0.0,
+   "max_value": 145.0634837058385,
+   "relative": 0.0
+  },
+  "sum_vsTs": {
+   "max_difference": 0.0,
+   "max_value": 15804.844012061447,
+   "relative": 0.0
+  },
+  "surface_temperature": {
+   "max_difference": 0.0,
+   "max_value": 336.3237859325915,
+   "relative": 0.0
+  },
+  "x_curr.zeta": {
+   "max_difference": 0.0,
+   "max_value": 5.284102963202361e-05,
+   "relative": 0.0
+  },
+  "x_curr.delta": {
+   "max_difference": 0.0,
+   "max_value": 2.6424748270240657e-05,
+   "relative": 0.0
+  },
+  "x_curr.T": {
+   "max_difference": 0.0,
+   "max_value": 936.5117185375494,
+   "relative": 0.0
+  },
+  "x_curr.ln_ps": {
+   "max_difference": 0.0,
+   "max_value": 40.811648425880854,
+   "relative": 0.0
+  },
+  "x_prev.zeta": {
+   "max_difference": 0.0,
+   "max_value": 5.284918591948294e-05,
+   "relative": 0.0
+  },
+  "x_prev.delta": {
+   "max_difference": 0.0,
+   "max_value": 2.6423457866315213e-05,
+   "relative": 0.0
+  },
+  "x_prev.T": {
+   "max_difference": 0.0,
+   "max_value": 936.512510863536,
+   "relative": 0.0
+  },
+  "x_prev.ln_ps": {
+   "max_difference": 0.0,
+   "max_value": 40.81164845406052,
+   "relative": 0.0
+  }
+ }
+}

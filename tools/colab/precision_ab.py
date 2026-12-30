@@ -207,6 +207,8 @@ def timing(args, runs):
             n: {"median": statistics.median(v), "least": min(v),
                 "quartiles": statistics.quantiles(v, n=4)[::2]}
             for n in names for v in [[r[n] for r in rows]]}}
+    for n in names:                         # "single" rounds the checkpoint's levels here, once
+        runs[n].stepper.step()
     levels = {n: (runs[n].stepper._x_prev, runs[n].stepper._x_curr) for n in names}
     extra = (None if args.case == "hs" else
              cp.zeros(runs["double"].stepper.state.shape, cp.complex128))
@@ -245,6 +247,7 @@ def trace(args, runs):
     import cupyx.profiler
     st = runs[args.mode].stepper
     extra = None if args.case == "hs" else cp.zeros(st.state.shape, cp.complex128)
+    st.step()                               # "single" rounds the checkpoint's levels here, once
     levels = st._x_prev, st._x_curr
     t = time.perf_counter()
     while time.perf_counter() - t < 5.0:            # bring the GPU to its running clocks

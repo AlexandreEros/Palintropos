@@ -25,7 +25,7 @@ ID = "dev-thai-ben2-ck-layer-linear-sand"
 PARENT = f"{W}/parent/{ID}-9899fb49/checkpoints/checkpoint-s000109800.npz"
 COMMIT = os.environ.get("COMMIT")
 
-#: cli.py ben2|hs NAME PRECISION DAYS|SEED [CHECKPOINT to continue from]
+#: cli.py ben2|hs NAME PRECISION DAYS|SEED [CHECKPOINT to continue from [UNTIL]]
 CLI = f'''import glob, json, os, shlex, subprocess, sys
 case, name, precision, what, *more = sys.argv[1:]
 new = ['integration.precision="' + precision + '"'] if precision != "double" else []
@@ -60,7 +60,8 @@ else:                   # run C's own command line; the ground's Newton limit as
     a[a.index('time.duration="976 d"')] = 'time.duration="' + what + ' d"'
     a[a.index("surface.newton_max_iterations=50")] = "surface.newton_max_iterations=51"
     start = ["--continue-from", *glob.glob(more[0])] if more else ["--fork-from", "{PARENT}"]
-    a = [*me, *a, *[x for s in new for x in ("--set", s)], "--no-capsule", *start]
+    a = [*me, *a, *[x for s in new for x in ("--set", s)], "--no-capsule", *start,
+         *[x for u in more[1:] for x in ("--until", u + " d")]]
 a += ["--out", "{RUNS}/" + name]
 print(shlex.join(a), flush=True)
 os.execv(a[0], a)
@@ -87,9 +88,11 @@ def phases():
           ("ab-ben2", f"{ab}/ab-ben2.json {ben2} --steps 1200"), *trace,
           *[(f"hs-{m}-1", f"{cli} hs hs-{m}-1 {m} {seed}") for m in MODES],
           *[(f"ben2-{m}-5d", f"{cli} ben2 ben2-{m}-5d {m} 920") for m in MODES],
-          *[(f"ben2-{m}", f"{cli} ben2 ben2-{m} {m} 975") for m in MODES[::-1]]], 1),
+          # stopped by hand after day 945 (mixed); a double one was cancelled at its start
+          *[(f"ben2-{m}", f"{cli} ben2 ben2-{m} {m} 975") for m in ("single", "mixed")]], 1),
         ([*[(f"ben2-{m}-continued", f"{cli} ben2 ben2-{m}-continued {m} 975 "
-             f"'{RUNS}/ben2-{m}/*/checkpoints/checkpoint-s000116400.npz'") for m in MODES[1:]],
+             f"'{RUNS}/ben2-{m}/*/checkpoints/checkpoint-s000{step}.npz' {until}")
+            for m, step, until in (("mixed", 112800, 945), ("single", 116400, ""))],
           ("tests-precision", f"{t} tests/test_leapfrog_precision.py tests/test_precision_option.py"),
           ("tests-step", f"{t} tests/test_leapfrog_native.py tests/test_semi_implicit.py "
                          "tests/test_pe_tendency.py"),

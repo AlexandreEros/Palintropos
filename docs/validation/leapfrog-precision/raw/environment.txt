@@ -1,0 +1,6 @@
+01d0db003ee7ec0196f95e173a769aff674b5ca9f991361773fca109f3c676d8  /content/w/parent/dev-thai-ben2-ck-layer-linear-sand-9899fb49/checkpoints/checkpoint-s000109800.npz
+569b7ca322d27c3987acef8b2eaa7221ef38764de771458caefa39e3ad7853e3  /content/up/hs.npz
+c4572661353d10fa9e2b2ffc9224beb35010c9cd
+Tesla T4, 580.82.07
+2
+14.0.1 2.4.6 3.13.18 (main, Oct 26 2026, 15:28:15) [GCC 13.3.0]
