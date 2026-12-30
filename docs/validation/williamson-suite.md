@@ -338,9 +338,9 @@ period. All open in `tropoi viewer`. Some places to start (`CAPSULE` is the run'
 |---|---|---|
 | 1 | `--quantity phi --x frequency --y order --sum degree` | One frequency for each order, proportional to it |
 | 3 | `--quantity delta --x frequency --y degree --sum order` | The dispersion curve of the gravity waves above |
-| 4 | `--quantity delta --slice time=2d` | The exact flow has no divergence; all of this is error, radiating from the low and focusing at its antipode |
+| 4 | `--quantity delta --slice time=48h` | The exact flow has no divergence; all of this is error, radiating from the low and focusing at its antipode |
 | 5 | `--x order --y time --sum degree` | The mountain filling the orders from zero |
-| 6 | `--x order --y degree --slice time=14d` | Only orders that are multiples of 4, after 14 days |
+| 6 | `--x order --y degree --slice time=336h` | Only orders that are multiples of 4, after 14 days |
 
 ![Case 1: power of the thickness by order and frequency](williamson-suite/case1-frequency-order.png)
 
