@@ -2,17 +2,37 @@
 
 With the coordinate ``frequency`` in a selection, time says where a window of saved states lies: at one place,
 at each place along an axis, or, for a mean, at several places that cover the range and overlap by half (two
-overlap by more, where a third does not fit). Each window x has its mean and straight-line trend removed and is multiplied by a Hann taper h; its transform is
-X(f) = sum_j h_j x_j exp(-2 pi i f t_j). Two things are drawn from it:
+overlap by more, where a third does not fit). Nothing is removed from a window x of length T = n dt. It is multiplied
+by a Hann taper h; its transform is X(f) = sum_j h_j x_j exp(-2 pi i f t_j). Two things are drawn from it:
 
     magnitude and phase   2 |X| / sum h, the amplitude of a steady oscillation at f, and its phase in the
                           middle of the range, the same instant for every window
-    power                 2 |X|^2 / (n sum h^2): summed over the window's frequencies, the variance of the
+    power                 2 |X|^2 / (n sum h^2): summed over the window's own frequencies j / T, the variance of the
                           tapered series (Parseval)
 
-A steady oscillation of amplitude A on one of the window's frequencies has magnitude A there, and power A^2 / 3
+A steady oscillation of amplitude A on one of the window's own frequencies has magnitude A there, and power A^2 / 3
 there and A^2 / 12 in each neighbour: A^2 / 2 in all. Of the coefficients of degree n and order m, which are
 complex, the two senses of rotation are apart: a positive frequency travels east, a negative one west.
+
+The mean and the slowest oscillations. Below 2 / T the responses of the taper to a constant, to the cosine and to the sine
+overlap: X alone would show a constant C as an oscillation of amplitude C and period T. So a constant is fitted together
+with each frequency, by least squares with the weights h (the floating mean of Zechmeister and Kuerster 2009, A&A 496, 577):
+
+    x = c + a cos(2 pi f t) + b sin(2 pi f t)
+
+Magnitude and phase are those of a and b. Power is the weighted variance that a and b explain beyond a constant, times 2/3,
+which makes it the power above. From 2 / T on, a, b and c are independent on the window's own frequencies and both are what
+X gives, whatever the mean and with nothing removed first. The mean itself is the frequency 0: magnitude and phase (0 or 180
+degrees) of the plain mean of the window's states, and power its square.
+
+The longest period is 2 T, of which a window sees half a cycle. Frequencies below 1 / T are candidates, not further
+independent ones: they overlap each other and 1 / T, resolve nothing more, and are in no sum. A sum over frequency takes
+the window's own ones, each with its projection alone, whose sum is the variance about the taper-weighted mean. Power peaks
+at the period of a lone slow oscillation, and is never more than 2/3 of the variance
+with the weights h; the magnitude is what the amplitude would be if the oscillation had that period, and grows with it. White noise has 5.5 times the squared magnitude at 2 T that it has at short periods.
+
+Detrended, as an option, a window has its mean and its straight line of best fit removed first. Then there is no mean
+to show, the longest period is T, and every frequency is a projection alone.
 
 Coherence, over K windows, is |<X R*>|^2 / (<|X|^2> <|R|^2>) with the series R of a reference point: 1 where the
 two keep their phase and amplitude ratio from window to window. K windows of unrelated noise exceed
@@ -28,6 +48,7 @@ import numpy as np
 
 from .catalog import SelectionError, coordinates
 
+MEAN = 0.04                    # share of a logarithmic scale of frequencies that the mean takes, before the slowest
 LEAST = 8                      # saved states in the shortest window
 PLACES = 240                   # places of a window along a time axis, at most
 VALUES = ("power", "amplitude", "coherence")
@@ -54,10 +75,35 @@ def taper(n) -> np.ndarray:
     return np.sin(math.pi * (np.arange(n) + 0.5) / n) ** 2
 
 
-def frequencies(n, dt, signed=False) -> np.ndarray:
-    """The frequencies (1/s) of a window of ``n`` states ``dt`` apart, 0 left out; with their negatives if ``signed``."""
+def slowest(n, dt, detrend=False) -> float:
+    """The lowest frequency (1/s) looked for in a window: half a cycle in it, or one where it is detrended."""
+    return (1.0 if detrend else 0.5) / (n * dt)
+
+
+def frequencies(n, dt, signed=False, detrend=False, mean=False) -> np.ndarray:
+    """The frequencies (1/s) of a window of ``n`` states ``dt`` apart: its own, j / (n dt), after the slowest candidate
+    unless ``detrend``; with their negatives if ``signed``, and with 0 for the ``mean``."""
     f = np.arange(1, n // 2 + 1) / (n * dt)
-    return np.concatenate([-f[::-1], f]) if signed else f
+    if not detrend:
+        f = np.concatenate([[slowest(n, dt)], f])
+    return np.concatenate([-f[::-1]] * signed + [[0.0]] * mean + [f])
+
+
+def grid(n, dt, sel) -> np.ndarray:
+    """The frequencies of an axis or a reduction of ``sel["frequency"]``, its range aside. The mean is on an axis only, and
+    the candidates below 1 / T are in no sum: they are not independent. ``least``: those of so many cycles in the window or more."""
+    part = sel["frequency"]
+    f = frequencies(n, dt, sel.get("domain") == "spectral", bool(sel.get("detrend")), part["role"] in ("x", "y") and has_mean(sel))
+    return f[np.abs(f) * n * dt > (1 if summed(sel) else part.get("least", 0)) - 1e-9]
+
+
+def has_mean(sel) -> bool:
+    """The mean of the windows can be shown: it is not removed, and it is no coherence, which a constant has with anything."""
+    return not sel.get("detrend") and sel.get("value", "power") != "coherence"
+
+
+def summed(sel) -> bool:
+    return sel["frequency"]["role"] == "reduce" and sel["frequency"].get("op", "sum") == "sum"
 
 
 def between(f, first, last) -> np.ndarray:
@@ -66,14 +112,29 @@ def between(f, first, last) -> np.ndarray:
     return (f >= first - near) & (f <= last + near)
 
 
-def rows(n, dt, f) -> np.ndarray:
-    """(frequency, cos or sin, state): what a window is multiplied by, time counted from its first state. A
-    constant and a straight line give zero."""
-    t = np.arange(n) * dt
-    a = 2 * math.pi * np.abs(np.asarray(f, dtype=np.float64))[:, None] * t
-    B = np.stack([np.cos(a), np.sin(a)], axis=1) * taper(n)
-    line = np.stack([np.ones(n), 2 * np.arange(n) / max(n - 1, 1) - 1], axis=1)
-    return B - (B @ line) @ np.linalg.solve(line.T @ line, line.T)
+def rows(n, dt, f, kind="fit") -> np.ndarray:
+    """(frequency, cos or sin, state): what a window is multiplied by, time counted from its first state. All give zero
+    for a constant, except at the frequency 0, whose first row takes the mean. ``kind``:
+
+    fit        a and b of the fit with a constant, times sum h / 2: magnitude and phase
+    explained  the sum of their squares is the variance a and b explain, on the same scale: power
+    share      the projection on cos and sin alone: the terms of Parseval's sum
+    detrended  the same of a window less its mean and line: a straight line gives zero too
+    """
+    t, h, f = np.arange(n) * dt, taper(n), np.abs(np.asarray(f, dtype=np.float64))
+    a = 2 * math.pi * f[:, None] * t
+    W = np.stack([np.cos(a), np.sin(a)], axis=1)
+    B = W * h
+    if kind == "detrended":
+        line = np.stack([np.ones(n), 2 * np.arange(n) / max(n - 1, 1) - 1], axis=1)
+        return B - (B @ line) @ np.linalg.solve(line.T @ line, line.T)
+    B -= B.sum(axis=2, keepdims=True) * h / h.sum()
+    if kind != "share":                        # at 2 / T the matrix is 1, and beyond it cos and sin hardly overlap
+        for i in np.flatnonzero((f > 0) & (f * n * dt < 2)):
+            v, V = np.linalg.eigh(B[i] @ W[i].T / (h.sum() / 2))
+            B[i] = (V * v ** (-1.0 if kind == "fit" else -0.5)) @ V.T @ B[i]
+    B[f == 0] = np.stack([np.ones(n) / n, np.zeros(n)])
+    return B
 
 
 def senses(cos, sin, f):
@@ -114,6 +175,8 @@ class Windows:
     f: np.ndarray                # 1/s
     signed: bool                 # of coefficients: a positive frequency travels east
     middle: float                # s, the instant phases refer to
+    detrend: bool = False        # less their mean and line of best fit
+    summed: bool = False         # over frequency
 
     @property
     def length(self) -> float:
@@ -125,8 +188,12 @@ class Windows:
         k = self.starts.size
         return max(0.0, 1 - (self.starts[-1] - self.starts[0]) / (k - 1) / self.n) if k > 1 else 0.0
 
-    def rows(self) -> np.ndarray:
-        return rows(self.n, self.dt, self.f)
+    def kind(self, value) -> str:
+        """Which of :func:`rows` give ``value``."""
+        return "detrended" if self.detrend else "fit" if value != "power" else "share" if self.summed else "explained"
+
+    def rows(self, value) -> np.ndarray:
+        return rows(self.n, self.dt, self.f, self.kind(value))
 
     def scale(self, value) -> np.ndarray:
         """What |X|^2 is multiplied by for power, and |X| otherwise, at each frequency."""
@@ -134,7 +201,7 @@ class Windows:
         last = np.isclose(np.abs(self.f) * 2 * self.dt, 1.0, rtol=1e-9)      # cos only: its own negative
         c = np.where(last, both / 2, both)
         h = taper(self.n)
-        return c / (self.n * (h * h).sum()) if value == "power" else c / h.sum()
+        return np.where(self.f == 0, 1.0, c / (self.n * (h * h).sum()) if value == "power" else c / h.sum())
 
     def turn(self) -> np.ndarray:
         """(window, frequency): the factor that brings the phase of X from the window's first state to ``middle``."""
@@ -145,7 +212,8 @@ class Windows:
 
 def windows(times, sel) -> Windows:
     """What ``sel`` takes. ``sel["window"]`` is the states of a window (absent: the whole range); ``sel["frequency"]``
-    is fixed at ``value`` (1/s), or has ``first`` and ``last`` (absent: every frequency of the window)."""
+    is fixed at ``value`` (1/s; 0: the mean), or has ``first`` and ``last`` (absent: every frequency of the window; 0 stands
+    for the mean too). ``sel["detrend"]``: less their mean and line."""
     t, part, signed = sel["time"], sel["frequency"], sel.get("domain") == "spectral"
     S = times.size
     a, b = (0, S - 1) if t["role"] == "fixed" else (int(t.get("first", 0)), int(t.get("last", S - 1)))
@@ -164,15 +232,18 @@ def windows(times, sel) -> Windows:
         if n == N:
             raise SelectionError("the window is as long as the range: a shorter one can move along the time axis")
         starts = np.arange(a, b - n + 2, -(-(N - n + 1) // PLACES))
-    f = frequencies(n, dt, signed)
+    detrend, f = bool(sel.get("detrend")), grid(n, dt, sel)
     if part["role"] == "fixed":
         v = float(part["value"])
-        f = np.array([math.copysign(min(max(abs(v), 1 / (n * dt)), 0.5 / dt), v if signed else 1.0)])
+        if v == 0 and not has_mean(sel):
+            raise SelectionError("the mean is removed with the trend" if detrend else "a mean has no coherence")
+        f = np.array([math.copysign(min(max(abs(v), slowest(n, dt, detrend)), 0.5 / dt), v if signed else 1.0) if v else 0.0])
     elif part.get("first") is not None:
         f = f[between(f, part["first"], part["last"])]
         if f.size == 0:
             raise SelectionError("no frequency of this window lies in the range: a longer window has more")
-    return Windows(n, dt, a, b, starts, times[starts] + (n - 1) / 2 * dt, f, signed, float(times[a] + times[b]) / 2)
+    return Windows(n, dt, a, b, starts, times[starts] + (n - 1) / 2 * dt, f, signed, float(times[a] + times[b]) / 2,
+                   detrend, summed(sel))
 
 
 def check(sel, linear=True) -> None:
@@ -198,4 +269,5 @@ def check(sel, linear=True) -> None:
             raise SelectionError("coherence needs a reference point")
 
 
-__all__ = ["LEAST", "VALUES", "Windows", "between", "chance", "check", "frequencies", "period_text", "rows", "senses", "spacing", "taper", "windows"]
+__all__ = ["LEAST", "MEAN", "VALUES", "Windows", "between", "chance", "check", "frequencies", "grid", "has_mean", "period_text", "rows",
+           "senses", "slowest", "spacing", "taper", "windows"]

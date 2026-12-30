@@ -1321,6 +1321,7 @@ def _cmd_viewer(args: argparse.Namespace) -> int:
         from tropoi.representation.visual.gpu_viewer.launch import launch
         from tropoi.representation.visual.gpu_viewer.opening import ROLES, Opening
         opening = Opening.of(args.quantity, value=args.value, window=args.window, point=args.point,
+                             detrend=args.detrend,
                              **{role: getattr(args, "role_" + role) for role in ROLES})
         return launch(args.runs, dict(out=args.out, size=args.size), opening)
     except (KeyError, ValueError, OSError, RuntimeError, MemoryError) as err:
@@ -1542,6 +1543,8 @@ def build_parser() -> argparse.ArgumentParser:
                               "of a range of time")
     opening.add_argument("--window", default=None, metavar="T",
                          help="Length of the window frequencies are found in: 60d, 12h or a number of saved states")
+    opening.add_argument("--detrend", action="store_true",
+                         help="Remove the mean and the straight-line trend of each window before frequencies are found")
     opening.add_argument("--point", default=None, metavar="LAT,LON", help="The point coherence is with")
     viewer_parser.set_defaults(_handler=_cmd_viewer)
 

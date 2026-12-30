@@ -3747,6 +3747,10 @@
         },
         {
           "kind": "method",
+          "name": "do_detrend"
+        },
+        {
+          "kind": "method",
           "name": "do_domain"
         },
         {
@@ -4472,6 +4476,10 @@
       "id": "tropoi.representation.visual.gpu_viewer.periods.Windows",
       "members": [
         {
+          "kind": "method",
+          "name": "kind"
+        },
+        {
           "kind": "property",
           "name": "length"
         },
@@ -4819,6 +4827,10 @@
         },
         {
           "kind": "property",
+          "name": "has_mean"
+        },
+        {
+          "kind": "property",
           "name": "info"
         },
         {
@@ -5147,6 +5159,10 @@
         {
           "kind": "method",
           "name": "complex"
+        },
+        {
+          "kind": "method",
+          "name": "means"
         },
         {
           "kind": "method",

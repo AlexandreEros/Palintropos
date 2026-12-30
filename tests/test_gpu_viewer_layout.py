@@ -27,8 +27,8 @@ BEFORE = {"arch_prev": "arch_prev", "arch_next": "arch_next", "lines": "lines", 
           "limits:manual": "limits:manual", "field:lo": "field:lo", "field:hi": "field:hi", "field:step": "field:step",
           **{f"c:{c}": f"c:{c}" for c in COORDS}, **{f"r:{c}:{b}": f"r:{c}:{b}" for c in COORDS for b in ROLE_BUTTONS},
           **{f"q:{q.id}": f"q:{q.id}" for q in QUANTITIES.values() if q.listed and q.id != "free_surface_geopotential" and q.id not in TWINS.values()}}
-#: the keys its on_key_press handled, with Z for the vertical coordinate and F for frequency, and the label of each on its tag
-KEYS_BEFORE = dict(SPACE="Space", LEFT="←", RIGHT="→", UP="↑↓", DOWN="↑↓", PLUS="+", EQUAL="+", NUM_ADD="+", MINUS="−",
+#: the keys its on_key_press handled, with Z for the vertical coordinate, F for frequency and T for its trend, and the label of each on its tag
+KEYS_BEFORE = dict(T="T", SPACE="Space", LEFT="←", RIGHT="→", UP="↑↓", DOWN="↑↓", PLUS="+", EQUAL="+", NUM_ADD="+", MINUS="−",
                    NUM_SUBTRACT="−", ESCAPE="Esc", **{k: k for k in "QAINKWRVCOMBPDEGLSHZF"})
 
 

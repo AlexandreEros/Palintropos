@@ -1,4 +1,4 @@
-"""Oscillations in time on the GPU: the power, magnitude or coherence of a quantity at each frequency.
+"""Oscillations in time on the GPU: the power, magnitude or coherence of a quantity at each frequency, and its mean at 0.
 
 One transform, the product of the windows' rows (periods.py) with the saved states, in one of two places. A
 quantity that is linear in the stored coefficients is transformed as coefficients, and only the few results
@@ -50,7 +50,7 @@ def evaluate(eng, sel, points=None):
             if w.starts.size < 3:
                 raise SelectionError(f"coherence needs three windows or more, and here is {w.starts.size}: "
                                      "choose a shorter window")
-            at = {**{k: v for k, v in sel.items() if k != "value"}, **{c: dict(role="fixed", **p) for c, p in sel["reference"].items()}}
+            at = {**sel, "value": "amplitude", **{c: dict(role="fixed", **p) for c, p in sel["reference"].items()}}
             if sel["vertical"]["role"] == "none":
                 at["vertical"] = sel["vertical"]
             single = _Fields if isinstance(source, _Fields) else _Values
@@ -124,14 +124,15 @@ class _Source:
 
     def __init__(self, eng, sel, points, w):
         self.eng, self.w, self.value, self.points = eng, w, sel.get("value", "power"), points
-        self.key = _key(np.array([w.n]), np.array([w.dt]), w.f)
+        self.key = w.kind(self.value), _key(np.array([w.n]), np.array([w.dt]), w.f)
         self.prepare(sel, points)
-        # the transform of a constant is zero; without the constant, rounding of a large one is not left over
-        self.held = self.held - self.held[:1]
+        # a constant gives zero at every frequency but 0, where it is put back; without it, rounding of a large one is not left over
+        self.first = self.held[:1]
+        self.held = self.held - self.first
 
     def states(self, sel):
         """``sel`` at every saved state read, one sample each, for the planners of the engine."""
-        return {**{k: v for k, v in sel.items() if k not in ("frequency", "window", "value", "scale", "reference")},
+        return {**{k: v for k, v in sel.items() if k not in ("frequency", "window", "value", "scale", "reference", "detrend")},
                 "time": dict(role="reduce", op="max", first=self.w.first, last=self.w.last)}
 
     def transform(self, ws, fs):
@@ -139,10 +140,17 @@ class _Source:
         eng, w = self.eng, self.w
         B = eng.memo.get(("rows", self.key))
         if B is None:
-            B = eng.memo[("rows", self.key)] = eng.up(w.rows().astype(np.float32))[0]
+            B = eng.memo[("rows", self.key)] = eng.up(w.rows(self.value).astype(np.float32))[0]
         B = cp.ascontiguousarray(B[fs]).reshape(-1, w.n)
         out = [B @ self.held[s - w.first:s - w.first + w.n] for s in w.starts[ws].tolist()]
-        return (out[0][None] if len(out) == 1 else cp.stack(out)).reshape(len(out), -1, 2, self.held.shape[1])
+        T = (out[0][None] if len(out) == 1 else cp.stack(out)).reshape(len(out), -1, 2, self.held.shape[1])
+        for k in self.means(fs):
+            T[:, k, 0] += self.first
+        return T
+
+    def means(self, fs):
+        """Where in ``fs`` the frequency 0 is."""
+        return np.flatnonzero(self.w.f[fs] == 0).tolist()
 
     def turned(self, Z, ws, fs):
         """Complex amplitudes with their phase brought to the middle of the range."""
@@ -184,7 +192,10 @@ class _Fields(_Source):
         V = eng._synthesis(x, C, name, n, lambda name: None, still=True)
         if self.value != "power":
             V = eng._spatial(V, self.coords)
-        return V.reshape(T.shape[:3] + V.shape[1:])
+        V = V.reshape(T.shape[:3] + V.shape[1:])
+        for k in self.means(fs):               # the constant part of a quantity, a mean depth, is in its mean only
+            V[:, k, 0] += np.float32(eng._parameters(x["q"])[0])
+        return V
 
 
 class _Values(_Source):
@@ -270,7 +281,7 @@ class _Coefficients(_Source):
 
     def prepare(self, sel, points):
         eng, info = self.eng, self.eng.info
-        still = {k: v for k, v in sel.items() if k not in ("frequency", "window", "reference")}
+        still = {k: v for k, v in sel.items() if k not in ("frequency", "window", "reference", "detrend")}
         plan = make_spectral_plan(info, {**still, "time": dict(role="fixed", index=self.w.first)})
         sp, fold = plan.sp, plan.value != "power"
         base = dict(quantity="zeta" if sp.ke else sp.id, time=self.states(sel)["time"],

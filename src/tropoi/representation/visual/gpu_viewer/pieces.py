@@ -97,7 +97,7 @@ class Piece:
 
 def brief(name):
     """A title without what the line under it also says, or the plot shows: a point is marked there."""
-    return re.sub(" of its oscillations| with .*", "", name)
+    return re.sub(" of its (oscillations|temporal mean)| with .*", "", name)
 
 
 class Plot(Piece):
@@ -406,7 +406,7 @@ class Track(Piece):
         c = s.track
         return (id(s.info), s.quantity, tuple(s.role.values()), tuple(s.op.values()), s.playing, blending, s.domain,
                 repr(s.rng), repr(s.band), tuple(s.trange), tuple(float(f"{v:.6g}") for v in s.value.values()), s.snap,
-                s.sigma_scale, c, c and st["speed"][c], st["interp"], s.window, s.spec_value,
+                s.sigma_scale, c, c and st["speed"][c], st["interp"], s.window, s.spec_value, s.detrend,
                 c == "frequency" and (st.get("dial_key"), st.get("dial") is None))
 
     def draw(self, blending):
@@ -462,8 +462,11 @@ class Track(Piece):
         info = s.info
         if k == "frequency":
             lo, hi = s.slowest(), 0.5 / s.dt
-            spec = dict(coordinate=k, signed=s.spectral, positions=np.array([lo]),
-                        range=(-hi, hi) if s.spectral else (float(np.log(lo)), float(np.log(hi))))
+            d0, d1 = (-hi, hi) if s.spectral else (float(np.log(lo)), float(np.log(hi)))
+            if s.has_mean and not s.spectral:
+                d0 -= (d1 - d0) * periods.MEAN / (1 - periods.MEAN)
+            spec = dict(coordinate=k, signed=s.spectral, positions=np.array([lo]), range=(d0, d1),
+                        mean=(0.0 if s.spectral else d0) if s.has_mean else None)
             return display.ticks(spec, 1, gap=0.085)
         if k == "time":
             t = info.times
@@ -493,7 +496,8 @@ class Panel(Piece):
         s, st = self.controls.s, self.st
         return (st["archive"], runs, s.quantity, s.selected, tuple(s.role.values()), tuple(s.op.values()), s.domain,
                 s.info.vertical, s.spec_value, s.spec_log, s.snap, s.sigma_scale, s.mass, st["smooth"], s.playing, s.track,
-                repr(s.rng), repr(s.band), tuple(s.trange), tuple(float(f"{v:.6g}") for v in s.value.values()), s.window)
+                repr(s.rng), repr(s.band), tuple(s.trange), tuple(float(f"{v:.6g}") for v in s.value.values()), s.window,
+                s.detrend)
 
     def draw(self, runs):
         c, at, s = self.canvas, self.at, self.controls.s
@@ -621,7 +625,8 @@ class Panel(Piece):
             box, f = at.sliders(s)["window"], s.window_frac()
             self.slider("window", box, [(0.0, f)], [f], colour=COORDINATE["frequency"])
             text = periods.period_text(s.states * s.dt, long=True)
-            self.canvas.text("window", box.right + 10, box.cy, text, 8, TEXT, room=self.boxes["whole:window"].x - box.right - 12)
+            self.canvas.text("window", box.right + 10, box.cy, text, 8, TEXT, room=self.boxes["detrend"].x - box.right - 12)
+            self.button("detrend", self.boxes["detrend"], "Detrend", s.detrend, size=7.5)
             self.button("whole:window", self.boxes["whole:window"], "auto", s.window is None, size=7.5)
         values = [("power", "Power"), ("amplitude", "Magnitude and phase")] if s.spectral else [
             ("power", "Power"), ("amplitude", "Magnitude, phase"), ("coherence", "Coherence")]
