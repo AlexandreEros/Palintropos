@@ -6078,6 +6078,22 @@
     {
       "kind": "imports",
       "scopes": [
+        "function"
+      ],
+      "source": "tropoi.spatial.transforms.single_gauss_sh",
+      "target": "tropoi.spatial.transforms.cuda.cuda_utils"
+    },
+    {
+      "kind": "imports",
+      "scopes": [
+        "module"
+      ],
+      "source": "tropoi.spatial.transforms.single_gauss_sh",
+      "target": "tropoi.spatial.transforms.separable_gauss_sh"
+    },
+    {
+      "kind": "imports",
+      "scopes": [
         "module"
       ],
       "source": "tropoi.spatial.transforms.spherical_harmonics",
@@ -6126,10 +6142,26 @@
     {
       "kind": "imports",
       "scopes": [
+        "function"
+      ],
+      "source": "tropoi.temporal.leapfrog_native",
+      "target": "tropoi.spatial.transforms.single_gauss_sh"
+    },
+    {
+      "kind": "imports",
+      "scopes": [
         "module"
       ],
       "source": "tropoi.temporal.leapfrog_native",
       "target": "tropoi.temporal.native.library"
+    },
+    {
+      "kind": "imports",
+      "scopes": [
+        "function"
+      ],
+      "source": "tropoi.temporal.leapfrog_native",
+      "target": "tropoi.temporal.tendencies.held_suarez"
     },
     {
       "kind": "imports",
@@ -9760,6 +9792,20 @@
     {
       "category": "code",
       "dynamic_import_calls": 0,
+      "id": "tropoi.spatial.transforms.single_gauss_sh",
+      "is_package": false,
+      "path": "tropoi/spatial/transforms/single_gauss_sh.py",
+      "stdlib_imports": [
+        "__future__"
+      ],
+      "third_party_imports": [
+        "cupy",
+        "numpy"
+      ]
+    },
+    {
+      "category": "code",
+      "dynamic_import_calls": 0,
       "id": "tropoi.spatial.transforms.spherical_harmonics",
       "is_package": false,
       "path": "tropoi/spatial/transforms/spherical_harmonics.py",
@@ -9860,6 +9906,7 @@
       "path": "tropoi/temporal/leapfrog_native.py",
       "stdlib_imports": [
         "__future__",
+        "math",
         "typing"
       ],
       "third_party_imports": [

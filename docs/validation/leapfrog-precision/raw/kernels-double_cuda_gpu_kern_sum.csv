@@ -1,0 +1,12 @@
+Time (%),Total Time (ns),Instances,Avg (ns),Med (ns),Min (ns),Max (ns),StdDev (ns),Name
+19.3,4451578,24,185482.4,185770.0,141724,231545,43766.5,"void vector_fft<(unsigned int)65, EPT<(unsigned int)13>, (unsigned int)16, (unsigned int)0, (padding_t)14, (twiddle_t)0, (loadstore_modifier_t)3, (layout_t)0, unsigned int, double, HostConfigPlaceholder>(kernel_arguments_t<T9>)"
+17.4,4016102,12,334675.2,334069.5,331158,341590,3082.8,pt_advance
+15.6,3595569,12,299630.8,298359.0,298071,304343,2402.5,legendre_synthesis
+11.3,2612911,12,217742.6,217433.5,215578,220601,1508.8,pt_column_terms
+9.4,2155999,12,179666.6,178858.5,178651,182363,1549.9,legendre_analysis
+7.8,1791273,24,74636.4,74893.5,62654,86238,11137.4,cupy_copy__complex128_complex128
+6.9,1596303,12,133025.3,132460.0,132156,135068,1151.0,"void preprocess_kernel<double, unsigned int, (loadstore_modifier_t)2>(real_complex_args_t<T2>)"
+4.6,1047746,12,87312.2,86942.0,86814,88733,732.1,cupy_true_divide__float64_float_float64
+3.5,814822,12,67901.8,67614.0,67357,69022,622.9,"void postprocess_kernel<double, unsigned int, (loadstore_modifier_t)2>(real_complex_args_t<T2>)"
+2.2,502641,12,41886.8,41855.0,41695,42303,167.7,cupy_copy__float64_float64
+1.9,441812,12,36817.7,36751.0,35967,37567,554.7,pt_spectral_fields

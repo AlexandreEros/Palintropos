@@ -37,7 +37,7 @@ flowchart TD
         n_tropoi_ospatial_ooperators["spatial.operators (1 module)"]
         n_tropoi_ospatial_ostates["spatial.states (3 modules)"]
         n_tropoi_ospatial_oterrain["spatial.terrain (7 modules)"]
-        n_tropoi_ospatial_otransforms["spatial.transforms (6 modules)"]
+        n_tropoi_ospatial_otransforms["spatial.transforms (7 modules)"]
         n_tropoi_ospatial_otransforms_ocuda["spatial.transforms.cuda (1 module)"]
     end
     subgraph g_physics["layer physics"]
@@ -196,14 +196,15 @@ flowchart TD
     n_tropoi_ospatial_ooperators -->|2| n_tropoi_ospatial_otransforms
     n_tropoi_ospatial_oterrain -.->|"1, type-only"| n_tropoi_ospatial_otransforms
     n_tropoi_ospatial_otransforms -->|3| n_tropoi_ospatial_ogrids
-    n_tropoi_ospatial_otransforms -->|3| n_tropoi_ospatial_otransforms_ocuda
+    n_tropoi_ospatial_otransforms -->|4| n_tropoi_ospatial_otransforms_ocuda
     n_tropoi_otemporal -->|1| n_tropoi_onumerics_onative
     n_tropoi_otemporal -->|6| n_tropoi_ophysics
     n_tropoi_otemporal -->|9| n_tropoi_ospatial
     n_tropoi_otemporal -->|1| n_tropoi_ospatial_ostates
     n_tropoi_otemporal -->|1| n_tropoi_ospatial_oterrain
+    n_tropoi_otemporal -->|1| n_tropoi_ospatial_otransforms
     n_tropoi_otemporal -->|2| n_tropoi_otemporal_onative
-    n_tropoi_otemporal -->|3| n_tropoi_otemporal_otendencies
+    n_tropoi_otemporal -->|4| n_tropoi_otemporal_otendencies
     n_tropoi_otemporal_onative -->|1| n_tropoi_onumerics_onative
     n_tropoi_otemporal_otendencies -->|4| n_tropoi_ophysics
     n_tropoi_otemporal_otendencies -->|12| n_tropoi_ospatial

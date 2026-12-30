@@ -26,6 +26,10 @@ links the resulting evidence.
 * [leapfrog_ab.py](leapfrog_ab.py): the native leapfrog step against its array
   form from a saved state: growth of the difference, conservation, step time.
   Results: [t4-leapfrog](../../docs/validation/pe-performance/t4-leapfrog/README.md).
+* [precision_ab.py](precision_ab.py): the precisions of the native leapfrog step
+  against each other from a saved state: error of one step, growth of the
+  difference, conservation, step time. Results:
+  [leapfrog-precision](../../docs/validation/leapfrog-precision/README.md).
 * [atmosphere_baseline.py](atmosphere_baseline.py): the atmospheric step by
   component (throughput, synchronized components, cProfile, NVTX for Nsight).
 * [bl_thomas_equivalence.py](bl_thomas_equivalence.py): the D3 study of the

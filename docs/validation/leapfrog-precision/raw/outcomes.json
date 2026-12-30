@@ -1,0 +1,147 @@
+{
+ "ab-hs": {
+  "command": "/usr/bin/python3 -W ignore tools/colab/precision_ab.py /content/w/out/ab-hs.json hs /content/up/hs.npz --steps 3600 --samples 40",
+  "returncode": 0,
+  "seconds": 125.8
+ },
+ "ab-ben2": {
+  "command": "/usr/bin/python3 -W ignore tools/colab/precision_ab.py /content/w/out/ab-ben2.json ben2 /content/w/parent/dev-thai-ben2-ck-layer-linear-sand-9899fb49/checkpoints/checkpoint-s000109800.npz /content/up/argv-base.json --steps 1200",
+  "returncode": 0,
+  "seconds": 667.3
+ },
+ "nsys-double": {
+  "command": "nsys profile -t cuda --capture-range=cudaProfilerApi --capture-range-end=stop -f true -o /content/w/nsys-double /usr/bin/python3 -W ignore tools/colab/precision_ab.py /content/w/out/trace-double.json hs /content/up/hs.npz --parts trace --mode double",
+  "returncode": 0,
+  "seconds": 12.9
+ },
+ "kernels-double": {
+  "command": "nsys stats -q -r cuda_gpu_kern_sum -f csv -o /content/w/out/kernels-double /content/w/nsys-double.nsys-rep",
+  "returncode": 0,
+  "seconds": 0.1
+ },
+ "nsys-mixed": {
+  "command": "nsys profile -t cuda --capture-range=cudaProfilerApi --capture-range-end=stop -f true -o /content/w/nsys-mixed /usr/bin/python3 -W ignore tools/colab/precision_ab.py /content/w/out/trace-mixed.json hs /content/up/hs.npz --parts trace --mode mixed",
+  "returncode": 0,
+  "seconds": 12.4
+ },
+ "kernels-mixed": {
+  "command": "nsys stats -q -r cuda_gpu_kern_sum -f csv -o /content/w/out/kernels-mixed /content/w/nsys-mixed.nsys-rep",
+  "returncode": 0,
+  "seconds": 0.1
+ },
+ "nsys-single": {
+  "command": "nsys profile -t cuda --capture-range=cudaProfilerApi --capture-range-end=stop -f true -o /content/w/nsys-single /usr/bin/python3 -W ignore tools/colab/precision_ab.py /content/w/out/trace-single.json hs /content/up/hs.npz --parts trace --mode single",
+  "returncode": 0,
+  "seconds": 12.6
+ },
+ "kernels-single": {
+  "command": "nsys stats -q -r cuda_gpu_kern_sum -f csv -o /content/w/out/kernels-single /content/w/nsys-single.nsys-rep",
+  "returncode": 0,
+  "seconds": 0.1
+ },
+ "hs-double-1": {
+  "command": "/usr/bin/python3 /content/w/cli.py hs hs-double-1 double 20260927",
+  "returncode": 0,
+  "seconds": 428.0
+ },
+ "hs-mixed-1": {
+  "command": "/usr/bin/python3 /content/w/cli.py hs hs-mixed-1 mixed 20260927",
+  "returncode": 0,
+  "seconds": 241.1
+ },
+ "hs-single-1": {
+  "command": "/usr/bin/python3 /content/w/cli.py hs hs-single-1 single 20260927",
+  "returncode": 0,
+  "seconds": 203.7
+ },
+ "ben2-double-5d": {
+  "command": "/usr/bin/python3 /content/w/cli.py ben2 ben2-double-5d double 920",
+  "returncode": 0,
+  "seconds": 46.8
+ },
+ "ben2-mixed-5d": {
+  "command": "/usr/bin/python3 /content/w/cli.py ben2 ben2-mixed-5d mixed 920",
+  "returncode": 0,
+  "seconds": 47.1
+ },
+ "ben2-single-5d": {
+  "command": "/usr/bin/python3 /content/w/cli.py ben2 ben2-single-5d single 920",
+  "returncode": 0,
+  "seconds": 46.7
+ },
+ "ben2-single": {
+  "command": "/usr/bin/python3 /content/w/cli.py ben2 ben2-single single 975",
+  "returncode": 0,
+  "seconds": 516.0
+ },
+ "ben2-mixed": {
+  "command": "/usr/bin/python3 /content/w/cli.py ben2 ben2-mixed mixed 975",
+  "returncode": -15,
+  "seconds": 289.2
+ },
+ "ben2-double": {
+  "command": "/usr/bin/python3 /content/w/cli.py ben2 ben2-double double 975",
+  "returncode": -15,
+  "seconds": 30.4
+ },
+ "ben2-mixed-continued": {
+  "command": "/usr/bin/python3 /content/w/cli.py ben2 ben2-mixed-continued mixed 975 '/content/w/runs/ben2-mixed/*/checkpoints/checkpoint-s000116400.npz'",
+  "returncode": 0,
+  "seconds": 86.1
+ },
+ "hs-double-2": {
+  "command": "/usr/bin/python3 /content/w/cli.py hs hs-double-2 double 20260928",
+  "returncode": 75,
+  "seconds": 0.1
+ },
+ "hs-mixed-2": {
+  "command": "/usr/bin/python3 /content/w/cli.py hs hs-mixed-2 mixed 20260928",
+  "returncode": 75,
+  "seconds": 0.1
+ },
+ "hs-single-2": {
+  "command": "/usr/bin/python3 /content/w/cli.py hs hs-single-2 single 20260928",
+  "returncode": 75,
+  "seconds": 0.1
+ },
+ "hs-double-3": {
+  "command": "/usr/bin/python3 /content/w/cli.py hs hs-double-3 double 20260929",
+  "returncode": 75,
+  "seconds": 0.1
+ },
+ "hs-mixed-3": {
+  "command": "/usr/bin/python3 /content/w/cli.py hs hs-mixed-3 mixed 20260929",
+  "returncode": 75,
+  "seconds": 0.2
+ },
+ "hs-single-3": {
+  "command": "/usr/bin/python3 /content/w/cli.py hs hs-single-3 single 20260929",
+  "returncode": 75,
+  "seconds": 0.1
+ },
+ "ben2-single-continued": {
+  "command": "/usr/bin/python3 /content/w/cli.py ben2 ben2-single-continued single 975 '/content/w/runs/ben2-single/*/checkpoints/checkpoint-s000116400.npz'",
+  "returncode": 0,
+  "seconds": 88.1
+ },
+ "tests-step": {
+  "command": "/usr/bin/python3 -W ignore -m pytest -q -p no:cacheprovider tests/test_leapfrog_native.py tests/test_semi_implicit.py tests/test_pe_tendency.py",
+  "returncode": 0,
+  "seconds": 48.9
+ },
+ "tests-precision": {
+  "command": "/usr/bin/python3 -W ignore -m pytest -q -p no:cacheprovider tests/test_leapfrog_precision.py tests/test_precision_option.py",
+  "returncode": 0,
+  "seconds": 59.9
+ },
+ "tests-hs": {
+  "command": "/usr/bin/python3 -W ignore -m pytest -q -p no:cacheprovider tests/test_held_suarez_experiment.py tests/test_held_suarez_scheme.py tests/test_held_suarez_forcing.py",
+  "returncode": 0,
+  "seconds": 237.4
+ },
+ "tests-radiative": {
+  "command": "/usr/bin/python3 -W ignore -m pytest -q -p no:cacheprovider tests/test_radiative_dynamical.py tests/test_radiative_spinup.py tests/test_continuation.py tests/test_fork.py",
+  "returncode": 0,
+  "seconds": 237.0
+ }
+}

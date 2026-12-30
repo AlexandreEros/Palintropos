@@ -23,6 +23,10 @@ software, never a planetary result:
 
 ### Added
 
+- **opt-in** — **Experimental FP32 arithmetic for the native leapfrog step** of Held–Suarez and
+  radiative runs: `integration.precision = "mixed"` (FP32 transforms and column terms) or `"single"`
+  (FP32 state too), around FP64 references, with the atmosphere's mass held. The default, `"double"`, is bitwise unchanged
+  ([measurements](docs/validation/leapfrog-precision/README.md)).
 - **opt-in** — **One capsule from a run and its continuation**: `tropoi finalize RUN_DIR FORK_DIR
   --out FILE.trop` joins them, storing the state they share once and keeping the records of both.
 - **opt-in** — **A radiative run can stop itself in radiative balance**, judged on multi-orbit

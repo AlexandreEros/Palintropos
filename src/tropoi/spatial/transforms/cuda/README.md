@@ -10,6 +10,7 @@ source checkout.
 | --- | --- | --- |
 | `sh_matrix.cu` | `generate_sph_harm_basis`: one thread per point fills that point's row of the complex basis matrix `Y`, all `(l, m)` with `m >= 0`, linear index `l(l+1)/2 + m` | `PointSetSphericalHarmonics` (both production backends), and the tables of the separable and the legacy `LatLonSphericalHarmonics` transforms |
 | `legendre_stages.cu` | `legendre_analysis` / `legendre_synthesis`: the latitude stage of the separable Gauss transform. One thread per output, contracting over latitude (analysis) or degree (synthesis) against a rectangular `(nlat, l_max+1, l_max+1)` real table, with the complex field as two real accumulators | `SeparableGaussSphericalHarmonics` |
+| `legendre_stages_single.cu` | The same two stages in FP32; the synthesis writes the whole half-spectrum of the inverse FFT | `SingleGaussTransform` |
 | `cuda_utils.py` | `load_cuda_source(name)` and `raw_module_from_cuda(name)` → `cupy.RawModule` | Both transforms and `tropoi clear-cache` |
 
 ## Numerics

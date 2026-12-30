@@ -1,0 +1,8 @@
+...................................................................      [100%]
+=============================== warnings summary ===============================
+tests/test_pe_tendency.py::test_weak_form_geodesic_measured_envelope
+  ~/.cache/leapfrog-scratch/run/tests/test_pe_tendency.py:46: DeprecationWarning: DEPRECATED: the geodesic grid is deprecated. Its unstructured points cannot factorize, so every transform on it is a dense basis-matrix product with no separable path available, and its nonlinear products use overresolved rather than exact quadrature. grid_type='latlon' (Gauss-Legendre latitudes, uniform longitudes) is the default. The geodesic path is retained, never implicit, for the validation work that needs it (the resolution-3 product-quadrature characterization in docs/validation/r3_characterization.md and the exact mass-conservation check on that backend) and so that capsules recorded on it can still be read.
+    return Planet.generate(
+
+-- Docs: https://docs.pytest.org/en/stable/how-to/capture-warnings.html
+67 passed, 1 warning in 47.03s
