@@ -333,7 +333,7 @@ def test_texts_of_places_and_times():
     assert wording.reduction_text(s, "longitude") == "whole circle"
     s.rng["longitude"] = [90.0, -90.0]
     assert wording.reduction_text(s, "longitude") == "90°E → 90°W, 33 of 64 nodes"
-    assert wording.row_text(State(RUNS["W5"]), "vertical") == "This run has no vertical coordinate"
+    assert dim.allowed(State(RUNS["W5"]), "vertical", "x") == (False, "this run has no vertical coordinate")
 
 
 def test_a_gridded_slice_names_the_sample_it_reads():

@@ -348,34 +348,6 @@ def quantity_text(qid) -> tuple:
     return SYMBOLS.get(qid, q.symbol), SHORT.get(qid, q.name)
 
 
-def row_text(s, c) -> str:
-    """The line under coordinate ``c`` of the grid."""
-    role = s.role[c]
-    if role == "none" and c == "frequency":
-        why = s.no_periods()
-        return why[0].upper() + why[1:] if why else "Off: F finds oscillations"
-    if role == "none":
-        return ("This quantity" if s.archive.nlev else "This run") + " has no vertical coordinate"
-    if role == "slice":
-        text, note = value_text(s, c)
-        way = f" {note[0].upper()}" if c == "frequency" and s.spectral and s.frequency() else ""       # E or W
-        text = "Mean of the window" if text == "Mean" else text
-        return text + way + ", playing" * (s.playing == c)
-    if role == "reduce" or c == "time":
-        return range_text(s, c)
-    axis = "Horizontal axis" if role == "x" else "Vertical axis"
-    if c == "frequency":
-        return range_text(s, c) if s.limited(c) else "Mean, periods" * s.has_mean + "Every period" * (not s.has_mean) + f" to {s.clock.length(1 / s.slowest())}"
-    if s.coord(c) != c:
-        return f"{axis}, {int(s.quantity == 'kinetic_energy' and s.coord(c) == 'degree')} to {s.info.l_max}"
-    if c == "vertical":
-        lv = s.info.full_levels
-        if s.info.vertical in SURFACES:
-            return f"{axis}, {' to '.join(surface_text(s.info.vertical, v, lv[-1]) for v in lv[[0, -1]])}"
-        return f"{axis}, {small(lv[0])} to {small(lv[-1])}" + ({"depth": " m", "level": " hPa"}.get(s.info.vertical, ""))
-    return f"{axis}, " + ("90°S to 90°N" if c == "latitude" else "180°W to 180°E")
-
-
 def speed_text(s, c, speed) -> str:
     """How fast the track moves (state.State.advance's rules)."""
     if c is None:
@@ -390,4 +362,4 @@ def speed_text(s, c, speed) -> str:
 
 
 __all__ = ["found", "part_text", "shown_text", "axis_note", "plot_text", "outcome", "value_text", "status_text", "unseen_text", "range_text", "reduction_text", "op_text", "point_text", "title", "units",
-           "description", "samples", "run_text", "quantity_text", "row_text", "speed_text", "wave_notes", "windows_text"]
+           "description", "samples", "run_text", "quantity_text", "speed_text", "wave_notes", "windows_text"]

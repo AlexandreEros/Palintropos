@@ -319,7 +319,7 @@ def test_the_viewer_describes_every_layout_as_values_on_its_own_grid(made):
         for role in ("slice", "mean"):
             s.set_role("latitude", role)
             sel = s.selection()
-            assert all(wording.row_text(s, c) for c in COORDS)
+            assert all(wording.part_text(s, s.coord(c)) for c in COORDS)
             assert s.role["vertical"] == "none" or "hPa" in wording.value_text(s, "vertical")[0]
             np.testing.assert_allclose(archive.grid_nodes(s.info)[1], native["row_weights"])
             assert sel["latitude"]["role"] == ("reduce" if role == "mean" else "fixed")

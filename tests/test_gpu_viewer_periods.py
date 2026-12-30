@@ -567,7 +567,7 @@ def test_every_assignment_of_roles_is_valid_or_refused_with_a_reason():
             assert w.n == s.states and (value != "coherence" or w.starts.size >= 3)
             wording.description(s, None), wording.title(s), wording.units(s)
             for c in s.coords():
-                assert wording.row_text(s, c)
+                assert wording.part_text(s, s.coord(c))
 
 
 def test_a_quantity_without_even_times_loses_it_until_another_has_them():
@@ -603,7 +603,7 @@ def test_the_output_of_another_model_has_frequencies():
     s.set_role("frequency", "x")
     w = periods.windows(s.info.times, s.selection())
     assert w.f.size == 127 and w.f[0] == 0 and 1 / w.f[1:3] == pytest.approx(np.array([500, 250]) * 21081.6, rel=1e-4)
-    assert wording.title(s) and all(wording.row_text(s, c) for c in s.coords())
+    assert wording.title(s) and all(wording.part_text(s, s.coord(c)) for c in s.coords())
 
 
 def test_the_next_run_opens_at_the_same_pressure_place_and_period():
@@ -799,7 +799,7 @@ def test_the_command_line_opens_the_mean_and_what_is_longer_than_the_run(seen):
     assert main([*run, "frequency=mean"]) == 0
     s = seen["state"]
     assert s.selection()["frequency"] == dict(role="fixed", value=0.0) and "detrend" not in s.selection()
-    assert wording.title(s)[0].endswith("magnitude of its temporal mean") and wording.row_text(s, "frequency").startswith("Mean")
+    assert wording.title(s)[0].endswith("magnitude of its temporal mean") and wording.value_text(s, "frequency")[0] == "Mean"
     assert main([*run, "frequency=25earthd"]) == 0
     assert seen["state"].selection()["frequency"]["value"] == pytest.approx(1 / (25 * DAY))
     assert "0.6 cycle seen" in wording.description(seen["state"], None)
