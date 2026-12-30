@@ -13,8 +13,9 @@ import numpy as np
 import pytest
 
 from tropoi.run.swe.config import SWE_FLOW_SCENARIOS, SWE_SCENARIOS, SWERunConfig
+from tropoi.spatial.environment import Sphere
 from tropoi.spatial.truncation import product_truncation_cut
-from tropoi.spatial.williamson_flows import (FLOWS, Sphere, coriolis, mean_height,
+from tropoi.spatial.williamson_flows import (FLOWS, coriolis, mean_height,
                                              resolve_parameters, translating_low_forcing)
 
 ROOT = Path(__file__).resolve().parents[1]

@@ -189,7 +189,8 @@ def flow_state(name: str, model: ShallowWaterModel, parameters,
     in place for the whole run. The error is the relative L2 distance between
     the analytic fields and the state, on the product grid.
     """
-    from tropoi.spatial.williamson_flows import FLOWS, Sphere
+    from tropoi.spatial.environment import Sphere
+    from tropoi.spatial.williamson_flows import FLOWS
 
     sh, lon, lat = _product_points(model)
     sphere = Sphere(model.R, model.Omega, model.gravity, model.axis_angle)
@@ -224,7 +225,8 @@ def translating_low_tendency(model: ShallowWaterModel, parameters) -> cp.ndarray
     product grid, as the paper asks, and only then turned into vorticity and
     divergence.
     """
-    from tropoi.spatial.williamson_flows import Sphere, translating_low_forcing
+    from tropoi.spatial.environment import Sphere
+    from tropoi.spatial.williamson_flows import translating_low_forcing
 
     sh, lon, lat = _product_points(model)
     sphere = Sphere(model.R, model.Omega, model.gravity)

@@ -179,10 +179,10 @@ SWE_BASE_DEFAULTS: dict = {
 
 
 def flow_sphere(settings: Mapping):
-    """The :class:`~tropoi.spatial.williamson_flows.Sphere` of resolved settings,
+    """The :class:`~tropoi.spatial.environment.Sphere` of resolved settings,
     with the radius and rotation the model itself will use."""
     from tropoi.spatial.specification import PlanetSpec
-    from tropoi.spatial.williamson_flows import Sphere
+    from tropoi.spatial.environment import Sphere
 
     if settings.get("planet") is not None:
         spec = PlanetSpec.from_dict(settings["planet"])

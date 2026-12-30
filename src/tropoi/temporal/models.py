@@ -206,9 +206,9 @@ def build_swe_model(run_config: Mapping, *, topography_lm=None):
                               wind=run_config.get("wind", "evolving"))
     if run_config.get("forcing", "none") == "translating_low":
         from tropoi.spatial.initialization.swe import translating_low_tendency
-        from tropoi.temporal.tendencies.shallow_water import TravellingForcing
+        from tropoi.temporal.tendencies.shallow_water import travelling_forcing
         parameters = run_config["initial_parameters"]
-        model.forcing = TravellingForcing(translating_low_tendency(model, parameters),
+        model.forcing = travelling_forcing(translating_low_tendency(model, parameters),
                                           rate=parameters["u0"] / model.R)
     return model
 

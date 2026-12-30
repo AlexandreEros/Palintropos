@@ -23,7 +23,9 @@ from typing import Callable, Mapping
 
 import numpy as np
 
-__all__ = ["FLOWS", "Flow", "Sphere", "resolve_parameters", "mean_height", "coriolis",
+from tropoi.spatial.environment import Sphere
+
+__all__ = ["FLOWS", "resolve_parameters", "mean_height", "coriolis",
            "translating_low_forcing"]
 
 TWELVE_DAYS_S = 12.0 * 86400.0
@@ -31,17 +33,7 @@ _QUADRATURE = 240      # Gauss-Legendre nodes of the one-dimensional balance int
 
 
 @dataclass(frozen=True)
-class Sphere:
-    """The planet as the flows need it; ``alpha`` (rad) tilts the axis."""
-
-    radius: float
-    omega: float
-    gravity: float
-    alpha: float = 0.0
-
-
-@dataclass(frozen=True)
-class Flow:
+class _Flow:
     """``parameters`` maps a name to ``(unit, default, meaning)``; a default may be a
     function of the sphere. ``solution`` says what ``fields`` is for ``t > 0``."""
 
@@ -207,26 +199,26 @@ def _rossby_haurwitz(lon, lat, t, p, s):
 
 _U0 = ("m/s", _twelve_day_wind, "wind on the axis' equator (default: once round in 12 days)")
 
-FLOWS: dict[str, Flow] = {
-    "cosine_bell": Flow(
+FLOWS: dict[str, _Flow] = {
+    "cosine_bell": _Flow(
         "Cosine bell carried by solid-body rotation: Williamson case 1 with --wind prescribed.",
         {"u0": _U0, "h0": ("m", 1000.0, "height of the bell"),
          "radius_rad": ("rad", 1.0 / 3.0, "angular radius of the bell"),
          "lon_deg": ("deg", -90.0, "longitude of its centre"),
          "lat_deg": ("deg", 0.0, "latitude of its centre")},
         _cosine_bell, "exact when the wind is prescribed"),
-    "solid_body": Flow(
+    "solid_body": _Flow(
         "Zonal flow in nonlinear geostrophic balance: Williamson case 2 on a flat bottom.",
         {"u0": _U0, "gh0": ("m2/s2", 2.94e4, "free-surface geopotential on the axis' equator")},
         _solid_body, "exact and steady on a flat bottom"),
-    "compact_jet": Flow(
+    "compact_jet": _Flow(
         "Balanced zonal jet that is exactly zero outside a latitude band: Williamson case 3.",
         {"u0": _U0, "gh0": ("m2/s2", 2.94e4, "geopotential south of the jet"),
          "lat_south_deg": ("deg", -30.0, "southern edge of the jet"),
          "lat_north_deg": ("deg", 90.0, "northern edge of the jet"),
          "xe": ("1", 0.3, "x_e of the bump function (eqs. 101-103)")},
         _compact_jet, "exact and steady on a flat bottom"),
-    "translating_low": Flow(
+    "translating_low": _Flow(
         "Low carried along a mid-latitude jet: Williamson case 4 with --forcing translating_low.",
         {"u0": ("m/s", 20.0, "peak wind of the jet and speed of the low"),
          "gh0": ("m2/s2", 1.0e5, "background geopotential"),
@@ -235,7 +227,7 @@ FLOWS: dict[str, Flow] = {
          "lon_deg": ("deg", -105.0, "initial longitude of the low"),
          "lat_deg": ("deg", 45.0, "latitude of the low")},
         _translating_low, "exact with its forcing", tilts=False),
-    "rossby_haurwitz": Flow(
+    "rossby_haurwitz": _Flow(
         "Rossby-Haurwitz wave with a balanced height: Williamson case 6.",
         {"omega": ("1/s", 7.848e-6, "zonal rotation rate"),
          "K": ("1/s", 7.848e-6, "amplitude of the wave"),

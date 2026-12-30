@@ -23,7 +23,8 @@ import zipfile
 import numpy as np
 
 from tools.williamson.sphere import Grid, turned
-from tropoi.spatial.williamson_flows import FLOWS, Sphere, coriolis
+from tropoi.spatial.environment import Sphere
+from tropoi.spatial.williamson_flows import FLOWS, coriolis
 
 DAY = 86400.0
 

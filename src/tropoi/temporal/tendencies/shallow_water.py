@@ -84,6 +84,7 @@ the two definitions coincide bit-for-bit.
 from __future__ import annotations
 
 import math
+from collections.abc import Callable
 
 import cupy as cp
 
@@ -102,21 +103,16 @@ WILLIAMSON_GRAVITY = 9.80616
 WINDS = ("evolving", "prescribed")
 
 
-class TravellingForcing:
-    """A forcing pattern that turns about the coordinate axis at a constant rate.
+def travelling_forcing(coeffs: cp.ndarray, rate: float) -> Callable[[float], cp.ndarray]:
+    """A forcing pattern that turns about the coordinate axis at a constant rate, as a
+    function of time (s).
 
     ``coeffs`` is the (3, L+1, L+1) tendency added to (zeta, delta, phi) at t = 0
     and ``rate`` its angular speed (rad/s, positive eastward), so that order m
     acquires the phase ``exp(-i m rate t)``.
     """
-
-    def __init__(self, coeffs: cp.ndarray, rate: float):
-        self.coeffs = coeffs
-        self.rate = float(rate)
-        self._order = cp.arange(coeffs.shape[-1], dtype=cp.float64)
-
-    def __call__(self, t: float) -> cp.ndarray:
-        return self.coeffs * cp.exp(-1j * self.rate * t * self._order)
+    order = cp.arange(coeffs.shape[-1], dtype=cp.float64)
+    return lambda t: coeffs * cp.exp(-1j * float(rate) * t * order)
 
 
 class ShallowWaterModel:
@@ -204,7 +200,7 @@ class ShallowWaterModel:
                                * math.sqrt(8.0 * math.pi / 3.0))
         self.wind = wind
         #: Set by the run's model builder: called with t (s), returns a tendency.
-        self.forcing: TravellingForcing | None = None
+        self.forcing: Callable[[float], cp.ndarray] | None = None
 
         # Laplacian eigenvalues -l(l+1)/R^2 (l=0 entry exactly 0) and the
         # inverse used by the Helmholtz solves (l=0 result pinned to zero,
