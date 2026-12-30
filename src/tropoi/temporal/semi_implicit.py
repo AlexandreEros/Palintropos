@@ -121,6 +121,12 @@ def _array_module(a):
     return np
 
 
+def _full_fields(x):
+    """A time level as the full state: FP32 levels are held as anomalies
+    (:class:`~tropoi.temporal.leapfrog_native.Anomalies`)."""
+    return getattr(x, "full", x)
+
+
 def rk4_imaginary_axis_gain(y: float) -> float:
     """|R_4(i y)| for the classical RK4 stability polynomial R_4."""
     z = 1j * float(y)
@@ -474,6 +480,11 @@ class SemiImplicitLeapfrogStepper:
     (``ProductSpace.exact_products``: the "fine" Gauss grid). Other models, those
     without batched transforms, and steppers without ``model`` use the array
     form below, the reference.
+
+    ``precision`` (experimental; SEMI_IMPLICIT.md §11): ``"mixed"`` runs the
+    transforms and column terms of the leapfrog steps in FP32, ``"single"`` also
+    the state and its update. It needs the native step and is refused without it.
+    The RK4 startup and the terms' own evaluations stay in FP64.
     """
 
     scheme = "si_leapfrog"
@@ -489,7 +500,8 @@ class SemiImplicitLeapfrogStepper:
                  explicit_terms: Sequence[Callable] = (),
                  dampers: Sequence[Any] = (),
                  damping_scheme: str = "lagged",
-                 lagged_terms: Sequence[Callable] = (), model=None):
+                 lagged_terms: Sequence[Callable] = (), model=None,
+                 precision: str = "double"):
         if not (math.isfinite(dt) and dt > 0):
             raise ValueError(f"dt must be finite and > 0, got {dt}")
         if not (0.0 <= raw_nu < 1.0):
@@ -522,13 +534,18 @@ class SemiImplicitLeapfrogStepper:
         self.startup_substeps = int(startup_substeps)
         self._native, self._native_terms = None, ()
         if model is not None and model.batched_transforms and model._ps.exact_products:
-            self._use_native(model)
+            self._use_native(model, precision)
+        self.precision = str(precision)
+        if self.precision != "double" and self._native is None:
+            raise ValueError(f"precision={precision!r} needs the native step: a model with "
+                             "batched transforms on exact Gauss-Legendre product quadrature "
+                             "(the lat-lon grid with product_quadrature 'fine')")
         self._x_prev = None
         self._x_curr = None
         self._t = 0.0
         self._n = 0
 
-    def _use_native(self, model) -> None:
+    def _use_native(self, model, precision) -> None:
         """Take the leapfrog steps in native code. A Held-Suarez relaxation is
         evaluated inside it; ``_native_terms`` are the other explicit terms."""
         from tropoi.temporal.leapfrog_native import NativeLeapfrog
@@ -539,7 +556,7 @@ class SemiImplicitLeapfrogStepper:
         self._native = NativeLeapfrog(
             model, self.solver, raw_nu=self.raw_nu, raw_alpha=self.raw_alpha,
             dampers=self.dampers if self.damping_scheme == "lagged" else (),
-            relaxation=relaxation)
+            relaxation=relaxation, precision=precision)
 
     def _stable_startup_substeps(self) -> int:
         """Smallest n_sub with |R_4(i omega_max dt / n_sub)| <= 1 and, with
@@ -565,6 +582,8 @@ class SemiImplicitLeapfrogStepper:
     def initialize(self, y0, t0: float = 0.0) -> None:
         self._x_prev = None
         self._x_curr = y0.copy()
+        if self.precision != "double":
+            self._native.set_reference(None)
         self._t = float(t0)
         self._n = 0
 
@@ -606,10 +625,10 @@ class SemiImplicitLeapfrogStepper:
         if self._native is not None:
             extra = None
             for term in self._native_terms:
-                value = term(x_curr)
+                value = term(self.state)
                 extra = value if extra is None else extra + value
             for term in self.lagged_terms:
-                value = term(x_prev, self._t - self.dt, 2.0 * self.dt)
+                value = term(self.x_prev, self._t - self.dt, 2.0 * self.dt)
                 extra = value if extra is None else extra + value
             self._x_prev, self._x_curr = self._native.step(x_prev, x_curr, extra)
             return
@@ -640,11 +659,12 @@ class SemiImplicitLeapfrogStepper:
     # ------------------------------------------------------------------
     @property
     def state(self):
-        return self._x_curr
+        """``X^n``, the full fields in FP64 (also with ``precision="single"``)."""
+        return _full_fields(self._x_curr)
 
     @property
     def x_prev(self):
-        return self._x_prev
+        return _full_fields(self._x_prev)
 
     @property
     def t(self) -> float:
@@ -655,7 +675,8 @@ class SemiImplicitLeapfrogStepper:
         return self._n
 
     def state_dict(self) -> dict[str, Any]:
-        return {"scheme": self.scheme, "dt": self.dt, "t": self._t,
+        x_prev, x_curr = self.x_prev, self.state
+        out = {"scheme": self.scheme, "dt": self.dt, "t": self._t,
                 "step": self._n,
                 "raw_nu": self.raw_nu, "raw_alpha": self.raw_alpha,
                 "damping_scheme": self.damping_scheme,
@@ -663,8 +684,16 @@ class SemiImplicitLeapfrogStepper:
                 "operator": self.operator.signature(),
                 "startup_substeps": self.startup_substeps,
                 "hooks": self._hook_signatures(),
-                "x_prev": None if self._x_prev is None else self._x_prev.copy(),
-                "x_curr": None if self._x_curr is None else self._x_curr.copy()}
+                "x_prev": None if x_prev is None else x_prev.copy(),
+                "x_curr": None if x_curr is None else x_curr.copy()}
+        if self.precision != "double":
+            # FP32 levels are saved as full fields and the anomalies' own global
+            # means, which give back their bits (Anomalies.of)
+            out["precision"] = {
+                "name": self.precision, "reference": self._native.reference,
+                "means": {k: getattr(x, "exact", None) for k, x in (
+                    ("x_prev", self._x_prev), ("x_curr", self._x_curr))}}
+        return out
 
     def load_state_dict(self, d: dict[str, Any]) -> None:
         if d.get("scheme") != self.scheme:
@@ -695,6 +724,10 @@ class SemiImplicitLeapfrogStepper:
             raise ValueError(
                 "state dict was produced with different stepper hooks "
                 f"({d.get('hooks', [])}) than this stepper's ({mine_hooks})")
+        saved = d.get("precision") or {"name": "double"}
+        if saved["name"] != self.precision:
+            raise ValueError(f"state dict precision={saved['name']!r} differs from stepper "
+                             f"precision={self.precision!r}")
         step = int(d["step"])
         if d["x_curr"] is None:
             raise ValueError("state dict has no current state")
@@ -704,5 +737,11 @@ class SemiImplicitLeapfrogStepper:
                 "(x_prev is None); resuming would silently redo the RK4 startup")
         self._x_curr = d["x_curr"].copy()
         self._x_prev = None if d["x_prev"] is None else d["x_prev"].copy()
+        if self.precision != "double":
+            self._native.set_reference(saved["reference"])
+            for name in ("x_prev", "x_curr"):
+                if saved["means"][name] is not None:
+                    setattr(self, f"_{name}", self._native.anomalies(d[name],
+                                                                     saved["means"][name]))
         self._t = float(d["t"])
         self._n = step

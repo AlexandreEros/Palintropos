@@ -26,7 +26,7 @@ DAY_SECONDS = 86400.0
 #: Options left out of the canonical form at their default, so that
 #: configurations that predate them keep their hash.
 _WRITTEN_WHEN_SET = ("output_precision", "save_ground", "radiation_steps",
-                     "keep_final_checkpoint", "stop")
+                     "keep_final_checkpoint", "stop", "precision")
 
 
 @dataclass(frozen=True)
@@ -63,6 +63,10 @@ class RadiativeConfig:
     raw_nu: float = 0.1
     raw_alpha: float = 0.53
     damping_scheme: str = "centred"
+    #: Arithmetic of the leapfrog steps: "double", or the experimental "mixed"
+    #: (FP32 transforms and column terms) and "single" (FP32 state too), around
+    #: FP64 references (SEMI_IMPLICIT.md §11). The physics stays in FP64.
+    precision: str = "double"
     hyperdiffusion_order: int = 4
     hyperdiffusion_efold_days: float = 0.1
     # physics (see model.py for the kinds)
@@ -167,6 +171,9 @@ class RadiativeConfig:
             check_stop(self.stop, self.insolation)
         if self.damping_scheme not in ("lagged", "centred"):
             raise ValueError("damping_scheme must be 'lagged' or 'centred'")
+        if self.precision not in ("double", "mixed", "single"):
+            raise ValueError("precision must be 'double', 'mixed' or 'single', "
+                             f"got {self.precision!r}")
         if "kind" not in self.vertical or "kind" not in self.longwave:
             raise ValueError("vertical and longwave need a 'kind'")
         if self.sensible is not None and self.surface is None:
