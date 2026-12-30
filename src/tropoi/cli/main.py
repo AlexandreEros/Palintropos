@@ -1524,7 +1524,7 @@ def build_parser() -> argparse.ArgumentParser:
                              "with latitude for the waves round each parallel, or\n"
                              "frequency for oscillations in time, written as a period (2.4T_sid, 6h).\n"
                              "Times are in sidereal days of the planet (T_sid), orbits (T_orb), days of\n"
-                             "86 400 s (earthd), hours (h) or seconds (s); a bare d is refused.\n"
+                             "86 400 s (earthd), hours (h) or seconds (s); d is T_sid.\n"
                              "With --x or --y, every coordinate not named is a slice; with frequency,\n"
                              "time not named is the whole range.")
     opening.add_argument("--quantity", default=None, metavar="Q",

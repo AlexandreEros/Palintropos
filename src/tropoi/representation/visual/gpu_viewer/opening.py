@@ -19,7 +19,7 @@ import numpy as np
 
 from . import periods
 from .catalog import COORDINATES, COORDS, DOMAINS, NOT_SPECTRAL, QUANTITIES, SAME, SPECTRA, round_parallels, unavailable
-from .clock import read_time
+from .clock import day_note, read_time
 from .state import State, here
 from .surfaces import SURFACES
 
@@ -92,6 +92,11 @@ class Opening:
         state = State(info)
         state.ps, state.heights = (1e-9, 1e12, 1e5), (-1e9, 1e9, tuple(np.linspace(1e9, -1e9, info.nlev)))
         self.apply(state)
+
+    def note(self, info) -> str:
+        """What the user should know of how the selection was read on this run, or nothing."""
+        typed = [self.window or "", *(at for c, _, at in self.roles if at and c in ("time", "frequency"))]
+        return day_note([end for text in typed for end in text.split(":")], State(info).clock)
 
     def apply(self, state: State) -> None:
         """Bring ``state``, as it opens, to this selection; ValueError says why the run cannot show it."""

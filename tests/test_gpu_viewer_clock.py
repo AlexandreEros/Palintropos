@@ -3,8 +3,10 @@ from __future__ import annotations
 
 import itertools
 import math
+import sys
 from dataclasses import replace
 from pathlib import Path
+from types import SimpleNamespace
 
 import numpy as np
 import pytest
@@ -56,12 +58,11 @@ def test_a_star_with_another_rotation_is_told():
 def test_typed_times():
     here = Clock(BEN2.sky)
     for text, seconds in (("2.5T_sid", 2.5 * DAY), ("14.5earthd", 14.5 * 86400), ("12h", 43200), ("3600s", 3600), ("3600", 3600),
-                          ("2T_orb", 2 * DAY), ("-1e3s", -1000)):
+                          ("2T_orb", 2 * DAY), ("-1e3s", -1000), ("5d", 5 * DAY), ("1 day", DAY)):
         assert read_time(text, here) == pytest.approx(seconds, rel=1e-12)
-    with pytest.raises(ValueError, match=r"whose day.*5T_sid.*146\.4 h each.*5earthd.*120h"):
-        read_time("5d", here)
-    with pytest.raises(ValueError, match=r"does not record a rotation.*seconds"):
-        read_time("5T_sid", Clock())
+    for text in ("5T_sid", "5d"):
+        with pytest.raises(ValueError, match=r"does not record a rotation.*seconds.*5earthd"):
+            read_time(text, Clock())
     with pytest.raises(ValueError, match="does not rotate"):
         read_time("5d", Clock(Sky(still=True)))
     with pytest.raises(ValueError, match="cannot read a time"):
@@ -79,12 +80,28 @@ def test_the_units_of_time():
         assert read_time(here.using(u.id).typed(12345.0), here) == pytest.approx(12345.0, rel=1e-5)
 
 
-def test_the_command_line_refuses_a_day_and_says_what_to_write(capsys):
-    assert main(["viewer", str(EXAMPLES / "THAI-Ben2-3d.trop"), "--slice", "time=5d"]) != 0
-    err = capsys.readouterr().err
-    assert "5T_sid" in err and "5earthd" in err and "whose day" in err
-    assert main(["viewer", str(EXAMPLES / "W5.trop"), "--slice", "frequency", "--window", "4d"]) != 0
-    assert "4T_sid" in capsys.readouterr().err
+def test_a_plain_d_is_the_sidereal_day_and_the_user_is_told(monkeypatch, capsys):
+    from tropoi.representation.visual.gpu_viewer import launch
+    seen = []
+    stand_in = SimpleNamespace(run=lambda infos, options, start, opening: seen.append(opening), Options=lambda **options: options)
+    monkeypatch.setattr(launch, "require", lambda: None)
+    monkeypatch.setitem(sys.modules, "tropoi.representation.visual.gpu_viewer.window", stand_in)
+    monkeypatch.setattr(sys.modules["tropoi.representation.visual.gpu_viewer"], "window", stand_in, raising=False)
+
+    def told(name, *options):
+        assert main(["viewer", str(EXAMPLES / f"{name}.trop"), *options]) == 0
+        state = State(RUNS[name])
+        seen[-1].apply(state)
+        return state, capsys.readouterr().err
+
+    oscillations = ("--quantity", "zeta", "--slice", "frequency", "--window")
+    state, err = told("W5", *oscillations, "4d")
+    assert err.count("warning:") == 1 and "T_sid" in err and "23.93 h" in err and "earthd" in err
+    same, err = told("W5", *oscillations, "4T_sid")
+    assert not err and same.window == state.window == round(4 * RUNS["W5"].sky.day / state.dt)
+    for text, warned in (("2d:3d", True), ("2T_sid:3d", True), ("2T_sid:3T_sid", False), ("20:30", False)):
+        assert bool(Opening.of("zeta", mean=[f"time={text}"]).note(RUNS["W5"])) is warned, text
+    assert Opening.of("zeta", slice=["frequency=-2.4d"]).note(RUNS["W5"]), "a period to the west"
 
 
 def test_no_text_of_the_window_speaks_of_a_bare_day():

@@ -118,6 +118,7 @@ def run(infos, args: Options, start=0, drive=None, opening=None):
             s.keep(old)
         elif opening is not None:
             opening.apply(s)
+            st["msg"] = opening.note(info)
         st["state"] = s
         st["plot"] = [0, 0]                    # the lines are drawn by the engine of the run
         st["pending"] = None

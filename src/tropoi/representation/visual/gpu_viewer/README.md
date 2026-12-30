@@ -106,8 +106,9 @@ changes the unit: orbits where an orbital period is on record, hours, seconds, o
 A run that records no rotation, or does not rotate, is shown in seconds, and the menu says why. The choice changes what is
 written and nothing else.
 
-A typed time needs its unit: `T_sid`, `T_orb`, `earthd`, `h` or `s`. A bare `d` is refused, because it does not say
-whose day it is. This is the viewer's own rule; other commands read times as before.
+A typed time needs its unit: `T_sid`, `T_orb`, `earthd`, `h` or `s`. A plain `d` is the planet's sidereal day, as `T_sid` is; a warning
+in the terminal and the bottom line of the window then say how long that day is. A run without a sidereal day refuses both. This is the
+viewer's own rule; other commands read times as before.
 
 ## Quantities
 
