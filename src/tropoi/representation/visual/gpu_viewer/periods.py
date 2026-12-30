@@ -58,7 +58,7 @@ from dataclasses import dataclass
 
 import numpy as np
 
-from .catalog import SelectionError, coordinates
+from .catalog import SelectionError, coordinates, directed
 
 MEAN = 0.04                    # share of a logarithmic scale of frequencies that the mean takes, before the slowest
 LEAST = 8                      # saved states in the shortest window
@@ -106,7 +106,7 @@ def grid(n, dt, sel) -> np.ndarray:
     the candidates below 1 / T are in no sum: they are not independent. A signal has both the window's own and the mean.
     ``least``: those of so many cycles in the window or more."""
     part, signal = sel["frequency"], sel.get("value") == "signal"
-    f = frequencies(n, dt, sel.get("domain") == "spectral", bool(sel.get("detrend")),
+    f = frequencies(n, dt, directed(sel), bool(sel.get("detrend")),
                     (signal or part["role"] in ("x", "y")) and has_mean(sel))
     return f[(np.abs(f) * n * dt > (1 if summed(sel) else part.get("least", 0)) - 1e-9) | signal & (f == 0)]
 
@@ -243,7 +243,7 @@ def windows(times, sel) -> Windows:
     """What ``sel`` takes. ``sel["window"]`` is the states of a window (absent: the whole range); ``sel["frequency"]``
     is fixed at ``value`` (1/s; 0: the mean), or has ``first`` and ``last`` (absent: every frequency of the window; 0 stands
     for the mean too). ``sel["detrend"]``: less their mean and line. The windows of a signal have an odd number of states."""
-    t, part, signed = sel["time"], sel["frequency"], sel.get("domain") == "spectral"
+    t, part, signed = sel["time"], sel["frequency"], directed(sel)
     S = times.size
     a, b = (0, S - 1) if t["role"] == "fixed" else (int(t.get("first", 0)), int(t.get("last", S - 1)))
     if not 0 <= a <= b < S:
@@ -291,7 +291,7 @@ def check(sel, linear=True) -> None:
     if value == "power":
         return
     if value == "signal":
-        if sel.get("domain") == "spectral":
+        if directed(sel):
             raise SelectionError("a signal is of the field, not of its coefficients")
         if role["frequency"] != "reduce" or sel["frequency"].get("op", "sum") != "sum":
             raise SelectionError("a signal is the sum of a range of periods: give frequency its sum")
@@ -305,7 +305,7 @@ def check(sel, linear=True) -> None:
         if r == "reduce" and (op != "mean" or c == "frequency"):
             raise SelectionError(f"{c} {op} of a {'coherence' if value == 'coherence' else 'complex amplitude'} is not defined")
     if value == "coherence":
-        if sel.get("domain") == "spectral":
+        if directed(sel):
             raise SelectionError("coherence with a point is of the field, not of its coefficients")
         if role["time"] != "reduce":
             raise SelectionError("coherence compares windows over a range: give time its mean")

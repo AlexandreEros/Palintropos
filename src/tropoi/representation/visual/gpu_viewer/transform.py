@@ -19,7 +19,8 @@ import numpy as np
 
 from . import periods, surfaces
 from .catalog import QUANTITIES, SelectionError
-from .engine import CoordPlan, _key, fmax_reduce, fmin_reduce, make_grid_plan, make_plan, make_spectral_plan, make_surface_plan
+from .engine import (CoordPlan, _key, fmax_reduce, fmin_reduce, make_grid_plan, make_parallel_plan, make_plan, make_spectral_plan,
+                     make_surface_plan, one_meridian)
 
 HOLD = 400 * 2**20             # bytes of synthesised states held at once, at most
 
@@ -45,7 +46,7 @@ def evaluate(eng, sel, points=None):
         raise SelectionError("elevation does not change: it has no frequencies")
     w = periods.windows(eng.info.on(q).times, sel)
     with eng.stream:
-        source = (_Coefficients if sel.get("domain") == "spectral" else
+        source = (_Coefficients if sel.get("domain") == "spectral" else _Parallels if sel.get("domain") == "parallels" else
                   _Fields if q.linear and q.grid is None and not surfaces.surface(sel) else _Values)(eng, sel, points, w)
         reference = None
         if value == "coherence":
@@ -344,6 +345,41 @@ class _Coefficients(_Source):
         factor = self.eng._spectral_factors(self.plan.sp, self.plan.keep, True)[0]
         Z = self.rotating(ws, fs)
         return self.triangle((Z.real ** 2 + Z.imag ** 2).sum(axis=3) * factor, cp.float32, cp.nan)
+
+
+class _Parallels(_Source):
+    """The waves round each parallel, by order m, each frequency in its two senses as in :class:`_Coefficients`: transformed as
+    coefficients, then summed over degree."""
+
+    def prepare(self, sel, points):
+        eng, info = self.eng, self.eng.info
+        still = {k: v for k, v in sel.items() if k not in ("frequency", "window", "reference", "detrend")}
+        self.plan = make_parallel_plan(info, {**still, "time": dict(role="fixed", index=self.w.first)}, points)
+        taps = make_plan(info, one_meridian(self.states(sel)), points, allow_fold=self.value != "power")
+        self.x, self.notes = eng._setup(taps), self.plan.notes
+        self.coords = {**self.plan.coords, **{c: taps.coords[c] for c in ("vertical", "latitude")}}
+        n = taps.tptr.size - 1
+        self.held = eng._coefficients(self.x, 0, n).view(cp.float32).reshape(n, -1)
+        self.bytes = self.x["per_t"] + 16 * self.x["nK"] * self.x["nPhi"] * eng.MM
+
+    def cube(self, ws, fs, power):
+        """(window, frequency, level, latitude, order), every reduction but those of time and frequency made."""
+        eng, w = self.eng, self.w
+        T = self.transform(ws, fs)
+        shape, n = T.shape[:2], T.shape[0] * T.shape[1]
+        C = cp.ascontiguousarray(T).view(cp.complex64)
+        f = eng.up(w.f[fs].astype(np.float32))[0][None, :, None]
+        C = cp.ascontiguousarray(periods.senses(C[:, :, 0], C[:, :, 1], f)).reshape(-1, eng.nk)
+        G = eng._orders(self.x, C, (self.x["ckey"], self.key, "senses", tuple(w.starts[ws].tolist()), fs.start, fs.stop), n)
+        V = eng._waves_round(self.x, G, n, self.plan.keep, power, constant=np.tile(w.f[fs] == 0, shape[0]))
+        V = eng._spatial(eng._spectral_reduce(V, self.plan), self.coords, ("latitude", "vertical"))
+        return V.reshape(shape + V.shape[1:])
+
+    def complex(self, ws, fs):
+        return self.turned(self.cube(ws, fs, False), ws, fs)
+
+    def power(self, ws, fs):
+        return self.cube(ws, fs, True)
 
 
 __all__ = ["evaluate", "WavePlan"]
