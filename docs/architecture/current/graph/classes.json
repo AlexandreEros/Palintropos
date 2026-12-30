@@ -7604,6 +7604,14 @@
           "name": "__post_init__"
         },
         {
+          "kind": "method",
+          "name": "_check_physics"
+        },
+        {
+          "kind": "staticmethod",
+          "name": "_resolve_flow"
+        },
+        {
           "kind": "staticmethod",
           "name": "_resolve_plots"
         },
@@ -9075,6 +9083,26 @@
       "qualname": "LatLonSphericalHarmonics"
     },
     {
+      "decorators": [
+        "dataclass(frozen=True)"
+      ],
+      "external_bases": [],
+      "id": "tropoi.spatial.williamson_flows.Flow",
+      "members": [],
+      "module": "tropoi.spatial.williamson_flows",
+      "qualname": "Flow"
+    },
+    {
+      "decorators": [
+        "dataclass(frozen=True)"
+      ],
+      "external_bases": [],
+      "id": "tropoi.spatial.williamson_flows.Sphere",
+      "members": [],
+      "module": "tropoi.spatial.williamson_flows",
+      "qualname": "Sphere"
+    },
+    {
       "decorators": [],
       "external_bases": [],
       "id": "tropoi.temporal.column_coupling.ColumnPhysicsCoupling",
@@ -10064,6 +10092,10 @@
         },
         {
           "kind": "method",
+          "name": "_thickness_tendency"
+        },
+        {
+          "kind": "method",
           "name": "_truncate"
         },
         {
@@ -10073,6 +10105,10 @@
         {
           "kind": "method",
           "name": "characteristic_fields"
+        },
+        {
+          "kind": "method",
+          "name": "coriolis_on_state_grid"
         },
         {
           "kind": "method",
@@ -10104,11 +10140,32 @@
         },
         {
           "kind": "method",
+          "name": "wave_speed"
+        },
+        {
+          "kind": "method",
           "name": "wind_on_state_grid"
         }
       ],
       "module": "tropoi.temporal.tendencies.shallow_water",
       "qualname": "ShallowWaterModel"
+    },
+    {
+      "decorators": [],
+      "external_bases": [],
+      "id": "tropoi.temporal.tendencies.shallow_water.TravellingForcing",
+      "members": [
+        {
+          "kind": "method",
+          "name": "__call__"
+        },
+        {
+          "kind": "method",
+          "name": "__init__"
+        }
+      ],
+      "module": "tropoi.temporal.tendencies.shallow_water",
+      "qualname": "TravellingForcing"
     }
   ]
 }

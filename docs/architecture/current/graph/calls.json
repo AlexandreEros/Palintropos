@@ -14843,6 +14843,11 @@
     {
       "kind": "call",
       "source": "tropoi.run.custom.presets.initial_state_from_config",
+      "target": "tropoi.spatial.initialization.swe.flow_state"
+    },
+    {
+      "kind": "call",
+      "source": "tropoi.run.custom.presets.initial_state_from_config",
       "target": "tropoi.spatial.initialization.swe.make_swe_ic"
     },
     {
@@ -15389,6 +15394,11 @@
       "kind": "call",
       "source": "tropoi.run.experiment.models._flag_core",
       "target": "tropoi.run.experiment.models._mountain"
+    },
+    {
+      "kind": "call",
+      "source": "tropoi.run.experiment.models._flag_core",
+      "target": "tropoi.run.experiment.models._number"
     },
     {
       "kind": "call",
@@ -18121,6 +18131,11 @@
       "target": "tropoi.spatial.vertical.stratified_interfaces"
     },
     {
+      "kind": "self",
+      "source": "tropoi.run.swe.config.SWERunConfig.__post_init__",
+      "target": "tropoi.run.swe.config.SWERunConfig._check_physics"
+    },
+    {
       "kind": "call",
       "source": "tropoi.run.swe.config.SWERunConfig.__post_init__",
       "target": "tropoi.spatial.truncation.gauss_grid_for_truncation"
@@ -18144,6 +18159,51 @@
       "kind": "call",
       "source": "tropoi.run.swe.config.SWERunConfig.__post_init__",
       "target": "tropoi.temporal.integration.require_both_ends"
+    },
+    {
+      "kind": "call",
+      "source": "tropoi.run.swe.config.SWERunConfig._check_physics",
+      "target": "tropoi.temporal.integration._require_finite_nonneg"
+    },
+    {
+      "kind": "call",
+      "source": "tropoi.run.swe.config.SWERunConfig._check_physics",
+      "target": "tropoi.temporal.integration._require_finite_number"
+    },
+    {
+      "kind": "call",
+      "source": "tropoi.run.swe.config.SWERunConfig._check_physics",
+      "target": "tropoi.temporal.integration._require_finite_positive"
+    },
+    {
+      "kind": "call",
+      "source": "tropoi.run.swe.config.SWERunConfig._resolve_flow",
+      "target": "tropoi.run.swe.config.flow_sphere"
+    },
+    {
+      "kind": "call",
+      "source": "tropoi.run.swe.config.SWERunConfig._resolve_flow",
+      "target": "tropoi.spatial.williamson5._w5_cone_mean_height_m"
+    },
+    {
+      "kind": "call",
+      "source": "tropoi.run.swe.config.SWERunConfig._resolve_flow",
+      "target": "tropoi.spatial.williamson_flows.mean_height"
+    },
+    {
+      "kind": "call",
+      "source": "tropoi.run.swe.config.SWERunConfig._resolve_flow",
+      "target": "tropoi.spatial.williamson_flows.resolve_parameters"
+    },
+    {
+      "kind": "call",
+      "source": "tropoi.run.swe.config.SWERunConfig._resolve_flow",
+      "target": "tropoi.temporal.integration._require_finite_positive"
+    },
+    {
+      "kind": "self",
+      "source": "tropoi.run.swe.config.SWERunConfig.resolve",
+      "target": "tropoi.run.swe.config.SWERunConfig._resolve_flow"
     },
     {
       "kind": "self",
@@ -18201,6 +18261,31 @@
       "target": "tropoi.run.swe.config.SWERunConfig.w5_canonical"
     },
     {
+      "kind": "call",
+      "source": "tropoi.run.swe.config.SWERunConfig.to_run_config_dict",
+      "target": "tropoi.spatial.specification.PlanetSpec.ideal_sphere"
+    },
+    {
+      "kind": "call",
+      "source": "tropoi.run.swe.config.flow_sphere",
+      "target": "tropoi.spatial.specification.PlanetSpec.earth_like"
+    },
+    {
+      "kind": "call",
+      "source": "tropoi.run.swe.config.flow_sphere",
+      "target": "tropoi.spatial.specification.PlanetSpec.from_dict"
+    },
+    {
+      "kind": "call",
+      "source": "tropoi.run.swe.config.flow_sphere",
+      "target": "tropoi.spatial.specification.PlanetSpec.ideal_sphere"
+    },
+    {
+      "kind": "instantiate",
+      "source": "tropoi.run.swe.config.flow_sphere",
+      "target": "tropoi.spatial.williamson_flows.Sphere"
+    },
+    {
       "kind": "instantiate",
       "source": "tropoi.run.swe.execution._clean_overwrite_artifacts",
       "target": "tropoi.run.bve.execution.OverwriteCleanupError"
@@ -18233,7 +18318,17 @@
     {
       "kind": "call",
       "source": "tropoi.run.swe.execution._execute_solver",
+      "target": "tropoi.spatial.initialization.swe.flow_state"
+    },
+    {
+      "kind": "call",
+      "source": "tropoi.run.swe.execution._execute_solver",
       "target": "tropoi.spatial.initialization.swe.make_swe_ic"
+    },
+    {
+      "kind": "call",
+      "source": "tropoi.run.swe.execution._execute_solver",
+      "target": "tropoi.spatial.truncation.product_truncation_cut"
     },
     {
       "kind": "call",
@@ -18607,8 +18702,48 @@
     },
     {
       "kind": "call",
+      "source": "tropoi.spatial.initialization.swe.flow_state",
+      "target": "tropoi.spatial.initialization.swe._product_points"
+    },
+    {
+      "kind": "call",
+      "source": "tropoi.spatial.initialization.swe.flow_state",
+      "target": "tropoi.spatial.states.shallow_water.ShallowWaterState.from_fields"
+    },
+    {
+      "kind": "call",
+      "source": "tropoi.spatial.initialization.swe.flow_state",
+      "target": "tropoi.spatial.truncation.product_truncation_cut"
+    },
+    {
+      "kind": "instantiate",
+      "source": "tropoi.spatial.initialization.swe.flow_state",
+      "target": "tropoi.spatial.williamson_flows.Sphere"
+    },
+    {
+      "kind": "call",
       "source": "tropoi.spatial.initialization.swe.make_swe_ic",
       "target": "tropoi.spatial.truncation.require_scenario_support"
+    },
+    {
+      "kind": "call",
+      "source": "tropoi.spatial.initialization.swe.translating_low_tendency",
+      "target": "tropoi.spatial.initialization.swe._product_points"
+    },
+    {
+      "kind": "call",
+      "source": "tropoi.spatial.initialization.swe.translating_low_tendency",
+      "target": "tropoi.spatial.truncation.product_truncation_cut"
+    },
+    {
+      "kind": "instantiate",
+      "source": "tropoi.spatial.initialization.swe.translating_low_tendency",
+      "target": "tropoi.spatial.williamson_flows.Sphere"
+    },
+    {
+      "kind": "call",
+      "source": "tropoi.spatial.initialization.swe.translating_low_tendency",
+      "target": "tropoi.spatial.williamson_flows.translating_low_forcing"
     },
     {
       "kind": "instantiate",
@@ -20101,6 +20236,86 @@
       "target": "tropoi.spatial.vertical.geometric_interfaces"
     },
     {
+      "kind": "call",
+      "source": "tropoi.spatial.williamson_flows._compact_jet",
+      "target": "tropoi.spatial.williamson_flows._balance_integral"
+    },
+    {
+      "kind": "call",
+      "source": "tropoi.spatial.williamson_flows._compact_jet",
+      "target": "tropoi.spatial.williamson_flows._compact_wind"
+    },
+    {
+      "kind": "call",
+      "source": "tropoi.spatial.williamson_flows._compact_jet",
+      "target": "tropoi.spatial.williamson_flows._from_axis"
+    },
+    {
+      "kind": "call",
+      "source": "tropoi.spatial.williamson_flows._compact_jet",
+      "target": "tropoi.spatial.williamson_flows._to_axis"
+    },
+    {
+      "kind": "call",
+      "source": "tropoi.spatial.williamson_flows._cosine_bell",
+      "target": "tropoi.spatial.williamson_flows._from_axis"
+    },
+    {
+      "kind": "call",
+      "source": "tropoi.spatial.williamson_flows._cosine_bell",
+      "target": "tropoi.spatial.williamson_flows._to_axis"
+    },
+    {
+      "kind": "call",
+      "source": "tropoi.spatial.williamson_flows._rossby_haurwitz",
+      "target": "tropoi.spatial.williamson_flows._from_axis"
+    },
+    {
+      "kind": "call",
+      "source": "tropoi.spatial.williamson_flows._rossby_haurwitz",
+      "target": "tropoi.spatial.williamson_flows._to_axis"
+    },
+    {
+      "kind": "call",
+      "source": "tropoi.spatial.williamson_flows._solid_body",
+      "target": "tropoi.spatial.williamson_flows._from_axis"
+    },
+    {
+      "kind": "call",
+      "source": "tropoi.spatial.williamson_flows._solid_body",
+      "target": "tropoi.spatial.williamson_flows._to_axis"
+    },
+    {
+      "kind": "call",
+      "source": "tropoi.spatial.williamson_flows._translating_low",
+      "target": "tropoi.spatial.williamson_flows._balance_integral"
+    },
+    {
+      "kind": "call",
+      "source": "tropoi.spatial.williamson_flows._translating_low",
+      "target": "tropoi.spatial.williamson_flows._jet"
+    },
+    {
+      "kind": "call",
+      "source": "tropoi.spatial.williamson_flows._translating_low",
+      "target": "tropoi.spatial.williamson_flows._low"
+    },
+    {
+      "kind": "instantiate",
+      "source": "tropoi.spatial.williamson_flows.mean_height",
+      "target": "tropoi.spatial.williamson_flows.Sphere"
+    },
+    {
+      "kind": "call",
+      "source": "tropoi.spatial.williamson_flows.translating_low_forcing",
+      "target": "tropoi.spatial.williamson_flows._jet"
+    },
+    {
+      "kind": "call",
+      "source": "tropoi.spatial.williamson_flows.translating_low_forcing",
+      "target": "tropoi.spatial.williamson_flows._low"
+    },
+    {
       "kind": "constructor",
       "source": "tropoi.temporal.column_coupling.ColumnPhysicsCoupling",
       "target": "tropoi.temporal.column_coupling.ColumnPhysicsCoupling.__init__"
@@ -20468,6 +20683,11 @@
     {
       "kind": "call",
       "source": "tropoi.temporal.models.build_swe_model",
+      "target": "tropoi.spatial.initialization.swe.translating_low_tendency"
+    },
+    {
+      "kind": "call",
+      "source": "tropoi.temporal.models.build_swe_model",
       "target": "tropoi.spatial.planet.Planet.generate"
     },
     {
@@ -20504,6 +20724,11 @@
       "kind": "instantiate",
       "source": "tropoi.temporal.models.build_swe_model",
       "target": "tropoi.temporal.tendencies.shallow_water.ShallowWaterModel"
+    },
+    {
+      "kind": "instantiate",
+      "source": "tropoi.temporal.models.build_swe_model",
+      "target": "tropoi.temporal.tendencies.shallow_water.TravellingForcing"
     },
     {
       "kind": "call",
@@ -21442,6 +21667,21 @@
     },
     {
       "kind": "self",
+      "source": "tropoi.temporal.tendencies.shallow_water.ShallowWaterModel._thickness_tendency",
+      "target": "tropoi.temporal.tendencies.shallow_water.ShallowWaterModel._deriv_fields"
+    },
+    {
+      "kind": "self",
+      "source": "tropoi.temporal.tendencies.shallow_water.ShallowWaterModel._thickness_tendency",
+      "target": "tropoi.temporal.tendencies.shallow_water.ShallowWaterModel._truncate"
+    },
+    {
+      "kind": "self",
+      "source": "tropoi.temporal.tendencies.shallow_water.ShallowWaterModel._thickness_tendency",
+      "target": "tropoi.temporal.tendencies.shallow_water.ShallowWaterModel._wind_from"
+    },
+    {
+      "kind": "self",
       "source": "tropoi.temporal.tendencies.shallow_water.ShallowWaterModel._wind_from",
       "target": "tropoi.temporal.tendencies.shallow_water.ShallowWaterModel._deriv_fields"
     },
@@ -21467,6 +21707,11 @@
     },
     {
       "kind": "self",
+      "source": "tropoi.temporal.tendencies.shallow_water.ShallowWaterModel.max_characteristic_speed",
+      "target": "tropoi.temporal.tendencies.shallow_water.ShallowWaterModel.wave_speed"
+    },
+    {
+      "kind": "self",
       "source": "tropoi.temporal.tendencies.shallow_water.ShallowWaterModel.tendency",
       "target": "tropoi.temporal.tendencies.shallow_water.ShallowWaterModel._deriv_fields"
     },
@@ -21474,6 +21719,11 @@
       "kind": "self",
       "source": "tropoi.temporal.tendencies.shallow_water.ShallowWaterModel.tendency",
       "target": "tropoi.temporal.tendencies.shallow_water.ShallowWaterModel._inv_laplacian"
+    },
+    {
+      "kind": "self",
+      "source": "tropoi.temporal.tendencies.shallow_water.ShallowWaterModel.tendency",
+      "target": "tropoi.temporal.tendencies.shallow_water.ShallowWaterModel._thickness_tendency"
     },
     {
       "kind": "self",
@@ -21514,6 +21764,11 @@
       "kind": "self",
       "source": "tropoi.temporal.tendencies.shallow_water.ShallowWaterModel.wind_on_state_grid",
       "target": "tropoi.temporal.tendencies.shallow_water.ShallowWaterModel.helmholtz"
+    },
+    {
+      "kind": "constructor",
+      "source": "tropoi.temporal.tendencies.shallow_water.TravellingForcing",
+      "target": "tropoi.temporal.tendencies.shallow_water.TravellingForcing.__init__"
     }
   ],
   "name": "calls",
@@ -21894,6 +22149,13 @@
       "kind": "function",
       "module": "tropoi.cli.main",
       "qualname": "_inspect_snapshot",
+      "type": "function"
+    },
+    {
+      "id": "tropoi.cli.main._name_value",
+      "kind": "function",
+      "module": "tropoi.cli.main",
+      "qualname": "_name_value",
       "type": "function"
     },
     {
@@ -39621,6 +39883,20 @@
       "type": "function"
     },
     {
+      "id": "tropoi.run.swe.config.SWERunConfig._check_physics",
+      "kind": "method",
+      "module": "tropoi.run.swe.config",
+      "qualname": "SWERunConfig._check_physics",
+      "type": "function"
+    },
+    {
+      "id": "tropoi.run.swe.config.SWERunConfig._resolve_flow",
+      "kind": "staticmethod",
+      "module": "tropoi.run.swe.config",
+      "qualname": "SWERunConfig._resolve_flow",
+      "type": "function"
+    },
+    {
       "id": "tropoi.run.swe.config.SWERunConfig._resolve_plots",
       "kind": "staticmethod",
       "module": "tropoi.run.swe.config",
@@ -39667,6 +39943,13 @@
       "kind": "method",
       "module": "tropoi.run.swe.config",
       "qualname": "SWERunConfig.w5_canonical",
+      "type": "function"
+    },
+    {
+      "id": "tropoi.run.swe.config.flow_sphere",
+      "kind": "function",
+      "module": "tropoi.run.swe.config",
+      "qualname": "flow_sphere",
       "type": "function"
     },
     {
@@ -40398,6 +40681,13 @@
       "type": "function"
     },
     {
+      "id": "tropoi.spatial.initialization.swe._product_points",
+      "kind": "function",
+      "module": "tropoi.spatial.initialization.swe",
+      "qualname": "_product_points",
+      "type": "function"
+    },
+    {
       "id": "tropoi.spatial.initialization.swe._rest",
       "kind": "function",
       "module": "tropoi.spatial.initialization.swe",
@@ -40419,10 +40709,24 @@
       "type": "function"
     },
     {
+      "id": "tropoi.spatial.initialization.swe.flow_state",
+      "kind": "function",
+      "module": "tropoi.spatial.initialization.swe",
+      "qualname": "flow_state",
+      "type": "function"
+    },
+    {
       "id": "tropoi.spatial.initialization.swe.make_swe_ic",
       "kind": "function",
       "module": "tropoi.spatial.initialization.swe",
       "qualname": "make_swe_ic",
+      "type": "function"
+    },
+    {
+      "id": "tropoi.spatial.initialization.swe.translating_low_tendency",
+      "kind": "function",
+      "module": "tropoi.spatial.initialization.swe",
+      "qualname": "translating_low_tendency",
       "type": "function"
     },
     {
@@ -42680,6 +42984,132 @@
       "type": "function"
     },
     {
+      "id": "tropoi.spatial.williamson_flows.Flow",
+      "kind": "class",
+      "module": "tropoi.spatial.williamson_flows",
+      "qualname": "Flow",
+      "type": "class"
+    },
+    {
+      "id": "tropoi.spatial.williamson_flows.Sphere",
+      "kind": "class",
+      "module": "tropoi.spatial.williamson_flows",
+      "qualname": "Sphere",
+      "type": "class"
+    },
+    {
+      "id": "tropoi.spatial.williamson_flows._balance_integral",
+      "kind": "function",
+      "module": "tropoi.spatial.williamson_flows",
+      "qualname": "_balance_integral",
+      "type": "function"
+    },
+    {
+      "id": "tropoi.spatial.williamson_flows._compact_jet",
+      "kind": "function",
+      "module": "tropoi.spatial.williamson_flows",
+      "qualname": "_compact_jet",
+      "type": "function"
+    },
+    {
+      "id": "tropoi.spatial.williamson_flows._compact_wind",
+      "kind": "function",
+      "module": "tropoi.spatial.williamson_flows",
+      "qualname": "_compact_wind",
+      "type": "function"
+    },
+    {
+      "id": "tropoi.spatial.williamson_flows._cosine_bell",
+      "kind": "function",
+      "module": "tropoi.spatial.williamson_flows",
+      "qualname": "_cosine_bell",
+      "type": "function"
+    },
+    {
+      "id": "tropoi.spatial.williamson_flows._from_axis",
+      "kind": "function",
+      "module": "tropoi.spatial.williamson_flows",
+      "qualname": "_from_axis",
+      "type": "function"
+    },
+    {
+      "id": "tropoi.spatial.williamson_flows._jet",
+      "kind": "function",
+      "module": "tropoi.spatial.williamson_flows",
+      "qualname": "_jet",
+      "type": "function"
+    },
+    {
+      "id": "tropoi.spatial.williamson_flows._low",
+      "kind": "function",
+      "module": "tropoi.spatial.williamson_flows",
+      "qualname": "_low",
+      "type": "function"
+    },
+    {
+      "id": "tropoi.spatial.williamson_flows._rossby_haurwitz",
+      "kind": "function",
+      "module": "tropoi.spatial.williamson_flows",
+      "qualname": "_rossby_haurwitz",
+      "type": "function"
+    },
+    {
+      "id": "tropoi.spatial.williamson_flows._solid_body",
+      "kind": "function",
+      "module": "tropoi.spatial.williamson_flows",
+      "qualname": "_solid_body",
+      "type": "function"
+    },
+    {
+      "id": "tropoi.spatial.williamson_flows._to_axis",
+      "kind": "function",
+      "module": "tropoi.spatial.williamson_flows",
+      "qualname": "_to_axis",
+      "type": "function"
+    },
+    {
+      "id": "tropoi.spatial.williamson_flows._translating_low",
+      "kind": "function",
+      "module": "tropoi.spatial.williamson_flows",
+      "qualname": "_translating_low",
+      "type": "function"
+    },
+    {
+      "id": "tropoi.spatial.williamson_flows._twelve_day_wind",
+      "kind": "function",
+      "module": "tropoi.spatial.williamson_flows",
+      "qualname": "_twelve_day_wind",
+      "type": "function"
+    },
+    {
+      "id": "tropoi.spatial.williamson_flows.coriolis",
+      "kind": "function",
+      "module": "tropoi.spatial.williamson_flows",
+      "qualname": "coriolis",
+      "type": "function"
+    },
+    {
+      "id": "tropoi.spatial.williamson_flows.mean_height",
+      "kind": "function",
+      "module": "tropoi.spatial.williamson_flows",
+      "qualname": "mean_height",
+      "type": "function"
+    },
+    {
+      "id": "tropoi.spatial.williamson_flows.resolve_parameters",
+      "kind": "function",
+      "module": "tropoi.spatial.williamson_flows",
+      "qualname": "resolve_parameters",
+      "type": "function"
+    },
+    {
+      "id": "tropoi.spatial.williamson_flows.translating_low_forcing",
+      "kind": "function",
+      "module": "tropoi.spatial.williamson_flows",
+      "qualname": "translating_low_forcing",
+      "type": "function"
+    },
+    {
       "id": "tropoi.temporal.column_coupling.ColumnPhysicsCoupling",
       "kind": "class",
       "module": "tropoi.temporal.column_coupling",
@@ -44661,6 +45091,13 @@
       "type": "function"
     },
     {
+      "id": "tropoi.temporal.tendencies.shallow_water.ShallowWaterModel._thickness_tendency",
+      "kind": "method",
+      "module": "tropoi.temporal.tendencies.shallow_water",
+      "qualname": "ShallowWaterModel._thickness_tendency",
+      "type": "function"
+    },
+    {
       "id": "tropoi.temporal.tendencies.shallow_water.ShallowWaterModel._truncate",
       "kind": "method",
       "module": "tropoi.temporal.tendencies.shallow_water",
@@ -44679,6 +45116,13 @@
       "kind": "method",
       "module": "tropoi.temporal.tendencies.shallow_water",
       "qualname": "ShallowWaterModel.characteristic_fields",
+      "type": "function"
+    },
+    {
+      "id": "tropoi.temporal.tendencies.shallow_water.ShallowWaterModel.coriolis_on_state_grid",
+      "kind": "method",
+      "module": "tropoi.temporal.tendencies.shallow_water",
+      "qualname": "ShallowWaterModel.coriolis_on_state_grid",
       "type": "function"
     },
     {
@@ -44731,10 +45175,38 @@
       "type": "function"
     },
     {
+      "id": "tropoi.temporal.tendencies.shallow_water.ShallowWaterModel.wave_speed",
+      "kind": "method",
+      "module": "tropoi.temporal.tendencies.shallow_water",
+      "qualname": "ShallowWaterModel.wave_speed",
+      "type": "function"
+    },
+    {
       "id": "tropoi.temporal.tendencies.shallow_water.ShallowWaterModel.wind_on_state_grid",
       "kind": "method",
       "module": "tropoi.temporal.tendencies.shallow_water",
       "qualname": "ShallowWaterModel.wind_on_state_grid",
+      "type": "function"
+    },
+    {
+      "id": "tropoi.temporal.tendencies.shallow_water.TravellingForcing",
+      "kind": "class",
+      "module": "tropoi.temporal.tendencies.shallow_water",
+      "qualname": "TravellingForcing",
+      "type": "class"
+    },
+    {
+      "id": "tropoi.temporal.tendencies.shallow_water.TravellingForcing.__call__",
+      "kind": "method",
+      "module": "tropoi.temporal.tendencies.shallow_water",
+      "qualname": "TravellingForcing.__call__",
+      "type": "function"
+    },
+    {
+      "id": "tropoi.temporal.tendencies.shallow_water.TravellingForcing.__init__",
+      "kind": "method",
+      "module": "tropoi.temporal.tendencies.shallow_water",
+      "qualname": "TravellingForcing.__init__",
       "type": "function"
     }
   ]

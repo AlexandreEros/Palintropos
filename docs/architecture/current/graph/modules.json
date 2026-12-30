@@ -398,6 +398,14 @@
       "scopes": [
         "function"
       ],
+      "source": "tropoi.cli.main",
+      "target": "tropoi.spatial.williamson_flows"
+    },
+    {
+      "kind": "imports",
+      "scopes": [
+        "function"
+      ],
       "source": "tropoi.cli.terrain",
       "target": "tropoi.representation.archive.prepared_terrain"
     },
@@ -5484,6 +5492,14 @@
     {
       "kind": "imports",
       "scopes": [
+        "function"
+      ],
+      "source": "tropoi.run.swe.config",
+      "target": "tropoi.spatial.specification"
+    },
+    {
+      "kind": "imports",
+      "scopes": [
         "module"
       ],
       "source": "tropoi.run.swe.config",
@@ -5496,6 +5512,14 @@
       ],
       "source": "tropoi.run.swe.config",
       "target": "tropoi.spatial.williamson5"
+    },
+    {
+      "kind": "imports",
+      "scopes": [
+        "function"
+      ],
+      "source": "tropoi.run.swe.config",
+      "target": "tropoi.spatial.williamson_flows"
     },
     {
       "kind": "imports",
@@ -5576,6 +5600,14 @@
       ],
       "source": "tropoi.run.swe.execution",
       "target": "tropoi.spatial.initialization.swe"
+    },
+    {
+      "kind": "imports",
+      "scopes": [
+        "function"
+      ],
+      "source": "tropoi.run.swe.execution",
+      "target": "tropoi.spatial.truncation"
     },
     {
       "kind": "imports",
@@ -5760,6 +5792,14 @@
       ],
       "source": "tropoi.spatial.initialization.swe",
       "target": "tropoi.spatial.williamson5"
+    },
+    {
+      "kind": "imports",
+      "scopes": [
+        "function"
+      ],
+      "source": "tropoi.spatial.initialization.swe",
+      "target": "tropoi.spatial.williamson_flows"
     },
     {
       "kind": "imports",
@@ -6170,6 +6210,14 @@
       ],
       "source": "tropoi.temporal.models",
       "target": "tropoi.spatial.environment"
+    },
+    {
+      "kind": "imports",
+      "scopes": [
+        "function"
+      ],
+      "source": "tropoi.temporal.models",
+      "target": "tropoi.spatial.initialization.swe"
     },
     {
       "kind": "imports",
@@ -6628,6 +6676,7 @@
         "argparse",
         "dataclasses",
         "json",
+        "math",
         "os",
         "pathlib",
         "re",
@@ -9414,7 +9463,8 @@
         "typing"
       ],
       "third_party_imports": [
-        "cupy"
+        "cupy",
+        "numpy"
       ]
     },
     {
@@ -9856,6 +9906,22 @@
     {
       "category": "code",
       "dynamic_import_calls": 0,
+      "id": "tropoi.spatial.williamson_flows",
+      "is_package": false,
+      "path": "tropoi/spatial/williamson_flows.py",
+      "stdlib_imports": [
+        "__future__",
+        "dataclasses",
+        "math",
+        "typing"
+      ],
+      "third_party_imports": [
+        "numpy"
+      ]
+    },
+    {
+      "category": "code",
+      "dynamic_import_calls": 0,
       "id": "tropoi.temporal.column_coupling",
       "is_package": false,
       "path": "tropoi/temporal/column_coupling.py",
@@ -9922,6 +9988,7 @@
       "path": "tropoi/temporal/models.py",
       "stdlib_imports": [
         "__future__",
+        "math",
         "typing"
       ],
       "third_party_imports": [

@@ -9,7 +9,7 @@ Index: [all packages](../index.md) · parent [`tropoi.run`](tropoi.run.md)
 | Module | Category | Classes | Public functions |
 |---|---|---|---|
 | `tropoi.run.swe` | empty | – | – |
-| `tropoi.run.swe.config` | code | `SWERunConfig` | – |
+| `tropoi.run.swe.config` | code | `SWERunConfig` | `flow_sphere` |
 | `tropoi.run.swe.execution` | code | – | `execute_run` |
 | `tropoi.run.swe.model` | reexport | – | – |
 | `tropoi.run.swe.runner` | code | – | `run_swe` |
@@ -57,11 +57,12 @@ flowchart LR
     p_tropoi_orun_oexperiment -.->|1| n_tropoi_orun_oswe_oconfig
     p_tropoi_orun_ope -->|1| n_tropoi_orun_oswe_oconfig
     n_tropoi_orun_oswe_oconfig -->|1| p_tropoi_orun_obve
-    n_tropoi_orun_oswe_oconfig -->|2| p_tropoi_ospatial
+    n_tropoi_orun_oswe_oconfig -->|4| p_tropoi_ospatial
     n_tropoi_orun_oswe_oconfig -->|1| p_tropoi_otemporal
     n_tropoi_orun_oswe_oexecution -.->|2| p_tropoi_orepresentation_oarchive
     n_tropoi_orun_oswe_oexecution -->|2| p_tropoi_orun
     n_tropoi_orun_oswe_oexecution -.->|1| p_tropoi_orun_obve
+    n_tropoi_orun_oswe_oexecution -.->|1| p_tropoi_ospatial
     n_tropoi_orun_oswe_oexecution -.->|1| p_tropoi_ospatial_oinitialization
     n_tropoi_orun_oswe_omodel -->|1| p_tropoi_otemporal
     n_tropoi_orun_oswe_orunner -->|1| p_tropoi_orepresentation_odiagnostics
@@ -95,6 +96,8 @@ classDiagram
     direction LR
     class c_tropoi_orun_oswe_oconfig_oSWERunConfig["SWERunConfig (run.swe.config)"]
     c_tropoi_orun_oswe_oconfig_oSWERunConfig : +#95;#95;post#95;init#95;#95;()
+    c_tropoi_orun_oswe_oconfig_oSWERunConfig : +#95;check#95;physics()
+    c_tropoi_orun_oswe_oconfig_oSWERunConfig : +#95;resolve#95;flow()$
     c_tropoi_orun_oswe_oconfig_oSWERunConfig : +#95;resolve#95;plots()$
     c_tropoi_orun_oswe_oconfig_oSWERunConfig : +resolve()$
     c_tropoi_orun_oswe_oconfig_oSWERunConfig : +scientific#95;config#95;dict()
