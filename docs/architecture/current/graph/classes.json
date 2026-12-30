@@ -4918,7 +4918,7 @@
           "name": "draw"
         },
         {
-          "kind": "method",
+          "kind": "classmethod",
           "name": "phase"
         },
         {
@@ -4926,7 +4926,7 @@
           "name": "signature"
         },
         {
-          "kind": "method",
+          "kind": "classmethod",
           "name": "sky_text"
         },
         {

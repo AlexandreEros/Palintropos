@@ -2859,6 +2859,14 @@
         "module"
       ],
       "source": "tropoi.representation.visual.gpu_viewer.wording",
+      "target": "tropoi.representation.visual.gpu_viewer.display"
+    },
+    {
+      "kind": "imports",
+      "scopes": [
+        "module"
+      ],
+      "source": "tropoi.representation.visual.gpu_viewer.wording",
       "target": "tropoi.representation.visual.gpu_viewer.figures"
     },
     {

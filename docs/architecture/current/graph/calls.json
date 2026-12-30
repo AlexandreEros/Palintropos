@@ -7518,6 +7518,11 @@
     {
       "kind": "call",
       "source": "tropoi.representation.visual.gpu_viewer.display.ticks",
+      "target": "tropoi.representation.visual.gpu_viewer.display.time_power"
+    },
+    {
+      "kind": "call",
+      "source": "tropoi.representation.visual.gpu_viewer.display.ticks",
       "target": "tropoi.representation.visual.gpu_viewer.figures.latitude_text"
     },
     {
@@ -7539,6 +7544,11 @@
       "kind": "call",
       "source": "tropoi.representation.visual.gpu_viewer.display.ticks",
       "target": "tropoi.representation.visual.gpu_viewer.figures.tidy"
+    },
+    {
+      "kind": "call",
+      "source": "tropoi.representation.visual.gpu_viewer.display.ticks",
+      "target": "tropoi.representation.visual.gpu_viewer.figures.unit_text"
     },
     {
       "kind": "call",
@@ -9638,6 +9648,11 @@
     {
       "kind": "call",
       "source": "tropoi.representation.visual.gpu_viewer.pieces.ColourBar.draw",
+      "target": "tropoi.representation.visual.gpu_viewer.display.phase_key"
+    },
+    {
+      "kind": "call",
+      "source": "tropoi.representation.visual.gpu_viewer.pieces.ColourBar.draw",
       "target": "tropoi.representation.visual.gpu_viewer.display.value_ticks"
     },
     {
@@ -10044,6 +10059,11 @@
       "kind": "call",
       "source": "tropoi.representation.visual.gpu_viewer.pieces.Plot.cascade",
       "target": "tropoi.representation.visual.gpu_viewer.figures.with_unit"
+    },
+    {
+      "kind": "call",
+      "source": "tropoi.representation.visual.gpu_viewer.pieces.Plot.cascade",
+      "target": "tropoi.representation.visual.gpu_viewer.wording.axis_note"
     },
     {
       "kind": "call",
@@ -11324,6 +11344,16 @@
       "kind": "call",
       "source": "tropoi.representation.visual.gpu_viewer.window.run",
       "target": "tropoi.representation.visual.gpu_viewer.wording.units"
+    },
+    {
+      "kind": "call",
+      "source": "tropoi.representation.visual.gpu_viewer.wording.axis_note",
+      "target": "tropoi.representation.visual.gpu_viewer.display.time_power"
+    },
+    {
+      "kind": "call",
+      "source": "tropoi.representation.visual.gpu_viewer.wording.axis_note",
+      "target": "tropoi.representation.visual.gpu_viewer.figures.unit_text"
     },
     {
       "kind": "call",
@@ -31546,6 +31576,13 @@
       "type": "function"
     },
     {
+      "id": "tropoi.representation.visual.gpu_viewer.display.phase_key",
+      "kind": "function",
+      "module": "tropoi.representation.visual.gpu_viewer.display",
+      "qualname": "phase_key",
+      "type": "function"
+    },
+    {
       "id": "tropoi.representation.visual.gpu_viewer.display.pixel_bracket",
       "kind": "function",
       "module": "tropoi.representation.visual.gpu_viewer.display",
@@ -31571,6 +31608,13 @@
       "kind": "function",
       "module": "tropoi.representation.visual.gpu_viewer.display",
       "qualname": "ticks",
+      "type": "function"
+    },
+    {
+      "id": "tropoi.representation.visual.gpu_viewer.display.time_power",
+      "kind": "function",
+      "module": "tropoi.representation.visual.gpu_viewer.display",
+      "qualname": "time_power",
       "type": "function"
     },
     {
@@ -33612,7 +33656,7 @@
     },
     {
       "id": "tropoi.representation.visual.gpu_viewer.pieces.Planet.phase",
-      "kind": "method",
+      "kind": "classmethod",
       "module": "tropoi.representation.visual.gpu_viewer.pieces",
       "qualname": "Planet.phase",
       "type": "function"
@@ -33626,7 +33670,7 @@
     },
     {
       "id": "tropoi.representation.visual.gpu_viewer.pieces.Planet.sky_text",
-      "kind": "method",
+      "kind": "classmethod",
       "module": "tropoi.representation.visual.gpu_viewer.pieces",
       "qualname": "Planet.sky_text",
       "type": "function"
