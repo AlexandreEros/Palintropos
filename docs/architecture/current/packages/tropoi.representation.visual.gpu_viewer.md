@@ -627,6 +627,7 @@ classDiagram
     c_tropoi_orepresentation_ovisual_ogpu__viewer_ostate_oState : +#95;phaseless()
     c_tropoi_orepresentation_ovisual_ogpu__viewer_ostate_oState : +#95;places()
     c_tropoi_orepresentation_ovisual_ogpu__viewer_ostate_oState : +#95;return()
+    c_tropoi_orepresentation_ovisual_ogpu__viewer_ostate_oState : +#95;room()
     c_tropoi_orepresentation_ovisual_ogpu__viewer_ostate_oState : +#95;swap#95;places()
     c_tropoi_orepresentation_ovisual_ogpu__viewer_ostate_oState : +#95;switch()
     c_tropoi_orepresentation_ovisual_ogpu__viewer_ostate_oState : +#95;unfold()

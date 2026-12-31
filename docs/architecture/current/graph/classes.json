@@ -5134,6 +5134,10 @@
         },
         {
           "kind": "method",
+          "name": "_room"
+        },
+        {
+          "kind": "method",
           "name": "_swap_places"
         },
         {
