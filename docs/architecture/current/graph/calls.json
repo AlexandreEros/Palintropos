@@ -11576,6 +11576,11 @@
       "target": "tropoi.representation.visual.gpu_viewer.transform._Source.means"
     },
     {
+      "kind": "self",
+      "source": "tropoi.representation.visual.gpu_viewer.transform._Source.transform",
+      "target": "tropoi.representation.visual.gpu_viewer.transform._Source.rows"
+    },
+    {
       "kind": "constructor",
       "source": "tropoi.representation.visual.gpu_viewer.transform._Values",
       "target": "tropoi.representation.visual.gpu_viewer.transform._Source.__init__"
@@ -35519,6 +35524,13 @@
       "kind": "method",
       "module": "tropoi.representation.visual.gpu_viewer.transform",
       "qualname": "_Source.power",
+      "type": "function"
+    },
+    {
+      "id": "tropoi.representation.visual.gpu_viewer.transform._Source.rows",
+      "kind": "method",
+      "module": "tropoi.representation.visual.gpu_viewer.transform",
+      "qualname": "_Source.rows",
       "type": "function"
     },
     {

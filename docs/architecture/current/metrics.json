@@ -1,13 +1,13 @@
 {
   "atlas": {
-    "call_edges": 4585,
+    "call_edges": 4586,
     "call_sites_omitted_by_cap": 86,
-    "call_sites_recorded": 5953,
+    "call_sites_recorded": 5954,
     "import_edges": 846,
     "import_sites_omitted_by_cap": 0,
     "import_sites_recorded": 950,
     "max_sites_per_edge": 8,
-    "nodes": 3741,
+    "nodes": 3742,
     "proposal": {
       "call_edges_by_direction": {
         "downward": 581,
@@ -70,7 +70,7 @@
         ]
       ],
       "members": {
-        "analysis": 1593,
+        "analysis": 1594,
         "archive": 295,
         "cli": 85,
         "dynamics": 121,
@@ -180,24 +180,24 @@
         "sha256": "1dcfeb9400fd06152e45cd607c8648f54d8fa8f41c02b0fcd8ee9310a03c28a4"
       }
     ],
-    "source_lines_embedded": 31519
+    "source_lines_embedded": 31527
   },
   "call_graph": {
     "call_sites": {
-      "builtin": 6942,
-      "external": 4847,
-      "internal": 6007,
-      "unresolved": 8117
+      "builtin": 6949,
+      "external": 4849,
+      "internal": 6008,
+      "unresolved": 8123
     },
     "edges_by_kind": {
       "call": 2749,
       "constructor": 127,
       "instantiate": 816,
       "override": 29,
-      "self": 858,
+      "self": 859,
       "super": 6
     },
-    "nodes": 3476,
+    "nodes": 3477,
     "scoped": {
       "airless-mercury": {
         "edges": 11,
@@ -1478,7 +1478,7 @@
     "package": "tropoi",
     "src": "src",
     "working_tree": {
-      "base_commit": "9b5d852de0a0e58315c551ebaf05dec61e962311",
+      "base_commit": "bc4a00d4445e20330225ab846370af2f1310947a",
       "generator": {
         "changes": [],
         "files": {
@@ -1594,7 +1594,7 @@
           "src/tropoi/representation/visual/evaluate.py": "e85ab67612e6e13e224364e7e23fd2a22613bb85b3ba0656629e4386518099c7",
           "src/tropoi/representation/visual/fields.py": "1e3dbc051a384fa8245c17bb9bb9009f5716d3c6e9c81af57b218d194019bff2",
           "src/tropoi/representation/visual/gpu_viewer/__init__.py": "94d4c382c5fba6f0e6fab8a3882c7963dc281d1b8fbccb3ffcb8ff4b97b88896",
-          "src/tropoi/representation/visual/gpu_viewer/archive.py": "5ea0b744c9a9dd3afed60cfdc8b2487d0c0fcc12402ed818f8c914eff178d5ee",
+          "src/tropoi/representation/visual/gpu_viewer/archive.py": "78a9a6aab1ac20d8114854728967b60ec9bb76eafab36a6614c2d1b38beb7fbf",
           "src/tropoi/representation/visual/gpu_viewer/canvas.py": "e1582502aaa066500dae42ffa1284b45d617282b5b7f00a7946a15a36bfd949d",
           "src/tropoi/representation/visual/gpu_viewer/card.py": "53e038844b154527a598161afa5b9548652cd8352cbc5301d3b7a8b9696bc37b",
           "src/tropoi/representation/visual/gpu_viewer/cascade.py": "a582cd6d9ce4475c214805f8a765cc06bdf852a484736c1b6c900ca83dd8dc97",
@@ -1605,7 +1605,7 @@
           "src/tropoi/representation/visual/gpu_viewer/dimensions.py": "d7d7dbc6323066e5eda1dc90b0fdf8d2ce15a3a5fea28a2ed963d6d2258e10b2",
           "src/tropoi/representation/visual/gpu_viewer/display.py": "612ef7cbec9bd06d5e48176cfc8d3ed9bb6f9f34d925ff791cc3c48313b816f7",
           "src/tropoi/representation/visual/gpu_viewer/drops.py": "cb70575070ce4bdbddd1643cf8ff2351cbd4d7306b6efea0006f8ca5adc9a1ad",
-          "src/tropoi/representation/visual/gpu_viewer/engine.py": "61dbbb6d3f02a2b969ba8a7874081af7cda028be93c4032929e9cc4ad33ebc1d",
+          "src/tropoi/representation/visual/gpu_viewer/engine.py": "f4816b313829671881722394a5a273facb5ec9f808817ba7a52d9ec7ba8d31db",
           "src/tropoi/representation/visual/gpu_viewer/external.py": "e7a05253da7a14133b1c599b53c9cc2c2f04ea0115d01aa4ee58e352db83598e",
           "src/tropoi/representation/visual/gpu_viewer/figures.py": "59a80d74a6983a8ea21fed6b907421989ca507f8037dc84b5d37598c670aecdc",
           "src/tropoi/representation/visual/gpu_viewer/frames.py": "e85e801f631d6cfc187080c8b187166458036116b6d63e0de2ae6c19c1ab32a4",
@@ -1617,7 +1617,7 @@
           "src/tropoi/representation/visual/gpu_viewer/menus.py": "2aa54150ba27323083ba653ebcabd4bacf0998727d852316b6d5a7298e99a70e",
           "src/tropoi/representation/visual/gpu_viewer/opening.py": "3ea9394db3909a9dacf8fa5d1884431c86d0407ef051ec8c6a1b58246d2f95ae",
           "src/tropoi/representation/visual/gpu_viewer/overlays.py": "afad0a7d002dd32e2c8ce0a1d1f3a3c623c4630d5c09d8097c3f486b29cab30e",
-          "src/tropoi/representation/visual/gpu_viewer/periods.py": "2ec871a81ce9ec74117c010eba67b3c2a7328deb17741b720be110654f898181",
+          "src/tropoi/representation/visual/gpu_viewer/periods.py": "b0070e81b09238dbb3a28747f496be7ea223a37a39f80d89cfe09753cea45330",
           "src/tropoi/representation/visual/gpu_viewer/picker.py": "332f2630eaeacad8190f51405f1e2059e78d71fa291ebfe0b748ee4e832e2d9b",
           "src/tropoi/representation/visual/gpu_viewer/pieces.py": "6e305706aeee7bccd212c5597210769279af0e07d43e94c53af75883a2a2935b",
           "src/tropoi/representation/visual/gpu_viewer/state.py": "617bad09be7068adffa0937fd1c5e479a18fbcd200c6ccdf4b1fc15897c4b0f0",
@@ -1625,7 +1625,7 @@
           "src/tropoi/representation/visual/gpu_viewer/surfaces.py": "f65c8f39a0f5f269a62c175abfe2c11716f4c9b60b5bc3a4b82be3408109700a",
           "src/tropoi/representation/visual/gpu_viewer/terrain.py": "784ffd39269a64b404722e4d217b448a580ff3156c64fc71258e222c419b00e9",
           "src/tropoi/representation/visual/gpu_viewer/theme.py": "3615f461c2297045e76828143666d045d1cfa0b16367021c0e5f6dd082991ebe",
-          "src/tropoi/representation/visual/gpu_viewer/transform.py": "1d9d8f34de97c65a9ec9fe8f5a7c947bbc7f035cfadd23dc371a9fcfdd21cd37",
+          "src/tropoi/representation/visual/gpu_viewer/transform.py": "614c081fe4ed07452671be42a2ecbb19796292be3c7fbf844700487829282a6e",
           "src/tropoi/representation/visual/gpu_viewer/window.py": "9204ac72b23cd55c9c91bde457a81ed1169d74152dc0a1b56e56b678ea3f35e3",
           "src/tropoi/representation/visual/gpu_viewer/wording.py": "50d2f55869834a7e64f3c6c64afa9f6e85bb3bb3fa0fb2d4168c2279d934a8e5",
           "src/tropoi/representation/visual/grid_adapter.py": "d94cda5d2d2dc927c10bd583716edf2def6284deeba994ceae192b05a8a6e34b",
@@ -1787,7 +1787,7 @@
           "src/tropoi/temporal/tendencies/primitive_equations.py": "d9be647815c62660fa92d6d90047503ed447f9c563860a51d34636e9fb18f249",
           "src/tropoi/temporal/tendencies/shallow_water.py": "7ae521f2378824e89f88bc467fc99321d1ef4224b037c865137e076a601da3c8"
         },
-        "sha256": "a650c7beb9042574871d12c0d831514f668132416687bbda0403502277a3413b",
+        "sha256": "407aa69515c6dbbd480827fc84f12ac2cd68bd0e54cbc6d98459cc5003204854",
         "status": "clean"
       }
     }

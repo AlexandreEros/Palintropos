@@ -5622,6 +5622,10 @@
         },
         {
           "kind": "method",
+          "name": "rows"
+        },
+        {
+          "kind": "method",
           "name": "states"
         },
         {
