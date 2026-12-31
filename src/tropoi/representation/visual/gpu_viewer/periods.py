@@ -152,10 +152,10 @@ def _longest(t, gap, best) -> np.ndarray:
     after = np.searchsorted(t, t + gap)        # the state nearest to a gap later, where one is near
     after = np.where((after == t.size) | (t + gap - t[after - 1] < t[np.minimum(after, t.size - 1)] - t - gap), after - 1, after)
     linked, length = np.abs(t[after] - t - gap) <= 4 * EVEN * gap, np.ones(t.size, dtype=int)
-    for i in range(t.size - 1, -1, -1):
-        if linked[i]:
-            length[i] += length[after[i]]
-    heads = np.setdiff1d(np.arange(t.size), after[linked])
+    links = np.flatnonzero(linked)
+    for i in links[::-1]:
+        length[i] += length[after[i]]
+    heads = np.setdiff1d(links, after[links])
     for i in heads[np.argsort(-length[heads], kind="stable")]:
         if length[i] <= best.size:
             break
@@ -170,7 +170,9 @@ def _even(t, chain, best) -> np.ndarray:
     """The longest stretch of ``chain`` that :func:`spacing` takes; ``best`` where none is longer. State k, a time d after its first,
     is off the axis through the first and the last by EVEN of the step s at most: d / (k + EVEN) <= s <= d / (k - EVEN)."""
     x, every, near = t[chain], np.arange(1, chain.size), EVEN * (1 - 1e-6)          # rounding does not decide
-    for a in range(chain.size):
+    m = max(best.size, 2)                      # a longer one has its states m // 2 and m on one axis: only such starts are tried
+    far, half = x[m:] - x[:-m], x[m // 2:x.size - m + m // 2] - x[:-m]
+    for a in np.flatnonzero(np.abs(half - far * (m // 2) / m) <= 2.01 * EVEN * far / m):
         ahead = max(best.size, 1)              # so many states after the first make it longer than the best; more are read if they can
         while a + ahead < chain.size:
             k, d = every[:ahead], x[a + 1:a + 1 + ahead] - x[a]
