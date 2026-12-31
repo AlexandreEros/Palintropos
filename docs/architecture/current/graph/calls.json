@@ -9632,6 +9632,11 @@
     },
     {
       "kind": "call",
+      "source": "tropoi.representation.visual.gpu_viewer.periods._longest",
+      "target": "tropoi.representation.visual.gpu_viewer.periods._even"
+    },
+    {
+      "kind": "call",
       "source": "tropoi.representation.visual.gpu_viewer.periods._sequence",
       "target": "tropoi.representation.visual.gpu_viewer.periods._longest"
     },
@@ -33837,6 +33842,13 @@
       "kind": "method",
       "module": "tropoi.representation.visual.gpu_viewer.periods",
       "qualname": "Windows.turn",
+      "type": "function"
+    },
+    {
+      "id": "tropoi.representation.visual.gpu_viewer.periods._even",
+      "kind": "function",
+      "module": "tropoi.representation.visual.gpu_viewer.periods",
+      "qualname": "_even",
       "type": "function"
     },
     {
