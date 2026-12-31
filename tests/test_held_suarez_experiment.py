@@ -70,14 +70,15 @@ def test_config_hash_is_stable_and_sensitive():
 def test_cli_damping_scheme_flag_selects_the_run_002_configuration(capsys):
     """Run 002 (STATUS 2026-10-02): the production preset with centred damping
     at dt 720 s. Without the flag the configuration is run 001's; the flag
-    changes only damping_scheme. Both runs predate ``hold_mass``: without it
-    the hashes are the recorded ones."""
+    changes only damping_scheme. Both runs are FP64 and do not hold the
+    mass: with that stated the hashes are the recorded ones."""
     from tropoi.run.held_suarez.__main__ import main
     from tropoi.run.held_suarez.config import HeldSuarezConfig
 
     def recorded_hash(shown):
-        assert shown["config"]["hold_mass"] is True
-        return HeldSuarezConfig.from_dict(shown["config"]).with_(hold_mass=False).sha256()
+        assert shown["config"]["precision"] == "single"
+        return HeldSuarezConfig.from_dict(shown["config"]).with_(
+            precision="double", hold_mass=False).sha256()
 
     def show(*extra):
         assert main(["show-config", "--preset", "production", *extra]) == 0

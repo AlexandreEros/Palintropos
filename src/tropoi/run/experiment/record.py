@@ -17,8 +17,8 @@ Four things identify a run, and they are kept apart:
   (``--until``, ``--max-wall-hours``), workers and the output location are
   not part of it. Its first 8 hex digits name the run directory.
 * the **provenance of the run**: ``experiment.json``, written once when
-  the run is created (the name, both fingerprints, the merged document as
-  a standalone document, its sources and overrides, and the execution
+  the run is created (the name, both fingerprints, the arithmetic asked for
+  and the one resolved, the merged document as a standalone document, its sources and overrides, and the execution
   specification), and ``invocations.jsonl``, one line per invocation
   (the exact command line, time, code, document fingerprint, sources, overrides and the run
   controls that invocation used).
@@ -105,6 +105,7 @@ def experiment_record(resolved) -> dict:
             "model": resolved.model,
             "execution_sha256": resolved.execution_fingerprint(),
             "execution": resolved.execution,
+            "precision": resolved.precision(),
             "document_sha256": resolved.document_fingerprint(),
             "document": standalone_document(resolved),
             "definition": document.name,

@@ -107,6 +107,8 @@ classDiagram
     c_tropoi_orun_oheld__suarez_ocheckpoint_oCheckpointError : external base RuntimeError
     class c_tropoi_orun_oheld__suarez_oconfig_oHeldSuarezConfig["HeldSuarezConfig (run.held#95;suarez.config)"]
     c_tropoi_orun_oheld__suarez_oconfig_oHeldSuarezConfig : +#95;#95;post#95;init#95;#95;()
+    c_tropoi_orun_oheld__suarez_oconfig_oHeldSuarezConfig : +#95;automatic()
+    c_tropoi_orun_oheld__suarez_oconfig_oHeldSuarezConfig : +automatic#95;precision()
     c_tropoi_orun_oheld__suarez_oconfig_oHeldSuarezConfig : +canonical#95;json()
     c_tropoi_orun_oheld__suarez_oconfig_oHeldSuarezConfig : +from#95;dict()$
     c_tropoi_orun_oheld__suarez_oconfig_oHeldSuarezConfig : +hyperdiffusion#95;degree

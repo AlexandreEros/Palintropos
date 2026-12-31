@@ -123,6 +123,19 @@ class Resolved:
         from dataclasses import asdict
         return asdict(cfg)
 
+    def precision(self) -> dict:
+        """The arithmetic of the time step: what the document asks for
+        (``integration.precision``, "auto" when it says nothing), what it
+        resolved to, and why when "auto" chose."""
+        section = self.document.content.get("integration") if self.document else None
+        requested = section.get("precision", "auto") if isinstance(section, dict) else "auto"
+        resolved = getattr(self.config, "precision", "double")
+        out = {"requested": requested, "resolved": resolved}
+        if requested == "auto":
+            why = getattr(self.config, "automatic_precision", None)
+            out["reason"] = why() if why else "this model runs in FP64 only"
+        return out
+
     def config_sha256(self) -> Optional[str]:
         sha = getattr(self.config, "sha256", None)
         return sha() if callable(sha) else None
@@ -570,8 +583,7 @@ def _checkpointed_summary(cfg) -> list:
             f"config sha256: {cfg.sha256()}",
             f"duration: {cfg.days} d at dt = {cfg.dt:g} s ({cfg.total_steps} steps)",
             f"resolution: l_max {cfg.l_max}, {cfg.nlat}x{cfg.nlon}",
-            *([] if cfg.precision == "double" else
-              [f"precision of the leapfrog steps: {cfg.precision} (experimental)"])]
+            f"precision of the leapfrog steps: {cfg.precision}"]
 
 
 # -- Radiative ---------------------------------------------------------------------------

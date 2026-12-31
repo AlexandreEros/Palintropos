@@ -121,6 +121,7 @@ classDiagram
     c_tropoi_orun_oexperiment_omodels_oResolved : +document#95;fingerprint()
     c_tropoi_orun_oexperiment_omodels_oResolved : +execute()
     c_tropoi_orun_oexperiment_omodels_oResolved : +execution#95;fingerprint()
+    c_tropoi_orun_oexperiment_omodels_oResolved : +precision()
     c_tropoi_orun_oexperiment_omodels_oResolved : +run#95;directory()
     c_tropoi_orun_oexperiment_omodels_oResolved : +summary#95;lines()
     class c_tropoi_orun_oexperiment_omodels_oRunControl["RunControl (run.experiment.models)"]
