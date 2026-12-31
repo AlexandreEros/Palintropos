@@ -21,6 +21,9 @@ interpolate linearly between the neighbouring samples (in ln sigma along the
 vertical, the rule of a fixed sigma surface, whichever scale is drawn). The
 smooth colour map does the same along the vertical only; other axes keep their
 cells (``smooth`` brackets).
+
+An axis of longitude, latitude or the vertical can be given a range (``first``, ``last``), a longitude's running eastward: the plot is then of
+that part alone. Quantities that are linear in σ between the interfaces of the layers have their samples there, and are interpolated so.
 """
 from __future__ import annotations
 
@@ -30,10 +33,9 @@ import numpy as np
 
 from . import periods
 from .archive import native_nodes
-from .catalog import COORDINATES, QUANTITIES, coordinates, has_vertical, waves
+from .catalog import COORDINATES, QUANTITIES, coordinates, faces_shown, has_vertical, levels_shown, waves
 from .clock import Clock
-from .figures import latitude_text, level_text, longitude_text, power_label, surface_unit, tick_text, tidy, unit_text
-from .overlays import nice_step
+from .figures import latitude_text, level_text, longitude_text, nice_step, power_label, surface_unit, tick_text, tidy, unit_text
 from .surfaces import SURFACES, surface
 from .theme import PALE
 
@@ -72,8 +74,13 @@ def axis_counts(info, sel, pixels: dict, budget: int = DEFAULT_BUDGET):
     q = QUANTITIES[sel["quantity"]]
     if info.gridded:                         # native nodes: nothing is synthesised
         return {}
+    if q.plane:                              # interpolated from a grid of its own
+        return {c: pixels[sel[c]["role"]] for c in ("latitude", "longitude", "vertical")
+                if sel[c]["role"] in ("x", "y") and (c != "vertical" or surface(sel))}
     # a mean round a parallel, where it is not the order 0, reads every native longitude
     fixed_cost = info.nlon if "anomaly" in sel and not q.linear and sel["longitude"]["role"] == "fixed" else 1
+    if q.formed:                             # its parts, at every level
+        fixed_cost *= (len(q.formed) + 1) * (1 if sel["vertical"]["role"] in ("x", "y", "reduce") and not surface(sel) else info.nlev)
     cont = {}
     if "frequency" in sel:                   # each transform is two fields, and a quantity not linear all its states
         w = periods.windows(info.times, sel)
@@ -99,11 +106,14 @@ def axis_counts(info, sel, pixels: dict, budget: int = DEFAULT_BUDGET):
             fixed_cost *= expanded_count(info, sel, c, q)
             if c == "vertical" and surface(sel):   # at least two levels, and ln p_s; for a height also their Φ
                 fixed_cost *= 3 if surface(sel) == "pressure" else 6
+    if q.formed and sel["time"]["role"] == "reduce":       # found once, and kept
+        budget *= 8
     allowed = max(budget // max(fixed_cost, 1), 1)
     want = math.prod(cont.values()) if cont else 1
     if want > allowed:
         f = (allowed / want) ** (1.0 / len(cont))
-        cont = {c: max(8, int(n * f)) for c, n in cont.items()}
+        least = {"latitude": info.nlat, "longitude": info.nlon} if q.formed and len(cont) == 1 else {}       # as fine as the run
+        cont = {c: max(8, int(n * f), min(least.get(c, 0), n)) for c, n in cont.items()}
     return cont
 
 
@@ -125,14 +135,11 @@ def axis_spec(info, sel, c, n=None, sigma_scale="linear"):
         mid = (pos[1:] + pos[:-1]) / 2
         return dict(coordinate=c, positions=pos, display=pos, edges=np.concatenate([[lo], mid, [hi]]),
                     range=(lo, hi), label=COORDINATES[c].label, uniform=False, native=True)
-    if c == "longitude":
-        pos = -180.0 + (np.arange(n) + 0.5) * 360.0 / n
-        return dict(coordinate=c, positions=pos, display=pos, edges=np.linspace(-180, 180, n + 1),
-                    range=(-180.0, 180.0), label="Longitude (°E)", uniform=True)
-    if c == "latitude":
-        pos = -90.0 + (np.arange(n) + 0.5) * 180.0 / n
-        return dict(coordinate=c, positions=pos, display=pos, edges=np.linspace(-90, 90, n + 1),
-                    range=(-90.0, 90.0), label="Latitude (°N)", uniform=True)
+    if c in ("longitude", "latitude"):
+        a, b = horizontal_range(sel, c)
+        pos = a + (np.arange(n) + 0.5) * (b - a) / n
+        return dict(coordinate=c, positions=pos, display=pos, edges=np.linspace(a, b, n + 1), range=(a, b), round=c == "longitude" and b - a >= 360,
+                    label=COORDINATES[c].label, uniform=True)
     if c == "time":
         t = sel["time"]
         secs = (periods.windows(info.times, sel).centres if "frequency" in sel else
@@ -144,9 +151,11 @@ def axis_spec(info, sel, c, n=None, sigma_scale="linear"):
             edges = np.concatenate([[secs[0] - (mid[0] - secs[0])], mid, [secs[-1] + (secs[-1] - mid[-1])]])
         return dict(coordinate=c, positions=secs, display=secs, edges=edges,
                     range=(edges[0], edges[-1]), label="Elapsed time", uniform=False)
-    full = info.full_levels
+    full, part = info.full_levels, sel[c]
     if sigma_scale not in SIGMA_SCALES:
         raise ValueError(sigma_scale)
+    if info.staggered:
+        return staggered_spec(info, part, sigma_scale)
     if full[0] <= 0 or info.vertical == "height":     # interfaces start at sigma = 0: no logarithm
         sigma_scale = "linear"
     disp = full.copy() if sigma_scale == "linear" else np.log(full)
@@ -160,19 +169,52 @@ def axis_spec(info, sel, c, n=None, sigma_scale="linear"):
         edges = np.concatenate([[disp[0] - (mid[0] - disp[0])], mid, [disp[-1] + (disp[-1] - mid[-1])]])
     if info.vertical in SURFACES:            # any value: a sample per pixel, evenly spaced on the scale
         factor = surface_unit(info.vertical, full[-1])[0]
-        ends = full[[0, -1]] * factor if sigma_scale == "linear" else np.log(full[[0, -1]] * factor)
+        whole = full[[0, -1]] if part.get("first") is None else np.clip([part["first"], part["last"]], full[0], full[-1])
+        ends = whole * factor if sigma_scale == "linear" else np.log(whole * factor)
         edges = np.linspace(*ends, n + 1)
         disp = (edges[1:] + edges[:-1]) / 2
         return dict(coordinate=c, positions=(disp if sigma_scale == "linear" else np.exp(disp)) / factor, display=disp,
                     edges=edges, range=(edges[0], edges[-1]) if info.vertical == "height" else (edges[-1], edges[0]),
-                    uniform=True, scale=sigma_scale, linear=True, along=info.vertical,
+                    uniform=True, scale=sigma_scale, linear=True, along=info.vertical, top=float(full[-1]),
                     label=info.vertical_label[:-1] + (", log scale)" if sigma_scale == "log" else ")"))
     if sigma_scale == "linear" and info.vertical == "σ":
         edges = np.clip(edges, 0.0, 1.0)
+    shown = (edges[-1], edges[0])
+    if part.get("first") is not None and not info.gridded:
+        k = levels_shown(full, part)
+        full, disp, edges = full[k], disp[k], edges[k[0]:k[-1] + 2]
+        lo, hi = (v if sigma_scale == "linear" else math.log(max(v, 1e-300)) for v in (part["first"], part["last"]))
+        shown = min(hi, edges[-1]), max(lo, edges[0])
     return dict(coordinate=c, positions=full.copy(), display=disp, edges=edges,
-                range=(edges[-1], edges[0]),          # downward: largest sigma at the bottom
+                range=shown,                          # downward: largest sigma at the bottom
                 label=info.vertical_label[:-1] + (", log scale)" if sigma_scale == "log" else ")"),
                 uniform=False, scale=sigma_scale, linear=info.gridded)
+
+
+def horizontal_range(sel, c) -> tuple:
+    """(first, last) of an axis of longitude or latitude, in degrees; a longitude's last is east of its first."""
+    a, b = (-180.0, 180.0) if c == "longitude" else (-90.0, 90.0)
+    part = sel[c]
+    if part.get("first") is None or part.get("last") is None:
+        return a, b
+    first, last = float(part["first"]), float(part["last"])
+    if c == "latitude":
+        return tuple(sorted((first, last)))
+    return (first, first + (last - first) % 360.0) if (last - first) % 360.0 else (a, b)
+
+
+def staggered_spec(info, part, scale):
+    """The axis of what is linear in σ between the interfaces: a cell round each of them, half of one at both ends of the range."""
+    pos = faces_shown(info.interfaces, part)
+    if scale == "log":                         # σ = 0 is nowhere: the axis ends in the middle of the first layer
+        disp = np.log(np.maximum(pos, info.interfaces[1] / 2))
+        if disp.size > 2 and disp[1] <= disp[0]:
+            pos, disp = pos[1:], disp[1:]
+    else:
+        disp = pos.copy()
+    edges = np.concatenate([disp[:1], (disp[1:] + disp[:-1]) / 2, disp[-1:]])
+    return dict(coordinate="vertical", positions=pos, display=disp, edges=edges, range=(edges[-1], edges[0]), uniform=False, scale=scale, linear=True,
+                staggered=True, label=info.vertical_label[:-1] + (", log scale)" if scale == "log" else ")"))
 
 
 def frequency_spec(w):
@@ -248,6 +290,8 @@ def pixel_bracket(spec, npx: int):
         p = np.log(spec["positions"])
         if spec["scale"] == "linear":
             d = np.log(np.maximum(d, 1e-300))
+    elif spec.get("staggered"):              # interfaces: in sigma
+        p, d = spec["positions"], np.exp(d) if spec["scale"] == "log" else d
     n = p.size
     if n == 1:
         z = np.zeros(npx, np.int32)
@@ -255,7 +299,7 @@ def pixel_bracket(spec, npx: int):
     i0 = np.clip(np.searchsorted(p, d, side="right") - 1, 0, n - 2)
     i1 = i0 + 1
     w = np.clip((d - p[i0]) / (p[i1] - p[i0]), 0.0, 1.0)
-    if spec["coordinate"] == "longitude":
+    if spec["coordinate"] == "longitude" and spec.get("round", True):
         out = (d < p[0]) | (d > p[-1])
         gap = p[0] + 360.0 - p[-1]
         i0, i1 = np.where(out, n - 1, i0), np.where(out, 0, i1)
@@ -444,10 +488,11 @@ def ticks(spec, npx: int, max_ticks: int = 8, gap: float = 38, clock=Clock(), al
     if c == "frequency":
         return period_ticks(spec, npx, gap, clock)
     if c in ("longitude", "latitude"):
-        step = 60 if c == "longitude" else 30
-        for v in np.arange(-180, 181, step):
+        wide = abs(d1 - d0)
+        step = (60 if c == "longitude" else 30) if wide >= 180 else next((s for s in (30, 15, 10, 5, 2) if wide / s >= 4), 1)
+        for v in np.arange(-180, 541, step):
             if min(d0, d1) <= v <= max(d0, d1):
-                out.append((px(v), longitude_text(v) if c == "longitude" else latitude_text(v)))
+                out.append((px(v), longitude_text((v + 180) % 360 - 180) if c == "longitude" else latitude_text(v)))
     elif c in ("degree", "order"):
         groups = [[], [], [], []]
         for n, d in enumerate(spec["display"]):
@@ -482,4 +527,4 @@ def ticks(spec, npx: int, max_ticks: int = 8, gap: float = 38, clock=Clock(), al
 
 __all__ = ["build", "crowded", "dial", "frequency_spec", "ticks", "time_power", "value_ticks", "wavelength_ticks", "level_text", "nice_step", "axis_spec", "pixel_map",
            "pixel_bracket", "nearest_bracket", "line_geometry", "log_ticks", "axis_counts", "expanded_count", "SIGMA_SCALES",
-           "DEFAULT_BUDGET", "has_vertical"]
+           "DEFAULT_BUDGET", "has_vertical", "horizontal_range", "staggered_spec"]

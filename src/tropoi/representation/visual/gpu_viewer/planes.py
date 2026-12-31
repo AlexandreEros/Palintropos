@@ -38,12 +38,10 @@ import cupy as cp
 import numpy as np
 
 from . import columns, helmholtz, surfaces
-from .catalog import CONTINUITY, QUANTITIES, SelectionError, directed, faces_shown, layer_weights, unavailable
+from .catalog import CONTINUITY, QUANTITIES, SelectionError, faces_shown, layer_weights, unavailable
 from .helmholtz import CLOSED, OPEN, PERIODIC
+from .overlays import SIDES, SPACE, plane_refusal
 
-SPACE = ("longitude", "latitude", "vertical")
-#: names of the two sides of each coordinate, in the order of ``sel["sides"]``
-SIDES = dict(longitude=("west", "east"), latitude=("south", "north"), vertical=("top", "bottom"))
 #: edges of the grid to the shortest wave of the archive, along a circle, and their least and greatest number
 PER_WAVE, FEWEST, MOST = 12, 48, 512
 #: Gauss–Legendre points of the third coordinate to the shortest wave in its range, and the fewest
@@ -73,29 +71,6 @@ class _Grid:
     points: np.ndarray                 # of the third coordinate, for a section: degrees
     weights: np.ndarray                # radians
     H: float
-
-
-def refusal(info, sel) -> str:
-    """Why ``sel`` has no plane with a streamfunction of its flow; empty when it has."""
-    if directed(sel):
-        return "it is drawn in a plane of longitude, latitude or σ, not of wavenumbers"
-    if "frequency" in sel:
-        return "it is of the flow at one time or its mean, not of its oscillations"
-    if "anomaly" in sel:
-        return "it belongs to the whole flow in the plane"
-    if sel.get("weighting"):
-        return "it is integrated over the third coordinate, with pₛ in it or without: it has no pₛ weights to add"
-    roles = {c: (sel.get(c) or dict(role="none"))["role"] for c in ("time", *SPACE)}
-    if sum(roles[c] in ("x", "y") for c in SPACE) != 2:
-        return "it belongs to a plane: give the two axes to two of longitude, latitude and " + ("σ" if not surfaces.surface(sel) else surfaces.surface(sel))
-    for c in ("time", *SPACE):
-        if roles[c] == "reduce" and sel[c].get("op", "mean") != "mean":
-            return f"it is of a slice or a mean, not of a {sel[c]['op']} over {c if c != 'vertical' else 'σ'}"
-    if roles["vertical"] not in ("x", "y") and surfaces.surface(sel):
-        return "a surface of constant pressure or height can meet the ground: on σ the plane is whole"
-    if roles["longitude"] == "reduce" and not info.quadrature:
-        return "this archive's native grid has no parallels to take a mean round"
-    return ""
 
 
 def span(sel, c, whole):
@@ -203,7 +178,10 @@ class _Fields:
     def __init__(self, eng, sel, names, lat, lon, interpolate_time):
         from .engine import make_plan
         self.eng, self.names = eng, names
-        levels = dict(role="reduce", op="max") if sel["vertical"]["role"] in ("x", "y") else sel["vertical"]
+        v, full = sel["vertical"], eng.info.full_levels
+        levels = dict(role="reduce", op="max") if v["role"] in ("x", "y") else v
+        if "sigma" in v:                           # beyond the levels the wind is that of the outermost one
+            levels = dict(v, sigma=float(np.clip(v["sigma"], full[0], full[-1])))
         time = dict(sel["time"], op="max") if sel["time"]["role"] == "reduce" else sel["time"]           # every state a sample
         base = dict(time=time, latitude=dict(role="y"), longitude=dict(role="x"), **({"band": sel["band"]} if "band" in sel else {}))
         self.plans = [make_plan(eng.info, dict(base, quantity=n, vertical=levels if QUANTITIES[n].levels else dict(role="none")),
@@ -302,7 +280,7 @@ def evaluate(eng, sel, points=None, interpolate_time=False):
     """(values (y, x), plan) of a streamfunction in the plane of the two axes of ``sel``; ``points`` as for the engine."""
     from .engine import CoordPlan
     q, info, points = QUANTITIES[sel["quantity"]], eng.info, points or {}
-    why = unavailable(info, q.id) or refusal(info, sel)
+    why = unavailable(info, q.id) or plane_refusal(info, sel)
     if why:
         raise SelectionError(f"{q.name}: {why}")
     kind = surfaces.surface(sel)
@@ -351,7 +329,7 @@ def _notes(sel, g, kind) -> list:
     elif third == "reduce":
         out.append("integrated over the range of σ")
     else:
-        out.append("for a unit of σ")
+        out.append("for a unit of σ, the wind above the first level and below the last being theirs")
     if kind:
         out.append(f"found on σ, drawn at the {kind} of its surfaces" + (" in their mean" if "reduce" in (third, sel["time"]["role"]) else ""))
     return out
@@ -381,4 +359,4 @@ def _placed(eng, sel, g, kind, V, out):
     return W
 
 
-__all__ = ["SIDES", "SPACE", "refusal", "make_grid", "transports", "solve", "evaluate", "scale_height"]
+__all__ = ["make_grid", "transports", "solve", "evaluate", "scale_height"]

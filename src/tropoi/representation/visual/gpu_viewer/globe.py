@@ -378,10 +378,12 @@ def scene(s, drawn=True) -> tuple:
         layer = min(ends), max(ends)
     lat, lon = parts["latitude"], parts["longitude"]
     at = dict(latitude=s.value["latitude"] if lat == "slice" else None, longitude=s.value["longitude"] if lon == "slice" else None,
-              latitudes=tuple(s.rng["latitude"]) if lat in ("mean", "min", "max") and s.limited("latitude") else None,
-              longitudes=tuple(s.rng["longitude"]) if lon in ("mean", "min", "max") and s.limited("longitude") else None)
+              latitudes=tuple(s.rng["latitude"]) if lat not in ("slice", "none", "over") and s.limited("latitude") and s.ranged("latitude") else None,
+              longitudes=tuple(s.rng["longitude"]) if lon not in ("slice", "none", "over") and s.limited("longitude") and s.ranged("longitude") else None)
     where = {"x", "y"}
     if {lat, lon} == where:
+        if at["latitudes"] or at["longitudes"]:
+            return Scene(air, level=level, layer=layer, star=sky, **at), "The part of the sphere on the plot"
         text = "The whole sphere" + (", on a shell" if level is not None else f", {v} over the column" if layer else "")
         return Scene(air, ("map" if lon == "x" else "turned") if drawn else "", level=level, layer=layer, star=sky), text
     if drawn and v in where and lat in where:

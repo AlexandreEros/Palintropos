@@ -365,6 +365,23 @@ def below_weights(interfaces) -> np.ndarray:
     return hydrostatic_geopotential(grid, np.eye(grid.nlev), 0.0, 1.0)[1]
 
 
+#: bytes of finished values kept on the GPU for each run
+KEPT_BYTES = 32 << 20
+
+
+def key(sel, points, blend) -> tuple:
+    """What an evaluation depends on, for :func:`keep`."""
+    return (repr(sorted((k, repr(v)) for k, v in sel.items())), bool(blend),
+            tuple((c, np.asarray(p, dtype=np.float64).tobytes()) for c, p in sorted((points or {}).items())))
+
+
+def keep(kept, key, out) -> None:
+    """Add (values, plan) to ``kept``, and drop the oldest where they take too much room."""
+    kept[key] = out
+    while sum(v.nbytes for v, _ in kept.values()) > KEPT_BYTES and len(kept) > 1:
+        kept.pop(next(iter(kept)))
+
+
 _KERNELS = {}
 
 
@@ -375,4 +392,4 @@ def _kernel(eng):
     return _KERNELS[device]
 
 
-__all__ = ["above", "upward", "below_weights", "derivative", "solar_day", "make_plan", "prepared", "fields", "over_layers", "continuity", "samples"]
+__all__ = ["key", "keep", "above", "upward", "below_weights", "derivative", "solar_day", "make_plan", "prepared", "fields", "over_layers", "continuity", "samples"]

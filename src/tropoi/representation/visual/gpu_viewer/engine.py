@@ -68,7 +68,7 @@ from . import surfaces
 from .archive import GpuArchive, grid_nodes, native_nodes, nearest_node, triangle
 from .catalog import (ALONG_LEVELS, ZONAL, NATIVE, FN_AFFINE, FN_DENSITY, FN_KE, FN_SUM, NO_INTERFACE_MEAN, NO_LEVEL_MEAN, NO_SURFACE_MEAN, NO_QUADRATURE, NO_VERTICAL_MEAN,
                       NOT_SPECTRAL, QUANTITIES, SPECTRA, SURFACE_PRESSURE, Quantity, SelectionError, Spectrum,
-                      coordinates, directed, has_vertical, in_range, layer_weights, no_anomaly, round_parallels)
+                      coordinates, directed, has_vertical, in_range, layer_weights, levels_shown, no_anomaly, round_parallels)
 from .contours import LABEL_BOX
 from .terrain import hydrostatic_weights
 
@@ -1181,6 +1181,8 @@ def make_plan(info, sel, points=None, interpolate_time=False, allow_fold=True) -
             levels = levels[in_range(info.full_levels, lo, hi)]
             if levels.size == 0:
                 raise SelectionError(f"no native level lies between sigma = {lo:g} and {hi:g}")
+        elif v["role"] in ("x", "y"):
+            levels = levels_shown(info.full_levels, v)
         for k in levels.tolist():
             kl.append(k)
             kw.append(1.0)
@@ -1612,6 +1614,7 @@ class Engine:
         self.Q, self.Q_rows = None, None
         free, _ = cp.cuda.runtime.memGetInfo()
         self.memo = Memo(min(self.MEMO_BYTES, free // 4))
+        self.formed = {}                     # finished values of formed quantities (columns.keep)
         self.timing = {}
         self.set_layout(layout)
 
@@ -1623,6 +1626,7 @@ class Engine:
             raise ValueError(layout)
         self.layout = layout
         self.memo.clear()
+        self.formed.clear()
         if layout == "strided":
             self.Q, self.Q_rows = None, None
         elif quantity is not None:
@@ -1651,6 +1655,7 @@ class Engine:
         dt = time.perf_counter() - t0
         self.Q_rows = (key, base)
         self.memo.clear()
+        self.formed.clear()
         return dt
 
     def _source(self, q: Quantity):
@@ -1718,6 +1723,13 @@ class Engine:
         exhaustion the memo is dropped and the evaluation retried once. A selection in the
         spectral domain gives the coefficients' power or amplitude (see _spectrum), one with
         ``frequency`` those of the oscillations at it (transform.evaluate)."""
+        q, key = QUANTITIES[sel["quantity"]], None
+        if q.formed and plan is None and not timing and "frequency" not in sel:       # dear, and asked for again while lines move over it
+            from . import columns
+            key = columns.key(sel, points, interpolate_time)
+            if key in self.formed:
+                self.formed[key] = self.formed.pop(key)       # the last used stays longest
+                return self.formed[key]
         if "anomaly" in sel:
             why = "the zonal anomaly of coefficients is those of the orders from 1" if directed(sel) else no_anomaly(
                 self.info.on(QUANTITIES[sel["quantity"]]), sel["quantity"])
@@ -1737,9 +1749,13 @@ class Engine:
         else:
             run, args = self._evaluate, (sel, points, interpolate_time, plan, timing)
         try:
-            return run(*args)
+            out = run(*args)
+            if key is not None:
+                columns.keep(self.formed, key, out)
+            return out
         except cp.cuda.memory.OutOfMemoryError:
             self.memo.clear()
+            self.formed.clear()
             self.stream.synchronize()
             cp.get_default_memory_pool().free_all_blocks()
             return run(*args)

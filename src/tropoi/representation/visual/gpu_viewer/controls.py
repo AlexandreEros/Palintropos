@@ -17,7 +17,7 @@ from . import dimensions as dim
 from . import drops, globe, overlays
 from .catalog import QUANTITIES, unavailable
 from .figures import exponent, limit_text, scaled
-from .overlays import LINES, STREAMLINES
+from .overlays import CHOICES, OPEN, CLOSED, SIDES, STREAMLINES
 from .cascade import Earlier
 from .state import DERIVED, FLUXES, STORED, SURFACE, here
 from .surfaces import SURFACES
@@ -31,7 +31,7 @@ FIELDS = dict(lo="min", hi="max", step="interval")
 KEYS = dict(SPACE="do_play", RIGHT="do_step_on", LEFT="do_step_back", UP="do_select_up", DOWN="do_select_down",
             Q="do_quantity", A="do_archive", I="do_blend", N="do_snap", K="do_limits", W="do_other_side",
             R="do_whole_range", V="do_sigma_scale", C="do_contours", O="do_lines", M="do_smooth",
-            B="do_whole_band", P="do_mass", D="do_domain", F="do_frequency", Z="do_vertical", E="do_phase", G="do_log", L="do_layout",
+            B="do_whole_band", J="do_which_lines", P="do_mass", D="do_domain", F="do_frequency", Z="do_vertical", E="do_phase", G="do_log", L="do_layout",
             PLUS="do_faster", EQUAL="do_faster", NUM_ADD="do_faster", MINUS="do_slower", NUM_SUBTRACT="do_slower",
             S="do_save", U="do_panel", T="do_detrend", H="do_help", X="do_anomaly", ESCAPE="do_quit")
 #: buttons that do what a key does
@@ -41,7 +41,7 @@ SWITCHES = dict(frequency="do_frequency", detrend="do_detrend", lines="do_lines"
 #: what the session holds of the window itself: the open menu, the text the quantities are searched for, whether the panel is
 #: unfolded, the lines of earlier times, and the globe
 def session() -> dict:
-    return dict(menu=None, find="", open=True, earlier=Earlier(), view=globe.VIEW, on_globe=True, orbit=True)
+    return dict(menu=None, find="", open=True, line_of="own", earlier=Earlier(), view=globe.VIEW, on_globe=True, orbit=True)
 
 
 #: the keys that end the typing of a number
@@ -63,8 +63,12 @@ class Controls:
     def blending(self):
         """Time moves between the saved states: I asks for it, and so do streamlines while they are drawn."""
         st, s = self.st, self.s
-        return st["interp"] or bool(st["lines"] and s.quantity in LINES and LINES[s.quantity].kind == STREAMLINES
-                                    and not overlays.refusal(s.quantity, s.selection()))
+        line = overlays.of(s.quantity, st["line_of"])
+        return st["interp"] or bool(st["lines"] and line is not None and line.kind == STREAMLINES and not self.no_lines())
+
+    def no_lines(self, which=None) -> str:
+        """Why the plot cannot carry the lines ``which`` (None: those chosen); empty when it can."""
+        return overlays.refusal(self.s.quantity, self.s.selection(), which or self.st["line_of"], self.s.archive)
 
     def disp(self):
         """Display settings of the values drawn: a quantity's, or those of its spectrum (power or
@@ -181,7 +185,31 @@ class Controls:
 
     def do_lines(self, shift):
         self.st["lines"] = not self.st["lines"]
-        return overlays.refusal(self.s.quantity, self.s.selection()) if self.st["lines"] else ""
+        if not self.st["lines"]:
+            return ""
+        why = self.no_lines()
+        return why + ("; J chooses others" if why and any(not self.no_lines(w) for w in CHOICES) else "")
+
+    def do_which_lines(self, shift):
+        """The next lines this plot can carry; the first press shows them."""
+        st = self.st
+        every = [w for w in ("own", *CHOICES) if not self.no_lines(w)]
+        if not every:
+            return self.no_lines("flow")
+        at = every.index(st["line_of"]) if st["line_of"] in every else -1
+        if st["lines"] or at < 0:
+            at = (at + (-1 if shift else 1)) % len(every)
+        return self.set_lines(every[at])
+
+    def set_lines(self, which):
+        self.st["lines"], self.st["line_of"] = True, which
+        return self.no_lines()
+
+    def set_side(self, c, which):
+        """Close an open side of the plane of a streamfunction, or open a closed one."""
+        s = self.s
+        s.sides[c][which] = OPEN if s.side(c, which) == CLOSED else CLOSED
+        return f"{SIDES[c][which]}: " + ("open, the flow is free to cross" if s.sides[c][which] == OPEN else "closed, no solenoidal flow crosses")
 
     def do_smooth(self, shift):
         self.st["smooth"] = not self.st["smooth"]
@@ -319,6 +347,11 @@ class Controls:
         elif kind == "domain":
             if what != s.domain:
                 return self.do_domain(False)
+        elif kind == "which":
+            return self.set_lines(what)
+        elif kind == "side":
+            c, _, k = what.partition(":")
+            return self.set_side(c, int(k))
         elif kind == "style":
             self.st["style"] = what
         elif kind == "value":
@@ -623,7 +656,7 @@ class Controls:
         elif s.scalar(c):
             s.set_frac(c, f, self.blending())
             st["sweep_due"] = time.perf_counter() + 0.2
-        elif c in ("time", "frequency") or s.role[c] == "reduce":
+        elif s.ranged(c):
             if st.get("knob") is None:         # the nearer end moves for the whole drag
                 st["knob"] = nearer(*s.range_fracs(c))
             s.set_range(c, st["knob"], f)

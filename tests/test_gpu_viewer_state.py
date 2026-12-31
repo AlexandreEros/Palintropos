@@ -19,6 +19,7 @@ from tropoi.cli.main import main
 from tropoi.representation.visual.gpu_viewer import launch
 from tropoi.representation.visual.gpu_viewer.archive import describe
 from tropoi.representation.visual.gpu_viewer.catalog import COORDS, NATIVE, NOT_SPECTRAL, ZONAL, available, round_parallels
+from tropoi.representation.visual.gpu_viewer.overlays import PLANES
 from tropoi.representation.visual.gpu_viewer.opening import Opening
 from tropoi.representation.visual.gpu_viewer.state import EDDIES, NO_SLICE, ROLE_BUTTONS, State
 from tropoi.representation.visual.gpu_viewer.wording import title, units
@@ -316,7 +317,10 @@ def test_a_quantity_on_its_own_axes(ben2, w5):
     (["--slice", "latitude=91"], "runs from -90 to 90"),
     (["--slice", "latitude=nan"], "runs from -90 to 90"),
     (["--slice", "order=1.5", "--x", "degree"], "whole number"),
-    (["--x", "latitude=0:30"], "an axis shows the whole coordinate"),
+    (["--x", "latitude=30:0"], "after the last"),
+    (["--sides", "latitude=open"], "FIRST,LAST"),
+    (["--quantity", "mass_streamfunction", "--slice", "longitude=0"], "whole circle"),
+    (["--quantity", "flux_streamfunction", "--x", "latitude", "--y", "time"], "at one time"),
     (["--mean", "latitude=30"], "FIRST:LAST"),
     (["--mean", "latitude=30:-30"], "after the last"),
     (["--mean", "latitude=0.1:0.2"], "no sample"),
@@ -397,7 +401,7 @@ def test_the_zonal_anomaly_is_a_choice_that_every_field_on_a_grid_keeps(s):
     assert title(s) == ("Air temperature, zonal anomaly", "T′") and units(s) == "K"
     for q in s.quantities():
         s.set_quantity(q.id)
-        assert ("anomaly" in s.selection()) == (q.id not in EDDIES), q.id
+        assert ("anomaly" in s.selection()) == (q.id not in (*EDDIES, *PLANES)), q.id
         assert s.signed == (q.id not in ("eddy_kinetic_energy", "eddy_temperature_variance")), q.id
     s.set_quantity("temperature")
     other = State(s.archive)

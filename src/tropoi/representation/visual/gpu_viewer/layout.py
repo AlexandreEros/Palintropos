@@ -65,7 +65,7 @@ def chip_width(name):
 
 
 def is_map(s) -> bool:
-    return not s.directed and s.role["longitude"] == "x" and s.role["latitude"] == "y"
+    return not s.directed and s.role["longitude"] == "x" and s.role["latitude"] == "y" and not (s.cut("longitude") or s.cut("latitude"))
 
 
 class Layout:
@@ -187,7 +187,11 @@ class Layout:
         if "x" in s.role.values() and "y" in s.role.values():
             put("style:contours", 80, 0)
             put("style:map", 86)
-        put("menu:shows" if s.waves or s.periodic else "lines", 152)
+        if s.waves or s.periodic:
+            put("menu:shows", 152)
+        else:
+            put("menu:lines", 24, 0)
+            put("lines", 152)
         if self.earlier(s):
             put("menu:earlier", 180)
         return out
@@ -248,9 +252,8 @@ class Layout:
 
     @staticmethod
     def ranged(s, c):
-        """Coordinate ``c`` covers a range that can be set: a reduction's, or that of time or frequency on an axis."""
-        r = s.role[c]
-        return r not in ("none", "slice") and (c in ("time", "frequency") or r == "reduce")
+        """Coordinate ``c`` covers a range that can be set (state.State.ranged)."""
+        return s.ranged(c)
 
     def sliders(self, s):
         """{slider: box}: the "track" of the timeline, and "slider:c", or "band:degree" and "band:order", of the rows."""
@@ -282,7 +285,7 @@ class Layout:
         boxes = self.controls(s)
         control = dict(do_play="play", do_step_on="step_on", do_step_back="step_back", do_quantity="menu:quantity", do_archive="arch_next",
                        do_blend="blend", do_snap="snap", do_limits="menu:limits", do_other_side="other_side", do_contours="style:contours",
-                       do_lines="lines", do_phase="menu:shows", do_layout="layout", do_faster="faster", do_slower="slower",
+                       do_lines="lines", do_which_lines="menu:lines", do_phase="menu:shows", do_layout="layout", do_faster="faster", do_slower="slower",
                        do_save="save", do_help="help", do_panel="panel", do_frequency="swap:time")
         near, rest = [], []
         for command, what in WHAT.items():
@@ -302,7 +305,7 @@ WHAT = dict(do_play="play or pause", do_step_on="a step on", do_step_back="a ste
             do_quantity="next quantity", do_archive="next run", do_blend="blend saved states", do_snap="snap to native values",
             do_limits="how limits are chosen", do_other_side="other side of a longitude range", do_whole_range="whole range of the selected",
             do_sigma_scale="logarithmic vertical", do_vertical="σ, pressure or height", do_smooth="interpolate between levels",
-            do_mass="weight means by pₛ", do_anomaly="less the zonal mean", do_contours="contours", do_lines="lines on a map", do_whole_band="all coefficients",
+            do_mass="weight means by pₛ", do_anomaly="less the zonal mean", do_contours="contours", do_lines="lines over the plot", do_which_lines="other lines", do_whole_band="all coefficients",
             do_domain="grid or coefficients", do_frequency="time or frequency", do_detrend="remove mean and trend",
             do_phase="power, magnitude, coherence", do_log="logarithmic values", do_panel="show or fold the panel",
             do_layout="layout of the GPU data", do_faster="faster", do_slower="slower", do_save="save a PNG", do_help="these shortcuts")

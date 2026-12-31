@@ -19,7 +19,9 @@ MODELS = dict(swe="Shallow water", pe="Primitive equations", bve="Barotropic vor
 EXTERNAL = "{} output, not a run"
 #: names and symbols of the panel where the catalogue's are too long for it
 SHORT = dict(phi="Thickness anomaly", ln_ps="Log surf. pressure", delta="Divergence")
-SYMBOLS = dict(phi="φ′", ln_ps="ln pₛ", ground_temperature="Tg", eddy_kinetic_energy="EKE")
+SYMBOLS = dict(phi="φ′", ln_ps="ln pₛ", ground_temperature="Tg", eddy_kinetic_energy="EKE", omega="ω", vertical_velocity="w")
+#: names of the selector above the plot, which is narrower than the menu
+BRIEF = dict(mass_streamfunction="Overturning", flux_streamfunction="Mass flux ψ", wind_streamfunction="Wind ψ", sigma_dot="σ velocity")
 
 
 # -- places and times ----------------------------------------------------------------
@@ -67,13 +69,13 @@ def value_text(s, c) -> tuple:
         k = int(np.argmin(np.abs(info.full_levels - v)))
         native = info.gridded or s.snap
         if native:                             # the level the engine takes
-            k = s.selection()["vertical"]["level"]
+            k = s.selection()["vertical"].get("level", k)
             v = info.full_levels[k]
         text = (f"{v:.3g} m" if info.vertical == "depth" else f"Near {small(v)} hPa" if info.vertical == "level" else
                 f"σ = {small(v)}")
-        kind = "interface" if info.gridded and info.interfaces is None and info.vertical != "level" else "level"
+        kind = "interface" if info.staggered or info.gridded and info.interfaces is None and info.vertical != "level" else "level"
         n = info.full_levels.size
-        return text, f"native {kind} {k + 1} of {n}" if native else f"level {k + 1} of {n} is nearest"
+        return text, f"native {kind} {k + 1} of {n}" if native else f"{kind} {k + 1} of {n} is nearest"
     if info.gridded:
         v = nearest_node(info, c, v)[1]
     text = latitude_text(v, 2) if c == "latitude" else longitude_text(v, 2)
@@ -287,6 +289,11 @@ def description(s, plan, head=True) -> str:
     if s.info.vertical in SURFACES and role["vertical"] != "none" and "reduce" in role.values():
         then = "/".join(sorted({"averaged" if s.op[c] == "mean" else "reduced" for c in COORDS if role[c] == "reduce"}))
         parts.append("interpolated first" + f", then {then}" * (not s.periodic))
+    parts += [f"only {range_text(s, c)}" for c in ("latitude", "longitude", "vertical") if s.cut(c)]
+    if plan is not None and s.q.formed:        # what the sums were made of
+        parts += [n for n in plan.notes if n.startswith(("w ", "∂z")) or s.q.plane]
+    if s.quantity == "mass_streamfunction" and s.info.vertical in SURFACES:
+        parts.append(f"of the flow above each σ surface, drawn at its mean {s.info.vertical}")
     if s.periodic:
         parts += wave_notes(s)
     return " · ".join(parts if head else parts[1:])
@@ -341,7 +348,7 @@ def samples(lay, sel=None) -> str:
         return "One value"
     waves = sel is not None and "frequency" in sel
     kinds = dict(time="windows" if waves else "saved states", frequency="periods", vertical="native levels", degree="degrees", order="orders")
-    of = [sp["along"] + "s" if sp.get("along") else kinds.get(sp["coordinate"], "native nodes" if sp.get("native") else "")
+    of = [sp["along"] + "s" if sp.get("along") else "native interfaces" if sp.get("staggered") else kinds.get(sp["coordinate"], "native nodes" if sp.get("native") else "")
           for sp in specs]
     n = [str(sp["positions"].size if sp["coordinate"] != "frequency" else int((np.abs(sp["positions"]) > 0).sum())) for sp in specs]
     if sel is not None and surface(sel):

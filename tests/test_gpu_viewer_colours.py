@@ -36,7 +36,7 @@ def test_every_quantity_has_the_map_of_its_kind():
     kinds = dict(temperature="temperature", surface_temperature="temperature", ground_temperature="temperature", terrain="elevation",
                  ln_ps="mass", surface_pressure="mass", pressure="mass", density="mass", layer_depth="mass", geopotential="mass",
                  free_surface_geopotential="mass", wind_speed="magnitude", kinetic_energy="magnitude",
-                 eddy_kinetic_energy="magnitude", eddy_temperature_variance="magnitude", lw_up="magnitude",
+                 eddy_kinetic_energy="magnitude", thickness="magnitude", eddy_temperature_variance="magnitude", lw_up="magnitude",
                  lw_down="magnitude", sw_up="magnitude", sw_down="magnitude", sw_down_direct="magnitude")
     for q in QUANTITIES.values():
         same = q.id.removeprefix("external_")

@@ -14,10 +14,9 @@ from . import cascade, contours, display, globe, icons, menus, overlays, periods
 from . import dimensions as dim
 from .figures import WIDE, exponent, latitude_text, limit_text, longitude_text, surface_unit, unit_text, with_unit
 from .layout import Box, chip_width
-from .overlays import LINES
 from .surfaces import SURFACES
 from .theme import ACCENT, BACKGROUND, BORDER, COORDINATE, DIM, ON_ACCENT, PANEL, PLOT, RAISED, SIZE, SOFT, TEXT, WELL, colour_map
-from .wording import (axis_note, description, part_text, plot_text, quantity_text, range_text, reduction_note, reduction_text, run_text, shown_text,
+from .wording import (BRIEF, axis_note, description, part_text, plot_text, quantity_text, range_text, reduction_note, reduction_text, run_text, shown_text,
                       speed_text, title, units, unseen_text, value_text)
 
 PLAY = {False: "▶", True: "❚❚"}     # the button that plays a slice, by whether it is playing
@@ -104,7 +103,7 @@ class Header(Piece):
         kind = None if fr is None else (fr["lay"]["kind"], fr["lay"]["phase"])
         return (self.at.open, st["archive"], runs, s.quantity, tuple(s.role.values()), tuple(s.op.values()), s.domain, s.info.vertical, s.spec_value, s.spec_log,
                 self.controls.disp()["mode"], self.controls.disp()["exponent"], st["style"], st["lines"], kind, st["menu"], st["earlier"], s.departs,
-                shown_text(s), overlays.refusal(s.quantity, s.selection()), s.clock.unit.id, title(s))
+                shown_text(s), st["line_of"], self.controls.no_lines(), s.clock.unit.id, title(s))
 
     def draw(self, runs, fr):
         c, at, st, s = self.canvas, self.at, self.st, self.controls.s
@@ -117,7 +116,7 @@ class Header(Piece):
         c.frame("selector", b, WELL, ACCENT if st["menu"] == "quantity" else "#6b6a65", radius=6)
         unit = unit_text(s.q.units, (self.controls.disp()["exponent"] or 0) if not s.waves else 0)
         c.text("symbol", b.x + 13, b.cy, symbol, 11 if len(symbol) < 5 else 8, TEXT, bold=True, room=47)
-        c.text("name", b.x + 61, b.cy, name, 10, TEXT, bold=True, room=b.w - 61 - 26 - (12 + 6.2 * len(unit) if unit else 0), shorten=True)
+        c.text("name", b.x + 61, b.cy, BRIEF.get(s.quantity, name), 10, TEXT, bold=True, room=b.w - 61 - 26 - (12 + 6.2 * len(unit) if unit else 0), shorten=True)
         c.text("unit", b.right - 26, b.cy, unit, 8, SOFT, "right", 72)
         c.text("open", b.right - 14, b.cy, "▾", 9, TEXT, "center")
         # what is drawn
@@ -134,9 +133,11 @@ class Header(Piece):
             text = dict(power="energy" if s.quantity == "kinetic_energy" else "power", amplitude="complex value" if phase else "magnitude", coherence="coherence", signal="rebuilt field")[s.spec_value]
             self.button("menu:shows", boxes["menu:shows"], "Shows: " + text, st["menu"] == "shows")
         if "lines" in boxes:
-            why = overlays.refusal(s.quantity, s.selection())
-            text = LINES[s.quantity].button if s.quantity in LINES else "No lines of its own"
-            self.button("lines", boxes["lines"], text if not why or s.quantity not in LINES else "Lines: whole field" if s.departs else "Lines: on maps only", st["lines"] and not why, not why)
+            why, line = self.controls.no_lines(), overlays.of(s.quantity, st["line_of"])
+            text = ("No lines of its own" if line is None else line.button if not why else "Lines: whole field" if s.departs and st["line_of"] == "own"
+                    else "Lines: not on this plot")
+            self.button("lines", boxes["lines"], text, st["lines"] and not why, not why)
+            self.button("menu:lines", boxes["menu:lines"], "▾", st["menu"] == "lines")
         if "style:map" in boxes:
             for style, text in (("map", "Continuous"), ("contours", "Contours")):
                 self.button("style:" + style, boxes["style:" + style], text, st["style"] == style and not phase, not phase)
@@ -330,7 +331,7 @@ class About(Piece):
         if self.st.get("unseen") and fr["lay"]["kind"] != "value":
             about.append(unseen_text(s, self.st["unseen"]))
         if fr["legend"]:
-            about.append(fr["legend"] if fr["legend"].startswith("Streamlines") else "Lines: " + fr["legend"])
+            about.append(fr["legend"] if fr["legend"].startswith("Streamlines") else fr["legend"] if s.quantity in overlays.PLANES else "Lines: " + fr["legend"])
         return " · ".join(about)
 
     def draw(self, fr, lims, e):
@@ -591,11 +592,11 @@ class Planet(Piece):
         if not at.open:
             return None
         lay = fr["lay"] if fr is not None else None
-        drawn = st["on_globe"] and lay is not None and lay["kind"] == "field" and not lay["panels"] and fr["sel"]["quantity"] == s.quantity
+        drawn = st["on_globe"] and lay is not None and lay["kind"] == "field" and not lay["panels"] and fr["sel"]["quantity"] == s.quantity and not any(map(s.cut, ("longitude", "latitude", "vertical")))
         scene, text = globe.scene(s, drawn)
         key = None
         if drawn and (scene.surface in ("map", "turned") or scene.wall):
-            key = st["archive"], repr(fr["sel"]), st.get("last_lims"), st["style"], st["lines"], st["smooth"]
+            key = st["archive"], repr(fr["sel"]), st.get("last_lims"), st["style"], st["lines"], st["line_of"], st["smooth"]
         return at.panel, at.globe, tuple(round(v, 1) for v in st["view"]), scene, text, key, st["on_globe"], st["orbit"], self.sky_text(s), self.phase(s)
 
     @staticmethod

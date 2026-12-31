@@ -45,7 +45,8 @@ class Options:
     sigma_scale: str = "linear"
     contours: bool = False
     smooth: bool = False
-    lines: bool = False            # each map's own contours or streamlines (overlays.LINES)
+    lines: bool = False            # contours or streamlines over the plot
+    line_of: str = "own"           # which: the quantity's own, or one of overlays.CHOICES
     out: str = "."                 # where S saves PNGs
     measure: str | None = None
     measure_frames: int = 600
@@ -70,7 +71,7 @@ def run(infos, args: Options, start=0, drive=None, opening=None):
     canvas = Canvas(at.h)
 
     st = dict(session(), archive=None, arch=None, eng=None, state=None, layout=args.layout, interp=False,
-              smooth=args.smooth, lines=args.lines, layer=None, flux=None, help=False,
+              smooth=args.smooth, lines=args.lines, line_of=args.line_of, layer=None, flux=None, help=False,
               style="contours" if args.contours else "map", disp={}, edit=None,
               speed=dict(time=12.0, frequency=10.0, vertical=20.0, latitude=20.0, longitude=20.0),
               sweep=None, sweep_key=None, dial=None, dial_key=None, sweep_due=0.0, drag=None, grabbed=None, spin=None, carry=None, frames=[], plot=[0, 0],

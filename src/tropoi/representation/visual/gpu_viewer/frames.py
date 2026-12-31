@@ -149,7 +149,8 @@ class Frames:
                 part = dict(time=lambda: [dict(index=float(round(x * (info.times.size - 1)))) for x in f],
                             vertical=lambda: [{info.vertical: s.at_frac("vertical", x)} for x in f]
                             if info.vertical in SURFACES else
-                            [dict(level=int(k)) for k in np.unique(np.linspace(0, info.nlev - 1, 12).round())],
+                            [dict(sigma=float(info.full_levels[int(k)])) if info.staggered else dict(level=int(k))
+                             for k in np.unique(np.linspace(0, info.nlev - 1, 12).round())],
                             frequency=lambda: [dict(value=s.at_frac("frequency", x, mean=False)) for x in f],
                             latitude=lambda: [dict(value=-90 + 180 * x) for x in f],
                             longitude=lambda: [dict(value=-180 + 360 * x) for x in f],
@@ -326,7 +327,8 @@ class Frames:
             self.unseen(sel, now)
             vals, plan = eng.evaluate(sel, lay["points"], interpolate_time=blend)
             phase = lay["phase"]
-            lined = st["lines"] and not overlays.refusal(s.quantity, sel)
+            which = st["line_of"]
+            lined = st["lines"] and not overlays.refusal(s.quantity, sel, which, s.archive)
             if s.waves and s.spec_value != "power" and not phase:
                 vals = vals[0]                 # a line or a value: the magnitude
             contour = st["style"] == "contours" and lay["kind"] == "field" and not phase
@@ -367,7 +369,7 @@ class Frames:
             earlier = earlier if lay["kind"] == "line" else 0
             legend, line_step = "", None
             if lined:                          # one set of labels: the lines', where they have them
-                legend, line_step = st["layer"].draw(sel, lay, vals, rgba, self.sheet, blend, st["dt"])
+                legend, line_step = st["layer"].draw(sel, lay, vals, rgba, self.sheet, blend, st["dt"], which)
             if line_step or contour and not lined:
                 self.sheet.get(stream=eng.stream, out=self.host_sheets[slot], blocking=False)
             rgba.get(stream=eng.stream, out=self.hosts[slot], blocking=False)

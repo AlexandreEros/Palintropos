@@ -25,7 +25,7 @@ import numpy as np
 from tropoi.spatial.sigma_coordinate import SigmaGrid
 
 from .catalog import ALONG_LEVELS, QUANTITIES, unavailable
-from .overlays import nice_step
+from .figures import nice_step
 
 #: the vertical coordinates that are interpolated to, sample by sample
 SURFACES = ("pressure", "height")
