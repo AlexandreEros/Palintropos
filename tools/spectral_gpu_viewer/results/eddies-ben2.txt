@@ -1,0 +1,54 @@
+dev-thai-ben2-ck-layer-linear-sand: 25 states, 40 levels, native grid 32 × 64, l_max 22
+offered: eddy_momentum_flux, eddy_heat_flux, eddy_kinetic_energy, eddy_temperature_variance
+level 1, eddy_momentum_flux: max |difference| 0.000933 m² s⁻², rms 0.000201; field -2109.44 to 2107.47
+level 1, eddy_kinetic_energy: max |difference| 0.00159 m² s⁻², rms 0.000348; field 1.08875 to 2435.89
+level 1, eddy_heat_flux: max |difference| 0.000624 K m s⁻¹, rms 0.000114; field -1065.09 to 1061.73
+level 1, eddy_temperature_variance: max |difference| 0.00143 K², rms 0.000212; field 5.17921e-05 to 1524.11
+level 1, u′: max |difference| 2.19e-05 m s⁻¹, rms 6.07e-06; field -69.7943 to 66.414
+level 1, v′: max |difference| 2.13e-05 m s⁻¹, rms 4.68e-06; field -64.2334 to 64.3121
+level 1, wind_speed′: max |difference| 2.65e-05 m s⁻¹, rms 5.73e-06; field -31.446 to 36.6737
+level 1, kinetic_energy′: max |difference| 0.00167 m² s⁻², rms 0.000303; field -745.719 to 1688.27
+level 1, temperature′: max |difference| 2.07e-05 K, rms 3.62e-06; field -36.6653 to 39.0399
+level 1, ln_ps′: max |difference| 1.55e-08 1, rms 2.98e-09; field -0.0500314 to 0.0205192
+level 1, surface_pressure′: max |difference| 0.458 Pa, rms 0.112; field -4881.91 to 2041.71
+level 1, pressure′: max |difference| 9.21e-06 Pa, rms 2.24e-06; field -0.0976382 to 0.0408343
+level 1, zeta′: max |difference| 2.51e-12 s⁻¹, rms 5.44e-13; field -6.14159e-06 to 6.19904e-06
+level 1, delta′: max |difference| 1.4e-11 s⁻¹, rms 2.58e-12; field -1.68554e-05 to 1.57914e-05
+level 1, density′: max |difference| 2.43e-10 kg m⁻³, rms 6.3e-11; field -1.21986e-05 to 1.21687e-05
+level 21, eddy_momentum_flux: max |difference| 0.000154 m² s⁻², rms 3.26e-05; field -599.359 to 368.117
+level 21, eddy_kinetic_energy: max |difference| 0.000388 m² s⁻², rms 5.36e-05; field 0.602002 to 868.658
+level 21, eddy_heat_flux: max |difference| 0.000125 K m s⁻¹, rms 1.95e-05; field -267.053 to 349.239
+level 21, eddy_temperature_variance: max |difference| 0.000127 K², rms 2.04e-05; field 0.000143131 to 297.351
+level 21, u′: max |difference| 1.74e-05 m s⁻¹, rms 2.5e-06; field -41.4416 to 30.4935
+level 21, v′: max |difference| 9.81e-06 m s⁻¹, rms 2.26e-06; field -27.8583 to 29.6214
+level 21, wind_speed′: max |difference| 1.93e-05 m s⁻¹, rms 2.78e-06; field -23.2017 to 24.3027
+level 21, kinetic_energy′: max |difference| 0.000656 m² s⁻², rms 6.25e-05; field -374.221 to 633.737
+level 21, temperature′: max |difference| 5.78e-06 K, rms 1.25e-06; field -17.2439 to 13.2585
+level 21, ln_ps′: max |difference| 1.55e-08 1, rms 2.98e-09; field -0.0500314 to 0.0205192
+level 21, surface_pressure′: max |difference| 0.458 Pa, rms 0.112; field -4881.91 to 2041.71
+level 21, pressure′: max |difference| 0.0434 Pa, rms 0.0106; field -463.611 to 193.892
+level 21, zeta′: max |difference| 2.09e-11 s⁻¹, rms 3.43e-12; field -5.1897e-05 to 5.68597e-05
+level 21, delta′: max |difference| 1.65e-11 s⁻¹, rms 2.88e-12; field -3.4788e-05 to 3.23443e-05
+level 21, density′: max |difference| 1.06e-06 kg m⁻³, rms 2.54e-07; field -0.0124306 to 0.0121378
+level 40, eddy_momentum_flux: max |difference| 6.31e-05 m² s⁻², rms 7.13e-06; field -158.767 to 113.475
+level 40, eddy_kinetic_energy: max |difference| 9.23e-05 m² s⁻², rms 1.26e-05; field 0.00609028 to 220.049
+level 40, eddy_heat_flux: max |difference| 0.000244 K m s⁻¹, rms 3.53e-05; field -592.075 to 562.428
+level 40, eddy_temperature_variance: max |difference| 0.00442 K², rms 0.000498; field 0.00107177 to 5733.93
+level 40, u′: max |difference| 7.65e-06 m s⁻¹, rms 1.33e-06; field -15.4642 to 20.5528
+level 40, v′: max |difference| 4.06e-06 m s⁻¹, rms 9.87e-07; field -10.2505 to 9.72432
+level 40, wind_speed′: max |difference| 6.76e-06 m s⁻¹, rms 1.36e-06; field -7.87852 to 10.4443
+level 40, kinetic_energy′: max |difference| 0.000101 m² s⁻², rms 1.28e-05; field -50.9648 to 139.76
+level 40, temperature′: max |difference| 3.23e-05 K, rms 5.23e-06; field -43.9969 to 75.7227
+level 40, ln_ps′: max |difference| 1.55e-08 1, rms 2.98e-09; field -0.0500314 to 0.0205192
+level 40, surface_pressure′: max |difference| 0.458 Pa, rms 0.112; field -4881.91 to 2041.71
+level 40, pressure′: max |difference| 0.443 Pa, rms 0.109; field -4745.33 to 1984.6
+level 40, zeta′: max |difference| 5.1e-12 s⁻¹, rms 1.13e-12; field -1.84838e-05 to 1.60132e-05
+level 40, delta′: max |difference| 1.01e-11 s⁻¹, rms 1.66e-12; field -3.37645e-05 to 1.28093e-05
+level 40, density′: max |difference| 9.07e-06 kg m⁻³, rms 2.51e-06; field -0.624374 to 0.441394
+zonal mean of eddy_kinetic_energy, against the power of the orders from 1: max |difference| 0.000244 m² s⁻², rms 3.49e-05; field 4.37304 to 2069.99
+zonal mean of eddy_temperature_variance, against the power of the orders from 1: max |difference| 0.000366 K², rms 3.14e-05; field 0.0262951 to 1692.42
+temperature, its anomaly rebuilt from every period in 15 states: max |difference| 7.63e-06 K, rms 6.12e-07; field 3.35408 to 55.9094
+wind_speed, its anomaly rebuilt from every period in 15 states: max |difference| 2.38e-07 m s⁻¹, rms 1.91e-08; field -2.56508 to 5.73911
+eddy_heat_flux, its anomaly rebuilt from every period in 15 states: max |difference| 7.63e-06 K m s⁻¹, rms 1.8e-06; field -210.896 to 162.289
+zonal mean of eddy_heat_flux weighted by surface pressure: max |difference| 1.54e-05 K m s⁻¹, rms 6.69e-06; field -89.9305 to 52.2476
+six sections: not evaluated, no averaging window of the CPU implementation here (SchemaError: /home/user/.cache/tropoi/trop-252136-6isjzwbz/THAI-Ben2-3d has no Held–Suarez config.json (schema palintropos.held_suarez.config/1))

@@ -11,6 +11,7 @@ tools/spectral_gpu_viewer/run.sh grids --archive RUN.trop  # a capsule: arrays, 
 tools/spectral_gpu_viewer/run.sh fields --archive RUN   # derived fields against the host in double precision
 tools/spectral_gpu_viewer/run.sh surfaces --archive RUN  # constant pressure and height against pe_surfaces.py
 tools/spectral_gpu_viewer/run.sh overlays --archive RUN  # contours, labels and streamlines against the host
+tools/spectral_gpu_viewer/run.sh eddies --archive RUN   # zonal anomalies and eddy products against the host, the six sections against the CPU's
 tools/spectral_gpu_viewer/run.sh periods --archive RUN  # frequencies: maps, spectrograms, coherence against the host
 tools/spectral_gpu_viewer/run.sh parallels --archive RUN  # waves round each parallel against the host in double precision
 tools/spectral_gpu_viewer/run.sh waves --archive RUN    # frequencies in the window: keys, clicks, values and texts

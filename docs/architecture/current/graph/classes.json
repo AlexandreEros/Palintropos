@@ -3870,6 +3870,10 @@
         },
         {
           "kind": "method",
+          "name": "do_anomaly"
+        },
+        {
+          "kind": "method",
           "name": "do_archive"
         },
         {
@@ -4169,7 +4173,15 @@
         },
         {
           "kind": "method",
+          "name": "_prepared"
+        },
+        {
+          "kind": "method",
           "name": "_red"
+        },
+        {
+          "kind": "method",
+          "name": "_samples"
         },
         {
           "kind": "method",
@@ -5158,6 +5170,10 @@
         },
         {
           "kind": "property",
+          "name": "departs"
+        },
+        {
+          "kind": "property",
           "name": "directed"
         },
         {
@@ -5222,6 +5238,10 @@
         },
         {
           "kind": "method",
+          "name": "no_anomaly"
+        },
+        {
+          "kind": "method",
           "name": "no_periods"
         },
         {
@@ -5279,6 +5299,10 @@
         {
           "kind": "method",
           "name": "selection"
+        },
+        {
+          "kind": "method",
+          "name": "set_anomaly"
         },
         {
           "kind": "method",

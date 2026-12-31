@@ -21,9 +21,9 @@ import numpy as np
 
 from . import periods, surfaces
 from .archive import grid_nodes, sigma_label
-from .catalog import (COORDINATES, COORDS, DOMAINS, NO_INTERFACE_MEAN, NO_LEVEL_MEAN, NO_SURFACE_MEAN, NO_QUADRATURE, NO_VERTICAL_MEAN,
+from .catalog import (ALONG_LEVELS, ZONAL, COORDINATES, COORDS, DOMAINS, NO_INTERFACE_MEAN, NO_LEVEL_MEAN, NO_SURFACE_MEAN, NO_QUADRATURE, NO_VERTICAL_MEAN,
                       NOT_SPECTRAL, QUANTITIES, SAME, SPECTRA, SURFACE_PRESSURE, available, has_vertical, in_range,
-                      layer_weights, round_parallels, unavailable)
+                      layer_weights, no_anomaly, round_parallels, unavailable)
 from .clock import Clock
 from .external import LEVEL
 from .surfaces import SURFACES
@@ -37,9 +37,11 @@ STORED = ("zeta", "delta", "temperature", "phi", "ln_ps")
 SURFACE = ("terrain", "surface_temperature", "ground_temperature")
 DERIVED = ("geopotential", "layer_depth", "wind_speed", "u", "v", "kinetic_energy", "surface_pressure", "pressure",
            "density")
+#: products of zonal anomalies
+EDDIES = ("eddy_momentum_flux", "eddy_heat_flux", "eddy_kinetic_energy", "eddy_temperature_variance")
 FLUXES = (("lw_up", "↑"), ("lw_down", "↓"), ("net_down", "Net ↓"), ("sw_up", "↑"), ("sw_down", "↓"),
           ("sw_down_direct", "Direct ↓"))
-PANEL_ORDER = {q: i for i, q in enumerate((*STORED, *SURFACE, *DERIVED, *(q for q, _ in FLUXES)))}
+PANEL_ORDER = {q: i for i, q in enumerate((*STORED, *SURFACE, *DERIVED, *EDDIES, *(q for q, _ in FLUXES)))}
 
 
 def here(info, qid):
@@ -96,6 +98,7 @@ class State:
                      for d, roles in (("spectral", dict(latitude="x", longitude="reduce")), ("parallels", dict(latitude="y", longitude="x")))}
         self._at = {}
         self.mass = False               # horizontal means weighted by surface pressure (P)
+        self.anomaly = False            # the quantity less its mean round each parallel, where it has one (X)
         #: spherical-harmonic coefficients kept (inclusive degree and order ranges), for synthesis
         #: and for the spectrum alike
         self.band = self.full_band()
@@ -128,7 +131,7 @@ class State:
     def not_on(self, kind) -> str:
         """Why the current plot cannot have the vertical coordinate ``kind``; empty when it can."""
         if kind in SURFACES:
-            return "coefficients belong to σ surfaces" if self.directed else surfaces.refusal(self.archive, self.quantity, kind)
+            return "coefficients belong to σ surfaces" if self.directed else ALONG_LEVELS if self.departs else surfaces.refusal(self.archive, self.quantity, kind)
         own = self.archive.on(self.q)
         if not has_vertical(own, self.q):
             return "it has no vertical coordinate"
@@ -375,10 +378,29 @@ class State:
         """The plot shows the quantity itself, with only the periods of the range in it."""
         return self.periodic and self.spec_value == "signal"
 
+    def no_anomaly(self) -> str:
+        """Why the plot has no zonal anomaly of the quantity; empty when it has."""
+        if self.directed:
+            return "the zonal mean is the order 0 here: use only the orders from 1"
+        return no_anomaly(self.archive.on(self.q), self.quantity)
+
+    @property
+    def departs(self):
+        """The values are the zonal anomaly of the quantity: each less the mean round its parallel at that time and level."""
+        return self.anomaly and not self.no_anomaly()
+
+    def set_anomaly(self, on) -> str:
+        """Show the zonal anomaly, or the quantity itself; returns a message. On pressure or height surfaces it goes to σ."""
+        old, was = self.info, self.playing
+        self.anomaly = on
+        self._arrive(old)
+        moved = f"on {self.info.vertical}: {ALONG_LEVELS}" if self.info.vertical != old.vertical and self.departs else ""
+        return "; ".join(filter(None, (moved, self.handover(was))))
+
     @property
     def signed(self):
         """The values lie about zero: those of the quantity do, or its mean is not in them."""
-        return not self.waves and (self.q.signed or self.signal and (self.detrend or self.rng["frequency"][0] > 0))
+        return not self.waves and (self.q.signed or self.departs or self.signal and (self.detrend or self.rng["frequency"][0] > 0))
 
     @property
     def spec_value(self):
@@ -571,6 +593,7 @@ class State:
         self.band = {c: [0, L] if v == whole[c] else [min(k, L) for k in v] for c, v in old.band.items()}
         self.placed = set(old.placed)
         self._views, self._logs = dict(old._views), copy.deepcopy(old._logs)
+        self.anomaly = old.anomaly
         self.detrend, self.clock = old.detrend, self.clock.using(old.clock.chosen)
         self.value["frequency"], self.reference = old.value["frequency"], {**old.reference, "vertical": None}
         self.selected = old.selected if self.role[old.selected] != "none" else "time"
@@ -633,7 +656,7 @@ class State:
             self.quantity, self._left = self._left[0], None
             msg = f"back to {self.q.name}"
         elif self.quantity not in ids:
-            new = "kinetic_energy" if self.quantity in ("u", "v", "wind_speed") and "kinetic_energy" in ids \
+            new = "kinetic_energy" if self.quantity in ("u", "v", "wind_speed", "eddy_momentum_flux", "eddy_kinetic_energy") and "kinetic_energy" in ids \
                 else "temperature" if "temperature" in ids else ids[0]
             msg = f"{self.q.name} has no {'spectrum' if self.spectral else 'waves round a parallel'} here: showing {QUANTITIES[new].name}"
             self._left = self.quantity, new
@@ -760,6 +783,8 @@ class State:
             sel["band"] = {c: list(v) for c, v in self.band.items()}
         if self.mass_applies():
             sel["weighting"] = SURFACE_PRESSURE
+        if self.departs:
+            sel["anomaly"] = ZONAL
         if self.directed:
             sel["domain"] = self.domain
         S, role = self.info.times.size, self.role
@@ -966,4 +991,4 @@ class State:
             self.set_frac(c, f - math.floor(f) if f > 1 else f, interp)
 
 
-__all__ = ["NO_SLICE", "PANEL_ORDER", "STORED", "SURFACE", "DERIVED", "FLUXES", "REDUCTIONS", "ROLE_BUTTONS", "State", "here"]
+__all__ = ["NO_SLICE", "PANEL_ORDER", "STORED", "SURFACE", "DERIVED", "EDDIES", "FLUXES", "REDUCTIONS", "ROLE_BUTTONS", "State", "here"]

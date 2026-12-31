@@ -888,6 +888,40 @@ The engine takes about 3 ms a frame. In the 1360 × 760 window on Ben 2, medians
 `latitude_vs_order_play_sigma` 17.4, `order_vs_frequency_play_latitude` 23.4; to compare, `map_play_time` 12.2 and
 `order_vs_frequency_play_sigma` 17.5.
 
+## Zonal anomalies and eddies
+
+`run.sh eddies` compares anomalies and eddy products with the host's double precision at one saved state, on native nodes and three
+levels, and the six latitude × σ sections of a Held–Suarez run with the CPU implementation (`diagnostics/held_suarez_sections.py`).
+Two runs: Held–Suarez T42L20, 1200 days, 121 states (config `bb8ba75d…`, commit `92a5dd3`, FP32 leapfrog), and the THAI Ben 2 sample (25 states, L22,
+40 levels). Differences are shares of the largest value; there is no threshold. Raw output:
+[`eddies-hs.txt`](results/eddies-hs.txt), [`eddies-ben2.txt`](results/eddies-ben2.txt).
+
+| Largest difference at one state | Held–Suarez | Ben 2 |
+|---|---|---|
+| u′v′, v′T′, ½(u′² + v′²), T′² | 1.4 × 10⁻⁶ | 9.4 × 10⁻⁷ |
+| Anomalies of u, v, wind speed, kinetic energy, T, ln pₛ, ζ, δ | 1.3 × 10⁻⁶ | 1.0 × 10⁻⁶ |
+| Anomalies of pₛ, pressure, density | 1.8 × 10⁻⁴ | 9.4 × 10⁻⁵ |
+| Zonal means of ½(u′² + v′²) and T′², against the power of the orders m ≥ 1 | 5.6 × 10⁻⁷ | 2.2 × 10⁻⁷ |
+
+The anomalies of pₛ, pressure and density are small remainders of large numbers: pₛ is the FP32 exponential of ln pₛ, and its anomaly
+is off by up to 0.6 Pa in 10⁵ Pa.
+
+The sections are means over longitude and over the 100 saved states of 200 < day ≤ 1200, asked for through the viewer's ordinary
+options, at the CPU's 64 latitudes:
+
+| Section | Largest difference | Share of the largest value | Viewer |
+|---|---|---|---|
+| u | 1.3 × 10⁻⁵ m s⁻¹ | 3.9 × 10⁻⁷ | 75 ms |
+| T | 1.9 × 10⁻⁴ K | 6.3 × 10⁻⁷ | 18 ms |
+| u′v′ | 1.3 × 10⁻⁵ m² s⁻² | 1.7 × 10⁻⁷ | 454 ms |
+| v′T′ | 2.8 × 10⁻⁶ K m s⁻¹ | 1.3 × 10⁻⁷ | 311 ms |
+| ½(u′² + v′²) | 3.8 × 10⁻⁵ m² s⁻² | 1.0 × 10⁻⁷ | 216 ms |
+| T′² | 4.6 × 10⁻⁶ K² | 1.2 × 10⁻⁷ | 153 ms |
+
+The CPU implementation took 169 s for all six together. The times are of single evaluations, on a loaded machine.
+
+![The six sections in the viewer's window](results/eddies-sections-hs.jpg)
+
 ## Native Windows
 
 Everything above ran under WSL2. The same MX110 was then used from Windows

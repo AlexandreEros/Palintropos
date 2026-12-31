@@ -1,0 +1,66 @@
+held-suarez: 121 states, 20 levels, native grid 64 × 128, l_max 43
+offered: eddy_momentum_flux, eddy_heat_flux, eddy_kinetic_energy, eddy_temperature_variance
+level 1, eddy_momentum_flux: max |difference| 0.000171 m² s⁻², rms 1.38e-05; field -198.978 to 297.723
+level 1, eddy_kinetic_energy: max |difference| 0.000214 m² s⁻², rms 1.75e-05; field 0.00275541 to 304.093
+level 1, eddy_heat_flux: max |difference| 7.35e-05 K m s⁻¹, rms 5.64e-06; field -104.458 to 91.6543
+level 1, eddy_temperature_variance: max |difference| 3.67e-05 K², rms 3.46e-06; field 2.10502e-07 to 53.1206
+level 1, u′: max |difference| 1.07e-05 m s⁻¹, rms 1.47e-06; field -23.0803 to 18.4752
+level 1, v′: max |difference| 1.4e-05 m s⁻¹, rms 1.57e-06; field -20.1928 to 23.6172
+level 1, wind_speed′: max |difference| 1.57e-05 m s⁻¹, rms 2.38e-06; field -11.1272 to 17.2115
+level 1, kinetic_energy′: max |difference| 0.000311 m² s⁻², rms 4.21e-05; field -163.311 to 290.404
+level 1, temperature′: max |difference| 3.98e-06 K, rms 5.55e-07; field -5.89081 to 7.28839
+level 1, ln_ps′: max |difference| 1.89e-08 1, rms 2.12e-09; field -0.0364095 to 0.0204452
+level 1, surface_pressure′: max |difference| 0.619 Pa, rms 0.15; field -3556.05 to 2037.51
+level 1, pressure′: max |difference| 0.0156 Pa, rms 0.00376; field -88.9013 to 50.9377
+level 1, zeta′: max |difference| 4.44e-11 s⁻¹, rms 4.3e-12; field -6.60698e-05 to 4.58963e-05
+level 1, delta′: max |difference| 2.6e-12 s⁻¹, rms 2.37e-13; field -2.60478e-06 to 3.82569e-06
+level 1, density′: max |difference| 2.68e-07 kg m⁻³, rms 6.6e-08; field -0.00211056 to 0.00195532
+level 11, eddy_momentum_flux: max |difference| 0.000588 m² s⁻², rms 4.83e-05; field -560.303 to 784.61
+level 11, eddy_kinetic_energy: max |difference| 0.000915 m² s⁻², rms 5.84e-05; field 0.00268437 to 1034.13
+level 11, eddy_heat_flux: max |difference| 0.000412 K m s⁻¹, rms 2.2e-05; field -266.52 to 315.789
+level 11, eddy_temperature_variance: max |difference| 0.000306 K², rms 1.05e-05; field 1.13616e-08 to 217.049
+level 11, u′: max |difference| 2.21e-05 m s⁻¹, rms 2.8e-06; field -34.961 to 30.4211
+level 11, v′: max |difference| 4.34e-05 m s⁻¹, rms 4.03e-06; field -40.2241 to 44.944
+level 11, wind_speed′: max |difference| 3.66e-05 m s⁻¹, rms 3.82e-06; field -24.4269 to 28.1539
+level 11, kinetic_energy′: max |difference| 0.00125 m² s⁻², rms 9.38e-05; field -482.947 to 1087.57
+level 11, temperature′: max |difference| 1.36e-05 K, rms 1.06e-06; field -14.7326 to 11.0318
+level 11, ln_ps′: max |difference| 1.89e-08 1, rms 2.12e-09; field -0.0364095 to 0.0204452
+level 11, surface_pressure′: max |difference| 0.619 Pa, rms 0.15; field -3556.05 to 2037.51
+level 11, pressure′: max |difference| 0.324 Pa, rms 0.079; field -1866.93 to 1069.69
+level 11, zeta′: max |difference| 1.41e-10 s⁻¹, rms 1.26e-11; field -0.000119465 to 0.000120583
+level 11, delta′: max |difference| 1.3e-11 s⁻¹, rms 1.53e-12; field -1.4175e-05 to 1.27086e-05
+level 11, density′: max |difference| 4.28e-06 kg m⁻³, rms 1.1e-06; field -0.0393885 to 0.0395541
+level 20, eddy_momentum_flux: max |difference| 0.000339 m² s⁻², rms 2.35e-05; field -283.935 to 287.115
+level 20, eddy_kinetic_energy: max |difference| 0.000329 m² s⁻², rms 2.47e-05; field 0.0017924 to 482.901
+level 20, eddy_heat_flux: max |difference| 0.000262 K m s⁻¹, rms 1.91e-05; field -181.788 to 199.287
+level 20, eddy_temperature_variance: max |difference| 0.000245 K², rms 1.73e-05; field 1.32879e-09 to 236.392
+level 20, u′: max |difference| 1.62e-05 m s⁻¹, rms 2.21e-06; field -24.8576 to 30.2917
+level 20, v′: max |difference| 2.93e-05 m s⁻¹, rms 2.83e-06; field -24.7745 to 21.147
+level 20, wind_speed′: max |difference| 2.47e-05 m s⁻¹, rms 2.68e-06; field -12.741 to 23.4325
+level 20, kinetic_energy′: max |difference| 0.000311 m² s⁻², rms 3.15e-05; field -113.149 to 519.937
+level 20, temperature′: max |difference| 1.96e-05 K, rms 1.69e-06; field -12.6907 to 15.3751
+level 20, ln_ps′: max |difference| 1.89e-08 1, rms 2.12e-09; field -0.0364095 to 0.0204452
+level 20, surface_pressure′: max |difference| 0.619 Pa, rms 0.15; field -3556.05 to 2037.51
+level 20, pressure′: max |difference| 0.605 Pa, rms 0.147; field -3467.15 to 1986.57
+level 20, zeta′: max |difference| 1.09e-10 s⁻¹, rms 1.08e-11; field -0.000112008 to 0.000105864
+level 20, delta′: max |difference| 3.04e-11 s⁻¹, rms 3.08e-12; field -3.18344e-05 to 2.27631e-05
+level 20, density′: max |difference| 7.41e-06 kg m⁻³, rms 1.81e-06; field -0.0824508 to 0.0608867
+zonal mean of eddy_kinetic_energy, against the power of the orders from 1: max |difference| 0.000244 m² s⁻², rms 2.51e-05; field 0.41696 to 437.593
+zonal mean of eddy_temperature_variance, against the power of the orders from 1: max |difference| 2.67e-05 K², rms 2.83e-06; field 0.00804573 to 47.7639
+temperature, its anomaly rebuilt from every period in 15 states: max |difference| 0 K, rms 0; field -11.6367 to 14.0938
+wind_speed, its anomaly rebuilt from every period in 15 states: max |difference| 9.54e-07 m s⁻¹, rms 8.35e-08; field -10.7 to 14.679
+eddy_heat_flux, its anomaly rebuilt from every period in 15 states: max |difference| 0 K m s⁻¹, rms 0; field -118.457 to 237.654
+zonal mean of eddy_heat_flux weighted by surface pressure: max |difference| 1.75e-05 K m s⁻¹, rms 5.19e-06; field -24.4318 to 21.903
+six sections: saved states 21 to 120 (100), days 210 to 1200; CPU implementation 169.3 s; states SHA-256 6318f98957909b2c
+section u    u (75 ms): max |difference| 1.31e-05 m/s, rms 2.18e-06; field -23.896 to 33.5488
+    relative to its largest magnitude: max 3.9e-07, rms 6.5e-08
+section T    T (18 ms): max |difference| 0.000194 K, rms 5.31e-05; field 189.323 to 305.936
+    relative to its largest magnitude: max 6.3e-07, rms 1.7e-07
+section usvs u′v′ (454 ms): max |difference| 1.28e-05 m² s⁻², rms 1.37e-06; field -70.8546 to 73.6292
+    relative to its largest magnitude: max 1.7e-07, rms 1.9e-08
+section vsTs v′T′ (311 ms): max |difference| 2.83e-06 K m/s, rms 4.67e-07; field -20.5748 to 21.5557
+    relative to its largest magnitude: max 1.3e-07, rms 2.2e-08
+section eke  ½(u′² + v′²) (216 ms): max |difference| 3.75e-05 m² s⁻², rms 4.22e-06; field 1.87186 to 375.156
+    relative to its largest magnitude: max 1e-07, rms 1.1e-08
+section TsTs T′² (153 ms): max |difference| 4.62e-06 K², rms 6.11e-07; field 0.0358542 to 39.7206
+    relative to its largest magnitude: max 1.2e-07, rms 1.5e-08

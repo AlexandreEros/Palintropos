@@ -72,11 +72,12 @@ def axis_counts(info, sel, pixels: dict, budget: int = DEFAULT_BUDGET):
     q = QUANTITIES[sel["quantity"]]
     if info.gridded:                         # native nodes: nothing is synthesised
         return {}
-    fixed_cost = 1
+    # a mean round a parallel, where it is not the order 0, reads every native longitude
+    fixed_cost = info.nlon if "anomaly" in sel and not q.linear and sel["longitude"]["role"] == "fixed" else 1
     cont = {}
     if "frequency" in sel:                   # each transform is two fields, and a quantity not linear all its states
         w = periods.windows(info.times, sel)
-        fixed_cost = 2 * w.starts.size * (1 if sel.get("value") == "signal" else w.f.size)
+        fixed_cost *= 2 * w.starts.size * (1 if sel.get("value") == "signal" else w.f.size)
         if not q.linear or surface(sel):
             fixed_cost = max(fixed_cost, w.last - w.first + 1)
     for c in coordinates(sel):
