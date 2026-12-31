@@ -29,8 +29,8 @@ ln pₛ in Ben 2.
 6. The two modes are not interchangeable: `single` has 8–10 times the temperature error of `mixed`
    in one step.
 
-No criterion for accepting a precision was set when this was measured, so nothing here is a PASS. On 31 December 2026
-the owner made FP32 the automatic choice for Held–Suarez on this evidence; the bound, T42L20, is the resolution compared.
+No criterion for accepting a precision was set when this was measured, so nothing here is a PASS. `"auto"` chooses FP32
+for Held–Suarez on this evidence, up to T42L20, the resolution compared.
 
 ## Step time
 

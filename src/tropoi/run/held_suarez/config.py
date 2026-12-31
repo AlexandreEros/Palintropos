@@ -123,6 +123,7 @@ class HeldSuarezConfig:
             raise ValueError(f"damping_scheme must be 'lagged' or 'centred', got {self.damping_scheme!r}")
         if self.precision == "auto":
             object.__setattr__(self, "precision", self._automatic()[0])
+            object.__setattr__(self, "_chosen", True)       # not a field: see with_
         if self.precision not in ("double", "mixed", "single"):
             raise ValueError("precision must be 'auto', 'double', 'mixed' or 'single', "
                              f"got {self.precision!r}")
@@ -224,6 +225,10 @@ class HeldSuarezConfig:
         return hashlib.sha256(self.canonical_json().encode("utf-8")).hexdigest()
 
     def with_(self, **changes) -> "HeldSuarezConfig":
+        """A copy with ``changes``. A precision that "auto" chose is chosen
+        again for the copy; one that was asked for is kept."""
+        if getattr(self, "_chosen", False):
+            changes.setdefault("precision", "auto")
         return replace(self, **changes)
 
 

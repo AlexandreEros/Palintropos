@@ -73,6 +73,21 @@ def test_the_configuration_holds_the_resolved_value_and_never_auto():
     assert asked.precision() == {"requested": "double", "resolved": "double"}
 
 
+def test_a_changed_configuration_chooses_again_unless_it_was_asked():
+    from tropoi.run.held_suarez.config import production_config
+    auto = production_config()
+    assert auto.precision == "single"
+    for change in ({"nlev": 30}, {"product_quadrature": "coarse"}, {"hold_mass": False}):
+        assert auto.with_(**change).precision == "double", change
+    assert auto.with_(nlev=30).with_(nlev=20).precision == "single"
+    assert auto.with_(precision="double").with_(nlev=20).precision == "double"
+    asked = auto.with_(precision="single")
+    assert asked == auto and asked.with_(nlev=30).precision == "single"
+    with pytest.raises(ValueError, match="hold the mass"):
+        asked.with_(hold_mass=False)
+    assert HeldSuarezConfig.from_dict(auto.to_dict()).with_(nlev=30).precision == "single"
+
+
 def test_held_suarez_refuses_it_on_a_grid_without_exact_products():
     for change in (dict(product_quadrature="coarse"), dict(batched_transforms=False)):
         with pytest.raises(ValueError, match="precision"):
