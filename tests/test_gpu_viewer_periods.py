@@ -43,7 +43,7 @@ def transform(x, w):
     """(window, frequency) of the series ``x``: complex amplitude and power, as the GPU does it."""
     out = []
     for value in ("amplitude", "power"):
-        P = np.stack([w.rows(value) @ x[s - w.first:s - w.first + w.n] for s in w.starts])
+        P = np.stack([w.rows(value) @ x[w.states][k:k + w.n] for k in w.places])
         Z = periods.senses(P[:, :, 0], P[:, :, 1], w.f) if w.signed else P[:, :, 0] - 1j * P[:, :, 1]
         out.append(Z * w.scale("amplitude") * w.turn() if value == "amplitude" else np.abs(Z) ** 2 * w.scale("power"))
     return out
@@ -504,7 +504,7 @@ def test_the_fit_stands_alone_on_the_track():
 
 
 def test_what_has_no_frequencies():
-    uneven = np.delete(T, 7)
+    uneven = T + 0.3 * DT * np.sin(np.arange(N))
     for times, sel, why in ((uneven, selection(uneven), "even intervals"), (T[:5], selection(T[:5]), "at least"),
                             (T, selection(T, dict(role="x", first=0, last=N - 1)), "as long as the range"),
                             (T, selection(T, frequency=dict(role="x", first=1 / DAY / 1000, last=1 / DAY / 900)), "longer window")):
@@ -524,6 +524,112 @@ def test_times_rounded_to_whole_seconds_are_even():
     one_late[100] += 60.0
     with pytest.raises(SelectionError, match="even intervals"):
         periods.spacing(one_late)
+
+
+# -- states off the interval -------------------------------------------------------------
+
+MARS = np.append(np.arange(0, 641_821, 380), 641_856) * 184.948425         # the saved steps of the two-year gray Mars run, in s
+
+
+def with_days(n=200, every=6 * HOUR, day=88_775.0):
+    """(times, whether each is on the interval): states ``every`` so many seconds and one at the end of each day of another length."""
+    own, days = np.arange(n) * every, np.arange(1, int(n * every / day)) * day
+    days = days[np.abs(days[:, None] - own).min(axis=1) > 1]
+    t = np.concatenate([own, days])
+    order = np.argsort(t)
+    return t[order], (order < n)
+
+
+def test_a_last_state_off_the_interval_is_left_out():
+    assert periods.sequence(MARS).tolist() == list(range(1690)) and periods.left_out(MARS).tolist() == [1690]
+    assert periods.step(MARS) == pytest.approx(380 * 184.948425, rel=1e-12)
+    w = periods.windows(MARS, selection(MARS))
+    assert (w.n, w.first, w.last) == (1690, 0, 1689) and w.dt == pytest.approx(70280.4015, rel=1e-12)
+    assert 1 / w.f.max() == pytest.approx(2 * 70280.4015, rel=1e-12)
+    for steps in (1, 379, 381, 700):           # however far from the interval it is
+        t = np.append(MARS[:-1], MARS[-2] + steps * 184.948425)
+        assert periods.left_out(t).tolist() == [1690], steps
+
+
+def test_states_of_another_series_between_them_are_left_out():
+    t, own = with_days()
+    assert (~own).sum() > 40 and np.array_equal(periods.sequence(t), np.flatnonzero(own))
+    t = np.append(t, t[-1] + 1000.0)           # and a last one too
+    assert np.array_equal(periods.left_out(t), np.append(np.flatnonzero(~own), t.size - 1))
+    rounded = np.round(np.sort(np.append(np.arange(250) * 21081.6, np.arange(1, 60) * 88_775.0)))
+    assert periods.sequence(rounded).size == 250 and periods.step(rounded) == pytest.approx(21081.6, rel=1e-5)
+
+
+@pytest.mark.parametrize("times", [MARS, with_days()[0]], ids=["last", "between"])
+@pytest.mark.parametrize("more", [{}, dict(window=48)], ids=["whole", "windows"])
+def test_an_oscillation_is_found_as_it_is_in_true_time(times, more):
+    """Sampled at every saved time, the ones left out too: amplitude, phase in the middle of what is read, and power."""
+    w = periods.windows(times, selection(times, **more))
+    cycles, A, phase = 6, 3.0, 0.7
+    x = 280 + A * np.cos(2 * np.pi * cycles / w.length * (times - w.middle) + phase)
+    Z, power = transform(x, w)
+    assert Z[:, at(w, cycles)] == pytest.approx(np.full(w.starts.size, A * np.exp(1j * phase)), rel=1e-9)
+    assert power[:, at(w, cycles)] == pytest.approx(np.full(w.starts.size, A ** 2 / 3), rel=1e-9)
+    spoiled = x.copy()
+    spoiled[periods.left_out(times)] = np.nan
+    assert np.array_equal(transform(spoiled, w)[0], Z), "nothing of the others is read"
+    assert w.centres == pytest.approx(times[w.starts] + (w.n - 1) / 2 * w.dt) and w.middle == (times[w.first] + times[w.last]) / 2
+
+
+def test_a_range_of_time_takes_its_states_on_the_interval():
+    t, own = with_days()
+    a, b = 21, 120
+    w = periods.windows(t, selection(t, dict(role="reduce", op="mean", first=a, last=b)))
+    assert np.array_equal(w.states, np.flatnonzero(own)[(np.flatnonzero(own) >= a) & (np.flatnonzero(own) <= b)])
+    for i in range(t.size):                    # a slice: the window whose middle is nearest in time, or the first or last one
+        w = periods.windows(t, selection(t, dict(role="fixed", index=float(i)), dict(role="fixed", value=1 / DAY), window=21))
+        inside = min(max(t[i], t[own][10]), t[own][-11])
+        assert abs(w.centres[0] - inside) <= w.dt / 2 * (1 + 1e-9)
+
+
+def test_there_is_no_sequence_across_a_gap_nor_of_a_few_states():
+    gap = np.delete(T, 7)
+    assert periods.sequence(gap).tolist() == list(range(7, N - 1)), "the longer part"
+    fluxes = np.concatenate([[0], *(s + 380 * np.arange(5) for s in (320_720, 413_820, 499_320, 568_100)), [641_856]]) * 184.948425
+    with pytest.raises(SelectionError, match="even intervals"):         # of the same run: at most five in a row
+        periods.sequence(fluxes)
+    assert periods.left_out(fluxes).size == 0
+    assert periods.sequence(np.concatenate([np.arange(30) * DAY, 30 * DAY + np.arange(50) * HOUR])).tolist() == list(range(30, 80))
+    assert periods.sequence(np.sort(np.append(T, T[3]))).size == N, "a time that is there twice counts once"
+
+
+@pytest.mark.parametrize("times", [MARS, with_days()[0]], ids=["last", "between"])
+def test_the_window_reaches_every_state_and_says_what_is_left_out(times):
+    s = State(dataclasses.replace(BEN2, times=times), "temperature")
+    s.value["time"] = float(times.size - 1)
+    assert s.selection()["time"]["index"] == times.size - 1 and "left out" not in wording.description(s, None)
+    assert np.array_equal(display.axis_spec(s.info, dict(time=dict(role="x", first=0, last=times.size - 1)), "time")["positions"], times)
+    assert s.set_frequency(True) == "" and s.info.times is times
+    off = periods.left_out(times)
+    for role in ("mean", "slice"):
+        s.set_role("time", role)
+        w = periods.windows(times, s.selection())
+        assert (w.n, w.dt) == (s.states, pytest.approx(s.dt, rel=1e-9)) and s.span == times.size - off.size
+    assert f"{off.size} uneven state" in wording.description(s, None) and f"{s.span} of {times.size} saved states" in wording.left_out_text(s)
+    s.set_role("time", "mean")
+    s.set_range("time", 1, 0.0)                # no room for a window: the range stays
+    assert s.trange == [0, times.size - 1]
+    assert s.set_frequency(False) == "" and s.role["time"] == "slice"
+
+
+def test_the_states_left_out_are_listed():
+    assert periods.states_text(np.array([3, 7, 8, 9, 12])) == "3, 7 to 9, 12"
+    assert periods.states_text(np.arange(0, 20, 2), 3) == "0, 2, 4 and 7 more"
+    assert wording.left_out_text(State(BEN2)) == ""
+
+
+def test_the_command_line_opens_a_run_whose_last_state_is_off(seen, monkeypatch):
+    from tropoi.representation.visual.gpu_viewer import launch
+    monkeypatch.setattr(launch, "describe", lambda path: dataclasses.replace(W5, times=np.append(W5.times[:-1], W5.times[-2] + 600.0)))
+    run = ["viewer", str(EXAMPLES / "W5.trop"), "--quantity", "zeta", "--slice"]
+    assert main([*run, "frequency=2h"]) == 0, "the shortest period, of twice the interval"
+    s = seen["state"]
+    assert s.states == W5.times.size - 1 and periods.windows(s.info.times, s.selection()).last == W5.times.size - 2
 
 
 # -- the coordinate --------------------------------------------------------------------

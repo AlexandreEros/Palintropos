@@ -50,9 +50,13 @@ Coherence, over K windows, is |<X R*>|^2 / (<|X|^2> <|R|^2>) with the series R o
 two keep their phase and amplitude ratio from window to window. K windows of unrelated noise exceed
 1 - 0.05^(1 / (K - 1)) one time in twenty (Goodman 1957; Carter 1987, Proc. IEEE 75, 236). Windows that overlap
 count for fewer: Welch (1967, IEEE Trans. Audio Electroacoust. 15, 70) gives how many.
+
+All of this needs states at even intervals. Where a run has others too, its last state or a second series of them, only the longest
+even sequence without a gap is read (:func:`sequence`), each state at its own time, and nothing is interpolated.
 """
 from __future__ import annotations
 
+import functools
 import math
 from dataclasses import dataclass
 
@@ -67,6 +71,7 @@ VALUES = ("power", "amplitude", "coherence", "signal")
 #: how far a state may lie from an even axis, as a share of the spacing: stored times are rounded, some to whole
 #: seconds. The phase it is given is then wrong by pi times this at most (0.18 degrees), at the shortest period
 EVEN = 1e-3
+BETWEEN = 4                    # the step of an even sequence is looked for between states up to so many apart
 
 
 def spacing(times) -> float:
@@ -80,6 +85,90 @@ def spacing(times) -> float:
         raise SelectionError("frequencies need saved states at even intervals: "
                              f"these are {d.min():.6g} to {d.max():.6g} s apart")
     return float(step)
+
+
+def sequence(times) -> np.ndarray:
+    """Which of the saved states frequencies are found from, as indices in ``times``: all of them where they are evenly spaced, else
+    the longest sequence of them that is, without a gap (the first of equals). A SelectionError where it is too short."""
+    times = np.asarray(times, dtype=np.float64)
+    kept, _ = _sequence(times.tobytes())
+    if kept.size < LEAST:
+        spacing(times)                         # says why
+    return kept
+
+
+def step(times) -> float:
+    """The spacing (s) of the states frequencies are found from; of a run without frequencies the mean one, or 1."""
+    _, every = _sequence(np.asarray(times, dtype=np.float64).tobytes())
+    if every is not None:
+        return every
+    return float(times[-1] - times[0]) / (times.size - 1) if times.size > 1 and times[-1] > times[0] else 1.0
+
+
+def left_out(times) -> np.ndarray:
+    """The saved states that are in no frequency, as indices in ``times``; none of a run that has no frequencies at all."""
+    kept, every = _sequence(np.asarray(times, dtype=np.float64).tobytes())
+    return np.setdiff1d(np.arange(times.size), kept) if every is not None else np.zeros(0, dtype=int)
+
+
+def states_text(states, most=None) -> str:
+    """The saved states ``states`` by number, "3, 7 to 9"; ``most``: so many of these parts, and how many states there are more."""
+    parts = np.split(states, np.flatnonzero(np.diff(states) > 1) + 1)
+    shown = parts if most is None or len(parts) <= most else parts[:most]
+    more = sum(p.size for p in parts[len(shown):])
+    return ", ".join(f"{p[0]}" + f" to {p[-1]}" * (p.size > 1) for p in shown) + f" and {more} more" * (more > 0)
+
+
+@functools.lru_cache(maxsize=32)
+def _sequence(raw) -> tuple:
+    """(states, spacing) of :func:`sequence` in the float64 times ``raw``; no spacing where there is no such sequence."""
+    t = np.frombuffer(raw)
+    best = np.arange(t.size)
+    try:
+        return best, spacing(t)
+    except SelectionError:
+        best = best[:0]
+    if t.size < LEAST or not np.isfinite(t).all() or (np.diff(t) < 0).any():
+        return best, None
+    gaps = np.sort(np.concatenate([t[k:] - t[:-k] for k in range(1, BETWEEN + 1)]))
+    gaps = gaps[gaps > 0]
+    # A sequence of n states has n - 1 gaps of one length: the lengths are tried from the most frequent on, until none is left
+    # that could give a longer sequence than the one found
+    low, high = (np.searchsorted(gaps, gaps * (1 + s * 2 * EVEN), side) for s, side in ((-1, "left"), (1, "right")))
+    many = high - low
+    while many.size and many.max() + 1 > max(best.size, LEAST - 1):
+        i = int(many.argmax())
+        found = _longest(t, float(np.median(gaps[low[i]:high[i]])))
+        best = found if found.size > best.size else best
+        many[low[i]:high[i]] = 0
+    return best, spacing(t[best]) if best.size >= LEAST else None
+
+
+def _longest(t, gap) -> np.ndarray:
+    """The longest sequence of states about ``gap`` apart whose distances from an even axis differ by EVEN of it at most."""
+    after = np.searchsorted(t, t + gap)        # the state nearest to a gap later, where one is near
+    after = np.where((after == t.size) | (t + gap - t[after - 1] < t[np.minimum(after, t.size - 1)] - t - gap), after - 1, after)
+    linked, length = np.abs(t[after] - t - gap) <= 2 * EVEN * gap, np.ones(t.size, dtype=int)
+    for i in range(t.size - 1, -1, -1):
+        if linked[i]:
+            length[i] += length[after[i]]
+    chain = [int(length.argmax())]
+    while linked[chain[-1]]:
+        chain.append(int(after[chain[-1]]))
+    chain = np.array(chain)
+    if chain.size < LEAST:
+        return chain
+    k = np.arange(chain.size)
+    slope = np.polyfit(k, t[chain] - t[chain[0]], 1)[0]
+    off, a, first, last = t[chain] - t[chain[0]] - slope * k, 0, 0, 0
+    if np.ptp(off) <= EVEN * slope:
+        return chain
+    for b in range(chain.size):                # the longest stretch that stays within it
+        while np.ptp(off[a:b + 1]) > EVEN * slope:
+            a += 1
+        if b - a > last - first:
+            first, last = a, b
+    return chain[first:last + 1]
 
 
 def taper(n) -> np.ndarray:
@@ -185,8 +274,7 @@ class Windows:
     """The windows and frequencies of one selection."""
     n: int                       # states in a window
     dt: float                    # s between them
-    first: int                   # the saved states read, first to last
-    last: int
+    states: np.ndarray           # the saved states read, evenly spaced: those between first and last, less any that are not
     starts: np.ndarray           # first state of each window
     centres: np.ndarray          # s, the middle of each
     f: np.ndarray                # 1/s
@@ -197,6 +285,19 @@ class Windows:
     hidden: tuple = ()           # the window's own frequencies below and above the range of an axis, where it adds them up
 
     @property
+    def first(self) -> int:
+        return int(self.states[0])
+
+    @property
+    def last(self) -> int:
+        return int(self.states[-1])
+
+    @property
+    def places(self) -> np.ndarray:
+        """Where in ``states`` each window starts."""
+        return np.searchsorted(self.states, self.starts)
+
+    @property
     def length(self) -> float:
         """The time a window covers (s)."""
         return self.n * self.dt
@@ -204,7 +305,7 @@ class Windows:
     @property
     def overlap(self) -> float:
         k = self.starts.size
-        return max(0.0, 1 - (self.starts[-1] - self.starts[0]) / (k - 1) / self.n) if k > 1 else 0.0
+        return max(0.0, 1 - (self.places[-1] - self.places[0]) / (k - 1) / self.n) if k > 1 else 0.0
 
     def kind(self, value) -> str:
         """Which of :func:`rows` give ``value``."""
@@ -242,27 +343,32 @@ class Windows:
 def windows(times, sel) -> Windows:
     """What ``sel`` takes. ``sel["window"]`` is the states of a window (absent: the whole range); ``sel["frequency"]``
     is fixed at ``value`` (1/s; 0: the mean), or has ``first`` and ``last`` (absent: every frequency of the window; 0 stands
-    for the mean too). ``sel["detrend"]``: less their mean and line. The windows of a signal have an odd number of states."""
+    for the mean too). ``sel["detrend"]``: less their mean and line. The windows of a signal have an odd number of states.
+    Of the states in the range, those of :func:`sequence` are read."""
     t, part, signed = sel["time"], sel["frequency"], directed(sel)
     S = times.size
     a, b = (0, S - 1) if t["role"] == "fixed" else (int(t.get("first", 0)), int(t.get("last", S - 1)))
     if not 0 <= a <= b < S:
         raise SelectionError("saved time range out of range")
-    dt, N = spacing(times[a:b + 1]), b - a + 1
+    states = sequence(times)
+    states = states[(states >= a) & (states <= b)]
+    dt, N = spacing(times[states]), states.size
     n = min(int(sel.get("window") or N), N)
     signal = sel.get("value") == "signal"
     if n < LEAST - signal:                     # the shortest, less the state that makes its number odd
         raise SelectionError(f"a window needs at least {LEAST} saved states")
     n -= signal and 1 - n % 2                  # its middle is a saved state
     if t["role"] == "fixed":
-        starts = np.array([min(max(round(float(t["index"]) - (n - 1) / 2), a), b - n + 1)])
+        now = np.interp(float(t["index"]), np.arange(S), times)
+        starts = np.array([min(max(round(np.interp(now, times[states], np.arange(N)) - (n - 1) / 2), 0), N - n)])
     elif t["role"] == "reduce":                # as many as overlap by half, spread over the range; at least two, one
         k = 1 if n == N else max(1 + (N - n) // (n // 2), 2)              # at each end, where one leaves states out
-        starts = np.rint(np.linspace(a, b - n + 1, k)).astype(int)
+        starts = np.rint(np.linspace(0, N - n, k) + states[0]).astype(int) - states[0]
     else:
         if n == N:
             raise SelectionError("the window is as long as the range: a shorter one can move along the time axis")
-        starts = np.arange(a, b - n + 2, 1 if signal else -(-(N - n + 1) // PLACES))         # a signal is read at every state
+        starts = np.arange(0, N - n + 1, 1 if signal else -(-(N - n + 1) // PLACES))         # a signal is read at every state
+    starts = states[starts]
     detrend, f, hidden = bool(sel.get("detrend")), grid(n, dt, sel), ()
     if part["role"] == "fixed":
         v = float(part["value"])
@@ -276,7 +382,7 @@ def windows(times, sel) -> Windows:
         f = f[between(f, part["first"], part["last"])]
         if f.size == 0:
             raise SelectionError("no frequency of this window lies in the range: a longer window has more")
-    return Windows(n, dt, a, b, starts, times[starts] + (n - 1) / 2 * dt, f, signed, float(times[a] + times[b]) / 2,
+    return Windows(n, dt, states, starts, times[starts] + (n - 1) / 2 * dt, f, signed, float(times[states[0]] + times[states[-1]]) / 2,
                    detrend, summed(sel), hidden)
 
 
@@ -313,5 +419,5 @@ def check(sel, linear=True) -> None:
             raise SelectionError("coherence needs a reference point")
 
 
-__all__ = ["LEAST", "MEAN", "VALUES", "Windows", "between", "chance", "check", "frequencies", "grid", "has_mean", "rows",
-           "senses", "signal_row", "slowest", "spacing", "taper", "windows"]
+__all__ = ["LEAST", "MEAN", "VALUES", "Windows", "between", "chance", "check", "frequencies", "grid", "has_mean", "left_out", "rows",
+           "senses", "sequence", "signal_row", "slowest", "spacing", "states_text", "step", "taper", "windows"]

@@ -499,8 +499,12 @@ east for f > 0. The variance of m = 0, which has no direction, is divided equall
 
 **What it cannot tell.**
 
-- The saved states must be evenly spaced, to a thousandth of the spacing: times that a file rounds to whole seconds pass, and the
-  phase is then wrong by 0.2° at most. The fluxes of a run with a few snapshots have no frequencies, and the panel says so.
+- Frequencies need states at even intervals, to a thousandth of the interval: times that a file rounds to whole seconds pass, and the
+  phase is then wrong by 0.2° at most. Where a run has others too, such as its last state or a second series of snapshots, frequencies use
+  the longest even sequence without a gap, each state at its own time; nothing is interpolated. The states left out stay in every other
+  plot. The menu of frequency lists them, the line above the plot counts them, and the terminal gives them all when the run is
+  loaded. After a gap, or a change of interval, it is the part with more states that is used. A sequence needs 8 states: the fluxes of
+  a run with a few snapshots have no frequencies, and the panel says so.
 - An oscillation faster than twice the interval between saved states appears at a slower, false period. Nothing in
   the saved states shows that it does.
 - Whether a slow change is a trend, or part of a cycle longer than the window. Both are at the longest periods.

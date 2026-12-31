@@ -65,7 +65,8 @@ class Host:
 def transformed(x, w, value):
     """(window, frequency, ...) of the series ``x`` (state, ...): complex amplitude, or power."""
     B = w.rows(value)
-    out = np.stack([np.tensordot(B, x[s - w.first:s - w.first + w.n], axes=(2, 0)) for s in w.starts])
+    x = x[w.states]
+    out = np.stack([np.tensordot(B, x[s:s + w.n], axes=(2, 0)) for s in w.places])
     Z = out[:, :, 0] - 1j * out[:, :, 1]
     shape = (1, -1) + (1,) * (Z.ndim - 2)
     if value == "power":
@@ -104,7 +105,7 @@ def check_native(eng, info, qid, log):
     level = 0 if grid.levels is None else grid.levels.size // 2
     x = sum(sign * array[:, variable, level].real.astype(np.float64) for variable, sign in grid.planes)
     sel = dict(quantity=qid, time=dict(role="reduce", op="mean", first=0, last=grid.times.size - 1), latitude=dict(role="y"),
-               longitude=dict(role="x"), frequency=dict(role="fixed", value=7.3 / (grid.times.size * periods.spacing(grid.times))),
+               longitude=dict(role="x"), frequency=dict(role="fixed", value=7.3 / (grid.times.size * periods.step(grid.times))),
                vertical=dict(role="none") if grid.levels is None else dict(role="fixed", level=level))
     want = transformed(x, periods.windows(grid.times, sel), "amplitude")[0, 0]
     got = whole(eng, sel, None)
@@ -136,7 +137,7 @@ def check_signal(eng, info, here, flat, map_, points, log):
     S = info.times.size
     n = max(S // 4, periods.LEAST + 1)
     n -= 1 - n % 2
-    f = periods.frequencies(n, periods.spacing(info.times), detrend=True)
+    f = periods.frequencies(n, periods.step(info.times), detrend=True)
     a, b = (f[0] + f[1]) / 2, (f[2] + f[3]) / 2
     middle = S // 3 + n // 2
     log(f"signals in windows of {n} states, about state {middle}:")
@@ -158,14 +159,14 @@ def check_signal(eng, info, here, flat, map_, points, log):
         x = np.stack([eng.fetch(eng.evaluate({**base, "time": dict(role="fixed", index=middle - n // 2 + i)}, points)[0]) for i in range(n)])
         h = periods.taper(n)[:, None, None]
         X = np.fft.rfft(h * (x.astype(np.float64) - (h * x).sum(axis=0) / h.sum()), axis=0)
-        k = np.fft.rfftfreq(n, periods.spacing(info.times))
+        k = np.fft.rfftfreq(n, periods.step(info.times))
         X[(k < a) | (k > b)] = 0
         log(f"    the band against numpy.fft {misfit(band, np.fft.irfft(X, n, axis=0)[n // 2])}")
 
 
 def check_beyond(eng, info, vert, every, points, log):
     """The cells beyond a range of power, with its sum, against the sum over every period of the window."""
-    S, dt = info.times.size, periods.spacing(info.times)
+    S, dt = info.times.size, periods.step(info.times)
     log("power beyond a range, with the sum over it, against the sum of every period:")
     n = max(S // 4, periods.LEAST)
     first, last = 1.5 / (n * dt), 3.5 / (n * dt)
@@ -185,11 +186,11 @@ def check_external(info, log):
     """The output of another model: its native values at one level, on its own nodes and rows."""
     arch = GpuArchive(info, log=lambda *_: None)
     eng = Engine(arch)
-    log(f"{info.run_id}: {info.times.size} saved states {periods.spacing(info.times) / DAY:.5g} days apart")
+    log(f"{info.run_id}: {info.times.size} saved states {periods.step(info.times) / DAY:.5g} days apart")
     names = [q for q in ("temperature", "u", "v", "wind_speed", "surface_temperature", "lw_up") if TWINS[q] in info.grids]
     for own in names:
         qid, grid = TWINS[own], info.grids[TWINS[own]]
-        S, dt = grid.times.size, periods.spacing(grid.times)
+        S, dt = grid.times.size, periods.step(grid.times)
         level = 0 if grid.levels is None else grid.levels.size // 2
         with External(info.root) as z:
             x = np.concatenate([np.array(part[:, level], dtype=np.float64) for part in z.quantity(own)])
@@ -217,14 +218,15 @@ def check_external(info, log):
 def check_archive(info, log):
     arch = GpuArchive(info, log=lambda *_: None)
     eng = Engine(arch)
-    S, k = info.times.size, (info.nlev or 1) // 2
+    kept, k = periods.sequence(info.times), (info.nlev or 1) // 2
+    S = kept.size                          # of the states frequencies are found from
     host, points = Host(arch, k), dict(latitude=LAT, longitude=LON)
-    dt = periods.spacing(info.times)
+    dt = periods.step(info.times)
     here = {q.id for q in available(info)}
-    log(f"{info.run_id}: {S} saved states {dt / DAY:.4g} days apart")
+    log(f"{info.run_id}: {S} of {info.times.size} saved states, {dt / DAY:.4g} days apart")
     vert = dict(role="fixed", level=k) if info.nlev else dict(role="none")
     flat = lambda q: vert if q not in ("ln_ps", "surface_pressure") else dict(role="none")      # noqa: E731
-    every, map_ = dict(role="reduce", op="mean", first=0, last=S - 1), dict(latitude=dict(role="y"), longitude=dict(role="x"))
+    every, map_ = dict(role="reduce", op="mean", first=int(kept[0]), last=int(kept[-1])), dict(latitude=dict(role="y"), longitude=dict(role="x"))
     f0 = 7.3 / (S * dt)                    # between two frequencies of the window
     at = dict(role="fixed", value=f0)
 
@@ -252,7 +254,7 @@ def check_archive(info, log):
         log(f"  {qid}: mean against the time mean {misfit(got, plain)}")
         for value in ("amplitude", "power") if "geopotential" not in qid else ():        # the host has none of it
             sel = {**base, "frequency": dict(role="fixed", value=0.6 / (S * dt)), "value": value}
-            z, explained = least_squares(host.field(qid), 0.6)
+            z, explained = least_squares(host.field(qid)[kept], 0.6)
             v = whole(eng, sel, points) if value == "amplitude" else eng.fetch(eng.evaluate(sel, points)[0]).astype(np.float64)
             log(f"    {value} against least squares: {misfit(v, z if value == 'amplitude' else explained)}")
 
@@ -276,7 +278,7 @@ def check_archive(info, log):
     n = max(periods.LEAST, S // 4)
     log(f"windows of {n} states of {qid}:")
     base = dict(quantity=qid, vertical=vert, window=n, value="power")
-    sel = dict(base, time=dict(role="y", first=0, last=S - 1), frequency=dict(role="x"), latitude=dict(role="fixed", value=LAT[22]),
+    sel = dict(base, time=dict(role="y", first=int(kept[0]), last=int(kept[-1])), frequency=dict(role="x"), latitude=dict(role="fixed", value=LAT[22]),
                longitude=dict(role="fixed", value=LON[7]))
     w = periods.windows(info.times, sel)
     got = eng.fetch(eng.evaluate(sel, points)[0])
@@ -333,7 +335,7 @@ def check_archive(info, log):
                                           frequency=dict(role="x", first=0.05 / dt, last=0.1 / dt)), big, "power"),
              ("the same with what lies beyond", dict(quantity=qid, vertical=vert, time=every, latitude=dict(role="y"), longitude=dict(role="reduce", op="mean"),
                                                      frequency=dict(role="x", first=0.05 / dt, last=0.1 / dt, beyond=True)), big, "power"),
-             ("spectrogram of a point", dict(quantity=qid, vertical=vert, window=half, time=dict(role="x", first=0, last=S - 1),
+             ("spectrogram of a point", dict(quantity=qid, vertical=vert, window=half, time=dict(role="x", first=int(kept[0]), last=int(kept[-1])),
                                              frequency=dict(role="y"), latitude=dict(role="fixed", value=60.0), longitude=dict(role="fixed", value=0.0)), big, "power")]
     if "kinetic_energy" in here:
         small = {c: v[::2] for c, v in big.items()}
@@ -352,7 +354,7 @@ def check_archive(info, log):
             took.append((time.perf_counter() - t0) * 1e3)
         log(f"  {name}: first {took[0]:.1f}, then {np.median(took[1:]):.1f}")
     try:
-        eng.evaluate(dict(quantity=qid, vertical=vert, time=dict(role="x", first=0, last=S - 1), frequency=at, value="power",
+        eng.evaluate(dict(quantity=qid, vertical=vert, time=dict(role="x", first=int(kept[0]), last=int(kept[-1])), frequency=at, value="power",
                           latitude=dict(role="fixed", value=0.0), longitude=dict(role="fixed", value=0.0)))
     except SelectionError as err:
         log(f"refused as it should be: {err}")
