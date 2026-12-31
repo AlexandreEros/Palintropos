@@ -1,0 +1,44 @@
+extends = "dev-mars-gray-mola"
+description = "dev-mars-gray-mola at T21L25 without a boundary-layer scheme: Rayleigh drag near the surface instead of the FHZ06 stress and vertical diffusion, FP32 leapfrog steps, and a state every sixth of a sol for two Martian years."
+
+[terrain]
+# the same elevation file and preparation as the T42 terrain, at T21
+path = "terrain/mars-mola-t21"
+
+[physics]
+# No turbulent diffusion of momentum or heat: only the surface exchange below,
+# dry adjustment and the resolved flow move heat upward from the ground.
+boundary_layer = false
+# Rayleigh drag of Held & Suarez (1994), BAMS 75, 1825, with their numbers:
+# 1.157e-5 s^-1 (1 per 86400 s) at the surface, falling linearly in sigma to
+# zero at 0.7. They are Earth's idealized values and are not fitted to Mars or
+# to any wind speed.
+drag = {kind = "held_suarez", k_f_per_day = 1.0, sigma_b = 0.7}
+# The implicit bulk heat exchange is inherited unchanged. Its coefficient is
+# still the simplified Monin-Obukhov formula of Frierson, Held & Zurita-Gotor
+# (2006), equations 12-14, with Mars's roughness.
+
+[discretization]
+l_max = 22
+retained_truncation = 21
+nlat = 32
+nlon = 64
+
+[integration]
+# FP32 leapfrog steps with the mean surface pressure held; the column physics
+# stays in FP64. Not validated for Mars against FP64.
+precision = "single"
+
+[output]
+# 1/6 of a mean solar day: the daily cycle has 6 states and the half-daily one
+# 3. The 4th and 5th harmonics of the day fold onto the 2nd and the 1st.
+state_interval_steps = 80
+# fluxes of the first state and of two sols from each equinox and solstice of
+# the second year (Ls 0, 90, 180, 270)
+radiation_steps = [
+    0,
+    320960, 321040, 321120, 321200, 321280, 321360, 321440, 321520, 321600, 321680, 321760, 321840,
+    413760, 413840, 413920, 414000, 414080, 414160, 414240, 414320, 414400, 414480, 414560, 414640,
+    499440, 499520, 499600, 499680, 499760, 499840, 499920, 500000, 500080, 500160, 500240, 500320,
+    568000, 568080, 568160, 568240, 568320, 568400, 568480, 568560, 568640, 568720, 568800, 568880,
+]

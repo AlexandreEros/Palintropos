@@ -23,6 +23,9 @@ software, never a planetary result:
 
 ### Added
 
+- **development** — **Mars without a boundary-layer scheme**: `tropoi run dev-mars-gray-mola-drag`, T21 with
+  25 levels, Rayleigh drag near the surface, FP32 steps and a state every sixth of a sol for two
+  Martian years ([measurements](docs/validation/gray-mars-drag/README.md)).
 - **development** — **Mars with gray radiation over MOLA topography**: `tropoi run dev-mars-gray-mola`,
   two Martian years at T42 with 25 levels. Radiative runs take a prepared terrain (`[terrain]`),
   start in balance with it, and keep it in the run and its capsule. `tropoi terrain prepare`
@@ -210,6 +213,9 @@ software, never a planetary result:
 
 ### Changed
 
+- **The FHZ06 boundary layer is classified as experimental**: an opt-in scheme derived for Earth, not
+  a default for new planetary experiments. A run that uses it says so when it starts. Its physics, the
+  definitions that use it (THAI, `dev-mars-gray-mola`) and every configuration hash are unchanged.
 - **The top sponge and the boundary-layer depth no longer rest on Isca** (GPL-3.0). The
   sponge's source is Polvani & Kushner (2002), para. 24; its expression, the formula as
   printed there, is unchanged, and its rates and signature equal those recorded by THAI

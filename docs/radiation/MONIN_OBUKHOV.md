@@ -1,7 +1,8 @@
 # The Monin–Obukhov surface layer
 
 An opt-in alternative to the FHZ06 surface layer
-(`tropoi.physics.surface.drag_coefficient`). FHZ06 remains the default.
+(`tropoi.physics.surface.drag_coefficient`). FHZ06 remains the default surface
+layer of a run that has one. The boundary-layer scheme they both serve is itself experimental and opt-in.
 
 Status: implemented and tested. No built-in experiment selects it; a document
 can (§6).

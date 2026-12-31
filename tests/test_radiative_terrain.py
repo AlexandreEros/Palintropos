@@ -51,6 +51,21 @@ def test_the_mars_definition_finds_its_terrain_from_any_directory(tmp_path, monk
     assert solar == pytest.approx(cfg.insolation["spin"]["mean_solar_day"], abs=0.01)
 
 
+def test_the_drag_variant_has_no_boundary_layer_and_resolves_the_day():
+    base, cfg = configure(MARS), configure("dev-mars-gray-mola-drag")
+    assert cfg.boundary_layer is None and "boundary_layer" not in cfg.to_dict()
+    assert cfg.drag == {"kind": "held_suarez", "k_f_per_day": 1.0, "sigma_b": 0.7}
+    assert (cfg.l_max, cfg.retained_truncation, cfg.precision) == (22, 21, "single")
+    # nothing else of the physics differs, the implicit heat exchange included
+    for name in ("sensible", "convection", "sponge", "longwave", "shortwave", "insolation",
+                 "surface", "frictional_heating", "vertical", "dt", "stop"):
+        assert getattr(cfg, name) == getattr(base, name), name
+    sol = cfg.insolation["spin"]["mean_solar_day"]
+    assert cfg.state_every_steps * cfg.dt == pytest.approx(sol / 6, rel=1e-14)
+    # the fluxes belong to states that are saved
+    assert all(s % cfg.state_every_steps == 0 for s in cfg.radiation_steps)
+
+
 def test_terrain_is_identified_by_its_content_and_a_flat_run_does_not_mention_it(tmp_path):
     a = _terrain(tmp_path / "a", lmax=43, cut=42)
     b = _terrain(tmp_path / "elsewhere", lmax=43, cut=42)

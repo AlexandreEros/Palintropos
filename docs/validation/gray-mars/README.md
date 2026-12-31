@@ -12,13 +12,13 @@ measurements of a gray model, not a validation against Mars. No pass or fail cri
 | Outgoing thermal radiation, W/m² | 107.649 | 107.581 |
 | Net at the top, W/m² | −0.094 | −0.029 |
 | Net into the ground, W/m² | −0.068 | −0.034 |
-| Mean surface temperature, K | 198.4 | 198.6 |
+| Mean surface temperature, K | 198.0 | 197.9 |
 | Energy residual, W/m² | −0.0035 | −0.0035 |
 | Strongest wind anywhere, m/s | 254 (day 504) | 221 (day 1160) |
 | Coldest and warmest air, K | 89.9, 295.6 | 90.1, 301.7 |
 
-The first five rows are means over whole orbits of every step; the rest come from samples
-once a day (`analyse.txt`), which can miss an extreme. Year 2 is 0.17 K warmer at the surface by the orbit means.
+The first four rows are means over whole orbits of every step; the rest come from samples
+once a day (`analyse.txt`), which can miss an extreme. At the same season, year 2 is 0.05 K cooler at the surface.
 At the solstices the zonal-mean westerly jet of the winter hemisphere reaches 141–142 m/s.
 
 **Limits**

@@ -62,6 +62,13 @@ units of the process that consumes them, `drag.k_f_per_day` for example. The
 shared sections use unit-suffixed names (`temperature_k`, `radius_m`).
 `physics.<process> = false` switches a process off.
 
+`physics.boundary_layer` (the K-profile scheme of Frierson, Held & Zurita-Gotor 2006, FHZ06) is
+experimental and opt-in. Its closure and constants were derived for Earth, and a new planetary
+experiment does not need it: `physics.drag = {kind = "held_suarez", k_f_per_day = ..., sigma_b = ...}`
+with `physics.convection` costs far less. `dev-mars-gray-mola-drag` is an example. `physics.sensible` is
+separate from it: the exchange of heat with the ground works without a boundary layer, though its
+coefficient also comes from FHZ06.
+
 Durations are a number of seconds or `"<number> <unit>"` with `s`, `min`,
 `h` or `d` (86 400 s, a unit and not a planet's day). The Held–Suarez and
 radiative models still count durations and reporting intervals in whole

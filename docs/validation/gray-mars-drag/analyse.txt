@@ -1,0 +1,45 @@
+samples 1374 last day 1373.0
+mean_ps first/last/min/max 666.1097891300175 666.109789107712 666.1097889511918 666.1097892719201 change % -3.3486213801836584e-09
+mean_ps                      year 1 mean 666.11  year 2 mean 666.11  y2 range 666.11 .. 666.11
+mean_surface_temperature     year 1 mean 197.48  year 2 mean 197.39  y2 range 187.82 .. 206.01
+absorbed_stellar             year 1 mean 107.56  year 2 mean 107.56  y2 range 89.562 .. 130.35
+olr                          year 1 mean 107.66  year 2 mean 107.6  y2 range 89.935 .. 130.52
+toa_net_down                 year 1 mean -0.099889  year 2 mean -0.036419  y2 range -0.68517 .. 0.94549
+surface_net                  year 1 mean -0.080263  year 2 mean -0.0401  y2 range -0.6226 .. 0.58898
+substrate_energy_rate        year 1 mean -0.08006  year 2 mean -0.040063  y2 range -0.6226 .. 0.58898
+sensible                     year 1 mean 3.951  year 2 mean 3.9625  y2 range 3.3346 .. 5.3686
+energy_kinetic               year 1 mean 74495  year 2 mean 75267  y2 range 47115 .. 1.2378e+05
+energy_rate                  year 1 mean -0.013515  year 2 mean 0.00050654  y2 range -0.50179 .. 0.66117
+system_energy_residual       year 1 mean -0.0030256  year 2 mean -0.0031077  y2 range -0.0059522 .. 0.00078249
+energy_residual              year 1 mean -0.0030256  year 2 mean -0.0031077  y2 range -0.0059522 .. 0.00078249
+substrate_energy_residual    year 1 mean 5.6617e-15  year 2 mean 5.8812e-16  y2 range -1.8142e-12 .. 1.7078e-12
+max_abs_u                    year 1 219.91 (day 542)  year 2 210.12 (day 1181)
+max_wind_bottom              year 1 143.3 (day 482)  year 2 132.1 (day 1157)
+t_min                        year 1 89.882 (day 318)  year 2 87.42 (day 971)
+t_max                        year 1 274.54 (day 537)  year 2 276.18 (day 1264)
+substrate_skin_min           year 1 90.786 (day 291)  year 2 88.563 (day 967)
+substrate_skin_max           year 1 304.29 (day 505)  year 2 304.04 (day 1200)
+mean_surface_temperature     year 2 minus year 1, same season: mean -0.085374 rms 0.50124
+olr                          year 2 minus year 1, same season: mean -0.063097 rms 0.34604
+max_abs_u                    year 2 minus year 1, same season: mean 0.41195 rms 13.547
+energy_kinetic               year 2 minus year 1, same season: mean 770.61 rms 5411.6
+year 1: residual -0.0030256 = energy of the added air -4.6323e-12 + the rest -0.0030256 W/m2; mean p_s 4.0247e-09 Pa per year by linear fit
+year 2: residual -0.0031077 = energy of the added air -3.0274e-11 + the rest -0.0031077 W/m2; mean p_s -8.6903e-10 Pa per year by linear fit
+
+8022 states, sols 0.3 to 1337.2
+1 per sol                        rms T [K] at levels 2, 12, 20, 24: 2.549  1.608  4.229  16.143 | ln p_s: 0.9676 %
+2 per sol                        rms T [K] at levels 2, 12, 20, 24: 1.524  0.401  1.204  2.471 | ln p_s: 0.5113 %
+0.5 per sol (between the lines)  rms T [K] at levels 2, 12, 20, 24: 0.130  0.081  0.118  0.079 | ln p_s: 0.0347 %
+1.5 per sol (between the lines)  rms T [K] at levels 2, 12, 20, 24: 0.078  0.016  0.032  0.052 | ln p_s: 0.0056 %
+rms of all variation, same levels [K]: 11.35  16.34  21.50  28.48 | ln p_s 3.352 %
+
+states 8022 sols 1337.0 frequency spacing 1/sol 0.0007479431563201197
+1 per sol: peak / median within 0.1 per sol 5288.190475579845 peak at 1.0
+2 per sol: peak / median within 0.1 per sol 17353.025214439946 peak at 2.0
+strongest weather periods, sols [5.9955157  5.96875    6.02252252 6.21860465 5.94222222]
+bump 8.304347826086957 4.547619047619048 share of variance: seasonal <0.02 0.6974893094582187  0.02-0.9 0.17105855445612098  1 per sol 0.08799136108135049  2 per sol 0.026459915697106096
+
+check: mean of the second year's states against the run's own time mean of u: rms 0.048 of 23.0 m/s
+northern summer solstice (Ls 90°) states 199 max 138 min -90 m/s
+southern summer solstice (Ls 270°) states 140 max 143 min -109 m/s
+states 8023 Ls 0.1 to 720.0; Ts 89.1 to 248.1 K; 1/sol 0.80-1.39 %, 2/sol 0.51-0.64 %, between 0.070-0.874 %
