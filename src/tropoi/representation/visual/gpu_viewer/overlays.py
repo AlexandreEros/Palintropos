@@ -68,6 +68,8 @@ def refusal(quantity: str, sel) -> str:
     """Why the plot of ``sel`` cannot carry its quantity's lines; empty when it can."""
     if quantity not in LINES:
         return "this quantity has no lines of its own"
+    if "anomaly" in sel:
+        return "these lines are of the whole field, not of its zonal anomaly"
     if "frequency" in sel:
         return "lines follow a field at one time, not its oscillations"
     if directed(sel) or {sel[c]["role"] for c in ("latitude", "longitude")} != {"x", "y"}:

@@ -73,6 +73,10 @@ NO_QUADRATURE = "this archive's native grid is not Gaussian, so no horizontal me
 #: ``sel["weighting"]``: horizontal means weighted by surface pressure (the mass of a sigma layer
 #: per unit area is p_s dsigma / g), for quantities on sigma levels of a PE archive
 SURFACE_PRESSURE = "surface_pressure"
+#: ``sel["anomaly"]``: the values less their mean round each parallel at the same time and level, X' = X - [X]
+ZONAL = "zonal"
+ALONG_LEVELS = ("departures from the zonal mean are taken along native levels: on such a surface a parallel can meet the "
+                "ground, and then has no mean")
 
 FN_FIRST, FN_EXP, FN_HYPOT, FN_PRESSURE, FN_DENSITY, FN_AFFINE, FN_KE, FN_SUM = range(8)
 
@@ -93,6 +97,8 @@ class Quantity:
     column: bool = False         # its first row is the hydrostatic sum over the levels below
     listed: bool = True          # offered as a quantity of its own (False: only as an overlay)
     colours: str = "magnitude"   # the map of its values (theme.colour_map) where they do not lie about zero
+    eddy: bool = False           # formed of the zonal anomalies of its parts, at each time, before any reduction
+    factors: tuple = ()          # the two quantities whose zonal anomalies it is the product of
 
 
 #: Helmholtz parts of the wind (psi from zeta; chi from delta, zero in a BVE archive).
@@ -130,6 +136,13 @@ QUANTITIES = {q.id: q for q in (
     # the conservative wind grad chi: the wind stage with an absent, hence zero, streamfunction
     Quantity("u_div", "Eastward conservative wind", "u", "m s⁻¹", CONSERVATIVE, FN_FIRST, True, True, True, 1, listed=False),
     Quantity("v_div", "Northward conservative wind", "v", "m s⁻¹", CONSERVATIVE, FN_FIRST, True, True, True, 2, listed=False),
+    Quantity("eddy_momentum_flux", "Eddy momentum flux", "u′v′", "m² s⁻²", WIND, FN_FIRST, False, True, True, eddy=True,
+             factors=("u", "v")),
+    Quantity("eddy_heat_flux", "Eddy heat flux", "v′T′", "K m s⁻¹", (*WIND, ("scalar", "temperature")), FN_FIRST, False, True,
+             True, eddy=True, factors=("v", "temperature")),
+    Quantity("eddy_kinetic_energy", "Eddy kinetic energy", "½(u′² + v′²)", "m² s⁻²", WIND, FN_KE, False, True, False, 3, eddy=True),
+    Quantity("eddy_temperature_variance", "Eddy temperature variance", "T′²", "K²", (("scalar", "temperature"),), FN_FIRST, False,
+             True, eddy=True, factors=("temperature", "temperature")),
     *(Quantity(i, name, symbol, units, (), FN_FIRST, False, levels, signed, grid=i, colours="temperature" if units == "K" else "magnitude")
       for i, name, symbol, units, levels, signed in (
           ("surface_temperature", "Surface temperature", "Tₛ", "K", False, False),
@@ -184,6 +197,15 @@ def unavailable(info, qid) -> str:
         if faces is None or faces.size != info.nlev + 1 or faces[0] != 0 or faces[-1] != 1:
             return "the hydrostatic sum needs σ interfaces from 0 to 1"
     return ""
+
+
+def no_anomaly(info, qid) -> str:
+    """Why quantity ``qid`` has no zonal anomaly on a grid here; empty when it has. Of what is linear in the coefficients
+    it is the part of the orders m > 0; of anything else the mean round a parallel is that of the native longitudes."""
+    q = QUANTITIES[qid]
+    if q.eddy:
+        return "it is made of zonal anomalies already"
+    return "" if q.linear or info.quadrature else "this archive's native grid has no parallels to take a mean round"
 
 
 def available(info) -> list[Quantity]:
@@ -262,6 +284,10 @@ NOT_SPECTRAL = dict(
     free_surface_geopotential="geopotential is φ plus the terrain's: see the spectrum of φ",
     density="density is not a spectral field",
     layer_depth="layer thickness is affine in φ: see φ",
+    eddy_kinetic_energy="it is the sum of the kinetic energy of the orders from 1: see kinetic energy",
+    eddy_temperature_variance="its zonal mean is the sum of the power of temperature over the orders from 1: see temperature",
+    eddy_momentum_flux="it is a product of two fields, with no coefficients of its own here",
+    eddy_heat_flux="it is a product of two fields, with no coefficients of its own here",
     **{q.id: "saved on the grid, not as spherical-harmonic coefficients"
        for q in QUANTITIES.values() if q.grid is not None},
 )
@@ -271,7 +297,7 @@ def round_parallels(qid) -> str:
     """Why a quantity has no waves round a parallel here; empty when it has: its Fourier coefficients along longitude follow from
     the stored ones where it is linear in them, the wind's two components included, and so does the kinetic energy of each order."""
     q = QUANTITIES[qid]
-    if q.grid is not None:
+    if q.grid is not None or q.eddy:
         return NOT_SPECTRAL[qid]
     if q.linear or q.fn == FN_KE:
         return ""
