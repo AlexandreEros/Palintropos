@@ -207,6 +207,8 @@ class State:
             if self.window is not None:        # a window of the same length
                 self.window = max(int(round(self.window * was / self.dt)), periods.LEAST)
             self.rng["frequency"] = self._clipped(self.rng["frequency"], 0.5 / was)
+            if self.periodic:
+                self._room()
         lv, was = new.full_levels, old.full_levels
         if lv is not None and not (was is not None and np.array_equal(lv, was)):
             if new.vertical != old.vertical and {new.vertical, old.vertical} <= {"σ", *SURFACES} and was is not None:
@@ -491,7 +493,13 @@ class State:
             self.chosen.update(frequency="slice" if t == "reduce" else t, time="reduce")
             self._swap_places()
         self.op["time"] = "mean"
+        self._room()
         self.settle()
+
+    def _room(self):
+        """Oscillations are found in the whole run where the range of time holds too few states for a window."""
+        if self.sampled(self.trange).size < periods.LEAST:
+            self.trange = [0, self.info.times.size - 1]
 
     def _fold(self):
         f, self.chosen["frequency"] = self.chosen["frequency"], "none"

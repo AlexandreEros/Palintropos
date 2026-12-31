@@ -171,7 +171,7 @@ def left_out_text(s) -> str:
     if not out.size:
         return ""
     when = f", at {s.clock.text(times[out[0]])}" if out.size == 1 else ""
-    return (f"Uses {times.size - out.size} of {times.size} saved states, {s.clock.length(s.dt)} apart. Not at that interval, so left out: "
+    return (f"Uses {times.size - out.size} of {times.size} saved states, {s.clock.length(s.dt)} apart. Left out, being off that interval or past a gap: "
             f"state{'s' * (out.size > 1)} {periods.states_text(out, 6)}{when}.")
 
 
@@ -295,7 +295,7 @@ def description(s, plan, head=True) -> str:
 def wave_notes(s) -> list:
     """What the values of an oscillation are, where the plot alone does not say it."""
     w, off = periods.windows(s.info.times, s.selection()), periods.left_out(s.info.times).size
-    out = [f"{off} uneven state{'s' * (off > 1)} left out"] * (off > 0)
+    out = [f"{off} of {s.info.times.size} states left out"] * (off > 0)
     if s.signal:
         return out + ["less mean and trend"] * s.detrend
     if any(s.role[c] == "reduce" and s.op[c] == "mean" and s.coord(c) == c for c in ("vertical", "latitude", "longitude")):

@@ -610,11 +610,20 @@ def test_the_window_reaches_every_state_and_says_what_is_left_out(times):
         s.set_role("time", role)
         w = periods.windows(times, s.selection())
         assert (w.n, w.dt) == (s.states, pytest.approx(s.dt, rel=1e-9)) and s.span == times.size - off.size
-    assert f"{off.size} uneven state" in wording.description(s, None) and f"{s.span} of {times.size} saved states" in wording.left_out_text(s)
+    assert f"{off.size} of {times.size} states left out" in wording.description(s, None) and f"{s.span} of {times.size} saved states" in wording.left_out_text(s)
     s.set_role("time", "mean")
     s.set_range("time", 1, 0.0)                # no room for a window: the range stays
     assert s.trange == [0, times.size - 1]
     assert s.set_frequency(False) == "" and s.role["time"] == "slice"
+
+
+def test_a_range_without_room_for_a_window_becomes_the_whole_run():
+    after_gap = np.append(T, T[-1] + 10 * DAY + np.arange(9) * HOUR)
+    for times, ends in ((after_gap, [N, N + 8]), (T, [3, 5])):
+        s = State(dataclasses.replace(BEN2, times=times), "temperature")
+        s.trange = list(ends)
+        assert s.set_frequency(True) == "" and s.trange == [0, times.size - 1]
+        assert periods.windows(times, s.selection()).n == s.states and wording.description(s, None)
 
 
 def test_the_states_left_out_are_listed():

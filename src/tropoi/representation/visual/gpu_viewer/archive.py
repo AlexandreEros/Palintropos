@@ -356,7 +356,7 @@ class GpuArchive:
                 f"complex64 ({free / 2**20:.0f} MiB free)")
         off = periods.left_out(info.times)
         if off.size:
-            log(f"frequencies use {S - off.size} of {S} saved states, {periods.step(info.times):.10g} s apart; off that interval and left out: "
+            log(f"frequencies use {S - off.size} of {S} saved states, {periods.step(info.times):.10g} s apart; left out, being off that interval or past a gap: "
                 f"{periods.states_text(off)}")
         if nbytes > 0.7 * free:
             raise MemoryError(f"{info.label} needs {nbytes / 2**20:.0f} MiB of device memory")
