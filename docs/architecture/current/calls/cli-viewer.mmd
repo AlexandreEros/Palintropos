@@ -54,6 +54,7 @@ flowchart LR
         n_tropoi_orepresentation_ovisual_ogpu__viewer_oarchive_ogauss__nodes["gauss#95;nodes()"]
         n_tropoi_orepresentation_ovisual_ogpu__viewer_oarchive_ois__run["is#95;run()"]
         n_tropoi_orepresentation_ovisual_ogpu__viewer_oarchive_olabel__of["label#95;of()"]
+        n_tropoi_orepresentation_ovisual_ogpu__viewer_oarchive_oretained["retained()"]
     end
     subgraph g_tropoi_orepresentation_ovisual_ogpu__viewer_ocanvas["representation.visual.gpu#95;viewer.canvas"]
         n_tropoi_orepresentation_ovisual_ogpu__viewer_ocanvas_oCanvas{{"Canvas"}}
@@ -210,6 +211,7 @@ flowchart LR
     n_tropoi_orepresentation_ovisual_ogpu__viewer_oarchive_o__describe__capsule -->|instantiate| n_tropoi_orepresentation_ovisual_ogpu__viewer_oarchive_oGridField
     n_tropoi_orepresentation_ovisual_ogpu__viewer_oarchive_o__describe__capsule --> n_tropoi_orepresentation_ovisual_ogpu__viewer_oarchive_ogauss__nodes
     n_tropoi_orepresentation_ovisual_ogpu__viewer_oarchive_o__describe__capsule --> n_tropoi_orepresentation_ovisual_ogpu__viewer_oarchive_olabel__of
+    n_tropoi_orepresentation_ovisual_ogpu__viewer_oarchive_o__describe__capsule --> n_tropoi_orepresentation_ovisual_ogpu__viewer_oarchive_oretained
     n_tropoi_orepresentation_ovisual_ogpu__viewer_oarchive_o__describe__capsule --> n_tropoi_orepresentation_ovisual_ogpu__viewer_oclock_osky__of
     n_tropoi_orepresentation_ovisual_ogpu__viewer_oarchive_o__describe__capsule --> n_tropoi_orepresentation_ovisual_ogpu__viewer_oterrain_ocapsule__terrain
     n_tropoi_orepresentation_ovisual_ogpu__viewer_oarchive_ocandidates --> n_tropoi_orepresentation_oarchive_oexternal_ois__external
@@ -221,6 +223,7 @@ flowchart LR
     n_tropoi_orepresentation_ovisual_ogpu__viewer_oarchive_odescribe -->|instantiate| n_tropoi_orepresentation_ovisual_ogpu__viewer_oarchive_oArchiveInfo
     n_tropoi_orepresentation_ovisual_ogpu__viewer_oarchive_odescribe --> n_tropoi_orepresentation_ovisual_ogpu__viewer_oarchive_o__describe__capsule
     n_tropoi_orepresentation_ovisual_ogpu__viewer_oarchive_odescribe --> n_tropoi_orepresentation_ovisual_ogpu__viewer_oarchive_olabel__of
+    n_tropoi_orepresentation_ovisual_ogpu__viewer_oarchive_odescribe --> n_tropoi_orepresentation_ovisual_ogpu__viewer_oarchive_oretained
     n_tropoi_orepresentation_ovisual_ogpu__viewer_oarchive_odescribe --> n_tropoi_orepresentation_ovisual_ogpu__viewer_oclock_oconfiguration__of
     n_tropoi_orepresentation_ovisual_ogpu__viewer_oarchive_odescribe --> n_tropoi_orepresentation_ovisual_ogpu__viewer_oclock_osky__of
     n_tropoi_orepresentation_ovisual_ogpu__viewer_oarchive_odescribe --> n_tropoi_orepresentation_ovisual_ogpu__viewer_oexternal_odescribe__external

@@ -3485,6 +3485,10 @@
         },
         {
           "kind": "method",
+          "name": "_zero_above"
+        },
+        {
+          "kind": "method",
           "name": "free"
         },
         {
