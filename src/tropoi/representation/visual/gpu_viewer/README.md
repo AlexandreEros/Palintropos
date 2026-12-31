@@ -596,7 +596,8 @@ three hues side by side.
 
 - *Whole run:* the range over all values of the slice that has the track. For a field this is
   12 coarse samples (48 of a frequency), so an unsampled extreme can saturate. For a line it is
-  every saved state or native level, unless that exceeds 16 M samples.
+  every saved state or native level, unless that exceeds 16 M samples. A plot without a slice has nothing
+  that moves: its limits are its own.
 - *This frame:* the range of each frame.
 - *Manual:* the typed minimum and maximum. Typing either one selects this
   mode; clearing one returns to *Whole run*.

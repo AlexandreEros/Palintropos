@@ -203,6 +203,8 @@ class Frames:
         if d["mode"] == "manual":
             return d["manual"]
         active = s.track
+        if active is None and not s.waves and not s.periodic:       # nothing moves: the frame is the whole range, and exact
+            return None
         cs = coordinates(sel)
         persp = (st["archive"], sel["quantity"], active, options(sel), s.info.vertical) + tuple(
             (c, sel[c]["role"], sel[c].get("op"), sel[c].get("first"), sel[c].get("last"),
