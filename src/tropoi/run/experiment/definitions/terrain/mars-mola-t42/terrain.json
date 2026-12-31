@@ -2,18 +2,18 @@
   "format": "tropoi.prepared_terrain",
   "version": 1,
   "label": "Mars (MOLA MEGDR), T42",
-  "digest": "sha256:0f4eda10d7862edf67f024d989263f82908fcee38796b03e90cbb34527be5a5e",
+  "digest": "sha256:9024e7728998f765a5ae7cffcf8c58c520835aeac0d029f2bf96119dfb5ecbbe",
   "planet": {
     "version": 1,
     "construction": "oblate_volumetric_mean",
     "radius_convention": "reference_radius_m is the equatorial radius; the dynamical radius is the derived volumetric-mean radius of the first-order rotational oblate spheroid (PlanetaryParameters(mass, equatorial_radius, sidereal_day))",
-    "reference_radius_m": 3389499.4200000004,
-    "sidereal_day_s": 88642.44,
-    "mass_kg": 5.972e+24,
+    "reference_radius_m": 3396188.97,
+    "sidereal_day_s": 88642.66320000001,
+    "mass_kg": 6.416914e+23,
     "derived": {
-      "dynamical_radius_m": 3389222.102454156,
-      "angular_velocity_rad_s": 7.088235959185674e-05,
-      "oblateness": 0.0002454299200903846
+      "dynamical_radius_m": 3393585.8675514776,
+      "angular_velocity_rad_s": 7.088218111185524e-05,
+      "oblateness": 0.0022976705022538404
     }
   },
   "discretization": {
@@ -74,7 +74,7 @@
     "units": "m",
     "description": "resolved bottom-topography surface elevation h_s (metres); the surface geopotential is phi_s = gravity * h_s"
   },
-  "created_utc": "2026-12-31T08:36:49.341547+00:00",
+  "created_utc": "2026-12-31T09:11:04.183908+00:00",
   "software": {
     "package": "palintropos",
     "version": null

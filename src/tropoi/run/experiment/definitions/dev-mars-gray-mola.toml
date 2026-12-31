@@ -110,20 +110,20 @@ stop = {kind = "orbits", orbits = 2}
 
 [output]
 precision = "single"
-# every ten hours of local time: five sols sample every second hour of the day,
-# and the harmonics of the thermal tide stay apart
-state_interval_steps = 200
+# every 19 hours of local time, so that 19 sols sample each hour of the day; the
+# 1690 states fit in the GPU viewer on a 2 GB card
+state_interval_steps = 380
 # the ground below its skin is in the checkpoints
 ground = false
 checkpoint_interval = "10 d"
 keep_checkpoints = 3
 keep_final_checkpoint = true
-# fluxes of the first state and of two sols from each equinox and solstice of the
-# second year (Ls 0, 90, 180, 270)
+# fluxes of the first state and of four sols from each equinox and solstice of
+# the second year (Ls 0, 90, 180, 270)
 radiation_steps = [
     0,
-    320800, 321000, 321200, 321400, 321600,
-    413800, 414000, 414200, 414400, 414600,
-    499400, 499600, 499800, 500000, 500200,
-    568000, 568200, 568400, 568600, 568800,
+    320720, 321100, 321480, 321860, 322240,
+    413820, 414200, 414580, 414960, 415340,
+    499320, 499700, 500080, 500460, 500840,
+    568100, 568480, 568860, 569240, 569620,
 ]

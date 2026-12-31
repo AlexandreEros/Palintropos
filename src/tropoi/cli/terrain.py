@@ -147,6 +147,10 @@ def add_prepare_arguments(parser: argparse.ArgumentParser) -> None:
              "in Earth radii (default: %(default)s). The coefficients do not "
              "depend on it.")
     model.add_argument(
+        "--mass-earth-units", type=float, default=1.0,
+        help="Planet mass in Earth masses; recorded with the terrain "
+             "(default: %(default)g).")
+    model.add_argument(
         "--day-hours", type=float, default=DEFAULT_DAY_HOURS,
         help="Rotation period recorded with the terrain, in hours (default: "
              "%(default)s).")
@@ -282,7 +286,8 @@ def run_prepare(args: argparse.Namespace) -> int:
     try:
         planet = PlanetSpec.earth_like(
             day_hours=args.day_hours,
-            radius_earth_units=args.radius_earth_units)
+            radius_earth_units=args.radius_earth_units,
+            mass_earth_units=args.mass_earth_units)
         disc = DiscretizationSpec.gauss_latlon(args.lmax, nlat, nlon)
     except (SpecificationError, ValueError) as err:
         return _fail(str(err))

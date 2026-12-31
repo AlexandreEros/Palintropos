@@ -511,8 +511,8 @@ The same without Python, here for the shipped terrain of
 
 ```bash
 tropoi terrain prepare --elevation mola/megt_4ppd.nc --lmax 43 --nlat 64 --nlon 128 \
-    --solver pe --l-cut 42 --smoothing 0.5 --radius-earth-units 0.53202 \
-    --day-hours 24.6229 --label "Mars (MOLA MEGDR), T42" --out terrain/mars-mola-t42
+    --solver pe --l-cut 42 --smoothing 0.5 --radius-earth-units 0.53307 \
+    --mass-earth-units 0.10745 --day-hours 24.622962 --label "Mars (MOLA MEGDR), T42" --out terrain/mars-mola-t42
 ```
 
 `--l-cut` is the band limit. `tropoi run pe` needs the default,
