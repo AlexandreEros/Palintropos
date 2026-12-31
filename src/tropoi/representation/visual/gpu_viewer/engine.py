@@ -1738,8 +1738,7 @@ class Engine:
         if "frequency" in sel:
             run, args = self._waves, (sel, points)
         elif QUANTITIES[sel["quantity"]].plane:
-            from . import planes
-            run, args = planes.evaluate, (self, sel, points, interpolate_time)
+            run, args = self._plane, (sel, points, interpolate_time)
         elif QUANTITIES[sel["quantity"]].grid is not None:
             return self._gridded(sel, points, interpolate_time, plan)
         elif sel.get("domain") == "spectral":
@@ -1759,6 +1758,11 @@ class Engine:
             self.stream.synchronize()
             cp.get_default_memory_pool().free_all_blocks()
             return run(*args)
+
+    def _plane(self, sel, points=None, interpolate_time=False):
+        """A streamfunction of the flow in the plane of the plot."""
+        from . import planes
+        return planes.evaluate(self, sel, points, interpolate_time)
 
     def _waves(self, sel, points=None):
         """The oscillations of a quantity."""

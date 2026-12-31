@@ -184,5 +184,9 @@ function = "tropoi.representation.visual.gpu_viewer.frames.render_png"
 reason = "headless render of one selection, used by tools/spectral_gpu_viewer (png); no workflow starts here"
 
 [[excluded]]
+function = "tropoi.representation.visual.gpu_viewer.helmholtz.transports"
+reason = "the transports that a streamfunction stands for, the inverse of the solver; called by its tests and tools/spectral_gpu_viewer (circulation)"
+
+[[excluded]]
 function = "tropoi.numerics.cuda_libraries.install"
 reason = "import hook installed by the package initializer (tropoi/__init__.py), which finds pip's CUDA libraries when CuPy is imported; no workflow starts here"
