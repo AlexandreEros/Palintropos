@@ -626,6 +626,15 @@ def test_the_longest_even_part_is_found_beside_a_drifting_one():
     assert kept.size >= 101 and kept[-1] == slower.size - 1 and periods.spacing(slower[kept]) == pytest.approx(1.0015, rel=1e-4)
 
 
+@pytest.mark.parametrize("n", [11, 101])
+def test_rounded_times_are_as_even_beside_another_state_as_alone(n):
+    t = np.round(np.arange(n) * 600.4)
+    assert periods.spacing(t) and periods.sequence(np.append(t, t[-1] + 60)).tolist() == list(range(n))
+    for a in range(n - periods.LEAST + 1):     # nor does a range of them lose its frequencies
+        w = periods.windows(t, selection(t, dict(role="reduce", op="mean", first=a, last=a + periods.LEAST - 1)))
+        assert w.n == periods.LEAST and w.dt == periods.step(t)
+
+
 def test_a_range_without_room_for_a_window_becomes_the_whole_run():
     after_gap = np.append(T, T[-1] + 10 * DAY + np.arange(9) * HOUR)
     for times, ends in ((after_gap, [N, N + 8]), (T, [3, 5])):

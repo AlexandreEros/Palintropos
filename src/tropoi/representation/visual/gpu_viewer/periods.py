@@ -69,7 +69,8 @@ LEAST = 8                      # saved states in the shortest window
 PLACES = 240                   # places of a window along a time axis, at most
 VALUES = ("power", "amplitude", "coherence", "signal")
 #: how far a state may lie from an even axis, as a share of the spacing: stored times are rounded, some to whole
-#: seconds. The phase it is given is then wrong by pi times this at most (0.18 degrees), at the shortest period
+#: seconds. The phase it is given is then wrong by pi times this at most (0.18 degrees), at the shortest period;
+#: in a part of the run, by twice that
 EVEN = 1e-3
 BETWEEN = 4                    # the step of an even sequence is looked for between states up to so many apart
 
@@ -134,7 +135,7 @@ def _sequence(raw) -> tuple:
     gaps = gaps[gaps > 0]
     # A sequence of n states has n - 1 gaps of one length: the lengths are tried from the most frequent on, until none is left
     # that could give a longer sequence than the one found
-    low, high, first, last = (np.searchsorted(gaps, gaps * (1 + s * near), side) for near in (2 * EVEN, 1e-6)
+    low, high, first, last = (np.searchsorted(gaps, gaps * (1 + s * near), side) for near in (4 * EVEN, 1e-6)
                               for s, side in ((-1, "left"), (1, "right")))
     many, same = high - low, last - first      # as long within the tolerance, and as good as equal
     while many.size and many.max() + 1 > max(best.size, LEAST - 1):
@@ -150,7 +151,7 @@ def _longest(t, gap, best) -> np.ndarray:
     """The longest even sequence of states about ``gap`` apart, of every chain of such states; ``best`` where none is longer."""
     after = np.searchsorted(t, t + gap)        # the state nearest to a gap later, where one is near
     after = np.where((after == t.size) | (t + gap - t[after - 1] < t[np.minimum(after, t.size - 1)] - t - gap), after - 1, after)
-    linked, length = np.abs(t[after] - t - gap) <= 2 * EVEN * gap, np.ones(t.size, dtype=int)
+    linked, length = np.abs(t[after] - t - gap) <= 4 * EVEN * gap, np.ones(t.size, dtype=int)
     for i in range(t.size - 1, -1, -1):
         if linked[i]:
             length[i] += length[after[i]]
@@ -161,23 +162,23 @@ def _longest(t, gap, best) -> np.ndarray:
         chain = [int(i)]
         while linked[chain[-1]]:
             chain.append(int(after[chain[-1]]))
-        best = _even(t, np.array(chain), gap, best)
+        best = _even(t, np.array(chain), best)
     return best
 
 
-def _even(t, chain, gap, best) -> np.ndarray:
-    """The longest stretch of ``chain`` whose states lie within half of EVEN of a line through the first: then any two of them
-    make an axis from which none between them is off by more than EVEN. ``best`` where none is longer."""
-    x, near, every = t[chain], 0.499 * EVEN * gap, np.arange(1, chain.size)
+def _even(t, chain, best) -> np.ndarray:
+    """The longest stretch of ``chain`` that :func:`spacing` takes; ``best`` where none is longer. State k, a time d after its first,
+    is off the axis through the first and the last by EVEN of the step s at most: d / (k + EVEN) <= s <= d / (k - EVEN)."""
+    x, every, near = t[chain], np.arange(1, chain.size), EVEN * (1 - 1e-6)          # rounding does not decide
     for a in range(chain.size):
-        ahead = max(best.size, 1)              # so many states after the first make it longer than the best; more are read if they do
+        ahead = max(best.size, 1)              # so many states after the first make it longer than the best; more are read if they can
         while a + ahead < chain.size:
             k, d = every[:ahead], x[a + 1:a + 1 + ahead] - x[a]
-            fits = np.maximum.accumulate((d - near) / k) <= np.minimum.accumulate((d + near) / k)       # one spacing for all so far
-            n = 1 + (fits.size if fits.all() else int(fits.argmin()))
-            if n > best.size:
-                best = chain[a:a + n]
-            if n <= ahead or a + n == chain.size:
+            low, high = np.maximum.accumulate(d / (k + near)), np.minimum.accumulate(d / (k - near))
+            ends = np.flatnonzero((low <= d / k) & (d / k <= high))
+            if ends.size and ends[-1] + 2 > best.size:
+                best = chain[a:a + ends[-1] + 2]
+            if low[-1] > high[-1] or a + ahead + 1 == chain.size:      # no spacing serves them all, nor any more
                 break
             ahead = min(2 * ahead, chain.size - a - 1)
     return best
@@ -364,7 +365,9 @@ def windows(times, sel) -> Windows:
         raise SelectionError("saved time range out of range")
     states = sequence(times)
     states = states[(states >= a) & (states <= b)]
-    dt, N = spacing(times[states]), states.size
+    if states.size < LEAST:
+        spacing(times[states])                 # says so; that the states are even has been seen of the whole sequence
+    dt, N = step(times), states.size
     n = min(int(sel.get("window") or N), N)
     signal = sel.get("value") == "signal"
     if n < LEAST - signal:                     # the shortest, less the state that makes its number odd
