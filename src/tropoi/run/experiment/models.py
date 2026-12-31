@@ -472,6 +472,7 @@ def _held_suarez(document: Document, r: Reader) -> Resolved:
                           ("batched_transforms", "batched_transforms")):
         r.put(kw, f"discretization.{doc_key}", name)
     r.put(kw, "integration.step", "dt", duration_seconds)
+    r.put(kw, "integration.hold_mass", "hold_mass", _switch)
     for name in ("t_ref", "raw_nu", "raw_alpha", "damping_scheme", "precision", "startup_substeps",
                  "hyperdiffusion_order", "hyperdiffusion_reference_degree"):
         r.put(kw, f"integration.{name}", name)
@@ -663,6 +664,7 @@ def _radiative(document: Document, r: Reader) -> Resolved:
     for name in ("l_max", "retained_truncation", "nlat", "nlon", "vertical"):
         r.put(kw, f"discretization.{name}", name)
     r.put(kw, "integration.step", "dt", duration_seconds)
+    r.put(kw, "integration.hold_mass", "hold_mass", _switch)
     for name in ("t_ref", "raw_nu", "raw_alpha", "damping_scheme", "precision",
                  "hyperdiffusion_order"):
         r.put(kw, f"integration.{name}", name)

@@ -37,9 +37,9 @@ def _case_name(case):
 
 
 def _stepper(precision, *, damping="centred", physics=True, relaxation=False, mountain=False,
-             free=False):
+             free=False, hold_mass=False, quadrature="fine"):
     """One stepper two time levels into a run; ``free``: no damping or forcing."""
-    model = _model(mountain, True)
+    model = _model(mountain, True, quadrature)
     dampers, explicit = (), ()
     if not free:
         dampers = (rayleigh_sponge_damping(model.sigma.full_levels_array(), L_MAX + 1,
@@ -54,7 +54,7 @@ def _stepper(precision, *, damping="centred", physics=True, relaxation=False, mo
         model.tendency, SemiImplicitOperator.from_model(model, t_ref=300.0), DT,
         explicit_terms=explicit, dampers=dampers, damping_scheme=damping, startup_substeps=1,
         lagged_terms=(_Lagged(CUT),) if physics and not free else (), model=model,
-        precision=precision)
+        precision=precision, hold_mass=hold_mass)
     rng = np.random.default_rng(5)
     levels = []
     for _ in range(2):
@@ -78,7 +78,7 @@ def _fixed_fp64(**case):
 def _mean_ps(st, x=None):
     """The area mean of p_s that runs report."""
     from tropoi.temporal.column_coupling import global_energy
-    return global_energy(st._native.model, st.state if x is None else x, 9.8)[
+    return global_energy(st.tendency.__self__, st.state if x is None else x, 9.8)[
         "mean_surface_pressure"]
 
 
@@ -240,6 +240,48 @@ def test_the_mass_held_is_the_recorded_one_and_not_the_current_one(mode):
     del saved["precision"]["reference"]["log_mean_ps"]
     with pytest.raises(ValueError, match="log_mean_ps"):
         _stepper(mode).load_state_dict(saved)
+
+
+@pytest.mark.parametrize("quadrature", ["fine", "coarse"])   # the native step, the array form
+def test_fp64_holds_the_mass_and_changes_nothing_else(quadrature):
+    """One step with ``hold_mass`` is the step without it but for the global
+    mean of ln p_s; over many steps the mass stays, and drifts without it."""
+    case = dict(mountain=True, quadrature=quadrature)
+    held, loose = _stepper("double", hold_mass=True, **case), _stepper("double", **case)
+    assert (held._native is not None) == (quadrature == "fine")
+    start = _mean_ps(held)
+    for n in range(20):
+        held.step(), loose.step()
+        if n == 0:
+            change = held.state - loose.state
+            assert change[3 * K, 0, 0] != 0
+            change[3 * K, 0, 0] = 0.0
+            assert not cp.any(change)
+            assert not cp.any(held.x_prev - loose.x_prev)
+        assert abs(_mean_ps(held) / start - 1.0) < 1e-13
+    assert abs(_mean_ps(loose) / start - 1.0) > 1e-10
+
+
+def test_fp64_restarts_with_its_mass_bit_for_bit():
+    a = _stepper("double", hold_mass=True, mountain=True)
+    for _ in range(3):
+        a.step()
+    saved = _through_a_checkpoint(a)
+    b = _stepper("double", hold_mass=True, mountain=True)
+    b.load_state_dict(saved)
+    for _ in range(3):
+        a.step(), b.step()
+    assert a.state.get().tobytes() == b.state.get().tobytes()
+    assert a.state_dict()["log_mean_ps"] == b.state_dict()["log_mean_ps"]
+    with pytest.raises(ValueError, match="hold_mass"):
+        _stepper("double", mountain=True).load_state_dict(saved)
+    del saved["log_mean_ps"]
+    with pytest.raises(ValueError, match="hold_mass"):
+        b.load_state_dict(saved)
+    saved["log_mean_ps"] = None                 # a fork: the mass of the state it starts from
+    b.load_state_dict(saved)
+    b.step()
+    assert np.log(_mean_ps(b)) == pytest.approx(np.log(_mean_ps(a)), abs=1e-13)
 
 
 def test_double_and_control_have_no_fixer():

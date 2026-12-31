@@ -268,8 +268,8 @@ def test_thai_presets_are_the_recorded_experiments():
                       ("ben1", "dev-thai-ben1-lwck-heated-T21L40-9f8c776")):
         recorded = _thai_recorded(run)
         assert recorded["config"]["insolation"]["kind"] == "tidally_locked"
-        assert_same_experiment_apart_from_insolation(PRESETS[f"dev-thai-{case}"](),
-                                                     recorded["config"])
+        assert_same_experiment_apart_from_insolation(
+            PRESETS[f"dev-thai-{case}"]().with_(hold_mass=False), recorded["config"])
 
 
 def test_ben2_layer_linear_preset_is_a_distinct_opt_in_experiment():
@@ -285,7 +285,8 @@ def test_ben2_layer_linear_preset_is_a_distinct_opt_in_experiment():
     from insolation_migration import assert_same_experiment_apart_from_insolation
     assert ck.thermal_source == "linear"
     assert_same_experiment_apart_from_insolation(
-        ck, _thai_recorded("dev-thai-ben2-ck-heated-T21L40-809ffdd")["config"])
+        ck.with_(hold_mass=False),
+        _thai_recorded("dev-thai-ben2-ck-heated-T21L40-809ffdd")["config"])
     assert ll.thermal_source == "layer-linear"
     assert ll.experiment_id == "dev-thai-ben2-ck-layer-linear-heated-T21L40"
     d0, d1 = ck.to_dict(), ll.to_dict()
@@ -293,7 +294,8 @@ def test_ben2_layer_linear_preset_is_a_distinct_opt_in_experiment():
     replay = ll.with_(experiment_id=ck.experiment_id)
     assert replay == ck.with_(thermal_source="layer-linear")
     assert_same_experiment_apart_from_insolation(
-        replay, _thai_recorded("dev-thai-ben2-ck-heated-T21L40-9b2060c-layer-linear")["config"])
+        replay.with_(hold_mass=False),
+        _thai_recorded("dev-thai-ben2-ck-heated-T21L40-9b2060c-layer-linear")["config"])
     # Ben 1 keeps the historical source; switching it is a separate decision
     assert "dev-thai-ben1-ck-layer-linear" not in PRESETS
 

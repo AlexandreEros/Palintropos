@@ -485,6 +485,10 @@ class SemiImplicitLeapfrogStepper:
     transforms and column terms of the leapfrog steps in FP32, ``"single"`` also
     the state and its update. It needs the native step and is refused without it.
     The RK4 startup and the terms' own evaluations stay in FP64.
+
+    ``hold_mass`` keeps the area mean of p_s at that of the initial state: after
+    each step the global mean of ln p_s is shifted (SEMI_IMPLICIT.md §12). It
+    needs ``model``. The FP32 precisions always hold it, inside the native step.
     """
 
     scheme = "si_leapfrog"
@@ -501,7 +505,7 @@ class SemiImplicitLeapfrogStepper:
                  dampers: Sequence[Any] = (),
                  damping_scheme: str = "lagged",
                  lagged_terms: Sequence[Callable] = (), model=None,
-                 precision: str = "double"):
+                 precision: str = "double", hold_mass: bool = False):
         if not (math.isfinite(dt) and dt > 0):
             raise ValueError(f"dt must be finite and > 0, got {dt}")
         if not (0.0 <= raw_nu < 1.0):
@@ -540,6 +544,12 @@ class SemiImplicitLeapfrogStepper:
             raise ValueError(f"precision={precision!r} needs the native step: a model with "
                              "batched transforms on exact Gauss-Legendre product quadrature "
                              "(the lat-lon grid with product_quadrature 'fine')")
+        if hold_mass and model is None:
+            raise ValueError("hold_mass needs the model")
+        self._mass, self._log_mass = None, None
+        if hold_mass and self.precision == "double":
+            from tropoi.temporal.leapfrog_native import _MassFixer
+            self._mass = _MassFixer(model)
         self._x_prev = None
         self._x_curr = None
         self._t = 0.0
@@ -584,16 +594,21 @@ class SemiImplicitLeapfrogStepper:
         self._x_curr = y0.copy()
         if self.precision != "double":
             self._native.set_reference(None)
+        self._log_mass = None
         self._t = float(t0)
         self._n = 0
 
     def step(self) -> float:
         if self._x_curr is None:
             raise RuntimeError("SemiImplicitLeapfrogStepper.step() before initialize()")
+        if self._mass is not None and self._log_mass is None:
+            self._log_mass = float(self._mass.log_mean(self._x_curr[-1]))
         if self._x_prev is None:
             self._startup()
         else:
             self._leapfrog()
+        if self._mass is not None:
+            self._mass.apply(self._x_curr[-1], self._log_mass)
         self._t += self.dt
         self._n += 1
         return self._t
@@ -693,6 +708,8 @@ class SemiImplicitLeapfrogStepper:
                 "name": self.precision, "reference": self._native.reference,
                 "means": {k: getattr(x, "exact", None) for k, x in (
                     ("x_prev", self._x_prev), ("x_curr", self._x_curr))}}
+        if self._mass is not None:
+            data["log_mean_ps"] = self._log_mass
         return data
 
     def load_state_dict(self, d: dict[str, Any]) -> None:
@@ -728,6 +745,8 @@ class SemiImplicitLeapfrogStepper:
         if saved["name"] != self.precision:
             raise ValueError(f"state dict precision={saved['name']!r} differs from stepper "
                              f"precision={self.precision!r}")
+        if ("log_mean_ps" in d) != (self._mass is not None):
+            raise ValueError("the state dict and the stepper differ in hold_mass")
         step = int(d["step"])
         if d["x_curr"] is None:
             raise ValueError("state dict has no current state")
@@ -743,5 +762,7 @@ class SemiImplicitLeapfrogStepper:
                 if saved["means"][name] is not None:
                     setattr(self, f"_{name}", self._native.anomalies(d[name],
                                                                      saved["means"][name]))
+        if self._mass is not None:
+            self._log_mass = d["log_mean_ps"]   # None (a fork): the mass it starts with
         self._t = float(d["t"])
         self._n = step
