@@ -553,6 +553,11 @@ class Drive:
             assert s.quantity == "zeta" and not sent, "a click is taken, and no frame is started behind the late one"
         finally:
             frames.Frames.submit = submit
+        for _ in range(200):                       # a click while the real frame was under way has left a job of its own
+            if not st["todo"]:
+                break
+            self.draw(1)
+        assert not st["todo"], "a job left by a click is done once the frame before it is"
         from types import SimpleNamespace as NS
         flight, st["flight"], t = st["flight"], NS(done=False), time.perf_counter()
         for k in (key.L, key.A):                   # they use the GPU: each waits its turn
