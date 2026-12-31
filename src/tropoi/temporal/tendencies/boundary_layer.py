@@ -154,6 +154,13 @@ class BoundaryLayerDiffusion:
             return batch(coeffs)
         return cp_mod.stack([sh.inv_transform(c).real for c in coeffs])
 
+    def _analyze(self, sh, fields):
+        import cupy as cp_mod
+        batch = getattr(sh, "transform_batch", None)
+        if batch is not None:
+            return batch(fields)
+        return cp_mod.stack([sh.transform(f) for f in fields])
+
     def _winds(self, coeffs):
         """(u, v) of every level on the product grid, each (K, n_points).
 
@@ -277,15 +284,15 @@ class BoundaryLayerDiffusion:
 
         # Spectral tendencies: weak-form vector analysis for the momentum
         # rows, scalar analysis for temperature, both at the product cut.
+        # Each block of K levels is analyzed and copied at once, up to the cut.
         curl, div = m.so.vector_curl_div_spectral_batch(du / w, dv / w, truncate=False)
         out = xp.zeros_like(coeffs)
         shape = self._shape
-        for k in range(K):
-            out[k] = m._truncate(curl[k])
-            out[K + k] = m._truncate(div[k])
-            out[k, 0, :] = 0.0
-            out[K + k, 0, :] = 0.0
-            out[2 * K + k] = m._truncate(sh_p.transform((d_temp[k] / w).reshape(shape)))
+        n = m._trunc_cut + 1
+        out[:K, 1:n, :n] = xp.asarray(curl)[:, 1:n, :n]       # no global mean of vorticity
+        out[K:2 * K, 1:n, :n] = xp.asarray(div)[:, 1:n, :n]   # or divergence
+        out[2 * K:3 * K, :n, :n] = self._analyze(
+            sh_p, (d_temp / w).reshape((K,) + tuple(shape)))[:, :n, :n]
 
         # Area-mean kinetic-energy tendency (W m^-2, negative = removal, the
         # sign of every other sink) through the analyzed
