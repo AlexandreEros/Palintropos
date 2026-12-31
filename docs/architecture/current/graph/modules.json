@@ -1763,6 +1763,14 @@
         "module"
       ],
       "source": "tropoi.representation.visual.gpu_viewer.archive",
+      "target": "tropoi.representation.visual.gpu_viewer.periods"
+    },
+    {
+      "kind": "imports",
+      "scopes": [
+        "module"
+      ],
+      "source": "tropoi.representation.visual.gpu_viewer.archive",
       "target": "tropoi.representation.visual.gpu_viewer.surfaces"
     },
     {
@@ -8272,6 +8280,7 @@
       "stdlib_imports": [
         "__future__",
         "dataclasses",
+        "functools",
         "math"
       ],
       "third_party_imports": [

@@ -4760,8 +4760,16 @@
       "id": "tropoi.representation.visual.gpu_viewer.periods.Windows",
       "members": [
         {
+          "kind": "property",
+          "name": "first"
+        },
+        {
           "kind": "method",
           "name": "kind"
+        },
+        {
+          "kind": "property",
+          "name": "last"
         },
         {
           "kind": "property",
@@ -4770,6 +4778,10 @@
         {
           "kind": "property",
           "name": "overlap"
+        },
+        {
+          "kind": "property",
+          "name": "places"
         },
         {
           "kind": "method",
@@ -5122,6 +5134,10 @@
         },
         {
           "kind": "method",
+          "name": "_room"
+        },
+        {
+          "kind": "method",
           "name": "_swap_places"
         },
         {
@@ -5291,6 +5307,10 @@
         {
           "kind": "property",
           "name": "role"
+        },
+        {
+          "kind": "method",
+          "name": "sampled"
         },
         {
           "kind": "method",

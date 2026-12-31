@@ -124,7 +124,7 @@ class Frames:
         roles = [sel[c]["role"] for c in cs]
         free = next((a for a in ("y", "x") if a not in roles), None)
         runs = None
-        if active is not None and free is not None and not (active == "time" and s.periodic and s.states >= info.times.size):
+        if active is not None and free is not None and not (active == "time" and s.periodic and s.states >= s.span):
             ss = dict(sel)
             ss[active] = dict(role=free, first=0, last=info.times.size - 1) if active == "time" else dict(role=free)
             if active == "frequency":

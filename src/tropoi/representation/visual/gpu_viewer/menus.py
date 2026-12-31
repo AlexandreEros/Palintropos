@@ -17,7 +17,7 @@ from .layout import Box, middle
 from .state import DERIVED, EDDIES, FLUXES, STORED, SURFACE, here
 from .surfaces import SURFACES
 from .theme import COORDINATE, DIM, SOFT, TEXT
-from .wording import found, op_text, quantity_text, range_text, run_text, units
+from .wording import found, left_out_text, op_text, quantity_text, range_text, run_text, units
 
 PAD, LINE = 14, 28
 LIMITS = dict(sweep="Whole run", frame="This frame", manual="Manual")
@@ -186,6 +186,8 @@ def _coordinate(out, controls, c, boxes, rows):
                      f"{abs(f) * s.clock.unit.seconds:.3g} per {s.clock.length(s.clock.unit.seconds)[2:]}" + (", westward" if f < 0 else ", eastward") * s.directed + ".", TEXT)
         f = s.window_frac()
         out.slider("window", "Window", s.clock.length(s.states * s.dt), [(0.0, f)], [f], COORDINATE[c])
+        if left_out_text(s):
+            out.text(left_out_text(s))
         out.row(("whole:window", 110, Button("Automatic", s.window is None)), ("detrend", 170, Button("Remove mean and trend", s.detrend)))
         if s.directed:
             out.text("Positive frequency: the wave travels eastward (E). Negative: westward (W). Order m is never negative here.")
