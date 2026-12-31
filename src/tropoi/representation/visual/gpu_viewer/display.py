@@ -112,7 +112,7 @@ def axis_counts(info, sel, pixels: dict, budget: int = DEFAULT_BUDGET):
     want = math.prod(cont.values()) if cont else 1
     if want > allowed:
         f = (allowed / want) ** (1.0 / len(cont))
-        least = {"latitude": info.nlat, "longitude": info.nlon} if q.formed and len(cont) == 1 else {}       # as fine as the run
+        least = {"latitude": info.nlat, "longitude": info.nlon, "vertical": 4 * info.nlev} if q.formed else {}       # as fine as the run
         cont = {c: max(8, int(n * f), min(least.get(c, 0), n)) for c, n in cont.items()}
     return cont
 

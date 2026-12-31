@@ -189,3 +189,15 @@ def test_a_range_of_heights_or_pressures_is_written_in_their_unit(ben2, kind, pa
     s.rng["vertical"] = list(part)
     assert s.cut("vertical") and range_text(s, "vertical") == said
     assert f"only {said}" in description(s, None)
+
+
+@pytest.mark.parametrize("quantity", ["mass_streamfunction", "vertical_velocity"])
+def test_a_mean_over_a_long_run_is_never_coarser_than_the_run(ben2, quantity):
+    s = State(replace(ben2, times=np.arange(2000) * 3600.0))
+    s.ps, s.heights = (9e4, 1.1e5, 1e5), (0.0, 5e4, tuple(np.linspace(5e4, 10.0, ben2.nlev)))
+    s.set_quantity(quantity)
+    s.chosen.update(time="reduce", longitude="reduce", latitude="x", vertical="y")
+    s.op["time"] = s.op["longitude"] = "mean"
+    s.set_vertical("pressure")
+    counts = display.axis_counts(s.info, s.selection(), dict(x=800, y=480))
+    assert counts["latitude"] >= ben2.nlat and counts["vertical"] >= 2 * ben2.nlev
