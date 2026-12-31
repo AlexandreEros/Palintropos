@@ -7003,6 +7003,11 @@
     {
       "kind": "call",
       "source": "tropoi.representation.visual.gpu_viewer.columns.prepared",
+      "target": "tropoi.representation.visual.gpu_viewer.columns.at_one_longitude"
+    },
+    {
+      "kind": "call",
+      "source": "tropoi.representation.visual.gpu_viewer.columns.prepared",
       "target": "tropoi.representation.visual.gpu_viewer.columns.prepared"
     },
     {
@@ -7649,6 +7654,11 @@
       "kind": "call",
       "source": "tropoi.representation.visual.gpu_viewer.display.axis_counts",
       "target": "tropoi.representation.visual.gpu_viewer.display.expanded_count"
+    },
+    {
+      "kind": "call",
+      "source": "tropoi.representation.visual.gpu_viewer.display.axis_counts",
+      "target": "tropoi.representation.visual.gpu_viewer.display.mean_cost"
     },
     {
       "kind": "call",
@@ -10959,6 +10969,11 @@
       "kind": "call",
       "source": "tropoi.representation.visual.gpu_viewer.planes._Fields.__call__",
       "target": "tropoi.representation.visual.gpu_viewer.columns.fields"
+    },
+    {
+      "kind": "call",
+      "source": "tropoi.representation.visual.gpu_viewer.planes._Fields.__init__",
+      "target": "tropoi.representation.visual.gpu_viewer.columns.at_one_longitude"
     },
     {
       "kind": "call",
@@ -32205,6 +32220,13 @@
       "type": "function"
     },
     {
+      "id": "tropoi.representation.visual.gpu_viewer.columns.at_one_longitude",
+      "kind": "function",
+      "module": "tropoi.representation.visual.gpu_viewer.columns",
+      "qualname": "at_one_longitude",
+      "type": "function"
+    },
+    {
       "id": "tropoi.representation.visual.gpu_viewer.columns.below_weights",
       "kind": "function",
       "module": "tropoi.representation.visual.gpu_viewer.columns",
@@ -33035,6 +33057,13 @@
       "kind": "function",
       "module": "tropoi.representation.visual.gpu_viewer.display",
       "qualname": "log_ticks",
+      "type": "function"
+    },
+    {
+      "id": "tropoi.representation.visual.gpu_viewer.display.mean_cost",
+      "kind": "function",
+      "module": "tropoi.representation.visual.gpu_viewer.display",
+      "qualname": "mean_cost",
       "type": "function"
     },
     {
