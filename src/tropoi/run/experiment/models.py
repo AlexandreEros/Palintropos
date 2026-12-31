@@ -647,6 +647,42 @@ def _process(r: Reader, path: str):
     return value
 
 
+def _prepared_terrain(document: Document, r: Reader, kw: dict) -> Optional[pathlib.Path]:
+    """The saved terrain ``[terrain]`` names (``kind = "prepared"``, ``path``),
+    checked against the grid and truncation in ``kw``, whose
+    ``terrain_digest`` it sets; None for a flat surface. A relative path is
+    looked for from the current directory, then beside the documents the
+    experiment is made of."""
+    if not r.has("terrain") or r.get("terrain.kind", "flat") == "flat":
+        return None
+    if r.get("terrain.kind") != "prepared":
+        raise DocumentError("terrain.kind: the radiative model takes 'flat' or 'prepared' "
+                            "(a directory written by 'tropoi terrain prepare')")
+    from tropoi.representation.archive.prepared_terrain import (
+        PreparedTerrainError, is_prepared_terrain, load_prepared_terrain)
+    path = r.get("terrain.path")
+    if not isinstance(path, str):
+        raise DocumentError("terrain.path: the directory of the prepared terrain")
+    places = [pathlib.Path(path)] + [pathlib.Path(s["path"]).parent / path
+                                     for s in reversed(document.sources)]
+    found = next((p for p in places if is_prepared_terrain(p)), places[0])
+    try:
+        terrain = load_prepared_terrain(found)
+    except PreparedTerrainError as exc:
+        raise DocumentError(f"terrain.path: {exc}") from None
+    if terrain.discretization.lmax != kw.get("l_max"):
+        raise DocumentError(f"terrain.path: {found} was prepared for l_max "
+                            f"{terrain.discretization.lmax}, the run has {kw.get('l_max')}")
+    from tropoi.spatial.truncation import product_truncation_cut
+    cut = kw.get("retained_truncation") or product_truncation_cut(kw["l_max"])
+    if terrain.l_cut is None or terrain.l_cut > cut:
+        raise DocumentError(f"terrain.path: {found} has band limit {terrain.l_cut}; the run "
+                            f"retains degree {cut}, and what lies above it cannot be "
+                            "balanced (tropoi terrain prepare --l-cut)")
+    kw["terrain_digest"] = terrain.digest
+    return found
+
+
 def _radiative(document: Document, r: Reader) -> Resolved:
     from tropoi.run.radiative.config import RadiativeConfig
     kw: dict = {"experiment_id": _identity(document, r)}
@@ -688,6 +724,7 @@ def _radiative(document: Document, r: Reader) -> Resolved:
             kw["surface"] = _conductive_surface(surface)
         else:
             kw["surface"] = _renamed(surface, _SLAB_KEYS, "surface")
+    terrain = _prepared_terrain(document, r, kw)
     initial = dict(r.get("initial", {}))
     for doc_key, name, conv in (("perturbation_wind_m_s", "perturbation_wind", _number),
                                 ("perturbation_lmax", "perturbation_lmax", _count),
@@ -727,7 +764,7 @@ def _radiative(document: Document, r: Reader) -> Resolved:
         try:
             run = RadiativeRun(resolved.config, run_dir, allow_dirty=control.allow_dirty,
                                continue_from=control.continue_from,
-                               fork_from=control.fork_from)
+                               fork_from=control.fork_from, terrain=terrain)
         except (RunError, CheckpointError, NativeLibraryUnavailable) as exc:
             print(f"REFUSED: {exc}")
             return 2

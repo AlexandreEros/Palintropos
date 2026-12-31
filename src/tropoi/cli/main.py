@@ -1719,8 +1719,8 @@ def build_parser() -> argparse.ArgumentParser:
 
     # tropoi terrain prepare
     terrain_parser = commands.add_parser(
-        "terrain", help="Prepare terrain from an expression or a Python "
-                        "height function.",
+        "terrain", help="Prepare terrain from an expression, a Python height "
+                        "function or an elevation file.",
         description="Terrain preparation. 'tropoi terrain prepare --help' "
                     "lists the options.")
     terrain_cli.add_arguments(terrain_parser)

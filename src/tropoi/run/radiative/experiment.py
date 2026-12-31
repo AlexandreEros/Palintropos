@@ -18,6 +18,7 @@ Run directory layout::
                        (substrate_anomaly-*, surface_anomaly-*), and the
                        interface fluxes (radiation-s<step>.npy, one plane per
                        name in radiation.json)
+    terrain/           the prepared terrain, for a run over one
     series.json        daily scalars: energy, budget, fluxes, extrema
     means.npz          time-mean zonal means over the averaging window
     parent.json        a continuation only: the parent checkpoint and the
@@ -146,7 +147,7 @@ class RadiativeRun:
 
     def __init__(self, cfg: RadiativeConfig, run_dir, *, physics: bool = True,
                  allow_dirty: bool = False, log: Callable[[str], None] = print,
-                 continue_from=None, fork_from=None):
+                 continue_from=None, fork_from=None, terrain=None):
         import cupy as cp
         from tropoi.run.radiative.model import (build_boundary_layer, build_model,
                                                 build_physics, build_stepper, initial_state)
@@ -175,7 +176,8 @@ class RadiativeRun:
                 raise RunError(f"{rd} holds a different experiment "
                                f"({stored.get('config_sha256')}); refusing to mix")
 
-        self.model = build_model(cfg)
+        topography_lm = self._keep_terrain(terrain)
+        self.model = build_model(cfg, topography_lm)
         model = self.model
 
         def validator(y):
@@ -218,7 +220,7 @@ class RadiativeRun:
             raise RunError(str(exc)) from None
         x0, surface_t, info = (None, None, None)
         if not (cfg_file.exists() and found) and self.parent is None:
-            x0, surface_t, info = initial_state(cfg)
+            x0, surface_t, info = initial_state(cfg, topography_lm)
         self.coupling = None
         if self.with_physics:
             physics_obj = build_physics(cfg)
@@ -274,6 +276,29 @@ class RadiativeRun:
             if cfg.radiation_steps and 0 in cfg.radiation_steps and self.coupling is not None:
                 self._write_radiation()
             self._write_checkpoint()
+
+    def _keep_terrain(self, source) -> Optional[np.ndarray]:
+        """The elevation coefficients of the configured terrain, or None.
+        The run directory's own copy (``terrain/``) is the one used; it is
+        made from ``source`` when the directory does not hold it yet."""
+        digest = self.cfg.terrain_digest
+        if digest is None:
+            return None
+        from tropoi.representation.archive.prepared_terrain import (
+            PreparedTerrainError, is_prepared_terrain, load_prepared_terrain,
+            save_prepared_terrain)
+        kept = self.run_dir / "terrain"
+        try:
+            if not is_prepared_terrain(kept):
+                if source is None:
+                    raise RunError(f"the terrain {digest} of this configuration was not given")
+                save_prepared_terrain(load_prepared_terrain(source), kept)
+            terrain = load_prepared_terrain(kept)
+        except PreparedTerrainError as exc:
+            raise RunError(f"terrain: {exc}") from None
+        if terrain.digest != digest:
+            raise RunError(f"{kept} holds {terrain.digest}, the configuration names {digest}")
+        return terrain.topography_lm
 
     def _write_start_state(self) -> None:
         """The state a continuation or a fork starts from, named as the

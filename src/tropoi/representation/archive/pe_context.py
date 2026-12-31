@@ -183,8 +183,7 @@ def _prepared_terrain(storage, run_config: Mapping) -> tuple[np.ndarray, str]:
     name = terrain.label or terrain.topography.preset
     return (np.asarray(terrain.topography_lm),
             f"{name}: prepared terrain persisted in the capsule's terrain/ "
-            f"(digest {terrain.digest[:19]}…, band limit "
-            f"{run_config.get('terrain_l_cut')})")
+            f"(digest {terrain.digest[:19]}…, band limit {terrain.l_cut})")
 
 
 def _model_terrain(storage) -> np.ndarray:
