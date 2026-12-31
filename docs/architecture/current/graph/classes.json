@@ -7458,6 +7458,10 @@
         },
         {
           "kind": "method",
+          "name": "precision"
+        },
+        {
+          "kind": "method",
           "name": "run_directory"
         },
         {
@@ -7576,6 +7580,14 @@
         {
           "kind": "method",
           "name": "__post_init__"
+        },
+        {
+          "kind": "method",
+          "name": "_automatic"
+        },
+        {
+          "kind": "method",
+          "name": "automatic_precision"
         },
         {
           "kind": "method",
@@ -7826,6 +7838,10 @@
         {
           "kind": "method",
           "name": "_check_surface_layer_scheme"
+        },
+        {
+          "kind": "method",
+          "name": "automatic_precision"
         },
         {
           "kind": "method",

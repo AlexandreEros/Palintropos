@@ -17446,9 +17446,19 @@
       "target": "tropoi.run.held_suarez.checkpoint.checkpoint_name"
     },
     {
+      "kind": "self",
+      "source": "tropoi.run.held_suarez.config.HeldSuarezConfig.__post_init__",
+      "target": "tropoi.run.held_suarez.config.HeldSuarezConfig._automatic"
+    },
+    {
       "kind": "instantiate",
       "source": "tropoi.run.held_suarez.config.HeldSuarezConfig.__post_init__",
       "target": "tropoi.temporal.tendencies.held_suarez.HeldSuarezParameters"
+    },
+    {
+      "kind": "self",
+      "source": "tropoi.run.held_suarez.config.HeldSuarezConfig.automatic_precision",
+      "target": "tropoi.run.held_suarez.config.HeldSuarezConfig._automatic"
     },
     {
       "kind": "self",
@@ -39817,6 +39827,13 @@
       "type": "function"
     },
     {
+      "id": "tropoi.run.experiment.models.Resolved.precision",
+      "kind": "method",
+      "module": "tropoi.run.experiment.models",
+      "qualname": "Resolved.precision",
+      "type": "function"
+    },
+    {
       "id": "tropoi.run.experiment.models.Resolved.run_directory",
       "kind": "method",
       "module": "tropoi.run.experiment.models",
@@ -40514,6 +40531,20 @@
       "kind": "method",
       "module": "tropoi.run.held_suarez.config",
       "qualname": "HeldSuarezConfig.__post_init__",
+      "type": "function"
+    },
+    {
+      "id": "tropoi.run.held_suarez.config.HeldSuarezConfig._automatic",
+      "kind": "method",
+      "module": "tropoi.run.held_suarez.config",
+      "qualname": "HeldSuarezConfig._automatic",
+      "type": "function"
+    },
+    {
+      "id": "tropoi.run.held_suarez.config.HeldSuarezConfig.automatic_precision",
+      "kind": "method",
+      "module": "tropoi.run.held_suarez.config",
+      "qualname": "HeldSuarezConfig.automatic_precision",
       "type": "function"
     },
     {
@@ -41298,6 +41329,13 @@
       "kind": "method",
       "module": "tropoi.run.radiative.config",
       "qualname": "RadiativeConfig._check_surface_layer_scheme",
+      "type": "function"
+    },
+    {
+      "id": "tropoi.run.radiative.config.RadiativeConfig.automatic_precision",
+      "kind": "method",
+      "module": "tropoi.run.radiative.config",
+      "qualname": "RadiativeConfig.automatic_precision",
       "type": "function"
     },
     {
