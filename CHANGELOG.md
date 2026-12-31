@@ -25,7 +25,7 @@ software, never a planetary result:
 
 - **development** — **Mars without a boundary-layer scheme**: `tropoi run dev-mars-gray-mola-drag`, T21 with
   25 levels, Rayleigh drag near the surface, FP32 steps and a state every sixth of a sol for two
-  Martian years.
+  Martian years ([measurements](docs/validation/gray-mars-drag/README.md)).
 - **development** — **Mars with gray radiation over MOLA topography**: `tropoi run dev-mars-gray-mola`,
   two Martian years at T42 with 25 levels. Radiative runs take a prepared terrain (`[terrain]`),
   start in balance with it, and keep it in the run and its capsule. `tropoi terrain prepare`

@@ -17,6 +17,7 @@ implementation paths or fixed timesteps as current API guidance.
 | [Atmosphere view](atmosphere_view_2026-10-23/README.md) | Saved-state visualization/host reconstruction examples |
 | [Mars evolution](mars_evolving_2026-10-27/README.md) | Perturbed dry-CO2 run, resting control, timestep twin and conservation measurements |
 | [Gray Mars, two years](gray-mars/README.md) | T42L25 over MOLA with gray radiation: energy and mass over two Martian years, seasons, jets, limits |
+| [Mars without a boundary-layer scheme](gray-mars-drag/README.md) | T21L25 with Rayleigh drag, six states a sol for two Martian years: daily and twice-daily lines, seasons, energy, limits |
 | [Held–Suarez climate figure](held_suarez_climate_2026-11-04/README.md) | Rendering sample/scale/sidecar evidence; scientific verdicts remain in [HS status](../held_suarez/STATUS.md) |
 | [Pressure slices](pressure_surface_2026-11-07/README.md) | Fixed-pressure interpolation/masks, export cost and browser playback |
 | [Interactive pressure](interactive_pressure_2026-11-08/README.md) | Browser interpolation/quantization, latency and payload measurements |
