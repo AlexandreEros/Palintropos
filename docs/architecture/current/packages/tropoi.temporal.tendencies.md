@@ -115,6 +115,7 @@ classDiagram
     class c_tropoi_otemporal_otendencies_oboundary__layer_oBoundaryLayerDiffusion["BoundaryLayerDiffusion (temporal.tendencies.boundary#95;layer)"]
     c_tropoi_otemporal_otendencies_oboundary__layer_oBoundaryLayerDiffusion : +#95;#95;call#95;#95;()
     c_tropoi_otemporal_otendencies_oboundary__layer_oBoundaryLayerDiffusion : +#95;#95;init#95;#95;()
+    c_tropoi_otemporal_otendencies_oboundary__layer_oBoundaryLayerDiffusion : +#95;analyze()
     c_tropoi_otemporal_otendencies_oboundary__layer_oBoundaryLayerDiffusion : +#95;synthesize()
     c_tropoi_otemporal_otendencies_oboundary__layer_oBoundaryLayerDiffusion : +#95;winds()
     c_tropoi_otemporal_otendencies_oboundary__layer_oBoundaryLayerDiffusion : +#95;winds#95;reference()
