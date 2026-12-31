@@ -1478,7 +1478,7 @@
     "package": "tropoi",
     "src": "src",
     "working_tree": {
-      "base_commit": "ff9361ad61380e1e91811516e65d10a753873507",
+      "base_commit": "04013d6322c55ba11c1aaedda77edba78e873eac",
       "generator": {
         "changes": [],
         "files": {
