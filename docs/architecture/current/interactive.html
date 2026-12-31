@@ -75731,7 +75731,7 @@ svg text{font:11px system-ui,sans-serif;fill:var(--text)}svg .nb rect{fill:#1826
 ],
 [
 [
-139,
+140,
 48,
 "HeldSuarezParameters(**self.forcing)",
 []
@@ -75739,7 +75739,7 @@ svg text{font:11px system-ui,sans-serif;fill:var(--text)}svg .nb rect{fill:#1826
 ],
 [
 [
-169,
+170,
 15,
 "self._automatic()",
 []
@@ -75747,7 +75747,7 @@ svg text{font:11px system-ui,sans-serif;fill:var(--text)}svg .nb rect{fill:#1826
 ],
 [
 [
-221,
+222,
 26,
 "self.to_dict()",
 []
@@ -75755,7 +75755,7 @@ svg text{font:11px system-ui,sans-serif;fill:var(--text)}svg .nb rect{fill:#1826
 ],
 [
 [
-217,
+218,
 23,
 "HeldSuarezParameters(**d['forcing'])",
 []
@@ -75763,7 +75763,7 @@ svg text{font:11px system-ui,sans-serif;fill:var(--text)}svg .nb rect{fill:#1826
 ],
 [
 [
-176,
+177,
 19,
 "product_truncation_cut(self.l_max)",
 [
@@ -75776,7 +75776,7 @@ svg text{font:11px system-ui,sans-serif;fill:var(--text)}svg .nb rect{fill:#1826
 ],
 [
 [
-224,
+225,
 30,
 "self.canonical_json()",
 []
@@ -75784,7 +75784,7 @@ svg text{font:11px system-ui,sans-serif;fill:var(--text)}svg .nb rect{fill:#1826
 ],
 [
 [
-256,
+261,
 11,
 "HeldSuarezConfig(experiment_id=experiment_id, nlat=32, nlon=64, nlev=nlev, dt=dt, days=days, spinup_days=0, block_days=max(1, days // 2), checkpoint_every_days=1, state_every_days=1, **layout)",
 []
@@ -75792,7 +75792,7 @@ svg text{font:11px system-ui,sans-serif;fill:var(--text)}svg .nb rect{fill:#1826
 ],
 [
 [
-244,
+249,
 11,
 "HeldSuarezConfig(experiment_id=experiment_id, l_max=42, nlat=64, nlon=128, nlev=20, dt=dt, days=1200)",
 []
@@ -75800,7 +75800,7 @@ svg text{font:11px system-ui,sans-serif;fill:var(--text)}svg .nb rect{fill:#1826
 ],
 [
 [
-237,
+242,
 11,
 "HeldSuarezConfig(experiment_id=experiment_id, l_max=43, retained_truncation=42, nlat=64, nlon=128, nlev=20, dt=dt, days=1200)",
 []
@@ -75808,7 +75808,7 @@ svg text{font:11px system-ui,sans-serif;fill:var(--text)}svg .nb rect{fill:#1826
 ],
 [
 [
-265,
+270,
 11,
 "development_config(experiment_id, days=2, retained=True)",
 [
@@ -171543,102 +171543,103 @@ null,
 "123":"            raise ValueError(f\"damping_scheme must be 'lagged' or 'centred', got {self.damping_scheme!r}\")",
 "124":"        if self.precision == \"auto\":",
 "125":"            object.__setattr__(self, \"precision\", self._automatic()[0])",
-"126":"        if self.precision not in (\"double\", \"mixed\", \"single\"):",
-"127":"            raise ValueError(\"precision must be 'auto', 'double', 'mixed' or 'single', \"",
-"137":"            raise ValueError(\"startup_substeps must be \u003e= 1\")",
-"138":"        if isinstance(self.forcing, dict):",
-"139":"            object.__setattr__(self, \"forcing\", HeldSuarezParameters(**self.forcing))",
-"140":"",
-"141":"    # ------------------------------------------------------------------",
-"142":"    @property",
-"143":"    def r_dry(self) -\u003e float:",
-"144":"        return self.kappa * self.cp_dry",
-"146":"    @property",
-"147":"    def steps_per_day(self) -\u003e int:",
-"148":"        return int(round(DAY_SECONDS / self.dt))",
+"126":"            object.__setattr__(self, \"_chosen\", True)       # not a field: see with_",
+"127":"        if self.precision not in (\"double\", \"mixed\", \"single\"):",
+"138":"            raise ValueError(\"startup_substeps must be \u003e= 1\")",
+"139":"        if isinstance(self.forcing, dict):",
+"140":"            object.__setattr__(self, \"forcing\", HeldSuarezParameters(**self.forcing))",
+"141":"",
+"142":"    # ------------------------------------------------------------------",
+"143":"    @property",
+"144":"    def r_dry(self) -\u003e float:",
+"145":"        return self.kappa * self.cp_dry",
+"147":"    @property",
+"148":"    def steps_per_day(self) -\u003e int:",
+"149":"        return int(round(DAY_SECONDS / self.dt))",
 "15":"",
-"150":"    @property",
-"151":"    def total_steps(self) -\u003e int:",
-"152":"        return self.days * self.steps_per_day",
-"154":"    def _automatic(self) -\u003e tuple[str, str]:",
-"155":"        \"\"\"``(precision, reason)`` that ``precision = \"auto\"`` stands for.\"\"\"",
+"151":"    @property",
+"152":"    def total_steps(self) -\u003e int:",
+"153":"        return self.days * self.steps_per_day",
+"155":"    def _automatic(self) -\u003e tuple[str, str]:",
+"156":"        \"\"\"``(precision, reason)`` that ``precision = \"auto\"`` stands for.\"\"\"",
 "16":"from tropoi.spatial.truncation import product_truncation_cut",
-"167":"    def automatic_precision(self) -\u003e str:",
-"168":"        \"\"\"Why \"auto\" resolves as it does here.\"\"\"",
-"169":"        return self._automatic()[1]",
+"168":"    def automatic_precision(self) -\u003e str:",
+"169":"        \"\"\"Why \"auto\" resolves as it does here.\"\"\"",
 "17":"from tropoi.temporal.tendencies.held_suarez import (DAY_SECONDS,",
-"170":"",
-"171":"    @property",
-"172":"    def retained_cut(self) -\u003e int:",
-"173":"        \"\"\"Highest degree the core evolves (analyzed products are truncated",
-"174":"        here): the effective spectral truncation of the run.\"\"\"",
-"175":"        if self.retained_truncation is None:",
-"176":"            return product_truncation_cut(self.l_max)",
-"177":"        return int(self.retained_truncation)",
-"178":"",
-"179":"    @property",
+"170":"        return self._automatic()[1]",
+"171":"",
+"172":"    @property",
+"173":"    def retained_cut(self) -\u003e int:",
+"174":"        \"\"\"Highest degree the core evolves (analyzed products are truncated",
+"175":"        here): the effective spectral truncation of the run.\"\"\"",
+"176":"        if self.retained_truncation is None:",
+"177":"            return product_truncation_cut(self.l_max)",
+"178":"        return int(self.retained_truncation)",
+"179":"",
 "18":"                                                    HeldSuarezParameters)",
-"180":"    def product_cut(self) -\u003e int:",
-"181":"        \"\"\"Alias of :attr:`retained_cut` (historical name).\"\"\"",
-"184":"    @property",
-"185":"    def hyperdiffusion_degree(self) -\u003e int:",
-"186":"        \"\"\"Degree with e-folding ``hyperdiffusion_efold_days``: explicit, else",
-"194":"    @property",
-"195":"    def n_blocks(self) -\u003e int:",
-"196":"        return max(0, (self.days - self.spinup_days) // self.block_days)",
-"198":"    def to_dict(self) -\u003e dict[str, Any]:",
-"199":"        d = asdict(self)",
-"207":"    @classmethod",
-"208":"    def from_dict(cls, d: dict[str, Any]) -\u003e \"HeldSuarezConfig\":",
-"209":"        d = dict(d)",
-"210":"        schema = d.pop(\"schema\", CONFIG_SCHEMA)",
-"215":"        d.setdefault(\"precision\", \"double\")",
-"216":"        d.setdefault(\"hold_mass\", d[\"precision\"] != \"double\")",
-"217":"        d[\"forcing\"] = HeldSuarezParameters(**d[\"forcing\"])",
-"218":"        return cls(**d)",
-"219":"",
-"220":"    def canonical_json(self) -\u003e str:",
-"221":"        return json.dumps(self.to_dict(), sort_keys=True, separators=(\",\", \":\"))",
-"222":"",
-"223":"    def sha256(self) -\u003e str:",
-"224":"        return hashlib.sha256(self.canonical_json().encode(\"utf-8\")).hexdigest()",
-"225":"",
-"226":"    def with_(self, **changes) -\u003e \"HeldSuarezConfig\":",
-"227":"        return replace(self, **changes)",
-"230":"def production_config(experiment_id: str = \"hs-T42L20-prod-001\", *,",
-"231":"                      dt: float = 900.0) -\u003e HeldSuarezConfig:",
-"232":"    \"\"\"The protocol configuration (PROTOCOL.md §2): evolved T42 (store l_max 43,",
-"235":"    samples 64x128: the match is the retained spectral resolution and the",
-"236":"    checked reference parameters, not identical product sampling.\"\"\"",
-"237":"    return HeldSuarezConfig(experiment_id=experiment_id, l_max=43, retained_truncation=42,",
-"238":"                            nlat=64, nlon=128, nlev=20, dt=dt, days=1200)",
-"239":"",
-"240":"",
-"241":"def legacy_production_config(experiment_id: str = \"hs-T42L20-legacy\", *,",
-"242":"                             dt: float = 900.0) -\u003e HeldSuarezConfig:",
-"243":"    \"\"\"The pre-audit layout: l_max 42 with the 2/3 product cut (evolves T28).\"\"\"",
-"244":"    return HeldSuarezConfig(experiment_id=experiment_id, l_max=42, nlat=64, nlon=128,",
-"245":"                            nlev=20, dt=dt, days=1200)",
-"246":"",
-"247":"",
-"248":"def development_config(experiment_id: str = \"hs-T21L10-dev\", *, days: int = 5,",
-"249":"                       dt: float = 1200.0, nlev: int = 10,",
-"250":"                       retained: bool = False) -\u003e HeldSuarezConfig:",
-"251":"    \"\"\"Local development resolution on 32x64. ``retained=False`` (the S4/S4b",
-"254":"    to the run so the pipeline is exercised end to end.\"\"\"",
-"255":"    layout = ({\"l_max\": 22, \"retained_truncation\": 21} if retained else {\"l_max\": 21})",
-"256":"    return HeldSuarezConfig(experiment_id=experiment_id, nlat=32, nlon=64,",
-"257":"                            nlev=nlev, dt=dt, days=days, spinup_days=0,",
-"258":"                            block_days=max(1, days // 2), checkpoint_every_days=1,",
-"259":"                            state_every_days=1, **layout)",
-"260":"",
-"261":"",
-"262":"def smoke_config(experiment_id: str = \"hs-T21L10-smoke\") -\u003e HeldSuarezConfig:",
-"263":"    \"\"\"Plan tier A3: T21 L10, 2 days, SI, checkpoint every day; one 2-day",
-"264":"    statistics block (so the accumulators sum more than one sample).\"\"\"",
-"265":"    return development_config(experiment_id, days=2, retained=True).with_(block_days=2)",
+"180":"    @property",
+"181":"    def product_cut(self) -\u003e int:",
+"182":"        \"\"\"Alias of :attr:`retained_cut` (historical name).\"\"\"",
+"185":"    @property",
+"186":"    def hyperdiffusion_degree(self) -\u003e int:",
+"187":"        \"\"\"Degree with e-folding ``hyperdiffusion_efold_days``: explicit, else",
+"195":"    @property",
+"196":"    def n_blocks(self) -\u003e int:",
+"197":"        return max(0, (self.days - self.spinup_days) // self.block_days)",
+"199":"    def to_dict(self) -\u003e dict[str, Any]:",
+"200":"        d = asdict(self)",
+"208":"    @classmethod",
+"209":"    def from_dict(cls, d: dict[str, Any]) -\u003e \"HeldSuarezConfig\":",
+"210":"        d = dict(d)",
+"211":"        schema = d.pop(\"schema\", CONFIG_SCHEMA)",
+"216":"        d.setdefault(\"precision\", \"double\")",
+"217":"        d.setdefault(\"hold_mass\", d[\"precision\"] != \"double\")",
+"218":"        d[\"forcing\"] = HeldSuarezParameters(**d[\"forcing\"])",
+"219":"        return cls(**d)",
+"220":"",
+"221":"    def canonical_json(self) -\u003e str:",
+"222":"        return json.dumps(self.to_dict(), sort_keys=True, separators=(\",\", \":\"))",
+"223":"",
+"224":"    def sha256(self) -\u003e str:",
+"225":"        return hashlib.sha256(self.canonical_json().encode(\"utf-8\")).hexdigest()",
+"226":"",
+"227":"    def with_(self, **changes) -\u003e \"HeldSuarezConfig\":",
+"228":"        \"\"\"A copy with ``changes``. A precision that \"auto\" chose is chosen",
+"231":"            changes.setdefault(\"precision\", \"auto\")",
+"235":"def production_config(experiment_id: str = \"hs-T42L20-prod-001\", *,",
+"236":"                      dt: float = 900.0) -\u003e HeldSuarezConfig:",
+"237":"    \"\"\"The protocol configuration (PROTOCOL.md §2): evolved T42 (store l_max 43,",
+"240":"    samples 64x128: the match is the retained spectral resolution and the",
+"241":"    checked reference parameters, not identical product sampling.\"\"\"",
+"242":"    return HeldSuarezConfig(experiment_id=experiment_id, l_max=43, retained_truncation=42,",
+"243":"                            nlat=64, nlon=128, nlev=20, dt=dt, days=1200)",
+"244":"",
+"245":"",
+"246":"def legacy_production_config(experiment_id: str = \"hs-T42L20-legacy\", *,",
+"247":"                             dt: float = 900.0) -\u003e HeldSuarezConfig:",
+"248":"    \"\"\"The pre-audit layout: l_max 42 with the 2/3 product cut (evolves T28).\"\"\"",
+"249":"    return HeldSuarezConfig(experiment_id=experiment_id, l_max=42, nlat=64, nlon=128,",
+"250":"                            nlev=20, dt=dt, days=1200)",
+"251":"",
+"252":"",
+"253":"def development_config(experiment_id: str = \"hs-T21L10-dev\", *, days: int = 5,",
+"254":"                       dt: float = 1200.0, nlev: int = 10,",
+"255":"                       retained: bool = False) -\u003e HeldSuarezConfig:",
+"256":"    \"\"\"Local development resolution on 32x64. ``retained=False`` (the S4/S4b",
+"259":"    to the run so the pipeline is exercised end to end.\"\"\"",
+"260":"    layout = ({\"l_max\": 22, \"retained_truncation\": 21} if retained else {\"l_max\": 21})",
+"261":"    return HeldSuarezConfig(experiment_id=experiment_id, nlat=32, nlon=64,",
+"262":"                            nlev=nlev, dt=dt, days=days, spinup_days=0,",
+"263":"                            block_days=max(1, days // 2), checkpoint_every_days=1,",
+"264":"                            state_every_days=1, **layout)",
+"265":"",
 "266":"",
-"267":"",
+"267":"def smoke_config(experiment_id: str = \"hs-T21L10-smoke\") -\u003e HeldSuarezConfig:",
+"268":"    \"\"\"Plan tier A3: T21 L10, 2 days, SI, checkpoint every day; one 2-day",
+"269":"    statistics block (so the accumulators sum more than one sample).\"\"\"",
+"270":"    return development_config(experiment_id, days=2, retained=True).with_(block_days=2)",
+"271":"",
+"272":"",
 "33":"@dataclass(frozen=True)",
 "34":"class HeldSuarezConfig:",
 "56":"    perturbation_amplitude: float = 1.0e-6     # grid RMS of zeta' per level, s^-1",
@@ -179866,7 +179867,7 @@ null,
 }
 },
 "meta":{
-"base_commit":"9ed786659cd5282fb65b08f16acada2868eae9d9",
+"base_commit":"146aafa8bf17000b252b077320ff962ef90b9f29",
 "call_depth":4,
 "command":"python -m tools.architecture.generate",
 "dynamic_import_sites":{
@@ -179911,7 +179912,7 @@ null,
 "max_sites":8,
 "package":"tropoi",
 "source_commit":null,
-"source_sha256":"60cda4a880446ca2324bdae4dbc95970cb1f9702b0c680011b4c47d7dc751ddd",
+"source_sha256":"b8d56e448e8c7de6a658dd6617160c70936e99d4db64fb9c0c492b2fc98b1bb0",
 "source_status":"clean",
 "title":"current",
 "tool_version":"2.4.0",
@@ -196782,109 +196783,109 @@ null,
 [
 "method",
 2721,
-154,
+155,
 2701
 ],
 [
 "method",
 2721,
-167,
+168,
 2701
 ],
 [
 "method",
 2721,
-220,
+221,
 2701
 ],
 [
 "classmethod",
 2721,
-208,
+209,
 2701
 ],
 [
 "property",
 2721,
-185,
+186,
 2701
 ],
 [
 "property",
 2721,
-195,
+196,
 2701
 ],
 [
 "property",
 2721,
-180,
+181,
 2701
 ],
 [
 "property",
 2721,
-143,
+144,
 2701
 ],
 [
 "property",
 2721,
-172,
+173,
 2701
 ],
 [
 "method",
 2721,
-223,
+224,
 2701
 ],
 [
 "property",
 2721,
-147,
+148,
 2701
 ],
 [
 "method",
 2721,
-198,
+199,
 2701
 ],
 [
 "property",
 2721,
-151,
+152,
 2701
 ],
 [
 "method",
 2721,
-226,
+227,
 2701
 ],
 [
 "function",
 2721,
-248,
+253,
 2701
 ],
 [
 "function",
 2721,
-241,
+246,
 2701
 ],
 [
 "function",
 2721,
-230,
+235,
 2701
 ],
 [
 "function",
 2721,
-262,
+267,
 2701
 ],
 [
@@ -253461,7 +253462,7 @@ null,
 [
 "dataclass(frozen=True)"
 ],
-227,
+232,
 []
 ],
 "2723":[
@@ -253477,7 +253478,7 @@ null
 null,
 "",
 [],
-139
+140
 ],
 "2724":[
 "_automatic",
@@ -253492,7 +253493,7 @@ null
 "tuple[str, str]",
 "``(precision, reason)`` that ``precision = \"auto\"`` stands for.",
 [],
-165
+166
 ],
 "2725":[
 "automatic_precision",
@@ -253507,7 +253508,7 @@ null
 "str",
 "Why \"auto\" resolves as it does here.",
 [],
-169
+170
 ],
 "2726":[
 "canonical_json",
@@ -253522,7 +253523,7 @@ null
 "str",
 "",
 [],
-221
+222
 ],
 "2727":[
 "from_dict",
@@ -253545,7 +253546,7 @@ null
 [
 "classmethod"
 ],
-218
+219
 ],
 "2728":[
 "hyperdiffusion_degree",
@@ -253562,7 +253563,7 @@ null
 [
 "property"
 ],
-192
+193
 ],
 "2729":[
 "n_blocks",
@@ -253579,7 +253580,7 @@ null
 [
 "property"
 ],
-196
+197
 ],
 "273":[
 "_rows",
@@ -253623,7 +253624,7 @@ null
 [
 "property"
 ],
-182
+183
 ],
 "2731":[
 "r_dry",
@@ -253640,7 +253641,7 @@ null
 [
 "property"
 ],
-144
+145
 ],
 "2732":[
 "retained_cut",
@@ -253657,7 +253658,7 @@ null
 [
 "property"
 ],
-177
+178
 ],
 "2733":[
 "sha256",
@@ -253672,7 +253673,7 @@ null
 "str",
 "",
 [],
-224
+225
 ],
 "2734":[
 "steps_per_day",
@@ -253689,7 +253690,7 @@ null
 [
 "property"
 ],
-148
+149
 ],
 "2735":[
 "to_dict",
@@ -253704,7 +253705,7 @@ null
 "dict[str, Any]",
 "",
 [],
-205
+206
 ],
 "2736":[
 "total_steps",
@@ -253721,7 +253722,7 @@ null
 [
 "property"
 ],
-152
+153
 ],
 "2737":[
 "with_",
@@ -253740,9 +253741,9 @@ null
 ]
 ],
 "'HeldSuarezConfig'",
-"",
+"A copy with ``changes``. A precision that \"auto\" chose is chosen again for the copy; one that was asked for is kept.",
 [],
-227
+232
 ],
 "2738":[
 "development_config",
@@ -253781,7 +253782,7 @@ null
 "HeldSuarezConfig",
 "Local development resolution on 32x64. ``retained=False`` (the S4/S4b evidence): l_max 21 with the 2/3 cut (evolves T14); ``retained=True``: the production layout at T21 (store 22, retain 21). Statistics blocks scaled to the run so the pipeline is exercised end to end.",
 [],
-259
+264
 ],
 "2739":[
 "legacy_production_config",
@@ -253802,7 +253803,7 @@ null
 "HeldSuarezConfig",
 "The pre-audit layout: l_max 42 with the 2/3 product cut (evolves T28).",
 [],
-245
+250
 ],
 "274":[
 "_xpmod",
@@ -253838,7 +253839,7 @@ null,
 "HeldSuarezConfig",
 "The protocol configuration (PROTOCOL.md §2): evolved T42 (store l_max 43, retain 42 — Dinosaur's spectral layout), L20, 64x128 state grid, 1200 days, dt 900 s. The fine product grid for l_max 43 is 65x130 while Dinosaur samples 64x128: the match is the retained spectral resolution and the checked reference parameters, not identical product sampling.",
 [],
-238
+243
 ],
 "2741":[
 "smoke_config",
@@ -253853,7 +253854,7 @@ null,
 "HeldSuarezConfig",
 "Plan tier A3: T21 L10, 2 days, SI, checkpoint every day; one 2-day statistics block (so the accumulators sum more than one sample).",
 [],
-265
+270
 ],
 "2743":[
 "HeldSuarezRun",
@@ -432335,7 +432336,7 @@ null
 {
 "builtin":23,
 "external":1,
-"unresolved":2
+"unresolved":3
 },
 [
 [
@@ -432344,7 +432345,12 @@ null
 "object.__setattr__"
 ],
 [
-139,
+126,
+"unresolved",
+"object.__setattr__"
+],
+[
+140,
 "unresolved",
 "object.__setattr__"
 ]
@@ -432363,14 +432369,9 @@ null
 },
 [
 [
-210,
+211,
 "unresolved",
 "d.pop"
-],
-[
-215,
-"unresolved",
-"d.setdefault"
 ],
 [
 216,
@@ -432378,7 +432379,12 @@ null
 "d.setdefault"
 ],
 [
-218,
+217,
+"unresolved",
+"d.setdefault"
+],
+[
+219,
 "unresolved",
 "cls"
 ]
@@ -432409,12 +432415,12 @@ null
 },
 [
 [
-224,
+225,
 "unresolved",
 "hashlib.sha256(self.canonical_json().encode('utf-8')).hexdigest"
 ],
 [
-224,
+225,
 "unresolved",
 "self.canonical_json().encode"
 ]
@@ -432434,9 +432440,17 @@ null
 ],
 "2737":[
 {
-"external":1
+"builtin":1,
+"external":1,
+"unresolved":1
 },
-[]
+[
+[
+231,
+"unresolved",
+"changes.setdefault"
+]
+]
 ],
 "2738":[
 {
@@ -432450,7 +432464,7 @@ null
 },
 [
 [
-265,
+270,
 "unresolved",
 "development_config(experiment_id, days=2, retained=True).with_"
 ]
