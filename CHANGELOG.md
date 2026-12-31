@@ -264,6 +264,11 @@ software, never a planetary result:
 
 ### Performance
 
+- **production** — **Dry convection and the boundary layer take less time on the GPU**. The convective adjustment is one
+  kernel that mixes unstable layers in a single pass up each column, instead of comparing every pair of layers; it is the
+  same solution, to rounding (1e-10 K in a Mars state), and a layer that is not mixed now keeps its temperature exactly.
+  The boundary layer analyzes its levels together, with the same result bit for bit. A T42L25 gray Mars step on an
+  MX110 goes from 218 to 155 ms ([measurements](docs/validation/column-physics/README.md)). Runs with convection get new trajectories, not new configuration hashes.
 - **The semi-implicit leapfrog step runs in native code** ([#183]).
   Held–Suarez and radiative runs on the "fine" Gauss product grid take their steps
   in three CUDA launches around the batched transforms

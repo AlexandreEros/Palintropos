@@ -141,6 +141,7 @@ flowchart LR
     p_tropoi_otemporal_otendencies -->|1| n_tropoi_ophysics_osurface
     n_tropoi_ophysics_ocolumn__diffusion -->|1| p_tropoi_ophysics_onative
     n_tropoi_ophysics_ocolumn__model -->|1| p_tropoi_ophysics_oradiation
+    n_tropoi_ophysics_oconvection -.->|1| p_tropoi_ophysics_onative
     classDef other fill:none,stroke-dasharray:3 3
     class p_tropoi_ophysics_onative other
     class p_tropoi_ophysics_oradiation other

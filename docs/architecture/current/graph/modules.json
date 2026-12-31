@@ -525,6 +525,14 @@
     {
       "kind": "imports",
       "scopes": [
+        "function"
+      ],
+      "source": "tropoi.physics.convection",
+      "target": "tropoi.physics.native.library"
+    },
+    {
+      "kind": "imports",
+      "scopes": [
         "module"
       ],
       "source": "tropoi.physics.insolation",

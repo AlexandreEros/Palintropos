@@ -16,12 +16,15 @@ non-decreasing with height then makes the adjusted profile the weighted
 
     theta_adj[k] = max_{i <= k} min_{j >= k} mean_w(theta[i..j])
 
-(indices running upward from the bottom). It is evaluated for all columns at
-once from cumulative sums, costs O(K^2) memory per column and no iteration.
+(indices running upward from the bottom). :func:`neutral_profile` evaluates it
+for NumPy arrays from cumulative sums, in O(K^2) memory per column. CuPy arrays
+go to one kernel (``pt/physics/convection.h``) that finds the same, unique
+solution by pooling adjacent violators, in O(K) per column; a layer that is not
+mixed then keeps its temperature exactly.
 
 Constant ``kappa`` is assumed (as in the dynamical core).
 
-Import-light: NumPy only; arrays may be NumPy or CuPy.
+Import-light: NumPy only, and CuPy when the arrays are.
 """
 from __future__ import annotations
 
@@ -31,13 +34,31 @@ import numpy as np
 
 __all__ = ["neutral_profile", "DryConvectiveAdjustment"]
 
+_BLOCK = 128
+_KERNELS: dict = {}
 
-def _xp(*arrays):
-    for a in arrays:
-        if type(a).__module__.split(".")[0] == "cupy":
-            import cupy  # noqa: WPS433
-            return cupy
-    return np
+
+def _pooled(temperature, layer_pressure, layer_thickness, k_eff: float):
+    """:func:`neutral_profile` on the GPU: one launch, one thread per column."""
+    import cupy as cp
+    from tropoi.physics.native.library import CONVECTION
+    t, p, dp = (cp.ascontiguousarray(a, dtype=cp.float64)
+                for a in (temperature, layer_pressure, layer_thickness))
+    if not t.shape == p.shape == dp.shape:
+        raise ValueError(f"shapes differ: {t.shape}, {p.shape}, {dp.shape}")
+    K = int(t.shape[0])
+    n = t.size // K if K else 0
+    out = cp.empty_like(t)
+    if not n:
+        return out
+    if K not in _KERNELS:
+        code = (f"// pt convection sources {CONVECTION.digest(device=True)}\n#define PT_LEVELS {K}\n"
+                + CONVECTION.device.read_text())
+        _KERNELS[K] = cp.RawModule(code=code, options=CONVECTION.device_options()
+                                   ).get_function("pt_dry_adjustment")
+    _KERNELS[K](((n + _BLOCK - 1) // _BLOCK,), (_BLOCK,),
+                (np.int32(K), np.int64(n), t, p, dp, np.float64(k_eff), out))
+    return out
 
 
 def neutral_profile(temperature, layer_pressure, layer_thickness, kappa: float,
@@ -48,35 +69,34 @@ def neutral_profile(temperature, layer_pressure, layer_thickness, kappa: float,
     ``d ln T / d ln p = lapse_fraction * kappa`` wherever they are steeper
     (1 = dry adiabat).
     """
-    xp = _xp(temperature)
     k_eff = float(kappa) * float(lapse_fraction)
+    if type(temperature).__module__.split(".")[0] == "cupy":
+        return _pooled(temperature, layer_pressure, layer_thickness, k_eff)
     # Work bottom-up so the isotonic fit is non-decreasing along axis 0.
     exner = (layer_pressure[::-1] / layer_pressure[-1:]) ** k_eff
     w = exner * layer_thickness[::-1]
     theta = temperature[::-1] / exner
     K = theta.shape[0]
-    zero = xp.zeros_like(theta[:1])
-    cw = xp.concatenate([zero, xp.cumsum(w, axis=0)])              # (K+1, ncol)
-    cs = xp.concatenate([zero, xp.cumsum(w * theta, axis=0)])
+    zero = np.zeros_like(theta[:1])
+    cw = np.concatenate([zero, np.cumsum(w, axis=0)])              # (K+1, ncol)
+    cs = np.concatenate([zero, np.cumsum(w * theta, axis=0)])
     # mean[i, j] = weighted mean of theta[i..j] (valid for j >= i)
     num = cs[None, 1:] - cs[:-1, None]
     den = cw[None, 1:] - cw[:-1, None]
-    i_idx = xp.arange(K)[:, None, None]
-    j_idx = xp.arange(K)[None, :, None]
+    i_idx = np.arange(K)[:, None, None]
+    j_idx = np.arange(K)[None, :, None]
     valid = j_idx >= i_idx
-    mean = xp.where(valid, num / xp.where(valid, den, 1.0), math.inf)
+    mean = np.where(valid, num / np.where(valid, den, 1.0), math.inf)
     # m[i, k] = min over j >= k of mean[i, j]: reverse running minimum along j.
-    # Explicit loops over the K levels (CuPy has no ufunc.accumulate for
-    # minimum/maximum); each pass is one vectorized operation over columns.
     m = mean
     for j in range(K - 2, -1, -1):
-        m[:, j] = xp.minimum(m[:, j], m[:, j + 1])
-    m = xp.where(valid, m, -math.inf)          # only i <= k may contribute
-    theta_adj = xp.empty_like(theta)
+        m[:, j] = np.minimum(m[:, j], m[:, j + 1])
+    m = np.where(valid, m, -math.inf)          # only i <= k may contribute
+    theta_adj = np.empty_like(theta)
     running = m[0]
     theta_adj[0] = running[0]
     for i in range(1, K):
-        running = xp.maximum(running, m[i])
+        running = np.maximum(running, m[i])
         theta_adj[i] = running[i]
     return (theta_adj * exner)[::-1]
 

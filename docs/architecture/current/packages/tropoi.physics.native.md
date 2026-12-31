@@ -26,7 +26,7 @@ flowchart LR
     p_tropoi_onumerics_onative["package numerics.native"]
     p_tropoi_ophysics["package physics"]
     p_tropoi_ophysics_oradiation["package physics.radiation"]
-    p_tropoi_ophysics -->|1| n_tropoi_ophysics_onative_olibrary
+    p_tropoi_ophysics -->|2| n_tropoi_ophysics_onative_olibrary
     p_tropoi_ophysics_oradiation -->|1| n_tropoi_ophysics_onative_olibrary
     n_tropoi_ophysics_onative_olibrary -->|1| p_tropoi_onumerics_onative
     classDef other fill:none,stroke-dasharray:3 3

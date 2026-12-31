@@ -10232,6 +10232,10 @@
         },
         {
           "kind": "method",
+          "name": "_analyze"
+        },
+        {
+          "kind": "method",
           "name": "_synthesize"
         },
         {
