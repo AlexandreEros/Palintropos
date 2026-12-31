@@ -237,7 +237,12 @@ def test_a_flag_capsule_keeps_the_record_outside_its_run_config(tmp_path):
     assert set(plain) == set(seen["run_config"]) and differs <= {"out", "run_id"}
 
 
-def test_an_overwritten_flag_capsule_does_not_keep_a_stale_record(tmp_path):
+def test_an_overwritten_flag_capsule_does_not_keep_a_stale_record(tmp_path, monkeypatch):
+    # The run's name holds the time to the second: both runs are given the same one.
+    import datetime
+    from tropoi.representation.archive import writer
+    make, now = writer.make_run_id, datetime.datetime(2026, 1, 1, tzinfo=datetime.timezone.utc)
+    monkeypatch.setattr(writer, "make_run_id", lambda config, **kw: make(config, **{**kw, "now": now}))
     capsule = _lifecycle(_capsule_config(tmp_path), {"experiment.json": {"name": "fake"},
                                                      "invocations.jsonl": [{}]})["dir"]
     again = _lifecycle(_capsule_config(tmp_path, overwrite=True), None)["dir"]
