@@ -5,13 +5,13 @@
 
 | | |
 |---|---|
-| Source base commit | `1b26d5639af492d85f248030e1f51a208c9a1d52` (clean working tree) |
+| Source base commit | `55a50b8028524ea41db8a962ecb347a55b9abc5a` (clean working tree) |
 | Analysed package | `tropoi` under `src/` |
 | Generator | `tools.architecture` 2.4.0 |
 | Toolchain | Python 3.12, grimp 3.17, networkx 3.7 |
 | Command | `python -m tools.architecture.generate` |
 
-Source working tree: **clean**. Content SHA-256: `ad130c63d2a59918ea3ab029825d0ef93940a5eed7f22111b62528a7c9e82bf2`. Generator working tree: **clean**. Per-file hashes and scoped Git status are recorded in `metrics.json`. These describe generation time; --check verifies source and generator content hashes before reusing this context across later commits. The base commit alone does not identify uncommitted source.
+Source working tree: **clean**. Content SHA-256: `d93933601e170af297f3a35a2ddc06ecd92c821e248677d20d0660318a94872f`. Generator working tree: **clean**. Per-file hashes and scoped Git status are recorded in `metrics.json`. These describe generation time; --check verifies source and generator content hashes before reusing this context across later commits. The base commit alone does not identify uncommitted source.
 
 ## Reproducing
 
@@ -107,7 +107,7 @@ Three generic rules decide what must be documented (`tools/architecture/coverage
 
 1. **Packages:** every analysed package gets packages/<package>.md with all of its modules, classes and public module-level functions. 33 packages, 33 pages; 265 of 265 modules and 343 of 343 classes rendered (generation fails if any is missing).
 2. **CLI handlers:** every <parser>.set_defaults(<keyword>=<function>) handler gets calls/cli-<name>.mmd. 17 discovered.
-3. **Public Python entry points:** module-level functions exported through some __all__ (re-exports followed) that no analysed function calls; each must be declared as an entry path root or excluded with a reason. 44 candidates: 18 are roots of declared entry paths, 26 excluded with a reason.
+3. **Public Python entry points:** module-level functions exported through some __all__ (re-exports followed) that no analysed function calls; each must be declared as an entry path root or excluded with a reason. 43 candidates: 17 are roots of declared entry paths, 26 excluded with a reason.
 
 The declarations are read from `docs/architecture/entry-points.toml` (SHA-256 `d9ce4ad9c15351cc936f10c9fe236fbd1d7bf2002347d3b128f7f979b989b253`). Like the layer declaration, they state expectations; unlike it, a gap fails generation: an undeclared candidate, a declared root or exclusion that no longer exists, or a declared narrative page that is missing or does not link its diagram. `--check` therefore fails on any of these too.
 
@@ -169,7 +169,7 @@ The Mermaid tree and the offline atlas each contain every class definition, the 
 
 ### Call graphs (ast)
 
-Each call expression inside a function or method body (nested functions, lambdas, and comprehensions are attributed to the enclosing function) is classified as `internal` (resolved to an analysed definition), `external` (resolved to a name outside the package), `builtin` (an unshadowed builtin), or `unresolved`. Totals: builtin 6927, external 4805, internal 5955, unresolved 8092.
+Each call expression inside a function or method body (nested functions, lambdas, and comprehensions are attributed to the enclosing function) is classified as `internal` (resolved to an analysed definition), `external` (resolved to a name outside the package), `builtin` (an unshadowed builtin), or `unresolved`. Totals: builtin 6942, external 4811, internal 5979, unresolved 8108.
 
 | Edge kind | Syntax | What it claims |
 |---|---|---|

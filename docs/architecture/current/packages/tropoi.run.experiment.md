@@ -43,6 +43,7 @@ flowchart LR
     p_tropoi_orun_ope["package run.pe"]
     p_tropoi_orun_oradiative["package run.radiative"]
     p_tropoi_orun_oswe["package run.swe"]
+    p_tropoi_ospatial["package spatial"]
     p_tropoi_ospatial_ostates["package spatial.states"]
     p_tropoi_otemporal["package temporal"]
     p_tropoi_otemporal_otendencies["package temporal.tendencies"]
@@ -61,6 +62,7 @@ flowchart LR
     p_tropoi_orun_ocustom -.->|1| n_tropoi_orun_oexperiment_ocatalog
     n_tropoi_orun_oexperiment_omodels -.->|1| p_tropoi_onumerics_onative
     n_tropoi_orun_oexperiment_omodels -.->|4| p_tropoi_ophysics
+    n_tropoi_orun_oexperiment_omodels -.->|1| p_tropoi_orepresentation_oarchive
     n_tropoi_orun_oexperiment_omodels -.->|3| p_tropoi_orun
     n_tropoi_orun_oexperiment_omodels -.->|2| p_tropoi_orun_oairless
     n_tropoi_orun_oexperiment_omodels -.->|1| p_tropoi_orun_obve
@@ -68,6 +70,7 @@ flowchart LR
     n_tropoi_orun_oexperiment_omodels -.->|1| p_tropoi_orun_ope
     n_tropoi_orun_oexperiment_omodels -.->|2| p_tropoi_orun_oradiative
     n_tropoi_orun_oexperiment_omodels -.->|1| p_tropoi_orun_oswe
+    n_tropoi_orun_oexperiment_omodels -.->|1| p_tropoi_ospatial
     n_tropoi_orun_oexperiment_omodels -.->|1| p_tropoi_ospatial_ostates
     n_tropoi_orun_oexperiment_omodels -->|1| p_tropoi_otemporal
     n_tropoi_orun_oexperiment_omodels -.->|1| p_tropoi_otemporal_otendencies
@@ -86,6 +89,7 @@ flowchart LR
     class p_tropoi_orun_ope other
     class p_tropoi_orun_oradiative other
     class p_tropoi_orun_oswe other
+    class p_tropoi_ospatial other
     class p_tropoi_ospatial_ostates other
     class p_tropoi_otemporal other
     class p_tropoi_otemporal_otendencies other

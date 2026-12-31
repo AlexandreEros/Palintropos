@@ -85,7 +85,7 @@ Explore dependencies, call sites, possible dispatch, runtime observations and pr
 * Classes: 343 discovered, 343 drawn on a package page (46 in [the inheritance overview](class-inheritance.mmd)).
 * Both containment views cover 27 directories, 155 Python files, 343 class definitions, leaving out files and directories that define no class.
 * CLI handlers: 17 discovered, each with a call graph.
-* Public Python entry-point candidates: 44; 18 are roots of declared paths, 26 excluded with a reason.
+* Public Python entry-point candidates: 43; 17 are roots of declared paths, 26 excluded with a reason.
 
 **Deliberate exclusions**
 

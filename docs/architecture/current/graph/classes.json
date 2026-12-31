@@ -7906,6 +7906,10 @@
         },
         {
           "kind": "method",
+          "name": "_keep_terrain"
+        },
+        {
+          "kind": "method",
           "name": "_mean_window_start"
         },
         {
