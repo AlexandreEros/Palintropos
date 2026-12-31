@@ -24,7 +24,7 @@ import numpy as np
 
 from tropoi.spatial.sigma_coordinate import SigmaGrid
 
-from .catalog import unavailable
+from .catalog import ALONG_LEVELS, QUANTITIES, unavailable
 from .overlays import nice_step
 
 #: the vertical coordinates that are interpolated to, sample by sample
@@ -40,7 +40,8 @@ _PARTS = dict(temperature=("temperature",), geopotential=("geopotential",), dens
              u_div=("u_div",), v_div=("v_div",))
 PARTS = dict(pressure=_PARTS, height={**{q: p for q, p in _PARTS.items() if q != "geopotential"}, "pressure": ()})
 _ON_SIGMA = dict(zeta="vorticity is a derivative along σ surfaces: it stays on them",
-                 delta="divergence is a derivative along σ surfaces: it stays on them")
+                 delta="divergence is a derivative along σ surfaces: it stays on them",
+                 **{q.id: ALONG_LEVELS for q in QUANTITIES.values() if q.eddy})
 WHY_NOT = dict(pressure=dict(_ON_SIGMA, pressure="pressure is constant on a pressure surface"),
                height=dict(_ON_SIGMA, geopotential="geopotential is constant on a surface of geopotential height"))
 

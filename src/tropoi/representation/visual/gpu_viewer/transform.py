@@ -214,7 +214,7 @@ class _Fields(_Source):
         if self.value != "power":
             V = eng._spatial(V, self.coords)
         V = V.reshape(T.shape[:3] + V.shape[1:])
-        for k in self.means(fs):               # the constant part of a quantity, a mean depth, is in its mean only
+        for k in self.means(fs) if not x["plan"].anomaly else ():      # the constant part of a quantity, a mean depth, is in its mean only
             V[:, k, 0] += np.float32(eng._parameters(x["q"])[0])
         return V
 
@@ -246,8 +246,9 @@ class _Values(_Source):
                 raise SelectionError(f"{q.name}: the {g.array} array does not fit in this GPU's memory")
             t, *at = (plan.index[c] for c in ("time", "vertical", "latitude", "longitude"))
             at = [cp.asarray(i) for i in at]
-            chunks, count = (lambda t0, nt: eng._native(g, *held, t[t0:t0 + nt], *at)), t.size
-            per, size = 4 * int(np.prod([i.size for i in at])) * len(g.planes), int(np.prod([i.size for i in at]))
+            chunks, count = (lambda t0, nt: eng._native(g, *held, t[t0:t0 + nt], *at, plan.anomaly)), t.size
+            size = int(np.prod([i.size for i in at]))
+            per = 4 * (size if not plan.anomaly else at[0].size * at[1].size * held[0].shape[-1]) * len(g.planes)
         else:
             if kind:
                 why = surfaces.refusal(info, q.id, kind)
@@ -261,11 +262,11 @@ class _Values(_Source):
                     return eng._surface(setups, plan, t0, nt, lambda name: None)
             else:
                 plan = make_plan(info, sel, points, allow_fold=mean)
-                setups = [eng._setup(plan)]
+                setups = eng._prepared(plan)
                 levels = setups[0]["nK"]
 
                 def chunks(t0, nt):
-                    return eng._chunk(setups[0], t0, nt, lambda name: None)
+                    return eng._samples(setups, t0, nt, lambda name: None)
             count = setups[0]["nT"]
             size = levels * setups[0]["nPhi"] * setups[0]["nLam"]
             per = sum(s["per_t"] for s in setups) + 4 * size

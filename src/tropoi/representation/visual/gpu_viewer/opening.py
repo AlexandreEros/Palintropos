@@ -53,9 +53,10 @@ class Opening:
     window: str | None = None        # a length of time, or a number of saved states
     point: str | None = None         # LATITUDE,LONGITUDE of the point coherence is with
     detrend: bool = False            # windows less their mean and trend
+    anomaly: bool = False            # the quantity less its mean round each parallel
 
     @classmethod
-    def of(cls, quantity=None, value=None, window=None, point=None, detrend=False, **options):
+    def of(cls, quantity=None, value=None, window=None, point=None, detrend=False, anomaly=False, **options):
         """From the options by name, each a list of ``C[=VALUE]`` texts; None when nothing is asked for."""
         roles = []
         for option in ROLES:
@@ -78,8 +79,8 @@ class Opening:
                 raise ValueError(f"--sum is for degree and order and frequency, not {c}")
             if option == "mean" and c in (*SPECTRAL, "frequency"):
                 raise ValueError(f"power is summed over {c}, not averaged: use --sum {c}")
-        return cls(quantity, tuple(roles), value, window, point, detrend) if (
-            quantity or roles or value or window or point or detrend) else None
+        return cls(quantity, tuple(roles), value, window, point, detrend, anomaly) if (
+            quantity or roles or value or window or point or detrend or anomaly) else None
 
     @property
     def surface(self) -> str:
@@ -110,6 +111,11 @@ class Opening:
         state.detrend = self.detrend
         if self.value is not None:
             self._show(state)
+        if self.anomaly:
+            why = state.no_anomaly()
+            if why:
+                raise ValueError(f"--anomaly: {state.q.name}: {why}")
+            state.set_anomaly(True)
         kind = self.surface
         if kind:
             why = state.not_on(kind) or ("" if state.knows(kind) else "the run has not been read for it")

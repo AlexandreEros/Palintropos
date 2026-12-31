@@ -33,9 +33,9 @@ KEYS = dict(SPACE="do_play", RIGHT="do_step_on", LEFT="do_step_back", UP="do_sel
             R="do_whole_range", V="do_sigma_scale", C="do_contours", O="do_lines", M="do_smooth",
             B="do_whole_band", P="do_mass", D="do_domain", F="do_frequency", Z="do_vertical", E="do_phase", G="do_log", L="do_layout",
             PLUS="do_faster", EQUAL="do_faster", NUM_ADD="do_faster", MINUS="do_slower", NUM_SUBTRACT="do_slower",
-            S="do_save", U="do_panel", T="do_detrend", H="do_help", ESCAPE="do_quit")
+            S="do_save", U="do_panel", T="do_detrend", H="do_help", X="do_anomaly", ESCAPE="do_quit")
 #: buttons that do what a key does
-SWITCHES = dict(frequency="do_frequency", detrend="do_detrend", lines="do_lines", smooth="do_smooth", mass="do_mass", log="do_log", sigma="do_sigma_scale",
+SWITCHES = dict(frequency="do_frequency", detrend="do_detrend", lines="do_lines", smooth="do_smooth", mass="do_mass", anomaly="do_anomaly", log="do_log", sigma="do_sigma_scale",
                 snap="do_snap", other_side="do_other_side", whole_band="do_whole_band", blend="do_blend",
                 faster="do_faster", slower="do_slower", layout="do_layout", panel="do_panel", save="do_save", help="do_help")
 #: what the session holds of the window itself: the open menu, the text the quantities are searched for, whether the panel is
@@ -71,6 +71,7 @@ class Controls:
         magnitude, linear or log), which have other units."""
         s = self.s
         view = (s.quantity, *((s.spec_value, s.spec_log, s.periodic) if s.waves else ("signal", s.signed) if s.signal else ()))
+        view += ("anomaly",) * s.departs
         on = s.info.vertical in SURFACES
         if on:
             view += (s.info.vertical,)
@@ -200,6 +201,12 @@ class Controls:
             return "pₛ weights: on; they apply to latitude and longitude means of a σ-level quantity"
         if s.role["time"] == "reduce" and s.op["time"] == "mean":
             return "pₛ weights with a time mean synthesise every saved state on every native longitude: slow"
+
+    def do_anomaly(self, shift):
+        """The quantity less its mean round each parallel, or the quantity itself."""
+        s = self.s
+        why = s.no_anomaly()
+        return f"{s.q.name}: {why}" if why else s.set_anomaly(not s.anomaly)
 
     def do_domain(self, shift):
         msg = self.s.set_domain("grid" if self.s.directed else "spectral")
