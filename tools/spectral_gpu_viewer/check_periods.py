@@ -6,7 +6,7 @@ The host multiplies the stored coefficients by the windows' rows (periods.py) in
 synthesises the result, or synthesises every saved state first where the quantity is not linear in them. Signals are compared with
 the saved states drawn without frequencies, and what lies beyond a range with the sum over every period. The mean of
 the window is compared with the time mean the viewer draws without frequencies, and an oscillation longer than the window
-with NumPy's least squares, neither of which uses those rows.
+with NumPy's least squares, neither of which uses those rows. A small run is transformed again with states off its interval put among its own.
 Of another model's output (a ``.gcm`` file) it transforms the native values themselves.
 Differences are printed as shares of the largest value; no threshold decides. Frame times follow.
 """
@@ -15,6 +15,7 @@ from __future__ import annotations
 import io
 import time
 import zipfile
+from dataclasses import replace
 
 import cupy as cp
 import numpy as np
@@ -180,6 +181,46 @@ def check_beyond(eng, info, vert, every, points, log):
         shown, whole_ = get(role="reduce", op="sum", **ends), get(role="reduce", op="sum")
         log(f"  {name}: {misfit((axis[0] + axis[-1]).ravel() + shown.ravel(), whole_.ravel())}; "
             f"the cells between unchanged: {np.array_equal(axis[1:-1], get(role='y', **ends))}")
+
+
+def check_uneven(info, log, every=5):
+    """The run with a state off the interval put after every fifth one, and one at the end, all of them not numbers: ordinary plots have
+    them, and every route of the transform gives what it gives without them."""
+    arch = GpuArchive(info, log=lambda *_: None)
+    S, t = info.times.size, info.times
+    after = np.append(np.arange(every, S - 1, every), S - 1)
+    more = np.append((t[after[:-1]] + 0.37 * (t[after[:-1] + 1] - t[after[:-1]])), t[-1] + 0.1 * (t[-1] - t[-2]))
+    order = np.argsort(np.append(t, more))
+    own = np.flatnonzero(order < S)
+    vert = dict(role="fixed", level=info.nlev // 2) if info.nlev else dict(role="none")
+    place, points = dict(latitude=dict(role="y"), longitude=dict(role="x")), dict(latitude=LAT, longitude=LON)
+    n = max(S // 4, periods.LEAST)
+    cases = {"linear": dict(place), "values": dict(place, quantity="wind_speed"), "power": dict(place, value="power"),
+             "coefficients": dict(domain="spectral", value="power", degree=dict(role="y"), order=dict(role="x")),
+             "round parallels": dict(domain="parallels", value="power", latitude=dict(role="y"), order=dict(role="x"))}
+
+    def evaluated(info):
+        arch.info = info
+        eng, last = Engine(arch), info.times.size - 1
+        out = {}
+        for name, case in cases.items():
+            sel = {"quantity": "zeta", "value": "amplitude", "vertical": vert, "window": n, **case,
+                   "time": dict(role="reduce", op="mean", first=0, last=last)}
+            out[name] = eng.fetch(eng.evaluate({**sel, "frequency": dict(role="fixed", value=3.3 / (n * periods.step(info.times)))}, points)[0])
+        plain = eng.fetch(eng.evaluate(dict(quantity="zeta", vertical=vert, time=dict(role="fixed", index=last), **place), points)[0])
+        return out, plain
+
+    want, _ = evaluated(info)
+    A = cp.full((order.size,) + arch.A.shape[1:], cp.nan, dtype=arch.A.dtype)
+    A[cp.asarray(own)] = arch.A
+    arch.A = A
+    got, plain = evaluated(replace(info, times=np.append(t, more)[order]))
+    log(f"{more.size} states off the interval put among {S}, against the run without them:")
+    for name in cases:
+        a, b = got[name], want[name]
+        log(f"  {name}: {misfit(np.nan_to_num(a), np.nan_to_num(b))}; no value lost: {np.array_equal(np.isnan(a), np.isnan(b))}")
+    log(f"  the last of them, all NaN, is on an ordinary map: {bool(np.isnan(plain).all())}")
+    arch.free()
 
 
 def check_external(info, log):
@@ -364,3 +405,5 @@ def check_archive(info, log):
 def run(infos, log=print):
     for info in infos:
         (check_external if info.solver == SOLVER else check_archive)(info, log)
+        if info.solver != SOLVER and info.state_bytes() < 2**28 and not periods.left_out(info.times).size:      # held twice
+            check_uneven(info, log)
