@@ -899,6 +899,15 @@ class Drive:
         log("limits: typed values reach the GPU frame, are kept per quantity; shortcuts off while typing")
         self.press(key.SPACE)
         self.click("limits:sweep")
+        self.click("q:kinetic_energy")
+        for role in ("longitude:mean", "latitude:x", "vertical:y", "time:mean"):
+            self.click("r:" + role)
+        self.draw(3)
+        shown = self.frame()
+        assert s.track is None and self.frames.limits_for(s.selection(), 0.0) is None
+        assert np.unique(shown).size > 1
+        log("limits: a section of means, where nothing moves, has those of its own values")
+        self.click("r:time:slice")
         self.click("r:longitude:x")
         self.click("r:latitude:y")
         self.click("q:temperature")
