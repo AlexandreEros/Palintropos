@@ -16,14 +16,14 @@ steps with the mass held), and in what acts near the ground: Rayleigh drag inste
 | Outgoing thermal radiation, W/m² | 107.653 | 107.590 |
 | Net at the top, W/m² | −0.100 | −0.037 |
 | Net into the ground, W/m² | −0.080 | −0.040 |
-| Mean surface temperature, K | 198.1 | 198.4 |
+| Mean surface temperature, K | 197.5 | 197.4 |
 | Energy residual, W/m² | −0.0030 | −0.0031 |
 | Strongest wind anywhere, m/s | 220 (day 542) | 210 (day 1181) |
 | Strongest wind at the lowest level, m/s | 143 (day 482) | 132 (day 1157) |
 | Coldest and warmest air, K | 89.9, 274.5 | 87.4, 276.2 |
 
-The first five rows are means over whole orbits of every step; the rest come from samples once a day (`analyse.txt`),
-which can miss an extreme. Mean surface pressure stayed at 666.1098 Pa, to 3e-9 %, because the mass fixer holds it.
+The first four rows are means over whole orbits of every step; the rest come from samples once a day (`analyse.txt`),
+which can miss an extreme. At the same season, year 2 is 0.09 K cooler at the surface than year 1. Mean surface pressure stayed at 666.1098 Pa, to 3e-9 %, because the mass fixer holds it.
 
 **Days and seasons**
 
@@ -55,15 +55,18 @@ drag, the sponge and the hyperdiffusion remove goes back as heat.
 
 The daily temperature wave at σ = 0.366, up to 5.7 K. Colour is phase, strength is amplitude, and *Limits* is set to
 *This frame*; with the whole run's limits the map is almost white. The capsule takes 1177 MiB of GPU memory for the
-states and opens on a 2 GB MX110 with #198: loading takes 14 s, the first daily map 8 s, later ones 1 s, a spectrum 9 to
-14 s. The frequency view uses 8024 of the 8025 states, because the last one falls 16 steps after the one before. The
+states and opens on a 2 GB MX110 with #198: loading took 14 to 51 s, the first daily map 8 to 17 s, later ones 1 s, a spectrum 9 to
+15 s. Other programs on that computer take up to about 430 MiB of the card at times. In two of three openings the radiative
+fluxes, and in one of them the surface temperature too, were left out for lack of memory, with a message; the rest worked. The frequency view uses 8024 of the 8025 states, because the last one falls 16 steps after the one before. The
 frequency amplitude of wind speed does not fit in 2 GB.
 
 **Checks:** a second program, which does not use tropoi's reader, compared all 8025 states and surfaces, 50 flux samples
 and 8 records of the capsule with the run's files: identical. The zonal-mean wind that `figure.py` makes from the saved
-states of year 2 differs from the run's own time mean by 0.05 m/s rms, of 23. At 0° N 0° E and σ = 0.366 the viewer's daily
-amplitude agrees with a separate calculation from the state files, once the viewer's taper is allowed for (2.87 and 2.88 K).
+states of year 2 differs from the run's own time mean (686 daily samples of the second half) by 0.05 m/s rms, of 23. The viewer's daily and
+twice-daily temperature waves at σ = 0.366, over the planet, match a double-precision calculation on the CPU to 3e-7 of
+their maximum.
 
 The capsule is 1205 MiB and is not in the repository: SHA-256
-`2ede53ccb70dd0c4362e68317aa971314568d9a558533a64bec25f5b66fd5840`. It holds the full command line that made it. The
-short form is `tropoi run dev-mars-gray-mola-drag`. The four Python programs here read the run directory.
+`2ede53ccb70dd0c4362e68317aa971314568d9a558533a64bec25f5b66fd5840`. It holds the full command line that made it,
+also in `command.txt`. `tropoi run dev-mars-gray-mola-drag` resolves to the same configuration (SHA-256 `e200a235…`) and
+packs the capsule itself. The four Python programs here read the run directory.
