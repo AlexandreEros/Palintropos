@@ -98,15 +98,18 @@ def _read_recorded_insolation(recorded: dict) -> dict:
 
 
 _NOT_COMPARED = {"diurnal_mean": ("period",)}
+#: The recorded FP64 runs predate the mass fixer.
+_MASS_NOT_HELD = "integration.hold_mass=false"
 
 
 @pytest.mark.parametrize("run", _recorded_radiative_runs())
 def test_definition_states_the_recorded_radiative_experiment(run):
     """Every recorded radiative run (docs/radiation/evidence) is its
-    definition, with the run's duration and heating stated as overrides."""
+    definition, with the run's duration, its heating and the mass it did not
+    hold stated as overrides."""
     recorded = json.loads((_DOCS / run / "config.json").read_text(encoding="utf-8"))["config"]
     name, overrides = _definition_for(recorded)
-    _, resolved = resolve(name, overrides)
+    _, resolved = resolve(name, [*overrides, _MASS_NOT_HELD])
     current = resolved.config_dict()
     recorded = _read_recorded_insolation(recorded)
     for key in _NOT_COMPARED.get(recorded["insolation"].get("kind"), ()):
@@ -126,7 +129,7 @@ _HELD_SUAREZ_RUNS = {
 @pytest.mark.parametrize("run", sorted(_HELD_SUAREZ_RUNS))
 def test_definition_states_the_recorded_held_suarez_runs(run):
     recorded = json.loads((_DOCS / "runs" / run / "config.json").read_text(encoding="utf-8"))
-    _, resolved = resolve("held-suarez", _HELD_SUAREZ_RUNS[run])
+    _, resolved = resolve("held-suarez", [*_HELD_SUAREZ_RUNS[run], _MASS_NOT_HELD])
     assert semantic_differences(resolved.config_dict(), recorded["config"]) == []
 
 

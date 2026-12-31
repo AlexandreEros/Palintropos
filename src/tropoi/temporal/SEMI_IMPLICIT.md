@@ -393,7 +393,7 @@ mass of the state it starts from. It works in the native step and in the array f
 - **What it is not.** It restores the total, not the pattern: it adds or removes the same fraction of the air
   everywhere, with that air's energy, and hides how large the step's own mass error is. Measure that with
   `integration.hold_mass=false`.
-- A mass criterion says nothing about a run that holds its mass.
+- A mass criterion says nothing about a run that holds its mass: the Held–Suarez report gives its B2 as not evaluated.
 - No term of these models adds or removes atmosphere. One that did (condensing CO2) would have to change M_0.
 - FP32 always holds the mass; `hold_mass = false` is refused there.
 - A recorded configuration without the option means what it meant: not held in FP64, held in FP32. Its hash is unchanged.

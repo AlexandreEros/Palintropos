@@ -18,6 +18,8 @@ Interpretations fixed here (the plan's wording, made computable):
 * B2  max over every daily sample of |<p_s>(d) - <p_s>(0)| / <p_s>(0), where
       <p_s> is the Gaussian-weighted global mean of p_s = exp(ln p_s). A
       partial run can FAIL (a violation cannot be undone) but not PASS.
+      Not evaluated (INFO) for a run that holds its mass (hold_mass, or an
+      FP32 precision): the step itself puts the mass back.
 * B3  least-squares line through the five block means against block-centre
       day; "trend" = |slope| x (n_blocks x block_days), the fitted change
       across the averaging window. KE <= 10 % of the mean of the block means;
@@ -224,6 +226,8 @@ def tier_b(run: dict) -> dict:
         v = INCOMPLETE if not ps.size else FAIL
     elif rel > THRESHOLDS["B2_rel_ps"]:
         v = FAIL
+    elif cfg.get("hold_mass", cfg.get("precision", "double") != "double"):
+        v = INFO                # the step restores the mass: nothing is tested
     else:
         v = PASS if complete else INCOMPLETE
     out.append(_crit("B2", v, "max_d |<p_s>(d) - <p_s>(0)| / <p_s>(0) <= 1e-3 (Gaussian-weighted mean of exp(ln p_s))",
