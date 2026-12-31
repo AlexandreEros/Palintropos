@@ -1,0 +1,225 @@
+$ git clone -q https://github.com/AlexandreEros/Palintropos.git /content/pt-prof -> 0 22 s
+
+$ git fetch -q origin 668b492d188cf76e416757699c9d9e2dd089ac39 -> 0 0 s
+
+$ git checkout -q --detach 668b492d188cf76e416757699c9d9e2dd089ac39 -> 0 1 s
+
+$ /usr/bin/python3 setup.py build_ext --inplace -> 0 4 s
+opoi/spatial/native/drivers/curl_div_host.cpp:8:
+/content/pt-prof/src/tropoi/numerics/native/pt/portable.h:25: warning: ignoring ‘#pragma STDC FP_CONTRACT’ [-Wunknown-pragmas]
+   25 | #pragma STDC FP_CONTRACT OFF
+      | 
+x86_64-linux-gnu-g++ -fno-strict-overflow -Wsign-compare -DNDEBUG -g -O2 -Wall -g -fno-omit-frame-pointer -mno-omit-leaf-frame-pointer -fstack-protector-strong -fstack-clash-protection -Wformat -Werror=format-security -fcf-protection -g -fwrapv -O2 -shared -Wl,-O1 -Wl,-Bsymbolic-functions -Wl,-Bsymbolic-functions -g -fwrapv -O2 build/temp.linux-x86_64-cpython-313/src/tropoi/spatial/native/drivers/curl_div_host.o -L/usr/lib/x86_64-linux-gnu -o build/lib.linux-x86_64-cpython-313/tropoi/spatial/_curl_div_native.cpython-313-x86_64-linux-gnu.so
+building 'tropoi.temporal._substrate_native' extension
+x86_64-linux-gnu-g++ -fno-strict-overflow -Wsign-compare -DNDEBUG -g -O2 -Wall -g -fno-omit-frame-pointer -mno-omit-leaf-frame-pointer -fstack-protector-strong -fstack-clash-protection -Wformat -Werror=format-security -fcf-protection -g -fwrapv -O2 -fPIC -DPT_BUILD_DIGEST=\"b026483dde609001c1576989ff198f1c54c0e549bb2756ab7daf2897089df4d4\" "-DPT_BUILD_FLAGS=\"x86_64-linux-gnu-gcc (Ubuntu 13.3.0-6ubuntu2~24.04.2) 13.3.0; -O2 -std=c++14 -ffp-contract=off -fno-fast-math\"" -I/content/pt-prof/src/tropoi/numerics/native -I/content/pt-prof/src/tropoi/physics/native -I/content/pt-prof/src/tropoi/spatial/native -I/content/pt-prof/src/tropoi/temporal/native -I/content/pt-prof/src/tropoi/temporal/native/drivers -I/usr/include/python3.13 -c src/tropoi/temporal/native/drivers/host_driver.cpp -o build/temp.linux-x86_64-cpython-313/src/tropoi/temporal/native/drivers/host_driver.o -O2 -std=c++14 -ffp-contract=off -fno-fast-math
+In file included from /content/pt-prof/src/tropoi/numerics/native/pt/numerics/newton.h:28,
+                 from src/tropoi/temporal/native/drivers/column_step.h:11,
+                 from src/tropoi/temporal/native/drivers/host_driver.cpp:7:
+/content/pt-prof/src/tropoi/numerics/native/pt/numerics/../portable.h:25: warning: ignoring ‘#pragma STDC FP_CONTRACT’ [-Wunknown-pragmas]
+   25 | #pragma STDC FP_CONTRACT OFF
+      | 
+x86_64-linux-gnu-g++ -fno-strict-overflow -Wsign-compare -DNDEBUG -g -O2 -Wall -g -fno-omit-frame-pointer -mno-omit-leaf-frame-pointer -fstack-protector-strong -fstack-clash-protection -Wformat -Werror=format-security -fcf-protection -g -fwrapv -O2 -shared -Wl,-O1 -Wl,-Bsymbolic-functions -Wl,-Bsymbolic-functions -g -fwrapv -O2 build/temp.linux-x86_64-cpython-313/src/tropoi/temporal/native/drivers/host_driver.o -L/usr/lib/x86_64-linux-gnu -o build/lib.linux-x86_64-cpython-313/tropoi/temporal/_substrate_native.cpython-313-x86_64-linux-gnu.so
+copying build/lib.linux-x86_64-cpython-313/tropoi/numerics/_native.cpython-313-x86_64-linux-gnu.so -> src/tropoi/numerics
+copying build/lib.linux-x86_64-cpython-313/tropoi/physics/_radiation_native.cpython-313-x86_64-linux-gnu.so -> src/tropoi/physics
+copying build/lib.linux-x86_64-cpython-313/tropoi/physics/_column_diffusion_native.cpython-313-x86_64-linux-gnu.so -> src/tropoi/physics
+copying build/lib.linux-x86_64-cpython-313/tropoi/spatial/_sigma_native.cpython-313-x86_64-linux-gnu.so -> src/tropoi/spatial
+copying build/lib.linux-x86_64-cpython-313/tropoi/spatial/_curl_div_native.cpython-313-x86_64-linux-gnu.so -> src/tropoi/spatial
+copying build/lib.linux-x86_64-cpython-313/tropoi/temporal/_substrate_native.cpython-313-x86_64-linux-gnu.so -> src/tropoi/temporal
+
+$ git fetch -q origin aff68c15f3d69ea10dd41abc105ecaec08e1951b -> 0 0 s
+
+$ git checkout -q --detach aff68c15f3d69ea10dd41abc105ecaec08e1951b -> 0 0 s
+
+$ t-mars/dev-mars-gray-mola-fa29071d/checkpoints/checkpoint-s000641856.npz /content/prof/old-bare-double.json --mode bare --precision double --steps 300 -> 0 47 s
+double without None ms/step [40.2, 35.36, 41.31]
+
+$ t-mars/dev-mars-gray-mola-fa29071d/checkpoints/checkpoint-s000641856.npz /content/prof/old-bare-single.json --mode bare --precision single --steps 300 -> 0 42 s
+single without None ms/step [39.3, 41.06, 37.19]
+
+$ checkpoints/checkpoint-s000641856.npz /content/prof/old-bare-double-no-convection.json --mode bare --precision double --without convection --steps 300 -> 0 36 s
+double without convection ms/step [29.81, 38.11, 35.3]
+
+$ nts/checkpoint-s000641856.npz /content/prof/old-bare-double-no-boundary_layer.json --mode bare --precision double --without boundary_layer --steps 300 -> 0 22 s
+double without boundary_layer ms/step [17.67, 20.33, 19.64]
+
+$ t-mars/dev-mars-gray-mola-fa29071d/checkpoints/checkpoint-s000641856.npz /content/prof/old-sync-double.json --mode sync --precision double --steps 100 -> 0 9 s
+hysics.convection                                               1.00       4.66       4.66
+bl.hydrostatic                                                   1.00       3.89       3.89
+truncate@term.boundary_layer_diffusion                          75.00       3.03       3.03
+physics.radiation_and_boundary                                   1.00       5.72       2.94
+physics.radiation.fluxes                                         1.00       2.78       2.78
+step                                                             1.00      51.32       2.55
+dynamics.native_step                                             1.00       2.52       2.52
+term.column_physics_coupling                                     1.00      18.97       2.37
+coupling.ground.substrate                                        1.00       2.28       2.28
+bl.boundary_layer_depth                                          1.00       1.67       1.67
+transform.synthesis.batch@step                                   1.00       1.43       1.43
+transform.synthesis.scalar@coupling.lowest_wind                  4.00       1.15       1.15
+bl.winds                                                         1.00       1.84       1.11
+coupling.lowest_wind                                             1.00       2.14       1.00
+bl.implicit_column_diffusion                                     2.00       0.81       0.81
+transform.synthesis.batch@bl.winds                               1.00       0.73       0.73
+bl.exchange_coefficient                                          1.00       0.63       0.63
+transform.synthesis.scalar@term.boundary_layer_diffusion         2.00       0.63       0.63
+transform.vector_curl_div@term.boundary_layer_diffusion          1.00       0.50       0.50
+coupling.ground                                                  1.00       2.75       0.47
+bl.diffusivity_profile                                           1.00       0.42       0.42
+coupling.substrate_budget                                        1.00       0.35       0.35
+transform.synthesis.batch@term.boundary_layer_diffusion          1.00       0.34       0.34
+transform.synthesis.scalar@mass_fixer                            1.00       0.32       0.32
+transform.synthesis.batch@coupling.columns                       1.00       0.31       0.31
+transform.synthesis.scalar@coupling.columns                      1.00       0.29       0.29
+transform.analysis.batch@term.column_physics_coupling            1.00       0.24       0.24
+transform.analysis.batch@step                                    1.00       0.23       0.23
+mass_fixer                                                       1.00       0.53       0.21
+coupling.columns                                                 1.00       0.73       0.13
+
+transforms by caller (ms per step; calls per step in brackets)
+  term.boundary_layer_diffusion          6.1   analysis.scalar 4.7 [27.0]; synthesis.scalar 0.6 [2.0]; vector_curl_div 0.5 [1.0]; synthesis.batch 0.3 [1.0]
+  step                                   1.7   synthesis.batch 1.4 [1.0]; analysis.batch 0.2 [1.0]
+  coupling.lowest_wind                   1.1   synthesis.scalar 1.1 [4.0]
+  bl.winds                               0.7   synthesis.batch 0.7 [1.0]
+  coupling.columns                       0.6   synthesis.batch 0.3 [1.0]; synthesis.scalar 0.3 [1.0]
+  mass_fixer                             0.3   synthesis.scalar 0.3 [1.0]
+  term.column_physics_coupling           0.2   analysis.batch 0.2 [1.0]
+
+synchronised step: 51.3 ms
+
+$ t-mars/dev-mars-gray-mola-fa29071d/checkpoints/checkpoint-s000641856.npz /content/prof/old-host-double.json --mode host --precision double --steps 100 -> 0 9 s
+    0.000 /content/pt-prof/src/tropoi/spatial/operators/spectral_operators.py:144(sin_theta_d_theta_coeffs)
+     3200    0.071    0.000    0.454    0.000 /content/pt-prof/src/tropoi/spatial/transforms/separable_gauss_sh.py:275(transform_batch)
+      100    0.070    0.001    0.401    0.004 /content/pt-prof/src/tropoi/physics/column_model.py:193(compute)
+     4500    0.068    0.000    0.068    0.000 {method 'fft' of 'cupy.cuda.cufft.Plan1d' objects}
+      100    0.068    0.001    0.225    0.002 /content/pt-prof/src/tropoi/temporal/tendencies/drag.py:178(__call__)
+     4500    0.064    0.000    0.090    0.000 /usr/local/lib/python3.13/dist-packages/cupy/fft/_fft.py:41(_cook_shape)
+      700    0.054    0.000    0.054    0.000 {built-in method cupy._core._routines_manipulation.concatenate_method}
+    68900    0.051    0.000    0.076    0.000 /usr/local/lib/python3.13/dist-packages/numpy/_core/numeric.py:1975(isscalar)
+      400    0.048    0.000    0.073    0.000 /usr/local/lib/python3.13/dist-packages/cupy/_indexing/indexing.py:33(take_along_axis)
+     4500    0.047    0.000    0.566    0.000 /usr/local/lib/python3.13/dist-packages/cupy/fft/_fft.py:221(_fft)
+      100    0.043    0.000    0.139    0.001 /content/pt-prof/src/tropoi/physics/boundary_layer.py:71(boundary_layer_depth)
+      200    0.042    0.000    0.054    0.000 /content/pt-prof/src/tropoi/physics/surface.py:45(drag_coefficient)
+      700    0.042    0.000    0.042    0.000 /content/pt-prof/src/tropoi/physics/radiation/scheme.py:142(net_down)
+    11700    0.040    0.000    0.040    0.000 {method 'reshape' of 'cupy._core.core._ndarray_base' objects}
+     9000    0.037    0.000    0.038    0.000 {built-in method cupy._core.core.array}
+      600    0.035    0.000    0.053    0.000 /content/pt-prof/src/tropoi/spatial/laplacian.py:32(invert_laplacian)
+     2700    0.035    0.000    0.435    0.000 /content/pt-prof/src/tropoi/spatial/transforms/separable_gauss_sh.py:315(transform)
+      100    0.033    0.000    0.055    0.001 /content/pt-prof/src/tropoi/physics/insolation.py:321(incident)
+      100    0.031    0.000    0.059    0.001 /content/pt-prof/src/tropoi/physics/surface.py:56(sensible_heat_flux)
+     1300    0.031    0.000    0.342    0.000 /content/pt-prof/src/tropoi/spatial/transforms/separable_gauss_sh.py:293(inv_transform_batch)
+    90300    0.026    0.000    0.030    0.000 {built-in method builtins.isinstance}
+     2900    0.026    0.000    0.026    0.000 {method 'memset_async' of 'cupy.cuda.memory.MemoryPointer' objects}
+      200    0.026    0.000    0.026    0.000 /content/pt-prof/src/tropoi/physics/radiation/scheme.py:165(heating_rate)
+      600    0.026    0.000    0.026    0.000 {method 'max' of 'cupy._core.core._ndarray_base' objects}
+      900    0.025    0.000    0.028    0.000 /usr/local/lib/python3.13/dist-packages/cupy/_sorting/search.py:175(where)
+      100    0.024    0.000    0.030    0.000 /content/pt-prof/src/tropoi/physics/boundary_layer.py:128(diffusivity_profile)
+     1300    0.024    0.000    0.025    0.000 /usr/local/lib/python3.13/dist-packages/cupy/fft/_fft.py:675(_compat_caster)
+      100    0.024    0.000    0.250    0.003 /content/pt-prof/src/tropoi/temporal/column_coupling.py:414(step)
+      600    0.022    0.000    0.023    0.000 /content/pt-prof/src/tropoi/spatial/operators/spectral_operators.py:132(d_lambda_coeffs)
+      100    0.021    0.000    0.118    0.001 /content/pt-prof/src/tropoi/temporal/tendencies/boundary_layer.py:157(_winds)
+
+
+
+
+$ git fetch -q origin 668b492d188cf76e416757699c9d9e2dd089ac39 -> 0 0 s
+
+$ git checkout -q --detach 668b492d188cf76e416757699c9d9e2dd089ac39 -> 0 0 s
+
+$ t-mars/dev-mars-gray-mola-fa29071d/checkpoints/checkpoint-s000641856.npz /content/prof/new-bare-double.json --mode bare --precision double --steps 300 -> 0 29 s
+double without None ms/step [30.43, 23.09, 29.8]
+
+$ t-mars/dev-mars-gray-mola-fa29071d/checkpoints/checkpoint-s000641856.npz /content/prof/new-bare-single.json --mode bare --precision single --steps 300 -> 0 27 s
+single without None ms/step [22.77, 30.0, 22.74]
+
+$ checkpoints/checkpoint-s000641856.npz /content/prof/new-bare-double-no-convection.json --mode bare --precision double --without convection --steps 300 -> 0 29 s
+double without convection ms/step [25.8, 24.54, 28.54]
+
+$ nts/checkpoint-s000641856.npz /content/prof/new-bare-double-no-boundary_layer.json --mode bare --precision double --without boundary_layer --steps 300 -> 0 18 s
+double without boundary_layer ms/step [14.82, 18.62, 13.57]
+
+$ t-mars/dev-mars-gray-mola-fa29071d/checkpoints/checkpoint-s000641856.npz /content/prof/new-sync-double.json --mode sync --precision double --steps 100 -> 0 7 s
+                                       1.00       2.74       2.74
+term.boundary_layer_diffusion                                    1.00      13.56       2.58
+step                                                             1.00      35.24       2.51
+dynamics.native_step                                             1.00       2.50       2.50
+term.column_physics_coupling                                     1.00      14.50       2.30
+coupling.ground.substrate                                        1.00       2.20       2.20
+bl.boundary_layer_depth                                          1.00       1.60       1.60
+transform.synthesis.batch@step                                   1.00       1.42       1.42
+transform.synthesis.scalar@coupling.lowest_wind                  4.00       1.15       1.15
+bl.winds                                                         1.00       1.81       1.10
+coupling.lowest_wind                                             1.00       2.17       1.02
+bl.implicit_column_diffusion                                     2.00       0.80       0.80
+transform.synthesis.batch@bl.winds                               1.00       0.72       0.72
+bl.exchange_coefficient                                          1.00       0.60       0.60
+transform.synthesis.scalar@term.boundary_layer_diffusion         2.00       0.60       0.60
+physics.convection                                               1.00       0.50       0.50
+transform.vector_curl_div@term.boundary_layer_diffusion          1.00       0.50       0.50
+coupling.ground                                                  1.00       2.65       0.46
+bl.diffusivity_profile                                           1.00       0.40       0.40
+transform.analysis.scalar@term.boundary_layer_diffusion          2.00       0.35       0.35
+coupling.substrate_budget                                        1.00       0.34       0.34
+transform.synthesis.batch@term.boundary_layer_diffusion          1.00       0.33       0.33
+transform.synthesis.scalar@mass_fixer                            1.00       0.31       0.31
+transform.synthesis.batch@coupling.columns                       1.00       0.31       0.31
+transform.synthesis.scalar@coupling.columns                      1.00       0.29       0.29
+transform.analysis.batch@term.boundary_layer_diffusion           1.00       0.24       0.24
+transform.analysis.batch@step                                    1.00       0.23       0.23
+transform.analysis.batch@term.column_physics_coupling            1.00       0.23       0.23
+mass_fixer                                                       1.00       0.51       0.20
+coupling.columns                                                 1.00       0.73       0.13
+
+transforms by caller (ms per step; calls per step in brackets)
+  term.boundary_layer_diffusion          2.0   synthesis.scalar 0.6 [2.0]; vector_curl_div 0.5 [1.0]; analysis.scalar 0.4 [2.0]; synthesis.batch 0.3 [1.0]; analysis.batch 0.2 [1.0]
+  step                                   1.7   synthesis.batch 1.4 [1.0]; analysis.batch 0.2 [1.0]
+  coupling.lowest_wind                   1.2   synthesis.scalar 1.2 [4.0]
+  bl.winds                               0.7   synthesis.batch 0.7 [1.0]
+  coupling.columns                       0.6   synthesis.batch 0.3 [1.0]; synthesis.scalar 0.3 [1.0]
+  mass_fixer                             0.3   synthesis.scalar 0.3 [1.0]
+  term.column_physics_coupling           0.2   analysis.batch 0.2 [1.0]
+
+synchronised step: 35.2 ms
+
+$ t-mars/dev-mars-gray-mola-fa29071d/checkpoints/checkpoint-s000641856.npz /content/prof/new-host-double.json --mode host --precision double --steps 100 -> 0 8 s
+  0.000 /usr/local/lib/python3.13/dist-packages/cupy/fft/_fft.py:41(_cook_shape)
+     7900    0.056    0.000    0.056    0.000 /usr/local/lib/python3.13/dist-packages/cupy/_creation/basic.py:15(empty)
+      400    0.048    0.000    0.074    0.000 /usr/local/lib/python3.13/dist-packages/cupy/_indexing/indexing.py:33(take_along_axis)
+      100    0.042    0.000    0.138    0.001 /content/pt-prof/src/tropoi/physics/boundary_layer.py:71(boundary_layer_depth)
+      500    0.042    0.000    0.042    0.000 {built-in method cupy._core._routines_manipulation.concatenate_method}
+      700    0.042    0.000    0.042    0.000 /content/pt-prof/src/tropoi/physics/radiation/scheme.py:142(net_down)
+      200    0.041    0.000    0.053    0.000 /content/pt-prof/src/tropoi/physics/surface.py:45(drag_coefficient)
+      600    0.035    0.000    0.052    0.000 /content/pt-prof/src/tropoi/spatial/laplacian.py:32(invert_laplacian)
+      100    0.033    0.000    0.053    0.001 /content/pt-prof/src/tropoi/physics/insolation.py:321(incident)
+      100    0.032    0.000    0.059    0.001 /content/pt-prof/src/tropoi/physics/surface.py:56(sensible_heat_flux)
+     1300    0.030    0.000    0.338    0.000 /content/pt-prof/src/tropoi/spatial/transforms/separable_gauss_sh.py:293(inv_transform_batch)
+     2100    0.028    0.000    0.028    0.000 {method 'fft' of 'cupy.cuda.cufft.Plan1d' objects}
+     4300    0.027    0.000    0.028    0.000 {built-in method cupy._core.core.array}
+      200    0.026    0.000    0.026    0.000 /content/pt-prof/src/tropoi/physics/radiation/scheme.py:165(heating_rate)
+     1300    0.024    0.000    0.025    0.000 /usr/local/lib/python3.13/dist-packages/cupy/fft/_fft.py:675(_compat_caster)
+     2800    0.024    0.000    0.024    0.000 {method 'memset_async' of 'cupy.cuda.memory.MemoryPointer' objects}
+     2100    0.024    0.000    0.327    0.000 /usr/local/lib/python3.13/dist-packages/cupy/fft/_fft.py:221(_fft)
+      100    0.023    0.000    0.030    0.000 /content/pt-prof/src/tropoi/physics/boundary_layer.py:128(diffusivity_profile)
+      600    0.023    0.000    0.023    0.000 {method 'max' of 'cupy._core.core._ndarray_base' objects}
+      100    0.023    0.000    0.251    0.003 /content/pt-prof/src/tropoi/temporal/column_coupling.py:414(step)
+    26600    0.023    0.000    0.037    0.000 /usr/local/lib/python3.13/dist-packages/numpy/_core/numeric.py:1975(isscalar)
+      600    0.022    0.000    0.023    0.000 /content/pt-prof/src/tropoi/spatial/operators/spectral_operators.py:132(d_lambda_coeffs)
+      100    0.021    0.000    0.117    0.001 /content/pt-prof/src/tropoi/temporal/tendencies/boundary_layer.py:164(_winds)
+      800    0.018    0.000    0.117    0.000 /content/pt-prof/src/tropoi/spatial/transforms/separable_gauss_sh.py:275(transform_batch)
+      100    0.018    0.000    0.044    0.000 /content/pt-prof/src/tropoi/physics/boundary_layer.py:56(exchange_coefficient)
+      200    0.018    0.000    0.030    0.000 /content/pt-prof/src/tropoi/physics/radiation/native.py:327(_run)
+      100    0.017    0.000    2.453    0.025 /content/pt-prof/src/tropoi/temporal/semi_implicit.py:637(_leapfrog)
+     4400    0.017    0.000    0.017    0.000 {method 'reshape' of 'cupy._core.core._ndarray_base' objects}
+      200    0.016    0.000    0.037    0.000 /content/pt-prof/src/tropoi/physics/radiation/gray.py:72(cumulative)
+     1700    0.016    0.000    0.030    0.000 /usr/local/lib/python3.13/dist-packages/cupy/_creation/basic.py:233(zeros)
+
+
+
+
+$ free'}", []).append(1e3 * (time.perf_counter() - t) / 2000)
+print(json.dumps(out)); json.dump(out, open(sys.argv[1], "w"))
+ /content/prof/hs-step.json -> 0 42 s
+{"double, mass free": [2.265774754499944, 2.308964999499949, 2.325375095000709], "double, mass held": [2.3478176604985492, 2.4046266639998066, 2.3989647990001686], "single, mass held": [0.8067179299996496, 0.8313034894999873, 0.8350726745011343]}
+
+$ nvidia-smi --query-gpu=name,driver_version --format=csv,noheader -> 0 0 s
+Tesla T4, 580.82.07
+
+PROF_DONE

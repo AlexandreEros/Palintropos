@@ -1,0 +1,31 @@
+{
+ "mode": "bare",
+ "steps": 300,
+ "without": "boundary_layer",
+ "precision": "double",
+ "case": "checkpoint-s000641856.npz",
+ "experiment_id": "dev-mars-gray-mola",
+ "config_sha256": "ff5e943f1ad87a6bf3e96e76aed2e6669c9a6eb5065ca2ddc10f770dcc9544a9",
+ "l_max": 43,
+ "retained": 42,
+ "nlat": 64,
+ "nlon": 128,
+ "nlev": 25,
+ "dt": 184.948425,
+ "steps_per_day": 468,
+ "code": {
+  "git_commit": "668b492d188cf76e416757699c9d9e2dd089ac39",
+  "git_dirty": false
+ },
+ "device": {
+  "name": "Tesla T4",
+  "total_memory_gb": 14.56317138671875,
+  "cupy": "14.0.1",
+  "nvidia_smi": "Tesla T4, 580.82.07, 15360 MiB"
+ },
+ "ms_per_step": [
+  14.824911033332077,
+  18.6157935199905,
+  13.573810920000446
+ ]
+}

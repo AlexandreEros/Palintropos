@@ -1,0 +1,31 @@
+{
+ "mode": "bare",
+ "steps": 40,
+ "without": null,
+ "precision": "double",
+ "case": "checkpoint-s000420442.npz",
+ "experiment_id": "dev-mars-gray-mola",
+ "config_sha256": "265746b43f7ca471c63e48ee1bbf645ebc8a30baf7cdafef48df139a20548219",
+ "l_max": 43,
+ "retained": 42,
+ "nlat": 64,
+ "nlon": 128,
+ "nlev": 25,
+ "dt": 184.948425,
+ "steps_per_day": 468,
+ "code": {
+  "git_commit": "668b492d188cf76e416757699c9d9e2dd089ac39",
+  "git_dirty": false
+ },
+ "device": {
+  "name": "NVIDIA GeForce MX110",
+  "total_memory_gb": 1.9998779296875,
+  "cupy": "13.4.1",
+  "nvidia_smi": "NVIDIA GeForce MX110, 522.06, 2048 MiB"
+ },
+ "ms_per_step": [
+  155.07691512466408,
+  155.60700480054948,
+  166.8762057495769
+ ]
+}
