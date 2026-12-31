@@ -203,10 +203,12 @@ class State:
             near = [int(np.argmin(np.abs(new.times - t))) for t in at]
             self.value["time"], self._tpos = float(near[0]), None
             self.trange = [0, new.times.size - 1] if whole else near[1:]
-            was = (old.times[-1] - old.times[0]) / max(old.times.size - 1, 1) or 1.0
+            was = periods.step(old.times)
             if self.window is not None:        # a window of the same length
                 self.window = max(int(round(self.window * was / self.dt)), periods.LEAST)
             self.rng["frequency"] = self._clipped(self.rng["frequency"], 0.5 / was)
+            if self.periodic:
+                self._room()
         lv, was = new.full_levels, old.full_levels
         if lv is not None and not (was is not None and np.array_equal(lv, was)):
             if new.vertical != old.vertical and {new.vertical, old.vertical} <= {"σ", *SURFACES} and was is not None:
@@ -346,9 +348,8 @@ class State:
     # -- frequency -------------------------------------------------------------------
     @property
     def dt(self):
-        """The time between saved states (s)."""
-        t = self.info.times
-        return float(t[-1] - t[0]) / (t.size - 1) if t.size > 1 and t[-1] > t[0] else 1.0
+        """The time between saved states (s): between those of the even sequence where some are off it."""
+        return periods.step(self.info.times)
 
     def no_periods(self) -> str:
         """Why the quantity has no frequencies here; empty when it has."""
@@ -357,7 +358,7 @@ class State:
         key = self.archive.on(self.q).times.tobytes()
         if key != self._even[0]:
             try:
-                periods.spacing(self.info.times)
+                periods.sequence(self.info.times)
                 self._even = key, ""
             except periods.SelectionError as err:
                 self._even = key, str(err)
@@ -424,8 +425,14 @@ class State:
 
     @property
     def span(self) -> int:
-        """Saved states a window can lie in: all of them for a slice of time, else the range."""
-        return self.info.times.size if self.chosen["time"] == "slice" else self.trange[1] - self.trange[0] + 1
+        """Saved states a window can lie in: all of them for a slice of time, else the range, less any off the even sequence."""
+        return self.sampled(None if self.chosen["time"] == "slice" else self.trange).size
+
+    def sampled(self, ends=None) -> np.ndarray:
+        """The saved states frequencies are found from, of those from ``ends[0]`` to ``ends[1]``; all where there are no frequencies."""
+        size = self.info.times.size
+        out, (a, b) = np.arange(size) if self.no_periods() else periods.sequence(self.info.times), ends or (0, size - 1)
+        return out[(out >= a) & (out <= b)]
 
     @property
     def states(self) -> int:
@@ -486,7 +493,13 @@ class State:
             self.chosen.update(frequency="slice" if t == "reduce" else t, time="reduce")
             self._swap_places()
         self.op["time"] = "mean"
+        self._room()
         self.settle()
+
+    def _room(self):
+        """Oscillations are found in the whole run where the range of time holds too few states for a window."""
+        if self.sampled(self.trange).size < periods.LEAST:
+            self.trange = [0, self.info.times.size - 1]
 
     def _fold(self):
         f, self.chosen["frequency"] = self.chosen["frequency"], "none"
@@ -912,7 +925,7 @@ class State:
             n = self.info.times.size - 1
             new = list(self.trange)
             new[which] = int(round(min(max(f, 0), 1) * n))
-            if not self.periodic or abs(new[1] - new[0]) >= 2 * periods.LEAST:      # room for a window
+            if not self.periodic or self.sampled(sorted(new)).size > 2 * periods.LEAST:      # room for a window
                 self.trange = sorted(new)
             return
         v = self.at_frac(c, f)

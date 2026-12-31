@@ -120,7 +120,8 @@ software, never a planetary result:
   ([guide](src/tropoi/representation/visual/gpu_viewer/README.md)).
 - **opt-in** — **Temporal frequency in the GPU viewer** (F, or `--slice frequency=2.4T_sid`): a coordinate like the
   others, for maps of the magnitude and phase of one period, spectra, spectrograms, waves by zonal
-  wavenumber and sense, and coherence with a point, of any quantity saved at even intervals, in runs and in
+  wavenumber and sense, and coherence with a point, of any quantity saved at even intervals (states off the interval, such as a run's
+  last, are left out of the transform alone, and listed), in runs and in
   `.gcm` files ([guide](src/tropoi/representation/visual/gpu_viewer/README.md#frequency)). From one model's file to the next the
   viewer stays at the same pressure, latitude and longitude.
 

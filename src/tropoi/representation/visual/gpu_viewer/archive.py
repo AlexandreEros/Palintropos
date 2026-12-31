@@ -28,7 +28,7 @@ from tropoi.representation.archive.trop import Trop, is_trop
 from tropoi.representation.archive.local_resource import resource
 from tropoi.representation.archive.viewer_manifest import viewer_manifest
 
-from . import external, surfaces
+from . import external, periods, surfaces
 from .clock import Sky, configuration_of, sky_of
 from .figures import surface_unit
 from .terrain import Terrain, capsule_terrain, manifest_terrain
@@ -354,6 +354,10 @@ class GpuArchive:
         if info.solver != external.SOLVER:
             log(f"loading {S} states x {R} rows of {info.label} -> {nbytes / 2**20:.1f} MiB "
                 f"complex64 ({free / 2**20:.0f} MiB free)")
+        off = periods.left_out(info.times)
+        if off.size:
+            log(f"frequencies use {S - off.size} of {S} saved states, {periods.step(info.times):.10g} s apart; left out, being off that interval or past a gap: "
+                f"{periods.states_text(off)}")
         if nbytes > 0.7 * free:
             raise MemoryError(f"{info.label} needs {nbytes / 2**20:.0f} MiB of device memory")
         t0 = time.perf_counter()

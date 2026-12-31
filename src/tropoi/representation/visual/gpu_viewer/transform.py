@@ -135,6 +135,8 @@ class _Source:
         self.eng, self.w, self.value, self.points = eng, w, sel.get("value", "power"), points
         self.name()
         self.prepare(sel, points)
+        if w.states.size < w.last - w.first + 1:         # states between them that are off the even sequence
+            self.held = self.held[cp.asarray(w.states - w.first)]
         # a constant gives zero at every frequency but 0, where it is put back; without it, rounding of a large one is not left over
         self.first = self.held[:1]
         self.held = self.held - self.first
@@ -161,7 +163,7 @@ class _Source:
         if B is None:
             B = eng.memo[("rows", self.key)] = eng.up(w.rows(self.value).astype(np.float32))[0]
         B = cp.ascontiguousarray(B[fs]).reshape(-1, w.n)
-        out = [B @ self.held[s - w.first:s - w.first + w.n] for s in w.starts[ws].tolist()]
+        out = [B @ self.held[s:s + w.n] for s in w.places[ws].tolist()]
         T = (out[0][None] if len(out) == 1 else cp.stack(out)).reshape(len(out), -1, 2, self.held.shape[1])
         for k in self.means(fs):
             T[:, k, 0] += self.first

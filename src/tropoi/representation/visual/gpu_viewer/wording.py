@@ -51,7 +51,7 @@ def value_text(s, c) -> tuple:
         return s.clock.length(1 / abs(f), long=True), way + (status.replace("between ", "").replace(" and ", " to ") if way else status)
     if c == "time" and s.periodic:             # the place of the window
         w = periods.windows(info.times, s.selection())
-        a, b = (s.clock.number(info.times[i]) for i in (w.starts[0], w.starts[0] + w.n - 1))
+        a, b = (s.clock.number(info.times[i]) for i in (w.starts[0], w.states[w.places[0] + w.n - 1]))
         return s.clock.text(w.centres[0]), f"window from {a} to {b}"
     if s.coord(c) != c:
         return f"{'nm'[c == 'longitude']} = {round(v)}", f"{s.coord(c)}, 0 to {info.l_max}"
@@ -110,7 +110,8 @@ def range_text(s, c) -> str:
         a, b = s.band[s.coord(c)]
         return f"{a} to {b}"
     if c == "time":
-        a, b = (s.clock.number(t) for t in s.info.times[s.trange])
+        kept = s.sampled(s.trange) if s.periodic else ()
+        a, b = (s.clock.number(t) for t in s.info.times[[kept[0], kept[-1]] if len(kept) else s.trange])
         return f"{a} to {b} {s.clock.unit.short}"
     if c == "frequency":
         if not s.limited(c):
@@ -161,6 +162,17 @@ def windows_text(s) -> str:
     w = periods.windows(s.info.times, s.selection())
     k, length = w.starts.size, s.clock.length(w.length)
     return f"{k} windows of {length}" if k > 1 else f"one window of {length}"
+
+
+def left_out_text(s) -> str:
+    """Which saved states of the run are in no frequency; empty where all are."""
+    times = s.info.times
+    out = periods.left_out(times)
+    if not out.size:
+        return ""
+    when = f", at {s.clock.text(times[out[0]])}" if out.size == 1 else ""
+    return (f"Uses {times.size - out.size} of {times.size} saved states, {s.clock.length(s.dt)} apart. Left out, being off that interval or past a gap: "
+            f"state{'s' * (out.size > 1)} {periods.states_text(out, 6)}{when}.")
 
 
 def point_text(s) -> str:
@@ -282,9 +294,10 @@ def description(s, plan, head=True) -> str:
 
 def wave_notes(s) -> list:
     """What the values of an oscillation are, where the plot alone does not say it."""
-    out, w = [], periods.windows(s.info.times, s.selection())
+    w, off = periods.windows(s.info.times, s.selection()), periods.left_out(s.info.times).size
+    out = [f"{off} of {s.info.times.size} states left out"] * (off > 0)
     if s.signal:
-        return ["less mean and trend"] * s.detrend
+        return out + ["less mean and trend"] * s.detrend
     if any(s.role[c] == "reduce" and s.op[c] == "mean" and s.coord(c) == c for c in ("vertical", "latitude", "longitude")):
         out.append("mean of the spectra" if s.spec_value == "power" else "spectrum of the mean")
     if s.spec_value == "coherence":
@@ -370,4 +383,4 @@ def speed_text(s, c, speed) -> str:
 
 
 __all__ = ["found", "part_text", "shown_text", "axis_note", "plot_text", "outcome", "value_text", "status_text", "unseen_text", "range_text", "reduction_text", "op_text", "point_text", "title", "units",
-           "description", "samples", "run_text", "quantity_text", "speed_text", "wave_notes", "windows_text"]
+           "description", "samples", "run_text", "quantity_text", "speed_text", "left_out_text", "wave_notes", "windows_text"]
