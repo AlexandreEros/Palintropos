@@ -500,7 +500,7 @@ east for f > 0. The variance of m = 0, which has no direction, is divided equall
 **What it cannot tell.**
 
 - Frequencies need states at even intervals, to a thousandth of the interval: times that a file rounds to whole seconds pass, and the
-  phase is then wrong by 0.2° at most. Where a run has others too, such as its last state or a second series of snapshots, frequencies use
+  phase is then wrong by 0.2° at most, or 0.4° in a part of the run. Where a run has others too, such as its last state or a second series of snapshots, frequencies use
   the longest even sequence without a gap, each state at its own time; nothing is interpolated. The states left out stay in every other
   plot. The menu of frequency lists them, the line above the plot counts them, and the terminal gives them all when the run is
   loaded. After a gap, or a change of interval, it is the part with more states that is used. A sequence needs 8 states: the fluxes of
