@@ -32,7 +32,7 @@ Index: [all packages](../index.md) · parent [`tropoi.representation.visual`](tr
 | `tropoi.representation.visual.gpu_viewer.menus` | code | `Button`, `Sheet` | `groups`, `sheet` |
 | `tropoi.representation.visual.gpu_viewer.opening` | code | `Opening` | `coordinate` |
 | `tropoi.representation.visual.gpu_viewer.overlays` | code | `Lines` | `contour_unit`, `interval`, `nice_step`, `refusal`, `seeds` |
-| `tropoi.representation.visual.gpu_viewer.periods` | code | `Windows` | `between`, `chance`, `check`, `frequencies`, `grid`, `has_mean`, `rows`, `senses`, `signal_row`, `slowest`, `spacing`, `summed`, `taper`, `windows` |
+| `tropoi.representation.visual.gpu_viewer.periods` | code | `Windows` | `between`, `chance`, `check`, `frequencies`, `grid`, `has_mean`, `left_out`, `rows`, `senses`, `sequence`, `signal_row`, `slowest`, `spacing`, `states_text`, `step`, `summed`, `taper`, `windows` |
 | `tropoi.representation.visual.gpu_viewer.picker` | code | – | `choose`, `detail`, `matching` |
 | `tropoi.representation.visual.gpu_viewer.pieces` | code | `About`, `Carried`, `ColourBar`, `Header`, `Menu`, `Panel`, `Piece`, `Planet`, `Plot`, `Shortcuts`, `Status`, `Track` | `brief` |
 | `tropoi.representation.visual.gpu_viewer.state` | code | `State` | `here` |
@@ -42,7 +42,7 @@ Index: [all packages](../index.md) · parent [`tropoi.representation.visual`](tr
 | `tropoi.representation.visual.gpu_viewer.theme` | code | – | `channels`, `colour_map`, `oklab`, `pixel`, `rgb` |
 | `tropoi.representation.visual.gpu_viewer.transform` | code | `WavePlan`, `_Coefficients`, `_Fields`, `_Held`, `_Parallels`, `_Source`, `_Values` | `evaluate` |
 | `tropoi.representation.visual.gpu_viewer.window` | code | `Options` | `run` |
-| `tropoi.representation.visual.gpu_viewer.wording` | code | – | `axis_note`, `description`, `found`, `op_text`, `outcome`, `part_text`, `percent`, `plot_text`, `point_text`, `quantity_text`, `range_text`, `reduction_note`, `reduction_text`, `run_text`, `samples`, `shown_text`, `speed_text`, `status_text`, `title`, `units`, `unseen_text`, `value_text`, `wave_notes`, `windows_text` |
+| `tropoi.representation.visual.gpu_viewer.wording` | code | – | `axis_note`, `description`, `found`, `left_out_text`, `op_text`, `outcome`, `part_text`, `percent`, `plot_text`, `point_text`, `quantity_text`, `range_text`, `reduction_note`, `reduction_text`, `run_text`, `samples`, `shown_text`, `speed_text`, `status_text`, `title`, `units`, `unseen_text`, `value_text`, `wave_notes`, `windows_text` |
 
 Files shipped in this directory that are **not Python and not analysed** (templates, data): `README.md`. Their contents (for example JavaScript in an HTML template) are invisible to every graph here.
 
@@ -101,6 +101,7 @@ flowchart LR
     n_tropoi_orepresentation_ovisual_ogpu__viewer_oarchive --> n_tropoi_orepresentation_ovisual_ogpu__viewer_oclock
     n_tropoi_orepresentation_ovisual_ogpu__viewer_oarchive --> n_tropoi_orepresentation_ovisual_ogpu__viewer_oexternal
     n_tropoi_orepresentation_ovisual_ogpu__viewer_oarchive --> n_tropoi_orepresentation_ovisual_ogpu__viewer_ofigures
+    n_tropoi_orepresentation_ovisual_ogpu__viewer_oarchive --> n_tropoi_orepresentation_ovisual_ogpu__viewer_operiods
     n_tropoi_orepresentation_ovisual_ogpu__viewer_oarchive --> n_tropoi_orepresentation_ovisual_ogpu__viewer_osurfaces
     n_tropoi_orepresentation_ovisual_ogpu__viewer_oarchive --> n_tropoi_orepresentation_ovisual_ogpu__viewer_oterrain
     n_tropoi_orepresentation_ovisual_ogpu__viewer_ocanvas --> n_tropoi_orepresentation_ovisual_ogpu__viewer_otheme
@@ -549,9 +550,12 @@ classDiagram
     c_tropoi_orepresentation_ovisual_ogpu__viewer_oopening_oOpening : +surface
     class c_tropoi_orepresentation_ovisual_ogpu__viewer_ooverlays_oLines["Lines (representation.visual.gpu#95;viewer.overlays)"]
     class c_tropoi_orepresentation_ovisual_ogpu__viewer_operiods_oWindows["Windows (representation.visual.gpu#95;viewer.periods)"]
+    c_tropoi_orepresentation_ovisual_ogpu__viewer_operiods_oWindows : +first
     c_tropoi_orepresentation_ovisual_ogpu__viewer_operiods_oWindows : +kind()
+    c_tropoi_orepresentation_ovisual_ogpu__viewer_operiods_oWindows : +last
     c_tropoi_orepresentation_ovisual_ogpu__viewer_operiods_oWindows : +length
     c_tropoi_orepresentation_ovisual_ogpu__viewer_operiods_oWindows : +overlap
+    c_tropoi_orepresentation_ovisual_ogpu__viewer_operiods_oWindows : +places
     c_tropoi_orepresentation_ovisual_ogpu__viewer_operiods_oWindows : +rows()
     c_tropoi_orepresentation_ovisual_ogpu__viewer_operiods_oWindows : +scale()
     c_tropoi_orepresentation_ovisual_ogpu__viewer_operiods_oWindows : +status()
@@ -666,6 +670,7 @@ classDiagram
     c_tropoi_orepresentation_ovisual_ogpu__viewer_ostate_oState : +range#95;fracs()
     c_tropoi_orepresentation_ovisual_ogpu__viewer_ostate_oState : +range#95;text()
     c_tropoi_orepresentation_ovisual_ogpu__viewer_ostate_oState : +role
+    c_tropoi_orepresentation_ovisual_ogpu__viewer_ostate_oState : +sampled()
     c_tropoi_orepresentation_ovisual_ogpu__viewer_ostate_oState : +scalar()
     c_tropoi_orepresentation_ovisual_ogpu__viewer_ostate_oState : +selection()
     c_tropoi_orepresentation_ovisual_ogpu__viewer_ostate_oState : +set#95;anomaly()
