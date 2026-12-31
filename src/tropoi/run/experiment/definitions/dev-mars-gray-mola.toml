@@ -113,6 +113,8 @@ precision = "single"
 # every 19 hours of local time, so that 19 sols sample each hour of the day; the
 # 1690 states fit in the GPU viewer on a 2 GB card
 state_interval_steps = 380
+# none by the day besides, so that the states are evenly spaced
+state_interval = "1374 d"
 # the ground below its skin is in the checkpoints
 ground = false
 checkpoint_interval = "10 d"
