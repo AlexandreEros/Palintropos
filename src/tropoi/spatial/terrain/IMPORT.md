@@ -506,6 +506,20 @@ python examples/mola_mars.py show mola/megt_4ppd.nc --lmax 42
 python examples/mola_mars.py prepare-pe mola/megt_4ppd.nc terrain/mola_pe
 ```
 
+The same without Python, here for the shipped terrain of
+`dev-mars-gray-mola` (`src/tropoi/run/experiment/definitions/terrain/mars-mola-t42`):
+
+```bash
+tropoi terrain prepare --elevation mola/megt_4ppd.nc --lmax 43 --nlat 64 --nlon 128 \
+    --solver pe --l-cut 42 --smoothing 0.5 --radius-earth-units 0.53307 \
+    --mass-earth-units 0.10745 --day-hours 24.622962 --label "Mars (MOLA MEGDR), T42" --out terrain/mars-mola-t42
+```
+
+`--l-cut` is the band limit. `tropoi run pe` needs the default,
+`floor(2 lmax / 3)`; a radiative run takes any up to its
+`discretization.retained_truncation`. This terrain spans −7277 to 13008 m
+(truncation residual 0.083).
+
 **Measured (2026-10-21, Windows, GeForce MX110, Gauss lat-lon grids, Mars-sized planet).**
 
 - **Extremes.** The imported extremes equal the label's stated extremes for

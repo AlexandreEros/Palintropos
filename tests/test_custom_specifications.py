@@ -105,6 +105,23 @@ def test_planet_round_trips_through_strict_json(spec):
         assert spec.day_hours == math.inf
 
 
+
+def test_a_planet_written_on_another_machine_is_read_and_written_back_unchanged():
+    """The last digit of a derived radius depends on the mathematical
+    library; the recorded value is kept, so digests over it still match."""
+    import numpy as np
+    document = PlanetSpec.oblate(3.4e6, 88642.663).to_dict()
+    radius = document["derived"]["dynamical_radius_m"]
+    other = dict(document, derived=dict(document["derived"],
+                                        dynamical_radius_m=float(np.nextafter(radius, 0.0))))
+    assert PlanetSpec.from_dict(other).to_dict() == other
+    assert PlanetSpec.from_dict(other) == PlanetSpec.from_dict(document)
+    wrong = dict(document, derived=dict(document["derived"],
+                                        dynamical_radius_m=radius * (1 + 1e-9)))
+    with pytest.raises(SpecificationError, match="derived"):
+        PlanetSpec.from_dict(wrong)
+
+
 def test_planet_document_refuses_what_it_cannot_reproduce():
     document = PlanetSpec.earth_like().to_dict()
     tampered = dict(document, derived=dict(document["derived"],

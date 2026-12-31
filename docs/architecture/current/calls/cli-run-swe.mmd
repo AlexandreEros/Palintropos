@@ -124,6 +124,7 @@ flowchart LR
         n_tropoi_ospatial_ospecification_oTopographySpec_ofrom__dict["TopographySpec.from#95;dict()"]
         n_tropoi_ospatial_ospecification_o__check__document["#95;check#95;document()"]
         n_tropoi_ospatial_ospecification_o__check__statement["#95;check#95;statement()"]
+        n_tropoi_ospatial_ospecification_o__same__derived["#95;same#95;derived()"]
     end
     subgraph g_tropoi_ospatial_ostates_oshallow__water["spatial.states.shallow#95;water"]
         n_tropoi_ospatial_ostates_oshallow__water_oShallowWaterState{{"ShallowWaterState"}}
@@ -277,6 +278,7 @@ flowchart LR
     n_tropoi_ospatial_ospecification_oPlanetSpec_ofrom__dict -->|instantiate| n_tropoi_ospatial_ospecification_oSpecificationError
     n_tropoi_ospatial_ospecification_oPlanetSpec_ofrom__dict --> n_tropoi_ospatial_ospecification_o__check__document
     n_tropoi_ospatial_ospecification_oPlanetSpec_ofrom__dict --> n_tropoi_ospatial_ospecification_o__check__statement
+    n_tropoi_ospatial_ospecification_oPlanetSpec_ofrom__dict --> n_tropoi_ospatial_ospecification_o__same__derived
     n_tropoi_ospatial_ospecification_oTopographySpec_ofrom__dict -->|instantiate| n_tropoi_ospatial_ospecification_oSpecificationError
     n_tropoi_ospatial_ospecification_oTopographySpec_ofrom__dict --> n_tropoi_ospatial_ospecification_o__check__document
     n_tropoi_ospatial_ospecification_o__check__document -->|instantiate| n_tropoi_ospatial_ospecification_oSpecificationError

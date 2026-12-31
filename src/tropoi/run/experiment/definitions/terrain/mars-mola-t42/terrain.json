@@ -1,0 +1,82 @@
+{
+  "format": "tropoi.prepared_terrain",
+  "version": 1,
+  "label": "Mars (MOLA MEGDR), T42",
+  "digest": "sha256:9024e7728998f765a5ae7cffcf8c58c520835aeac0d029f2bf96119dfb5ecbbe",
+  "planet": {
+    "version": 1,
+    "construction": "oblate_volumetric_mean",
+    "radius_convention": "reference_radius_m is the equatorial radius; the dynamical radius is the derived volumetric-mean radius of the first-order rotational oblate spheroid (PlanetaryParameters(mass, equatorial_radius, sidereal_day))",
+    "reference_radius_m": 3396188.97,
+    "sidereal_day_s": 88642.66320000001,
+    "mass_kg": 6.416914e+23,
+    "derived": {
+      "dynamical_radius_m": 3393585.8675514776,
+      "angular_velocity_rad_s": 7.088218111185524e-05,
+      "oblateness": 0.0022976705022538404
+    }
+  },
+  "discretization": {
+    "version": 1,
+    "lmax": 43,
+    "grid": "latlon",
+    "resolution": 4,
+    "nlat": 64,
+    "nlon": 128,
+    "product_quadrature": "fine"
+  },
+  "topography": {
+    "version": 1,
+    "preset": "imported",
+    "parameters": {
+      "source_name": "megt_4ppd.nc",
+      "source_sha256": "68abd0550d87e00cfced1e5100d805e9c06319015f86ec2365e062fdd99eca03",
+      "format": "netcdf",
+      "variable": "topography",
+      "units": "m",
+      "unit_factor_to_m": 1.0,
+      "scale": 1.0,
+      "offset": 0.0,
+      "missing_count": 0,
+      "rows_flipped_to_south_first": true,
+      "longitudes_rewrapped": "[-180, 180)",
+      "lon_first_deg": -179.875,
+      "resampling": "area-weighted block mean, then bilinear",
+      "working_resolution_deg": 2.0454545454545454,
+      "raster_shape": "720x1440",
+      "raster_resolution_deg": 0.25,
+      "registration": "cell",
+      "clip_below_m": null,
+      "l_cut": 42,
+      "smoothing_retained_at_band_limit": 0.5,
+      "smoothing_band_limit": 42,
+      "projection_residual": 0.07651030717721076,
+      "smoothed_residual": 0.0831646215877595,
+      "source_min_m": -8068.0,
+      "source_max_m": 21134.0,
+      "sampled_min_m": -7139.8255372252615,
+      "sampled_max_m": 16767.860740804183,
+      "elevation_min_m": -7276.596971596659,
+      "elevation_max_m": 13008.431577934203
+    }
+  },
+  "band_limit": {
+    "l_cut": 42,
+    "meaning": "coefficients above l_cut are exactly zero (the primitive-equation dealiased product cut)"
+  },
+  "coefficients": {
+    "coefficient_file": "topography_elevation_lm.npy",
+    "shape": [
+      44,
+      44
+    ],
+    "sha256": "sha256:1e89cf7e04de55e239431b6b50ec560d5950befceeac4d1c464dc1c4d2e3d473",
+    "units": "m",
+    "description": "resolved bottom-topography surface elevation h_s (metres); the surface geopotential is phi_s = gravity * h_s"
+  },
+  "created_utc": "2026-12-31T09:11:04.183908+00:00",
+  "software": {
+    "package": "palintropos",
+    "version": null
+  }
+}

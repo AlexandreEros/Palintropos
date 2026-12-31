@@ -26,7 +26,7 @@ DAY_SECONDS = 86400.0
 #: Options left out of the canonical form at their default, so that
 #: configurations that predate them keep their hash.
 _WRITTEN_WHEN_SET = ("output_precision", "save_ground", "radiation_steps",
-                     "keep_final_checkpoint", "stop", "precision")
+                     "keep_final_checkpoint", "stop", "precision", "terrain_digest")
 
 
 @dataclass(frozen=True)
@@ -135,6 +135,11 @@ class RadiativeConfig:
     keep_final_checkpoint: bool = False
     #: Stop before ``days`` once a rule holds (tropoi.run.radiative.equilibrium).
     stop: Optional[dict] = None
+    #: Identity of the prepared terrain under the atmosphere (its coefficients
+    #: included); None is a flat surface. The run directory keeps the terrain
+    #: itself in ``terrain/``, and its place on disk is not part of the
+    #: configuration.
+    terrain_digest: Optional[str] = None
 
     def __post_init__(self):
         if not self.experiment_id or any(c in self.experiment_id for c in "/\\ "):

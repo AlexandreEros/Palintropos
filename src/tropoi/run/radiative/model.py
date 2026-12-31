@@ -266,11 +266,21 @@ def reference_column(cfg: RadiativeConfig, *, tolerance: float = 1e-3, xp=np) ->
 # GPU from here on
 # ---------------------------------------------------------------------------
 
-def build_model(cfg: RadiativeConfig):
+def build_model(cfg: RadiativeConfig, topography_lm=None):
+    """``topography_lm``: the elevation coefficients (m) of the terrain that
+    ``cfg.terrain_digest`` names, ``None`` for a flat surface. The surface
+    geopotential is ``g h``."""
     from tropoi.spatial.environment import PlanetaryParameters
     from tropoi.spatial.planet import Planet
     from tropoi.temporal.tendencies.primitive_equations import PrimitiveEquationsModel
 
+    if (topography_lm is None) != (cfg.terrain_digest is None):
+        raise ValueError("a configuration with a terrain_digest needs that terrain's "
+                         "coefficients, and a flat one takes none")
+    phi_s = None
+    if topography_lm is not None:
+        import cupy as cp
+        phi_s = cfg.gravity * cp.asarray(topography_lm)
     period = 2.0 * math.pi / abs(cfg.omega) if cfg.omega != 0.0 else 1.0e30
     params = PlanetaryParameters.ideal_sphere(cfg.radius, period)
     params.angular_velocity = float(cfg.omega)
@@ -278,7 +288,8 @@ def build_model(cfg: RadiativeConfig):
                              l_max=cfg.l_max, product_quadrature="fine")
     return PrimitiveEquationsModel(planet, build_sigma(cfg), r_dry=cfg.gas_constant,
                                    cp_dry=cfg.cp, batched_transforms=True,
-                                   retained_truncation=cfg.retained_truncation)
+                                   retained_truncation=cfg.retained_truncation,
+                                   surface_geopotential_lm=phi_s)
 
 
 def _drag(cfg: RadiativeConfig, model):
@@ -371,12 +382,18 @@ def build_stepper(cfg: RadiativeConfig, model, coupling, *,
         precision=cfg.precision)
 
 
-def initial_state(cfg: RadiativeConfig):
+def initial_state(cfg: RadiativeConfig, topography_lm=None):
     """A resting, horizontally uniform state plus a seeded rotational
     perturbation. Returns ``(coeffs (CuPy), surface_temperature or None,
     info)``. The perturbation is vertically uniform (so it carries no
     vertical shear to radiate as gravity waves) with a grid RMS wind of
-    about ``perturbation_wind``."""
+    about ``perturbation_wind``.
+
+    Over terrain (``topography_lm``, elevation coefficients in m) the
+    isothermal state at temperature T is in hydrostatic balance with it:
+    ``ln p_s = ln p_ref - g h / (R T)``, so ``reference_pressure`` is the
+    surface pressure at zero elevation, and only the seeded perturbation
+    moves the air."""
     import cupy as cp
     from tropoi.spatial.states.primitive_equations import isothermal_rest_state
     sigma = build_sigma(cfg)
@@ -402,6 +419,12 @@ def initial_state(cfg: RadiativeConfig):
     x0 = isothermal_rest_state(cfg.l_max, K, temperature=float(profile[0]),
                                surface_pressure=cfg.reference_pressure).coeffs
     x0[2 * K:3 * K, 0, 0] = cp.asarray(profile) * math.sqrt(4.0 * math.pi)
+    if topography_lm is not None:
+        if kind != "isothermal":
+            raise ValueError("a run over terrain starts from an isothermal state, which "
+                             "is the one this initial state balances")
+        x0[3 * K] -= cp.asarray(topography_lm) * (
+            cfg.gravity / (cfg.gas_constant * float(profile[0])))
     from tropoi.spatial.laplacian import laplacian_eigenvalues
     c_l = -laplacian_eigenvalues(cfg.l_max, cfg.radius)        # l (l+1) / a^2
     rng = np.random.Generator(np.random.PCG64(cfg.seed))

@@ -682,6 +682,11 @@
     },
     {
       "kind": "call",
+      "source": "tropoi.cli.terrain.build_raster",
+      "target": "tropoi.spatial.terrain.raster.read_elevation"
+    },
+    {
+      "kind": "call",
       "source": "tropoi.cli.terrain.run_prepare",
       "target": "tropoi.cli.terrain._fail"
     },
@@ -3579,6 +3584,11 @@
       "kind": "instantiate",
       "source": "tropoi.representation.archive.radiative.RadiativeStorage.__init__",
       "target": "tropoi.representation.archive.pe_context.PEColumnContext"
+    },
+    {
+      "kind": "call",
+      "source": "tropoi.representation.archive.radiative.RadiativeStorage.__init__",
+      "target": "tropoi.representation.archive.pe_context._prepared_terrain"
     },
     {
       "kind": "self",
@@ -16806,6 +16816,26 @@
       "target": "tropoi.run.experiment.record.prepare_run_directory"
     },
     {
+      "kind": "call",
+      "source": "tropoi.run.experiment.models._prepared_terrain",
+      "target": "tropoi.representation.archive.prepared_terrain.is_prepared_terrain"
+    },
+    {
+      "kind": "call",
+      "source": "tropoi.run.experiment.models._prepared_terrain",
+      "target": "tropoi.representation.archive.prepared_terrain.load_prepared_terrain"
+    },
+    {
+      "kind": "instantiate",
+      "source": "tropoi.run.experiment.models._prepared_terrain",
+      "target": "tropoi.run.experiment.document.DocumentError"
+    },
+    {
+      "kind": "call",
+      "source": "tropoi.run.experiment.models._prepared_terrain",
+      "target": "tropoi.spatial.truncation.product_truncation_cut"
+    },
+    {
       "kind": "instantiate",
       "source": "tropoi.run.experiment.models._process",
       "target": "tropoi.run.experiment.document.DocumentError"
@@ -16874,6 +16904,11 @@
       "kind": "call",
       "source": "tropoi.run.experiment.models._radiative",
       "target": "tropoi.run.experiment.models._prepare"
+    },
+    {
+      "kind": "call",
+      "source": "tropoi.run.experiment.models._radiative",
+      "target": "tropoi.run.experiment.models._prepared_terrain"
     },
     {
       "kind": "call",
@@ -18643,6 +18678,11 @@
     {
       "kind": "self",
       "source": "tropoi.run.radiative.experiment.RadiativeRun.__init__",
+      "target": "tropoi.run.radiative.experiment.RadiativeRun._keep_terrain"
+    },
+    {
+      "kind": "self",
+      "source": "tropoi.run.radiative.experiment.RadiativeRun.__init__",
       "target": "tropoi.run.radiative.experiment.RadiativeRun._resume"
     },
     {
@@ -18769,6 +18809,26 @@
       "kind": "call",
       "source": "tropoi.run.radiative.experiment.RadiativeRun._event",
       "target": "tropoi.run.held_suarez.experiment._now"
+    },
+    {
+      "kind": "call",
+      "source": "tropoi.run.radiative.experiment.RadiativeRun._keep_terrain",
+      "target": "tropoi.representation.archive.prepared_terrain.is_prepared_terrain"
+    },
+    {
+      "kind": "call",
+      "source": "tropoi.run.radiative.experiment.RadiativeRun._keep_terrain",
+      "target": "tropoi.representation.archive.prepared_terrain.load_prepared_terrain"
+    },
+    {
+      "kind": "call",
+      "source": "tropoi.run.radiative.experiment.RadiativeRun._keep_terrain",
+      "target": "tropoi.representation.archive.prepared_terrain.save_prepared_terrain"
+    },
+    {
+      "kind": "instantiate",
+      "source": "tropoi.run.radiative.experiment.RadiativeRun._keep_terrain",
+      "target": "tropoi.run.held_suarez.experiment.RunError"
     },
     {
       "kind": "call",
@@ -20454,6 +20514,11 @@
       "kind": "call",
       "source": "tropoi.spatial.specification.PlanetSpec.from_dict",
       "target": "tropoi.spatial.specification._check_statement"
+    },
+    {
+      "kind": "call",
+      "source": "tropoi.spatial.specification.PlanetSpec.from_dict",
+      "target": "tropoi.spatial.specification._same_derived"
     },
     {
       "kind": "call",
@@ -40109,6 +40174,13 @@
       "type": "function"
     },
     {
+      "id": "tropoi.run.experiment.models._prepared_terrain",
+      "kind": "function",
+      "module": "tropoi.run.experiment.models",
+      "qualname": "_prepared_terrain",
+      "type": "function"
+    },
+    {
       "id": "tropoi.run.experiment.models._process",
       "kind": "function",
       "module": "tropoi.run.experiment.models",
@@ -41625,6 +41697,13 @@
       "kind": "method",
       "module": "tropoi.run.radiative.experiment",
       "qualname": "RadiativeRun._event",
+      "type": "function"
+    },
+    {
+      "id": "tropoi.run.radiative.experiment.RadiativeRun._keep_terrain",
+      "kind": "method",
+      "module": "tropoi.run.radiative.experiment",
+      "qualname": "RadiativeRun._keep_terrain",
       "type": "function"
     },
     {
@@ -43676,6 +43755,13 @@
       "kind": "function",
       "module": "tropoi.spatial.specification",
       "qualname": "_positive",
+      "type": "function"
+    },
+    {
+      "id": "tropoi.spatial.specification._same_derived",
+      "kind": "function",
+      "module": "tropoi.spatial.specification",
+      "qualname": "_same_derived",
       "type": "function"
     },
     {

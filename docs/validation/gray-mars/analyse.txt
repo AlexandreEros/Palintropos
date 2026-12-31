@@ -1,0 +1,27 @@
+samples 1374 last day 1373.0
+mean_ps first/last/min/max 667.0850615188201 671.3283327081222 667.0696055166187 671.9164910688039 change % 0.6360914722990385
+mean_ps                      year 1 mean 668.86  year 2 mean 670.97  y2 range 669.2 .. 671.92
+mean_surface_temperature     year 1 mean 197.99  year 2 mean 197.93  y2 range 188.43 .. 206.45
+absorbed_stellar             year 1 mean 107.56  year 2 mean 107.56  y2 range 89.561 .. 130.35
+olr                          year 1 mean 107.66  year 2 mean 107.59  y2 range 89.958 .. 130.36
+toa_net_down                 year 1 mean -0.093765  year 2 mean -0.028797  y2 range -0.64138 .. 0.72993
+surface_net                  year 1 mean -0.067567  year 2 mean -0.034118  y2 range -0.56482 .. 0.57615
+substrate_energy_rate        year 1 mean -0.067382  year 2 mean -0.034092  y2 range -0.56482 .. 0.57615
+sensible                     year 1 mean 1.5633  year 2 mean 1.571  y2 range 1.2167 .. 2.4856
+energy_kinetic               year 1 mean 66889  year 2 mean 67904  y2 range 43457 .. 1.0712e+05
+energy_rate                  year 1 mean -0.020627  year 2 mean 0.0019311  y2 range -0.34404 .. 0.4264
+system_energy_residual       year 1 mean -0.00348  year 2 mean -0.0035076  y2 range -0.0072235 .. -0.00025805
+energy_residual              year 1 mean -0.00348  year 2 mean -0.0035076  y2 range -0.0072235 .. -0.00025805
+substrate_energy_residual    year 1 mean 1.2095e-15  year 2 mean 1.7369e-15  y2 range -1.2271e-12 .. 1.5175e-12
+max_abs_u                    year 1 253.72 (day 504)  year 2 220.53 (day 1160)
+max_wind_bottom              year 1 59.749 (day 600)  year 2 65.86 (day 1217)
+t_min                        year 1 89.897 (day 299)  year 2 90.05 (day 937)
+t_max                        year 1 295.62 (day 589)  year 2 301.66 (day 1177)
+substrate_skin_min           year 1 92.746 (day 263)  year 2 90.822 (day 950)
+substrate_skin_max           year 1 303.85 (day 516)  year 2 303.49 (day 1211)
+mean_surface_temperature     year 2 minus year 1, same season: mean -0.052477 rms 0.44832
+olr                          year 2 minus year 1, same season: mean -0.068495 rms 0.37264
+max_abs_u                    year 2 minus year 1, same season: mean 1.3653 rms 14.542
+energy_kinetic               year 2 minus year 1, same season: mean 1016 rms 4822.1
+year 1: residual -0.00348 = energy of the added air 0.0012848 + the rest -0.0047648 W/m2; mean p_s 2.6453 Pa per year by linear fit
+year 2: residual -0.0035076 = energy of the added air 0.0012737 + the rest -0.0047812 W/m2; mean p_s 2.5523 Pa per year by linear fit

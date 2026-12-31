@@ -43,9 +43,13 @@ class RadiativeStorage:
         geometry = dict(grid="latlon", nlat=c["nlat"], nlon=c["nlon"],
                         dynamical_radius_m=c["radius"], latitude="Gaussian north to south",
                         longitude="360*j/nlon degrees east", slab_order="latitude, longitude")
+        elevation, terrain_label = None, "flat"
+        if c.get("terrain_digest"):
+            from tropoi.representation.archive.pe_context import _prepared_terrain
+            elevation, terrain_label = _prepared_terrain(self, c)
         self.context = PEColumnContext(c["experiment_id"], FORMAT, c["l_max"],
                                        tuple(sigma.interfaces), c["gas_constant"], c["cp"],
-                                       c["radius"], c["gravity"], None, "flat",
+                                       c["radius"], c["gravity"], elevation, terrain_label,
                                        {"source": "radiative config.json"})
         schema = state_schema_for("pe", dict(lmax=c["l_max"], grid="latlon",
                                   sigma_interfaces=sigma.interfaces),

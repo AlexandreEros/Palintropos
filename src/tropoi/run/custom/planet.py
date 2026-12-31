@@ -337,7 +337,8 @@ def _measure_after_cut(planet_obj, spec: TopographySpec, lm: np.ndarray,
 def prepare_planet(planet: PlanetSpec, discretization: DiscretizationSpec,
                    terrain=None, *, smoothing: float | None = None,
                    clip_below_m: float | None = None,
-                   label: str = "", solver: str = "swe") -> PreparedPlanet:
+                   label: str = "", solver: str = "swe",
+                   l_cut: int | None = None) -> PreparedPlanet:
     """Resolve terrain on a discretization (requires CUDA).
 
     ``terrain`` is an :class:`~tropoi.spatial.terrain.raster.ElevationRaster`
@@ -355,6 +356,8 @@ def prepare_planet(planet: PlanetSpec, discretization: DiscretizationSpec,
     dealiased product cut ``floor(2 l_max / 3)``, which the primitive-
     equation core requires (content above it cannot be balanced by the
     dealiased pressure-gradient pathway; see ``Topography.mountain``).
+    ``l_cut`` replaces that cut for a run that retains another degree (the
+    radiative model's ``retained_truncation``); it needs ``solver="pe"``.
     """
     from tropoi.run.custom.resources import (PreparationError,
                                              build_spec_planet, check_specs,
@@ -365,10 +368,13 @@ def prepare_planet(planet: PlanetSpec, discretization: DiscretizationSpec,
     if solver not in ("swe", "pe"):
         raise PreparationError(
             f"solver must be 'swe' or 'pe', got {solver!r}")
-    l_cut = None
-    if solver == "pe":
+    if solver != "pe" and l_cut is not None:
+        raise PreparationError("l_cut applies to solver='pe' only")
+    if solver == "pe" and l_cut is None:
         from tropoi.spatial.truncation import product_truncation_cut
         l_cut = product_truncation_cut(discretization.lmax)
+    if l_cut is not None and not 1 <= l_cut <= discretization.lmax:
+        raise PreparationError(f"l_cut must be in [1, {discretization.lmax}], got {l_cut}")
     if isinstance(terrain, (str, pathlib.Path)):
         raise PreparationError(
             "read the file first with read_elevation(path, ...) so its "

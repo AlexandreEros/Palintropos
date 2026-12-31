@@ -64,6 +64,7 @@ flowchart LR
     p_tropoi_orun_oexperiment["package run.experiment"]
     p_tropoi_orun_oheld__suarez["package run.held#95;suarez"]
     p_tropoi_orun_ope["package run.pe"]
+    p_tropoi_orun_oradiative["package run.radiative"]
     p_tropoi_orun_oswe["package run.swe"]
     p_tropoi_ospatial["package spatial"]
     p_tropoi_ospatial_ogrids["package spatial.grids"]
@@ -133,11 +134,13 @@ flowchart LR
     p_tropoi_orun_ocustom -.->|1| n_tropoi_orepresentation_oarchive_oschema
     p_tropoi_orun_ocustom -->|1| n_tropoi_orepresentation_oarchive_otrop
     p_tropoi_orun_ocustom -.->|1| n_tropoi_orepresentation_oarchive_owriter
+    p_tropoi_orun_oexperiment -.->|1| n_tropoi_orepresentation_oarchive_oprepared__terrain
     p_tropoi_orun_oexperiment -.->|1| n_tropoi_orepresentation_oarchive_owriter
     p_tropoi_orun_oheld__suarez -->|1| n_tropoi_orepresentation_oarchive_otrop
     p_tropoi_orun_ope -.->|2| n_tropoi_orepresentation_oarchive_oprepared__terrain
     p_tropoi_orun_ope -.->|1| n_tropoi_orepresentation_oarchive_oschema
     p_tropoi_orun_ope -.->|1| n_tropoi_orepresentation_oarchive_owriter
+    p_tropoi_orun_oradiative -.->|1| n_tropoi_orepresentation_oarchive_oprepared__terrain
     p_tropoi_orun_oswe -.->|1| n_tropoi_orepresentation_oarchive_oschema
     p_tropoi_orun_oswe -.->|1| n_tropoi_orepresentation_oarchive_owriter
     n_tropoi_orepresentation_oarchive_ocapsule -.->|5| p_tropoi_orepresentation_ovisual
@@ -168,6 +171,7 @@ flowchart LR
     class p_tropoi_orun_oexperiment other
     class p_tropoi_orun_oheld__suarez other
     class p_tropoi_orun_ope other
+    class p_tropoi_orun_oradiative other
     class p_tropoi_orun_oswe other
     class p_tropoi_ospatial other
     class p_tropoi_ospatial_ogrids other

@@ -39,6 +39,9 @@ flowchart LR
         n_tropoi_ospatial_ospecification_oTopographySpec_oimported["TopographySpec.imported()"]
         n_tropoi_ospatial_ospecification_o__day__or__none["#95;day#95;or#95;none()"]
     end
+    subgraph g_tropoi_ospatial_oterrain_oelevation__import["spatial.terrain.elevation#95;import"]
+        n_tropoi_ospatial_oterrain_oelevation__import_oElevationImportError{{"ElevationImportError"}}
+    end
     subgraph g_tropoi_ospatial_oterrain_oheight__function["spatial.terrain.height#95;function"]
         n_tropoi_ospatial_oterrain_oheight__function_oHeightExpression{{"HeightExpression"}}
         n_tropoi_ospatial_oterrain_oheight__function_oHeightFunctionError{{"HeightFunctionError"}}
@@ -48,10 +51,25 @@ flowchart LR
         n_tropoi_ospatial_oterrain_oheight__function_osampling__grid["sampling#95;grid()"]
     end
     subgraph g_tropoi_ospatial_oterrain_oraster["spatial.terrain.raster"]
+        n_tropoi_ospatial_oterrain_oraster_oElevationRaster{{"ElevationRaster"}}
         n_tropoi_ospatial_oterrain_oraster_oElevationRaster_ofrom__array["ElevationRaster.from#95;array()"]
         n_tropoi_ospatial_oterrain_oraster_oElevationRaster_ofrom__expression["ElevationRaster.from#95;expression()"]
         n_tropoi_ospatial_oterrain_oraster_oElevationRaster_ofrom__function["ElevationRaster.from#95;function()"]
+        n_tropoi_ospatial_oterrain_oraster_o__apply__missing["#95;apply#95;missing()"]
+        n_tropoi_ospatial_oterrain_oraster_o__check__size["#95;check#95;size()"]
+        n_tropoi_ospatial_oterrain_oraster_o__coordinate__kind["#95;coordinate#95;kind()"]
+        n_tropoi_ospatial_oterrain_oraster_o__detect__format["#95;detect#95;format()"]
+        n_tropoi_ospatial_oterrain_oraster_o__file__sha256["#95;file#95;sha256()"]
+        n_tropoi_ospatial_oterrain_oraster_o__gdal__scale__offset["#95;gdal#95;scale#95;offset()"]
+        n_tropoi_ospatial_oterrain_oraster_o__geokeys["#95;geokeys()"]
+        n_tropoi_ospatial_oterrain_oraster_o__geotiff__extent["#95;geotiff#95;extent()"]
         n_tropoi_ospatial_oterrain_oraster_o__normalize__axes["#95;normalize#95;axes()"]
+        n_tropoi_ospatial_oterrain_oraster_o__read__netcdf["#95;read#95;netcdf()"]
+        n_tropoi_ospatial_oterrain_oraster_o__read__raster__image["#95;read#95;raster#95;image()"]
+        n_tropoi_ospatial_oterrain_oraster_o__scale__offset["#95;scale#95;offset()"]
+        n_tropoi_ospatial_oterrain_oraster_o__uniform__step["#95;uniform#95;step()"]
+        n_tropoi_ospatial_oterrain_oraster_o__unit__factor["#95;unit#95;factor()"]
+        n_tropoi_ospatial_oterrain_oraster_oread__elevation["read#95;elevation()"]
         n_tropoi_ospatial_oterrain_oraster_oworking__resolution__deg["working#95;resolution#95;deg()"]
     end
     subgraph g_tropoi_ospatial_oterrain_otopography["spatial.terrain.topography"]
@@ -75,6 +93,7 @@ flowchart LR
     n_tropoi_ocli_oterrain_obuild__raster --> n_tropoi_ospatial_oterrain_oheight__function_oload__height__function
     n_tropoi_ocli_oterrain_obuild__raster --> n_tropoi_ospatial_oterrain_oraster_oElevationRaster_ofrom__expression
     n_tropoi_ocli_oterrain_obuild__raster --> n_tropoi_ospatial_oterrain_oraster_oElevationRaster_ofrom__function
+    n_tropoi_ocli_oterrain_obuild__raster --> n_tropoi_ospatial_oterrain_oraster_oread__elevation
     n_tropoi_ocli_oterrain_orun__prepare --> n_tropoi_ocli_oterrain_o__fail
     n_tropoi_ocli_oterrain_orun__prepare --> n_tropoi_ocli_oterrain_o__source__label
     n_tropoi_ocli_oterrain_orun__prepare --> n_tropoi_ocli_oterrain_obuild__raster
@@ -116,6 +135,35 @@ flowchart LR
     n_tropoi_ospatial_oterrain_oraster_oElevationRaster_ofrom__expression -.->|self| n_tropoi_ospatial_oterrain_oraster_oElevationRaster_ofrom__function
     n_tropoi_ospatial_oterrain_oraster_oElevationRaster_ofrom__function --> n_tropoi_ospatial_oterrain_oheight__function_osample__height__function
     n_tropoi_ospatial_oterrain_oraster_oElevationRaster_ofrom__function -.->|self| n_tropoi_ospatial_oterrain_oraster_oElevationRaster_ofrom__array
+    n_tropoi_ospatial_oterrain_oraster_o__apply__missing -->|instantiate| n_tropoi_ospatial_oterrain_oelevation__import_oElevationImportError
+    n_tropoi_ospatial_oterrain_oraster_o__check__size -->|instantiate| n_tropoi_ospatial_oterrain_oelevation__import_oElevationImportError
+    n_tropoi_ospatial_oterrain_oraster_o__detect__format -->|instantiate| n_tropoi_ospatial_oterrain_oelevation__import_oElevationImportError
+    n_tropoi_ospatial_oterrain_oraster_o__geotiff__extent -->|instantiate| n_tropoi_ospatial_oterrain_oelevation__import_oElevationImportError
+    n_tropoi_ospatial_oterrain_oraster_o__geotiff__extent --> n_tropoi_ospatial_oterrain_oraster_o__geokeys
+    n_tropoi_ospatial_oterrain_oraster_o__normalize__axes -->|instantiate| n_tropoi_ospatial_oterrain_oelevation__import_oElevationImportError
+    n_tropoi_ospatial_oterrain_oraster_o__normalize__axes --> n_tropoi_ospatial_oterrain_oraster_o__uniform__step
+    n_tropoi_ospatial_oterrain_oraster_o__read__netcdf -->|instantiate| n_tropoi_ospatial_oterrain_oelevation__import_oElevationImportError
+    n_tropoi_ospatial_oterrain_oraster_o__read__netcdf --> n_tropoi_ospatial_oterrain_oraster_o__check__size
+    n_tropoi_ospatial_oterrain_oraster_o__read__netcdf --> n_tropoi_ospatial_oterrain_oraster_o__coordinate__kind
+    n_tropoi_ospatial_oterrain_oraster_o__read__netcdf --> n_tropoi_ospatial_oterrain_oraster_o__unit__factor
+    n_tropoi_ospatial_oterrain_oraster_o__read__raster__image -->|instantiate| n_tropoi_ospatial_oterrain_oelevation__import_oElevationImportError
+    n_tropoi_ospatial_oterrain_oraster_o__read__raster__image --> n_tropoi_ospatial_oterrain_oraster_o__check__size
+    n_tropoi_ospatial_oterrain_oraster_o__read__raster__image --> n_tropoi_ospatial_oterrain_oraster_o__gdal__scale__offset
+    n_tropoi_ospatial_oterrain_oraster_o__read__raster__image --> n_tropoi_ospatial_oterrain_oraster_o__geokeys
+    n_tropoi_ospatial_oterrain_oraster_o__read__raster__image --> n_tropoi_ospatial_oterrain_oraster_o__geotiff__extent
+    n_tropoi_ospatial_oterrain_oraster_o__read__raster__image --> n_tropoi_ospatial_oterrain_oraster_o__scale__offset
+    n_tropoi_ospatial_oterrain_oraster_o__read__raster__image --> n_tropoi_ospatial_oterrain_oraster_o__unit__factor
+    n_tropoi_ospatial_oterrain_oraster_o__scale__offset -->|instantiate| n_tropoi_ospatial_oterrain_oelevation__import_oElevationImportError
+    n_tropoi_ospatial_oterrain_oraster_o__uniform__step -->|instantiate| n_tropoi_ospatial_oterrain_oelevation__import_oElevationImportError
+    n_tropoi_ospatial_oterrain_oraster_o__unit__factor -->|instantiate| n_tropoi_ospatial_oterrain_oelevation__import_oElevationImportError
+    n_tropoi_ospatial_oterrain_oraster_oread__elevation -->|instantiate| n_tropoi_ospatial_oterrain_oelevation__import_oElevationImportError
+    n_tropoi_ospatial_oterrain_oraster_oread__elevation -->|instantiate| n_tropoi_ospatial_oterrain_oraster_oElevationRaster
+    n_tropoi_ospatial_oterrain_oraster_oread__elevation --> n_tropoi_ospatial_oterrain_oraster_o__apply__missing
+    n_tropoi_ospatial_oterrain_oraster_oread__elevation --> n_tropoi_ospatial_oterrain_oraster_o__detect__format
+    n_tropoi_ospatial_oterrain_oraster_oread__elevation --> n_tropoi_ospatial_oterrain_oraster_o__file__sha256
+    n_tropoi_ospatial_oterrain_oraster_oread__elevation --> n_tropoi_ospatial_oterrain_oraster_o__normalize__axes
+    n_tropoi_ospatial_oterrain_oraster_oread__elevation --> n_tropoi_ospatial_oterrain_oraster_o__read__netcdf
+    n_tropoi_ospatial_oterrain_oraster_oread__elevation --> n_tropoi_ospatial_oterrain_oraster_o__read__raster__image
     n_tropoi_ospatial_oterrain_otopography_oTopography_ofrom__raster --> n_tropoi_ospatial_oterrain_oraster_oworking__resolution__deg
     n_tropoi_ospatial_oterrain_otopography_oTopography_ofrom__raster -->|instantiate| n_tropoi_ospatial_oterrain_otopography_oTopographyError
     n_tropoi_ospatial_oterrain_otopography_oTopography_ofrom__raster --> n_tropoi_ospatial_oterrain_otopography_o__analyze__elevation
@@ -140,4 +188,4 @@ flowchart LR
     class n_tropoi_ospatial_oplanet_oPlanet_ogenerate truncated
     class n_tropoi_ospatial_ospecification_oPlanetSpec_ofrom__dict truncated
     class n_tropoi_ospatial_oterrain_oheight__function_o__check__result truncated
-    class n_tropoi_ospatial_oterrain_oraster_o__normalize__axes truncated
+    class n_tropoi_ospatial_oterrain_oraster_o__geotiff__extent truncated

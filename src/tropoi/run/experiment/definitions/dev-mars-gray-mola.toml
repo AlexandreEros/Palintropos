@@ -1,0 +1,131 @@
+schema = "palintropos.experiment/1"
+model = "radiative"
+description = "Mars with gray radiation over MOLA topography at T42L25: the diurnal and seasonal insolation of its real orbit, the FHZ06 boundary layer and a conductive regolith, for two Martian years. A constant dust haze; no CO2 condensation or water."
+
+# Numbers without another source are from the NASA NSSDCA Mars Fact Sheet
+# (D. R. Williams, updated 2025-05-19).
+[planet]
+radius_m = 3389500.0
+# GM/a^2 = 3.728 less the mean centrifugal acceleration (2/3) Omega^2 a, since
+# the elevations are heights above the areoid
+gravity_m_s2 = 3.717
+# sidereal and mean solar day: Allison & McEwen (2000), Planet. Space Sci. 48, 215
+rotation_period = "88642.663 s"
+mean_solar_day = "88775.244 s"
+subsolar_longitude_at_epoch_deg = 0.0
+
+[orbit]
+stellar_constant_w_m2 = 586.2
+period = "686.980 d"
+eccentricity = 0.0935
+obliquity_deg = 25.19
+# Ls of perihelion, Allison & McEwen (2000)
+perihelion_longitude_deg = 251.0
+epoch = "northern_spring_equinox"
+
+[atmosphere]
+composition = "mars"
+cp_temperature_k = 210.0
+# at zero elevation (the terrain-balanced initial state)
+reference_pressure_pa = 610.0
+
+[terrain]
+kind = "prepared"
+path = "terrain/mars-mola-t42"
+
+# The regolith the InSight lander measured: Grott et al. (2021), JGR Planets
+# 126, e2021JE006861 (k = 0.039 W m^-1 K^-1 between 0.03 and 0.37 m, density
+# 1211 kg m^-3, with their c_p = 630 J kg^-1 K^-1; thermal inertia 172). Its
+# diurnal and annual skin depths are 0.04 m and 1 m.
+[surface]
+kind = "conductive"
+# the Bond albedo; the haze adds about 0.02 to the planet's
+albedo = 0.25
+emissivity = 1.0
+geothermal_flux_w_m2 = 0.0
+# annual and global mean surface temperature: Haberle (2013), Icarus 223, 619
+initial_temperature_k = 202.0
+mesh = {kind = "stratified", top_thickness_m = 0.004, max_stretch = 1.2}
+
+[[surface.strata]]
+name = "InSight regolith"
+bottom = 4.0
+volumetric_heat_capacity_j_m3_k = 762930.0
+conductivity_w_m_k = 0.039
+source = "Grott et al. (2021): k = 0.039 W m^-1 K^-1, 1211 kg m^-3 x 630 J kg^-1 K^-1; taken as uniform over the planet and in depth"
+
+[initial]
+kind = "isothermal"
+temperature_k = 202.0
+perturbation_wind_m_s = 0.1
+perturbation_lmax = 8
+seed = 20261231
+
+[physics]
+# gray absorption well mixed in the air: optical depth 0.2 at 610 Pa, eq. 14 of
+# Thomson & Vallis (2019), Atmosphere 10, 803
+longwave = {kind = "power_law", tau0 = 0.2, exponent = 1.0, p0 = 610.0}
+# A constant, well-mixed dust haze. Its solar-band single-scattering albedo and
+# asymmetry are those of the GFDL Mars model (Madeleine et al. 2011, JGR 116,
+# E11010, paragraph 19). Its optical depth, 0.3 at 610 Pa, is a choice: a clear
+# season. Eq. 15 of Thomson & Vallis, an absorber of 0.2 (p/610 Pa)^4 written
+# for a flat planet, reaches an optical depth of 2 in Hellas.
+shortwave = {kind = "power_law", tau0 = 0.3, exponent = 1.0, p0 = 610.0, ssa = 0.92, asym = 0.75}
+# 1 cm: the uniform value of most Mars models (Hebrard et al. 2012, JGR 117, E04008)
+sensible = {roughness_length = 0.01, critical_richardson = 1.0, gustiness = 0.0, implicit = true}
+boundary_layer = {roughness_length = 0.01, critical_richardson = 1.0, rich_crit_pbl = 1.0, frac_inner = 0.1, gustiness = 0.0}
+# instantaneous dry adjustment: the noon column is superadiabatic above the
+# boundary layer's reach
+convection = {timescale = 0.0}
+drag = false
+# the top four levels (0.6 to 6.8 Pa)
+sponge = {bottom_pressure = 8.0, efold_days = 0.5}
+frictional_heating = true
+
+[discretization]
+l_max = 43
+retained_truncation = 42
+nlat = 64
+nlon = 128
+
+# The formula of Frierson et al. (2006) over 7 scale heights instead of 5:
+# exp[-7 (0.05 z + 0.95 z^3)], z = 0, 1/25, ..., 1, with the top moved to 0.
+[discretization.vertical]
+kind = "interfaces"
+sigma = [
+    0.0, 0.00199025, 0.00408565, 0.00790872, 0.0144728, 0.0251022, 0.0413704,
+    0.0649525, 0.0973957, 0.13984, 0.192743, 0.255675, 0.327246, 0.405175,
+    0.486522, 0.568019, 0.646448, 0.71899, 0.783503, 0.838677, 0.884087,
+    0.920132, 0.947914, 0.969083, 0.985678, 1.0]
+
+# 1/480 of a mean solar day: a whole number of steps is an hour of local time,
+# and T42 advection is stable (|u| < a / (42 step)) up to 436 m/s; the winter
+# jet reached 190 m/s within ten days of a start at perihelion
+[integration]
+step = "184.948425 s"
+
+[time]
+duration = "1374 d"
+stop = {kind = "orbits", orbits = 2}
+
+[output]
+precision = "single"
+# every 19 hours of local time, so that 19 sols sample each hour of the day; the
+# 1690 states fit in the GPU viewer on a 2 GB card
+state_interval_steps = 380
+# none by the day besides, so that the states are evenly spaced
+state_interval = "1374 d"
+# the ground below its skin is in the checkpoints
+ground = false
+checkpoint_interval = "10 d"
+keep_checkpoints = 3
+keep_final_checkpoint = true
+# fluxes of the first state and of four sols from each equinox and solstice of
+# the second year (Ls 0, 90, 180, 270)
+radiation_steps = [
+    0,
+    320720, 321100, 321480, 321860, 322240,
+    413820, 414200, 414580, 414960, 415340,
+    499320, 499700, 500080, 500460, 500840,
+    568100, 568480, 568860, 569240, 569620,
+]

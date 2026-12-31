@@ -198,6 +198,7 @@ flowchart LR
         n_tropoi_ospatial_ospecification_o__check__document["#95;check#95;document()"]
         n_tropoi_ospatial_ospecification_o__check__statement["#95;check#95;statement()"]
         n_tropoi_ospatial_ospecification_o__day__or__none["#95;day#95;or#95;none()"]
+        n_tropoi_ospatial_ospecification_o__same__derived["#95;same#95;derived()"]
     end
     subgraph g_tropoi_ospatial_ospherical__backend["spatial.spherical#95;backend"]
         n_tropoi_ospatial_ospherical__backend_oGeodesicBackend{{"GeodesicBackend"}}
@@ -477,6 +478,7 @@ flowchart LR
     n_tropoi_ospatial_ospecification_oPlanetSpec_ofrom__dict -->|instantiate| n_tropoi_ospatial_ospecification_oSpecificationError
     n_tropoi_ospatial_ospecification_oPlanetSpec_ofrom__dict --> n_tropoi_ospatial_ospecification_o__check__document
     n_tropoi_ospatial_ospecification_oPlanetSpec_ofrom__dict --> n_tropoi_ospatial_ospecification_o__check__statement
+    n_tropoi_ospatial_ospecification_oPlanetSpec_ofrom__dict --> n_tropoi_ospatial_ospecification_o__same__derived
     n_tropoi_ospatial_ospecification_oPlanetSpec_oideal__sphere --> n_tropoi_ospatial_ospecification_o__day__or__none
     n_tropoi_ospatial_ospecification_oPlanetSpec_ooblate --> n_tropoi_ospatial_ospecification_o__day__or__none
     n_tropoi_ospatial_ospecification_oTopographySpec_ofrom__dict -->|instantiate| n_tropoi_ospatial_ospecification_oSpecificationError

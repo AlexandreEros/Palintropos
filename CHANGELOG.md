@@ -23,6 +23,12 @@ software, never a planetary result:
 
 ### Added
 
+- **development** — **Mars with gray radiation over MOLA topography**: `tropoi run dev-mars-gray-mola`,
+  two Martian years at T42 with 25 levels. Radiative runs take a prepared terrain (`[terrain]`),
+  start in balance with it, and keep it in the run and its capsule. `tropoi terrain prepare`
+  reads elevation files (`--elevation`) and takes a band limit (`--l-cut`). Runs without terrain,
+  and their recorded hashes, are unchanged. A prepared terrain or state is now read on machines whose
+  mathematical library rounds the planet's derived radius differently.
 - **opt-in** — **Experimental FP32 arithmetic for the native leapfrog step** of Held–Suarez and
   radiative runs: `integration.precision = "mixed"` (FP32 transforms and column terms) or `"single"`
   (FP32 state too), around FP64 references, with the atmosphere's mass held. The default, `"double"`, is bitwise unchanged

@@ -1093,6 +1093,7 @@
     {
       "kind": "imports",
       "scopes": [
+        "function",
         "module"
       ],
       "source": "tropoi.representation.archive.radiative",
@@ -4630,6 +4631,14 @@
         "function"
       ],
       "source": "tropoi.run.experiment.models",
+      "target": "tropoi.representation.archive.prepared_terrain"
+    },
+    {
+      "kind": "imports",
+      "scopes": [
+        "function"
+      ],
+      "source": "tropoi.run.experiment.models",
       "target": "tropoi.run.airless.config"
     },
     {
@@ -4751,6 +4760,14 @@
       ],
       "source": "tropoi.run.experiment.models",
       "target": "tropoi.spatial.states.primitive_equations"
+    },
+    {
+      "kind": "imports",
+      "scopes": [
+        "function"
+      ],
+      "source": "tropoi.run.experiment.models",
+      "target": "tropoi.spatial.truncation"
     },
     {
       "kind": "imports",
@@ -5447,6 +5464,14 @@
       ],
       "source": "tropoi.run.radiative.experiment",
       "target": "tropoi.physics.surface"
+    },
+    {
+      "kind": "imports",
+      "scopes": [
+        "function"
+      ],
+      "source": "tropoi.run.radiative.experiment",
+      "target": "tropoi.representation.archive.prepared_terrain"
     },
     {
       "kind": "imports",

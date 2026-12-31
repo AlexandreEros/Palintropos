@@ -1,13 +1,18 @@
-"""``tropoi terrain prepare``: terrain from a height expression or function.
+"""``tropoi terrain prepare``: terrain from a height expression, a function or
+an elevation file.
 
-One command, two sources, one pipeline::
+One command, three sources, one pipeline::
 
     tropoi terrain prepare --expression "1200*cos(radians(lat))**2*cos(2*radians(lon))" \\
         --resolution-deg 2 --lmax 21 --solver pe --out terrain/my_planet
     tropoi terrain prepare --function ./my_terrain.py:height \\
         --resolution-deg 2 --lmax 21 --solver pe --out terrain/my_planet
+    tropoi terrain prepare --elevation mola/megt_4ppd.nc \\
+        --lmax 43 --nlat 64 --nlon 128 --solver pe --l-cut 42 --out terrain/mars
 
-Both build an :class:`~tropoi.spatial.terrain.raster.ElevationRaster` with
+``--elevation`` reads the file with
+:func:`~tropoi.spatial.terrain.raster.read_elevation` (NetCDF, TIFF or a
+bitmap). The other two build an :class:`~tropoi.spatial.terrain.raster.ElevationRaster` with
 ``ElevationRaster.from_function`` (``--expression`` through the allowlisted
 :class:`~tropoi.spatial.terrain.height_function.HeightExpression`;
 ``--function`` through
@@ -82,6 +87,22 @@ def add_prepare_arguments(parser: argparse.ArgumentParser) -> None:
              "file. Relative paths are resolved from the current directory; "
              "the text is split at its final ':'. EXECUTES THE FILE.")
 
+    source.add_argument(
+        "--elevation", metavar="FILE",
+        help="A global elevation raster: NetCDF, TIFF or an image "
+             "(src/tropoi/spatial/terrain/IMPORT.md). The sampling options "
+             "do not apply to it.")
+
+    raster = parser.add_argument_group("elevation file (--elevation)")
+    raster.add_argument("--variable", help="NetCDF variable, when several are "
+                                           "two-dimensional.")
+    raster.add_argument("--units", choices=("m", "km"),
+                        help="Units of the values, when the file does not say.")
+    raster.add_argument("--height-range-m", type=float, nargs=2, metavar=("LOW", "HIGH"),
+                        help="Images: heights of black and white.")
+    raster.add_argument("--lon-west-deg", type=float, metavar="DEG",
+                        help="Images and plain TIFF: western edge of the first column.")
+
     sampling = parser.add_argument_group("sampling (CPU)")
     sampling.add_argument(
         "--resolution-deg", type=float, default=DEFAULT_RESOLUTION_DEG,
@@ -110,6 +131,10 @@ def add_prepare_arguments(parser: argparse.ArgumentParser) -> None:
              "cut floor(2 lmax / 3) that tropoi run pe --terrain requires; "
              "swe keeps the full truncation.")
     model.add_argument(
+        "--l-cut", type=int, default=None, metavar="L",
+        help="--solver pe only: band limit in place of floor(2 lmax / 3), for "
+             "a radiative run (its discretization.retained_truncation).")
+    model.add_argument(
         "--nlat", type=int, default=None,
         help="Gauss latitudes (default: 3(lmax+1)/2+1 rounded up to even).")
     model.add_argument(
@@ -121,6 +146,10 @@ def add_prepare_arguments(parser: argparse.ArgumentParser) -> None:
         help="Planet radius recorded with the terrain and used by previews, "
              "in Earth radii (default: %(default)s). The coefficients do not "
              "depend on it.")
+    model.add_argument(
+        "--mass-earth-units", type=float, default=1.0,
+        help="Planet mass in Earth masses; recorded with the terrain "
+             "(default: %(default)g).")
     model.add_argument(
         "--day-hours", type=float, default=DEFAULT_DAY_HOURS,
         help="Rotation period recorded with the terrain, in hours (default: "
@@ -182,6 +211,18 @@ def build_raster(args: argparse.Namespace):
                                                         load_height_function)
     from tropoi.spatial.terrain.raster import ElevationRaster
 
+    given = [k for k in ("variable", "units", "height_range_m", "lon_west_deg")
+             if getattr(args, k) is not None]
+    if args.elevation is not None:
+        from tropoi.spatial.terrain.raster import read_elevation
+        if args.pointwise:
+            raise HeightFunctionError("--pointwise applies to --function only")
+        span = args.height_range_m
+        return read_elevation(args.elevation, variable=args.variable, units=args.units,
+                              height_range=None if span is None else tuple(span),
+                              lon_west_deg=args.lon_west_deg)
+    if given:
+        raise HeightFunctionError(f"{given} apply to --elevation only")
     if args.expression is not None:
         if args.pointwise:
             raise HeightFunctionError("--pointwise applies to --function only")
@@ -198,6 +239,8 @@ def build_raster(args: argparse.Namespace):
 def _source_label(args) -> str:
     if args.expression is not None:
         return "expression"
+    if args.elevation is not None:
+        return pathlib.Path(args.elevation).name
     return args.function.rpartition(":")[0].replace("\\", "/") \
         .rsplit("/", 1)[-1] + ":" + args.function.rpartition(":")[2]
 
@@ -243,7 +286,8 @@ def run_prepare(args: argparse.Namespace) -> int:
     try:
         planet = PlanetSpec.earth_like(
             day_hours=args.day_hours,
-            radius_earth_units=args.radius_earth_units)
+            radius_earth_units=args.radius_earth_units,
+            mass_earth_units=args.mass_earth_units)
         disc = DiscretizationSpec.gauss_latlon(args.lmax, nlat, nlon)
     except (SpecificationError, ValueError) as err:
         return _fail(str(err))
@@ -251,7 +295,8 @@ def run_prepare(args: argparse.Namespace) -> int:
     try:
         world = prepare_planet(planet, disc, raster, solver=args.solver,
                                smoothing=args.smoothing,
-                               clip_below_m=args.clip_below_m, label=label)
+                               clip_below_m=args.clip_below_m, label=label,
+                               l_cut=args.l_cut)
     except ImportError as err:
         return _fail(f"spectral preparation needs CUDA (CuPy): {err}. "
                      "--sample-only checks the input without it.")
@@ -274,7 +319,11 @@ def run_prepare(args: argparse.Namespace) -> int:
     if args.globe:
         print(f"globe: {world.view(args.globe, open_browser=False)}")
     quoted = shlex.quote(str(saved))
-    if args.solver == "pe":
+    if args.l_cut is not None:
+        print("run a radiative experiment over it (CUDA):")
+        print("  tropoi run EXPERIMENT --set terrain.kind=prepared "
+              f"--set terrain.path={quoted}")
+    elif args.solver == "pe":
         print("run over it (CUDA), with the same planet:")
         print(f"  tropoi run pe --terrain {quoted} --scenario "
               "orographic_isothermal_rest "

@@ -298,7 +298,7 @@ class PlanetSpec:
             "reference_radius_m": self.reference_radius_m,
             "sidereal_day_s": self.sidereal_day_s,
             "mass_kg": self.mass_kg,
-            "derived": self.derived(),
+            "derived": getattr(self, "_recorded_derived", None) or self.derived(),
         }
 
     @classmethod
@@ -320,12 +320,15 @@ class PlanetSpec:
         recorded = data.get("derived")
         if recorded is not None:
             expected = spec.derived()
-            if not isinstance(recorded, Mapping) or dict(recorded) != expected:
+            if not isinstance(recorded, Mapping) or not _same_derived(recorded, expected):
                 raise SpecificationError(
                     "planet specification records derived values "
                     f"{dict(recorded) if isinstance(recorded, Mapping) else recorded!r} "
                     f"but this installation derives {expected} from the same "
                     "inputs; refusing to reinterpret the planet")
+            # written back as read, so that a document's digest does not
+            # depend on the machine that reads it
+            object.__setattr__(spec, "_recorded_derived", dict(recorded))
         return spec
 
     def describe(self) -> str:
@@ -335,6 +338,19 @@ class PlanetSpec:
         return (f"{self.construction} planet: dynamical radius "
                 f"{derived['dynamical_radius_m']:.10g} m (reference "
                 f"{self.reference_radius_m:.10g} m), {rotation}")
+
+
+def _same_derived(recorded: Mapping, expected: Mapping) -> bool:
+    """The same derived values up to round-off: mathematical libraries differ
+    in the last digit of a power or a root (a radius recorded here came out
+    1 ulp smaller on a Colab machine). ``1e-12`` relative
+    is thousands of times that and far below any stated input."""
+    try:
+        return set(recorded) == set(expected) and all(
+            math.isclose(float(recorded[k]), v, rel_tol=1e-12, abs_tol=0.0)
+            for k, v in expected.items())
+    except (TypeError, ValueError):
+        return False
 
 
 def _day_or_none(day: float | None) -> float | None:

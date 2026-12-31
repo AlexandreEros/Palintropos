@@ -147,7 +147,8 @@ uses add no license condition.
   2024): dispersion coefficients in `src/tropoi/physics/data/rayleigh.toml`.
 - **MOLA MEGDR** (NASA PDS, `MGS-M-MOLA-5-MEGDR-L3-V1.0`): the reduced Mars
   terrain and the images and pages made from it under `docs/` (repository
-  only). NASA's [media guidelines](https://www.nasa.gov/nasa-brand-center/images-and-media/)
+  only), and the T42 terrain of `dev-mars-gray-mola`, which ships with the package
+  (`src/tropoi/run/experiment/definitions/terrain/mars-mola-t42`). NASA's [media guidelines](https://www.nasa.gov/nasa-brand-center/images-and-media/)
   state that NASA content is generally not subject to copyright in the United
   States and ask for acknowledgement; no terms specific to this dataset were
   found.
