@@ -82,6 +82,7 @@ class Frames:
                     lay[k + "_d"] = [cp.asarray(a) for a in lay[k]]
             if "smooth" in lay:
                 lay["smooth_d"] = [[cp.asarray(a) for a in b] for b in lay["smooth"]]
+            cp.cuda.get_current_stream().synchronize()          # the engine's stream, which reads them, does not wait for this one
             why = display.crowded(st["state"].info, sel, lay, pw, ph)
             if why:
                 raise SelectionError(why)

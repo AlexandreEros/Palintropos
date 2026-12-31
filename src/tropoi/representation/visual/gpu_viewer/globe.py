@@ -218,11 +218,14 @@ def draw(size, view, scene, picture=None) -> np.ndarray:
             light = 46 + 66 * np.clip(3 * np.nan_to_num(x * sun[0] + y * sun[1] + z * sun[2]) + 0.5, 0, 1)
         light = light * (0.72 + 0.28 * np.nan_to_num(z))
         colour = np.stack([light, light * 0.985, light * 0.95], -1)
-        for ends, value, c in ((scene.latitudes, lat, "latitude"), (scene.longitudes, lon, "longitude")):
-            if ends is not None:
-                with np.errstate(invalid="ignore"):
-                    held = (value >= ends[0]) & (value <= ends[1]) if c == "latitude" else (value - ends[0]) % 360 <= (ends[1] - ends[0]) % 360
-                _blend(colour, 0.4 * held, rgb(COORDINATE[c]))
+        held, of = np.ones(x.shape, dtype=bool), []           # what lies in both ranges
+        with np.errstate(invalid="ignore"):
+            for ends, value, c in ((scene.latitudes, lat, "latitude"), (scene.longitudes, lon, "longitude")):
+                if ends is not None:
+                    held &= (value >= ends[0]) & (value <= ends[1]) if c == "latitude" else (value - ends[0]) % 360 <= (ends[1] - ends[0]) % 360
+                    of.append(c)
+        for c in of:
+            _blend(colour, 0.4 * held, rgb(COORDINATE[c]))
         lines, strength = (236, 235, 230), 0.14
     _blend(out, cover, 0)
     out += cover[..., None] * colour
@@ -404,7 +407,8 @@ def scene(s, drawn=True) -> tuple:
         if lon == "slice":
             said.append(f"the meridian {longitude_text(at['longitude'], 1)}")
         said += [f"{r} over {c}s" for c, r in (("latitude", lat), ("longitude", lon)) if r in ("mean", "min", "max")]
-        said += [f"every {c}" for c, r in (("latitude", lat), ("longitude", lon)) if r in where]
+        written = dict(latitude=latitude_text, longitude=longitude_text)
+        said += [" to ".join(written[c](v) for v in s.rng[c]) if s.cut(c) else f"every {c}" for c, r in (("latitude", lat), ("longitude", lon)) if r in where]
     text = ", ".join(said)
     return Scene(air, level=level, layer=layer, star=sky, **at), text[0].upper() + text[1:]
 

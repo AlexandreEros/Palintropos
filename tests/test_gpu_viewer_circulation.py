@@ -13,6 +13,7 @@ from tropoi.representation.visual.gpu_viewer.catalog import QUANTITIES, faces_sh
 from tropoi.representation.visual.gpu_viewer.controls import Controls, session
 from tropoi.representation.visual.gpu_viewer.opening import Opening
 from tropoi.representation.visual.gpu_viewer.state import MOTION, State
+from tropoi.representation.visual.gpu_viewer.wording import description, range_text
 
 BEN2 = Path(__file__).resolve().parents[1] / "examples" / "THAI-Ben2-3d.trop"
 MEAN = dict(role="reduce", op="mean")
@@ -177,3 +178,14 @@ def test_the_command_line_opens_sections_ranges_lines_and_sides(opened, ben2, ca
     opened["opening"].apply(s)
     assert axes(s) == dict(x="latitude", y="vertical") and s.selection()["time"]["role"] == "reduce"
     assert main(["viewer", str(BEN2), "--sides", "vertical=shut,open"]) != 0 and "open or closed" in capsys.readouterr().err
+
+
+@pytest.mark.parametrize("kind, part, said", [("height", (-3000.0, 30000.0), "−3 to 30 km"), ("pressure", (1000.0, 50000.0), "10 to 500 hPa")])
+def test_a_range_of_heights_or_pressures_is_written_in_their_unit(ben2, kind, part, said):
+    s = State(ben2)
+    s.ps, s.heights = (9e4, 1.1e5, 1e5), (-5e3, 5e4, tuple(np.linspace(5e4, 10.0, ben2.nlev)))
+    s.set_vertical(kind)
+    s.set_role("vertical", "y")
+    s.rng["vertical"] = list(part)
+    assert s.cut("vertical") and range_text(s, "vertical") == said
+    assert f"only {said}" in description(s, None)

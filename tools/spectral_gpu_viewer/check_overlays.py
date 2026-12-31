@@ -14,7 +14,7 @@ import numpy as np
 from check_fields import frame
 from tropoi.representation.visual.gpu_viewer import contours, display, overlays
 from tropoi.representation.visual.gpu_viewer.archive import GpuArchive
-from tropoi.representation.visual.gpu_viewer.catalog import unavailable
+from tropoi.representation.visual.gpu_viewer.catalog import QUANTITIES, unavailable
 from tropoi.representation.visual.gpu_viewer.engine import Engine
 from tropoi.representation.visual.gpu_viewer.strokes import MESH, LineLayer
 from tropoi.representation.visual.sphere_streamlines import integrate_streamlines
@@ -58,7 +58,7 @@ def check_archive(info, arch, log):
     none = np.zeros_like(zeta)
     log(f"{info.run_id[:40]}, last state" + (f", level {k}" if info.solver == "pe" else ""))
     for q, line in overlays.LINES.items():
-        if unavailable(info, q):
+        if unavailable(info, q) or QUANTITIES[q].formed or q in ("u", "v"):      # sections: check_circulation; u and v: the lines of wind_speed
             continue
         for lon_on_x in (True, False):
             pe = info.solver == "pe" and q != "ln_ps"

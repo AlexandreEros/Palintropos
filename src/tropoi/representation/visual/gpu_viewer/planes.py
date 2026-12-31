@@ -301,7 +301,7 @@ def evaluate(eng, sel, points=None, interpolate_time=False):
                 P[(to < x[0] - 1e-6) | (to > x[-1] + 1e-6)] = np.nan
             P = eng.up(P)[0]
             psi = P @ psi if axis == 0 else psi @ P.T
-        V = psi.T.astype(cp.float32)                              # (second, first)
+        V = cp.ascontiguousarray(psi.T, dtype=cp.float32)         # (second, first), as _placed reads it
         if kind:
             V = _placed(eng, sel, g, kind, V, out)
         if sel[g.one]["role"] == "y":
@@ -354,6 +354,8 @@ def _placed(eng, sel, g, kind, V, out):
         target = target * float(info.gravity)
     W = cp.empty((target.size, V.shape[1]), dtype=cp.float32)
     face, to = up(np.asarray(info.interfaces, np.float32), np.asarray(target, np.float32))
+    if T is not none:
+        T, below = cp.ascontiguousarray(T), cp.ascontiguousarray(below)
     columns._kernel(eng)(_flat(W.size, 128), (128,), (V, lps, T, below, np.float32(info.gas_constant or 0.0), np.int64(1), np.int32(info.nlev), face,
                                                       np.int64(V.shape[1]), to, np.int32(target.size), W))
     return W

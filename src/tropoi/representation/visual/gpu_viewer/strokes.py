@@ -314,6 +314,7 @@ class LineLayer:
         self.spots = cp.asarray(((xy + (180, 90)) / (360, 180) * (pw, ph)).astype(np.float32))      # the same on any plot, in pixels
         self.other = {}                     # the axes of the lines that have their samples elsewhere than the colours: (layout, quantity)
         self.light = cp.asarray((np.arange(len(xy)) * overlays.GOLDEN**2 * 7 % 1).astype(np.float32))
+        cp.cuda.get_current_stream().synchronize()          # the seeds are there before the engine's stream reads them
         self.scales = {}
         self.strokes = None                 # the last arrows or streamlines, for the checks
         self.brackets = None                # the frame's own axes: (layout, x, y)
@@ -344,7 +345,11 @@ class LineLayer:
         if self.other.get("lay") is not lay:
             self.other = dict(lay=lay)
         if key not in self.other:
-            self.other[key] = display.build(info.on(q), sel, self.pw, self.ph, sigma_scale=spec["scale"])
+            other = display.build(info.on(q), sel, self.pw, self.ph, sigma_scale=spec["scale"])
+            for a, n in (("x", self.pw), ("y", self.ph)):       # on the plot there is: a logarithmic axis of interfaces has other ends
+                other[a] = dict(other[a], range=lay[a]["range"])
+                other["b" + a] = display.pixel_bracket(other[a], n)
+            self.other[key] = other
         return self.other[key]
 
     def extremes(self, sel, q, lay=None):
@@ -399,8 +404,8 @@ class LineLayer:
             else:
                 return self.plane(sel, lay, rgba, over, interpolate_time, dt, lines.draws if lines.draws else ("u", "v"))
         if q in overlays.PLANES or which != "own" and lines.kind == overlays.CONTOURS:
-            return self.solenoidal(overlays.drawn(sel, lines.draws[0] if lines.draws else q), lay, values if not lines.draws else None, rgba, sheet, over,
-                                   interpolate_time, lines.meaning)
+            return self.solenoidal(overlays.drawn(sel, lines.draws[0] if lines.draws else q), lay, values, rgba, sheet, over,
+                                   interpolate_time, lines.meaning, own=not lines.draws)
         if lines.kind == overlays.STREAMLINES:
             speed = float(np.hypot(*(np.abs(self.extremes(sel, c)).max() for c in lines.draws)))
             if not speed > 0:
@@ -424,17 +429,19 @@ class LineLayer:
         self.contours(values, factor, step, sel, lay, rgba, sheet, arrows=q == "zeta")
         return f"{what} every {step:g} {unit}" + (f": {lines.meaning}" if lines.meaning else ""), step
 
-    def solenoidal(self, sel, lay, values, rgba, sheet, over, interpolate_time, meaning):
-        """Contours of a streamfunction with arrows along the flow."""
+    def solenoidal(self, sel, lay, shown, rgba, sheet, over, interpolate_time, meaning, own):
+        """Contours of a streamfunction with arrows along the flow, no further than the colours ``shown`` reach: these themselves if ``own``."""
         qid = sel["quantity"]
-        q, lay = QUANTITIES[qid], self.layout_of(sel, lay)
+        q, plot, lay = QUANTITIES[qid], lay, self.layout_of(sel, lay)
         lo, hi = self.extremes(sel, qid, lay)
         factor, unit = overlays.contour_unit(qid, self.eng.info, max(abs(lo), abs(hi)))
         step = overlays.interval(lo * factor, hi * factor)
         if not step > 0:
             return f"{q.symbol}: uniform, no contours", None
-        if values is None:
-            values, _ = self.eng.evaluate(sel, lay["points"], interpolate_time)
+        values = shown if own else self.eng.evaluate(sel, lay["points"], interpolate_time)[0]
+        if not own and lay is plot and shown.shape == values.shape:        # on pressure or height
+            with self.eng.stream:
+                values = cp.where(cp.isnan(shown), cp.float32(cp.nan), values)
         self.contours(values, factor, step, sel, lay, rgba, sheet, arrows=True, over=over)
         return f"{q.symbol} every {step:g} {unit}" + (f": {meaning}" if meaning else ""), step
 
@@ -457,8 +464,10 @@ class LineLayer:
         means = [c for c in ("time", *overlays.SPACE) if sel[c]["role"] == "reduce"]
         n, wrap = self.spots.shape[0], np.int32(self.wraps(lay))
         with self.eng.stream:
-            W = cp.stack([r for r, _ in rates], -1)
-            typical = cp.sqrt(cp.nanmean((W * W).sum(axis=-1), dtype=cp.float32))
+            (x, _), (y, _) = rates
+            W, square = cp.stack([x, y], -1), x * x + y * y
+            there = square == square              # not the ground
+            typical = cp.sqrt(cp.where(there, square, 0).sum(dtype=cp.float32) / cp.maximum(there.sum(dtype=cp.float32), 1))
             S = cp.empty((n * (2 * overlays.STEPS + 1), 8), dtype=cp.float32)
             self.k_trace_plane(((n + 63) // 64,), (64,), (
                 W, np.int32(self.pw), np.int32(self.ph), wrap, self.spots, np.int32(n), np.float32(overlays.STEP_PX * self.scale), typical,
@@ -503,9 +512,9 @@ class LineLayer:
         values, plan = self.eng.evaluate(one, at["points"], interpolate_time)
         with self.eng.stream:
             out = cp.empty((self.ph, self.pw), dtype=cp.float32)
-            bx, by_ = ([cp.asarray(b) for b in at[k]] for k in ("bx", "by"))
+            bx, by_ = (self.eng.up(*at[k]) for k in ("bx", "by"))        # on the engine's stream, as whatever its kernels read
             self.eng.k_resample(*self.grid, (values, np.int32(values.shape[-1]), *bx, *by_, np.int32(self.pw), np.int32(self.ph), out))
-            along, side = (v if v is None else cp.asarray(v.astype(np.float32)) for v in (by, across))
+            along, side = (v if v is None else self.eng.up(v.astype(np.float32))[0] for v in (by, across))
             out *= along[None, :] if a == "x" else along[:, None]
             if side is not None:
                 out *= side[:, None] if a == "x" else side[None, :]
@@ -526,10 +535,10 @@ class LineLayer:
     def contours(self, values, factor, step, sel, lay, rgba, sheet, arrows=False, over=None):
         """Contours of ``values * factor`` every ``step``."""
         e, pw, ph = self.eng, np.int32(self.pw), np.int32(self.ph)
-        if self.brackets is None or self.brackets[0] is not lay:
-            self.brackets = (lay, [cp.asarray(b) for b in lay["bx"]], [cp.asarray(b) for b in lay["by"]])
-        _, bx, by = self.brackets
         with e.stream:
+            if self.brackets is None or self.brackets[0] is not lay:
+                self.brackets = (lay, e.up(*lay["bx"]), e.up(*lay["by"]))
+            _, bx, by = self.brackets
             v = values * np.float32(factor)
             e.k_resample(*self.grid, (v, np.int32(v.shape[-1]), *bx, *by, pw, ph, self.field))
             self.cover.fill(0)

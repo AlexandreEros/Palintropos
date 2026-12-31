@@ -140,7 +140,7 @@ def _tendency(info, plan, sel):
         ts, tw = ts + (hit + base).tolist(), tw + row[hit].tolist()
         ptr.append(len(ts))
     x = 2 * math.pi * dt / day if day else 0.0
-    said = "∂z/∂t from the saved states beside it" + (f", {day / dt:.3g} to a solar day: {100 * math.sin(x) / x:.0f} % of a diurnal change" if day else "")
+    said = "∂z/∂t from states " + (f"{day / dt:.3g} to a solar day ({100 * math.sin(x) / x:.0f} % of a daily cycle)" if day else "beside this one")
     return (ptr, ts, tw), said
 
 

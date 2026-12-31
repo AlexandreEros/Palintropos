@@ -124,6 +124,9 @@ def range_text(s, c) -> str:
         ends = [s.clock.length(1 / abs(v), bare=True) + w if v else "mean" for v, w in zip((a, b), way)]
         return " to ".join(ends) + f" {s.clock.unit.short}" * bool(a or b)
     a, b = s.rng[c]
+    if c == "vertical" and s.info.vertical in SURFACES:
+        first, last = (surface_text(s.info.vertical, v, s.info.full_levels[-1]) for v in (a, b))
+        return f"{first.rpartition(' ')[0]} to {last}"
     if c == "vertical":
         return f"{small(a)} to {small(b)}" + ({"depth": " m", "level": " hPa"}.get(s.info.vertical, ""))
     if c == "latitude":

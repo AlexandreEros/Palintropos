@@ -8,6 +8,7 @@ The differences are printed as diagnostics; no threshold decides.
 from __future__ import annotations
 
 import math
+import os
 import time
 from contextlib import contextmanager
 from types import SimpleNamespace
@@ -19,10 +20,13 @@ from check_fields import compare, frame
 from tropoi.representation.diagnostics.pe_continuity import continuity_surface, reconstruct_continuity
 from tropoi.representation.diagnostics.pe_levels import reconstruct_levels
 from tropoi.representation.diagnostics.pe_structure import ZonalMeanAccumulator, mass_streamfunction
-from tropoi.representation.visual.gpu_viewer import columns, helmholtz, planes
+from tropoi.representation.visual.gpu_viewer import columns, contours, display, helmholtz, planes
 from tropoi.representation.visual.gpu_viewer.archive import GpuArchive, native_nodes
 from tropoi.representation.visual.gpu_viewer.catalog import unavailable
 from tropoi.representation.visual.gpu_viewer.engine import Engine, time_cell_weights
+from tropoi.representation.visual.gpu_viewer.figures import surface_unit
+from tropoi.representation.visual.gpu_viewer.state import State
+from tropoi.representation.visual.gpu_viewer.strokes import LineLayer
 from tropoi.spatial.sigma_coordinate import SigmaGrid
 from tropoi.spatial.transforms.host_synthesis import synthesize_gradient_latlon, synthesize_latlon, synthesize_wind_latlon
 
@@ -134,6 +138,31 @@ def check_parcels(info, f, ctx, dot, u, v, terms, log):
         f"values {ref.min():.3g} to {ref.max():.3g}")
 
 
+def check_tendency(info, eng, log):
+    """What w loses where states are far apart: ∂z/∂t by the viewer's rule from every n-th saved state, against the change over the two
+    nearest ones, in a run saved often enough to tell a day."""
+    day, dt = columns.solar_day(info.sky), float(np.diff(info.times).max())
+    if day is None or day / dt < 50 or info.times.size * dt < day / 2:
+        log("∂z/∂t against closer states: not evaluated (the run has no day, or fewer than 50 states in one)")
+        return
+    lat, lon, g = np.linspace(-80.0, 80.0, 9), np.arange(-180.0, 180.0, 30.0), float(info.gravity)
+    S = info.times.size
+    for k in (info.nlev // 3, info.nlev - 1):
+        z = np.empty((S, lat.size, lon.size))
+        for i in range(S):
+            z[i] = eng.fetch(eng.evaluate(dict(at(i, dict(role=FIXED, level=k)), quantity="geopotential"), dict(latitude=lat, longitude=lon))[0]) / g
+        w = np.stack([eng.fetch(eng.evaluate(dict(at(i, dict(role=FIXED, level=k)), quantity="vertical_velocity"), dict(latitude=lat, longitude=lon))[0])
+                      for i in range(0, S, 10)])
+        said = []
+        for each in (4, 6, 8, 12, 24):
+            n = max(round(day / dt / each), 1)
+            i = np.arange(n, S - n)
+            true, far = (z[i + 1] - z[i - 1]) / (2 * dt), (z[i + n] - z[i - n]) / (2 * n * dt)
+            x = 2 * math.pi * n * dt / day
+            said.append(f"{day / dt / n:.3g} a day {np.sqrt(((far - true) ** 2).mean()) / np.sqrt((true ** 2).mean()):.2g} ({1 - math.sin(x) / x:.2g} for a pure daily wave)")
+        log(f"∂z/∂t, level {k + 1}: rms {np.sqrt((true ** 2).mean()):.3g} of w's {np.sqrt((w ** 2).mean()):.3g} m s⁻¹; its error, relative, with states: {'; '.join(said)}")
+
+
 def check_mass(info, arch, eng, ctx, log):
     """Ψ of one state and of a mean, on the interfaces and the native rows."""
     lat = native_nodes(info)[0][0]
@@ -153,6 +182,7 @@ def check_mass(info, arch, eng, ctx, log):
 
 def plane(eng, sel, points, **more):
     """(ψ on the host, plan) of the engine's evaluation."""
+    eng.formed.clear()                         # the finished values it keeps: a check asks for new ones
     v, p = eng.evaluate(dict(sel, **more), points)
     return eng.fetch(v).astype(np.float64), p
 
@@ -207,6 +237,170 @@ def check_planes(info, arch, eng, ctx, log):
                 f"{np.abs(fine[0] - psi).max():.3g}; solenoidal share {share(eng, p):.4f}; {'; '.join(p.notes[:2])}")
 
 
+def check_placed(info, eng, log):
+    """ψ on a pressure or a height, against that of the σ there: np.interp down each column, through the pₛ and temperature of the engine."""
+    S, faces = info.times.size - 1, info.interfaces
+    lon = np.arange(-180.0, 180.0, 5.0)
+    sel = dict(quantity="flux_streamfunction", time=dict(role=FIXED, index=S), latitude=dict(role=FIXED, value=18.65), longitude=X, vertical=Y)
+    on_sigma, _ = plane(eng, sel, dict(longitude=lon))
+    ps = plane(eng, dict(sel, quantity="surface_pressure", vertical=dict(role="none")), dict(longitude=lon))[0].ravel()
+    z = plane(eng, dict(sel, quantity="geopotential"), dict(longitude=lon))[0] / float(info.gravity)         # of the full levels
+    full = info.full_levels
+    for kind, at in (("pressure", np.geomspace(1.2 * full[0] * ps.min(), ps.max(), 40)), ("height", np.linspace(z.min(), z[0].min(), 40))):
+        got, _ = plane(eng, dict(sel, vertical=dict(role="y", along=kind)), dict(longitude=lon, vertical=at))
+        ref = np.full_like(got, np.nan)
+        for i in range(lon.size):
+            s = at / ps[i] if kind == "pressure" else np.exp(np.interp(at, z[::-1, i], np.log(full[::-1]), left=np.nan))
+            ref[:, i] = np.interp(np.where(s <= 1, s, np.nan), faces, on_sigma[:, i])
+        both = np.isfinite(got) & np.isfinite(ref)
+        log(f"ψ on {kind}, along 18.65°N: against ψ on σ where the surface lies {np.abs(got - ref)[both].max():.3g} kg s⁻¹ at most in {both.sum()} of {got.size} "
+            f"samples" + (" (between levels the height is linear in ln σ here, hydrostatic there)" if kind == "height" else "") + f"; ψ up to {np.nanmax(np.abs(got)):.3g}")
+
+
+def pixel(lay, a, value, n):
+    """Where ``value`` of the coordinate of the axis lies, in pixels: the axis's own drawing rule, written again."""
+    spec = lay[a]
+    d0, d1 = spec["range"]
+    if spec["coordinate"] == "longitude":
+        value = d0 + (value - d0) % 360.0
+    elif spec["coordinate"] == "vertical":
+        if spec.get("along"):
+            value = value * surface_unit(spec["along"], spec["top"])[0]
+        if spec["scale"] == "log":
+            value = np.log(value)
+    return (value - d0) / (d1 - d0) * n
+
+
+def check_lines(info, eng, log, pw=640, ph=400):
+    """Streamlines and arrows on sections in every arrangement of the axes: the flow in pixels against the displacement of a parcel, the
+    segments against that flow, and the arrows on the contours of ψ against the flow ψ stands for."""
+    s, layer, S, a = State(info), LineLayer(eng, pw, ph), info.times.size - 1, info.radius
+    for kind in ("pressure", "height"):
+        s.learn(kind, eng)
+    other = dict(latitude="longitude", longitude="latitude")
+    slices = dict(latitude=dict(role=FIXED, value=18.65), longitude=dict(role=FIXED, value=30.0))
+    for across in ("latitude", "longitude"):
+        for up in (True, False):
+            for kind, scale in ((None, "linear"), (None, "log"), ("pressure", "linear"), ("pressure", "log"), ("height", "linear")):
+                rx, ry = ("x", "y") if up else ("y", "x")
+                sel = {"quantity": "u", "time": dict(role=FIXED, index=S), across: dict(role=rx), other[across]: slices[other[across]],
+                       "vertical": dict(role=ry, **({"along": kind} if kind else {}))}
+                s.set_vertical(kind or "σ")
+                lay = display.build(s.info, sel, pw, ph, sigma_scale=scale)
+                values, rgba, sheet = eng.evaluate(sel, lay["points"])[0], cp.zeros((ph, pw), cp.uint32), cp.empty(contours.sheet_shape(pw, ph), cp.int32)
+                layer.draw(sel, lay, values, rgba, sheet, which="flow")
+                W, seg = eng.fetch(layer.flow).astype(np.float64), eng.fetch(layer.strokes).astype(np.float64)
+                ax, az = ("x", "y") if up else ("y", "x")
+                nx, nz = (pw, ph) if up else (ph, pw)
+                # parcels at pixels, moved for a second by the engine's own components
+                rng = np.random.default_rng(1)
+                n = 60 if kind else 16
+                i, k = rng.integers(20, nx - 20, n), rng.integers(20, nz - 20, n)
+                (h0, h1), (d0, d1), spec = lay[ax]["range"], lay[az]["range"], lay[az]
+                deg, z = h0 + (i + 0.5) / nx * (h1 - h0), d0 + (k + 0.5) / nz * (d1 - d0)
+                z = np.exp(z) if scale == "log" else z
+                z = z / surface_unit(kind, spec["top"])[0] if kind else z
+                moves = "vertical_velocity" if kind == "height" else "omega" if kind else "sigma_dot"
+                want = np.empty((n, 2))
+                lat = 18.65 if across == "longitude" else deg
+                for which, q in enumerate(("v" if across == "latitude" else "u", moves)):
+                    one = {**sel, "quantity": q, across: X}
+                    if kind:                    # every pair of the two, the parcels on the diagonal
+                        up_, back = np.unique(z, return_inverse=True)
+                        got = eng.fetch(eng.evaluate({**one, "vertical": dict(role="y", along=kind)}, {across: deg, "vertical": up_})[0])
+                        want[:, which] = got[back, np.arange(n)]
+                    else:
+                        want[:, which] = [eng.fetch(eng.evaluate({**one, "vertical": dict(role=FIXED, sigma=float(b))}, {across: np.array([d])})[0]).ravel()[0]
+                                          for d, b in zip(deg, z)]
+                dt = 1.0
+                moved = np.degrees(want[:, 0] * dt / (a * (np.cos(np.radians(lat)) if across == "longitude" else 1.0)))
+                ref = np.stack([pixel(lay, ax, deg + moved, nx) - pixel(lay, ax, deg, nx), pixel(lay, az, z + want[:, 1] * dt, nz) - pixel(lay, az, z, nz)], -1)
+                have = W[k, i] if up else W[i, k][:, ::-1]
+                ok = np.isfinite(ref).all(1) & np.isfinite(have).all(1)
+                rms = np.sqrt((ref[ok] ** 2).mean(0))
+                off = np.sqrt(((have - ref)[ok] ** 2).mean(0)) / rms
+                live = seg[(seg[:, 6] > 0) & (seg[:, 7] == 0)]
+                mid, step = (live[:, :2] + live[:, 2:4]) / 2, live[:, 2:4] - live[:, :2]
+                w = W[np.clip(mid[:, 1].astype(int), 0, ph - 1), np.clip(mid[:, 0].astype(int), 0, pw - 1)]
+                with np.errstate(invalid="ignore"):
+                    cos = (w * step).sum(1) / np.linalg.norm(w, axis=1) / np.linalg.norm(step, axis=1)
+                # arrows of ψ: against the gradient of the ψ drawn, whose flow is (∂ψ/∂σ, −∂ψ/∂x)
+                layer.draw(sel, lay, values, rgba, sheet, which="mass")
+                f, arrows = eng.fetch(layer.field).astype(np.float64), eng.fetch(layer.strokes).astype(np.float64)
+                arrows = arrows[arrows[:, 6] > 0]
+                m, d = ((arrows[:, :2] + arrows[:, 2:4]) / 2).astype(int), arrows[:, 2:4] - arrows[:, :2]
+                gy, gx = np.gradient(f)
+                g = np.stack([gx, gy], -1)[np.clip(m[:, 1], 0, ph - 1), np.clip(m[:, 0], 0, pw - 1)]
+                along, down = g[:, "xy".index(ax)], g[:, "xy".index(az)]
+                sx, ss = np.sign(h1 - h0), np.sign(d1 - d0) * (-1 if kind == "height" else 1)
+                flow = np.empty_like(g)                     # to pixels: ψ's slope down σ is its slope along the axis times ss
+                flow[:, "xy".index(ax)], flow[:, "xy".index(az)] = sx * down * ss, -ss * along * sx
+                c = (flow * d).sum(1) / np.linalg.norm(flow, axis=1) / np.linalg.norm(d, axis=1)
+                c = c[np.isfinite(c)]
+                log(f"{across} on {ax}, {kind or 'σ'} {scale}: flow in pixels off by {off[0]:.2g} and {off[1]:.2g} of its rms at {ok.sum()} parcels; "
+                    f"{len(live)} segments, {np.mean(cos > 0.9):.1%} within 26° of it, {np.mean(cos < 0):.2%} against; "
+                    f"{c.size} arrows of ψ, {np.mean(c > 0.8):.1%} within 37°, {(c < 0).sum()} against")
+
+
+def check_sense(info, eng, log, pw=640, ph=400):
+    """The arrows of Ψ against the mean wind itself, not against ψ: the sense of rotation has no convention left in it."""
+    s, layer = State(info), LineLayer(eng, pw, ph)
+    s.learn("height", eng)
+    for kind in (None, "height"):
+        for up in (True, False):
+            sel = dict(quantity="v", time=dict(MEAN, first=0, last=info.times.size - 1), longitude=MEAN, latitude=X if up else Y,
+                       vertical=dict(role="y" if up else "x", **({"along": kind} if kind else {})))
+            s.set_vertical(kind or "σ")
+            lay = display.build(s.info, sel, pw, ph)
+            values, rgba, sheet = eng.evaluate(sel, lay["points"])[0], cp.zeros((ph, pw), cp.uint32), cp.empty(contours.sheet_shape(pw, ph), cp.int32)
+            for which in ("overturning", "mass"):
+                layer.draw(sel, lay, values, rgba, sheet, which="flow")
+                W = eng.fetch(layer.flow).astype(np.float64)
+                layer.draw(sel, lay, values, rgba, sheet, which=which)
+                t = eng.fetch(layer.strokes).astype(np.float64)
+                t = t[t[:, 6] > 0]
+                m, d = ((t[:, :2] + t[:, 2:4]) / 2).astype(int), t[:, 2:4] - t[:, :2]
+                w = W[np.clip(m[:, 1], 0, ph - 1), np.clip(m[:, 0], 0, pw - 1)]
+                speed = np.linalg.norm(w, axis=1)
+                c, ok = (w * d).sum(1) / speed / np.linalg.norm(d, axis=1), speed > 0.25 * np.sqrt(np.nanmean(W ** 2) * 2)
+                log(f"{which}, mean over the run, {kind or 'σ'} on {'y' if up else 'x'}: {ok.sum()} of {len(t)} arrows where the mean wind is above a quarter of its rms, "
+                    f"{(c[ok] > 0).sum()} with it" + (f" (median {np.degrees(np.arccos(np.clip(np.median(c[ok]), -1, 1))):.0f}°)" if ok.any() else ""))
+
+
+def check_cut_map(info, eng, log, pw=640, ph=400):
+    """The same on a map of a part of the sphere, longitude on either axis."""
+    layer, S, a = LineLayer(eng, pw, ph), info.times.size - 1, info.radius
+    for up in (True, False):
+        sel = dict(quantity="u", time=dict(role=FIXED, index=S), vertical=dict(role=FIXED, level=info.nlev // 2),
+                   longitude=dict(role="x" if up else "y", first=150.0, last=-120.0), latitude=dict(role="y" if up else "x", first=0.0, last=60.0))
+        lay = display.build(info, sel, pw, ph)
+        values, rgba, sheet = eng.evaluate(sel, lay["points"])[0], cp.zeros((ph, pw), cp.uint32), cp.empty(contours.sheet_shape(pw, ph), cp.int32)
+        layer.draw(sel, lay, values, rgba, sheet, which="flow")
+        W = eng.fetch(layer.flow).astype(np.float64)
+        W = W if up else W.transpose(1, 0, 2)[..., ::-1]                     # [latitude, longitude, (east, north)]
+        nx, ny = (pw, ph) if up else (ph, pw)
+        i, j = np.arange(20, nx, 60), np.arange(15, ny, 45)
+        lon, lat = 150.0 + (i + 0.5) / nx * 90.0, (j + 0.5) / ny * 60.0
+        flat = dict(sel, latitude=Y, longitude=X)
+        u, v = (eng.fetch(eng.evaluate(dict(flat, quantity=q), dict(latitude=lat, longitude=lon))[0]).astype(np.float64) for q in ("u", "v"))
+        ref = np.stack([np.degrees(u / (a * np.cos(np.radians(lat))[:, None])) * nx / 90.0, np.degrees(v / a) * ny / 60.0], -1)
+        off = np.sqrt(((W[np.ix_(j, i)] - ref) ** 2).mean((0, 1)) / (ref ** 2).mean((0, 1)))
+        layer.draw(sel, lay, values, rgba, sheet, which="wind")
+        f, t = eng.fetch(layer.field).astype(np.float64), eng.fetch(layer.strokes).astype(np.float64)
+        t = t[t[:, 6] > 0]
+        m, d = ((t[:, :2] + t[:, 2:4]) / 2).astype(int), t[:, 2:4] - t[:, :2]
+        gy, gx = np.gradient(f)
+        g = np.stack([gx, gy], -1)[np.clip(m[:, 1], 0, ph - 1), np.clip(m[:, 0], 0, pw - 1)]
+        g = g if up else g[:, ::-1]                                          # (∂ψ/∂λ, ∂ψ/∂φ) in pixels
+        cosphi, px, py = np.cos(np.radians((m[:, 1 if up else 0] + 0.5) / ny * 60.0)), nx / 90.0, ny / 60.0
+        east, north = -g[:, 1] * py, g[:, 0] * px / cosphi                    # u = −∂ψ/∂φ, v = ∂ψ/∂λ / cos φ, a common factor off
+        flow = np.stack([east * px / cosphi, north * py], -1)
+        d = d if up else d[:, ::-1]
+        c = (flow * d).sum(1) / np.linalg.norm(flow, axis=1) / np.linalg.norm(d, axis=1)
+        log(f"a map of 150°E to 120°W, 0 to 60°N, longitude on {'x' if up else 'y'}: flow in pixels off by {off[0]:.2g} and {off[1]:.2g} of its rms; "
+            f"{c.size} arrows of ψ, {np.mean(c > 0.8):.1%} within 37°, {(c < 0).sum()} against")
+
+
 def share(eng, p):
     """Of the sum the solver makes least, the part that ψ takes."""
     s1, s2 = planes._lengths(eng.info, p.grid)
@@ -229,7 +423,12 @@ def setting(module, name, value):
         setattr(module, name, kept)
 
 
+#: the parts of the check; CIRCULATION_PART=lines runs one
+PARTS = ("columns", "planes", "mass", "lines", "tendency")
+
+
 def run(infos, log=print):
+    parts = os.environ.get("CIRCULATION_PART", ",".join(PARTS)).split(",")
     for info in infos:
         if unavailable(info, "vertical_velocity"):
             log(f"{info.run_id}: {unavailable(info, 'vertical_velocity')}")
@@ -237,9 +436,19 @@ def run(infos, log=print):
         arch = GpuArchive(info, log=lambda *_: None)
         eng, ctx = Engine(arch), context(info, arch)
         log(f"{info.run_id[:60]}: T{arch.L} L{info.nlev}, {info.times.size} states, elevation is {info.terrain.text}")
-        check_columns(info, arch, eng, ctx, log)
-        check_planes(info, arch, eng, ctx, log)
-        check_mass(info, arch, eng, ctx, log)
+        if "columns" in parts:
+            check_columns(info, arch, eng, ctx, log)
+        if "planes" in parts:
+            check_planes(info, arch, eng, ctx, log)
+            check_placed(info, eng, log)
+        if "mass" in parts:
+            check_mass(info, arch, eng, ctx, log)
+        if "tendency" in parts:
+            check_tendency(info, eng, log)
+        if "lines" in parts:
+            check_lines(info, eng, log)
+            check_cut_map(info, eng, log)
+            check_sense(info, eng, log)
         del eng
         arch.free()
         cp.get_default_memory_pool().free_all_blocks()

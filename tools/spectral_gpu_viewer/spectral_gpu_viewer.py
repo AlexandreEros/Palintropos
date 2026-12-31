@@ -136,7 +136,7 @@ def main(argv=None):
                           sigma_scale=args.sigma_scale, contour=args.contours, smooth=args.smooth, limits=limits, interval=args.interval)
         return
     from tropoi.representation.visual.gpu_viewer.window import Options
-    options = Options(**{f.name: getattr(args, f.name) for f in dataclasses.fields(Options)})
+    options = Options(**{f.name: getattr(args, f.name, f.default) for f in dataclasses.fields(Options)})
     if args.command == "grids":
         import check_grids
         check_grids.run(_archives(args)[0], options, shots=out if args.screenshot else None)

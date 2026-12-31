@@ -62,8 +62,8 @@ LINES.update(dict.fromkeys(("flux_streamfunction", "wind_streamfunction", "mass_
 #: what can be drawn over any plot in the place of its quantity's own lines
 CHOICES = {
     "flow": FLOW,
-    "mass": Lines(CONTOURS, "Solenoidal mass flux", ("flux_streamfunction",), "the solenoidal part of the mass flux in this plane follows them"),
-    "wind": Lines(CONTOURS, "Solenoidal wind", ("wind_streamfunction",), "the solenoidal part of the wind in this plane follows them"),
+    "mass": Lines(CONTOURS, "Solenoidal mass flux", ("flux_streamfunction",), "solenoidal mass flux"),
+    "wind": Lines(CONTOURS, "Solenoidal wind", ("wind_streamfunction",), "solenoidal wind"),
     "overturning": Lines(CONTOURS, "Overturning Ψ", ("mass_streamfunction",), "of the mean round each parallel"),
 }
 #: quantities that are streamfunctions of the flow in a plane
