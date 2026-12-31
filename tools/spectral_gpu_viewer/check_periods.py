@@ -345,7 +345,7 @@ def check_archive(info, log):
     n, m = dict(degree=dict(role="reduce", op="sum")), dict(order=dict(role="x"))
     sel = dict(domain="spectral", quantity=qid, value="power", time=every, frequency=dict(role="y"), vertical=vert, **n, **m)
     w = periods.windows(info.times, sel)
-    B, a = w.rows("power"), host.coefficients(qid)
+    B, a = w.rows("power"), host.coefficients(qid)[w.states]
     CS = np.tensordot(B, a, axes=(2, 0))
     Z = CS[:, 0] + 1j * np.sign(w.f)[:, None, None] * CS[:, 1]
     share = np.where(np.arange(info.l_max + 1) == 0, 1.0, 2.0) / (4 * np.pi)

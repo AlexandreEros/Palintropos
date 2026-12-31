@@ -134,41 +134,53 @@ def _sequence(raw) -> tuple:
     gaps = gaps[gaps > 0]
     # A sequence of n states has n - 1 gaps of one length: the lengths are tried from the most frequent on, until none is left
     # that could give a longer sequence than the one found
-    low, high = (np.searchsorted(gaps, gaps * (1 + s * 2 * EVEN), side) for s, side in ((-1, "left"), (1, "right")))
-    many = high - low
+    low, high, first, last = (np.searchsorted(gaps, gaps * (1 + s * near), side) for near in (2 * EVEN, 1e-6)
+                              for s, side in ((-1, "left"), (1, "right")))
+    many, same = high - low, last - first      # as long within the tolerance, and as good as equal
     while many.size and many.max() + 1 > max(best.size, LEAST - 1):
         i = int(many.argmax())
-        found = _longest(t, float(np.median(gaps[low[i]:high[i]])))
-        best = found if found.size > best.size else best
-        many[low[i]:high[i]] = 0
+        near = np.flatnonzero((np.abs(gaps - gaps[i]) <= EVEN * gaps[i]) & (many > 0))
+        gap = gaps[near[same[near].argmax()]]
+        best = _longest(t, gap, best)
+        many[np.abs(gaps - gap) <= EVEN * gap] = many[i] = 0
     return best, spacing(t[best]) if best.size >= LEAST else None
 
 
-def _longest(t, gap) -> np.ndarray:
-    """The longest sequence of states about ``gap`` apart whose distances from an even axis differ by EVEN of it at most."""
+def _longest(t, gap, best) -> np.ndarray:
+    """The longest even sequence of states about ``gap`` apart, of every chain of such states; ``best`` where none is longer."""
     after = np.searchsorted(t, t + gap)        # the state nearest to a gap later, where one is near
     after = np.where((after == t.size) | (t + gap - t[after - 1] < t[np.minimum(after, t.size - 1)] - t - gap), after - 1, after)
     linked, length = np.abs(t[after] - t - gap) <= 2 * EVEN * gap, np.ones(t.size, dtype=int)
     for i in range(t.size - 1, -1, -1):
         if linked[i]:
             length[i] += length[after[i]]
-    chain = [int(length.argmax())]
-    while linked[chain[-1]]:
-        chain.append(int(after[chain[-1]]))
-    chain = np.array(chain)
-    if chain.size < LEAST:
-        return chain
-    k = np.arange(chain.size)
-    slope = np.polyfit(k, t[chain] - t[chain[0]], 1)[0]
-    off, a, first, last = t[chain] - t[chain[0]] - slope * k, 0, 0, 0
-    if np.ptp(off) <= EVEN * slope:
-        return chain
-    for b in range(chain.size):                # the longest stretch that stays within it
-        while np.ptp(off[a:b + 1]) > EVEN * slope:
-            a += 1
-        if b - a > last - first:
-            first, last = a, b
-    return chain[first:last + 1]
+    heads = np.setdiff1d(np.arange(t.size), after[linked])
+    for i in heads[np.argsort(-length[heads], kind="stable")]:
+        if length[i] <= best.size:
+            break
+        chain = [int(i)]
+        while linked[chain[-1]]:
+            chain.append(int(after[chain[-1]]))
+        best = _even(t, np.array(chain), gap, best)
+    return best
+
+
+def _even(t, chain, gap, best) -> np.ndarray:
+    """The longest stretch of ``chain`` whose states lie within half of EVEN of a line through the first: then any two of them
+    make an axis from which none between them is off by more than EVEN. ``best`` where none is longer."""
+    x, near, every = t[chain], 0.499 * EVEN * gap, np.arange(1, chain.size)
+    for a in range(chain.size):
+        ahead = max(best.size, 1)              # so many states after the first make it longer than the best; more are read if they do
+        while a + ahead < chain.size:
+            k, d = every[:ahead], x[a + 1:a + 1 + ahead] - x[a]
+            fits = np.maximum.accumulate((d - near) / k) <= np.minimum.accumulate((d + near) / k)       # one spacing for all so far
+            n = 1 + (fits.size if fits.all() else int(fits.argmin()))
+            if n > best.size:
+                best = chain[a:a + n]
+            if n <= ahead or a + n == chain.size:
+                break
+            ahead = min(2 * ahead, chain.size - a - 1)
+    return best
 
 
 def taper(n) -> np.ndarray:

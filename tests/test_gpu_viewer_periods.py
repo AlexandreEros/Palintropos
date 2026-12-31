@@ -617,6 +617,15 @@ def test_the_window_reaches_every_state_and_says_what_is_left_out(times):
     assert s.set_frequency(False) == "" and s.role["time"] == "slice"
 
 
+def test_the_longest_even_part_is_found_beside_a_drifting_one():
+    drift, even = np.arange(30) + 3e-5 * np.arange(30) ** 2, np.arange(20.0)
+    assert periods.sequence(np.append(drift, 100 + even)).tolist() == list(range(30, 50))
+    assert periods.sequence(np.append(even, 100 + drift)).tolist() == list(range(20))
+    slower = np.append(np.arange(60.0), 59 + 1.0015 * np.arange(1, 101))         # linked, but of two spacings
+    kept = periods.sequence(slower)
+    assert kept.size >= 101 and kept[-1] == slower.size - 1 and periods.spacing(slower[kept]) == pytest.approx(1.0015, rel=1e-4)
+
+
 def test_a_range_without_room_for_a_window_becomes_the_whole_run():
     after_gap = np.append(T, T[-1] + 10 * DAY + np.arange(9) * HOUR)
     for times, ends in ((after_gap, [N, N + 8]), (T, [3, 5])):
