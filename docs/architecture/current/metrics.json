@@ -184,8 +184,8 @@
   },
   "call_graph": {
     "call_sites": {
-      "builtin": 6945,
-      "external": 4845,
+      "builtin": 6944,
+      "external": 4847,
       "internal": 6003,
       "unresolved": 8122
     },
@@ -1478,7 +1478,7 @@
     "package": "tropoi",
     "src": "src",
     "working_tree": {
-      "base_commit": "b1975f6b8adc3a4f05117f0b30774820691fc49f",
+      "base_commit": "ab28c6bc508a502aa4b923e49a2e9bd8c9580faf",
       "generator": {
         "changes": [],
         "files": {
@@ -1617,7 +1617,7 @@
           "src/tropoi/representation/visual/gpu_viewer/menus.py": "2aa54150ba27323083ba653ebcabd4bacf0998727d852316b6d5a7298e99a70e",
           "src/tropoi/representation/visual/gpu_viewer/opening.py": "3ea9394db3909a9dacf8fa5d1884431c86d0407ef051ec8c6a1b58246d2f95ae",
           "src/tropoi/representation/visual/gpu_viewer/overlays.py": "afad0a7d002dd32e2c8ce0a1d1f3a3c623c4630d5c09d8097c3f486b29cab30e",
-          "src/tropoi/representation/visual/gpu_viewer/periods.py": "495d86bdb560fe269f00297df29f9e171c3b2bb28c20f159c14dafd7fc3d2a7b",
+          "src/tropoi/representation/visual/gpu_viewer/periods.py": "2ec871a81ce9ec74117c010eba67b3c2a7328deb17741b720be110654f898181",
           "src/tropoi/representation/visual/gpu_viewer/picker.py": "332f2630eaeacad8190f51405f1e2059e78d71fa291ebfe0b748ee4e832e2d9b",
           "src/tropoi/representation/visual/gpu_viewer/pieces.py": "6e305706aeee7bccd212c5597210769279af0e07d43e94c53af75883a2a2935b",
           "src/tropoi/representation/visual/gpu_viewer/state.py": "617bad09be7068adffa0937fd1c5e479a18fbcd200c6ccdf4b1fc15897c4b0f0",
@@ -1787,7 +1787,7 @@
           "src/tropoi/temporal/tendencies/primitive_equations.py": "d9be647815c62660fa92d6d90047503ed447f9c563860a51d34636e9fb18f249",
           "src/tropoi/temporal/tendencies/shallow_water.py": "7ae521f2378824e89f88bc467fc99321d1ef4224b037c865137e076a601da3c8"
         },
-        "sha256": "30b86dbed4bdfaf963c4cb1f55d661650c14158f27f1239f5ef5fefb83b92002",
+        "sha256": "940bd47b6116f5dc356a14cae635b46bae28bedae4af5bed685b10e804a4212f",
         "status": "clean"
       }
     }

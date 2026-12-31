@@ -291,8 +291,8 @@
   },
   "limits": {
     "call_sites": {
-      "builtin": 6945,
-      "external": 4845,
+      "builtin": 6944,
+      "external": 4847,
       "internal": 6003,
       "unresolved": 8122
     },
