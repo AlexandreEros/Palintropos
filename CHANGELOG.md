@@ -208,6 +208,9 @@ software, never a planetary result:
 - **The GPU viewer loads only the degrees a run retains.** The stored degrees above its retained
   truncation are zeros. A T21 run takes 8 % less GPU memory and a T42 run 4 %, every value is the
   same, and the axes of degree and order end at the truncation.
+- **The GPU viewer opens longer runs on a small card.** It leaves 400 MiB free beside the states where it
+  left 30 % of the free memory, and the transform behind a long run's frequencies is sent to the card in
+  blocks. Two Martian years at T21L25 with six states a sol (8025 states) open and transform on 2 GB.
 - **The top sponge and the boundary-layer depth no longer rest on Isca** (GPL-3.0). The
   sponge's source is Polvani & Kushner (2002), para. 24; its expression, the formula as
   printed there, is unchanged, and its rates and signature equal those recorded by THAI

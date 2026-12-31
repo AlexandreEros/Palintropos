@@ -142,6 +142,10 @@ class ArchiveInfo:
         return int(self.times.size * self.rows * (off[-1] + 1) * 8)
 
 
+#: Device memory (bytes) left free beside the states: what a plot of synthesised states may hold (engine).
+WORKING = 400 << 20
+
+
 def retained(l_max: int, truncation) -> int:
     """The highest degree a run's states have: its retained truncation, or the degree of the arrays."""
     return l_max if truncation is None else min(l_max, int(truncation))
@@ -366,8 +370,8 @@ class GpuArchive:
         if off.size:
             log(f"frequencies use {S - off.size} of {S} saved states, {periods.step(info.times):.10g} s apart; left out, being off that interval or past a gap: "
                 f"{periods.states_text(off)}")
-        if nbytes > 0.7 * free:
-            raise MemoryError(f"{info.label} needs {nbytes / 2**20:.0f} MiB of device memory")
+        if free - nbytes < min(0.3 * free, WORKING):
+            raise MemoryError(f"{info.label} needs {nbytes / 2**20:.0f} MiB of device memory, and room to draw")
         t0 = time.perf_counter()
         self.A = cp.empty((S, R, self.nk), dtype=cp.complex64)
         # the static row beside the states: surface elevation (m), zero where it is flat or unknown

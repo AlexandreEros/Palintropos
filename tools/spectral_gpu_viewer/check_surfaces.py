@@ -34,12 +34,13 @@ def codes(values):
 
 def context_of(info) -> PEColumnContext:
     """The reference's constants, as the run records them (``pe_capsule_context`` refuses a run whose
-    configuration does not give its radius in Earth radii)."""
+    configuration does not give its radius in Earth radii). It reads whole stored frames, zeros above ``l_max`` included."""
+    degree = info.l_max if info.stored is None else info.stored
     return PEColumnContext(
-        label=info.run_id, kind="pe_capsule", l_max=info.l_max, sigma_interfaces=tuple(float(s) for s in info.interfaces),
+        label=info.run_id, kind="pe_capsule", l_max=degree, sigma_interfaces=tuple(float(s) for s in info.interfaces),
         r_dry=info.gas_constant, cp_dry=3.5 * info.gas_constant,                 # cp is not used here
         radius_m=info.radius, gravity=info.gravity, terrain_label=info.terrain.text,
-        surface_elevation_lm=info.terrain.coefficients(info.l_max) if info.terrain.known else None)
+        surface_elevation_lm=info.terrain.coefficients(degree) if info.terrain.known else None)
 
 
 def reference(columns, p, gas):

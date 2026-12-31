@@ -1601,6 +1601,7 @@ class Engine:
         self.Q, self.Q_rows = None, None
         free, _ = cp.cuda.runtime.memGetInfo()
         self.memo = Memo(min(self.MEMO_BYTES, free // 4))
+        self.long_rows = None                  # (key, matrix) of the last long transform, in the computer's memory (transform.py)
         self.timing = {}
         self.set_layout(layout)
 
