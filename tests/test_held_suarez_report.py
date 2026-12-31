@@ -17,7 +17,7 @@ import numpy as np
 import pytest
 
 from tropoi.run.held_suarez.config import HeldSuarezConfig
-from tropoi.run.held_suarez.report import (FAIL, INCOMPLETE, INCONCLUSIVE, PASS,
+from tropoi.run.held_suarez.report import (FAIL, INCOMPLETE, INCONCLUSIVE, INFO, PASS,
                                            build_report, render_markdown, worst,
                                            write_report)
 
@@ -31,7 +31,7 @@ SIGMA = (np.arange(K) + 0.5) / K
 def _cfg(days=DAYS) -> HeldSuarezConfig:
     return HeldSuarezConfig(experiment_id="hs-synthetic", l_max=LMAX, nlat=NLAT, nlon=16,
                             nlev=K, dt=1200.0, days=days, spinup_days=SPIN,
-                            block_days=BLOCK, perturbation_lmax=4,
+                            block_days=BLOCK, perturbation_lmax=4, hold_mass=False,
                             hyperdiffusion_reference_degree=(2 * LMAX) // 3)
 
 
@@ -243,6 +243,16 @@ def test_incomplete_run_is_never_pass(tmp_path):
     for c in ("A1", "A2", "A3", "A4"):                            # no evidence given
         assert v[c] == INCOMPLETE
     assert _tiers(rep) == {"A": INCOMPLETE, "B": INCOMPLETE, "C": INCOMPLETE}
+
+
+@pytest.mark.parametrize("held", [{"hold_mass": True}, {"precision": "single"}])
+def test_b2_is_not_evaluated_for_a_run_that_holds_its_mass(tmp_path, held):
+    rd = make_run(tmp_path)
+    assert _verdicts(build_report(rd))["B2"] == PASS
+    doc = json.loads((rd / "config.json").read_text(encoding="utf-8"))
+    doc["config"].update(held)
+    (rd / "config.json").write_text(json.dumps(doc), encoding="utf-8")
+    assert _verdicts(build_report(rd))["B2"] == INFO
 
 
 def test_incomplete_run_can_still_fail_b2_and_b1(tmp_path):

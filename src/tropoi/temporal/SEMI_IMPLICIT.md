@@ -366,7 +366,7 @@ This is the global mass correction of GFDL's spectral core; ECMWF's OpenIFS has 
 leaves does not add up. M is the mean that runs report, computed in FP64 on the model's grid. Winds, T and the
 pattern of ln p_s are not touched, and the energy scales with the mass. What remains is one rounding of the
 coefficient. No term of these models adds or removes atmosphere; one that did would have to change M_0 too.
-The correction covers any error in the mass, whatever its cause. `"double"` has none and keeps its own drift.
+The correction covers any error in the mass, whatever its cause. `"double"` does the same through `hold_mass` (§12).
 
 **Checkpoints** hold the full state in FP64 in every mode. That is all of a `"mixed"` state. A `"single"`
 checkpoint also stores the anomalies' own global means, because subtracting the reference from the full
@@ -377,3 +377,23 @@ checkpoint, which stays unrounded until the first step.
 **Where it applies.** Only where the native step does (§10) and with the separable evaluator, whose FP32 form
 is `spatial/transforms/single_gauss_sh.py`. Anything else is refused, never run in FP64 instead.
 Measurements: [docs/validation/leapfrog-precision](../../../docs/validation/leapfrog-precision/README.md).
+
+## 12. Holding the mass
+
+The equations conserve the area mean M of p_s. A step that predicts ln p_s conserves the mean of ln p_s's own
+tendency instead, and M only to its truncation error, in any precision. Without a
+correction, mean p_s fell by about 2e-9 of itself per day in Held–Suarez T42L20, and rose by about 5e-6 per day (0.3% per
+Martian year) in the FP64 gray Mars run over MOLA topography at T42L25. Why Mars is so much worse is not known.
+
+`integration.hold_mass` (on by default for Held–Suarez and radiative runs) applies the correction of §11 after every
+step, the startup's included: (ln p_s)_00 ← (ln p_s)_00 + √(4π) ln(M_0 / M), where M_0 is the mass of the initial state.
+No other coefficient changes. Checkpoints store ln M_0 (`log_mean_ps`), so a continuation is exact; a fork holds the
+mass of the state it starts from. It works in the native step and in the array form alike.
+
+- **What it is not.** It restores the total, not the pattern: it adds or removes the same fraction of the air
+  everywhere, with that air's energy, and hides how large the step's own mass error is. Measure that with
+  `integration.hold_mass=false`.
+- A mass criterion says nothing about a run that holds its mass: the Held–Suarez report gives its B2 as not evaluated.
+- No term of these models adds or removes atmosphere. One that did (condensing CO2) would have to change M_0.
+- FP32 always holds the mass; `hold_mass = false` is refused there.
+- A recorded configuration without the option means what it meant: not held in FP64, held in FP32. Its hash is unchanged.

@@ -67,6 +67,9 @@ class RadiativeConfig:
     #: (FP32 transforms and column terms) and "single" (FP32 state too), around
     #: FP64 references (SEMI_IMPLICIT.md §11). The physics stays in FP64.
     precision: str = "double"
+    #: hold the area mean of p_s at the initial state's (SEMI_IMPLICIT.md §12);
+    #: the FP32 precisions always do
+    hold_mass: bool = True
     hyperdiffusion_order: int = 4
     hyperdiffusion_efold_days: float = 0.1
     # physics (see model.py for the kinds)
@@ -179,6 +182,9 @@ class RadiativeConfig:
         if self.precision not in ("double", "mixed", "single"):
             raise ValueError("precision must be 'double', 'mixed' or 'single', "
                              f"got {self.precision!r}")
+        if self.precision != "double" and not self.hold_mass:
+            raise ValueError("precision 'mixed' and 'single' always hold the mass; "
+                             "hold_mass = false needs precision 'double'")
         if "kind" not in self.vertical or "kind" not in self.longwave:
             raise ValueError("vertical and longwave need a 'kind'")
         if self.sensible is not None and self.surface is None:
@@ -283,6 +289,8 @@ class RadiativeConfig:
             del d["state_every_steps"]
         if not d["radiation_every_steps"]:
             del d["radiation_every_steps"]          # likewise
+        if d["hold_mass"] == (d["precision"] != "double"):
+            del d["hold_mass"]          # what a configuration without the key means (from_dict)
         for name in _WRITTEN_WHEN_SET:
             if d[name] == getattr(type(self), name):
                 del d[name]                         # likewise
@@ -299,6 +307,8 @@ class RadiativeConfig:
         schema = d.pop("schema", CONFIG_SCHEMA)
         if schema != CONFIG_SCHEMA:
             raise ValueError(f"unknown config schema {schema!r}")
+        # a configuration without the key: FP64 did not hold the mass, FP32 did
+        d.setdefault("hold_mass", d.get("precision", "double") != "double")
         return cls(**d)
 
     def canonical_json(self) -> str:

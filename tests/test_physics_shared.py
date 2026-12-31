@@ -380,14 +380,16 @@ def test_planet_presets_carry_the_shared_objects_with_stated_scalars():
 
 def test_radiative_config_hash_still_matches_the_committed_evidence():
     """The canonical JSON hash is the checkpoint/resume contract: it must
-    reproduce the config_sha256 of the committed evidence runs."""
+    reproduce the config_sha256 of the committed evidence runs, which did not
+    hold the mass."""
     import json
     import pathlib
     from tropoi.run.radiative.config import PRESETS
     evidence = pathlib.Path(__file__).resolve().parents[1] / "docs" / \
         "radiation" / "evidence" / "earth-gray-dry-T21L25-300d" / "config.json"
     recorded = json.loads(evidence.read_text(encoding="utf-8"))
-    assert PRESETS["earth-gray-dry"](days=300, frictional_heating=False).sha256() == \
+    cfg = PRESETS["earth-gray-dry"](days=300, frictional_heating=False).with_(hold_mass=False)
+    assert cfg.sha256() == \
         recorded["config_sha256"] == \
         "e31ae183937da3bc9c5a63cbaf5c889bbeefc384a2f70b81e529b7a6965890d5"
 

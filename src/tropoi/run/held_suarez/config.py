@@ -75,6 +75,9 @@ class HeldSuarezConfig:
     # (FP32 transforms and column terms) and "single" (FP32 state too), around
     # FP64 references (SEMI_IMPLICIT.md §11); in the canonical form only when set
     precision: str = "double"
+    # hold the area mean of p_s at the initial state's (SEMI_IMPLICIT.md §12);
+    # the FP32 precisions always do
+    hold_mass: bool = True
     # output cadence
     checkpoint_every_days: int = 10
     keep_checkpoints: int = 3
@@ -114,6 +117,9 @@ class HeldSuarezConfig:
         if self.precision not in ("double", "mixed", "single"):
             raise ValueError("precision must be 'double', 'mixed' or 'single', "
                              f"got {self.precision!r}")
+        if self.precision != "double" and not self.hold_mass:
+            raise ValueError("precision 'mixed' and 'single' always hold the mass; "
+                             "hold_mass = false needs precision 'double'")
         if self.precision != "double" and not (self.batched_transforms
                                                and self.product_quadrature == "fine"):
             raise ValueError("precision 'mixed' and 'single' need batched_transforms and "
@@ -165,6 +171,8 @@ class HeldSuarezConfig:
 
     def to_dict(self) -> dict[str, Any]:
         d = asdict(self)
+        if d["hold_mass"] == (d["precision"] != "double"):
+            del d["hold_mass"]          # what a configuration without the key means (from_dict)
         if d["precision"] == "double":
             del d["precision"]          # configurations that predate it keep their hash
         d["schema"] = CONFIG_SCHEMA
@@ -176,6 +184,8 @@ class HeldSuarezConfig:
         schema = d.pop("schema", CONFIG_SCHEMA)
         if schema != CONFIG_SCHEMA:
             raise ValueError(f"unknown config schema {schema!r}")
+        # a configuration without the key: FP64 did not hold the mass, FP32 did
+        d.setdefault("hold_mass", d.get("precision", "double") != "double")
         d["forcing"] = HeldSuarezParameters(**d["forcing"])
         return cls(**d)
 

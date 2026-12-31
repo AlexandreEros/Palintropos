@@ -379,7 +379,8 @@ def build_stepper(cfg: RadiativeConfig, model, coupling, *,
         model.tendency, op, cfg.dt, raw_nu=cfg.raw_nu, raw_alpha=cfg.raw_alpha,
         stage_validator=stage_validator, explicit_terms=explicit, dampers=dampers + (hyper,),
         damping_scheme=cfg.damping_scheme, lagged_terms=lagged, model=model,
-        precision=cfg.precision)
+        precision=cfg.precision,
+        hold_mass=cfg.hold_mass)
 
 
 def initial_state(cfg: RadiativeConfig, topography_lm=None):
