@@ -108,6 +108,7 @@
       "tropoi.representation.visual.colour.srgb_encode": "colour helper; the sky page encodes sRGB in JavaScript, so no Python caller exists",
       "tropoi.representation.visual.gpu_viewer.archive.discover": "blocking archive search used by tools/spectral_gpu_viewer and the tests; `tropoi viewer` polls archive.Search instead",
       "tropoi.representation.visual.gpu_viewer.frames.render_png": "headless render of one selection, used by tools/spectral_gpu_viewer (png); no workflow starts here",
+      "tropoi.representation.visual.gpu_viewer.helmholtz.transports": "the transports that a streamfunction stands for, the inverse of the solver; called by its tests and tools/spectral_gpu_viewer (circulation)",
       "tropoi.representation.visual.swe.build_swe_snapshot_timeline": "exported timeline builder (alias build_swe_timeline) used directly by tests; no caller in the package",
       "tropoi.representation.visual.timeline.build_timeline_overview": "exported but used nowhere in src or tests; kept as API surface",
       "tropoi.run.custom.prepare.pad_coefficients": "helper that a user calls before prepare_*_state to zero-pad coefficients; no workflow starts here",
@@ -122,7 +123,7 @@
     }
   },
   "discovered": {
-    "classes": 343,
+    "classes": 349,
     "cli_handlers": {
       "cli-capsule-command": "tropoi.cli.capsule._command",
       "cli-finalize": "tropoi.cli.main._cmd_finalize",
@@ -196,6 +197,9 @@
       ],
       "tropoi.representation.visual.gpu_viewer.frames.render_png": [
         "tropoi.representation.visual.gpu_viewer.frames.render_png"
+      ],
+      "tropoi.representation.visual.gpu_viewer.helmholtz.transports": [
+        "tropoi.representation.visual.gpu_viewer.helmholtz.transports"
       ],
       "tropoi.representation.visual.sky.optical_depth_diagnostic": [
         "tropoi.representation.visual.sky.optical_depth_diagnostic"
@@ -285,16 +289,16 @@
         "tropoi.temporal.hooks.rk4_real_axis_limit"
       ]
     },
-    "functions": 3131,
-    "modules": 265,
+    "functions": 3207,
+    "modules": 268,
     "packages": 33
   },
   "limits": {
     "call_sites": {
-      "builtin": 6944,
-      "external": 4847,
-      "internal": 6003,
-      "unresolved": 8122
+      "builtin": 7146,
+      "external": 5107,
+      "internal": 6213,
+      "unresolved": 8360
     },
     "dynamic_import_sites": {
       "tropoi.representation.archive.writer": 1,
@@ -746,14 +750,14 @@
         ]
       }
     },
-    "classes": 343,
+    "classes": 349,
     "classes_in_inheritance_overview": 46,
     "containment": {
-      "class": 343,
-      "module": 155,
+      "class": 349,
+      "module": 158,
       "package": 27
     },
-    "modules": 265,
+    "modules": 268,
     "package_pages": 33
   },
   "rules": {
@@ -764,6 +768,6 @@
   },
   "scope_file": {
     "path": "docs/architecture/entry-points.toml",
-    "sha256": "d9ce4ad9c15351cc936f10c9fe236fbd1d7bf2002347d3b128f7f979b989b253"
+    "sha256": "f472d9f205bf25edf242c8370dc17c43479635ee693a29e48e0c4ee6fb3d285d"
   }
 }

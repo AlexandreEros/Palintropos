@@ -13,8 +13,10 @@ flowchart LR
     end
     subgraph g_tropoi_orepresentation_ovisual_ogpu__viewer["representation.visual.gpu#95;viewer"]
         n_tropoi_orepresentation_ovisual_ogpu__viewer_oarchive["representation.visual.gpu#95;viewer.archive"]
+        n_tropoi_orepresentation_ovisual_ogpu__viewer_ocolumns["representation.visual.gpu#95;viewer.columns"]
         n_tropoi_orepresentation_ovisual_ogpu__viewer_oengine["representation.visual.gpu#95;viewer.engine"]
         n_tropoi_orepresentation_ovisual_ogpu__viewer_oexternal["representation.visual.gpu#95;viewer.external"]
+        n_tropoi_orepresentation_ovisual_ogpu__viewer_oplanes["representation.visual.gpu#95;viewer.planes"]
         n_tropoi_orepresentation_ovisual_ogpu__viewer_otransform["representation.visual.gpu#95;viewer.transform"]
     end
     n_tropoi_ophysics_oradiation_ogray --> n_tropoi_ophysics_oradiation_oscheme
@@ -23,9 +25,14 @@ flowchart LR
     n_tropoi_ophysics_oradiation_onative -.->|function| n_tropoi_ophysics_oradiation_okdist
     n_tropoi_ophysics_oradiation_oscheme -.->|function| n_tropoi_ophysics_oradiation_onative
     n_tropoi_orepresentation_ovisual_ogpu__viewer_oarchive --> n_tropoi_orepresentation_ovisual_ogpu__viewer_oexternal
+    n_tropoi_orepresentation_ovisual_ogpu__viewer_ocolumns -.->|function| n_tropoi_orepresentation_ovisual_ogpu__viewer_oengine
     n_tropoi_orepresentation_ovisual_ogpu__viewer_oengine --> n_tropoi_orepresentation_ovisual_ogpu__viewer_oarchive
+    n_tropoi_orepresentation_ovisual_ogpu__viewer_oengine -.->|function| n_tropoi_orepresentation_ovisual_ogpu__viewer_ocolumns
+    n_tropoi_orepresentation_ovisual_ogpu__viewer_oengine -.->|function| n_tropoi_orepresentation_ovisual_ogpu__viewer_oplanes
     n_tropoi_orepresentation_ovisual_ogpu__viewer_oengine -.->|function| n_tropoi_orepresentation_ovisual_ogpu__viewer_otransform
     n_tropoi_orepresentation_ovisual_ogpu__viewer_oexternal -.->|function| n_tropoi_orepresentation_ovisual_ogpu__viewer_oarchive
+    n_tropoi_orepresentation_ovisual_ogpu__viewer_oplanes --> n_tropoi_orepresentation_ovisual_ogpu__viewer_ocolumns
+    n_tropoi_orepresentation_ovisual_ogpu__viewer_oplanes -.->|function| n_tropoi_orepresentation_ovisual_ogpu__viewer_oengine
     n_tropoi_orepresentation_ovisual_ogpu__viewer_otransform --> n_tropoi_orepresentation_ovisual_ogpu__viewer_oengine
     n_tropoi_orepresentation_ovisual_oviewer__atmosphere -.->|function| n_tropoi_orepresentation_ovisual_oviewer__fields
     n_tropoi_orepresentation_ovisual_oviewer__fields -.->|function| n_tropoi_orepresentation_ovisual_oviewer__atmosphere
