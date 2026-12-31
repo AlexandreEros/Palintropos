@@ -38,13 +38,16 @@ class Terrain:
         return self.known and self.read is None
 
     def coefficients(self, l_max: int) -> np.ndarray:
-        """Elevation coefficients of degree ``l_max``; zeros for a flat surface."""
+        """Elevation coefficients to degree ``l_max``; zeros for a flat surface. Stored ones may go on
+        above it only as zeros."""
         if self.read is None:
             return np.zeros((l_max + 1, l_max + 1), dtype=np.complex128)
         lm = np.asarray(self.read())
-        if lm.shape != (l_max + 1, l_max + 1) or not np.isfinite(lm).all():
+        n = l_max + 1
+        if (lm.ndim != 2 or lm.shape[0] != lm.shape[1] or lm.shape[0] < n or lm[n:].any()
+                or not np.isfinite(lm).all()):
             raise ValueError(f"terrain coefficients {lm.shape} do not match l_max {l_max}")
-        return lm
+        return lm[:n, :n]
 
 
 def _prepared(load, digest):

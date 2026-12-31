@@ -1,12 +1,13 @@
 """The GPU viewer's host-side terrain and hydrostatic weights (no GPU needed)."""
 import math
 from pathlib import Path
+from types import SimpleNamespace
 
 import numpy as np
 import pytest
 
 from tropoi.representation.visual.gpu_viewer.archive import describe
-from tropoi.representation.visual.gpu_viewer.terrain import hydrostatic_weights, terrain_of
+from tropoi.representation.visual.gpu_viewer.terrain import Terrain, hydrostatic_weights, terrain_of
 from tropoi.spatial.sigma_coordinate import SigmaGrid, hydrostatic_geopotential
 from tropoi.spatial.transforms.host_synthesis import synthesize_latlon
 
@@ -45,6 +46,23 @@ def test_prepared_terrain_is_read_and_checked_against_its_digest():
                        lambda: load_prepared_terrain(OROGRAPHIC / "terrain"))
     with pytest.raises(ValueError, match="digest"):
         wrong.coefficients(info.l_max)
+
+
+def test_only_the_retained_degrees_are_described_and_nothing_above_them_is_lost():
+    from tropoi.representation.visual.gpu_viewer.archive import GpuArchive, retained
+    assert (retained(22, 21), retained(22, None), retained(22, 30)) == (21, 22, 22)
+    lm = np.zeros((23, 23), dtype=complex)
+    lm[21, 3] = 2.0
+    kept = Terrain("relief", lambda: lm).coefficients(21)
+    assert kept.shape == (22, 22) and kept[21, 3] == 2.0
+    a = object.__new__(GpuArchive)
+    a.L, a.info = 21, SimpleNamespace(label="run")
+    a._zero_above(lm[None])
+    lm[22, 3] = 1.0
+    with pytest.raises(ValueError, match="above degree 21"):
+        a._zero_above(lm[None])
+    with pytest.raises(ValueError, match="do not match"):
+        Terrain("relief", lambda: lm).coefficients(21)
 
 
 def test_the_williamson5_free_surface_starts_without_a_trace_of_the_mountain():
