@@ -894,6 +894,7 @@ class Plan:
     factor: Quantity | None = None    # what is synthesised, where ``q`` is the product of it and ``other``'s
     other: "Plan | None" = None       # the second factor of the product, on the same samples
     parallel: "Plan | None" = None    # the quantity at every native longitude of the samples, whose mean is taken off
+    column: object = None    # how each sample is formed from the levels of other quantities (columns.py)
 
 
 def sigma_bracket(full, s):
@@ -1019,6 +1020,9 @@ def make_plan(info, sel, points=None, interpolate_time=False, allow_fold=True) -
     ``SURFACE_PRESSURE`` weights the latitude and longitude means by p_s. ``anomaly`` = ``ZONAL``
     takes the mean round the parallel off every sample, before any reduction."""
     q = QUANTITIES[sel["quantity"]]
+    if q.formed:
+        from . import columns
+        return columns.make_plan(info, sel, points, interpolate_time)
     if q.factors:                              # nothing folds: a product of means is not the mean of the product
         one, two = (replace(p, q=q, factor=p.q) for p in (
             make_plan(info, {**sel, "quantity": f, "anomaly": ZONAL}, points, interpolate_time, allow_fold=False) for f in q.factors))
@@ -1626,7 +1630,7 @@ class Engine:
 
     def rearrange(self, q: Quantity) -> float:
         """Build the per-quantity contiguous copy; returns seconds (synchronized)."""
-        if q.grid is not None:
+        if q.grid is not None or not q.bases:
             return 0.0                       # already contiguous in time per plane
         info = self.info
         names = sorted({f for _, f in q.bases if f in info.fields})
@@ -1721,6 +1725,9 @@ class Engine:
                 raise SelectionError(f"{QUANTITIES[sel['quantity']].name}: {why}")
         if "frequency" in sel:
             run, args = self._waves, (sel, points)
+        elif QUANTITIES[sel["quantity"]].plane:
+            from . import planes
+            run, args = planes.evaluate, (self, sel, points, interpolate_time)
         elif QUANTITIES[sel["quantity"]].grid is not None:
             return self._gridded(sel, points, interpolate_time, plan)
         elif sel.get("domain") == "spectral":
@@ -1828,11 +1835,17 @@ class Engine:
 
     def _prepared(self, plan) -> list:
         """The plans the samples of ``plan`` are formed from, set up for :meth:`_samples`."""
+        if plan.column is not None:
+            from . import columns
+            return columns.prepared(self, plan)
         return [self._setup(p) for p in (plan, plan.other, plan.parallel) if p is not None]
 
     def _samples(self, setups, t0, nt, mark):
         """V[t, k, lat, lon] of the quantity at the saved-state samples t0 .. t0 + nt, before any reduction that is not
         folded: a product of two fields, or a field less its mean round each parallel, is formed here, sample by sample."""
+        if "formed" in setups[0]:
+            from . import columns
+            return columns.samples(self, setups, t0, nt, mark)
         V, plan = self._chunk(setups[0], t0, nt, mark), setups[0]["plan"]
         if plan.other is not None:
             V = V * self._chunk(setups[1], t0, nt, mark)
@@ -2014,7 +2027,7 @@ class Engine:
             if why:                         # before the bounds are computed
                 raise SelectionError(f"{QUANTITIES[sel['quantity']].name}: {why}")
             plan = (make_surface_plan(self.info, sel, (self.log_ps() if kind == "pressure" else self.level_geopotential())[2:],
-                                      points, interpolate_time) if kind
+                                      points, interpolate_time) if kind and not QUANTITIES[sel["quantity"]].formed
                     else make_plan(self.info, sel, points, interpolate_time))
         surface = isinstance(plan, SurfacePlan)
         co = plan.coords
@@ -2035,7 +2048,7 @@ class Engine:
             chunk = max(1, min(nT, self.CHUNK_BYTES // max(per_t, 1)))
             out, acc = None, None
             tco = co["time"]
-            reduced = surface and [c for c in co.values() if c.role == "reduce"]
+            reduced = (surface or plan.column is not None and plan.column.kind) and [c for c in co.values() if c.role == "reduce"]
             most = {c: replace(p, op="max") if p.role == "reduce" else p for c, p in co.items()}
             below = None                        # after a reduction: a sample of it was below the ground
             for t0 in range(0, nT, chunk):
@@ -2226,6 +2239,10 @@ class Engine:
         if q.id == "free_surface_geopotential":     # g H + phi + g h_s
             g = float(info.gravity)
             return g * float(info.mean_depth), 1.0, g
+        if q.id in ("ln_ps_x", "ln_ps_y", "terrain_x", "terrain_y"):       # the wind stage gives a times the gradient of its χ / a
+            return 0.0, 1.0 / float(info.radius), 0.0
+        if q.id in ("thickness", "thickness_x", "thickness_y"):
+            return 0.0, float(info.gas_constant) / (float(info.radius) if q.wind else 1.0), 0.0
         if q.id in ("psi", "chi"):             # prepare gives psi / a and chi / a
             return 0.0, float(info.radius), 0.0
         return 0.0, 0.0, 0.0

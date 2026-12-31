@@ -99,11 +99,23 @@ class Quantity:
     colours: str = "magnitude"   # the map of its values (theme.colour_map) where they do not lie about zero
     eddy: bool = False           # formed of the zonal anomalies of its parts, at each time, before any reduction
     factors: tuple = ()          # the two quantities whose zonal anomalies it is the product of
+    formed: tuple = ()           # the quantities it is formed of, column by column (columns.py)
+    faces: bool = False          # its native samples are at the layers' interfaces, and it is linear in σ between them
+    plane: bool = False          # it belongs to the plane of the plot's two axes (planes.py)
 
 
 #: Helmholtz parts of the wind (psi from zeta; chi from delta, zero in a BVE archive).
 WIND = (("psi", "zeta"), ("chi", "delta"))
 CONSERVATIVE = (("psi", ""), ("chi", "delta"))
+
+
+def _slope(of):
+    """The gradient of a stored field: that of a χ which is the field itself, not made from δ."""
+    return ("psi", ""), of
+
+
+#: what the vertical motion follows from: the solver's continuity equation, G = δ + V · ∇ln pₛ in each layer
+CONTINUITY = ("u", "v", "delta", "ln_ps_x", "ln_ps_y")
 
 #: elevation (m) of the lower boundary: one static row beside the saved states
 ELEVATION = ("static", "terrain")
@@ -136,6 +148,25 @@ QUANTITIES = {q.id: q for q in (
     # the conservative wind grad chi: the wind stage with an absent, hence zero, streamfunction
     Quantity("u_div", "Eastward conservative wind", "u", "m s⁻¹", CONSERVATIVE, FN_FIRST, True, True, True, 1, listed=False),
     Quantity("v_div", "Northward conservative wind", "v", "m s⁻¹", CONSERVATIVE, FN_FIRST, True, True, True, 2, listed=False),
+    # gradients along σ, and the geopotential of the air above the ground: parts of the vertical motion
+    *(Quantity(f"{of}_{axis}", f"{name}, {way} slope", symbol, units, _slope(base), FN_SUM, True, levels, True, k, column=column, listed=False)
+      for of, name, symbol, units, base, levels, column in (
+          ("ln_ps", "Log surface pressure", "∇ln pₛ", "m⁻¹", ("scalar", "ln_ps"), False, False),
+          ("thickness", "Geopotential above the ground", "∇(Φ − Φₛ)", "m s⁻²", ("scalar", "temperature"), True, True),
+          ("terrain", "Elevation", "∇hₛ", "1", ELEVATION, False, False))
+      for k, axis, way in ((1, "x", "eastward"), (2, "y", "northward"))),
+    Quantity("thickness", "Geopotential above the ground", "Φ − Φₛ", "m² s⁻²", (("scalar", "temperature"),), FN_SUM, True, True,
+             column=True, listed=False),
+    Quantity("sigma_dot", "Vertical velocity in σ", "σ̇", "s⁻¹", (), FN_FIRST, False, True, True, formed=CONTINUITY, faces=True),
+    Quantity("omega", "Pressure velocity", "ω = Dp/Dt", "Pa s⁻¹", (), FN_FIRST, False, True, True, formed=(*CONTINUITY, "ln_ps")),
+    Quantity("vertical_velocity", "Vertical velocity", "w = Dz/Dt", "m s⁻¹", (), FN_FIRST, False, True, True,
+             formed=(*CONTINUITY, "temperature", "thickness_x", "thickness_y", "terrain_x", "terrain_y", "thickness")),
+    Quantity("mass_streamfunction", "Meridional mass streamfunction", "Ψ", "kg s⁻¹", (), FN_FIRST, False, True, True,
+             formed=("v", "ln_ps"), faces=True),
+    Quantity("flux_streamfunction", "Streamfunction of the mass flux in the plane", "ψ", "kg s⁻¹", (), FN_FIRST, False, True, True,
+             formed=(*CONTINUITY, "ln_ps"), faces=True, plane=True),
+    Quantity("wind_streamfunction", "Streamfunction of the wind in the plane", "ψ", "m² s⁻¹", (), FN_FIRST, False, True, True,
+             formed=CONTINUITY, faces=True, plane=True),
     Quantity("eddy_momentum_flux", "Eddy momentum flux", "u′v′", "m² s⁻²", WIND, FN_FIRST, False, True, True, eddy=True,
              factors=("u", "v")),
     Quantity("eddy_heat_flux", "Eddy heat flux", "v′T′", "K m s⁻¹", (*WIND, ("scalar", "temperature")), FN_FIRST, False, True,
@@ -175,6 +206,17 @@ def unavailable(info, qid) -> str:
     q = QUANTITIES[qid]
     if q.grid is not None:
         return "" if q.grid in info.grids else info.without.get(qid, "this archive does not hold it")
+    if q.formed:
+        if info.solver != "pe":
+            return "a single layer has no motion from level to level"
+        faces = info.interfaces
+        if faces is None or faces.size != info.nlev + 1 or faces[0] != 0 or faces[-1] != 1:
+            return "the column's sums need σ interfaces from 0 to 1"
+        if not info.gravity and qid in ("mass_streamfunction", "flux_streamfunction"):
+            return "this archive does not record its gravity"
+        if qid == "mass_streamfunction" and not info.quadrature:
+            return "this archive's native grid has no parallels to take a mean round"
+        return next(filter(None, (unavailable(info, part) for part in q.formed)), "")
     missing = {f for k, f in q.bases if f and k not in ("chi", "static")} - set(info.fields)
     if q.id == "chi" and "delta" not in info.fields:
         missing = {"delta"}
@@ -205,6 +247,10 @@ def no_anomaly(info, qid) -> str:
     q = QUANTITIES[qid]
     if q.eddy:
         return "it is made of zonal anomalies already"
+    if qid == "mass_streamfunction":
+        return "it is of the mean round each parallel"
+    if q.plane:
+        return "it belongs to the whole flow in the plane"
     return "" if q.linear or info.quadrature else "this archive's native grid has no parallels to take a mean round"
 
 
@@ -218,6 +264,28 @@ def has_vertical(info, q: Quantity) -> bool:
 
 class SelectionError(ValueError):
     pass
+
+
+def faces_shown(faces, part) -> np.ndarray:
+    """Where a quantity that is linear in σ between the interfaces has its samples along the vertical: the interfaces, or those
+    inside the range of ``part`` and its two ends."""
+    faces = np.asarray(faces, dtype=np.float64)
+    if part.get("first") is None or part.get("last") is None:
+        return faces
+    lo, hi = np.clip(sorted((float(part["first"]), float(part["last"]))), faces[0], faces[-1])
+    inside = faces[(faces > lo + RANGE_TOLERANCE) & (faces < hi - RANGE_TOLERANCE)]
+    return np.unique(np.concatenate([[lo], inside, [hi]]))
+
+
+def levels_shown(full, part) -> np.ndarray:
+    """The native levels an axis over the range of ``part`` needs: those inside it and the next one on each side, which its ends lie
+    between; all of them without a range."""
+    full = np.asarray(full)
+    if part.get("first") is None or part.get("last") is None:
+        return np.arange(full.size)
+    lo, hi = sorted((float(part["first"]), float(part["last"])))
+    a, b = np.searchsorted(full, lo, side="right") - 1, np.searchsorted(full, hi, side="left")
+    return np.arange(max(a, 0), min(b, full.size - 1) + 1)
 
 
 RANGE_TOLERANCE = 1.0e-6      # degrees or sigma: a node on a range's edge is inside
@@ -288,6 +356,12 @@ NOT_SPECTRAL = dict(
     eddy_temperature_variance="its zonal mean is the sum of the power of temperature over the orders from 1: see temperature",
     eddy_momentum_flux="it is a product of two fields, with no coefficients of its own here",
     eddy_heat_flux="it is a product of two fields, with no coefficients of its own here",
+    sigma_dot="σ̇ follows from products of fields: see divergence, the stored field it is mostly made of",
+    omega="ω follows from products of fields: see divergence, the stored field it is mostly made of",
+    vertical_velocity="w follows from products of fields: see divergence, the stored field it is mostly made of",
+    mass_streamfunction="it is of the mean round each parallel, a function of latitude",
+    flux_streamfunction="it belongs to a plane of latitude, longitude or σ: on a σ level see vorticity, whose lines are ψ",
+    wind_streamfunction="it belongs to a plane of latitude, longitude or σ: on a σ level see vorticity, whose lines are ψ",
     **{q.id: "saved on the grid, not as spherical-harmonic coefficients"
        for q in QUANTITIES.values() if q.grid is not None},
 )
@@ -297,7 +371,7 @@ def round_parallels(qid) -> str:
     """Why a quantity has no waves round a parallel here; empty when it has: its Fourier coefficients along longitude follow from
     the stored ones where it is linear in them, the wind's two components included, and so does the kinetic energy of each order."""
     q = QUANTITIES[qid]
-    if q.grid is not None or q.eddy:
+    if q.grid is not None or q.eddy or q.formed:
         return NOT_SPECTRAL[qid]
     if q.linear or q.fn == FN_KE:
         return ""
