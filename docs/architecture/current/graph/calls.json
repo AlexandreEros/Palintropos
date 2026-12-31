@@ -21806,6 +21806,11 @@
       "target": "tropoi.temporal.hooks.complete_tendency"
     },
     {
+      "kind": "instantiate",
+      "source": "tropoi.temporal.semi_implicit.SemiImplicitLeapfrogStepper.__init__",
+      "target": "tropoi.temporal.leapfrog_native._MassFixer"
+    },
+    {
       "kind": "self",
       "source": "tropoi.temporal.semi_implicit.SemiImplicitLeapfrogStepper.__init__",
       "target": "tropoi.temporal.semi_implicit.SemiImplicitLeapfrogStepper._stable_startup_substeps"

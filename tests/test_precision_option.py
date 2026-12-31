@@ -19,15 +19,22 @@ RUNS = ("held-suarez", "dev-thai-ben2-ck-layer-linear-sand")
 
 
 @pytest.mark.parametrize("name", RUNS)
-def test_the_option_is_opt_in_and_keeps_recorded_hashes(name):
+def test_the_options_keep_recorded_hashes(name):
+    """Without ``hold_mass`` in a file, FP64 did not hold the mass and FP32 did."""
     base = configure(name)
     assert base.precision == "double" and "precision" not in base.to_dict()
     assert configure(name, 'integration.precision="double"').sha256() == base.sha256()
     kind = type(base)
+    free = configure(name, "integration.hold_mass=false")
+    assert base.hold_mass and base.to_dict() == {**free.to_dict(), "hold_mass": True}
+    assert not kind.from_dict(free.to_dict()).hold_mass
+    assert kind.from_dict(json.loads(base.canonical_json())) == base
     assert kind in (HeldSuarezConfig, RadiativeConfig)
     for mode in MODES:
         cfg = configure(name, f'integration.precision="{mode}"')
-        assert cfg.to_dict() == {**base.to_dict(), "precision": mode}
+        assert cfg.hold_mass and cfg.to_dict() == {**free.to_dict(), "precision": mode}
+        with pytest.raises(ValueError, match="hold_mass"):
+            configure(name, f'integration.precision="{mode}"', "integration.hold_mass=false")
         assert cfg.sha256() != base.sha256()
         assert kind.from_dict(json.loads(cfg.canonical_json())) == cfg
     for bad in ("half", "FP32", "control"):
@@ -90,7 +97,8 @@ def test_a_radiative_run_forks_into_it_and_then_continues_bit_for_bit(tmp_path, 
     assert fork.stepper.state.get().tobytes() == arrays["x_curr"].tobytes()
     assert fork.run()["status"] == "completed"
     record = json.loads((tmp_path / "fork" / "fork.json").read_text())
-    assert record["config_differences"] == {"days": [1, 3], "precision": [None, mode]}
+    assert record["config_differences"] == {"days": [1, 3], "precision": [None, mode],
+                                            "hold_mass": [True, None]}
     assert HELD_FLUXES in record["restarted"]
     middle = list_checkpoints(tmp_path / "fork" / "checkpoints")[-2][1]
     assert read_checkpoint(middle)[1]["day"] == 2

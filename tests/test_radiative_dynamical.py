@@ -86,14 +86,15 @@ def test_presets_default_to_frictional_heating_and_name_the_recorded_runs(
     """An eddying run without frictional heating fails the energy criteria
     A2/A3 (README §6), so the presets turn it on. Both formulations stay
     reachable by name and both keep the identity of the evidence already
-    recorded for them: the heated default is the configuration of the
-    committed heated run, and ``frictional_heating=False`` is the
-    configuration of the committed unheated run, hash for hash."""
+    recorded for them, which did not hold the mass: with ``hold_mass=False``
+    the heated default is the configuration of the committed heated run, and
+    ``frictional_heating=False`` that of the unheated run, hash for hash."""
     from insolation_migration import assert_same_experiment_apart_from_insolation
-    on = PRESETS[preset]()
+    assert PRESETS[preset]().hold_mass is True
+    on = PRESETS[preset]().with_(hold_mass=False)
     assert on.frictional_heating is True
     assert_same_experiment_apart_from_insolation(on, _recorded(heated)["config"])
-    off = PRESETS[preset](frictional_heating=False)
+    off = PRESETS[preset](frictional_heating=False).with_(hold_mass=False)
     assert off.frictional_heating is False
     assert "frictional_heating" not in off.to_dict()
     assert_same_experiment_apart_from_insolation(off, _recorded(unheated)["config"])
@@ -117,6 +118,7 @@ def test_a_configuration_written_before_the_default_changed_still_means_unheated
         assert "frictional_heating" not in doc["config"]
         cfg = RadiativeConfig.from_dict(doc["config"])
         assert cfg.frictional_heating is False
+        assert cfg.hold_mass is False           # likewise newer, and off without its key
         assert cfg.sha256() == doc["config_sha256"]
 
 

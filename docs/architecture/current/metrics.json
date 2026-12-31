@@ -1,11 +1,11 @@
 {
   "atlas": {
-    "call_edges": 4556,
+    "call_edges": 4557,
     "call_sites_omitted_by_cap": 86,
-    "call_sites_recorded": 5922,
+    "call_sites_recorded": 5923,
     "import_edges": 845,
     "import_sites_omitted_by_cap": 0,
-    "import_sites_recorded": 949,
+    "import_sites_recorded": 950,
     "max_sites_per_edge": 8,
     "nodes": 3726,
     "proposal": {
@@ -180,19 +180,19 @@
         "sha256": "1dcfeb9400fd06152e45cd607c8648f54d8fa8f41c02b0fcd8ee9310a03c28a4"
       }
     ],
-    "source_lines_embedded": 31390
+    "source_lines_embedded": 31398
   },
   "call_graph": {
     "call_sites": {
-      "builtin": 6931,
+      "builtin": 6936,
       "external": 4806,
-      "internal": 5976,
-      "unresolved": 8107
+      "internal": 5977,
+      "unresolved": 8117
     },
     "edges_by_kind": {
       "call": 2728,
       "constructor": 127,
-      "instantiate": 816,
+      "instantiate": 817,
       "override": 29,
       "self": 850,
       "super": 6
@@ -1478,7 +1478,7 @@
     "package": "tropoi",
     "src": "src",
     "working_tree": {
-      "base_commit": "016ca33438df278376de37f609ad48330cb18d20",
+      "base_commit": "ae58595ae55e867017cbe9ac5ab864fc8019fc72",
       "generator": {
         "changes": [],
         "files": {
@@ -1677,17 +1677,17 @@
           "src/tropoi/run/experiment/__init__.py": "35e2f6a8e8d84c149660cc0aa40f8c1f0eaf6136faa2af8a6b097c35cff46d88",
           "src/tropoi/run/experiment/catalog.py": "6ea45c21250e74d099ffc5b556abadee312ba36798214de4e73aceb9b5eba3b5",
           "src/tropoi/run/experiment/document.py": "7c1206156f0fb176d2ec5d92cf097d63b7e3b3765653862f1fce7997822708d2",
-          "src/tropoi/run/experiment/models.py": "03295cd18df88bc072fffd9526e7ae4e8e1b930a669fab975117bf82d3b61bd3",
+          "src/tropoi/run/experiment/models.py": "874f26a60b5c85e5471d852b4e83966c3f33964a5dc70f834ec9df8f044a8847",
           "src/tropoi/run/experiment/record.py": "6c029ac41d63f426631fff3975d2c2c30a5b5f9229bd14a2b98ddeadd1236fb1",
           "src/tropoi/run/finalize.py": "2abd9728733c8a4232bd952ab98f03a74a3009057be9133860a37eaca939048a",
           "src/tropoi/run/fork.py": "df9c2c0838bb7ec68850fdf46f42578bfd02ca451e6e780225eed738ca993e96",
           "src/tropoi/run/held_suarez/__init__.py": "90e964df6996aa5976524c7d34a8692bc7126b848bb2272188651570218cf211",
           "src/tropoi/run/held_suarez/__main__.py": "66f101aa42018a72894783882b358a4ecd9968d133a35b697f2a92fc7bfe99d5",
           "src/tropoi/run/held_suarez/checkpoint.py": "56ab7fe0da2730208bdd78cb862b4ec909cff6024a746008e3ae258b86a8060e",
-          "src/tropoi/run/held_suarez/config.py": "facd34a6ef85eaf15643ff7dd5144fd39adec0cbfd942c9eac72a3689f5c2b4f",
+          "src/tropoi/run/held_suarez/config.py": "d5e8b092f88add6fac5503e50f70d7cd2b3369b51b32e4cc81ab49738fd46c37",
           "src/tropoi/run/held_suarez/experiment.py": "0de6f70b557da8f8003975ce0c76b0ae9f7f27e81702119d57a27683de149642",
-          "src/tropoi/run/held_suarez/model.py": "c88086870fd7600132c2a54b83320879dd1850f080a53f86c12935d1bf6d8009",
-          "src/tropoi/run/held_suarez/report.py": "2792fec37bb18dec0f61ae0b78d6a3857c36198c309eb338e12a0679c0b6616e",
+          "src/tropoi/run/held_suarez/model.py": "d60cccb10423c5e70a0e7c58091f62884d078226753a16be4caf300765c8de41",
+          "src/tropoi/run/held_suarez/report.py": "c8fd5730c358decad75117e516e2b450d141682ee0201a035ad51726db1af814",
           "src/tropoi/run/held_suarez/statistics.py": "51260c75563353139c5851c42fe0546d8925460c8bc1d738fac25728391252d0",
           "src/tropoi/run/invocation.py": "db405e48d146d48aa74a3f194572280946cb4373d1dacfe440b8478a4f6399ae",
           "src/tropoi/run/lifecycle.py": "4c4b7c3b94cbe3f0c76eaa2e6d631608c1ca12cd480380e43b1581bae6fc3159",
@@ -1698,10 +1698,10 @@
           "src/tropoi/run/pe/runner.py": "1f3dc50308832c8d5a9a75fe77c98f0284462cac6e697a78a52b3ea8e0ccab07",
           "src/tropoi/run/radiative/__init__.py": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
           "src/tropoi/run/radiative/__main__.py": "789ebbe2376bff34e310506436f71a403e0128f80ef159ec8e058066753f569f",
-          "src/tropoi/run/radiative/config.py": "4a47713a1147150bbc482bee916d6acf3847c7cf9d478f2788f0f468bf20698a",
+          "src/tropoi/run/radiative/config.py": "4f28465b3204cfed525385aed056eaa87910f3de9cde8fbe0e3f08a4bbb3c0e2",
           "src/tropoi/run/radiative/equilibrium.py": "fc86ef467ac6f5e7d93346f95f1a01ef880567fa91f6a09037579626d02340be",
           "src/tropoi/run/radiative/experiment.py": "995c5e21199a6fe50fac86c53abc2346883e86871d0a4c9f2a7b3b7762f32049",
-          "src/tropoi/run/radiative/model.py": "1c6205f600b7148577c4b7096cd3d60683614b3b5c8436509be44b71baf1ddda",
+          "src/tropoi/run/radiative/model.py": "8cf80a1081e1dc09dde3c2b5f890d298826d452ba3c86e7fe18a3135a671ee4b",
           "src/tropoi/run/swe/__init__.py": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
           "src/tropoi/run/swe/config.py": "f50526b477519f0b9d2522226cd44eb2a75d10f5162ba46ca8d00c74a20e1025",
           "src/tropoi/run/swe/execution.py": "04314ee801982f2ee7d251fbe1ba814708daba913d4df1bef1551421babf293b",
@@ -1774,7 +1774,7 @@
           "src/tropoi/temporal/native/drivers/leapfrog_cuda.cu": "2df1cdbd4e575dee758304dcc21e770b6247a6394cf5865918fc2120145c10df",
           "src/tropoi/temporal/native/library.py": "093fa2cbe77dc0b2d3e7dcf4ba8a5cdcf400fab3136f9c9d5b4e60e158c36d95",
           "src/tropoi/temporal/schedule.py": "b5e4b9cb428fa44163642468fa1606d8864c0234d285e7ff9072d8acab4d39d3",
-          "src/tropoi/temporal/semi_implicit.py": "7b442b6ae261d7b4d13ec443b7ee410c028f772c1a3e3b02e4d35dc63b82bcb7",
+          "src/tropoi/temporal/semi_implicit.py": "cae60aeb73a0ad9cffa884f613acecacf5762ecc04701a13b91ae4bd1bcd7e1b",
           "src/tropoi/temporal/simulation.py": "8da9cae224660d0c16c057466939cb78be277b085cbd8027437d37cf36e54b3b",
           "src/tropoi/temporal/steppers.py": "d318a44ce7277cac5e43cd54d9c0f090fc8d55f4f3ea67735cfa1df6f8ad10c4",
           "src/tropoi/temporal/substrate.py": "54e673fea1f68c313486836094985ea11f397e83407cb1e10fa2747adc6feff3",
@@ -1787,7 +1787,7 @@
           "src/tropoi/temporal/tendencies/primitive_equations.py": "d9be647815c62660fa92d6d90047503ed447f9c563860a51d34636e9fb18f249",
           "src/tropoi/temporal/tendencies/shallow_water.py": "7ae521f2378824e89f88bc467fc99321d1ef4224b037c865137e076a601da3c8"
         },
-        "sha256": "18e47b66752cdbbaa99a644bcb1e1d3083bace897a56cc60d2555f481306fa36",
+        "sha256": "e1a548ad61ef5234b408d32050ca7fa29a180fd975094920eef79513a2d12e5c",
         "status": "clean"
       }
     }

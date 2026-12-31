@@ -204,6 +204,11 @@ software, never a planetary result:
 
 ### Changed
 
+- **production** — **Held–Suarez and radiative runs hold the atmosphere's mass in FP64 too**
+  (`integration.hold_mass`, on by default): after each step the global mean of ln pₛ is shifted so that mean surface
+  pressure stays at its initial value ([SEMI_IMPLICIT.md §12](src/tropoi/temporal/SEMI_IMPLICIT.md#12-holding-the-mass)).
+  Trajectories and configuration hashes of new FP64 runs change; `hold_mass = false` gives the previous step, and
+  recorded configurations keep their meaning and hash.
 - **The top sponge and the boundary-layer depth no longer rest on Isca** (GPL-3.0). The
   sponge's source is Polvani & Kushner (2002), para. 24; its expression, the formula as
   printed there, is unchanged, and its rates and signature equal those recorded by THAI
