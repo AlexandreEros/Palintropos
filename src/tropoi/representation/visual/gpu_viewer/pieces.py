@@ -103,7 +103,7 @@ class Header(Piece):
         s, st = self.controls.s, self.st
         kind = None if fr is None else (fr["lay"]["kind"], fr["lay"]["phase"])
         return (self.at.open, st["archive"], runs, s.quantity, tuple(s.role.values()), tuple(s.op.values()), s.domain, s.info.vertical, s.spec_value, s.spec_log,
-                self.controls.disp()["mode"], self.controls.disp()["exponent"], st["style"], st["lines"], kind, st["menu"], st["earlier"],
+                self.controls.disp()["mode"], self.controls.disp()["exponent"], st["style"], st["lines"], kind, st["menu"], st["earlier"], s.departs,
                 shown_text(s), overlays.refusal(s.quantity, s.selection()), s.clock.unit.id, title(s))
 
     def draw(self, runs, fr):
@@ -112,6 +112,7 @@ class Header(Piece):
         phase = fr is not None and fr["lay"]["phase"]
         # the quantity
         symbol, name = quantity_text(s.quantity)
+        symbol += "′" * s.departs
         c.text("label", b.x + 2, 15, "Field or diagnostic", 8, SOFT)
         c.frame("selector", b, WELL, ACCENT if st["menu"] == "quantity" else "#6b6a65", radius=6)
         unit = unit_text(s.q.units, (self.controls.disp()["exponent"] or 0) if not s.waves else 0)
@@ -135,7 +136,7 @@ class Header(Piece):
         if "lines" in boxes:
             why = overlays.refusal(s.quantity, s.selection())
             text = LINES[s.quantity].button if s.quantity in LINES else "No lines of its own"
-            self.button("lines", boxes["lines"], text if not why or s.quantity not in LINES else "Lines: on maps only", st["lines"] and not why, not why)
+            self.button("lines", boxes["lines"], text if not why or s.quantity not in LINES else "Lines: whole field" if s.departs else "Lines: on maps only", st["lines"] and not why, not why)
         if "style:map" in boxes:
             for style, text in (("map", "Continuous"), ("contours", "Contours")):
                 self.button("style:" + style, boxes["style:" + style], text, st["style"] == style and not phase, not phase)

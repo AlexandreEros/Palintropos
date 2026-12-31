@@ -553,6 +553,11 @@ class Drive:
             assert s.quantity == "zeta" and not sent, "a click is taken, and no frame is started behind the late one"
         finally:
             frames.Frames.submit = submit
+        for _ in range(200):                       # a click while the real frame was under way has left a job of its own
+            if not st["todo"]:
+                break
+            self.draw(1)
+        assert not st["todo"], "a job left by a click is done once the frame before it is"
         from types import SimpleNamespace as NS
         flight, st["flight"], t = st["flight"], NS(done=False), time.perf_counter()
         for k in (key.L, key.A):                   # they use the GPU: each waits its turn
@@ -899,6 +904,15 @@ class Drive:
         log("limits: typed values reach the GPU frame, are kept per quantity; shortcuts off while typing")
         self.press(key.SPACE)
         self.click("limits:sweep")
+        self.click("q:kinetic_energy")
+        for role in ("longitude:mean", "latitude:x", "vertical:y", "time:mean"):
+            self.click("r:" + role)
+        self.draw(3)
+        shown = self.frame()
+        assert s.track is None and self.frames.limits_for(s.selection(), 0.0) is None
+        assert np.unique(shown).size > 1
+        log("limits: a section of means, where nothing moves, has those of its own values")
+        self.click("r:time:slice")
         self.click("r:longitude:x")
         self.click("r:latitude:y")
         self.click("q:temperature")

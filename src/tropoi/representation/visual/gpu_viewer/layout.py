@@ -302,7 +302,7 @@ WHAT = dict(do_play="play or pause", do_step_on="a step on", do_step_back="a ste
             do_quantity="next quantity", do_archive="next run", do_blend="blend saved states", do_snap="snap to native values",
             do_limits="how limits are chosen", do_other_side="other side of a longitude range", do_whole_range="whole range of the selected",
             do_sigma_scale="logarithmic vertical", do_vertical="σ, pressure or height", do_smooth="interpolate between levels",
-            do_mass="weight means by pₛ", do_contours="contours", do_lines="lines on a map", do_whole_band="all coefficients",
+            do_mass="weight means by pₛ", do_anomaly="less the zonal mean", do_contours="contours", do_lines="lines on a map", do_whole_band="all coefficients",
             do_domain="grid or coefficients", do_frequency="time or frequency", do_detrend="remove mean and trend",
             do_phase="power, magnitude, coherence", do_log="logarithmic values", do_panel="show or fold the panel",
             do_layout="layout of the GPU data", do_faster="faster", do_slower="slower", do_save="save a PNG", do_help="these shortcuts")

@@ -1321,7 +1321,7 @@ def _cmd_viewer(args: argparse.Namespace) -> int:
         from tropoi.representation.visual.gpu_viewer.launch import launch
         from tropoi.representation.visual.gpu_viewer.opening import ROLES, Opening
         opening = Opening.of(args.quantity, value=args.value, window=args.window, point=args.point,
-                             detrend=args.detrend,
+                             detrend=args.detrend, anomaly=args.anomaly,
                              **{role: getattr(args, "role_" + role) for role in ROLES})
         return launch(args.runs, dict(out=args.out, size=args.size), opening)
     except (KeyError, ValueError, OSError, RuntimeError, MemoryError) as err:
@@ -1376,6 +1376,8 @@ _VIEWER_EXAMPLES = """\
 examples:
   tropoi viewer RUN --quantity geopotential --slice time=5T_sid
   tropoi viewer RUN --quantity u --x latitude --y vertical --mean longitude
+  tropoi viewer RUN --quantity eddy_heat_flux --x latitude --y vertical --mean longitude --mean time=21:120
+  tropoi viewer RUN --quantity temperature --anomaly --slice vertical=0.85
   tropoi viewer RUN --quantity temperature --x time --y vertical --slice latitude=30 --slice longitude=-90
   tropoi viewer RUN --quantity kinetic_energy --x degree --sum order
   tropoi viewer RUN --quantity zeta --slice frequency=2.4T_sid --mean time=400:600
@@ -1529,6 +1531,8 @@ def build_parser() -> argparse.ArgumentParser:
                              "time not named is the whole range.")
     opening.add_argument("--quantity", default=None, metavar="Q",
                          help="e.g. temperature, zeta, wind_speed (an unknown name lists the run's)")
+    opening.add_argument("--anomaly", action="store_true",
+                         help="Show the quantity less its mean round each parallel at the same time and level")
     for role, value, text in (
             ("x", "C[=FIRST:LAST]", "Horizontal axis; time and frequency may be given a range"),
             ("y", "C[=FIRST:LAST]", "Vertical axis; time and frequency may be given a range"),
