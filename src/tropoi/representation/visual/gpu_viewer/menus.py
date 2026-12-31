@@ -14,7 +14,7 @@ from .catalog import QUANTITIES
 from .controls import LIMIT_MODES
 from .figures import limit_text, unit_text
 from .layout import Box, middle
-from .state import DERIVED, FLUXES, STORED, SURFACE, here
+from .state import DERIVED, EDDIES, FLUXES, STORED, SURFACE, here
 from .surfaces import SURFACES
 from .theme import COORDINATE, DIM, SOFT, TEXT
 from .wording import found, op_text, quantity_text, range_text, run_text, units
@@ -165,6 +165,8 @@ def _coordinate(out, controls, c, boxes, rows):
         a, b = s.range_fracs(c)
         out.slider("slider:" + c, "Range", range_text(s, c).removesuffix(" " + s.clock.unit.short), [(a, b)], [a, b], COORDINATE[c])
         out.row(("whole:" + c, 130, Button("Whole range", s.trange == [0, s.info.times.size - 1] if c == "time" else not s.limited(c))))
+    if c == "longitude":
+        _anomaly(out, s)
     if c == "vertical":
         choices, level = s.vertical_choices(), s.info.vertical not in SURFACES
         out.head("Vertical coordinate")
@@ -217,7 +219,7 @@ def _clock(out, controls):
 # -- what is shown ---------------------------------------------------------------------
 def groups():
     """[(column, heading, quantities)] of the selector."""
-    return [(0, "Stored in the run", STORED), (0, "Surface", SURFACE), (1, "Derived", DERIVED), (2, "Radiative fluxes", tuple(q for q, _ in FLUXES))]
+    return [(0, "Stored in the run", STORED), (0, "Surface", SURFACE), (1, "Derived", DERIVED), (2, "Eddies: products of zonal anomalies", EDDIES), (2, "Radiative fluxes", tuple(q for q, _ in FLUXES))]
 
 
 def _quantity(out, controls):
@@ -246,8 +248,15 @@ def _quantity(out, controls):
         out.words.append((PAD + 8, top, f"Nothing here is called “{st['find']}”", TEXT, False, 400))
         heights[0] += 20
     out.at = max(heights) - 14
+    _anomaly(out, s)
     out.text("Dimmed: this run does not have it, or it has no coefficients of its own." if s.directed else "Dimmed: this run does not have it.", DIM)
     return out
+
+
+def _anomaly(out, s):
+    why = s.no_anomaly()
+    out.row(("anomaly", 230, Button("Zonal anomaly, X′ = X − [X]", s.departs, not why)))
+    out.text(f"{s.q.name}: {why}." if why else "[X] is the mean round the parallel, at the same time and level.", DIM if why else SOFT)
 
 
 def _limits(out, controls):

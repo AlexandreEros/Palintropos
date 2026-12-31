@@ -473,6 +473,13 @@ statistics are in
 [climate figure reference](src/tropoi/representation/visual/HELD_SUAREZ_CLIMATE.md).
 [PDF](docs/validation/held_suarez_climate_2026-11-04/hs-T42L20-prod-002_climate.pdf).
 
+The GPU viewer draws the same sections as ordinary plots of latitude against σ, with means over longitude and time. Its
+eddy quantities are offered for any run that stores the winds and temperature:
+
+```bash
+tropoi viewer RUN.trop --quantity eddy_heat_flux --x latitude --y vertical --mean longitude --mean time=21:120
+```
+
 ```powershell
 tropoi plot runs                                            # -> <latest run>/assets/overview.png
 tropoi plot runs --list-quantities                          # no GPU needed

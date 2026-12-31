@@ -19,7 +19,7 @@ MODELS = dict(swe="Shallow water", pe="Primitive equations", bve="Barotropic vor
 EXTERNAL = "{} output, not a run"
 #: names and symbols of the panel where the catalogue's are too long for it
 SHORT = dict(phi="Thickness anomaly", ln_ps="Log surf. pressure", delta="Divergence")
-SYMBOLS = dict(phi="φ′", ln_ps="ln pₛ", ground_temperature="Tg")
+SYMBOLS = dict(phi="φ′", ln_ps="ln pₛ", ground_temperature="Tg", eddy_kinetic_energy="EKE")
 
 
 # -- places and times ----------------------------------------------------------------
@@ -183,7 +183,10 @@ def title(s) -> tuple:
     if s.directed:
         name += ": energy spectrum" if ke else ": power" if s.spec_value == "power" else ": coefficients"
         name += what * s.periodic
-    elif s.signal:
+        return name, symbol
+    if s.departs:
+        name, symbol = f"{name}, zonal anomaly", f"({symbol})′" if " " in symbol else f"{symbol}′"
+    if s.signal:
         name += f", {range_text(s, 'frequency') if s.limited('frequency') else 'every period'}"
     elif s.periodic:
         name += {"power": f": power{what}", "amplitude": f": {'magnitude' if 'mean' in what else 'amplitude'}{what}",
@@ -195,10 +198,11 @@ def shown_text(s, phase=False) -> str:
     """Whether the values are the field, a field rebuilt from a part of it, power, or complex numbers."""
     k, total = s.band_count() if s.archive.fields else (0, 0)
     part = f" from {k} of {total} coefficients" if k != total and not s.info.gridded else ""
+    whole = "The field itself" if not (s.departs or s.q.eddy) else "Zonal anomaly" if s.departs else f"{s.q.symbol}, of zonal anomalies"
     if s.signal:
-        return "Rebuilt field, " + (range_text(s, "frequency") if s.limited("frequency") else "every period") + part.replace(" from", ",")
+        return ("Rebuilt anomaly, " if s.departs else "Rebuilt field, ") + (range_text(s, "frequency") if s.limited("frequency") else "every period") + part.replace(" from", ",")
     if not s.waves:
-        return f"Field rebuilt{part}" if part else "The field itself"
+        return ("Field rebuilt" if whole[:3] == "The" else whole) + part if part else whole
     of = "" if not s.periodic else " · temporal mean" if s.role["frequency"] == "slice" and s.frequency() == 0 else " · oscillations"
     if s.spec_value == "coherence":
         return f"Coherence with {point_text(s).partition(', ')[0]}"

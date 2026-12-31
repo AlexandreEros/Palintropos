@@ -66,9 +66,9 @@ from tropoi.spatial.laplacian import laplacian_eigenvalues
 
 from . import surfaces
 from .archive import GpuArchive, grid_nodes, native_nodes, nearest_node, triangle
-from .catalog import (NATIVE, FN_AFFINE, FN_DENSITY, FN_KE, FN_SUM, NO_INTERFACE_MEAN, NO_LEVEL_MEAN, NO_SURFACE_MEAN, NO_QUADRATURE, NO_VERTICAL_MEAN,
+from .catalog import (ALONG_LEVELS, ZONAL, NATIVE, FN_AFFINE, FN_DENSITY, FN_KE, FN_SUM, NO_INTERFACE_MEAN, NO_LEVEL_MEAN, NO_SURFACE_MEAN, NO_QUADRATURE, NO_VERTICAL_MEAN,
                       NOT_SPECTRAL, QUANTITIES, SPECTRA, SURFACE_PRESSURE, Quantity, SelectionError, Spectrum,
-                      coordinates, has_vertical, in_range, layer_weights, round_parallels)
+                      coordinates, directed, has_vertical, in_range, layer_weights, no_anomaly, round_parallels)
 from .contours import LABEL_BOX
 from .terrain import hydrostatic_weights
 
@@ -834,6 +834,13 @@ class Memo:
         return len(self.d)
 
 
+def _departures(V, round_):
+    """``V`` less the mean along the last axis of ``round_``, taken of its differences from the first value there: float32
+    keeps the few digits in which a large value changes round a parallel."""
+    first = round_[..., :1]
+    return (V - first) - (round_ - first).mean(axis=-1, keepdims=True)
+
+
 def _flat(n_threads: int, block: int):
     """2-D grid covering n_threads threads in blocks of `block` (x limited to 65535)."""
     nb = max(1, (n_threads + block - 1) // block)
@@ -883,6 +890,10 @@ class Plan:
     band: np.ndarray | None = None    # per packed coefficient: 1 kept, 0 outside the band (None: all)
     notes: list = field(default_factory=list)
     mass_plan: "Plan | None" = None   # p_s on the same samples: horizontal means <p_s X> / <p_s>
+    anomaly: bool = False    # without the zonal mean, hence without a constant part
+    factor: Quantity | None = None    # what is synthesised, where ``q`` is the product of it and ``other``'s
+    other: "Plan | None" = None       # the second factor of the product, on the same samples
+    parallel: "Plan | None" = None    # the quantity at every native longitude of the samples, whose mean is taken off
 
 
 def sigma_bracket(full, s):
@@ -926,6 +937,7 @@ class GridPlan:
     index: dict
     notes: list = field(default_factory=list)
     mass_plan: None = None
+    anomaly: bool = False
 
 
 def make_grid_plan(info, sel, points=None, interpolate_time=False) -> GridPlan:
@@ -994,7 +1006,7 @@ def make_grid_plan(info, sel, points=None, interpolate_time=False) -> GridPlan:
             weights = weights / weights.sum()
         index[c] = idx
         coords[c] = CoordPlan(role, op=op, n=idx.size, positions=x[idx], weights=weights)
-    return GridPlan(q, coords, index, notes)
+    return GridPlan(q, coords, index, notes, anomaly="anomaly" in sel)
 
 
 def make_plan(info, sel, points=None, interpolate_time=False, allow_fold=True) -> Plan:
@@ -1004,8 +1016,14 @@ def make_plan(info, sel, points=None, interpolate_time=False, allow_fold=True) -
     ``value`` (deg); axis/reduce time ``first``/``last``; reduce ``op``; reduce vertical,
     latitude or longitude ``first``/``last`` (sigma or degrees, optional).
     ``points`` gives lat/lon axis sample positions (deg). ``weighting`` =
-    ``SURFACE_PRESSURE`` weights the latitude and longitude means by p_s."""
+    ``SURFACE_PRESSURE`` weights the latitude and longitude means by p_s. ``anomaly`` = ``ZONAL``
+    takes the mean round the parallel off every sample, before any reduction."""
     q = QUANTITIES[sel["quantity"]]
+    if q.factors:                              # nothing folds: a product of means is not the mean of the product
+        one, two = (replace(p, q=q, factor=p.q) for p in (
+            make_plan(info, {**sel, "quantity": f, "anomaly": ZONAL}, points, interpolate_time, allow_fold=False) for f in q.factors))
+        return replace(one, other=two)
+    zonal = q.eddy or "anomaly" in sel and q.linear       # left out as the order m = 0
     points = points or {}
     roles = roles_of(sel)
     vert = has_vertical(info, q)
@@ -1017,7 +1035,7 @@ def make_plan(info, sel, points=None, interpolate_time=False, allow_fold=True) -
     for a in ("x", "y"):
         if sum(roles[c] == a for c in NATIVE) > 1:
             raise SelectionError(f"only one coordinate can be the {a} axis")
-    band = band_mask(info, sel.get("band"))
+    band = band_mask(info, sel.get("band"), zonal)
     mass = mass_weighting(info, sel, q)
     # which mean reductions fold into weights before synthesis. With p_s weights the horizontal
     # means are expanded, and so is a time mean (p_s varies in time); a vertical mean still folds,
@@ -1223,7 +1241,7 @@ def make_plan(info, sel, points=None, interpolate_time=False, allow_fold=True) -
                 lat_fold_w=lat_w if coords["latitude"].fold else None,
                 lon_rad=np.radians(hp["longitude"]), lon_fold=coords["longitude"].fold and not lon_avg,
                 lon_avg=lon_avg,
-                notes=notes)
+                notes=notes, anomaly=zonal)
     for c in ("vertical", "latitude", "longitude"):
         p = sel.get(c) or {}
         if p.get("role") == "reduce" and _limited(p) and not (c == "vertical" and coords[c].op == "mean"):
@@ -1232,8 +1250,14 @@ def make_plan(info, sel, points=None, interpolate_time=False, allow_fold=True) -
     if any(c.fold for c in coords.values()):
         plan.notes.append("folded before synthesis (exact for a linear quantity): " +
                           ", ".join(f"{c} mean" for c in ORDER if coords[c].fold))
+    plan.band = band
+    if "anomaly" in sel and not zonal:
+        if not info.quadrature:
+            raise SelectionError(NO_QUADRATURE)
+        plan.parallel = make_plan(info, {**{k: s for k, s in sel.items() if k not in ("anomaly", "weighting")},
+                                         "longitude": dict(role="reduce", op="max")}, points, interpolate_time)     # every one a sample
+    band = band_mask(info, sel.get("band"))
     if band is not None:
-        plan.band = band
         b = sel["band"]
         plan.notes.append(f"band n {b['degree'][0]}–{b['degree'][1]}, m {b['order'][0]}–{b['order'][1]}: "
                           f"{int(band.sum())} of {band.size} coefficients"
@@ -1282,6 +1306,8 @@ def make_surface_plan(info, sel, bounds, points=None, interpolate_time=False) ->
         why = "coefficients belong to σ surfaces"
     elif sel.get("weighting"):
         why = "pₛ weights belong to σ layers"
+    elif sel.get("anomaly"):
+        why = ALONG_LEVELS
     elif v["role"] == "reduce":
         why = NO_SURFACE_MEAN.format(kind)
     if why:
@@ -1332,14 +1358,17 @@ def _through(H, kp, kl, kw):
     return ptr, lev, wt
 
 
-def band_mask(info, band):
+def band_mask(info, band, zonal=False):
     """``band`` = dict(degree=[n0, n1], order=[m0, m1]) (inclusive): 1 for each packed coefficient
-    (l, m) inside, 0 outside; None when every coefficient is kept."""
-    if not band:
+    (l, m) inside, 0 outside; None when every coefficient is kept. ``zonal``: without the order 0, the zonal mean."""
+    if not (band or zonal):
         return None
+    band = band or {}
     _, tl, tm = triangle(info.l_max)
     (n0, n1), (m0, m1) = (sorted(int(v) for v in band.get(c, (0, info.l_max))) for c in ("degree", "order"))
-    keep = (tl >= n0) & (tl <= n1) & (tm >= m0) & (tm <= m1)
+    if zonal and m1 == 0:
+        raise SelectionError("the order 0 alone is the zonal mean: it has no zonal anomaly")
+    keep = (tl >= n0) & (tl <= n1) & (tm >= max(m0, int(zonal))) & (tm <= m1)
     if keep.all():
         return None
     if not keep.any():
@@ -1685,6 +1714,11 @@ class Engine:
         exhaustion the memo is dropped and the evaluation retried once. A selection in the
         spectral domain gives the coefficients' power or amplitude (see _spectrum), one with
         ``frequency`` those of the oscillations at it (transform.evaluate)."""
+        if "anomaly" in sel:
+            why = "the zonal anomaly of coefficients is those of the orders from 1" if directed(sel) else no_anomaly(
+                self.info.on(QUANTITIES[sel["quantity"]]), sel["quantity"])
+            if why:
+                raise SelectionError(f"{QUANTITIES[sel['quantity']].name}: {why}")
         if "frequency" in sel:
             run, args = self._waves, (sel, points)
         elif QUANTITIES[sel["quantity"]].grid is not None:
@@ -1719,12 +1753,13 @@ class Engine:
         data, plane = held
         t, k, j, i = (plan.index[c] for c in NATIVE)
         tco = plan.coords["time"]
-        chunk = max(1, self.CHUNK_BYTES // max(k.size * j.size * i.size * 4 * len(g.planes), 1))
+        read = i.size if not plan.anomaly else data.shape[-1]
+        chunk = max(1, self.CHUNK_BYTES // max(k.size * j.size * read * 4 * len(g.planes), 1))
         out, acc = [], None
         with self.stream:
             kd, jd, idd = (cp.asarray(x) for x in (k, j, i))
             for t0 in range(0, t.size, chunk):
-                V = self._native(g, data, plane, t[t0:t0 + chunk], kd, jd, idd)
+                V = self._native(g, data, plane, t[t0:t0 + chunk], kd, jd, idd, plan.anomaly)
                 V = self._spatial(V, plan.coords)
                 if tco.role == "reduce":
                     acc = self._time_accumulate(acc, V, tco, t0)
@@ -1734,21 +1769,23 @@ class Engine:
             return self._arrange(cube.astype(cp.float32), sel), plan
 
     @staticmethod
-    def _native(g, data, plane, part, k, j, i):
-        """The samples of a gridded quantity at the consecutive saved states ``part``."""
+    def _native(g, data, plane, part, k, j, i, anomaly=False):
+        """The samples of a gridded quantity at the consecutive saved states ``part``; ``anomaly``: less the mean round
+        their parallels."""
         V = None
         for variable, sign in g.planes:
             p = data[int(part[0]):int(part[-1]) + 1, plane[variable]]         # a view, no copy
             if k.size != p.shape[1]:
                 p = p[:, k]
-            p = p[:, :, j][..., i]
+            p = p[:, :, j]
+            p = (_departures(p, p) if anomaly else p)[..., i]
             V = (p if sign > 0 else -p) if V is None else V + sign * p
         return V
 
     def _setup(self, plan):
         """Device inputs of one plan (taps, latitude tables, phases) and its chunk sizes."""
-        q, info = plan.q, self.info
-        src, ss, sr, rowbase = self._source(q)
+        q, info = plan.factor or plan.q, self.info
+        src, ss, sr, rowbase = self._source(plan.q)
         nB = len(q.bases)                       # coefficient rows per (time, level) sample
         nBo = 2 if q.wind == 3 else 1 if q.wind else nB   # rows the Fourier stage sums
         bkind, brow0, bper = [], [], []
@@ -1789,6 +1826,20 @@ class Engine:
                     gemm_avg=gemm_avg, Mc=Mc, per_t=per_t, d=d, lat_key=lat_key, tables=tables, ph_key=ph_key,
                     Ph=Ph, phk=phk, ckey=ckey)
 
+    def _prepared(self, plan) -> list:
+        """The plans the samples of ``plan`` are formed from, set up for :meth:`_samples`."""
+        return [self._setup(p) for p in (plan, plan.other, plan.parallel) if p is not None]
+
+    def _samples(self, setups, t0, nt, mark):
+        """V[t, k, lat, lon] of the quantity at the saved-state samples t0 .. t0 + nt, before any reduction that is not
+        folded: a product of two fields, or a field less its mean round each parallel, is formed here, sample by sample."""
+        V, plan = self._chunk(setups[0], t0, nt, mark), setups[0]["plan"]
+        if plan.other is not None:
+            V = V * self._chunk(setups[1], t0, nt, mark)
+        elif plan.parallel is not None:
+            V = _departures(V, self._chunk(setups[1], t0, nt, mark))
+        return V
+
     def _chunk(self, x, t0, nt, mark):
         """V[t, k, lat, lon] of the saved-state samples t0 .. t0 + nt of a plan set up by _setup,
         before any reduction that is not folded."""
@@ -1824,7 +1875,7 @@ class Engine:
         rows = nt * nK * nPhi
         fargs = (G, x["Ph"], np.int32(MM), np.int32(nLam), np.int64(nt * nK), np.int32(nBo),
                  np.int32(nPhi), np.int32(nK), d["ksig"], d["kmask"], np.int32(q.fn),
-                 np.float32(0.0 if still else p0), np.float32(p1), np.float32(p2), np.int32(Mc), V)
+                 np.float32(0.0 if still or x["plan"].anomaly else p0), np.float32(p1), np.float32(p2), np.int32(Mc), V)
         if nLam >= 64:
             gy, gz = _grid((rows + 15) // 16)
             bx = 128 if nLam >= 128 else 64
@@ -1974,7 +2025,7 @@ class Engine:
         with st:
             mark("start")
             setups = ([self._setup(p) for p in (*plan.parts, plan.ps, plan.phi, plan.ground) if p is not None] if surface
-                      else [self._setup(plan)])
+                      else self._prepared(plan))
             x = setups[0]
             xp = None if plan.mass_plan is None else self._setup(plan.mass_plan)
             nT = x["nT"]
@@ -1989,7 +2040,7 @@ class Engine:
             below = None                        # after a reduction: a sample of it was below the ground
             for t0 in range(0, nT, chunk):
                 nt = min(chunk, nT - t0)
-                V = self._surface(setups, plan, t0, nt, mark) if surface else self._chunk(x, t0, nt, mark)
+                V = self._surface(setups, plan, t0, nt, mark) if surface else self._samples(setups, t0, nt, mark)
                 if xp is None:
                     if reduced:
                         G = self._spatial((V.view(cp.uint32) == (surfaces.NAN | surfaces.BELOW_GROUND)).astype(cp.float32), most)

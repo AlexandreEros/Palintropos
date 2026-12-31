@@ -61,6 +61,8 @@ any selection its role buttons can make:
 ```
 tropoi viewer RUN --quantity geopotential --slice time=5T_sid
 tropoi viewer RUN --quantity u --x latitude --y vertical --mean longitude
+tropoi viewer RUN --quantity eddy_heat_flux --x latitude --y vertical --mean longitude --mean time=21:120
+tropoi viewer RUN --quantity temperature --anomaly --slice vertical=0.85
 tropoi viewer RUN --quantity temperature --x time --y vertical --slice latitude=30 --slice longitude=-90
 tropoi viewer RUN --quantity kinetic_energy --x degree --sum order
 tropoi viewer RUN --quantity v --x order --y latitude
@@ -72,6 +74,7 @@ tropoi viewer RUN --quantity temperature --value signal --sum frequency=1.6T_sid
 | Option | Role |
 |---|---|
 | `--quantity Q` | what is shown, by its identifier (`temperature`, `zeta`, `wind_speed`, ...); an unknown one lists those of the run |
+| `--anomaly` | the quantity less its mean round each parallel ([zonal anomalies](#zonal-anomalies-and-eddies)) |
 | `--x C`, `--y C` | an axis; time may take a range, `time=0:24` or `time=2T_sid:5T_sid` |
 | `--slice C[=VALUE]` | a slice, at its usual value or the one given |
 | `--mean`, `--min`, `--max` `C[=FIRST:LAST]` | a reduction, over the whole coordinate or a range |
@@ -84,7 +87,7 @@ tropoi viewer RUN --quantity temperature --value signal --sum frequency=1.6T_sid
 `C` is `time`, `frequency`, `vertical`, `latitude` or `longitude`; `pressure` or `height`, in place of
 `vertical`, shows the quantity on surfaces of constant pressure (`--slice pressure=250hPa`) or
 geopotential height (`--slice height=5km`); `degree` and `order`, in place of the last
-two, open the spectrum, and `order` with `latitude` the waves round each parallel. Every option but `--quantity`, `--x` and `--y` can be repeated.
+two, open the spectrum, and `order` with `latitude` the waves round each parallel. Every option that names a coordinate, but `--x` and `--y`, can be repeated.
 
 - A time is a saved state (`24`, or `-1` from the end) or the exact time of one, with a [unit](#units-of-time)
   (`5T_sid`, `12h`, `3600s`, `2earthd`). The vertical is in σ, in metres of depth for the ground, or in hPa for
@@ -128,6 +131,43 @@ from the reference sphere to where it is. On a σ level of a primitive-equation 
 model's own hydrostatic sum, Φₛ + R Σ Hₖⱼ Tⱼ. In a shallow-water run it is the free surface,
 g (hₛ + h). Both are linear in the stored coefficients, so means fold as for temperature,
 and Φ at a σ between two levels is linear in ln σ.
+
+### Zonal anomalies and eddies
+
+X shows the zonal anomaly of the quantity, X′ = X − [X], where [X] is the mean round the parallel at the same
+saved state and level. The switch is also in the menus of the quantities and of longitude, and in `--anomaly`. It
+stays on from one quantity to the next. The anomaly is taken first; slices, axes and reductions then
+act on it as on any field.
+
+- Of a quantity that is linear in the stored coefficients it is the field of the orders m ≥ 1, so nothing large is
+  subtracted. Of any other (wind speed, pressures, density, saved grids), [X] is the plain mean of the native
+  longitudes. A band of coefficients applies to the field first.
+- It stays on native levels. On a surface of constant pressure or height a parallel can meet the ground, where it has no
+  mean, so the plot goes back to σ and says so.
+- Along degree or order there is no switch: the zonal mean is the order 0, and the band leaves it out.
+
+Four quantities are formed of such anomalies, at each saved state and point, before any reduction:
+
+| Quantity | `--quantity` | |
+|---|---|---|
+| Eddy momentum flux | `eddy_momentum_flux` | u′v′ |
+| Eddy heat flux | `eddy_heat_flux` | v′T′ |
+| Eddy kinetic energy | `eddy_kinetic_energy` | ½(u′² + v′²) |
+| Eddy temperature variance | `eddy_temperature_variance` | T′² |
+
+They are offered wherever a run stores what they need (a shallow-water run has the first and third) and take every role
+and reduction of a field on σ, frequency included, but have no spectra of their own. A mean of them is the mean of the product, not
+the product of the means: with `--mean longitude --mean time` they are the transient and stationary eddies together. With the
+two winds and temperature they give the usual latitude × σ climate sections:
+
+```
+for q in u temperature eddy_momentum_flux eddy_heat_flux eddy_kinetic_energy eddy_temperature_variance; do
+  tropoi viewer RUN --quantity $q --x latitude --y vertical --mean longitude --mean time=21:120
+done
+```
+
+For a Held–Suarez run saved every 10 days, states 21 to 120 are days 210 to 1200, the window of the
+[CPU figure](../HELD_SUAREZ_CLIMATE.md). Another model's output has anomalies of its saved fields, but not these products.
 
 ## Lines over a map
 
@@ -539,9 +579,9 @@ levels are never drawn: a finer interval is coarsened, and the window says so.
 
 | Values | Map | Evenness |
 |---|---|---|
-| about zero: ζ, δ, φ, u, v, net flux, the signal of a band | blue, near white at zero, red | 1.4 |
+| about zero: ζ, δ, φ, u, v, net flux, u′v′, v′T′, any zonal anomaly, the signal of a band | blue, near white at zero, red | 1.4 |
 | temperature: T, Tₛ, T_g | dark violet, orange, pale yellow | 1.4 |
-| magnitudes: wind speed, kinetic energy, one-way fluxes; power and coherence, which fade into the plot | dark violet, green, yellow | 1.3 |
+| magnitudes: wind speed, kinetic energy, ½(u′² + v′²), T′², one-way fluxes; power and coherence, which fade into the plot | dark violet, green, yellow | 1.3 |
 | mass and depth: ln pₛ, pₛ, p, ρ, Φ, h | dark to pale blue | 1.3 |
 | elevation: hₛ | dark brown to cream | 1.3 |
 | argument of complex values | red at 0, green at 2π/3, blue at 4π/3 | 1.8 |
@@ -556,7 +596,8 @@ three hues side by side.
 
 - *Whole run:* the range over all values of the slice that has the track. For a field this is
   12 coarse samples (48 of a frequency), so an unsampled extreme can saturate. For a line it is
-  every saved state or native level, unless that exceeds 16 M samples.
+  every saved state or native level, unless that exceeds 16 M samples. A plot without a slice has nothing
+  that moves: its limits are its own.
 - *This frame:* the range of each frame.
 - *Manual:* the typed minimum and maximum. Typing either one selects this
   mode; clearing one returns to *Whole run*.
@@ -583,6 +624,7 @@ the archive changes. On a log scale they are powers of ten: −12 is 10⁻¹².
 | Z | Vertical: σ / pressure / height |
 | M | Smooth colour map along σ |
 | P | pₛ-weighted horizontal means |
+| X | Zonal anomaly: the quantity less its mean round each parallel |
 | B | Whole band of coefficients |
 | K | Limits: whole run / this frame / manual |
 | W | Swap the ends of a longitude range (the other side of the planet) |
