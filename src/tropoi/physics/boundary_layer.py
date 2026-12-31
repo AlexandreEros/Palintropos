@@ -2,7 +2,12 @@
 
 The dry K-profile boundary layer of Frierson, Held & Zurita-Gotor (2006,
 J. Atmos. Sci. 63, 2548; FHZ06), section 2c-d, without entrainment or
-free-atmosphere diffusion. The default takes their simplified exchange
+free-atmosphere diffusion. Experimental and opt-in: the scheme and its
+constants were derived for Earth, no experiment on another planet needs it,
+and a run without ``boundary_layer`` has none of it. Rayleigh drag
+(``drag``) with dry adjustment is a cheap alternative.
+
+The default surface layer (``scheme = "fhz06"``) takes their simplified exchange
 coefficient (:func:`tropoi.physics.surface.drag_coefficient`) and neutral
 similarity in the K profile on both sides of neutral, where their eq. 20
 reduces K in stable conditions. :mod:`tropoi.physics.monin_obukhov` provides the

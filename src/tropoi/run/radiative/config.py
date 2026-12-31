@@ -85,6 +85,8 @@ class RadiativeConfig:
     # top Rayleigh sponge {"bottom_pressure": Pa, "efold_days": d} (Polvani &
     # Kushner 2002, para. 24); left out of the canonical form when unset
     sponge: Optional[dict] = None
+    # Experimental, opt-in and derived for Earth; None (the default) runs without
+    # a boundary-layer scheme, with "drag" as the usual momentum sink.
     # dry boundary layer (Frierson et al. 2006): bulk surface stress plus
     # implicit K-profile diffusion of momentum and dry static energy,
     # {"roughness_length": m, "critical_richardson": ..., "rich_crit_pbl":

@@ -787,8 +787,11 @@ def _radiative(document: Document, r: Reader) -> Resolved:
 
     return Resolved("radiative", cfg.experiment_id, cfg,
                     plan={"total_steps": cfg.total_steps, "duration_s": cfg.days * 86400.0},
-                    _summary=lambda: _checkpointed_summary(cfg), _execute=execute,
-                    output_base=out)
+                    _summary=lambda: _checkpointed_summary(cfg) + (
+                        [] if cfg.boundary_layer is None else
+                        [f"boundary layer: {cfg.boundary_layer.get('scheme', 'fhz06')} "
+                         "(experimental, derived for Earth)"]),
+                    _execute=execute, output_base=out)
 
 
 # -- Airless -----------------------------------------------------------------------------

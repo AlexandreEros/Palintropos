@@ -23,6 +23,7 @@ their association with the evidence below, including config line-ending differen
 | Insolation (diurnal mean, diurnal cycle, tidally locked, prescribed) | `physics/insolation.py` | implemented, tested |
 | Dry convective adjustment (closed form, enthalpy conserving) | `physics/convection.py` | implemented, tested |
 | Slab surface, bulk sensible flux (FHZ06 eqs. 1, 10, 12–14) | `physics/surface.py` | implemented, tested |
+| Boundary layer: surface stress and K-profile diffusion (FHZ06) | `physics/boundary_layer.py`, `temporal/tendencies/boundary_layer.py` | **experimental, opt-in**; tested, but its closure and constants were derived for Earth. Without it, Rayleigh drag and dry adjustment do its work |
 | Column physics + single-column radiative-convective model | `physics/column_model.py` | implemented, tested |
 | PE coupling as a lagged stepper term, energy accounting | `temporal/column_coupling.py`, `temporal/semi_implicit.py` (`lagged_terms`) | implemented, tested |
 | Latitude-dependent Rayleigh drag (SL09) | `temporal/tendencies/drag.py` | implemented; exercised by the coupled test, no dedicated test |
@@ -640,7 +641,7 @@ All four references were read (protocol numbers in the docstrings cite them).
 | Reference | Establishes | Needs beyond what exists | Status |
 | --- | --- | --- | --- |
 | Schneider & Liu 2009 (Jupiter, gray, interior heat, T213) | coupled gray radiation + convection + drag without a surface | T213 and > 28,000 days; drag shoulder shape unspecified in the paper | column structure and energy balance reproduced (§4). A 200-day T21 run completed (§6) with a closed budget but winds below 1 m s^-1: **no jets, not a reproduction**. Their runs are T213 and tens of thousands of days; T21 cannot resolve their jets in any case. |
-| Frierson, Held & Zurita-Gotor 2006 (dry limit) | gray radiation + slab + boundary layer with eddies | their K-profile boundary layer, surface stress, T85+ | radiation, slab and bulk flux implemented; **boundary-layer diffusion and surface stress are not**, so no dry-limit comparison is claimed. A 300-day T21 run completed (§6; `evidence/earth-gray-dry-T21L25-300d/`) and shows a steady eddying circulation, but it is a different model from theirs and is not a comparison. The earlier record `evidence/earth-gray-dry-T21L25-partial/` is the first 30 days of an earlier development run made before the first commit of this branch. |
+| Frierson, Held & Zurita-Gotor 2006 (dry limit) | gray radiation + slab + boundary layer with eddies | T85+ and a run with their boundary layer (implemented since, experimental) | radiation, slab, bulk flux and boundary layer implemented; no dry-limit comparison has been made. A 300-day T21 run completed (§6; `evidence/earth-gray-dry-T21L25-300d/`) and shows a steady eddying circulation, but it is a different model from theirs and is not a comparison. The earlier record `evidence/earth-gray-dry-T21L25-partial/` is the first 30 days of an earlier development run made before the first commit of this branch. |
 | THAI Ben 1 / Ben 2 | N2 vs CO2 real-gas, tidally locked; inter-model spread 7 K / 6 K in surface temperature, fluxes within 5 % | real-gas RT with CO2 CIA and far wings, boundary layer, soil | proposed; blocked on opacity data |
 | HARP Jupiter | real-gas column heating/cooling; their correlated-k vs line-by-line agree within 10 % | HITRAN lines, H2–H2/H2–He CIA, Moses profiles | proposed; blocked on opacity data |
 
@@ -716,6 +717,7 @@ Test results for this commit are in [TEST_RESULTS.md](TEST_RESULTS.md).
    controlled R1/R2 comparison met C1–C4.)
 3. A Jupiter run long and fine enough to develop a circulation (the 200-day
    T21 run does not), on a stretched grid that resolves the stratosphere.
-4. Boundary-layer diffusion and surface stress (required by FHZ06 and THAI).
+4. (Done: boundary-layer diffusion and surface stress, experimental and opt-in. The THAI presets use
+   them; new planetary experiments need not.)
 5. Variable c_p(T) (Venus, Mars, giant planets); assess a deep-atmosphere
    core for Titan.
