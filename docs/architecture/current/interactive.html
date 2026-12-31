@@ -2620,6 +2620,7 @@ svg text{font:11px system-ui,sans-serif;fill:var(--text)}svg .nb rect{fill:#1826
 0,
 0,
 0,
+0,
 8,
 0,
 0,
@@ -6576,6 +6577,7 @@ svg text{font:11px system-ui,sans-serif;fill:var(--text)}svg .nb rect{fill:#1826
 2,
 1,
 5,
+1,
 1,
 1,
 1,
@@ -45315,7 +45317,7 @@ svg text{font:11px system-ui,sans-serif;fill:var(--text)}svg .nb rect{fill:#1826
 ],
 [
 [
-338,
+339,
 45,
 "self.kind(value)",
 [
@@ -45328,7 +45330,7 @@ svg text{font:11px system-ui,sans-serif;fill:var(--text)}svg .nb rect{fill:#1826
 ],
 [
 [
-338,
+339,
 15,
 "rows(self.n, self.dt, self.f, self.kind(value))",
 [
@@ -45353,7 +45355,7 @@ svg text{font:11px system-ui,sans-serif;fill:var(--text)}svg .nb rect{fill:#1826
 ],
 [
 [
-336,
+337,
 18,
 "signal_row(self.n, self.dt, self.f, self.detrend)",
 [
@@ -45378,7 +45380,7 @@ svg text{font:11px system-ui,sans-serif;fill:var(--text)}svg .nb rect{fill:#1826
 ],
 [
 [
-345,
+346,
 12,
 "taper(self.n)",
 [
@@ -45391,9 +45393,9 @@ svg text{font:11px system-ui,sans-serif;fill:var(--text)}svg .nb rect{fill:#1826
 ],
 [
 [
-164,
+165,
 15,
-"_even(t, np.array(chain), gap, best)",
+"_even(t, np.array(chain), best)",
 [
 [
 "t",
@@ -45404,10 +45406,6 @@ svg text{font:11px system-ui,sans-serif;fill:var(--text)}svg .nb rect{fill:#1826
 "np.array(chain)"
 ],
 [
-"gap",
-"gap"
-],
-[
 "best",
 "best"
 ]
@@ -45416,7 +45414,7 @@ svg text{font:11px system-ui,sans-serif;fill:var(--text)}svg .nb rect{fill:#1826
 ],
 [
 [
-144,
+145,
 15,
 "_longest(t, gap, best)",
 [
@@ -45437,7 +45435,7 @@ svg text{font:11px system-ui,sans-serif;fill:var(--text)}svg .nb rect{fill:#1826
 ],
 [
 [
-128,
+129,
 21,
 "spacing(t)",
 [
@@ -45448,7 +45446,7 @@ svg text{font:11px system-ui,sans-serif;fill:var(--text)}svg .nb rect{fill:#1826
 ]
 ],
 [
-146,
+147,
 17,
 "spacing(t[best])",
 [
@@ -45461,7 +45459,7 @@ svg text{font:11px system-ui,sans-serif;fill:var(--text)}svg .nb rect{fill:#1826
 ],
 [
 [
-274,
+275,
 11,
 "taper(m)",
 [
@@ -45474,49 +45472,49 @@ svg text{font:11px system-ui,sans-serif;fill:var(--text)}svg .nb rect{fill:#1826
 ],
 [
 [
-405,
+408,
 14,
 "SelectionError(f'unknown value {value!r}')",
 []
 ],
 [
-408,
+411,
 14,
 "SelectionError('pₛ weights change in time: they are not defined for frequencies')",
 []
 ],
 [
-413,
+416,
 18,
 "SelectionError('a signal is of the field, not of its coefficients')",
 []
 ],
 [
-415,
+418,
 18,
 "SelectionError('a signal is the sum of a range of periods: give frequency its sum')",
 []
 ],
 [
-417,
+420,
 18,
 "SelectionError('a signal is at one time or along it: give time a slice or an axis')",
 []
 ],
 [
-419,
+422,
 18,
 "SelectionError('of a signal only the means are taken, before it is filtered')",
 []
 ],
 [
-424,
+427,
 18,
 "SelectionError(f\"{c} {op} of a {('coherence' if value == 'coherence' else 'complex amplitude')} is not defined\")",
 []
 ],
 [
-427,
+430,
 18,
 "SelectionError('coherence with a point is of the field, not of its coefficients')",
 []
@@ -45524,7 +45522,7 @@ svg text{font:11px system-ui,sans-serif;fill:var(--text)}svg .nb rect{fill:#1826
 ],
 [
 [
-406,
+409,
 39,
 "coordinates(sel)",
 [
@@ -45537,7 +45535,7 @@ svg text{font:11px system-ui,sans-serif;fill:var(--text)}svg .nb rect{fill:#1826
 ],
 [
 [
-412,
+415,
 11,
 "directed(sel)",
 [
@@ -45548,7 +45546,7 @@ svg text{font:11px system-ui,sans-serif;fill:var(--text)}svg .nb rect{fill:#1826
 ]
 ],
 [
-426,
+429,
 11,
 "directed(sel)",
 [
@@ -45561,7 +45559,7 @@ svg text{font:11px system-ui,sans-serif;fill:var(--text)}svg .nb rect{fill:#1826
 ],
 [
 [
-201,
+202,
 29,
 "slowest(n, dt)",
 [
@@ -45578,7 +45576,7 @@ svg text{font:11px system-ui,sans-serif;fill:var(--text)}svg .nb rect{fill:#1826
 ],
 [
 [
-210,
+211,
 27,
 "directed(sel)",
 [
@@ -45591,7 +45589,7 @@ svg text{font:11px system-ui,sans-serif;fill:var(--text)}svg .nb rect{fill:#1826
 ],
 [
 [
-210,
+211,
 8,
 "frequencies(n, dt, directed(sel), bool(sel.get('detrend')), (signal or part['role'] in ('x', 'y')) and has_mean(sel))",
 [
@@ -45620,7 +45618,7 @@ svg text{font:11px system-ui,sans-serif;fill:var(--text)}svg .nb rect{fill:#1826
 ],
 [
 [
-211,
+212,
 63,
 "has_mean(sel)",
 [
@@ -45633,7 +45631,7 @@ svg text{font:11px system-ui,sans-serif;fill:var(--text)}svg .nb rect{fill:#1826
 ],
 [
 [
-212,
+213,
 41,
 "summed(sel)",
 [
@@ -45646,7 +45644,7 @@ svg text{font:11px system-ui,sans-serif;fill:var(--text)}svg .nb rect{fill:#1826
 ],
 [
 [
-110,
+111,
 18,
 "_sequence(np.asarray(times, dtype=np.float64).tobytes())",
 [
@@ -45659,7 +45657,7 @@ svg text{font:11px system-ui,sans-serif;fill:var(--text)}svg .nb rect{fill:#1826
 ],
 [
 [
-239,
+240,
 33,
 "taper(n)",
 [
@@ -45672,7 +45670,7 @@ svg text{font:11px system-ui,sans-serif;fill:var(--text)}svg .nb rect{fill:#1826
 ],
 [
 [
-94,
+95,
 14,
 "_sequence(times.tobytes())",
 [
@@ -45685,7 +45683,7 @@ svg text{font:11px system-ui,sans-serif;fill:var(--text)}svg .nb rect{fill:#1826
 ],
 [
 [
-96,
+97,
 8,
 "spacing(times)",
 [
@@ -45698,7 +45696,7 @@ svg text{font:11px system-ui,sans-serif;fill:var(--text)}svg .nb rect{fill:#1826
 ],
 [
 [
-258,
+259,
 16,
 "taper(n)",
 [
@@ -45711,13 +45709,13 @@ svg text{font:11px system-ui,sans-serif;fill:var(--text)}svg .nb rect{fill:#1826
 ],
 [
 [
-82,
+83,
 14,
 "SelectionError(f'frequencies need at least {LEAST} saved states, and here are {d.size + 1}')",
 []
 ],
 [
-85,
+86,
 14,
 "SelectionError(f'frequencies need saved states at even intervals: these are {d.min():.6g} to {d.max():.6g} s apart')",
 []
@@ -45725,7 +45723,7 @@ svg text{font:11px system-ui,sans-serif;fill:var(--text)}svg .nb rect{fill:#1826
 ],
 [
 [
-102,
+103,
 15,
 "_sequence(np.asarray(times, dtype=np.float64).tobytes())",
 [
@@ -45738,31 +45736,31 @@ svg text{font:11px system-ui,sans-serif;fill:var(--text)}svg .nb rect{fill:#1826
 ],
 [
 [
-364,
+365,
 14,
 "SelectionError('saved time range out of range')",
 []
 ],
 [
-371,
+374,
 14,
 "SelectionError(f'a window needs at least {LEAST} saved states')",
 []
 ],
 [
-381,
+384,
 18,
 "SelectionError('the window is as long as the range: a shorter one can move along the time axis')",
 []
 ],
 [
-388,
+391,
 18,
 "SelectionError('the mean is removed with the trend' if detrend else 'a mean has no coherence')",
 []
 ],
 [
-396,
+399,
 18,
 "SelectionError('no frequency of this window lies in the range: a longer window has more')",
 []
@@ -45770,7 +45768,7 @@ svg text{font:11px system-ui,sans-serif;fill:var(--text)}svg .nb rect{fill:#1826
 ],
 [
 [
-360,
+361,
 53,
 "directed(sel)",
 [
@@ -45783,7 +45781,7 @@ svg text{font:11px system-ui,sans-serif;fill:var(--text)}svg .nb rect{fill:#1826
 ],
 [
 [
-397,
+400,
 11,
 "Windows(n, dt, states, starts, times[starts] + (n - 1) / 2 * dt, f, signed, float(times[states[0]] + times[states[-1]]) / 2, detrend, summed(sel), hidden)",
 []
@@ -45791,7 +45789,7 @@ svg text{font:11px system-ui,sans-serif;fill:var(--text)}svg .nb rect{fill:#1826
 ],
 [
 [
-394,
+397,
 14,
 "between(f, part['first'], part['last'])",
 [
@@ -45812,7 +45810,7 @@ svg text{font:11px system-ui,sans-serif;fill:var(--text)}svg .nb rect{fill:#1826
 ],
 [
 [
-392,
+395,
 24,
 "frequencies(n, dt, signed, True)",
 [
@@ -45837,7 +45835,7 @@ svg text{font:11px system-ui,sans-serif;fill:var(--text)}svg .nb rect{fill:#1826
 ],
 [
 [
-384,
+387,
 51,
 "grid(n, dt, sel)",
 [
@@ -45858,7 +45856,7 @@ svg text{font:11px system-ui,sans-serif;fill:var(--text)}svg .nb rect{fill:#1826
 ],
 [
 [
-387,
+390,
 26,
 "has_mean(sel)",
 [
@@ -45871,7 +45869,7 @@ svg text{font:11px system-ui,sans-serif;fill:var(--text)}svg .nb rect{fill:#1826
 ],
 [
 [
-365,
+366,
 13,
 "sequence(times)",
 [
@@ -45884,7 +45882,7 @@ svg text{font:11px system-ui,sans-serif;fill:var(--text)}svg .nb rect{fill:#1826
 ],
 [
 [
-389,
+392,
 52,
 "slowest(n, dt, detrend)",
 [
@@ -45905,8 +45903,8 @@ svg text{font:11px system-ui,sans-serif;fill:var(--text)}svg .nb rect{fill:#1826
 ],
 [
 [
-367,
-12,
+369,
+8,
 "spacing(times[states])",
 [
 [
@@ -45918,7 +45916,20 @@ svg text{font:11px system-ui,sans-serif;fill:var(--text)}svg .nb rect{fill:#1826
 ],
 [
 [
-398,
+370,
+12,
+"step(times)",
+[
+[
+"times",
+"times"
+]
+]
+]
+],
+[
+[
+401,
 28,
 "summed(sel)",
 [
@@ -107393,6 +107404,11 @@ svg text{font:11px system-ui,sans-serif;fill:var(--text)}svg .nb rect{fill:#1826
 ],
 [
 1689,
+1686,
+"call"
+],
+[
+1689,
 1687,
 "call"
 ],
@@ -122351,77 +122367,77 @@ null,
 "int",
 null,
 "states in a window",
-287
+288
 ],
 [
 "dt",
 "float",
 null,
 "s between them",
-288
+289
 ],
 [
 "states",
 "np.ndarray",
 null,
 "the saved states read, evenly spaced: those between first and last, less any that are not",
-289
+290
 ],
 [
 "starts",
 "np.ndarray",
 null,
 "first state of each window",
-290
+291
 ],
 [
 "centres",
 "np.ndarray",
 null,
 "s, the middle of each",
-291
+292
 ],
 [
 "f",
 "np.ndarray",
 null,
 "1/s",
-292
+293
 ],
 [
 "signed",
 "bool",
 null,
 "of coefficients: a positive frequency travels east",
-293
+294
 ],
 [
 "middle",
 "float",
 null,
 "s, the instant phases refer to",
-294
+295
 ],
 [
 "detrend",
 "bool",
 "False",
 "less their mean and line of best fit",
-295
+296
 ],
 [
 "summed",
 "bool",
 "False",
 "over frequency",
-296
+297
 ],
 [
 "hidden",
 "tuple",
 "()",
 "the window's own frequencies below and above the range of an axis, where it adds them up",
-297
+298
 ]
 ],
 "167":[
@@ -161979,240 +161995,241 @@ null,
 "95":"    \"\"\"The smallest of 1, 2, 2.5, 5 x 10^k at least ``raw`` (the Viewer's niceStep).\"\"\""
 },
 "tropoi/representation/visual/gpu_viewer/periods.py":{
-"100":"def step(times) -\u003e float:",
-"101":"    \"\"\"The spacing (s) of the states frequencies are found from; of a run without frequencies the mean one, or 1.\"\"\"",
-"102":"    _, every = _sequence(np.asarray(times, dtype=np.float64).tobytes())",
-"103":"    if every is not None:",
-"104":"        return every",
-"108":"def left_out(times) -\u003e np.ndarray:",
-"109":"    \"\"\"The saved states that are in no frequency, as indices in ``times``; none of a run that has no frequencies at all.\"\"\"",
-"110":"    kept, every = _sequence(np.asarray(times, dtype=np.float64).tobytes())",
-"111":"    return np.setdiff1d(np.arange(times.size), kept) if every is not None else np.zeros(0, dtype=int)",
-"112":"",
-"114":"def states_text(states, most=None) -\u003e str:",
-"115":"    \"\"\"The saved states ``states`` by number, \"3, 7 to 9\"; ``most``: so many of these parts, and how many states there are more.\"\"\"",
-"119":"    return \", \".join(f\"{p[0]}\" + f\" to {p[-1]}\" * (p.size \u003e 1) for p in shown) + f\" and {more} more\" * (more \u003e 0)",
-"122":"@functools.lru_cache(maxsize=32)",
-"123":"def _sequence(raw) -\u003e tuple:",
-"124":"    \"\"\"(states, spacing) of :func:`sequence` in the float64 times ``raw``; no spacing where there is no such sequence.\"\"\"",
-"126":"    best = np.arange(t.size)",
-"127":"    try:",
-"128":"        return best, spacing(t)",
-"129":"    except SelectionError:",
-"130":"        best = best[:0]",
-"131":"    if t.size \u003c LEAST or not np.isfinite(t).all() or (np.diff(t) \u003c 0).any():",
-"140":"    while many.size and many.max() + 1 \u003e max(best.size, LEAST - 1):",
-"141":"        i = int(many.argmax())",
-"142":"        near = np.flatnonzero((np.abs(gaps - gaps[i]) \u003c= EVEN * gaps[i]) \u0026 (many \u003e 0))",
-"143":"        gap = gaps[near[same[near].argmax()]]",
-"144":"        best = _longest(t, gap, best)",
-"145":"        many[np.abs(gaps - gap) \u003c= EVEN * gap] = many[i] = 0",
-"146":"    return best, spacing(t[best]) if best.size \u003e= LEAST else None",
-"147":"",
+"101":"def step(times) -\u003e float:",
+"102":"    \"\"\"The spacing (s) of the states frequencies are found from; of a run without frequencies the mean one, or 1.\"\"\"",
+"103":"    _, every = _sequence(np.asarray(times, dtype=np.float64).tobytes())",
+"104":"    if every is not None:",
+"105":"        return every",
+"109":"def left_out(times) -\u003e np.ndarray:",
+"110":"    \"\"\"The saved states that are in no frequency, as indices in ``times``; none of a run that has no frequencies at all.\"\"\"",
+"111":"    kept, every = _sequence(np.asarray(times, dtype=np.float64).tobytes())",
+"112":"    return np.setdiff1d(np.arange(times.size), kept) if every is not None else np.zeros(0, dtype=int)",
+"113":"",
+"115":"def states_text(states, most=None) -\u003e str:",
+"116":"    \"\"\"The saved states ``states`` by number, \"3, 7 to 9\"; ``most``: so many of these parts, and how many states there are more.\"\"\"",
+"120":"    return \", \".join(f\"{p[0]}\" + f\" to {p[-1]}\" * (p.size \u003e 1) for p in shown) + f\" and {more} more\" * (more \u003e 0)",
+"123":"@functools.lru_cache(maxsize=32)",
+"124":"def _sequence(raw) -\u003e tuple:",
+"125":"    \"\"\"(states, spacing) of :func:`sequence` in the float64 times ``raw``; no spacing where there is no such sequence.\"\"\"",
+"127":"    best = np.arange(t.size)",
+"128":"    try:",
+"129":"        return best, spacing(t)",
+"130":"    except SelectionError:",
+"131":"        best = best[:0]",
+"132":"    if t.size \u003c LEAST or not np.isfinite(t).all() or (np.diff(t) \u003c 0).any():",
+"141":"    while many.size and many.max() + 1 \u003e max(best.size, LEAST - 1):",
+"142":"        i = int(many.argmax())",
+"143":"        near = np.flatnonzero((np.abs(gaps - gaps[i]) \u003c= EVEN * gaps[i]) \u0026 (many \u003e 0))",
+"144":"        gap = gaps[near[same[near].argmax()]]",
+"145":"        best = _longest(t, gap, best)",
+"146":"        many[np.abs(gaps - gap) \u003c= EVEN * gap] = many[i] = 0",
+"147":"    return best, spacing(t[best]) if best.size \u003e= LEAST else None",
 "148":"",
-"149":"def _longest(t, gap, best) -\u003e np.ndarray:",
-"150":"    \"\"\"The longest even sequence of states about ``gap`` apart, of every chain of such states; ``best`` where none is longer.\"\"\"",
-"162":"        while linked[chain[-1]]:",
-"163":"            chain.append(int(after[chain[-1]]))",
-"164":"        best = _even(t, np.array(chain), gap, best)",
-"165":"    return best",
-"166":"",
-"168":"def _even(t, chain, gap, best) -\u003e np.ndarray:",
-"169":"    \"\"\"The longest stretch of ``chain`` whose states lie within half of EVEN of a line through the first: then any two of them",
-"177":"            n = 1 + (fits.size if fits.all() else int(fits.argmin()))",
-"186":"def taper(n) -\u003e np.ndarray:",
-"187":"    \"\"\"Hann, sampled in the middle of each of the ``n`` intervals: its sum is n / 2, that of its square 3 n / 8.\"\"\"",
-"191":"def slowest(n, dt, detrend=False) -\u003e float:",
-"192":"    \"\"\"The lowest frequency (1/s) looked for in a window: half a cycle in it, or one where it is detrended.\"\"\"",
-"196":"def frequencies(n, dt, signed=False, detrend=False, mean=False) -\u003e np.ndarray:",
-"197":"    \"\"\"The frequencies (1/s) of a window of ``n`` states ``dt`` apart: its own, j / (n dt), after the slowest candidate",
-"199":"    f = np.arange(1, n // 2 + 1) / (n * dt)",
-"200":"    if not detrend:",
-"201":"        f = np.concatenate([[slowest(n, dt)], f])",
-"202":"    return np.concatenate([-f[::-1]] * signed + [[0.0]] * mean + [f])",
-"203":"",
-"205":"def grid(n, dt, sel) -\u003e np.ndarray:",
-"206":"    \"\"\"The frequencies of an axis or a reduction of ``sel[\"frequency\"]``, its range aside. The mean is on an axis only, and",
-"208":"    ``least``: those of so many cycles in the window or more.\"\"\"",
-"209":"    part, signal = sel[\"frequency\"], sel.get(\"value\") == \"signal\"",
-"210":"    f = frequencies(n, dt, directed(sel), bool(sel.get(\"detrend\")),",
-"211":"                    (signal or part[\"role\"] in (\"x\", \"y\")) and has_mean(sel))",
-"212":"    return f[(np.abs(f) * n * dt \u003e (1 if summed(sel) else part.get(\"least\", 0)) - 1e-9) | signal \u0026 (f == 0)]",
-"213":"",
+"149":"",
+"150":"def _longest(t, gap, best) -\u003e np.ndarray:",
+"151":"    \"\"\"The longest even sequence of states about ``gap`` apart, of every chain of such states; ``best`` where none is longer.\"\"\"",
+"163":"        while linked[chain[-1]]:",
+"164":"            chain.append(int(after[chain[-1]]))",
+"165":"        best = _even(t, np.array(chain), best)",
+"166":"    return best",
+"167":"",
+"169":"def _even(t, chain, best) -\u003e np.ndarray:",
+"170":"    \"\"\"The longest stretch of ``chain`` that :func:`spacing` takes; ``best`` where none is longer. State k, a time d after its first,",
+"187":"def taper(n) -\u003e np.ndarray:",
+"188":"    \"\"\"Hann, sampled in the middle of each of the ``n`` intervals: its sum is n / 2, that of its square 3 n / 8.\"\"\"",
+"192":"def slowest(n, dt, detrend=False) -\u003e float:",
+"193":"    \"\"\"The lowest frequency (1/s) looked for in a window: half a cycle in it, or one where it is detrended.\"\"\"",
+"197":"def frequencies(n, dt, signed=False, detrend=False, mean=False) -\u003e np.ndarray:",
+"198":"    \"\"\"The frequencies (1/s) of a window of ``n`` states ``dt`` apart: its own, j / (n dt), after the slowest candidate",
+"200":"    f = np.arange(1, n // 2 + 1) / (n * dt)",
+"201":"    if not detrend:",
+"202":"        f = np.concatenate([[slowest(n, dt)], f])",
+"203":"    return np.concatenate([-f[::-1]] * signed + [[0.0]] * mean + [f])",
+"204":"",
+"206":"def grid(n, dt, sel) -\u003e np.ndarray:",
+"207":"    \"\"\"The frequencies of an axis or a reduction of ``sel[\"frequency\"]``, its range aside. The mean is on an axis only, and",
+"209":"    ``least``: those of so many cycles in the window or more.\"\"\"",
+"210":"    part, signal = sel[\"frequency\"], sel.get(\"value\") == \"signal\"",
+"211":"    f = frequencies(n, dt, directed(sel), bool(sel.get(\"detrend\")),",
+"212":"                    (signal or part[\"role\"] in (\"x\", \"y\")) and has_mean(sel))",
+"213":"    return f[(np.abs(f) * n * dt \u003e (1 if summed(sel) else part.get(\"least\", 0)) - 1e-9) | signal \u0026 (f == 0)]",
 "214":"",
-"215":"def has_mean(sel) -\u003e bool:",
-"216":"    \"\"\"The mean of the windows can be shown: it is not removed, and it is no coherence, which a constant has with anything.\"\"\"",
-"217":"    return not sel.get(\"detrend\") and sel.get(\"value\", \"power\") != \"coherence\"",
-"220":"def summed(sel) -\u003e bool:",
-"221":"    return sel[\"frequency\"][\"role\"] == \"reduce\" and sel[\"frequency\"].get(\"op\", \"sum\") == \"sum\"",
-"224":"def between(f, first, last) -\u003e np.ndarray:",
-"225":"    \"\"\"Mask of the frequencies from ``first`` to ``last``, both included.\"\"\"",
-"226":"    near = 1e-9 * np.abs(f).max()",
-"230":"def rows(n, dt, f, kind=\"fit\") -\u003e np.ndarray:",
-"231":"    \"\"\"(frequency, cos or sin, state): what a window is multiplied by, time counted from its first state. All give zero",
-"237":"    detrended  the same of a window less its mean and line: a straight line gives zero too",
-"238":"    \"\"\"",
-"239":"    t, h, f = np.arange(n) * dt, taper(n), np.abs(np.asarray(f, dtype=np.float64))",
-"240":"    a = 2 * math.pi * f[:, None] * t",
-"241":"    W = np.stack([np.cos(a), np.sin(a)], axis=1)",
-"246":"    B -= B.sum(axis=2, keepdims=True) * h / h.sum()",
-"249":"            v, V = np.linalg.eigh(B[i] @ W[i].T / (h.sum() / 2))",
-"255":"def signal_row(n, dt, f, detrend=False) -\u003e np.ndarray:",
-"256":"    \"\"\"(state): the weights of the signal of the window's own frequencies ``f``, with its mean where 0 is among them, in the",
-"257":"    middle of a window of an odd number ``n`` of states.\"\"\"",
-"258":"    h, k, own = taper(n), np.arange(n) - (n - 1) / 2, np.asarray(f, dtype=np.float64)",
-"259":"    row = 2 / n * np.cos(2 * math.pi * dt * own[own != 0][:, None] * k).sum(axis=0) * h",
-"260":"    if detrend:                                # cosines about the middle are even: of the line, the mean alone is left",
-"261":"        return row - row.mean()",
-"262":"    return row - row.sum() * h / h.sum() + (own == 0).any() * h / h.sum()",
-"265":"def senses(cos, sin, f):",
-"266":"    \"\"\"The transform of a complex series at the signed frequencies ``f`` from its products with the cos and sin",
-"271":"def chance(windows, overlap) -\u003e float:",
-"272":"    \"\"\"The coherence that unrelated noise exceeds one time in twenty; ``overlap`` as a share of a window.\"\"\"",
-"273":"    m = 512",
-"274":"    h, r = taper(m), 0.0",
-"275":"    power = float((h * h).sum())",
-"276":"    for k in range(1, windows):",
-"279":"            r += 2 * (1 - k / windows) * (float((h[shift:] * h[:m - shift]).sum()) / power) ** 2",
-"284":"@dataclass(frozen=True)",
-"285":"class Windows:",
-"287":"    n: int                       # states in a window",
-"288":"    dt: float                    # s between them",
-"289":"    states: np.ndarray           # the saved states read, evenly spaced: those between first and last, less any that are not",
-"290":"    starts: np.ndarray           # first state of each window",
-"291":"    centres: np.ndarray          # s, the middle of each",
-"292":"    f: np.ndarray                # 1/s",
-"293":"    signed: bool                 # of coefficients: a positive frequency travels east",
-"294":"    middle: float                # s, the instant phases refer to",
-"295":"    detrend: bool = False        # less their mean and line of best fit",
-"296":"    summed: bool = False         # over frequency",
-"297":"    hidden: tuple = ()           # the window's own frequencies below and above the range of an axis, where it adds them up",
-"299":"    @property",
-"300":"    def first(self) -\u003e int:",
-"301":"        return int(self.states[0])",
-"303":"    @property",
-"304":"    def last(self) -\u003e int:",
-"305":"        return int(self.states[-1])",
-"307":"    @property",
-"308":"    def places(self) -\u003e np.ndarray:",
-"309":"        \"\"\"Where in ``states`` each window starts.\"\"\"",
-"312":"    @property",
-"313":"    def length(self) -\u003e float:",
-"314":"        \"\"\"The time a window covers (s).\"\"\"",
-"317":"    @property",
-"318":"    def overlap(self) -\u003e float:",
-"319":"        k = self.starts.size",
-"322":"    def kind(self, value) -\u003e str:",
-"323":"        \"\"\"Which of :func:`rows` give ``value``.\"\"\"",
-"328":"    def status(self) -\u003e np.ndarray:",
-"329":"        \"\"\"Of each frequency: \"mean\", \"fitted\" (below 1 / T), \"native\" (one of the window's own) or \"between\" two of those.\"\"\"",
-"334":"    def rows(self, value) -\u003e np.ndarray:",
-"335":"        if value == \"signal\":                  # one row, and none for the sine",
-"336":"            row = signal_row(self.n, self.dt, self.f, self.detrend)",
-"337":"            return np.stack([row, np.zeros(self.n)])[None]",
-"338":"        return rows(self.n, self.dt, self.f, self.kind(value))",
-"339":"",
-"340":"    def scale(self, value) -\u003e np.ndarray:",
-"341":"        \"\"\"What |X|^2 is multiplied by for power, and |X| otherwise, at each frequency.\"\"\"",
-"343":"        last = np.isclose(np.abs(self.f) * 2 * self.dt, 1.0, rtol=1e-9)      # cos only: its own negative",
-"344":"        c = np.where(last, both / 2, both)",
-"345":"        h = taper(self.n)",
-"346":"        return np.where(self.f == 0, 1.0, c / (self.n * (h * h).sum()) if value == \"power\" else c / h.sum())",
-"347":"",
-"348":"    def turn(self) -\u003e np.ndarray:",
-"349":"        \"\"\"(window, frequency): the factor that brings the phase of X from the window's first state to ``middle``.\"\"\"",
-"355":"def windows(times, sel) -\u003e Windows:",
-"356":"    \"\"\"What ``sel`` takes. ``sel[\"window\"]`` is the states of a window (absent: the whole range); ``sel[\"frequency\"]``",
-"358":"    for the mean too). ``sel[\"detrend\"]``: less their mean and line. The windows of a signal have an odd number of states.",
-"359":"    Of the states in the range, those of :func:`sequence` are read.\"\"\"",
-"360":"    t, part, signed = sel[\"time\"], sel[\"frequency\"], directed(sel)",
-"361":"    S = times.size",
-"362":"    a, b = (0, S - 1) if t[\"role\"] == \"fixed\" else (int(t.get(\"first\", 0)), int(t.get(\"last\", S - 1)))",
-"363":"    if not 0 \u003c= a \u003c= b \u003c S:",
-"364":"        raise SelectionError(\"saved time range out of range\")",
-"365":"    states = sequence(times)",
-"366":"    states = states[(states \u003e= a) \u0026 (states \u003c= b)]",
-"367":"    dt, N = spacing(times[states]), states.size",
-"368":"    n = min(int(sel.get(\"window\") or N), N)",
-"369":"    signal = sel.get(\"value\") == \"signal\"",
-"370":"    if n \u003c LEAST - signal:                     # the shortest, less the state that makes its number odd",
-"371":"        raise SelectionError(f\"a window needs at least {LEAST} saved states\")",
-"372":"    n -= signal and 1 - n % 2                  # its middle is a saved state",
-"373":"    if t[\"role\"] == \"fixed\":",
-"379":"    else:",
-"380":"        if n == N:",
-"381":"            raise SelectionError(\"the window is as long as the range: a shorter one can move along the time axis\")",
-"382":"        starts = np.arange(0, N - n + 1, 1 if signal else -(-(N - n + 1) // PLACES))         # a signal is read at every state",
-"383":"    starts = states[starts]",
-"384":"    detrend, f, hidden = bool(sel.get(\"detrend\")), grid(n, dt, sel), ()",
-"385":"    if part[\"role\"] == \"fixed\":",
-"386":"        v = float(part[\"value\"])",
-"387":"        if v == 0 and not has_mean(sel):",
-"388":"            raise SelectionError(\"the mean is removed with the trend\" if detrend else \"a mean has no coherence\")",
-"389":"        f = np.array([math.copysign(min(max(abs(v), slowest(n, dt, detrend)), 0.5 / dt), v if signed else 1.0) if v else 0.0])",
-"390":"    elif part.get(\"first\") is not None:",
-"391":"        if part.get(\"beyond\"):",
-"392":"            own, near = frequencies(n, dt, signed, True), 1e-9 * np.abs(f).max()",
-"393":"            hidden = own[own \u003c part[\"first\"] - near], own[own \u003e part[\"last\"] + near]",
-"394":"        f = f[between(f, part[\"first\"], part[\"last\"])]",
-"395":"        if f.size == 0:",
-"396":"            raise SelectionError(\"no frequency of this window lies in the range: a longer window has more\")",
-"397":"    return Windows(n, dt, states, starts, times[starts] + (n - 1) / 2 * dt, f, signed, float(times[states[0]] + times[states[-1]]) / 2,",
-"398":"                   detrend, summed(sel), hidden)",
-"399":"",
-"400":"",
-"401":"def check(sel, linear=True) -\u003e None:",
-"402":"    \"\"\"What is not defined, before anything is computed.\"\"\"",
-"403":"    value = sel.get(\"value\", \"power\")",
-"404":"    if value not in VALUES:",
-"405":"        raise SelectionError(f\"unknown value {value!r}\")",
-"406":"    role = {c: sel[c][\"role\"] for c in coordinates(sel) if c in sel}",
-"407":"    if sel.get(\"weighting\"):",
-"408":"        raise SelectionError(\"pₛ weights change in time: they are not defined for frequencies\")",
-"409":"    if value == \"power\":",
-"410":"        return",
-"411":"    if value == \"signal\":",
-"412":"        if directed(sel):",
-"413":"            raise SelectionError(\"a signal is of the field, not of its coefficients\")",
-"414":"        if role[\"frequency\"] != \"reduce\" or sel[\"frequency\"].get(\"op\", \"sum\") != \"sum\":",
-"415":"            raise SelectionError(\"a signal is the sum of a range of periods: give frequency its sum\")",
-"416":"        if role[\"time\"] == \"reduce\":",
-"417":"            raise SelectionError(\"a signal is at one time or along it: give time a slice or an axis\")",
-"418":"        if any(r == \"reduce\" and sel[c].get(\"op\", \"mean\") != \"mean\" for c, r in role.items() if c != \"frequency\"):",
-"419":"            raise SelectionError(\"of a signal only the means are taken, before it is filtered\")",
-"420":"        return",
-"421":"    for c, r in role.items():",
-"422":"        op = sel[c].get(\"op\", \"mean\")",
-"423":"        if r == \"reduce\" and (op != \"mean\" or c == \"frequency\"):",
-"424":"            raise SelectionError(f\"{c} {op} of a {'coherence' if value == 'coherence' else 'complex amplitude'} is not defined\")",
-"425":"    if value == \"coherence\":",
-"426":"        if directed(sel):",
-"427":"            raise SelectionError(\"coherence with a point is of the field, not of its coefficients\")",
-"428":"        if role[\"time\"] != \"reduce\":",
-"429":"            raise SelectionError(\"coherence compares windows over a range: give time its mean\")",
+"215":"",
+"216":"def has_mean(sel) -\u003e bool:",
+"217":"    \"\"\"The mean of the windows can be shown: it is not removed, and it is no coherence, which a constant has with anything.\"\"\"",
+"218":"    return not sel.get(\"detrend\") and sel.get(\"value\", \"power\") != \"coherence\"",
+"221":"def summed(sel) -\u003e bool:",
+"222":"    return sel[\"frequency\"][\"role\"] == \"reduce\" and sel[\"frequency\"].get(\"op\", \"sum\") == \"sum\"",
+"225":"def between(f, first, last) -\u003e np.ndarray:",
+"226":"    \"\"\"Mask of the frequencies from ``first`` to ``last``, both included.\"\"\"",
+"227":"    near = 1e-9 * np.abs(f).max()",
+"231":"def rows(n, dt, f, kind=\"fit\") -\u003e np.ndarray:",
+"232":"    \"\"\"(frequency, cos or sin, state): what a window is multiplied by, time counted from its first state. All give zero",
+"238":"    detrended  the same of a window less its mean and line: a straight line gives zero too",
+"239":"    \"\"\"",
+"240":"    t, h, f = np.arange(n) * dt, taper(n), np.abs(np.asarray(f, dtype=np.float64))",
+"241":"    a = 2 * math.pi * f[:, None] * t",
+"242":"    W = np.stack([np.cos(a), np.sin(a)], axis=1)",
+"247":"    B -= B.sum(axis=2, keepdims=True) * h / h.sum()",
+"250":"            v, V = np.linalg.eigh(B[i] @ W[i].T / (h.sum() / 2))",
+"256":"def signal_row(n, dt, f, detrend=False) -\u003e np.ndarray:",
+"257":"    \"\"\"(state): the weights of the signal of the window's own frequencies ``f``, with its mean where 0 is among them, in the",
+"258":"    middle of a window of an odd number ``n`` of states.\"\"\"",
+"259":"    h, k, own = taper(n), np.arange(n) - (n - 1) / 2, np.asarray(f, dtype=np.float64)",
+"260":"    row = 2 / n * np.cos(2 * math.pi * dt * own[own != 0][:, None] * k).sum(axis=0) * h",
+"261":"    if detrend:                                # cosines about the middle are even: of the line, the mean alone is left",
+"262":"        return row - row.mean()",
+"263":"    return row - row.sum() * h / h.sum() + (own == 0).any() * h / h.sum()",
+"266":"def senses(cos, sin, f):",
+"267":"    \"\"\"The transform of a complex series at the signed frequencies ``f`` from its products with the cos and sin",
+"272":"def chance(windows, overlap) -\u003e float:",
+"273":"    \"\"\"The coherence that unrelated noise exceeds one time in twenty; ``overlap`` as a share of a window.\"\"\"",
+"274":"    m = 512",
+"275":"    h, r = taper(m), 0.0",
+"276":"    power = float((h * h).sum())",
+"277":"    for k in range(1, windows):",
+"280":"            r += 2 * (1 - k / windows) * (float((h[shift:] * h[:m - shift]).sum()) / power) ** 2",
+"285":"@dataclass(frozen=True)",
+"286":"class Windows:",
+"288":"    n: int                       # states in a window",
+"289":"    dt: float                    # s between them",
+"290":"    states: np.ndarray           # the saved states read, evenly spaced: those between first and last, less any that are not",
+"291":"    starts: np.ndarray           # first state of each window",
+"292":"    centres: np.ndarray          # s, the middle of each",
+"293":"    f: np.ndarray                # 1/s",
+"294":"    signed: bool                 # of coefficients: a positive frequency travels east",
+"295":"    middle: float                # s, the instant phases refer to",
+"296":"    detrend: bool = False        # less their mean and line of best fit",
+"297":"    summed: bool = False         # over frequency",
+"298":"    hidden: tuple = ()           # the window's own frequencies below and above the range of an axis, where it adds them up",
+"300":"    @property",
+"301":"    def first(self) -\u003e int:",
+"302":"        return int(self.states[0])",
+"304":"    @property",
+"305":"    def last(self) -\u003e int:",
+"306":"        return int(self.states[-1])",
+"308":"    @property",
+"309":"    def places(self) -\u003e np.ndarray:",
+"310":"        \"\"\"Where in ``states`` each window starts.\"\"\"",
+"313":"    @property",
+"314":"    def length(self) -\u003e float:",
+"315":"        \"\"\"The time a window covers (s).\"\"\"",
+"318":"    @property",
+"319":"    def overlap(self) -\u003e float:",
+"320":"        k = self.starts.size",
+"323":"    def kind(self, value) -\u003e str:",
+"324":"        \"\"\"Which of :func:`rows` give ``value``.\"\"\"",
+"329":"    def status(self) -\u003e np.ndarray:",
+"330":"        \"\"\"Of each frequency: \"mean\", \"fitted\" (below 1 / T), \"native\" (one of the window's own) or \"between\" two of those.\"\"\"",
+"335":"    def rows(self, value) -\u003e np.ndarray:",
+"336":"        if value == \"signal\":                  # one row, and none for the sine",
+"337":"            row = signal_row(self.n, self.dt, self.f, self.detrend)",
+"338":"            return np.stack([row, np.zeros(self.n)])[None]",
+"339":"        return rows(self.n, self.dt, self.f, self.kind(value))",
+"340":"",
+"341":"    def scale(self, value) -\u003e np.ndarray:",
+"342":"        \"\"\"What |X|^2 is multiplied by for power, and |X| otherwise, at each frequency.\"\"\"",
+"344":"        last = np.isclose(np.abs(self.f) * 2 * self.dt, 1.0, rtol=1e-9)      # cos only: its own negative",
+"345":"        c = np.where(last, both / 2, both)",
+"346":"        h = taper(self.n)",
+"347":"        return np.where(self.f == 0, 1.0, c / (self.n * (h * h).sum()) if value == \"power\" else c / h.sum())",
+"348":"",
+"349":"    def turn(self) -\u003e np.ndarray:",
+"350":"        \"\"\"(window, frequency): the factor that brings the phase of X from the window's first state to ``middle``.\"\"\"",
+"356":"def windows(times, sel) -\u003e Windows:",
+"357":"    \"\"\"What ``sel`` takes. ``sel[\"window\"]`` is the states of a window (absent: the whole range); ``sel[\"frequency\"]``",
+"359":"    for the mean too). ``sel[\"detrend\"]``: less their mean and line. The windows of a signal have an odd number of states.",
+"360":"    Of the states in the range, those of :func:`sequence` are read.\"\"\"",
+"361":"    t, part, signed = sel[\"time\"], sel[\"frequency\"], directed(sel)",
+"362":"    S = times.size",
+"363":"    a, b = (0, S - 1) if t[\"role\"] == \"fixed\" else (int(t.get(\"first\", 0)), int(t.get(\"last\", S - 1)))",
+"364":"    if not 0 \u003c= a \u003c= b \u003c S:",
+"365":"        raise SelectionError(\"saved time range out of range\")",
+"366":"    states = sequence(times)",
+"367":"    states = states[(states \u003e= a) \u0026 (states \u003c= b)]",
+"368":"    if states.size \u003c LEAST:",
+"369":"        spacing(times[states])                 # says so; that the states are even has been seen of the whole sequence",
+"370":"    dt, N = step(times), states.size",
+"371":"    n = min(int(sel.get(\"window\") or N), N)",
+"372":"    signal = sel.get(\"value\") == \"signal\"",
+"373":"    if n \u003c LEAST - signal:                     # the shortest, less the state that makes its number odd",
+"374":"        raise SelectionError(f\"a window needs at least {LEAST} saved states\")",
+"375":"    n -= signal and 1 - n % 2                  # its middle is a saved state",
+"376":"    if t[\"role\"] == \"fixed\":",
+"382":"    else:",
+"383":"        if n == N:",
+"384":"            raise SelectionError(\"the window is as long as the range: a shorter one can move along the time axis\")",
+"385":"        starts = np.arange(0, N - n + 1, 1 if signal else -(-(N - n + 1) // PLACES))         # a signal is read at every state",
+"386":"    starts = states[starts]",
+"387":"    detrend, f, hidden = bool(sel.get(\"detrend\")), grid(n, dt, sel), ()",
+"388":"    if part[\"role\"] == \"fixed\":",
+"389":"        v = float(part[\"value\"])",
+"390":"        if v == 0 and not has_mean(sel):",
+"391":"            raise SelectionError(\"the mean is removed with the trend\" if detrend else \"a mean has no coherence\")",
+"392":"        f = np.array([math.copysign(min(max(abs(v), slowest(n, dt, detrend)), 0.5 / dt), v if signed else 1.0) if v else 0.0])",
+"393":"    elif part.get(\"first\") is not None:",
+"394":"        if part.get(\"beyond\"):",
+"395":"            own, near = frequencies(n, dt, signed, True), 1e-9 * np.abs(f).max()",
+"396":"            hidden = own[own \u003c part[\"first\"] - near], own[own \u003e part[\"last\"] + near]",
+"397":"        f = f[between(f, part[\"first\"], part[\"last\"])]",
+"398":"        if f.size == 0:",
+"399":"            raise SelectionError(\"no frequency of this window lies in the range: a longer window has more\")",
+"400":"    return Windows(n, dt, states, starts, times[starts] + (n - 1) / 2 * dt, f, signed, float(times[states[0]] + times[states[-1]]) / 2,",
+"401":"                   detrend, summed(sel), hidden)",
+"402":"",
+"403":"",
+"404":"def check(sel, linear=True) -\u003e None:",
+"405":"    \"\"\"What is not defined, before anything is computed.\"\"\"",
+"406":"    value = sel.get(\"value\", \"power\")",
+"407":"    if value not in VALUES:",
+"408":"        raise SelectionError(f\"unknown value {value!r}\")",
+"409":"    role = {c: sel[c][\"role\"] for c in coordinates(sel) if c in sel}",
+"410":"    if sel.get(\"weighting\"):",
+"411":"        raise SelectionError(\"pₛ weights change in time: they are not defined for frequencies\")",
+"412":"    if value == \"power\":",
+"413":"        return",
+"414":"    if value == \"signal\":",
+"415":"        if directed(sel):",
+"416":"            raise SelectionError(\"a signal is of the field, not of its coefficients\")",
+"417":"        if role[\"frequency\"] != \"reduce\" or sel[\"frequency\"].get(\"op\", \"sum\") != \"sum\":",
+"418":"            raise SelectionError(\"a signal is the sum of a range of periods: give frequency its sum\")",
+"419":"        if role[\"time\"] == \"reduce\":",
+"420":"            raise SelectionError(\"a signal is at one time or along it: give time a slice or an axis\")",
+"421":"        if any(r == \"reduce\" and sel[c].get(\"op\", \"mean\") != \"mean\" for c, r in role.items() if c != \"frequency\"):",
+"422":"            raise SelectionError(\"of a signal only the means are taken, before it is filtered\")",
+"423":"        return",
+"424":"    for c, r in role.items():",
+"425":"        op = sel[c].get(\"op\", \"mean\")",
+"426":"        if r == \"reduce\" and (op != \"mean\" or c == \"frequency\"):",
+"427":"            raise SelectionError(f\"{c} {op} of a {'coherence' if value == 'coherence' else 'complex amplitude'} is not defined\")",
+"428":"    if value == \"coherence\":",
+"429":"        if directed(sel):",
+"430":"            raise SelectionError(\"coherence with a point is of the field, not of its coefficients\")",
+"431":"        if role[\"time\"] != \"reduce\":",
+"432":"            raise SelectionError(\"coherence compares windows over a range: give time its mean\")",
 "64":"",
 "65":"from .catalog import SelectionError, coordinates, directed",
 "66":"",
-"77":"def spacing(times) -\u003e float:",
-"78":"    \"\"\"The spacing of ``times`` (s) when it is even, else a SelectionError.\"\"\"",
-"80":"    d = np.diff(times)",
-"81":"    if d.size + 1 \u003c LEAST:",
-"82":"        raise SelectionError(f\"frequencies need at least {LEAST} saved states, and here are {d.size + 1}\")",
-"83":"    step = (times[-1] - times[0]) / d.size",
-"84":"    if not step \u003e 0 or np.abs(times - times[0] - step * np.arange(times.size)).max() \u003e EVEN * step:",
-"85":"        raise SelectionError(\"frequencies need saved states at even intervals: \"",
-"86":"                             f\"these are {d.min():.6g} to {d.max():.6g} s apart\")",
-"87":"    return float(step)",
-"88":"",
-"90":"def sequence(times) -\u003e np.ndarray:",
-"91":"    \"\"\"Which of the saved states frequencies are found from, as indices in ``times``: all of them where they are evenly spaced, else",
-"92":"    the longest sequence of them that is, without a gap (the first of equals). A SelectionError where it is too short.\"\"\"",
-"93":"    times = np.asarray(times, dtype=np.float64)",
-"94":"    kept, _ = _sequence(times.tobytes())",
-"95":"    if kept.size \u003c LEAST:",
-"96":"        spacing(times)                         # says why",
-"97":"    return kept",
-"98":""
+"78":"def spacing(times) -\u003e float:",
+"79":"    \"\"\"The spacing of ``times`` (s) when it is even, else a SelectionError.\"\"\"",
+"81":"    d = np.diff(times)",
+"82":"    if d.size + 1 \u003c LEAST:",
+"83":"        raise SelectionError(f\"frequencies need at least {LEAST} saved states, and here are {d.size + 1}\")",
+"84":"    step = (times[-1] - times[0]) / d.size",
+"85":"    if not step \u003e 0 or np.abs(times - times[0] - step * np.arange(times.size)).max() \u003e EVEN * step:",
+"86":"        raise SelectionError(\"frequencies need saved states at even intervals: \"",
+"87":"                             f\"these are {d.min():.6g} to {d.max():.6g} s apart\")",
+"88":"    return float(step)",
+"89":"",
+"91":"def sequence(times) -\u003e np.ndarray:",
+"92":"    \"\"\"Which of the saved states frequencies are found from, as indices in ``times``: all of them where they are evenly spaced, else",
+"93":"    the longest sequence of them that is, without a gap (the first of equals). A SelectionError where it is too short.\"\"\"",
+"94":"    times = np.asarray(times, dtype=np.float64)",
+"95":"    kept, _ = _sequence(times.tobytes())",
+"96":"    if kept.size \u003c LEAST:",
+"97":"        spacing(times)                         # says why",
+"98":"    return kept",
+"99":""
 },
 "tropoi/representation/visual/gpu_viewer/picker.py":{
 "13":"def matching(infos, text):",
@@ -180398,7 +180415,7 @@ null,
 }
 },
 "meta":{
-"base_commit":"46faf8a4333cbd53b22adcf3744b1a632221870e",
+"base_commit":"b1975f6b8adc3a4f05117f0b30774820691fc49f",
 "call_depth":4,
 "command":"python -m tools.architecture.generate",
 "dynamic_import_sites":{
@@ -180443,7 +180460,7 @@ null,
 "max_sites":8,
 "package":"tropoi",
 "source_commit":null,
-"source_sha256":"47b9758e02b34919ee22665e54f73599430f48e7bbae063446aa977c5c97437a",
+"source_sha256":"30b86dbed4bdfaf963c4cb1f55d661650c14158f27f1239f5ef5fefb83b92002",
 "source_status":"clean",
 "title":"current",
 "tool_version":"2.4.0",
@@ -190726,193 +190743,193 @@ null,
 [
 "class",
 1657,
-285,
+286,
 1170
 ],
 [
 "property",
 1657,
-300,
+301,
 1170
 ],
 [
 "method",
 1657,
-322,
+323,
 1170
 ],
 [
 "property",
 1657,
-304,
+305,
 1170
 ],
 [
 "property",
 1657,
-313,
+314,
 1170
 ],
 [
 "property",
 1657,
-318,
+319,
 1170
 ],
 [
 "property",
 1657,
-308,
+309,
 1170
 ],
 [
 "method",
 1657,
-334,
+335,
 1170
 ],
 [
 "method",
 1657,
-340,
+341,
 1170
 ],
 [
 "method",
 1657,
-328,
+329,
 1170
 ],
 [
 "method",
 1657,
-348,
+349,
 1170
 ],
 [
 "function",
 1657,
-168,
+169,
 1170
 ],
 [
 "function",
 1657,
-149,
+150,
 1170
 ],
 [
 "function",
 1657,
-123,
+124,
 1170
 ],
 [
 "function",
 1657,
-224,
+225,
 1170
 ],
 [
 "function",
 1657,
-271,
+272,
 1170
 ],
 [
 "function",
 1657,
-401,
+404,
 1170
 ],
 [
 "function",
 1657,
-196,
+197,
 1170
 ],
 [
 "function",
 1657,
-205,
+206,
 1170
 ],
 [
 "function",
 1657,
-215,
+216,
 1170
 ],
 [
 "function",
 1657,
-108,
+109,
 1170
 ],
 [
 "function",
 1657,
-230,
+231,
 1170
 ],
 [
 "function",
 1657,
-265,
+266,
 1170
 ],
 [
 "function",
 1657,
-90,
+91,
 1170
 ],
 [
 "function",
 1657,
-255,
+256,
 1170
 ],
 [
 "function",
 1657,
-191,
+192,
 1170
 ],
 [
 "function",
 1657,
-77,
+78,
 1170
 ],
 [
 "function",
 1657,
-114,
+115,
 1170
 ],
 [
 "function",
 1657,
-100,
+101,
 1170
 ],
 [
 "function",
 1657,
-220,
+221,
 1170
 ],
 [
 "function",
 1657,
-186,
+187,
 1170
 ],
 [
 "function",
 1657,
-355,
+356,
 1170
 ],
 [
@@ -229121,7 +229138,7 @@ null,
 [
 "dataclass(frozen=True)"
 ],
-352,
+353,
 []
 ],
 "1659":[
@@ -229139,7 +229156,7 @@ null
 [
 "property"
 ],
-301
+302
 ],
 "1660":[
 "kind",
@@ -229160,7 +229177,7 @@ null
 "str",
 "Which of :func:`rows` give ``value``.",
 [],
-326
+327
 ],
 "1661":[
 "last",
@@ -229177,7 +229194,7 @@ null
 [
 "property"
 ],
-305
+306
 ],
 "1662":[
 "length",
@@ -229194,7 +229211,7 @@ null
 [
 "property"
 ],
-315
+316
 ],
 "1663":[
 "overlap",
@@ -229211,7 +229228,7 @@ null
 [
 "property"
 ],
-320
+321
 ],
 "1664":[
 "places",
@@ -229228,7 +229245,7 @@ null
 [
 "property"
 ],
-310
+311
 ],
 "1665":[
 "rows",
@@ -229249,7 +229266,7 @@ null
 "np.ndarray",
 "",
 [],
-338
+339
 ],
 "1666":[
 "scale",
@@ -229270,7 +229287,7 @@ null
 "np.ndarray",
 "What |X|^2 is multiplied by for power, and |X| otherwise, at each frequency.",
 [],
-346
+347
 ],
 "1667":[
 "status",
@@ -229285,7 +229302,7 @@ null
 "np.ndarray",
 "Of each frequency: \"mean\", \"fitted\" (below 1 / T), \"native\" (one of the window's own) or \"between\" two of those.",
 [],
-332
+333
 ],
 "1668":[
 "turn",
@@ -229300,7 +229317,7 @@ null
 "np.ndarray",
 "(window, frequency): the factor that brings the phase of X from the window's first state to ``middle``.",
 [],
-352
+353
 ],
 "1669":[
 "_even",
@@ -229319,21 +229336,15 @@ null
 ],
 [
 "pos",
-"gap",
-null,
-null
-],
-[
-"pos",
 "best",
 null,
 null
 ]
 ],
 "np.ndarray",
-"The longest stretch of ``chain`` whose states lie within half of EVEN of a line through the first: then any two of them make an axis from which none between them is off by more than EVEN. ``best`` where none is longer.",
+"The longest stretch of ``chain`` that :func:`spacing` takes; ``best`` where none is longer. State k, a time d after its first, is off the axis through the first and the last by EVEN of the step s at most: d / (k + EVEN) \u003c= s \u003c= d / (k - EVEN).",
 [],
-183
+184
 ],
 "167":[
 "Composition",
@@ -229371,7 +229382,7 @@ null
 "np.ndarray",
 "The longest even sequence of states about ``gap`` apart, of every chain of such states; ``best`` where none is longer.",
 [],
-165
+166
 ],
 "1671":[
 "_sequence",
@@ -229388,7 +229399,7 @@ null
 [
 "functools.lru_cache(maxsize=32)"
 ],
-146
+147
 ],
 "1672":[
 "between",
@@ -229415,7 +229426,7 @@ null
 "np.ndarray",
 "Mask of the frequencies from ``first`` to ``last``, both included.",
 [],
-227
+228
 ],
 "1673":[
 "chance",
@@ -229436,7 +229447,7 @@ null
 "float",
 "The coherence that unrelated noise exceeds one time in twenty; ``overlap`` as a share of a window.",
 [],
-281
+282
 ],
 "1674":[
 "check",
@@ -229457,7 +229468,7 @@ null,
 "None",
 "What is not defined, before anything is computed.",
 [],
-431
+434
 ],
 "1675":[
 "frequencies",
@@ -229496,7 +229507,7 @@ null,
 "np.ndarray",
 "The frequencies (1/s) of a window of ``n`` states ``dt`` apart: its own, j / (n dt), after the slowest candidate unless ``detrend``; with their negatives if ``signed``, and with 0 for the ``mean``.",
 [],
-202
+203
 ],
 "1676":[
 "grid",
@@ -229523,7 +229534,7 @@ null
 "np.ndarray",
 "The frequencies of an axis or a reduction of ``sel[\"frequency\"]``, its range aside. The mean is on an axis only, and the candidates below 1 / T are in no sum: they are not independent. A signal has both the window's own and the mean. ``least``: those of so many cycles in the window or more.",
 [],
-212
+213
 ],
 "1677":[
 "has_mean",
@@ -229538,7 +229549,7 @@ null
 "bool",
 "The mean of the windows can be shown: it is not removed, and it is no coherence, which a constant has with anything.",
 [],
-217
+218
 ],
 "1678":[
 "left_out",
@@ -229553,7 +229564,7 @@ null
 "np.ndarray",
 "The saved states that are in no frequency, as indices in ``times``; none of a run that has no frequencies at all.",
 [],
-111
+112
 ],
 "1679":[
 "rows",
@@ -229586,7 +229597,7 @@ null,
 "np.ndarray",
 "(frequency, cos or sin, state): what a window is multiplied by, time counted from its first state. All give zero for a constant, except at the frequency 0, whose first row takes the mean. ``kind``:",
 [],
-252
+253
 ],
 "168":[
 "__post_init__",
@@ -229628,7 +229639,7 @@ null
 null,
 "The transform of a complex series at the signed frequencies ``f`` from its products with the cos and sin rows: positive for a coefficient whose phase falls, a wave cos(m lon - 2 pi f t) that travels east.",
 [],
-268
+269
 ],
 "1681":[
 "sequence",
@@ -229643,7 +229654,7 @@ null
 "np.ndarray",
 "Which of the saved states frequencies are found from, as indices in ``times``: all of them where they are evenly spaced, else the longest sequence of them that is, without a gap (the first of equals). A SelectionError where it is too short.",
 [],
-97
+98
 ],
 "1682":[
 "signal_row",
@@ -229676,7 +229687,7 @@ null,
 "np.ndarray",
 "(state): the weights of the signal of the window's own frequencies ``f``, with its mean where 0 is among them, in the middle of a window of an odd number ``n`` of states.",
 [],
-262
+263
 ],
 "1683":[
 "slowest",
@@ -229703,7 +229714,7 @@ null,
 "float",
 "The lowest frequency (1/s) looked for in a window: half a cycle in it, or one where it is detrended.",
 [],
-193
+194
 ],
 "1684":[
 "spacing",
@@ -229718,7 +229729,7 @@ null
 "float",
 "The spacing of ``times`` (s) when it is even, else a SelectionError.",
 [],
-87
+88
 ],
 "1685":[
 "states_text",
@@ -229739,7 +229750,7 @@ null,
 "str",
 "The saved states ``states`` by number, \"3, 7 to 9\"; ``most``: so many of these parts, and how many states there are more.",
 [],
-119
+120
 ],
 "1686":[
 "step",
@@ -229754,7 +229765,7 @@ null
 "float",
 "The spacing (s) of the states frequencies are found from; of a run without frequencies the mean one, or 1.",
 [],
-105
+106
 ],
 "1687":[
 "summed",
@@ -229769,7 +229780,7 @@ null
 "bool",
 "",
 [],
-221
+222
 ],
 "1688":[
 "taper",
@@ -229784,7 +229795,7 @@ null
 "np.ndarray",
 "Hann, sampled in the middle of each of the ``n`` intervals: its sum is n / 2, that of its square 3 n / 8.",
 [],
-188
+189
 ],
 "1689":[
 "windows",
@@ -229805,7 +229816,7 @@ null
 "Windows",
 "What ``sel`` takes. ``sel[\"window\"]`` is the states of a window (absent: the whole range); ``sel[\"frequency\"]`` is fixed at ``value`` (1/s; 0: the mean), or has ``first`` and ``last`` (absent: every frequency of the window; 0 stands for the mean too). ``sel[\"detrend\"]``: less their mean and line. The windows of a signal have an odd number of states. Of the states in the range, those of :func:`seq…",
 [],
-398
+401
 ],
 "169":[
 "describe",
@@ -295770,7 +295781,7 @@ null
 "static":[
 [
 "call",
-3656
+3657
 ]
 ],
 "t":805,
@@ -295844,7 +295855,7 @@ null
 "static":[
 [
 "call",
-3657
+3658
 ]
 ],
 "t":863,
@@ -295872,7 +295883,7 @@ null
 "static":[
 [
 "call",
-3658
+3659
 ]
 ],
 "t":864,
@@ -295900,7 +295911,7 @@ null
 "static":[
 [
 "call",
-3660
+3661
 ]
 ],
 "t":868,
@@ -295928,7 +295939,7 @@ null
 "static":[
 [
 "call",
-3661
+3662
 ]
 ],
 "t":869,
@@ -296259,7 +296270,7 @@ null
 "static":[
 [
 "call",
-3902
+3903
 ]
 ],
 "t":3415,
@@ -296299,7 +296310,7 @@ null
 "static":[
 [
 "call",
-3904
+3905
 ]
 ],
 "t":3477,
@@ -296327,7 +296338,7 @@ null
 "static":[
 [
 "self",
-3906
+3907
 ]
 ],
 "t":2932,
@@ -296378,7 +296389,7 @@ null
 "static":[
 [
 "call",
-3907
+3908
 ]
 ],
 "t":3477,
@@ -296406,7 +296417,7 @@ null
 "static":[
 [
 "call",
-3911
+3912
 ]
 ],
 "t":3479,
@@ -296434,7 +296445,7 @@ null
 "static":[
 [
 "self",
-3913
+3914
 ]
 ],
 "t":2935,
@@ -296462,7 +296473,7 @@ null
 "static":[
 [
 "self",
-3915
+3916
 ]
 ],
 "t":2935,
@@ -296559,7 +296570,7 @@ null
 "static":[
 [
 "call",
-3918
+3919
 ]
 ],
 "t":805,
@@ -296610,7 +296621,7 @@ null
 "static":[
 [
 "call",
-3919
+3920
 ]
 ],
 "t":869,
@@ -296661,7 +296672,7 @@ null
 "static":[
 [
 "call",
-3921
+3922
 ]
 ],
 "t":2942,
@@ -296712,7 +296723,7 @@ null
 "static":[
 [
 "call",
-3922
+3923
 ]
 ],
 "t":2947,
@@ -296786,7 +296797,7 @@ null
 "static":[
 [
 "call",
-3923
+3924
 ]
 ],
 "t":3065,
@@ -296837,7 +296848,7 @@ null
 "static":[
 [
 "call",
-3924
+3925
 ]
 ],
 "t":3512,
@@ -296865,7 +296876,7 @@ null
 "static":[
 [
 "call",
-3925
+3926
 ]
 ],
 "t":2828,
@@ -296893,7 +296904,7 @@ null
 "static":[
 [
 "call",
-3926
+3927
 ]
 ],
 "t":2827,
@@ -296921,7 +296932,7 @@ null
 "static":[
 [
 "call",
-3929
+3930
 ]
 ],
 "t":2942,
@@ -296949,7 +296960,7 @@ null
 "static":[
 [
 "call",
-3928
+3929
 ]
 ],
 "t":2941,
@@ -296977,7 +296988,7 @@ null
 "static":[
 [
 "call",
-3930
+3931
 ]
 ],
 "t":2943,
@@ -297166,7 +297177,7 @@ null
 "static":[
 [
 "instantiate+constructor",
-3931
+3932
 ]
 ],
 "t":1005,
@@ -297286,7 +297297,7 @@ null
 "static":[
 [
 "instantiate+constructor",
-3936
+3937
 ]
 ],
 "t":3470,
@@ -297314,7 +297325,7 @@ null
 "static":[
 [
 "call",
-3937
+3938
 ]
 ],
 "t":3478,
@@ -297342,7 +297353,7 @@ null
 "static":[
 [
 "call",
-3938
+3939
 ]
 ],
 "t":3480,
@@ -297370,7 +297381,7 @@ null
 "static":[
 [
 "call",
-3940
+3941
 ]
 ],
 "t":3486,
@@ -297467,7 +297478,7 @@ null
 "static":[
 [
 "call",
-3939
+3940
 ]
 ],
 "t":3484,
@@ -297633,7 +297644,7 @@ null
 "static":[
 [
 "self",
-3946
+3947
 ]
 ],
 "t":2958,
@@ -297776,7 +297787,7 @@ null
 "static":[
 [
 "call",
-3948
+3949
 ]
 ],
 "t":2964,
@@ -297804,7 +297815,7 @@ null
 "static":[
 [
 "self",
-3949
+3950
 ]
 ],
 "t":2970,
@@ -297832,7 +297843,7 @@ null
 "static":[
 [
 "self",
-3950
+3951
 ]
 ],
 "t":2973,
@@ -298010,7 +298021,7 @@ null
 "static":[
 [
 "self",
-3951
+3952
 ]
 ],
 "t":2968,
@@ -298046,7 +298057,7 @@ null
 "static":[
 [
 "self",
-3952
+3953
 ]
 ],
 "t":2969,
@@ -298212,7 +298223,7 @@ null
 "static":[
 [
 "call",
-3996
+3997
 ]
 ],
 "t":3257,
@@ -298286,7 +298297,7 @@ null
 "static":[
 [
 "call",
-3998
+3999
 ]
 ],
 "t":3415,
@@ -298644,7 +298655,7 @@ null
 "static":[
 [
 "call",
-4011
+4012
 ]
 ],
 "t":3068,
@@ -298672,7 +298683,7 @@ null
 "static":[
 [
 "self",
-4012
+4013
 ]
 ],
 "t":3107,
@@ -298911,7 +298922,7 @@ null
 "static":[
 [
 "instantiate+constructor",
-4033
+4034
 ]
 ],
 "t":2967,
@@ -298939,7 +298950,7 @@ null
 "static":[
 [
 "instantiate+constructor",
-4036
+4037
 ]
 ],
 "t":3105,
@@ -298990,7 +299001,7 @@ null
 "static":[
 [
 "self",
-4037
+4038
 ]
 ],
 "t":3123,
@@ -299018,7 +299029,7 @@ null
 "static":[
 [
 "self",
-4038
+4039
 ]
 ],
 "t":3124,
@@ -299069,7 +299080,7 @@ null
 "static":[
 [
 "instantiate+constructor",
-4039
+4040
 ]
 ],
 "t":3218,
@@ -299166,7 +299177,7 @@ null
 "static":[
 [
 "call",
-4044
+4045
 ]
 ],
 "t":3322,
@@ -299194,7 +299205,7 @@ null
 "static":[
 [
 "instantiate+constructor",
-4045
+4046
 ]
 ],
 "t":3375,
@@ -299521,7 +299532,7 @@ null
 "static":[
 [
 "super",
-4132
+4133
 ]
 ],
 "t":3230,
@@ -299549,7 +299560,7 @@ null
 "static":[
 [
 "instantiate+constructor",
-4133
+4134
 ]
 ],
 "t":2967,
@@ -299577,7 +299588,7 @@ null
 "static":[
 [
 "self",
-4135
+4136
 ]
 ],
 "t":3232,
@@ -299632,7 +299643,7 @@ null
 "static":[
 [
 "instantiate+constructor",
-4136
+4137
 ]
 ],
 "t":3375,
@@ -299664,7 +299675,7 @@ null
 "static":[
 [
 "self",
-4147
+4148
 ]
 ],
 "t":3234,
@@ -299692,7 +299703,7 @@ null
 "static":[
 [
 "override",
-4148
+4149
 ]
 ],
 "t":3219,
@@ -299720,7 +299731,7 @@ null
 "static":[
 [
 "override",
-4149
+4150
 ]
 ],
 "t":3220,
@@ -300162,7 +300173,7 @@ null
 "static":[
 [
 "call",
-4243
+4244
 ]
 ],
 "t":3348,
@@ -300236,7 +300247,7 @@ null
 "static":[
 [
 "call",
-4245
+4246
 ]
 ],
 "t":3349,
@@ -300402,7 +300413,7 @@ null
 "static":[
 [
 "instantiate+constructor",
-4261
+4262
 ]
 ],
 "t":3352,
@@ -300430,7 +300441,7 @@ null
 "static":[
 [
 "call",
-4265
+4266
 ]
 ],
 "t":3382,
@@ -300504,7 +300515,7 @@ null
 "static":[
 [
 "call",
-4292
+4293
 ]
 ],
 "t":3414,
@@ -300578,7 +300589,7 @@ null
 "static":[
 [
 "call",
-4332
+4333
 ]
 ],
 "t":3472,
@@ -300629,7 +300640,7 @@ null
 "static":[
 [
 "call",
-4334
+4335
 ]
 ],
 "t":3473,
@@ -300657,7 +300668,7 @@ null
 "static":[
 [
 "call",
-4335
+4336
 ]
 ],
 "t":3476,
@@ -300685,7 +300696,7 @@ null
 "static":[
 [
 "call",
-4336
+4337
 ]
 ],
 "t":3476,
@@ -300717,7 +300728,7 @@ null
 "static":[
 [
 "call",
-4337
+4338
 ]
 ],
 "t":3475,
@@ -300814,7 +300825,7 @@ null
 "static":[
 [
 "call",
-4338
+4339
 ]
 ],
 "t":3478,
@@ -300931,7 +300942,7 @@ null
 "static":[
 [
 "call",
-4369
+4370
 ]
 ],
 "t":2959,
@@ -300959,7 +300970,7 @@ null
 "static":[
 [
 "call",
-4370
+4371
 ]
 ],
 "t":3125,
@@ -300987,7 +300998,7 @@ null
 "static":[
 [
 "instantiate+constructor",
-4377
+4378
 ]
 ],
 "t":3725,
@@ -301176,7 +301187,7 @@ null
 "static":[
 [
 "call",
-4561
+4562
 ]
 ],
 "t":3068,
@@ -301227,7 +301238,7 @@ null
 "static":[
 [
 "call",
-4562
+4563
 ]
 ],
 "t":3329,
@@ -301301,7 +301312,7 @@ null
 "static":[
 [
 "call",
-4563
+4564
 ]
 ],
 "t":3414,
@@ -301402,7 +301413,7 @@ null
 "static":[
 [
 "call",
-4564
+4565
 ]
 ],
 "t":3067,
@@ -301434,7 +301445,7 @@ null
 "static":[
 [
 "self",
-4565
+4566
 ]
 ],
 "t":3726,
@@ -301485,7 +301496,7 @@ null
 "static":[
 [
 "self",
-4566
+4567
 ]
 ],
 "t":3736,
@@ -301513,7 +301524,7 @@ null
 "static":[
 [
 "self",
-4567
+4568
 ]
 ],
 "t":3738,
@@ -301545,7 +301556,7 @@ null
 "static":[
 [
 "self",
-4568
+4569
 ]
 ],
 "t":3727,
@@ -301647,7 +301658,7 @@ null
 "static":[
 [
 "self",
-4570
+4571
 ]
 ],
 "t":3726,
@@ -301679,7 +301690,7 @@ null
 "static":[
 [
 "self",
-4571
+4572
 ]
 ],
 "t":3727,
@@ -301719,7 +301730,7 @@ null
 "static":[
 [
 "self",
-4572
+4573
 ]
 ],
 "t":3728,
@@ -301747,7 +301758,7 @@ null
 "static":[
 [
 "self",
-4573
+4574
 ]
 ],
 "t":3729,
@@ -301798,7 +301809,7 @@ null
 "static":[
 [
 "self",
-4577
+4578
 ]
 ],
 "t":3736,
@@ -301826,7 +301837,7 @@ null
 "static":[
 [
 "self",
-4578
+4579
 ]
 ],
 "t":3729,
@@ -301854,7 +301865,7 @@ null
 "static":[
 [
 "self",
-4579
+4580
 ]
 ],
 "t":3731,
@@ -313692,7 +313703,7 @@ null
 "static":[
 [
 "call",
-3114
+3115
 ]
 ],
 "t":2440,
@@ -313743,7 +313754,7 @@ null
 "static":[
 [
 "call",
-3115
+3116
 ]
 ],
 "t":3475,
@@ -313771,7 +313782,7 @@ null
 "static":[
 [
 "call",
-3116
+3117
 ]
 ],
 "t":3477,
@@ -313799,7 +313810,7 @@ null
 "static":[
 [
 "call",
-3117
+3118
 ]
 ],
 "t":3479,
@@ -313827,7 +313838,7 @@ null
 "static":[
 [
 "call",
-3122
+3123
 ]
 ],
 "t":3479,
@@ -313878,7 +313889,7 @@ null
 "static":[
 [
 "self",
-3124
+3125
 ]
 ],
 "t":2502,
@@ -313952,7 +313963,7 @@ null
 "static":[
 [
 "call",
-3126
+3127
 ]
 ],
 "t":2509,
@@ -313980,7 +313991,7 @@ null
 "static":[
 [
 "call",
-3127
+3128
 ]
 ],
 "t":2511,
@@ -314008,7 +314019,7 @@ null
 "static":[
 [
 "call",
-3128
+3129
 ]
 ],
 "t":805,
@@ -314059,7 +314070,7 @@ null
 "static":[
 [
 "call",
-3129
+3130
 ]
 ],
 "t":869,
@@ -314156,7 +314167,7 @@ null
 "static":[
 [
 "call",
-3131
+3132
 ]
 ],
 "t":2510,
@@ -314184,7 +314195,7 @@ null
 "static":[
 [
 "call",
-3133
+3134
 ]
 ],
 "t":2947,
@@ -314258,7 +314269,7 @@ null
 "static":[
 [
 "call",
-3136
+3137
 ]
 ],
 "t":3512,
@@ -314378,7 +314389,7 @@ null
 "static":[
 [
 "call",
-3137
+3138
 ]
 ],
 "t":739,
@@ -314475,7 +314486,7 @@ null
 "static":[
 [
 "call",
-3139
+3140
 ]
 ],
 "t":2510,
@@ -314503,7 +314514,7 @@ null
 "static":[
 [
 "call",
-3141
+3142
 ]
 ],
 "t":2827,
@@ -314531,7 +314542,7 @@ null
 "static":[
 [
 "call",
-3140
+3141
 ]
 ],
 "t":2512,
@@ -314582,7 +314593,7 @@ null
 "static":[
 [
 "call",
-3143
+3144
 ]
 ],
 "t":2499,
@@ -314610,7 +314621,7 @@ null
 "static":[
 [
 "call",
-3144
+3145
 ]
 ],
 "t":2513,
@@ -314684,7 +314695,7 @@ null
 "static":[
 [
 "call",
-3168
+3169
 ]
 ],
 "t":2579,
@@ -314712,7 +314723,7 @@ null
 "static":[
 [
 "call",
-3169
+3170
 ]
 ],
 "t":2580,
@@ -314740,7 +314751,7 @@ null
 "static":[
 [
 "call",
-3172
+3173
 ]
 ],
 "t":3204,
@@ -314791,7 +314802,7 @@ null
 "static":[
 [
 "call",
-3173
+3174
 ]
 ],
 "t":3330,
@@ -314888,7 +314899,7 @@ null
 "static":[
 [
 "call",
-3177
+3178
 ]
 ],
 "t":3414,
@@ -314916,7 +314927,7 @@ null
 "static":[
 [
 "call",
-3179
+3180
 ]
 ],
 "t":2562,
@@ -314944,7 +314955,7 @@ null
 "static":[
 [
 "call",
-3185
+3186
 ]
 ],
 "t":2579,
@@ -314995,7 +315006,7 @@ null
 "static":[
 [
 "call",
-3186
+3187
 ]
 ],
 "t":2564,
@@ -315165,7 +315176,7 @@ null
 "static":[
 [
 "call",
-3192
+3193
 ]
 ],
 "t":3414,
@@ -315239,7 +315250,7 @@ null
 "static":[
 [
 "call",
-3195
+3196
 ]
 ],
 "t":3068,
@@ -315390,7 +315401,7 @@ null
 "static":[
 [
 "call",
-3199
+3200
 ]
 ],
 "t":2555,
@@ -315418,7 +315429,7 @@ null
 "static":[
 [
 "call",
-3200
+3201
 ]
 ],
 "t":2556,
@@ -315446,7 +315457,7 @@ null
 "static":[
 [
 "call",
-3201
+3202
 ]
 ],
 "t":2561,
@@ -315474,7 +315485,7 @@ null
 "static":[
 [
 "call",
-3202
+3203
 ]
 ],
 "t":2562,
@@ -315533,7 +315544,7 @@ null
 "static":[
 [
 "call",
-3205
+3206
 ]
 ],
 "t":2559,
@@ -315653,7 +315664,7 @@ null
 "static":[
 [
 "instantiate+constructor",
-3225
+3226
 ]
 ],
 "t":2551,
@@ -315735,7 +315746,7 @@ null
 "static":[
 [
 "call",
-3226
+3227
 ]
 ],
 "t":2554,
@@ -315771,7 +315782,7 @@ null
 "static":[
 [
 "call",
-3227
+3228
 ]
 ],
 "t":2557,
@@ -315799,7 +315810,7 @@ null
 "static":[
 [
 "call",
-3228
+3229
 ]
 ],
 "t":2558,
@@ -315827,7 +315838,7 @@ null
 "static":[
 [
 "call",
-3229
+3230
 ]
 ],
 "t":2560,
@@ -315855,7 +315866,7 @@ null
 "static":[
 [
 "call",
-3230
+3231
 ]
 ],
 "t":2563,
@@ -315883,7 +315894,7 @@ null
 "static":[
 [
 "call",
-3232
+3233
 ]
 ],
 "t":2580,
@@ -315984,7 +315995,7 @@ null
 "static":[
 [
 "instantiate+constructor",
-3236
+3237
 ]
 ],
 "t":3325,
@@ -316058,7 +316069,7 @@ null
 "static":[
 [
 "instantiate+constructor",
-3237
+3238
 ]
 ],
 "t":3725,
@@ -316228,7 +316239,7 @@ null
 "static":[
 [
 "call",
-3262
+3263
 ]
 ],
 "t":2578,
@@ -316257,7 +316268,7 @@ null
 "static":[
 [
 "call",
-3263
+3264
 ]
 ],
 "t":3511,
@@ -316285,7 +316296,7 @@ null
 "static":[
 [
 "call",
-3656
+3657
 ]
 ],
 "t":805,
@@ -316336,7 +316347,7 @@ null
 "static":[
 [
 "call",
-3657
+3658
 ]
 ],
 "t":863,
@@ -316364,7 +316375,7 @@ null
 "static":[
 [
 "call",
-3658
+3659
 ]
 ],
 "t":864,
@@ -316392,7 +316403,7 @@ null
 "static":[
 [
 "call",
-3660
+3661
 ]
 ],
 "t":868,
@@ -316420,7 +316431,7 @@ null
 "static":[
 [
 "call",
-3661
+3662
 ]
 ],
 "t":869,
@@ -316540,7 +316551,7 @@ null
 "static":[
 [
 "call",
-3925
+3926
 ]
 ],
 "t":2828,
@@ -316568,7 +316579,7 @@ null
 "static":[
 [
 "instantiate+constructor",
-3931
+3932
 ]
 ],
 "t":1005,
@@ -316688,7 +316699,7 @@ null
 "static":[
 [
 "instantiate+constructor",
-3936
+3937
 ]
 ],
 "t":3470,
@@ -316716,7 +316727,7 @@ null
 "static":[
 [
 "call",
-3937
+3938
 ]
 ],
 "t":3478,
@@ -316744,7 +316755,7 @@ null
 "static":[
 [
 "call",
-3938
+3939
 ]
 ],
 "t":3480,
@@ -316772,7 +316783,7 @@ null
 "static":[
 [
 "call",
-3940
+3941
 ]
 ],
 "t":3486,
@@ -316869,7 +316880,7 @@ null
 "static":[
 [
 "call",
-3939
+3940
 ]
 ],
 "t":3484,
@@ -316971,7 +316982,7 @@ null
 "static":[
 [
 "self",
-3946
+3947
 ]
 ],
 "t":2958,
@@ -317107,7 +317118,7 @@ null
 "static":[
 [
 "instantiate+constructor",
-3961
+3962
 ]
 ],
 "t":3352,
@@ -317237,7 +317248,7 @@ null
 "static":[
 [
 "call",
-4001
+4002
 ]
 ],
 "t":3099,
@@ -317367,7 +317378,7 @@ null
 "static":[
 [
 "call",
-4009
+4010
 ]
 ],
 "t":3099,
@@ -317449,7 +317460,7 @@ null
 "static":[
 [
 "call",
-4011
+4012
 ]
 ],
 "t":3068,
@@ -317479,7 +317490,7 @@ null
 "static":[
 [
 "self",
-4012
+4013
 ]
 ],
 "t":3107,
@@ -317563,7 +317574,7 @@ null
 "static":[
 [
 "instantiate+constructor",
-4034
+4035
 ]
 ],
 "t":3011,
@@ -317593,7 +317604,7 @@ null
 "static":[
 [
 "instantiate+constructor",
-4035
+4036
 ]
 ],
 "t":3022,
@@ -317648,7 +317659,7 @@ null
 "static":[
 [
 "instantiate+constructor",
-4036
+4037
 ]
 ],
 "t":3105,
@@ -317703,7 +317714,7 @@ null
 "static":[
 [
 "self",
-4037
+4038
 ]
 ],
 "t":3123,
@@ -317733,7 +317744,7 @@ null
 "static":[
 [
 "self",
-4038
+4039
 ]
 ],
 "t":3124,
@@ -317763,7 +317774,7 @@ null
 "static":[
 [
 "instantiate+constructor",
-4040
+4041
 ]
 ],
 "t":3222,
@@ -317868,7 +317879,7 @@ null
 "static":[
 [
 "call",
-4044
+4045
 ]
 ],
 "t":3322,
@@ -317910,7 +317921,7 @@ null
 "static":[
 [
 "call",
-4097
+4098
 ]
 ],
 "t":3213,
@@ -317963,7 +317974,7 @@ null
 "static":[
 [
 "call",
-4099
+4100
 ]
 ],
 "t":3210,
@@ -318016,7 +318027,7 @@ null
 "static":[
 [
 "self",
-4100
+4101
 ]
 ],
 "t":3178,
@@ -318050,7 +318061,7 @@ null
 "static":[
 [
 "call",
-4101
+4102
 ]
 ],
 "t":3215,
@@ -318103,7 +318114,7 @@ null
 "static":[
 [
 "call",
-4103
+4104
 ]
 ],
 "t":3210,
@@ -318132,7 +318143,7 @@ null
 "static":[
 [
 "call",
-4104
+4105
 ]
 ],
 "t":3211,
@@ -318172,7 +318183,7 @@ null
 "static":[
 [
 "call",
-4106
+4107
 ]
 ],
 "t":3215,
@@ -318205,7 +318216,7 @@ null
 "static":[
 [
 "self",
-4108
+4109
 ]
 ],
 "t":3198,
@@ -318233,7 +318244,7 @@ null
 "static":[
 [
 "self",
-4110
+4111
 ]
 ],
 "t":3189,
@@ -318316,7 +318327,7 @@ null
 "static":[
 [
 "call",
-4113
+4114
 ]
 ],
 "t":3210,
@@ -318347,7 +318358,7 @@ null
 "static":[
 [
 "call",
-4114
+4115
 ]
 ],
 "t":3211,
@@ -318398,7 +318409,7 @@ null
 "static":[
 [
 "call",
-4115
+4116
 ]
 ],
 "t":3212,
@@ -318431,7 +318442,7 @@ null
 "static":[
 [
 "self",
-4117
+4118
 ]
 ],
 "t":3189,
@@ -318464,7 +318475,7 @@ null
 "static":[
 [
 "call",
-4119
+4120
 ]
 ],
 "t":2961,
@@ -318517,7 +318528,7 @@ null
 "static":[
 [
 "call",
-4124
+4125
 ]
 ],
 "t":3210,
@@ -318674,7 +318685,7 @@ null
 "static":[
 [
 "call",
-4130
+4131
 ]
 ],
 "t":3214,
@@ -318704,7 +318715,7 @@ null
 "static":[
 [
 "super",
-4138
+4139
 ]
 ],
 "t":3230,
@@ -318734,7 +318745,7 @@ null
 "static":[
 [
 "instantiate+constructor",
-4139
+4140
 ]
 ],
 "t":3011,
@@ -318764,7 +318775,7 @@ null
 "static":[
 [
 "instantiate+constructor",
-4140
+4141
 ]
 ],
 "t":3022,
@@ -318792,7 +318803,7 @@ null
 "static":[
 [
 "self",
-4142
+4143
 ]
 ],
 "t":3232,
@@ -318853,7 +318864,7 @@ null
 "static":[
 [
 "self",
-4147
+4148
 ]
 ],
 "t":3234,
@@ -318883,7 +318894,7 @@ null
 "static":[
 [
 "override",
-4150
+4151
 ]
 ],
 "t":3223,
@@ -318913,7 +318924,7 @@ null
 "static":[
 [
 "override",
-4151
+4152
 ]
 ],
 "t":3224,
@@ -318941,7 +318952,7 @@ null
 "static":[
 [
 "call",
-4178
+4179
 ]
 ],
 "t":3276,
@@ -318969,7 +318980,7 @@ null
 "static":[
 [
 "call",
-4179
+4180
 ]
 ],
 "t":3284,
@@ -319002,7 +319013,7 @@ null
 "static":[
 [
 "call",
-4182
+4183
 ]
 ],
 "t":3313,
@@ -319076,7 +319087,7 @@ null
 "static":[
 [
 "call",
-4185
+4186
 ]
 ],
 "t":3300,
@@ -319127,7 +319138,7 @@ null
 "static":[
 [
 "call",
-4186
+4187
 ]
 ],
 "t":3308,
@@ -319155,7 +319166,7 @@ null
 "static":[
 [
 "call",
-4189
+4190
 ]
 ],
 "t":3283,
@@ -319183,7 +319194,7 @@ null
 "static":[
 [
 "self",
-4190
+4191
 ]
 ],
 "t":3291,
@@ -319211,7 +319222,7 @@ null
 "static":[
 [
 "self",
-4191
+4192
 ]
 ],
 "t":3289,
@@ -319336,7 +319347,7 @@ null
 "static":[
 [
 "call",
-4199
+4200
 ]
 ],
 "t":3313,
@@ -319578,7 +319589,7 @@ null
 "static":[
 [
 "call",
-4228
+4229
 ]
 ],
 "t":3317,
@@ -319629,7 +319640,7 @@ null
 "static":[
 [
 "call",
-4230
+4231
 ]
 ],
 "t":3340,
@@ -319657,7 +319668,7 @@ null
 "static":[
 [
 "call",
-4231
+4232
 ]
 ],
 "t":3341,
@@ -319685,7 +319696,7 @@ null
 "static":[
 [
 "call",
-4232
+4233
 ]
 ],
 "t":3343,
@@ -319714,7 +319725,7 @@ null
 "static":[
 [
 "call",
-4236
+4237
 ]
 ],
 "t":3341,
@@ -319790,7 +319801,7 @@ null
 "static":[
 [
 "call",
-4243
+4244
 ]
 ],
 "t":3348,
@@ -319820,7 +319831,7 @@ null
 "static":[
 [
 "call",
-4245
+4246
 ]
 ],
 "t":3349,
@@ -319848,7 +319859,7 @@ null
 "static":[
 [
 "call",
-4332
+4333
 ]
 ],
 "t":3472,
@@ -319899,7 +319910,7 @@ null
 "static":[
 [
 "call",
-4334
+4335
 ]
 ],
 "t":3473,
@@ -319927,7 +319938,7 @@ null
 "static":[
 [
 "call",
-4335
+4336
 ]
 ],
 "t":3476,
@@ -319955,7 +319966,7 @@ null
 "static":[
 [
 "call",
-4336
+4337
 ]
 ],
 "t":3476,
@@ -319987,7 +319998,7 @@ null
 "static":[
 [
 "call",
-4337
+4338
 ]
 ],
 "t":3475,
@@ -320084,7 +320095,7 @@ null
 "static":[
 [
 "call",
-4338
+4339
 ]
 ],
 "t":3478,
@@ -320202,7 +320213,7 @@ null
 "static":[
 [
 "call",
-4366
+4367
 ]
 ],
 "t":3125,
@@ -320231,7 +320242,7 @@ null
 "static":[
 [
 "call",
-4367
+4368
 ]
 ],
 "t":3193,
@@ -320283,7 +320294,7 @@ null
 "static":[
 [
 "call",
-4370
+4371
 ]
 ],
 "t":3125,
@@ -320311,7 +320322,7 @@ null
 "static":[
 [
 "call",
-4371
+4372
 ]
 ],
 "t":3193,
@@ -320362,7 +320373,7 @@ null
 "static":[
 [
 "instantiate+constructor",
-4372
+4373
 ]
 ],
 "t":3325,
@@ -320390,7 +320401,7 @@ null
 "static":[
 [
 "instantiate+constructor",
-4377
+4378
 ]
 ],
 "t":3725,
@@ -320466,7 +320477,7 @@ null
 "static":[
 [
 "call",
-4561
+4562
 ]
 ],
 "t":3068,
@@ -320615,7 +320626,7 @@ null
 "static":[
 [
 "call",
-4563
+4564
 ]
 ],
 "t":3414,
@@ -320716,7 +320727,7 @@ null
 "static":[
 [
 "call",
-4564
+4565
 ]
 ],
 "t":3067,
@@ -320748,7 +320759,7 @@ null
 "static":[
 [
 "self",
-4565
+4566
 ]
 ],
 "t":3726,
@@ -320799,7 +320810,7 @@ null
 "static":[
 [
 "self",
-4566
+4567
 ]
 ],
 "t":3736,
@@ -320827,7 +320838,7 @@ null
 "static":[
 [
 "self",
-4567
+4568
 ]
 ],
 "t":3738,
@@ -320859,7 +320870,7 @@ null
 "static":[
 [
 "self",
-4568
+4569
 ]
 ],
 "t":3727,
@@ -320961,7 +320972,7 @@ null
 "static":[
 [
 "self",
-4570
+4571
 ]
 ],
 "t":3726,
@@ -320993,7 +321004,7 @@ null
 "static":[
 [
 "self",
-4571
+4572
 ]
 ],
 "t":3727,
@@ -321033,7 +321044,7 @@ null
 "static":[
 [
 "self",
-4572
+4573
 ]
 ],
 "t":3728,
@@ -321061,7 +321072,7 @@ null
 "static":[
 [
 "self",
-4573
+4574
 ]
 ],
 "t":3729,
@@ -321114,7 +321125,7 @@ null
 "static":[
 [
 "self",
-4577
+4578
 ]
 ],
 "t":3736,
@@ -321142,7 +321153,7 @@ null
 "static":[
 [
 "self",
-4578
+4579
 ]
 ],
 "t":3729,
@@ -321170,7 +321181,7 @@ null
 "static":[
 [
 "self",
-4579
+4580
 ]
 ],
 "t":3731,
@@ -340396,7 +340407,7 @@ null
 "static":[
 [
 "call",
-3516
+3517
 ]
 ],
 "t":2721,
@@ -340425,7 +340436,7 @@ null
 "static":[
 [
 "call",
-3517
+3518
 ]
 ],
 "t":2723,
@@ -340454,7 +340465,7 @@ null
 "static":[
 [
 "call",
-3521
+3522
 ]
 ],
 "t":2729,
@@ -340482,7 +340493,7 @@ null
 "static":[
 [
 "call",
-3523
+3524
 ]
 ],
 "t":2722,
@@ -340510,7 +340521,7 @@ null
 "static":[
 [
 "call",
-3524
+3525
 ]
 ],
 "t":2724,
@@ -340539,7 +340550,7 @@ null
 "static":[
 [
 "call",
-3525
+3526
 ]
 ],
 "t":2722,
@@ -340568,7 +340579,7 @@ null
 "static":[
 [
 "call",
-3526
+3527
 ]
 ],
 "t":2724,
@@ -340597,7 +340608,7 @@ null
 "static":[
 [
 "call",
-3527
+3528
 ]
 ],
 "t":2726,
@@ -340626,7 +340637,7 @@ null
 "static":[
 [
 "call",
-3528
+3529
 ]
 ],
 "t":2728,
@@ -340887,7 +340898,7 @@ null
 "static":[
 [
 "self",
-3724
+3725
 ]
 ],
 "t":2870,
@@ -340917,7 +340928,7 @@ null
 "static":[
 [
 "self",
-3727
+3728
 ]
 ],
 "t":2862,
@@ -341037,7 +341048,7 @@ null
 "static":[
 [
 "call",
-3733
+3734
 ]
 ],
 "t":2874,
@@ -341088,7 +341099,7 @@ null
 "static":[
 [
 "call",
-3745
+3746
 ]
 ],
 "t":2726,
@@ -341117,7 +341128,7 @@ null
 "static":[
 [
 "call",
-3746
+3747
 ]
 ],
 "t":2729,
@@ -341169,7 +341180,7 @@ null
 "static":[
 [
 "call",
-3748
+3749
 ]
 ],
 "t":2772,
@@ -341197,7 +341208,7 @@ null
 "static":[
 [
 "call",
-3749
+3750
 ]
 ],
 "t":2774,
@@ -341272,7 +341283,7 @@ null
 "static":[
 [
 "self",
-3751
+3752
 ]
 ],
 "t":2890,
@@ -341300,7 +341311,7 @@ null
 "static":[
 [
 "self",
-3752
+3753
 ]
 ],
 "t":2893,
@@ -341328,7 +341339,7 @@ null
 "static":[
 [
 "self",
-3753
+3754
 ]
 ],
 "t":2894,
@@ -341356,7 +341367,7 @@ null
 "static":[
 [
 "self",
-3755
+3756
 ]
 ],
 "t":2897,
@@ -341385,7 +341396,7 @@ null
 "static":[
 [
 "call",
-3761
+3762
 ]
 ],
 "t":2919,
@@ -341414,7 +341425,7 @@ null
 "static":[
 [
 "call",
-3762
+3763
 ]
 ],
 "t":2920,
@@ -341443,7 +341454,7 @@ null
 "static":[
 [
 "call",
-3763
+3764
 ]
 ],
 "t":2923,
@@ -341471,7 +341482,7 @@ null
 "static":[
 [
 "call",
-3764
+3765
 ]
 ],
 "t":2925,
@@ -341524,7 +341535,7 @@ null
 "static":[
 [
 "instantiate+constructor",
-3766
+3767
 ]
 ],
 "t":3428,
@@ -341671,7 +341682,7 @@ null
 "static":[
 [
 "call",
-3777
+3778
 ]
 ],
 "t":2770,
@@ -341699,7 +341710,7 @@ null
 "static":[
 [
 "call",
-3779
+3780
 ]
 ],
 "t":2731,
@@ -341727,7 +341738,7 @@ null
 "static":[
 [
 "self",
-3784
+3785
 ]
 ],
 "t":2890,
@@ -341802,7 +341813,7 @@ null
 "static":[
 [
 "call",
-3787
+3788
 ]
 ],
 "t":2773,
@@ -341831,7 +341842,7 @@ null
 "static":[
 [
 "self",
-3788
+3789
 ]
 ],
 "t":2891,
@@ -341884,7 +341895,7 @@ null
 "static":[
 [
 "call",
-3790
+3791
 ]
 ],
 "t":3453,
@@ -341965,7 +341976,7 @@ null
 "static":[
 [
 "call",
-3803
+3804
 ]
 ],
 "t":2726,
@@ -341994,7 +342005,7 @@ null
 "static":[
 [
 "call",
-3804
+3805
 ]
 ],
 "t":2730,
@@ -342023,7 +342034,7 @@ null
 "static":[
 [
 "call",
-3805
+3806
 ]
 ],
 "t":2732,
@@ -342052,7 +342063,7 @@ null
 "static":[
 [
 "call",
-3806
+3807
 ]
 ],
 "t":2774,
@@ -342081,7 +342092,7 @@ null
 "static":[
 [
 "self",
-3808
+3809
 ]
 ],
 "t":2888,
@@ -342110,7 +342121,7 @@ null
 "static":[
 [
 "self",
-3809
+3810
 ]
 ],
 "t":2890,
@@ -342139,7 +342150,7 @@ null
 "static":[
 [
 "self",
-3810
+3811
 ]
 ],
 "t":2899,
@@ -342272,7 +342283,7 @@ null
 "static":[
 [
 "call",
-3815
+3816
 ]
 ],
 "t":2726,
@@ -342448,7 +342459,7 @@ null
 "static":[
 [
 "self",
-3828
+3829
 ]
 ],
 "t":2894,
@@ -342476,7 +342487,7 @@ null
 "static":[
 [
 "self",
-3829
+3830
 ]
 ],
 "t":2897,
@@ -342708,7 +342719,7 @@ null
 "static":[
 [
 "call",
-3839
+3840
 ]
 ],
 "t":2915,
@@ -342785,7 +342796,7 @@ null
 "static":[
 [
 "call",
-3843
+3844
 ]
 ],
 "t":3697,
@@ -342814,7 +342825,7 @@ null
 "static":[
 [
 "instantiate+constructor",
-3844
+3845
 ]
 ],
 "t":3677,
@@ -342843,7 +342854,7 @@ null
 "static":[
 [
 "call",
-3849
+3850
 ]
 ],
 "t":375,
@@ -342872,7 +342883,7 @@ null
 "static":[
 [
 "call",
-3851
+3852
 ]
 ],
 "t":2915,
@@ -342901,7 +342912,7 @@ null
 "static":[
 [
 "instantiate+constructor",
-3852
+3853
 ]
 ],
 "t":357,
@@ -342930,7 +342941,7 @@ null
 "static":[
 [
 "instantiate+constructor",
-3853
+3854
 ]
 ],
 "t":362,
@@ -342959,7 +342970,7 @@ null
 "static":[
 [
 "call",
-3857
+3858
 ]
 ],
 "t":2915,
@@ -343036,7 +343047,7 @@ null
 "static":[
 [
 "call",
-3861
+3862
 ]
 ],
 "t":2922,
@@ -343065,7 +343076,7 @@ null
 "static":[
 [
 "call",
-3862
+3863
 ]
 ],
 "t":2961,
@@ -343094,7 +343105,7 @@ null
 "static":[
 [
 "call",
-3863
+3864
 ]
 ],
 "t":3125,
@@ -343123,7 +343134,7 @@ null
 "static":[
 [
 "instantiate+constructor",
-3864
+3865
 ]
 ],
 "t":3701,
@@ -343152,7 +343163,7 @@ null
 "static":[
 [
 "instantiate+constructor",
-3865
+3866
 ]
 ],
 "t":148,
@@ -343181,7 +343192,7 @@ null
 "static":[
 [
 "instantiate+constructor",
-3866
+3867
 ]
 ],
 "t":192,
@@ -343262,7 +343273,7 @@ null
 "static":[
 [
 "call",
-3867
+3868
 ]
 ],
 "t":2915,
@@ -343291,7 +343302,7 @@ null
 "static":[
 [
 "call",
-3868
+3869
 ]
 ],
 "t":2918,
@@ -343320,7 +343331,7 @@ null
 "static":[
 [
 "call",
-3869
+3870
 ]
 ],
 "t":2921,
@@ -343349,7 +343360,7 @@ null
 "static":[
 [
 "instantiate+constructor",
-3871
+3872
 ]
 ],
 "t":453,
@@ -343378,7 +343389,7 @@ null
 "static":[
 [
 "call",
-3872
+3873
 ]
 ],
 "t":2914,
@@ -343407,7 +343418,7 @@ null
 "static":[
 [
 "call",
-3873
+3874
 ]
 ],
 "t":2916,
@@ -343436,7 +343447,7 @@ null
 "static":[
 [
 "call",
-3874
+3875
 ]
 ],
 "t":2915,
@@ -343465,7 +343476,7 @@ null
 "static":[
 [
 "call",
-3876
+3877
 ]
 ],
 "t":3131,
@@ -343518,7 +343529,7 @@ null
 "static":[
 [
 "call",
-3879
+3880
 ]
 ],
 "t":2911,
@@ -343547,7 +343558,7 @@ null
 "static":[
 [
 "call",
-3880
+3881
 ]
 ],
 "t":2912,
@@ -343576,7 +343587,7 @@ null
 "static":[
 [
 "instantiate+constructor",
-3882
+3883
 ]
 ],
 "t":3525,
@@ -343605,7 +343616,7 @@ null
 "static":[
 [
 "call",
-3883
+3884
 ]
 ],
 "t":3545,
@@ -343634,7 +343645,7 @@ null
 "static":[
 [
 "call",
-3885
+3886
 ]
 ],
 "t":3694,
@@ -343662,7 +343673,7 @@ null
 "static":[
 [
 "call",
-3891
+3892
 ]
 ],
 "t":2922,
@@ -343690,7 +343701,7 @@ null
 "static":[
 [
 "call",
-3893
+3894
 ]
 ],
 "t":3068,
@@ -343741,7 +343752,7 @@ null
 "static":[
 [
 "call",
-3894
+3895
 ]
 ],
 "t":3251,
@@ -343770,7 +343781,7 @@ null
 "static":[
 [
 "self",
-3946
+3947
 ]
 ],
 "t":2958,
@@ -343895,7 +343906,7 @@ null
 "static":[
 [
 "instantiate+constructor",
-3961
+3962
 ]
 ],
 "t":3352,
@@ -344008,7 +344019,7 @@ null
 "static":[
 [
 "call",
-4011
+4012
 ]
 ],
 "t":3068,
@@ -344037,7 +344048,7 @@ null
 "static":[
 [
 "self",
-4012
+4013
 ]
 ],
 "t":3107,
@@ -344114,7 +344125,7 @@ null
 "static":[
 [
 "instantiate+constructor",
-4018
+4019
 ]
 ],
 "t":3352,
@@ -344145,7 +344156,7 @@ null
 "static":[
 [
 "self",
-4029
+4030
 ]
 ],
 "t":3109,
@@ -344292,7 +344303,7 @@ null
 "static":[
 [
 "instantiate+constructor",
-4034
+4035
 ]
 ],
 "t":3011,
@@ -344321,7 +344332,7 @@ null
 "static":[
 [
 "instantiate+constructor",
-4035
+4036
 ]
 ],
 "t":3022,
@@ -344374,7 +344385,7 @@ null
 "static":[
 [
 "instantiate+constructor",
-4036
+4037
 ]
 ],
 "t":3105,
@@ -344427,7 +344438,7 @@ null
 "static":[
 [
 "self",
-4037
+4038
 ]
 ],
 "t":3123,
@@ -344456,7 +344467,7 @@ null
 "static":[
 [
 "self",
-4038
+4039
 ]
 ],
 "t":3124,
@@ -344485,7 +344496,7 @@ null
 "static":[
 [
 "instantiate+constructor",
-4040
+4041
 ]
 ],
 "t":3222,
@@ -344586,7 +344597,7 @@ null
 "static":[
 [
 "call",
-4044
+4045
 ]
 ],
 "t":3322,
@@ -344965,7 +344976,7 @@ null
 "static":[
 [
 "call",
-4052
+4053
 ]
 ],
 "t":3145,
@@ -344996,7 +345007,7 @@ null
 "static":[
 [
 "call",
-4055
+4056
 ]
 ],
 "t":3146,
@@ -345105,7 +345116,7 @@ null
 "static":[
 [
 "call",
-4061
+4062
 ]
 ],
 "t":3145,
@@ -345230,7 +345241,7 @@ null
 "static":[
 [
 "call",
-4067
+4068
 ]
 ],
 "t":3145,
@@ -345263,7 +345274,7 @@ null
 "static":[
 [
 "call",
-4068
+4069
 ]
 ],
 "t":3146,
@@ -345320,7 +345331,7 @@ null
 "static":[
 [
 "call",
-4069
+4070
 ]
 ],
 "t":3144,
@@ -345351,7 +345362,7 @@ null
 "static":[
 [
 "call",
-4070
+4071
 ]
 ],
 "t":3145,
@@ -345380,7 +345391,7 @@ null
 "static":[
 [
 "super",
-4138
+4139
 ]
 ],
 "t":3230,
@@ -345409,7 +345420,7 @@ null
 "static":[
 [
 "instantiate+constructor",
-4139
+4140
 ]
 ],
 "t":3011,
@@ -345438,7 +345449,7 @@ null
 "static":[
 [
 "instantiate+constructor",
-4140
+4141
 ]
 ],
 "t":3022,
@@ -345491,7 +345502,7 @@ null
 "static":[
 [
 "override",
-4150
+4151
 ]
 ],
 "t":3223,
@@ -345520,7 +345531,7 @@ null
 "static":[
 [
 "override",
-4151
+4152
 ]
 ],
 "t":3224,
@@ -345747,7 +345758,7 @@ null
 "static":[
 [
 "call",
-4160
+4161
 ]
 ],
 "t":3248,
@@ -345802,7 +345813,7 @@ null
 "static":[
 [
 "call",
-4243
+4244
 ]
 ],
 "t":3348,
@@ -345833,7 +345844,7 @@ null
 "static":[
 [
 "call",
-4245
+4246
 ]
 ],
 "t":3349,
@@ -346072,7 +346083,7 @@ null
 "static":[
 [
 "self",
-4298
+4299
 ]
 ],
 "t":3430,
@@ -346103,7 +346114,7 @@ null
 "static":[
 [
 "self",
-4299
+4300
 ]
 ],
 "t":3432,
@@ -346134,7 +346145,7 @@ null
 "static":[
 [
 "call",
-4300
+4301
 ]
 ],
 "t":3446,
@@ -346239,7 +346250,7 @@ null
 "static":[
 [
 "call",
-4303
+4304
 ]
 ],
 "t":3447,
@@ -346268,7 +346279,7 @@ null
 "static":[
 [
 "call",
-4306
+4307
 ]
 ],
 "t":3451,
@@ -346381,7 +346392,7 @@ null
 "static":[
 [
 "call",
-4307
+4308
 ]
 ],
 "t":3450,
@@ -346536,7 +346547,7 @@ null
 "static":[
 [
 "call",
-4317
+4318
 ]
 ],
 "t":3451,
@@ -346669,7 +346680,7 @@ null
 "static":[
 [
 "call",
-4320
+4321
 ]
 ],
 "t":3447,
@@ -346698,7 +346709,7 @@ null
 "static":[
 [
 "call",
-4321
+4322
 ]
 ],
 "t":3450,
@@ -346727,7 +346738,7 @@ null
 "static":[
 [
 "call",
-4322
+4323
 ]
 ],
 "t":3451,
@@ -346782,7 +346793,7 @@ null
 "static":[
 [
 "self",
-4328
+4329
 ]
 ],
 "t":3457,
@@ -346813,7 +346824,7 @@ null
 "static":[
 [
 "self",
-4329
+4330
 ]
 ],
 "t":3458,
@@ -346844,7 +346855,7 @@ null
 "static":[
 [
 "call",
-4330
+4331
 ]
 ],
 "t":3464,
@@ -347083,7 +347094,7 @@ null
 "static":[
 [
 "call",
-4384
+4385
 ]
 ],
 "t":3465,
@@ -347112,7 +347123,7 @@ null
 "static":[
 [
 "self",
-4385
+4386
 ]
 ],
 "t":3528,
@@ -347141,7 +347152,7 @@ null
 "static":[
 [
 "instantiate+constructor",
-4387
+4388
 ]
 ],
 "t":3550,
@@ -347198,7 +347209,7 @@ null
 "static":[
 [
 "call",
-4388
+4389
 ]
 ],
 "t":3466,
@@ -347428,7 +347439,7 @@ null
 "static":[
 [
 "call",
-4390
+4391
 ]
 ],
 "t":3562,
@@ -347457,7 +347468,7 @@ null
 "static":[
 [
 "call",
-4389
+4390
 ]
 ],
 "t":3561,
@@ -347508,7 +347519,7 @@ null
 "static":[
 [
 "call",
-4391
+4392
 ]
 ],
 "t":3484,
@@ -347559,7 +347570,7 @@ null
 "static":[
 [
 "self",
-4393
+4394
 ]
 ],
 "t":3526,
@@ -347612,7 +347623,7 @@ null
 "static":[
 [
 "self",
-4395
+4396
 ]
 ],
 "t":3526,
@@ -347667,7 +347678,7 @@ null
 "static":[
 [
 "self",
-4396
+4397
 ]
 ],
 "t":3527,
@@ -347695,7 +347706,7 @@ null
 "static":[
 [
 "self",
-4397
+4398
 ]
 ],
 "t":3529,
@@ -347724,7 +347735,7 @@ null
 "static":[
 [
 "call",
-4400
+4401
 ]
 ],
 "t":3068,
@@ -347801,7 +347812,7 @@ null
 "static":[
 [
 "call",
-4401
+4402
 ]
 ],
 "t":3152,
@@ -347830,7 +347841,7 @@ null
 "static":[
 [
 "call",
-4402
+4403
 ]
 ],
 "t":3156,
@@ -347859,7 +347870,7 @@ null
 "static":[
 [
 "self",
-4404
+4405
 ]
 ],
 "t":3546,
@@ -347889,7 +347900,7 @@ null
 "static":[
 [
 "self",
-4405
+4406
 ]
 ],
 "t":3541,
@@ -347919,7 +347930,7 @@ null
 "static":[
 [
 "call",
-4406
+4407
 ]
 ],
 "t":3559,
@@ -347948,7 +347959,7 @@ null
 "static":[
 [
 "self",
-4407
+4408
 ]
 ],
 "t":3546,
@@ -348025,7 +348036,7 @@ null
 "static":[
 [
 "self",
-4408
+4409
 ]
 ],
 "t":3544,
@@ -348055,7 +348066,7 @@ null
 "static":[
 [
 "self",
-4410
+4411
 ]
 ],
 "t":3552,
@@ -348110,7 +348121,7 @@ null
 "static":[
 [
 "self",
-4411
+4412
 ]
 ],
 "t":3551,
@@ -348140,7 +348151,7 @@ null
 "static":[
 [
 "self",
-4412
+4413
 ]
 ],
 "t":3553,
@@ -348170,7 +348181,7 @@ null
 "static":[
 [
 "call",
-4413
+4414
 ]
 ],
 "t":3559,
@@ -348391,7 +348402,7 @@ null
 "static":[
 [
 "call",
-4494
+4495
 ]
 ],
 "t":3068,
@@ -348420,7 +348431,7 @@ null
 "static":[
 [
 "call",
-4495
+4496
 ]
 ],
 "t":3068,
@@ -348449,7 +348460,7 @@ null
 "static":[
 [
 "instantiate+constructor",
-4496
+4497
 ]
 ],
 "t":3456,
@@ -348478,7 +348489,7 @@ null
 "static":[
 [
 "call",
-4497
+4498
 ]
 ],
 "t":3693,
@@ -348507,7 +348518,7 @@ null
 "static":[
 [
 "instantiate+constructor",
-4503
+4504
 ]
 ],
 "t":3456,
@@ -348536,7 +348547,7 @@ null
 "static":[
 [
 "call",
-4504
+4505
 ]
 ],
 "t":3698,
@@ -348565,7 +348576,7 @@ null
 "static":[
 [
 "call",
-4505
+4506
 ]
 ],
 "t":3690,
@@ -348594,7 +348605,7 @@ null
 "static":[
 [
 "call",
-4506
+4507
 ]
 ],
 "t":3691,
@@ -348623,7 +348634,7 @@ null
 "static":[
 [
 "call",
-4508
+4509
 ]
 ],
 "t":3068,
@@ -348792,7 +348803,7 @@ null
 "static":[
 [
 "call",
-4510
+4511
 ]
 ],
 "t":3067,
@@ -349147,7 +349158,7 @@ null
 "static":[
 [
 "self",
-4516
+4517
 ]
 ],
 "t":3703,
@@ -349190,7 +349201,7 @@ null
 "static":[
 [
 "self",
-4517
+4518
 ]
 ],
 "t":3705,
@@ -349303,7 +349314,7 @@ null
 "static":[
 [
 "self",
-4528
+4529
 ]
 ],
 "t":3702,
@@ -349478,7 +349489,7 @@ null
 "static":[
 [
 "self",
-4545
+4546
 ]
 ],
 "t":3706,
@@ -349555,7 +349566,7 @@ null
 "static":[
 [
 "self",
-4551
+4552
 ]
 ],
 "t":3715,
@@ -349584,7 +349595,7 @@ null
 "static":[
 [
 "self",
-4552
+4553
 ]
 ],
 "t":3716,
@@ -349665,7 +349676,7 @@ null
 "static":[
 [
 "self",
-4558
+4559
 ]
 ],
 "t":3703,
@@ -349694,7 +349705,7 @@ null
 "static":[
 [
 "self",
-4559
+4560
 ]
 ],
 "t":3710,
@@ -361067,7 +361078,7 @@ null
 "static":[
 [
 "call",
-2401
+2402
 ]
 ],
 "t":1968,
@@ -361164,7 +361175,7 @@ null
 "static":[
 [
 "call",
-2403
+2404
 ]
 ],
 "t":1960,
@@ -361215,7 +361226,7 @@ null
 "static":[
 [
 "call",
-2404
+2405
 ]
 ],
 "t":1973,
@@ -361270,7 +361281,7 @@ null
 "static":[
 [
 "call",
-2405
+2406
 ]
 ],
 "t":857,
@@ -361371,7 +361382,7 @@ null
 "static":[
 [
 "call",
-2407
+2408
 ]
 ],
 "t":1970,
@@ -361453,7 +361464,7 @@ null
 "static":[
 [
 "call",
-2408
+2409
 ]
 ],
 "t":1963,
@@ -361527,7 +361538,7 @@ null
 "static":[
 [
 "call",
-2409
+2410
 ]
 ],
 "t":1961,
@@ -361555,7 +361566,7 @@ null
 "static":[
 [
 "call",
-2410
+2411
 ]
 ],
 "t":1962,
@@ -361583,7 +361594,7 @@ null
 "static":[
 [
 "call",
-2411
+2412
 ]
 ],
 "t":1964,
@@ -361611,7 +361622,7 @@ null
 "static":[
 [
 "call",
-2412
+2413
 ]
 ],
 "t":1966,
@@ -361639,7 +361650,7 @@ null
 "static":[
 [
 "call",
-2413
+2414
 ]
 ],
 "t":1967,
@@ -361702,7 +361713,7 @@ null
 "static":[
 [
 "call",
-2414
+2415
 ]
 ],
 "t":1999,
@@ -361753,7 +361764,7 @@ null
 "static":[
 [
 "call",
-2416
+2417
 ]
 ],
 "t":917,
@@ -361878,7 +361889,7 @@ null
 "static":[
 [
 "call",
-2420
+2421
 ]
 ],
 "t":921,
@@ -361907,7 +361918,7 @@ null
 "static":[
 [
 "call",
-2421
+2422
 ]
 ],
 "t":922,
@@ -361936,7 +361947,7 @@ null
 "static":[
 [
 "call",
-2422
+2423
 ]
 ],
 "t":923,
@@ -361965,7 +361976,7 @@ null
 "static":[
 [
 "call",
-2423
+2424
 ]
 ],
 "t":1963,
@@ -361994,7 +362005,7 @@ null
 "static":[
 [
 "call",
-2424
+2425
 ]
 ],
 "t":1969,
@@ -362047,7 +362058,7 @@ null
 "static":[
 [
 "call",
-2419
+2420
 ]
 ],
 "t":920,
@@ -362171,7 +362182,7 @@ null
 "static":[
 [
 "call",
-2426
+2427
 ]
 ],
 "t":1959,
@@ -362199,7 +362210,7 @@ null
 "static":[
 [
 "call",
-2427
+2428
 ]
 ],
 "t":1965,
@@ -362227,7 +362238,7 @@ null
 "static":[
 [
 "call",
-2428
+2429
 ]
 ],
 "t":1966,
@@ -362255,7 +362266,7 @@ null
 "static":[
 [
 "call",
-2429
+2430
 ]
 ],
 "t":1971,
@@ -362283,7 +362294,7 @@ null
 "static":[
 [
 "call",
-2430
+2431
 ]
 ],
 "t":1972,
@@ -362311,7 +362322,7 @@ null
 "static":[
 [
 "call",
-2431
+2432
 ]
 ],
 "t":1974,
@@ -362339,7 +362350,7 @@ null
 "static":[
 [
 "call",
-2432
+2433
 ]
 ],
 "t":1975,
@@ -362440,7 +362451,7 @@ null
 "static":[
 [
 "self",
-2454
+2455
 ]
 ],
 "t":1992,
@@ -362468,7 +362479,7 @@ null
 "static":[
 [
 "self",
-2455
+2456
 ]
 ],
 "t":1993,
@@ -362496,7 +362507,7 @@ null
 "static":[
 [
 "self",
-2456
+2457
 ]
 ],
 "t":1994,
@@ -362524,7 +362535,7 @@ null
 "static":[
 [
 "self",
-2457
+2458
 ]
 ],
 "t":1999,
@@ -362552,7 +362563,7 @@ null
 "static":[
 [
 "self",
-2468
+2469
 ]
 ],
 "t":1996,
@@ -362603,7 +362614,7 @@ null
 "static":[
 [
 "call",
-2473
+2474
 ]
 ],
 "t":1065,
@@ -362704,7 +362715,7 @@ null
 "static":[
 [
 "self",
-2475
+2476
 ]
 ],
 "t":1986,
@@ -362732,7 +362743,7 @@ null
 "static":[
 [
 "self",
-2478
+2479
 ]
 ],
 "t":1989,
@@ -362760,7 +362771,7 @@ null
 "static":[
 [
 "call",
-2479
+2480
 ]
 ],
 "t":2008,
@@ -363003,7 +363014,7 @@ null
 "static":[
 [
 "call",
-2493
+2494
 ]
 ],
 "t":2028,
@@ -363146,7 +363157,7 @@ null
 "static":[
 [
 "instantiate+constructor",
-2548
+2549
 ]
 ],
 "t":1979,
@@ -363381,7 +363392,7 @@ null
 "static":[
 [
 "call",
-2633
+2634
 ]
 ],
 "t":1053,
@@ -363459,7 +363470,7 @@ null
 "static":[
 [
 "call",
-2637
+2638
 ]
 ],
 "t":2075,
@@ -363487,7 +363498,7 @@ null
 "static":[
 [
 "call",
-2638
+2639
 ]
 ],
 "t":2143,
@@ -363515,7 +363526,7 @@ null
 "static":[
 [
 "call",
-2639
+2640
 ]
 ],
 "t":2146,
@@ -364196,7 +364207,7 @@ null
 "static":[
 [
 "self",
-2730
+2731
 ]
 ],
 "t":2244,
@@ -364270,7 +364281,7 @@ null
 "static":[
 [
 "call",
-2735
+2736
 ]
 ],
 "t":2256,
@@ -364436,7 +364447,7 @@ null
 "static":[
 [
 "call",
-2740
+2741
 ]
 ],
 "t":2253,
@@ -364464,7 +364475,7 @@ null
 "static":[
 [
 "call",
-2741
+2742
 ]
 ],
 "t":2021,
@@ -364538,7 +364549,7 @@ null
 "static":[
 [
 "call",
-2742
+2743
 ]
 ],
 "t":2254,
@@ -364566,7 +364577,7 @@ null
 "static":[
 [
 "call",
-2743
+2744
 ]
 ],
 "t":2257,
@@ -364786,7 +364797,7 @@ null
 "static":[
 [
 "call",
-4009
+4010
 ]
 ],
 "t":3099,
@@ -365027,7 +365038,7 @@ null
 "static":[
 [
 "call",
-4255
+4256
 ]
 ],
 "t":3365,
@@ -365060,7 +365071,7 @@ null
 "static":[
 [
 "call",
-4257
+4258
 ]
 ],
 "t":3366,
@@ -365093,7 +365104,7 @@ null
 "static":[
 [
 "call",
-4258
+4259
 ]
 ],
 "t":3368,
@@ -365126,7 +365137,7 @@ null
 "static":[
 [
 "call",
-4259
+4260
 ]
 ],
 "t":3370,
@@ -365246,7 +365257,7 @@ null
 "static":[
 [
 "instantiate+constructor",
-4416
+4417
 ]
 ],
 "t":3581,
@@ -365274,7 +365285,7 @@ null
 "static":[
 [
 "call",
-4417
+4418
 ]
 ],
 "t":3601,
@@ -365532,7 +365543,7 @@ null
 "static":[
 [
 "instantiate+constructor",
-4421
+4422
 ]
 ],
 "t":3093,
@@ -385053,7 +385064,7 @@ null
 "static":[
 [
 "call",
-2397
+2398
 ]
 ],
 "t":1951,
@@ -385104,7 +385115,7 @@ null
 "static":[
 [
 "call",
-2398
+2399
 ]
 ],
 "t":2984,
@@ -385159,7 +385170,7 @@ null
 "static":[
 [
 "call",
-2399
+2400
 ]
 ],
 "t":3005,
@@ -385306,7 +385317,7 @@ null
 "static":[
 [
 "self",
-2454
+2455
 ]
 ],
 "t":1992,
@@ -385334,7 +385345,7 @@ null
 "static":[
 [
 "self",
-2455
+2456
 ]
 ],
 "t":1993,
@@ -385362,7 +385373,7 @@ null
 "static":[
 [
 "self",
-2457
+2458
 ]
 ],
 "t":1999,
@@ -385390,7 +385401,7 @@ null
 "static":[
 [
 "self",
-2467
+2468
 ]
 ],
 "t":1995,
@@ -385441,7 +385452,7 @@ null
 "static":[
 [
 "self",
-2471
+2472
 ]
 ],
 "t":1980,
@@ -385469,7 +385480,7 @@ null
 "static":[
 [
 "self",
-2472
+2473
 ]
 ],
 "t":1987,
@@ -385520,7 +385531,7 @@ null
 "static":[
 [
 "self",
-2478
+2479
 ]
 ],
 "t":1989,
@@ -385548,7 +385559,7 @@ null
 "static":[
 [
 "call",
-2479
+2480
 ]
 ],
 "t":2008,
@@ -385887,7 +385898,7 @@ null
 "static":[
 [
 "call",
-2495
+2496
 ]
 ],
 "t":2030,
@@ -385942,7 +385953,7 @@ null
 "static":[
 [
 "call",
-2496
+2497
 ]
 ],
 "t":2030,
@@ -385993,7 +386004,7 @@ null
 "static":[
 [
 "call",
-2498
+2499
 ]
 ],
 "t":1952,
@@ -386025,7 +386036,7 @@ null
 "static":[
 [
 "call",
-2499
+2500
 ]
 ],
 "t":2030,
@@ -386199,7 +386210,7 @@ null
 "static":[
 [
 "call",
-2509
+2510
 ]
 ],
 "t":2042,
@@ -386227,7 +386238,7 @@ null
 "static":[
 [
 "call",
-2510
+2511
 ]
 ],
 "t":2044,
@@ -386255,7 +386266,7 @@ null
 "static":[
 [
 "call",
-2511
+2512
 ]
 ],
 "t":2032,
@@ -386283,7 +386294,7 @@ null
 "static":[
 [
 "call",
-2512
+2513
 ]
 ],
 "t":2040,
@@ -386334,7 +386345,7 @@ null
 "static":[
 [
 "call",
-2513
+2514
 ]
 ],
 "t":2024,
@@ -386362,7 +386373,7 @@ null
 "static":[
 [
 "call",
-2514
+2515
 ]
 ],
 "t":2034,
@@ -386390,7 +386401,7 @@ null
 "static":[
 [
 "call",
-2515
+2516
 ]
 ],
 "t":2045,
@@ -386476,7 +386487,7 @@ null
 "static":[
 [
 "call",
-2522
+2523
 ]
 ],
 "t":2033,
@@ -386504,7 +386515,7 @@ null
 "static":[
 [
 "call",
-2523
+2524
 ]
 ],
 "t":2041,
@@ -386532,7 +386543,7 @@ null
 "static":[
 [
 "call",
-2524
+2525
 ]
 ],
 "t":2047,
@@ -386560,7 +386571,7 @@ null
 "static":[
 [
 "call",
-2525
+2526
 ]
 ],
 "t":2048,
@@ -386588,7 +386599,7 @@ null
 "static":[
 [
 "call",
-2526
+2527
 ]
 ],
 "t":2051,
@@ -386616,7 +386627,7 @@ null
 "static":[
 [
 "call",
-2527
+2528
 ]
 ],
 "t":2053,
@@ -386706,7 +386717,7 @@ null
 "static":[
 [
 "call",
-2530
+2531
 ]
 ],
 "t":2032,
@@ -386757,7 +386768,7 @@ null
 "static":[
 [
 "call",
-2532
+2533
 ]
 ],
 "t":2046,
@@ -386858,7 +386869,7 @@ null
 "static":[
 [
 "call",
-2537
+2538
 ]
 ],
 "t":2043,
@@ -386909,7 +386920,7 @@ null
 "static":[
 [
 "instantiate+constructor",
-2548
+2549
 ]
 ],
 "t":1979,
@@ -387098,7 +387109,7 @@ null
 "static":[
 [
 "call",
-2622
+2623
 ]
 ],
 "t":766,
@@ -387149,7 +387160,7 @@ null
 "static":[
 [
 "call",
-2628
+2629
 ]
 ],
 "t":2144,
@@ -387200,7 +387211,7 @@ null
 "static":[
 [
 "call",
-2629
+2630
 ]
 ],
 "t":3510,
@@ -387343,7 +387354,7 @@ null
 "static":[
 [
 "call",
-2634
+2635
 ]
 ],
 "t":2050,
@@ -387421,7 +387432,7 @@ null
 "static":[
 [
 "call",
-2637
+2638
 ]
 ],
 "t":2075,
@@ -387449,7 +387460,7 @@ null
 "static":[
 [
 "call",
-2638
+2639
 ]
 ],
 "t":2143,
@@ -387477,7 +387488,7 @@ null
 "static":[
 [
 "call",
-2639
+2640
 ]
 ],
 "t":2146,
@@ -388104,7 +388115,7 @@ null
 "static":[
 [
 "call",
-2650
+2651
 ]
 ],
 "t":2196,
@@ -388251,7 +388262,7 @@ null
 "static":[
 [
 "call",
-2715
+2716
 ]
 ],
 "t":1980,
@@ -388325,7 +388336,7 @@ null
 "static":[
 [
 "call",
-2719
+2720
 ]
 ],
 "t":2234,
@@ -388353,7 +388364,7 @@ null
 "static":[
 [
 "call",
-2720
+2721
 ]
 ],
 "t":3370,
@@ -388427,7 +388438,7 @@ null
 "static":[
 [
 "call",
-2721
+2722
 ]
 ],
 "t":2226,
@@ -388455,7 +388466,7 @@ null
 "static":[
 [
 "call",
-2722
+2723
 ]
 ],
 "t":2227,
@@ -388483,7 +388494,7 @@ null
 "static":[
 [
 "call",
-2723
+2724
 ]
 ],
 "t":2228,
@@ -388611,7 +388622,7 @@ null
 "static":[
 [
 "self",
-2730
+2731
 ]
 ],
 "t":2244,
@@ -388685,7 +388696,7 @@ null
 "static":[
 [
 "call",
-2735
+2736
 ]
 ],
 "t":2256,
@@ -388828,7 +388839,7 @@ null
 "static":[
 [
 "call",
-2740
+2741
 ]
 ],
 "t":2253,
@@ -388856,7 +388867,7 @@ null
 "static":[
 [
 "call",
-2741
+2742
 ]
 ],
 "t":2021,
@@ -388930,7 +388941,7 @@ null
 "static":[
 [
 "call",
-2742
+2743
 ]
 ],
 "t":2254,
@@ -388958,7 +388969,7 @@ null
 "static":[
 [
 "call",
-2743
+2744
 ]
 ],
 "t":2257,
@@ -389079,7 +389090,7 @@ null
 "static":[
 [
 "self",
-3946
+3947
 ]
 ],
 "t":2958,
@@ -389339,7 +389350,7 @@ null
 "static":[
 [
 "call",
-3954
+3955
 ]
 ],
 "t":3004,
@@ -389528,7 +389539,7 @@ null
 "static":[
 [
 "instantiate+constructor",
-3961
+3962
 ]
 ],
 "t":3352,
@@ -389772,7 +389783,7 @@ null
 "static":[
 [
 "call",
-4001
+4002
 ]
 ],
 "t":3099,
@@ -390011,7 +390022,7 @@ null
 "static":[
 [
 "call",
-4011
+4012
 ]
 ],
 "t":3068,
@@ -390039,7 +390050,7 @@ null
 "static":[
 [
 "self",
-4012
+4013
 ]
 ],
 "t":3107,
@@ -390278,7 +390289,7 @@ null
 "static":[
 [
 "instantiate+constructor",
-4034
+4035
 ]
 ],
 "t":3011,
@@ -390306,7 +390317,7 @@ null
 "static":[
 [
 "instantiate+constructor",
-4035
+4036
 ]
 ],
 "t":3022,
@@ -390357,7 +390368,7 @@ null
 "static":[
 [
 "instantiate+constructor",
-4036
+4037
 ]
 ],
 "t":3105,
@@ -390408,7 +390419,7 @@ null
 "static":[
 [
 "self",
-4037
+4038
 ]
 ],
 "t":3123,
@@ -390436,7 +390447,7 @@ null
 "static":[
 [
 "self",
-4038
+4039
 ]
 ],
 "t":3124,
@@ -390487,7 +390498,7 @@ null
 "static":[
 [
 "instantiate+constructor",
-4040
+4041
 ]
 ],
 "t":3222,
@@ -390584,7 +390595,7 @@ null
 "static":[
 [
 "call",
-4044
+4045
 ]
 ],
 "t":3322,
@@ -391007,7 +391018,7 @@ null
 "static":[
 [
 "call",
-4061
+4062
 ]
 ],
 "t":3145,
@@ -391256,7 +391267,7 @@ null
 "static":[
 [
 "call",
-4097
+4098
 ]
 ],
 "t":3213,
@@ -391309,7 +391320,7 @@ null
 "static":[
 [
 "call",
-4099
+4100
 ]
 ],
 "t":3210,
@@ -391338,7 +391349,7 @@ null
 "static":[
 [
 "self",
-4100
+4101
 ]
 ],
 "t":3178,
@@ -391375,7 +391386,7 @@ null
 "static":[
 [
 "call",
-4106
+4107
 ]
 ],
 "t":3215,
@@ -391404,7 +391415,7 @@ null
 "static":[
 [
 "self",
-4108
+4109
 ]
 ],
 "t":3198,
@@ -391481,7 +391492,7 @@ null
 "static":[
 [
 "call",
-4113
+4114
 ]
 ],
 "t":3210,
@@ -391510,7 +391521,7 @@ null
 "static":[
 [
 "call",
-4114
+4115
 ]
 ],
 "t":3211,
@@ -391539,7 +391550,7 @@ null
 "static":[
 [
 "self",
-4117
+4118
 ]
 ],
 "t":3189,
@@ -391616,7 +391627,7 @@ null
 "static":[
 [
 "call",
-4124
+4125
 ]
 ],
 "t":3210,
@@ -391717,7 +391728,7 @@ null
 "static":[
 [
 "call",
-4130
+4131
 ]
 ],
 "t":3214,
@@ -391929,7 +391940,7 @@ null
 "static":[
 [
 "super",
-4138
+4139
 ]
 ],
 "t":3230,
@@ -391957,7 +391968,7 @@ null
 "static":[
 [
 "instantiate+constructor",
-4139
+4140
 ]
 ],
 "t":3011,
@@ -391985,7 +391996,7 @@ null
 "static":[
 [
 "instantiate+constructor",
-4140
+4141
 ]
 ],
 "t":3022,
@@ -392036,7 +392047,7 @@ null
 "static":[
 [
 "override",
-4150
+4151
 ]
 ],
 "t":3223,
@@ -392064,7 +392075,7 @@ null
 "static":[
 [
 "override",
-4151
+4152
 ]
 ],
 "t":3224,
@@ -392460,7 +392471,7 @@ null
 "static":[
 [
 "call",
-4243
+4244
 ]
 ],
 "t":3348,
@@ -392534,7 +392545,7 @@ null
 "static":[
 [
 "call",
-4245
+4246
 ]
 ],
 "t":3349,
@@ -392562,7 +392573,7 @@ null
 "static":[
 [
 "call",
-4255
+4256
 ]
 ],
 "t":3365,
@@ -392594,7 +392605,7 @@ null
 "static":[
 [
 "call",
-4257
+4258
 ]
 ],
 "t":3366,
@@ -392626,7 +392637,7 @@ null
 "static":[
 [
 "call",
-4258
+4259
 ]
 ],
 "t":3368,
@@ -392658,7 +392669,7 @@ null
 "static":[
 [
 "call",
-4259
+4260
 ]
 ],
 "t":3370,
@@ -392755,7 +392766,7 @@ null
 "static":[
 [
 "call",
-4357
+4358
 ]
 ],
 "t":2959,
@@ -392806,7 +392817,7 @@ null
 "static":[
 [
 "call",
-4358
+4359
 ]
 ],
 "t":3125,
@@ -392949,7 +392960,7 @@ null
 "static":[
 [
 "instantiate+constructor",
-4364
+4365
 ]
 ],
 "t":3701,
@@ -393069,7 +393080,7 @@ null
 "static":[
 [
 "instantiate+constructor",
-4416
+4417
 ]
 ],
 "t":3581,
@@ -393097,7 +393108,7 @@ null
 "static":[
 [
 "call",
-4417
+4418
 ]
 ],
 "t":3601,
@@ -393148,7 +393159,7 @@ null
 "static":[
 [
 "call",
-4419
+4420
 ]
 ],
 "t":3602,
@@ -393337,7 +393348,7 @@ null
 "static":[
 [
 "call",
-4508
+4509
 ]
 ],
 "t":3068,
@@ -393411,7 +393422,7 @@ null
 "static":[
 [
 "call",
-4509
+4510
 ]
 ],
 "t":3414,
@@ -399336,7 +399347,7 @@ null
 "static":[
 [
 "self",
-3724
+3725
 ]
 ],
 "t":2870,
@@ -399388,7 +399399,7 @@ null
 "static":[
 [
 "self",
-3727
+3728
 ]
 ],
 "t":2862,
@@ -399487,7 +399498,7 @@ null
 "static":[
 [
 "call",
-3733
+3734
 ]
 ],
 "t":2874,
@@ -399515,7 +399526,7 @@ null
 "static":[
 [
 "call",
-3849
+3850
 ]
 ],
 "t":375,
@@ -399543,7 +399554,7 @@ null
 "static":[
 [
 "call",
-3851
+3852
 ]
 ],
 "t":2915,
@@ -399571,7 +399582,7 @@ null
 "static":[
 [
 "instantiate+constructor",
-3852
+3853
 ]
 ],
 "t":357,
@@ -399599,7 +399610,7 @@ null
 "static":[
 [
 "instantiate+constructor",
-3853
+3854
 ]
 ],
 "t":362,
@@ -399627,7 +399638,7 @@ null
 "static":[
 [
 "call",
-3857
+3858
 ]
 ],
 "t":2915,
@@ -399701,7 +399712,7 @@ null
 "static":[
 [
 "instantiate+constructor",
-3865
+3866
 ]
 ],
 "t":148,
@@ -399729,7 +399740,7 @@ null
 "static":[
 [
 "instantiate+constructor",
-3866
+3867
 ]
 ],
 "t":192,
@@ -399807,7 +399818,7 @@ null
 "static":[
 [
 "call",
-3867
+3868
 ]
 ],
 "t":2915,
@@ -399835,7 +399846,7 @@ null
 "static":[
 [
 "call",
-3868
+3869
 ]
 ],
 "t":2918,
@@ -399863,7 +399874,7 @@ null
 "static":[
 [
 "call",
-3869
+3870
 ]
 ],
 "t":2921,
@@ -399891,7 +399902,7 @@ null
 "static":[
 [
 "instantiate+constructor",
-3871
+3872
 ]
 ],
 "t":453,
@@ -399919,7 +399930,7 @@ null
 "static":[
 [
 "call",
-3872
+3873
 ]
 ],
 "t":2914,
@@ -399947,7 +399958,7 @@ null
 "static":[
 [
 "call",
-3873
+3874
 ]
 ],
 "t":2916,
@@ -399975,7 +399986,7 @@ null
 "static":[
 [
 "call",
-3874
+3875
 ]
 ],
 "t":2915,
@@ -400003,7 +400014,7 @@ null
 "static":[
 [
 "call",
-3876
+3877
 ]
 ],
 "t":3131,
@@ -400031,7 +400042,7 @@ null
 "static":[
 [
 "self",
-3946
+3947
 ]
 ],
 "t":2958,
@@ -400182,7 +400193,7 @@ null
 "static":[
 [
 "call",
-4106
+4107
 ]
 ],
 "t":3215,
@@ -400210,7 +400221,7 @@ null
 "static":[
 [
 "self",
-4108
+4109
 ]
 ],
 "t":3198,
@@ -400238,7 +400249,7 @@ null
 "static":[
 [
 "self",
-4111
+4112
 ]
 ],
 "t":3195,
@@ -400312,7 +400323,7 @@ null
 "static":[
 [
 "call",
-4113
+4114
 ]
 ],
 "t":3210,
@@ -400340,7 +400351,7 @@ null
 "static":[
 [
 "call",
-4114
+4115
 ]
 ],
 "t":3211,
@@ -400391,7 +400402,7 @@ null
 "static":[
 [
 "call",
-4115
+4116
 ]
 ],
 "t":3212,
@@ -400442,7 +400453,7 @@ null
 "static":[
 [
 "call",
-4116
+4117
 ]
 ],
 "t":3212,
@@ -400470,7 +400481,7 @@ null
 "static":[
 [
 "self",
-4117
+4118
 ]
 ],
 "t":3189,
@@ -400498,7 +400509,7 @@ null
 "static":[
 [
 "call",
-4119
+4120
 ]
 ],
 "t":2961,
@@ -400572,7 +400583,7 @@ null
 "static":[
 [
 "call",
-4130
+4131
 ]
 ],
 "t":3214,
@@ -400600,7 +400611,7 @@ null
 "static":[
 [
 "call",
-4178
+4179
 ]
 ],
 "t":3276,
@@ -400628,7 +400639,7 @@ null
 "static":[
 [
 "call",
-4179
+4180
 ]
 ],
 "t":3284,
@@ -400660,7 +400671,7 @@ null
 "static":[
 [
 "call",
-4182
+4183
 ]
 ],
 "t":3313,
@@ -400711,7 +400722,7 @@ null
 "static":[
 [
 "call",
-4186
+4187
 ]
 ],
 "t":3308,
@@ -400739,7 +400750,7 @@ null
 "static":[
 [
 "call",
-4189
+4190
 ]
 ],
 "t":3283,
@@ -400767,7 +400778,7 @@ null
 "static":[
 [
 "self",
-4190
+4191
 ]
 ],
 "t":3291,
@@ -400818,7 +400829,7 @@ null
 "static":[
 [
 "call",
-4199
+4200
 ]
 ],
 "t":3313,
@@ -419959,12 +419970,12 @@ null
 },
 [
 [
-346,
+347,
 "unresolved",
 "h.sum"
 ],
 [
-346,
+347,
 "unresolved",
 "(h * h).sum"
 ]
@@ -419984,22 +419995,10 @@ null
 ],
 "1669":[
 {
-"builtin":4,
-"external":3,
-"unresolved":2
+"builtin":3,
+"external":4
 },
-[
-[
-177,
-"unresolved",
-"fits.all"
-],
-[
-177,
-"unresolved",
-"fits.argmin"
-]
-]
+[]
 ],
 "1670":[
 {
@@ -420009,7 +420008,7 @@ null
 },
 [
 [
-163,
+164,
 "unresolved",
 "chain.append"
 ]
@@ -420023,22 +420022,22 @@ null
 },
 [
 [
-131,
+132,
 "unresolved",
 "(np.diff(t) \u003c 0).any"
 ],
 [
-131,
+132,
 "unresolved",
 "np.isfinite(t).all"
 ],
 [
-141,
+142,
 "unresolved",
 "many.argmax"
 ],
 [
-140,
+141,
 "unresolved",
 "many.max"
 ]
@@ -420051,7 +420050,7 @@ null
 },
 [
 [
-226,
+227,
 "unresolved",
 "np.abs(f).max"
 ]
@@ -420064,12 +420063,12 @@ null
 },
 [
 [
-275,
+276,
 "unresolved",
 "(h * h).sum"
 ],
 [
-279,
+280,
 "unresolved",
 "(h[shift:] * h[:m - shift]).sum"
 ]
@@ -420082,22 +420081,22 @@ null
 },
 [
 [
-403,
+406,
 "unresolved",
 "sel.get"
 ],
 [
-407,
+410,
 "unresolved",
 "sel.get"
 ],
 [
-414,
+417,
 "unresolved",
 "sel['frequency'].get"
 ],
 [
-418,
+421,
 "unresolved",
 "role.items"
 ]
@@ -420117,17 +420116,17 @@ null
 },
 [
 [
-209,
-"unresolved",
-"sel.get"
-],
-[
 210,
 "unresolved",
 "sel.get"
 ],
 [
-212,
+211,
+"unresolved",
+"sel.get"
+],
+[
+213,
 "unresolved",
 "part.get"
 ]
@@ -420139,12 +420138,12 @@ null
 },
 [
 [
-217,
+218,
 "unresolved",
 "sel.get"
 ],
 [
-217,
+218,
 "unresolved",
 "sel.get"
 ]
@@ -420157,7 +420156,7 @@ null
 },
 [
 [
-110,
+111,
 "unresolved",
 "np.asarray(times, dtype=np.float64).tobytes"
 ]
@@ -420171,17 +420170,17 @@ null
 },
 [
 [
-246,
+247,
 "unresolved",
 "h.sum"
 ],
 [
-246,
+247,
 "unresolved",
 "B.sum"
 ],
 [
-249,
+250,
 "unresolved",
 "h.sum"
 ]
@@ -420200,7 +420199,7 @@ null
 },
 [
 [
-94,
+95,
 "unresolved",
 "times.tobytes"
 ]
@@ -420213,22 +420212,22 @@ null
 },
 [
 [
-259,
+260,
 "unresolved",
 "np.cos(2 * math.pi * dt * own[own != 0][:, None] * k).sum"
 ],
 [
-261,
+262,
 "unresolved",
 "row.mean"
 ],
 [
-262,
+263,
 "unresolved",
 "h.sum"
 ],
 [
-262,
+263,
 "unresolved",
 "h.sum"
 ]
@@ -420242,17 +420241,17 @@ null
 },
 [
 [
-84,
+85,
 "unresolved",
 "np.abs(times - times[0] - step * np.arange(times.size)).max"
 ],
 [
-86,
+87,
 "unresolved",
 "d.min"
 ],
 [
-86,
+87,
 "unresolved",
 "d.max"
 ]
@@ -420266,7 +420265,7 @@ null
 },
 [
 [
-119,
+120,
 "unresolved",
 "', '.join"
 ]
@@ -420280,7 +420279,7 @@ null
 },
 [
 [
-102,
+103,
 "unresolved",
 "np.asarray(times, dtype=np.float64).tobytes"
 ]
@@ -420292,7 +420291,7 @@ null
 },
 [
 [
-221,
+222,
 "unresolved",
 "sel['frequency'].get"
 ]
@@ -420312,22 +420311,22 @@ null
 },
 [
 [
-362,
+363,
 "unresolved",
 "t.get"
 ],
 [
-362,
+363,
 "unresolved",
 "t.get"
 ],
 [
-368,
+371,
 "unresolved",
 "sel.get"
 ],
 [
-369,
+372,
 "unresolved",
 "sel.get"
 ]
