@@ -294,7 +294,7 @@ def description(s, plan, head=True) -> str:
         parts.append("interpolated first" + f", then {then}" * (not s.periodic))
     parts += [f"only {range_text(s, c)}" for c in ("latitude", "longitude", "vertical") if s.cut(c)]
     if plan is not None and s.q.formed:        # what the sums were made of
-        parts += [n for n in plan.notes if n.startswith(("w ", "∂z")) or s.q.plane]
+        parts += [n for n in plan.notes if n.startswith(("without ∂z", "∂z")) or s.q.plane]
     if s.quantity == "mass_streamfunction" and s.info.vertical in SURFACES:
         parts.append(f"of the flow above each σ surface, drawn at its mean {s.info.vertical}")
     if s.periodic:

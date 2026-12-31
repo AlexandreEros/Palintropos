@@ -46,7 +46,7 @@ class Lines:
 
 
 LINES = {
-    "zeta": Lines(CONTOURS, "Streamfunction contours", ("psi",), "the rotational wind follows them"),
+    "zeta": Lines(CONTOURS, "Streamfunction contours", ("psi",), "rotational wind"),
     "delta": Lines(STREAMLINES, "Conservative wind", ("u_div", "v_div"),
                    "conservative wind ∇χ, the part of the wind that carries the divergence"),
     "geopotential": Lines(CONTOURS, "Height contours", ()),

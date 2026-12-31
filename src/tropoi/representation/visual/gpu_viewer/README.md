@@ -197,7 +197,7 @@ A run stores no vertical velocity. These quantities are formed on the GPU from i
   σ) or a range, over which the flow is integrated. The transports through the edges of a grid of cells are split by Helmholtz, and ψ belongs to
   the part without divergence. The other part is where air enters or leaves the plane, and it can be large: a slice
   of longitude cuts through winds that blow across it. "Solenoidal" depends on what counts as a length; here a dφ, a cos φ dλ and
-  H dσ/σ, with one scale height H for the run.
+  H dσ/σ, with one scale height H for the run. The line above the plot names the open sides.
 - **Sides.** At a closed side no solenoidal flow crosses; an open one it is free to cross. The top and the ground start closed, the
   cuts of a range open. A pole is always closed, and a whole circle has no sides. The menus of the lines and of the coordinates change them, and `--sides vertical=open,closed`.
 - Choosing Ψ or ψ on a plot that is no such plane changes the axes, and says so; the next quantity gets the earlier ones back.
@@ -326,7 +326,8 @@ The icon carries the identity, so they can be told apart without colour; it stay
 turned label of the vertical axis. The colours are never used inside the plot, where colour is a
 value. Icons are in [`icons.py`](icons.py), colours in [`theme.py`](theme.py).
 
-**Ranges.** The menu of a coordinate on an axis has two knobs for the part that is shown; saved grids show the whole. A reduced σ, latitude or longitude has them too: the mean,
+**Ranges.** The menu of a coordinate on an axis has two knobs for the part that is shown; saved grids show the whole.
+A range stays with its coordinate from one role to the next, as that of time does, and the line above the plot names it. A reduced σ, latitude or longitude has them too: the mean,
 minimum or maximum covers only the native samples between them (ends
 included), and the coloured part of the slider shows which. The row gives the
 count, e.g. "33 of 64 nodes". A longitude range runs eastward from the

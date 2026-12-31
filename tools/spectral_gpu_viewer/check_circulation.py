@@ -234,7 +234,7 @@ def check_planes(info, arch, eng, ctx, log):
                     into += plane(eng, sel, points, quantity=quantity)
             psi, p = coarse
             log(f"{quantity}, {name.replace('_', ' ')}: {psi.min():.4g} to {psi.max():.4g} {p.q.units}; twice as fine changes it by at most "
-                f"{np.abs(fine[0] - psi).max():.3g}; solenoidal share {share(eng, p):.4f}; {'; '.join(p.notes[:2])}")
+                f"{np.abs(fine[0] - psi).max():.3g}; solenoidal share {share(eng, p):.4f}; {'; '.join(p.details[:2])}")
 
 
 def check_placed(info, eng, log):

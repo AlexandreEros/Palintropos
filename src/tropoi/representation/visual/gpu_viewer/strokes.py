@@ -477,7 +477,7 @@ class LineLayer:
             self.splat(S, wrap)
             self.ink(rgba, over, 0.55)
         self.flow = W                       # for the checks
-        return f"Streamlines: {'mean of the ' if means else ''}wind in this plane, ({', '.join(s for _, s in rates)})", None
+        return f"Streamlines: {'mean ' if means else ''}wind ({', '.join(s for _, s in rates)})", None
 
     def rate(self, sel, lay, a, interpolate_time, wind=("u", "v")):
         """(how fast the wind moves a parcel along the axis ``a``, in pixels a second at every pixel; the symbol of that component)."""

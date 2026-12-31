@@ -121,16 +121,16 @@ def _tendency(info, plan, sel):
     """(taps in time of ∂/∂t for each sample of ``plan``, what to say of them); None where the states cannot tell it."""
     times, t = info.times, sel["time"]
     if times.size < 2:
-        return None, "w without ∂z/∂t: the run holds one state"
+        return None, "without ∂z/∂t: one state"
     if t["role"] == "reduce" and t.get("op", "mean") == "mean" and (last := int(t.get("last", times.size - 1))) > (first := int(t.get("first", 0))):
         n, span = plan.tptr.size - 1, times[last] - times[first]
         taps = (np.arange(n + 1) * 2, np.tile([first, last], n), np.tile([-1.0 / span, 1.0 / span], n))
-        return taps, "∂z/∂t of the mean: the change from the first state to the last"
+        return taps, "∂z/∂t from the ends"
     used = np.unique(plan.ts)
     near = np.unique(np.clip(np.concatenate([used - 1, used, used + 1]), 0, times.size - 1))
     dt, day = float(np.diff(times[near]).max()), solar_day(info.sky)
     if day is not None and dt >= day / 2:
-        return None, f"w without ∂z/∂t: the states are {dt / day:.2g} solar days apart and cannot tell a day's change"
+        return None, f"without ∂z/∂t: states {dt / day:.2g} solar days apart"
     base = max(int(near[0]) - 1, 0)                  # the states the differences reach, not the whole run
     D = derivative(times[base:int(near[-1]) + 2])
     ptr, ts, tw = [0], [], []
@@ -140,7 +140,7 @@ def _tendency(info, plan, sel):
         ts, tw = ts + (hit + base).tolist(), tw + row[hit].tolist()
         ptr.append(len(ts))
     x = 2 * math.pi * dt / day if day else 0.0
-    said = "∂z/∂t from states " + (f"{day / dt:.3g} to a solar day ({100 * math.sin(x) / x:.0f} % of a daily cycle)" if day else "beside this one")
+    said = "∂z/∂t from states " + (f"{day / dt:.3g} to a solar day ({100 * math.sin(x) / x:.0f} % of a daily cycle)" if day else "nearby")
     return (ptr, ts, tw), said
 
 
@@ -186,7 +186,7 @@ def make_plan(info, sel, points=None, interpolate_time=False, terms=_Column.term
     c = _Column(parts, None, tuple(n for n in names if n.startswith("terrain")), kind, cos=np.sqrt(1 - parts["v"].lat_x ** 2), terms=terms)
     coords, faces = dict(base.coords), info.interfaces
     if "thickness" in parts:
-        taps, said = _tendency(info, base, sel) if "tendency" in terms else (None, "w without ∂z/∂t")
+        taps, said = _tendency(info, base, sel) if "tendency" in terms else (None, "without ∂z/∂t")
         c.notes.append(said)
         if taps is None:
             del parts["thickness"]

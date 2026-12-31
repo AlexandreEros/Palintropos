@@ -59,6 +59,7 @@ class _PlanePlan:
     column: None = None
     grid: object = None                # the :class:`_Grid`, and the transports, for the checks
     along: tuple = ()
+    details: list = field(default_factory=list)            # the rest of what it was made with, too long for the line above a plot
 
 
 @dataclass
@@ -313,7 +314,13 @@ def evaluate(eng, sel, points=None, interpolate_time=False):
     for c in SPACE:
         r = sel[c]["role"]
         coords[c] = CoordPlan(r, n=out[c].size, positions=out[c]) if c in out else CoordPlan(r, op="mean" if r == "reduce" else None, positions=g.points)
-    return V, _PlanePlan(q, coords, _notes(sel, g, kind), part.tptr, grid=g, along=along)
+    return V, _PlanePlan(q, coords, _open_sides(g), part.tptr, grid=g, along=along, details=_notes(sel, g, kind))
+
+
+def _open_sides(g) -> list:
+    """The sides the flow is free to cross; nothing to say of closed ones."""
+    out = [name for c, ends in ((g.one, g.ends[0]), (g.two, g.ends[1])) for name, end in zip(SIDES[c], ends) if end == OPEN]
+    return ["open: " + ", ".join(out)] if out else []
 
 
 def _notes(sel, g, kind) -> list:
