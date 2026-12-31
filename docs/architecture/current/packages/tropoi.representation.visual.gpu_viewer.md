@@ -13,7 +13,7 @@ Index: [all packages](../index.md) · parent [`tropoi.representation.visual`](tr
 | `tropoi.representation.visual.gpu_viewer.canvas` | code | `Canvas` | – |
 | `tropoi.representation.visual.gpu_viewer.card` | code | `Card`, `_Memory` | `notice`, `wait` |
 | `tropoi.representation.visual.gpu_viewer.cascade` | code | `Earlier`, `Flux` | `bars`, `by_degree`, `colours`, `guides`, `history`, `marks`, `paint`, `panels`, `scaled`, `shown`, `stroke`, `time_axis` |
-| `tropoi.representation.visual.gpu_viewer.catalog` | code | `Coordinate`, `Quantity`, `SelectionError`, `Spectrum` | `available`, `coordinates`, `directed`, `has_vertical`, `in_range`, `layer_weights`, `round_parallels`, `unavailable`, `waves` |
+| `tropoi.representation.visual.gpu_viewer.catalog` | code | `Coordinate`, `Quantity`, `SelectionError`, `Spectrum` | `available`, `coordinates`, `directed`, `has_vertical`, `in_range`, `layer_weights`, `no_anomaly`, `round_parallels`, `unavailable`, `waves` |
 | `tropoi.representation.visual.gpu_viewer.clock` | code | `Clock`, `Sky`, `Unit` | `configuration_of`, `read_time`, `sky_of` |
 | `tropoi.representation.visual.gpu_viewer.contours` | code | – | `bar`, `bar_ticks`, `bitmap`, `centred`, `colour`, `ink`, `sheet_shape`, `stamp` |
 | `tropoi.representation.visual.gpu_viewer.controls` | code | `Controls` | `session` |
@@ -353,6 +353,7 @@ classDiagram
     c_tropoi_orepresentation_ovisual_ogpu__viewer_ocontrols_oControls : +click()
     c_tropoi_orepresentation_ovisual_ogpu__viewer_ocontrols_oControls : +commit()
     c_tropoi_orepresentation_ovisual_ogpu__viewer_ocontrols_oControls : +disp()
+    c_tropoi_orepresentation_ovisual_ogpu__viewer_ocontrols_oControls : +do#95;anomaly()
     c_tropoi_orepresentation_ovisual_ogpu__viewer_ocontrols_oControls : +do#95;archive()
     c_tropoi_orepresentation_ovisual_ogpu__viewer_ocontrols_oControls : +do#95;blend()
     c_tropoi_orepresentation_ovisual_ogpu__viewer_ocontrols_oControls : +do#95;contours()
@@ -425,7 +426,9 @@ classDiagram
     c_tropoi_orepresentation_ovisual_ogpu__viewer_oengine_oEngine : +#95;orders()
     c_tropoi_orepresentation_ovisual_ogpu__viewer_oengine_oEngine : +#95;parallels()
     c_tropoi_orepresentation_ovisual_ogpu__viewer_oengine_oEngine : +#95;parameters()
+    c_tropoi_orepresentation_ovisual_ogpu__viewer_oengine_oEngine : +#95;prepared()
     c_tropoi_orepresentation_ovisual_ogpu__viewer_oengine_oEngine : +#95;red()
+    c_tropoi_orepresentation_ovisual_ogpu__viewer_oengine_oEngine : +#95;samples()
     c_tropoi_orepresentation_ovisual_ogpu__viewer_oengine_oEngine : +#95;setup()
     c_tropoi_orepresentation_ovisual_ogpu__viewer_oengine_oEngine : +#95;source()
     c_tropoi_orepresentation_ovisual_ogpu__viewer_oengine_oEngine : +#95;spatial()
@@ -632,6 +635,7 @@ classDiagram
     c_tropoi_orepresentation_ovisual_ogpu__viewer_ostate_oState : +coord()
     c_tropoi_orepresentation_ovisual_ogpu__viewer_ostate_oState : +coords()
     c_tropoi_orepresentation_ovisual_ogpu__viewer_ostate_oState : +copy()
+    c_tropoi_orepresentation_ovisual_ogpu__viewer_ostate_oState : +departs
     c_tropoi_orepresentation_ovisual_ogpu__viewer_ostate_oState : +directed
     c_tropoi_orepresentation_ovisual_ogpu__viewer_ostate_oState : +dt
     c_tropoi_orepresentation_ovisual_ogpu__viewer_ostate_oState : +frac()
@@ -648,6 +652,7 @@ classDiagram
     c_tropoi_orepresentation_ovisual_ogpu__viewer_ostate_oState : +log
     c_tropoi_orepresentation_ovisual_ogpu__viewer_ostate_oState : +mass#95;applies()
     c_tropoi_orepresentation_ovisual_ogpu__viewer_ostate_oState : +name()
+    c_tropoi_orepresentation_ovisual_ogpu__viewer_ostate_oState : +no#95;anomaly()
     c_tropoi_orepresentation_ovisual_ogpu__viewer_ostate_oState : +no#95;periods()
     c_tropoi_orepresentation_ovisual_ogpu__viewer_ostate_oState : +not#95;on()
     c_tropoi_orepresentation_ovisual_ogpu__viewer_ostate_oState : +pause()
@@ -663,6 +668,7 @@ classDiagram
     c_tropoi_orepresentation_ovisual_ogpu__viewer_ostate_oState : +role
     c_tropoi_orepresentation_ovisual_ogpu__viewer_ostate_oState : +scalar()
     c_tropoi_orepresentation_ovisual_ogpu__viewer_ostate_oState : +selection()
+    c_tropoi_orepresentation_ovisual_ogpu__viewer_ostate_oState : +set#95;anomaly()
     c_tropoi_orepresentation_ovisual_ogpu__viewer_ostate_oState : +set#95;band()
     c_tropoi_orepresentation_ovisual_ogpu__viewer_ostate_oState : +set#95;domain()
     c_tropoi_orepresentation_ovisual_ogpu__viewer_ostate_oState : +set#95;frac()

@@ -203,6 +203,8 @@ class Frames:
         if d["mode"] == "manual":
             return d["manual"]
         active = s.track
+        if active is None and not s.waves and not s.periodic:       # nothing moves: the frame is the whole range, and exact
+            return None
         cs = coordinates(sel)
         persp = (st["archive"], sel["quantity"], active, options(sel), s.info.vertical) + tuple(
             (c, sel[c]["role"], sel[c].get("op"), sel[c].get("first"), sel[c].get("last"),
@@ -402,7 +404,7 @@ def render_png(info, sel, out, layout="strided", size=(948, 474), sigma_scale="l
                                 typical_heights(*eng.level_geopotential()[:2], info.gravity))
     lay = display.build(view, sel, pw, ph, sigma_scale=sigma_scale)
     vals, plan = eng.evaluate(sel, lay["points"])
-    signed, dev = plan.q.signed, lambda k: [cp.asarray(a) for a in lay[k]]
+    signed, dev = plan.q.signed or "anomaly" in sel, lambda k: [cp.asarray(a) for a in lay[k]]
     rgba = cp.empty((ph, pw), dtype=cp.uint32)
     sheet = cp.empty(contours.sheet_shape(pw, ph), dtype=cp.int32)
     lut_h = colour_map(colours(sel["quantity"], signed, waves(sel)))

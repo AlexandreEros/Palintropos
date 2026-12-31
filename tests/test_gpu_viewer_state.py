@@ -18,9 +18,10 @@ import pytest
 from tropoi.cli.main import main
 from tropoi.representation.visual.gpu_viewer import launch
 from tropoi.representation.visual.gpu_viewer.archive import describe
-from tropoi.representation.visual.gpu_viewer.catalog import COORDS, NATIVE
+from tropoi.representation.visual.gpu_viewer.catalog import COORDS, NATIVE, NOT_SPECTRAL, ZONAL, available, round_parallels
 from tropoi.representation.visual.gpu_viewer.opening import Opening
-from tropoi.representation.visual.gpu_viewer.state import NO_SLICE, ROLE_BUTTONS, State
+from tropoi.representation.visual.gpu_viewer.state import EDDIES, NO_SLICE, ROLE_BUTTONS, State
+from tropoi.representation.visual.gpu_viewer.wording import title, units
 
 EXAMPLES = Path(__file__).resolve().parents[1] / "examples"
 W5, BEN2 = EXAMPLES / "W5.trop", EXAMPLES / "THAI-Ben2-3d.trop"
@@ -385,3 +386,69 @@ def test_a_run_without_quadrature_has_no_horizontal_mean(w5):
     new = State(bare)
     new.keep(s)
     assert new.role["longitude"] == "slice" and new.track == "time"
+
+
+# -- zonal anomalies and the products of them --------------------------------------------
+
+def test_the_zonal_anomaly_is_a_choice_that_every_field_on_a_grid_keeps(s):
+    s.set_quantity("temperature")
+    assert not s.signed and "anomaly" not in s.selection()
+    assert s.set_anomaly(True) == "" and s.signed and s.selection()["anomaly"] == ZONAL
+    assert title(s) == ("Air temperature, zonal anomaly", "T′") and units(s) == "K"
+    for q in s.quantities():
+        s.set_quantity(q.id)
+        assert ("anomaly" in s.selection()) == (q.id not in EDDIES), q.id
+        assert s.signed == (q.id not in ("eddy_kinetic_energy", "eddy_temperature_variance")), q.id
+    s.set_quantity("temperature")
+    other = State(s.archive)
+    other.keep(s)
+    assert other.departs, "the next run is shown the same way"
+    s.set_domain("spectral")
+    assert "order 0" in s.no_anomaly() and "anomaly" not in s.selection()
+    s.set_domain("grid")
+    assert s.departs, "back on the grid it is there again"
+
+
+@pytest.mark.parametrize("quantity", ["temperature", *EDDIES])
+def test_departures_from_the_zonal_mean_stay_on_native_levels(s, quantity):
+    """On a pressure surface a parallel can meet the ground, where it has no mean."""
+    s.ps, s.heights = (4e4, 1.2e5, 1e5), (0.0, 5e4, tuple(np.linspace(5e4, 0, s.archive.nlev)))
+    s.set_quantity("temperature")
+    s.set_vertical("pressure")
+    assert s.info.vertical == "pressure"
+    if quantity == "temperature":
+        assert "ground" in s.set_anomaly(True)
+    else:
+        s.set_quantity(quantity)
+    assert s.info.vertical == "σ" and "ground" in s.not_on("pressure") and "ground" in s.set_vertical("height")
+    s.set_anomaly(False)
+    s.set_quantity("temperature")
+    assert s.info.vertical == "pressure", "the choice waits for the next quantity that has it"
+
+
+def test_eddy_quantities_follow_from_what_a_run_stores(ben2, w5):
+    assert [q.id for q in available(ben2) if q.eddy] == list(EDDIES)
+    assert [q.id for q in available(w5) if q.eddy] == ["eddy_momentum_flux", "eddy_kinetic_energy"], "a shallow layer has winds"
+    cold = replace(ben2, fields={k: v for k, v in ben2.fields.items() if k != "temperature"})
+    assert [q.id for q in available(cold) if q.eddy] == ["eddy_momentum_flux", "eddy_kinetic_energy"]
+    for q in EDDIES:                           # none has coefficients: a spectrum says what does
+        assert q in NOT_SPECTRAL and round_parallels(q) == NOT_SPECTRAL[q]
+
+
+@pytest.mark.parametrize("quantity", ["u", "temperature", *EDDIES])
+def test_a_climate_section_is_an_ordinary_plot(seen, quantity):
+    """Latitude by σ, with means over longitude and a range of time: no view of its own."""
+    assert main(["viewer", str(BEN2), "--quantity", quantity, "--x", "latitude", "--y", "vertical", "--mean", "longitude",
+                 "--mean", "time=4:20"]) == 0
+    sel = seen["state"].selection()
+    assert sel == dict(quantity=quantity, time=dict(role="reduce", op="mean", first=4, last=20), vertical=dict(role="y"),
+                       latitude=dict(role="x"), longitude=dict(role="reduce", op="mean"))
+
+
+def test_the_command_line_opens_an_anomaly_or_says_why_not(seen, capsys):
+    assert main(["viewer", str(BEN2), "--quantity", "wind_speed", "--anomaly", "--slice", "vertical=0.5"]) == 0
+    assert seen["state"].selection()["anomaly"] == ZONAL
+    for words, why in ((["--quantity", "eddy_heat_flux"], "already"), (["--quantity", "temperature", "--x", "degree"], "order 0"),
+                       (["--quantity", "temperature", "--slice", "pressure=500hPa"], "ground")):
+        assert main(["viewer", str(BEN2), "--anomaly", *words]) != 0
+        assert why in capsys.readouterr().err
