@@ -481,7 +481,7 @@ class SemiImplicitLeapfrogStepper:
     without batched transforms, and steppers without ``model`` use the array
     form below, the reference.
 
-    ``precision`` (experimental; SEMI_IMPLICIT.md §11): ``"mixed"`` runs the
+    ``precision`` (SEMI_IMPLICIT.md §11): ``"mixed"`` runs the
     transforms and column terms of the leapfrog steps in FP32, ``"single"`` also
     the state and its update. It needs the native step and is refused without it.
     The RK4 startup and the terms' own evaluations stay in FP64.

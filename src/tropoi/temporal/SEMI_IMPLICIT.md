@@ -319,10 +319,12 @@ form. A continuation of a run made before this step (`--continue-from`) therefor
 differ in the last digits and stops there, as after any numerical change; `--fork-from` starts from the
 same checkpoint.
 
-## 11. The native step in FP32 (experimental)
+## 11. The native step in FP32
 
-`integration.precision` chooses the arithmetic of the native step. `"double"` is the default and is
-left out of a configuration's canonical form, so recorded hashes stand.
+`integration.precision` chooses the arithmetic of the native step. The default, `"auto"`, is `"single"` for
+configurations validated in it (Held–Suarez up to T42L20 on the fine lat-lon grid) and `"double"` otherwise. It is
+resolved once, when the configuration is made: the configuration, its hash and the checkpoints hold the resolved value,
+and the capsule records both. `"double"` is left out of the canonical form, so a file without the key is FP64.
 
 | `precision` | Spectral state, implicit solve, damping, filter | Transforms and column terms |
 | --- | --- | --- |

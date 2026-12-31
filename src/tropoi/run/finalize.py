@@ -400,6 +400,8 @@ def _metadata(run_dir: Path, plan: _Plan, document: dict, kept: bool) -> dict:
         execution_sha256=experiment.get("execution_sha256"),
         config_sha256=source.get("config_sha256"),
         invocation=original, later_invocations=later, configuration=config,
+        precision=experiment.get("precision")
+        or {"requested": None, "resolved": config.get("precision", "double")},
         fork=load_fork(run_dir), code=source.get("git"), horizontal=horizontal,
         vertical=view["axes"].get("vertical"), substrate=view["axes"].get("substrate"),
         constants=constants, physics_datasets=source.get("physics_datasets"),

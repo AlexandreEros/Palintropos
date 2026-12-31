@@ -1,10 +1,10 @@
 # The native leapfrog step in FP32 (T4, 30 December 2026)
 
-**Experimental and opt-in.** `integration.precision` = `"mixed"` or `"single"` runs the native
+**The evidence for FP32 Held–Suarez.** `integration.precision` = `"mixed"` or `"single"` runs the native
 leapfrog step in FP32, holding T and ln pₛ as anomalies around FP64 references, and holds the atmosphere's
 mass. The equations are in
-[SEMI_IMPLICIT.md §11](../../../src/tropoi/temporal/SEMI_IMPLICIT.md#11-the-native-step-in-fp32-experimental).
-The default, `"double"`, is the step of `main` (`f12f15c`), bit for bit: 40 steps in each of seven test
+[SEMI_IMPLICIT.md §11](../../../src/tropoi/temporal/SEMI_IMPLICIT.md#11-the-native-step-in-fp32).
+`"double"` was the step of `main` (`f12f15c`) when this was measured, bit for bit: 40 steps in each of seven test
 configurations on an MX110 ([`default_bitwise.py`](default_bitwise.py), `raw/default-bitwise-*.txt`).
 
 **Two versions of the code.** The mass fixer is measured under
@@ -29,7 +29,8 @@ ln pₛ in Ben 2.
 6. The two modes are not interchangeable: `single` has 8–10 times the temperature error of `mixed`
    in one step.
 
-No criterion for accepting a precision has been set by the owner, so nothing here is a PASS.
+No criterion for accepting a precision was set when this was measured, so nothing here is a PASS. On 31 December 2026
+the owner made FP32 the automatic choice for Held–Suarez on this evidence; the bound, T42L20, is the resolution compared.
 
 ## Step time
 
@@ -104,7 +105,7 @@ and `single` about 9× the step before #183.
 
 ## Conservation
 
-**The mass fixer** ([equations](../../../src/tropoi/temporal/SEMI_IMPLICIT.md#11-the-native-step-in-fp32-experimental))
+**The mass fixer** ([equations](../../../src/tropoi/temporal/SEMI_IMPLICIT.md#11-the-native-step-in-fp32))
 scales pₛ after each step to the mass recorded when the mode starts. Ben 2 with all its physics, forked from
 day 915 through the public command line; change of mean surface pressure in Pa of 1e5:
 

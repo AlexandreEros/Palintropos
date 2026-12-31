@@ -21,11 +21,10 @@ RUNS = ("held-suarez", "dev-thai-ben2-ck-layer-linear-sand")
 @pytest.mark.parametrize("name", RUNS)
 def test_the_options_keep_recorded_hashes(name):
     """Without ``hold_mass`` in a file, FP64 did not hold the mass and FP32 did."""
-    base = configure(name)
+    base = configure(name, 'integration.precision="double"')
     assert base.precision == "double" and "precision" not in base.to_dict()
-    assert configure(name, 'integration.precision="double"').sha256() == base.sha256()
     kind = type(base)
-    free = configure(name, "integration.hold_mass=false")
+    free = configure(name, 'integration.precision="double"', "integration.hold_mass=false")
     assert base.hold_mass and base.to_dict() == {**free.to_dict(), "hold_mass": True}
     assert not kind.from_dict(free.to_dict()).hold_mass
     assert kind.from_dict(json.loads(base.canonical_json())) == base
@@ -40,6 +39,38 @@ def test_the_options_keep_recorded_hashes(name):
     for bad in ("half", "FP32", "control"):
         with pytest.raises(ValueError, match="precision"):
             configure(name, f'integration.precision="{bad}"')
+
+
+@pytest.mark.parametrize("name, overrides, resolved, reason", [
+    ("held-suarez", [], "single", "T42L20"),
+    ("held-suarez-smoke", [], "single", "T42L20"),
+    ("held-suarez", ["discretization.levels=30"], "double", "T42L30"),
+    ("held-suarez", ["integration.hold_mass=false"], "double", "hold_mass"),
+    ("held-suarez", ['discretization.product_quadrature="coarse"'], "double", "exact products"),
+    ("dev-thai-ben2-ck-layer-linear-sand", [], "double", "no radiative configuration"),
+    ("rh4", [], "double", "FP64 only")])
+def test_auto_is_the_default_and_the_record_says_what_it_became(name, overrides, resolved, reason):
+    from tropoi.run.experiment.catalog import resolve
+    from tropoi.run.experiment.record import experiment_record
+    _, run = resolve(name, overrides)
+    record = experiment_record(run)["precision"]
+    assert (record["requested"], record["resolved"]) == ("auto", resolved)
+    assert reason in record["reason"]
+    assert getattr(run.config, "precision", "double") == resolved
+
+
+def test_the_configuration_holds_the_resolved_value_and_never_auto():
+    """So a resume or a continuation cannot resolve it again, and a file
+    without the key is FP64, whatever "auto" means today."""
+    from tropoi.run.experiment.catalog import resolve
+    auto = configure("held-suarez")
+    assert auto.precision == "single" == auto.to_dict()["precision"]
+    assert auto == configure("held-suarez", 'integration.precision="single"')
+    assert auto == configure("held-suarez", 'integration.precision="auto"')
+    old = {k: v for k, v in auto.to_dict().items() if k != "precision"}
+    assert HeldSuarezConfig.from_dict(old).precision == "double"
+    _, asked = resolve("held-suarez", ['integration.precision="double"'])
+    assert asked.precision() == {"requested": "double", "resolved": "double"}
 
 
 def test_held_suarez_refuses_it_on_a_grid_without_exact_products():

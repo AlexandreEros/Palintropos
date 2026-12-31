@@ -12,7 +12,7 @@ bit for bit.
 It covers flat and mountainous surfaces, both damping schemes and any
 explicit or lagged term. GPU only, like the primitive-equation model.
 
-Two experimental precisions (SEMI_IMPLICIT.md, section 11) run the same
+Two further precisions (SEMI_IMPLICIT.md, section 11) run the same
 equations in FP32 around FP64 references, T' = T - Tb(sigma), q' = ln p_s - qb:
 
 * ``"mixed"``: the state and its update stay in FP64; the transforms and the

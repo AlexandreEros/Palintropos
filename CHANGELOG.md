@@ -204,6 +204,12 @@ software, never a planetary result:
 
 ### Changed
 
+- **production** — **`integration.precision` defaults to `"auto"`**: FP32 for configurations validated in it, FP64
+  otherwise. Today that is Held–Suarez up to T42L20 on the fine lat-lon grid, whose 1200-day FP32 climates cannot be told
+  from FP64's ([measurements](docs/validation/leapfrog-precision/README.md)); everything else resolves to FP64.
+  `"double"`, `"mixed"` and `"single"` still select one explicitly, and are refused where unsupported. The resolved
+  value is part of the configuration, and every capsule records it with what was asked for. New Held–Suarez runs get
+  new trajectories and hashes; a recorded configuration without the key is FP64, with its hash.
 - **production** — **Held–Suarez and radiative runs hold the atmosphere's mass in FP64 too**
   (`integration.hold_mass`, on by default): after each step the global mean of ln pₛ is shifted so that mean surface
   pressure stays at its initial value ([SEMI_IMPLICIT.md §12](src/tropoi/temporal/SEMI_IMPLICIT.md#12-holding-the-mass)).

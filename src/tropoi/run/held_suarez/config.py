@@ -24,6 +24,12 @@ __all__ = ["HeldSuarezConfig", "production_config", "legacy_production_config",
 CONFIG_SCHEMA = "palintropos.held_suarez.config/1"
 
 
+#: Where FP32 has been compared with FP64 over whole climates: Held-Suarez
+#: T42L20, 1200 days (docs/validation/leapfrog-precision/README.md, #182).
+#: "auto" does not go beyond this resolution.
+VALIDATED_SINGLE = {"retained_cut": 42, "nlev": 20}
+
+
 @dataclass(frozen=True)
 class HeldSuarezConfig:
     """One Held–Suarez experiment. Times in seconds unless named *_days."""
@@ -71,10 +77,11 @@ class HeldSuarezConfig:
     grid: str = "latlon"
     product_quadrature: str = "fine"
     batched_transforms: bool = True
-    # arithmetic of the leapfrog steps: "double", or the experimental "mixed"
-    # (FP32 transforms and column terms) and "single" (FP32 state too), around
-    # FP64 references (SEMI_IMPLICIT.md §11); in the canonical form only when set
-    precision: str = "double"
+    # arithmetic of the leapfrog steps: "double", "mixed" (FP32 transforms and
+    # column terms) or "single" (FP32 state too), around FP64 references
+    # (SEMI_IMPLICIT.md §11). "auto" becomes one of them here, once, by
+    # _automatic; the resolved value is what the configuration holds
+    precision: str = "auto"
     # hold the area mean of p_s at the initial state's (SEMI_IMPLICIT.md §12);
     # the FP32 precisions always do
     hold_mass: bool = True
@@ -114,8 +121,10 @@ class HeldSuarezConfig:
             raise ValueError("hyperdiffusion_reference_degree must be in [1, l_max]")
         if self.damping_scheme not in ("lagged", "centred"):
             raise ValueError(f"damping_scheme must be 'lagged' or 'centred', got {self.damping_scheme!r}")
+        if self.precision == "auto":
+            object.__setattr__(self, "precision", self._automatic()[0])
         if self.precision not in ("double", "mixed", "single"):
-            raise ValueError("precision must be 'double', 'mixed' or 'single', "
+            raise ValueError("precision must be 'auto', 'double', 'mixed' or 'single', "
                              f"got {self.precision!r}")
         if self.precision != "double" and not self.hold_mass:
             raise ValueError("precision 'mixed' and 'single' always hold the mass; "
@@ -141,6 +150,23 @@ class HeldSuarezConfig:
     @property
     def total_steps(self) -> int:
         return self.days * self.steps_per_day
+
+    def _automatic(self) -> tuple[str, str]:
+        """``(precision, reason)`` that ``precision = "auto"`` stands for."""
+        if not (self.batched_transforms and self.product_quadrature == "fine"
+                and self.grid == "latlon"):
+            return "double", "the FP32 step needs the lat-lon grid with exact products"
+        if not self.hold_mass:
+            return "double", "the FP32 step always holds the mass, and hold_mass is false"
+        cut, levels = VALIDATED_SINGLE["retained_cut"], VALIDATED_SINGLE["nlev"]
+        if self.retained_cut > cut or self.nlev > levels:
+            return "double", (f"FP32 is validated up to T{cut}L{levels}, "
+                              f"this is T{self.retained_cut}L{self.nlev}")
+        return "single", f"FP32 is validated up to T{cut}L{levels}"
+
+    def automatic_precision(self) -> str:
+        """Why "auto" resolves as it does here."""
+        return self._automatic()[1]
 
     @property
     def retained_cut(self) -> int:
@@ -184,8 +210,10 @@ class HeldSuarezConfig:
         schema = d.pop("schema", CONFIG_SCHEMA)
         if schema != CONFIG_SCHEMA:
             raise ValueError(f"unknown config schema {schema!r}")
-        # a configuration without the key: FP64 did not hold the mass, FP32 did
-        d.setdefault("hold_mass", d.get("precision", "double") != "double")
+        # a configuration without the keys is FP64; FP64 without the second did
+        # not hold the mass, FP32 did
+        d.setdefault("precision", "double")
+        d.setdefault("hold_mass", d["precision"] != "double")
         d["forcing"] = HeldSuarezParameters(**d["forcing"])
         return cls(**d)
 

@@ -26,7 +26,7 @@ DAY_SECONDS = 86400.0
 #: Options left out of the canonical form at their default, so that
 #: configurations that predate them keep their hash.
 _WRITTEN_WHEN_SET = ("output_precision", "save_ground", "radiation_steps",
-                     "keep_final_checkpoint", "stop", "precision")
+                     "keep_final_checkpoint", "stop")
 
 
 @dataclass(frozen=True)
@@ -63,10 +63,11 @@ class RadiativeConfig:
     raw_nu: float = 0.1
     raw_alpha: float = 0.53
     damping_scheme: str = "centred"
-    #: Arithmetic of the leapfrog steps: "double", or the experimental "mixed"
+    #: Arithmetic of the leapfrog steps: "double", "mixed"
     #: (FP32 transforms and column terms) and "single" (FP32 state too), around
     #: FP64 references (SEMI_IMPLICIT.md §11). The physics stays in FP64.
-    precision: str = "double"
+    #: "auto" is "double": no radiative configuration has been validated in FP32.
+    precision: str = "auto"
     #: hold the area mean of p_s at the initial state's (SEMI_IMPLICIT.md §12);
     #: the FP32 precisions always do
     hold_mass: bool = True
@@ -174,8 +175,10 @@ class RadiativeConfig:
             check_stop(self.stop, self.insolation)
         if self.damping_scheme not in ("lagged", "centred"):
             raise ValueError("damping_scheme must be 'lagged' or 'centred'")
+        if self.precision == "auto":
+            object.__setattr__(self, "precision", "double")
         if self.precision not in ("double", "mixed", "single"):
-            raise ValueError("precision must be 'double', 'mixed' or 'single', "
+            raise ValueError("precision must be 'auto', 'double', 'mixed' or 'single', "
                              f"got {self.precision!r}")
         if self.precision != "double" and not self.hold_mass:
             raise ValueError("precision 'mixed' and 'single' always hold the mass; "
@@ -189,6 +192,10 @@ class RadiativeConfig:
         self._check_surface_layer_scheme()
         if self.surface is None and self.shortwave is None and self.internal_heat_flux <= 0:
             raise ValueError("a surface-less column needs a stellar or interior heat source")
+
+    def automatic_precision(self) -> str:
+        """Why "auto" resolves as it does here."""
+        return "no radiative configuration has been validated in FP32"
 
     def _check_surface_layer_scheme(self) -> None:
         """The surface exchange and the vertical diffusion must agree on the
@@ -286,6 +293,8 @@ class RadiativeConfig:
             del d["radiation_every_steps"]          # likewise
         if d["hold_mass"] == (d["precision"] != "double"):
             del d["hold_mass"]          # what a configuration without the key means (from_dict)
+        if d["precision"] == "double":
+            del d["precision"]          # likewise
         for name in _WRITTEN_WHEN_SET:
             if d[name] == getattr(type(self), name):
                 del d[name]                         # likewise
@@ -302,8 +311,10 @@ class RadiativeConfig:
         schema = d.pop("schema", CONFIG_SCHEMA)
         if schema != CONFIG_SCHEMA:
             raise ValueError(f"unknown config schema {schema!r}")
-        # a configuration without the key: FP64 did not hold the mass, FP32 did
-        d.setdefault("hold_mass", d.get("precision", "double") != "double")
+        # a configuration without the keys is FP64; FP64 without the second did
+        # not hold the mass, FP32 did
+        d.setdefault("precision", "double")
+        d.setdefault("hold_mass", d["precision"] != "double")
         return cls(**d)
 
     def canonical_json(self) -> str:

@@ -96,8 +96,8 @@ def test_the_fixture_is_exactly_the_production_development_config(storage):
     from tropoi.run.held_suarez.config import (HeldSuarezConfig,
                                                development_config)
     doc = json.loads((FIXTURE / "config.json").read_text(encoding="utf-8"))
-    # recorded before FP64 runs held the mass
-    expected = development_config(days=4, retained=True).with_(hold_mass=False)
+    # recorded in FP64, without holding the mass
+    expected = development_config(days=4, retained=True).with_(precision="double", hold_mass=False)
     assert HeldSuarezConfig.from_dict(doc["config"]) == expected
     assert doc["config_sha256"] == expected.sha256()
     # the production retained layout, not the legacy retained=False default
