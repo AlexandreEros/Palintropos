@@ -13,7 +13,7 @@ from tropoi.representation.visual.gpu_viewer.catalog import QUANTITIES, faces_sh
 from tropoi.representation.visual.gpu_viewer.controls import Controls, session
 from tropoi.representation.visual.gpu_viewer.opening import Opening
 from tropoi.representation.visual.gpu_viewer.state import MOTION, State
-from tropoi.representation.visual.gpu_viewer.wording import description, range_text
+from tropoi.representation.visual.gpu_viewer.wording import description, range_text, samples
 
 BEN2 = Path(__file__).resolve().parents[1] / "examples" / "THAI-Ben2-3d.trop"
 MEAN = dict(role="reduce", op="mean")
@@ -115,6 +115,18 @@ def test_sides_are_closed_at_ends_and_open_at_cuts_until_chosen(controls):
     assert s.side("latitude", 0) == "closed", "a pole is a point"
 
 
+def test_a_range_of_heights_cuts_the_picture_and_not_the_plane(controls):
+    s = controls.s
+    s.ps, s.heights = (9e4, 1.1e5, 1e5), (0.0, 5e4, tuple(np.linspace(5e4, 10.0, s.archive.nlev)))
+    s.set_quantity("flux_streamfunction")
+    s.set_role("vertical", "y")
+    s.set_vertical("height")
+    s.rng["vertical"] = [1e3, 9e3]
+    assert (s.side("vertical", 0), s.side("vertical", 1)) == ("closed", "closed")
+    controls.click("side:vertical:0")
+    assert s.selection()["sides"]["vertical"] == ("open", None)
+
+
 def test_other_lines_are_offered_where_they_can_be_drawn(controls):
     s = controls.s
     controls.key("J")                          # temperature on a map has no lines of its own
@@ -192,8 +204,8 @@ def test_a_range_of_heights_or_pressures_is_written_in_their_unit(ben2, kind, pa
 
 
 @pytest.mark.parametrize("quantity", ["mass_streamfunction", "vertical_velocity"])
-def test_a_mean_over_a_long_run_is_never_coarser_than_the_run(ben2, quantity):
-    s = State(replace(ben2, times=np.arange(2000) * 3600.0))
+def test_a_mean_is_as_fine_as_the_run_while_that_takes_seconds(ben2, quantity):
+    s = State(replace(ben2, times=np.arange(200) * 3600.0))
     s.ps, s.heights = (9e4, 1.1e5, 1e5), (0.0, 5e4, tuple(np.linspace(5e4, 10.0, ben2.nlev)))
     s.set_quantity(quantity)
     s.chosen.update(time="reduce", longitude="reduce", latitude="x", vertical="y")
@@ -201,3 +213,9 @@ def test_a_mean_over_a_long_run_is_never_coarser_than_the_run(ben2, quantity):
     s.set_vertical("pressure")
     counts = display.axis_counts(s.info, s.selection(), dict(x=800, y=480))
     assert counts["latitude"] >= ben2.nlat and counts["vertical"] >= 2 * ben2.nlev
+    s = State(replace(ben2, times=np.arange(20000) * 3600.0))
+    s.set_quantity(quantity)
+    s.chosen.update(time="reduce", longitude="reduce", latitude="x", vertical="y")
+    s.op["time"] = s.op["longitude"] = "mean"
+    lay = display.build(s.info, s.selection(), 800, 480)
+    assert lay["counts"]["latitude"] < ben2.nlat and "coarser than the run" in samples(lay, s.selection())

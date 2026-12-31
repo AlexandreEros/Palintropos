@@ -354,14 +354,15 @@ def samples(lay, sel=None) -> str:
     of = [sp["along"] + "s" if sp.get("along") else "native interfaces" if sp.get("staggered") else kinds.get(sp["coordinate"], "native nodes" if sp.get("native") else "")
           for sp in specs]
     n = [str(sp["positions"].size if sp["coordinate"] != "frequency" else int((np.abs(sp["positions"]) > 0).sum())) for sp in specs]
+    coarse = " · coarser than the run: a mean of many states" if lay.get("coarse") else ""
     if sel is not None and surface(sel):
-        return f"{' × '.join(n)} samples, linear in ln σ" + (
+        return f"{' × '.join(n)} samples, linear in ln σ" + coarse + (
             " · grey: outside the levels · brown: underground" if len(specs) == 2 else "")
     if not any(of) and waves:
         return f"Transformed at {' × '.join(n)}"
     if not any(of):
-        return f"Exact synthesis at {' × '.join(n)}"
-    return " × ".join(f"{k} {what or 'samples'}" for k, what in zip(n, of))
+        return f"Exact synthesis at {' × '.join(n)}" + coarse
+    return " × ".join(f"{k} {what or 'samples'}" for k, what in zip(n, of)) + coarse
 
 
 # -- the panel -----------------------------------------------------------------------

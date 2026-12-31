@@ -312,6 +312,7 @@ class State:
         A pole is always closed (planes.sides_of)."""
         whole = self.full_ranges()[c]
         end = c != "longitude" and abs(self.rng[c][which] - whole[which]) < 1e-9
+        end = end or c == "vertical" and self.info.vertical in SURFACES         # a range of heights is one of the picture
         if end and c == "latitude":
             return overlays.CLOSED
         return self.sides[c][which] or (overlays.CLOSED if end else overlays.OPEN)

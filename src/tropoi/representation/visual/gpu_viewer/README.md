@@ -191,6 +191,8 @@ A run stores no vertical velocity. These quantities are formed on the GPU from i
   the line says so. In a mean over time it is exact: the difference of the ends. Waves shorter than a day are caught less well than that
   figure: over one sol of a gray Mars run in its spin-up, the rms error of the term was 48 % of it with 4 states a day in the middle of the column, 27 % with 8 and 13 % with 24
   (`circulation` of the checks, against states 6 minutes apart).
+- **A mean over time** of σ̇, ω, w or Ψ is as fine as the run while that takes a few seconds (`display.MEAN_BUDGET`). Beyond that it has
+  fewer samples, and the line below the plot says that it is coarser than the run; a shorter range of time brings the resolution back.
 - **Ψ** is the classical diagnostic, always latitude by the vertical and always of the whole circle. The product pₛv is averaged, at each
   time before any mean. Its value at the ground is the net flow through the parallel. It is shown, not forced to 0.
 - **ψ in a plane** takes any two of longitude, latitude and the vertical as axes. The third is a slice (for a degree of longitude or latitude, or a unit of

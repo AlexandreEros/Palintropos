@@ -299,6 +299,17 @@ def check_archive(info, log):
             v = whole(eng, sel, points) if value == "amplitude" else eng.fetch(eng.evaluate(sel, points)[0]).astype(np.float64)
             log(f"    {value} against least squares: {misfit(v, z if value == 'amplitude' else explained)}")
 
+    log("quantities formed from others, against the transform of their maps of each state:")
+    for qid in ("sigma_dot", "omega", "vertical_velocity"):
+        if qid not in here or S > 150:
+            continue
+        x = np.full((info.times.size, LAT.size, LON.size), np.nan)
+        for t in kept:
+            x[t] = eng.fetch(eng.evaluate(dict(quantity=qid, time=dict(role="fixed", index=int(t)), vertical=vert, **map_), points)[0])
+        sel = dict(quantity=qid, time=every, frequency=at, vertical=vert, **map_)
+        w = periods.windows(info.times, sel)
+        log(f"  {qid}: {misfit(whole(eng, sel, points), transformed(x, w, 'amplitude')[0, 0])}")
+
     log("the same with the mean and the trend removed first:")
     for qid in ("temperature", "zeta", "wind_speed"):
         if qid in here:

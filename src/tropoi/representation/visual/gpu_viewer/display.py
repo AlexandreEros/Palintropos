@@ -41,6 +41,9 @@ from .theme import PALE
 
 #: evaluated points (time x level x latitude x longitude) one frame may cost
 DEFAULT_BUDGET = 16_000_000
+#: samples (state x level x latitude x longitude x part) that a mean of a formed quantity may cost to be as fine as the run:
+#: about 6 s of an MX110, once
+MEAN_BUDGET = 1_200_000_000
 SIGMA_SCALES = ("linear", "log")
 #: half-width (pixels) around a pixel in which line segments and dots can touch it
 LINE_REACH = 4.0
@@ -67,6 +70,14 @@ def expanded_count(info, sel, c, q):
     if linear_fold:            # good enough for the budget (fold order details ignored)
         return 1
     return info.nlat if c == "latitude" else info.nlon
+
+
+def mean_cost(info, sel, q) -> int:
+    """The samples of its parts that a mean over time of a formed quantity takes with axes as fine as the run."""
+    n = (len(q.formed) + 1) * info.nlev * (sel["time"]["last"] - sel["time"]["first"] + 1)
+    for c, whole in (("latitude", info.nlat), ("longitude", info.nlon)):
+        n *= 1 if sel[c]["role"] == "fixed" else whole
+    return n
 
 
 def axis_counts(info, sel, pixels: dict, budget: int = DEFAULT_BUDGET):
@@ -106,13 +117,16 @@ def axis_counts(info, sel, pixels: dict, budget: int = DEFAULT_BUDGET):
             fixed_cost *= expanded_count(info, sel, c, q)
             if c == "vertical" and surface(sel):   # at least two levels, and ln p_s; for a height also their Φ
                 fixed_cost *= 3 if surface(sel) == "pressure" else 6
-    if q.formed and sel["time"]["role"] == "reduce":       # found once, and kept
+    formed_mean = q.formed and sel["time"]["role"] == "reduce" and "frequency" not in sel
+    if formed_mean:                          # found once, and kept
         budget *= 8
     allowed = max(budget // max(fixed_cost, 1), 1)
     want = math.prod(cont.values()) if cont else 1
     if want > allowed:
         f = (allowed / want) ** (1.0 / len(cont))
-        least = {"latitude": info.nlat, "longitude": info.nlon, "vertical": 4 * info.nlev} if q.formed else {}       # as fine as the run
+        least = {"latitude": info.nlat, "longitude": info.nlon, "vertical": 4 * info.nlev}       # as fine as the run
+        if not q.formed or (mean_cost(info, sel, q) > MEAN_BUDGET if formed_mean else len(cont) > 1):
+            least = {}
         cont = {c: max(8, int(n * f), min(least.get(c, 0), n)) for c, n in cont.items()}
     return cont
 
@@ -346,6 +360,8 @@ def build(info, sel, pw: int, ph: int, budget: int = DEFAULT_BUDGET, sigma_scale
     lay = dict(x=sx, y=sy, points=points, counts=counts,
                kind=("value", "line", "field")[(sx is not None) + (sy is not None)],
                log=waves(sel) and value != "coherence" and sel.get("scale", "log") == "log")
+    lay["coarse"] = bool(QUANTITIES[sel["quantity"]].formed) and roles["time"] == "reduce" and any(
+        counts.get(c, n) < n for c, n in (("latitude", info.nlat), ("longitude", info.nlon)))
     lay["phase"] = waves(sel) and value != "power" and lay["kind"] == "field"
     if lay["kind"] == "field":
         lay.update(ix=pixel_map(sx, pw), iy=pixel_map(sy, ph),

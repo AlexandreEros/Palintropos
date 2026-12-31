@@ -250,9 +250,15 @@ def _weights(faces, at):
     return W
 
 
+def at_one_longitude(plan):
+    """``plan`` with a single longitude taken as a mean over it: the same sum, as a matrix product over the coefficients
+    in place of one sum over degree for every order."""
+    return replace(plan, lon_avg=True) if plan.lon_rad.size == 1 and not plan.lon_fold else plan
+
+
 def prepared(eng, plan) -> list:
     """The parts of ``plan``, set up for :func:`samples`."""
-    setups = [eng._setup(p) for p in plan.column.parts.values()]
+    setups = [eng._setup(at_one_longitude(p)) for p in plan.column.parts.values()]
     x = dict(setups[0], formed=plan, names=list(plan.column.parts))
     size = plan.lat_x.size * plan.lon_rad.size
     x["per_t"] += 4 * size * (5 * eng.info.nlev + 2 * plan.column.taps.shape[0])           # what is formed on the way

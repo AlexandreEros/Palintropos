@@ -187,7 +187,7 @@ class _Fields:
         base = dict(time=time, latitude=dict(role="y"), longitude=dict(role="x"), **({"band": sel["band"]} if "band" in sel else {}))
         self.plans = [make_plan(eng.info, dict(base, quantity=n, vertical=levels if QUANTITIES[n].levels else dict(role="none")),
                                 dict(latitude=lat, longitude=lon), interpolate_time) for n in names]
-        self.setups = [eng._setup(p) for p in self.plans]
+        self.setups = [eng._setup(columns.at_one_longitude(p)) for p in self.plans]
         self.states = self.setups[0]["nT"]
         self.per_t = sum(x["per_t"] for x in self.setups) + 16 * eng.info.nlev * len(lat) * len(lon)
 
