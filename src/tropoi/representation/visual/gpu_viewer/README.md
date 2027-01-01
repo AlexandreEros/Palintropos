@@ -589,9 +589,10 @@ is of the saved ones, and time stays an axis, a slice that plays or a mean.
 - **Shares are of the stored quantities.** What is not linear in them, such as kinetic energy or a maximum, has no share of its own there.
 - **The window.** The series is over whole solar days and, as nearly as it can, whole orbits; at most 5 % of the states at the end are left out for that. Otherwise the
   orbit and the day would spread over the frequencies beside them. Nothing is tapered and no trend is removed, so every frequency together gives the saved
-  states. A state after the window is the series continued, which repeats itself: with all but the last few frequencies kept it is not the state that was saved there.
+  states. A state after the window is the series continued, which repeats itself: it is not the state that was saved there, and the line above the plot says "series continued" wherever such a state is shown.
 - **A trend, or a run that settles,** is not periodic, and spreads over many frequencies.
 - **Limits** of the whole run are those of the saved states, so that the colours can be compared as the slider moves.
+- **Slowest plot:** time by level. With 1000 or more kept of those 8025 states it takes about 3.5 s to follow a change on an MX110, and fills the card until another plot is shown.
 - **Left as saved:** elevation, and what was saved at fewer times than the states (the plot then says "The field itself", and the row why), such as radiative fluxes of a few
   snapshots. Runs with fewer than 8 states at even intervals, and other models' files, have no ranking, and the button is dimmed.
 

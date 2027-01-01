@@ -14,6 +14,7 @@ tools/spectral_gpu_viewer/run.sh overlays --archive RUN  # contours, labels and 
 tools/spectral_gpu_viewer/run.sh eddies --archive RUN   # zonal anomalies and eddy products against the host, the six sections against the CPU's
 tools/spectral_gpu_viewer/run.sh periods --archive RUN  # frequencies: maps, spectrograms, coherence against the host
 tools/spectral_gpu_viewer/run.sh parallels --archive RUN  # waves round each parallel against the host in double precision
+tools/spectral_gpu_viewer/run.sh texts --archive RUN --part fewer  # every text again, with the row for fewer frequencies open
 tools/spectral_gpu_viewer/run.sh kept --archive RUN     # the run rebuilt from its strongest frequencies against the host in double precision
 tools/spectral_gpu_viewer/run.sh waves --archive RUN    # frequencies in the window: keys, clicks, values and texts
 tools/spectral_gpu_viewer/run.sh waves --archive RUN --archive A.gcm ...  # the same pressure and period from one to the next

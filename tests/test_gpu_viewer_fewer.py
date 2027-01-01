@@ -216,16 +216,33 @@ def test_the_texts_never_call_it_the_field_itself(ben2):
     s = State(ben2)
     assert wording.shown_text(s) == "The field itself"
     held(s)
-    assert wording.shown_text(s) == "Field rebuilt from 2 of 12 frequencies"
+    assert wording.shown_text(s) == "Field rebuilt from 2 frequencies"
     many, which, holds, size = wording.kept_text(s)
     assert many == "2 of 12 (17%)" and "of wind" in holds and "of T" in holds
     assert s.ranking.nbytes(ben2, 2) == 5 * ben2.rows * (ben2.l_max + 1) * (ben2.l_max + 2) // 2 * 8, "a mean, and a cos and a sin of each"
     assert wording.small_size(s.ranking.nbytes(ben2, 2)) in size and wording.small_size(s.ranking.nbytes(ben2, 0) * 25) in size
     assert which.count(",") == 1
     s.set_domain("spectral")
-    assert "2 of 12 frequencies" in wording.shown_text(s)
+    assert "rebuilt from 2 frequencies" in wording.description(s, None) and "frequenc" not in wording.shown_text(s), "the title has no room for it"
     s.kept = 12
     assert wording.kept_text(s)[0] == "All 12"
+
+
+def test_states_after_the_window_are_told_from_those_in_it(ben2):
+    s = held(State(ben2))
+    at = s.ranking.window
+    s.ranking = fewer._Ranking(fewer._Window(at.states[:23], at.dt, at.place), np.arange(1, 12), {})       # two states less at the end
+    for index, said in ((22.0, False), (22.5, True), (23.0, True), (24.0, True)):
+        s.value["time"] = index
+        assert ("series continued past its states" in wording.description(s, None)) == said, index
+    s.set_role("time", "x")
+    assert "series continued for 2 states" in wording.description(s, None)
+    s.trange = [0, 23]
+    assert "series continued for 1 state" in wording.description(s, None)
+    s.trange = [0, 22]
+    assert "continued" not in wording.description(s, None)
+    s.trange, s.kept = [0, 24], None
+    assert "continued" not in wording.description(s, None)
 
 
 def test_the_option_is_checked_on_the_metadata(ben2):

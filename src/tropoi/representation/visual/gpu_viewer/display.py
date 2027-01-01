@@ -379,12 +379,19 @@ def build(info, sel, pw: int, ph: int, budget: int = DEFAULT_BUDGET, sigma_scale
 
 
 def value_ticks(lo: float, hi: float, npx: int, max_ticks: int = 8, e: int = 0):
-    """(pixel, text) ticks of a value axis from lo to hi, written in units of 10^e."""
+    """(pixel, text) ticks of a value axis from lo to hi, written in units of 10^e. Where the values differ so little
+    that a tick would take an exponent of its own, fewer of them, at rounder values."""
     if not (math.isfinite(lo) and math.isfinite(hi) and hi > lo):
         return []
-    step = nice_step((hi - lo) / max_ticks)
-    return [((k * step - lo) / (hi - lo) * npx, tick_text(k * step, step, e))
-            for k in range(math.ceil(lo / step - 1e-9), math.floor(hi / step + 1e-9) + 1)]
+    every = []
+    for most in range(max_ticks, 1, -1):
+        step = nice_step((hi - lo) / most)
+        ticks = [((k * step - lo) / (hi - lo) * npx, tick_text(k * step, step, e))
+                 for k in range(math.ceil(lo / step - 1e-9), math.floor(hi / step + 1e-9) + 1)]
+        every = every or ticks
+        if len(ticks) > 1 and not any("e" in text for _, text in ticks):
+            return ticks
+    return every
 
 
 def log_ticks(lo: float, hi: float, npx: int, max_ticks: int = 8):

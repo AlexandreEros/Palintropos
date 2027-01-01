@@ -971,7 +971,7 @@ class Drive:
         off()
         most = s.ranking.most
         assert s.selection()["kept"] == 2 and f"2 of {most}" in self.text("track", "what:kept")
-        assert f"2 of {most} frequencies" in self.text("header", "shown")
+        assert self.text("header", "shown") == "Field rebuilt from 2 frequencies"
         self.shot("fewer-two")
         self.press(key.L)
         other = self.frame()
@@ -1393,6 +1393,14 @@ class Texts(Drive):
         s.clock = s.clock.using("")
 
     def every(self, st, s, key):
+        if self.part.startswith("fewer"):          # all of it with the row for fewer frequencies, from before they are ranked
+            self.part = self.part[5:].strip(" ")
+            self.press(key.Y)
+            self.look("while the frequencies are ranked")
+            while s.ranking is None:
+                self.draw(1)
+            s.kept = s.ranking.count(0.9)
+            self.look("most frequencies")
         if self.part in ("", "units"):
             self.units(st, s, key)
         if self.part != "units":
