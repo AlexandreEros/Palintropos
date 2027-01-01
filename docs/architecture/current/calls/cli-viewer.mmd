@@ -14,6 +14,10 @@ flowchart LR
     subgraph g_tropoi_orepresentation_oarchive_ocapsule["representation.archive.capsule"]
         n_tropoi_orepresentation_oarchive_ocapsule_oopen__storage["open#95;storage()"]
     end
+    subgraph g_tropoi_orepresentation_oarchive_ocompact["representation.archive.compact"]
+        n_tropoi_orepresentation_oarchive_ocompact_ois__compact["is#95;compact()"]
+        n_tropoi_orepresentation_oarchive_ocompact_oopened["opened()"]
+    end
     subgraph g_tropoi_orepresentation_oarchive_oexternal["representation.archive.external"]
         n_tropoi_orepresentation_oarchive_oexternal_oExternal{{"External"}}
         n_tropoi_orepresentation_oarchive_oexternal_ois__external["is#95;external()"]
@@ -28,7 +32,6 @@ flowchart LR
         n_tropoi_orepresentation_oarchive_oschema_oStateSchema_ofrom__manifest__dict["StateSchema.from#95;manifest#95;dict()"]
     end
     subgraph g_tropoi_orepresentation_oarchive_otrop["representation.archive.trop"]
-        n_tropoi_orepresentation_oarchive_otrop_oTrop{{"Trop"}}
         n_tropoi_orepresentation_oarchive_otrop_ois__trop["is#95;trop()"]
         n_tropoi_orepresentation_oarchive_otrop_ounpacked["unpacked()"]
     end
@@ -191,7 +194,7 @@ flowchart LR
     n_tropoi_ocli_omain_o__cmd__viewer --> n_tropoi_orepresentation_ovisual_ogpu__viewer_olaunch_olaunch
     n_tropoi_ocli_omain_o__cmd__viewer --> n_tropoi_orepresentation_ovisual_ogpu__viewer_oopening_oOpening_oof
     n_tropoi_orepresentation_oarchive_oairless_ois__airless__archive --> n_tropoi_orepresentation_oarchive_olocal__resource_oresource
-    n_tropoi_orepresentation_oarchive_otrop_ounpacked -->|instantiate| n_tropoi_orepresentation_oarchive_otrop_oTrop
+    n_tropoi_orepresentation_oarchive_ocompact_oopened --> n_tropoi_orepresentation_oarchive_ocompact_ois__compact
     n_tropoi_orepresentation_oarchive_oviewer__diagnostics_odiagnostics --> n_tropoi_orepresentation_oarchive_olocal__resource_oresource
     n_tropoi_orepresentation_oarchive_oviewer__manifest_o__columns__manifest --> n_tropoi_orepresentation_oarchive_olocal__resource_oresource
     n_tropoi_orepresentation_oarchive_oviewer__manifest_o__derived__fields --> n_tropoi_orepresentation_ovisual_oquantities_oviewer__presentation
@@ -209,11 +212,12 @@ flowchart LR
     n_tropoi_orepresentation_oarchive_oviewer__manifest_oviewer__manifest --> n_tropoi_orepresentation_ovisual_oquantities_oviewer__presentation
     n_tropoi_orepresentation_oarchive_oviewer__manifest_oviewer__manifest --> n_tropoi_ospatial_oenvironment_oPlanetaryParameters_ofrom__earth__like
     n_tropoi_orepresentation_ovisual_ogpu__viewer_oarchive_oGpuArchive -->|#95;#95;init#95;#95;| n_tropoi_orepresentation_ovisual_ogpu__viewer_oarchive_oGpuArchive_o____init____
+    n_tropoi_orepresentation_ovisual_ogpu__viewer_oarchive_oGpuArchive_o____init____ --> n_tropoi_orepresentation_oarchive_ocompact_oopened
     n_tropoi_orepresentation_ovisual_ogpu__viewer_oarchive_oGpuArchive_o____init____ --> n_tropoi_orepresentation_oarchive_olocal__resource_oresource
-    n_tropoi_orepresentation_ovisual_ogpu__viewer_oarchive_oGpuArchive_o____init____ -->|instantiate| n_tropoi_orepresentation_oarchive_otrop_oTrop
     n_tropoi_orepresentation_ovisual_ogpu__viewer_oarchive_oGpuArchive_o____init____ --> n_tropoi_orepresentation_oarchive_otrop_ois__trop
     n_tropoi_orepresentation_ovisual_ogpu__viewer_oarchive_oSearch -->|#95;#95;init#95;#95;| n_tropoi_orepresentation_ovisual_ogpu__viewer_oarchive_oSearch_o____init____
-    n_tropoi_orepresentation_ovisual_ogpu__viewer_oarchive_o__describe__capsule -->|instantiate| n_tropoi_orepresentation_oarchive_otrop_oTrop
+    n_tropoi_orepresentation_ovisual_ogpu__viewer_oarchive_o__describe__capsule --> n_tropoi_orepresentation_oarchive_ocompact_ois__compact
+    n_tropoi_orepresentation_ovisual_ogpu__viewer_oarchive_o__describe__capsule --> n_tropoi_orepresentation_oarchive_ocompact_oopened
     n_tropoi_orepresentation_ovisual_ogpu__viewer_oarchive_o__describe__capsule -->|instantiate| n_tropoi_orepresentation_ovisual_ogpu__viewer_oarchive_oArchiveInfo
     n_tropoi_orepresentation_ovisual_ogpu__viewer_oarchive_o__describe__capsule -->|instantiate| n_tropoi_orepresentation_ovisual_ogpu__viewer_oarchive_oGridField
     n_tropoi_orepresentation_ovisual_ogpu__viewer_oarchive_o__describe__capsule --> n_tropoi_orepresentation_ovisual_ogpu__viewer_oarchive_ogauss__nodes
@@ -290,8 +294,8 @@ flowchart LR
     n_tropoi_orepresentation_ovisual_ogpu__viewer_ostate_oState -->|#95;#95;init#95;#95;| n_tropoi_orepresentation_ovisual_ogpu__viewer_ostate_oState_o____init____
     n_tropoi_orepresentation_ovisual_ogpu__viewer_ostrokes_oLineLayer -->|#95;#95;init#95;#95;| n_tropoi_orepresentation_ovisual_ogpu__viewer_ostrokes_oLineLayer_o____init____
     n_tropoi_orepresentation_ovisual_ogpu__viewer_osurfaces_orefusal --> n_tropoi_orepresentation_ovisual_ogpu__viewer_ocatalog_ounavailable
+    n_tropoi_orepresentation_ovisual_ogpu__viewer_oterrain_ocapsule__terrain --> n_tropoi_orepresentation_oarchive_ocompact_oopened
     n_tropoi_orepresentation_ovisual_ogpu__viewer_oterrain_ocapsule__terrain --> n_tropoi_orepresentation_oarchive_oprepared__terrain_oload__prepared__terrain
-    n_tropoi_orepresentation_ovisual_ogpu__viewer_oterrain_ocapsule__terrain -->|instantiate| n_tropoi_orepresentation_oarchive_otrop_oTrop
     n_tropoi_orepresentation_ovisual_ogpu__viewer_oterrain_ocapsule__terrain --> n_tropoi_orepresentation_ovisual_ogpu__viewer_oterrain_oterrain__of
     n_tropoi_orepresentation_ovisual_ogpu__viewer_oterrain_omanifest__terrain --> n_tropoi_orepresentation_oarchive_olocal__resource_oresource
     n_tropoi_orepresentation_ovisual_ogpu__viewer_oterrain_omanifest__terrain --> n_tropoi_orepresentation_oarchive_oprepared__terrain_oload__prepared__terrain
@@ -328,10 +332,10 @@ flowchart LR
     class n_tropoi_ocli_omain_o__cmd__viewer root
     class n_tropoi_ophysics_oinsolation_oillumination__from__spec truncated
     class n_tropoi_orepresentation_oarchive_ocapsule_oopen__storage truncated
+    class n_tropoi_orepresentation_oarchive_ocompact_oopened truncated
     class n_tropoi_orepresentation_oarchive_oexternal_oExternal truncated
     class n_tropoi_orepresentation_oarchive_oprepared__terrain_oload__prepared__terrain truncated
     class n_tropoi_orepresentation_oarchive_oschema_oStateSchema_ofrom__manifest__dict truncated
-    class n_tropoi_orepresentation_oarchive_otrop_oTrop truncated
     class n_tropoi_orepresentation_oarchive_otrop_ounpacked truncated
     class n_tropoi_orepresentation_oarchive_oviewer__diagnostics_odiagnostics truncated
     class n_tropoi_orepresentation_oarchive_oviewer__manifest_o__columns__manifest truncated

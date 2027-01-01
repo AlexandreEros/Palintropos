@@ -26,6 +26,13 @@ classDiagram
     class c_tropoi_orepresentation_oarchive_ocapsule_oCapsuleError["CapsuleError (representation.archive.capsule)"]
     c_tropoi_orepresentation_oarchive_ocapsule_oCapsuleError : external base ValueError
     class c_tropoi_orepresentation_oarchive_ocapsule_oCapsuleLayoutError["CapsuleLayoutError (representation.archive.capsule)"]
+    class c_tropoi_orepresentation_oarchive_ocompact_o__Compact["#95;Compact (representation.archive.compact)"]
+    c_tropoi_orepresentation_oarchive_ocompact_o__Compact : +#95;member()
+    c_tropoi_orepresentation_oarchive_ocompact_o__Compact : +basis()
+    c_tropoi_orepresentation_oarchive_ocompact_o__Compact : +fields()
+    c_tropoi_orepresentation_oarchive_ocompact_o__Compact : +frames()
+    c_tropoi_orepresentation_oarchive_ocompact_o__Compact : +grid()
+    c_tropoi_orepresentation_oarchive_ocompact_o__Compact : +times()
     class c_tropoi_orepresentation_oarchive_oexternal_oExternal["External (representation.archive.external)"]
     c_tropoi_orepresentation_oarchive_oexternal_oExternal : +#95;#95;enter#95;#95;()
     c_tropoi_orepresentation_oarchive_oexternal_oExternal : +#95;#95;exit#95;#95;()
@@ -47,6 +54,18 @@ classDiagram
     c_tropoi_orepresentation_oarchive_oschema_oSchemaError : external base ValueError
     class c_tropoi_orepresentation_oarchive_oschema_oUnknownSchemaVersionError["UnknownSchemaVersionError (representation.archive.schema)"]
     class c_tropoi_orepresentation_oarchive_oschema_oUnsupportedConventionError["UnsupportedConventionError (representation.archive.schema)"]
+    class c_tropoi_orepresentation_oarchive_otrop_oTrop["Trop (representation.archive.trop)"]
+    c_tropoi_orepresentation_oarchive_otrop_oTrop : +#95;#95;enter#95;#95;()
+    c_tropoi_orepresentation_oarchive_otrop_oTrop : +#95;#95;exit#95;#95;()
+    c_tropoi_orepresentation_oarchive_otrop_oTrop : +#95;#95;init#95;#95;()
+    c_tropoi_orepresentation_oarchive_otrop_oTrop : +close()
+    c_tropoi_orepresentation_oarchive_otrop_oTrop : +frames()
+    c_tropoi_orepresentation_oarchive_otrop_oTrop : +open#95;record()
+    c_tropoi_orepresentation_oarchive_otrop_oTrop : +record()
+    c_tropoi_orepresentation_oarchive_otrop_oTrop : +states()
+    c_tropoi_orepresentation_oarchive_otrop_oTrop : +times()
+    c_tropoi_orepresentation_oarchive_otrop_oTrop : +variable()
+    c_tropoi_orepresentation_oarchive_otrop_oTrop : +verify()
     class c_tropoi_orepresentation_odiagnostics_ope__surfaces_oGeopotentialHeightSurface["GeopotentialHeightSurface (representation.diagnostics.pe#95;surfaces)"]
     c_tropoi_orepresentation_odiagnostics_ope__surfaces_oGeopotentialHeightSurface : +#95;#95;post#95;init#95;#95;()
     c_tropoi_orepresentation_odiagnostics_ope__surfaces_oGeopotentialHeightSurface : +label
@@ -128,7 +147,9 @@ classDiagram
     class c_tropoi_orepresentation_ovisual_ogpu__viewer_otransform_o__Source["#95;Source (representation.visual.gpu#95;viewer.transform)"]
     c_tropoi_orepresentation_ovisual_ogpu__viewer_otransform_o__Source : +#95;#95;init#95;#95;()
     c_tropoi_orepresentation_ovisual_ogpu__viewer_otransform_o__Source : +at()
+    c_tropoi_orepresentation_ovisual_ogpu__viewer_otransform_o__Source : +coefficients()
     c_tropoi_orepresentation_ovisual_ogpu__viewer_otransform_o__Source : +complex()
+    c_tropoi_orepresentation_ovisual_ogpu__viewer_otransform_o__Source : +functions()
     c_tropoi_orepresentation_ovisual_ogpu__viewer_otransform_o__Source : +means()
     c_tropoi_orepresentation_ovisual_ogpu__viewer_otransform_o__Source : +name()
     c_tropoi_orepresentation_ovisual_ogpu__viewer_otransform_o__Source : +power()
@@ -228,6 +249,7 @@ classDiagram
     c_tropoi_ophysics_oradiation_okdist_o__CorrelatedK <|-- c_tropoi_ophysics_oradiation_okdist_oCorrelatedKLongwave
     c_tropoi_ophysics_oradiation_okdist_o__CorrelatedK <|-- c_tropoi_ophysics_oradiation_okdist_oCorrelatedKShortwave
     c_tropoi_orepresentation_oarchive_ocapsule_oCapsuleError <|-- c_tropoi_orepresentation_oarchive_ocapsule_oCapsuleLayoutError
+    c_tropoi_orepresentation_oarchive_otrop_oTrop <|-- c_tropoi_orepresentation_oarchive_ocompact_o__Compact
     c_tropoi_orepresentation_oarchive_oexternal_oReader <|-- c_tropoi_orepresentation_oarchive_oexternal_oExternal
     c_tropoi_orepresentation_oarchive_oinitial__state_oInitialStateError <|-- c_tropoi_orepresentation_oarchive_oprepared__terrain_oPreparedTerrainError
     c_tropoi_orepresentation_oarchive_oschema_oSchemaError <|-- c_tropoi_orepresentation_oarchive_oschema_oUnknownSchemaVersionError
