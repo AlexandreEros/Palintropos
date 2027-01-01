@@ -730,9 +730,9 @@ functions of time in place of the saved states ([format](../../../../../docs/ARC
 the times shown, so time, frequency, bands, means and every quantity work as before. Between two states the clocks are at that very
 time, and the weather is blended.
 
-What the copy lacks is said where the plot is: `Field rebuilt, 99.1% of T variance` beside the title, `Reads low: …` for
-energies, from which the weather left out is missing, and `rebuilt state` beside the time of every state but the first and the last,
-which are exact. Each gridded array is read when it is first shown.
+What the copy lacks is said where the plot is: `Field rebuilt, 99.1% of T variance` beside the title, and `Reads low: …` for
+energies, from which the weather left out is missing. Power, oscillations and eddies have the same note in the line under the plot.
+`rebuilt state` stands beside the time of every state but the first and the last, which are exact. Each gridded array is read when it is first shown.
 
 *Fewer frequencies* is for runs with saved states, and is off. `Layout` has nothing to rearrange. Nothing is read from the
 run the copy was made from: to see the saved states, open the run.
