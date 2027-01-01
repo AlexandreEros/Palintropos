@@ -92,12 +92,17 @@ def compact_note(s) -> str:
     q = s.q
     if q.grid is not None:
         e = left.get("grids", {}).get(q.grid, {})
-        return "" if "rms" not in e or "samples" in e else f"rebuilt, rms error {e['rms']:.2g} {q.units}"
+        return "" if "rms" not in e or "samples" in e else f"rms error {e['rms']:.2g} {q.units}"
     of = {"temperature": "T", "zeta": "wind", "delta": "wind", "ln_ps": "ln pₛ", "phi": "φ"}
     read = {f for name in (q.id, *q.factors) for _, f in QUANTITIES[name].bases}
     names = [n for n in left["held"] if n in {of.get(f) for f in read}] or list(left["held"])
-    energy = q.fn == FN_KE or len(set(q.factors)) == 1
-    return "rebuilt, with " + ", ".join(f"{percent(left['held'][n])} of the variance of {n}" for n in names) + ": energy reads low" * energy
+    least = min(names, key=left["held"].get)
+    return f"{percent(left['held'][least])} of {least} variance"
+
+
+def _energy(q) -> bool:
+    """Whether ``q`` is a sum of squares, from which what a compact file leaves out is missing."""
+    return q.fn == FN_KE or len(set(q.factors)) == 1
 
 
 def status_text(s, f) -> str:
@@ -255,6 +260,8 @@ ITSELF = "The field itself"
 def shown_text(s, phase=False) -> str:
     """Whether the values are the field, a field rebuilt from a part of it, power, or complex numbers."""
     text = _shown(s, phase)
+    if text == ITSELF and (note := compact_note(s)):
+        return f"Reads low: {note}" if _energy(s.q) else f"Field rebuilt, {note}"
     return f"Field rebuilt from {many(s)}" if s.fewer and text == ITSELF else text
 
 
@@ -347,9 +354,9 @@ def description(s, plan, head=True) -> str:
         parts += [n for n in plan.notes if n.startswith(("without ∂z", "∂z")) or s.q.plane]
     if s.quantity == "mass_streamfunction" and s.info.vertical in SURFACES:
         parts.append(f"of the flow above each σ surface, drawn at its mean {s.info.vertical}")
-    if note := compact_note(s):
-        parts.append(note)
-    if s.fewer and _shown(s, False) != ITSELF:         # else the title says it
+    if _shown(s, False) != ITSELF and (note := compact_note(s)):         # else the title says it
+        parts.append(note + ", low" * _energy(s.q))
+    if s.fewer and _shown(s, False) != ITSELF:
         parts.insert(1, f"rebuilt from {many(s)}")
     if s.fewer and (n := continued(s)):
         parts.append("series continued past its states" if role["time"] == "slice" and not s.periodic else f"series continued for {n} state{'s' * (n > 1)}")

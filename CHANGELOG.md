@@ -27,6 +27,11 @@ software, never a planetary result:
   radiative runs: `integration.precision = "mixed"` (FP32 transforms and column terms) or `"single"`
   (FP32 state too), around FP64 references, with the atmosphere's mass held. The default, `"double"`, is bitwise unchanged
   ([measurements](docs/validation/leapfrog-precision/README.md)).
+- **prototype** — **`tropoi compact RUN.trop` writes a long run as a few functions of time**: harmonics of the solar day and the
+  orbit, a trend, modes of weather, and the first and last states exactly. `tropoi viewer` holds those in place of the saved
+  states and sums them for what a plot shows. Two years of Mars take 52 MiB of GPU memory in place of 1312 and open in 0.6 s. The
+  copy is lossy (95 % of the variance of the wind, 99 % of that of T), says so in the window, and leaves the run as it is
+  ([measurements](docs/validation/compact-runs/README.md)).
 - **opt-in** — **One capsule from a run and its continuation**: `tropoi finalize RUN_DIR FORK_DIR
   --out FILE.trop` joins them, storing the state they share once and keeping the records of both.
 - **opt-in** — **A radiative run can stop itself in radiative balance**, judged on multi-orbit

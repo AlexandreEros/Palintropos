@@ -1,0 +1,24 @@
+file: mars-200.trop | toy-mars.trop
+context: 16 | 16
+seconds_to_open: 0.609199168975465 | 42.02803663400118
+gpu_open: 52 | 1312
+host_open: 241 | 321
+state: 36.08770751953125 | 1177.2514343261719
+gpu_after: 166 | 1667
+host_peak: 961 | 2006
+T map: first 407.1 | 20.2 ms, again 1.1 | 1.6 ms; rms difference 1.27 of a spread of 18.5, largest 5.29, regression on the run 1.000
+wind map: first 4.4 | 23.9 ms, again 1.2 | 2.3 ms; rms difference 1.88 of a spread of 9.03, largest 8.55, regression on the run 0.972
+zeta map: first 2.4 | 1.9 ms, again 1.1 | 1.6 ms; rms difference 9.08e-06 of a spread of 2.98e-05, largest 4.01e-05, regression on the run 0.913
+ps map: first 1.8 | 1.9 ms, again 1.8 | 1.6 ms; rms difference 1.6 of a spread of 177, largest 7.2, regression on the run 1.000
+w map: first 90.6 | 552.9 ms, again 38.9 | 36.2 ms; rms difference 0.0157 of a spread of 0.0321, largest 0.0888, regression on the run 0.824
+T on 300 Pa: first 393.5 | 367.9 ms, again 4.8 | 3.1 ms; rms difference 0.947 of a spread of 18.4, largest 3.97, regression on the run 1.001
+skin map: first 29.2 | 1.9 ms, again 2.4 | 0.7 ms; rms difference 0.709 of a spread of 40.1, largest 3.28, regression on the run 1.000
+T mean section: first 27.3 | 31.9 ms, again 32.4 | 32.8 ms; rms difference 0.00602 of a spread of 15.4, largest 0.0692, regression on the run 1.000
+u mean section: first 19.6 | 69.7 ms, again 29.1 | 56.5 ms; rms difference 0.00911 of a spread of 20, largest 0.0886, regression on the run 1.000
+heat flux section: first 1004.1 | 5558.5 ms, again 721.3 | 5549.9 ms; rms difference 1.65 of a spread of 21.2, largest 9.96, regression on the run 0.995
+momentum flux section: first 720.9 | 6337.5 ms, again 737.6 | 6271.3 ms; rms difference 2.89 of a spread of 17.4, largest 14.8, regression on the run 0.978
+EKE section: first 440.8 | 3577.6 ms, again 417.4 | 3569.8 ms; rms difference 34.4 of a spread of 95.2, largest 154, regression on the run 0.839
+T latitude by time: first 38.7 | 29.7 ms, again 27.7 | 22.1 ms; rms difference 0.539 of a spread of 28.6, largest 8.99, regression on the run 1.000
+T level by time: first 203.2 | 658.2 ms, again 181.2 | 123.4 ms; rms difference 2.33 of a spread of 14.5, largest 25.7, regression on the run 1.000
+T spectrum in time by latitude: first 2255.3 | 2596.2 ms, again 2792.5 | 660.1 ms; rms difference 0.0152 of a spread of 567, largest 2.16, regression on the run 1.000
+T spectrum in time by order: first 4197.2 | 13918.1 ms, again 4500.2 | 607.8 ms; rms difference 7.7e-05 of a spread of 91.3, largest 0.0195, regression on the run 1.000

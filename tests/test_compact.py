@@ -219,3 +219,12 @@ def test_command(tmp_path):
     from tropoi.representation.visual.gpu_viewer.wording import run_text
     info = describe(out)
     assert "361 states as" in run_text(info) and info.left_out["parent"]["file"] == "W5.trop"
+    from tropoi.representation.visual.gpu_viewer.state import State
+    from tropoi.representation.visual.gpu_viewer.wording import shown_text
+    s = State(info)
+    s.quantity = "kinetic_energy"
+    assert shown_text(s).startswith("Reads low: ") and shown_text(s).endswith("% of wind variance")
+    s.quantity = "zeta"
+    assert shown_text(s).startswith("Field rebuilt, ")
+    s.archive = describe(sample)
+    assert shown_text(s) == "The field itself"

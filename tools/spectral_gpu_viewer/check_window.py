@@ -340,7 +340,7 @@ def check_spectra(eng, info, log):
     # amplitude: the stored coefficient, scaled by sqrt(w_m / 4 pi)
     v, _ = spec("temperature", dict(role="x"), dict(role="y"), value="amplitude")
     _, tl, tm = triangle(L)
-    c = cp.asnumpy(eng.arch.A[S, info.fields["temperature"]["row0"] + K])
+    c = eng.arch.states(info.fields["temperature"]["row0"] + K, S, S + 1)[0]
     mag = np.full((L + 1, L + 1), np.nan)
     ph = mag.copy()
     mag[tm, tl] = np.abs(c) * np.sqrt(np.where(tm == 0, 1.0, 2.0) / (4 * np.pi))
@@ -568,7 +568,7 @@ class Drive:
         del st["todo"][1:]                         # not the other run: switch() opens it
         st["flight"] = flight
         self.draw(2)
-        assert not st["todo"] and st["eng"].layout == "rearranged" and held < 2, held
+        assert not st["todo"] and st["eng"].layout == ("rearranged" if s.archive.basis is None else "strided") and held < 2, held
         self.press(key.L)
         assert s.play("time") == ""
         s._tpos = 0.0
@@ -957,6 +957,10 @@ class Drive:
         """The run rebuilt from its strongest frequencies: ranked while the window draws, and every one of them the saved run again."""
         s.pause()
         saved = self.frame()
+        if s.archive.basis is not None:        # a compact file is a few functions of time already
+            self.press(key.Y)
+            assert s.no_fewer() and s.fewer == 0 and np.array_equal(self.frame(), saved)
+            return
         self.press(key.Y)
         end = time.perf_counter() + 60
         while s.ranking is None:
@@ -1185,7 +1189,7 @@ def check_cascade(eng, info, log):
                     order=dict(role="reduce", op="sum"), vertical=vert if info.nlev else dict(role="none"), **kw)
 
     def direct(states):
-        c = cp.asnumpy(eng.arch.A[states, row0 + K]).astype(np.complex128)
+        c = eng.arch.states(row0 + K)[states].astype(np.complex128)
         z = np.zeros((len(c), L + 1, L + 1), complex)
         z[:, tl, tm] = c
         return energy_flux(energy_transfer(z, radius=info.radius))
@@ -1203,14 +1207,14 @@ def check_cascade(eng, info, log):
     assert np.array_equal(flux.at(mean)["now"], np.average(want, axis=0, weights=w)), "a mean of the states' fluxes"
     if S > 1:                                  # between two states: of the blended vorticity
         half = make_spectral_plan(info, sel(dict(role="fixed", index=S - 1.5)), interpolate_time=True)
-        z = 0.5 * (eng.arch.A[S - 2, row0 + K] + eng.arch.A[S - 1, row0 + K]).get().astype(np.complex128)
+        z = 0.5 * eng.arch.states(row0 + K, S - 2, S).sum(axis=0).astype(np.complex128)
         assert np.abs(flux.at(half)["now"] - flux.of(z[None])[0]).max() <= 1e-6 * size, "blended"
     # the energy of each degree: the parts add up, and the whole is the mean over the sphere
     power = eng.fetch(eng.evaluate(sel(), {})[0]).ravel().astype(np.float64)
     if "delta" in info.fields:
         div = eng.fetch(eng.evaluate(sel(spectrum="divergent_energy"), {})[0]).ravel().astype(np.float64)
         n, d = np.arange(L + 1), info.fields["delta"]["row0"]
-        c2 = np.abs(cp.asnumpy(eng.arch.A[S - 1, d + K])) ** 2 * np.where(tm == 0, 1.0, 2.0) / (4 * np.pi)
+        c2 = np.abs(eng.arch.states(d + K, S - 1, S)[0]) ** 2 * np.where(tm == 0, 1.0, 2.0) / (4 * np.pi)
         ref = np.bincount(tl, c2, L + 1) * 0.5 * info.radius ** 2 / np.maximum(n * (n + 1.0), 1)
         log(f"cascade: divergent energy of each degree against the coefficients: max difference "
             f"{np.abs(div - ref)[1:].max() / ref[1:].max():.1e} of the largest; its share of the total {div.sum() / power.sum():.2%}")
