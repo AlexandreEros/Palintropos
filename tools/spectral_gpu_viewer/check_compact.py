@@ -21,12 +21,13 @@ from tropoi.representation.visual.gpu_viewer.archive import GpuArchive
 from tropoi.representation.visual.gpu_viewer.catalog import QUANTITIES, SelectionError, available
 from tropoi.representation.visual.gpu_viewer.engine import Engine
 
+AT = 12                            # phases of the clocks compared
 MOST = 400                         # states of the run compared: enough to be more than the functions of time
 
 
-def stacked(arch, n):
-    """The archive of the first ``n`` states of ``arch``, held one by one."""
-    info, W = arch.info, arch.info.basis.table[:n].astype(np.float64)
+def stacked(arch, W, times):
+    """The archive of the states ``W`` (state, function of time) of ``arch`` at ``times``, held one by one."""
+    info, W = arch.info, W.astype(np.float64)
 
     def states(a):
         F = np.asarray(cp.asnumpy(a))
@@ -36,8 +37,8 @@ def stacked(arch, n):
     for name in {g.array for g in info.grids.values()}:
         arch.grids.get(name)
     on = arch.grids.timeless
-    out.info = replace(info, basis=None, left_out={}, times=info.times[:n],
-                       grids={k: replace(g, times=g.times[:n]) if on[g.array] else g for k, g in info.grids.items()})
+    out.info = replace(info, basis=None, left_out={}, times=times,
+                       grids={k: replace(g, times=times) if on[g.array] else g for k, g in info.grids.items()})
     out.A = states(arch.A)
     out.grids = {name: (states(v), places) if on[name] else (v, places) for name, (v, places) in arch.grids.held.items()}
     return out
@@ -57,6 +58,18 @@ def more(q, info, n):
     yield "power round parallels, mean over time", {**base, "domain": "parallels", "time": over, "latitude": dict(role="y"), "order": dict(role="x"), "value": "power", "scale": "linear"}, dict(latitude=LAT)
     yield "spectrum in time by latitude", {**base, "time": over, "frequency": dict(role="x"), "latitude": dict(role="y"), "longitude": dict(role="fixed", value=40.0), "value": "power"}, dict(latitude=LAT)
     yield "spectrum in time of each order", {**base, "domain": "spectral", "time": over, "frequency": dict(role="x"), "degree": dict(role="reduce", op="sum"), "order": dict(role="y"), "value": "power"}, {}
+    if n < 48:                             # too few states for windows
+        return
+    dt, half, maps, both = float(np.diff(info.on(q).times).mean()), n // 2, dict(latitude=dict(role="y"), longitude=dict(role="x")), dict(latitude=LAT, longitude=LON)
+    band = dict(first=3 / (half * dt), last=6.5 / (half * dt))
+    yield "signal of a band, in a window", {**base, **maps, "window": half, "time": dict(role="fixed", index=n // 2), "value": "signal", "frequency": dict(role="reduce", op="sum", **band)}, both
+    yield "signal of a band, line in time", {**base, "time": dict(role="x", first=0, last=n - 1), "value": "signal", "frequency": dict(role="reduce", op="sum", **band),
+                                             "latitude": dict(role="fixed", value=30.0), "longitude": dict(role="fixed", value=40.0)}, {}
+    yield "power of a band, windows", {**base, **maps, "window": half, "time": dict(mean, first=0, last=n - 1), "value": "power", "frequency": dict(role="reduce", op="sum", **band)}, both
+    yield "one period less mean and trend", {**base, **maps, "time": dict(mean, first=0, last=n - 1), "detrend": True, "value": "amplitude", "frequency": dict(role="fixed", value=3 / (n * dt))}, both
+    yield "coherence, windows", {**base, **maps, "window": n // 4, "time": dict(mean, first=0, last=n - 1), "value": "coherence", "frequency": dict(role="fixed", value=3 / (n // 4 * dt)),
+                                 "reference": dict(latitude=dict(value=60.0), longitude=dict(value=0.0), **(dict(vertical=dict(level=v["level"])) if "level" in v else {}))}, both
+    yield "frequency by order round parallels", {**base, "domain": "parallels", "time": over, "latitude": dict(role="reduce", op="mean"), "order": dict(role="x"), "frequency": dict(role="y"), "value": "power", "scale": "linear"}, dict(latitude=LAT)
 
 
 def check_compact(info, log):
@@ -64,28 +77,49 @@ def check_compact(info, log):
         log("not evaluated: a run with its saved states ('tropoi compact' makes the file of it)")
         return
     arch, n = GpuArchive(info, log=lambda *_: None), min(MOST, info.times.size)
-    twin = stacked(arch, n)
+    twin = stacked(arch, info.basis.table[:n], info.times[:n])
     eng, other = Engine(arch), Engine(twin)
     if "ln_ps" in info.fields:
         PRESSURE[0] = 0.5 * float(np.exp(twin.A[0, info.fields["ln_ps"]["row0"], 0].real.get() / np.sqrt(4 * np.pi)))
+    clocks = {c.name: np.random.default_rng(k).random(AT) for k, c in enumerate(info.basis.clocks)}
     log(f"{info.basis.count} functions of time ({arch.A.nbytes / 2**20:.1f} MiB) against {n} states ({twin.A.nbytes / 2**20:.1f} MiB)")
+    compare(info, eng, other, twin, n, log)
+    if clocks:
+        del other, twin
+        twin = stacked(arch, info.basis.at_phases(clocks), 1e3 * info.times[-1] * np.arange(AT))         # so far apart that no change in time is taken
+        log(f"at {AT} phases of " + " and ".join(clocks) + ":")
+        compare(info, eng, Engine(twin), twin, None, log, clocks)
+
+
+def at_phases(q, info, clocks):
+    """(name, selection of the twin, selection of the compact file, points) of plots at phases of the clocks."""
+    for name, sel, points in plots(info, q, AT):
+        if "frequency" not in sel and not (q.id == "vertical_velocity" and "mean" in name + sel["time"].get("op", "")):
+            t = sel["time"]
+            phases = {c: v[int(t["index"])] for c, v in clocks.items()} if t["role"] == "fixed" else {c: v[t.get("first", 0):t.get("last", AT - 1) + 1] for c, v in clocks.items()}
+            yield name, sel, {**sel, "time": dict({k: v for k, v in t.items() if k in ("role", "op")}, phases=phases)}, points
+
+
+def compare(info, eng, other, twin, n, log, clocks=None):
     worst, count, refused = {}, 0, {}
     for q in available(info):
         S = twin.info.on(q).times.size
         S -= S == n                        # a change in time at the last state held would be of one side only
-        for name, sel, points in (*plots(twin.info, q, S), *more(q, twin.info, S)):
+        if clocks and S != AT:             # samples of its own, on no clock
+            continue
+        for name, sel, mine, points in at_phases(q, twin.info, clocks) if clocks else ((a, b, b, c) for a, b, c in (*plots(twin.info, q, S), *more(q, twin.info, S))):
             try:
                 want = other.fetch(other.evaluate(sel, points)[0]).astype(np.float64)
             except (SelectionError, KeyError, ValueError) as err:
                 refused[name] = refused.get(name, 0) + 1
                 try:
-                    eng.evaluate(sel, points)
+                    eng.evaluate(mine, points)
                 except (SelectionError, KeyError, ValueError):
                     continue
                 raise AssertionError(f"{q.id}, {name}: shown of a compact file and refused of a run ({err})") from err
-            got = eng.fetch(eng.evaluate(sel, points)[0]).astype(np.float64)
+            got = eng.fetch(eng.evaluate(mine, points)[0]).astype(np.float64)
             assert np.array_equal(np.isnan(got), np.isnan(want)), (q.id, name)
-            if sel.get("value") == "amplitude":       # magnitude and phase, which has no scale: as complex numbers
+            if sel.get("value") in ("amplitude", "coherence") and len(want) == 2:       # magnitude and phase, which has no scale: as complex numbers
                 got, want = (v[0] * np.exp(1j * np.radians(v[1])) for v in (got, want))
             if np.isnan(want).all():
                 continue

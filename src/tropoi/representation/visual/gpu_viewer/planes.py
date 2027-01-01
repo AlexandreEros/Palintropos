@@ -251,7 +251,7 @@ def transports(eng, sel, g, mass, interpolate_time=False):
     for which, s in enumerate(sets):
         w = None
         if t["role"] == "reduce":
-            w = time_cell_weights(s.plans[0].coords["time"].positions)
+            w = None if "phases" in t else time_cell_weights(s.plans[0].coords["time"].positions)
             w = np.full(s.states, 1.0 / s.states) if w is None else w / w.sum()
         nt, total = max(1, min(s.states, eng.CHUNK_BYTES // max(s.per_t, 1))), None
         for t0 in range(0, s.states, nt):

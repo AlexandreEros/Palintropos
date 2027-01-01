@@ -940,6 +940,7 @@ class GridPlan:
     notes: list = field(default_factory=list)
     mass_plan: None = None
     anomaly: bool = False
+    functions: np.ndarray | None = None        # (sample, function of time), where the time is phases of clocks
 
 
 def make_grid_plan(info, sel, points=None, interpolate_time=False) -> GridPlan:
@@ -959,8 +960,13 @@ def make_grid_plan(info, sel, points=None, interpolate_time=False) -> GridPlan:
             raise SelectionError(f"only one coordinate can be the {a} axis")
     lat, w_lat, lon = grid_nodes(info)
     nodes = dict(time=info.times, vertical=info.full_levels, latitude=lat, longitude=lon)
-    coords, index, notes = {}, {}, []
-    if interpolate_time and roles["time"] == "fixed":
+    coords, index, notes, functions = {}, {}, [], None
+    if "phases" in sel["time"]:
+        functions, at = phase_functions(info, sel["time"])
+        if not np.array_equal(info.times, info.basis.times):
+            raise SelectionError(f"{q.name}: saved {info.times.size} times only, which are on no clock")
+        nodes["time"], sel = at, {**sel, "time": {"index": 0, **sel["time"]}}
+    if interpolate_time and roles["time"] == "fixed" and functions is None:
         notes.append("saved states of a gridded quantity are not blended")
     for c in NATIVE:
         part, role = sel.get(c) or {"role": "none"}, roles[c]
@@ -986,7 +992,7 @@ def make_grid_plan(info, sel, points=None, interpolate_time=False) -> GridPlan:
         if c == "time":
             idx = np.arange(part.get("first", 0), part.get("last", x.size - 1) + 1)
             if op == "mean":
-                weights = time_cell_weights(x[idx])
+                weights = time_cell_weights(x[idx]) if functions is None else np.ones(idx.size)
         elif role != "reduce":
             if c in ("latitude", "longitude"):
                 idx = native_nodes(info)[c == "longitude"][1]
@@ -1008,7 +1014,7 @@ def make_grid_plan(info, sel, points=None, interpolate_time=False) -> GridPlan:
             weights = weights / weights.sum()
         index[c] = idx
         coords[c] = CoordPlan(role, op=op, n=idx.size, positions=x[idx], weights=weights)
-    return GridPlan(q, coords, index, notes, anomaly="anomaly" in sel)
+    return GridPlan(q, coords, index, notes, anomaly="anomaly" in sel, functions=functions)
 
 
 def make_plan(info, sel, points=None, interpolate_time=False, allow_fold=True) -> Plan:
@@ -1298,7 +1304,9 @@ def phase_functions(info, t) -> tuple:
     if info.basis is None:
         raise SelectionError("the phases of clocks are in compact files: 'tropoi compact' makes one of a run")
     try:
-        return info.basis.at_phases(t["phases"]), np.array(np.broadcast_arrays(*(np.atleast_1d(v) for v in t["phases"].values()))[0], dtype=np.float64)
+        functions = info.basis.at_phases(t["phases"])
+        given = np.broadcast_arrays(*(np.atleast_1d(v) for v in t["phases"].values()))
+        return functions, np.array(given[0], dtype=np.float64) if given else np.zeros(1)
     except ValueError as err:
         raise SelectionError(str(err)) from err
 
@@ -1860,7 +1868,7 @@ class Engine:
         with self.stream:
             kd, jd, idd = (cp.asarray(x) for x in (k, j, i))
             for t0 in range(0, t.size, chunk):
-                V = self._nodes(g, data, plane, t[t0:t0 + chunk], kd, jd, idd, plan.anomaly)
+                V = self._nodes(g, data, plane, t[t0:t0 + chunk], kd, jd, idd, plan.anomaly, plan.functions)
                 V = self._spatial(V, plan.coords)
                 if tco.role == "reduce":
                     acc = self._time_accumulate(acc, V, tco, t0)
@@ -1869,11 +1877,11 @@ class Engine:
             cube = acc if acc is not None else out[0] if len(out) == 1 else cp.concatenate(out)
             return self._arrange(cube.astype(cp.float32), sel), plan
 
-    def _nodes(self, g, data, plane, part, k, j, i, anomaly=False):
-        """The samples of a gridded quantity at the consecutive saved states ``part``, as saved or rebuilt."""
+    def _nodes(self, g, data, plane, part, k, j, i, anomaly=False, functions=None):
+        """The samples of a gridded quantity at the consecutive saved states ``part``, as saved or rebuilt; or at those rows of ``functions``."""
         if self.info.basis is not None and self.arch.grids.timeless[g.array]:
             V = self._native(g, data, plane, np.arange(len(data)), k, j, i, anomaly)
-            W = self.up(self.info.basis.table[np.asarray(part)])[0]
+            W = self.up((self.info.basis.table if functions is None else functions)[np.asarray(part)])[0]
             return (W @ cp.ascontiguousarray(V).reshape(len(data), -1)).reshape((len(part),) + V.shape[1:])
         if not self.few:
             return self._native(g, data, plane, part, k, j, i, anomaly)
