@@ -895,6 +895,7 @@ class Plan:
     other: "Plan | None" = None       # the second factor of the product, on the same samples
     parallel: "Plan | None" = None    # the quantity at every native longitude of the samples, whose mean is taken off
     column: object = None    # how each sample is formed from the levels of other quantities (columns.py)
+    functions: np.ndarray | None = None        # (sample, function of time): of a compact file, in place of the taps in time
 
 
 def sigma_bracket(full, s):
@@ -939,6 +940,7 @@ class GridPlan:
     notes: list = field(default_factory=list)
     mass_plan: None = None
     anomaly: bool = False
+    functions: np.ndarray | None = None        # (sample, function of time), where the time is phases of clocks
 
 
 def make_grid_plan(info, sel, points=None, interpolate_time=False) -> GridPlan:
@@ -958,8 +960,13 @@ def make_grid_plan(info, sel, points=None, interpolate_time=False) -> GridPlan:
             raise SelectionError(f"only one coordinate can be the {a} axis")
     lat, w_lat, lon = grid_nodes(info)
     nodes = dict(time=info.times, vertical=info.full_levels, latitude=lat, longitude=lon)
-    coords, index, notes = {}, {}, []
-    if interpolate_time and roles["time"] == "fixed":
+    coords, index, notes, functions = {}, {}, [], None
+    if "phases" in sel["time"]:
+        functions, at = phase_functions(info, sel["time"])
+        if not np.array_equal(info.times, info.basis.times):
+            raise SelectionError(f"{q.name}: saved {info.times.size} times only, which are on no clock")
+        nodes["time"], sel = at, {**sel, "time": {"index": 0, **sel["time"]}}
+    if interpolate_time and roles["time"] == "fixed" and functions is None:
         notes.append("saved states of a gridded quantity are not blended")
     for c in NATIVE:
         part, role = sel.get(c) or {"role": "none"}, roles[c]
@@ -985,7 +992,7 @@ def make_grid_plan(info, sel, points=None, interpolate_time=False) -> GridPlan:
         if c == "time":
             idx = np.arange(part.get("first", 0), part.get("last", x.size - 1) + 1)
             if op == "mean":
-                weights = time_cell_weights(x[idx])
+                weights = time_cell_weights(x[idx]) if functions is None else np.ones(idx.size)
         elif role != "reduce":
             if c in ("latitude", "longitude"):
                 idx = native_nodes(info)[c == "longitude"][1]
@@ -1007,7 +1014,7 @@ def make_grid_plan(info, sel, points=None, interpolate_time=False) -> GridPlan:
             weights = weights / weights.sum()
         index[c] = idx
         coords[c] = CoordPlan(role, op=op, n=idx.size, positions=x[idx], weights=weights)
-    return GridPlan(q, coords, index, notes, anomaly="anomaly" in sel)
+    return GridPlan(q, coords, index, notes, anomaly="anomaly" in sel, functions=functions)
 
 
 def make_plan(info, sel, points=None, interpolate_time=False, allow_fold=True) -> Plan:
@@ -1072,17 +1079,29 @@ def make_plan(info, sel, points=None, interpolate_time=False, allow_fold=True) -
     # --- time -----------------------------------------------------------------
     t = sel["time"]
     tl_ptr, tl_s, tl_w = [0], [], []
-    if t["role"] == "fixed":
+    functions = None
+    if "phases" in t:                          # no saved state at all: the climate at a place of each clock
+        functions, seconds = phase_functions(info, t)
+        n = len(functions)
+        tl_s, tl_w, tl_ptr = [0] * n, [1.0] * n, list(range(n + 1))
+        coords["time"] = CoordPlan(t["role"], op=t.get("op") if t["role"] == "reduce" else None, n=n, positions=seconds)
+        if t["role"] == "reduce" and t.get("op", "mean") == "mean" and fold.get("time"):
+            functions, tl_s, tl_w, tl_ptr = functions.mean(axis=0, keepdims=True), [0], [1.0], [0, 1]
+            coords["time"] = CoordPlan("reduce", op="mean", fold=True, n=1)
+        notes.append("time: the climate that the clocks hold, without weather; not a moment of the run")
+    elif t["role"] == "fixed":
         x = float(t["index"])
         if not 0 <= x <= S - 1:
             raise SelectionError("saved time index out of range")
+        if interpolate_time and x != round(x) and info.basis is not None:
+            functions = info.basis.between(x)
         if interpolate_time and x != round(x) and S > 1:
             i0 = min(int(math.floor(x)), S - 2)
             w = x - i0
             tl_s += [i0, i0 + 1]
             tl_w += [1 - w, w]
-            notes.append(f"time: linear blend of saved states {i0} and {i0 + 1} (w = {w:.3f}); "
-                         "not a saved state")
+            notes.append(f"time: between saved states {i0} and {i0 + 1}, the clocks at that very time; not a saved state" if info.basis is not None
+                         else f"time: linear blend of saved states {i0} and {i0 + 1} (w = {w:.3f}); not a saved state")
         else:
             tl_s.append(int(round(x)))
             tl_w.append(1.0)
@@ -1247,7 +1266,7 @@ def make_plan(info, sel, points=None, interpolate_time=False, allow_fold=True) -
                 lat_fold_w=lat_w if coords["latitude"].fold else None,
                 lon_rad=np.radians(hp["longitude"]), lon_fold=coords["longitude"].fold and not lon_avg,
                 lon_avg=lon_avg,
-                notes=notes, anomaly=zonal)
+                notes=notes, anomaly=zonal, functions=functions)
     for c in ("vertical", "latitude", "longitude"):
         p = sel.get(c) or {}
         if p.get("role") == "reduce" and _limited(p) and not (c == "vertical" and coords[c].op == "mean"):
@@ -1278,6 +1297,18 @@ def make_plan(info, sel, points=None, interpolate_time=False, allow_fold=True) -
     elif sel.get("weighting") == SURFACE_PRESSURE:
         plan.notes.append("pₛ weighting: no latitude or longitude mean to weight")
     return plan
+
+
+def phase_functions(info, t) -> tuple:
+    """((sample, function), positions) of a time given by ``phases``, {name of a clock: a phase from 0 to 1, or many}, of a compact file."""
+    if info.basis is None:
+        raise SelectionError("the phases of clocks are in compact files: 'tropoi compact' makes one of a run")
+    try:
+        functions = info.basis.at_phases(t["phases"])
+        given = np.broadcast_arrays(*(np.atleast_1d(v) for v in t["phases"].values()))
+        return functions, np.array(given[0], dtype=np.float64) if given else np.zeros(1)
+    except ValueError as err:
+        raise SelectionError(str(err)) from err
 
 
 @dataclass
@@ -1564,6 +1595,7 @@ def _inverse_laplacian(info):
     return out
 
 
+IDLE = 128 << 20               # bytes that the pool of a compact file may hold unused when a plot begins: more go back to the card
 BOUNDED = 16                   # rebuilt states, up to which the levels a surface lies between are looked for
 
 
@@ -1622,6 +1654,8 @@ class Engine:
         quantity reads into Q[row, state, k] (time-contiguous per row) first."""
         if layout not in ("strided", "rearranged"):
             raise ValueError(layout)
+        if self.info.basis is not None:        # there are no states to put side by side
+            layout = "strided"
         self.layout = layout
         self.memo.clear()
         self.formed.clear()
@@ -1723,12 +1757,31 @@ class Engine:
         ``frequency`` those of the oscillations at it (transform.evaluate). With ``kept`` = K every state read, here and in what
         this calls, is the one rebuilt from the K strongest frequencies of the run (:meth:`rank`)."""
         was, self.few = self.few, int(sel.get("kept", self.few))
+        if self.info.basis is not None and (pool := cp.get_default_memory_pool()).free_bytes() > IDLE:
+            pool.free_all_blocks()             # here, when the last plot is done: after one it would hold the window until the GPU is
         try:
             if self.few and self.kept is None:
                 self.rank()
             return self._evaluated(sel, points, interpolate_time, plan, timing)
         finally:
             self.few = was
+
+    def _condensed(self, plan, quadratic):
+        """``plan`` with its mean over time made of fewer samples, for a compact file and what is ``quadratic`` in the coefficients. Of samples
+        w_i(t) F_i the mean of a product, Σ_ij F_i G_ij H_j, has nothing of time but G_ij = Σ_t ω_t w_i(t) w_j(t) = Σ_k R_ki R_kj: the rows of R stand
+        for the states, as many as there are functions, and give the same mean to rounding."""
+        basis, t = self.info.basis, plan.coords["time"]
+        if plan.q.fn in (FN_AFFINE, FN_SUM) or all(kind == "static" for kind, _ in plan.q.bases):      # a constant beside the sum over functions
+            return plan
+        if basis is None or not quadratic or t.role != "reduce" or t.op != "mean" or t.fold or plan.tptr.size - 1 <= basis.count:
+            return plan
+        W = (basis.samples(plan.tptr, plan.ts, plan.tw) if plan.functions is None else plan.functions).astype(np.float64)
+        weights = np.full(len(W), 1 / len(W)) if t.weights is None else t.weights
+        R = np.linalg.qr(W * np.sqrt(weights)[:, None], mode="r").astype(np.float32)
+        n = len(R)
+        fewer = dict(tptr=np.arange(n + 1, dtype=np.int32), ts=np.zeros(n, np.int32), tw=np.ones(n, np.float32), functions=R)
+        return replace(plan, **fewer, other=None if plan.other is None else replace(plan.other, **fewer),
+                       coords={**plan.coords, "time": replace(t, n=n, weights=np.ones(n))})
 
     def rank(self, progress=lambda done: None):
         """The frequencies of the run from the strongest on (fewer.rank). Read and ranked once; ``progress`` is told the share done."""
@@ -1742,7 +1795,7 @@ class Engine:
             whole = at.states[-1] - at.states[0] + 1 == at.n
 
             def read(row):
-                x = arch.A[int(at.states[0]):int(at.states[-1]) + 1, row].get()
+                x = arch.states(row, int(at.states[0]), int(at.states[-1]) + 1)
                 return x if whole else x[at.states - at.states[0]]
 
             self.kept = keeper(self, fewer.rank(info, at, arch.tri_l, arch.tri_m, read, progress))
@@ -1814,7 +1867,7 @@ class Engine:
         with self.stream:
             kd, jd, idd = (cp.asarray(x) for x in (k, j, i))
             for t0 in range(0, t.size, chunk):
-                V = self._nodes(g, data, plane, t[t0:t0 + chunk], kd, jd, idd, plan.anomaly)
+                V = self._nodes(g, data, plane, t[t0:t0 + chunk], kd, jd, idd, plan.anomaly, plan.functions)
                 V = self._spatial(V, plan.coords)
                 if tco.role == "reduce":
                     acc = self._time_accumulate(acc, V, tco, t0)
@@ -1823,8 +1876,12 @@ class Engine:
             cube = acc if acc is not None else out[0] if len(out) == 1 else cp.concatenate(out)
             return self._arrange(cube.astype(cp.float32), sel), plan
 
-    def _nodes(self, g, data, plane, part, k, j, i, anomaly=False):
-        """The samples of a gridded quantity at the consecutive saved states ``part``, as saved or rebuilt."""
+    def _nodes(self, g, data, plane, part, k, j, i, anomaly=False, functions=None):
+        """The samples of a gridded quantity at the consecutive saved states ``part``, as saved or rebuilt; or at those rows of ``functions``."""
+        if self.info.basis is not None and self.arch.grids.timeless[g.array]:
+            V = self._native(g, data, plane, np.arange(len(data)), k, j, i, anomaly)
+            W = self.up((self.info.basis.table if functions is None else functions)[np.asarray(part)])[0]
+            return (W @ cp.ascontiguousarray(V).reshape(len(data), -1)).reshape((len(part),) + V.shape[1:])
         if not self.few:
             return self._native(g, data, plane, part, k, j, i, anomaly)
         name = _key(g.array, g.planes, anomaly, *(cp.asnumpy(x) for x in (k, j, i)))
@@ -1884,12 +1941,13 @@ class Engine:
             if Ph is None:
                 Ph = self.memo[("Ph0",)] = self.phases(plan.lon_rad, True)
         ckey = _key(q.bases, self.layout, plan.tptr, plan.ts, plan.tw, plan.kptr, plan.kl, plan.kw,
-                    np.zeros(0) if plan.band is None else plan.band, self.few)
+                    np.zeros(0) if plan.band is None else plan.band, self.few, plan.functions)
         rows = _key(q.bases, self.layout, plan.kptr, plan.kl, plan.kw, np.zeros(0) if plan.band is None else plan.band)
         band = self.band_all if plan.band is None else self.up(plan.band)[0]
         return dict(band=band, plan=plan, q=q, src=src, ss=ss, sr=sr, nB=nB, nBo=nBo, nT=nT, nK=nK, nPhi=nPhi, nLam=nLam,
                     gemm_avg=gemm_avg, Mc=Mc, per_t=per_t, d=d, lat_key=lat_key, tables=tables, ph_key=ph_key,
-                    Ph=Ph, phk=phk, ckey=ckey, rows=rows, taps=(plan.tptr, plan.ts, plan.tw),
+                    Ph=Ph, phk=phk, ckey=ckey, rows=rows, taps=(plan.tptr, plan.ts, plan.tw), functions=plan.functions,
+                    fixed=[b for b, kind in enumerate(bkind) if kind == 3],
                     still=all(kind == 3 for kind in bkind))
 
     def _prepared(self, plan) -> list:
@@ -1924,13 +1982,32 @@ class Engine:
         ck = ("C", x["ckey"], t0, nt)
         C = self.memo.get(ck)
         if C is None:
-            if self.few and not x["still"]:
+            if self.info.basis is not None and not x["still"]:
+                W, D = self._factors(x, t0, nt)
+                C = cp.ascontiguousarray(W @ D).view(cp.complex64).reshape(-1, self.nk)
+            elif self.few and not x["still"]:
                 C = self.kept.coefficients(x, t0, nt, self.few)
             else:
                 C = cp.empty((nt * x["nK"] * x["nB"], self.nk), dtype=cp.complex64)
                 self._prepare(x, (x["d"]["tptr"], x["d"]["ts"], x["d"]["tw"]), t0, nt, C)
             self.memo[ck] = C                   # chunks too: the LRU bounds the bytes
         return C
+
+    def _factors(self, x, t0, nt):
+        """Of a compact file, (samples t0 .. t0 + nt, function) and (function, numbers of a sample) float32, whose product are the coefficients
+        of those samples. The second has the sums over levels made, and serves every time."""
+        basis, J = self.info.basis, self.info.basis.count
+        D = self.memo.get(("F", x["rows"]))
+        if D is None:
+            D = cp.empty((J * x["nK"] * x["nB"], self.nk), dtype=cp.complex64)
+            one = self.up(np.arange(J + 1, dtype=np.int32), np.arange(J, dtype=np.int32), np.ones(J, np.float32))
+            self._prepare(x, one, 0, J, D)
+            for b in x["fixed"]:                   # what does not change belongs to the constant alone, the first function
+                D[x["nK"] * x["nB"] + b::x["nB"]] = 0
+            D = self.memo["F", x["rows"]] = D.view(cp.float32).reshape(J, -1)
+        W = x.get("functions")
+        W = basis.samples(x["taps"][0][t0:t0 + nt + 1], *x["taps"][1:]) if W is None else W[t0:t0 + nt]
+        return self.up(W)[0], D
 
     def _prepare(self, x, taps, t0, nt, C):
         """Fill ``C`` with the coefficients of the samples t0 .. t0 + nt of the saved states ``taps`` names."""
@@ -2043,6 +2120,12 @@ class Engine:
         """(lower, upper) bounds by saved state of what says which levels a surface lies between: ln p_s, or the geopotential by
         level. Of rebuilt states only those that ``sel`` shows are looked at, since they change with every number of frequencies;
         where these are many, no bound at all, and every level is read."""
+        if "phases" in sel["time"]:            # of no saved state: every level is read
+            return tuple(np.full((1,) if kind == "pressure" else (1, self.info.nlev), v) for v in (-np.inf, np.inf))
+        if self.info.basis is not None and sel["time"]["role"] == "fixed" and float(sel["time"]["index"]) % 1:
+            # the clocks between two states can go beyond both: every level is read
+            shape = (self.info.times.size,) if kind == "pressure" else (self.info.times.size, self.info.nlev)
+            return np.full(shape, -np.inf), np.full(shape, np.inf)
         if not self.few:
             return (self.log_ps() if kind == "pressure" else self.level_geopotential())[2:]
         t, S = sel["time"], self.info.times.size
@@ -2112,7 +2195,10 @@ class Engine:
             plan = (make_surface_plan(self.info, sel, self.level_bounds(kind, sel),
                                       points, interpolate_time) if kind and not QUANTITIES[sel["quantity"]].formed
                     else make_plan(self.info, sel, points, interpolate_time))
-        surface = isinstance(plan, SurfacePlan)
+        surface, shown = isinstance(plan, SurfacePlan), plan
+        if not surface:
+            plan = self._condensed(plan, (plan.other is not None or plan.q.fn == FN_KE) and plan.mass_plan is None and plan.parallel is None
+                                   and plan.column is None and all(c.role != "reduce" or c.op == "mean" for c in plan.coords.values()))
         co = plan.coords
         st = self.stream
         marks = []
@@ -2170,15 +2256,16 @@ class Engine:
             for (name, ev), (_, prev) in zip(marks[1:], marks[:-1]):
                 t[name] = t.get(name, 0.0) + cp.cuda.get_elapsed_time(prev, ev)
             self.timing = t
-        return values, plan
+        return values, shown
 
     # -- spectra -------------------------------------------------------------------
     def _spectrum(self, sel, interpolate_time=False, plan=None, timing=False):
         """Values over (time, vertical, degree, order) of the stored coefficients, reduced and
         arranged like a grid selection. Power: (y, x) float32 (log10 when plan.log); amplitude:
         (2, y, x), magnitude (log10 when plan.log) and phase in degrees."""
-        plan = plan or make_spectral_plan(self.info, sel, interpolate_time)
+        shown = plan = plan or make_spectral_plan(self.info, sel, interpolate_time)
         t_start = time.perf_counter() if timing else None
+        plan = self._condensed_power(plan)
         g, co, sp, info = plan.taps, plan.coords, plan.sp, self.info
         L, nk, st = self.L, self.nk, self.stream
         src, ss, sr, rowbase = self._source(QUANTITIES[sp.of or sp.id])
@@ -2195,8 +2282,8 @@ class Engine:
             taken = dict(zip(("tptr", "ts", "tw", "kptr", "kl", "kw"), up[:6]), b=up[6:])
             fac, idx_l, idx_m = self._spectral_factors(sp, plan.keep, power)
             keep_d = self._kept(plan.keep)
-            x = dict(src=src, ss=ss, sr=sr, d=taken, nK=nK, nB=nB, band=self.band_all, taps=(g.tptr, g.ts, g.tw), still=False,
-                     ckey=_key("spectrum", sp.id, self.layout, g.tptr, g.ts, g.tw, g.kptr, g.kl, g.kw, self.few),
+            x = dict(src=src, ss=ss, sr=sr, d=taken, nK=nK, nB=nB, band=self.band_all, taps=(g.tptr, g.ts, g.tw), still=False, functions=g.functions, fixed=(),
+                     ckey=_key("spectrum", sp.id, self.layout, g.tptr, g.ts, g.tw, g.kptr, g.kl, g.kw, self.few, g.functions),
                      rows=_key("spectrum", sp.id, self.layout, g.kptr, g.kl, g.kw))
 
             def cube(t0, nt):
@@ -2210,13 +2297,19 @@ class Engine:
                 tri[:, :, idx_l, idx_m] = vals
                 return tri
 
-            return self._coefficients_shown(sel, plan, cube, nT, chunk, t_start), plan
+            return self._coefficients_shown(sel, plan, cube, nT, chunk, t_start), shown
+
+    def _condensed_power(self, plan):
+        """A plan of power with its mean over time made of fewer samples (:meth:`_condensed`)."""
+        taps = self._condensed(plan.taps, plan.value == "power" and all(c.role != "reduce" or c.op in ("mean", "sum") for c in plan.coords.values()))
+        return plan if taps is plan.taps else replace(plan, taps=taps, coords={**plan.coords, "time": taps.coords["time"]})
 
     def _parallels(self, sel, points=None, interpolate_time=False, plan=None, timing=False):
         """Values over (time, vertical, latitude, order) of the waves round each parallel, reduced and arranged like the
         others; in the same two forms as :meth:`_spectrum`."""
-        plan = plan or make_parallel_plan(self.info, sel, points, interpolate_time)
+        shown = plan = plan or make_parallel_plan(self.info, sel, points, interpolate_time)
         t_start = time.perf_counter() if timing else None
+        plan = self._condensed_power(plan)
         with self.stream:
             x = self._setup(plan.taps)
             nT = x["nT"]
@@ -2226,7 +2319,7 @@ class Engine:
                 G = self._orders(x, self._coefficients(x, t0, nt), (x["ckey"], t0, nt), nt)
                 return self._waves_round(x, G, nt, plan.keep, plan.value == "power")
 
-            return self._coefficients_shown(sel, plan, cube, nT, chunk, t_start), plan
+            return self._coefficients_shown(sel, plan, cube, nT, chunk, t_start), shown
 
     def _coefficients_shown(self, sel, plan, cube, nT, chunk, t_start):
         """The values of ``cube(t0, nt)``, (time, vertical, degree or latitude, order), with every reduction made: power, or

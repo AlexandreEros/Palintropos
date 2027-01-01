@@ -404,6 +404,7 @@ classDiagram
 ## Entry paths through this package
 
 * [`calls/airless-mercury.mmd`](../calls/airless-mercury.mmd)
+* [`calls/cli-compact.mmd`](../calls/cli-compact.mmd)
 * [`calls/cli-viewer.mmd`](../calls/cli-viewer.mmd)
 * [`calls/sky-hypothetical.mmd`](../calls/sky-hypothetical.mmd)
 * [`calls/sky-numpy-reference.mmd`](../calls/sky-numpy-reference.mmd)

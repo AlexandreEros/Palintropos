@@ -8,7 +8,7 @@ import numpy as np
 from . import dimensions as dim
 from . import fewer, periods
 from .archive import nearest_node
-from .catalog import COORDS, QUANTITIES, SPECTRA
+from .catalog import COORDS, FN_KE, QUANTITIES, SPECTRA
 from .clock import Clock
 from .display import time_power
 from .figures import latitude_text, longitude_text, small, surface_text, unit_text
@@ -60,7 +60,9 @@ def value_text(s, c) -> tuple:
     if c == "time":
         i, last = float(round(v) if info.gridded else v), info.times.size - 1      # those are not blended
         t = float(np.interp(i, np.arange(last + 1), info.times))
-        return s.clock.text(t), (f"saved state {round(i)} of {last}" if i == round(i) else
+        basis = s.archive.basis
+        kind = "saved state" if basis is None or round(i) in basis.exact else "rebuilt state"
+        return s.clock.text(t), (f"{kind} {round(i)} of {last}" if i == round(i) else
                                   f"between states {math.floor(i)} and {math.floor(i) + 1}")
     if c == "vertical" and info.vertical in SURFACES:
         return (surface_text(info.vertical, v, info.full_levels[-1]),
@@ -80,6 +82,33 @@ def value_text(s, c) -> tuple:
         v = nearest_node(info, c, v)[1]
     text = latitude_text(v, 2) if c == "latitude" else longitude_text(v, 2)
     return text, "native node" if info.gridded else "exact synthesis"
+
+
+def compact_note(s) -> str:
+    """What a compact file lacks of the quantity shown; empty for a run with its saved states."""
+    left = s.archive.left_out
+    if not left:
+        return ""
+    q = s.q
+    if q.grid is not None:
+        e = left.get("grids", {}).get(q.grid, {})
+        return "" if "rms" not in e or "samples" in e else f"rms error {e['rms']:.2g} {q.units}"
+    of = {"temperature": "T", "zeta": "wind", "delta": "wind", "ln_ps": "ln pₛ", "phi": "φ"}
+    read = {f for name in (q.id, *q.factors) for _, f in QUANTITIES[name].bases}
+    names = [n for n in left["held"] if n in {of.get(f) for f in read}] or list(left["held"])
+    least = min(names, key=left["held"].get)
+    return f"{percent(left['held'][least])} of {least} variance"
+
+
+def rest_note(s) -> str:
+    """The same of a plot whose title has no room for it, for the line under the plot; else empty."""
+    note = compact_note(s)
+    return f" · {note}" + ": reads low" * (_energy(s.q) or s.spec_value == "power" and s.waves) if note and _shown(s, False) != ITSELF else ""
+
+
+def _energy(q) -> bool:
+    """Whether ``q`` is a sum of squares, from which what a compact file leaves out is missing."""
+    return q.fn == FN_KE or len(set(q.factors)) == 1
 
 
 def status_text(s, f) -> str:
@@ -237,6 +266,8 @@ ITSELF = "The field itself"
 def shown_text(s, phase=False) -> str:
     """Whether the values are the field, a field rebuilt from a part of it, power, or complex numbers."""
     text = _shown(s, phase)
+    if text == ITSELF and (note := compact_note(s)):
+        return f"Reads low: {note}" if _energy(s.q) else f"Field rebuilt, {note}"
     return f"Field rebuilt from {many(s)}" if s.fewer and text == ITSELF else text
 
 
@@ -304,7 +335,7 @@ def description(s, plan, head=True) -> str:
             if c == "time" and s.periodic:
                 parts[-1] += f" ({note})"
             elif c == "time" and "between" in note:
-                parts[-1] += " (blend)"
+                parts[-1] += " (blend)" if s.archive.basis is None else " (between states)"
             elif note == "geopotential height":
                 parts[-1] += " geopotential height"
             elif c not in ("time", "frequency") and "native" in note:
@@ -416,7 +447,7 @@ def run_text(info) -> str:
         return " · ".join((EXTERNAL.format(info.manifest["external"]), f"{info.nlat} × {info.nlon} × {info.nlev}",
                            f"{info.times.size} states"))
     out = [MODELS.get(info.solver, info.solver.upper()), f"L = {info.l_max}"]
-    return " · ".join(out + ([f"{info.nlev} levels"] if info.nlev else []) + [f"{info.times.size} states"])
+    return " · ".join(out + ([f"{info.nlev} levels"] if info.nlev else []) + [f"{info.times.size} states" + ("" if info.basis is None else f" as {info.basis.count} functions of time")])
 
 
 def quantity_text(qid) -> tuple:
@@ -438,5 +469,5 @@ def speed_text(s, c, speed) -> str:
     return f"{speed / 200 * (180 if c == 'latitude' else 360):.3g}°/s"
 
 
-__all__ = ["found", "part_text", "shown_text", "axis_note", "plot_text", "outcome", "value_text", "status_text", "unseen_text", "range_text", "reduction_text", "op_text", "point_text", "title", "units",
+__all__ = ["rest_note", "found", "part_text", "shown_text", "axis_note", "plot_text", "outcome", "value_text", "status_text", "unseen_text", "range_text", "reduction_text", "op_text", "point_text", "title", "units",
            "description", "kept_text", "samples", "run_text", "quantity_text", "speed_text", "left_out_text", "wave_notes", "windows_text"]

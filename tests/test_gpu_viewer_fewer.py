@@ -32,7 +32,7 @@ def planet():
     season, day, half = (np.exp(2j * np.pi * t / p)[:, None] for p in (ORBIT, DAY, DAY / 2))
     a, b, c = (np.random.default_rng(k).normal(size=(3, 1, 6)) for k in (1, 2, 3))
     rows = [4.0 * season * a[k] + 2.0 * day * b[k] + 0.5 * half * c[k] + 10.0 for k in range(3)]
-    info = SimpleNamespace(times=t, radius=3.4e6, interfaces=np.array([0.0, 0.25, 1.0]), rows=3, l_max=2, solver="",
+    info = SimpleNamespace(times=t, radius=3.4e6, interfaces=np.array([0.0, 0.25, 1.0]), rows=3, l_max=2, solver="", basis=None,
                            fields=dict(temperature=dict(row0=0, count=2, levels=True), ln_ps=dict(row0=2, count=1, levels=False)))
     return info, rows
 
@@ -147,7 +147,7 @@ def test_what_does_not_change_or_is_saved_less_often_is_shown_as_saved(ben2):
     assert s.no_fewer() == "elevation does not change" and s.fewer == 0
     s = held(State(ben2))
     other = SimpleNamespace(times=ben2.times[::5])
-    s.archive = SimpleNamespace(times=ben2.times, solver="", on=lambda q: other)
+    s.archive = SimpleNamespace(times=ben2.times, solver="", basis=None, on=lambda q: other)
     assert "saved 5 times only" in s.no_fewer() and s.fewer == 0
 
 
@@ -258,14 +258,10 @@ def test_the_flux_of_a_rebuilt_run_is_that_of_its_states():
     x = np.stack(rows[:1], axis=1).astype(np.complex64)
     x[..., ORDER == 0] = x[..., ORDER == 0].real
 
-    class Row(np.ndarray):
-        def get(self):
-            return np.asarray(self)
-
-    arch = SimpleNamespace(L=L, tri_l=DEGREE, tri_m=ORDER, A=x.view(Row),
-                           info=SimpleNamespace(radius=info.radius, fields=dict(zeta=dict(row0=0)), nlev=1))
+    arch = SimpleNamespace(L=L, tri_l=DEGREE, tri_m=ORDER, states=lambda row, first=0, end=None: x[first:end, row],
+                           info=SimpleNamespace(radius=info.radius, fields=dict(zeta=dict(row0=0)), nlev=1, times=info.times))
     coords = dict(vertical=SimpleNamespace(role="fixed", op=None), time=SimpleNamespace(role="fixed", op=None, weights=None))
-    plan = SimpleNamespace(coords=coords, taps=SimpleNamespace(kl=np.array([0]), kw=np.array([1.0]), ts=np.array([7]), tw=np.array([1.0])))
+    plan = SimpleNamespace(coords=coords, taps=SimpleNamespace(functions=None, kl=np.array([0]), kw=np.array([1.0]), ts=np.array([7]), tw=np.array([1.0])))
     flux = cascade.Flux(arch)
     assert flux.at(plan, 2, r)["now"] is None, "the thread rebuilds the run first"
     flux.at(plan, 2, r)

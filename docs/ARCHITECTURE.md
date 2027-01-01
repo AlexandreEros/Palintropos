@@ -56,7 +56,7 @@ src/tropoi/
 │                            terrain previews (terrain.py: static figure and self-contained HTML globe),
 │                            the 3-D atmosphere page (atmosphere.py, sphere_streamlines.py; same globe template),
 │                            the standalone sky page (sky.py + sky_view.html; its own template, no globe),
-│                            the GPU viewer (gpu_viewer/: CuPy and pyglet, imported only by `tropoi viewer`)
+│                            the GPU viewer (gpu_viewer/: CuPy and pyglet, imported only by `tropoi viewer`; `tropoi compact` uses its CPU parts)
 ├── run/experiment/      experiment documents (TOML), the built-in definitions and the catalogue
 │                        behind `tropoi run|inspect|list experiments`; resolves into each model's config
 ├── run/{bve,swe,pe}/    orchestration: resolved run configuration and the runners
@@ -408,6 +408,35 @@ The GPU viewer reads the arrays directly. Readers written for run directories
 (`TROPOI_CACHE_DIR`), removed when the process ends; its layout is that of a run directory,
 below. Airless runs are independent columns without an atmosphere and keep only their
 last cycles, so they still end as a directory.
+
+#### Compact files
+
+`tropoi compact RUN.trop` writes a second file, `RUN-compact.trop` (`representation/archive/compact.py`, format
+`palintropos.compact/1`), for exploring a long run in little memory. The run is only read, and stays the
+record: a compact file is lossy and names its run by SHA-256. It holds the state as
+
+x(t) = Σⱼ wⱼ(t) Fⱼ
+
+with real functions of time wⱼ and one packed set of spectral coefficients Fⱼ for each:
+
+- **clocks**: the products of the harmonics of the solar day and of the orbit, functions of the phases H and M. Their
+  coefficients are those of the lattice at the frequencies q·ω_sol + p·ω_orb. A clock that the saved
+  states do not resolve, or of which the run covers less than one cycle, is left out;
+- **trend**: two Legendre polynomials over the run;
+- **modes**: the series that hold most of the rest, from a randomized singular value decomposition in which wind (as
+  kinetic energy), T and ln pₛ each count by their share of variance;
+- **exact states**: the first and the last, whole.
+
+Coefficients and series are integers times steps chosen so that rounding adds 2 % to what is left out. Gridded fields sampled
+with the state are on the same functions; the others keep their samples in 16 bits. `left_out` in `trop.json`
+records the share of each variance held, the rms error, the worst state and the error by row.
+
+`gpu_viewer` holds Fⱼ in place of the states. `Engine._coefficients` forms the coefficients of the samples that a plot
+asks for as W·F, at saved states, between them (the clocks at that very time) or, in a selection of the engine
+(`time: {phases: {...}}`), at phases of the clocks. A mean over time of products uses the QR factor of W, and a transform in
+time is that of the functions, so neither forms the states. Every other reader refuses the format by name:
+there is no fallback to the run, and none from it.
+[Measurements](validation/compact-runs/README.md).
 
 #### Output of other climate models
 

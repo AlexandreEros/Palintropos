@@ -16,6 +16,7 @@ Command tree::
     tropoi viewer [RUN ...]     explore saved runs on the GPU, in a window
     tropoi plot RUN_PATH        draw a saved run (maps, overlays, diagnostics)
     tropoi import-gcm FILE...   import another climate model's output, to view and compare
+    tropoi compact RUN.trop     write a run as a few functions of time, to explore it
     tropoi finalize RUN_DIR     make the .trop capsule of a completed run directory
                                 (RUN_DIR FORK_DIR ... --out FILE.trop: one of a run and its forks)
     tropoi gen [...]            demo planet + summary plot
@@ -1348,6 +1349,42 @@ def _cmd_import_gcm(args: argparse.Namespace) -> int:
     return 0
 
 
+def _count(text: str) -> int:
+    value = int(text)
+    if value < 0:
+        raise argparse.ArgumentTypeError("a number from 0 on")
+    return value
+
+
+def _cmd_compact(args: argparse.Namespace) -> int:
+    import pathlib
+
+    from tropoi.representation.archive.compact import compact, summary
+    from tropoi.representation.archive.trop import SUFFIX, TropError, is_trop
+    from tropoi.representation.visual.gpu_viewer.archive import describe, triangle
+    from tropoi.representation.visual.gpu_viewer.fewer import weights
+    from tropoi.representation.visual.gpu_viewer.periods import step
+    source = pathlib.Path(args.run)
+    try:
+        if not is_trop(source):
+            return _error(f"{source} is not a .trop capsule: 'tropoi finalize' makes one of the directory of a completed run")
+        info = describe(source)
+        if info.basis is not None:
+            return _error(f"{source} is already a compact file")
+        out = pathlib.Path(args.out) if args.out else source.with_name(f"{source.stem}-compact{SUFFIX}")
+        if out.suffix != SUFFIX:
+            return _error(f"--out {out}: a compact file is named *{SUFFIX}")
+        clocks = info.sky.clocks(info.times, step(info.times), {"solar day": args.day_harmonics, "orbit": args.orbit_harmonics})
+        _, degree, order = triangle(info.l_max)
+        meta = compact(source, out, clocks=clocks, variance=weights(info, degree, order), modes=args.modes,
+                       invocation=["tropoi", "compact", str(args.run), "--out", str(out), "--modes", str(args.modes),
+                                   "--day-harmonics", str(args.day_harmonics), "--orbit-harmonics", str(args.orbit_harmonics)])
+    except (TropError, OSError, ValueError) as err:
+        return _error(str(err))
+    print(summary(meta, out.stat().st_size, source))
+    return 0
+
+
 def _cmd_finalize(args: argparse.Namespace) -> int:
     from tropoi.representation.archive.writer import retarget_latest_pointers
     from tropoi.run.finalize import FinalizeError, finalize_run
@@ -1590,6 +1627,26 @@ def build_parser() -> argparse.ArgumentParser:
     import_parser.add_argument("--licence", default=None, help="The licence of the data")
     import_parser.add_argument("--citation", default=None, help="What to cite")
     import_parser.set_defaults(_handler=_cmd_import_gcm)
+
+    # tropoi compact RUN.trop
+    compact_parser = commands.add_parser(
+        "compact", help="Write a run as a few functions of time, to explore it without its stack of states.",
+        description="Write beside a .trop capsule a much smaller file that 'tropoi viewer' opens\n"
+                    "like the run: its solar day and its orbit as clocks, its trend, its strongest\n"
+                    "patterns of weather and their series, and its first and last state exactly.\n"
+                    "What this leaves out of the run is measured, printed and recorded in the\n"
+                    "file. The capsule itself is only read: it stays the record of the run, and\n"
+                    "nothing can be continued, forked or plotted from the compact file.",
+        formatter_class=argparse.RawDescriptionHelpFormatter)
+    compact_parser.add_argument("run", metavar="RUN.trop", help="The capsule to read")
+    compact_parser.add_argument("--out", default=None, metavar="FILE.trop", help="The file to write; never replaced [default: RUN-compact.trop beside it]")
+    compact_parser.add_argument("--modes", type=_count, default=200, metavar="N",
+                                help="Patterns of weather to keep, the strongest first; 0 keeps the clocks and the trend alone [default: 200]")
+    compact_parser.add_argument("--day-harmonics", type=_count, default=3, metavar="N",
+                                help="Harmonics of the solar day, at most: as many as the saved states resolve; 0 for no such clock [default: 3]")
+    compact_parser.add_argument("--orbit-harmonics", type=_count, default=3, metavar="N",
+                                help="Harmonics of the orbit, at most; 0 for no such clock [default: 3]")
+    compact_parser.set_defaults(_handler=_cmd_compact)
 
     # tropoi finalize RUN_DIR
     finalize_parser = commands.add_parser(

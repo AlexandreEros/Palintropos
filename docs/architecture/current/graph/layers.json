@@ -3,7 +3,7 @@
     {
       "direction": "down",
       "kind": "imports",
-      "module_edges": 18,
+      "module_edges": 22,
       "package_edges": 3,
       "source": "cli",
       "target": "representation",
@@ -190,7 +190,7 @@
       "depth": 2,
       "id": "representation",
       "internal_package_edges": 8,
-      "modules": 96,
+      "modules": 97,
       "packages": 5
     },
     {

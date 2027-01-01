@@ -723,6 +723,20 @@ the archive changes. On a log scale they are powers of ten: −12 is 10⁻¹².
 | S | Save a PNG |
 | H | Show every key beside its control |
 
+### Compact files
+
+`tropoi compact RUN.trop` writes a small copy of a long run, and the viewer opens it as any other. It holds a few
+functions of time in place of the saved states ([format](../../../../../docs/ARCHITECTURE.md#compact-files)) and sums them for
+the times shown, so time, frequency, bands, means and every quantity work as before. Between two states the clocks are at that very
+time, and the weather is blended.
+
+What the copy lacks is said where the plot is: `Field rebuilt, 99.1% of T variance` beside the title, and `Reads low: …` for
+energies, from which the weather left out is missing. Power, oscillations and eddies have the same note in the line under the plot.
+`rebuilt state` stands beside the time of every state but the first and the last, which are exact. Each gridded array is read when it is first shown.
+
+*Fewer frequencies* is for runs with saved states, and is off. `Layout` has nothing to rearrange. Nothing is read from the
+run the copy was made from: to see the saved states, open the run.
+
 ## Rules
 
 The selection rules are the existing Viewer's

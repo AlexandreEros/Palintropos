@@ -123,6 +123,11 @@ def check_kernels(eng, log):
     assert not np.isnan(col[use]).any()
 
 
+def same(info, a, b) -> bool:
+    """Equal; of a compact file to single precision, since its states are sums, rounded by how many are made at once."""
+    return np.array_equal(a, b) if info.basis is None else float(np.abs(a - b).max()) <= 1e-5 * float(np.abs(b).max())
+
+
 def check_ranges(eng, info, log):
     """Reductions over part of a coordinate against the same samples reduced on the host:
     the field is evaluated with that coordinate as an axis at its native nodes."""
@@ -147,7 +152,7 @@ def check_ranges(eng, info, log):
                                     longitude=dict(role="reduce", op=op, first=a, last=b)), dict(latitude=lat_n))
                 ref = getattr(F[:, m], op)(axis=1)
                 if op != "mean":
-                    assert np.array_equal(got.ravel(), ref), (q, a, b, op)
+                    assert same(info, got.ravel(), ref), (q, a, b, op)
                 else:
                     log(f"range: {q} longitude mean {a:g} -> {b:g} E ({m.sum()} of {m.size} columns, "
                         f"{'folded' if plan.coords['longitude'].fold else 'expanded'}): max |GPU - host| / max |host| "
@@ -162,13 +167,13 @@ def check_ranges(eng, info, log):
                        longitude=dict(role="reduce", op="mean")), dict(latitude=lat_n))[0]
         full = ev(dict(quantity=q, time=T, vertical=S, latitude=dict(role="y"),
                        longitude=dict(role="reduce", op="mean", first=-180, last=180)), dict(latitude=lat_n))[0]
-        assert np.array_equal(base, full), "the whole circle takes the zonal-mean path"
+        assert same(info, base, full), "the whole circle takes the zonal-mean path"
     F3 = np.stack([grid("temperature", dict(role="fixed", level=k)) for k in range(info.nlev)])
     lo, hi = float(info.full_levels[info.nlev // 4]), float(info.full_levels[3 * info.nlev // 4])
     mk = in_range(info.full_levels, lo, hi)
     got, _ = ev(dict(quantity="temperature", time=T, latitude=dict(role="y"), longitude=dict(role="x"),
                      vertical=dict(role="reduce", op="max", first=lo, last=hi)), dict(latitude=lat_n, longitude=lon_n))
-    assert np.array_equal(got, F3[mk].max(axis=0))
+    assert same(info, got, F3[mk].max(axis=0))
     try:
         ev(dict(quantity="temperature", time=T, vertical=S, latitude=dict(role="y"),
                 longitude=dict(role="reduce", op="mean", first=1.0, last=1.5)), dict(latitude=lat_n))
@@ -210,7 +215,7 @@ def check_vertical_mean(eng, info, log):
     k = info.nlev // 2
     inside, _ = ev("temperature", dict(role="reduce", op="mean", first=faces[k] + 0.25 * (faces[k + 1] - faces[k]),
                                        last=faces[k] + 0.75 * (faces[k + 1] - faces[k])))
-    assert np.array_equal(inside, ev("temperature", dict(role="fixed", level=k))[0]), "an interval in one layer"
+    assert same(info, inside, ev("temperature", dict(role="fixed", level=k))[0]), "an interval in one layer"
     log("vertical mean: an interval inside one layer returns that layer exactly")
 
 
@@ -340,7 +345,7 @@ def check_spectra(eng, info, log):
     # amplitude: the stored coefficient, scaled by sqrt(w_m / 4 pi)
     v, _ = spec("temperature", dict(role="x"), dict(role="y"), value="amplitude")
     _, tl, tm = triangle(L)
-    c = cp.asnumpy(eng.arch.A[S, info.fields["temperature"]["row0"] + K])
+    c = eng.arch.states(info.fields["temperature"]["row0"] + K, S, S + 1)[0]
     mag = np.full((L + 1, L + 1), np.nan)
     ph = mag.copy()
     mag[tm, tl] = np.abs(c) * np.sqrt(np.where(tm == 0, 1.0, 2.0) / (4 * np.pi))
@@ -568,7 +573,7 @@ class Drive:
         del st["todo"][1:]                         # not the other run: switch() opens it
         st["flight"] = flight
         self.draw(2)
-        assert not st["todo"] and st["eng"].layout == "rearranged" and held < 2, held
+        assert not st["todo"] and st["eng"].layout == ("rearranged" if s.archive.basis is None else "strided") and held < 2, held
         self.press(key.L)
         assert s.play("time") == ""
         s._tpos = 0.0
@@ -957,6 +962,10 @@ class Drive:
         """The run rebuilt from its strongest frequencies: ranked while the window draws, and every one of them the saved run again."""
         s.pause()
         saved = self.frame()
+        if s.archive.basis is not None:        # a compact file is a few functions of time already
+            self.press(key.Y)
+            assert s.no_fewer() and s.fewer == 0 and np.array_equal(self.frame(), saved)
+            return
         self.press(key.Y)
         end = time.perf_counter() + 60
         while s.ranking is None:
@@ -1185,7 +1194,7 @@ def check_cascade(eng, info, log):
                     order=dict(role="reduce", op="sum"), vertical=vert if info.nlev else dict(role="none"), **kw)
 
     def direct(states):
-        c = cp.asnumpy(eng.arch.A[states, row0 + K]).astype(np.complex128)
+        c = eng.arch.states(row0 + K)[states].astype(np.complex128)
         z = np.zeros((len(c), L + 1, L + 1), complex)
         z[:, tl, tm] = c
         return energy_flux(energy_transfer(z, radius=info.radius))
@@ -1200,17 +1209,18 @@ def check_cascade(eng, info, log):
         f"{np.abs(now - want[-1]).max() / size:.1e} and {np.abs(got['run'] - want).max() / size:.1e} of the largest")
     mean = make_spectral_plan(info, sel(dict(role="reduce", op="mean", first=0, last=S - 1)))
     w = mean.coords["time"].weights
-    assert np.array_equal(flux.at(mean)["now"], np.average(want, axis=0, weights=w)), "a mean of the states' fluxes"
-    if S > 1:                                  # between two states: of the blended vorticity
+    assert same(info, flux.at(mean)["now"], np.average(want, axis=0, weights=w)), "a mean of the states' fluxes"
+    if S > 1:                                  # between two states: of the blended vorticity, or of the clocks at that time
         half = make_spectral_plan(info, sel(dict(role="fixed", index=S - 1.5)), interpolate_time=True)
-        z = 0.5 * (eng.arch.A[S - 2, row0 + K] + eng.arch.A[S - 1, row0 + K]).get().astype(np.complex128)
-        assert np.abs(flux.at(half)["now"] - flux.of(z[None])[0]).max() <= 1e-6 * size, "blended"
+        z = (0.5 * eng.arch.states(row0 + K, S - 2, S).sum(axis=0) if info.basis is None else
+             eng.arch.states(row0 + K, functions=info.basis.between(S - 1.5))[0]).astype(np.complex128)
+        assert np.abs(flux.at(half)["now"] - flux.of(z[None])[0]).max() <= 1e-6 * size, "between two states"
     # the energy of each degree: the parts add up, and the whole is the mean over the sphere
     power = eng.fetch(eng.evaluate(sel(), {})[0]).ravel().astype(np.float64)
     if "delta" in info.fields:
         div = eng.fetch(eng.evaluate(sel(spectrum="divergent_energy"), {})[0]).ravel().astype(np.float64)
         n, d = np.arange(L + 1), info.fields["delta"]["row0"]
-        c2 = np.abs(cp.asnumpy(eng.arch.A[S - 1, d + K])) ** 2 * np.where(tm == 0, 1.0, 2.0) / (4 * np.pi)
+        c2 = np.abs(eng.arch.states(d + K, S - 1, S)[0]) ** 2 * np.where(tm == 0, 1.0, 2.0) / (4 * np.pi)
         ref = np.bincount(tl, c2, L + 1) * 0.5 * info.radius ** 2 / np.maximum(n * (n + 1.0), 1)
         log(f"cascade: divergent energy of each degree against the coefficients: max difference "
             f"{np.abs(div - ref)[1:].max() / ref[1:].max():.1e} of the largest; its share of the total {div.sum() / power.sum():.2%}")
@@ -1319,10 +1329,14 @@ class Texts(Drive):
             self.every(self.st, self.st["state"], pyglet.window.key)
         finally:
             pyglet.clock.schedule_once(lambda dt: pyglet.app.exit(), 0)
-        for fault, where in self.faults.items():
-            self.log(f"  {fault}: {where}")
         assert not self.faults, f"{len(self.faults)} texts are cut off or overlap"
         self.log(f"texts: none cut off or overlapping in {self.views} views of {self.st['state'].info.label}")
+
+    def fault(self, what, where):
+        """Said at once: a long run that is stopped has told what it found."""
+        if what not in self.faults:
+            self.faults[what] = where
+            self.log(f"  {what}: {where}")
 
     def look(self, where, draw=True):
         from tropoi.representation.visual.gpu_viewer.layout import Box
@@ -1332,9 +1346,9 @@ class Texts(Drive):
         self.views += 1
         words = {**dict.fromkeys(self.canvas.boxes(), "an icon"), **self.canvas.words()}
         for k, (text, width, room) in self.canvas.cut.items():
-            self.faults.setdefault(f"{'/'.join(k)} needs {width} of {room:.0f} px: {text!r}", where)
+            self.fault(f"{'/'.join(k)} needs {width} of {room:.0f} px: {text!r}", where)
         for k in self.canvas.twice:
-            self.faults.setdefault(f"{'/'.join(k)} is the name of two things: only the last is on screen", where)
+            self.fault(f"{'/'.join(k)} is the name of two things: only the last is on screen", where)
         at = {k: Box(*b) for k, b in self.canvas.boxes().items()}
         menu = self.sheet()
         if menu is not None:                        # it lies over what is under it
@@ -1343,10 +1357,10 @@ class Texts(Drive):
             these = sorted((k, b) for k, b in at.items() if (k[0] == "keys") == tags)
             for i, (k, a) in enumerate(these):
                 if not (0 <= a.x and a.right <= self.at.w and 0 <= a.y and a.bottom <= self.at.h):
-                    self.faults.setdefault(f"{words[k]!r} leaves the window", where)
+                    self.fault(f"{words[k]!r} leaves the window", where)
                 for j, b in these[i + 1:]:
                     if a.meets(b, -1):
-                        self.faults.setdefault(f"{words[k]!r} on {words[j]!r}", where)
+                        self.fault(f"{words[k]!r} on {words[j]!r}", where)
 
     def menus(self, where):
         """Every menu of the state shown, one after the other."""

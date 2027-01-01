@@ -539,6 +539,7 @@ classDiagram
 
 ## Entry paths through this package
 
+* [`calls/cli-compact.mmd`](../calls/cli-compact.mmd)
 * [`calls/cli-finalize.mmd`](../calls/cli-finalize.mmd)
 * [`calls/cli-gen.mmd`](../calls/cli-gen.mmd)
 * [`calls/cli-inspect.mmd`](../calls/cli-inspect.mmd)

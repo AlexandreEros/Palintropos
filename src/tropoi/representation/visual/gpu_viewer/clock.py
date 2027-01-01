@@ -17,6 +17,7 @@ from dataclasses import dataclass, replace
 from pathlib import Path
 
 from tropoi.physics.insolation import illumination_from_spec
+from tropoi.representation.archive.compact import HARMONICS, clock
 
 from .figures import tidy
 
@@ -68,6 +69,25 @@ class Sky:
             return None
         lat, lon = self.light.subsolar_point(float(t))
         return math.degrees(lat), math.degrees(lon)
+
+    @property
+    def periastron(self) -> float | None:
+        """A time (s) at which the planet is nearest to its star, where the mean anomaly is 0; None without an orbit."""
+        if self.light is None:
+            return None
+        e, v = self.light.eccentricity, self.light.true_anomaly(0.0)
+        E = 2 * math.atan2(math.sqrt(1 - e) * math.sin(v / 2), math.sqrt(1 + e) * math.cos(v / 2))
+        return -(E - e * math.sin(E)) / self.light.mean_motion
+
+    def clocks(self, times, step, harmonics=None) -> list:
+        """The cycles the star imposes on a run saved at ``times`` (s), ``step`` apart, as clocks (archive.compact): the solar day, and the orbit where
+        the distance or the height of the star changes along it. ``harmonics``: at most so many of each, by name."""
+        most, out = harmonics or {}, []
+        if self.solar:
+            out.append(clock("solar day", "H", "q", self.solar, 0.0, times, step, most.get("solar day", HARMONICS)))
+        if self.orbit and (self.light.eccentricity or self.light.obliquity_deg):
+            out.append(clock("orbit", "M", "p", self.orbit, self.periastron, times, step, most.get("orbit", HARMONICS)))
+        return [c for c in out if c is not None]
 
     def phase(self, t) -> float | None:
         """Orbits since the epoch t = 0, whole ones included."""

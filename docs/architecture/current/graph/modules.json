@@ -175,6 +175,14 @@
         "function"
       ],
       "source": "tropoi.cli.main",
+      "target": "tropoi.representation.archive.compact"
+    },
+    {
+      "kind": "imports",
+      "scopes": [
+        "function"
+      ],
+      "source": "tropoi.cli.main",
       "target": "tropoi.representation.archive.external"
     },
     {
@@ -231,6 +239,22 @@
         "function"
       ],
       "source": "tropoi.cli.main",
+      "target": "tropoi.representation.visual.gpu_viewer.archive"
+    },
+    {
+      "kind": "imports",
+      "scopes": [
+        "function"
+      ],
+      "source": "tropoi.cli.main",
+      "target": "tropoi.representation.visual.gpu_viewer.fewer"
+    },
+    {
+      "kind": "imports",
+      "scopes": [
+        "function"
+      ],
+      "source": "tropoi.cli.main",
       "target": "tropoi.representation.visual.gpu_viewer.launch"
     },
     {
@@ -248,6 +272,14 @@
       ],
       "source": "tropoi.cli.main",
       "target": "tropoi.representation.visual.gpu_viewer.opening"
+    },
+    {
+      "kind": "imports",
+      "scopes": [
+        "function"
+      ],
+      "source": "tropoi.cli.main",
+      "target": "tropoi.representation.visual.gpu_viewer.periods"
     },
     {
       "kind": "imports",
@@ -929,6 +961,14 @@
       ],
       "source": "tropoi.representation.archive.capsule",
       "target": "tropoi.temporal.simulation"
+    },
+    {
+      "kind": "imports",
+      "scopes": [
+        "module"
+      ],
+      "source": "tropoi.representation.archive.compact",
+      "target": "tropoi.representation.archive.trop"
     },
     {
       "kind": "imports",
@@ -1707,6 +1747,14 @@
         "module"
       ],
       "source": "tropoi.representation.visual.gpu_viewer.archive",
+      "target": "tropoi.representation.archive.compact"
+    },
+    {
+      "kind": "imports",
+      "scopes": [
+        "module"
+      ],
+      "source": "tropoi.representation.visual.gpu_viewer.archive",
       "target": "tropoi.representation.archive.external"
     },
     {
@@ -1828,6 +1876,14 @@
       ],
       "source": "tropoi.representation.visual.gpu_viewer.clock",
       "target": "tropoi.physics.insolation"
+    },
+    {
+      "kind": "imports",
+      "scopes": [
+        "module"
+      ],
+      "source": "tropoi.representation.visual.gpu_viewer.clock",
+      "target": "tropoi.representation.archive.compact"
     },
     {
       "kind": "imports",
@@ -2875,6 +2931,14 @@
         "function"
       ],
       "source": "tropoi.representation.visual.gpu_viewer.terrain",
+      "target": "tropoi.representation.archive.compact"
+    },
+    {
+      "kind": "imports",
+      "scopes": [
+        "function"
+      ],
+      "source": "tropoi.representation.visual.gpu_viewer.terrain",
       "target": "tropoi.representation.archive.local_resource"
     },
     {
@@ -2884,14 +2948,6 @@
       ],
       "source": "tropoi.representation.visual.gpu_viewer.terrain",
       "target": "tropoi.representation.archive.prepared_terrain"
-    },
-    {
-      "kind": "imports",
-      "scopes": [
-        "function"
-      ],
-      "source": "tropoi.representation.visual.gpu_viewer.terrain",
-      "target": "tropoi.representation.archive.trop"
     },
     {
       "kind": "imports",
@@ -7682,6 +7738,28 @@
         "json",
         "pathlib",
         "typing"
+      ],
+      "third_party_imports": [
+        "numpy"
+      ]
+    },
+    {
+      "category": "code",
+      "dynamic_import_calls": 0,
+      "id": "tropoi.representation.archive.compact",
+      "is_package": false,
+      "path": "tropoi/representation/archive/compact.py",
+      "stdlib_imports": [
+        "__future__",
+        "dataclasses",
+        "functools",
+        "hashlib",
+        "json",
+        "math",
+        "os",
+        "pathlib",
+        "tempfile",
+        "zipfile"
       ],
       "third_party_imports": [
         "numpy"

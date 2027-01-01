@@ -87,8 +87,8 @@ def capsule_terrain(trop, solver, configuration, horizontal) -> Terrain:
     names = [f"terrain/{n}" for n in (TERRAIN_METADATA_FILE, TOPOGRAPHY_FILE)]
     if all(n in trop.metadata["records"] for n in names):
         def load():
-            from tropoi.representation.archive.trop import Trop
-            with Trop(path) as t, tempfile.TemporaryDirectory() as d:
+            from tropoi.representation.archive.compact import opened
+            with opened(path) as t, tempfile.TemporaryDirectory() as d:
                 for n in names:
                     (Path(d) / Path(n).name).write_bytes(t.record(n))
                 return load_prepared_terrain(d)

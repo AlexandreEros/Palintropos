@@ -114,10 +114,12 @@ class Flux:
             return f"No flux for the {co['time'].op} over time of each degree's energy"
         return ""
 
-    def packed(self, states, column):
-        """Stored vorticity (state, coefficient) at the level ``column``: ((row, weight), ...)."""
+    def packed(self, states, column, functions=None):
+        """Stored vorticity (state, coefficient) at the level ``column``: ((row, weight), ...). ``functions``: of a compact file, those of
+        time at states that were not saved."""
         row0 = self.arch.info.fields["zeta"]["row0"]
-        return sum(w * self.arch.A[states, row0 + k].get().astype(np.complex128) for k, w in column)
+        made = {} if functions is None else dict(functions=functions)
+        return sum(w * self.arch.states(row0 + k, states.start or 0, states.stop, **made).astype(np.complex128) for k, w in column)
 
     def of(self, packed):
         """Pi (state, n) of packed vorticity (state, coefficient)."""
@@ -137,7 +139,7 @@ class Flux:
         # a layer without levels has one row and no weights
         column = tuple((int(k), float(w)) for k, w in zip(g.kl, g.kw)) or ((0, 1.0),)
         if (column, kept) != self.column:      # the run follows once the level stays for a frame
-            S = self.arch.A.shape[0]
+            S = self.arch.info.times.size
             self.column, self.worker, self.values = (column, kept), None, []       # a list for each run: a thread left behind fills its own
             self.run, self.ready = np.full((S, self.arch.L + 1), np.nan), np.zeros(S, dtype=bool)
         elif self.worker is None:
@@ -145,7 +147,9 @@ class Flux:
                 self.packed(slice(None), column), self.run, self.ready, int(g.ts[0]), kept, ranking, self.values))
             self.worker.start()
         co, now, states = plan.coords["time"], None, [int(t) for t in g.ts]
-        if co.role == "reduce":
+        if g.functions is not None:            # the clocks at a time between two states, or at their phases: no blend and no saved state
+            now = self.of(self.packed(slice(None), column, g.functions)).mean(axis=0)
+        elif co.role == "reduce":
             if self.ready[states].all():
                 now = np.average(self.run[states], axis=0, weights=co.weights)
         elif len(states) == 1 and self.ready[states[0]]:

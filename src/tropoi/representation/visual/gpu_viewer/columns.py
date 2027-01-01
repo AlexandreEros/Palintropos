@@ -114,6 +114,8 @@ def _tendency(info, plan, sel):
     times, t = info.times, sel["time"]
     if times.size < 2:
         return None, "without ∂z/∂t: one state"
+    if "phases" in t:
+        return None, "without ∂z/∂t, of the climate"
     # the mean of a derivative is the change between the ends only where the samples stay at their σ
     if not surfaces.surface(sel) and t["role"] == "reduce" and t.get("op", "mean") == "mean" and (last := int(t.get("last", times.size - 1))) > (first := int(t.get("first", 0))):
         n, span = plan.tptr.size - 1, times[last] - times[first]
@@ -187,7 +189,7 @@ def make_plan(info, sel, points=None, interpolate_time=False, terms=_Column.term
             del parts["thickness"]
         else:
             ptr, ts, tw = (np.asarray(a, d) for a, d in zip(taps, (np.int32, np.int32, np.float32)))
-            parts["thickness"] = replace(parts["thickness"], tptr=ptr, ts=ts, tw=tw)
+            parts["thickness"] = replace(parts["thickness"], tptr=ptr, ts=ts, tw=tw, functions=None)
     notes = [n for n in base.notes if q.faces is False and not kind or not n.startswith("vertical")]
     if kind:
         at = np.atleast_1d(np.asarray(v[kind] if v["role"] == "fixed" else points["vertical"], dtype=np.float64))

@@ -1,0 +1,20 @@
+file: mars-0.trop | toy-mars.trop
+context: 16 | 16
+seconds_to_open: 0.16388109198305756 | 10.443616657983512
+gpu_open: 22 | 1312
+host_open: 233 | 326
+state: 6.74810791015625 | 1177.2514343261719
+gpu_after: 206 | 1667
+host_peak: 597 | 2005
+T map: first 426.7 | 20.9 ms, again 1.6 | 2.0 ms; rms difference 3.66 of a spread of 18.5, largest 13.4, regression on the run 0.998
+wind map: first 4.2 | 23.9 ms, again 1.6 | 2.4 ms; rms difference 6.21 of a spread of 9.03, largest 23.5, regression on the run 0.717
+zeta map: first 2.1 | 2.2 ms, again 1.4 | 1.7 ms; rms difference 2.02e-05 of a spread of 2.98e-05, largest 7.24e-05, regression on the run 0.539
+ps map: first 2.2 | 2.2 ms, again 1.4 | 1.7 ms; rms difference 9.68 of a spread of 177, largest 46.4, regression on the run 1.001
+w map: first 70.1 | 443.7 ms, again 40.1 | 35.9 ms; rms difference 0.0216 of a spread of 0.0321, largest 0.138, regression on the run 0.611
+T on 300 Pa: first 377.4 | 359.3 ms, again 3.3 | 3.1 ms; rms difference 2.93 of a spread of 18.4, largest 11.2, regression on the run 0.998
+skin map: first 7.3 | 1.8 ms, again 0.8 | 0.6 ms; rms difference 2.19 of a spread of 40.1, largest 9, regression on the run 1.001
+T mean section: first 4.7 | 32.0 ms, again 3.8 | 32.7 ms; rms difference 0.0337 of a spread of 15.4, largest 0.456, regression on the run 1.000
+u mean section: first 6.5 | 66.6 ms, again 5.8 | 56.4 ms; rms difference 0.0515 of a spread of 20, largest 0.511, regression on the run 1.000
+heat flux section: first 144.1 | 5545.6 ms, again 146.7 | 5544.5 ms; rms difference 12.1 of a spread of 21.2, largest 49.2, regression on the run 0.678
+momentum flux section: first 96.9 | 6512.9 ms, again 154.2 | 6868.8 ms; rms difference 13.4 of a spread of 17.4, largest 68.9, regression on the run 0.371
+EKE section: first 83.4 | 3998.2 ms, again 79.2 | 3983.6 ms; rms difference 79.7 of a spread of 95.2, largest 200, regression on the run 0.590

@@ -16,6 +16,7 @@ tools/spectral_gpu_viewer/run.sh periods --archive RUN  # frequencies: maps, spe
 tools/spectral_gpu_viewer/run.sh parallels --archive RUN  # waves round each parallel against the host in double precision
 tools/spectral_gpu_viewer/run.sh texts --archive RUN --part fewer  # every text again, with the row for fewer frequencies open
 tools/spectral_gpu_viewer/run.sh kept --archive RUN     # the run rebuilt from its strongest frequencies against the host in double precision
+tools/spectral_gpu_viewer/run.sh compact --archive COMPACT.trop  # a compact file against its states held one by one
 tools/spectral_gpu_viewer/run.sh waves --archive RUN    # frequencies in the window: keys, clicks, values and texts
 tools/spectral_gpu_viewer/run.sh waves --archive RUN --archive A.gcm ...  # the same pressure and period from one to the next
 tools/spectral_gpu_viewer/run.sh clip --archive RUN --selection '{"quantity": "wind_speed"}' --out DIR  # film a map (clip.py)
@@ -26,6 +27,9 @@ tools/spectral_gpu_viewer/run.sh view --archive DIR --measure all    # frame tim
 tools/spectral_gpu_viewer/run.sh png --archive DIR --selection '{...}' [--contours --limits=-40,60 --interval 10]
 tools/spectral_gpu_viewer/run.sh list                  # archives under runs/ and docs/runs/
 ```
+
+`bench_compact.py` measures the memory, time and error of a compact file beside its run
+([results](../../docs/validation/compact-runs/README.md)).
 
 `run.sh` is for WSL: it uses `~/.venvs/ben2-viewer` (override it with
 `SPECTRAL_VIEWER_VENV`), puts that environment's CUDA libraries on the

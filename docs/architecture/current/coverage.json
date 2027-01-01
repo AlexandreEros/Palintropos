@@ -123,9 +123,10 @@
     }
   },
   "discovered": {
-    "classes": 353,
+    "classes": 357,
     "cli_handlers": {
       "cli-capsule-command": "tropoi.cli.capsule._command",
+      "cli-compact": "tropoi.cli.main._cmd_compact",
       "cli-finalize": "tropoi.cli.main._cmd_finalize",
       "cli-gen": "tropoi.cli.main._cmd_gen",
       "cli-import-gcm": "tropoi.cli.main._cmd_import_gcm",
@@ -289,16 +290,16 @@
         "tropoi.temporal.hooks.rk4_real_axis_limit"
       ]
     },
-    "functions": 3262,
-    "modules": 270,
+    "functions": 3317,
+    "modules": 271,
     "packages": 33
   },
   "limits": {
     "call_sites": {
-      "builtin": 7233,
-      "external": 5186,
-      "internal": 6294,
-      "unresolved": 8486
+      "builtin": 7372,
+      "external": 5378,
+      "internal": 6408,
+      "unresolved": 8737
     },
     "dynamic_import_sites": {
       "tropoi.representation.archive.writer": 1,
@@ -463,6 +464,20 @@
         ],
         "roots": [
           "tropoi.cli.capsule._command"
+        ]
+      },
+      "cli-compact": {
+        "packages": [
+          "tropoi.cli",
+          "tropoi.physics",
+          "tropoi.representation.archive",
+          "tropoi.representation.visual",
+          "tropoi.representation.visual.gpu_viewer",
+          "tropoi.spatial",
+          "tropoi.spatial.grids"
+        ],
+        "roots": [
+          "tropoi.cli.main._cmd_compact"
         ]
       },
       "cli-finalize": {
@@ -750,14 +765,14 @@
         ]
       }
     },
-    "classes": 353,
-    "classes_in_inheritance_overview": 46,
+    "classes": 357,
+    "classes_in_inheritance_overview": 48,
     "containment": {
-      "class": 353,
-      "module": 160,
+      "class": 357,
+      "module": 161,
       "package": 27
     },
-    "modules": 270,
+    "modules": 271,
     "package_pages": 33
   },
   "rules": {

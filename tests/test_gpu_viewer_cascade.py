@@ -168,11 +168,12 @@ def arch():
     _, tl, tm = triangle(L)
     rng = np.random.default_rng(1)
     A = (rng.normal(size=(S, K + 1, tl.size)) + 1j * rng.normal(size=(S, K + 1, tl.size))) * 1e-5
-    return NS(info=NS(radius=RADIUS, vertical="σ", fields=dict(zeta=dict(row0=1))), L=L, tri_l=tl, tri_m=tm, A=A.view(Device))
+    return NS(info=NS(radius=RADIUS, vertical="σ", fields=dict(zeta=dict(row0=1)), times=np.arange(S), basis=None), L=L, tri_l=tl, tri_m=tm,
+              A=A.view(Device), states=lambda row, first=0, end=None: A[first:end, row])
 
 
-def plan(ts=(2,), tw=(1.0,), kl=(1,), kw=(1.0,), time=("fixed", None), vertical=("fixed", None), weights=None):
-    return NS(taps=NS(ts=np.array(ts), tw=np.array(tw), kl=np.array(kl), kw=np.array(kw)),
+def plan(ts=(2,), tw=(1.0,), kl=(1,), kw=(1.0,), time=("fixed", None), vertical=("fixed", None), weights=None, functions=None):
+    return NS(taps=NS(functions=functions, ts=np.array(ts), tw=np.array(tw), kl=np.array(kl), kw=np.array(kw)),
               coords=dict(time=NS(role=time[0], op=time[1], weights=weights), vertical=NS(role=vertical[0], op=vertical[1])))
 
 
@@ -184,6 +185,18 @@ def direct(arch, packed):
 
 def close(a, b):
     return np.allclose(a, b, rtol=0, atol=1e-12 * np.abs(b).max()) and np.abs(b).max() > 0
+
+
+def test_a_compact_file_has_the_flux_of_its_functions_at_the_time_shown(arch):
+    """Between two states the clocks are at that time: neither a blend of states nor the saved state named beside it."""
+    A, W = np.asarray(arch.A), np.array([[0.2, -0.5, 1.5, 0.1, 0.4], [1.0, 0.3, 0.0, -0.7, 0.2]], np.float32)
+    arch.states = lambda row, first=0, end=None, functions=None: (A[first:end] if functions is None else np.tensordot(functions, A, 1))[:, row]
+    made = [direct(arch, np.tensordot(w, A, 1)[2]) for w in W]
+    flux = cascade.Flux(arch)
+    got = flux.at(plan(ts=(2, 3), tw=(0.5, 0.5), functions=W[:1]))
+    assert close(got["now"], made[0]) and got["done"] == 0
+    assert close(flux.at(plan(ts=(0,), functions=W[:1]))["now"], made[0]), "a phase of the clocks is not the state 0"
+    assert close(flux.at(plan(ts=(0, 0), tw=(1, 1), time=("reduce", "mean"), functions=W))["now"], np.mean(made, axis=0))
 
 
 def test_the_flux_shown_is_that_of_the_state_and_level(arch):

@@ -103,8 +103,10 @@ def scale_height(eng) -> float:
     if "plane H" not in eng._bounds:
         info = eng.info
         rows = info.fields["temperature"]
+        by = None if info.basis is None else info.basis.table.mean(axis=0, dtype=np.float64).astype(np.float32)
         with eng.stream:
-            mean = eng.arch.A[:, rows["row0"]:rows["row0"] + rows["count"], 0].real.mean(axis=0)
+            mean = eng.arch.A[:, rows["row0"]:rows["row0"] + rows["count"], 0].real
+            mean = mean.mean(axis=0) if by is None else cp.asarray(by) @ mean
         T = float(np.diff(info.interfaces) @ eng.fetch(mean).astype(np.float64)) / math.sqrt(4 * math.pi)
         eng._bounds["plane H"] = float(info.gas_constant) * T / float(info.gravity) if info.gas_constant and info.gravity else 1.0e4
     return eng._bounds["plane H"]
@@ -249,7 +251,7 @@ def transports(eng, sel, g, mass, interpolate_time=False):
     for which, s in enumerate(sets):
         w = None
         if t["role"] == "reduce":
-            w = time_cell_weights(s.plans[0].coords["time"].positions)
+            w = None if "phases" in t else time_cell_weights(s.plans[0].coords["time"].positions)
             w = np.full(s.states, 1.0 / s.states) if w is None else w / w.sum()
         nt, total = max(1, min(s.states, eng.CHUNK_BYTES // max(s.per_t, 1))), None
         for t0 in range(0, s.states, nt):

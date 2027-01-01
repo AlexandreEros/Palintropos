@@ -1,0 +1,16 @@
+reading 8025 states of toy-mars.trop
+finding 0 modes beside 44 functions: mean, solar day, orbit, trend
+measuring what is left out
+surface_temperature: rms error 1.9
+8025 saved states as 46 functions of time: 42 of the solar day (3 harmonics) and the orbit (3 harmonics), 2 of trend, 0 modes of weather, 2 exact states
+11.3 MiB on disk; the run has 1205.2
+  wind: 81.1 % of its variance in time; rms error 9.4 m/s of 22 m/s, 20 m/s in the worst state (1)
+  T: 95.7 % of its variance in time; rms error 3.6 K of 17 K, 16 K in the worst state (1)
+  ln pₛ: 80.5 % of its variance in time; rms error 1.5 % of 3.4 %, 3.3 % in the worst state (6845)
+  surface_temperature: rms error 1.9, at most 47 (state 1)
+  lw_up: its 50 samples, rounded by 0.0019 rms
+  lw_down: its 50 samples, rounded by 0.00012 rms
+  sw_up: its 50 samples, rounded by 0.00077 rms
+  sw_down: its 50 samples, rounded by 0.0031 rms
+The rest is in the run only, which is unchanged: toy-mars.trop
+106 s, largest memory 1733 MiB
