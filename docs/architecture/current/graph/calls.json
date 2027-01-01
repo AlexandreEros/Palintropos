@@ -6936,6 +6936,11 @@
       "target": "tropoi.representation.visual.gpu_viewer.columns.solar_day"
     },
     {
+      "kind": "call",
+      "source": "tropoi.representation.visual.gpu_viewer.columns._tendency",
+      "target": "tropoi.representation.visual.gpu_viewer.surfaces.surface"
+    },
+    {
       "kind": "instantiate",
       "source": "tropoi.representation.visual.gpu_viewer.columns.below_weights",
       "target": "tropoi.spatial.sigma_coordinate.SigmaGrid"
