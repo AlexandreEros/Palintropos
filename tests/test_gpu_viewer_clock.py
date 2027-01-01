@@ -69,6 +69,32 @@ def test_typed_times():
     assert parse_time("5d") == 5 * 86400, "tropoi plot --at keeps its own convention"
 
 
+MARS = dict(omega=2 * math.pi / 88642.663, insolation=dict(kind="orbital", stellar_constant=589.0, period=686.98 * 86400, obliquity_deg=25.19,
+                                                          spin=dict(sidereal_period=88642.663)))
+
+
+def test_the_solar_day():
+    """From noon to noon: the star itself returns to its meridian after it, whichever way it crosses the sky."""
+    here = Clock(sky_of(MARS))
+    assert here.sky.solar == pytest.approx(88775.244, abs=0.01)           # Allison & McEwen 2000: 88 775.244 s
+    assert [u.id for u in here.units()] == ["sidereal", "solar", "s", "h", "earth", "orbit"] and here.unit.id == "sidereal"
+    assert here.using("solar").text(2 * here.sky.solar) == "2.00 solar d" and here.using("solar").length(here.sky.solar, long=True) == "1 solar day"
+    assert read_time("3T_sol", here) == read_time("3t_sol", here) == 3 * here.sky.solar
+    assert read_time(here.using("solar").typed(12345.0), here) == pytest.approx(12345.0, rel=1e-5)
+    with pytest.raises(ValueError, match=r"whose day.*2T_sid.*24\.62 h each.*2T_sol.*24\.66 h each"):
+        read_time("2d", here)
+    for tilt in (0.0, 180.0):                  # a spin slow enough for the two directions to differ much
+        light = dict(kind="orbital", stellar_constant=1.0, period=1000.0, obliquity_deg=tilt, spin=dict(sidereal_period=300.0))
+        sky = sky_of(dict(omega=2 * math.pi / 300, insolation=light))
+        assert sky.solar == pytest.approx(1 / abs(1 / 300 - math.copysign(1, 90 - tilt) / 1000))
+        assert (sky.star(sky.solar)[1] - sky.star(0.0)[1] + 180) % 360 - 180 == pytest.approx(0, abs=1e-6), tilt
+    assert BEN2.sky.solar is None and RUNS["W5"].sky.solar is None
+    with pytest.raises(ValueError, match="does not go round the sky"):
+        read_time("2T_sol", Clock(BEN2.sky))
+    with pytest.raises(ValueError, match="does not record where its star"):
+        read_time("2T_sol", Clock(RUNS["W5"].sky))
+
+
 def test_the_units_of_time():
     here = Clock(BEN2.sky)
     assert [u.id for u in here.units()] == ["sidereal", "s", "h", "earth", "orbit"] and [u.id for u in Clock().units()] == ["s", "h", "earth"]

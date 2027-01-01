@@ -307,7 +307,7 @@ class Plot(Piece):
 
 
 # what a long line leaves out
-SPARE = (r" \(native [^)]*\)|(?:(?<=er period)|(?<=er periods)) to [\d.]+ (?:sidereal d|Earth d|[a-z]+)|, strength: magnitude| · interpolated first(?= · )"
+SPARE = (r" \(native [^)]*\)|(?:(?<=er period)|(?<=er periods)) to [\d.]+ (?:sidereal d|solar d|Earth d|[a-z]+)|, strength: magnitude| · interpolated first(?= · )"
          r"| geopotential(?= height)|(?:no chance level · )?fitted: (?=\S+ cycle seen)|power (?=not shown)")
 
 
