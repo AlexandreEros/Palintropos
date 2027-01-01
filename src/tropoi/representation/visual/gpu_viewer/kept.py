@@ -11,6 +11,7 @@ the memory set aside on the card cannot hold stay in the computer's.
 from __future__ import annotations
 
 import threading
+import weakref
 
 import cupy as cp
 import numpy as np
@@ -67,7 +68,7 @@ class Kept:
     """The rebuilt samples of one engine, for the frequencies of ``ranking``."""
 
     def __init__(self, eng, ranking):
-        self.eng, self.ranking = eng, ranking
+        self.eng, self.ranking = weakref.proxy(eng), ranking           # the engine holds this: with a cycle it, and its memory, would outlive its run
         self.host = (None, {})                 # (what of, {group: coefficients}) of the last ones too large for the device
         self.memo = Memo(eng.memo.max_bytes // 3)              # apart from the engine's, whose samples would push them out
         at = ranking.window
