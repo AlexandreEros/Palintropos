@@ -12908,6 +12908,21 @@
     {
       "kind": "call",
       "source": "tropoi.representation.visual.gpu_viewer.wording.description",
+      "target": "tropoi.representation.visual.gpu_viewer.wording._shown"
+    },
+    {
+      "kind": "call",
+      "source": "tropoi.representation.visual.gpu_viewer.wording.description",
+      "target": "tropoi.representation.visual.gpu_viewer.wording.continued"
+    },
+    {
+      "kind": "call",
+      "source": "tropoi.representation.visual.gpu_viewer.wording.description",
+      "target": "tropoi.representation.visual.gpu_viewer.wording.many"
+    },
+    {
+      "kind": "call",
+      "source": "tropoi.representation.visual.gpu_viewer.wording.description",
       "target": "tropoi.representation.visual.gpu_viewer.wording.op_text"
     },
     {
@@ -13054,6 +13069,11 @@
       "kind": "call",
       "source": "tropoi.representation.visual.gpu_viewer.wording.shown_text",
       "target": "tropoi.representation.visual.gpu_viewer.wording._shown"
+    },
+    {
+      "kind": "call",
+      "source": "tropoi.representation.visual.gpu_viewer.wording.shown_text",
+      "target": "tropoi.representation.visual.gpu_viewer.wording.many"
     },
     {
       "kind": "call",
@@ -37678,6 +37698,13 @@
       "type": "function"
     },
     {
+      "id": "tropoi.representation.visual.gpu_viewer.wording.continued",
+      "kind": "function",
+      "module": "tropoi.representation.visual.gpu_viewer.wording",
+      "qualname": "continued",
+      "type": "function"
+    },
+    {
       "id": "tropoi.representation.visual.gpu_viewer.wording.description",
       "kind": "function",
       "module": "tropoi.representation.visual.gpu_viewer.wording",
@@ -37703,6 +37730,13 @@
       "kind": "function",
       "module": "tropoi.representation.visual.gpu_viewer.wording",
       "qualname": "left_out_text",
+      "type": "function"
+    },
+    {
+      "id": "tropoi.representation.visual.gpu_viewer.wording.many",
+      "kind": "function",
+      "module": "tropoi.representation.visual.gpu_viewer.wording",
+      "qualname": "many",
       "type": "function"
     },
     {
