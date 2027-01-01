@@ -261,7 +261,7 @@ def test_the_flux_of_a_rebuilt_run_is_that_of_its_states():
     arch = SimpleNamespace(L=L, tri_l=DEGREE, tri_m=ORDER, states=lambda row, first=0, end=None: x[first:end, row],
                            info=SimpleNamespace(radius=info.radius, fields=dict(zeta=dict(row0=0)), nlev=1, times=info.times))
     coords = dict(vertical=SimpleNamespace(role="fixed", op=None), time=SimpleNamespace(role="fixed", op=None, weights=None))
-    plan = SimpleNamespace(coords=coords, taps=SimpleNamespace(kl=np.array([0]), kw=np.array([1.0]), ts=np.array([7]), tw=np.array([1.0])))
+    plan = SimpleNamespace(coords=coords, taps=SimpleNamespace(functions=None, kl=np.array([0]), kw=np.array([1.0]), ts=np.array([7]), tw=np.array([1.0])))
     flux = cascade.Flux(arch)
     assert flux.at(plan, 2, r)["now"] is None, "the thread rebuilds the run first"
     flux.at(plan, 2, r)

@@ -1210,10 +1210,11 @@ def check_cascade(eng, info, log):
     mean = make_spectral_plan(info, sel(dict(role="reduce", op="mean", first=0, last=S - 1)))
     w = mean.coords["time"].weights
     assert same(info, flux.at(mean)["now"], np.average(want, axis=0, weights=w)), "a mean of the states' fluxes"
-    if S > 1:                                  # between two states: of the blended vorticity
+    if S > 1:                                  # between two states: of the blended vorticity, or of the clocks at that time
         half = make_spectral_plan(info, sel(dict(role="fixed", index=S - 1.5)), interpolate_time=True)
-        z = 0.5 * eng.arch.states(row0 + K, S - 2, S).sum(axis=0).astype(np.complex128)
-        assert np.abs(flux.at(half)["now"] - flux.of(z[None])[0]).max() <= 1e-6 * size, "blended"
+        z = (0.5 * eng.arch.states(row0 + K, S - 2, S).sum(axis=0) if info.basis is None else
+             eng.arch.states(row0 + K, functions=info.basis.between(S - 1.5))[0]).astype(np.complex128)
+        assert np.abs(flux.at(half)["now"] - flux.of(z[None])[0]).max() <= 1e-6 * size, "between two states"
     # the energy of each degree: the parts add up, and the whole is the mean over the sphere
     power = eng.fetch(eng.evaluate(sel(), {})[0]).ravel().astype(np.float64)
     if "delta" in info.fields:
