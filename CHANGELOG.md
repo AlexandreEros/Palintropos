@@ -106,8 +106,8 @@ software, never a planetary result:
 - **opt-in** — `tropoi viewer` gives each kind of coordinate one icon and one colour on every label,
   and a label can be dragged to an axis, the timeline, the rows of slices or another slice. The line above
   the plot says what letting go gives. Every drop is also a few clicks in the menus.
-- **opt-in** — `tropoi viewer` writes times in the planet's sidereal days, or in orbits, hours, seconds or Earth days, and in
-  seconds where the run records no rotation. A typed time needs a unit (`5T_sid`, `12h`, `2earthd`): a bare `d` is refused, with the
+- **opt-in** — `tropoi viewer` writes times in the planet's sidereal days, or in solar days, orbits, hours, seconds or Earth days, and in
+  seconds where the run records no rotation. A typed time needs a unit (`5T_sid`, `5T_sol`, `12h`, `2earthd`): a bare `d` is refused, with the
   reason. Other commands read times as before.
 - **opt-in** — `tropoi viewer` draws lines over its maps (O): oriented streamfunction contours for
   vorticity, streamlines of the conservative wind for divergence, geopotential height in km,

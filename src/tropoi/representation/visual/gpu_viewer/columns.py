@@ -96,14 +96,6 @@ def upward(faces, at) -> np.ndarray:
     return np.atleast_1d(np.asarray(at, dtype=np.float64))[:, None] * np.diff(faces)[None, :] - above(faces, at)
 
 
-def solar_day(sky) -> float | None:
-    """The period of the light at one place (s); None where it has none, or the run does not tell."""
-    if not sky.turning or sky.locked:
-        return None
-    rate = abs(sky.light.rotation.angular_speed - sky.light.mean_motion)
-    return 2 * math.pi / rate if rate > 0 else None
-
-
 def derivative(times):
     """(states, weights), both (times, 3 or fewer): ∂/∂t at each saved time as a sum over it and its two neighbours, second order
     for uneven times."""
@@ -129,7 +121,7 @@ def _tendency(info, plan, sel):
         return taps, "∂z/∂t from the ends"
     used = np.unique(plan.ts)
     near = np.unique(np.clip(np.concatenate([used - 1, used, used + 1]), 0, times.size - 1))
-    dt, day = float(np.diff(times[near]).max()), solar_day(info.sky)
+    dt, day = float(np.diff(times[near]).max()), info.sky.solar
     if day is not None and dt >= day / 2:
         return None, f"without ∂z/∂t: states {dt / day:.2g} solar days apart"
     base = max(int(near[0]) - 1, 0)                  # the states the differences reach, not the whole run
@@ -401,4 +393,4 @@ def _kernel(eng):
     return _KERNELS[device]
 
 
-__all__ = ["key", "keep", "above", "upward", "below_weights", "derivative", "solar_day", "make_plan", "prepared", "fields", "over_layers", "continuity", "samples"]
+__all__ = ["key", "keep", "above", "upward", "below_weights", "derivative", "make_plan", "prepared", "fields", "over_layers", "continuity", "samples"]

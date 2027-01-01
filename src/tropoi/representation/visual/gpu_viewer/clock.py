@@ -1,7 +1,7 @@
-"""The planet's own time: its sidereal day, its orbit and its star, as the run records them (no CuPy).
+"""The planet's own time: its sidereal and its solar day, its orbit and its star, as the run records them (no CuPy).
 
 A planet has no day of 86 400 seconds. Times are written in sidereal days of the planet shown, T_sid = 2 pi / omega,
-or in a unit chosen in the window; where the run records no rotation, or its planet does not rotate, in seconds. A
+or in a unit chosen in the window, the solar day T_sol among them where the star rises and sets; where the run records no rotation, or its planet does not rotate, in seconds. A
 typed ``5d`` does not say whose day it means, and is refused with the ways of writing it that do (:func:`read_time`).
 ``tropoi plot --at 5d`` is another command with a convention of its own (views.parse_time), which stays.
 
@@ -53,6 +53,14 @@ class Sky:
         if not self.turning or self.light.eccentricity or self.light.obliquity_deg:
             return False
         return abs(self.light.rotation.angular_speed / self.light.mean_motion - 1) < 1e-9
+
+    @property
+    def solar(self) -> float | None:
+        """The mean solar day (s), from noon to noon; None where the star does not go round the sky, or the run does not tell."""
+        if not self.turning:
+            return None
+        day = self.light.mean_solar_day
+        return day if day < 1e9 * self.orbit else None         # one spin in each orbit, but for the last digits
 
     def star(self, t) -> tuple | None:
         """(latitude, longitude) in degrees of the point below the star at ``t`` seconds; None where that is unknown."""
@@ -113,10 +121,11 @@ class Clock:
 
     def units(self) -> tuple:
         """The units of time, the default first."""
-        day, orbit = self.sky.day, self.sky.orbit
-        return ((Unit("sidereal", day, "sidereal days", "sidereal d", "T_sid"),) if day else ()) + (
+        day, solar, orbit = self.sky.day, self.sky.solar, self.sky.orbit
+        noon = (Unit("solar", solar, "solar days", "solar d", "T_sol"),) if solar else ()
+        return ((Unit("sidereal", day, "sidereal days", "sidereal d", "T_sid"), *noon) if day else ()) + (
             Unit("s", 1.0, "seconds", "s", "s"), Unit("h", HOUR, "hours", "h", "h"),
-            Unit("earth", EARTH_DAY, "Earth days", "Earth d", "earthd")) + (
+            Unit("earth", EARTH_DAY, "Earth days", "Earth d", "earthd")) + (() if day else noon) + (
             (Unit("orbit", orbit, "orbits", "orbits", "T_orb"),) if orbit else ())
 
     @property
@@ -165,7 +174,7 @@ _TIME = re.compile(r"^\s*([-+]?(?:\d+\.?\d*|\.\d+)(?:[eE][-+]?\d+)?)\s*([A-Za-z_
 
 
 def read_time(text, clock) -> float:
-    """``2.5T_sid`` (sidereal days of this planet), ``3T_orb`` (its orbits), ``14.5earthd`` (86 400 s), ``12h``, ``3600s``
+    """``2.5T_sid`` (sidereal days of this planet), ``2.5T_sol`` (its solar days), ``3T_orb`` (its orbits), ``14.5earthd`` (86 400 s), ``12h``, ``3600s``
     or ``3600`` in seconds. ``5d`` is refused: it does not say whose day."""
     match = _TIME.match(str(text))
     number, name = (match.group(1), match.group(2)) if match else ("", "")
@@ -174,10 +183,15 @@ def read_time(text, clock) -> float:
         v = float(number)
         own = (f"{number}T_sid for sidereal days of this planet ({tidy(f'{clock.sky.day / HOUR:.4g}')} h each)" if clock.sky.day
                else f"seconds or hours ({clock.why_seconds})")
+        if clock.sky.solar:
+            own += f", {number}T_sol for its solar days ({tidy(f'{clock.sky.solar / HOUR:.4g}')} h each)"
         raise ValueError(f"{text!r} does not say whose day it is: write {own}, {number}earthd for days of 86 400 s, "
                          f"or {v * 24:g}h for the same in hours")
     if match and unit == "t_sid" and not clock.sky.day:
         raise ValueError(f"{clock.why_seconds}, so it has no sidereal day: write the time in seconds, 3600s, or hours, 12h")
+    if match and unit == "t_sol" and not clock.sky.solar:
+        why = "the star does not go round the sky of this planet" if clock.sky.turning else "this run does not record where its star stands"
+        raise ValueError(f"{why}, so it has no solar day: write the time in seconds, 3600s, or hours, 12h")
     if match and unit == "t_orb" and not clock.sky.orbit:
         raise ValueError("this run does not record an orbit: write the time in seconds, 3600s, or hours, 12h")
     known = {u.typed.lower(): u.seconds for u in clock.units()} | {"": 1.0}

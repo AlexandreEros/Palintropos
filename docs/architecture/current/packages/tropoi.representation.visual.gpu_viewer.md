@@ -15,7 +15,7 @@ Index: [all packages](../index.md) · parent [`tropoi.representation.visual`](tr
 | `tropoi.representation.visual.gpu_viewer.cascade` | code | `Earlier`, `Flux` | `bars`, `by_degree`, `colours`, `guides`, `history`, `marks`, `paint`, `panels`, `scaled`, `shown`, `stroke`, `time_axis` |
 | `tropoi.representation.visual.gpu_viewer.catalog` | code | `Coordinate`, `Quantity`, `SelectionError`, `Spectrum` | `available`, `coordinates`, `directed`, `faces_shown`, `has_vertical`, `in_range`, `layer_weights`, `levels_shown`, `no_anomaly`, `round_parallels`, `unavailable`, `waves` |
 | `tropoi.representation.visual.gpu_viewer.clock` | code | `Clock`, `Sky`, `Unit` | `configuration_of`, `read_time`, `sky_of` |
-| `tropoi.representation.visual.gpu_viewer.columns` | code | `_Column` | `above`, `at_one_longitude`, `below_weights`, `continuity`, `derivative`, `fields`, `keep`, `key`, `make_plan`, `over_layers`, `prepared`, `samples`, `solar_day`, `upward` |
+| `tropoi.representation.visual.gpu_viewer.columns` | code | `_Column` | `above`, `at_one_longitude`, `below_weights`, `continuity`, `derivative`, `fields`, `keep`, `key`, `make_plan`, `over_layers`, `prepared`, `samples`, `upward` |
 | `tropoi.representation.visual.gpu_viewer.contours` | code | – | `bar`, `bar_ticks`, `bitmap`, `centred`, `colour`, `ink`, `sheet_shape`, `stamp` |
 | `tropoi.representation.visual.gpu_viewer.controls` | code | `Controls` | `session` |
 | `tropoi.representation.visual.gpu_viewer.dimensions` | code | – | `allowed`, `assign`, `button`, `capital`, `exchange`, `first_places`, `name`, `part`, `parts`, `slot` |
@@ -365,6 +365,7 @@ classDiagram
     c_tropoi_orepresentation_ovisual_ogpu__viewer_oclock_oSky : +locked
     c_tropoi_orepresentation_ovisual_ogpu__viewer_oclock_oSky : +orbit
     c_tropoi_orepresentation_ovisual_ogpu__viewer_oclock_oSky : +phase()
+    c_tropoi_orepresentation_ovisual_ogpu__viewer_oclock_oSky : +solar
     c_tropoi_orepresentation_ovisual_ogpu__viewer_oclock_oSky : +star()
     class c_tropoi_orepresentation_ovisual_ogpu__viewer_oclock_oUnit["Unit (representation.visual.gpu#95;viewer.clock)"]
     class c_tropoi_orepresentation_ovisual_ogpu__viewer_ocolumns_o__Column["#95;Column (representation.visual.gpu#95;viewer.columns)"]

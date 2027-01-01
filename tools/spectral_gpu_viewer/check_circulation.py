@@ -141,7 +141,7 @@ def check_parcels(info, f, ctx, dot, u, v, terms, log):
 def check_tendency(info, eng, log):
     """What w loses where states are far apart: ∂z/∂t by the viewer's rule from every n-th saved state, against the change over the two
     nearest ones, in a run saved often enough to tell a day."""
-    day, dt = columns.solar_day(info.sky), float(np.diff(info.times).max())
+    day, dt = info.sky.solar, float(np.diff(info.times).max())
     if day is None or day / dt < 50 or info.times.size * dt < day / 2:
         log("∂z/∂t against closer states: not evaluated (the run has no day, or fewer than 50 states in one)")
         return

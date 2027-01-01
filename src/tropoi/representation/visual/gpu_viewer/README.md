@@ -93,7 +93,7 @@ geopotential height (`--slice height=5km`); `degree` and `order`, in place of th
 two, open the spectrum, and `order` with `latitude` the waves round each parallel. Every option that names a coordinate, but `--x` and `--y`, can be repeated.
 
 - A time is a saved state (`24`, or `-1` from the end) or the exact time of one, with a [unit](#units-of-time)
-  (`5T_sid`, `12h`, `3600s`, `2earthd`). The vertical is in σ, in metres of depth for the ground, or in hPa for
+  (`5T_sid`, `5T_sol`, `12h`, `3600s`, `2earthd`). The vertical is in σ, in metres of depth for the ground, or in hPa for
   the levels of another model (`--slice vertical=250`); a pressure is in Pa, or in the unit written after it (`hPa`,
   `kPa`, `mbar`, `bar`); a height is in m, or in `km`; angles are in degrees.
 - A frequency is given by its period (`frequency=2.4T_sid`, `frequency=0.5T_sid:10T_sid`) or is the `mean`; along degree or order a negative
@@ -108,11 +108,11 @@ two, open the spectrum, and `order` with `latitude` the waves round each paralle
 ### Units of time
 
 Times are written in sidereal days of the planet, from the rotation that the run records. The menu beside the time
-changes the unit: orbits where an orbital period is on record, hours, seconds, or Earth days of 86 400 s, which are always called that.
+changes the unit: mean solar days, from noon to noon, where the run records a star that goes round the sky; orbits where an orbital period is on record, hours, seconds, or Earth days of 86 400 s, which are always called that.
 A run that records no rotation, or does not rotate, is shown in seconds, and the menu says why. The choice changes what is
 written and nothing else.
 
-A typed time needs its unit: `T_sid`, `T_orb`, `earthd`, `h` or `s`. A bare `d` is refused, because it does not say
+A typed time needs its unit: `T_sid`, `T_sol`, `T_orb`, `earthd`, `h` or `s`. A bare `d` is refused, because it does not say
 whose day it is. This is the viewer's own rule; other commands read times as before.
 
 ## Quantities

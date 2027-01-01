@@ -3802,6 +3802,10 @@
           "name": "phase"
         },
         {
+          "kind": "property",
+          "name": "solar"
+        },
+        {
           "kind": "method",
           "name": "star"
         }
