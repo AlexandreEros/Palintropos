@@ -122,10 +122,10 @@ class Clock:
     def units(self) -> tuple:
         """The units of time, the default first."""
         day, solar, orbit = self.sky.day, self.sky.solar, self.sky.orbit
-        return ((Unit("sidereal", day, "sidereal days", "sidereal d", "T_sid"),) if day else ()) + (
-            (Unit("solar", solar, "solar days", "solar d", "T_sol"),) if solar else ()) + (
+        noon = (Unit("solar", solar, "solar days", "solar d", "T_sol"),) if solar else ()
+        return ((Unit("sidereal", day, "sidereal days", "sidereal d", "T_sid"), *noon) if day else ()) + (
             Unit("s", 1.0, "seconds", "s", "s"), Unit("h", HOUR, "hours", "h", "h"),
-            Unit("earth", EARTH_DAY, "Earth days", "Earth d", "earthd")) + (
+            Unit("earth", EARTH_DAY, "Earth days", "Earth d", "earthd")) + (() if day else noon) + (
             (Unit("orbit", orbit, "orbits", "orbits", "T_orb"),) if orbit else ())
 
     @property

@@ -34387,6 +34387,18 @@ svg text{font:11px system-ui,sans-serif;fill:var(--text)}svg .nb rect{fill:#1826
 ],
 [
 [
+125,
+16,
+"Unit('solar', solar, 'solar days', 'solar d', 'T_sol')",
+[]
+],
+[
+129,
+13,
+"Unit('orbit', orbit, 'orbits', 'orbits', 'T_orb')",
+[]
+],
+[
 127,
 12,
 "Unit('s', 1.0, 'seconds', 's', 's')",
@@ -34405,21 +34417,9 @@ svg text{font:11px system-ui,sans-serif;fill:var(--text)}svg .nb rect{fill:#1826
 []
 ],
 [
-129,
-13,
-"Unit('orbit', orbit, 'orbits', 'orbits', 'T_orb')",
-[]
-],
-[
-125,
+126,
 17,
 "Unit('sidereal', day, 'sidereal days', 'sidereal d', 'T_sid')",
-[]
-],
-[
-126,
-13,
-"Unit('solar', solar, 'solar days', 'solar d', 'T_sol')",
 []
 ]
 ],
@@ -164196,10 +164196,10 @@ null,
 "122":"    def units(self) -\u003e tuple:",
 "123":"        \"\"\"The units of time, the default first.\"\"\"",
 "124":"        day, solar, orbit = self.sky.day, self.sky.solar, self.sky.orbit",
-"125":"        return ((Unit(\"sidereal\", day, \"sidereal days\", \"sidereal d\", \"T_sid\"),) if day else ()) + (",
-"126":"            (Unit(\"solar\", solar, \"solar days\", \"solar d\", \"T_sol\"),) if solar else ()) + (",
+"125":"        noon = (Unit(\"solar\", solar, \"solar days\", \"solar d\", \"T_sol\"),) if solar else ()",
+"126":"        return ((Unit(\"sidereal\", day, \"sidereal days\", \"sidereal d\", \"T_sid\"), *noon) if day else ()) + (",
 "127":"            Unit(\"s\", 1.0, \"seconds\", \"s\", \"s\"), Unit(\"h\", HOUR, \"hours\", \"h\", \"h\"),",
-"128":"            Unit(\"earth\", EARTH_DAY, \"Earth days\", \"Earth d\", \"earthd\")) + (",
+"128":"            Unit(\"earth\", EARTH_DAY, \"Earth days\", \"Earth d\", \"earthd\")) + (() if day else noon) + (",
 "129":"            (Unit(\"orbit\", orbit, \"orbits\", \"orbits\", \"T_orb\"),) if orbit else ())",
 "130":"",
 "131":"    @property",
@@ -186818,7 +186818,7 @@ null,
 }
 },
 "meta":{
-"base_commit":"80f24ec327a49e3f0e4d63f181145ac02876d672",
+"base_commit":"c7c391922065350cea3364ba73e66480e3eb7883",
 "call_depth":4,
 "command":"python -m tools.architecture.generate",
 "dynamic_import_sites":{
@@ -186863,7 +186863,7 @@ null,
 "max_sites":8,
 "package":"tropoi",
 "source_commit":null,
-"source_sha256":"d9c1704c717c9ec709f258c4f7629b939e51731dd8773bb5325f19560f5d7ac4",
+"source_sha256":"586c619f2fc347b931b826a796afc7260b8eec8a549b5755996a87f53a1eda30",
 "source_status":"clean",
 "title":"current",
 "tool_version":"2.4.0",

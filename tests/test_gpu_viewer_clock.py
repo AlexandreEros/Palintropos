@@ -95,6 +95,14 @@ def test_the_solar_day():
         read_time("2T_sol", Clock(RUNS["W5"].sky))
 
 
+def test_a_planet_that_does_not_rotate_is_written_in_seconds():
+    """Its star still goes round the sky, once in each orbit: solar days can be chosen, and are not the default."""
+    here = Clock(sky_of(dict(omega=0.0, insolation=dict(kind="orbital", stellar_constant=1.0, period=1000.0))))
+    assert here.sky.still and here.sky.solar == pytest.approx(1000.0)
+    assert here.unit.id == "s" and [u.id for u in here.units()] == ["s", "h", "earth", "solar", "orbit"]
+    assert here.using("solar").text(1500.0) == "1.50 solar d"
+
+
 def test_the_units_of_time():
     here = Clock(BEN2.sky)
     assert [u.id for u in here.units()] == ["sidereal", "s", "h", "earth", "orbit"] and [u.id for u in Clock().units()] == ["s", "h", "earth"]
