@@ -23,6 +23,7 @@ from .engine import (CoordPlan, _key, fmax_reduce, fmin_reduce, make_grid_plan, 
                      make_surface_plan, one_meridian)
 
 HOLD = 400 * 2**20             # bytes of synthesised states held at once, at most
+ROWS = 32 * 2**20              # bytes of the windows' rows on the device at once: longer matrices are sent in blocks
 
 
 @dataclass
@@ -158,16 +159,32 @@ class _Source:
 
     def transform(self, ws, fs):
         """(window, frequency, cos or sin, ...) as float32 of the held states."""
-        eng, w = self.eng, self.w
-        B = eng.memo.get(("rows", self.key))
-        if B is None:
-            B = eng.memo[("rows", self.key)] = eng.up(w.rows(self.value).astype(np.float32))[0]
-        B = cp.ascontiguousarray(B[fs]).reshape(-1, w.n)
-        out = [B @ self.held[s:s + w.n] for s in w.places[ws].tolist()]
-        T = (out[0][None] if len(out) == 1 else cp.stack(out)).reshape(len(out), -1, 2, self.held.shape[1])
+        w, starts, parts = self.w, self.w.places[ws].tolist(), []
+        for B in self.rows(fs):
+            out = [B @ self.held[s:s + w.n] for s in starts]
+            parts.append((out[0][None] if len(out) == 1 else cp.stack(out)).reshape(len(out), -1, 2, self.held.shape[1]))
+        T = parts[0] if len(parts) == 1 else cp.concatenate(parts, axis=1)
         for k in self.means(fs):
             T[:, k, 0] += self.first
         return T
+
+    def rows(self, fs):
+        """The windows' rows at the frequencies ``fs``, (cos and sin of each, state), on the device. A matrix of more
+        than ROWS bytes stays in the computer's memory, the last one used, and comes in blocks of frequencies."""
+        eng, w, key = self.eng, self.w, ("rows", self.key)
+        most = max(1, ROWS // (8 * w.n))
+        if self.value == "signal" or w.f.size <= most:
+            B = eng.memo.get(key)
+            if B is None:
+                B = eng.memo[key] = eng.up(w.rows(self.value).astype(np.float32))[0]
+            yield cp.ascontiguousarray(B[fs]).reshape(-1, w.n)
+            return
+        if eng.long_rows is None or eng.long_rows[0] != key:
+            eng.long_rows = key, np.concatenate([w.rows(self.value, slice(a, a + most)).astype(np.float32)
+                                                 for a in range(0, w.f.size, most)])
+        first, last, _ = fs.indices(w.f.size)
+        for a in range(first, last, most):
+            yield eng.up(eng.long_rows[1][a:min(a + most, last)].reshape(-1, w.n))[0]
 
     def means(self, fs):
         """Where in ``fs`` the mean is: at the frequency 0, or in a signal that has it."""

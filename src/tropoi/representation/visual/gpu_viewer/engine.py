@@ -1470,9 +1470,6 @@ def make_spectral_plan(info, sel, interpolate_time=False) -> SpectralPlan:
         b = sel["band"]
         notes.append(f"band n {b['degree'][0]}–{b['degree'][1]}, m {b['order'][0]}–{b['order'][1]}: "
                      f"{int(keep.sum())} of {keep.size} coefficients")
-    kept = (info.manifest.get("axes", {}).get("support") or {}).get("retained_truncation")
-    if kept is not None and int(kept) < L:
-        notes.append(f"degrees above {int(kept)} lie beyond the retained truncation (stored as zeros)")
     return SpectralPlan(sp=sp, value=value, log=sel.get("scale", "log") == "log", taps=taps, coords=coords,
                         index=index, keep=keep, notes=notes)
 
@@ -1500,10 +1497,6 @@ def make_parallel_plan(info, sel, points=None, interpolate_time=False) -> Spectr
         keep[:] = False
         keep[tm[taps.band > 0]] = True
     notes = [n for n in taps.notes if not n.startswith("folded")]
-    kept = (info.manifest.get("axes", {}).get("support") or {}).get("retained_truncation")
-    if kept is not None and int(kept) < info.l_max:
-        keep[int(kept) + 1:] = False
-        notes.append(f"orders above {int(kept)} lie beyond the retained truncation (stored as zeros): masked")
     notes.append(f"power: each order's share of the mean {'of K' if q.fn == FN_KE else f'square of {q.symbol}'} round the parallel; means are of the power"
                  if value == "power" else "hue: phase of the wave at longitude 0°; opacity: its magnitude, √(power)")
     return SpectralPlan(sp=Spectrum(q.id, q.name, q.symbol, q.units, (), ke=q.fn == FN_KE), value=value,
@@ -1614,6 +1607,7 @@ class Engine:
         self.Q, self.Q_rows = None, None
         free, _ = cp.cuda.runtime.memGetInfo()
         self.memo = Memo(min(self.MEMO_BYTES, free // 4))
+        self.long_rows = None                  # (key, matrix) of the last long transform, in the computer's memory (transform.py)
         self.formed = {}                     # finished values of formed quantities (columns.keep)
         self.timing = {}
         self.set_layout(layout)

@@ -1011,3 +1011,13 @@ def test_the_mathematics_needs_no_cupy():
             "from tropoi.representation.visual.gpu_viewer import periods\n")
     done = subprocess.run([sys.executable, "-c", code], capture_output=True, text=True)
     assert done.returncode == 0, done.stderr
+
+
+@pytest.mark.parametrize("value, detrend", [("power", False), ("power", True), ("amplitude", False)])
+def test_the_rows_of_some_frequencies_are_those_of_the_whole_matrix(value, detrend):
+    """A long matrix is made and sent to the card in blocks of frequencies (transform._Source.rows)."""
+    sel = dict(time=dict(role="reduce", op="mean", first=0, last=59), frequency=dict(role="x"), value=value, detrend=detrend)
+    w = periods.windows(np.arange(60) * 100.0, sel)
+    whole = w.rows(value)
+    parts = [w.rows(value, slice(a, a + 7)) for a in range(0, w.f.size, 7)]
+    assert len(parts) > 2 and np.allclose(np.concatenate(parts), whole, rtol=0, atol=1e-13 * np.abs(whole).max())

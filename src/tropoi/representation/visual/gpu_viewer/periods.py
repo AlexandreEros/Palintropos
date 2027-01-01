@@ -334,11 +334,12 @@ class Windows:
         native = np.abs(c - np.rint(c)) < 1e-6 * np.maximum(c, 1)
         return np.where(c == 0, "mean", np.where(c < 1 - 1e-6, "fitted", np.where(native, "native", "between")))
 
-    def rows(self, value) -> np.ndarray:
+    def rows(self, value, fs=slice(None)) -> np.ndarray:
+        """What a window is multiplied by, at the frequencies ``fs`` of ``f``: each has rows of its own."""
         if value == "signal":                  # one row, and none for the sine
             row = signal_row(self.n, self.dt, self.f, self.detrend)
             return np.stack([row, np.zeros(self.n)])[None]
-        return rows(self.n, self.dt, self.f, self.kind(value))
+        return rows(self.n, self.dt, self.f[fs], self.kind(value))
 
     def scale(self, value) -> np.ndarray:
         """What |X|^2 is multiplied by for power, and |X| otherwise, at each frequency."""

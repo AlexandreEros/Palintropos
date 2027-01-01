@@ -63,7 +63,7 @@ class ArchiveInfo:
     label: str
     solver: str
     fmt: str
-    l_max: int
+    l_max: int                     # highest degree with values: the retained truncation, if there is one
     rows: int                      # frame rows R (1 for a BVE frame)
     fields: dict                   # name -> dict(row0, count, levels)
     times: np.ndarray              # saved times (s), the manifest's "snapshots" axis
@@ -87,6 +87,7 @@ class ArchiveInfo:
     staggered: bool = False        # this view is of a quantity at the layers' interfaces, linear in σ between them
     nodes: tuple | None = field(repr=False, default=None)      # (latitudes, row weights, longitudes) of a grid that is not Gaussian
     sky: Sky = field(repr=False, default=Sky())                 # its rotation, orbit and star, as far as they are recorded
+    stored: int | None = None      # degree of the stored arrays; what lies above l_max is zero, and not loaded
 
     def on(self, q) -> "ArchiveInfo":
         """The axes quantity ``q`` is saved on: this archive's own for a spectral
@@ -146,6 +147,15 @@ class ArchiveInfo:
         return int(self.times.size * self.rows * (off[-1] + 1) * 8)
 
 
+#: Device memory (bytes) left free beside the states: what a plot of synthesised states may hold (engine).
+WORKING = 400 << 20
+
+
+def retained(l_max: int, truncation) -> int:
+    """The highest degree a run's states have: its retained truncation, or the degree of the arrays."""
+    return l_max if truncation is None else min(l_max, int(truncation))
+
+
 def label_of(root: Path) -> str:
     try:
         return str(root.relative_to(Path.cwd()))
@@ -202,7 +212,8 @@ def _describe_capsule(path: Path) -> ArchiveInfo:
                     grids["net_down"] = GridField(
                         "radiation", tuple((names.index(n), s) for n, s in signs.items()), *axes)
         return ArchiveInfo(
-            root=path, label=label_of(path), solver=meta["solver"], fmt=meta["format"], l_max=L,
+            root=path, label=label_of(path), solver=meta["solver"], fmt=meta["format"],
+            l_max=retained(L, horizontal["retained_truncation"]), stored=L,
             rows=rows, fields=fields, times=t.times("atmosphere"), full_levels=full,
             interfaces=faces, radius=float(c["radius_m"]), gravity=c["gravity_m_s2"],
             gas_constant=c["gas_constant_j_kg_k"], mean_depth=c["mean_depth_m"],
@@ -248,7 +259,7 @@ def describe(root) -> ArchiveInfo:
     radius = g.get("dynamical_radius_m") or g.get("reference_radius_m")   # the Viewer's rule
     return ArchiveInfo(
         root=root, label=label_of(root), solver=m["source"]["solver"], fmt=str(m["source"].get("format")),
-        l_max=L, rows=rows, fields=fields,
+        l_max=retained(L, m["axes"]["support"].get("retained_truncation")), stored=L, rows=rows, fields=fields,
         times=np.asarray(m["time_axes"]["snapshots"]["values"], dtype=np.float64),
         full_levels=full, interfaces=faces, radius=float(radius),
         gravity=p.get("gravity"), gas_constant=p.get("r_dry", p.get("gas_constant")),
@@ -351,6 +362,7 @@ class GpuArchive:
         self.info = info
         L = info.l_max
         self.L = L
+        self.stored = L if info.stored is None else info.stored
         self.off, self.tri_l, self.tri_m = triangle(L)
         self.nk = int(self.off[-1] + 1)
         S, R = info.times.size, info.rows
@@ -363,8 +375,8 @@ class GpuArchive:
         if off.size:
             log(f"frequencies use {S - off.size} of {S} saved states, {periods.step(info.times):.10g} s apart; left out, being off that interval or past a gap: "
                 f"{periods.states_text(off)}")
-        if nbytes > 0.7 * free:
-            raise MemoryError(f"{info.label} needs {nbytes / 2**20:.0f} MiB of device memory")
+        if free - nbytes < min(0.3 * free, WORKING):
+            raise MemoryError(f"{info.label} needs {nbytes / 2**20:.0f} MiB of device memory, and room to draw")
         t0 = time.perf_counter()
         self.A = cp.empty((S, R, self.nk), dtype=cp.complex64)
         # the static row beside the states: surface elevation (m), zero where it is flat or unknown
@@ -376,7 +388,8 @@ class GpuArchive:
             return
         self.grids = {}                    # capsule array -> (time, plane, level, lat, lon) float32
         st = info.state
-        shape = tuple(st.get("frame_shape", (R, L + 1, L + 1)))
+        N = self.stored
+        shape = tuple(st.get("frame_shape", (R, N + 1, N + 1)))
         tl, tm = self.tri_l, self.tri_m
         capsule = Trop(info.root) if is_trop(info.root) else None
 
@@ -384,7 +397,8 @@ class GpuArchive:
             frame = np.asarray(frame)
             if frame.shape != shape or frame.dtype.kind != "c":
                 raise ValueError(f"frame shape {frame.shape} / dtype {frame.dtype}, expected {shape}")
-            frame = frame.reshape(R, L + 1, L + 1)
+            frame = frame.reshape(R, N + 1, N + 1)
+            self._zero_above(frame)
             return frame[:, tl, tm].astype(np.complex64)
 
         chunk = 64
@@ -426,15 +440,23 @@ class GpuArchive:
         self.load_seconds = time.perf_counter() - t0
         log(f"loaded in {self.load_seconds:.2f} s ({self.bytes_read / 2**20:.0f} MiB of files read)")
 
+    def _zero_above(self, frame):
+        """Refuse a frame with values above the degree that is loaded: they would be lost."""
+        if frame[:, self.L + 1:].any():
+            raise ValueError(f"{self.info.label}: a state has values above degree {self.L}, "
+                             "the retained truncation its run recorded")
+
     def _capsule_rows(self, capsule):
         """Packed frames (R, nk): the three prognostics of each atmosphere sample and the
         ln p_s of the surface sample at the same time."""
-        n = self.L + 1
+        n = self.stored + 1
         tl, tm = self.tri_l, self.tri_m
         ln_ps = capsule.variable("surface", "ln_ps")
         surface = zip(capsule.times("surface"), capsule.frames("surface"))
         for t, frame in zip(capsule.times("atmosphere"), capsule.frames("atmosphere")):
-            rows = frame.reshape(-1, n, n)[:, tl, tm]
+            frame = frame.reshape(-1, n, n)
+            self._zero_above(frame)
+            rows = frame[:, tl, tm]
             if ln_ps is not None:
                 s = next((f for when, f in surface if when == t), None)
                 if s is None:

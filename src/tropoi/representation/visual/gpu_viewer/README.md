@@ -408,7 +408,8 @@ coefficients are shown. Spectra exist for temperature, ζ, δ, log surface
 pressure, layer-thickness geopotential and kinetic energy; u, v, wind speed
 and the pointwise quantities have none and are refused. On an archive whose
 retained truncation is below the stored degree (Ben 2 run C: 21 of 22), the
-higher degrees are stored zeros and appear masked on the log scale.
+higher degrees are zeros: they are neither loaded nor drawn, and the axes end
+at the retained truncation.
 
 Axes along n and m are logarithmic. 0, which has no logarithm, keeps a cell of its own before 1: it holds
 the mean over the sphere (n = 0) or round each circle of latitude (m = 0). The wind has no degree 0, so the

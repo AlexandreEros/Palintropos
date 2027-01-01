@@ -9,7 +9,7 @@ Index: [all packages](../index.md) · parent [`tropoi.representation.visual`](tr
 | Module | Category | Classes | Public functions |
 |---|---|---|---|
 | `tropoi.representation.visual.gpu_viewer` | empty | – | – |
-| `tropoi.representation.visual.gpu_viewer.archive` | code | `ArchiveInfo`, `GpuArchive`, `GridField`, `Search` | `candidates`, `describe`, `discover`, `gauss_nodes`, `grid_nodes`, `is_run`, `label_of`, `native_nodes`, `nearest_node`, `sigma_label`, `triangle` |
+| `tropoi.representation.visual.gpu_viewer.archive` | code | `ArchiveInfo`, `GpuArchive`, `GridField`, `Search` | `candidates`, `describe`, `discover`, `gauss_nodes`, `grid_nodes`, `is_run`, `label_of`, `native_nodes`, `nearest_node`, `retained`, `sigma_label`, `triangle` |
 | `tropoi.representation.visual.gpu_viewer.canvas` | code | `Canvas` | – |
 | `tropoi.representation.visual.gpu_viewer.card` | code | `Card`, `_Memory` | `notice`, `wait` |
 | `tropoi.representation.visual.gpu_viewer.cascade` | code | `Earlier`, `Flux` | `bars`, `by_degree`, `colours`, `guides`, `history`, `marks`, `paint`, `panels`, `scaled`, `shown`, `stroke`, `time_axis` |
@@ -303,6 +303,7 @@ classDiagram
     c_tropoi_orepresentation_ovisual_ogpu__viewer_oarchive_oGpuArchive : +#95;#95;init#95;#95;()
     c_tropoi_orepresentation_ovisual_ogpu__viewer_oarchive_oGpuArchive : +#95;capsule#95;rows()
     c_tropoi_orepresentation_ovisual_ogpu__viewer_oarchive_oGpuArchive : +#95;load#95;grids()
+    c_tropoi_orepresentation_ovisual_ogpu__viewer_oarchive_oGpuArchive : +#95;zero#95;above()
     c_tropoi_orepresentation_ovisual_ogpu__viewer_oarchive_oGpuArchive : +free()
     c_tropoi_orepresentation_ovisual_ogpu__viewer_oarchive_oGpuArchive : +nbytes
     class c_tropoi_orepresentation_ovisual_ogpu__viewer_oarchive_oGridField["GridField (representation.visual.gpu#95;viewer.archive)"]
@@ -789,6 +790,7 @@ classDiagram
     c_tropoi_orepresentation_ovisual_ogpu__viewer_otransform_o__Source : +means()
     c_tropoi_orepresentation_ovisual_ogpu__viewer_otransform_o__Source : +name()
     c_tropoi_orepresentation_ovisual_ogpu__viewer_otransform_o__Source : +power()
+    c_tropoi_orepresentation_ovisual_ogpu__viewer_otransform_o__Source : +rows()
     c_tropoi_orepresentation_ovisual_ogpu__viewer_otransform_o__Source : +states()
     c_tropoi_orepresentation_ovisual_ogpu__viewer_otransform_o__Source : +transform()
     c_tropoi_orepresentation_ovisual_ogpu__viewer_otransform_o__Source : +turned()

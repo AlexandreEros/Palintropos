@@ -3485,6 +3485,10 @@
         },
         {
           "kind": "method",
+          "name": "_zero_above"
+        },
+        {
+          "kind": "method",
           "name": "free"
         },
         {
@@ -5758,6 +5762,10 @@
         {
           "kind": "method",
           "name": "power"
+        },
+        {
+          "kind": "method",
+          "name": "rows"
         },
         {
           "kind": "method",
