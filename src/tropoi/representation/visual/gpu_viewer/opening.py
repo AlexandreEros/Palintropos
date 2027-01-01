@@ -20,6 +20,7 @@ import numpy as np
 from . import periods
 from .catalog import COORDINATES, COORDS, DOMAINS, NOT_SPECTRAL, QUANTITIES, SAME, SPECTRA, round_parallels, unavailable
 from .clock import read_time
+from .overlays import CLOSED, OPEN, SIDES
 from .state import State, here
 from .surfaces import SURFACES
 
@@ -32,6 +33,16 @@ HORIZONTAL = DOMAINS["horizontal"]
 SPECTRAL = HORIZONTAL["spectral"]
 #: what the values of a spectrum or of oscillations are, by the name an option gives it
 VALUES = dict(power="power", magnitude="amplitude", coherence="coherence", signal="signal")
+
+
+def _sides(text) -> tuple:
+    """``latitude=open,closed`` -> ("latitude", "open", "closed")."""
+    c, _, ends = text.partition("=")
+    ends = tuple(ends.split(","))
+    if c not in SIDES or len(ends) != 2 or not set(ends) <= {OPEN, CLOSED}:
+        raise ValueError(f"--sides {text}: write C=FIRST,LAST with longitude (west, east), latitude (south, north) or vertical (top, bottom), "
+                         "each open or closed")
+    return c, *ends
 
 
 def coordinate(text: str) -> tuple[str, str | None]:
@@ -54,9 +65,10 @@ class Opening:
     point: str | None = None         # LATITUDE,LONGITUDE of the point coherence is with
     detrend: bool = False            # windows less their mean and trend
     anomaly: bool = False            # the quantity less its mean round each parallel
+    sides: tuple = ()                # of the plane of a streamfunction: (coordinate, first, last)
 
     @classmethod
-    def of(cls, quantity=None, value=None, window=None, point=None, detrend=False, anomaly=False, **options):
+    def of(cls, quantity=None, value=None, window=None, point=None, detrend=False, anomaly=False, sides=None, **options):
         """From the options by name, each a list of ``C[=VALUE]`` texts; None when nothing is asked for."""
         roles = []
         for option in ROLES:
@@ -79,8 +91,8 @@ class Opening:
                 raise ValueError(f"--sum is for degree and order and frequency, not {c}")
             if option == "mean" and c in (*SPECTRAL, "frequency"):
                 raise ValueError(f"power is summed over {c}, not averaged: use --sum {c}")
-        return cls(quantity, tuple(roles), value, window, point, detrend, anomaly) if (
-            quantity or roles or value or window or point or detrend or anomaly) else None
+        return cls(quantity, tuple(roles), value, window, point, detrend, anomaly, tuple(map(_sides, sides or ()))) if (
+            quantity or roles or value or window or point or detrend or anomaly or sides) else None
 
     @property
     def surface(self) -> str:
@@ -116,8 +128,13 @@ class Opening:
             if why:
                 raise ValueError(f"--anomaly: {state.q.name}: {why}")
             state.set_anomaly(True)
+        for c, *ends in self.sides:
+            state.sides[c] = list(ends)
         kind = self.surface
         if kind:
+            axis = next(option for c, option, _ in self.roles if c == kind)
+            if state.q.plane and axis in ("x", "y"):         # its plane is the one asked for, not that of the map it opens with
+                state.set_role("vertical", axis)
             why = state.not_on(kind) or ("" if state.knows(kind) else "the run has not been read for it")
             if why:
                 raise ValueError(f"{state.q.name} has no {kind} coordinate: {why}")
@@ -200,8 +217,8 @@ class Opening:
             return
         if name in SPECTRAL:
             raise ValueError("a sum over n or m takes no range here: it covers the band of coefficients")
-        if option in ("x", "y") and c not in ("time", "frequency"):
-            raise ValueError("an axis shows the whole coordinate; a range is for a reduction, or for time or frequency")
+        if not state.ranged(c):
+            raise ValueError("these are values on a grid: an axis shows all of them")
         first, colon, last = text.partition(":")
         if not (colon and first and last):
             raise ValueError("a range is FIRST:LAST")

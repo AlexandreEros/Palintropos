@@ -269,7 +269,7 @@ class _Values(_Source):
             size = int(np.prod([i.size for i in at]))
             per = 4 * (size if not plan.anomaly else at[0].size * at[1].size * held[0].shape[-1]) * len(g.planes)
         else:
-            if kind:
+            if kind and not q.formed:
                 why = surfaces.refusal(info, q.id, kind)
                 if why:
                     raise SelectionError(f"{q.name}: {why}")
@@ -282,7 +282,7 @@ class _Values(_Source):
             else:
                 plan = make_plan(info, sel, points, allow_fold=mean)
                 setups = eng._prepared(plan)
-                levels = setups[0]["nK"]
+                levels = plan.coords["vertical"].n
 
                 def chunks(t0, nt):
                     return eng._samples(setups, t0, nt, lambda name: None)

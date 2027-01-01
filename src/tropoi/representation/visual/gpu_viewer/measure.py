@@ -42,6 +42,14 @@ WINDOW_PERSPECTIVES = {
                                         "wind_speed", "time"),
     "night_mean_wind_speed_play_time": (dict(time="slice", vertical="y", latitude="x", longitude="reduce"),
                                         "wind_speed", "time", dict(rng=dict(longitude=[90.0, -90.0]))),
+    # formed column by column, and streamfunctions
+    "sigma_dot_map_play_time": (dict(time="slice", vertical="slice", latitude="y", longitude="x"), "sigma_dot", "time"),
+    "vertical_velocity_section_play_time": (dict(time="slice", vertical="y", latitude="slice", longitude="x"), "vertical_velocity", "time",
+                                            dict(vertical="height")),
+    "vertical_velocity_section_play_latitude": (dict(time="slice", vertical="y", latitude="slice", longitude="x"), "vertical_velocity", "latitude"),
+    "overturning_play_time": (dict(time="slice", vertical="y", latitude="x", longitude="reduce"), "mass_streamfunction", "time"),
+    "plane_streamfunction_play_time": (dict(time="slice", vertical="y", latitude="x", longitude="slice"), "flux_streamfunction", "time"),
+    "plane_streamfunction_play_longitude": (dict(time="slice", vertical="y", latitude="x", longitude="slice"), "flux_streamfunction", "longitude"),
     # vertical means (delta sigma) and the smooth colour map
     "column_mean_map_play_time": (dict(time="slice", vertical="reduce", latitude="y", longitude="x"),
                                   "temperature", "time", dict(op=dict(vertical="mean"))),

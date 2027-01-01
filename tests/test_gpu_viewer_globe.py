@@ -199,7 +199,7 @@ def test_a_star_that_comes_back_to_the_same_places_is_not_still():
 def test_the_globe_is_drawn_again_for_another_run():
     """Two runs of one planet, with the same times, selection and limits."""
     s, lay = State(BEN2), dict(kind="field", panels=None)
-    st = dict(on_globe=True, last_lims=(0.0, 1.0), style="fill", lines=False, smooth=False, view=(20.0, 30.0), orbit=True, archive=0)
+    st = dict(on_globe=True, last_lims=(0.0, 1.0), style="fill", lines=False, line_of="own", smooth=False, view=(20.0, 30.0), orbit=True, archive=0)
     piece = Planet(None, SimpleNamespace(open=True, panel=None, globe=None), SimpleNamespace(s=s, st=st))
     fr = dict(lay=lay, sel=s.selection())
     first = piece.signature(fr, None)

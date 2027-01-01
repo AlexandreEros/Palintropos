@@ -58,6 +58,13 @@ def small(v) -> str:
     return f"{v / 10.0 ** k:.3g} × 10{str(k).translate(SUPERSCRIPT)}"
 
 
+def nice_step(raw: float) -> float:
+    """The smallest of 1, 2, 2.5, 5 x 10^k at least ``raw`` (the Viewer's niceStep)."""
+    base = 10.0 ** math.floor(math.log10(raw))
+    step = next(f * base for f in (1, 2, 2.5, 5, 10) if f * base >= raw * (1 - 1e-12))
+    return float(f"{step:.3g}")
+
+
 def pressure_unit(high) -> tuple:
     """(factor, unit) pressures up to ``high`` Pa are written in."""
     return (1e-5, "bar") if high >= 1e6 else (1e-2, "hPa")
@@ -124,5 +131,5 @@ def longitude_text(v, digits=1) -> str:
     return f"{abs(v):g}°" + ("E" if 0 < v < 180 else "W" if -180 < v < 0 else "")
 
 
-__all__ = ["WIDE", "NARROW", "pressure_unit", "surface_unit", "surface_text", "exponent", "unit_text", "with_unit", "small", "tidy", "limit_text", "scaled", "level_text", "tick_text",
+__all__ = ["WIDE", "NARROW", "nice_step", "pressure_unit", "surface_unit", "surface_text", "exponent", "unit_text", "with_unit", "small", "tidy", "limit_text", "scaled", "level_text", "tick_text",
            "power_label", "latitude_text", "longitude_text"]

@@ -1321,9 +1321,10 @@ def _cmd_viewer(args: argparse.Namespace) -> int:
         from tropoi.representation.visual.gpu_viewer.launch import launch
         from tropoi.representation.visual.gpu_viewer.opening import ROLES, Opening
         opening = Opening.of(args.quantity, value=args.value, window=args.window, point=args.point,
-                             detrend=args.detrend, anomaly=args.anomaly,
+                             detrend=args.detrend, anomaly=args.anomaly, sides=args.sides,
                              **{role: getattr(args, "role_" + role) for role in ROLES})
-        return launch(args.runs, dict(out=args.out, size=args.size), opening)
+        lines = dict(lines=True, line_of=args.lines) if args.lines else {}
+        return launch(args.runs, dict(out=args.out, size=args.size, sigma_scale="log" if args.log_vertical else "linear", **lines), opening)
     except (KeyError, ValueError, OSError, RuntimeError, MemoryError) as err:
         return _error(str(err))
 
@@ -1377,6 +1378,9 @@ examples:
   tropoi viewer RUN --quantity geopotential --slice time=5T_sid
   tropoi viewer RUN --quantity u --x latitude --y vertical --mean longitude
   tropoi viewer RUN --quantity eddy_heat_flux --x latitude --y vertical --mean longitude --mean time=21:120
+  tropoi viewer RUN --quantity mass_streamfunction --mean time
+  tropoi viewer RUN --quantity u --x latitude --y vertical --mean longitude --mean time --lines overturning
+  tropoi viewer RUN --quantity vertical_velocity --x longitude=-180:-90 --y height --slice latitude=18.65 --lines flow
   tropoi viewer RUN --quantity temperature --anomaly --slice vertical=0.85
   tropoi viewer RUN --quantity temperature --x time --y vertical --slice latitude=30 --slice longitude=-90
   tropoi viewer RUN --quantity kinetic_energy --x degree --sum order
@@ -1534,8 +1538,8 @@ def build_parser() -> argparse.ArgumentParser:
     opening.add_argument("--anomaly", action="store_true",
                          help="Show the quantity less its mean round each parallel at the same time and level")
     for role, value, text in (
-            ("x", "C[=FIRST:LAST]", "Horizontal axis; time and frequency may be given a range"),
-            ("y", "C[=FIRST:LAST]", "Vertical axis; time and frequency may be given a range"),
+            ("x", "C[=FIRST:LAST]", "Horizontal axis, or part of it; a longitude range runs eastward"),
+            ("y", "C[=FIRST:LAST]", "Vertical axis, or part of it"),
             ("slice", "C[=VALUE]", "Hold C at a value: a saved state (24, -1) or its time (2.5T_sid, 12h); sigma, or metres "
                                    "for the ground; degrees; a wavenumber (repeatable)"),
             ("mean", "C[=FIRST:LAST]", "Average over C, or over part of it; a longitude range runs eastward "
@@ -1554,6 +1558,14 @@ def build_parser() -> argparse.ArgumentParser:
     opening.add_argument("--detrend", action="store_true",
                          help="Remove the mean and the straight-line trend of each window before frequencies are found")
     opening.add_argument("--point", default=None, metavar="LAT,LON", help="The point coherence is with")
+    opening.add_argument("--lines", nargs="?", const="own", default=None, choices=("own", "flow", "mass", "wind", "overturning"),
+                         help="Draw lines over the plot: the quantity's own (alone), streamlines of the wind in its plane (flow), contours of "
+                              "the streamfunction of the solenoidal mass flux (mass) or wind (wind) in it, or of the meridional "
+                              "mass streamfunction (overturning)")
+    opening.add_argument("--sides", action="append", default=None, metavar="C=FIRST,LAST",
+                         help="How the solenoidal flow in a plane meets the sides of C, each open or closed, e.g. latitude=closed,open "
+                              "[default: closed at the ends of the column, open where a range cuts] (repeatable)")
+    opening.add_argument("--log-vertical", action="store_true", help="A logarithmic axis of sigma or pressure")
     viewer_parser.set_defaults(_handler=_cmd_viewer)
 
     # tropoi import-gcm FILE... --out NAME.gcm

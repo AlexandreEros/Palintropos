@@ -3820,6 +3820,16 @@
       "qualname": "Unit"
     },
     {
+      "decorators": [
+        "dataclass"
+      ],
+      "external_bases": [],
+      "id": "tropoi.representation.visual.gpu_viewer.columns._Column",
+      "members": [],
+      "module": "tropoi.representation.visual.gpu_viewer.columns",
+      "qualname": "_Column"
+    },
+    {
       "decorators": [],
       "external_bases": [],
       "id": "tropoi.representation.visual.gpu_viewer.controls.Controls",
@@ -3994,6 +4004,10 @@
         },
         {
           "kind": "method",
+          "name": "do_which_lines"
+        },
+        {
+          "kind": "method",
           "name": "do_whole_band"
         },
         {
@@ -4034,6 +4048,10 @@
         },
         {
           "kind": "method",
+          "name": "no_lines"
+        },
+        {
+          "kind": "method",
           "name": "open_menu"
         },
         {
@@ -4058,7 +4076,15 @@
         },
         {
           "kind": "method",
+          "name": "set_lines"
+        },
+        {
+          "kind": "method",
           "name": "set_mode"
+        },
+        {
+          "kind": "method",
+          "name": "set_side"
         },
         {
           "kind": "method",
@@ -4174,6 +4200,10 @@
         {
           "kind": "method",
           "name": "_parameters"
+        },
+        {
+          "kind": "method",
+          "name": "_plane"
         },
         {
           "kind": "method",
@@ -4502,6 +4532,38 @@
       "members": [],
       "module": "tropoi.representation.visual.gpu_viewer.globe",
       "qualname": "Scene"
+    },
+    {
+      "decorators": [
+        "dataclass(frozen=True)"
+      ],
+      "external_bases": [],
+      "id": "tropoi.representation.visual.gpu_viewer.helmholtz._Side",
+      "members": [
+        {
+          "kind": "property",
+          "name": "periodic"
+        }
+      ],
+      "module": "tropoi.representation.visual.gpu_viewer.helmholtz",
+      "qualname": "_Side"
+    },
+    {
+      "decorators": [],
+      "external_bases": [],
+      "id": "tropoi.representation.visual.gpu_viewer.helmholtz._Solver",
+      "members": [
+        {
+          "kind": "method",
+          "name": "__call__"
+        },
+        {
+          "kind": "method",
+          "name": "__init__"
+        }
+      ],
+      "module": "tropoi.representation.visual.gpu_viewer.helmholtz",
+      "qualname": "_Solver"
     },
     {
       "decorators": [],
@@ -5094,6 +5156,43 @@
     {
       "decorators": [],
       "external_bases": [],
+      "id": "tropoi.representation.visual.gpu_viewer.planes._Fields",
+      "members": [
+        {
+          "kind": "method",
+          "name": "__call__"
+        },
+        {
+          "kind": "method",
+          "name": "__init__"
+        }
+      ],
+      "module": "tropoi.representation.visual.gpu_viewer.planes",
+      "qualname": "_Fields"
+    },
+    {
+      "decorators": [
+        "dataclass"
+      ],
+      "external_bases": [],
+      "id": "tropoi.representation.visual.gpu_viewer.planes._Grid",
+      "members": [],
+      "module": "tropoi.representation.visual.gpu_viewer.planes",
+      "qualname": "_Grid"
+    },
+    {
+      "decorators": [
+        "dataclass"
+      ],
+      "external_bases": [],
+      "id": "tropoi.representation.visual.gpu_viewer.planes._PlanePlan",
+      "members": [],
+      "module": "tropoi.representation.visual.gpu_viewer.planes",
+      "qualname": "_PlanePlan"
+    },
+    {
+      "decorators": [],
+      "external_bases": [],
       "id": "tropoi.representation.visual.gpu_viewer.state.State",
       "members": [
         {
@@ -5114,6 +5213,10 @@
         },
         {
           "kind": "method",
+          "name": "_fit"
+        },
+        {
+          "kind": "method",
           "name": "_fold"
         },
         {
@@ -5123,6 +5226,10 @@
         {
           "kind": "method",
           "name": "_level"
+        },
+        {
+          "kind": "method",
+          "name": "_own_plane"
         },
         {
           "kind": "method",
@@ -5187,6 +5294,10 @@
         {
           "kind": "method",
           "name": "copy"
+        },
+        {
+          "kind": "method",
+          "name": "cut"
         },
         {
           "kind": "property",
@@ -5309,6 +5420,10 @@
           "name": "range_text"
         },
         {
+          "kind": "method",
+          "name": "ranged"
+        },
+        {
           "kind": "property",
           "name": "role"
         },
@@ -5371,6 +5486,10 @@
         {
           "kind": "method",
           "name": "settle"
+        },
+        {
+          "kind": "method",
+          "name": "side"
         },
         {
           "kind": "property",
@@ -5467,7 +5586,23 @@
         },
         {
           "kind": "method",
+          "name": "layout_of"
+        },
+        {
+          "kind": "method",
           "name": "map_axes"
+        },
+        {
+          "kind": "method",
+          "name": "plane"
+        },
+        {
+          "kind": "method",
+          "name": "rate"
+        },
+        {
+          "kind": "method",
+          "name": "solenoidal"
         },
         {
           "kind": "method",
@@ -5476,6 +5611,14 @@
         {
           "kind": "method",
           "name": "streamlines"
+        },
+        {
+          "kind": "staticmethod",
+          "name": "turn"
+        },
+        {
+          "kind": "staticmethod",
+          "name": "wraps"
         }
       ],
       "module": "tropoi.representation.visual.gpu_viewer.strokes",

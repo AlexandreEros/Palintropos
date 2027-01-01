@@ -102,6 +102,9 @@ def test_every_quantity_on_levels_is_interpolated_or_refused_with_a_reason(ben2)
     for q in QUANTITIES.values():
         if q.listed and q.grid is None and has_vertical(ben2, q):
             for kind in surfaces.SURFACES:
+                if q.formed:                   # through columns.py
+                    assert not surfaces.refusal(ben2, q.id, kind)
+                    continue
                 assert (q.id in surfaces.PARTS[kind]) != (q.id in surfaces.WHY_NOT[kind]), q.id
                 assert bool(surfaces.refusal(ben2, q.id, kind)) == (q.id in surfaces.WHY_NOT[kind])
     assert surfaces.refusal(describe(EXAMPLES / "W5.trop"), "geopotential")

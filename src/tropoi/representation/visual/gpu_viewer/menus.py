@@ -14,7 +14,8 @@ from .catalog import QUANTITIES
 from .controls import LIMIT_MODES
 from .figures import limit_text, unit_text
 from .layout import Box, middle
-from .state import DERIVED, EDDIES, FLUXES, STORED, SURFACE, here
+from .overlays import CHOICES, CLOSED, SIDES, SPACE
+from .state import DERIVED, EDDIES, FLUXES, MOTION, STORED, SURFACE, here
 from .surfaces import SURFACES
 from .theme import COORDINATE, DIM, SOFT, TEXT
 from .wording import found, left_out_text, op_text, quantity_text, range_text, run_text, units
@@ -115,8 +116,8 @@ def sheet(at, controls):
         out = _coordinate(Sheet(name, 0, 0, 412), controls, what, boxes, at.sliders(s))
     else:
         below = boxes["menu:" + kind]
-        width = dict(quantity=880, limits=300, shows=392, earlier=392, clock=260, run=420)[kind]
-        out = dict(quantity=_quantity, limits=_limits, shows=_shows, earlier=_earlier, clock=_clock, run=_run)[kind](
+        width = dict(quantity=880, limits=300, lines=430, shows=392, earlier=392, clock=260, run=420)[kind]
+        out = dict(quantity=_quantity, limits=_limits, lines=_lines, shows=_shows, earlier=_earlier, clock=_clock, run=_run)[kind](
             Sheet(name, 0, 0, width), controls)
     # below its button or, where there is no room, above it; inside the window
     y = below.bottom + 6 if below.bottom + 6 + out.box.h < at.h - 8 else below.y - 6 - out.box.h
@@ -161,10 +162,13 @@ def _coordinate(out, controls, c, boxes, rows):
         k, total = s.band_count()
         out.row(("whole_band", 130, Button("Use all", k == total)))
         out.text(f"{k} of {total} coefficients of the triangle m ≤ n are used, for fields and spectra alike.")
-    elif at is not None and at.partition(":")[0] in ("time", "frequency") and s.role[at] in ("x", "y"):
+    elif at is not None and s.role[at] in ("x", "y") and s.ranged(at):
         a, b = s.range_fracs(c)
-        out.slider("slider:" + c, "Range", range_text(s, c).removesuffix(" " + s.clock.unit.short), [(a, b)], [a, b], COORDINATE[c])
+        out.slider("slider:" + c, "Range", range_text(s, c).removesuffix(" " + s.clock.unit.short),
+                   [(a, b)] if a <= b else [(a, 1.0), (0.0, b)], [a, b], COORDINATE[c])
         out.row(("whole:" + c, 130, Button("Whole range", s.trange == [0, s.info.times.size - 1] if c == "time" else not s.limited(c))))
+        if c in SPACE and (s.q.plane or st["lines"] and st["line_of"] in ("mass", "wind")):
+            _sides(out, s, c)
     if c == "longitude":
         _anomaly(out, s)
     if c == "vertical":
@@ -221,7 +225,7 @@ def _clock(out, controls):
 # -- what is shown ---------------------------------------------------------------------
 def groups():
     """[(column, heading, quantities)] of the selector."""
-    return [(0, "Stored in the run", STORED), (0, "Surface", SURFACE), (1, "Derived", DERIVED), (2, "Eddies: products of zonal anomalies", EDDIES), (2, "Radiative fluxes", tuple(q for q, _ in FLUXES))]
+    return [(0, "Stored in the run", STORED), (0, "Surface", SURFACE), (0, "Vertical motion and streamfunctions", MOTION), (1, "Derived", DERIVED), (2, "Eddies: products of zonal anomalies", EDDIES), (2, "Radiative fluxes", tuple(q for q, _ in FLUXES))]
 
 
 def _quantity(out, controls):
@@ -259,6 +263,35 @@ def _anomaly(out, s):
     why = s.no_anomaly()
     out.row(("anomaly", 230, Button("Zonal anomaly, X′ = X − [X]", s.departs, not why)))
     out.text(f"{s.q.name}: {why}." if why else "[X] is the mean round the parallel, at the same time and level.", DIM if why else SOFT)
+
+
+def _sides(out, s, c):
+    """The two sides of an axis of the plane a streamfunction is of."""
+    if c == "longitude" and not s.limited(c):
+        out.text("Sides: none, the circle of longitude is whole.")
+        return
+    pole = [c == "latitude" and abs(v) == 90 for v in s.rng[c]]
+    out.row(*((f"side:{c}:{k}", 150, Button(f"{dim.capital(SIDES[c][k])}: " + ("a pole" if pole[k] else s.side(c, k)), s.side(c, k) == CLOSED, not pole[k]))
+              for k in (0, 1)))
+
+
+def _lines(out, controls):
+    s, st = controls.s, controls.st
+    out.head("Lines over the plot")
+    names = dict(own="Of the quantity itself", flow="Streamlines of the wind in the plane", mass="ψ of the mass flux in the plane", wind="ψ of the wind in the plane",
+                 overturning="Ψ, meridional overturning")
+    for which in ("own", *CHOICES):
+        out.row(("which:" + which, 290, Button(names[which], st["lines"] and st["line_of"] == which, not controls.no_lines(which))))
+    out.row(("lines", 130, Button("Show lines", st["lines"])))
+    why = controls.no_lines()
+    if why:
+        out.text(why[0].upper() + why[1:] + ".", DIM)
+    if st["line_of"] in ("mass", "wind") or s.q.plane:
+        out.text("ψ is of the solenoidal part of the flow. At a closed side none of it crosses; an open one it is free to cross. Click to change.")
+        for c in SPACE:
+            if s.role[c] in ("x", "y") and s.coord(c) == c:
+                _sides(out, s, c)
+    return out
 
 
 def _limits(out, controls):
