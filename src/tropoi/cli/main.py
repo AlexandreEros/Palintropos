@@ -1321,7 +1321,7 @@ def _cmd_viewer(args: argparse.Namespace) -> int:
         from tropoi.representation.visual.gpu_viewer.launch import launch
         from tropoi.representation.visual.gpu_viewer.opening import ROLES, Opening
         opening = Opening.of(args.quantity, value=args.value, window=args.window, point=args.point,
-                             detrend=args.detrend, anomaly=args.anomaly, sides=args.sides,
+                             detrend=args.detrend, anomaly=args.anomaly, sides=args.sides, frequencies=args.frequencies,
                              **{role: getattr(args, "role_" + role) for role in ROLES})
         lines = dict(lines=True, line_of=args.lines) if args.lines else {}
         return launch(args.runs, dict(out=args.out, size=args.size, sigma_scale="log" if args.log_vertical else "linear", **lines), opening)
@@ -1558,6 +1558,8 @@ def build_parser() -> argparse.ArgumentParser:
                          help="Length of the window frequencies are found in: 10T_sid, 12h or a number of saved states")
     opening.add_argument("--detrend", action="store_true",
                          help="Remove the mean and the straight-line trend of each window before frequencies are found")
+    opening.add_argument("--frequencies", default=None, metavar="N|P%",
+                         help="Rebuild the whole run from its N strongest frequencies in time, or P per cent of them, and its mean")
     opening.add_argument("--point", default=None, metavar="LAT,LON", help="The point coherence is with")
     opening.add_argument("--lines", nargs="?", const="own", default=None, choices=("own", "flow", "mass", "wind", "overturning"),
                          help="Draw lines over the plot: the quantity's own (alone), streamlines of the wind in its plane (flow), contours of "

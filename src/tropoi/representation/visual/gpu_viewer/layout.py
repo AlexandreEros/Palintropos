@@ -85,7 +85,7 @@ class Layout:
         """Find the places for the state ``s`` (without one, a map) and the panel, ``open`` or folded away."""
         self.open = open
         self.px = self.w - EDGE - PANEL if open else self.w - EDGE + 10
-        self.strip = self.status - BASE - ROW * (1 if s is None else self.rows(s))
+        self.strip = self.status - BASE - ROW * (1 if s is None else self.rows(s) + self.kept(s))
         room = Box(LEFT, TOP, self.px - BESIDE - LEFT, self.strip - BELOW - TOP)
         if s is None or is_map(s):
             ph = int(min(room.h, room.w // 2))
@@ -130,11 +130,19 @@ class Layout:
 
     def slice_boxes(self, s):
         """The rows of the slices: {coordinate: box}, two beside each other where there are more than two."""
-        cs, rows = self.others(s), self.rows(s)
+        cs, rows, above = self.others(s), self.rows(s), self.kept(s)
         columns = max(-(-len(cs) // rows), 1)
         w = (self.w - 2 * EDGE + 24) / columns
-        return {c: middle(EDGE + k % columns * w, self.track_y - 48 - ROW * (rows - 1 - k // columns), w - 24, 34)
+        return {c: middle(EDGE + k % columns * w, self.track_y - 48 - ROW * (rows - 1 - k // columns + above), w - 24, 34)
                 for k, c in enumerate(cs)}
+
+    @staticmethod
+    def kept(s) -> bool:
+        """There is a row, the lowest, for how many frequencies the run is rebuilt from."""
+        return s.kept is not None
+
+    def kept_box(self):
+        return middle(EDGE, self.track_y - 48, self.w - 2 * EDGE, 34)
 
     # -- labels ----------------------------------------------------------------------
     def chips(self, s):
@@ -233,6 +241,9 @@ class Layout:
         out["help"] = middle(self.w - EDGE - 84, self.status_y, 84, 26)
         out["save"] = middle(self.w - EDGE - 178, self.status_y, 86, 26)
         out["layout"] = middle(self.w - EDGE - 322, self.status_y, 136, 26)
+        out["fewer"] = middle(self.w - EDGE - 478, self.status_y, 148, 26)
+        if self.kept(s):
+            out["whole:kept"] = middle(self.w - EDGE - 40, self.kept_box().cy, 40, 26)
         if self.open:
             q = self.panel
             out["orbit"] = Box(q.right - 60, q.y + 12, 48, 28)
@@ -263,6 +274,9 @@ class Layout:
             end = 94 if reduced and s.coord(c) == "longitude" else 68
             name = "band:" + s.coord(c) if reduced and s.coord(c) != c else "slider:" + c
             out[name] = middle(b.x + 330, b.cy, b.w - 330 - end, 4)
+        if self.kept(s) and s.ranking is not None:
+            b = self.kept_box()
+            out["kept"] = middle(b.x + 330, b.cy, b.w - 330 - 348, 4)
         return out
 
     def at(self, s, x, y, sheet=None):
@@ -284,7 +298,7 @@ class Layout:
         """([(key, box)], [(key, what it does)]): the shortcuts whose control is in sight, beside it, and the others."""
         boxes = self.controls(s)
         control = dict(do_play="play", do_step_on="step_on", do_step_back="step_back", do_quantity="menu:quantity", do_archive="arch_next",
-                       do_blend="blend", do_snap="snap", do_limits="menu:limits", do_other_side="other_side", do_contours="style:contours",
+                       do_blend="blend", do_fewer="fewer", do_snap="snap", do_limits="menu:limits", do_other_side="other_side", do_contours="style:contours",
                        do_lines="lines", do_which_lines="menu:lines", do_phase="menu:shows", do_layout="layout", do_faster="faster", do_slower="slower",
                        do_save="save", do_help="help", do_panel="panel", do_frequency="swap:time")
         near, rest = [], []
@@ -306,7 +320,7 @@ WHAT = dict(do_play="play or pause", do_step_on="a step on", do_step_back="a ste
             do_limits="how limits are chosen", do_other_side="other side of a longitude range", do_whole_range="whole range of the selected",
             do_sigma_scale="logarithmic vertical", do_vertical="σ, pressure or height", do_smooth="interpolate between levels",
             do_mass="weight means by pₛ", do_anomaly="less the zonal mean", do_contours="contours", do_lines="lines over the plot", do_which_lines="other lines", do_whole_band="all coefficients",
-            do_domain="grid or coefficients", do_frequency="time or frequency", do_detrend="remove mean and trend",
+            do_domain="grid or coefficients", do_frequency="time or frequency", do_detrend="remove mean and trend", do_fewer="only the strongest frequencies",
             do_phase="power, magnitude, coherence", do_log="logarithmic values", do_panel="show or fold the panel",
             do_layout="layout of the GPU data", do_faster="faster", do_slower="slower", do_save="save a PNG", do_help="these shortcuts")
 #: how a key is written on its tag, where its name will not do

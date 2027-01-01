@@ -19,7 +19,7 @@ import math
 
 import numpy as np
 
-from . import overlays, periods, surfaces
+from . import fewer, overlays, periods, surfaces
 from .archive import grid_nodes, sigma_label
 from .catalog import (ALONG_LEVELS, ZONAL, COORDINATES, COORDS, DOMAINS, NO_INTERFACE_MEAN, NO_LEVEL_MEAN, NO_SURFACE_MEAN, NO_QUADRATURE, NO_VERTICAL_MEAN,
                       NOT_SPECTRAL, QUANTITIES, SAME, SPECTRA, SURFACE_PRESSURE, available, has_vertical, in_range,
@@ -107,6 +107,8 @@ class State:
         self.sigma_scale = "linear"
         self.selected = "time"          # keyboard and wheel target; never the playback's
         self._even = None, ""           # the saved times last looked at, and why they give no frequencies
+        #: the run rebuilt from its strongest frequencies (fewer.py): how many, None for the saved states; and their ranking, once it is made
+        self.kept, self.ranking = None, None
         self._tpos = None
         self._fpos = None               # playback position of frequency, a fraction of its slider
         self._wpos = {}                          # fractional playback position per wavenumber
@@ -472,6 +474,30 @@ class State:
         n = self.window or (N if whole else max(N // 8, 2 * periods.LEAST))
         n = max(min(n, N if whole or self.chosen["time"] == "slice" else N // 2), min(periods.LEAST, N))
         return n - (self.spec_value == "signal" and 1 - n % 2)       # as periods.windows takes them
+
+    # -- fewer frequencies -----------------------------------------------------------
+    @property
+    def fewer(self) -> int:
+        """How many frequencies what is shown is rebuilt from; 0 where it is as saved."""
+        if self.kept is None or self.ranking is None or self.kept >= self.ranking.most or self.no_fewer():
+            return 0
+        return self.kept
+
+    def no_fewer(self) -> str:
+        """Why the quantity shown is never rebuilt from fewer frequencies; empty where it is."""
+        if why := fewer.refusal(self.archive):
+            return why
+        if self.quantity == "terrain":
+            return "elevation does not change"
+        times = self.archive.on(self.q).times
+        if not np.array_equal(times, self.archive.times):
+            return f"saved {times.size} times only, and shown as it was"
+        return ""
+
+    def set_kept(self, f):
+        """Keep as many frequencies as the fraction ``f`` of the slider stands for."""
+        if self.ranking is not None:
+            self.kept = self.ranking.count(f)
 
     def set_window(self, f):
         """The window at the fraction ``f`` of its slider, whose scale is logarithmic."""
@@ -888,6 +914,8 @@ class State:
             sel["weighting"] = SURFACE_PRESSURE
         if self.departs:
             sel["anomaly"] = ZONAL
+        if self.fewer:
+            sel["kept"] = self.fewer
         if any(any(v) for v in self.sides.values()):
             sel["sides"] = {c: tuple(v) for c, v in self.sides.items()}
         if self.directed:

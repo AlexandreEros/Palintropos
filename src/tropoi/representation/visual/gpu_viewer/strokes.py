@@ -360,7 +360,7 @@ class LineLayer:
         section = not overlays.is_map(sel)
         if not section:
             sel = dict(sel, latitude=dict(sel["latitude"], role="y"), longitude=dict(sel["longitude"], role="x"))
-        sel = dict(sel, quantity=q)
+        sel = {**{k: v for k, v in sel.items() if k != "kept"}, "quantity": q}         # those of the saved states
         v = sel["vertical"]
         if "sigma" in v:
             near = int(np.argmin(np.abs(np.log(info.full_levels) - np.log(v["sigma"]))))

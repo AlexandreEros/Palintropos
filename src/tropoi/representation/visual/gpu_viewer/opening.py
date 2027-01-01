@@ -20,6 +20,7 @@ import numpy as np
 from . import periods
 from .catalog import COORDINATES, COORDS, DOMAINS, NOT_SPECTRAL, QUANTITIES, SAME, SPECTRA, round_parallels, unavailable
 from .clock import read_time
+from .fewer import read_kept
 from .overlays import CLOSED, OPEN, SIDES
 from .state import State, here
 from .surfaces import SURFACES
@@ -65,10 +66,11 @@ class Opening:
     point: str | None = None         # LATITUDE,LONGITUDE of the point coherence is with
     detrend: bool = False            # windows less their mean and trend
     anomaly: bool = False            # the quantity less its mean round each parallel
+    frequencies: str | None = None   # how many to keep, or a share of them (fewer.read_kept)
     sides: tuple = ()                # of the plane of a streamfunction: (coordinate, first, last)
 
     @classmethod
-    def of(cls, quantity=None, value=None, window=None, point=None, detrend=False, anomaly=False, sides=None, **options):
+    def of(cls, quantity=None, value=None, window=None, point=None, detrend=False, anomaly=False, sides=None, frequencies=None, **options):
         """From the options by name, each a list of ``C[=VALUE]`` texts; None when nothing is asked for."""
         roles = []
         for option in ROLES:
@@ -91,8 +93,8 @@ class Opening:
                 raise ValueError(f"--sum is for degree and order and frequency, not {c}")
             if option == "mean" and c in (*SPECTRAL, "frequency"):
                 raise ValueError(f"power is summed over {c}, not averaged: use --sum {c}")
-        return cls(quantity, tuple(roles), value, window, point, detrend, anomaly, tuple(map(_sides, sides or ()))) if (
-            quantity or roles or value or window or point or detrend or anomaly or sides) else None
+        return cls(quantity, tuple(roles), value, window, point, detrend, anomaly, frequencies, tuple(map(_sides, sides or ()))) if (
+            quantity or roles or value or window or point or detrend or anomaly or sides or frequencies) else None
 
     @property
     def surface(self) -> str:
@@ -128,6 +130,10 @@ class Opening:
             if why:
                 raise ValueError(f"--anomaly: {state.q.name}: {why}")
             state.set_anomaly(True)
+        if self.frequencies:
+            read_kept(self.frequencies)
+            if why := state.no_fewer():
+                raise ValueError(f"--frequencies: {state.q.name}: {why}")
         for c, *ends in self.sides:
             state.sides[c] = list(ends)
         kind = self.surface

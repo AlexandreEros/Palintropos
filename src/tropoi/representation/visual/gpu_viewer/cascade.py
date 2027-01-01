@@ -103,7 +103,7 @@ class Flux:
 
     def __init__(self, arch):
         self.arch, self.radius = arch, arch.info.radius
-        self.column = self.run = self.ready = self.worker = None
+        self.column = self.run = self.ready = self.worker = self.values = None
 
     def refusal(self, plan) -> str:
         """Why the selection has no flux, or nothing."""
@@ -126,22 +126,23 @@ class Flux:
         zeta[:, self.arch.tri_l, self.arch.tri_m] = packed
         return energy_flux(energy_transfer(zeta, radius=self.radius))
 
-    def at(self, plan) -> dict:
+    def at(self, plan, kept=0, ranking=None) -> dict:
         """``now``, the flux the plan shows (None until the states it needs are done), ``run`` (state, n)
-        with NaN for the states still to do, how many are ``done``, and the largest ``limit`` so far."""
+        with NaN for the states still to do, how many are ``done``, and the largest ``limit`` so far. ``kept``: of the states rebuilt
+        from so many frequencies of ``ranking``, which the thread makes first."""
         why = self.refusal(plan)
         if why:
             return dict(why=why)
         g = plan.taps
         # a layer without levels has one row and no weights
         column = tuple((int(k), float(w)) for k, w in zip(g.kl, g.kw)) or ((0, 1.0),)
-        if column != self.column:              # the run follows once the level stays for a frame
+        if (column, kept) != self.column:      # the run follows once the level stays for a frame
             S = self.arch.A.shape[0]
-            self.column, self.worker = column, None
+            self.column, self.worker, self.values = (column, kept), None, None
             self.run, self.ready = np.full((S, self.arch.L + 1), np.nan), np.zeros(S, dtype=bool)
         elif self.worker is None:
             self.worker = threading.Thread(target=self.go, daemon=True, args=(
-                self.packed(slice(None), column), column, self.run, self.ready, int(g.ts[0])))
+                self.packed(slice(None), column), self.run, self.ready, int(g.ts[0]), kept, ranking))
             self.worker.start()
         co, now, states = plan.coords["time"], None, [int(t) for t in g.ts]
         if co.role == "reduce":
@@ -150,16 +151,24 @@ class Flux:
         elif len(states) == 1 and self.ready[states[0]]:
             now = self.run[states[0]]
         else:                                  # between two states, of the blended vorticity: not a blend of fluxes
-            blend = sum(float(w) * self.packed(slice(t, t + 1), column) for t, w in zip(states, g.tw))
-            now = self.of(blend)[0]
-            if len(states) == 1:
+            blend = None
+            if not kept:
+                blend = sum(float(w) * self.packed(slice(t, t + 1), column) for t, w in zip(states, g.tw))
+            elif self.values is not None:
+                blend = sum(float(w) * self.values[t:t + 1] for t, w in zip(states, g.tw))
+            now = None if blend is None else self.of(blend)[0]
+            if len(states) == 1 and now is not None:
                 self.run[states[0]], self.ready[states[0]] = now, True
         done = self.ready.copy()
         top = [np.abs(a).max() for a in (self.run[done], now) if a is not None and a.size]
         return dict(why="", now=now, run=self.run, ready=done, done=int(done.sum()), limit=float(max(top, default=0.0)))
 
-    def go(self, packed, column, run, ready, first):
+    def go(self, packed, run, ready, first, kept=0, ranking=None):
         """The thread: the whole run from the state ``first`` on, until another level is shown."""
+        if kept:
+            packed = ranking.rebuilt(packed, kept)
+            if self.run is run:
+                self.values = packed
         order = np.roll(np.arange(len(packed)), -first)
         for k in range(0, order.size, BATCH):
             todo = order[k:k + BATCH]

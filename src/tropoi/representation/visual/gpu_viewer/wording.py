@@ -6,7 +6,7 @@ import math
 import numpy as np
 
 from . import dimensions as dim
-from . import periods
+from . import fewer, periods
 from .archive import nearest_node
 from .catalog import COORDS, QUANTITIES, SPECTRA
 from .clock import Clock
@@ -99,6 +99,26 @@ def unseen_text(s, unseen) -> str:
         out.append(("" if share is None else f"{percent(share)} in ") + f"{n} {'' if s.directed else side + ' '}period{'s' * (n > 1)} to "
                    + s.clock.length(1 / abs(end)) + way)
     return "power not shown: " + ", ".join(out)
+
+
+def kept_text(s) -> tuple:
+    """(how many frequencies are kept, which, what they hold, what they would take), of the row for them."""
+    r, k = s.ranking, s.kept
+    if k >= r.most:
+        return f"All {r.most}", "the states as they were saved", "", ""
+    sky, shown = s.archive.sky, min(k, 3)
+    which = ", ".join(fewer.name(r, i, sky.solar, sky.orbit, s.clock) for i in range(shown)) + ", …" * (k > shown)
+    if why := s.no_fewer():
+        holds, size = f"{s.q.name}:", why
+    else:
+        holds = "Hold " + ", ".join(f"{percent(h[k - 1])} of {name}" for name, h in r.held.items())
+        size = f"of their variance in time, in {small_size(r.nbytes(s.archive, k))} for {small_size(r.nbytes(s.archive, 0) * s.archive.times.size)}"
+    return f"{k} of {r.most} ({100 * k / r.most:.2g}%)", which, holds, size
+
+
+def small_size(nbytes) -> str:
+    v = nbytes / 2 ** 20
+    return f"{v:.0f} MiB" if v >= 9.5 else f"{v:.1f} MiB" if v >= 0.1 else f"{1024 * v:.0f} KiB"
 
 
 def percent(share) -> str:
@@ -213,6 +233,13 @@ def title(s) -> tuple:
 
 def shown_text(s, phase=False) -> str:
     """Whether the values are the field, a field rebuilt from a part of it, power, or complex numbers."""
+    text, few = _shown(s, phase), f"{s.fewer} of {s.ranking.most} frequencies" if s.fewer else ""
+    if not few:
+        return text
+    return f"Field rebuilt from {few}" if text == "The field itself" else f"{text} · {few}"
+
+
+def _shown(s, phase) -> str:
     k, total = s.band_count() if s.archive.fields else (0, 0)
     part = f" from {k} of {total} coefficients" if k != total and not s.info.gridded else ""
     whole = "The field itself" if not (s.departs or s.q.eddy) else "Zonal anomaly" if s.departs else f"{s.q.symbol}, of zonal anomalies"
@@ -394,4 +421,4 @@ def speed_text(s, c, speed) -> str:
 
 
 __all__ = ["found", "part_text", "shown_text", "axis_note", "plot_text", "outcome", "value_text", "status_text", "unseen_text", "range_text", "reduction_text", "op_text", "point_text", "title", "units",
-           "description", "samples", "run_text", "quantity_text", "speed_text", "left_out_text", "wave_notes", "windows_text"]
+           "description", "kept_text", "samples", "run_text", "quantity_text", "speed_text", "left_out_text", "wave_notes", "windows_text"]
