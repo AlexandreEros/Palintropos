@@ -279,7 +279,8 @@ def test_the_flux_of_a_rebuilt_run_is_that_of_its_states():
     left, old = flux.values, flux.run          # a thread of two frequencies that ends after three are asked for
     flux.at(plan, 3, r)
     flux.go(x[:, 0].astype(np.complex128), old, np.zeros(605, bool), 0, 2, r, left)
-    assert not flux.values and flux.at(plan, 3, r)["now"] is None, "its states are not those of the three"
+    assert len(left) == 2 and not flux.values, "its states are not those of the three"
+    flux.at(plan, 3, r)                        # starts the thread, which may be done before this returns
     flux.finish()
     want = flux.of(r.rebuilt(x[:, 0].astype(np.complex128), 3)[7:8])[0]
     np.testing.assert_allclose(flux.at(plan, 3, r)["now"], want, atol=1e-12 * np.abs(want).max() + 1e-300)
