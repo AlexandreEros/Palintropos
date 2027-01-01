@@ -69,6 +69,7 @@ tropoi viewer RUN --quantity v --x order --y latitude
 tropoi viewer RUN --quantity zeta --slice frequency=2.4T_sid --mean time=420:600
 tropoi viewer RUN --quantity zeta --x time --y frequency --window 16T_sid --slice latitude=60 --value power
 tropoi viewer RUN --quantity temperature --value signal --sum frequency=1.6T_sid:3.3T_sid --window 20T_sid
+tropoi viewer RUN --quantity temperature --frequencies 2
 ```
 
 | Option | Role |
@@ -82,6 +83,7 @@ tropoi viewer RUN --quantity temperature --value signal --sum frequency=1.6T_sid
 | `--value V` | what is shown of a spectrum or of frequencies: `power`, `magnitude` (with phase), `coherence` or `signal` |
 | `--window T` | the length of the windows of time that frequencies are found in (`16T_sid`, or a number of states) |
 | `--detrend` | removes the mean and the straight-line trend of each window first |
+| `--frequencies N`, `P%` | the whole run rebuilt from its N strongest [frequencies](#fewer-frequencies), or P per cent of them, and its mean |
 | `--point LAT,LON` | the point that `coherence` is with |
 | `--lines [WHICH]` | [lines over the plot](#lines-over-the-plot): the quantity's own, `flow`, `mass`, `wind` or `overturning` |
 | `--sides C=FIRST,LAST` | the sides of the plane of a [streamfunction](#vertical-motion-and-streamfunctions), each `open` or `closed` |
@@ -282,8 +284,8 @@ every other plot fills the room there is.
 
 - **Quantity:** at the top left, by symbol, name and unit. Its menu lists every quantity and finds one as you type its name or
   symbol; what the run does not have is dimmed, and says why.
-- **Title:** the axes, and below them what the values are: the field itself, a field rebuilt from some of its coefficients or
-  periods, power, complex numbers, or coherence. The line above the plot says what every other coordinate does and which contours and lines are drawn.
+- **Title:** the axes, and below them what the values are: the field itself, a field rebuilt from some of its coefficients,
+  periods or [frequencies](#fewer-frequencies), power, complex numbers, or coherence. The line above the plot says what every other coordinate does and which contours and lines are drawn.
 - **Buttons above the plot:** what is shown of coefficients or oscillations, or the lines of a map; continuous colours or
   filled contours; how the limits are chosen; the run, with its record.
 - **Colours:** to the right of the plot, with the two limits at their ends, which can be typed. Complex values have two bars, for magnitude and
@@ -294,7 +296,7 @@ every other plot fills the room there is.
 - **Timeline:** the lowest row is that of time while time is a slice or reduced, otherwise that of the slice played last. It has the step and
   play buttons and the unit of time. The speed is that of the slice played last, whose icon stands beside it when it is not the timeline's.
 - **Panel:** the globe, the orbit and the eight coordinates, each with what it does. "Planet" (U) folds it away and gives the plot its room.
-- **Last line:** what the last action has to say; otherwise how the plot was sampled.
+- **Last line:** what the last action has to say; otherwise how the plot was sampled. "Fewer frequencies" stands in it.
 
 **The eight coordinates.** Click one for its menu: its role, and its range, window or unit. ⇄ exchanges a coordinate for its partner,
 which takes over its role. Order takes longitude's place alone, and latitude stays as it was. Degree brings order along, and longitude brings
@@ -570,6 +572,29 @@ east for f > 0. The variance of m = 0, which has no direction, is divided equall
 
 There are no lines over a map, pₛ weights, minimum or maximum of magnitudes, or cascade with frequency.
 
+### Fewer frequencies
+
+"Fewer frequencies" in the last line (Y, or `--frequencies 2`) puts in place of every saved state the one rebuilt from the run's mean and its
+strongest frequencies in time, and a slider above the timeline says how many: from one to all, on a logarithmic scale. It is not a
+filter of one plot. The state itself is replaced, so every quantity, plane, reduction, line, spectrum and flux is formed of the rebuilt states as it
+is of the saved ones, and time stays an axis, a slice that plays or a mean.
+
+- **Which are kept.** All frequencies of the run are ranked once, in 7 to 10 s for 8025 states of Mars, while the window goes on. The rank of a frequency is the
+  mean of its shares of three variances in time over the whole atmosphere: of the wind, as kinetic energy, of temperature and of
+  ln pₛ (wind and φ of a shallow layer, wind alone of a barotropic one). That average is a choice of this viewer. One order serves all quantities, so the best few for one of them
+  alone may be others.
+- **What the row says.** How many of how many; the strongest by name, as cycles in an orbit or a solar day where they are that, else by
+  period; the share of each variance they hold; and the room the coefficients of the kept frequencies would take, every row of the state in single precision, beside that of the saved
+  states. The viewer does not write such a file, and still loads the whole run.
+- **Shares are of the stored quantities.** What is not linear in them, such as kinetic energy or a maximum, has no share of its own there.
+- **The window.** The series is over whole solar days and, as nearly as it can, whole orbits; at most 5 % of the states at the end are left out for that. Otherwise the
+  orbit and the day would spread over the frequencies beside them. Nothing is tapered and no trend is removed, so every frequency together gives the saved
+  states. A state after the window is the series continued, which repeats itself: with all but the last few frequencies kept it is not the state that was saved there.
+- **A trend, or a run that settles,** is not periodic, and spreads over many frequencies.
+- **Limits** of the whole run are those of the saved states, so that the colours can be compared as the slider moves.
+- **Left as saved:** elevation, and what was saved at fewer times than the states (the plot then says "The field itself", and the row why), such as radiative fluxes of a few
+  snapshots. Runs with fewer than 8 states at even intervals, and other models' files, have no ranking, and the button is dimmed.
+
 **Other climate models.** The `.gcm` files that `tropoi import-gcm` makes have frequencies too, from their values on
 their own grid: no waves by order, because there are no coefficients, and no mean over levels. The files do not hold vorticity;
 the winds, temperature and outgoing longwave show the same oscillations. To compare models, open them together:
@@ -690,6 +715,7 @@ the archive changes. On a log scale they are powers of ten: −12 is 10⁻¹².
 | W | Swap the ends of a longitude range (the other side of the planet) |
 | R | Whole range of the selected coordinate |
 | I | Blend linearly between saved states (off by default) |
+| Y | [Fewer frequencies](#fewer-frequencies): the run rebuilt from the strongest / the saved states |
 | N | Snap: slices of σ to native levels, of frequency to the periods an axis has a cell for |
 | L | GPU memory layout: strided / rearranged |
 | +/− | Playback speed |

@@ -109,6 +109,9 @@ software, never a planetary result:
 - **opt-in** — `tropoi viewer` writes times in the planet's sidereal days, or in solar days, orbits, hours, seconds or Earth days, and in
   seconds where the run records no rotation. A typed time needs a unit (`5T_sid`, `5T_sol`, `12h`, `2earthd`): a bare `d` is refused, with the
   reason. Other commands read times as before.
+- **opt-in** — `tropoi viewer` can rebuild the whole run from its mean and its strongest frequencies in time (Y, a slider, or
+  `--frequencies 2`), and says which they are, the share of the variance of wind, temperature and ln pₛ they hold, and the room they would take
+  ([guide](src/tropoi/representation/visual/gpu_viewer/README.md#fewer-frequencies)).
 - **opt-in** — `tropoi viewer` draws lines over its maps (O): oriented streamfunction contours for
   vorticity, streamlines of the conservative wind for divergence, geopotential height in km,
   isobars in hPa or bar for ln pₛ, and moving streamlines of the full wind for wind speed.
