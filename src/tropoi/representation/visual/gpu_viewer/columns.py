@@ -104,17 +104,17 @@ def solar_day(sky) -> float | None:
     return 2 * math.pi / rate if rate > 0 else None
 
 
-def derivative(times) -> np.ndarray:
-    """(states, states): the matrix of ∂/∂t at each saved time, from it and its two neighbours, second order for uneven times."""
+def derivative(times):
+    """(states, weights), both (times, 3 or fewer): ∂/∂t at each saved time as a sum over it and its two neighbours, second order
+    for uneven times."""
     t = np.asarray(times, dtype=np.float64)
-    S, D = t.size, np.zeros((t.size, t.size))
-    for i in range(S):
-        near = np.arange(S) if S < 3 else np.arange(3) + min(max(i - 1, 0), S - 3)
-        for a in near:
-            others = [b for b in near if b != a]
-            slope = sum(math.prod(t[i] - t[c] for c in others if c != b) for b in others)
-            D[i, a] = slope / math.prod(t[a] - t[b] for b in others)
-    return D
+    S = t.size
+    near = np.tile(np.arange(S), (S, 1)) if S < 3 else np.clip(np.arange(S) - 1, 0, S - 3)[:, None] + np.arange(3)
+    x = t[near]
+    if S < 3:
+        return near, np.tile([-1.0, 1.0], (S, 1)) / (t[-1] - t[0])
+    w = [(2 * t - x[:, b] - x[:, c]) / ((x[:, a] - x[:, b]) * (x[:, a] - x[:, c])) for a, b, c in ((0, 1, 2), (1, 0, 2), (2, 0, 1))]
+    return near, np.stack(w, axis=1)
 
 
 def _tendency(info, plan, sel):
@@ -122,7 +122,8 @@ def _tendency(info, plan, sel):
     times, t = info.times, sel["time"]
     if times.size < 2:
         return None, "without ∂z/∂t: one state"
-    if t["role"] == "reduce" and t.get("op", "mean") == "mean" and (last := int(t.get("last", times.size - 1))) > (first := int(t.get("first", 0))):
+    # the mean of a derivative is the change between the ends only where the samples stay at their σ
+    if not surfaces.surface(sel) and t["role"] == "reduce" and t.get("op", "mean") == "mean" and (last := int(t.get("last", times.size - 1))) > (first := int(t.get("first", 0))):
         n, span = plan.tptr.size - 1, times[last] - times[first]
         taps = (np.arange(n + 1) * 2, np.tile([first, last], n), np.tile([-1.0 / span, 1.0 / span], n))
         return taps, "∂z/∂t from the ends"
@@ -132,12 +133,14 @@ def _tendency(info, plan, sel):
     if day is not None and dt >= day / 2:
         return None, f"without ∂z/∂t: states {dt / day:.2g} solar days apart"
     base = max(int(near[0]) - 1, 0)                  # the states the differences reach, not the whole run
-    D = derivative(times[base:int(near[-1]) + 2])
+    reach, D = derivative(times[base:int(near[-1]) + 2])
     ptr, ts, tw = [0], [], []
     for a, b in zip(plan.tptr[:-1], plan.tptr[1:]):
-        row = np.asarray(plan.tw[a:b], dtype=np.float64) @ D[plan.ts[a:b] - base]
-        hit = np.flatnonzero(row)
-        ts, tw = ts + (hit + base).tolist(), tw + row[hit].tolist()
+        at = plan.ts[a:b] - base
+        hit, back = np.unique(reach[at], return_inverse=True)
+        row = np.bincount(back.ravel(), (np.asarray(plan.tw[a:b], dtype=np.float64)[:, None] * D[at]).ravel())
+        ts.extend((hit + base).tolist())
+        tw.extend(row.tolist())
         ptr.append(len(ts))
     x = 2 * math.pi * dt / day if day else 0.0
     said = "∂z/∂t from states " + (f"{day / dt:.3g} to a solar day ({100 * math.sin(x) / x:.0f} % of a daily cycle)" if day else "nearby")

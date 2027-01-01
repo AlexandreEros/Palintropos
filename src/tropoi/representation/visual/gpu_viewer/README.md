@@ -188,7 +188,8 @@ A run stores no vertical velocity. These quantities are formed on the GPU from i
 
 - **∂z/∂t** needs the heating, which is not saved, so it is found from the states beside the one shown. The line above the plot says how
   many there are to a solar day and how much of a daily cycle that catches. With fewer than two in each day the term is left out, and
-  the line says so. In a mean over time it is exact: the difference of the ends. Waves shorter than a day are caught less well than that
+  the line says so. In a mean over time on σ it is exact: the difference of the ends. On pressure or height
+  the place of a sample in the column changes from state to state, so the mean is that of each state's own value, under the same rule. Waves shorter than a day are caught less well than that
   figure: over one sol of a gray Mars run in its spin-up, the rms error of the term was 48 % of it with 4 states a day in the middle of the column, 27 % with 8 and 13 % with 24
   (`circulation` of the checks, against states 6 minutes apart).
 - **A mean over time** of σ̇, ω, w or Ψ is as fine as the run while that takes a few seconds (`display.MEAN_BUDGET`). Beyond that it has

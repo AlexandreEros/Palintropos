@@ -383,6 +383,8 @@ class State:
         """Why the quantity has no frequencies here; empty when it has."""
         if self.quantity == "terrain":
             return "elevation does not change"
+        if self.q.plane or self.quantity == "mass_streamfunction":
+            return "a streamfunction is of the flow at one time or its mean"
         key = self.archive.on(self.q).times.tobytes()
         if key != self._even[0]:
             try:

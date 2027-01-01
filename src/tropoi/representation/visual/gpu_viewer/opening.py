@@ -132,6 +132,9 @@ class Opening:
             state.sides[c] = list(ends)
         kind = self.surface
         if kind:
+            axis = next(option for c, option, _ in self.roles if c == kind)
+            if state.q.plane and axis in ("x", "y"):         # its plane is the one asked for, not that of the map it opens with
+                state.set_role("vertical", axis)
             why = state.not_on(kind) or ("" if state.knows(kind) else "the run has not been read for it")
             if why:
                 raise ValueError(f"{state.q.name} has no {kind} coordinate: {why}")

@@ -304,7 +304,7 @@ def evaluate(eng, sel, points=None, interpolate_time=False):
             psi = P @ psi if axis == 0 else psi @ P.T
         V = cp.ascontiguousarray(psi.T, dtype=cp.float32)         # (second, first), as _placed reads it
         if kind:
-            V = _placed(eng, sel, g, kind, V, out)
+            V = _placed(eng, sel, g, kind, V, out, interpolate_time)
         if sel[g.one]["role"] == "y":
             V = V.T
         V = cp.ascontiguousarray(V)
@@ -342,7 +342,7 @@ def _notes(sel, g, kind) -> list:
     return out
 
 
-def _placed(eng, sel, g, kind, V, out):
+def _placed(eng, sel, g, kind, V, out, interpolate_time):
     """ψ (σ corners, x) on the surfaces of pressure or height ``out["vertical"]``, through the pₛ and temperature of each column of the section."""
     from .engine import _flat
     info, up, first = eng.info, eng.up, g.one
@@ -351,7 +351,7 @@ def _placed(eng, sel, g, kind, V, out):
 
     def at(name, vertical):
         t = {} if name != "terrain" else dict(time=dict(role="fixed", index=0))
-        return eng.evaluate(dict(base, quantity=name, vertical=vertical, **t), points)[0]
+        return eng.evaluate(dict(base, quantity=name, vertical=vertical, **t), points, interpolate_time=interpolate_time and not t)[0]
     none = np.uint64(0)
     lps, T, below, target = cp.log(at("surface_pressure", dict(role="none"))), none, none, out["vertical"]
     if kind == "height":

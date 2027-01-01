@@ -219,3 +219,25 @@ def test_a_mean_is_as_fine_as_the_run_while_that_takes_seconds(ben2, quantity):
     s.op["time"] = s.op["longitude"] = "mean"
     lay = display.build(s.info, s.selection(), 800, 480)
     assert lay["counts"]["latitude"] < ben2.nlat and "coarser than the run" in samples(lay, s.selection())
+
+
+@pytest.mark.parametrize("quantity", ["wind_streamfunction", "flux_streamfunction"])
+@pytest.mark.parametrize("surface", ["pressure", "height"])
+@pytest.mark.parametrize("axes", [("longitude", None), ("latitude", None), (None, "longitude"), (None, "latitude")])
+def test_the_command_line_opens_a_plane_on_pressure_or_height(ben2, quantity, surface, axes):
+    x, y = (a or surface for a in axes)
+    s = State(ben2)
+    s.ps, s.heights = (9e4, 1.1e5, 1e5), (0.0, 5e4, tuple(np.linspace(5e4, 10.0, ben2.nlev)))
+    opening = Opening.of(quantity=quantity, x=[x], y=[y])
+    opening.check(ben2)
+    opening.apply(s)
+    assert (s.role[s.coord(x) if x != surface else "vertical"], s.role[s.coord(y) if y != surface else "vertical"]) == ("x", "y")
+    assert s.info.vertical == surface
+
+
+@pytest.mark.parametrize("quantity", ["wind_streamfunction", "flux_streamfunction", "mass_streamfunction"])
+def test_a_streamfunction_has_no_frequencies(controls, quantity):
+    s = controls.s
+    s.set_quantity(quantity)
+    controls.key("F")
+    assert s.no_periods() and s.role["frequency"] == "none" and "frequency" not in s.selection()

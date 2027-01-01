@@ -90,7 +90,7 @@ def check_motion(info, arch, eng, ctx, S, f, got, log):
     omega = ps * (dot(full) + full[:, None, None] * (adv - np.tensordot(np.diff(faces), G, 1)))
     phi = [np.stack([synthesize_latlon(lm, LAT, LON) for lm in geopotential(arch, info, ctx, i)]) for i in range(max(S - 1, 0), min(S + 2, info.times.size))]
     near = info.times[max(S - 1, 0):min(S + 2, info.times.size)]
-    D = columns.derivative(near)[min(S, 1)]
+    D = columns.derivative(near)[1][min(S, 1)]
     terms = dict(tendency=sum(w * p for w, p in zip(D, phi)) / g, sigma=-R * T * dot(place) / place[:, None, None] / g)
     slopes = [synthesize_gradient_latlon(lm, a, LAT, LON) for lm in geopotential(arch, info, ctx, S)]
     terms["slope"] = np.stack([u[k] * x + v[k] * y for k, (x, y) in enumerate(slopes)]) / g
@@ -157,10 +157,47 @@ def check_tendency(info, eng, log):
         for each in (4, 6, 8, 12, 24):
             n = max(round(day / dt / each), 1)
             i = np.arange(n, S - n)
+            if i.size == 0:                    # the run is shorter than the two states are apart
+                said.append(f"{day / dt / n:.3g} a day not evaluated, the run is too short")
+                continue
             true, far = (z[i + 1] - z[i - 1]) / (2 * dt), (z[i + n] - z[i - n]) / (2 * n * dt)
             x = 2 * math.pi * n * dt / day
             said.append(f"{day / dt / n:.3g} a day {np.sqrt(((far - true) ** 2).mean()) / np.sqrt((true ** 2).mean()):.2g} ({1 - math.sin(x) / x:.2g} for a pure daily wave)")
         log(f"∂z/∂t, level {k + 1}: rms {np.sqrt((true ** 2).mean()):.3g} of w's {np.sqrt((w ** 2).mean()):.3g} m s⁻¹; its error, relative, with states: {'; '.join(said)}")
+
+
+def check_times(info, eng, log):
+    """A mean over time of w against that of its states, one by one; ψ between two saved states; ∂/∂t of a long run."""
+    points, last = dict(latitude=LAT, longitude=LON), info.times.size - 1
+    first = max(last - 20, 0)
+    w = time_cell_weights(info.times[first:last + 1])
+    w = np.full(last - first + 1, 1.0) if w is None else w
+    s = State(info)
+    for kind in ("pressure", "height"):
+        s.learn(kind, eng)
+    up = dict(pressure=0.6 * s.ps[2], height=1.5 * float(info.gas_constant) * 200.0 / float(info.gravity))
+    for kind, v in up.items():
+        sel = dict(quantity="vertical_velocity", vertical={"role": FIXED, kind: v}, latitude=Y, longitude=X)
+        x = np.stack([eng.fetch(eng.evaluate(dict(sel, time=dict(role=FIXED, index=i)), points)[0]) for i in range(first, last + 1)]).astype(np.float64)
+        ref = np.tensordot(w / w.sum(), x, axes=1)               # where every state has a value
+        got, plan = eng.evaluate(dict(sel, time=dict(MEAN, first=first, last=last)), points)
+        got, seen = eng.fetch(got).astype(np.float64), np.isfinite(x).all(axis=0)
+        compare(log, f"w at {kind} {v:.4g}, mean of {last - first + 1} states against each of them ({'; '.join(plan.notes[-1:])})",
+                got[seen], ref[seen], "m s⁻¹")
+    for kind in up:
+        lo, hi = (0.2 * s.ps[2], 0.9 * s.ps[2]) if kind == "pressure" else (0.3 * up[kind], 2 * up[kind])
+        sel = dict(quantity="wind_streamfunction", vertical=dict(role="y", along=kind), latitude=X, longitude=dict(role=FIXED, value=30.0))
+        at_ = dict(latitude=np.linspace(-80, 80, 33), vertical=np.linspace(lo, hi, 20))
+
+        def psi(i):
+            eng.formed.clear()
+            return eng.fetch(eng.evaluate(dict(sel, time=dict(role=FIXED, index=i)), at_, interpolate_time=True)[0]).astype(np.float64)
+        a, b, c, d = (psi(last - 1 + f) for f in (0.0, 0.499, 0.501, 1.0))
+        log(f"ψ on {kind} halfway between two states: changes by {np.nanmax(np.abs(c - b)):.3g} over 0.002 of the interval, "
+            f"{0.002 * np.nanmax(np.abs(d - a)):.3g} at a steady rate")
+    t = np.cumsum(np.random.default_rng(0).uniform(0.5, 1.5, 20000))
+    near, D = columns.derivative(t)
+    log(f"∂/∂t of t² at 20000 uneven times: off by {np.abs(((t[near] ** 2) * D).sum(axis=1) / (2 * t) - 1).max():.2g} of it, {(near.nbytes + D.nbytes) >> 10} KiB")
 
 
 def check_mass(info, arch, eng, ctx, log):
@@ -424,7 +461,7 @@ def setting(module, name, value):
 
 
 #: the parts of the check; CIRCULATION_PART=lines runs one
-PARTS = ("columns", "planes", "mass", "lines", "tendency")
+PARTS = ("columns", "planes", "mass", "lines", "tendency", "times")
 
 
 def run(infos, log=print):
@@ -445,6 +482,8 @@ def run(infos, log=print):
             check_mass(info, arch, eng, ctx, log)
         if "tendency" in parts:
             check_tendency(info, eng, log)
+        if "times" in parts:
+            check_times(info, eng, log)
         if "lines" in parts:
             check_lines(info, eng, log)
             check_cut_map(info, eng, log)
