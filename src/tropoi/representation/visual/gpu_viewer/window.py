@@ -34,7 +34,7 @@ from .measure import Measure
 from .state import State
 from .strokes import LineLayer
 from .theme import BACKGROUND, rgb
-from .wording import samples, units
+from .wording import rest_note, samples, units
 
 
 @dataclass
@@ -260,7 +260,7 @@ def run(infos, args: Options, start=0, drive=None, opening=None):
             fps = ""
             if len(st["frames"]) >= 10:
                 fps = f"{1 / np.mean(st['frames'][-30:]):.0f} FPS · {st['split'][0]:.{1 if st['split'][0] < 100 else 0}f} ms waiting for the GPU"
-            status.update(notes(fr, lims, e), samples(fr["lay"], fr["sel"]), st["layout"], fps, st["help"])
+            status.update(notes(fr, lims, e), samples(fr["lay"], fr["sel"]) + rest_note(st["state"]), st["layout"], fps, st["help"])
             keys.update(st["help"])
         st["split"].append((time.perf_counter() - t2) * 1e3)
 

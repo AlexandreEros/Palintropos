@@ -1,0 +1,9 @@
+reading 361 states of W5.trop
+finding 60 modes beside 3 functions: mean, trend
+measuring what is left out
+361 saved states as 65 functions of time: 1 of no clock, only the mean, 2 of trend, 60 modes of weather, 2 exact states
+0.3 MiB on disk; the run has 21.8
+  wind: 99.8 % of its variance in time; rms error 0.15 m/s of 3.8 m/s, 0.22 m/s in the worst state (1)
+  φ: 99.8 % of its variance in time; rms error 17 m²/s² of 3.4e+02 m²/s², 22 m²/s² in the worst state (336)
+The rest is in the run only, which is unchanged: examples/W5.trop
+2 s, largest memory 113 MiB

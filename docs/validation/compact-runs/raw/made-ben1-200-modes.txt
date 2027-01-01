@@ -1,0 +1,16 @@
+reading 1465 states of ben1-equilibrated-orbits-121-180.trop
+finding 200 modes beside 3 functions: mean, trend
+measuring what is left out
+surface_temperature: rms error 1.15
+1465 saved states as 205 functions of time: 1 of no clock, only the mean, 2 of trend, 200 modes of weather, 2 exact states
+15.0 MiB on disk; the run has 355.1
+  wind: 90.9 % of its variance in time; rms error 2.8 m/s of 9.3 m/s, 3.9 m/s in the worst state (1463)
+  T: 96.3 % of its variance in time; rms error 0.77 K of 4 K, 1.1 K in the worst state (1463)
+  ln pₛ: 99.0 % of its variance in time; rms error 0.052 % of 0.51 %, 0.095 % in the worst state (673)
+  surface_temperature: rms error 1.1, at most 37 (state 1040)
+  lw_up: its 20 samples, rounded by 0.0022 rms
+  lw_down: its 20 samples, rounded by 0.00011 rms
+  sw_up: its 20 samples, rounded by 0.0011 rms
+  sw_down: its 20 samples, rounded by 0.0039 rms
+The rest is in the run only, which is unchanged: runs/ben1-spinup/ben1-equilibrated-orbits-121-180.trop
+36 s, largest memory 771 MiB

@@ -100,6 +100,12 @@ def compact_note(s) -> str:
     return f"{percent(left['held'][least])} of {least} variance"
 
 
+def rest_note(s) -> str:
+    """The same of a plot whose title has no room for it, for the line under the plot; else empty."""
+    note = compact_note(s)
+    return f" · {note}" + ": reads low" * (_energy(s.q) or s.spec_value == "power" and s.waves) if note and _shown(s, False) != ITSELF else ""
+
+
 def _energy(q) -> bool:
     """Whether ``q`` is a sum of squares, from which what a compact file leaves out is missing."""
     return q.fn == FN_KE or len(set(q.factors)) == 1
@@ -354,9 +360,7 @@ def description(s, plan, head=True) -> str:
         parts += [n for n in plan.notes if n.startswith(("without ∂z", "∂z")) or s.q.plane]
     if s.quantity == "mass_streamfunction" and s.info.vertical in SURFACES:
         parts.append(f"of the flow above each σ surface, drawn at its mean {s.info.vertical}")
-    if _shown(s, False) != ITSELF and (note := compact_note(s)):         # else the title says it
-        parts.append(note + ", low" * _energy(s.q))
-    if s.fewer and _shown(s, False) != ITSELF:
+    if s.fewer and _shown(s, False) != ITSELF:         # else the title says it
         parts.insert(1, f"rebuilt from {many(s)}")
     if s.fewer and (n := continued(s)):
         parts.append("series continued past its states" if role["time"] == "slice" and not s.periodic else f"series continued for {n} state{'s' * (n > 1)}")
@@ -465,5 +469,5 @@ def speed_text(s, c, speed) -> str:
     return f"{speed / 200 * (180 if c == 'latitude' else 360):.3g}°/s"
 
 
-__all__ = ["found", "part_text", "shown_text", "axis_note", "plot_text", "outcome", "value_text", "status_text", "unseen_text", "range_text", "reduction_text", "op_text", "point_text", "title", "units",
+__all__ = ["rest_note", "found", "part_text", "shown_text", "axis_note", "plot_text", "outcome", "value_text", "status_text", "unseen_text", "range_text", "reduction_text", "op_text", "point_text", "title", "units",
            "description", "kept_text", "samples", "run_text", "quantity_text", "speed_text", "left_out_text", "wave_notes", "windows_text"]

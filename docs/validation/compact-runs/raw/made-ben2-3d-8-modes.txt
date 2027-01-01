@@ -1,0 +1,19 @@
+reading 25 states of THAI-Ben2-3d.trop
+finding 8 modes beside 3 functions: mean, trend
+measuring what is left out
+surface_temperature: rms error 0.00565
+temperature: rms error 0.00195
+25 saved states as 13 functions of time: 1 of no clock, only the mean, 2 of trend, 8 modes of weather, 2 exact states
+3.1 MiB on disk; the run has 25.3
+  wind: 100.0 % of its variance in time; rms error 0.027 m/s of 3.4 m/s, 0.045 m/s in the worst state (22)
+  T: 100.0 % of its variance in time; rms error 0.009 K of 0.98 K, 0.016 K in the worst state (22)
+  ln pₛ: 100.0 % of its variance in time; rms error 0.0011 % of 0.095 %, 0.0016 % in the worst state (22)
+  surface_temperature: rms error 0.0056, at most 0.17 (state 16)
+  temperature: rms error 0.002, at most 0.16 (state 16)
+  lw_up: its 3 samples, rounded by 0.0014 rms
+  lw_down: its 3 samples, rounded by 0.00052 rms
+  sw_up: its 3 samples, rounded by 0.00078 rms
+  sw_down: its 3 samples, rounded by 0.0035 rms
+  sw_down_direct: its 3 samples, rounded by 0.0035 rms
+The rest is in the run only, which is unchanged: examples/THAI-Ben2-3d.trop
+3 s, largest memory 99 MiB

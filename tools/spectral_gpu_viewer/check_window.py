@@ -1328,10 +1328,14 @@ class Texts(Drive):
             self.every(self.st, self.st["state"], pyglet.window.key)
         finally:
             pyglet.clock.schedule_once(lambda dt: pyglet.app.exit(), 0)
-        for fault, where in self.faults.items():
-            self.log(f"  {fault}: {where}")
         assert not self.faults, f"{len(self.faults)} texts are cut off or overlap"
         self.log(f"texts: none cut off or overlapping in {self.views} views of {self.st['state'].info.label}")
+
+    def fault(self, what, where):
+        """Said at once: a long run that is stopped has told what it found."""
+        if what not in self.faults:
+            self.faults[what] = where
+            self.log(f"  {what}: {where}")
 
     def look(self, where, draw=True):
         from tropoi.representation.visual.gpu_viewer.layout import Box
@@ -1341,9 +1345,9 @@ class Texts(Drive):
         self.views += 1
         words = {**dict.fromkeys(self.canvas.boxes(), "an icon"), **self.canvas.words()}
         for k, (text, width, room) in self.canvas.cut.items():
-            self.faults.setdefault(f"{'/'.join(k)} needs {width} of {room:.0f} px: {text!r}", where)
+            self.fault(f"{'/'.join(k)} needs {width} of {room:.0f} px: {text!r}", where)
         for k in self.canvas.twice:
-            self.faults.setdefault(f"{'/'.join(k)} is the name of two things: only the last is on screen", where)
+            self.fault(f"{'/'.join(k)} is the name of two things: only the last is on screen", where)
         at = {k: Box(*b) for k, b in self.canvas.boxes().items()}
         menu = self.sheet()
         if menu is not None:                        # it lies over what is under it
@@ -1352,10 +1356,10 @@ class Texts(Drive):
             these = sorted((k, b) for k, b in at.items() if (k[0] == "keys") == tags)
             for i, (k, a) in enumerate(these):
                 if not (0 <= a.x and a.right <= self.at.w and 0 <= a.y and a.bottom <= self.at.h):
-                    self.faults.setdefault(f"{words[k]!r} leaves the window", where)
+                    self.fault(f"{words[k]!r} leaves the window", where)
                 for j, b in these[i + 1:]:
                     if a.meets(b, -1):
-                        self.faults.setdefault(f"{words[k]!r} on {words[j]!r}", where)
+                        self.fault(f"{words[k]!r} on {words[j]!r}", where)
 
     def menus(self, where):
         """Every menu of the state shown, one after the other."""

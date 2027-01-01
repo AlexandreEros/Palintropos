@@ -1,6 +1,6 @@
 == mars-200.trop: 8025 states, L = 21, 25 levels
 246 functions of time (36.1 MiB) against 400 states (58.7 MiB)
-378 plots, 157 that neither has; largest differences as a share of the plot's largest value
+471 plots, 238 that neither has; largest differences as a share of the plot's largest value
     map: 9.5e-07 (surface_pressure, up to 1290 Pa), 9e-07 (pressure, up to 472.5 Pa)
     map of the last state: 1.1e-06 (omega, up to 0.003979 Pa s⁻¹), 1e-06 (vertical_velocity, up to 0.1775 m s⁻¹)
     map of the mean over time: 7e-07 (eddy_heat_flux, up to 39.56 K m s⁻¹), 6.7e-07 (kinetic_energy, up to 911.4 m² s⁻²)
@@ -20,4 +20,22 @@
     power of the coefficients, mean over time: 1e-06 (zeta, up to 1.013e-10 s⁻¹), 6.7e-07 (kinetic_energy, up to 90.82 m² s⁻²)
     spectrum in time by latitude: 2.3e-06 (zeta, up to 3.111e-09 s⁻¹), 1.9e-06 (v, up to 71 m s⁻¹)
     spectrum in time of each order: 5.7e-07 (zeta, up to 1.957e-10 s⁻¹), 4.7e-07 (delta, up to 5.428e-12 s⁻¹)
-took 45.1 s
+    signal of a band, in a window: 2.8e-05 (surface_temperature, up to 1.593 K), 1.2e-05 (pressure, up to 11.5 Pa)
+    power of a band, windows: 3.6e-05 (surface_temperature, up to 0.6184 K), 3e-05 (surface_pressure, up to 270.9 Pa)
+    one period less mean and trend: 3.4e-05 (surface_temperature, up to 0.8922 K), 9.5e-06 (pressure, up to 7.492 Pa)
+    coherence, windows: 0.00064 (surface_pressure, up to 0.9917 Pa), 0.00064 (pressure, up to 0.9917 Pa)
+    frequency by order round parallels: 6.4e-07 (zeta, up to 1.957e-10 s⁻¹), 6.3e-07 (v, up to 6.093 m s⁻¹)
+at 12 phases of solar day and orbit:
+191 plots, 58 that neither has; largest differences as a share of the plot's largest value
+    map: 1.3e-06 (density, up to 0.01245 kg m⁻³), 1.2e-06 (omega, up to 0.003155 Pa s⁻¹)
+    map of the last state: 2.4e-06 (density, up to 0.01646 kg m⁻³), 1.3e-06 (omega, up to 0.004833 Pa s⁻¹)
+    map of the mean over time: 1.7e-06 (omega, up to 0.001459 Pa s⁻¹), 7.7e-07 (pressure, up to 476.4 Pa)
+    map of the maximum over time: 2.7e-06 (omega, up to 0.004833 Pa s⁻¹), 2.2e-06 (density, up to 0.01721 kg m⁻³)
+    time by latitude: 4.1e-06 (omega, up to 0.002102 Pa s⁻¹), 2.4e-06 (surface_pressure, up to 938.9 Pa)
+    line in time: 1.9e-06 (density, up to 0.006542 kg m⁻³), 1.9e-06 (surface_pressure, up to 657.1 Pa)
+    waves round parallels: 3.1e-07 (v, up to 10.04 m s⁻¹), 2.6e-07 (delta, up to 7.398e-06 s⁻¹)
+    section, zonal mean: 3.7e-06 (wind_streamfunction, up to 1.327e+07 m² s⁻¹), 2e-06 (flux_streamfunction, up to 1.9e+09 kg s⁻¹)
+    mean over the column: 1.2e-06 (density, up to 0.01685 kg m⁻³), 1e-06 (pressure, up to 641.3 Pa)
+    500 hPa times pₛ/1000 hPa: 3.5e-05 (v, up to 32.54 m s⁻¹), 2.3e-05 (kinetic_energy, up to 734 m² s⁻²)
+    coefficients: 3.4e-07 (zeta, up to 1.238e-10 s⁻¹), 2.6e-07 (delta, up to 4.926e-12 s⁻¹)
+took 106.8 s

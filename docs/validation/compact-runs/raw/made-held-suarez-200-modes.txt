@@ -1,0 +1,10 @@
+reading 121 states of held-suarez-b859fe5b.trop
+finding 200 modes beside 3 functions: mean, trend
+measuring what is left out
+121 saved states as 121 functions of time: 1 of no clock, only the mean, 2 of trend, 116 modes of weather, 2 exact states
+33.6 MiB on disk; the run has 62.4
+  wind: 100.0 % of its variance in time; rms error 6.6e-06 m/s of 11 m/s, 8.9e-06 m/s in the worst state (75)
+  T: 100.0 % of its variance in time; rms error 8.5e-05 K of 9.2 K, 0.00016 K in the worst state (75)
+  ln pₛ: 100.0 % of its variance in time; rms error 0.00037 % of 0.74 %, 0.0013 % in the worst state (30)
+The rest is in the run only, which is unchanged: runs/hs-T42L20-1200d-fp32-92a5dd3/held-suarez-b859fe5b.trop
+16 s, largest memory 517 MiB

@@ -20,10 +20,10 @@
     power of the coefficients, mean over time: 1.6e-07 (delta, up to 1.988e-12 s⁻¹), 1.2e-07 (zeta, up to 3.52e-11 s⁻¹)
     spectrum in time by latitude: 2.4e-06 (vertical_velocity, up to 6.242e-05 m s⁻¹), 5.2e-07 (v, up to 58.73 m s⁻¹)
     spectrum in time of each order: 2.3e-07 (ln_ps, up to 132.5 1), 1.1e-07 (delta, up to 8.017e-12 s⁻¹)
-took 10.6 s
+took 10.5 s
 == w5-c.trop: 361 states, L = 63, 0 levels
 65 functions of time (3.1 MiB) against 361 states (17.2 MiB)
-147 plots, 33 that neither has; largest differences as a share of the plot's largest value
+210 plots, 42 that neither has; largest differences as a share of the plot's largest value
     map: 3.7e-07 (kinetic_energy, up to 834.3 m² s⁻²), 3.2e-07 (zeta, up to 3.441e-05 s⁻¹)
     map of the last state: 3.8e-07 (kinetic_energy, up to 802.4 m² s⁻²), 3.1e-07 (u, up to 37.06 m s⁻¹)
     map of the mean over time: 5.9e-07 (eddy_momentum_flux, up to 284.6 m² s⁻²), 5.8e-07 (kinetic_energy, up to 730.7 m² s⁻²)
@@ -39,4 +39,10 @@ took 10.6 s
     power of the coefficients, mean over time: 3.9e-07 (kinetic_energy, up to 118.5 m² s⁻²), 3.7e-07 (zeta, up to 1.168e-11 s⁻¹)
     spectrum in time by latitude: 3.3e-06 (delta, up to 5.233e-15 s⁻¹), 5.6e-07 (phi, up to 3.597e+07 m² s⁻²)
     spectrum in time of each order: 3.6e-07 (phi, up to 7.01e+06 m² s⁻²), 3e-07 (zeta, up to 1.174e-11 s⁻¹)
-took 14.6 s
+    signal of a band, in a window: 5.3e-06 (delta, up to 4.48e-08 s⁻¹), 4.8e-06 (kinetic_energy, up to 17 m² s⁻²)
+    signal of a band, line in time: 2.5e-05 (delta, up to 7.807e-10 s⁻¹), 8.1e-06 (kinetic_energy, up to 0.7848 m² s⁻²)
+    power of a band, windows: 5.3e-06 (delta, up to 1.756e-15 s⁻¹), 2.9e-06 (layer_depth, up to 23.36 m)
+    one period less mean and trend: 2.6e-06 (delta, up to 1.442e-07 s⁻¹), 9.5e-07 (kinetic_energy, up to 80.4 m² s⁻²)
+    coherence, windows: 2.9e-05 (kinetic_energy, up to 0.9312 m² s⁻²), 2.5e-05 (wind_speed, up to 0.9291 m s⁻¹)
+    frequency by order round parallels: 6.5e-07 (v, up to 5.126 m s⁻¹), 4.3e-07 (phi, up to 7.01e+06 m² s⁻²)
+took 27.7 s
