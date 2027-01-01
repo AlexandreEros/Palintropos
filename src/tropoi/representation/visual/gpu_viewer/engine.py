@@ -1731,10 +1731,10 @@ class Engine:
             self.few = was
 
     def rank(self, progress=lambda done: None):
-        """The frequencies of the run from the strongest on (fewer.Ranking). Read and ranked once; ``progress`` is told the share done."""
+        """The frequencies of the run from the strongest on (fewer.rank). Read and ranked once; ``progress`` is told the share done."""
         if self.kept is None:
             from . import fewer
-            from .kept import Kept
+            from .kept import keeper
             info, arch = self.info, self.arch
             if why := fewer.refusal(info):
                 raise SelectionError(why)
@@ -1745,7 +1745,7 @@ class Engine:
                 x = arch.A[int(at.states[0]):int(at.states[-1]) + 1, row].get()
                 return x if whole else x[at.states - at.states[0]]
 
-            self.kept = Kept(self, fewer.rank(info, at, arch.tri_l, arch.tri_m, read, progress))
+            self.kept = keeper(self, fewer.rank(info, at, arch.tri_l, arch.tri_m, read, progress))
         return self.kept.ranking
 
     def _evaluated(self, sel, points, interpolate_time, plan, timing):

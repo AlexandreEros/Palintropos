@@ -33,7 +33,7 @@ WORKERS = 2                    # more gain little: the transforms wait for memor
 
 
 @dataclass(frozen=True)
-class Window:
+class _Window:
     """The saved states the series is of, ``dt`` seconds apart, and where on that axis every saved state lies."""
     states: np.ndarray
     dt: float
@@ -64,7 +64,7 @@ class Window:
         return out
 
 
-def window(times, day=None, orbit=None) -> Window:
+def window(times, day=None, orbit=None) -> _Window:
     """The window in a run saved at ``times`` (s): its longest even sequence of states, less as many at the end as make it
     whole solar days ``day`` and orbits ``orbit`` (s; None: there is none)."""
     times = np.asarray(times, dtype=np.float64)
@@ -78,14 +78,14 @@ def window(times, day=None, orbit=None) -> Window:
     n = int(n[np.flatnonzero(off <= np.min(off) + AS_GOOD)[0]]) if np.ndim(off) else N
     place = (times - times[states[0]]) / dt
     place[states] = np.arange(N)
-    return Window(states[:n], dt, place)
+    return _Window(states[:n], dt, place)
 
 
 @dataclass(frozen=True)
-class Ranking:
+class _Ranking:
     """The frequencies of a run from the strongest on: ``order``, k of each, and the share of each variance that the first K
     of them hold together, ``held[name][K - 1]``."""
-    window: Window
+    window: _Window
     order: np.ndarray
     held: dict
 
@@ -166,7 +166,7 @@ def weights(info, degree, order) -> dict:
     return out
 
 
-def rank(info, at, degree, order, read, progress=lambda done: None) -> Ranking:
+def rank(info, at, degree, order, read, progress=lambda done: None) -> _Ranking:
     """Rank the frequencies of the window ``at``. ``read(row)``: the coefficients (window state, packed (n, m)) of one row of the
     state, whose ``degree`` and ``order`` are given. ``progress`` is told the share done."""
     parts = weights(info, degree, order)
@@ -197,7 +197,7 @@ def rank(info, at, degree, order, read, progress=lambda done: None) -> Ranking:
     shares = {name: P / P.sum() for name, P in total.items() if P.sum() > 0}
     score = np.mean(list(shares.values()), axis=0) if shares else np.zeros(at.most)
     best = np.argsort(-score, kind="stable")
-    return Ranking(at, best + 1, {name: np.minimum(np.cumsum(s[best]), 1.0) for name, s in shares.items()})
+    return _Ranking(at, best + 1, {name: np.minimum(np.cumsum(s[best]), 1.0) for name, s in shares.items()})
 
 
 def name(ranking, i, day, orbit, clock) -> str:
@@ -212,4 +212,4 @@ def name(ranking, i, day, orbit, clock) -> str:
     return clock.length(1 / f)
 
 
-__all__ = ["Ranking", "Window", "name", "rank", "read_kept", "refusal", "weights", "window"]
+__all__ = ["name", "rank", "read_kept", "refusal", "weights", "window"]

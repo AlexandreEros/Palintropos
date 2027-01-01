@@ -37,7 +37,7 @@ def groups(kept):
     return out
 
 
-class Ranker(threading.Thread):
+class _Ranker(threading.Thread):
     """Ranks the frequencies of an engine's run while the window goes on: the share ``done``, and then :attr:`ranking`."""
 
     def __init__(self, eng):
@@ -64,7 +64,7 @@ class Ranker(threading.Thread):
             self.join()
 
 
-class Kept:
+class _Kept:
     """The rebuilt samples of one engine, for the frequencies of ``ranking``."""
 
     def __init__(self, eng, ranking):
@@ -193,4 +193,14 @@ class Kept:
         return self.samples(("G", name), size, read, taps, kept).reshape((states.size,) + shape)
 
 
-__all__ = ["Kept", "Ranker", "groups"]
+def ranker(eng) -> _Ranker:
+    """A thread, not yet started, that ranks the frequencies of the engine's run."""
+    return _Ranker(eng)
+
+
+def keeper(eng, ranking) -> _Kept:
+    """What gives the engine its rebuilt samples."""
+    return _Kept(eng, ranking)
+
+
+__all__ = ["groups", "keeper", "ranker"]

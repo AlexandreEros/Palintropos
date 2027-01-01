@@ -28,7 +28,7 @@ from .external import SOLVER
 from .fewer import read_kept
 from .figures import NARROW, WIDE, limit_text, with_unit
 from .frames import Frames
-from .kept import Ranker
+from .kept import ranker
 from .layout import Layout
 from .measure import Measure
 from .state import State
@@ -136,7 +136,7 @@ def run(infos, args: Options, start=0, drive=None, opening=None):
     def rank():
         """Rank the frequencies of the run; the window goes on, and :func:`ranked` takes them when they are there."""
         if st["ranker"] is None or st["ranker"].error:
-            st["ranker"] = Ranker(st["eng"])
+            st["ranker"] = ranker(st["eng"])
             st["ranker"].start()
 
     def ranked():

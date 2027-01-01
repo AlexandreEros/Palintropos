@@ -47,7 +47,7 @@ def held(s, kept=2):
     """The state ``s`` with its frequencies ranked, as the window leaves it."""
     at = fewer.window(s.archive.times, s.archive.sky.solar, s.archive.sky.orbit)
     share = np.cumsum(np.arange(at.most, 0, -1.0))
-    s.ranking, s.kept = fewer.Ranking(at, np.arange(1, at.most + 1), {"wind": share / share[-1], "T": share / share[-1]}), kept
+    s.ranking, s.kept = fewer._Ranking(at, np.arange(1, at.most + 1), {"wind": share / share[-1], "T": share / share[-1]}), kept
     return s
 
 
