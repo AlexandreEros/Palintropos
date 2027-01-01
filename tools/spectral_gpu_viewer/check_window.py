@@ -123,6 +123,11 @@ def check_kernels(eng, log):
     assert not np.isnan(col[use]).any()
 
 
+def same(info, a, b) -> bool:
+    """Equal; of a compact file to single precision, since its states are sums, rounded by how many are made at once."""
+    return np.array_equal(a, b) if info.basis is None else float(np.abs(a - b).max()) <= 1e-5 * float(np.abs(b).max())
+
+
 def check_ranges(eng, info, log):
     """Reductions over part of a coordinate against the same samples reduced on the host:
     the field is evaluated with that coordinate as an axis at its native nodes."""
@@ -147,7 +152,7 @@ def check_ranges(eng, info, log):
                                     longitude=dict(role="reduce", op=op, first=a, last=b)), dict(latitude=lat_n))
                 ref = getattr(F[:, m], op)(axis=1)
                 if op != "mean":
-                    assert np.array_equal(got.ravel(), ref), (q, a, b, op)
+                    assert same(info, got.ravel(), ref), (q, a, b, op)
                 else:
                     log(f"range: {q} longitude mean {a:g} -> {b:g} E ({m.sum()} of {m.size} columns, "
                         f"{'folded' if plan.coords['longitude'].fold else 'expanded'}): max |GPU - host| / max |host| "
@@ -162,13 +167,13 @@ def check_ranges(eng, info, log):
                        longitude=dict(role="reduce", op="mean")), dict(latitude=lat_n))[0]
         full = ev(dict(quantity=q, time=T, vertical=S, latitude=dict(role="y"),
                        longitude=dict(role="reduce", op="mean", first=-180, last=180)), dict(latitude=lat_n))[0]
-        assert np.array_equal(base, full), "the whole circle takes the zonal-mean path"
+        assert same(info, base, full), "the whole circle takes the zonal-mean path"
     F3 = np.stack([grid("temperature", dict(role="fixed", level=k)) for k in range(info.nlev)])
     lo, hi = float(info.full_levels[info.nlev // 4]), float(info.full_levels[3 * info.nlev // 4])
     mk = in_range(info.full_levels, lo, hi)
     got, _ = ev(dict(quantity="temperature", time=T, latitude=dict(role="y"), longitude=dict(role="x"),
                      vertical=dict(role="reduce", op="max", first=lo, last=hi)), dict(latitude=lat_n, longitude=lon_n))
-    assert np.array_equal(got, F3[mk].max(axis=0))
+    assert same(info, got, F3[mk].max(axis=0))
     try:
         ev(dict(quantity="temperature", time=T, vertical=S, latitude=dict(role="y"),
                 longitude=dict(role="reduce", op="mean", first=1.0, last=1.5)), dict(latitude=lat_n))
@@ -210,7 +215,7 @@ def check_vertical_mean(eng, info, log):
     k = info.nlev // 2
     inside, _ = ev("temperature", dict(role="reduce", op="mean", first=faces[k] + 0.25 * (faces[k + 1] - faces[k]),
                                        last=faces[k] + 0.75 * (faces[k + 1] - faces[k])))
-    assert np.array_equal(inside, ev("temperature", dict(role="fixed", level=k))[0]), "an interval in one layer"
+    assert same(info, inside, ev("temperature", dict(role="fixed", level=k))[0]), "an interval in one layer"
     log("vertical mean: an interval inside one layer returns that layer exactly")
 
 
@@ -1204,7 +1209,7 @@ def check_cascade(eng, info, log):
         f"{np.abs(now - want[-1]).max() / size:.1e} and {np.abs(got['run'] - want).max() / size:.1e} of the largest")
     mean = make_spectral_plan(info, sel(dict(role="reduce", op="mean", first=0, last=S - 1)))
     w = mean.coords["time"].weights
-    assert np.array_equal(flux.at(mean)["now"], np.average(want, axis=0, weights=w)), "a mean of the states' fluxes"
+    assert same(info, flux.at(mean)["now"], np.average(want, axis=0, weights=w)), "a mean of the states' fluxes"
     if S > 1:                                  # between two states: of the blended vorticity
         half = make_spectral_plan(info, sel(dict(role="fixed", index=S - 1.5)), interpolate_time=True)
         z = 0.5 * eng.arch.states(row0 + K, S - 2, S).sum(axis=0).astype(np.complex128)

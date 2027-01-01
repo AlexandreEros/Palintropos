@@ -1595,7 +1595,7 @@ def _inverse_laplacian(info):
     return out
 
 
-IDLE = 128 << 20               # bytes that the pool of a compact file may hold unused after a plot: the rest goes back to the card
+IDLE = 128 << 20               # bytes that the pool of a compact file may hold unused when a plot begins: more go back to the card
 BOUNDED = 16                   # rebuilt states, up to which the levels a surface lies between are looked for
 
 
@@ -1757,15 +1757,14 @@ class Engine:
         ``frequency`` those of the oscillations at it (transform.evaluate). With ``kept`` = K every state read, here and in what
         this calls, is the one rebuilt from the K strongest frequencies of the run (:meth:`rank`)."""
         was, self.few = self.few, int(sel.get("kept", self.few))
+        if self.info.basis is not None and (pool := cp.get_default_memory_pool()).free_bytes() > IDLE:
+            pool.free_all_blocks()             # here, when the last plot is done: after one it would hold the window until the GPU is
         try:
             if self.few and self.kept is None:
                 self.rank()
             return self._evaluated(sel, points, interpolate_time, plan, timing)
         finally:
             self.few = was
-            if self.info.basis is not None and (pool := cp.get_default_memory_pool()).free_bytes() > IDLE:
-                self.stream.synchronize()
-                pool.free_all_blocks()
 
     def _condensed(self, plan, quadratic):
         """``plan`` with its mean over time made of fewer samples, for a compact file and what is ``quadratic`` in the coefficients. Of samples

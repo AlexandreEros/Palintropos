@@ -79,9 +79,11 @@ def measure(path, out, words):
         t0 = time.perf_counter()
         values[name] = eng.fetch(eng.evaluate(sel, points)[0])
         first, again = time.perf_counter() - t0, []
-        for k in range(AGAIN if first < 1 else 1):
+        for k in range(AGAIN if first < 1 and "frequency" not in sel else 1):
             if sel["time"]["role"] == "fixed":             # another state each time, as when it plays
                 sel = {**sel, "time": dict(sel["time"], index=sel["time"]["index"] + 37)}
+            elif "frequency" in sel:                       # another quantity, as when one is chosen in the menu
+                sel = {**sel, "quantity": "zeta"}
             else:                                          # the same plot, with nothing kept from the last
                 eng.memo.clear()
                 eng.formed.clear()

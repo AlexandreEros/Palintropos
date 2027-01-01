@@ -56,7 +56,7 @@ src/tropoi/
 │                            terrain previews (terrain.py: static figure and self-contained HTML globe),
 │                            the 3-D atmosphere page (atmosphere.py, sphere_streamlines.py; same globe template),
 │                            the standalone sky page (sky.py + sky_view.html; its own template, no globe),
-│                            the GPU viewer (gpu_viewer/: CuPy and pyglet, imported only by `tropoi viewer`)
+│                            the GPU viewer (gpu_viewer/: CuPy and pyglet, imported only by `tropoi viewer`; `tropoi compact` uses its CPU parts)
 ├── run/experiment/      experiment documents (TOML), the built-in definitions and the catalogue
 │                        behind `tropoi run|inspect|list experiments`; resolves into each model's config
 ├── run/{bve,swe,pe}/    orchestration: resolved run configuration and the runners
