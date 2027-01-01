@@ -168,7 +168,8 @@ def arch():
     _, tl, tm = triangle(L)
     rng = np.random.default_rng(1)
     A = (rng.normal(size=(S, K + 1, tl.size)) + 1j * rng.normal(size=(S, K + 1, tl.size))) * 1e-5
-    return NS(info=NS(radius=RADIUS, vertical="σ", fields=dict(zeta=dict(row0=1))), L=L, tri_l=tl, tri_m=tm, A=A.view(Device))
+    return NS(info=NS(radius=RADIUS, vertical="σ", fields=dict(zeta=dict(row0=1)), times=np.arange(S), basis=None), L=L, tri_l=tl, tri_m=tm,
+              A=A.view(Device), states=lambda row, first=0, end=None: A[first:end, row])
 
 
 def plan(ts=(2,), tw=(1.0,), kl=(1,), kw=(1.0,), time=("fixed", None), vertical=("fixed", None), weights=None):

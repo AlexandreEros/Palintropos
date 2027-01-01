@@ -1764,6 +1764,8 @@ class Engine:
         w_i(t) F_i the mean of a product, Σ_ij F_i G_ij H_j, has nothing of time but G_ij = Σ_t ω_t w_i(t) w_j(t) = Σ_k R_ki R_kj: the rows of R stand
         for the states, as many as there are functions, and give the same mean to rounding."""
         basis, t = self.info.basis, plan.coords["time"]
+        if plan.q.fn in (FN_AFFINE, FN_SUM) or all(kind == "static" for kind, _ in plan.q.bases):      # a constant beside the sum over functions
+            return plan
         if basis is None or not quadratic or t.role != "reduce" or t.op != "mean" or t.fold or plan.tptr.size - 1 <= basis.count:
             return plan
         W = (basis.samples(plan.tptr, plan.ts, plan.tw) if plan.functions is None else plan.functions).astype(np.float64)
@@ -1976,8 +1978,6 @@ class Engine:
             if self.info.basis is not None and not x["still"]:
                 W, D = self._factors(x, t0, nt)
                 C = cp.ascontiguousarray(W @ D).view(cp.complex64).reshape(-1, self.nk)
-                for b in x["fixed"]:               # what does not change is no sum over functions of time
-                    C[b::x["nB"]] = self.arch.static * x["band"]
             elif self.few and not x["still"]:
                 C = self.kept.coefficients(x, t0, nt, self.few)
             else:
@@ -1995,6 +1995,8 @@ class Engine:
             D = cp.empty((J * x["nK"] * x["nB"], self.nk), dtype=cp.complex64)
             one = self.up(np.arange(J + 1, dtype=np.int32), np.arange(J, dtype=np.int32), np.ones(J, np.float32))
             self._prepare(x, one, 0, J, D)
+            for b in x["fixed"]:                   # what does not change belongs to the constant alone, the first function
+                D[x["nK"] * x["nB"] + b::x["nB"]] = 0
             D = self.memo["F", x["rows"]] = D.view(cp.float32).reshape(J, -1)
         W = x.get("functions")
         W = basis.samples(x["taps"][0][t0:t0 + nt + 1], *x["taps"][1:]) if W is None else W[t0:t0 + nt]

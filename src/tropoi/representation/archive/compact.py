@@ -312,7 +312,7 @@ def compact(source, out, *, clocks, variance, modes=MODES, slow=SLOW, invocation
                 x = np.asarray(states[r]) * scale[r].astype(np.float32)
                 yield x.view(np.float32) * used
 
-        log(f"finding {modes} modes beside {basis.count} functions of " + (" and ".join(c.name for c in clocks) or "no clock") + " and trend")
+        log(f"finding {modes} modes beside {basis.count} functions: " + ", ".join(["mean", *(c.name for c in clocks), "trend"]))
         U = _modes(rows, modes, keep, span32)
         # the fields, scaled: each is of a function of unit length, so its squares are shares of variance
         unit = np.concatenate([np.linalg.solve(upper, span.T), U.T]).astype(np.float32)          # least squares
