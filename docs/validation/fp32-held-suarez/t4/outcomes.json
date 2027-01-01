@@ -1,0 +1,252 @@
+{
+ "bench-T42L20": {
+  "command": "python -W ignore -m tools.fp32_held_suarez.measure bench /content/fp32/out/bench-T42L20.json --checkpoint /content/up/ckpt.npz --rounds 15 --variants production,cast32,64/64/profile,32/32/profile,32/32/none,64/32/profile",
+  "returncode": 0,
+  "seconds": 42.9
+ },
+ "bench-T85L20": {
+  "command": "python -W ignore -m tools.fp32_held_suarez.measure bench /content/fp32/out/bench-T85L20.json --grid T85L20 --rounds 5 --block 30",
+  "returncode": 0,
+  "seconds": 16.8
+ },
+ "bench-T127L20": {
+  "command": "python -W ignore -m tools.fp32_held_suarez.measure bench /content/fp32/out/bench-T127L20.json --grid T127L20 --rounds 5 --block 20",
+  "returncode": 0,
+  "seconds": 30.0
+ },
+ "loop-0-production": {
+  "command": "python -W ignore -m tools.fp32_held_suarez.measure climate /content/fp32/out/loop-0-production.json --variant production --days 20",
+  "returncode": 0,
+  "seconds": 24.7
+ },
+ "loop-1-cast32": {
+  "command": "python -W ignore -m tools.fp32_held_suarez.measure climate /content/fp32/out/loop-1-cast32.json --variant cast32 --days 20",
+  "returncode": 0,
+  "seconds": 25.3
+ },
+ "loop-2-64-64-profile": {
+  "command": "python -W ignore -m tools.fp32_held_suarez.measure climate /content/fp32/out/loop-2-64-64-profile.json --variant 64/64/profile --days 20",
+  "returncode": 0,
+  "seconds": 8.4
+ },
+ "loop-3-32-32-profile": {
+  "command": "python -W ignore -m tools.fp32_held_suarez.measure climate /content/fp32/out/loop-3-32-32-profile.json --variant 32/32/profile --days 20",
+  "returncode": 0,
+  "seconds": 5.3
+ },
+ "loop-4-64-32-profile": {
+  "command": "python -W ignore -m tools.fp32_held_suarez.measure climate /content/fp32/out/loop-4-64-32-profile.json --variant 64/32/profile --days 20",
+  "returncode": 0,
+  "seconds": 5.9
+ },
+ "loop-5-64-32-profile": {
+  "command": "python -W ignore -m tools.fp32_held_suarez.measure climate /content/fp32/out/loop-5-64-32-profile.json --variant 64/32/profile --days 20",
+  "returncode": 0,
+  "seconds": 6.4
+ },
+ "loop-6-32-32-profile": {
+  "command": "python -W ignore -m tools.fp32_held_suarez.measure climate /content/fp32/out/loop-6-32-32-profile.json --variant 32/32/profile --days 20",
+  "returncode": 0,
+  "seconds": 5.4
+ },
+ "loop-7-64-64-profile": {
+  "command": "python -W ignore -m tools.fp32_held_suarez.measure climate /content/fp32/out/loop-7-64-64-profile.json --variant 64/64/profile --days 20",
+  "returncode": 0,
+  "seconds": 9.3
+ },
+ "loop-8-cast32": {
+  "command": "python -W ignore -m tools.fp32_held_suarez.measure climate /content/fp32/out/loop-8-cast32.json --variant cast32 --days 20",
+  "returncode": 0,
+  "seconds": 24.7
+ },
+ "loop-9-production": {
+  "command": "python -W ignore -m tools.fp32_held_suarez.measure climate /content/fp32/out/loop-9-production.json --variant production --days 20",
+  "returncode": 0,
+  "seconds": 25.0
+ },
+ "nsys-production": {
+  "command": "nsys profile -t cuda --capture-range=cudaProfilerApi --capture-range-end=stop -f true -o /content/fp32/nsys-production python -W ignore -m tools.fp32_held_suarez.measure trace /content/fp32/out/trace-production.json --checkpoint /content/up/ckpt.npz --variant production",
+  "returncode": 0,
+  "seconds": 8.5
+ },
+ "stats-production": {
+  "command": "nsys stats -q -r cuda_gpu_kern_sum -f csv -o /content/fp32/out/stats-production /content/fp32/nsys-production.nsys-rep",
+  "returncode": 0,
+  "seconds": 0.1
+ },
+ "nsys-cast32": {
+  "command": "nsys profile -t cuda --capture-range=cudaProfilerApi --capture-range-end=stop -f true -o /content/fp32/nsys-cast32 python -W ignore -m tools.fp32_held_suarez.measure trace /content/fp32/out/trace-cast32.json --checkpoint /content/up/ckpt.npz --variant cast32",
+  "returncode": 0,
+  "seconds": 6.8
+ },
+ "stats-cast32": {
+  "command": "nsys stats -q -r cuda_gpu_kern_sum -f csv -o /content/fp32/out/stats-cast32 /content/fp32/nsys-cast32.nsys-rep",
+  "returncode": 0,
+  "seconds": 0.1
+ },
+ "nsys-64-64-profile": {
+  "command": "nsys profile -t cuda --capture-range=cudaProfilerApi --capture-range-end=stop -f true -o /content/fp32/nsys-64-64-profile python -W ignore -m tools.fp32_held_suarez.measure trace /content/fp32/out/trace-64-64-profile.json --checkpoint /content/up/ckpt.npz --variant 64/64/profile",
+  "returncode": 0,
+  "seconds": 6.5
+ },
+ "stats-64-64-profile": {
+  "command": "nsys stats -q -r cuda_gpu_kern_sum -f csv -o /content/fp32/out/stats-64-64-profile /content/fp32/nsys-64-64-profile.nsys-rep",
+  "returncode": 0,
+  "seconds": 0.1
+ },
+ "nsys-32-32-profile": {
+  "command": "nsys profile -t cuda --capture-range=cudaProfilerApi --capture-range-end=stop -f true -o /content/fp32/nsys-32-32-profile python -W ignore -m tools.fp32_held_suarez.measure trace /content/fp32/out/trace-32-32-profile.json --checkpoint /content/up/ckpt.npz --variant 32/32/profile",
+  "returncode": 0,
+  "seconds": 6.5
+ },
+ "stats-32-32-profile": {
+  "command": "nsys stats -q -r cuda_gpu_kern_sum -f csv -o /content/fp32/out/stats-32-32-profile /content/fp32/nsys-32-32-profile.nsys-rep",
+  "returncode": 0,
+  "seconds": 0.1
+ },
+ "nsys-64-32-profile": {
+  "command": "nsys profile -t cuda --capture-range=cudaProfilerApi --capture-range-end=stop -f true -o /content/fp32/nsys-64-32-profile python -W ignore -m tools.fp32_held_suarez.measure trace /content/fp32/out/trace-64-32-profile.json --checkpoint /content/up/ckpt.npz --variant 64/32/profile",
+  "returncode": 0,
+  "seconds": 7.1
+ },
+ "stats-64-32-profile": {
+  "command": "nsys stats -q -r cuda_gpu_kern_sum -f csv -o /content/fp32/out/stats-64-32-profile /content/fp32/nsys-64-32-profile.nsys-rep",
+  "returncode": 0,
+  "seconds": 0.1
+ },
+ "budget": {
+  "command": "python -W ignore -m tools.fp32_held_suarez.measure budget /content/fp32/out/budget.json --checkpoint /content/up/ckpt.npz",
+  "returncode": 0,
+  "seconds": 3.5
+ },
+ "steperror": {
+  "command": "python -W ignore -m tools.fp32_held_suarez.measure steperror /content/fp32/out/steperror.json --checkpoint /content/up/ckpt.npz --samples 40",
+  "returncode": 0,
+  "seconds": 10.3
+ },
+ "tests": {
+  "command": "python -W ignore -m pytest -q -p no:cacheprovider tests/test_fp32_held_suarez.py",
+  "returncode": 0,
+  "seconds": 17.7
+ },
+ "adiabatic": {
+  "command": "python -W ignore -m tools.fp32_held_suarez.measure adiabatic /content/fp32/out/adiabatic.json --checkpoint /content/up/ckpt.npz --days 10",
+  "returncode": 0,
+  "seconds": 68.7
+ },
+ "divergence": {
+  "command": "python -W ignore -m tools.fp32_held_suarez.measure divergence /content/fp32/out/divergence.json --checkpoint /content/up/ckpt.npz --days 30",
+  "returncode": 0,
+  "seconds": 92.2
+ },
+ "climate-64-64-profile": {
+  "command": "python -W ignore -m tools.fp32_held_suarez.measure climate /content/fp32/out/climate-64-64-profile.json --variant 64/64/profile --days 1200",
+  "returncode": 0,
+  "seconds": 545.1
+ },
+ "climate-32-32-none": {
+  "command": "python -W ignore -m tools.fp32_held_suarez.measure climate /content/fp32/out/climate-32-32-none.json --variant 32/32/none --days 1200",
+  "returncode": 0,
+  "seconds": 318.9
+ },
+ "climate-32-32-profile": {
+  "command": "python -W ignore -m tools.fp32_held_suarez.measure climate /content/fp32/out/climate-32-32-profile.json --variant 32/32/profile --days 1200",
+  "returncode": 0,
+  "seconds": 310.0
+ },
+ "climate-32-32-constant": {
+  "command": "python -W ignore -m tools.fp32_held_suarez.measure climate /content/fp32/out/climate-32-32-constant.json --variant 32/32/constant --days 1200",
+  "returncode": 0,
+  "seconds": 309.1
+ },
+ "climate-64-32-profile": {
+  "command": "python -W ignore -m tools.fp32_held_suarez.measure climate /content/fp32/out/climate-64-32-profile.json --variant 64/32/profile --days 1200",
+  "returncode": 0,
+  "seconds": 334.6
+ },
+ "climate-cast32": {
+  "command": "python -W ignore -m tools.fp32_held_suarez.measure climate /content/fp32/out/climate-cast32.json --variant cast32 --days 1200",
+  "returncode": 0,
+  "seconds": 2142.5
+ },
+ "climate-64-64-none": {
+  "command": "python -W ignore -m tools.fp32_held_suarez.measure climate /content/fp32/out/climate-64-64-none.json --variant 64/64/none --days 1200",
+  "returncode": 0,
+  "seconds": 469.0
+ },
+ "sustained-production": {
+  "command": "python -W ignore -m tools.fp32_held_suarez.measure sustained /content/fp32/out/sustained-production.json --checkpoint /content/up/ckpt.npz --variant production",
+  "returncode": 0,
+  "seconds": 21.0
+ },
+ "warm-nsys-production": {
+  "command": "nsys profile -t cuda --capture-range=cudaProfilerApi --capture-range-end=stop -f true -o /content/fp32/warm-production python -W ignore -m tools.fp32_held_suarez.measure trace /content/fp32/out/warm-trace-production.json --checkpoint /content/up/ckpt.npz --variant production",
+  "returncode": 0,
+  "seconds": 12.8
+ },
+ "warm-stats-production": {
+  "command": "nsys stats -q -r cuda_gpu_kern_sum -f csv -o /content/fp32/out/warm-stats-production /content/fp32/warm-production.nsys-rep",
+  "returncode": 0,
+  "seconds": 0.1
+ },
+ "sustained-cast32": {
+  "command": "python -W ignore -m tools.fp32_held_suarez.measure sustained /content/fp32/out/sustained-cast32.json --checkpoint /content/up/ckpt.npz --variant cast32",
+  "returncode": 0,
+  "seconds": 20.3
+ },
+ "warm-nsys-cast32": {
+  "command": "nsys profile -t cuda --capture-range=cudaProfilerApi --capture-range-end=stop -f true -o /content/fp32/warm-cast32 python -W ignore -m tools.fp32_held_suarez.measure trace /content/fp32/out/warm-trace-cast32.json --checkpoint /content/up/ckpt.npz --variant cast32",
+  "returncode": 0,
+  "seconds": 12.3
+ },
+ "warm-stats-cast32": {
+  "command": "nsys stats -q -r cuda_gpu_kern_sum -f csv -o /content/fp32/out/warm-stats-cast32 /content/fp32/warm-cast32.nsys-rep",
+  "returncode": 0,
+  "seconds": 0.1
+ },
+ "sustained-64-64-profile": {
+  "command": "python -W ignore -m tools.fp32_held_suarez.measure sustained /content/fp32/out/sustained-64-64-profile.json --checkpoint /content/up/ckpt.npz --variant 64/64/profile",
+  "returncode": 0,
+  "seconds": 19.0
+ },
+ "warm-nsys-64-64-profile": {
+  "command": "nsys profile -t cuda --capture-range=cudaProfilerApi --capture-range-end=stop -f true -o /content/fp32/warm-64-64-profile python -W ignore -m tools.fp32_held_suarez.measure trace /content/fp32/out/warm-trace-64-64-profile.json --checkpoint /content/up/ckpt.npz --variant 64/64/profile",
+  "returncode": 0,
+  "seconds": 12.3
+ },
+ "warm-stats-64-64-profile": {
+  "command": "nsys stats -q -r cuda_gpu_kern_sum -f csv -o /content/fp32/out/warm-stats-64-64-profile /content/fp32/warm-64-64-profile.nsys-rep",
+  "returncode": 0,
+  "seconds": 0.1
+ },
+ "sustained-32-32-profile": {
+  "command": "python -W ignore -m tools.fp32_held_suarez.measure sustained /content/fp32/out/sustained-32-32-profile.json --checkpoint /content/up/ckpt.npz --variant 32/32/profile",
+  "returncode": 0,
+  "seconds": 18.8
+ },
+ "warm-nsys-32-32-profile": {
+  "command": "nsys profile -t cuda --capture-range=cudaProfilerApi --capture-range-end=stop -f true -o /content/fp32/warm-32-32-profile python -W ignore -m tools.fp32_held_suarez.measure trace /content/fp32/out/warm-trace-32-32-profile.json --checkpoint /content/up/ckpt.npz --variant 32/32/profile",
+  "returncode": 0,
+  "seconds": 12.1
+ },
+ "warm-stats-32-32-profile": {
+  "command": "nsys stats -q -r cuda_gpu_kern_sum -f csv -o /content/fp32/out/warm-stats-32-32-profile /content/fp32/warm-32-32-profile.nsys-rep",
+  "returncode": 0,
+  "seconds": 0.1
+ },
+ "sustained-64-32-profile": {
+  "command": "python -W ignore -m tools.fp32_held_suarez.measure sustained /content/fp32/out/sustained-64-32-profile.json --checkpoint /content/up/ckpt.npz --variant 64/32/profile",
+  "returncode": 0,
+  "seconds": 19.7
+ },
+ "warm-nsys-64-32-profile": {
+  "command": "nsys profile -t cuda --capture-range=cudaProfilerApi --capture-range-end=stop -f true -o /content/fp32/warm-64-32-profile python -W ignore -m tools.fp32_held_suarez.measure trace /content/fp32/out/warm-trace-64-32-profile.json --checkpoint /content/up/ckpt.npz --variant 64/32/profile",
+  "returncode": 0,
+  "seconds": 11.5
+ },
+ "warm-stats-64-32-profile": {
+  "command": "nsys stats -q -r cuda_gpu_kern_sum -f csv -o /content/fp32/out/warm-stats-64-32-profile /content/fp32/warm-64-32-profile.nsys-rep",
+  "returncode": 0,
+  "seconds": 0.1
+ }
+}

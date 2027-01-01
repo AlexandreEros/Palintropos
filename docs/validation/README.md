@@ -25,6 +25,7 @@ implementation paths or fixed timesteps as current API guidance.
 | [Compact runs](compact-runs/README.md) | Memory, time and error of two years of Mars held as 246 functions of time in place of 8025 states, and of other runs |
 | [Precision of the leapfrog step](leapfrog-precision/README.md) | **Experimental.** FP32 anomalies around FP64 references in the native step: accuracy, conservation with and without the mass fixer, restart, climates and step times of Held–Suarez and THAI Ben 2 on a T4 |
 | [PE performance after R2](pe-performance/README.md) | **Active record for performance and portable C++ work.** The owner's 3 December 2026 priorities (Stage H deferred); the T4 baseline of Held–Suarez, Earth and THAI steps (launch-bound dynamical core); ranked candidates; the proposal for approval |
+| [FP32 Held–Suarez step](fp32-held-suarez/README.md) | Exploratory: T4 step time, error, conservation and 1200-day climates of an experimental FP32 step with anomaly fields, against FP64 |
 | [Viewer 3 selection model](viewer3/README.md) | Byte-identical maps and exactly equal columns, sections and zonal means against Viewer 2 on four atmospheric archives; airless archives read at native levels with verified sample times, cadences and bounded memory |
 
 The adjacent Williamson artifact directories retain machine-readable

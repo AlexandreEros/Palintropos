@@ -12,6 +12,8 @@ regenerated against current source.
 [HS experiment](../docs/held_suarez/README.md): reference extraction, run
 comparison, mass budgets, tier-A evidence and compact climate fixtures.
 [`radiation/`](radiation/README.md) reduces and analyzes saved radiative runs.
+[`fp32_held_suarez/`](fp32_held_suarez/README.md) is an experimental FP32
+Held–Suarez step and its measurements.
 [`colab/`](colab/README.md) contains the timing pilot and notebook builder.
 [`spectral_gpu_viewer/`](spectral_gpu_viewer/README.md) checks, benchmarks and
 compares the [GPU viewer](../src/tropoi/representation/visual/gpu_viewer/README.md)

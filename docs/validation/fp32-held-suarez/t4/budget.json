@@ -1,0 +1,32 @@
+{
+ "what": "budget",
+ "commit": "a2fa08d754155907ffa485428db8cdb0f2bae436",
+ "cupy": "14.0.1",
+ "device": "Tesla T4",
+ "seconds": 1.3106332469997142,
+ "step_change_of_global_mean": {
+  "T_K_median": 0.00019970503726993052,
+  "lnps": 2.0937471544295645e-08
+ },
+ "none": {
+  "max_abs_T": 310.1937307446058,
+  "max_abs_lnps": 11.534333378564078,
+  "fp32_spacing_of_mean_T_K_median": 1.721769876894541e-05,
+  "fp32_spacing_of_mean_lnps": 1.0761061730590882e-06
+ },
+ "constant": {
+  "max_abs_T": 113.44286519854737,
+  "max_abs_lnps": 0.050056169776311776,
+  "fp32_spacing_of_mean_T_K_median": 4.304424692236353e-06,
+  "fp32_spacing_of_mean_lnps": 4.105019275890687e-12
+ },
+ "profile": {
+  "max_abs_T": 32.16846106460531,
+  "max_abs_lnps": 0.050056169776311776,
+  "fp32_spacing_of_mean_T_K_median": 2.6902654326477204e-07,
+  "fp32_spacing_of_mean_lnps": 4.105019275890687e-12
+ },
+ "T_eq(lat, sigma), not implemented": {
+  "max_abs_T": 30.481139761354825
+ }
+}

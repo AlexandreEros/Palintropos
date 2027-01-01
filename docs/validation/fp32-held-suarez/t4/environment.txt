@@ -1,0 +1,5 @@
+a2fa08d754155907ffa485428db8cdb0f2bae436
+569b7ca322d27c3987acef8b2eaa7221ef38764de771458caefa39e3ad7853e3  /content/up/ckpt.npz
+Tesla T4, 580.82.07
+2
+14.0.1 2.4.6 3.13.18 (main, Oct 26 2026, 15:28:15) [GCC 13.3.0]

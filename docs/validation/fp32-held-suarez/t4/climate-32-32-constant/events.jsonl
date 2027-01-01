@@ -1,0 +1,9 @@
+{"day": 0, "environment": {"cuda_driver": 13000, "cuda_runtime": 13000, "cupy": "14.0.1", "device": "Tesla T4", "numpy": "2.4.6", "platform": "Linux-6.6.159+-x86_64-with-glibc2.39", "python": "3.13.18"}, "event": "created", "step": 0, "time": "2026-12-29T20:58:40Z", "x0_sha256": "54ba784519cef308e5c339f230965c2155dac2524367ac21a5ad998d8f663a98"}
+{"day": 0.0, "event": "checkpoint", "file": "checkpoint-s000000000.npz", "step": 0, "time": "2026-12-29T20:58:40Z", "x_curr_sha256": "54ba784519cef308e5c339f230965c2155dac2524367ac21a5ad998d8f663a98"}
+{"day": 200.0, "event": "checkpoint", "file": "checkpoint-s000024000.npz", "step": 24000, "time": "2026-12-29T20:59:31Z", "x_curr_sha256": "2b13fda97bccd1e29366a152504780ab09a58865a5671ab731a2d20352c517a2"}
+{"day": 400.0, "event": "checkpoint", "file": "checkpoint-s000048000.npz", "step": 48000, "time": "2026-12-29T21:00:23Z", "x_curr_sha256": "bfe76a6c45c5f3cb51e0838c4194450df2b1031549df5eed7db028622a8d12d8"}
+{"day": 600.0, "event": "checkpoint", "file": "checkpoint-s000072000.npz", "step": 72000, "time": "2026-12-29T21:01:13Z", "x_curr_sha256": "4ef945a574946f59ebf578c0a74309b2fc3b00b3fa77d5a13f97d87026433014"}
+{"day": 800.0, "event": "checkpoint", "file": "checkpoint-s000096000.npz", "step": 96000, "time": "2026-12-29T21:02:04Z", "x_curr_sha256": "6eefe6688c14995ef5b946f8ed9244e103af97e3a0ea99f034f49544d979ae87"}
+{"day": 1000.0, "event": "checkpoint", "file": "checkpoint-s000120000.npz", "step": 120000, "time": "2026-12-29T21:02:55Z", "x_curr_sha256": "779ae4f5218d993450f3ba1062069539c29acf41e5f8de6c5a93b2ff20226ad3"}
+{"day": 1200.0, "event": "checkpoint", "file": "checkpoint-s000144000.npz", "step": 144000, "time": "2026-12-29T21:03:45Z", "x_curr_sha256": "3235f4e9ba8e88f2ba2672adf45fbcfb0eaecd38bda013939833cd3d876a656e"}
+{"day": 1200.0, "event": "completed", "step": 144000, "time": "2026-12-29T21:03:45Z"}
