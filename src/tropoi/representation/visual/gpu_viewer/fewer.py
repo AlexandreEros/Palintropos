@@ -21,6 +21,8 @@ from dataclasses import dataclass
 
 import numpy as np
 
+from tropoi.spatial.laplacian import laplacian_eigenvalues
+
 from . import periods
 from .catalog import SelectionError
 from .external import SOLVER
@@ -151,8 +153,8 @@ def weights(info, degree, order) -> dict:
     """{variance: {row of the state: weight of each coefficient}}: the variance over the sphere and, by the thickness of the
     layers, the column is the sum of weight times |coefficient|^2. That of the wind is its kinetic energy."""
     twice = np.where(order == 0, 1.0, 2.0)
-    with np.errstate(divide="ignore"):
-        wind = np.where(degree > 0, info.radius ** 2 / (2.0 * degree * (degree + 1)), 0.0) * twice
+    lam = laplacian_eigenvalues(int(np.max(degree)), info.radius)[degree]
+    wind = np.divide(-0.5 * twice, lam, out=np.zeros(lam.shape), where=lam != 0)
     out = {}
     for name, field, w in (("wind", "zeta", wind), ("wind", "delta", wind), ("T", "temperature", twice), ("ln pₛ", "ln_ps", twice), ("φ", "phi", twice)):
         spec = info.fields.get(field)
