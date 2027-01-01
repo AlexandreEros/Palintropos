@@ -950,7 +950,49 @@ class Drive:
         self.click("r:latitude:y")
         self.draw(2)
         self.log("ranges: dragged ends reach the selection, W gives the other side, R the whole range")
+        self.check_fewer(st, s, key)
         self.check_vertical(st, s, key)
+
+    def check_fewer(self, st, s, key):
+        """The run rebuilt from its strongest frequencies: ranked while the window draws, and every one of them the saved run again."""
+        s.pause()
+        saved = self.frame()
+        self.press(key.Y)
+        end = time.perf_counter() + 60
+        while s.ranking is None:
+            self.draw(1)
+            assert time.perf_counter() < end, "the ranking ends"
+        few, near, eng, pts = self.frame(), {}, st["eng"], st["lay"]["points"]
+
+        def off():                             # the values, against the saved states' at the same points
+            v, w = (eng.fetch(eng.evaluate(sel, pts)[0]) for sel in (dict(s.selection(), kept=s.kept), {k: x for k, x in s.selection().items() if k != "kept"}))
+            near[s.kept] = float(np.sqrt(np.mean((v - w) ** 2)))
+
+        off()
+        most = s.ranking.most
+        assert s.selection()["kept"] == 2 and f"2 of {most}" in self.text("track", "what:kept")
+        assert self.text("header", "shown") == "Field rebuilt from 2 frequencies"
+        self.shot("fewer-two")
+        self.press(key.L)
+        other = self.frame()
+        self.press(key.L)
+        assert s.selection()["kept"] == 2 and np.mean(other != few) < 0.01, "either layout in memory shows the same"
+        self.slide("kept", 0.0, 0.5)
+        half = self.frame()
+        off()
+        assert s.kept == s.ranking.count(0.5) and half.shape == few.shape and not np.array_equal(half, few)
+        self.slide("kept", 0.5, 1.0)
+        every = self.frame()                   # smaller than without the row: compared with those that have it too
+        off()
+        self.log(f"rms difference from the saved states by frequencies kept, {s.quantity}: {near}")
+        assert s.kept == most and "kept" not in s.selection(), "all of them: the saved states"
+        assert every.shape == few.shape and near[most] < min(v for k, v in near.items() if k < most) and not np.array_equal(every, few) and not np.array_equal(every, half)
+        self.click("fewer")
+        assert s.kept is None and np.array_equal(self.frame(), saved)
+        self.click("fewer")
+        self.click("whole:kept")
+        assert s.kept is None and st["ranker"].ranking is s.ranking, "ranked once"
+        self.log("fewer frequencies: ranked while drawing, two, half the slider and all of them, in either layout in memory, and back to the saved states")
 
     def check_vertical(self, st, s, key):
         faces = s.info.interfaces
@@ -1351,6 +1393,14 @@ class Texts(Drive):
         s.clock = s.clock.using("")
 
     def every(self, st, s, key):
+        if self.part.startswith("fewer"):          # all of it with the row for fewer frequencies, from before they are ranked
+            self.part = self.part[5:].strip(" ")
+            self.press(key.Y)
+            self.look("while the frequencies are ranked")
+            while s.ranking is None:
+                self.draw(1)
+            s.kept = s.ranking.count(0.9)
+            self.look("most frequencies")
         if self.part in ("", "units"):
             self.units(st, s, key)
         if self.part != "units":

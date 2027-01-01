@@ -1564,6 +1564,9 @@ def _inverse_laplacian(info):
     return out
 
 
+BOUNDED = 16                   # rebuilt states, up to which the levels a surface lies between are looked for
+
+
 class Engine:
     """Evaluates selections of one resident archive on the device."""
 
@@ -1609,6 +1612,7 @@ class Engine:
         self.memo = Memo(min(self.MEMO_BYTES, free // 4))
         self.long_rows = None                  # (key, matrix) of the last long transform, in the computer's memory (transform.py)
         self.formed = {}                     # finished values of formed quantities (columns.keep)
+        self.few, self.kept = 0, None          # how many frequencies the states are rebuilt from (0: the saved states), and by what (kept.py)
         self.timing = {}
         self.set_layout(layout)
 
@@ -1716,7 +1720,35 @@ class Engine:
         per axis role, ordered (y, x); masked samples are NaN. On device memory
         exhaustion the memo is dropped and the evaluation retried once. A selection in the
         spectral domain gives the coefficients' power or amplitude (see _spectrum), one with
-        ``frequency`` those of the oscillations at it (transform.evaluate)."""
+        ``frequency`` those of the oscillations at it (transform.evaluate). With ``kept`` = K every state read, here and in what
+        this calls, is the one rebuilt from the K strongest frequencies of the run (:meth:`rank`)."""
+        was, self.few = self.few, int(sel.get("kept", self.few))
+        try:
+            if self.few and self.kept is None:
+                self.rank()
+            return self._evaluated(sel, points, interpolate_time, plan, timing)
+        finally:
+            self.few = was
+
+    def rank(self, progress=lambda done: None):
+        """The frequencies of the run from the strongest on (fewer.rank). Read and ranked once; ``progress`` is told the share done."""
+        if self.kept is None:
+            from . import fewer
+            from .kept import keeper
+            info, arch = self.info, self.arch
+            if why := fewer.refusal(info):
+                raise SelectionError(why)
+            at = fewer.window(info.times, info.sky.solar, info.sky.orbit)
+            whole = at.states[-1] - at.states[0] + 1 == at.n
+
+            def read(row):
+                x = arch.A[int(at.states[0]):int(at.states[-1]) + 1, row].get()
+                return x if whole else x[at.states - at.states[0]]
+
+            self.kept = keeper(self, fewer.rank(info, at, arch.tri_l, arch.tri_m, read, progress))
+        return self.kept.ranking
+
+    def _evaluated(self, sel, points, interpolate_time, plan, timing):
         q, key = QUANTITIES[sel["quantity"]], None
         if q.formed and plan is None and not timing and "frequency" not in sel:       # dear, and asked for again while lines move over it
             from . import columns
@@ -1749,6 +1781,8 @@ class Engine:
         except cp.cuda.memory.OutOfMemoryError:
             self.memo.clear()
             self.formed.clear()
+            if self.kept is not None:
+                self.kept.memo.clear()
             self.stream.synchronize()
             cp.get_default_memory_pool().free_all_blocks()
             return run(*args)
@@ -1780,7 +1814,7 @@ class Engine:
         with self.stream:
             kd, jd, idd = (cp.asarray(x) for x in (k, j, i))
             for t0 in range(0, t.size, chunk):
-                V = self._native(g, data, plane, t[t0:t0 + chunk], kd, jd, idd, plan.anomaly)
+                V = self._nodes(g, data, plane, t[t0:t0 + chunk], kd, jd, idd, plan.anomaly)
                 V = self._spatial(V, plan.coords)
                 if tco.role == "reduce":
                     acc = self._time_accumulate(acc, V, tco, t0)
@@ -1789,13 +1823,22 @@ class Engine:
             cube = acc if acc is not None else out[0] if len(out) == 1 else cp.concatenate(out)
             return self._arrange(cube.astype(cp.float32), sel), plan
 
+    def _nodes(self, g, data, plane, part, k, j, i, anomaly=False):
+        """The samples of a gridded quantity at the consecutive saved states ``part``, as saved or rebuilt."""
+        if not self.few:
+            return self._native(g, data, plane, part, k, j, i, anomaly)
+        name = _key(g.array, g.planes, anomaly, *(cp.asnumpy(x) for x in (k, j, i)))
+        return self.kept.nodes(name, lambda states: self._native(g, data, plane, states, k, j, i, anomaly), np.asarray(part), self.few)
+
     @staticmethod
     def _native(g, data, plane, part, k, j, i, anomaly=False):
-        """The samples of a gridded quantity at the consecutive saved states ``part``; ``anomaly``: less the mean round
+        """The samples of a gridded quantity at the saved states ``part``, in order; ``anomaly``: less the mean round
         their parallels."""
         V = None
         for variable, sign in g.planes:
             p = data[int(part[0]):int(part[-1]) + 1, plane[variable]]         # a view, no copy
+            if len(part) != len(p):
+                p = p[cp.asarray(part - part[0])]
             if k.size != p.shape[1]:
                 p = p[:, k]
             p = p[:, :, j]
@@ -1841,11 +1884,13 @@ class Engine:
             if Ph is None:
                 Ph = self.memo[("Ph0",)] = self.phases(plan.lon_rad, True)
         ckey = _key(q.bases, self.layout, plan.tptr, plan.ts, plan.tw, plan.kptr, plan.kl, plan.kw,
-                    np.zeros(0) if plan.band is None else plan.band)
+                    np.zeros(0) if plan.band is None else plan.band, self.few)
+        rows = _key(q.bases, self.layout, plan.kptr, plan.kl, plan.kw, np.zeros(0) if plan.band is None else plan.band)
         band = self.band_all if plan.band is None else self.up(plan.band)[0]
         return dict(band=band, plan=plan, q=q, src=src, ss=ss, sr=sr, nB=nB, nBo=nBo, nT=nT, nK=nK, nPhi=nPhi, nLam=nLam,
                     gemm_avg=gemm_avg, Mc=Mc, per_t=per_t, d=d, lat_key=lat_key, tables=tables, ph_key=ph_key,
-                    Ph=Ph, phk=phk, ckey=ckey)
+                    Ph=Ph, phk=phk, ckey=ckey, rows=rows, taps=(plan.tptr, plan.ts, plan.tw),
+                    still=all(kind == 3 for kind in bkind))
 
     def _prepared(self, plan) -> list:
         """The plans the samples of ``plan`` are formed from, set up for :meth:`_samples`."""
@@ -1876,19 +1921,24 @@ class Engine:
 
     def _coefficients(self, x, t0, nt):
         """The coefficients (sample x level x base, packed (l, m)) of those samples, inside the band."""
-        d, nk, nK, nB = x["d"], self.nk, x["nK"], x["nB"]
-        NR = nt * nK * nB
-        ck = (x["ckey"], t0, nt)
-        C = self.memo.get(("C",) + ck)
+        ck = ("C", x["ckey"], t0, nt)
+        C = self.memo.get(ck)
         if C is None:
-            C = cp.empty((NR, nk), dtype=cp.complex64)
-            gy, gz = _grid(NR)
-            self.k_prepare(((nk + 127) // 128, gy, gz), (128,),
-                           (x["src"], np.int64(x["ss"]), np.int64(x["sr"]), d["tptr"], d["ts"], d["tw"],
-                            np.int32(t0), np.int32(nt), d["kptr"], d["kl"], d["kw"], np.int32(nK),
-                            *d["b"], np.int32(nB), self.ilap_d, x["band"], np.int32(nk), self.arch.static, C))
-            self.memo[("C",) + ck] = C          # chunks too: the LRU bounds the bytes
+            if self.few and not x["still"]:
+                C = self.kept.coefficients(x, t0, nt, self.few)
+            else:
+                C = cp.empty((nt * x["nK"] * x["nB"], self.nk), dtype=cp.complex64)
+                self._prepare(x, (x["d"]["tptr"], x["d"]["ts"], x["d"]["tw"]), t0, nt, C)
+            self.memo[ck] = C                   # chunks too: the LRU bounds the bytes
         return C
+
+    def _prepare(self, x, taps, t0, nt, C):
+        """Fill ``C`` with the coefficients of the samples t0 .. t0 + nt of the saved states ``taps`` names."""
+        d, gy, gz = x["d"], *_grid(C.shape[0])
+        self.k_prepare(((self.nk + 127) // 128, gy, gz), (128,),
+                       (x["src"], np.int64(x["ss"]), np.int64(x["sr"]), *taps, np.int32(t0), np.int32(nt),
+                        d["kptr"], d["kl"], d["kw"], np.int32(x["nK"]), *d["b"], np.int32(x["nB"]), self.ilap_d, x["band"],
+                        np.int32(self.nk), self.arch.static, C))
 
     def _synthesis(self, x, C, ck, nt, mark, still=False):
         """V[t, k, lat, lon] of the ``nt`` samples whose coefficients are ``C``; ``ck`` names them in the memo.
@@ -1989,16 +2039,35 @@ class Engine:
         """The same of the geopotential of each full level: arrays by saved state and level."""
         return self._extremes("geopotential", dict(role="reduce", op="max"))         # every level its own sample
 
-    def _extremes(self, qid, vertical):
+    def level_bounds(self, kind, sel):
+        """(lower, upper) bounds by saved state of what says which levels a surface lies between: ln p_s, or the geopotential by
+        level. Of rebuilt states only those that ``sel`` shows are looked at, since they change with every number of frequencies;
+        where these are many, no bound at all, and every level is read."""
+        if not self.few:
+            return (self.log_ps() if kind == "pressure" else self.level_geopotential())[2:]
+        t, S = sel["time"], self.info.times.size
+        a, b = (math.floor(t["index"]), math.ceil(t["index"])) if t["role"] == "fixed" else (int(t.get("first", 0)), int(t.get("last", S - 1)))
+        shape = (S,) if kind == "pressure" else (S, self.info.nlev)
+        if b - a >= BOUNDED:
+            return np.full(shape, -np.inf), np.full(shape, np.inf)
+        found = (self._extremes("ln_ps", dict(role="none"), (a, b + 1)) if kind == "pressure" else
+                 self._extremes("geopotential", dict(role="reduce", op="max"), (a, b + 1)))
+        out = np.full((2, *shape), np.nan)
+        out[:, a:b + 1] = [v.reshape(b + 1 - a, *shape[1:]) for v in found[2:]]
+        return tuple(out)
+
+    def _extremes(self, qid, vertical, states=None):
         """(least, greatest, lower bound, upper bound) of a field by saved state and level: the extremes on a
-        grid and what they imply between its nodes (surfaces.field_bounds). Computed once."""
-        if qid not in self._bounds:
+        grid and what they imply between its nodes (surfaces.field_bounds). Computed once; of some ``states`` (first, end), the last time kept."""
+        key, kept = (qid, self.few, states), qid if states is None else "some"
+        if self._bounds.get(kept, (None,))[0] != key:
             info, (lat, lon, d) = self.info, surfaces.sampling(self.info.l_max)
             sel = dict(quantity=qid, time=dict(role="fixed", index=0), vertical=vertical,
                        latitude=dict(role="y"), longitude=dict(role="x"))
-            S = info.times.size
+            first, end = states or (0, info.times.size)
+            S = end - first
             plan = replace(make_plan(info, sel, dict(latitude=lat, longitude=lon)), tptr=np.arange(S + 1, dtype=np.int32),
-                           ts=np.arange(S, dtype=np.int32), tw=np.ones(S, np.float32))
+                           ts=np.arange(first, end, dtype=np.int32), tw=np.ones(S, np.float32))
             got = []
             with self.stream:
                 x = self._setup(plan)
@@ -2008,8 +2077,8 @@ class Engine:
                     got.append(cp.stack([V.min(axis=(2, 3)), V.max(axis=(2, 3))]))
                 got = cp.concatenate(got, axis=1)
             low, high = self.fetch(got).astype(np.float64)
-            self._bounds[qid] = (low, high, *surfaces.field_bounds(low, high, info.l_max, d))
-        return self._bounds[qid]
+            self._bounds[kept] = key, (low, high, *surfaces.field_bounds(low, high, info.l_max, d))
+        return self._bounds[kept][1]
 
     def _surface(self, setups, plan, t0, nt, mark):
         """V[t, surface, lat, lon] of the saved-state samples t0 .. t0 + nt of a SurfacePlan."""
@@ -2040,7 +2109,7 @@ class Engine:
             why = kind and surfaces.refusal(self.info, sel["quantity"], kind)
             if why:                         # before the bounds are computed
                 raise SelectionError(f"{QUANTITIES[sel['quantity']].name}: {why}")
-            plan = (make_surface_plan(self.info, sel, (self.log_ps() if kind == "pressure" else self.level_geopotential())[2:],
+            plan = (make_surface_plan(self.info, sel, self.level_bounds(kind, sel),
                                       points, interpolate_time) if kind and not QUANTITIES[sel["quantity"]].formed
                     else make_plan(self.info, sel, points, interpolate_time))
         surface = isinstance(plan, SurfacePlan)
@@ -2123,23 +2192,15 @@ class Engine:
         chunk = max(1, min(nT, self.CHUNK_BYTES // max(per_t, 1)))
         with st:
             up = self.up(g.tptr, g.ts, g.tw, g.kptr, g.kl, g.kw, *(np.asarray(x, np.int32) for x in (bkind, brow0, bper)))
-            tptr, ts, tw, kptr, kl, kw = up[:6]
+            taken = dict(zip(("tptr", "ts", "tw", "kptr", "kl", "kw"), up[:6]), b=up[6:])
             fac, idx_l, idx_m = self._spectral_factors(sp, plan.keep, power)
             keep_d = self._kept(plan.keep)
-            ckey = _key("spectrum", sp.id, self.layout, g.tptr, g.ts, g.tw, g.kptr, g.kl, g.kw)
+            x = dict(src=src, ss=ss, sr=sr, d=taken, nK=nK, nB=nB, band=self.band_all, taps=(g.tptr, g.ts, g.tw), still=False,
+                     ckey=_key("spectrum", sp.id, self.layout, g.tptr, g.ts, g.tw, g.kptr, g.kl, g.kw, self.few),
+                     rows=_key("spectrum", sp.id, self.layout, g.kptr, g.kl, g.kw))
 
             def cube(t0, nt):
-                NR = nt * nK * nB
-                C = self.memo.get(("C",) + (ckey, t0, nt))
-                if C is None:
-                    C = cp.empty((NR, nk), dtype=cp.complex64)
-                    gy, gz = _grid(NR)
-                    self.k_prepare(((nk + 127) // 128, gy, gz), (128,),
-                                   (src, np.int64(ss), np.int64(sr), tptr, ts, tw, np.int32(t0), np.int32(nt),
-                                    kptr, kl, kw, np.int32(nK), *up[6:], np.int32(nB), self.ilap_d, self.band_all,
-                                    np.int32(nk), self.arch.static, C))
-                    self.memo[("C",) + (ckey, t0, nt)] = C
-                Cb = C.reshape(nt, nK, nB, nk)[..., keep_d]
+                Cb = self._coefficients(x, t0, nt).reshape(nt, nK, nB, nk)[..., keep_d]
                 if power:                    # share of the global mean square, per coefficient
                     vals = (Cb.real ** 2 + Cb.imag ** 2).sum(axis=2) * fac
                     tri = cp.full((nt, nK, L + 1, L + 1), cp.nan, dtype=cp.float32)

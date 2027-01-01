@@ -3916,6 +3916,10 @@
         },
         {
           "kind": "method",
+          "name": "do_fewer"
+        },
+        {
+          "kind": "method",
           "name": "do_frequency"
         },
         {
@@ -4040,6 +4044,10 @@
         },
         {
           "kind": "method",
+          "name": "keep_few"
+        },
+        {
+          "kind": "method",
           "name": "key"
         },
         {
@@ -4069,6 +4077,10 @@
         {
           "kind": "method",
           "name": "point"
+        },
+        {
+          "kind": "method",
+          "name": "ranked"
         },
         {
           "kind": "method",
@@ -4175,6 +4187,10 @@
         },
         {
           "kind": "method",
+          "name": "_evaluated"
+        },
+        {
+          "kind": "method",
           "name": "_extremes"
         },
         {
@@ -4195,6 +4211,10 @@
         },
         {
           "kind": "method",
+          "name": "_nodes"
+        },
+        {
+          "kind": "method",
           "name": "_orders"
         },
         {
@@ -4208,6 +4228,10 @@
         {
           "kind": "method",
           "name": "_plane"
+        },
+        {
+          "kind": "method",
+          "name": "_prepare"
         },
         {
           "kind": "method",
@@ -4291,6 +4315,10 @@
         },
         {
           "kind": "method",
+          "name": "level_bounds"
+        },
+        {
+          "kind": "method",
           "name": "level_geopotential"
         },
         {
@@ -4328,6 +4356,10 @@
         {
           "kind": "method",
           "name": "present_value"
+        },
+        {
+          "kind": "method",
+          "name": "rank"
         },
         {
           "kind": "method",
@@ -4463,6 +4495,72 @@
       "qualname": "ExternalGrids"
     },
     {
+      "decorators": [
+        "dataclass(frozen=True)"
+      ],
+      "external_bases": [],
+      "id": "tropoi.representation.visual.gpu_viewer.fewer._Ranking",
+      "members": [
+        {
+          "kind": "method",
+          "name": "__deepcopy__"
+        },
+        {
+          "kind": "method",
+          "name": "count"
+        },
+        {
+          "kind": "method",
+          "name": "frac"
+        },
+        {
+          "kind": "method",
+          "name": "frequency"
+        },
+        {
+          "kind": "property",
+          "name": "most"
+        },
+        {
+          "kind": "method",
+          "name": "nbytes"
+        },
+        {
+          "kind": "method",
+          "name": "rebuilt"
+        }
+      ],
+      "module": "tropoi.representation.visual.gpu_viewer.fewer",
+      "qualname": "_Ranking"
+    },
+    {
+      "decorators": [
+        "dataclass(frozen=True)"
+      ],
+      "external_bases": [],
+      "id": "tropoi.representation.visual.gpu_viewer.fewer._Window",
+      "members": [
+        {
+          "kind": "method",
+          "name": "finders"
+        },
+        {
+          "kind": "property",
+          "name": "most"
+        },
+        {
+          "kind": "property",
+          "name": "n"
+        },
+        {
+          "kind": "method",
+          "name": "waves"
+        }
+      ],
+      "module": "tropoi.representation.visual.gpu_viewer.fewer",
+      "qualname": "_Window"
+    },
+    {
       "decorators": [],
       "external_bases": [],
       "id": "tropoi.representation.visual.gpu_viewer.frames.Frames",
@@ -4571,6 +4669,66 @@
     },
     {
       "decorators": [],
+      "external_bases": [],
+      "id": "tropoi.representation.visual.gpu_viewer.kept._Kept",
+      "members": [
+        {
+          "kind": "method",
+          "name": "__init__"
+        },
+        {
+          "kind": "method",
+          "name": "coefficients"
+        },
+        {
+          "kind": "method",
+          "name": "every_state"
+        },
+        {
+          "kind": "method",
+          "name": "find"
+        },
+        {
+          "kind": "method",
+          "name": "found"
+        },
+        {
+          "kind": "method",
+          "name": "nodes"
+        },
+        {
+          "kind": "method",
+          "name": "samples"
+        }
+      ],
+      "module": "tropoi.representation.visual.gpu_viewer.kept",
+      "qualname": "_Kept"
+    },
+    {
+      "decorators": [],
+      "external_bases": [
+        "threading.Thread"
+      ],
+      "id": "tropoi.representation.visual.gpu_viewer.kept._Ranker",
+      "members": [
+        {
+          "kind": "method",
+          "name": "__init__"
+        },
+        {
+          "kind": "method",
+          "name": "run"
+        },
+        {
+          "kind": "method",
+          "name": "stop"
+        }
+      ],
+      "module": "tropoi.representation.visual.gpu_viewer.kept",
+      "qualname": "_Ranker"
+    },
+    {
+      "decorators": [],
       "external_bases": [
         "typing.NamedTuple"
       ],
@@ -4640,6 +4798,14 @@
         {
           "kind": "method",
           "name": "header"
+        },
+        {
+          "kind": "staticmethod",
+          "name": "kept"
+        },
+        {
+          "kind": "method",
+          "name": "kept_box"
         },
         {
           "kind": "method",
@@ -5111,6 +5277,10 @@
         {
           "kind": "method",
           "name": "draw"
+        },
+        {
+          "kind": "method",
+          "name": "signature"
         }
       ],
       "module": "tropoi.representation.visual.gpu_viewer.pieces",
@@ -5128,6 +5298,10 @@
         {
           "kind": "method",
           "name": "draw"
+        },
+        {
+          "kind": "method",
+          "name": "few"
         },
         {
           "kind": "method",
@@ -5316,6 +5490,10 @@
           "name": "dt"
         },
         {
+          "kind": "property",
+          "name": "fewer"
+        },
+        {
           "kind": "method",
           "name": "frac"
         },
@@ -5374,6 +5552,10 @@
         {
           "kind": "method",
           "name": "no_anomaly"
+        },
+        {
+          "kind": "method",
+          "name": "no_fewer"
         },
         {
           "kind": "method",
@@ -5462,6 +5644,10 @@
         {
           "kind": "method",
           "name": "set_frequency"
+        },
+        {
+          "kind": "method",
+          "name": "set_kept"
         },
         {
           "kind": "method",

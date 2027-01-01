@@ -10,13 +10,13 @@ import textwrap
 
 import numpy as np
 
-from . import cascade, contours, display, globe, icons, menus, overlays, periods
+from . import cascade, contours, display, fewer, globe, icons, menus, overlays, periods
 from . import dimensions as dim
 from .figures import WIDE, exponent, latitude_text, limit_text, longitude_text, surface_unit, unit_text, with_unit
-from .layout import Box, chip_width
+from .layout import ROW, Box, chip_width
 from .surfaces import SURFACES
 from .theme import ACCENT, BACKGROUND, BORDER, COORDINATE, DIM, ON_ACCENT, PANEL, PLOT, RAISED, SIZE, SOFT, TEXT, WELL, colour_map
-from .wording import (BRIEF, axis_note, description, part_text, plot_text, quantity_text, range_text, reduction_note, reduction_text, run_text, shown_text,
+from .wording import (BRIEF, axis_note, description, kept_text, part_text, plot_text, quantity_text, range_text, reduction_note, reduction_text, run_text, shown_text,
                       speed_text, title, units, unseen_text, value_text)
 
 PLAY = {False: "▶", True: "❚❚"}     # the button that plays a slice, by whether it is playing
@@ -61,7 +61,7 @@ class Piece:
 
     def icon(self, c, x, y, colour=None, z=4):
         """The icon of the coordinate in slot ``c``, upright, centred at (x, y)."""
-        self.canvas.stencil("icon:" + c, x - icons.SIZE // 2, y - icons.SIZE // 2, icons.mask(c),
+        self.canvas.stencil("icon:" + c, x - icons.SIZE // 2, y - icons.SIZE // 2, icons.mask("frequency" if c == "kept" else c),
                             colour or COORDINATE[c], z)
 
     def chip(self, c, box, text, turned=False, held=False):
@@ -441,7 +441,7 @@ class Track(Piece):
         s, st = self.controls.s, self.st
         return (id(s.info), self.at.strip, self.at.px, s.quantity, tuple(s.role.values()), tuple(s.op.values()), s.playing, blending, s.domain,
                 repr(s.rng), repr(s.band), tuple(s.trange), tuple(float(f"{v:.6g}") for v in s.value.values()), s.snap,
-                s.sigma_scale, s.track, s.track and st["speed"][s.track], st["interp"], s.window, s.spec_value, s.detrend, s.clock, st["menu"] == "clock",
+                s.sigma_scale, s.track, s.track and st["speed"][s.track], st["interp"], s.window, s.spec_value, s.detrend, s.clock, st["menu"] == "clock", s.kept, id(s.ranking), s.kept is not None and s.ranking is None and round(st["ranker"].done, 2),
                 s.role["frequency"] == "slice" and (st.get("dial_key"), st.get("dial") is None))
 
     def reduced(self, s, k):
@@ -484,9 +484,36 @@ class Track(Piece):
             self.button("other_side", boxes["other_side"], "↔", size=9)
         if "snap" in boxes:
             self.button("snap", boxes["snap"], "Snap", s.snap, "vertical" not in rows or not s.info.gridded)
+        if s.kept is not None:
+            self.few(s, boxes, sliders)
         if not rows:
-            c.text("others", 54, at.track_y - 48, "Every other coordinate is on the plot: drop one here to slice it", 8, DIM)
+            c.text("others", 54, at.track_y - 48 - ROW * (s.kept is not None), "Every other coordinate is on the plot: drop one here to slice it", 8, DIM)
         self.timeline(s, boxes, chips, blending)
+
+    def few(self, s, boxes, sliders):
+        """The row for how many of its frequencies the run is rebuilt from."""
+        c, box, colour = self.canvas, self.at.kept_box(), COORDINATE["frequency"]
+        self.icon("kept", box.x + 14, box.cy, colour)
+        c.text("kept", box.x + 30, box.cy, "Frequencies kept", 8.5, TEXT, room=120, bold=True)
+        self.button("whole:kept", boxes["whole:kept"], "All")
+        if s.ranking is None:
+            c.text("what:kept", box.x + 156, box.cy - 8, "Ranking them by strength", 8.5, TEXT, room=300)
+            c.text("note:kept", box.x + 156, box.cy + 9, f"{100 * self.st['ranker'].done:.0f}%, once for each run", 7.5, SOFT, room=300)
+            return
+        (many, which, holds, size), track = kept_text(s), sliders["kept"]
+        c.text("what:kept", box.x + 156, box.cy - 8, many, 8.5, TEXT, room=166, shorten=True)
+        c.text("note:kept", box.x + 156, box.cy + 9, which, 7.5, SOFT, room=166, shorten=True)
+        c.text("holds:kept", track.right + 16, box.cy - 8, holds, 8, TEXT, room=276, shorten=True)
+        c.text("size:kept", track.right + 16, box.cy + 9, size, 7.5, SOFT, room=276, shorten=True)
+        f, most = s.ranking.frac(s.kept), s.ranking.most
+        self.slider("kept", track, [(0.0, f)], [f], 18, colour)
+        for v in (1, 2, 5, 10, 20, 50, 100, 200, 500, 1000, 2000, 5000, 10000):
+            x = track.x + s.ranking.frac(v) * track.w
+            if v == 1 or x < track.right - 30:
+                c.rect(f"m:kept{v}", (x, track.bottom + 5, 1, 4), DIM)
+                c.text(f"mt:kept{v}", x, track.bottom + 14, str(v), 7.5, SOFT, "center")
+        c.rect("m:keptall", (track.right, track.bottom + 5, 1, 4), DIM)
+        c.text("mt:keptall", track.right, track.bottom + 14, "all", 7.5, SOFT, "center")
 
     def own(self, s, track):
         """A gap in the track where the window's own frequencies begin."""
@@ -744,18 +771,22 @@ class Status(Piece):
     """The last line: what the last action said, or how the plot was computed."""
     name = "status"
 
+    def signature(self, *what):
+        return (*what, id(self.controls.s.archive), self.controls.s.kept is None)
+
     def draw(self, message, how, layout, fps, helping):
         c, at = self.canvas, self.at
         boxes = at.controls(self.controls.s)
         c.rect("rule", (0, at.status, at.w, 1), BORDER, 1)
         c.rect("ground", (0, at.status, at.w, at.h - at.status), BACKGROUND, 0)
-        box = boxes["layout"]
+        box, s = boxes["fewer"], self.controls.s
         if message:
             c.text("message", 18, at.status_y, message, 8, TEXT, room=box.x - 24, shorten=True)
         else:
             c.text("how", 18, at.status_y, how, 8, SOFT, room=box.x - 260)
             c.text("fps", box.x - 14, at.status_y, fps, 8, SOFT, "right", 230)
-        self.button("layout", box, f"Layout: {layout}", plain=True)
+        self.button("fewer", box, "Fewer frequencies", s.kept is not None, not fewer.refusal(s.archive), plain=True, lit=COORDINATE["frequency"])
+        self.button("layout", boxes["layout"], f"Layout: {layout}", plain=True)
         self.button("save", boxes["save"], "Save PNG", plain=True)
         self.button("help", boxes["help"], "Shortcuts", helping)
 

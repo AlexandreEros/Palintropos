@@ -189,7 +189,7 @@ class Frames:
         return (lo, hi) if np.isfinite(lo) and np.isfinite(hi) else None
 
     def limits_for(self, sel, now):
-        """sweep: limits over the whole range of the slice on the track, recomputed when the
+        """Those of the saved states where the run is rebuilt from fewer frequencies, so the two compare, but for a frame's own. sweep: limits over the whole range of the slice on the track, recomputed when the
         perspective changes (at once) or another slice's value changes (debounced)."""
         st = self.st
         s, d = st["state"], self.controls.disp()
@@ -204,6 +204,7 @@ class Frames:
             return st["frame_lims"]
         if d["mode"] == "manual":
             return d["manual"]
+        sel = {k: v for k, v in sel.items() if k != "kept"}
         active = s.track
         if active is None and not s.waves and not s.periodic:       # nothing moves: the frame is the whole range, and exact
             return None
@@ -376,7 +377,7 @@ class Frames:
             rgba.get(stream=eng.stream, out=self.hosts[slot], blocking=False)
             eng.lim.get(stream=eng.stream, out=self.host_lims[slot], blocking=False)
             ev = eng.stream.record()
-            flux = st["flux"].at(plan) if lay["cascade"] else None
+            flux = st["flux"].at(plan, s.fewer, s.ranking) if lay["cascade"] else None
         except SelectionError as err:
             st["msg"] = str(err)
             return None

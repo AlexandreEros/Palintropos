@@ -25,8 +25,10 @@ from .cascade import Flux
 from .controls import EDIT_KEYS, KEYS, Controls, session
 from .engine import MAX_LEVELS, Engine
 from .external import SOLVER
+from .fewer import read_kept
 from .figures import NARROW, WIDE, limit_text, with_unit
 from .frames import Frames
+from .kept import ranker
 from .layout import Layout
 from .measure import Measure
 from .state import State
@@ -77,7 +79,7 @@ def run(infos, args: Options, start=0, drive=None, opening=None):
               sweep=None, sweep_key=None, dial=None, dial_key=None, sweep_due=0.0, drag=None, grabbed=None, spin=None, carry=None, frames=[], plot=[0, 0],
               last=time.perf_counter(), dt=0.0, pending=None, msg="", layout_key=None, lay=None, text_at=0.0, globe_at=0.0,
               measure=None, flip_ms=[], draw_ms=[], split=[0, 0, 0, 0],
-              card=card.Card(cp.cuda.Device().pci_bus_id), flight=None, sent=0.0, late=0.0, slow=None, todo=[])
+              card=card.Card(cp.cuda.Device().pci_bus_id), ranker=None, flight=None, sent=0.0, late=0.0, slow=None, todo=[])
 
     def save():
         Path(args.out).mkdir(parents=True, exist_ok=True)
@@ -99,6 +101,9 @@ def run(infos, args: Options, start=0, drive=None, opening=None):
         beside = old is not None and SOLVER in (info.solver, old.archive.solver)      # the pressures of the run are needed
         if beside and not surfaces.refusal(old.archive, "temperature"):
             old.learn("pressure", st["eng"])
+        if st["ranker"] is not None:
+            st["ranker"].stop()
+            st["ranker"] = None
         if st["arch"] is not None:
             st["eng"] = st["layer"] = st["flux"] = None    # the layer holds the engine, the flux the states
             st["arch"].free()
@@ -123,8 +128,26 @@ def run(infos, args: Options, start=0, drive=None, opening=None):
         st["plot"] = [0, 0]                    # the lines are drawn by the engine of the run
         st["pending"] = None
         st["layout_key"] = None
+        if old is None and opening is not None and opening.frequencies:
+            st["msg"] = controls.keep_few(read_kept(opening.frequencies))
         st["sweep"] = st["sweep_key"] = st["dial"] = st["dial_key"] = None
         win.set_caption(f"Palintropos viewer · {info.label} · {st['arch'].nbytes / 2**20:.0f} MiB on the GPU")
+
+    def rank():
+        """Rank the frequencies of the run; the window goes on, and :func:`ranked` takes them when they are there."""
+        if st["ranker"] is None or st["ranker"].error:
+            st["ranker"] = ranker(st["eng"])
+            st["ranker"].start()
+
+    def ranked():
+        r, s = st["ranker"], st["state"]
+        if r is None or s.ranking is not None or r.is_alive():
+            return
+        if r.ranking is not None:
+            s.ranking = r.ranking
+            controls.ranked()
+        elif s.kept is not None:
+            s.kept, st["msg"] = None, r.error
 
     def arrived():
         """Whether the last frame started is finished. The window waits for it only briefly at a time, so its
@@ -144,7 +167,7 @@ def run(infos, args: Options, start=0, drive=None, opening=None):
 
     controls = Controls(st, SimpleNamespace(
         open_archive=in_turn(open_archive), ready=arrived, log_ps=lambda: st["eng"].log_ps(),
-        level_geopotential=lambda: st["eng"].level_geopotential(), rearrange=in_turn(rearrange), save=save,
+        level_geopotential=lambda: st["eng"].level_geopotential(), rearrange=in_turn(rearrange), save=save, rank=rank,
         toggle_help=toggle_help, set_layout=in_turn(lambda name: st["eng"].set_layout(name, st["state"].q)),
         quit=pyglet.app.exit))
     frames = Frames(st, controls, int(at.plot.w), int(at.plot.h))
@@ -252,6 +275,7 @@ def run(infos, args: Options, start=0, drive=None, opening=None):
         while ready and st["todo"]:
             job, args = st["todo"].pop(0)
             job(*args)
+        ranked()
         if ready:
             fit()
         if ready and st["pending"] is None:
@@ -360,6 +384,8 @@ def run(infos, args: Options, start=0, drive=None, opening=None):
     if args.measure:
         st["measure"] = Measure(args, st, open_archive, win, pyglet)
     pyglet.app.run(interval=0 if args.fps <= 0 else 1.0 / args.fps)
+    if st["ranker"] is not None:
+        st["ranker"].stop()
     res = st["measure"].results if st["measure"] is not None else None
     win.close()
     if st["late"] > card.LATE and not st["flight"].done:

@@ -34,9 +34,9 @@ BEFORE = {"arch_prev": (None, "arch_prev"), "arch_next": (None, "arch_next"), "l
           **{f"vertical:{v}": ("at:vertical", f"vertical:{v}") for v in ("σ", "pressure", "height", "depth")},
           **{f"c:{c}": (None, f"c:{c}") for c in COORDS}, **{f"r:{c}:{b}": (f"at:{c}", f"e:{c}:{b}") for c in COORDS for b in ROLE_BUTTONS},
           **{f"q:{q.id}": ("quantity", f"q:{q.id}") for q in QUANTITIES.values() if q.listed and q.id != "free_surface_geopotential" and q.id not in TWINS.values()}}
-#: the keys its on_key_press handled, with Z for the vertical coordinate, X for the zonal anomaly, J for other lines, F for frequency, T for its trend and U for the panel, and the label of each on its tag
+#: the keys its on_key_press handled, with Z for the vertical coordinate, X for the zonal anomaly, J for other lines, F for frequency, T for its trend, Y for fewer frequencies and U for the panel, and the label of each on its tag
 KEYS_BEFORE = dict(T="T", SPACE="Space", LEFT="←", RIGHT="→", UP="↑↓", DOWN="↑↓", PLUS="+", EQUAL="+", NUM_ADD="+", MINUS="−",
-                   NUM_SUBTRACT="−", ESCAPE="Esc", **{k: k for k in "QAINKWRVCOMBPDEGLSHZFUXJ"})
+                   NUM_SUBTRACT="−", ESCAPE="Esc", **{k: k for k in "QAINKWRVCOMBPDEGLSHZFUXJY"})
 
 
 def states():
@@ -92,15 +92,23 @@ def overlaps(boxes, gap=-0.5):
 def test_controls_are_inside_the_window_and_apart(size, open):
     at = Layout(*size)
     for s in itertools.islice(states(), 0, None, 1 if size == SMALLEST else 5):
-        at.arrange(s, open)
-        boxes = {**at.controls(s), "plot": at.plot, "colours": at.bar, **{f"slider {k}": b for k, b in at.sliders(s).items()}}
-        if open:
-            boxes.update(globe=at.globe)
-            assert at.panel.holds(at.globe.x, at.globe.y) and at.panel.holds(at.orbit.right, at.orbit.bottom)
-            assert not at.globe.meets(at.orbit) and not at.sky.meets(at.orbit, -1)
-        for k, b in boxes.items():
-            assert b.w > 0 and b.h > 0 and 0 <= b.x and b.right <= at.w and 0 <= b.y and b.bottom <= at.h, (k, b)
-        assert not overlaps(boxes)
+        boxes_of(at, s, open)
+        s.kept, s.ranking = 2, SimpleNamespace(most=4011)          # and with the row for fewer frequencies
+        assert {"slider kept", "whole:kept"} <= set(boxes_of(at, s, open))
+
+
+def boxes_of(at, s, open):
+    """Every control of the state ``s``, each found to lie inside the window and apart from the others."""
+    at.arrange(s, open)
+    boxes = {**at.controls(s), "plot": at.plot, "colours": at.bar, **{f"slider {k}": b for k, b in at.sliders(s).items()}}
+    if open:
+        boxes.update(globe=at.globe)
+        assert at.panel.holds(at.globe.x, at.globe.y) and at.panel.holds(at.orbit.right, at.orbit.bottom)
+        assert not at.globe.meets(at.orbit) and not at.sky.meets(at.orbit, -1)
+    for k, b in boxes.items():
+        assert b.w > 0 and b.h > 0 and 0 <= b.x and b.right <= at.w and 0 <= b.y and b.bottom <= at.h, (k, b)
+    assert not overlaps(boxes)
+    return boxes
 
 
 def test_a_menu_is_inside_the_window_and_its_parts_apart():
@@ -267,6 +275,8 @@ def test_limits_are_written_without_e(v, e, text):
 
 def test_ticks_and_units():
     assert [t for _, t in display.value_ticks(-4.5e-5, 4.5e-5, 400, e=-5)] == ["−4", "−2", "0", "2", "4"]
+    assert [t for _, t in display.value_ticks(1.10170e5, 1.10330e5, 400, e=5)] == [f"{k / 1e4:.4f}" for k in range(11018, 11034, 2)], "no exponent in a narrow range"
+    assert [t for _, t in display.value_ticks(0.09553, 0.09587, 400)] == ["0.0956", "0.0957", "0.0958"]
     assert [t for _, t in display.log_ticks(-6, 2, 300)] == ["10⁻⁶", "10⁻⁵", "10⁻⁴", "0.001", "0.01", "0.1", "1", "10",
                                                              "100"]
     assert [t for _, t in contours.bar_ticks((-40, 60, 7.5), 375)] == ["−30", "−15", "0", "15", "30", "45", "60"]

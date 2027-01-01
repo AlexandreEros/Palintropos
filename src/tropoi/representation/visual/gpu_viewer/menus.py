@@ -10,6 +10,7 @@ import textwrap
 from dataclasses import dataclass
 
 from . import dimensions as dim
+from . import fewer
 from .catalog import QUANTITIES
 from .controls import LIMIT_MODES
 from .figures import limit_text, unit_text
@@ -197,6 +198,11 @@ def _coordinate(out, controls, c, boxes, rows):
             out.text("Positive frequency: the wave travels eastward (E). Negative: westward (W). Order m is never negative here.")
         else:
             out.text("At one place an oscillation has no direction of travel, so its frequency has no sign. Coefficients have one.")
+    if c in ("time", "frequency"):
+        why = fewer.refusal(s.archive)
+        out.row(("fewer", 250, Button("Keep only the strongest frequencies", s.kept is not None, not why, COORDINATE["frequency"])))
+        if why:
+            out.text(f"Fewer frequencies: {why}.", DIM)
     if c == "time":
         out.head("Written in")
         _units(out, s)

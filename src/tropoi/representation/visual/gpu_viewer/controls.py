@@ -14,7 +14,7 @@ from dataclasses import replace
 import numpy as np
 
 from . import dimensions as dim
-from . import drops, globe, overlays
+from . import drops, fewer, globe, overlays
 from .catalog import QUANTITIES, unavailable
 from .figures import exponent, limit_text, scaled
 from .overlays import CHOICES, OPEN, CLOSED, SIDES, STREAMLINES
@@ -25,6 +25,7 @@ from .wording import found, outcome, point_text
 
 LIMIT_MODES = ("sweep", "frame", "manual")
 CARRY = 4                      # pixels a pressed label moves before it is dragged
+FEW = 2                        # frequencies kept at first: on a planet with seasons and days, mostly these two
 FIELDS = dict(lo="min", hi="max", step="interval")
 #: pyglet's name of each key -> the command it gives (a method of Controls); Shift reverses Q and A
 #: and makes a step ten times as long
@@ -33,9 +34,9 @@ KEYS = dict(SPACE="do_play", RIGHT="do_step_on", LEFT="do_step_back", UP="do_sel
             R="do_whole_range", V="do_sigma_scale", C="do_contours", O="do_lines", M="do_smooth",
             B="do_whole_band", J="do_which_lines", P="do_mass", D="do_domain", F="do_frequency", Z="do_vertical", E="do_phase", G="do_log", L="do_layout",
             PLUS="do_faster", EQUAL="do_faster", NUM_ADD="do_faster", MINUS="do_slower", NUM_SUBTRACT="do_slower",
-            S="do_save", U="do_panel", T="do_detrend", H="do_help", X="do_anomaly", ESCAPE="do_quit")
+            S="do_save", U="do_panel", T="do_detrend", H="do_help", X="do_anomaly", Y="do_fewer", ESCAPE="do_quit")
 #: buttons that do what a key does
-SWITCHES = dict(frequency="do_frequency", detrend="do_detrend", lines="do_lines", smooth="do_smooth", mass="do_mass", anomaly="do_anomaly", log="do_log", sigma="do_sigma_scale",
+SWITCHES = dict(frequency="do_frequency", detrend="do_detrend", fewer="do_fewer", lines="do_lines", smooth="do_smooth", mass="do_mass", anomaly="do_anomaly", log="do_log", sigma="do_sigma_scale",
                 snap="do_snap", other_side="do_other_side", whole_band="do_whole_band", blend="do_blend",
                 faster="do_faster", slower="do_slower", layout="do_layout", panel="do_panel", save="do_save", help="do_help")
 #: what the session holds of the window itself: the open menu, the text the quantities are searched for, whether the panel is
@@ -252,6 +253,33 @@ class Controls:
             return "a mean and a trend are removed from windows of oscillations in time (F)"
         s.detrend = not s.detrend
 
+    def do_fewer(self, shift):
+        """The run rebuilt from its strongest frequencies, or the saved states."""
+        s = self.s
+        if s.kept is not None:
+            s.kept = None
+            return ""
+        return self.keep_few(("count", FEW))
+
+    def keep_few(self, asked):
+        """Rebuild the run from so many frequencies, ("count", n) or ("share", f), once they are ranked."""
+        s = self.s
+        if why := fewer.refusal(s.archive):
+            return f"fewer frequencies: {why}"
+        s.kept, self.st["asked"] = 1, asked
+        if s.ranking is None:
+            self.jobs.rank()
+            return ""
+        return self.ranked()
+
+    def ranked(self):
+        """The ranking is there: keep what was asked for."""
+        s, (kind, v) = self.s, self.st["asked"]
+        if s.kept is not None:
+            s.kept = min(max(round(v * s.ranking.most), 1) if kind == "share" else v, s.ranking.most)
+            self.changed()
+        return ""
+
     def do_phase(self, shift):
         """The next value; with shift the signal, and back to the amplitudes it is made of."""
         s = self.s
@@ -336,6 +364,8 @@ class Controls:
         elif kind in ("step_on", "step_back"):
             if s.base is not None and s.scalar(s.base):
                 s.step(s.base, 1 if kind == "step_on" else -1, self.blending())
+        elif k == "whole:kept":
+            s.kept = None
         elif k == "whole:window":
             s.window = None
         elif what in s.band:                   # all degrees, or all orders
@@ -637,6 +667,9 @@ class Controls:
         if kind == "window":
             s.set_window(f)
             st["sweep_due"] = time.perf_counter() + 0.2
+            return self.changed()
+        if kind == "kept":
+            s.set_kept(f)
             return self.changed()
         c = c or s.base                        # the timeline's own slider
         if c is None:

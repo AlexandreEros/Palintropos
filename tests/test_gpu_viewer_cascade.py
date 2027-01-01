@@ -230,5 +230,5 @@ def test_another_level_ends_the_work_on_the_one_before(arch):
     flux = cascade.Flux(arch)
     flux.at(plan())
     old = np.full((5, arch.L + 1), np.nan)
-    flux.go(flux.packed(slice(None), ((1, 1.0),)), ((1, 1.0),), old, np.zeros(5, bool), 0)
+    flux.go(flux.packed(slice(None), ((1, 1.0),)), old, np.zeros(5, bool), 0)
     assert np.isnan(old).all()

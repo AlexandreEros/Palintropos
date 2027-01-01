@@ -96,6 +96,9 @@ flowchart LR
     subgraph g_tropoi_orepresentation_ovisual_ogpu__viewer_oexternal["representation.visual.gpu#95;viewer.external"]
         n_tropoi_orepresentation_ovisual_ogpu__viewer_oexternal_odescribe__external["describe#95;external()"]
     end
+    subgraph g_tropoi_orepresentation_ovisual_ogpu__viewer_ofewer["representation.visual.gpu#95;viewer.fewer"]
+        n_tropoi_orepresentation_ovisual_ogpu__viewer_ofewer_oread__kept["read#95;kept()"]
+    end
     subgraph g_tropoi_orepresentation_ovisual_ogpu__viewer_ofigures["representation.visual.gpu#95;viewer.figures"]
         n_tropoi_orepresentation_ovisual_ogpu__viewer_ofigures_olatitude__text["latitude#95;text()"]
         n_tropoi_orepresentation_ovisual_ogpu__viewer_ofigures_olimit__text["limit#95;text()"]
@@ -117,6 +120,10 @@ flowchart LR
         n_tropoi_orepresentation_ovisual_ogpu__viewer_oglobe_oscene["scene()"]
         n_tropoi_orepresentation_ovisual_ogpu__viewer_oglobe_ostar["star()"]
         n_tropoi_orepresentation_ovisual_ogpu__viewer_oglobe_ounder["under()"]
+    end
+    subgraph g_tropoi_orepresentation_ovisual_ogpu__viewer_okept["representation.visual.gpu#95;viewer.kept"]
+        n_tropoi_orepresentation_ovisual_ogpu__viewer_okept_o__Ranker{{"#95;Ranker"}}
+        n_tropoi_orepresentation_ovisual_ogpu__viewer_okept_oranker["ranker()"]
     end
     subgraph g_tropoi_orepresentation_ovisual_ogpu__viewer_olaunch["representation.visual.gpu#95;viewer.launch"]
         n_tropoi_orepresentation_ovisual_ogpu__viewer_olaunch_olaunch["launch()"]
@@ -258,6 +265,7 @@ flowchart LR
     n_tropoi_orepresentation_ovisual_ogpu__viewer_oglobe_ounder --> n_tropoi_orepresentation_ovisual_ogpu__viewer_oglobe_o__ball
     n_tropoi_orepresentation_ovisual_ogpu__viewer_oglobe_ounder --> n_tropoi_orepresentation_ovisual_ogpu__viewer_oglobe_oplace
     n_tropoi_orepresentation_ovisual_ogpu__viewer_oglobe_ounder --> n_tropoi_orepresentation_ovisual_ogpu__viewer_oglobe_oscale
+    n_tropoi_orepresentation_ovisual_ogpu__viewer_okept_oranker -->|instantiate| n_tropoi_orepresentation_ovisual_ogpu__viewer_okept_o__Ranker
     n_tropoi_orepresentation_ovisual_ogpu__viewer_olaunch_olaunch -->|instantiate| n_tropoi_orepresentation_ovisual_ogpu__viewer_oarchive_oSearch
     n_tropoi_orepresentation_ovisual_ogpu__viewer_olaunch_olaunch --> n_tropoi_orepresentation_ovisual_ogpu__viewer_oarchive_ocandidates
     n_tropoi_orepresentation_ovisual_ogpu__viewer_olaunch_olaunch --> n_tropoi_orepresentation_ovisual_ogpu__viewer_oarchive_odescribe
@@ -298,11 +306,13 @@ flowchart LR
     n_tropoi_orepresentation_ovisual_ogpu__viewer_owindow_orun -->|instantiate| n_tropoi_orepresentation_ovisual_ogpu__viewer_ocontrols_oControls
     n_tropoi_orepresentation_ovisual_ogpu__viewer_owindow_orun --> n_tropoi_orepresentation_ovisual_ogpu__viewer_ocontrols_osession
     n_tropoi_orepresentation_ovisual_ogpu__viewer_owindow_orun -->|instantiate| n_tropoi_orepresentation_ovisual_ogpu__viewer_oengine_oEngine
+    n_tropoi_orepresentation_ovisual_ogpu__viewer_owindow_orun --> n_tropoi_orepresentation_ovisual_ogpu__viewer_ofewer_oread__kept
     n_tropoi_orepresentation_ovisual_ogpu__viewer_owindow_orun --> n_tropoi_orepresentation_ovisual_ogpu__viewer_ofigures_olimit__text
     n_tropoi_orepresentation_ovisual_ogpu__viewer_owindow_orun --> n_tropoi_orepresentation_ovisual_ogpu__viewer_ofigures_owith__unit
     n_tropoi_orepresentation_ovisual_ogpu__viewer_owindow_orun -->|instantiate| n_tropoi_orepresentation_ovisual_ogpu__viewer_oframes_oFrames
     n_tropoi_orepresentation_ovisual_ogpu__viewer_owindow_orun --> n_tropoi_orepresentation_ovisual_ogpu__viewer_oglobe_oscene
     n_tropoi_orepresentation_ovisual_ogpu__viewer_owindow_orun --> n_tropoi_orepresentation_ovisual_ogpu__viewer_oglobe_ounder
+    n_tropoi_orepresentation_ovisual_ogpu__viewer_owindow_orun --> n_tropoi_orepresentation_ovisual_ogpu__viewer_okept_oranker
     n_tropoi_orepresentation_ovisual_ogpu__viewer_owindow_orun -->|instantiate| n_tropoi_orepresentation_ovisual_ogpu__viewer_olayout_oLayout
     n_tropoi_orepresentation_ovisual_ogpu__viewer_owindow_orun -->|instantiate| n_tropoi_orepresentation_ovisual_ogpu__viewer_omeasure_oMeasure
     n_tropoi_orepresentation_ovisual_ogpu__viewer_owindow_orun --> n_tropoi_orepresentation_ovisual_ogpu__viewer_omenus_osheet
@@ -331,6 +341,7 @@ flowchart LR
     class n_tropoi_orepresentation_ovisual_ogpu__viewer_odimensions_opart truncated
     class n_tropoi_orepresentation_ovisual_ogpu__viewer_oengine_oEngine_o____init____ truncated
     class n_tropoi_orepresentation_ovisual_ogpu__viewer_oframes_oFrames_o____init____ truncated
+    class n_tropoi_orepresentation_ovisual_ogpu__viewer_okept_o__Ranker truncated
     class n_tropoi_orepresentation_ovisual_ogpu__viewer_olayout_oLayout_o____init____ truncated
     class n_tropoi_orepresentation_ovisual_ogpu__viewer_omeasure_oMeasure_o____init____ truncated
     class n_tropoi_orepresentation_ovisual_ogpu__viewer_omenus_oSheet truncated

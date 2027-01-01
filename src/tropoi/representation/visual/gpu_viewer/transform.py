@@ -265,7 +265,7 @@ class _Values(_Source):
                 raise SelectionError(f"{q.name}: the {g.array} array does not fit in this GPU's memory")
             t, *at = (plan.index[c] for c in ("time", "vertical", "latitude", "longitude"))
             at = [cp.asarray(i) for i in at]
-            chunks, count = (lambda t0, nt: eng._native(g, *held, t[t0:t0 + nt], *at, plan.anomaly)), t.size
+            chunks, count = (lambda t0, nt: eng._nodes(g, *held, t[t0:t0 + nt], *at, plan.anomaly)), t.size
             size = int(np.prod([i.size for i in at]))
             per = 4 * (size if not plan.anomaly else at[0].size * at[1].size * held[0].shape[-1]) * len(g.planes)
         else:
@@ -273,7 +273,7 @@ class _Values(_Source):
                 why = surfaces.refusal(info, q.id, kind)
                 if why:
                     raise SelectionError(f"{q.name}: {why}")
-                plan = make_surface_plan(info, sel, (eng.log_ps() if kind == "pressure" else eng.level_geopotential())[2:], points)
+                plan = make_surface_plan(info, sel, eng.level_bounds(kind, sel), points)
                 setups = [eng._setup(p) for p in (*plan.parts, plan.ps, plan.phi, plan.ground) if p is not None]
                 levels = plan.at.size
 
