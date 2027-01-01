@@ -6123,6 +6123,10 @@
         },
         {
           "kind": "method",
+          "name": "seen"
+        },
+        {
+          "kind": "method",
           "name": "states"
         },
         {

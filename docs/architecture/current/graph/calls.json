@@ -13027,6 +13027,11 @@
     },
     {
       "kind": "self",
+      "source": "tropoi.representation.visual.gpu_viewer.transform._Source.seen",
+      "target": "tropoi.representation.visual.gpu_viewer.transform._Source.rows"
+    },
+    {
+      "kind": "self",
       "source": "tropoi.representation.visual.gpu_viewer.transform._Source.transform",
       "target": "tropoi.representation.visual.gpu_viewer.transform._Source.functions"
     },
@@ -13038,7 +13043,7 @@
     {
       "kind": "self",
       "source": "tropoi.representation.visual.gpu_viewer.transform._Source.transform",
-      "target": "tropoi.representation.visual.gpu_viewer.transform._Source.rows"
+      "target": "tropoi.representation.visual.gpu_viewer.transform._Source.seen"
     },
     {
       "kind": "constructor",
@@ -38397,6 +38402,13 @@
       "kind": "method",
       "module": "tropoi.representation.visual.gpu_viewer.transform",
       "qualname": "_Source.rows",
+      "type": "function"
+    },
+    {
+      "id": "tropoi.representation.visual.gpu_viewer.transform._Source.seen",
+      "kind": "method",
+      "module": "tropoi.representation.visual.gpu_viewer.transform",
+      "qualname": "_Source.seen",
       "type": "function"
     },
     {
