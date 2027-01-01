@@ -1,9 +1,11 @@
 """Compact files: a run as a few functions of time (representation/archive/compact.py)."""
 from __future__ import annotations
 
+import json
 import math
 import subprocess
 import sys
+import zipfile
 
 import numpy as np
 import pytest
@@ -125,6 +127,25 @@ def test_more_modes_never_hold_less(run):
     assert made(run, "more-40.trop", modes=40).basis.parts["modes"] < 40
 
 
+@pytest.mark.parametrize("states, orbit, functions, told", [(43, 7, 44, 41), (241, 6, 44, 38)])
+def test_functions_that_the_states_cannot_tell_apart(tmp_path, states, orbit, functions, told):
+    """More functions of the clocks than states; and an orbit of six days, where harmonic 3 of the orbit is also harmonic 1 of the day less 3
+    of the orbit: the 36 states of an orbit have 36 frequencies, with the trend 38 functions."""
+    rng, times = np.random.default_rng(5), np.arange(states) * DAY / 6
+    clocks = [c.clock("solar day", "H", "q", DAY, 0.0, times, DAY / 6), c.clock("orbit", "M", "p", orbit * DAY, 0.0, times, DAY / 6)]
+    basis = c._Basis(times, clocks, 2)
+    F = rng.standard_normal((basis.count, ROWS, DEGREE.size)) + 0j
+    F[:, :2 * K, DEGREE == 0] = 0
+    x = np.einsum("tj,jrk->trk", basis.smooth(times), F).astype(np.complex64)
+    write(tmp_path / "short.trop", x, np.ones((states, 6, 8), np.float32), times)
+    said = []
+    meta = c.compact(tmp_path / "short.trop", tmp_path / "out.trop", clocks=clocks, variance=VARIANCE, modes=0, log=said.append)
+    assert basis.count == functions and meta["temporal"]["told_apart"] == told and any("told apart" in s for s in said)
+    assert min(meta["left_out"]["held"].values()) > 1 - 1e-8
+    with c._Compact(tmp_path / "out.trop") as f:
+        assert np.allclose(rebuilt(f), x, atol=1e-3 * np.abs(x).max()) and np.abs(f.fields()).max() < 10 * np.abs(F).max()
+
+
 def test_first_and_last_state_are_exact(run):
     f = made(run, "none.trop", modes=0)
     y = rebuilt(f)
@@ -181,6 +202,11 @@ def test_readers_of_capsules_refuse_it_by_name_and_the_run_is_untouched(run):
     assert f.metadata["parent"]["sha256"] == before == c._digest(run["path"])
     with pytest.raises(TropError, match="compact file.*toy.trop"):
         Trop(f.path)
+    nameless = f.path.with_name("nameless.trop")
+    with zipfile.ZipFile(nameless, "w") as z:
+        z.writestr("trop.json", json.dumps({"format": c.FORMAT}))
+    with pytest.raises(TropError, match="give the run it was made from$"):
+        Trop(nameless)
     with pytest.raises(TropError, match="holds no states"):
         f.frames("atmosphere")
     with pytest.raises(FileExistsError):
@@ -190,7 +216,6 @@ def test_readers_of_capsules_refuse_it_by_name_and_the_run_is_untouched(run):
 
 def test_damage_is_found(run, tmp_path):
     import shutil
-    import zipfile
     f = made(run, "three.trop", modes=3)
     bad = tmp_path / "bad.trop"
     with zipfile.ZipFile(f.path) as a, zipfile.ZipFile(bad, "w") as b:

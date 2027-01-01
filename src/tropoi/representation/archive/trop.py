@@ -177,8 +177,10 @@ class Trop:
             found = self.metadata.get("format") if isinstance(self.metadata, dict) else None
             self.close()
             if str(found).startswith("palintropos.compact/"):
+                parent = self.metadata.get("parent")
+                name = parent.get("file") if isinstance(parent, dict) else None
                 raise TropError(f"{path} is a compact file, which holds functions of time and no saved states: 'tropoi viewer' shows it; "
-                                f"for anything else give the run it was made from, {self.metadata['parent']['file']}")
+                                f"for anything else give the run it was made from{f', {name}' if name else ''}")
             raise TropError(f"{path}: format {found!r} is not {self.FORMAT!r}, the one this "
                             "version reads")
         self.arrays = self.metadata["arrays"]

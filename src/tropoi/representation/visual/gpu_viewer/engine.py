@@ -2122,6 +2122,10 @@ class Engine:
         where these are many, no bound at all, and every level is read."""
         if "phases" in sel["time"]:            # of no saved state: every level is read
             return tuple(np.full((1,) if kind == "pressure" else (1, self.info.nlev), v) for v in (-np.inf, np.inf))
+        if self.info.basis is not None and sel["time"]["role"] == "fixed" and float(sel["time"]["index"]) % 1:
+            # the clocks between two states can go beyond both: every level is read
+            shape = (self.info.times.size,) if kind == "pressure" else (self.info.times.size, self.info.nlev)
+            return np.full(shape, -np.inf), np.full(shape, np.inf)
         if not self.few:
             return (self.log_ps() if kind == "pressure" else self.level_geopotential())[2:]
         t, S = sel["time"], self.info.times.size

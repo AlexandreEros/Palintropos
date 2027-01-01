@@ -17,6 +17,7 @@ import cupy as cp
 import numpy as np
 from check_kept import LAT, LON, PRESSURE, plots
 
+from tropoi.representation.visual.gpu_viewer import transform
 from tropoi.representation.visual.gpu_viewer.archive import GpuArchive
 from tropoi.representation.visual.gpu_viewer.catalog import QUANTITIES, SelectionError, available
 from tropoi.representation.visual.gpu_viewer.engine import Engine
@@ -81,11 +82,17 @@ def check_compact(info, log):
     eng, other = Engine(arch), Engine(twin)
     if "ln_ps" in info.fields:
         PRESSURE[0] = 0.5 * float(np.exp(twin.A[0, info.fields["ln_ps"]["row0"], 0].real.get() / np.sqrt(4 * np.pi)))
+    between = np.random.default_rng(9).choice(info.times.size - 1, AT, replace=False) + 0.5
     clocks = {c.name: np.random.default_rng(k).random(AT) for k, c in enumerate(info.basis.clocks)}
     log(f"{info.basis.count} functions of time ({arch.A.nbytes / 2**20:.1f} MiB) against {n} states ({twin.A.nbytes / 2**20:.1f} MiB)")
     compare(info, eng, other, twin, n, log)
+    bounded(info, eng, log)
+    del other, twin
+    twin = stacked(arch, np.concatenate([info.basis.between(x) for x in between]), 1e3 * info.times[-1] * np.arange(AT))
+    log(f"at {AT} times between two states:")
+    compare(info, eng, Engine(twin), twin, None, log, between=between)
     if clocks:
-        del other, twin
+        del twin
         twin = stacked(arch, info.basis.at_phases(clocks), 1e3 * info.times[-1] * np.arange(AT))         # so far apart that no change in time is taken
         log(f"at {AT} phases of " + " and ".join(clocks) + ":")
         compare(info, eng, Engine(twin), twin, None, log, clocks)
@@ -100,24 +107,49 @@ def at_phases(q, info, clocks):
             yield name, sel, {**sel, "time": dict({k: v for k, v in t.items() if k in ("role", "op")}, phases=phases)}, points
 
 
-def compare(info, eng, other, twin, n, log, clocks=None):
+def halfway(q, info, between):
+    """The same at times between two saved states, which the clocks can carry beyond both. Not of gridded quantities, which show the nearest saved
+    state, nor of w, whose change in time these states without neighbours do not have."""
+    if q.grid is not None or q.id == "vertical_velocity":
+        return
+    for name, sel, points in plots(info, q, AT):
+        t = sel["time"]
+        if "frequency" not in sel and t["role"] == "fixed":
+            yield name, sel, {**sel, "time": dict(t, index=between[int(t["index"])])}, points
+
+
+def bounded(info, eng, log):
+    """A transform in time in blocks of windows and frequencies, against the same with that of the functions of time held whole."""
+    q, n = next(q for q in available(info) if q.id in ("temperature", "zeta", "phi")), info.times.size
+    v = dict(role="fixed", level=info.on(q).nlev // 2) if q.levels and info.on(q).nlev else dict(role="none")
+    sel = dict(quantity=q.id, vertical=v, window=max(n // 4, 8), time=dict(role="x"), frequency=dict(role="y"), value="power",
+               latitude=dict(role="fixed", value=40.0), longitude=dict(role="reduce", op="mean"))
+    got, most = [], transform.KEPT
+    for transform.KEPT in (1 << 40, 0):
+        eng.memo.clear()
+        got.append(eng.fetch(eng.evaluate(sel, {})[0]).astype(np.float64))
+    transform.KEPT = most
+    log(f"power by time and frequency, in blocks and held whole: largest difference {np.nanmax(np.abs(got[1] - got[0])) / np.nanmax(np.abs(got[0])):.1e} of the largest value")
+
+
+def compare(info, eng, other, twin, n, log, clocks=None, between=None):
     worst, count, refused = {}, 0, {}
     for q in available(info):
         S = twin.info.on(q).times.size
         S -= S == n                        # a change in time at the last state held would be of one side only
-        if clocks and S != AT:             # samples of its own, on no clock
+        if (clocks or between is not None) and S != AT:             # samples of its own, on no clock
             continue
-        for name, sel, mine, points in at_phases(q, twin.info, clocks) if clocks else ((a, b, b, c) for a, b, c in (*plots(twin.info, q, S), *more(q, twin.info, S))):
+        for name, sel, mine, points in at_phases(q, twin.info, clocks) if clocks else halfway(q, twin.info, between) if between is not None else ((a, b, b, c) for a, b, c in (*plots(twin.info, q, S), *more(q, twin.info, S))):
             try:
                 want = other.fetch(other.evaluate(sel, points)[0]).astype(np.float64)
             except (SelectionError, KeyError, ValueError) as err:
                 refused[name] = refused.get(name, 0) + 1
                 try:
-                    eng.evaluate(mine, points)
+                    eng.evaluate(mine, points, between is not None)
                 except (SelectionError, KeyError, ValueError):
                     continue
                 raise AssertionError(f"{q.id}, {name}: shown of a compact file and refused of a run ({err})") from err
-            got = eng.fetch(eng.evaluate(mine, points)[0]).astype(np.float64)
+            got = eng.fetch(eng.evaluate(mine, points, between is not None)[0]).astype(np.float64)
             assert np.array_equal(np.isnan(got), np.isnan(want)), (q.id, name)
             if sel.get("value") in ("amplitude", "coherence") and len(want) == 2:       # magnitude and phase, which has no scale: as complex numbers
                 got, want = (v[0] * np.exp(1j * np.radians(v[1])) for v in (got, want))

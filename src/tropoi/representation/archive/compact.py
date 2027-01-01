@@ -47,6 +47,7 @@ QUIET = 0.02                   # what rounding may add to the variance left out,
 MODES, HARMONICS, SLOW = 200, 3, 2
 SPARE, PASSES = 20, 2          # of the randomized search for the modes: more directions than are kept, and passes over the run
 LARGEST = 2 ** 30              # integer a number is stored as
+ALIKE = 1e-6                   # of the largest singular value of the functions: below it, single precision does not tell them apart
 BLOCK = 256                    # states packed at once
 
 
@@ -297,8 +298,15 @@ def compact(source, out, *, clocks, variance, modes=MODES, slow=SLOW, invocation
         basis = _Basis(times, clocks, slow)
         B = basis.smooth(times)
         norm = np.linalg.norm(B, axis=0)
-        span, upper = np.linalg.qr(B / norm * keep[:, None])
-        condition = float(np.linalg.cond(upper))
+        # least squares by singular values: where two functions are one at these states, or are more than the states, single precision cannot
+        # tell them apart, and the smallest coefficients that give the states are taken
+        span, sizes, turn = np.linalg.svd(B / norm * keep[:, None], full_matrices=False)
+        told = sizes > ALIKE * sizes[0]
+        span, sizes, turn = span[:, told], sizes[told], turn[told]
+        condition = float(sizes[0] / sizes[-1])
+        if sizes.size < norm.size:
+            log(f"only {sizes.size} of the {norm.size} functions of the clocks and the trend can be told apart at these {S} states: "
+                "their sum is that of the run, the share of each harmonic is not known")
         span32, used = span.astype(np.float32), keep[:, None]
         total = {name: 0.0 for name in variance}
         for r in range(R):
@@ -315,7 +323,7 @@ def compact(source, out, *, clocks, variance, modes=MODES, slow=SLOW, invocation
         log(f"finding {modes} modes beside {basis.count} functions: " + ", ".join(["mean", *(c.name for c in clocks), "trend"]))
         U = _modes(rows, modes, keep, span32)
         # the fields, scaled: each is of a function of unit length, so its squares are shares of variance
-        unit = np.concatenate([np.linalg.solve(upper, span.T), U.T]).astype(np.float32)          # least squares
+        unit = np.concatenate([(turn.T / sizes) @ span.T, U.T]).astype(np.float32)
         functions = np.concatenate([B / norm, U], axis=1).astype(np.float32)
         F = np.empty((functions.shape[1], R, degree.size), np.complex64)
         for r in range(R):
@@ -375,7 +383,7 @@ def compact(source, out, *, clocks, variance, modes=MODES, slow=SLOW, invocation
                 parent=dict(file=source.name, sha256=_digest(source), bytes=source.stat().st_size, format=run.metadata["format"],
                             invocation=run.metadata.get("invocation")),
                 made_by=dict(invocation=list(invocation or ()), quiet=QUIET, modes=int(U.shape[1])),
-                temporal=dict(clocks=[asdict(c) for c in clocks], slow=slow, exact=exact.tolist(), parts=whole.parts, condition=condition),
+                temporal=dict(clocks=[asdict(c) for c in clocks], slow=slow, exact=exact.tolist(), parts=whole.parts, condition=condition, told_apart=int(sizes.size)),
                 l_max=L, left_out=left)
             zipped.writestr(METADATA, json.dumps(_strict(metadata), indent=1, allow_nan=False))
             zipped.close()

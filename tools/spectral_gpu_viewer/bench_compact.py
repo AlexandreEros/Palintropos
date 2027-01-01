@@ -13,12 +13,13 @@ import time
 
 import numpy as np
 
-AGAIN = 8                          # repetitions, of which the median is given
+AGAIN = 8                          # repetitions, of which the median is given; a spectrum in time is followed once by that of another quantity
 
 
 def used() -> int:
-    """MiB in use on the GPU, by its driver."""
-    return int(subprocess.run(["nvidia-smi", "--query-gpu=memory.used", "--format=csv,noheader,nounits"], capture_output=True, text=True, check=True).stdout.split()[0])
+    """MiB in use on the GPU that CuPy uses, by its driver."""
+    import cupy as cp
+    return int(subprocess.run(["nvidia-smi", "--id=" + cp.cuda.Device().pci_bus_id, "--query-gpu=memory.used", "--format=csv,noheader,nounits"], capture_output=True, text=True, check=True).stdout.split()[0])
 
 
 def process(field) -> int:

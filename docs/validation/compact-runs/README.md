@@ -85,7 +85,7 @@ adapts to the weather, and storing what is left out. Without the last, a compact
 ## Checks
 
 `tools/spectral_gpu_viewer/run.sh compact` sums the states of a compact file in double precision, holds them as any run's are, and
-compares every kind of plot, among them bands of frequency, signals, coherence and phases of the clocks. 1251 plots of [Mars](raw/check-mars-200-modes.txt), and of
+compares every kind of plot, among them bands of frequency, signals, coherence, times between two states and phases of the clocks. 1489 plots of [Mars](raw/check-mars-200-modes.txt), and of
 [Ben 2 and Williamson 5](raw/check-ben2-3d-and-w5.txt), differ by at most 7 × 10⁻⁴ of their largest value (coherence and weak oscillations of
 surface pressure) and mostly by 10⁻⁶. So what the viewer shows is what the file holds, and the errors above are the file's.
 

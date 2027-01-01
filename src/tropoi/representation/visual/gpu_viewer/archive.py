@@ -491,12 +491,14 @@ class GpuArchive:
             log(f"{name}: {S} samples, {nbytes / 2**20:.1f} MiB float32")
         cp.cuda.Device().synchronize()
 
-    def states(self, row, first=0, end=None) -> np.ndarray:
-        """(state, coefficient) of one row of the saved states ``first`` to ``end``, in the computer's memory."""
+    def states(self, row, first=0, end=None, functions=None) -> np.ndarray:
+        """(state, coefficient) of one row of the saved states ``first`` to ``end``, in the computer's memory. Of a compact file also of states
+        that were not saved, by their ``functions`` of time (state, function)."""
         if self.info.basis is None:
             return self.A[first:end, row].get()
         F = np.ascontiguousarray(self.A[:, row].get())
-        return (self.info.basis.table[first:end] @ F.view(np.float32)).view(np.complex64)
+        table = self.info.basis.table[first:end] if functions is None else np.asarray(functions, dtype=np.float32)
+        return (table @ F.view(np.float32)).view(np.complex64)
 
     @property
     def nbytes(self) -> int:

@@ -23,6 +23,7 @@ from .engine import (CoordPlan, _key, fmax_reduce, fmin_reduce, make_grid_plan, 
                      make_surface_plan, one_meridian)
 
 HOLD = 400 * 2**20             # bytes of synthesised states held at once, at most
+KEPT = 64 * 2**20              # bytes of the transform of a compact file's functions of time that are kept whole
 ROWS = 32 * 2**20              # bytes of the windows' rows on the device at once: longer matrices are sent in blocks
 
 
@@ -163,22 +164,28 @@ class _Source:
 
     def transform(self, ws, fs):
         """(window, frequency, cos or sin, ...) as float32 of the held states."""
-        w, starts, parts = self.w, self.w.places[ws].tolist(), []
-        for B in self.rows(fs) if self.fields is None else ():
-            out = [B @ self.held[s:s + w.n] for s in starts]
-            parts.append((out[0][None] if len(out) == 1 else cp.stack(out)).reshape(len(out), -1, 2, self.first.shape[1]))
-        if self.fields is not None:
-            X = cp.ascontiguousarray(self.functions()[ws, fs])
-            T = (X.reshape(-1, X.shape[3]) @ self.fields).reshape(X.shape[:3] + (-1,))
+        if self.fields is None:
+            T = self.seen(ws, fs)
         else:
-            T = parts[0] if len(parts) == 1 else cp.concatenate(parts, axis=1)
+            nF = 1 if self.value == "signal" else self.w.f.size
+            small = 8 * self.w.starts.size * nF * self.held.shape[1] <= KEPT
+            X = cp.ascontiguousarray(self.functions()[ws, fs] if small else self.seen(ws, fs))
+            T = (X.reshape(-1, X.shape[3]) @ self.fields).reshape(X.shape[:3] + (-1,))
         for k in self.means(fs):
             T[:, k, 0] += self.first
         return T
 
+    def seen(self, ws, fs):
+        """(window, frequency, cos or sin, ...): the held numbers through the windows ``ws`` at the frequencies ``fs``."""
+        w, starts, parts = self.w, self.w.places[ws].tolist(), []
+        for B in self.rows(fs):
+            out = [B @ self.held[s:s + w.n] for s in starts]
+            parts.append((out[0][None] if len(out) == 1 else cp.stack(out)).reshape(len(out), -1, 2, self.held.shape[1]))
+        return parts[0] if len(parts) == 1 else cp.concatenate(parts, axis=1)
+
     def functions(self):
-        """(window, frequency, cos or sin, function): the transform of the functions of time themselves, every window and frequency. Small, and
-        the same for every quantity: the long matrix of the rows is only passed through."""
+        """(window, frequency, cos or sin, function): the transform of the functions of time themselves, every window and frequency, where
+        that is at most KEPT bytes. It is the same for every quantity: the long matrix of the rows is only passed through."""
         eng, w = self.eng, self.w
         key = "functions", self.key, _key(w.states, w.starts)
         T = eng.memo.get(key)
