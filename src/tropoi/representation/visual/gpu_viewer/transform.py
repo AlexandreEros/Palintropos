@@ -164,14 +164,33 @@ class _Source:
     def transform(self, ws, fs):
         """(window, frequency, cos or sin, ...) as float32 of the held states."""
         w, starts, parts = self.w, self.w.places[ws].tolist(), []
-        for B in self.rows(fs):
+        for B in self.rows(fs) if self.fields is None else ():
             out = [B @ self.held[s:s + w.n] for s in starts]
-            if self.fields is not None:
-                out = [T @ self.fields for T in out]
             parts.append((out[0][None] if len(out) == 1 else cp.stack(out)).reshape(len(out), -1, 2, self.first.shape[1]))
-        T = parts[0] if len(parts) == 1 else cp.concatenate(parts, axis=1)
+        if self.fields is not None:
+            X = cp.ascontiguousarray(self.functions()[ws, fs])
+            T = (X.reshape(-1, X.shape[3]) @ self.fields).reshape(X.shape[:3] + (-1,))
+        else:
+            T = parts[0] if len(parts) == 1 else cp.concatenate(parts, axis=1)
         for k in self.means(fs):
             T[:, k, 0] += self.first
+        return T
+
+    def functions(self):
+        """(window, frequency, cos or sin, function): the transform of the functions of time themselves, every window and frequency. Small, and
+        the same for every quantity: the long matrix of the rows is only passed through."""
+        eng, w = self.eng, self.w
+        key = "functions", self.key, _key(w.states, w.starts)
+        T = eng.memo.get(key)
+        if T is None:
+            signal = self.value == "signal"
+            nF, most = 1 if signal else w.f.size, max(1, ROWS // (8 * w.n))
+            T = cp.empty((w.starts.size, nF, 2, self.held.shape[1]), dtype=cp.float32)
+            for a in range(0, nF, most):
+                B = cp.asarray(np.ascontiguousarray(w.rows(self.value, slice(None) if signal else slice(a, min(a + most, nF)))).astype(np.float32)).reshape(-1, w.n)
+                for i, s in enumerate(w.places.tolist()):
+                    T[i, a:a + most] = (B @ self.held[s:s + w.n]).reshape(-1, 2, self.held.shape[1])
+            eng.memo[key] = T
         return T
 
     def rows(self, fs):

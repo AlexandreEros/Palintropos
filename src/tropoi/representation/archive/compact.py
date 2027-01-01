@@ -46,6 +46,7 @@ FORMAT = "palintropos.compact/1"
 QUIET = 0.02                   # what rounding may add to the variance left out, as a share of it
 MODES, HARMONICS, SLOW = 200, 3, 2
 SPARE, PASSES = 20, 2          # of the randomized search for the modes: more directions than are kept, and passes over the run
+LARGEST = 2 ** 30              # integer a number is stored as
 BLOCK = 256                    # states packed at once
 
 
@@ -214,27 +215,31 @@ def _packed(run, degree, order, rows, folder):
 def _modes(rows, count, keep, span, seed=0):
     """(state, mode): the ``count`` orthonormal series that hold most of the remainder of the run outside the columns ``span``, by a
     randomized search (Halko, Martinsson and Tropp 2011, SIAM Review 53, 217). ``rows()`` gives the scaled rows of the state one by
-    one; the states that ``keep`` leaves out (0) have no part in it."""
-    S = keep.size
+    one; the states that ``keep`` leaves out (0) have no part in it. Fewer come back where the remainder has no more."""
+    S, held, n = keep.size, keep > 0, span.shape[1]
     size = min(count + SPARE, int(keep.sum()) - span.shape[1])
     if count < 1 or size < 1:
         return np.zeros((S, 0), np.float32)
 
     def outside(Y):
-        for _ in range(2):
-            Y = Y - span @ (span.T @ Y)
-        return Y
+        """An orthonormal basis of ``Y`` outside ``span``: factored together, so that it is outside even where ``Y`` has fewer directions than
+        columns and the last of them are arbitrary."""
+        Q = np.zeros_like(Y)
+        Q[held] = np.linalg.qr(np.concatenate([span[held], Y[held] - span[held] @ (span[held].T @ Y[held])], axis=1))[0][:, n:]
+        return Q
 
     Y = np.random.default_rng(seed).standard_normal((S, size)).astype(np.float32) * keep[:, None]
     for _ in range(PASSES + 1):
-        Q = np.linalg.qr(outside(Y))[0]
+        Q = outside(Y)
         Y, G = np.zeros_like(Q), np.zeros((size, size))
         for x in rows():
             Z = x.T @ Q
             Y += x @ Z
             G += Z.T @ Z
     # of the last pass: the strongest directions within Q
-    V = np.ascontiguousarray(np.linalg.eigh(G)[1][:, ::-1][:, :count]).astype(np.float32)
+    power, V = np.linalg.eigh(G)
+    some = power[::-1][:count] > 1e-13                 # of a variance: less is the rounding of single precision
+    V = np.ascontiguousarray(V[:, ::-1][:, :count][:, some]).astype(np.float32)
     return np.ascontiguousarray(Q @ V)
 
 
@@ -325,12 +330,14 @@ def compact(source, out, *, clocks, variance, modes=MODES, slow=SLOW, invocation
         step = np.empty(R)
         for name, members in variance.items():
             numbers = sum(int(real[weight[r] > 0].sum()) for r in members)
+            largest = max(float(np.abs(F[:, r].view(np.float32)).max()) for r in members)          # which 32 bits are to hold
             for r in members:
-                step[r] = math.sqrt(12 * QUIET / 2 * remainder[name] / (numbers * F.shape[0]))
+                step[r] = max(math.sqrt(12 * QUIET / 2 * remainder[name] / (numbers * F.shape[0])), largest / LARGEST, 1e-30)
         scaled = F.view(np.float32).reshape(F.shape + (2,)) / step[None, :, None, None].astype(np.float32)
         q_fields = np.rint(scaled).astype(np.int32)
         size = np.sqrt((np.abs(F[len(norm):]) ** 2).sum(axis=(1, 2), dtype=np.float64))                # of each mode, all variances together
         series_step = math.sqrt(12 * QUIET / 2 * min(remainder.values()) / (max(U.shape[1], 1) * S)) / np.maximum(size, 1e-30)
+        series_step = np.maximum(series_step, 1 / LARGEST)
         q_series = np.rint(U / series_step).astype(np.int32)
         back = np.divide(1.0, scale, out=np.zeros_like(scale), where=scale > 0) * step[:, None]
         metadata = {k: run.metadata[k] for k in ("name", "run_id", "model", "solver", "created", "time_units", "configuration", "code",
@@ -455,8 +462,9 @@ def _grid(run, name, planes, member, solved, basis, keep, log) -> dict:
         G = solved @ ((X - first) * keep[:, None])
         E = (X - first) - basis.table[:, :n] @ G
         rest = float((E[keep > 0].astype(np.float64) ** 2).sum())
-        power = (basis.table[:, :n].astype(np.float64) ** 2).sum(axis=0)
+        power = np.maximum((basis.table[:, :n].astype(np.float64) ** 2).sum(axis=0), 1e-12)
         step = np.sqrt(12 * QUIET * max(rest, 1e-12) / (X.shape[1] * n * power))[:, None]
+        step = np.maximum(step, np.abs(G).max(axis=1, keepdims=True) / LARGEST)
         q = np.rint(G / step).astype(np.int32)
         G = (q * step).astype(np.float32)
         E = X - first - basis.table[:, :n] @ G

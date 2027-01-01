@@ -1587,6 +1587,7 @@ def _inverse_laplacian(info):
     return out
 
 
+IDLE = 128 << 20               # bytes that the pool of a compact file may hold unused after a plot: the rest goes back to the card
 BOUNDED = 16                   # rebuilt states, up to which the levels a surface lies between are looked for
 
 
@@ -1754,6 +1755,24 @@ class Engine:
             return self._evaluated(sel, points, interpolate_time, plan, timing)
         finally:
             self.few = was
+            if self.info.basis is not None and (pool := cp.get_default_memory_pool()).free_bytes() > IDLE:
+                self.stream.synchronize()
+                pool.free_all_blocks()
+
+    def _condensed(self, plan, quadratic):
+        """``plan`` with its mean over time made of fewer samples, for a compact file and what is ``quadratic`` in the coefficients. Of samples
+        w_i(t) F_i the mean of a product, Σ_ij F_i G_ij H_j, has nothing of time but G_ij = Σ_t ω_t w_i(t) w_j(t) = Σ_k R_ki R_kj: the rows of R stand
+        for the states, as many as there are functions, and give the same mean to rounding."""
+        basis, t = self.info.basis, plan.coords["time"]
+        if basis is None or not quadratic or t.role != "reduce" or t.op != "mean" or t.fold or plan.tptr.size - 1 <= basis.count:
+            return plan
+        W = (basis.samples(plan.tptr, plan.ts, plan.tw) if plan.functions is None else plan.functions).astype(np.float64)
+        weights = np.full(len(W), 1 / len(W)) if t.weights is None else t.weights
+        R = np.linalg.qr(W * np.sqrt(weights)[:, None], mode="r").astype(np.float32)
+        n = len(R)
+        fewer = dict(tptr=np.arange(n + 1, dtype=np.int32), ts=np.zeros(n, np.int32), tw=np.ones(n, np.float32), functions=R)
+        return replace(plan, **fewer, other=None if plan.other is None else replace(plan.other, **fewer),
+                       coords={**plan.coords, "time": replace(t, n=n, weights=np.ones(n))})
 
     def rank(self, progress=lambda done: None):
         """The frequencies of the run from the strongest on (fewer.rank). Read and ranked once; ``progress`` is told the share done."""
@@ -2163,7 +2182,10 @@ class Engine:
             plan = (make_surface_plan(self.info, sel, self.level_bounds(kind, sel),
                                       points, interpolate_time) if kind and not QUANTITIES[sel["quantity"]].formed
                     else make_plan(self.info, sel, points, interpolate_time))
-        surface = isinstance(plan, SurfacePlan)
+        surface, shown = isinstance(plan, SurfacePlan), plan
+        if not surface:
+            plan = self._condensed(plan, (plan.other is not None or plan.q.fn == FN_KE) and plan.mass_plan is None and plan.parallel is None
+                                   and plan.column is None and all(c.role != "reduce" or c.op == "mean" for c in plan.coords.values()))
         co = plan.coords
         st = self.stream
         marks = []
@@ -2221,15 +2243,16 @@ class Engine:
             for (name, ev), (_, prev) in zip(marks[1:], marks[:-1]):
                 t[name] = t.get(name, 0.0) + cp.cuda.get_elapsed_time(prev, ev)
             self.timing = t
-        return values, plan
+        return values, shown
 
     # -- spectra -------------------------------------------------------------------
     def _spectrum(self, sel, interpolate_time=False, plan=None, timing=False):
         """Values over (time, vertical, degree, order) of the stored coefficients, reduced and
         arranged like a grid selection. Power: (y, x) float32 (log10 when plan.log); amplitude:
         (2, y, x), magnitude (log10 when plan.log) and phase in degrees."""
-        plan = plan or make_spectral_plan(self.info, sel, interpolate_time)
+        shown = plan = plan or make_spectral_plan(self.info, sel, interpolate_time)
         t_start = time.perf_counter() if timing else None
+        plan = self._condensed_power(plan)
         g, co, sp, info = plan.taps, plan.coords, plan.sp, self.info
         L, nk, st = self.L, self.nk, self.stream
         src, ss, sr, rowbase = self._source(QUANTITIES[sp.of or sp.id])
@@ -2261,13 +2284,19 @@ class Engine:
                 tri[:, :, idx_l, idx_m] = vals
                 return tri
 
-            return self._coefficients_shown(sel, plan, cube, nT, chunk, t_start), plan
+            return self._coefficients_shown(sel, plan, cube, nT, chunk, t_start), shown
+
+    def _condensed_power(self, plan):
+        """A plan of power with its mean over time made of fewer samples (:meth:`_condensed`)."""
+        taps = self._condensed(plan.taps, plan.value == "power" and all(c.role != "reduce" or c.op in ("mean", "sum") for c in plan.coords.values()))
+        return plan if taps is plan.taps else replace(plan, taps=taps, coords={**plan.coords, "time": taps.coords["time"]})
 
     def _parallels(self, sel, points=None, interpolate_time=False, plan=None, timing=False):
         """Values over (time, vertical, latitude, order) of the waves round each parallel, reduced and arranged like the
         others; in the same two forms as :meth:`_spectrum`."""
-        plan = plan or make_parallel_plan(self.info, sel, points, interpolate_time)
+        shown = plan = plan or make_parallel_plan(self.info, sel, points, interpolate_time)
         t_start = time.perf_counter() if timing else None
+        plan = self._condensed_power(plan)
         with self.stream:
             x = self._setup(plan.taps)
             nT = x["nT"]
@@ -2277,7 +2306,7 @@ class Engine:
                 G = self._orders(x, self._coefficients(x, t0, nt), (x["ckey"], t0, nt), nt)
                 return self._waves_round(x, G, nt, plan.keep, plan.value == "power")
 
-            return self._coefficients_shown(sel, plan, cube, nT, chunk, t_start), plan
+            return self._coefficients_shown(sel, plan, cube, nT, chunk, t_start), shown
 
     def _coefficients_shown(self, sel, plan, cube, nT, chunk, t_start):
         """The values of ``cube(t0, nt)``, (time, vertical, degree or latitude, order), with every reduction made: power, or
