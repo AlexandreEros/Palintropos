@@ -133,7 +133,7 @@ def read_kept(text) -> tuple:
         v = float(str(text).strip().removesuffix("%"))
     except ValueError:
         v = math.nan
-    if not (v > 0 and (v <= 100 if share else v == int(v))):
+    if not (v > 0 and math.isfinite(v) and (v <= 100 if share else v == int(v))):
         raise ValueError(f"--frequencies {text}: write how many to keep, 2, or a share of them, 1%")
     return ("share", v / 100) if share else ("count", int(v))
 

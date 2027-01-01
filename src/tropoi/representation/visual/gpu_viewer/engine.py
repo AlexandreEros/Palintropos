@@ -1723,9 +1723,9 @@ class Engine:
         ``frequency`` those of the oscillations at it (transform.evaluate). With ``kept`` = K every state read, here and in what
         this calls, is the one rebuilt from the K strongest frequencies of the run (:meth:`rank`)."""
         was, self.few = self.few, int(sel.get("kept", self.few))
-        if self.few and self.kept is None:
-            self.rank()
         try:
+            if self.few and self.kept is None:
+                self.rank()
             return self._evaluated(sel, points, interpolate_time, plan, timing)
         finally:
             self.few = was

@@ -965,7 +965,7 @@ class Drive:
         few, near, eng, pts = self.frame(), {}, st["eng"], st["lay"]["points"]
 
         def off():                             # the values, against the saved states' at the same points
-            v, w = (eng.fetch(eng.evaluate(sel, pts)[0]) for sel in (s.selection(), {k: x for k, x in s.selection().items() if k != "kept"}))
+            v, w = (eng.fetch(eng.evaluate(sel, pts)[0]) for sel in (dict(s.selection(), kept=s.kept), {k: x for k, x in s.selection().items() if k != "kept"}))
             near[s.kept] = float(np.sqrt(np.mean((v - w) ** 2)))
 
         off()
@@ -986,7 +986,7 @@ class Drive:
         off()
         self.log(f"rms difference from the saved states by frequencies kept, {s.quantity}: {near}")
         assert s.kept == most and "kept" not in s.selection(), "all of them: the saved states"
-        assert every.shape == few.shape and near[most] == 0.0 and not np.array_equal(every, few) and not np.array_equal(every, half)
+        assert every.shape == few.shape and near[most] < min(v for k, v in near.items() if k < most) and not np.array_equal(every, few) and not np.array_equal(every, half)
         self.click("fewer")
         assert s.kept is None and np.array_equal(self.frame(), saved)
         self.click("fewer")

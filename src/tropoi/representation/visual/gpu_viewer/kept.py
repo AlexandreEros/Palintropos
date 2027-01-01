@@ -55,7 +55,7 @@ class _Ranker(threading.Thread):
         except InterruptedError:
             pass
         except Exception as err:  # noqa: BLE001 - told in the window, which goes on without it
-            self.error = f"the frequencies could not be ranked: {err or type(err).__name__}"
+            self.error = f"the frequencies could not be ranked: {str(err) or type(err).__name__}"
 
     def stop(self):
         """The run is closed: stop after the row at hand."""
