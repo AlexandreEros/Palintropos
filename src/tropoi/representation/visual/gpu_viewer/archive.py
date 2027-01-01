@@ -11,6 +11,10 @@ experiment.
 The coefficients of every saved state are held on the device as complex64
 in an m-major packed triangle: ``A[state, row, k(l, m)]`` with
 ``k(l, m) = off[m] + (l - m)``. The simulation's own files are only read.
+
+A compact file (``tropoi compact``, representation/archive/compact.py) has no states. It is held as it is stored, the fields
+of a few functions of time, ``A[function, row, k]``, and ``info.basis`` says what each function is at any time: the states a plot
+asks for are summed when it asks for them, and never held together.
 """
 from __future__ import annotations
 
@@ -23,8 +27,9 @@ from pathlib import Path
 
 import numpy as np
 
+from tropoi.representation.archive.compact import is_compact, opened
 from tropoi.representation.archive.external import is_external
-from tropoi.representation.archive.trop import Trop, is_trop
+from tropoi.representation.archive.trop import is_trop
 from tropoi.representation.archive.local_resource import resource
 from tropoi.representation.archive.viewer_manifest import viewer_manifest
 
@@ -87,6 +92,8 @@ class ArchiveInfo:
     staggered: bool = False        # this view is of a quantity at the layers' interfaces, linear in σ between them
     nodes: tuple | None = field(repr=False, default=None)      # (latitudes, row weights, longitudes) of a grid that is not Gaussian
     sky: Sky = field(repr=False, default=Sky())                 # its rotation, orbit and star, as far as they are recorded
+    basis: object = field(repr=False, default=None)             # the functions of time of a compact file; None where states are saved
+    left_out: dict = field(repr=False, default_factory=dict)    # and what it lacks of the run it was made from
     stored: int | None = None      # degree of the stored arrays; what lies above l_max is zero, and not loaded
 
     def on(self, q) -> "ArchiveInfo":
@@ -144,7 +151,7 @@ class ArchiveInfo:
 
     def state_bytes(self) -> int:
         off, _, _ = triangle(self.l_max)
-        return int(self.times.size * self.rows * (off[-1] + 1) * 8)
+        return int((self.times.size if self.basis is None else self.basis.count) * self.rows * (off[-1] + 1) * 8)
 
 
 #: Device memory (bytes) left free beside the states: what a plot of synthesised states may hold (engine).
@@ -164,8 +171,9 @@ def label_of(root: Path) -> str:
 
 
 def _describe_capsule(path: Path) -> ArchiveInfo:
-    """A ``.trop`` capsule from its own metadata (no array is read)."""
-    with Trop(path) as t:
+    """A ``.trop`` capsule from its own metadata (no array is read), or a compact file, of which the functions of time are."""
+    with opened(path) as t:
+        compact = is_compact(path)
         meta, arrays = t.metadata, t.arrays
         horizontal, vertical, c = meta["horizontal"], meta["vertical"] or {}, meta["constants"]
         L = int(horizontal["l_max"])
@@ -222,7 +230,8 @@ def _describe_capsule(path: Path) -> ArchiveInfo:
             manifest={"axes": {"support": {"l_max": L, "retained_truncation":
                                            horizontal["retained_truncation"]}}}, grids=grids, without=without,
             terrain=capsule_terrain(t, meta["solver"], meta["configuration"], horizontal),
-            sky=sky_of(meta["configuration"]))
+            sky=sky_of(meta["configuration"]), basis=t.basis if compact else None,
+            left_out=dict(meta["left_out"], parent=meta["parent"]) if compact else {})
 
 
 def describe(root) -> ArchiveInfo:
@@ -329,7 +338,7 @@ class Search:
             a = f.result()
             if a is None or a.times.size == 0:
                 continue
-            key = (a.run_id, a.times.size, float(a.times[0]), float(a.times[-1]), a.rows, a.l_max)
+            key = (a.run_id, a.times.size, float(a.times[0]), float(a.times[-1]), a.rows, a.l_max, a.basis is None)
             if key not in self._seen:
                 self._seen.add(key)
                 self.infos.append(a)
@@ -365,14 +374,14 @@ class GpuArchive:
         self.stored = L if info.stored is None else info.stored
         self.off, self.tri_l, self.tri_m = triangle(L)
         self.nk = int(self.off[-1] + 1)
-        S, R = info.times.size, info.rows
+        S, R = info.times.size if info.basis is None else info.basis.count, info.rows
         nbytes = S * R * self.nk * 8
         free, _ = cp.cuda.runtime.memGetInfo()
         if info.solver != external.SOLVER:
-            log(f"loading {S} states x {R} rows of {info.label} -> {nbytes / 2**20:.1f} MiB "
+            log(f"loading {S} {'states' if info.basis is None else 'functions of time'} x {R} rows of {info.label} -> {nbytes / 2**20:.1f} MiB "
                 f"complex64 ({free / 2**20:.0f} MiB free)")
         off = periods.left_out(info.times)
-        if off.size:
+        if off.size and info.basis is None:
             log(f"frequencies use {S - off.size} of {S} saved states, {periods.step(info.times):.10g} s apart; left out, being off that interval or past a gap: "
                 f"{periods.states_text(off)}")
         if free - nbytes < min(0.3 * free, WORKING):
@@ -386,12 +395,19 @@ class GpuArchive:
             self.grids = external.ExternalGrids(info, log)
             self.load_seconds, self.bytes_read = time.perf_counter() - t0, 0
             return
+        if info.basis is not None:
+            with opened(info.root) as t:
+                self.A.set(t.fields())
+            self.grids = _Later(info, log)
+            self.load_seconds, self.bytes_read = time.perf_counter() - t0, info.root.stat().st_size
+            log(f"loaded in {self.load_seconds:.2f} s ({self.bytes_read / 2**20:.1f} MiB file)")
+            return
         self.grids = {}                    # capsule array -> (time, plane, level, lat, lon) float32
         st = info.state
         N = self.stored
         shape = tuple(st.get("frame_shape", (R, N + 1, N + 1)))
         tl, tm = self.tri_l, self.tri_m
-        capsule = Trop(info.root) if is_trop(info.root) else None
+        capsule = opened(info.root) if is_trop(info.root) else None
 
         def pack(frame):
             frame = np.asarray(frame)
@@ -408,8 +424,8 @@ class GpuArchive:
         stream = cp.cuda.Stream(non_blocking=True)
         events = [None, None]
         if capsule is not None:
-            rows = self._capsule_rows(capsule)
-            read = lambda i: next(rows)  # noqa: E731
+            rows = capsule.states(tl, tm)
+            read = lambda i: next(rows).astype(np.complex64)  # noqa: E731
             self.bytes_read = info.root.stat().st_size
             workers = 1                    # a compressed member is read in order
         elif "paths" in st:
@@ -446,24 +462,6 @@ class GpuArchive:
             raise ValueError(f"{self.info.label}: a state has values above degree {self.L}, "
                              "the retained truncation its run recorded")
 
-    def _capsule_rows(self, capsule):
-        """Packed frames (R, nk): the three prognostics of each atmosphere sample and the
-        ln p_s of the surface sample at the same time."""
-        n = self.stored + 1
-        tl, tm = self.tri_l, self.tri_m
-        ln_ps = capsule.variable("surface", "ln_ps")
-        surface = zip(capsule.times("surface"), capsule.frames("surface"))
-        for t, frame in zip(capsule.times("atmosphere"), capsule.frames("atmosphere")):
-            frame = frame.reshape(-1, n, n)
-            self._zero_above(frame)
-            rows = frame[:, tl, tm]
-            if ln_ps is not None:
-                s = next((f for when, f in surface if when == t), None)
-                if s is None:
-                    raise ValueError(f"{capsule.path}: no surface sample at t = {t:g} s")
-                rows = np.concatenate([rows, s[ln_ps[0], :, tl, tm].T])
-            yield rows.astype(np.complex64)
-
     def _load_grids(self, capsule, log):
         """The gridded arrays as float32 values (stored + offset). One that does not fit is
         left out: its quantities then say so, and the rest of the archive opens."""
@@ -493,12 +491,46 @@ class GpuArchive:
             log(f"{name}: {S} samples, {nbytes / 2**20:.1f} MiB float32")
         cp.cuda.Device().synchronize()
 
+    def states(self, row, first=0, end=None) -> np.ndarray:
+        """(state, coefficient) of one row of the saved states ``first`` to ``end``, in the computer's memory."""
+        if self.info.basis is None:
+            return self.A[first:end, row].get()
+        F = np.ascontiguousarray(self.A[:, row].get())
+        return (self.info.basis.table[first:end] @ F.view(np.float32)).view(np.complex64)
+
     @property
     def nbytes(self) -> int:
         return self.A.nbytes + sum(g[0].nbytes for g in self.grids.values() if g is not None)
 
     def free(self):
         self.A, self.grids = None, {}
+
+
+class _Later:
+    """The gridded arrays of a compact file on the device, each read when it is first shown: by name (values, place of each variable),
+    the values (function or sample, variable, level, latitude, longitude)."""
+
+    def __init__(self, info, log=print):
+        self.info, self.log, self.held = info, log, {}
+        self.timeless = {}                     # array -> its samples are on the functions of time
+
+    def get(self, name):
+        import cupy as cp
+        if name not in self.held:
+            with opened(self.info.root) as t:
+                self.timeless[name], values = t.grid(name)
+                places = {i: k for k, i in enumerate(t.metadata["members"][name]["variables"])}
+            free = cp.cuda.runtime.memGetInfo()[0]
+            if values.nbytes > 0.5 * free:
+                self.log(f"{name}: {values.nbytes / 2**20:.0f} MiB do not fit ({free / 2**20:.0f} MiB free)")
+                return None
+            self.held[name] = cp.asarray(values), places
+            cp.cuda.Device().synchronize()
+            self.log(f"{name}: {values.nbytes / 2**20:.1f} MiB float32")
+        return self.held[name]
+
+    def values(self):
+        return self.held.values()
 
 
 @functools.lru_cache(maxsize=16)

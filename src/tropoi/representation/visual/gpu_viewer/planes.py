@@ -103,8 +103,10 @@ def scale_height(eng) -> float:
     if "plane H" not in eng._bounds:
         info = eng.info
         rows = info.fields["temperature"]
+        by = None if info.basis is None else info.basis.table.mean(axis=0, dtype=np.float64).astype(np.float32)
         with eng.stream:
-            mean = eng.arch.A[:, rows["row0"]:rows["row0"] + rows["count"], 0].real.mean(axis=0)
+            mean = eng.arch.A[:, rows["row0"]:rows["row0"] + rows["count"], 0].real
+            mean = mean.mean(axis=0) if by is None else cp.asarray(by) @ mean
         T = float(np.diff(info.interfaces) @ eng.fetch(mean).astype(np.float64)) / math.sqrt(4 * math.pi)
         eng._bounds["plane H"] = float(info.gas_constant) * T / float(info.gravity) if info.gas_constant and info.gravity else 1.0e4
     return eng._bounds["plane H"]

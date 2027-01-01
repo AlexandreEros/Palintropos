@@ -129,8 +129,11 @@ def _join(acc, Z, axis, op):
 
 
 class _Source:
-    """What a transform reads. ``held``: the saved states read, (state, anything), float32."""
+    """What a transform reads. ``held``: the saved states read, (state, anything), float32. Of a compact file these are the
+    functions of time at those states, and ``fields`` what each is multiplied by: the functions are transformed, few as they are, and
+    no state is formed."""
     notes = ()
+    fields = None
 
     def __init__(self, eng, sel, points, w):
         self.eng, self.w, self.value, self.points = eng, w, sel.get("value", "power"), points
@@ -139,8 +142,9 @@ class _Source:
         if w.states.size < w.last - w.first + 1:         # states between them that are off the even sequence
             self.held = self.held[cp.asarray(w.states - w.first)]
         # a constant gives zero at every frequency but 0, where it is put back; without it, rounding of a large one is not left over
-        self.first = self.held[:1]
-        self.held = self.held - self.first
+        first = self.held[:1]
+        self.held = self.held - first
+        self.first = first if self.fields is None else first @ self.fields
 
     def name(self):
         self.key = self.w.kind(self.value), _key(np.array([self.w.n]), np.array([self.w.dt]), self.w.f)
@@ -162,7 +166,9 @@ class _Source:
         w, starts, parts = self.w, self.w.places[ws].tolist(), []
         for B in self.rows(fs):
             out = [B @ self.held[s:s + w.n] for s in starts]
-            parts.append((out[0][None] if len(out) == 1 else cp.stack(out)).reshape(len(out), -1, 2, self.held.shape[1]))
+            if self.fields is not None:
+                out = [T @ self.fields for T in out]
+            parts.append((out[0][None] if len(out) == 1 else cp.stack(out)).reshape(len(out), -1, 2, self.first.shape[1]))
         T = parts[0] if len(parts) == 1 else cp.concatenate(parts, axis=1)
         for k in self.means(fs):
             T[:, k, 0] += self.first
@@ -210,6 +216,14 @@ class _Source:
         return P.reshape(shape[:2] + P.shape[1:])
 
 
+    def coefficients(self, x, n):
+        """Hold the coefficients of the ``n`` samples of the plan set up as ``x``."""
+        if self.eng.info.basis is None or x["still"]:
+            self.held = self.eng._coefficients(x, 0, n).view(cp.float32).reshape(n, -1)
+        else:
+            self.held, self.fields = self.eng._factors(x, 0, n)
+
+
 class _Fields(_Source):
     """A quantity linear in the coefficients: transformed as coefficients, then synthesised."""
 
@@ -218,8 +232,7 @@ class _Fields(_Source):
         plan = make_plan(eng.info, self.states(sel), points, allow_fold=self.value != "power")
         self.x, self.coords = eng._setup(plan), plan.coords
         self.notes = [n for n in plan.notes if not n.startswith("folded")]
-        n = plan.tptr.size - 1
-        self.held = eng._coefficients(self.x, 0, n).view(cp.float32).reshape(n, -1)
+        self.coefficients(self.x, plan.tptr.size - 1)
         self.bytes = self.x["per_t"]
 
     def pair(self, ws, fs):
@@ -335,10 +348,16 @@ class _Coefficients(_Source):
         self.notes = plan.notes
         n = g.tptr.size - 1
         self.nK = g.kptr.size - 1
-        held = [eng._coefficients(f["x"], 0, n).reshape(n, self.nK, 1, eng.nk) for f in fields]
-        C = held[0] if len(held) == 1 else cp.concatenate(held, axis=2)
-        self.nB = len(held)
-        self.held = cp.ascontiguousarray(C).view(cp.float32).reshape(n, -1)
+        parts = []
+        for f in fields:
+            self.coefficients(f["x"], n)
+            parts.append((self.held if self.fields is None else self.fields).reshape(-1, self.nK, 1, 2 * eng.nk))
+        C = cp.ascontiguousarray(parts[0] if len(parts) == 1 else cp.concatenate(parts, axis=2)).reshape(len(parts[0]), -1)
+        self.nB = len(parts)
+        if self.fields is None:
+            self.held = C
+        else:
+            self.fields = C
         self.bytes = 8 * self.nK * (self.nB * eng.nk + 2 * (eng.L + 1) ** 2)
 
     def rotating(self, ws, fs):
@@ -379,8 +398,7 @@ class _Parallels(_Source):
         taps = make_plan(info, one_meridian(self.states(sel)), points, allow_fold=self.value != "power")
         self.x, self.notes = eng._setup(taps), self.plan.notes
         self.coords = {**self.plan.coords, **{c: taps.coords[c] for c in ("vertical", "latitude")}}
-        n = taps.tptr.size - 1
-        self.held = eng._coefficients(self.x, 0, n).view(cp.float32).reshape(n, -1)
+        self.coefficients(self.x, taps.tptr.size - 1)
         self.bytes = self.x["per_t"] + 16 * self.x["nK"] * self.x["nPhi"] * eng.MM
 
     def cube(self, ws, fs, power):

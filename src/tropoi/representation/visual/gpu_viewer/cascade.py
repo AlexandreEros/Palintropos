@@ -117,7 +117,7 @@ class Flux:
     def packed(self, states, column):
         """Stored vorticity (state, coefficient) at the level ``column``: ((row, weight), ...)."""
         row0 = self.arch.info.fields["zeta"]["row0"]
-        return sum(w * self.arch.A[states, row0 + k].get().astype(np.complex128) for k, w in column)
+        return sum(w * self.arch.states(row0 + k, states.start or 0, states.stop).astype(np.complex128) for k, w in column)
 
     def of(self, packed):
         """Pi (state, n) of packed vorticity (state, coefficient)."""
@@ -137,7 +137,7 @@ class Flux:
         # a layer without levels has one row and no weights
         column = tuple((int(k), float(w)) for k, w in zip(g.kl, g.kw)) or ((0, 1.0),)
         if (column, kept) != self.column:      # the run follows once the level stays for a frame
-            S = self.arch.A.shape[0]
+            S = self.arch.info.times.size
             self.column, self.worker, self.values = (column, kept), None, []       # a list for each run: a thread left behind fills its own
             self.run, self.ready = np.full((S, self.arch.L + 1), np.nan), np.zeros(S, dtype=bool)
         elif self.worker is None:

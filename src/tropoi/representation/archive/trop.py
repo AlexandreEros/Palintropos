@@ -164,6 +164,7 @@ class TropWriter:
 
 class Trop:
     """One capsule, read-only. Opening reads the metadata, not the arrays."""
+    FORMAT = FORMAT
 
     def __init__(self, path) -> None:
         self.path = Path(path).resolve()
@@ -172,10 +173,13 @@ class Trop:
             self.metadata = json.loads(self._zip.read(METADATA))
         except (OSError, KeyError, ValueError, zipfile.BadZipFile) as err:
             raise TropError(f"{path} is not a readable {SUFFIX} capsule: {err}") from err
-        if not isinstance(self.metadata, dict) or self.metadata.get("format") != FORMAT:
+        if not isinstance(self.metadata, dict) or self.metadata.get("format") != self.FORMAT:
             found = self.metadata.get("format") if isinstance(self.metadata, dict) else None
             self.close()
-            raise TropError(f"{path}: format {found!r} is not {FORMAT!r}, the one this "
+            if str(found).startswith("palintropos.compact/"):
+                raise TropError(f"{path} is a compact file, which holds functions of time and no saved states: 'tropoi viewer' shows it; "
+                                f"for anything else give the run it was made from, {self.metadata['parent']['file']}")
+            raise TropError(f"{path}: format {found!r} is not {self.FORMAT!r}, the one this "
                             "version reads")
         self.arrays = self.metadata["arrays"]
 
@@ -225,6 +229,24 @@ class Trop:
             if type(err).__module__ == "zlib":
                 raise TropError(f"{self.path}: {name}.npy is damaged: {err}") from err
             raise
+
+    def states(self, degree, order) -> Iterator[np.ndarray]:
+        """The saved states in time order, each (row, coefficient): the prognostics, and the ln p_s of the surface sample at the same
+        time, at the packed ``degree`` and ``order``. A value above the highest degree asked for is refused: it would be lost."""
+        n = self.arrays["atmosphere"]["shape"][-1]
+        top, ln_ps = int(np.max(degree)) + 1, self.variable("surface", "ln_ps")
+        surface = zip(self.times("surface"), self.frames("surface"))
+        for t, frame in zip(self.times("atmosphere"), self.frames("atmosphere")):
+            frame = frame.reshape(-1, n, n)
+            if frame[:, top:].any():
+                raise TropError(f"{self.path}: a state has values above degree {top - 1}, the retained truncation its run recorded")
+            rows = frame[:, degree, order]
+            if ln_ps is not None:
+                s = next((f for when, f in surface if when == t), None)
+                if s is None:
+                    raise TropError(f"{self.path}: no surface sample at t = {t:g} s")
+                rows = np.concatenate([rows, s[ln_ps[0], :, degree, order].T])
+            yield rows
 
     def open_record(self, name: str):
         return self._zip.open(RECORDS + name)

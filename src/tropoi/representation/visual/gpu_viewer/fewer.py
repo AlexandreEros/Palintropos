@@ -142,6 +142,8 @@ def refusal(info) -> str:
     """Why the frequencies of a run cannot be ranked; empty when they can."""
     if info.solver == SOLVER:
         return "this is for runs of Palintropos: another model's fields are read from its file as they are shown"
+    if info.basis is not None:
+        return "this file has no saved states to choose frequencies of: it is a few functions of time already"
     try:
         periods.sequence(info.times)
     except SelectionError as err:
