@@ -297,7 +297,7 @@
     "call_sites": {
       "builtin": 7151,
       "external": 5113,
-      "internal": 6222,
+      "internal": 6223,
       "unresolved": 8368
     },
     "dynamic_import_sites": {

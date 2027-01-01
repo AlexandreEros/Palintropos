@@ -6953,11 +6953,6 @@
     {
       "kind": "call",
       "source": "tropoi.representation.visual.gpu_viewer.columns._tendency",
-      "target": "tropoi.representation.visual.gpu_viewer.columns.solar_day"
-    },
-    {
-      "kind": "call",
-      "source": "tropoi.representation.visual.gpu_viewer.columns._tendency",
       "target": "tropoi.representation.visual.gpu_viewer.surfaces.surface"
     },
     {
@@ -32173,6 +32168,13 @@
       "type": "function"
     },
     {
+      "id": "tropoi.representation.visual.gpu_viewer.clock.Sky.solar",
+      "kind": "property",
+      "module": "tropoi.representation.visual.gpu_viewer.clock",
+      "qualname": "Sky.solar",
+      "type": "function"
+    },
+    {
       "id": "tropoi.representation.visual.gpu_viewer.clock.Sky.star",
       "kind": "method",
       "module": "tropoi.representation.visual.gpu_viewer.clock",
@@ -32338,13 +32340,6 @@
       "kind": "function",
       "module": "tropoi.representation.visual.gpu_viewer.columns",
       "qualname": "samples",
-      "type": "function"
-    },
-    {
-      "id": "tropoi.representation.visual.gpu_viewer.columns.solar_day",
-      "kind": "function",
-      "module": "tropoi.representation.visual.gpu_viewer.columns",
-      "qualname": "solar_day",
       "type": "function"
     },
     {
