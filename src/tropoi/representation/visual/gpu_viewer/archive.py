@@ -84,12 +84,17 @@ class ArchiveInfo:
     terrain: Terrain = field(repr=False, default=Terrain("not described", known=False))
     without: dict = field(repr=False, default_factory=dict)     # quantity id -> what the run does not record of it
     gridded: bool = False          # this view describes a GridField: native nodes, no synthesis
+    staggered: bool = False        # this view is of a quantity at the layers' interfaces, linear in σ between them
     nodes: tuple | None = field(repr=False, default=None)      # (latitudes, row weights, longitudes) of a grid that is not Gaussian
     sky: Sky = field(repr=False, default=Sky())                 # its rotation, orbit and star, as far as they are recorded
 
     def on(self, q) -> "ArchiveInfo":
         """The axes quantity ``q`` is saved on: this archive's own for a spectral
-        quantity; for a gridded one its times and levels in their place."""
+        quantity; for a gridded one its times and levels in their place, and the interfaces for the levels of one that is linear in σ between them."""
+        if q.faces and self.interfaces is not None:
+            if "faces" not in self._views:
+                self._views["faces"] = replace(self, full_levels=np.asarray(self.interfaces, dtype=np.float64), staggered=True)
+            return self._views["faces"]
         if q.grid is None:
             return self
         view = self._views.get(q.id)
@@ -120,7 +125,7 @@ class ArchiveInfo:
         if self.vertical in surfaces.SURFACES:
             unit = surface_unit(self.vertical, self.full_levels[-1])[1]
             return f"Height (geopotential height, {unit})" if self.vertical == "height" else f"Pressure ({unit})"
-        return "σ (native interfaces)" if self.gridded else "σ (native full levels)"
+        return "σ (native interfaces)" if self.gridded or self.staggered else "σ (native full levels)"
 
     def level_text(self, v: float) -> str:
         if self.vertical == external.LEVEL:

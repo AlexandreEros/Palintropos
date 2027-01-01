@@ -14,7 +14,7 @@ import numpy as np
 from check_fields import frame
 from tropoi.representation.visual.gpu_viewer import contours, display, overlays
 from tropoi.representation.visual.gpu_viewer.archive import GpuArchive
-from tropoi.representation.visual.gpu_viewer.catalog import unavailable
+from tropoi.representation.visual.gpu_viewer.catalog import QUANTITIES, unavailable
 from tropoi.representation.visual.gpu_viewer.engine import Engine
 from tropoi.representation.visual.gpu_viewer.strokes import MESH, LineLayer
 from tropoi.representation.visual.sphere_streamlines import integrate_streamlines
@@ -58,7 +58,7 @@ def check_archive(info, arch, log):
     none = np.zeros_like(zeta)
     log(f"{info.run_id[:40]}, last state" + (f", level {k}" if info.solver == "pe" else ""))
     for q, line in overlays.LINES.items():
-        if unavailable(info, q):
+        if unavailable(info, q) or QUANTITIES[q].formed or q in ("u", "v"):      # sections: check_circulation; u and v: the lines of wind_speed
             continue
         for lon_on_x in (True, False):
             pe = info.solver == "pe" and q != "ln_ps"
@@ -111,8 +111,8 @@ def scalar(info, arch, q, S, k, lat, lon):
         inv = np.zeros_like(ell)
         inv[1:] = -info.radius ** 2 / (ell[1:] * (ell[1:] + 1))
         return at(frame(arch, "zeta", S)[k] * inv[:, None]) * 1e-6
-    if q == "ln_ps":
-        p = np.exp(at(frame(arch, "ln_ps", S)[0]))
+    if q in ("ln_ps", "pressure"):
+        p = np.exp(at(frame(arch, "ln_ps", S)[0])) * (info.full_levels[k] if q == "pressure" else 1.0)
         return p * 1e-2
     g, hs = float(info.gravity), at(info.terrain.coefficients(arch.L))
     if q == "free_surface_geopotential":

@@ -75,7 +75,7 @@ tropoi viewer RUN --quantity temperature --value signal --sum frequency=1.6T_sid
 |---|---|
 | `--quantity Q` | what is shown, by its identifier (`temperature`, `zeta`, `wind_speed`, ...); an unknown one lists those of the run |
 | `--anomaly` | the quantity less its mean round each parallel ([zonal anomalies](#zonal-anomalies-and-eddies)) |
-| `--x C`, `--y C` | an axis; time may take a range, `time=0:24` or `time=2T_sid:5T_sid` |
+| `--x C`, `--y C` | an axis, or part of it: `time=0:24`, `time=2T_sid:5T_sid`, `latitude=0:60`, `longitude=150:-120`, `height=0:30km` |
 | `--slice C[=VALUE]` | a slice, at its usual value or the one given |
 | `--mean`, `--min`, `--max` `C[=FIRST:LAST]` | a reduction, over the whole coordinate or a range |
 | `--sum C[=FIRST:LAST]` | the sum of power, or of the signal, over `degree`, `order` or `frequency`; the last takes a range of periods |
@@ -83,6 +83,9 @@ tropoi viewer RUN --quantity temperature --value signal --sum frequency=1.6T_sid
 | `--window T` | the length of the windows of time that frequencies are found in (`16T_sid`, or a number of states) |
 | `--detrend` | removes the mean and the straight-line trend of each window first |
 | `--point LAT,LON` | the point that `coherence` is with |
+| `--lines [WHICH]` | [lines over the plot](#lines-over-the-plot): the quantity's own, `flow`, `mass`, `wind` or `overturning` |
+| `--sides C=FIRST,LAST` | the sides of the plane of a [streamfunction](#vertical-motion-and-streamfunctions), each `open` or `closed` |
+| `--log-vertical` | a logarithmic axis of σ or pressure |
 
 `C` is `time`, `frequency`, `vertical`, `latitude` or `longitude`; `pressure` or `height`, in place of
 `vertical`, shows the quantity on surfaces of constant pressure (`--slice pressure=250hPa`) or
@@ -169,32 +172,84 @@ done
 For a Held–Suarez run saved every 10 days, states 21 to 120 are days 210 to 1200, the window of the
 [CPU figure](../HELD_SUAREZ_CLIMATE.md). Another model's output has anomalies of its saved fields, but not these products.
 
-## Lines over a map
+### Vertical motion and streamfunctions
 
-O, or the button above the plot that names them, draws a map's own lines over its colours. They are
-off by default, and each quantity has one kind ([`overlays.py`](overlays.py)):
+A run stores no vertical velocity. These quantities are formed on the GPU from its saved states, for any primitive-equation run
+([`columns.py`](columns.py), [`planes.py`](planes.py), where the equations are):
 
-| Map | Lines |
+| Quantity | `--quantity` | |
+|---|---|---|
+| σ̇ | `sigma_dot` | from continuity, by the solver's own sums; at the layer interfaces, 0 at the top and at the ground |
+| ω = Dp/Dt | `omega` | at the levels |
+| w = Dz/Dt | `vertical_velocity` | the rate at which the air rises in geopotential height, slopes included: ∂z/∂t + V·∇z + the part of σ̇ |
+| Ψ | `mass_streamfunction` | the meridional mass streamfunction: the northward mass flux above each σ, through the whole circle |
+| ψ of the mass flux | `flux_streamfunction` | of the solenoidal part of the flow in the plane of the plot |
+| ψ of the wind | `wind_streamfunction` | the same without the weight pₛ/g |
+
+- **∂z/∂t** needs the heating, which is not saved, so it is found from the states beside the one shown. The line above the plot says how
+  many there are to a solar day and how much of a daily cycle that catches. With fewer than two in each day the term is left out, and
+  the line says so. In a mean over time on σ it is exact: the difference of the ends. On pressure or height
+  the place of a sample in the column changes from state to state, so the mean is that of each state's own value, under the same rule. Waves shorter than a day are caught less well than that
+  figure: over one sol of a gray Mars run in its spin-up, the rms error of the term was 48 % of it with 4 states a day in the middle of the column, 27 % with 8 and 13 % with 24
+  (`circulation` of the checks, against states 6 minutes apart).
+- **A mean over time** of σ̇, ω, w or Ψ is as fine as the run while that takes a few seconds (`display.MEAN_BUDGET`). Beyond that it has
+  fewer samples, and the line below the plot says that it is coarser than the run; a shorter range of time brings the resolution back.
+- **Ψ** is the classical diagnostic, always latitude by the vertical and always of the whole circle. The product pₛv is averaged, at each
+  time before any mean. Its value at the ground is the net flow through the parallel. It is shown, not forced to 0.
+- **ψ in a plane** takes any two of longitude, latitude and the vertical as axes. The third is a slice (for a degree of longitude or latitude, or a unit of
+  σ) or a range, over which the flow is integrated. The transports through the edges of a grid of cells are split by Helmholtz, and ψ belongs to
+  the part without divergence. The other part is where air enters or leaves the plane, and it can be large: a slice
+  of longitude cuts through winds that blow across it. "Solenoidal" depends on what counts as a length; here a dφ, a cos φ dλ and
+  H dσ/σ, with one scale height H for the run. The line above the plot names the open sides.
+- **Sides.** At a closed side no solenoidal flow crosses; an open one it is free to cross. The top and the ground start closed, the
+  cuts of a range open. A pole is always closed, and a whole circle has no sides. The menus of the lines and of the coordinates change them, and `--sides vertical=open,closed`.
+- Choosing Ψ or ψ on a plot that is no such plane changes the axes, and says so; the next quantity gets the earlier ones back.
+- On pressure or height, σ̇, Ψ and ψ stand where their σ surfaces lie. ψ is found on σ.
+- None of the six has a spectrum, and Ψ and ψ have no zonal anomaly.
+
+```
+tropoi viewer RUN --quantity mass_streamfunction --mean time=21:120 --lines                    # the Hadley cells
+tropoi viewer RUN --quantity vertical_velocity --x longitude --y height --slice latitude=18.65 --lines flow      # over Olympus Mons
+tropoi viewer RUN --quantity u --x latitude --y vertical --slice longitude=30 --lines mass
+```
+
+## Lines over the plot
+
+O draws lines over the colours, and J, or ▾ beside the button above the plot, chooses which. They are off by default. Each quantity has
+lines of its own ([`overlays.py`](overlays.py)):
+
+| Quantity | Lines |
 |---|---|
 | Vorticity ζ | contours of the streamfunction ψ = ∇⁻²ζ, with arrows: the rotational wind runs along them, larger ψ on its right |
 | Divergence δ | streamlines of the conservative wind ∇χ, with χ = ∇⁻²δ |
 | Geopotential Φ | contours of the geopotential height Φ/g, labelled in km |
 | ln pₛ | isobars, labelled in hPa (bar from 10 bar up) |
-| Wind speed | streamlines of the full horizontal wind |
+| u, v, wind speed, σ̇, ω, w | streamlines of the wind in the plane of the plot |
+| Ψ and ψ | their own contours, with arrows along the flow |
 
-The interval of the contours is a round number chosen from the field's range over the saved
-states at that level, so it does not change while time plays; the line above the map states it.
+These can be drawn over any quantity on σ levels, pressure or height:
+
+| `--lines` | |
+|---|---|
+| `flow` | streamlines of the wind in the plane, on a map or a section |
+| `mass`, `wind` | contours of ψ of the mass flux or the wind in the plane |
+| `overturning` | contours of Ψ, on latitude × vertical, whatever the longitude of the colours |
+
+The interval of the contours is a round number chosen from the range of a few saved
+states, so it does not change while time plays; the line above the plot states it.
 Contours of Φ and ln pₛ are those of the field the colours show.
 
 A streamline is tangent to the wind of the one instant shown: it is not the path of a parcel.
 The lines start from 450 fixed positions and are traced again in every frame, so they bend with
-the wind and do not jump. Each is about 30° of the map long, shorter in nearly calm air, and ends
-at a pole or where it runs into a calm point. The light on it moves downstream, faster where the
+the wind and do not jump. On a map of the whole sphere each is about 30° long, shorter in nearly calm air, and ends
+at a pole or where it runs into a calm point. On a section, or a map of a part, they are traced on the picture itself: v or u along the
+horizontal axis and σ̇, ω or w along the vertical one, each at the scale of its axis. The slopes are therefore as steep as the picture is stretched.
+They end at the ground and at the edges. The light on a line moves downstream, faster where the
 wind at its starting point is stronger; it keeps moving while time is paused. While streamlines are
 drawn, time is blended between saved states as with I, without which they would step from one state
 to the next.
 
-Lines are drawn on latitude × longitude maps only. ψ and the winds follow a mean over time or σ
+The lines ζ, δ, Φ and ln pₛ have of their own are drawn on maps of latitude × longitude only. ψ and the winds follow a mean over time or σ
 but not a minimum or maximum; the button says why when there is nothing to draw.
 
 ## Requirements
@@ -215,8 +270,7 @@ libraries installed by pip are found without `LD_LIBRARY_PATH`
 
 `tropoi view` (Viewer 3.1) remains the way to see these:
 
-- σ̇, mass-flux divergences and the surface-pressure tendency;
-- the meridional streamfunction;
+- mass-flux divergences and the surface-pressure tendency;
 - surface and ground temperatures of a run directory (a capsule has them here);
 - recorded series;
 - the elevation of the ground on a globe, and airless runs.
@@ -275,7 +329,8 @@ The icon carries the identity, so they can be told apart without colour; it stay
 turned label of the vertical axis. The colours are never used inside the plot, where colour is a
 value. Icons are in [`icons.py`](icons.py), colours in [`theme.py`](theme.py).
 
-**Ranges.** A reduced σ, latitude or longitude also has two knobs: the mean,
+**Ranges.** The menu of a coordinate on an axis has two knobs for the part that is shown; saved grids show the whole.
+A range stays with its coordinate from one role to the next, as that of time does, and the line above the plot names it. A reduced σ, latitude or longitude has them too: the mean,
 minimum or maximum covers only the native samples between them (ends
 included), and the coloured part of the slider shows which. The row gives the
 count, e.g. "33 of 64 nodes". A longitude range runs eastward from the

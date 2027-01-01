@@ -34,9 +34,9 @@ BEFORE = {"arch_prev": (None, "arch_prev"), "arch_next": (None, "arch_next"), "l
           **{f"vertical:{v}": ("at:vertical", f"vertical:{v}") for v in ("σ", "pressure", "height", "depth")},
           **{f"c:{c}": (None, f"c:{c}") for c in COORDS}, **{f"r:{c}:{b}": (f"at:{c}", f"e:{c}:{b}") for c in COORDS for b in ROLE_BUTTONS},
           **{f"q:{q.id}": ("quantity", f"q:{q.id}") for q in QUANTITIES.values() if q.listed and q.id != "free_surface_geopotential" and q.id not in TWINS.values()}}
-#: the keys its on_key_press handled, with Z for the vertical coordinate, X for the zonal anomaly, F for frequency, T for its trend and U for the panel, and the label of each on its tag
+#: the keys its on_key_press handled, with Z for the vertical coordinate, X for the zonal anomaly, J for other lines, F for frequency, T for its trend and U for the panel, and the label of each on its tag
 KEYS_BEFORE = dict(T="T", SPACE="Space", LEFT="←", RIGHT="→", UP="↑↓", DOWN="↑↓", PLUS="+", EQUAL="+", NUM_ADD="+", MINUS="−",
-                   NUM_SUBTRACT="−", ESCAPE="Esc", **{k: k for k in "QAINKWRVCOMBPDEGLSHZFUX"})
+                   NUM_SUBTRACT="−", ESCAPE="Esc", **{k: k for k in "QAINKWRVCOMBPDEGLSHZFUXJ"})
 
 
 def states():
@@ -121,7 +121,7 @@ def test_a_menu_is_inside_the_window_and_its_parts_apart():
                     assert at.at(s, b.x + 0.3 * b.w, b.cy, sheet) == (kind, k), "the menu lies over what is under it"
                 assert not overlaps(parts), sheet.name
                 assert set(sheet.looks) == set(sheet.buttons) and set(sheet.knobs) == set(sheet.sliders)
-    assert seen == {"quantity", "limits", "run", "clock", "shows", "earlier", *("at:" + c for c in dim.EIGHT)}
+    assert seen == {"quantity", "limits", "lines", "run", "clock", "shows", "earlier", *("at:" + c for c in dim.EIGHT)}
 
 
 def test_a_map_is_exactly_two_to_one_and_other_plots_fill_the_room():

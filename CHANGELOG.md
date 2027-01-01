@@ -96,6 +96,10 @@ software, never a planetary result:
 - **opt-in** — `tropoi viewer` draws spectra on logarithmic axes of degree and order, with the
   wavelength above. Kinetic energy by degree also shows its divergent part, earlier states or means of intervals (how many,
   how far apart, or none) and two slopes to compare with, and below it the energy flux between scales, now and through the run.
+- **opt-in** — `tropoi viewer` shows the vertical motion of a primitive-equation run (σ̇, ω and w = Dz/Dt), its meridional mass
+  streamfunction, and the streamfunction of the solenoidal flow in any plane of longitude, latitude and the vertical, with open or closed
+  sides. Streamlines and contours with arrows can be drawn over sections, not only maps, and over any quantity (`--lines`, `--sides`). The axes of longitude,
+  latitude and the vertical can show a part of their range.
 - **opt-in** — `tropoi viewer` shows the waves round each parallel: order m beside latitude (`--x order --y latitude`, or ⇄ on
   longitude), as power or as magnitude and phase, also against σ, time and frequency. Unlike the spectrum by degree it exists for
   the winds u and v. An order now takes longitude's place alone; before, it brought degree along.

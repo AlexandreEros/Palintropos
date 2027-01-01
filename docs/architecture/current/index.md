@@ -19,7 +19,7 @@ Explore dependencies, call sites, possible dispatch, runtime observations and pr
 | [`tropoi.representation.archive`](packages/tropoi.representation.archive.md) | 16 | 27 | 43 | `README.md` |
 | [`tropoi.representation.diagnostics`](packages/tropoi.representation.diagnostics.md) | 11 | 20 | 34 | `README.md` |
 | [`tropoi.representation.visual`](packages/tropoi.representation.visual.md) | 31 | 65 | 114 | `ATMOSPHERE_VIEW.md`, `HELD_SUAREZ_CLIMATE.md`, `README.md`, `sky_view.html`, `terrain_globe.html` |
-| [`tropoi.representation.visual.gpu_viewer`](packages/tropoi.representation.visual.gpu_viewer.md) | 35 | 59 | 213 | `README.md` |
+| [`tropoi.representation.visual.gpu_viewer`](packages/tropoi.representation.visual.gpu_viewer.md) | 38 | 65 | 250 | `README.md` |
 | [`tropoi.run`](packages/tropoi.run.md) | 8 | 8 | 17 | `README.md` |
 | [`tropoi.run.airless`](packages/tropoi.run.airless.md) | 4 | 2 | 17 | – |
 | [`tropoi.run.bve`](packages/tropoi.run.bve.md) | 5 | 2 | 3 | `README.md` |
@@ -81,11 +81,11 @@ Explore dependencies, call sites, possible dispatch, runtime observations and pr
 ## Coverage
 
 * Packages: 33 discovered, 33 with a page.
-* Import module records: 265 discovered (including namespace placeholders), 265 listed on a package page.
-* Classes: 343 discovered, 343 drawn on a package page (46 in [the inheritance overview](class-inheritance.mmd)).
-* Both containment views cover 27 directories, 155 Python files, 343 class definitions, leaving out files and directories that define no class.
+* Import module records: 268 discovered (including namespace placeholders), 268 listed on a package page.
+* Classes: 349 discovered, 349 drawn on a package page (46 in [the inheritance overview](class-inheritance.mmd)).
+* Both containment views cover 27 directories, 158 Python files, 349 class definitions, leaving out files and directories that define no class.
 * CLI handlers: 17 discovered, each with a call graph.
-* Public Python entry-point candidates: 44; 18 are roots of declared paths, 26 excluded with a reason.
+* Public Python entry-point candidates: 45; 18 are roots of declared paths, 27 excluded with a reason.
 
 **Deliberate exclusions**
 
@@ -104,6 +104,7 @@ Explore dependencies, call sites, possible dispatch, runtime observations and pr
 * `tropoi.representation.visual.colour.srgb_encode`: colour helper; the sky page encodes sRGB in JavaScript, so no Python caller exists
 * `tropoi.representation.visual.gpu_viewer.archive.discover`: blocking archive search used by tools/spectral_gpu_viewer and the tests; `tropoi viewer` polls archive.Search instead
 * `tropoi.representation.visual.gpu_viewer.frames.render_png`: headless render of one selection, used by tools/spectral_gpu_viewer (png); no workflow starts here
+* `tropoi.representation.visual.gpu_viewer.helmholtz.transports`: the transports that a streamfunction stands for, the inverse of the solver; called by its tests and tools/spectral_gpu_viewer (circulation)
 * `tropoi.representation.visual.swe.build_swe_snapshot_timeline`: exported timeline builder (alias build_swe_timeline) used directly by tests; no caller in the package
 * `tropoi.representation.visual.timeline.build_timeline_overview`: exported but used nowhere in src or tests; kept as API surface
 * `tropoi.run.custom.prepare.pad_coefficients`: helper that a user calls before prepare_*_state to zero-pad coefficients; no workflow starts here

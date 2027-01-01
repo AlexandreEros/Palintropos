@@ -478,6 +478,7 @@ eddy quantities are offered for any run that stores the winds and temperature:
 
 ```bash
 tropoi viewer RUN.trop --quantity eddy_heat_flux --x latitude --y vertical --mean longitude --mean time=21:120
+tropoi viewer RUN.trop --quantity mass_streamfunction --mean time=21:120 --lines        # the Hadley cells
 ```
 
 ```powershell

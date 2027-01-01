@@ -419,7 +419,7 @@ class Drive:
     #: the menu a control is in, by the first part of its name
     MENUS = dict(q="quantity", limits="limits", value="shows", log="shows", vertical="at:vertical", smooth="at:vertical",
                  mass="at:vertical", sigma="at:vertical", snap="at:vertical", whole_band="at:degree", detrend="at:frequency",
-                 window="at:frequency", clock="clock", earlier="earlier", every="earlier")
+                 window="at:frequency", clock="clock", earlier="earlier", every="earlier", which="lines")
 
     def reach(self, k):
         """Find a control as a user does: the box of ``k``, after opening the menu it is in where it is not in sight.
@@ -637,13 +637,21 @@ class Drive:
             assert max(times) > 1.0 and any(t != int(t) for t in times) == between, (qid, times)
         self.click("r:longitude:mean")             # no longer a map
         self.draw(2)
-        assert not self.legend() and "maps" in self.text("header", "t:lines")
+        assert not self.legend() and "not on this plot" in self.text("header", "t:lines")
+        self.click("r:vertical:x")                 # latitude by σ: a plane, for the next lines that it can carry
+        self.press(key.J)
+        self.draw(2)
+        assert self.legend() == "Streamlines: mean wind (σ̇, v)", self.legend()
+        self.click("which:own")                    # the checks after this one want each quantity's own, and none shown
         self.press(key.O)
+        assert not st["lines"]
+        self.click("r:vertical:slice")
         self.log("lines: O and the button draw each map's own (" + "; ".join(v for v in seen.values() if v) + ")")
 
     def focus(self, st, s, key):
         """The panel, the globe, the menus and the units: what they change, and that nothing else does."""
         s.set_domain("grid")
+        s.rng = s.full_ranges()                    # a range stays with its coordinate, and would cut the map
         s.chosen.update(time="slice", vertical="slice", latitude="y", longitude="x")
         s.pause()
         self.click("q:temperature")

@@ -25,7 +25,7 @@ import numpy as np
 from tropoi.spatial.sigma_coordinate import SigmaGrid
 
 from .catalog import ALONG_LEVELS, QUANTITIES, unavailable
-from .overlays import nice_step
+from .figures import nice_step
 
 #: the vertical coordinates that are interpolated to, sample by sample
 SURFACES = ("pressure", "height")
@@ -117,13 +117,15 @@ def refusal(info, qid, kind="pressure") -> str:
     """Why quantity ``qid`` of this run has no surfaces of constant ``kind``; empty when it has."""
     if qid in WHY_NOT[kind]:
         return WHY_NOT[kind][qid]
-    if qid not in PARTS[kind] or info.solver != "pe":
+    if qid not in PARTS[kind] and not QUANTITIES[qid].formed or info.solver != "pe":
         return "not a quantity of the atmosphere's levels"
     if "ln_ps" not in info.fields:
         return "this archive does not store ln pₛ"
     faces = info.interfaces
     if info.nlev < 2 or faces is None or faces.size != info.nlev + 1 or faces[0] != 0 or faces[-1] != 1:
         return "such surfaces need at least two layers and σ interfaces from 0 to 1"
+    if QUANTITIES[qid].formed and unavailable(info, qid):
+        return unavailable(info, qid)
     return unavailable(info, "geopotential") if kind == "height" else ""
 
 

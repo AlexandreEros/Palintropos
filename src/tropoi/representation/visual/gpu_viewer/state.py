@@ -19,7 +19,7 @@ import math
 
 import numpy as np
 
-from . import periods, surfaces
+from . import overlays, periods, surfaces
 from .archive import grid_nodes, sigma_label
 from .catalog import (ALONG_LEVELS, ZONAL, COORDINATES, COORDS, DOMAINS, NO_INTERFACE_MEAN, NO_LEVEL_MEAN, NO_SURFACE_MEAN, NO_QUADRATURE, NO_VERTICAL_MEAN,
                       NOT_SPECTRAL, QUANTITIES, SAME, SPECTRA, SURFACE_PRESSURE, available, has_vertical, in_range,
@@ -39,9 +39,11 @@ DERIVED = ("geopotential", "layer_depth", "wind_speed", "u", "v", "kinetic_energ
            "density")
 #: products of zonal anomalies
 EDDIES = ("eddy_momentum_flux", "eddy_heat_flux", "eddy_kinetic_energy", "eddy_temperature_variance")
+#: vertical motion, and the streamfunctions of the flow in a plane
+MOTION = ("sigma_dot", "omega", "vertical_velocity", "mass_streamfunction", "flux_streamfunction", "wind_streamfunction")
 FLUXES = (("lw_up", "↑"), ("lw_down", "↓"), ("net_down", "Net ↓"), ("sw_up", "↑"), ("sw_down", "↓"),
           ("sw_down_direct", "Direct ↓"))
-PANEL_ORDER = {q: i for i, q in enumerate((*STORED, *SURFACE, *DERIVED, *EDDIES, *(q for q, _ in FLUXES)))}
+PANEL_ORDER = {q: i for i, q in enumerate((*STORED, *SURFACE, *DERIVED, *MOTION, *EDDIES, *(q for q, _ in FLUXES)))}
 
 
 def here(info, qid):
@@ -111,6 +113,9 @@ class State:
         #: spectral coordinates with a place somebody has chosen, or been told of (dimensions.first_places)
         self.placed = set()
         self._kept, self._landed = {}, None      # the places on axes shown before (:meth:`_arrive`)
+        #: how the flow in a plane meets the sides of its range: "closed", "open" or None, the usual one (planes.sides_of)
+        self.sides = {c: [None, None] for c in overlays.SPACE}
+        self._before = None                      # (the roles a streamfunction took, those before)
         self._left = None                        # (the quantity a spectrum could not show, the one shown for it)
 
     @property
@@ -130,6 +135,8 @@ class State:
 
     def not_on(self, kind) -> str:
         """Why the current plot cannot have the vertical coordinate ``kind``; empty when it can."""
+        if kind in SURFACES and self.q.plane and self.chosen["vertical"] not in ("x", "y"):
+            return "a surface of constant pressure or height can meet the ground: on σ the plane is whole"
         if kind in SURFACES:
             return "coefficients belong to σ surfaces" if self.directed else ALONG_LEVELS if self.departs else surfaces.refusal(self.archive, self.quantity, kind)
         own = self.archive.on(self.q)
@@ -218,7 +225,8 @@ class State:
                 self.value["vertical"] = float(np.clip(self.value["vertical"], lv[0], lv[-1]))
             else:
                 self.value["vertical"] = float(lv[0 if new.vertical == "depth" else lv.size // 2])
-            self.rng["vertical"] = self.full_ranges()["vertical"]
+            if not new.vertical == old.vertical == "σ" or new.gridded or old.gridded:
+                self.rng["vertical"] = self.full_ranges()["vertical"]
             self.reference["vertical"] = None
         if self.chosen["vertical"] == "reduce" and self.role["vertical"] != "none" \
                 and not self.allowed("vertical", self.op["vertical"])[0]:
@@ -289,6 +297,26 @@ class State:
         """A reduction of ``c`` restricted to part of its range."""
         return c != "time" and self.rng[c] != self.full_ranges()[c]
 
+    def cut(self, c):
+        """The axis ``c`` shows part of its range."""
+        return self.role[c] in ("x", "y") and self.ranged(c) and self.limited(c)
+
+    def ranged(self, c):
+        """A range can be set for ``c`` in its role; native values on a grid are shown whole on an axis."""
+        r = self.role[c]
+        return r not in ("none", "slice") and (c in ("time", "frequency") or r == "reduce" or self.coord(c) == c and not self.info.gridded
+                                               and (c == "vertical" or self.archive.quadrature))
+
+    def side(self, c, which) -> str:
+        """What the flow in a plane does at a side of ``c``: as chosen, else closed at the ends of the column and open at a cut.
+        A pole is always closed (planes.sides_of)."""
+        whole = self.full_ranges()[c]
+        end = c != "longitude" and abs(self.rng[c][which] - whole[which]) < 1e-9
+        end = end or c == "vertical" and self.info.vertical in SURFACES         # a range of heights is one of the picture
+        if end and c == "latitude":
+            return overlays.CLOSED
+        return self.sides[c][which] or (overlays.CLOSED if end else overlays.OPEN)
+
     def range_count(self, c):
         """(native samples in the range, all native samples) of a spatial coordinate."""
         info, (a, b) = self.info, self.rng[c]
@@ -296,7 +324,7 @@ class State:
             f = periods.grid(self.states, self.dt, self.selection())
             return int(periods.between(f, a, b).sum()), f.size
         if c == "vertical" and self.op[c] == "mean" and info.interfaces is not None:
-            return int((layer_weights(info.interfaces, a, b) > 0).sum()), info.nlev
+            return int((layer_weights(info.interfaces, a, b) > 0).sum()), info.nlev - info.staggered
         if c == "vertical":
             nodes = info.full_levels
         elif not info.quadrature:
@@ -355,6 +383,8 @@ class State:
         """Why the quantity has no frequencies here; empty when it has."""
         if self.quantity == "terrain":
             return "elevation does not change"
+        if self.q.plane or self.quantity == "mass_streamfunction":
+            return "a streamfunction is of the flow at one time or its mean"
         key = self.archive.on(self.q).times.tobytes()
         if key != self._even[0]:
             try:
@@ -690,9 +720,10 @@ class State:
         another slice was played meanwhile."""
         was, self._left = self.playing, None
         self._switch(qid)
+        said = self._fit()
         if self.role[self.selected] == "none":
             self.selected = "time"
-        return self.handover(was)
+        return "; ".join(filter(None, (said, self.handover(was))))
 
     def coords(self):
         role = self.role
@@ -726,13 +757,72 @@ class State:
                 return True, ""
         if button in REDUCTIONS and c == "vertical" and self.info.vertical in SURFACES:
             return False, NO_SURFACE_MEAN.format(self.info.vertical)
-        if button == "mean" and c == "vertical" and (self.info.interfaces is None
+        if why := self._own_plane(c, button):
+            return False, why
+        if button == "mean" and c == "vertical" and not self.info.staggered and (self.info.interfaces is None
                                                      or self.info.interfaces.size != self.info.nlev + 1):
             return False, (NO_LEVEL_MEAN if self.info.vertical == "level" else
                            NO_INTERFACE_MEAN if self.info.gridded else NO_VERTICAL_MEAN)
         if button in REDUCTIONS and c in ("latitude", "longitude") and not self.info.quadrature:
             return False, NO_QUADRATURE
         return True, ""
+
+    def _own_plane(self, c, button) -> str:
+        """Why a streamfunction cannot have ``c`` in this role: it is of a mean, or of a plane."""
+        zonal = self.quantity == "mass_streamfunction"
+        if zonal and c == "longitude" and button != "mean":
+            return "Ψ is of the mean over the whole circle of longitude"
+        if not self.q.plane:
+            return ""
+        if button in ("min", "max") or c == "time" and button in ("x", "y"):
+            return "ψ is of the flow at one time or its mean" if c == "time" else "ψ is of a slice or a mean across its plane"
+        if c in overlays.SPACE and self.chosen[c] in ("x", "y") and button not in ("x", "y"):
+            other = next(d for d in overlays.SPACE if self.chosen[d] not in ("x", "y"))
+            return f"ψ belongs to a plane: give this axis to {self.name(other)} instead"
+        return ""
+
+    def _fit(self) -> str:
+        """Give the coordinates roles that a streamfunction can have; returns what has changed. The roles before come back with the
+        next quantity, unless they are changed meanwhile."""
+        if self._before is not None:
+            taken, before = self._before
+            if (self.chosen, self.op, self.rng["longitude"]) == taken:
+                self.chosen, self.op, self.rng["longitude"] = (copy.deepcopy(v) for v in before)
+            self._before = None
+        zonal = self.quantity == "mass_streamfunction"
+        if not zonal and not self.q.plane or self.directed:
+            return ""
+        before = copy.deepcopy((self.chosen, self.op, self.rng["longitude"]))
+        if self.chosen["frequency"] != "none":
+            self.set_frequency(False)
+        ch = self.chosen
+        if zonal:
+            if ch["longitude"] in ("x", "y"):       # a map or a parallel becomes a section
+                free = ch["longitude"]
+                other = next((d for d in ("vertical", "latitude") if ch[d] not in ("x", "y")), None)
+                if other is not None:
+                    ch[other] = free
+            ch["longitude"], self.op["longitude"], self.rng["longitude"] = "reduce", "mean", self.full_ranges()["longitude"]
+            if ch["latitude"] == "y" and ch["vertical"] == "x":
+                ch["latitude"], ch["vertical"] = "x", "y"
+        else:
+            if ch["time"] in ("x", "y"):
+                ch["time"] = "slice"
+            while (axes := [c for c in overlays.SPACE if ch[c] in ("x", "y")]) and len(axes) == 1 or not axes:
+                free = next(a for a in ("x", "y") if a not in [ch[c] for c in axes])
+                ch[next(c for c in ("latitude", "vertical", "longitude") if c not in axes)] = free
+        for c in COORDS:
+            if ch[c] == "reduce" and self.op[c] != "mean" and (self.q.plane or c == "longitude"):
+                self.op[c] = "mean"
+        now = copy.deepcopy((self.chosen, self.op, self.rng["longitude"]))
+        if now == before:
+            return ""
+        self._before = now, before
+        if self.role[self.selected] == "none":
+            self.selected = "time"
+        what = "Ψ is of the mean round each parallel" if zonal else "ψ is of the mean flow, or that at one time, in a plane"
+        axes = {ch[c]: self.name(c) for c in overlays.SPACE if ch[c] in ("x", "y")}
+        return f"{what}: now {axes['y']} × {axes['x']}" if len(axes) == 2 else what
 
     def set_role(self, c, button):
         """Give ``c`` a role; returns a message when refused or worth knowing."""
@@ -787,7 +877,7 @@ class State:
         """p_s weights are on and mean something here: a sigma-level quantity of a PE archive
         with a latitude or longitude reduction."""
         return (self.mass and not self.waves and not self.periodic and self.info.vertical == "σ" and has_vertical(self.info, self.q) and not self.info.gridded
-                and "ln_ps" in self.info.fields
+                and "ln_ps" in self.info.fields and not self.q.plane and self.quantity != "mass_streamfunction"
                 and any(self.role[c] == "reduce" for c in ("latitude", "longitude")))
 
     def selection(self):
@@ -798,6 +888,8 @@ class State:
             sel["weighting"] = SURFACE_PRESSURE
         if self.departs:
             sel["anomaly"] = ZONAL
+        if any(any(v) for v in self.sides.values()):
+            sel["sides"] = {c: tuple(v) for c, v in self.sides.items()}
         if self.directed:
             sel["domain"] = self.domain
         S, role = self.info.times.size, self.role
@@ -848,6 +940,10 @@ class State:
                 part.update(self._level())
             elif c == "vertical" and self.info.vertical in SURFACES:
                 part["along"] = self.info.vertical
+                if self.cut(c):
+                    part["first"], part["last"] = self.rng[c]
+            elif c != "time" and r in ("x", "y") and self.cut(c):
+                part["first"], part["last"] = self.rng[c]
             elif c in ("latitude", "longitude") and r == "slice":
                 part["value"] = self.value[c]
             sel[c] = part
@@ -860,6 +956,8 @@ class State:
             return {info.vertical: v}
         if info.gridded:                       # native levels only, the nearest
             return dict(level=int(np.argmin(np.abs(info.full_levels - v))))
+        if info.staggered:                     # between the interfaces, or on the nearest
+            return dict(sigma=float(info.full_levels[np.argmin(np.abs(info.full_levels - v))]) if self.snap else v)
         if self.snap:
             return dict(level=int(np.argmin(np.abs(np.log(info.full_levels) - math.log(v)))))
         return dict(sigma=v)
@@ -1004,4 +1102,4 @@ class State:
             self.set_frac(c, f - math.floor(f) if f > 1 else f, interp)
 
 
-__all__ = ["NO_SLICE", "PANEL_ORDER", "STORED", "SURFACE", "DERIVED", "EDDIES", "FLUXES", "REDUCTIONS", "ROLE_BUTTONS", "State", "here"]
+__all__ = ["NO_SLICE", "PANEL_ORDER", "STORED", "SURFACE", "DERIVED", "EDDIES", "FLUXES", "MOTION", "REDUCTIONS", "ROLE_BUTTONS", "State", "here"]
