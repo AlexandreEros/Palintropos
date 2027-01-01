@@ -181,6 +181,10 @@ flowchart LR
         n_tropoi_orepresentation_ovisual_ogpu__viewer_owindow_orun["run()"]
     end
     subgraph g_tropoi_orepresentation_ovisual_ogpu__viewer_owording["representation.visual.gpu#95;viewer.wording"]
+        n_tropoi_orepresentation_ovisual_ogpu__viewer_owording_o__energy["#95;energy()"]
+        n_tropoi_orepresentation_ovisual_ogpu__viewer_owording_o__shown["#95;shown()"]
+        n_tropoi_orepresentation_ovisual_ogpu__viewer_owording_ocompact__note["compact#95;note()"]
+        n_tropoi_orepresentation_ovisual_ogpu__viewer_owording_orest__note["rest#95;note()"]
         n_tropoi_orepresentation_ovisual_ogpu__viewer_owording_osamples["samples()"]
         n_tropoi_orepresentation_ovisual_ogpu__viewer_owording_ounits["units()"]
     end
@@ -324,8 +328,12 @@ flowchart LR
     n_tropoi_orepresentation_ovisual_ogpu__viewer_owindow_orun -->|instantiate| n_tropoi_orepresentation_ovisual_ogpu__viewer_ostrokes_oLineLayer
     n_tropoi_orepresentation_ovisual_ogpu__viewer_owindow_orun --> n_tropoi_orepresentation_ovisual_ogpu__viewer_osurfaces_orefusal
     n_tropoi_orepresentation_ovisual_ogpu__viewer_owindow_orun --> n_tropoi_orepresentation_ovisual_ogpu__viewer_otheme_orgb
+    n_tropoi_orepresentation_ovisual_ogpu__viewer_owindow_orun --> n_tropoi_orepresentation_ovisual_ogpu__viewer_owording_orest__note
     n_tropoi_orepresentation_ovisual_ogpu__viewer_owindow_orun --> n_tropoi_orepresentation_ovisual_ogpu__viewer_owording_osamples
     n_tropoi_orepresentation_ovisual_ogpu__viewer_owindow_orun --> n_tropoi_orepresentation_ovisual_ogpu__viewer_owording_ounits
+    n_tropoi_orepresentation_ovisual_ogpu__viewer_owording_orest__note --> n_tropoi_orepresentation_ovisual_ogpu__viewer_owording_o__energy
+    n_tropoi_orepresentation_ovisual_ogpu__viewer_owording_orest__note --> n_tropoi_orepresentation_ovisual_ogpu__viewer_owording_o__shown
+    n_tropoi_orepresentation_ovisual_ogpu__viewer_owording_orest__note --> n_tropoi_orepresentation_ovisual_ogpu__viewer_owording_ocompact__note
     n_tropoi_orepresentation_ovisual_ogpu__viewer_owording_osamples --> n_tropoi_orepresentation_ovisual_ogpu__viewer_osurfaces_osurface
     classDef root stroke-width:3px
     classDef truncated stroke-dasharray:4 3
@@ -353,3 +361,5 @@ flowchart LR
     class n_tropoi_orepresentation_ovisual_ogpu__viewer_ostate_oState_o____init____ truncated
     class n_tropoi_orepresentation_ovisual_ogpu__viewer_ostrokes_oLineLayer_o____init____ truncated
     class n_tropoi_orepresentation_ovisual_ogpu__viewer_oterrain_oterrain__of truncated
+    class n_tropoi_orepresentation_ovisual_ogpu__viewer_owording_o__shown truncated
+    class n_tropoi_orepresentation_ovisual_ogpu__viewer_owording_ocompact__note truncated

@@ -8893,6 +8893,11 @@
     {
       "kind": "call",
       "source": "tropoi.representation.visual.gpu_viewer.engine.make_grid_plan",
+      "target": "tropoi.representation.visual.gpu_viewer.engine.phase_functions"
+    },
+    {
+      "kind": "call",
+      "source": "tropoi.representation.visual.gpu_viewer.engine.make_grid_plan",
       "target": "tropoi.representation.visual.gpu_viewer.engine.roles_of"
     },
     {
@@ -13253,6 +13258,11 @@
     {
       "kind": "call",
       "source": "tropoi.representation.visual.gpu_viewer.window.run",
+      "target": "tropoi.representation.visual.gpu_viewer.wording.rest_note"
+    },
+    {
+      "kind": "call",
+      "source": "tropoi.representation.visual.gpu_viewer.window.run",
       "target": "tropoi.representation.visual.gpu_viewer.wording.samples"
     },
     {
@@ -13288,17 +13298,7 @@
     {
       "kind": "call",
       "source": "tropoi.representation.visual.gpu_viewer.wording.description",
-      "target": "tropoi.representation.visual.gpu_viewer.wording._energy"
-    },
-    {
-      "kind": "call",
-      "source": "tropoi.representation.visual.gpu_viewer.wording.description",
       "target": "tropoi.representation.visual.gpu_viewer.wording._shown"
-    },
-    {
-      "kind": "call",
-      "source": "tropoi.representation.visual.gpu_viewer.wording.description",
-      "target": "tropoi.representation.visual.gpu_viewer.wording.compact_note"
     },
     {
       "kind": "call",
@@ -13449,6 +13449,21 @@
       "kind": "call",
       "source": "tropoi.representation.visual.gpu_viewer.wording.reduction_text",
       "target": "tropoi.representation.visual.gpu_viewer.wording.range_text"
+    },
+    {
+      "kind": "call",
+      "source": "tropoi.representation.visual.gpu_viewer.wording.rest_note",
+      "target": "tropoi.representation.visual.gpu_viewer.wording._energy"
+    },
+    {
+      "kind": "call",
+      "source": "tropoi.representation.visual.gpu_viewer.wording.rest_note",
+      "target": "tropoi.representation.visual.gpu_viewer.wording._shown"
+    },
+    {
+      "kind": "call",
+      "source": "tropoi.representation.visual.gpu_viewer.wording.rest_note",
+      "target": "tropoi.representation.visual.gpu_viewer.wording.compact_note"
     },
     {
       "kind": "call",
@@ -38606,6 +38621,13 @@
       "kind": "function",
       "module": "tropoi.representation.visual.gpu_viewer.wording",
       "qualname": "reduction_text",
+      "type": "function"
+    },
+    {
+      "id": "tropoi.representation.visual.gpu_viewer.wording.rest_note",
+      "kind": "function",
+      "module": "tropoi.representation.visual.gpu_viewer.wording",
+      "qualname": "rest_note",
       "type": "function"
     },
     {
