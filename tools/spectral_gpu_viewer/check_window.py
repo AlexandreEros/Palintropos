@@ -424,7 +424,7 @@ class Drive:
     #: the menu a control is in, by the first part of its name
     MENUS = dict(q="quantity", limits="limits", value="shows", log="shows", vertical="at:vertical", smooth="at:vertical",
                  mass="at:vertical", sigma="at:vertical", snap="at:vertical", whole_band="at:degree", detrend="at:frequency",
-                 window="at:frequency", clock="clock", earlier="earlier", every="earlier", which="lines")
+                 window="at:frequency", speeds="at:frequency", clock="clock", earlier="earlier", every="earlier", which="lines")
 
     def reach(self, k):
         """Find a control as a user does: the box of ``k``, after opening the menu it is in where it is not in sight.

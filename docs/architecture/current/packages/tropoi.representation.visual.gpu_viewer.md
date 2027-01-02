@@ -19,7 +19,7 @@ Index: [all packages](../index.md) · parent [`tropoi.representation.visual`](tr
 | `tropoi.representation.visual.gpu_viewer.contours` | code | – | `bar`, `bar_ticks`, `bitmap`, `centred`, `colour`, `ink`, `sheet_shape`, `stamp` |
 | `tropoi.representation.visual.gpu_viewer.controls` | code | `Controls` | `session` |
 | `tropoi.representation.visual.gpu_viewer.dimensions` | code | – | `allowed`, `assign`, `button`, `capital`, `exchange`, `first_places`, `name`, `part`, `parts`, `slot` |
-| `tropoi.representation.visual.gpu_viewer.display` | code | – | `axis_counts`, `axis_spec`, `build`, `crowded`, `dial`, `expanded_count`, `frequency_spec`, `horizontal_range`, `line_geometry`, `log_ticks`, `mean_cost`, `nearest_bracket`, `period_ticks`, `phase_key`, `pixel_bracket`, `pixel_map`, `spaced`, `staggered_spec`, `ticks`, `time_power`, `value_ticks`, `wavelength_ticks` |
+| `tropoi.representation.visual.gpu_viewer.display` | code | – | `axis_counts`, `axis_spec`, `build`, `crowded`, `cycle_power`, `cycle_ticks`, `dial`, `expanded_count`, `frequency_spec`, `horizontal_range`, `line_geometry`, `log_ticks`, `mean_cost`, `nearest_bracket`, `period_ticks`, `phase_key`, `pixel_bracket`, `pixel_map`, `ray_mask`, `rays`, `spaced`, `staggered_spec`, `ticks`, `time_power`, `value_ticks`, `wavelength_ticks` |
 | `tropoi.representation.visual.gpu_viewer.drops` | code | – | `clicks`, `follow`, `rehearse` |
 | `tropoi.representation.visual.gpu_viewer.engine` | code | `CoordPlan`, `Engine`, `GridPlan`, `Memo`, `Plan`, `SpectralPlan`, `SurfacePlan`, `Uploader` | `band_mask`, `make_grid_plan`, `make_parallel_plan`, `make_plan`, `make_spectral_plan`, `make_surface_plan`, `mass_weighting`, `one_meridian`, `phase_functions`, `roles_of`, `sigma_bracket`, `spectrum_of`, `time_cell_weights`, `write_png` |
 | `tropoi.representation.visual.gpu_viewer.external` | code | `ExternalGrids` | `describe_external` |
@@ -47,7 +47,7 @@ Index: [all packages](../index.md) · parent [`tropoi.representation.visual`](tr
 | `tropoi.representation.visual.gpu_viewer.theme` | code | – | `channels`, `colour_map`, `oklab`, `pixel`, `rgb` |
 | `tropoi.representation.visual.gpu_viewer.transform` | code | `WavePlan`, `_Coefficients`, `_Fields`, `_Held`, `_Parallels`, `_Source`, `_Values` | `evaluate` |
 | `tropoi.representation.visual.gpu_viewer.window` | code | `Options` | `run` |
-| `tropoi.representation.visual.gpu_viewer.wording` | code | – | `axis_note`, `compact_note`, `continued`, `description`, `found`, `kept_text`, `left_out_text`, `many`, `op_text`, `outcome`, `part_text`, `percent`, `plot_text`, `point_text`, `quantity_text`, `range_text`, `reduction_note`, `reduction_text`, `rest_note`, `run_text`, `samples`, `shown_text`, `small_size`, `speed_text`, `status_text`, `title`, `units`, `unseen_text`, `value_text`, `wave_notes`, `windows_text` |
+| `tropoi.representation.visual.gpu_viewer.wording` | code | – | `axis_note`, `compact_note`, `continued`, `description`, `found`, `kept_text`, `left_out_text`, `many`, `op_text`, `outcome`, `part_text`, `percent`, `plot_text`, `point_text`, `quantity_text`, `range_text`, `reduction_note`, `reduction_text`, `rest_note`, `run_text`, `samples`, `shown_text`, `small_size`, `speed_text`, `status_text`, `title`, `units`, `unseen_text`, `value_text`, `wave_notes`, `wave_text`, `windows_text` |
 
 Files shipped in this directory that are **not Python and not analysed** (templates, data): `README.md`. Their contents (for example JavaScript in an HTML template) are invisible to every graph here.
 
@@ -707,6 +707,7 @@ classDiagram
     c_tropoi_orepresentation_ovisual_ogpu__viewer_opieces_oPlot : +cascade()
     c_tropoi_orepresentation_ovisual_ogpu__viewer_opieces_oPlot : +draw()
     c_tropoi_orepresentation_ovisual_ogpu__viewer_opieces_oPlot : +point()
+    c_tropoi_orepresentation_ovisual_ogpu__viewer_opieces_oPlot : +rays()
     c_tropoi_orepresentation_ovisual_ogpu__viewer_opieces_oPlot : +signature()
     class c_tropoi_orepresentation_ovisual_ogpu__viewer_opieces_oShortcuts["Shortcuts (representation.visual.gpu#95;viewer.pieces)"]
     c_tropoi_orepresentation_ovisual_ogpu__viewer_opieces_oShortcuts : +draw()
@@ -758,6 +759,7 @@ classDiagram
     c_tropoi_orepresentation_ovisual_ogpu__viewer_ostate_oState : +cut()
     c_tropoi_orepresentation_ovisual_ogpu__viewer_ostate_oState : +departs
     c_tropoi_orepresentation_ovisual_ogpu__viewer_ostate_oState : +directed
+    c_tropoi_orepresentation_ovisual_ogpu__viewer_ostate_oState : +dispersion
     c_tropoi_orepresentation_ovisual_ogpu__viewer_ostate_oState : +dt
     c_tropoi_orepresentation_ovisual_ogpu__viewer_ostate_oState : +fewer
     c_tropoi_orepresentation_ovisual_ogpu__viewer_ostate_oState : +frac()

@@ -182,6 +182,8 @@ def _coordinate(out, controls, c, boxes, rows):
         out.row(("sigma", 110, Button("Log axis", s.sigma_scale == "log" and s.info.vertical != "height", s.info.vertical != "height")),
                 ("smooth", 90, Button("Smooth", st["smooth"] and level, axis)),
                 ("mass", 130, Button("pₛ-weighted means", s.mass, weights)))
+    if c in ("order", "frequency") and s.dispersion:
+        out.row(("speeds", 250, Button("Linear axes and lines of one speed", s.wave_scale == "linear", True, COORDINATE[c])))
     if c == "vertical" and "snap" not in boxes:
         out.row(("snap", 130, Button("Snap to levels", s.snap and level and not s.info.gridded, level and not s.info.gridded)))
     if c == "frequency" and s.periodic:

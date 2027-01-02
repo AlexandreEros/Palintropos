@@ -34,7 +34,7 @@ from .measure import Measure
 from .state import State
 from .strokes import LineLayer
 from .theme import BACKGROUND, rgb
-from .wording import rest_note, samples, units
+from .wording import rest_note, samples, units, wave_text
 
 
 @dataclass
@@ -76,7 +76,7 @@ def run(infos, args: Options, start=0, drive=None, opening=None):
               smooth=args.smooth, lines=args.lines, line_of=args.line_of, layer=None, flux=None, help=False,
               style="contours" if args.contours else "map", disp={}, edit=None,
               speed=dict(time=12.0, frequency=10.0, vertical=20.0, latitude=20.0, longitude=20.0),
-              sweep=None, sweep_key=None, dial=None, dial_key=None, sweep_due=0.0, drag=None, grabbed=None, spin=None, carry=None, frames=[], plot=[0, 0],
+              sweep=None, sweep_key=None, dial=None, dial_key=None, sweep_due=0.0, drag=None, grabbed=None, over=None, spin=None, carry=None, frames=[], plot=[0, 0],
               last=time.perf_counter(), dt=0.0, pending=None, msg="", layout_key=None, lay=None, text_at=0.0, globe_at=0.0,
               measure=None, flip_ms=[], draw_ms=[], split=[0, 0, 0, 0],
               card=card.Card(cp.cuda.Device().pci_bus_id), ranker=None, flight=None, sent=0.0, late=0.0, slow=None, todo=[])
@@ -203,7 +203,10 @@ def run(infos, args: Options, start=0, drive=None, opening=None):
         panel.update()
 
     def notes(fr, lims, e):
-        """What the bottom line says: the last action's message, else what the frame has to say."""
+        """What the bottom line says: the wave under the pointer, else the last action's message, else what the frame has to say."""
+        if st["over"] is not None and st["state"].dispersion and fr["lay"]["kind"] == "field" and not st["help"]:
+            ix, iy = (int(fr["lay"][k][min(int(f * fr["lay"][k].size), fr["lay"][k].size - 1)]) for k, f in zip(("ix", "iy"), st["over"]))
+            return wave_text(st["state"], fr["lay"], ix, iy)
         if st["msg"]:
             return st["msg"]
         if st["help"]:
@@ -348,6 +351,17 @@ def run(infos, args: Options, start=0, drive=None, opening=None):
             inside = shown is not None and name in shown.sliders and shown.box.holds(x, at.h - y)
             st["grabbed"] = (shown.sliders if inside else at.sliders(st["state"]))[name]
             controls.grab(name, (x - st["grabbed"].x) / st["grabbed"].w)
+
+    @win.event
+    def on_mouse_motion(x, y, dx, dy):
+        """Where the pointer is on the plot, as fractions from the lower left: the bottom line tells of the wave there."""
+        shown, down = sheet(), at.h - y
+        over = at.plot.holds(x, down) and not (shown is not None and shown.box.holds(x, down))
+        st["over"] = ((x - at.plot.x) / at.plot.w, (at.plot.bottom - down) / at.plot.h) if over else None
+
+    @win.event
+    def on_mouse_leave(x, y):
+        st["over"] = None
 
     @win.event
     def on_mouse_drag(x, y, dx, dy, button, mod):

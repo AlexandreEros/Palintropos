@@ -10,8 +10,8 @@ from . import fewer, periods
 from .archive import nearest_node
 from .catalog import COORDS, FN_KE, QUANTITIES, SPECTRA
 from .clock import Clock
-from .display import time_power
-from .figures import latitude_text, longitude_text, small, surface_text, unit_text
+from .display import cycle_power, time_power
+from .figures import latitude_text, longitude_text, small, surface_text, tidy, unit_text
 from .surfaces import SURFACES, surface
 
 MODELS = dict(swe="Shallow water", pe="Primitive equations", bve="Barotropic vorticity")
@@ -411,13 +411,37 @@ def axis_note(spec, clock=Clock()) -> str:
         return ""
     if c == "frequency":
         unit = clock.unit.name
+        if spec.get("even") and spec["signed"]:
+            return unit_text(f"cycles per {clock.unit.short}", cycle_power(spec, clock)) + ", eastward (E) or westward (W)"
         return (f"← westward (−) · period, {clock.unit.short} · eastward (+) →" if spec["signed"] else
                 f"as period, {unit}, logarithmic")
     if c == "time":
         return unit_text(clock.unit.name, time_power(spec, clock))
     if c in ("degree", "order"):
-        return ("total" if c == "degree" else "zonal") + " wavenumber, logarithmic"
+        return ("total" if c == "degree" else "zonal") + " wavenumber" + ", logarithmic" * (not spec.get("even"))
     return spec["label"].partition("(")[2].rstrip(")")
+
+
+def wave_text(s, lay, ix, iy) -> str:
+    """The wave of a cell of the plot of order and frequency: its length, frequency, period and phase speed, which is that of its
+    crests and not of its energy. Empty on another plot."""
+    specs = {lay[a]["coordinate"]: float(lay[a]["positions"][i]) for a, i in (("x", ix), ("y", iy)) if lay[a] is not None and i >= 0}
+    m, f, unit = specs.get("order"), specs.get("frequency"), s.clock.unit
+    if m is None or f is None or not s.directed:
+        return ""
+    around = 2 * math.pi * s.info.radius
+    out = [f"m = {m:.0f}" + (f", {tidy(f'{around / m / 1e3:.0f}')} km" if m and math.isfinite(around) else "")]
+    if not math.isfinite(f):
+        return " · ".join([*out, "the sum of the periods outside the range"])
+    if f == 0:
+        return " · ".join([*out, "the mean: it does not move"])
+    way, one = " E" if f > 0 else " W", f"per {unit.short}"
+    out.append(f"{tidy(f'{abs(f) * unit.seconds:.3g}')} cycles{way * (m > 0)} {one}, period {s.clock.length(1 / abs(f), bare=True)}")
+    if not m:
+        return " · ".join([*out, "no phase speed: no crest along the parallel"])
+    turns = abs(f) / m
+    speed = f", {tidy(f'{turns * around:.3g}')} m s⁻¹ on the equator" if math.isfinite(around) else ""
+    return " · ".join([*out, f"crests: {tidy(f'{turns * unit.seconds:.3g}')} turns or {tidy(f'{360 * turns * unit.seconds:.3g}')}°{way} {one}{speed}"])
 
 
 def samples(lay, sel=None) -> str:
@@ -469,5 +493,5 @@ def speed_text(s, c, speed) -> str:
     return f"{speed / 200 * (180 if c == 'latitude' else 360):.3g}°/s"
 
 
-__all__ = ["rest_note", "found", "part_text", "shown_text", "axis_note", "plot_text", "outcome", "value_text", "status_text", "unseen_text", "range_text", "reduction_text", "op_text", "point_text", "title", "units",
+__all__ = ["rest_note", "found", "part_text", "shown_text", "axis_note", "wave_text", "plot_text", "outcome", "value_text", "status_text", "unseen_text", "range_text", "reduction_text", "op_text", "point_text", "title", "units",
            "description", "kept_text", "samples", "run_text", "quantity_text", "speed_text", "left_out_text", "wave_notes", "windows_text"]

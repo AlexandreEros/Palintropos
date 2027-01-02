@@ -11,7 +11,8 @@ Degree and order are drawn on a logarithmic axis, one cell to each number; 0, wh
 no logarithm, has a cell of its own set before 1. Frequency is logarithmic too, with a cell to each frequency of
 the window and its ticks at round periods. Cells that are no frequency of the window have their names for ticks and a line where they end:
 the mean, the oscillation fitted at half a cycle, and at the ends of a range of power the sums of what lies beyond it; that of coefficients runs from the fastest wave to the west to the
-fastest to the east and is linear. Latitude and longitude are continuous: an axis along them is evaluated at
+fastest to the east and is linear. Where it crosses the order, the order is linear too, unless both are asked for otherwise
+(``wave_scale``), and ticks count cycles: waves of one phase speed then lie on a straight line (:func:`rays`). Latitude and longitude are continuous: an axis along them is evaluated at
 uniformly spaced sample centres, one per pixel unless the frame's work budget
 asks for fewer (a selection that also expands many saved states or levels).
 
@@ -45,6 +46,8 @@ DEFAULT_BUDGET = 16_000_000
 #: about 6 s of an MX110, once
 MEAN_BUDGET = 1_200_000_000
 SIGMA_SCALES = ("linear", "log")
+#: angles (degrees, were the plot square) that the lines of one phase speed are drawn near
+RAYS = (20.0, 40.0, 62.0, 76.0)
 #: half-width (pixels) around a pixel in which line segments and dots can touch it
 LINE_REACH = 4.0
 
@@ -131,10 +134,14 @@ def axis_counts(info, sel, pixels: dict, budget: int = DEFAULT_BUDGET):
     return cont
 
 
-def axis_spec(info, sel, c, n=None, sigma_scale="linear"):
-    """Positions, display coordinate, edges and range of the axis along ``c``."""
+def axis_spec(info, sel, c, n=None, sigma_scale="linear", even=False):
+    """Positions, display coordinate, edges and range of the axis along ``c``; ``even``: cells of one width for the order,
+    and a frequency in cycles."""
     if c in ("degree", "order"):             # wavenumbers 0..L, one cell each
         pos = np.arange(info.l_max + 1, dtype=np.float64)
+        if even:
+            return dict(coordinate=c, positions=pos, display=pos, edges=np.arange(pos.size + 1) - 0.5, range=(-0.5, pos.size - 0.5),
+                        label=COORDINATES[c].label, uniform=False, apart=1, even=True, cuts=[(0.5, 1.0)])
         w = math.log(1.5)                    # 1 lies in the middle of its cell, and so does 0 of the one before
         edges = np.concatenate([[-2 * w, -w], np.log(pos[1:] + 0.5)])
         first = int(c == "degree" and sel["quantity"] == "kinetic_energy")       # the wind has no degree 0
@@ -142,7 +149,7 @@ def axis_spec(info, sel, c, n=None, sigma_scale="linear"):
                     range=(edges[first], edges[-1]), label=COORDINATES[c].label, uniform=False, apart=1,
                     cuts=[] if first else [(edges[1], w)])
     if c == "frequency":
-        return frequency_spec(periods.windows(info.times, sel))
+        return dict(frequency_spec(periods.windows(info.times, sel)), even=even)
     if info.gridded and c in ("longitude", "latitude"):
         pos, _ = native_nodes(info)[c == "longitude"]
         lo, hi = (-180.0, 180.0) if c == "longitude" else (-90.0, 90.0)
@@ -343,16 +350,16 @@ def line_geometry(spec, npx: int):
     return p.astype(np.float32), first.astype(np.int32), last.astype(np.int32)
 
 
-def build(info, sel, pw: int, ph: int, budget: int = DEFAULT_BUDGET, sigma_scale: str = "linear"):
+def build(info, sel, pw: int, ph: int, budget: int = DEFAULT_BUDGET, sigma_scale: str = "linear", wave_scale: str = "linear"):
     """Axis specs, engine points and pixel maps of a selection on a pw x ph plot.
     ``kind`` is field (two axes), line (one; the other spec is None) or value (none)."""
     cs = coordinates(sel)
     roles = {c: (sel.get(c) or {"role": "none"})["role"] for c in cs}
     counts = axis_counts(info, sel, {"x": pw, "y": ph}, budget)
-    specs = {}
+    specs, even = {}, wave_scale == "linear" and all(roles.get(c) in ("x", "y") for c in ("order", "frequency"))
     for a in ("x", "y"):
         c = next((c for c in cs if roles[c] == a), None)
-        specs[a] = None if c is None else axis_spec(info, sel, c, counts.get(c), sigma_scale)
+        specs[a] = None if c is None else axis_spec(info, sel, c, counts.get(c), sigma_scale, even)
     sx, sy = specs["x"], specs["y"]
     points = {s["coordinate"]: s["positions"] for s in (sx, sy)
               if s is not None and (s["coordinate"] in ("latitude", "longitude") or s.get("along"))}
@@ -461,6 +468,73 @@ def phase_key(hues, n) -> np.ndarray:
     return out
 
 
+def cycle_power(spec, clock) -> int:
+    """The power of ten that the ticks of cycles are in: 0, or a multiple of 3 where they are few in the unit of ``clock``."""
+    top = clock.unit.seconds / spec["shortest"] if spec["shortest"] else 1.0
+    return 3 * math.floor(math.log10(top) / 3) if top < 0.1 or top >= 1e5 else 0
+
+
+def cycle_ticks(spec, npx: int, gap: float, clock=Clock()):
+    """(pixel, text) of round frequencies, in cycles of 10^``cycle_power`` per unit of ``clock``, on both sides of 0, and of the ``names``."""
+    d0, d1 = spec["range"]
+    out = []
+    for d, text in spec["names"]:
+        x = (d - d0) / (d1 - d0) * npx
+        if all(abs(x - o[0]) >= gap for o in out):
+            out.append((x, text))
+    if not spec["shortest"]:
+        return out
+    unit = 10.0 ** cycle_power(spec, clock) / clock.unit.seconds
+    top = 1.0001 / spec["shortest"]
+    step = nice_step((d1 - d0) / unit / npx * gap * 1.3)
+    for k in sorted(range(-math.floor(top / unit / step), math.floor(top / unit / step) + 1), key=abs):
+        x = (k * step * unit - d0) / (d1 - d0) * npx
+        if k and 0 <= x <= npx and all(abs(x - o[0]) >= gap for o in out):
+            out.append((x, tick_text(abs(k) * step, step) + (" E" if k > 0 else " W")))
+    return sorted(out)
+
+
+def rays(lay, clock=Clock()) -> list:
+    """Lines of one phase speed across a plot of linear order and signed frequency: (turns round the planet per unit of ``clock``,
+    east positive; its two ends, as fractions of the plot's width and height from the lower left). A wave of order m and frequency f
+    has f = m s, so a steeper line is a faster wave. They begin beside m = 0, which has no phase speed, and stay among the
+    frequencies shown. None where the axes are others."""
+    specs = {lay[a]["coordinate"]: lay[a] for a in ("x", "y") if lay[a] is not None}
+    order, freq = specs.get("order"), specs.get("frequency")
+    if order is None or freq is None or not (order.get("even") and freq["signed"] and freq["shortest"]):
+        return []
+    (m0, m1), (f0, f1), unit = order["range"], freq["range"], clock.unit.seconds
+    there = freq["positions"][np.isfinite(freq["positions"])]
+    slow, fast = float(there.min()), float(there.max())
+    wide, high = (1.0 / (m1 - m0), 1.0 / (f1 - f0))          # of an order, and of a frequency, as fractions
+    out, speeds = [], set()
+    for angle in RAYS:
+        s = math.tan(math.radians(angle)) * wide / high * unit
+        e = math.floor(math.log10(s))
+        speeds.add(min((m * 10.0 ** k for k in (e, e + 1) for m in (1, 2, 5)), key=lambda v: abs(math.log(v / s))))
+    for s in (sign * v for v in sorted(speeds) for sign in (1, -1)):
+        near, far = (slow, fast) if s > 0 else (-fast, -slow)
+        a, b = max(0.5, near * unit / abs(s)), min(m1, far * unit / abs(s))
+        if b - a >= 1:
+            ends = [((v - m0) * wide, (v * s / unit - f0) * high) for v in (a, b)]
+            out.append((s, *(ends if lay["x"] is order else [p[::-1] for p in ends])))
+    return out
+
+
+def ray_mask(lines, pw: int, ph: int, dash: float = 7.0) -> np.ndarray:
+    """The dashes of ``rays`` as coverage (ph, pw) from 0 to 255, the first row at the top."""
+    y, x = np.mgrid[0:ph, 0:pw] + 0.5
+    y = ph - y
+    out = np.zeros((ph, pw))
+    for _, (x0, y0), (x1, y1) in lines:
+        ax, ay, dx, dy = x0 * pw, y0 * ph, (x1 - x0) * pw, (y1 - y0) * ph
+        size = math.hypot(dx, dy)
+        along = ((x - ax) * dx + (y - ay) * dy) / size
+        off = np.abs((x - ax) * dy - (y - ay) * dx) / size
+        out = np.maximum(out, np.clip(1.1 - off, 0, 1) * ((along >= 0) & (along <= size) & (along % (2 * dash) < dash)))
+    return np.rint(255 * out).astype(np.uint8)
+
+
 def period_ticks(spec, npx: int, gap: float, clock=Clock()):
     """(pixel, text) of round periods, in the unit of ``clock``, along an axis of frequency and of the ``names`` on it; of a signed
     one, on both sides of 0."""
@@ -509,7 +583,7 @@ def ticks(spec, npx: int, max_ticks: int = 8, gap: float = 38, clock=Clock(), al
 
     out = []
     if c == "frequency":
-        return period_ticks(spec, npx, gap, clock)
+        return (cycle_ticks if spec.get("even") and spec["signed"] else period_ticks)(spec, npx, gap, clock)
     if c in ("longitude", "latitude"):
         wide = abs(d1 - d0)
         step = (60 if c == "longitude" else 30) if wide >= 180 else next((s for s in (30, 15, 10, 5, 2) if wide / s >= 4), 1)
@@ -517,6 +591,9 @@ def ticks(spec, npx: int, max_ticks: int = 8, gap: float = 38, clock=Clock(), al
             if min(d0, d1) <= v <= max(d0, d1):
                 out.append((px(v), longitude_text((v + 180) % 360 - 180) if c == "longitude" else latitude_text(v)))
     elif c in ("degree", "order"):
+        if spec.get("even"):
+            step = max(1, round(nice_step((d1 - d0) / npx * 30)))
+            return [(px(n), f"{n}") for n in range(0, spec["positions"].size, step)]
         groups = [[], [], [], []]
         for n, d in enumerate(spec["display"]):
             if d >= d0 and not int(str(n)[1:] or 0):       # one digit and zeros
@@ -548,6 +625,6 @@ def ticks(spec, npx: int, max_ticks: int = 8, gap: float = 38, clock=Clock(), al
     return out
 
 
-__all__ = ["build", "crowded", "dial", "frequency_spec", "ticks", "time_power", "value_ticks", "wavelength_ticks", "level_text", "nice_step", "axis_spec", "pixel_map",
+__all__ = ["build", "crowded", "cycle_power", "ray_mask", "rays", "dial", "frequency_spec", "ticks", "time_power", "value_ticks", "wavelength_ticks", "level_text", "nice_step", "axis_spec", "pixel_map",
            "pixel_bracket", "nearest_bracket", "line_geometry", "log_ticks", "axis_counts", "expanded_count", "SIGMA_SCALES",
            "DEFAULT_BUDGET", "has_vertical", "horizontal_range", "staggered_spec"]
