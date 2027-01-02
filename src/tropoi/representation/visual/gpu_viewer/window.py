@@ -108,7 +108,7 @@ def run(infos, args: Options, start=0, drive=None, opening=None):
             fr = submit(0 if st["pending"] is None else 1 - st["pending"]["slot"], now)
             st["dt"] = dt
             if fr is None:
-                return st["msg"]
+                return st["msg"] or "nothing is drawn of this selection"
             while not arrived():
                 if st["late"] > card.LOST:
                     return card.notice(st["late"], st["card"])

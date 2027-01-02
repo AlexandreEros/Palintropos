@@ -603,13 +603,16 @@ class Drive:
         shown, took = [], []
         for qid in ("zeta", "wind_speed", "temperature", "geopotential"):
             self.click("q:" + qid)
+            seen = self.seen()
             screen, worn, lims = self.frame(), theme.current(), st["last_lims"]
             slot = 1 - st["pending"]["slot"]       # of the frame shown, which the saved one takes
             t = time.perf_counter()
             self.press(key.S)
             took.append(time.perf_counter() - t)
             assert st["msg"].startswith("saved "), st["msg"]
-            image, page = Path(st["msg"][6:]), self.frames.hosts[slot].copy()
+            image, page = Path(st["msg"][6:]), self.frames.hosts[slot].copy()   # before the next frame takes the slot
+            before, seen = seen, self.seen()
+            assert np.array_equal(before, seen), f"{qid}: the next frame of the window is not the one before"
             tables = []
             for name in (worn, theme.PAPER):
                 with theme.using(name):
@@ -642,6 +645,14 @@ class Drive:
         s.pause()
         self.log(f"saved images: every pixel has the same entry of its map on paper as on screen ({min(shown)} to {max(shown)} entries seen in "
                  f"each of {len(shown)} maps); the window is unchanged; {min(took):.2f} to {max(took):.2f} s each")
+
+    def seen(self):
+        """What one drawing of the window puts on screen above the line at the bottom, which counts frames."""
+        import pyglet
+        self.draw(1)
+        image = pyglet.image.get_buffer_manager().get_color_buffer().get_image_data()
+        rows = np.frombuffer(image.get_data("RGB", 3 * image.width), np.uint8).reshape(image.height, image.width, 3)
+        return rows[image.height - int(self.at.strip):].copy()
 
     def switch(self, st, s, key):
         """Opening a run lets go of the previous one first: both may not fit on the GPU."""
@@ -1469,8 +1480,43 @@ class Texts(Drive):
             self.look("most frequencies")
         if self.part in ("", "units"):
             self.units(st, s, key)
-        if self.part != "units":
+        if self.part in ("", "paper"):
+            self.paper(st, s, key)
+        if self.part not in ("units", "paper"):
             self.each(st, s, key)
+
+    def paper(self, st, s, key):
+        """The texts of saved images fit and do not overlap, with a long name of the run and with the panel closed."""
+        from tropoi.representation.visual.gpu_viewer.canvas import Canvas
+        pages, make, screen, info = [], Canvas.__init__, self.canvas, s.archive
+        root, seen = info.root, self.views
+        levels = [q for q in ("zeta", "surface_pressure", "vertical_velocity") if q in {k.id for k in s.quantities()}]
+        Canvas.__init__ = lambda page, *a: (make(page, *a), pages.append(page))[0]
+        object.__setattr__(info, "root", root.with_name("a-long-name-of-a-run-" * 4 + "end.trop"))
+        try:
+            for _ in range(2):
+                for domain, quantities in (("grid", levels), ("spectral", ("zeta", "kinetic_energy"))):
+                    self.click("domain:" + domain)
+                    for qid in quantities:
+                        self.click("q:" + qid)
+                        for lines in (False, True):
+                            st["lines"] = lines
+                            self.draw(2)
+                            self.press(key.S)
+                            assert st["msg"].startswith("saved "), st["msg"]
+                            Path(st["msg"][6:]).unlink()
+                            self.canvas = pages[-1]
+                            self.look(f"{qid} on paper, lines {lines}, panel {st['open']}", draw=False)
+                            self.canvas = screen
+                self.press(key.U)
+                self.draw(2)
+        finally:
+            self.canvas, Canvas.__init__ = screen, make
+            object.__setattr__(info, "root", root)
+            st["lines"] = False
+        self.click("domain:grid")
+        self.draw(2)
+        self.log(f"{self.views - seen} saved images read, with a long name of the run, with and without the panel")
 
     def each(self, st, s, key):
         self.click("domain:spectral")

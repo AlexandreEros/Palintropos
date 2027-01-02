@@ -28,6 +28,8 @@ tools/spectral_gpu_viewer/run.sh png --archive DIR --selection '{...}' [--contou
 tools/spectral_gpu_viewer/run.sh list                  # archives under runs/ and docs/runs/
 ```
 
+`png` draws the plot area alone, in the colours of saved images: ink on white.
+
 `bench_compact.py` measures the memory, time and error of a compact file beside its run
 ([results](../../docs/validation/compact-runs/README.md)).
 
