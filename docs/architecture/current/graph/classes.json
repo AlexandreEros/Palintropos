@@ -5402,6 +5402,10 @@
         },
         {
           "kind": "method",
+          "name": "rays"
+        },
+        {
+          "kind": "method",
           "name": "signature"
         }
       ],
@@ -5640,6 +5644,10 @@
         {
           "kind": "property",
           "name": "directed"
+        },
+        {
+          "kind": "property",
+          "name": "dispersion"
         },
         {
           "kind": "property",

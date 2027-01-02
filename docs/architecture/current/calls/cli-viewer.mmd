@@ -187,6 +187,7 @@ flowchart LR
         n_tropoi_orepresentation_ovisual_ogpu__viewer_owording_orest__note["rest#95;note()"]
         n_tropoi_orepresentation_ovisual_ogpu__viewer_owording_osamples["samples()"]
         n_tropoi_orepresentation_ovisual_ogpu__viewer_owording_ounits["units()"]
+        n_tropoi_orepresentation_ovisual_ogpu__viewer_owording_owave__text["wave#95;text()"]
     end
     subgraph g_tropoi_orepresentation_ovisual_oquantities["representation.visual.quantities"]
         n_tropoi_orepresentation_ovisual_oquantities_oviewer__presentation["viewer#95;presentation()"]
@@ -331,10 +332,12 @@ flowchart LR
     n_tropoi_orepresentation_ovisual_ogpu__viewer_owindow_orun --> n_tropoi_orepresentation_ovisual_ogpu__viewer_owording_orest__note
     n_tropoi_orepresentation_ovisual_ogpu__viewer_owindow_orun --> n_tropoi_orepresentation_ovisual_ogpu__viewer_owording_osamples
     n_tropoi_orepresentation_ovisual_ogpu__viewer_owindow_orun --> n_tropoi_orepresentation_ovisual_ogpu__viewer_owording_ounits
+    n_tropoi_orepresentation_ovisual_ogpu__viewer_owindow_orun --> n_tropoi_orepresentation_ovisual_ogpu__viewer_owording_owave__text
     n_tropoi_orepresentation_ovisual_ogpu__viewer_owording_orest__note --> n_tropoi_orepresentation_ovisual_ogpu__viewer_owording_o__energy
     n_tropoi_orepresentation_ovisual_ogpu__viewer_owording_orest__note --> n_tropoi_orepresentation_ovisual_ogpu__viewer_owording_o__shown
     n_tropoi_orepresentation_ovisual_ogpu__viewer_owording_orest__note --> n_tropoi_orepresentation_ovisual_ogpu__viewer_owording_ocompact__note
     n_tropoi_orepresentation_ovisual_ogpu__viewer_owording_osamples --> n_tropoi_orepresentation_ovisual_ogpu__viewer_osurfaces_osurface
+    n_tropoi_orepresentation_ovisual_ogpu__viewer_owording_owave__text --> n_tropoi_orepresentation_ovisual_ogpu__viewer_ofigures_otidy
     classDef root stroke-width:3px
     classDef truncated stroke-dasharray:4 3
     class n_tropoi_ocli_omain_o__cmd__viewer root
