@@ -105,6 +105,7 @@ class State:
         #: and for the spectrum alike
         self.band = self.full_band()
         self.sigma_scale = "linear"
+        self.wave_scale = "linear"      # of order and frequency together: "linear", or "log" for orders on a log axis and periods
         self.selected = "time"          # keyboard and wheel target; never the playback's
         self._even = None, ""           # the saved times last looked at, and why they give no frequencies
         #: the run rebuilt from its strongest frequencies (fewer.py): how many, None for the saved states; and their ranking, once it is made
@@ -672,6 +673,11 @@ class State:
     def spectral(self):
         """Both horizontal coordinates are wavenumbers."""
         return self.domain == "spectral"
+
+    @property
+    def dispersion(self):
+        """Order and frequency are the two axes: waves of one phase speed can lie on a line."""
+        return self.directed and {self.coord(c) for c, r in self.role.items() if r in ("x", "y")} == {"order", "frequency"}
 
     @property
     def directed(self):

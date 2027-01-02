@@ -36,7 +36,7 @@ KEYS = dict(SPACE="do_play", RIGHT="do_step_on", LEFT="do_step_back", UP="do_sel
             PLUS="do_faster", EQUAL="do_faster", NUM_ADD="do_faster", MINUS="do_slower", NUM_SUBTRACT="do_slower",
             S="do_save", U="do_panel", T="do_detrend", H="do_help", X="do_anomaly", Y="do_fewer", ESCAPE="do_quit")
 #: buttons that do what a key does
-SWITCHES = dict(frequency="do_frequency", detrend="do_detrend", fewer="do_fewer", lines="do_lines", smooth="do_smooth", mass="do_mass", anomaly="do_anomaly", log="do_log", sigma="do_sigma_scale",
+SWITCHES = dict(frequency="do_frequency", detrend="do_detrend", fewer="do_fewer", lines="do_lines", smooth="do_smooth", mass="do_mass", anomaly="do_anomaly", log="do_log", sigma="do_sigma_scale", speeds="do_sigma_scale",
                 snap="do_snap", other_side="do_other_side", whole_band="do_whole_band", blend="do_blend",
                 faster="do_faster", slower="do_slower", layout="do_layout", panel="do_panel", save="do_save", help="do_help")
 #: what the session holds of the window itself: the open menu, the text the quantities are searched for, whether the panel is
@@ -165,7 +165,8 @@ class Controls:
             s.rng[c] = s.full_ranges()[c]
 
     def do_sigma_scale(self, shift):
-        self.s.sigma_scale = "log" if self.s.sigma_scale == "linear" else "linear"
+        kind = "wave_scale" if self.s.dispersion else "sigma_scale"
+        setattr(self.s, kind, "log" if getattr(self.s, kind) == "linear" else "linear")
 
     def do_vertical(self, shift):
         """The next vertical coordinate the plot can have."""

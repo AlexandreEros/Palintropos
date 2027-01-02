@@ -69,11 +69,11 @@ class Frames:
 
     def layout_for(self, sel):
         st, pw, ph = self.st, self.pw, self.ph
-        scale = st["state"].sigma_scale
-        key = (sel["quantity"], pw, ph, scale, options(sel), st["state"].info.vertical) + tuple(
+        scale = dict(sigma_scale=st["state"].sigma_scale, wave_scale=st["state"].wave_scale)
+        key = (sel["quantity"], pw, ph, *scale.values(), options(sel), st["state"].info.vertical) + tuple(
             (c, sel[c]["role"], sel[c].get("first"), sel[c].get("last"), sel[c].get("op")) for c in coordinates(sel))
         if key != st["layout_key"]:
-            lay = display.build(st["state"].info, sel, pw, ph, sigma_scale=scale)
+            lay = display.build(st["state"].info, sel, pw, ph, **scale)
             for k in ("ix", "iy"):
                 if k in lay:
                     lay[k + "_d"] = cp.asarray(lay[k])

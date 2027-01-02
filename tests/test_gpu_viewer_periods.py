@@ -20,7 +20,7 @@ import numpy as np
 import pytest
 
 from tropoi.cli.main import main
-from tropoi.representation.visual.gpu_viewer import display, periods, wording
+from tropoi.representation.visual.gpu_viewer import dimensions, display, periods, wording
 from tropoi.representation.visual.gpu_viewer.archive import describe
 from tropoi.representation.visual.gpu_viewer.catalog import NATIVE, SelectionError, coordinates
 from tropoi.representation.visual.gpu_viewer.controls import Controls
@@ -870,6 +870,145 @@ def test_the_dial_shows_a_narrow_peak():
     v = np.where(np.arange(300) == 217, 5.0, 0.01)
     mask = display.dial(f, v, 100, 15, lambda a: a)
     assert mask.shape == (15, 100) and mask[0].max() == 255 and mask[0].argmax() == int(f[217] * 100)
+
+
+# -- order against frequency -----------------------------------------------------------
+
+def waves_plot(x="order", y="frequency"):
+    """A plot of power by order and signed frequency."""
+    s = State(W5)
+    s.set_domain("spectral")
+    s.set_frequency(True)
+    for c, role in ((x, "x"), (y, "y"), ("degree", "sum")):
+        dimensions.assign(s, c, role)
+    assert s.dispersion and s.spec_value == "power"
+    return s
+
+
+def place(spec, v):
+    """Where the value ``v`` of a linear axis is, as a fraction."""
+    return (v - spec["range"][0]) / (spec["range"][1] - spec["range"][0])
+
+
+@pytest.mark.parametrize("sense", [1, -1])
+def test_a_pattern_that_keeps_its_shape_lies_on_one_straight_line(sense):
+    """g(lon - 2 pi s t) has the coefficients g_m exp(-2 pi i m s t): each order peaks at f = m s, and the plot's axes put those cells
+    on a straight line through m = 0, f = 0, rising for a wave to the east."""
+    s = waves_plot()
+    lay = display.build(W5, s.selection(), 948, 474)
+    w, t = periods.windows(W5.times, s.selection()), W5.times
+    speed = sense * 4 / w.length
+    at = []
+    for m in range(1, 9):
+        _, power = transform(np.exp(-2j * np.pi * m * speed * t), w)
+        i = int(power.mean(axis=0).argmax())
+        assert w.f[i] == pytest.approx(m * speed)
+        j = int(np.flatnonzero(lay["y"]["positions"] == w.f[i])[0])
+        at.append((place(lay["x"], lay["x"]["display"][m]), place(lay["y"], lay["y"]["display"][j])))
+    x, y = np.array(at).T
+    assert np.allclose(np.diff(y) / np.diff(x), (y[0] - place(lay["y"], 0.0)) / (x[0] - place(lay["x"], 0.0)))
+    assert (np.diff(y) * sense > 0).all()
+
+
+def test_waves_that_do_not_travel_lean_to_neither_side():
+    """A standing wave is as strong to the east as to the west, a stationary one is in the mean alone, and m = 0, whose
+    coefficient is real, has both signs alike."""
+    w, t = periods.windows(W5.times, waves_plot().selection()), W5.times
+    f = 6 / w.length
+    for a in (np.cos(2 * np.pi * f * t) * np.exp(0.7j), np.cos(2 * np.pi * f * t + 0.3) + 0j):
+        power = transform(a, w)[1].mean(axis=0)
+        east, west = (power[int(np.abs(w.f - v).argmin())] for v in (f, -f))
+        assert east == pytest.approx(west, rel=1e-9) and east == pytest.approx(power.max())
+    power = transform(np.full(t.size, 2.0 - 1.0j), w)[1].mean(axis=0)
+    assert w.f[power.argmax()] == 0 and power[np.abs(w.f) * w.length > 1.5].max() < 1e-20 * power.max()
+
+
+@pytest.mark.parametrize("axes", [("order", "frequency"), ("frequency", "order")])
+def test_a_dashed_line_joins_the_waves_of_the_speed_it_names(axes):
+    s = waves_plot(*axes)
+    lay = display.build(W5, s.selection(), 948, 474)
+    of = {lay[a]["coordinate"]: (k, lay[a]) for k, a in enumerate("xy")}
+    lines = display.rays(lay, s.clock)
+    assert {turns > 0 for turns, *_ in lines} == {True, False} and len(lines) >= 4
+    for turns, *ends in lines:
+        value = {c: [spec["range"][0] + p[k] * (spec["range"][1] - spec["range"][0]) for p in ends] for c, (k, spec) in of.items()}
+        assert value["order"][0] == 0.5 and value["order"][1] <= W5.l_max + 0.5, "none at m = 0"
+        for m, f in zip(value["order"], value["frequency"]):
+            assert f * s.clock.unit.seconds == pytest.approx(m * turns)
+            assert abs(f) <= 0.5 / w_step(s) * (1 + 1e-9), "none past the fastest frequency"
+        assert float(f"{abs(turns):.1g}") == pytest.approx(abs(turns)) and f"{abs(turns):.0e}"[0] in "125"
+    mask = display.ray_mask(lines, 948, 474)
+    assert mask.shape == (474, 948) and 0 < (mask > 0).mean() < 0.05
+
+
+@pytest.mark.parametrize("ends", [(-3.5, 3.5), (1.5, 40.5), (-40.5, -1.5)])
+def test_dashed_lines_stay_among_the_frequencies_shown(ends):
+    s = waves_plot()
+    one = 1 / (s.states * s.dt)
+    s.rng["frequency"] = [v * one for v in ends]
+    lay = display.build(W5, s.selection(), 948, 474)
+    lines, spec = display.rays(lay, s.clock), lay["y"]
+    own = spec["positions"][np.isfinite(spec["positions"])]
+    low, high = place(spec, own.min()), place(spec, own.max())
+    assert lines and {turns > 0 for turns, *_ in lines} == {v > 0 for v in ends}
+    for _, *points in lines:
+        assert all(0 <= x <= 1 and low - 1e-9 <= y <= high + 1e-9 for x, y in points)
+
+
+def w_step(s):
+    return periods.step(s.info.times)
+
+
+def test_the_switch_goes_back_to_periods_and_a_logarithmic_order():
+    s = waves_plot()
+    c = Controls(dict(state=s, interp=False, lines=False, disp={}, edit=None, drag=None, knob=None, carry=None, msg="", pending=None, sweep_due=0.0),
+                 types.SimpleNamespace(rearrange=lambda: None))
+
+    def shown():
+        lay = display.build(W5, s.selection(), 948, 474, sigma_scale=s.sigma_scale, wave_scale=s.wave_scale)
+        return lay, [t for _, t in display.ticks(lay["y"], 474, gap=18, clock=s.clock)]
+
+    lay, ticks = shown()
+    assert np.ptp(np.diff(lay["x"]["edges"])) < 1e-12 and {"mean", "4 E", "4 W", "10 E"} <= set(ticks)
+    assert wording.axis_note(lay["y"], s.clock).startswith("cycles per sidereal d") and "log" not in wording.axis_note(lay["x"])
+    c.key("V")
+    lay, ticks = shown()
+    assert s.wave_scale == "log" and s.sigma_scale == "linear" and not display.rays(lay, s.clock)
+    assert "period" in wording.axis_note(lay["y"], s.clock) and "logarithmic" in wording.axis_note(lay["x"]) and "0.1 E" in ticks
+    c.key("V")
+    assert s.wave_scale == "linear"
+    dimensions.assign(s, "degree", "y")
+    assert not s.dispersion and "logarithmic" in wording.axis_note(display.build(W5, s.selection(), 948, 474)["x"])
+
+
+@pytest.mark.parametrize("unit", ["s", "h", "sidereal", "orbit"])
+def test_ticks_of_cycles_are_where_their_numbers_say(unit):
+    s = waves_plot()
+    s.clock = s.clock.using(unit)
+    spec = display.build(W5, s.selection(), 948, 474)["y"]
+    scale = 10.0 ** display.cycle_power(spec, s.clock) / s.clock.unit.seconds
+    ticks = display.ticks(spec, 474, gap=18, clock=s.clock)
+    assert len(ticks) >= 5 and np.diff([x for x, _ in ticks]).min() >= 18
+    for x, text in ticks:
+        if text != "mean":
+            number, way = text.replace("\u2009", "").split()
+            assert x / 474 == pytest.approx(place(spec, float(number) * scale * (1 if way == "E" else -1)))
+
+
+def test_the_bottom_line_tells_of_the_wave_under_the_pointer():
+    s = waves_plot()
+    lay = display.build(W5, s.selection(), 948, 474)
+    w, day = periods.windows(W5.times, s.selection()), s.clock.unit.seconds
+    i = int(np.flatnonzero(np.isclose(lay["y"]["positions"] * w.length, -30))[0])
+    f = 30 / w.length
+    text = wording.wave_text(s, lay, 3, i)
+    around = 2 * math.pi * W5.radius
+    assert text.startswith(f"m = 3, {wording.tidy(f'{around / 3e3:.0f}')} km · {f * day:.3g} cycles W per sidereal d, period {1 / f / day:.3g} · ")
+    assert text.endswith(f"crests: {f * day / 3:.3g} turns or {360 * f * day / 3:.3g}° W per sidereal d, {f * around / 3:.3g} m s⁻¹ on the equator")
+    assert "no phase speed" in wording.wave_text(s, lay, 0, i) and " W" not in wording.wave_text(s, lay, 0, i)
+    still = int(np.flatnonzero(lay["y"]["positions"] == 0)[0])
+    assert "does not move" in wording.wave_text(s, lay, 3, still)
+    assert wording.wave_text(s, lay, 3, -1) == "" and wording.wave_text(State(W5), lay, 3, i) == ""
 
 
 # -- the window's controls ---------------------------------------------------------------

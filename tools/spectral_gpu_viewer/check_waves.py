@@ -230,6 +230,28 @@ class Waves(Texts):
             self.look(f"beyond, {name}")
             self.shot(f"beyond-{name}")
         s.rng["frequency"] = s.full_ranges()["frequency"]
+        self.draw(3)
+        plot, fast = self.at.plot, self.text("plot", "ray0")
+        assert fast and "turns per" in self.text("plot", "xlabel"), "the dashed lines name their speeds"
+        for m, says in ((2, "crests: "), (0, "no phase speed")):       # the wave at the pointer, in the bottom line
+            self.fire("on_mouse_motion", int(plot.x + plot.w * (m + 0.5) / (s.info.l_max + 1)), int(self.at.h - plot.y - 0.2 * plot.h), 0, 0)
+            st["text_at"] = 0.0
+            self.draw(3)
+            said = self.text("status", "message")
+            assert said.startswith(f"m = {m}") and says in said, said
+            self.look(f"the wave at the pointer, m = {m}")
+        self.fire("on_mouse_leave", 0, 0)
+        for scale in ("log", "linear"):
+            self.click("speeds")
+            self.draw(3)
+            assert s.wave_scale == scale and bool(self.text("plot", "ray0")) == (scale == "linear")
+            self.look(f"order and frequency, {scale}")
+        s.chosen.update(frequency="x", longitude="y")       # the same plot on its side
+        s.settle()
+        self.draw(3)
+        assert s.dispersion and self.text("plot", "ray0"), s.role
+        self.look("order against frequency, on its side")
+        self.shot("waves-on-side")
         s.chosen.update(frequency="slice", latitude="y")
         s.settle()
         s.value["frequency"], s.snap = -2.4 * one, True

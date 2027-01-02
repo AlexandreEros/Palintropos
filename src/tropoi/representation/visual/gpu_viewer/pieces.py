@@ -12,7 +12,7 @@ import numpy as np
 
 from . import cascade, contours, display, fewer, globe, icons, menus, overlays, periods
 from . import dimensions as dim
-from .figures import WIDE, exponent, latitude_text, limit_text, longitude_text, surface_unit, unit_text, with_unit
+from .figures import WIDE, exponent, latitude_text, limit_text, longitude_text, surface_unit, tidy, unit_text, with_unit
 from .layout import ROW, Box, chip_width
 from .surfaces import SURFACES
 from .theme import ACCENT, BACKGROUND, BORDER, COORDINATE, DIM, ON_ACCENT, PANEL, PLOT, RAISED, SIZE, SOFT, TEXT, WELL, colour_map
@@ -186,6 +186,8 @@ class Plot(Piece):
                 label = f"{symbol}, {value}" if value else symbol
             else:
                 ticks, label = [], ""
+            if spec is not None and spec["coordinate"] == "order" and s.dispersion and kind == "field" and display.rays(lay, s.clock):
+                label += f" · dashed: speed, turns per {s.clock.unit.short}"
             c_ = next((k for k, role in s.role.items() if role == a), None) if spec is not None else None
             self.axis(a, ticks, label, kind == "line", c_, parts)
             for i, (at_, wide) in enumerate(spec.get("cuts", ()) if spec is not None else ()):      # where cells of another kind begin
@@ -200,6 +202,8 @@ class Plot(Piece):
                        "center")
         if fr["flux"]:
             self.cascade(fr, lims, parts)
+        if s.dispersion and kind == "field":
+            self.rays(lay, p)
         if s.periodic and s.spec_value == "coherence":
             self.point(lay, p)
         c.text("value", p.x + p.w / 2, p.y + p.h / 2, "" if kind != "value" else
@@ -228,6 +232,20 @@ class Plot(Piece):
                 c.rect("px:" + name, (x - half, p.y, size, p.h), colour, z, alpha=120)
             elif "y" in at:
                 c.rect("py:" + name, (p.x, y - half, p.w, size), colour, z, alpha=120)
+
+    def rays(self, lay, p):
+        """Dashed lines of one phase speed, light on dark, each with its turns per unit of time near its end."""
+        c, unit, size = self.canvas, self.controls.s.clock.unit, (int(p.h), int(p.w))
+        lines = display.rays(lay, self.controls.s.clock)
+        if not lines:
+            return
+        white = np.full((*size, 4), 255, np.uint8)
+        white[..., 3] = display.ray_mask(lines, size[1], size[0])
+        for name, shift, colour, z, alpha in (("under", 1, BACKGROUND, 5, 170), ("over", 0, TEXT, 6, 170)):
+            c.raster("rays:" + name, Box(p.x, p.y, p.w, p.h), np.roll(white, shift, 0) if shift else white, (id(lay), unit.id, size), z, colour, alpha)
+        for k, (turns, (x0, y0), (x1, y1)) in enumerate(lines):
+            x, y = p.x + (x0 + 0.86 * (x1 - x0)) * p.w, p.bottom - (y0 + 0.86 * (y1 - y0)) * p.h
+            c.text(f"ray{k}", x - 6, y + (-9 if turns > 0 else 10), tidy(f"{abs(turns):.3g}") + " turns" * (k < 2), 8, TEXT, "right", z=7)
 
     def cascade(self, fr, lims, parts):
         """The words of the energy by degree and of the two panels of its flux."""
@@ -303,7 +321,7 @@ class Plot(Piece):
             if box is None:
                 c.text("ylabel", at.ylabel_x + 12, v.cy, label, 8.5, TEXT, "center", turn=-90)
             else:                              # above the name, as it reads upwards
-                c.text("ylabel", box.cx, box.y - 9, label, 8, SOFT, turn=-90, room=box.y - 9 - p.y, brief="← W (−) · E (+) →" if "ward" in label else label.rpartition(", ")[2])
+                c.text("ylabel", box.cx, box.y - 9, label, 8, SOFT, turn=-90, room=box.y - 9 - p.y, brief=label.partition(" · dashed")[0] if " · dashed" in label else label.partition(", east")[0] if ", east" in label else "← W (−) · E (+) →" if "ward" in label else label.rpartition(", ")[2])
 
 
 # what a long line leaves out

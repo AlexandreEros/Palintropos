@@ -413,7 +413,7 @@ retained truncation is below the stored degree (Ben 2 run C: 21 of 22), the
 higher degrees are zeros: they are neither loaded nor drawn, and the axes end
 at the retained truncation.
 
-Axes along n and m are logarithmic. 0, which has no logarithm, keeps a cell of its own before 1: it holds
+Axes along n and m are logarithmic, but for the order beside frequency ("Order and frequency" below). 0, which has no logarithm, keeps a cell of its own before 1: it holds
 the mean over the sphere (n = 0) or round each circle of latitude (m = 0). The wind has no degree 0, so the
 energy starts at 1. Above a spectrum by degree are the wavelengths 2πa/n. In the picture of power by n and m,
 weak coefficients fade into the plot, masked ones are grey, and places with m > n are left empty.
@@ -554,6 +554,21 @@ plot says which.
 
 **East and west.** Along degree and order, and at a latitude for one order, frequencies have a sign: a wave e^{i(mλ − 2πft)} moves
 east for f > 0. The variance of m = 0, which has no direction, is divided equally between both signs.
+
+**Order and frequency.** With these two as axes, both are linear, and the ticks of frequency count cycles per unit of the
+clock, eastward (E) and westward (W) of the mean. A wave that turns s times round the planet in that unit has f = m s. All
+orders of a pattern that moves without changing its shape then lie on one straight line from m = 0, and a steeper line is a
+faster pattern.
+
+- The dashed lines are at round speeds. The number on each is in turns per unit of the clock. They are guides, not fits.
+- The line under the plot describes the wave at the pointer: its wavelength on the equator, frequency, period and phase speed in
+  turns, degrees and m s⁻¹. The speed in m s⁻¹ needs the radius, which the output of another model does not have here.
+- m = 0 and the mean have no phase speed, and no dashed line reaches them.
+- This is the speed of the crests, not of the energy. Orders that share a frequency lie on a level line: each has another
+  speed, so together they are not one pattern moving round the planet.
+- A wave faster than the saved states can follow is folded to a false frequency here too, and can look as if it moved the other way.
+
+V, or "Linear axes and lines of one speed" in the menu of either axis, returns to a logarithmic order and ticks of periods.
 
 **What it cannot tell.**
 
@@ -699,7 +714,7 @@ the archive changes. On a log scale they are powers of ten: −12 is 10⁻¹².
 | ↑/↓ | Select a coordinate (or click its name) |
 | Q / Shift-Q | Next / previous quantity |
 | A / Shift-A | Next / previous archive |
-| V | Sigma scale: linear / logarithmic |
+| V | Axis of σ or pressure, or of order and frequency together: linear / logarithmic |
 | C | Colour map / contours |
 | O | The map's own lines: contours or streamlines |
 | D | Domain: grid / spectrum |
