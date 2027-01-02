@@ -44,7 +44,7 @@ Index: [all packages](../index.md) · parent [`tropoi.representation.visual`](tr
 | `tropoi.representation.visual.gpu_viewer.strokes` | code | `LineLayer` | `info_top`, `inks` |
 | `tropoi.representation.visual.gpu_viewer.surfaces` | code | – | `convert`, `field_bounds`, `height_window`, `positions`, `refusal`, `round_heights`, `round_pressures`, `sampling`, `steady`, `surface`, `typical_heights`, `typical_ps`, `view`, `window` |
 | `tropoi.representation.visual.gpu_viewer.terrain` | code | `Terrain` | `capsule_terrain`, `hydrostatic_weights`, `manifest_terrain`, `terrain_of` |
-| `tropoi.representation.visual.gpu_viewer.theme` | code | – | `channels`, `colour_map`, `oklab`, `pixel`, `rgb` |
+| `tropoi.representation.visual.gpu_viewer.theme` | code | – | `channels`, `colour_map`, `current`, `oklab`, `pixel`, `rgb`, `use`, `using` |
 | `tropoi.representation.visual.gpu_viewer.transform` | code | `WavePlan`, `_Coefficients`, `_Fields`, `_Held`, `_Parallels`, `_Source`, `_Values` | `evaluate` |
 | `tropoi.representation.visual.gpu_viewer.window` | code | `Options` | `run` |
 | `tropoi.representation.visual.gpu_viewer.wording` | code | – | `axis_note`, `compact_note`, `continued`, `description`, `found`, `kept_text`, `left_out_text`, `many`, `op_text`, `outcome`, `part_text`, `percent`, `plot_text`, `point_text`, `quantity_text`, `range_text`, `reduction_note`, `reduction_text`, `rest_note`, `run_text`, `samples`, `shown_text`, `small_size`, `speed_text`, `status_text`, `title`, `units`, `unseen_text`, `value_text`, `wave_notes`, `wave_text`, `windows_text` |
@@ -233,11 +233,13 @@ flowchart LR
     n_tropoi_orepresentation_ovisual_ogpu__viewer_ostate --> n_tropoi_orepresentation_ovisual_ogpu__viewer_ooverlays
     n_tropoi_orepresentation_ovisual_ogpu__viewer_ostate --> n_tropoi_orepresentation_ovisual_ogpu__viewer_operiods
     n_tropoi_orepresentation_ovisual_ogpu__viewer_ostate --> n_tropoi_orepresentation_ovisual_ogpu__viewer_osurfaces
+    n_tropoi_orepresentation_ovisual_ogpu__viewer_ostrokes --> n_tropoi_orepresentation_ovisual_ogpu__viewer_ocontours
     n_tropoi_orepresentation_ovisual_ogpu__viewer_ostrokes --> n_tropoi_orepresentation_ovisual_ogpu__viewer_odisplay
     n_tropoi_orepresentation_ovisual_ogpu__viewer_ostrokes --> n_tropoi_orepresentation_ovisual_ogpu__viewer_oengine
     n_tropoi_orepresentation_ovisual_ogpu__viewer_ostrokes --> n_tropoi_orepresentation_ovisual_ogpu__viewer_ofigures
     n_tropoi_orepresentation_ovisual_ogpu__viewer_ostrokes --> n_tropoi_orepresentation_ovisual_ogpu__viewer_ooverlays
     n_tropoi_orepresentation_ovisual_ogpu__viewer_ostrokes --> n_tropoi_orepresentation_ovisual_ogpu__viewer_osurfaces
+    n_tropoi_orepresentation_ovisual_ogpu__viewer_ostrokes --> n_tropoi_orepresentation_ovisual_ogpu__viewer_otheme
     n_tropoi_orepresentation_ovisual_ogpu__viewer_osurfaces --> n_tropoi_orepresentation_ovisual_ogpu__viewer_ocatalog
     n_tropoi_orepresentation_ovisual_ogpu__viewer_osurfaces --> n_tropoi_orepresentation_ovisual_ogpu__viewer_ofigures
     n_tropoi_orepresentation_ovisual_ogpu__viewer_otransform --> n_tropoi_orepresentation_ovisual_ogpu__viewer_ocatalog

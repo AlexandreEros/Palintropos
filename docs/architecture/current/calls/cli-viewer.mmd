@@ -155,6 +155,10 @@ flowchart LR
         n_tropoi_orepresentation_ovisual_ogpu__viewer_opicker_odetail["detail()"]
         n_tropoi_orepresentation_ovisual_ogpu__viewer_opicker_omatching["matching()"]
     end
+    subgraph g_tropoi_orepresentation_ovisual_ogpu__viewer_opieces["representation.visual.gpu#95;viewer.pieces"]
+        n_tropoi_orepresentation_ovisual_ogpu__viewer_opieces_oHeader{{"Header"}}
+        n_tropoi_orepresentation_ovisual_ogpu__viewer_opieces_oPiece_o____init____["Piece.#95;#95;init#95;#95;()"]
+    end
     subgraph g_tropoi_orepresentation_ovisual_ogpu__viewer_ostate["representation.visual.gpu#95;viewer.state"]
         n_tropoi_orepresentation_ovisual_ogpu__viewer_ostate_oState{{"State"}}
         n_tropoi_orepresentation_ovisual_ogpu__viewer_ostate_oState_o____init____["State.#95;#95;init#95;#95;()"]
@@ -175,6 +179,8 @@ flowchart LR
     end
     subgraph g_tropoi_orepresentation_ovisual_ogpu__viewer_otheme["representation.visual.gpu#95;viewer.theme"]
         n_tropoi_orepresentation_ovisual_ogpu__viewer_otheme_orgb["rgb()"]
+        n_tropoi_orepresentation_ovisual_ogpu__viewer_otheme_ouse["use()"]
+        n_tropoi_orepresentation_ovisual_ogpu__viewer_otheme_ousing["using()"]
     end
     subgraph g_tropoi_orepresentation_ovisual_ogpu__viewer_owindow["representation.visual.gpu#95;viewer.window"]
         n_tropoi_orepresentation_ovisual_ogpu__viewer_owindow_oOptions{{"Options"}}
@@ -265,6 +271,7 @@ flowchart LR
     n_tropoi_orepresentation_ovisual_ogpu__viewer_ofigures_olimit__text --> n_tropoi_orepresentation_ovisual_ogpu__viewer_ofigures_otidy
     n_tropoi_orepresentation_ovisual_ogpu__viewer_ofigures_owith__unit --> n_tropoi_orepresentation_ovisual_ogpu__viewer_ofigures_ounit__text
     n_tropoi_orepresentation_ovisual_ogpu__viewer_oframes_oFrames -->|#95;#95;init#95;#95;| n_tropoi_orepresentation_ovisual_ogpu__viewer_oframes_oFrames_o____init____
+    n_tropoi_orepresentation_ovisual_ogpu__viewer_oframes_oFrames_o____init____ --> n_tropoi_orepresentation_ovisual_ogpu__viewer_otheme_ousing
     n_tropoi_orepresentation_ovisual_ogpu__viewer_oglobe_oscene --> n_tropoi_orepresentation_ovisual_ogpu__viewer_odimensions_oparts
     n_tropoi_orepresentation_ovisual_ogpu__viewer_oglobe_oscene --> n_tropoi_orepresentation_ovisual_ogpu__viewer_ofigures_olatitude__text
     n_tropoi_orepresentation_ovisual_ogpu__viewer_oglobe_oscene --> n_tropoi_orepresentation_ovisual_ogpu__viewer_ofigures_olongitude__text
@@ -296,6 +303,7 @@ flowchart LR
     n_tropoi_orepresentation_ovisual_ogpu__viewer_oopening_oOpening_oof --> n_tropoi_orepresentation_ovisual_ogpu__viewer_oopening_ocoordinate
     n_tropoi_orepresentation_ovisual_ogpu__viewer_opicker_ochoose --> n_tropoi_orepresentation_ovisual_ogpu__viewer_opicker_odetail
     n_tropoi_orepresentation_ovisual_ogpu__viewer_opicker_ochoose --> n_tropoi_orepresentation_ovisual_ogpu__viewer_opicker_omatching
+    n_tropoi_orepresentation_ovisual_ogpu__viewer_opieces_oHeader -->|#95;#95;init#95;#95;| n_tropoi_orepresentation_ovisual_ogpu__viewer_opieces_oPiece_o____init____
     n_tropoi_orepresentation_ovisual_ogpu__viewer_ostate_oState -->|#95;#95;init#95;#95;| n_tropoi_orepresentation_ovisual_ogpu__viewer_ostate_oState_o____init____
     n_tropoi_orepresentation_ovisual_ogpu__viewer_ostrokes_oLineLayer -->|#95;#95;init#95;#95;| n_tropoi_orepresentation_ovisual_ogpu__viewer_ostrokes_oLineLayer_o____init____
     n_tropoi_orepresentation_ovisual_ogpu__viewer_osurfaces_orefusal --> n_tropoi_orepresentation_ovisual_ogpu__viewer_ocatalog_ounavailable
@@ -306,6 +314,7 @@ flowchart LR
     n_tropoi_orepresentation_ovisual_ogpu__viewer_oterrain_omanifest__terrain --> n_tropoi_orepresentation_oarchive_oprepared__terrain_oload__prepared__terrain
     n_tropoi_orepresentation_ovisual_ogpu__viewer_oterrain_omanifest__terrain --> n_tropoi_orepresentation_ovisual_ogpu__viewer_oterrain_oterrain__of
     n_tropoi_orepresentation_ovisual_ogpu__viewer_oterrain_oterrain__of -->|instantiate| n_tropoi_orepresentation_ovisual_ogpu__viewer_oterrain_oTerrain
+    n_tropoi_orepresentation_ovisual_ogpu__viewer_otheme_ousing --> n_tropoi_orepresentation_ovisual_ogpu__viewer_otheme_ouse
     n_tropoi_orepresentation_ovisual_ogpu__viewer_owindow_orun -->|instantiate| n_tropoi_orepresentation_ovisual_ogpu__viewer_oarchive_oGpuArchive
     n_tropoi_orepresentation_ovisual_ogpu__viewer_owindow_orun -->|instantiate| n_tropoi_orepresentation_ovisual_ogpu__viewer_ocanvas_oCanvas
     n_tropoi_orepresentation_ovisual_ogpu__viewer_owindow_orun -->|instantiate| n_tropoi_orepresentation_ovisual_ogpu__viewer_ocard_oCard
@@ -325,10 +334,13 @@ flowchart LR
     n_tropoi_orepresentation_ovisual_ogpu__viewer_owindow_orun -->|instantiate| n_tropoi_orepresentation_ovisual_ogpu__viewer_olayout_oLayout
     n_tropoi_orepresentation_ovisual_ogpu__viewer_owindow_orun -->|instantiate| n_tropoi_orepresentation_ovisual_ogpu__viewer_omeasure_oMeasure
     n_tropoi_orepresentation_ovisual_ogpu__viewer_owindow_orun --> n_tropoi_orepresentation_ovisual_ogpu__viewer_omenus_osheet
+    n_tropoi_orepresentation_ovisual_ogpu__viewer_owindow_orun -->|instantiate| n_tropoi_orepresentation_ovisual_ogpu__viewer_opieces_oHeader
     n_tropoi_orepresentation_ovisual_ogpu__viewer_owindow_orun -->|instantiate| n_tropoi_orepresentation_ovisual_ogpu__viewer_ostate_oState
     n_tropoi_orepresentation_ovisual_ogpu__viewer_owindow_orun -->|instantiate| n_tropoi_orepresentation_ovisual_ogpu__viewer_ostrokes_oLineLayer
     n_tropoi_orepresentation_ovisual_ogpu__viewer_owindow_orun --> n_tropoi_orepresentation_ovisual_ogpu__viewer_osurfaces_orefusal
     n_tropoi_orepresentation_ovisual_ogpu__viewer_owindow_orun --> n_tropoi_orepresentation_ovisual_ogpu__viewer_otheme_orgb
+    n_tropoi_orepresentation_ovisual_ogpu__viewer_owindow_orun --> n_tropoi_orepresentation_ovisual_ogpu__viewer_otheme_ouse
+    n_tropoi_orepresentation_ovisual_ogpu__viewer_owindow_orun --> n_tropoi_orepresentation_ovisual_ogpu__viewer_otheme_ousing
     n_tropoi_orepresentation_ovisual_ogpu__viewer_owindow_orun --> n_tropoi_orepresentation_ovisual_ogpu__viewer_owording_orest__note
     n_tropoi_orepresentation_ovisual_ogpu__viewer_owindow_orun --> n_tropoi_orepresentation_ovisual_ogpu__viewer_owording_osamples
     n_tropoi_orepresentation_ovisual_ogpu__viewer_owindow_orun --> n_tropoi_orepresentation_ovisual_ogpu__viewer_owording_ounits

@@ -2867,6 +2867,14 @@
         "module"
       ],
       "source": "tropoi.representation.visual.gpu_viewer.strokes",
+      "target": "tropoi.representation.visual.gpu_viewer.contours"
+    },
+    {
+      "kind": "imports",
+      "scopes": [
+        "module"
+      ],
+      "source": "tropoi.representation.visual.gpu_viewer.strokes",
       "target": "tropoi.representation.visual.gpu_viewer.display"
     },
     {
@@ -2900,6 +2908,14 @@
       ],
       "source": "tropoi.representation.visual.gpu_viewer.strokes",
       "target": "tropoi.representation.visual.gpu_viewer.surfaces"
+    },
+    {
+      "kind": "imports",
+      "scopes": [
+        "module"
+      ],
+      "source": "tropoi.representation.visual.gpu_viewer.strokes",
+      "target": "tropoi.representation.visual.gpu_viewer.theme"
     },
     {
       "kind": "imports",
@@ -8805,6 +8821,7 @@
       "path": "tropoi/representation/visual/gpu_viewer/theme.py",
       "stdlib_imports": [
         "__future__",
+        "contextlib",
         "functools"
       ],
       "third_party_imports": [
