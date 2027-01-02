@@ -15,7 +15,8 @@ from . import dimensions as dim
 from .figures import WIDE, exponent, latitude_text, limit_text, longitude_text, surface_unit, tidy, unit_text, with_unit
 from .layout import ROW, Box, chip_width
 from .surfaces import SURFACES
-from .theme import ACCENT, BACKGROUND, BORDER, COORDINATE, DIM, ON_ACCENT, PANEL, PLOT, RAISED, SIZE, SOFT, TEXT, WELL, colour_map
+from .theme import (ACCENT, BACKGROUND, BORDER, COORDINATE, DIM, DIVERGENT, DOWNSCALE, ON_ACCENT, PANEL, PLOT, RAISED, RIM, SIZE, SOFT, TEXT, UPSCALE,
+                    VOID, WELL, colour_map)
 from .wording import (BRIEF, axis_note, description, kept_text, part_text, plot_text, quantity_text, range_text, reduction_note, reduction_text, run_text, shown_text,
                       speed_text, title, units, unseen_text, value_text)
 
@@ -26,8 +27,9 @@ DIAL = 15                           # height of the spectrum above the track of 
 class Piece:
     name = ""
 
-    def __init__(self, canvas, layout, controls):
+    def __init__(self, canvas, layout, controls, paper=False):
         self.canvas, self.at, self.controls, self.st = canvas, layout, controls, controls.st
+        self.paper = paper                 # for a saved image: words and colours, nothing to click
         self.seen = None
 
     def update(self, *what):
@@ -68,6 +70,10 @@ class Piece:
         """The label of the coordinate in slot ``c``: a grip, its icon and its name in a frame of its colour,
         filled with it while it is ``held``."""
         canvas, room, colour, z = self.canvas, max(box.w, box.h) - 38, COORDINATE[c], 9 if held else 1
+        if self.paper:
+            x, y = (box.cx, box.y + 5 + room / 2) if turned else (box.x + 31 + room / 2, box.cy)
+            canvas.text("name:" + c, x, y, text, 8.5, TEXT, "center", room, True, turn=-90 * turned)
+            return
         ink, dots = (ON_ACCENT, ON_ACCENT) if held else (TEXT, DIM)
         canvas.frame("chip:" + c, box, colour if held else WELL, TEXT if held else colour, z)
         w, h = icons.GRIP
@@ -109,11 +115,18 @@ class Header(Piece):
         c, at, st, s = self.canvas, self.at, self.st, self.controls.s
         boxes, b = at.header(s), at.selector
         phase = fr is not None and fr["lay"]["phase"]
+        if self.paper:
+            info, (name, symbol) = s.archive, title(s)
+            c.text("name", 18, 28, f"{symbol} · {name}", 12.5, TEXT, bold=True, room=at.px - 330, shorten=True)
+            c.text("axes", 18, 52, f"{dim.capital(plot_text(s))} · {shown_text(s, phase)}", 8.5, SOFT, room=at.px - 330, shorten=True)
+            c.text("run", at.px - 14, 28, info.root.stem, 9, TEXT, "right", room=290, shorten=True)
+            c.text("model", at.px - 14, 52, run_text(info), 7.5, SOFT, "right", room=290, shorten=True)
+            return
         # the quantity
         symbol, name = quantity_text(s.quantity)
         symbol += "′" * s.departs
         c.text("label", b.x + 2, 15, "Field or diagnostic", 8, SOFT)
-        c.frame("selector", b, WELL, ACCENT if st["menu"] == "quantity" else "#6b6a65", radius=6)
+        c.frame("selector", b, WELL, ACCENT if st["menu"] == "quantity" else RIM, radius=6)
         unit = unit_text(s.q.units, (self.controls.disp()["exponent"] or 0) if not s.waves else 0)
         c.text("symbol", b.x + 13, b.cy, symbol, 11 if len(symbol) < 5 else 8, TEXT, bold=True, room=47)
         c.text("name", b.x + 61, b.cy, BRIEF.get(s.quantity, name), 10, TEXT, bold=True, room=b.w - 61 - 26 - (12 + 6.2 * len(unit) if unit else 0), shorten=True)
@@ -194,7 +207,7 @@ class Plot(Piece):
                 scale = n / (spec["range"][1] - spec["range"][0])
                 cut = (at_ - spec["range"][0]) * scale
                 if wide * scale >= 4:          # not among cells as thin as the line
-                    c.rect(f"cut:{a}{i}", (p.x + cut - 1, v.y, 3, v.h) if a == "x" else (p.x, v.bottom - cut - 1, p.w, 3), BACKGROUND, 5)
+                    c.rect(f"cut:{a}{i}", (p.x + cut - 1, v.y, 3, v.h) if a == "x" else (p.x, v.bottom - cut - 1, p.w, 3), VOID, 5)
         if lay["panels"]:
             for k, (x, text) in enumerate(display.wavelength_ticks(lay["x"], p.w, s.info.radius)):
                 c.rect(f"l{k}", (p.x + x, v.y - 5, 1, 4), DIM)
@@ -253,7 +266,7 @@ class Plot(Piece):
         v, flux, run = parts["values"], parts["flux"], parts["run"]
         lines = [("Kinetic energy of each degree", ACCENT)]
         if "delta" in s.info.fields:
-            lines.append(("of which divergent wind", cascade.DIVERGENT))
+            lines.append(("of which divergent wind", DIVERGENT))
         if self.st["earlier"].on:
             lines.append((self.st["earlier"].text(s.clock, s.dt, fr["earlier"]), SOFT))
         if fr["lay"]["log"]:
@@ -280,8 +293,8 @@ class Plot(Piece):
         if got["why"]:
             c.text("why", flux.cx, flux.cy, got["why"], 8.5, SOFT, "center", flux.w - 20, z=6)
         else:
-            c.text("down", flux.right - 10, flux.y + 11, "To smaller scales →", 8, cascade.DOWNSCALE, "right", z=6)
-            c.text("up", flux.x + 10, flux.bottom - 11, "← To larger scales", 8, cascade.UPSCALE, z=6)
+            c.text("down", flux.right - 10, flux.y + 11, "To smaller scales →", 8, DOWNSCALE, "right", z=6)
+            c.text("up", flux.x + 10, flux.bottom - 11, "← To larger scales", 8, UPSCALE, z=6)
             for y, text in ((flux.y + 6, "+"), (flux.cy, "0"), (flux.bottom - 6, "−")):
                 c.text("sign" + text, flux.x - 7, y, text, 8, SOFT, "right")
         states = s.info.times.size
@@ -403,8 +416,9 @@ class ColourBar(Piece):
         shown = dict(lo=limit_text(lims[0], e), hi=limit_text(lims[1], e) if kind != "value" else "")
         for f in shown:
             box, typing = boxes["field:" + f], st["edit"] is not None and st["edit"][0] == f
-            c.frame("f:" + f, box, WELL, ACCENT if typing else BORDER, radius=4)
-            c.text("ft:" + f, box.x + 7, round(box.cy), st["edit"][1] + "|" if typing else shown[f], 8.5, TEXT, room=box.w - 9, shorten=typing)
+            if not self.paper:
+                c.frame("f:" + f, box, WELL, ACCENT if typing else BORDER, radius=4)
+            c.text("ft:" + f, box.x + (2 if self.paper else 7), round(box.cy), st["edit"][1] + "|" if typing else shown[f], 8.5, TEXT, room=box.w - 9, shorten=typing)
         unit = unit_text(units(self.controls.s), e)
         c.text("units", bar.x + 2, at.plot.bottom + 13, "log₁₀ " + unit if lay.get("log") else unit, 7.5, SOFT, room=at.px - bar.x - 4)
         if kind != "field":
@@ -757,7 +771,7 @@ class Menu(Piece):
         if sheet is None:
             return
         c.rect("shade", Box(sheet.x - 3, sheet.y - 3, sheet.w + 6, sheet.box.h + 6), BACKGROUND, -2, 9, alpha=150)
-        c.frame("ground", sheet.box, PANEL, "#6b6a65", z=-1, radius=8)
+        c.frame("ground", sheet.box, PANEL, RIM, z=-1, radius=8)
         for k, (x, y, text, colour, bold, room) in enumerate(sheet.words):
             c.text(f"word{k}", x, y, text, 8, colour, bold=bold, room=room, shorten=sheet.name == "run")
         for k, box in enumerate(sheet.groups):
@@ -827,7 +841,7 @@ class Shortcuts(Piece):
             c.text("t:" + key, round(box.cx), round(box.cy), key, 7.5, BACKGROUND, "center", bold=True, z=10)
         half = -(-len(rest) // 2)
         box = Box(at.plot.x + 20, at.plot.y + 20, 560, 44 + 20 * half)
-        c.frame("list", box, PANEL, "#6b6a65", z=6, radius=8)
+        c.frame("list", box, PANEL, RIM, z=6, radius=8)
         c.text("head", box.x + 14, box.y + 18, "More shortcuts", 8.5, TEXT, bold=True, z=10)
         for k, (key, what) in enumerate(rest):
             x, y = box.x + 14 + k // half * 280, box.y + 42 + 20 * (k % half)

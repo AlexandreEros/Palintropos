@@ -52,11 +52,14 @@ def centred(lut: np.ndarray, lo: float, hi: float) -> np.ndarray:
     return colour(lut, np.linspace(lo, hi, lut.size), -a, a)
 
 
+BLACK = 0xFF000000
+
+
 def ink(c) -> int:
     """Black on light colours, white on dark ones, by their mean brightness."""
     c = np.asarray(c, dtype=np.int64)
     y = 0.299 * (c & 255) + 0.587 * (c >> 8 & 255) + 0.114 * (c >> 16 & 255)
-    return 0xFF000000 if y.mean() > 110 else 0xFFFFFFFF
+    return BLACK if y.mean() > 110 else 0xFFFFFFFF
 
 
 def stamp(host: np.ndarray, sheet: np.ndarray, step: float, e: int = 0) -> int:
@@ -106,4 +109,4 @@ def bar_ticks(lim, n: int, spacing: int = 52, e: int = 0):
             for k in range(math.ceil(lo / step - 1e-3), math.floor(hi / step + 1e-3) + 1) if k % j == 0]
 
 
-__all__ = ["centred", "stamp", "bar", "bar_ticks", "sheet_shape", "LABEL_BOX", "bitmap", "ink", "colour"]
+__all__ = ["centred", "stamp", "bar", "bar_ticks", "sheet_shape", "LABEL_BOX", "bitmap", "ink", "BLACK", "colour"]

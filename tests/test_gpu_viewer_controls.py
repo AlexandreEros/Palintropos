@@ -26,7 +26,7 @@ def c(ben2):
     """Controls of a session on Ben 2; ``c.asked`` lists the jobs asked of the window."""
     asked = []
     jobs = SimpleNamespace(open_archive=lambda i: asked.append(("open", i)), rearrange=lambda: None,
-                           set_layout=lambda name: asked.append(("layout", name)), save=lambda: "a.png",
+                           set_layout=lambda name: asked.append(("layout", name)), save=lambda whole: asked.append(("save", whole)) or "saved a.png",
                            ready=lambda: True, log_ps=lambda: (np.full(25, 11.46), np.full(25, 11.53)),
                            rank=lambda: asked.append("rank"), toggle_help=lambda: asked.append("help"), quit=lambda: asked.append("quit"))
     st = dict(session(), state=State(ben2), archive=0, interp=False, smooth=False, lines=False, style="map", layout="strided",
@@ -322,3 +322,13 @@ def test_an_exchange_says_where_a_first_slice_starts(c):
     c.click("swap:time")
     c.click("swap:time")
     assert "a period of" not in c.st["msg"], "said once"
+
+
+def test_s_saves_the_plot_and_shift_s_the_window(c):
+    c.key("S")
+    assert c.st["msg"] == "saved a.png"
+    c.key("S", shift=True)
+    assert [a for a in c.asked if a[0] == "save"] == [("save", False), ("save", True)]
+    c.jobs.save = lambda whole: None           # it waits for its turn on the GPU
+    c.click("save")
+    assert "when the GPU has finished" in c.st["msg"]

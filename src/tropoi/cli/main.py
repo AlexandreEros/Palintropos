@@ -1325,7 +1325,7 @@ def _cmd_viewer(args: argparse.Namespace) -> int:
                              detrend=args.detrend, anomaly=args.anomaly, sides=args.sides, frequencies=args.frequencies,
                              **{role: getattr(args, "role_" + role) for role in ROLES})
         lines = dict(lines=True, line_of=args.lines) if args.lines else {}
-        return launch(args.runs, dict(out=args.out, size=args.size, sigma_scale="log" if args.log_vertical else "linear", **lines), opening)
+        return launch(args.runs, dict(out=args.out, size=args.size, theme=args.theme, sigma_scale="log" if args.log_vertical else "linear", **lines), opening)
     except (KeyError, ValueError, OSError, RuntimeError, MemoryError) as err:
         return _error(str(err))
 
@@ -1558,9 +1558,13 @@ def build_parser() -> argparse.ArgumentParser:
     viewer_parser.add_argument("runs", nargs="*", metavar="RUN",
                                help=".trop capsules, .gcm files, run directories, or directories holding them")
     viewer_parser.add_argument("--out", default=".", metavar="DIR",
-                               help="Where the S key saves PNGs [default: the current directory]")
+                               help="Where the S key saves the plot as a PNG [default: the current directory]")
     viewer_parser.add_argument("--size", type=_window_size, default="1360x760", metavar="WxH",
                                help="Window size [default: 1360x760]")
+    viewer_parser.add_argument("--theme", choices=("night", "instrument"), default="night",
+                               help="Colours of the window: on a dark page where strong values glow, or\n"
+                                    "the greys with pale zeros it had before; saved images are on white\n"
+                                    "paper in either [default: night]")
     opening = viewer_parser.add_argument_group(
         "opening selection", "What the window shows first: the roles of its coordinate buttons. C is\n"
                              "time, vertical, latitude or longitude, degree or order for a spectrum, order\n"

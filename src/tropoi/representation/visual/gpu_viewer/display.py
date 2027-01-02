@@ -38,7 +38,7 @@ from .catalog import COORDINATES, QUANTITIES, coordinates, faces_shown, has_vert
 from .clock import Clock
 from .figures import latitude_text, level_text, longitude_text, nice_step, power_label, surface_unit, tick_text, tidy, unit_text
 from .surfaces import SURFACES, surface
-from .theme import PALE
+from .theme import PALE, pixel
 
 #: evaluated points (time x level x latitude x longitude) one frame may cost
 DEFAULT_BUDGET = 16_000_000
@@ -463,7 +463,7 @@ def phase_key(hues, n) -> np.ndarray:
     hue, out = np.asarray(hues), np.uint32(0xFF000000)
     for shift in (0, 8, 16):
         full = (hue >> shift & 255).astype(float)
-        pale = PALE >> shift & 255
+        pale = pixel(PALE) >> shift & 255
         out = out | (pale + a * (full - pale) + 0.5).astype(np.uint32) << np.uint32(shift)
     return out
 
