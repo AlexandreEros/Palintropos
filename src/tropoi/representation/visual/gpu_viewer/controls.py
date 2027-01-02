@@ -3,7 +3,7 @@
 The view reports a click as a button's name, a key as one of ``KEYS`` and a drag as a fraction of a
 slider; everything here changes only the session ``st`` (a dictionary the window, its frames and
 the checks share) and the ``State`` in it. The few jobs that need the GPU or the window are asked
-of ``jobs``: open_archive(i), rearrange(), set_layout(name), save(), toggle_help() and quit().
+of ``jobs``: open_archive(i), rearrange(), set_layout(name), save(whole), toggle_help() and quit().
 """
 from __future__ import annotations
 
@@ -308,7 +308,8 @@ class Controls:
         self.do_faster(shift, 1 / 1.5)
 
     def do_save(self, shift):
-        return f"saved {self.jobs.save()}"
+        """The plot as an image for a page; Shift: the whole window as it is."""
+        return self.jobs.save(shift) or "saving it when the GPU has finished the last frame"
 
     def do_help(self, shift):
         self.jobs.toggle_help()

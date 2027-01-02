@@ -322,10 +322,10 @@ WHAT = dict(do_play="play or pause", do_step_on="a step on", do_step_back="a ste
             do_mass="weight means by pₛ", do_anomaly="less the zonal mean", do_contours="contours", do_lines="lines over the plot", do_which_lines="other lines", do_whole_band="all coefficients",
             do_domain="grid or coefficients", do_frequency="time or frequency", do_detrend="remove mean and trend", do_fewer="only the strongest frequencies",
             do_phase="power, magnitude, coherence", do_log="logarithmic values", do_panel="show or fold the panel",
-            do_layout="layout of the GPU data", do_faster="faster", do_slower="slower", do_save="save a PNG", do_help="these shortcuts")
+            do_layout="layout of the GPU data", do_faster="faster", do_slower="slower", do_save="save the plot as a PNG", do_help="these shortcuts")
 #: how a key is written on its tag, where its name will not do
 NAMES = dict(do_play="Space", do_step_on="→", do_step_back="←", do_select_up="↑↓", do_faster="+", do_slower="−")
-MORE = [("Shift+Q, A", "the quantity or run before"), ("Shift+E", "the filtered field"), ("Shift+←, →", "ten steps"),
+MORE = [("Shift+Q, A", "the quantity or run before"), ("Shift+E", "the filtered field"), ("Shift+←, →", "ten steps"), ("Shift+S", "save the whole window"),
         ("Esc", "close a menu; quit")]
 
 __all__ = ["Box", "Layout", "SMALLEST", "chip_width", "is_map", "middle"]

@@ -2,8 +2,8 @@
 
 Everything becomes coverage (0..255 per pixel) before it becomes colour: contour lines from the
 distance to a level, and arrows and streamlines as tapered strokes in pixels, splatted with an
-atomic maximum. Lines are light over the dark-to-bright colours of an unsigned quantity and dark over
-the white-centred ones of a signed quantity, with a soft halo of the opposite tone (``inks``).
+atomic maximum. Lines are light over a map whose zero or least value is dark, and dark over one where it
+is light, with a soft halo of the opposite tone (``inks``).
 
 Directions follow the map. The wind (u, v) at latitude φ moves a parcel by dλ = u / (a cos φ) and
 dφ = v / a, so its image on a latitude x longitude map is (u / cos φ, v) times the pixels per
@@ -20,9 +20,10 @@ import math
 import cupy as cp
 import numpy as np
 
-from . import display, overlays, surfaces
+from . import contours, display, overlays, surfaces
 from .engine import QUANTITIES, SHARED, fmax_reduce, fmin_reduce
 from .figures import surface_unit
+from .theme import SIZE, colour_map
 
 _SRC = SHARED + r"""
 #define DEG 0.017453292519943295f
@@ -288,9 +289,9 @@ FLOW_WIDTH, FLOW_HEAD, PACE = 0.75, 8.0, 0.9
 MESH = dict(latitude=np.linspace(-90.0, 90.0, 181), longitude=np.arange(-180.0, 180.0))
 
 
-def inks(quantity):
-    """(ink, halo) of the lines over a quantity's colours."""
-    return (DARK, LIGHT) if QUANTITIES[quantity].signed else (LIGHT, DARK)
+def inks(name):
+    """(ink, halo) of the lines over the map ``name`` (theme.colour_map): dark where zero, or the least value, is light."""
+    return (DARK, LIGHT) if contours.ink(colour_map(name)[SIZE // 2 if name == "signed" else 0]) == contours.BLACK else (LIGHT, DARK)
 
 
 def info_top(lay, a) -> float:
@@ -528,7 +529,8 @@ class LineLayer:
 
     def ink(self, rgba, over, strength):
         """The lines over the colours of the plot of ``over``, a selection."""
-        ink, halo = (DARK, LIGHT) if "anomaly" in over else inks(over["quantity"])
+        q = QUANTITIES[over["quantity"]]
+        ink, halo = inks("signed" if "anomaly" in over or q.signed else q.colours)
         self.k_composite(*self.grid, (self.cover, np.int32(self.pw), np.int32(self.ph), np.uint32(ink), np.uint32(halo),
                                       np.float32(strength), rgba))
 

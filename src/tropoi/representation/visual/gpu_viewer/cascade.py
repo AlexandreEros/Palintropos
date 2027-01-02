@@ -16,10 +16,9 @@ import numpy as np
 
 from tropoi.representation.diagnostics.energy_flux import energy_flux, energy_transfer
 
-from . import display
-from .theme import BACKGROUND, DIM, PLOT, TEXT, pixel, rgb
+from . import display, theme
+from .theme import DIM, DIVERGENT, DOWNSCALE, FAINT, PLOT, TEXT, UPSCALE, VOID, pixel, rgb
 
-DOWNSCALE, UPSCALE, DIVERGENT, FAINT = "#e8835f", "#64a8d8", "#d9b344", "#4c4c48"
 HEAD = 22                      # pixels above a spectrum by degree, for the wavelengths
 BATCH = 8                      # states of the run computed between two looks at whether they are still wanted
 SLOPES = ((-5 / 3, "n⁻⁵ᐟ³"), (-3, "n⁻³"))
@@ -202,7 +201,7 @@ def colours(v):
     a = np.nan_to_num(np.minimum(np.abs(v), 1.0))[..., None]
     c = np.round((1 - a) * np.array(rgb(PLOT)) + a * ends).astype(np.uint32)
     out = c[..., 0] | c[..., 1] << 8 | c[..., 2] << 16 | np.uint32(0xFF000000)
-    return np.where(np.isnan(v), np.uint32(pixel(BACKGROUND)), out)
+    return np.where(np.isnan(v), np.uint32(pixel(VOID)), out)
 
 
 def bars(flux, limit, cells, h):
@@ -289,7 +288,7 @@ def paint(host, fr, lims, info, kept):
     if got["why"]:
         run[...] = pixel(PLOT)
         return
-    key = (id(got["run"]), got["done"], got["limit"], id(lay))
+    key = (id(got["run"]), got["done"], got["limit"], id(lay), theme.current())
     if kept.get("key") != key:
         kept.update(key=key, picture=history(got["run"], got["limit"], cells, info, len(run)))
     run[...] = kept["picture"]
@@ -298,4 +297,4 @@ def paint(host, fr, lims, info, kept):
 
 
 __all__ = ["Flux", "shown", "by_degree", "panels", "Earlier", "paint", "guides", "marks", "time_axis", "scaled",
-           "colours", "bars", "history", "DOWNSCALE", "UPSCALE", "DIVERGENT", "FAINT", "SLOPES"]
+           "colours", "bars", "history", "SLOPES"]

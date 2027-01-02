@@ -13,12 +13,12 @@ from pathlib import Path
 import cupy as cp
 import numpy as np
 
-from . import cascade, contours, display, overlays, periods
+from . import cascade, contours, display, overlays, periods, theme
 from .archive import GpuArchive
 from .catalog import COORDINATES, QUANTITIES, SelectionError, coordinates, waves
 from .engine import Engine, fmax_reduce, fmin_reduce, write_png
 from .surfaces import SURFACES, surface, typical_heights, typical_ps
-from .theme import ACCENT, BACKGROUND, GROUND, MAPS, PALE, PLOT, colour_map, pixel
+from .theme import ACCENT, BACKGROUND, DIVERGENT, FAINT, GROUND, MAPS, MASKED, PALE, PAPER, PLOT, VOID, colour_map, pixel
 
 DECADES = 5                    # of power or amplitude shown on a log scale of frequencies or of waves round parallels, below the largest
 SWEEP_SAMPLES = 16_000_000     # samples a line's exact sweep may evaluate at once
@@ -47,7 +47,10 @@ class Frames:
 
     def __init__(self, st, controls, pw, ph):
         self.st, self.controls, self.pw, self.ph = st, controls, pw, ph
-        self.luts = {name: cp.asarray(colour_map(name)) for name in MAPS}
+        self.luts = {}                         # (theme, map) -> its table on the GPU
+        for name in {theme.current(), PAPER}:
+            with theme.using(name):
+                self.luts.update({(name, k): cp.asarray(colour_map(k)) for k in MAPS})
         self.plot = None                       # what tidy last ran for
         self.resize(pw, ph)
 
@@ -308,11 +311,11 @@ class Frames:
             with eng.stream:
                 for group in groups:           # the mean of the energies, not of their logarithms
                     line = table[group[0] - first:group[-1] - first + 1].mean(axis=0) if mean else table[group[0] - first]
-                    out.append((cp.log10(line) if mean and log else line, pixel(cascade.FAINT)))
+                    out.append((cp.log10(line) if mean and log else line, pixel(FAINT)))
         if "delta" in info.fields:
             part, _ = eng.evaluate({**sel, "spectrum": "divergent_energy"}, {},
                                    interpolate_time=self.controls.blending())
-            out.append((part, pixel(cascade.DIVERGENT)))
+            out.append((part, pixel(DIVERGENT)))
         return out
 
     def submit(self, slot, now):
@@ -336,21 +339,21 @@ class Frames:
             contour = st["style"] == "contours" and lay["kind"] == "field" and not phase
             signed = s.signed
             name = colours(s.quantity, signed, s.waves)
-            lut, lut_h = self.luts[name], colour_map(name)
+            lut, lut_h = self.luts[theme.current(), name], colour_map(name)
             if signed and lims is not None and lims[0] != -lims[1] and lay["kind"] == "field":
-                if st.get("centred", (None,))[0] != tuple(lims):
+                if st.get("centred", (None,))[0] != (theme.current(), *lims):
                     h = contours.centred(lut_h, *lims)
-                    st["centred"] = (tuple(lims), h, cp.asarray(h))
+                    st["centred"] = ((theme.current(), *lims), h, cp.asarray(h))
                 _, lut_h, lut = st["centred"]
             if phase:
-                eng.present_phase(vals, lay["ix_d"], lay["iy_d"], rgba, self.luts["argument"], PALE, limits=lims)
+                eng.present_phase(vals, lay["ix_d"], lay["iy_d"], rgba, self.luts[theme.current(), "argument"], pixel(PALE), limits=lims, nan_rgba=pixel(MASKED))
             elif contour:
                 eng.present_contours(vals, lay["bx_d"], lay["by_d"], rgba, None if lined else self.sheet, lut=lut,
-                                     limits=lims, signed=signed, interval=disp()["step"])
+                                     limits=lims, signed=signed, interval=disp()["step"], nan_rgba=pixel(MASKED))
             elif lay["kind"] == "field" and st["smooth"] and "smooth" in lay:
-                eng.present_smooth(vals, *lay["smooth_d"], rgba, lut=lut, limits=lims, signed=signed)
+                eng.present_smooth(vals, *lay["smooth_d"], rgba, lut=lut, limits=lims, signed=signed, nan_rgba=pixel(MASKED))
             elif lay["kind"] == "field":
-                eng.present(vals, lay["ix_d"], lay["iy_d"], rgba, lut=lut, limits=lims, signed=signed)
+                eng.present(vals, lay["ix_d"], lay["iy_d"], rgba, lut=lut, limits=lims, signed=signed, nan_rgba=pixel(MASKED))
             elif lay["kind"] == "line":
                 part, behind, earlier = rgba, self.behind(sel, lay), len(self.earlier(sel)) if lay["cascade"] else 0
                 if lay["panels"]:
@@ -367,7 +370,7 @@ class Frames:
                 eng.present_ground(vals, lay["ix_d"], lay["iy_d"], rgba, pixel(GROUND))
             if lay["nowhere"] is not None:
                 with eng.stream:
-                    cp.putmask(rgba, lay["nowhere"], cp.uint32(pixel(BACKGROUND)))
+                    cp.putmask(rgba, lay["nowhere"], cp.uint32(pixel(VOID)))
             earlier = earlier if lay["kind"] == "line" else 0
             legend, line_step = "", None
             if lined:                          # one set of labels: the lines', where they have them
@@ -396,9 +399,10 @@ class Frames:
             cascade.paint(self.hosts[fr["slot"]], fr, lims, self.st["state"].info, self.kept)
 
 
+@theme.using(PAPER)
 def render_png(info, sel, out, layout="strided", size=(948, 474), sigma_scale="linear", contour=False,
                limits=None, interval=None, smooth=False):
-    """Headless: one selection to a PNG (plot area only, no axes or colour bar)."""
+    """Headless: one selection to a PNG in the colours of saved images (plot area only, no axes or colour bar)."""
     arch = GpuArchive(info)
     eng = Engine(arch, layout=layout)
     pw, ph = size
@@ -420,15 +424,15 @@ def render_png(info, sel, out, layout="strided", size=(948, 474), sigma_scale="l
     if waves(sel) and sel.get("value", "power") != "power" and not lay["phase"]:
         vals = vals[0]
     if lay["phase"]:
-        eng.present_phase(vals, cp.asarray(lay["ix"]), cp.asarray(lay["iy"]), rgba, cp.asarray(colour_map("argument")), PALE, limits=limits)
+        eng.present_phase(vals, cp.asarray(lay["ix"]), cp.asarray(lay["iy"]), rgba, cp.asarray(colour_map("argument")), pixel(PALE), limits=limits, nan_rgba=pixel(MASKED))
     elif contour:
         eng.present_contours(vals, dev("bx"), dev("by"), rgba, sheet, lut=lut, limits=limits, signed=signed,
-                             interval=interval)
+                             interval=interval, nan_rgba=pixel(MASKED))
     elif lay["kind"] == "field" and smooth and "smooth" in lay:
         eng.present_smooth(vals, *[[cp.asarray(a) for a in b] for b in lay["smooth"]], rgba, lut=lut, limits=limits,
-                           signed=signed)
+                           signed=signed, nan_rgba=pixel(MASKED))
     elif lay["kind"] == "field":
-        eng.present(vals, cp.asarray(lay["ix"]), cp.asarray(lay["iy"]), rgba, lut=lut, limits=limits, signed=signed)
+        eng.present(vals, cp.asarray(lay["ix"]), cp.asarray(lay["iy"]), rgba, lut=lut, limits=limits, signed=signed, nan_rgba=pixel(MASKED))
     elif lay["kind"] == "line":
         eng.present_line(vals, dev("line"), rgba, profile=lay["y"] is not None, dots=lay["dots"], limits=limits,
                          signed=signed, exact_limits=limits is not None, back=pixel(PLOT), ink=pixel(ACCENT),

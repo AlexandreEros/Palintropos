@@ -13,7 +13,7 @@ from tropoi.representation.diagnostics.energy_flux import energy_flux, energy_tr
 from tropoi.representation.visual.gpu_viewer.clock import Clock, Sky
 from tropoi.representation.visual.gpu_viewer import cascade, display
 from tropoi.representation.visual.gpu_viewer.archive import triangle
-from tropoi.representation.visual.gpu_viewer.theme import BACKGROUND, PLOT, pixel
+from tropoi.representation.visual.gpu_viewer.theme import PLOT, VOID, pixel
 
 DAY, RADIUS = 86400.0, 6.37122e6
 
@@ -145,7 +145,7 @@ def test_both_flux_panels_use_the_same_two_colours_and_scale():
     table = cascade.history(run, 1.0, cells, info, 30)
     at = [np.flatnonzero(cells == n)[3] for n in (3, 7, 5)]
     assert list(table[2, at]) == [up, down, pixel(PLOT)] and list(table[27, at[:2]]) == [down, up], "time upwards"
-    assert (table[15] == pixel(BACKGROUND)).all(), "not computed yet"
+    assert (table[15] == pixel(VOID)).all(), "not computed yet"
     assert cascade.scaled(-0.25, 1.0) == -0.5 and (cascade.scaled(np.zeros(3), 0.0) == 0).all()
 
 

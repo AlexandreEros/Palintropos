@@ -50,8 +50,25 @@ tropoi viewer RUN [RUN ...]   # open the first; A steps through the others
 
 The chooser opens at once and fills in while the manifests are read, the most
 recently written run first; hidden directories are skipped and identical
-copies are listed once. Type to filter by run name, path or model. S in the
-viewer saves a PNG to the current directory (`--out DIR` changes that).
+copies are listed once. Type to filter by run name, path or model.
+
+### Themes and saved images
+
+The window is dark, and so is zero: nothing is the colour of the page, and strong values glow (`night`). `--theme instrument`
+opens it in the greys it had before, where values about zero are near white in the middle.
+
+S, or *Save PNG*, saves the plot with its title, axes, colours and the line above it, without buttons and panel, as ink on
+white paper (`plate`), whatever the theme of the window. It goes to the current directory, or to `--out DIR`, and has the
+pixels of the window: a larger window (`--size`) gives a larger image. Values, limits and lines are those on screen. Shift+S saves the whole window as it is.
+
+| | `night` | `plate` | `instrument` |
+|---|---|---|---|
+| For | the window | saved images | the window, with `--theme instrument` |
+| Zero of values about zero | the dark page | near white | near white |
+| The least amount | the dark page | pale blue | dark violet; power: the dark plot |
+| A greater amount is | lighter | darker | lighter |
+| A sample without a value | grey | grey | grey |
+| No such sample, as an order above its degree | dark grey | pale grey | the page |
 
 ### Opening on a selection
 
@@ -324,7 +341,7 @@ axis, in the rows below the plot and in the panel.
 | Degree n | a circle in cells | coral |
 | Vertical: σ, pressure, height or depth | three stacked arcs | violet |
 | Vertical mode | an upright wave | violet |
-| Time | a clock | near white |
+| Time | a clock | near white; on paper near black, and the others darker |
 | Frequency | a wave | amber |
 
 The icon carries the identity, so they can be told apart without colour; it stays upright on the
@@ -678,20 +695,24 @@ levels are never drawn: a finer interval is coarsened, and the window says so.
 **Maps of colours.** The map says what kind of quantity it shows ([`theme.py`](theme.py); each quantity names its own in
 [`catalog.py`](catalog.py)):
 
-| Values | Map | Evenness |
-|---|---|---|
-| about zero: ζ, δ, φ, u, v, net flux, u′v′, v′T′, any zonal anomaly, the signal of a band | blue, near white at zero, red | 1.4 |
-| temperature: T, Tₛ, T_g | dark violet, orange, pale yellow | 1.4 |
-| magnitudes: wind speed, kinetic energy, ½(u′² + v′²), T′², one-way fluxes; power and coherence, which fade into the plot | dark violet, green, yellow | 1.3 |
-| mass and depth: ln pₛ, pₛ, p, ρ, Φ, h | dark to pale blue | 1.3 |
-| elevation: hₛ | dark brown to cream | 1.3 |
-| argument of complex values | red at 0, green at 2π/3, blue at 4π/3 | 1.8 |
+| Values | `night` | `plate` | `instrument` |
+|---|---|---|---|
+| about zero: ζ, δ, φ, u, v, net flux, u′v′, v′T′, any zonal anomaly, the signal of a band | pale blue, blue, dark at zero, orange, pale orange (1.3) | blue, near white at zero, red (1.4) | as `plate` |
+| amounts: wind speed, kinetic energy, ½(u′² + v′²), T′², one-way fluxes; power and coherence | dark, blue, pale cyan (1.4) | pale to dark blue (1.3) | dark violet, green, yellow (1.3); power and coherence fade into the plot |
+| mass and depth: ln pₛ, pₛ, p, ρ, Φ, h | dark to pale green (1.3) | as `night` | dark to pale blue (1.3) |
+| argument of complex values | red at 0, green at 2π/3, blue at 4π/3, soft and light (1.5) | the same, a little darker (1.7) | the same, strong (1.8) |
+| temperature: T, Tₛ, T_g | dark violet, orange, pale yellow (1.4) | as `night` | as `night` |
+| elevation: hₛ | dark brown to cream (1.3) | as `night` | as `night` |
 
-Evenness is the largest over the smallest colour step in OKLab across 16 equal steps of value: 1 is perfectly even. The two signs
-have nearly the same lightness at the same distance from zero, and a greater value is lighter in the others. Every argument has one
-lightness, 0.69, so that equal magnitudes look equally strong; its red, green and blue are those that exist there, and its hue
-still moves a little faster in some sectors. Magnitude is the strength of the hue over near white, and its bar shows the
+In brackets is the evenness: the largest over the smallest colour step in OKLab across 16 equal steps of value, where 1 is perfectly
+even. The two signs have nearly the same lightness at the same distance from zero. A greater value is lighter, but for amounts on
+paper, where the ink gets darker. Mass and depth are green where amounts are blue, so the two are not taken for each other. Every argument has one
+lightness in a theme, so that equal magnitudes look equally strong; its red, green and blue are those that exist there, and its hue
+still moves a little faster in some sectors. Magnitude is the strength of the hue over the page (over near white in `instrument`), and its bar shows the
 three hues side by side.
+
+The modules name a colour by its role, which [`theme.py`](theme.py) looks up in the theme in use when something is drawn. Saving draws
+the plot once more in the other theme, in the window's hidden buffer, from the same selection and limits.
 
 **Limits.** These set the colours of a field and the value axis of a line.
 
@@ -735,7 +756,7 @@ the archive changes. On a log scale they are powers of ten: −12 is 10⁻¹².
 | N | Snap: slices of σ to native levels, of frequency to the periods an axis has a cell for |
 | L | GPU memory layout: strided / rearranged |
 | +/− | Playback speed |
-| S | Save a PNG |
+| S | Save the plot as a PNG on white paper; Shift+S: the whole window as it is |
 | H | Show every key beside its control |
 
 ### Compact files
@@ -854,8 +875,8 @@ when height is first chosen.
 
 A spectrum runs `prepare` alone, then takes |c|² (or c) of the kept
 coefficients with their factors, scatters them into the (n, m) triangle and
-reduces with CuPy; `present_phase` maps magnitude to opacity over a light
-background and phase to a cyclic hue. The engine is given its tables of colours by whoever draws.
+reduces with CuPy; `present_phase` maps magnitude to opacity over the
+page and phase to a cyclic hue. The engine is given its tables of colours by whoever draws.
 
 A frequency ([`transform.py`](transform.py)) is one matrix product of the windows' cosines and sines with the saved
 states. For a linear quantity these are the coefficients, and the result is synthesised like any

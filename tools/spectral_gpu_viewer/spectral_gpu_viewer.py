@@ -63,10 +63,11 @@ def main(argv=None):
     p.add_argument("--options-only", action="store_true",
                    help="only the benchmark of vertical means, p_s weights, bands and spectra (bench)")
     p.add_argument("--part", default="",
-                   help="check: engine, window, or one of checks, lines, drags, focus, late, switch; texts: units, or any with fewer before it ('fewer', 'fewer units', 'fewer 1/2'); texts, waves: the quantities of one share, as 1/2 or 2/2 (parts can run side by side)")
+                   help="check: engine, window, or one of checks, lines, drags, focus, late, paper, switch; texts: units, paper, or any with fewer before it ('fewer', 'fewer units', 'fewer 1/2'); texts, waves: the quantities of one share, as 1/2 or 2/2 (parts can run side by side)")
     # view / png
     p.add_argument("--layout", default="strided", choices=["strided", "rearranged"])
     p.add_argument("--size", default="1360x760", help="window size (view)")
+    p.add_argument("--theme", default="night", choices=["night", "instrument"], help="colours of the window (view and its checks)")
     p.add_argument("--fps", type=float, default=0.0, help="redraw target; 0 = as fast as the loop allows")
     p.add_argument("--measure", default=None,
                    help="view: comma list of perspective names (or all) to measure in the window, then exit; "

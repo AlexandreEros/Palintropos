@@ -19,7 +19,7 @@ from types import SimpleNamespace
 import cupy as cp
 import numpy as np
 
-from . import card, globe, menus, surfaces
+from . import card, globe, menus, surfaces, theme
 from .archive import GpuArchive
 from .cascade import Flux
 from .controls import EDIT_KEYS, KEYS, Controls, session
@@ -33,7 +33,7 @@ from .layout import Layout
 from .measure import Measure
 from .state import State
 from .strokes import LineLayer
-from .theme import BACKGROUND, rgb
+from .theme import BACKGROUND, PAPER, SCREEN, rgb
 from .wording import rest_note, samples, units, wave_text
 
 
@@ -50,6 +50,7 @@ class Options:
     lines: bool = False            # contours or streamlines over the plot
     line_of: str = "own"           # which: the quantity's own, or one of overlays.CHOICES
     out: str = "."                 # where S saves PNGs
+    theme: str = SCREEN[0]         # the window's colours, one of theme.SCREEN; saved images have their own
     measure: str | None = None
     measure_frames: int = 600
     screenshot: str | None = None  # prefix: one screenshot per measured perspective
@@ -69,8 +70,12 @@ def run(infos, args: Options, start=0, drive=None, opening=None):
         raise SystemExit("no spectral archives found")
     at = Layout(*(int(v) for v in args.size.lower().split("x")))
     win = pyglet.window.Window(at.w, at.h, caption="Palintropos viewer", vsync=False, resizable=False)
-    gl.glClearColor(*(v / 255 for v in rgb(BACKGROUND)), 1.0)
+    theme.use(args.theme)
     canvas = Canvas(at.h)
+
+    def clear():
+        gl.glClearColor(*(v / 255 for v in rgb(BACKGROUND)), 1.0)
+        win.clear()
 
     st = dict(session(), archive=None, arch=None, eng=None, state=None, layout=args.layout, interp=False,
               smooth=args.smooth, lines=args.lines, line_of=args.line_of, layer=None, flux=None, help=False,
@@ -81,11 +86,40 @@ def run(infos, args: Options, start=0, drive=None, opening=None):
               measure=None, flip_ms=[], draw_ms=[], split=[0, 0, 0, 0],
               card=card.Card(cp.cuda.Device().pci_bus_id), ranker=None, flight=None, sent=0.0, late=0.0, slow=None, todo=[])
 
-    def save():
+    def save(whole=False):
+        """Save the plot with its axes, colours and words in the theme of saved images, or the ``whole`` window as it is;
+        what the bottom line says of it."""
         Path(args.out).mkdir(parents=True, exist_ok=True)
-        name = Path(args.out) / f"explorer-{st['state'].quantity}-{int(time.time())}.png"
-        pyglet.image.get_buffer_manager().get_color_buffer().save(str(name))
-        return name
+        name = Path(args.out) / f"explorer-{st['state'].quantity}-{'window-' if whole else ''}{int(time.time())}.png"
+        why = "" if whole else on_paper()
+        if not why:
+            image = pyglet.image.get_buffer_manager().get_color_buffer().get_image_data()
+            (image if whole else image.get_region(0, at.h - int(at.strip), int(at.px), int(at.strip))).save(str(name))
+        st["msg"] = f"not saved: {why}" if why else f"saved {name}"
+        return st["msg"]
+
+    def on_paper():
+        """Draw the plot once more, in the theme of saved images, where the window is drawn before it is seen: the next frame
+        covers it. Returns why it cannot."""
+        fit()
+        now, dt = time.perf_counter(), st["dt"]
+        with theme.using(PAPER):
+            st["dt"] = 0.0                     # the lights of the streamlines stay where they are
+            fr = submit(0 if st["pending"] is None else 1 - st["pending"]["slot"], now)
+            st["dt"] = dt
+            if fr is None:
+                return st["msg"] or "nothing is drawn of this selection"
+            while not arrived():
+                if st["late"] > card.LOST:
+                    return card.notice(st["late"], st["card"])
+            page = Canvas(at.h)
+            lims, e = picture(fr, page)
+            Header(page, at, controls, paper=True).update(len(infos), fr)
+            for piece in (Plot, About, ColourBar):
+                piece(page, at, controls, paper=True).update(fr, lims, e)
+            clear()
+            page.batch.draw()
+        return ""
 
     def rearrange():
         if st["layout"] == "rearranged":
@@ -160,14 +194,13 @@ def run(infos, args: Options, start=0, drive=None, opening=None):
         """``job`` uses the GPU and would block behind a frame that does not finish: it then waits in st["todo"]."""
         def ask(*args):
             if arrived():
-                job(*args)
-            else:
-                st["todo"].append((job, args))
+                return job(*args)
+            st["todo"].append((job, args))
         return ask
 
     controls = Controls(st, SimpleNamespace(
         open_archive=in_turn(open_archive), ready=arrived, log_ps=lambda: st["eng"].log_ps(),
-        level_geopotential=lambda: st["eng"].level_geopotential(), rearrange=in_turn(rearrange), save=save, rank=rank,
+        level_geopotential=lambda: st["eng"].level_geopotential(), rearrange=in_turn(rearrange), save=in_turn(save), rank=rank,
         toggle_help=toggle_help, set_layout=in_turn(lambda name: st["eng"].set_layout(name, st["state"].q)),
         quit=pyglet.app.exit))
     frames = Frames(st, controls, int(at.plot.w), int(at.plot.h))
@@ -238,15 +271,20 @@ def run(infos, args: Options, start=0, drive=None, opening=None):
         if text:
             status.update(text, "", st["layout"], "", st["help"])
 
-    def show(fr, now, t0):
+    def picture(fr, canvas):
+        """Lay the finished frame ``fr`` on ``canvas``; its limits, and the power of ten they are written in."""
         lims = tuple(float(v) for v in frames.host_lims[fr["slot"]][:3])
-        t1 = time.perf_counter()
         # fewer digits fit beside a value axis than along the colour bar
         e = controls.exponent(lims, NARROW if fr["lay"]["kind"] == "line" else WIDE)
         frames.label(fr, lims, e)
         st["shot"] = st.get("shot", 0) + 1
         with canvas.part("picture"):           # the frame's first row is the lowest
             canvas.raster("picture", at.plot, frames.hosts[fr["slot"]][::-1].view(np.uint8).reshape(frames.ph, frames.pw, 4), st["shot"], 3)
+        return lims, e
+
+    def show(fr, now, t0):
+        t1 = time.perf_counter()
+        lims, e = picture(fr, canvas)
         t2 = time.perf_counter()
         st["split"] = [(t1 - t0) * 1e3, (t2 - t1) * 1e3, (t1 - fr["submitted"]) * 1e3]
         st["last_lims"], st["last_kind"] = lims, fr["lay"]["kind"]
@@ -303,7 +341,7 @@ def run(infos, args: Options, start=0, drive=None, opening=None):
         menu.update(sheet())
         carried.update()
         t3 = time.perf_counter()
-        win.clear()
+        clear()
         canvas.batch.draw()
         st["drawn"] = time.perf_counter()
         st["draw_ms"].append((st["drawn"] - t3) * 1e3)
