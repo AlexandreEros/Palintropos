@@ -321,7 +321,7 @@ class Plot(Piece):
             if box is None:
                 c.text("ylabel", at.ylabel_x + 12, v.cy, label, 8.5, TEXT, "center", turn=-90)
             else:                              # above the name, as it reads upwards
-                c.text("ylabel", box.cx, box.y - 9, label, 8, SOFT, turn=-90, room=box.y - 9 - p.y, brief=label.partition(" · dashed")[0] if " · dashed" in label else label.partition(", east")[0] if ", east" in label else "← W (−) · E (+) →" if "ward" in label else label.rpartition(", ")[2])
+                c.text("ylabel", box.cx, box.y - 9, label, 8, SOFT, turn=-90, room=box.y - 9 - p.y, brief=label.partition(" · dashed")[0] if " · dashed" in label else label.partition(", east")[0].replace("cycles per ", "cycles/" if label.startswith("10") else "cycles per ") if ", east" in label else "← W (−) · E (+) →" if "ward" in label else label.rpartition(", ")[2])
 
 
 # what a long line leaves out
